@@ -265,7 +265,7 @@ export default function TenderRegisterPanel({ naming, title, issuer, onUse }: {
 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={btn} onClick={add}>{t('tender.add')}</button>
-        <button type="button" className={`${btn} border-[var(--accent)] text-[var(--accent)]`} onClick={use} data-testid="tender-use">{t('tender.use')}</button>
+        <button type="button" className={`${btn} border-[var(--accent)] text-[var(--accent-text)]`} onClick={use} data-testid="tender-use">{t('tender.use')}</button>
         <span className="text-[11.5px] text-[var(--text-faint)]">{t('tender.useHint')}</span>
       </div>
       {notice && <p role="status" className="m-0 text-[12px] text-[var(--text-dim)]">{notice}</p>}

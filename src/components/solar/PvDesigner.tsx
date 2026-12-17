@@ -125,7 +125,7 @@ export default function PvDesigner(p: Props) {
   return (
     <div className="flex flex-col gap-1.5 text-[10.5px]">
       <Slider label={t('pv.tilt')} value={tiltDeg} min={0} max={60} step={1} unit="°" onChange={setTilt}
-        extra={tilt !== null && tilt !== auto ? <button onClick={() => setTilt(null)} className="text-[var(--accent)] hover:underline">{t('pv.auto', { deg: auto })}</button> : <span className="text-[var(--text-faint)]">{t('pv.optimal')}</span>} />
+        extra={tilt !== null && tilt !== auto ? <button onClick={() => setTilt(null)} className="text-[var(--accent-text)] hover:underline">{t('pv.auto', { deg: auto })}</button> : <span className="text-[var(--text-faint)]">{t('pv.optimal')}</span>} />
       <Slider label={t('pv.efficiency')} value={eff} min={15} max={25} step={0.5} unit="%" onChange={setEff} />
       <Slider label={t('pv.pr')} value={pr} min={65} max={90} step={1} unit="%" onChange={setPr} />
       <Slider label={t('pv.threshold')} value={threshold} min={50} max={95} step={5} unit="%" onChange={setThreshold} />

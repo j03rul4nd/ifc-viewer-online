@@ -124,7 +124,7 @@ export function MeasureRules({ item, settings: s, onAnnotate }: { item: MeasureI
       {!req ? (
         <div className="flex items-center gap-1 flex-wrap">
           <button type="button" onClick={() => start()}
-            className="px-1.5 py-0.5 rounded-[5px] text-[10.5px] text-[var(--accent)] hover:bg-[var(--surface-2)]">
+            className="px-1.5 py-0.5 rounded-[5px] text-[10.5px] text-[var(--accent-text)] hover:bg-[var(--surface-2)]">
             + {t('rules.add')}
           </button>
           {presets.map((p) => (

@@ -4,6 +4,8 @@
 // Reserved sizes on every image, so nothing shifts as they arrive.
 
 import { homeLang } from './home-copy'
+import { FILM_COPY, FILM_CREDITS } from './home-film'
+import { HeroFilm } from './HomeFilm'
 import {
   COMPARE_ROWS, HERO_IMAGE, HERO_MOBILE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES,
   SHOWCASE_COPY, examplesPath, type HomeImage, type ShotId,
@@ -15,39 +17,35 @@ function srcSet(img: HomeImage): string {
   return img.webp.map((w) => `${base()}${img.file}-${w}.webp ${w}w`).join(', ')
 }
 
-// ── Hero: the app window, with the scene it shows one click away ─────────────
+// ── Hero: the loop over its still, the film one press away ───────────────────
 export function HeroFigure({ lang }: { lang: string }) {
   const c = SHOWCASE_COPY[homeLang(lang)]
   const sceneHref = `${import.meta.env.BASE_URL}${HERO_SCENE_QUERY}`
   return (
-    <figure className="m-0 mt-9 sm:mt-12" data-testid="hero-figure">
-      <div className="rounded-xl sm:rounded-2xl overflow-hidden border border-[var(--border-strong)] bg-[var(--surface)]">
-        <picture>
-          <source
-            media="(max-width: 639px)"
-            type="image/webp"
-            srcSet={`${base()}${HERO_MOBILE.file}`}
-            width={HERO_MOBILE.width}
-            height={HERO_MOBILE.height}
-          />
-          <source type="image/webp" srcSet={srcSet(HERO_IMAGE)} sizes="(max-width: 1240px) 100vw, 1200px" />
-          <img
-            src={`${base()}${HERO_IMAGE.file}.jpg`}
-            alt={c.heroAlt}
-            width={HERO_IMAGE.width}
-            height={HERO_IMAGE.height}
-            className="block w-full h-auto"
-            decoding="async"
-            {...{ fetchpriority: 'high' }}
-          />
-        </picture>
-      </div>
-      <figcaption className="mt-3 text-[13px] sm:text-[14px] leading-[1.5] text-[var(--text-dim)] max-w-[860px]">
-        {c.heroCaption}{' '}
-        {/* 124 MB of models: offered where a desk and a connection are likely. */}
-        <a href={sceneHref} className="hidden sm:inline text-[var(--accent-2)] font-medium no-underline hover:underline underline-offset-2 whitespace-nowrap">
-          {c.heroOpen} →
-        </a>
+    <figure className="m-0 mt-8 sm:mt-11" data-testid="hero-figure">
+      <HeroFilm
+        lang={lang}
+        alt={c.heroAlt}
+        picture={
+          <picture>
+            <source media="(max-width: 639px)" type="image/webp" srcSet={`${base()}${HERO_MOBILE.file}`} width={HERO_MOBILE.width} height={HERO_MOBILE.height} />
+            <source type="image/webp" srcSet={srcSet(HERO_IMAGE)} sizes="(max-width: 1240px) 100vw, 1200px" />
+            <img
+              src={`${base()}${HERO_IMAGE.file}.jpg`}
+              alt={c.heroAlt}
+              width={HERO_IMAGE.width}
+              height={HERO_IMAGE.height}
+              className="block w-full h-full object-cover"
+              decoding="async"
+              {...{ fetchpriority: 'high' }}
+            />
+          </picture>
+        }
+      />
+      <figcaption className="mt-3 text-[13px] sm:text-[14px] leading-[1.5] text-[var(--text-dim)] flex flex-wrap gap-x-5 gap-y-1">
+        <span className="max-w-[760px]">{c.heroCaption}</span>
+        <a href={sceneHref} className="text-[var(--accent-2)] font-medium no-underline hover:underline underline-offset-2">{c.heroOpen} →</a>
+        <a href={`${import.meta.env.BASE_URL}${FILM_CREDITS.slice(1)}`} className="text-[var(--text-dim)] underline underline-offset-2 hover:text-[var(--text)]">{FILM_COPY[homeLang(lang)].credits}</a>
       </figcaption>
     </figure>
   )
@@ -85,7 +83,7 @@ export function CompareSection({ lang, solibriHref }: { lang: string; solibriHre
       <div className="max-w-[1200px] mx-auto">
         <div className="max-w-[720px] mb-8 sm:mb-10">
           <div className="text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5">{c.label}</div>
-          <h2 id="compare-heading" className="font-semibold tracking-[-0.03em] m-0" style={{ fontSize: 'clamp(24px, 6.5vw, 42px)' }}>
+          <h2 id="compare-heading" className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>
             {c.title}
           </h2>
           <p className="text-[14px] sm:text-[16px] text-[var(--text-dim)] mt-3 mb-0 leading-[1.55]">{c.sub}</p>

@@ -65,7 +65,7 @@ export default function RevisionReportOffer() {
         )}
       </div>
       {phase === 'offer' && (
-        <button type="button" onClick={reserve} className="self-start h-8 px-3 rounded-lg border border-[var(--accent)] text-[var(--accent)] font-medium">
+        <button type="button" onClick={reserve} className="self-start h-8 px-3 rounded-lg border border-[var(--accent)] text-[var(--accent-text)] font-medium">
           {t('offer.reserve')}
         </button>
       )}

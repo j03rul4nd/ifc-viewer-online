@@ -30,13 +30,11 @@ export interface Tour {
 
 export const TOURS: Tour[] = [
   {
-    id: 'overview', section: 'overview', title: 'Your workspace', summary: 'What you get back, and where to look first.',
+    id: 'overview', section: 'overview', title: 'Your workspace', summary: 'Where to look first, and how to begin.',
     steps: [
-      { target: 'gain', title: 'What you get back', body: 'Hours and euros a month, estimated from your own figures. The assumptions are written under it, not hidden.' },
-      { target: 'roi', title: 'Put in your numbers', body: 'How many models you check a month and how long each takes by hand. We never ask what you would pay.' },
-      { target: 'attention', title: 'Only what got worse', body: 'A delivery that scored lower, a job that failed, credits running out. Empty means nothing to do today.' },
+      { target: 'next-steps', title: 'Start here', body: 'What people are waiting for, what is late and what is worth doing now. Each line does it in one click.' },
       { target: 'projects', title: 'Every delivery on record', body: 'Latest Health Score per project and how it moved since the last delivery: the record you show a client.' },
-      { target: 'trust', title: 'Why you can trust it', body: 'Data in the EU, certificates anyone can verify with one link, and an open-source engine reading your files.' },
+      { target: 'page-action', title: 'Bring a file', body: 'A model, a scan, drawings or a whole ZIP. Everything else in the workspace starts from a file.' },
     ],
   },
   {
@@ -100,17 +98,18 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    id: 'scenes', section: 'scenes', title: 'Scenes', summary: 'Saved views with their live data.',
+    id: 'scenes', section: 'scenes', title: 'Scenes', summary: 'Models and scans, framed to show something.',
     steps: [
-      { target: 'page-action', title: 'A scene keeps everything together', body: 'Camera, models, map and live data, ready to present, share or embed. New scenes start with your default data sources.' },
-      { target: 'scene-list', title: 'What each scene reads', body: '“Live data” lists the sources switched on in that scene. Open one to change them for that scene only.' },
+      { target: 'page-action', title: 'Open any model or scan', body: 'Pick a file, or drop it anywhere on this page. It opens as a scene in a few seconds and stays on this device.' },
+      { target: 'scene-list', title: 'Each scene is its views', body: 'The large picture is where it opens; the small ones are the rest of the presentation. Click any of them to go straight there.' },
     ],
   },
   {
-    id: 'scene', section: 'scenes/detail', title: 'Data in a scene', summary: 'Turn sources on, slow them down or filter them — here only.',
+    id: 'work', section: 'work', title: 'Tasks', summary: 'Who does what, and what waits for approval.',
     steps: [
-      { target: 'scene-sources', title: 'Inherited from your saved sources', body: 'Each row starts as you saved it under Data sources. “Default” means nothing was changed here.' },
-      { target: 'scene-sources', title: 'Change it for this scene', body: 'Switch a source off, refresh it less often or show only some records (for example floor = 3). The row then says “Changed here”; Reset undoes it.' },
+      { target: 'work-add', title: 'Write it in one line', body: 'Name a person with @, add a #label and say a day. It becomes a task with its owner and date when you press Enter.' },
+      { target: 'work-filter', title: 'Find yours', body: '“Mine” and “To approve” are what people are waiting for from you. The search box accepts the same words, so any filter can be combined.' },
+      { target: 'work-list', title: 'Change it from the list', body: 'The circle changes the state and the initials change the owner, without opening the task. Click the title for the conversation.' },
     ],
   },
   {

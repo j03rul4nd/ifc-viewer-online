@@ -192,7 +192,7 @@ export default function UnitsPanel({ viewerApiRef }: Props) {
                       <button type="button" title={t('isolate')} className="text-left hover:underline" onClick={() => isolate(u)}>
                         <span className="inline-block w-2 h-2 rounded-sm mr-1.5" style={{ background: STATUS_COLORS[u.status] }} />{u.name}
                       </button>
-                      <button type="button" className="ml-1.5 text-[10.5px] text-[var(--accent)] hover:underline" onClick={() => setHandoverId(u.id)}>
+                      <button type="button" className="ml-1.5 text-[10.5px] text-[var(--accent-text)] hover:underline" onClick={() => setHandoverId(u.id)}>
                         {String(st('handover.open'))}
                       </button>
                     </td>

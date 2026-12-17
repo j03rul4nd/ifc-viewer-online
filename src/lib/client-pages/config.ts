@@ -7,8 +7,28 @@
 // inside the client page through CSS variables (see `brandVars`), never to the
 // workspace chrome.
 
-export type BlockId = 'models' | 'certificates' | 'delivery' | 'documents' | 'contact'
-export const BLOCK_IDS: readonly BlockId[] = ['models', 'certificates', 'delivery', 'documents', 'contact']
+export type BlockId = 'scene' | 'asks' | 'milestones' | 'models' | 'certificates' | 'delivery' | 'documents' | 'contact'
+export const BLOCK_IDS: readonly BlockId[] = ['scene', 'asks', 'milestones', 'models', 'certificates', 'delivery', 'documents', 'contact']
+
+/**
+ * What the page is for. Each is its own composition (ClientPageView), not a
+ * recolour: handing a delivery over, showing where the work stands, presenting
+ * a design, filing a technical record, or just the links.
+ */
+export type TemplateId = 'handover' | 'progress' | 'presentation' | 'dossier' | 'simple'
+export const TEMPLATE_IDS: readonly TemplateId[] = ['handover', 'progress', 'presentation', 'dossier', 'simple']
+export const TEMPLATE_BLOCKS: Record<TemplateId, BlockId[]> = {
+  handover: ['delivery', 'models', 'certificates', 'documents', 'contact'],
+  progress: ['milestones', 'asks', 'scene', 'delivery', 'contact'],
+  presentation: ['scene', 'models', 'contact'],
+  dossier: ['scene', 'models', 'certificates', 'documents', 'contact'],
+  simple: ['models', 'documents', 'contact'],
+}
+
+export interface Milestone { name: string; date: string; done: boolean }
+/** Something the client has to do or decide. */
+export interface Ask { text: string; due: string }
+export const MAX_ROWS = 12
 
 export type PatternId = 'none' | 'dots' | 'grid' | 'diagonal' | 'blueprint' | 'waves' | 'hex'
 export const PATTERN_IDS: readonly PatternId[] = ['none', 'dots', 'grid', 'diagonal', 'blueprint', 'waves', 'hex']
@@ -31,6 +51,11 @@ export interface ClientPage {
   welcomeTitle: string
   welcome: string
   blocks: BlockId[]
+  template: TemplateId
+  /** Scene shown by the scene block; '' for the project's latest. */
+  sceneId: string
+  milestones: Milestone[]
+  asks: Ask[]
   /** The workspace project the page shows; '' for all. */
   projectId: string
   contactName: string
@@ -198,11 +223,15 @@ export function newPage(name: string, pages: ClientPage[], now = new Date().toIS
     id, name: name.trim() || 'Client page', slug: uniqueSlug(name, pages),
     logo: '', primary: '#1f5fbf', accent: '#c2410c', surface: 'light', pattern: 'grid', // theme-allow-color
     welcomeTitle: '', welcome: '', blocks: [...DEFAULT_BLOCKS], projectId: '',
+    template: 'simple', sceneId: '', milestones: [], asks: [],
     contactName: '', contactEmail: '', updatedAt: now,
   }
 }
 
 const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.slice(0, max) : '')
+
+const rows = (v: unknown): Array<Record<string, unknown>> => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object').slice(0, MAX_ROWS) : [])
+const day = (v: unknown): string => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '')
 
 /** Accepts anything (stored JSON, an import) and returns a valid page or null. */
 export function sanitizePage(raw: unknown): ClientPage | null {
@@ -227,6 +256,11 @@ export function sanitizePage(raw: unknown): ClientPage | null {
     welcomeTitle: str(r.welcomeTitle, 120),
     welcome: str(r.welcome, MAX_WELCOME),
     blocks: [...new Set(order)],
+    // Pages saved before there were templates keep the plain one.
+    template: TEMPLATE_IDS.includes(r.template as TemplateId) ? (r.template as TemplateId) : 'simple',
+    sceneId: /^[A-Za-z0-9_-]{1,60}$/.test(str(r.sceneId, 60)) ? str(r.sceneId, 60) : '',
+    milestones: rows(r.milestones).map((m) => ({ name: str(m.name, 80), date: day(m.date), done: m.done === true })).filter((m) => m.name),
+    asks: rows(r.asks).map((a) => ({ text: str(a.text, 160), due: day(a.due) })).filter((a) => a.text),
     projectId: str(r.projectId, 40),
     contactName: str(r.contactName, 80),
     contactEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '',

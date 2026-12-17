@@ -45,16 +45,16 @@ export function JobResultPanel({ result, kind, onRetry, onClose }: {
       <div className="flex flex-wrap gap-1.5">
         {result.ok && result.shareUrl && (
           <>
-            <button type="button" onClick={() => void copy(result.shareUrl!)} className={`${btn} border-[var(--accent)] text-[var(--accent)]`}>{copied ? t('panel.copied') : t('panel.copy')}</button>
+            <button type="button" onClick={() => void copy(result.shareUrl!)} className={`${btn} border-[var(--accent)] text-[var(--accent-text)]`}>{copied ? t('panel.copied') : t('panel.copy')}</button>
             <a href={result.shareUrl} target="_blank" rel="noopener noreferrer" className={`${btn} border-[var(--border)] text-[var(--text-dim)]`}>{t('panel.open')}</a>
           </>
         )}
         {result.ok && <a href={DELIVERABLES_PATH} className={`${btn} border-[var(--border)] text-[var(--text-dim)]`}>{t('panel.mine')}</a>}
         {!result.ok && result.action === 'sign_in' && (
-          <button type="button" onClick={openAccountModal} className={`${btn} border-[var(--accent)] text-[var(--accent)]`}>{t('panel.signIn')}</button>
+          <button type="button" onClick={openAccountModal} className={`${btn} border-[var(--accent)] text-[var(--accent-text)]`}>{t('panel.signIn')}</button>
         )}
         {!result.ok && result.action === 'retry' && (
-          <button type="button" onClick={onRetry} className={`${btn} border-[var(--accent)] text-[var(--accent)]`}>{t('panel.retry')}</button>
+          <button type="button" onClick={onRetry} className={`${btn} border-[var(--accent)] text-[var(--accent-text)]`}>{t('panel.retry')}</button>
         )}
       </div>
       {!result.ok && result.action === 'waitlist' && <ProReserveBlock surface="honey" />}

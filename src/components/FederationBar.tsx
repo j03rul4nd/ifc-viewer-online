@@ -300,7 +300,7 @@ export default function FederationBar({ models, query, onQuery, layersOpen, onLa
           {views.length === 0 && <p className="text-[10px] text-[var(--text-muted)] leading-snug px-0.5">{t('scene.federation.noViews')}</p>}
           {views.map((v) => (
             <div key={v.id} className="flex items-center gap-1">
-              <button onClick={() => onApply(v.id)} className="flex-1 min-w-0 text-left text-[11px] max-md:text-[13px] max-md:py-2 text-[var(--text)] hover:text-[var(--accent)] truncate px-0.5" title={t('scene.federation.applyView')}>
+              <button onClick={() => onApply(v.id)} className="flex-1 min-w-0 text-left text-[11px] max-md:text-[13px] max-md:py-2 text-[var(--text)] hover:text-[var(--accent-text)] truncate px-0.5" title={t('scene.federation.applyView')}>
                 {v.name}
                 <span className="ml-1 text-[9.5px] text-[var(--text-muted)]">
                   {Object.values(v.visible).filter(Boolean).length}/{Object.keys(v.visible).length}

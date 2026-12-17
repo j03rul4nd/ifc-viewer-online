@@ -1,0 +1,31 @@
+IFC Viewer Online, launch film: sources and licences
+
+The film, its clips and stills were rendered in Blender from the files below. Geometry was
+cut into storeys, recoloured and animated; positions and dimensions are those of the files.
+The music and effects were synthesised for this film.
+
+BUILDINGS
+Vienna apartment building, two versions (RealWorldTestModel-v2, Real-World-Escape-Route-Test-Model)
+  S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien. DOI 10.48436/wzp90-dmf60
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+DigitalHub (architecture, heating, ventilation, sanitary)
+  Copyright (c) 2020 RWTH Aachen University, E3D Institute of Energy Efficiency and Sustainable Building
+  MIT License. https://github.com/RWTH-E3D/DigitalHub
+Esplanades
+  (c) Esplan, published by buildingSMART. CC BY 4.0
+
+MAP
+Buildings, streets, water and trees of Vienna: (c) OpenStreetMap contributors, ODbL 1.0
+  https://www.openstreetmap.org/copyright
+
+POINT CLOUD
+Mont-Saint-Michel: LiDAR HD and BD ORTHO, IGN, Licence Ouverte 2.0 (Etalab)
+  https://geoservices.ign.fr/lidarhd
+  The colour comes from the orthophoto. The scan was thinned for drawing.
+
+FIGURES
+Vienna building: score 78, 507 elements with a repeated name, measured with the viewer on this file.
+Mont-Saint-Michel: 156.6 m from the sand to the tip of the statue, measured between scan points.
+
+TYPE
+Geist (SIL Open Font License 1.1); Noto Sans CJK and Noto Sans Thai (SIL Open Font License 1.1)

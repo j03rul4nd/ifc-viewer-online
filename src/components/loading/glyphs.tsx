@@ -125,7 +125,7 @@ export function IconButton({
   const tones = {
     default: 'text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]',
     danger:  'text-[var(--text-faint)] hover:text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)]',
-    armed:   'text-[var(--accent-contrast)] bg-[var(--danger)] hover:brightness-110',
+    armed:   'text-[var(--accent-contrast)] bg-[var(--danger-fill)] hover:brightness-110',
   }
   return (
     <button

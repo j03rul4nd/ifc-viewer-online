@@ -16,16 +16,18 @@
   --bg-hover: #21201D;
   --border-subtle: #2B2A26;
   --border-strong: #3A3933;
-  --border-control: #3A3933; /* inputs/form controls only */
+  --border-control: #706E68; /* inputs/form controls only: 3:1 on every surface */
   --text-primary: #ECEBE7;
   --text-secondary: #A09E98;
-  --text-tertiary: #85837E; /* 4.7:1 on --surface (was #7F7D78, 4.4:1) */
-  --accent: #0A8481;
+  --text-tertiary: #94928D; /* 5.2:1 on the raised surface */
+  --accent: #0A8481;        /* fills only: as text it is under 4.5:1 here */
+  --accent-text: #55CAC3;   /* links, active labels and icons */
   --accent-strong: #55CAC3;
   --accent-contrast: #FFFFFF;
   --success: #3FA866;
   --warning: #E9A23B;
-  --danger: #E0523F;
+  --danger: #F66E60;        /* text and marks */
+  --danger-fill: #C23A2B;   /* behind white text */
   --info: #5E9ED6;
   --scrim: #000;
   --focus-ring: #55CAC3;
@@ -47,12 +49,14 @@
   --text-tertiary: #65635E;
   --text-muted: #5A5853;
   --accent: #00696A;
+  --accent-text: #00696A;
   --accent-strong: #005556;
   --code-string: #8A5A12;
   --accent-contrast: #FFFFFF;
   --success: #206B38;
   --warning: #915C08;
   --danger: #AF2B25;
+  --danger-fill: #AF2B25;
   --info: #2F6FB0;
   --scrim: rgba(28, 27, 22, 0.45); /* consumers dim it further (opacity / color-mix) */
   --focus-ring: #00696A;
@@ -734,9 +738,11 @@ select option:disabled { color: var(--text-faint); }
   --text-dim:     #4E4D48;
   --text-faint:   #65635E;
   --accent:       #00696A;
+  --accent-text:  #00696A;
   --accent-2:     #006061;
   --ok:           #206B38;
   --danger:       #AF2B25;
+  --danger-fill:  #AF2B25;
   --warn:         #915C08;
   --code-string:  #8A5A12;
   /* Text that sets no colour of its own inherits from here, not from the

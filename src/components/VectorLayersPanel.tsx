@@ -324,11 +324,11 @@ export default function VectorLayersPanel({ viewerApiRef, onClose }: Props) {
                   className="w-full px-2 py-2 max-md:py-3 max-md:text-[13px] rounded-[7px] text-[11px] font-medium border border-dashed border-[var(--border-strong)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors disabled:opacity-50">
                   {busy ? t('working') : t('file.drop')}
                 </button>
-                <button disabled={busy} className="text-left text-[10px] text-[var(--accent)] hover:underline disabled:opacity-40"
+                <button disabled={busy} className="text-left text-[10px] text-[var(--accent-text)] hover:underline disabled:opacity-40"
                   onClick={() => report(addGeoJsonText(SAMPLE_LAYER_NAME, JSON.stringify(SAMPLE_GEOJSON), { type: 'url', url: 'sample:passeig-de-gracia', format: 'geojson' }))}>
                   {t('file.sample')}
                 </button>
-                <button disabled={busy} className="text-left text-[10px] text-[var(--accent)] hover:underline disabled:opacity-40"
+                <button disabled={busy} className="text-left text-[10px] text-[var(--accent-text)] hover:underline disabled:opacity-40"
                   onClick={() => report(addSimulatedLiveLayer(t('file.sampleLiveName')))}>
                   {t('file.sampleLive')}
                 </button>

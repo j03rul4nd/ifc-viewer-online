@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest'
+import { createWork, vote } from '../work/model'
+import { dismiss, loadDismissed, nextSteps, type StepContext } from './next-steps'
+
+const T = '2026-12-16T09:00:00.000Z'
+const ctx = (over: Partial<StepContext> = {}): StepContext => ({ me: 'lm', today: '2026-12-16', work: [], projects: [], pageProjects: [], scenes: [], cde: null, ...over } as StepContext)
+const review = (author: string, who: string) => createWork([], { title: 'Ready to show?', author, kind: 'review', reviewers: [{ who, state: 'pending' }] }, T)[0]
+const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) } } as Storage }
+
+describe('what comes next', () => {
+  it('says nothing when there is nothing to do', () => expect(nextSteps(ctx())).toEqual([]))
+
+  it('puts the review someone is waiting for first', () => {
+    let work = review('pv', 'lm')
+    ;[work] = createWork(work, { title: 'Late', author: 'lm', assignees: ['lm'], due: '2026-12-01' }, T)
+    expect(nextSteps(ctx({ work })).map((s) => s.kind)).toEqual(['review', 'late'])
+  })
+
+  it('tells the author, and only the author, that an approved one can be published', () => {
+    const work = vote(review('lm', 'pv'), 1, 'pv', 'approved', '', T)
+    expect(nextSteps(ctx({ work })).map((s) => s.kind)).toEqual(['publish'])
+    expect(nextSteps(ctx({ work, me: 'ms' }))).toEqual([])
+  })
+
+  it('an idea waved away twice stops coming, waiting work does not', () => {
+    const s = mem()
+    dismiss({ id: 'unassigned:1', kind: 'unassigned' }, s); dismiss({ id: 'unassigned:1.2', kind: 'unassigned' }, s)
+    dismiss({ id: 'review:8', kind: 'review' }, s); dismiss({ id: 'review:9', kind: 'review' }, s)
+    let work = review('pv', 'lm')
+    ;[work] = createWork(work, { title: 'Nobody has it', author: 'lm' }, T)
+    expect(nextSteps(ctx({ work, dismissed: loadDismissed(s) })).map((x) => x.kind)).toEqual(['review'])
+  })
+})

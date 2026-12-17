@@ -114,7 +114,7 @@ export default function SupplierUploadPage() {
           <div className="text-center py-10">
             <h1 className="text-[17px] font-semibold">{rx('This upload link has expired')}</h1>
             <p className="text-[13px] text-[var(--text-dim)] mt-2">{load.state === 'no_token' ? rx('This upload link is not complete. Open the link exactly as you received it.') : rx('Ask the company that sent it for a new link. Your files are not lost: nothing was uploaded.')}</p>
-            <p className="text-[12px] text-[var(--text-faint)] mt-4"><a className="text-[var(--accent)] hover:underline" href="/">{rx('You can still check your model for free in the viewer, without an account.')}</a></p>
+            <p className="text-[12px] text-[var(--text-faint)] mt-4"><a className="text-[var(--accent-text)] hover:underline" href="/">{rx('You can still check your model for free in the viewer, without an account.')}</a></p>
           </div>
         )}
         {load.state === 'busy' && (
@@ -197,7 +197,7 @@ export default function SupplierUploadPage() {
                         <ul className="text-[var(--text-dim)] space-y-0.5">
                           {naming.issues.map((x, i) => <li key={i}>· {namingIssueText(x, rx)}</li>)}
                           {check.worst.map((w) => (
-                            <li key={w.rule}>· <span className="font-mono">{w.rule}</span> ({rx('{{n}} elements', { n: w.count })}) <a className="text-[var(--accent)] hover:underline" href={'/' + fixGuidePath(w.rule, lang)} target="_blank" rel="noopener">{rx('How to fix it (free guide)')} ↗</a></li>
+                            <li key={w.rule}>· <span className="font-mono">{w.rule}</span> ({rx('{{n}} elements', { n: w.count })}) <a className="text-[var(--accent-text)] hover:underline" href={'/' + fixGuidePath(w.rule, lang)} target="_blank" rel="noopener">{rx('How to fix it (free guide)')} ↗</a></li>
                           ))}
                         </ul>
                       </div>

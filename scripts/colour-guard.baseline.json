@@ -181,7 +181,7 @@
   "src/features/hazard/view/hazard-layer.ts": 15,
   "src/hooks/sketch/useSketchInput.ts": 2,
   "src/hooks/useFederationLook.ts": 1,
-  "src/index.css": 68,
+  "src/index.css": 70,
   "src/lib/asbuilt/results-colors.ts": 5,
   "src/lib/blog-i18n/ca.ts": 18,
   "src/lib/blog-i18n/de.ts": 18,

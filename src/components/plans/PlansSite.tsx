@@ -126,7 +126,7 @@ function Overview() {
               <div className="mt-4">
                 {p.key === 'free' ? <a href={BASE} className="text-[13px] underline">Open the viewer</a>
                   : p.key === 'enterprise' ? <a href={`${BASE}on-premise-ifc-validator/`} className="text-[13px] underline">Talk to us</a>
-                  : <a href={hrefOf(p.key === 'reception' ? 'project' : p.key as PlansPage)} className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent)]">See {p.name} <ArrowRight size={13} aria-hidden /></a>}
+                  : <a href={hrefOf(p.key === 'reception' ? 'project' : p.key as PlansPage)} className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent-text)]">See {p.name} <ArrowRight size={13} aria-hidden /></a>}
               </div>
             </article>
           )

@@ -187,7 +187,7 @@ function ModelRow({ model, isActive, isIsolated, canDelete, multiModel, onActiva
           onClick={() => { haptic('tick'); onVisible(!model.visible) }}
           aria-label={model.visible ? t('scene.hideModel') : t('scene.showModel')}
           aria-pressed={model.visible}
-          className={`flex-none w-10 h-10 flex items-center justify-center rounded-[10px] ${model.visible ? 'text-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]' : 'text-[var(--text-muted)] bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]'}`}
+          className={`flex-none w-10 h-10 flex items-center justify-center rounded-[10px] ${model.visible ? 'text-[var(--accent-text)] bg-[color-mix(in_srgb,var(--accent)_12%,transparent)]' : 'text-[var(--text-muted)] bg-[color-mix(in_srgb,var(--text-primary)_4%,transparent)]'}`}
         >
           <svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2">
             {model.visible
@@ -196,7 +196,7 @@ function ModelRow({ model, isActive, isIsolated, canDelete, multiModel, onActiva
           </svg>
         </button>
         <button onClick={onActivate} className="flex-1 min-w-0 text-left py-1">
-          <p className={`text-[13.5px] font-medium truncate leading-tight ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text)]'}`}>
+          <p className={`text-[13.5px] font-medium truncate leading-tight ${isActive ? 'text-[var(--accent-text)]' : 'text-[var(--text)]'}`}>
             {model.fileName}
           </p>
           <p className="text-[11px] text-[var(--text-muted)] leading-tight mt-0.5">
@@ -232,7 +232,7 @@ function ModelRow({ model, isActive, isIsolated, canDelete, multiModel, onActiva
         onClick={(e) => { e.stopPropagation(); onVisible(!model.visible) }}
         title={model.visible ? t('scene.hideModel') : t('scene.showModel')}
         className={`flex-none w-5 h-5 flex items-center justify-center rounded transition-colors ${
-          model.visible ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
+          model.visible ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
         } hover:text-[var(--text)]`}
       >
         {model.visible ? (
@@ -250,7 +250,7 @@ function ModelRow({ model, isActive, isIsolated, canDelete, multiModel, onActiva
 
       {/* Model info — click to activate */}
       <button onClick={onActivate} onDoubleClick={onFrame} title={t('scene.frameOnDoubleClick')} className="flex-1 min-w-0 text-left px-0.5">
-        <p className={`text-[12px] font-medium truncate leading-tight ${isActive ? 'text-[var(--accent)]' : 'text-[var(--text)]'}`}>
+        <p className={`text-[12px] font-medium truncate leading-tight ${isActive ? 'text-[var(--accent-text)]' : 'text-[var(--text)]'}`}>
           {model.fileName}
         </p>
         <p className="text-[10px] text-[var(--text-muted)] leading-tight">
@@ -310,7 +310,7 @@ function ModelRow({ model, isActive, isIsolated, canDelete, multiModel, onActiva
       <button
         onClick={(e) => { e.stopPropagation(); onValidate() }}
         title={t('scene.validateModel')}
-        className="flex-none w-6 h-6 flex items-center justify-center rounded text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors"
+        className="flex-none w-6 h-6 flex items-center justify-center rounded text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors"
       >
         <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
           <path d="M1 1h10v2H1zM1 5h7v2H1zM1 9h4v2H1z" opacity="0.6"/>
@@ -703,7 +703,7 @@ export default function ScenePanel({
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-[var(--border)]">
         <div className="flex items-center gap-2">
-          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-[var(--accent)]">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.4" className="text-[var(--accent-text)]">
             <rect x="1" y="1" width="5" height="5" rx="0.8" />
             <rect x="7" y="1" width="5" height="5" rx="0.8" />
             <rect x="1" y="7" width="5" height="5" rx="0.8" />
@@ -921,7 +921,7 @@ export default function ScenePanel({
               className={[
                 'flex-1 h-[28px] rounded-[7px] text-[11px] font-medium transition-all border',
                 renderQuality === 'quality'
-                  ? 'bg-[var(--surface-2)] text-[var(--accent)] border-[color-mix(in_srgb,var(--accent)_50%,transparent)]'
+                  ? 'bg-[var(--surface-2)] text-[var(--accent-text)] border-[color-mix(in_srgb,var(--accent)_50%,transparent)]'
                   : 'text-[var(--text-dim)] border-[var(--border)] hover:border-[var(--border-strong)] hover:text-[var(--text)]',
               ].join(' ')}
               title={t('renderQuality.qualityHint')}

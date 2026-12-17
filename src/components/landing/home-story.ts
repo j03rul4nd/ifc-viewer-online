@@ -8,8 +8,8 @@
 
 import type { HomeLang } from './home-copy'
 
-export type StorySection = 'hero' | 'proof' | 'founder' | 'how' | 'jobs' | 'trust' | 'workspace' | 'paid' | 'more' | 'faq' | 'final'
-export const STORY_ORDER: StorySection[] = ['hero', 'proof', 'founder', 'how', 'jobs', 'trust', 'workspace', 'paid', 'more', 'faq', 'final']
+export type StorySection = 'hero' | 'proof' | 'show' | 'how' | 'jobs' | 'trust' | 'workspace' | 'founder' | 'paid' | 'more' | 'faq' | 'final'
+export const STORY_ORDER: StorySection[] = ['hero', 'proof', 'show', 'how', 'jobs', 'trust', 'workspace', 'founder', 'paid', 'more', 'faq', 'final']
 
 interface Item { title: string; body: string }
 
@@ -49,7 +49,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: 'What you get',
       title: 'A score, and a list of what to fix first',
-      body: 'These three models score 77 out of 100. The panel puts the biggest problems at the top: 610 elements without a type, 423 without a long name. Click one and the elements light up in the model.',
+      body: 'This apartment building scores 78 out of 100. The biggest problem comes first: 507 elements share their name with another one. Press Fix all 507 and your browser renames them.',
       cta: 'Try it with your own model',
     },
     how: {
@@ -115,7 +115,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: 'Lo que obtienes',
       title: 'Una nota y la lista de lo que hay que corregir primero',
-      body: 'Estos tres modelos sacan un 77 sobre 100. El panel pone arriba los problemas más grandes: 610 elementos sin tipo y 423 sin nombre largo. Haz clic en uno y los elementos se iluminan en el modelo.',
+      body: 'Este edificio de viviendas saca un 78 sobre 100. El problema más grande va primero: 507 elementos comparten nombre con otro. Pulsa Corregir 507 y tu navegador los renombra.',
       cta: 'Pruébalo con tu propio modelo',
     },
     how: {
@@ -181,7 +181,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: 'Què obtens',
       title: 'Una nota i la llista del que cal corregir primer',
-      body: 'Aquests tres models treuen un 77 sobre 100. El panell posa a dalt els problemes més grans: 610 elements sense tipus i 423 sense nom llarg. Fes-hi clic i els elements s’il·luminen al model.',
+      body: 'Aquest edifici d’habitatges treu un 78 sobre 100. El problema més gran va primer: 507 elements comparteixen nom amb un altre. Prem Corregeix 507 i el teu navegador els reanomena.',
       cta: 'Prova-ho amb el teu model',
     },
     how: {
@@ -247,7 +247,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: 'Was Sie bekommen',
       title: 'Eine Bewertung und eine Liste, was zuerst zu beheben ist',
-      body: 'Diese drei Modelle erreichen 77 von 100. Oben stehen die größten Probleme: 610 Elemente ohne Typ, 423 ohne Langnamen. Ein Klick, und die Elemente leuchten im Modell auf.',
+      body: 'Dieses Wohnhaus erreicht 78 von 100 Punkten. Das größte Problem steht oben: 507 Elemente teilen sich ihren Namen mit einem anderen. Ein Klick auf „507 beheben“, und Ihr Browser benennt sie um.',
       cta: 'Mit dem eigenen Modell testen',
     },
     how: {
@@ -313,7 +313,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: 'Ce que vous obtenez',
       title: 'Une note, et la liste de ce qu’il faut corriger d’abord',
-      body: 'Ces trois maquettes obtiennent 77 sur 100. Le panneau place en tête les plus gros problèmes : 610 éléments sans type, 423 sans nom long. Un clic, et les éléments s’allument dans la maquette.',
+      body: 'Cet immeuble obtient 78 sur 100. Le plus gros problème vient en premier : 507 éléments portent le même nom qu’un autre. Cliquez sur Corriger 507 et votre navigateur les renomme.',
       cta: 'Essayer avec votre maquette',
     },
     how: {
@@ -379,7 +379,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: 'Cosa ottieni',
       title: 'Un punteggio e l’elenco di cosa correggere per primo',
-      body: 'Questi tre modelli ottengono 77 su 100. Il pannello mette in cima i problemi più grossi: 610 elementi senza tipo, 423 senza nome esteso. Un clic e gli elementi si illuminano nel modello.',
+      body: 'Questo edificio residenziale ottiene 78 su 100. Il problema più grande viene prima: 507 elementi hanno lo stesso nome di un altro. Premi Correggi 507 e il tuo browser li rinomina.',
       cta: 'Provalo con il tuo modello',
     },
     how: {
@@ -445,7 +445,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: 'O que obtém',
       title: 'Uma nota e a lista do que corrigir primeiro',
-      body: 'Estes três modelos têm 77 em 100. O painel põe no topo os maiores problemas: 610 elementos sem tipo, 423 sem nome longo. Um clique e os elementos acendem no modelo.',
+      body: 'Este edifício de habitação tem 78 em 100. O maior problema vem primeiro: 507 elementos partilham o nome com outro. Prima Corrigir 507 e o seu navegador dá-lhes novos nomes.',
       cta: 'Experimente com o seu modelo',
     },
     how: {
@@ -511,7 +511,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: 'わかること',
       title: 'スコアと、最初に直すべき項目の一覧',
-      body: 'この 3 つのモデルのスコアは 100 点中 77 点です。パネルの上位には大きな問題が並びます。タイプのない要素が 610 個、長い名前のない要素が 423 個。クリックすると該当要素がモデル上で強調表示されます。',
+      body: 'この集合住宅のスコアは 100 点中 78 点です。一番大きな問題が先頭に出ます。名前が重複している要素は 507 個。「507 件をすべて修正」を押すと、ブラウザの中で名前が付け直されます。',
       cta: '自分のモデルで試す',
     },
     how: {
@@ -577,7 +577,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: '您会得到什么',
       title: '一个评分，和一份先改什么的清单',
-      body: '这三个模型得分 77（满分 100）。面板把最大的问题排在最前面：610 个构件没有类型，423 个没有长名称。点击一项，相关构件就会在模型中高亮。',
+      body: '这栋住宅楼得分 78（满分 100）。最大的问题排在最前面：507 个构件与其他构件重名。点击“全部修复（507）”，浏览器就会为它们重新命名。',
       cta: '用自己的模型试试',
     },
     how: {
@@ -643,7 +643,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     proof: {
       label: 'สิ่งที่คุณจะได้',
       title: 'คะแนน และรายการสิ่งที่ต้องแก้ก่อน',
-      body: 'โมเดลทั้งสามนี้ได้ 77 จาก 100 แผงด้านข้างเรียงปัญหาใหญ่ไว้ด้านบน: 610 ชิ้นไม่มีประเภท 423 ชิ้นไม่มีชื่อยาว คลิกหนึ่งครั้ง ชิ้นส่วนเหล่านั้นจะไฮไลต์ในโมเดล',
+      body: 'อาคารที่พักอาศัยนี้ได้ 78 จาก 100 ปัญหาใหญ่ที่สุดมาก่อน: 507 ชิ้นมีชื่อซ้ำกับชิ้นอื่น กดแก้ไขทั้งหมด (507) แล้วเบราว์เซอร์ของคุณจะตั้งชื่อใหม่ให้',
       cta: 'ลองกับโมเดลของคุณเอง',
     },
     how: {

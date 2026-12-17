@@ -80,7 +80,7 @@ export default function ProjectMemoryBar({ hidden = false }: { hidden?: boolean 
           <span className="text-[10px] text-[var(--text-dim)]">{t('memory.offer')}</span>
           <button
             onClick={acceptOffer}
-            className="text-[10px] font-medium text-[var(--accent)] hover:underline"
+            className="text-[10px] font-medium text-[var(--accent-text)] hover:underline"
           >
             {t('memory.offerCta')}
           </button>

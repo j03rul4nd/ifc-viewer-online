@@ -1,0 +1,127 @@
+// ─── Home page: silent loops, the film, and what the viewer does in motion ───
+// A loop is its poster until it is on screen. It plays only while visible,
+// always has a pause button, and stays a still picture for readers who ask for
+// less motion or less data. Sound exists only in the film, after a press.
+
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import * as Icons from '../Icons'
+import { homeLang } from './home-copy'
+import { FILM_COPY, SHOW_ORDER, clip, film, watchLabel, type FilmClip, type ShowId } from './home-film'
+import { SECTION_ATTR } from './section-views'
+
+const url = (p: string) => `${import.meta.env.BASE_URL}${p.slice(1)}`
+
+/** Autoplay is off for reduced motion and data saver; the play button still works. */
+function staysStill(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true
+  const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!saver
+}
+
+const CONTROL = 'inline-flex items-center justify-center h-11 rounded-[10px] bg-[var(--bg)] text-[var(--text)] border border-[var(--border-strong)] cursor-pointer hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]'
+
+export function Loop({ source, alt, lang, picture, children }: {
+  source: FilmClip
+  alt: string
+  lang: string
+  /** Replaces the lazy poster (the hero's eager, art-directed picture). */
+  picture?: ReactNode
+  /** Controls before the pause button. */
+  children?: ReactNode
+}) {
+  const c = FILM_COPY[homeLang(lang)]
+  const box = useRef<HTMLDivElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+  const [loaded, setLoaded] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [wants, setWants] = useState(() => !staysStill())
+  const [playing, setPlaying] = useState(false)
+
+  useEffect(() => {
+    const el = box.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.35 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => { if (visible && wants) setLoaded(true) }, [visible, wants])
+  useEffect(() => {
+    const v = video.current
+    if (!v) return
+    if (visible && wants) void v.play().catch(() => setWants(false))
+    else v.pause()
+  }, [visible, wants, loaded])
+
+  return (
+    <div ref={box} data-loop={source.src} className="relative aspect-video overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
+      {picture ?? (
+        <img src={url(source.poster)} alt={alt} width={source.width} height={source.height} loading="lazy" decoding="async" className="block w-full h-full object-cover" />
+      )}
+      {loaded && (
+        <video
+          ref={video} src={url(source.src)} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}
+          width={source.width} height={source.height}
+          onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
+          className="absolute inset-0 block w-full h-full object-cover"
+        />
+      )}
+      {/* Bottom left: the map and scan credits are drawn at the bottom right. */}
+      <div className="absolute left-3 bottom-3 sm:left-4 sm:bottom-4 flex gap-2">
+        {children}
+        <button type="button" onClick={() => setWants(!playing)} aria-label={playing ? c.pause : c.play} className={`${CONTROL} w-11`}>
+          {playing ? <Icons.Pause size={15} /> : <Icons.Play size={15} />}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ── The hero: the loop, and the film with sound in the same frame ────────────
+export function HeroFilm({ lang, alt, picture }: { lang: string; alt: string; picture: ReactNode }) {
+  const l = homeLang(lang)
+  const [on, setOn] = useState(false)
+  if (on) {
+    const f = film(l)
+    return (
+      <video
+        src={url(f.src)} poster={url(f.poster)} controls autoPlay playsInline preload="auto" width={f.width} height={f.height} aria-label={watchLabel(l)}
+        className="block w-full aspect-video rounded-xl sm:rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
+      />
+    )
+  }
+  return (
+    <Loop source={clip('hero', l)} alt={alt} lang={lang} picture={picture}>
+      <button type="button" onClick={() => setOn(true)} data-cta="home_film" className={`${CONTROL} gap-2.5 px-4 text-[14px] font-semibold`}>
+        <Icons.Play size={14} />
+        {watchLabel(l)}
+      </button>
+    </Loop>
+  )
+}
+
+// ── From one file to the whole project: four things, one line each ───────────
+function Show({ id, lang }: { id: ShowId; lang: string }) {
+  const l = homeLang(lang)
+  const c = FILM_COPY[l].items[id]
+  return (
+    <article>
+      <Loop source={clip(id, l)} alt={`${c.title}. ${c.body}`} lang={lang} />
+      <h3 className="text-[19px] sm:text-[21px] font-semibold tracking-[-0.02em] leading-[1.25] m-0 mt-4 sm:mt-5 text-balance">{c.title}</h3>
+      <p className="text-[15px] text-[var(--text-dim)] leading-[1.6] m-0 mt-1.5">{c.body}</p>
+    </article>
+  )
+}
+
+export function ShowSection({ lang }: { lang: string }) {
+  return (
+    <section id="show" {...{ [SECTION_ATTR]: 'show' }} className="border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7" aria-labelledby="show-heading">
+      <div className="max-w-[1200px] mx-auto">
+        <h2 id="show-heading" className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 mb-8 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{FILM_COPY[homeLang(lang)].title}</h2>
+        <div className="grid gap-10 md:gap-x-8 md:gap-y-14 md:grid-cols-2">
+          {SHOW_ORDER.map((id) => <Show key={id} id={id} lang={lang} />)}
+        </div>
+      </div>
+    </section>
+  )
+}

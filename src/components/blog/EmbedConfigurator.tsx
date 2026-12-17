@@ -134,7 +134,7 @@ export default function EmbedConfigurator({
             <button
               onClick={() => { if (validUrl) setPreviewUrl(trimmed) }}
               disabled={!validUrl || !dirty}
-              className="px-3 h-9 rounded-lg text-[12px] font-medium whitespace-nowrap transition-colors disabled:opacity-40 border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--accent)]/10"
+              className="px-3 h-9 rounded-lg text-[12px] font-medium whitespace-nowrap transition-colors disabled:opacity-40 border border-[var(--accent)] text-[var(--accent-text)] hover:bg-[var(--accent)]/10"
             >
               Update preview
             </button>
@@ -155,7 +155,7 @@ export default function EmbedConfigurator({
             {tools !== null && (
               <button
                 onClick={() => setTools(null)}
-                className="text-[11px] text-[var(--accent)] hover:underline"
+                className="text-[11px] text-[var(--accent-text)] hover:underline"
               >
                 reset
               </button>
@@ -256,7 +256,7 @@ export default function EmbedConfigurator({
             {validUrl && (
               <button
                 onClick={() => void copy()}
-                className="flex items-center gap-1 text-[11px] text-[var(--text-dim)] hover:text-[var(--accent)] transition-colors"
+                className="flex items-center gap-1 text-[11px] text-[var(--text-dim)] hover:text-[var(--accent-text)] transition-colors"
               >
                 {copied ? '✓ Copied' : 'Copy'}
               </button>

@@ -266,7 +266,7 @@ export function JoinForm({ layer }: { layer: VectorLayer }) {
 
   if (!open) {
     return (
-      <button type="button" className="self-start text-[10px] text-[var(--accent)] hover:underline" onClick={() => setOpen(true)}>
+      <button type="button" className="self-start text-[10px] text-[var(--accent-text)] hover:underline" onClick={() => setOpen(true)}>
         + {t('join.open')}
       </button>
     )
