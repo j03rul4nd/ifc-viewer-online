@@ -6120,6 +6120,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         description: "打开一个带“测量”面板的示例 IFC。选择几个构件（或在模型树中选择整个楼层），然后在面板中点击“工程量统计”。",
         hint: "在 IFC 类、类型和楼层之间切换分组方式，CSV 会随分组变化。",
       },
+      productFilm('film-wukang', 'zh'),
       { type: "h2", text: "IFC 中的工程量从哪里来" },
       {
         type: "p",
