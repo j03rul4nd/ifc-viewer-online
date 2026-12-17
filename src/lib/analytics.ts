@@ -668,6 +668,7 @@ export function trackExportClicked(props: {
  *   'section_plane'       → clip/section plane created
  *   'floor_plan'          → 2D floor plan view opened
  *   'takeoff'             → quantity takeoff computed
+ *   'measure_report'      → measurement report (PDF) made
  *   'ebook_download'      → the /ebook lead magnet PDF was downloaded
  *   'batch_fix_preview'   → the batch rename preview dialog opened
  *
@@ -695,6 +696,7 @@ export function trackFeatureUsed(props: {
     | 'section_plane'
     | 'floor_plan'
     | 'takeoff'
+    | 'measure_report'
     | 'copy_for_ai'
     | 'bcf_create_topic'
     | 'ebook_download'

@@ -163,7 +163,10 @@
     "showAll": "Mostra tutte",
     "clearAll": "Cancella tutto",
     "confirmClear": "Eliminare {{count}}?",
-    "confirmClear_other": "Eliminare {{count}}?"
+    "confirmClear_other": "Eliminare {{count}}?",
+    "deleted_one": "{{count}} misura eliminata",
+    "deleted_other": "{{count}} misure eliminate",
+    "undoChange": "Annulla"
   },
   "export": {
     "name": "Nome",
@@ -177,7 +180,19 @@
     "check": "Verifica",
     "note": "Nota",
     "on": "Su",
-    "elevation": "Quota (m s.l.m.)"
+    "elevation": "Quota (m s.l.m.)",
+    "report": "Report PDF",
+    "reportHint": "Un PDF con la vista, i totali, la tabella e una pianta per piano con le misure",
+    "reportReady": "Report pronto",
+    "more": "Altri formati",
+    "working": "Preparazione…",
+    "failed": "Non è stato possibile creare il file. Riprova.",
+    "xlsx": "Excel",
+    "dxf": "Pianta DXF",
+    "dxfHint": "Le piante con le misure su un proprio layer, per il CAD",
+    "drawing": "Apri come disegno",
+    "drawingHint": "Apre le piante con le misure accanto al modello",
+    "detail": "Dettaglio"
   },
   "section": {
     "title": "Sezione",
@@ -253,7 +268,8 @@
     "options": "Opzioni",
     "latest": "Ultima",
     "levels": "Piani",
-    "position": "Posizione del taglio"
+    "position": "Posizione del taglio",
+    "adjust": "Trascina un punto"
   },
   "rules": {
     "extrusion": "Altezza → volume",
@@ -347,9 +363,9 @@
     "route-unavailable": "I percorsi non sono disponibili qui"
   },
   "session": {
-    "open": "Apri",
+    "open": "Apri un file",
     "openHint": "Apri un file di misure (.json) e aggiungilo all’elenco",
-    "save": "Salva",
+    "save": "Salva su file",
     "saveHint": "Salva tutte le misure — con requisiti, altezze e note — in un .json da riaprire o condividere",
     "offer_one": "{{count}} misura dalla tua ultima sessione su questi modelli",
     "offer_other": "{{count}} misure dalla tua ultima sessione su questi modelli",
@@ -366,7 +382,9 @@
       "not-json": "Il file non è un JSON valido.",
       "not-measurements": "Il file non è un file di misure.",
       "newer-version": "Il file è stato salvato da una versione più recente: ricarica la pagina e riprova."
-    }
+    },
+    "unsaved": "Questo browser non permette di salvare. Scarica un file per non perdere le misure.",
+    "openFile": "Apri un file salvato"
   },
   "anchor": {
     "terrain": "Terreno",
@@ -398,5 +416,20 @@
       "car": "In auto ai limiti di velocità, sensi unici rispettati; senza traffico, semafori né parcheggio."
     },
     "guessed": "{{m}} senza pavimento o porta modellati"
+  },
+  "report": {
+    "title": "Report delle misure",
+    "count": "Misure",
+    "page": "Pagina {{n}} di {{total}}",
+    "scale": "Scala",
+    "detailView": "zona misurata",
+    "noPlan": "Qui non è stato possibile tagliare la pianta: sono mostrate solo le misure.",
+    "planAt": "Pianta a {{height}}",
+    "madeWith": "Creato con IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Invia il prossimo con il logo della tua azienda.",
+    "cta": "Vedi Project",
+    "dismiss": "Chiudi"
   }
 }

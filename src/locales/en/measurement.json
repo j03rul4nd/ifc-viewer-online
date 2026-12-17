@@ -163,7 +163,10 @@
     "showAll": "Show all",
     "clearAll": "Clear all",
     "confirmClear": "Delete {{count}}?",
-    "confirmClear_other": "Delete {{count}}?"
+    "confirmClear_other": "Delete {{count}}?",
+    "deleted_one": "{{count}} measurement deleted",
+    "deleted_other": "{{count}} measurements deleted",
+    "undoChange": "Undo"
   },
   "export": {
     "name": "Name",
@@ -177,7 +180,19 @@
     "check": "Check",
     "note": "Note",
     "on": "On",
-    "elevation": "Elevation (m a.s.l.)"
+    "elevation": "Elevation (m a.s.l.)",
+    "report": "PDF report",
+    "reportHint": "A PDF with the view, the totals, the table and a floor plan per storey with the measurements on it",
+    "reportReady": "Report ready",
+    "more": "Other formats",
+    "working": "Preparing…",
+    "failed": "The file could not be made. Try again.",
+    "xlsx": "Excel",
+    "dxf": "DXF plan",
+    "dxfHint": "The floor plans with the measurements on their own layer, for CAD",
+    "drawing": "Open as drawing",
+    "drawingHint": "Opens the floor plans with the measurements next to the model",
+    "detail": "Detail"
   },
   "section": {
     "title": "Section",
@@ -253,7 +268,8 @@
     "options": "Options",
     "latest": "Latest",
     "levels": "Levels",
-    "position": "Cut position"
+    "position": "Cut position",
+    "adjust": "Drag a point"
   },
   "rules": {
     "extrusion": "Height → volume",
@@ -347,9 +363,9 @@
     "route-unavailable": "Routes are not available here"
   },
   "session": {
-    "open": "Open",
+    "open": "Open a file",
     "openHint": "Open a measurements file (.json) and add it to the list",
-    "save": "Save",
+    "save": "Save to file",
     "saveHint": "Save every measurement — with requirements, heights and notes — as a .json file to reopen or share",
     "offer_one": "{{count}} measurement from your last session on these models",
     "offer_other": "{{count}} measurements from your last session on these models",
@@ -366,7 +382,9 @@
       "not-json": "That file is not valid JSON.",
       "not-measurements": "That file is not a measurements file.",
       "newer-version": "That file was saved by a newer version — reload the page and try again."
-    }
+    },
+    "unsaved": "This browser is not letting us save. Download a file so you don't lose your measurements.",
+    "openFile": "Open a saved file"
   },
   "anchor": {
     "terrain": "Ground",
@@ -398,5 +416,20 @@
       "car": "Free-flow driving at the speed limits, one-ways respected; no traffic, lights or parking time."
     },
     "guessed": "{{m}} crossed where the model has no floor or no door"
+  },
+  "report": {
+    "title": "Measurement report",
+    "count": "Measurements",
+    "page": "Page {{n}} of {{total}}",
+    "scale": "Scale",
+    "detailView": "measured area",
+    "noPlan": "The floor plan could not be cut here: only the measurements are shown.",
+    "planAt": "Plan at {{height}}",
+    "madeWith": "Made with IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Send the next one with your company logo.",
+    "cta": "See Project",
+    "dismiss": "Dismiss"
   }
 }

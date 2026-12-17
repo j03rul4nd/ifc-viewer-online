@@ -163,7 +163,10 @@
     "showAll": "Alle einblenden",
     "clearAll": "Alle löschen",
     "confirmClear": "{{count}} löschen?",
-    "confirmClear_other": "{{count}} löschen?"
+    "confirmClear_other": "{{count}} löschen?",
+    "deleted_one": "{{count}} Messung gelöscht",
+    "deleted_other": "{{count}} Messungen gelöscht",
+    "undoChange": "Rückgängig"
   },
   "export": {
     "name": "Name",
@@ -177,7 +180,19 @@
     "check": "Prüfung",
     "note": "Notiz",
     "on": "Auf",
-    "elevation": "Höhe (m ü. NN)"
+    "elevation": "Höhe (m ü. NN)",
+    "report": "PDF-Bericht",
+    "reportHint": "Ein PDF mit Ansicht, Summen, Tabelle und einem Grundriss je Geschoss mit den Messungen",
+    "reportReady": "Bericht fertig",
+    "more": "Weitere Formate",
+    "working": "Wird vorbereitet…",
+    "failed": "Die Datei konnte nicht erstellt werden. Versuche es noch einmal.",
+    "xlsx": "Excel",
+    "dxf": "DXF-Grundriss",
+    "dxfHint": "Die Grundrisse mit den Messungen auf einem eigenen Layer, für CAD",
+    "drawing": "Als Plan öffnen",
+    "drawingHint": "Öffnet die Grundrisse mit den Messungen neben dem Modell",
+    "detail": "Detail"
   },
   "section": {
     "title": "Schnitt",
@@ -253,7 +268,8 @@
     "options": "Optionen",
     "latest": "Zuletzt",
     "levels": "Geschosse",
-    "position": "Schnittposition"
+    "position": "Schnittposition",
+    "adjust": "Punkt ziehen"
   },
   "rules": {
     "extrusion": "Höhe → Volumen",
@@ -347,9 +363,9 @@
     "route-unavailable": "Routen sind hier nicht verfügbar"
   },
   "session": {
-    "open": "Öffnen",
+    "open": "Datei öffnen",
     "openHint": "Messungsdatei (.json) öffnen und zur Liste hinzufügen",
-    "save": "Speichern",
+    "save": "Als Datei speichern",
     "saveHint": "Alle Messungen – mit Anforderungen, Höhen und Notizen – als .json speichern, um sie wieder zu öffnen oder zu teilen",
     "offer_one": "{{count}} Messung aus Ihrer letzten Sitzung mit diesen Modellen",
     "offer_other": "{{count}} Messungen aus Ihrer letzten Sitzung mit diesen Modellen",
@@ -366,7 +382,9 @@
       "not-json": "Die Datei ist kein gültiges JSON.",
       "not-measurements": "Die Datei ist keine Messungsdatei.",
       "newer-version": "Die Datei wurde mit einer neueren Version gespeichert – Seite neu laden und erneut versuchen."
-    }
+    },
+    "unsaved": "Dieser Browser lässt kein Speichern zu. Lade eine Datei herunter, damit deine Messungen nicht verloren gehen.",
+    "openFile": "Gespeicherte Datei öffnen"
   },
   "anchor": {
     "terrain": "Gelände",
@@ -398,5 +416,20 @@
       "car": "Auto mit der zulässigen Höchstgeschwindigkeit, Einbahnstraßen beachtet; ohne Verkehr, Ampeln und Parken."
     },
     "guessed": "{{m}} ohne modellierten Boden oder Tür"
+  },
+  "report": {
+    "title": "Messbericht",
+    "count": "Messungen",
+    "page": "Seite {{n}} von {{total}}",
+    "scale": "Maßstab",
+    "detailView": "gemessener Bereich",
+    "noPlan": "Der Grundriss konnte hier nicht geschnitten werden: Nur die Messungen sind zu sehen.",
+    "planAt": "Grundriss auf {{height}}",
+    "madeWith": "Erstellt mit IFC Viewer Online · ifcvieweronline.eu"
+  },
+  "offer": {
+    "logo": "Den nächsten mit Ihrem Firmenlogo versenden.",
+    "cta": "Project ansehen",
+    "dismiss": "Schließen"
   }
 }

@@ -55,7 +55,7 @@ export function RouteDetails({ item, settings: s, busy, onMode }: { item: PathIt
     <div className="mt-1.5 rounded-[7px] bg-[var(--surface)] border border-[var(--border)] px-2 py-1.5 flex flex-col gap-1.5" onClick={(e) => e.stopPropagation()}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[15px] font-semibold tabular-nums text-[var(--text)]">{formatDuration(r.seconds)}</span>
-        <span className="text-[11px] font-mono tabular-nums text-[var(--text-dim)]">{distance(r.metres, s)}</span>
+        <span className="text-[11px] tabular-nums text-[var(--text-dim)]">{distance(r.metres, s)}</span>
       </div>
       {!indoorOnly && <RouteModeChips value={r.mode} onChange={onMode} disabled={busy} />}
       <ol className="flex flex-col gap-1">
@@ -72,7 +72,7 @@ export function RouteDetails({ item, settings: s, busy, onMode }: { item: PathIt
                 )}
               </span>
               {l.kind !== 'door' && (
-                <span className="shrink-0 font-mono tabular-nums text-[var(--text-dim)] text-right">
+                <span className="shrink-0 tabular-nums text-[var(--text-dim)] text-right">
                   {formatDuration(l.seconds)}<span className="block text-[var(--text-faint)]">{distance(l.metres, s)}</span>
                 </span>
               )}
