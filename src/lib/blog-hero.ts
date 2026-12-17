@@ -17,10 +17,15 @@ export function heroSources(heroImage: string): Array<{ src: string; width: numb
     : [{ src: compact, width: 800 }, { src: heroImage, width: 1600 }]
 }
 
+/** A figure in the reader's language, when it was captured once per language. */
+export function shotSrc(src: string, lang: string): string {
+  const name = src.match(/([^/]+)\.[a-z0-9]+$/i)?.[1]
+  return localizedSrc(src, !!name && LOCALIZED_SHOTS.has(name), lang)
+}
+
 /** The post's hero in its own language, when that figure was captured once per language. */
 export function postHero(post: { heroImage?: string; lang?: string }): string | undefined {
-  const name = post.heroImage?.match(/([^/]+)\.[a-z0-9]+$/i)?.[1]
-  return post.heroImage && localizedSrc(post.heroImage, !!name && LOCALIZED_SHOTS.has(name), post.lang ?? 'en')
+  return post.heroImage && shotSrc(post.heroImage, post.lang ?? 'en')
 }
 
 /** The hero spans the page width at every breakpoint. */

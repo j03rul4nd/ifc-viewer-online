@@ -258,7 +258,7 @@ describe('generateBlogPages — per-post pages (EN)', () => {
     expect(html).toContain('blog/covers/ifc-point-cloud-browser-scan-to-bim.png')
     expect(html).toContain('blog/images/ifc-point-cloud-browser-scan-to-bim-1600x900.jpg')
     expect(html).toContain('"@type":"ImageObject"')
-    expect(html).toContain('real CRAS Labs TLS point cloud')
+    expect(html).toContain('Real laser scan of the CRAS Labs building')
   })
 
   it('uses the clean Ciutadella product capture as the primary map-article image', () => {

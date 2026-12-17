@@ -21,28 +21,20 @@ const isPhoto = (src: string | undefined): src is string =>
   !!src && src.includes('/') && /\.jpe?g$/i.test(src) && !UNREADABLE_SMALL.test(src)
 
 /**
- * `<name>-1600x900.jpg` is a share image: the article's title is painted on
- * it. Right for a link preview; on a card the title would be there twice.
- * These few are plain captures that happen to use the same size.
- */
-const PLAIN_1600 = /\/(?:3d-sketch-|ifc-model-checker|best-ifc-model-checkers|best-free-ifc-viewer|ifc-viewer-online-|ifc-validation-)/
-const hasPaintedTitle = (src: string) => /-1600x900\.jpe?g$/i.test(src) && !PLAIN_1600.test(src)
-
-/**
  * A real capture for the card, or null when the post has none (the card then
  * draws its topic tile). Diagrams (PNG/SVG) are skipped: they are pages of
  * small text that nobody can read at card size.
  */
 export function cardImage(post: BlogPost): CardImage | null {
   const hero = postHero(post)
-  if (isPhoto(hero) && !hasPaintedTitle(hero)) {
+  if (isPhoto(hero)) {
     const compact = hero.replace(/-1600x900(\.jpe?g)$/i, '-800x450$1')
     return compact === hero
       ? { src: hero }
       : { src: compact, srcSet: [{ src: compact, width: 800 }, { src: hero, width: 1600 }] }
   }
   for (const block of post.content) {
-    if (block.type === 'image' && isPhoto(block.src) && !hasPaintedTitle(block.src)) {
+    if (block.type === 'image' && isPhoto(block.src)) {
       const own = (src: string) => localizedSrc(src, block.localized, post.lang ?? 'en')
       return { src: own(block.src), srcSet: block.srcSet?.map((s) => ({ ...s, src: own(s.src) })) }
     }

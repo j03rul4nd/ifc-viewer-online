@@ -73,7 +73,7 @@ const T: LeadText = {
     seoTitle: '把 IFC 模型分享给没有 BIM 软件的客户',
     seoDescription: '三种免费方式让客户在浏览器中查看你的 IFC 模型：一个链接、嵌入项目页面，或带密码的 WordPress 页面。',
     excerpt: '你的客户没有 Revit、Archicad 或 Solibri，看模型也不应该需要它们。三种免费方式分享 IFC，让它在任何浏览器中打开：一个链接、嵌入项目页面，或你 WordPress 网站上受密码保护的页面。',
-    heroAlt: '在浏览器中打开的项目页面，以客户视图嵌入了一个 IFC 模型',
+    heroAlt: '客户从每周更新中打开的项目页面：概要、时间线和 Health Score',
     keywords: ['IFC 模型 分享给客户', '发送 IFC 给客户', '没有 BIM 软件 查看 IFC', 'IFC 模型 链接', '给客户看 BIM 模型', 'IFC 模型 密码保护'],
     faqs: [
       { q: '客户需要安装什么吗？', a: '不需要。模型在电脑、平板或手机的浏览器中打开，无需账号或插件。' },

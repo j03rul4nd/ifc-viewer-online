@@ -27,14 +27,14 @@ describe('finder', () => {
 })
 
 describe('card images', () => {
-  it('exist, and never repeat the title painted on a share image', () => {
+  it('exist, and are never the share card with the title painted on it', () => {
     for (const post of listedPosts(BLOG_POSTS)) {
       const image = cardImage(post)
       if (!image) continue
       for (const src of [image.src, ...(image.srcSet ?? []).map((s) => s.src)]) {
         expect(existsSync(`public/${src}`), `${post.slug}: ${src}`).toBe(true)
       }
-      expect(image.src).not.toMatch(new RegExp(`/${post.slug}-(1600x900|800x450)`))
+      expect(image.src).not.toContain('blog/covers/')
     }
   })
 })

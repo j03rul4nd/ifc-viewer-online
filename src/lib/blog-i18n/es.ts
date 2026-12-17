@@ -512,7 +512,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     categorySlug: "validation",
     readTimeMin: 8,
     heroImage: "blog/images/ifc-point-cloud-browser-scan-to-bim-1600x900.jpg",
-    heroAlt: "Un escaneo láser de un edificio cargado junto a su modelo IFC en IFC Viewer Online",
+    heroAlt: "Escaneo láser real del edificio CRAS Labs en azul, alineado con su modelo IFC",
     heroCredit: "IFC Viewer Online",
     keywords: [
       "as-built vs BIM",
@@ -6137,8 +6137,9 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/tracking-globe-shipments.jpg",
-        width: 1200,
-        height: 630,
+        localized: true,
+        width: 1600,
+        height: 840,
         alt: "Un globo 3D con envíos de China a Europa por mar, aire y ferrocarril, junto a una lista con estado y avance",
         caption: "Envíos simulados en el widget real. Las simulaciones siempre llevan una etiqueta visible.",
       },

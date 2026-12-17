@@ -40,7 +40,7 @@ import { editorialCopy } from '../../src/lib/blog-editorial-copy'
 import { featureDemoCopy, featureDemoLinks } from '../../src/lib/blog-feature-demo-copy'
 import { bimoCopy } from '../../src/components/mascot/bimo-copy'
 import { serpWidth } from '../../src/lib/serp-width'
-import { HERO_SIZES, heroSources, postHero } from '../../src/lib/blog-hero'
+import { HERO_SIZES, heroSources, postHero, shotSrc } from '../../src/lib/blog-hero'
 import { localizedMediaSrc, localizedSrc } from '../../src/lib/blog-image-lang'
 import { withRights, type DigitalSourceType, type ImageRights } from './image-metadata'
 import { explainerCss, explainerFigure } from '../iso/figure'
@@ -413,7 +413,7 @@ function postImages(post: BlogPost): SearchImage[] {
       // A live demo shows its poster until the reader starts it — for a
       // crawler, the poster is the picture of the demo. The twin posts'
       // only capture of the full scene is one of these.
-      add({ url: mediaUrl(block.poster), caption: block.posterAlt, credit: OWN_CREDIT })
+      add({ url: mediaUrl(shotSrc(block.poster, post.lang ?? 'en')), caption: block.posterAlt, credit: OWN_CREDIT })
     } else if (block.type === 'video') {
       add({ url: mediaUrl(localizedMediaSrc(block.poster, block.localized, post.lang ?? 'en')), caption: block.caption ?? block.title, credit: OWN_CREDIT })
     }
@@ -558,9 +558,9 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
       return `<figure><img src="${esc(mediaUrl(localizedSrc(block.src, block.localized, langOf(prefix))))}" alt="${esc(block.alt)}"${width}${height} loading="lazy" decoding="async" />${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
     }
     case 'spatial-demo':
-      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /><figcaption>${esc(block.readyLabel ?? block.title)}</figcaption></figure></section>`
+      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(shotSrc(block.poster, langOf(prefix))))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /><figcaption>${esc(block.readyLabel ?? block.title)}</figcaption></figure></section>`
     case 'sketch-demo':
-      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="500" loading="lazy" decoding="async" /></figure><p><a href="/sketch/">${esc(block.labels.open)}</a></p></section>`
+      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(shotSrc(block.poster, langOf(prefix))))}" alt="${esc(block.posterAlt)}" width="800" height="500" loading="lazy" decoding="async" /></figure><p><a href="/sketch/">${esc(block.labels.open)}</a></p></section>`
     case 'explainer':
       // The same figure the app fetches, inline: drawing, title and notes in the page's language.
       return `<style>${standaloneTokens()}${explainerCss()}</style>${explainerFigure(block.scene as SceneId, langOf(prefix))}`
@@ -572,7 +572,7 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
       return `<section><h3>${esc(c.steps[block.step])}</h3><p>${esc(c.body)} ${esc(c.sample)}</p><ol><li><a href="${esc(l.free)}">${esc(c.ladder.free)}</a></li><li><a href="${esc(l.demoStart)}">${esc(c.ladder.demo)}</a></li><li><a href="${esc(l.waitlist)}">${esc(c.ladder.waitlist)}</a> · <a href="${esc(l.talk)}">${esc(c.ladder.talk)}</a></li></ol></section>`
     }
     case 'tool-demo':
-      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /></figure><p><a href="/${prefix}">${esc(editorialCopy(langOf(prefix)).post.openInteractiveViewer)}</a></p></section>`
+      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(shotSrc(block.poster, langOf(prefix))))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /></figure><p><a href="/${prefix}">${esc(editorialCopy(langOf(prefix)).post.openInteractiveViewer)}</a></p></section>`
     case 'video': {
       const width = block.width ?? 1280
       const height = block.height ?? 720

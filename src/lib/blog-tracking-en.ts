@@ -39,7 +39,7 @@ export const TRACKING_POSTS_EN: BlogPost[] = [
         'It draws your data, or a simulation that is always labelled as one. It does not connect to carriers.',
         'About 30 KB in two steps, no cookies, no third-party requests.',
       ] },
-      { type: 'image', src: 'blog/images/tracking-globe-shipments.jpg', width: 1200, height: 630, alt: 'A 3D globe with shipments from China to Europe by sea, air and rail, next to a list showing status and progress', caption: 'Simulated shipments in the real widget. Simulations always carry a visible label.' },
+      { type: 'image', src: 'blog/images/tracking-globe-shipments.jpg', localized: true, width: 1600, height: 840, alt: 'A 3D globe with shipments from China to Europe by sea, air and rail, next to a list showing status and progress', caption: 'Simulated shipments in the real widget. Simulations always carry a visible label.' },
 
       { type: 'h2', text: 'What goes in on each platform' },
       { type: 'table', headers: ['Platform', 'How it goes in', 'The catch', 'What we tested'], rows: [
