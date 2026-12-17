@@ -6,7 +6,7 @@ import { wsLocale } from '../../i18n'
 import type { TeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
 import { latest, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
-import { getIssues } from '../../../../lib/workspace/projects/store'
+import { getFindings } from '../../../../lib/workspace/projects/store'
 import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
 import { checkAgainst, isOverdue, localDay, PRIORITIES, type Check, type Issue, type Priority, type Status } from '../../../../lib/workspace/issues/model'
 
@@ -68,7 +68,7 @@ export function useChecks(issues: readonly Issue[], projects: readonly Project[]
   const key = need.join()
   useEffect(() => {
     let live = true
-    void Promise.all(key.split(',').filter(Boolean).map(async (id) => [id, await getIssues(id)] as const)).then((all) => { if (live) setStored(Object.fromEntries(all)) })
+    void Promise.all(key.split(',').filter(Boolean).map(async (id) => [id, await getFindings(id)] as const)).then((all) => { if (live) setStored(Object.fromEntries(all)) })
     return () => { live = false }
   }, [key])
   return useMemo(() => {

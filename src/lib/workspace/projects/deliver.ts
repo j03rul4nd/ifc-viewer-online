@@ -48,9 +48,10 @@ export async function deliver(
   const ok = changeProjects((l) => { const [next, d] = addDelivery(l, projectId, { ...res.file, fileId }, diff); added = d; return next })
   const delivery = added as Delivery | null
   if (!ok || !delivery) return { ok: false, why: 'no-room' }
-  await putIssues(delivery.id, res.issues)
+  const all = [...res.issues, ...(res.requirements ?? [])]
+  await putIssues(delivery.id, all)
   const after = find()
-  return { ok: true, delivery, kept: !!fileId, ...(after?.onDelivery ? { issues: await follow(after, delivery, res.issues, opts.ruleTitle ?? ((r) => r)) } : {}) }
+  return { ok: true, delivery, kept: !!fileId, ...(after?.onDelivery ? { issues: await follow(after, delivery, all, opts.ruleTitle ?? ((r) => r)) } : {}) }
 }
 
 /** The issues the project opens or moves on its own. Undefined when there was nothing to do or nowhere to save it. */

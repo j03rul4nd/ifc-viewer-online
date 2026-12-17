@@ -4,7 +4,7 @@
 // changed against the delivery before it. Pure functions `(projects, …) →
 // projects`, so the screen, the tests and a server store share the rules.
 
-import type { ValidationIssue } from '../../../types'
+import { getRuleLabel, type ValidationIssue } from '../../../types'
 
 /** What every delivery of a project is checked against. */
 export type ProjectCheck =
@@ -80,6 +80,34 @@ export const MAX_STORED_ISSUES = 20_000
 export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string }
 
 export const toStored = (i: ValidationIssue): StoredIssue => ({ r: i.ruleId, s: i.severity, g: i.globalId, c: i.ifcClass, n: i.elementName, m: i.message })
+
+// ── What an IDS asked for and did not get ─────────────────────────────────────
+// Kept next to the rule issues under the name of its specification, and apart
+// from the score and its counts, which are only about the rules.
+
+const REQ = 'ids:'
+export const isRequirement = (rule: string): boolean => rule.startsWith(REQ)
+/** A failing specification's own name, or the label of a rule. */
+export const ruleName = (rule: string, locale: string): string => (isRequirement(rule) ? rule.slice(REQ.length) : getRuleLabel(rule, locale))
+
+interface FailedSpec { name: string; failures: ReadonlyArray<{ expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: ReadonlyArray<{ code: string }> }> }
+export const fromSpecs = (specs: readonly FailedSpec[], max = 10_000): StoredIssue[] =>
+  specs.flatMap((s) => s.failures.map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: f.ifcClass, n: f.name, m: f.reasons.map((x) => x.code).join(' ') }))).slice(0, max)
+
+/** Everything a delivery fails, with how many: the IDS first, then the rules by size. */
+export function failing(d: Pick<Delivery, 'byRule' | 'ids'>): Array<[string, number]> {
+  const specs = new Map<string, number>()
+  for (const s of d.ids?.failing ?? []) specs.set(REQ + s.name, (specs.get(REQ + s.name) ?? 0) + Math.max(1, s.failed))
+  return [...specs, ...Object.entries(d.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])]
+}
+/** How many times it fails one thing. Null when the delivery does not say. */
+export function failCount(d: Pick<Delivery, 'byRule' | 'ids'>, rule: string): number | null {
+  if (!isRequirement(rule)) return d.byRule[rule] ?? 0
+  const hit = failing(d).find(([r]) => r === rule)
+  if (hit) return hit[1]
+  // Only the first specifications that fail are listed.
+  return d.ids && d.ids.failing.length >= d.ids.failed ? 0 : null
+}
 
 /** Errors first, so a cap never hides one behind an info. */
 export function storable(issues: readonly ValidationIssue[], max = MAX_STORED_ISSUES): StoredIssue[] {

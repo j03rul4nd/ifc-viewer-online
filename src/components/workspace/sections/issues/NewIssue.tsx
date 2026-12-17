@@ -3,11 +3,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Dialog, Field, Primary, Quiet, fmtInt, inputClass } from '../../ui'
 import { wsLocale } from '../../i18n'
-import { getRuleLabel } from '../../../../types'
 import { useTeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
-import { latest, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
-import { getIssues } from '../../../../lib/workspace/projects/store'
+import { failing, latest, ruleName, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { getFindings } from '../../../../lib/workspace/projects/store'
 import { fromRule, newIssue, openFor, people, type Draft, type Issue, type Priority } from '../../../../lib/workspace/issues/model'
 import { changeIssues } from '../../../../lib/workspace/issues/store'
 import { AssigneeField, PersonField, PrioritySelect, usePerson } from './shared'
@@ -45,13 +44,13 @@ export default function NewIssue({ projects, issues, start, onClose, onCreated }
     if (!d) { setStored(null); return }
     let live = true
     setStored('loading')
-    void getIssues(d.id).then((x) => { if (live) setStored(x) })
+    void getFindings(d.id).then((x) => { if (live) setStored(x) })
     return () => { live = false }
   }, [d])
-  const rules = d ? Object.entries(d.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]) : []
+  const rules = d ? failing(d) : []
   const from = useMemo(() => (project && d && rule && stored && stored !== 'loading' ? fromRule(project, d, rule, stored) : null), [project, d, rule, stored])
   const already = project && rule ? openFor(issues, project.id, rule) : undefined
-  const shownTitle = typed || !rule ? title : getRuleLabel(rule, wsLocale())
+  const shownTitle = typed || !rule ? title : ruleName(rule, wsLocale())
 
   const create = async (): Promise<void> => {
     setBusy(true)
@@ -77,7 +76,7 @@ export default function NewIssue({ projects, issues, start, onClose, onCreated }
               <Field label={j('Failing rule in {{label}}', { label: d.label })}>
                 <select className={inputClass} value={rule} onChange={(e) => setRule(e.target.value)}>
                   <option value="">{j('None: I describe it myself')}</option>
-                  {rules.map(([r, n]) => <option key={r} value={r}>{getRuleLabel(r, wsLocale())} ({fmtInt(n)})</option>)}
+                  {rules.map(([r, n]) => <option key={r} value={r}>{ruleName(r, wsLocale())} ({fmtInt(n)})</option>)}
                 </select>
               </Field>
             )}

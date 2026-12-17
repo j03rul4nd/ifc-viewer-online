@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Banner, DataList, Dialog, Field, Panel, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { getRuleLabel } from '../../../../types'
-import { diffIssues, ruleChanges, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { diffIssues, ruleChanges, ruleName, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getIssues } from '../../../../lib/workspace/projects/store'
 import { useJ } from './strings'
 
@@ -19,7 +19,7 @@ export function IssueRows({ rows, max = SHOWN }: { rows: StoredIssue[]; max?: nu
       {rows.slice(0, max).map((i, k) => (
         <li key={k} className="py-1.5 border-b border-[var(--border)] last:border-b-0 min-w-0 [overflow-wrap:anywhere]">
           <span className="font-medium">{i.g ? (i.n && i.n !== '(empty)' ? i.n : i.c) : j('Whole file')}</span>
-          <span className="text-[var(--text-dim)]"> · {getRuleLabel(i.r, wsLocale())}</span>
+          <span className="text-[var(--text-dim)]"> · {ruleName(i.r, wsLocale())}</span>
           {i.g && <span className="block font-mono text-[11.5px] text-[var(--text-faint)]">{i.c} · {i.g}</span>}
         </li>
       ))}

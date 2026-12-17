@@ -3,12 +3,11 @@
 
 import { useEffect, useState } from 'react'
 import { Banner, Danger, Dialog, Dot, Field, Primary, Quiet, SectionLabel, inputClass } from '../../ui'
-import { getRuleLabel } from '../../../../types'
 import { wsLocale } from '../../i18n'
 import { useTeamTx } from '../team/i18n'
 import { FixSuggestion } from '../team/TeamIssues'
 import { useJ } from '../projects/strings'
-import type { Project } from '../../../../lib/workspace/projects/model'
+import { ruleName, type Project } from '../../../../lib/workspace/projects/model'
 import { addComment, isOpen, isOverdue, localDay, patchIssue, people, removeView, STATUSES, type Check, type Issue, type Patch, type Status } from '../../../../lib/workspace/issues/model'
 import { changeIssue, changeIssues, getPictures } from '../../../../lib/workspace/issues/store'
 import { AssigneeField, CheckLine, PersonField, PrioritySelect, dayText, momentText, priorityText, statusText, usePerson } from './shared'
@@ -102,7 +101,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
           </details>
         )}
         {i.origin && <>
-          <p className="text-[12.5px] text-[var(--text-dim)]">{j('From {{label}}: {{rule}}', { label: i.origin.label, rule: getRuleLabel(i.origin.rule, wsLocale()) })}</p>
+          <p className="text-[12.5px] text-[var(--text-dim)]">{j('From {{label}}: {{rule}}', { label: i.origin.label, rule: ruleName(i.origin.rule, wsLocale()) })}</p>
           <FixSuggestion rule={i.origin.rule} tt={tt} />
         </>}
 

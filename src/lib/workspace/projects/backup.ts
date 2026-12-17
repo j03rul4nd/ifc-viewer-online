@@ -8,7 +8,7 @@ import type { RuleSet } from '../../../components/workspace/sections/rules/rules
 import { MAX_ISSUES, mergeIssues, readIssue, type Issue } from '../issues/model'
 import { allIssues, changeIssues, getPictures } from '../issues/store'
 import { changeRuleSets, loadRuleSets, mergeRuleSets, readRuleSets } from '../rules/store'
-import { changeProjects, getIssues, loadProjects, putIssues } from './store'
+import { changeProjects, getFindings, loadProjects, putIssues } from './store'
 
 const KIND = 'ifc-viewer-online/projects'
 
@@ -16,7 +16,7 @@ export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project
 
 export async function makeBackup(at = new Date().toISOString()): Promise<Backup> {
   const projects = loadProjects(), issues: Backup['issues'] = {}
-  for (const d of projects.flatMap((p) => p.deliveries)) { const i = await getIssues(d.id); if (i) issues[d.id] = i }
+  for (const d of projects.flatMap((p) => p.deliveries)) { const i = await getFindings(d.id); if (i) issues[d.id] = i }
   const tracked = await allIssues()
   return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets(), tracked, pictures: await getPictures(tracked.flatMap((i) => i.viewpoints.map((v) => v.guid))) }
 }
@@ -62,6 +62,6 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   if (b.rules.length && !changeRuleSets((l) => mergeRuleSets(l, b.rules))) return { ok: false, why: 'no-room' }
   if (b.tracked.length && !(await changeIssues((l, next) => ({ issues: mergeIssues(l, b.tracked, next), pictures: b.pictures })))) return { ok: false, why: 'no-room' }
   const after = loadProjects(), kept = new Set(after.flatMap((p) => p.deliveries.map((d) => d.id)))
-  for (const [id, list] of Object.entries(b.issues)) if (kept.has(id) && !(await getIssues(id))) await putIssues(id, list)
+  for (const [id, list] of Object.entries(b.issues)) if (kept.has(id) && !(await getFindings(id))) await putIssues(id, list)
   return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before) }
 }

@@ -6,10 +6,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { Quiet } from '../../ui'
 import { wsLocale } from '../../i18n'
-import { getRuleLabel } from '../../../../types'
 import { doneText } from './FollowUpSettings'
 import { ME } from '../team/sample'
-import type { Delivery, Project } from '../../../../lib/workspace/projects/model'
+import { ruleName, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { NotIfcError, type Phase } from '../../../../lib/workspace/projects/check'
 import { useJ } from './strings'
 
@@ -31,7 +30,7 @@ export default function AddDelivery({ project, onAdded }: { project: Project; on
     setMsg(null); setState({ phase: 'read', pct: 0, name: file.name })
     try {
       const { deliver } = await import('../../../../lib/workspace/projects/deliver')
-      const r = await deliver(project.id, file, ME, { signal: c.signal, ruleTitle: (x) => getRuleLabel(x, wsLocale()), onPhase: (phase, pct) => setState({ phase, pct, name: file.name }) })
+      const r = await deliver(project.id, file, ME, { signal: c.signal, ruleTitle: (x) => ruleName(x, wsLocale()), onPhase: (phase, pct) => setState({ phase, pct, name: file.name }) })
       if (c.signal.aborted) return
       if (!r.ok) {
         if (r.why === 'twin') setMsg({ text: j('This is the same file as {{label}}, already checked. Nothing was added.', { label: r.label }) })

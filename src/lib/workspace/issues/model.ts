@@ -5,7 +5,7 @@
 // then says by itself whether they are fixed.
 
 import type { BcfTopic, BcfViewpoint } from '../../../types'
-import { issueKey, latest, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import { failCount, issueKey, latest, type Delivery, type Project, type StoredIssue } from '../projects/model'
 
 export type Status = 'open' | 'in_progress' | 'resolved' | 'closed'
 export type Priority = 'low' | 'normal' | 'high' | 'critical'
@@ -131,10 +131,13 @@ export function checkAgainst(i: Issue, p: Project | undefined, stored: readonly 
   const label = d.label
   if (d.checkKey !== o.checkKey) return { state: 'other-check', label }
   const of = i.elements.length + (o.keys?.length ?? 0)
-  if (!d.byRule[o.rule]) return { state: 'fixed', label, left: 0, of }
-  if (!stored) return { state: 'unknown', label }
+  const count = failCount(d, o.rule)
+  if (count === null) return { state: 'unknown', label }
+  if (!count) return { state: 'fixed', label, left: 0, of }
+  // Made without its elements: the rule still fails, and where it did before is not known.
+  if (!stored || !of) return { state: 'unknown', label }
   const now = stored.filter((x) => x.r === o.rule)
-  if (now.length < d.byRule[o.rule]) return { state: 'unknown', label }
+  if (now.length < count) return { state: 'unknown', label }
   const guids = new Set(now.flatMap((x) => x.g ?? [])), keys = new Set(now.filter((x) => !x.g).map(issueKey))
   const left = i.elements.filter((e) => guids.has(e.g)).length + (o.keys ?? []).filter((k) => keys.has(k)).length
   return { state: left ? 'still' : 'fixed', label, left, of }

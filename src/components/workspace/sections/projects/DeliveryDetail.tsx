@@ -4,12 +4,11 @@
 import { useEffect, useState } from 'react'
 import { Danger, Dialog, Field, Primary, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
-import { getRuleLabel } from '../../../../types'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
-import { latest, removeDelivery, setDeliveryNote, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { failing, isRequirement, latest, removeDelivery, ruleName, setDeliveryNote, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { loadLog, publishedIn } from '../../../../lib/workspace/projects/gate'
-import { changeProjects, dropIssues, getIssues, keptFile } from '../../../../lib/workspace/projects/store'
+import { changeProjects, dropIssues, getFindings, keptFile } from '../../../../lib/workspace/projects/store'
 import { openPrintable } from '../pro/pro-reports'
 import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
 import { useIssues } from '../../../../lib/workspace/issues/store'
@@ -44,7 +43,7 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
   const current = latest(project)?.id === d.id && !project.archived
   useEffect(() => {
     let live = true
-    void getIssues(d.id).then((x) => { if (live) setIssues(x) })
+    void getFindings(d.id).then((x) => { if (live) setIssues(x) })
     void keptFile(d.fileId).then((x) => { if (live) setFile(x) })
     return () => { live = false }
   }, [d.id, d.fileId])
@@ -69,7 +68,19 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
     const pub = publishedIn(loadLog(), project)
     openPrintable(deliveryReportHtml({ project, published: pub?.d.id === d.id ? pub.e : undefined, d: { ...d, note: note.trim() || undefined }, issues, brand, j, lang: wsLocale() }), `${project.name} ${d.label}.html`)
   }
-  const rules = Object.entries(d.byRule).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
+  const fails = failing(d)
+  // One thing that fails: where, and the issue about it.
+  const row = ([rule, n]: [string, number]) => {
+    const t = openFor(tracked, project.id, rule), where = issues?.filter((i) => i.r === rule) ?? []
+    return (
+      <details key={rule} className="border-b border-[var(--border)]">
+        <summary className="cursor-pointer py-2 text-[13px]"><span className="inline-flex w-[calc(100%-20px)] justify-between gap-4 align-top"><span className="min-w-0 [overflow-wrap:anywhere]">{ruleName(rule, wsLocale())}</span><span className={`tabular-nums ${isRequirement(rule) ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{fmtInt(n)}</span></span></summary>
+        {issues && <div className="pb-2 pl-4">
+          {current && <div className="py-1">{t ? <Quiet onClick={() => goToIssue(t.n)}>{j('Issue #{{n}}', { n: t.n })}</Quiet> : <Quiet onClick={() => { saveNote(); setMaking(rule) }}>{j('Create an issue')}</Quiet>}</div>}
+          <IssueRows rows={where} max={50} /></div>}
+      </details>
+    )
+  }
 
   if (making) return <NewIssue projects={[project]} issues={tracked} start={{ projectId: project.id, rule: making }} onClose={() => setMaking(null)} onCreated={() => setMaking(null)} />
   return (
@@ -89,21 +100,9 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
       <p className="mt-1 text-[12px] text-[var(--text-dim)]">{j('Checked on {{date}}', { date: new Date(d.at).toLocaleString(wsLocale(), { dateStyle: 'medium', timeStyle: 'short' }) })} · {fmtBytes(d.size, wsLocale())}</p>
       {file === null && <p className="mt-1 text-[12px] text-[var(--text-dim)]">{j('The file is no longer in Files. The record of the check stays.')}</p>}
 
-      {d.ids && d.ids.failing.length > 0 && (
-        <ul className="mt-4 mb-0 pl-0 list-none text-[13px]">
-          {d.ids.failing.map((s) => <li key={s.name} className="flex justify-between gap-4 py-1.5 border-b border-[var(--border)]"><span className="min-w-0 [overflow-wrap:anywhere]">{s.name}</span><span className="tabular-nums text-[var(--danger)]">{fmtInt(s.failed)}</span></li>)}
-        </ul>
-      )}
-
+      {d.ids && d.ids.failing.length > 0 && <><h3 className="mt-5 mb-1 text-[13px] font-medium">{j('IDS specifications not met: {{count}}', { count: d.ids.failed })}</h3>{fails.filter(([r]) => isRequirement(r)).map(row)}</>}
       <h3 className="mt-5 mb-1 text-[13px] font-medium">{j('Issues by rule')}</h3>
-      {rules.length === 0 ? <p className="text-[13px] text-[var(--text-dim)]">{j('No issues found.')}</p> : rules.map(([rule, n]) => (
-        <details key={rule} className="border-b border-[var(--border)]">
-          <summary className="cursor-pointer py-2 text-[13px]"><span className="inline-flex w-[calc(100%-20px)] justify-between gap-4 align-top"><span>{getRuleLabel(rule, wsLocale())}</span><span className="tabular-nums text-[var(--text-dim)]">{fmtInt(n)}</span></span></summary>
-          {issues && <div className="pb-2 pl-4">
-            {current && (() => { const t = openFor(tracked, project.id, rule); return <div className="py-1">{t ? <Quiet onClick={() => goToIssue(t.n)}>{j('Issue #{{n}}', { n: t.n })}</Quiet> : <Quiet onClick={() => { saveNote(); setMaking(rule) }}>{j('Create an issue')}</Quiet>}</div> })()}
-            <IssueRows rows={issues.filter((i) => i.r === rule)} max={50} /></div>}
-        </details>
-      ))}
+      {d.total === 0 ? <p className="text-[13px] text-[var(--text-dim)]">{j('No issues found.')}</p> : fails.filter(([r]) => !isRequirement(r)).map(row)}
 
       <Field label={j('Note')} className="mt-5"><textarea className={`${inputClass} !h-auto py-2`} rows={2} maxLength={500} value={note} placeholder={j('What changed in this version, who sent it…')} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} /></Field>
       <p className="mt-4 text-[12px] text-[var(--text-dim)]">{j('File fingerprint (SHA-256)')}<span className="block font-mono text-[11.5px] text-[var(--text-faint)] break-all select-all">{d.sha256}</span></p>

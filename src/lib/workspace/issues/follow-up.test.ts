@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readFollowUp, readProjects, updateProject, type Delivery, type FollowUp, type Project, type StoredIssue } from '../projects/model'
+import { failCount, failing, fromSpecs, readFollowUp, ruleName, readProjects, updateProject, type Delivery, type FollowUp, type Project, type StoredIssue } from '../projects/model'
 import { followUp } from './follow-up'
 import type { Issue } from './model'
 
@@ -68,5 +68,21 @@ describe('when a delivery arrives', () => {
     expect(p.onDelivery).toEqual({ open: 'errors', assignee: 'Pau', days: 365, sync: false })
     expect(readProjects({ v: 1, projects: [{ ...p, onDelivery: { open: 'evil', sync: 'yes' } }] })[0].onDelivery).toBeUndefined()
     expect(updateProject([p], 'p1', { name: 'Other' })[0].onDelivery).toBe(p.onDelivery)
+  })
+  it('treats what the client’s IDS asks for like any other failure', () => {
+    const spec = (name: string, gs: string[]) => ({ name, failures: gs.map((g) => ({ expressId: 1, ifcClass: 'IFCWALL', name: 'W', globalId: g, reasons: [{ code: 'missingRequired' }] })) })
+    const found = fromSpecs([spec('Fire rating', ['a', 'b']), { name: 'Has a site', failures: [{ expressId: -1, ifcClass: '', name: '', reasons: [{ code: 'specRequiredButAbsent' }] }] }])
+    const ids = (...failing: Array<{ name: string; failed: number }>) => ({ passed: 0, failed: failing.length, total: 2, failing })
+    const d1 = { ...del('v1', []), ids: ids({ name: 'Fire rating', failed: 2 }, { name: 'Has a site', failed: 1 }) }
+    expect(failing({ ...d1, byRule: { R1: 4 } }).map(([r, n]) => [ruleName(r, 'en'), n])).toEqual([['Fire rating', 2], ['Has a site', 1], ['R1', 4]])
+    let n = 0
+    const o = { next: () => ++n, title: (x: string) => ruleName(x, 'en'), author: 'Ana' }, p1 = { ...base, deliveries: [d1] }
+    const a = followUp([], p1, d1, found, o)
+    expect(a.issues.map((i) => [i.title, i.elements.length, i.origin?.keys?.length ?? 0])).toEqual([['Fire rating', 2, 0], ['Has a site', 0, 1]])
+    const d2 = { ...del('v2', []), ids: ids({ name: 'Fire rating', failed: 1 }) }
+    const b = followUp(a.issues, { ...p1, deliveries: [d1, d2] }, d2, fromSpecs([spec('Fire rating', ['b'])]), o)
+    expect(b.issues.map((i) => i.status)).toEqual(['open', 'resolved'])
+    // Fifty are listed at most: one that is not there may still fail.
+    expect(failCount({ byRule: {}, ids: { ...ids({ name: 'x', failed: 1 }), failed: 60 } }, 'ids:y')).toBeNull()
   })
 })
