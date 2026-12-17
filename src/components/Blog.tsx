@@ -26,7 +26,7 @@ import SketchDemoBlock from './blog/SketchDemoBlock'
 import SmartTable from './blog/SmartTable'
 import BlogCta, { useBlogInterest } from './blog/BlogCta'
 import { editorialCopy } from '../lib/blog-editorial-copy'
-import { HERO_SIZES, heroSources, postHero, shotSrc } from '../lib/blog-hero'
+import { HERO_SIZES, hasHeroPicture, heroSources, postCard, postHero, shotSrc } from '../lib/blog-hero'
 import { localizedSrc } from '../lib/blog-image-lang'
 import { validatorLabel, validatorPath } from '../lib/localized-landings'
 import { serpWidth } from '../lib/serp-width'
@@ -1772,7 +1772,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
     const prevLang = document.documentElement.lang
     document.documentElement.lang = post.lang ?? 'en'
 
-    const coverUrl = new URL(asset(postHero(post) ?? post.slug), window.location.origin).href
+    const coverUrl = new URL(asset(hasHeroPicture(post) ? postHero(post)! : postCard(post)), window.location.origin).href
 
     const update = (sel: string, attr: string, val: string) => {
       const el = document.querySelector(sel)

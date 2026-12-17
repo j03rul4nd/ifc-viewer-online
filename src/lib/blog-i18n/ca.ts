@@ -5186,6 +5186,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         src: "blog/images/drawings-plan-beside-ifc-model.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/drawings-plan-beside-ifc-model-800.webp", width: 800 },
+          { src: "blog/images/drawings-plan-beside-ifc-model.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Tauler de Plànols amb les pestanyes Escena, Crea, Capes, Full i Sortida al costat d'un model IFC",
         caption: "L'aplicació real amb el model de demostració del Poblenou. El tauler ocupa mitja finestra i el model continua funcionant.",
       },
@@ -5289,6 +5295,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         src: "blog/images/ifc-point-cloud-plan-one-scene.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-point-cloud-plan-one-scene-800.webp", width: 800 },
+          { src: "blog/images/ifc-point-cloud-plan-one-scene.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Pestanya Escena amb un model IFC, un núvol de punts i un full al costat de la vista 3D",
         caption: "La demostració del Poblenou: un IFC, un escaneig del solar i una planta tallada del model, cadascun amb el seu interruptor.",
       },
@@ -5381,6 +5393,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         src: "blog/images/scan-slice-against-ifc-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/scan-slice-against-ifc-plan-800.webp", width: 800 },
+          { src: "blog/images/scan-slice-against-ifc-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Tall del núvol sobre la planta IFC, amb el tauler de gruix, cel·la i tolerància",
         caption: "El conjunt obert CRAS Labs (Abreu et al., CC BY 4.0): un model as-built i un escaneig reals, carregats sense alineació manual. El verd i el groc segueixen els murs; el vermell és el que el model no conté o queda fora de línia.",
       },
@@ -6444,6 +6462,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-book-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-book-posture-800.jpg", width: 800 },
@@ -6457,6 +6476,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-federated-models.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-federated-models-800.jpg", width: 800 },
@@ -6502,6 +6522,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-tabletop-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-tabletop-posture-800.jpg", width: 800 },
@@ -6515,6 +6536,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-flip-format.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-flip-format-800.jpg", width: 800 },
@@ -6546,6 +6568,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-validation-second-screen.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-validation-second-screen-800.jpg", width: 800 },
@@ -11033,6 +11056,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         caption: "Esquema explicatiu, sense escala. No representa dimensions mesurades de Xangai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Què representa realment la nostra Xangai en 3D" },
       {
@@ -11210,6 +11234,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         caption: "Esquema explicatiu, sense escala. No representa dimensions mesurades de Xangai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "La pregunta que revela una mala connexió" },
       {
@@ -11380,6 +11405,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         caption: "Esquema explicatiu, sense escala. No representa dimensions mesurades de Xangai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Una estació no és una única extrusió" },
       {
@@ -11548,6 +11574,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         caption: "Esquema explicatiu, sense escala. No representa dimensions mesurades de Xangai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "La referència visual no és un plànol de col·locació" },
       {

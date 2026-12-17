@@ -275,7 +275,8 @@ describe('generateBlogPages — per-post pages (EN)', () => {
     expect(en).toContain(`<meta property="og:image" content="${cleanCapture}"`)
     expect(es).toContain(`<meta property="og:image" content="${cleanCapture}"`)
     expect(en.indexOf(cleanCapture)).toBeLessThan(en.indexOf(`${SITE}/blog/covers/view-ifc-on-3d-map-online.png`))
-    expect(es.indexOf(cleanCapture)).toBeLessThan(es.indexOf(`${SITE}/blog/covers/ver-ifc-mapa-3d-online.png`))
+    // Outside English the hero stands alone: the PNG cover is an English card.
+    expect(es).not.toContain('/blog/covers/')
   })
 
   it('links translated spatial articles with hreflang', () => {

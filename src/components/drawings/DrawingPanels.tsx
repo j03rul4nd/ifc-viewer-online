@@ -117,7 +117,7 @@ export function ScenePanel({ viewerApiRef, active, markerCount }: PanelShared & 
               <div className="flex items-center gap-1.5">
                 <input type="checkbox" aria-label={t('scene.show', { name: d.name })} checked={d.visible} onChange={(e) => s.patch(d.id, { visible: e.target.checked })} />
                 <button type="button" className="flex-1 min-w-0 text-left truncate" title={d.name} onClick={() => s.setActive(d.id)}>{d.name}</button>
-                <span className="text-[9px] font-mono uppercase text-[var(--text-faint)]">{d.source}</span>
+                <span className="text-[9px] font-mono uppercase text-[var(--text-faint)]">{t(`kinds.${d.source}`)}</span>
               </div>
               {d.source !== 'section' && (
                 <div className="flex items-center gap-1.5 mt-1 pl-5">
@@ -412,7 +412,7 @@ export function LayersPanel({ active }: PanelShared) {
           <li key={l.name} className={`group flex items-center gap-1 rounded px-1 min-h-[26px] ${s.activeLayer === l.name ? 'bg-[var(--surface-2)]' : ''}`}>
             <input type="checkbox" aria-label={t('layers.visible', { name: l.name })} checked={l.visible} onChange={(e) => patchLayer(l.name, { visible: e.target.checked })} />
             <input type="color" aria-label={t('layers.color', { name: l.name })} value={l.color} onChange={(e) => patchLayer(l.name, { color: e.target.value })} className="w-4 h-4 p-0 border-0 bg-transparent shrink-0" />
-            <button type="button" className="flex-1 min-w-0 truncate text-left" title={t('layers.makeActive', { name: l.name })} onClick={() => s.setActiveLayer(l.name)}>{l.name}</button>
+            <button type="button" className="flex-1 min-w-0 truncate text-left" title={t('layers.makeActive', { name: l.name })} onClick={() => s.setActiveLayer(l.name)}>{l.name === 'Markup' ? t('layers.markup') : l.name}</button>
             <span className="font-mono text-[10px] text-[var(--text-faint)]">{counts.get(l.name) ?? 0}</span>
             <button type="button" className="text-[10px] text-[var(--text-faint)] hover:text-[var(--text)] px-0.5" title={t('layers.isolate', { name: l.name })} aria-label={t('layers.isolate', { name: l.name })} onClick={() => isolate(l.name)}>◎</button>
             <button type="button" aria-label={t('layers.lock', { name: l.name })} aria-pressed={l.locked} className={l.locked ? 'text-[var(--accent-text)]' : 'text-[var(--text-faint)]'} onClick={() => patchLayer(l.name, { locked: !l.locked })}>{l.locked ? '■' : '□'}</button>
@@ -441,7 +441,7 @@ export function SheetPanel({ active, busy, onPage, pdfInfo }: PanelShared & { on
       <Section title={t('sheetSection')}>
         <input aria-label={t('sheet')} className={`${field} w-full mb-1`} value={active.name} onChange={(e) => s.patch(active.id, { name: e.target.value })} onKeyDown={stop} />
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[var(--text-dim)]">
-          <dt>{t('stats.source')}</dt><dd className="text-right font-mono uppercase text-[10px] leading-5">{active.source}</dd>
+          <dt>{t('stats.source')}</dt><dd className="text-right font-mono uppercase text-[10px] leading-5">{t(`kinds.${active.source}`)}</dd>
           <dt>{t('stats.entities')}</dt><dd className="text-right font-mono">{active.entities.length.toLocaleString()}</dd>
           {pdfInfo && <><dt>{t('stats.vectors')}</dt><dd className="text-right font-mono">{pdfInfo.lines.toLocaleString()} / {pdfInfo.texts.toLocaleString()}</dd></>}
         </dl>

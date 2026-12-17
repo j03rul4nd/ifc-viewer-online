@@ -767,16 +767,6 @@
 
 
 
-  <!-- Tool: Fix duplicate GUIDs in IFC -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/tools/fix-duplicate-guids/</loc>
-    <lastmod>2026-06-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en"        href="https://www.ifcvieweronline.eu/tools/fix-duplicate-guids/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/tools/fix-duplicate-guids/" />
-  </url>
-
   <!-- Blog index — EN -->
   <url>
     <loc>https://www.ifcvieweronline.eu/blog/</loc>

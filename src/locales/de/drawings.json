@@ -104,7 +104,8 @@
     "allOff": "Alle ausblenden",
     "isolate": "Nur {{name}} zeigen",
     "makeActive": "Auf {{name}} zeichnen",
-    "more": "{{count}} weitere: Suchen Sie, um die Liste einzugrenzen."
+    "more": "{{count}} weitere: Suchen Sie, um die Liste einzugrenzen.",
+    "markup": "Anmerkungen"
   },
   "export": {
     "title": "Exportieren",
@@ -228,5 +229,14 @@
   "status": {
     "layer": "Aktive Ebene: neue Linien landen hier",
     "notSaved": "In diesem Browser nicht gespeichert"
+  },
+  "kinds": {
+    "plan": "Grundriss",
+    "section": "Schnitt",
+    "scan": "Scan",
+    "pdf": "PDF",
+    "dxf": "DXF",
+    "diff": "Vergleich",
+    "blank": "Leer"
   }
 }

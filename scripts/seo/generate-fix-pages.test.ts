@@ -329,10 +329,19 @@ describe('the app links where these pages actually are', () => {
     }
   })
 
-  it('links the GUID rules to the hand-authored page, which it does not generate', () => {
+  it('links the GUID rules to their shared guide, in every language, with its checker loaded', () => {
     for (const ruleId of ['RULE_DUPLICATE_GUID', 'RULE_INVALID_GUID_FORMAT']) {
-      expect(fixGuideUrl(ruleId, 'es', '/')).toBe('/tools/fix-duplicate-guids/')
       expect(existsSync(path.join(OUT, 'fix', fixGuideSlug(ruleId)))).toBe(false)
+      for (const lang of LANGS) {
+        const url = fixGuideUrl(ruleId, lang === '' ? 'en' : lang.slice(0, 2), '/')
+        expect(url).toBe(`/${lang}tools/fix-duplicate-guids/`)
+        const html = readFileSync(path.join(OUT, url.slice(1), 'index.html'), 'utf-8')
+        // The checker was once published without its script: every control it needs, and the file itself.
+        expect(html, url).toContain('seo/guid-tool.js')
+        const script = readFileSync('public/seo/guid-tool.js', 'utf-8')
+        for (const [, id] of script.matchAll(/\$\('(\w+)'\)/g)) expect(html, `${url} #${id}`).toContain(`id="${id}"`)
+        expect(html).not.toMatch(/undefined|\{rules\}/)
+      }
     }
   })
 })

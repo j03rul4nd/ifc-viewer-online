@@ -5242,6 +5242,12 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         src: "blog/images/drawings-plan-beside-ifc-model.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/drawings-plan-beside-ifc-model-800.webp", width: 800 },
+          { src: "blog/images/drawings-plan-beside-ifc-model.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Bereich Pläne mit den Registern Szene, Erstellen, Ebenen, Blatt und Ausgabe neben einem IFC-Modell",
         caption: "Die echte Anwendung mit dem Poblenou-Demomodell. Der Bereich nimmt das halbe Fenster ein, das Modell läuft weiter.",
       },
@@ -5345,6 +5351,12 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         src: "blog/images/ifc-point-cloud-plan-one-scene.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-point-cloud-plan-one-scene-800.webp", width: 800 },
+          { src: "blog/images/ifc-point-cloud-plan-one-scene.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Register Szene mit einem IFC-Modell, einer Punktwolke und einem Blatt neben der 3D-Ansicht",
         caption: "Die Poblenou-Demo: ein IFC, ein Geländescan und ein aus dem Modell geschnittener Grundriss, jeweils mit eigenem Schalter.",
       },
@@ -5437,6 +5449,12 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         src: "blog/images/scan-slice-against-ifc-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/scan-slice-against-ifc-plan-800.webp", width: 800 },
+          { src: "blog/images/scan-slice-against-ifc-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Scan-Schnitt über dem IFC-Grundriss, mit dem Bereich für Dicke, Rasterzelle und Toleranz",
         caption: "Der offene Datensatz CRAS Labs (Abreu et al., CC BY 4.0): ein echtes As-built-Modell und ein Scan, ohne manuelle Ausrichtung geladen. Grün und Gelb folgen den Wänden; Rot ist, was das Modell nicht enthält oder was abweicht.",
       },
@@ -6500,6 +6518,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-book-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-book-posture-800.jpg", width: 800 },
@@ -6513,6 +6532,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-federated-models.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-federated-models-800.jpg", width: 800 },
@@ -6558,6 +6578,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-tabletop-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-tabletop-posture-800.jpg", width: 800 },
@@ -6571,6 +6592,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-flip-format.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-flip-format-800.jpg", width: 800 },
@@ -6602,6 +6624,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-validation-second-screen.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-validation-second-screen-800.jpg", width: 800 },
@@ -11084,6 +11107,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         caption: "Erklärende Skizze, nicht maßstäblich. Sie zeigt keine gemessenen Abmessungen von Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Was unser 3D-Shanghai tatsächlich darstellt" },
       {
@@ -11273,6 +11297,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         caption: "Erklärende Skizze, nicht maßstäblich. Sie zeigt keine gemessenen Abmessungen von Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Die Frage, die einen schlechten Anschluss verrät" },
       {
@@ -11447,6 +11472,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         caption: "Erklärende Skizze, nicht maßstäblich. Sie zeigt keine gemessenen Abmessungen von Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Ein Bahnhof ist keine einzelne Extrusion" },
       {
@@ -11619,6 +11645,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         caption: "Erklärende Skizze, nicht maßstäblich. Sie zeigt keine gemessenen Abmessungen von Shanghai.",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "Die visuelle Referenz ist kein Platzierungsplan" },
       {

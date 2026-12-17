@@ -104,7 +104,8 @@
     "allOff": "Ocultar todas",
     "isolate": "Mostrar solo {{name}}",
     "makeActive": "Dibujar en {{name}}",
-    "more": "{{count}} más: busca para acotar la lista."
+    "more": "{{count}} más: busca para acotar la lista.",
+    "markup": "Anotaciones"
   },
   "export": {
     "title": "Exportar",
@@ -228,5 +229,14 @@
   "status": {
     "layer": "Capa activa: las líneas nuevas van aquí",
     "notSaved": "No guardado en este navegador"
+  },
+  "kinds": {
+    "plan": "Planta",
+    "section": "Sección",
+    "scan": "Nube",
+    "pdf": "PDF",
+    "dxf": "DXF",
+    "diff": "Compar.",
+    "blank": "En blanco"
   }
 }

@@ -79,7 +79,7 @@ describe('core landings: pages on disk', () => {
       const links = [...section.matchAll(/<li><a href="([^"]+)"/g)].map((m) => m[1])
       expect(links.length, l).toBe(RULE_COUNT)
       expect(section, l).toMatch(new RegExp(`[>\\s]${RULE_COUNT}\\s`))
-      for (const href of links) expect(href.startsWith(l === 'en' ? '/fix/' : `/${l}/fix/`) || href.startsWith('/tools/'), href).toBe(true)
+      for (const href of links) expect(/^(fix|tools)\//.test(href.slice(l === 'en' ? 1 : l.length + 2)) && (l === 'en' || href.startsWith(`/${l}/`)), href).toBe(true)
     }
   })
   it('link the delivery control demo from the validator-side pillars only', () => {
@@ -133,7 +133,7 @@ describe('core landings: every language of every family', () => {
         const href = m[1]
         if (/^\/(sign-up|privacy|terms)\/?$/.test(href) || href === '/' || /\.(css|ico|svg|png|js)$/.test(href)) continue
         // The blog and the fix guides are written at build time, not committed.
-        if (/^\/([a-z]{2}\/)?(blog|fix)\//.test(href)) continue
+        if (/^\/([a-z]{2}\/)?(blog|fix|tools\/fix-duplicate-guids)\//.test(href)) continue
         // The language homes are written by generate-lang-shells.ts at build time.
         if (/^\/[a-z]{2}\/$/.test(href)) continue
         // Delivery control is an app route (generate-delivery-page.ts writes its shell at build time).

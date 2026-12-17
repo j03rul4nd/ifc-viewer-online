@@ -4446,6 +4446,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         src: "blog/images/drawings-plan-beside-ifc-model.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/drawings-plan-beside-ifc-model-800.webp", width: 800 },
+          { src: "blog/images/drawings-plan-beside-ifc-model.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "IFC 模型旁的图纸面板,带场景、创建、图层、图纸和输出选项卡",
         caption: "真实应用与 Poblenou 演示模型。面板占半个窗口,模型继续运行。",
       },
@@ -4531,6 +4537,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         src: "blog/images/ifc-point-cloud-plan-one-scene.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/ifc-point-cloud-plan-one-scene-800.webp", width: 800 },
+          { src: "blog/images/ifc-point-cloud-plan-one-scene.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "3D 视图旁的场景选项卡,列出 IFC 模型、点云和图纸",
         caption: "Poblenou 演示:一个 IFC、一份场地扫描和一张从模型剖切的平面图,各有开关。",
       },
@@ -4608,6 +4620,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         src: "blog/images/scan-slice-against-ifc-plan.jpg",
         width: 1600,
         height: 900,
+        srcSet: [
+          { src: "blog/images/scan-slice-against-ifc-plan-800.webp", width: 800 },
+          { src: "blog/images/scan-slice-against-ifc-plan.webp", width: 1600 },
+        ],
+        localized: true,
+        sizes: "(max-width: 860px) 100vw, 820px",
         alt: "IFC 平面图上的点云切片,以及厚度、网格单元和容差面板",
         caption: "开放数据集 CRAS Labs(Abreu 等,CC BY 4.0):真实的竣工模型和激光扫描,未经手动对齐直接加载。绿色和黄色沿着墙体;红色是模型中没有或偏离的部分。",
       },
@@ -5494,6 +5512,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-book-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-book-posture-800.jpg", width: 800 },
@@ -5507,6 +5526,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-federated-models.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-federated-models-800.jpg", width: 800 },
@@ -5540,6 +5560,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-tabletop-posture.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-tabletop-posture-800.jpg", width: 800 },
@@ -5553,6 +5574,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-flip-format.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-flip-format-800.jpg", width: 800 },
@@ -5575,6 +5597,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "image",
+        localized: true,
         src: "blog/images/foldable-ifc-viewer-validation-second-screen.jpg",
         srcSet: [
           { src: "blog/images/foldable-ifc-viewer-validation-second-screen-800.jpg", width: 800 },
@@ -9541,6 +9564,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         caption: "示意图，不按比例。不代表上海的实测尺寸。",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "我们的上海 3D 场景到底表达了什么" },
       {
@@ -9671,6 +9695,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         caption: "示意图，不按比例。不代表上海的实测尺寸。",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "一个问题就能暴露糟糕的连接" },
       {
@@ -9805,6 +9830,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         caption: "示意图，不按比例。不代表上海的实测尺寸。",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "车站不是一次拉伸" },
       { type: "p", text: "虹桥站和上海南站适合用来检查不同的空间组织。它们的特定形状通过地图标识和位置来选取。这样可以避免世界上任何一座车站仅因共享一个通用标签就套用上海的轮廓。" },
@@ -9941,6 +9967,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         caption: "示意图，不按比例。不代表上海的实测尺寸。",
         width: 1200,
         height: 600,
+        localized: true,
       },
       { type: "h2", text: "视觉参考不是布置图" },
       {

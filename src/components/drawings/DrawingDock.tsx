@@ -422,7 +422,7 @@ export default function DrawingDock({ viewerApiRef, style, onResize }: Props) {
       </div>
 
       <footer className="shrink-0 flex items-center gap-1 px-1.5 h-8 border-t border-[var(--border)] text-[10.5px] text-[var(--text-dim)]">
-        {active && <span className="truncate" title={t('status.layer')}>{s.activeLayer ?? '—'}</span>}
+        {active && <span className="truncate" title={t('status.layer')}>{s.activeLayer === 'Markup' ? t('layers.markup') : s.activeLayer ?? '—'}</span>}
         {active && <span className="font-mono text-[var(--text-faint)] max-sm:hidden">{active.entities.length.toLocaleString()}</span>}
         {storageFailed && <span className="text-[var(--danger)] truncate">{t('status.notSaved')}</span>}
         <span className="ml-auto" />

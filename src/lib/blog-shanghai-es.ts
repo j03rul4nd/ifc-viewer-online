@@ -6,7 +6,7 @@ const repo = 'https://github.com/j03rul4nd/ifc-viewer-online/blob/main/'
 const slugs = ['shanghai-mapa-3d-bim-gis', 'puentes-peatonales-3d-openstreetmap-shanghai', 'estaciones-tren-shanghai-modelo-3d', 'parques-patios-3d-openstreetmap-shanghai']
 const p = (text: string): ContentBlock => ({ type: 'p', text })
 const h = (text: string): ContentBlock => ({ type: 'h2', text })
-const diagram = (name: string, alt: string): ContentBlock => ({ type: 'image', src: `blog/images/shanghai-${name}.svg`, alt, caption: 'Esquema explicativo, sin escala. No representa dimensiones medidas de Shanghai.', width: 1200, height: 600 })
+const diagram = (name: string, alt: string): ContentBlock => ({ type: 'image', localized: true, src: `blog/images/shanghai-${name}.svg`, alt, caption: 'Esquema explicativo, sin escala. No representa dimensiones medidas de Shanghai.', width: 1200, height: 600 })
 const related = (index: number): ContentBlock[] => [h('Sigue explorando el caso de Shanghai'), ...slugs.filter((_, i) => i !== index).map(to => ({ type: 'related' as const, to })), { type: 'tool', id: 'viewer', why: 'Abre tu IFC y revisa cómo encaja con su entorno urbano.' }]
 const base = { date: '2026-10-03', dateModified: '2026-10-03', lang: 'es', author: 'IFC Viewer Team', category: 'Gemelos digitales', categorySlug: 'digital-twins', readTimeMin: 6 }
 
@@ -33,7 +33,7 @@ export const SHANGHAI_POSTS_ES: BlogPost[] = [
     content: [
       p('Un mapa 3D útil no se limita a colocar edificios sobre una imagen aérea. Debe explicar qué conecta con qué, qué pasa por encima y qué espacios permanecen abiertos. Shanghai nos permitió poner a prueba esas relaciones: puentes peatonales en Lujiazui, grandes estaciones y jardines históricos dentro de una ciudad densa.'),
       { type: 'takeaways', items: ['El IFC aporta elementos del edificio; la cartografía aporta contexto. Sus precisiones no son intercambiables.', 'La continuidad de accesos, vías y patios importa más que añadir detalle decorativo.', 'Puedes inspeccionar una reconstrucción IFC de la Perla Oriental y revisar qué información contiene.'] },
-      diagram('capas', 'Tres capas separadas: edificio IFC, cartografía urbana y detalle visual aproximado'),
+      diagram('layers', 'Tres capas separadas: edificio IFC, cartografía urbana y detalle visual aproximado'),
       h('Qué representa realmente nuestro Shanghai en 3D'),
       p('Un modelo IFC organiza elementos y propiedades del edificio. El mapa sitúa calles, agua, parques e infraestructura alrededor. Combinarlos ayuda a explicar una entrada, el encaje de un volumen o su relación con el espacio público. La condición es que compartan una colocación coherente y que el lector conozca la procedencia de cada capa.'),
       { type: 'table', headers: ['Capa', 'Qué aporta', 'Qué no acredita'], rows: [['IFC', 'Elementos y propiedades del archivo', 'Que sea un modelo conforme a obra'], ['Cartografía OSM', 'Huellas y etiquetas disponibles', 'Cobertura completa o precisión topográfica'], ['Geometría procedural', 'Volumen y detalle para visualizar', 'Mediciones de elementos no documentados']] },
@@ -69,7 +69,7 @@ export const SHANGHAI_POSTS_ES: BlogPost[] = [
     faqs: [{ q: '¿Layer=1 significa un metro de altura?', a: 'No. Layer expresa una relación de orden vertical entre elementos que se cruzan; no es una cota en metros.' }, { q: '¿Una escalera continua demuestra accesibilidad?', a: 'No. La continuidad visual no verifica pendientes, dimensiones, funcionamiento de ascensores ni requisitos de accesibilidad.' }],
     content: [
       p('Un anillo elevado puede parecer correcto desde arriba y fallar al bajar la cámara: escaleras que no llegan al tablero, barandillas atravesando una entrada o una pasarela que se estrecha bruscamente. Por eso revisamos los puentes de Lujiazui como recorridos conectados, no como objetos aislados.'),
-      diagram('puentes', 'Sección esquemática de tablero, escalera, descansillo y ascensor con conexiones señaladas'),
+      diagram('bridges', 'Sección esquemática de tablero, escalera, descansillo y ascensor con conexiones señaladas'),
       h('La pregunta que revela una mala conexión'),
       p('¿Puedes seguir visualmente el recorrido desde la acera hasta el tablero y desde allí al siguiente acceso? Esta pregunta obliga a mirar los extremos y las uniones. Un puente bonito pero desconectado no explica cómo se recorre el lugar. La comprobación evalúa continuidad del modelo; no certifica la seguridad ni la accesibilidad real.'),
       h('Layer ordena cruces: no mide la altura'),
@@ -103,7 +103,7 @@ export const SHANGHAI_POSTS_ES: BlogPost[] = [
     faqs: [{ q: '¿Los trenes muestran posiciones en tiempo real?', a: 'No. Son elementos ilustrativos de la escena, no un servicio de seguimiento ferroviario.' }, { q: '¿Se incluyen estaciones subterráneas completas?', a: 'No. La escena de superficie no reconstruye interiores o intercambiadores subterráneos sin datos específicos.' }, { q: '¿Puede usarse como modelo de ingeniería ferroviaria?', a: 'Es contexto visual. Una entrega de ingeniería requiere geometría, referencias y verificaciones adicionales de vías, gálibos, plataformas y estructuras.' }],
     content: [
       p('El contorno de una estación describe solo una parte del problema. Convertirlo en un bloque que llega al suelo puede cerrar el espacio de las vías o borrar la relación entre vestíbulo y andenes. En Shanghai trabajamos con huellas de edificios, trazados ferroviarios y plataformas como piezas relacionadas.'),
-      diagram('estaciones', 'Sección explicativa con cubierta abierta, soportes, andén y dos carriles'),
+      diagram('stations', 'Sección explicativa con cubierta abierta, soportes, andén y dos carriles'),
       h('Una estación no es una única extrusión'),
       p('Hongqiao y Shanghai South sirven para revisar organizaciones espaciales distintas. Sus formas específicas se seleccionan mediante identidad cartográfica y ubicación. Así evitamos que cualquier estación del mundo adopte una silueta de Shanghai por compartir una etiqueta genérica.'),
       p('La huella da una restricción de planta, pero no describe todas las alturas ni la estructura interior. Si faltan secciones o dimensiones, la forma exterior puede aproximarse para ayudar a entender el lugar. El vacío bajo un vestíbulo o una marquesina sigue siendo esencial: cerrarlo cambia la relación con las vías.'),
@@ -139,7 +139,7 @@ export const SHANGHAI_POSTS_ES: BlogPost[] = [
     faqs: [{ q: '¿Más árboles hacen un parque 3D más realista?', a: 'No necesariamente. Primero deben respetarse caminos, plazas, agua y huecos; la densidad sin datos sigue siendo una decisión visual.' }, { q: '¿Las cubiertas reproducen exactamente los templos?', a: 'No. Se conservan huellas y formas cartográficas, pero alturas, pendientes y apoyos sin mediciones siguen siendo aproximados.' }],
     content: [
       p('En un jardín, el espacio entre objetos importa tanto como los objetos. Si el césped tapa un patio o el agua rellena una isla, el lugar deja de leerse correctamente aunque cada árbol tenga miles de polígonos. Yuyuan y Jing’an nos sirvieron para revisar esa estructura espacial.'),
-      diagram('patios', 'Comparación entre un polígono relleno incorrectamente y otro que conserva patio, estanque y camino'),
+      diagram('courtyards', 'Comparación entre un polígono relleno incorrectamente y otro que conserva patio, estanque y camino'),
       h('La referencia visual no es un plano de colocación'),
       { type: 'p', text: ['La referencia municipal describe Yuyuan mediante pabellones, estanques, rocallas y arquitectura tradicional. ', { cite: 'garden' }, ' Esa descripción orienta la comparación visual, pero no aporta coordenadas para colocar rocas o inventar pabellones. Para situar las piezas partimos de la cartografía disponible.'] },
       p('La diferencia es práctica: puedes buscar una composición más fiel sin presentar como medido lo que solo es plausible. Una reconstrucción útil hace explícito dónde terminan las huellas conocidas y dónde comienzan las decisiones de representación.'),
