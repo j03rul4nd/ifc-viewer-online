@@ -105,7 +105,7 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
       {d.total === 0 ? <p className="text-[13px] text-[var(--text-dim)]">{j('No issues found.')}</p> : fails.filter(([r]) => !isRequirement(r)).map(row)}
 
       <Field label={j('Note')} className="mt-5"><textarea className={`${inputClass} !h-auto py-2`} rows={2} maxLength={500} value={note} placeholder={j('What changed in this version, who sent it…')} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} /></Field>
-      <p className="mt-4 text-[12px] text-[var(--text-dim)]">{j('File fingerprint (SHA-256)')}<span className="block font-mono text-[11.5px] text-[var(--text-faint)] break-all select-all">{d.sha256}</span></p>
+      <p className="mt-4 text-[12px] text-[var(--text-dim)]">{j('File fingerprint (SHA-256)')}<span className="block font-mono text-[12px] text-[var(--text-faint)] break-all select-all">{d.sha256}</span></p>
     </Dialog>
   )
 }

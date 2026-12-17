@@ -114,7 +114,7 @@ export default function Work({ data, actions }: SectionProps) {
           </ul>
         )}
       </div>
-      <p className="hidden md:block mt-4 text-[12.5px] text-[var(--text-dim)]">{rich(tx('<0>C</0> new · <0>/</0> filter · <0>J</0> <0>K</0> move · <0>X</0> select · <0>Enter</0> open'), [(c) => <kbd className="px-1.5 py-px rounded-[4px] border border-[var(--border)] font-sans text-[11.5px]">{c}</kbd>])}</p>
+      <p className="hidden md:block mt-4 text-[12.5px] text-[var(--text-dim)]">{rich(tx('<0>C</0> new · <0>/</0> filter · <0>J</0> <0>K</0> move · <0>X</0> select · <0>Enter</0> open'), [(c) => <kbd className="px-1.5 py-px rounded-[4px] border border-[var(--border)] font-sans text-[12px]">{c}</kbd>])}</p>
     </>
   )
 }

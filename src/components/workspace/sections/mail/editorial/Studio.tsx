@@ -82,7 +82,7 @@ export default function Studio({ lang, facts, canSend, sendPlanName, onQueue, Pr
                   <iframe title="" tabIndex={-1} srcDoc={thumbs[d.id]} sandbox="" className="border-0 origin-top-left pointer-events-none absolute left-1/2" style={{ width: 680, height: 900, transform: 'translateX(-50%) scale(0.5)', transformOrigin: 'top center' }} />
                 </div>
                 <div className="p-3 border-t border-[var(--border)]">
-                  <p className="text-[11px] uppercase tracking-[.08em] text-[var(--text-faint)]">{t('for')}: {L[d.audience]}</p>
+                  <p className="text-[12px] uppercase tracking-[.08em] text-[var(--text-faint)]">{t('for')}: {L[d.audience]}</p>
                   <p className="mt-1 text-[13.5px] font-medium">{nameOf(d, lang)}</p>
                   <p className="mt-0.5 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{purposeOf(d, lang)}</p>
                 </div>

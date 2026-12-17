@@ -206,7 +206,7 @@ export default function BatchFolder() {
                 </div>
               </div>
               {[[p('Pass'), s.pass], [p('Fail'), s.fail], [p('Unreadable'), s.unreadable], [p('Average score'), s.avg || '—']].map(([k, v]) => (
-                <div key={String(k)}><p className="text-[11.5px] text-[var(--text-dim)]">{k}</p><p className="text-[18px] font-semibold tabular-nums">{v}</p></div>
+                <div key={String(k)}><p className="text-[12px] text-[var(--text-dim)]">{k}</p><p className="text-[18px] font-semibold tabular-nums">{v}</p></div>
               ))}
             </div>
           </Panel>
@@ -217,7 +217,7 @@ export default function BatchFolder() {
               <ol className="mt-2 grid gap-2 sm:grid-cols-3">
                 {firstThree.map((r, i) => (
                   <li key={r.item?.path ?? r.file.name} className="rounded-[8px] border border-[var(--border)] p-3">
-                    <p className="text-[11.5px] text-[var(--text-faint)]">{i + 1}</p>
+                    <p className="text-[12px] text-[var(--text-faint)]">{i + 1}</p>
                     <p className="text-[13px] font-medium [overflow-wrap:anywhere]">{r.file.name}</p>
                     <p className="text-[12px] text-[var(--text-dim)] mt-0.5">{r.status === 'unreadable' ? p('Ask for it again: it can not be opened.') : p('{{rule}} · score {{score}}', { rule: worst(r) || '—', score: r.file.score })}</p>
                     {r.status === 'fail' && autoFixable(r.file) > 0 && <p className="text-[12px] mt-1" style={{ color: 'var(--ok)' }}>{p('~{{count}} fixed automatically, free', { count: autoFixable(r.file) })}</p>}
@@ -235,7 +235,7 @@ export default function BatchFolder() {
               <Quiet onClick={reset}>{p('Check another folder')}</Quiet>
             </>}
             <label className="sm:ml-auto inline-flex items-center gap-2 text-[12.5px] text-[var(--text-dim)] min-h-[32px]">
-              <input type="checkbox" checked={onlyFailing} onChange={(e) => setOnlyFailing(e.target.checked)} />{p('Only files that fail')}
+              <input type="checkbox" className="w-4 h-4 shrink-0 accent-[var(--accent)]" checked={onlyFailing} onChange={(e) => setOnlyFailing(e.target.checked)} />{p('Only files that fail')}
             </label>
           </div>
 
@@ -243,9 +243,9 @@ export default function BatchFolder() {
             rows={shown}
             rowKey={(r) => r.item?.path ?? r.file.name}
             primaryHeader={p('File')}
-            primary={(r) => <><p className="font-medium [overflow-wrap:anywhere]">{r.file.name}</p><p className="text-[11.5px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{fmtInt(r.file.sizeMb)} MB{r.item && r.item.path !== r.item.name && ` · ${r.item.path}`}</p>{r.where && <p className="text-[11.5px] text-[var(--ok)]">{p('In {{where}}', { where: r.where })}</p>}</>}
+            primary={(r) => <><p className="font-medium [overflow-wrap:anywhere]">{r.file.name}</p><p className="text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{fmtInt(r.file.sizeMb)} MB{r.item && r.item.path !== r.item.name && ` · ${r.item.path}`}</p>{r.where && <p className="text-[12px] text-[var(--ok)]">{p('In {{where}}', { where: r.where })}</p>}</>}
             columns={[
-              { key: 'status', header: p('Status'), cell: (r) => <><StatusCell s={r.status} />{idsFailed(r) > 0 && <p className="text-[11px] text-[var(--text-faint)]">{j('IDS specifications not met: {{count}}', { count: idsFailed(r) })}</p>}</> },
+              { key: 'status', header: p('Status'), cell: (r) => <><StatusCell s={r.status} />{idsFailed(r) > 0 && <p className="text-[12px] text-[var(--text-faint)]">{j('IDS specifications not met: {{count}}', { count: idsFailed(r) })}</p>}</> },
               { key: 'score', header: p('Score'), cell: (r) => (r.status === 'pass' || r.status === 'fail' ? <span className="font-semibold tabular-nums" style={{ color: scoreColor(r.file.score!) }}>{r.file.score}</span> : <span className="text-[var(--text-faint)]">—</span>) },
               { key: 'issues', header: p('Issues'), cell: (r) => (r.status === 'pass' || r.status === 'fail' ? <span className="tabular-nums">{fmtInt(r.file.issues!)}</span> : <span className="text-[var(--text-faint)]">—</span>) },
               { key: 'worst', header: p('Most frequent problem'), hideOnPhone: true, cell: (r) => <span className="text-[var(--text-dim)]">{r.status === 'unreadable' ? p('The file header or geometry is broken.') : ((r.status === 'pass' || r.status === 'fail') && worst(r)) || '—'}</span> },

@@ -34,7 +34,7 @@ export default function GainPanel({ plan, compact = false }: { plan: GainPlan; c
       <Panel className="p-4 sm:p-5 min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 id="gain" className="text-[13px] font-medium text-[var(--text-dim)]">{tx('What you get back each month')}</h2>
-          <span className="text-[11px] px-1.5 py-0.5 rounded-[5px] border border-[var(--border)] text-[var(--text-faint)]">{tx('Estimate · your figures, our assumptions')}</span>
+          <span className="text-[12px] px-1.5 py-0.5 rounded-[5px] border border-[var(--border)] text-[var(--text-faint)]">{tx('Estimate · your figures, our assumptions')}</span>
         </div>
 
         <div className="mt-3 grid gap-4 sm:grid-cols-3">
@@ -54,7 +54,7 @@ export default function GainPanel({ plan, compact = false }: { plan: GainPlan; c
                 : g.paybackDays <= 1
                   ? tx('{{plan}} costs {{cost}} a month and pays for itself on the first working day', { plan: name, cost: fmtEur(g.costEur) })
                   : tx('{{plan}} costs {{cost}} a month and pays back in {{n}} working days', { plan: name, cost: fmtEur(g.costEur), n: g.paybackDays })}
-            </p>
+            {g.paybackDays !== null && <> {tx('Price with yearly billing.')}</>}</p>
           </div>
         </div>
 

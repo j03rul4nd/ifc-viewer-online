@@ -15,6 +15,7 @@ import { FALSE_POSITIVES_POSTS_PT } from './validation-false-positives-pt'
 import { DELIVERY_CONTROL_POSTS_PT } from './delivery-control-pt'
 import { WORKSPACE_POSTS_PT } from './workspace-pt'
 import { GIS_SEARCH_POSTS_PT } from './gis-search-pt'
+import { productFilm } from '../blog-films'
 
 export const BLOG_POSTS_PT: BlogPost[] = [
   {
@@ -3850,6 +3851,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         ],
       },
       { type: "feature-demo", step: "clashes", free: "viewer", role: "team", talk: "engineering" },
+      productFilm('film-trades', 'pt'),
       { type: "h2", text: "O problema: 4.827 conflitos e quase nenhum importa" },
       {
         type: "p",
@@ -14009,6 +14011,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "p",
         text: "Comparar versões IFC direito não é difícil, mas depende de uma decisão que a maioria das ferramentas erra de forma sutil: o que conta como \"o mesmo elemento\".",
       },
+      productFilm('film-compare', 'pt'),
       { type: "h2", text: "Identidade é o problema inteiro" },
       {
         type: "image",
@@ -15277,6 +15280,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "p",
         text: "Um Health Score é um único número de 0 a 100 que resume a qualidade estrutural e de dados de um arquivo IFC. Pense nele como um score de crédito para o seu modelo: abaixo de 60 significa problemas sérios, 60–80 significa que precisa de atenção antes da coordenação, 80+ significa pronto para entrega na CDE.",
       },
+      productFilm('film-repair', 'pt'),
       { type: "h2", text: "Como ele é calculado" },
       {
         type: "p",
@@ -23580,6 +23584,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           { value: 0, suffix: " uploads", label: "necessário para arquivos locais" },
         ],
       },
+      productFilm('film-scan', 'pt'),
       { type: "h2", text: "Experimente IFC + uma nuvem de pontos ao vivo" },
       {
         type: "p",

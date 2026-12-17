@@ -26,7 +26,7 @@ export default function Certificates({ data }: SectionProps) {
           rowKey={(c) => c.id}
           primaryHeader={tx("Certificate")}
           rowClassName={(c) => (c.revoked ? 'text-[var(--text-faint)]' : '')}
-          primary={(c) => <><p className="font-medium break-all">{c.file}</p><p className="text-[11.5px] text-[var(--text-faint)]">{c.id} · {c.issuedAt} · {c.project}</p></>}
+          primary={(c) => <><p className="font-medium break-all">{c.file}</p><p className="text-[12px] text-[var(--text-faint)]">{c.id} · {c.issuedAt} · {c.project}</p></>}
           columns={[
             { key: 'profile', header: tx("Profile"), wide: true, cell: (c) => c.profile },
             { key: 'score', header: tx("Score"), cell: (c) => <span className="tabular-nums font-semibold" style={{ color: c.revoked ? undefined : scoreColor(c.score) }}>{c.score}</span> },

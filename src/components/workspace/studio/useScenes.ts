@@ -3,9 +3,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { loadFileScenes, saveFileScenes, SCENES_EVENT, type FileScene } from '../../../lib/workspace/cde/file-scenes'
-import { SAMPLE_FILE_SCENES } from '../../../lib/workspace/scenes/sample'
+import { sampleScenes } from '../../../lib/workspace/scenes/sample'
 import { viewThumbKey } from '../../../lib/workspace/scenes/views'
 import { localCdeStore } from '../../../lib/workspace/cde/store'
+import { useTx } from '../i18n'
 
 export function mergeScenes(stored: FileScene[], samples: FileScene[]): FileScene[] {
   const known = new Set(stored.map((s) => s.id))
@@ -14,6 +15,7 @@ export function mergeScenes(stored: FileScene[], samples: FileScene[]): FileScen
 }
 
 export function useScenes(sample: boolean): { scenes: FileScene[]; save: (s: FileScene) => void; remove: (s: FileScene) => () => void } {
+  const tx = useTx()
   const [stored, setStored] = useState<FileScene[]>(() => loadFileScenes())
   useEffect(() => {
     const sync = () => setStored(loadFileScenes())
@@ -29,5 +31,5 @@ export function useScenes(sample: boolean): { scenes: FileScene[]; save: (s: Fil
     const t = setTimeout(() => { void localCdeStore.deleteBlobs((s.views ?? []).map((v) => viewThumbKey(v.id))).catch(() => { /* nothing to clean */ }) }, 15_000)
     return () => { clearTimeout(t); save(s) }
   }, [save])
-  return { scenes: useMemo(() => mergeScenes(stored, sample ? SAMPLE_FILE_SCENES : []), [stored, sample]), save, remove }
+  return { scenes: useMemo(() => mergeScenes(stored, sample ? sampleScenes(tx) : []), [stored, sample, tx]), save, remove }
 }

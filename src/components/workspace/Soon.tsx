@@ -13,7 +13,7 @@ import { useTx } from './i18n'
 
 export function SoonChip() {
   const tx = useTx()
-  return <span className="text-[11px] text-[var(--text-faint)]">{tx('Soon')}</span>
+  return <span className="text-[12px] text-[var(--text-faint)]">{tx('Soon')}</span>
 }
 
 /**

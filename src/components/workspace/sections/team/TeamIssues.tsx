@@ -32,7 +32,7 @@ function Who({ id, tt }: { id: string | null; tt: TeamTx }) {
   if (id === 'auto') return <span className="text-[12.5px] text-[var(--text-dim)]">{tt('Automation')}</span>
   const m = member(id)
   if (!m) return <span className="text-[12.5px] text-[var(--text-faint)]">{tt('Unassigned')}</span>
-  return <span className="inline-flex items-center gap-1.5 text-[12.5px] min-w-0"><Avatar m={m} /><span className="truncate">{m.name}</span>{m.role === 'guest' && <span className="text-[11px] text-[var(--text-faint)]">{tt('guest')}</span>}</span>
+  return <span className="inline-flex items-center gap-1.5 text-[12.5px] min-w-0"><Avatar m={m} /><span className="truncate">{m.name}</span>{m.role === 'guest' && <span className="text-[12px] text-[var(--text-faint)]">{tt('guest')}</span>}</span>
 }
 
 /** Plan view of a BCF viewpoint: where the camera stands and what it looks at. */
@@ -54,7 +54,7 @@ export function CameraCard({ c, tt }: { c: Camera; tt: TeamTx }) {
       </svg>
       <div className="min-w-0 text-[12px] leading-[1.6]">
         <p className="font-medium text-[12.5px]">{c.ifcType} · {c.storey}</p>
-        <p className="text-[var(--text-dim)] [overflow-wrap:anywhere] font-mono text-[11px]">{c.guid}</p>
+        <p className="text-[var(--text-dim)] [overflow-wrap:anywhere] font-mono text-[12px]">{c.guid}</p>
         <p className="text-[var(--text-faint)] tabular-nums">{tt('Camera')} {c.px.toFixed(1)}, {c.py.toFixed(1)}, {c.pz.toFixed(1)} m</p>
       </div>
     </Panel>
@@ -136,7 +136,7 @@ export default function TeamIssues({ data }: SectionProps) {
               [tt('Opened by automations this week'), issues.filter((i) => i.source === 'automation' && i.created >= '2026-11-09').length],
               [tt('Closed on time, 30 days'), '83 %'],
             ].map(([k, v]) => (
-              <Panel key={String(k)} className="px-4 py-3 min-w-0"><p className="text-[11.5px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{k}</p><p className="text-[20px] font-semibold tabular-nums">{v}</p></Panel>
+              <Panel key={String(k)} className="px-4 py-3 min-w-0"><p className="text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{k}</p><p className="text-[20px] font-semibold tabular-nums">{v}</p></Panel>
             ))}
           </div>
           <div className="flex flex-col lg:flex-row lg:items-end gap-3 mb-3">
@@ -156,7 +156,7 @@ export default function TeamIssues({ data }: SectionProps) {
                   const Icon = SOURCE_ICON[i.source]
                   return <button type="button" onClick={() => setOpen(i.n)} className="text-left w-full min-w-0 group">
                     <p className="font-medium group-hover:underline [overflow-wrap:anywhere]">{st(i.title)}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-[var(--text-faint)] min-w-0"><Icon size={12} aria-hidden className="shrink-0" /><span className="truncate">#{i.n} · {i.model}{i.rule ? ` · ${i.rule}` : ''}</span>{i.comments.length > 0 && <span className="inline-flex items-center gap-0.5 shrink-0"><MessageSquare size={11} aria-hidden />{i.comments.length}</span>}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-[var(--text-faint)] min-w-0"><Icon size={12} aria-hidden className="shrink-0" /><span className="truncate">#{i.n} · {i.model}{i.rule ? ` · ${i.rule}` : ''}</span>{i.comments.length > 0 && <span className="inline-flex items-center gap-0.5 shrink-0"><MessageSquare size={11} aria-hidden />{i.comments.length}</span>}</p>
                   </button>
                 }}
                 columns={[
@@ -341,7 +341,7 @@ function GuestsDialog({ tt, onClose }: { tt: TeamTx; onClose: () => void }) {
         <ul className="divide-y divide-[var(--border)]">
           {guests.map((g) => (
             <li key={g.id} className="flex items-center gap-2.5 py-2 min-w-0"><Avatar m={g} size={26} />
-              <div className="flex-1 min-w-0"><p className="text-[13px] truncate">{g.name}</p><p className="text-[11.5px] text-[var(--text-faint)] truncate">{g.company}{g.title ? ` · ${g.title}` : ''}</p></div>
+              <div className="flex-1 min-w-0"><p className="text-[13px] truncate">{g.name}</p><p className="text-[12px] text-[var(--text-faint)] truncate">{g.company}{g.title ? ` · ${g.title}` : ''}</p></div>
               <Quiet onClick={() => setGuests((all) => all.filter((x) => x.id !== g.id))}>{tt('Remove')}</Quiet>
             </li>
           ))}
@@ -349,13 +349,13 @@ function GuestsDialog({ tt, onClose }: { tt: TeamTx; onClose: () => void }) {
         <div>
           <p className="text-[12px] text-[var(--text-dim)] mb-1.5">{tt('What your client sees')}</p>
           <div className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] p-3">
-            <p className="text-[11px] text-[var(--text-faint)]">Ribera Ingeniería · Hospital Comarcal Alzira</p>
+            <p className="text-[12px] text-[var(--text-faint)]">Ribera Ingeniería · Hospital Comarcal Alzira</p>
             <p className="mt-1 text-[13px] font-medium">{tt('3 issues assigned to you')}</p>
             <ul className="mt-2 flex flex-col gap-1.5 text-[12px]">
               <li className="flex items-center gap-2"><Dot color="var(--warn)" /><span className="truncate">#212 · {st('Slab opening missing for riser R3')}</span></li>
               <li className="flex items-center gap-2"><Dot color="var(--text)" /><span className="truncate">#208 · {st('Ramp slope above 8 % at the main entrance')}</span></li>
             </ul>
-            <p className="mt-2 text-[11px] text-[var(--text-faint)]">{tt('Model in the browser, no install, no account fee.')}</p>
+            <p className="mt-2 text-[12px] text-[var(--text-faint)]">{tt('Model in the browser, no install, no account fee.')}</p>
           </div>
         </div>
         <CopyField label={tt('Or share a sign-in link')} value="https://ifcvieweronline.eu/join/ribera-hca-7Kq2" mono />
@@ -388,11 +388,11 @@ export function FixSuggestion({ rule, tt }: { rule: string; tt: TeamTx }) {
       {pick && <>
         <div className="mt-2.5 flex flex-wrap gap-1.5" role="tablist" aria-label={tt('Authoring tool')}>
           {tools.map((t) => <button key={t} type="button" role="tab" aria-selected={t === pick} onClick={() => setTool(t)}
-            className={`h-[26px] px-2.5 rounded-full text-[11.5px] border ${t === pick ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{TOOL_NAME[t]}</button>)}
+            className={`h-[26px] px-2.5 rounded-full text-[12px] border ${t === pick ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{TOOL_NAME[t]}</button>)}
         </div>
         <p className="mt-2 text-[12.5px] leading-[1.55] whitespace-pre-line [overflow-wrap:anywhere]">{fix.tools[pick]}</p>
       </>}
-      <p className="mt-2 text-[11px] text-[var(--text-faint)]">{tt('Written by our team for each rule, not generated.')}</p>
+      <p className="mt-2 text-[12px] text-[var(--text-faint)]">{tt('Written by our team for each rule, not generated.')}</p>
     </Panel>
   )
 }

@@ -146,7 +146,7 @@ function StartProject({ t, onDone, onClose }: { t: ClientTemplate; onDone: () =>
       footer={<><Quiet onClick={onClose}>{tx('Cancel')}</Quiet><Primary disabled={!project.trim()} onClick={start}>{tx('Start the project')}</Primary></>}>
       <Field label={tx('Project')}><input className={inputClass} value={project} onChange={(e) => setProject(e.target.value)} autoFocus /></Field>
       <label className="mt-3 flex items-start gap-2 text-[13px]">
-        <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={loadReg} onChange={(e) => setLoadReg(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={loadReg} onChange={(e) => setLoadReg(e.target.checked)} />
         <span>{tx('Load its {{n}} requirements and gate checks into the register in /delivery/', { n: t.records.length })}
           {existing && existing.records.length > 0 && <span className="block text-[12px] text-[var(--warn)]">{tx('This replaces the register already in this browser ({{n}} requirements). Export it first if you need it.', { n: existing.records.length })}</span>}
         </span>
@@ -184,7 +184,7 @@ function Compare({ t, list, onApply, onClose }: { t: ClientTemplate; list: Clien
             return (
               <li key={p} className="px-4 py-3">
                 <label className="flex items-center gap-2 text-[13px] font-medium">
-                  <input type="checkbox" className="accent-[var(--accent)]" checked={take.has(p)} onChange={() => setTake((s) => { const n = new Set(s); if (n.has(p)) n.delete(p); else n.add(p); return n })} />
+                  <input type="checkbox" className="w-4 h-4 shrink-0 accent-[var(--accent)]" checked={take.has(p)} onChange={() => setTake((s) => { const n = new Set(s); if (n.has(p)) n.delete(p); else n.add(p); return n })} />
                   {partLabel(p, tx)}
                   <span className="font-normal text-[12px] text-[var(--text-faint)]">{tx('{{added}} only there · {{removed}} only here · {{changed}} different', { added: d.added.length, removed: d.removed.length, changed: d.changed.length })}</span>
                 </label>

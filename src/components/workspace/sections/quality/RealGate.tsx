@@ -170,7 +170,7 @@ export default function RealGate({ projects }: { projects: Project[] }) {
         ? <Banner tone="warn" title={j('Stopped: {{s}}. To review: {{r}}.', { s: counts.stopped, r: counts.review })} />
         : rows.length > 0 && Object.keys(results).length > 0 && <Banner tone="ok" title={j('Nothing is stopped')} />}
       <DataList rows={rows} rowKey={(r) => r.d.id} primaryHeader={tx('Project')}
-        primary={({ p, d }) => <><p className="font-medium">{p.name}</p><p className="text-[11.5px] text-[var(--text-faint)] break-all">{d.label} · {d.fileName}</p></>}
+        primary={({ p, d }) => <><p className="font-medium">{p.name}</p><p className="text-[12px] text-[var(--text-faint)] break-all">{d.label} · {d.fileName}</p></>}
         columns={[
           { key: 'score', header: tx('Score'), cell: ({ d }) => <span className="tabular-nums font-semibold" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
           { key: 'gate', header: j('Result'), cell: ({ d }) => { const o = results[d.id]?.outcome; return o ? <span className="inline-flex items-center gap-1.5 text-[12.5px]"><Dot color={OUTCOME[o].color} />{j(OUTCOME[o].text)}</span> : '…' } },
@@ -186,7 +186,7 @@ export default function RealGate({ projects }: { projects: Project[] }) {
       </div>
       {log.length === 0 ? <p className="text-[12.5px] text-[var(--text-dim)]">{j('Publications, exceptions and rule changes are written here, with who made them.')}</p> : (
         <DataList rows={shown} rowKey={(e) => `${e.at}${e.type}${e.deliveryId ?? ''}${e.note ?? ''}`} primaryHeader={tx('Event')}
-          primary={(e) => <><p>{j(EVENT[e.type])}{e.project ? ` · ${e.project} ${e.label ?? ''}` : ''}</p>{e.note && <p className="text-[11.5px] text-[var(--text-faint)] break-words">{e.note}</p>}</>}
+          primary={(e) => <><p>{j(EVENT[e.type])}{e.project ? ` · ${e.project} ${e.label ?? ''}` : ''}</p>{e.note && <p className="text-[12px] text-[var(--text-faint)] break-words">{e.note}</p>}</>}
           columns={[
             { key: 'who', header: tx('Who'), cell: (e) => <span className="text-[12.5px]">{e.by}</span> },
             { key: 'at', header: tx('When'), cell: (e) => <span className="text-[12px] tabular-nums text-[var(--text-dim)]">{when(e.at)}</span> },

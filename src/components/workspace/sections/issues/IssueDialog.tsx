@@ -95,7 +95,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
           <details>
             <summary className="cursor-pointer text-[13px] font-medium">{j('Elements ({{n}})', { n: i.elements.length })}</summary>
             <ul className="mt-2 mb-0 p-0 list-none max-h-[240px] overflow-y-auto text-[12.5px]">
-              {i.elements.slice(0, SHOWN).map((e) => <li key={e.g} className="py-1.5 border-b border-[var(--border)] last:border-b-0 [overflow-wrap:anywhere]">{(e.n || e.c) && <span className="font-medium">{e.n ?? e.c}</span>}<span className="block font-mono text-[11.5px] text-[var(--text-dim)]">{[e.c, e.g].filter(Boolean).join(' · ')}</span></li>)}
+              {i.elements.slice(0, SHOWN).map((e) => <li key={e.g} className="py-1.5 border-b border-[var(--border)] last:border-b-0 [overflow-wrap:anywhere]">{(e.n || e.c) && <span className="font-medium">{e.n ?? e.c}</span>}<span className="block font-mono text-[12px] text-[var(--text-dim)]">{[e.c, e.g].filter(Boolean).join(' · ')}</span></li>)}
               {i.elements.length > SHOWN && <li className="py-1.5 text-[12px] text-[var(--text-dim)]">{j('and {{n}} more', { n: i.elements.length - SHOWN })}</li>}
             </ul>
           </details>

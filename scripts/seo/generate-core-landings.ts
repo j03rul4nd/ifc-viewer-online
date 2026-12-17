@@ -22,7 +22,7 @@
 // .jpg files get their IPTC rights metadata. Without it the committed images
 // are kept.
 
-import { PERSONA_CLIP, launchClipFigure } from './launch-clip'
+import { LANDING_CLIP, launchClipFigure } from './launch-clip'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -442,7 +442,7 @@ ${json(ld)}
           <a href="${primaryHref}" class="btn">${esc(p.cta)}</a>${p.cta2 ? `\n          <a href="${linkTarget('sample', l)}" class="alt">${esc(p.cta2)}</a>` : ''}
         </div>
         <p class="note">${esc(p.note)}</p>${sourceNote(p.heroSources, l)}
-        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}${clipFigure(f, l, p.nav)}${f === 'validator' || f === 'cde' ? launchClipFigure(PERSONA_CLIP[f], l) : ''}
+        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}${clipFigure(f, l, p.nav)}${f === 'validator' || f === 'cde' ? launchClipFigure(LANDING_CLIP[f], l) : ''}
       </div>
     </section>
 

@@ -56,7 +56,7 @@ function HowItWorks() {
     <ol className="grid gap-2 sm:grid-cols-3 mb-6" data-tour="data-explainer">
       {boxes.map(([n, t, b]) => (
         <li key={n} className="rounded-[10px] border border-[var(--border)] p-3 flex gap-3">
-          <span className="w-6 h-6 shrink-0 grid place-items-center rounded-full border border-[var(--border)] text-[11.5px] text-[var(--text-dim)]">{n}</span>
+          <span className="w-6 h-6 shrink-0 grid place-items-center rounded-full border border-[var(--border)] text-[12px] text-[var(--text-dim)]">{n}</span>
           <span><span className="block text-[13px] font-medium">{tx(t)}</span><span className="block text-[12px] text-[var(--text-dim)]">{tx(b)}</span></span>
         </li>
       ))}
@@ -129,8 +129,8 @@ function NewApiKeyDialog({ onClose }: { onClose: () => void }) {
           <div className="space-y-1.5">
             {API_SCOPES.map((s) => (
               <label key={s.id} className="flex items-start gap-2.5 rounded-[9px] border border-[var(--border)] px-3 py-2 cursor-pointer">
-                <input type="checkbox" className="mt-0.5" checked={scopes.includes(s.id)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s.id] : scopes.filter((x) => x !== s.id))} />
-                <span><span className="block text-[13px]">{tx(s.label)}</span><span className="block text-[11.5px] text-[var(--text-dim)]">{tx(s.detail)}</span></span>
+                <input type="checkbox" className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={scopes.includes(s.id)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s.id] : scopes.filter((x) => x !== s.id))} />
+                <span><span className="block text-[13px]">{tx(s.label)}</span><span className="block text-[12px] text-[var(--text-dim)]">{tx(s.detail)}</span></span>
               </label>
             ))}
           </div>
@@ -181,7 +181,7 @@ export default function DataSources({ actions }: SectionProps) {
               rows={SAMPLE_CONNECTIONS}
               rowKey={(c) => c.id}
               primaryHeader={tx("Connection")}
-              primary={(c) => <><button onClick={() => setOpen(c)} className="font-medium text-left hover:underline">{c.name}</button><p className="text-[11.5px] text-[var(--text-faint)]">{tx(protocolById(c.protocol).name)} · {c.schedule ? describeSchedule(c.schedule, tx, wsLocale()) : c.mode === 'stream' ? tx('live') : c.mode === 'push' ? tx('when your system sends') : ''}</p></>}
+              primary={(c) => <><button onClick={() => setOpen(c)} className="font-medium text-left hover:underline">{c.name}</button><p className="text-[12px] text-[var(--text-faint)]">{tx(protocolById(c.protocol).name)} · {c.schedule ? describeSchedule(c.schedule, tx, wsLocale()) : c.mode === 'stream' ? tx('live') : c.mode === 'push' ? tx('when your system sends') : ''}</p></>}
               columns={[
                 { key: 'health', header: tx("Status"), cell: (c) => <Health h={c.health} /> },
                 { key: 'records', header: tx("Last 24 h"), align: 'right', cell: (c) => <span className="tabular-nums">{fmtInt(c.records24h)}</span> },
@@ -197,13 +197,13 @@ export default function DataSources({ actions }: SectionProps) {
         <>
           <Panel tour="vault-note" className="p-4 mb-4 text-[12.5px] text-[var(--text-dim)]">
             {tx("Keys and passwords for the systems you read from. Encrypted at rest in the EU; we never show a secret again once saved — only its last four characters. Update one here and every connection using it picks it up.")}
-            <span className="block mt-2 text-[11.5px] text-[var(--text-faint)]">{tx("Allow-list our gateway if your firewall needs it: 185.199.110.42, 185.199.111.42")}</span>
+            <span className="block mt-2 text-[12px] text-[var(--text-faint)]">{tx("Allow-list our gateway if your firewall needs it: 185.199.110.42, 185.199.111.42")}</span>
           </Panel>
           <DataList tour="credential-list"
             rows={SAMPLE_CREDENTIALS}
             rowKey={(c) => c.id}
             primaryHeader={tx("Credential")}
-            primary={(c) => <><p className="font-medium">{c.name}</p><p className="text-[11.5px] text-[var(--text-faint)]">{tx(CREDENTIAL_KINDS[c.kind].label)} · <span className="font-mono">{c.preview}</span></p></>}
+            primary={(c) => <><p className="font-medium">{c.name}</p><p className="text-[12px] text-[var(--text-faint)]">{tx(CREDENTIAL_KINDS[c.kind].label)} · <span className="font-mono">{c.preview}</span></p></>}
             columns={[
               { key: 'used', header: tx("Used by"), wide: true, cell: (c) => <span className="text-[var(--text-dim)]">{c.usedBy.map((id) => SAMPLE_CONNECTIONS.find((x) => x.id === id)?.name).join(', ')}</span> },
               { key: 'last', header: tx("Last used"), hideOnPhone: true, cell: (c) => <span className="tabular-nums text-[var(--text-dim)]">{c.lastUsed ?? tx("Never")}</span> },
@@ -224,7 +224,7 @@ export default function DataSources({ actions }: SectionProps) {
             rows={SAMPLE_API_KEYS}
             rowKey={(k) => k.id}
             primaryHeader={tx("Key")}
-            primary={(k) => <><p className="font-medium">{k.name}</p><p className="text-[11.5px] text-[var(--text-faint)] font-mono">{k.prefix}…</p></>}
+            primary={(k) => <><p className="font-medium">{k.name}</p><p className="text-[12px] text-[var(--text-faint)] font-mono">{k.prefix}…</p></>}
             columns={[
               { key: 'scopes', header: tx("Can"), wide: true, cell: (k) => <span className="text-[var(--text-dim)]">{k.scopes.map((s) => tx(API_SCOPES.find((x) => x.id === s)!.label)).join(', ')}</span> },
               { key: 'last', header: tx("Last used"), hideOnPhone: true, cell: (k) => <span className="tabular-nums text-[var(--text-dim)]">{k.lastUsed ?? tx("Never")}</span> },

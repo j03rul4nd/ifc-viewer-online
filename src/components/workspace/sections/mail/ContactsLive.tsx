@@ -54,7 +54,7 @@ export default function ContactsLive({ mx }: { mx: Mx }) {
       {msg && <p role="status" className="text-[12.5px] text-[var(--text-dim)]">{msg}</p>}
       {rows && (
         <DataList rows={rows} rowKey={(c) => c.id} primaryHeader={mx('Contact')}
-          primary={(c) => <><p className="font-medium">{c.name ?? c.email}</p><p className="text-[11.5px] text-[var(--text-faint)]">{c.email} · {c.lang}</p></>}
+          primary={(c) => <><p className="font-medium">{c.name ?? c.email}</p><p className="text-[12px] text-[var(--text-faint)]">{c.email} · {c.lang}</p></>}
           columns={[
             { key: 'consent', header: mx('Consent'), cell: (c) => <span className="text-[12px]">{c.unsubscribed_at ? mx('Unsubscribed') : c.consent_at ? (c.consent_source ?? mx('Yes')) : mx('No consent')}</span> },
           ]}

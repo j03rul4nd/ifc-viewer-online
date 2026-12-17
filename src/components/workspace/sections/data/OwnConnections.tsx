@@ -63,9 +63,9 @@ export function OwnConnections({ onOpen }: { onOpen: (id: string) => void }) {
     <div data-testid="own-connections">
       <p className="mb-4 text-[12.5px] text-[var(--text-dim)] max-w-[720px]">{j('The viewer reads these from this browser; nothing passes through our servers. To colour a model with them, open it and go to “{{panel}}”.', { panel: t('title') })}</p>
       <DataList rows={sources} rowKey={(s) => s.id} primaryHeader={tx('Connection')}
-        primary={(s) => <><button onClick={() => onOpen(s.id)} className="font-medium text-left hover:underline">{s.name || s.url}</button><p className="text-[11.5px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{s.url}</p></>}
+        primary={(s) => <><button onClick={() => onOpen(s.id)} className="font-medium text-left hover:underline">{s.name || s.url}</button><p className="text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{s.url}</p></>}
         columns={[
-          { key: 'status', header: tx('Status'), cell: (s) => { const x = status(s); return <><span className="inline-flex items-center gap-1.5 text-[12px]" style={{ color: x.color === 'var(--danger)' ? x.color : 'var(--text)' }}><Dot color={x.color} />{x.text}</span>{x.note && <p className="text-[11px] text-[var(--text-faint)]">{x.note}</p>}</> } },
+          { key: 'status', header: tx('Status'), cell: (s) => { const x = status(s); return <><span className="inline-flex items-center gap-1.5 text-[12px]" style={{ color: x.color === 'var(--danger)' ? x.color : 'var(--text)' }}><Dot color={x.color} />{x.text}</span>{x.note && <p className="text-[12px] text-[var(--text-faint)]">{x.note}</p>}</> } },
           { key: 'linked', header: j('Links to the model'), align: 'right', cell: (s) => <span className="tabular-nums">{fmtInt(bindings.filter((b) => b.sourceId === s.id).length)}</span> },
         ]}
         actions={(s) => <>
@@ -143,7 +143,7 @@ export function ConnectionDialog({ id, onClose }: { id: string | null; onClose: 
           <div className="rounded-[10px] border border-[var(--border)] overflow-x-auto">
             <p className="px-3 py-2 text-[12.5px] font-medium text-[var(--ok)]">{t('panel.testOk', { count: found.length })}</p>
             <table className="w-full text-[12px]">
-              <thead><tr className="text-left text-[11px] text-[var(--text-faint)] border-t border-[var(--border)]"><th className="px-3 py-1.5 font-medium">{t('panel.tabs.devices')}</th>{fields.map((f) => <th key={f} className="px-3 font-medium">{f}</th>)}</tr></thead>
+              <thead><tr className="text-left text-[12px] text-[var(--text-faint)] border-t border-[var(--border)]"><th className="px-3 py-1.5 font-medium">{t('panel.tabs.devices')}</th>{fields.map((f) => <th key={f} className="px-3 font-medium">{f}</th>)}</tr></thead>
               <tbody>{found.slice(0, 5).map((r) => <tr key={r.deviceId} className="border-t border-[var(--border)]"><td className="px-3 py-1.5 font-medium">{r.deviceId}</td>{fields.map((f) => <td key={f} className="px-3 tabular-nums max-w-[180px] truncate">{String(r.props.find((p) => p.path === f)?.value ?? '—')}</td>)}</tr>)}</tbody>
             </table>
           </div>

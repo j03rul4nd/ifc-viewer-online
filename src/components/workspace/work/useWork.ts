@@ -8,6 +8,7 @@ import { sampleWork } from '../../../lib/workspace/work/sample'
 import { localCdeStore } from '../../../lib/workspace/cde/store'
 import type { CdeState } from '../../../lib/workspace/cde/model'
 import { ME, MEMBERS } from '../sections/team/sample'
+import { useTx } from '../i18n'
 
 export const PEOPLE: Person[] = MEMBERS.map((m) => ({ id: m.id, name: m.name, initials: m.initials, title: m.title, guest: m.role === 'guest' }))
 export const personOf = (id: string): Person => PEOPLE.find((p) => p.id === id) ?? { id, name: id, initials: id.slice(0, 2).toUpperCase() }
@@ -37,10 +38,12 @@ export interface Work {
 
 /** `sample: false` for an account with nothing in it yet: its list starts empty. */
 export function useWork({ sample = true }: { sample?: boolean } = {}): Work {
-  const read = useCallback(() => loadWork() ?? (sample ? sampleWork() : []), [sample])
+  const tx = useTx()
+  const read = useCallback(() => loadWork() ?? (sample ? sampleWork(new Date(), tx) : []), [sample, tx])
   const [items, setItems] = useState<WorkItem[]>(read)
   useEffect(() => {
     const sync = () => setItems(read())
+    sync()
     addEventListener(WORK_EVENT, sync)
     addEventListener('storage', sync)
     let live = true

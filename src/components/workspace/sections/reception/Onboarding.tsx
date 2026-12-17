@@ -97,14 +97,14 @@ export function Onboarding({ rx, project, tick, onCreateProject, onRequirements,
       <ol className="space-y-3">
         {state.steps.map((s, i) => (
           <li key={s.key} className="flex gap-3">
-            <span aria-hidden className={`mt-0.5 shrink-0 grid place-items-center w-5 h-5 rounded-full text-[11px] ${s.done ? 'bg-[var(--ok)] text-white' : 'border border-[var(--border)] text-[var(--text-dim)]'}`}>{s.done ? '✓' : i + 1}</span>
+            <span aria-hidden className={`mt-0.5 shrink-0 grid place-items-center w-5 h-5 rounded-full text-[12px] ${s.done ? 'bg-[var(--ok)] text-white' : 'border border-[var(--border)] text-[var(--text-dim)]'}`}>{s.done ? '✓' : i + 1}</span>
             <div className="min-w-0 flex-1">
               <p className={`text-[13px] ${s.done ? 'text-[var(--text-dim)] line-through decoration-[var(--border)]' : 'font-medium'}`}>{rx(COPY[s.key].title)}<span className="sr-only">{s.done ? ` — ${rx('done')}` : ''}</span></p>
               {!s.done && s.key === next && <>
                 <p className="text-[12.5px] text-[var(--text-dim)] mt-0.5 mb-2">{rx(COPY[s.key].body)}</p>
                 <div className="flex flex-wrap gap-2">{actions[s.key]}</div>
               </>}
-              {s.done && s.by === 'mark' && <button className="text-[11.5px] text-[var(--text-faint)] underline" onClick={() => void mark(s.key, false)}>{rx('Undo')}</button>}
+              {s.done && s.by === 'mark' && <button className="text-[12px] text-[var(--text-faint)] underline" onClick={() => void mark(s.key, false)}>{rx('Undo')}</button>}
             </div>
           </li>
         ))}

@@ -32,7 +32,7 @@ export default function CloudJobDialog({ balance, onClose, onTopUp }: { balance:
             <button key={id} role="radio" aria-checked={on} onClick={() => setFeature(id)}
               className={`text-left rounded-[9px] border px-3 py-2.5 text-[12.5px] flex items-center justify-between gap-2 ${on ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
               <span>{tx(f.title)}</span>
-              <span className="shrink-0 text-[11px] text-[var(--text-faint)] tabular-nums">{f.credits === null ? tx('plan') : f.creditsNote === 'from' ? tx('from {{n}}', { n: f.credits }) : f.creditsNote === 'per 100 MB' ? tx('{{n}}/100 MB', { n: f.credits }) : f.credits}</span>
+              <span className="shrink-0 text-[12px] text-[var(--text-faint)] tabular-nums">{f.credits === null ? tx('plan') : f.creditsNote === 'from' ? tx('from {{n}}', { n: f.credits }) : f.creditsNote === 'per 100 MB' ? tx('{{n}}/100 MB', { n: f.credits }) : f.credits}</span>
             </button>
           )
         })}
@@ -56,7 +56,7 @@ export default function CloudJobDialog({ balance, onClose, onTopUp }: { balance:
         </p>
       </div>
 
-      <ul className="mt-4 space-y-1 text-[11.5px] text-[var(--text-dim)]">
+      <ul className="mt-4 space-y-1 text-[12px] text-[var(--text-dim)]">
         <li>{tx("· The file is processed on our servers in the EU and deleted when the job ends (at the latest after 24 h).")}</li>
         <li>{tx("· Results stay in your workspace; corrected files are downloadable for 7 days.")}</li>
         <li>{tx("· Nothing runs in the cloud unless you start it here — the free tools keep working in your browser.")}</li>

@@ -18,12 +18,18 @@ MAP
 Buildings, streets, water and trees of Vienna: (c) OpenStreetMap contributors, ODbL 1.0
   https://www.openstreetmap.org/copyright
 
-POINT CLOUD
+POINT CLOUDS
+Golden Gate Bridge: USGS 3D Elevation Program, lidar survey CA_SanFrancisco_1_B23
+  Work of the U.S. Geological Survey, in the public domain. https://www.usgs.gov/3d-elevation-program
+  The scan was thinned for drawing and given one colour for the bridge and one for the ground.
 Mont-Saint-Michel: LiDAR HD and BD ORTHO, IGN, Licence Ouverte 2.0 (Etalab)
   https://geoservices.ign.fr/lidarhd
   The colour comes from the orthophoto. The scan was thinned for drawing.
 
 FIGURES
+Vienna building, two versions: 111 elements removed and 108 added, as counted by the viewer's comparison.
+Golden Gate Bridge: 1,280 m between the tops of the towers, measured between scan points after correcting
+  the scale of the map projection. The published main span is 1,280.2 m.
 Vienna building: score 78, 507 elements with a repeated name, measured with the viewer on this file.
 Mont-Saint-Michel: 156.6 m from the sand to the tip of the statue, measured between scan points.
 

@@ -11,6 +11,7 @@ import { TOURS } from '../../../lib/workspace-tours/tours'
 import { useTx, rich } from '../i18n'
 import { useTranslation } from 'react-i18next'
 import { helpPath } from '../../../lib/help-paths'
+import { shortDay } from '../dates'
 
 
 const STATUS: Record<TicketStatus, [string, string]> = {
@@ -35,7 +36,7 @@ function TicketThread({ t, onBack }: { t: SampleTicket; onBack: () => void }) {
       <ol className="space-y-3 max-w-[720px]">
         {t.messages.map((m, i) => (
           <li key={i} className={`rounded-[10px] border border-[var(--border)] p-4 ${m.from === 'support' ? 'bg-[var(--surface)]' : 'bg-[var(--surface-2)] sm:ml-10'}`}>
-            <p className="text-[11.5px] text-[var(--text-faint)]">{m.from === 'support' ? tx("Support") : tx("You")} · {m.at}</p>
+            <p className="text-[12px] text-[var(--text-faint)]">{m.from === 'support' ? tx("Support") : tx("You")} · {m.at}</p>
             <p className="mt-1 text-[13.5px] whitespace-pre-wrap">{m.body}</p>
           </li>
         ))}
@@ -97,7 +98,7 @@ export default function Support({ data, actions }: SectionProps) {
             <li className="flex justify-between"><span>{tx("Certificates")}</span><span className="inline-flex items-center gap-1.5 text-[var(--text)]"><Dot color="var(--ok)" />{tx("Operational")}</span></li>
             <li className="flex justify-between"><span>{tx("Payments")}</span><span className="inline-flex items-center gap-1.5 text-[var(--text)]"><Dot color="var(--ok)" />{tx("Operational")}</span></li>
           </ul>
-          <p className="mt-3 text-[11.5px] text-[var(--text-faint)]">{tx("The free viewer runs in your browser and works even when these don't.")}</p>
+          <p className="mt-3 text-[12px] text-[var(--text-faint)]">{tx("The free viewer runs in your browser and works even when these don't.")}</p>
         </Panel>
       </div>
 
@@ -109,7 +110,7 @@ export default function Support({ data, actions }: SectionProps) {
               <li key={t.id} className="min-w-0">
                 <button onClick={() => actions.tour(t.id)} className="w-full text-left px-4 py-2.5 hover:bg-[var(--surface-2)] rounded-[8px] flex items-baseline gap-3">
                   <span className="min-w-0 flex-1"><span className="block text-[13px] font-medium">{tx(t.title)}</span><span className="block text-[12px] text-[var(--text-dim)]">{tx(t.summary)}</span></span>
-                  <span className="shrink-0 text-[11.5px] text-[var(--text-faint)] tabular-nums">{tx('{{count}} steps', { count: t.steps.length })}</span>
+                  <span className="shrink-0 text-[12px] text-[var(--text-faint)] tabular-nums">{tx('{{count}} steps', { count: t.steps.length })}</span>
                 </button>
               </li>
             ))}
@@ -126,10 +127,10 @@ export default function Support({ data, actions }: SectionProps) {
           rows={data.tickets}
           rowKey={(t) => t.id}
           primaryHeader={tx("Request")}
-          primary={(t) => <><button onClick={() => setOpen(t.id)} className="font-medium text-left hover:underline">{t.subject}</button><p className="text-[11.5px] text-[var(--text-faint)]">{t.id} · {tx(KIND_LABEL[t.kind])}</p></>}
+          primary={(t) => <><button onClick={() => setOpen(t.id)} className="font-medium text-left hover:underline">{t.subject}</button><p className="text-[12px] text-[var(--text-faint)]">{t.id} · {tx(KIND_LABEL[t.kind])}</p></>}
           columns={[
             { key: 'status', header: tx("Status"), wide: true, cell: (t) => <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap" style={{ color: STATUS[t.status][1] }}><Dot color={STATUS[t.status][1]} />{tx(STATUS[t.status][0])}</span> },
-            { key: 'updated', header: tx("Updated"), cell: (t) => <span className="text-[var(--text-dim)] tabular-nums">{t.updatedAt}</span> },
+            { key: 'updated', header: tx("Updated"), cell: (t) => <span className="text-[var(--text-dim)] tabular-nums">{shortDay(t.updatedAt)}</span> },
           ]}
           actions={(t) => <Quiet onClick={() => setOpen(t.id)}>{tx("Open")}</Quiet>}
         />

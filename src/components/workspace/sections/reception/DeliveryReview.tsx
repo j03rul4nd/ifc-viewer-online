@@ -89,7 +89,7 @@ export default function DeliveryReview({ project, delivery: d, supplier, entries
           <span className="flex-1" />
           <Quiet onClick={queue.prev} disabled={!queue.prev} aria-label={rx('Previous')}>‹ K</Quiet>
           <Quiet onClick={queue.next} disabled={!queue.next} aria-label={rx('Next')}>J ›</Quiet>
-          <span className="hidden sm:inline text-[11.5px] text-[var(--text-faint)]">{rx('A accept · D return · Enter confirm')}</span>
+          <span className="hidden sm:inline text-[12px] text-[var(--text-faint)]">{rx('A accept · D return · Enter confirm')}</span>
         </div>
       )}
 
@@ -102,10 +102,10 @@ export default function DeliveryReview({ project, delivery: d, supplier, entries
               const fixed = prev ? prev.failures.filter((f) => !v.failures.some((x) => x.rule === f.rule)).length : 0
               return (
                 <li key={v.id} className={`flex-1 min-w-[96px] rounded-[8px] border px-2.5 py-2 ${v.id === d.id ? 'border-[var(--accent)]' : 'border-[var(--border)]'}`}>
-                  <p className="font-mono text-[11.5px] text-[var(--text-faint)] truncate">{namingOf(project, v).revision ?? `#${i + 1}`} · {new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }).format(new Date(v.receivedAt))}</p>
+                  <p className="font-mono text-[12px] text-[var(--text-faint)] truncate">{namingOf(project, v).revision ?? `#${i + 1}`} · {new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }).format(new Date(v.receivedAt))}</p>
                   <p className="text-[18px] font-semibold tabular-nums leading-tight" style={{ color: v.score === null ? undefined : scoreColor(v.score) }}>{v.score ?? '—'}</p>
                   <VerdictChip verdict={v.verdict} rx={rx} />
-                  {fixed > 0 && <p className="text-[11px] text-[var(--ok)] mt-0.5">{rx('{{n}} fixed', { n: fixed })}</p>}
+                  {fixed > 0 && <p className="text-[12px] text-[var(--ok)] mt-0.5">{rx('{{n}} fixed', { n: fixed })}</p>}
                 </li>
               )
             })}
@@ -135,14 +135,14 @@ export default function DeliveryReview({ project, delivery: d, supplier, entries
               return (
                 <li key={f.c} className={`rounded-[6px] border px-2 py-1 text-center min-w-[54px] ${bad ? 'border-[var(--danger)]' : 'border-[var(--border)]'}`}>
                   <span className="block font-mono text-[12.5px]">{tokens[i]}</span>
-                  <span className="block text-[10.5px] text-[var(--text-faint)]">{rx(f.c)}</span>
+                  <span className="block text-[12px] text-[var(--text-faint)]">{rx(f.c)}</span>
                 </li>
               )
             })}
             {[naming.status, naming.revision].map((t, i) => (
               <li key={i} className={`rounded-[6px] border px-2 py-1 text-center min-w-[54px] ${!t || naming.issues.some((x) => (i === 0 ? x.code.startsWith('status') : x.code.startsWith('revision'))) ? 'border-[var(--danger)]' : 'border-[var(--border)]'}`}>
                 <span className="block font-mono text-[12.5px]">{t ?? '—'}</span>
-                <span className="block text-[10.5px] text-[var(--text-faint)]">{i === 0 ? rx('Status') : rx('Revision')}</span>
+                <span className="block text-[12px] text-[var(--text-faint)]">{i === 0 ? rx('Status') : rx('Revision')}</span>
               </li>
             ))}
           </ol>
@@ -178,13 +178,13 @@ export default function DeliveryReview({ project, delivery: d, supplier, entries
                       <ul className="mt-1.5 space-y-1">
                         {els.map((e) => (
                           <li key={e.guid} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
-                            <span className="font-mono text-[11.5px] text-[var(--text-dim)]">{e.guid}</span>
+                            <span className="font-mono text-[12px] text-[var(--text-dim)]">{e.guid}</span>
                             <span className="text-[var(--text-faint)]">{e.ifcType} · {e.storey}</span>
                             <button onClick={() => setOpen3d(open3d === e.guid ? null : e.guid)} className="ml-auto text-[var(--accent-text)] hover:underline">{rx('See in 3D')}</button>
-                            {open3d === e.guid && <span role="note" className="basis-full text-[11.5px] text-[var(--text-faint)]">{rx('In the live version this opens the model at this element, isolated and framed.')}</span>}
+                            {open3d === e.guid && <span role="note" className="basis-full text-[12px] text-[var(--text-faint)]">{rx('In the live version this opens the model at this element, isolated and framed.')}</span>}
                           </li>
                         ))}
-                        {f.count > els.length && <li className="text-[11.5px] text-[var(--text-faint)]">{rx('and {{n}} more', { n: f.count - els.length })}</li>}
+                        {f.count > els.length && <li className="text-[12px] text-[var(--text-faint)]">{rx('and {{n}} more', { n: f.count - els.length })}</li>}
                       </ul>
                     )}
                     {meta?.fixRule && <a href={'/' + fixGuidePath(meta.fixRule, lang)} target="_blank" rel="noopener" className="inline-block mt-1.5 text-[12px] text-[var(--accent-text)] hover:underline">{rx('How to fix it (free guide)')} ↗</a>}
@@ -204,7 +204,7 @@ export default function DeliveryReview({ project, delivery: d, supplier, entries
               <button key={v} role="radio" aria-checked={verdict === v} onClick={() => setVerdict(v)} disabled={validating && v === 'accepted'}
                 className={`h-[40px] rounded-[8px] border text-[13px] ${verdict === v ? 'border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
                 {v === 'accepted' ? rx('Accept') : rx('Return')}
-                {suggestedVerdict(project, d) === v && <span className="ml-1.5 text-[11px] text-[var(--text-faint)] font-normal">{rx('suggested')}</span>}
+                {suggestedVerdict(project, d) === v && <span className="ml-1.5 text-[12px] text-[var(--text-faint)] font-normal">{rx('suggested')}</span>}
               </button>
             ))}
           </div>
@@ -214,7 +214,7 @@ export default function DeliveryReview({ project, delivery: d, supplier, entries
               {proposed.length === 0 && <p className="text-[12px] text-[var(--text-faint)] mb-1">{rx('Nothing failed. Write why you return it.')}</p>}
               {proposed.map((r) => (
                 <label key={r} className="flex items-start gap-2 py-1 text-[13px]">
-                  <input type="checkbox" className="mt-[3px]" checked={reasons.includes(r)} onChange={(e) => setReasons((cur) => (e.target.checked ? [...cur, r] : cur.filter((x) => x !== r)))} />
+                  <input type="checkbox" className="mt-[3px] w-4 h-4 shrink-0 accent-[var(--accent)]" checked={reasons.includes(r)} onChange={(e) => setReasons((cur) => (e.target.checked ? [...cur, r] : cur.filter((x) => x !== r)))} />
                   <span>{rx(r)}</span>
                 </label>
               ))}

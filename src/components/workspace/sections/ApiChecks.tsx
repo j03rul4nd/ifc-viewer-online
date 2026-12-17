@@ -27,7 +27,7 @@ export default function ApiChecks() {
       {q.source === 'live' && (q.data.validations.length === 0
         ? <Empty title={tx('Nothing checked yet')} body={tx('Connect a folder or a pipeline and the results show up here.')} />
         : <DataList rows={q.data.validations} rowKey={(v) => v.id} primaryHeader={tx('File')}
-            primary={(v) => <><p className="font-medium [overflow-wrap:anywhere]">{v.file_name}</p><p className="text-[11.5px] text-[var(--text-faint)]">{v.name} · {tx('revision {{n}}', { n: v.revision })} · {when(v.created_at)}</p></>}
+            primary={(v) => <><p className="font-medium [overflow-wrap:anywhere]">{v.file_name}</p><p className="text-[12px] text-[var(--text-faint)]">{v.name} · {tx('revision {{n}}', { n: v.revision })} · {when(v.created_at)}</p></>}
             columns={[
               { key: 'state', header: tx('Result'), cell: (v) => { const s = checkState(v, tx); return <span className="inline-flex items-center gap-1.5 text-[12.5px]"><Dot color={s.color} />{s.label}</span> } },
               { key: 'score', header: tx('Score'), cell: (v) => v.score === null ? <span className="text-[12px] text-[var(--text-faint)]">—</span> : <span className="text-[12.5px] tabular-nums font-medium" style={{ color: scoreColor(v.score) }}>{v.score}</span> },

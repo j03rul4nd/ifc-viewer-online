@@ -9,6 +9,7 @@
 
 import manifest from '../../../public/media/launch/manifest.json'
 import { VALIDATOR_SLUG } from '../localized-landings'
+import { filmLines } from './product-films'
 
 export const VIDEO_LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th'] as const
 export type VideoLang = (typeof VIDEO_LANGS)[number]
@@ -24,7 +25,7 @@ export function videosPath(lang: string): string {
 /** The clip shown big: on the home and at the top of the page. */
 export const FEATURED = 'launch'
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['launch', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+export const ORDER = ['launch', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
@@ -79,6 +80,11 @@ const help = (topic: string, l: VideoLang) => `${l === 'en' ? '' : `/${l}`}/help
 export function clipHref(id: string, lang: string): string {
   const l = asVideoLang(lang)
   if (PERSONA_PAGE[id]) return PERSONA_PAGE[id][l]
+  if (id === 'film-tour') return PERSONA_PAGE['persona-bim-coordinator'][l]
+  if (id === 'film-repair') return PERSONA_PAGE['persona-bim-coordinator'][l]
+  if (id === 'film-compare') return PERSONA_PAGE['persona-contractor'][l]
+  if (id === 'film-scan') return PERSONA_PAGE['persona-asset-owner'][l]
+  if (id === 'film-trades') return PERSONA_PAGE['persona-mep-engineer'][l]
   const base = id.startsWith('ad-') ? id.slice(3) : id
   switch (base) {
     case 'health': case 'clash': case 'bcf': case 'ids': case 'mep': case 'bridge': return PERSONA_PAGE['persona-bim-coordinator'][l]
@@ -126,7 +132,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: 'Workspace videos',
     kicker: 'Videos',
     h1: 'The workspace, clip by clip',
-    lead: 'Each clip shows one part of the workspace on sample data, in under half a minute. The film strings them together.',
+    lead: 'Short films show the viewer on real public files; the rest show the workspace on sample data. Each lasts under half a minute, except the first two.',
     allH: 'Every clip',
     allSub: 'Each one has a vertical cut for social media.',
     more: 'Read more',
@@ -138,6 +144,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: 'Home',
     seeAll: 'See all the videos',
     lines: {
+      ...filmLines('en'),
       launch: 'The whole workspace in about eighty seconds: files, the gate, client workflows, the tender register, search, brand and roles.',
       gate: 'Each new version is checked and scored, and below your minimum it waits for a reviewer.',
       files: 'Drop a ZIP and it unpacks into folders; pin, assign with a note and preview without downloading.',
@@ -171,7 +178,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: 'Vídeos del espacio de trabajo',
     kicker: 'Vídeos',
     h1: 'El espacio de trabajo, vídeo a vídeo',
-    lead: 'Cada vídeo enseña una parte del espacio de trabajo con datos de ejemplo, en menos de medio minuto. La película los junta todos.',
+    lead: 'Hay vídeos cortos del visor con archivos públicos reales; el resto enseña el espacio de trabajo con datos de ejemplo. Duran menos de medio minuto, salvo los dos primeros.',
     allH: 'Todos los vídeos',
     allSub: 'Cada uno tiene una versión vertical para redes sociales.',
     more: 'Más información',
@@ -183,6 +190,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: 'Inicio',
     seeAll: 'Ver todos los vídeos',
     lines: {
+      ...filmLines('es'),
       launch: 'Todo el espacio de trabajo en unos ochenta segundos: archivos, control, flujos por cliente, licitación, búsqueda, marca y roles.',
       gate: 'Cada versión nueva se comprueba y puntúa, y si no llega a tu mínimo espera a un revisor.',
       files: 'Suelta un ZIP y se descomprime en carpetas; fija, asigna con una nota y previsualiza sin descargar.',
@@ -216,7 +224,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: 'Videos zum Arbeitsbereich',
     kicker: 'Videos',
     h1: 'Der Arbeitsbereich, Clip für Clip',
-    lead: 'Jeder Clip zeigt einen Teil des Arbeitsbereichs mit Beispieldaten, in weniger als einer halben Minute. Der Film fügt sie zusammen.',
+    lead: 'Kurze Filme zeigen den Viewer mit echten öffentlichen Dateien, die übrigen den Arbeitsbereich mit Beispieldaten. Jeder dauert weniger als eine halbe Minute, außer den ersten beiden.',
     allH: 'Alle Clips',
     allSub: 'Jeder hat eine Hochformat-Fassung für soziale Medien.',
     more: 'Mehr dazu',
@@ -228,6 +236,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: 'Start',
     seeAll: 'Alle Videos ansehen',
     lines: {
+      ...filmLines('de'),
       launch: 'Der ganze Arbeitsbereich in rund achtzig Sekunden: Dateien, Gate, Kunden-Workflows, Ausschreibung, Suche, Marke und Rollen.',
       gate: 'Jede neue Version wird geprüft und bewertet und wartet unter Ihrem Minimum auf eine Freigabe.',
       files: 'ZIP ablegen, es entpackt sich in Ordner; anheften, mit Notiz zuweisen und ohne Download ansehen.',
@@ -261,7 +270,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: 'Vidéos de l’espace de travail',
     kicker: 'Vidéos',
     h1: 'L’espace de travail, vidéo par vidéo',
-    lead: 'Chaque vidéo montre une partie de l’espace de travail sur des données d’exemple, en moins d’une demi-minute. Le film les réunit.',
+    lead: 'De courts films montrent la visionneuse sur de vrais fichiers publics ; les autres montrent l’espace de travail sur des données d’exemple. Chacun dure moins d’une demi-minute, sauf les deux premiers.',
     allH: 'Toutes les vidéos',
     allSub: 'Chacune a une version verticale pour les réseaux sociaux.',
     more: 'En savoir plus',
@@ -273,6 +282,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: 'Accueil',
     seeAll: 'Voir toutes les vidéos',
     lines: {
+      ...filmLines('fr'),
       launch: 'Tout l’espace de travail en quatre-vingts secondes environ : fichiers, contrôle, workflows client, appel d’offres, recherche, marque et rôles.',
       gate: 'Chaque nouvelle version est vérifiée et notée, et sous votre minimum elle attend un valideur.',
       files: 'Déposez un ZIP, il se décompresse en dossiers ; épinglez, assignez avec une note et prévisualisez sans télécharger.',
@@ -306,7 +316,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: 'Vídeos do espaço de trabalho',
     kicker: 'Vídeos',
     h1: 'O espaço de trabalho, vídeo a vídeo',
-    lead: 'Cada vídeo mostra uma parte do espaço de trabalho com dados de exemplo, em menos de meio minuto. O filme junta-os todos.',
+    lead: 'Há filmes curtos do visualizador com ficheiros públicos reais; os outros mostram o espaço de trabalho com dados de exemplo. Duram menos de meio minuto, exceto os dois primeiros.',
     allH: 'Todos os vídeos',
     allSub: 'Cada um tem uma versão vertical para redes sociais.',
     more: 'Saber mais',
@@ -318,6 +328,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: 'Início',
     seeAll: 'Ver todos os vídeos',
     lines: {
+      ...filmLines('pt'),
       launch: 'Todo o espaço de trabalho em cerca de oitenta segundos: ficheiros, controlo, fluxos por cliente, concurso, pesquisa, marca e funções.',
       gate: 'Cada nova versão é verificada e pontuada e, abaixo do seu mínimo, espera por um revisor.',
       files: 'Largue um ZIP e ele descompacta-se em pastas; fixe, atribua com uma nota e pré-visualize sem descarregar.',
@@ -351,7 +362,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: 'Video dello spazio di lavoro',
     kicker: 'Video',
     h1: 'Lo spazio di lavoro, video per video',
-    lead: 'Ogni video mostra una parte dello spazio di lavoro su dati di esempio, in meno di mezzo minuto. Il film li mette insieme.',
+    lead: 'Brevi film mostrano il visualizzatore su file pubblici reali; gli altri mostrano lo spazio di lavoro su dati di esempio. Durano meno di mezzo minuto, tranne i primi due.',
     allH: 'Tutti i video',
     allSub: 'Ognuno ha una versione verticale per i social.',
     more: 'Scopri di più',
@@ -363,6 +374,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: 'Home',
     seeAll: 'Guarda tutti i video',
     lines: {
+      ...filmLines('it'),
       launch: 'Tutto lo spazio di lavoro in circa ottanta secondi: file, controllo, flussi per cliente, gara, ricerca, marchio e ruoli.',
       gate: 'Ogni nuova versione viene controllata e valutata e, sotto il tuo minimo, aspetta un revisore.',
       files: 'Trascina uno ZIP e si estrae in cartelle; fissa, assegna con una nota e visualizza senza scaricare.',
@@ -396,7 +408,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: 'Vídeos de l’espai de treball',
     kicker: 'Vídeos',
     h1: 'L’espai de treball, vídeo a vídeo',
-    lead: 'Cada vídeo ensenya una part de l’espai de treball amb dades d’exemple, en menys de mig minut. La pel·lícula els ajunta tots.',
+    lead: 'Hi ha vídeos curts del visor amb fitxers públics reals; la resta ensenya l’espai de treball amb dades d’exemple. Duren menys de mig minut, tret dels dos primers.',
     allH: 'Tots els vídeos',
     allSub: 'Cadascun té una versió vertical per a xarxes socials.',
     more: 'Més informació',
@@ -408,6 +420,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: 'Inici',
     seeAll: 'Veure tots els vídeos',
     lines: {
+      ...filmLines('ca'),
       launch: 'Tot l’espai de treball en uns vuitanta segons: fitxers, control, fluxos per client, licitació, cerca, marca i rols.',
       gate: 'Cada versió nova es comprova i puntua, i si no arriba al teu mínim espera un revisor.',
       files: 'Deixa anar un ZIP i es descomprimeix en carpetes; fixa, assigna amb una nota i previsualitza sense baixar.',
@@ -441,7 +454,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: '工作区视频',
     kicker: '视频',
     h1: '逐段看工作区',
-    lead: '每段视频用示例数据展示工作区的一部分,不到半分钟。影片把它们串在一起。',
+    lead: '几段短片用真实的公开文件展示查看器，其余用示例数据展示工作区。除前两段外，每段不到半分钟。',
     allH: '全部视频',
     allSub: '每段都有用于社交媒体的竖版。',
     more: '了解更多',
@@ -453,6 +466,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: '首页',
     seeAll: '查看全部视频',
     lines: {
+      ...filmLines('zh'),
       launch: '约八十秒看完整个工作区:文件、质量关、客户工作流、招标登记、搜索、品牌和角色。',
       gate: '每个新版本都会被检查并打分,低于你的最低分时等待审核人。',
       files: '拖入 ZIP 即解压为文件夹;可置顶、附备注分配,并在不下载的情况下预览。',
@@ -486,7 +500,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: 'ワークスペースの動画',
     kicker: '動画',
     h1: 'ワークスペースを1本ずつ',
-    lead: '各動画はサンプルデータでワークスペースの一部を30秒以内で紹介します。紹介動画はそれらをまとめたものです。',
+    lead: '短い動画は実際の公開ファイルでビューアーを紹介し、ほかはサンプルデータでワークスペースを紹介します。最初の 2 本を除き、どれも 30 秒以内です。',
     allH: 'すべての動画',
     allSub: 'どの動画にも SNS 用の縦型版があります。',
     more: '詳しく見る',
@@ -498,6 +512,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: 'ホーム',
     seeAll: 'すべての動画を見る',
     lines: {
+      ...filmLines('ja'),
       launch: '約80秒でワークスペース全体を紹介:ファイル、ゲート、顧客ワークフロー、入札、検索、ブランド、権限。',
       gate: '新しい版はすべてチェックされスコアが付き、基準を下回るとレビュー待ちになります。',
       files: 'ZIP をドロップするとフォルダーに展開。ピン留め、メモ付きの割り当て、ダウンロードなしのプレビュー。',
@@ -531,7 +546,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     nav: 'วิดีโอพื้นที่ทำงาน',
     kicker: 'วิดีโอ',
     h1: 'พื้นที่ทำงาน ทีละคลิป',
-    lead: 'แต่ละคลิปแสดงส่วนหนึ่งของพื้นที่ทำงานด้วยข้อมูลตัวอย่าง ไม่ถึงครึ่งนาที วิดีโอหลักรวมทุกส่วนไว้ด้วยกัน',
+    lead: 'วิดีโอสั้นแสดงโปรแกรมดูด้วยไฟล์สาธารณะจริง ส่วนที่เหลือแสดงพื้นที่ทำงานด้วยข้อมูลตัวอย่าง แต่ละคลิปไม่ถึงครึ่งนาที ยกเว้นสองคลิปแรก',
     allH: 'ทุกคลิป',
     allSub: 'ทุกคลิปมีเวอร์ชันแนวตั้งสำหรับโซเชียลมีเดีย',
     more: 'อ่านเพิ่มเติม',
@@ -543,6 +558,7 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
     home: 'หน้าแรก',
     seeAll: 'ดูวิดีโอทั้งหมด',
     lines: {
+      ...filmLines('th'),
       launch: 'ทั้งพื้นที่ทำงานในราวแปดสิบวินาที: ไฟล์ ด่านคุณภาพ เวิร์กโฟลว์ลูกค้า งานประมูล การค้นหา แบรนด์ และบทบาท',
       gate: 'ทุกเวอร์ชันใหม่ถูกตรวจและให้คะแนน ถ้าต่ำกว่าเกณฑ์จะรอผู้ตรวจอนุมัติ',
       files: 'วาง ZIP แล้วแตกเป็นโฟลเดอร์ ปักหมุด มอบหมายพร้อมโน้ต และดูตัวอย่างโดยไม่ต้องดาวน์โหลด',
