@@ -12,6 +12,8 @@ registerSceneCopy('it', {
     severity: ["Tanti piccoli avvisi contro un errore strutturale", "Finestre e porte con avvisi lasciano un modello utilizzabile. Un solo piano che perde il suo posto nella struttura rende il file non consegnabile."],
     lighten: ["Un IFC più leggero: togli ciò che nessuno ha chiesto", "144 arredi e 49 porte escono dal modello. Restano struttura e involucro, e chi lo riceve apre un file più leggero."],
     wallpset: ["Cosa sa un file IFC di un solo muro", "Un muro esterno esce dall’edificio con le sue proprietà. IsExternal e LoadBearing arrivano dal tipo; FireRating non c’è."],
+    adrift: ["Un modello in mare e come torna a casa", "Un modello di uffici esportato senza coordinate reali va alla deriva in mare. Con le sue, E 292082.40, N 5630531.30, si posa sul suo lotto ad Aquisgrana, tra gli edifici vicini."],
+    storm: ["Due ore di pioggia intensa attorno a un edificio IFC", "120 mm di pioggia in due ore sul terreno reale di un’area di Aquisgrana. L’acqua si raccoglie nei punti bassi e davanti all’edificio. È un’indicazione, non uno studio certificato."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edificio per uffici con i piani separati; mancano i muri del piano 01 e un’etichetta dice IfcWall", "I 21 muri di un piano si sono persi nell’esportazione. Senza un conteggio per classe è facile non accorgersene."],

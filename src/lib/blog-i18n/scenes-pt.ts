@@ -12,6 +12,8 @@ registerSceneCopy('pt', {
     severity: ["Muitos avisos leves contra um erro estrutural", "Janelas e portas com avisos deixam um modelo utilizável. Um único pavimento que perde seu lugar na estrutura torna o arquivo impróprio para envio."],
     lighten: ["Um IFC mais leve: tire o que ninguém pediu", "144 móveis e 49 portas saem do modelo. Ficam a estrutura e a envoltória, e quem recebe abre um arquivo mais leve."],
     wallpset: ["O que um arquivo IFC sabe sobre uma única parede", "Uma parede externa sai do edifício com suas propriedades. IsExternal e LoadBearing vêm do tipo; FireRating não está lá."],
+    adrift: ["Um modelo no mar e como ele volta para casa", "Um modelo de escritórios exportado sem coordenadas reais fica à deriva no mar. Com as suas, E 292082.40, N 5630531.30, ele pousa no seu terreno em Aachen, entre os vizinhos."],
+    storm: ["Duas horas de chuva forte ao redor de um edifício IFC", "120 mm de chuva em duas horas sobre o terreno real de uma área de Aachen. A água se acumula nas partes baixas e em frente ao edifício. É uma orientação, não um estudo certificado."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifício de escritórios com os pavimentos separados; faltam as paredes do pavimento 01 e uma etiqueta diz IfcWall", "As 21 paredes de um pavimento se perderam na exportação. Sem contar por classe, é fácil não perceber."],

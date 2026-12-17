@@ -12,6 +12,8 @@ registerSceneCopy('es', {
     severity: ["Muchos avisos leves frente a un error estructural", "Ventanas y puertas con avisos dejan un modelo utilizable. Una sola planta que pierde su sitio en la estructura hace que el archivo no se pueda enviar."],
     lighten: ["Un IFC más ligero: quita lo que nadie ha pedido", "Salen del modelo 144 muebles y 49 puertas. Se quedan la estructura y la envolvente, y quien lo recibe abre un archivo más ligero."],
     wallpset: ["Lo que sabe un archivo IFC de un solo muro", "Un muro exterior sale del edificio con sus propiedades. IsExternal y LoadBearing vienen de su tipo; FireRating no está."],
+    adrift: ["Un modelo en el mar y cómo vuelve a casa", "Un modelo de oficinas exportado sin coordenadas reales flota en el mar. Con las suyas, E 292082.40, N 5630531.30, cae en su parcela de Aquisgrán, entre sus vecinos."],
+    storm: ["Dos horas de lluvia intensa alrededor de un edificio IFC", "120 mm de lluvia en dos horas sobre el terreno real de una zona de Aquisgrán. El agua se acumula en las zonas bajas y delante del edificio. Es orientativo, no un estudio certificado."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edificio de oficinas con las plantas separadas; faltan los muros de la planta 01 y una etiqueta dice IfcWall", "Los 21 muros de una planta se han perdido en la exportación. Si no cuentas por clase, es fácil no verlo."],
