@@ -10,6 +10,7 @@ import { ProjectList } from './Projects'
 import { useTx, rich, type Tx } from '../i18n'
 import { useAccess, type PersonaId } from '../roles'
 import DeliveryStatus from './DeliveryStatus'
+import RealActivity from './RealActivity'
 import type { SectionId } from '../registry'
 import { useEffect, useState } from 'react'
 import { setupProgress, SETUP_EVENTS, type SetupProgress } from '../../../lib/workspace/setup-progress'
@@ -170,7 +171,7 @@ export default function Overview({ data, actions }: SectionProps) {
           </Panel>
         </section>
       )}
-      <RecentActivity data={data} />
+      {data.own ? <RealActivity /> : <RecentActivity data={data} />}
     </>
   )
 }
