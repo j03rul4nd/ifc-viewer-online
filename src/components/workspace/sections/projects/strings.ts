@@ -302,6 +302,7 @@ Properties included: {{n}}. The next delivery will say which ones are filled in.
 Description|Descripción|Descripció|Description|Beschreibung|Descrizione|Descrição|説明|描述|คำอธิบาย
 Due today|Vence hoy|Venç avui|À faire aujourd'hui|Heute fällig|Scade oggi|Vence hoje|今日が期限|今天到期|ครบกำหนดวันนี้
 Issues due today: {{n}}|Incidencias que vencen hoy: {{n}}|Incidències que vencen avui: {{n}}|Problèmes à traiter aujourd'hui : {{n}}|Heute fällige Issues: {{n}}|Problemi in scadenza oggi: {{n}}|Ocorrências que vencem hoje: {{n}}|今日が期限の課題：{{n}}|今天到期的问题：{{n}}|ประเด็นที่ครบกำหนดวันนี้: {{n}}
+Late: {{n}}|Vencidas: {{n}}|Vençudes: {{n}}|En retard : {{n}}|Überfällig: {{n}}|Scadute: {{n}}|Atrasadas: {{n}}|期限切れ：{{n}}|逾期：{{n}}|เกินกำหนด: {{n}}
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 

@@ -31,7 +31,7 @@ import { useJ } from './strings'
 import ProjectTasks, { tasksOf } from './ProjectTasks'
 import RealActivity from '../RealActivity'
 import { useWork } from '../../work/useWork'
-import { isOpen as openTask } from '../../../../lib/workspace/work/model'
+import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { localDayOf } from '../../../../lib/site/local-date'
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
@@ -64,6 +64,8 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
   const [sort, setSort] = useState<Sort>('recent')
   const [old, setOld] = useState(false)
   const archived = projects.filter((p) => p.archived).length
+  const work = useWork({ sample: false })
+  const tasks = (id: string) => { const l = tasksOf(work.items, id).filter(openTask); return { open: l.length, late: l.filter((i) => isLate(i, work.today)).length } }
   const showOld = old && archived > 0
   const rows = useMemo(() => {
     const words = q.toLowerCase().trim()
@@ -89,6 +91,7 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
               { key: 'client', header: tx('Client'), desktopOnly: true, cell: (p) => <span className="text-[var(--text-dim)]">{p.client || '—'}</span> },
               { key: 'latest', header: tx('Latest'), cell: (p) => { const l = latest(p); return l ? <><span className="font-semibold tabular-nums" style={{ color: scoreColor(l.score) }}>{l.score}</span> <span className="text-[12px] text-[var(--text-faint)]">{l.label}</span>{verdict(p, l) === 'below' && <span className="block text-[12px] text-[var(--danger)]">{j('Does not meet the requirements')}</span>}</> : <span className="text-[var(--text-faint)]">—</span> } },
               { key: 'change', header: j('Difference'), cell: (p) => { const l = latest(p), b = l && previous(p, l.id); const n = l && b ? l.score - b.score : null; return <span className="tabular-nums" style={{ color: n !== null && n < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{n === null ? '—' : signed(n)}</span> } },
+              { key: 'tasks', header: tx('Tasks'), hideOnPhone: true, cell: (p) => { const t = tasks(p.id); return t.open ? <span className="tabular-nums">{fmtInt(t.open)}{t.late > 0 && <span className="text-[12px] text-[var(--danger)]"> · {j('Late: {{n}}', { n: t.late })}</span>}</span> : <span className="text-[var(--text-faint)]">—</span> } },
               { key: 'history', header: tx('History'), hideOnPhone: true, cell: (p) => (p.deliveries.length > 1 ? <Sparkline values={p.deliveries.map((d) => d.score)} /> : null) },
             ]} />
         </div>
