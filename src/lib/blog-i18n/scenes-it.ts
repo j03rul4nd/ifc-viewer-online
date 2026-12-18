@@ -24,6 +24,7 @@ registerSceneCopy('it', {
     formats: ["Un edificio in IFC, CityGML e 3D Tiles", "Lo stesso edificio per uffici in tre modi: elementi IFC, ognuno con il suo tipo; un blocco CityGML con tetto e pareti come superfici con un significato; e 3D Tiles, tagliato in tile che si caricano prima grossolani e diventano più fini da vicino."],
     naming: ["Un nome file ISO 19650 letto come dato", "Un nome libero come Model_final_v3_JB_NEW.ifc non dice nulla. TWR-ARQ-Z1-03-M3-A-0001.ifc ha sette campi, e quello del livello, 03, indica un piano preciso dell’edificio. Stato e revisione restano fuori dal nome."],
     maturity: ["Cinque livelli di maturità su un solo edificio", "Il livello 1 è il modello stesso. Il livello 2 aggiunge dati in tempo reale per stanza. Il livello 3 fa previsioni, e alcune stanze diventano ambra. Il livello 4 collega l’edificio ai sistemi intorno, e al livello 5 corregge da solo il problema previsto."],
+    verify: ["L’hash del report e il file da cui proviene", "Il report riporta l’hash del file. Finché il file resta lo stesso, i due corrispondono. Sposta una sola finestra e l’hash del file cambia, quindi il report non corrisponde più."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edificio per uffici con i piani separati; mancano i muri del piano 01 e un’etichetta dice IfcWall", "I 21 muri di un piano si sono persi nell’esportazione. Senza un conteggio per classe è facile non accorgersene."],

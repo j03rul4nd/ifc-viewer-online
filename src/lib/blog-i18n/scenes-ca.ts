@@ -24,6 +24,7 @@ registerSceneCopy('ca', {
     formats: ["Un edifici en IFC, CityGML i 3D Tiles", "El mateix edifici d’oficines de tres maneres: elements IFC, cadascun amb el seu tipus; un bloc CityGML amb coberta i murs com a superfícies amb significat; i 3D Tiles, tallat en tessel·les que carreguen primer en gruixut i guanyen detall en apropar-te."],
     naming: ["Un nom de fitxer ISO 19650 llegit com a dades", "Un nom lliure com Model_final_v3_JB_NEW.ifc no diu res. TWR-ARQ-Z1-03-M3-A-0001.ifc té set camps, i el de nivell, 03, assenyala una planta concreta de l’edifici. L’estat i la revisió queden fora del nom."],
     maturity: ["Cinc nivells de maduresa en un mateix edifici", "El nivell 1 és el model mateix. El nivell 2 hi afegeix dades en viu per sala. El nivell 3 fa previsions, i algunes sales es tornen ambre. El nivell 4 connecta l’edifici amb els sistemes del seu entorn, i al nivell 5 corregeix sol el problema previst."],
+    verify: ["El hash de l’informe i el fitxer d’on surt", "L’informe porta el hash del fitxer. Mentre el fitxer sigui el mateix, tots dos coincideixen. Mou una sola finestra i el hash del fitxer canvia, de manera que l’informe ja no coincideix."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifici d’oficines amb les plantes separades; falten els murs de la planta 01 i una etiqueta diu IfcWall", "Els 21 murs d’una planta s’han perdut en l’exportació. Si no comptes per classe, és fàcil no veure-ho."],
