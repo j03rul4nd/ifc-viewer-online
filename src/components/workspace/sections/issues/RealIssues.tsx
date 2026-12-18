@@ -47,6 +47,13 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
   const today = localDay(), me = loadPerson()
   // ?tab=overdue: the overview's late line opens that list.
   const [tab, setTab] = useState<Tab>(() => { const t = new URLSearchParams(location.search).get('tab'); return t === 'mine' || t === 'overdue' || t === 'done' ? t : 'open' })
+  // The tab stays in the address, so a reload or a shared link opens the same list.
+  const pickTab = (t: Tab): void => {
+    setTab(t)
+    const u = new URL(location.href)
+    if (t === 'open') u.searchParams.delete('tab'); else u.searchParams.set('tab', t)
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash)
+  }
   const [q, setQ] = useState(''), [proj, setProj] = useState(() => { const id = new URLSearchParams(location.search).get('project') ?? ''; return issues.some((i) => i.projectId === id) ? id : '' })
   const [openN, setOpenN] = useState(numberFromUrl)
   const [dialog, setDialog] = useState<'new' | 'import' | 'export' | null>(null)
@@ -111,7 +118,7 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
       {issues.length === 0 ? (
         <Empty title={tt('No issues yet')} body={j('Write one, make it from a rule that fails in a delivery, or bring the BCF you already have.')} action={<><Primary onClick={() => setDialog('new')}>{tt('New issue')}</Primary><Quiet onClick={() => setDialog('import')}>{tt('Import BCF')}</Quiet></>} />
       ) : <>
-        <Tabs tabs={tabs} value={tab} onChange={setTab} label={tt('Issues')} />
+        <Tabs tabs={tabs} value={tab} onChange={pickTab} label={tt('Issues')} />
         <div className="flex flex-col sm:flex-row gap-2 mb-3">
           <input type="search" aria-label={tt('Search issues')} placeholder={j('Search title, person, # or GlobalId')} value={q} onChange={(e) => setQ(e.target.value)} className={`${inputClass} sm:max-w-[320px]`} />
           {(used.length > 1 || (used.length > 0 && loose)) && (
