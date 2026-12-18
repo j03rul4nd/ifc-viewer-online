@@ -156,7 +156,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
  * Scenes whose files are not in public/ yet. Articles show the rest of their plan
  * meanwhile; take the id out once its ten languages are written.
  */
-export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>(['verify'])
+export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>([])
 /** Product clips still missing a language: those readers get the English one. */
 const NOT_IN: Readonly<Partial<Record<AdId, readonly string[]>>> = {}
 
