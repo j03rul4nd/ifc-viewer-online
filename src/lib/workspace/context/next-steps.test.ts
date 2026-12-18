@@ -35,6 +35,19 @@ describe('what comes next', () => {
     expect(nextSteps(ctx({ work: createWork([], { title: 'Theirs', author: 'lm', assignees: ['pv'], due: '2026-12-01' }, T)[0] }))).toEqual([])
   })
 
+  it('a task due today, mine or nobody\'s, comes before it is late; tomorrow it is late', () => {
+    let work = createWork([], { title: 'Send the minutes', author: 'lm', due: '2026-12-16' }, T)[0]
+    work = createWork(work, { title: 'Mine today', author: 'pv', assignees: ['lm'], due: '2026-12-16' }, T)[0]
+    work = createWork(work, { title: 'Theirs today', author: 'lm', assignees: ['pv'], due: '2026-12-16' }, T)[0]
+    expect(nextSteps(ctx({ work })).map((x) => [x.kind, x.name])).toEqual([['today', 'Mine today']])
+    expect(nextSteps(ctx({ work, today: '2026-12-17' })).map((x) => x.kind)).toEqual(['late'])
+    expect(nextSteps(ctx({ work }), 9).some((x) => x.name === 'Theirs today')).toBe(false)
+    // Put off today, it still comes back when it is late.
+    const s = mem(); dismiss(nextSteps(ctx({ work }))[0], s)
+    expect(nextSteps(ctx({ work, dismissed: loadDismissed(s) })).map((x) => x.name)).toEqual(['Send the minutes'])
+    expect(nextSteps(ctx({ work, dismissed: loadDismissed(s), today: '2026-12-17' })).map((x) => x.name)).toEqual(['Mine today'])
+  })
+
   it('an idea waved away twice stops coming, waiting work does not', () => {
     const s = mem()
     dismiss({ id: 'unassigned:1', kind: 'unassigned' }, s); dismiss({ id: 'unassigned:1.2', kind: 'unassigned' }, s)

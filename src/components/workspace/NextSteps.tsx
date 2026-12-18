@@ -9,6 +9,7 @@ import { notifyNav, type Tone } from './ui'
 import { ME, openWorkspace, today, useChecklists } from './sections/MyChecklist'
 import { myItems } from '../../lib/workspace-workflows/checklists'
 import { useTx, type Tx } from './i18n'
+import { useJ, type Jt } from './sections/projects/strings'
 import { dayText } from './dates'
 import { useAccess } from './roles'
 import { dismiss, loadDismissed, nextSteps, type NextStep } from '../../lib/workspace/context/next-steps'
@@ -22,12 +23,13 @@ import { useWork } from './work/useWork'
 import { showsSamples } from './sample-data'
 import { useIssueAlerts } from './sections/issues/useIssueAlerts'
 
-function words(tx: Tx, s: NextStep): { title: string; why: string; action: string } {
+function words(tx: Tx, j: Jt, s: NextStep): { title: string; why: string; action: string } {
   const { name, other = '', count = 0 } = s
   switch (s.kind) {
     case 'review': return { title: name, why: tx('They are waiting for your approval.'), action: tx('Review') }
     case 'publish': return { title: name, why: tx('Everyone approved it. Only publishing is left.'), action: tx('Publish') }
     case 'late': return { title: name, why: s.due ? tx('Overdue: {{date}}', { date: dayText(s.due) }) : tx('It is yours and its date has passed.'), action: tx('Open') }
+    case 'today': return { title: name, why: j('Due today'), action: tx('Open') }
     case 'fix': return { title: name, why: tx('A reviewer asked for changes.'), action: tx('See what') }
     case 'compare-scan': return { title: tx('Compare the scan with the model'), why: tx('{{scan}} and {{model}} are in the same project and no scene shows them together.', { scan: name, model: other }), action: tx('Compare') }
     case 'first-scene': return { title: tx('Make a scene of {{name}}', { name }), why: tx('It is in Files and nobody can see it in 3D yet.'), action: tx('Open in 3D') }
@@ -43,8 +45,9 @@ export interface Attention { tone: Tone; title: string; detail: string; action: 
 /** One list for the whole page, and never longer than this. */
 const MAX = 5
 
-export default function NextSteps({ data, actions, account = [] }: SectionProps & { account?: Attention[] }) {
-  const tx = useTx()
+/** quiet: say nothing at all when nothing waits (the first-steps page has its own list). */
+export default function NextSteps({ data, actions, account = [], quiet = false }: SectionProps & { account?: Attention[]; quiet?: boolean }) {
+  const tx = useTx(), j = useJ()
   const { can } = useAccess()
   const sample = showsSamples(data)
   const work = useWork({ sample })
@@ -75,9 +78,10 @@ export default function NextSteps({ data, actions, account = [] }: SectionProps 
     ...urgent.map((a, i) => ({ id: `u${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
     ...late.map((i) => ({ id: `c${i.list}${i.id}`, title: i.text, why: tx('Overdue: {{date}}', { date: i.due ? dayText(i.due) : '' }), action: tx('Open'), run: () => openWorkspace('workflows/checklists') })),
     ...alerts.map((a) => ({ ...a, action: tx('Open'), run: () => openWorkspace(a.to) })),
-    ...steps.map((x) => ({ id: x.id, ...words(tx, x), run: () => run(x), drop: () => setGone(dismiss(x)) })),
+    ...steps.map((x) => ({ id: x.id, ...words(tx, j, x), run: () => run(x), drop: () => setGone(dismiss(x)) })),
     ...rest.map((a, i) => ({ id: `r${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
   ].slice(0, MAX)
+  if (quiet && lines.length === 0) return null
   return (
     <section aria-labelledby="next" className="mb-8" data-testid="next-steps" data-tour="next-steps">
       <h2 id="next" className="mb-1 text-[16px] font-semibold">{tx('What comes next')}</h2>

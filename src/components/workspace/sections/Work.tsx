@@ -18,6 +18,10 @@ import { Due, QuickAdd, ReviewBox, reviewText, StateIcon, stateText } from '../w
 import { actorName, ownPeople } from '../work/roster'
 import { PersonField, usePerson } from './issues/shared'
 import { personOf, useWork, type Work as WorkStore } from '../work/useWork'
+import { tasksCsv } from '../../../lib/workspace/work/csv'
+import { useProjects } from '../../../lib/workspace/projects/store'
+import { saveBlob } from './issues/shared'
+import { useJ } from './projects/strings'
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/work`
 const VIEW_KEY = 'ifc:workspace-work-view'
@@ -80,6 +84,16 @@ export default function Work({ data, actions }: SectionProps) {
     return () => removeEventListener('keydown', on)
   }, [item, board, list, at])
 
+  const j = useJ(), projects = useProjects()
+  const csv = (): void => {
+    const pri = { high: tx('High'), normal: tx('Normal'), low: tx('Low') }
+    saveBlob(`tasks-${work.today}.csv`, new Blob([tasksCsv(list, {
+      head: ['#', tx('Title'), tx('Status'), tx('Priority'), tx('Assignee'), tx('Due'), tx('Project'), tx('Labels'), tx('Checklist'), tx('Updated'), j('Description')],
+      state: (i) => stateText(tx, i.state), priority: (i) => pri[i.priority], person: (id) => personOf(id).name,
+      project: (id) => projects.find((p) => p.id === id)?.name ?? '',
+    })], { type: 'text/csv' }))
+  }
+
   if (item) return <Detail key={item.n} item={item} work={work} data={data} actions={actions} />
   return (
     <>
@@ -119,7 +133,10 @@ export default function Work({ data, actions }: SectionProps) {
           </ul>
         )}
       </div>
-      <p className="hidden md:block mt-4 text-[12.5px] text-[var(--text-dim)]">{rich(tx('<0>C</0> new · <0>/</0> filter · <0>J</0> <0>K</0> move · <0>X</0> select · <0>Enter</0> open'), [(c) => <kbd className="px-1.5 py-px rounded-[4px] border border-[var(--border)] font-sans text-[12px]">{c}</kbd>])}</p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <p className="hidden md:block text-[12.5px] text-[var(--text-dim)]">{rich(tx('<0>C</0> new · <0>/</0> filter · <0>J</0> <0>K</0> move · <0>X</0> select · <0>Enter</0> open'), [(c) => <kbd className="px-1.5 py-px rounded-[4px] border border-[var(--border)] font-sans text-[12px]">{c}</kbd>])}</p>
+        {!board && list.length > 0 && <Quiet className="sm:ml-auto" onClick={csv}>{j('Download list (CSV)')}</Quiet>}
+      </div>
     </>
   )
 }
