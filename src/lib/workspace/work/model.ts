@@ -260,8 +260,8 @@ function explicitDate(tok: string, now: Date): string | undefined {
   if (!y) return undefined
   const dt = new Date(y, m - 1, d)
   if (dt.getMonth() !== m - 1 || dt.getDate() !== d) return undefined
-  // "3/1" typed in December means next January.
-  if (dm && !dm[3] && localDay(dt) < localDay(now)) dt.setFullYear(y + 1)
+  // "3/1" typed in December means next January; "10/12" typed on the 18th is last week, and late.
+  if (dm && !dm[3] && localDay(dt) < localDay(addDays(now, -60))) dt.setFullYear(y + 1)
   return localDay(dt)
 }
 

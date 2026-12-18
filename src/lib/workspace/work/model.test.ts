@@ -82,6 +82,11 @@ describe('writing a task in one line', () => {
     expect(parseQuick('Send the minutes by 20/12', PEOPLE, 'en', now).title).toBe('Send the minutes by')
     expect(parseQuick('Due friday', PEOPLE, 'en', now).title).toBe('Due')
   })
+  it('reads a day and month without a year as the nearest one', () => {
+    expect(parseQuick('Planos 3/1', PEOPLE, 'es', now).due).toBe('2027-01-03')
+    expect(parseQuick('Planos 10/12', PEOPLE, 'es', now).due).toBe('2026-12-10')
+    expect(parseQuick('Planos 20/12', PEOPLE, 'es', now).due).toBe('2026-12-20')
+  })
   it('leaves an unknown name in the text instead of dropping it', () => {
     expect(parseQuick('Ask @nobody about the roof', PEOPLE, 'en', now)).toMatchObject({ assignees: [], title: expect.stringContaining('nobody') })
   })
