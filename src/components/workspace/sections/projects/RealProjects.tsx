@@ -188,6 +188,12 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   const rows = [...project.deliveries].reverse()
   const pub = publishedIn(useGateLog(), project)
   const tracked = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)).length
+  const lateTasks = tasksOf(work.items, project.id).filter((i) => isLate(i, work.today)).length
+  // What waits in this project, said once whether or not it has deliveries yet.
+  const links = <>
+    {tracked > 0 && <p className="mt-1 text-[13px]"><a href={issueUrl(null, project.id)} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, '', issueUrl(null, project.id)); dispatchEvent(new PopStateEvent('popstate')) }} className="text-[var(--accent-text)] hover:underline">{j('Open issues of this project: {{n}}', { n: tracked })}</a></p>}
+    {lateTasks > 0 && <p className="mt-1 text-[13px]"><button type="button" onClick={() => openTab('tasks')} className="text-[var(--danger)] hover:underline">{j('Overdue tasks: {{n}}', { n: lateTasks })}</button></p>}
+  </>
   const newer = newerRules(project.check, useRuleSets())
   const shown = project.deliveries.find((d) => d.id === look)
 
@@ -212,6 +218,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
           {j('Deliveries already checked keep their result.')}
         </Banner>
       )}
+      {!last && (tracked > 0 || lateTasks > 0) && <div className="mb-4">{links}</div>}
       {last && (
         <>
           <div className="grid gap-3 grid-cols-3 mb-3" data-tour="kpis">
@@ -221,7 +228,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
           </div>
           <div className="mb-5">
             <VerdictLine project={project} d={last} />
-            {tracked > 0 && <p className="mt-1 text-[13px]"><a href={issueUrl(null, project.id)} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, '', issueUrl(null, project.id)); dispatchEvent(new PopStateEvent('popstate')) }} className="text-[var(--accent-text)] hover:underline">{j('Open issues of this project: {{n}}', { n: tracked })}</a></p>}
+            {links}
             {pub && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{pub.d.label} · {j('Published by {{who}} on {{date}}.', { who: pub.e.by, date: day(pub.e.at) })}{pub.d.id !== last.id && ` ${j('The latest delivery, {{label}}, is not published.', { label: last.label })}`}</p>}
           </div>
           {drop > 0 && prev && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}

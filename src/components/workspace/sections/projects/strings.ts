@@ -306,6 +306,7 @@ Late: {{n}}|Vencidas: {{n}}|Vençudes: {{n}}|En retard : {{n}}|Überfällig: {{n
 The newest version has more problems than the one before.|La última versión tiene más problemas que la anterior.|L'última versió té més problemes que l'anterior.|La dernière version a plus de problèmes que la précédente.|Die neueste Version hat mehr Probleme als die davor.|L'ultima versione ha più problemi della precedente.|A versão mais recente tem mais problemas do que a anterior.|最新版は、前の版より問題が増えています。|最新版本的问题比上一版多。|เวอร์ชันล่าสุดมีปัญหามากกว่าเวอร์ชันก่อนหน้า
 Overdue|Vencidas|Vençudes|En retard|Überfällig|Scadute|Atrasadas|期限切れ|逾期|เกินกำหนด
 And {{n}} more|Y {{n}} más|I {{n}} més|Et {{n}} de plus|Und {{n}} weitere|E altri {{n}}|E mais {{n}}|ほか {{n}} 件|还有 {{n}} 项|และอีก {{n}} รายการ
+Overdue tasks: {{n}}|Tareas vencidas: {{n}}|Tasques vençudes: {{n}}|Tâches en retard : {{n}}|Überfällige Aufgaben: {{n}}|Attività scadute: {{n}}|Tarefas atrasadas: {{n}}|期限切れのタスク：{{n}}|逾期任务：{{n}}|งานที่เกินกำหนด: {{n}}
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 
