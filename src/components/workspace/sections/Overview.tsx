@@ -127,6 +127,8 @@ export default function Overview({ data, actions }: SectionProps) {
     return (
       <>
         <Head title={tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} />
+        {/* Tasks and lists come before any file: what is due shows from the first day. */}
+        <NextSteps data={data} actions={actions} quiet />
         <SetupChecklist actions={actions} plan={data.account.plan} />
       </>
     )
