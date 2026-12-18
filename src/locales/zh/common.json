@@ -71,6 +71,7 @@
     },
     "keys": {
       "openFile": "打开文件",
+      "search": "搜索",
       "frameElement": "缩放至选中的构件",
       "isolateElement": "隔离选中的构件",
       "hideElement": "隐藏选中的构件",

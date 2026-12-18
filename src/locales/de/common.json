@@ -71,6 +71,7 @@
     },
     "keys": {
       "openFile": "Datei öffnen",
+      "search": "Suchen",
       "frameElement": "Auf ausgewähltes Element zoomen",
       "isolateElement": "Ausgewähltes Element isolieren",
       "hideElement": "Ausgewähltes Element ausblenden",

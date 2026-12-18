@@ -71,6 +71,7 @@
     },
     "keys": {
       "openFile": "Obre fitxer",
+      "search": "Cercar",
       "frameElement": "Enfoca l'element seleccionat",
       "isolateElement": "Aïlla l'element seleccionat",
       "hideElement": "Amaga l'element seleccionat",
