@@ -9,7 +9,7 @@ import { productFilm } from './blog-films'
 import type { BlogPost, ContentBlock } from './blog-posts'
 import type { FilmId, FilmLang } from './videos/product-films'
 
-export type ClipId = 'breaks' | 'storeys' | 'classes' | 'guid' | 'revisions' | 'coords' | 'severity' | 'lighten' | 'wallpset' | 'adrift' | 'storm' | 'takeoff' | 'airvol' | 'solar' | 'clear' | 'lod' | 'cobie' | 'classify' | 'formats' | 'naming'
+export type ClipId = 'breaks' | 'storeys' | 'classes' | 'guid' | 'revisions' | 'coords' | 'severity' | 'lighten' | 'wallpset' | 'adrift' | 'storm' | 'takeoff' | 'airvol' | 'solar' | 'clear' | 'lod' | 'cobie' | 'classify' | 'formats' | 'naming' | 'maturity'
 export type StillId =
   | 'ifc-export-missing-walls' | 'ifc-model-far-from-plot' | 'ifc-storey-building-element-proxy'
   | 'ifc-structural-error-storey' | 'ifc-duplicate-globalid-two-desks' | 'ifc-spatial-structure-four-storeys'
@@ -55,6 +55,7 @@ export const CLIPS: Readonly<Record<ClipId, { file: string; seconds: number; wid
   classify: { file: 'ifc-classification-codes-by-system', seconds: 12 },
   formats: { file: 'ifc-citygml-3d-tiles-one-building', seconds: 12 },
   naming: { file: 'iso-19650-file-name-fields', seconds: 11 },
+  maturity: { file: 'digital-twin-maturity-levels-1-to-5', seconds: 12 },
   // Films with an end card: full HD, and 9:16 on a phone.
   adrift: { file: 'ifc-model-in-the-sea', seconds: 20, wide: [1920, 1080], tall: [1080, 1920] },
   storm: { file: 'ifc-heavy-rain-terrain', seconds: 14, wide: [1920, 1080], tall: [1080, 1920] },
@@ -67,7 +68,7 @@ type Item = readonly [SceneId, At]
 const PRIMARY: Readonly<Record<string, ClipId>> = {
   'revit-ifc-export-breaks': 'breaks', 'common-ifc-validation-errors': 'storeys', 'ifc-vs-rvt-vs-nwd': 'classes',
   'duplicate-guids-ifc': 'guid', 'ifc-guids-changing-every-export': 'revisions', 'ifc-coordinates-georeferencing': 'coords', 'flood-simulation-ifc-model-online': 'storm',
-  'volume-from-ifc-model-concrete-excavation': 'airvol', 'ifc-quantity-takeoff-online': 'takeoff', 'ifc-sun-shadow-study-online': 'solar', 'measure-ifc-model-online': 'clear', 'lod-bim-vs-citygml-level-of-detail': 'lod', 'cobie-from-ifc-fm-handover': 'cobie', 'ifc-classification-uniclass-omniclass': 'classify', 'citygml-vs-ifc-vs-3d-tiles': 'formats', 'iso-19650-file-naming-convention': 'naming',
+  'volume-from-ifc-model-concrete-excavation': 'airvol', 'ifc-quantity-takeoff-online': 'takeoff', 'ifc-sun-shadow-study-online': 'solar', 'measure-ifc-model-online': 'clear', 'lod-bim-vs-citygml-level-of-detail': 'lod', 'cobie-from-ifc-fm-handover': 'cobie', 'ifc-classification-uniclass-omniclass': 'classify', 'citygml-vs-ifc-vs-3d-tiles': 'formats', 'iso-19650-file-naming-convention': 'naming', 'digital-twin-maturity-levels': 'maturity',
   'ifc-health-score-guide': 'severity', 'reduce-ifc-file-size': 'lighten', 'ifc-properties-missing-after-export': 'wallpset',
   'errores-ifc-mas-comunes': 'storeys', 'ifc-validierung-haeufige-fehler': 'storeys', 'ifc-vs-rvt-que-entregar': 'classes',
 }
@@ -88,6 +89,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-sun-shadow-study-online': [['solar', [-1, 1]]],
   'measure-ifc-model-online': [['clear', [1, 1]]],
   'iso-19650-file-naming-convention': [['naming', [0, 1]]],
+  'digital-twin-maturity-levels': [['maturity', [0, 1]]],
   'bim-gis-scene-ifc-wfs-geojson': [['adrift', [5, 1]]],
   'citygml-vs-ifc-vs-3d-tiles': [['formats', [3, 1]]],
   'ifc-health-score-explained': [['severity', [0, 2]], ['ifc-health-score-small-warnings', [1, 1]]],
@@ -152,7 +154,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
  * Scenes whose files are not in public/ yet. Articles show the rest of their plan
  * meanwhile; take the id out once its ten languages are written.
  */
-export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>([])
+export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>(['maturity'])
 /** Product clips still missing a language: those readers get the English one. */
 const NOT_IN: Readonly<Partial<Record<AdId, readonly string[]>>> = {}
 

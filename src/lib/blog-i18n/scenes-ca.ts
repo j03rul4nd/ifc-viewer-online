@@ -23,6 +23,7 @@ registerSceneCopy('ca', {
     classify: ["Codis de classificació d’un model d’oficines, per sistema", "Un model d’oficines real fa servir tres sistemes: CCI Construction per a murs, forjats i escales, ETIM per a portes, finestres i taules, i DIN 276+x per als murs cortina. Només 52 elements porten el codi ells mateixos; els altres 485 el reben a través del seu tipus."],
     formats: ["Un edifici en IFC, CityGML i 3D Tiles", "El mateix edifici d’oficines de tres maneres: elements IFC, cadascun amb el seu tipus; un bloc CityGML amb coberta i murs com a superfícies amb significat; i 3D Tiles, tallat en tessel·les que carreguen primer en gruixut i guanyen detall en apropar-te."],
     naming: ["Un nom de fitxer ISO 19650 llegit com a dades", "Un nom lliure com Model_final_v3_JB_NEW.ifc no diu res. TWR-ARQ-Z1-03-M3-A-0001.ifc té set camps, i el de nivell, 03, assenyala una planta concreta de l’edifici. L’estat i la revisió queden fora del nom."],
+    maturity: ["Cinc nivells de maduresa en un mateix edifici", "El nivell 1 és el model mateix. El nivell 2 hi afegeix dades en viu per sala. El nivell 3 fa previsions, i algunes sales es tornen ambre. El nivell 4 connecta l’edifici amb els sistemes del seu entorn, i al nivell 5 corregeix sol el problema previst."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifici d’oficines amb les plantes separades; falten els murs de la planta 01 i una etiqueta diu IfcWall", "Els 21 murs d’una planta s’han perdut en l’exportació. Si no comptes per classe, és fàcil no veure-ho."],

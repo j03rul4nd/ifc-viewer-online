@@ -23,6 +23,7 @@ registerSceneCopy('en', {
     classify: ["Classification codes of one office model, by system", "A real office model uses three systems: CCI Construction for walls, slabs and stairs, ETIM for doors, windows and desks, and DIN 276+x for the curtain walls. Only 52 elements carry their code themselves; the other 485 get it through their type."],
     formats: ["One building as IFC, CityGML and 3D Tiles", "The same office building three ways: IFC elements, each with a type; a CityGML block whose roof and walls are surfaces with a meaning; and 3D Tiles, cut into tiles that load coarse first and refine as you get close."],
     naming: ["An ISO 19650 file name, read as data", "A free-text name like Model_final_v3_JB_NEW.ifc says nothing. TWR-ARQ-Z1-03-M3-A-0001.ifc has seven fields, and its level field, 03, points at one storey of the building. Status and revision stay out of the name."],
+    maturity: ["Five maturity levels on one building", "Level 1 is the model itself. Level 2 adds live data per room. Level 3 forecasts, and some rooms turn amber. Level 4 links the building to the systems around it, and at level 5 it corrects the forecast problem on its own."],
   },
   stills: {
     'ifc-export-missing-walls': ["Office building with its storeys separated; the walls of storey 01 are gone and a label reads IfcWall", "The 21 walls of one storey did not make it through the export. Without a count by class it is easy to miss."],

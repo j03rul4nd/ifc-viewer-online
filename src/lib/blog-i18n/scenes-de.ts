@@ -23,6 +23,7 @@ registerSceneCopy('de', {
     classify: ["Klassifikationscodes eines Büromodells, nach System", "Ein echtes Büromodell nutzt drei Systeme: CCI Construction für Wände, Decken und Treppen, ETIM für Türen, Fenster und Tische und DIN 276+x für die Vorhangfassaden. Nur 52 Elemente tragen ihren Code selbst; die übrigen 485 erhalten ihn über ihren Typ."],
     formats: ["Ein Gebäude als IFC, CityGML und 3D Tiles", "Dasselbe Bürogebäude auf drei Arten: IFC-Bauteile, jedes mit Typ; ein CityGML-Block, dessen Dach und Wände Flächen mit Bedeutung sind; und 3D Tiles, in Kacheln geschnitten, die erst grob laden und aus der Nähe feiner werden."],
     naming: ["Ein Dateiname nach ISO 19650, als Daten gelesen", "Ein freier Name wie Model_final_v3_JB_NEW.ifc sagt nichts. TWR-ARQ-Z1-03-M3-A-0001.ifc hat sieben Felder, und das Geschossfeld 03 zeigt auf ein bestimmtes Geschoss des Gebäudes. Status und Revision gehören nicht in den Namen."],
+    maturity: ["Fünf Reifegrade an einem Gebäude", "Stufe 1 ist das Modell selbst. Stufe 2 ergänzt Live-Daten je Raum. Stufe 3 prognostiziert, und einige Räume werden bernsteinfarben. Stufe 4 verknüpft das Gebäude mit den Systemen ringsum, und auf Stufe 5 behebt es das vorhergesagte Problem selbst."],
   },
   stills: {
     'ifc-export-missing-walls': ["Bürogebäude mit getrennten Geschossen; die Wände von Geschoss 01 fehlen, ein Etikett zeigt IfcWall", "Die 21 Wände eines Geschosses haben den Export nicht überstanden. Ohne Zählung nach Klassen fällt das kaum auf."],
