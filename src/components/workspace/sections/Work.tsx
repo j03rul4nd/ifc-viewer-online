@@ -33,7 +33,8 @@ export default function Work({ data, actions }: SectionProps) {
   // Asked once, so tasks and their history carry a name instead of "Me".
   const [me, setMe] = usePerson(), [askName] = useState(() => ownPeople() && !me)
   const work = useWork({ sample: showsSamples(data) })
-  const [q, setQ] = useState('is:open')
+  // ?q= opens the list already filtered, as the overview does for late tasks.
+  const [q, setQ] = useState(() => (typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('q')) ?? 'is:open')
   const [board, setBoard] = useState(() => { try { return localStorage.getItem(VIEW_KEY) === 'board' } catch { return false } })
   const [openN, setOpenN] = useState(numberFromUrl)
   const [sel, setSel] = useState<number[]>([])
@@ -42,6 +43,8 @@ export default function Work({ data, actions }: SectionProps) {
   useEffect(() => {
     const sync = () => {
       setOpenN(numberFromUrl())
+      const asked = new URLSearchParams(location.search).get('q')
+      if (asked) setQ(asked)
       // /workspace/work/new: the palette's "New task".
       if (!location.pathname.endsWith('/workspace/work/new')) return
       history.replaceState(null, '', BASE + location.search)

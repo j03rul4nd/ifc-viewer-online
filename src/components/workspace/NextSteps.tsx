@@ -71,6 +71,8 @@ export default function NextSteps({ data, actions, account = [], quiet = false }
 
   const at = (section: Parameters<typeof actions.go>[0], rest: string) => { actions.go(section); history.replaceState(null, '', `/workspace/${section}/${rest}${location.search}`); notifyNav() }
   const run = (s: NextStep) => {
+    // Several late: the list of them, not only the first.
+    if (s.kind === 'late' && s.more) { const p = new URLSearchParams(location.search); p.set('q', 'is:late'); return openWorkspace(`work?${p}`) }
     if (s.workN) return at('work', String(s.workN))
     if (s.projectId) return s.kind === 'client-page' ? openWorkspace(`pages/new/${s.projectId}`) : actions.openProject(s.projectId)
     if (s.sceneId) return at('scenes', s.sceneId)
