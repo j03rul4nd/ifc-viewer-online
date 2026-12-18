@@ -19,6 +19,7 @@ registerSceneCopy('es', {
     solar: ["La sombra de un edificio en junio y en diciembre", "La sombra de un edificio de oficinas de 14,6 m de alto en Aquisgrán a mediodía solar, sobre terreno llano: 7,5 m el 21 de junio y 51,6 m el 21 de diciembre. Cada cuadro mide 10 m."],
     clear: ["Altura libre y altura entre plantas en una sección", "Con la fachada abierta se leen dos alturas entre los mismos forjados: 3,35 m libres y 3,55 m de suelo a suelo. La diferencia es el forjado, de 0,20 m."],
     lod: ["CityGML de LOD0 a LOD3 en un edificio de oficinas, y luego BIM", "Un edificio de oficinas real en cada nivel de CityGML: la huella (LOD0), un bloque extruido a una sola altura (LOD1), superficies de cubierta y muros (LOD2) y, por último, huecos y fachada (LOD3). BIM va más allá y da a cada elemento su propio nivel."],
+    cobie: ["Hojas COBie leídas de un modelo IFC de oficinas", "De un modelo de oficinas real: una Facility, cuatro Floor, 48 Space y 360 Component (puertas, ventanas y mesas). Ninguno tiene fabricante ni número de serie, los primeros campos que pide un equipo de mantenimiento."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edificio de oficinas con las plantas separadas; faltan los muros de la planta 01 y una etiqueta dice IfcWall", "Los 21 muros de una planta se han perdido en la exportación. Si no cuentas por clase, es fácil no verlo."],

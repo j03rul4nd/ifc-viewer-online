@@ -19,6 +19,7 @@ registerSceneCopy('fr', {
     solar: ["L’ombre d’un bâtiment en juin et en décembre", "L’ombre d’un immeuble de bureaux de 14,6 m de haut à Aix-la-Chapelle à midi solaire, sur terrain plat : 7,5 m le 21 juin et 51,6 m le 21 décembre. Chaque carreau mesure 10 m."],
     clear: ["Hauteur libre et hauteur d’étage dans une coupe", "Façade ouverte, on lit deux hauteurs entre les mêmes dalles : 3,35 m libres et 3,55 m de sol à sol. L’écart est la dalle de 0,20 m."],
     lod: ["CityGML du LOD0 au LOD3 sur un immeuble de bureaux, puis le BIM", "Un vrai immeuble de bureaux à chaque niveau CityGML : l’emprise (LOD0), un bloc extrudé à une seule hauteur (LOD1), les surfaces de toit et de murs (LOD2), puis les ouvertures et la façade (LOD3). Le BIM va plus loin et donne à chaque élément son propre niveau."],
+    cobie: ["Les feuilles COBie lues dans une maquette IFC de bureaux", "D’une vraie maquette de bureaux : une Facility, quatre Floor, 48 Space et 360 Component (portes, fenêtres et bureaux). Aucun n’a de fabricant ni de numéro de série, les premiers champs que demande l’exploitation."],
   },
   stills: {
     'ifc-export-missing-walls': ["Immeuble de bureaux aux étages séparés ; les murs de l’étage 01 ont disparu et une étiquette indique IfcWall", "Les 21 murs d’un étage n’ont pas survécu à l’export. Sans comptage par classe, on passe facilement à côté."],

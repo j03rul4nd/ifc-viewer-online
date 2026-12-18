@@ -19,6 +19,7 @@ registerSceneCopy('de', {
     solar: ["Der Schatten eines Gebäudes im Juni und im Dezember", "Der Schatten eines 14,6 m hohen Bürogebäudes in Aachen beim Sonnenhöchststand, auf ebenem Gelände: 7,5 m am 21. Juni und 51,6 m am 21. Dezember. Ein Rasterfeld misst 10 m."],
     clear: ["Lichte Höhe und Geschosshöhe im Schnitt", "Bei offener Fassade lassen sich zwischen denselben Decken zwei Höhen ablesen: 3,35 m licht und 3,55 m von Boden zu Boden. Die Differenz ist die 0,20 m dicke Decke."],
     lod: ["CityGML LOD0 bis LOD3 an einem Bürogebäude, danach BIM", "Ein echtes Bürogebäude in jeder CityGML-Stufe: die Grundfläche (LOD0), ein auf eine Höhe extrudierter Block (LOD1), Dach- und Wandflächen (LOD2), dann Öffnungen und Fassade (LOD3). BIM geht weiter und gibt jedem Bauteil eine eigene Stufe."],
+    cobie: ["COBie-Tabellen aus einem IFC-Büromodell", "Aus einem echten Büromodell: eine Facility, vier Floor, 48 Space und 360 Component (Türen, Fenster und Tische). Keines davon hat Hersteller oder Seriennummer – die ersten Felder, nach denen das Facility Management fragt."],
   },
   stills: {
     'ifc-export-missing-walls': ["Bürogebäude mit getrennten Geschossen; die Wände von Geschoss 01 fehlen, ein Etikett zeigt IfcWall", "Die 21 Wände eines Geschosses haben den Export nicht überstanden. Ohne Zählung nach Klassen fällt das kaum auf."],

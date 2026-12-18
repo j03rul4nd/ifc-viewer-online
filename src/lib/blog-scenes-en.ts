@@ -19,6 +19,7 @@ registerSceneCopy('en', {
     solar: ["One building's shadow in June and in December", "The shadow of a 14.6 m high office building in Aachen at solar noon, on flat ground: 7.5 m on 21 June and 51.6 m on 21 December. The grid squares are 10 m."],
     clear: ["Clear height and floor-to-floor height in a section", "With the facade open, two heights are read between the same slabs: 3.35 m clear and 3.55 m from floor to floor. The difference is the 0.20 m slab."],
     lod: ["CityGML LOD0 to LOD3 on one office building, then BIM", "One real office building at each CityGML level: a footprint (LOD0), a block extruded to one height (LOD1), roof and wall surfaces (LOD2), then openings and façade (LOD3). BIM goes further and gives each element its own level."],
+    cobie: ["COBie sheets read off one IFC office model", "From one real office model: one Facility, four Floors, 48 Spaces and 360 Components (doors, windows and desks). None of them has a manufacturer or a serial number, the first fields an FM team asks for."],
   },
   stills: {
     'ifc-export-missing-walls': ["Office building with its storeys separated; the walls of storey 01 are gone and a label reads IfcWall", "The 21 walls of one storey did not make it through the export. Without a count by class it is easy to miss."],

@@ -19,6 +19,7 @@ registerSceneCopy('it', {
     solar: ["L’ombra di un edificio a giugno e a dicembre", "L’ombra di un edificio per uffici alto 14,6 m ad Aquisgrana a mezzogiorno solare, su terreno piano: 7,5 m il 21 giugno e 51,6 m il 21 dicembre. Ogni riquadro misura 10 m."],
     clear: ["Altezza netta e altezza di interpiano in una sezione", "Con la facciata aperta si leggono due altezze tra gli stessi solai: 3,35 m netti e 3,55 m da pavimento a pavimento. La differenza è il solaio di 0,20 m."],
     lod: ["CityGML da LOD0 a LOD3 su un edificio per uffici, poi il BIM", "Un vero edificio per uffici a ogni livello CityGML: l’impronta (LOD0), un blocco estruso a una sola altezza (LOD1), superfici di tetto e pareti (LOD2), poi aperture e facciata (LOD3). Il BIM va oltre e dà a ogni elemento il proprio livello."],
+    cobie: ["I fogli COBie letti da un modello IFC di uffici", "Da un vero modello di uffici: una Facility, quattro Floor, 48 Space e 360 Component (porte, finestre e scrivanie). Nessuno ha produttore né numero di serie, i primi campi che chiede chi gestisce l’edificio."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edificio per uffici con i piani separati; mancano i muri del piano 01 e un’etichetta dice IfcWall", "I 21 muri di un piano si sono persi nell’esportazione. Senza un conteggio per classe è facile non accorgersene."],

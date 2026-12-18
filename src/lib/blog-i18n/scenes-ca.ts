@@ -19,6 +19,7 @@ registerSceneCopy('ca', {
     solar: ["L’ombra d’un edifici al juny i al desembre", "L’ombra d’un edifici d’oficines de 14,6 m d’alçada a Aquisgrà al migdia solar, sobre terreny pla: 7,5 m el 21 de juny i 51,6 m el 21 de desembre. Cada quadre fa 10 m."],
     clear: ["Alçada lliure i alçada entre plantes en una secció", "Amb la façana oberta es llegeixen dues alçades entre els mateixos forjats: 3,35 m lliures i 3,55 m de terra a terra. La diferència és el forjat, de 0,20 m."],
     lod: ["CityGML de LOD0 a LOD3 en un edifici d’oficines, i després BIM", "Un edifici d’oficines real a cada nivell de CityGML: la petjada (LOD0), un bloc extrudit a una sola alçada (LOD1), superfícies de coberta i murs (LOD2) i, finalment, obertures i façana (LOD3). BIM va més enllà i dona a cada element el seu propi nivell."],
+    cobie: ["Fulls COBie llegits d’un model IFC d’oficines", "D’un model d’oficines real: una Facility, quatre Floor, 48 Space i 360 Component (portes, finestres i taules). Cap no té fabricant ni número de sèrie, els primers camps que demana un equip de manteniment."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifici d’oficines amb les plantes separades; falten els murs de la planta 01 i una etiqueta diu IfcWall", "Els 21 murs d’una planta s’han perdut en l’exportació. Si no comptes per classe, és fàcil no veure-ho."],

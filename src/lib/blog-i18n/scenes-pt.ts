@@ -19,6 +19,7 @@ registerSceneCopy('pt', {
     solar: ["A sombra de um edifício em junho e em dezembro", "A sombra de um edifício de escritórios de 14,6 m de altura em Aachen ao meio-dia solar, em terreno plano: 7,5 m em 21 de junho e 51,6 m em 21 de dezembro. Cada quadrado mede 10 m."],
     clear: ["Pé-direito e altura entre pisos em um corte", "Com a fachada aberta, leem-se duas alturas entre as mesmas lajes: 3,35 m livres e 3,55 m de piso a piso. A diferença é a laje de 0,20 m."],
     lod: ["CityGML do LOD0 ao LOD3 num edifício de escritórios, e depois o BIM", "Um edifício de escritórios real em cada nível CityGML: a projeção (LOD0), um bloco extrudado a uma só altura (LOD1), superfícies de telhado e paredes (LOD2) e, por fim, aberturas e fachada (LOD3). O BIM vai mais longe e dá a cada elemento o seu próprio nível."],
+    cobie: ["As folhas COBie lidas de um modelo IFC de escritórios", "De um modelo de escritórios real: uma Facility, quatro Floor, 48 Space e 360 Component (portas, janelas e mesas). Nenhum tem fabricante nem número de série, os primeiros campos que a equipa de manutenção pede."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifício de escritórios com os pavimentos separados; faltam as paredes do pavimento 01 e uma etiqueta diz IfcWall", "As 21 paredes de um pavimento se perderam na exportação. Sem contar por classe, é fácil não perceber."],
