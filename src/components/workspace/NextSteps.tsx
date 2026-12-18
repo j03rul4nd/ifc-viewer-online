@@ -36,7 +36,7 @@ function words(tx: Tx, j: Jt, s: NextStep): { title: string; why: string; action
     case 'views': return { title: tx('Save the first views of {{name}}', { name }), why: tx('Without views it cannot be presented or put on a client page.'), action: tx('Open') }
     case 'client-page': return { title: tx('Show {{name}} to the client', { name }), why: tx('It has a certificate and the client has nowhere to see it.'), action: tx('Make a page') }
     case 'unassigned': return { title: tx('{{count}} tasks without an owner', { count }), why: name, action: tx('Assign') }
-    case 'score-drop': return { title: tx('{{name}} dropped {{count}} points', { name, count }), why: tx('The last version has more errors than the one before.'), action: tx('See which') }
+    case 'score-drop': return { title: tx('{{name}} dropped {{count}} points', { name, count }), why: j('The newest version has more problems than the one before.'), action: tx('See which') }
   }
 }
 

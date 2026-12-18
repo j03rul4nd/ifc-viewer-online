@@ -303,6 +303,7 @@ Description|Descripción|Descripció|Description|Beschreibung|Descrizione|Descri
 Due today|Vence hoy|Venç avui|À faire aujourd'hui|Heute fällig|Scade oggi|Vence hoje|今日が期限|今天到期|ครบกำหนดวันนี้
 Issues due today: {{n}}|Incidencias que vencen hoy: {{n}}|Incidències que vencen avui: {{n}}|Problèmes à traiter aujourd'hui : {{n}}|Heute fällige Issues: {{n}}|Problemi in scadenza oggi: {{n}}|Ocorrências que vencem hoje: {{n}}|今日が期限の課題：{{n}}|今天到期的问题：{{n}}|ประเด็นที่ครบกำหนดวันนี้: {{n}}
 Late: {{n}}|Vencidas: {{n}}|Vençudes: {{n}}|En retard : {{n}}|Überfällig: {{n}}|Scadute: {{n}}|Atrasadas: {{n}}|期限切れ：{{n}}|逾期：{{n}}|เกินกำหนด: {{n}}
+The newest version has more problems than the one before.|La última versión tiene más problemas que la anterior.|L'última versió té més problemes que l'anterior.|La dernière version a plus de problèmes que la précédente.|Die neueste Version hat mehr Probleme als die davor.|L'ultima versione ha più problemi della precedente.|A versão mais recente tem mais problemas do que a anterior.|最新版は、前の版より問題が増えています。|最新版本的问题比上一版多。|เวอร์ชันล่าสุดมีปัญหามากกว่าเวอร์ชันก่อนหน้า
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 
