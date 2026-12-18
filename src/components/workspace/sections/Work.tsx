@@ -28,6 +28,12 @@ const VIEW_KEY = 'ifc:workspace-work-view'
 const numberFromUrl = () => (typeof location === 'undefined' ? null : Number(location.pathname.split('/workspace/work/')[1]?.split('/')[0]) || null)
 const show = (n: number | null) => { history.pushState(null, '', `${n ? `${BASE}/${n}` : BASE}${location.search}`); notifyNav() }
 
+/** The project a task belongs to, or links to, by name. */
+const projectOf = (i: WorkItem, projects: ReadonlyArray<{ id: string; name: string }>): string => {
+  const id = i.projectId ?? i.links.find((l) => l.type === 'project')?.id
+  return id ? projects.find((p) => p.id === id)?.name ?? '' : ''
+}
+
 export default function Work({ data, actions }: SectionProps) {
   const tx = useTx(), j = useJ(), projects = useProjects()
   // Asked once, so tasks and their history carry a name instead of "Me".
@@ -129,7 +135,7 @@ export default function Work({ data, actions }: SectionProps) {
                 <StateMenu item={i} work={work} />
                 <button type="button" onClick={() => show(i.n)} className="flex-1 min-w-0 py-2.5 text-left outline-none focus-visible:underline">
                   <span className={`block text-[14px] [overflow-wrap:anywhere] ${isOpen(i) ? '' : 'text-[var(--text-dim)]'}`}>{i.title}{i.priority === 'high' && isOpen(i) && <span className="ml-2 text-[12px] font-medium text-[var(--danger)] whitespace-nowrap">{tx('High priority')}</span>}</span>
-                  <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-[12.5px] text-[var(--text-dim)]"><span className="tabular-nums">#{i.n}</span>{i.kind === 'review' && <span>{reviewText(tx, i)}</span>}<Due item={i} today={work.today} />{i.labels.map((l) => <span key={l}>{l}</span>)}{i.checklist.length > 0 && <span className="tabular-nums">{i.checklist.filter((c) => c.done).length}/{i.checklist.length}</span>}</span>
+                  <span className="mt-0.5 flex flex-wrap gap-x-2.5 text-[12.5px] text-[var(--text-dim)]"><span className="tabular-nums">#{i.n}</span>{projectOf(i, projects) && <span className="truncate max-w-[200px]">{projectOf(i, projects)}</span>}{i.kind === 'review' && <span>{reviewText(tx, i)}</span>}<Due item={i} today={work.today} />{i.labels.map((l) => <span key={l}>{l}</span>)}{i.checklist.length > 0 && <span className="tabular-nums">{i.checklist.filter((c) => c.done).length}/{i.checklist.length}</span>}</span>
                 </button>
                 {i.kind === 'review' ? <Avatars ids={i.reviewers.map((r) => r.who)} max={3} /> : <PeoplePicker compact label={tx('Assign to')} value={i.assignees} onChange={(ids) => work.commit((x) => setAssignees(x, i.n, ids, work.me))} items={work.items} people={work.people} me={work.me} about={{ text: i.title, labels: i.labels, fileIds: i.links.filter((l) => l.type === 'file').map((l) => l.id) }} />}
               </li>
@@ -174,6 +180,7 @@ function Bulk({ sel, work, clear }: { sel: number[]; work: WorkStore; clear: () 
 }
 
 function Board({ rows, work }: { rows: WorkItem[]; work: WorkStore }) {
+  const projects = useProjects()
   const tx = useTx()
   const [drag, setDrag] = useState<number | null>(null)
   const [over, setOver] = useState<WorkState | null>(null)
@@ -191,7 +198,7 @@ function Board({ rows, work }: { rows: WorkItem[]; work: WorkStore }) {
                 <li key={i.n} draggable onDragStart={(e) => { setDrag(i.n); e.dataTransfer.effectAllowed = 'move' }} onDragEnd={() => setDrag(null)} className={`rounded-[8px] border border-[var(--border)] bg-[var(--surface)] ${drag === i.n ? 'opacity-50' : ''}`}>
                   <button type="button" onClick={() => show(i.n)} className="block w-full px-3 py-2.5 text-left rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">
                     <span className="block text-[13.5px] leading-snug [overflow-wrap:anywhere]">{i.title}</span>
-                    <span className="mt-2 flex items-center gap-2 text-[12px] text-[var(--text-dim)]"><span className="tabular-nums">#{i.n}</span>{i.kind === 'review' ? <span className="truncate">{reviewText(tx, i)}</span> : <Due item={i} today={work.today} />}<span className="ml-auto"><Avatars ids={i.kind === 'review' ? i.reviewers.map((r) => r.who) : i.assignees} size={22} max={3} /></span></span>
+                    <span className="mt-2 flex items-center gap-2 text-[12px] text-[var(--text-dim)]"><span className="tabular-nums">#{i.n}</span>{projectOf(i, projects) && <span className="truncate max-w-[200px]">{projectOf(i, projects)}</span>}{i.kind === 'review' ? <span className="truncate">{reviewText(tx, i)}</span> : <Due item={i} today={work.today} />}<span className="ml-auto"><Avatars ids={i.kind === 'review' ? i.reviewers.map((r) => r.who) : i.assignees} size={22} max={3} /></span></span>
                   </button>
                 </li>
               ))}
