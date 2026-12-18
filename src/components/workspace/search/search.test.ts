@@ -68,6 +68,10 @@ describe('palette search', () => {
     expect(html).toContain('role="listbox"')
     expect(html).toContain('role="option"')
     expect(html).toContain('Run a cloud job')
+    // Each group is named by one id: a title with spaces must not split it into several.
+    const ids = [...html.matchAll(/aria-labelledby="([^"]*)"/g)].map((m) => m[1])
+    expect(ids.length).toBeGreaterThan(0)
+    for (const id of ids) { expect(id).not.toMatch(/\s/); expect(html).toContain(`id="${id}"`) }
   })
 
   it('finds tasks, files, scenes and client pages, each at its own address', () => {

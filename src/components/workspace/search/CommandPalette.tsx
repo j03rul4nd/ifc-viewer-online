@@ -116,9 +116,9 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
         </div>
         <div ref={list} id={listId} role="listbox" aria-label={tx('Results')} className="flex-1 sm:flex-none sm:max-h-[min(60vh,440px)] overflow-y-auto py-1.5">
           {flat.length === 0 && <p className="px-4 py-6 text-center text-[13px] text-[var(--text-dim)]" role="status">{tx('Nothing matches “{{q}}”.', { q: query.trim() })}</p>}
-          {groups.map((g) => (
-            <div key={g.title} role="group" aria-labelledby={`${uid}-g-${g.title}`}>
-              <p id={`${uid}-g-${g.title}`} role="presentation" className="px-4 pt-2 pb-1 text-[12px] font-medium uppercase tracking-[0.04em] text-[var(--text-faint)]">{g.title}</p>
+          {groups.map((g, gi) => (
+            <div key={g.title} role="group" aria-labelledby={`${uid}-g${gi}`}>
+              <p id={`${uid}-g${gi}`} role="presentation" className="px-4 pt-2 pb-1 text-[12px] font-medium uppercase tracking-[0.04em] text-[var(--text-faint)]">{g.title}</p>
               {g.items.map((item) => {
                 const i = ++n
                 const on = i === active
