@@ -21,6 +21,7 @@ registerSceneCopy('zh', {
     lod: ["一栋办公楼上的 CityGML LOD0 到 LOD3，再到 BIM", "一栋真实办公楼在 CityGML 各个等级下的样子：建筑轮廓（LOD0）、按单一高度拉伸的体块（LOD1）、屋顶面和墙面（LOD2），最后是门窗洞口和立面（LOD3）。BIM 更进一步，为每个构件单独定级。"],
     cobie: ["从一个办公楼 IFC 模型读出的 COBie 表", "来自一个真实的办公楼模型：1 个 Facility、4 个 Floor、48 个 Space 和 360 个 Component（门、窗和桌子）。它们都没有制造商和序列号，而这正是运维团队最先要的字段。"],
     classify: ["一个办公楼模型的分类编码，按体系划分", "一个真实的办公楼模型使用三套体系：墙、楼板和楼梯用 CCI Construction，门、窗和桌子用 ETIM，幕墙用 DIN 276+x。只有 52 个构件自己带编码，其余 485 个通过类型获得编码。"],
+    formats: ["同一栋楼的 IFC、CityGML 和 3D Tiles", "同一栋办公楼的三种表达：各有类型的 IFC 构件；屋顶和墙面是带语义的面的 CityGML 体块；以及切成瓦片的 3D Tiles，先加载粗略的，靠近时再细化。"],
   },
   stills: {
     'ifc-export-missing-walls': ["楼层分开的办公楼，01 层的墙体消失，标签写着 IfcWall", "一个楼层的 21 面墙在导出时丢失。如果不按类统计，很容易漏看。"],

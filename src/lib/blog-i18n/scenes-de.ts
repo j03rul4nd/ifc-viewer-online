@@ -21,6 +21,7 @@ registerSceneCopy('de', {
     lod: ["CityGML LOD0 bis LOD3 an einem Bürogebäude, danach BIM", "Ein echtes Bürogebäude in jeder CityGML-Stufe: die Grundfläche (LOD0), ein auf eine Höhe extrudierter Block (LOD1), Dach- und Wandflächen (LOD2), dann Öffnungen und Fassade (LOD3). BIM geht weiter und gibt jedem Bauteil eine eigene Stufe."],
     cobie: ["COBie-Tabellen aus einem IFC-Büromodell", "Aus einem echten Büromodell: eine Facility, vier Floor, 48 Space und 360 Component (Türen, Fenster und Tische). Keines davon hat Hersteller oder Seriennummer – die ersten Felder, nach denen das Facility Management fragt."],
     classify: ["Klassifikationscodes eines Büromodells, nach System", "Ein echtes Büromodell nutzt drei Systeme: CCI Construction für Wände, Decken und Treppen, ETIM für Türen, Fenster und Tische und DIN 276+x für die Vorhangfassaden. Nur 52 Elemente tragen ihren Code selbst; die übrigen 485 erhalten ihn über ihren Typ."],
+    formats: ["Ein Gebäude als IFC, CityGML und 3D Tiles", "Dasselbe Bürogebäude auf drei Arten: IFC-Bauteile, jedes mit Typ; ein CityGML-Block, dessen Dach und Wände Flächen mit Bedeutung sind; und 3D Tiles, in Kacheln geschnitten, die erst grob laden und aus der Nähe feiner werden."],
   },
   stills: {
     'ifc-export-missing-walls': ["Bürogebäude mit getrennten Geschossen; die Wände von Geschoss 01 fehlen, ein Etikett zeigt IfcWall", "Die 21 Wände eines Geschosses haben den Export nicht überstanden. Ohne Zählung nach Klassen fällt das kaum auf."],
