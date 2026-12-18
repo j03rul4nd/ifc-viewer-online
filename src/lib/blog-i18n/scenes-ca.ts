@@ -18,6 +18,7 @@ registerSceneCopy('ca', {
     airvol: ["Quant aire hi cap en una sala de reunions", "Superfície del terra per alçada lliure: 35,57 m² × 3,35 m = 119,14 m³ d’aire en una sala d’un model IFC real d’oficines."],
     solar: ["L’ombra d’un edifici al juny i al desembre", "L’ombra d’un edifici d’oficines de 14,6 m d’alçada a Aquisgrà al migdia solar, sobre terreny pla: 7,5 m el 21 de juny i 51,6 m el 21 de desembre. Cada quadre fa 10 m."],
     clear: ["Alçada lliure i alçada entre plantes en una secció", "Amb la façana oberta es llegeixen dues alçades entre els mateixos forjats: 3,35 m lliures i 3,55 m de terra a terra. La diferència és el forjat, de 0,20 m."],
+    lod: ["CityGML de LOD0 a LOD3 en un edifici d’oficines, i després BIM", "Un edifici d’oficines real a cada nivell de CityGML: la petjada (LOD0), un bloc extrudit a una sola alçada (LOD1), superfícies de coberta i murs (LOD2) i, finalment, obertures i façana (LOD3). BIM va més enllà i dona a cada element el seu propi nivell."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifici d’oficines amb les plantes separades; falten els murs de la planta 01 i una etiqueta diu IfcWall", "Els 21 murs d’una planta s’han perdut en l’exportació. Si no comptes per classe, és fàcil no veure-ho."],
@@ -42,6 +43,7 @@ registerSceneCopy('ca', {
     'ifc-fragments-convert-once': ["Un edifici IFC a l’esquerra unit per tres línies a tres còpies verdes lleugeres amb l’etiqueta .frag", "El pas lent, llegir l’IFC, passa una sola vegada. Les visites següents carreguen el fitxer Fragments ja convertit."],
     'ifc-slabs-missing-net-volume': ["Forjats d’un edifici d’oficines fora del model: tres en verd amb l’etiqueta 79,62 m³ i la resta en vermell amb NetVolume —", "Els forjats verds porten el volum net al fitxer. Els vermells no en porten cap: mesura’ls a mà o torna a exportar amb les quantitats base."],
     'ifc-room-floor-area-times-height': ["Planta baixa d’un edifici d’oficines amb una sala de reunions en verd i les etiquetes 35,57 m² i 3,35 m", "Els dos números que necessita un volum: la superfície del terra i una alçada que tries tu."],
+    'citygml-lod2-roof-wall-ground-surfaces': ["Bloc CityGML LOD2 d’un edifici d’oficines amb RoofSurface, WallSurface i GroundSurface etiquetades", "LOD2 descriu l’exterior com a superfícies amb significat —coberta, mur, terra—, sense gruix de mur, capes ni obertures."],
   },
   ads: {
     'ad-health': ["Health Score: què cal arreglar primer", "Una nota per a la salut del model i les regles que hi ha darrere."],

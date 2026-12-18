@@ -18,6 +18,7 @@ registerSceneCopy('fr', {
     airvol: ["Combien d’air dans une salle de réunion", "Surface au sol par hauteur libre : 35,57 m² × 3,35 m = 119,14 m³ d’air dans une salle d’un vrai modèle IFC de bureaux."],
     solar: ["L’ombre d’un bâtiment en juin et en décembre", "L’ombre d’un immeuble de bureaux de 14,6 m de haut à Aix-la-Chapelle à midi solaire, sur terrain plat : 7,5 m le 21 juin et 51,6 m le 21 décembre. Chaque carreau mesure 10 m."],
     clear: ["Hauteur libre et hauteur d’étage dans une coupe", "Façade ouverte, on lit deux hauteurs entre les mêmes dalles : 3,35 m libres et 3,55 m de sol à sol. L’écart est la dalle de 0,20 m."],
+    lod: ["CityGML du LOD0 au LOD3 sur un immeuble de bureaux, puis le BIM", "Un vrai immeuble de bureaux à chaque niveau CityGML : l’emprise (LOD0), un bloc extrudé à une seule hauteur (LOD1), les surfaces de toit et de murs (LOD2), puis les ouvertures et la façade (LOD3). Le BIM va plus loin et donne à chaque élément son propre niveau."],
   },
   stills: {
     'ifc-export-missing-walls': ["Immeuble de bureaux aux étages séparés ; les murs de l’étage 01 ont disparu et une étiquette indique IfcWall", "Les 21 murs d’un étage n’ont pas survécu à l’export. Sans comptage par classe, on passe facilement à côté."],
@@ -42,6 +43,7 @@ registerSceneCopy('fr', {
     'ifc-fragments-convert-once': ["Un bâtiment IFC à gauche relié par trois lignes à trois copies vertes légères marquées .frag", "L’étape lente, la lecture de l’IFC, n’a lieu qu’une fois. Les visites suivantes chargent le fichier Fragments déjà converti."],
     'ifc-slabs-missing-net-volume': ["Dalles sorties d’un immeuble de bureaux : trois en vert avec l’étiquette 79,62 m³, les autres en rouge avec NetVolume —", "Les dalles vertes portent leur volume net dans le fichier. Les rouges n’en ont pas : mesurez-les à la main ou réexportez avec les quantités de base."],
     'ifc-room-floor-area-times-height': ["Rez-de-chaussée d’un immeuble de bureaux avec une salle de réunion en vert et les étiquettes 35,57 m² et 3,35 m", "Les deux nombres qu’il faut pour un volume : la surface au sol et une hauteur que vous choisissez."],
+    'citygml-lod2-roof-wall-ground-surfaces': ["Bloc CityGML LOD2 d’un immeuble de bureaux avec RoofSurface, WallSurface et GroundSurface étiquetées", "Le LOD2 décrit l’extérieur par des surfaces qui ont un sens — toit, mur, sol — sans épaisseur de mur, couches ni ouvertures."],
   },
   ads: {
     'ad-health': ["Health Score : quoi corriger d’abord", "Une note pour la santé de la maquette, et les règles derrière."],

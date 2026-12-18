@@ -18,6 +18,7 @@ registerSceneCopy('en', {
     airvol: ["How much air is in a meeting room", "Floor area times clear height: 35.57 m² × 3.35 m = 119.14 m³ of air in one meeting room of a real IFC office model."],
     solar: ["One building's shadow in June and in December", "The shadow of a 14.6 m high office building in Aachen at solar noon, on flat ground: 7.5 m on 21 June and 51.6 m on 21 December. The grid squares are 10 m."],
     clear: ["Clear height and floor-to-floor height in a section", "With the facade open, two heights are read between the same slabs: 3.35 m clear and 3.55 m from floor to floor. The difference is the 0.20 m slab."],
+    lod: ["CityGML LOD0 to LOD3 on one office building, then BIM", "One real office building at each CityGML level: a footprint (LOD0), a block extruded to one height (LOD1), roof and wall surfaces (LOD2), then openings and façade (LOD3). BIM goes further and gives each element its own level."],
   },
   stills: {
     'ifc-export-missing-walls': ["Office building with its storeys separated; the walls of storey 01 are gone and a label reads IfcWall", "The 21 walls of one storey did not make it through the export. Without a count by class it is easy to miss."],
@@ -42,6 +43,7 @@ registerSceneCopy('en', {
     'ifc-fragments-convert-once': ["An IFC building on the left joined by three lines to three light green copies labelled .frag", "The slow step, reading the IFC, happens once. Every later visit loads the converted Fragments file."],
     'ifc-slabs-missing-net-volume': ["Slabs of an office building lifted out: three in green labelled 79.62 m³ and the rest in red labelled NetVolume —", "Green slabs carry their net volume in the file. Red ones carry none: measure them by hand, or export again with base quantities."],
     'ifc-room-floor-area-times-height': ["Ground floor of an office building with one meeting room in green, labelled 35.57 m² and 3.35 m", "The two numbers a volume needs: the area of the floor and a height that you choose."],
+    'citygml-lod2-roof-wall-ground-surfaces': ["CityGML LOD2 block of an office building with its RoofSurface, WallSurface and GroundSurface labelled", "LOD2 describes the outside as surfaces with a meaning — roof, wall, ground — with no wall thickness, layers or openings."],
   },
   ads: {
     'ad-health': ["Health Score: what to fix first", "One score for the model’s health, and the rules behind it."],

@@ -9,7 +9,7 @@ import { productFilm } from './blog-films'
 import type { BlogPost, ContentBlock } from './blog-posts'
 import type { FilmId, FilmLang } from './videos/product-films'
 
-export type ClipId = 'breaks' | 'storeys' | 'classes' | 'guid' | 'revisions' | 'coords' | 'severity' | 'lighten' | 'wallpset' | 'adrift' | 'storm' | 'takeoff' | 'airvol' | 'solar' | 'clear'
+export type ClipId = 'breaks' | 'storeys' | 'classes' | 'guid' | 'revisions' | 'coords' | 'severity' | 'lighten' | 'wallpset' | 'adrift' | 'storm' | 'takeoff' | 'airvol' | 'solar' | 'clear' | 'lod'
 export type StillId =
   | 'ifc-export-missing-walls' | 'ifc-model-far-from-plot' | 'ifc-storey-building-element-proxy'
   | 'ifc-structural-error-storey' | 'ifc-duplicate-globalid-two-desks' | 'ifc-spatial-structure-four-storeys'
@@ -17,7 +17,7 @@ export type StillId =
   | 'ifc-revisions-changed-globalids' | 'ifc-classes-sorted-office-building' | 'ifc-export-structure-only-lighter'
   | 'ifc-health-score-small-warnings' | 'ifc-planned-scanned-difference' | 'ifc-warehouse-lidar-moving-vehicles'
   | 'ifc-tunnel-lidar-wall-finding' | 'ifc-model-aerial-photo-map-plain' | 'ifc-dxf-drawing-aligned-two-points'
-  | 'ifc-vs-glb-window-data' | 'ifc-fragments-convert-once' | 'ifc-slabs-missing-net-volume' | 'ifc-room-floor-area-times-height'
+  | 'ifc-vs-glb-window-data' | 'ifc-fragments-convert-once' | 'ifc-slabs-missing-net-volume' | 'ifc-room-floor-area-times-height' | 'citygml-lod2-roof-wall-ground-surfaces'
 
 /** Clips of the product already recorded in every language (docs/LAUNCH_VIDEOS.md). */
 export type AdId = 'ad-health' | 'ad-clash' | 'ad-bcf' | 'ad-ids' | 'ad-mep' | 'ad-bridge' | 'ad-files' | 'ad-roles' | 'ad-tender' | 'ad-brand'
@@ -50,6 +50,7 @@ export const CLIPS: Readonly<Record<ClipId, { file: string; seconds: number; wid
   airvol: { file: 'ifc-room-air-volume', seconds: 10 },
   solar: { file: 'ifc-building-shadow-june-december', seconds: 12 },
   clear: { file: 'ifc-section-clear-height', seconds: 10 },
+  lod: { file: 'citygml-lod0-to-lod3-one-building', seconds: 12 },
   // Films with an end card: full HD, and 9:16 on a phone.
   adrift: { file: 'ifc-model-in-the-sea', seconds: 20, wide: [1920, 1080], tall: [1080, 1920] },
   storm: { file: 'ifc-heavy-rain-terrain', seconds: 14, wide: [1920, 1080], tall: [1080, 1920] },
@@ -62,7 +63,7 @@ type Item = readonly [SceneId, At]
 const PRIMARY: Readonly<Record<string, ClipId>> = {
   'revit-ifc-export-breaks': 'breaks', 'common-ifc-validation-errors': 'storeys', 'ifc-vs-rvt-vs-nwd': 'classes',
   'duplicate-guids-ifc': 'guid', 'ifc-guids-changing-every-export': 'revisions', 'ifc-coordinates-georeferencing': 'coords', 'flood-simulation-ifc-model-online': 'storm',
-  'volume-from-ifc-model-concrete-excavation': 'airvol', 'ifc-quantity-takeoff-online': 'takeoff', 'ifc-sun-shadow-study-online': 'solar', 'measure-ifc-model-online': 'clear',
+  'volume-from-ifc-model-concrete-excavation': 'airvol', 'ifc-quantity-takeoff-online': 'takeoff', 'ifc-sun-shadow-study-online': 'solar', 'measure-ifc-model-online': 'clear', 'lod-bim-vs-citygml-level-of-detail': 'lod',
   'ifc-health-score-guide': 'severity', 'reduce-ifc-file-size': 'lighten', 'ifc-properties-missing-after-export': 'wallpset',
   'errores-ifc-mas-comunes': 'storeys', 'ifc-validierung-haeufige-fehler': 'storeys', 'ifc-vs-rvt-que-entregar': 'classes',
 }
@@ -82,6 +83,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-quantity-takeoff-online': [['takeoff', [2, 1]]],
   'ifc-sun-shadow-study-online': [['solar', [-1, 1]]],
   'measure-ifc-model-online': [['clear', [1, 1]]],
+  'lod-bim-vs-citygml-level-of-detail': [['lod', [0, 1]], ['citygml-lod2-roof-wall-ground-surfaces', [2, 2]]],
   'ifc-coordinates-georeferencing': [['adrift', [-1, 1]], ['coords', [1, 1]], ['ifc-model-far-from-plot', [2, 1]]],
   'ifc-health-score': [['severity', [2, 1]], ['ifc-health-score-small-warnings', [3, 1]]],
   'ifc-health-score-guide': [['ifc-health-score-small-warnings', [0, 1]], ['severity', [3, 1]]],
@@ -140,7 +142,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
  * Scenes whose files are not in public/ yet. Articles show the rest of their plan
  * meanwhile; take the id out once its ten languages are written.
  */
-export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>([])
+export const PENDING: ReadonlySet<SceneId> = new Set<SceneId>(['lod', 'citygml-lod2-roof-wall-ground-surfaces'])
 /** Product clips still missing a language: those readers get the English one. */
 const NOT_IN: Readonly<Partial<Record<AdId, readonly string[]>>> = {}
 

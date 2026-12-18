@@ -18,6 +18,7 @@ registerSceneCopy('es', {
     airvol: ["Cuánto aire cabe en una sala de reuniones", "Superficie del suelo por altura libre: 35,57 m² × 3,35 m = 119,14 m³ de aire en una sala de un modelo IFC real de oficinas."],
     solar: ["La sombra de un edificio en junio y en diciembre", "La sombra de un edificio de oficinas de 14,6 m de alto en Aquisgrán a mediodía solar, sobre terreno llano: 7,5 m el 21 de junio y 51,6 m el 21 de diciembre. Cada cuadro mide 10 m."],
     clear: ["Altura libre y altura entre plantas en una sección", "Con la fachada abierta se leen dos alturas entre los mismos forjados: 3,35 m libres y 3,55 m de suelo a suelo. La diferencia es el forjado, de 0,20 m."],
+    lod: ["CityGML de LOD0 a LOD3 en un edificio de oficinas, y luego BIM", "Un edificio de oficinas real en cada nivel de CityGML: la huella (LOD0), un bloque extruido a una sola altura (LOD1), superficies de cubierta y muros (LOD2) y, por último, huecos y fachada (LOD3). BIM va más allá y da a cada elemento su propio nivel."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edificio de oficinas con las plantas separadas; faltan los muros de la planta 01 y una etiqueta dice IfcWall", "Los 21 muros de una planta se han perdido en la exportación. Si no cuentas por clase, es fácil no verlo."],
@@ -42,6 +43,7 @@ registerSceneCopy('es', {
     'ifc-fragments-convert-once': ["Un edificio IFC a la izquierda unido por tres líneas a tres copias verdes ligeras con la etiqueta .frag", "El paso lento, leer el IFC, ocurre una sola vez. Las visitas siguientes cargan el archivo Fragments ya convertido."],
     'ifc-slabs-missing-net-volume': ["Forjados de un edificio de oficinas fuera del modelo: tres en verde con la etiqueta 79,62 m³ y el resto en rojo con NetVolume —", "Los forjados verdes llevan su volumen neto en el archivo. Los rojos no llevan ninguno: mídelos a mano o vuelve a exportar con las cantidades base."],
     'ifc-room-floor-area-times-height': ["Planta baja de un edificio de oficinas con una sala de reuniones en verde y las etiquetas 35,57 m² y 3,35 m", "Los dos números que necesita un volumen: la superficie del suelo y una altura que eliges tú."],
+    'citygml-lod2-roof-wall-ground-surfaces': ["Bloque CityGML LOD2 de un edificio de oficinas con RoofSurface, WallSurface y GroundSurface etiquetadas", "LOD2 describe el exterior como superficies con significado —cubierta, muro, suelo—, sin espesor de muro, capas ni huecos."],
   },
   ads: {
     'ad-health': ["Health Score: qué arreglar primero", "Una nota para la salud del modelo y las reglas que hay detrás."],

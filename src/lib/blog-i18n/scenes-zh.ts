@@ -18,6 +18,7 @@ registerSceneCopy('zh', {
     airvol: ["一间会议室里有多少空气", "地面面积乘以净高：35.57 m² × 3.35 m = 119.14 m³，这是一个真实办公楼 IFC 模型中一间会议室的空气体积。"],
     solar: ["同一栋建筑在六月和十二月的影子", "亚琛一栋高 14.6 m 的办公楼，正午时分在平地上的影子：6 月 21 日为 7.5 m，12 月 21 日为 51.6 m。每格 10 m。"],
     clear: ["剖面中的净高与层高", "打开立面后，可以在同样的楼板之间读出两个高度：净高 3.35 m，层高 3.55 m。差值就是 0.20 m 厚的楼板。"],
+    lod: ["一栋办公楼上的 CityGML LOD0 到 LOD3，再到 BIM", "一栋真实办公楼在 CityGML 各个等级下的样子：建筑轮廓（LOD0）、按单一高度拉伸的体块（LOD1）、屋顶面和墙面（LOD2），最后是门窗洞口和立面（LOD3）。BIM 更进一步，为每个构件单独定级。"],
   },
   stills: {
     'ifc-export-missing-walls': ["楼层分开的办公楼，01 层的墙体消失，标签写着 IfcWall", "一个楼层的 21 面墙在导出时丢失。如果不按类统计，很容易漏看。"],
@@ -42,6 +43,7 @@ registerSceneCopy('zh', {
     'ifc-fragments-convert-once': ["左侧的 IFC 建筑通过三条线连接到三个标有 .frag 的绿色轻量副本", "读取 IFC 这一慢步骤只进行一次，之后每次访问都加载转换好的 Fragments 文件。"],
     'ifc-slabs-missing-net-volume': ["从办公楼中取出的楼板：三块绿色，标注 79.62 m³；其余为红色，标注 NetVolume —", "绿色楼板在文件中带有净体积。红色楼板没有：请手动测量，或开启基本工程量后重新导出。"],
     'ifc-room-floor-area-times-height': ["办公楼首层，一间会议室为绿色，标注 35.57 m² 和 3.35 m", "计算体积需要两个数字：地面面积，以及由你选定的高度。"],
+    'citygml-lod2-roof-wall-ground-surfaces': ["标注了 RoofSurface、WallSurface 和 GroundSurface 的办公楼 CityGML LOD2 体块", "LOD2 把建筑外部描述为带语义的面——屋顶、墙、地面——没有墙厚、构造层和洞口。"],
   },
   ads: {
     'ad-health': ["Health Score：先修什么", "一个分数表示模型健康状况，并列出背后的规则。"],
