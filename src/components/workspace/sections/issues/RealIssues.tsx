@@ -45,7 +45,8 @@ function useFiles(issues: readonly Issue[], projects: readonly Project[]): Recor
 export default function RealIssues({ issues, projects }: { issues: readonly Issue[]; projects: readonly Project[] }) {
   const tt = useTeamTx(), j = useJ()
   const today = localDay(), me = loadPerson()
-  const [tab, setTab] = useState<Tab>('open')
+  // ?tab=overdue: the overview's late line opens that list.
+  const [tab, setTab] = useState<Tab>(() => { const t = new URLSearchParams(location.search).get('tab'); return t === 'mine' || t === 'overdue' || t === 'done' ? t : 'open' })
   const [q, setQ] = useState(''), [proj, setProj] = useState(() => { const id = new URLSearchParams(location.search).get('project') ?? ''; return issues.some((i) => i.projectId === id) ? id : '' })
   const [openN, setOpenN] = useState(numberFromUrl)
   const [dialog, setDialog] = useState<'new' | 'import' | 'export' | null>(null)
