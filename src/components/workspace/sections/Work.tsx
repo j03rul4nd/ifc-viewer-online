@@ -12,7 +12,7 @@ import { Head, inputClass, notifyNav, NAV_EVENT, Primary, Quiet } from '../ui'
 import { Pop, MenuItem } from '../Pop'
 import { dayText } from '../dates'
 import { rich, useTx, type Tx } from '../i18n'
-import { byUrgency, comment, isOpen, needsMyReview, parseQuery, patchWork, runQuery, setAssignees, setDue, setState, WORK_STATES, type WorkEvent, type WorkItem, type WorkLink, type WorkState } from '../../../lib/workspace/work/model'
+import { byUrgency, comment, isLate, isOpen, needsMyReview, parseQuery, patchWork, runQuery, setAssignees, setDue, setState, WORK_STATES, type WorkEvent, type WorkItem, type WorkLink, type WorkState } from '../../../lib/workspace/work/model'
 import { Avatar, Avatars, PeopleList, PeoplePicker } from '../work/People'
 import { Due, QuickAdd, ReviewBox, reviewText, StateIcon, stateText } from '../work/parts'
 import { actorName, ownPeople } from '../work/roster'
@@ -29,7 +29,7 @@ const numberFromUrl = () => (typeof location === 'undefined' ? null : Number(loc
 const show = (n: number | null) => { history.pushState(null, '', `${n ? `${BASE}/${n}` : BASE}${location.search}`); notifyNav() }
 
 export default function Work({ data, actions }: SectionProps) {
-  const tx = useTx()
+  const tx = useTx(), j = useJ(), projects = useProjects()
   // Asked once, so tasks and their history carry a name instead of "Me".
   const [me, setMe] = usePerson(), [askName] = useState(() => ownPeople() && !me)
   const work = useWork({ sample: showsSamples(data) })
@@ -54,11 +54,13 @@ export default function Work({ data, actions }: SectionProps) {
   const setLayout = (b: boolean) => { setBoard(b); try { localStorage.setItem(VIEW_KEY, b ? 'board' : 'list') } catch { /* private mode */ } }
 
   const rows = useMemo(() => runQuery(work.items, parseQuery(q), work).sort(byUrgency(work.today)), [work, q])
+  const late = work.items.filter((i) => isLate(i, work.today)).length
   const presets = [
     { label: tx('Open tasks'), q: 'is:open', n: work.items.filter(isOpen).length },
     { label: tx('Mine'), q: 'is:open assignee:@me', n: work.items.filter((i) => isOpen(i) && i.assignees.includes(work.me)).length },
     { label: tx('To approve'), q: 'is:review review:needed is:open', n: work.items.filter((i) => needsMyReview(i, work.me)).length, mine: true },
     { label: tx('Without owner'), q: 'is:open assignee:none', n: work.items.filter((i) => isOpen(i) && i.kind === 'task' && !i.assignees.length).length },
+    ...(late ? [{ label: j('Overdue'), q: 'is:late', n: late, mine: false, warn: true }] : []),
     { label: tx('Done'), q: 'is:done', n: 0 },
   ]
   const [toApprove, setToApprove] = useState(false)
@@ -84,7 +86,6 @@ export default function Work({ data, actions }: SectionProps) {
     return () => removeEventListener('keydown', on)
   }, [item, board, list, at])
 
-  const j = useJ(), projects = useProjects()
   const csv = (): void => {
     const pri = { high: tx('High'), normal: tx('Normal'), low: tx('Low') }
     saveBlob(`tasks-${work.today}.csv`, new Blob([tasksCsv(list, {
@@ -107,7 +108,7 @@ export default function Work({ data, actions }: SectionProps) {
       <div className="mt-5 flex flex-wrap items-center gap-x-1 gap-y-2" data-tour="work-filter">
         {presets.map((p) => { const on = p.mine ? toApprove : !toApprove && q.trim() === p.q; return (
           <button key={p.q} type="button" aria-pressed={on} onClick={() => { setToApprove(!!p.mine); if (!p.mine) setQ(p.q); setAt(-1); setSel([]) }}
-            className={`h-[40px] sm:h-[32px] px-2.5 rounded-[8px] text-[13px] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${on ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{p.label}{p.n > 0 && <span className="ml-1.5 tabular-nums text-[var(--text-dim)]">{p.n}</span>}</button>) })}
+            className={`h-[40px] sm:h-[32px] px-2.5 rounded-[8px] text-[13px] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${on ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{p.label}{p.n > 0 && <span className={`ml-1.5 tabular-nums ${'warn' in p && p.warn ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{p.n}</span>}</button>) })}
         <label className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[220px] sm:max-w-[360px] sm:ml-auto">
           <Search aria-hidden size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
           <input ref={find} value={toApprove ? '' : q} onFocus={() => setToApprove(false)} onChange={(e) => { setToApprove(false); setQ(e.target.value); setAt(-1) }} aria-label={tx('Filter tasks')} placeholder="is:open assignee:@me label:mep" spellCheck={false} className={`${inputClass} !pl-8`} />
