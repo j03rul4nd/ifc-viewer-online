@@ -281,10 +281,10 @@ export function parseQuick(line: string, people: Person[], locale = 'en', now = 
     }
     if (/^#[^\d#].*/.test(tok)) { const l = cleanLabel(tok); if (l) { if (!out.labels.includes(l)) out.labels.push(l); return } }
     if (tok === '!' || tok === '!!') { out.priority = 'high'; return }
-    const date = explicitDate(tok, now)
-    if (date) { out.due = date; return }
     // A date word counts only at the end of what is said: "Friday meeting notes" keeps its Friday.
     const rest = toks.slice(i + 1).every((t) => /^[@#!]/.test(t))
+    const date = explicitDate(tok, now)
+    if (date) { out.due = date; byWord = rest; return }
     const w = rest ? words.get(fold(tok)) : undefined
     if (w && keep.length) { out.due = w; byWord = true; return }
     keep.push(tok)

@@ -78,8 +78,9 @@ describe('writing a task in one line', () => {
     expect(parseQuick('Revisar la memoria antes de la reunión del jueves #mep', PEOPLE, 'es', now)).toMatchObject({ title: 'Revisar la memoria antes de la reunión', due: '2026-12-17', labels: ['mep'] })
     expect(parseQuick('Send the minutes by friday', PEOPLE, 'en', now)).toMatchObject({ title: 'Send the minutes', due: '2026-12-18' })
     expect(parseQuick('Pläne schicken am Freitag', PEOPLE, 'de', now)).toMatchObject({ title: 'Pläne schicken', due: '2026-12-18' })
-    // Only with a date word, only one word, and never the whole title.
-    expect(parseQuick('Send the minutes by 20/12', PEOPLE, 'en', now).title).toBe('Send the minutes by')
+    // Only with a date at the end, only one word, and never the whole title.
+    expect(parseQuick('Send the minutes by 20/12', PEOPLE, 'en', now).title).toBe('Send the minutes')
+    expect(parseQuick('Entregar el 20/12 los planos', PEOPLE, 'es', now)).toMatchObject({ title: 'Entregar el los planos', due: '2026-12-20' })
     expect(parseQuick('Due friday', PEOPLE, 'en', now).title).toBe('Due')
   })
   it('reads a day and month without a year as the nearest one', () => {
