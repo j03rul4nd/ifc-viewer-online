@@ -14,6 +14,10 @@ registerSceneCopy('pt', {
     wallpset: ["O que um arquivo IFC sabe sobre uma única parede", "Uma parede externa sai do edifício com suas propriedades. IsExternal e LoadBearing vêm do tipo; FireRating não está lá."],
     adrift: ["Um modelo no mar e como ele volta para casa", "Um modelo de escritórios exportado sem coordenadas reais fica à deriva no mar. Com as suas, E 292082.40, N 5630531.30, ele pousa no seu terreno em Aachen, entre os vizinhos."],
     storm: ["Duas horas de chuva forte ao redor de um edifício IFC", "120 mm de chuva em duas horas sobre o terreno real de uma área de Aachen. A água se acumula nas partes baixas e em frente ao edifício. É uma orientação, não um estudo certificado."],
+    takeoff: ["Três lajes com volume, oito sem", "As 11 IfcSlab de um edifício de escritórios saem do modelo. Três trazem um NetVolume de 79,62 m³ cada, 238,87 m³ no total. As outras oito não têm quantitativos, então uma simples soma não as contaria."],
+    airvol: ["Quanto ar cabe em uma sala de reunião", "Área do piso vezes pé-direito: 35,57 m² × 3,35 m = 119,14 m³ de ar em uma sala de um modelo IFC real de escritórios."],
+    solar: ["A sombra de um edifício em junho e em dezembro", "A sombra de um edifício de escritórios de 14,6 m de altura em Aachen ao meio-dia solar, em terreno plano: 7,5 m em 21 de junho e 51,6 m em 21 de dezembro. Cada quadrado mede 10 m."],
+    clear: ["Pé-direito e altura entre pisos em um corte", "Com a fachada aberta, leem-se duas alturas entre as mesmas lajes: 3,35 m livres e 3,55 m de piso a piso. A diferença é a laje de 0,20 m."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifício de escritórios com os pavimentos separados; faltam as paredes do pavimento 01 e uma etiqueta diz IfcWall", "As 21 paredes de um pavimento se perderam na exportação. Sem contar por classe, é fácil não perceber."],
@@ -36,6 +40,8 @@ registerSceneCopy('pt', {
     'ifc-dxf-drawing-aligned-two-points': ["Planta do térreo em uma folha branca acima do pavimento aberto, unidos por dois pontos verdes", "Clique em dois cantos da prancha e nos mesmos dois do modelo. Deles saem a posição, a rotação e a escala."],
     'ifc-vs-glb-window-data': ["A mesma janela duas vezes: uma malha GLB cinza e uma janela IFC com as etiquetas IfcWindow e 1.75 × 1.30 m", "As duas ficam bem em uma página de produto. Só o IFC informa ao programa do arquiteto que é uma janela e quanto ela mede."],
     'ifc-fragments-convert-once': ["Um edifício IFC à esquerda ligado por três linhas a três cópias verdes leves com a etiqueta .frag", "A etapa lenta, ler o IFC, acontece uma única vez. As visitas seguintes carregam o arquivo Fragments já convertido."],
+    'ifc-slabs-missing-net-volume': ["Lajes retiradas de um edifício de escritórios: três em verde com a etiqueta 79,62 m³ e as demais em vermelho com NetVolume —", "As lajes verdes trazem o volume líquido no arquivo. As vermelhas não trazem nenhum: meça à mão ou exporte de novo com as quantidades base."],
+    'ifc-room-floor-area-times-height': ["Térreo de um edifício de escritórios com uma sala de reunião em verde e as etiquetas 35,57 m² e 3,35 m", "Os dois números de que um volume precisa: a área do piso e uma altura que você escolhe."],
   },
   ads: {
     'ad-health': ["Health Score: o que corrigir primeiro", "Uma nota para a saúde do modelo e as regras por trás."],

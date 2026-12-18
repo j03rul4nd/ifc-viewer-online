@@ -14,6 +14,10 @@ registerSceneCopy('ca', {
     wallpset: ["El que sap un fitxer IFC d’un sol mur", "Un mur exterior surt de l’edifici amb les seves propietats. IsExternal i LoadBearing venen del seu tipus; FireRating no hi és."],
     adrift: ["Un model al mar i com torna a casa", "Un model d’oficines exportat sense coordenades reals flota al mar. Amb les seves, E 292082.40, N 5630531.30, cau a la seva parcel·la d’Aquisgrà, entre els veïns."],
     storm: ["Dues hores de pluja intensa al voltant d’un edifici IFC", "120 mm de pluja en dues hores sobre el terreny real d’una zona d’Aquisgrà. L’aigua s’acumula a les zones baixes i davant de l’edifici. És orientatiu, no un estudi certificat."],
+    takeoff: ["Tres forjats amb volum i vuit sense", "Els 11 IfcSlab d’un edifici d’oficines surten del model. Tres porten un NetVolume de 79,62 m³ cadascun, 238,87 m³ en total. Els altres vuit no tenen quantitats, així que una simple suma no els comptaria."],
+    airvol: ["Quant aire hi cap en una sala de reunions", "Superfície del terra per alçada lliure: 35,57 m² × 3,35 m = 119,14 m³ d’aire en una sala d’un model IFC real d’oficines."],
+    solar: ["L’ombra d’un edifici al juny i al desembre", "L’ombra d’un edifici d’oficines de 14,6 m d’alçada a Aquisgrà al migdia solar, sobre terreny pla: 7,5 m el 21 de juny i 51,6 m el 21 de desembre. Cada quadre fa 10 m."],
+    clear: ["Alçada lliure i alçada entre plantes en una secció", "Amb la façana oberta es llegeixen dues alçades entre els mateixos forjats: 3,35 m lliures i 3,55 m de terra a terra. La diferència és el forjat, de 0,20 m."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifici d’oficines amb les plantes separades; falten els murs de la planta 01 i una etiqueta diu IfcWall", "Els 21 murs d’una planta s’han perdut en l’exportació. Si no comptes per classe, és fàcil no veure-ho."],
@@ -36,6 +40,8 @@ registerSceneCopy('ca', {
     'ifc-dxf-drawing-aligned-two-points': ["Plànol de la planta baixa en una làmina blanca sobre la planta oberta, units per dos punts verds", "Marca dues cantonades a la làmina i les mateixes dues al model. D’aquí surten la posició, el gir i l’escala del plànol."],
     'ifc-vs-glb-window-data': ["La mateixa finestra dues vegades: una malla GLB grisa i una finestra IFC amb les etiquetes IfcWindow i 1.75 × 1.30 m", "Totes dues queden bé en una fitxa de producte. Només l’IFC diu al programa de l’arquitecte que és una finestra i quant fa."],
     'ifc-fragments-convert-once': ["Un edifici IFC a l’esquerra unit per tres línies a tres còpies verdes lleugeres amb l’etiqueta .frag", "El pas lent, llegir l’IFC, passa una sola vegada. Les visites següents carreguen el fitxer Fragments ja convertit."],
+    'ifc-slabs-missing-net-volume': ["Forjats d’un edifici d’oficines fora del model: tres en verd amb l’etiqueta 79,62 m³ i la resta en vermell amb NetVolume —", "Els forjats verds porten el volum net al fitxer. Els vermells no en porten cap: mesura’ls a mà o torna a exportar amb les quantitats base."],
+    'ifc-room-floor-area-times-height': ["Planta baixa d’un edifici d’oficines amb una sala de reunions en verd i les etiquetes 35,57 m² i 3,35 m", "Els dos números que necessita un volum: la superfície del terra i una alçada que tries tu."],
   },
   ads: {
     'ad-health': ["Health Score: què cal arreglar primer", "Una nota per a la salut del model i les regles que hi ha darrere."],

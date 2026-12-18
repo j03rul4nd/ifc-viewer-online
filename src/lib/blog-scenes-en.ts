@@ -14,6 +14,10 @@ registerSceneCopy('en', {
     wallpset: ["What an IFC file knows about one wall", "An exterior wall steps out with its properties. IsExternal and LoadBearing come from its type; FireRating is not there."],
     adrift: ["A model in the sea, and how it gets home", "An office model exported without real coordinates drifts in the sea. Given its real ones, E 292082.40, N 5630531.30, it lands on its plot in Aachen among its neighbours."],
     storm: ["Two hours of heavy rain around an IFC building", "120 mm of rain in two hours over the real terrain of a site in Aachen. The water gathers in the low ground and in front of the building. It is a guide, not a certified study."],
+    takeoff: ["Three slabs with a volume, eight without", "The 11 IfcSlab of one office building leave the model. Three carry a NetVolume of 79.62 m³ each, 238.87 m³ in all. The other eight have no quantities, so a plain sum would miss them."],
+    airvol: ["How much air is in a meeting room", "Floor area times clear height: 35.57 m² × 3.35 m = 119.14 m³ of air in one meeting room of a real IFC office model."],
+    solar: ["One building's shadow in June and in December", "The shadow of a 14.6 m high office building in Aachen at solar noon, on flat ground: 7.5 m on 21 June and 51.6 m on 21 December. The grid squares are 10 m."],
+    clear: ["Clear height and floor-to-floor height in a section", "With the facade open, two heights are read between the same slabs: 3.35 m clear and 3.55 m from floor to floor. The difference is the 0.20 m slab."],
   },
   stills: {
     'ifc-export-missing-walls': ["Office building with its storeys separated; the walls of storey 01 are gone and a label reads IfcWall", "The 21 walls of one storey did not make it through the export. Without a count by class it is easy to miss."],
@@ -36,6 +40,8 @@ registerSceneCopy('en', {
     'ifc-dxf-drawing-aligned-two-points': ["Ground-floor plan on a white sheet above the open storey, joined to it by two green points", "Click two corners on the sheet and the same two on the model. The drawing takes its position, rotation and scale from them."],
     'ifc-vs-glb-window-data': ["The same window twice: a grey GLB mesh and an IFC window labelled IfcWindow, 1.75 × 1.30 m", "Both look right on a product page. Only the IFC tells the architect’s software that this is a window and how big it is."],
     'ifc-fragments-convert-once': ["An IFC building on the left joined by three lines to three light green copies labelled .frag", "The slow step, reading the IFC, happens once. Every later visit loads the converted Fragments file."],
+    'ifc-slabs-missing-net-volume': ["Slabs of an office building lifted out: three in green labelled 79.62 m³ and the rest in red labelled NetVolume —", "Green slabs carry their net volume in the file. Red ones carry none: measure them by hand, or export again with base quantities."],
+    'ifc-room-floor-area-times-height': ["Ground floor of an office building with one meeting room in green, labelled 35.57 m² and 3.35 m", "The two numbers a volume needs: the area of the floor and a height that you choose."],
   },
   ads: {
     'ad-health': ["Health Score: what to fix first", "One score for the model’s health, and the rules behind it."],

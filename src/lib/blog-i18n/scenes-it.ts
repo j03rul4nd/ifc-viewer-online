@@ -14,6 +14,10 @@ registerSceneCopy('it', {
     wallpset: ["Cosa sa un file IFC di un solo muro", "Un muro esterno esce dall’edificio con le sue proprietà. IsExternal e LoadBearing arrivano dal tipo; FireRating non c’è."],
     adrift: ["Un modello in mare e come torna a casa", "Un modello di uffici esportato senza coordinate reali va alla deriva in mare. Con le sue, E 292082.40, N 5630531.30, si posa sul suo lotto ad Aquisgrana, tra gli edifici vicini."],
     storm: ["Due ore di pioggia intensa attorno a un edificio IFC", "120 mm di pioggia in due ore sul terreno reale di un’area di Aquisgrana. L’acqua si raccoglie nei punti bassi e davanti all’edificio. È un’indicazione, non uno studio certificato."],
+    takeoff: ["Tre solai con volume, otto senza", "Gli 11 IfcSlab di un edificio per uffici escono dal modello. Tre portano un NetVolume di 79,62 m³ ciascuno, 238,87 m³ in tutto. Gli altri otto non hanno quantità, quindi una semplice somma non li conterebbe."],
+    airvol: ["Quanta aria c’è in una sala riunioni", "Superficie del pavimento per altezza netta: 35,57 m² × 3,35 m = 119,14 m³ d’aria in una sala di un vero modello IFC di uffici."],
+    solar: ["L’ombra di un edificio a giugno e a dicembre", "L’ombra di un edificio per uffici alto 14,6 m ad Aquisgrana a mezzogiorno solare, su terreno piano: 7,5 m il 21 giugno e 51,6 m il 21 dicembre. Ogni riquadro misura 10 m."],
+    clear: ["Altezza netta e altezza di interpiano in una sezione", "Con la facciata aperta si leggono due altezze tra gli stessi solai: 3,35 m netti e 3,55 m da pavimento a pavimento. La differenza è il solaio di 0,20 m."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edificio per uffici con i piani separati; mancano i muri del piano 01 e un’etichetta dice IfcWall", "I 21 muri di un piano si sono persi nell’esportazione. Senza un conteggio per classe è facile non accorgersene."],
@@ -36,6 +40,8 @@ registerSceneCopy('it', {
     'ifc-dxf-drawing-aligned-two-points': ["Pianta del piano terra su un foglio bianco sopra il piano aperto, uniti da due punti verdi", "Clicca due angoli sulla tavola e gli stessi due sul modello. Da lì si ricavano posizione, rotazione e scala."],
     'ifc-vs-glb-window-data': ["La stessa finestra due volte: una mesh GLB grigia e una finestra IFC con le etichette IfcWindow e 1.75 × 1.30 m", "Entrambe funzionano in una scheda prodotto. Solo l’IFC dice al software dell’architetto che è una finestra e quanto misura."],
     'ifc-fragments-convert-once': ["Un edificio IFC a sinistra unito da tre linee a tre copie verdi leggere con l’etichetta .frag", "Il passaggio lento, leggere l’IFC, avviene una volta sola. Le visite successive caricano il file Fragments già convertito."],
+    'ifc-slabs-missing-net-volume': ["Solai estratti da un edificio per uffici: tre in verde con l’etichetta 79,62 m³, gli altri in rosso con NetVolume —", "I solai verdi hanno il volume netto nel file. Quelli rossi no: misurali a mano o esporta di nuovo con le quantità di base."],
+    'ifc-room-floor-area-times-height': ["Piano terra di un edificio per uffici con una sala riunioni in verde e le etichette 35,57 m² e 3,35 m", "I due numeri che servono per un volume: la superficie del pavimento e un’altezza che scegli tu."],
   },
   ads: {
     'ad-health': ["Health Score: cosa correggere per primo", "Un voto per la salute del modello e le regole dietro."],
