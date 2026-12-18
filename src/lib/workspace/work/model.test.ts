@@ -104,6 +104,18 @@ describe('finding tasks', () => {
     expect(run('is:open roof')).toEqual([])
   })
 
+  it('filters by a word of the project name, or by having none', () => {
+    let [items] = createWork([], { title: 'Plans', author: 'lm', projectId: 'p1' }, T)
+    ;[items] = createWork(items, { title: 'Visit', author: 'lm', links: [{ type: 'project', id: 'p2', label: 'School' }] }, T)
+    ;[items] = createWork(items, { title: 'Loose', author: 'lm' }, T)
+    const projects = [{ id: 'p1', name: 'Biblioteca municipal' }, { id: 'p2', name: 'Escuela Sant Andreu' }]
+    const run = (q: string) => runQuery(items, parseQuery(q), { me: 'pv', today: '2026-12-16', people: PEOPLE, projects }).map((i) => i.title)
+    expect(run('project:munic')).toEqual(['Plans'])
+    expect(run('project:andreu')).toEqual(['Visit'])
+    expect(run('project:none')).toEqual(['Loose'])
+    expect(run('project:hospital')).toEqual([])
+  })
+
   it('suggests the person whose job it is', () => {
     expect(suggestAssignees([], PEOPLE, { text: 'MEP ducts clash', labels: ['mep'] })[0].id).toBe('pv')
   })

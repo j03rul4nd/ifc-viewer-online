@@ -176,6 +176,8 @@ export interface WorkQuery {
   author?: string
   label?: string
   review?: 'needed' | 'approved' | 'changes'
+  /** A word of the project's name, or none. */
+  project?: string
   text: string
 }
 
@@ -183,7 +185,7 @@ export function parseQuery(q: string): WorkQuery {
   const out: WorkQuery = { text: '' }
   const rest: string[] = []
   for (const tok of q.trim().split(/\s+/).filter(Boolean)) {
-    const m = /^(is|assignee|author|label|review):(.+)$/i.exec(tok)
+    const m = /^(is|assignee|author|label|review|project):(.+)$/i.exec(tok)
     if (!m) { rest.push(tok); continue }
     const v = m[2].toLowerCase().replace(/^@/, '')
     switch (m[1].toLowerCase()) {
@@ -192,6 +194,7 @@ export function parseQuery(q: string): WorkQuery {
       case 'author': out.author = v; break
       case 'label': out.label = cleanLabel(v); break
       case 'review': if (['needed', 'approved', 'changes'].includes(v)) out.review = v as WorkQuery['review']; break
+      case 'project': out.project = v; break
     }
   }
   out.text = rest.join(' ')
@@ -201,7 +204,12 @@ export function parseQuery(q: string): WorkQuery {
 const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const isPerson = (p: Person | undefined, v: string) => !!p && (p.id === v || fold(p.name).split(' ').some((w) => w.startsWith(fold(v))))
 
-export function runQuery(items: WorkItem[], q: WorkQuery, ctx: { me: string; today: string; people: Person[] }): WorkItem[] {
+export function runQuery(items: WorkItem[], q: WorkQuery, ctx: { me: string; today: string; people: Person[]; projects?: ReadonlyArray<{ id: string; name: string }> }): WorkItem[] {
+  const inProject = (i: WorkItem): boolean => {
+    const ids = [i.projectId, ...i.links.filter((l) => l.type === 'project').map((l) => l.id)].filter(Boolean)
+    if (q.project === 'none') return !ids.length
+    return ids.some((id) => fold(ctx.projects?.find((p) => p.id === id)?.name ?? '').split(/\s+/).some((w) => w.startsWith(fold(q.project!))))
+  }
   const who = (id: string, v: string) => (v === 'me' ? id === ctx.me : isPerson(ctx.people.find((p) => p.id === id), v))
   const text = fold(q.text)
   return items.filter((i) => {
@@ -212,6 +220,7 @@ export function runQuery(items: WorkItem[], q: WorkQuery, ctx: { me: string; tod
     if (q.assignee === 'none' ? i.assignees.length > 0 : q.assignee ? !i.assignees.some((a) => who(a, q.assignee!)) : false) return false
     if (q.author && !who(i.author, q.author)) return false
     if (q.label && !i.labels.includes(q.label)) return false
+    if (q.project && !inProject(i)) return false
     if (q.review === 'needed' && !i.reviewers.some((r) => r.state === 'pending')) return false
     if (q.review === 'approved' && decision(i) !== 'approved') return false
     if (q.review === 'changes' && decision(i) !== 'changes') return false

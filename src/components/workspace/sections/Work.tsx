@@ -56,7 +56,7 @@ export default function Work({ data, actions }: SectionProps) {
   }, [])
   const setLayout = (b: boolean) => { setBoard(b); try { localStorage.setItem(VIEW_KEY, b ? 'board' : 'list') } catch { /* private mode */ } }
 
-  const rows = useMemo(() => runQuery(work.items, parseQuery(q), work).sort(byUrgency(work.today)), [work, q])
+  const rows = useMemo(() => runQuery(work.items, parseQuery(q), { ...work, projects }).sort(byUrgency(work.today)), [work, q, projects])
   const late = work.items.filter((i) => isLate(i, work.today)).length
   const presets = [
     { label: tx('Open tasks'), q: 'is:open', n: work.items.filter(isOpen).length },
@@ -119,7 +119,7 @@ export default function Work({ data, actions }: SectionProps) {
       </div>
       {sel.length > 0 && <Bulk sel={sel} work={work} clear={() => setSel([])} />}
       <div className="mt-3" data-tour="work-list">
-        {board ? <Board rows={toApprove ? list : runQuery(work.items, { ...parseQuery(q), is: parseQuery(q).is === 'open' ? undefined : parseQuery(q).is }, work).sort(byUrgency(work.today))} work={work} /> : list.length === 0 ? (
+        {board ? <Board rows={toApprove ? list : runQuery(work.items, { ...parseQuery(q), is: parseQuery(q).is === 'open' ? undefined : parseQuery(q).is }, { ...work, projects }).sort(byUrgency(work.today))} work={work} /> : list.length === 0 ? (
           <p className="border-y border-[var(--border)] py-10 text-[13.5px] text-[var(--text-dim)]">{toApprove ? tx('Nobody is waiting for your approval.') : work.items.length ? tx('No task matches. Change the filter or write a new one above.') : tx('Write the first task above. It can name a person, a label and a day in the same line.')}</p>
         ) : (
           <ul className="border-y border-[var(--border)] divide-y divide-[var(--border)]">
