@@ -120,7 +120,7 @@ export default function Work({ data, actions }: SectionProps) {
             className={`h-[40px] sm:h-[32px] px-2.5 rounded-[8px] text-[13px] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${on ? 'bg-[var(--surface-2)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{p.label}{p.n > 0 && <span className={`ml-1.5 tabular-nums ${'warn' in p && p.warn ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{p.n}</span>}</button>) })}
         <label className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[220px] sm:max-w-[360px] sm:ml-auto">
           <Search aria-hidden size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-faint)]" />
-          <input ref={find} value={toApprove ? '' : q} onFocus={() => setToApprove(false)} onChange={(e) => { setToApprove(false); setQ(e.target.value); setAt(-1) }} aria-label={tx('Filter tasks')} placeholder="is:open assignee:@me label:mep" spellCheck={false} className={`${inputClass} !pl-8`} />
+          <input ref={find} value={toApprove ? '' : q} onFocus={() => setToApprove(false)} onChange={(e) => { setToApprove(false); setQ(e.target.value); setAt(-1) }} aria-label={tx('Filter tasks')} placeholder="is:late assignee:@me project:obra label:mep" spellCheck={false} className={`${inputClass} !pl-8`} />
         </label>
       </div>
       {sel.length > 0 && <Bulk sel={sel} work={work} clear={() => setSel([])} />}
