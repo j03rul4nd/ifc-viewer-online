@@ -301,6 +301,7 @@ Its tasks are not deleted: they stay in Tasks, without a project.|Sus tareas no 
 Properties included: {{n}}. The next delivery will say which ones are filled in.|Propiedades incluidas: {{n}}. La próxima entrega dirá cuáles están rellenadas.|Propietats incloses: {{n}}. El proper lliurament dirà quines estan emplenades.|Propriétés incluses : {{n}}. La prochaine livraison dira lesquelles sont renseignées.|Enthaltene Eigenschaften: {{n}}. Die nächste Lieferung zeigt, welche ausgefüllt sind.|Proprietà incluse: {{n}}. La prossima consegna dirà quali sono compilate.|Propriedades incluídas: {{n}}. A próxima entrega dirá quais estão preenchidas.|含まれるプロパティ：{{n}}。次の納品で、どれが入力されたか分かります。|包含属性：{{n}}。下一次交付会显示哪些已填写。|คุณสมบัติที่รวม: {{n}} การส่งมอบครั้งถัดไปจะบอกว่ากรอกแล้วรายการใด
 Description|Descripción|Descripció|Description|Beschreibung|Descrizione|Descrição|説明|描述|คำอธิบาย
 Due today|Vence hoy|Venç avui|À faire aujourd'hui|Heute fällig|Scade oggi|Vence hoje|今日が期限|今天到期|ครบกำหนดวันนี้
+Issues due today: {{n}}|Incidencias que vencen hoy: {{n}}|Incidències que vencen avui: {{n}}|Problèmes à traiter aujourd'hui : {{n}}|Heute fällige Issues: {{n}}|Problemi in scadenza oggi: {{n}}|Ocorrências que vencem hoje: {{n}}|今日が期限の課題：{{n}}|今天到期的问题：{{n}}|ประเด็นที่ครบกำหนดวันนี้: {{n}}
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 

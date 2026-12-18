@@ -22,9 +22,11 @@ export function useIssueAlerts(): Array<{ id: string; title: string; why: string
     const back = issues.filter((i) => !isOpen(i) && checks.get(i.guid)?.state === 'still')
     // One that is fixed is not late, it only has to be closed.
     const late = issues.filter((i) => isOverdue(i, today) && !fixed.includes(i)).sort((a, b) => Number(b.assignee.toLowerCase() === me) - Number(a.assignee.toLowerCase() === me) || byUrgency(today)(a, b))
+    const due = issues.filter((i) => isOpen(i) && i.due === today && !fixed.includes(i)).sort((a, b) => Number(b.assignee.toLowerCase() === me) - Number(a.assignee.toLowerCase() === me) || byUrgency(today)(a, b))
     const line = (id: string, title: string, l: Issue[]) => (l.length ? [{ id, title, why: titles(l), to: l.length === 1 ? `issues/${l[0].n}` : 'issues' }] : [])
     return [
       ...line('issues-late', j('Overdue issues: {{n}}', { n: late.length }), late),
+      ...line('issues-today', j('Issues due today: {{n}}', { n: due.length }), due),
       ...line('issues-back', j('Marked as done but still failing in the newest delivery: {{n}}', { n: back.length }), back),
       ...line('issues-fixed', j('Open issues already fixed in the newest delivery: {{n}}', { n: fixed.length }), fixed),
       ...(backupDue(last, [...projects, ...issues]) ? [{ id: 'backup', title: j('Back up your projects and issues'), why: `${j('They are only in this browser.')} ${last ? j('Last backup: {{date}}.', { date: new Date(last).toLocaleDateString(wsLocale()) }) : j('No backup yet.')}`, to: 'projects' }] : []),
