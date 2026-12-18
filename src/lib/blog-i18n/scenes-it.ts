@@ -20,6 +20,7 @@ registerSceneCopy('it', {
     clear: ["Altezza netta e altezza di interpiano in una sezione", "Con la facciata aperta si leggono due altezze tra gli stessi solai: 3,35 m netti e 3,55 m da pavimento a pavimento. La differenza è il solaio di 0,20 m."],
     lod: ["CityGML da LOD0 a LOD3 su un edificio per uffici, poi il BIM", "Un vero edificio per uffici a ogni livello CityGML: l’impronta (LOD0), un blocco estruso a una sola altezza (LOD1), superfici di tetto e pareti (LOD2), poi aperture e facciata (LOD3). Il BIM va oltre e dà a ogni elemento il proprio livello."],
     cobie: ["I fogli COBie letti da un modello IFC di uffici", "Da un vero modello di uffici: una Facility, quattro Floor, 48 Space e 360 Component (porte, finestre e scrivanie). Nessuno ha produttore né numero di serie, i primi campi che chiede chi gestisce l’edificio."],
+    classify: ["I codici di classificazione di un modello di uffici, per sistema", "Un vero modello di uffici usa tre sistemi: CCI Construction per muri, solai e scale, ETIM per porte, finestre e scrivanie, e DIN 276+x per le facciate continue. Solo 52 elementi portano il codice da sé; gli altri 485 lo ricevono tramite il loro tipo."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edificio per uffici con i piani separati; mancano i muri del piano 01 e un’etichetta dice IfcWall", "I 21 muri di un piano si sono persi nell’esportazione. Senza un conteggio per classe è facile non accorgersene."],
