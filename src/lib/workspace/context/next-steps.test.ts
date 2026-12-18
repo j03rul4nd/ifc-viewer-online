@@ -48,6 +48,15 @@ describe('what comes next', () => {
     expect(nextSteps(ctx({ work, dismissed: loadDismissed(s), today: '2026-12-17' })).map((x) => x.name)).toEqual(['Mine today'])
   })
 
+  it('shows one late task and says how many more are late', () => {
+    let work = createWork([], { title: 'A', author: 'lm', due: '2026-12-01' }, T)[0]
+    work = createWork(work, { title: 'B', author: 'lm', due: '2026-12-02' }, T)[0]
+    work = createWork(work, { title: 'C', author: 'lm', assignees: ['lm'], due: '2026-12-03' }, T)[0]
+    expect(nextSteps(ctx({ work }))).toMatchObject([{ kind: 'late', more: 2 }])
+    const s = mem(); dismiss(nextSteps(ctx({ work }))[0], s)
+    expect(nextSteps(ctx({ work, dismissed: loadDismissed(s) }))).toMatchObject([{ kind: 'late', more: 1 }])
+  })
+
   it('an idea waved away twice stops coming, waiting work does not', () => {
     const s = mem()
     dismiss({ id: 'unassigned:1', kind: 'unassigned' }, s); dismiss({ id: 'unassigned:1.2', kind: 'unassigned' }, s)

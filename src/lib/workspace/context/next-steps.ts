@@ -21,6 +21,8 @@ export interface NextStep {
   name: string
   other?: string
   count?: number
+  /** How many more of the same kind wait behind this one. */
+  more?: number
   workN?: number
   /** When nobody has it: the day it was due. */
   due?: string
@@ -90,9 +92,10 @@ export function nextSteps(c: StepContext, limit = 3): NextStep[] {
 
   const total = Object.values(c.visits ?? {}).reduce((a, b) => a + b, 0) || 1
   const seen = new Set<StepKind>()
-  return out
-    .filter((s) => (c.dismissed?.[s.id] ?? 0) < 1 && (c.dismissed?.[`kind:${s.kind}`] ?? 0) < 2)
-    .map((s) => ({ ...s, score: s.score + 20 * ((c.visits?.[SECTION[s.kind] ?? 'work'] ?? 0) / total) }))
+  const live = out.filter((s) => (c.dismissed?.[s.id] ?? 0) < 1 && (c.dismissed?.[`kind:${s.kind}`] ?? 0) < 2)
+  const others = (k: StepKind) => live.filter((x) => x.kind === k).length - 1
+  return live
+    .map((s) => ({ ...s, ...(others(s.kind) > 0 ? { more: others(s.kind) } : {}), score: s.score + 20 * ((c.visits?.[SECTION[s.kind] ?? 'work'] ?? 0) / total) }))
     .sort((a, b) => b.score - a.score)
     // One of each kind first: three overdue tasks say less than three different things.
     .filter((s) => (seen.has(s.kind) ? false : (seen.add(s.kind), true)))

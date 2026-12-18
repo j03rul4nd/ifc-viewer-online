@@ -23,6 +23,9 @@ import { useWork } from './work/useWork'
 import { showsSamples } from './sample-data'
 import { useIssueAlerts } from './sections/issues/useIssueAlerts'
 
+/** Waiting work of the same kind shows once, saying how much more there is. */
+const withMore = (w: ReturnType<typeof words>, s: NextStep, j: Jt) => (s.more && ['review', 'late', 'today', 'fix'].includes(s.kind) ? { ...w, why: `${w.why} · ${j('And {{n}} more', { n: s.more })}` } : w)
+
 function words(tx: Tx, j: Jt, s: NextStep): { title: string; why: string; action: string } {
   const { name, other = '', count = 0 } = s
   switch (s.kind) {
@@ -78,7 +81,7 @@ export default function NextSteps({ data, actions, account = [], quiet = false }
     ...urgent.map((a, i) => ({ id: `u${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
     ...late.map((i) => ({ id: `c${i.list}${i.id}`, title: i.text, why: tx('Overdue: {{date}}', { date: i.due ? dayText(i.due) : '' }), action: tx('Open'), run: () => openWorkspace('workflows/checklists') })),
     ...alerts.map((a) => ({ ...a, action: tx('Open'), run: () => openWorkspace(a.to) })),
-    ...steps.map((x) => ({ id: x.id, ...words(tx, j, x), run: () => run(x), drop: () => setGone(dismiss(x)) })),
+    ...steps.map((x) => ({ id: x.id, ...withMore(words(tx, j, x), x, j), run: () => run(x), drop: () => setGone(dismiss(x)) })),
     ...rest.map((a, i) => ({ id: `r${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
   ].slice(0, MAX)
   if (quiet && lines.length === 0) return null
