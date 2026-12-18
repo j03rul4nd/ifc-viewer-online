@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17",
+  "generated": "2026-12-18",
   "note": "Built by npm run video (scripts/video). Do not edit by hand.",
   "videos": [
     {
@@ -358,9 +358,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16878554,
+      "bytes": 17028825,
       "src": "/media/launch/ca/film-wukang.mp4",
       "poster": "/media/launch/ca/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "L’edifici Wukang, planta a planta",
+      "lang": "ca",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14146149,
+      "src": "/media/launch/ca/film-wukang-vertical.mp4",
+      "poster": "/media/launch/ca/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
@@ -937,9 +950,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16900192,
+      "bytes": 17033975,
       "src": "/media/launch/de/film-wukang.mp4",
       "poster": "/media/launch/de/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, Geschoss für Geschoss",
+      "lang": "de",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14197405,
+      "src": "/media/launch/de/film-wukang-vertical.mp4",
+      "poster": "/media/launch/de/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
@@ -1607,9 +1633,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16893763,
+      "bytes": 17034478,
       "src": "/media/launch/en/film-wukang.mp4",
       "poster": "/media/launch/en/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, floor by floor",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14149485,
+      "src": "/media/launch/en/film-wukang-vertical.mp4",
+      "poster": "/media/launch/en/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
@@ -2307,9 +2346,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16884905,
+      "bytes": 17007024,
       "src": "/media/launch/es/film-wukang.mp4",
       "poster": "/media/launch/es/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "El edificio Wukang, planta a planta",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14127353,
+      "src": "/media/launch/es/film-wukang-vertical.mp4",
+      "poster": "/media/launch/es/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
@@ -2916,9 +2968,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16923478,
+      "bytes": 17024646,
       "src": "/media/launch/fr/film-wukang.mp4",
       "poster": "/media/launch/fr/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, étage par étage",
+      "lang": "fr",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14147780,
+      "src": "/media/launch/fr/film-wukang-vertical.mp4",
+      "poster": "/media/launch/fr/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
@@ -3495,9 +3560,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16905302,
+      "bytes": 17042705,
       "src": "/media/launch/it/film-wukang.mp4",
       "poster": "/media/launch/it/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, piano per piano",
+      "lang": "it",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14171500,
+      "src": "/media/launch/it/film-wukang-vertical.mp4",
+      "poster": "/media/launch/it/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
@@ -4074,9 +4152,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16906505,
+      "bytes": 17026203,
       "src": "/media/launch/ja/film-wukang.mp4",
       "poster": "/media/launch/ja/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "武康大楼を階ごとに",
+      "lang": "ja",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14173629,
+      "src": "/media/launch/ja/film-wukang-vertical.mp4",
+      "poster": "/media/launch/ja/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
@@ -4653,9 +4744,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16853577,
+      "bytes": 16980750,
       "src": "/media/launch/pt/film-wukang.mp4",
       "poster": "/media/launch/pt/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "Wukang Mansion, piso a piso",
+      "lang": "pt",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14111172,
+      "src": "/media/launch/pt/film-wukang-vertical.mp4",
+      "poster": "/media/launch/pt/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
@@ -5232,9 +5336,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16840812,
+      "bytes": 16963028,
       "src": "/media/launch/th/film-wukang.mp4",
       "poster": "/media/launch/th/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "อาคารอู่คัง ทีละชั้น",
+      "lang": "th",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14088648,
+      "src": "/media/launch/th/film-wukang-vertical.mp4",
+      "poster": "/media/launch/th/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
@@ -5811,9 +5928,22 @@
       "width": 1920,
       "height": 1080,
       "duration": 30,
-      "bytes": 16900891,
+      "bytes": 17029350,
       "src": "/media/launch/zh/film-wukang.mp4",
       "poster": "/media/launch/zh/film-wukang.jpg"
+    },
+    {
+      "id": "film-wukang",
+      "kind": "film",
+      "title": "武康大楼，逐层展开",
+      "lang": "zh",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 30,
+      "bytes": 14162431,
+      "src": "/media/launch/zh/film-wukang-vertical.mp4",
+      "poster": "/media/launch/zh/film-wukang-vertical.jpg"
     },
     {
       "id": "gate",
