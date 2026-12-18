@@ -25,7 +25,7 @@ import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace
 import FollowUpSettings from './FollowUpSettings'
 import ProjectForm, { blankForm, checkName, minOf, type FormState } from './ProjectForm'
 import { useIssues } from '../../../../lib/workspace/issues/store'
-import { isOpen } from '../../../../lib/workspace/issues/model'
+import { isOpen, isOverdue } from '../../../../lib/workspace/issues/model'
 import { issueUrl } from '../issues/shared'
 import { useJ } from './strings'
 import ProjectTasks, { tasksOf } from './ProjectTasks'
@@ -65,6 +65,11 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
   const [old, setOld] = useState(false)
   const archived = projects.filter((p) => p.archived).length
   const work = useWork({ sample: false })
+  const issues = useIssues() ?? []
+  const open = (id: string) => { const l = issues.filter((i) => i.projectId === id && isOpen(i)); return { open: l.length, late: l.filter((i) => isOverdue(i, work.today)).length } }
+  const count = (t: { open: number; late: number }) => (t.open
+    ? <span className="tabular-nums">{fmtInt(t.open)}{t.late > 0 && <span className="text-[12px] text-[var(--danger)]"> · {j('Late: {{n}}', { n: t.late })}</span>}</span>
+    : <span className="text-[var(--text-faint)]">—</span>)
   const tasks = (id: string) => { const l = tasksOf(work.items, id).filter(openTask); return { open: l.length, late: l.filter((i) => isLate(i, work.today)).length } }
   const showOld = old && archived > 0
   const rows = useMemo(() => {
@@ -91,7 +96,8 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
               { key: 'client', header: tx('Client'), desktopOnly: true, cell: (p) => <span className="text-[var(--text-dim)]">{p.client || '—'}</span> },
               { key: 'latest', header: tx('Latest'), cell: (p) => { const l = latest(p); return l ? <><span className="font-semibold tabular-nums" style={{ color: scoreColor(l.score) }}>{l.score}</span> <span className="text-[12px] text-[var(--text-faint)]">{l.label}</span>{verdict(p, l) === 'below' && <span className="block text-[12px] text-[var(--danger)]">{j('Does not meet the requirements')}</span>}</> : <span className="text-[var(--text-faint)]">—</span> } },
               { key: 'change', header: j('Difference'), cell: (p) => { const l = latest(p), b = l && previous(p, l.id); const n = l && b ? l.score - b.score : null; return <span className="tabular-nums" style={{ color: n !== null && n < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{n === null ? '—' : signed(n)}</span> } },
-              { key: 'tasks', header: tx('Tasks'), hideOnPhone: true, cell: (p) => { const t = tasks(p.id); return t.open ? <span className="tabular-nums">{fmtInt(t.open)}{t.late > 0 && <span className="text-[12px] text-[var(--danger)]"> · {j('Late: {{n}}', { n: t.late })}</span>}</span> : <span className="text-[var(--text-faint)]">—</span> } },
+              { key: 'issues', header: tx('Issues'), hideOnPhone: true, cell: (p) => count(open(p.id)) },
+              { key: 'tasks', header: tx('Tasks'), hideOnPhone: true, cell: (p) => count(tasks(p.id)) },
               { key: 'history', header: tx('History'), hideOnPhone: true, cell: (p) => (p.deliveries.length > 1 ? <Sparkline values={p.deliveries.map((d) => d.score)} /> : null) },
             ]} />
         </div>
