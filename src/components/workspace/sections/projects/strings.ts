@@ -307,6 +307,7 @@ The newest version has more problems than the one before.|La última versión ti
 Overdue|Vencidas|Vençudes|En retard|Überfällig|Scadute|Atrasadas|期限切れ|逾期|เกินกำหนด
 And {{n}} more|Y {{n}} más|I {{n}} més|Et {{n}} de plus|Und {{n}} weitere|E altri {{n}}|E mais {{n}}|ほか {{n}} 件|还有 {{n}} 项|และอีก {{n}} รายการ
 Overdue tasks: {{n}}|Tareas vencidas: {{n}}|Tasques vençudes: {{n}}|Tâches en retard : {{n}}|Überfällige Aufgaben: {{n}}|Attività scadute: {{n}}|Tarefas atrasadas: {{n}}|期限切れのタスク：{{n}}|逾期任务：{{n}}|งานที่เกินกำหนด: {{n}}
+Done, not shown here: {{n}}|Hechas que no salen aquí: {{n}}|Fetes que no surten aquí: {{n}}|Terminées non affichées ici : {{n}}|Erledigt, hier nicht gezeigt: {{n}}|Fatte, non mostrate qui: {{n}}|Concluídas, não mostradas aqui: {{n}}|完了（ここに非表示）：{{n}}|已完成，此处未显示：{{n}}|เสร็จแล้ว ไม่แสดงที่นี่: {{n}}
 Optional|Opcional|Opcional|Facultatif|Optional|Facoltativo|Opcional|任意|可选|ไม่บังคับ
 `
 

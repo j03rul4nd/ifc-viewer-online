@@ -19,7 +19,8 @@ export default function ProjectTasks({ work, projectId, closed }: { work: Work; 
   const tx = useTx(), j = useJ()
   const mine = tasksOf(work.items, projectId)
   const open = mine.filter(isOpen).sort((a, b) => (a.due ?? '9').localeCompare(b.due ?? '9') || b.n - a.n)
-  const done = mine.filter((i) => !isOpen(i)).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, DONE_SHOWN)
+  const allDone = mine.filter((i) => !isOpen(i)).sort((a, b) => b.updated.localeCompare(a.updated))
+  const done = allDone.slice(0, DONE_SHOWN), hiddenDone = allDone.length - done.length
   return (
     <div data-testid="project-tasks">
       {!closed && <div className="mb-4"><QuickAdd work={work} projectId={projectId} /></div>}
@@ -40,7 +41,7 @@ export default function ProjectTasks({ work, projectId, closed }: { work: Work; 
           </ul>
         </Panel>
       )}
-      {mine.length > 0 && <div className="mt-3"><Quiet onClick={() => openWorkspace('work')}>{j('All tasks')}</Quiet></div>}
+      {mine.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-3"><Quiet onClick={() => openWorkspace('work')}>{j('All tasks')}</Quiet>{hiddenDone > 0 && <span className="text-[12.5px] text-[var(--text-dim)]">{j('Done, not shown here: {{n}}', { n: hiddenDone })}</span>}</div>}
     </div>
   )
 }
