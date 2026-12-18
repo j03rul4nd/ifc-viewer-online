@@ -22,6 +22,7 @@ registerSceneCopy('pt', {
     cobie: ["As folhas COBie lidas de um modelo IFC de escritórios", "De um modelo de escritórios real: uma Facility, quatro Floor, 48 Space e 360 Component (portas, janelas e mesas). Nenhum tem fabricante nem número de série, os primeiros campos que a equipa de manutenção pede."],
     classify: ["Os códigos de classificação de um modelo de escritórios, por sistema", "Um modelo de escritórios real usa três sistemas: CCI Construction para paredes, lajes e escadas, ETIM para portas, janelas e mesas, e DIN 276+x para as fachadas-cortina. Só 52 elementos têm o código neles próprios; os outros 485 recebem-no através do tipo."],
     formats: ["Um edifício em IFC, CityGML e 3D Tiles", "O mesmo edifício de escritórios de três formas: elementos IFC, cada um com o seu tipo; um bloco CityGML com telhado e paredes como superfícies com significado; e 3D Tiles, cortado em tiles que carregam primeiro em grosseiro e ganham detalhe de perto."],
+    naming: ["Um nome de arquivo ISO 19650 lido como dado", "Um nome livre como Model_final_v3_JB_NEW.ifc não diz nada. TWR-ARQ-Z1-03-M3-A-0001.ifc tem sete campos, e o de nível, 03, aponta para um pavimento do edifício. Status e revisão ficam fora do nome."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edifício de escritórios com os pavimentos separados; faltam as paredes do pavimento 01 e uma etiqueta diz IfcWall", "As 21 paredes de um pavimento se perderam na exportação. Sem contar por classe, é fácil não perceber."],

@@ -22,6 +22,7 @@ registerSceneCopy('it', {
     cobie: ["I fogli COBie letti da un modello IFC di uffici", "Da un vero modello di uffici: una Facility, quattro Floor, 48 Space e 360 Component (porte, finestre e scrivanie). Nessuno ha produttore né numero di serie, i primi campi che chiede chi gestisce l’edificio."],
     classify: ["I codici di classificazione di un modello di uffici, per sistema", "Un vero modello di uffici usa tre sistemi: CCI Construction per muri, solai e scale, ETIM per porte, finestre e scrivanie, e DIN 276+x per le facciate continue. Solo 52 elementi portano il codice da sé; gli altri 485 lo ricevono tramite il loro tipo."],
     formats: ["Un edificio in IFC, CityGML e 3D Tiles", "Lo stesso edificio per uffici in tre modi: elementi IFC, ognuno con il suo tipo; un blocco CityGML con tetto e pareti come superfici con un significato; e 3D Tiles, tagliato in tile che si caricano prima grossolani e diventano più fini da vicino."],
+    naming: ["Un nome file ISO 19650 letto come dato", "Un nome libero come Model_final_v3_JB_NEW.ifc non dice nulla. TWR-ARQ-Z1-03-M3-A-0001.ifc ha sette campi, e quello del livello, 03, indica un piano preciso dell’edificio. Stato e revisione restano fuori dal nome."],
   },
   stills: {
     'ifc-export-missing-walls': ["Edificio per uffici con i piani separati; mancano i muri del piano 01 e un’etichetta dice IfcWall", "I 21 muri di un piano si sono persi nell’esportazione. Senza un conteggio per classe è facile non accorgersene."],

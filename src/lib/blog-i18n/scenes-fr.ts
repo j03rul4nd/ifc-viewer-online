@@ -22,6 +22,7 @@ registerSceneCopy('fr', {
     cobie: ["Les feuilles COBie lues dans une maquette IFC de bureaux", "D’une vraie maquette de bureaux : une Facility, quatre Floor, 48 Space et 360 Component (portes, fenêtres et bureaux). Aucun n’a de fabricant ni de numéro de série, les premiers champs que demande l’exploitation."],
     classify: ["Les codes de classification d’une maquette de bureaux, par système", "Une vraie maquette de bureaux utilise trois systèmes : CCI Construction pour les murs, dalles et escaliers, ETIM pour les portes, fenêtres et bureaux, et DIN 276+x pour les murs-rideaux. Seuls 52 éléments portent leur code eux-mêmes ; les 485 autres le reçoivent via leur type."],
     formats: ["Un bâtiment en IFC, CityGML et 3D Tiles", "Le même immeuble de bureaux de trois façons : des éléments IFC, chacun avec son type ; un bloc CityGML dont le toit et les murs sont des surfaces qui ont un sens ; et 3D Tiles, découpé en tuiles qui chargent d’abord en grossier puis s’affinent de près."],
+    naming: ["Un nom de fichier ISO 19650 lu comme une donnée", "Un nom libre comme Model_final_v3_JB_NEW.ifc ne dit rien. TWR-ARQ-Z1-03-M3-A-0001.ifc a sept champs, et le champ de niveau, 03, désigne un étage précis du bâtiment. Le statut et la révision restent hors du nom."],
   },
   stills: {
     'ifc-export-missing-walls': ["Immeuble de bureaux aux étages séparés ; les murs de l’étage 01 ont disparu et une étiquette indique IfcWall", "Les 21 murs d’un étage n’ont pas survécu à l’export. Sans comptage par classe, on passe facilement à côté."],
