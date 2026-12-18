@@ -265,10 +265,14 @@ function explicitDate(tok: string, now: Date): string | undefined {
   return localDay(dt)
 }
 
+/** Words that only lead in to a date at the end of a line, in the ten languages. */
+const LEAD_IN = new Set(['on', 'by', 'until', 'before', 'due', 'el', 'del', 'para', 'hasta', 'antes', 'le', 'du', 'pour', 'avant', 'jusqu\'au', 'am', 'bis', 'zum', 'vor', 'il', 'entro', 'prima', 'no', 'na', 'ate', 'fins', 'abans'])
+
 export function parseQuick(line: string, people: Person[], locale = 'en', now = new Date()): Quick {
   const out: Quick = { title: '', assignees: [], labels: [], priority: 'normal' }
   const words = dateWords(locale, now)
   const keep: string[] = []
+  let byWord = false
   const toks = line.trim().split(/\s+/).filter(Boolean)
   toks.forEach((tok, i) => {
     if (/^@.{2,}/.test(tok)) {
@@ -282,9 +286,11 @@ export function parseQuick(line: string, people: Person[], locale = 'en', now = 
     // A date word counts only at the end of what is said: "Friday meeting notes" keeps its Friday.
     const rest = toks.slice(i + 1).every((t) => /^[@#!]/.test(t))
     const w = rest ? words.get(fold(tok)) : undefined
-    if (w && keep.length) { out.due = w; return }
+    if (w && keep.length) { out.due = w; byWord = true; return }
     keep.push(tok)
   })
+  // "before the meeting on friday": the date takes its little word with it.
+  if (byWord && keep.length > 1 && LEAD_IN.has(fold(keep[keep.length - 1]))) keep.pop()
   out.title = keep.join(' ')
   return out
 }

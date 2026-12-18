@@ -74,6 +74,14 @@ describe('writing a task in one line', () => {
   it('understands the day in Spanish', () => {
     expect(parseQuick('Revisar los conductos @pau mañana', PEOPLE, 'es', now).due).toBe('2026-12-17')
   })
+  it('takes the little word before a day at the end with the day', () => {
+    expect(parseQuick('Revisar la memoria antes de la reunión del jueves #mep', PEOPLE, 'es', now)).toMatchObject({ title: 'Revisar la memoria antes de la reunión', due: '2026-12-17', labels: ['mep'] })
+    expect(parseQuick('Send the minutes by friday', PEOPLE, 'en', now)).toMatchObject({ title: 'Send the minutes', due: '2026-12-18' })
+    expect(parseQuick('Pläne schicken am Freitag', PEOPLE, 'de', now)).toMatchObject({ title: 'Pläne schicken', due: '2026-12-18' })
+    // Only with a date word, only one word, and never the whole title.
+    expect(parseQuick('Send the minutes by 20/12', PEOPLE, 'en', now).title).toBe('Send the minutes by')
+    expect(parseQuick('Due friday', PEOPLE, 'en', now).title).toBe('Due')
+  })
   it('leaves an unknown name in the text instead of dropping it', () => {
     expect(parseQuick('Ask @nobody about the roof', PEOPLE, 'en', now)).toMatchObject({ assignees: [], title: expect.stringContaining('nobody') })
   })
