@@ -1543,6 +1543,20 @@
       "poster": "/media/launch/en/cde-client-updates.jpg"
     },
     {
+      "id": "cde-client-updates",
+      "kind": "explainer",
+      "page": "/blog/weekly-bim-client-update/",
+      "title": "Keep your client up to date without writing reports",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 42,
+      "bytes": 4304616,
+      "src": "/media/launch/en/cde-client-updates-vertical.mp4",
+      "poster": "/media/launch/en/cde-client-updates-vertical.jpg"
+    },
+    {
       "id": "cde-how-it-works",
       "kind": "explainer",
       "page": "/blog/iso-19650-cde-small-studio/",
@@ -1557,6 +1571,20 @@
       "poster": "/media/launch/en/cde-how-it-works.jpg"
     },
     {
+      "id": "cde-how-it-works",
+      "kind": "explainer",
+      "page": "/blog/iso-19650-cde-small-studio/",
+      "title": "How the CDE works, from upload to client",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 60.7,
+      "bytes": 6137202,
+      "src": "/media/launch/en/cde-how-it-works-vertical.mp4",
+      "poster": "/media/launch/en/cde-how-it-works-vertical.jpg"
+    },
+    {
       "id": "cde-supplier-reception",
       "kind": "explainer",
       "page": "/blog/supplier-ifc-upload-page-no-account/",
@@ -1569,6 +1597,20 @@
       "bytes": 3922606,
       "src": "/media/launch/en/cde-supplier-reception.mp4",
       "poster": "/media/launch/en/cde-supplier-reception.jpg"
+    },
+    {
+      "id": "cde-supplier-reception",
+      "kind": "explainer",
+      "page": "/blog/supplier-ifc-upload-page-no-account/",
+      "title": "Supplier models that arrive already checked",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 36.3,
+      "bytes": 3829977,
+      "src": "/media/launch/en/cde-supplier-reception-vertical.mp4",
+      "poster": "/media/launch/en/cde-supplier-reception-vertical.jpg"
     },
     {
       "id": "files",
@@ -2298,6 +2340,20 @@
       "poster": "/media/launch/es/cde-client-updates.jpg"
     },
     {
+      "id": "cde-client-updates",
+      "kind": "explainer",
+      "page": "/blog/weekly-bim-client-update/",
+      "title": "Tu cliente al día sin escribir informes",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 40.1,
+      "bytes": 4272403,
+      "src": "/media/launch/es/cde-client-updates-vertical.mp4",
+      "poster": "/media/launch/es/cde-client-updates-vertical.jpg"
+    },
+    {
       "id": "cde-how-it-works",
       "kind": "explainer",
       "page": "/blog/iso-19650-cde-small-studio/",
@@ -2312,6 +2368,20 @@
       "poster": "/media/launch/es/cde-how-it-works.jpg"
     },
     {
+      "id": "cde-how-it-works",
+      "kind": "explainer",
+      "page": "/blog/iso-19650-cde-small-studio/",
+      "title": "Cómo funciona el CDE, de la subida al cliente",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 61,
+      "bytes": 6426405,
+      "src": "/media/launch/es/cde-how-it-works-vertical.mp4",
+      "poster": "/media/launch/es/cde-how-it-works-vertical.jpg"
+    },
+    {
       "id": "cde-supplier-reception",
       "kind": "explainer",
       "page": "/blog/supplier-ifc-upload-page-no-account/",
@@ -2324,6 +2394,20 @@
       "bytes": 4157410,
       "src": "/media/launch/es/cde-supplier-reception.mp4",
       "poster": "/media/launch/es/cde-supplier-reception.jpg"
+    },
+    {
+      "id": "cde-supplier-reception",
+      "kind": "explainer",
+      "page": "/blog/supplier-ifc-upload-page-no-account/",
+      "title": "Modelos de proveedores que llegan ya comprobados",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 36.2,
+      "bytes": 3936194,
+      "src": "/media/launch/es/cde-supplier-reception-vertical.mp4",
+      "poster": "/media/launch/es/cde-supplier-reception-vertical.jpg"
     },
     {
       "id": "files",

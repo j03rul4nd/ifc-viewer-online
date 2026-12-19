@@ -17,7 +17,7 @@ export const CDE_CLIPS: Clip[] = [
   {
     id: 'cde-upload',
     url: '/workspace/files',
-    plan: 'team', orients: ['h'],
+    plan: 'team', orients: ['h', 'v'],
     ready: 'Hospital Comarcal',
     local: { ...quiet, ...CDE_FRESH },
     steps: [
@@ -34,7 +34,7 @@ export const CDE_CLIPS: Clip[] = [
   {
     id: 'cde-gate',
     url: '/workspace/quality',
-    plan: 'team', orients: ['h'],
+    plan: 'team', orients: ['h', 'v'],
     ready: 'HCA-NOR-ZZ-XX-M3-A-0001',
     local: quiet,
     steps: [
@@ -47,7 +47,7 @@ export const CDE_CLIPS: Clip[] = [
   {
     id: 'cde-tasks',
     url: '/workspace/work',
-    plan: 'team', orients: ['h'],
+    plan: 'team', orients: ['h', 'v'],
     ready: 'B-12',
     local: quiet,
     steps: [
@@ -60,7 +60,7 @@ export const CDE_CLIPS: Clip[] = [
   {
     id: 'cde-client',
     url: '/workspace/pages',
-    plan: 'team', orients: ['h'],
+    plan: 'team', orients: ['h', 'v'],
     ready: 'Hospital Comarcal',
     local: quiet,
     steps: [
@@ -73,24 +73,30 @@ export const CDE_CLIPS: Clip[] = [
     id: 'cde-reception',
     // Reception has its own catalogue (rx), so its controls are found by place, not by text.
     url: '/workspace/reception/inbox',
-    plan: 'team', orients: ['h'],
+    plan: 'team', orients: ['h', 'v'],
     ready: 'MDT-FAC-ZZ-XX-M3-X-01-S2-P03.ifc',
     local: quiet,
     steps: [
-      { do: 'click', target: { css: 'main [role="tab"]', nth: 5 }, say: 'link', hold: 1600 },
-      { do: 'click', target: { css: 'main button[aria-pressed]', nth: 1 }, say: 'fails', hold: 1800 },
-      { do: 'click', target: { css: 'main [role="tab"]', nth: 1 }, say: 'inbox', hold: 1200 },
-      { do: 'click', target: { css: 'main tr button', nth: 1 }, say: 'review', hold: 1200 },
-      { do: 'spot', target: { css: '[role="dialog"]', has: 'P03' }, say: 'before', ms: 2000 },
-      { do: 'press', keys: 'Escape', hold: 900 },
-      { do: 'click', target: { css: 'main [role="tab"]', nth: 2 }, say: 'suppliers', hold: 900 },
-      { do: 'spot', target: { css: 'main table' }, ms: 2000 },
+      { only: 'h', do: 'click', target: { css: 'main [role="tab"]', nth: 5 }, say: 'link', hold: 1600 },
+      { only: 'h', do: 'click', target: { css: 'main button[aria-pressed]', nth: 1 }, say: 'fails', hold: 1800 },
+      { only: 'h', do: 'click', target: { css: 'main [role="tab"]', nth: 1 }, say: 'inbox', hold: 1200 },
+      { only: 'h', do: 'click', target: { css: 'main tr button', nth: 1 }, say: 'review', hold: 1200 },
+      { only: 'h', do: 'spot', target: { css: '[role="dialog"]', has: 'P03' }, say: 'before', ms: 2000 },
+      { only: 'h', do: 'press', keys: 'Escape', hold: 900 },
+      { only: 'h', do: 'click', target: { css: 'main [role="tab"]', nth: 2 }, say: 'suppliers', hold: 900 },
+      { only: 'h', do: 'spot', target: { css: 'main table' }, ms: 2000 },
+      // On a phone the tabs are a select (ui Tabs), and lists are cards, not tables.
+      { only: 'v', do: 'select', target: { css: 'main select[data-tour="tabs"]' }, value: 'supplier-view', say: 'link', hold: 1800 },
+      { only: 'v', do: 'click', target: { css: 'main button[aria-pressed]', nth: 1 }, say: 'fails', hold: 1800 },
+      { only: 'v', do: 'select', target: { css: 'main select[data-tour="tabs"]' }, value: 'inbox', say: 'inbox', hold: 1200 },
+      { only: 'v', do: 'spot', target: { css: 'main li, main tr, main article', has: 'P03' }, say: 'review', ms: 2000 },
+      { only: 'v', do: 'select', target: { css: 'main select[data-tour="tabs"]' }, value: 'suppliers', say: 'suppliers', hold: 1400 },
     ],
   },
   {
     id: 'cde-projects',
     url: '/workspace/projects',
-    plan: 'team', orients: ['h'],
+    plan: 'team', orients: ['h', 'v'],
     ready: 'Hospital Comarcal',
     local: quiet,
     steps: [
@@ -102,7 +108,7 @@ export const CDE_CLIPS: Clip[] = [
     id: 'cde-mail',
     // Client updates have their own catalogue (mx): controls by place, not by text.
     url: '/workspace/mail',
-    plan: 'team', orients: ['h'],
+    plan: 'team', orients: ['h', 'v'],
     ready: 'MDT',
     local: quiet,
     steps: [

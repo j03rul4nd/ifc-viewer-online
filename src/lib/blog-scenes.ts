@@ -191,7 +191,7 @@ const hasScene = (post: BlogPost, first: ContentBlock): boolean => post.content.
 
 /** The post with its scenes in place; the same post when it has none or its language is not loaded. */
 export function withScenes(post: BlogPost): BlogPost {
-  const plan = [...(SCENE_PLAN[post.slug] ?? []), ...(CDE_PLAN[post.slug] ?? [])].filter(([id]) => !PENDING.has(id)), lang = post.lang ?? 'en', copy = copies.get(lang)
+  const plan = [...(SCENE_PLAN[post.slug] ?? []), ...(CDE_PLAN[post.slug] ?? []), ...(FUNNEL_PLAN[post.slug] ?? [])].filter(([id]) => !PENDING.has(id)), lang = post.lang ?? 'en', copy = copies.get(lang)
   if (!plan?.length || !copy || hasScene(post, sceneBlock(plan[0][0], copy, lang))) return post
   const heads = post.content.flatMap((b, i) => (b.type === 'h2' ? [i] : []))
   const at = ([h, after]: At): number => {
@@ -207,7 +207,16 @@ export function withScenes(post: BlogPost): BlogPost {
     ? [...(post.videos ?? []), { name: copy.clips[clip][0], description: copy.clips[clip][1], thumbnailUrl: `${dir}${CLIPS[clip].file}.jpg`, contentUrl: `${dir}${CLIPS[clip].file}.mp4`, uploadDate: PUBLISHED, duration: `PT${CLIPS[clip].seconds}S` }]
     : post.videos
   // A CDE explainer is the article's video too, for search, when it carries one.
-  const cde = CDE_PLAN[post.slug]?.[0]?.[0] as CdeFilmId | undefined
+  const cdeFirst = CDE_PLAN[post.slug]?.[0]?.[0], cde = cdeFirst && isCdeFilm(cdeFirst) ? cdeFirst : undefined
+  // A product clip added for a paid-plan article is its video too, when it has no other.
+  const fun = FUNNEL_PLAN[post.slug]?.[0]?.[0]
+  if (!cde && fun && !videos?.length && copy) {
+    const b = sceneBlock(fun, copy, lang) as { title: string; description: string; src: string; poster: string }
+    const file = (b.src.split('/').pop() ?? '').replace(/\.mp4$/, '')
+    const entry = { name: b.title, description: b.description, thumbnailUrl: `${dir}${file}.jpg`, contentUrl: `${dir}${file}.mp4`, uploadDate: FUNNEL_PUBLISHED, duration: `PT${FUNNEL_SECONDS[fun] ?? 16}S` }
+    const modified = post.dateModified ?? post.date
+    return { ...post, content, videos: [entry], dateModified: modified > FUNNEL_PUBLISHED ? modified : FUNNEL_PUBLISHED }
+  }
   if (cde) {
     const b = cdeFilm(cde, lang) as { title: string; description: string }
     const entry = { name: b.title, description: b.description, thumbnailUrl: `${dir}${cde}.jpg`, contentUrl: `${dir}${cde}.mp4`, uploadDate: CDE_PUBLISHED, duration: `PT${CDE_SECONDS[cde]}S` }
@@ -237,4 +246,33 @@ export const CDE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'weekly-bim-client-update': [['cde-client-updates', [-1, 9]]],
   'bim-project-email-templates': [['cde-client-updates', [-1, 9]]],
   'branded-client-portal-bim-delivery': [['cde-client-updates', [-1, 9]]],
+}
+
+// ─── Paid-plan articles with no video (0f9c90, 19 Dec) ───────────────────────
+// Product clips already recorded in ten languages, placed after the first heading
+// of the articles that sell the checker, the CDE or the reports. Kept apart from
+// SCENE_PLAN and CDE_PLAN so the lists merge without touching each other.
+const FUNNEL_PUBLISHED = '2026-12-19'
+const FUNNEL_SECONDS: Readonly<Partial<Record<SceneId, number>>> = {
+  'ad-bcf': 15, 'ad-bridge': 18, 'ad-files': 19, 'ad-health': 17, 'ad-ids': 23, 'ad-mep': 15, 'film-compare': 15,
+  'cde-how-it-works': 57, 'cde-client-updates': 40, guid: 11, classes: 10, storeys: 12,
+}
+export const FUNNEL_PLAN: Readonly<Record<string, readonly Item[]>> = {
+  'how-to-check-ifc-model-before-delivery': [['ad-health', [1, 1]]],
+  'ifc-model-checker': [['ad-health', [1, 1]], ['ad-ids', [2, 1]]],
+  'common-ifc-model-errors': [['guid', [1, 2]]],
+  'best-ifc-model-checkers-2026': [['ad-health', [0, 1]]],
+  'batch-validate-ifc-files': [['ad-files', [1, 1]]],
+  'bim-rule-library-versions-approval': [['ad-ids', [1, 1]]],
+  'write-test-custom-bim-rules': [['ad-ids', [1, 1]]],
+  'shared-bcf-issues-small-teams': [['ad-bcf', [1, 1]]],
+  'automatic-ifc-validation-ci-webhooks': [['cde-how-it-works', [1, 1]]],
+  'weekly-bim-coordination-report-email': [['cde-client-updates', [1, 1]]],
+  'subcontractor-model-change-email': [['film-compare', [1, 1]]],
+  'ids-information-delivery-specification-guide': [['ad-ids', [1, 1]]],
+  'bcf-2-1-vs-3-0-viewpoints': [['ad-bcf', [0, 1]]],
+  'best-free-ifc-viewer': [['ad-mep', [0, 1]]],
+  'large-ifc-file-browser-crash': [['ad-bridge', [3, 1]]],
+  'ifc-file-format-explained': [['classes', [1, 1]]],
+  'ifc-spatial-structure-explained': [['storeys', [2, 1]]],
 }
