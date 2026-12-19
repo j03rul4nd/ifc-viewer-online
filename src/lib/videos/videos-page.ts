@@ -8,6 +8,7 @@
 // (scripts/seo/generate-videos-page.ts).
 
 import manifest from '../../../public/media/launch/manifest.json'
+import { pricingPath, type PricingLang } from '../pricing/pricing-paths'
 import { VALIDATOR_SLUG } from '../localized-landings'
 import { filmLines } from './product-films'
 
@@ -25,7 +26,7 @@ export function videosPath(lang: string): string {
 /** The clip shown big: on the home and at the top of the page. */
 export const FEATURED = 'launch'
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['launch', 'film-shanghai', 'film-wukang', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+export const ORDER = ['launch', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
@@ -82,6 +83,9 @@ export function clipHref(id: string, lang: string): string {
   if (PERSONA_PAGE[id]) return PERSONA_PAGE[id][l]
   if (id === 'film-shanghai') return `${l === 'en' ? '' : `/${l}`}/blog/${l === 'es' ? 'ver-ifc-mapa-3d-online' : 'view-ifc-on-3d-map-online'}/`
   if (id === 'film-wukang') return `${l === 'en' ? '' : `/${l}`}/blog/ifc-quantity-takeoff-online/`
+  if (id === 'film-pro') return `${pricingPath(l as PricingLang)}pro/`
+  if (id === 'film-report') return `${pricingPath(l as PricingLang)}report/`
+  if (id === 'film-project') return `${pricingPath(l as PricingLang)}project/`
   if (id === 'film-tour') return PERSONA_PAGE['persona-bim-coordinator'][l]
   if (id === 'film-repair') return PERSONA_PAGE['persona-bim-coordinator'][l]
   if (id === 'film-compare') return PERSONA_PAGE['persona-contractor'][l]

@@ -262,6 +262,32 @@
       "poster": "/media/launch/ca/film-compare-vertical.jpg"
     },
     {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: cada xoc, allà on és",
+      "lang": "ca",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11175141,
+      "src": "/media/launch/ca/film-pro.mp4",
+      "poster": "/media/launch/ca/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: cada xoc, allà on és",
+      "lang": "ca",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8958696,
+      "src": "/media/launch/ca/film-pro-vertical.mp4",
+      "poster": "/media/launch/ca/film-pro-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "Corregeix 507 noms d’un cop",
@@ -894,6 +920,32 @@
       "bytes": 2007066,
       "src": "/media/launch/de/film-compare-vertical.mp4",
       "poster": "/media/launch/de/film-compare-vertical.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: jede Kollision, genau dort",
+      "lang": "de",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11173938,
+      "src": "/media/launch/de/film-pro.mp4",
+      "poster": "/media/launch/de/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: jede Kollision, genau dort",
+      "lang": "de",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8971264,
+      "src": "/media/launch/de/film-pro-vertical.mp4",
+      "poster": "/media/launch/de/film-pro-vertical.jpg"
     },
     {
       "id": "film-repair",
@@ -1661,6 +1713,32 @@
       "bytes": 1990345,
       "src": "/media/launch/en/film-compare-vertical.mp4",
       "poster": "/media/launch/en/film-compare-vertical.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: every clash, where it is",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11195219,
+      "src": "/media/launch/en/film-pro.mp4",
+      "poster": "/media/launch/en/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: every clash, where it is",
+      "lang": "en",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8951122,
+      "src": "/media/launch/en/film-pro-vertical.mp4",
+      "poster": "/media/launch/en/film-pro-vertical.jpg"
     },
     {
       "id": "film-repair",
@@ -2460,6 +2538,32 @@
       "poster": "/media/launch/es/film-compare-vertical.jpg"
     },
     {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: cada choque, donde está",
+      "lang": "es",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11164757,
+      "src": "/media/launch/es/film-pro.mp4",
+      "poster": "/media/launch/es/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: cada choque, donde está",
+      "lang": "es",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8967243,
+      "src": "/media/launch/es/film-pro-vertical.mp4",
+      "poster": "/media/launch/es/film-pro-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "Corrige 507 nombres de una vez",
@@ -3124,6 +3228,32 @@
       "poster": "/media/launch/fr/film-compare-vertical.jpg"
     },
     {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro : chaque conflit, à sa place",
+      "lang": "fr",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11180550,
+      "src": "/media/launch/fr/film-pro.mp4",
+      "poster": "/media/launch/fr/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro : chaque conflit, à sa place",
+      "lang": "fr",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8974274,
+      "src": "/media/launch/fr/film-pro-vertical.mp4",
+      "poster": "/media/launch/fr/film-pro-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "Corriger 507 noms en un clic",
@@ -3756,6 +3886,32 @@
       "bytes": 2010188,
       "src": "/media/launch/it/film-compare-vertical.mp4",
       "poster": "/media/launch/it/film-compare-vertical.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: ogni interferenza, dove si trova",
+      "lang": "it",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11192591,
+      "src": "/media/launch/it/film-pro.mp4",
+      "poster": "/media/launch/it/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: ogni interferenza, dove si trova",
+      "lang": "it",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8968896,
+      "src": "/media/launch/it/film-pro-vertical.mp4",
+      "poster": "/media/launch/it/film-pro-vertical.jpg"
     },
     {
       "id": "film-repair",
@@ -4392,6 +4548,32 @@
       "poster": "/media/launch/ja/film-compare-vertical.jpg"
     },
     {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro：干渉を、その場所で",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11130988,
+      "src": "/media/launch/ja/film-pro.mp4",
+      "poster": "/media/launch/ja/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro：干渉を、その場所で",
+      "lang": "ja",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8914215,
+      "src": "/media/launch/ja/film-pro-vertical.mp4",
+      "poster": "/media/launch/ja/film-pro-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "507 件の名前を一度に修正",
@@ -5024,6 +5206,32 @@
       "bytes": 1989822,
       "src": "/media/launch/pt/film-compare-vertical.mp4",
       "poster": "/media/launch/pt/film-compare-vertical.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: cada conflito, onde está",
+      "lang": "pt",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11112175,
+      "src": "/media/launch/pt/film-pro.mp4",
+      "poster": "/media/launch/pt/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: cada conflito, onde está",
+      "lang": "pt",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8979559,
+      "src": "/media/launch/pt/film-pro-vertical.mp4",
+      "poster": "/media/launch/pt/film-pro-vertical.jpg"
     },
     {
       "id": "film-repair",
@@ -5660,6 +5868,32 @@
       "poster": "/media/launch/th/film-compare-vertical.jpg"
     },
     {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: ทุกจุดชนกัน ตรงตำแหน่งจริง",
+      "lang": "th",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11150775,
+      "src": "/media/launch/th/film-pro.mp4",
+      "poster": "/media/launch/th/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro: ทุกจุดชนกัน ตรงตำแหน่งจริง",
+      "lang": "th",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8944922,
+      "src": "/media/launch/th/film-pro-vertical.mp4",
+      "poster": "/media/launch/th/film-pro-vertical.jpg"
+    },
+    {
       "id": "film-repair",
       "kind": "film",
       "title": "แก้ไข 507 ชื่อในคลิกเดียว",
@@ -6292,6 +6526,32 @@
       "bytes": 1997854,
       "src": "/media/launch/zh/film-compare-vertical.mp4",
       "poster": "/media/launch/zh/film-compare-vertical.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro：每一处碰撞，都在原位",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 20,
+      "bytes": 11129669,
+      "src": "/media/launch/zh/film-pro.mp4",
+      "poster": "/media/launch/zh/film-pro.jpg"
+    },
+    {
+      "id": "film-pro",
+      "kind": "film",
+      "title": "Pro：每一处碰撞，都在原位",
+      "lang": "zh",
+      "orientation": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "duration": 20,
+      "bytes": 8917837,
+      "src": "/media/launch/zh/film-pro-vertical.mp4",
+      "poster": "/media/launch/zh/film-pro-vertical.jpg"
     },
     {
       "id": "film-repair",

@@ -22,6 +22,7 @@ import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detai
 import { PAGE_CSS, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
 import { replaceSitemapBlock } from './sitemap-block'
+import { FILM_CSS, FILM_SCRIPT, filmFigure } from './pricing/plan-films'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -174,7 +175,7 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${PAGE_CSS}${DETAIL_CSS}${isoCss()}</style>
+  <style>${PAGE_CSS}${DETAIL_CSS}${isoCss()}${FILM_CSS}.sec-film{padding-top:56px}</style>
 </head>
 <body>
   <a class="skip" href="#main">${esc(t.h1)}</a>
@@ -207,7 +208,9 @@ ${alternates}
       <ul>${t.proof.map((p) => `<li><strong>${esc(p.n)}</strong><span>${esc(p.label)}</span></li>`).join('')}</ul>
       <p class="proof-note">${esc(d.proofNote)}</p>
     </section>
-
+${filmFigure(ROOT, lang, plan) ? `
+    <section class="wrap sec-film">${filmFigure(ROOT, lang, plan)}</section>
+` : ''}
     <div class="wrap feats">${features}
     </div>
 ${launchClips(lang, plan)}
@@ -244,7 +247,7 @@ ${launchClips(lang, plan)}
       : `<a href="${planPath(l, plan)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
     <p><a href="${home}">IFC Viewer Online</a><a href="${pricingPath(lang)}">${esc(d.back)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a></p>
   </footer>
-  <script>${SCRIPT}</script>
+  <script>${FILM_SCRIPT}${SCRIPT}</script>
 </body>
 </html>
 `

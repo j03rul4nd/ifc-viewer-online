@@ -25,6 +25,9 @@ const FILMS = {
   // filmCrf keeps it under the 25 MiB a file that Cloudflare Pages takes.
   'film-shanghai': { dir: 'f7', poster: 230, home: 'cover', loop: [12, 1240], crf: 30, filmCrf: 26, tall: true },
   'film-wukang': { dir: 'f8', poster: 480 },
+  'film-pro': { dir: 'f9', poster: 470 },
+  'film-project': { dir: 'f10', poster: 470 },
+  'film-report': { dir: 'f11', poster: 420 },
   'film-tour': { dir: 'f0', poster: 1290 },
   'film-repair': { dir: 'f1', poster: 300, home: 'fix', loop: [128, 372] },
   'film-compare': { dir: 'f2', poster: 205, home: 'compare', loop: [2, 338] },

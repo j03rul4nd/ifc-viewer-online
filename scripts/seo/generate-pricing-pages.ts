@@ -30,6 +30,7 @@ import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
 import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
 import { FUNNEL_COPY } from './pricing/funnel-copy'
+import { FILM_CSS, FILM_H, FILM_SCRIPT, filmFigure, type FilmPlan } from './pricing/plan-films'
 import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace-features-copy'
 import { COPY as CHROME, chromeLinks } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
@@ -249,6 +250,17 @@ function notify(lang: PricingLang): string {
 // ── Story blocks (T-436) ─────────────────────────────────────────────────────
 
 /** Numbers every story string may use, formatted for the language. */
+/** The plan films that exist so far, side by side, under the plan cards. */
+function films(lang: PricingLang): string {
+  const figs = (['report', 'pro', 'project'] as FilmPlan[]).map((p) => filmFigure(ROOT, lang, p)).filter(Boolean)
+  if (!figs.length) return ''
+  return `
+    <section class="sec wrap" id="films" aria-labelledby="films-h">
+      <h2 id="films-h">${esc(FILM_H[lang])}</h2>
+      <div class="pfilms n${figs.length}">${figs.join('')}</div>
+    </section>`
+}
+
 function storyVars(lang: PricingLang): Record<string, string> {
   const n = new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions)
   return { e: n.format(MODELS_WITH_ERRORS), t: n.format(MODELS_CHECKED), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly), d: String(PRICES.founder.discountPct), f: String(PRICES.founder.customers) }
@@ -431,7 +443,7 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${PAGE_CSS}${WS_CSS}</style>
+  <style>${PAGE_CSS}${WS_CSS}${FILM_CSS}</style>
 </head>
 <body>
   <a class="skip" href="#plans">${esc(c.plans.h2)}</a>
@@ -451,7 +463,7 @@ ${alternates}
   <main>
 ${hero(lang)}
 <div data-block="plans">
-${plans(lang)}
+${plans(lang)}${films(lang)}
 ${ladder(lang)}
 </div>
 <div data-block="scenes">
@@ -484,7 +496,7 @@ ${notify(lang)}
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>
-  <script>${SCRIPT.replace('__LANG__', lang)}</script>
+  <script>${FILM_SCRIPT}${SCRIPT.replace('__LANG__', lang)}</script>
 </body>
 </html>
 `

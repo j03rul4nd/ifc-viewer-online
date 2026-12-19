@@ -3,7 +3,7 @@
 // blog (one block per film) and by scripts/video/product-films.mjs, which
 // registers them in the manifest. Keep it free of imports: Node loads it as is.
 
-export type FilmId = 'film-shanghai' | 'film-wukang' | 'film-tour' | 'film-repair' | 'film-compare' | 'film-scan' | 'film-trades'
+export type FilmId = 'film-shanghai' | 'film-wukang' | 'film-pro' | 'film-project' | 'film-report' | 'film-tour' | 'film-repair' | 'film-compare' | 'film-scan' | 'film-trades'
 export type FilmLang = 'en' | 'es' | 'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' | 'th'
 
 export const PRODUCT_FILMS: Record<FilmId, Record<FilmLang, { title: string; line: string }>> = {
@@ -30,6 +30,42 @@ export const PRODUCT_FILMS: Record<FilmId, Record<FilmLang, { title: string; lin
     zh: { title: '武康大楼，逐层展开', line: '上海地标分成八层展开，模型自动统计：720 面墙、472 扇窗、174 扇门。' },
     ja: { title: '武康大楼を階ごとに', line: '上海の名建築が 8 つの階に分かれ、モデルが自動で数えます。壁 720、窓 472、ドア 174。' },
     th: { title: 'อาคารอู่คัง ทีละชั้น', line: 'อาคารสำคัญของเซี่ยงไฮ้แยกออกเป็นแปดชั้น แล้วโมเดลนับให้เอง: ผนัง 720 หน้าต่าง 472 และประตู 174' },
+  },
+  'film-pro': {
+    en: { title: 'Pro: every clash, where it is', line: 'Wukang Mansion turns to glass and every clash the app’s own engine finds lights up in place, ready to hand over as BCF.' },
+    es: { title: 'Pro: cada choque, donde está', line: 'El edificio Wukang se vuelve de cristal y cada colisión que encuentra el motor de la aplicación se enciende en su sitio, lista para entregarla en BCF.' },
+    de: { title: 'Pro: jede Kollision, genau dort', line: 'Die Wukang Mansion wird zu Glas, und jede Kollision, die die Prüfung der App findet, leuchtet an ihrer Stelle auf, bereit für die Übergabe als BCF.' },
+    fr: { title: 'Pro : chaque conflit, à sa place', line: 'La Wukang Mansion devient de verre et chaque conflit trouvé par le moteur de l’application s’allume à sa place, prêt à partir en BCF.' },
+    pt: { title: 'Pro: cada conflito, onde está', line: 'O Wukang Mansion fica de vidro e cada conflito que o motor da aplicação encontra acende-se no seu lugar, pronto a entregar em BCF.' },
+    it: { title: 'Pro: ogni interferenza, dove si trova', line: 'Il Wukang Mansion diventa di vetro e ogni interferenza trovata dal motore dell’app si accende al suo posto, pronta da consegnare in BCF.' },
+    ca: { title: 'Pro: cada xoc, allà on és', line: 'L’edifici Wukang es torna de vidre i cada col·lisió que troba el motor de l’aplicació s’encén al seu lloc, a punt per lliurar-la en BCF.' },
+    zh: { title: 'Pro：每一处碰撞，都在原位', line: '武康大楼变成玻璃，应用自带的检测引擎找到的每一处碰撞都在原位亮起，可直接以 BCF 交付。' },
+    ja: { title: 'Pro：干渉を、その場所で', line: '武康大楼がガラスに変わり、アプリの検出エンジンが見つけた干渉がその場所で光ります。そのまま BCF で渡せます。' },
+    th: { title: 'Pro: ทุกจุดชนกัน ตรงตำแหน่งจริง', line: 'อาคารอู่คังกลายเป็นกระจก และทุกจุดชนกันที่เอนจินของแอปพบจะสว่างขึ้นตรงตำแหน่ง พร้อมส่งต่อเป็น BCF' },
+  },
+  'film-project': {
+    en: { title: 'Project: only what passes gets in', line: 'Five subcontractors send their models of one clinic. Each is checked against the project’s requirements on arrival; two go back with the reason.' },
+    es: { title: 'Proyecto: solo entra lo que cumple', line: 'Cinco subcontratas envían sus modelos de una clínica. Cada uno se comprueba con los requisitos del proyecto al llegar; dos vuelven con el motivo.' },
+    de: { title: 'Projekt: Nur was passt, kommt herein', line: 'Fünf Gewerke schicken ihre Modelle einer Klinik. Jedes wird bei der Ankunft gegen die Projektanforderungen geprüft; zwei gehen mit Begründung zurück.' },
+    fr: { title: 'Projet : seul ce qui est conforme entre', line: 'Cinq sous-traitants envoient leurs maquettes d’une clinique. Chacune est vérifiée à l’arrivée selon les exigences du projet ; deux repartent avec le motif.' },
+    pt: { title: 'Projeto: só entra o que cumpre', line: 'Cinco subempreiteiros enviam os seus modelos de uma clínica. Cada um é verificado à chegada com os requisitos do projeto; dois voltam com o motivo.' },
+    it: { title: 'Progetto: entra solo ciò che è conforme', line: 'Cinque subappaltatori inviano i modelli di una clinica. Ognuno viene verificato all’arrivo sui requisiti del progetto; due tornano indietro con il motivo.' },
+    ca: { title: 'Projecte: només entra el que compleix', line: 'Cinc subcontractes envien els seus models d’una clínica. Cadascun es comprova amb els requisits del projecte en arribar; dos tornen amb el motiu.' },
+    zh: { title: '项目方案：只有合格的才能进来', line: '五家分包商发来同一座诊所的模型。每个模型到达时都按项目要求检查，其中两个附上原因被退回。' },
+    ja: { title: 'Project：合格したものだけが入る', line: '5 社の協力会社が同じクリニックのモデルを送ります。到着時にプロジェクト要件でチェックし、2 件は理由付きで差し戻し。' },
+    th: { title: 'Project: เข้าได้เฉพาะไฟล์ที่ผ่าน', line: 'ผู้รับเหมาย่อยห้ารายส่งโมเดลของคลินิกเดียวกัน แต่ละไฟล์ถูกตรวจตามข้อกำหนดของโครงการเมื่อมาถึง สองไฟล์ถูกส่งกลับพร้อมเหตุผล' },
+  },
+  'film-report': {
+    en: { title: 'One-off report: check, fix, deliver', line: 'The app’s validator flags 2,305 warnings in a Tallinn housing model; the auto-fix clears 1,691 in two seconds and the report carries the file’s fingerprint.' },
+    es: { title: 'Informe puntual: revisa, corrige, entrega', line: 'El validador de la aplicación marca 2.305 avisos en un modelo de viviendas de Tallin; la corrección automática resuelve 1.691 en dos segundos y el informe lleva la huella del archivo.' },
+    de: { title: 'Einzelbericht: prüfen, korrigieren, abgeben', line: 'Der Validator der App meldet 2.305 Hinweise in einem Wohnbaumodell aus Tallinn; die Autokorrektur behebt 1.691 in zwei Sekunden, und der Bericht trägt den Fingerabdruck der Datei.' },
+    fr: { title: 'Rapport ponctuel : vérifier, corriger, livrer', line: 'Le validateur de l’application signale 2 305 alertes dans une maquette de logements à Tallinn ; la correction automatique en règle 1 691 en deux secondes et le rapport porte l’empreinte du fichier.' },
+    pt: { title: 'Relatório avulso: verificar, corrigir, entregar', line: 'O validador da aplicação assinala 2.305 avisos num modelo de habitação em Taline; a correção automática resolve 1.691 em dois segundos e o relatório leva a impressão digital do ficheiro.' },
+    it: { title: 'Report singolo: controlla, correggi, consegna', line: 'Il validatore dell’app segnala 2.305 avvisi in un modello residenziale di Tallinn; la correzione automatica ne risolve 1.691 in due secondi e il report porta l’impronta del file.' },
+    ca: { title: 'Informe puntual: revisa, corregeix, lliura', line: 'El validador de l’aplicació marca 2.305 avisos en un model d’habitatges de Tallinn; la correcció automàtica en resol 1.691 en dos segons i l’informe porta l’empremta del fitxer.' },
+    zh: { title: '单次报告：检查、修复、交付', line: '应用的校验器在塔林的一个住宅模型中标出 2,305 条提示；自动修复在两秒内解决 1,691 条，报告附带文件的指纹。' },
+    ja: { title: '単発レポート：チェック、修正、納品', line: 'アプリの検証機能がタリンの集合住宅モデルで 2,305 件の警告を検出。自動修正が 2 秒で 1,691 件を解消し、レポートにはファイルの指紋が付きます。' },
+    th: { title: 'รายงานครั้งเดียว: ตรวจ แก้ ส่งมอบ', line: 'ตัวตรวจของแอปพบคำเตือน 2,305 รายการในโมเดลที่พักอาศัยในทาลลินน์ การแก้อัตโนมัติแก้ได้ 1,691 รายการในสองวินาที และรายงานมีลายนิ้วมือของไฟล์' },
   },
   'film-tour': {
     en: { title: 'From one file to the whole project', line: 'The free viewer in fifty seconds: repair a model, look inside it, compare versions and measure a scan.' },
