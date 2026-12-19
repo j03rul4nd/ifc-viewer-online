@@ -15,7 +15,8 @@
     "client": "Ospedale Nord",
     "searchPerson": "marta",
     "searchFeature": "controllo qualità",
-    "roleName": "Direttore di cantiere"
+    "roleName": "Direttore di cantiere",
+    "taskLine": "Controllare i condotti @pau #mep domani"
   },
   "ui": {
     "8 requirements": "8 requisiti",
@@ -227,6 +228,71 @@
         "evidence": "Prove dal modello verificato",
         "bcf": "Ciò che manca esce in BCF"
       }
+    },
+    "cde-upload": {
+      "title": "Carica",
+      "hook": "Carica: trascina uno ZIP e il CDE lo ordina",
+      "beats": {
+        "drop": "Trascina l'intera consegna",
+        "unpacked": "Si decomprime da sola, con le cartelle",
+        "named": "Nome ISO 19650 e stato per ogni file",
+        "preview": "Apri qualsiasi IFC senza scaricarlo"
+      }
+    },
+    "cde-gate": {
+      "title": "Controllo qualità",
+      "hook": "Controlla: niente si pubblica sotto il tuo standard",
+      "beats": {
+        "every": "Ogni caricamento riceve il suo Health Score",
+        "minimum": "Tu fissi il minimo per pubblicare",
+        "reviewer": "E chi deve approvare"
+      }
+    },
+    "cde-tasks": {
+      "title": "Attività",
+      "hook": "Coordina: ogni attività accanto al suo file",
+      "beats": {
+        "write": "Scrivila come la diresti",
+        "parsed": "Persona, etichetta e data, capite",
+        "approve": "Ciò che attende la tua approvazione, in un posto"
+      }
+    },
+    "cde-client": {
+      "title": "Pagina cliente",
+      "hook": "Consegna: una pagina per il tuo cliente",
+      "beats": {
+        "layout": "Scegli il layout in base a cosa vuoi dire",
+        "brand": "Il tuo logo e i tuoi colori, i suoi modelli",
+        "model": "Prima il modello, in 3D"
+      }
+    },
+    "cde-reception": {
+      "title": "Ricezione",
+      "hook": "I fornitori caricano da un link, senza account",
+      "beats": {
+        "link": "I tuoi requisiti, sulla pagina del fornitore",
+        "fails": "Un nome sbagliato viene trovato prima che ti arrivi",
+        "inbox": "La tua casella: solo ciò che è già controllato",
+        "review": "Ogni consegna, accanto alla precedente",
+        "before": "Accetta o restituisci con un tasto",
+        "suppliers": "E guarda chi consegna bene"
+      }
+    },
+    "cde-projects": {
+      "title": "Progetti",
+      "hook": "Ogni progetto, con la sua qualità nel tempo",
+      "beats": {
+        "score": "Il punteggio di ogni consegna e il suo andamento"
+      }
+    },
+    "cde-mail": {
+      "title": "Aggiornamenti ai clienti",
+      "hook": "Aggiornamenti che il tuo cliente legge davvero",
+      "beats": {
+        "weekly": "Il report settimanale si scrive da solo",
+        "real": "Da dati reali: punteggio, modelli, issue",
+        "approve": "Tu approvi, parte nella sua lingua"
+      }
     }
   },
   "personas": {
@@ -262,6 +328,29 @@
       "problem": "Il modello è stato consegnato.\nE ora chi può aprirlo?",
       "payoff": "Ogni modello, aperto in una scheda",
       "cta": "Apri il visualizzatore"
+    }
+  },
+  "cde": {
+    "cde-how-it-works": {
+      "title": "Come funziona il CDE, dal caricamento al cliente",
+      "who": "Per BIM manager e piccoli studi",
+      "problem": "Modelli nelle email, tavole sul desktop di qualcuno,\napprovazioni perse in una chat.",
+      "payoff": "Un solo posto per file, controlli, attività e il tuo cliente",
+      "cta": "Apri l’anteprima"
+    },
+    "cde-supplier-reception": {
+      "title": "Modelli dei fornitori che arrivano già controllati",
+      "who": "Per imprese e BIM manager",
+      "problem": "Ogni fornitore manda un file diverso\ne tu li controlli a mano.",
+      "payoff": "I fornitori controllano gratis. Tu ricevi solo ciò che è conforme",
+      "cta": "Apri l’anteprima"
+    },
+    "cde-client-updates": {
+      "title": "Il tuo cliente aggiornato senza scrivere report",
+      "who": "Per studi che riferiscono ai clienti",
+      "problem": "Ogni venerdì lo stesso report\nscritto a mano.",
+      "payoff": "Il tuo cliente vede cosa è davvero avanzato, con il tuo marchio",
+      "cta": "Apri l’anteprima"
     }
   }
 }

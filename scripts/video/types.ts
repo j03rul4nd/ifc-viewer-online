@@ -93,4 +93,6 @@ export interface Copy {
   clips: Record<string, { title: string; hook: string; cta?: string; beats: Record<string, string> }>
   /** Persona stories (npm run video -- --set ads). */
   personas?: Record<string, { title: string; who: string; problem: string; payoff: string; cta?: string }>
+  /** CDE explainers (npm run video -- --set cde): opening and end cards. */
+  cde?: Record<string, { title: string; who: string; problem: string; payoff: string; cta?: string }>
 }

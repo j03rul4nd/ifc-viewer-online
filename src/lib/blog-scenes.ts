@@ -6,6 +6,7 @@
 // one file per language beside each pack, so a reader downloads only their own.
 
 import { productFilm } from './blog-films'
+import { cdeFilm, isCdeFilm, type CdeFilmId } from './blog-cde-films'
 import type { BlogPost, ContentBlock } from './blog-posts'
 import type { FilmId, FilmLang } from './videos/product-films'
 
@@ -21,7 +22,7 @@ export type StillId =
 
 /** Clips of the product already recorded in every language (docs/LAUNCH_VIDEOS.md). */
 export type AdId = 'ad-health' | 'ad-clash' | 'ad-bcf' | 'ad-ids' | 'ad-mep' | 'ad-bridge' | 'ad-files' | 'ad-roles' | 'ad-tender' | 'ad-brand'
-export type SceneId = ClipId | StillId | AdId | FilmId
+export type SceneId = ClipId | StillId | AdId | FilmId | CdeFilmId
 
 /** [title, what it shows] per clip; [alt, what to understand] per still. */
 export interface SceneCopy {
@@ -171,6 +172,7 @@ const isFilm = (id: SceneId): id is FilmId => id.startsWith('film-')
 
 export function sceneBlock(id: SceneId, copy: SceneCopy, lang: string): ContentBlock {
   if (isFilm(id)) return productFilm(id, lang as FilmLang)
+  if (isCdeFilm(id)) return cdeFilm(id, lang)
   if (isAd(id)) {
     const [title, description] = copy.ads[id]
     return { type: 'video', src: `media/launch/en/${id}.mp4`, poster: `media/launch/en/${id}.jpg`, title, description, caption: description, width: 1920, height: 1080, localized: SCENE_LANGS.filter((l) => !NOT_IN[id]?.includes(l)), preload: 'none' }
@@ -189,7 +191,7 @@ const hasScene = (post: BlogPost, first: ContentBlock): boolean => post.content.
 
 /** The post with its scenes in place; the same post when it has none or its language is not loaded. */
 export function withScenes(post: BlogPost): BlogPost {
-  const plan = SCENE_PLAN[post.slug]?.filter(([id]) => !PENDING.has(id)), lang = post.lang ?? 'en', copy = copies.get(lang)
+  const plan = [...(SCENE_PLAN[post.slug] ?? []), ...(CDE_PLAN[post.slug] ?? [])].filter(([id]) => !PENDING.has(id)), lang = post.lang ?? 'en', copy = copies.get(lang)
   if (!plan?.length || !copy || hasScene(post, sceneBlock(plan[0][0], copy, lang))) return post
   const heads = post.content.flatMap((b, i) => (b.type === 'h2' ? [i] : []))
   const at = ([h, after]: At): number => {
@@ -204,7 +206,35 @@ export function withScenes(post: BlogPost): BlogPost {
   const videos = clip
     ? [...(post.videos ?? []), { name: copy.clips[clip][0], description: copy.clips[clip][1], thumbnailUrl: `${dir}${CLIPS[clip].file}.jpg`, contentUrl: `${dir}${CLIPS[clip].file}.mp4`, uploadDate: PUBLISHED, duration: `PT${CLIPS[clip].seconds}S` }]
     : post.videos
+  // A CDE explainer is the article's video too, for search, when it carries one.
+  const cde = CDE_PLAN[post.slug]?.[0]?.[0] as CdeFilmId | undefined
+  if (cde) {
+    const b = cdeFilm(cde, lang) as { title: string; description: string }
+    const entry = { name: b.title, description: b.description, thumbnailUrl: `${dir}${cde}.jpg`, contentUrl: `${dir}${cde}.mp4`, uploadDate: CDE_PUBLISHED, duration: `PT${CDE_SECONDS[cde]}S` }
+    const list = [...(videos ?? []), entry]
+    const modified = post.dateModified ?? post.date, since = modified > CDE_PUBLISHED ? modified : CDE_PUBLISHED
+    return { ...post, content, videos: list, dateModified: since }
+  }
   const modified = post.dateModified ?? post.date
   const out: BlogPost = { ...post, content, ...(videos ? { videos } : {}), dateModified: modified > PUBLISHED ? modified : PUBLISHED }
   return out
+}
+
+// ─── CDE explainers (scripts/video/cde.ts) ────────────────────────────────────
+// Articles that lead to the paid workspace and showed none of it moving. Kept apart
+// from SCENE_PLAN so the two lists merge without touching each other.
+const CDE_PUBLISHED = '2026-12-19'
+/** Rounded length of the English cut; the other languages are within a few seconds. */
+const CDE_SECONDS: Readonly<Record<CdeFilmId, number>> = { 'cde-how-it-works': 57, 'cde-supplier-reception': 40, 'cde-client-updates': 40 }
+export const CDE_PLAN: Readonly<Record<string, readonly Item[]>> = {
+  'iso-19650-cde-small-studio': [['cde-how-it-works', [-1, 9]]],
+  'ifc-delivery-control-walkthrough': [['cde-how-it-works', [-1, 9]]],
+  'iso19650-ifc-checklist': [['cde-how-it-works', [-1, 9]]],
+  'supplier-ifc-upload-page-no-account': [['cde-supplier-reception', [-1, 9]]],
+  'cde-supplier-data-isolation': [['cde-supplier-reception', [0, 9]]],
+  'ifc-reception-pilot-step-by-step': [['cde-supplier-reception', [-1, 9]]],
+  'review-subcontractor-ifc-models': [['cde-supplier-reception', [-1, 9]]],
+  'weekly-bim-client-update': [['cde-client-updates', [-1, 9]]],
+  'bim-project-email-templates': [['cde-client-updates', [-1, 9]]],
+  'branded-client-portal-bim-delivery': [['cde-client-updates', [-1, 9]]],
 }

@@ -15,7 +15,8 @@
     "client": "Klinikum Nord",
     "searchPerson": "marta",
     "searchFeature": "qualitätsschranke",
-    "roleName": "Bauleitung"
+    "roleName": "Bauleitung",
+    "taskLine": "Lüftungskanäle prüfen @pau #mep morgen"
   },
   "ui": {
     "8 requirements": "8 Anforderungen",
@@ -226,6 +227,71 @@
         "evidence": "Nachweise aus dem geprüften Modell",
         "bcf": "Lücken gehen als BCF hinaus"
       }
+    },
+    "cde-upload": {
+      "title": "Hochladen",
+      "hook": "Hochladen: ZIP ablegen, die CDE ordnet es",
+      "beats": {
+        "drop": "Die ganze Lieferung ablegen",
+        "unpacked": "Entpackt sich selbst, mit Ordnern",
+        "named": "ISO-19650-Name und Status für jede Datei",
+        "preview": "Jedes IFC öffnen, ohne Download"
+      }
+    },
+    "cde-gate": {
+      "title": "Qualitätsprüfung",
+      "hook": "Prüfen: nichts wird unter Ihrem Standard veröffentlicht",
+      "beats": {
+        "every": "Jeder Upload bekommt einen Health Score",
+        "minimum": "Sie legen das Minimum fest",
+        "reviewer": "Und wer freigeben muss"
+      }
+    },
+    "cde-tasks": {
+      "title": "Aufgaben",
+      "hook": "Koordinieren: jede Aufgabe bei ihrer Datei",
+      "beats": {
+        "write": "Schreiben Sie sie, wie Sie sie sagen",
+        "parsed": "Person, Label und Datum erkannt",
+        "approve": "Was auf Ihre Freigabe wartet, an einem Ort"
+      }
+    },
+    "cde-client": {
+      "title": "Kundenseite",
+      "hook": "Übergeben: eine Seite für Ihren Kunden",
+      "beats": {
+        "layout": "Das Layout passend zur Botschaft wählen",
+        "brand": "Ihr Logo und Ihre Farben, seine Modelle",
+        "model": "Das Modell zuerst, in 3D"
+      }
+    },
+    "cde-reception": {
+      "title": "Eingang",
+      "hook": "Zulieferer laden über einen Link hoch, ohne Konto",
+      "beats": {
+        "link": "Ihre Anforderungen auf der Seite des Zulieferers",
+        "fails": "Ein falscher Name wird erkannt, bevor er ankommt",
+        "inbox": "Ihr Eingang: nur bereits Geprüftes",
+        "review": "Jede Lieferung neben der vorigen",
+        "before": "Annehmen oder zurückgeben mit einer Taste",
+        "suppliers": "Und sehen, wer gut liefert"
+      }
+    },
+    "cde-projects": {
+      "title": "Projekte",
+      "hook": "Jedes Projekt mit seiner Qualität im Zeitverlauf",
+      "beats": {
+        "score": "Der Score jeder Lieferung und sein Trend"
+      }
+    },
+    "cde-mail": {
+      "title": "Kunden-Updates",
+      "hook": "Updates, die Ihr Kunde wirklich liest",
+      "beats": {
+        "weekly": "Der Wochenbericht schreibt sich selbst",
+        "real": "Aus echten Daten: Score, Modelle, Issues",
+        "approve": "Sie geben frei, er geht in seiner Sprache raus"
+      }
     }
   },
   "personas": {
@@ -261,6 +327,29 @@
       "problem": "Das Modell ist übergeben.\nUnd wer kann es jetzt öffnen?",
       "payoff": "Jedes Modell, offen in einem Browser-Tab",
       "cta": "Viewer öffnen"
+    }
+  },
+  "cde": {
+    "cde-how-it-works": {
+      "title": "So funktioniert die CDE, vom Upload bis zum Kunden",
+      "who": "Für BIM-Manager und kleine Büros",
+      "problem": "Modelle im Postfach, Pläne auf irgendeinem Desktop,\nFreigaben in einem Chat verloren.",
+      "payoff": "Ein Ort für Dateien, Prüfungen, Aufgaben und Ihren Kunden",
+      "cta": "Vorschau öffnen"
+    },
+    "cde-supplier-reception": {
+      "title": "Modelle von Zulieferern, schon geprüft",
+      "who": "Für Bauunternehmen und BIM-Manager",
+      "problem": "Jeder Zulieferer schickt eine andere Datei,\nund Sie prüfen jede von Hand.",
+      "payoff": "Zulieferer prüfen kostenlos. Sie erhalten nur, was passt",
+      "cta": "Vorschau öffnen"
+    },
+    "cde-client-updates": {
+      "title": "Ihr Kunde auf dem Laufenden, ohne Berichte zu schreiben",
+      "who": "Für Büros, die ihren Kunden berichten",
+      "problem": "Jeden Freitag derselbe Bericht,\nvon Hand geschrieben.",
+      "payoff": "Ihr Kunde sieht, was wirklich vorankam, mit Ihrer Marke",
+      "cta": "Vorschau öffnen"
     }
   }
 }

@@ -15,7 +15,8 @@
     "client": "Hôpital Nord",
     "searchPerson": "marta",
     "searchFeature": "contrôle qualité",
-    "roleName": "Conducteur de travaux"
+    "roleName": "Conducteur de travaux",
+    "taskLine": "Vérifier les gaines @pau #mep demain"
   },
   "ui": {
     "8 requirements": "8 exigences",
@@ -226,6 +227,71 @@
         "evidence": "Les preuves viennent du modèle vérifié",
         "bcf": "Les manques partent en BCF"
       }
+    },
+    "cde-upload": {
+      "title": "Déposer",
+      "hook": "Déposez : un ZIP, et le CDE le range",
+      "beats": {
+        "drop": "Déposez la livraison entière",
+        "unpacked": "Elle se décompresse seule, dossiers compris",
+        "named": "Nom ISO 19650 et statut pour chaque fichier",
+        "preview": "Ouvrez n'importe quel IFC sans le télécharger"
+      }
+    },
+    "cde-gate": {
+      "title": "Contrôle qualité",
+      "hook": "Contrôlez : rien n'est publié sous votre standard",
+      "beats": {
+        "every": "Chaque dépôt reçoit son Health Score",
+        "minimum": "Vous fixez le minimum pour publier",
+        "reviewer": "Et qui doit valider"
+      }
+    },
+    "cde-tasks": {
+      "title": "Tâches",
+      "hook": "Coordonnez : chaque tâche à côté de son fichier",
+      "beats": {
+        "write": "Écrivez-la comme vous la diriez",
+        "parsed": "Personne, étiquette et date, comprises",
+        "approve": "Ce qui attend votre validation, au même endroit"
+      }
+    },
+    "cde-client": {
+      "title": "Page client",
+      "hook": "Livrez : une page pour votre client",
+      "beats": {
+        "layout": "Choisissez la mise en page selon le message",
+        "brand": "Votre logo et vos couleurs, ses maquettes",
+        "model": "La maquette d'abord, en 3D"
+      }
+    },
+    "cde-reception": {
+      "title": "Réception",
+      "hook": "Les sous-traitants déposent par un lien, sans compte",
+      "beats": {
+        "link": "Vos exigences, sur la page du sous-traitant",
+        "fails": "Un nom erroné est repéré avant de vous arriver",
+        "inbox": "Votre boîte : seulement ce qui est déjà contrôlé",
+        "review": "Chaque livraison, à côté de la précédente",
+        "before": "Acceptez ou renvoyez d'une touche",
+        "suppliers": "Et voyez qui livre bien"
+      }
+    },
+    "cde-projects": {
+      "title": "Projets",
+      "hook": "Chaque projet, avec sa qualité dans le temps",
+      "beats": {
+        "score": "La note de chaque livraison et sa tendance"
+      }
+    },
+    "cde-mail": {
+      "title": "Nouvelles aux clients",
+      "hook": "Des nouvelles que votre client lit vraiment",
+      "beats": {
+        "weekly": "Le rapport hebdomadaire s'écrit seul",
+        "real": "À partir de données réelles : note, maquettes, incidents",
+        "approve": "Vous validez, il part dans sa langue"
+      }
     }
   },
   "personas": {
@@ -261,6 +327,29 @@
       "problem": "Le modèle est livré.\nEt maintenant, qui peut l’ouvrir ?",
       "payoff": "Chaque modèle, ouvert dans un onglet",
       "cta": "Ouvrir la visionneuse"
+    }
+  },
+  "cde": {
+    "cde-how-it-works": {
+      "title": "Comment fonctionne le CDE, du dépôt au client",
+      "who": "Pour les BIM managers et les petites agences",
+      "problem": "Des maquettes dans les mails, des plans sur le bureau de quelqu'un,\ndes validations perdues dans un chat.",
+      "payoff": "Un seul endroit pour les fichiers, les contrôles, les tâches et votre client",
+      "cta": "Ouvrir l’aperçu"
+    },
+    "cde-supplier-reception": {
+      "title": "Des maquettes de sous-traitants déjà contrôlées",
+      "who": "Pour les entreprises et les BIM managers",
+      "problem": "Chaque sous-traitant envoie un fichier différent,\net vous les contrôlez à la main.",
+      "payoff": "Les sous-traitants contrôlent gratuitement. Vous ne recevez que ce qui est conforme",
+      "cta": "Ouvrir l’aperçu"
+    },
+    "cde-client-updates": {
+      "title": "Votre client informé sans rédiger de rapports",
+      "who": "Pour les agences qui rendent compte à leurs clients",
+      "problem": "Chaque vendredi, le même rapport\nécrit à la main.",
+      "payoff": "Votre client voit ce qui a vraiment avancé, à vos couleurs",
+      "cta": "Ouvrir l’aperçu"
     }
   }
 }

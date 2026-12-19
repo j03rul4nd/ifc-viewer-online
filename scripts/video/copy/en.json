@@ -15,7 +15,8 @@
     "client": "Hospital Norte",
     "searchPerson": "marta",
     "searchFeature": "quality gate",
-    "roleName": "Site lead"
+    "roleName": "Site lead",
+    "taskLine": "Check the ducts @pau #mep tomorrow"
   },
   "clips": {
     "files": {
@@ -201,6 +202,71 @@
         "evidence": "Evidence from the checked model",
         "bcf": "Gaps go out as BCF"
       }
+    },
+    "cde-upload": {
+      "title": "Upload",
+      "hook": "Upload: drop a ZIP and the CDE sorts it",
+      "beats": {
+        "drop": "Drop the whole delivery",
+        "unpacked": "It unpacks itself, folders kept",
+        "named": "ISO 19650 names and a state for each file",
+        "preview": "Open any IFC without downloading it"
+      }
+    },
+    "cde-gate": {
+      "title": "Quality gate",
+      "hook": "Check: nothing is published below your standard",
+      "beats": {
+        "every": "Every upload gets a Health Score",
+        "minimum": "You set the minimum to publish",
+        "reviewer": "And who has to approve it"
+      }
+    },
+    "cde-tasks": {
+      "title": "Tasks",
+      "hook": "Coordinate: each task next to its file",
+      "beats": {
+        "write": "Write it the way you would say it",
+        "parsed": "Person, tag and date, understood",
+        "approve": "What waits for your approval, in one place"
+      }
+    },
+    "cde-client": {
+      "title": "Client page",
+      "hook": "Deliver: one page for your client",
+      "beats": {
+        "layout": "Pick a layout for what you need to tell",
+        "brand": "Your logo and colours, their models",
+        "model": "The model comes first, in 3D"
+      }
+    },
+    "cde-reception": {
+      "title": "Reception",
+      "hook": "Suppliers upload through a link, no account",
+      "beats": {
+        "link": "Your requirements, on the supplier's page",
+        "fails": "A wrong name is caught before it reaches you",
+        "inbox": "Your inbox: only what was checked",
+        "review": "Each delivery, next to the one before",
+        "before": "Accept it or return it with one key",
+        "suppliers": "And see who delivers well"
+      }
+    },
+    "cde-projects": {
+      "title": "Projects",
+      "hook": "Every project, with its quality over time",
+      "beats": {
+        "score": "The score of each delivery, and its trend"
+      }
+    },
+    "cde-mail": {
+      "title": "Client updates",
+      "hook": "Updates your client actually reads",
+      "beats": {
+        "weekly": "The weekly report writes itself",
+        "real": "From real data: score, models, issues",
+        "approve": "You approve it, it goes out in their language"
+      }
     }
   },
   "personas": {
@@ -236,6 +302,29 @@
       "problem": "The model is handed over.\nNow who can open it?",
       "payoff": "Every model, open in a browser tab",
       "cta": "Open the viewer"
+    }
+  },
+  "cde": {
+    "cde-how-it-works": {
+      "title": "How the CDE works, from upload to client",
+      "who": "For BIM managers and small studios",
+      "problem": "Models in email, drawings on someone's desktop,\napprovals lost in a chat.",
+      "payoff": "One place for files, checks, tasks and your client",
+      "cta": "Open the preview"
+    },
+    "cde-supplier-reception": {
+      "title": "Supplier models that arrive already checked",
+      "who": "For contractors and BIM managers",
+      "problem": "Every supplier sends a different file,\nand you check each one by hand.",
+      "payoff": "Suppliers check for free. You only receive what complies",
+      "cta": "Open the preview"
+    },
+    "cde-client-updates": {
+      "title": "Keep your client up to date without writing reports",
+      "who": "For studios that report to clients",
+      "problem": "Every Friday, the same report,\nwritten by hand.",
+      "payoff": "Your client sees what really moved, with your brand",
+      "cta": "Open the preview"
     }
   }
 }

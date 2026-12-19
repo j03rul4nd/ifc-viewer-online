@@ -80,6 +80,31 @@ and updates the manifest. `npm run video` keeps these entries. Run
 
 Sources and licences: `public/media/film/CREDITS.txt`.
 
+## CDE explainers
+
+Three films that explain the paid workspace in chapters, with music, for the blog
+articles that lead to the plans. Each one is an opening card (the problem), a few
+chapters recorded whole from the workspace preview on the Project plan (the hook of
+each chapter is its title) and the end card.
+
+| Film | Chapters | Articles |
+|---|---|---|
+| `cde-how-it-works` (~57 s) | upload, quality gate, tasks, client page | `iso-19650-cde-small-studio`, `ifc-delivery-control-walkthrough`, `iso19650-ifc-checklist` |
+| `cde-supplier-reception` (~40 s) | supplier link and inbox, quality gate | `supplier-ifc-upload-page-no-account`, `cde-supplier-data-isolation`, `ifc-reception-pilot-step-by-step`, `review-subcontractor-ifc-models` |
+| `cde-client-updates` (~40 s) | projects, client page, client updates | `weekly-bim-client-update`, `bim-project-email-templates`, `branded-client-portal-bim-delivery` |
+
+```bash
+npm run video -- --set cde --orient h     # record, ten languages (landscape only)
+npm run video:music                       # score each film to its cuts and add the sound
+```
+
+The chapters live in `scripts/video/cde.ts`, their words in `copy/<lang>.json`
+(`clips.cde-*`, `cde.<film>`). The music is synthesised by `scripts/video/cde_music.py`
+with the films' kit (`launch-film/scripts/sonido.py`, `PYTHON` needs numpy and scipy):
+the motif returns at each chapter, which starts on a soft hit, and the end card has
+its own figure. Placement and blog captions: `CDE_PLAN` in `src/lib/blog-scenes.ts`
+and `src/lib/blog-cde-films.ts`.
+
 ## How it works
 
 | File | Role |

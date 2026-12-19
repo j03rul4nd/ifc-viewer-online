@@ -15,7 +15,8 @@
     "client": "Hospital Norte",
     "searchPerson": "marta",
     "searchFeature": "controle de qualidade",
-    "roleName": "Mestre de obras"
+    "roleName": "Mestre de obras",
+    "taskLine": "Revisar os dutos @pau #mep amanhã"
   },
   "ui": {
     "8 requirements": "8 requisitos",
@@ -226,6 +227,71 @@
         "evidence": "Evidências do modelo verificado",
         "bcf": "O que falta sai em BCF"
       }
+    },
+    "cde-upload": {
+      "title": "Enviar",
+      "hook": "Envie: solte um ZIP e o CDE organiza",
+      "beats": {
+        "drop": "Solte a entrega inteira",
+        "unpacked": "Descompacta sozinha, com as pastas",
+        "named": "Nome ISO 19650 e estado em cada arquivo",
+        "preview": "Abra qualquer IFC sem baixar"
+      }
+    },
+    "cde-gate": {
+      "title": "Controle de qualidade",
+      "hook": "Verifique: nada é publicado abaixo do seu padrão",
+      "beats": {
+        "every": "Cada envio recebe o seu Health Score",
+        "minimum": "Você define o mínimo para publicar",
+        "reviewer": "E quem tem de aprovar"
+      }
+    },
+    "cde-tasks": {
+      "title": "Tarefas",
+      "hook": "Coordene: cada tarefa junto ao seu arquivo",
+      "beats": {
+        "write": "Escreva como diria",
+        "parsed": "Pessoa, etiqueta e data, entendidas",
+        "approve": "O que espera a sua aprovação, num só lugar"
+      }
+    },
+    "cde-client": {
+      "title": "Página do cliente",
+      "hook": "Entregue: uma página para o seu cliente",
+      "beats": {
+        "layout": "Escolha o layout conforme o que quer contar",
+        "brand": "O seu logo e as suas cores, os modelos dele",
+        "model": "O modelo primeiro, em 3D"
+      }
+    },
+    "cde-reception": {
+      "title": "Recepção",
+      "hook": "Os fornecedores enviam por um link, sem conta",
+      "beats": {
+        "link": "Os seus requisitos, na página do fornecedor",
+        "fails": "Um nome errado é detectado antes de chegar",
+        "inbox": "A sua caixa: só o que já foi verificado",
+        "review": "Cada entrega, ao lado da anterior",
+        "before": "Aceite ou devolva com uma tecla",
+        "suppliers": "E veja quem entrega bem"
+      }
+    },
+    "cde-projects": {
+      "title": "Projetos",
+      "hook": "Cada projeto, com a sua qualidade ao longo do tempo",
+      "beats": {
+        "score": "A nota de cada entrega e a sua tendência"
+      }
+    },
+    "cde-mail": {
+      "title": "Novidades para clientes",
+      "hook": "Novidades que o seu cliente lê de verdade",
+      "beats": {
+        "weekly": "O relatório semanal escreve-se sozinho",
+        "real": "Com dados reais: nota, modelos, problemas",
+        "approve": "Você aprova e ele sai no idioma do cliente"
+      }
     }
   },
   "personas": {
@@ -261,6 +327,29 @@
       "problem": "O modelo foi entregue.\nE agora, quem consegue abrir?",
       "payoff": "Qualquer modelo, aberto em uma aba",
       "cta": "Abrir o visualizador"
+    }
+  },
+  "cde": {
+    "cde-how-it-works": {
+      "title": "Como funciona o CDE, do envio ao cliente",
+      "who": "Para gestores BIM e pequenos escritórios",
+      "problem": "Modelos no e-mail, plantas no computador de alguém,\naprovações perdidas num chat.",
+      "payoff": "Um só lugar para arquivos, verificações, tarefas e o seu cliente",
+      "cta": "Abrir a pré-visualização"
+    },
+    "cde-supplier-reception": {
+      "title": "Modelos de fornecedores que chegam já verificados",
+      "who": "Para construtoras e gestores BIM",
+      "problem": "Cada fornecedor envia um arquivo diferente\ne você verifica cada um à mão.",
+      "payoff": "Os fornecedores verificam grátis. Você só recebe o que cumpre",
+      "cta": "Abrir a pré-visualização"
+    },
+    "cde-client-updates": {
+      "title": "O seu cliente em dia sem escrever relatórios",
+      "who": "Para escritórios que informam os seus clientes",
+      "problem": "Toda sexta-feira, o mesmo relatório\nescrito à mão.",
+      "payoff": "O seu cliente vê o que realmente avançou, com a sua marca",
+      "cta": "Abrir a pré-visualização"
     }
   }
 }
