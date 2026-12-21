@@ -42,6 +42,12 @@ export class TrajectoryLine {
   setResolution(width: number, height: number): void { this.mat.resolution.set(width, height) }
   setColor(color: THREE.ColorRepresentation): void { this.mat.color.set(color) }
   setWidth(px: number): void { this.mat.linewidth = px }
+  setOpacity(v: number): void {
+    const k = Math.max(0, Math.min(1, v))
+    if (this.mat.transparent !== k < 1) { this.mat.transparent = k < 1; this.mat.needsUpdate = true }
+    this.mat.opacity = k
+    this.object.visible = k > 0.004
+  }
 
   /** Draw only the first `n` segments. */
   setRevealSegments(n: number): void {

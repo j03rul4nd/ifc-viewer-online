@@ -24,13 +24,24 @@ const listeners = new Set<() => void>()
 
 export function getRealityLayers(): readonly RealityLayer[] { return layers }
 export function onRealityLayersChange(fn: () => void): () => void { listeners.add(fn); return () => listeners.delete(fn) }
-function changed(): void { for (const fn of listeners) fn() }
+let version = 0
+let lastHost: Pick<RealityHost, 'requestRender'> | null = null
+function changed(): void { version++; for (const fn of listeners) fn() }
+/** Bumps on every add / remove / visibility change (useSyncExternalStore snapshot). */
+export function realityLayersVersion(): number { return version }
+
+/** Show / hide one capture (frustums, trajectory and points together). */
+export function setRealityLayerVisible(layer: RealityLayer, visible: boolean): void {
+  layer.object.visible = visible
+  lastHost?.requestRender()
+  changed()
+}
 
 export function removeRealityLayer(layer: RealityLayer, host?: Pick<RealityHost, 'requestRender'>): void {
   const i = layers.indexOf(layer)
   if (i >= 0) layers.splice(i, 1)
   layer.dispose()
-  host?.requestRender()
+  ;(host ?? lastHost)?.requestRender()
   changed()
 }
 
@@ -65,6 +76,7 @@ export async function parseRealityFiles(files: File[]): Promise<{ captures: Arra
  */
 export async function importRealityCapture(files: File[], host: RealityHost): Promise<RealityImportResult> {
   const { captures, rest, errors } = await parseRealityFiles(files)
+  lastHost = host
   const added: RealityLayer[] = []
   for (const { capture, images } of captures) {
     const color = layers.length % 2 === 0 ? CAPTURE_COLORS.a : CAPTURE_COLORS.b

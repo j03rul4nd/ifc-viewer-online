@@ -10,5 +10,6 @@ export { SparsePoints } from './sparse-points'
 export { RealityLayer, levellingQuaternion } from './reality-layer'
 export {
   importRealityCapture, parseRealityFiles, getRealityLayers, onRealityLayersChange,
-  removeRealityLayer, clearRealityLayers, type RealityHost, type RealityImportResult,
+  removeRealityLayer, clearRealityLayers, setRealityLayerVisible, realityLayersVersion, type RealityHost, type RealityImportResult,
 } from './import'
+export { installRealityCinematics, frustumsFadeable } from './cinematic'

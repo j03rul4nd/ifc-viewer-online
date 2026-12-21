@@ -169,8 +169,9 @@ describe('templates', () => {
   })
   it('drone reveal opens the vignette and closes it on the island', () => {
     const seq = buildTemplate('droneReveal', { duration: 20, bounds: B, roles: all })
-    expect(valueAt(seq.vignette!, 0)).toBeLessThan(0.5)
-    expect(valueAt(seq.vignette!, 12)).toBeGreaterThan(1.3)
+    expect(valueAt(seq.vignette!, 0)).toBeLessThanOrEqual(0.5)
+    expect(valueAt(seq.vignette!, 12)).toBeGreaterThan(0.9)
+    for (let t = 0; t <= 20; t += 0.5) expect(valueAt(seq.vignette!, t)).toBeLessThan(1.4)
     expect(valueAt(seq.vignette!, 20)).toBeLessThanOrEqual(0.5)
     const splat = seq.tracks.find((t) => t.role === 'splat')!
     expect(valueAt(splat.keys, 2)).toBe(0)

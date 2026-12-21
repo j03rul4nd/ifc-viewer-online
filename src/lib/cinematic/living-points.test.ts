@@ -1,0 +1,99 @@
+import { describe, it, expect } from 'vitest'
+import * as THREE from 'three'
+import { livingPointsAt, LIVING_IDLE, scatterDistance, patchPointsShaders, livingPointsFadeable, installLivingPoints } from './living-points'
+
+function cloud(n = 100): THREE.Points {
+  const pos = new Float32Array(n * 3).map((_, i) => (i % 7) - 3)
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  return new THREE.Points(g, new THREE.PointsMaterial({ size: 0.1 }))
+}
+
+describe('livingPointsAt', () => {
+  it('starts scattered and sparse, ends assembled, dense and calm', () => {
+    const a = livingPointsAt(0)
+    expect(a.assemble).toBe(0)
+    expect(a.density).toBeCloseTo(0.12)
+    const z = livingPointsAt(1)
+    expect(z).toEqual({ ...LIVING_IDLE })
+  })
+  it('assembly, density and sweep move forward monotonically', () => {
+    let prev = livingPointsAt(0)
+    for (let r = 0.05; r <= 1.0001; r += 0.05) {
+      const s = livingPointsAt(r)
+      expect(s.assemble).toBeGreaterThanOrEqual(prev.assemble)
+      expect(s.density).toBeGreaterThanOrEqual(prev.density)
+      if (r < 0.999 && prev.sweep > -1) expect(s.sweep).toBeGreaterThanOrEqual(prev.sweep)
+      prev = s
+    }
+    expect(livingPointsAt(0.5).sweep).toBeGreaterThan(0)
+    expect(livingPointsAt(0.5).sweep).toBeLessThan(1)
+  })
+  it('pulses size mid-assembly only', () => {
+    const sizes = Array.from({ length: 21 }, (_, i) => livingPointsAt(i / 20).sizeMul)
+    expect(Math.max(...sizes)).toBeGreaterThan(1.1)
+    expect(sizes[0]).toBe(1)
+    expect(sizes[20]).toBeCloseTo(1)
+  })
+  it('opacity maps to dissolve', () => {
+    expect(livingPointsAt(1, 0.25).dissolve).toBeCloseTo(0.75)
+    expect(livingPointsAt(1, 2).dissolve).toBe(0)
+  })
+  it('scatter shrinks to zero when assembled', () => {
+    expect(scatterDistance(0.5, 0, 10)).toBeCloseTo(9)
+    expect(scatterDistance(0.5, 1, 10)).toBe(0)
+    expect(scatterDistance(0.5, 0.5, 10)).toBeLessThan(scatterDistance(0.5, 0.25, 10))
+  })
+})
+
+describe('shader patch', () => {
+  it('finds every injection point in three’s points shaders', () => {
+    const { vertex, fragment } = patchPointsShaders(THREE.ShaderLib.points.vertexShader, THREE.ShaderLib.points.fragmentShader)
+    expect(vertex).toContain('uLpAssemble')
+    expect(vertex).toContain('uLpSizeMul * (1.0 + 0.8 * vLpSweep)')
+    expect(vertex).not.toContain('gl_PointSize = size;')
+    expect(fragment).toContain('if (vLpRand < uLpDissolve) discard;')
+  })
+  it('install / uninstall swaps the program and back', () => {
+    const m = new THREE.PointsMaterial()
+    const v0 = m.version
+    const fx = installLivingPoints(m, { yMin: 0, yMax: 1, scatter: 1 })
+    expect(m.customProgramCacheKey()).toBe('living-points-v1')
+    fx.uninstall()
+    expect(m.customProgramCacheKey()).not.toBe('living-points-v1')
+    expect(m.version).toBeGreaterThan(v0)
+  })
+})
+
+describe('re-install (second clip in one session)', () => {
+  it('reuses the uniforms three already bound and resets them to idle', () => {
+    const m = new THREE.PointsMaterial()
+    const a = installLivingPoints(m, { yMin: 0, yMax: 1, scatter: 1 })
+    const shader = { uniforms: {} as Record<string, { value: unknown }>, vertexShader: THREE.ShaderLib.points.vertexShader, fragmentShader: THREE.ShaderLib.points.fragmentShader }
+    m.onBeforeCompile(shader as never, null as never)
+    a.set({ assemble: 0, dissolve: 1, sweep: 0.5, sizeMul: 2, density: 1 })
+    a.uninstall()
+    expect(shader.uniforms.uLpDissolve.value).toBe(0)
+    const b = installLivingPoints(m, { yMin: 0, yMax: 1, scatter: 1 })
+    b.set({ assemble: 0.5, dissolve: 0.25, sweep: 0.1, sizeMul: 1, density: 1 })
+    // The program compiled for the first install still sees the second one's values.
+    expect(shader.uniforms.uLpDissolve.value).toBe(0.25)
+  })
+})
+
+describe('livingPointsFadeable', () => {
+  it('drives draw range + visibility from the timeline and restores', () => {
+    const p = cloud(100)
+    const f = livingPointsFadeable(p)
+    f.setRevealProgress!(0)
+    expect(p.geometry.drawRange.count).toBe(12)
+    f.setRevealProgress!(1)
+    expect(p.geometry.drawRange.count).toBe(100)
+    f.setOpacity(0)
+    expect(p.visible).toBe(false)
+    f.restore!()
+    expect(p.visible).toBe(true)
+    expect(p.geometry.drawRange.count).toBe(Infinity)
+    expect((p.material as THREE.PointsMaterial).customProgramCacheKey()).not.toBe('living-points-v1')
+  })
+})

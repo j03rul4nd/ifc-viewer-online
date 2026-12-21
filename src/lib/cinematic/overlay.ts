@@ -24,12 +24,25 @@ export function vignetteRadii(w: number, h: number, radius: number, softness = 0
   return { inner: Math.max(0, outer * (1 - softness)), outer }
 }
 
-/** Darken everything outside a soft circle. radius ≥ 1.4 draws nothing. */
-export function drawVignette(ctx: Ctx2D, radius: number, softness = 0.35): void {
+/**
+ * Darken everything outside a soft circle and lift the inside a hair, so the
+ * disc reads even on an empty black frame (the reference reels' look).
+ * radius ≥ 1.4 draws nothing.
+ */
+export function drawVignette(ctx: Ctx2D, radius: number, softness = 0.35, glow = 0.045): void {
   if (radius >= 1.4) return
   const { width: w, height: h } = ctx.canvas
   const { inner, outer } = vignetteRadii(w, h, radius, softness)
   ctx.save()
+  if (glow > 0) {
+    const l = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, outer)
+    l.addColorStop(0, `rgba(255,255,255,${glow})`)
+    l.addColorStop(0.75, `rgba(255,255,255,${glow * 0.6})`)
+    l.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = l
+    ctx.globalAlpha = 1
+    ctx.fillRect(0, 0, w, h)
+  }
   const g = ctx.createRadialGradient(w / 2, h / 2, inner, w / 2, h / 2, outer)
   g.addColorStop(0, 'rgba(0,0,0,0)')
   g.addColorStop(1, 'rgba(0,0,0,1)')

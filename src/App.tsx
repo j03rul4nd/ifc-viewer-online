@@ -298,6 +298,8 @@ import { useSolarAnalysisStore } from './stores/solarAnalysisStore'
 import { toast, useToastStore } from './stores/toastStore'
 import { splitSplatDrop, dropMayHoldSplats, openSplatDrop, disposeAllSplats } from './lib/splat/splat-drop'
 import { splitRealityDrop, hasRealityCapture } from './lib/reality/capture'
+import { installRealityCinematics } from './lib/reality/cinematic'
+import { installSplatCinematics } from './lib/splat/splat-cinematic'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -660,6 +662,12 @@ export default function App() {
   // ── Client presentation skin (D-25) ───────────────────────────────────────
   // `?ui=client` bootstraps uiStore.clientMode; from there the flag is a pure
   // UI layer toggleable in-app (no reload, no remount — model/camera persist).
+  // Reality captures and splats join the cinematic timeline as they are opened.
+  useEffect(() => {
+    const a = installRealityCinematics(), b = installSplatCinematics()
+    return () => { a(); b() }
+  }, [])
+
   useEffect(() => {
     if (urlParams.preset === 'client') useUIStore.getState().setClientMode(true)
   }, [urlParams])

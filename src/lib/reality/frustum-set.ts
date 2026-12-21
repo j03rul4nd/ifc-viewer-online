@@ -36,6 +36,7 @@ export class FrustumSet {
   private readonly planes = new Map<number, THREE.Mesh>()
   private readonly loading = new Set<number>()
   private revealed: number
+  private fade = 1
   private disposed = false
   private readonly opts: Required<FrustumSetOptions>
 
@@ -76,6 +77,19 @@ export class FrustumSet {
   }
 
   setColor(color: THREE.ColorRepresentation): void { this.lineMat.color.set(color) }
+
+  /** Whole-set opacity (lines and photos), 0..1 — cinematics fade through this. */
+  setOpacity(v: number): void {
+    this.fade = Math.max(0, Math.min(1, v))
+    const k = this.fade * this.opts.opacity
+    const mats: THREE.Material[] = [this.lineMat, ...[...this.planes.values()].map((m) => m.material as THREE.Material)]
+    for (const m of mats) {
+      const transparent = k < 1
+      if (m.transparent !== transparent) { m.transparent = transparent; m.needsUpdate = true }
+      m.opacity = k
+    }
+    this.object.visible = k > 0.004
+  }
 
   /** Evenly spaced indices, at most `maxTextured`. */
   defaultTexturedIndices(): number[] {
@@ -135,7 +149,8 @@ export class FrustumSet {
     // flipY=false (ImageBitmap): v=0 is the image's top row.
     g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2))
     g.setIndex([0, 3, 2, 0, 2, 1])
-    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: this.opts.opacity < 1, opacity: this.opts.opacity, toneMapped: false })
+    const op = this.opts.opacity * this.fade
+    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: op < 1, opacity: op, toneMapped: false })
     const mesh = new THREE.Mesh(g, mat)
     mesh.position.set(...pose.position)
     mesh.quaternion.set(...pose.quaternion)

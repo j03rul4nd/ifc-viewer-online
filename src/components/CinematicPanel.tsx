@@ -14,6 +14,12 @@ import { toast } from '../stores/toastStore'
 import { cls } from './cover/ui'
 import { downloadBlob } from '../lib/diffStore'
 import type { ViewerAPI } from '../lib/viewer'
+import * as THREE from 'three'
+import { getRealityLayers } from '../lib/reality/import'
+import { pathExtent } from '../lib/reality/reality-layer'
+import { getSplatLayer, listSplatLayers } from '../lib/splat/splat-registry'
+import { usePointCloudStore } from '../stores/pointCloudStore'
+import type { Fadeable } from '../lib/cinematic'
 import {
   TEMPLATE_IDS, buildTemplate, applyPresentationLook, ifcModelFadeable, presentRoles, previewSequence,
   recordSequence, withRegisteredLayers, type Bounds, type CameraPose, type LayerRegistry, type TemplateId,
@@ -28,27 +34,64 @@ interface Props {
   onClose: () => void
 }
 
-/** Union of every loaded model's box. */
+/** Union of every loaded model's box, capture, splat and point cloud. */
 function sceneBounds(v: ViewerAPI): Bounds | null {
-  let min: number[] | null = null, max: number[] | null = null
+  const box = new THREE.Box3()
   for (const id of v.getLoadedModelIds()) {
     const b = v.getModelBounds(id)
     if (!b) continue
-    const lo = [b.center.x - b.size.x / 2, b.center.y - b.size.y / 2, b.center.z - b.size.z / 2]
-    const hi = [b.center.x + b.size.x / 2, b.center.y + b.size.y / 2, b.center.z + b.size.z / 2]
-    min = min ? min.map((m, i) => Math.min(m, lo[i])) : lo
-    max = max ? max.map((m, i) => Math.max(m, hi[i])) : hi
+    const c = new THREE.Vector3(b.center.x, b.center.y, b.center.z)
+    box.union(new THREE.Box3().setFromCenterAndSize(c, new THREE.Vector3(b.size.x, b.size.y, b.size.z)))
   }
-  if (!min || !max) return null
-  return {
-    center: { x: (min[0] + max[0]) / 2, y: (min[1] + max[1]) / 2, z: (min[2] + max[2]) / 2 },
-    size: { x: max[0] - min[0], y: max[1] - min[1], z: max[2] - min[2] },
+  for (const l of getRealityLayers()) if (l.object.visible) box.union(l.bounds(0.25)) // tight: the subject, not the SfM halo
+  for (const e of listSplatLayers()) {
+    const o = getSplatLayer(e.id)?.object
+    if (!o || !e.visible) continue
+    const sb = new THREE.Box3().setFromObject(o)
+    if (!sb.isEmpty() && Number.isFinite(sb.min.x)) box.union(sb)
   }
+  const pcb = usePointCloudStore.getState().clouds.length ? v.peekPointClouds()?.getBounds() : null
+  if (pcb) box.union(new THREE.Box3(pcb.min.clone(), pcb.max.clone()))
+  if (box.isEmpty()) return null
+  const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3())
+  return { center: { x: c.x, y: c.y, z: c.z }, size: { x: sz.x, y: sz.y, z: sz.z } }
+}
+
+/** A close, slightly oblique view of the first capture frustum (its photo in frame). */
+function captureFocus(): CameraPose | undefined {
+  const layer = getRealityLayers().find((l) => l.object.visible && l.capture.poses.length > 0)
+  if (!layer) return undefined
+  layer.object.updateMatrixWorld(true)
+  const pose = layer.capture.poses[0]
+  const s = pathExtent(layer.capture.poses.map((p) => p.position)) * 0.035
+  const q = new THREE.Quaternion(...pose.quaternion).premultiply(layer.object.getWorldQuaternion(new THREE.Quaternion()))
+  const apex = layer.object.localToWorld(new THREE.Vector3(...pose.position))
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q)
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q)
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q)
+  const eye = apex.clone().addScaledVector(fwd, -s * 8).addScaledVector(up, s * 2.5).addScaledVector(right, s * 3.5)
+  const target = apex.clone().addScaledVector(fwd, s * 0.6)
+  return { position: { x: eye.x, y: eye.y, z: eye.z }, target: { x: target.x, y: target.y, z: target.z }, fovDeg: 40 }
+}
+
+/** LiDAR clouds: shown / hidden at mid-fade (their shader owns opacity). */
+function lidarFadeables(v: ViewerAPI): Fadeable[] {
+  const pc = v.peekPointClouds()
+  if (!pc) return []
+  return usePointCloudStore.getState().clouds.filter((c) => c.visible).map((c) => {
+    let shown = true
+    return {
+      setOpacity(o: number) { const want = o > 0.5; if (want !== shown) { shown = want; pc.setVisible(c.id, want) } },
+      restore() { if (!shown) { shown = true; pc.setVisible(c.id, true) } },
+    }
+  })
 }
 
 function layersFor(v: ViewerAPI): LayerRegistry {
   const ids = v.getLoadedModelIds()
   const base: LayerRegistry = { ifc: ids.map((id) => ifcModelFadeable(v, id)) }
+  const lidar = lidarFadeables(v)
+  if (lidar.length) base.points = lidar
   if (ids.length >= 2) {
     base.epochA = [ifcModelFadeable(v, ids[0])]
     base.epochB = [ifcModelFadeable(v, ids[ids.length - 1])]
@@ -78,7 +121,8 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
     const bounds = sceneBounds(v)
     if (!bounds) { toast(t('cinematic.noModel'), 'info'); return }
     const layers = layersFor(v)
-    const seq = buildTemplate(template, { duration, bounds, roles: presentRoles(layers), title, keyframes: keys })
+    const size0 = SIZE[aspect]
+    const seq = buildTemplate(template, { duration, bounds, roles: presentRoles(layers), title, keyframes: keys, focus: captureFocus(), aspect: size0.w / size0.h })
     const ctrl = new AbortController()
     abortRef.current = ctrl
     setBusy(mode); setProgress(0)

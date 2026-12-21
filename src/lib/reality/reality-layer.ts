@@ -83,7 +83,7 @@ export class RealityLayer {
    * sparse points per axis (SfM clouds carry far outliers that would shrink the
    * view to a dot).
    */
-  bounds(): THREE.Box3 {
+  bounds(quantile = 0.05): THREE.Box3 {
     this.object.updateMatrixWorld(true)
     const local = new THREE.Box3()
     for (const p of this.capture.poses) local.expandByPoint(new THREE.Vector3(...p.position))
@@ -95,7 +95,8 @@ export class RealityLayer {
         const axis = new Float32Array(n)
         for (let i = 0; i < n; i++) axis[i] = pts[i * 3 + c]
         axis.sort()
-        lo.push(axis[Math.floor(n * 0.05)]); hi.push(axis[Math.floor(n * 0.95)])
+        const q = Math.max(0, Math.min(0.49, quantile))
+        lo.push(axis[Math.floor(n * q)]); hi.push(axis[Math.min(n - 1, Math.floor(n * (1 - q)))])
       }
       local.expandByPoint(new THREE.Vector3(lo[0], lo[1], lo[2])).expandByPoint(new THREE.Vector3(hi[0], hi[1], hi[2]))
     }

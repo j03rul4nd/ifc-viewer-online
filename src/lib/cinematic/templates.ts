@@ -4,7 +4,7 @@
 // and capture frustums register (see tracks.ts › registerCinematicLayer).
 
 import type { CameraPose, Pose, Shot } from './path'
-import { defaultFlyPoses } from './path'
+import { defaultFlyPoses, shotPoseAt } from './path'
 import type { Bounds } from './path'
 import type { Sequence } from './sequence'
 import type { LayerRole, LayerTrack, ScalarKey } from './tracks'
@@ -22,6 +22,10 @@ export interface TemplateInput {
   poses?: Pose[]
   /** User-saved views for the 'keyframes' template (2+; fewer falls back to an orbit). */
   keyframes?: CameraPose[]
+  /** droneReveal: a close view of the first capture frustum to open on. */
+  focus?: CameraPose
+  /** Output width / height (default 9:16). Needed to open on `focus`. */
+  aspect?: number
 }
 
 const k = (t: number, v: number): ScalarKey => ({ t, v })
@@ -33,28 +37,46 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
   const reality = input.roles.has('points') || input.roles.has('splat')
   switch (id) {
     case 'droneReveal': {
-      const shots: Shot[] = [
-        { type: 'orbit', duration: 0.15 * D, easing: 'easeInCubic', params: { headingDeg: 20, sweepDeg: 15, fromScale: 1.8, toScale: 1.6, elevationDeg: 30 } },
-        { type: 'orbit', duration: 0.35 * D, easing: 'linear', params: { headingDeg: 35, sweepDeg: 100, fromScale: 1.6, toScale: 1.1, elevationDeg: 30 } },
-        { type: 'pushIn', duration: 0.25 * D, easing: 'linear', params: { headingDeg: 135, sweepDeg: 15, fromScale: 1.1, toScale: 0.6, elevationDeg: 30 } },
-        { type: 'pullBack', duration: 0.25 * D, easing: 'easeOutCubic', params: { headingDeg: 150, sweepDeg: 25, fromScale: 0.6, toScale: 2.2, elevationDeg: 30 } },
-      ]
+      // v1 grammar: one frustum with its photo → pull back while the ring of
+      // frustums traces the flight and the points assemble → cross-fade to the
+      // splat inside a soft circle → slow orbit → pull back to a small island.
+      // Our ending: the IFC fades in on top.
+      const hasSplat = input.roles.has('splat')
+      const hasCapture = input.roles.has('frustums')
+      const ifcEnd = reality && input.roles.has('ifc')
+      const orbit: Shot = { type: 'orbit', duration: 0.4 * D, easing: 'linear', params: { headingDeg: 30, sweepDeg: 85, fromScale: 1.35, toScale: 1.0, elevationDeg: 32 } }
+      const shots: Shot[] = []
+      if (input.focus) {
+        const start = shotPoseAt(orbit, input.bounds, input.aspect ?? 9 / 16, 0)
+        shots.push({ type: 'keyframes', duration: 0.08 * D, easing: 'linear', params: { keyframes: [input.focus] } })
+        shots.push({ type: 'keyframes', duration: 0.14 * D, easing: 'easeInOutCubic', params: { keyframes: [input.focus, start] } })
+      } else {
+        shots.push({ type: 'orbit', duration: 0.22 * D, easing: 'easeInCubic', params: { headingDeg: 5, sweepDeg: 25, fromScale: 1.9, toScale: 1.35, elevationDeg: 32 } })
+      }
+      shots.push(
+        orbit,
+        { type: 'pushIn', duration: 0.2 * D, easing: 'linear', params: { headingDeg: 115, sweepDeg: 20, fromScale: 1.0, toScale: 0.72, elevationDeg: 32 } },
+        { type: 'pullBack', duration: 0.18 * D, easing: 'easeInOutCubic', params: { headingDeg: 135, sweepDeg: 25, fromScale: 0.72, toScale: 1.9, elevationDeg: 34 } },
+      )
+      const splatIn = 0.5 * D, splatFull = 0.62 * D
       const tracks: LayerTrack[] = [
-        track('frustums', 'opacity', [k(0, 0), k(0.05 * D, 1), k(0.45 * D, 1), k(0.55 * D, 0)]),
-        track('frustums', 'reveal', [k(0, 0), k(0.4 * D, 1)]),
-        track('points', 'opacity', [k(0.08 * D, 0), k(0.2 * D, 1), k(0.5 * D, 1), k(0.6 * D, input.roles.has('splat') ? 0 : 1)]),
-        track('points', 'reveal', [k(0.1 * D, 0), k(0.45 * D, 1)]),
-        track('splat', 'opacity', [k(0.45 * D, 0), k(0.6 * D, 1)]),
+        track('frustums', 'opacity', [k(0, 1), k(hasSplat ? 0.48 * D : 0.6 * D, 1), k(hasSplat ? 0.6 * D : 0.72 * D, 0)]),
+        track('frustums', 'reveal', [k(0.08 * D, 0), k(0.45 * D, 1, 'easeInCubic')]),
+        track('points', 'opacity', [k(hasCapture ? 0.06 * D : 0, hasCapture ? 0 : 1), k(0.12 * D, 1), k(splatIn, 1), k(splatFull, hasSplat ? 0 : 1)]),
+        track('points', 'reveal', [k(0.1 * D, 0), k(0.5 * D, 1)]),
+        track('splat', 'opacity', [k(splatIn, 0), k(splatFull, 1)]),
+        track('splat', 'reveal', [k(splatIn - 0.02 * D, 0), k(splatFull + 0.04 * D, 1)]),
         // With reality layers the BIM lands last, on top; alone it "densifies" in.
-        track('ifc', 'opacity', reality
-          ? [k(0.62 * D, 0), k(0.78 * D, 1)]
-          : [k(0.05 * D, 0), k(0.4 * D, 1)]),
+        track('ifc', 'opacity', ifcEnd
+          ? [k(0.8 * D, 0), k(0.92 * D, 1)]
+          : reality ? [k(0, 0)] : [k(0.05 * D, 0), k(0.4 * D, 1)]),
       ]
       return {
         shots, transitions: [], tracks,
-        vignette: [k(0, 0.28), k(0.15 * D, 0.45), k(0.45 * D, 1.5), k(0.75 * D, 1.5), k(D, 0.5)],
+        // Visible disc from the first frame; wide (corners cropped) mid-clip; island at the end.
+        vignette: [k(0, 0.5), k(0.2 * D, 0.62), k(0.5 * D, 0.98), k(0.8 * D, 0.98), k(0.94 * D, 0.5), k(D, 0.44)],
         // Under the island, not over it.
-        title: title ? { text: title, from: 0.82 * D, to: D, fade: 0.5, y: 0.8 } : undefined,
+        title: title ? { text: title, from: 0.84 * D, to: D, fade: 0.5, y: 0.8 } : undefined,
       }
     }
     case 'keyframes': {

@@ -34,11 +34,14 @@ export async function renderSequenceFrame(
   const { width: w, height: h } = ctx.canvas
   applyTracks(seq.tracks, o.layers, t)
   const poses = sequencePosesAt(seq, o.bounds, w / h, t)
+  // Render first, then paint in the same task: the 2D canvas is never left
+  // black across an await (an on-screen preview showed empty frames). Each
+  // WebGL frame is read in the task it was rendered (the buffer clears).
+  const a = await viewer.renderShotFrame(poses.a)
   ctx.globalAlpha = 1
   ctx.fillStyle = '#000'
   ctx.fillRect(0, 0, w, h)
-  // Read each WebGL frame in the same task it was rendered (the buffer clears).
-  ctx.drawImage(await viewer.renderShotFrame(poses.a), 0, 0, w, h)
+  ctx.drawImage(a, 0, 0, w, h)
   if (poses.b && poses.alpha > 0) {
     const gl = await viewer.renderShotFrame(poses.b)
     ctx.globalAlpha = poses.alpha
