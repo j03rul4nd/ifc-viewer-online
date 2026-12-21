@@ -5,7 +5,7 @@ import {
 } from './splat-registry'
 import type { SplatLayerHandle } from './splat-layer'
 
-function fakeHandle(name = 'site.spz', base?: THREE.Matrix4): SplatLayerHandle & { disposed: number } {
+function fakeHandle(name = 'site.spz', base?: THREE.Matrix4): SplatLayerHandle & { disposed: number; opacity: number; reveal: number } {
   const object = new THREE.Object3D()
   if (base) { object.matrixAutoUpdate = false; object.matrix.copy(base) }
   const h = { name, count: 42, anchored: !!base, georef: null, object, disposed: 0, opacity: 1, reveal: 1,
