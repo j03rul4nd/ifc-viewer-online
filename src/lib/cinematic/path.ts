@@ -3,7 +3,7 @@
 // the eye, target and fov at local progress t (0–1). Framing reuses the Clip
 // Studio maths (src/lib/capture/shots.ts) so both stay consistent. Y is up.
 
-import { fitDistance, orbitPoint, pathAt, type Bounds, type CameraPose, type Vec3 } from '../capture/shots'
+import { fitDistanceForView, orbitPoint, pathAt, type Bounds, type CameraPose, type Vec3 } from '../capture/shots'
 import { applyEasing, clamp01, type EasingName } from './easing'
 
 export type { Bounds, CameraPose, Vec3 }
@@ -64,7 +64,12 @@ export function shotPoseAt(shot: Shot, bounds: Bounds, aspect: number, t: number
   const d = DEFAULTS[shot.type]
   const e = applyEasing(shot.easing, clamp01(t))
   const fovDeg = p.fovDeg ?? DEFAULT_FOV
-  const fit = fitDistance(b, fovDeg, aspect, 1.05)
+  const elevation0 = p.elevationDeg ?? d.elevationDeg
+  // Tight box fit (not the bounding sphere, which leaves a 9:16 frame mostly
+  // empty), taken as the worst heading so the distance is the same for every
+  // shot of a sequence and cuts between them do not jump.
+  let fit = 0
+  for (let h = 0; h < 360; h += 30) fit = Math.max(fit, fitDistanceForView(b, fovDeg, aspect, h, elevation0, 1.08))
   const heading = (p.headingDeg ?? 35) + (p.sweepDeg ?? d.sweepDeg) * e
   const elevation = p.elevationDeg ?? d.elevationDeg
   const from = p.fromScale ?? d.fromScale

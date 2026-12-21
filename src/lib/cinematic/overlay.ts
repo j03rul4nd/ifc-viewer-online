@@ -40,7 +40,7 @@ export function drawVignette(ctx: Ctx2D, radius: number, softness = 0.35): void 
 }
 
 /** Big, centred, letter-spaced title ("RESULT"-style). */
-export function drawTitle(ctx: Ctx2D, text: string, alpha: number): void {
+export function drawTitle(ctx: Ctx2D, text: string, alpha: number, y01 = 0.5): void {
   if (alpha <= 0 || !text.trim()) return
   const { width: w, height: h } = ctx.canvas
   const label = text.trim().toUpperCase()
@@ -55,8 +55,9 @@ export function drawTitle(ctx: Ctx2D, text: string, alpha: number): void {
   const mw = ctx.measureText(label).width
   if (mw > maxW) { size = Math.max(12, Math.floor((size * maxW) / mw)); ctx.font = font(size) }
   ctx.fillStyle = 'rgba(0,0,0,0.35)'
-  ctx.fillText(label, w / 2 + size * 0.03, h / 2 + size * 0.04, maxW)
+  const y = h * Math.min(0.95, Math.max(0.05, y01))
+  ctx.fillText(label, w / 2 + size * 0.03, y + size * 0.04, maxW)
   ctx.fillStyle = '#ffffff'
-  ctx.fillText(label, w / 2, h / 2, maxW)
+  ctx.fillText(label, w / 2, y, maxW)
   ctx.restore()
 }

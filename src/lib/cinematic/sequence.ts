@@ -17,6 +17,8 @@ export interface TitleCard {
   from: number
   to: number
   fade?: number
+  /** Vertical position, 0 = top, 1 = bottom. Default 0.5. */
+  y?: number
 }
 
 export interface Sequence {

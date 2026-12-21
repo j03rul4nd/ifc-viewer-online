@@ -46,7 +46,7 @@ export async function renderSequenceFrame(
     ctx.globalAlpha = 1
   }
   if (seq.vignette?.length) drawVignette(ctx as unknown as Ctx2D, valueAt(seq.vignette, t))
-  if (seq.title) drawTitle(ctx as unknown as Ctx2D, seq.title.text, titleAlpha(seq.title, t))
+  if (seq.title) drawTitle(ctx as unknown as Ctx2D, seq.title.text, titleAlpha(seq.title, t), seq.title.y)
 }
 
 /** Drive the whole sequence into a sink. Always restores layers and the viewer. */

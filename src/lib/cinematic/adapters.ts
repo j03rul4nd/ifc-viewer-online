@@ -12,29 +12,22 @@ export interface ModelOpacityHost {
 }
 
 /**
- * One IFC model. Below ~2 % the model is hidden outright (the viewer clamps
- * opacity at 0.02, which would still leave a ghost on black).
+ * One IFC model through the viewer's model opacity (clamped at 0.02 there: a
+ * faint ghost on black). Visibility is never toggled mid-sequence — hiding a
+ * Fragments model drops its streamed tiles and the next frames come out empty.
  */
 export function ifcModelFadeable(host: ModelOpacityHost, modelId: string): Fadeable {
   let last = -1
-  let hidden = false
   return {
     setOpacity(v) {
-      const q = Math.round(v * 50) / 50 // 2 % steps: no material churn on tiny changes
+      const q = Math.max(0.02, Math.round(v * 20) / 20) // 5 % steps: little material churn
       if (q === last) return
       last = q
-      if (q < 0.02) {
-        if (!hidden) { host.setModelVisible(modelId, false); hidden = true }
-        return
-      }
-      if (hidden) { host.setModelVisible(modelId, true); hidden = false }
       host.setModelOpacity(q, modelId)
     },
     restore() {
-      if (hidden) host.setModelVisible(modelId, true)
       host.setModelOpacity(1, modelId)
       last = -1
-      hidden = false
     },
   }
 }

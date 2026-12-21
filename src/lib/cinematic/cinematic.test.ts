@@ -150,12 +150,12 @@ describe('opacity tracks', () => {
     off()
     expect(withRegisteredLayers({}).splat).toBeUndefined()
   })
-  it('IFC adapter hides below 2 % and restores', () => {
+  it('IFC adapter clamps to the viewer floor, skips tiny changes and restores', () => {
     const calls: string[] = []
     const host = { setModelOpacity: (o: number, id?: string) => calls.push(`o:${o}:${id}`), setModelVisible: (id: string, v: boolean) => calls.push(`v:${v}:${id}`) }
     const f = ifcModelFadeable(host, 'm1')
-    f.setOpacity(0); f.setOpacity(0.5); f.setOpacity(0.501); f.restore?.()
-    expect(calls).toEqual(['v:false:m1', 'v:true:m1', 'o:0.5:m1', 'o:1:m1'])
+    f.setOpacity(0); f.setOpacity(0.5); f.setOpacity(0.51); f.restore?.()
+    expect(calls).toEqual(['o:0.02:m1', 'o:0.5:m1', 'o:1:m1'])
   })
 })
 
@@ -171,7 +171,7 @@ describe('templates', () => {
     const seq = buildTemplate('droneReveal', { duration: 20, bounds: B, roles: all })
     expect(valueAt(seq.vignette!, 0)).toBeLessThan(0.5)
     expect(valueAt(seq.vignette!, 12)).toBeGreaterThan(1.3)
-    expect(valueAt(seq.vignette!, 20)).toBeLessThan(0.5)
+    expect(valueAt(seq.vignette!, 20)).toBeLessThanOrEqual(0.5)
     const splat = seq.tracks.find((t) => t.role === 'splat')!
     expect(valueAt(splat.keys, 2)).toBe(0)
     expect(valueAt(splat.keys, 15)).toBe(1)

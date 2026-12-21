@@ -37,7 +37,7 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
         { type: 'orbit', duration: 0.15 * D, easing: 'easeInCubic', params: { headingDeg: 20, sweepDeg: 15, fromScale: 1.8, toScale: 1.6, elevationDeg: 30 } },
         { type: 'orbit', duration: 0.35 * D, easing: 'linear', params: { headingDeg: 35, sweepDeg: 100, fromScale: 1.6, toScale: 1.1, elevationDeg: 30 } },
         { type: 'pushIn', duration: 0.25 * D, easing: 'linear', params: { headingDeg: 135, sweepDeg: 15, fromScale: 1.1, toScale: 0.8, elevationDeg: 30 } },
-        { type: 'pullBack', duration: 0.25 * D, easing: 'easeOutCubic', params: { headingDeg: 150, sweepDeg: 25, fromScale: 0.8, toScale: 3.2, elevationDeg: 30 } },
+        { type: 'pullBack', duration: 0.25 * D, easing: 'easeOutCubic', params: { headingDeg: 150, sweepDeg: 25, fromScale: 0.8, toScale: 2.2, elevationDeg: 30 } },
       ]
       const tracks: LayerTrack[] = [
         track('frustums', 'opacity', [k(0, 0), k(0.05 * D, 1), k(0.45 * D, 1), k(0.55 * D, 0)]),
@@ -52,8 +52,9 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
       ]
       return {
         shots, transitions: [], tracks,
-        vignette: [k(0, 0.28), k(0.15 * D, 0.45), k(0.45 * D, 1.5), k(0.75 * D, 1.5), k(D, 0.32)],
-        title: title ? { text: title, from: 0.82 * D, to: D, fade: 0.5 } : undefined,
+        vignette: [k(0, 0.28), k(0.15 * D, 0.45), k(0.45 * D, 1.5), k(0.75 * D, 1.5), k(D, 0.5)],
+        // Under the island, not over it.
+        title: title ? { text: title, from: 0.82 * D, to: D, fade: 0.5, y: 0.8 } : undefined,
       }
     }
     case 'keyframes': {
