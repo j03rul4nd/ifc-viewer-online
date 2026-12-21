@@ -36,8 +36,8 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
       const shots: Shot[] = [
         { type: 'orbit', duration: 0.15 * D, easing: 'easeInCubic', params: { headingDeg: 20, sweepDeg: 15, fromScale: 1.8, toScale: 1.6, elevationDeg: 30 } },
         { type: 'orbit', duration: 0.35 * D, easing: 'linear', params: { headingDeg: 35, sweepDeg: 100, fromScale: 1.6, toScale: 1.1, elevationDeg: 30 } },
-        { type: 'pushIn', duration: 0.25 * D, easing: 'linear', params: { headingDeg: 135, sweepDeg: 15, fromScale: 1.1, toScale: 0.8, elevationDeg: 30 } },
-        { type: 'pullBack', duration: 0.25 * D, easing: 'easeOutCubic', params: { headingDeg: 150, sweepDeg: 25, fromScale: 0.8, toScale: 2.2, elevationDeg: 30 } },
+        { type: 'pushIn', duration: 0.25 * D, easing: 'linear', params: { headingDeg: 135, sweepDeg: 15, fromScale: 1.1, toScale: 0.6, elevationDeg: 30 } },
+        { type: 'pullBack', duration: 0.25 * D, easing: 'easeOutCubic', params: { headingDeg: 150, sweepDeg: 25, fromScale: 0.6, toScale: 2.2, elevationDeg: 30 } },
       ]
       const tracks: LayerTrack[] = [
         track('frustums', 'opacity', [k(0, 0), k(0.05 * D, 1), k(0.45 * D, 1), k(0.55 * D, 0)]),
