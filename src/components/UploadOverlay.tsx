@@ -435,6 +435,10 @@ function ReviewView({
           </div>
         </div>
       )}
+      {/* 50–200 MB: no warning banner, but the server conversion is still offered. */}
+      {!summary.hasLarge && !isEmbedded() && (
+        <div className="mx-5 sm:mx-6 mt-4 empty:hidden"><LargeOfferSlot entries={entries} veryLarge={false} /></div>
+      )}
 
       {/* Batch */}
       {multi && (
