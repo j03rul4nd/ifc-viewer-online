@@ -11,6 +11,8 @@ export interface Fadeable {
   setOpacity(value: number): void
   /** Optional 0–1 progressive reveal (points densifying, frustums appearing one by one). */
   setRevealProgress?(value: number): void
+  /** Optional 0–1 "densify": points grow toward their largest size. */
+  setGrow?(value: number): void
   /** Put the layer back as it was before the cinematic. */
   restore?(): void
 }
@@ -28,7 +30,7 @@ export interface ScalarKey {
   ease?: EasingName
 }
 
-export type Channel = 'opacity' | 'reveal'
+export type Channel = 'opacity' | 'reveal' | 'grow'
 
 export interface LayerTrack {
   role: LayerRole
@@ -60,6 +62,7 @@ export function applyTracks(tracks: readonly LayerTrack[], layers: LayerRegistry
     const v = clamp01(valueAt(tr.keys, t))
     for (const l of list) {
       if (tr.channel === 'opacity') l.setOpacity(v)
+      else if (tr.channel === 'grow') l.setGrow?.(v)
       else l.setRevealProgress?.(v)
     }
   }

@@ -16,7 +16,7 @@ import { downloadBlob } from '../lib/diffStore'
 import type { ViewerAPI } from '../lib/viewer'
 import * as THREE from 'three'
 import { getRealityLayers } from '../lib/reality/import'
-import { pathExtent } from '../lib/reality/reality-layer'
+import { boxToBounds, boxesOverlap, captureFocusPose, realitySubjectBox } from '../lib/reality/cinematic'
 import { getSplatLayer, listSplatLayers } from '../lib/splat/splat-registry'
 import { usePointCloudStore } from '../stores/pointCloudStore'
 import type { Fadeable } from '../lib/cinematic'
@@ -57,21 +57,16 @@ function sceneBounds(v: ViewerAPI): Bounds | null {
   return { center: { x: c.x, y: c.y, z: c.z }, size: { x: sz.x, y: sz.y, z: sz.z } }
 }
 
-/** A close, slightly oblique view of the first capture frustum (its photo in frame). */
-function captureFocus(): CameraPose | undefined {
-  const layer = getRealityLayers().find((l) => l.object.visible && l.capture.poses.length > 0)
-  if (!layer) return undefined
-  layer.object.updateMatrixWorld(true)
-  const pose = layer.capture.poses[0]
-  const s = pathExtent(layer.capture.poses.map((p) => p.position)) * 0.035
-  const q = new THREE.Quaternion(...pose.quaternion).premultiply(layer.object.getWorldQuaternion(new THREE.Quaternion()))
-  const apex = layer.object.localToWorld(new THREE.Vector3(...pose.position))
-  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q)
-  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q)
-  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(q)
-  const eye = apex.clone().addScaledVector(fwd, -s * 8).addScaledVector(up, s * 2.5).addScaledVector(right, s * 3.5)
-  const target = apex.clone().addScaledVector(fwd, s * 0.6)
-  return { position: { x: eye.x, y: eye.y, z: eye.z }, target: { x: target.x, y: target.y, z: target.z }, fovDeg: 40 }
+/** Visible splats' world boxes. */
+function splatBoxes(): THREE.Box3[] {
+  const out: THREE.Box3[] = []
+  for (const e of listSplatLayers()) {
+    const o = getSplatLayer(e.id)?.object
+    if (!o || !e.visible) continue
+    const sb = new THREE.Box3().setFromObject(o)
+    if (!sb.isEmpty() && Number.isFinite(sb.min.x)) out.push(sb)
+  }
+  return out
 }
 
 /** LiDAR clouds: shown / hidden at mid-fade (their shader owns opacity). */
@@ -118,11 +113,14 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
   async function run(mode: 'preview' | 'record') {
     const v = viewerApiRef.current
     if (!v || busy) return
-    const bounds = sceneBounds(v)
+    // A drone reveal frames the capture's subject (outliers cropped); the IFC lands on top.
+    const subject = template === 'droneReveal' ? realitySubjectBox() : null
+    const bounds = subject ? boxToBounds(subject) : sceneBounds(v)
     if (!bounds) { toast(t('cinematic.noModel'), 'info'); return }
     const layers = layersFor(v)
     const size0 = SIZE[aspect]
-    const seq = buildTemplate(template, { duration, bounds, roles: presentRoles(layers), title, keyframes: keys, focus: captureFocus(), aspect: size0.w / size0.h })
+    const splatOverlaps = !subject || splatBoxes().some((b) => boxesOverlap(subject, b))
+    const seq = buildTemplate(template, { duration, bounds, roles: presentRoles(layers), title, keyframes: keys, focus: captureFocusPose(), splatOverlaps, aspect: size0.w / size0.h })
     const ctrl = new AbortController()
     abortRef.current = ctrl
     setBusy(mode); setProgress(0)

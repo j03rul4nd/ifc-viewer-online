@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
-import { livingPointsAt, LIVING_IDLE, scatterDistance, patchPointsShaders, livingPointsFadeable, installLivingPoints } from './living-points'
+import { applyTracks } from './tracks'
+import { livingPointsAt, LIVING_GROW_MAX, LIVING_IDLE, scatterDistance, patchPointsShaders, livingPointsFadeable, installLivingPoints } from './living-points'
 
 function cloud(n = 100): THREE.Points {
   const pos = new Float32Array(n * 3).map((_, i) => (i % 7) - 3)
@@ -35,6 +36,16 @@ describe('livingPointsAt', () => {
     expect(sizes[0]).toBe(1)
     expect(sizes[20]).toBeCloseTo(1)
   })
+  it('grow swells the sprites to the densified size', () => {
+    expect(livingPointsAt(1, 1, 0).sizeMul).toBeCloseTo(1)
+    expect(livingPointsAt(1, 1, 1).sizeMul).toBeCloseTo(LIVING_GROW_MAX)
+    expect(livingPointsAt(1, 1, 0.5).sizeMul).toBeGreaterThan(1)
+  })
+  it('the grow channel reaches setGrow', () => {
+    const got: number[] = []
+    applyTracks([{ role: 'points', channel: 'grow', keys: [{ t: 0, v: 0 }, { t: 2, v: 1 }] }], { points: [{ setOpacity() {}, setGrow: (v) => got.push(v) }] }, 1)
+    expect(got[0]).toBeGreaterThan(0); expect(got[0]).toBeLessThan(1)
+  })
   it('opacity maps to dissolve', () => {
     expect(livingPointsAt(1, 0.25).dissolve).toBeCloseTo(0.75)
     expect(livingPointsAt(1, 2).dissolve).toBe(0)
@@ -58,9 +69,9 @@ describe('shader patch', () => {
     const m = new THREE.PointsMaterial()
     const v0 = m.version
     const fx = installLivingPoints(m, { yMin: 0, yMax: 1, scatter: 1 })
-    expect(m.customProgramCacheKey()).toBe('living-points-v1')
+    expect(m.customProgramCacheKey()).toBe('living-points-v2')
     fx.uninstall()
-    expect(m.customProgramCacheKey()).not.toBe('living-points-v1')
+    expect(m.customProgramCacheKey()).not.toBe('living-points-v2')
     expect(m.version).toBeGreaterThan(v0)
   })
 })
@@ -94,6 +105,6 @@ describe('livingPointsFadeable', () => {
     f.restore!()
     expect(p.visible).toBe(true)
     expect(p.geometry.drawRange.count).toBe(Infinity)
-    expect((p.material as THREE.PointsMaterial).customProgramCacheKey()).not.toBe('living-points-v1')
+    expect((p.material as THREE.PointsMaterial).customProgramCacheKey()).not.toBe('living-points-v2')
   })
 })

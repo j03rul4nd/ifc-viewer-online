@@ -136,14 +136,16 @@ describe('scene objects', () => {
   it('RealityLayer reveals frustums, path and points progressively and disposes', () => {
     const c = captureFromColmap(model, 'colmap-text', 't')
     const layer = new RealityLayer(c, { levelToCameras: false })
-    const lines = layer.frustums.object.children[0] as THREE.LineSegments
+    const lines = layer.frustums.object.children[0] as THREE.Mesh
+    const segs = () => (lines.geometry as THREE.InstancedBufferGeometry).instanceCount
     layer.setRevealProgress(0)
-    expect(lines.geometry.drawRange.count).toBe(0)
+    expect(segs()).toBe(0)
     expect(layer.points!.object.geometry.drawRange.count).toBe(0)
     layer.setRevealProgress(0.5)
-    expect(lines.geometry.drawRange.count).toBe(16)
+    expect(segs()).toBe(8)
+    expect(layer.frustums.revealedCount).toBe(1)
     layer.setRevealProgress(1)
-    expect(lines.geometry.drawRange.count).toBe(32)
+    expect(segs()).toBe(16)
     expect(layer.points!.object.geometry.drawRange.count).toBe(2)
     layer.dispose()
     expect(layer.object.parent).toBeNull()

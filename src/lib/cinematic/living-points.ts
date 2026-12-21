@@ -6,6 +6,8 @@
 //   sweep:    a bright band travels bottom → top while the cloud assembles
 //   pulse:    point size breathes during assembly, settles at 1
 //   dissolve: on fade-out points drop out in random order (no global alpha)
+//   grow:     "densify" — sprites swell so the sparse cloud reads as a surface
+//   glow:     soft round sprites, a touch brighter in the centre
 
 import * as THREE from 'three'
 import { clamp01 } from './easing'
@@ -26,8 +28,11 @@ export interface LivingPointsState {
 
 const smooth = (x: number) => { const k = clamp01(x); return k * k * (3 - 2 * k) }
 
-/** The whole effect at a timeline instant. reveal/opacity come from the tracks. */
-export function livingPointsAt(reveal: number, opacity = 1): LivingPointsState {
+/** Size multiplier at full "grow" (densified look). */
+export const LIVING_GROW_MAX = 1.8
+
+/** The whole effect at a timeline instant. reveal/opacity/grow come from the tracks. */
+export function livingPointsAt(reveal: number, opacity = 1, grow = 0): LivingPointsState {
   const r = clamp01(reveal)
   const assemble = smooth(r / 0.8)
   // Band starts below the cloud and leaves above it as assembly completes.
@@ -37,7 +42,7 @@ export function livingPointsAt(reveal: number, opacity = 1): LivingPointsState {
     assemble,
     dissolve: 1 - clamp01(opacity),
     sweep,
-    sizeMul: 1 + pulse,
+    sizeMul: (1 + pulse) * (1 + (LIVING_GROW_MAX - 1) * smooth(grow)),
     density: 0.12 + 0.88 * smooth(r),
   }
 }
@@ -76,8 +81,11 @@ varying float vLpRand; varying float vLpSweep;
 const FRAG_BODY = /* glsl */ `
 #include <color_fragment>
 if (vLpRand < uLpDissolve) discard;
-if (length(gl_PointCoord - 0.5) > 0.5) discard;
-diffuseColor.rgb = mix(diffuseColor.rgb, uLpSweepColor, vLpSweep * 0.85);
+float lpD = length(gl_PointCoord - 0.5) * 2.0;
+if (lpD > 1.0) discard;
+diffuseColor.rgb = mix(diffuseColor.rgb, uLpSweepColor, vLpSweep * 0.5);
+diffuseColor.rgb *= 1.0 + 0.45 * (1.0 - lpD * lpD);
+diffuseColor.a *= 1.0 - smoothstep(0.55, 1.0, lpD);
 `
 
 /** The patched shaders, for tests: every injection point must exist in three's chunk. */
@@ -135,7 +143,7 @@ export function installLivingPoints(mat: THREE.PointsMaterial, o: LivingPointsOp
     shader.vertexShader = p.vertex
     shader.fragmentShader = p.fragment
   }
-  mat.customProgramCacheKey = () => 'living-points-v1'
+  mat.customProgramCacheKey = () => 'living-points-v2'
   mat.needsUpdate = true
   return {
     set(s) { setUniforms(uu, s) },
@@ -155,7 +163,19 @@ export function installLivingPoints(mat: THREE.PointsMaterial, o: LivingPointsOp
 /** Sparse SfM clouds read thin at 1080p: points draw this much bigger during a clip. */
 export const LIVING_SIZE_BOOST = 1.6
 
-export function livingPointsFadeable(points: THREE.Points, scatter?: number): Fadeable {
+export interface LivingPointsFrame {
+  /** How far points start from home, world units (default 35 % of the cloud's box diagonal). */
+  scatter?: number
+  /** World-space height range of the sweep (default the cloud's box). */
+  yMin?: number
+  yMax?: number
+}
+
+/**
+ * Pass `frame` for SfM clouds: their raw box includes far outliers, which
+ * would throw the assembling points out of frame and squash the sweep.
+ */
+export function livingPointsFadeable(points: THREE.Points, frame: LivingPointsFrame = {}): Fadeable {
   const mat = points.material as THREE.PointsMaterial
   const geom = points.geometry
   const total = geom.getAttribute('position')?.count ?? 0
@@ -163,21 +183,25 @@ export function livingPointsFadeable(points: THREE.Points, scatter?: number): Fa
   let origVisible = points.visible
   let origSize = mat.size
   let fx: ReturnType<typeof installLivingPoints> | null = null
-  let reveal = 1, opacity = 1
+  let reveal = 1, opacity = 1, grow = 0
+  let origBlend = { transparent: mat.transparent, depthWrite: mat.depthWrite }
   const ensure = () => {
     if (fx) return fx
     range = { start: geom.drawRange.start, count: geom.drawRange.count }
     origVisible = points.visible
     origSize = mat.size
     mat.size = origSize * LIVING_SIZE_BOOST
+    origBlend = { transparent: mat.transparent, depthWrite: mat.depthWrite }
+    // Soft sprite edges need blending; no depth writes so edges don't punch holes.
+    mat.transparent = true; mat.depthWrite = false
     const box = new THREE.Box3().setFromObject(points)
     const size = box.isEmpty() ? 1 : box.getSize(new THREE.Vector3()).length()
-    fx = installLivingPoints(mat, { yMin: box.min.y, yMax: box.max.y, scatter: scatter ?? size * 0.35 })
+    fx = installLivingPoints(mat, { yMin: frame.yMin ?? box.min.y, yMax: frame.yMax ?? box.max.y, scatter: frame.scatter ?? size * 0.35 })
     return fx
   }
   const apply = () => {
     const f = ensure()
-    const s = livingPointsAt(reveal, opacity)
+    const s = livingPointsAt(reveal, opacity, grow)
     f.set(s)
     geom.setDrawRange(0, Math.floor(total * s.density))
     points.visible = origVisible && opacity > 0.004
@@ -185,11 +209,13 @@ export function livingPointsFadeable(points: THREE.Points, scatter?: number): Fa
   return {
     setOpacity(v) { opacity = clamp01(v); apply() },
     setRevealProgress(v) { reveal = clamp01(v); apply() },
+    setGrow(v) { grow = clamp01(v); apply() },
     restore() {
       if (!fx) return
       fx.uninstall(); fx = null
       mat.size = origSize
-      reveal = 1; opacity = 1
+      mat.transparent = origBlend.transparent; mat.depthWrite = origBlend.depthWrite; mat.needsUpdate = true
+      reveal = 1; opacity = 1; grow = 0
       points.visible = origVisible
       geom.setDrawRange(range.start, range.count)
     },

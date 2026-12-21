@@ -1,11 +1,15 @@
 // ─── FrustumSet: many camera frustums in one draw call ───────────────────────
 // Every frustum is 8 edges (apex→4 corners, 4 rim edges) baked in world space
-// into ONE LineSegments, so 1 000 cameras cost one draw call. Revealing N
-// frustums is a drawRange change. Optionally the source photo is textured on
+// into ONE instanced fat-line mesh (LineSegments2, a constant pixel width at
+// any output size), so 1 000 cameras cost one draw call. Revealing
+// N frustums is an instanceCount change. Optionally the source photo is textured on
 // the far plane of up to `maxTextured` frustums (decoded lazily, downscaled,
 // to keep GPU memory bounded).
 
 import * as THREE from 'three'
+import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
+import { LineSegmentsGeometry } from 'three/examples/jsm/lines/LineSegmentsGeometry.js'
+import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import type { CameraIntrinsics, CameraPose } from './types'
 
 export interface FrustumSetOptions {
@@ -13,6 +17,8 @@ export interface FrustumSetOptions {
   /** Distance from apex to far plane, world units. */
   size?: number
   opacity?: number
+  /** Edge width in output pixels (scaled for the render target). */
+  lineWidth?: number
   /** Max frustums carrying their photo at once. */
   maxTextured?: number
   /** Longest side of a decoded thumbnail, px. */
@@ -20,6 +26,7 @@ export interface FrustumSetOptions {
 }
 
 const VERTS_PER_FRUSTUM = 16
+const SEGS_PER_FRUSTUM = VERTS_PER_FRUSTUM / 2
 const DEFAULT_CAM: Pick<CameraIntrinsics, 'width' | 'height' | 'fx' | 'fy' | 'cx' | 'cy'> = { width: 4, height: 3, fx: 3.464, fy: 3.464, cx: 2, cy: 1.5 }
 
 /** The four far-plane corners in camera space (three.js frame): TL, TR, BR, BL. */
@@ -31,8 +38,9 @@ export function frustumCorners(cam: Pick<CameraIntrinsics, 'width' | 'height' | 
 
 export class FrustumSet {
   readonly object = new THREE.Group()
-  private readonly lines: THREE.LineSegments
-  private readonly lineMat: THREE.LineBasicMaterial
+  private readonly lines: LineSegments2
+  private readonly lineGeom: LineSegmentsGeometry
+  private readonly lineMat: LineMaterial
   private readonly planes = new Map<number, THREE.Mesh>()
   private readonly loading = new Set<number>()
   private revealed: number
@@ -45,7 +53,7 @@ export class FrustumSet {
     private readonly cameras: ReadonlyMap<number, CameraIntrinsics>,
     opts: FrustumSetOptions = {},
   ) {
-    this.opts = { color: 0xffffff, size: 1, opacity: 1, maxTextured: 24, thumbnailSize: 256, ...opts }
+    this.opts = { color: 0xffffff, size: 1, opacity: 1, maxTextured: 24, thumbnailSize: 256, lineWidth: 1.6, ...opts }
     const pos = new Float32Array(poses.length * VERTS_PER_FRUSTUM * 3)
     const q = new THREE.Quaternion(), p = new THREE.Vector3()
     poses.forEach((pose, i) => {
@@ -54,16 +62,36 @@ export class FrustumSet {
       const seg = [p, k[0], p, k[1], p, k[2], p, k[3], k[0], k[1], k[1], k[2], k[2], k[3], k[3], k[0]]
       seg.forEach((v, j) => v.toArray(pos, (i * VERTS_PER_FRUSTUM + j) * 3))
     })
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-    this.lineMat = new THREE.LineBasicMaterial({ color: this.opts.color, transparent: this.opts.opacity < 1, opacity: this.opts.opacity })
-    this.lines = new THREE.LineSegments(g, this.lineMat)
+    this.lineGeom = new LineSegmentsGeometry()
+    if (poses.length > 0) this.lineGeom.setPositions(pos)
+    this.lineMat = new LineMaterial({
+      color: new THREE.Color(this.opts.color).getHex(), linewidth: this.opts.lineWidth, worldUnits: false,
+      transparent: this.opts.opacity < 1, opacity: this.opts.opacity, toneMapped: false,
+    })
+    this.lines = new LineSegments2(this.lineGeom, this.lineMat)
+    this.lines.frustumCulled = false
+    // Pixel widths need the target's size: take it from the viewport being
+    // drawn (canvas, or a 1080×1920 recording target alike).
+    const vp = new THREE.Vector4()
+    this.lines.onBeforeRender = (renderer) => {
+      const r = renderer as THREE.WebGLRenderer
+      if (typeof r.getCurrentViewport !== 'function') return
+      r.getCurrentViewport(vp)
+      if (vp.z > 0 && vp.w > 0) this.lineMat.resolution.set(vp.z, vp.w)
+    }
+    if (typeof window !== 'undefined') this.lineMat.resolution.set(window.innerWidth, window.innerHeight)
     this.lines.name = 'reality-frustums'
     this.object.add(this.lines)
     this.revealed = poses.length
   }
 
   get count(): number { return this.poses.length }
+
+  /** Apex → far-plane depth, world units. */
+  get size(): number { return this.opts.size }
+
+  /** Frustums currently drawn (tests / UI). */
+  get revealedCount(): number { return this.revealed }
 
   private camOf(pose: CameraPose): CameraIntrinsics | undefined {
     return pose.cameraId !== undefined ? this.cameras.get(pose.cameraId) : undefined
@@ -72,7 +100,7 @@ export class FrustumSet {
   /** Show only the first `n` frustums (capture order). */
   setRevealCount(n: number): void {
     this.revealed = Math.max(0, Math.min(this.poses.length, Math.round(n)))
-    this.lines.geometry.setDrawRange(0, this.revealed * VERTS_PER_FRUSTUM)
+    this.lineGeom.instanceCount = this.revealed * SEGS_PER_FRUSTUM
     for (const [i, m] of this.planes) m.visible = i < this.revealed
   }
 
@@ -170,7 +198,7 @@ export class FrustumSet {
     this.disposed = true
     for (const m of this.planes.values()) this.disposePlane(m)
     this.planes.clear()
-    this.lines.geometry.dispose()
+    this.lineGeom.dispose()
     this.lineMat.dispose()
     this.object.removeFromParent()
   }

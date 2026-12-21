@@ -40,6 +40,15 @@ describe('droneReveal with a capture', () => {
     expect(valueAt(tr('ifc', 'opacity'), 14)).toBe(0)
     expect(valueAt(tr('ifc', 'opacity'), 19.5)).toBe(1)
   })
+  it('a splat of another place stays hidden; the points densify instead', () => {
+    const seq = buildTemplate('droneReveal', { duration: 20, bounds: B, roles, focus, splatOverlaps: false })
+    const tr = (role: string, ch: string) => seq.tracks.find((t) => t.role === role && t.channel === ch)?.keys
+    for (const t of [0, 10, 14, 20]) expect(valueAt(tr('splat', 'opacity')!, t)).toBe(0)
+    expect(tr('splat', 'reveal')).toBeUndefined()
+    expect(valueAt(tr('points', 'opacity')!, 20)).toBe(1)
+    expect(valueAt(tr('points', 'grow')!, 5)).toBe(0)
+    expect(valueAt(tr('points', 'grow')!, 16)).toBe(1)
+  })
   it('without a splat the points stay to the end', () => {
     const seq = buildTemplate('droneReveal', { duration: 20, bounds: B, roles: new Set(['points', 'frustums']) })
     const keys = seq.tracks.find((t) => t.role === 'points' && t.channel === 'opacity')!.keys
@@ -51,13 +60,14 @@ describe('reality layers on the timeline', () => {
   it('frustum fadeable keeps at least one frustum and hides the trajectory', () => {
     const layer = new RealityLayer(capture(), { levelToCameras: false })
     const f = frustumsFadeable(layer)
-    const lines = layer.frustums.object.children[0] as THREE.LineSegments
+    const lines = layer.frustums.object.children[0] as THREE.Mesh
+    const segs = () => (lines.geometry as THREE.InstancedBufferGeometry).instanceCount
     f.setRevealProgress!(0)
-    expect(lines.geometry.drawRange.count).toBe(16)
+    expect(segs()).toBe(8)
     f.setOpacity(0.5)
     expect(layer.trajectory!.object.visible).toBe(false)
     f.restore!()
-    expect(lines.geometry.drawRange.count).toBe(160)
+    expect(segs()).toBe(80)
     expect(layer.trajectory!.object.visible).toBe(true)
   })
   it('auto-registers on import and unregisters on remove', async () => {

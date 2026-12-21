@@ -22,6 +22,13 @@ export function shuffledOrder(n: number, seed = 1): Uint32Array {
   return idx
 }
 
+/** COLMAP colours are sRGB bytes; three wants linear vertex colours (else they wash out grey). */
+export const SRGB_TO_LINEAR: Float32Array = (() => {
+  const t = new Float32Array(256)
+  for (let i = 0; i < 256; i++) { const c = i / 255; t[i] = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+  return t
+})()
+
 export class SparsePoints {
   readonly object: THREE.Points
   private readonly mat: THREE.PointsMaterial
@@ -35,7 +42,7 @@ export class SparsePoints {
     const pos = new Float32Array(n * 3), col = new Float32Array(n * 3)
     for (let k = 0; k < n; k++) {
       const i = order[k]
-      for (let c = 0; c < 3; c++) { pos[k * 3 + c] = cloud.positions[i * 3 + c]; col[k * 3 + c] = cloud.colors[i * 3 + c] / 255 }
+      for (let c = 0; c < 3; c++) { pos[k * 3 + c] = cloud.positions[i * 3 + c]; col[k * 3 + c] = SRGB_TO_LINEAR[cloud.colors[i * 3 + c]] }
     }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3))

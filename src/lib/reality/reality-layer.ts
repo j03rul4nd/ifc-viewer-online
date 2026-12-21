@@ -5,13 +5,14 @@ import { FrustumSet, type FrustumSetOptions } from './frustum-set'
 import { SparsePoints } from './sparse-points'
 import { CAPTURE_COLORS, TrajectoryLine } from './trajectory-line'
 import { rotateVec } from './convert'
+import { subjectBox, type SubjectBox } from './subject'
 import type { RealityCapture, Vec3 } from './types'
 
 export interface RealityLayerOptions {
   /** Trajectory colour (orange = capture A, cyan = capture B). */
   trajectoryColor?: THREE.ColorRepresentation
   frustumColor?: THREE.ColorRepresentation
-  /** Frustum depth; default 4 % of the camera path's extent. */
+  /** Frustum depth; default 5 % of the subject's radius (see subjectBox). */
   frustumSize?: number
   maxTextured?: number
   /** Rotate the layer so the cameras' average "up" becomes +Y (default true). */
@@ -37,24 +38,47 @@ export function pathExtent(points: readonly Vec3[]): number {
   return b.getSize(new THREE.Vector3()).length() || 1
 }
 
+/** Point sprite size as a fraction of the subject radius. */
+export const POINT_SIZE_OF_RADIUS = 0.032
+
+/**
+ * Frustum depth: 5 % of the subject radius, but never so big that neighbours
+ * along a dense video path melt into one band (≤ 3 × the median spacing,
+ * floored at 80 % of the base size).
+ */
+export function frustumSizeFor(subjectRadius: number, centres: readonly Vec3[]): number {
+  const base = subjectRadius * 0.05
+  if (centres.length < 3) return base
+  const gaps: number[] = []
+  for (let i = 1; i < centres.length; i++) {
+    const a = centres[i - 1], b = centres[i]
+    gaps.push(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]))
+  }
+  gaps.sort((x, y) => x - y)
+  const med = gaps[Math.floor(gaps.length / 2)]
+  return med > 0 ? Math.min(base, Math.max(base * 0.8, med * 3)) : base
+}
+
 export class RealityLayer {
   readonly object = new THREE.Group()
   readonly frustums: FrustumSet
   readonly trajectory: TrajectoryLine | null
   readonly points: SparsePoints | null
   private progress = 1
+  /** What the cameras film, layer-local (robust, outliers cropped). */
+  readonly subject: SubjectBox
 
   constructor(readonly capture: RealityCapture, private readonly opts: RealityLayerOptions = {}) {
     this.object.name = `reality:${capture.name}`
     const centres = capture.poses.map((p) => p.position)
-    const extent = pathExtent(centres)
-    const size = opts.frustumSize ?? extent * 0.035
-    const fo: FrustumSetOptions = { size, color: opts.frustumColor ?? 0xffffff, maxTextured: opts.maxTextured ?? 24 }
+    this.subject = subjectBox(capture.poses, capture.points)
+    const size = opts.frustumSize ?? frustumSizeFor(this.subject.radius, centres)
+    const fo: FrustumSetOptions = { size, color: opts.frustumColor ?? 0xffffff, maxTextured: opts.maxTextured ?? 64 }
     this.frustums = new FrustumSet(capture.poses, capture.cameras, fo)
     this.object.add(this.frustums.object)
     this.trajectory = centres.length >= 2 ? new TrajectoryLine(centres, { color: opts.trajectoryColor ?? CAPTURE_COLORS.a, width: 4 }) : null
     if (this.trajectory) this.object.add(this.trajectory.object)
-    this.points = capture.points && capture.points.positions.length > 0 ? new SparsePoints(capture.points, { size: extent * 0.004 }) : null
+    this.points = capture.points && capture.points.positions.length > 0 ? new SparsePoints(capture.points, { size: this.subject.radius * POINT_SIZE_OF_RADIUS }) : null
     if (this.points) this.object.add(this.points.object)
     if (opts.levelToCameras !== false) this.object.quaternion.copy(levellingQuaternion(capture))
     const imgs = opts.images
@@ -72,6 +96,12 @@ export class RealityLayer {
     this.frustums.setRevealCount(Math.ceil(k * n))
     this.trajectory?.setRevealSegments(Math.ceil(k * n) - 1)
     this.points?.setReveal((k - 0.15) / 0.85)
+  }
+
+  /** World-space box of the subject (for framing a clip). */
+  subjectBounds(): THREE.Box3 {
+    this.object.updateMatrixWorld(true)
+    return new THREE.Box3(new THREE.Vector3(...this.subject.min), new THREE.Vector3(...this.subject.max)).applyMatrix4(this.object.matrixWorld)
   }
 
   get revealProgress(): number { return this.progress }
