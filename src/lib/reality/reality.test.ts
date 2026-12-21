@@ -122,6 +122,11 @@ describe('drop split + images', () => {
     const alone = splitRealityDrop([f('photo.jpg'), f('cameras.txt')])
     expect(alone.rest).toHaveLength(2)
   })
+  it('consumes COLMAP 3.12 rigs / frames instead of reporting them unsupported', () => {
+    const f = (n: string): File => new File(['x'], n)
+    const s = splitRealityDrop([f('cameras.bin'), f('images.bin'), f('points3D.bin'), f('frames.bin'), f('rigs.bin')])
+    expect(s.colmap).toHaveLength(3); expect(s.rest).toHaveLength(0)
+  })
   it('matches photos by name tail', () => {
     const m = matchImages(['sub/img_001.jpg', 'X.jpg'], [new File([''], 'img_001.jpg'), new File([''], 'x.JPG')])
     expect(m.size).toBe(2)

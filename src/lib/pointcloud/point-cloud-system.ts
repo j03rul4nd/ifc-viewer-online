@@ -17,6 +17,7 @@
 //            Point clouds are the largest GPU allocation the app can make; a
 //            leak here is measured in hundreds of megabytes.
 
+import { scanNeedsFraming } from './pc-framing'
 import * as THREE from 'three'
 import { createPointCloudMaterial, UNCLASSIFIED_CODE, type PointCloudMaterial } from './pc-material'
 import { effectiveTransform } from './pc-align'
@@ -155,6 +156,11 @@ export interface PointCloudSystemAPI {
   frame(cloudId?: string): void
   /** Frame the IFC model and every cloud together. */
   frameWithModel(): void
+  /**
+   * Frame one scan together with the model when the model view cannot show it
+   * (no model, scan away from it, or a site scan around it). Returns whether it framed.
+   */
+  frameIfOutOfSight?(cloudId: string): boolean
   getStats(cloudId?: string): CloudStats
   /**
    * Put a cloud under view-dependent streaming: the LOD pass will decide which
@@ -998,6 +1004,21 @@ export function createPointCloudSystem(ctx: PointCloudContext): PointCloudSystem
     frame(cloudId) {
       const b = worldBounds(cloudId)
       if (b) ctx.frameBox(b.min, b.max)
+    },
+
+    frameIfOutOfSight(cloudId) {
+      const b = worldBounds(cloudId)
+      const m = ctx.getActiveModelBounds()
+      const model = m ? {
+        min: { x: m.center.x - m.size.x / 2, y: m.center.y - m.size.y / 2, z: m.center.z - m.size.z / 2 },
+        max: { x: m.center.x + m.size.x / 2, y: m.center.y + m.size.y / 2, z: m.center.z + m.size.z / 2 },
+      } : null
+      if (!scanNeedsFraming(b, model)) return false
+      if (!b) return false
+      const box = new THREE.Box3(b.min.clone(), b.max.clone())
+      if (model) box.union(new THREE.Box3(new THREE.Vector3(model.min.x, model.min.y, model.min.z), new THREE.Vector3(model.max.x, model.max.y, model.max.z)))
+      ctx.frameBox(box.min, box.max)
+      return true
     },
 
     frameWithModel() {

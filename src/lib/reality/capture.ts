@@ -49,6 +49,9 @@ export function splitRealityDrop(files: readonly File[]): RealityDropSplit {
     const b = baseName(f.name)
     if (hasModel && COLMAP_NAMES.test(b)) out.colmap.push(f)
     else if (hasModel && isImage(b)) out.images.push(f)
+    // COLMAP ≥ 3.12 writes rigs / frames next to the model; the poses are all
+    // in images.*, so they are consumed here, not reported as unsupported.
+    else if (hasModel && /^(rigs|frames)\.(bin|txt)$/i.test(b)) continue
     else if (POSE_NAME.test(b)) out.poses.push(f)
     else out.rest.push(f)
   }

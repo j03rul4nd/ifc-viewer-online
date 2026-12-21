@@ -38,6 +38,12 @@ export function pathExtent(points: readonly Vec3[]): number {
   return b.getSize(new THREE.Vector3()).length() || 1
 }
 
+/**
+ * Frustum outline colour. A mid-tone blue: white vanished against the light
+ * viewer background and the white grid, black against the dark theme.
+ */
+export const FRUSTUM_COLOR = 0x4f7fe8
+
 /** Point sprite size as a fraction of the subject radius. */
 export const POINT_SIZE_OF_RADIUS = 0.032
 
@@ -73,7 +79,7 @@ export class RealityLayer {
     const centres = capture.poses.map((p) => p.position)
     this.subject = subjectBox(capture.poses, capture.points)
     const size = opts.frustumSize ?? frustumSizeFor(this.subject.radius, centres)
-    const fo: FrustumSetOptions = { size, color: opts.frustumColor ?? 0xffffff, maxTextured: opts.maxTextured ?? 64 }
+    const fo: FrustumSetOptions = { size, color: opts.frustumColor ?? FRUSTUM_COLOR, maxTextured: opts.maxTextured ?? 64 }
     this.frustums = new FrustumSet(capture.poses, capture.cameras, fo)
     this.object.add(this.frustums.object)
     this.trajectory = centres.length >= 2 ? new TrajectoryLine(centres, { color: opts.trajectoryColor ?? CAPTURE_COLORS.a, width: 4 }) : null

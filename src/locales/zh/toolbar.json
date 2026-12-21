@@ -275,6 +275,7 @@
     "skipped": "已跳过 {{count}} 个文件",
     "skipped_other": "已跳过 {{count}} 个文件",
     "show": "显示",
+    "splatOpened": "已打开 Splat，可在“场景”面板中查看。",
     "sceneReplace": "打开“{{name}}”将替换当前场景。",
     "openScene": "打开场景",
     "sceneAlone": "场景文件会单独打开。加载完成后再添加其他文件。",

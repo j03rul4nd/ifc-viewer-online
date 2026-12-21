@@ -275,6 +275,7 @@
     "skipped": "{{count}} file skipped",
     "skipped_other": "{{count}} files skipped",
     "show": "Show",
+    "splatOpened": "Splat opened — it is listed in the Scene panel.",
     "sceneReplace": "Opening “{{name}}” replaces the current scene.",
     "openScene": "Open scene",
     "sceneAlone": "A scene file opens on its own. Add the other files once it has loaded.",

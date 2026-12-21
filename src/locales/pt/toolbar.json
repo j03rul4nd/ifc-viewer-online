@@ -275,6 +275,7 @@
     "skipped": "{{count}} ficheiro ignorado",
     "skipped_other": "{{count}} ficheiros ignorados",
     "show": "Mostrar",
+    "splatOpened": "Splat aberto — aparece no painel Cena.",
     "sceneReplace": "Abrir «{{name}}» substitui a cena atual.",
     "openScene": "Abrir cena",
     "sceneAlone": "Um ficheiro de cena abre-se sozinho. Adicione os outros ficheiros depois de carregar.",

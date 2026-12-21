@@ -6,13 +6,14 @@
 //
 // One SparkRenderer per three.js scene, shared by every splat in it and
 // removed with the last one. Low-memory phones/tablets refuse files over
-// MAX_SPLATS_LOW_MEMORY before decoding (header count) and after (real count).
+// MAX_SPLATS_LOW_MEMORY × SPLAT_DECIMATE_FACTOR, and thin anything between the
+// cap and that to an even subset of MAX_SPLATS_LOW_MEMORY splats.
 
 import type * as THREE from 'three'
 import { createLogger } from '../logger'
 import type { SceneAnchor } from '../geo/scene-anchor'
 import {
-  checkSplatBudget, clamp01, isGzip, parsePlyHeader, spzSplatCount, splatExtensionOf, PLY_SNIFF_BYTES,
+  splatBudgetPlan, decimatePacked, clamp01, isGzip, parsePlyHeader, spzSplatCount, splatExtensionOf, PLY_SNIFF_BYTES,
 } from './splat-format'
 import { parseSplatGeoref, splatSceneMatrix, anchorFromSplatGeoref, type SplatGeoref } from './splat-transform'
 
@@ -38,6 +39,8 @@ export interface SplatLoadOptions {
 export interface SplatLayerHandle {
   name: string
   count: number
+  /** Splats in the file when it was thinned to fit this device, else null. */
+  decimatedFrom?: number | null
   /** True when placed by a resolvable georef. */
   anchored: boolean
   georef: SplatGeoref | null
@@ -114,8 +117,9 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
   const name = src.type === 'file' ? src.file.name : (src.name ?? src.url.split('/').pop() ?? 'splat')
   const lowMemory = opts.lowMemory ?? false
 
-  const pre = checkSplatBudget(await headerSplatCount(src), lowMemory)
-  if (!pre.ok) throw new SplatBudgetError(pre.count, pre.max)
+  // Over the cap but within reach: decoded, then thinned (below). Far over: refused.
+  const pre = splatBudgetPlan(await headerSplatCount(src), lowMemory)
+  if (pre.mode === 'refuse') throw new SplatBudgetError(pre.count, pre.max)
 
   let georef: SplatGeoref | null = null
   if (opts.georef !== undefined) {
@@ -124,7 +128,7 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
     georef = g.value
   }
 
-  const { SplatMesh, SparkRenderer, dyno } = await loadSpark()
+  const { SplatMesh, SparkRenderer, PackedSplats, dyno } = await loadSpark()
 
   let shared = renderers.get(host.scene)
   if (!shared) {
@@ -135,7 +139,7 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
   }
   shared.refs++
 
-  const mesh = src.type === 'file'
+  let mesh = src.type === 'file'
     ? new SplatMesh({ fileBytes: await src.file.arrayBuffer(), fileName: src.file.name })
     : new SplatMesh({ url: src.url, fileName: name })
 
@@ -160,9 +164,30 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
     release()
     throw e
   }
-  const count = mesh.packedSplats?.numSplats ?? mesh.extSplats?.numSplats ?? 0
-  const post = checkSplatBudget(count, lowMemory)
-  if (!post.ok) { release(); throw new SplatBudgetError(post.count, post.max) }
+  let count = mesh.packedSplats?.numSplats ?? mesh.extSplats?.numSplats ?? 0
+  const post = splatBudgetPlan(count, lowMemory)
+  let decimatedFrom: number | null = null
+  if (post.mode !== 'full') {
+    const packed = mesh.packedSplats?.packedArray
+    if (post.mode === 'refuse' || !packed || !mesh.packedSplats) { release(); throw new SplatBudgetError(post.count, post.max) }
+    // Thin to the device cap: an even subset of the decoded splats (no
+    // spherical harmonics — view-dependent colour is the first thing a phone
+    // can do without). The full mesh never reaches the GPU.
+    const thin = new PackedSplats({ packedArray: decimatePacked(packed, count, post.max), numSplats: post.max, splatEncoding: mesh.packedSplats.splatEncoding })
+    const full = mesh
+    try {
+      mesh = new SplatMesh({ packedSplats: thin })
+      await mesh.initialized
+    } catch (e) {
+      full.dispose()
+      release()
+      throw e
+    }
+    full.dispose()
+    decimatedFrom = count
+    count = post.max
+    log.info(`${name}: thinned ${decimatedFrom} → ${count} splats for this device`)
+  }
 
   let anchored = false
   if (georef) {
@@ -205,7 +230,7 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
   }
 
   return {
-    name, count, anchored, georef, object: mesh,
+    name, count, decimatedFrom, anchored, georef, object: mesh,
     setOpacity: (o) => { mesh.opacity = clamp01(o); host.requestRender() },
     setRevealProgress: (v) => {
       const p = clamp01(v)

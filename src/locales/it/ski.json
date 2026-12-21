@@ -29,6 +29,7 @@
   "splat": {
     "hint": "Hai uno splat gaussiano (.spz, .ply) di una pista? Trascinalo nel visualizzatore con il suo georef.json per posizionarlo qui.",
     "tooManySplats": "\"{{file}}\" non è stato aperto: ha {{count}} splat e questo dispositivo è limitato a {{max}}.",
+    "decimated": "\"{{file}}\" è stato semplificato per questo dispositivo: sono mostrati {{max}} dei suoi {{count}} splat. Aprilo su un computer per vederlo completo.",
     "georef": "\"{{file}}\" non è stato aperto: il suo georef.json non è valido ({{detail}}).",
     "noViewer": "\"{{file}}\" non è stato aperto: la vista 3D non è ancora pronta. Riprova tra poco.",
     "failed": "\"{{file}}\" non può essere aperto come splat gaussiano: {{detail}}"

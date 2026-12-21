@@ -275,6 +275,7 @@
     "skipped": "{{count}} file ignorato",
     "skipped_other": "{{count}} file ignorati",
     "show": "Mostra",
+    "splatOpened": "Splat aperto: è elencato nel pannello Scena.",
     "sceneReplace": "Aprire «{{name}}» sostituisce la scena attuale.",
     "openScene": "Apri scena",
     "sceneAlone": "Un file di scena si apre da solo. Aggiungi gli altri file quando è stato caricato.",

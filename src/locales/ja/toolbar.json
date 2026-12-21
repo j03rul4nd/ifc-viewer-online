@@ -275,6 +275,7 @@
     "skipped": "{{count}}ファイルをスキップ",
     "skipped_other": "{{count}}ファイルをスキップ",
     "show": "表示",
+    "splatOpened": "スプラットを開きました。シーンパネルに表示されます。",
     "sceneReplace": "「{{name}}」を開くと現在のシーンが置き換わります。",
     "openScene": "シーンを開く",
     "sceneAlone": "シーンファイルは単独で開きます。読み込み後に他のファイルを追加してください。",

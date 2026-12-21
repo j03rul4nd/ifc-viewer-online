@@ -79,6 +79,46 @@ export function checkSplatBudget(count: number | null, lowMemory: boolean): Spla
   return { ok: false, reason: 'tooManySplats', count, max: MAX_SPLATS_LOW_MEMORY }
 }
 
+/**
+ * Up to this many times the cap, a low-memory device decodes the splat and
+ * keeps an even subset of `max` splats instead of refusing it (a 1.07 M capture
+ * on a 1 M phone loses 7 %, not the whole file). Past it, decoding alone is too
+ * much for the device and the file is refused.
+ */
+export const SPLAT_DECIMATE_FACTOR = 4
+
+export type SplatBudgetPlan =
+  | { mode: 'full' }
+  | { mode: 'decimate'; count: number; max: number }
+  | { mode: 'refuse'; count: number; max: number }
+
+/** What a device does with a splat of `count` splats (null = unknown yet). */
+export function splatBudgetPlan(count: number | null, lowMemory: boolean): SplatBudgetPlan {
+  const b = checkSplatBudget(count, lowMemory)
+  if (b.ok) return { mode: 'full' }
+  return b.count <= b.max * SPLAT_DECIMATE_FACTOR
+    ? { mode: 'decimate', count: b.count, max: b.max }
+    : { mode: 'refuse', count: b.count, max: b.max }
+}
+
+/**
+ * Keep `keep` of `count` splats evenly spread over the file order (records of
+ * `wordsPerSplat` uint32 each, Spark's packed layout is 4). Splat files are
+ * written in spatial or importance order, so an even stride thins the whole
+ * scene instead of cutting a region off.
+ */
+export function decimatePacked(packed: Uint32Array, count: number, keep: number, wordsPerSplat = 4): Uint32Array {
+  const n = Math.max(0, Math.min(count, keep))
+  const out = new Uint32Array(n * wordsPerSplat)
+  if (n === 0) return out
+  const step = count / n
+  for (let j = 0; j < n; j++) {
+    const i = Math.min(count - 1, Math.floor(j * step))
+    out.set(packed.subarray(i * wordsPerSplat, (i + 1) * wordsPerSplat), j * wordsPerSplat)
+  }
+  return out
+}
+
 /** Clamp to 0..1; NaN → 1 so a bad call never hides a layer for good. */
 export function clamp01(v: number): number {
   return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1

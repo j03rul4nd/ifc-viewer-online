@@ -270,6 +270,10 @@ export function createPointCloudSourceAdapter(deps: PointCloudSourceDeps): Sourc
     }
     try {
       if (deps.shouldFrame(ctx.opts, committedId)) system.frame(committedId)
+      // A scan the model view cannot show (a georeferenced tile around the
+      // building, or one far from it) is framed with the model, or it looks
+      // like nothing loaded.
+      else if (ctx.opts.frame !== false) system.frameIfOutOfSight?.(committedId)
     } catch { /* framing is a courtesy, never a failure */ }
     return { resultId: committedId, fromCache: false }
   }
