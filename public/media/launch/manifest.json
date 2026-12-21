@@ -693,6 +693,20 @@
       "poster": "/media/launch/en/gate-vertical.jpg"
     },
     {
+      "id": "launch-wow",
+      "kind": "film",
+      "page": "/",
+      "title": "From a folder of files to a live 3D scene",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 44.2,
+      "bytes": 6393823,
+      "src": "/media/launch/en/launch-wow.mp4",
+      "poster": "/media/launch/en/launch-wow.jpg"
+    },
+    {
       "id": "launch",
       "title": "IFC Viewer Online workspace: launch film",
       "lang": "en",
@@ -916,6 +930,45 @@
       "bytes": 1624156,
       "src": "/media/launch/en/workflow-vertical.mp4",
       "poster": "/media/launch/en/workflow-vertical.jpg"
+    },
+    {
+      "id": "wow-city",
+      "kind": "scene",
+      "title": "A live city twin from open data",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 16.7,
+      "bytes": 2093866,
+      "src": "/media/launch/en/wow-city.mp4",
+      "poster": "/media/launch/en/wow-city.jpg"
+    },
+    {
+      "id": "wow-federation",
+      "kind": "scene",
+      "title": "Three disciplines and the site scan, together",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 21.3,
+      "bytes": 3253389,
+      "src": "/media/launch/en/wow-federation.mp4",
+      "poster": "/media/launch/en/wow-federation.jpg"
+    },
+    {
+      "id": "wow-terrain",
+      "kind": "scene",
+      "title": "Your building on real terrain",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 12.8,
+      "bytes": 1780263,
+      "src": "/media/launch/en/wow-terrain.mp4",
+      "poster": "/media/launch/en/wow-terrain.jpg"
     },
     {
       "id": "ad-bcf",

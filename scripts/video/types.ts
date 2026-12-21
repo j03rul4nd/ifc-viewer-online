@@ -41,6 +41,8 @@ export type Step = (
   | { do: 'caption'; off?: boolean }
   /** Mouse wheel over a point of the frame (fractions 0..1): zooms the 3D view. */
   | { do: 'wheel'; at: [number, number]; dy: number; n?: number }
+  /** Click a point of the frame (fractions 0..1): picks in the 3D view. */
+  | { do: 'tap'; at: [number, number] }
   /** Drag between two points of the frame (fractions 0..1): orbits the 3D view. */
   | { do: 'drag'; from: [number, number]; to: [number, number]; ms?: number; button?: 'left' | 'right' | 'middle' }
 ) & {

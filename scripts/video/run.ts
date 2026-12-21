@@ -20,6 +20,7 @@ import type { Browser } from 'playwright-core'
 import type { Copy, Orientation } from './types.ts'
 import { CLIPS as LAUNCH_CLIPS, FILM } from './clips.ts'
 import { ADS, PERSONAS } from './ads.ts'
+import { WOW, WOW_FILM } from './film.ts'
 import { ensureModels, serveModels } from './models.ts'
 import { FRAME, frameFor, record, recordCard } from './record.ts'
 import { bytes, concat, duration, poster, segment } from './encode.ts'
@@ -34,11 +35,12 @@ const BUDGET = 4 * 1024 * 1024, FILM_BUDGET = 20 * 1024 * 1024
 const argv = process.argv.slice(2)
 const opt = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined }
 const SET = opt('set') ?? 'launch'
-const CLIPS = SET === 'ads' ? ADS : LAUNCH_CLIPS
+const CLIPS = SET === 'ads' ? ADS : SET === 'wow' ? WOW : LAUNCH_CLIPS
 // The films of this set: the launch film, or one story per persona.
-const FILMS = SET === 'ads' ? PERSONAS.map((p) => ({ id: `persona-${p.id}`, persona: p.id, page: p.page, clips: p.clips })) : [{ id: 'film', persona: undefined, page: undefined, clips: FILM }]
+const FILMS: Array<{ id: string; persona?: string; page?: string; clips: string[]; film?: boolean }> = SET === 'ads' ? PERSONAS.map((p) => ({ id: `persona-${p.id}`, persona: p.id, page: p.page, clips: p.clips }))
+  : SET === 'wow' ? [{ id: 'launch-wow', persona: 'wow', page: '/', clips: WOW_FILM, film: true }] : [{ id: 'film', persona: undefined, page: undefined, clips: FILM }]
 const positional = argv.filter((a, i) => !a.startsWith('--') && !argv[i - 1]?.startsWith('--'))
-const langs = (opt('lang') ?? (SET === 'ads' ? 'en,es' : null) ?? readdirSync(join(import.meta.dirname, 'copy')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).join(',')).split(',')
+const langs = (opt('lang') ?? (SET === 'ads' || SET === 'wow' ? 'en,es' : null) ?? readdirSync(join(import.meta.dirname, 'copy')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).join(',')).split(',')
 const orients = (opt('orient') ?? 'h,v').split(',') as Orientation[]
 const wanted = positional.length ? positional.join(',').split(',') : [...CLIPS.map((c) => c.id), 'film']
 const onlyFilm = wanted.length === 1 && wanted[0] === 'film'
@@ -57,7 +59,7 @@ async function server(): Promise<{ base: string; proc?: ChildProcess }> {
   return { base, proc }
 }
 
-interface Entry { id: string; kind?: 'ad' | 'persona'; persona?: string; page?: string; title: string; lang: string; orientation: 'horizontal' | 'vertical'; width: number; height: number; duration: number; bytes: number; src: string; poster: string }
+interface Entry { id: string; kind?: 'ad' | 'persona' | 'film' | 'scene'; persona?: string; page?: string; title: string; lang: string; orientation: 'horizontal' | 'vertical'; width: number; height: number; duration: number; bytes: number; src: string; poster: string }
 
 function publish(entries: Entry[], src: string, id: string, title: string, lang: string, o: Orientation, budget: number, posterAt: number, extra: Partial<Entry> = {}) {
   const dir = join(OUT, lang); mkdirSync(dir, { recursive: true })
@@ -105,7 +107,7 @@ function publish(entries: Entry[], src: string, id: string, title: string, lang:
           segment(take, endcard, end, size, join(w, 'end.mp4'))
           rmSync(take.dir, { recursive: true, force: true })
           concat([join(w, 'body.mp4'), join(w, 'end.mp4')], join(w, 'clip.mp4'))
-          publish(entries, join(w, 'clip.mp4'), clip.id, copy.clips[clip.id].title, lang, o, clip.budget ?? BUDGET, (endcard - start) * 0.62, SET === 'ads' ? { kind: 'ad' } : {})
+          publish(entries, join(w, 'clip.mp4'), clip.id, copy.clips[clip.id].title, lang, o, clip.budget ?? BUDGET, (endcard - start) * 0.62, SET === 'ads' ? { kind: 'ad' } : SET === 'wow' ? { kind: 'scene' } : {})
         }
         // A film runs only where every clip it borrows from runs.
         if (wanted.includes('film')) for (const film of FILMS.filter((f) => f.clips.every((id) => CLIPS.find((c) => c.id === id)?.orients?.includes(o) ?? true))) {
@@ -125,7 +127,8 @@ function publish(entries: Entry[], src: string, id: string, title: string, lang:
           const missing = parts.filter((p) => !existsSync(p))
           if (missing.length) { console.log(`  ✗ ${film.id} ${lang} ${o}: missing ${missing.length} segments, record those clips first`); continue }
           concat(parts, join(w, 'clip.mp4'))
-          if (story) publish(entries, join(w, 'clip.mp4'), film.id, story.title, lang, o, BUDGET * 2, 6, { kind: 'persona', persona: film.persona, page: film.page })
+          if (story && film.film) publish(entries, join(w, 'clip.mp4'), film.id, story.title, lang, o, FILM_BUDGET, 12, { kind: 'film', page: film.page })
+          else if (story) publish(entries, join(w, 'clip.mp4'), film.id, story.title, lang, o, BUDGET * 2, 6, { kind: 'persona', persona: film.persona, page: film.page })
           else publish(entries, join(w, 'clip.mp4'), 'launch', copy.film.title, lang, o, FILM_BUDGET, 20)
         }
       }
