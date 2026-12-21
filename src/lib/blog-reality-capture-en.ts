@@ -420,7 +420,7 @@ export const REALITY_TEXT_EN: RealityText = {
       caption: 'Main open LiDAR sources, December 2026. Check density and licence on each provider page before use.',
     },
     icgcCredit: 'Data from Catalonia: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Keep this line on every screenshot, video or report that shows the points.',
-    clipIcgc: { title: 'An ICGC LiDAR tile next to an IFC', caption: 'A 1 km ICGC tile in Barcelona dropped next to a georeferenced IFC. Data © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
+    clipIcgc: { title: 'An ICGC LiDAR tile next to an IFC', caption: 'A 360 m cut of an ICGC LiDAR tile at Glòries, Barcelona, opened with a sample IFC; the model has no georeference here, so the tile is placed around it for the picture. Data © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
     toClasses: ['To hide ground, vegetation or buildings, see ', 'LAS point classification codes', '.'],
     tryIt: ['Open your IFC and drop the tile into the ', 'free viewer', '. Nothing is uploaded.'],
   },

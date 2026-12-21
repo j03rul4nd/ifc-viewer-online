@@ -151,7 +151,7 @@ export const REALITY_TEXT: RealityText = {
       caption: '主要开放 LiDAR 数据源，2026 年 12 月。使用前请在各提供方页面核实密度和许可。',
     },
     icgcCredit: '加泰罗尼亚数据：© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0。凡是显示这些点的截图、视频或报告，都请保留这一行。',
-    clipIcgc: { title: 'IFC 旁的 ICGC LiDAR 图块', caption: '把巴塞罗那的一个 1 公里 ICGC 图块拖到已地理配准的 IFC 旁。数据 © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0。' },
+    clipIcgc: { title: 'IFC 旁的 ICGC LiDAR 图块', caption: '巴塞罗那 Glòries 一块 ICGC LiDAR 图块的 360 米裁剪，与示例 IFC 一起打开；此模型没有地理配准，因此仅为画面把图块放在它周围。数据 © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0。' },
     toClasses: ['要隐藏地面、植被或建筑，请参阅', 'LAS 点云分类代码', '。'],
     tryIt: ['打开你的 IFC，把图块拖进', '免费查看器', '。不会上传任何内容。'],
   },

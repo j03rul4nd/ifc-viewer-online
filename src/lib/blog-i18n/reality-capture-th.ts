@@ -151,7 +151,7 @@ export const REALITY_TEXT: RealityText = {
       caption: 'แหล่ง LiDAR แบบเปิดหลัก ธันวาคม 2026 ตรวจความหนาแน่นและสัญญาอนุญาตในหน้าของผู้ให้บริการแต่ละรายก่อนใช้งาน',
     },
     icgcCredit: 'ข้อมูลจากคาตาลุญญา: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0 ให้คงบรรทัดนี้ไว้ในทุกภาพหน้าจอ วิดีโอ หรือรายงานที่แสดงจุด',
-    clipIcgc: { title: 'แผ่นข้อมูล LiDAR ของ ICGC ข้างไฟล์ IFC', caption: 'แผ่นข้อมูล 1 กม. ของ ICGC ในบาร์เซโลนาวางข้างไฟล์ IFC ที่อ้างอิงพิกัดแล้ว ข้อมูล © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0' },
+    clipIcgc: { title: 'แผ่นข้อมูล LiDAR ของ ICGC ข้างไฟล์ IFC', caption: 'ส่วนตัด 360 ม. ของแผ่นข้อมูล LiDAR ของ ICGC ที่ Glòries บาร์เซโลนา เปิดพร้อมไฟล์ IFC ตัวอย่าง โมเดลนี้ไม่มีการอ้างอิงพิกัด จึงวางแผ่นข้อมูลไว้รอบโมเดลเพื่อภาพประกอบเท่านั้น ข้อมูล © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0' },
     toClasses: ['หากต้องการซ่อนพื้นดิน พืชพรรณ หรืออาคาร ดู', 'รหัสการจำแนกจุด LAS', ''],
     tryIt: ['เปิดไฟล์ IFC แล้วลากแผ่นข้อมูลไปที่ ', 'โปรแกรมดูฟรี', ' ไม่มีการอัปโหลดใดๆ'],
   },

@@ -1,6 +1,6 @@
 // ─── importRealityCapture: drop files → layer in the scene ───────────────────
 
-import type * as THREE from 'three'
+import * as THREE from 'three'
 import { matchImages, readColmap, readPoseFile, splitRealityDrop } from './capture'
 import { RealityLayer } from './reality-layer'
 import { CAPTURE_COLORS } from './trajectory-line'
@@ -10,6 +10,43 @@ export interface RealityHost {
   scene: THREE.Scene
   requestRender(): void
   frameBox?(box: THREE.Box3): void
+  /** World box of the model(s) on screen, when there are any. */
+  modelBox?(): THREE.Box3 | null
+}
+
+/** What placeBesideModel needs of a layer (RealityLayer satisfies it). */
+export interface PlaceableCapture {
+  object: THREE.Object3D
+  bounds(): THREE.Box3
+  subjectBounds(): THREE.Box3
+}
+
+/** Gap between the model and a capture placed beside it, as a share of the model's diagonal. */
+export const BESIDE_GAP_OF_MODEL = 0.15
+
+/**
+ * A COLMAP / pose capture carries no georeference and an arbitrary scale, so
+ * dropped onto a model it landed at the origin, cutting through the building.
+ * Place it beside `occupied` instead: subject scaled to the model's plan size,
+ * its floor on the model's floor, cameras and points clear of the box along +X.
+ * A composition, never a registration. Returns the capture's new world bounds.
+ */
+export function placeBesideModel(layer: PlaceableCapture, model: THREE.Box3, occupied: THREE.Box3 = model): THREE.Box3 {
+  if (model.isEmpty()) return layer.bounds()
+  const ms = model.getSize(new THREE.Vector3())
+  const ss = layer.subjectBounds().getSize(new THREE.Vector3())
+  const subjectPlan = Math.max(ss.x, ss.z)
+  const modelPlan = Math.max(ms.x, ms.z)
+  if (subjectPlan > 0 && modelPlan > 0) layer.object.scale.multiplyScalar(modelPlan / subjectPlan)
+  layer.object.updateMatrixWorld(true)
+  const b = layer.bounds()
+  const sub = layer.subjectBounds()
+  const gap = BESIDE_GAP_OF_MODEL * ms.length()
+  const oc = occupied.getCenter(new THREE.Vector3())
+  const bc = b.getCenter(new THREE.Vector3())
+  layer.object.position.add(new THREE.Vector3(occupied.max.x + gap - b.min.x, model.min.y - sub.min.y, oc.z - bc.z))
+  layer.object.updateMatrixWorld(true)
+  return layer.bounds()
 }
 
 export interface RealityImportResult {
@@ -82,6 +119,12 @@ export async function importRealityCapture(files: File[], host: RealityHost): Pr
     const color = layers.length % 2 === 0 ? CAPTURE_COLORS.a : CAPTURE_COLORS.b
     const layer = new RealityLayer(capture, { trajectoryColor: color, images, onChange: () => host.requestRender() })
     host.scene.add(layer.object)
+    const model = host.modelBox?.() ?? null
+    if (model && !model.isEmpty()) {
+      const occupied = model.clone()
+      for (const l of layers) occupied.union(l.bounds())
+      placeBesideModel(layer, model, occupied)
+    }
     layers.push(layer)
     added.push(layer)
   }
@@ -89,6 +132,9 @@ export async function importRealityCapture(files: File[], host: RealityHost): Pr
     host.requestRender()
     const box = added[0].bounds()
     for (const l of added.slice(1)) box.union(l.bounds())
+    // Side by side with the model: frame both, or the model drops out of view.
+    const model = host.modelBox?.() ?? null
+    if (model && !model.isEmpty()) box.union(model)
     if (!box.isEmpty()) host.frameBox?.(box)
     changed()
     // Splats opened before their COLMAP project: give them its frame now.

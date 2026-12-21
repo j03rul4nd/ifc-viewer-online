@@ -151,7 +151,7 @@ export const REALITY_TEXT: RealityText = {
       caption: 'Principales sources de LiDAR ouvert, décembre 2026. Vérifiez densité et licence sur la page de chaque fournisseur avant usage.',
     },
     icgcCredit: 'Données de Catalogne : © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Gardez cette ligne sur chaque capture, vidéo ou rapport qui montre les points.',
-    clipIcgc: { title: 'Une dalle LiDAR de l’ICGC à côté d’un IFC', caption: 'Une dalle de 1 km de l’ICGC à Barcelone déposée à côté d’un IFC géoréférencé. Données © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
+    clipIcgc: { title: 'Une dalle LiDAR de l’ICGC à côté d’un IFC', caption: 'Un extrait de 360 m d’une dalle LiDAR de l’ICGC à Glòries, Barcelone, ouvert avec un IFC d’exemple ; le modèle n’est pas géoréférencé ici, la dalle est donc posée autour de lui pour l’image. Données © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
     toClasses: ['Pour masquer le sol, la végétation ou les bâtiments, voir ', 'les codes de classification LAS', '.'],
     tryIt: ['Ouvrez votre IFC et déposez la dalle dans la ', 'visionneuse gratuite', '. Rien n’est envoyé.'],
   },

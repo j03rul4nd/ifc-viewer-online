@@ -151,7 +151,7 @@ export const REALITY_TEXT: RealityText = {
       caption: 'Principali fonti di LiDAR aperto, dicembre 2026. Verifica densità e licenza sulla pagina di ogni fornitore prima dell’uso.',
     },
     icgcCredit: 'Dati della Catalogna: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Mantieni questa riga su ogni screenshot, video o report che mostra i punti.',
-    clipIcgc: { title: 'Una tessera LiDAR dell’ICGC accanto a un IFC', caption: 'Una tessera di 1 km dell’ICGC a Barcellona trascinata accanto a un IFC georeferenziato. Dati © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
+    clipIcgc: { title: 'Una tessera LiDAR dell’ICGC accanto a un IFC', caption: 'Un ritaglio di 360 m di una tessera LiDAR dell’ICGC a Glòries, Barcellona, aperto con un IFC di esempio; qui il modello non è georeferenziato, quindi la tessera è posta attorno a esso per l’immagine. Dati © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
     toClasses: ['Per nascondere suolo, vegetazione o edifici, vedi ', 'i codici di classificazione LAS', '.'],
     tryIt: ['Apri il tuo IFC e trascina la tessera nel ', 'visualizzatore gratuito', '. Non viene caricato nulla.'],
   },

@@ -151,7 +151,7 @@ export const REALITY_TEXT: RealityText = {
       caption: 'Wichtige offene LiDAR-Quellen, Dezember 2026. Prüfen Sie Dichte und Lizenz vor der Nutzung auf der Seite des jeweiligen Anbieters.',
     },
     icgcCredit: 'Daten aus Katalonien: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Behalten Sie diese Zeile auf jedem Screenshot, Video oder Bericht, der die Punkte zeigt.',
-    clipIcgc: { title: 'Eine ICGC-LiDAR-Kachel neben einem IFC', caption: 'Eine 1-km-Kachel des ICGC in Barcelona neben einem georeferenzierten IFC abgelegt. Daten © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
+    clipIcgc: { title: 'Eine ICGC-LiDAR-Kachel neben einem IFC', caption: 'Ein 360-m-Ausschnitt einer ICGC-LiDAR-Kachel an der Glòries in Barcelona, geöffnet mit einem Beispiel-IFC; das Modell ist hier nicht georeferenziert, die Kachel wird für das Bild um es herum gelegt. Daten © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
     toClasses: ['Wie Sie Boden, Vegetation oder Gebäude ausblenden, steht bei den ', 'LAS-Klassifizierungscodes', '.'],
     tryIt: ['Öffnen Sie Ihr IFC und ziehen Sie die Kachel in den ', 'kostenlosen Viewer', '. Nichts wird hochgeladen.'],
   },

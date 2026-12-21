@@ -39,8 +39,8 @@ const rec = (name: string): [string, string] => [`blog/videos/reality/${name}.mp
 export const REALITY_SHOTS = {
   'reality-video:colmap-drop': shot('reality-video:colmap-drop', REALITY_SLUGS.drone, 'Pexels silos orbit: drop the sparse/0 folder next to an IFC; camera frustums ring out and the sparse points appear. 10 s, 16:9.', ...rec('colmap-drop')),
   'reality-video:drone-reveal': shot('reality-video:drone-reveal', REALITY_SLUGS.drone, 'Cinematic "drone reveal" on the Pexels silos capture: one frustum, the ring of cameras, points, the IFC landing last. 16:9 cut of T-367 cinematic-droneReveal.', ...rec('drone-reveal')),
-  'reality-video:splat-next-to-ifc': shot('reality-video:splat-next-to-ifc', REALITY_SLUGS.formats, 'Hospital splat (Pexels orbit, .sog) with its COLMAP project beside a sample IFC, bimOverlay orbit; composition only, not aligned. 10 s.'),
-  'reality-video:icgc-laz-around-ifc': shot('reality-video:icgc-laz-around-ifc', REALITY_SLUGS.lidar, 'ICGC LiDAR tile (Barcelona, Glòries) dropped next to a georeferenced IFC; attribution "© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0" visible. 10 s.'),
+  'reality-video:splat-next-to-ifc': shot('reality-video:splat-next-to-ifc', REALITY_SLUGS.formats, 'Hospital splat (Pexels orbit, .sog) with its COLMAP project beside a sample IFC, bimOverlay orbit; composition only, not aligned. 10 s.', ...rec('splat-next-to-ifc')),
+  'reality-video:icgc-laz-around-ifc': shot('reality-video:icgc-laz-around-ifc', REALITY_SLUGS.lidar, 'ICGC LiDAR tile (Barcelona, Glòries) dropped next to a georeferenced IFC; attribution "© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0" visible. 10 s.', ...rec('icgc-laz-around-ifc')),
 } as const satisfies Record<string, RealityShot>
 
 export type RealityShotId = keyof typeof REALITY_SHOTS

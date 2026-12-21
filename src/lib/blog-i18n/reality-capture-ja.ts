@@ -151,7 +151,7 @@ export const REALITY_TEXT: RealityText = {
       caption: '主なオープン LiDAR ソース（2026 年 12 月）。使用前に各提供元のページで点密度とライセンスを確認してください。',
     },
     icgcCredit: 'カタルーニャのデータ：© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0。点群を表示するスクリーンショット、動画、報告書には必ずこの一文を残してください。',
-    clipIcgc: { title: 'IFC の隣の ICGC LiDAR タイル', caption: 'バルセロナの ICGC 1 km タイルを、ジオリファレンス済みの IFC の隣にドロップ。データ © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0。' },
+    clipIcgc: { title: 'IFC の隣の ICGC LiDAR タイル', caption: 'バルセロナ・グロリエスの ICGC LiDAR タイルを 360 m に切り出し、サンプル IFC と一緒に開いたもの。このモデルはジオリファレンスがないため、映像用にタイルを周囲に配置しています。データ © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0。' },
     toClasses: ['地表、植生、建物を非表示にするには、', 'LAS の分類コード', 'を参照してください。'],
     tryIt: ['IFC を開き、タイルを', '無料ビューア', 'にドロップしてください。何もアップロードされません。'],
   },
