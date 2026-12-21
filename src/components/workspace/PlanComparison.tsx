@@ -20,7 +20,7 @@ export default function PlanComparison({ current, onPick, onContact }: { current
       items: [tx('Viewer, measure, section, multi-model'), tx('Health Score, rule checks and IDS'), tx('Requirements links, delivery report, BCF'), tx('Files never leave your browser')] },
     { key: 'pro', name: tx('Pro'), price: tx('{{amount}} / month', { amount: fmtEur(yearlyMonth('pro')) }), note: tx('Billed yearly · {{amount}} month to month', { amount: fmtEur(def('pro').monthlyEur ?? 0) }),
       gain: tx('Your file opens, your client sees it and there is a record.'),
-      items: [tx('Files up to 150 MB checked on EU servers'), tx('Cloud projects with every version (coming)'), tx('Client link with password and expiry'), tx('Verifiable certificates with your logo'), tx('Files that sort themselves into folders'), tx('3D scenes, workflows and a tender register')] },
+      items: [tx('Files up to 150 MB checked on EU servers'), tx('20 GB of cloud storage, files up to 1 GB'), tx('Client link with password and expiry'), tx('Verifiable certificates with your logo'), tx('Files that sort themselves into folders'), tx('3D scenes, workflows and a tender register')] },
     { key: 'reception', name: tx('Project'), price: tx('{{amount}} / month', { amount: fmtEur(yearlyMonth('reception')) }), note: tx('Billed yearly · {{amount}} month to month', { amount: fmtEur(def('reception').monthlyEur ?? 0) }),
       gain: tx('Only what complies reaches you, and you know who delivers well.'),
       items: [tx('Delivery inbox that checks before you look'), tx('Accept or return with the reasons'), tx('Supplier record and sealed register'), tx('Close-out report for the client'), tx('Quality gate, roles and branded client pages')] },

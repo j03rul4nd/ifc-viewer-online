@@ -2369,9 +2369,8 @@
   "Write it in one line": "写成一行",
   "Write the first task above. It can name a person, a label and a day in the same line.": "在上方写下第一个任务。同一行里可以写人员、标签和日期。",
   "Your delivery is ready": "你的交付内容已就绪",
-  "5 GB of deliverables kept for you": "为你保存 5 GB 交付成果",
-  "Cloud projects with every version (coming)": "保留所有版本的云端项目（即将推出）",
-  "Files over 150 MB and cloud projects, 20 GB (coming)": "超过 150 MB 的文件和 20 GB 云端项目（即将推出）",
   "Files up to 150 MB checked on EU servers": "最大 150 MB 的文件在欧盟服务器上检查",
-  "Reports with your logo": "带你的标志的报告"
+  "Reports with your logo": "带你的标志的报告",
+  "20 GB of cloud storage, files up to 1 GB": "20 GB 云存储，文件最大 1 GB",
+  "Server conversion over 150 MB (coming)": "超过 150 MB 的服务器转换（即将推出）"
 }

@@ -184,11 +184,15 @@ function PlanPage({ plan, kicker, title, body, proof }: { plan: PlanKey; kicker:
   )
 }
 
+// Server conversion runs on a small home server today; stored files can be bigger.
+const SERVER_CONVERSION_MB = 150
+
 function Quotas({ plan }: { plan: PlanDef }) {
   const q = plan.quotas
   const rows: [string, string | null][] = [
-    ['Deliverables kept for you', q.storageGb ? `${q.storageGb} GB` : null],
-    ['Largest file checked on the server', q.maxFileMb ? `${q.maxFileMb >= 1024 ? `${q.maxFileMb / 1024} GB` : `${q.maxFileMb} MB`}` : null],
+    ['Cloud storage (files and versions)', q.storageGb ? `${q.storageGb} GB` : null],
+    ['Largest file you can store', q.maxFileMb ? `${q.maxFileMb >= 1024 ? `${q.maxFileMb / 1024} GB` : `${q.maxFileMb} MB`}` : null],
+    ['Server conversion and checks, per file', q.maxFileMb ? `up to ${SERVER_CONVERSION_MB} MB (bigger: coming)` : null],
     ['Hosted API calls a month', q.apiCallsMonth ? q.apiCallsMonth.toLocaleString('en') : null],
     ['Server credits a month', q.cloudCreditsMonth ? q.cloudCreditsMonth.toLocaleString('en') : null],
     ['AI credits a month (optional)', q.aiCreditsMonth ? q.aiCreditsMonth.toLocaleString('en') : null],
@@ -333,8 +337,8 @@ export default function PlansSite({ onNavigateHome }: { onNavigateHome: () => vo
   const body = useMemo(() => {
     switch (page) {
       case 'pro': return <PlanPage plan="pro" kicker="Pro · for one person" title="Your file opens, your client sees it, and there's a record."
-        body="Files up to 150 MB checked on EU servers, 5 GB of deliverables kept for you, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat."
-        proof={[{ label: `a month, or ${EUR(PRICES.pro.yearly)} a year`, value: EUR(PRICES.pro.monthly) }, { label: 'largest file checked on the server', value: '150 MB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
+        body="20 GB of EU cloud storage for files up to 1 GB, server conversion and checks up to 150 MB per file, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat."
+        proof={[{ label: `a month, or ${EUR(PRICES.pro.yearly)} a year`, value: EUR(PRICES.pro.monthly) }, { label: 'EU cloud storage for your files', value: '20 GB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
       case 'project': return <ReceptionPage />
       case 'api': return <ApiPage />
       case 'ai-credits': return <AiCreditsPage />

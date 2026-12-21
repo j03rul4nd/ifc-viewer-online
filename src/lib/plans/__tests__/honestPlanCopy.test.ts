@@ -5,13 +5,14 @@ import { PLANS } from '../../pricing/catalog'
 import { PAID_FEATURE_DEFS } from '../features'
 import { PLAN_DEFS } from '../plans'
 
-// D-437: in January only what costs 0 € is sold. 1 GB files and 20 GB cloud
-// are "coming"; any string that mentions them must say so.
-const BIG = /(^|[^0-9.,])(1|20)\s?(GB|Go)\b/
-const COMING = /coming|próximamente|bientôt|demnächst|prossimamente|em breve|aviat|近日|即将|เร็ว ๆ นี้/i
+// Storage stays Pro 20 GB / Project 50 GB (files up to 1 GB stored). What is
+// limited today is SERVER CONVERSION (~150 MB, home server). No copy may sell a
+// 5 GB storage cap, and no copy may promise 1 GB server conversion.
+const FIVE_GB = /(^|[^0-9.,])5\s?(GB|Go)\b/
+const BIG_CONVERSION = /(1\s?(GB|Go)|1024\s?MB)[^.,;]{0,30}(convert|conversion|processed|checked)|(convert|conversion|processed|checked)[^.,;]{0,30}(1\s?(GB|Go)|1024\s?MB)/i
 
 function offenders(strings: string[]): string[] {
-  return strings.filter((s) => BIG.test(s) && !COMING.test(s))
+  return strings.filter((s) => FIVE_GB.test(s) || BIG_CONVERSION.test(s))
 }
 
 function jsonStrings(v: unknown, out: string[] = []): string[] {
@@ -23,23 +24,24 @@ function jsonStrings(v: unknown, out: string[] = []): string[] {
 const LOCALES = ['ca', 'de', 'en', 'es', 'fr', 'it', 'ja', 'pt', 'th', 'zh']
 const root = resolve(__dirname, '../../../..')
 
-describe('plan copy matches D-437', () => {
-  it('catalog features do not promise 1 GB / 20 GB without "coming"', () => {
+describe('plan copy: storage 20/50 GB, conversion 150 MB', () => {
+  it('catalog features do not sell 5 GB storage or 1 GB conversion', () => {
     expect(offenders(PLANS.flatMap((p) => p.features))).toEqual([])
   })
-  it('paid feature pitches do not promise 1 GB / 20 GB without "coming"', () => {
+  it('paid feature pitches do not sell 5 GB storage or 1 GB conversion', () => {
     expect(offenders(PAID_FEATURE_DEFS.flatMap((f) => [f.title, f.pitch]))).toEqual([])
   })
-  it('Pro quotas are 150 MB and 5 GB', () => {
+  it('Pro stores 20 GB, files up to 1 GB; Project stores 50 GB', () => {
     const pro = PLAN_DEFS.find((p) => p.key === 'pro')!
-    expect(pro.quotas.maxFileMb).toBe(150)
-    expect(pro.quotas.storageGb).toBe(5)
+    expect(pro.quotas.maxFileMb).toBe(1024)
+    expect(pro.quotas.storageGb).toBe(20)
+    expect(PLAN_DEFS.find((p) => p.key === 'reception')!.quotas.storageGb).toBe(50)
   })
-  it('PlansSite source lines do not promise 1 GB / 20 GB without "coming"', () => {
+  it('PlansSite source lines do not sell 5 GB storage or 1 GB conversion', () => {
     const src = readFileSync(resolve(root, 'src/components/plans/PlansSite.tsx'), 'utf8')
     expect(offenders(src.split('\n'))).toEqual([])
   })
-  it.each(LOCALES)('pro.json (%s) does not promise 1 GB / 20 GB', (lng) => {
+  it.each(LOCALES)('pro.json (%s) does not sell 5 GB storage or 1 GB conversion', (lng) => {
     const json = JSON.parse(readFileSync(resolve(root, `src/locales/${lng}/pro.json`), 'utf8'))
     expect(offenders(jsonStrings(json))).toEqual([])
   })

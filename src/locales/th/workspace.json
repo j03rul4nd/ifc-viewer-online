@@ -2369,9 +2369,8 @@
   "Write it in one line": "เขียนในบรรทัดเดียว",
   "Write the first task above. It can name a person, a label and a day in the same line.": "เขียนงานแรกด้านบน ในบรรทัดเดียวใส่ชื่อคน ป้ายกำกับ และวันได้",
   "Your delivery is ready": "งานที่ส่งมอบของคุณพร้อมแล้ว",
-  "5 GB of deliverables kept for you": "เก็บงานส่งมอบให้คุณ 5 GB",
-  "Cloud projects with every version (coming)": "โปรเจกต์บนคลาวด์พร้อมทุกเวอร์ชัน (เร็ว ๆ นี้)",
-  "Files over 150 MB and cloud projects, 20 GB (coming)": "ไฟล์เกิน 150 MB และโปรเจกต์บนคลาวด์ 20 GB (เร็ว ๆ นี้)",
   "Files up to 150 MB checked on EU servers": "ไฟล์สูงสุด 150 MB ตรวจสอบบนเซิร์ฟเวอร์ใน EU",
-  "Reports with your logo": "รายงานที่มีโลโก้ของคุณ"
+  "Reports with your logo": "รายงานที่มีโลโก้ของคุณ",
+  "20 GB of cloud storage, files up to 1 GB": "พื้นที่คลาวด์ 20 GB ไฟล์สูงสุด 1 GB",
+  "Server conversion over 150 MB (coming)": "การแปลงบนเซิร์ฟเวอร์เกิน 150 MB (เร็ว ๆ นี้)"
 }

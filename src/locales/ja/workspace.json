@@ -2369,9 +2369,8 @@
   "Write it in one line": "1 行で書く",
   "Write the first task above. It can name a person, a label and a day in the same line.": "最初のタスクを上に書きましょう。1 行の中に、人、ラベル、日付を入れられます。",
   "Your delivery is ready": "納品の準備ができました",
-  "5 GB of deliverables kept for you": "納品物を 5 GB まで保管",
-  "Cloud projects with every version (coming)": "全バージョン付きのクラウドプロジェクト（近日公開）",
-  "Files over 150 MB and cloud projects, 20 GB (coming)": "150 MB を超えるファイルとクラウドプロジェクト 20 GB（近日公開）",
   "Files up to 150 MB checked on EU servers": "最大 150 MB のファイルを EU のサーバーでチェック",
-  "Reports with your logo": "自社ロゴ入りレポート"
+  "Reports with your logo": "自社ロゴ入りレポート",
+  "20 GB of cloud storage, files up to 1 GB": "20 GB のクラウドストレージ、1 GB までのファイル",
+  "Server conversion over 150 MB (coming)": "150 MB を超えるサーバー変換（近日）"
 }

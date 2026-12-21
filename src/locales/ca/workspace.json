@@ -2369,9 +2369,8 @@
   "Write it in one line": "Escriu-la en una línia",
   "Write the first task above. It can name a person, a label and a day in the same line.": "Escriu a dalt la primera tasca. Pot anomenar una persona, una etiqueta i un dia en la mateixa línia.",
   "Your delivery is ready": "El teu lliurament està a punt",
-  "5 GB of deliverables kept for you": "5 GB d’entregables guardats per a tu",
-  "Cloud projects with every version (coming)": "Projectes al núvol amb totes les versions (aviat)",
-  "Files over 150 MB and cloud projects, 20 GB (coming)": "Fitxers de més de 150 MB i projectes al núvol, 20 GB (aviat)",
   "Files up to 150 MB checked on EU servers": "Fitxers de fins a 150 MB revisats en servidors de la UE",
-  "Reports with your logo": "Informes amb el teu logo"
+  "Reports with your logo": "Informes amb el teu logo",
+  "20 GB of cloud storage, files up to 1 GB": "20 GB d'emmagatzematge al núvol, fitxers de fins a 1 GB",
+  "Server conversion over 150 MB (coming)": "Conversió al servidor de més de 150 MB (aviat)"
 }

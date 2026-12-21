@@ -2369,9 +2369,8 @@
   "Write it in one line": "In einer Zeile schreiben",
   "Write the first task above. It can name a person, a label and a day in the same line.": "Schreiben Sie oben die erste Aufgabe. Sie kann Person, Label und Tag in einer Zeile nennen.",
   "Your delivery is ready": "Ihre Lieferung ist fertig",
-  "5 GB of deliverables kept for you": "5 GB an Lieferungen für dich aufbewahrt",
-  "Cloud projects with every version (coming)": "Cloud-Projekte mit jeder Version (demnächst)",
-  "Files over 150 MB and cloud projects, 20 GB (coming)": "Dateien über 150 MB und Cloud-Projekte, 20 GB (demnächst)",
   "Files up to 150 MB checked on EU servers": "Dateien bis 150 MB, geprüft auf EU-Servern",
-  "Reports with your logo": "Berichte mit Ihrem Logo"
+  "Reports with your logo": "Berichte mit Ihrem Logo",
+  "20 GB of cloud storage, files up to 1 GB": "20 GB Cloud-Speicher, Dateien bis 1 GB",
+  "Server conversion over 150 MB (coming)": "Serverkonvertierung über 150 MB (demnächst)"
 }
