@@ -497,6 +497,8 @@ interface GeoStore {
  * localStorage is not rewritten, so the user's choices come back next time.
  */
 const SAFE_MAP = consumeMapCrashFlag()
+/** This session started in safe map mode (the previous map enable was killed). */
+export const SAFE_MAP_SESSION = SAFE_MAP
 if (SAFE_MAP) {
   setTimeout(() => {
     void import('./toastStore').then((m) => m.useToastStore.getState().addToast({

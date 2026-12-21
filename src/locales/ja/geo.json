@@ -781,7 +781,7 @@
       "surface_model_buildings_and_trees_can_raise_heights_in_built": "表層モデル：市街地では建物や樹木で標高が高くなることがある",
       "surface_model_includes_buildings_vegetation": "表層モデルは建物・植生を含む",
       "surface_model_may_include_buildings_vegetation_in_places": "表層モデルは場所により建物・植生を含む場合がある",
-      "coverage_n0_of_the_patch_n1_of_the_model_footprint": "カバー率：パッチの {{n0}}%、モデルのフットプリントの {{n1}}%",
+      "coverage_n0_of_the_patch_n1_of_the_model_footprint": "カバー率: 地形範囲の {{n0}}%、建物の {{n1}}%",
       "per_roof_planes_from_ifc_geometry_hourly_sun_positions_n0_ty": "IFC 形状からの屋根面；{{n0}} 年の毎時太陽位置；典型的な空（ERA{{n1}} 月別時刻平均）；DEM 地平線が直達光を遮り、等方散乱光を天空率で補正",
       "per_roof_planes_from_ifc_geometry_hourly_sun_positions_n0_in": "IFC 形状からの屋根面；{{n0}} 年の毎時太陽位置；Ineichen–Perez 晴天、Linke {{n1}}；DEM 地平線が直達光を遮り、等方散乱光を天空率で補正",
       "no_shading_by_the_building_itself_or_by_neighbouring_buildin": "建物自身や隣接建物による影は含まない",
@@ -796,13 +796,53 @@
       "rain_triggered_slope_hazard": "降雨による斜面災害",
       "sun_per_roof": "屋根ごとの日照",
       "elevation_model": "標高モデル",
-      "dem_horizon": "DEM 地平線"
+      "dem_horizon": "DEM 地平線",
+      "snczi_flood_hazard_zones_idee_inspire_wms": "SNCZI 浸水想定区域（IDEE INSPIRE WMS）",
+      "not_stated_by_the_service_current_snczi_release": "サービス側で未記載（現行の SNCZI 版）",
+      "jrc_global_surface_water_occurrence_n0_n1": "JRC Global Surface Water — 水面出現率 {{n0}}–{{n1}}",
+      "free_use_with_attribution": "出典表示により自由に利用可",
+      "source_ec_jrc_google_pekel_et_al_n0_nature": "出典: 欧州委員会 JRC/Google（Pekel et al. {{n0}}, Nature）",
+      "n0_n1_tiles_n2": "{{n0}}–{{n1}}（タイル {{n2}}）",
+      "ign_mdt_spain": "IGN MDT（スペイン）",
+      "mosaic_mixed_dates": "モザイク、取得日混在",
+      "mixed_open_data_srtm_usgs_etopo_n0_see_mapzen_terrarium": "混在オープンデータ（SRTM、USGS、ETOPO{{n0}} …）、Mapzen terrarium 参照",
+      "terrain_mapzen_terrarium_tiles_via_aws_open_data_srtm_usgs_e": "地形: AWS Open Data 経由の Mapzen terrarium タイル（SRTM、USGS、ETOPO{{n0}} ほか）",
+      "your_dem": "あなたの DEM",
+      "user_supplied_dem": "ユーザー提供の DEM",
+      "as_supplied": "提供されたとおり",
+      "unknown": "未記載",
+      "cloud_optimised_geotiff": "クラウド最適化 GeoTIFF",
+      "gsi_terms_of_use_attribution": "国土地理院の利用規約（出典表示）",
+      "copernicus_dem_licence_free_attribution": "Copernicus DEM ライセンス（無料、出典表示）",
+      "coverage_n0_of_the_patch_n1_of_the_model_footprint_terrarium": "カバー率: 地形範囲の {{n0}}%、建物の {{n1}}%; 他は Terrarium（接合のため {{n2}} m 補正、{{n3}} m でブレンド）",
+      "mdt_n0_mdt_n1_pnoa_lidar": "MDT{{n0}} / MDT{{n1}} (PNOA LiDAR)",
+      "mdt_instituto_geogr_fico_nacional_ign_scne_es": "MDT © Instituto Geográfico Nacional (IGN), scne.es",
+      "cc_by_n0": "CC BY {{n0}}",
+      "ministerio_para_la_transici_n_ecol_gica_y_el_reto_demogr_fic": "© Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO) – SNCZI",
+      "xyz_terrain_rgb_tiles_z_n0_bilinear_resample": "XYZ terrain-RGB タイル z{{n0}}、バイリニア再サンプリング",
+      "geotiff_window_read_bilinear_resample": "GeoTIFF ウィンドウ読み込み、バイリニア再サンプリング",
+      "esri_ascii_grid_bilinear_resample": "ESRI ASCII グリッド、バイリニア再サンプリング",
+      "cog_http_range_window_read_bilinear_resample": "HTTP Range による COG ウィンドウ読み込み、バイリニア再サンプリング",
+      "wcs_getcoverage_bilinear_resample": "WCS GetCoverage、バイリニア再サンプリング"
     },
     "fpMethod": {
       "aabb": "外接ボックス（代替）",
       "projected-hull": "投影（凸包）",
       "projected-outline": "投影（輪郭）"
     },
-    "footprintNote": "フットプリントの注記"
+    "footprintNote": "フットプリントの注記",
+    "datumUnknown": "未記載",
+    "roofCount": "屋根: {{count}}",
+    "valueCount": "値: {{count}}",
+    "unit": {
+      "hoursPerYear": "時間/年",
+      "kwhPerM2Year": "kWh/m²·年"
+    },
+    "footprintBasisLabel": "外形の基準",
+    "footprintBasis": {
+      "ground-floor": "1階（最下部 1.5 m の構造）",
+      "whole-plan": "モデル全体の平面（1階が小さすぎるため）",
+      "bbox": "モデルの外接矩形"
+    }
   }
 }

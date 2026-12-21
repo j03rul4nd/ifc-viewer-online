@@ -15,7 +15,6 @@ import { decodeImage } from './FloodOfficialSection'
 import { Caption, Hint, Notice } from '../ui'
 import { APP_VERSION } from '../../../lib/app-version'
 import type { ProviderRef } from '../../../lib/geo/elevation/types'
-import type { SpatialNode } from '../../../types'
 import { fetchOfficialFlood, ringsAreaM2 } from '../../../lib/geo/flood-official/snczi'
 import { sampleGswOccurrence } from '../../../lib/geo/flood-official/jrc-gsw'
 import { computeHorizonInWorker } from '../../../lib/solar-analysis/horizon-client'
@@ -25,21 +24,12 @@ import { buildSiteReport, SECTION_IDS, type SiteReport, type SiteReportInput } f
 import { computeSiteTerrainInWorker } from '../../../lib/site-report/client'
 import { siteReportCsv } from '../../../lib/site-report/csv'
 import { collectRoofs, type RoofSourceModel } from '../../../lib/site-report/roof-collect'
-import { roofSun } from '../../../lib/site-report/roof-sun'
+import { roofCount, roofSun } from '../../../lib/site-report/roof-sun'
 import { cachedTypicalSky } from '../../../lib/solar-analysis/climate'
 import { indexTree } from '../../../lib/clash/collect'
 import type { FragmentsGeometrySource } from '../../../lib/geo/footprint/scene-adapter'
 import * as THREE from 'three'
-import { applySitePsetOverlay, loadSiteProject, saveSiteProject, siteProjectKey } from '../../../lib/site-report/project-store'
-
-function findSiteGuid(nodes: SpatialNode[]): string | null {
-  for (const n of nodes) {
-    if (n.ifcClass.toUpperCase() === 'IFCSITE' && n.globalId) return n.globalId
-    const c = findSiteGuid(n.children ?? [])
-    if (c) return c
-  }
-  return null
-}
+import { applySitePsetOverlay, findSiteGuid, loadSiteProject, saveSiteProject, siteProjectKey } from '../../../lib/site-report/project-store'
 
 function download(name: string, blob: Blob): void {
   const url = URL.createObjectURL(blob)
@@ -134,7 +124,7 @@ export function SiteReportSection({ dem, onRestoreDem }: {
             const models: RoofSourceModel[] = viewer.getLoadedModelIds().flatMap((id) => {
               const fm = viewer.getFragmentsModel(id) as (FragmentsGeometrySource & { object: THREE.Object3D }) | null
               if (!fm?.object) return []
-              const ids = new Map([...indexTree(trees[id] ?? tree)].map(([k, v]) => [k, { guid: v.guid, name: v.name }]))
+              const ids = new Map([...indexTree(trees[id] ?? tree)].map(([k, v]) => [k, { guid: v.guid, name: v.name, assembly: v.assembly }]))
               return [{ model: fm, object: fm.object, ids }]
             })
             const list = await collectRoofs(models, east, north)
@@ -166,6 +156,7 @@ export function SiteReportSection({ dem, onRestoreDem }: {
           dem: dem ? { id: dem.id, label: (dem.params?.meta as { label?: string } | undefined)?.label } : null,
           inputs: { platformZ: r.meta.inputs.platformZ, bearingDeg, lengthM },
           terrainOn: useGeoStore.getState().terrainEnabled,
+          mapOn: useGeoStore.getState().mapMode === 'on',
         })
         setRestored(ok ? null : restored)
       }
@@ -224,7 +215,7 @@ export function SiteReportSection({ dem, onRestoreDem }: {
                     {t(`siteReport.label.${p.label}`)}
                   </span>
                   <span className="flex-1 truncate">{t(`siteReport.sec.${id}`)}</span>
-                  <span className="text-[var(--text-faint)]">{s.status === 'ok' ? `${s.rows.length}` : t(`siteReport.status.${s.status}`)}</span>
+                  <span className="text-[var(--text-faint)]">{s.status !== 'ok' ? t(`siteReport.status.${s.status}`) : id === 'solarRoofs' ? t('siteReport.roofCount', { count: roofCount(s.rows) }) : t('siteReport.valueCount', { count: s.rows.length })}</span>
                 </li>
               )
             })}

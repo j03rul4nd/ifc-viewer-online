@@ -6,8 +6,10 @@
 // the pages searchable. The canvas factory is injectable so it runs in tests.
 
 import { buildImagePdf, type PdfPage, type PdfTextRun } from './pdf-writer'
-import { type ReportRow, type SiteReport, type SectionId } from '../site-report/model'
+import { footprintBasis, type ReportRow, type SiteReport, type SectionId } from '../site-report/model'
 import type { Provenance, ProvenanceLabel } from '../geo/elevation/types'
+import { withUnit } from '../site-report/units'
+import { localizeText } from '../site-report/text'
 
 const PW = 1654
 const PH = 2339
@@ -148,10 +150,9 @@ class Doc {
 export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> {
   const { report: r, t } = inp
   const nf = (v: number, d = 2): string => v.toLocaleString(inp.locale, { maximumFractionDigits: d })
-  const unit = (u: string): string => (u === 'm2' ? 'm²' : u === 'm3' ? 'm³' : u === 'deg' ? '°' : u === 'kWh/m2/yr' ? 'kWh/m²·a' : u === 'h/yr' ? 'h/a' : u)
   const fmt = (row: ReportRow): string =>
     row.value === null ? t('siteReport.noValue') : typeof row.value === 'boolean' ? (row.value ? t('siteReport.yes') : t('siteReport.no'))
-      : typeof row.value === 'number' ? `${nf(row.value)}${row.unit && row.unit !== 'count' && row.unit !== '' ? (row.unit === 'deg' || row.unit === '%' ? unit(row.unit) : ` ${unit(row.unit)}`) : ''}`
+      : typeof row.value === 'number' ? withUnit(nf(row.value), row.unit, t)
         : row.metric === 'dem_surface' ? t(`siteReport.surface.${row.value}`, { defaultValue: String(row.value) }) : String(row.value)
   const metric = (m: string): string => {
     const per = /^(T10|T100|T500|MarinaT100)_(.+)$/.exec(m)
@@ -163,13 +164,15 @@ export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> 
   const text = (s: string): string => localizeText(s, t)
   const reason = (x: string): string => t(`siteReport.reason.${x}`, { defaultValue: x })
   const labelText = (l: ProvenanceLabel): string => t(`siteReport.label.${l}`)
+  const datum = (d: string): string => (d === 'unknown' ? t('siteReport.datumUnknown') : d)
+  const when = (iso: string): string => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(inp.locale) }
   const doc = new Doc(inp.makeCanvas ?? defaultCanvas, `${t('siteReport.title')} · ${r.meta.model.name} · ifcvieweronline.eu`)
 
   const provLine = (p: Provenance): void => {
     doc.need(60)
     const w = doc.badge(p.label, labelText(p.label), M, doc.y)
     const stub = p.sourceDate === '—'
-    doc.text(stub ? text(p.sourceLabel) : `${text(p.sourceLabel)} · ${p.resolutionM ? `${nf(p.resolutionM, 1)} m · ` : ''}EPSG:${p.crs} · ${p.verticalDatum} · ${p.sourceDate}`, M + w + 16, doc.y + 26, 21, C.dim)
+    doc.text(stub ? text(p.sourceLabel) : `${text(p.sourceLabel)} · ${p.resolutionM ? `${nf(p.resolutionM, 1)} m · ` : ''}EPSG:${p.crs} · ${datum(p.verticalDatum)} · ${text(p.sourceDate)}`, M + w + 16, doc.y + 26, 21, C.dim)
     doc.y += 46
     doc.para(`${t('siteReport.method')}: ${text(p.method)}`, 20, C.faint)
     if (p.limitations.length) doc.para(`${t('siteReport.limitations')}: ${p.limitations.map(text).join('; ')}`, 20, C.faint)
@@ -178,7 +181,7 @@ export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> 
   const rowsTable = (rows: ReportRow[]): void => {
     if (!rows.length) return
     doc.table([t('siteReport.metric'), t('siteReport.value'), t('siteReport.source')],
-      rows.map((row) => [metric(row.metric), fmt(row), `${r.sources[row.prov].sourceLabel} (${labelText(r.sources[row.prov].label)})`]), [5, 3, 5])
+      rows.map((row) => [metric(row.metric), fmt(row), `${text(r.sources[row.prov].sourceLabel)} (${labelText(r.sources[row.prov].label)})`]), [5, 3, 5])
   }
   const sectionStatus = (id: SectionId): void => {
     const s = r.sections[id]
@@ -196,6 +199,7 @@ export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> 
     [t('siteReport.location'), `${r.meta.model.georef.lat.toFixed(5)}, ${r.meta.model.georef.lon.toFixed(5)}`],
     [t('siteReport.siteGuid'), r.meta.model.siteGuid ?? '—'],
     [t('siteReport.footprint'), `${nf(r.footprint.areaM2, 1)} m² · ${t(`siteReport.fpMethod.${r.footprint.method}`)}`],
+    [t('siteReport.footprintBasisLabel'), t(`siteReport.footprintBasis.${r.footprint.basis ?? footprintBasis(r.footprint)}`)],
     ...(r.footprint.method === 'aabb' || r.footprint.reason ? [[t('siteReport.footprintNote'), r.footprint.reason ? text(r.footprint.reason) : text("Footprint from the model's bounding box")] as [string, string]] : []),
     [t('siteReport.date'), new Date(r.meta.createdAt).toLocaleString(inp.locale)],
     [t('siteReport.platform'), r.meta.inputs.platformZ === null ? t('siteReport.balanced') : `${nf(r.meta.inputs.platformZ)} m`],
@@ -317,7 +321,7 @@ export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> 
   for (const p of r.sources) {
     if (p.sourceLabel === '—') continue
     provLine(p)
-    doc.para(`${p.attribution} · ${p.licence} · ${t('siteReport.retrieved')} ${p.retrievedAt}`, 20, C.faint)
+    doc.para(`${text(p.attribution)} · ${text(p.licence)} · ${t('siteReport.retrieved')} ${when(p.retrievedAt)}`, 20, C.faint)
     doc.y += 8
   }
   doc.finish()
@@ -331,16 +335,4 @@ export async function composeSiteReport(inp: SiteReportPdfInput): Promise<Blob> 
   return new Blob([bytes], { type: 'application/pdf' })
 }
 
-/** Provenance text in the report's language: numbers become {{n0}}… and the template is looked up by slug. */
-export function textKey(s: string): { key: string; vars: Record<string, string> } {
-  const vars: Record<string, string> = {}
-  let i = 0
-  const tpl = s.replace(/\d+(?:[.,]\d+)?/g, (m) => { vars[`n${i}`] = m; return `{{n${i++}}}` })
-  const slug = tpl.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60)
-  return { key: `siteReport.txt.${slug}`, vars }
-}
-
-export function localizeText(s: string, t: (key: string, vars?: Record<string, unknown>) => string): string {
-  const { key, vars } = textKey(s)
-  return t(key, { ...vars, defaultValue: s, interpolation: { escapeValue: false } })
-}
+export { textKey, localizeText } from '../site-report/text'

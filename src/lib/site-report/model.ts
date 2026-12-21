@@ -21,6 +21,7 @@ export const SITE_REPORT_SCHEMA = 'ifcvo.site-report/1' as const
 export const PROVENANCE_LABELS: readonly ProvenanceLabel[] = ['official', 'observed', 'dem-derived', 'simulated']
 
 export type FootprintMethod = 'aabb' | 'projected-hull' | 'projected-outline'
+export type FootprintBasis = 'ground-floor' | 'whole-plan' | 'bbox'
 export type SectionId = 'terrain' | 'floodOfficial' | 'floodSimulated' | 'hazardSimulated' | 'solar' | 'solarRoofs'
 export const SECTION_IDS: readonly SectionId[] = ['terrain', 'floodOfficial', 'floodSimulated', 'hazardSimulated', 'solar', 'solarRoofs']
 export type SectionStatus = 'ok' | 'no-data' | 'not-run' | 'error'
@@ -64,7 +65,11 @@ export interface SiteReport {
     model: { name: string; siteGuid: string | null; georef: { lat: number; lon: number; source: string } }
     inputs: { platformZ: number | null; profileBearingDeg: number; profileLengthM: number; demSourceId: string }
   }
-  footprint: { polygon4326: Array<Array<[number, number]>>; areaM2: number; method: FootprintMethod; /** Why the projected footprint was not used. */ reason?: string }
+  footprint: {
+    polygon4326: Array<Array<[number, number]>>; areaM2: number; method: FootprintMethod; /** Why the projected footprint was not used. */ reason?: string
+    /** What the outline is: the ground floor (structure in the lowest 1.5 m), the plan of the whole model, or its bounding box. */
+    basis?: FootprintBasis
+  }
   /** Deduplicated provenance records. */
   sources: Provenance[]
   sections: {
@@ -156,6 +161,17 @@ function depthRows(add: (m: string, v: Value, u: string) => void, prefix: string
   add(`${prefix}_depth_max`, num(d.maxM), 'm')
   add(`${prefix}_depth_points_with_data`, d.nWithData, 'count')
   add(`${prefix}_depth_points_sampled`, d.nSampled, 'count')
+}
+
+/**
+ * The scene adapter takes the ground band (structure within 1.5 m of the
+ * lowest floor) when it holds ≥ 30 % of the whole plan, else the plan of the
+ * whole model, and says so in `reason`.
+ */
+export function footprintBasis(fp: { method: FootprintMethod; reason?: string }): FootprintBasis {
+  if (fp.method === 'aabb') return 'bbox'
+  if (fp.reason && /plan of the whole model|projection produced no footprint/.test(fp.reason)) return 'whole-plan'
+  return 'ground-floor'
 }
 
 // ── Build ─────────────────────────────────────────────────────────────────────
@@ -297,7 +313,7 @@ export function buildSiteReport(input: SiteReportInput): SiteReport {
   return {
     schema: SITE_REPORT_SCHEMA,
     meta: { createdAt: at.toISOString(), appVersion: input.appVersion, model: input.model, inputs: input.inputs },
-    footprint: input.footprint,
+    footprint: { ...input.footprint, basis: input.footprint.basis ?? footprintBasis(input.footprint) },
     sources: src.list,
     sections: { terrain, floodOfficial, floodSimulated, hazardSimulated, solar, solarRoofs },
   }
@@ -344,7 +360,7 @@ export const SITE_REPORT_JSON_SCHEMA = {
   properties: {
     schema: { const: SITE_REPORT_SCHEMA },
     meta: { type: 'object', required: ['createdAt', 'appVersion', 'model', 'inputs'] },
-    footprint: { type: 'object', required: ['polygon4326', 'areaM2', 'method'], properties: { method: { enum: ['aabb', 'projected-hull', 'projected-outline'] }, reason: { type: 'string' } } },
+    footprint: { type: 'object', required: ['polygon4326', 'areaM2', 'method'], properties: { method: { enum: ['aabb', 'projected-hull', 'projected-outline'] }, reason: { type: 'string' }, basis: { enum: ['ground-floor', 'whole-plan', 'bbox'] } } },
     sources: { type: 'array', items: PROV_SCHEMA },
     sections: { type: 'object', required: SECTION_IDS, additionalProperties: false, properties: Object.fromEntries(SECTION_IDS.map((k) => [k, SECTION_SCHEMA])) },
   },
