@@ -226,6 +226,31 @@
         "evidence": "Evidencias del modelo comprobado",
         "bcf": "Lo que falta sale en BCF"
       }
+    },
+    "wow-federation": {
+      "title": "Tres disciplinas y el escaneo de la parcela, juntos",
+      "hook": "Arquitectura, MEP, estructura.\n*Y el escaneo.*",
+      "beats": {
+        "together": "Tres modelos IFC y un escaneo LiDAR, una vista",
+        "orbit": "Federados en el navegador",
+        "measure": "Mide directamente sobre el modelo"
+      }
+    },
+    "wow-city": {
+      "title": "Un gemelo urbano en vivo con datos abiertos",
+      "hook": "Tus modelos en la ciudad.\n*En vivo.*",
+      "beats": {
+        "city": "Ocho modelos IFC sobre la Barcelona real",
+        "live": "Bicis y cargadores, en vivo con datos abiertos"
+      }
+    },
+    "wow-terrain": {
+      "title": "Tu edificio sobre el terreno real",
+      "hook": "Terreno real.\n*Lugar real.*",
+      "beats": {
+        "terrain": "Sobre el terreno real de Vielha",
+        "around": "Mapa, relieve y edificios alrededor"
+      }
     }
   },
   "personas": {
@@ -261,6 +286,13 @@
       "problem": "Te entregan el modelo.\n¿Y quién lo abre ahora?",
       "payoff": "Cualquier modelo, abierto en una pestaña",
       "cta": "Abre el visor"
+    },
+    "wow": {
+      "title": "De una carpeta de archivos a una escena 3D en vivo",
+      "problem": "Una carpeta de archivos.",
+      "who": "IFC, escaneos, capas de mapa, datos en vivo",
+      "payoff": "Una escena. En el navegador.",
+      "cta": "Abre el visor gratis"
     }
   }
 }
