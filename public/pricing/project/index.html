@@ -79,8 +79,6 @@ h3{font-size:var(--t-l)}
 .links a:hover,.links a[aria-current="page"]{color:var(--text)}
 .links a[aria-current="page"]{font-weight:600}
 .acts{display:flex;align-items:center;gap:10px}
-.theme{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--text-2);cursor:pointer}
-.theme:hover{color:var(--text)}
 .ic-moon{display:none}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .ic-sun{display:none}:root:not([data-theme="dark"]) .ic-moon{display:block}}
 :root[data-theme="light"] .ic-sun{display:none}:root[data-theme="light"] .ic-moon{display:block}
@@ -277,7 +275,6 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .faq summary::after{margin-right:4px}
 @media (max-width:679px){
   .acts .btn-s{display:none}
-  .theme{width:44px;height:44px}
   .brand{min-height:44px}
   .glance{position:sticky;top:65px;z-index:4;grid-template-columns:repeat(4,minmax(min-content,1fr));gap:4px;margin:0 -16px 16px;padding:8px 16px;background:var(--canvas);border-bottom:1px solid var(--line)}
   .glance a{justify-content:space-between;gap:4px;min-height:60px;padding:8px;border-color:transparent;background:none;transition:background-color .25s cubic-bezier(.16,1,.3,1),border-color .25s cubic-bezier(.16,1,.3,1)}
@@ -378,23 +375,106 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .pfilms{display:grid;gap:20px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:900px){.pfilms.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.pfilms.n3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sec-film{padding-top:56px}</style>
+<style data-landing-chrome>
+.lc-top.sn{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--r-ctl:8px;--sn-h:60px;color-scheme:dark;position:sticky;top:0;z-index:50;display:block;margin:0;padding:0;width:auto;max-width:none;text-align:left;background:var(--lc-canvas);border:0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);font-size:15px;line-height:1.3}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sn *{box-sizing:border-box}
+.sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 28px;display:flex;align-items:center;gap:24px}
+.sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
+.sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;text-decoration:none;white-space:nowrap}
+.sn nav.sn-nav{display:flex;align-items:center;gap:2px;margin:0;padding:0}
+.sn details.sn-d{position:relative;margin:0;padding:0;border:0;border-radius:0;background:none}
+.sn .sn-d>summary{list-style:none;cursor:pointer;margin:0}
+.sn .sn-d>summary::-webkit-details-marker{display:none}
+.sn .sn-d>summary::before,.sn .sn-d>summary::after{content:none}
+.sn .sn-s{display:inline-flex;align-items:center;gap:3px;min-height:40px;padding:0 12px;border:0;border-radius:var(--r-ctl);background:none;color:var(--lc-text-2);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap}
+.sn .sn-s svg{transition:transform 160ms ease}.sn .sn-d[open]>.sn-s svg{transform:rotate(180deg)}
+.sn .sn-s.sn-here,.sn .sn-s[aria-current]{color:var(--lc-text);font-weight:650}
+.sn .sn-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:1;min-width:232px;padding:6px;border:1px solid var(--lc-line);border-radius:12px;background:var(--lc-panel);box-shadow:0 16px 40px -16px color-mix(in srgb,var(--lc-shadow) 45%,transparent)}
+.sn ul{list-style:none;margin:0;padding:0}.sn li{margin:0;padding:0}
+.sn li>a{position:relative;display:flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:var(--r-ctl);color:var(--lc-text);font-size:14px;font-weight:450;text-decoration:none}
+.sn li>a[aria-current]{background:color-mix(in srgb,var(--lc-accent) 14%,transparent);color:var(--lc-accent-text);font-weight:650}
+.sn .sn-acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+.sn .sn-wide{display:flex;align-items:center;gap:8px}
+.sn .sn-icon,.sn .sn-d>summary.sn-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:none;color:var(--lc-text-2);cursor:pointer}
+.sn .sn-lang{display:inline-flex;align-items:center;gap:10px;margin:0}.sn .sn-lang[hidden]{display:none}
+.sn .sn-wide .sn-lang>span{display:none}
+.sn .sn-lang select{height:40px;width:auto;max-width:124px;margin:0;padding:0 8px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background-color:var(--lc-canvas);color:var(--lc-text-2);font:inherit;font-size:14px;cursor:pointer}
+.sn .sn-lang option{background-color:var(--lc-panel);color:var(--lc-text)}
+.sn a.sn-acc{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:var(--r-ctl);color:var(--lc-text);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn a.sn-acc[aria-current]{color:var(--lc-accent-text)}
+.sn a.sn-cta{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn .sn-short,.sn .sn-m,.sn .sn-has,.sn a.sn-acc.sn-has,.sn .sn-cross{display:none}
+:root[data-acct="in"] .sn .sn-out,:root[data-acct="off"] .sn .sn-out{display:none}
+:root[data-acct="in"] .sn a.sn-acc.sn-has{display:inline-flex}:root[data-acct="in"] .sn .sn-card.sn-has{display:block}
+.sn a:focus-visible,.sn summary:focus-visible,.sn button:focus-visible,.sn select:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+@media (hover:hover){
+.sn .sn-s:hover,.sn a.sn-acc:hover,.sn .sn-icon:hover{color:var(--lc-text);background:color-mix(in srgb,var(--lc-ink) 7%,transparent)}
+.sn li>a:not([aria-current]):hover{background:color-mix(in srgb,var(--lc-ink) 7%,transparent)}
+.sn a.sn-cta:hover,.sn a.sn-main:hover{filter:brightness(.92)}
+}
+.sn .sn-sheet{position:absolute;top:100%;left:0;right:0;height:calc(100dvh - var(--sn-h));overflow-y:auto;overscroll-behavior:contain;padding:16px 16px calc(24px + env(safe-area-inset-bottom));background:var(--lc-canvas)}
+.sn .sn-sheet nav{display:grid;gap:18px;margin:20px 0 0;padding:0}
+.sn .sn-sheet section{margin:0;padding:0}
+.sn .sn-h{margin:0 0 2px;padding:0 10px;color:var(--lc-text-3);font-size:13px;font-weight:500}
+.sn .sn-sheet ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
+.sn .sn-sheet li>a{min-height:44px;padding:6px 10px;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.sn .sn-card{padding:14px;border:1px solid var(--lc-line);border-radius:12px;background:var(--lc-panel)}
+.sn .sn-card p{margin:0 0 12px;color:var(--lc-text-2);font-size:14px;line-height:1.45}
+.sn .sn-card>div{display:flex;flex-wrap:wrap;gap:8px}
+.sn a.sn-btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);color:var(--lc-text);font-size:15px;font-weight:600;text-align:center;text-decoration:none}
+.sn a.sn-btn.sn-main{border-color:transparent;background:var(--lc-accent);color:var(--lc-on-accent)}
+.sn .sn-prefs{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:14px 10px 0;border-top:1px solid var(--lc-line);color:var(--lc-text-2);font-size:15px}
+.sn .sn-prefs select{height:44px;max-width:180px;font-size:16px;color:var(--lc-text)}
+.sn .sn-prefs .sn-icon{width:44px;height:44px}
+@media (max-width:1039px){
+.lc-top.sn{--sn-h:56px}
+.sn .sn-in{padding:0 16px;gap:8px}
+.sn nav.sn-nav,.sn .sn-wide{display:none}
+.sn .sn-acts{gap:6px}
+.sn details.sn-m{display:block;position:static}
+.sn .sn-m>summary.sn-icon,.sn a.sn-acc,.sn a.sn-cta{min-height:44px}
+.sn .sn-m>summary.sn-icon{width:44px;height:44px;border-color:transparent;color:var(--lc-text)}
+.sn .sn-m[open] .sn-bars{display:none}.sn .sn-m[open] .sn-cross{display:block}
+}
+@media (min-width:640px) and (max-width:1039px){.sn .sn-sheet nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px}.sn .sn-card>div{max-width:460px}}
+@media (max-width:559px){.sn .sn-long{display:none}.sn .sn-short{display:inline}.sn a.sn-acc{padding:0 8px}.sn a.sn-cta{padding:0 13px}}
+@media (max-width:439px){.sn a.sn-logo span{display:none}}
+@media print{.lc-top.sn{display:none}}
+</style>
 </head>
 <body>
   <a class="skip" href="#main">Only accept deliveries that meet your requirements.</a>
-  <header class="site">
-    <div class="wrap bar">
-      <a href="/" class="brand" hreflang="en"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg><span>IFC Viewer</span></a>
-      <nav class="links" aria-label="Main menu">
-        <a href="/">Viewer</a>
-        <a href="/for-contractors/">Solutions</a>
-        <a href="/ifc-viewer-examples/">Examples</a>
-        <a href="/fix/">Fix guides</a>
-        <a href="/blog/">Blog</a>
-        <a href="/pricing/" aria-current="page">Pricing</a>
+  <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
+    <div class="sn-in">
+      <a href="/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <nav class="sn-nav" aria-label="Main menu">
+        <details class="sn-d"><summary class="sn-s">Product<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ifc-validator/">IFC validator</a></li><li><a href="/ifc-editor/">IFC editor</a></li><li><a href="/integrations/">Integrations</a></li><li><a href="/sdk/">SDK for developers</a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Solutions<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/for-contractors/">Contractors</a></li><li><a href="/for-engineering/">Engineering firms</a></li><li><a href="/ifc-delivery-control/">Delivery control</a></li><li><a href="/lightweight-cde-bim-studio/">Lightweight CDE</a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Resources<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fix/">Fix guides</a></li><li><a href="/blog/">Blog</a></li><li><a href="/ifc-viewer-examples/">Examples</a></li><li><a href="/videos/">Videos</a></li><li><a href="/help/">Help</a></li></ul></div></details>
+        <a class="sn-s" href="/pricing/" aria-current="true">Pricing</a>
       </nav>
-      <div class="acts">
-        <button type="button" class="theme" id="theme" aria-label="Switch light or dark" title="Switch light or dark"><svg class="ic-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-        <a href="/" class="btn btn-main btn-s" hreflang="en">Open the viewer</a>
+      <div class="sn-acts">
+        <div class="sn-wide"><label class="sn-lang"><span>Language</span><select aria-label="Language"><option value="en" lang="en" selected>English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select></label><button type="button" class="sn-icon" data-sn-theme aria-label="Light or dark theme" title="Light or dark theme"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+        <a class="sn-acc sn-out" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Sign in</a>
+        <a class="sn-acc sn-has" href="/dashboard" rel="nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Dashboard</span></a>
+        <a class="sn-cta m-press" href="/" data-sn-open aria-label="Open the viewer"><span class="sn-long">Open the viewer</span><span class="sn-short">Open</span></a>
+        <details class="sn-d sn-m"><summary class="sn-icon" aria-label="Menu"><svg class="sn-bars" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="sn-cross" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></summary>
+          <div class="sn-sheet">
+            <div class="sn-card sn-out"><p>Keep your certificates and rule profiles on every device.</p><div><a class="sn-btn sn-main" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Sign in</a><a class="sn-btn" href="/sign-up" rel="nofollow">Create a free account</a></div></div>
+            <div class="sn-card sn-has"><div><a class="sn-btn sn-main" href="/dashboard" rel="nofollow">Dashboard</a><a class="sn-btn" href="/account" rel="nofollow">Profile</a></div></div>
+            <nav aria-label="Main menu">
+              <section><p class="sn-h">Product</p><ul><li><a href="/ifc-validator/">IFC validator</a></li><li><a href="/ifc-editor/">IFC editor</a></li><li><a href="/integrations/">Integrations</a></li><li><a href="/sdk/">SDK for developers</a></li></ul></section>
+              <section><p class="sn-h">Solutions</p><ul><li><a href="/for-contractors/">Contractors</a></li><li><a href="/for-engineering/">Engineering firms</a></li><li><a href="/ifc-delivery-control/">Delivery control</a></li><li><a href="/lightweight-cde-bim-studio/">Lightweight CDE</a></li></ul></section>
+              <section><p class="sn-h">Resources</p><ul><li><a href="/fix/">Fix guides</a></li><li><a href="/blog/">Blog</a></li><li><a href="/ifc-viewer-examples/">Examples</a></li><li><a href="/videos/">Videos</a></li><li><a href="/help/">Help</a></li></ul></section>
+              <section><ul><li><a href="/pricing/" aria-current="true">Pricing</a></li></ul></section>
+            </nav>
+            <div class="sn-prefs"><label class="sn-lang"><span>Language</span><select aria-label="Language"><option value="en" lang="en" selected>English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select></label><button type="button" class="sn-icon" data-sn-theme aria-label="Light or dark theme" title="Light or dark theme"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+          </div>
+        </details>
       </div>
     </div>
   </header>
@@ -506,9 +586,6 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
     <p><a href="/">IFC Viewer Online</a><a href="/pricing/">All plans</a><a href="/sdk/">SDK</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></p>
   </footer>
   <script>(function(){if(!matchMedia('(max-width: 639px)').matches)return;[].forEach.call(document.querySelectorAll('video.film[data-tall]'),function(v){v.poster=v.dataset.tallPoster;v.src=v.dataset.tall;v.width=1080;v.height=1920;v.parentNode.classList.add('tall')})})();(function(){
-document.getElementById('theme').addEventListener('click',function(){
-  var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}});
 var still=matchMedia('(prefers-reduced-motion: reduce)');
 var vids=[].slice.call(document.querySelectorAll('video.clip'));
 if(!('IntersectionObserver' in window))return;
@@ -516,5 +593,75 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.targ
   if(e.isIntersecting&&!still.matches){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v.pause()}})},{threshold:.35});
 vids.forEach(function(v){io.observe(v)});
 })();</script>
+<script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {
+opts = opts || {}
+var doc = root.ownerDocument, win = doc.defaultView
+var all = Array.prototype.slice.call(root.querySelectorAll('details'))
+var sheet = root.querySelector('.sn-m'), panel = root.querySelector('.sn-sheet'), burger = sheet.querySelector('summary')
+var offs = [], locked = null
+function on(el, type, fn, cap) { el.addEventListener(type, fn, cap); offs.push(function () { el.removeEventListener(type, fn, cap) }) }
+function scroller() {
+for (var el = root.parentElement; el && el !== doc.body; el = el.parentElement) {
+if (/auto|scroll/.test(win.getComputedStyle(el).overflowY)) return el
+}
+return doc.documentElement
+}
+function lock(yes) {
+if (yes && !locked) { var el = scroller(); locked = { el: el, was: el.style.overflow }; el.style.overflow = 'hidden' }
+else if (!yes && locked) { locked.el.style.overflow = locked.was; locked = null }
+}
+function closeAll(except) { all.forEach(function (d) { if (d !== except) d.open = false }) }
+all.forEach(function (d) {
+on(d, 'toggle', function () {
+if (d.open) closeAll(d)
+if (d === sheet) lock(d.open)
+})
+if (d !== sheet) on(d, 'focusout', function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false })
+})
+on(doc, 'pointerdown', function (e) { if (!root.contains(e.target)) closeAll(); else all.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false }) })
+on(doc, 'keydown', function (e) {
+var open = all.filter(function (d) { return d.open })[0]
+if (!open) return
+if (e.key === 'Escape') { e.preventDefault(); open.open = false; open.querySelector('summary').focus(); return }
+if (e.key !== 'Tab' || open !== sheet) return
+var items = [burger].concat(Array.prototype.slice.call(panel.querySelectorAll('a[href],button,select'))).filter(function (x) { return x.getClientRects().length })
+var first = items[0], last = items[items.length - 1]
+if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus() }
+else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus() }
+})
+on(win, 'resize', function () { if (sheet.open && !burger.getClientRects().length) sheet.open = false })
+on(root, 'click', function (e) {
+var a = e.target.closest('a[href]')
+if (a) {
+closeAll()
+if (opts.onLink && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) opts.onLink(a, e)
+return
+}
+if (e.target.closest('[data-sn-theme]')) {
+if (opts.onTheme) { opts.onTheme(); return }
+var el = doc.documentElement
+var cur = el.dataset.theme || (win.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+el.dataset.theme = cur === 'light' ? 'dark' : 'light'
+try { win.localStorage.setItem('lp-theme', el.dataset.theme) } catch (_) { /* private mode */ }
+}
+})
+var langs = opts.langs || Array.prototype.slice.call(doc.querySelectorAll('link[rel="alternate"][hreflang]'))
+.map(function (l) { return { code: l.getAttribute('hreflang'), href: new URL(l.href, win.location.href).pathname } })
+.filter(function (l) { return l.code !== 'x-default' })
+root.querySelectorAll('.sn-lang').forEach(function (box) {
+var select = box.querySelector('select'), names = {}
+Array.prototype.slice.call(select.options).forEach(function (o) { names[o.value] = o })
+var keep = langs.filter(function (l) { return names[l.code] })
+if (!opts.onLang) Object.keys(names).forEach(function (c) { if (!keep.some(function (l) { return l.code === c })) names[c].hidden = names[c].disabled = true })
+box.hidden = !opts.onLang && keep.length < 2
+on(select, 'change', function () {
+if (opts.onLang) { opts.onLang(select.value); return }
+var hit = keep.filter(function (l) { return l.code === select.value })[0]
+if (hit) win.location.href = hit.href
+})
+})
+return function () { lock(false); offs.forEach(function (f) { f() }) }
+}
+document.querySelectorAll('.sn').forEach(function(h){mountSiteHeader(h)})})()</script>
 </body>
 </html>

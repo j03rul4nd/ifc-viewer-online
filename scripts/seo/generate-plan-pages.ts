@@ -20,7 +20,7 @@ import { COPY } from './pricing/pricing-i18n'
 import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { PAGE_CSS, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
-import { COPY as CHROME, chromeLinks } from './landing-chrome'
+import { withSiteHeader } from './landing-chrome'
 import { replaceSitemapBlock } from './sitemap-block'
 import { FILM_CSS, FILM_SCRIPT, filmFigure } from './pricing/plan-films'
 
@@ -118,7 +118,6 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const { title, description } = planMeta(lang, plan)
   const notify = `${pricingPath(lang)}?plan=${plan}#notify`
   const home = lang === 'en' ? '/' : `/${lang}/`
-  const links = chromeLinks(lang)
   const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${planPath(l, plan)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
   const price = plan === 'report' ? PRICES.report.single : PRICES[plan].monthly
@@ -153,7 +152,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
       ${isoFigure(PLAN_EXPLAINERS[plan][i]!, lang)}` : ''}`).join('')
   const others = DETAIL_PLANS.filter((p) => p !== plan).map((p) => `<a class="other" href="${planPath(lang, p)}" hreflang="${lang}"><span>${esc(c.names[p])}</span><span class="o-out">${esc(DETAIL_COPY[lang].plans[p].h1)}</span></a>`).join('')
 
-  return `<!doctype html>
+  return withSiteHeader(`<!doctype html>
 <html lang="${c.htmlLang}">
 <head>
   <meta charset="UTF-8" />
@@ -179,18 +178,7 @@ ${alternates}
 </head>
 <body>
   <a class="skip" href="#main">${esc(t.h1)}</a>
-  <header class="site">
-    <div class="wrap bar">
-      <a href="${home}" class="brand" hreflang="${lang}">${LOGO}<span>IFC Viewer</span></a>
-      <nav class="links" aria-label="${esc(CHROME[lang].menu)}">
-        ${links.nav.map((n) => n.href === pricingPath(lang) ? `<a href="${n.href}" aria-current="page">${esc(n.label)}</a>` : `<a href="${n.href}">${esc(n.label)}</a>`).join('\n        ')}
-      </nav>
-      <div class="acts">
-        <button type="button" class="theme" id="theme" aria-label="${esc(c.nav.theme)}" title="${esc(c.nav.theme)}">${SUN}${MOON}</button>
-        <a href="${home}" class="btn btn-main btn-s" hreflang="${lang}">${esc(c.nav.open)}</a>
-      </div>
-    </div>
-  </header>
+  <header></header>
 
   <main id="main">
     <section class="d-hero wrap">
@@ -250,7 +238,7 @@ ${launchClips(lang, plan)}
   <script>${FILM_SCRIPT}${SCRIPT}</script>
 </body>
 </html>
-`
+`)
 }
 
 // Roles only; colour values come from the pricing page's token blocks.
@@ -305,11 +293,8 @@ export const DETAIL_CSS = `
 .o-out{font-size:14px;color:var(--text-2)}
 `
 
-// Theme switch and clips: play only on screen, never with reduced motion.
+// Clips: play only on screen, never with reduced motion.
 const SCRIPT = `(function(){
-document.getElementById('theme').addEventListener('click',function(){
-  var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}});
 var still=matchMedia('(prefers-reduced-motion: reduce)');
 var vids=[].slice.call(document.querySelectorAll('video.clip'));
 if(!('IntersectionObserver' in window))return;

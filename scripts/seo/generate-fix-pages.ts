@@ -15,6 +15,7 @@
 // Zero backend, zero privacy tension: pure static HTML on the same GitHub Pages
 // host. Invoked from vite.config.ts (closeBundle) — see generateFixPages().
 
+import { withSiteHeader } from './landing-chrome'
 import path from 'path'
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs'
 import { RULE_REMEDIATION, AUTHORING_TOOLS, type AuthoringTool } from '../../src/i18n/rule-remediation'
@@ -919,7 +920,7 @@ const STYLE = `
     .lang-link { font-size: 11px; font-weight: 500; color: var(--text-3); padding: 3px 6px; border-radius: 5px; transition: color 0.15s, background 0.15s; }
     .lang-link:hover { color: var(--text-2); background: var(--raised); }
     .lang-active { color: var(--accent-text); background: rgba(10,132,129,0.12); }
-    @media (max-width: 560px) { .lang-switch { display: none; } }
+    .container > .lang-switch { flex-wrap: wrap; padding: 24px 0; }
     .breadcrumb { font-size: 12px; color: var(--text-3); padding: 16px 0 0; }
     .breadcrumb a:hover { color: var(--text-2); }
     .hero { padding: 48px 0 44px; }
@@ -1079,20 +1080,9 @@ function langSwitcher(current: Lang, root: string, sub: string): string {
   return `<nav class="lang-switch" aria-label="Language">${items}</nav>`
 }
 
-function renderHeader(ui: UI, root: string, appHome: string, switcher: string): string {
-  return `
-  <header>
-    <div class="container">
-      <div class="header-inner">
-        <a href="${root}${appHome}" class="logo">IFC Viewer Online</a>
-        <div class="header-right">
-          ${switcher}
-          <a href="${root}${appHome}" class="nav-cta">${esc(ui.navOpen)}</a>
-        </div>
-      </div>
-    </div>
-  </header>`
-}
+/** The site header, with the page's languages kept as plain links before the footer. */
+const page = (switcher: string, html: string): string =>
+  withSiteHeader(html.replace(/(\s*)<footer\b/, (m) => `\n  <div class="container">${switcher}</div>${m}`), { theme: false })
 
 function footer(ui: UI, root: string, appHome: string, langPath: string): string {
   // Every language has its own home, validator landing and Solibri page; see
@@ -1195,7 +1185,7 @@ function renderRulePage(base: RuleBase, lang: Lang, loc: LocaleData, related: { 
 
   const relatedLinks = related.map((r) => `<a href="../${r.slug}/">${esc(r.label)}</a>`).join('\n          ')
 
-  return `${pageHead({
+  return page(langSwitcher(lang, root, `${base.slug}/`), `${pageHead({
     htmlLang: ui.htmlLang,
     noindex: !INDEXED_LANGS.has(lang),
     url,
@@ -1210,7 +1200,7 @@ function renderRulePage(base: RuleBase, lang: Lang, loc: LocaleData, related: { 
     jsonLd,
   })}
 <body>
-${renderHeader(ui, root, appHome, langSwitcher(lang, root, `${base.slug}/`))}
+  <header></header>
 
   <div class="container">
     <nav class="breadcrumb"><a href="${root}${appHome}">${esc(ui.home)}</a> · <a href="../">${esc(ui.checks)}</a> · <a href="../category/${base.category}/">${esc(catLabel)}</a> · <span>${esc(label)}</span></nav>
@@ -1288,7 +1278,7 @@ ${related.length > 0 ? `
 ${footer(ui, root, appHome, langPath)}
 </body>
 </html>
-`
+`)
 }
 
 // ── GUID guide, with a checker in the page ────────────────────────────────────
@@ -1342,12 +1332,12 @@ function renderGuidPage(lang: Lang): string {
   const words = { fine: t.fine, problems: t.problems, repeated: t.repeated, wrong: t.wrong, copy: t.copy, copied: t.copied }
   const switcher = `<nav class="lang-switch" aria-label="Language">${LANGS.map((l) => `<a href="${root}${LANG_PATH[l]}${GUID_PAGE}" class="lang-link${l === lang ? ' lang-active' : ''}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</nav>`
   const list = (items: string[]) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
-  return `${pageHead({
+  return page(switcher, `${pageHead({
     htmlLang: ui.htmlLang, noindex: !INDEXED_LANGS.has(lang), url, title: c.title, desc: c.desc, ogTitle: c.title, ogLocale: ui.ogLocale,
     ogImg: fixCoverUrl(lang, 'schema'), ogImgAlt: c.title, slug: null, jsonLd, altLinksHtml: guidAlternates('  <link'),
   }).replace('</style>', `${GUID_STYLE}</style>`)}
 <body>
-${renderHeader(ui, root, appHome, switcher)}
+  <header></header>
   <div class="container">
     <nav class="breadcrumb"><a href="${root}${appHome}">${esc(ui.home)}</a> · <a href="${root}${langPath}fix/">${esc(ui.checks)}</a> · <span>${esc(ui.fGuids)}</span></nav>
   </div>
@@ -1412,7 +1402,7 @@ ${footer(ui, root, appHome, langPath)}
   <script defer src="${root}seo/guid-tool.js"></script>
 </body>
 </html>
-`
+`)
 }
 
 // ── Hub page ───────────────────────────────────────────────────────────────────
@@ -1593,7 +1583,7 @@ function renderHub(bases: RuleBase[], lang: Lang, loc: LocaleData): string {
     ],
   }
 
-  return `${pageHead({
+  return page(langSwitcher(lang, root, ''), `${pageHead({
     htmlLang: ui.htmlLang,
     noindex: !INDEXED_LANGS.has(lang),
     url,
@@ -1609,7 +1599,7 @@ function renderHub(bases: RuleBase[], lang: Lang, loc: LocaleData): string {
     jsonLd,
   })}
 <body>
-${renderHeader(ui, root, appHome, langSwitcher(lang, root, ''))}
+  <header></header>
 
   <main>
 
@@ -1674,7 +1664,7 @@ ${groupsHtml}
 ${footer(ui, root, appHome, langPath)}
 </body>
 </html>
-`
+`)
 }
 
 // ── Category page ────────────────────────────────────────────────────────────
@@ -1726,7 +1716,7 @@ function renderCategoryPage(cat: string, rules: RuleBase[], lang: Lang, loc: Loc
     ],
   }
 
-  return `${pageHead({
+  return page(langSwitcher(lang, root, `category/${cat}/`), `${pageHead({
     htmlLang: ui.htmlLang,
     noindex: !INDEXED_LANGS.has(lang),
     url,
@@ -1742,7 +1732,7 @@ function renderCategoryPage(cat: string, rules: RuleBase[], lang: Lang, loc: Loc
     jsonLd,
   })}
 <body>
-${renderHeader(ui, root, appHome, langSwitcher(lang, root, `category/${cat}/`))}
+  <header></header>
 
   <div class="container">
     <nav class="breadcrumb"><a href="${root}${appHome}">${esc(ui.home)}</a> · <a href="${fixRoot}">${esc(ui.checks)}</a> · <span>${esc(catLabel)}</span></nav>
@@ -1783,7 +1773,7 @@ ${renderHeader(ui, root, appHome, langSwitcher(lang, root, `category/${cat}/`))}
 ${footer(ui, root, appHome, langPath)}
 </body>
 </html>
-`
+`)
 }
 
 // ── Sitemap injection (EN + ES, each with both alternates) ─────────────────────

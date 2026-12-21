@@ -32,7 +32,7 @@ import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-sto
 import { FUNNEL_COPY } from './pricing/funnel-copy'
 import { FILM_CSS, FILM_H, FILM_SCRIPT, filmFigure, type FilmPlan } from './pricing/plan-films'
 import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace-features-copy'
-import { COPY as CHROME, chromeLinks } from './landing-chrome'
+import { withSiteHeader } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { COPY as SOLUTION_COPY } from './solution-landings/copy'
 import { replaceSitemapBlock } from './sitemap-block'
@@ -420,8 +420,7 @@ export function renderPricingPage(lang: PricingLang): string {
   // Strings the script needs, already in this language.
   const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err, twOk: PAGE_COPY[lang].ladder.reserved }
   const home = lang === 'en' ? '/' : `/${lang}/`
-  const links = chromeLinks(lang)
-  return `<!doctype html>
+  return withSiteHeader(`<!doctype html>
 <html lang="${c.htmlLang}">
 <head>
   <meta charset="UTF-8" />
@@ -447,18 +446,7 @@ ${alternates}
 </head>
 <body>
   <a class="skip" href="#plans">${esc(c.plans.h2)}</a>
-  <header class="site">
-    <div class="wrap bar">
-      <a href="${home}" class="brand" hreflang="${lang}">${LOGO}<span>IFC Viewer</span></a>
-      <nav class="links" aria-label="${esc(CHROME[lang].menu)}">
-        ${links.nav.map((n) => n.href === pricingPath(lang) ? `<a href="${n.href}" aria-current="page">${esc(n.label)}</a>` : `<a href="${n.href}">${esc(n.label)}</a>`).join('\n        ')}
-      </nav>
-      <div class="acts">
-        <button type="button" class="theme" id="theme" aria-label="${esc(c.nav.theme)}" title="${esc(c.nav.theme)}">${SUN}${MOON}</button>
-        <a href="${home}" class="btn btn-main btn-s" data-cta="header_open" hreflang="${lang}">${esc(c.nav.open)}</a>
-      </div>
-    </div>
-  </header>
+  <header></header>
 
   <main>
 ${hero(lang)}
@@ -499,7 +487,7 @@ ${notify(lang)}
   <script>${FILM_SCRIPT}${SCRIPT.replace('__LANG__', lang)}</script>
 </body>
 </html>
-`
+`).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
 }
 
 
@@ -554,7 +542,6 @@ h3{font-size:var(--t-l)}
 .top nav{display:flex;align-items:center;gap:16px;font-size:var(--t-s)}
 .top nav a:not(.btn){color:var(--text-2);text-decoration:none}
 .top nav a:not(.btn):hover{color:var(--text)}
-.theme{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--text-2);cursor:pointer}
 @media (max-width:719px){.hide-s{display:none}}
 
 .hero{padding-top:56px;padding-bottom:8px}
@@ -698,8 +685,6 @@ h3{font-size:var(--t-l)}
 .links a:hover,.links a[aria-current="page"]{color:var(--text)}
 .links a[aria-current="page"]{font-weight:600}
 .acts{display:flex;align-items:center;gap:10px}
-.theme{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--text-2);cursor:pointer}
-.theme:hover{color:var(--text)}
 .ic-moon{display:none}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .ic-sun{display:none}:root:not([data-theme="dark"]) .ic-moon{display:block}}
 :root[data-theme="light"] .ic-sun{display:none}:root[data-theme="light"] .ic-moon{display:block}
@@ -896,7 +881,6 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .faq summary::after{margin-right:4px}
 @media (max-width:679px){
   .acts .btn-s{display:none}
-  .theme{width:44px;height:44px}
   .brand{min-height:44px}
   .glance{position:sticky;top:65px;z-index:4;grid-template-columns:repeat(4,minmax(min-content,1fr));gap:4px;margin:0 -16px 16px;padding:8px 16px;background:var(--canvas);border-bottom:1px solid var(--line)}
   .glance a{justify-content:space-between;gap:4px;min-height:60px;padding:8px;border-color:transparent;background:none;transition:background-color .25s cubic-bezier(.16,1,.3,1),border-color .25s cubic-bezier(.16,1,.3,1)}
@@ -973,11 +957,6 @@ var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});
 
 document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',function(){track('pricing_billing_toggled',{billing:i.value})})});
-
-// Light or dark; remembered with the landing's own key.
-document.getElementById('theme').addEventListener('click',function(){
-  var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}});
 
 document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('pricing_cta_clicked',{cta:a.dataset.cta})})});
 

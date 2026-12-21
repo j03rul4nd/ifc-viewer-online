@@ -145,37 +145,34 @@
 
 /* Buttons: colour answers the pointer, size answers the press. Darker on hover, never
    brighter: brightening the accent takes white text under 4.5:1. */
-:root :is(.btn, .lc-btn, .cta, .nav-cta, .d-cta, .cta-primary, .icon-btn, .lc-theme, .m-press) {
+:root :is(.btn, .lc-btn, .cta, .nav-cta, .d-cta, .cta-primary, .icon-btn, .sn-icon, .m-press) {
   transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, filter var(--dur-fast) ease;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-:root :is(.lc-nav a, .lc-link, .lc-logo, footer a) { transition: color var(--dur-fast) ease, text-decoration-color var(--dur-fast) ease; }
+:root :is(.lc-link, footer a) { transition: color var(--dur-fast) ease, text-decoration-color var(--dur-fast) ease; }
 @media (hover: hover) and (pointer: fine) {
   :root :is(.btn, .lc-btn, .cta, .nav-cta, .d-cta, .cta-primary):hover { filter: brightness(.92); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   :root :is(.btn, .lc-btn, .cta, .nav-cta, .d-cta, .cta-primary, .m-press):active { transform: scale(.97); transition-duration: var(--dur-press); }
-  :root :is(.icon-btn, .lc-theme):active { transform: scale(.9); transition-duration: var(--dur-press); }
+  :root :is(.icon-btn, .sn-icon):active { transform: scale(.9); transition-duration: var(--dur-press); }
   /* The theme icon turns a little: it is a dial, not a link. */
-  :root .lc-theme svg { transition: transform .6s var(--ease-spring); }
+  :root .sn-dial { transition: transform .6s var(--ease-spring); }
 
   @media (hover: hover) and (pointer: fine) {
-    :root .lc-theme:hover svg { transform: rotate(40deg); }
+    :root .sn-icon:hover .sn-dial { transform: rotate(40deg); }
     /* Cards that are links lift; cards that only inform stay still. */
     :root a:is(.card, .isx-card, .m-lift) { transition: transform var(--dur-enter) var(--ease-out), border-color var(--dur-fast) ease, box-shadow var(--dur-enter) var(--ease-out); }
     :root a:is(.card, .isx-card, .m-lift):hover { transform: translateY(-3px); }
-    /* The line under a menu item grows from where reading starts. */
-    :root .lc-nav a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: color var(--dur-fast) ease, background-size var(--dur-enter) var(--ease-out); }
-    :root .lc-nav a:hover { background-size: 100% 1px; }
   }
 
   /* Answers open to their own height instead of jumping. */
   @supports (interpolate-size: allow-keywords) {
     :root { interpolate-size: allow-keywords; }
-    :root details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--dur-enter) var(--ease-out), opacity var(--dur-fast) ease, content-visibility var(--dur-enter) allow-discrete; }
-    :root details[open]::details-content { block-size: auto; opacity: 1; }
+    :root details:not(.sn-d)::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size var(--dur-enter) var(--ease-out), opacity var(--dur-fast) ease, content-visibility var(--dur-enter) allow-discrete; }
+    :root details[open]:not(.sn-d)::details-content { block-size: auto; opacity: 1; }
   }
 
   /* Sections settle as they arrive. Tied to the scroll position, so it never makes anyone

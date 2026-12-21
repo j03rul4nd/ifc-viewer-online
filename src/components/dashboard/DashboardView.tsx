@@ -19,6 +19,8 @@
 // --danger), so `.lp-light` flips the whole page.
 
 import { PRICES, planName } from '../../lib/pricing/plans'
+import SiteHeader from '../site-header/SiteHeader'
+import DashboardNav, { type DashboardTab as Tab } from './DashboardNav'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore, openFeatureRequest } from '../../stores/cloudAccountStore'
@@ -51,7 +53,6 @@ interface DashboardViewProps {
   theme?: 'dark' | 'light'
 }
 
-type Tab = 'overview' | 'settings'
 type Cta = Parameters<typeof trackDashboardCta>[0]['cta']
 
 const LOGO_MIME = /^image\/(png|jpeg|webp)$/
@@ -106,6 +107,8 @@ function Locked({ title, body, cta, onClick }: { title: string; body: string; ct
   )
 }
 
+const tabFromUrl = (): Tab => (new URLSearchParams(window.location.search).get('tab') === 'settings' ? 'settings' : 'overview')
+
 export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate, isAdmin, theme = 'dark' }: DashboardViewProps) {
   const { t, i18n } = useTranslation('pro')
   const status = useCloudAccountStore((s) => s.status)
@@ -115,7 +118,18 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
   const entitlement = useEntitlement()
   const cloud = isCloudEnabled()
 
-  const [tab, setTab] = useState<Tab>('overview')
+  // The section is in the address, so reload, Back and links keep it.
+  const [tab, setTabState] = useState<Tab>(tabFromUrl)
+  const setTab = (k: Tab) => {
+    if (k === tab) return
+    window.history.pushState(null, '', k === 'overview' ? window.location.pathname : `?tab=${k}`)
+    setTabState(k)
+  }
+  useEffect(() => {
+    const onPop = () => setTabState(tabFromUrl())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
   const [keys, setKeys] = useState<{ phase: 'loading' | 'off' | 'ready'; keys?: ApiKeySummary[] }>({ phase: 'loading' })
   const [newKey, setNewKey] = useState<CreatedApiKey | null>(null)
   const [history, setHistory] = useState<{ phase: 'loading' | 'off' | 'ready'; items: HistoryCertificate[] }>({ phase: 'loading', items: [] })
@@ -437,7 +451,10 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
           <h2 id="dash-profile" className="text-[14px] font-semibold">{t('dash.settings.profileTitle')}</h2>
           <p className="text-[12px] mt-1 truncate" style={S.dim}>{email}</p>
         </div>
-        <button onClick={() => onNavigate('/account')} className={btn} style={S.secondary}>{t('manageProfile')}</button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => onNavigate('/account')} className={btn} style={S.secondary}>{t('manageProfile')}</button>
+          <button onClick={() => void signOut?.()} className={btn} style={S.secondary}>{t('signOut')}</button>
+        </div>
       </section>
     </>
   )
@@ -447,22 +464,16 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
     <div className={`min-h-full w-full ${theme === 'light' ? 'lp-light' : ''}`} data-theme={theme === 'light' ? 'light' : undefined}
       // Links in the accent colour: the dark accent is too dim for small text (3.9:1), so it uses its light step there.
       style={{ background: 'var(--bg)', color: 'var(--text)', '--dash-link': theme === 'light' ? 'var(--accent)' : 'var(--accent-strong, #55CAC3)' } as React.CSSProperties}>
-      <div className="mx-auto w-full max-w-[1040px] px-4 py-6 md:px-6 md:py-10">
-        <header className="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b" style={{ borderColor: 'var(--border)' }}>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="text-[22px] md:text-[26px] font-semibold tracking-[-0.015em] leading-tight">{t('dash.title')}</h1>
-              {signedIn && <span className="text-[11px] font-medium px-2 py-0.5 rounded border" style={{ borderColor: 'var(--border)', color: 'var(--text-dim)' }}>{planLabel}</span>}
-            </div>
-            {signedIn && email && <p className="text-[13px] mt-0.5 truncate" style={S.dim}>{t('dash.signedInAs', { email })}</p>}
-          </div>
-          <nav className="flex flex-wrap items-center gap-2" aria-label={t('dash.navAria')}>
-            {isAdmin && <button onClick={() => onNavigate('/admin')} className={btn} style={S.secondary}>{t('dash.admin')}</button>}
-            {signedIn && <button onClick={openViewer} className={btn} style={S.secondary}>{t('dash.openViewer')}</button>}
-            {signedIn
-              ? <button onClick={() => void signOut?.()} className={btn} style={S.secondary}>{t('signOut')}</button>
-              : <button onClick={onNavigateHome} className={btn} style={S.secondary}>{t('backHome')}</button>}
-          </nav>
+      <SiteHeader onHome={onNavigateHome} onOpen={openViewer} />
+      <div className={`mx-auto w-full max-w-[1256px] px-4 md:px-7 py-6 md:py-8 ${signedIn ? 'pb-[calc(84px+env(safe-area-inset-bottom))] md:pb-8 md:grid md:grid-cols-[208px_minmax(0,1fr)] md:gap-10' : ''}`}>
+        {signedIn && (
+          <DashboardNav tab={tab} onTab={setTab} email={email} planLabel={planLabel} isAdmin={isAdmin}
+            onViewer={openViewer} onNavigate={onNavigate} onSignOut={() => void signOut?.()} />
+        )}
+        <main className="min-w-0 max-w-[960px]">
+        <header className="mb-6">
+          <h1 className="text-[22px] md:text-[26px] font-semibold tracking-[-0.015em] leading-tight">{signedIn && tab === 'settings' ? t('dash.tabs.settings') : t('dash.title')}</h1>
+          {signedIn && email && <p className="md:hidden text-[13px] mt-0.5 truncate" style={S.dim}>{t('dash.signedInAs', { email })} · {planLabel}</p>}
         </header>
 
         {!signedIn ? (
@@ -494,22 +505,14 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
                 <button onClick={() => void handlePortal()} disabled={busy === 'portal'} className={btn} style={S.primary}>{busy === 'portal' ? t('plan.redirecting') : t('dash.pastDueCta')}</button>
               </div>
             )}
-            <div role="tablist" aria-label={t('dash.tabsAria')} className="flex gap-1 mb-5 border-b" style={{ borderColor: 'var(--border)' }}>
-              {(['overview', 'settings'] as Tab[]).map((k) => (
-                <button key={k} role="tab" id={`dash-tab-${k}`} aria-selected={tab === k} aria-controls="dash-panel" onClick={() => setTab(k)}
-                  className={`-mb-px h-9 px-3 text-[13px] font-medium border-b-2 ${focus}`}
-                  style={{ borderColor: tab === k ? 'var(--accent)' : 'transparent', color: tab === k ? 'var(--text)' : 'var(--text-dim)' }}>
-                  {t(`dash.tabs.${k}` as const)}
-                </button>
-              ))}
-            </div>
-            <div role="tabpanel" id="dash-panel" aria-labelledby={`dash-tab-${tab}`} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-4">
               {tab === 'settings' ? settings
                 : history.phase === 'loading' ? <p className="text-[13px]" style={S.faint} aria-live="polite">{t('dash.loading')}</p>
                 : overview}
             </div>
           </>
         )}
+        </main>
       </div>
     </div>
   )

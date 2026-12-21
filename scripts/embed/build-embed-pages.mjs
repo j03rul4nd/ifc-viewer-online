@@ -90,9 +90,10 @@ function chrome(lang) {
   return {
     themeHead: take(/<script data-landing-chrome>try[\s\S]*?<\/script>/, 'theme script'),
     css: take(/<style data-landing-chrome>[\s\S]*?<\/style>/, 'chrome CSS'),
-    header: take(/<header class="lc-top"[\s\S]*?<\/header>/, 'header'),
+    header: take(/<header class="lc-top[\s\S]*?<\/header>/, 'header')
+      .replace(/ aria-current="page"/g, '').replace(/ sn-here/g, ''), // the marks belong to the page it comes from
     next: take(/<section class="lc-next"[\s\S]*?<\/section>/, 'next step'),
-    themeSwitch: take(/<script data-landing-chrome>document[\s\S]*?<\/script>/, 'theme switch'),
+    themeSwitch: take(/<script data-landing-chrome>\(function[\s\S]*?<\/script>/, 'header script'),
   }
 }
 
