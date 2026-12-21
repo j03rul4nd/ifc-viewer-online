@@ -89,8 +89,10 @@ export async function setSiteProjectMapOn(key: string, on: boolean, kv: KvBacken
 export function shouldRestoreSiteMap(c: {
   saved: Pick<SavedSiteProject, 'mapOn'> | null; consentGiven: boolean; mapMode: string
   embedded: boolean; clientMode: boolean; safeMapSession: boolean
+  /** iPhone / iPad: a reload may be Safari killing the tab for memory; reopening the map would loop. */
+  appleTouch?: boolean
 }): boolean {
-  return !!c.saved?.mapOn && c.consentGiven && c.mapMode === 'off' && !c.embedded && !c.clientMode && !c.safeMapSession
+  return !c.appleTouch && !!c.saved?.mapOn && c.consentGiven && c.mapMode === 'off' && !c.embedded && !c.clientMode && !c.safeMapSession
 }
 
 /** GUID of the first IfcSite in a spatial tree. */

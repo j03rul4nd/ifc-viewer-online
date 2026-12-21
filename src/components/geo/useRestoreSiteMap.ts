@@ -2,7 +2,8 @@
 // A site report is made on the map. When the page reloads with the same model,
 // the stored project brings the map back by itself — without a prompt, and
 // only where the usage-mode rules allow it (full viewer, not an embed, not
-// client mode, not after the map crashed the page, consent already given).
+// client mode, not after the map crashed the page, consent already given, not on iPhone/iPad where
+// a reload can be Safari dropping the tab for memory).
 // Turning the map off by hand clears the wish for that project.
 
 import { useEffect, useRef } from 'react'
@@ -11,6 +12,7 @@ import { useModelStore } from '../../stores/modelStore'
 import { useValidationStore } from '../../stores/validationStore'
 import { useUIStore } from '../../stores/uiStore'
 import { isEmbedded } from '../../lib/url-params'
+import { isAppleTouch } from '../../lib/platform'
 import { findSiteGuid, loadSiteProject, setSiteProjectMapOn, shouldRestoreSiteMap, siteProjectKey } from '../../lib/site-report/project-store'
 import type { GeoController } from './useGeoController'
 
@@ -38,6 +40,7 @@ export function useRestoreSiteMap(ctl: GeoController): void {
       if (shouldRestoreSiteMap({
         saved, consentGiven: g.consentGiven, mapMode: g.mapMode, embedded: isEmbedded(),
         clientMode: useUIStore.getState().clientMode, safeMapSession: SAFE_MAP_SESSION,
+        appleTouch: isAppleTouch(),
       })) void showRef.current()
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps

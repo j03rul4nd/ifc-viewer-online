@@ -149,6 +149,7 @@ describe('map comes back after a reload', () => {
     const base = { saved: { mapOn: true }, consentGiven: true, mapMode: 'off', embedded: false, clientMode: false, safeMapSession: false }
     expect(shouldRestoreSiteMap(base)).toBe(true)
     expect(shouldRestoreSiteMap({ ...base, saved: null })).toBe(false)
+    expect(shouldRestoreSiteMap({ ...base, appleTouch: true })).toBe(false)
     expect(shouldRestoreSiteMap({ ...base, saved: { mapOn: false } })).toBe(false)
     expect(shouldRestoreSiteMap({ ...base, consentGiven: false })).toBe(false)
     expect(shouldRestoreSiteMap({ ...base, embedded: true })).toBe(false)
