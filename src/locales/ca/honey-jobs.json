@@ -53,5 +53,19 @@
     "failed": "Ha fallat",
     "pending": "Processant",
     "expired": "Caducat"
+  },
+  "large": {
+    "offer": "Massa gran per a aquest dispositiu? Inicia la sessió i el convertim al nostre servidor. T'avisem per correu quan estigui llest.",
+    "convert": "Converteix-lo per mi",
+    "uploading": "Pujant…",
+    "queued": "A la cua.",
+    "running": "Convertint…",
+    "emailHint": "T'avisem per correu quan estigui llest.",
+    "ready": "Llest.",
+    "open": "Obre",
+    "failed": "La conversió ha fallat. Torna-ho a provar més tard o escriu-nos.",
+    "overLimit": "Aquest fitxer té {{size}} MB. La conversió gratuïta admet fins a 150 MB; apunta't a la llista d'espera Pro per a fitxers més grans.",
+    "opening": "Obrint el model convertit…",
+    "openFailed": "No s'ha pogut obrir el model convertit. Potser l'enllaç ha caducat."
   }
 }

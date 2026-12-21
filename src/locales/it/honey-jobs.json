@@ -53,5 +53,19 @@
     "failed": "Non riuscito",
     "pending": "In elaborazione",
     "expired": "Scaduto"
+  },
+  "large": {
+    "offer": "Troppo grande per questo dispositivo? Accedi e lo convertiamo sul nostro server. Ricevi un'email quando è pronto.",
+    "convert": "Convertilo per me",
+    "uploading": "Caricamento…",
+    "queued": "In coda.",
+    "running": "Conversione…",
+    "emailHint": "Ti scriviamo quando è pronto.",
+    "ready": "Pronto.",
+    "open": "Apri",
+    "failed": "La conversione non è riuscita. Riprova più tardi o contattaci.",
+    "overLimit": "Questo file pesa {{size}} MB. La conversione gratuita accetta fino a 150 MB; iscriviti alla lista d'attesa Pro per file più grandi.",
+    "opening": "Apertura del modello convertito…",
+    "openFailed": "Impossibile aprire il modello convertito. Il link potrebbe essere scaduto."
   }
 }

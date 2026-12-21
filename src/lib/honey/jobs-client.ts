@@ -6,8 +6,8 @@
 
 import { trackHoney, type PaidIntentFeature } from './events'
 
-export type JobKind = 'honey_compare' | 'honey_fix_report'
-export type JobRole = 'pdf' | 'bcf' | 'diff_json' | 'ifc' | 'cert_pdf' | 'report_json'
+export type JobKind = 'honey_compare' | 'honey_fix_report' | 'large_frag'
+export type JobRole = 'pdf' | 'bcf' | 'diff_json' | 'ifc' | 'cert_pdf' | 'report_json' | 'ifc_in' | 'frag'
 
 export interface JobFile { role: JobRole; name: string; type: string; data: Blob }
 export interface JobMeta { ref?: string; locale?: string; summary?: { elements?: number; issues?: number; changes?: number } }
@@ -178,7 +178,10 @@ export async function listJobs(opts: CallOptions): Promise<ApiResult<JobSummary[
   if (!r.ok) return r
   const base = (opts.baseUrl === undefined ? jobsBaseUrl() : opts.baseUrl) ?? ''
   const rows = Array.isArray(r.value.jobs) ? r.value.jobs : []
-  return { ok: true, value: rows.map((x) => {
+  return { ok: true, value: rows.map((x) => toSummary(x, base)) }
+}
+
+function toSummary(x: unknown, base: string): JobSummary {
     const j = obj(x)
     const shareId = typeof j.shareId === 'string' ? j.shareId : null
     return {
@@ -189,7 +192,14 @@ export async function listJobs(opts: CallOptions): Promise<ApiResult<JobSummary[
       opens: nn(j.opens), errorKind: typeof j.errorKind === 'string' ? j.errorKind : null,
       files: (Array.isArray(j.files) ? j.files : []).map((f) => { const o = obj(f); return { role: String(o.role ?? ''), name: String(o.name ?? ''), bytes: n(o.bytes) } }),
     }
-  }) }
+}
+
+/** One job by id (`GET /v1/jobs/:id`), for polling a conversion. */
+export async function getJob(id: string, opts: CallOptions): Promise<ApiResult<JobSummary>> {
+  const r = await authed(`/v1/jobs/${encodeURIComponent(id)}`, 'GET', opts)
+  if (!r.ok) return r
+  const base = (opts.baseUrl === undefined ? jobsBaseUrl() : opts.baseUrl) ?? ''
+  return { ok: true, value: toSummary(r.value, base) }
 }
 
 export async function revokeJob(id: string, opts: CallOptions): Promise<ApiResult<true>> {
@@ -199,9 +209,10 @@ export async function revokeJob(id: string, opts: CallOptions): Promise<ApiResul
 
 /** Sends left for a kind: trial counter while a trial runs, else the free taste. Null = unlimited/unknown (paid plans). */
 export function sendsLeft(q: JobQuota, kind: JobKind): { left: number; limit: number } | null {
-  if ((q.killed.all) || (kind === 'honey_compare' ? q.killed.compare : q.killed.fix)) return { left: 0, limit: 0 }
+  const pick = <T,>(c: T, f: T, g: T): T => (kind === 'honey_compare' ? c : kind === 'large_frag' ? g : f)
+  if ((q.killed.all) || pick(q.killed.compare, q.killed.fix, q.killed.frag)) return { left: 0, limit: 0 }
   if (q.plan === 'trial' || q.trial.active) return { left: Math.max(q.trial.limit - q.trial.used, 0), limit: q.trial.limit }
-  if (q.plan === 'free') { const t = kind === 'honey_compare' ? q.taste.compare : q.taste.fix; return { left: t.remaining, limit: t.limit } }
+  if (q.plan === 'free') { const t = pick(q.taste.compare, q.taste.fix, q.taste.frag); return { left: t.remaining, limit: t.limit } }
   return null
 }
 

@@ -137,6 +137,8 @@ import EmbedModal from './components/EmbedModal'
 import IdsModal from './components/IdsModal'
 import BatchFolderDoor from './components/pricing/BatchFolderDoor'
 import LargeFileDoor from './components/pricing/LargeFileDoor'
+import { jobsEnabled } from './lib/honey/jobs-client'
+import { fetchSharedFrag, fragParam, isIfcName, largeOfferDecision } from './lib/honey/large-frag'
 import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
 import { PerfMonitor, type StruggleReport } from './lib/perf/perf-monitor'
 import { noticeAllowed, readNoticeOptOut, PERF_NOTICE_GRACE_MS } from './lib/perf/perf-thresholds'
@@ -797,6 +799,8 @@ export default function App() {
       if (decodeReportHash(window.location.hash)) return 'report'
       // A deep-linked model (or explicit embed) opens straight into the viewer.
       if (urlParams.modelUrls.length > 0 || urlParams.embed) return 'viewer'
+      // A model converted on the server (T-399): `/?frag=<shareId>`.
+      if (fragParam(window.location.search)) return 'viewer'
       // A place scene (`?scene=grandvalira`) is map + terrain + data, no model.
       if (isSkiDemoScene()) return 'viewer'
       const base = import.meta.env.BASE_URL ?? '/'
@@ -1189,6 +1193,7 @@ export default function App() {
   setVersionOfferSurface(versionOfferSurface)
   const [largeFileDoorMb, setLargeFileDoorMb] = useState<number | null>(null)
   const largeFileDoorShownRef = useRef(false)
+  const largeFileDoorFileRef = useRef<File | null>(null)
 
   // Performance struggle notice: the monitor reports a device that cannot keep
   // up with a heavy model (always measured, for demand); the small card shows at
@@ -1938,9 +1943,17 @@ export default function App() {
       // asks for an email instead — once per session, full viewer only.
       const sizeMb = Math.round(job.sizeBytes / 1_048_576)
       perfMonitorRef.current?.noteLoadFailed(job.sizeBytes / 1_048_576, errorKindOf(error.message))
-      if (sizeMb >= LARGE_FILE_FAKE_DOOR_MB && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
+      // With cf-jobs configured (T-399) the door offers the real server
+      // conversion for the failed IFC, whatever its size.
+      const failedFile = (() => { const s = getLoadManager().failedSource(job.id); return s?.type === 'file' ? s.file : null })()
+      const largeDecision = failedFile
+        ? largeOfferDecision({ sizeBytes: failedFile.size, source: 'failure', jobsEnabled: jobsEnabled(), isIfc: isIfcName(failedFile.name) })
+        : 'legacy'
+      const realOffer = largeDecision === 'offer' || largeDecision === 'waitlist'
+      if ((realOffer || sizeMb >= LARGE_FILE_FAKE_DOOR_MB) && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
         largeFileDoorShownRef.current = true
         perfNoticeShownRef.current = true
+        largeFileDoorFileRef.current = realOffer ? failedFile : null
         setLargeFileDoorMb(sizeMb)
         // Exposure, so zero emails can be told apart from zero chances.
         trackServerProcessingOffered({ file_size_mb: sizeMb, source: 'failure' })
@@ -3320,6 +3333,25 @@ export default function App() {
     await loadBytes(name, bytes, { requestId })
   }, [loadBytes])
 
+  // ── Open a server-converted .frag (`/?frag=<shareId>`, T-399) ─────────────
+  const openSharedFragModel = useCallback(async (shareId: string): Promise<void> => {
+    const tj = i18n.getFixedT(null, 'honey-jobs')
+    toast(tj('large.opening'), 'info')
+    const r = await fetchSharedFrag(shareId)
+    if (!r.ok) { toast(tj('large.openFailed'), 'error'); return }
+    // The viewer mounts with the route; wait for it (≤ 30 s).
+    for (let i = 0; i < 150 && !viewerApiRef.current; i++) await new Promise((res) => setTimeout(res, 200))
+    const api = viewerApiRef.current
+    if (!api) { toast(tj('large.openFailed'), 'error'); return }
+    try {
+      await api.loadFragments(r.buffer, r.fileName, r.buffer.byteLength)
+    } catch (err) {
+      console.error('[IFC] Opening the converted model failed:', err)
+      toast(tj('large.openFailed'), 'error')
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // ── Auto-load model(s) from URL params on mount (?model=…&embed=1) ────────
   const urlLoadStartedRef   = useRef(false)
   const urlActionsAppliedRef = useRef(false)
@@ -3358,6 +3390,10 @@ export default function App() {
       const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
       viewerApiRef.current?.setWheelMode('ctrl', tViewer('wheelHintEngage', { key: mac ? '⌘' : 'Ctrl' }))
     }
+
+    // `/?frag=<shareId>`: a large IFC converted by the home runner (T-399).
+    const fragShare = fragParam(window.location.search)
+    if (fragShare) void openSharedFragModel(fragShare)
 
     if (urlParams.modelUrls.length === 0) {
       // Embed with no model → drop straight onto an upload prompt so the host
@@ -6150,7 +6186,7 @@ export default function App() {
         <BatchFolderDoor fileCount={batchDoorCount} onClose={() => setBatchDoorCount(null)} />
       )}
       {largeFileDoorMb !== null && batchDoorCount === null && !showIdsModal && (
-        <LargeFileDoor sizeMb={largeFileDoorMb} onClose={() => setLargeFileDoorMb(null)} />
+        <LargeFileDoor sizeMb={largeFileDoorMb} file={largeFileDoorFileRef.current} onClose={() => { largeFileDoorFileRef.current = null; setLargeFileDoorMb(null) }} />
       )}
       {/* Waits while a phone is measuring: there it covers the model and takes the taps. */}
       {perfNotice && (isDesktop || railMeasurementTool === 'none') && (

@@ -75,7 +75,7 @@ export function SendQuota({ kind, refreshKey = 0 }: { kind: JobKind; refreshKey?
     return () => { live = false }
   }, [status, getToken, refreshKey])
   if (!q) return null
-  const killed = q.killed.all || (kind === 'honey_compare' ? q.killed.compare : q.killed.fix)
+  const killed = q.killed.all || (kind === 'honey_compare' ? q.killed.compare : kind === 'large_frag' ? q.killed.frag : q.killed.fix)
   const s = sendsLeft(q, kind)
   if (!killed && !s) return null
   const text = killed ? t('quota.paused') : s!.left === 0 ? t('quota.none') : t('quota.left', { left: s!.left, limit: s!.limit })
