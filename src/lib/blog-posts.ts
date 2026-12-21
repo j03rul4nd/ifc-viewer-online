@@ -27,6 +27,7 @@ import { MCP_TOOLS_POSTS_EN } from './blog-mcp-tools-en.ts'
 import { FALSE_POSITIVES_POSTS_EN } from './blog-validation-false-positives-en.ts'
 import { DELIVERY_CONTROL_POSTS_EN } from './blog-delivery-control-en.ts'
 import { WORKSPACE_POSTS_EN } from './blog-workspace-en.ts'
+import { REALITY_POSTS_EN } from './blog-reality-capture-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
 // Content data — no JSX, no static imports (the translated packs at the
@@ -423,6 +424,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
   ...SKI_TWIN_POSTS_EN,
   ...DELIVERY_CONTROL_POSTS_EN,
   ...WORKSPACE_POSTS_EN,
+  ...REALITY_POSTS_EN,
   ...FALSE_POSITIVES_POSTS_EN,
   ...MCP_TOOLS_POSTS_EN,
   ...LEAD_POSTS_EN,
