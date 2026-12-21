@@ -296,7 +296,7 @@ import { useCaptureStore } from './stores/captureStore'
 import { usePresentationStore } from './stores/presentationStore'
 import { useSolarAnalysisStore } from './stores/solarAnalysisStore'
 import { toast, useToastStore } from './stores/toastStore'
-import { splitSplatDrop, dropMayHoldSplats, openSplatDrop } from './lib/splat/splat-drop'
+import { splitSplatDrop, dropMayHoldSplats, openSplatDrop, disposeAllSplats } from './lib/splat/splat-drop'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -3113,6 +3113,7 @@ export default function App() {
     // Imported meshes too: the viewer's mesh system is disposed with it, and
     // rows left behind listed "ready" models no scene held.
     useMeshStore.getState().clearMeshes()
+    disposeAllSplats()
     modelRegistry.clear()
     clearScene()
     useFederationStore.getState().reset()

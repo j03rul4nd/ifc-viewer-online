@@ -13,6 +13,7 @@ import {
   MESH_TEXTURE_EXTENSIONS,
   POINTCLOUD_EXTENSIONS,
   SCENE_FILE_SUFFIX,
+  SPLAT_EXTENSIONS,
   VECTOR_EXTENSIONS,
 } from './drop-routing'
 import { VIDEO_ACCEPT, VIDEO_FILE_EXTENSIONS } from '../video/video-types'
@@ -97,7 +98,7 @@ const ARCHIVE_ACCEPT = ['.zip', '.ifczip', '.gz', '.tgz', '.tar', '.rar', '.7z']
 
 export function acceptFor(kind: AddDataKind | 'any', flags: AddDataFlags): string {
   switch (kind) {
-    case 'pointcloud': return POINTCLOUD_EXTENSIONS.join(',')
+    case 'pointcloud': return [...POINTCLOUD_EXTENSIONS, ...SPLAT_EXTENSIONS].join(',')
     case 'video': return VIDEO_ACCEPT
     case 'ifc': return [...IFC_EXTENSIONS, ...ARCHIVE_ACCEPT].join(',')
     case 'mesh': return [...MESH_ENTRY_EXTENSIONS, ...MESH_SIDECAR_EXTENSIONS, ...MESH_TEXTURE_EXTENSIONS].join(',')
@@ -108,7 +109,7 @@ export function acceptFor(kind: AddDataKind | 'any', flags: AddDataFlags): strin
       return ''
     case 'any': {
       const parts: string[] = [...IFC_EXTENSIONS, ...IDS_EXTENSIONS]
-      if (flags.pointcloud) parts.push(...POINTCLOUD_EXTENSIONS)
+      if (flags.pointcloud) parts.push(...POINTCLOUD_EXTENSIONS, ...SPLAT_EXTENSIONS)
       if (flags.video) parts.push(...VIDEO_FILE_EXTENSIONS)
       if (flags.mesh) parts.push(...MESH_ENTRY_EXTENSIONS, ...MESH_SIDECAR_EXTENSIONS, ...MESH_TEXTURE_EXTENSIONS)
       parts.push(...VECTOR_EXTENSIONS, '.json', ...ARCHIVE_ACCEPT)

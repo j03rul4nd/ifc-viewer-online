@@ -45,6 +45,13 @@ export const BCF_EXTENSIONS = ['.bcf', '.bcfzip'] as const
  * that is the only subsystem in the app that opens them, and its XYZ reader
  * sniffs the layout and rejects text that is not a point list.
  */
+/**
+ * Gaussian-splat captures. They never reach classifyFiles' buckets: the drop
+ * handler opens them first (lib/splat/splat-drop), together with any .ply whose
+ * header carries 3DGS properties. Listed here so pickers accept them.
+ */
+export { SPLAT_EXTENSIONS } from '../splat/splat-format'
+
 export const POINTCLOUD_EXTENSIONS = [
   '.las', '.laz', '.copc', '.ply', '.pcd', '.xyz', '.pts', '.csv', '.asc', '.txt',
 ] as const

@@ -36,11 +36,13 @@ export function parsePlyHeader(head: Uint8Array): PlyHeaderInfo | null {
   if (end < 0) return null
   let vertexCount = -1
   let inVertex = false
+  let hasChunks = false
   const properties: string[] = []
   for (const raw of text.slice(0, end).split(/\r?\n/)) {
     const t = raw.trim().split(/\s+/)
     if (t[0] === 'element') {
       inVertex = t[1] === 'vertex'
+      if (t[1] === 'chunk') hasChunks = true
       if (inVertex) vertexCount = Number(t[2])
     } else if (t[0] === 'property' && inVertex) {
       properties.push(t[t.length - 1])
@@ -48,7 +50,9 @@ export function parsePlyHeader(head: Uint8Array): PlyHeaderInfo | null {
   }
   if (!Number.isFinite(vertexCount) || vertexCount < 0) return null
   const has = (p: string) => properties.includes(p)
-  const isSplat = has('f_dc_0') && has('scale_0') && has('rot_0') && has('opacity')
+  // Compressed PLY (SuperSplat/PlayCanvas): a `chunk` element plus packed vertex fields.
+  const isCompressed = hasChunks && has('packed_position') && has('packed_rotation')
+  const isSplat = (has('f_dc_0') && has('scale_0') && has('rot_0') && has('opacity')) || isCompressed
   return { vertexCount, properties, isSplat }
 }
 
@@ -73,4 +77,9 @@ export type SplatBudget = { ok: true } | { ok: false; reason: 'tooManySplats'; c
 export function checkSplatBudget(count: number | null, lowMemory: boolean): SplatBudget {
   if (!lowMemory || count === null || count <= MAX_SPLATS_LOW_MEMORY) return { ok: true }
   return { ok: false, reason: 'tooManySplats', count, max: MAX_SPLATS_LOW_MEMORY }
+}
+
+/** Clamp to 0..1; NaN → 1 so a bad call never hides a layer for good. */
+export function clamp01(v: number): number {
+  return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1
 }

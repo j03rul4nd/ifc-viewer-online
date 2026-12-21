@@ -12,7 +12,7 @@ import type * as THREE from 'three'
 import { createLogger } from '../logger'
 import type { SceneAnchor } from '../geo/scene-anchor'
 import {
-  checkSplatBudget, isGzip, parsePlyHeader, spzSplatCount, splatExtensionOf, PLY_SNIFF_BYTES,
+  checkSplatBudget, clamp01, isGzip, parsePlyHeader, spzSplatCount, splatExtensionOf, PLY_SNIFF_BYTES,
 } from './splat-format'
 import { parseSplatGeoref, splatSceneMatrix, anchorFromSplatGeoref, type SplatGeoref } from './splat-transform'
 
@@ -42,8 +42,16 @@ export interface SplatLayerHandle {
   anchored: boolean
   georef: SplatGeoref | null
   object: THREE.Object3D
+  /** Whole-layer opacity, 0..1. */
+  setOpacity(opacity: number): void
+  /**
+   * Radial reveal from the splat's centre, 0 (nothing) .. 1 (all). Built on a
+   * Spark dyno object modifier, installed on first use.
+   */
+  setRevealProgress(progress: number): void
   dispose(): void
 }
+
 
 export class SplatBudgetError extends Error {
   constructor(public readonly count: number, public readonly max: number) {
@@ -116,7 +124,7 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
     georef = g.value
   }
 
-  const { SplatMesh, SparkRenderer } = await loadSpark()
+  const { SplatMesh, SparkRenderer, dyno } = await loadSpark()
 
   let shared = renderers.get(host.scene)
   if (!shared) {
@@ -176,5 +184,37 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
   host.requestRender()
   log.info(`loaded ${name}: ${count} splats${anchored ? ' (georeferenced)' : ''}`)
 
-  return { name, count, anchored, georef, object: mesh, dispose: release }
+  let reveal: { progress: { value: number } } | null = null
+  const installReveal = (): { progress: { value: number } } => {
+    const box = mesh.getBoundingBox(true)
+    const c = box.getCenter(box.min.clone())
+    const radius = Math.max(1e-3, box.getSize(box.max.clone()).length() / 2)
+    const progress = dyno.dynoFloat(1)
+    const center = dyno.dynoVec3(c)
+    const band = radius * 0.15
+    mesh.objectModifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+      if (!gsplat) throw new Error('reveal: no gsplat input')
+      const { center: p, opacity } = dyno.splitGsplat(gsplat).outputs
+      const front = dyno.mul(progress, dyno.dynoConst('float', radius + band))
+      const d = dyno.length(dyno.sub(p, center))
+      const k = dyno.sub(dyno.dynoConst('float', 1), dyno.smoothstep(dyno.sub(front, dyno.dynoConst('float', band)), front, d))
+      return { gsplat: dyno.combineGsplat({ gsplat, opacity: dyno.mul(opacity, k) }) }
+    })
+    mesh.updateGenerator()
+    return { progress }
+  }
+
+  return {
+    name, count, anchored, georef, object: mesh,
+    setOpacity: (o) => { mesh.opacity = clamp01(o); host.requestRender() },
+    setRevealProgress: (v) => {
+      const p = clamp01(v)
+      if (!reveal && p >= 1) return
+      reveal ??= installReveal()
+      reveal.progress.value = p
+      mesh.updateVersion()
+      host.requestRender()
+    },
+    dispose: release,
+  }
 }

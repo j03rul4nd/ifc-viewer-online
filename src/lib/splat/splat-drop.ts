@@ -10,6 +10,7 @@ import type { SplatHost, SplatLayerHandle } from './splat-layer'
 import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { isLowMemoryDevice } from '../geo/scene-budget'
 import { createLogger } from '../logger'
+import { getSplatLayer, listSplatLayers, registerSplatLayer, removeAllSplatLayers } from './splat-registry'
 
 const log = createLogger('splat-drop')
 
@@ -50,14 +51,12 @@ export function georefFor(splatName: string, georefs: readonly File[]): File | n
     ?? (georefs.length === 1 ? georefs[0] : null)
 }
 
-const open: SplatLayerHandle[] = []
-
-/** Every splat opened from a drop (for disposal on scene reset). */
-export function openSplats(): readonly SplatLayerHandle[] { return open }
-
-export function disposeAllSplats(): void {
-  for (const h of open.splice(0)) h.dispose()
+/** Every splat layer open in the scene (for disposal on scene reset). */
+export function openSplats(): readonly SplatLayerHandle[] {
+  return listSplatLayers().map((l) => getSplatLayer(l.id)).filter((h): h is SplatLayerHandle => !!h)
 }
+
+export function disposeAllSplats(): void { removeAllSplatLayers() }
 
 /** Why a splat was not opened, for a message the visitor can act on. */
 export type SplatFailure =
@@ -108,7 +107,7 @@ export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost
         claimAnchor: (a) => { store.claim(a) },
         lowMemory: isLowMemoryDevice(),
       })
-      open.push(handle)
+      registerSplatLayer(handle, () => h.requestRender())
     } catch (e) {
       log.error(`could not open splat ${file.name}`, e)
       onError?.(splatFailureOf(file.name, e))
