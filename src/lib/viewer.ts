@@ -5075,7 +5075,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // Fragments decides what to stream (and at what detail) from the camera.
       // Waiting for it is what makes an instant camera jump render complete
       // geometry instead of whatever the previous pose had loaded.
-      try { await fragmentsManager.core.update(true) } catch { /* render what is loaded */ }
+      // With no IFC (a reality-capture / splat-only clip) there is nothing to
+      // stream, and the update never settles after the last model is removed.
+      if (fragmentsManager.core.models.list.size > 0) {
+        try { await fragmentsManager.core.update(true) } catch { /* render what is loaded */ }
+      }
       const ex = shotExplode
       if (ex && ex.offsets.some((o) => o !== 0)) renderExploded(ex, cam)
       else wr.render(world.scene.three, cam)

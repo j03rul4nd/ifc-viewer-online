@@ -171,12 +171,14 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
   return (
     <Modal open onClose={onClose} title={t('cinematic.title')} description={t('cinematic.description')} size="lg" footer={footer} dismissible={!busy}>
       <div className="flex flex-col md:flex-row gap-4">
+        {/* theme-allow-color: video letterbox, the recorded frame is black-backed */}
         <div className="flex items-center justify-center bg-black rounded-md shrink-0" style={{ width: 480, maxWidth: '100%', height: 480 }}>
           <canvas
             ref={canvasRef}
             data-testid="cinematic-canvas"
             width={previewSize.w}
             height={previewSize.h}
+            // theme-allow-color: same black as the encoded video background
             style={{ width: previewSize.w, height: previewSize.h, maxWidth: '100%', background: '#000' }}
           />
         </div>
