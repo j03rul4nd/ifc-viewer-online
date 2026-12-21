@@ -1,0 +1,26 @@
+{
+  "title": "Amtliches LiDAR dieses Gebiets",
+  "meta": "{{dataset}} · ~{{density}} Pkt/m² · {{licence}}",
+  "dismiss": "Nicht für dieses Projekt",
+  "radius": "Um das Modell",
+  "radiusValue": "{{m}} m",
+  "pnoaSteps": "Öffnet das CNIG-Downloadcenter. Blatt {{sheet}} suchen, Captcha bestätigen und herunterladen; dann die Datei hier wählen.",
+  "moreTiles": "{{count}} Kacheln decken diesen Radius ab: {{ids}}",
+  "openPortal": "CNIG-Download öffnen",
+  "download": "Kachel herunterladen (~{{mb}} MB)",
+  "chooseFile": "Heruntergeladene Datei wählen",
+  "waiting": "Wenn der Download fertig ist, Datei wählen oder hier ablegen.",
+  "cropping": "Schneide {{m}} m um das Modell zu…",
+  "loadingCloud": "Punktwolke wird platziert…",
+  "cancel": "Abbrechen",
+  "dropHint": "Die .laz-Datei auf diese Karte ziehen",
+  "pill": {
+    "label": "LiDAR verfügbar",
+    "aria": "Hier verfügbares amtliches LiDAR anzeigen"
+  },
+  "error": {
+    "notLidar": "Das ist keine .laz- oder .las-Datei.",
+    "empty": "Die Datei hat keine Punkte um dieses Modell. Ist es die richtige Kachel?",
+    "crop": "Die Datei konnte nicht zugeschnitten werden. Erneut versuchen oder über das Punktwolken-Panel laden."
+  }
+}

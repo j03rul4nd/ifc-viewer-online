@@ -216,6 +216,7 @@ const FloodPanel = React.lazy(() => import('./features/flood/ui/FloodPanel'))
 // Lazy: PointCloudPanel statically imports the point cloud engine, its shader
 // and its readers — none of that may reach the entry chunk.
 const PointCloudPanel = React.lazy(() => import('./components/PointCloudPanel'))
+const LidarSuggestion = React.lazy(() => import('./components/pointcloud/LidarSuggestion'))
 // Lazy for the same reason: MeshPanel statically imports three's GLTF, OBJ and
 // MTL loaders, which nobody who never imports a model should download.
 const MeshPanel = React.lazy(() => import('./components/MeshPanel'))
@@ -5944,6 +5945,12 @@ export default function App() {
                         viewerApiRef={viewerApiRef}
                         onLoadCompanionModel={handleLoadVideoCompanion}
                       />
+                    </React.Suspense>
+                  )}
+                  {/* Official LiDAR offer for IFCs located in Spain (ICGC / PNOA). */}
+                  {isPointCloudEnabled() && !clientMode && activeModelId && (
+                    <React.Suspense fallback={null}>
+                      <LidarSuggestion surfaceOk={largeFileDoorOkRef.current} otherModalOpen={largeFileDoorMb !== null} />
                     </React.Suspense>
                   )}
                   {/* Same treatment as scans: an imported model is legitimate
