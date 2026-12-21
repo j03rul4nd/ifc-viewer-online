@@ -275,6 +275,7 @@
     "skipped": "{{count}} Datei übersprungen",
     "skipped_other": "{{count}} Dateien übersprungen",
     "show": "Anzeigen",
+    "splatOpened": "Splat geöffnet – er steht im Szene-Panel.",
     "sceneReplace": "Das Öffnen von „{{name}}“ ersetzt die aktuelle Szene.",
     "openScene": "Szene öffnen",
     "sceneAlone": "Eine Szenendatei wird allein geöffnet. Fügen Sie die übrigen Dateien hinzu, sobald sie geladen ist.",

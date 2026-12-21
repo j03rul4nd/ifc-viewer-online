@@ -275,6 +275,7 @@
     "skipped": "ข้าม {{count}} ไฟล์",
     "skipped_other": "ข้าม {{count}} ไฟล์",
     "show": "แสดง",
+    "splatOpened": "เปิด Splat แล้ว — แสดงอยู่ในแผง Scene",
     "sceneReplace": "การเปิด “{{name}}” จะแทนที่ฉากปัจจุบัน",
     "openScene": "เปิดฉาก",
     "sceneAlone": "ไฟล์ฉากจะเปิดแยกต่างหาก เพิ่มไฟล์อื่นหลังจากโหลดเสร็จ",

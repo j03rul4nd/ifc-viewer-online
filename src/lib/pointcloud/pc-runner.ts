@@ -859,6 +859,8 @@ function runWholeFile(opts: PointCloudRunOptions, format: PointCloudFormat): Pro
         case 'done': {
           const done = msg
           if (!placed) { finish({ ok: false, errorKey: 'error.headerFailed' }, 'error'); break }
+          // A scan that decoded to nothing must say so, not sit "ready" and empty.
+          if (done.pointCount === 0) { finish({ ok: false, errorKey: 'error.noPoints' }, 'error'); break }
           guardPostHeader(placed.then((ok) => {
             if (settled) return
             if (!ok || stale()) { finish(CANCELLED, 'cancelled'); return }

@@ -84,3 +84,21 @@ describe('splat format sniffing', () => {
     expect(checkSplatBudget(null, true)).toEqual({ ok: true })
   })
 })
+
+describe('splat budget on low-memory devices', () => {
+  it('thins a capture just over the cap instead of refusing it', async () => {
+    const { splatBudgetPlan, SPLAT_DECIMATE_FACTOR } = await import('./splat-format')
+    expect(splatBudgetPlan(1_066_143, true)).toEqual({ mode: 'decimate', count: 1_066_143, max: MAX_SPLATS_LOW_MEMORY })
+    expect(splatBudgetPlan(MAX_SPLATS_LOW_MEMORY * SPLAT_DECIMATE_FACTOR + 1, true).mode).toBe('refuse')
+    expect(splatBudgetPlan(5_000_000, false)).toEqual({ mode: 'full' })
+    expect(splatBudgetPlan(null, true)).toEqual({ mode: 'full' })
+  })
+  it('keeps an even subset of whole records', async () => {
+    const { decimatePacked } = await import('./splat-format')
+    const packed = new Uint32Array(10 * 4).map((_, i) => Math.floor(i / 4)) // record i = [i,i,i,i]
+    const out = decimatePacked(packed, 10, 5)
+    expect(out.length).toBe(20)
+    expect(Array.from(out.filter((_, i) => i % 4 === 0))).toEqual([0, 2, 4, 6, 8])
+    expect(decimatePacked(packed, 10, 20).length).toBe(40)
+  })
+})

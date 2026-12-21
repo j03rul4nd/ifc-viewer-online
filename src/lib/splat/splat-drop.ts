@@ -58,9 +58,13 @@ export function openSplats(): readonly SplatLayerHandle[] {
 
 export function disposeAllSplats(): void { removeAllSplatLayers() }
 
-/** Why a splat was not opened, for a message the visitor can act on. */
+/**
+ * Why a splat was not opened (or, for 'decimated', opened thinned to fit the
+ * device), for a message the visitor can act on.
+ */
 export type SplatFailure =
   | { file: string; reason: 'tooManySplats'; count: number; max: number }
+  | { file: string; reason: 'decimated'; count: number; max: number }
   | { file: string; reason: 'georef'; detail: string }
   | { file: string; reason: 'noViewer' }
   | { file: string; reason: 'failed'; detail: string }
@@ -117,6 +121,7 @@ export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost
         }
       }
       registerSplatLayer(handle, () => h.requestRender())
+      if (handle.decimatedFrom) onError?.({ file: file.name, reason: 'decimated', count: handle.decimatedFrom, max: handle.count })
     } catch (e) {
       log.error(`could not open splat ${file.name}`, e)
       onError?.(splatFailureOf(file.name, e))

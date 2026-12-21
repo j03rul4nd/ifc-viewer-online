@@ -127,6 +127,7 @@ import MobileBottomNav from './components/MobileBottomNav'
 import DualScreenPane, { DualScreenOffer } from './components/dual/DualScreenPane'
 import { useDualLayout } from './hooks/useDualLayout'
 import { useDualScreenStore } from './stores/dualScreenStore'
+import { useSplatStore } from './stores/splatStore'
 import { MobileSheet } from './components/mobile/MobileSheet'
 import OverlayHud from './components/OverlayHud'
 import Blog from './components/Blog'
@@ -2570,7 +2571,14 @@ export default function App() {
       void import('./lib/reality/viewer-drop').then((m) => m.openRealityDrop(files, () => viewerApiRef.current, (n) => {
         void i18n.loadNamespaces('reality').then(() => {
           const t = i18n.t as unknown as (k: string, v: Record<string, unknown>) => string
-          if (n.kind === 'imported') toast(t('reality:imported', { name: n.name, cameras: n.cameras, points: n.points }), 'success')
+          if (n.kind === 'imported') {
+            // The capture is listed (hide / remove) in the Scene panel: open it on
+            // desktop, offer it on phones where the sheet would cover the view.
+            if (window.matchMedia('(min-width: 768px)').matches) setScenePanelOpen(true)
+            toast(t('reality:imported', { name: n.name, cameras: n.cameras, points: n.points }), 'success', {
+              action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) },
+            })
+          }
           else toast(t('reality:failed', { file: n.file, detail: n.detail }), 'error', { duration: 12000 })
         })
       })).then((rest) => { if (rest.length > 0) routeDroppedFiles(rest, { ...opts, realityChecked: true }) })
@@ -2581,12 +2589,18 @@ export default function App() {
     if (!opts.splatChecked && !clientMode) {
       const sd = splitSplatDrop(files)
       if (dropMayHoldSplats(sd)) {
+        const splatsBefore = useSplatStore.getState().layers.length
         void openSplatDrop(sd, () => viewerApiRef.current?.splatHost() ?? null, (f) => {
           void i18n.loadNamespaces('ski').then(() => {
             const vars = { file: f.file, ...('count' in f ? { count: f.count, max: f.max } : {}), ...('detail' in f ? { detail: f.detail } : {}) }
-            toast((i18n.t as unknown as (k: string, v: Record<string, unknown>) => string)(`ski:splat.${f.reason}`, vars), 'error', { duration: 12000 })
+            toast((i18n.t as unknown as (k: string, v: Record<string, unknown>) => string)(`ski:splat.${f.reason}`, vars), f.reason === 'decimated' ? 'info' : 'error', { duration: 12000 })
           })
         }).then((back) => {
+          // Listed (hide / remove) in the Scene panel, like a reality capture.
+          if (useSplatStore.getState().layers.length > splatsBefore) {
+            if (window.matchMedia('(min-width: 768px)').matches) setScenePanelOpen(true)
+            else toast(tToolbar('drop.splatOpened'), 'success', { action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) } })
+          }
           const rest = [...sd.rest, ...back]
           if (rest.length > 0) routeDroppedFiles(rest, { ...opts, splatChecked: true })
         })
@@ -2743,7 +2757,7 @@ export default function App() {
     }
     trackPlan(plan, via)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handleIdsFile, tToasts, tToolbar, clientMode, effectiveChrome, embedChrome.embed, namesOf, offerScene])
+  }, [handleIdsFile, tToasts, tToolbar, clientMode, effectiveChrome, embedChrome.embed, namesOf, offerScene, setScenePanelOpen])
 
   /** Dropped scans and meshes → the loading queue (one job per scan, one per model). */
   function submitDroppedSources(pointcloud: File[], mesh: File[]): void {

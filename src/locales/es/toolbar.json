@@ -275,6 +275,7 @@
     "skipped": "{{count}} archivo omitido",
     "skipped_other": "{{count}} archivos omitidos",
     "show": "Mostrar",
+    "splatOpened": "Splat abierto: aparece en el panel Escena.",
     "sceneReplace": "Abrir «{{name}}» sustituye la escena actual.",
     "openScene": "Abrir escena",
     "sceneAlone": "Un archivo de escena se abre solo. Añade los demás archivos cuando haya cargado.",

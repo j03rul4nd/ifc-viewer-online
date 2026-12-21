@@ -275,6 +275,7 @@
     "skipped": "{{count}} fitxer omès",
     "skipped_other": "{{count}} fitxers omesos",
     "show": "Mostra",
+    "splatOpened": "Splat obert: apareix al panell Escena.",
     "sceneReplace": "Obrir «{{name}}» substitueix l’escena actual.",
     "openScene": "Obre l’escena",
     "sceneAlone": "Un fitxer d’escena s’obre sol. Afegeix els altres fitxers quan s’hagi carregat.",
