@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { applyTracks } from './tracks'
-import { livingPointsAt, LIVING_GROW_MAX, LIVING_IDLE, scatterDistance, patchPointsShaders, livingPointsFadeable, installLivingPoints } from './living-points'
+import { livingPointsAt, LIVING_GROW_MAX, LIVING_IDLE, scatterDistance, patchPointsShaders, livingPointsFadeable, installLivingPoints, exposureGainFor, LIVING_MAX_GAIN } from './living-points'
 
 function cloud(n = 100): THREE.Points {
   const pos = new Float32Array(n * 3).map((_, i) => (i % 7) - 3)
@@ -69,9 +69,9 @@ describe('shader patch', () => {
     const m = new THREE.PointsMaterial()
     const v0 = m.version
     const fx = installLivingPoints(m, { yMin: 0, yMax: 1, scatter: 1 })
-    expect(m.customProgramCacheKey()).toBe('living-points-v2')
+    expect(m.customProgramCacheKey()).toBe('living-points-v3')
     fx.uninstall()
-    expect(m.customProgramCacheKey()).not.toBe('living-points-v2')
+    expect(m.customProgramCacheKey()).not.toBe('living-points-v3')
     expect(m.version).toBeGreaterThan(v0)
   })
 })
@@ -105,6 +105,28 @@ describe('livingPointsFadeable', () => {
     f.restore!()
     expect(p.visible).toBe(true)
     expect(p.geometry.drawRange.count).toBe(Infinity)
-    expect((p.material as THREE.PointsMaterial).customProgramCacheKey()).not.toBe('living-points-v2')
+    expect((p.material as THREE.PointsMaterial).customProgramCacheKey()).not.toBe('living-points-v3')
+  })
+})
+
+describe('exposure lift for dark clouds', () => {
+  const lin = (srgb: number) => (srgb / 255) ** 2.2
+  const cloud = (srgb: number, n = 100) => { const a = new Float32Array(n * 3); a.fill(lin(srgb)); return a }
+  it('leaves a bright cloud alone', () => {
+    expect(exposureGainFor(cloud(140))).toBe(1)
+  })
+  it('lifts a dusk cloud (median ~58/255) towards the target, capped', () => {
+    const g = exposureGainFor(cloud(58))
+    expect(g).toBeGreaterThan(1.5)
+    expect(g).toBeLessThanOrEqual(LIVING_MAX_GAIN)
+    const lifted = (lin(58) * g) ** (1 / 2.2)
+    expect(lifted).toBeGreaterThan(0.38)
+  })
+  it('caps a black cloud and handles empty input', () => {
+    expect(exposureGainFor(cloud(0))).toBe(LIVING_MAX_GAIN)
+    expect(exposureGainFor(new Float32Array(0))).toBe(1)
+  })
+  it('the fragment shader applies the gain', () => {
+    expect(patchPointsShaders('#include <begin_vertex>\ngl_PointSize = size;', '#include <color_fragment>').fragment).toContain('uLpGain')
   })
 })

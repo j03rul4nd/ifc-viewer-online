@@ -8,6 +8,7 @@
 //   dissolve: on fade-out points drop out in random order (no global alpha)
 //   grow:     "densify" — sprites swell so the sparse cloud reads as a surface
 //   glow:     soft round sprites, a touch brighter in the centre
+//   exposure: dark clouds (dusk, shade) are lifted so they read on screen
 
 import * as THREE from 'three'
 import { clamp01 } from './easing'
@@ -50,6 +51,33 @@ export function livingPointsAt(reveal: number, opacity = 1, grow = 0): LivingPoi
 /** Neutral state: the cloud exactly as authored. */
 export const LIVING_IDLE: LivingPointsState = { assemble: 1, dissolve: 0, sweep: -1, sizeMul: 1, density: 1 }
 
+/** Median sRGB brightness the exposure lift aims for (0..1). */
+export const LIVING_TARGET_BRIGHTNESS = 0.42
+/** Largest linear-light gain the exposure lift applies. */
+export const LIVING_MAX_GAIN = 4
+
+/**
+ * Linear-light gain that lifts a dark cloud's median brightness towards
+ * LIVING_TARGET_BRIGHTNESS. `linear` holds linear RGB triplets (three's
+ * vertex colours); bright clouds get 1 (never darkened). Samples ≤ 4096 points.
+ */
+export function exposureGainFor(linear: ArrayLike<number>): number {
+  const n = Math.floor(linear.length / 3)
+  if (n === 0) return 1
+  const step = Math.max(1, Math.floor(n / 4096))
+  const lum: number[] = []
+  for (let i = 0; i < n; i += step) {
+    const y = 0.2126 * linear[i * 3] + 0.7152 * linear[i * 3 + 1] + 0.0722 * linear[i * 3 + 2]
+    lum.push(y)
+  }
+  lum.sort((a, b) => a - b)
+  const medLin = lum[lum.length >> 1]
+  if (!(medLin > 1e-4)) return LIVING_MAX_GAIN
+  const medSrgb = medLin ** (1 / 2.2)
+  if (medSrgb >= LIVING_TARGET_BRIGHTNESS) return 1
+  return Math.min(LIVING_MAX_GAIN, (LIVING_TARGET_BRIGHTNESS / medSrgb) ** 2.2)
+}
+
 /** CPU mirror of the scatter offset length for a point with hash `h` (0..1). */
 export function scatterDistance(h: number, assemble: number, radius: number): number {
   const k = 1 - clamp01(assemble)
@@ -75,7 +103,7 @@ float lpH = clamp((lpY - uLpYMin) / max(1e-4, uLpYMax - uLpYMin), 0.0, 1.0);
 vLpSweep = 1.0 - smoothstep(0.0, uLpSweepWidth, abs(lpH - uLpSweep));
 `
 const FRAG_HEAD = /* glsl */ `
-uniform float uLpDissolve; uniform vec3 uLpSweepColor;
+uniform float uLpDissolve; uniform vec3 uLpSweepColor; uniform float uLpGain;
 varying float vLpRand; varying float vLpSweep;
 `
 const FRAG_BODY = /* glsl */ `
@@ -83,6 +111,7 @@ const FRAG_BODY = /* glsl */ `
 if (vLpRand < uLpDissolve) discard;
 float lpD = length(gl_PointCoord - 0.5) * 2.0;
 if (lpD > 1.0) discard;
+diffuseColor.rgb *= uLpGain;
 diffuseColor.rgb = mix(diffuseColor.rgb, uLpSweepColor, vLpSweep * 0.5);
 diffuseColor.rgb *= 1.0 + 0.45 * (1.0 - lpD * lpD);
 diffuseColor.a *= 1.0 - smoothstep(0.55, 1.0, lpD);
@@ -105,13 +134,15 @@ export interface LivingPointsOptions {
   /** How far points start from home, world units. */
   scatter: number
   sweepColor?: THREE.ColorRepresentation
+  /** Linear colour gain (exposure lift), default 1. */
+  gain?: number
 }
 
 function makeUniforms() {
   return {
     uLpAssemble: { value: 1 }, uLpScatter: { value: 1 }, uLpSizeMul: { value: 1 },
     uLpSweep: { value: -1 }, uLpSweepWidth: { value: 0.08 }, uLpYMin: { value: 0 }, uLpYMax: { value: 1 },
-    uLpDissolve: { value: 0 }, uLpSweepColor: { value: new THREE.Color(0xbff4ff) },
+    uLpDissolve: { value: 0 }, uLpGain: { value: 1 }, uLpSweepColor: { value: new THREE.Color(0xbff4ff) },
   }
 }
 type LpUniforms = ReturnType<typeof makeUniforms>
@@ -133,6 +164,7 @@ export function installLivingPoints(mat: THREE.PointsMaterial, o: LivingPointsOp
   if (!u) { u = makeUniforms(); UNIFORMS.set(mat, u) }
   u.uLpScatter.value = o.scatter; u.uLpYMin.value = o.yMin; u.uLpYMax.value = o.yMax
   u.uLpSweepColor.value.set(o.sweepColor ?? 0xbff4ff)
+  u.uLpGain.value = o.gain ?? 1
   setUniforms(u, LIVING_IDLE)
   const uu = u
   const prevCompile = mat.onBeforeCompile
@@ -143,12 +175,13 @@ export function installLivingPoints(mat: THREE.PointsMaterial, o: LivingPointsOp
     shader.vertexShader = p.vertex
     shader.fragmentShader = p.fragment
   }
-  mat.customProgramCacheKey = () => 'living-points-v2'
+  mat.customProgramCacheKey = () => 'living-points-v3'
   mat.needsUpdate = true
   return {
     set(s) { setUniforms(uu, s) },
     uninstall() {
       setUniforms(uu, LIVING_IDLE)
+      uu.uLpGain.value = 1
       mat.onBeforeCompile = prevCompile
       mat.customProgramCacheKey = prevKey
       mat.needsUpdate = true
@@ -196,7 +229,9 @@ export function livingPointsFadeable(points: THREE.Points, frame: LivingPointsFr
     mat.transparent = true; mat.depthWrite = false
     const box = new THREE.Box3().setFromObject(points)
     const size = box.isEmpty() ? 1 : box.getSize(new THREE.Vector3()).length()
-    fx = installLivingPoints(mat, { yMin: frame.yMin ?? box.min.y, yMax: frame.yMax ?? box.max.y, scatter: frame.scatter ?? size * 0.35 })
+    const col = geom.getAttribute('color')
+    const gain = mat.vertexColors && col ? exposureGainFor(col.array as ArrayLike<number>) : 1
+    fx = installLivingPoints(mat, { yMin: frame.yMin ?? box.min.y, yMax: frame.yMax ?? box.max.y, scatter: frame.scatter ?? size * 0.35, gain })
     return fx
   }
   const apply = () => {

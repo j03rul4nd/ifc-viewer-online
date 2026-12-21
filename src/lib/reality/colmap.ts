@@ -4,16 +4,30 @@
 
 import type { CameraIntrinsics, ColmapImage, ColmapModel, ColmapPoint } from './types'
 
-/** COLMAP camera models: id → [name, number of params]. */
+/**
+ * COLMAP camera models: id → [name, number of params]. Ids follow
+ * `CameraModelId` in colmap/src/colmap/sensor/models/base.h (COLMAP 4.x).
+ */
 export const CAMERA_MODELS: ReadonlyArray<readonly [string, number]> = [
   ['SIMPLE_PINHOLE', 3], ['PINHOLE', 4], ['SIMPLE_RADIAL', 4], ['RADIAL', 5],
   ['OPENCV', 8], ['OPENCV_FISHEYE', 8], ['FULL_OPENCV', 12], ['FOV', 5],
   ['SIMPLE_RADIAL_FISHEYE', 4], ['RADIAL_FISHEYE', 5], ['THIN_PRISM_FISHEYE', 12],
+  ['RAD_TAN_THIN_PRISM_FISHEYE', 16], ['SIMPLE_DIVISION', 4], ['DIVISION', 5],
+  ['SIMPLE_FISHEYE', 3], ['FISHEYE', 4], ['EUCM', 6], ['EQUIRECTANGULAR', 2],
+  ['SKEWED_PINHOLE', 5],
 ]
 
-const TWO_FOCALS = new Set(['PINHOLE', 'OPENCV', 'OPENCV_FISHEYE', 'FULL_OPENCV', 'FOV', 'THIN_PRISM_FISHEYE'])
+const TWO_FOCALS = new Set([
+  'PINHOLE', 'OPENCV', 'OPENCV_FISHEYE', 'FULL_OPENCV', 'FOV', 'THIN_PRISM_FISHEYE',
+  'RAD_TAN_THIN_PRISM_FISHEYE', 'DIVISION', 'FISHEYE', 'EUCM', 'SKEWED_PINHOLE',
+])
 
 export function makeIntrinsics(id: number, model: string, width: number, height: number, params: number[]): CameraIntrinsics {
+  // Spherical model: params are (w, h) metadata, not a focal length.
+  if (model === 'EQUIRECTANGULAR') {
+    const f = width / (2 * Math.PI)
+    return { id, model, width, height, fx: f, fy: f, cx: width / 2, cy: height / 2, params }
+  }
   const two = TWO_FOCALS.has(model)
   const fx = params[0] ?? Math.max(width, height)
   const fy = two ? (params[1] ?? fx) : fx
@@ -114,7 +128,7 @@ export function parseCamerasBinary(buf: ArrayBuffer): CameraIntrinsics[] {
     const width = r.u64()
     const height = r.u64()
     const model = CAMERA_MODELS[modelId]
-    if (!model) throw new Error(`Unknown COLMAP camera model id ${modelId}`)
+    if (!model) throw new Error(`Unknown COLMAP camera model id ${modelId} (supported 0–${CAMERA_MODELS.length - 1})`)
     const params: number[] = []
     for (let k = 0; k < model[1]; k++) params.push(r.f64())
     out.push(makeIntrinsics(id, model[0], width, height, params))

@@ -5,7 +5,7 @@
 // Self-contained: owns the replay buffer hook, syncs captureStore, and lazily
 // mounts the preview modal. The heavy export machinery loads on demand.
 
-import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as Icons from './Icons'
 import { useSceneStore } from '../stores/sceneStore'
@@ -13,6 +13,8 @@ import { useCaptureStore } from '../stores/captureStore'
 import { useClipStudioStore } from '../stores/clipStudioStore'
 import { useCoverStudioStore } from '../stores/coverStudioStore'
 import { useCinematicStore } from '../stores/cinematicStore'
+import { useSplatStore } from '../stores/splatStore'
+import { getRealityLayers, onRealityLayersChange } from '../lib/reality/import'
 import { toast, toastFromError } from '../stores/toastStore'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { useAppEvent } from '../hooks/useAppEvent'
@@ -65,7 +67,11 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
   const isMobile = useIsMobile()
 
   const sceneModels = useSceneStore((s) => s.models)
-  const hasModel = sceneModels.length > 0
+  // Anything recordable counts: an IFC, a reality capture or a splat — a clip
+  // of only a capture must not need a stand-in model.
+  const splatCount = useSplatStore((s) => s.layers.length)
+  const realityCount = useSyncExternalStore(onRealityLayersChange, () => getRealityLayers().length)
+  const hasModel = sceneModels.length > 0 || splatCount > 0 || realityCount > 0
 
   const captureSeconds = useCaptureStore((s) => s.captureSeconds)
   const setCaptureSeconds = useCaptureStore((s) => s.setCaptureSeconds)

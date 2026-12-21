@@ -76,19 +76,25 @@ export function captureFromColmap(model: ColmapModel, kind: RealitySourceKind, n
 
 /** Parse the COLMAP part of a drop. Binary wins when both forms are present. */
 export async function readColmap(files: readonly File[], name = 'COLMAP'): Promise<RealityCapture> {
-  const pick = (stem: string, ext: string): File | undefined => files.find((f) => baseName(f.name).toLowerCase() === `${stem}.${ext}`)
-  const camBin = pick('cameras', 'bin'), imBin = pick('images', 'bin')
+  // Several models in one drop (sparse/0, sparse/1, sparse_txt…): keep the
+  // three files of a model together by taking them from the cameras' folder.
+  const dirOf = (f: File): string => { const p = fullPath(f).replace(/\\/g, '/'); return p.slice(0, p.lastIndexOf('/') + 1) }
+  const pick = (stem: string, ext: string, near?: File): File | undefined => {
+    const hits = files.filter((f) => baseName(f.name).toLowerCase() === `${stem}.${ext}`)
+    return (near && hits.find((f) => dirOf(f) === dirOf(near))) ?? hits[0]
+  }
+  const camBin = pick('cameras', 'bin'), imBin = pick('images', 'bin', camBin)
   if (camBin && imBin) {
-    const ptBin = pick('points3d', 'bin')
+    const ptBin = pick('points3d', 'bin', camBin)
     return captureFromColmap({
       cameras: parseCamerasBinary(await camBin.arrayBuffer()),
       images: parseImagesBinary(await imBin.arrayBuffer()),
       points: ptBin ? parsePointsBinary(await ptBin.arrayBuffer()) : [],
     }, 'colmap-binary', name)
   }
-  const camTxt = pick('cameras', 'txt'), imTxt = pick('images', 'txt')
+  const camTxt = pick('cameras', 'txt'), imTxt = pick('images', 'txt', camTxt)
   if (!camTxt || !imTxt) throw new Error('A COLMAP model needs cameras and images files')
-  const ptTxt = pick('points3d', 'txt')
+  const ptTxt = pick('points3d', 'txt', camTxt)
   return captureFromColmap({
     cameras: parseCamerasText(await camTxt.text()),
     images: parseImagesText(await imTxt.text()),
