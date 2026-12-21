@@ -560,7 +560,7 @@
       "pro2": "Certificate history saved to your account",
       "pro3": "Projects with every version and its score",
       "pro4": "Client link with password and expiry",
-      "pro5": "Files up to 1 GB processed on EU servers",
+      "pro5": "Files up to 150 MB checked on EU servers",
       "perEditor": "{{amount}} / project / month",
       "teamNote": "Billed yearly · {{amount}} month to month · {{min}} seats included · subcontractors deliver free",
       "team1": "Everything in Pro, for the whole project team",

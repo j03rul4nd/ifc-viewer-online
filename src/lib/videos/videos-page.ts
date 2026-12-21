@@ -26,7 +26,7 @@ export function videosPath(lang: string): string {
 /** The clip shown big: on the home and at the top of the page. */
 export const FEATURED = 'launch'
 /** Known clips first, in this order; any other manifest id follows in manifest order. */
-export const ORDER = ['launch', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
+export const ORDER = ['launch', 'launch-wow', 'film-shanghai', 'film-wukang', 'film-report', 'film-pro', 'film-project', 'film-tour', 'film-repair', 'film-compare', 'film-scan', 'film-trades', 'wow-federation', 'wow-city', 'wow-terrain', 'cde-how-it-works', 'cde-supplier-reception', 'cde-client-updates', 'gate', 'files', 'workflow', 'tender', 'brand', 'roles', 'search',
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
@@ -39,6 +39,19 @@ export interface VideoClip { id: string; title: string; landscape: Cut; vertical
 
 const cut = (v: Entry): Cut => ({ src: v.src, poster: v.poster, width: v.width, height: v.height, duration: v.duration, bytes: v.bytes, lang: v.lang })
 
+/** Titles of clips recorded in English only, for the other pages. */
+const TITLES: Partial<Record<VideoLang, Record<string, string>>> = {
+  es: { 'launch-wow': 'De una carpeta de archivos a una escena 3D en vivo', 'wow-federation': 'Tres disciplinas y el escaneo de la parcela, juntos', 'wow-city': 'Un gemelo urbano en vivo con datos abiertos', 'wow-terrain': 'Tu edificio sobre el terreno real' },
+  de: { 'launch-wow': 'Von einem Ordner voller Dateien zur 3D-Szene in Echtzeit', 'wow-federation': 'Drei Fachmodelle und der Geländescan, zusammen', 'wow-city': 'Ein Stadtzwilling in Echtzeit aus offenen Daten', 'wow-terrain': 'Ihr Gebäude auf echtem Gelände' },
+  fr: { 'launch-wow': 'D’un dossier de fichiers à une scène 3D en direct', 'wow-federation': 'Trois disciplines et le scan du site, ensemble', 'wow-city': 'Un jumeau urbain en direct à partir de données ouvertes', 'wow-terrain': 'Votre bâtiment sur le terrain réel' },
+  pt: { 'launch-wow': 'De uma pasta de ficheiros a uma cena 3D em direto', 'wow-federation': 'Três disciplinas e o levantamento do terreno, juntos', 'wow-city': 'Um gémeo urbano em direto com dados abertos', 'wow-terrain': 'O seu edifício no terreno real' },
+  it: { 'launch-wow': 'Da una cartella di file a una scena 3D in tempo reale', 'wow-federation': 'Tre discipline e la scansione del sito, insieme', 'wow-city': 'Un gemello urbano in tempo reale da dati aperti', 'wow-terrain': 'Il tuo edificio sul terreno reale' },
+  ca: { 'launch-wow': 'D’una carpeta de fitxers a una escena 3D en viu', 'wow-federation': 'Tres disciplines i l’escaneig del solar, junts', 'wow-city': 'Un bessó urbà en viu amb dades obertes', 'wow-terrain': 'El teu edifici sobre el terreny real' },
+  zh: { 'launch-wow': '从一个文件夹到实时 3D 场景', 'wow-federation': '三个专业与场地扫描，合在一起', 'wow-city': '用开放数据构建的实时城市孪生', 'wow-terrain': '您的建筑，立于真实地形' },
+  ja: { 'launch-wow': 'ファイルのフォルダーからライブ 3D シーンへ', 'wow-federation': '3 つの分野と敷地スキャンを 1 つに', 'wow-city': 'オープンデータで動く都市のデジタルツイン', 'wow-terrain': '実際の地形に建つあなたの建物' },
+  th: { 'launch-wow': 'จากโฟลเดอร์ไฟล์สู่ฉาก 3 มิติแบบสด', 'wow-federation': 'สามสาขางานและงานสแกนพื้นที่ รวมกัน', 'wow-city': 'ฝาแฝดเมืองแบบสดจากข้อมูลเปิด', 'wow-terrain': 'อาคารของคุณบนภูมิประเทศจริง' },
+}
+
 /** One clip in the page's language when recorded, else English; null when it has no landscape cut. */
 export function videoClip(id: string, lang: string): VideoClip | null {
   const l = asVideoLang(lang)
@@ -46,7 +59,7 @@ export function videoClip(id: string, lang: string): VideoClip | null {
   const h = pick('horizontal', l) ?? pick('horizontal', 'en')
   if (!h) return null
   const v = pick('vertical', h.lang) ?? pick('vertical', 'en')
-  return { id, title: h.title, landscape: cut(h), vertical: v ? cut(v) : null }
+  return { id, title: (h.lang !== l && TITLES[l]?.[id]) || h.title, landscape: cut(h), vertical: v ? cut(v) : null }
 }
 
 /** Every clip id in page order. */
@@ -81,7 +94,8 @@ const help = (topic: string, l: VideoLang) => `${l === 'en' ? '' : `/${l}`}/help
 export function clipHref(id: string, lang: string): string {
   const l = asVideoLang(lang)
   if (PERSONA_PAGE[id]) return PERSONA_PAGE[id][l]
-  if (id === 'film-shanghai') return `${l === 'en' ? '' : `/${l}`}/blog/${l === 'es' ? 'ver-ifc-mapa-3d-online' : 'view-ifc-on-3d-map-online'}/`
+  if (id === 'launch-wow' || id === 'wow-federation') return PERSONA_PAGE['persona-asset-owner'][l]
+  if (id === 'film-shanghai' || id === 'wow-city' || id === 'wow-terrain') return `${l === 'en' ? '' : `/${l}`}/blog/${l === 'es' ? 'ver-ifc-mapa-3d-online' : 'view-ifc-on-3d-map-online'}/`
   if (id === 'film-wukang') return `${l === 'en' ? '' : `/${l}`}/blog/ifc-quantity-takeoff-online/`
   if (id === 'film-pro') return `${pricingPath(l as PricingLang)}pro/`
   if (id === 'film-report') return `${pricingPath(l as PricingLang)}report/`
@@ -175,6 +189,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': 'Roles from templates, in plain words.',
       'ad-tender': 'Every tender requirement with its source and evidence.',
       'ad-brand': 'Your logo and colours on every report.',
+      'launch-wow': 'IFC models, scans, map layers and live data in one browser scene.',
+      'wow-federation': 'Architecture, MEP and structure with a LiDAR scan, measured in one view.',
+      'wow-city': 'Eight IFC models on real Barcelona, with bikes and chargers from open data.',
+      'wow-terrain': 'A building on the real terrain of Vielha, with map and relief around it.',
+      'cde-how-it-works': 'From the uploaded ZIP to the client page: files, checks and tasks in one place.',
+      'cde-supplier-reception': 'Suppliers check their model through a link; you receive what complies.',
+      'cde-client-updates': 'The weekly update is drafted from real project data and you approve it.',
     },
     fallback: 'A short clip of the workspace on sample data.',
   },
@@ -221,6 +242,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': 'Roles a partir de plantillas, explicados en palabras claras.',
       'ad-tender': 'Cada requisito de la licitación con su origen y su evidencia.',
       'ad-brand': 'Tu logo y tus colores en cada informe.',
+      'launch-wow': 'Modelos IFC, escaneos, capas de mapa y datos en vivo en una escena del navegador.',
+      'wow-federation': 'Arquitectura, MEP y estructura con un escaneo LiDAR, medidos en una sola vista.',
+      'wow-city': 'Ocho modelos IFC sobre la Barcelona real, con bicis y cargadores de datos abiertos.',
+      'wow-terrain': 'Un edificio sobre el terreno real de Vielha, con mapa y relieve alrededor.',
+      'cde-how-it-works': 'Del ZIP subido a la página del cliente: archivos, controles y tareas en un sitio.',
+      'cde-supplier-reception': 'Los proveedores comprueban su modelo por un enlace; tú recibes lo que cumple.',
+      'cde-client-updates': 'La novedad semanal se redacta con datos reales del proyecto y tú la apruebas.',
     },
     fallback: 'Un vídeo corto del espacio de trabajo con datos de ejemplo.',
   },
@@ -267,6 +295,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': 'Rollen aus Vorlagen, in klaren Worten.',
       'ad-tender': 'Jede Anforderung der Ausschreibung mit Quelle und Nachweis.',
       'ad-brand': 'Ihr Logo und Ihre Farben auf jedem Bericht.',
+      'launch-wow': 'IFC-Modelle, Scans, Kartenebenen und Live-Daten in einer Szene im Browser.',
+      'wow-federation': 'Architektur, TGA und Tragwerk mit einem LiDAR-Scan, in einer Ansicht gemessen.',
+      'wow-city': 'Acht IFC-Modelle im realen Barcelona, mit Rädern und Ladepunkten aus offenen Daten.',
+      'wow-terrain': 'Ein Gebäude auf dem echten Gelände von Vielha, mit Karte und Relief ringsum.',
+      'cde-how-it-works': 'Vom hochgeladenen ZIP zur Kundenseite: Dateien, Prüfungen und Aufgaben an einem Ort.',
+      'cde-supplier-reception': 'Zulieferer prüfen ihr Modell über einen Link; Sie erhalten, was die Vorgaben erfüllt.',
+      'cde-client-updates': 'Das wöchentliche Update entsteht aus echten Projektdaten und Sie geben es frei.',
     },
     fallback: 'Ein kurzer Clip aus dem Arbeitsbereich mit Beispieldaten.',
   },
@@ -313,6 +348,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': 'Des rôles à partir de modèles, en mots simples.',
       'ad-tender': 'Chaque exigence de l’appel d’offres avec sa source et sa preuve.',
       'ad-brand': 'Votre logo et vos couleurs sur chaque rapport.',
+      'launch-wow': 'Maquettes IFC, scans, couches de carte et données en direct dans une scène du navigateur.',
+      'wow-federation': 'Architecture, CVC et structure avec un scan LiDAR, mesurés dans une seule vue.',
+      'wow-city': 'Huit maquettes IFC sur la vraie Barcelone, avec vélos et bornes en données ouvertes.',
+      'wow-terrain': 'Un bâtiment sur le terrain réel de Vielha, avec la carte et le relief autour.',
+      'cde-how-it-works': 'Du ZIP déposé à la page client : fichiers, contrôles et tâches au même endroit.',
+      'cde-supplier-reception': 'Les fournisseurs contrôlent leur maquette par un lien ; vous recevez ce qui est conforme.',
+      'cde-client-updates': 'Le point hebdomadaire est rédigé à partir des données réelles et vous le validez.',
     },
     fallback: 'Une courte vidéo de l’espace de travail sur des données d’exemple.',
   },
@@ -359,6 +401,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': 'Funções a partir de modelos, em palavras simples.',
       'ad-tender': 'Cada requisito do concurso com a sua origem e evidência.',
       'ad-brand': 'O seu logótipo e cores em cada relatório.',
+      'launch-wow': 'Modelos IFC, digitalizações, camadas de mapa e dados em direto numa cena do navegador.',
+      'wow-federation': 'Arquitetura, MEP e estrutura com um levantamento LiDAR, medidos numa só vista.',
+      'wow-city': 'Oito modelos IFC sobre a Barcelona real, com bicicletas e carregadores de dados abertos.',
+      'wow-terrain': 'Um edifício sobre o terreno real de Vielha, com mapa e relevo à volta.',
+      'cde-how-it-works': 'Do ZIP carregado à página do cliente: ficheiros, verificações e tarefas num só sítio.',
+      'cde-supplier-reception': 'Os fornecedores verificam o modelo por um link; você recebe o que cumpre.',
+      'cde-client-updates': 'A atualização semanal é escrita com dados reais do projeto e você aprova-a.',
     },
     fallback: 'Um vídeo curto do espaço de trabalho com dados de exemplo.',
   },
@@ -405,6 +454,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': 'Ruoli da modelli, in parole semplici.',
       'ad-tender': 'Ogni requisito della gara con la sua fonte e la sua prova.',
       'ad-brand': 'Il tuo logo e i tuoi colori su ogni report.',
+      'launch-wow': 'Modelli IFC, scansioni, livelli di mappa e dati in tempo reale in una scena nel browser.',
+      'wow-federation': 'Architettura, MEP e struttura con una scansione LiDAR, misurati in una sola vista.',
+      'wow-city': 'Otto modelli IFC sulla vera Barcellona, con bici e colonnine da dati aperti.',
+      'wow-terrain': 'Un edificio sul terreno reale di Vielha, con mappa e rilievo intorno.',
+      'cde-how-it-works': 'Dallo ZIP caricato alla pagina del cliente: file, controlli e attività in un solo posto.',
+      'cde-supplier-reception': 'I fornitori controllano il modello da un link; tu ricevi ciò che è conforme.',
+      'cde-client-updates': 'L’aggiornamento settimanale nasce dai dati reali del progetto e tu lo approvi.',
     },
     fallback: 'Un breve video dello spazio di lavoro su dati di esempio.',
   },
@@ -451,6 +507,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': 'Rols a partir de plantilles, en paraules clares.',
       'ad-tender': 'Cada requisit de la licitació amb el seu origen i la seva evidència.',
       'ad-brand': 'El teu logo i els teus colors a cada informe.',
+      'launch-wow': 'Models IFC, escanejos, capes de mapa i dades en viu en una escena del navegador.',
+      'wow-federation': 'Arquitectura, MEP i estructura amb un escaneig LiDAR, mesurats en una sola vista.',
+      'wow-city': 'Vuit models IFC sobre la Barcelona real, amb bicis i carregadors de dades obertes.',
+      'wow-terrain': 'Un edifici sobre el terreny real de Vielha, amb mapa i relleu al voltant.',
+      'cde-how-it-works': 'Del ZIP pujat a la pàgina del client: fitxers, controls i tasques en un sol lloc.',
+      'cde-supplier-reception': 'Els proveïdors comproven el model amb un enllaç; tu reps el que compleix.',
+      'cde-client-updates': 'La novetat setmanal es redacta amb dades reals del projecte i tu l’aproves.',
     },
     fallback: 'Un vídeo curt de l’espai de treball amb dades d’exemple.',
   },
@@ -497,6 +560,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': '基于模板的角色，用简明语言说明。',
       'ad-tender': '每条招标要求及其来源和证据。',
       'ad-brand': '每份报告上都有您的标志和颜色。',
+      'launch-wow': 'IFC 模型、扫描、地图图层和实时数据，同在浏览器的一个场景中。',
+      'wow-federation': '建筑、机电、结构与 LiDAR 扫描在同一视图中测量。',
+      'wow-city': '八个 IFC 模型放在真实的巴塞罗那，单车和充电桩来自开放数据。',
+      'wow-terrain': '建筑立于 Vielha 的真实地形上，周围有地图和地貌。',
+      'cde-how-it-works': '从上传 ZIP 到客户页面：文件、检查和任务集中在一处。',
+      'cde-supplier-reception': '供应商通过链接自查模型，您只收到符合要求的文件。',
+      'cde-client-updates': '每周更新根据真实项目数据起草，由您批准。',
     },
     fallback: '用示例数据展示工作区的短视频。',
   },
@@ -543,6 +613,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': 'テンプレートから作るロールを、わかりやすい言葉で。',
       'ad-tender': '入札の各要件を、その出典と根拠とともに。',
       'ad-brand': 'すべてのレポートにあなたのロゴと色を。',
+      'launch-wow': 'IFC モデル、スキャン、地図レイヤー、ライブデータをブラウザの 1 つのシーンに。',
+      'wow-federation': '意匠・設備・構造と LiDAR スキャンを 1 つのビューで計測。',
+      'wow-city': '実際のバルセロナに 8 つの IFC モデル。自転車と充電器はオープンデータ。',
+      'wow-terrain': 'Vielha の実際の地形に建つ建物。周囲に地図と起伏を表示。',
+      'cde-how-it-works': 'ZIP のアップロードから顧客ページまで、ファイル、チェック、タスクを一か所に。',
+      'cde-supplier-reception': '協力会社はリンクからモデルを確認。届くのは要件を満たすものだけ。',
+      'cde-client-updates': '週次の報告は実際のプロジェクトデータから下書きされ、承認するのはあなたです。',
     },
     fallback: 'サンプルデータで見るワークスペースの短い動画です。',
   },
@@ -589,6 +666,13 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'ad-roles': 'บทบาทจากเทมเพลต อธิบายด้วยคำง่าย ๆ',
       'ad-tender': 'ทุกข้อกำหนดของงานประมูลพร้อมที่มาและหลักฐาน',
       'ad-brand': 'โลโก้และสีของคุณบนทุกรายงาน',
+      'launch-wow': 'โมเดล IFC งานสแกน ชั้นแผนที่ และข้อมูลสด ในฉากเดียวบนเบราว์เซอร์',
+      'wow-federation': 'งานสถาปัตย์ งานระบบ และโครงสร้าง พร้อมงานสแกน LiDAR วัดได้ในมุมมองเดียว',
+      'wow-city': 'โมเดล IFC แปดตัวบนเมืองบาร์เซโลนาจริง พร้อมจักรยานและจุดชาร์จจากข้อมูลเปิด',
+      'wow-terrain': 'อาคารบนภูมิประเทศจริงของ Vielha พร้อมแผนที่และความสูงต่ำโดยรอบ',
+      'cde-how-it-works': 'จากไฟล์ ZIP ที่อัปโหลดถึงหน้าลูกค้า: ไฟล์ การตรวจ และงาน อยู่ในที่เดียว',
+      'cde-supplier-reception': 'ซัพพลายเออร์ตรวจโมเดลผ่านลิงก์ คุณได้รับเฉพาะงานที่ผ่านข้อกำหนด',
+      'cde-client-updates': 'สรุปรายสัปดาห์ร่างจากข้อมูลจริงของโครงการ และคุณเป็นผู้อนุมัติ',
     },
     fallback: 'คลิปสั้นของพื้นที่ทำงานด้วยข้อมูลตัวอย่าง',
   },

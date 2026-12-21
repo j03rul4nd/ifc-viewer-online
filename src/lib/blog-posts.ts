@@ -20,6 +20,7 @@ import { PREVIEW_FEATURE_POSTS_EN } from './blog-preview-features-en.ts'
 import { PREVIEW_FEATURE_POSTS2_EN } from './blog-preview-features2-en.ts'
 import { PREVIEW_FEATURE_POSTS3_EN } from './blog-preview-features3-en.ts'
 import { PREVIEW_FEATURE_POSTS4_EN } from './blog-preview-features4-en.ts'
+import { PAID_GUIDE_POSTS_EN } from './blog-paid-guides-en.ts'
 import { SKI_TWIN_POSTS_EN } from './blog-ski-twin-en.ts'
 import { ASBUILT_POSTS_EN } from './blog-asbuilt-en.ts'
 import { WORDPRESS_POSTS_EN } from './blog-wordpress-en.ts'
@@ -435,6 +436,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
   ...INTEGRATION_POSTS_EN,
   ...WORDPRESS_POSTS_EN,
   ...ASBUILT_POSTS_EN,
+  ...PAID_GUIDE_POSTS_EN,
   ...PREVIEW_FEATURE_POSTS4_EN,
   ...PREVIEW_FEATURE_POSTS_EN,
   ...PREVIEW_FEATURE_POSTS3_EN,

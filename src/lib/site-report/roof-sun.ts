@@ -104,3 +104,32 @@ export function roofSun(roofs: RoofInput[], mask: Pick<HorizonMask, 'stepDeg' | 
     ],
   }
 }
+
+/**
+ * One entry per roof GUID. A roof often reaches us as several items with the
+ * same GUID (an IfcRoof and its aggregated slabs mapped to the parent, or
+ * one element split over several fragments): their planes are pooled, the
+ * planes with the same normal summed. Order: largest roof first.
+ */
+export function mergeRoofsByGuid(list: RoofInput[]): RoofInput[] {
+  const out = new Map<string, { r: RoofInput; planes: Map<string, RoofPlane> }>()
+  for (const r of list) {
+    let g = out.get(r.guid)
+    if (!g) { g = { r: { ...r, planes: [] }, planes: new Map() }; out.set(r.guid, g) }
+    if (r.ifcClass === 'IFCROOF') g.r.ifcClass = 'IFCROOF'
+    if (!g.r.name && r.name) g.r.name = r.name
+    for (const p of r.planes) {
+      const k = `${Math.round(p.e * 20)},${Math.round(p.n * 20)},${Math.round(p.u * 20)}`
+      const q = g.planes.get(k)
+      if (q) q.areaM2 += p.areaM2
+      else g.planes.set(k, { ...p })
+    }
+  }
+  const area = (r: RoofInput): number => r.planes.reduce((s, p) => s + p.areaM2, 0)
+  return [...out.values()].map(({ r, planes }) => ({ ...r, planes: [...planes.values()] })).sort((x, y) => area(y) - area(x))
+}
+
+/** Number of distinct roofs (GUIDs) in the solarRoofs rows — each roof has several rows. */
+export function roofCount(rows: ReadonlyArray<{ guid?: string }>): number {
+  return new Set(rows.map((r) => r.guid ?? '-')).size
+}

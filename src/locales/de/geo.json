@@ -791,7 +791,7 @@
       "surface_model_buildings_and_trees_can_raise_heights_in_built": "Oberflächenmodell: Gebäude und Bäume können Höhen in bebauten Gebieten anheben",
       "surface_model_includes_buildings_vegetation": "Oberflächenmodell enthält Gebäude/Vegetation",
       "surface_model_may_include_buildings_vegetation_in_places": "Oberflächenmodell kann stellenweise Gebäude/Vegetation enthalten",
-      "coverage_n0_of_the_patch_n1_of_the_model_footprint": "Abdeckung: {{n0}} % des Ausschnitts, {{n1}} % des Modellgrundrisses",
+      "coverage_n0_of_the_patch_n1_of_the_model_footprint": "Abdeckung: {{n0}} % der Geländefläche, {{n1}} % des Gebäudes",
       "per_roof_planes_from_ifc_geometry_hourly_sun_positions_n0_ty": "Dachflächen aus der IFC-Geometrie; stündliche Sonnenstände {{n0}}; typischer Himmel (ERA{{n1}}-Monats-Stunden-Mittel); der DGM-Horizont blockiert die Direktstrahlung und skaliert die isotrope Diffusstrahlung mit seinem Himmelssichtfaktor",
       "per_roof_planes_from_ifc_geometry_hourly_sun_positions_n0_in": "Dachflächen aus der IFC-Geometrie; stündliche Sonnenstände {{n0}}; klarer Himmel Ineichen–Perez, Linke {{n1}}; der DGM-Horizont blockiert die Direktstrahlung und skaliert die isotrope Diffusstrahlung mit seinem Himmelssichtfaktor",
       "no_shading_by_the_building_itself_or_by_neighbouring_buildin": "Keine Verschattung durch das Gebäude selbst oder Nachbargebäude",
@@ -806,13 +806,53 @@
       "rain_triggered_slope_hazard": "Hanggefahr durch Regen",
       "sun_per_roof": "Sonne je Dach",
       "elevation_model": "Höhenmodell",
-      "dem_horizon": "DGM-Horizont"
+      "dem_horizon": "DGM-Horizont",
+      "snczi_flood_hazard_zones_idee_inspire_wms": "SNCZI-Hochwassergefahrenzonen (IDEE INSPIRE WMS)",
+      "not_stated_by_the_service_current_snczi_release": "vom Dienst nicht angegeben (aktuelle SNCZI-Ausgabe)",
+      "jrc_global_surface_water_occurrence_n0_n1": "JRC Global Surface Water — Wasservorkommen {{n0}}–{{n1}}",
+      "free_use_with_attribution": "Freie Nutzung mit Quellenangabe",
+      "source_ec_jrc_google_pekel_et_al_n0_nature": "Quelle: EK JRC/Google (Pekel et al. {{n0}}, Nature)",
+      "n0_n1_tiles_n2": "{{n0}}–{{n1}} (Kacheln {{n2}})",
+      "ign_mdt_spain": "IGN MDT (Spanien)",
+      "mosaic_mixed_dates": "Mosaik, gemischte Daten",
+      "mixed_open_data_srtm_usgs_etopo_n0_see_mapzen_terrarium": "Gemischte offene Daten (SRTM, USGS, ETOPO{{n0}} …), siehe Mapzen terrarium",
+      "terrain_mapzen_terrarium_tiles_via_aws_open_data_srtm_usgs_e": "Gelände: Mapzen-terrarium-Kacheln über AWS Open Data (SRTM, USGS, ETOPO{{n0}} u. a.)",
+      "your_dem": "Ihr DGM",
+      "user_supplied_dem": "Vom Nutzer bereitgestelltes DGM",
+      "as_supplied": "wie geliefert",
+      "unknown": "nicht angegeben",
+      "cloud_optimised_geotiff": "Cloud-optimiertes GeoTIFF",
+      "gsi_terms_of_use_attribution": "GSI-Nutzungsbedingungen (Quellenangabe)",
+      "copernicus_dem_licence_free_attribution": "Copernicus-DEM-Lizenz (kostenlos, mit Quellenangabe)",
+      "coverage_n0_of_the_patch_n1_of_the_model_footprint_terrarium": "Abdeckung: {{n0}} % der Geländefläche, {{n1}} % des Gebäudes; sonst Terrarium (um {{n2}} m verschoben, über {{n3}} m überblendet)",
+      "mdt_n0_mdt_n1_pnoa_lidar": "MDT{{n0}} / MDT{{n1}} (PNOA LiDAR)",
+      "mdt_instituto_geogr_fico_nacional_ign_scne_es": "MDT © Instituto Geográfico Nacional (IGN), scne.es",
+      "cc_by_n0": "CC BY {{n0}}",
+      "ministerio_para_la_transici_n_ecol_gica_y_el_reto_demogr_fic": "© Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO) – SNCZI",
+      "xyz_terrain_rgb_tiles_z_n0_bilinear_resample": "XYZ-terrain-RGB-Kacheln z{{n0}}, bilineare Neuabtastung",
+      "geotiff_window_read_bilinear_resample": "GeoTIFF-Fensterlesung, bilineare Neuabtastung",
+      "esri_ascii_grid_bilinear_resample": "ESRI-ASCII-Raster, bilineare Neuabtastung",
+      "cog_http_range_window_read_bilinear_resample": "COG-Fensterlesung per HTTP Range, bilineare Neuabtastung",
+      "wcs_getcoverage_bilinear_resample": "WCS GetCoverage, bilineare Neuabtastung"
     },
     "fpMethod": {
       "aabb": "Hüllquader (Ersatz)",
       "projected-hull": "projiziert (konvexe Hülle)",
       "projected-outline": "projiziert (Umriss)"
     },
-    "footprintNote": "Hinweis zum Grundriss"
+    "footprintNote": "Hinweis zum Grundriss",
+    "datumUnknown": "nicht angegeben",
+    "roofCount": "Dächer: {{count}}",
+    "valueCount": "Werte: {{count}}",
+    "unit": {
+      "hoursPerYear": "h/Jahr",
+      "kwhPerM2Year": "kWh/m²·Jahr"
+    },
+    "footprintBasisLabel": "Grundriss-Umriss",
+    "footprintBasis": {
+      "ground-floor": "Erdgeschoss (Tragwerk in den untersten 1,5 m)",
+      "whole-plan": "Grundriss des ganzen Modells (Erdgeschoss zu klein)",
+      "bbox": "Begrenzungsrahmen des Modells"
+    }
   }
 }

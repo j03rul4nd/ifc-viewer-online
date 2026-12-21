@@ -65,6 +65,9 @@ export interface HoneyEvents {
   edu_signed_in: undefined
   honey_link_copied: { kind: string }
   honey_revoked: { kind: string }
+  large_offer_shown: { source: 'precheck' | 'failure' }
+  large_job_sent: { file_size_mb: number }
+  large_job_ready: { ms: number }
 }
 export type HoneyEventName = keyof HoneyEvents
 

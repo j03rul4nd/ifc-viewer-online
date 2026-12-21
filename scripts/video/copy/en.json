@@ -267,6 +267,31 @@
         "real": "From real data: score, models, issues",
         "approve": "You approve it, it goes out in their language"
       }
+    },
+    "wow-federation": {
+      "title": "Three disciplines and the site scan, together",
+      "hook": "Architecture, MEP, structure.\n*And the scan.*",
+      "beats": {
+        "together": "Three IFC models and a LiDAR scan, one view",
+        "orbit": "Federated in the browser",
+        "measure": "Measure straight on the model"
+      }
+    },
+    "wow-city": {
+      "title": "A live city twin from open data",
+      "hook": "Your models on the city.\n*Live.*",
+      "beats": {
+        "city": "Eight IFC models on real Barcelona",
+        "live": "Bikes and chargers, live from open data"
+      }
+    },
+    "wow-terrain": {
+      "title": "Your building on real terrain",
+      "hook": "Real terrain.\n*Real place.*",
+      "beats": {
+        "terrain": "On the real terrain of Vielha",
+        "around": "Map, relief and buildings around it"
+      }
     }
   },
   "personas": {
@@ -302,6 +327,13 @@
       "problem": "The model is handed over.\nNow who can open it?",
       "payoff": "Every model, open in a browser tab",
       "cta": "Open the viewer"
+    },
+    "wow": {
+      "title": "From a folder of files to a live 3D scene",
+      "problem": "A folder of files.",
+      "who": "IFC, scans, map layers, live data",
+      "payoff": "One scene. In the browser.",
+      "cta": "Open the free viewer"
     }
   },
   "cde": {

@@ -791,7 +791,7 @@
       "surface_model_buildings_and_trees_can_raise_heights_in_built": "地表模型：建成区内建筑和树木可能抬高高程",
       "surface_model_includes_buildings_vegetation": "地表模型包含建筑/植被",
       "surface_model_may_include_buildings_vegetation_in_places": "地表模型在部分区域可能包含建筑/植被",
-      "coverage_n0_of_the_patch_n1_of_the_model_footprint": "覆盖率：地形片 {{n0}}%，模型占地 {{n1}}%",
+      "coverage_n0_of_the_patch_n1_of_the_model_footprint": "覆盖率：地形范围 {{n0}}%，建筑 {{n1}}%",
       "per_roof_planes_from_ifc_geometry_hourly_sun_positions_n0_ty": "由 IFC 几何得到的各屋顶平面；{{n0}} 年逐时太阳位置；典型天空（ERA{{n1}} 月-小时均值）；DEM 地平线遮挡直射并按天空可视因子缩放各向同性散射",
       "per_roof_planes_from_ifc_geometry_hourly_sun_positions_n0_in": "由 IFC 几何得到的各屋顶平面；{{n0}} 年逐时太阳位置；Ineichen–Perez 晴空，Linke {{n1}}；DEM 地平线遮挡直射并按天空可视因子缩放各向同性散射",
       "no_shading_by_the_building_itself_or_by_neighbouring_buildin": "不含建筑自身或邻近建筑的遮挡",
@@ -806,13 +806,53 @@
       "rain_triggered_slope_hazard": "降雨引发的边坡灾害",
       "sun_per_roof": "各屋顶日照",
       "elevation_model": "高程模型",
-      "dem_horizon": "DEM 地平线"
+      "dem_horizon": "DEM 地平线",
+      "snczi_flood_hazard_zones_idee_inspire_wms": "SNCZI 洪水风险区（IDEE INSPIRE WMS）",
+      "not_stated_by_the_service_current_snczi_release": "服务未注明（当前 SNCZI 版本）",
+      "jrc_global_surface_water_occurrence_n0_n1": "JRC 全球地表水 — 水体出现率 {{n0}}–{{n1}}",
+      "free_use_with_attribution": "注明出处即可免费使用",
+      "source_ec_jrc_google_pekel_et_al_n0_nature": "来源：欧盟委员会 JRC/Google（Pekel et al. {{n0}}, Nature）",
+      "n0_n1_tiles_n2": "{{n0}}–{{n1}}（瓦片 {{n2}}）",
+      "ign_mdt_spain": "IGN MDT（西班牙）",
+      "mosaic_mixed_dates": "拼接，日期不一",
+      "mixed_open_data_srtm_usgs_etopo_n0_see_mapzen_terrarium": "混合开放数据（SRTM、USGS、ETOPO{{n0}} …），见 Mapzen terrarium",
+      "terrain_mapzen_terrarium_tiles_via_aws_open_data_srtm_usgs_e": "地形：经 AWS Open Data 的 Mapzen terrarium 瓦片（SRTM、USGS、ETOPO{{n0}} 等）",
+      "your_dem": "您的 DEM",
+      "user_supplied_dem": "用户提供的 DEM",
+      "as_supplied": "按提供文件",
+      "unknown": "未注明",
+      "cloud_optimised_geotiff": "云优化 GeoTIFF",
+      "gsi_terms_of_use_attribution": "日本国土地理院使用条款（注明出处）",
+      "copernicus_dem_licence_free_attribution": "Copernicus DEM 许可（免费，注明出处）",
+      "coverage_n0_of_the_patch_n1_of_the_model_footprint_terrarium": "覆盖率：地形范围 {{n0}}%，建筑 {{n1}}%；其余为 Terrarium（为衔接偏移 {{n2}} m，在 {{n3}} m 内过渡）",
+      "mdt_n0_mdt_n1_pnoa_lidar": "MDT{{n0}} / MDT{{n1}} (PNOA LiDAR)",
+      "mdt_instituto_geogr_fico_nacional_ign_scne_es": "MDT © Instituto Geográfico Nacional (IGN), scne.es",
+      "cc_by_n0": "CC BY {{n0}}",
+      "ministerio_para_la_transici_n_ecol_gica_y_el_reto_demogr_fic": "© Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO) – SNCZI",
+      "xyz_terrain_rgb_tiles_z_n0_bilinear_resample": "XYZ terrain-RGB 瓦片 z{{n0}}，双线性重采样",
+      "geotiff_window_read_bilinear_resample": "GeoTIFF 窗口读取，双线性重采样",
+      "esri_ascii_grid_bilinear_resample": "ESRI ASCII 栅格，双线性重采样",
+      "cog_http_range_window_read_bilinear_resample": "通过 HTTP Range 读取 COG 窗口，双线性重采样",
+      "wcs_getcoverage_bilinear_resample": "WCS GetCoverage，双线性重采样"
     },
     "fpMethod": {
       "aabb": "包围盒（备用）",
       "projected-hull": "投影（凸包）",
       "projected-outline": "投影（轮廓）"
     },
-    "footprintNote": "占地说明"
+    "footprintNote": "占地说明",
+    "datumUnknown": "未注明",
+    "roofCount": "屋顶：{{count}}",
+    "valueCount": "数值：{{count}}",
+    "unit": {
+      "hoursPerYear": "小时/年",
+      "kwhPerM2Year": "kWh/m²·年"
+    },
+    "footprintBasisLabel": "轮廓依据",
+    "footprintBasis": {
+      "ground-floor": "首层（最低 1.5 m 内的结构）",
+      "whole-plan": "整个模型的平面（首层过小）",
+      "bbox": "模型包围盒"
+    }
   }
 }

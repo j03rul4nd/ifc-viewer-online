@@ -10,6 +10,7 @@
 
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { localizeText } from '../../lib/site-report/text'
 import { buildRegistry } from '../../lib/geo/elevation/providers'
 import type { ElevationMeta, Provenance, ProviderRef } from '../../lib/geo/elevation/types'
 
@@ -123,6 +124,7 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
   // building they really covered.
   const covMatch = prov?.limitations.map((l) => /^Coverage: ([\d.]+)% of the patch, ([\d.]+)% of the model footprint/.exec(l)).find(Boolean)
   const coverageShare = covMatch ? { area: Math.round(Number(covMatch[1])), building: Math.round(Number(covMatch[2])) } : null
+  const tx = (s: string): string => localizeText(s, (k, v) => String(t(k, v)))
   const row = (k: string, v: string) => (
     <div className="flex justify-between gap-3 text-xs" key={k}>
       <dt className="text-[var(--text-muted,#8a93a0)]">{t(`dem.field.${k}`)}</dt>
@@ -170,11 +172,11 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
           {!loading && <dl className="flex flex-col gap-0.5">
             {row('resolution', `${(prov?.resolutionM ?? meta.resolutionM) > 0 ? (prov?.resolutionM ?? meta.resolutionM).toFixed(1) + ' m' : '—'}`)}
             {row('coverage', coverageShare ? t('dem.coverageShare', coverageShare) : coverageText(meta, t))}
-            {row('licence', prov?.licence ?? meta.licence)}
-            {row('attribution', prov?.attribution ?? meta.attribution)}
-            {row('datum', prov?.verticalDatum ?? meta.verticalDatum)}
+            {row('licence', tx(prov?.licence ?? meta.licence))}
+            {row('attribution', tx(prov?.attribution ?? meta.attribution))}
+            {row('datum', (prov?.verticalDatum ?? meta.verticalDatum) === 'unknown' ? t('siteReport.datumUnknown') : (prov?.verticalDatum ?? meta.verticalDatum))}
             {row('crs', `EPSG:${prov?.crs ?? meta.crs}`)}
-            {row('date', prov?.sourceDate ?? meta.date)}
+            {row('date', tx(prov?.sourceDate ?? meta.date))}
             {row('surface', surfaceText(prov?.surface ?? meta.surface))}
           </dl>}
           {!loading && mosaic && (
@@ -190,9 +192,9 @@ export function DemSourcePanel(props: DemSourcePanelProps) {
               </ul>
             </div>
           )}
-          {prov && prov.limitations.length > 0 && (
+          {prov && prov.limitations.some((l) => !(covMatch && l === covMatch.input)) && (
             <ul className="mt-1 text-[11px] list-disc pl-4" data-testid="dem-limitations">
-              {prov.limitations.map((l) => <li key={l}>{l}</li>)}
+              {prov.limitations.filter((l) => !(covMatch && l === covMatch.input)).map((l) => <li key={l}>{tx(l)}</li>)}
             </ul>
           )}
         </div>

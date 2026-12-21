@@ -256,6 +256,11 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
         for (let i = 0; i < (s.n ?? 6); i++) { await page.mouse.wheel(0, s.dy); await sleep(90) }
         break
       }
+      case 'tap': {
+        await glide(f.css[0] * s.at[0], f.css[1] * s.at[1]); await sleep(160)
+        await page.mouse.down(); await sleep(90); await page.mouse.up()
+        break
+      }
       case 'drag': {
         await glide(f.css[0] * s.from[0], f.css[1] * s.from[1])
         await page.mouse.down({ button: s.button ?? 'left' })

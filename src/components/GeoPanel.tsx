@@ -20,7 +20,8 @@
 // geo runners, which must all stay out of the entry chunk. Product state lives
 // in geoStore; GPU state lives in the viewer's GeoSystem.
 
-import React, { useEffect, useState } from 'react'
+import { useRestoreSiteMap } from './geo/useRestoreSiteMap'
+import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGeoStore } from '../stores/geoStore'
 import { ViewportPanel } from './ViewportPanel'
@@ -73,6 +74,7 @@ export default function GeoPanel({ viewerApiRef, panel = true }: GeoPanelProps) 
   const { t } = useTranslation('geo')
   const ctl = useGeoController(viewerApiRef)
   useGeoEffects(ctl, viewerApiRef)
+  useRestoreSiteMap(ctl)
 
   const panelOpen = useGeoStore((s) => s.panelOpen)
   const panelMode = useGeoStore((s) => s.panelMode)

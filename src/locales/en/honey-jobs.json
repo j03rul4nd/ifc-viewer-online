@@ -53,5 +53,23 @@
     "failed": "Failed",
     "pending": "Processing",
     "expired": "Expired"
+  },
+  "large": {
+    "offer": "“{{name}}” ({{size}} MB) may be too big for this device. Sign in and we convert it for you on our server (files up to 150 MB). You get an email when it is ready.",
+    "convert": "Convert it for me",
+    "uploading": "Uploading…",
+    "queued": "In queue.",
+    "running": "Converting…",
+    "emailHint": "We email you when it is ready.",
+    "ready": "Ready.",
+    "open": "Open",
+    "failed": "The conversion failed. Try again later or contact us.",
+    "overLimit": "“{{name}}” is {{size}} MB. Server conversion takes files up to 150 MB. Leave your email and we will tell you when bigger files are supported.",
+    "opening": "Opening the converted model…",
+    "openFailed": "Could not open the converted model. The link may have expired.",
+    "waitlistLabel": "Your email",
+    "waitlistSubmit": "Notify me",
+    "waitlistThanks": "Thanks — we will write to you.",
+    "waitlistError": "Could not save it. Try again."
   }
 }

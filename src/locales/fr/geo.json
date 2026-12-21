@@ -791,7 +791,7 @@
       "surface_model_buildings_and_trees_can_raise_heights_in_built": "Modèle de surface : bâtiments et arbres peuvent relever les altitudes en zone bâtie",
       "surface_model_includes_buildings_vegetation": "le modèle de surface inclut bâtiments/végétation",
       "surface_model_may_include_buildings_vegetation_in_places": "le modèle de surface peut inclure bâtiments/végétation par endroits",
-      "coverage_n0_of_the_patch_n1_of_the_model_footprint": "Couverture : {{n0}} % de la dalle, {{n1}} % de l'emprise du modèle",
+      "coverage_n0_of_the_patch_n1_of_the_model_footprint": "Couverture : {{n0}} % de la zone de terrain, {{n1}} % du bâtiment",
       "per_roof_planes_from_ifc_geometry_hourly_sun_positions_n0_ty": "Plans de toiture issus de la géométrie IFC ; positions horaires du soleil {{n0}} ; ciel type (moyennes mensuelles-horaires ERA{{n1}}) ; l'horizon du MNT bloque le direct et pondère le diffus isotrope par sa vue du ciel",
       "per_roof_planes_from_ifc_geometry_hourly_sun_positions_n0_in": "Plans de toiture issus de la géométrie IFC ; positions horaires du soleil {{n0}} ; ciel clair Ineichen–Perez, Linke {{n1}} ; l'horizon du MNT bloque le direct et pondère le diffus isotrope par sa vue du ciel",
       "no_shading_by_the_building_itself_or_by_neighbouring_buildin": "Sans ombre du bâtiment lui-même ni des bâtiments voisins",
@@ -806,13 +806,53 @@
       "rain_triggered_slope_hazard": "Aléa de versant par pluie",
       "sun_per_roof": "Soleil par toiture",
       "elevation_model": "Modèle d'altitude",
-      "dem_horizon": "Horizon du MNT"
+      "dem_horizon": "Horizon du MNT",
+      "snczi_flood_hazard_zones_idee_inspire_wms": "Zones inondables SNCZI (WMS INSPIRE IDEE)",
+      "not_stated_by_the_service_current_snczi_release": "non indiquée par le service (version SNCZI en vigueur)",
+      "jrc_global_surface_water_occurrence_n0_n1": "JRC Global Surface Water — occurrence de l'eau {{n0}}–{{n1}}",
+      "free_use_with_attribution": "Utilisation libre avec attribution",
+      "source_ec_jrc_google_pekel_et_al_n0_nature": "Source : CE JRC/Google (Pekel et al. {{n0}}, Nature)",
+      "n0_n1_tiles_n2": "{{n0}}–{{n1}} (tuiles {{n2}})",
+      "ign_mdt_spain": "MNT IGN (Espagne)",
+      "mosaic_mixed_dates": "mosaïque, dates mixtes",
+      "mixed_open_data_srtm_usgs_etopo_n0_see_mapzen_terrarium": "Données ouvertes mixtes (SRTM, USGS, ETOPO{{n0}} …), voir Mapzen terrarium",
+      "terrain_mapzen_terrarium_tiles_via_aws_open_data_srtm_usgs_e": "Relief : tuiles Mapzen terrarium via AWS Open Data (SRTM, USGS, ETOPO{{n0}} et autres)",
+      "your_dem": "Votre MNT",
+      "user_supplied_dem": "MNT fourni par l'utilisateur",
+      "as_supplied": "tel que fourni",
+      "unknown": "non indiquée",
+      "cloud_optimised_geotiff": "GeoTIFF optimisé pour le cloud",
+      "gsi_terms_of_use_attribution": "Conditions d'utilisation GSI (attribution)",
+      "copernicus_dem_licence_free_attribution": "Licence Copernicus DEM (gratuite, attribution)",
+      "coverage_n0_of_the_patch_n1_of_the_model_footprint_terrarium": "Couverture : {{n0}} % de la zone de terrain, {{n1}} % du bâtiment; Terrarium ailleurs (décalé de {{n2}} m pour raccorder, fondu sur {{n3}} m)",
+      "mdt_n0_mdt_n1_pnoa_lidar": "MDT{{n0}} / MDT{{n1}} (PNOA LiDAR)",
+      "mdt_instituto_geogr_fico_nacional_ign_scne_es": "MDT © Instituto Geográfico Nacional (IGN), scne.es",
+      "cc_by_n0": "CC BY {{n0}}",
+      "ministerio_para_la_transici_n_ecol_gica_y_el_reto_demogr_fic": "© Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO) – SNCZI",
+      "xyz_terrain_rgb_tiles_z_n0_bilinear_resample": "Tuiles XYZ terrain-RGB z{{n0}}, rééchantillonnage bilinéaire",
+      "geotiff_window_read_bilinear_resample": "Lecture de fenêtre GeoTIFF, rééchantillonnage bilinéaire",
+      "esri_ascii_grid_bilinear_resample": "Grille ESRI ASCII, rééchantillonnage bilinéaire",
+      "cog_http_range_window_read_bilinear_resample": "Lecture de fenêtre COG par HTTP Range, rééchantillonnage bilinéaire",
+      "wcs_getcoverage_bilinear_resample": "WCS GetCoverage, rééchantillonnage bilinéaire"
     },
     "fpMethod": {
       "aabb": "boîte englobante (repli)",
       "projected-hull": "projetée (enveloppe convexe)",
       "projected-outline": "projetée (contour)"
     },
-    "footprintNote": "Note sur l'emprise"
+    "footprintNote": "Note sur l'emprise",
+    "datumUnknown": "non indiqué",
+    "roofCount": "toitures : {{count}}",
+    "valueCount": "valeurs : {{count}}",
+    "unit": {
+      "hoursPerYear": "h/an",
+      "kwhPerM2Year": "kWh/m²·an"
+    },
+    "footprintBasisLabel": "Contour de l'emprise",
+    "footprintBasis": {
+      "ground-floor": "rez-de-chaussée (structure dans les 1,5 m inférieurs)",
+      "whole-plan": "plan de tout le modèle (rez-de-chaussée trop petit)",
+      "bbox": "boîte englobante du modèle"
+    }
   }
 }

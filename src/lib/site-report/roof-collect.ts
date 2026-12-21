@@ -6,13 +6,13 @@
 
 import * as THREE from 'three'
 import type { FragmentsGeometrySource } from '../geo/footprint/scene-adapter'
-import type { RoofInput, RoofPlane } from './roof-sun'
+import { mergeRoofsByGuid, type RoofInput, type RoofPlane } from './roof-sun'
 
 export interface RoofSourceModel {
   model: FragmentsGeometrySource
   object: THREE.Object3D
   /** localId → GUID / name (from the spatial tree). */
-  ids: Map<number, { guid: string; name: string }>
+  ids: Map<number, { guid: string; name: string; /** Parent element (IfcRoof → its slabs) when this item is a part. */ assembly?: number }>
 }
 
 interface Raw { cls: string; localId: number; planes: Map<string, RoofPlane & { y: number }>; topY: number; ids: RoofSourceModel['ids'] }
@@ -70,14 +70,18 @@ export async function collectRoofs(models: RoofSourceModel[], east: THREE.Vector
   const slabs = raws.filter((r) => r.cls === 'IFCSLAB')
   const top = Math.max(-Infinity, ...raws.map((r) => r.topY))
   const roofLike = slabs.filter((r) => r.topY >= top - 1.5)
-  return [...roofs, ...(roofs.length ? roofLike.filter((r) => r.topY >= top - 0.5) : roofLike)]
-    .map((r) => {
-      const info = r.ids.get(r.localId)
-      return {
-        guid: info?.guid ?? `local:${r.localId}`, name: info?.name ?? '', ifcClass: r.cls,
-        planes: [...r.planes.values()].map(({ e, n: no, u, areaM2 }) => { const l = Math.hypot(e, no, u) || 1; return { e: e / l, n: no / l, u: u / l, areaM2 } }),
-      }
-    })
-    .sort((x, y) => y.planes.reduce((s, p) => s + p.areaM2, 0) - x.planes.reduce((s, p) => s + p.areaM2, 0))
-    .slice(0, maxRoofs)
+  // A slab that is a part of an IfcRoof counts as that roof, not as a roof of its own.
+  const roofIds = new Set(roofs.map((r) => String(r.localId)))
+  const partOfRoof = (r: Raw): number | null => { const a = r.ids.get(r.localId)?.assembly; return a !== undefined && roofIds.has(String(a)) ? a : null }
+  const picked = [...roofs, ...slabs.filter((r) => partOfRoof(r) !== null),
+    ...(roofs.length ? roofLike.filter((r) => r.topY >= top - 0.5) : roofLike).filter((r) => partOfRoof(r) === null)]
+  const list = picked.map((r) => {
+    const own = partOfRoof(r) ?? r.localId
+    const info = r.ids.get(own)
+    return {
+      guid: info?.guid ?? `local:${own}`, name: info?.name ?? '', ifcClass: own === r.localId ? r.cls : 'IFCROOF',
+      planes: [...r.planes.values()].map(({ e, n: no, u, areaM2 }) => { const l = Math.hypot(e, no, u) || 1; return { e: e / l, n: no / l, u: u / l, areaM2 } }),
+    }
+  })
+  return mergeRoofsByGuid(list).slice(0, maxRoofs)
 }

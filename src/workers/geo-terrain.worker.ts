@@ -52,6 +52,7 @@ import type { Bbox4326, ElevationProvider, ElevIO, HeightGrid, Provenance, Provi
 import { gatedFetch, isNetOffline, setNetOffline } from '../lib/geo/net-gate'
 import { expandTileTemplate } from '../lib/geo/tile-template'
 import { buildMosaic, MOSAIC_REF_ID } from '../lib/geo/elevation/mosaic'
+import { fetchWithTimeout, timeoutSignal, FETCH_TIMEOUT_MS } from '../lib/geo/fetch-timeout'
 
 const PATCH_TILES = 3
 const PATCH_PX = PATCH_TILES * TERRAIN_TILE_DIM // 768
@@ -271,12 +272,18 @@ async function handleBuild(req: TerrainBuildRequest): Promise<void> {
 
 // ── Elevation provider (T-344b) ─────────────────────────────────────────────────
 
+const PROVIDER_FETCH_TIMEOUT_MS = 30_000
+
 const workerIO: ElevIO = {
-  fetch: (input, init) => gatedFetch(input, init),
+  // A whole coverage (IGN WCS, a COG range) gets longer than a tile; the
+  // timer outliving a finished request is harmless.
+  fetch: (input, init) => gatedFetch(input, { ...init, signal: timeoutSignal(PROVIDER_FETCH_TIMEOUT_MS, init?.signal).signal }),
   decodeImage: async (url, signal) => {
-    const res = await gatedFetch(url, { signal })
-    if (!res.ok) throw new Error(`terrain tile HTTP ${res.status} (${url})`)
-    const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+    const blob = await fetchWithTimeout(gatedFetch, url, async (res) => {
+      if (!res.ok) throw new Error(`terrain tile HTTP ${res.status} (${url})`)
+      return res.blob()
+    }, { signal })
+    const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
     try {
       const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
       const ctx = canvas.getContext('2d')
@@ -657,15 +664,17 @@ async function blitHeights(
 }
 
 async function fetchTilePixels(url: string): Promise<Uint8ClampedArray> {
-  const res = await gatedFetch(url)
-  if (!res.ok) throw new Error(`terrain tile HTTP ${res.status} (${url})`)
+  const blob = await fetchWithTimeout(gatedFetch, url, async (res) => {
+    if (!res.ok) throw new Error(`terrain tile HTTP ${res.status} (${url})`)
+    return res.blob()
+  }, {}, FETCH_TIMEOUT_MS)
   // Heights, not colours: no colour management, no premultiplied alpha (the
   // ICGC tiles carry alpha, and premultiplying would rewrite the RGB of a
   // half-transparent pixel — a different height).
   // Decoded at native size (ICGC serves 512 px) and brought to 256 in JS by
   // picking pixels: Safari ignores createImageBitmap resize options, and any
   // interpolation would blend encoded colours into wrong heights.
-  const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
+  const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
   try {
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
     const ctx = canvas.getContext('2d')
@@ -715,9 +724,9 @@ async function compositeImagery(
     }
     const url = expandTileTemplate(template!, imageryZoom, tx, ty)
     try {
-      const res = await gatedFetch(url)
-      if (!res.ok) return
-      const bmp = await createImageBitmap(await res.blob())
+      const blob = await fetchWithTimeout(gatedFetch, url, async (res) => (res.ok ? res.blob() : null))
+      if (!blob) return
+      const bmp = await createImageBitmap(blob)
       try {
         ctx.drawImage(bmp, i * TERRAIN_TILE_DIM, j * TERRAIN_TILE_DIM, TERRAIN_TILE_DIM, TERRAIN_TILE_DIM)
       } finally {
@@ -741,10 +750,11 @@ function vectorTile(template: string, z: number, x: number, y: number): Promise<
   let p = vectorTiles.get(key)
   if (!p) {
     p = (async () => {
-      const res = await gatedFetch(template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)))
-      if (!res.ok) return null
+      const buf = await fetchWithTimeout(gatedFetch, template.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)),
+        async (res) => (res.ok ? res.arrayBuffer() : null))
+      if (!buf) return null
       const [{ VectorTile }, { default: Pbf }] = await Promise.all([import('@mapbox/vector-tile'), import('pbf')])
-      return toPaintTile(new VectorTile(new Pbf(await res.arrayBuffer())) as unknown as Parameters<typeof toPaintTile>[0])
+      return toPaintTile(new VectorTile(new Pbf(buf)) as unknown as Parameters<typeof toPaintTile>[0])
     })().catch(() => null)
     vectorTiles.set(key, p)
     // A patch needs at most a handful of z14 tiles; keep the cache small.

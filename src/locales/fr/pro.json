@@ -432,7 +432,7 @@
       "pro2": "Historique des certificats dans votre compte",
       "pro3": "Projets avec chaque version et sa note",
       "pro4": "Lien client avec mot de passe et expiration",
-      "pro5": "Fichiers jusqu'à 1 Go traités sur des serveurs dans l'UE",
+      "pro5": "Fichiers jusqu'à 150 Mo vérifiés sur des serveurs dans l'UE",
       "perEditor": "{{amount}} / projet / mois",
       "teamNote": "Facturé à l'année · {{amount}} au mois · {{min}} places incluses · les sous-traitants livrent gratuitement",
       "team1": "Tout Pro pour l'équipe du projet",
