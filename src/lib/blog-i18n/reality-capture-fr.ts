@@ -104,7 +104,7 @@ export const REALITY_TEXT: RealityText = {
       caption: 'Les cinq formats de splat que la visionneuse ouvre par glisser-déposer.',
     },
     shotPoints: { alt: 'Points épars et anneau de caméras d’une capture par drone de silos', caption: 'Tout splat commence par des caméras et des points comme ceux-ci, issus d’une orbite de drone Pexels.' },
-    clipSplat: { title: 'Un splat à côté d’un IFC', caption: 'Un .spz et son georef.json déposés à côté d’un modèle IFC, puis estompés pour montrer la maquette.' },
+    clipSplat: { title: 'Un splat à côté d’un IFC', caption: 'Un splat entraîné sur un vol de drone Pexels, ouvert à côté d’un IFC d’exemple ; le modèle apparaît par-dessus. Placés côte à côte pour l’image, non alignés.' },
     toDrone: ['Créer votre propre splat à partir d’une vidéo de drone est expliqué dans ', 'De la vidéo de drone à la 3D à côté de votre IFC', '.'],
     tryIt: ['Déposez un splat et votre IFC dans la ', 'visionneuse gratuite', '. Rien n’est envoyé.'],
   },

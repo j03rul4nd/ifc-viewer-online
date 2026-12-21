@@ -107,6 +107,15 @@ export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost
         claimAnchor: (a) => { store.claim(a) },
         lowMemory: isLowMemoryDevice(),
       })
+      if (!handle.anchored) {
+        // Trained from a COLMAP project already in the scene: take its frame.
+        const { getRealityLayers } = await import('../reality/import')
+        const layers = getRealityLayers()
+        if (layers.length > 0) {
+          const { alignSplatToCapture } = await import('../reality/splat-align')
+          if (alignSplatToCapture(handle, layers)) h.requestRender()
+        }
+      }
       registerSplatLayer(handle, () => h.requestRender())
     } catch (e) {
       log.error(`could not open splat ${file.name}`, e)

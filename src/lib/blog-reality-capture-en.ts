@@ -373,7 +373,7 @@ export const REALITY_TEXT_EN: RealityText = {
       caption: 'The five splat formats the viewer opens by drag and drop.',
     },
     shotPoints: { alt: 'Sparse points and camera ring of a drone capture of silos', caption: 'Every splat starts as cameras and points like these, from a Pexels drone orbit.' },
-    clipSplat: { title: 'A splat next to an IFC', caption: 'A .spz with its georef.json dropped beside an IFC model, then faded to show the model.' },
+    clipSplat: { title: 'A splat next to an IFC', caption: 'A splat trained from a Pexels drone orbit, opened beside a sample IFC; the model fades in on top. Placed side by side for the picture, not aligned.' },
     toDrone: ['Making your own splat from a drone video is covered in ', 'From drone video to 3D next to your IFC', '.'],
     tryIt: ['Drop a splat and your IFC into the ', 'free viewer', '. Nothing is uploaded.'],
   },

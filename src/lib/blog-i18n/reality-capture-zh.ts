@@ -104,7 +104,7 @@ export const REALITY_TEXT: RealityText = {
       caption: '查看器支持拖放打开的五种泼溅格式。',
     },
     shotPoints: { alt: '无人机拍摄筒仓得到的稀疏点和相机圆环', caption: '每个泼溅都从这样的相机和点开始，素材来自 Pexels 的无人机环绕视频。' },
-    clipSplat: { title: 'IFC 旁的泼溅', caption: '把 .spz 和它的 georef.json 拖到 IFC 模型旁，然后淡化泼溅以显示模型。' },
+    clipSplat: { title: 'IFC 旁的泼溅', caption: '用 Pexels 无人机环绕视频训练的泼溅，与示例 IFC 并排打开；模型随后淡入叠加。仅为画面并排摆放，并未对齐。' },
     toDrone: ['如何用无人机视频制作自己的泼溅，请看', '从无人机视频到 IFC 旁的三维', '。'],
     tryIt: ['把泼溅和你的 IFC 拖进', '免费查看器', '。不会上传任何内容。'],
   },

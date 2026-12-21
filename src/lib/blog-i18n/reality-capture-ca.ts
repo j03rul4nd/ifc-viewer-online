@@ -104,7 +104,7 @@ export const REALITY_TEXT: RealityText = {
       caption: 'Els cinc formats de splat que el visor obre arrossegant i deixant anar.',
     },
     shotPoints: { alt: 'Punts dispersos i anell de càmeres d’una captura amb dron d’unes sitges', caption: 'Tot splat comença amb càmeres i punts com aquests, d’una òrbita de dron de Pexels.' },
-    clipSplat: { title: 'Un splat al costat d’un IFC', caption: 'Un .spz amb el seu georef.json deixat anar al costat d’un model IFC i atenuat per veure el model.' },
+    clipSplat: { title: 'Un splat al costat d’un IFC', caption: 'Un splat entrenat amb un vol de dron de Pexels, obert al costat d’un IFC de mostra; el model apareix a sobre. Col·locats un al costat de l’altre per a la imatge, no alineats.' },
     toDrone: ['Com fer el teu propi splat a partir d’un vídeo de dron s’explica a ', 'Del vídeo de dron al 3D al costat del teu IFC', '.'],
     tryIt: ['Deixa anar un splat i el teu IFC al ', 'visor gratuït', '. No es puja res.'],
   },

@@ -91,6 +91,12 @@ export async function importRealityCapture(files: File[], host: RealityHost): Pr
     for (const l of added.slice(1)) box.union(l.bounds())
     if (!box.isEmpty()) host.frameBox?.(box)
     changed()
+    // Splats opened before their COLMAP project: give them its frame now.
+    void Promise.all([import('../splat/splat-drop'), import('./splat-align')]).then(([sd, sa]) => {
+      let moved = false
+      for (const s of sd.openSplats()) if (sa.alignSplatToCapture(s, added)) moved = true
+      if (moved) host.requestRender()
+    }).catch(() => { /* splats are optional */ })
   }
   return { layers: added, rest, errors }
 }

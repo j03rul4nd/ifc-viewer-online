@@ -70,7 +70,8 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
       const tracks: LayerTrack[] = [
         track('frustums', 'opacity', [k(0, 1), k(hasSplat ? 0.48 * D : 0.6 * D, 1), k(hasSplat ? 0.6 * D : 0.72 * D, 0)]),
         track('frustums', 'reveal', [k(0.08 * D, 0), k(0.45 * D, 1, 'easeInCubic')]),
-        track('points', 'opacity', [k(hasCapture ? 0.06 * D : 0, hasCapture ? 0 : 1), k(0.12 * D, 1), k(splatIn, 1), k(splatFull, hasSplat ? 0 : 1)]),
+        // Points wait for the pull-back: up close their sprites would fill the opening frame.
+        track('points', 'opacity', [k(hasCapture ? 0.1 * D : 0, hasCapture ? 0 : 1), k(0.2 * D, 1), k(splatIn, 1), k(splatFull, hasSplat ? 0 : 1)]),
         track('points', 'reveal', [k(0.08 * D, 0), k(0.38 * D, 1)]),
         ...(hasSplat
           ? [

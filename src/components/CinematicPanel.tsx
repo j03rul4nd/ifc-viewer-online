@@ -16,6 +16,7 @@ import { downloadBlob } from '../lib/diffStore'
 import type { ViewerAPI } from '../lib/viewer'
 import * as THREE from 'three'
 import { getRealityLayers } from '../lib/reality/import'
+import { splatWorldBox } from '../lib/reality/splat-align'
 import { boxToBounds, boxesOverlap, captureFocusPose, realitySubjectBox } from '../lib/reality/cinematic'
 import { getSplatLayer, listSplatLayers } from '../lib/splat/splat-registry'
 import { usePointCloudStore } from '../stores/pointCloudStore'
@@ -47,7 +48,7 @@ function sceneBounds(v: ViewerAPI): Bounds | null {
   for (const e of listSplatLayers()) {
     const o = getSplatLayer(e.id)?.object
     if (!o || !e.visible) continue
-    const sb = new THREE.Box3().setFromObject(o)
+    const sb = splatWorldBox(o)
     if (!sb.isEmpty() && Number.isFinite(sb.min.x)) box.union(sb)
   }
   const pcb = usePointCloudStore.getState().clouds.length ? v.peekPointClouds()?.getBounds() : null
@@ -63,7 +64,7 @@ function splatBoxes(): THREE.Box3[] {
   for (const e of listSplatLayers()) {
     const o = getSplatLayer(e.id)?.object
     if (!o || !e.visible) continue
-    const sb = new THREE.Box3().setFromObject(o)
+    const sb = splatWorldBox(o)
     if (!sb.isEmpty() && Number.isFinite(sb.min.x)) out.push(sb)
   }
   return out

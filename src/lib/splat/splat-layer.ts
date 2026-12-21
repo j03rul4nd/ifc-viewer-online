@@ -8,7 +8,7 @@
 // removed with the last one. Low-memory phones/tablets refuse files over
 // MAX_SPLATS_LOW_MEMORY before decoding (header count) and after (real count).
 
-import type * as THREE from 'three'
+import * as THREE from 'three'
 import { createLogger } from '../logger'
 import type { SceneAnchor } from '../geo/scene-anchor'
 import {
@@ -35,6 +35,17 @@ export interface SplatLoadOptions {
   lowMemory?: boolean
 }
 
+/** Crop of a splat in its own frame (see SplatLayerHandle.setCrop). */
+export interface SplatCrop {
+  center: THREE.Vector3
+  radius: number
+  /** Unit "up" in the splat frame; with `top`, splats higher than `top` above `center` fade. */
+  up?: THREE.Vector3
+  top?: number
+  /** Splats whose scale vector is longer than this fade (sky floaters). */
+  maxSize?: number
+}
+
 export interface SplatLayerHandle {
   name: string
   count: number
@@ -49,6 +60,11 @@ export interface SplatLayerHandle {
    * Spark dyno object modifier, installed on first use.
    */
   setRevealProgress(progress: number): void
+  /**
+   * Crop in the splat's own frame (null clears it); the reveal then grows
+   * from the crop centre.
+   */
+  setCrop?(crop: SplatCrop | null): void
   dispose(): void
 }
 
@@ -184,24 +200,48 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
   host.requestRender()
   log.info(`loaded ${name}: ${count} splats${anchored ? ' (georeferenced)' : ''}`)
 
-  let reveal: { progress: { value: number } } | null = null
-  const installReveal = (): { progress: { value: number } } => {
+  type Uniform<T> = { value: T }
+  type Crop = SplatCrop
+  let reveal: { progress: Uniform<number>; center: Uniform<THREE.Vector3>; reach: Uniform<number>; cropC: Uniform<THREE.Vector3>; cropR: Uniform<number>; up: Uniform<THREE.Vector3>; top: Uniform<number>; maxSize: Uniform<number> } | null = null
+  // Optional crop (layer-local): splats beyond `radius` of `center`, above
+  // `top` along `up`, or larger than `maxSize` fade out. Hides the smeared
+  // periphery and sky floaters a capture leaves around its subject.
+  let crop: Crop | null = null
+  const BIG = 1e12
+  const revealFrame = (): { c: THREE.Vector3; radius: number } => {
+    if (crop) return { c: crop.center.clone(), radius: crop.radius }
     const box = mesh.getBoundingBox(true)
-    const c = box.getCenter(box.min.clone())
-    const radius = Math.max(1e-3, box.getSize(box.max.clone()).length() / 2)
+    return { c: box.getCenter(box.min.clone()), radius: Math.max(1e-3, box.getSize(box.max.clone()).length() / 2) }
+  }
+  const installReveal = (): NonNullable<typeof reveal> => {
+    const f = revealFrame()
     const progress = dyno.dynoFloat(1)
-    const center = dyno.dynoVec3(c)
-    const band = radius * 0.15
+    const center = dyno.dynoVec3(f.c)
+    const reach = dyno.dynoFloat(f.radius)
+    const cropC = dyno.dynoVec3(crop ? crop.center.clone() : new THREE.Vector3())
+    const cropR = dyno.dynoFloat(crop ? crop.radius : BIG)
+    const up = dyno.dynoVec3(crop?.up?.clone() ?? new THREE.Vector3(0, 1, 0))
+    const top = dyno.dynoFloat(crop?.top ?? BIG)
+    const maxSize = dyno.dynoFloat(crop?.maxSize ?? BIG)
+    const one = dyno.dynoConst('float', 1)
+    const fadeAbove = (edge: ReturnType<typeof dyno.dynoFloat>, soft: number, x: ReturnType<typeof dyno.length>) =>
+      dyno.sub(one, dyno.smoothstep(dyno.mul(edge, dyno.dynoConst('float', soft)), edge, x))
     mesh.objectModifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
       if (!gsplat) throw new Error('reveal: no gsplat input')
-      const { center: p, opacity } = dyno.splitGsplat(gsplat).outputs
-      const front = dyno.mul(progress, dyno.dynoConst('float', radius + band))
+      const { center: p, opacity, scales } = dyno.splitGsplat(gsplat).outputs
+      const band = dyno.mul(reach, dyno.dynoConst('float', 0.15))
+      const front = dyno.mul(progress, dyno.add(reach, band))
       const d = dyno.length(dyno.sub(p, center))
-      const k = dyno.sub(dyno.dynoConst('float', 1), dyno.smoothstep(dyno.sub(front, dyno.dynoConst('float', band)), front, d))
-      return { gsplat: dyno.combineGsplat({ gsplat, opacity: dyno.mul(opacity, k) }) }
+      const k = dyno.sub(one, dyno.smoothstep(dyno.sub(front, band), front, d))
+      const rel = dyno.sub(p, cropC)
+      const kc = fadeAbove(cropR, 0.75, dyno.length(rel))
+      const h = dyno.dot(rel, up)
+      const kt = dyno.sub(one, dyno.smoothstep(dyno.sub(top, dyno.mul(cropR, dyno.dynoConst('float', 0.05))), top, h))
+      const ks = fadeAbove(maxSize, 0.6, dyno.length(scales))
+      return { gsplat: dyno.combineGsplat({ gsplat, opacity: dyno.mul(opacity, dyno.mul(dyno.mul(k, kc), dyno.mul(kt, ks))) }) }
     })
     mesh.updateGenerator()
-    return { progress }
+    return { progress, center, reach, cropC, cropR, up, top, maxSize } as unknown as NonNullable<typeof reveal>
   }
 
   return {
@@ -212,6 +252,20 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
       if (!reveal && p >= 1) return
       reveal ??= installReveal()
       reveal.progress.value = p
+      mesh.updateVersion()
+      host.requestRender()
+    },
+    setCrop: (c) => {
+      crop = c && c.radius > 0 ? { ...c, center: c.center.clone() } : null
+      reveal ??= installReveal()
+      const f = revealFrame()
+      reveal.center.value.copy(f.c)
+      reveal.reach.value = f.radius
+      reveal.cropC.value.copy(crop ? crop.center : new THREE.Vector3())
+      reveal.cropR.value = crop ? crop.radius : BIG
+      reveal.up.value.copy(crop?.up ?? new THREE.Vector3(0, 1, 0))
+      reveal.top.value = crop?.top ?? BIG
+      reveal.maxSize.value = crop?.maxSize ?? BIG
       mesh.updateVersion()
       host.requestRender()
     },
