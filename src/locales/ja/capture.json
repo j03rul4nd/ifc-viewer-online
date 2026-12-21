@@ -1111,5 +1111,43 @@
   "emailDone": "メール用 GIF をダウンロードしました。メール配信ツール(Mailchimp、HubSpot、Outlook など)にアップロードし、画像を 3D モデルにリンクしてください。",
   "emailDoneNoLink": "メール用 GIF をダウンロードしました。メール配信ツール(Mailchimp、HubSpot、Outlook など)にアップロードしてください。モデルを公開リンクから開くと、モデルへのリンクも取得できます。",
   "emailCopyLink": "3D モデルへのリンクをコピー",
-  "emailLinkCopied": "リンクをコピーしました。画像のリンクとして貼り付けてください"
+  "emailLinkCopied": "リンクをコピーしました。画像のリンクとして貼り付けてください",
+  "cinematic": {
+    "open": "シネマティック",
+    "title": "シネマティック・プレゼンテーション",
+    "description": "黒背景でのカメラワーク、トランジション、タイトルカードを 9:16 または 16:9 の動画として録画します。",
+    "template": "テンプレート",
+    "templates": {
+      "droneReveal": "ドローン・リビール",
+      "flyThrough": "フライスルー",
+      "beforeAfter": "ビフォー／アフター",
+      "bimOverlay": "BIM オーバーレイ",
+      "keyframes": "キーフレーム"
+    },
+    "hints": {
+      "droneReveal": "周回し、密度を上げ、画面を開き、浮かぶ島まで引いていきます。",
+      "flyThrough": "シーン内の経路に沿ったなめらかな移動。",
+      "beforeAfter": "ゆっくり周回しながら 2 つの版をクロスフェード。",
+      "bimOverlay": "まず現況キャプチャ、その上に IFC がフェードイン。",
+      "keyframes": "ビューを保存すると、その間をなめらかに移動します。"
+    },
+    "aspect": "画面比",
+    "vertical": "9:16 縦",
+    "horizontal": "16:9 横",
+    "duration": "長さ",
+    "seconds": "{{n}} 秒",
+    "titleCard": "タイトルカード",
+    "titlePlaceholder": "RESULT",
+    "preview": "プレビュー",
+    "record": "録画",
+    "cancel": "キャンセル",
+    "rendering": "レンダリング中… {{pct}}%",
+    "done": "{{format}} 動画をダウンロードしました",
+    "failed": "レンダリングできません: {{message}}",
+    "noModel": "先にモデルを読み込んでください",
+    "output": "出力 {{width}}×{{height}} · {{fps}} fps",
+    "saveView": "現在のビューを保存",
+    "clearViews": "クリア",
+    "views": "{{n}} 個のビューを保存済み"
+  }
 }

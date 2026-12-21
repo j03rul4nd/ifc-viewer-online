@@ -12,6 +12,7 @@ import { useSceneStore } from '../stores/sceneStore'
 import { useCaptureStore } from '../stores/captureStore'
 import { useClipStudioStore } from '../stores/clipStudioStore'
 import { useCoverStudioStore } from '../stores/coverStudioStore'
+import { useCinematicStore } from '../stores/cinematicStore'
 import { toast, toastFromError } from '../stores/toastStore'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { useAppEvent } from '../hooks/useAppEvent'
@@ -35,6 +36,7 @@ const log = createLogger('CaptureToolbar')
 const CapturePreviewModal = React.lazy(() => import('./CapturePreviewModal'))
 const ClipStudio = React.lazy(() => import('./studio/ClipStudio'))
 const CoverStudioModal = React.lazy(() => import('./CoverStudioModal'))
+const CinematicPanel = React.lazy(() => import('./CinematicPanel'))
 
 function timestamp(): string {
   return new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)
@@ -81,6 +83,8 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
   const background = useSceneStore((s) => s.background)
   const coverOpen = useCoverStudioStore((s) => s.open)
   const setCoverOpen = useCoverStudioStore((s) => s.setOpen)
+  const cinematicOpen = useCinematicStore((s) => s.open)
+  const setCinematicOpen = useCinematicStore((s) => s.setOpen)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   // ── Canvas acquisition ──────────────────────────────────────────────────────
@@ -341,6 +345,16 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
                   <span className="w-[16px] flex justify-center shrink-0"><Icons.Sparkles size={15} /></span>
                   <span className="flex-1 text-left">{tToolbar('menu.coverStudio')}</span>
                 </button>
+                <button
+                  role="menuitem"
+                  data-testid="cinematic-open"
+                  onClick={() => { setMenuOpen(false); setCinematicOpen(true) }}
+                  title={t('cinematic.description')}
+                  className="w-full flex items-center gap-2.5 px-3 h-[34px] text-[13px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] transition-colors"
+                >
+                  <span className="w-[16px] flex justify-center shrink-0"><Icons.Film size={15} /></span>
+                  <span className="flex-1 text-left">{t('cinematic.open')}</span>
+                </button>
                 {replay && (
                   <button
                     role="menuitem"
@@ -556,6 +570,11 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
       {replay && coverOpen && (
         <Suspense fallback={null}>
           <CoverStudioModal viewerApiRef={viewerApiRef} onClose={() => setCoverOpen(false)} />
+        </Suspense>
+      )}
+      {replay && cinematicOpen && (
+        <Suspense fallback={null}>
+          <CinematicPanel viewerApiRef={viewerApiRef} onClose={() => setCinematicOpen(false)} />
         </Suspense>
       )}
     </>
