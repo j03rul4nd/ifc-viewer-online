@@ -23,6 +23,8 @@ import FederationFileControls from './FederationFileControls'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { trackServerProcessingInterest, trackServerProcessingOffered } from '../lib/analytics'
 import { isEmbedded } from '../lib/url-params'
+import { isIfcName, largeConvertEnabled, largeOfferDecision } from '../lib/honey/large-frag'
+import LargeFragOffer from './honey/LargeFragOffer'
 import { SheetGrip } from './mobile/SheetGrip'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
@@ -428,9 +430,13 @@ function ReviewView({
             {summary.hasVeryLarge && (
               <p className="mt-1 text-[var(--text-dim)]">{t('upload.large.memoryWarning')}</p>
             )}
-            {summary.hasVeryLarge && !isEmbedded() && <ServerProcessingDoor entries={entries} />}
+            {!isEmbedded() && <LargeOfferSlot entries={entries} veryLarge={summary.hasVeryLarge} />}
           </div>
         </div>
+      )}
+      {/* 50–200 MB: no warning banner, but the server conversion is still offered. */}
+      {!summary.hasLarge && !isEmbedded() && (
+        <div className="mx-5 sm:mx-6 mt-4 empty:hidden"><LargeOfferSlot entries={entries} veryLarge={false} /></div>
       )}
 
       {/* Batch */}
@@ -775,6 +781,20 @@ export default function UploadOverlay(props: UploadOverlayProps) {
       </motion.div>
     </motion.div>
   )
+}
+
+/**
+ * With cf-jobs configured, the biggest IFC of the selection gets the real
+ * server conversion (T-399); without it, the original fake door.
+ */
+function LargeOfferSlot({ entries, veryLarge }: { entries: readonly { file: File }[]; veryLarge: boolean }): React.JSX.Element | null {
+  const biggest = entries.reduce<File | null>((b, e) => (!b || e.file.size > b.size ? e.file : b), null)
+  const decision = biggest
+    ? largeOfferDecision({ sizeBytes: biggest.size, source: 'precheck', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(biggest.name) })
+    : 'none'
+  if (decision === 'legacy') return veryLarge ? <ServerProcessingDoor entries={entries} /> : null
+  if (decision === 'none' || !biggest) return null
+  return <div className="mt-1.5"><LargeFragOffer file={biggest} source="precheck" /></div>
 }
 
 /**

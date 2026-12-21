@@ -53,5 +53,23 @@
     "failed": "Ha fallat",
     "pending": "Processant",
     "expired": "Caducat"
+  },
+  "large": {
+    "offer": "«{{name}}» ({{size}} MB) pot ser massa gran per a aquest dispositiu. Inicia la sessió i el convertim al nostre servidor (fitxers de fins a 150 MB). T'avisem per correu quan estigui llest.",
+    "convert": "Converteix-lo per mi",
+    "uploading": "Pujant…",
+    "queued": "A la cua.",
+    "running": "Convertint…",
+    "emailHint": "T'avisem per correu quan estigui llest.",
+    "ready": "Llest.",
+    "open": "Obre",
+    "failed": "La conversió ha fallat. Torna-ho a provar més tard o escriu-nos.",
+    "overLimit": "«{{name}}» té {{size}} MB. La conversió al servidor admet fitxers de fins a 150 MB. Deixa'ns el correu i t'avisarem quan admetem fitxers més grans.",
+    "opening": "Obrint el model convertit…",
+    "openFailed": "No s'ha pogut obrir el model convertit. Potser l'enllaç ha caducat.",
+    "waitlistLabel": "El teu correu",
+    "waitlistSubmit": "Avisa'm",
+    "waitlistThanks": "Gràcies, t'escriurem.",
+    "waitlistError": "No s'ha pogut desar. Torna-ho a provar."
   }
 }

@@ -53,5 +53,23 @@
     "failed": "失败",
     "pending": "处理中",
     "expired": "已过期"
+  },
+  "large": {
+    "offer": "“{{name}}”({{size}} MB)对此设备来说可能太大。登录后我们在服务器上为您转换(最大 150 MB)。完成后会通过邮件通知您。",
+    "convert": "帮我转换",
+    "uploading": "正在上传…",
+    "queued": "排队中。",
+    "running": "正在转换…",
+    "emailHint": "完成后我们会发邮件通知您。",
+    "ready": "已完成。",
+    "open": "打开",
+    "failed": "转换失败。请稍后重试或联系我们。",
+    "overLimit": "“{{name}}”为 {{size}} MB。服务器转换支持最大 150 MB 的文件。留下邮箱，支持更大文件时我们会通知您。",
+    "opening": "正在打开转换后的模型…",
+    "openFailed": "无法打开转换后的模型。链接可能已过期。",
+    "waitlistLabel": "您的邮箱",
+    "waitlistSubmit": "通知我",
+    "waitlistThanks": "谢谢，我们会联系您。",
+    "waitlistError": "无法保存，请重试。"
   }
 }
