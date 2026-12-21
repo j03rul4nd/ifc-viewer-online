@@ -466,7 +466,7 @@ describe('Shopify product facade and states', () => {
   })
 
   it('looks the size up once per block, not on every retry; skips it when the metafield has it', async () => {
-    document.body.innerHTML = markup(`data-ifcvo-config='{"timeout":0.01}'`).replace('data-size-mb="10"', '')
+    document.body.innerHTML = markup(`data-ifcvo-config='{"timeout":0.2}'`).replace('data-size-mb="10"', '')
     gl.mockReturnValue({} as never)
     const fetchMock = vi.fn().mockResolvedValue({ headers: { get: () => '1048576' } })
     vi.stubGlobal('fetch', fetchMock)

@@ -210,7 +210,7 @@ export function MobileSheet({
     if (!returnFocus.current) returnFocus.current = document.activeElement as HTMLElement | null
     const id = setTimeout(() => {
       const el = sheetRef.current
-      if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true })
+      if (el && !el.contains(el.ownerDocument.activeElement)) el.focus({ preventScroll: true })
     }, 60)
     const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)

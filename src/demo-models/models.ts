@@ -165,7 +165,7 @@ export const DEMO_MODELS: DemoModel[] = [
     sourceLabel: 'Authored with Blender + Bonsai',
     schema: 'IFC4',
     approximateSize: '9 KB',
-    sizeBytes: 9_696,
+    sizeBytes: 9_526,
     featured: true,
   },
   {
@@ -245,8 +245,8 @@ export const DEMO_MODELS: DemoModel[] = [
       'https://github.com/j03rul4nd/ifc-viewer-online/blob/main/scripts/blender/build-temple.py',
     sourceLabel: 'Authored with Blender + Bonsai',
     schema: 'IFC4',
-    approximateSize: '161 KB',
-    sizeBytes: 165_332,
+    approximateSize: '159 KB',
+    sizeBytes: 162_588,
     featured: true,
   },
   {

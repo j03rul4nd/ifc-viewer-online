@@ -134,7 +134,7 @@ function CodeBox({ book }: { book: EbookMeta }) {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `ebook-code-err-${book.id}` : undefined}
           className="flex-1 rounded-xl border px-4 py-2.5 font-mono text-[13.5px] uppercase tracking-wide text-[var(--text)] outline-none transition-colors placeholder:normal-case placeholder:text-[var(--text-faint)] focus:border-[var(--accent)]"
-          style={{ borderColor: error ? 'var(--err, #e5484d)' : 'var(--border-strong)', background: 'var(--surface)' }}
+          style={{ borderColor: error ? 'var(--danger)' : 'var(--border-strong)', background: 'var(--surface)' }}
         />
         <button
           type="submit"
@@ -147,7 +147,7 @@ function CodeBox({ book }: { book: EbookMeta }) {
         </button>
       </div>
       {error && (
-        <p id={`ebook-code-err-${book.id}`} role="alert" className="mt-2.5 text-[12px] leading-relaxed" style={{ color: 'var(--err, #e5484d)' }}>
+        <p id={`ebook-code-err-${book.id}`} role="alert" className="mt-2.5 text-[12px] leading-relaxed" style={{ color: 'var(--danger)' }}>
           {t(ERR_KEY[error])}
         </p>
       )}
@@ -183,13 +183,13 @@ function BuyBox({ book, surface }: { book: EbookMeta; surface: 'hero' | 'footer'
         onClick={onBuy}
         disabled={busy}
         data-surface={surface}
-        className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-[15px] font-semibold text-white transition-opacity disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-[15px] font-semibold text-[var(--accent-contrast)] transition-opacity disabled:opacity-60"
         style={{ background: 'var(--accent)' }}
       >
         {busy ? t('buying') : t('buy', { price })}
         {!busy && <Icons.ArrowRight size={14} aria-hidden="true" />}
       </button>
-      {failed && <p role="alert" className="mt-2 text-[12px]" style={{ color: 'var(--err, #e5484d)' }}>{t('buyError')}</p>}
+      {failed && <p role="alert" className="mt-2 text-[12px]" style={{ color: 'var(--danger)' }}>{t('buyError')}</p>}
       {open && !billing && (
         <div className="mt-4 max-w-md">
           <NotifyMeForm
@@ -258,7 +258,7 @@ export default function EbookPaidView({ onNavigateToLanding, book }: { onNavigat
               <img
                 src={url(book.coverFile)} alt={`Cover of ${book.title}`} width={794} height={1123}
                 className="w-full rounded-lg"
-                style={{ boxShadow: '0 30px 60px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06)' }}
+                style={{ boxShadow: 'var(--shadow), 0 0 0 1px var(--border)' }}
               />
             </motion.div>
           </div>
@@ -293,8 +293,8 @@ export default function EbookPaidView({ onNavigateToLanding, book }: { onNavigat
               {samples.map((src, i) => (
                 <img
                   key={src} src={src} alt={`Sample page ${i + 1} of ${book.title}`} width={900} height={1273} loading="lazy"
-                  className="w-full rounded-md bg-white"
-                  style={{ boxShadow: '0 18px 40px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06)' }}
+                  className="w-full rounded-md"
+                  style={{ boxShadow: 'var(--shadow), 0 0 0 1px var(--border)' }}
                 />
               ))}
             </div>
