@@ -297,6 +297,7 @@ import { usePresentationStore } from './stores/presentationStore'
 import { useSolarAnalysisStore } from './stores/solarAnalysisStore'
 import { toast, useToastStore } from './stores/toastStore'
 import { splitSplatDrop, dropMayHoldSplats, openSplatDrop } from './lib/splat/splat-drop'
+import { splitRealityDrop, hasRealityCapture } from './lib/reality/capture'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -2553,8 +2554,20 @@ export default function App() {
     })
   }, [openSceneFromFile, tToolbar])
 
-  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean } = {}): void => {
+  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean; realityChecked?: boolean } = {}): void => {
     const via = opts.via ?? 'drop'
+    // A COLMAP model (cameras + images [+ points3D], with its photos) or a
+    // TUM / KITTI pose file opens as camera frustums; the rest routes as usual.
+    if (!opts.realityChecked && !clientMode && hasRealityCapture(splitRealityDrop(files))) {
+      void import('./lib/reality/viewer-drop').then((m) => m.openRealityDrop(files, () => viewerApiRef.current, (n) => {
+        void i18n.loadNamespaces('reality').then(() => {
+          const t = i18n.t as unknown as (k: string, v: Record<string, unknown>) => string
+          if (n.kind === 'imported') toast(t('reality:imported', { name: n.name, cameras: n.cameras, points: n.points }), 'success')
+          else toast(t('reality:failed', { file: n.file, detail: n.detail }), 'error', { duration: 12000 })
+        })
+      })).then((rest) => { if (rest.length > 0) routeDroppedFiles(rest, { ...opts, realityChecked: true }) })
+      return
+    }
     // Gaussian splats (.spz, or a .ply with 3DGS properties) open on their own;
     // a .ply header must be read first, so the rest of the drop waits for it.
     if (!opts.splatChecked && !clientMode) {

@@ -1,0 +1,4 @@
+{
+  "imported": "已打开“{{name}}”：{{cameras}} 个相机，{{points}} 个点。",
+  "failed": "无法将“{{file}}”作为相机重建打开：{{detail}}"
+}
