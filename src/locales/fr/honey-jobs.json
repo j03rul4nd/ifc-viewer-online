@@ -55,7 +55,7 @@
     "expired": "Expiré"
   },
   "large": {
-    "offer": "Trop lourd pour cet appareil ? Connectez-vous et nous le convertissons sur notre serveur. Vous recevez un e-mail quand c'est prêt.",
+    "offer": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Connectez-vous et nous le convertissons sur notre serveur (fichiers jusqu'à 150 Mo). Vous recevez un e-mail quand c'est prêt.",
     "convert": "Le convertir pour moi",
     "uploading": "Envoi…",
     "queued": "En file d'attente.",
@@ -64,8 +64,12 @@
     "ready": "Prêt.",
     "open": "Ouvrir",
     "failed": "La conversion a échoué. Réessayez plus tard ou contactez-nous.",
-    "overLimit": "Ce fichier fait {{size}} Mo. La conversion gratuite accepte jusqu'à 150 Mo ; rejoignez la liste d'attente Pro pour les fichiers plus lourds.",
+    "overLimit": "« {{name}} » fait {{size}} Mo. La conversion sur serveur accepte les fichiers jusqu'à 150 Mo. Laissez votre e-mail et nous vous préviendrons quand les fichiers plus lourds seront pris en charge.",
     "opening": "Ouverture du modèle converti…",
-    "openFailed": "Impossible d'ouvrir le modèle converti. Le lien a peut-être expiré."
+    "openFailed": "Impossible d'ouvrir le modèle converti. Le lien a peut-être expiré.",
+    "waitlistLabel": "Votre e-mail",
+    "waitlistSubmit": "Me prévenir",
+    "waitlistThanks": "Merci, nous vous écrirons.",
+    "waitlistError": "Enregistrement impossible. Réessayez."
   }
 }

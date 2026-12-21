@@ -23,8 +23,7 @@ import FederationFileControls from './FederationFileControls'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { trackServerProcessingInterest, trackServerProcessingOffered } from '../lib/analytics'
 import { isEmbedded } from '../lib/url-params'
-import { jobsEnabled } from '../lib/honey/jobs-client'
-import { isIfcName, largeOfferDecision } from '../lib/honey/large-frag'
+import { isIfcName, largeConvertEnabled, largeOfferDecision } from '../lib/honey/large-frag'
 import LargeFragOffer from './honey/LargeFragOffer'
 import { SheetGrip } from './mobile/SheetGrip'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -791,7 +790,7 @@ export default function UploadOverlay(props: UploadOverlayProps) {
 function LargeOfferSlot({ entries, veryLarge }: { entries: readonly { file: File }[]; veryLarge: boolean }): React.JSX.Element | null {
   const biggest = entries.reduce<File | null>((b, e) => (!b || e.file.size > b.size ? e.file : b), null)
   const decision = biggest
-    ? largeOfferDecision({ sizeBytes: biggest.size, source: 'precheck', jobsEnabled: jobsEnabled(), isIfc: isIfcName(biggest.name) })
+    ? largeOfferDecision({ sizeBytes: biggest.size, source: 'precheck', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(biggest.name) })
     : 'none'
   if (decision === 'legacy') return veryLarge ? <ServerProcessingDoor entries={entries} /> : null
   if (decision === 'none' || !biggest) return null

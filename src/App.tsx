@@ -137,8 +137,7 @@ import EmbedModal from './components/EmbedModal'
 import IdsModal from './components/IdsModal'
 import BatchFolderDoor from './components/pricing/BatchFolderDoor'
 import LargeFileDoor from './components/pricing/LargeFileDoor'
-import { jobsEnabled } from './lib/honey/jobs-client'
-import { fetchSharedFrag, fragParam, isIfcName, largeOfferDecision } from './lib/honey/large-frag'
+import { fetchSharedFrag, fragParam, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
 import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
 import { PerfMonitor, type StruggleReport } from './lib/perf/perf-monitor'
 import { noticeAllowed, readNoticeOptOut, PERF_NOTICE_GRACE_MS } from './lib/perf/perf-thresholds'
@@ -1947,7 +1946,7 @@ export default function App() {
       // conversion for the failed IFC, whatever its size.
       const failedFile = (() => { const s = getLoadManager().failedSource(job.id); return s?.type === 'file' ? s.file : null })()
       const largeDecision = failedFile
-        ? largeOfferDecision({ sizeBytes: failedFile.size, source: 'failure', jobsEnabled: jobsEnabled(), isIfc: isIfcName(failedFile.name) })
+        ? largeOfferDecision({ sizeBytes: failedFile.size, source: 'failure', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(failedFile.name) })
         : 'legacy'
       const realOffer = largeDecision === 'offer' || largeDecision === 'waitlist'
       if ((realOffer || sizeMb >= LARGE_FILE_FAKE_DOOR_MB) && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {

@@ -13,13 +13,15 @@ import {
   type LargeOfferSource, type LargeState,
 } from '../../lib/honey/large-frag'
 import { JobResultPanel, DELIVERABLES_PATH, SendQuota } from './JobResultPanel'
-import { ProReserveBlock } from '../account/ProReserve'
+import NotifyMeForm from '../pricing/NotifyMeForm'
+import { trackServerProcessingInterest } from '../../lib/analytics'
 
 const btn = 'h-7 px-2.5 rounded-md border text-[11px] font-medium inline-flex items-center'
 
 export default function LargeFragOffer({ file, source }: { file: File; source: LargeOfferSource }) {
   const { t, i18n } = useTranslation('honey-jobs')
   const getToken = useCloudAccountStore((s) => s.getToken)
+  const email = useCloudAccountStore((s) => (s.status === 'signed-in' ? s.email : null))
   const [state, setState] = useState<LargeState>(LARGE_IDLE)
   const [result, setResult] = useState<JobResult | null>(null)
   const sentAt = useRef(0)
@@ -67,8 +69,14 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
   if (decision === 'waitlist') {
     return (
       <div data-testid="large-frag-offer" data-state="waitlist" className="flex flex-col gap-2 text-[12px] text-[var(--text-dim)]">
-        <p>{t('large.overLimit', { size: sizeMb })}</p>
-        <ProReserveBlock surface="honey" />
+        <p>{t('large.overLimit', { name: file.name, size: sizeMb })}</p>
+        <NotifyMeForm
+          source={`large_file:${sizeMb}`}
+          label={t('large.waitlistLabel')}
+          initialEmail={email}
+          text={{ submit: t('large.waitlistSubmit'), thanks: t('large.waitlistThanks'), error: t('large.waitlistError') }}
+          onDone={() => trackServerProcessingInterest({ file_size_mb: sizeMb, source, step: 'email_left' })}
+        />
       </div>
     )
   }
@@ -77,7 +85,7 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
     <div data-testid="large-frag-offer" data-state={state.phase} className="flex flex-col gap-2 text-[12px] text-[var(--text-dim)]">
       {state.phase === 'idle' && (
         <>
-          <p>{t('large.offer')}</p>
+          <p>{t('large.offer', { name: file.name, size: sizeMb })}</p>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void send()} className={`${btn} border-[var(--accent)] text-[var(--accent)]`}>{t('large.convert')}</button>
             <SendQuota kind="large_frag" />

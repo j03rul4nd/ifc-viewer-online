@@ -55,7 +55,7 @@
     "expired": "Expirado"
   },
   "large": {
-    "offer": "Demasiado grande para este dispositivo? Inicie sessão e convertemos no nosso servidor. Recebe um e-mail quando estiver pronto.",
+    "offer": "«{{name}}» ({{size}} MB) pode ser demasiado grande para este dispositivo. Inicie sessão e convertemos no nosso servidor (ficheiros até 150 MB). Recebe um e-mail quando estiver pronto.",
     "convert": "Converter por mim",
     "uploading": "A enviar…",
     "queued": "Na fila.",
@@ -64,8 +64,12 @@
     "ready": "Pronto.",
     "open": "Abrir",
     "failed": "A conversão falhou. Tente mais tarde ou contacte-nos.",
-    "overLimit": "Este ficheiro tem {{size}} MB. A conversão gratuita aceita até 150 MB; junte-se à lista de espera Pro para ficheiros maiores.",
+    "overLimit": "«{{name}}» tem {{size}} MB. A conversão no servidor aceita ficheiros até 150 MB. Deixe o seu e-mail e avisamos quando suportarmos ficheiros maiores.",
     "opening": "A abrir o modelo convertido…",
-    "openFailed": "Não foi possível abrir o modelo convertido. A ligação pode ter expirado."
+    "openFailed": "Não foi possível abrir o modelo convertido. A ligação pode ter expirado.",
+    "waitlistLabel": "O seu e-mail",
+    "waitlistSubmit": "Avisar-me",
+    "waitlistThanks": "Obrigado, vamos escrever-lhe.",
+    "waitlistError": "Não foi possível guardar. Tente novamente."
   }
 }

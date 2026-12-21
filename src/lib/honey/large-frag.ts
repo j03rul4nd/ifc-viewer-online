@@ -14,9 +14,34 @@ export const LARGE_FREE_MAX_MB = 150
 /** Poll cadence while the tab is visible. */
 export const LARGE_POLL_MS = 15_000
 
+// ---- dark-launch gate ---------------------------------------------------------
+// Production builds set VITE_JOBS_URL (honey jobs), so that alone must NOT turn
+// this on: the conversion runs on a shared home server (1 job, <=150 MB). On only
+// when the build sets VITE_FEATURE_LARGE_CONVERT=true|1, or the team opens any
+// page with `?preview=convert` (kept for the tab; `?preview=off` clears it).
+const CONVERT_KEY = 'ifc:preview-convert'
+
+export function largeConvertEnabled(
+  search: string = typeof location !== 'undefined' ? location.search : '',
+  env: { flag?: string; jobs?: boolean } = {},
+): boolean {
+  const jobs = env.jobs ?? jobsBaseUrl() !== null
+  if (!jobs) return false
+  const flag = env.flag ?? (import.meta.env.VITE_FEATURE_LARGE_CONVERT as string | undefined)
+  if (flag === 'true' || flag === '1') return true
+  const param = new URLSearchParams(search).get('preview')
+  try {
+    if (param === 'convert') sessionStorage.setItem(CONVERT_KEY, '1')
+    else if (param === 'off') sessionStorage.removeItem(CONVERT_KEY)
+    return sessionStorage.getItem(CONVERT_KEY) === '1'
+  } catch {
+    return param === 'convert'
+  }
+}
+
 export type LargeOfferSource = 'precheck' | 'failure'
 /**
- * - `legacy`: VITE_JOBS_URL unset → keep the old email/fake door.
+ * - `legacy`: conversion not enabled (see largeConvertEnabled) → keep the old email/fake door.
  * - `none`: nothing to offer.
  * - `offer`: convert on the server.
  * - `waitlist`: over the free cap → Pro waitlist.
