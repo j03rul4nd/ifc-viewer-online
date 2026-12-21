@@ -137,8 +137,8 @@ const en: PricingCopy = {
     },
     "storage": {
       "label": "Kept online, in the EU",
-      "pro": "5 GB of deliverables; 20 GB for your projects · coming",
-      "project": "100 GB · coming"
+      "pro": "Your deliverables; 20 GB for your projects · coming",
+      "project": "50 GB · coming"
     },
     "checks": {
       "label": "Heavy files opened for you",
@@ -345,8 +345,8 @@ const es: PricingCopy = {
     },
     "storage": {
       "label": "Guardado en línea, en la UE",
-      "pro": "5 GB de entregables; 20 GB para tus proyectos · próximamente",
-      "project": "100 GB · próximamente"
+      "pro": "Tus entregables; 20 GB para tus proyectos · próximamente",
+      "project": "50 GB · próximamente"
     },
     "checks": {
       "label": "Archivos pesados abiertos por ti",
@@ -553,8 +553,8 @@ const de: PricingCopy = {
     },
     "storage": {
       "label": "Online gespeichert, in der EU",
-      "pro": "5 GB Liefergegenstände; 20 GB für Ihre Projekte · demnächst",
-      "project": "100 GB · demnächst"
+      "pro": "Ihre Liefergegenstände; 20 GB für Ihre Projekte · demnächst",
+      "project": "50 GB · demnächst"
     },
     "checks": {
       "label": "Schwere Dateien, für Sie geöffnet",
@@ -761,8 +761,8 @@ const fr: PricingCopy = {
     },
     "storage": {
       "label": "Conservé en ligne, dans l’UE",
-      "pro": "5 Go de livrables ; 20 Go pour vos projets · bientôt",
-      "project": "100 Go · bientôt"
+      "pro": "Vos livrables ; 20 Go pour vos projets · bientôt",
+      "project": "50 Go · bientôt"
     },
     "checks": {
       "label": "Fichiers lourds ouverts pour vous",
@@ -969,8 +969,8 @@ const pt: PricingCopy = {
     },
     "storage": {
       "label": "Guardado online, na UE",
-      "pro": "5 GB de entregáveis; 20 GB para os seus projetos · em breve",
-      "project": "100 GB · em breve"
+      "pro": "Os seus entregáveis; 20 GB para os seus projetos · em breve",
+      "project": "50 GB · em breve"
     },
     "checks": {
       "label": "Arquivos pesados abertos por você",
@@ -1177,8 +1177,8 @@ const it: PricingCopy = {
     },
     "storage": {
       "label": "Conservato online, nell’UE",
-      "pro": "5 GB di consegne; 20 GB per i tuoi progetti · in arrivo",
-      "project": "100 GB · in arrivo"
+      "pro": "Le tue consegne; 20 GB per i tuoi progetti · in arrivo",
+      "project": "50 GB · in arrivo"
     },
     "checks": {
       "label": "File pesanti aperti per te",
@@ -1385,8 +1385,8 @@ const ca: PricingCopy = {
     },
     "storage": {
       "label": "Desat en línia, a la UE",
-      "pro": "5 GB de lliurables; 20 GB per als teus projectes · aviat",
-      "project": "100 GB · aviat"
+      "pro": "Els teus lliurables; 20 GB per als teus projectes · aviat",
+      "project": "50 GB · aviat"
     },
     "checks": {
       "label": "Fitxers pesants oberts per tu",
@@ -1593,8 +1593,8 @@ const zh: PricingCopy = {
     },
     "storage": {
       "label": "在线保存于欧盟",
-      "pro": "5 GB 交付文件；项目 20 GB · 即将推出",
-      "project": "100 GB · 即将推出"
+      "pro": "您的交付文件；项目 20 GB · 即将推出",
+      "project": "50 GB · 即将推出"
     },
     "checks": {
       "label": "为您打开大文件",
@@ -1801,8 +1801,8 @@ const ja: PricingCopy = {
     },
     "storage": {
       "label": "EU 内でオンライン保管",
-      "pro": "納品物 5 GB；プロジェクト用 20 GB · 近日公開",
-      "project": "100 GB · 近日公開"
+      "pro": "納品物；プロジェクト用 20 GB · 近日公開",
+      "project": "50 GB · 近日公開"
     },
     "checks": {
       "label": "重いファイルを代わりに開く",
@@ -2009,8 +2009,8 @@ const th: PricingCopy = {
     },
     "storage": {
       "label": "เก็บออนไลน์ใน EU",
-      "pro": "ไฟล์ส่งมอบ 5 GB; 20 GB สำหรับโครงการของคุณ · เร็ว ๆ นี้",
-      "project": "100 GB · เร็ว ๆ นี้"
+      "pro": "ไฟล์ส่งมอบของคุณ; 20 GB สำหรับโครงการของคุณ · เร็ว ๆ นี้",
+      "project": "50 GB · เร็ว ๆ นี้"
     },
     "checks": {
       "label": "ไฟล์ใหญ่ที่เราเปิดให้",
