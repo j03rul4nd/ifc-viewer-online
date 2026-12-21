@@ -25,7 +25,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     seoDescription: "Número, longitud y peso por perfil de cualquier IFC de acero, en el navegador. De dónde sale cada dato y qué hacer cuando falta el peso.",
     excerpt: "Un fabricante recibe un IFC y necesita el tonelaje por perfil antes de presupuestar. Dónde se esconde el peso en las exportaciones de Tekla, Revit y Advance Steel, qué hacer cuando falta y cómo sacar la lista en un minuto sin instalar nada.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Herramientas y comparativas",
     categorySlug: "tools",
@@ -137,7 +137,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "ol",
         items: [
           "Abre el IFC en el visor. Se queda en tu ordenador.",
-          "Abre el panel Medición de acero. Lee todas las vigas, pilares, miembros y chapas.",
+          "Abre el menú Herramientas, elige Medición de acero y pulsa Calcular. Lee todas las vigas, pilares, miembros y chapas.",
           "Lee la tabla: una fila por perfil con el número, la longitud total y el peso total.",
           "Haz clic en una fila para aislar esas piezas en 3D y comprobar que son lo que crees.",
           "Exporta CSV o Excel. El archivo de Excel también lista cada pieza con su GlobalId y el origen de cada número.",
@@ -186,10 +186,10 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     slug: "excel-to-ids-ifc-requirements",
     title: "Escribe los requisitos IFC en Excel y conviértelos en IDS",
     seoTitle: "Excel a IDS: requisitos IFC en una hoja de cálculo",
-    seoDescription: "Rellena una fila por requisito en una plantilla Excel gratis, impórtala y obtén un archivo IDS y un enlace de requisitos para tus proveedores.",
+    seoDescription: "Rellena una fila por requisito en una plantilla Excel gratis, impórtala y obtén requisitos IDS y un enlace que tus proveedores pueden comprobar.",
     excerpt: "Los requisitos de información viven en hojas de cálculo, y los archivos IDS son XML que casi nadie escribe a mano. Una plantilla gratuita con un requisito por fila, cómo se corresponde cada columna con IDS y cómo comprueban los proveedores sus modelos.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Entrega e ISO 19650",
     categorySlug: "delivery",
@@ -229,19 +229,19 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     faqs: [
       {
         q: "¿La plantilla de Excel es gratis?",
-        a: "Sí. Descárgala, rellénala, impórtala y exporta el IDS, todo en tu navegador y gratis.",
+        a: "Sí. Descárgala, rellénala, impórtala y ejecútala como comprobación IDS, todo en tu navegador y gratis.",
       },
       {
         q: "¿Cubre todo IDS?",
-        a: "Cubre los casos habituales: un elemento debe existir, llevar un conjunto de propiedades o una propiedad, tener un valor, un número dentro de un rango, uno de una lista, un patrón o una clasificación. Para algo más específico, edita después el IDS.",
+        a: "Cubre los casos habituales: un elemento debe existir, llevar un conjunto de propiedades o una propiedad, tener un valor, un número dentro de un rango, uno de una lista, un patrón o una clasificación. Para algo más específico, escríbelo en el editor IDS de la página Control de entregas, que también descarga el archivo .ids.",
       },
       {
         q: "¿Puedo importar un IDS de vuelta a Excel?",
-        a: "Puedes importar un archivo .ids como perfil y volver a exportar el perfil a Excel, de modo que la hoja de cálculo siga siendo el lugar donde la gente lo edita.",
+        a: "Sí. Importa un archivo .ids como perfil y exporta el perfil a Excel con el botón XLSX, de modo que la hoja de cálculo siga siendo el lugar donde la gente lo edita.",
       },
       {
         q: "¿Qué es de pago?",
-        a: "Que los proveedores entreguen a través del enlace de requisitos, con un recibo y una decisión para cada archivo, forma parte del plan Recepción, en versión preliminar.",
+        a: "Recibir los archivos de cada proveedor frente a los requisitos, con un recibo y una decisión para cada archivo, forma parte del plan Proyecto. Está construido; los planes de pago aún no admiten pagos.",
       },
     ],
     content: [
@@ -249,7 +249,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "callout",
         variant: "info",
         title: "Gratis hoy",
-        text: "La plantilla de Excel, la importación, la exportación a IDS y el enlace de requisitos son gratuitos y funcionan en tu navegador. Solo el espacio de entrega del final de este artículo está en versión preliminar.",
+        text: "La plantilla de Excel, la importación, la exportación a IDS y el enlace de requisitos son gratuitos y funcionan en tu navegador. Solo la recepción de entregas, al final de este artículo, pertenece a un plan de pago.",
       },
       {
         type: "p",
@@ -263,7 +263,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "takeaways",
         items: [
           "Un requisito por fila, nueve columnas, desplegables para la regla y la severidad.",
-          "Importa la hoja y las filas se convierten en un perfil de requisitos y, después, en un archivo IDS.",
+          "Importa la hoja y las filas se convierten en un perfil de requisitos que se ejecuta como comprobación IDS.",
           "Las filas que no pueden convertirse en regla aparecen en una lista con el motivo, no se descartan en silencio.",
           "El mismo perfil se convierte en un enlace que tus proveedores abren para comprobar su modelo antes de enviarlo.",
         ],
@@ -298,11 +298,11 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "En el visor, abre el panel IDS y ve a los perfiles de requisitos.",
-          "Descarga la plantilla de Excel y rellena una fila por requisito.",
-          "Importa el .xlsx. Cada fila se convierte en una regla; las filas que no pueden (una clase desconocida, una regla numérica sin número) aparecen en una lista con el motivo.",
-          "Ejecuta el perfil sobre un modelo para ver que falla donde esperas.",
-          "Exporta el archivo IDS para cualquier herramienta que lea IDS, o sigue editando en Excel e importa de nuevo.",
+          "En el visor, abre Comprobación IDS y haz clic en «Perfiles de validación EIR / BIM…».",
+          "Haz clic en Plantilla Excel para descargarla y rellena una fila por requisito.",
+          "Haz clic en Importar y elige el .xlsx. Cada fila se convierte en una regla; las filas que no pueden (una clase desconocida, una regla numérica sin número) aparecen en una lista con el motivo.",
+          "Pulsa Usar y ejecutar: el perfil se ejecuta como comprobación IDS sobre el modelo abierto, y ves que falla donde esperas.",
+          "Sigue editando en Excel e importa de nuevo, o exporta el perfil otra vez a Excel con el botón XLSX.",
         ],
       },
       {
@@ -322,7 +322,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "El enlace de requisitos comprueba un modelo, pero no lo recibe. Recibir los archivos de cada proveedor frente a esos requisitos, con un recibo por cada entrega, una decisión de vuelta y un registro que puedas enseñar meses después, es el plan Recepción. Está construido y probado con archivos IFC reales, y en versión preliminar. ",
+          "El enlace de requisitos comprueba un modelo, pero no lo recibe. Recibir los archivos de cada proveedor frente a esos requisitos, con un recibo por cada entrega, una decisión de vuelta y un registro que puedas enseñar meses después, forma parte del plan Proyecto. La bandeja de entregas y aceptar o rechazar con un motivo están construidos; los planes de pago aún no admiten pagos. ",
           { text: "Cómo funciona un piloto de recepción", to: "ifc-reception-pilot-step-by-step" },
           " lo muestra paso a paso; para probarlo en un proyecto, ",
           { text: "habla con nosotros", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -341,7 +341,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     seoDescription: "Sitúa el IFC en el mapa y obtén pendiente, desmonte y terraplén, zonas inundables oficiales y el sol con el horizonte real, cada dato con su fuente.",
     excerpt: "Antes de una reunión de diseño alguien pregunta qué pendiente tiene la parcela, si se inunda y cuánto sol recibe la cubierta. Un informe del emplazamiento construido con la ubicación del propio modelo, en el que cada número indica en qué fuente y método se apoya.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Herramientas y comparativas",
     categorySlug: "tools",
@@ -414,10 +414,10 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Abre el IFC y cambia al mapa 3D. Si el archivo está georreferenciado, se coloca en su sitio; si no, fija la ubicación a mano.",
-          "Abre el informe del emplazamiento y, si quieres, fija la cota de la plataforma (vacío significa que desmonte y terraplén se compensan) y una línea de perfil.",
-          "Genera el informe. Lee la elevación alrededor de la huella, los servicios de inundación y la trayectoria solar de ese lugar.",
-          "Exporta PDF, JSON o CSV.",
+          "Abre el IFC y haz clic en Mapa en la barra de herramientas. Si el archivo está georreferenciado, se coloca en su sitio; si no, colócalo en la pestaña Ubicación.",
+          "Ve a la pestaña Terreno y, en Informe de parcela, fija si quieres la cota de la plataforma (vacío significa que desmonte y terraplén se compensan) y una línea de perfil por rumbo y longitud.",
+          "Pulsa Generar informe de parcela. Lee la elevación alrededor de la huella, los servicios de inundación y la trayectoria solar de ese lugar.",
+          "Exporta PDF, JSON o CSV. El informe también se guarda con el proyecto en este dispositivo.",
         ],
       },
       {
@@ -501,7 +501,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     seoDescription: "Ancla cada repaso a un elemento del IFC, añade fotos, filtra por gremio y exporta a PDF o CSV. Gratis, en el navegador, sin subir nada.",
     excerpt: "Las listas de repasos viven en hojas de cálculo y carpetas de fotos, y una semana después nadie encuentra la puerta en cuestión. Una lista de repasos gratuita en la que cada ítem apunta al elemento del IFC, con fotos, filtros y salida a PDF y CSV.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Herramientas y comparativas",
     categorySlug: "tools",
@@ -541,7 +541,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Puede todo mi equipo compartir una lista?",
-        a: "Hoy no: cada dispositivo guarda la suya. Una lista compartida por el equipo, con responsables y fechas límite, está prevista para los planes de pago.",
+        a: "Hoy no: cada dispositivo guarda su propia lista, con responsables y fechas límite. Una lista compartida por todo el equipo, que avise al subcontratista cuando se le asigna una incidencia, está prevista para el plan Proyecto.",
       },
       {
         q: "¿Funciona en un móvil?",
@@ -557,8 +557,8 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "takeaways",
         items: [
           "Cada repaso apunta a un elemento del modelo: su GlobalId, su planta, su tipo.",
-          "Fotos, un gremio, un estado y una nota por repaso.",
-          "Filtra por estado, gremio o planta; exporta PDF para la reunión y CSV para la hoja de cálculo.",
+          "Fotos, gremio, prioridad, responsable, fecha límite y estado por repaso.",
+          "Filtra por estado, gremio, unidad o vencidos; exporta PDF para la reunión y CSV para la hoja de cálculo.",
           "Funciona en el navegador, también en un móvil, y no se sube nada.",
         ],
       },
@@ -569,8 +569,8 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         items: [
           "Abre el IFC en el visor, en un portátil o en un móvil.",
           "Ve a la pestaña Obra y abre Repasos.",
-          "Selecciona el elemento en 3D (la puerta, el conducto, el muro) y crea el repaso. Conserva el GlobalId del elemento.",
-          "Añade fotos, el gremio y una nota.",
+          "Selecciona el elemento en 3D (la puerta, el conducto, el muro) haz clic en Nueva incidencia y después en Vincular elemento seleccionado. El repaso conserva el GlobalId del elemento.",
+          "Añade un título, fotos, el gremio, la prioridad, el responsable y la fecha límite.",
           "Cuando esté resuelto, cambia el estado. Al hacer clic en un repaso vuelves al elemento.",
         ],
       },
@@ -594,7 +594,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Una lista en un navegador sirve a un jefe de obra. Una obra con cinco gremios necesita la misma lista en cada móvil, un responsable y una fecha límite por repaso, y avisar al subcontratista cuando se le asigna uno. Esa es la lista de incidencias compartida de los planes de pago, en versión preliminar, y su diseño se describe en ",
+          "Una lista en un navegador sirve a un jefe de obra. Una obra con cinco gremios necesita la misma lista en cada móvil, y avisar al subcontratista cuando se le asigna un repaso. Esa es la lista de incidencias de equipo prevista para el plan Proyecto, aún no abierta, y su diseño se describe en ",
           { text: "incidencias BCF compartidas para equipos pequeños", to: "shared-bcf-issues-small-teams" },
           ". Si gestionas repasos en un proyecto y quieres la versión compartida, deja tu correo abajo.",
         ],

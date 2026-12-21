@@ -21,6 +21,7 @@ import type { BlogPost } from './blog-posts'
 
 const SITE = 'https://www.ifcvieweronline.eu'
 const DATE = '2026-12-09'
+const MODIFIED = '2026-12-21'
 
 const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned paid plans, which are not open yet.' }
 const BSI_QTO = { id: 'bsi-qto-beam', title: 'Qto_BeamBaseQuantities', source: 'buildingSMART International, IFC 4.3 documentation', year: '2024', url: 'https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/Qto_BeamBaseQuantities.htm', note: 'Base quantities of a beam, including Length, NetVolume and NetWeight.' }
@@ -36,7 +37,7 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
     seoDescription: 'Count, length and weight per profile from any steel IFC, in the browser. Where each number comes from, and what to do when the weight is missing.',
     excerpt: 'A fabricator gets an IFC and needs the tonnage by profile before quoting. Where the weight hides in Tekla, Revit and Advance Steel exports, what to do when it is missing, and how to get the list in a minute without installing anything.',
     date: DATE,
-    dateModified: DATE,
+    dateModified: MODIFIED,
     author: 'IFC Viewer Online',
     category: 'Tools',
     categorySlug: 'tools',
@@ -78,7 +79,7 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
         type: 'ol',
         items: [
           'Open the IFC in the viewer. It stays on your computer.',
-          'Open the Steel takeoff panel. It reads every beam, column, member and plate.',
+          'Open the Tools menu, choose Steel takeoff and press Calculate. It reads every beam, column, member and plate.',
           'Read the table: one row per profile with the count, total length and total weight.',
           'Click a row to isolate those parts in 3D and check that they are what you think.',
           'Export CSV or Excel. The Excel file also lists every part with its GlobalId and the source of each number.',
@@ -107,10 +108,10 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
     slug: 'excel-to-ids-ifc-requirements',
     title: 'Write IFC Requirements in Excel and Turn Them into IDS',
     seoTitle: 'Excel to IDS: Write IFC Requirements in a Spreadsheet',
-    seoDescription: 'Fill one row per requirement in a free Excel template, import it, and get an IDS file and a requirements link your suppliers can check against.',
+    seoDescription: 'Fill one row per requirement in a free Excel template, import it, and get IDS requirements and a link your suppliers can check against.',
     excerpt: 'Information requirements live in spreadsheets, and IDS files are XML that few people write by hand. A free template with one requirement per row, how each column maps to IDS, and how suppliers check their models against it.',
     date: DATE,
-    dateModified: DATE,
+    dateModified: MODIFIED,
     author: 'IFC Viewer Online',
     category: 'Delivery & ISO 19650',
     categorySlug: 'delivery',
@@ -118,19 +119,19 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
     keywords: ['Excel to IDS', 'IDS from Excel', 'IFC requirements Excel template', 'information requirements spreadsheet BIM', 'create IDS file', 'EIR Excel template'],
     references: [BSI_IDS, PRICING],
     faqs: [
-      { q: 'Is the Excel template free?', a: 'Yes. Download it, fill it, import it and export the IDS, all in your browser and for free.' },
-      { q: 'Does it cover all of IDS?', a: 'It covers the common cases: an element must exist, carry a property set or a property, have a value, a number in a range, one of a list, a pattern or a classification. For anything more specific, edit the IDS afterwards.' },
-      { q: 'Can I import an IDS back into Excel?', a: 'You can import an .ids file as a profile and export the profile to Excel again, so the spreadsheet stays the place where people edit it.' },
-      { q: 'What is paid?', a: 'Having suppliers deliver through the requirements link, with a receipt and a decision for every file, is part of the Reception plan, in preview.' },
+      { q: 'Is the Excel template free?', a: 'Yes. Download it, fill it, import it and run it as an IDS check, all in your browser and for free.' },
+      { q: 'Does it cover all of IDS?', a: 'It covers the common cases: an element must exist, carry a property set or a property, have a value, a number in a range, one of a list, a pattern or a classification. For anything more specific, write it in the IDS editor of the delivery control page, which also downloads the .ids file.' },
+      { q: 'Can I import an IDS back into Excel?', a: 'Yes. Import an .ids file as a profile and export the profile to Excel with the XLSX button, so the spreadsheet stays the place where people edit it.' },
+      { q: 'What is paid?', a: 'Receiving every supplier\'s files against the requirements, with a receipt and a decision for every file, is part of the Project plan. It is built; paid plans are not open for payment yet.' },
     ],
     content: [
-      { type: 'callout', variant: 'info', title: 'Free today', text: 'The Excel template, the import, the IDS export and the requirements link are free and run in your browser. Only the delivery workspace at the end of this post is in preview.' },
+      { type: 'callout', variant: 'info', title: 'Free today', text: 'The Excel template, the import, the IDS export and the requirements link are free and run in your browser. Only receiving deliveries, at the end of this post, belongs to a paid plan.' },
       { type: 'p', text: ['Ask a BIM manager where the project requirements are and you will be sent a spreadsheet. IDS, the buildingSMART standard for requirements a computer can check, is XML. ', { cite: 'bsi-ids' }, ' Few people want to write XML, and nobody wants to keep the spreadsheet and the XML in step by hand.'] },
       {
         type: 'takeaways',
         items: [
           'One requirement per row, nine columns, drop-downs for the rule and the severity.',
-          'Import the sheet and the rows become a requirements profile, then an IDS file.',
+          'Import the sheet and the rows become a requirements profile that runs as an IDS check.',
           'Rows that cannot become a rule are listed with the reason, not silently dropped.',
           'The same profile becomes a link your suppliers open to check their model before sending it.',
         ],
@@ -157,18 +158,18 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
       {
         type: 'ol',
         items: [
-          'In the viewer, open the IDS panel and go to the requirements profiles.',
-          'Download the Excel template and fill one row per requirement.',
-          'Import the .xlsx. Each row becomes a rule; rows that cannot (an unknown class, a numeric rule without a number) are listed with the reason.',
-          'Run the profile on a model to see it fail where you expect.',
-          'Export the IDS file for any tool that reads IDS, or keep editing in Excel and import again.',
+          'In the viewer, open IDS check and click "EIR / BIM Validation profiles…".',
+          'Click Excel template to download it, and fill one row per requirement.',
+          'Click Import and choose the .xlsx. Each row becomes a rule; rows that cannot (an unknown class, a numeric rule without a number) are listed with the reason.',
+          'Press Use & run: the profile runs as an IDS check on the open model, so you see it fail where you expect.',
+          'Keep editing in Excel and import again, or export the profile back to Excel with the XLSX button.',
         ],
       },
       { type: 'p', text: ['If IDS itself is new to you, start with ', { text: 'the IDS guide', to: 'ids-information-delivery-specification-guide' }, '.'] },
       { type: 'h2', text: 'Send the requirements, not the spreadsheet' },
       { type: 'p', text: 'A spreadsheet in an appendix gets read once. From the same profile the viewer makes a requirements link: the supplier opens it, drops their IFC and sees, in their own browser, which rows their model fails, before they send anything. That link is free.' },
       { type: 'h2', text: 'Where the paid plan comes in' },
-      { type: 'p', text: ['The requirements link checks a model. It does not receive it. Receiving every supplier\'s files against those requirements, with a receipt for each delivery, a decision sent back and a log you can show months later, is the Reception plan. It is built and tested with real IFC files, and in preview. ', { text: 'How a reception pilot runs', to: 'ifc-reception-pilot-step-by-step' }, ' shows it step by step; to try it on a project, ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '.'] },
+      { type: 'p', text: ['The requirements link checks a model. It does not receive it. Receiving every supplier\'s files against those requirements, with a receipt for each delivery, a decision sent back and a log you can show months later, is part of the Project plan. The delivery inbox and accept or reject with a reason are built; paid plans are not open for payment yet. ', { text: 'How a reception pilot runs', to: 'ifc-reception-pilot-step-by-step' }, ' shows it step by step; to try it on a project, ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '.'] },
       { type: 'related', to: 'ids-information-delivery-specification-guide' },
     ],
   },
@@ -181,7 +182,7 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
     seoDescription: 'Place the IFC on the map and get slope, cut and fill, official flood zones and the sun with the real horizon, each number with its source.',
     excerpt: 'Before a design meeting someone asks how steep the plot is, whether it floods and how much sun the roof gets. A site report built from the model\'s own location, where every number says which source and method it rests on.',
     date: DATE,
-    dateModified: DATE,
+    dateModified: MODIFIED,
     author: 'IFC Viewer Online',
     category: 'Tools',
     categorySlug: 'tools',
@@ -209,10 +210,10 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
       {
         type: 'ol',
         items: [
-          'Open the IFC and switch to the 3D map. If the file is georeferenced it lands in place; if not, set the location by hand.',
-          'Open the site report and, if you want, set the platform level (empty means cut equals fill) and a profile line.',
-          'Build the report. It reads the elevation around the footprint, the flood services and the sun path for that place.',
-          'Export PDF, JSON or CSV.',
+          'Open the IFC and click Map in the toolbar. If the file is georeferenced it lands in place; if not, place it in the Placement tab.',
+          'Go to the Terrain tab and, under Site report, set the platform level if you want (empty means cut equals fill) and a profile line by bearing and length.',
+          'Press Build site report. It reads the elevation around the footprint, the flood services and the sun path for that place.',
+          'Export PDF, JSON or CSV. The report is also kept with the project on this device.',
         ],
       },
       { type: 'p', text: ['Georeferencing is what makes the rest work; if your model is in the wrong place, read ', { text: 'IFC coordinates and georeferencing', to: 'ifc-coordinates-georeferencing' }, ' first.'] },
@@ -247,7 +248,7 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
     seoDescription: 'Pin each snag to an element of the IFC, add photos, filter by trade and export PDF or CSV. Free, in the browser, nothing uploaded.',
     excerpt: 'Snag lists live in spreadsheets and photo folders, and nobody can find the door in question a week later. A free snag list where each item points at the element in the IFC, with photos, filters, and PDF and CSV out.',
     date: DATE,
-    dateModified: DATE,
+    dateModified: MODIFIED,
     author: 'IFC Viewer Online',
     category: 'Tools',
     categorySlug: 'tools',
@@ -257,7 +258,7 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
     faqs: [
       { q: 'Is it free?', a: 'Yes. The snag list, photos, filters and the PDF and CSV export are free and run in your browser.' },
       { q: 'Where are the snags stored?', a: 'In the browser of the device you used, with the project. Nothing is uploaded. Export the CSV or PDF to share it or keep a copy.' },
-      { q: 'Can my whole team share one list?', a: 'Not today: each device keeps its own. A list shared by the team, with owners and due dates, is planned for the paid plans.' },
+      { q: 'Can my whole team share one list?', a: 'Not today: each device keeps its own list, with assignees and due dates. A list shared by the whole team, which tells the subcontractor when a snag is assigned, is planned for the Project plan.' },
       { q: 'Does it work on a phone?', a: 'Yes. The Site tab is the same on a phone, and photos can be taken with the camera.' },
     ],
     content: [
@@ -266,8 +267,8 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
         type: 'takeaways',
         items: [
           'Each snag points at an element of the model: its GlobalId, its storey, its type.',
-          'Photos, a trade, a status and a note per snag.',
-          'Filter by status, trade or storey; export PDF for the meeting and CSV for the spreadsheet.',
+          'Photos, trade, priority, assignee, due date and status per snag.',
+          'Filter by status, trade, unit or overdue; export PDF for the meeting and CSV for the spreadsheet.',
           'It runs in the browser, on a phone too, and nothing is uploaded.',
         ],
       },
@@ -278,8 +279,8 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
         items: [
           'Open the IFC in the viewer, on a laptop or a phone.',
           'Go to the Site tab and open Snags.',
-          'Select the element in 3D (the door, the duct, the wall) and create the snag. It keeps the element\'s GlobalId.',
-          'Add photos, the trade and a note.',
+          'Select the element in 3D (the door, the duct, the wall), click New snag and then Attach selected element. The snag keeps the element\'s GlobalId.',
+          'Add a title, photos, the trade, priority, assignee and due date.',
           'When it is fixed, change the status. Clicking a snag takes you back to the element.',
         ],
       },
@@ -287,7 +288,7 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
       { type: 'h2', text: 'The rest of the Site tab' },
       { type: 'p', text: 'Snags sit next to four other tools that share the same project: units (flats or rooms and their status), progress per element, inspections, and a daily site report that pulls in the snags and progress of that day. All of them stay in the browser and export PDF and CSV.' },
       { type: 'h2', text: 'Where a paid plan comes in' },
-      { type: 'p', text: ['A list in one browser works for one site manager. A site with five trades needs the same list on every phone, an owner and a due date per snag, and the subcontractor told when one is assigned to them. That is the shared issue list of the paid plans, in preview, and its design is described in ', { text: 'shared BCF issues for small teams', to: 'shared-bcf-issues-small-teams' }, '. If you run snagging on a project and want the shared version, leave your email below.'] },
+      { type: 'p', text: ['A list in one browser works for one site manager. A site with five trades needs the same list on every phone, and the subcontractor told when a snag is assigned to them. That is the team issue list planned for the Project plan, not open yet, and its design is described in ', { text: 'shared BCF issues for small teams', to: 'shared-bcf-issues-small-teams' }, '. If you run snagging on a project and want the shared version, leave your email below.'] },
       { type: 'related', to: 'shared-bcf-issues-small-teams' },
     ],
   },

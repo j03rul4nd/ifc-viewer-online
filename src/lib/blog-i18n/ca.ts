@@ -23,7 +23,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     seoDescription: "Nombre, longitud i pes per perfil de qualsevol IFC d'acer, al navegador. D'on surt cada dada i què fer quan falta el pes.",
     excerpt: "Un fabricant rep un IFC i necessita el tonnatge per perfil abans de pressupostar. On s'amaga el pes a les exportacions de Tekla, Revit i Advance Steel, què fer quan falta i com treure la llista en un minut sense instal·lar res.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Eines i comparatives",
     categorySlug: "tools",
@@ -135,7 +135,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "ol",
         items: [
           "Obre l'IFC al visor. Es queda al teu ordinador.",
-          "Obre el tauler Amidament d'acer. Llegeix totes les bigues, pilars, membres i xapes.",
+          "Obre el menú Eines, tria Amidament d'acer i prem Calcular. Llegeix totes les bigues, pilars, membres i xapes.",
           "Llegeix la taula: una fila per perfil amb el nombre, la longitud total i el pes total.",
           "Fes clic en una fila per aïllar aquestes peces en 3D i comprovar que són el que creus.",
           "Exporta CSV o Excel. El fitxer d'Excel també llista cada peça amb el seu GlobalId i l'origen de cada número.",
@@ -184,10 +184,10 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     slug: "excel-to-ids-ifc-requirements",
     title: "Escriu els requisits IFC en Excel i converteix-los en IDS",
     seoTitle: "Excel a IDS: requisits IFC en un full de càlcul",
-    seoDescription: "Omple una fila per requisit en una plantilla Excel gratuïta, importa-la i obté un fitxer IDS i un enllaç de requisits per als teus proveïdors.",
+    seoDescription: "Omple una fila per requisit en una plantilla Excel gratuïta, importa-la i obté requisits IDS i un enllaç que els teus proveïdors poden comprovar.",
     excerpt: "Els requisits d'informació viuen en fulls de càlcul, i els fitxers IDS són XML que gairebé ningú no escriu a mà. Una plantilla gratuïta amb un requisit per fila, com es correspon cada columna amb IDS i com comproven els proveïdors els seus models.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Lliurament i ISO 19650",
     categorySlug: "delivery",
@@ -227,19 +227,19 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     faqs: [
       {
         q: "La plantilla d'Excel és gratuïta?",
-        a: "Sí. Baixa-la, omple-la, importa-la i exporta l'IDS, tot al teu navegador i gratis.",
+        a: "Sí. Baixa-la, omple-la, importa-la i executa-la com a comprovació IDS, tot al teu navegador i gratis.",
       },
       {
         q: "Cobreix tot l'IDS?",
-        a: "Cobreix els casos habituals: un element ha d'existir, portar un conjunt de propietats o una propietat, tenir un valor, un número dins d'un rang, un d'una llista, un patró o una classificació. Per a alguna cosa més específica, edita després l'IDS.",
+        a: "Cobreix els casos habituals: un element ha d'existir, portar un conjunt de propietats o una propietat, tenir un valor, un número dins d'un rang, un d'una llista, un patró o una classificació. Per a alguna cosa més específica, escriu-ho a l'editor IDS de la pàgina Control de lliuraments, que també baixa el fitxer .ids.",
       },
       {
         q: "Puc importar un IDS de tornada a Excel?",
-        a: "Pots importar un fitxer .ids com a perfil i tornar a exportar el perfil a Excel, de manera que el full de càlcul continuï sent el lloc on la gent l'edita.",
+        a: "Sí. Importa un fitxer .ids com a perfil i exporta el perfil a Excel amb el botó XLSX, de manera que el full de càlcul continuï sent el lloc on la gent l'edita.",
       },
       {
         q: "Què és de pagament?",
-        a: "Que els proveïdors lliurin a través de l'enllaç de requisits, amb un rebut i una decisió per a cada fitxer, forma part del pla Recepció, en versió preliminar.",
+        a: "Rebre els fitxers de cada proveïdor davant dels requisits, amb un rebut i una decisió per a cada fitxer, forma part del pla Projecte. Està construït; els plans de pagament encara no admeten pagaments.",
       },
     ],
     content: [
@@ -247,7 +247,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "callout",
         variant: "info",
         title: "Gratis avui",
-        text: "La plantilla d'Excel, la importació, l'exportació a IDS i l'enllaç de requisits són gratuïts i funcionen al teu navegador. Només l'espai de lliurament del final d'aquest article està en versió preliminar.",
+        text: "La plantilla d'Excel, la importació, l'exportació a IDS i l'enllaç de requisits són gratuïts i funcionen al teu navegador. Només la recepció de lliuraments, al final d'aquest article, pertany a un pla de pagament.",
       },
       {
         type: "p",
@@ -261,7 +261,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "takeaways",
         items: [
           "Un requisit per fila, nou columnes, desplegables per a la regla i la severitat.",
-          "Importa el full i les files es converteixen en un perfil de requisits i, després, en un fitxer IDS.",
+          "Importa el full i les files es converteixen en un perfil de requisits que s'executa com a comprovació IDS.",
           "Les files que no poden esdevenir una regla apareixen en una llista amb el motiu, no es descarten en silenci.",
           "El mateix perfil es converteix en un enllaç que els teus proveïdors obren per comprovar el seu model abans d'enviar-lo.",
         ],
@@ -296,11 +296,11 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Al visor, obre el tauler IDS i ves als perfils de requisits.",
-          "Baixa la plantilla d'Excel i omple una fila per requisit.",
-          "Importa l'.xlsx. Cada fila esdevé una regla; les files que no poden (una classe desconeguda, una regla numèrica sense número) apareixen en una llista amb el motiu.",
-          "Executa el perfil sobre un model per veure que falla on esperes.",
-          "Exporta el fitxer IDS per a qualsevol eina que llegeixi IDS, o continua editant en Excel i torna a importar.",
+          "Al visor, obre Comprovació IDS i fes clic a «Perfils de validació EIR / BIM…».",
+          "Fes clic a Plantilla Excel per baixar-la i omple una fila per requisit.",
+          "Fes clic a Importar i tria l'.xlsx. Cada fila esdevé una regla; les files que no poden (una classe desconeguda, una regla numèrica sense número) apareixen en una llista amb el motiu.",
+          "Prem Usa i executa: el perfil s'executa com a comprovació IDS sobre el model obert, i veus que falla on esperes.",
+          "Continua editant en Excel i torna a importar, o exporta el perfil de nou a Excel amb el botó XLSX.",
         ],
       },
       {
@@ -320,7 +320,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "L'enllaç de requisits comprova un model, però no el rep. Rebre els fitxers de cada proveïdor davant d'aquests requisits, amb un rebut per cada lliurament, una decisió de tornada i un registre que puguis ensenyar mesos després, és el pla Recepció. Està construït i provat amb fitxers IFC reals, i en versió preliminar. ",
+          "L'enllaç de requisits comprova un model, però no el rep. Rebre els fitxers de cada proveïdor davant d'aquests requisits, amb un rebut per cada lliurament, una decisió de tornada i un registre que puguis ensenyar mesos després, forma part del pla Projecte. La safata de lliuraments i acceptar o rebutjar amb un motiu estan construïts; els plans de pagament encara no admeten pagaments. ",
           { text: "Com funciona un pilot de recepció", to: "ifc-reception-pilot-step-by-step" },
           " ho mostra pas a pas; per provar-ho en un projecte, ",
           { text: "parla amb nosaltres", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -339,7 +339,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     seoDescription: "Situa l'IFC al mapa i obté pendent, desmunt i terraplè, zones inundables oficials i el sol amb l'horitzó real, cada dada amb la seva font.",
     excerpt: "Abans d'una reunió de disseny algú pregunta quina pendent té la parcel·la, si s'inunda i quant de sol rep la coberta. Un informe de l'emplaçament construït amb la ubicació del mateix model, en què cada número indica en quina font i quin mètode es basa.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Eines i comparatives",
     categorySlug: "tools",
@@ -412,10 +412,10 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Obre l'IFC i canvia al mapa 3D. Si el fitxer està georeferenciat, es col·loca al seu lloc; si no, fixa la ubicació a mà.",
-          "Obre l'informe de l'emplaçament i, si vols, fixa la cota de la plataforma (buit vol dir que desmunt i terraplè es compensen) i una línia de perfil.",
-          "Genera l'informe. Llegeix l'elevació al voltant de la petjada, els serveis d'inundació i la trajectòria solar d'aquell lloc.",
-          "Exporta PDF, JSON o CSV.",
+          "Obre l'IFC i fes clic a Mapa a la barra d'eines. Si el fitxer està georeferenciat, es col·loca al seu lloc; si no, col·loca'l a la pestanya Placement.",
+          "Ves a la pestanya Terrain i, a Informe de parcel·la, fixa si vols la cota de la plataforma (buit vol dir que desmunt i terraplè es compensen) i una línia de perfil per rumb i longitud.",
+          "Prem Genera l'informe de parcel·la. Llegeix l'elevació al voltant de la petjada, els serveis d'inundació i la trajectòria solar d'aquell lloc.",
+          "Exporta PDF, JSON o CSV. L'informe també es desa amb el projecte en aquest dispositiu.",
         ],
       },
       {
@@ -499,7 +499,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     seoDescription: "Ancora cada repàs a un element de l'IFC, afegeix fotos, filtra per gremi i exporta a PDF o CSV. Gratis, al navegador, sense pujar res.",
     excerpt: "Les llistes de repassos viuen en fulls de càlcul i carpetes de fotos, i una setmana després ningú no troba la porta en qüestió. Una llista de repassos gratuïta en què cada ítem apunta a l'element de l'IFC, amb fotos, filtres i sortida a PDF i CSV.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Eines i comparatives",
     categorySlug: "tools",
@@ -539,7 +539,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Pot tot el meu equip compartir una llista?",
-        a: "Avui no: cada dispositiu desa la seva. Una llista compartida per l'equip, amb responsables i dates límit, està prevista per als plans de pagament.",
+        a: "Avui no: cada dispositiu desa la seva pròpia llista, amb responsables i dates límit. Una llista compartida per tot l'equip, que avisi el subcontractista quan se li assigna una incidència, està prevista per al pla Projecte.",
       },
       {
         q: "Funciona en un mòbil?",
@@ -555,8 +555,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "takeaways",
         items: [
           "Cada repàs apunta a un element del model: el seu GlobalId, la seva planta, el seu tipus.",
-          "Fotos, un gremi, un estat i una nota per repàs.",
-          "Filtra per estat, gremi o planta; exporta PDF per a la reunió i CSV per al full de càlcul.",
+          "Fotos, gremi, prioritat, responsable, data límit i estat per repàs.",
+          "Filtra per estat, gremi, unitat o vençuts; exporta PDF per a la reunió i CSV per al full de càlcul.",
           "Funciona al navegador, també en un mòbil, i no es puja res.",
         ],
       },
@@ -567,8 +567,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "Obre l'IFC al visor, en un portàtil o en un mòbil.",
           "Ves a la pestanya Obra i obre Repassos.",
-          "Selecciona l'element en 3D (la porta, el conducte, el mur) i crea el repàs. Conserva el GlobalId de l'element.",
-          "Afegeix fotos, el gremi i una nota.",
+          "Selecciona l'element en 3D (la porta, el conducte, el mur) fes clic a Nova incidència i després a Vincula l'element seleccionat. El repàs conserva el GlobalId de l'element.",
+          "Afegeix un títol, fotos, el gremi, la prioritat, el responsable i la data límit.",
           "Quan estigui resolt, canvia l'estat. En fer clic en un repàs tornes a l'element.",
         ],
       },
@@ -589,7 +589,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Una llista en un navegador serveix a un cap d'obra. Una obra amb cinc gremis necessita la mateixa llista a cada mòbil, un responsable i una data límit per repàs, i avisar el subcontractista quan se li n'assigna un. Aquesta és la llista d'incidències compartida dels plans de pagament, en versió preliminar, i el seu disseny es descriu a ",
+          "Una llista en un navegador serveix a un cap d'obra. Una obra amb cinc gremis necessita la mateixa llista a cada mòbil, i avisar el subcontractista quan se li assigna un repàs. Aquesta és la llista d'incidències d'equip prevista per al pla Projecte, encara no oberta, i el seu disseny es descriu a ",
           { text: "incidències BCF compartides per a equips petits", to: "shared-bcf-issues-small-teams" },
           ". Si gestiones repassos en un projecte i vols la versió compartida, deixa el teu correu a sota.",
         ],

@@ -23,7 +23,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     seoDescription: "Quantidade, comprimento e peso por perfil de qualquer IFC de aço, no navegador. De onde vem cada número e o que fazer quando falta o peso.",
     excerpt: "Um fabricante recebe um IFC e precisa da tonelagem por perfil antes de orçar. Onde o peso se esconde nas exportações do Tekla, Revit e Advance Steel, o que fazer quando ele falta e como tirar a lista em um minuto sem instalar nada.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Ferramentas e comparativos",
     categorySlug: "tools",
@@ -135,7 +135,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "ol",
         items: [
           "Abra o IFC no visualizador. Ele fica no seu computador.",
-          "Abra o painel Quantitativo de aço. Ele lê todas as vigas, pilares, barras e chapas.",
+          "Abra o menu Ferramentas, escolha Quantitativo de aço e clique em Calcular. Ele lê todas as vigas, pilares, barras e chapas.",
           "Leia a tabela: uma linha por perfil com a quantidade, o comprimento total e o peso total.",
           "Clique em uma linha para isolar essas peças em 3D e confirmar que são o que você imagina.",
           "Exporte CSV ou Excel. O arquivo Excel também lista cada peça com seu GlobalId e a origem de cada número.",
@@ -184,10 +184,10 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     slug: "excel-to-ids-ifc-requirements",
     title: "Escreva os requisitos IFC no Excel e transforme-os em IDS",
     seoTitle: "Excel para IDS: requisitos IFC em uma planilha",
-    seoDescription: "Preencha uma linha por requisito em um modelo de Excel grátis, importe e obtenha um arquivo IDS e um link de requisitos para seus fornecedores.",
+    seoDescription: "Preencha uma linha por requisito em um modelo de Excel grátis, importe e obtenha requisitos IDS e um link que seus fornecedores podem verificar.",
     excerpt: "Os requisitos de informação vivem em planilhas, e os arquivos IDS são XML que quase ninguém escreve à mão. Um modelo gratuito com um requisito por linha, como cada coluna corresponde ao IDS e como os fornecedores verificam seus modelos.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Entrega e ISO 19650",
     categorySlug: "delivery",
@@ -227,19 +227,19 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     faqs: [
       {
         q: "O modelo de Excel é grátis?",
-        a: "Sim. Baixe, preencha, importe e exporte o IDS, tudo no seu navegador e de graça.",
+        a: "Sim. Baixe, preencha, importe e execute como verificação IDS, tudo no seu navegador e de graça.",
       },
       {
         q: "Cobre todo o IDS?",
-        a: "Cobre os casos comuns: um elemento deve existir, ter um conjunto de propriedades ou uma propriedade, ter um valor, um número dentro de uma faixa, um item de uma lista, um padrão ou uma classificação. Para algo mais específico, edite o IDS depois.",
+        a: "Cobre os casos comuns: um elemento deve existir, ter um conjunto de propriedades ou uma propriedade, ter um valor, um número dentro de uma faixa, um item de uma lista, um padrão ou uma classificação. Para algo mais específico, escreva no editor IDS da página Controlo de entregas, que também baixa o arquivo .ids.",
       },
       {
         q: "Posso importar um IDS de volta para o Excel?",
-        a: "Você pode importar um arquivo .ids como perfil e exportar o perfil para o Excel de novo, de modo que a planilha continue sendo o lugar onde as pessoas editam.",
+        a: "Sim. Importe um arquivo .ids como perfil e exporte o perfil para o Excel com o botão XLSX, de modo que a planilha continue sendo o lugar onde as pessoas editam.",
       },
       {
         q: "O que é pago?",
-        a: "Fazer os fornecedores entregarem pelo link de requisitos, com um recibo e uma decisão para cada arquivo, faz parte do plano Recebimento, em pré-lançamento.",
+        a: "Receber os arquivos de cada fornecedor contra os requisitos, com um recibo e uma decisão para cada arquivo, faz parte do plano Projeto. Já está construído; os planos pagos ainda não aceitam pagamento.",
       },
     ],
     content: [
@@ -247,7 +247,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "callout",
         variant: "info",
         title: "Grátis hoje",
-        text: "O modelo de Excel, a importação, a exportação para IDS e o link de requisitos são gratuitos e rodam no seu navegador. Só o espaço de entrega, no fim deste artigo, está em pré-lançamento.",
+        text: "O modelo de Excel, a importação, a exportação para IDS e o link de requisitos são gratuitos e rodam no seu navegador. Só o recebimento de entregas, no fim deste artigo, pertence a um plano pago.",
       },
       {
         type: "p",
@@ -261,7 +261,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "takeaways",
         items: [
           "Um requisito por linha, nove colunas, listas suspensas para a regra e a severidade.",
-          "Importe a planilha e as linhas viram um perfil de requisitos e, depois, um arquivo IDS.",
+          "Importe a planilha e as linhas viram um perfil de requisitos que roda como verificação IDS.",
           "As linhas que não podem virar regra são listadas com o motivo, não são descartadas em silêncio.",
           "O mesmo perfil vira um link que seus fornecedores abrem para verificar o modelo antes de enviá-lo.",
         ],
@@ -296,11 +296,11 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "No visualizador, abra o painel IDS e vá até os perfis de requisitos.",
-          "Baixe o modelo de Excel e preencha uma linha por requisito.",
-          "Importe o .xlsx. Cada linha vira uma regra; as linhas que não podem (uma classe desconhecida, uma regra numérica sem número) são listadas com o motivo.",
-          "Execute o perfil em um modelo para ver que ele falha onde você espera.",
-          "Exporte o arquivo IDS para qualquer ferramenta que leia IDS, ou continue editando no Excel e importe de novo.",
+          "No visualizador, abra Verificação IDS e clique em “Perfis de validação EIR / BIM…”.",
+          "Clique em Modelo Excel para baixá-lo e preencha uma linha por requisito.",
+          "Clique em Importar e escolha o .xlsx. Cada linha vira uma regra; as linhas que não podem (uma classe desconhecida, uma regra numérica sem número) são listadas com o motivo.",
+          "Clique em Usar e executar: o perfil roda como verificação IDS no modelo aberto, e você vê que ele falha onde espera.",
+          "Continue editando no Excel e importe de novo, ou exporte o perfil de volta para o Excel com o botão XLSX.",
         ],
       },
       {
@@ -320,7 +320,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "O link de requisitos verifica um modelo, mas não o recebe. Receber os arquivos de cada fornecedor contra esses requisitos, com um recibo para cada entrega, uma decisão devolvida e um registro que você possa mostrar meses depois, é o plano Recebimento. Ele está construído e testado com arquivos IFC reais, e em pré-lançamento. ",
+          "O link de requisitos verifica um modelo, mas não o recebe. Receber os arquivos de cada fornecedor contra esses requisitos, com um recibo para cada entrega, uma decisão devolvida e um registro que você possa mostrar meses depois, faz parte do plano Projeto. A caixa de entrada de entregas e aceitar ou rejeitar com um motivo já estão construídos; os planos pagos ainda não aceitam pagamento. ",
           { text: "Como funciona um piloto de recebimento", to: "ifc-reception-pilot-step-by-step" },
           " mostra o passo a passo; para testá-lo em um projeto, ",
           { text: "fale com a gente", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -339,7 +339,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     seoDescription: "Posicione o IFC no mapa e obtenha declividade, corte e aterro, zonas de inundação oficiais e o sol com o horizonte real, cada número com sua fonte.",
     excerpt: "Antes de uma reunião de projeto, alguém pergunta qual a inclinação do terreno, se ele alaga e quanto sol o telhado recebe. Um relatório do local construído a partir da localização do próprio modelo, em que cada número diz em qual fonte e método se apoia.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Ferramentas e comparativos",
     categorySlug: "tools",
@@ -412,10 +412,10 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Abra o IFC e mude para o mapa 3D. Se o arquivo estiver georreferenciado, ele cai no lugar certo; se não, defina a localização à mão.",
-          "Abra o relatório do local e, se quiser, defina a cota da plataforma (vazio significa que corte e aterro se compensam) e uma linha de perfil.",
-          "Gere o relatório. Ele lê a elevação ao redor da projeção em planta, os serviços de inundação e a trajetória solar daquele lugar.",
-          "Exporte PDF, JSON ou CSV.",
+          "Abra o IFC e clique em Mapa na barra de ferramentas. Se o arquivo estiver georreferenciado, ele cai no lugar certo; se não, posicione-o na aba Placement.",
+          "Vá até a aba Terrain e, em Relatório do terreno, defina se quiser a cota da plataforma (vazio significa que corte e aterro se compensam) e uma linha de perfil por azimute e comprimento.",
+          "Clique em Gerar relatório do terreno. Ele lê a elevação ao redor da projeção em planta, os serviços de inundação e a trajetória solar daquele lugar.",
+          "Exporte PDF, JSON ou CSV. O relatório também fica guardado com o projeto neste dispositivo.",
         ],
       },
       {
@@ -499,7 +499,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     seoDescription: "Fixe cada pendência em um elemento do IFC, adicione fotos, filtre por disciplina e exporte em PDF ou CSV. Grátis, no navegador, sem enviar nada.",
     excerpt: "As listas de pendências vivem em planilhas e pastas de fotos, e uma semana depois ninguém acha a porta em questão. Uma lista de pendências gratuita em que cada item aponta para o elemento do IFC, com fotos, filtros e saída em PDF e CSV.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Ferramentas e comparativos",
     categorySlug: "tools",
@@ -539,7 +539,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "Minha equipe toda pode compartilhar uma lista?",
-        a: "Hoje não: cada dispositivo guarda a sua. Uma lista compartilhada pela equipe, com responsáveis e prazos, está prevista para os planos pagos.",
+        a: "Hoje não: cada dispositivo guarda a sua própria lista, com responsáveis e prazos. Uma lista compartilhada por toda a equipe, que avisa o subempreiteiro quando uma pendência é atribuída a ele, está prevista para o plano Projeto.",
       },
       {
         q: "Funciona no celular?",
@@ -555,8 +555,8 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "takeaways",
         items: [
           "Cada pendência aponta para um elemento do modelo: seu GlobalId, seu pavimento, seu tipo.",
-          "Fotos, uma disciplina, um status e uma nota por pendência.",
-          "Filtre por status, disciplina ou pavimento; exporte PDF para a reunião e CSV para a planilha.",
+          "Fotos, disciplina, prioridade, responsável, prazo e status por pendência.",
+          "Filtre por status, disciplina, unidade ou atrasadas; exporte PDF para a reunião e CSV para a planilha.",
           "Roda no navegador, inclusive no celular, e nada é enviado.",
         ],
       },
@@ -567,8 +567,8 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         items: [
           "Abra o IFC no visualizador, em um notebook ou no celular.",
           "Vá até a aba Obra e abra Pendências.",
-          "Selecione o elemento em 3D (a porta, o duto, a parede) e crie a pendência. Ela guarda o GlobalId do elemento.",
-          "Adicione fotos, a disciplina e uma nota.",
+          "Selecione o elemento em 3D (a porta, o duto, a parede) clique em Nova ocorrência e depois em Associar elemento selecionado. A pendência guarda o GlobalId do elemento.",
+          "Adicione um título, fotos, a disciplina, a prioridade, o responsável e o prazo.",
           "Quando estiver resolvida, mude o status. Clicar em uma pendência leva você de volta ao elemento.",
         ],
       },
@@ -589,7 +589,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Uma lista em um navegador funciona para um engenheiro de obra. Uma obra com cinco disciplinas precisa da mesma lista em cada celular, de um responsável e um prazo por pendência, e de avisar o subempreiteiro quando uma é atribuída a ele. Essa é a lista de issues compartilhada dos planos pagos, em pré-lançamento, e o seu desenho está descrito em ",
+          "Uma lista em um navegador funciona para um engenheiro de obra. Uma obra com cinco disciplinas precisa da mesma lista em cada celular, e de avisar o subempreiteiro quando uma pendência é atribuída a ele. Essa é a lista de issues da equipe prevista para o plano Projeto, ainda não aberta, e o seu desenho está descrito em ",
           { text: "issues BCF compartilhadas para equipes pequenas", to: "shared-bcf-issues-small-teams" },
           ". Se você gerencia pendências em um projeto e quer a versão compartilhada, deixe seu e-mail abaixo.",
         ],

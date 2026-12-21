@@ -25,7 +25,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     seoDescription: "Nombre, longueur et poids par profilé depuis n'importe quel IFC acier, dans le navigateur. D'où vient chaque chiffre et que faire quand le poids manque.",
     excerpt: "Un constructeur métallique reçoit un IFC et doit connaître le tonnage par profilé avant de chiffrer. Où se cache le poids dans les exports Tekla, Revit et Advance Steel, que faire quand il manque, et comment obtenir la liste en une minute sans rien installer.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Outils & comparatifs",
     categorySlug: "tools",
@@ -132,7 +132,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "ol",
         items: [
           "Ouvrez l'IFC dans la visionneuse. Il reste sur votre ordinateur.",
-          "Ouvrez le panneau Steel takeoff. Il lit chaque poutre, poteau, barre et platine.",
+          "Ouvrez le menu Outils, choisissez Métré acier et cliquez sur Calculer. Il lit chaque poutre, poteau, barre et platine.",
           "Lisez le tableau : une ligne par profilé avec le nombre, la longueur totale et le poids total.",
           "Cliquez sur une ligne pour isoler ces pièces en 3D et vérifier que ce sont bien celles que vous pensez.",
           "Exportez en CSV ou Excel. Le fichier Excel liste aussi chaque pièce avec son GlobalId et la source de chaque chiffre.",
@@ -181,10 +181,10 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     slug: "excel-to-ids-ifc-requirements",
     title: "Écrire des exigences IFC dans Excel et les convertir en IDS",
     seoTitle: "Excel vers IDS : exigences IFC dans un tableur",
-    seoDescription: "Une ligne par exigence dans un modèle Excel gratuit : importez-le : fichier IDS et lien pour que vos fournisseurs vérifient leur maquette.",
+    seoDescription: "Une ligne par exigence dans un modèle Excel gratuit : importez-le : exigences IDS et lien pour que vos fournisseurs vérifient leur maquette.",
     excerpt: "Les exigences d'information vivent dans des tableurs, et les fichiers IDS sont du XML que peu de gens écrivent à la main. Un modèle gratuit avec une exigence par ligne, la correspondance de chaque colonne avec l'IDS et la façon dont les fournisseurs vérifient leur maquette.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Livraison & ISO 19650",
     categorySlug: "delivery",
@@ -224,19 +224,19 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Le modèle Excel est-il gratuit ?",
-        a: "Oui. Téléchargez-le, remplissez-le, importez-le et exportez l'IDS : tout se fait dans votre navigateur, gratuitement.",
+        a: "Oui. Téléchargez-le, remplissez-le, importez-le et exécutez-le comme vérification IDS : tout se fait dans votre navigateur, gratuitement.",
       },
       {
         q: "Couvre-t-il tout l'IDS ?",
-        a: "Il couvre les cas courants : un élément doit exister, porter un jeu de propriétés ou une propriété, avoir une valeur, un nombre dans une plage, une valeur parmi une liste, un motif ou une classification. Pour des besoins plus spécifiques, modifiez ensuite l'IDS.",
+        a: "Il couvre les cas courants : un élément doit exister, porter un jeu de propriétés ou une propriété, avoir une valeur, un nombre dans une plage, une valeur parmi une liste, un motif ou une classification. Pour des besoins plus spécifiques, écrivez-les dans l'éditeur IDS de la page Contrôle des livraisons, qui télécharge aussi le fichier .ids.",
       },
       {
         q: "Puis-je réimporter un IDS dans Excel ?",
-        a: "Vous pouvez importer un fichier .ids comme profil et réexporter le profil vers Excel : le tableur reste ainsi l'endroit où les équipes modifient les exigences.",
+        a: "Oui. Importez un fichier .ids comme profil et exportez le profil vers Excel avec le bouton XLSX : le tableur reste ainsi l'endroit où les équipes modifient les exigences.",
       },
       {
         q: "Qu'est-ce qui est payant ?",
-        a: "Faire livrer les fournisseurs via le lien d'exigences, avec un accusé de réception et une décision pour chaque fichier, fait partie de l'offre Reception, en préversion.",
+        a: "Recevoir les fichiers de chaque fournisseur au regard des exigences, avec un accusé de réception et une décision pour chaque fichier, fait partie de l'offre Projet. C'est construit ; les offres payantes ne sont pas encore ouvertes au paiement.",
       },
     ],
     content: [
@@ -244,7 +244,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "callout",
         variant: "info",
         title: "Gratuit dès aujourd'hui",
-        text: "Le modèle Excel, l'import, l'export IDS et le lien d'exigences sont gratuits et fonctionnent dans votre navigateur. Seul l'espace de livraison, présenté en fin d'article, est en préversion.",
+        text: "Le modèle Excel, l'import, l'export IDS et le lien d'exigences sont gratuits et fonctionnent dans votre navigateur. Seule la réception des livraisons, présentée en fin d'article, relève d'une offre payante.",
       },
       {
         type: "p",
@@ -258,7 +258,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "takeaways",
         items: [
           "Une exigence par ligne, neuf colonnes, des listes déroulantes pour la règle et la sévérité.",
-          "Importez la feuille : les lignes deviennent un profil d'exigences, puis un fichier IDS.",
+          "Importez la feuille : les lignes deviennent un profil d'exigences qui s'exécute comme vérification IDS.",
           "Les lignes qui ne peuvent pas devenir une règle sont listées avec la raison, jamais écartées en silence.",
           "Le même profil devient un lien que vos fournisseurs ouvrent pour vérifier leur maquette avant de l'envoyer.",
         ],
@@ -293,11 +293,11 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Dans la visionneuse, ouvrez le panneau IDS puis les profils d'exigences.",
-          "Téléchargez le modèle Excel et remplissez une ligne par exigence.",
-          "Importez le .xlsx. Chaque ligne devient une règle ; celles qui ne peuvent pas (classe inconnue, règle numérique sans nombre) sont listées avec la raison.",
-          "Exécutez le profil sur une maquette pour vérifier qu'il échoue là où vous l'attendez.",
-          "Exportez le fichier IDS pour tout outil qui lit l'IDS, ou continuez à modifier dans Excel et réimportez.",
+          "Dans la visionneuse, ouvrez Vérification IDS et cliquez sur « Profils de validation EIR / BIM… ».",
+          "Cliquez sur Modèle Excel pour le télécharger, et remplissez une ligne par exigence.",
+          "Cliquez sur « Importer .json, .ids ou .xlsx » et choisissez le .xlsx. Chaque ligne devient une règle ; celles qui ne peuvent pas (classe inconnue, règle numérique sans nombre) sont listées avec la raison.",
+          "Cliquez sur Utiliser et exécuter : le profil s'exécute comme vérification IDS sur la maquette ouverte, et vous voyez qu'il échoue là où vous l'attendez.",
+          "Continuez à modifier dans Excel et réimportez, ou réexportez le profil vers Excel avec le bouton XLSX.",
         ],
       },
       {
@@ -317,7 +317,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Le lien d'exigences vérifie une maquette. Il ne la reçoit pas. Recevoir les fichiers de chaque fournisseur au regard de ces exigences, avec un accusé de réception pour chaque livraison, une décision renvoyée et un journal que vous pouvez présenter des mois plus tard, c'est l'offre Reception. Elle est construite et testée avec de vrais fichiers IFC, et en préversion. ",
+          "Le lien d'exigences vérifie une maquette. Il ne la reçoit pas. Recevoir les fichiers de chaque fournisseur au regard de ces exigences, avec un accusé de réception pour chaque livraison, une décision renvoyée et un journal que vous pouvez présenter des mois plus tard, cela fait partie de l'offre Projet. La boîte de réception des livraisons et l'acceptation ou le refus motivé sont construits ; les offres payantes ne sont pas encore ouvertes au paiement. ",
           { text: "Comment se déroule un pilote de réception", to: "ifc-reception-pilot-step-by-step" },
           " la montre pas à pas ; pour l'essayer sur un projet, ",
           { text: "parlez-nous-en", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -336,7 +336,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     seoDescription: "Placez l'IFC sur la carte et obtenez pente, déblais et remblais, zones inondables officielles et ensoleillement avec l'horizon réel, chaque chiffre sourcé.",
     excerpt: "Avant une réunion de conception, quelqu'un demande si la parcelle est pentue, si elle s'inonde et combien de soleil reçoit la toiture. Un rapport de site construit à partir de la localisation de la maquette, où chaque chiffre indique la source et la méthode sur lesquelles il repose.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Outils & comparatifs",
     categorySlug: "tools",
@@ -409,10 +409,10 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Ouvrez l'IFC et passez à la carte 3D. Si le fichier est géoréférencé, il se place tout seul ; sinon, définissez l'emplacement à la main.",
-          "Ouvrez le rapport de site et, si vous le souhaitez, définissez le niveau de plateforme (vide signifie déblais égaux aux remblais) et une ligne de profil.",
-          "Générez le rapport. Il lit les altitudes autour de l'emprise, les services d'inondation et la course du soleil pour ce lieu.",
-          "Exportez en PDF, JSON ou CSV.",
+          "Ouvrez l'IFC et cliquez sur Carte dans la barre d'outils. Si le fichier est géoréférencé, il se place tout seul ; sinon, placez-le dans l'onglet Placement.",
+          "Allez dans l'onglet Terrain et, sous Rapport de parcelle, définissez si vous le souhaitez le niveau de plateforme (vide signifie déblais égaux aux remblais) et une ligne de profil par orientation et longueur.",
+          "Cliquez sur Générer le rapport de parcelle. Il lit les altitudes autour de l'emprise, les services d'inondation et la course du soleil pour ce lieu.",
+          "Exportez en PDF, JSON ou CSV. Le rapport est aussi conservé avec le projet sur cet appareil.",
         ],
       },
       {
@@ -492,7 +492,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     seoDescription: "Rattachez chaque réserve à un élément de l'IFC, ajoutez des photos, filtrez par lot et exportez en PDF ou CSV. Gratuit, dans le navigateur, rien n'est envoyé.",
     excerpt: "Les listes de réserves vivent dans des tableurs et des dossiers de photos, et une semaine plus tard personne ne retrouve la porte concernée. Une liste de réserves gratuite où chaque point renvoie à l'élément de l'IFC, avec photos, filtres et export PDF et CSV.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Outils & comparatifs",
     categorySlug: "tools",
@@ -532,7 +532,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Toute mon équipe peut-elle partager une même liste ?",
-        a: "Pas aujourd'hui : chaque appareil garde la sienne. Une liste partagée par l'équipe, avec responsables et échéances, est prévue dans les offres payantes.",
+        a: "Pas aujourd'hui : chaque appareil garde sa propre liste, avec responsables et échéances. Une liste partagée par toute l'équipe, qui prévient le sous-traitant quand une réserve lui est attribuée, est prévue dans l'offre Projet.",
       },
       {
         q: "Cela fonctionne-t-il sur téléphone ?",
@@ -548,8 +548,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "takeaways",
         items: [
           "Chaque réserve pointe vers un élément de la maquette : son GlobalId, son niveau, son type.",
-          "Des photos, un lot, un statut et une note par réserve.",
-          "Filtrez par statut, lot ou niveau ; exportez un PDF pour la réunion et un CSV pour le tableur.",
+          "Photos, lot, priorité, responsable, échéance et statut par réserve.",
+          "Filtrez par statut, lot, logement ou retard ; exportez un PDF pour la réunion et un CSV pour le tableur.",
           "Cela fonctionne dans le navigateur, y compris sur téléphone, et rien n'est envoyé.",
         ],
       },
@@ -560,8 +560,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           "Ouvrez l'IFC dans la visionneuse, sur un ordinateur portable ou un téléphone.",
           "Allez dans l'onglet Site et ouvrez Snags.",
-          "Sélectionnez l'élément en 3D (la porte, la gaine, le mur) et créez la réserve. Elle conserve le GlobalId de l'élément.",
-          "Ajoutez des photos, le lot et une note.",
+          "Sélectionnez l'élément en 3D (la porte, la gaine, le mur), cliquez sur Nouvelle réserve puis sur Lier l'élément sélectionné. La réserve conserve le GlobalId de l'élément.",
+          "Ajoutez un titre, des photos, le lot, la priorité, le responsable et l'échéance.",
           "Une fois la réserve levée, changez le statut. Cliquer sur une réserve vous ramène à l'élément.",
         ],
       },
@@ -582,7 +582,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Une liste dans un seul navigateur convient à un seul conducteur de travaux. Un chantier à cinq lots a besoin de la même liste sur chaque téléphone, d'un responsable et d'une échéance par réserve, et que le sous-traitant soit prévenu quand une réserve lui est attribuée. C'est la liste de points partagée des offres payantes, en préversion, dont la conception est décrite dans ",
+          "Une liste dans un seul navigateur convient à un seul conducteur de travaux. Un chantier à cinq lots a besoin de la même liste sur chaque téléphone, et que le sous-traitant soit prévenu quand une réserve lui est attribuée. C'est la liste d'équipe prévue dans l'offre Projet, pas encore ouverte, dont la conception est décrite dans ",
           { text: "issues BCF partagées pour petites équipes", to: "shared-bcf-issues-small-teams" },
           ". Si vous gérez les réserves sur un projet et souhaitez la version partagée, laissez votre e-mail ci-dessous.",
         ],

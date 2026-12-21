@@ -25,7 +25,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     seoDescription: "Anzahl, Länge und Gewicht je Profil aus jedem Stahl-IFC, im Browser. Woher jede Zahl stammt und was zu tun ist, wenn das Gewicht fehlt.",
     excerpt: "Ein Stahlbauer erhält ein IFC und braucht vor dem Angebot die Tonnage je Profil. Wo sich das Gewicht in Exporten aus Tekla, Revit und Advance Steel versteckt, was zu tun ist, wenn es fehlt, und wie Sie die Liste in einer Minute ohne Installation bekommen.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
@@ -132,7 +132,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "ol",
         items: [
           "Öffnen Sie das IFC im Viewer. Es bleibt auf Ihrem Rechner.",
-          "Öffnen Sie das Panel „Steel takeoff“. Es liest jeden Träger, jede Stütze, jeden Stab und jedes Blech.",
+          "Öffnen Sie das Menü „Werkzeuge“, wählen Sie „Stahlmengen“ und klicken Sie auf „Berechnen“. Es liest jeden Träger, jede Stütze, jeden Stab und jedes Blech.",
           "Lesen Sie die Tabelle: eine Zeile pro Profil mit Anzahl, Gesamtlänge und Gesamtgewicht.",
           "Klicken Sie auf eine Zeile, um diese Teile in 3D zu isolieren und zu prüfen, ob es die sind, die Sie erwarten.",
           "Exportieren Sie CSV oder Excel. Die Excel-Datei listet zusätzlich jedes Teil mit seiner GlobalId und der Quelle jeder Zahl auf.",
@@ -181,10 +181,10 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     slug: "excel-to-ids-ifc-requirements",
     title: "IFC-Anforderungen in Excel schreiben und in IDS umwandeln",
     seoTitle: "Excel zu IDS: IFC-Anforderungen in einer Tabelle",
-    seoDescription: "Eine Zeile pro Anforderung in der kostenlosen Excel-Vorlage, importieren und IDS-Datei samt Anforderungslink erhalten, mit dem Lieferanten ihr Modell prüfen.",
+    seoDescription: "Eine Zeile pro Anforderung in der kostenlosen Excel-Vorlage, importieren und IDS-Anforderungen samt Link erhalten, mit dem Lieferanten ihr Modell prüfen.",
     excerpt: "Informationsanforderungen stehen in Tabellen, und IDS-Dateien sind XML, das kaum jemand von Hand schreibt. Eine kostenlose Vorlage mit einer Anforderung pro Zeile, wie jede Spalte auf IDS abgebildet wird und wie Lieferanten ihre Modelle dagegen prüfen.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Übergabe & ISO 19650",
     categorySlug: "delivery",
@@ -224,19 +224,19 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Ist die Excel-Vorlage kostenlos?",
-        a: "Ja. Vorlage herunterladen, ausfüllen, importieren und die IDS exportieren: alles im Browser und kostenlos.",
+        a: "Ja. Vorlage herunterladen, ausfüllen, importieren und als IDS-Prüfung ausführen: alles im Browser und kostenlos.",
       },
       {
         q: "Deckt das den gesamten IDS-Umfang ab?",
-        a: "Es deckt die häufigen Fälle ab: Ein Element muss existieren, einen Eigenschaftssatz oder eine Eigenschaft haben, einen Wert, eine Zahl in einem Bereich, einen Wert aus einer Liste, ein Muster oder eine Klassifikation. Für Spezielleres bearbeiten Sie die IDS anschließend.",
+        a: "Es deckt die häufigen Fälle ab: Ein Element muss existieren, einen Eigenschaftssatz oder eine Eigenschaft haben, einen Wert, eine Zahl in einem Bereich, einen Wert aus einer Liste, ein Muster oder eine Klassifikation. Für Spezielleres schreiben Sie die Anforderung im IDS-Editor der Seite „Lieferkontrolle“, der auch die .ids-Datei herunterlädt.",
       },
       {
         q: "Kann ich eine IDS wieder in Excel importieren?",
-        a: "Sie können eine .ids-Datei als Profil importieren und das Profil wieder nach Excel exportieren. So bleibt die Tabelle der Ort, an dem Ihr Team die Anforderungen bearbeitet.",
+        a: "Ja. Importieren Sie eine .ids-Datei als Profil und exportieren Sie das Profil mit der Schaltfläche „XLSX“ nach Excel. So bleibt die Tabelle der Ort, an dem Ihr Team die Anforderungen bearbeitet.",
       },
       {
         q: "Was ist kostenpflichtig?",
-        a: "Lieferanten über den Anforderungslink liefern zu lassen, mit Eingangsbestätigung und Entscheidung für jede Datei, gehört zum Reception-Tarif, der in der Vorschau ist.",
+        a: "Die Dateien aller Lieferanten gegen die Anforderungen entgegenzunehmen, mit Eingangsbestätigung und Entscheidung für jede Datei, gehört zum Tarif Projekt. Die Funktion ist gebaut; die kostenpflichtigen Tarife sind aber noch nicht buchbar.",
       },
     ],
     content: [
@@ -244,7 +244,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "callout",
         variant: "info",
         title: "Heute kostenlos",
-        text: "Die Excel-Vorlage, der Import, der IDS-Export und der Anforderungslink sind kostenlos und laufen in Ihrem Browser. Nur der Lieferbereich am Ende dieses Beitrags ist in der Vorschau.",
+        text: "Die Excel-Vorlage, der Import, der IDS-Export und der Anforderungslink sind kostenlos und laufen in Ihrem Browser. Nur das Entgegennehmen von Lieferungen am Ende dieses Beitrags gehört zu einem kostenpflichtigen Tarif.",
       },
       {
         type: "p",
@@ -258,7 +258,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "takeaways",
         items: [
           "Eine Anforderung pro Zeile, neun Spalten, Dropdown-Listen für Regel und Schweregrad.",
-          "Tabelle importieren: Aus den Zeilen wird ein Anforderungsprofil, daraus eine IDS-Datei.",
+          "Tabelle importieren: Aus den Zeilen wird ein Anforderungsprofil, das als IDS-Prüfung läuft.",
           "Zeilen, aus denen sich keine Regel bilden lässt, werden mit Begründung aufgelistet und nicht stillschweigend verworfen.",
           "Aus demselben Profil entsteht ein Link, den Ihre Lieferanten öffnen, um ihr Modell vor dem Versand zu prüfen.",
         ],
@@ -293,11 +293,11 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Öffnen Sie im Viewer das IDS-Panel und wechseln Sie zu den Anforderungsprofilen.",
-          "Laden Sie die Excel-Vorlage herunter und füllen Sie eine Zeile pro Anforderung aus.",
-          "Importieren Sie die .xlsx. Jede Zeile wird zu einer Regel; Zeilen, bei denen das nicht geht (unbekannte Klasse, numerische Regel ohne Zahl), werden mit Begründung aufgelistet.",
-          "Führen Sie das Profil auf einem Modell aus und prüfen Sie, ob es dort durchfällt, wo Sie es erwarten.",
-          "Exportieren Sie die IDS-Datei für jedes Werkzeug, das IDS liest, oder bearbeiten Sie weiter in Excel und importieren Sie erneut.",
+          "Öffnen Sie im Viewer die „IDS-Prüfung“ und klicken Sie auf „EIR- / BIM-Validierungsprofile…“.",
+          "Klicken Sie auf „Excel-Vorlage“, um sie herunterzuladen, und füllen Sie eine Zeile pro Anforderung aus.",
+          "Klicken Sie auf „.json, .ids oder .xlsx importieren“ und wählen Sie die .xlsx. Jede Zeile wird zu einer Regel; Zeilen, bei denen das nicht geht (unbekannte Klasse, numerische Regel ohne Zahl), werden mit Begründung aufgelistet.",
+          "Klicken Sie auf „Anwenden & prüfen“: Das Profil läuft als IDS-Prüfung auf dem geöffneten Modell, und Sie sehen, ob es dort durchfällt, wo Sie es erwarten.",
+          "Bearbeiten Sie weiter in Excel und importieren Sie erneut, oder exportieren Sie das Profil mit der Schaltfläche „XLSX“ zurück nach Excel.",
         ],
       },
       {
@@ -317,7 +317,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Der Anforderungslink prüft ein Modell. Er nimmt es nicht entgegen. Die Dateien aller Lieferanten gegen diese Anforderungen entgegenzunehmen, mit Eingangsbestätigung für jede Lieferung, einer zurückgesendeten Entscheidung und einem Protokoll, das Sie auch Monate später vorzeigen können, ist der Reception-Tarif. Er ist mit echten IFC-Dateien gebaut und getestet und in der Vorschau. ",
+          "Der Anforderungslink prüft ein Modell. Er nimmt es nicht entgegen. Die Dateien aller Lieferanten gegen diese Anforderungen entgegenzunehmen, mit Eingangsbestätigung für jede Lieferung, einer zurückgesendeten Entscheidung und einem Protokoll, das Sie auch Monate später vorzeigen können, gehört zum Tarif Projekt. Der Liefereingang und das Annehmen oder Ablehnen mit Begründung sind gebaut; die kostenpflichtigen Tarife sind aber noch nicht buchbar. ",
           { text: "So läuft ein Reception-Pilot", to: "ifc-reception-pilot-step-by-step" },
           " zeigt ihn Schritt für Schritt; wenn Sie ihn in einem Projekt ausprobieren möchten, ",
           { text: "sprechen Sie uns an", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -336,7 +336,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     seoDescription: "IFC auf der Karte platzieren: Neigung, Aushub und Auffüllung, amtliche Hochwasserzonen und Sonne mit echtem Horizont, jede Zahl mit Quelle.",
     excerpt: "Vor einer Planungsrunde fragt jemand, wie steil das Grundstück ist, ob es überflutet wird und wie viel Sonne das Dach bekommt. Ein Standortbericht aus dem Standort des Modells selbst, in dem jede Zahl angibt, auf welcher Quelle und Methode sie beruht.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
@@ -409,10 +409,10 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Öffnen Sie das IFC und wechseln Sie zur 3D-Karte. Ist die Datei georeferenziert, landet sie an der richtigen Stelle; wenn nicht, setzen Sie den Standort von Hand.",
-          "Öffnen Sie den Standortbericht und legen Sie bei Bedarf die Plateauhöhe (leer bedeutet: Aushub gleich Auffüllung) und eine Profillinie fest.",
-          "Erstellen Sie den Bericht. Er liest die Höhen rund um den Grundriss, die Hochwasserdienste und den Sonnenverlauf für diesen Ort.",
-          "Exportieren Sie PDF, JSON oder CSV.",
+          "Öffnen Sie das IFC und klicken Sie in der Werkzeugleiste auf „Karte“. Ist die Datei georeferenziert, landet sie an der richtigen Stelle; wenn nicht, platzieren Sie sie im Tab „Placement“.",
+          "Wechseln Sie zum Tab „Terrain“ und legen Sie unter „Grundstücksbericht“ bei Bedarf die Plateauhöhe (leer bedeutet: Aushub gleich Auffüllung) und eine Profillinie über Richtung und Länge fest.",
+          "Klicken Sie auf „Grundstücksbericht erstellen“. Er liest die Höhen rund um den Grundriss, die Hochwasserdienste und den Sonnenverlauf für diesen Ort.",
+          "Exportieren Sie PDF, JSON oder CSV. Der Bericht wird außerdem mit dem Projekt auf diesem Gerät gespeichert.",
         ],
       },
       {
@@ -496,7 +496,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     seoDescription: "Jeden Mangel an ein IFC-Element heften, Fotos hinzufügen, nach Gewerk filtern und als PDF oder CSV exportieren. Kostenlos, im Browser, nichts wird hochgeladen.",
     excerpt: "Mängellisten leben in Tabellen und Fotoordnern, und eine Woche später findet niemand mehr die betreffende Tür. Eine kostenlose Mängelliste, in der jeder Eintrag auf das Element im IFC zeigt, mit Fotos, Filtern sowie PDF- und CSV-Export.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
@@ -536,7 +536,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Kann mein ganzes Team eine Liste gemeinsam nutzen?",
-        a: "Heute nicht: Jedes Gerät führt seine eigene Liste. Eine gemeinsame Teamliste mit Verantwortlichen und Fristen ist für die kostenpflichtigen Tarife geplant.",
+        a: "Heute nicht: Jedes Gerät führt seine eigene Liste, mit Zuständigen und Fristen. Eine Liste für das ganze Team, die das Nachunternehmen benachrichtigt, wenn ihm ein Mangel zugewiesen wird, ist für den Tarif Projekt geplant.",
       },
       {
         q: "Funktioniert es auf dem Smartphone?",
@@ -552,8 +552,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "takeaways",
         items: [
           "Jeder Mangel zeigt auf ein Element des Modells: seine GlobalId, sein Geschoss, seinen Typ.",
-          "Fotos, ein Gewerk, ein Status und eine Notiz pro Mangel.",
-          "Filtern nach Status, Gewerk oder Geschoss; PDF für die Besprechung und CSV für die Tabelle exportieren.",
+          "Fotos, Gewerk, Priorität, Zuständiger, Frist und Status pro Mangel.",
+          "Filtern nach Status, Gewerk, Einheit oder überfällig; PDF für die Besprechung und CSV für die Tabelle exportieren.",
           "Es läuft im Browser, auch auf dem Smartphone, und nichts wird hochgeladen.",
         ],
       },
@@ -564,8 +564,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         items: [
           "Öffnen Sie das IFC im Viewer, am Laptop oder auf dem Smartphone.",
           "Wechseln Sie zum Tab „Site“ und öffnen Sie „Snags“.",
-          "Wählen Sie das Element in 3D aus (die Tür, den Kanal, die Wand) und legen Sie den Mangel an. Er übernimmt die GlobalId des Elements.",
-          "Fügen Sie Fotos, das Gewerk und eine Notiz hinzu.",
+          "Wählen Sie das Element in 3D aus (die Tür, den Kanal, die Wand), klicken Sie auf „Neuer Mangel“ und dann auf „Ausgewähltes Element verknüpfen“. Der Mangel übernimmt die GlobalId des Elements.",
+          "Fügen Sie Titel, Fotos, Gewerk, Priorität, Zuständigen und Frist hinzu.",
           "Ist der Mangel behoben, ändern Sie den Status. Ein Klick auf den Mangel führt Sie zurück zum Element.",
         ],
       },
@@ -586,7 +586,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Eine Liste in einem Browser genügt für einen Bauleiter. Eine Baustelle mit fünf Gewerken braucht dieselbe Liste auf jedem Smartphone, pro Mangel einen Verantwortlichen und eine Frist und eine Benachrichtigung an das Nachunternehmen, wenn ihm ein Mangel zugewiesen wird. Das ist die gemeinsame Mängelliste der kostenpflichtigen Tarife, in der Vorschau; ihr Entwurf ist in ",
+          "Eine Liste in einem Browser genügt für einen Bauleiter. Eine Baustelle mit fünf Gewerken braucht dieselbe Liste auf jedem Smartphone und eine Benachrichtigung an das Nachunternehmen, wenn ihm ein Mangel zugewiesen wird. Das ist die Teamliste, die für den Tarif Projekt geplant und noch nicht verfügbar ist; ihr Entwurf ist in ",
           { text: "gemeinsame BCF-Issues für kleine Teams", to: "shared-bcf-issues-small-teams" },
           " beschrieben. Wenn Sie auf einem Projekt Mängel verfolgen und die gemeinsame Version möchten, hinterlassen Sie unten Ihre E-Mail-Adresse.",
         ],

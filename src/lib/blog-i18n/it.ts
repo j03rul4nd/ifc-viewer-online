@@ -23,7 +23,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     seoDescription: "Numero, lunghezza e peso per profilo da qualsiasi IFC in acciaio, nel browser. Da dove viene ogni numero e cosa fare quando il peso manca.",
     excerpt: "Un carpentiere metallico riceve un IFC e prima di preventivare gli serve il tonnellaggio per profilo. Dove si nasconde il peso negli export di Tekla, Revit e Advance Steel, cosa fare quando manca e come ottenere l'elenco in un minuto senza installare nulla.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Strumenti e confronti",
     categorySlug: "tools",
@@ -130,7 +130,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "ol",
         items: [
           "Apri l'IFC nel visualizzatore. Resta sul tuo computer.",
-          "Apri il pannello Steel takeoff. Legge ogni trave, pilastro, membratura e piastra.",
+          "Apri il menu Strumenti, scegli Computo acciaio e premi Calcola. Legge ogni trave, pilastro, membratura e piastra.",
           "Leggi la tabella: una riga per profilo con numero, lunghezza totale e peso totale.",
           "Clicca su una riga per isolare quei pezzi in 3D e controllare che siano quelli che pensi.",
           "Esporta in CSV o Excel. Il file Excel elenca anche ogni pezzo con il suo GlobalId e la fonte di ogni numero.",
@@ -179,10 +179,10 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     slug: "excel-to-ids-ifc-requirements",
     title: "Scrivere i requisiti IFC in Excel e trasformarli in IDS",
     seoTitle: "Da Excel a IDS: requisiti IFC in un foglio di calcolo",
-    seoDescription: "Compila una riga per requisito nel template Excel gratuito, importalo e ottieni un file IDS e un link ai requisiti con cui i fornitori verificano i modelli.",
+    seoDescription: "Compila una riga per requisito nel template Excel gratuito, importalo e ottieni requisiti IDS e un link con cui i fornitori verificano i modelli.",
     excerpt: "I requisiti informativi vivono nei fogli di calcolo, e i file IDS sono XML che pochi scrivono a mano. Un template gratuito con un requisito per riga, come ogni colonna corrisponde all'IDS e come i fornitori verificano i loro modelli.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Consegna e ISO 19650",
     categorySlug: "delivery",
@@ -222,19 +222,19 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     faqs: [
       {
         q: "Il template Excel è gratuito?",
-        a: "Sì. Lo scarichi, lo compili, lo importi ed esporti l'IDS, tutto nel browser e gratis.",
+        a: "Sì. Lo scarichi, lo compili, lo importi e lo esegui come verifica IDS, tutto nel browser e gratis.",
       },
       {
         q: "Copre tutto l'IDS?",
-        a: "Copre i casi più comuni: un elemento deve esistere, avere un set di proprietà o una proprietà, un valore, un numero in un intervallo, un valore da un elenco, un pattern o una classificazione. Per esigenze più specifiche, modifica l'IDS in seguito.",
+        a: "Copre i casi più comuni: un elemento deve esistere, avere un set di proprietà o una proprietà, un valore, un numero in un intervallo, un valore da un elenco, un pattern o una classificazione. Per esigenze più specifiche, scrivile nell'editor IDS della pagina Controllo delle consegne, che scarica anche il file .ids.",
       },
       {
         q: "Posso reimportare un IDS in Excel?",
-        a: "Puoi importare un file .ids come profilo ed esportare di nuovo il profilo in Excel, così il foglio resta il posto in cui le persone lo modificano.",
+        a: "Sì. Importa un file .ids come profilo ed esporta il profilo in Excel con il pulsante XLSX, così il foglio resta il posto in cui le persone lo modificano.",
       },
       {
         q: "Cosa è a pagamento?",
-        a: "Far consegnare i fornitori tramite il link ai requisiti, con una ricevuta e una decisione per ogni file, fa parte del piano Reception, in anteprima.",
+        a: "Ricevere i file di ogni fornitore rispetto ai requisiti, con una ricevuta e una decisione per ogni file, fa parte del piano Progetto. È già costruito; i piani a pagamento non sono ancora aperti al pagamento.",
       },
     ],
     content: [
@@ -242,7 +242,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "callout",
         variant: "info",
         title: "Gratis oggi",
-        text: "Il template Excel, l'importazione, l'esportazione IDS e il link ai requisiti sono gratuiti e girano nel tuo browser. Solo lo spazio di consegna, alla fine di questo articolo, è in anteprima.",
+        text: "Il template Excel, l'importazione, l'esportazione IDS e il link ai requisiti sono gratuiti e girano nel tuo browser. Solo la ricezione delle consegne, alla fine di questo articolo, fa parte di un piano a pagamento.",
       },
       {
         type: "p",
@@ -256,7 +256,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "takeaways",
         items: [
           "Un requisito per riga, nove colonne, menu a tendina per la regola e la gravità.",
-          "Importi il foglio e le righe diventano un profilo di requisiti, poi un file IDS.",
+          "Importi il foglio e le righe diventano un profilo di requisiti che gira come verifica IDS.",
           "Le righe che non possono diventare una regola vengono elencate con il motivo, non scartate in silenzio.",
           "Lo stesso profilo diventa un link che i tuoi fornitori aprono per verificare il modello prima di inviarlo.",
         ],
@@ -291,11 +291,11 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Nel visualizzatore, apri il pannello IDS e vai ai profili di requisiti.",
-          "Scarica il template Excel e compila una riga per requisito.",
-          "Importa il .xlsx. Ogni riga diventa una regola; quelle che non possono (classe sconosciuta, regola numerica senza numero) vengono elencate con il motivo.",
-          "Esegui il profilo su un modello per vedere che fallisca dove te lo aspetti.",
-          "Esporta il file IDS per qualsiasi strumento che legga l'IDS, oppure continua a modificare in Excel e reimporta.",
+          "Nel visualizzatore, apri Verifica IDS e clicca su «Profili di validazione EIR / BIM…».",
+          "Clicca su Modello Excel per scaricarlo e compila una riga per requisito.",
+          "Clicca su «Importa .json, .ids o .xlsx» e scegli il .xlsx. Ogni riga diventa una regola; quelle che non possono (classe sconosciuta, regola numerica senza numero) vengono elencate con il motivo.",
+          "Premi Usa ed esegui: il profilo gira come verifica IDS sul modello aperto, così vedi che fallisce dove te lo aspetti.",
+          "Continua a modificare in Excel e reimporta, oppure esporta di nuovo il profilo in Excel con il pulsante XLSX.",
         ],
       },
       {
@@ -315,7 +315,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Il link ai requisiti verifica un modello. Non lo riceve. Ricevere i file di ogni fornitore rispetto a quei requisiti, con una ricevuta per ogni consegna, una decisione rimandata indietro e un registro che puoi mostrare mesi dopo, è il piano Reception. È costruito e collaudato con file IFC reali, ed è in anteprima. ",
+          "Il link ai requisiti verifica un modello. Non lo riceve. Ricevere i file di ogni fornitore rispetto a quei requisiti, con una ricevuta per ogni consegna, una decisione rimandata indietro e un registro che puoi mostrare mesi dopo, fa parte del piano Progetto. La casella delle consegne e l'accettazione o il rifiuto motivato sono già costruiti; i piani a pagamento non sono ancora aperti al pagamento. ",
           { text: "Come funziona un pilota di ricezione", to: "ifc-reception-pilot-step-by-step" },
           " lo mostra passo per passo; per provarlo su un progetto, ",
           { text: "parlaci", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
@@ -334,7 +334,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     seoDescription: "Posiziona l'IFC sulla mappa e ottieni pendenza, scavo e riporto, zone alluvionali ufficiali e sole con l'orizzonte reale, ogni numero con la sua fonte.",
     excerpt: "Prima di una riunione di progetto qualcuno chiede quanto è ripido il lotto, se si allaga e quanto sole prende il tetto. Un report del sito costruito dalla posizione del modello stesso, in cui ogni numero indica la fonte e il metodo su cui si basa.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Strumenti e confronti",
     categorySlug: "tools",
@@ -407,10 +407,10 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Apri l'IFC e passa alla mappa 3D. Se il file è georeferenziato si posiziona da solo; altrimenti imposta la posizione a mano.",
-          "Apri il report del sito e, se vuoi, imposta la quota della piattaforma (vuoto significa scavo uguale a riporto) e una linea di profilo.",
-          "Costruisci il report. Legge le quote attorno all'impronta, i servizi alluvionali e la traiettoria del sole per quel luogo.",
-          "Esporta in PDF, JSON o CSV.",
+          "Apri l'IFC e clicca su Mappa nella barra degli strumenti. Se il file è georeferenziato si posiziona da solo; altrimenti posizionalo nella scheda Placement.",
+          "Vai alla scheda Terrain e, sotto Rapporto del lotto, imposta se vuoi la quota della piattaforma (vuoto significa scavo uguale a riporto) e una linea di profilo per direzione e lunghezza.",
+          "Premi Genera rapporto del lotto. Legge le quote attorno all'impronta, i servizi alluvionali e la traiettoria del sole per quel luogo.",
+          "Esporta in PDF, JSON o CSV. Il rapporto resta anche salvato con il progetto su questo dispositivo.",
         ],
       },
       {
@@ -494,7 +494,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     seoDescription: "Aggancia ogni difetto a un elemento dell'IFC, aggiungi foto, filtra per lavorazione ed esporta in PDF o CSV. Gratis, nel browser, nulla viene caricato.",
     excerpt: "Le liste di difetti vivono in fogli di calcolo e cartelle di foto, e una settimana dopo nessuno ritrova la porta in questione. Una snag list gratuita in cui ogni voce punta all'elemento nell'IFC, con foto, filtri ed esportazione in PDF e CSV.",
     date: "2026-12-09",
-    dateModified: "2026-12-09",
+    dateModified: "2026-12-21",
     author: "IFC Viewer Online",
     category: "Strumenti e confronti",
     categorySlug: "tools",
@@ -533,7 +533,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "Tutto il mio team può condividere una sola lista?",
-        a: "Non oggi: ogni dispositivo tiene la propria. Una lista condivisa dal team, con responsabili e scadenze, è prevista nei piani a pagamento.",
+        a: "Non oggi: ogni dispositivo tiene la propria lista, con assegnatari e scadenze. Una lista condivisa da tutto il team, che avvisa il subappaltatore quando gli viene assegnato un difetto, è prevista nel piano Progetto.",
       },
       {
         q: "Funziona su telefono?",
@@ -549,8 +549,8 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "takeaways",
         items: [
           "Ogni difetto punta a un elemento del modello: il suo GlobalId, il suo piano, il suo tipo.",
-          "Foto, una lavorazione, uno stato e una nota per ogni difetto.",
-          "Filtra per stato, lavorazione o piano; esporta il PDF per la riunione e il CSV per il foglio di calcolo.",
+          "Foto, lavorazione, priorità, assegnatario, scadenza e stato per ogni difetto.",
+          "Filtra per stato, lavorazione, unità o scaduti; esporta il PDF per la riunione e il CSV per il foglio di calcolo.",
           "Gira nel browser, anche su telefono, e nulla viene caricato.",
         ],
       },
@@ -561,8 +561,8 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         items: [
           "Apri l'IFC nel visualizzatore, da portatile o da telefono.",
           "Vai alla scheda Site e apri Snags.",
-          "Seleziona l'elemento in 3D (la porta, il canale, il muro) e crea il difetto. Conserva il GlobalId dell'elemento.",
-          "Aggiungi foto, la lavorazione e una nota.",
+          "Seleziona l'elemento in 3D (la porta, il canale, il muro), clicca su Nuovo difetto e poi su Collega elemento selezionato. Il difetto conserva il GlobalId dell'elemento.",
+          "Aggiungi un titolo, foto, lavorazione, priorità, assegnatario e scadenza.",
           "Quando è risolto, cambia lo stato. Cliccando su un difetto torni all'elemento.",
         ],
       },
@@ -583,7 +583,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Una lista in un solo browser funziona per un solo direttore di cantiere. Un cantiere con cinque lavorazioni ha bisogno della stessa lista su ogni telefono, di un responsabile e di una scadenza per ogni difetto, e che il subappaltatore sia avvisato quando gliene viene assegnato uno. È la lista di segnalazioni condivisa dei piani a pagamento, in anteprima, il cui progetto è descritto in ",
+          "Una lista in un solo browser funziona per un solo direttore di cantiere. Un cantiere con cinque lavorazioni ha bisogno della stessa lista su ogni telefono, e che il subappaltatore sia avvisato quando gliene viene assegnato uno. È la lista del team prevista per il piano Progetto, non ancora disponibile, il cui progetto è descritto in ",
           { text: "issue BCF condivise per piccoli team", to: "shared-bcf-issues-small-teams" },
           ". Se gestisci i difetti su un progetto e vuoi la versione condivisa, lascia qui sotto la tua e-mail.",
         ],
