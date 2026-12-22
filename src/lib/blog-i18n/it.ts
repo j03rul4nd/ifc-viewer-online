@@ -18,6 +18,7 @@ import { GIS_SEARCH_POSTS_IT } from './gis-search-it'
 import './scenes-it'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_IT } from './reality-capture-it'
+import { PERFORMANCE_POSTS_IT } from './performance-it'
 
 export const BLOG_POSTS_IT: BlogPost[] = [
   {
@@ -17049,6 +17050,11 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      {
+        type: "related",
+        to: "fast-ifc-viewer-browser-performance",
+        why: "Se il file si apre ma è lento: cosa provare in un visualizzatore, con le nostre misurazioni.",
+      },
     ],
     lang: "it",
     translationKey: "large-ifc-file-browser-crash",
@@ -25634,4 +25640,5 @@ export const BLOG_POSTS_IT: BlogPost[] = [
   ...WORKSPACE_POSTS_IT,
   ...GIS_SEARCH_POSTS_IT,
   ...REALITY_POSTS_IT,
+  ...PERFORMANCE_POSTS_IT,
 ]
