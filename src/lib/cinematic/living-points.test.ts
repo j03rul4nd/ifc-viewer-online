@@ -14,7 +14,7 @@ describe('livingPointsAt', () => {
   it('starts scattered and sparse, ends assembled, dense and calm', () => {
     const a = livingPointsAt(0)
     expect(a.assemble).toBe(0)
-    expect(a.density).toBeCloseTo(0.12)
+    expect(a.density).toBeCloseTo(0.25)
     const z = livingPointsAt(1)
     expect(z).toEqual({ ...LIVING_IDLE })
   })
@@ -69,9 +69,9 @@ describe('shader patch', () => {
     const m = new THREE.PointsMaterial()
     const v0 = m.version
     const fx = installLivingPoints(m, { yMin: 0, yMax: 1, scatter: 1 })
-    expect(m.customProgramCacheKey()).toBe('living-points-v4')
+    expect(m.customProgramCacheKey()).toBe('living-points-v5')
     fx.uninstall()
-    expect(m.customProgramCacheKey()).not.toBe('living-points-v4')
+    expect(m.customProgramCacheKey()).not.toBe('living-points-v5')
     expect(m.version).toBeGreaterThan(v0)
   })
 })
@@ -82,11 +82,11 @@ describe('re-install (second clip in one session)', () => {
     const a = installLivingPoints(m, { yMin: 0, yMax: 1, scatter: 1 })
     const shader = { uniforms: {} as Record<string, { value: unknown }>, vertexShader: THREE.ShaderLib.points.vertexShader, fragmentShader: THREE.ShaderLib.points.fragmentShader }
     m.onBeforeCompile(shader as never, null as never)
-    a.set({ assemble: 0, dissolve: 1, sweep: 0.5, sizeMul: 2, density: 1 })
+    a.set({ assemble: 0, dissolve: 1, sweep: 0.5, sizeMul: 2, density: 1, lift: 1 })
     a.uninstall()
     expect(shader.uniforms.uLpDissolve.value).toBe(0)
     const b = installLivingPoints(m, { yMin: 0, yMax: 1, scatter: 1 })
-    b.set({ assemble: 0.5, dissolve: 0.25, sweep: 0.1, sizeMul: 1, density: 1 })
+    b.set({ assemble: 0.5, dissolve: 0.25, sweep: 0.1, sizeMul: 1, density: 1, lift: 1 })
     // The program compiled for the first install still sees the second one's values.
     expect(shader.uniforms.uLpDissolve.value).toBe(0.25)
   })
@@ -97,7 +97,7 @@ describe('livingPointsFadeable', () => {
     const p = cloud(100)
     const f = livingPointsFadeable(p)
     f.setRevealProgress!(0)
-    expect(p.geometry.drawRange.count).toBe(12)
+    expect(p.geometry.drawRange.count).toBe(25)
     f.setRevealProgress!(1)
     expect(p.geometry.drawRange.count).toBe(100)
     f.setOpacity(0)
@@ -105,7 +105,7 @@ describe('livingPointsFadeable', () => {
     f.restore!()
     expect(p.visible).toBe(true)
     expect(p.geometry.drawRange.count).toBe(Infinity)
-    expect((p.material as THREE.PointsMaterial).customProgramCacheKey()).not.toBe('living-points-v4')
+    expect((p.material as THREE.PointsMaterial).customProgramCacheKey()).not.toBe('living-points-v5')
   })
 })
 
@@ -128,5 +128,15 @@ describe('exposure lift for dark clouds', () => {
   })
   it('the fragment shader applies the gain', () => {
     expect(patchPointsShaders('#include <begin_vertex>\ngl_PointSize = size;', '#include <color_fragment>').fragment).toContain('uLpGain')
+  })
+})
+
+describe('livingPointsAt opening lift', () => {
+  it('starts brighter and bigger, settles before assembly, idle at the ends', () => {
+    expect(livingPointsAt(0.02).lift).toBeGreaterThan(1.5)
+    expect(livingPointsAt(0.02).sizeMul).toBeGreaterThan(1.4)
+    expect(livingPointsAt(0.35).lift).toBe(1)
+    expect(livingPointsAt(0).lift).toBe(1)
+    expect(livingPointsAt(1).lift).toBe(1)
   })
 })
