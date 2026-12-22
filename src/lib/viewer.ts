@@ -1454,6 +1454,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
       if (!governorReady) { draw(); return }
       const cam = world.camera.three
+      // Relief that arrives late may rise under a camera at rest.
+      keepAboveGround()
       const moved = !seenCam.equals(cam.matrixWorld) || !seenProj.equals(cam.projectionMatrix)
       const changed = moved || renderer.needsUpdate || !world.scene.three.children.every(still)
       if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { cameraStopped(); fragmentUpdates.request() }
