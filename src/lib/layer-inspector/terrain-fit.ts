@@ -14,6 +14,8 @@ export interface GroundGap {
   median: number
   /** Patches that had both scan ground and terrain under them. */
   patches: number
+  /** Patches with enough scan points (with or without terrain under them). */
+  cells?: number
 }
 
 /**
@@ -49,8 +51,10 @@ export function measureGroundGap(
     if (y < c.lo) { c.lo2 = c.lo; c.lo = y } else if (y < c.lo2) c.lo2 = y
   }
   const gaps: number[] = []
+  let dense = 0
   for (const [k, c] of cells) {
     if (c.n < minPerPatch) continue
+    dense++
     const cx = Math.floor(k / grid), cz = k % grid
     const g = groundAt(x0 + (cx + 0.5) * sx, z0 + (cz + 0.5) * sz)
     if (g === null || !Number.isFinite(g)) continue
@@ -60,7 +64,7 @@ export function measureGroundGap(
   gaps.sort((a, b) => a - b)
   const m = gaps.length >> 1
   const median = gaps.length % 2 ? gaps[m] : (gaps[m - 1] + gaps[m]) / 2
-  return { median, patches: gaps.length }
+  return { median, patches: gaps.length, cells: dense }
 }
 
 /** Below this the scan is "on the ground" (DEM noise, kerbs, grass). */
@@ -86,4 +90,32 @@ export function floorReseat(rung: string | null, offsetY: number, groundY: numbe
   if (offsetY !== 0 || groundY === null) return 0 // the user placed it: theirs
   const d = modelFloor - groundY
   return Math.abs(d) > FLOOR_TOLERANCE_M ? Math.round(d * 100) / 100 : 0
+}
+
+/** Rungs whose heights come from a real CRS against the map. */
+export function isGeoreferencedRung(rung: string | null): boolean {
+  return rung === 'map-conversion' || rung === 'shared-crs' || rung === 'geographic'
+}
+
+/** At least this share of the scan's patches must lie over loaded terrain. */
+export const MIN_TERRAIN_COVERAGE = 0.6
+/**
+ * A scan placed by the scene/IFC anchor (not by its own heights) is only set on
+ * the ground when it is near it: deeper than this it is misplaced, not on
+ * another datum, and moving it would hide the real problem.
+ */
+export const MAX_ANCHORED_FIT_M = 25
+
+/**
+ * Metres to lift a scan onto the map's terrain (0 = leave it). Any rung may be
+ * fitted, but only when most of the scan sits over loaded terrain, and a scan
+ * placed by an anchor only when it is within MAX_ANCHORED_FIT_M of the ground.
+ */
+export function terrainFitLift(rung: string | null, gap: GroundGap | null): number {
+  if (!gap) return 0
+  if (gap.cells !== undefined && gap.cells > 0 && gap.patches / gap.cells < MIN_TERRAIN_COVERAGE) return 0
+  const lift = terrainLift(gap)
+  if (lift <= 0) return 0
+  if (!isGeoreferencedRung(rung) && lift > MAX_ANCHORED_FIT_M) return 0
+  return lift
 }

@@ -3,7 +3,7 @@ import {
   resolveLayerView, cloudCarry, applyCloudCarry, splatCarry, applySplatCarry, newLayerId,
   fitToModel, placeBeside, composeSplat, framePose, robustBox,
 } from './layer-inspector'
-import { measureGroundGap, terrainLift } from './terrain-fit'
+import { measureGroundGap, terrainLift, terrainFitLift, MAX_ANCHORED_FIT_M } from './terrain-fit'
 import type { PointCloudEntry } from '../pointcloud/pc-types'
 import type { SplatLayerEntry } from '../../stores/splatStore'
 
@@ -145,6 +145,25 @@ describe('terrain fit', () => {
     const s = Array.from(scan(100))
     s.push(5, 20, 5)
     expect(measureGroundGap(new Float32Array(s), terrain)!.median).toBeCloseTo(0, 1)
+  })
+  it('a scan placed by the IFC/scene anchor slightly under the terrain is set on it (Glòries −1.55, Pont du Gard −0.67)', () => {
+    for (const rung of ['scene-anchor', 'local', 'manual', 'shared-crs']) {
+      expect(terrainFitLift(rung, measureGroundGap(scan(98.45), terrain))).toBeCloseTo(1.55, 1)
+      expect(terrainFitLift(rung, measureGroundGap(scan(99.33), terrain))).toBeCloseTo(0.67, 1)
+    }
+  })
+  it('an anchored scan far below the terrain is misplaced, not fitted; a georeferenced one is', () => {
+    const deep = measureGroundGap(scan(100 - MAX_ANCHORED_FIT_M - 10), terrain)
+    expect(terrainFitLift('scene-anchor', deep)).toBe(0)
+    expect(terrainFitLift('map-conversion', deep)).toBeCloseTo(MAX_ANCHORED_FIT_M + 10, 1)
+  })
+  it('a scan mostly outside the loaded terrain tile is never lifted', () => {
+    const partial = (x: number): number | null => (x < 12 ? 100 : null)
+    const gap = measureGroundGap(scan(98), (x) => partial(x))
+    expect(gap).not.toBeNull()
+    expect(terrainFitLift('scene-anchor', gap)).toBe(0)
+    expect(terrainFitLift('map-conversion', gap)).toBe(0)
+    expect(terrainFitLift('scene-anchor', null)).toBe(0)
   })
   it('no terrain under the scan → no verdict', () => {
     expect(measureGroundGap(scan(0), () => null)).toBeNull()

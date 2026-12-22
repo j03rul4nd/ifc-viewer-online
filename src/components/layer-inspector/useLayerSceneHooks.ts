@@ -3,7 +3,8 @@
 //  • A plain click on one in 3D opens its controls in the properties panel —
 //    unless that same click selected an IFC element (the element wins: it is
 //    what the user aimed at when both are under the cursor).
-//  • A georeferenced scan that lands below the map's terrain is lifted onto it
+//  • A scan that lands below the map's terrain (georeferenced, or placed by
+//    the IFC/scene anchor and near the ground) is set on it
 //    ("Fitted to terrain (+X m)", with Undo). Measured, never guessed.
 
 import React, { useEffect, useRef } from 'react'
@@ -18,7 +19,7 @@ import { useInspectorStore } from '../../lib/inspector'
 import { getSplatLayer } from '../../lib/splat/splat-registry'
 import { getRealityLayers } from '../../lib/reality/import'
 import { applyCloudOffset } from '../../lib/pointcloud/pc-gpu-sync'
-import { measureGroundGap, terrainLift, floorReseat, type GroundGap } from '../../lib/layer-inspector/terrain-fit'
+import { measureGroundGap, terrainFitLift, floorReseat, type GroundGap } from '../../lib/layer-inspector/terrain-fit'
 import { toast } from '../../stores/toastStore'
 import { openLayerInspector } from './open-layer'
 
@@ -166,7 +167,7 @@ export function useLayerSceneHooks(
     return () => clearTimeout(timer)
   }, [readyAll, viewerApiRef, t])
 
-  // ── Georeferenced scan below the terrain → lift it onto the ground ─────────
+  // ── Scan below the terrain → set it on the ground (any rung, see terrainFitLift) ─
   const mapOn = useGeoStore((s) => s.mapMode === 'on')
   const readyKey = usePointCloudStore((s) => s.clouds.filter((c) => c.status === 'ready' && c.alignment).map((c) => c.id).join('|'))
   const checked = useRef(new Set<string>())
@@ -185,7 +186,6 @@ export function useLayerSceneHooks(
       for (const c of usePointCloudStore.getState().clouds) {
         if (checked.current.has(c.id) || c.status !== 'ready' || !c.alignment) continue
         const rung = c.alignment.rung
-        const georeferenced = rung === 'map-conversion' || rung === 'shared-crs' || rung === 'geographic'
         const sample = system.samplePoints(c.id, 30_000)
         if (!sample) continue
         checked.current.add(c.id)
@@ -201,7 +201,7 @@ export function useLayerSceneHooks(
           if (stable) break
         }
         if (cancelled) return
-        const lift = georeferenced ? terrainLift(before) : 0
+        const lift = terrainFitLift(rung, before)
         let after = before
         if (lift > 0) {
           const y0 = c.alignment.offset.y
