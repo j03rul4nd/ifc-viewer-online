@@ -1,0 +1,292 @@
+{
+  "title": "Chercher ou demander",
+  "button": "Chercher",
+  "placeholder": "Un outil, un élément, ou ce dont vous avez besoin…",
+  "empty": "Rien ne correspond à « {{query}} ». Essayez d'autres mots ou le nom d'un élément.",
+  "private": "Fonctionne sur votre appareil. Rien de ce que vous tapez n'est envoyé.",
+  "move": "naviguer",
+  "choose": "choisir",
+  "close": "Fermer",
+  "back": "Retour",
+  "apply": "Appliquer",
+  "failed": "Impossible : {{reason}}",
+  "renamed": "Renommé en « {{name}} ». Ctrl+Z pour annuler.",
+  "groups": {
+    "suggested": "Suggestions",
+    "recent": "Récents",
+    "answer": "Faire maintenant",
+    "commands": "Outils",
+    "elements": "Dans votre maquette",
+    "issues": "Anomalies trouvées",
+    "layers": "Couches de la carte",
+    "maps": "Fonds de carte"
+  },
+  "needs": {
+    "model": "Ouvrez d'abord une maquette",
+    "selection": "Sélectionnez d'abord un élément",
+    "issues": "Vérifiez d'abord la maquette",
+    "edits": "Rien à annuler"
+  },
+  "row": {
+    "isolate": "Afficher seulement : {{what}}",
+    "hide": "Masquer : {{what}}",
+    "show": "Réafficher : {{what}}",
+    "count": "{{total}} dans la maquette : {{what}}",
+    "countHint": "Choisissez pour n'afficher que ceux-ci",
+    "elements": "{{total}} éléments",
+    "sun": "Soleil et ombres : {{when}}",
+    "place": "Placer la maquette à {{where}}",
+    "urlIfc": "Ouvrir cet IFC",
+    "urlLayer": "Ajouter ce fichier comme couche",
+    "urlMap": "Utiliser cette adresse comme fond de carte",
+    "rename": "Renommer « {{from}} » en « {{to}} »",
+    "issue": "{{total}} trouvées",
+    "canFix": "{{total}} trouvées · réparables ici",
+    "fixable": "{{total}} réparables automatiquement",
+    "more": "{{total}} de plus. Continuez à taper pour préciser.",
+    "file": "Fichier : {{name}}"
+  },
+  "form": {
+    "name": "Nouveau nom",
+    "date": "Date",
+    "time": "Heure",
+    "lat": "Latitude",
+    "lon": "Longitude"
+  },
+  "kinds": {
+    "walls": "Murs",
+    "curtainWalls": "Murs-rideaux",
+    "doors": "Portes",
+    "windows": "Fenêtres",
+    "slabs": "Dalles",
+    "roofs": "Toitures",
+    "columns": "Poteaux",
+    "beams": "Poutres",
+    "stairs": "Escaliers",
+    "railings": "Garde-corps",
+    "spaces": "Espaces",
+    "furniture": "Mobilier",
+    "pipes": "Tuyaux",
+    "ducts": "Gaines",
+    "lights": "Luminaires",
+    "coverings": "Plafonds et revêtements",
+    "foundations": "Fondations",
+    "proxies": "Éléments non classés",
+    "plates": "Plaques",
+    "members": "Membrures"
+  },
+  "commands": {
+    "openIfc": {
+      "label": "Ouvrir un fichier IFC",
+      "desc": "Depuis votre ordinateur. Le fichier reste sur votre appareil"
+    },
+    "addData": {
+      "label": "Ajouter des données",
+      "desc": "IFC, scans, maillages, couches, dessins ou vidéo, ensemble"
+    },
+    "demos": {
+      "label": "Ouvrir un exemple",
+      "desc": "Bâtiments, villes et scans prêts à essayer"
+    },
+    "gisLayers": {
+      "label": "Ajouter une couche SIG",
+      "desc": "GeoJSON, GeoPackage, Shapefile, KML, CityJSON ou WFS sur la carte"
+    },
+    "liveData": {
+      "label": "Connecter des données en direct",
+      "desc": "Capteurs, vélos, trafic ou votre propre flux sur la maquette"
+    },
+    "pointCloud": {
+      "label": "Charger un nuage de points",
+      "desc": "Comparez le scan à la maquette"
+    },
+    "mesh3d": {
+      "label": "Placer un objet 3D",
+      "desc": "GLB, OBJ ou STL à côté du bâtiment"
+    },
+    "video3d": {
+      "label": "Projeter la vidéo d'une caméra",
+      "desc": "Un clip ou une caméra de surveillance sur la maquette"
+    },
+    "validate": {
+      "label": "Vérifier la maquette",
+      "desc": "Trouver les erreurs et obtenir le Health Score"
+    },
+    "issues": {
+      "label": "Voir les anomalies",
+      "desc": "La liste de ce que la vérification a trouvé"
+    },
+    "issues3d": {
+      "label": "Voir les anomalies en 3D",
+      "desc": "Colorer les éléments qui posent problème"
+    },
+    "ids": {
+      "label": "Contrôler avec un IDS",
+      "desc": "La maquette porte-t-elle les informations du contrat ?"
+    },
+    "compare": {
+      "label": "Comparer deux versions",
+      "desc": "Ce qui a été ajouté, retiré ou modifié"
+    },
+    "clash": {
+      "label": "Chercher les collisions",
+      "desc": "Les éléments qui se traversent"
+    },
+    "fixSafe": {
+      "label": "Réparer automatiquement ce qui est sûr",
+      "desc": "GUID en double, jeux de propriétés vides… revérifiés avant d'être gardés"
+    },
+    "fixGeoref": {
+      "label": "Corriger la position et les unités",
+      "desc": "La maquette tombe au mauvais endroit ou à la mauvaise taille"
+    },
+    "fixProxy": {
+      "label": "Classer les éléments sans classe",
+      "desc": "Transformer les proxys en murs, portes ou équipements"
+    },
+    "fixQuantities": {
+      "label": "Compléter les quantités manquantes",
+      "desc": "Surfaces, volumes et longueurs calculés depuis la géométrie"
+    },
+    "fixNames": {
+      "label": "Corriger les noms",
+      "desc": "Noms vides ou en double, un modèle pour tous"
+    },
+    "rename": {
+      "label": "Renommer l'élément sélectionné",
+      "desc": "Tapez un nouveau nom. C'est annulable"
+    },
+    "showAll": {
+      "label": "Tout réafficher",
+      "desc": "Annule tous les masquages et isolements"
+    },
+    "resetCamera": {
+      "label": "Centrer la vue",
+      "desc": "Ramener la maquette dans le cadre"
+    },
+    "viewTop": {
+      "label": "Voir d'en haut",
+      "desc": "Caméra à la verticale"
+    },
+    "viewFront": {
+      "label": "Voir de face",
+      "desc": "Caméra devant la façade"
+    },
+    "tree": {
+      "label": "Ouvrir l'arborescence",
+      "desc": "Sites, étages et éléments"
+    },
+    "properties": {
+      "label": "Voir les propriétés",
+      "desc": "Tout ce que l'IFC dit de l'élément sélectionné"
+    },
+    "quantities": {
+      "label": "Voir les quantités",
+      "desc": "Nombres, surfaces et volumes par type"
+    },
+    "legend": {
+      "label": "Légende par type",
+      "desc": "Afficher, masquer et colorer les types d'éléments"
+    },
+    "scene": {
+      "label": "Disposer les maquettes",
+      "desc": "Déplacer, tourner et aligner chaque maquette"
+    },
+    "undo": {
+      "label": "Annuler la dernière modification",
+      "desc": "Votre fichier d'origine n'est jamais touché"
+    },
+    "theme": {
+      "label": "Passer du clair au sombre",
+      "desc": "L'apparence de l'application"
+    },
+    "measure": {
+      "label": "Mesurer",
+      "desc": "Distances, angles et surfaces sur la maquette"
+    },
+    "section": {
+      "label": "Couper la maquette",
+      "desc": "Un plan de coupe pour voir l'intérieur"
+    },
+    "plans": {
+      "label": "Plans d'étage",
+      "desc": "Étage par étage, vu d'en haut"
+    },
+    "drawings": {
+      "label": "Dessins 2D",
+      "desc": "Ouvrir un DXF ou tirer un plan de la maquette"
+    },
+    "steel": {
+      "label": "Métré acier",
+      "desc": "Profilés, longueurs et poids"
+    },
+    "sketch": {
+      "label": "Dessiner en 3D",
+      "desc": "Esquissez murs et pièces, obtenez un IFC"
+    },
+    "map": {
+      "label": "Voir sur la carte",
+      "desc": "Rues, terrain et bâtiments voisins"
+    },
+    "basemap": {
+      "label": "Changer le fond de carte",
+      "desc": "Satellite, rues ou cartes officielles de chaque pays"
+    },
+    "mapSource": {
+      "label": "Utiliser mon service de cartes",
+      "desc": "Votre adresse WMS ou de tuiles"
+    },
+    "placeAt": {
+      "label": "Placer par coordonnées",
+      "desc": "Tapez latitude et longitude"
+    },
+    "sun": {
+      "label": "Étudier le soleil et les ombres",
+      "desc": "Toute date et heure au lieu réel"
+    },
+    "flood": {
+      "label": "Simuler une inondation",
+      "desc": "Pluie et montée des eaux sur le terrain réel"
+    },
+    "export": {
+      "label": "Télécharger",
+      "desc": "L'IFC avec vos modifications, un rapport, BCF ou GLB"
+    },
+    "embed": {
+      "label": "L'intégrer à un site web",
+      "desc": "Le code à coller dans une page"
+    },
+    "shareScene": {
+      "label": "Partager la scène",
+      "desc": "Un lien avec maquettes, couches, carte et vue"
+    },
+    "client": {
+      "label": "Présenter à un client",
+      "desc": "Un écran épuré, seulement la maquette"
+    },
+    "tour": {
+      "label": "Créer une visite guidée",
+      "desc": "Des étapes avec texte, l'une après l'autre"
+    },
+    "clip": {
+      "label": "Créer une vidéo",
+      "desc": "Un court clip de la maquette, prêt à publier"
+    },
+    "cover": {
+      "label": "Créer une couverture",
+      "desc": "Une planche ou une affiche depuis votre vue"
+    },
+    "shortcuts": {
+      "label": "Raccourcis clavier",
+      "desc": "Toutes les touches en une liste"
+    },
+    "guides": {
+      "label": "Guides et articles",
+      "desc": "Comment faire chaque chose, pas à pas"
+    },
+    "claude": {
+      "label": "L'utiliser depuis Claude",
+      "desc": "Connectez le serveur MCP et demandez avec vos mots"
+    }
+  }
+}

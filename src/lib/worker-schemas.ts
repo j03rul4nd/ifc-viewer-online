@@ -715,3 +715,25 @@ export function parseValidationResultMsg(raw: unknown): ParseResult<z.infer<type
   }
   return { ok: true, data: result.data }
 }
+
+// ── layer-files.worker ─────────────────────────────────────────────────────────
+
+// The envelope only: geometry runs to hundreds of thousands of coordinates and
+// parseGeoJson checks every one of them right after.
+const LayerFilesMsgSchema = z.object({
+  results: z.array(z.discriminatedUnion('ok', [
+    z.object({ ok: z.literal(false), name: z.string(), errorKey: z.string() }),
+    z.object({
+      ok: z.literal(true), name: z.string(),
+      layers: z.array(z.object({
+        name: z.string(), crs: z.string().nullable(), wkt: z.string().optional(),
+        features: z.custom<unknown[]>((v) => Array.isArray(v)), truncated: z.number().optional(),
+      })),
+    }),
+  ])),
+})
+
+export function parseLayerFilesMsg(raw: unknown): z.infer<typeof LayerFilesMsgSchema>['results'] | null {
+  const r = LayerFilesMsgSchema.safeParse(raw)
+  return r.success ? r.data.results : null
+}

@@ -9,6 +9,7 @@ import { notifyNav, type Tone } from './ui'
 import { ME, openWorkspace, today, useChecklists } from './sections/MyChecklist'
 import { myItems } from '../../lib/workspace-workflows/checklists'
 import { useTx, type Tx } from './i18n'
+import { useJ, type Jt } from './sections/projects/strings'
 import { dayText } from './dates'
 import { useAccess } from './roles'
 import { dismiss, loadDismissed, nextSteps, type NextStep } from '../../lib/workspace/context/next-steps'
@@ -19,20 +20,26 @@ import { newFileScene } from '../../lib/workspace/cde/file-scenes'
 import { mostUsed } from '../../lib/workspace/quick-access'
 import { useScenes } from './studio/useScenes'
 import { useWork } from './work/useWork'
+import { showsSamples } from './sample-data'
+import { useIssueAlerts } from './sections/issues/useIssueAlerts'
 
-function words(tx: Tx, s: NextStep): { title: string; why: string; action: string } {
+/** Waiting work of the same kind shows once, saying how much more there is. */
+const withMore = (w: ReturnType<typeof words>, s: NextStep, j: Jt) => (s.more && ['review', 'late', 'today', 'fix'].includes(s.kind) ? { ...w, why: `${w.why} · ${j('And {{n}} more', { n: s.more })}` } : w)
+
+function words(tx: Tx, j: Jt, s: NextStep): { title: string; why: string; action: string } {
   const { name, other = '', count = 0 } = s
   switch (s.kind) {
     case 'review': return { title: name, why: tx('They are waiting for your approval.'), action: tx('Review') }
     case 'publish': return { title: name, why: tx('Everyone approved it. Only publishing is left.'), action: tx('Publish') }
-    case 'late': return { title: name, why: tx('It is yours and its date has passed.'), action: tx('Open') }
+    case 'late': return { title: name, why: s.due ? tx('Overdue: {{date}}', { date: dayText(s.due) }) : tx('It is yours and its date has passed.'), action: tx('Open') }
+    case 'today': return { title: name, why: j('Due today'), action: tx('Open') }
     case 'fix': return { title: name, why: tx('A reviewer asked for changes.'), action: tx('See what') }
     case 'compare-scan': return { title: tx('Compare the scan with the model'), why: tx('{{scan}} and {{model}} are in the same project and no scene shows them together.', { scan: name, model: other }), action: tx('Compare') }
     case 'first-scene': return { title: tx('Make a scene of {{name}}', { name }), why: tx('It is in Files and nobody can see it in 3D yet.'), action: tx('Open in 3D') }
     case 'views': return { title: tx('Save the first views of {{name}}', { name }), why: tx('Without views it cannot be presented or put on a client page.'), action: tx('Open') }
     case 'client-page': return { title: tx('Show {{name}} to the client', { name }), why: tx('It has a certificate and the client has nowhere to see it.'), action: tx('Make a page') }
     case 'unassigned': return { title: tx('{{count}} tasks without an owner', { count }), why: name, action: tx('Assign') }
-    case 'score-drop': return { title: tx('{{name}} dropped {{count}} points', { name, count }), why: tx('The last version has more errors than the one before.'), action: tx('See which') }
+    case 'score-drop': return { title: tx('{{name}} dropped {{count}} points', { name, count }), why: j('The newest version has more problems than the one before.'), action: tx('See which') }
   }
 }
 
@@ -41,10 +48,11 @@ export interface Attention { tone: Tone; title: string; detail: string; action: 
 /** One list for the whole page, and never longer than this. */
 const MAX = 5
 
-export default function NextSteps({ data, actions, account = [] }: SectionProps & { account?: Attention[] }) {
-  const tx = useTx()
+/** quiet: say nothing at all when nothing waits (the first-steps page has its own list). */
+export default function NextSteps({ data, actions, account = [], quiet = false }: SectionProps & { account?: Attention[]; quiet?: boolean }) {
+  const tx = useTx(), j = useJ()
   const { can } = useAccess()
-  const sample = data.projects.length > 0
+  const sample = showsSamples(data)
   const work = useWork({ sample })
   const { scenes, save } = useScenes(sample)
   const [cde, setCde] = useState<CdeState | null>(null)
@@ -56,12 +64,15 @@ export default function NextSteps({ data, actions, account = [] }: SectionProps 
     visits: Object.fromEntries(mostUsed(20).filter((e) => e.kind === 'section').map((e) => [e.id, e.count])),
     can: { pages: data.account.plan === 'team' && can('version.publish'), scenes: can('version.upload') },
   }), [work, cde, scenes, gone, data, can])
-  const { lists } = useChecklists()
-  const late = myItems(lists, ME, today()).filter((i) => i.overdue)
+  const { lists, seeded } = useChecklists()
+  const alerts = useIssueAlerts()
+  const late = (seeded && !sample ? [] : myItems(lists, ME, today())).filter((i) => i.overdue)
   const urgent = account.filter((a) => a.tone === 'danger' || a.tone === 'warn'), rest = account.filter((a) => !urgent.includes(a))
 
   const at = (section: Parameters<typeof actions.go>[0], rest: string) => { actions.go(section); history.replaceState(null, '', `/workspace/${section}/${rest}${location.search}`); notifyNav() }
   const run = (s: NextStep) => {
+    // Several late: the list of them, not only the first.
+    if (s.kind === 'late' && s.more) { const p = new URLSearchParams(location.search); p.set('q', 'is:late'); return openWorkspace(`work?${p}`) }
     if (s.workN) return at('work', String(s.workN))
     if (s.projectId) return s.kind === 'client-page' ? openWorkspace(`pages/new/${s.projectId}`) : actions.openProject(s.projectId)
     if (s.sceneId) return at('scenes', s.sceneId)
@@ -70,10 +81,12 @@ export default function NextSteps({ data, actions, account = [] }: SectionProps 
   // Urgent account lines, then what people wait for, then the rest.
   const lines: Array<{ id: string; title: string; why: string; action: string; run: () => void; drop?: () => void }> = [
     ...urgent.map((a, i) => ({ id: `u${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
-    ...late.map((i) => ({ id: `c${i.list}${i.id}`, title: i.text, why: tx('Overdue since {{date}}', { date: i.due ? dayText(i.due) : '' }), action: tx('Open'), run: () => openWorkspace('workflows/checklists') })),
-    ...steps.map((x) => ({ id: x.id, ...words(tx, x), run: () => run(x), drop: () => setGone(dismiss(x)) })),
+    ...late.map((i) => ({ id: `c${i.list}${i.id}`, title: i.text, why: tx('Overdue: {{date}}', { date: i.due ? dayText(i.due) : '' }), action: tx('Open'), run: () => openWorkspace('workflows/checklists') })),
+    ...alerts.map((a) => ({ ...a, action: tx('Open'), run: () => openWorkspace(a.to) })),
+    ...steps.map((x) => ({ id: x.id, ...withMore(words(tx, j, x), x, j), run: () => run(x), drop: () => setGone(dismiss(x)) })),
     ...rest.map((a, i) => ({ id: `r${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
   ].slice(0, MAX)
+  if (quiet && lines.length === 0) return null
   return (
     <section aria-labelledby="next" className="mb-8" data-testid="next-steps" data-tour="next-steps">
       <h2 id="next" className="mb-1 text-[16px] font-semibold">{tx('What comes next')}</h2>

@@ -9,7 +9,11 @@ import { isPinnedDefaultPath } from './pinnedDefault'
 
 // '/' and '/delivery/' are served in English; they ignore stored and browser
 // languages (see pinnedDefault.ts) and do not overwrite the stored choice.
-const PINNED_DEFAULT = typeof window !== 'undefined' && isPinnedDefaultPath(window.location.pathname)
+// A shared report (`/#report=…`) is opened by a person, not a crawler: it follows
+// the reader's own language like every other screen.
+const PINNED_DEFAULT = typeof window !== 'undefined'
+  && isPinnedDefaultPath(window.location.pathname)
+  && !window.location.hash.includes('report=')
 
 // ── Re-export everything callers need (single import surface) ─────────────────
 export { SUPPORTED_LOCALES, DEFAULT_LOCALE, LOCALE_REGISTRY } from './registry'
@@ -122,7 +126,7 @@ void i18n
     resourcesToBackend(
       (language: string, namespace: string) => {
         // The paid workspace namespace is never bundled, not even in EN: it loads with its route.
-        if (language === DEFAULT_LOCALE && namespace !== 'workspace' && namespace !== 'sketch' && namespace !== 'delivery' && namespace !== 'ski' && namespace !== 'reality' && namespace !== 'lidar' && namespace !== 'addmedia' && namespace !== 'context-why' && namespace !== 'project') return Promise.resolve({}) // already bundled; guard for Rollup
+        if (language === DEFAULT_LOCALE && namespace !== 'workspace' && namespace !== 'search' && namespace !== 'sketch' && namespace !== 'delivery' && namespace !== 'ski' && namespace !== 'reality' && namespace !== 'lidar' && namespace !== 'addmedia' && namespace !== 'context-why' && namespace !== 'project') return Promise.resolve({}) // already bundled; guard for Rollup
         return loadLocaleNamespace(language, namespace)
       },
     ),

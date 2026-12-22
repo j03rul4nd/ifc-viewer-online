@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "Capas de datos",
-        "desc": "Puntos, rutas y zonas desde archivos GeoJSON o CSV, URL, servicios WFS o fuentes públicas en vivo."
+        "desc": "Puntos, rutas y zonas desde archivos GeoJSON, GeoPackage, Shapefile, KML o CSV, URL, servicios WFS o fuentes públicas en vivo."
       },
       "devices": {
         "title": "Dispositivos en vivo",

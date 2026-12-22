@@ -1,49 +1,282 @@
 {
   "type": {
     "residential": {
-      "name": "Residencial"
+      "name": "Residencial",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "As áreas das habitações costumam ser lidas das quantidades dos espaços.",
+        "RULE_MISSING_CLASSIFICATION": "Os quadros de fogos e divisões costumam ser agrupados por classificação."
+      }
     },
     "office": {
-      "name": "Escritórios"
+      "name": "Escritórios",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "As áreas úteis e brutas por piso são um entregável habitual em escritórios.",
+        "RULE_PROXY_OVERUSE": "Fachadas-cortina e tetos falsos são muitas vezes exportados como proxies em modelos de escritórios."
+      }
     },
     "healthcare": {
-      "name": "Saúde"
+      "name": "Saúde",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "Os gases medicinais e a ventilação costumam ser verificados por sistema.",
+        "RULE_SPACE_AREA_MISSING": "As fichas de compartimento costumam depender dos códigos e áreas dos espaços."
+      }
     },
     "education": {
-      "name": "Educação"
+      "name": "Educação",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "As áreas das salas de aula costumam ser comparadas com a ocupação."
+      }
     },
     "steel_structure": {
-      "name": "Estrutura metálica"
+      "name": "Estrutura metálica",
+      "why": {
+        "RULE_MISSING_MATERIAL": "A classe do aço determina o peso e as listas de fabrico.",
+        "RULE_LOD_QUANTITY_MISSING": "O comprimento e o peso por perfil vêm das quantidades base.",
+        "RULE_PROXY_OVERUSE": "Os proxies ficam fora da medição de aço por perfil."
+      }
     },
     "concrete_precast_modular": {
-      "name": "Betão pré-fabricado / modular"
+      "name": "Betão pré-fabricado / modular",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "As armaduras tornam muitas vezes enormes as exportações de pré-fabricados."
+      }
     },
     "mep_heavy": {
-      "name": "Instalações"
+      "name": "Instalações",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "Elementos fora de um sistema não podem ser seguidos nem listados por sistema.",
+        "RULE_CONNECTED_MEP": "Sem ligações entre portas MEP não há rede para percorrer.",
+        "RULE_ELEMENT_IN_BUILDING": "Instalações sem piso são difíceis de localizar em obra."
+      }
     },
     "road": {
-      "name": "Estrada"
+      "name": "Estrada",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "As entidades de estrada (traçado, camadas, lancis) só existem no IFC 4.3."
+      }
     },
     "rail": {
-      "name": "Ferrovia"
+      "name": "Ferrovia",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "As entidades ferroviárias e a sobrelevação só existem no IFC 4.3."
+      }
     },
     "bridge": {
-      "name": "Ponte"
+      "name": "Ponte",
+      "why": {
+        "RULE_SPATIAL_HIERARCHY": "Uma ponte exportada como edifício com pisos perde a sua estrutura real."
+      }
     },
     "tunnel": {
-      "name": "Túnel"
+      "name": "Túnel",
+      "why": {
+        "RULE_PROXY_OVERUSE": "O IfcTunnel não existe no IFC 4.3, por isso os túneis chegam muitas vezes como proxies."
+      }
     },
     "site_landscape": {
-      "name": "Arranjos exteriores"
+      "name": "Arranjos exteriores",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "As malhas de terreno e árvores costumam dominar o tamanho do ficheiro."
+      }
     },
     "renovation_heritage": {
-      "name": "Reabilitação / património"
+      "name": "Reabilitação / património",
+      "why": {
+        "RULE_EMPTY_PROPERTY_VALUE": "O estado existente, novo ou a demolir tem de estar preenchido para separar quantidades."
+      }
     },
     "industrial_plant": {
-      "name": "Instalação industrial"
+      "name": "Instalação industrial",
+      "why": {
+        "RULE_PROXY_OVERUSE": "Os equipamentos industriais são muitas vezes exportados como malhas proxy únicas.",
+        "RULE_MEP_SYSTEM_MISSING": "Os números de tag e os sistemas ligam os equipamentos aos P&ID."
+      }
     },
     "hospitality": {
-      "name": "Hotelaria"
+      "name": "Hotelaria",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "As áreas dos quartos e suites costumam ser lidas das quantidades dos espaços.",
+        "RULE_MISSING_CLASSIFICATION": "Os quadros por tipo de quarto costumam ser agrupados por classificação."
+      }
+    }
+  },
+  "ui": {
+    "title": "Contexto detetado",
+    "type": "Tipo de projeto",
+    "country": "País",
+    "phase": "Fase",
+    "tool": "Software de origem",
+    "schema": "Esquema IFC",
+    "none": "Não detetado",
+    "auto": "Automático",
+    "why": "Porquê este contexto?",
+    "evidence": "Com base em",
+    "user": "Definido por si",
+    "reset": "Usar o contexto detetado",
+    "lowConfidence": "Pouca certeza, verifique",
+    "phases": {
+      "design": "Projeto",
+      "as-built": "As-built",
+      "renovation": "Reabilitação",
+      "unknown": "Desconhecida"
+    }
+  },
+  "national": {
+    "ES": {
+      "name": "Espanha",
+      "plan-bim-age": "Os concursos da administração central espanhola introduzem o BIM por fases segundo a Orden PCM/818/2023; o calendário depende do valor do contrato."
+    },
+    "UK": {
+      "name": "Reino Unido",
+      "uniclass": "Os projetos no Reino Unido costumam usar a classificação Uniclass 2015 (tabelas Co, En, SL, EF, Ss, Pr…).",
+      "iso19650-naming": "Prática comum: nomes de ficheiros e contentores segundo a ISO 19650 UK.",
+      "cobie-handover": "Prática comum: a entrega COBie precisa de espaços, tipos e sistemas."
+    },
+    "NL": {
+      "name": "Países Baixos",
+      "ils-nlsfb": "A BIM basis ILS pede um código NL-SfB de 4 dígitos em cada elemento.",
+      "ils-storeys": "BIM basis ILS: cada objeto no piso certo; só níveis de construção como pisos.",
+      "ils-origin": "Prática comum: manter o modelo perto da origem, com a mesma origem em todas as disciplinas."
+    },
+    "SG": {
+      "name": "Singapura",
+      "corenetx-30k": "O CORENET X é obrigatório desde 1 out 2025 para projetos novos com 30 000 m² ou mais de GFA.",
+      "corenetx-5k": "O CORENET X é obrigatório a partir de 1 out 2026 para projetos novos com 5000 m² ou mais de GFA.",
+      "corenetx-ongoing": "O CORENET X aplica-se a projetos em curso a partir de 1 out 2027.",
+      "ifc-sg": "O IFC-SG é exigido em construção nova e em ampliações e alterações que acrescentem 5000 m² ou mais de GFA."
+    },
+    "DE": {
+      "name": "Alemanha",
+      "bim-deutschland": "Prática comum: os projetos públicos seguem os modelos da BIM Deutschland."
+    },
+    "NORDIC": {
+      "name": "Países nórdicos",
+      "simba-2": "A Statsbygg (Noruega) verifica automaticamente os requisitos SIMBA: SIMBA 1.3 em IFC2x3, SIMBA 2.0 em IFC4.",
+      "cobim": "Prática comum na Finlândia: requisitos COBIM."
+    },
+    "US": {
+      "name": "Estados Unidos",
+      "nbims": "Prática comum: classificação OmniClass / UniFormat."
+    }
+  },
+  "k": {
+    "K01": {
+      "title": "Modelo longe da origem"
+    },
+    "K02": {
+      "title": "Sem georreferenciação"
+    },
+    "K03": {
+      "title": "Elementos fora da estrutura espacial"
+    },
+    "K04": {
+      "title": "Elementos no edifício, não num piso"
+    },
+    "K05": {
+      "title": "Nomes ou cotas de piso incoerentes"
+    },
+    "K06": {
+      "title": "Demasiados proxies"
+    },
+    "K07": {
+      "title": "Tipo predefinido por indicar"
+    },
+    "K08": {
+      "title": "USERDEFINED sem tipo de objeto"
+    },
+    "K09": {
+      "title": "GlobalId duplicado ou inválido"
+    },
+    "K10": {
+      "title": "Sem classificação"
+    },
+    "K11": {
+      "title": "Sistema de classificação invulgar para o país"
+    },
+    "K12": {
+      "title": "Faltam quantidades base"
+    },
+    "K13": {
+      "title": "Falta o perfil de aço"
+    },
+    "K14": {
+      "title": "Falta o peso do aço"
+    },
+    "K15": {
+      "title": "Falta o material"
+    },
+    "K16": {
+      "title": "Aberturas que não vazam ou sem preenchimento"
+    },
+    "K17": {
+      "title": "Espaços em falta ou sem área"
+    },
+    "K18": {
+      "title": "IsExternal / LoadBearing por indicar"
+    },
+    "K19": {
+      "title": "Resistência ao fogo vazia"
+    },
+    "K20": {
+      "title": "Elemento MEP fora de um sistema"
+    },
+    "K21": {
+      "title": "Portas MEP sem ligação"
+    },
+    "K22": {
+      "title": "Traçado sem lógica de negócio"
+    },
+    "K23": {
+      "title": "Infraestrutura modelada como edifício"
+    },
+    "K24": {
+      "title": "Elementos demolidos contabilizados"
+    },
+    "K25": {
+      "title": "Faces que se autointersetam",
+      "note": "A buildingSMART desativou as suas próprias verificações disto em dezembro de 2026; esta verificação é nossa, não um requisito da bSI."
+    },
+    "K26": {
+      "title": "Conflito entre exportadores"
+    },
+    "K27": {
+      "title": "As unidades não correspondem à geometria"
+    },
+    "K28": {
+      "title": "Nomes genéricos ou vazios"
+    },
+    "K29": {
+      "title": "Geometria duplicada"
+    },
+    "K30": {
+      "title": "Ficheiro de infraestrutura que não é IFC 4.3"
+    }
+  },
+  "tool": {
+    "revit": {
+      "ifc4x3-unexpected-errors": "Há utilizadores do Revit com «erros inesperados» ao exportar IFC 4.3; veja que elementos constam do registo de exportação.",
+      "exporter-addin-conflict": "Revit 2026: se a exportação falhar, desative o exportador integrado ou o suplemento IFC.",
+      "param-mapping-ui": "O Revit 2027 mapeia parâmetros para conjuntos de propriedades na configuração de exportação; verifique esse mapeamento.",
+      "base-quantities-off": "Prática comum: ativar «Exportar quantidades base».",
+      "levels-as-storeys": "Prática comum: exportar só os pisos do edifício, não todos os níveis."
+    },
+    "archicad": {
+      "ifc43-native": "O Archicad 29 lê e escreve IFC 4.3 nativamente.",
+      "ac29-early-43-missing-entities": "As primeiras versões do Archicad 29 omitiam algumas entidades na exportação IFC 4.3; atualize para a mais recente.",
+      "addon-props-fixed": "O Archicad 29.x exporta os valores de propriedades dos suplementos; volte a exportar com uma versão atualizada.",
+      "morph-proxies": "Prática comum: os morphs e objetos são exportados como proxies se não forem mapeados."
+    },
+    "tekla": {
+      "assembly-double-count": "Prática comum: verificar que conjuntos e peças não são contados duas vezes.",
+      "tekla-psets-not-qto": "O Tekla escreve sempre quantidades em IFC4; em IFC2x3 só escreve quantidades base com a opção Base quantities marcada.",
+      "bolts-no-geometry": "O Tekla exporta os parafusos como B-rep; só faltam quando a entidade IFC da peça é None."
+    },
+    "allplan": {
+      "rebar-heavy": "Prática comum: as armaduras tornam as exportações pesadas."
+    },
+    "civil3d": {
+      "large-coordinates": "Prática comum: as coordenadas topográficas ficam gravadas na geometria; use uma conversão de mapa.",
+      "alignment-geometry-only": "Prática comum: verificar que o traçado inclui a planta e o perfil longitudinal."
     }
   }
 }

@@ -7,7 +7,7 @@ import path from 'node:path'
 const track = vi.fn()
 vi.mock('../lib/analytics', () => ({ trackWelcomeIntent: (p: unknown) => track(p) }))
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (k: string) => k }),
+  useTranslation: () => ({ i18n: { resolvedLanguage: 'en', language: 'en' }, t: (k: string) => k }),
 }))
 
 import WelcomeView, { WELCOME_INTENTS } from './WelcomeView'

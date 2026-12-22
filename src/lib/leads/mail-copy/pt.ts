@@ -48,7 +48,7 @@ const pt: LangPack = {
         { lead: 'Sem complicar.', text: 'Abra Colisões, deixe Rígida com a tolerância padrão e agrupe por piso.' },
         { lead: 'Vá onde dói.', text: 'Comece pelo piso com mais colisões e, dentro dele, pelo par de especialidades que se repete.' },
       ],
-      image: { file: 'live-clash-hotel-vela-groups.jpg', alt: 'Colisões agrupadas por piso e par de especialidades', caption: 'Colisões agrupadas por piso num modelo de hotel. É a vista de onde parto.' },
+      image: { file: 'clash-groups-by-storey.jpg', alt: 'Colisões agrupadas por piso', caption: 'Colisões agrupadas por piso num modelo de hotel. É a vista de onde parto.' },
       close: [
         'A versão grátis mostra 20 colisões completas e o total real do resto, para saber o tamanho do problema antes de o ver todo. Nada é carregado.',
         'A lista completa, as execuções guardadas e a exportação BCF são Pro. O Pro está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir.',
@@ -69,7 +69,7 @@ const pt: LangPack = {
         { lead: 'Esconda o que não usa.', text: 'Espaços, mobiliário, anotações. Ou exporte dividido por especialidade ou piso.' },
         { lead: 'Salte o 3D.', text: 'Se precisa dos dados, «Validar sem 3D» dá-lhe o Health Score e todos os problemas sem carregar geometria.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Validar um IFC no navegador sem o carregar', caption: 'Tudo corre no seu computador. É essa a razão, e o limite.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validar um IFC no navegador sem o carregar', caption: 'Tudo corre no seu computador. É essa a razão, e o limite.' },
       close: [
         'A maioria das cargas que falham são ficheiros com mais de 300 MB. Para esses, feche outros separadores e use um navegador de secretária.',
         'O streaming converte o modelo uma vez e envia-o por partes, para que um ficheiro de várias centenas de MB abra num portátil normal. Está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir.',
@@ -110,7 +110,7 @@ const pt: LangPack = {
         { lead: 'Um link por subempreiteiro.', text: 'Verificam o IFC no navegador antes de o enviar.' },
         { lead: 'Decide você.', text: 'O relatório chega com o modelo e, em cada problema, aceita, devolve ou dispensa.' },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Fluxo de receção de entregas, do pacote à decisão', caption: 'Todo o fluxo num ecrã. Capturado da versão que funciona.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabela-resumo com quatro arquivos IFC, o seu Health Score, os resultados do IDS e do nome de arquivo e botões de aceitar ou rejeitar', caption: 'Quatro envios contra um pacote: um cumpre, dois falham no IDS e um falha no nome do arquivo.' },
       close: [
         'O plano acrescenta o projeto alojado: link partilhado, histórico de versões e 5 lugares, por {{price.project.monthly}} por mês ({{price.project.perMonthYearly}} por mês no anual). Os 10 primeiros clientes têm 30 % de desconto durante 12 meses.',
         'Está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir, com essas condições.',
@@ -194,7 +194,7 @@ const pt: LangPack = {
         { lead: 'Guarde um perfil de regras.', text: 'Fique com as regras que importam ao seu cliente, para a próxima verificação começar daí.' },
         { lead: 'Verifique uma entrega antes de chegar.', text: 'Um pacote (IDS, pontuação mínima, nome de ficheiro) para a próxima entrega.', link: { label: 'Definir o pacote', path: '/delivery' } },
       ],
-      image: { file: 'verifiable-ifc-quality-report-1600x900.jpg', alt: 'Relatório de qualidade verificável de um modelo IFC', caption: 'O certificado de uma verificação. Uma das coisas que a sua conta guarda.' },
+      image: { file: 'screens/proof/certificate-crop.jpg', alt: 'Relatório de qualidade verificável de um modelo IFC', caption: 'O certificado de uma verificação. Uma das coisas que a sua conta guarda.' },
       close: [
         'Tudo isto é grátis e corre no seu navegador.',
         'Abra o mesmo projeto noutro computador e as pontuações anteriores estão lá. Nada para configurar.',
@@ -236,7 +236,7 @@ const pt: LangPack = {
         { lead: 'Esconda categorias inteiras.', text: 'Espaços, mobiliário, anotações. O que está escondido deixa de custar.' },
         { lead: 'Salte o 3D.', text: 'Se precisa dos dados, «Validar sem 3D» dá-lhe o Health Score e todos os problemas sem carregar geometria.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Validar um IFC no navegador sem o carregar', caption: 'Tudo corre no seu computador. É essa a razão, e o limite.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validar um IFC no navegador sem o carregar', caption: 'Tudo corre no seu computador. É essa a razão, e o limite.' },
       close: [
         'A maioria das cargas que falham são ficheiros com mais de 300 MB. Para esses, feche outros separadores, use um navegador de secretária ou exporte o modelo dividido por especialidade ou piso.',
         'Estou a construir uma forma de abrir ficheiros de várias centenas de MB num portátil normal. Não está pronta, e não a vendo antes de estar.',
@@ -316,7 +316,7 @@ const pt: LangPack = {
         { lead: 'Projeto, {{price.project.monthly}} por mês.', text: 'Por projeto ativo, 5 lugares incluídos, subempreiteiros grátis. {{price.project.perMonthYearly}} por mês no anual.' },
         { lead: 'Condições de fundador.', text: 'Os 10 primeiros clientes de Projeto ou Organização têm 30 % de desconto durante 12 meses.', link: { label: 'Ver os planos', path: '@pricing' } },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Fluxo de receção de entregas, do pacote à decisão', caption: 'O fluxo de entregas que o plano Projeto aloja. Capturado da versão que funciona.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabela-resumo com quatro arquivos IFC, o seu Health Score, os resultados do IDS e do nome de arquivo e botões de aceitar ou rejeitar', caption: 'Quatro envios contra um pacote: um cumpre, dois falham no IDS e um falha no nome do arquivo.' },
       close: [
         'O visualizador, o Health Score, IDS e BCF continuam grátis. Nada passa para trás de um muro de pagamento.',
         'Se nada disto lhe servir, ignore este email. Não volto a escrever sobre isto.',

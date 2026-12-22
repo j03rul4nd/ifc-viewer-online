@@ -12,7 +12,7 @@ export type Side = 'iso' | 'top' | 'front' | 'back' | 'left' | 'right'
 
 const Tool = ({ label, active, disabled, onClick, icon, btnRef, expanded }: { label: string; active?: boolean; disabled?: boolean; onClick: () => void; icon: React.ReactNode; btnRef?: React.RefObject<HTMLButtonElement>; expanded?: boolean }) => (
   <button ref={btnRef} type="button" onClick={onClick} disabled={disabled} aria-pressed={expanded === undefined ? !!active : undefined} aria-expanded={expanded}
-    className={`max-sm:flex-1 min-w-0 h-[52px] sm:h-[40px] px-1 sm:px-3 flex max-sm:flex-col items-center justify-center gap-1 sm:gap-2 rounded-[9px] text-[11px] sm:text-[13px] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${active || expanded ? 'bg-[var(--surface-2)] text-[var(--text)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'}`}>
+    className={`max-sm:flex-1 min-w-0 h-[52px] sm:h-[40px] px-1 sm:px-3 flex max-sm:flex-col items-center justify-center gap-1 sm:gap-2 rounded-[9px] text-[12px] sm:text-[13px] disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${active || expanded ? 'bg-[var(--surface-2)] text-[var(--text)] font-medium' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'}`}>
     <span className={active ? 'text-[var(--accent-text)]' : ''}>{icon}</span><span className="max-w-full truncate">{label}</span>
   </button>
 )

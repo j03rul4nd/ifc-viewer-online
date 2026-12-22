@@ -71,6 +71,8 @@ const NOT_YET_MIGRATED = new Set([
   // Full screens, not dialogs: the scene editor (like ClipStudio) and the page a client sees.
   'workspace/studio/Studio.tsx',
   'workspace/sections/ClientPages.tsx',
+  // The same kind of full screen: the model in 3D, one issue after another.
+  'workspace/sections/issues/IssueView.tsx',
   // A menu that opens by its button; the layer is only its backdrop on a phone.
   'workspace/Pop.tsx',
   // Queued: the search palette and the full-screen file viewer.

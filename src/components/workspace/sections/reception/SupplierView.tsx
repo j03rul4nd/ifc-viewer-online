@@ -48,7 +48,7 @@ export default function SupplierView({ project, supplier, rx, lang }: { project:
       </div>
 
       <div className="rounded-[14px] border border-[var(--border)] overflow-hidden max-w-[600px] mx-auto shadow-sm">
-        <div className="flex items-center gap-2 px-3 h-[32px] bg-[var(--surface-2)] border-b border-[var(--border)] text-[11.5px] text-[var(--text-faint)] font-mono truncate">
+        <div className="flex items-center gap-2 px-3 h-[32px] bg-[var(--surface-2)] border-b border-[var(--border)] text-[12px] text-[var(--text-faint)] font-mono truncate">
           <span aria-hidden className="flex gap-1"><i className="w-2 h-2 rounded-full bg-[var(--border)]" /><i className="w-2 h-2 rounded-full bg-[var(--border)]" /><i className="w-2 h-2 rounded-full bg-[var(--border)]" /></span>
           ifcvieweronline.eu/deliver/{project.code.toLowerCase()}-{supplier.originator.toLowerCase()}-…
         </div>
@@ -71,7 +71,7 @@ export default function SupplierView({ project, supplier, rx, lang }: { project:
             <div className="px-5 pb-5">
               <ol className="grid grid-cols-3 gap-1.5 my-4" aria-label={rx('Step {{n}} of 3', { n: step })}>
                 {STEPS.map((label, i) => (
-                  <li key={label} className="text-[11.5px]">
+                  <li key={label} className="text-[12px]">
                     <span className="block h-1 rounded-full mb-1" style={{ background: i < step ? 'var(--accent)' : 'var(--border)' }} />
                     <span className={i + 1 === step ? 'text-[var(--text)] font-medium' : 'text-[var(--text-faint)]'}>{i + 1}. {rx(label)}</span>
                   </li>
@@ -89,7 +89,7 @@ export default function SupplierView({ project, supplier, rx, lang }: { project:
                     <span className="block text-[22px] mb-1" aria-hidden>⇪</span>
                     {rx('Drop your IFC here or choose a file')}
                   </button>
-                  <p className="text-[11.5px] text-[var(--text-faint)] text-center">{rx('No account needed. The check runs in your browser and is free.')}</p>
+                  <p className="text-[12px] text-[var(--text-faint)] text-center">{rx('No account needed. The check runs in your browser and is free.')}</p>
                 </div>
               )}
 
@@ -134,10 +134,10 @@ export default function SupplierView({ project, supplier, rx, lang }: { project:
               )}
             </div>
           )}
-          <p className="px-5 py-2.5 border-t border-[var(--border)] text-[11px] text-[var(--text-faint)]">{rx('Checked with IFC Viewer Online · free for suppliers')}</p>
+          <p className="px-5 py-2.5 border-t border-[var(--border)] text-[12px] text-[var(--text-faint)]">{rx('Checked with IFC Viewer Online · free for suppliers')}</p>
         </div>
       </div>
-      <p className="text-[11.5px] text-[var(--text-faint)] text-center mt-2">{rx('Preview of the supplier page. Uploads are not open yet.')}</p>
+      <p className="text-[12px] text-[var(--text-faint)] text-center mt-2">{rx('Preview of the supplier page. Uploads are not open yet.')}</p>
     </>
   )
 }

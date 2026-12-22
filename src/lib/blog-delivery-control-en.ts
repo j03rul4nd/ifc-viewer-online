@@ -202,6 +202,7 @@ const shot = (name: string, w: number, h: number, s: Shot): ContentBlock => ({
   caption: s.caption,
   width: w,
   height: h,
+  localized: true,
   sizes: '(max-width: 860px) 100vw, 820px',
   credit: 'IFC Viewer Online',
 })
@@ -241,6 +242,7 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
   return [
     {
       ...base(SLUG_WALK, w, t.catDelivery, 'delivery', 8),
+      heroImage: 'screens/proof/delivery-result-light.jpg',
       content: [
         { type: 'p', text: w.intro1 },
         { type: 'p', text: w.intro2 },
@@ -252,16 +254,16 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
         { type: 'h2', text: w.packageH },
         { type: 'p', text: w.package1 },
         { type: 'steps', items: w.packageSteps },
-        shot('delivery-control-requirements-package', 1440, 1000, w.shotPackage),
+        shot('delivery-control-requirements-package', 1600, 1268, w.shotPackage),
         { type: 'p', text: w.package2 },
         { type: 'h2', text: w.sendH },
         { type: 'p', text: w.send1 },
         { type: 'p', text: w.send2 },
-        shot('delivery-control-supplier-link', 1440, 1000, w.shotSupplier),
+        shot('delivery-control-supplier-link', 1600, 550, w.shotSupplier),
         { type: 'h2', text: w.checkH },
         { type: 'p', text: w.check1 },
         { type: 'p', text: w.check2 },
-        shot('delivery-control-receiver-summary', 1440, 1000, w.shotSummary),
+        shot('delivery-control-receiver-summary', 1600, 1080, w.shotSummary),
         { type: 'p', text: link(w.check3, `${SITE}${prefix(L)}/fix/`) },
         { type: 'h2', text: w.decideH },
         { type: 'p', text: w.decide1 },
@@ -281,6 +283,7 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
     },
     {
       ...base(SLUG_IDS, d, t.catValidation, 'validation', 9),
+      heroImage: 'blog/images/delivery-control-ids-sample-results.jpg',
       content: [
         { type: 'p', text: d.intro1 },
         { type: 'p', text: d.intro2 },
@@ -301,7 +304,7 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
         { type: 'p', text: d.xml2 },
         { type: 'h2', text: d.tryH },
         { type: 'steps', items: d.trySteps },
-        shot('delivery-control-ids-sample-results', 1440, 1000, d.shotIds),
+        shot('delivery-control-ids-sample-results', 1600, 810, d.shotIds),
         { type: 'p', text: d.try2 },
         { type: 'h2', text: d.growH },
         { type: 'p', text: d.grow1 },
@@ -315,6 +318,7 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
     },
     {
       ...base(SLUG_HANDOVER, h, t.catDelivery, 'delivery', 9),
+      heroImage: 'blog/images/delivery-control-receiver-summary.jpg',
       content: [
         { type: 'p', text: h.intro1 },
         { type: 'p', text: h.intro2 },
@@ -334,7 +338,7 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
         ...h.fixList.map((f, i): ContentBlock => ({ type: 'p', text: link(f, fixHref(L, HANDOVER_FIX_RULES[i])) })),
         { type: 'h2', text: h.recordH },
         { type: 'p', text: h.record1 },
-        shot('delivery-control-receiver-summary', 1440, 1000, h.shotSummary),
+        shot('delivery-control-receiver-summary', 1600, 1080, h.shotSummary),
         { type: 'p', text: h.record2 },
         { type: 'h2', text: h.pitfallsH },
         { type: 'ul', items: h.pitfalls },
@@ -347,6 +351,7 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
     },
     {
       ...base(SLUG_REPORT, r, t.catValidation, 'validation', 8),
+      heroImage: 'screens/proof/delivery-report.jpg',
       content: [
         { type: 'p', text: r.intro1 },
         { type: 'p', text: r.intro2 },
@@ -357,14 +362,14 @@ export function buildDeliveryControlPosts(t: DeliveryControlText): BlogPost[] {
         { type: 'h2', text: r.contentH },
         { type: 'p', text: r.content1 },
         { type: 'table', headers: r.contentTable.headers, rows: r.contentTable.rows, caption: r.contentTable.caption },
-        shot('delivery-control-report-html', 1440, 1000, r.shotReport),
+        shot('delivery-control-report-html', 1600, 1228, r.shotReport),
         { type: 'h2', text: r.hashH },
         { type: 'p', text: r.hash1 },
         { type: 'code', lang: 'text', text: HASH_EXAMPLE },
         { type: 'p', text: r.hash2 },
         { type: 'h2', text: r.verifyH },
         { type: 'steps', items: r.verifySteps },
-        shot('delivery-control-report-verified', 1440, 1000, r.shotVerified),
+        shot('delivery-control-report-verified', 1600, 846, r.shotVerified),
         { type: 'h2', text: r.limitsH },
         { type: 'p', text: r.limits1 },
         { type: 'ul', items: r.limitsList },
@@ -554,8 +559,8 @@ const EN: DeliveryControlText = {
       { title: 'Read the failing specifications', body: 'If one fails on every model, rewrite it before anyone else sees it.' },
     ],
     shotIds: {
-      alt: 'Delivery check results with the sample IDS: failing specifications listed per model with the number of elements',
-      caption: 'The sample IDS run on the demo models. A specification that fails everywhere is a writing problem, not a modelling one.',
+      alt: 'Delivery check with the sample IDS: four models, how many of the five specifications each one passes, and the result',
+      caption: 'The sample IDS run on the demo models. Only specifications that found something to check count as passed: a model with no slabs does not pass the slab one, and does not fail it either.',
     },
     try2: 'When it passes on your own models, send it with the delivery control link. Subcontractors run exactly the same check before they deliver, so the first time you see their model, the IDS has already been met or the gaps are already known.',
     growH: 'Growing the IDS over the project',

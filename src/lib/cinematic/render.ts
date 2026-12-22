@@ -39,7 +39,7 @@ export async function renderSequenceFrame(
   // WebGL frame is read in the task it was rendered (the buffer clears).
   const a = await viewer.renderShotFrame(poses.a)
   ctx.globalAlpha = 1
-  ctx.fillStyle = '#000'
+  ctx.fillStyle = '#000' // theme-allow-color: letterbox of the video frame
   ctx.fillRect(0, 0, w, h)
   ctx.drawImage(a, 0, 0, w, h)
   if (poses.b && poses.alpha > 0) {

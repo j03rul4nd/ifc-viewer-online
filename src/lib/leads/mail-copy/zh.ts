@@ -48,7 +48,7 @@ const zh: LangPack = {
         { lead: '保持简单。', text: '打开碰撞，保留硬碰撞和默认容差，按楼层分组。' },
         { lead: '从最痛的地方开始。', text: '先看碰撞最多的楼层，再看其中反复出现的专业组合。' },
       ],
-      image: { file: 'live-clash-hotel-vela-groups.jpg', alt: '按楼层和专业组合分组的碰撞结果', caption: '酒店模型上按楼层分组的碰撞。我就是从这个视图开始的。' },
+      image: { file: 'clash-groups-by-storey.jpg', alt: '按楼层分组的碰撞结果', caption: '酒店模型上按楼层分组的碰撞。我就是从这个视图开始的。' },
       close: [
         '免费版完整显示 20 个碰撞，其余的给出真实总数，让你在看到全部之前就知道问题有多大。什么都不上传。',
         '完整列表、保存的运行记录和 BCF 导出属于 Pro。Pro 在抢先体验中，还不出售。开放时我会写一封信。',
@@ -69,7 +69,7 @@ const zh: LangPack = {
         { lead: '隐藏用不到的。', text: '空间、家具、注释。或者按专业、按楼层拆开导出。' },
         { lead: '跳过 3D。', text: '如果你要的是数据，「不加载 3D 直接验证」会给你 Health Score 和所有问题，不加载几何。' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: '在浏览器中验证 IFC，不上传', caption: '一切都在你的电脑上运行。这是原因，也是限制。' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: '在浏览器中验证 IFC，不上传', caption: '一切都在你的电脑上运行。这是原因，也是限制。' },
       close: [
         '我们看到的加载失败，大多是超过 300 MB 的文件。遇到这种情况，关掉其他标签页，用电脑上的浏览器。',
         '流式加载会把模型转换一次，再分块传输，这样几百 MB 的文件也能在普通笔记本上打开。它在抢先体验中，还不出售。开放时我会写一封信。',
@@ -110,7 +110,7 @@ const zh: LangPack = {
         { lead: '每个分包一个链接。', text: '他们在发送之前，先在浏览器里检查自己的 IFC。' },
         { lead: '由你决定。', text: '报告和模型一起到达，每个问题你都可以接受、退回或豁免。' },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: '从交付包到决定的交付接收流程', caption: '整个流程在一个屏幕上。截自正在运行的版本。' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: '汇总表：四个 IFC 文件及其 Health Score、IDS 和文件名结果，以及接收或退回按钮', caption: '四份提交对照同一份要求包：一份满足，两份未通过 IDS，一份文件名不合格。' },
       close: [
         '这个方案增加托管项目：共享链接、版本历史和 5 个席位，每月 {{price.project.monthly}}（按年付每月 {{price.project.perMonthYearly}}）。前 10 位客户 12 个月享 30 % 折扣。',
         '它在抢先体验中，还不出售。开放时我会带着这些条件写一封信。',
@@ -194,7 +194,7 @@ const zh: LangPack = {
         { lead: '保存一个规则配置。', text: '留下对你的业主重要的规则，下次检查就从这里开始。' },
         { lead: '在交付到达前先检查。', text: '为下一次交付准备一个交付包（IDS、最低分、文件名）。', link: { label: '设置交付包', path: '/delivery' } },
       ],
-      image: { file: 'verifiable-ifc-quality-report-1600x900.jpg', alt: '可验证的 IFC 模型质量报告', caption: '一次检查的证书。这是你的账号会保存的东西之一。' },
+      image: { file: 'screens/proof/certificate-crop.jpg', alt: '可验证的 IFC 模型质量报告', caption: '一次检查的证书。这是你的账号会保存的东西之一。' },
       close: [
         '以上全部免费，在你的浏览器里运行。',
         '在另一台电脑上打开同一个项目，之前的分数都在。不需要任何设置。',
@@ -236,7 +236,7 @@ const zh: LangPack = {
         { lead: '隐藏整个类别。', text: '空间、家具、注释。隐藏的东西就不再占资源。' },
         { lead: '跳过 3D。', text: '如果你要的是数据，「不加载 3D 直接验证」会给你 Health Score 和所有问题，不加载几何。' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: '在浏览器中验证 IFC，不上传', caption: '一切都在你的电脑上运行。这是原因，也是限制。' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: '在浏览器中验证 IFC，不上传', caption: '一切都在你的电脑上运行。这是原因，也是限制。' },
       close: [
         '我们看到的加载失败，大多是超过 300 MB 的文件。遇到这种情况，关掉其他标签页、用电脑上的浏览器，或者按专业、按楼层拆开导出。',
         '我在做一种让几百 MB 的文件也能在普通笔记本上打开的方式。它还没准备好，准备好之前我不会卖。',
@@ -316,7 +316,7 @@ const zh: LangPack = {
         { lead: '项目，每月 {{price.project.monthly}}。', text: '按活跃项目计费，含 5 个席位，分包免费。按年付每月 {{price.project.perMonthYearly}}。' },
         { lead: '创始用户条件。', text: '项目或组织方案的前 10 位客户，12 个月享 30 % 折扣。', link: { label: '查看方案', path: '@pricing' } },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: '从交付包到决定的交付接收流程', caption: '项目方案托管的交付流程。截自正在运行的版本。' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: '汇总表：四个 IFC 文件及其 Health Score、IDS 和文件名结果，以及接收或退回按钮', caption: '四份提交对照同一份要求包：一份满足，两份未通过 IDS，一份文件名不合格。' },
       close: [
         '查看器、Health Score、IDS 和 BCF 仍然免费。不会有任何东西被挪到付费墙后面。',
         '如果这些都不适合你，忽略这封邮件就好。我不会再为此写信。',

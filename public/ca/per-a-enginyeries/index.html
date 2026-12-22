@@ -13,14 +13,14 @@
   <meta property="og:description" content="Lliura models que el client accepta a la primera: regles compartides, col·lisions, incidències amb correcció i control en publicar. Project en vista prèvia." />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="ca_ES" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ca.jpg" />
   <meta property="og:image:width" content="1600" />
-  <meta property="og:image:height" content="1265" />
+  <meta property="og:image:height" content="1266" />
   <meta property="og:image:alt" content="Panell de Project amb dades d'exemple: Health Score per projecte i la seva tendència, incidències obertes per persona i terminis en risc" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Coordinació BIM per a enginyeries i estudis — pla Project" />
   <meta name="twitter:description" content="Lliura models que el client accepta a la primera: regles compartides, col·lisions, incidències amb correcció i control en publicar. Project en vista prèvia." />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ca.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/for-engineering/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/para-ingenierias/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/fuer-ingenieurbueros/" />
@@ -32,7 +32,7 @@
   <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/for-engineering/" />
   <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/for-engineering/" />
   <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/for-engineering/" />
-  <link rel="preload" as="image" type="image/webp" imagesrcset="/images/solutions/team-dashboard-project-health-800.webp 800w, /images/solutions/team-dashboard-project-health-1600.webp 1600w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/images/solutions/team-dashboard-project-health-ca-800.webp 800w, /images/solutions/team-dashboard-project-health-ca-1600.webp 1600w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -52,19 +52,19 @@
         "@id": "https://www.ifcvieweronline.eu/"
       },
       "primaryImageOfPage": {
-        "@id": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health.jpg#image"
+        "@id": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ca.jpg#image"
       },
       "dateModified": "2026-11-12"
     },
     {
       "@type": "ImageObject",
-      "@id": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health.jpg#image",
-      "contentUrl": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health.jpg",
-      "url": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health.jpg",
+      "@id": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ca.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ca.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/solutions/team-dashboard-project-health-ca.jpg",
       "width": 1600,
-      "height": 1265,
+      "height": 1266,
       "name": "Panell de Project amb dades d'exemple: Health Score per projecte i la seva tendència, incidències obertes per persona i terminis en risc",
-      "caption": "El panell de l'equip, amb dades d'exemple: salut de cada projecte, càrrega per persona i terminis en risc. Interfície en castellà.",
+      "caption": "El panell de l'equip, amb dades d'exemple: salut de cada projecte, càrrega per persona i terminis en risc.",
       "inLanguage": "ca",
       "representativeOfPage": true,
       "creator": {
@@ -234,6 +234,8 @@
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
 
+    /* The workspace pictures start with a cropped letter: shift it out. */
+    :root { --shot-x: -6px; }
     .flow { list-style: none; display: grid; gap: 48px; }
     .flow li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px 40px; align-items: start; }
     .flow .shot { margin: 0; }
@@ -252,13 +254,13 @@
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
 select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
-:root{--r-ctl:4px;--r-media:6px}
+:root{--r-ctl:8px;--r-media:10px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
 .lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
 .lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
 .lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
-.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-logo{display:inline-flex;align-items:center;gap:10px;color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
 .lc-nav{display:flex;gap:18px;flex-wrap:wrap}
 .lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
 .lc-nav a:hover{color:var(--lc-text)}
@@ -284,6 +286,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -292,7 +311,7 @@ footer a:hover{color:var(--lc-text)!important}
 <body>
   <header class="lc-top" data-landing-chrome>
     <div class="lc-in">
-      <a href="/ca/" class="lc-logo">IFC Viewer Online</a>
+      <a href="/ca/" class="lc-logo"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--lc-accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg><span>IFC Viewer</span></a>
       <nav class="lc-nav" aria-label="Menú principal">
         <a href="/ca/">Visor</a>
         <a href="/ca/per-a-constructores/">Solucions</a>
@@ -307,7 +326,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">Per a enginyeries i estudis · Pla Project · Vista prèvia</p>
         <h1>Lliura models que el client accepta a la primera <span>per a enginyeries i estudis que coordinen diverses disciplines</span></h1>
         <p class="lead">Un únic conjunt de regles d'empresa, col·lisions al navegador, incidències amb la càmera i una correcció suggerida, i un control que impedeix publicar un model per sota de la teva puntuació mínima. El client veu l'avenç sense que l'hagis de redactar.</p>
@@ -316,17 +335,18 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/ca/blog/ifc-clash-detection-browser/" class="alt">Detecció de col·lisions al navegador</a>
         </div>
         <p class="offer-box"><a href="/ca/certificat-ifc/" data-cta="solution_engineering_offer"><strong>Informe de conformitat IFC</strong></a> · Un informe compartible per a un model. Sense subscripció.</p>
-        <p class="note preview-note">Vista prèvia: el pla Project està dissenyat i es mostra aquí amb dades d'exemple. Encara no està a la venda i no es desa res. Comprovar un model amb el teu IDS és gratuït i funciona avui.</p>
+        </div>
         <figure class="shot">
-          <a href="/images/solutions/team-dashboard-project-health.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/team-dashboard-project-health-800.webp 800w, /images/solutions/team-dashboard-project-health-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/team-dashboard-project-health.jpg" width="1600" height="1265" alt="Panell de Project amb dades d'exemple: Health Score per projecte i la seva tendència, incidències obertes per persona i terminis en risc" fetchpriority="high" />
+          <a href="/images/solutions/team-dashboard-project-health-ca.jpg"><picture>
+            <source type="image/webp" srcset="/images/solutions/team-dashboard-project-health-ca-800.webp 800w, /images/solutions/team-dashboard-project-health-ca-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/solutions/team-dashboard-project-health-ca.jpg" width="1600" height="1266" alt="Panell de Project amb dades d'exemple: Health Score per projecte i la seva tendència, incidències obertes per persona i terminis en risc" fetchpriority="high" />
           </picture></a>
-          <figcaption>El panell de l'equip, amb dades d'exemple: salut de cada projecte, càrrega per persona i terminis en risc. Interfície en castellà.</figcaption>
-        </figure>
-        <figure class="shot clip" data-clip="persona-mep-engineer">
-          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/persona-mep-engineer.jpg" aria-label="For MEP engineers" style="display:block;width:100%;height:auto">
-            <source src="/media/launch/en/persona-mep-engineer.mp4" type="video/mp4" />
+          <figcaption>El panell de l'equip, amb dades d'exemple: salut de cada projecte, càrrega per persona i terminis en risc.</figcaption>
+        </figure></div>
+        <p class="note preview-note">Vista prèvia: el pla Project està dissenyat i es mostra aquí amb dades d'exemple. Encara no està a la venda i no es desa res. Comprovar un model amb el teu IDS és gratuït i funciona avui.</p>
+        <figure class="shot clip" data-clip="film-trades">
+          <video controls playsinline preload="none" width="1920" height="1080" poster="/media/launch/ca/film-trades.jpg" aria-label="Totes les instal·lacions en una vista" style="display:block;width:100%;height:auto">
+            <source src="/media/launch/ca/film-trades.mp4" type="video/mp4" />
           </video>
         </figure>
       </div>
@@ -347,14 +367,14 @@ footer a:hover{color:var(--lc-text)!important}
       <div class="container">
         <p class="label">Com funciona</p>
         <h2>De les regles d'empresa a un model publicat</h2>
-        <p class="sub">Totes les captures són el disseny de Project amb dades d'exemple. La interfície és en castellà.</p>
+        <p class="sub">Totes les captures són el disseny de Project amb dades d'exemple.</p>
         <ol class="flow">
           <li>
             <div class="flow-text"><p class="tag">Vista prèvia</p><h3>Escriu les regles una vegada, com a frases</h3><p>Classe, condició, requisit i gravetat, inclosa la geometria (espai lliure davant de portes, alçada lliure) i les relacions (porta en un mur). Cada regla és IDS 1.0.</p></div>
             <figure class="shot">
-          <a href="/images/solutions/rules-geometry-relations-issue.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/rules-geometry-relations-issue-800.webp 800w, /images/solutions/rules-geometry-relations-issue-1138.webp 1138w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/rules-geometry-relations-issue.jpg" width="1138" height="1000" alt="Editor de regles amb regles de geometria i de relació, resultats sobre el model d'exemple i una incidència creada amb la seva correcció" loading="lazy" decoding="async" />
+          <a href="/images/solutions/rules-geometry-relations-issue-ca.jpg"><picture>
+            <source type="image/webp" srcset="/images/solutions/rules-geometry-relations-issue-ca-800.webp 800w, /images/solutions/rules-geometry-relations-issue-ca-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/solutions/rules-geometry-relations-issue-ca.jpg" width="1600" height="1406" alt="Editor de regles amb regles de geometria i de relació, resultats sobre el model d'exemple i una incidència creada amb la seva correcció" loading="lazy" decoding="async" />
           </picture></a>
           <figcaption>Regles de geometria i de relació comprovades en un model d'exemple.</figcaption>
         </figure>
@@ -362,9 +382,9 @@ footer a:hover{color:var(--lc-text)!important}
           <li>
             <div class="flow-text"><p class="tag">Vista prèvia</p><h3>Gestiona-les com a empresa</h3><p>Una biblioteca compartida amb versions, autor, revisió i aprovació (l'autor no aprova la seva pròpia regla), comentaris i exportació a IDS.</p></div>
             <figure class="shot">
-          <a href="/images/solutions/rules-company-library-approval.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/rules-company-library-approval-800.webp 800w, /images/solutions/rules-company-library-approval-1138.webp 1138w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/rules-company-library-approval.jpg" width="1138" height="1000" alt="Biblioteca de regles d'empresa amb una versió en revisió, els canvis de v2 a v3 i comentaris" loading="lazy" decoding="async" />
+          <a href="/images/solutions/rules-company-library-approval-ca.jpg"><picture>
+            <source type="image/webp" srcset="/images/solutions/rules-company-library-approval-ca-800.webp 800w, /images/solutions/rules-company-library-approval-ca-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/solutions/rules-company-library-approval-ca.jpg" width="1600" height="1406" alt="Biblioteca de regles d'empresa amb una versió en revisió, els canvis de v2 a v3 i comentaris" loading="lazy" decoding="async" />
           </picture></a>
           <figcaption>Un conjunt de regles en revisió: què ha canviat, qui l'aprova i l'historial.</figcaption>
         </figure>
@@ -372,9 +392,9 @@ footer a:hover{color:var(--lc-text)!important}
           <li>
             <div class="flow-text"><p class="tag">Vista prèvia</p><h3>Calcula col·lisions al navegador</h3><p>Col·lisions dures i de folgança entre disciplines, agrupades, amb regles per ignorar el que s'ha acceptat i un cost estimat per a cadascuna.</p></div>
             <figure class="shot">
-          <a href="/images/solutions/clash-ignore-rules-tower.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/clash-ignore-rules-tower-800.webp 800w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/clash-ignore-rules-tower.jpg" width="800" height="491" alt="Panell de col·lisions sobre el model d'una torre amb regles d'ignorar que amaguen col·lisions acceptades" loading="lazy" decoding="async" />
+          <a href="/images/solutions/clash-ignore-rules-tower-ca.jpg"><picture>
+            <source type="image/webp" srcset="/images/solutions/clash-ignore-rules-tower-ca-800.webp 800w, /images/solutions/clash-ignore-rules-tower-ca-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/solutions/clash-ignore-rules-tower-ca.jpg" width="1600" height="982" alt="Panell de col·lisions sobre el model d'una torre amb regles d'ignorar que amaguen col·lisions acceptades" loading="lazy" decoding="async" />
           </picture></a>
           <figcaption>Regles d'ignorar al model d'una torre: 1.569 de 4.827 resultats amagats.</figcaption>
         </figure>
@@ -382,9 +402,9 @@ footer a:hover{color:var(--lc-text)!important}
           <li>
             <div class="flow-text"><p class="tag">Vista prèvia</p><h3>Converteix cada error en una incidència amb correcció</h3><p>Assignada, amb termini, la càmera desada i una correcció suggerida per eina d'autoria a partir de les nostres guies de correcció. Els convidats comenten de franc; BCF d'entrada i sortida.</p></div>
             <figure class="shot">
-          <a href="/images/solutions/team-issue-suggested-fix.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/team-issue-suggested-fix-800.webp 800w, /images/solutions/team-issue-suggested-fix-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/team-issue-suggested-fix.jpg" width="1600" height="1265" alt="Incidència amb una correcció suggerida per a diverses eines d'autoria, responsable, termini i comentaris" loading="lazy" decoding="async" />
+          <a href="/images/solutions/team-issue-suggested-fix-ca.jpg"><picture>
+            <source type="image/webp" srcset="/images/solutions/team-issue-suggested-fix-ca-800.webp 800w, /images/solutions/team-issue-suggested-fix-ca-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/solutions/team-issue-suggested-fix-ca.jpg" width="1600" height="1266" alt="Incidència amb una correcció suggerida per a diverses eines d'autoria, responsable, termini i comentaris" loading="lazy" decoding="async" />
           </picture></a>
           <figcaption>Una incidència amb la seva correcció suggerida, responsable i termini.</figcaption>
         </figure>
@@ -392,9 +412,9 @@ footer a:hover{color:var(--lc-text)!important}
           <li>
             <div class="flow-text"><p class="tag">Vista prèvia</p><h3>Atura un model fluix abans de publicar-lo</h3><p>Res no arriba a Publicat per sota de la teva puntuació mínima, amb un revisor opcional i un historial del que ha passat i per què.</p></div>
             <figure class="shot">
-          <a href="/images/solutions/team-publish-gate-history.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/team-publish-gate-history-800.webp 800w, /images/solutions/team-publish-gate-history-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/team-publish-gate-history.jpg" width="1600" height="1265" alt="Control de publicació amb una puntuació mínima de 80 i l'historial de models publicats i retinguts" loading="lazy" decoding="async" />
+          <a href="/images/solutions/team-publish-gate-history-ca.jpg"><picture>
+            <source type="image/webp" srcset="/images/solutions/team-publish-gate-history-ca-800.webp 800w, /images/solutions/team-publish-gate-history-ca-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/solutions/team-publish-gate-history-ca.jpg" width="1600" height="1266" alt="Control de publicació amb una puntuació mínima de 80 i l'historial de models publicats i retinguts" loading="lazy" decoding="async" />
           </picture></a>
           <figcaption>El control de publicació i el seu historial.</figcaption>
         </figure>
@@ -402,9 +422,9 @@ footer a:hover{color:var(--lc-text)!important}
           <li>
             <div class="flow-text"><p class="tag">Vista prèvia</p><h3>Mantén informat el client</h3><p>Actualitzacions per fase construïdes amb dades en directe: puntuació, lliuraments, incidències i fites. A la vista prèvia l'enviament és simulat.</p></div>
             <figure class="shot">
-          <a href="/images/solutions/client-updates-send-by-phase.jpg"><picture>
-            <source type="image/webp" srcset="/images/solutions/client-updates-send-by-phase-800.webp 800w, /images/solutions/client-updates-send-by-phase-1138.webp 1138w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/solutions/client-updates-send-by-phase.jpg" width="1138" height="900" alt="Pantalla d'actualització al client triant una fase, una plantilla i els destinataris" loading="lazy" decoding="async" />
+          <a href="/images/solutions/client-updates-send-by-phase-ca.jpg"><picture>
+            <source type="image/webp" srcset="/images/solutions/client-updates-send-by-phase-ca-800.webp 800w, /images/solutions/client-updates-send-by-phase-ca-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/solutions/client-updates-send-by-phase-ca.jpg" width="1600" height="1266" alt="Pantalla d'actualització al client triant una fase, una plantilla i els destinataris" loading="lazy" decoding="async" />
           </picture></a>
           <figcaption>Una actualització al client per fase del projecte.</figcaption>
         </figure>

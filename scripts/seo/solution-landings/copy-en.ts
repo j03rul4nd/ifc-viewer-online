@@ -30,7 +30,7 @@ export const copy: LangCopy = {
       note: 'Preview: the Reception plan is designed and shown here with sample data. It is not on sale yet and nothing is saved. Checking a model is free and works today.',
       hero: {
         alt: 'Reception overview of a residential project with sample data: today\'s actions, estimated hours and euros saved, and suppliers by milestone',
-        cap: 'The site at a glance, with sample data: what to review today, estimated savings with their assumptions, and each supplier by milestone. Interface in Spanish.',
+        cap: 'The site at a glance, with sample data: what to review today, estimated savings with their assumptions, and each supplier by milestone.',
       },
       sections: [
         {
@@ -44,7 +44,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'How it works', h2: 'From your requirements to the client report',
-          sub: 'Every capture below is the Reception design with sample data (project "Mirador del Turia", ten suppliers). The interface is in Spanish.',
+          sub: 'Every capture below is the Reception design with sample data (project "Mirador del Turia", ten suppliers).',
           steps: [
             { h: 'Publish your requirements as a link', p: 'Rules, IDS and minimum score by ISO 19650 status. Subcontractors get the approved version; an older link keeps working.', alt: 'Rule library with a version change, its effect on the same model and a button to create the link for subcontractors', cap: 'What changes between rule versions and the link that goes to subcontractors.' },
             { h: 'Subcontractors check for free before sending', p: 'No account. They see the score, what fails, the elements involved and the [fix guide](fix) for each rule, so most errors are fixed before they reach you.', alt: 'Supplier page without an account showing a score of 84, a wrong file name and a list of what to fix', cap: 'The page a subcontractor sees: what passes, what fails and how to rename the file.' },
@@ -115,7 +115,7 @@ export const copy: LangCopy = {
       note: 'Preview: the Project plan is designed and shown here with sample data. It is not on sale yet and nothing is saved. Checking a model with your IDS is free and works today.',
       hero: {
         alt: 'Project dashboard with sample data: Health Score per project and its trend, open issues per person and deadlines at risk',
-        cap: 'The team dashboard, with sample data: health of each project, load per person and deadlines at risk. Interface in Spanish.',
+        cap: 'The team dashboard, with sample data: health of each project, load per person and deadlines at risk.',
       },
       sections: [
         {
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'How it works', h2: 'From company rules to a published model',
-          sub: 'Every capture below is the Project design with sample data. The interface is in Spanish.',
+          sub: 'Every capture below is the Project design with sample data.',
           steps: [
             { h: 'Write the rules once, as sentences', p: 'Class, condition, requirement and severity, including geometry (clearance in front of doors, free height) and relations (door in a wall). Every rule is IDS 1.0.', alt: 'Rule editor with geometry and relation rules, results on the sample model and an issue created with its fix', cap: 'Geometry and relation rules checked on a sample model.' },
             { h: 'Govern them as a company', p: 'A shared library with versions, author, review and approval (the author does not approve their own rule), comments and export to IDS.', alt: 'Company rule library with a version under review, the changes from v2 to v3 and comments', cap: 'A rule set in review: what changed, who approves it and the history.' },

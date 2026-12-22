@@ -75,7 +75,7 @@ const TONE: Record<Tone, string> = { danger: 'var(--danger)', warn: 'var(--warn)
 export function Banner({ tone, title, children, action }: { tone: Tone; title: string; children?: React.ReactNode; action?: React.ReactNode }) {
   return (
     <div role={tone === 'danger' ? 'alert' : 'status'} className="mb-5 flex flex-col sm:flex-row sm:items-center gap-3 rounded-[10px] border px-4 py-3"
-      style={{ borderColor: TONE[tone], background: `color-mix(in srgb, ${TONE[tone]} 8%, transparent)` }}>
+      style={{ borderColor: `color-mix(in srgb, ${TONE[tone]} 32%, var(--border))`, background: `color-mix(in srgb, ${TONE[tone]} 7%, transparent)` }}>
       <div className="flex-1 min-w-0">
         <p className="text-[13.5px] font-medium">{title}</p>
         {children && <p className="text-[12.5px] text-[var(--text-dim)] mt-0.5">{children}</p>}
@@ -103,7 +103,7 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
 
 export function Sparkline({ values, width = 110, height = 28, className = '' }: { values: number[]; width?: number; height?: number; className?: string }) {
   const tx = useTx()
-  if (values.length < 2) return <span className="text-[11.5px] text-[var(--text-faint)]">{tx("First delivery")}</span>
+  if (values.length < 2) return <span className="text-[12px] text-[var(--text-faint)]">{tx("First delivery")}</span>
   const min = Math.min(...values, 50), max = Math.max(...values, 100)
   const x = (i: number) => (i / (values.length - 1)) * (width - 6) + 3
   const y = (v: number) => height - 3 - ((v - min) / (max - min || 1)) * (height - 6)
@@ -156,7 +156,7 @@ export function DataList<T>({ rows, columns, rowKey, primary, primaryHeader, act
             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12.5px]">
               {columns.filter((c) => !c.hideOnPhone).map((c) => (
                 <div key={c.key} className={`min-w-0 ${c.wide ? 'col-span-2' : ''}`}>
-                  <dt className="text-[11.5px] text-[var(--text-faint)]">{c.header}</dt>
+                  <dt className="text-[12px] text-[var(--text-faint)]">{c.header}</dt>
                   <dd className="[overflow-wrap:anywhere]">{c.cell(r)}</dd>
                 </div>
               ))}
@@ -262,7 +262,7 @@ export function Field({ label, hint, children, className = '' }: { label: string
     <label className={`block min-w-0 text-[12px] text-[var(--text-dim)] ${className}`}>
       {label}
       <div className="mt-1">{children}</div>
-      {hint && <span className="block mt-1 text-[11.5px] text-[var(--text-faint)]">{hint}</span>}
+      {hint && <span className="block mt-1 text-[12px] text-[var(--text-faint)]">{hint}</span>}
     </label>
   )
 }
@@ -352,7 +352,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
           className={`shrink-0 h-[38px] px-3 -mb-px border-b-2 text-[13px] whitespace-nowrap ${value === t.id ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-transparent text-[var(--text-faint)] hover:text-[var(--text)]'}`}>
-          {tx(t.label)}{t.count ? <span className="ml-1.5 text-[11px] tabular-nums text-[var(--text-faint)]">{t.count}</span> : null}
+          {tx(t.label)}{t.count ? <span className="ml-1.5 text-[12px] tabular-nums text-[var(--text-faint)]">{t.count}</span> : null}
         </button>
       ))}
     </div>

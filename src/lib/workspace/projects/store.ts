@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react'
 import { addFile, ensurePath, emptyState, type CdeFile } from '../cde/model'
 import { localCdeStore, type CdeStore } from '../cde/store'
-import { readProjects, type Project, type StoredIssue } from './model'
+import { readProjects, type Project, type StoredIssue, isRequirement } from './model'
 
 const KEY = 'ifc:workspace-projects:v1'
 const DB = 'ifc-workspace-projects', OS = 'issues'
@@ -77,7 +77,9 @@ async function run<T>(mode: IDBTransactionMode, f: (os: IDBObjectStore) => IDBRe
 
 export const putIssues = (deliveryId: string, issues: StoredIssue[]): Promise<unknown> => run('readwrite', (os) => os.put(issues, deliveryId))
 /** Null when they are not on this device (cleared storage): say so, never show "no changes". */
-export const getIssues = (deliveryId: string): Promise<StoredIssue[] | null> => run<StoredIssue[]>('readonly', (os) => os.get(deliveryId))
+export const getFindings = (deliveryId: string): Promise<StoredIssue[] | null> => run<StoredIssue[]>('readonly', (os) => os.get(deliveryId))
+/** The same without what the IDS found: what the score and the comparisons count. */
+export const getIssues = async (deliveryId: string): Promise<StoredIssue[] | null> => (await getFindings(deliveryId))?.filter((i) => !isRequirement(i.r)) ?? null
 export const dropIssues = (ids: string[]): Promise<unknown> => (ids.length ? run('readwrite', (os) => { ids.forEach((id) => os.delete(id)) }) : Promise.resolve())
 
 // ── The file itself, kept in Files ────────────────────────────────────────────

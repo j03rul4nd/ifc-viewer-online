@@ -48,6 +48,7 @@
     "video-demo": "blender --background --python scripts/blender/build-video-demo.py -- public/models/video-demo",
     "indexnow": "node scripts/seo/indexnow.mjs",
     "video": "node --experimental-strip-types --no-warnings scripts/video/run.ts",
+    "video:music": "node scripts/video/cde-music.mjs",
     "seo:chrome": "tsx scripts/seo/landing-chrome.ts",
     "seo:core": "tsx scripts/seo/generate-core-landings.ts",
     "bench:map": "node scripts/geo/map-bench.mjs",
@@ -114,6 +115,7 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^0.1.100",
     "@types/proj4": "^2.5.6",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",

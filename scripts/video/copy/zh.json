@@ -15,12 +15,16 @@
     "client": "北区医院",
     "searchPerson": "marta",
     "searchFeature": "质量关卡",
-    "roleName": "项目经理"
+    "roleName": "项目经理",
+    "taskLine": "检查风管 @pau #mep 明天"
   },
   "ui": {
     "8 requirements": "需求 8 条",
     "Walls carry a fire rating": "墙体有耐火等级",
-    "9 of 57 walls fail": "57 面墙中 9 面不合格"
+    "9 of 57 walls fail": "57 面墙中 9 面不合格",
+    "Missing type": "缺少类型",
+    "Home": "主页",
+    "clashes in": "处碰撞"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "北区医院：EIR 修订版 C",
@@ -119,6 +123,235 @@
         "plain": "能做什么，一目了然",
         "toggle": "如果要上传文件，\n就是付费席位"
       }
+    },
+    "ad-bridge": {
+      "title": "31 公里长的桥梁模型，在浏览器中打开",
+      "hook": "31 公里长的桥。\n*就在一个标签页里。*",
+      "beats": {
+        "whole": "107,548 个构件，无需安装。",
+        "closer": "从整座跨海大桥……",
+        "orbit": "……到单独一片桥面"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-health": {
+      "title": "Health Score：先修什么",
+      "hook": "这个模型\n*可以发出去了吗？*",
+      "beats": {
+        "score": "一个分数，满分 100",
+        "first": "按提分多少排序",
+        "show": "每一处都在 3D 中显示"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-clash": {
+      "title": "模型之间的碰撞检测",
+      "hook": "风管穿墙？\n*抢先找出来。*",
+      "beats": {
+        "two": "建筑与暖通，放在一起",
+        "run": "一键：*运行检测*",
+        "count": "数百处碰撞，自动分组",
+        "see": "透视查看每一处"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-bcf": {
+      "title": "一键把碰撞导出为 BCF",
+      "hook": "你的团队\n*真正打得开的碰撞报告*",
+      "beats": {
+        "issue": "跳转到任意一处碰撞",
+        "export": "导出 *BCF*：BIMcollab、Solibri、Revit",
+        "report": "或者发送 HTML 报告"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-ids": {
+      "title": "在浏览器中做 IDS 检查",
+      "hook": "它符合\n*客户的 IDS 吗？*",
+      "beats": {
+        "load": "载入 IDS，或试用示例",
+        "run": "运行检查",
+        "result": "逐条要求显示是否通过",
+        "see": "不合格的构件，在 3D 中显示"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-mep": {
+      "title": "每根风管和水管，都在浏览器里",
+      "hook": "每根风管和水管。\n*无需插件。*",
+      "beats": {
+        "every": "完整的机电模型，在一个标签页里",
+        "closer": "靠近查看，检查走向"
+      },
+      "cta": "打开免费查看器"
+    },
+    "ad-files": {
+      "title": "拖入 ZIP，得到整洁的 CDE",
+      "hook": "拖入 ZIP。\n*归档完成。*",
+      "beats": {
+        "drop": "自动解压",
+        "unpacked": "文件夹与交付时完全一致",
+        "preview": "打开任意 IFC，无需下载"
+      }
+    },
+    "ad-search": {
+      "title": "Ctrl+K 找到一切",
+      "hook": "*Ctrl+K*。\n就这么简单。",
+      "beats": {
+        "open": "一个快捷键，任何页面都能用",
+        "files": "按名称中的任意部分查找文件",
+        "jump": "按 Enter，立即到达"
+      }
+    },
+    "ad-roles": {
+      "title": "审阅者免费",
+      "hook": "审阅者\n*不占付费席位*",
+      "beats": {
+        "create": "用清楚的话创建角色",
+        "free": "审阅者和客户：免费",
+        "toggle": "要上传文件？那是付费席位。"
+      }
+    },
+    "ad-brand": {
+      "title": "每份报告都带你的品牌",
+      "hook": "报告看起来\n*就像出自你的工作室*",
+      "beats": {
+        "logo": "添加你的标志",
+        "colour": "选择你的颜色",
+        "preview": "每份报告和链接都有"
+      }
+    },
+    "ad-tender": {
+      "title": "招标条款，对照模型核查",
+      "hook": "每一条招标条款，\n*都在模型上核查*",
+      "beats": {
+        "register": "条款、出处和状态",
+        "evidence": "证据来自已检查的模型",
+        "bcf": "缺项以 BCF 发出"
+      }
+    },
+    "cde-upload": {
+      "title": "上传",
+      "hook": "上传：拖入一个 ZIP，CDE 自动整理",
+      "beats": {
+        "drop": "拖入整个交付包",
+        "unpacked": "自动解压，保留文件夹",
+        "named": "每个文件都有 ISO 19650 名称和状态",
+        "preview": "无需下载即可打开任意 IFC"
+      }
+    },
+    "cde-gate": {
+      "title": "质量关卡",
+      "hook": "检查：低于你的标准就不会发布",
+      "beats": {
+        "every": "每次上传都有 Health Score",
+        "minimum": "由你设定发布的最低分",
+        "reviewer": "以及谁必须审批"
+      }
+    },
+    "cde-tasks": {
+      "title": "任务",
+      "hook": "协调：每个任务都挂在对应文件旁",
+      "beats": {
+        "write": "像说话一样写下任务",
+        "parsed": "人员、标签和日期自动识别",
+        "approve": "等你审批的事项，集中在一处"
+      }
+    },
+    "cde-client": {
+      "title": "客户页面",
+      "hook": "交付：给客户一个专属页面",
+      "beats": {
+        "layout": "按要传达的内容选择版式",
+        "brand": "你的标志和配色，客户的模型",
+        "model": "模型优先，三维呈现"
+      }
+    },
+    "cde-reception": {
+      "title": "接收",
+      "hook": "供应商通过链接上传，无需账号",
+      "beats": {
+        "link": "你的要求显示在供应商页面上",
+        "fails": "命名错误在送达前就被发现",
+        "inbox": "你的收件箱：只有已检查的交付",
+        "review": "每次交付都与上一次并排对比",
+        "before": "一键接受或退回",
+        "suppliers": "还能看出谁交付得好"
+      }
+    },
+    "cde-projects": {
+      "title": "项目",
+      "hook": "每个项目的质量随时间变化",
+      "beats": {
+        "score": "每次交付的评分及其趋势"
+      }
+    },
+    "cde-mail": {
+      "title": "客户动态",
+      "hook": "客户真正会读的进展通知",
+      "beats": {
+        "weekly": "周报自动生成",
+        "real": "基于真实数据：评分、模型、问题",
+        "approve": "你审批后，以客户的语言发出"
+      }
+    }
+  },
+  "personas": {
+    "bim-coordinator": {
+      "title": "适合 BIM 协调员",
+      "who": "BIM 协调员",
+      "problem": "星期五。三个模型。\n哪一个会耽误交付？",
+      "payoff": "在离开办公室之前先检查",
+      "cta": "免费检查模型"
+    },
+    "studio-owner": {
+      "title": "适合小型 BIM 工作室",
+      "who": "工作室负责人",
+      "problem": "文件散落在邮件、WeTransfer\n和某个人的桌面上。",
+      "payoff": "整个工作室共用一个整洁的空间"
+    },
+    "contractor": {
+      "title": "适合承包商和投标团队",
+      "who": "承包商 · 投标团队",
+      "problem": "标书里有 200 条条款。\n谁来检查模型？",
+      "payoff": "提交之前，先证明符合要求"
+    },
+    "mep-engineer": {
+      "title": "适合机电工程师",
+      "who": "机电工程师",
+      "problem": "你的风管没错。\n是墙挪了位置。",
+      "payoff": "赶在施工现场之前发现",
+      "cta": "运行碰撞检测"
+    },
+    "asset-owner": {
+      "title": "适合业主和数字孪生",
+      "who": "业主 · 设施管理",
+      "problem": "模型已经交付。\n现在谁能打开它？",
+      "payoff": "任何模型，都能在浏览器标签页中打开",
+      "cta": "打开查看器"
+    }
+  },
+  "cde": {
+    "cde-how-it-works": {
+      "title": "CDE 如何运作：从上传到交付客户",
+      "who": "面向 BIM 经理和小型事务所",
+      "problem": "模型在邮件里，图纸在某人的电脑上，\n审批淹没在聊天里。",
+      "payoff": "文件、检查、任务和客户，都在一个地方",
+      "cta": "打开预览"
+    },
+    "cde-supplier-reception": {
+      "title": "供应商模型送达时已经检查过",
+      "who": "面向施工单位和 BIM 经理",
+      "problem": "每家供应商发来的文件都不一样，\n你只能逐个手动检查。",
+      "payoff": "供应商免费自检，你只收到合格的模型",
+      "cta": "打开预览"
+    },
+    "cde-client-updates": {
+      "title": "不写报告，也让客户随时了解进展",
+      "who": "面向需要向客户汇报的事务所",
+      "problem": "每周五，同一份报告\n手工再写一遍。",
+      "payoff": "客户看到真正的进展，带着你的品牌",
+      "cta": "打开预览"
     }
   }
 }

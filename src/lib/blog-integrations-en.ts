@@ -24,6 +24,7 @@ const SHOPIFY_DIR = 'https://github.com/j03rul4nd/ifc-viewer-online/tree/main/in
 const shopifyShot = (alt: string, caption: string): ContentBlock => ({
   type: 'image',
   src: 'blog/images/shopify-ifc-product-page.jpg',
+  localized: true,
   alt,
   caption,
   width: 1600,

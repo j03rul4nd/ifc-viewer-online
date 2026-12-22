@@ -1,49 +1,282 @@
 {
   "type": {
     "residential": {
-      "name": "住宅"
+      "name": "住宅",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "住戸面積は通常、スペースの数量から読み取ります。",
+        "RULE_MISSING_CLASSIFICATION": "住戸や部屋の一覧表は、分類でまとめるのが一般的です。"
+      }
     },
     "office": {
-      "name": "オフィス"
+      "name": "オフィス",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "階ごとの正味面積と延べ面積は、オフィスでよく求められる成果物です。",
+        "RULE_PROXY_OVERUSE": "オフィスのモデルでは、カーテンウォールや天井がプロキシとして書き出されることがよくあります。"
+      }
     },
     "healthcare": {
-      "name": "医療"
+      "name": "医療",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "医療ガスと換気設備は、通常システムごとに確認します。",
+        "RULE_SPACE_AREA_MISSING": "ルームデータシートは通常、スペースのコードと面積に基づきます。"
+      }
     },
     "education": {
-      "name": "教育"
+      "name": "教育",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "教室の面積は、収容人数と照合するのが一般的です。"
+      }
     },
     "steel_structure": {
-      "name": "鉄骨構造"
+      "name": "鉄骨構造",
+      "why": {
+        "RULE_MISSING_MATERIAL": "鋼材の鋼種によって、重量と加工リストが決まります。",
+        "RULE_LOD_QUANTITY_MISSING": "断面ごとの長さと重量は、基本数量から得られます。",
+        "RULE_PROXY_OVERUSE": "プロキシは、断面別の鋼材数量の集計から漏れます。"
+      }
     },
     "concrete_precast_modular": {
-      "name": "プレキャスト / モジュール"
+      "name": "プレキャスト / モジュール",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "鉄筋により、プレキャストのエクスポートは非常に大きくなりがちです。"
+      }
     },
     "mep_heavy": {
-      "name": "設備主体"
+      "name": "設備主体",
+      "why": {
+        "RULE_MEP_SYSTEM_MISSING": "システムに属さない要素は、システムごとに追跡も集計もできません。",
+        "RULE_CONNECTED_MEP": "ポートの接続がないと、たどれるネットワークがありません。",
+        "RULE_ELEMENT_IN_BUILDING": "階の情報がない設備は、現場で場所を特定しにくくなります。"
+      }
     },
     "road": {
-      "name": "道路"
+      "name": "道路",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "道路のエンティティ（線形、舗装層、縁石）は IFC 4.3 にしかありません。"
+      }
     },
     "rail": {
-      "name": "鉄道"
+      "name": "鉄道",
+      "why": {
+        "RULE_INVALID_IFC_VERSION": "鉄道のエンティティとカントは IFC 4.3 にしかありません。"
+      }
     },
     "bridge": {
-      "name": "橋梁"
+      "name": "橋梁",
+      "why": {
+        "RULE_SPATIAL_HIERARCHY": "橋梁を階のある建物として書き出すと、本来の構造が失われます。"
+      }
     },
     "tunnel": {
-      "name": "トンネル"
+      "name": "トンネル",
+      "why": {
+        "RULE_PROXY_OVERUSE": "IFC 4.3 には IfcTunnel がないため、トンネルはプロキシで届くことがよくあります。"
+      }
     },
     "site_landscape": {
-      "name": "外構・ランドスケープ"
+      "name": "外構・ランドスケープ",
+      "why": {
+        "RULE_FILE_SIZE_ANOMALY": "敷地ファイルの容量は、地形と樹木のメッシュが大半を占めるのが普通です。"
+      }
     },
     "renovation_heritage": {
-      "name": "改修・歴史的建造物"
+      "name": "改修・歴史的建造物",
+      "why": {
+        "RULE_EMPTY_PROPERTY_VALUE": "数量を分けるには、既存・新設・撤去の区分の入力が必要です。"
+      }
     },
     "industrial_plant": {
-      "name": "産業プラント"
+      "name": "産業プラント",
+      "why": {
+        "RULE_PROXY_OVERUSE": "プラント機器は、単一のプロキシメッシュとして書き出されることがよくあります。",
+        "RULE_MEP_SYSTEM_MISSING": "タグ番号とシステムが、機器と P&ID を結び付けます。"
+      }
     },
     "hospitality": {
-      "name": "ホテル・宿泊"
+      "name": "ホテル・宿泊",
+      "why": {
+        "RULE_SPACE_AREA_MISSING": "客室やスイートの面積は通常、スペースの数量から読み取ります。",
+        "RULE_MISSING_CLASSIFICATION": "客室タイプの一覧表は、分類でまとめるのが一般的です。"
+      }
+    }
+  },
+  "ui": {
+    "title": "検出されたコンテキスト",
+    "type": "プロジェクトの種類",
+    "country": "国",
+    "phase": "フェーズ",
+    "tool": "作成ソフト",
+    "schema": "IFC スキーマ",
+    "none": "検出なし",
+    "auto": "自動",
+    "why": "このコンテキストの理由",
+    "evidence": "根拠",
+    "user": "手動で設定",
+    "reset": "検出されたコンテキストを使う",
+    "lowConfidence": "確度が低いため確認してください",
+    "phases": {
+      "design": "設計",
+      "as-built": "竣工",
+      "renovation": "改修",
+      "unknown": "不明"
+    }
+  },
+  "national": {
+    "ES": {
+      "name": "スペイン",
+      "plan-bim-age": "スペイン中央政府の入札では、Orden PCM/818/2023 に基づき BIM が段階的に導入されます。時期は契約金額によって異なります。"
+    },
+    "UK": {
+      "name": "イギリス",
+      "uniclass": "英国のプロジェクトでは通常、Uniclass 2015 で分類します（表 Co、En、SL、EF、Ss、Pr…）。",
+      "iso19650-naming": "一般的な慣行：ファイルと情報コンテナは ISO 19650 の英国規則で命名します。",
+      "cobie-handover": "一般的な慣行：COBie の引き渡しには、スペース、タイプ、システムが必要です。"
+    },
+    "NL": {
+      "name": "オランダ",
+      "ils-nlsfb": "BIM basis ILS では、すべての要素に 4 桁の NL-SfB コードが求められます。",
+      "ils-storeys": "BIM basis ILS：すべてのオブジェクトを正しい階に置き、施工レベルのみを階とします。",
+      "ils-origin": "一般的な慣行：モデルを原点の近くに置き、全分野で同じ原点を使います。"
+    },
+    "SG": {
+      "name": "シンガポール",
+      "corenetx-30k": "CORENET X は、GFA 30,000 m² 以上の新規プロジェクトで 2025 年 10 月 1 日から義務化されています。",
+      "corenetx-5k": "CORENET X は、GFA 5,000 m² 以上の新規プロジェクトで 2026 年 10 月 1 日から義務化されています。",
+      "corenetx-ongoing": "CORENET X は、2027 年 10 月 1 日から進行中のプロジェクトにも適用されます。",
+      "ifc-sg": "新築工事と、GFA が 5,000 m² 以上増える増改築（A&A）工事では、IFC-SG が必須です。"
+    },
+    "DE": {
+      "name": "ドイツ",
+      "bim-deutschland": "一般的な慣行：公共プロジェクトは BIM Deutschland のテンプレートに従います。"
+    },
+    "NORDIC": {
+      "name": "北欧諸国",
+      "simba-2": "Statsbygg（ノルウェー）は SIMBA の要件を自動でチェックします。IFC2x3 は SIMBA 1.3、IFC4 は SIMBA 2.0 です。",
+      "cobim": "フィンランドでの一般的な慣行：COBIM の要件。"
+    },
+    "US": {
+      "name": "アメリカ合衆国",
+      "nbims": "一般的な慣行：OmniClass / UniFormat による分類。"
+    }
+  },
+  "k": {
+    "K01": {
+      "title": "モデルが原点から遠い"
+    },
+    "K02": {
+      "title": "ジオリファレンスなし"
+    },
+    "K03": {
+      "title": "空間構造に属さない要素"
+    },
+    "K04": {
+      "title": "階ではなく建物に属する要素"
+    },
+    "K05": {
+      "title": "階の名前または高さの不整合"
+    },
+    "K06": {
+      "title": "プロキシが多すぎる"
+    },
+    "K07": {
+      "title": "定義済みタイプが未設定"
+    },
+    "K08": {
+      "title": "USERDEFINED にオブジェクトタイプがない"
+    },
+    "K09": {
+      "title": "GlobalId の重複または無効"
+    },
+    "K10": {
+      "title": "分類なし"
+    },
+    "K11": {
+      "title": "その国では一般的でない分類体系"
+    },
+    "K12": {
+      "title": "基本数量がない"
+    },
+    "K13": {
+      "title": "鋼材の断面がない"
+    },
+    "K14": {
+      "title": "鋼材の重量がない"
+    },
+    "K15": {
+      "title": "材料がない"
+    },
+    "K16": {
+      "title": "開口が抜けていない、または充填されていない"
+    },
+    "K17": {
+      "title": "スペースがない、または面積がない"
+    },
+    "K18": {
+      "title": "IsExternal / LoadBearing が未設定"
+    },
+    "K19": {
+      "title": "耐火性能が空"
+    },
+    "K20": {
+      "title": "システムに属さない設備要素"
+    },
+    "K21": {
+      "title": "未接続のポート"
+    },
+    "K22": {
+      "title": "線形にビジネスロジックがない"
+    },
+    "K23": {
+      "title": "インフラが建物としてモデル化されている"
+    },
+    "K24": {
+      "title": "撤去要素が集計されている"
+    },
+    "K25": {
+      "title": "自己交差する面",
+      "note": "buildingSMART は 2026 年 12 月に、この件に関する独自のチェックを無効にしました。これは当サイトのチェックであり、bSI の要件ではありません。"
+    },
+    "K26": {
+      "title": "エクスポート用アドインの競合"
+    },
+    "K27": {
+      "title": "単位がジオメトリと合わない"
+    },
+    "K28": {
+      "title": "汎用的または空の名前"
+    },
+    "K29": {
+      "title": "ジオメトリの重複"
+    },
+    "K30": {
+      "title": "インフラのファイルが IFC 4.3 ではない"
+    }
+  },
+  "tool": {
+    "revit": {
+      "ifc4x3-unexpected-errors": "Revit で IFC 4.3 を書き出すと「予期しないエラー」が出るという報告があります。エクスポートログに記載された要素を確認してください。",
+      "exporter-addin-conflict": "Revit 2026：エクスポートに失敗する場合は、標準のエクスポーターか IFC アドインのどちらかを無効にしてください。",
+      "param-mapping-ui": "Revit 2027 では、エクスポート設定でパラメータをプロパティセットに対応付けます。マッピングの設定を確認してください。",
+      "base-quantities-off": "一般的な慣行：「基本数量を書き出し」を有効にします。",
+      "levels-as-storeys": "一般的な慣行：すべてのレベルではなく、建物の階だけを書き出します。"
+    },
+    "archicad": {
+      "ifc43-native": "Archicad 29 は IFC 4.3 の読み書きに標準で対応しています。",
+      "ac29-early-43-missing-entities": "初期の Archicad 29 では、IFC 4.3 の書き出し時に一部のエンティティが欠落しました。最新ビルドに更新してください。",
+      "addon-props-fixed": "Archicad 29.x はアドオンのプロパティ値を書き出します。更新済みのビルドで書き出し直してください。",
+      "morph-proxies": "一般的な慣行：モルフやオブジェクトは、対応付けないとプロキシとして書き出されます。"
+    },
+    "tekla": {
+      "assembly-double-count": "一般的な慣行：アセンブリと部品が二重に数えられていないか確認します。",
+      "tekla-psets-not-qto": "Tekla の IFC4 エクスポートは常に数量を書き出します。IFC2x3 では、Base quantities オプションをオンにした場合のみ基本数量を書き出します。",
+      "bolts-no-geometry": "Tekla はボルトを B-rep で書き出します。ボルトが欠落するのは、部品の IFC エンティティが None の場合だけです。"
+    },
+    "allplan": {
+      "rebar-heavy": "一般的な慣行：鉄筋のメッシュにより、エクスポートが重くなります。"
+    },
+    "civil3d": {
+      "large-coordinates": "一般的な慣行：測量座標がジオメトリに直接書き込まれます。地図変換を使用してください。",
+      "alignment-geometry-only": "一般的な慣行：線形に平面線形と縦断線形が含まれているか確認します。"
     }
   }
 }

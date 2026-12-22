@@ -52,13 +52,13 @@ function TypeBars({ d }: { d: VersionDiffSample }) {
   const max = Math.max(...rows.map((r) => r.total), 1)
   return (
     <div>
-      <div className="flex flex-wrap gap-3 mb-2 text-[11.5px] text-[var(--text-dim)]">
+      <div className="flex flex-wrap gap-3 mb-2 text-[12px] text-[var(--text-dim)]">
         {(['added', 'removed', 'modified'] as const).map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: KIND_COLOR[k] }} />{p(k === 'added' ? 'Added' : k === 'removed' ? 'Removed' : 'Modified')}</span>)}
       </div>
       <div className="grid gap-2">
         {rows.map((r) => (
           <div key={r.type} className="grid grid-cols-[110px_minmax(0,1fr)_40px] items-center gap-2">
-            <span className="font-mono text-[11.5px] truncate">{r.type}</span>
+            <span className="font-mono text-[12px] truncate">{r.type}</span>
             <div className="flex h-3 rounded-[3px] overflow-hidden" style={{ width: `${(r.total / max) * 100}%`, minWidth: 6 }}>
               {(['added', 'removed', 'modified'] as const).map((k) => r[k] > 0 && <span key={k} style={{ flex: r[k], background: KIND_COLOR[k] }} />)}
             </div>
@@ -84,10 +84,10 @@ export default function VersionCompare({ from, to, single, onClose, onShare }: {
         <div data-pro="version-compare">
           {d.profileChanged && <Banner tone="warn" title={p('{{from}} was checked with another profile', { from })}>{p('Both versions were rescored with the current profile so the scores compare.')}</Banner>}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-            <Panel className="p-3"><p className="text-[11.5px] text-[var(--text-dim)]">{p('Score')}</p><p className="text-[20px] font-semibold tabular-nums"><span style={{ color: scoreColor(d.scoreTo) }}>{d.scoreTo}</span> <span className="text-[13px] font-normal" style={{ color: t.score < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{sign(t.score)}</span></p></Panel>
-            <Panel className="p-3"><p className="text-[11.5px] text-[var(--text-dim)]">{p('New issues')}</p><p className="text-[20px] font-semibold tabular-nums">+{fmtInt(t.newIssues)}</p></Panel>
-            <Panel className="p-3"><p className="text-[11.5px] text-[var(--text-dim)]">{p('Fixed issues')}</p><p className="text-[20px] font-semibold tabular-nums">−{fmtInt(t.fixedIssues)}</p></Panel>
-            <Panel className="p-3"><p className="text-[11.5px] text-[var(--text-dim)]">{p('Elements')}</p><p className="text-[15px] font-semibold tabular-nums mt-1">+{t.added} · −{t.removed} · ~{t.modified}</p></Panel>
+            <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{p('Score')}</p><p className="text-[20px] font-semibold tabular-nums"><span style={{ color: scoreColor(d.scoreTo) }}>{d.scoreTo}</span> <span className="text-[13px] font-normal" style={{ color: t.score < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{sign(t.score)}</span></p></Panel>
+            <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{p('New issues')}</p><p className="text-[20px] font-semibold tabular-nums">+{fmtInt(t.newIssues)}</p></Panel>
+            <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{p('Fixed issues')}</p><p className="text-[20px] font-semibold tabular-nums">−{fmtInt(t.fixedIssues)}</p></Panel>
+            <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{p('Elements')}</p><p className="text-[15px] font-semibold tabular-nums mt-1">+{t.added} · −{t.removed} · ~{t.modified}</p></Panel>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 mb-5">
@@ -109,9 +109,9 @@ export default function VersionCompare({ from, to, single, onClose, onShare }: {
             primary={(e) => <span className="font-medium">{p(e.kind === 'added' ? 'Added' : e.kind === 'removed' ? 'Removed' : 'Modified')} · <span className="font-mono text-[12px]">{e.ifcType}</span></span>}
             columns={[
               { key: 'count', header: p('Count'), cell: (e) => <span className="tabular-nums">{fmtInt(e.count)}</span> },
-              { key: 'example', header: p('Example'), wide: true, cell: (e) => <span className="text-[var(--text-dim)] [overflow-wrap:anywhere]">{e.example.name}{e.example.detail && <> · {e.example.detail}</>}<span className="block font-mono text-[11px] text-[var(--text-faint)]">{e.example.globalId}</span></span> },
+              { key: 'example', header: p('Example'), wide: true, cell: (e) => <span className="text-[var(--text-dim)] [overflow-wrap:anywhere]">{e.example.name}{e.example.detail && <> · {e.example.detail}</>}<span className="block font-mono text-[12px] text-[var(--text-faint)]">{e.example.globalId}</span></span> },
             ]} />
-          <p className="mt-3 text-[11.5px] text-[var(--text-faint)]">{p('Elements are matched by GlobalId. Preview: sample data.')}</p>
+          <p className="mt-3 text-[12px] text-[var(--text-faint)]">{p('Elements are matched by GlobalId. Preview: sample data.')}</p>
         </div>
       )}
     </Dialog>

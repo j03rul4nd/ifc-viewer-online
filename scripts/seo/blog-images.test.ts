@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { EVERY_BLOG_POST } from '../../src/lib/blog-i18n'
-import { heroSources } from '../../src/lib/blog-hero'
+import { heroSources, postHero, shotSrc } from '../../src/lib/blog-hero'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import type { BlogPost } from '../../src/lib/blog-posts'
 import { imageFormat } from './image-metadata'
@@ -25,7 +25,7 @@ function referencedImages(post: BlogPost): string[] {
     if (!src || /^https?:\/\//i.test(src) || !src.includes('/')) return
     out.push(src.replace(/^\//, ''))
   }
-  if (post.heroImage?.includes('/')) for (const s of heroSources(post.heroImage)) local(s.src)
+  if (post.heroImage?.includes('/')) for (const s of heroSources(postHero(post)!)) local(s.src)
   for (const v of post.heroImageVariants ?? []) local(v.src)
   for (const block of post.content) {
     if (block.type === 'image') {
@@ -34,7 +34,7 @@ function referencedImages(post: BlogPost): string[] {
       local(localizedSrc(block.src, block.localized, lang))
       for (const s of block.srcSet ?? []) local(localizedSrc(s.src, block.localized, lang))
     } else if (block.type === 'tool-demo' || block.type === 'spatial-demo' || block.type === 'video') {
-      local(block.poster)
+      local(shotSrc(block.poster, post.lang ?? 'en'))
     }
   }
   for (const video of post.videos ?? []) local(video.thumbnailUrl)

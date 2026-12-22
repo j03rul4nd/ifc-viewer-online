@@ -321,13 +321,13 @@
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
 select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
-:root{--r-ctl:4px;--r-media:6px}
+:root{--r-ctl:8px;--r-media:10px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
 .lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
 .lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
 .lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
-.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-logo{display:inline-flex;align-items:center;gap:10px;color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
 .lc-nav{display:flex;gap:18px;flex-wrap:wrap}
 .lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
 .lc-nav a:hover{color:var(--lc-text)}
@@ -353,6 +353,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -361,7 +378,7 @@ footer a:hover{color:var(--lc-text)!important}
 <body>
   <header class="lc-top" data-landing-chrome>
     <div class="lc-in">
-      <a href="/" class="lc-logo">IFC Viewer Online</a>
+      <a href="/" class="lc-logo"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--lc-accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg><span>IFC Viewer</span></a>
       <nav class="lc-nav" aria-label="Main menu">
         <a href="/">Viewer</a>
         <a href="/for-contractors/">Solutions</a>
@@ -376,7 +393,7 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">Map · Presentation look</p>
         <h1>Your IFC model on real 3D terrain <span>in a living mountain landscape, right in the browser</span></h1>
         <p class="lead">Drop an IFC file and the viewer sets it on the real relief of its site, with the village from OpenStreetMap around it. Switch the map to Presentation and the hillside comes alive: trees, flowering undergrowth, wildflower meadows, rock where the slope is steep and blue haze on the far ridges. Free, and your file never leaves your computer.</p>
@@ -384,13 +401,14 @@ footer a:hover{color:var(--lc-text)!important}
           <a href="/?model=/models/fzk-haus/AC20-FZK-Haus-vielha.ifc&amp;map=terrain,buildings,showcase&amp;look=golden&amp;validate=0&amp;camera=-24,17,33,6,3,-5&amp;utm_source=terrain_page&amp;utm_medium=hero" class="btn" data-cta="terrain_hero">Open the live scene</a>
           <a href="/" class="alt" data-cta="terrain_viewer">Open the free IFC viewer</a>
         </div>
+        </div>
         <figure class="shot">
           <a href="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg"><picture>
             <source type="image/webp" srcset="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha-800.webp 800w, /images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="/images/gis/fzk-haus-ifc-house-wildflower-meadow-3d-terrain-vielha.jpg" width="1600" height="900" alt="KIT FZK-Haus IFC house on a flowering mountain meadow above Vielha, Pyrenees, on 3D terrain, with the village and the valley haze behind, in IFC Viewer Online" fetchpriority="high" />
           </picture></a>
           <figcaption>FZK-Haus (KIT) on a slope above Vielha, in the Pyrenees: IGN elevation, OpenStreetMap village, Presentation look.</figcaption>
-        </figure>
+        </figure></div>
       </div>
     </section>
 

@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { MoreHorizontal, Play, Trash2, Upload, FolderOpen, Copy } from 'lucide-react'
+import { showsSamples } from '../sample-data'
 import type { SectionProps } from '../registry'
 import { Head, Primary, Quiet, Dialog, Field, inputClass, notifyNav, NAV_EVENT } from '../ui'
 import { Pop, MenuItem } from '../Pop'
@@ -43,7 +44,7 @@ function contentText(tx: Tx, s: FileScene, cde: CdeState | null): string {
 
 export default function Scenes({ actions, data }: SectionProps) {
   const tx = useTx()
-  const sample = data.projects.length > 0
+  const sample = showsSamples(data)
   const { scenes, save, remove } = useScenes(sample)
   const work = useWork({ sample })
   const [cde, setCde] = useState<CdeState | null>(null)
@@ -118,7 +119,7 @@ export default function Scenes({ actions, data }: SectionProps) {
             const views = s.views ?? [], about = work.items.filter((i) => isOpen(i) && i.links.some((l) => (l.type === 'scene' && l.id === s.id) || (l.type === 'view' && l.parent === s.id)))
             const review = about.find((i) => i.kind === 'review'), tasks = about.filter((i) => i.kind === 'task').length
             const people = [...new Set(about.flatMap((i) => [...i.assignees, ...i.reviewers.map((r) => r.who)]))]
-            const on = resolveSceneSources(saved, s.overrides ?? []).filter((r) => r.enabled)
+            const on = sample ? resolveSceneSources(saved, s.overrides ?? []).filter((r) => r.enabled) : []
             return (
               <li key={s.id} className="grid grid-cols-1 sm:grid-cols-[minmax(220px,300px)_minmax(0,1fr)] gap-x-5 gap-y-3 py-5">
                 <button type="button" onClick={() => open(s)} aria-label={tx('Open {{name}}', { name: s.name })} className="block rounded-[8px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">

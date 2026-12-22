@@ -95,7 +95,14 @@
     "heightLabel": "高度 (px)",
     "accentLabel": "强调色",
     "startLabel": "打开时",
-    "start": { "none": "无附加", "drawings": "模型旁的平面图", "map": "在地图上", "underground": "地下视图（透视）", "solar": "日照分析（全年）", "flood": "降雨内涝（暴雨）" },
+    "start": {
+      "none": "无附加",
+      "drawings": "模型旁的平面图",
+      "map": "在地图上",
+      "underground": "地下视图（透视）",
+      "solar": "日照分析（全年）",
+      "flood": "降雨内涝（暴雨）"
+    },
     "iframeTab": "iframe",
     "urlTab": "链接",
     "copy": "复制到剪贴板",
@@ -238,7 +245,7 @@
       },
       "layers": {
         "title": "数据图层",
-        "desc": "来自 GeoJSON 或 CSV 文件、URL、WFS 服务或公共实时数据源的点、路线和区域。"
+        "desc": "来自 GeoJSON、GeoPackage、Shapefile、KML 或 CSV 文件、URL、WFS 服务或公共实时数据源的点、路线和区域。"
       },
       "devices": {
         "title": "实时设备",

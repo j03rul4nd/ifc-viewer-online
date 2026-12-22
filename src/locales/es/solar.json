@@ -42,7 +42,7 @@
   },
   "presets": {
     "title": "Momentos guardados",
-    "save": "Guardar momento actual",
+    "save": "Guardar",
     "namePlaceholder": "p. ej. Invierno 16h — patio norte",
     "empty": "Aún no hay momentos guardados para este archivo.",
     "apply": "Aplicar",

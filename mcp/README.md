@@ -59,6 +59,10 @@ claude mcp add ifc-viewer -- npx -y ifc-viewer-mcp
 | `export_issues` | Validation issues as CSV (text) or BCF 2.1 written to a new `.bcf`/`.bcfzip` file (never overwrites) | Local (writes) |
 | `server_info` | Version, limits and settings in effect (no paths or secrets) | Local |
 | `open_in_3d_viewer` | Link + `<iframe>` to view public IFC files in 3D (federated, on the map, isolated class, point clouds) | Browser |
+| `find_feature` | How to do something in the viewer, in plain words and ten languages; link with the search box ready | Local |
+| `read_gis_file` | GeoJSON, GeoPackage, Shapefile, CityJSON, CityGML: layers, fields, CRS, bounds, 2D or 3D | Local |
+| `list_basemaps` | Official aerial photos and maps by country or by point, with ids and credits | Local |
+| `open_gis_scene` | Several IFC models + several GIS layers on one 3D map, whole scene inside the link | Browser |
 | `open_drawings` | Model with a floor plan cut beside it; drop DXF/PDF, calibrate, compare, export | Browser |
 | `read_dxf` | Layers, entity counts, extents, units and texts of a DXF | Local |
 | `open_3d_sketch` | 3D sketch studio for pen, touch and foldables | Browser |

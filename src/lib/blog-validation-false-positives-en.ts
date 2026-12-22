@@ -115,7 +115,7 @@ export function buildFalsePositivesPosts(t: FalsePositivesText): BlogPost[] {
       category: t.category,
       categorySlug: 'validation',
       readTimeMin: 8,
-      heroImage: `blog/images/${SLUG}-1600x900.jpg`,
+      heroImage: 'blog/images/ifc-validation-errors-list-fix-guide.jpg',
       heroAlt: t.heroAlt,
       heroCredit: 'IFC Viewer Online',
       keywords: t.keywords,

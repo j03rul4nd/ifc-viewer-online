@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'fs'
 import path from 'path'
 import {
-  COPY, LANGS, MIN_FONT_PX, THEMES, CHROME_CSS, literalColours, tokenizeDecls, applyDotGrid, DOT_GRID, applyChrome, chromeLinks, landingFiles, raiseSmallFonts, renderHeader, renderNextStep,
+  COPY, LANGS, MIN_FONT_PX, THEMES, CHROME_CSS, literalColours, tokenizeDecls, applyDotGrid, DOT_GRID, applyChrome, chromeLinks, landingFiles, raiseSmallFonts, splitHero, renderHeader, renderNextStep,
 } from './landing-chrome'
 
 const ROOT = path.resolve(__dirname, '..', '..')
@@ -30,6 +30,16 @@ describe('landing chrome', () => {
     expect(order.every((v) => v >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     expect(out).toContain('Siguiente paso')
+  })
+
+  it('puts the hero picture beside the claim, once, and leaves a boxed picture alone', () => {
+    const hero = (inner: string) => `<section class="hero">\n<div class="container">${inner}</div></section>`
+    const pic = '<figure class="shot"><img src="/a.jpg" /></figure>'
+    const out = splitHero(hero(`<h1>H</h1>${pic}<p class="note">n</p>`))
+    expect(out).toMatch(/split-copy"><h1>H<\/h1>\s*<\/div>\s*<figure class="shot">.*<\/figure><\/div><p class="note">/)
+    expect(splitHero(out)).toBe(out)
+    const boxed = hero(`<h1>H</h1><div class="proof">${pic}</div>`)
+    expect(splitHero(boxed)).toBe(boxed)
   })
 
   it('is idempotent, and every landing in public/ is already processed', () => {
@@ -151,6 +161,6 @@ describe('landing chrome', () => {
 
   it('chrome CSS uses the radius tokens, not literal 8px/10px', () => {
     expect(CHROME_CSS).not.toMatch(/border-radius:\s*(8|10)px/)
-    expect(CHROME_CSS).toMatch(/--r-ctl:4px/)
+    expect(CHROME_CSS).toMatch(/--r-ctl:8px/)
   })
 })

@@ -11,14 +11,28 @@ import type { CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { createProject, latest, previous, removeProject, scoreDrop, setArchived, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
+import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { FullViewer } from '../FilePreview'
 import { makeBackup, restoreBackup } from '../../../../lib/workspace/projects/backup'
+import { isZip, makeFullBackup, restoreFullBackup } from '../../../../lib/workspace/projects/full-backup'
+import { markBackup, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
+import { requestPersistence } from '../../../../lib/opfs-cache'
 import AddDelivery from './AddDelivery'
 import Comparison, { signed } from './Comparison'
 import DeliveryDetail, { VerdictLine } from './DeliveryDetail'
+import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
+import FollowUpSettings from './FollowUpSettings'
 import ProjectForm, { blankForm, checkName, minOf, type FormState } from './ProjectForm'
+import { useIssues } from '../../../../lib/workspace/issues/store'
+import { isOpen, isOverdue } from '../../../../lib/workspace/issues/model'
+import { issueUrl } from '../issues/shared'
 import { useJ } from './strings'
+import ProjectTasks, { tasksOf } from './ProjectTasks'
+import RealActivity from '../RealActivity'
+import { useWork } from '../../work/useWork'
+import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
+import { localDayOf } from '../../../../lib/site/local-date'
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
 
@@ -29,10 +43,11 @@ export function NewProject({ onClose, onCreated }: { onClose: () => void; onCrea
   const create = (): void => {
     let id = ''
     const ok = changeProjects((l) => { const [next, p] = createProject(l, { ...f, minScore: minOf(f.min) }); id = p?.id ?? ''; return next })
-    if (ok && id) onCreated(id); else setFailed(true)
+    // Something to keep: ask the browser not to clear it when space runs short.
+    if (ok && id) { requestPersistence(); onCreated(id) } else setFailed(true)
   }
   return (
-    <Dialog title={tx('New project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{tx('Cancel')}</Quiet><Primary disabled={f.name.trim().length < 2} onClick={create}>{tx('Create project')}</Primary></>}>
+    <Dialog title={tx('New project')} onClose={onClose} footer={<><Quiet onClick={onClose}>{tx('Cancel')}</Quiet><Primary disabled={f.name.trim().length < 2} onClick={create}>{j('Create project')}</Primary></>}>
       {failed && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{j('Not saved: this browser has no storage left. Delete an old project or free some space.')}</p>}
       <ProjectForm value={f} onChange={setF} />
     </Dialog>
@@ -41,12 +56,21 @@ export function NewProject({ onClose, onCreated }: { onClose: () => void; onCrea
 
 type Sort = 'recent' | 'score_asc' | 'name'
 
-export function RealList({ projects, onOpen, onNew }: { projects: Project[]; onOpen: (id: string) => void; onNew: () => void }) {
+interface Note { note: string | null; onNote: (s: string | null) => void }
+
+export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects: Project[]; onOpen: (id: string) => void; onNew: () => void }) {
   const tx = useTx(), j = useJ()
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
   const [old, setOld] = useState(false)
   const archived = projects.filter((p) => p.archived).length
+  const work = useWork({ sample: false })
+  const issues = useIssues() ?? []
+  const open = (id: string) => { const l = issues.filter((i) => i.projectId === id && isOpen(i)); return { open: l.length, late: l.filter((i) => isOverdue(i, work.today)).length } }
+  const count = (t: { open: number; late: number }) => (t.open
+    ? <span className="tabular-nums">{fmtInt(t.open)}{t.late > 0 && <span className="text-[12px] text-[var(--danger)]"> · {j('Late: {{n}}', { n: t.late })}</span>}</span>
+    : <span className="text-[var(--text-faint)]">—</span>)
+  const tasks = (id: string) => { const l = tasksOf(work.items, id).filter(openTask); return { open: l.length, late: l.filter((i) => isLate(i, work.today)).length } }
   const showOld = old && archived > 0
   const rows = useMemo(() => {
     const words = q.toLowerCase().trim()
@@ -72,39 +96,66 @@ export function RealList({ projects, onOpen, onNew }: { projects: Project[]; onO
               { key: 'client', header: tx('Client'), desktopOnly: true, cell: (p) => <span className="text-[var(--text-dim)]">{p.client || '—'}</span> },
               { key: 'latest', header: tx('Latest'), cell: (p) => { const l = latest(p); return l ? <><span className="font-semibold tabular-nums" style={{ color: scoreColor(l.score) }}>{l.score}</span> <span className="text-[12px] text-[var(--text-faint)]">{l.label}</span>{verdict(p, l) === 'below' && <span className="block text-[12px] text-[var(--danger)]">{j('Does not meet the requirements')}</span>}</> : <span className="text-[var(--text-faint)]">—</span> } },
               { key: 'change', header: j('Difference'), cell: (p) => { const l = latest(p), b = l && previous(p, l.id); const n = l && b ? l.score - b.score : null; return <span className="tabular-nums" style={{ color: n !== null && n < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{n === null ? '—' : signed(n)}</span> } },
+              { key: 'issues', header: tx('Issues'), hideOnPhone: true, cell: (p) => count(open(p.id)) },
+              { key: 'tasks', header: tx('Tasks'), hideOnPhone: true, cell: (p) => count(tasks(p.id)) },
               { key: 'history', header: tx('History'), hideOnPhone: true, cell: (p) => (p.deliveries.length > 1 ? <Sparkline values={p.deliveries.map((d) => d.score)} /> : null) },
             ]} />
         </div>
       )}
-      <BackupBar />
+      <BackupBar {...note} />
     </>
   )
 }
 
-function save(name: string, text: string, type: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a')
+function save(name: string, data: string | Blob, type: string): void {
+  const url = URL.createObjectURL(typeof data === 'string' ? new Blob([data], { type }) : data), a = document.createElement('a')
   a.href = url; a.download = name; a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-export function BackupBar({ restoreOnly = false }: { restoreOnly?: boolean }) {
+/** Downloads the copy and notes the day. */
+export async function downloadBackup(): Promise<void> {
+  const b = await makeBackup()
+  save(`ifc-projects-${localDayOf(b.at)}.json`, JSON.stringify(b), 'application/json')
+  markBackup(b.at)
+}
+
+/** A button for the whole workspace in one ZIP, files included: it takes a while, and may not fit. */
+export function FullBackup({ onNote }: { onNote: (s: string | null) => void }) {
+  const j = useJ()
+  const [busy, setBusy] = useState(false)
+  const run = async (): Promise<void> => {
+    setBusy(true); onNote(null)
+    try {
+      const b = await makeFullBackup()
+      if (b) { save(`ifc-workspace-${localDayOf(b.at)}.zip`, b.blob, 'application/zip'); markBackup(b.at) } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
+    } catch { onNote(j('The copy could not be made. Nothing changed.')) }
+    setBusy(false)
+  }
+  return <Quiet disabled={busy} onClick={() => void run()}>{busy ? j('Preparing the copy…') : j('Full copy, with files')}</Quiet>
+}
+
+export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: Note & { restoreOnly?: boolean }) {
   const j = useJ()
   const input = useRef<HTMLInputElement>(null)
-  const [msg, setMsg] = useState<string | null>(null)
+  const last = useLastBackup(), own = useIssues()?.length
+  const only = restoreOnly && !own
+  const backUp = (): Promise<void> => downloadBackup().then(() => setMsg(null))
   const restore = async (f: File | undefined): Promise<void> => {
     if (!f) return
-    const r = await restoreBackup(await f.text())
-    setMsg(r.ok ? j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries })
+    const r = (await isZip(f)) ? await restoreFullBackup(f) : await restoreBackup(await f.text())
+    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), 'files' in r && j('New files: {{n}}.', { n: r.files })].filter(Boolean).join(' ')
       : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
   }
   return (
     <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
-      <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]" role="status">{msg ?? (restoreOnly ? '' : j('These projects are only in this browser. Keep a backup, or take it to another computer. The IFC files are not inside.'))}</p>
+      <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]" role="status">{msg ?? (only ? '' : <>{j('These projects are only in this browser. Keep a backup, or take it to another computer. The IFC files are not inside.')} {last ? j('Last backup: {{date}}.', { date: day(last) }) : j('No backup yet.')}</>)}</p>
       <div className="flex gap-2 flex-wrap">
-        {!restoreOnly && <Quiet onClick={() => void makeBackup().then((b) => save(`ifc-projects-${b.at.slice(0, 10)}.json`, JSON.stringify(b), 'application/json'))}>{j('Back up projects')}</Quiet>}
+        {!only && <Quiet onClick={() => void backUp()}>{j('Back up projects')}</Quiet>}
+        {!only && <FullBackup onNote={setMsg} />}
         <Quiet onClick={() => input.current?.click()}>{j('Restore a backup')}</Quiet>
       </div>
-      <input ref={input} id="projects-backup" type="file" accept=".json,application/json" className="hidden" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} />
+      <input ref={input} id="projects-backup" type="file" accept=".json,.zip,application/json,application/zip" className="hidden" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} />
     </div>
   )
 }
@@ -114,19 +165,40 @@ export function historyCsv(p: Project, head: string[]): string {
   return `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`
 }
 
+const TABS = ['deliveries', 'tasks', 'activity', 'settings'] as const
+type TabId = (typeof TABS)[number]
+const tabFromUrl = (): TabId => TABS.find((t) => t === new URLSearchParams(location.search).get('tab')) ?? 'deliveries'
+
 export function RealDetail({ project, onBack }: { project: Project; onBack: () => void }) {
   const tx = useTx(), j = useJ()
-  const [tab, setTab] = useState<'deliveries' | 'settings'>('deliveries')
+  const [tab, setTab] = useState<TabId>(tabFromUrl)
+  // In the address, so Back from a task returns to the tab it was opened from.
+  const openTab = (t: TabId): void => {
+    setTab(t)
+    const q = new URLSearchParams(location.search)
+    if (t === 'deliveries') q.delete('tab'); else q.set('tab', t)
+    history.replaceState(history.state, '', `${location.pathname}${q.size ? `?${q}` : ''}`)
+  }
+  const work = useWork({ sample: false })
   const [look, setLook] = useState<string | null>(null)
   const [compare, setCompare] = useState<{ from: string; to: string } | null>(null)
   const [viewing, setViewing] = useState<CdeFile | null>(null)
   const [gone, setGone] = useState(false)
   const last = latest(project), prev = last && previous(project, last.id), drop = scoreDrop(project)
   const rows = [...project.deliveries].reverse()
+  const pub = publishedIn(useGateLog(), project)
+  const tracked = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)).length
+  const lateTasks = tasksOf(work.items, project.id).filter((i) => isLate(i, work.today)).length
+  // What waits in this project, said once whether or not it has deliveries yet.
+  const links = <>
+    {tracked > 0 && <p className="mt-1 text-[13px]"><a href={issueUrl(null, project.id)} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, '', issueUrl(null, project.id)); dispatchEvent(new PopStateEvent('popstate')) }} className="text-[var(--accent-text)] hover:underline">{j('Open issues of this project: {{n}}', { n: tracked })}</a></p>}
+    {lateTasks > 0 && <p className="mt-1 text-[13px]"><button type="button" onClick={() => openTab('tasks')} className="text-[var(--danger)] hover:underline">{j('Overdue tasks: {{n}}', { n: lateTasks })}</button></p>}
+  </>
+  const newer = newerRules(project.check, useRuleSets())
   const shown = project.deliveries.find((d) => d.id === look)
 
   const exportCsv = (): void => {
-    const head = [tx('Delivery'), tx('Date'), 'IFC', tx('Score'), j('Errors'), j('Warnings'), tx('New'), tx('Fixed'), 'SHA-256', j('Note')]
+    const head = [tx('Delivery'), tx('Date'), 'IFC', tx('Score'), j('Errors'), j('Warnings'), j('New ones'), j('Fixed ones'), 'SHA-256', j('Note')]
     save(`${project.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`, historyCsv(project, head), 'text/csv')
   }
   const remove = (): void => {
@@ -140,18 +212,29 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
       <Head title={project.name} sub={[project.client, project.discipline, `${tx('Checked against')}: ${checkName(project.check, j)}`].filter(Boolean).join(' · ')}
         action={project.deliveries.length > 0 ? <Quiet onClick={exportCsv}>{j('Export history (CSV)')}</Quiet> : undefined} />
       {project.archived && <Banner tone="info" title={j('Archived. It stays here, out of the list.')} action={<Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, false))}>{j('Bring back')}</Quiet>} />}
+      {newer && !project.archived && (
+        <Banner tone="info" title={j('Your rules have a newer version: v{{a}}. This project checks against v{{b}}.', { a: newer.version, b: newer.from })}
+          action={<Quiet onClick={() => void ruleSetCheck(newer.set).then((check) => { if (check) changeProjects((l) => updateProject(l, project.id, { check })) })}>{j('Use v{{n}} from now on', { n: newer.version })}</Quiet>}>
+          {j('Deliveries already checked keep their result.')}
+        </Banner>
+      )}
+      {!last && (tracked > 0 || lateTasks > 0) && <div className="mb-4">{links}</div>}
       {last && (
         <>
           <div className="grid gap-3 grid-cols-3 mb-3" data-tour="kpis">
-            {([[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [tx('Open issues'), fmtInt(last.total)], [tx('Deliveries'), project.deliveries.length]] as const).map(([k, v]) => (
+            {([[tx('Latest score'), <span key="s" style={{ color: scoreColor(last.score) }}>{last.score}</span>], [j('Problems found'), fmtInt(last.total)], [tx('Deliveries'), project.deliveries.length]] as const).map(([k, v]) => (
               <Panel key={k} className="p-3 sm:p-4"><p className="text-[12px] text-[var(--text-dim)]">{k}</p><p className="mt-1 text-[20px] sm:text-[24px] font-semibold tabular-nums">{v}</p></Panel>
             ))}
           </div>
-          <div className="mb-5"><VerdictLine project={project} d={last} /></div>
+          <div className="mb-5">
+            <VerdictLine project={project} d={last} />
+            {links}
+            {pub && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{pub.d.label} · {j('Published by {{who}} on {{date}}.', { who: pub.e.by, date: day(pub.e.at) })}{pub.d.id !== last.id && ` ${j('The latest delivery, {{label}}, is not published.', { label: last.label })}`}</p>}
+          </div>
           {drop > 0 && prev && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}
         </>
       )}
-      <Tabs label={tx('Project')} tabs={[{ id: 'deliveries' as const, label: tx('Deliveries'), count: project.deliveries.length }, { id: 'settings' as const, label: tx('Settings') }]} value={tab} onChange={setTab} />
+      <Tabs label={tx('Project')} tabs={[{ id: 'deliveries' as const, label: tx('Deliveries'), count: project.deliveries.length }, { id: 'tasks' as const, label: tx('Tasks'), count: tasksOf(work.items, project.id).filter(openTask).length || undefined }, { id: 'activity' as const, label: tx('Activity') }, { id: 'settings' as const, label: tx('Settings') }]} value={tab} onChange={openTab} />
 
       {tab === 'deliveries' && (
         <>
@@ -161,16 +244,18 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
               <Sparkline values={project.deliveries.map((d) => d.score)} width={560} height={90} className="w-full h-[90px]" /></Panel>
           )}
           {rows.length > 0 && <DataList rows={rows} rowKey={(d) => d.id} primaryHeader={tx('Delivery')}
-            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button><span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}</>}
+            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button>{pub?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}</>}
             columns={[
               { key: 'score', header: tx('Score'), cell: (d: Delivery) => <span className="font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
-              { key: 'open', header: tx('Open issues'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
-              { key: 'new', header: tx('New'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `+${fmtInt(d.newIssues)}` : '—'}</span> },
-              { key: 'fixed', header: tx('Fixed'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? `−${fmtInt(d.fixedIssues)}` : '—'}</span> },
+              { key: 'open', header: j('Problems found'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
+              { key: 'new', header: j('New ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? (d.newIssues ? `+${fmtInt(d.newIssues)}` : '0') : '—'}</span> },
+              { key: 'fixed', header: j('Fixed ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? (d.fixedIssues ? `−${fmtInt(d.fixedIssues)}` : '0') : '—'}</span> },
             ]}
             actions={(d) => { const b = previous(project, d.id); return <><Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>{b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>}</> }} />}
         </>
       )}
+      {tab === 'tasks' && <ProjectTasks work={work} projectId={project.id} closed={project.archived} />}
+      {tab === 'activity' && <RealActivity project={project.id} />}
       {tab === 'settings' && <Settings project={project} onDelete={() => setGone(true)} />}
 
       {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} />}
@@ -179,6 +264,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
       {gone && (
         <Dialog title={tx('Delete {{name}}?', { name: project.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{tx('Cancel')}</Quiet><Danger onClick={remove}>{tx('Delete project')}</Danger></>}>
           <p className="text-[13px]">{j('Deliveries deleted with their history: {{count}}. This cannot be undone. The IFC files stay in Files.', { count: project.deliveries.length })}</p>
+          {tasksOf(work.items, project.id).length > 0 && <p className="mt-2 text-[13px]">{j('Its tasks are not deleted: they stay in Tasks, without a project.')}</p>}
         </Dialog>
       )}
     </div>
@@ -196,6 +282,7 @@ function Settings({ project, onDelete }: { project: Project; onDelete: () => voi
         <div className="p-4 sm:p-5"><ProjectForm value={f} onChange={(x) => { setF(x); setMsg(null) }} hint={j('Deliveries from now on use this. Earlier ones keep the score they had.')} /></div>
         <div className="px-4 sm:px-5 py-3 flex items-center justify-end gap-3"><span role="status" className="text-[12.5px] text-[var(--text-dim)]">{msg}</span><Primary disabled={f.name.trim().length < 2} onClick={save}>{tx('Save')}</Primary></div>
       </SettingGroup>
+      {!project.archived && <FollowUpSettings project={project} />}
       <SettingGroup title={tx('Archive or delete')} tone="danger">
         {!project.archived && <SettingRow title={tx('Archive')} detail={tx('Hidden from lists and alerts; nothing is deleted. Unarchive any time.')}><Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, true))}>{tx('Archive project')}</Quiet></SettingRow>}
         <SettingRow title={tx('Delete project')}><Danger onClick={onDelete}>{tx('Delete…')}</Danger></SettingRow>

@@ -1,7 +1,8 @@
 // ─── Map provider registry ────────────────────────────────────────────────────
-// Built-in basemap providers (plan §3.10 + Appendix A) plus ONE user-defined
-// custom slot — the vendor-lock-in escape hatch: any keyed/paid provider works
-// by embedding the key in the user's own template, stored only locally.
+// Built-in basemap providers (plan §3.10 + Appendix A), the national mapping
+// agencies (national-providers.ts) and the user's own sources — the
+// vendor-lock-in escape hatch: any keyed/paid provider works by embedding the
+// key in the user's own template, stored only locally.
 //
 // Licensing is encoded as data, not buried in comments:
 //   • requiresTermsNotice — user must acknowledge the provider's terms once
@@ -17,6 +18,8 @@ import { createLogger } from '../logger'
 import type { MapProvider } from './geo-types'
 import { getMapStyle, MAP_STYLE_IDS, type MapStyleId } from './basemap/map-styles'
 import { RASTER_SOURCES } from './basemap/raster-sources'
+import { NATIONAL_PROVIDERS } from './national-providers'
+import { expandTileTemplate, isBboxTemplate } from './tile-template'
 
 const log = createLogger('GeoProviders')
 
@@ -24,6 +27,7 @@ const log = createLogger('GeoProviders')
 export const DEFAULT_PROVIDER_ID = 'vt-standard'
 
 const LS_CUSTOM = 'ifc-geo-custom-provider:v1'
+const LS_CUSTOMS = 'ifc-geo-custom-providers:v2'
 
 // ── Built-ins (Appendix A, licensing verified 2026-06) ─────────────────────────
 
@@ -138,14 +142,16 @@ export const BUILTIN_PROVIDERS: readonly MapProvider[] = [
   },
 ]
 
-// ── Custom slot ─────────────────────────────────────────────────────────────────
+// ── The user's own sources ──────────────────────────────────────────────────────
 
 const MAX_TEMPLATE_LENGTH = 2048
+const MAX_CUSTOM = 20
+
+export interface CustomSource { id: string; name: string; urlTemplate: string; attribution: string }
 
 /**
- * Validate a user-supplied XYZ / WMTS-REST tile template.
- * Accepts any https URL carrying all three {z} {x} {y} placeholders (order-free,
- * which also covers WMTS REST GetTile templates). Returns the trimmed template.
+ * Validate a user-supplied tile template: https, with {z} {x} {y} in any order
+ * (XYZ, WMTS REST) or {bbox-epsg-3857} (WMS). Returns the trimmed template.
  */
 export function validateCustomTemplate(url: string): Result<string> {
   const trimmed = url.trim()
@@ -153,55 +159,82 @@ export function validateCustomTemplate(url: string): Result<string> {
   if (trimmed.length > MAX_TEMPLATE_LENGTH) return err(new Error('templateTooLong'))
   if (/\s/.test(trimmed)) return err(new Error('templateWhitespace'))
   if (!/^https:\/\//i.test(trimmed)) return err(new Error('httpsRequired'))
-  for (const ph of ['{z}', '{x}', '{y}'] as const) {
-    if (!trimmed.includes(ph)) return err(new Error('missingPlaceholders'))
+  if (!isBboxTemplate(trimmed)) {
+    for (const ph of ['{z}', '{x}', '{y}'] as const) {
+      if (!trimmed.includes(ph)) return err(new Error('missingPlaceholders'))
+    }
   }
-  try { new URL(trimmed.replace(/\{[zxys]\}/g, '0')) } catch { return err(new Error('invalidUrl')) }
+  try { new URL(expandTileTemplate(trimmed, 0, 0, 0)) } catch { return err(new Error('invalidUrl')) }
   return ok(trimmed)
 }
 
-/** Validate + persist the custom provider slot. Returns the resolved provider. */
-export function saveCustomProvider(urlTemplate: string, attribution: string): Result<MapProvider> {
-  const v = validateCustomTemplate(urlTemplate)
-  if (!v.ok) return v
-  const provider = customProvider(v.value, attribution.trim())
+export function customSources(): CustomSource[] {
   try {
-    localStorage.setItem(LS_CUSTOM, JSON.stringify({ urlTemplate: v.value, attribution: provider.attribution }))
-  } catch (e) {
-    log.warn('custom provider persistence failed:', e)
-  }
-  return ok(provider)
+    const raw: unknown = JSON.parse(localStorage.getItem(LS_CUSTOMS) ?? 'null')
+    const list = Array.isArray(raw) ? raw : [legacySource()]
+    return list.filter(isCustomSource)
+  } catch { return [] } // corrupt entry — treat as unset
 }
 
-export function loadCustomProvider(): MapProvider | null {
-  let raw: string | null = null
-  try { raw = localStorage.getItem(LS_CUSTOM) } catch { return null }
-  if (!raw) return null
+/** The single slot of earlier versions, kept under its old id so a saved choice still resolves. */
+function legacySource(): unknown {
+  const v: unknown = JSON.parse(localStorage.getItem(LS_CUSTOM) ?? 'null')
+  return v && typeof v === 'object' ? { attribution: '', ...v, id: 'custom', name: hostOf((v as { urlTemplate?: string }).urlTemplate) } : null
+}
+
+function isCustomSource(v: unknown): v is CustomSource {
+  if (!v || typeof v !== 'object') return false
+  const o = v as Record<string, unknown>
+  return typeof o.id === 'string' && typeof o.name === 'string' && typeof o.attribution === 'string'
+    && typeof o.urlTemplate === 'string' && validateCustomTemplate(o.urlTemplate).ok
+}
+
+const hostOf = (url: string | undefined): string => { try { return new URL(url ?? '').hostname } catch { return 'Custom' } }
+
+function writeCustomSources(list: CustomSource[]): void {
   try {
-    const parsed: unknown = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return null
-    const { urlTemplate, attribution } = parsed as { urlTemplate?: unknown; attribution?: unknown }
-    if (typeof urlTemplate !== 'string') return null
-    const v = validateCustomTemplate(urlTemplate)
-    if (!v.ok) return null
-    return customProvider(v.value, typeof attribution === 'string' ? attribution : '')
-  } catch {
-    return null // corrupt entry — treat as unset
+    localStorage.setItem(LS_CUSTOMS, JSON.stringify(list))
+    localStorage.removeItem(LS_CUSTOM)
+  } catch (e) { log.warn('custom provider persistence failed:', e) }
+}
+
+/** Validate + add a source (the same template again updates it). Returns the resolved provider. */
+export function saveCustomProvider(urlTemplate: string, attribution: string, name = ''): Result<MapProvider> {
+  const v = validateCustomTemplate(urlTemplate)
+  if (!v.ok) return v
+  const list = customSources()
+  const same = list.find((s) => s.urlTemplate === v.value)
+  const source: CustomSource = {
+    id: same?.id ?? (list.length ? `custom-${Date.now().toString(36)}` : 'custom'),
+    name: name.trim() || same?.name || hostOf(v.value), urlTemplate: v.value, attribution: attribution.trim(),
   }
+  writeCustomSources([...list.filter((s) => s.id !== source.id), source].slice(-MAX_CUSTOM))
+  return ok(customProvider(source))
+}
+
+export function removeCustomSource(id: string): void {
+  writeCustomSources(customSources().filter((s) => s.id !== id))
+}
+
+export function loadCustomProvider(id = 'custom'): MapProvider | null {
+  const s = customSources().find((x) => x.id === id)
+  return s ? customProvider(s) : null
 }
 
 export function clearCustomProvider(): void {
-  try { localStorage.removeItem(LS_CUSTOM) } catch { /* ignore */ }
+  try { localStorage.removeItem(LS_CUSTOM); localStorage.removeItem(LS_CUSTOMS) } catch { /* ignore */ }
 }
 
-function customProvider(urlTemplate: string, attribution: string): MapProvider {
+export const isCustomProviderId = (id: string): boolean => id === 'custom' || id.startsWith('custom-')
+
+function customProvider(s: CustomSource): MapProvider {
   return {
-    id: 'custom',
+    id: s.id,
     kind: 'custom',
-    urlTemplate,
-    attribution: attribution || 'Custom tile source (user-configured)',
+    urlTemplate: s.urlTemplate,
+    attribution: s.attribution || 'Custom tile source (user-configured)',
     maxZoom: 19,
-    tileDimension: 256,
+    tileDimension: isBboxTemplate(s.urlTemplate) ? 512 : 256,
     requiresTermsNotice: false, // user supplied it — their terms, their call
     homepage: '',
     lastReviewed: '',
@@ -210,10 +243,10 @@ function customProvider(urlTemplate: string, attribution: string): MapProvider {
 
 // ── Resolution ──────────────────────────────────────────────────────────────────
 
-/** Resolve a provider id ('custom' reads the persisted slot). Null when unknown/unset. */
+/** Resolve a provider id (custom ids read the saved list). Null when unknown/unset. */
 export function resolveProvider(id: string): MapProvider | null {
-  if (id === 'custom') return loadCustomProvider()
-  return BUILTIN_PROVIDERS.find((p) => p.id === id) ?? null
+  if (isCustomProviderId(id)) return loadCustomProvider(id)
+  return BUILTIN_PROVIDERS.find((p) => p.id === id) ?? NATIONAL_PROVIDERS.find((p) => p.id === id) ?? null
 }
 
 /**
@@ -221,9 +254,5 @@ export function resolveProvider(id: string): MapProvider | null {
  * never user/model data (INV-5).
  */
 export function buildTileUrl(provider: MapProvider, z: number, x: number, y: number): string {
-  return provider.urlTemplate
-    .replace('{z}', String(z))
-    .replace('{x}', String(x))
-    .replace('{y}', String(y))
-    .replace('{s}', 'a')
+  return expandTileTemplate(provider.urlTemplate, z, x, y)
 }

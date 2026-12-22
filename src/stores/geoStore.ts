@@ -293,6 +293,8 @@ interface GeoStore {
   subsurfaceMarkers: boolean
   /** What the underground OSM layer is drawing, at estimated depth. */
   undergroundCounts: Record<UndergroundSystem, number> | null
+  /** Bumped each time the map plane moves against the models (geo-system setAlignmentCallback). */
+  mapAlignment: number
   /** Advanced terrain look (sun, softness, occlusion, detail, contours). */
   terrainLook: TerrainLook
   /** Surrounding OSM buildings toggle (persisted). */
@@ -463,6 +465,7 @@ interface GeoStore {
   setBurial: (b: BurialAssessment | null) => void
   setSubsurfaceMarkers: (on: boolean) => void
   setUndergroundCounts: (c: Record<UndergroundSystem, number> | null) => void
+  mapAligned: () => void
   setGeoref: (modelId: string, g: GeorefExtraction) => void
   removeGeoref: (modelId: string) => void
   setPlacement: (p: GeoPlacement | null) => void
@@ -528,6 +531,7 @@ export const useGeoStore = create<GeoStore>()(
       burial: null,
       subsurfaceMarkers: lsGet(LS_SUBSURFACE_MARKERS) !== '0',
       undergroundCounts: null,
+      mapAlignment: 0,
       terrainLook:    readTerrainLook(),
       buildingsEnabled:   !SAFE_MAP && lsGet(LS_BUILDINGS) === '1',
       buildingsStatus:    'idle' as const,
@@ -784,6 +788,7 @@ export const useGeoStore = create<GeoStore>()(
         set({ subsurfaceMarkers: on }, false, 'setSubsurfaceMarkers')
       },
       setUndergroundCounts: (c) => set({ undergroundCounts: c }, false, 'setUndergroundCounts'),
+      mapAligned: () => set((s) => ({ mapAlignment: s.mapAlignment + 1 }), false, 'mapAligned'),
 
       setGeoref: (modelId, g) =>
         set(

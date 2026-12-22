@@ -10,6 +10,7 @@ import CreditBar from '../CreditBar'
 import CancelFlow from '../CancelFlow'
 import { useTx } from '../i18n'
 import PlanComparison from '../PlanComparison'
+import { longDay, shortDay } from '../dates'
 
 
 // Money in and out is not good or bad news, so only expired credits get colour.
@@ -33,9 +34,9 @@ export default function Billing({ data, actions }: SectionProps) {
         <Panel tour="credits" className="p-4 sm:p-5"><CreditBar data={data} onTopUp={actions.topUp} /></Panel>
         <Panel tour="plan" className="p-4 sm:p-5">
           <p className="text-[12px] text-[var(--text-dim)]">{tx("Plan")}</p>
-          <p className="text-[16px] font-semibold mt-1">{yearly ? tx('{{plan}} · {{amount}}/year', { plan: plan.name, amount: fmtEur(plan.yearlyEur ?? 0) }) : tx('{{plan}} · {{amount}}/month', { plan: plan.name, amount: fmtEur(plan.monthlyEur ?? 0) })}</p>
+          <p className="text-[16px] font-semibold mt-1">{yearly ? tx('{{plan}} · {{amount}}/year', { plan: tx(plan.name), amount: fmtEur(plan.yearlyEur ?? 0) }) : tx('{{plan}} · {{amount}}/month', { plan: tx(plan.name), amount: fmtEur(plan.monthlyEur ?? 0) })}</p>
           <p className="text-[12.5px] text-[var(--text-dim)] mt-1">
-            {canceled ? tx('Ends {{date}}. Nothing more will be charged.', { date: a.renewsOn }) : <>{tx('Renews {{date}}.', { date: a.renewsOn })}{!yearly && plan.yearlyEur !== null && plan.monthlyEur !== null && <> {tx('Yearly saves {{amount}}.', { amount: fmtEur(plan.monthlyEur * 12 - plan.yearlyEur) })}</>}</>}
+            {canceled ? tx('Ends {{date}}. Nothing more will be charged.', { date: longDay(a.renewsOn) }) : <>{tx('Renews {{date}}.', { date: longDay(a.renewsOn) })}{!yearly && plan.yearlyEur !== null && plan.monthlyEur !== null && <> {tx('Yearly saves {{amount}}.', { amount: fmtEur(plan.monthlyEur * 12 - plan.yearlyEur) })}</>}</>}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {canceled
@@ -66,11 +67,11 @@ export default function Billing({ data, actions }: SectionProps) {
             <Panel key={p.id} className={`p-4 flex flex-col ${suggested ? 'border-[var(--border-strong,var(--text-faint))]' : ''}`}>
               <div className="flex items-baseline justify-between gap-2">
                 <p className="text-[13.5px] font-medium">{tx(p.name)}</p>
-                {suggested && <span className="text-[11px] text-[var(--text-dim)] whitespace-nowrap">{tx("Most bought")}</span>}
+                {suggested && <span className="text-[12px] text-[var(--text-dim)] whitespace-nowrap">{tx("Most bought")}</span>}
               </div>
               <p className="mt-2 text-[22px] font-semibold tabular-nums">{fmtEur(p.priceEur)}</p>
-              <p className="text-[12.5px] tabular-nums">{tx('{{n}} credits', { n: fmtInt(p.credits) })} {p.bonus && <span className="text-[11.5px] text-[var(--text-dim)]">{p.bonus}</span>}</p>
-              <p className="text-[11.5px] text-[var(--text-faint)] tabular-nums">{tx('{{price}} per 100 · ≈ {{n}} auto-fixes', { price: fmtEur(Math.round((p.priceEur / p.credits) * 1000) / 10), n: Math.floor(p.credits / 30) })}</p>
+              <p className="text-[12.5px] tabular-nums">{tx('{{n}} credits', { n: fmtInt(p.credits) })} {p.bonus && <span className="text-[12px] text-[var(--text-dim)]">{p.bonus}</span>}</p>
+              <p className="text-[12px] text-[var(--text-faint)] tabular-nums">{tx('{{price}} per 100 · ≈ {{n}} auto-fixes', { price: fmtEur(Math.round((p.priceEur / p.credits) * 1000) / 10), n: Math.floor(p.credits / 30) })}</p>
               <div className="mt-auto pt-4">
                 {suggested
                   ? <Primary className="w-full" onClick={() => actions.buy({ kind: 'pack', pack: p.id })}>{tx('Buy {{name}}', { name: tx(p.name) })}</Primary>
@@ -88,7 +89,7 @@ export default function Billing({ data, actions }: SectionProps) {
             <ul className="divide-y divide-[var(--border)] text-[13px]">
               {data.ledger.map((e, i) => (
                 <li key={i} className="flex items-center gap-3 px-4 py-2.5">
-                  <span className="text-[11.5px] text-[var(--text-faint)] w-[78px] shrink-0 tabular-nums">{e.date}</span>
+                  <span className="text-[12px] text-[var(--text-faint)] w-[88px] shrink-0 tabular-nums">{shortDay(e.date)}</span>
                   <span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{tx(e.description)}</span>
                   <span className="tabular-nums shrink-0" style={{ color: KIND_COLOR[e.kind] }}>{e.credits > 0 ? '+' : '−'}{Math.abs(e.credits)}</span>
                 </li>
@@ -102,7 +103,7 @@ export default function Billing({ data, actions }: SectionProps) {
             <ul className="divide-y divide-[var(--border)] text-[13px]">
               {data.invoices.map((inv) => (
                 <li key={inv.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <span className="text-[11.5px] text-[var(--text-faint)] w-[78px] shrink-0 tabular-nums">{inv.date}</span>
+                  <span className="text-[12px] text-[var(--text-faint)] w-[88px] shrink-0 tabular-nums">{shortDay(inv.date)}</span>
                   <span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{tx(inv.description)}</span>
                   <span className="tabular-nums shrink-0">{fmtEur(inv.amountEur)}</span>
                   <button className="text-[12px] text-[var(--accent-text)] hover:underline shrink-0 min-h-[32px]" aria-label={tx('Download invoice {{id}}', { id: inv.id })}>{tx("PDF")}</button>
@@ -110,7 +111,7 @@ export default function Billing({ data, actions }: SectionProps) {
               ))}
             </ul>
           </Panel>
-          <p className="text-[11.5px] text-[var(--text-faint)] mt-2">{tx("Prices include VAT where applicable. Invoices are issued by our payment provider; your company name and VAT ID go on them.")}</p>
+          <p className="text-[12px] text-[var(--text-faint)] mt-2">{tx("Prices include VAT where applicable. Invoices are issued by our payment provider; your company name and VAT ID go on them.")}</p>
         </div>
       </div>
 
@@ -129,7 +130,7 @@ export default function Billing({ data, actions }: SectionProps) {
             <Quiet onClick={() => actions.contact('billing')}>{tx("Contact billing")}</Quiet>
           </SettingRow>
           {!canceled && (
-            <SettingRow title={tx("Cancel plan")} detail={tx('Renews {{date}}.', { date: a.renewsOn })}>
+            <SettingRow title={tx("Cancel plan")} detail={tx('Renews {{date}}.', { date: longDay(a.renewsOn) })}>
               <Quiet onClick={() => setCancelOpen(true)}>{tx("Cancel plan")}</Quiet>
             </SettingRow>
           )}

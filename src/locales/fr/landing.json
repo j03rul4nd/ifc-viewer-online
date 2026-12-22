@@ -368,7 +368,8 @@
       "scene-tokyo-tochomae": "Sortie de métro à Tokyo",
       "scene-tokyo-waseda": "Arrêt de tram à Tokyo",
       "cloud-cras-feup-labs": "Scan réel de laboratoires",
-      "cloud-poblenou-site-scan": "Scan aligné sur son modèle"
+      "cloud-poblenou-site-scan": "Scan aligné sur son modèle",
+      "scene-aachen-campus": "Zone SIG à Aix-la-Chapelle"
     },
     "hints": {
       "duplex-architecture": "Le plus simple pour commencer : un petit logement qui s’ouvre aussitôt.",

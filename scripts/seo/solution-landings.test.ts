@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { COPY, ctaHref, page, pagePath, pageUrl, render, SITEMAP_START, postPath } from './generate-solution-landings'
+import { COPY, ctaHref, inLang, page, pagePath, pageUrl, render, SITEMAP_START, postPath } from './generate-solution-landings'
 import { FLOW, HERO, IMAGE_DIR, LANGS, POSTS, SLUGS, SOLUTIONS, SOURCES, VENDORS } from './solution-landings/pages'
 import type { Lang, Solution } from './solution-landings/types'
 import { chromeLinks, landingFiles } from './landing-chrome'
@@ -48,8 +48,9 @@ describe('solution landings: pages on disk', () => {
     each((s, l) => { if (l !== 'en') expect(SLUGS[s][l].startsWith(`${l}/`)).toBe(true) })
     expect(new Set(SOLUTIONS.flatMap((s) => LANGS.map((l) => SLUGS[s][l]))).size).toBe(SOLUTIONS.length * LANGS.length)
   })
-  it('ship every capture as jpg and webp', () => {
-    for (const s of SOLUTIONS) for (const shot of [HERO[s], ...FLOW[s]]) {
+  it('ship every capture as jpg and webp, in every language', () => {
+    for (const s of SOLUTIONS) for (const l of LANGS) for (const en of [HERO[s], ...FLOW[s]]) {
+      const shot = inLang(en, l)
       expect(existsSync(join(PUBLIC, IMAGE_DIR, `${shot.file}.jpg`)), shot.file).toBe(true)
       for (const w of shot.webp) expect(existsSync(join(PUBLIC, IMAGE_DIR, `${shot.file}-${w}.webp`)), `${shot.file}-${w}`).toBe(true)
     }

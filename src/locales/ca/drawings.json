@@ -104,7 +104,8 @@
     "allOff": "Amaga-les totes",
     "isolate": "Mostra només {{name}}",
     "makeActive": "Dibuixa a {{name}}",
-    "more": "{{count}} més: cerca per acotar la llista."
+    "more": "{{count}} més: cerca per acotar la llista.",
+    "markup": "Anotacions"
   },
   "export": {
     "title": "Exporta",
@@ -228,5 +229,14 @@
   "status": {
     "layer": "Capa activa: les línies noves van aquí",
     "notSaved": "No desat en aquest navegador"
+  },
+  "kinds": {
+    "plan": "Planta",
+    "section": "Secció",
+    "scan": "Núvol",
+    "pdf": "PDF",
+    "dxf": "DXF",
+    "diff": "Compar.",
+    "blank": "En blanc"
   }
 }

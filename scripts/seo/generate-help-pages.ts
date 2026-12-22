@@ -39,14 +39,25 @@ const clip = (s: string) => (s.length <= 155 ? s : `${s.slice(0, 154).replace(/\
 const appPath = (l: HelpLang) => (l === 'en' ? '/' : `/${l}/`)
 
 const CSS = `${CORE_CSS}
-    .help-note { margin: 0 0 20px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
-    .help-list { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
-    .help-list a { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; text-decoration: none; }
-    .help-list a strong { display: block; font-size: 17px; margin-bottom: 4px; }
-    .help-body h2 { font-size: 19px; margin: 28px 0 8px; }
-    .help-body p { line-height: 1.65; }
-    .help-body code { font-size: 0.92em; padding: 1px 5px; border-radius: 5px; background: var(--surface-2); overflow-wrap: anywhere; }
-    .help-nav { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
+    .help-note { margin: 0 0 24px; padding: 12px 16px; max-width: 640px; background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); color: var(--lc-text-2); font-size: 14px; line-height: 1.55; }
+    .help-list { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); column-gap: 56px; border-top: 1px solid var(--lc-line); }
+    .help-list li { border-bottom: 1px solid var(--lc-line); }
+    .help-list a { position: relative; display: block; height: 100%; padding: 20px 40px 20px 0; color: var(--lc-text-2); font-size: 15px; line-height: 1.5; text-decoration: none; }
+    .help-list a strong { display: block; margin-bottom: 4px; color: var(--lc-text); font-size: 18px; letter-spacing: -0.01em; transition: color var(--dur-fast) var(--ease-out); }
+    .help-list a::after { content: "→"; position: absolute; right: 8px; top: 20px; color: var(--lc-accent-text); font-size: 18px; transition: transform var(--dur-enter) var(--ease-out); }
+    .help-list a:hover strong { color: var(--lc-accent-text); }
+    .help-body h2 { font-size: 21px; margin: 40px 0 8px; text-wrap: balance; }
+    .help-body p { line-height: 1.65; max-width: 66ch; }
+    .help-body code { font-size: 0.92em; padding: 1px 5px; border-radius: var(--r-ctl); background: var(--lc-panel); border: 1px solid var(--lc-line); overflow-wrap: anywhere; }
+    .help-nav { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--lc-line); font-size: 15px; }
+    .help-nav strong { display: block; margin-bottom: 8px; font-size: 14px; }
+    .help-nav a { display: block; padding: 7px 0; color: var(--lc-text-2); line-height: 1.4; text-decoration: none; }
+    .help-nav a:hover { color: var(--lc-accent-text); text-decoration: underline; }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) { .help-list a:hover::after { transform: translateX(4px); } }
+    @media (min-width: 1000px) {
+      .help-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 72px; align-items: start; }
+      .help-nav { position: sticky; top: 88px; margin-top: 0; }
+    }
 `
 
 /** The product name after the title, only when the whole still fits in the ~60 characters a result shows. */
@@ -116,12 +127,15 @@ export function renderTopic(t: HelpTopic, l: HelpLang): string {
   <main>
     <section class="hero">
       <div class="container help-body">
+        <div>
         <p class="label"><a href="${helpPath(null, l)}">${esc(c.ui.hub)}</a></p>
         <h1>${esc(p.title)}</h1>
         <p class="help-note">${esc(c.ui.preview)}${LOCAL_HELP_TOPICS.includes(t) ? ` ${esc(c.ui.local)}` : ''}</p>
         <p class="lead">${esc(p.desc)}</p>
 ${p.sections.map(([h, body]) => `        <h2>${esc(h)}</h2>\n        <p>${rich(body)}</p>`).join('\n')}
+        </div>
         <nav class="help-nav" aria-label="${esc(c.ui.all)}">
+          <strong>${esc(c.ui.all)}</strong>
 ${HELP_TOPICS.filter((x) => x !== t).map((x) => `          <a href="${helpPath(x, l)}">${esc(c.topics[x].title)}</a>`).join('\n')}
         </nav>
       </div>

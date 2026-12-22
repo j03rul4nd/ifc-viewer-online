@@ -474,5 +474,23 @@
       "logoAlt": "現在のロゴ",
       "profileTitle": "プロフィールとログイン"
     }
+  },
+  "dashboard": {
+    "title": "ダッシュボード",
+    "greeting": "おかえりなさい",
+    "subtitle": "証明書、キー、ブランド設定を一か所で管理できます。",
+    "openViewer": "バリデーターを開く",
+    "admin": "管理コンソール",
+    "signInTitle": "ダッシュボードにサインイン",
+    "signInBody": "証明書の履歴の確認、API キーの管理、ブランドの追加ができます。無料バリデーターは今後も無料です。アカウントには、保存を選んだものだけが残ります。",
+    "signInCta": "サインイン",
+    "statCertificates": "証明書",
+    "statAvgScore": "平均ヘルススコア",
+    "statBestScore": "最高スコア",
+    "statApiKeys": "API キー",
+    "statPlan": "プラン",
+    "quickActions": "クイック操作",
+    "manageBilling": "請求を管理",
+    "loadingSession": "アカウントを読み込み中…"
   }
 }

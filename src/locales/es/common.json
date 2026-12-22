@@ -71,6 +71,7 @@
     },
     "keys": {
       "openFile": "Abrir archivo",
+      "search": "Buscar",
       "frameElement": "Enfocar elemento seleccionado",
       "isolateElement": "Aislar elemento seleccionado",
       "hideElement": "Ocultar elemento seleccionado",
@@ -111,7 +112,8 @@
       "walkExit": "Salir del recorrido",
       "moveAlways": "Mover la cámara (siempre)",
       "moveAlwaysHeight": "Subir / bajar"
-    }
+    },
+    "search": "Buscar herramientas, elementos y acciones"
   },
   "upload": {
     "idle": {
@@ -438,5 +440,8 @@
   "sharedLink": {
     "by": "Compartido por {{company}}",
     "hide": "Ocultar"
+  },
+  "search": {
+    "open": "Buscar"
   }
 }

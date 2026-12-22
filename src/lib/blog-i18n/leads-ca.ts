@@ -73,7 +73,7 @@ const T: LeadText = {
     seoTitle: 'Compartir un model IFC amb un client sense programari BIM',
     seoDescription: 'Tres maneres gratuïtes d\'ensenyar el teu model IFC a un client al navegador: un enllaç, inserit al web del projecte o un WordPress amb contrasenya.',
     excerpt: 'El teu client no té Revit, Archicad ni Solibri, i no els hauria de necessitar per veure el model. Tres maneres gratuïtes de compartir un IFC perquè s\'obri a qualsevol navegador: un enllaç, inserit a la pàgina del projecte o una pàgina protegida amb contrasenya al teu WordPress.',
-    heroAlt: 'Pàgina de projecte amb un model IFC inserit a la vista de client, obert en un navegador',
+    heroAlt: "Pàgina de projecte que el client obre des de l'informe setmanal: resum, cronologia i Health Score",
     keywords: ['compartir model IFC amb client', 'enviar IFC a client', 'veure IFC sense programari BIM', 'enllaç a model IFC', 'ensenyar model BIM al client', 'model IFC amb contrasenya'],
     faqs: [
       { q: 'El meu client ha d\'instal·lar res?', a: 'No. El model s\'obre al navegador d\'un ordinador, una tauleta o un mòbil. No cal compte ni connector.' },

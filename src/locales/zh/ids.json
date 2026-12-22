@@ -265,8 +265,8 @@
     },
     "managed": {
       "title": "账户中的要求",
-      "plan": "Reception",
-      "upsell": "带版本和历史记录保存要求属于 Reception 方案。链接对供应商仍然免费。",
+      "plan": "接收",
+      "upsell": "带版本和历史记录保存要求属于“接收”方案。链接对供应商仍然免费。",
       "seePlans": "查看方案",
       "profile": "配置",
       "newProfile": "新配置…",

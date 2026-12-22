@@ -1,4 +1,5 @@
 import type { BlogPost, ContentBlock } from './blog-posts'
+import { LOCALIZED_SHOTS } from './blog-localized-shots'
 
 // Three posts written on 2026-11-13 from what was built after 2026-11-12 and
 // checked against the local backend with real IFC files (docs-planning/32):
@@ -35,10 +36,11 @@ const shot = (name: string, w: number, h: number, alt: string, caption: string):
     ? [{ src: `blog/images/${name}-800.webp`, width: 800 }, { src: `blog/images/${name}.webp`, width: w }]
     : [{ src: `blog/images/${name}.webp`, width: w }],
   sizes: '(max-width: 860px) 100vw, 820px',
+  ...(LOCALIZED_SHOTS.has(name) ? { localized: true } : {}),
   credit: 'IFC Viewer Online',
 })
 
-const LIVE = 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files), Spanish interface. Not open yet.'
+const LIVE = 'Local test of the workspace on our own server with the Hotel Vela test models (real IFC files). Not open yet.'
 
 const PRICING = { id: 'ivo-pricing', title: 'IFC Viewer Online plans', source: 'IFC Viewer Online', year: '2026', url: `${SITE}/pricing/`, note: 'Planned prices of the paid plans, which are not open yet.' }
 const ADSK_BYOS = { id: 'autodesk-byos', title: 'Bring Your Own Subscription (BYOS) for BIM Collaborate Pro', source: 'Autodesk', year: '2026', url: 'https://help.autodesk.com/cloudhelp/ENU/About-BIM360/files/about-bim-360-design/About_BIM360_about_bim_360_design_bring_your_own_subscription_html.html', note: `Hosts can invite members from other companies who hold valid subscriptions. Read on ${READ}.` }
@@ -88,14 +90,14 @@ export const PREVIEW_FEATURE_POSTS3_EN: BlogPost[] = [
       { type: 'h2', text: 'What the supplier sees' },
       { type: 'p', text: 'The page opens with three lines: the requirements and the minimum score, the file name the project expects (for example HVL-INSTAL-ZZ-XX-M3-…-S2-P01.ifc) and the next delivery date. Below, one box to drop the IFC.' },
       { type: 'p', text: 'In our test, the MEP subcontractor of the Hotel Vela project dropped a real IFC. The page opened it with the viewer\'s own engine, gave it 100 against a minimum of 80, and confirmed the name field by field. Only then did the send button appear.' },
-      shot('live-supplier-upload-check', 1320, 1480, 'The supplier page after a real IFC is checked and sent: score 100, the ISO 19650 name accepted and a receipt with the SHA-256 of the file', LIVE),
+      shot('live-supplier-upload-check', 1320, 1616, 'The supplier page after a real IFC is checked and sent: score 100, the ISO 19650 name accepted and a receipt with the SHA-256 of the file', LIVE),
       { type: 'p', text: 'If something fails, the page says what and where, before anything is sent. The supplier fixes it in their own tool and tries again. The receiving team never sees the failed attempts.' },
       { type: 'h2', text: 'The receipt settles the argument' },
       { type: 'p', text: 'When the supplier presses send, the file goes straight to storage and the page shows a receipt: file name, SHA-256 and the time it was received. If the same file is sent twice, it is one delivery, not two. If a file that is not an IFC arrives (a ZIP renamed to .ifc, for example), it is returned before anyone validates it.' },
       { type: 'p', text: ['That fingerprint is the same one written in the contractor\'s delivery log, chained to the previous entry. How the receiving side reviews and decides is in ', { text: 'how to review your subcontractors\' IFC models', to: 'review-subcontractor-ifc-models' }, '.'] },
       { type: 'h2', text: 'The decision comes back to the same page' },
       { type: 'p', text: 'Under the drop box the supplier sees their own deliveries, and only theirs: waiting for validation, accepted with the score, or returned with the reason the contractor wrote. No email thread to search.' },
-      shot('live-supplier-upload-history', 1320, 1720, 'The supplier\'s own deliveries on the upload page: two accepted with score 100 and one returned with the reason written by the contractor', LIVE),
+      shot('live-supplier-upload-history', 1320, 1280, 'The supplier\'s own deliveries on the upload page: two accepted with score 100 and one returned with the reason written by the contractor', LIVE),
       { type: 'p', text: ['A link only shows the project it was made for and that supplier\'s deliveries. We tested that on purpose; there is more on it in ', { text: 'who sees which model in a delivery CDE', to: 'cde-supplier-data-isolation' }, '.'] },
       { type: 'h2', text: 'How it compares' },
       {
@@ -182,10 +184,10 @@ export const PREVIEW_FEATURE_POSTS3_EN: BlogPost[] = [
       { type: 'p', text: 'Our tests create a second company on the same server and try to read and write the first one\'s deliveries, issues and rules with its own users. Every attempt is refused. The test runs with the others, so a change that breaks it does not go unnoticed.' },
       { type: 'h2', text: '4. The file checked is the file delivered' },
       { type: 'p', text: 'The supplier\'s browser computes the SHA-256 of the file and registers it before uploading. The validation runner checks that fingerprint and the IFC header before it opens anything: a file that changed on the way, or one that is not an IFC, is returned before validation. The person who decides sees the same fingerprint, and their decision is sealed with it.' },
-      shot('live-reception-delivery-detail', 1256, 1464, 'One delivery opened: two versions side by side, the ISO 19650 name field by field, the score against the minimum and the reason it was returned', LIVE),
+      shot('live-reception-delivery-detail', 1360, 1740, 'One delivery opened: two versions side by side, the ISO 19650 name field by field, the score against the minimum and the reason it was returned', LIVE),
       { type: 'h2', text: '5. A record that shows if it is edited' },
       { type: 'p', text: ['Every delivery and every decision is a line in the log, with the date, the author and the fingerprint, chained to the line before. "Check the chain" recalculates every hash in your browser; in our test project, 16 entries matched. If someone edits a line, the chain breaks at that line. The UK BIM Framework describes review and acceptance as a step of the party that receives the information; ', { cite: 'uk-bim-part-c' }, ' this log is the evidence of each acceptance.'] },
-      shot('live-reception-register-chain', 1600, 1025, 'Delivery log of a project with 16 entries, the SHA-256 of each file and the chain recalculated in the browser and found intact', LIVE),
+      shot('live-reception-register-chain', 1600, 1500, 'Delivery log of a project with 16 entries, the SHA-256 of each file and the chain recalculated in the browser and found intact', LIVE),
       { type: 'h2', text: 'What leaves the workspace' },
       {
         type: 'ul',
@@ -252,7 +254,7 @@ export const PREVIEW_FEATURE_POSTS3_EN: BlogPost[] = [
       { type: 'p', text: 'Each supplier gets a link of their own, shown once. Send it the way you already talk to them. In our test there were four: architecture, structure, MEP and façades.' },
       { type: 'h2', text: 'Step 3: the first deliveries' },
       { type: 'p', text: ['Suppliers check in their browser and send. What arrives in your inbox is already validated: score against the minimum, name check, accepted or returned. In our test, six real files arrived; a ZIP renamed as .ifc was returned before validation. The supplier side is described in ', { text: 'an upload page for suppliers without an account', to: 'supplier-ifc-upload-page-no-account' }, '.'] },
-      shot('live-reception-inbox', 1600, 1356, 'Reception inbox with seven IFC deliveries from four suppliers: score against the minimum, ISO 19650 name check and whether each was accepted or returned', LIVE),
+      shot('live-reception-inbox', 1600, 1440, 'Reception inbox with seven IFC deliveries from four suppliers: score against the minimum, ISO 19650 name check and whether each was accepted or returned', LIVE),
       { type: 'p', text: 'Expect the name check to fail a lot in the first week. In our test every early file used the old project code; only the delivery made through the link with the agreed name passed. That is the point of the pilot: the convention gets fixed once, not argued about at every delivery.' },
       { type: 'h2', text: 'Step 4: decide, with reasons' },
       { type: 'p', text: 'Open a delivery, compare it with the previous version, accept or return it with a reason. The reason goes back to the supplier\'s page; the decision is sealed with the file\'s fingerprint.' },
@@ -260,7 +262,7 @@ export const PREVIEW_FEATURE_POSTS3_EN: BlogPost[] = [
       { type: 'p', text: ['Every delivery and decision is logged and chained. At the end of the pilot, export it: it is the record of what each supplier delivered, and when. Why that matters is in ', { text: 'who sees which model in a delivery CDE', to: 'cde-supplier-data-isolation' }, '.'] },
       { type: 'h2', text: 'Step 6: automations, last' },
       { type: 'p', text: 'Once the manual decisions look right, let the routine ones run alone. In our test, a rule that watches for deliveries under 95 placed an email for the site manager in the outgoing queue each time it matched. The queue never sends anything until sending is switched on.' },
-      shot('live-automation-queue-mail-runs', 1600, 757, 'Two automations on supplier deliveries and their latest runs: each one left an email for the site manager in the queue', LIVE),
+      shot('live-automation-queue-mail-runs', 1600, 900, 'Two automations on supplier deliveries and their latest runs: each one left an email for the site manager in the queue', LIVE),
       { type: 'h2', text: 'What to measure' },
       {
         type: 'table',

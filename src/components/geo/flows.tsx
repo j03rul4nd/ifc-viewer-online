@@ -7,6 +7,8 @@
 // system" inside a tab is how the old panel left people staring at a button
 // that appeared to do nothing.
 
+import { customSources, removeCustomSource, resolveProvider } from '../../lib/geo/providers'
+import { fetchWmsLayers, guessTileSource, wmsTemplate, type WmsLayer } from '../../lib/geo/tile-source-url'
 import React, { Suspense, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
@@ -154,23 +156,86 @@ export function TermsSheet() {
 
 // ── Custom tile source ──────────────────────────────────────────────────────
 
+/**
+ * Any map the user has a URL for. They paste what they have — a tile template,
+ * a WMS or ArcGIS address, a tile URL copied from a browser — and
+ * tile-source-url works out the template; a WMS is asked which layers it has.
+ */
 export function CustomSourceSheet() {
   const { t } = useTranslation('geo')
   const ctl = useGeoCtl()
-  const [url, setUrl] = useState('')
+  const baseLayerId = useGeoStore((s) => s.baseLayerId)
+  const [saved, setSaved] = useState(customSources)
+  const [name, setName] = useState('')
+  const [url, setUrl] = useState(ctl.flow?.kind === 'custom' ? ctl.flow.url ?? '' : '')
   const [attr, setAttr] = useState('')
-  const [error, setError] = useState(false)
+  const [wms, setWms] = useState<{ endpoint: string; layers: WmsLayer[] } | null>(null)
+  const [layer, setLayer] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<'layers.customInvalid' | 'layers.customWmsFailed' | null>(null)
+
+  const save = async (): Promise<void> => {
+    setError(null)
+    if (wms) {
+      const title = wms.layers.find((l) => l.name === layer)?.title ?? ''
+      if (!ctl.saveCustomSource(wmsTemplate(wms.endpoint, layer), attr, name || title)) setError('layers.customInvalid')
+      return
+    }
+    const guess = guessTileSource(url)
+    if (guess.kind === 'template') {
+      if (!ctl.saveCustomSource(guess.template, attr, name)) setError('layers.customInvalid')
+      return
+    }
+    if (guess.kind === 'unknown') { setError('layers.customInvalid'); return }
+    setBusy(true)
+    const r = await fetchWmsLayers(guess.endpoint)
+    setBusy(false)
+    if (!r) { setError('layers.customWmsFailed'); return }
+    setWms({ endpoint: guess.endpoint, layers: r.layers })
+    setLayer(r.layers[0].name)
+    if (!attr) setAttr(r.attribution)
+  }
+
   return (
     <Sheet title={t('layers.customTitle')} onBack={() => ctl.setFlow(null)} backLabel={t('panel.back')}>
+      {saved.map((s) => (
+        <div key={s.id} className="flex items-center gap-1.5">
+          <button
+            onClick={() => { const p = resolveProvider(s.id); if (p) { ctl.applyProvider(p); ctl.setFlow(null) } }}
+            aria-pressed={s.id === baseLayerId}
+            className={`flex-1 min-w-0 text-left px-2.5 h-[30px] max-md:h-[40px] rounded-[7px] border text-[10.5px] truncate transition-colors hover:bg-[var(--surface-2)] ${s.id === baseLayerId ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}
+          >
+            {s.name}
+          </button>
+          <button
+            aria-label={t('layers.customRemove', { name: s.name })}
+            onClick={() => { removeCustomSource(s.id); setSaved(customSources()); if (s.id === baseLayerId) ctl.selectBasemap('vector') }}
+            className="shrink-0 w-[30px] h-[30px] max-md:w-[40px] max-md:h-[40px] rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"
+          >
+            ×
+          </button>
+        </div>
+      ))}
       <Field label={t('layers.customUrl')}>
-        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder={t('layers.customUrlPlaceholder')} className="geo-input" />
+        <input value={url} onChange={(e) => { setUrl(e.target.value); setWms(null) }} placeholder={t('layers.customUrlPlaceholder')} className="geo-input" />
+      </Field>
+      <Hint>{t('layers.customHelp')}</Hint>
+      {wms && (
+        <Field label={t('layers.customWmsLayer')}>
+          <select value={layer} onChange={(e) => setLayer(e.target.value)} className="geo-input">
+            {wms.layers.map((l) => <option key={l.name} value={l.name}>{l.title}</option>)}
+          </select>
+        </Field>
+      )}
+      <Field label={t('layers.customName')}>
+        <input value={name} onChange={(e) => setName(e.target.value)} className="geo-input" />
       </Field>
       <Field label={t('layers.customAttribution')}>
         <input value={attr} onChange={(e) => setAttr(e.target.value)} className="geo-input" />
       </Field>
-      {error && <Notice tone="danger">{t('layers.customInvalid')}</Notice>}
-      <Button variant="primary" onClick={() => setError(!ctl.saveCustomSource(url, attr))}>
-        {t('layers.customSave')}
+      {error && <Notice tone="danger">{t(error)}</Notice>}
+      <Button variant="primary" disabled={busy || !url.trim()} onClick={() => void save()}>
+        {busy ? t('layers.customReading') : t('layers.customSave')}
       </Button>
     </Sheet>
   )

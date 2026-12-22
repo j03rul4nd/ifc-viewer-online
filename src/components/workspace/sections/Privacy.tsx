@@ -1,9 +1,11 @@
 import TrustStrip from '../TrustStrip'
+import LocalData from './LocalData'
 // Privacy & data: the GDPR rights as buttons, not as an email address in a
 // policy. What we hold and for how long (art. 13), a copy of it (art. 15/20),
 // erasure (art. 17) with its honest exceptions — invoices stay 6 years by tax
 // law, certificates stay verifiable unless revoked — and the processors list.
-// Design only: requests show their states without being sent.
+// Design only: requests show their states without being sent. What this
+// browser keeps (LocalData) is real.
 
 import { useState } from 'react'
 import { DATA_INVENTORY, type DataRequest } from '../sample-data'
@@ -41,7 +43,7 @@ function DeleteAccountDialog({ email, onClose }: { email: string; onClose: () =>
       <Dialog title={tx("Delete your account")} onClose={onClose}
         footer={<><Quiet onClick={onClose}>{tx("Keep my account")}</Quiet><Danger disabled={typed.trim().toLowerCase() !== email} onClick={() => setStep('scheduled')}>{tx("Delete account")}</Danger></>}>
         <label className="flex items-start gap-2.5 text-[12.5px] mb-4">
-          <input type="checkbox" checked={exportFirst} onChange={(e) => setExportFirst(e.target.checked)} className="mt-0.5 shrink-0" />
+          <input type="checkbox" checked={exportFirst} onChange={(e) => setExportFirst(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" />
           <span>{tx("Email me a copy of my data before deleting it.")}</span>
         </label>
         <Field label={tx('Type {{email}} to confirm', { email })}>
@@ -82,6 +84,8 @@ export default function Privacy({ data, actions }: SectionProps) {
     <>
       <Head title={tx("Privacy & data")} sub={tx("What we keep about you, where, for how long — and how to take it with you or have it deleted. No email needed for any of it.")} />
 
+      <LocalData />
+
       <SettingGroup title={tx("Your rights")} tour="rights">
         <SettingRow title={tx("Get a copy of your data")} detail={tx("Profile, projects, scores, issues, certificates, credit history and support tickets as JSON + CSV. Ready within 24 h; the link lasts 7 days.")}>
           <Primary disabled={pendingExport} onClick={() => request('export')}>{pendingExport ? tx("Preparing…") : tx("Request copy")}</Primary>
@@ -104,7 +108,7 @@ export default function Privacy({ data, actions }: SectionProps) {
             rows={requests}
             rowKey={(r) => r.id}
             primaryHeader={tx("Request")}
-            primary={(r) => <><p className="font-medium">{tx(REQUEST_LABEL[r.kind])}</p><p className="text-[11.5px] text-[var(--text-faint)]">{r.id} · {r.requestedAt}</p></>}
+            primary={(r) => <><p className="font-medium">{tx(REQUEST_LABEL[r.kind])}</p><p className="text-[12px] text-[var(--text-faint)]">{r.id} · {r.requestedAt}</p></>}
             columns={[
               { key: 'status', header: tx("Status"), cell: (r) => (
                 <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap">

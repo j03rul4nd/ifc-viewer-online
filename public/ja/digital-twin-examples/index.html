@@ -53,7 +53,7 @@
     html, body { background: var(--lc-canvas); color: var(--lc-text); font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; line-height: 1.5; }
     a { color: inherit; text-decoration: none; }
     img { max-width: 100%; height: auto; display: block; }
-    .container { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
     header { border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 6%,transparent); padding: 16px 0; }
     .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .logo { font-size: 14px; font-weight: 600; color: var(--lc-accent-text); }
@@ -69,7 +69,10 @@
     .cta2 { display: inline-block; margin-left: 10px; padding: 12px 20px; border-radius: 8px; border: 1px solid color-mix(in srgb,var(--lc-ink) 18%,transparent); color: var(--lc-text); font-size: 15px; font-weight: 600; }
     .cta2:hover { border-color: color-mix(in srgb,var(--lc-accent-text) calc(60% * var(--lc-tint)),transparent); }
     @media (max-width: 520px) { .cta2 { margin: 10px 0 0; } }
-    .shots { display: grid; gap: 28px; padding: 24px 16px 8px; }
+    .shots { display: grid; gap: 40px 32px; padding: 24px 16px 8px; align-items: start; }
+    .hero .shot { margin-top: 32px; }
+    .with-shot { display: grid; gap: 32px 56px; align-items: center; }
+    @media (min-width: 860px) { .with-shot { grid-template-columns: 300px minmax(0, 1fr); } .with-shot .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } .shots > :first-child:nth-last-child(odd) { grid-column: 1 / -1; } }
     .shot img { width: 100%; border-radius: 8px; border: 1px solid color-mix(in srgb,var(--lc-ink) 12%,transparent); background: var(--lc-canvas); }
     .shot.phone { max-width: 300px; }
     .shot figcaption { font-size: 14px; color: var(--lc-text-2); margin-top: 10px; }
@@ -102,13 +105,13 @@
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
 select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
-:root{--r-ctl:4px;--r-media:6px}
+:root{--r-ctl:8px;--r-media:10px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
 .lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
 .lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
 .lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
-.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-logo{display:inline-flex;align-items:center;gap:10px;color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
 .lc-nav{display:flex;gap:18px;flex-wrap:wrap}
 .lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
 .lc-nav a:hover{color:var(--lc-text)}
@@ -134,6 +137,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -142,7 +162,7 @@ footer a:hover{color:var(--lc-text)!important}
 <body>
   <header class="lc-top" data-landing-chrome>
     <div class="lc-in">
-      <a href="/ja/" class="lc-logo">IFC Viewer Online</a>
+      <a href="/ja/" class="lc-logo"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--lc-accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg><span>IFC Viewer</span></a>
       <nav class="lc-nav" aria-label="メインメニュー">
         <a href="/ja/">ビューア</a>
         <a href="/ja/for-contractors/">ソリューション</a>
@@ -157,23 +177,23 @@ footer a:hover{color:var(--lc-text)!important}
   </header>
   <main>
     <section class="hero">
-      <div class="container">
+      <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">ライブ · どのスマホでも · インストール不要</p>
         <h1>デジタルツイン事例 <br><span class="accent">今すぐ開けます</span></h1>
         <p class="lead">倉庫、サプライチェーン、オフィス、そして街の広場全体。どの事例もライブで、どのスマホのブラウザでも開けます。</p>
         <a href="/msp-global/" class="cta">すべてのライブデモを開く →</a>
-        
-      </div>
-    </section>
-    <section class="container shots" aria-label="スクリーンショット">
-        <figure class="shot clip" data-clip="persona-asset-owner">
-          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/persona-asset-owner.jpg" aria-label="For asset owners and digital twins" style="display:block;width:100%;height:auto">
-            <source src="/media/launch/en/persona-asset-owner.mp4" type="video/mp4" />
-          </video>
-        </figure>
+        </div>
         <figure class="shot">
           <picture><source type="image/webp" srcset="/images/landings/agv-warehouse-digital-twin-800.webp 800w, /images/landings/agv-warehouse-digital-twin-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 868px" /><img src="/images/landings/agv-warehouse-digital-twin.jpg" width="1600" height="900" alt="AGV 倉庫のデジタルツイン：6 台の無人搬送車、ラック、ドックのライブ 3D 表示" fetchpriority="high" decoding="async" /></picture>
           <figcaption>6 台の AGV がライブ 3D 倉庫でピッキング、配送、充電。</figcaption>
+        </figure></div>
+      </div>
+    </section>
+    <section class="container shots" aria-label="スクリーンショット">
+        <figure class="shot clip" data-clip="film-scan">
+          <video controls playsinline preload="none" width="1920" height="1080" poster="/media/launch/ja/film-scan.jpg" aria-label="ゴールデンゲートブリッジを点群で測る" style="display:block;width:100%;height:auto">
+            <source src="/media/launch/ja/film-scan.mp4" type="video/mp4" />
+          </video>
         </figure>
         <figure class="shot">
           <picture><source type="image/webp" srcset="/images/landings/china-import-tracker-map-800.webp 800w, /images/landings/china-import-tracker-map-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 868px" /><img src="/images/landings/china-import-tracker-map.jpg" width="1600" height="900" alt="輸入追跡マップ：海上・航空・鉄道で中国から届く発注と、対応が必要な注文" loading="lazy" decoding="async" /></picture>

@@ -185,13 +185,13 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 export const CHROME_CSS = `<style data-landing-chrome>
 ${TOKEN_CSS}
-:root{--r-ctl:4px;--r-media:6px}
+:root{--r-ctl:8px;--r-media:10px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid ${TOKENS.line};border-radius:var(--r-ctl);background:transparent;color:${TOKENS.text2};cursor:pointer}
 .lc-theme:hover{color:${TOKENS.text}}
 .lc-theme:focus-visible{outline:2px solid ${TOKENS.accentText};outline-offset:2px}
 .lc-top{position:sticky;top:0;z-index:50;background:${TOKENS.canvas};border-bottom:1px solid ${TOKENS.line}}
 .lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
-.lc-logo{color:${TOKENS.text};font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-logo{display:inline-flex;align-items:center;gap:10px;color:${TOKENS.text};font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
 .lc-nav{display:flex;gap:18px;flex-wrap:wrap}
 .lc-nav a{color:${TOKENS.text2};font-size:14px;text-decoration:none}
 .lc-nav a:hover{color:${TOKENS.text}}
@@ -217,6 +217,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:${TOKENS.text2}!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid ${TOKENS.line}; border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, ${v('shadow')} 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:${TOKENS.text3}!important}
 footer a:hover{color:${TOKENS.text}!important}
 </style>`
@@ -228,11 +245,14 @@ export const THEME_HEAD = `<script data-landing-chrome>try{var t=localStorage.ge
 /** The switch in the header (same key as /pricing/). */
 export const THEME_SWITCH = `<script data-landing-chrome>document.querySelectorAll('[data-lc-theme]').forEach(function(b){b.addEventListener('click',function(){var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}})})</script>`
 
+/** The mark of the app and of /pricing/, in this header's own colour tokens. */
+const LOGO = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--lc-accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg>'
+
 export function renderHeader(l: Lang): string {
   const c = COPY[l], k = chromeLinks(l)
   return `<header class="lc-top" data-landing-chrome>
     <div class="lc-in">
-      <a href="${home(l)}" class="lc-logo">IFC Viewer Online</a>
+      <a href="${home(l)}" class="lc-logo">${LOGO}<span>IFC Viewer</span></a>
       <nav class="lc-nav" aria-label="${esc(c.menu)}">
         ${k.nav.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join('\n        ')}
       </nav>
@@ -290,6 +310,18 @@ export function applyChrome(input: string): string {
   return crlf ? out.replace(/\n/g, '\r\n') : out
 }
 
+/** First screen in two columns: everything before the hero picture is the claim, the picture sits beside it. */
+export function splitHero(html: string): string {
+  return html.replace(/(<section class="hero"[^>]*>\s*<div class="container">)([\s\S]*?)<\/section>/, (m, open: string, body: string) => {
+    const at = body.indexOf('<figure class="shot">')
+    if (at < 0 || body.includes('class="split"')) return m
+    const copy = body.slice(0, at), end = body.indexOf('</figure>', at) + '</figure>'.length
+    // A picture inside its own box cannot be moved without breaking that box.
+    if ((copy.match(/<div\b/g) ?? []).length !== (copy.match(/<\/div>/g) ?? []).length) return m
+    return `${open}<div class="split"><div class="split-copy">${copy.trimEnd()}\n        </div>\n        ${body.slice(at, end)}</div>${body.slice(end)}</section>`
+  })
+}
+
 function applyChromeLf(input: string): string {
   let html = input
   for (const [bad, good] of MOJIBAKE) html = html.split(bad).join(good)
@@ -299,6 +331,7 @@ function applyChromeLf(input: string): string {
   // 2. next step (replace an earlier copy, then insert before the footer)
   html = html.replace(/\s*<section class="lc-next"[\s\S]*?<\/section>/, '')
   html = html.replace(/(\s*)<footer\b/, `\n  ${renderNextStep(l)}$1<footer`)
+  html = splitHero(html)
   // 3. page CSS: minimum size + no gradient text
   html = html.replace(/<style(?![^>]*data-landing-chrome)([^>]*)>([\s\S]*?)<\/style>/g, (_m, attrs: string, css: string) => `<style${attrs}>${tokenizeCss(raiseSmallFonts(css))}</style>`)
   // 4. colours outside <style>: style="" and SVG paint attributes → tokens

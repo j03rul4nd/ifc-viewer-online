@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
-  COPY, imgUrl, linkTarget, page, pagePath, pageTitle, pageUrl, render, renderRaw, sitemapBlock, SITEMAP_START, updateSitemap,
+  COPY, imgUrl, inLang, linkTarget, page, pagePath, pageTitle, pageUrl, render, renderRaw, sitemapBlock, SITEMAP_START, updateSitemap,
 } from './generate-core-landings'
 import { COMPARED_ON, FAMILIES, FAMILY_SHOTS, IMAGE_DIR, KEPT_TITLES, LANGS, SHOTS, SLUGS, SOURCES } from './core-landings/pages'
 import type { Family, Lang, PageCopy, Section } from './core-landings/types'
@@ -16,7 +16,7 @@ import { readXmp } from './image-metadata'
 import { landingFiles, literalColours } from './landing-chrome'
 import { DEFAULT_RULES, RULE_COUNT } from '../../src/types'
 import { SOLIBRI_SLUG, VALIDATOR_SLUG, validatorLabel } from '../../src/lib/localized-landings'
-import { DELIVERY_DEMO, DELIVERY_LINK_LABEL } from './delivery-demo'
+import { deliveryDemo, DELIVERY_LINK_LABEL } from './delivery-demo'
 import { DELIVERY_FAMILIES } from './generate-core-landings'
 import { LEGAL_PAGES } from './generate-legal-pages'
 
@@ -79,13 +79,13 @@ describe('core landings: pages on disk', () => {
       const links = [...section.matchAll(/<li><a href="([^"]+)"/g)].map((m) => m[1])
       expect(links.length, l).toBe(RULE_COUNT)
       expect(section, l).toMatch(new RegExp(`[>\\s]${RULE_COUNT}\\s`))
-      for (const href of links) expect(href.startsWith(l === 'en' ? '/fix/' : `/${l}/fix/`) || href.startsWith('/tools/'), href).toBe(true)
+      for (const href of links) expect(/^(fix|tools)\//.test(href.slice(l === 'en' ? 1 : l.length + 2)) && (l === 'en' || href.startsWith(`/${l}/`)), href).toBe(true)
     }
   })
   it('link the delivery control demo from the validator-side pillars only', () => {
     each((f, l) => {
       const html = readFileSync(join(PUBLIC, SLUGS[f][l], 'index.html'), 'utf-8')
-      const n = html.split(`href="${DELIVERY_DEMO}"`).length - 1
+      const n = html.split(`href="${deliveryDemo(l).replace('&', '&amp;')}"`).length - 1
       expect(n, `${f} ${l}`).toBe(DELIVERY_FAMILIES.includes(f) ? 1 : 0)
     })
   })
@@ -133,7 +133,7 @@ describe('core landings: every language of every family', () => {
         const href = m[1]
         if (/^\/(sign-up|privacy|terms)\/?$/.test(href) || href === '/' || /\.(css|ico|svg|png|js)$/.test(href)) continue
         // The blog and the fix guides are written at build time, not committed.
-        if (/^\/([a-z]{2}\/)?(blog|fix)\//.test(href)) continue
+        if (/^\/([a-z]{2}\/)?(blog|fix|tools\/fix-duplicate-guids)\//.test(href)) continue
         // The language homes are written by generate-lang-shells.ts at build time.
         if (/^\/[a-z]{2}\/$/.test(href)) continue
         // Delivery control is an app route (generate-delivery-page.ts writes its shell at build time).
@@ -157,7 +157,8 @@ describe('core landings: every language of every family', () => {
 
 describe('core landings: pictures', () => {
   it('ships each capture as an indexed .jpg with rights metadata and two .webp renditions', () => {
-    for (const s of Object.values(SHOTS)) {
+    for (const shot of Object.values(SHOTS)) for (const l of LANGS) {
+      const s = inLang(shot, l)
       const jpg = join(PUBLIC, IMAGE_DIR, `${s.file}.jpg`)
       expect(existsSync(jpg), jpg).toBe(true)
       for (const w of s.webp) expect(existsSync(join(PUBLIC, IMAGE_DIR, `${s.file}-${w}.webp`)), `${s.file}-${w}.webp`).toBe(true)
@@ -173,7 +174,7 @@ describe('core landings: pictures', () => {
     each((f, l) => {
       const html = render(f, l), p = page(f, l)
       FAMILY_SHOTS[f].forEach((id, i) => {
-        const s = SHOTS[id], alt = p.shots[i].alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+        const s = inLang(SHOTS[id], l), alt = p.shots[i].alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
         expect(html, `${f}/${l} img ${id}`).toContain(`<img src="/${IMAGE_DIR}${s.file}.jpg" width="${s.width}" height="${s.height}" alt="${alt}"`)
         expect(html).toContain(`/${IMAGE_DIR}${s.file}-${s.webp[1]}.webp ${s.webp[1]}w`)
         expect(p.shots[i].alt.length, `${f}/${l} alt`).toBeGreaterThan(30)
@@ -181,10 +182,10 @@ describe('core landings: pictures', () => {
       })
       const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1])
       const images = ld['@graph'].filter((n: { '@type': string }) => n['@type'] === 'ImageObject')
-      expect(images.map((n: { contentUrl: string }) => n.contentUrl)).toEqual(FAMILY_SHOTS[f].map((id) => imgUrl(SHOTS[id])))
+      expect(images.map((n: { contentUrl: string }) => n.contentUrl)).toEqual(FAMILY_SHOTS[f].map((id) => imgUrl(inLang(SHOTS[id], l))))
       expect(images[0].name).toBe(p.shots[0].alt)
       expect(images[0].license).toMatch(/\/terms\/$/)
-      expect(html).toContain(`<meta property="og:image" content="${imgUrl(SHOTS[FAMILY_SHOTS[f][0]])}" />`)
+      expect(html).toContain(`<meta property="og:image" content="${imgUrl(inLang(SHOTS[FAMILY_SHOTS[f][0]], l))}" />`)
     })
   })
   it('lists every page and its pictures once in the sitemap', () => {
@@ -194,7 +195,7 @@ describe('core landings: pictures', () => {
     each((f, l) => {
       expect(xml.split(`<loc>${pageUrl(f, l)}</loc>`).length - 1, `${f}/${l}`).toBe(1)
     })
-    for (const f of FAMILIES) for (const id of FAMILY_SHOTS[f]) expect(xml).toContain(`<image:loc>${imgUrl(SHOTS[id])}</image:loc>`)
+    for (const f of FAMILIES) for (const id of FAMILY_SHOTS[f]) for (const l of LANGS) expect(xml).toContain(`<image:loc>${imgUrl(inLang(SHOTS[id], l))}</image:loc>`)
   })
 })
 

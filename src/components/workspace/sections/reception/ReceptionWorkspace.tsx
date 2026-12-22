@@ -32,6 +32,7 @@ import SupplierView from './SupplierView'
 import OverviewTab from './OverviewTab'
 import { deliveryFromApi, projectsFromApi, suppliersFromApi } from './live'
 import ReportDialog from './ReportDialog'
+import { localDate } from '../../../../lib/site/local-date'
 
 const TABS = [
   { id: 'overview', label: 'Overview' }, { id: 'inbox', label: 'Inbox' }, { id: 'suppliers', label: 'Suppliers' }, { id: 'register', label: 'Register' },
@@ -96,8 +97,9 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
   // The sample register is hashed once, in the browser, per project.
   useEffect(() => {
     if (chains[project.id] !== undefined) return
+    // Nothing is written to `chains` before the result: that would re-run this
+    // effect, cancel the build under way and leave the register loading for good.
     let alive = true
-    setChains((c) => ({ ...c, [project.id]: null }))
     void (async () => {
       // Live: the register is built from the server's deliveries and decisions, with the real file hashes.
       const srcSuppliers = live ? suppliers : SAMPLE_SUPPLIERS
@@ -144,7 +146,7 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
       return
     }
     const id = `${s.originator.toLowerCase()}-${Date.now().toString(36)}`
-    const invitedAt = new Date().toISOString().slice(0, 10)
+    const invitedAt = localDate()
     setSuppliers((all) => [...all, { ...s, id, projectId: project.id, invitedAt, state: 'invited' }])
     setOpen(null)
     await log({ at: new Date().toISOString(), event: 'invited', supplierId: id, subject: s.email, by: RECEIVER, detail: s.originator })
@@ -285,7 +287,7 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
               <Panel key={k} className="px-4 py-3">
                 <dt className="text-[12px] text-[var(--text-faint)]">{k}</dt>
                 <dd className="text-[20px] font-semibold tabular-nums leading-tight mt-0.5">{v}</dd>
-                <dd className="text-[11.5px] text-[var(--text-faint)] truncate">{hint}</dd>
+                <dd className="text-[12px] text-[var(--text-faint)] truncate">{hint}</dd>
               </Panel>
             ))}
           </dl>
@@ -303,7 +305,7 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
           ) : (
             <DataList rows={shown} rowKey={(d) => d.id} primaryHeader={rx('Delivery')}
               primary={(d) => <><button onClick={() => setOpen({ kind: 'delivery', id: d.id })} className="font-medium font-mono text-[12.5px] text-left hover:underline [overflow-wrap:anywhere]">{d.fileName}</button>
-                <p className="text-[11.5px] text-[var(--text-faint)]">{supplierName(d.supplierId)} · {fmtDate(d.receivedAt, lang)}</p></>}
+                <p className="text-[12px] text-[var(--text-faint)]">{supplierName(d.supplierId)} · {fmtDate(d.receivedAt, lang)}</p></>}
               columns={[
                 { key: 'score', header: rx('Score'), align: 'right', cell: (d) => d.score === null ? <span className="text-[12px] text-[var(--danger)]">{rx('Unreadable')}</span> : <span className="tabular-nums font-medium" style={{ color: scoreColor(d.score) }}>{d.score}<span className="text-[var(--text-faint)] font-normal"> / {project.minScore}</span></span> },
                 { key: 'name', header: rx('Name'), cell: (d) => namingOf(project, d).ok ? <span className="text-[12px] text-[var(--ok)]">{rx('OK')}</span> : <span className="text-[12px] text-[var(--danger)]">{rx('{{n}} issues', { n: namingOf(project, d).issues.length })}</span> },
@@ -326,7 +328,7 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
           ) : (
             <DataList rows={stats} rowKey={(x) => x.s.id} primaryHeader={rx('Supplier')}
               primary={({ s }) => <><button onClick={() => setOpen({ kind: 'supplier', id: s.id })} className="font-medium text-left hover:underline">{s.name}</button>
-                <p className="text-[11.5px] text-[var(--text-faint)]">{rx(s.discipline)} · <span className="font-mono">{s.originator}</span></p></>}
+                <p className="text-[12px] text-[var(--text-faint)]">{rx(s.discipline)} · <span className="font-mono">{s.originator}</span></p></>}
               columns={[
                 { key: 'state', header: rx('Status'), cell: ({ s, st }) => s.state === 'bounced' ? <span className="text-[12px] text-[var(--danger)]">{rx('E-mail bounced')}</span>
                   : s.state === 'revoked' ? <span className="text-[12px] text-[var(--text-dim)]">{rx('Access revoked')}</span>
@@ -335,7 +337,7 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
                   : <span className="text-[12px] text-[var(--ok)]">{rx('On time')}</span> },
                 { key: 'first', header: rx('Accepted first time'), align: 'right', cell: ({ st }) => <span className="tabular-nums">{st.firstTimeRate === null ? '—' : `${Math.round(st.firstTimeRate * 100)}%`}</span> },
                 { key: 'avg', header: rx('Average score'), align: 'right', cell: ({ st }) => st.avgScore === null ? '—' : <span className="tabular-nums" style={{ color: scoreColor(st.avgScore) }}>{st.avgScore}</span> },
-                { key: 'trend', header: rx('Trend'), hideOnPhone: true, cell: ({ st }) => st.trend.length ? <Sparkline values={st.trend} /> : <span className="text-[11.5px] text-[var(--text-faint)]">—</span> },
+                { key: 'trend', header: rx('Trend'), hideOnPhone: true, cell: ({ st }) => st.trend.length ? <Sparkline values={st.trend} /> : <span className="text-[12px] text-[var(--text-faint)]">—</span> },
               ]} />
           )}
         </>

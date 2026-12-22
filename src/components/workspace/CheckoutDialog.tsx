@@ -37,7 +37,7 @@ function itemText(item: CheckoutItem, tx: Tx): { label: string; detail: string }
   }
   const plan = PLANS.find((x) => x.id === item.plan)!
   return {
-    label: item.period === 'yearly' ? tx('{{plan}} — yearly', { plan: plan.name }) : tx('{{plan}} — monthly', { plan: plan.name }),
+    label: item.period === 'yearly' ? tx('{{plan}} — yearly', { plan: tx(plan.name) }) : tx('{{plan}} — monthly', { plan: tx(plan.name) }),
     detail: tx(plan.features[0] ?? plan.audience),
   }
 }
@@ -141,7 +141,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
                 className={`text-left rounded-[9px] border px-3 py-2.5 ${on ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
                 <span className="block text-[13px] font-medium">{period === 'yearly' ? tx('Yearly') : tx('Monthly')}</span>
                 <span className="block text-[12px] text-[var(--text-dim)] tabular-nums">{period === 'yearly' ? tx('{{amount}} / yr', { amount: fmtEur(p.totalEur) }) : tx('{{amount}} / mo', { amount: fmtEur(p.totalEur) })}</span>
-                {period === 'yearly' && p.savingEur > 0 && <span className="block text-[11.5px] text-[var(--text-dim)]">{tx("Save")} {fmtEur(p.savingEur)}</span>}
+                {period === 'yearly' && p.savingEur > 0 && <span className="block text-[12px] text-[var(--text-dim)]">{tx("Save")} {fmtEur(p.savingEur)}</span>}
               </button>
             )
           })}
@@ -152,7 +152,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
         <label className="block mb-5 text-[12px] text-[var(--text-dim)]">
           {tx('Active projects')}
           <input type="number" min={1} max={MAX_PROJECTS_ONLINE} className={`${field} mt-1`} value={projectsOf(item)} onChange={(e) => setItem({ ...item, projects: Number(e.target.value) || 1 })} />
-          <span className="block mt-1 text-[11.5px] text-[var(--text-faint)]">{tx('{{seats}} seats included. Suppliers and guests are free.', { seats: projectsOf(item) * PRICES.project.seats })}</span>
+          <span className="block mt-1 text-[12px] text-[var(--text-faint)]">{tx('{{seats}} seats included. Suppliers and guests are free.', { seats: projectsOf(item) * PRICES.project.seats })}</span>
         </label>
       )}
 
@@ -165,7 +165,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
           </select>
         </label>
         <label className="flex items-center gap-2 text-[12.5px] sm:self-end sm:h-[34px]">
-          <input type="checkbox" checked={buyer.business} disabled={forCompany} onChange={(e) => setBuyer({ ...buyer, business: e.target.checked })} className="accent-[var(--accent)]" />
+          <input type="checkbox" checked={buyer.business} disabled={forCompany} onChange={(e) => setBuyer({ ...buyer, business: e.target.checked })} className="w-4 h-4 shrink-0 accent-[var(--accent)]" />
           {tx("Buying for a company")}
         </label>
         {buyer.business && (
@@ -179,7 +179,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
                 {tx("VAT ID")} <span className="text-[var(--text-faint)]">{tx("(optional)")}</span>
                 <input className={`${field} mt-1 uppercase`} value={buyer.vatId ?? ''} placeholder={`${buyer.country === 'GR' ? 'EL' : buyer.country}…`}
                   onChange={(e) => setBuyer({ ...buyer, vatId: e.target.value })} aria-invalid={vatIdBad} aria-describedby="vat-hint" />
-                <span id="vat-hint" className="block mt-1 text-[11px]" style={{ color: vatIdBad ? 'var(--danger)' : undefined }}>
+                <span id="vat-hint" className="block mt-1 text-[12px]" style={{ color: vatIdBad ? 'var(--danger)' : undefined }}>
                   {vatIdBad ? tx('Should start with {{prefix}}.', { prefix: buyer.country === 'GR' ? 'EL' : buyer.country }) : buyer.country === 'ES' ? tx("Shown on the invoice.") : tx("With a valid ID you pay no VAT (reverse charge).")}
                 </span>
               </label>
@@ -189,15 +189,15 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
       </fieldset>
 
       <label className="mt-5 flex items-start gap-2.5 text-[12.5px]">
-        <input type="checkbox" checked={startNow} onChange={(e) => setStartNow(e.target.checked)} className="mt-0.5 shrink-0 accent-[var(--accent)]" />
+        <input type="checkbox" checked={startNow} onChange={(e) => setStartNow(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" />
         <span>{tx("I want to use my credits and cloud features straight away, and I understand that I lose the 14-day right of withdrawal for whatever I have already used. Unused credits remain refundable within 14 days.")}</span>
       </label>
       <label className="mt-3 flex items-start gap-2.5 text-[12.5px]">
-        <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 shrink-0 accent-[var(--accent)]" />
+        <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" />
         <span>{tx("I accept the Terms of Use and have read the Privacy Policy.")}</span>
       </label>
       {!startNow && terms && (
-        <p className="mt-3 text-[11.5px] text-[var(--text-dim)]">{tx("Without the first box, cloud features unlock once the 14-day withdrawal period ends.")}</p>
+        <p className="mt-3 text-[12px] text-[var(--text-dim)]">{tx("Without the first box, cloud features unlock once the 14-day withdrawal period ends.")}</p>
       )}
         </div>
         <div className="order-1 sm:order-2 sm:sticky sm:top-0 self-start">
@@ -213,7 +213,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
           <dd className="text-right">{fmtEur(q.vatEur)}</dd>
         </dl>
       </div>
-      <p className="mt-2 text-[11.5px] text-[var(--text-faint)]">
+      <p className="mt-2 text-[12px] text-[var(--text-faint)]">
         {q.recurring ? tx("Renews automatically until you cancel. Cancel any time from Credits & billing.") : tx("One-off payment. Credits are valid for 12 months.")}
       </p>
 

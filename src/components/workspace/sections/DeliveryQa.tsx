@@ -11,9 +11,11 @@ import { Head, Panel, SectionLabel } from '../ui'
 import { useTx } from '../i18n'
 import { loadRegister } from '../../../lib/tender/register-store'
 import { registerTotals } from '../../../lib/tender/status'
+import { HOUSE } from '../../../lib/workspace/projects/gate'
 
+/** Delivery packages with their own policy; the house rules are not one. */
 function gatePolicyCount(): number {
-  try { return Object.keys(localStorage).filter((k) => k.startsWith('ifc-gate-policy:')).length } catch { return 0 }
+  try { return Object.keys(localStorage).filter((k) => k.startsWith('ifc-gate-policy:') && k !== `ifc-gate-policy:${HOUSE}`).length } catch { return 0 }
 }
 
 interface Tool { icon: LucideIcon; title: string; body: string; href: string; cta: string }

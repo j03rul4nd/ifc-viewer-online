@@ -66,11 +66,18 @@ export const POINTCLOUD_EXTENSIONS = [
  * carries an entry file.
  */
 /**
- * GeoJSON data layers. Only the unambiguous extension: a bare `.json` dropped
- * next to an IFC is far more likely a config or an export than a map layer
- * (the Data layers panel's own picker still accepts `.json`).
+ * GIS data layers. Only unambiguous extensions: a bare `.json` dropped next to
+ * an IFC is far more likely a config or an export than a map layer (the Data
+ * layers panel's own picker still accepts `.json`). The read side is
+ * src/lib/layers/layer-files.ts.
  */
-export const VECTOR_EXTENSIONS = ['.geojson'] as const
+export const VECTOR_EXTENSIONS = ['.geojson', '.gpkg', '.shp', '.kml', '.kmz', '.gpx', '.gml', '.citygml'] as const
+
+/** A shapefile's other parts: they travel with the `.shp`, and mean nothing alone. */
+export const SHAPEFILE_SIDECARS = ['.dbf', '.prj', '.cpg', '.shx', '.sbn', '.sbx', '.qix', '.qmd'] as const
+
+/** CityJSON keeps its kind in a double extension; checked on the full name. */
+const CITYJSON_NAME = /\.city\.jsonl?$/i
 
 /**
  * Hour-by-hour weather for the solar analysis (EnergyPlus `.epw`). Weather
@@ -103,7 +110,7 @@ export function isSceneFileName(name: string): boolean {
 }
 
 /** `accept` of every Data layers picker (the panel's own and the Add data hub's). */
-export const LAYER_FILE_ACCEPT = '.geojson,.json,.csv,.tsv,.txt,application/geo+json,application/json,text/csv'
+export const LAYER_FILE_ACCEPT = '.geojson,.json,.jsonl,.gpkg,.shp,.dbf,.prj,.cpg,.shx,.kml,.kmz,.gpx,.gml,.citygml,.zip,.gz,.csv,.tsv,.txt,application/geo+json,application/json,text/csv'
 
 export const MESH_ENTRY_EXTENSIONS = ['.glb', '.gltf', '.obj'] as const
 export const MESH_SIDECAR_EXTENSIONS = ['.mtl', '.bin'] as const
@@ -142,6 +149,7 @@ for (const ext of POINTCLOUD_EXTENSIONS) BY_EXTENSION[ext] = 'pointcloud'
 for (const ext of MESH_ENTRY_EXTENSIONS) BY_EXTENSION[ext] = 'mesh'
 for (const ext of MESH_SIDECAR_EXTENSIONS) BY_EXTENSION[ext] = 'mesh'
 for (const ext of VECTOR_EXTENSIONS) BY_EXTENSION[ext] = 'vector'
+for (const ext of SHAPEFILE_SIDECARS) BY_EXTENSION[ext] = 'vector'
 for (const ext of WEATHER_EXTENSIONS) BY_EXTENSION[ext] = 'weather'
 for (const ext of VIDEO_FILE_EXTENSIONS) BY_EXTENSION[ext] = 'video'
 for (const ext of Object.keys(DEFERRED_EXTENSIONS)) BY_EXTENSION[ext] = 'deferred'
@@ -171,6 +179,7 @@ export function classifyFiles(files: readonly File[]): FileRouting {
 
   for (const file of files) {
     if (isSceneFileName(file.name)) { out.scene.push(file); continue }
+    if (CITYJSON_NAME.test(file.name)) { out.vector.push(file); continue }
     const ext = fileExtensionOf(file.name)
     if (TEXTURES.has(ext)) { textures.push(file); continue }
     if (isWeatherZipName(file.name)) { out.weather.push(file); continue }

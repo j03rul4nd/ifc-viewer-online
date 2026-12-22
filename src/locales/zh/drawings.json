@@ -104,7 +104,8 @@
     "allOff": "全部隐藏",
     "isolate": "仅显示 {{name}}",
     "makeActive": "在 {{name}} 上绘制",
-    "more": "还有 {{count}} 个:请搜索以缩小列表。"
+    "more": "还有 {{count}} 个:请搜索以缩小列表。",
+    "markup": "标注"
   },
   "export": {
     "title": "导出",
@@ -228,5 +229,14 @@
   "status": {
     "layer": "当前图层:新线条画在这里",
     "notSaved": "未保存在此浏览器中"
+  },
+  "kinds": {
+    "plan": "平面",
+    "section": "剖面",
+    "scan": "扫描",
+    "pdf": "PDF",
+    "dxf": "DXF",
+    "diff": "对比",
+    "blank": "空白"
   }
 }

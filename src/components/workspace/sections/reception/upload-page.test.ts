@@ -31,7 +31,8 @@ describe('rules studio on a real model', () => {
   it('gathers every class (catch-all spec) plus the rules\' own specs', () => {
     const doc = studioDoc([DEFAULT_RULE])
     expect(doc.specifications[0].applicability[0]).toMatchObject({ kind: 'entity', name: { restriction: { pattern: 'IFC.*' } } })
-    expect(doc.specifications).toHaveLength(2)
+    // The second one reads the classification codes, for a rule that becomes a classification later.
+    expect(doc.specifications).toHaveLength(3)
   })
 })
 

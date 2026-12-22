@@ -7,6 +7,8 @@ import { SoonBanner } from '../Soon'
 import { SAMPLE_API_AUDIT, SAMPLE_STANDARD, SAMPLE_VERSIONS } from '../api-samples'
 import { useTx } from '../i18n'
 import { auditCsv } from './audit-csv'
+import RealGate from './quality/RealGate'
+import { useProjects } from '../../../lib/workspace/projects/store'
 
 const STATES: Record<ApiVersion['state'], [string, string]> = {
   wip: ['Work in progress', 'var(--text-faint)'], shared: ['Shared', 'var(--info)'],
@@ -27,6 +29,7 @@ export default function Quality(_: SectionProps) {
   const standard = usePaidQuery(() => paidApi.standard(), SAMPLE_STANDARD)
   const audit = usePaidQuery(() => paidApi.audit(), SAMPLE_API_AUDIT)
   const live = versions.source === 'live'
+  const own = useProjects()
   const [std, setStd] = useState(standard.data.standard)
   const [msg, setMsg] = useState<{ tone: 'ok' | 'danger'; text: string } | null>(null)
   useEffect(() => setStd(standard.data.standard), [standard.data])
@@ -53,6 +56,9 @@ export default function Quality(_: SectionProps) {
     refresh()
   }
 
+  // Not connected, but with deliveries of their own: judge those, never the sample.
+  if (!live && versions.source !== 'loading' && own.some((p) => !p.archived && p.deliveries.length > 0)) return <RealGate projects={own} />
+
   return (
     <>
       <Head title={tx('Quality gate')} sub={tx('Every upload is validated with your house standard. Nothing is published below the minimum score without a reviewer.')} />
@@ -61,7 +67,7 @@ export default function Quality(_: SectionProps) {
 
       <h2 className="text-[13px] font-semibold mb-2">{tx('Model versions')}</h2>
       <DataList rows={versions.data.versions} rowKey={(v) => v.id} primaryHeader={tx('Version')}
-        primary={(v) => <><p className="font-medium">{v.container} · R{v.revision}</p><p className="text-[11.5px] text-[var(--text-faint)]">{v.file_name} · {v.uploaded_by ?? '—'}</p></>}
+        primary={(v) => <><p className="font-medium">{v.container} · R{v.revision}</p><p className="text-[12px] text-[var(--text-faint)]">{v.file_name} · {v.uploaded_by ?? '—'}</p></>}
         columns={[
           { key: 'state', header: tx('State'), cell: (v) => <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap"><Dot color={STATES[v.state][1]} />{tx(STATES[v.state][0])} · {v.suitability}</span> },
           { key: 'score', header: tx('Score'), align: 'right', cell: (v) => v.score === null ? <span className="text-[12px] text-[var(--text-faint)]">—</span> : <span className="tabular-nums font-medium" style={{ color: scoreColor(v.score) }}>{v.score}</span> },

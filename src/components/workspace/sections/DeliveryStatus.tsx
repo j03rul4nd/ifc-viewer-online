@@ -9,10 +9,11 @@ import { useTx } from '../i18n'
 import { loadRegister, REGISTER_EVENT } from '../../../lib/tender/register-store'
 import { deriveStatus, registerTotals } from '../../../lib/tender/status'
 import type { RequirementRegister } from '../../../lib/tender/types'
+import { localDate } from '../../../lib/site/local-date'
 
 const CLOSED = new Set(['met', 'waived', 'not_applicable'])
 
-export function deliverySummary(reg: RequirementRegister, today = new Date().toISOString().slice(0, 10)) {
+export function deliverySummary(reg: RequirementRegister, today = localDate()) {
   const accepted = reg.records.filter((r) => r.origin !== 'proposed')
   const notMet = accepted.filter((r) => deriveStatus(r) === 'not_met')
   const overdue = accepted.filter((r) => r.due && r.due < today && !CLOSED.has(deriveStatus(r)))

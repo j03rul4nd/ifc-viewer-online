@@ -97,7 +97,7 @@
     "property": "Eigenschaft",
     "classification": "Klassifikation",
     "material": "Material",
-    "partOf": "partOf"
+    "partOf": "Teil von"
   },
   "collapsed": {
     "noFile": "keine Datei",
@@ -117,8 +117,8 @@
   "truncation": "Erste 200 werden angezeigt — {{count}} weiteres fehlerhaftes Element; für die vollständige Liste exportieren.",
   "truncation_other": "Erste 200 werden angezeigt — {{count}} weitere fehlerhafte Elemente; für die vollständige Liste exportieren.",
   "diff": {
-    "scoreUp": "Score {{prev}} → {{curr}} (+{{delta}})",
-    "scoreDown": "Score {{prev}} → {{curr}} ({{delta}})",
+    "scoreUp": "Bewertung {{prev}} → {{curr}} (+{{delta}})",
+    "scoreDown": "Bewertung {{prev}} → {{curr}} ({{delta}})",
     "scoreSame": "Score unverändert bei {{curr}}",
     "resolved": "{{count}} behoben",
     "added": "{{count}} neu",
@@ -243,7 +243,7 @@
         "number": "Nummer"
       },
       "issue": {
-        "fieldCount": "{{got}} Felder statt {{expected}}",
+        "fieldCount": "Felder: {{got}} statt {{expected}}",
         "empty": "{{field}} ist leer",
         "chars": "{{field}} „{{value}}“: nur Buchstaben und Ziffern",
         "value": "{{field}} „{{value}}“ ist nicht erlaubt ({{allowed}})",
@@ -265,8 +265,8 @@
     },
     "managed": {
       "title": "Anforderungen in Ihrem Konto",
-      "plan": "Reception",
-      "upsell": "Anforderungen mit Versionen und Verlauf zu speichern ist Teil des Reception-Plans. Links bleiben für Lieferanten kostenlos.",
+      "plan": "Annahme",
+      "upsell": "Anforderungen mit Versionen und Verlauf zu speichern ist Teil des Tarifs „Annahme“. Links bleiben für Lieferanten kostenlos.",
       "seePlans": "Pläne ansehen",
       "profile": "Profil",
       "newProfile": "Neues Profil…",

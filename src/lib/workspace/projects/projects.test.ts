@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { activity, addDelivery, checkKey, createProject, diffIssues, latest, nextLabel, readProjects, removeDelivery, ruleChanges, sameFile, scoreDrop, storable, updateProject, verdict, type CheckedFile, type Project, type StoredIssue } from './model'
+import { activity, addDelivery, checkKey, createProject, diffIssues, latest, nextLabel, readProjects, removeDelivery, ruleChanges, sameFile, scoreDrop, storable, updateProject, verdict, type CheckedFile, type Project, type StoredIssue, monthsOfCost } from './model'
 import { changeProjects, keepFile, keptFile, loadProjects } from './store'
 import { memoryCdeStore } from '../cde/store'
 import { hashFile, NotIfcError } from './check'
@@ -91,6 +91,14 @@ describe('storage', () => {
   })
 })
 
+it('sets against the work only the months since the first delivery', () => {
+  const now = new Date('2026-12-17T10:00:00Z'), at = (d: string) => { let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null, d); return l }
+  expect(monthsOfCost(at('2026-12-17T08:00:00Z'), 3, now)).toEqual({ months: 1, since: '2026-12-17T08:00:00Z' })
+  expect(monthsOfCost(at('2026-11-01T08:00:00Z'), 3, now).months).toBe(2)
+  expect(monthsOfCost(at('2026-01-01T08:00:00Z'), 3, now)).toEqual({ months: 3, since: null })
+  expect(monthsOfCost([], 3, now).months).toBe(3)
+})
+
 describe('backup', () => {
   beforeEach(() => localStorage.clear())
   it('merges: keeps every delivery of both and the settings changed last', () => {
@@ -126,6 +134,18 @@ describe('delivery report', () => {
     expect(html).not.toMatch(/<script>|<img src=x|<b>W/)
     expect(html).toContain('Does not meet the requirements')
     expect(html).toContain('<html lang="en">')
+    expect(html).not.toContain('Published by')
+    const out = deliveryReportHtml({ project: l[0], d: l[0].deliveries[0], issues: null, brand: { studio: '' }, j, lang: 'en', published: { at: '2026-12-17T00:00:00Z', type: 'published', by: '<i>Ana</i>' } })
+    expect(out).toContain('Published by &lt;i&gt;Ana')
+  })
+  it('says what is wrong: once when it is the same for all, on each element when it is not, and for the whole file', () => {
+    let [l, id] = make(); ;[l] = addDelivery(l, id, file({ byRule: { R1: 2, R2: 2, R3: 1 } }), null)
+    const html = deliveryReportHtml({ project: l[0], d: l[0].deliveries[0], brand: { studio: '' }, j, lang: 'en', say: (m) => `${m}!`, issues: [
+      issue({ m: 'No name' }), issue({ g: 'G2', m: 'No name' }), issue({ r: 'R2', m: 'Missing <A>' }), issue({ r: 'R2', g: 'G2', m: 'Missing B' }), issue({ r: 'R3', g: null, m: 'No author' }),
+    ] })
+    expect(html.split('No name!').length - 1).toBe(1)
+    expect(html).toContain('<td>Missing &lt;A&gt;!</td>'); expect(html).toContain('<td>Missing B!</td>')
+    expect(html).toContain('<p class="muted">No author!</p>')
   })
   it('does not name requirements the delivery was not checked with', () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null); ;[l] = addDelivery(l, id, file({ checkKey: 'ids:1:a' }), null)
@@ -143,12 +163,23 @@ describe('words', () => {
     }
     expect(projT('es-ES', 'Compare')).toBe('Comparar')
   })
+  it('every word borrowed from the workspace catalogue is still in it', async () => {
+    // The extractor does not read these folders, so a key can go when another screen stops using it.
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const en = JSON.parse(readFileSync('src/locales/en/workspace.json', 'utf8')) as Record<string, string>
+    for (const dir of ['projects', 'certificates', 'quality', 'data', 'pro', 'issues'].map((d) => `src/components/workspace/sections/${d}`)) {
+      for (const f of readdirSync(dir).filter((x) => x.endsWith('.tsx'))) {
+        for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\btx\('([^']+)'/g)) expect(m[1] in en || `${m[1]}_other` in en, `${f}: ${m[1]}`).toBe(true)
+      }
+    }
+  })
   it('every text the screens ask for is there', async () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const dir = 'src/components/workspace/sections/projects'
-    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx', 'src/components/workspace/sections/Value.tsx', 'src/components/workspace/sections/certificates/RealCertificates.tsx']) {
+    for (const f of [...readdirSync(dir).filter((x) => /\.tsx$|^report\.ts$/.test(x)).map((x) => `${dir}/${x}`), 'src/components/workspace/sections/Projects.tsx', 'src/components/workspace/sections/Value.tsx', 'src/components/workspace/sections/certificates/RealCertificates.tsx', 'src/components/workspace/sections/quality/RealGate.tsx', 'src/components/workspace/sections/data/OwnConnections.tsx', 'src/components/workspace/sections/DataSources.tsx', 'src/components/workspace/sections/IssuesHome.tsx', ...readdirSync('src/components/workspace/sections/issues').filter((x) => !x.includes('.test.')).map((x) => `src/components/workspace/sections/issues/${x}`), 'src/components/workspace/sections/pro/BatchFolder.tsx', 'src/components/workspace/sections/pro/AddToProject.tsx']) {
       const code = readFileSync(f, 'utf8')
-      for (const m of code.matchAll(/^  (?:'[\w-]+'|\w+): '([^']{20,})',$/gm)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
+      for (const m of code.matchAll(/^  (?:'[\w-]+'|\w+): '([^']+)',$/gm)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
+      for (const m of code.matchAll(/\btext: '([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
       for (const m of code.matchAll(/\bj\('([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
     }
   })

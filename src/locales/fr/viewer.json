@@ -334,7 +334,7 @@
   },
   "renderQuality": {
     "title": "Qualité de rendu",
-    "performance": "Performance",
+    "performance": "Performances",
     "quality": "Qualité",
     "ssaoNote": "SSAO + détection des contours actifs. Peut affecter les performances sur mobile.",
     "performanceHint": "Standard — rastérisation WebGL, meilleures performances",

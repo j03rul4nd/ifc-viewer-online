@@ -15,12 +15,14 @@
     "client": "Hospital Norte",
     "searchPerson": "marta",
     "searchFeature": "controle de qualidade",
-    "roleName": "Mestre de obras"
+    "roleName": "Mestre de obras",
+    "taskLine": "Revisar os dutos @pau #mep amanhã"
   },
   "ui": {
     "8 requirements": "8 requisitos",
     "Walls carry a fire rating": "As paredes têm resistência ao fogo",
-    "9 of 57 walls fail": "9 de 57 paredes falham"
+    "9 of 57 walls fail": "9 de 57 paredes falham",
+    "Missing type": "Tipo em falta"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "Hospital Norte: EIR rev. C",
@@ -119,6 +121,235 @@
         "plain": "O que pode fazer, claro",
         "toggle": "Se envia arquivos,\nocupa vaga paga"
       }
+    },
+    "ad-bridge": {
+      "title": "Uma ponte de 31 km, no navegador",
+      "hook": "Uma ponte de 31 km.\n*Em uma aba.*",
+      "beats": {
+        "whole": "107.548 elementos. Sem instalar nada.",
+        "closer": "Da travessia inteira…",
+        "orbit": "…até um único tabuleiro"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-health": {
+      "title": "Health Score: o que corrigir primeiro",
+      "hook": "Este modelo está\n*pronto para enviar?*",
+      "beats": {
+        "score": "Uma nota, de 0 a 100",
+        "first": "Correções ordenadas pelo ganho",
+        "show": "Cada uma, mostrada em 3D"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-clash": {
+      "title": "Detecção de conflitos entre modelos",
+      "hook": "Dutos atravessando paredes?\n*Encontre antes.*",
+      "beats": {
+        "two": "Arquitetura + climatização, juntas",
+        "run": "Um clique: *Executar testes*",
+        "count": "Centenas de conflitos, agrupados",
+        "see": "Transparência para ver cada um"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-bcf": {
+      "title": "De conflitos a BCF em um clique",
+      "hook": "Conflitos que sua equipe\n*consegue abrir*",
+      "beats": {
+        "issue": "Vá direto a qualquer conflito",
+        "export": "Exporte *BCF*: BIMcollab, Solibri, Revit",
+        "report": "Ou envie um relatório HTML"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-ids": {
+      "title": "Verificação IDS no navegador",
+      "hook": "Ele atende\n*ao IDS do cliente?*",
+      "beats": {
+        "load": "Carregue um IDS ou teste um exemplo",
+        "run": "Execute a verificação",
+        "result": "Atende ou não, por requisito",
+        "see": "Os elementos com falha, em 3D"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-mep": {
+      "title": "Cada duto e tubulação, no navegador",
+      "hook": "Cada duto e tubulação.\n*Sem plugin.*",
+      "beats": {
+        "every": "O modelo MEP completo, em uma aba",
+        "closer": "Aproxime-se para conferir os trajetos"
+      },
+      "cta": "Abrir o visualizador grátis"
+    },
+    "ad-files": {
+      "title": "Solte um ZIP e tenha um CDE organizado",
+      "hook": "Solte o ZIP.\n*Já está arquivado.*",
+      "beats": {
+        "drop": "Ele se descompacta sozinho",
+        "unpacked": "Pastas exatamente como chegaram",
+        "preview": "Abra qualquer IFC sem baixar"
+      }
+    },
+    "ad-search": {
+      "title": "Ctrl+K encontra tudo",
+      "hook": "*Ctrl+K*.\nSó isso.",
+      "beats": {
+        "open": "Um atalho, em qualquer tela",
+        "files": "Arquivos por qualquer parte do nome",
+        "jump": "Enter, e você já está lá"
+      }
+    },
+    "ad-roles": {
+      "title": "Lugares grátis para revisores",
+      "hook": "Revisores\n*não ocupam lugar pago*",
+      "beats": {
+        "create": "Crie uma função em palavras claras",
+        "free": "Revisores e clientes: grátis",
+        "toggle": "Envia arquivos? Lugar pago."
+      }
+    },
+    "ad-brand": {
+      "title": "Sua marca em cada relatório",
+      "hook": "Relatórios com\n*a cara do seu escritório*",
+      "beats": {
+        "logo": "Adicione seu logo",
+        "colour": "Escolha sua cor",
+        "preview": "Em cada relatório e link"
+      }
+    },
+    "ad-tender": {
+      "title": "Cláusulas da licitação, verificadas no modelo",
+      "hook": "Cada cláusula da licitação,\n*verificada no modelo*",
+      "beats": {
+        "register": "Cláusulas, fontes e status",
+        "evidence": "Evidências do modelo verificado",
+        "bcf": "O que falta sai em BCF"
+      }
+    },
+    "cde-upload": {
+      "title": "Enviar",
+      "hook": "Envie: solte um ZIP e o CDE organiza",
+      "beats": {
+        "drop": "Solte a entrega inteira",
+        "unpacked": "Descompacta sozinha, com as pastas",
+        "named": "Nome ISO 19650 e estado em cada arquivo",
+        "preview": "Abra qualquer IFC sem baixar"
+      }
+    },
+    "cde-gate": {
+      "title": "Controle de qualidade",
+      "hook": "Verifique: nada é publicado abaixo do seu padrão",
+      "beats": {
+        "every": "Cada envio recebe o seu Health Score",
+        "minimum": "Você define o mínimo para publicar",
+        "reviewer": "E quem tem de aprovar"
+      }
+    },
+    "cde-tasks": {
+      "title": "Tarefas",
+      "hook": "Coordene: cada tarefa junto ao seu arquivo",
+      "beats": {
+        "write": "Escreva como diria",
+        "parsed": "Pessoa, etiqueta e data, entendidas",
+        "approve": "O que espera a sua aprovação, num só lugar"
+      }
+    },
+    "cde-client": {
+      "title": "Página do cliente",
+      "hook": "Entregue: uma página para o seu cliente",
+      "beats": {
+        "layout": "Escolha o layout conforme o que quer contar",
+        "brand": "O seu logo e as suas cores, os modelos dele",
+        "model": "O modelo primeiro, em 3D"
+      }
+    },
+    "cde-reception": {
+      "title": "Recepção",
+      "hook": "Os fornecedores enviam por um link, sem conta",
+      "beats": {
+        "link": "Os seus requisitos, na página do fornecedor",
+        "fails": "Um nome errado é detectado antes de chegar",
+        "inbox": "A sua caixa: só o que já foi verificado",
+        "review": "Cada entrega, ao lado da anterior",
+        "before": "Aceite ou devolva com uma tecla",
+        "suppliers": "E veja quem entrega bem"
+      }
+    },
+    "cde-projects": {
+      "title": "Projetos",
+      "hook": "Cada projeto, com a sua qualidade ao longo do tempo",
+      "beats": {
+        "score": "A nota de cada entrega e a sua tendência"
+      }
+    },
+    "cde-mail": {
+      "title": "Novidades para clientes",
+      "hook": "Novidades que o seu cliente lê de verdade",
+      "beats": {
+        "weekly": "O relatório semanal escreve-se sozinho",
+        "real": "Com dados reais: nota, modelos, problemas",
+        "approve": "Você aprova e ele sai no idioma do cliente"
+      }
+    }
+  },
+  "personas": {
+    "bim-coordinator": {
+      "title": "Para coordenadores BIM",
+      "who": "Coordenação BIM",
+      "problem": "Sexta-feira. Três modelos.\nQual deles trava a entrega?",
+      "payoff": "Verifique antes que ele saia do escritório",
+      "cta": "Validar um modelo grátis"
+    },
+    "studio-owner": {
+      "title": "Para pequenos escritórios BIM",
+      "who": "Direção do escritório",
+      "problem": "Arquivos no e-mail, no WeTransfer\ne na área de trabalho de alguém.",
+      "payoff": "Um espaço organizado para todo o escritório"
+    },
+    "contractor": {
+      "title": "Para construtoras e equipes de licitação",
+      "who": "Construtora · licitações",
+      "problem": "200 cláusulas na licitação.\nQuem confere o modelo?",
+      "payoff": "Comprove que atende antes de entregar"
+    },
+    "mep-engineer": {
+      "title": "Para engenheiros de instalações",
+      "who": "Engenharia MEP",
+      "problem": "Seus dutos estão certos.\nAs paredes mudaram.",
+      "payoff": "Descubra antes da obra",
+      "cta": "Executar uma detecção de conflitos"
+    },
+    "asset-owner": {
+      "title": "Para proprietários e gêmeos digitais",
+      "who": "Proprietário · gestão de ativos",
+      "problem": "O modelo foi entregue.\nE agora, quem consegue abrir?",
+      "payoff": "Qualquer modelo, aberto em uma aba",
+      "cta": "Abrir o visualizador"
+    }
+  },
+  "cde": {
+    "cde-how-it-works": {
+      "title": "Como funciona o CDE, do envio ao cliente",
+      "who": "Para gestores BIM e pequenos escritórios",
+      "problem": "Modelos no e-mail, plantas no computador de alguém,\naprovações perdidas num chat.",
+      "payoff": "Um só lugar para arquivos, verificações, tarefas e o seu cliente",
+      "cta": "Abrir a pré-visualização"
+    },
+    "cde-supplier-reception": {
+      "title": "Modelos de fornecedores que chegam já verificados",
+      "who": "Para construtoras e gestores BIM",
+      "problem": "Cada fornecedor envia um arquivo diferente\ne você verifica cada um à mão.",
+      "payoff": "Os fornecedores verificam grátis. Você só recebe o que cumpre",
+      "cta": "Abrir a pré-visualização"
+    },
+    "cde-client-updates": {
+      "title": "O seu cliente em dia sem escrever relatórios",
+      "who": "Para escritórios que informam os seus clientes",
+      "problem": "Toda sexta-feira, o mesmo relatório\nescrito à mão.",
+      "payoff": "O seu cliente vê o que realmente avançou, com a sua marca",
+      "cta": "Abrir a pré-visualização"
     }
   }
 }

@@ -50,7 +50,7 @@ export function renderPointCover(sample: { positions: Float32Array; colors?: Uin
   canvas.width = px; canvas.height = px
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
-  ctx.fillStyle = '#100F0C'
+  ctx.fillStyle = '#100F0C' // theme-allow-color: drawn into a cover picture
   ctx.fillRect(0, 0, px, px)
   const pts = projectIsometric(sample.positions, px)
   let minY = Infinity, maxY = -Infinity
@@ -60,7 +60,7 @@ export function renderPointCover(sample: { positions: Float32Array; colors?: Uin
     let r: number, g: number, b: number
     if (sample.colors) { r = sample.colors[p.i * 3]; g = sample.colors[p.i * 3 + 1]; b = sample.colors[p.i * 3 + 2] }
     else [r, g, b] = heightColour((sample.positions[p.i * 3 + 1] - minY) / Math.max(1e-9, maxY - minY))
-    ctx.fillStyle = `rgb(${r},${g},${b})`
+    ctx.fillStyle = `rgb(${r},${g},${b})` // theme-allow-color: point colours are data
     ctx.fillRect(p.x, p.y, dot, dot)
   }
   try { return canvas.toDataURL('image/webp', 0.82) } catch { return null }

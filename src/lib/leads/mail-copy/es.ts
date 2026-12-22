@@ -48,7 +48,7 @@ const es: LangPack = {
         { lead: 'Sin complicarte.', text: 'Abre Colisiones, deja Dura con la tolerancia por defecto y agrupa por planta.' },
         { lead: 'Ve donde duele.', text: 'Empieza por la planta con más colisiones y, dentro, por la pareja de disciplinas que se repite.' },
       ],
-      image: { file: 'live-clash-hotel-vela-groups.jpg', alt: 'Colisiones agrupadas por planta y pareja de disciplinas', caption: 'Colisiones agrupadas por planta en un modelo de hotel. Es la vista desde la que empiezo.' },
+      image: { file: 'clash-groups-by-storey.jpg', alt: 'Colisiones agrupadas por planta', caption: 'Colisiones agrupadas por planta en un modelo de hotel. Es la vista desde la que empiezo.' },
       close: [
         'La ejecución gratuita enseña 20 colisiones completas y el total real del resto, así sabes el tamaño del problema antes de verlo entero. No se sube nada.',
         'La lista completa, las ejecuciones guardadas y la exportación BCF son de Pro. Pro está en acceso anticipado y no se vende. Te escribo una vez cuando abra.',
@@ -69,7 +69,7 @@ const es: LangPack = {
         { lead: 'Oculta lo que no uses.', text: 'Espacios, mobiliario, anotaciones. O exporta dividido por disciplina o planta.' },
         { lead: 'Sáltate el 3D.', text: 'Si lo que necesitas son los datos, «Validar sin 3D» te da el Health Score y todas las incidencias sin cargar geometría.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Validar un IFC en el navegador sin subirlo', caption: 'Todo corre en tu ordenador. Esa es la razón, y también el límite.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validar un IFC en el navegador sin subirlo', caption: 'Todo corre en tu ordenador. Esa es la razón, y también el límite.' },
       close: [
         'La mayoría de cargas que fallan son archivos de más de 300 MB. Para esos, cierra otras pestañas y usa un navegador de escritorio.',
         'El streaming convierte el modelo una vez y lo envía por partes, así un archivo de varios cientos de MB se abre en un portátil normal. Está en acceso anticipado y no se vende. Te escribo una vez cuando abra.',
@@ -110,7 +110,7 @@ const es: LangPack = {
         { lead: 'Un enlace por subcontrata.', text: 'Comprueban su IFC en su navegador antes de enviarlo.' },
         { lead: 'Tú decides.', text: 'El informe llega con el modelo y en cada incidencia aceptas, devuelves o dispensas.' },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Flujo de recepción de entregas, del paquete a la decisión', caption: 'Todo el flujo en una pantalla. Capturado de la versión que funciona.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabla resumen con cuatro archivos IFC, su Health Score, los resultados de IDS y nombre de archivo, y los botones de aceptar o rechazar', caption: 'Cuatro envíos contra un mismo paquete: uno lo cumple, dos fallan el IDS y uno falla el nombre de archivo.' },
       close: [
         'El plan añade el proyecto alojado: enlace compartido, historial de versiones y 5 puestos, a {{price.project.monthly}} al mes ({{price.project.perMonthYearly}} al mes en anual). Los 10 primeros clientes tienen un 30 % de descuento durante 12 meses.',
         'Está en acceso anticipado y no se vende. Te escribo una vez cuando abra, con esas condiciones.',
@@ -194,7 +194,7 @@ const es: LangPack = {
         { lead: 'Guarda un perfil de reglas.', text: 'Quédate con las reglas que le importan a tu cliente y la próxima revisión empieza desde ahí.' },
         { lead: 'Revisa una entrega antes de que llegue.', text: 'Un paquete (IDS, puntuación mínima, nombre de archivo) para tu próxima entrega.', link: { label: 'Definir el paquete', path: '/delivery' } },
       ],
-      image: { file: 'verifiable-ifc-quality-report-1600x900.jpg', alt: 'Informe de calidad verificable de un modelo IFC', caption: 'El certificado de una revisión. Una de las cosas que guarda tu cuenta.' },
+      image: { file: 'screens/proof/certificate-crop.jpg', alt: 'Informe de calidad verificable de un modelo IFC', caption: 'El certificado de una revisión. Una de las cosas que guarda tu cuenta.' },
       close: [
         'Todo lo anterior es gratis y corre en tu navegador.',
         'Abre el mismo proyecto en otro ordenador y tus puntuaciones anteriores estarán ahí. Nada que configurar.',
@@ -236,7 +236,7 @@ const es: LangPack = {
         { lead: 'Oculta categorías enteras.', text: 'Espacios, mobiliario, anotaciones. Lo oculto deja de costarte.' },
         { lead: 'Sáltate el 3D.', text: 'Si lo que necesitas son los datos, «Validar sin 3D» te da el Health Score y todas las incidencias sin cargar geometría.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Validar un IFC en el navegador sin subirlo', caption: 'Todo corre en tu ordenador. Esa es la razón, y también el límite.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Validar un IFC en el navegador sin subirlo', caption: 'Todo corre en tu ordenador. Esa es la razón, y también el límite.' },
       close: [
         'La mayoría de cargas que fallan son archivos de más de 300 MB. Para esos, cierra otras pestañas, usa un navegador de escritorio o exporta el modelo dividido por disciplina o planta.',
         'Estoy construyendo una forma de abrir archivos de varios cientos de MB en un portátil normal. No está lista, y no la venderé antes de que lo esté.',
@@ -316,7 +316,7 @@ const es: LangPack = {
         { lead: 'Proyecto, {{price.project.monthly}} al mes.', text: 'Por proyecto activo, 5 puestos incluidos, subcontratas gratis. {{price.project.perMonthYearly}} al mes en anual.' },
         { lead: 'Condiciones de fundador.', text: 'Los 10 primeros clientes de Proyecto u Organización tienen un 30 % de descuento durante 12 meses.', link: { label: 'Ver los planes', path: '@pricing' } },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Flujo de recepción de entregas, del paquete a la decisión', caption: 'El flujo de entregas que aloja el plan Proyecto. Capturado de la versión que funciona.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabla resumen con cuatro archivos IFC, su Health Score, los resultados de IDS y nombre de archivo, y los botones de aceptar o rechazar', caption: 'Cuatro envíos contra un mismo paquete: uno lo cumple, dos fallan el IDS y uno falla el nombre de archivo.' },
       close: [
         'El visor, el Health Score, IDS y BCF siguen gratis. Nada pasa detrás de un muro de pago.',
         'Si nada de esto te encaja, ignora este correo. No volveré a escribirte sobre ello.',

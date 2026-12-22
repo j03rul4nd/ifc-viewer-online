@@ -22,7 +22,7 @@ export const copy: LangCopy = {
     rulesLabel: 'Les règles',
     rulesTitle: 'Toutes les règles vérifiées par le validateur IFC',
     rulesSub: '{n} règles, regroupées comme dans le validateur. Chacune renvoie à ce qu’elle signifie et à la façon de la corriger dans Revit, Archicad, Tekla, Allplan ou Civil 3D.',
-    deliveryNote: 'Vous contrôlez les maquettes des sous-traitants ? Fixez les exigences une fois et envoyez-leur un lien : <a>essayez la démo du contrôle des livraisons</a> (en anglais).',
+    deliveryNote: 'Vous contrôlez les maquettes des sous-traitants ? Fixez les exigences une fois et envoyez-leur un lien : <a>essayez la démo du contrôle des livraisons</a>.',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ export const copy: LangCopy = {
       cta2: 'ou ouvrir le modèle d’exemple',
       note: 'Sans compte. IFC2x3, IFC4, IFC4x1 et IFC4x3, jusqu’à 2 Go par fichier.',
       shots: [
-        { alt: 'Validation IFC d’une maison à deux niveaux dans le navigateur : Health Score de 77, une erreur et 161 avertissements, les trois corrections qui font regagner le plus de points, et la vue 3D qui parcourt les 119 éléments sans type', cap: 'Le modèle d’exemple public Duplex (2,3 Mo, 7181 entités) obtient 77. « Show in 3D » sur la première correction cadre les 119 éléments sans type, avec un compteur pour les parcourir un par un.' },
+        { alt: 'Validation IFC d’une maison à deux niveaux dans le navigateur : Health Score de 79, aucune erreur et 162 avertissements, les trois corrections qui font regagner le plus de points, et la vue 3D qui parcourt les 119 éléments sans type', cap: 'Le modèle d’exemple public Duplex (2,3 Mo, 7181 entités) obtient 79. « Voir en 3D » sur la première correction cadre les 119 éléments sans type, avec un compteur pour les parcourir un par un.' },
         { alt: 'Liste des problèmes de validation IFC regroupés par règle, avec le nombre d’éléments en défaut pour chaque règle et l’explication de la correction', cap: 'Chaque règle s’ouvre sur ses éléments et sur les étapes pour la corriger dans Revit, Archicad ou Tekla.' },
       ],
       sections: [
@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       note: 'Sans compte, rien à installer, et le fichier n’est pas téléversé.',
       heroSources: ['solibriPricing'],
       shots: [
-        { alt: 'Modèle IFC contrôlé dans le navigateur avec la règle de clash activée : Health Score de 70, 36 clashs entre éléments en tête de la liste des corrections, et les éléments concernés mis en évidence dans la vue 3D', cap: 'Le modèle d’exemple avec la règle de clash activée : 36 chevauchements entre boîtes englobantes, et le score passe de 77 à 70. C’est un premier filtre à l’intérieur d’un seul modèle, pas la détection de clashs que vend Solibri.' },
+        { alt: 'Modèle IFC contrôlé dans le navigateur avec la règle de clash activée : Health Score de 72, 36 clashs entre éléments en tête de la liste des corrections, et les éléments concernés mis en évidence dans la vue 3D', cap: 'Le modèle d’exemple avec la règle de clash activée : 36 chevauchements entre boîtes englobantes, et le score passe de 79 à 72. C’est un premier filtre à l’intérieur d’un seul modèle, pas la détection de clashs que vend Solibri.' },
         { alt: 'Contrôle IDS dans le navigateur : une spécification IDS qui exige une résistance au feu sur les murs, en échec pour les 57 murs du modèle IFC affiché en 3D', cap: 'Un fichier IDS 1.0 contrôlé sur le modèle, gratuitement et sans compte : il manque à 57 murs la résistance au feu que demande la spécification.' },
       ],
       sections: [

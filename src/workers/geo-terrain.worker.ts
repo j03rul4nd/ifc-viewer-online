@@ -50,6 +50,7 @@ import { TERRARIUM_SOURCE } from '../lib/geo/dem-sources'
 import { blendWithFill, cleanFill, coverageInDisc, restoreKept } from '../lib/geo/elevation/patch-merge'
 import type { Bbox4326, ElevationProvider, ElevIO, HeightGrid, Provenance, ProviderRef, SurfaceKind } from '../lib/geo/elevation/types'
 import { gatedFetch, isNetOffline, setNetOffline } from '../lib/geo/net-gate'
+import { expandTileTemplate } from '../lib/geo/tile-template'
 import { buildMosaic, MOSAIC_REF_ID } from '../lib/geo/elevation/mosaic'
 import { fetchWithTimeout, timeoutSignal, FETCH_TIMEOUT_MS } from '../lib/geo/fetch-timeout'
 
@@ -721,11 +722,7 @@ async function compositeImagery(
       await paintVectorSlot(ctx, vector, imageryZoom, tx, ty, i * TERRAIN_TILE_DIM, j * TERRAIN_TILE_DIM)
       return
     }
-    const url = template!
-      .replace('{z}', String(imageryZoom))
-      .replace('{x}', String(tx))
-      .replace('{y}', String(ty))
-      .replace('{s}', 'a')
+    const url = expandTileTemplate(template!, imageryZoom, tx, ty)
     try {
       const blob = await fetchWithTimeout(gatedFetch, url, async (res) => (res.ok ? res.blob() : null))
       if (!blob) return

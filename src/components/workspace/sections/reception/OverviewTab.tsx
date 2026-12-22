@@ -63,14 +63,14 @@ export default function OverviewTab({ project, suppliers, deliveries, rx, lang, 
           <div className="flex items-start justify-between gap-3">
             <div>
               <SectionLabel>{rx('Estimated saving on this project')}</SectionLabel>
-              <p className="text-[11.5px] text-[var(--text-faint)] -mt-1.5">{rx('Estimate on sample data, last {{n}} months. Change the assumptions to yours.', { n: s.months })}</p>
+              <p className="text-[12px] text-[var(--text-faint)] -mt-1.5">{rx('Estimate on sample data, last {{n}} months. Change the assumptions to yours.', { n: s.months })}</p>
             </div>
             <Quiet onClick={() => setEditing((e) => !e)}>{editing ? rx('Done') : rx('Assumptions')}</Quiet>
           </div>
           <dl className="grid grid-cols-3 gap-3 mt-4">
-            <div><dt className="text-[11.5px] text-[var(--text-faint)]">{rx('Hours saved')}</dt><dd className="text-[26px] font-semibold tabular-nums leading-tight">{s.hours} h</dd></div>
-            <div><dt className="text-[11.5px] text-[var(--text-faint)]">{rx('Value')}</dt><dd className="text-[26px] font-semibold tabular-nums leading-tight">{eur(s.eur)}</dd></div>
-            <div><dt className="text-[11.5px] text-[var(--text-faint)]">{rx('vs. what it costs')}</dt><dd className="text-[26px] font-semibold tabular-nums leading-tight" style={{ color: s.multiple >= 1 ? 'var(--ok)' : 'var(--warn)' }}>{rx('{{x}}×', { x: s.multiple.toFixed(1) })}</dd></div>
+            <div><dt className="text-[12px] text-[var(--text-faint)]">{rx('Hours saved')}</dt><dd className="text-[26px] font-semibold tabular-nums leading-tight">{s.hours} h</dd></div>
+            <div><dt className="text-[12px] text-[var(--text-faint)]">{rx('Value')}</dt><dd className="text-[26px] font-semibold tabular-nums leading-tight">{eur(s.eur)}</dd></div>
+            <div><dt className="text-[12px] text-[var(--text-faint)]">{rx('vs. what it costs')}</dt><dd className="text-[26px] font-semibold tabular-nums leading-tight" style={{ color: s.multiple >= 1 ? 'var(--ok)' : 'var(--warn)' }}>{rx('{{x}}×', { x: s.multiple.toFixed(1) })}</dd></div>
           </dl>
           <p className="text-[12px] text-[var(--text-dim)] mt-3">
             {rx('{{checked}} deliveries arrived already checked ({{m}} min each by hand) and {{avoided}} return cycles were avoided because suppliers fixed them before sending ({{c}} min each).', { checked: s.checked, m: a.minutesPerCheck, avoided: s.avoided, c: a.minutesPerCycle })}
@@ -79,7 +79,7 @@ export default function OverviewTab({ project, suppliers, deliveries, rx, lang, 
           {editing && (
             <div className="grid grid-cols-3 gap-3 mt-3">
               {ASSUMPTIONS.map(([k, label]) => (
-                <label key={k} className="text-[11.5px] text-[var(--text-dim)]">{rx(label)}
+                <label key={k} className="text-[12px] text-[var(--text-dim)]">{rx(label)}
                   <input type="number" min={0} className={`${inputClass} mt-1 tabular-nums`} value={a[k]} onChange={(e) => setA({ ...a, [k]: Math.max(0, Number(e.target.value)) })} />
                 </label>
               ))}
@@ -111,7 +111,7 @@ export default function OverviewTab({ project, suppliers, deliveries, rx, lang, 
             <tbody className="divide-y divide-[var(--border)]">
               {rows.map((r) => (
                 <tr key={r.s.id} className="hover:bg-[var(--surface-2)]">
-                  <td className="px-4 sm:px-5 py-2"><button onClick={() => onSupplier(r.s.id)} className="text-left hover:underline">{r.s.name}</button><span className="block text-[11.5px] text-[var(--text-faint)]">{rx(r.s.discipline)}</span></td>
+                  <td className="px-4 sm:px-5 py-2"><button onClick={() => onSupplier(r.s.id)} className="text-left hover:underline">{r.s.name}</button><span className="block text-[12px] text-[var(--text-faint)]">{rx(r.s.discipline)}</span></td>
                   {r.ms.map((m, i) => <td key={i} className="py-2 pr-4"><Light state={m} rx={rx} /></td>)}
                   <td className="py-2 pr-4 sm:pr-5 text-right tabular-nums">{r.st.trend.length ? <span style={{ color: scoreColor(r.st.trend.slice(-1)[0]!) }}>{r.st.trend.slice(-1)[0]}</span> : '—'}</td>
                 </tr>

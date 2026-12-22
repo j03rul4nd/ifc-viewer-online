@@ -243,7 +243,7 @@
         "number": "Número"
       },
       "issue": {
-        "fieldCount": "{{got}} campos en lugar de {{expected}}",
+        "fieldCount": "Campos: {{got}} en lugar de {{expected}}",
         "empty": "{{field}} está vacío",
         "chars": "{{field}} «{{value}}»: solo letras y dígitos",
         "value": "{{field}} «{{value}}» no está permitido ({{allowed}})",

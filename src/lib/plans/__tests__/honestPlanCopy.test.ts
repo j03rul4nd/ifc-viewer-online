@@ -41,6 +41,14 @@ describe('plan copy: storage 20/50 GB, conversion 150 MB', () => {
     const src = readFileSync(resolve(root, 'src/components/plans/PlansSite.tsx'), 'utf8')
     expect(offenders(src.split('\n'))).toEqual([])
   })
+  it('the public pricing pages state the same storage: Pro 20 GB, Project 50 GB', () => {
+    for (const f of ['pricing-i18n.ts', 'plan-detail-i18n.ts', 'plan-detail-copy.ts']) {
+      const src = readFileSync(resolve(root, 'scripts/seo/pricing', f), 'utf8')
+      expect(src.match(/(^|[^0-9.,])(5|100)\s?(GB|Go)\b/g), f).toBeNull()
+    }
+    const table = readFileSync(resolve(root, 'scripts/seo/pricing/pricing-i18n.ts'), 'utf8')
+    expect(table.match(/"project": "50 (GB|Go)/g)).toHaveLength(LOCALES.length)
+  })
   it.each(LOCALES)('pro.json (%s) does not sell 5 GB storage or 1 GB conversion', (lng) => {
     const json = JSON.parse(readFileSync(resolve(root, `src/locales/${lng}/pro.json`), 'utf8'))
     expect(offenders(jsonStrings(json))).toEqual([])

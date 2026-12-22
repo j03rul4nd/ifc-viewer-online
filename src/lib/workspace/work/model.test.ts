@@ -74,6 +74,20 @@ describe('writing a task in one line', () => {
   it('understands the day in Spanish', () => {
     expect(parseQuick('Revisar los conductos @pau mañana', PEOPLE, 'es', now).due).toBe('2026-12-17')
   })
+  it('takes the little word before a day at the end with the day', () => {
+    expect(parseQuick('Revisar la memoria antes de la reunión del jueves #mep', PEOPLE, 'es', now)).toMatchObject({ title: 'Revisar la memoria antes de la reunión', due: '2026-12-17', labels: ['mep'] })
+    expect(parseQuick('Send the minutes by friday', PEOPLE, 'en', now)).toMatchObject({ title: 'Send the minutes', due: '2026-12-18' })
+    expect(parseQuick('Pläne schicken am Freitag', PEOPLE, 'de', now)).toMatchObject({ title: 'Pläne schicken', due: '2026-12-18' })
+    // Only with a date at the end, only one word, and never the whole title.
+    expect(parseQuick('Send the minutes by 20/12', PEOPLE, 'en', now).title).toBe('Send the minutes')
+    expect(parseQuick('Entregar el 20/12 los planos', PEOPLE, 'es', now)).toMatchObject({ title: 'Entregar el los planos', due: '2026-12-20' })
+    expect(parseQuick('Due friday', PEOPLE, 'en', now).title).toBe('Due')
+  })
+  it('reads a day and month without a year as the nearest one', () => {
+    expect(parseQuick('Planos 3/1', PEOPLE, 'es', now).due).toBe('2027-01-03')
+    expect(parseQuick('Planos 10/12', PEOPLE, 'es', now).due).toBe('2026-12-10')
+    expect(parseQuick('Planos 20/12', PEOPLE, 'es', now).due).toBe('2026-12-20')
+  })
   it('leaves an unknown name in the text instead of dropping it', () => {
     expect(parseQuick('Ask @nobody about the roof', PEOPLE, 'en', now)).toMatchObject({ assignees: [], title: expect.stringContaining('nobody') })
   })
@@ -88,6 +102,18 @@ describe('finding tasks', () => {
     expect(run('is:open')).toEqual([1])
     expect(run('ducts')).toEqual([1])
     expect(run('is:open roof')).toEqual([])
+  })
+
+  it('filters by a word of the project name, or by having none', () => {
+    let [items] = createWork([], { title: 'Plans', author: 'lm', projectId: 'p1' }, T)
+    ;[items] = createWork(items, { title: 'Visit', author: 'lm', links: [{ type: 'project', id: 'p2', label: 'School' }] }, T)
+    ;[items] = createWork(items, { title: 'Loose', author: 'lm' }, T)
+    const projects = [{ id: 'p1', name: 'Biblioteca municipal' }, { id: 'p2', name: 'Escuela Sant Andreu' }]
+    const run = (q: string) => runQuery(items, parseQuery(q), { me: 'pv', today: '2026-12-16', people: PEOPLE, projects }).map((i) => i.title)
+    expect(run('project:munic')).toEqual(['Plans'])
+    expect(run('project:andreu')).toEqual(['Visit'])
+    expect(run('project:none')).toEqual(['Loose'])
+    expect(run('project:hospital')).toEqual([])
   })
 
   it('suggests the person whose job it is', () => {

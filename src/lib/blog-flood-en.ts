@@ -44,6 +44,7 @@ const shot = (name: string, alt: string, caption: string) => ({
 const figure = (name: string, alt: string, caption: string) => ({
   type: 'image' as const,
   src: `blog/images/${name}.png`,
+  localized: true,
   alt,
   caption,
   width: 1600,

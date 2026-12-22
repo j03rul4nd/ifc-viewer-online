@@ -311,7 +311,8 @@
         "schema": "スキーマ",
         "version": "版"
       },
-      "supersededNote_other": "同じファイルの古いリビジョン {{count}} 件"
+      "supersededNote_other": "同じファイルの古いリビジョン {{count}} 件",
+      "supersededNote_one": "同じファイルの古いリビジョン 1 件"
     },
     "documents": {
       "title": "文書 · {{count}}",

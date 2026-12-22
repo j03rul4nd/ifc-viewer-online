@@ -104,7 +104,8 @@
     "allOff": "すべて非表示",
     "isolate": "{{name}} のみ表示",
     "makeActive": "{{name}} に描く",
-    "more": "ほかに {{count}} 件:検索して絞り込んでください。"
+    "more": "ほかに {{count}} 件:検索して絞り込んでください。",
+    "markup": "注釈"
   },
   "export": {
     "title": "書き出し",
@@ -228,5 +229,14 @@
   "status": {
     "layer": "現在のレイヤー:新しい線はここに描かれます",
     "notSaved": "このブラウザに保存されていません"
+  },
+  "kinds": {
+    "plan": "平面",
+    "section": "断面",
+    "scan": "スキャン",
+    "pdf": "PDF",
+    "dxf": "DXF",
+    "diff": "比較",
+    "blank": "白紙"
   }
 }

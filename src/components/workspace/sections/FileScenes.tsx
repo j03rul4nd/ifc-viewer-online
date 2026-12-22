@@ -38,12 +38,12 @@ function CandidateRow({ store, f, checked, onChange }: { store: CdeStore; f: Cde
   const ref = sceneRole(f)?.role === 'reference'
   return (
     <label className="flex items-start gap-2.5 px-2.5 py-2 rounded-[8px] hover:bg-[var(--surface-2)] cursor-pointer" data-testid="scene-candidate">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 accent-[var(--accent)]" />
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 w-4 h-4 shrink-0 accent-[var(--accent)]" />
       <I size={15} className="mt-0.5 shrink-0 text-[var(--text-dim)]" aria-hidden />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] font-medium">{f.name}</span>
-        <span className={`block text-[11.5px] ${ref ? 'text-[var(--warn)]' : 'text-[var(--text-faint)]'}`}>{roleText(tx, f)}</span>
-        {cover?.kind === 'geo' && <span className="block text-[11.5px] text-[var(--text-faint)] truncate">{geoSummary(tx, cover)}</span>}
+        <span className={`block text-[12px] ${ref ? 'text-[var(--warn)]' : 'text-[var(--text-faint)]'}`}>{roleText(tx, f)}</span>
+        {cover?.kind === 'geo' && <span className="block text-[12px] text-[var(--text-faint)] truncate">{geoSummary(tx, cover)}</span>}
       </span>
     </label>
   )
@@ -69,7 +69,7 @@ export function SceneDefaults({ map, terrain, setMap, setTerrain, hasModel }: { 
     <div className="mt-3 space-y-2 text-[12.5px]">
       <div className="flex items-center justify-between gap-3"><span>{tx('Map around the models')}</span><Toggle label={tx('Map around the models')} checked={map && hasModel} disabled={!hasModel} onChange={setMap} /></div>
       <div className="flex items-center justify-between gap-3"><span>{tx('Relief from public elevation data')}</span><Toggle label={tx('Relief from public elevation data')} checked={terrain && map && hasModel} disabled={!hasModel || !map} onChange={setTerrain} /></div>
-      {!hasModel && <p className="text-[11.5px] text-[var(--text-faint)]">{tx('The map is placed from a georeferenced IFC model. Add one to get the map and relief; clouds and layers still open on their own.')}</p>}
+      {!hasModel && <p className="text-[12px] text-[var(--text-faint)]">{tx('The map is placed from a georeferenced IFC model. Add one to get the map and relief; clouds and layers still open on their own.')}</p>}
     </div>
   )
 }

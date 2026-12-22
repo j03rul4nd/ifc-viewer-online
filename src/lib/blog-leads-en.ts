@@ -250,6 +250,8 @@ export function buildLeadPosts(t: LeadText): BlogPost[] {
     },
     {
       ...base(t, 'share-ifc-model-with-client', s, 6),
+      // The page a client opens, captured once per language.
+      heroImage: 'blog/images/client-project-page.jpg',
       content: [
         { type: 'p', text: s.intro1 },
         { type: 'p', text: s.intro2 },
@@ -385,7 +387,7 @@ const EN: LeadText = {
     seoTitle: 'Share an IFC model with a client who has no BIM software',
     seoDescription: 'Three free ways to show a client your IFC model in the browser: a link, an embed on the project page, or a password-protected WordPress page.',
     excerpt: 'Your client does not have Revit, Archicad or Solibri, and should not need them to look at the model. Three free ways to share an IFC so it opens in any browser: a link, an embed on the project page, or a password-protected page on your WordPress site.',
-    heroAlt: 'A project page with an embedded IFC model in the client view, opened in a browser',
+    heroAlt: 'Project page the client opens from the weekly update: summary, timeline and Health Score',
     keywords: ['share IFC model with client', 'send IFC to client', 'view IFC without BIM software', 'IFC model link', 'show BIM model to client', 'password protected IFC model'],
     faqs: [
       { q: 'Does my client need to install anything?', a: 'No. The model opens in the browser on a computer, tablet or phone. There is no account and no plugin to install.' },

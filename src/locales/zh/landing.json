@@ -360,7 +360,8 @@
       "scene-tokyo-tochomae": "东京地铁出口",
       "scene-tokyo-waseda": "东京电车站",
       "cloud-cras-feup-labs": "大学实验室真实扫描",
-      "cloud-poblenou-site-scan": "与模型对齐的扫描"
+      "cloud-poblenou-site-scan": "与模型对齐的扫描",
+      "scene-aachen-campus": "亚琛 GIS 区域"
     },
     "hints": {
       "duplex-architecture": "最简单的入门：小户型，立即打开。",

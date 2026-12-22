@@ -13,12 +13,12 @@
   <meta property="og:description" content="Pro 和项目版将于 2027 年 1 月推出。加入创始用户名单，保留首年 −30 % 的优惠。免费 IFC 查看器继续免费。" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="zh_CN" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/viewer-validation.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/screens/proof/viewer-validation-zh.jpg" />
   <meta property="og:image:alt" content="IFC Viewer Online 打开了一个模型，Health Score 面板列出需要修复的问题" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="创始用户名单：Pro 首年 −30 % — IFC Viewer Online" />
   <meta name="twitter:description" content="Pro 和项目版将于 2027 年 1 月推出。加入创始用户名单，保留首年 −30 % 的优惠。免费 IFC 查看器继续免费。" />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/viewer-validation.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/screens/proof/viewer-validation-zh.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
@@ -50,7 +50,7 @@
       },
       "primaryImageOfPage": {
         "@type": "ImageObject",
-        "contentUrl": "https://www.ifcvieweronline.eu/screens/proof/viewer-validation.jpg",
+        "contentUrl": "https://www.ifcvieweronline.eu/screens/proof/viewer-validation-zh.jpg",
         "width": 2880,
         "height": 1800
       },
@@ -231,13 +231,13 @@
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
 select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
-:root{--r-ctl:4px;--r-media:6px}
+:root{--r-ctl:8px;--r-media:10px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
 .lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
 .lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
 .lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
-.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-logo{display:inline-flex;align-items:center;gap:10px;color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
 .lc-nav{display:flex;gap:18px;flex-wrap:wrap}
 .lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
 .lc-nav a:hover{color:var(--lc-text)}
@@ -263,6 +263,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -271,7 +288,7 @@ footer a:hover{color:var(--lc-text)!important}
 <body>
   <header class="lc-top" data-landing-chrome>
     <div class="lc-in">
-      <a href="/zh/" class="lc-logo">IFC Viewer Online</a>
+      <a href="/zh/" class="lc-logo"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--lc-accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg><span>IFC Viewer</span></a>
       <nav class="lc-nav" aria-label="主菜单">
         <a href="/zh/">查看器</a>
         <a href="/zh/for-contractors/">解决方案</a>
@@ -328,8 +345,8 @@ footer a:hover{color:var(--lc-text)!important}
         <ul class="offer"><li>按年付费的 Pro 或项目版首年 −30 %。Pro 首年为 €201.60，而不是 €288。</li><li>仅限前 50 位客户。优惠于 2027 年 1 月 31 日截止；首年之后按正常价格计费。</li><li>加入名单不收费，也没有任何义务。开始收费时由您决定。</li></ul>
         <figure class="shot">
           <picture>
-            <source type="image/webp" srcset="/screens/proof/viewer-validation.webp" />
-            <img src="/screens/proof/viewer-validation.jpg" alt="IFC Viewer Online 打开了一个模型，Health Score 面板列出需要修复的问题" width="2880" height="1800" loading="lazy" decoding="async" />
+            <source type="image/webp" srcset="/screens/proof/viewer-validation-zh.webp" />
+            <img src="/screens/proof/viewer-validation-zh.jpg" alt="IFC Viewer Online 打开了一个模型，Health Score 面板列出需要修复的问题" width="2880" height="1800" loading="lazy" decoding="async" />
           </picture>
           <figcaption>查看器和 Health Score：今天免费，也是付费方案的基础。</figcaption>
         </figure>

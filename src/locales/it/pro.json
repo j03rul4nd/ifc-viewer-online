@@ -474,5 +474,23 @@
       "logoAlt": "Il tuo logo attuale",
       "profileTitle": "Profilo e accesso"
     }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "greeting": "Bentornato",
+    "subtitle": "I tuoi certificati, le chiavi e il tuo marchio, tutto in un unico posto.",
+    "openViewer": "Apri il validatore",
+    "admin": "Console di amministrazione",
+    "signInTitle": "Accedi alla tua dashboard",
+    "signInBody": "Consulta lo storico dei certificati, gestisci le chiavi API e aggiungi il tuo marchio. Il validatore gratuito resta gratuito — l'account conserva solo ciò che scegli di tenere.",
+    "signInCta": "Accedi",
+    "statCertificates": "Certificati",
+    "statAvgScore": "Health Score medio",
+    "statBestScore": "Punteggio migliore",
+    "statApiKeys": "Chiavi API",
+    "statPlan": "Piano",
+    "quickActions": "Azioni rapide",
+    "manageBilling": "Gestisci fatturazione",
+    "loadingSession": "Caricamento dell'account…"
   }
 }

@@ -556,8 +556,9 @@ export default function DeliveryControlView() {
                           <div role="row" className={`${grid} px-3 py-2.5`}>
                             <div role="cell" className="col-span-3 sm:col-span-1 min-w-0">
                               <p className="m-0 truncate font-mono text-[12.5px]" title={r.name}>{r.name}</p>
+                              {/* What a dropped report proves is never cut short. */}
                               {rep && (
-                                <p className="m-0 truncate text-[11.5px] text-[var(--text-faint)] tabular-nums">
+                                <p className={`m-0 text-[11.5px] text-[var(--text-faint)] tabular-nums ${r.fromReport || otherPkg ? 'break-words' : 'truncate'}`}>
                                   {shortHash(rep.file.sha256)}
                                   {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : 'check.edited')}</span></>}
                                   {r.fromReport && ifcHashes.has(rep.file.sha256) && <> · {t('check.hashMatch')}</>}

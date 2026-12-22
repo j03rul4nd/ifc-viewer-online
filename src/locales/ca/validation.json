@@ -101,6 +101,9 @@
     "collapsePanel": "Comprimeix el tauler",
     "shareReport": "Comparteix",
     "shareReportTitle": "Copia l’enllaç de l’informe per compartir",
+    "copyForAi": "Copia per a IA",
+    "copyForAiTitle": "Copia l’informe com a text per a Claude o ChatGPT",
+    "copied": "Copiat",
     "reportLinkCopied": "Enllaç copiat: enganxa’l per compartir el teu Health Score",
     "reportLinkError": "No s’ha pogut copiar l’enllaç; torna-ho a provar"
   },
@@ -275,7 +278,7 @@
     "iso19650": "ISO",
     "classification": "Class.",
     "mep": "MEP",
-    "clash": "Clash"
+    "clash": "Col·l."
   },
   "customProfile": {
     "title": "Nou perfil personalitzat",
@@ -648,7 +651,13 @@
       "project-georef-mismatch": "La georeferenciació difereix del model de referència {{reference}}. Exporta amb les mateixes coordenades compartides i conversió de mapa que la referència.",
       "project-storey-offset": "Els nivells de planta difereixen del model de referència {{reference}}. Alinea els nivells amb la referència abans d'exportar.",
       "project-origin-shift": "Aquest model està situat lluny del model de referència {{reference}}. Revisa les unitats i fes servir l'origen compartit de la referència.",
-      "project-discipline-misplaced": "La disciplina d'aquest model no coincideix amb alguns dels seus elements ({{classes}}), p. ex. conductes en un model d'estructura. Probablement es va exportar amb un abast o filtre equivocat, o aquests elements pertanyen al model d'una altra disciplina. Revisa el filtre d'exportació o mou-los al model correcte."
+      "project-discipline-misplaced": "La disciplina d'aquest model no coincideix amb alguns dels seus elements ({{classes}}), p. ex. conductes en un model d'estructura. Probablement es va exportar amb un abast o filtre equivocat, o aquests elements pertanyen al model d'una altra disciplina. Revisa el filtre d'exportació o mou-los al model correcte.",
+      "revit-export-defaults": "Sembla que el fitxer s’ha exportat amb la configuració per defecte: els elements sense classe IFC assignada han quedat com a proxies i les quantitats base estaven desactivades. Configura l’assignació de classes IFC, activa «Exporta les quantitats base» i torna a exportar.",
+      "revit-shared-coordinates": "Sembla que el desplaçament topogràfic s’ha aplicat dues vegades (a la ubicació de l’emplaçament i a la conversió de mapa). Exporta amb una sola base de coordenades, per exemple «Coordenades compartides», amb un exportador recent.",
+      "tekla-no-storeys": "Totes les peces són en un sol nivell. Assigna el model a plantes a la configuració d’exportació perquè cada peça quedi a la seva planta.",
+      "script-converter": "Sembla que el fitxer l’ha escrit un script o un convertidor: la capçalera és buida, falta OwnerHistory o la codificació del text està malmesa. Corregeix l’script d’exportació o la configuració del convertidor.",
+      "guid-copy-cluster": "Diversos elements comparteixen el mateix GlobalId, cosa típica d’elements o grups copiats. Regenera els identificadors duplicats.",
+      "mapconversion-scale": "L’escala de la conversió de mapa no coincideix amb la unitat de longitud del projecte i el model queda desplaçat 1000 vegades. Ajusta l’escala a la unitat (0,001 per a mil·límetres)."
     },
     "why": {
       "structure": {
@@ -661,6 +670,90 @@
       "mep": {
         "RULE_MISSING_TYPE": "Pràctica MEP: trams i terminals es dimensionen i especifiquen al seu tipus (p. ex. IfcDuctSegmentType); sense ell, les taules de sistemes queden buides."
       }
+    },
+    "title": "Causa probable",
+    "tool": "Exportat des de {{tool}}",
+    "toolVersion": "Exportat des de {{tool}} {{version}}",
+    "evidence": "Basat en: {{rules}}",
+    "tools": {
+      "other": "una altra eina",
+      "unknown": "una eina desconeguda"
     }
+  },
+  "message": {
+    "noName": "L’element no té Name",
+    "noLongName": "{{cls}} no té LongName",
+    "duplicateName": "Name «{{name}}» repetit entre elements del mateix nivell",
+    "namePattern": "El Name «{{name}}» no compleix el patró {{pattern}}",
+    "noType": "L’element no té cap IfcTypeObject associat",
+    "duplicateGuid": "GlobalId «{{guid}}» duplicat (ja apareix a #{{id}})",
+    "badGuid": "El GlobalId «{{guid}}» no és un GUID IFC vàlid: ha de tenir exactament 22 caràcters del conjunt [0-9A-Za-z_$].",
+    "missingPset": "Falta el conjunt de propietats obligatori «{{pset}}»",
+    "emptyPropertyMany": "La propietat «{{prop}}» de «{{pset}}» és buida o nul·la ({{n}} elements).",
+    "emptyProperty": "La propietat «{{prop}}» de «{{pset}}» és buida o nul·la.",
+    "noMaterial": "{{cls}} no té material associat (IfcRelAssociatesMaterial).",
+    "directInBuilding": "L’element és directament a IfcBuilding: hauria de ser dins d’un IfcBuildingStorey.",
+    "mepClash": "{{a}} «{{aName}}» (instal·lacions) xoca amb {{b}} «{{bName}}» (estructura).",
+    "clash": "{{a}} «{{aName}}» xoca amb {{b}} «{{bName}}»",
+    "emptyStorey": "IfcBuildingStorey no conté elements ni espais.",
+    "headerDescription": "FILE_DESCRIPTION és buit a la capçalera STEP de l’IFC: afegeix una descripció del lliurament per a la traçabilitat.",
+    "headerAuthor": "FILE_NAME no indica autor a la capçalera STEP de l’IFC.",
+    "headerResponsible": "La capçalera de l’IFC no indica autor ni organització: la ISO 19650 exigeix que la responsabilitat de la informació sigui traçable.",
+    "projectLongName": "IfcProject no té LongName (nom oficial del projecte), necessari per a lliuraments formals.",
+    "storeyElevation": "IfcBuildingStorey no té Elevation definida, necessària per a plantes i anàlisi energètica.",
+    "noClassification": "{{cls}} no té referència de classificació.",
+    "noSystem": "{{cls}} no està assignat a cap IfcSystem.",
+    "proxy": "Element proxy sense convertir a un tipus IFC propi (el {{pct}} % dels elements del model són proxies). Torna a exportar des de l’aplicació d’origen o converteix les famílies en elements IFC amb tipus.",
+    "oldSchema": "El fitxer fa servir l’esquema {{schema}}. Convé passar a IFC4 o IFC4X3 per aprofitar totes les funcions.",
+    "orphanOpening": "IfcOpeningElement no està unit a cap element amfitrió amb IfcRelVoidsElement: els forats orfes causen errors de geometria en visors i exportadors.",
+    "spaceArea": "IfcSpace no té la quantitat NetFloorArea, necessària per a anàlisi energètica, quadres de superfícies i amidaments.",
+    "noPort": "{{cls}} no té connexió IfcDistributionPort: els trams aïllats queden fora dels càlculs de cabal i energia.",
+    "sameElevation": "IfcBuildingStorey comparteix la cota {{elev}} m amb una altra planta del mateix edifici: les cotes repetides indiquen un nivell mal configurat."
+  },
+  "shared": {
+    "badge": "Informe compartit",
+    "excellent": "Excel·lent",
+    "good": "Bo",
+    "fair": "Acceptable",
+    "poor": "Deficient",
+    "critical": "Crític",
+    "shown": "Incidències · {{count}} en pantalla",
+    "topOf": "(les {{shown}} primeres de {{total}})",
+    "error": "error",
+    "warning": "advertència",
+    "info": "info",
+    "howToFix": "Com solucionar-ho",
+    "fullGuide": "Guia completa →",
+    "moreInGroup": "+{{n}} més en aquest grup",
+    "passed": "Aquest model compleix totes les regles de validació.",
+    "ctaTitle": "Valida el teu propi model IFC",
+    "ctaText": "Gratis · Sense pujar fitxers · Sense compte · {{rules}} regles de validació · A qualsevol navegador",
+    "ctaButton": "Obrir el visor IFC",
+    "privacyNote": "El fitxer IFC no ha sortit mai del navegador de qui l’envia. Només es comparteix aquest informe.",
+    "privacyPolicy": "Política de privacitat"
+  },
+  "screen": {
+    "avg": "mitjana {{n}}",
+    "avgTitle": "La mitjana és {{avg}}/100 en {{n}} models validats (mediana {{p50}}, el millor 10 % des de {{p90}}).",
+    "badge": "Insígnia",
+    "badgeTitle": "Copiar una insígnia amb el Health Score (Markdown) per enganxar-la a la documentació del lliurament",
+    "badgeCopied": "Insígnia copiada. Enganxa-la a la documentació del lliurament.",
+    "aiCopied": "Informe copiat. Enganxa’l a Claude o ChatGPT.",
+    "copyFailed": "No s’ha pogut copiar al porta-retalls. Torna-ho a provar.",
+    "exportFailed": "Ha fallat l’exportació {{format}}: {{msg}}",
+    "exportsFailed": "Han fallat {{failed}} de {{total}} exportacions {{format}}. Mira cada model a la llista."
+  },
+  "bcfList": {
+    "due": "Venç {{date}}",
+    "auto": "auto",
+    "goTo": "Anar a la vista",
+    "deleteTopic": "Eliminar tema",
+    "deleteAsk": "Eliminar?",
+    "yes": "Sí",
+    "titlePlaceholder": "Títol del tema…",
+    "removeView": "Treure vista",
+    "all": "Tots",
+    "search": "Cercar temes…",
+    "noMatch": "Cap tema coincideix amb el filtre"
   }
 }

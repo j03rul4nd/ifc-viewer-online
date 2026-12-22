@@ -22,7 +22,7 @@
 // .jpg files get their IPTC rights metadata. Without it the committed images
 // are kept.
 
-import { PERSONA_CLIP, launchClipFigure } from './launch-clip'
+import { LANDING_CLIP, launchClipFigure } from './launch-clip'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -30,7 +30,7 @@ import { applyChrome } from './landing-chrome'
 import { withRights } from './image-metadata'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { ruleIndex } from './generate-fix-pages'
-import { DELIVERY_DEMO } from './delivery-demo'
+import { deliveryDemo } from './delivery-demo'
 import { helpPath, type HelpTopic } from '../../src/lib/help-paths'
 import {
   COMPARED_ON, CONTACT_EMAIL, EARLY_ACCESS, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
@@ -72,6 +72,8 @@ export const pageTitle = (f: Family, l: Lang): string => KEPT_TITLES[f][l] ?? pa
 export const pagePath = (f: Family, l: Lang): string => `/${SLUGS[f][l]}/`
 export const pageUrl = (f: Family, l: Lang): string => `${SITE}${pagePath(f, l)}`
 const appPath = (l: Lang) => (l === 'en' ? '/' : `/${l}/`)
+/** The capture in the page's language: <file>[-<lang>].jpg and <file>[-<lang>]-<width>.webp. */
+export const inLang = (s: ShotImage, l: Lang): ShotImage => (l === 'en' ? s : { ...s, file: `${s.file}-${l}` })
 const imgPath = (s: ShotImage) => `/${IMAGE_DIR}${s.file}.jpg`
 export const imgUrl = (s: ShotImage) => `${SITE}${imgPath(s)}`
 
@@ -190,7 +192,7 @@ ${s.steps.map(([h, b]) => `          <li><h3>${esc(h)}</h3><p>${rich(b, l)}</p><
         </ol>`
       break
     case 'shot': {
-      const shot = SHOTS[FAMILY_SHOTS[f][1]]
+      const shot = inLang(SHOTS[FAMILY_SHOTS[f][1]], l)
       const embed = f === 'onprem' ? '' : `
         <div data-live-embed data-app="${appPath(l)}" data-model="${SAMPLE_MODEL}" data-validate data-panel data-lang="${l}"
              data-title="${esc(p.h1[0])}" data-cta="${esc(COPY[l].ui.embedCta)}" data-sub="${esc(COPY[l].ui.embedSub)}" style="--le-h:560px;margin-top:32px"></div>`
@@ -235,7 +237,7 @@ ${g.rules.map((r) => `            <li><a href="${r.path}">${esc(r.label)}</a></l
 export const DELIVERY_FAMILIES: Family[] = ['validator', 'cloud', 'webchecker']
 function deliveryNote(f: Family, l: Lang): string {
   if (!DELIVERY_FAMILIES.includes(f)) return ''
-  const html = esc(COPY[l].ui.deliveryNote).replace('&lt;a&gt;', `<a href="${DELIVERY_DEMO}">`).replace('&lt;/a&gt;', '</a>')
+  const html = esc(COPY[l].ui.deliveryNote).replace('&lt;a&gt;', `<a href="${esc(deliveryDemo(l))}">`).replace('&lt;/a&gt;', '</a>')
   return `    <section class="section" id="delivery">
       <div class="container"><p class="lead">${html}</p></div>
     </section>`
@@ -363,7 +365,7 @@ export function renderRaw(f: Family, l: Lang): string {
   const title = pageTitle(f, l)
   const canonical = pageUrl(f, l)
   const [heroId, secondId] = FAMILY_SHOTS[f]
-  const hero = SHOTS[heroId], second = SHOTS[secondId]
+  const hero = inLang(SHOTS[heroId], l), second = inLang(SHOTS[secondId], l)
   const app = appPath(l)
   const early = EARLY_ACCESS.includes(f)
   const primaryHref = f === 'onprem' ? '#pilot' : f === 'tender' ? '/delivery/' : early ? `${pricingPath(l)}#notify` : app
@@ -442,7 +444,7 @@ ${json(ld)}
           <a href="${primaryHref}" class="btn">${esc(p.cta)}</a>${p.cta2 ? `\n          <a href="${linkTarget('sample', l)}" class="alt">${esc(p.cta2)}</a>` : ''}
         </div>
         <p class="note">${esc(p.note)}</p>${sourceNote(p.heroSources, l)}
-        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}${clipFigure(f, l, p.nav)}${f === 'validator' || f === 'cde' ? launchClipFigure(PERSONA_CLIP[f], l) : ''}
+        ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}${clipFigure(f, l, p.nav)}${f === 'validator' || f === 'cde' ? launchClipFigure(LANDING_CLIP[f], l) : ''}
       </div>
     </section>
 
@@ -511,7 +513,7 @@ export function sitemapBlock(): string {
     <priority>${l === 'en' ? '0.9' : '0.8'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${pageUrl(f, x)}" />`).join('\n')}
     <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(f, 'en')}" />
-${FAMILY_SHOTS[f].map((id) => `    <image:image><image:loc>${imgUrl(SHOTS[id])}</image:loc></image:image>`).join('\n')}
+${FAMILY_SHOTS[f].map((id) => `    <image:image><image:loc>${imgUrl(inLang(SHOTS[id], l))}</image:loc></image:image>`).join('\n')}
   </url>`)).join('\n')
 }
 
@@ -540,18 +542,19 @@ function publishShots(dir: string): number {
   const out = join(PUBLIC, IMAGE_DIR)
   mkdirSync(out, { recursive: true })
   let n = 0
-  for (const [id, s] of Object.entries(SHOTS)) {
-    const jpg = join(dir, `${s.capture}.jpg`)
+  for (const [id, shot] of Object.entries(SHOTS)) for (const l of LANGS) {
+    const s = inLang(shot, l), from = l === 'en' ? s.capture : `${s.capture}-${l}`
+    const jpg = join(dir, `${from}.jpg`)
     // A folder with only some captures republishes those; the rest stay as published.
     if (!existsSync(jpg)) { if (existsSync(join(out, `${s.file}.jpg`))) continue; throw new Error(`missing capture ${jpg}`) }
-    // English description in the file itself; each page gives the alt in its own language.
+    // The description in the file is the alt of the page in the same language.
     const f = FAMILIES.find((x) => FAMILY_SHOTS[x].includes(id as keyof typeof SHOTS))!
-    const alt = page(f, 'en').shots[FAMILY_SHOTS[f].indexOf(id as keyof typeof SHOTS)].alt
+    const alt = page(f, l).shots[FAMILY_SHOTS[f].indexOf(id as keyof typeof SHOTS)].alt
     writeFileSync(join(out, `${s.file}.jpg`), withRights(readFileSync(jpg), {
       creator: 'IFC Viewer Online', credit: IMAGE_CREDIT, copyright: IMAGE_COPYRIGHT,
       webStatement: `${SITE}/terms/`, licensorUrl: `${SITE}/terms/`, description: alt, sourceType: 'screenCapture',
     }))
-    for (const w of s.webp) copyFileSync(join(dir, `${s.capture}-${w}.webp`), join(out, `${s.file}-${w}.webp`))
+    for (const w of s.webp) copyFileSync(join(dir, `${from}-${w}.webp`), join(out, `${s.file}-${w}.webp`))
     n++
   }
   return n

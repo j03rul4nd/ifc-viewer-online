@@ -95,7 +95,14 @@
     "heightLabel": "Alçada (px)",
     "accentLabel": "Color d'accent",
     "startLabel": "Obre amb",
-    "start": { "none": "Res més", "drawings": "Planta al costat del model", "map": "Al mapa", "underground": "Vista subterrània (raigs X)", "solar": "Anàlisi solar (any)", "flood": "Inundació per pluja (tempesta)" },
+    "start": {
+      "none": "Res més",
+      "drawings": "Planta al costat del model",
+      "map": "Al mapa",
+      "underground": "Vista subterrània (raigs X)",
+      "solar": "Anàlisi solar (any)",
+      "flood": "Inundació per pluja (tempesta)"
+    },
     "iframeTab": "iframe",
     "urlTab": "Enllaç",
     "copy": "Copia al porta-retalls",
@@ -238,7 +245,7 @@
       },
       "layers": {
         "title": "Capes de dades",
-        "desc": "Punts, rutes i zones des de fitxers GeoJSON o CSV, URL, serveis WFS o fonts públiques en directe."
+        "desc": "Punts, rutes i zones des de fitxers GeoJSON, GeoPackage, Shapefile, KML o CSV, URL, serveis WFS o fonts públiques en directe."
       },
       "devices": {
         "title": "Dispositius en directe",

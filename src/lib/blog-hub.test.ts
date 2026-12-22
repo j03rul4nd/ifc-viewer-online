@@ -67,7 +67,7 @@ describe('blog hub discovery', () => {
       'drone-video-to-3d-next-to-ifc',
       'open-national-lidar-around-your-building',
     ]))
-    expect(results).toHaveLength(36)
+    expect(results).toHaveLength(37)
   })
 
   it('filters by category and sorts short reads first', () => {

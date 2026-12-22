@@ -23,6 +23,7 @@ import {
   FIX_GUIDE_LANGS, FIX_GUIDE_LANG_PATH, HANDWRITTEN_FIX_GUIDES, fixGuideSlug, fixGuidePath,
   type FixGuideLang,
 } from '../../src/lib/fix-guide-url'
+import { GUID_COPY } from './guid-page-copy'
 import { validatorPath, solibriPath, toolLandings } from '../../src/lib/localized-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { withRights } from './image-metadata'
@@ -126,6 +127,9 @@ const THEME_COLOR = '#100F0C'
 // don't publish a thinner competing page. Shared with the app, which links to
 // the hand-authored page for exactly these rules.
 const SKIP = new Set(Object.keys(HANDWRITTEN_FIX_GUIDES))
+
+/** The GUID rules' guide, after the language prefix. Its words: guid-page-copy.ts. */
+const GUID_PAGE = HANDWRITTEN_FIX_GUIDES.RULE_DUPLICATE_GUID
 
 const TOOL_LABEL: Record<AuthoringTool, string> = {
   revit: 'Revit', archicad: 'ArchiCAD', tekla: 'Tekla', allplan: 'Allplan', civil3d: 'Civil 3D',
@@ -1092,8 +1096,7 @@ function renderHeader(ui: UI, root: string, appHome: string, switcher: string): 
 
 function footer(ui: UI, root: string, appHome: string, langPath: string): string {
   // Every language has its own home, validator landing and Solibri page; see
-  // scripts/seo/localized-landings.ts for the slug map. The GUID tool is still
-  // EN-only, so it is linked as-is (better than nothing).
+  // scripts/seo/localized-landings.ts for the slug map.
   const lang = langPath.replace(/\/$/, '')
   return `
   <footer>
@@ -1102,7 +1105,7 @@ function footer(ui: UI, root: string, appHome: string, langPath: string): string
         <a href="${root}${appHome}" class="footer-link">IFC Viewer Online</a>
         <a href="${root}${langPath}fix/" class="footer-link">${esc(ui.fAllChecks)}</a>
         <a href="${root}${validatorPath(lang)}" class="footer-link">${esc(ui.fValidator)}</a>
-        <a href="${root}tools/fix-duplicate-guids/" class="footer-link">${esc(ui.fGuids)}</a>
+        <a href="${root}${langPath}${GUID_PAGE}" class="footer-link">${esc(ui.fGuids)}</a>
         <a href="${root}${solibriPath(lang)}" class="footer-link">${esc(ui.fSolibri)}</a>
 ${toolLandings(lang || 'en').map((t) => `        <a href="${root}${t.path}" class="footer-link">${esc(t.label)}</a>
 `).join('')}        <a href="https://github.com/j03rul4nd/ifc-viewer-online" class="footer-link" rel="noopener noreferrer">GitHub</a>
@@ -1288,6 +1291,130 @@ ${footer(ui, root, appHome, langPath)}
 `
 }
 
+// ── GUID guide, with a checker in the page ────────────────────────────────────
+
+const guidUrl = (lang: Lang) => `${SITE}/${LANG_PATH[lang]}${GUID_PAGE}`
+const guidAlternates = (tag: string): string =>
+  [...indexedLangs().map((l) => [l, guidUrl(l)]), ['x-default', guidUrl('en')]].map(([l, u]) => `${tag} rel="alternate" hreflang="${l}" href="${u}" />`).join('\n')
+
+const GUID_STYLE = `
+    .steps { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    .guid-tool { display: grid; grid-template-columns: 3fr 2fr; gap: 24px; }
+    .guid-tool label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .guid-tool textarea, .guid-tool input { width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .guid-tool textarea { resize: vertical; min-height: 132px; }
+    .guid-tool :is(textarea, input, button):focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+    .guid-btns { display: flex; gap: 10px; margin-top: 10px; }
+    .guid-btns button { min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .guid-btns button:first-child { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .guid-btns button:disabled { opacity: 0.5; cursor: default; }
+    .guid-summary { min-height: 22px; margin-top: 10px; font-size: 14px; color: var(--text-2); }
+    .guid-summary.ok { color: var(--accent-text); } .guid-summary.bad { color: var(--danger); }
+    .guid-list { list-style: none; max-height: 220px; overflow: auto; margin-top: 6px; font-size: 13px; color: var(--text-2); }
+    .guid-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 7px 0; border-top: 1px solid var(--line); }
+    .guid-list code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text); overflow-wrap: anywhere; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .two h3 { font-size: 15px; margin-bottom: 8px; } .two ul { padding-left: 18px; font-size: 14px; line-height: 1.8; color: var(--text-2); }
+    .guid-warn { margin-top: 24px; max-width: 640px; font-size: 14px; line-height: 1.65; color: var(--text-2); }
+    .guid-faq h3 { font-size: 15px; margin: 22px 0 6px; } .guid-faq p { max-width: 640px; font-size: 14px; line-height: 1.65; color: var(--text-2); }
+    @media (max-width: 640px) { .guid-tool, .two { grid-template-columns: 1fr; } }
+`
+
+function renderGuidPage(lang: Lang): string {
+  const ui = UIS[lang], c = GUID_COPY[lang], t = c.tool
+  const langPath = LANG_PATH[lang], appHome = APP_HOME[lang]
+  const root = langPath === '' ? '../../' : '../../../'
+  const url = guidUrl(lang)
+  const open = `${root}${appHome}?rule=RULE_DUPLICATE_GUID`
+  const h1 = c.h1.map((x, i) => (i === 1 ? `<span class="accent">${esc(x)}</span>` : esc(x))).filter(Boolean).join(/zh|ja/.test(lang) ? '' : ' ')
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', '@id': url, url, name: c.title, description: c.desc, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'IFC Viewer Online', item: `${SITE}/${appHome}` },
+        { '@type': 'ListItem', position: 2, name: ui.checks, item: `${SITE}/${langPath}fix/` },
+        { '@type': 'ListItem', position: 3, name: ui.fGuids, item: url },
+      ] },
+      { '@type': 'FAQPage', inLanguage: lang, mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ],
+  }
+  const words = { fine: t.fine, problems: t.problems, repeated: t.repeated, wrong: t.wrong, copy: t.copy, copied: t.copied }
+  const switcher = `<nav class="lang-switch" aria-label="Language">${LANGS.map((l) => `<a href="${root}${LANG_PATH[l]}${GUID_PAGE}" class="lang-link${l === lang ? ' lang-active' : ''}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</nav>`
+  const list = (items: string[]) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+  return `${pageHead({
+    htmlLang: ui.htmlLang, noindex: !INDEXED_LANGS.has(lang), url, title: c.title, desc: c.desc, ogTitle: c.title, ogLocale: ui.ogLocale,
+    ogImg: fixCoverUrl(lang, 'schema'), ogImgAlt: c.title, slug: null, jsonLd, altLinksHtml: guidAlternates('  <link'),
+  }).replace('</style>', `${GUID_STYLE}</style>`)}
+<body>
+${renderHeader(ui, root, appHome, switcher)}
+  <div class="container">
+    <nav class="breadcrumb"><a href="${root}${appHome}">${esc(ui.home)}</a> · <a href="${root}${langPath}fix/">${esc(ui.checks)}</a> · <span>${esc(ui.fGuids)}</span></nav>
+  </div>
+  <main>
+    <section class="hero"><div class="container">
+      <div class="tool-badge">${esc(c.badge)}</div>
+      <h1>${h1}</h1>
+      <p class="hero-desc">${esc(c.hero)}</p>
+      <div class="cta-row"><a href="${open}" class="cta-primary">${esc(c.cta)}</a><span class="cta-note">${esc(c.note)}</span></div>
+    </div></section>
+
+    <section class="section divider"><div class="container">
+      <h2 class="section-title">${esc(t.title)}</h2>
+      <p class="section-sub">${esc(t.sub)}</p>
+      <div class="guid-tool" id="guidTool" data-t="${esc(JSON.stringify(words))}">
+        <div>
+          <label for="guidIn">${esc(t.label)}</label>
+          <textarea id="guidIn" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="2O2Fr$t4X7Zf8NOew3FLOH&#10;0YvctVUKr0kugbFTf53O9L"></textarea>
+          <p id="guidSummary" class="guid-summary" role="status"></p>
+          <ul id="guidList" class="guid-list"></ul>
+        </div>
+        <div>
+          <label for="guidOut">${esc(t.genLabel)}</label>
+          <input id="guidOut" type="text" readonly />
+          <div class="guid-btns"><button id="guidGen" type="button">${esc(t.gen)}</button><button id="guidCopy" type="button" disabled>${esc(t.copy)}</button></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="section divider"><div class="container">
+      <h2 class="section-title" style="margin-bottom:24px">${esc(c.stepsTitle)}</h2>
+      <div class="steps">${c.steps.map(([n, x], i) => `
+        <div class="step"><div class="step-n">${i + 1}</div><div class="step-title">${esc(n)}</div><div class="step-desc">${esc(x)}</div></div>`).join('')}
+      </div>
+    </div></section>
+
+    <section class="section divider"><div class="container">
+      <h2 class="section-title">${esc(c.causesTitle)}</h2>
+      <p class="section-sub">${esc(c.causesSub)}</p>
+      <table class="causes-table"><thead><tr><th>${esc(c.th[0])}</th><th>${esc(c.th[1])}</th></tr></thead>
+        <tbody>${c.causes.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
+    </div></section>
+
+    <section class="section divider"><div class="container">
+      <h2 class="section-title" style="margin-bottom:24px">${esc(c.fixTitle)}</h2>
+      <div class="two"><div><h3>${esc(c.changes)}</h3>${list(c.changed)}</div><div><h3>${esc(c.same)}</h3>${list(c.kept)}</div></div>
+      <p class="guid-warn">${esc(c.warn)}</p>
+    </div></section>
+
+    <section class="section divider"><div class="container guid-faq">
+      <h2 class="section-title">${esc(c.faqTitle)}</h2>${c.faq.map(([q, a]) => `
+      <h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
+    </div></section>
+
+    <section class="cta-bottom"><div class="container">
+      <h2>${esc(c.endTitle)}</h2>
+      <p>${esc(c.endBody.replace('{rules}', String(RULE_COUNT)))}</p>
+      <a href="${root}${appHome}" class="cta-primary">${esc(c.endCta)}</a>
+    </div></section>
+  </main>
+${footer(ui, root, appHome, langPath)}
+  <script defer src="${root}seo/guid-tool.js"></script>
+</body>
+</html>
+`
+}
+
 // ── Hub page ───────────────────────────────────────────────────────────────────
 
 /** Fixed display order for categories; unknown categories sort last. Shared by
@@ -1377,8 +1504,11 @@ function hubOwnerLinks(ui: UI, lang: Lang, root: string): string {
   return `<p class="hub-next hub-owners">${links.join(' <span aria-hidden="true">·</span> ')}</p>`
 }
 
-/** The capture shown on the hub, and its 800 px cut. */
-export const HUB_IMAGE = { src: 'images/fix/ifc-validation-errors-by-rule.jpg', small: 'images/fix/ifc-validation-errors-by-rule-800.jpg', width: 1600, height: 900 }
+/** The capture shown on the hub in the reader's language, and its WebP cuts. */
+export function hubImage(lang: string) {
+  const base = `images/fix/ifc-validation-errors-by-rule${lang === 'en' ? '' : `-${lang}`}`
+  return { src: `${base}.jpg`, large: `${base}.webp`, small: `${base}-800.webp`, width: 1600, height: 900 }
+}
 
 function renderHub(bases: RuleBase[], lang: Lang, loc: LocaleData): string {
   const ui = UIS[lang]
@@ -1435,14 +1565,15 @@ function renderHub(bases: RuleBase[], lang: Lang, loc: LocaleData): string {
             <div class="step-title">${esc(st.name)}</div>
             <div class="step-desc">${esc(st.text)}</div>
           </div>`).join('')
-  const imgUrl = `${SITE}/${HUB_IMAGE.src}`
+  const img = hubImage(lang)
+  const imgUrl = `${SITE}/${img.src}`
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'CollectionPage', '@id': url, url, name: ui.hubTitle + ui.hubTitleSuffix, description: ui.hubMeta, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang, primaryImageOfPage: { '@id': `${imgUrl}#image` } },
       {
-        '@type': 'ImageObject', '@id': `${imgUrl}#image`, contentUrl: imgUrl, url: imgUrl, width: HUB_IMAGE.width, height: HUB_IMAGE.height,
+        '@type': 'ImageObject', '@id': `${imgUrl}#image`, contentUrl: imgUrl, url: imgUrl, width: img.width, height: img.height,
         name: ui.hubImgAlt, caption: ui.hubImgCap, representativeOfPage: true, inLanguage: lang,
         creator: { '@type': 'Organization', name: 'IFC Viewer Online', url: `${SITE}/` },
         creditText: 'IFC Viewer Online', copyrightNotice: '© 2026 IFC Viewer Online',
@@ -1508,7 +1639,7 @@ ${renderHeader(ui, root, appHome, langSwitcher(lang, root, ''))}
         </table>
         </div>
         <figure class="hub-figure">
-          <img src="${root}${HUB_IMAGE.src}" srcset="${root}${HUB_IMAGE.small} 800w, ${root}${HUB_IMAGE.src} 1600w" sizes="(max-width: 1100px) 100vw, 1040px" width="${HUB_IMAGE.width}" height="${HUB_IMAGE.height}" alt="${esc(ui.hubImgAlt)}" loading="lazy" decoding="async">
+          <img src="${root}${img.src}" srcset="${root}${img.small} 800w, ${root}${img.large} 1600w" sizes="(max-width: 1100px) 100vw, 1040px" width="${img.width}" height="${img.height}" alt="${esc(ui.hubImgAlt)}" loading="lazy" decoding="async">
           <figcaption>${esc(ui.hubImgCap)}</figcaption>
         </figure>
       </div>
@@ -1526,7 +1657,7 @@ ${renderHeader(ui, root, appHome, langSwitcher(lang, root, ''))}
     <section class="section divider">
       <div class="container">
         <h2 class="section-title">${esc(ui.hubRefTitle)}</h2>
-        <p class="section-sub">${esc(ui.hubRefSubPre)}<a class="accent" href="${root}tools/fix-duplicate-guids/">${esc(ui.hubRefLink)}</a>${esc(ui.hubRefSubPost)}</p>
+        <p class="section-sub">${esc(ui.hubRefSubPre)}<a class="accent" href="${root}${LANG_PATH[lang]}${GUID_PAGE}">${esc(ui.hubRefLink)}</a>${esc(ui.hubRefSubPost)}</p>
 ${groupsHtml}
       </div>
     </section>
@@ -1693,6 +1824,7 @@ ${catAlternates(cat)}
   for (const lang of indexedLangs()) {
     const lp = LANG_PATH[lang]
     xml += entry(lp, null, '0.7')
+    xml += `\n  <url>\n    <loc>${guidUrl(lang)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n${guidAlternates('    <xhtml:link')}\n  </url>`
     for (const cat of cats) xml += catEntry(lp, cat)
     for (const b of bases) xml += entry(lp, b.slug, '0.6')
   }
@@ -1706,6 +1838,8 @@ export interface FixPagesResult {
   pages: number
   /** Number of hub pages written. */
   hubs: number
+  /** Number of GUID guide pages written (one per language). */
+  guid: number
   /** Number of per-category silo pages written (across all languages). */
   categories: number
   /** Languages emitted. */
@@ -1767,7 +1901,7 @@ export function generateFixPages(distDir: string): FixPagesResult {
   assertConfig()
 
   const bases = buildBases()
-  const result: FixPagesResult = { pages: 0, hubs: 0, categories: 0, langs: LANGS.length, errors: 0, sitemap: false, llms: false }
+  const result: FixPagesResult = { pages: 0, hubs: 0, guid: 0, categories: 0, langs: LANGS.length, errors: 0, sitemap: false, llms: false }
   if (bases.length === 0) return result
 
   // Detect which localised OG images actually shipped to dist (graceful fallback).
@@ -1789,7 +1923,8 @@ export function generateFixPages(distDir: string): FixPagesResult {
 
   // The hub's capture carries its credit and licence inside the file, like the
   // blog's pictures (image-metadata.ts).
-  for (const rel of [HUB_IMAGE.src, HUB_IMAGE.small]) {
+  for (const lang of LANGS) {
+    const rel = hubImage(lang).src
     const file = path.join(distDir, rel)
     if (!existsSync(file)) continue
     try {
@@ -1799,7 +1934,7 @@ export function generateFixPages(distDir: string): FixPagesResult {
         copyright: '© 2026 IFC Viewer Online',
         webStatement: `${SITE}/terms/`,
         licensorUrl: `${SITE}/terms/`,
-        description: UIS.en.hubImgCap,
+        description: UIS[lang].hubImgCap,
         sourceType: 'screenCapture',
       }))
     } catch (err) {
@@ -1830,6 +1965,17 @@ export function generateFixPages(distDir: string): FixPagesResult {
         // eslint-disable-next-line no-console
         console.warn(`[fix-pages] failed to write ${lang}/fix/${b.slug}/: ${(err as Error).message}`)
       }
+    }
+
+    try {
+      const dir = path.join(distDir, langPath, GUID_PAGE)
+      mkdirSync(dir, { recursive: true })
+      writeFileSync(path.join(dir, 'index.html'), renderGuidPage(lang))
+      result.guid++
+    } catch (err) {
+      result.errors++
+      // eslint-disable-next-line no-console
+      console.warn(`[fix-pages] failed to write ${lang}/${GUID_PAGE}: ${(err as Error).message}`)
     }
 
     // Per-category silo pages: /[lang/]fix/category/<cat>/

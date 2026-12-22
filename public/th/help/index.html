@@ -39,6 +39,7 @@
     .alt { font-size: 15px; }
     .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
     .shot { margin: 40px 0 0; }
+    .clip video { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
     figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
     .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
@@ -104,14 +105,25 @@
     }
     @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
 
-    .help-note { margin: 0 0 20px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
-    .help-list { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
-    .help-list a { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; text-decoration: none; }
-    .help-list a strong { display: block; font-size: 17px; margin-bottom: 4px; }
-    .help-body h2 { font-size: 19px; margin: 28px 0 8px; }
-    .help-body p { line-height: 1.65; }
-    .help-body code { font-size: 0.92em; padding: 1px 5px; border-radius: 5px; background: var(--surface-2); overflow-wrap: anywhere; }
-    .help-nav { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
+    .help-note { margin: 0 0 24px; padding: 12px 16px; max-width: 640px; background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); color: var(--lc-text-2); font-size: 14px; line-height: 1.55; }
+    .help-list { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); column-gap: 56px; border-top: 1px solid var(--lc-line); }
+    .help-list li { border-bottom: 1px solid var(--lc-line); }
+    .help-list a { position: relative; display: block; height: 100%; padding: 20px 40px 20px 0; color: var(--lc-text-2); font-size: 15px; line-height: 1.5; text-decoration: none; }
+    .help-list a strong { display: block; margin-bottom: 4px; color: var(--lc-text); font-size: 18px; letter-spacing: -0.01em; transition: color var(--dur-fast) var(--ease-out); }
+    .help-list a::after { content: "→"; position: absolute; right: 8px; top: 20px; color: var(--lc-accent-text); font-size: 18px; transition: transform var(--dur-enter) var(--ease-out); }
+    .help-list a:hover strong { color: var(--lc-accent-text); }
+    .help-body h2 { font-size: 21px; margin: 40px 0 8px; text-wrap: balance; }
+    .help-body p { line-height: 1.65; max-width: 66ch; }
+    .help-body code { font-size: 0.92em; padding: 1px 5px; border-radius: var(--r-ctl); background: var(--lc-panel); border: 1px solid var(--lc-line); overflow-wrap: anywhere; }
+    .help-nav { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--lc-line); font-size: 15px; }
+    .help-nav strong { display: block; margin-bottom: 8px; font-size: 14px; }
+    .help-nav a { display: block; padding: 7px 0; color: var(--lc-text-2); line-height: 1.4; text-decoration: none; }
+    .help-nav a:hover { color: var(--lc-accent-text); text-decoration: underline; }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) { .help-list a:hover::after { transform: translateX(4px); } }
+    @media (min-width: 1000px) {
+      .help-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 72px; align-items: start; }
+      .help-nav { position: sticky; top: 88px; margin-top: 0; }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -120,13 +132,13 @@
 :root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
 html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
 select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
-:root{--r-ctl:4px;--r-media:6px}
+:root{--r-ctl:8px;--r-media:10px}
 .lc-theme{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);background:transparent;color:var(--lc-text-2);cursor:pointer}
 .lc-theme:hover{color:var(--lc-text)}
 .lc-theme:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
 .lc-top{position:sticky;top:0;z-index:50;background:var(--lc-canvas);border-bottom:1px solid var(--lc-line)}
 .lc-top .lc-in{max-width:1120px;margin:0 auto;padding:0 16px;min-height:60px;display:flex;align-items:center;gap:20px}
-.lc-logo{color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.lc-logo{display:inline-flex;align-items:center;gap:10px;color:var(--lc-text);font-weight:650;font-size:15px;text-decoration:none;margin-right:auto;white-space:nowrap}
 .lc-nav{display:flex;gap:18px;flex-wrap:wrap}
 .lc-nav a{color:var(--lc-text-2);font-size:14px;text-decoration:none}
 .lc-nav a:hover{color:var(--lc-text)}
@@ -152,6 +164,23 @@ section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
 section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
 section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
 section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
 footer a,footer p,footer span,footer li{color:var(--lc-text-3)!important}
 footer a:hover{color:var(--lc-text)!important}
 
@@ -160,7 +189,7 @@ footer a:hover{color:var(--lc-text)!important}
 <body>
   <header class="lc-top" data-landing-chrome>
     <div class="lc-in">
-      <a href="/th/" class="lc-logo">IFC Viewer Online</a>
+      <a href="/th/" class="lc-logo"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--lc-accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--lc-on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg><span>IFC Viewer</span></a>
       <nav class="lc-nav" aria-label="เมนูหลัก">
         <a href="/th/">ตัวดู</a>
         <a href="/th/for-contractors/">โซลูชัน</a>

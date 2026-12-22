@@ -1,7 +1,7 @@
 {
   "entry": "Livelli di dati",
   "title": "Livelli di dati",
-  "intro": "Importa percorsi, zone e punti da file GeoJSON, URL o servizi WFS. Tutto finisce nello stesso sito del modello, delle scansioni e della mappa.",
+  "intro": "Importa percorsi, zone, edifici 3D e punti: GeoJSON, GeoPackage, Shapefile, KML, GPX, CityJSON, CityGML, un URL o un servizio WFS. Tutto si posiziona nello stesso sito di modelli, scansioni e mappa.",
   "working": "Caricamento…",
   "anchor": {
     "by": "Posizionato rispetto a {{label}} ({{source}})",
@@ -15,13 +15,13 @@
     }
   },
   "file": {
-    "drop": "Apri file GeoJSON…",
+    "drop": "Apri file cartografici…",
     "sample": "Prova un esempio (sintetico, Barcellona)",
     "sampleLive": "Prova dati in tempo reale (treni simulati, Barcellona)",
     "sampleLiveName": "Treni simulati"
   },
   "url": {
-    "title": "GeoJSON da un URL",
+    "title": "Dati cartografici da un URL",
     "add": "Aggiungi"
   },
   "wfs": {
@@ -102,7 +102,13 @@
     "notLayersFile": "Questo file non è una configurazione di livelli di dati.",
     "layersFileVersion": "Questa configurazione è di una versione più recente. Ricarica la pagina e riprova.",
     "unknown": "non è stato possibile leggerla.",
-    "timeout": "Il server non ha risposto entro 90 s. Riprova più tardi."
+    "timeout": "Il server non ha risposto entro 90 s. Riprova più tardi.",
+    "unreadable": "il file è danneggiato o in una variante che il visualizzatore non sa leggere.",
+    "notGeoPackage": "questo non è un GeoPackage.",
+    "gpkgNoFeatures": "questo GeoPackage non ha livelli vettoriali (solo immagini o tabelle).",
+    "shapefileParts": "questa è solo una parte di uno Shapefile. Aprila insieme al suo .shp, o tutto in un .zip.",
+    "archive": "impossibile aprire l'archivio.",
+    "archiveNoLayers": "all'interno non ci sono dati cartografici."
   },
   "kind": {
     "point": "Punto",
@@ -282,7 +288,7 @@
     "next": "prossimo tra {{s}} s",
     "sourcePaced": "al ritmo della fonte",
     "quota": "{{n}} richieste rimaste oggi",
-    "viaProxy": "via proxy",
+    "viaProxy": "tramite proxy",
     "retrying": "tentativo {{n}}",
     "identityIndex": "Gli elementi non hanno un id stabile: abbinati per posizione nella lista."
   },
@@ -904,7 +910,11 @@
       "models_one": "{{count}} modello IFC",
       "models_other": "{{count}} modelli IFC",
       "live_one": "{{count}} fonte in tempo reale",
-      "live_other": "{{count}} fonti in tempo reale"
+      "live_other": "{{count}} fonti in tempo reale",
+      "aachen": {
+        "name": "Aquisgrana · zona GIS",
+        "description": "Tre uffici IFC tra 362 edifici 3D reali, uso del suolo, alberi e distretti, combinati da file GeoPackage e GeoJSON sull'ortofoto ufficiale."
+      }
     }
   },
   "wait": {
@@ -932,5 +942,16 @@
       "furniture": "Arredo urbano",
       "monument": "Monumenti"
     }
+  },
+  "import": {
+    "title": "{{file}} contiene più livelli",
+    "hint": "Scegli quali aggiungere. I file di città ripetono spesso gli stessi edifici a più livelli di dettaglio.",
+    "add_one": "Aggiungi {{count}} livello",
+    "add_other": "Aggiungi {{count}} livelli",
+    "cancel": "Annulla",
+    "crsTitle": "Dove si trova {{name}}?",
+    "crsHint": "Il file non indica il sistema di coordinate. Inserisci il codice EPSG, per esempio 25832 o 25833 per l'Italia.",
+    "crsApply": "Posiziona",
+    "truncated": "{{name}}: mostrati {{shown}} elementi su {{total}}, per non sovraccaricare il browser."
   }
 }

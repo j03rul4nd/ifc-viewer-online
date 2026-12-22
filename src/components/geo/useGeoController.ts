@@ -26,7 +26,7 @@ import { modelRegistry } from '../../lib/model-registry'
 import { createLogger } from '../../lib/logger'
 import { facilityKindFromTree } from '../../lib/geo/context-suppression'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
-import { resolvePlacement, placementFromExtraction, savePlacement } from '../../lib/geo/placement'
+import { resolvePlacement, placementFromExtraction, savePlacement, siteCoordinatesFor } from '../../lib/geo/placement'
 import { registerCustomProj4, resolveCrs } from '../../lib/geo/crs'
 import {
   DEFAULT_PROVIDER_ID, DEFAULT_VECTOR_PROVIDER_ID, isVectorProviderId, lastVectorProviderId,
@@ -66,7 +66,7 @@ export type GeoFlow =
   | { kind: 'crs'; epsg: string }
   | { kind: 'manual' }
   | { kind: 'terms' }
-  | { kind: 'custom' }
+  | { kind: 'custom'; url?: string }
 
 /** The satellite providers, all behind the same terms sheet. */
 export const SATELLITE_PROVIDERS = ['esri-imagery', 'eox-s2', 'gibs'] as const
@@ -94,7 +94,8 @@ export interface GeoController {
   // Basemap
   selectBasemap: (id: string) => void
   acceptTerms: (id: string) => void
-  saveCustomSource: (url: string, attribution: string) => boolean
+  saveCustomSource: (url: string, attribution: string, name?: string) => boolean
+  applyProvider: (p: MapProvider) => void
   switchProviderAfterFailure: () => void
 
   // Terrain
@@ -521,6 +522,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
         if (d) trackMapError({ stage: 'tiles' })
       })
       geo.setSubsurfaceMarkers(useGeoStore.getState().subsurfaceMarkers)
+      geo.setAlignmentCallback(() => useGeoStore.getState().mapAligned())
       geo.setUndergroundCallback((c) => useGeoStore.getState().setUndergroundCounts(c))
       // Crash-loop guard: if iOS kills the page under this, the reload starts
       // in safe map mode instead of restoring the same heavy layers.
@@ -657,7 +659,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   // ── Basemap ──────────────────────────────────────────────────────────────────
   const applyProvider = useCallback((p: MapProvider): void => {
     useGeoStore.getState().setBaseLayer(p.id)
-    trackMapLayerChanged({ layer: p.id as Parameters<typeof trackMapLayerChanged>[0]['layer'] })
+    trackMapLayerChanged({ layer: (p.kind === 'custom' ? 'custom' : p.id) as Parameters<typeof trackMapLayerChanged>[0]['layer'] })
     if (useGeoStore.getState().mapMode === 'on') {
       withGeo((geo) => {
         geo.setProvider(p)
@@ -719,12 +721,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       id = isVectorProviderId(current) ? current : lastVectorProviderId()
     }
     rememberVectorProvider(id)
-    if (id === 'custom') {
-      const existing = resolveProvider('custom')
-      if (!existing) { setFlow({ kind: 'custom' }); return }
-      applyProvider(existing)
-      return
-    }
+    if (id === 'custom') { setFlow({ kind: 'custom' }); return }
     const p = resolveProvider(id)
     if (p) applyProvider(p)
   }, [applyProvider])
@@ -736,8 +733,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     if (p) applyProvider(p)
   }, [applyProvider])
 
-  const saveCustomSource = useCallback((url: string, attribution: string): boolean => {
-    const r = saveCustomProvider(url, attribution)
+  const saveCustomSource = useCallback((url: string, attribution: string, name?: string): boolean => {
+    const r = saveCustomProvider(url, attribution, name)
     if (!r.ok) return false
     setFlow(null)
     applyProvider(r.value)
@@ -807,6 +804,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const activeModelId = useSceneStore.getState().activeModelId
     const g = activeModelId ? s.georefByModel[activeModelId] : null
     if (!placement || !activeModelId || !g?.siteExpressId) return
+    const site = siteCoordinatesFor(placement, viewerApiRef.current?.getModelBounds(activeModelId) ?? null, g.rotationDeg)
     useEditorStore.getState().addCommand({
       id: crypto.randomUUID(),
       timestamp: Date.now(),
@@ -815,8 +813,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       diffs: [{
         type: 'SET_GEOREF',
         expressId: g.siteExpressId,
-        lat: placement.lat,
-        lon: placement.lon,
+        lat: site.lat,
+        lon: site.lon,
         // Only write an elevation we actually know; inventing 0 would claim
         // the site sits at sea level.
         elevationM: g.heightM,
@@ -826,7 +824,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       }],
     })
     toast(t('placement.saveToIfcDone'), 'success')
-  }, [t])
+  }, [t, viewerApiRef])
 
   // DEV bench handle (scripts/geo/map-bench.mjs): move the model to another
   // site by the same path as the manual placement editor (draft + confirm),
@@ -888,7 +886,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   return useMemo<GeoController>(() => ({
     getGeo, withGeo, flow, setFlow,
     showOnMap, enableWithPlacement, acceptConsent, declineConsent, revokeConsent, disable, applyCrs, applyManual,
-    selectBasemap, acceptTerms, saveCustomSource, switchProviderAfterFailure,
+    selectBasemap, acceptTerms, saveCustomSource, applyProvider, switchProviderAfterFailure,
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
     setSuppressContext, setVehicles, applyPreset, setFidelityProfile,
@@ -898,7 +896,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   }), [
     getGeo, withGeo, flow,
     showOnMap, enableWithPlacement, acceptConsent, declineConsent, revokeConsent, disable, applyCrs, applyManual,
-    selectBasemap, acceptTerms, saveCustomSource, switchProviderAfterFailure,
+    selectBasemap, acceptTerms, saveCustomSource, applyProvider, switchProviderAfterFailure,
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
     setSuppressContext, setVehicles, applyPreset, setFidelityProfile,

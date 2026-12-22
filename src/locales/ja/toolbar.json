@@ -95,7 +95,14 @@
     "heightLabel": "高さ (px)",
     "accentLabel": "アクセントカラー",
     "startLabel": "開くときに",
-    "start": { "none": "追加なし", "drawings": "モデル横に平面図", "map": "地図上に", "underground": "地下ビュー（透視）", "solar": "日射解析（年間）", "flood": "豪雨浸水（嵐）" },
+    "start": {
+      "none": "追加なし",
+      "drawings": "モデル横に平面図",
+      "map": "地図上に",
+      "underground": "地下ビュー（透視）",
+      "solar": "日射解析（年間）",
+      "flood": "豪雨浸水（嵐）"
+    },
     "iframeTab": "iframe",
     "urlTab": "リンク",
     "copy": "クリップボードにコピー",
@@ -238,7 +245,7 @@
       },
       "layers": {
         "title": "データレイヤー",
-        "desc": "GeoJSONやCSVファイル、URL、WFSサービス、公開ライブフィードからのポイント、ルート、ゾーン。"
+        "desc": "GeoJSON、GeoPackage、Shapefile、KMLやCSVファイル、URL、WFSサービス、公開ライブフィードからのポイント、ルート、ゾーン。"
       },
       "devices": {
         "title": "ライブデバイス",

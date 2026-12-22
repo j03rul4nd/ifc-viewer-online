@@ -10,6 +10,7 @@ import { ProjectList } from './Projects'
 import { useTx, rich, type Tx } from '../i18n'
 import { useAccess, type PersonaId } from '../roles'
 import DeliveryStatus from './DeliveryStatus'
+import RealActivity from './RealActivity'
 import type { SectionId } from '../registry'
 import { useEffect, useState } from 'react'
 import { setupProgress, SETUP_EVENTS, type SetupProgress } from '../../../lib/workspace/setup-progress'
@@ -125,7 +126,9 @@ export default function Overview({ data, actions }: SectionProps) {
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (
       <>
-        <Head title={tx("Your workspace")} sub={`${data.account.org} · ${plan}`} />
+        <Head title={tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} />
+        {/* Tasks and lists come before any file: what is due shows from the first day. */}
+        <NextSteps data={data} actions={actions} quiet />
         <SetupChecklist actions={actions} plan={data.account.plan} />
       </>
     )
@@ -135,7 +138,7 @@ export default function Overview({ data, actions }: SectionProps) {
   const running = data.jobs.filter((j) => j.status === 'running')
   return (
     <>
-      <Head title={tx("Overview")} sub={`${data.account.org} · ${plan}`} action={can('version.upload') ? <>
+      <Head title={tx("Overview")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
         <Quiet onClick={actions.newJob}>{tx("Run a cloud job")}</Quiet>
         <Primary onClick={() => actions.go('files')}>{tx("Add files")}</Primary>
       </> : undefined} />
@@ -170,7 +173,7 @@ export default function Overview({ data, actions }: SectionProps) {
           </Panel>
         </section>
       )}
-      <RecentActivity data={data} />
+      {data.own ? <RealActivity /> : <RecentActivity data={data} />}
     </>
   )
 }

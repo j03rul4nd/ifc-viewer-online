@@ -5,9 +5,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { Quiet } from '../../ui'
+import { wsLocale } from '../../i18n'
+import { doneText } from './FollowUpSettings'
 import { ME } from '../team/sample'
-import { addDelivery, diffIssues, latest, sameFile, type Delivery, type IssueDiff, type Project } from '../../../../lib/workspace/projects/model'
-import { changeProjects, getIssues, keepFile, loadProjects, putIssues } from '../../../../lib/workspace/projects/store'
+import { ruleName, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { NotIfcError, type Phase } from '../../../../lib/workspace/projects/check'
 import { useJ } from './strings'
 
@@ -28,29 +29,16 @@ export default function AddDelivery({ project, onAdded }: { project: Project; on
     ctl.current = c
     setMsg(null); setState({ phase: 'read', pct: 0, name: file.name })
     try {
-      const { hashFile, checkFile } = await import('../../../../lib/workspace/projects/check')
-      const { bytes, sha256 } = await hashFile(file)
-      const now = loadProjects().find((p) => p.id === project.id)
-      if (!now || c.signal.aborted) return
-      const twin = sameFile(now, sha256)
-      if (twin) { setMsg({ text: j('This is the same file as {{label}}, already checked. Nothing was added.', { label: twin.label }) }); return }
-      const res = await checkFile({ name: file.name, bytes, sha256 }, now.check, { signal: c.signal, onPhase: (phase, pct) => setState({ phase, pct, name: file.name }) })
+      const { deliver } = await import('../../../../lib/workspace/projects/deliver')
+      const r = await deliver(project.id, file, ME, { signal: c.signal, ruleTitle: (x) => ruleName(x, wsLocale()), onPhase: (phase, pct) => setState({ phase, pct, name: file.name }) })
       if (c.signal.aborted) return
-      const fileId = await keepFile(now, file, ME)
-
-      // Compared with whatever the last delivery is at this moment.
-      const prev = latest(loadProjects().find((p) => p.id === project.id) ?? now)
-      const before = prev ? await getIssues(prev.id) : null
-      // Counts per rule are the fallback when the elements are gone.
-      const byRule = (): IssueDiff => diffIssues(expand(prev!), expand(res.file))
-      const diff = !prev ? null : before ? diffIssues(before, res.issues) : byRule()
-
-      let added: Delivery | null = null
-      const ok = changeProjects((l) => { const [next, d] = addDelivery(l, project.id, { ...res.file, fileId }, diff); added = d; return next })
-      const d = added as Delivery | null
-      if (!ok || !d) { setMsg({ bad: true, text: j('Not saved: this browser has no storage left. Delete an old project or free some space.') }); return }
-      await putIssues(d.id, res.issues)
-      setMsg({ text: `${j('{{label}} added: score {{score}}.', { label: d.label, score: d.score })}${fileId ? '' : ` ${j('The check is saved, but this device had no room to keep the file itself.')}`}` })
+      if (!r.ok) {
+        if (r.why === 'twin') setMsg({ text: j('This is the same file as {{label}}, already checked. Nothing was added.', { label: r.label }) })
+        if (r.why === 'no-room') setMsg({ bad: true, text: j('Not saved: this browser has no storage left. Delete an old project or free some space.') })
+        return
+      }
+      const d = r.delivery
+      setMsg({ text: `${j('{{label}} added: score {{score}}.', { label: d.label, score: d.score })}${r.kept ? '' : ` ${j('The check is saved, but this device had no room to keep the file itself.')}`}${r.issues ? ` ${doneText(j, r.issues)}` : ''}` })
       onAdded(d)
     } catch (err) {
       if (c.signal.aborted) return
@@ -89,9 +77,3 @@ export default function AddDelivery({ project, onAdded }: { project: Project; on
     </div>
   )
 }
-
-/** A delivery's counts as anonymous issues: enough to tell how many are new or fixed per rule. */
-function expand(d: { byRule: Record<string, number> }) {
-  return Object.entries(d.byRule).flatMap(([r, n]) => Array.from({ length: n }, () => ({ r, s: 'info' as const, g: null, c: '', n: '', m: '' })))
-}
-

@@ -147,7 +147,7 @@
       "temp": "Temp. topo / base",
       "wind": "Vento",
       "fresh": "Fresca 24 h",
-      "bpa": "Avalanche",
+      "bpa": "Avalanches",
       "updated": "Atualizado {{time}}"
     },
     "quality": {

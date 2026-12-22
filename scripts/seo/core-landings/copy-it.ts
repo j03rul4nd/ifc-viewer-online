@@ -22,7 +22,7 @@ export const copy: LangCopy = {
     rulesLabel: 'Le regole',
     rulesTitle: 'Tutte le regole controllate dal validatore IFC',
     rulesSub: '{n} regole, raggruppate come nel validatore. Ognuna rimanda a cosa significa e a come correggerla in Revit, Archicad, Tekla, Allplan o Civil 3D.',
-    deliveryNote: 'Controlli i modelli dei subappaltatori? Fissa i requisiti una volta e invia loro un link: <a>prova la demo del controllo consegne</a> (in inglese).',
+    deliveryNote: 'Controlli i modelli dei subappaltatori? Fissa i requisiti una volta e invia loro un link: <a>prova la demo del controllo consegne</a>.',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ export const copy: LangCopy = {
       cta2: 'oppure apri il modello di esempio',
       note: 'Senza account. IFC2x3, IFC4, IFC4x1 e IFC4x3, fino a 2 GB per file.',
       shots: [
-        { alt: 'Validazione IFC di una casa a due piani nel browser: Health Score 77, un errore e 161 avvisi, le tre correzioni che recuperano più punti e la vista 3D che scorre i 119 elementi senza tipo', cap: 'Il modello di esempio pubblico Duplex (2,3 MB, 7.181 entità) ottiene 77. “Show in 3D” sulla prima correzione inquadra i 119 elementi senza tipo, con un contatore per scorrerli uno a uno.' },
+        { alt: 'Validazione IFC di una casa a due piani nel browser: Health Score 79, nessun errore e 162 avvisi, le tre correzioni che recuperano più punti e la vista 3D che scorre i 119 elementi senza tipo', cap: 'Il modello di esempio pubblico Duplex (2,3 MB, 7.181 entità) ottiene 79. “Mostra in 3D” sulla prima correzione inquadra i 119 elementi senza tipo, con un contatore per scorrerli uno a uno.' },
         { alt: 'Elenco dei problemi di validazione IFC raggruppati per regola, con il numero di elementi che non rispettano ciascuna regola e la spiegazione di come correggerla', cap: 'Ogni regola si apre sui suoi elementi e sui passaggi per correggerla in Revit, Archicad o Tekla.' },
       ],
       sections: [
@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       note: 'Senza account, niente da installare, e il file non viene caricato.',
       heroSources: ['solibriPricing'],
       shots: [
-        { alt: 'Modello IFC verificato nel browser con la regola di clash attivata: Health Score 70, 36 interferenze tra elementi in cima all’elenco delle correzioni, e gli elementi coinvolti evidenziati nella vista 3D', cap: 'Il modello di esempio con la regola di clash attivata: 36 sovrapposizioni tra bounding box, e il punteggio scende da 77 a 70. È un primo filtro all’interno di un modello, non la clash detection che vende Solibri.' },
+        { alt: 'Modello IFC verificato nel browser con la regola di clash attivata: Health Score 72, 36 interferenze tra elementi in cima all’elenco delle correzioni, e gli elementi coinvolti evidenziati nella vista 3D', cap: 'Il modello di esempio con la regola di clash attivata: 36 sovrapposizioni tra bounding box, e il punteggio scende da 79 a 72. È un primo filtro all’interno di un modello, non la clash detection che vende Solibri.' },
         { alt: 'Verifica IDS nel browser: una specifica IDS che richiede una resistenza al fuoco sui muri, non rispettata dai 57 muri del modello IFC mostrato in 3D', cap: 'Un file IDS 1.0 verificato sul modello, gratis e senza account: a 57 muri manca la resistenza al fuoco richiesta dalla specifica.' },
       ],
       sections: [

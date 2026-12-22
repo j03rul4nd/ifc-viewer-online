@@ -8,7 +8,7 @@ import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'rea
 import { RefreshCw, Box, FileText, Ruler, Image, FileArchive, File as FileIcon, Sheet, X, ExternalLink, Download, ChevronLeft, ChevronRight, ScanLine, MapPin, Mountain, Boxes, Globe, type LucideIcon } from 'lucide-react'
 import { Dialog, Primary, Quiet } from '../ui'
 import { useTx, wsLocale, type Tx } from '../i18n'
-import { member } from './team/sample'
+import { personOf } from '../work/roster'
 import { fmtBytes, type CdeFile, type FileType } from '../../../lib/workspace/cde/model'
 import type { CdeStore } from '../../../lib/workspace/cde/store'
 import { COVER_VERSION, makeCover, openWith, pdfPage, sheetRows, zipList, ifcFacts, geoCover, serviceCover, renderCover, type Cover, type IfcFactsCover } from '../../../lib/workspace/cde/preview'
@@ -302,9 +302,9 @@ export function QuickLook({ store, f, onClose, onOpen, onDownload, onUnzip }: {
       </>}>
       <div className="space-y-3" data-testid="cde-quicklook">
         <p className="text-[12px] text-[var(--text-faint)] break-all">
-          {f.service ? `${f.service.kind.toUpperCase()} · ${f.service.url}` : fmtBytes(f.size, wsLocale())} · {tx('Added by {{name}} on {{date}}', { name: member(f.addedBy)?.name ?? f.addedBy, date: new Date(f.added).toLocaleDateString(wsLocale()) })}
+          {f.service ? `${f.service.kind.toUpperCase()} · ${f.service.url}` : fmtBytes(f.size, wsLocale())} · {tx('Added by {{name}} on {{date}}', { name: personOf(f.addedBy).name, date: new Date(f.added).toLocaleDateString(wsLocale()) })}
         </p>
-        {a && <p className="text-[12.5px] rounded-[8px] bg-[var(--surface-2)] px-3 py-2">{tx('Assigned to {{name}}', { name: member(a.to)?.name ?? a.to })}{a.comment && <span className="block italic text-[var(--text-dim)]">“{a.comment}”</span>}</p>}
+        {a && <p className="text-[12.5px] rounded-[8px] bg-[var(--surface-2)] px-3 py-2">{tx('Assigned to {{name}}', { name: personOf(a.to).name })}{a.comment && <span className="block italic text-[var(--text-dim)]">“{a.comment}”</span>}</p>}
         <div className="min-h-[200px] grid place-items-center rounded-[10px] border border-[var(--border-subtle)] bg-[var(--surface-2)] overflow-hidden">
           {!big ? <span className="text-[12.5px] text-[var(--text-faint)] animate-pulse">{tx('Preparing preview…')}</span>
             : big.kind === 'empty' ? <span className="text-[12.5px] text-[var(--text-faint)] p-6 text-center">{tx('This sample file has no contents on this device.')}</span>
@@ -366,9 +366,9 @@ function GeoFactsList({ facts }: { facts: GeoFacts }) {
       {facts.features != null && <><dt className="text-[var(--text-faint)]">{tx('Features')}</dt><dd className="tabular-nums">{nf(facts.features)}{facts.estimate ? ` (${tx('estimated')})` : ''}</dd></>}
       {facts.pixels && <><dt className="text-[var(--text-faint)]">{tx('Pixels')}</dt><dd className="tabular-nums">{nf(facts.pixels[0])} × {nf(facts.pixels[1])}</dd></>}
       {facts.crs && <><dt className="text-[var(--text-faint)]">{tx('Coordinate system')}</dt><dd>{facts.crs}</dd></>}
-      {facts.extent && <><dt className="text-[var(--text-faint)]">{tx('Extent')}</dt><dd className="tabular-nums text-[11.5px]">{extentText(facts.extent)}</dd></>}
+      {facts.extent && <><dt className="text-[var(--text-faint)]">{tx('Extent')}</dt><dd className="tabular-nums text-[12px]">{extentText(facts.extent)}</dd></>}
       {facts.extent && (facts.extent[2] || facts.extent[5]) ? <><dt className="text-[var(--text-faint)]">{tx('Height range')}</dt><dd className="tabular-nums">{nf(facts.extent[2], 1)} → {nf(facts.extent[5], 1)}</dd></> : null}
-      {facts.layers?.length ? <><dt className="text-[var(--text-faint)]">{tx('Layers')}</dt><dd className="text-[11.5px]">{facts.layers.join(', ')}</dd></> : null}
+      {facts.layers?.length ? <><dt className="text-[var(--text-faint)]">{tx('Layers')}</dt><dd className="text-[12px]">{facts.layers.join(', ')}</dd></> : null}
     </dl>
   )
 }
@@ -378,7 +378,7 @@ function SheetTable({ rows, sheet, full }: { rows: string[][]; sheet?: string; f
   if (!rows.length) return <span className="text-[12.5px] text-[var(--text-faint)] p-6">{tx('This sheet is empty.')}</span>
   return (
     <div className={`w-full overflow-auto ${full ? 'h-full' : 'max-h-[50dvh]'}`}>
-      {sheet && <p className="px-3 pt-2 text-[11.5px] text-[var(--text-faint)]">{tx('Sheet: {{name}}', { name: sheet })}</p>}
+      {sheet && <p className="px-3 pt-2 text-[12px] text-[var(--text-faint)]">{tx('Sheet: {{name}}', { name: sheet })}</p>}
       <table className="text-[12px] border-collapse min-w-full">
         <tbody>
           {rows.map((r, i) => (

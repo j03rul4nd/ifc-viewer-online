@@ -95,3 +95,8 @@ scripts/ski/.cache/
 
 # Wukang Mansion IFC for scripts/seo/plan-captures (15 MB, kept out of git)
 public/models/wukang/
+.wrangler/
+
+# written by cf-pages/prepare.mjs
+cf-pages/lib/media-sizes.json
+scripts/og/foldable-raw/*-??.jpg

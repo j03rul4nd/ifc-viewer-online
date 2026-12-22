@@ -17,8 +17,8 @@ import { MORE_FAQ, HOME_COPY, PRIMARY_FEATURES, homeLang, DELIVERY_LINE } from '
 import { LocaleSuggestion } from './LocaleSuggestion'
 import { LandingMobileMenu } from './landing/LandingMobileMenu'
 import { HeroFigure, CompareSection } from './landing/HomeShowcase'
-import { ProofSection, FounderListSection, HowSection, JobsSection, TrustSection, WorkspaceSection, PaidSection, MoreSection } from './landing/HomeStory'
-import { ShowSection } from './landing/HomeFilm'
+import { ProofSection, CitySection, FounderListSection, HowSection, JobsSection, TrustSection, WorkspaceSection, PaidSection, MoreSection } from './landing/HomeStory'
+import { FilmSection, ShowSection } from './landing/HomeFilm'
 import { STORY, STORY_ORDER } from './landing/home-story'
 import { observeSections, SECTION_ATTR } from './landing/section-views'
 import { HomeGuideSection, HomeLanguages } from './landing/HomeGuide'
@@ -374,6 +374,14 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
 
         <ProofSection lang={langShort} onOpenUpload={onOpenUpload} />
 
+        <CitySection
+          lang={langShort}
+          links={{
+            lujiazui: `${blogBase}ifc-coordinates-georeferencing/`,
+            wukang: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
+          }}
+        />
+
         <ShowSection lang={langShort} />
 
         <HowSection lang={langShort} />
@@ -386,6 +394,8 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             sdk: '/sdk/',
           }}
         />
+
+        <FilmSection lang={langShort} />
 
         <TrustSection lang={langShort} githubUrl={GITHUB_URL} onNavigateToPrivacy={onNavigateToPrivacy} />
 

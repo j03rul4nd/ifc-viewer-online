@@ -90,6 +90,7 @@ const ADMIN_USER_IDS = new Set(['user_3LmQIZhfjNlCn5seaan6KVrLAnX', 'user_3GP6gq
 const LazyAuthPage = React.lazy(() => import('./components/account/AuthPage'))
 // "Request a feature" (signed-in users) and its founder read-back. Clerk-free.
 const LazyFeatureRequestModal = React.lazy(() => import('./components/account/FeatureRequestModal'))
+const SmartSearch = React.lazy(() => import('./components/search/SmartSearch'))
 const LazyFeedbackAdminView = React.lazy(() => import('./components/dashboard/FeedbackAdminView'))
 const LazyCallBookingView = React.lazy(() => import('./components/account/CallBookingView'))
 const LazyRequestUpdates = React.lazy(() => import('./components/account/RequestUpdates'))
@@ -267,6 +268,8 @@ import { PRESET_VIEW } from './lib/camera-framing'
 import { useEditorHistory } from './hooks/useEditorHistory'
 import { useValidationRunner } from './hooks/useValidationRunner'
 import { useElementFocus } from './hooks/useElementFocus'
+import { useSearchActions } from './hooks/useSearchActions'
+import { useSearchStore } from './stores/searchStore'
 import { usePersistedPreferences } from './hooks/usePersistedPreferences'
 import { isShortTouch, useFoldWhenShort } from './hooks/useShortTouch'
 import { useValidationStore } from './stores/validationStore'
@@ -316,7 +319,7 @@ import type { GeoPlacement } from './lib/geo/geo-types'
 import { useTwinDeviceStore, setTwinPersistence } from './stores/twinDeviceStore'
 import { bootedScene, sceneBootFailure } from './lib/scene-doc/scene-boot'
 import { TwinLabels } from './components/TwinLabels'
-import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset } from './types'
+import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset, BcfViewpoint } from './types'
 import * as Icons from './components/Icons'
 import { useSeo } from './seo'
 import i18n from './i18n/config'
@@ -1737,6 +1740,7 @@ export default function App() {
   // Validation lifecycle
   const validation = useValidationRunner()
 
+  const searchAllowedRef = useRef(false)
   // ── Global keyboard shortcuts ─────────────────────────────────────────────
   // Ctrl+Shift+V — validate | ? — shortcut help
   useEffect(() => {
@@ -1752,6 +1756,13 @@ export default function App() {
         if (!validation.isRunning && validation.canRun) {
           void validation.runAll(undefined, true)
         }
+      }
+
+      // Also from inside a field: it is how you leave one for something else.
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && searchAllowedRef.current) {
+        e.preventDefault()
+        const s = useSearchStore.getState()
+        s.setOpen(!s.open)
       }
 
       if (e.key === '?' && !inInput && !mod) {
@@ -4319,6 +4330,21 @@ export default function App() {
         case 'ifcviewer:get-camera':
           void respond(() => viewerApiRef.current?.getCameraViewpoint() ?? null)
           break
+        // A BCF viewpoint in and out, in the file's real coordinates: for a
+        // host page that keeps the issues (the workspace does).
+        case 'ifcviewer:get-viewpoint':
+          void respond(async () => {
+            const v = viewerRef.current
+            return v && modelRegistry.size() > 0 ? (await import('./lib/embed-viewpoint')).takeViewpoint(v) : null
+          })
+          break
+        case 'ifcviewer:set-viewpoint':
+          void respond(async () => {
+            const v = viewerRef.current, api = viewerApiRef.current, vp = msg.viewpoint as BcfViewpoint | undefined
+            if (!v || !api || !vp || typeof vp !== 'object') throw new Error('No viewpoint')
+            return (await import('./lib/embed-viewpoint')).showViewpoint(v, api, vp)
+          })
+          break
         case 'ifcviewer:look-at': {
           void respond(() => {
             const p = asVec3(msg.position)
@@ -5092,6 +5118,7 @@ export default function App() {
             look:      wanted.look,
             lookTo:    wanted.lookTo,
             subsurface: wanted.subsurface,
+            basemap:   wanted.basemap,
           }, {
             // Two different failures wearing one message cost a debugging
             // session: the build flag being off, and the panel simply not
@@ -5145,6 +5172,42 @@ export default function App() {
   const studioViewerOwner = useRef({})
   // The compact toolbar (`embed`) carries no capture menu, so it owns nothing.
   const toolbarIsFull = effectiveChrome.showToolbar && effectiveChrome.toolbarVariant === 'full'
+  // ── Search box (Ctrl/Cmd+K, components/search) ────────────────────────────
+  // The whole app only: an embed shows what its host chose to show.
+  const searchAllowed = route === 'viewer' && toolbarIsFull && !clientMode && tourMode !== 'playing'
+  searchAllowedRef.current = searchAllowed
+  const searchOpen = useSearchStore((s) => s.open)
+  // `?find=`: the box opens with the text typed, once there is a model to ask
+  // about. It waits for the person: a link must not hide, fix or move anything.
+  const findRef = useRef(new URLSearchParams(window.location.search).get('find'))
+  useEffect(() => {
+    if (!findRef.current || !searchAllowed || !sceneModels.length) return
+    useSearchStore.getState().setOpen(true, findRef.current)
+    findRef.current = null
+  }, [searchAllowed, sceneModels.length])
+  const runSearchAction = useSearchActions({
+    selected,
+    openUpload: openUploadModal,
+    openDemos: openDemoGallery,
+    openAddData: () => openAddData('search'),
+    openExport: () => setShowExportModal(true),
+    openEmbed: () => setShowEmbedModal(true),
+    openShareScene: () => setShowSceneModal(true),
+    openIds: () => setShowIdsModal(true),
+    openCompare: () => setShowCompareModal(true),
+    openHelp: () => setShowHelp(true),
+    openSketch: () => { window.open('/sketch/', '_blank', 'noopener') },
+    validate: () => { if (!validation.isRunning && validation.canRun) void validation.runAll(undefined, true) },
+    resetCamera: () => viewerRef.current?.resetCamera(),
+    cameraPreset: (p) => { viewerApiRef.current?.setCameraPreset(p) },
+    showAll: () => { handleRestoreVisibility(); setHidden(new Set(DEFAULT_HIDDEN_TYPES)) },
+    unhideClasses: (classes) => setHidden((h) => (classes.some((c) => h.has(c)) ? new Set([...h].filter((c) => !classes.includes(c))) : h)),
+    isolate: handleIsolateFindingElements,
+    goToElement: (expressId, modelId) => handleJumpToElement(expressId, modelId),
+    openIfcUrl: (url) => { void loadUrls([{ url, fileName: decodeURIComponent(new URL(url).pathname.split('/').pop() || 'model.ifc') }], { origin: 'url' }) },
+    site: (cmd) => dispatchPanelCommand('sdk:site', cmd, { unavailable: 'Map unavailable' }),
+    solar: (cmd) => dispatchPanelCommand('sdk:solar', cmd, { unavailable: 'Sun study unavailable' }),
+  })
   const studioStandalone = clipStudioOpen && !toolbarIsFull && tourMode !== 'playing'
   useEffect(() => {
     if (!studioStandalone) return
@@ -5712,6 +5775,7 @@ export default function App() {
                       onOpenIds={() => setShowIdsModal(true)}
                       onOpenCompare={() => setShowCompareModal(true)}
                       onOpenHelp={() => setShowHelp(true)}
+                      onOpenSearch={() => useSearchStore.getState().setOpen(true)}
                       variant={effectiveChrome.toolbarVariant}
                       tools={effectiveChrome.toolbarTools}
                     />
@@ -6303,6 +6367,11 @@ export default function App() {
       )}
 
       {/* ── Keyboard help modal ── */}
+      {searchOpen && searchAllowed && (
+        <React.Suspense fallback={null}>
+          <SmartSearch selected={selected} run={runSearchAction} />
+        </React.Suspense>
+      )}
       <KeyboardHelpModal open={showHelp} onClose={() => setShowHelp(false)} />
       <ExternalDataPrompt />
 

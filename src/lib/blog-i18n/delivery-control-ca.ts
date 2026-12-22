@@ -155,8 +155,8 @@ const T: DeliveryControlText = {
       { title: 'Llegeix les especificacions que fallen', body: 'Si una falla en tots els models, reescriu-la abans que ningú més la vegi.' },
     ],
     shotIds: {
-      alt: 'Resultats del control de lliurament amb l’IDS d’exemple: especificacions que fallen llistades per model amb el nombre d’elements',
-      caption: 'L’IDS d’exemple executat sobre els models de demostració. Una especificació que falla a tot arreu és un problema de redacció, no de modelatge.',
+      alt: 'Control de lliurament amb l’IDS d’exemple: quatre models, quantes de les cinc especificacions compleix cadascun i el resultat',
+      caption: 'L’IDS d’exemple executat sobre els models de demostració. Només compten com a complertes les especificacions que han trobat alguna cosa per revisar: un model sense lloses no compleix la de lloses, però tampoc la incompleix.',
     },
     try2: 'Quan passi amb els teus models, envia’l amb l’enllaç de control de lliuraments. Els subcontractistes executen exactament la mateixa comprovació abans de lliurar, de manera que la primera vegada que veus el seu model l’IDS ja s’ha complert o ja es coneixen les mancances.',
     growH: 'Fer créixer l’IDS al llarg del projecte',

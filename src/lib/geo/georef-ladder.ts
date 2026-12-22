@@ -62,6 +62,8 @@ export interface GeorefSource {
   trueNorth: { x: number; y: number } | null
   /** The geometry sits more than 100 km from the file origin (map coordinates). */
   farCoordinates?: boolean
+  /** An old export of ours: the site coordinates may be the model centre's (site-convention). */
+  siteMayBeCentre?: boolean
 }
 
 // ── Gates ───────────────────────────────────────────────────────────────────────
@@ -90,7 +92,7 @@ export function runGeorefLadder(src: GeorefSource): GeorefExtraction {
     return classifyConversion(conversion, src.mapConversion ? 1 : 2, base, far)
   }
   if (src.site && (src.site.refLatitude || src.site.refLongitude)) {
-    const site = classifySite(src.site, src.trueNorth, base)
+    const site = classifySite(src.site, src.trueNorth, base, src.siteMayBeCentre)
     if (site.status !== 'none' || !far) return site
   }
   if (far) return geometryGrid(base)
@@ -199,12 +201,14 @@ function classifySite(
   site: SiteSource,
   trueNorth: { x: number; y: number } | null,
   base: GeorefExtraction,
+  siteIsCentre = false,
 ): GeorefExtraction {
   const lat = compoundAngleToDegrees(site.refLatitude)
   const lon = compoundAngleToDegrees(site.refLongitude)
   const out: GeorefExtraction = {
     ...base,
     rung: 3,
+    ...(siteIsCentre ? { siteIsCentre } : {}),
     raw: {
       refLatitude: site.refLatitude?.join(',') ?? null,
       refLongitude: site.refLongitude?.join(',') ?? null,

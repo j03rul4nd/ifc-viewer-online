@@ -16,6 +16,7 @@ export interface SceneDemo {
 }
 
 export const SCENE_DEMOS: SceneDemo[] = [
+  { id: 'aachen-campus', scene: '/scenes/aachen-campus.scene.json', key: 'aachen', models: 3, live: 0 },
   { id: 'barcelona-placa-catalunya', scene: '/scenes/barcelona-placa-catalunya.scene.json', key: 'barcelona', models: 8, live: 6 },
   { id: 'helsinki-rautatientori', scene: '/scenes/helsinki-rautatientori.scene.json', key: 'helsinki', models: 3, live: 3 },
   { id: 'tokyo-tochomae', scene: '/scenes/tokyo-tochomae.scene.json', key: 'tochomae', models: 1, live: 4 },

@@ -30,7 +30,7 @@ export const copy: LangCopy = {
       note: 'Vista prèvia: el pla Reception està dissenyat i es mostra aquí amb dades d\'exemple. Encara no està a la venda i no es desa res. Comprovar un model és gratuït i funciona avui.',
       hero: {
         alt: 'Resum de Reception d\'un projecte residencial amb dades d\'exemple: accions d\'avui, hores i euros estalviats estimats i proveïdors per fita',
-        cap: 'L\'obra d\'un cop d\'ull, amb dades d\'exemple: què revisar avui, l\'estalvi estimat amb els seus supòsits i cada proveïdor per fita. Interfície en castellà.',
+        cap: 'L\'obra d\'un cop d\'ull, amb dades d\'exemple: què revisar avui, l\'estalvi estimat amb els seus supòsits i cada proveïdor per fita.',
       },
       sections: [
         {
@@ -44,7 +44,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Com funciona', h2: 'Dels teus requisits a l\'informe per al client',
-          sub: 'Totes les captures són el disseny de Reception amb dades d\'exemple (projecte «Mirador del Turia», deu proveïdors). La interfície és en castellà.',
+          sub: 'Totes les captures són el disseny de Reception amb dades d\'exemple (projecte «Mirador del Turia», deu proveïdors).',
           steps: [
             { h: 'Publica els teus requisits com a enllaç', p: 'Regles, IDS i puntuació mínima per estat ISO 19650. Els subcontractistes reben la versió aprovada; un enllaç antic continua funcionant.', alt: 'Biblioteca de regles amb un canvi de versió, el seu efecte sobre el mateix model i un botó per crear l\'enllaç per als subcontractistes', cap: 'Què canvia entre versions de regles i l\'enllaç que va als subcontractistes.' },
             { h: 'Els subcontractistes comproven de franc abans d\'enviar', p: 'Sense compte. Veuen la puntuació, què falla, els elements afectats i la [guia de correcció](fix) de cada regla, de manera que la majoria d\'errors es corregeixen abans d\'arribar-te.', alt: 'Pàgina de proveïdor sense compte amb una puntuació de 84, un nom de fitxer incorrecte i la llista del que cal corregir', cap: 'La pàgina que veu un subcontractista: què compleix, què falla i com canviar el nom del fitxer.' },
@@ -115,7 +115,7 @@ export const copy: LangCopy = {
       note: 'Vista prèvia: el pla Project està dissenyat i es mostra aquí amb dades d\'exemple. Encara no està a la venda i no es desa res. Comprovar un model amb el teu IDS és gratuït i funciona avui.',
       hero: {
         alt: 'Panell de Project amb dades d\'exemple: Health Score per projecte i la seva tendència, incidències obertes per persona i terminis en risc',
-        cap: 'El panell de l\'equip, amb dades d\'exemple: salut de cada projecte, càrrega per persona i terminis en risc. Interfície en castellà.',
+        cap: 'El panell de l\'equip, amb dades d\'exemple: salut de cada projecte, càrrega per persona i terminis en risc.',
       },
       sections: [
         {
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Com funciona', h2: 'De les regles d\'empresa a un model publicat',
-          sub: 'Totes les captures són el disseny de Project amb dades d\'exemple. La interfície és en castellà.',
+          sub: 'Totes les captures són el disseny de Project amb dades d\'exemple.',
           steps: [
             { h: 'Escriu les regles una vegada, com a frases', p: 'Classe, condició, requisit i gravetat, inclosa la geometria (espai lliure davant de portes, alçada lliure) i les relacions (porta en un mur). Cada regla és IDS 1.0.', alt: 'Editor de regles amb regles de geometria i de relació, resultats sobre el model d\'exemple i una incidència creada amb la seva correcció', cap: 'Regles de geometria i de relació comprovades en un model d\'exemple.' },
             { h: 'Gestiona-les com a empresa', p: 'Una biblioteca compartida amb versions, autor, revisió i aprovació (l\'autor no aprova la seva pròpia regla), comentaris i exportació a IDS.', alt: 'Biblioteca de regles d\'empresa amb una versió en revisió, els canvis de v2 a v3 i comentaris', cap: 'Un conjunt de regles en revisió: què ha canviat, qui l\'aprova i l\'historial.' },

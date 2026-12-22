@@ -8,14 +8,14 @@ import { validateBytes } from '../../fix/validate-bytes'
 import { runIds } from '../../ids/ids-runner'
 import { sha256Hex } from '../../certify/canonical'
 import { withRetry } from '../../delivery/run-check'
-import { checkKey, storable, type CheckedFile, type ProjectCheck, type StoredIssue } from './model'
+import { checkKey, fromSpecs, storable, type CheckedFile, type ProjectCheck, type StoredIssue } from './model'
 
 export type Phase = 'read' | 'rules' | 'ids'
 
 /** Not an IFC at all: said before an engine spends a minute on it. */
 export class NotIfcError extends Error {}
 
-export interface CheckResult { file: CheckedFile; issues: StoredIssue[] }
+export interface CheckResult { file: CheckedFile; issues: StoredIssue[]; requirements?: StoredIssue[] }
 
 export async function hashFile(file: File): Promise<{ bytes: Uint8Array; sha256: string }> {
   const bytes = new Uint8Array(await file.arrayBuffer())
@@ -38,13 +38,18 @@ export async function checkFile(
     score: Math.round(v.qualityScore ?? 0), total: v.stats.total, errors: v.stats.errors, warnings: v.stats.warnings, byRule: v.stats.byRule,
     checkKey: checkKey(check),
   }
+  let requirements: StoredIssue[] | undefined
   if (check.kind === 'ids') {
     onPhase?.('ids', 0)
     const { result } = await withRetry(signal, () => runIds(check.xml, file.bytes, { signal, onProgress: (n) => onPhase?.('ids', n) }))
+    const failed = result.specs.filter((s) => s.status === 'fail').slice(0, 50)
+    // The names come with the whole IFC schema: loaded here, not with the screens.
+    const { ifcClassNameFromUpper } = await import('../../ifc-type-names')
+    requirements = fromSpecs(failed, ifcClassNameFromUpper)
     out.ids = {
       passed: result.passedSpecs, failed: result.failedSpecs, total: result.totalSpecs,
-      failing: result.specs.filter((s) => s.status === 'fail').map((s) => ({ name: s.name, failed: s.failedCount })).slice(0, 50),
+      failing: failed.map((s) => ({ name: s.name, failed: s.failedCount })),
     }
   }
-  return { file: out, issues: storable(v.issues) }
+  return { file: out, issues: storable(v.issues), ...(requirements?.length ? { requirements } : {}) }
 }

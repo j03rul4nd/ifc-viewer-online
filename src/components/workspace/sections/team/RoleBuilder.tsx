@@ -62,7 +62,7 @@ export function accessText(tt: TeamTx): AccessText {
 export function SeatBadge({ grants, tt, owner }: { grants: Grants; tt: TeamTx; owner?: boolean }) {
   const paid = owner || takesSeat(grants)
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-[1px] text-[11.5px] whitespace-nowrap ${paid ? 'border-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-[1px] text-[12px] whitespace-nowrap ${paid ? 'border-[var(--accent)] text-[var(--accent-text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
       {paid ? tt('Paid seat') : tt('Free seat')}
     </span>
   )
@@ -118,7 +118,7 @@ export function Matrix({ grants, onChange, text }: { grants: Grants; onChange: (
             <tr key={a} className="border-b last:border-b-0 border-[var(--border)]">
               <th scope="row" className="pl-3 pr-1 sm:px-3 py-2 font-normal text-left">
                 <span className="block font-medium">{text.area[a]}</span>
-                <span className="block text-[11.5px] text-[var(--text-dim)]">{text.areaHint[a]}</span>
+                <span className="block text-[12px] text-[var(--text-dim)]">{text.areaHint[a]}</span>
               </th>
               {LEVELS.map((l) => (
                 <td key={l} className="px-1 sm:px-2 py-2.5 text-center">

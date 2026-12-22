@@ -37,7 +37,7 @@ export default function ClientView({ link, onClose }: { link: ClientLink; onClos
       <div data-pro="client-view" className="rounded-[10px] border border-[var(--border)] overflow-hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border)] bg-[var(--surface-2)]">
           {brand.logo ? <img src={brand.logo} alt="" className="h-7 max-w-[140px] object-contain" /> : <span className="text-[13px] font-semibold">{brand.studio}</span>}
-          <span className="text-[11.5px] text-[var(--text-dim)] text-right">{state === 'active' && link.expires ? p('Available until {{date}}', { date: link.expires }) : ''}</span>
+          <span className="text-[12px] text-[var(--text-dim)] text-right">{state === 'active' && link.expires ? p('Available until {{date}}', { date: link.expires }) : ''}</span>
         </div>
 
         {state !== 'active' ? (
@@ -51,7 +51,7 @@ export default function ClientView({ link, onClose }: { link: ClientLink; onClos
             <p className="text-[13px] text-[var(--text-dim)] mt-1 mb-4">{p('Enter the password they sent you.')}</p>
             <input type="password" aria-label={p('Password')} className={inputClass} value={secret} onChange={(e) => setSecret(e.target.value)} />
             <Primary type="submit" className="mt-3 w-full">{p('Open')}</Primary>
-            <p className="mt-3 text-[11.5px] text-[var(--text-faint)]">{p('Preview: any 8 characters open it.')}</p>
+            <p className="mt-3 text-[12px] text-[var(--text-faint)]">{p('Preview: any 8 characters open it.')}</p>
           </form>
         ) : (
           <div className="grid lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -60,7 +60,7 @@ export default function ClientView({ link, onClose }: { link: ClientLink; onClos
               <p className="text-[12px] text-[var(--text-dim)]">{p('Version {{version}} · checked against {{profile}}', { version, profile: 'ISO 19650 basics' })}</p>
               <div className="mt-3 aspect-[16/9] rounded-[8px] bg-[var(--surface-2)] border border-[var(--border)] p-2"><ModelPlaceholder /></div>
               <div className="mt-3 flex items-end gap-4">
-                <div><p className="text-[11.5px] text-[var(--text-dim)]">{p('Score')}</p><p className="text-[30px] font-semibold tabular-nums leading-none" style={{ color: scoreColor(SAMPLE_DIFF.scoreTo) }}>{SAMPLE_DIFF.scoreTo}</p></div>
+                <div><p className="text-[12px] text-[var(--text-dim)]">{p('Score')}</p><p className="text-[30px] font-semibold tabular-nums leading-none" style={{ color: scoreColor(SAMPLE_DIFF.scoreTo) }}>{SAMPLE_DIFF.scoreTo}</p></div>
                 <p className="text-[12.5px] text-[var(--text-dim)] pb-1">{p('{{up}} points better than the previous delivery', { up: SAMPLE_DIFF.scoreTo - SAMPLE_DIFF.scoreFrom })}</p>
               </div>
               <ul className="mt-3 grid gap-1 text-[12.5px]">
@@ -74,7 +74,7 @@ export default function ClientView({ link, onClose }: { link: ClientLink; onClos
                 {comments.map((c, i) => (
                   <li key={i} className="text-[12.5px]">
                     <p><span className="font-medium">{c.who}</span> <span className="text-[var(--text-faint)]">· {c.role} · {c.at}</span></p>
-                    {c.element && <p className="font-mono text-[11px] text-[var(--text-dim)]">{c.element}</p>}
+                    {c.element && <p className="font-mono text-[12px] text-[var(--text-dim)]">{c.element}</p>}
                     <p className="mt-0.5">{c.body}</p>
                   </li>
                 ))}
@@ -83,7 +83,7 @@ export default function ClientView({ link, onClose }: { link: ClientLink; onClos
                 <input aria-label={p('Write a comment')} placeholder={p('Write a comment')} className={inputClass} value={draft} onChange={(e) => setDraft(e.target.value)} />
                 <Primary type="submit" disabled={!draft.trim()}>{p('Send')}</Primary>
               </form>
-              <p className="mt-2 text-[11px] text-[var(--text-faint)]">{p('No account needed. Your client pays nothing.')}</p>
+              <p className="mt-2 text-[12px] text-[var(--text-faint)]">{p('No account needed. Your client pays nothing.')}</p>
             </div>
           </div>
         )}

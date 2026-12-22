@@ -104,7 +104,8 @@
     "allOff": "Hide all",
     "isolate": "Show only {{name}}",
     "makeActive": "Draw on {{name}}",
-    "more": "{{count}} more: search to narrow the list."
+    "more": "{{count}} more: search to narrow the list.",
+    "markup": "Markup"
   },
   "export": {
     "title": "Export",
@@ -228,5 +229,14 @@
   "status": {
     "layer": "Active layer: new lines go here",
     "notSaved": "Not saved in this browser"
+  },
+  "kinds": {
+    "plan": "Plan",
+    "section": "Section",
+    "scan": "Scan",
+    "pdf": "PDF",
+    "dxf": "DXF",
+    "diff": "Compare",
+    "blank": "Blank"
   }
 }

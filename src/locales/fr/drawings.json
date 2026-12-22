@@ -104,7 +104,8 @@
     "allOff": "Tout masquer",
     "isolate": "Afficher seulement {{name}}",
     "makeActive": "Dessiner sur {{name}}",
-    "more": "{{count}} de plus : cherchez pour réduire la liste."
+    "more": "{{count}} de plus : cherchez pour réduire la liste.",
+    "markup": "Annotations"
   },
   "export": {
     "title": "Exporter",
@@ -228,5 +229,14 @@
   "status": {
     "layer": "Calque actif : les nouvelles lignes vont ici",
     "notSaved": "Non enregistré dans ce navigateur"
+  },
+  "kinds": {
+    "plan": "Plan",
+    "section": "Coupe",
+    "scan": "Scan",
+    "pdf": "PDF",
+    "dxf": "DXF",
+    "diff": "Compar.",
+    "blank": "Vierge"
   }
 }
