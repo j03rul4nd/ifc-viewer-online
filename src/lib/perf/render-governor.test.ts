@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ACTIVE_MS, FrameGate, GestureScale, HEARTBEAT_MS, LONG_HEARTBEAT_MS, LONG_IDLE_MS, LONG_MOVE_MS, ResolutionGovernor, WINDOW_FRAMES,
+  ACTIVE_MS, fewerPixelsCanHelp, FrameGate, GestureScale, HEARTBEAT_MS, LONG_HEARTBEAT_MS, LONG_IDLE_MS, LONG_MOVE_MS, ResolutionGovernor, WINDOW_FRAMES,
 } from './render-governor'
 
 /** Draws in [from, to) at 60 ticks a second. */
@@ -92,6 +92,15 @@ describe('ResolutionGovernor', () => {
     const h = new ResolutionGovernor(0.5)
     for (let i = 0; i < 100; i++) h.frame(i * 900, 900)
     expect(h.scale).toBe(1)
+  })
+})
+
+describe('fewerPixelsCanHelp', () => {
+  it('leaves an ordinary 1x screen alone, not a dense, huge or ambient-occluded one', () => {
+    expect(fewerPixelsCanHelp(1920 * 1080, 1, false)).toBe(false)
+    expect(fewerPixelsCanHelp(1440 * 900 * 4, 2, false)).toBe(true)
+    expect(fewerPixelsCanHelp(3840 * 2160, 1, false)).toBe(true)
+    expect(fewerPixelsCanHelp(1920 * 1080, 1, true)).toBe(true)
   })
 })
 

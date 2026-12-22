@@ -13,7 +13,7 @@ import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
 import { createTraveller, rayToGround } from './camera-travel'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
-import { FrameGate, GestureScale, ResolutionGovernor } from './perf/render-governor'
+import { fewerPixelsCanHelp, FrameGate, GestureScale, ResolutionGovernor } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
 import { ContextLossPolicy } from './perf/context-loss'
 import { rebuildModel } from './perf/model-rebuild'
@@ -1358,6 +1358,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // A 1x screen shows every missing pixel; a dense one hides half of them.
   let resolution = new ResolutionGovernor(baseDensity >= 1.5 ? 0.5 : 0.7)
   let gesture = new GestureScale(resolution)
+  /** Decided when a gesture starts (fewerPixelsCanHelp). */
+  let mayBlur = false
   let cameraMoving = false
   let lastMoveFrame = 0
   let effectsHeld = false
@@ -1433,6 +1435,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     }
     const seenCam = new THREE.Matrix4()
     const seenProj = new THREE.Matrix4()
+    const cssSize = new THREE.Vector2()
     // What a plain model scene holds. Anything else at the root (the map, water,
     // particles, splats, a scan arriving) may animate by itself: draw every tick.
     const still = (o: THREE.Object3D): boolean => !o.visible || (o as THREE.Light).isLight === true || o === grid.three
@@ -1450,7 +1453,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!frameGate.shouldRender(now, changed)) return
       if (moved && !shotSession) {
         // Judged by the camera, not by input events: walking and turntables count.
-        const scale = cameraMoving ? gesture.frame(now, now - lastMoveFrame) : gesture.start(now)
+        if (!cameraMoving) {
+          const size = wr.getSize(cssSize)
+          let effects = effectsHeld
+          try { effects ||= postproductionReady && renderer.postproduction.enabled } catch { /* not initialised */ }
+          mayBlur = fewerPixelsCanHelp(size.x * size.y * baseDensity ** 2, baseDensity, effects)
+        }
+        const scale = !mayBlur ? 1 : cameraMoving ? gesture.frame(now, now - lastMoveFrame) : gesture.start(now)
         holdEffects(scale < 1)
         setDensity(baseDensity * scale)
         cameraMoving = true

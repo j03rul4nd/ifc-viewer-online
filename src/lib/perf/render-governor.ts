@@ -146,6 +146,19 @@ export class ResolutionGovernor {
   }
 }
 
+/** A little over 1920 × 1080. */
+const SMALL_SCREEN_PIXELS = 2.5e6
+
+/**
+ * Whether drawing fewer pixels can pay for resizing the canvas. Not on an
+ * ordinary 1x screen: an integrated GPU fills 1080p in 2 to 6 ms, so slow frames
+ * there have another cause, and the resize was the longest stop of a drag.
+ * Ambient occlusion makes every pixel dear, whatever the screen.
+ */
+export function fewerPixelsCanHelp(pixels: number, density: number, effects: boolean): boolean {
+  return effects || density >= 1.5 || pixels > SMALL_SCREEN_PIXELS
+}
+
 /** A move this long (walking, a turntable) takes a new scale without waiting for its end. */
 export const LONG_MOVE_MS = 6_000
 

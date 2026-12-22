@@ -31,7 +31,8 @@ A slow frame is therefore not always a slow GPU: lowering the resolution must pr
 | Problem | Answer | Where |
 | --- | --- | --- |
 | The renderer drew every frame, even with nothing moving | Draw when the camera, the engine or the page changes something. A slow heartbeat catches changes nobody announced. Objects we do not know (map, scans, animations) keep drawing | `FrameGate`, `render-governor.ts` |
-| Fixed resolution | If frames are slow while moving, fewer pixels; full resolution again at rest. A step that wins less than 8 % is undone | `ResolutionGovernor` |
+| Fixed resolution | If frames are slow while moving, fewer pixels; full resolution again half a second after stopping. A step that wins less than 8 % is undone. An ordinary 1x screen (up to about 1080p, no ambient occlusion) keeps all its pixels: they are not what is slow there | `ResolutionGovernor`, `fewerPixelsCanHelp` |
+| Resizing the canvas stopped the page, 50 ms to 1.5 s with the map on | At most one resize per gesture, at its start. What a gesture teaches is for the next one, except after 6 s of movement. The map plans its names and tiles for the resolution at rest | `GestureScale`, `getRestPixelRatio` |
 | The engine sized its GPU budget from screen pixels: ~590 MB on an iPhone, ~415 MB on a 1080p PC | A budget per device (table below) | `engine-budget.ts` |
 | The engine polled its workers about every 100 ms for ever | Slowed down while nothing moves | `viewer.ts` |
 | After a lost WebGL context the engine built a second renderer, and its tiles had no data left to upload | One renderer; each model is built again in place from the engine's worker, with the same id, camera, hidden elements and colours. If that fails it loads from the cache. A second loss within 5 minutes asks for less memory and pixels, a third stops with a message | `context-loss.ts`, `model-rebuild.ts`, `viewer.ts` |
