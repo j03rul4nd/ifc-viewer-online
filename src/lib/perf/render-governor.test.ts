@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest'
+import {
+  ACTIVE_MS, FrameGate, HEARTBEAT_MS, LONG_HEARTBEAT_MS, LONG_IDLE_MS, ResolutionGovernor, WINDOW_FRAMES,
+} from './render-governor'
+
+/** Draws in [from, to) at 60 ticks a second. */
+function draws(gate: FrameGate, from: number, to: number, changed = false): number {
+  let n = 0
+  for (let t = from; t < to; t += 1000 / 60) if (gate.shouldRender(t, changed)) n++
+  return n
+}
+
+/** Feed `windows` full windows of a device that takes `cost(scale)` ms a frame. */
+function drive(g: ResolutionGovernor, cost: (scale: number) => number, windows: number, start = 0): number {
+  let t = start
+  for (let i = 0; i < windows * WINDOW_FRAMES; i++) { const dt = cost(g.scale); t += dt; g.frame(t, dt) }
+  return t
+}
+
+describe('FrameGate', () => {
+  it('draws every tick while something changes', () => {
+    expect(draws(new FrameGate(0), 0, 1000, true)).toBeGreaterThanOrEqual(60)
+  })
+  it('falls to the heartbeat when idle, then to the slow one', () => {
+    const g = new FrameGate(0)
+    draws(g, 0, ACTIVE_MS)
+    expect(draws(g, ACTIVE_MS, ACTIVE_MS + 2000)).toBeLessThanOrEqual(2000 / HEARTBEAT_MS + 1)
+    expect(draws(g, LONG_IDLE_MS + 2000, LONG_IDLE_MS + 12_000)).toBeLessThanOrEqual(10_000 / LONG_HEARTBEAT_MS + 1)
+  })
+  it('never waits longer than the slow heartbeat, so an unannounced change still shows', () => {
+    const g = new FrameGate(0)
+    let last = 0, worst = 0
+    for (let t = 0; t < 30_000; t += 1000 / 60) if (g.shouldRender(t, false)) { worst = Math.max(worst, t - last); last = t }
+    expect(worst).toBeLessThanOrEqual(LONG_HEARTBEAT_MS + 20)
+  })
+  it('draws on the very next tick after waking', () => {
+    const g = new FrameGate(0)
+    draws(g, 0, 20_000)
+    g.wake(20_001)
+    expect(g.shouldRender(20_002, false)).toBe(true)
+    expect(g.shouldRender(20_018, false)).toBe(true)
+  })
+})
+
+describe('ResolutionGovernor', () => {
+  it('leaves a fast device alone', () => {
+    const g = new ResolutionGovernor(0.5)
+    drive(g, () => 16.7, 50)
+    expect(g.scale).toBe(1)
+  })
+  it('trades pixels until a pixel-bound GPU is smooth, and keeps what it learnt', () => {
+    const g = new ResolutionGovernor(0.5)
+    const cost = (s: number) => Math.max(16.7, 45 * s * s)
+    drive(g, cost, 12)
+    expect(cost(g.scale)).toBeLessThanOrEqual(24)
+    const learnt = g.scale
+    g.pause()
+    expect(g.scale).toBe(learnt)
+  })
+  it('goes back to full resolution when the CPU is the limit', () => {
+    const g = new ResolutionGovernor(0.5)
+    drive(g, () => 50, 2)
+    expect(g.scale).toBe(1)
+  })
+  it('does not blur a browser capped at 30 fps', () => {
+    const g = new ResolutionGovernor(0.5)
+    let blurred = 0
+    let t = 0
+    for (let i = 0; i < 60 * 30; i++) { t += 33.3; g.frame(t, 33.3); if (g.scale < 1) blurred++ }
+    // Tries now and then, ever more rarely, and always comes back.
+    expect(blurred / (60 * 30)).toBeLessThan(0.05)
+  })
+  it('sharpens again once the scene gets lighter', () => {
+    const g = new ResolutionGovernor(0.5)
+    const t = drive(g, (s) => Math.max(16.7, 45 * s * s), 12)
+    expect(g.scale).toBeLessThan(1)
+    drive(g, () => 16.7, 400, t)
+    expect(g.scale).toBe(1)
+  })
+  it('settles instead of flickering between two steps', () => {
+    const g = new ResolutionGovernor(0.5)
+    const cost = (s: number) => Math.max(16.7, 45 * s * s)
+    let t = drive(g, cost, 12)
+    let changes = 0, prev = g.scale
+    for (let i = 0; i < 60 * 60; i++) { const dt = cost(g.scale); t += dt; g.frame(t, dt); if (g.scale !== prev) { changes++; prev = g.scale } }
+    expect(changes).toBeLessThanOrEqual(12)
+  })
+  it('never goes under the floor and ignores stalls', () => {
+    const g = new ResolutionGovernor(0.7)
+    drive(g, (s) => 200 * s * s, 40)
+    expect(g.scale).toBeGreaterThanOrEqual(0.7)
+    const h = new ResolutionGovernor(0.5)
+    for (let i = 0; i < 100; i++) h.frame(i * 900, 900)
+    expect(h.scale).toBe(1)
+  })
+})

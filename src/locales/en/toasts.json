@@ -55,6 +55,7 @@
   },
   "viewer": {
     "gpuLost": "The 3D view lost its graphics memory. Reload to get it back.",
+    "lightMode": "This page closed while opening a model, so it now runs in light mode. A computer gives the best detail.",
     "reload": "Reload"
   },
   "requirements": {

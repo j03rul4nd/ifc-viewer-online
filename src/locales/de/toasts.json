@@ -55,6 +55,7 @@
   },
   "viewer": {
     "gpuLost": "Die 3D-Ansicht hat ihren Grafikspeicher verloren. Neu laden, um sie wiederherzustellen.",
+    "lightMode": "Die Seite wurde beim Öffnen eines Modells geschlossen und läuft jetzt im reduzierten Modus. Am Computer sehen Sie mehr Details.",
     "reload": "Neu laden"
   },
   "requirements": {

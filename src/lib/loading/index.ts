@@ -35,6 +35,7 @@ import { registerLoadingController, type DuplicateMatch, type ImportOptions, typ
 import { inferBatchName } from './discipline'
 import { fingerprintBlob, meshIdentity } from './fingerprint'
 import { isHeavyConvert } from './device-profile'
+import { armLoadGuard, settleLoadGuard, startedAfterLoadCrash } from '../perf/load-crash-guard'
 import type {
   JobHandle, JobOrigin, LoadBatchView, LoadError, LoadEvent, LoadJobView, LoadSource, Priority, SourceKind, SubmitOptions,
 } from './types'
@@ -118,6 +119,7 @@ export interface LoadingSystemConfig {
 // ── Singleton state ───────────────────────────────────────────────────────────
 
 let manager: LoadManager | null = null
+let toldLightMode = false
 let pool: IfcConvertPool | null = null
 let viewerGetter: () => ViewerAPI | null = () => null
 let hooks: LoadingHooks | null = null
@@ -427,6 +429,13 @@ function startBridges(mgr: LoadManager): () => void {
         })
         break
       case 'started':
+        if (isModelJob(e.job)) {
+          armLoadGuard()
+          if (startedAfterLoadCrash() && !toldLightMode) {
+            toldLightMode = true
+            toast(i18n.t('toasts:viewer.lightMode'), 'info', { duration: 9000 })
+          }
+        }
         appBus.emit('load:started', eventBase(e.job))
         break
       case 'phase':
@@ -486,6 +495,7 @@ function startBridges(mgr: LoadManager): () => void {
         break
       }
       case 'idle':
+        settleLoadGuard()
         appBus.emit('load:idle', undefined)
         h?.onIdle?.()
         break
