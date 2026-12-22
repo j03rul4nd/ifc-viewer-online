@@ -7,7 +7,8 @@
 import * as THREE from 'three'
 import { registerCinematicLayer, type Fadeable } from '../cinematic/tracks'
 import type { Bounds, CameraPose } from '../cinematic/path'
-import { livingPointsFadeable } from '../cinematic/living-points'
+import { livingPointsFadeable, livingSizeBoostFor } from '../cinematic/living-points'
+import { SPARSE_REF_POINTS } from './sparse-points'
 import { getRealityLayers, onRealityLayersChange } from './import'
 import type { RealityLayer } from './reality-layer'
 
@@ -156,7 +157,7 @@ function sync(): void {
     const offs = [registerCinematicLayer('frustums', frustumsFadeable(layer))]
     if (layer.points) {
       const sb = layer.subjectBounds()
-      offs.push(registerCinematicLayer('points', livingPointsFadeable(layer.points.object, { scatter: layer.subject.radius * 0.3, yMin: sb.min.y, yMax: sb.max.y })))
+      offs.push(registerCinematicLayer('points', livingPointsFadeable(layer.points.object, { scatter: layer.subject.radius * 0.3, yMin: sb.min.y, yMax: sb.max.y, sizeBoost: livingSizeBoostFor(layer.points.count, SPARSE_REF_POINTS) })))
     }
     registered.set(layer, offs)
   }

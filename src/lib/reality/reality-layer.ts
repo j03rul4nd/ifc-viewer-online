@@ -2,7 +2,7 @@
 
 import * as THREE from 'three'
 import { FrustumSet, type FrustumSetOptions } from './frustum-set'
-import { SparsePoints } from './sparse-points'
+import { SparsePoints, densityPointScale } from './sparse-points'
 import { CAPTURE_COLORS, TrajectoryLine } from './trajectory-line'
 import { rotateVec } from './convert'
 import { subjectBox, type SubjectBox } from './subject'
@@ -101,7 +101,7 @@ export class RealityLayer {
     this.object.add(this.frustums.object)
     this.trajectory = centres.length >= 2 ? new TrajectoryLine(centres, { color: opts.trajectoryColor ?? CAPTURE_COLORS.a, width: 4 }) : null
     if (this.trajectory) this.object.add(this.trajectory.object)
-    this.points = capture.points && capture.points.positions.length > 0 ? new SparsePoints(capture.points, { size: this.subject.radius * POINT_SIZE_OF_RADIUS }) : null
+    this.points = capture.points && capture.points.positions.length > 0 ? new SparsePoints(capture.points, { size: this.subject.radius * POINT_SIZE_OF_RADIUS * densityPointScale(capture.points.positions.length / 3) }) : null
     if (this.points) this.object.add(this.points.object)
     if (opts.levelToCameras !== false) this.object.quaternion.copy(levellingQuaternion(capture))
     const imgs = opts.images
