@@ -11,25 +11,82 @@ import { livingPointsFadeable } from '../cinematic/living-points'
 import { getRealityLayers, onRealityLayersChange } from './import'
 import type { RealityLayer } from './reality-layer'
 
-/** Frustums of one capture: fade + one-by-one reveal along the capture order (≥ 1 shown). */
+/** Frustum outline colour in a clip: white, like the reference reels (black background). */
+export const CLIP_FRUSTUM_COLOR = 0xffffff
+/** Frustum edge width in a clip, output pixels (readable at 1080p, not a band). */
+export const CLIP_FRUSTUM_LINE_PX = 2.4
+/** Trajectory in a clip: a thin path line under the frustums. */
+export const CLIP_TRAJECTORY_PX = 1.6
+export const CLIP_TRAJECTORY_OPACITY = 0.6
+
+/** Most frustums drawn in a clip (each one readable, with its photo). */
+export const CLIP_MAX_FRUSTUMS = 36
+
+/**
+ * Size multiplier for the clip's frustum subset: depth ≈ 45 % of the gap
+ * between drawn neighbours, so they stand apart along the path instead of
+ * chaining into a band; within 0.5–1.6 × the base depth.
+ */
+export function clipFrustumScale(baseSize: number, spacing: number): number {
+  if (!(baseSize > 0) || !(spacing > 0)) return 1
+  return Math.min(1.6, Math.max(0.5, (0.45 * spacing) / baseSize))
+}
+
+/**
+ * Frustums of one capture: fade + one-by-one reveal along the capture order
+ * (≥ 1 shown). During a clip only the evenly spaced subset that carries the
+ * photo thumbnails is drawn, white, a bit bigger, with a thin path line.
+ */
 export function frustumsFadeable(layer: RealityLayer): Fadeable {
-  const n = layer.frustums.count
+  const fs = layer.frustums
+  const n = fs.count
   let touched = false
+  let saved: { color: number; width: number } | null = null
+  let opacity = 1, reveal = 1
+  const ensure = () => {
+    touched = true
+    if (saved) return
+    saved = { color: fs.color, width: fs.lineWidth }
+    // The evenly spaced subset matches the thumbnails decoded at import.
+    const cap = Math.min(fs.maxTextured, CLIP_MAX_FRUSTUMS)
+    const subset = n > cap ? (cap === fs.maxTextured ? fs.defaultTexturedIndices() : fs.evenIndices(cap)) : null
+    fs.setDisplay(subset, 1)
+    fs.setDisplay(subset, clipFrustumScale(fs.size, fs.displayedSpacing()))
+    fs.setColor(CLIP_FRUSTUM_COLOR)
+    fs.setLineWidth(CLIP_FRUSTUM_LINE_PX)
+    layer.trajectory?.setWidth(CLIP_TRAJECTORY_PX)
+  }
+  const applyPath = () => {
+    if (!layer.trajectory) return
+    layer.trajectory.setOpacity(CLIP_TRAJECTORY_OPACITY * opacity)
+    layer.trajectory.setRevealSegments(Math.ceil(reveal * n) - 1)
+  }
   return {
     setOpacity(v) {
-      touched = true
-      layer.frustums.setOpacity(v)
-      layer.trajectory?.setOpacity(0)
+      ensure()
+      opacity = Math.max(0, Math.min(1, v))
+      fs.setOpacity(opacity)
+      applyPath()
     },
     setRevealProgress(v) {
-      touched = true
-      layer.frustums.setRevealCount(Math.max(1, Math.ceil(Math.max(0, Math.min(1, v)) * n)))
+      ensure()
+      reveal = Math.max(0, Math.min(1, v))
+      fs.setRevealCount(Math.max(1, Math.ceil(reveal * n)))
+      applyPath()
     },
     restore() {
       if (!touched) return
       touched = false
-      layer.frustums.setOpacity(1)
-      layer.frustums.setRevealCount(n)
+      if (saved) {
+        fs.setColor(saved.color)
+        fs.setLineWidth(saved.width)
+        saved = null
+      }
+      fs.setDisplay(null, 1)
+      fs.setOpacity(1)
+      fs.setRevealCount(n)
+      opacity = 1; reveal = 1
+      layer.trajectory?.setWidth(4)
       layer.trajectory?.setOpacity(1)
       layer.trajectory?.setRevealSegments(n)
     },

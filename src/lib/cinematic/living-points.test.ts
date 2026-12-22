@@ -69,9 +69,9 @@ describe('shader patch', () => {
     const m = new THREE.PointsMaterial()
     const v0 = m.version
     const fx = installLivingPoints(m, { yMin: 0, yMax: 1, scatter: 1 })
-    expect(m.customProgramCacheKey()).toBe('living-points-v3')
+    expect(m.customProgramCacheKey()).toBe('living-points-v4')
     fx.uninstall()
-    expect(m.customProgramCacheKey()).not.toBe('living-points-v3')
+    expect(m.customProgramCacheKey()).not.toBe('living-points-v4')
     expect(m.version).toBeGreaterThan(v0)
   })
 })
@@ -105,7 +105,7 @@ describe('livingPointsFadeable', () => {
     f.restore!()
     expect(p.visible).toBe(true)
     expect(p.geometry.drawRange.count).toBe(Infinity)
-    expect((p.material as THREE.PointsMaterial).customProgramCacheKey()).not.toBe('living-points-v3')
+    expect((p.material as THREE.PointsMaterial).customProgramCacheKey()).not.toBe('living-points-v4')
   })
 })
 

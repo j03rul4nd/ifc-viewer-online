@@ -45,6 +45,9 @@ export class FrustumSet {
   private readonly loading = new Set<number>()
   private revealed: number
   private fade = 1
+  /** Pose indices drawn (capture order); all by default, a subset in a clip. */
+  private display: number[]
+  private scale = 1
   private disposed = false
   private readonly opts: Required<FrustumSetOptions>
 
@@ -54,16 +57,9 @@ export class FrustumSet {
     opts: FrustumSetOptions = {},
   ) {
     this.opts = { color: 0xffffff, size: 1, opacity: 1, maxTextured: 24, thumbnailSize: 256, lineWidth: 1.6, ...opts }
-    const pos = new Float32Array(poses.length * VERTS_PER_FRUSTUM * 3)
-    const q = new THREE.Quaternion(), p = new THREE.Vector3()
-    poses.forEach((pose, i) => {
-      q.set(...pose.quaternion); p.set(...pose.position)
-      const k = frustumCorners(this.camOf(pose), this.opts.size).map((v) => v.applyQuaternion(q).add(p))
-      const seg = [p, k[0], p, k[1], p, k[2], p, k[3], k[0], k[1], k[1], k[2], k[2], k[3], k[3], k[0]]
-      seg.forEach((v, j) => v.toArray(pos, (i * VERTS_PER_FRUSTUM + j) * 3))
-    })
     this.lineGeom = new LineSegmentsGeometry()
-    if (poses.length > 0) this.lineGeom.setPositions(pos)
+    this.display = poses.map((_, i) => i)
+    this.writePositions()
     this.lineMat = new LineMaterial({
       color: new THREE.Color(this.opts.color).getHex(), linewidth: this.opts.lineWidth, worldUnits: false,
       transparent: this.opts.opacity < 1, opacity: this.opts.opacity, toneMapped: false,
@@ -87,6 +83,62 @@ export class FrustumSet {
 
   get count(): number { return this.poses.length }
 
+  /** Pose indices currently drawn (all, or the clip's subset). */
+  get displayed(): readonly number[] { return this.display }
+
+  private writePositions(): void {
+    const n = this.display.length
+    if (n === 0) { this.lineGeom.instanceCount = 0; return }
+    const pos = new Float32Array(n * VERTS_PER_FRUSTUM * 3)
+    const q = new THREE.Quaternion(), p = new THREE.Vector3()
+    const depth = this.opts.size * this.scale
+    this.display.forEach((pi, i) => {
+      const pose = this.poses[pi]
+      q.set(...pose.quaternion); p.set(...pose.position)
+      const k = frustumCorners(this.camOf(pose), depth).map((v) => v.applyQuaternion(q).add(p))
+      const seg = [p, k[0], p, k[1], p, k[2], p, k[3], k[0], k[1], k[1], k[2], k[2], k[3], k[3], k[0]]
+      seg.forEach((v, j) => v.toArray(pos, (i * VERTS_PER_FRUSTUM + j) * 3))
+    })
+    this.lineGeom.setPositions(pos)
+  }
+
+  /**
+   * Draw only these poses (a clip shows ~50 evenly spaced cameras instead of
+   * hundreds melting into one band), `sizeScale` × the base depth. Photos on
+   * frustums outside the subset are hidden, not dropped. null = all, scale 1.
+   */
+  setDisplay(indices: readonly number[] | null, sizeScale = 1): void {
+    const all = this.poses.map((_, i) => i)
+    const next = indices ? [...new Set(indices)].filter((i) => i >= 0 && i < this.poses.length).sort((a, b) => a - b) : all
+    const scale = Math.max(0.05, sizeScale)
+    if (scale === this.scale && next.length === this.display.length && next.every((v, i) => v === this.display[i])) return
+    this.display = next
+    this.scale = scale
+    this.writePositions()
+    for (const m of this.planes.values()) m.scale.setScalar(this.scale)
+    this.setRevealCount(this.revealed)
+  }
+
+  /** Evenly spaced pose indices, at most `max` (capture order). */
+  evenIndices(max: number): number[] {
+    const n = this.poses.length, m = Math.min(n, Math.max(0, Math.floor(max)))
+    if (m === 0) return []
+    return Array.from({ length: m }, (_, i) => Math.round((i * (n - 1)) / Math.max(1, m - 1)))
+      .filter((v, i, a) => a.indexOf(v) === i)
+  }
+
+  /** Median distance between consecutive drawn frustums (0 with < 2). */
+  displayedSpacing(): number {
+    const gaps: number[] = []
+    for (let i = 1; i < this.display.length; i++) {
+      const a = this.poses[this.display[i - 1]].position, b = this.poses[this.display[i]].position
+      gaps.push(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]))
+    }
+    if (!gaps.length) return 0
+    gaps.sort((x, y) => x - y)
+    return gaps[gaps.length >> 1]
+  }
+
   /** Apex → far-plane depth, world units. */
   get size(): number { return this.opts.size }
 
@@ -100,11 +152,24 @@ export class FrustumSet {
   /** Show only the first `n` frustums (capture order). */
   setRevealCount(n: number): void {
     this.revealed = Math.max(0, Math.min(this.poses.length, Math.round(n)))
-    this.lineGeom.instanceCount = this.revealed * SEGS_PER_FRUSTUM
-    for (const [i, m] of this.planes) m.visible = i < this.revealed
+    let shown = 0
+    while (shown < this.display.length && this.display[shown] < this.revealed) shown++
+    this.lineGeom.instanceCount = shown * SEGS_PER_FRUSTUM
+    const drawn = new Set(this.display)
+    for (const [i, m] of this.planes) m.visible = i < this.revealed && drawn.has(i)
   }
 
   setColor(color: THREE.ColorRepresentation): void { this.lineMat.color.set(color) }
+
+  /** Current outline colour as 0xRRGGBB. */
+  get color(): number { return this.lineMat.color.getHex() }
+
+  /** Edge width in output pixels. */
+  setLineWidth(px: number): void { this.lineMat.linewidth = Math.max(0.5, px) }
+  get lineWidth(): number { return this.lineMat.linewidth }
+
+  /** Most frustums that carry a photo at once. */
+  get maxTextured(): number { return this.opts.maxTextured }
 
   /** Whole-set opacity (lines and photos), 0..1 — cinematics fade through this. */
   setOpacity(v: number): void {
@@ -120,12 +185,7 @@ export class FrustumSet {
   }
 
   /** Evenly spaced indices, at most `maxTextured`. */
-  defaultTexturedIndices(): number[] {
-    const n = this.poses.length, m = Math.min(n, this.opts.maxTextured)
-    if (m === 0) return []
-    return Array.from({ length: m }, (_, i) => Math.round((i * (n - 1)) / Math.max(1, m - 1)))
-      .filter((v, i, a) => a.indexOf(v) === i)
-  }
+  defaultTexturedIndices(): number[] { return this.evenIndices(this.opts.maxTextured) }
 
   /**
    * Put photos on the far plane of these frustums (and drop the others), capped
@@ -145,7 +205,8 @@ export class FrustumSet {
         if (!tex) return
         if (this.disposed || !want.has(i)) { tex.dispose(); return }
         const mesh = this.buildPlane(pose, tex)
-        mesh.visible = i < this.revealed
+        mesh.visible = i < this.revealed && this.display.includes(i)
+        mesh.scale.setScalar(this.scale)
         this.planes.set(i, mesh)
         this.object.add(mesh)
         onLoaded?.()

@@ -35,7 +35,11 @@ export type Linked = [string, string, string]
 type Faq = { q: string; a: string }
 type Table = { headers: string[]; rows: string[][]; caption: string }
 type Shot = { alt: string; caption: string }
-type Clip = { title: string; caption: string }
+/**
+ * A clip: `lead` is the paragraph that introduces it (what the footage
+ * demonstrates, in the order it happens); `credit` overrides the Pexels line.
+ */
+type Clip = { title: string; lead: string; caption: string; credit?: string }
 /** A section: heading, paragraphs, optional list. */
 type Sec = { h: string; p: string[]; li?: string[] }
 
@@ -169,20 +173,26 @@ export function buildRealityPosts(t: RealityText): BlogPost[] {
   const pexels = (img: { src: string; width: number; height: number }, s: Shot): ContentBlock => ({
     type: 'image', src: img.src, alt: s.alt, caption: s.caption, width: img.width, height: img.height, credit: t.pexelsCredit, license: 'Pexels License',
   })
-  const clip = (id: RealityShotId, c: Clip): ContentBlock => {
+  /** The lead paragraph, then the clip: a silent loop with its credit. */
+  const clip = (id: RealityShotId, c: Clip): ContentBlock[] => {
     const file = REALITY_SHOTS[id]
-    return {
-      type: 'video',
-      src: file.src,
-      poster: file.poster,
-      shotId: id,
-      title: c.title,
-      description: c.caption,
-      caption: file.src ? c.caption : `${c.caption} ${t.pending}`,
-      width: 1280,
-      height: 720,
-      preload: 'none',
-    }
+    return [
+      { type: 'p', text: c.lead },
+      {
+        type: 'video',
+        src: file.src,
+        poster: file.poster,
+        shotId: id,
+        title: c.title,
+        description: c.caption,
+        caption: file.src ? c.caption : `${c.caption} ${t.pending}`,
+        credit: c.credit ?? t.pexelsCredit,
+        width: 1280,
+        height: 720,
+        preload: 'none',
+        ambient: true,
+      },
+    ]
   }
   const table = (x: Table): ContentBlock => ({ type: 'table', headers: x.headers, rows: x.rows, caption: x.caption })
 
@@ -212,12 +222,12 @@ export function buildRealityPosts(t: RealityText): BlogPost[] {
         table(d.testTable),
         pexels(PEXELS_IMAGES.sparse, d.shotSparse),
         ...sec(D[3]),
-        clip('reality-video:colmap-drop', d.clipDrop),
+        ...clip('reality-video:colmap-drop', d.clipDrop),
         { type: 'related', to: 'ifc-coordinates-georeferencing' },
         ...sec(D[4]),
         { type: 'p', text: linkTo(d.toFormats, REALITY_SLUGS.formats) },
         ...sec(D[5]),
-        clip('reality-video:drone-reveal', d.clipReveal),
+        ...clip('reality-video:drone-reveal', d.clipReveal),
         ...sec(D[6]),
         { type: 'p', text: link(d.tryIt, viewerHref(lang)) },
         { type: 'p', text: link(d.cta, pricingHref(lang)) },
@@ -237,7 +247,7 @@ export function buildRealityPosts(t: RealityText): BlogPost[] {
         table(f.formatTable),
         ...sec(F[2]),
         ...sec(F[3]),
-        clip('reality-video:splat-next-to-ifc', f.clipSplat),
+        ...clip('reality-video:splat-next-to-ifc', f.clipSplat),
         ...sec(F[4]),
         ...sec(F[5]),
         pexels(PEXELS_IMAGES.sparse, f.shotPoints),
@@ -260,7 +270,7 @@ export function buildRealityPosts(t: RealityText): BlogPost[] {
         ...sec(R[2]),
         { type: 'callout', variant: 'tip', text: l.icgcCredit },
         ...sec(R[3]),
-        clip('reality-video:icgc-laz-around-ifc', l.clipIcgc),
+        ...clip('reality-video:icgc-laz-around-ifc', l.clipIcgc),
         ...sec(R[4]),
         { type: 'p', text: linkTo(l.toClasses, 'las-point-cloud-classification-codes') },
         ...sec(R[5]),
@@ -324,8 +334,8 @@ export const REALITY_TEXT_EN: RealityText = {
     },
     shotFrames: { alt: 'Contact sheet of frames extracted from a drone orbit around a group of silos', caption: 'Frames from the silos orbit: a steady orbit with strong overlap between neighbours.' },
     shotSparse: { alt: 'Ring of camera positions above the sparse point cloud of the silos', caption: 'The silos capture in the viewer: 192 camera positions as a ring, and the sparse points below.' },
-    clipDrop: { title: 'Dropping a COLMAP model next to an IFC', caption: 'The sparse/0 folder dropped on the page: frustums, path and points appear in the scene.' },
-    clipReveal: { title: 'Drone reveal', caption: 'The cinematic drone reveal on the silos capture.' },
+    clipDrop: { title: 'Dropping a COLMAP model in the viewer', lead: 'What the next clip shows: the photo positions first. Each camera that COLMAP solved appears as a small frustum carrying its own frame, one after another along the flight path, with a thin line for the path. Then the sparse points rise into place and thicken into the shape of the silos.', caption: 'Silos capture: camera frustums with their photos appear along the drone path, then the sparse points rise and densify. No splat in this one.' },
+    clipReveal: { title: 'From photos to a splat, then the IFC', lead: 'The whole chain in one clip, on a drone orbit over abandoned buildings: one photo on its frustum, the ring of camera positions, the sparse cloud, the cloud densifying, the cross-fade to the Gaussian splat and, last, an IFC landing in a plain clay finish next to the scan.', caption: 'Photo positions → sparse points → dense points → splat → IFC. The IFC (a sample house) is placed beside the capture for the picture, not aligned to it.', credit: 'Footage: Dimitar on Pexels (Pexels License). IFC: AC20-FZK-Haus, KIT. Render: IFC Viewer Online' },
     toFormats: ['Which splat file to use, and how each one opens, is explained in ', 'Gaussian splat formats and how to open them', '.'],
     tryIt: ['Open your IFC and drop a COLMAP folder in the ', 'free viewer', ': nothing is uploaded.'],
     cta: ['Want photos in and a georeferenced 3D model out, without running COLMAP yourself? See the ', 'plans', ' and join the waiting list for processing.'],
@@ -373,7 +383,7 @@ export const REALITY_TEXT_EN: RealityText = {
       caption: 'The five splat formats the viewer opens by drag and drop.',
     },
     shotPoints: { alt: 'Sparse points and camera ring of a drone capture of silos', caption: 'Every splat starts as cameras and points like these, from a Pexels drone orbit.' },
-    clipSplat: { title: 'A splat next to an IFC', caption: 'A splat trained from a Pexels drone orbit, opened beside a sample IFC; the model fades in on top. Placed side by side for the picture, not aligned.' },
+    clipSplat: { title: 'A splat next to an IFC', lead: 'The next clip starts from the finished splat, trained from a drone orbit over an old hospital, and orbits it. Halfway the IFC fades in, in a neutral clay material so it reads against the photo colours, and the camera pushes in until the model fills the frame.', caption: 'Splat orbit, then the IFC lands next to it and the camera closes in. Side by side for the picture, not aligned.', credit: 'Footage: Dimitar on Pexels (Pexels License). IFC: AC20-FZK-Haus, KIT. Render: IFC Viewer Online' },
     toDrone: ['Making your own splat from a drone video is covered in ', 'From drone video to 3D next to your IFC', '.'],
     tryIt: ['Drop a splat and your IFC into the ', 'free viewer', '. Nothing is uploaded.'],
   },
@@ -420,7 +430,7 @@ export const REALITY_TEXT_EN: RealityText = {
       caption: 'Main open LiDAR sources, December 2026. Check density and licence on each provider page before use.',
     },
     icgcCredit: 'Data from Catalonia: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Keep this line on every screenshot, video or report that shows the points.',
-    clipIcgc: { title: 'An ICGC LiDAR tile next to an IFC', caption: 'A 360 m cut of an ICGC LiDAR tile at Glòries, Barcelona, opened with a sample IFC; the model has no georeference here, so the tile is placed around it for the picture. Data © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
+    clipIcgc: { title: 'An ICGC LiDAR tile at Glòries', lead: 'What open LiDAR looks like once it is in the viewer: a 360 m cut around Torre Glòries, coloured from the orthophoto, drawn with larger round points and a depth cue so façades read. The camera orbits and then closes in on the tower.', caption: 'A 360 m cut of an ICGC LiDAR tile at Glòries, Barcelona, in the browser.', credit: '© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0' },
     toClasses: ['To hide ground, vegetation or buildings, see ', 'LAS point classification codes', '.'],
     tryIt: ['Open your IFC and drop the tile into the ', 'free viewer', '. Nothing is uploaded.'],
   },

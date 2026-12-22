@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { buildTemplate, sequenceDuration, valueAt, sequencePosesAt, withRegisteredLayers, type Bounds, type CameraPose } from '.'
-import { RealityLayer } from '../reality/reality-layer'
-import { frustumsFadeable, installRealityCinematics } from '../reality/cinematic'
+import { RealityLayer, FRUSTUM_COLOR, thumbnailBudget } from '../reality/reality-layer'
+import { frustumsFadeable, installRealityCinematics, clipFrustumScale, CLIP_FRUSTUM_COLOR, CLIP_TRAJECTORY_OPACITY } from '../reality/cinematic'
 import { importRealityCapture, removeRealityLayer, getRealityLayers } from '../reality/import'
 import type { RealityCapture } from '../reality/types'
 
@@ -57,18 +57,43 @@ describe('droneReveal with a capture', () => {
 })
 
 describe('reality layers on the timeline', () => {
-  it('frustum fadeable keeps at least one frustum and hides the trajectory', () => {
+  it('frustum fadeable keeps at least one frustum and draws a thin, fading path line', () => {
     const layer = new RealityLayer(capture(), { levelToCameras: false })
     const f = frustumsFadeable(layer)
     const lines = layer.frustums.object.children[0] as THREE.Mesh
     const segs = () => (lines.geometry as THREE.InstancedBufferGeometry).instanceCount
     f.setRevealProgress!(0)
     expect(segs()).toBe(8)
+    expect(layer.frustums.color).toBe(CLIP_FRUSTUM_COLOR)
     f.setOpacity(0.5)
+    expect(layer.trajectory!.object.visible).toBe(true)
+    expect((layer.trajectory!.object.material as THREE.Material).opacity).toBeCloseTo(CLIP_TRAJECTORY_OPACITY * 0.5)
+    f.setOpacity(0)
     expect(layer.trajectory!.object.visible).toBe(false)
     f.restore!()
     expect(segs()).toBe(80)
+    expect(layer.frustums.color).toBe(FRUSTUM_COLOR)
     expect(layer.trajectory!.object.visible).toBe(true)
+  })
+  it('a long capture shows an evenly spaced subset (one per thumbnail), one by one', () => {
+    const layer = new RealityLayer(capture(200), { levelToCameras: false, maxTextured: 20 })
+    const f = frustumsFadeable(layer)
+    const lines = layer.frustums.object.children[0] as THREE.Mesh
+    const segs = () => (lines.geometry as THREE.InstancedBufferGeometry).instanceCount
+    f.setRevealProgress!(1)
+    expect(segs()).toBe(20 * 8)
+    expect(layer.frustums.displayed).toEqual(layer.frustums.defaultTexturedIndices())
+    f.setRevealProgress!(0.5)
+    expect(segs()).toBeGreaterThan(8 * 8)
+    expect(segs()).toBeLessThan(12 * 8)
+    f.restore!()
+    expect(segs()).toBe(200 * 8)
+  })
+  it('clip frustums follow the drawn spacing (no band), within limits', () => {
+    expect(clipFrustumScale(1, 0.5)).toBe(0.5)
+    expect(clipFrustumScale(1, 3)).toBeCloseTo(1.35)
+    expect(clipFrustumScale(1, 100)).toBe(1.6)
+    expect(clipFrustumScale(0, 1)).toBe(1)
   })
   it('auto-registers on import and unregisters on remove', async () => {
     const off = installRealityCinematics()
@@ -89,5 +114,14 @@ describe('reality layers on the timeline', () => {
     expect(withRegisteredLayers({}).frustums?.length ?? 0).toBe(before)
     expect(getRealityLayers().length).toBe(0)
     off()
+  })
+})
+
+describe('photo thumbnails budget', () => {
+  it('phones and low-memory devices get fewer, smaller thumbnails', () => {
+    expect(thumbnailBudget({})).toEqual({ count: 48, px: 256 })
+    expect(thumbnailBudget({ coarsePointer: true })).toEqual({ count: 16, px: 160 })
+    expect(thumbnailBudget({ deviceMemory: 4 })).toEqual({ count: 16, px: 160 })
+    expect(thumbnailBudget({ deviceMemory: 8 })).toEqual({ count: 48, px: 256 })
   })
 })

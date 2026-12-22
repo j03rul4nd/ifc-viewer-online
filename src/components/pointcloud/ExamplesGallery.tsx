@@ -5,14 +5,14 @@
 // takes, so it works with no IFC in the scene. Covers that the manifest does
 // not ship are drawn from the loaded cloud (lib/addmedia/cover) and cached.
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import type { ViewerAPI } from '../../lib/viewer'
 import {
   DEFAULT_MANIFEST_URL, exampleFileName, localized, parseExamplesManifest, pickVariant, type RealityExample,
 } from '../../lib/addmedia/examples'
-import { readCover, renderPointCover, writeCover } from '../../lib/addmedia/cover'
+import { fallbackCover, readCover, renderPointCover, writeCover } from '../../lib/addmedia/cover'
 import { isLowMemoryDevice } from '../../lib/geo/scene-budget'
 import { useAddMediaStore } from '../../stores/addMediaStore'
 import { usePointCloudStore } from '../../stores/pointCloudStore'
@@ -66,8 +66,11 @@ function useCover(key: string | null): string | null {
 }
 
 function CoverTile({ src, size, label }: { src: string | null; size: number; label: string }) {
-  return src
-    ? <img src={src} alt="" width={size} height={size} className="rounded-[8px] object-cover shrink-0 bg-[var(--surface-2)]" style={{ width: size, height: size }} />
+  // No cover yet (example not loaded, cloud decoding): a drawn stand-in, never an empty slot.
+  const fallback = useMemo(() => (src ? null : fallbackCover(label, Math.max(64, size * 2))), [src, label, size])
+  const shown = src ?? fallback
+  return shown
+    ? <img src={shown} alt="" width={size} height={size} className="rounded-[8px] object-cover shrink-0 bg-[var(--surface-2)]" style={{ width: size, height: size }} />
     : (
       <span aria-hidden="true" className="rounded-[8px] shrink-0 grid place-items-center bg-[var(--surface-2)] text-[var(--accent-text)] text-[11px] font-semibold" style={{ width: size, height: size }}>
         {label.slice(0, 2).toUpperCase()}

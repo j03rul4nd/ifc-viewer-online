@@ -3,6 +3,9 @@
 // muted while it is on screen, with its own pause and sound buttons, because the
 // native bar would cover the words. On a phone held upright it plays the tall
 // cut: the same scene reframed, with words large enough to read there.
+// An `ambient` clip (reality-capture footage, no sound) behaves the same way
+// without the sound button: muted loop on screen, poster + play button for a
+// reader who asked for reduced motion or less data.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react'
@@ -54,20 +57,23 @@ export function BlogVideo({ block, lang }: { block: VideoBlock; lang: string }) 
         {!block.src ? (
           // Still being recorded: the poster alone, never an empty player.
           <img src={poster} alt={label} loading="lazy" decoding="async" className="block h-auto w-full object-cover" {...size} />
-        ) : block.tall ? (
-          <Scene key={src} src={src} poster={poster} label={label} lang={lang} size={size} />
+        ) : block.tall || block.ambient ? (
+          <Scene key={src} src={src} poster={poster} label={label} lang={lang} size={size} silent={!!block.ambient && !block.tall} />
         ) : (
           <video src={src} poster={poster} controls muted loop playsInline preload={block.preload ?? 'metadata'} aria-label={label} className="block h-auto w-full" {...size}>
             <a href={src}>{block.title}</a>
           </video>
         )}
       </div>
-      <figcaption className="mt-2.5 text-center text-[12px] text-[var(--text-faint)]">{block.caption ?? block.description}</figcaption>
+      <figcaption className="mt-2.5 text-center text-[12px] text-[var(--text-faint)]">
+        {block.caption ?? block.description}
+        {block.credit && <span className="block mt-0.5 text-[11px] opacity-80" data-testid="blog-video-credit">{block.credit}</span>}
+      </figcaption>
     </figure>
   )
 }
 
-function Scene({ src, poster, label, lang, size }: { src: string; poster: string; label: string; lang: string; size: { width: number; height: number; style: { aspectRatio: string } } }) {
+function Scene({ src, poster, label, lang, size, silent = false }: { src: string; poster: string; label: string; lang: string; size: { width: number; height: number; style: { aspectRatio: string } }; silent?: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
   // Paused by the reader: scrolling away and back does not start it again.
   const held = useRef(false)
@@ -102,9 +108,11 @@ function Scene({ src, poster, label, lang, size }: { src: string; poster: string
         className="block h-auto w-full cursor-pointer" {...size}
       />
       <div className="absolute right-2.5 top-2.5 flex gap-2">
-        <button type="button" className={button} onClick={() => setMuted((m) => !m)} aria-label={muted ? t.sound : t.mute} title={muted ? t.sound : t.mute}>
-          {muted ? <VolumeX size={18} aria-hidden /> : <Volume2 size={18} aria-hidden />}
-        </button>
+        {!silent && (
+          <button type="button" className={button} onClick={() => setMuted((m) => !m)} aria-label={muted ? t.sound : t.mute} title={muted ? t.sound : t.mute}>
+            {muted ? <VolumeX size={18} aria-hidden /> : <Volume2 size={18} aria-hidden />}
+          </button>
+        )}
         <button type="button" className={button} onClick={toggle} aria-label={playing ? t.pause : t.play} title={playing ? t.pause : t.play}>
           {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
         </button>
