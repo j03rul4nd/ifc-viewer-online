@@ -32,6 +32,7 @@ import { DELIVERY_CONTROL_POSTS_EN } from './blog-delivery-control-en.ts'
 import { WORKSPACE_POSTS_EN } from './blog-workspace-en.ts'
 import { GIS_SEARCH_POSTS_EN } from './blog-gis-search-en.ts'
 import { REALITY_POSTS_EN } from './blog-reality-capture-en.ts'
+import { PERFORMANCE_POSTS_EN } from './blog-performance-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
 // Content data — no JSX, no static imports (the translated packs at the
@@ -442,6 +443,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
   ...DELIVERY_CONTROL_POSTS_EN,
   ...WORKSPACE_POSTS_EN,
   ...REALITY_POSTS_EN,
+  ...PERFORMANCE_POSTS_EN,
   ...FALSE_POSITIVES_POSTS_EN,
   ...MCP_TOOLS_POSTS_EN,
   ...LEAD_POSTS_EN,
@@ -3079,6 +3081,7 @@ python validate_and_score.py model.ifc`,
       { type: 'p', text: "The takeaway: you don't need a 64 GB workstation or a paid platform to inspect a 1 GB model. You need a pipeline that parses once, caches the result, and only draws what you're looking at — and you can get that in a browser tab." },
       { type: 'tool', id: 'viewer' },
       { type: 'related', to: 'ifc-clash-detection-browser' },
+      { type: 'related', to: 'fast-ifc-viewer-browser-performance', why: 'If the file opens but feels slow: what to test in a viewer, with our measurements.' },
     ],
   },
 

@@ -20,6 +20,7 @@ import { GIS_SEARCH_POSTS_DE } from './gis-search-de'
 import './scenes-de'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_DE } from './reality-capture-de'
+import { PERFORMANCE_POSTS_DE } from './performance-de'
 
 export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   {
@@ -16865,6 +16866,11 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      {
+        type: "related",
+        to: "fast-ifc-viewer-browser-performance",
+        why: "Wenn sich die Datei öffnet, aber träge läuft: was Sie an einem Viewer testen sollten, mit unseren Messwerten.",
+      },
     ],
     lang: "de",
     translationKey: "large-ifc-file-browser-crash",
@@ -25450,4 +25456,5 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   ...WORKSPACE_POSTS_DE,
   ...GIS_SEARCH_POSTS_DE,
   ...REALITY_POSTS_DE,
+  ...PERFORMANCE_POSTS_DE,
 ]

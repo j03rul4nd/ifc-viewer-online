@@ -18,6 +18,7 @@ import { GIS_SEARCH_POSTS_TH } from './gis-search-th'
 import './scenes-th'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_TH } from './reality-capture-th'
+import { PERFORMANCE_POSTS_TH } from './performance-th'
 
 export const BLOG_POSTS_TH: BlogPost[] = [
   {
@@ -16595,6 +16596,11 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      {
+        type: "related",
+        to: "fast-ifc-viewer-browser-performance",
+        why: "หากเปิดไฟล์ได้แต่ทำงานช้า: ควรทดสอบอะไรในโปรแกรมดู IFC พร้อมผลการวัดของเรา",
+      },
     ],
     lang: "th",
     translationKey: "large-ifc-file-browser-crash",
@@ -25045,4 +25051,5 @@ export const BLOG_POSTS_TH: BlogPost[] = [
   ...WORKSPACE_POSTS_TH,
   ...GIS_SEARCH_POSTS_TH,
   ...REALITY_POSTS_TH,
+  ...PERFORMANCE_POSTS_TH,
 ]
