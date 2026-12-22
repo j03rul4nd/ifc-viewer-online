@@ -2781,6 +2781,17 @@ export default function App() {
   useEffect(() => {
     void readSharedFiles().then((files) => { if (files.length > 0) useAddMediaStore.getState().request(files) })
   }, [])
+  /**
+   * A short, quiet confirmation once a dropped scan has fully landed: its name
+   * and how many points it brought. The reveal already showed it arriving; this
+   * closes the loop for the eye that looked away during a long decode.
+   */
+  function confirmScanLoaded(outcome: JobOutcome): void {
+    if (outcome.status !== 'loaded') return
+    const entry = usePointCloudStore.getState().clouds.find((c) => c.id === outcome.resultId)
+    if (!entry || entry.pointCount <= 0) return
+    toast(tToasts('model.scanLoaded', { fileName: entry.fileName, count: entry.pointCount.toLocaleString(i18n.language) }), 'success', { duration: 3500 })
+  }
 
   /** Dropped scans and meshes → the loading queue (one job per scan, one per model). */
   function submitDroppedSources(pointcloud: File[], mesh: File[]): void {
@@ -2789,6 +2800,7 @@ export default function App() {
     if (pointcloud.length > 0) {
       // A scan already in the scene is not decoded again (see loadPointCloudsOnce).
       void loadPointCloudsOnce(pointcloud.map((file) => ({ source: { type: 'file', file } })), { origin: 'drop' })
+        .then((handles) => { for (const h of handles) void h.settled.then(confirmScanLoaded) })
     }
     const groups = groupMeshFiles(mesh)
     if (groups.length > 0) {

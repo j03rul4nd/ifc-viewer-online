@@ -23,6 +23,8 @@ export interface SplatHost {
   scene: THREE.Scene
   renderer: THREE.WebGLRenderer
   requestRender(): void
+  /** Move the camera; `smooth` = an arrival glide (instant under reduced motion). */
+  setView?(position: THREE.Vector3, target: THREE.Vector3, smooth?: boolean): void
 }
 
 export type SplatSource = { type: 'file'; file: File } | { type: 'url'; url: string; name?: string }
@@ -295,5 +297,56 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
       host.requestRender()
     },
     dispose: release,
+  }
+}
+
+/**
+ * Bounds of the bulk of a splat: the 2nd-98th percentile of a sample of splat
+ * centres per axis. Captures carry floaters far from the subject (sky, stray
+ * reconstructions), and a min/max box would frame those instead of the subject.
+ * Pure: exported for tests.
+ */
+export function robustBounds(xs: ArrayLike<number>, ys: ArrayLike<number>, zs: ArrayLike<number>, lo = 0.02, hi = 0.98): { min: [number, number, number]; max: [number, number, number] } | null {
+  const n = Math.min(xs.length, ys.length, zs.length)
+  if (n === 0) return null
+  const pick = (a: ArrayLike<number>): [number, number] => {
+    const v = Array.from({ length: n }, (_, i) => a[i]).filter(Number.isFinite).sort((p, q) => p - q)
+    if (v.length === 0) return [NaN, NaN]
+    return [v[Math.floor(lo * (v.length - 1))], v[Math.ceil(hi * (v.length - 1))]]
+  }
+  const [x0, x1] = pick(xs), [y0, y1] = pick(ys), [z0, z1] = pick(zs)
+  if (![x0, x1, y0, y1, z0, z1].every(Number.isFinite)) return null
+  return { min: [x0, y0, z0], max: [x1, y1, z1] }
+}
+
+/** Splat centres sampled for framing — enough for stable percentiles, cheap on a million splats. */
+const FRAME_SAMPLE = 20_000
+
+/**
+ * A calm three-quarter view that holds a loaded splat, in world space, or null
+ * when it has no extent yet. Used to glide to a splat that has just arrived.
+ */
+export async function arrivalViewOf(handle: Pick<SplatLayerHandle, 'object' | 'count'>): Promise<{ position: THREE.Vector3; target: THREE.Vector3 } | null> {
+  try {
+    type Centres = (cb: (i: number, center: THREE.Vector3) => void) => void
+    const obj = handle.object as THREE.Object3D & { forEachSplat?: Centres; initialized?: Promise<unknown> }
+    // The splats are decoded after the mesh exists: measure once they are in.
+    if (obj.initialized) await obj.initialized
+    if (!obj.forEachSplat) return null
+    const stride = Math.max(1, Math.floor((handle.count || 1) / FRAME_SAMPLE))
+    const xs: number[] = [], ys: number[] = [], zs: number[] = []
+    obj.forEachSplat((i, c) => { if (i % stride === 0) { xs.push(c.x); ys.push(c.y); zs.push(c.z) } })
+    const b = robustBounds(xs, ys, zs)
+    if (!b) return null
+    // Runtime three, loaded on demand like Spark (this module only imports its types).
+    const THREE = await import('three')
+    obj.updateMatrixWorld(true)
+    const box = new THREE.Box3(new THREE.Vector3(...b.min), new THREE.Vector3(...b.max)).applyMatrix4(obj.matrixWorld)
+    const target = box.getCenter(new THREE.Vector3())
+    const r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1e-3)
+    const dir = new THREE.Vector3(1, 0.7, 1.2).normalize()
+    return { position: target.clone().addScaledVector(dir, r * 1.25), target }
+  } catch {
+    return null
   }
 }
