@@ -19,17 +19,20 @@ export const CLIP_FRUSTUM_LINE_PX = 2.4
 export const CLIP_TRAJECTORY_PX = 1.6
 export const CLIP_TRAJECTORY_OPACITY = 0.6
 
-/** Most frustums drawn in a clip (each one readable, with its photo). */
-export const CLIP_MAX_FRUSTUMS = 36
+/**
+ * Most frustums drawn in a clip. Few enough that each one, scaled to its gap,
+ * shows a readable photo from the overview distance (36 were ~20 px specks).
+ */
+export const CLIP_MAX_FRUSTUMS = 18
 
 /**
- * Size multiplier for the clip's frustum subset: depth ≈ 45 % of the gap
- * between drawn neighbours, so they stand apart along the path instead of
- * chaining into a band; within 0.5–1.6 × the base depth.
+ * Size multiplier for the clip's frustum subset: depth ≈ 80 % of the gap
+ * between drawn neighbours, so each photo reads from the overview yet they
+ * still stand apart along the path; within 0.5–4 × the base depth.
  */
 export function clipFrustumScale(baseSize: number, spacing: number): number {
   if (!(baseSize > 0) || !(spacing > 0)) return 1
-  return Math.min(1.6, Math.max(0.5, (0.45 * spacing) / baseSize))
+  return Math.min(4, Math.max(0.5, (0.8 * spacing) / baseSize))
 }
 
 /**

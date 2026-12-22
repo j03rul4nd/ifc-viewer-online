@@ -73,6 +73,7 @@ export function useLayerSceneHooks(
     window.addEventListener('qa:open-layer', onOpen)
     ;(window as unknown as { __layerQA?: unknown }).__layerQA = {
       clouds: () => usePointCloudStore.getState().clouds.map((c) => ({ id: c.id, name: c.fileName, status: c.status, rung: c.alignment?.rung ?? null, offsetY: c.alignment?.offset.y ?? null, epsg: c.frame?.epsgCode ?? null })),
+      displays: () => { const sys = viewerApiRef.current?.peekPointClouds(); return usePointCloudStore.getState().clouds.map((c) => sys?.getCloudDisplay(c.id) ?? null) },
       splats: () => useSplatStore.getState().layers.map((l) => ({ id: l.id, name: l.name, opacity: l.opacity, transform: l.transform })),
       async measure() {
         const v = viewerApiRef.current

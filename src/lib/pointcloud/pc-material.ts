@@ -84,6 +84,10 @@ const VERTEX_SHADER = /* glsl */`
     return t < 0.5 ? mix(low, mid, t * 2.0) : mix(mid, high, (t - 0.5) * 2.0);
   }
 
+  vec3 srgbToLinear3(vec3 c) {
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+  }
+
   void main() {
     vec4 worldPos = modelMatrix * vec4(position, 1.0);
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
@@ -115,7 +119,10 @@ const VERTEX_SHADER = /* glsl */`
     if (vDrop > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 
     int mode = int(uMode + 0.5);
-    if (mode == 0)      vColor = pcColor;
+    // Scan RGB is sRGB-encoded; the fragment's colorspace step encodes again,
+    // which washed true colour out to pastel grey (worst on a black clip
+    // background). Decode it to linear here so it lands as captured.
+    if (mode == 0)      vColor = srgbToLinear3(pcColor);
     else if (mode == 1) vColor = rampIntensity(pcIntensity);
     // The elevation ramp reads TRUE scene height, not the chunk-local Z — using
     // the local value would band the ramp separately inside every chunk.

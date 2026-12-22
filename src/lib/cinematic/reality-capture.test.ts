@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { buildTemplate, sequenceDuration, valueAt, sequencePosesAt, withRegisteredLayers, type Bounds, type CameraPose } from '.'
 import { RealityLayer, FRUSTUM_COLOR, thumbnailBudget } from '../reality/reality-layer'
-import { frustumsFadeable, installRealityCinematics, clipFrustumScale, CLIP_FRUSTUM_COLOR, CLIP_TRAJECTORY_OPACITY } from '../reality/cinematic'
+import { frustumsFadeable, installRealityCinematics, clipFrustumScale, CLIP_MAX_FRUSTUMS, CLIP_FRUSTUM_COLOR, CLIP_TRAJECTORY_OPACITY } from '../reality/cinematic'
 import { importRealityCapture, removeRealityLayer, getRealityLayers } from '../reality/import'
 import type { RealityCapture } from '../reality/types'
 
@@ -81,15 +81,15 @@ describe('reality layers on the timeline', () => {
     const lines = layer.frustums.object.children[0] as THREE.Mesh
     const segs = () => (lines.geometry as THREE.InstancedBufferGeometry).instanceCount
     f.setRevealProgress!(1)
-    expect(segs()).toBe(20 * 8)
-    expect(layer.frustums.displayed).toEqual(layer.frustums.defaultTexturedIndices())
+    expect(segs()).toBe(CLIP_MAX_FRUSTUMS * 8)
+    expect(layer.frustums.displayed).toEqual(layer.frustums.evenIndices(CLIP_MAX_FRUSTUMS))
     f.setRevealProgress!(0.5)
     expect(segs()).toBeGreaterThan(8 * 8)
     expect(segs()).toBeLessThan(12 * 8)
     f.restore!()
     expect(segs()).toBe(200 * 8)
   })
-  it('every drawn clip frustum carries its photo (48 thumbs at import, 36 in a clip), and ready() waits for them', async () => {
+  it('every drawn clip frustum carries its photo (48 thumbs at import, 18 in a clip), and ready() waits for them', async () => {
     const g = globalThis as { createImageBitmap?: unknown }
     const prev = g.createImageBitmap
     g.createImageBitmap = async () => ({ width: 64, height: 48, close() {} })
@@ -103,10 +103,10 @@ describe('reality layers on the timeline', () => {
       await f.ready!()
       f.setRevealProgress!(1)
       const drawn = layer.frustums.displayed
-      expect(drawn.length).toBe(36)
+      expect(drawn.length).toBe(CLIP_MAX_FRUSTUMS)
       expect(layer.frustums.texturedIndices).toEqual(drawn)
       const photos = layer.frustums.object.children.filter((o) => o.name === 'reality-frustum-photo' && o.visible)
-      expect(photos.length).toBe(36)
+      expect(photos.length).toBe(CLIP_MAX_FRUSTUMS)
       f.restore!()
       await layer.frustums.whenTexturesReady()
       expect(layer.frustums.texturedIndices).toEqual(layer.frustums.defaultTexturedIndices())
@@ -114,8 +114,8 @@ describe('reality layers on the timeline', () => {
   })
   it('clip frustums follow the drawn spacing (no band), within limits', () => {
     expect(clipFrustumScale(1, 0.5)).toBe(0.5)
-    expect(clipFrustumScale(1, 3)).toBeCloseTo(1.35)
-    expect(clipFrustumScale(1, 100)).toBe(1.6)
+    expect(clipFrustumScale(1, 3)).toBeCloseTo(2.4)
+    expect(clipFrustumScale(1, 100)).toBe(4)
     expect(clipFrustumScale(0, 1)).toBe(1)
   })
   it('auto-registers on import and unregisters on remove', async () => {
