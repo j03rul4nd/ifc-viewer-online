@@ -2000,7 +2000,6 @@
   "Contact email": "Kontakt-E-Mail",
   "Contact name": "Name des Ansprechpartners",
   "Could not save": "Speichern nicht möglich",
-  "Dark page": "Dunkle Seite",
   "Delete page": "Seite löschen",
   "Desktop": "Desktop",
   "Give the page an address.": "Geben Sie der Seite eine Adresse.",
@@ -2437,5 +2436,8 @@
   "Image caption": "Bildunterschrift",
   "Federated model · v4 · 14 Oct 2026": "Föderiertes Modell · v4 · 14. Okt. 2026",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "Verwenden Sie ein JPG-, PNG- oder WebP-Bild bis 1 MB.",
-  "Without an image, the page uses the first saved view of the model.": "Ohne Bild zeigt die Seite die erste gespeicherte Ansicht des Modells."
+  "Without an image, the page uses the first saved view of the model.": "Ohne Bild zeigt die Seite die erste gespeicherte Ansicht des Modells.",
+  "P03": "P03",
+  "P04": "P04",
+  "P05": "P05"
 }

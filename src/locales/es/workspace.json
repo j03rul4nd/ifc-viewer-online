@@ -2000,7 +2000,6 @@
   "Contact email": "Correo de contacto",
   "Contact name": "Nombre de contacto",
   "Could not save": "No se pudo guardar",
-  "Dark page": "Página oscura",
   "Delete page": "Eliminar página",
   "Desktop": "Escritorio",
   "Give the page an address.": "Pon una dirección a la página.",
@@ -2437,5 +2436,8 @@
   "Image caption": "Pie de imagen",
   "Federated model · v4 · 14 Oct 2026": "Modelo federado · v4 · 14 oct 2026",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "Usa una imagen JPG, PNG o WebP de 1 MB o menos.",
-  "Without an image, the page uses the first saved view of the model.": "Sin imagen, la página usa la primera vista guardada del modelo."
+  "Without an image, the page uses the first saved view of the model.": "Sin imagen, la página usa la primera vista guardada del modelo.",
+  "P03": "P03",
+  "P04": "P04",
+  "P05": "P05"
 }

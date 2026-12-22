@@ -2000,7 +2000,6 @@
   "Contact email": "Email di contatto",
   "Contact name": "Nome del contatto",
   "Could not save": "Impossibile salvare",
-  "Dark page": "Pagina scura",
   "Delete page": "Elimina pagina",
   "Desktop": "Desktop",
   "Give the page an address.": "Assegna un indirizzo alla pagina.",
@@ -2437,5 +2436,8 @@
   "Image caption": "Didascalia",
   "Federated model · v4 · 14 Oct 2026": "Modello federato · v4 · 14 ott 2026",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "Usa un’immagine JPG, PNG o WebP di massimo 1 MB.",
-  "Without an image, the page uses the first saved view of the model.": "Senza immagine, la pagina usa la prima vista salvata del modello."
+  "Without an image, the page uses the first saved view of the model.": "Senza immagine, la pagina usa la prima vista salvata del modello.",
+  "P03": "P03",
+  "P04": "P04",
+  "P05": "P05"
 }

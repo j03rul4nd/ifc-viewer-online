@@ -2000,7 +2000,6 @@
   "Contact email": "連絡先メール",
   "Contact name": "連絡先の名前",
   "Could not save": "保存できませんでした",
-  "Dark page": "ダークページ",
   "Delete page": "ページを削除",
   "Desktop": "デスクトップ",
   "Give the page an address.": "ページにアドレスを設定してください。",
@@ -2437,5 +2436,8 @@
   "Image caption": "画像のキャプション",
   "Federated model · v4 · 14 Oct 2026": "統合モデル · v4 · 2026年10月14日",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "1 MB以下のJPG、PNG、WebP画像を使ってください。",
-  "Without an image, the page uses the first saved view of the model.": "画像がない場合は、モデルの最初の保存ビューを使います。"
+  "Without an image, the page uses the first saved view of the model.": "画像がない場合は、モデルの最初の保存ビューを使います。",
+  "P03": "P03",
+  "P04": "P04",
+  "P05": "P05"
 }
