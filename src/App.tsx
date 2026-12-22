@@ -124,6 +124,9 @@ const LazyPlansSite = React.lazy(() => import('./components/plans/PlansSite'))
 import type { SharedReportPayload } from './components/SharedReportView'
 import DemoGallery from './components/DemoGallery'
 import MobileBottomNav from './components/MobileBottomNav'
+import AddSheet, { AddButton } from './components/mobile/AddSheet'
+import { useAddMediaStore } from './stores/addMediaStore'
+import { readSharedFiles } from './lib/addmedia/share-target'
 import DualScreenPane, { DualScreenOffer } from './components/dual/DualScreenPane'
 import { useDualLayout } from './hooks/useDualLayout'
 import { useDualScreenStore } from './stores/dualScreenStore'
@@ -298,7 +301,8 @@ import { useCaptureStore } from './stores/captureStore'
 import { usePresentationStore } from './stores/presentationStore'
 import { useSolarAnalysisStore } from './stores/solarAnalysisStore'
 import { toast, useToastStore } from './stores/toastStore'
-import { splitSplatDrop, dropMayHoldSplats, openSplatDrop, disposeAllSplats } from './lib/splat/splat-drop'
+import { splitSplatDrop, dropMayHoldSplats, openSplatDrop, disposeAllSplats, openSplats } from './lib/splat/splat-drop'
+import { frameSplatOnEmptyScene } from './lib/addmedia/frame-splat'
 import { splitRealityDrop, hasRealityCapture } from './lib/reality/capture'
 import { installRealityCinematics } from './lib/reality/cinematic'
 import { installSplatCinematics } from './lib/splat/splat-cinematic'
@@ -2599,6 +2603,10 @@ export default function App() {
         }).then((back) => {
           // Listed (hide / remove) in the Scene panel, like a reality capture.
           if (useSplatStore.getState().layers.length > splatsBefore) {
+            // An empty scene: nothing else decides the view, so show the capture.
+            if (useSceneStore.getState().models.length === 0 && splatsBefore === 0) {
+              frameSplatOnEmptyScene(openSplats(), viewerApiRef.current?.splatHost() ?? null)
+            }
             if (window.matchMedia('(min-width: 768px)').matches) setScenePanelOpen(true)
             else toast(tToolbar('drop.splatOpened'), 'success', { action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) } })
           }
@@ -2759,6 +2767,20 @@ export default function App() {
     trackPlan(plan, via)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handleIdsFile, tToasts, tToolbar, clientMode, effectiveChrome, embedChrome.embed, namesOf, offerScene, setScenePanelOpen])
+
+  // Files handed over by the Add sheet, the examples gallery and the PWA share
+  // target take the same path as a drop.
+  useEffect(() => {
+    const drain = (): void => {
+      const files = useAddMediaStore.getState().take()
+      if (files.length > 0) routeDroppedFiles(files, { via: 'menu' })
+    }
+    drain()
+    return useAddMediaStore.subscribe((st, prev) => { if (st.pending !== prev.pending && st.pending.length > 0) drain() })
+  }, [routeDroppedFiles])
+  useEffect(() => {
+    void readSharedFiles().then((files) => { if (files.length > 0) useAddMediaStore.getState().request(files) })
+  }, [])
 
   /** Dropped scans and meshes → the loading queue (one job per scan, one per model). */
   function submitDroppedSources(pointcloud: File[], mesh: File[]): void {
@@ -6141,6 +6163,12 @@ export default function App() {
                   />
                   )}
                   <div className="sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}</div>
+                  {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
+                    <>
+                      <AddButton raised={sceneModels.length > 0} />
+                      <AddSheet />
+                    </>
+                  )}
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
                   <MobileBottomNav
                     canSuggest={feedbackSurfaceOk}

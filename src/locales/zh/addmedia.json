@@ -1,0 +1,79 @@
+{
+  "add": "添加",
+  "addTitle": "添加到场景",
+  "addHint": "无需模型。选择你手头的文件，即可在 3D 中打开。",
+  "close": "关闭",
+  "back": "返回",
+  "kinds": {
+    "photo": "照片",
+    "video": "视频",
+    "drone": "无人机视频",
+    "pointcloud": "点云",
+    "splat": "Splat",
+    "colmap": "照片采集（COLMAP）",
+    "ifc": "IFC 模型"
+  },
+  "hints": {
+    "photo": "来自照片、文件或相机。支持 iPhone HEIC。",
+    "video": "MP4 或 iPhone MOV。在场景中的屏幕上播放。",
+    "drone": "同时添加无人机的 .SRT 文件，我们会把航线放到地图上。",
+    "pointcloud": "激光扫描：LAS、LAZ、COPC、PLY；E57 说明。",
+    "splat": "照片级 3D 采集：SOG、SPZ、SPLAT、PLY。",
+    "colmap": "照片重建的 cameras + images 文件，可带或不带照片。",
+    "ifc": "BIM 模型。在现有内容之上打开。"
+  },
+  "camera": {
+    "photo": "拍照",
+    "video": "录像"
+  },
+  "problem": {
+    "title": "部分文件需要其他格式",
+    "heic-unsupported": "{{file}}：此浏览器无法显示 iPhone HEIC 照片。在 iPhone 上 Safari 可以打开；其他设备请导出为 JPEG（照片 → 共享 → 选项 → 兼容性最佳）。",
+    "hevc-maybe": "{{file}}：iPhone MOV 通常为 HEVC，只有 Safari 能播放。若画面发黑，请将相机 → 格式设为兼容性最佳，或导出为 MP4。"
+  },
+  "drone": {
+    "title": "已添加无人机视频",
+    "placed": "找到航线：{{points}} 个位置，{{seconds}} 秒。地图已居中到起点。",
+    "found": "找到航线：{{points}} 个位置，{{seconds}} 秒。",
+    "noTrack": "此片段没有飞行数据。添加无人机保存在旁边的 .SRT 文件即可将其放到地图上。",
+    "addSrt": "添加 .SRT 文件",
+    "to3d": "转为 3D",
+    "to3dBody": "将无人机视频转为 3D 采集在我们的服务器上进行。这是抢先体验中的付费功能：留下邮箱，开放时通知你。",
+    "notify": "通知我",
+    "emailPlaceholder": "你的邮箱",
+    "sent": "谢谢。开放时我们会写信给你。",
+    "failed": "无法保存邮箱，请稍后再试。",
+    "done": "完成"
+  },
+  "added": "已添加到场景",
+  "examples": {
+    "title": "示例",
+    "hint": "真实采集，随时探索。轻点即可打开。",
+    "open": "打开",
+    "opening": "正在打开…",
+    "failed": "无法下载该示例。请检查网络后重试。",
+    "points": "{{count}} 个点",
+    "size": "{{mb}} MB"
+  },
+  "types": {
+    "lidar": "LiDAR",
+    "photogrammetry": "摄影测量",
+    "splat": "Splat",
+    "colmap": "COLMAP"
+  },
+  "typeHelp": {
+    "lidar": "由激光扫描仪测得：几何精确。",
+    "photogrammetry": "由照片重建。",
+    "splat": "由柔和色斑构成的照片级采集。",
+    "colmap": "照片重建得到的相机位置和稀疏点。"
+  },
+  "card": {
+    "source": "来源",
+    "fit": "显示全部",
+    "hide": "隐藏",
+    "show": "显示"
+  },
+  "share": {
+    "export": "分享"
+  }
+}
