@@ -18,6 +18,8 @@
  * as "I cannot get away from the one I focused", because you could not.
  */
 
+import { wheelNotches, type Traveller } from './camera-travel'
+
 /** The slice of camera-controls this module touches. */
 export interface NavigableControls<A> {
   dollyToCursor: boolean
@@ -28,10 +30,8 @@ export interface NavigableControls<A> {
   restThreshold: number
   infinityDolly: boolean
   mouseButtons: { left: A; middle: A; right: A }
-  /** Current orbit distance (camera-controls). */
-  readonly distance?: number
-  /** Moves camera and target together along the view direction. */
-  forward?(distance: number, enableTransition?: boolean): unknown
+  /** Off while a gizmo, a grip or a touch aim owns the pointer. */
+  enabled?: boolean
 }
 
 type Listener = (event: Event) => void
@@ -60,6 +60,9 @@ export interface NavOptions<A> {
   burstDollySpeed?: number
   /** DOM element that camera-controls listens to for wheel input. */
   wheelTarget?: NavWheelTarget
+  /** Turns the wheel into travel (camera-travel). Without it, or where it
+   * declines (plans, elevations), the wheel is camera-controls' zoom. */
+  traveller?: Traveller
   /** Shorter values make camera motion settle sooner. */
   smoothTime?: number
   draggingSmoothTime?: number
@@ -108,30 +111,6 @@ export const PINCH_DELTA_SCALE = 4
  * scroll (deltaMode 0, small deltaY, often some deltaX) is a plain wheel
  * already and dollies as it is.
  */
-/** Below this orbit distance (metres) an inward wheel walks the whole rig. */
-export const PUSH_THROUGH_DISTANCE_M = 1.5
-/** One wheel step's walk at rest, and at the end of a sustained gesture. */
-const PUSH_STEP_M = 0.6
-const PUSH_STEP_BURST_M = 2.4
-
-/**
- * How far an inward wheel step should carry camera AND target forward, or 0
- * to leave it to the normal dolly.
- *
- * The dolly is multiplicative: each step closes a fraction of the gap to the
- * orbit target, so near the target it crawls in centimetres and the wheel
- * feels dead — `infinityDolly` only pushes the target by the tiny excess past
- * minDistance. Close to the target the wheel moves forward by a fixed step
- * instead, so you can keep travelling through a scene for as long as you
- * scroll. Small touchpad deltas get a proportional share of the step.
- */
-export function pushThroughStep(distance: number, deltaY: number, deltaMode: number, burst: number): number {
-  if (!(deltaY < 0) || !(distance < PUSH_THROUGH_DISTANCE_M)) return 0
-  const notch = deltaMode === 0 ? Math.min(1, Math.abs(deltaY) / 100) : 1
-  const b = Math.min(1, Math.max(0, burst))
-  return notch * (PUSH_STEP_M + (PUSH_STEP_BURST_M - PUSH_STEP_M) * b)
-}
-
 export function classifyWheel(e: { deltaY: number; deltaMode: number; ctrlKey: boolean }):
   { kind: 'none' } | { kind: 'dolly' } | { kind: 'pinch'; deltaY: number } {
   if (!e.deltaY) return { kind: 'none' }
@@ -154,6 +133,7 @@ export function bindNavigation<A>(
     outwardDollySpeed = 2.6,
     burstDollySpeed = 5,
     wheelTarget,
+    traveller,
     smoothTime = 0.12,
     draggingSmoothTime = 0.065,
     restThreshold = 0.01,
@@ -255,31 +235,28 @@ export function bindNavigation<A>(
       event.target.dispatchEvent(again)
       return
     }
-    const direction = Math.sign(wheel.deltaY)
+    const notches = wheelNotches(wheel)
+    const direction = Math.sign(notches.side || -notches.forward)
     if (direction === 0) return
 
     const now = Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now()
     if (direction === lastWheelDirection && now - lastWheelAt <= WHEEL_BURST_WINDOW_MS) {
-      burst = Math.min(1, burst + WHEEL_BURST_STEP)
+      // By notches, not events: a touchpad sends dozens of tiny ones.
+      burst = Math.min(1, burst + WHEEL_BURST_STEP * Math.min(1, Math.abs(notches.side || notches.forward)))
     } else {
       burst = 0
     }
     lastWheelAt = now
     lastWheelDirection = direction
 
-    // deltaY > 0 is backing away. Let the target run ahead only on the way IN.
-    controls.infinityDolly = direction < 0
-
-    // At the orbit target: walk forward instead of crawling (pushThroughStep).
-    const step = typeof controls.forward === 'function' && typeof controls.distance === 'number'
-      ? pushThroughStep(controls.distance, wheel.deltaY, wheel.deltaMode, burst)
-      : 0
-    if (step > 0) {
+    if (controls.enabled !== false && traveller?.wheel(wheel, burst)) {
       event.preventDefault()
       event.stopImmediatePropagation()
-      void controls.forward?.(step, true)
       return
     }
+
+    // deltaY > 0 is backing away. Let the target run ahead only on the way IN.
+    controls.infinityDolly = direction < 0
 
     const directionalBase = direction > 0 ? outwardDollySpeed : dollySpeed
     controls.dollySpeed = Math.min(
@@ -439,6 +416,7 @@ export function bindNavigation<A>(
     wheelTarget?.removeEventListener('pointerup', onTouchEnd)
     wheelTarget?.removeEventListener('pointercancel', onTouchEnd)
     cancelPress()
+    traveller?.dispose()
     release()
   }
 }

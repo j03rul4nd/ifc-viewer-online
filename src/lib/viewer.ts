@@ -10,6 +10,7 @@ import { safeVoid } from './errors'
 import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
+import { createTraveller } from './camera-travel'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { createFrameCoalescer } from './frame-coalescer'
@@ -1657,7 +1658,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // A fixed near/far + fog hides small elements when zoomed in (near-plane
   // clipping) and fogs out whole buildings when zoomed out. Re-tune both to the
   // actual scene scale so geometry of every size renders crisply.
+  /** What is loaded, as last tuned for: the wheel paces itself by it. */
+  const sceneExtent = new THREE.Box3()
   function tuneSceneToBounds(box: THREE.Box3): void {
+    if (!box.isEmpty()) sceneExtent.copy(box)
     // Map mode owns near/far/fog while active (INV-3) — a model load mid-map
     // must not clobber the 60 km horizon. Re-tuning resumes after exit.
     if (sceneTuneLocked) return
@@ -1785,6 +1789,46 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // So: middle-drag pans (the CAD convention), Shift+left-drag pans too (for
   // anyone without a middle button), and double-clicking geometry re-centres
   // the orbit on the point you clicked without moving the camera.
+  //
+  // The wheel travels towards the cursor instead of zooming (camera-travel).
+  function createWheelTravel(): ReturnType<typeof createTraveller> {
+    const ctrls = world.camera.controls
+    const ray = new THREE.Raycaster()
+    const ndc = new THREE.Vector2()
+    const hit = new THREE.Vector3()
+    const size = (): number => (sceneExtent.isEmpty() ? 20 : sceneExtent.getSize(new THREE.Vector3()).length())
+    return createTraveller({
+      canTravel: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true,
+      getPose: () => ({
+        position: ctrls.getPosition(new THREE.Vector3(), true),
+        target: ctrls.getTarget(new THREE.Vector3(), true),
+      }),
+      rayDirection: (x, y) => {
+        const r = wr.domElement.getBoundingClientRect()
+        ndc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2)
+        ray.setFromCamera(ndc, world.camera.three)
+        return ray.ray.direction.clone()
+      },
+      pick: async (x, y) => (await picker.pick(x, y, { snaps: null }))?.surfacePoint ?? null,
+      openDepth: (position, direction) => {
+        if (sceneExtent.isEmpty()) return size()
+        ray.ray.origin.set(position.x, position.y, position.z)
+        ray.ray.direction.set(direction.x, direction.y, direction.z)
+        if (sceneExtent.containsPoint(ray.ray.origin)) return 0
+        const entry = ray.ray.intersectBox(sceneExtent, hit)
+        return entry ? entry.distanceTo(ray.ray.origin) : size() * 0.25
+      },
+      sceneSize: size,
+      sceneDistance: (p) => (sceneExtent.isEmpty() ? 0 : sceneExtent.getCenter(hit).distanceTo(p as THREE.Vector3)),
+      maxDistance: () => ctrls.maxDistance,
+      moveTo: (target, distance) => {
+        void ctrls.moveTo(target.x, target.y, target.z, true)
+        void ctrls.dollyTo(distance, true)
+        // What a wheel zoom announces: fragments stream, framing redo stands down.
+        ctrls.dispatchEvent({ type: 'control' })
+      },
+    })
+  }
   let unbindNavigation: (() => void) | null = null
   try {
     const ctrls = world.camera.controls
@@ -1797,6 +1841,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       unbindNavigation = bindNavigation(ctrls, window, {
         truckAction: ACTION.TRUCK,
         wheelTarget: wr.domElement,
+        traveller: createWheelTravel(),
       })
     }
   } catch (err) {

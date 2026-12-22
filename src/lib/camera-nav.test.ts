@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, pushThroughStep, PUSH_THROUGH_DISTANCE_M, type NavigableControls, type NavKeyTarget } from './camera-nav'
+import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
 /** camera-controls' ACTION values are opaque numbers; only identity matters. */
 const ORBIT = 1
@@ -296,20 +296,29 @@ describe('classifyWheel', () => {
   })
 })
 
-describe('pushThroughStep', () => {
-  it('leaves a far camera to the normal dolly', () => {
-    expect(pushThroughStep(20, -100, 0, 0)).toBe(0)
+describe('the wheel as travel', () => {
+  function wheelWith(enabled: boolean, takes: boolean) {
+    const controls = { ...makeControls(), enabled }
+    const target = makeTarget()
+    let asked = 0
+    let stopped = false
+    bindNavigation(controls, target, {
+      truckAction: TRUCK, wheelTarget: target,
+      traveller: { wheel: () => { asked++; return takes }, dispose: () => {} },
+    })
+    target.fire('wheel', undefined, {
+      deltaX: 0, deltaY: -100, deltaMode: 0, timeStamp: 1_000,
+      preventDefault: () => {}, stopImmediatePropagation: () => { stopped = true },
+    })
+    return { asked, stopped }
+  }
+  it('keeps the event from the zoom when it travelled', () => {
+    expect(wheelWith(true, true)).toEqual({ asked: 1, stopped: true })
   })
-  it('never walks on the way out', () => {
-    expect(pushThroughStep(0.2, 100, 0, 1)).toBe(0)
+  it('leaves a plan or elevation to the zoom', () => {
+    expect(wheelWith(true, false)).toEqual({ asked: 1, stopped: false })
   })
-  it('walks forward at the target, faster in a sustained gesture', () => {
-    const rest = pushThroughStep(0.2, -100, 0, 0)
-    expect(rest).toBeGreaterThan(0)
-    expect(pushThroughStep(0.2, -100, 0, 1)).toBeGreaterThan(rest)
-  })
-  it('gives a small touchpad delta a proportional step', () => {
-    expect(pushThroughStep(0.2, -10, 0, 0)).toBeCloseTo(pushThroughStep(0.2, -100, 0, 0) / 10)
-    expect(pushThroughStep(PUSH_THROUGH_DISTANCE_M - 0.01, -3, 1, 0)).toBeGreaterThan(0)
+  it('stands down while a gizmo or a grip has the controls off', () => {
+    expect(wheelWith(false, true)).toEqual({ asked: 0, stopped: false })
   })
 })

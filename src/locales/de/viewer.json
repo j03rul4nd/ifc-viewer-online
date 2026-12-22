@@ -395,7 +395,7 @@
     "copyGlobalId": "GlobalId kopieren",
     "more": "Weitere Aktionen"
   },
-  "wheelHintEngage": "In die Ansicht klicken, dann mit dem Mausrad zoomen · oder {{key}} + Mausrad",
+  "wheelHintEngage": "In die Ansicht klicken, dann mit dem Mausrad bewegen · oder {{key}} + Mausrad",
   "explorer": {
     "cardLabel": "Details der Auswahl",
     "navLabel": "In der Szene bewegen",
@@ -411,7 +411,7 @@
     "helpClick": "Auf etwas klicken, um seine Daten zu sehen.",
     "helpDrag": "Ziehen zum Drehen.",
     "helpPan": "Mit rechter Maustaste oder zwei Fingern ziehen, um zu verschieben.",
-    "helpWheel": "Mausrad oder Zwei-Finger-Geste zoomt dorthin, wo Sie zeigen (zuerst in die Ansicht klicken).",
+    "helpWheel": "Mausrad oder Zwei-Finger-Geste bewegt Sie dorthin, wo Sie zeigen, ohne Grenze und auch durch Wände. Umschalt + Mausrad bewegt seitwärts (zuerst in die Ansicht klicken).",
     "helpDouble": "Doppelklick auf einen Punkt, um sich um ihn zu drehen.",
     "explore": "Erkunden",
     "liveCount_one": "{{count}} live",
