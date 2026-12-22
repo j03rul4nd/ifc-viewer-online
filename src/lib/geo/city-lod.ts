@@ -33,6 +33,8 @@ const MAX_WAITING = 2
  * 300 ms: done in one go when it arrived, it froze the camera that asked for it.
  */
 const SEAT_BUDGET_MS = 6
+/** The same with the camera at rest, where the missing streets are what shows. */
+const SEAT_BUDGET_STILL_MS = 14
 /** The plan is re-read this often; a camera does not cross a cell in less. */
 const PLAN_EVERY_MS = 200
 /** A cell out of the plan this long is unloaded. */
@@ -74,8 +76,11 @@ export interface CityLod {
   setTone(tone: ContextTone): void
   /** Triangles the planner may spend (city-cells cityAdmitTriangles). */
   setBudget(triangles: number): void
-  /** Per frame (cheap: it re-plans a few times a second). null = draw nothing. */
-  update(view: CityView | null, ground: CityLodGround | null, anchor: { lat: number; lon: number }): void
+  /**
+   * Per frame (cheap: it re-plans a few times a second). null = draw nothing.
+   * `still`: the camera is at rest, so cells that arrived may take longer slices.
+   */
+  update(view: CityView | null, ground: CityLodGround | null, anchor: { lat: number; lon: number }, still?: boolean): void
   /** The WebGL context came back: three has no arrays to re-upload, rebuild. */
   contextRestored(): void
   stats(): CityLodStats
@@ -251,8 +256,8 @@ export function createCityLod(): CityLod {
   }
 
   /** Put what has arrived on screen, within this frame's budget. */
-  function seatArrived(): void {
-    const until = performance.now() + SEAT_BUDGET_MS
+  function seatArrived(still: boolean): void {
+    const until = performance.now() + (still ? SEAT_BUDGET_STILL_MS : SEAT_BUDGET_MS)
     do {
       if (!seating) {
         const next = arrived.shift()
@@ -381,7 +386,7 @@ export function createCityLod(): CityLod {
 
     setBudget(triangles) { budget = triangles },
 
-    update(view, nextGround, nextAnchor) {
+    update(view, nextGround, nextAnchor, still = false) {
       if (disposed) return
       if (nextAnchor.lat !== anchor.lat || nextAnchor.lon !== anchor.lon) {
         // The scale every cell was built with has changed.
@@ -391,7 +396,7 @@ export function createCityLod(): CityLod {
       ground = nextGround
       const now = performance.now()
       fade(now)
-      seatArrived()
+      seatArrived(still)
       if (now - lastPlan < PLAN_EVERY_MS) return
       lastPlan = now
 

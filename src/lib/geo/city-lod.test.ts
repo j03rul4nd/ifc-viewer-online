@@ -64,6 +64,20 @@ describe('city-lod: cells arriving', () => {
     expect(city.stats()).toMatchObject({ cells: 1, buildings: BUILDINGS })
   })
 
+  it('takes longer slices once the camera is at rest', () => {
+    const framesToSeat = (still: boolean): number => {
+      if (still) city.setTone('neutral') // starts the city over
+      now += 200
+      city.update(view, ground, anchor, still)
+      reply!(answer(sent[sent.length - 1].id))
+      let n = 0
+      while (city.stats().cells === 0 && n < 200) { now += 16; city.update(view, ground, anchor, still); n++ }
+      return n
+    }
+    const moving = framesToSeat(false)
+    expect(framesToSeat(true)).toBeLessThan(moving * 0.6)
+  })
+
   it('does not ask again for a cell that is being seated', () => {
     const id = sent[0].id
     const same = (m: CellRequest): boolean => m.x === sent[0].x && m.y === sent[0].y && m.lod === sent[0].lod
