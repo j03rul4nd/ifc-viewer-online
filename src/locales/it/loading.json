@@ -195,6 +195,7 @@
     "scene": "Impossibile aggiungere il modello alla scena. Riprova o ricarica la pagina.",
     "gpu": "Il dispositivo grafico ha esaurito le risorse o è stato reimpostato. Ricarica la pagina per ripristinarlo.",
     "viewer-unavailable": "Il visualizzatore 3D non era pronto. Riprova tra un momento.",
+    "device-memory": "Questo dispositivo potrebbe non avere abbastanza memoria e la pagina potrebbe chiudersi. Aprilo su un computer o prova comunque.",
     "timeout": "L'operazione ha richiesto troppo tempo ed è stata interrotta. Riprova.",
     "cancelled": "Il caricamento è stato annullato.",
     "unknown": "Si è verificato un problema durante il caricamento. Riprova o controlla i dettagli tecnici."

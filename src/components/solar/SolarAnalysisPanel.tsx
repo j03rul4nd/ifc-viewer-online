@@ -1035,6 +1035,8 @@ export default function SolarAnalysisPanel({ viewerApiRef }: Props) {
     const lost = () => {
       abortRef.current?.abort()
       quickRef.current.cancelled = true
+      // Nothing was running: the viewer recovers by itself, no error to show.
+      if (useSolarAnalysisStore.getState().status !== 'running') return
       useSolarAnalysisStore.getState().setRun({ status: 'error', error: t('workspace.gpuLost') })
     }
     document.addEventListener('webglcontextlost', lost, true)

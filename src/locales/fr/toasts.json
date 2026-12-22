@@ -2,6 +2,8 @@
   "model": {
     "loaded": "\"{{fileName}}\" chargé — {{count}} éléments",
     "loadedFromCache": "\"{{fileName}}\" chargé — {{count}} éléments (depuis le cache ⚡)",
+    "tryAnyway": "Essayer quand même",
+    "notAutoValidated": "Fichier volumineux : pas de validation automatique, pour économiser la mémoire de cet appareil. Appuyez sur Valider quand vous le souhaitez.",
     "loadFailed": "Échec du chargement : {{message}}",
     "demoUnavailable": "Le fichier de démonstration n'a pas pu être chargé. Veuillez ouvrir votre propre fichier IFC.",
     "removeFailed": "Impossible de supprimer le modèle : {{message}}",
@@ -55,6 +57,7 @@
   },
   "viewer": {
     "gpuLost": "La vue 3D a perdu sa mémoire graphique. Rechargez pour la retrouver.",
+    "lightMode": "La page s'est fermée à l'ouverture d'un modèle : elle fonctionne maintenant en mode léger. Un ordinateur offre plus de détails.",
     "reload": "Recharger"
   },
   "requirements": {

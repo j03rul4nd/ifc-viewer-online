@@ -1,0 +1,147 @@
+// ─── Render governor ──────────────────────────────────────────────────────────
+// Spends the device's CPU and GPU where the user can see it. Two pure pieces the
+// viewer drives once per animation frame; docs/DEVICE_PERFORMANCE.md has the
+// reasons and the measurements.
+//
+//   FrameGate           draw only when the picture can have changed. The engine
+//                       redraws every tick, so a phone lying on a table drew the
+//                       same building 60 times a second until it got hot and iOS
+//                       slowed the chip down.
+//   ResolutionGovernor  fewer pixels while the camera moves on a screen this GPU
+//                       cannot fill in time, all of them again when it stops. It
+//                       checks that each step HELPED: a scene limited by the CPU,
+//                       or a browser capped at 30 fps (iPhone Low Power Mode),
+//                       gains nothing from a blurrier picture, so it is undone.
+
+/** Full rate for this long after anything that may change the picture. */
+export const ACTIVE_MS = 600
+/** Safety net for a change nobody announced: how often an idle scene is redrawn. */
+export const HEARTBEAT_MS = 250
+/** …and once nothing at all has happened for LONG_IDLE_MS. */
+export const LONG_HEARTBEAT_MS = 1000
+export const LONG_IDLE_MS = 5000
+
+export class FrameGate {
+  private activeUntil: number
+  private lastRender = -Infinity
+  private lastChange: number
+
+  constructor(now = 0) {
+    this.activeUntil = now + ACTIVE_MS
+    this.lastChange = now
+  }
+
+  /** Something may have changed (input, a load, a repaint, a resize). */
+  wake(now: number, forMs = ACTIVE_MS): void {
+    this.activeUntil = Math.max(this.activeUntil, now + forMs)
+    this.lastChange = Math.max(this.lastChange, now)
+  }
+
+  /** Time since anything last changed. */
+  idleFor(now: number): number { return now - this.lastChange }
+
+  /** `changed`: the camera moved, a draw was requested, or the scene animates by itself. */
+  shouldRender(now: number, changed: boolean): boolean {
+    if (changed) this.lastChange = now
+    const beat = now - this.lastChange > LONG_IDLE_MS ? LONG_HEARTBEAT_MS : HEARTBEAT_MS
+    if (!changed && now >= this.activeUntil && now - this.lastRender < beat) return false
+    this.lastRender = now
+    return true
+  }
+}
+
+/** Fractions of the normal pixel ratio, best first (model-viewer uses the same idea). */
+const STEPS = [1, 0.85, 0.7, 0.6, 0.5] as const
+/** Frames judged together. Long enough to ignore one hitch, short enough to react in ~¼ s. */
+export const WINDOW_FRAMES = 12
+/** Slower than ~42 fps is worth trading pixels for. */
+export const SLOW_FRAME_MS = 24
+/** What a jump down aims for, assuming the cost follows the pixel count. */
+const TARGET_FRAME_MS = 17
+/** Fast enough to try sharper pixels again (a 60 Hz screen never reports less than 16.7). */
+export const FAST_FRAME_MS = 18.5
+/** A step must win at least this share of the frame, or pixels were not the problem. */
+const WORTH_IT = 0.92
+const RETRY_DOWN_MS = 20_000
+const RETRY_UP_MS = 8_000
+const MAX_BACKOFF = 8
+
+function median(a: number[]): number {
+  const s = [...a].sort((x, y) => x - y)
+  return s[s.length >> 1]
+}
+
+export class ResolutionGovernor {
+  private readonly steps: readonly number[]
+  private level = 0
+  private window: number[] = []
+  /** Median before the last step down, until the step has been judged. */
+  private before: number | null = null
+  private from = 0
+  private noDownUntil = -Infinity
+  private noUpUntil = -Infinity
+  private downBackoff = 1
+  private upBackoff = 1
+  /** The last step was a try upwards: failing it lengthens the wait for the next. */
+  private triedUp = false
+
+  constructor(minScale: number) {
+    this.steps = STEPS.filter((s) => s >= minScale - 1e-6)
+  }
+
+  /** The scale for a moving camera. At rest the viewer always draws at 1. */
+  get scale(): number { return this.steps[this.level] }
+
+  /** The camera stopped: a half-filled window would mix two gestures. */
+  pause(): void { this.window = [] }
+
+  /** One frame of a moving camera; `dt` is the time since the previous one. */
+  frame(now: number, dt: number): number {
+    // A hidden tab or a long stall (a file being read) is not a frame rate.
+    if (!(dt > 0) || dt > 400) return this.scale
+    this.window.push(dt)
+    if (this.window.length < WINDOW_FRAMES) return this.scale
+    const ms = median(this.window)
+    this.window = []
+
+    if (this.before !== null) {
+      const helped = ms <= this.before * WORTH_IT
+      this.before = null
+      if (!helped) {
+        this.level = this.from
+        this.noDownUntil = now + RETRY_DOWN_MS * this.downBackoff
+        this.downBackoff = Math.min(MAX_BACKOFF, this.downBackoff * 2)
+        return this.scale
+      }
+      this.downBackoff = 1
+    }
+
+    if (ms > SLOW_FRAME_MS) {
+      if (this.level < this.steps.length - 1 && now >= this.noDownUntil) {
+        // Coming straight back from a try upwards needs no proof: it was fast there.
+        if (this.triedUp) {
+          this.upBackoff = Math.min(MAX_BACKOFF, this.upBackoff * 2)
+          this.triedUp = false
+          this.level++
+        } else {
+          // One jump to where the pixels should fit: small steps are lost in the
+          // noise, and at 10 fps each one takes over a second to judge.
+          const fits = this.scale * Math.sqrt(TARGET_FRAME_MS / ms)
+          const next = this.steps.findIndex((s, i) => i > this.level && s <= fits)
+          this.from = this.level
+          this.before = ms
+          this.level = next < 0 ? this.steps.length - 1 : next
+        }
+        this.noUpUntil = now + RETRY_UP_MS * this.upBackoff
+      }
+    } else if (ms < FAST_FRAME_MS && this.level > 0) {
+      this.triedUp = false
+      if (now >= this.noUpUntil) {
+        this.level--
+        this.triedUp = true
+        this.noUpUntil = now + RETRY_UP_MS * this.upBackoff
+      }
+    }
+    return this.scale
+  }
+}

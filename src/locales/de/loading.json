@@ -195,6 +195,7 @@
     "scene": "Das Modell konnte nicht zur Szene hinzugefügt werden. Versuchen Sie es erneut oder laden Sie die Seite neu.",
     "gpu": "Dem Grafikgerät sind die Ressourcen ausgegangen, oder es wurde zurückgesetzt. Laden Sie die Seite neu, um es wiederherzustellen.",
     "viewer-unavailable": "Der 3D-Viewer war nicht bereit. Versuchen Sie es gleich noch einmal.",
+    "device-memory": "Dieses Gerät hat dafür möglicherweise nicht genug Speicher, und die Seite könnte geschlossen werden. Öffnen Sie die Datei am Computer oder versuchen Sie es trotzdem.",
     "timeout": "Der Vorgang hat zu lange gedauert und wurde abgebrochen. Versuchen Sie es erneut.",
     "cancelled": "Das Laden wurde abgebrochen.",
     "unknown": "Beim Laden ist etwas schiefgelaufen. Versuchen Sie es erneut oder prüfen Sie die technischen Details."

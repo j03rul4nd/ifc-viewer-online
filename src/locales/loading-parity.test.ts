@@ -130,7 +130,7 @@ describe('loading locale parity', () => {
     expect(Object.keys(LABEL_MAPS.phaseActive)).toHaveLength(16)
     expect(Object.keys(LABEL_MAPS.status)).toHaveLength(9)
     expect(Object.keys(LABEL_MAPS.wait)).toHaveLength(8)
-    expect(Object.keys(LABEL_MAPS.error)).toHaveLength(16)
+    expect(Object.keys(LABEL_MAPS.error)).toHaveLength(17)
     expect(Object.keys(LABEL_MAPS.discipline)).toHaveLength(13)
     expect(Object.keys(LABEL_MAPS.disciplineShort)).toHaveLength(13)
     expect(Object.keys(LABEL_MAPS.priority)).toHaveLength(5)
