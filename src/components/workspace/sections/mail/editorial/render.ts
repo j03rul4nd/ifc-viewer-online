@@ -226,8 +226,8 @@ export function renderIssue(issue: Issue, pub: Publication, o: RenderOptions): R
       }
       case 'clashes': {
         head(b.title)
-        const th = (t: string, al = '', cls = '') => `<td${al}${at(K(cls), dim, hairB, 'padding:6px 0;', body('600 13px/20px'))}>${esc(t)}</td>`
-        row(`<table role="presentation" width="100%"><tr>${th(lab('pair'))}${th('←', ' align="right"')}${th('→', ' align="right"')}${th(lab('owner'), ' style="padding-left:16px"', 'hide-m')}${th(lab('due'), ' align="right"')}</tr>`
+        const th = (t: string, al = '', cls = '', pad = '') => `<td${al}${at(K(cls), dim, hairB, 'padding:6px 0;', pad, body('600 13px/20px'))}>${esc(t)}</td>`
+        row(`<table role="presentation" width="100%"><tr>${th(lab('pair'))}${th('←', ' align="right"')}${th('→', ' align="right"')}${th(lab('owner'), '', 'hide-m', 'padding-left:16px;')}${th(lab('due'), ' align="right"')}</tr>`
           + b.rows.map((r) => `<tr><td${at(hairB, 'padding:10px 0;white-space:nowrap;')}>${tag(r.a)} ${tag(r.b)}</td>`
             + `<td align="right"${at(faint, hairB, num('13px/20px'))}>${r.prev}</td>`
             + `<td align="right"${at(ink, hairB, num('600 13px/20px'))}>${r.open}</td>`
