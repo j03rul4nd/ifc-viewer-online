@@ -2428,5 +2428,14 @@
   "Precise": "Précise",
   "Editorial": "Éditoriale",
   "Technical": "Technique",
-  "Use the palette colour": "Utiliser la couleur de la palette"
+  "Use the palette colour": "Utiliser la couleur de la palette",
+  "Open points": "Points ouverts",
+  "Quality score": "Qualité",
+  "Next milestone": "Prochaine étape",
+  "Main image": "Image principale",
+  "Upload image": "Importer une image",
+  "Image caption": "Légende",
+  "Federated model · v4 · 14 Oct 2026": "Maquette fédérée · v4 · 14 oct. 2026",
+  "Use a JPG, PNG or WebP image of 1 MB or less.": "Utilisez une image JPG, PNG ou WebP de 1 Mo maximum.",
+  "Without an image, the page uses the first saved view of the model.": "Sans image, la page utilise la première vue enregistrée de la maquette."
 }

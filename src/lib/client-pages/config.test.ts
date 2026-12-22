@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import {
-  normalizeHex, contrast, textOn, checkContrast, brandVars, brandScale, brandRoles, hexToOklch, oklchToHex, storyOrder, changeFeed, STATUS_IDS, TEMPLATE_BLOCKS, patternSvg, patternUrl, PATTERN_IDS,
+  normalizeHex, contrast, textOn, checkContrast, brandVars, brandScale, brandRoles, hexToOklch, oklchToHex, keyFigures, storyOrder, changeFeed, STATUS_IDS, TEMPLATE_BLOCKS, patternSvg, patternUrl, PATTERN_IDS,
   slugify, slugProblem, uniqueSlug, logoProblem, isLogoDataUrl, newPage, sanitizePage, parsePages,
   loadPages, savePages, STORAGE_KEY, moveBlock, toggleBlock, previewPath, slugFromPreviewPath, MAX_LOGO_BYTES,
   type ClientPage, type KeyValueStore,
@@ -227,5 +227,21 @@ describe('story order', () => {
     const many = Array.from({ length: 9 }, (_, i) => v(`v${i + 1}`, `2026-0${1 + (i % 9)}-01`, 50 + i, 3))
     expect(changeFeed([{ name: 'H', versions: many }], '2025-01-01')).toHaveLength(7)
     expect(changeFeed([{ name: 'H', versions: [] }])).toEqual([])
+  })
+})
+
+describe('hero image and key figures', () => {
+  it('keeps an uploaded image or a site path, drops anything else; old pages have none', () => {
+    expect(sanitizePage({ id: 'a', slug: 'a' })).toMatchObject({ hero: '', heroCaption: '' })
+    expect(sanitizePage({ id: 'a', slug: 'a', hero: '/images/mail/model-view-hotel-vela.jpg', heroCaption: 'Modelo federado · v4' })).toMatchObject({ hero: '/images/mail/model-view-hotel-vela.jpg', heroCaption: 'Modelo federado · v4' })
+    expect(sanitizePage({ id: 'a', slug: 'a', hero: 'data:image/png;base64,iVBORw0KGgo=' })!.hero).toBe('data:image/png;base64,iVBORw0KGgo=')
+    for (const bad of ['https://evil.example/x.jpg', 'javascript:alert(1)', 'data:image/svg+xml;base64,PHN2Zz4=', '//x.jpg']) expect(sanitizePage({ id: 'a', slug: 'a', hero: bad })!.hero).toBe('')
+  })
+  it('sums open points, takes the newest quality with its change and the next open date', () => {
+    const v = (label: string, date: string, score: number, issues: number) => ({ label, date, score, issues, fixedIssues: 0 })
+    const k = keyFigures([{ versions: [v('v3', '2026-10-01', 66, 140), v('v4', '2026-10-14', 81, 118)] }, { versions: [v('v1', '2026-10-11', 58, 233)] }],
+      [{ name: 'A', date: '2026-09-15', done: true }, { name: 'C', date: '2026-12-18', done: false }, { name: 'B', date: '2026-11-23', done: false }])
+    expect(k).toEqual({ open: 351, score: 81, delta: 15, next: { name: 'B', date: '2026-11-23', done: false } })
+    expect(keyFigures([], [])).toEqual({ open: 0, score: null, delta: null, next: null })
   })
 })

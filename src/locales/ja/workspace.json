@@ -2428,5 +2428,14 @@
   "Precise": "精確",
   "Editorial": "エディトリアル",
   "Technical": "テクニカル",
-  "Use the palette colour": "パレットの色を使う"
+  "Use the palette colour": "パレットの色を使う",
+  "Open points": "未解決の項目",
+  "Quality score": "品質スコア",
+  "Next milestone": "次のマイルストーン",
+  "Main image": "メイン画像",
+  "Upload image": "画像をアップロード",
+  "Image caption": "画像のキャプション",
+  "Federated model · v4 · 14 Oct 2026": "統合モデル · v4 · 2026年10月14日",
+  "Use a JPG, PNG or WebP image of 1 MB or less.": "1 MB以下のJPG、PNG、WebP画像を使ってください。",
+  "Without an image, the page uses the first saved view of the model.": "画像がない場合は、モデルの最初の保存ビューを使います。"
 }

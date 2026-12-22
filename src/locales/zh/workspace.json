@@ -2428,5 +2428,14 @@
   "Precise": "精确",
   "Editorial": "编辑风格",
   "Technical": "技术风格",
-  "Use the palette colour": "使用配色中的颜色"
+  "Use the palette colour": "使用配色中的颜色",
+  "Open points": "未解决事项",
+  "Quality score": "质量评分",
+  "Next milestone": "下一个里程碑",
+  "Main image": "主图",
+  "Upload image": "上传图片",
+  "Image caption": "图片说明",
+  "Federated model · v4 · 14 Oct 2026": "联合模型 · v4 · 2026年10月14日",
+  "Use a JPG, PNG or WebP image of 1 MB or less.": "请使用 1 MB 以内的 JPG、PNG 或 WebP 图片。",
+  "Without an image, the page uses the first saved view of the model.": "没有图片时，页面使用模型的第一个已保存视图。"
 }

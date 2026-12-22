@@ -80,6 +80,10 @@ export interface ClientPage {
   welcome: string
   blocks: BlockId[]
   template: TemplateId
+  /** Large model image under the title: an uploaded data URL or a same-site path; '' uses the scene's first saved view, if any. */
+  hero: string
+  /** Caption under it: model, revision, date. */
+  heroCaption: string
   /** Scene shown by the scene block; '' for the project's latest. */
   sceneId: string
   milestones: Milestone[]
@@ -95,6 +99,8 @@ export const STORAGE_KEY = 'ifc:client-pages:v1'
 export const MAX_PAGES = 20
 export const MAX_LOGO_BYTES = 256 * 1024
 export const MAX_WELCOME = 600
+export const MAX_HERO_BYTES = 1024 * 1024
+export const MAX_HERO_CAPTION = 160
 
 // The page's own backgrounds and text: neutral, fixed, so contrast is predictable.
 // theme-allow-color — page surfaces of the client page (content, not workspace chrome)
@@ -372,6 +378,11 @@ export function logoProblem(type: string, bytes: number): LogoProblem | null {
   return null
 }
 
+const HERO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/
+/** An uploaded raster image (≤ 1 MB) or a path on this site (`/images/…`). */
+export const isHeroSrc = (s: string): boolean =>
+  (HERO.test(s) && s.length <= Math.ceil(MAX_HERO_BYTES * 1.4) + 40) || /^\/(?!\/)[A-Za-z0-9/_.-]{1,200}\.(jpg|jpeg|png|webp)$/.test(s)
+
 export const isLogoDataUrl = (s: string): boolean => LOGO.test(s) && s.length <= Math.ceil(MAX_LOGO_BYTES * 1.4) + 40
 
 // ── Create, sanitise, store ───────────────────────────────────────────────────
@@ -384,7 +395,7 @@ export function newPage(name: string, pages: ClientPage[], now = new Date().toIS
     logo: '', brand: normalizeHex(brand) ?? '', type: DEFAULT_TYPE, palette: DEFAULT_PALETTE, surface: 'light', pattern: 'grid',
     status: 'none', statusNote: '', statusAt: '',
     welcomeTitle: '', welcome: '', blocks: [...DEFAULT_BLOCKS], projectId: '',
-    template: 'simple', sceneId: '', milestones: [], asks: [],
+    template: 'simple', hero: '', heroCaption: '', sceneId: '', milestones: [], asks: [],
     contactName: '', contactEmail: '', updatedAt: now,
   }
 }
@@ -428,6 +439,8 @@ export function sanitizePage(raw: unknown): ClientPage | null {
     blocks: [...new Set(order)],
     // Pages saved before there were templates keep the plain one.
     template: TEMPLATE_IDS.includes(r.template as TemplateId) ? (r.template as TemplateId) : 'simple',
+    hero: isHeroSrc(str(r.hero, MAX_HERO_BYTES * 2)) ? str(r.hero, MAX_HERO_BYTES * 2) : '',
+    heroCaption: str(r.heroCaption, MAX_HERO_CAPTION),
     sceneId: /^[A-Za-z0-9_-]{1,60}$/.test(str(r.sceneId, 60)) ? str(r.sceneId, 60) : '',
     milestones: rows(r.milestones).map((m) => ({ name: str(m.name, 80), date: day(m.date), done: m.done === true })).filter((m) => m.name),
     asks: rows(r.asks).map((a) => ({ text: str(a.text, 160), due: day(a.due) })).filter((a) => a.text),
@@ -512,4 +525,21 @@ export function typeCss(type: TypeId): string {
     + `${R} code,${R} .cp-mono{font-family:var(--cp-font-mono)}`
     + `${R}:lang(ja),${R}:lang(zh){line-height:1.7}${R}:lang(ja) *,${R}:lang(zh) *{letter-spacing:0!important;font-style:normal}`
     + `${R}:lang(th){line-height:1.6}`
+}
+
+// ── Key figures ───────────────────────────────────────────────────────────────
+
+export interface KeyFigures { open: number; score: number | null; delta: number | null; next: Milestone | null }
+
+/** Open points across the page's projects, quality of the newest version and its change, the next date. */
+export function keyFigures(projects: Array<{ versions: VersionLike[] }>, milestones: Milestone[]): KeyFigures {
+  const lasts = projects.map((p) => ({ v: p.versions[p.versions.length - 1], prev: p.versions[p.versions.length - 2] })).filter((x) => x.v)
+  const newest = [...lasts].sort((a, b) => b.v.date.localeCompare(a.v.date))[0]
+  const next = milestones.filter((m) => !m.done && m.date).sort((a, b) => a.date.localeCompare(b.date))[0] ?? null
+  return {
+    open: lasts.reduce((n, x) => n + x.v.issues, 0),
+    score: newest ? newest.v.score : null,
+    delta: newest?.prev ? newest.v.score - newest.prev.score : null,
+    next,
+  }
 }

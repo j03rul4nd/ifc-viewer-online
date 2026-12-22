@@ -18,7 +18,7 @@ import { loadCompanyBrand } from '../../../lib/brand/company-brand'
 import { localDay } from '../../../lib/workspace/work/model'
 import {
   BLOCK_IDS, MAX_PAGES, MAX_STATUS_NOTE, PAGES_EVENT, PATTERN_IDS, STATUS_IDS, TEMPLATE_BLOCKS, brandScale, TEMPLATE_IDS, checkContrast, findBySlug, isLogoDataUrl, loadPages, logoProblem, moveBlock,
-  PALETTES, PALETTE_IDS, TYPE_DIRECTIONS, TYPE_IDS, surfaceFor, newPage, normalizeHex, previewPath, savePages, slugFromPreviewPath, slugProblem, slugify, toggleBlock,
+  PALETTES, PALETTE_IDS, TYPE_DIRECTIONS, TYPE_IDS, surfaceFor, MAX_HERO_BYTES, MAX_HERO_CAPTION, newPage, normalizeHex, previewPath, savePages, slugFromPreviewPath, slugProblem, slugify, toggleBlock,
   type BlockId, type ClientPage, type ContrastCheck, type PaletteId, type TypeId, type PatternId, type ProjectStatus, type TemplateId,
 } from '../../../lib/client-pages/config'
 
@@ -174,6 +174,8 @@ const iconBtn = 'shrink-0 w-[38px] h-[38px] sm:w-[28px] sm:h-[28px] grid place-i
 function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: { page: ClientPage; pages: ClientPage[]; data: SectionProps['data']; scenes: FileScene[]; onChange: (p: ClientPage) => void; onDelete: () => void; onOpenScene: (id: string) => void }) {
   const tx = useTx()
   const [logoError, setLogoError] = useState('')
+  const [heroError, setHeroError] = useState('')
+  const heroFile = useRef<HTMLInputElement>(null)
   const [slugDraft, setSlugDraft] = useState(page.slug)
   const [width, setWidth] = useState<'desktop' | 'phone'>('desktop')
   const file = useRef<HTMLInputElement>(null)
@@ -188,6 +190,14 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
     taken: tx('Another page already uses this address.'), reserved: tx('This word is reserved. Pick another.'),
   })[slugIssue]
 
+  const onHero = (f: File | undefined) => {
+    if (!f) return
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > MAX_HERO_BYTES) { setHeroError(tx('Use a JPG, PNG or WebP image of 1 MB or less.')); return }
+    setHeroError('')
+    const r = new FileReader()
+    r.onload = () => { if (typeof r.result === 'string') set('hero', r.result) }
+    r.readAsDataURL(f)
+  }
   const onLogo = (f: File | undefined) => {
     if (!f) return
     const problem = logoProblem(f.type, f.size)
@@ -259,6 +269,15 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
               )
             })}
           </ul>
+        </Group>
+        <Group title={tx('Main image')}>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-0 aspect-[16/9] max-h-24 grid place-items-center overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)]">{page.hero ? <img src={page.hero} alt="" className="w-full h-full object-cover" /> : <span className="px-2 text-center text-[12.5px] text-[var(--text-dim)]">{tx('Without an image, the page uses the first saved view of the model.')}</span>}</div>
+            <input ref={heroFile} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { onHero(e.target.files?.[0]); e.target.value = '' }} data-testid="cp-hero-input" />
+            {page.hero ? <Quiet onClick={() => set('hero', '')}>{tx('Remove')}</Quiet> : <Quiet onClick={() => heroFile.current?.click()}><Upload size={14} aria-hidden />{tx('Upload image')}</Quiet>}
+          </div>
+          {heroError && <p className="text-[12px] text-[var(--danger)]" role="alert">{heroError}</p>}
+          <Field label={tx('Image caption')}><input className={inputClass} value={page.heroCaption} maxLength={MAX_HERO_CAPTION} placeholder={tx('Federated model · v4 · 14 Oct 2026')} onChange={(e) => set('heroCaption', e.target.value)} /></Field>
         </Group>
         <Group title={tx('Brand')}>
           <div className="flex items-center gap-2">

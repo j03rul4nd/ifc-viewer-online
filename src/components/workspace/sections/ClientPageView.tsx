@@ -10,7 +10,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AlertTriangle, ArrowUpRight, Check, CheckCircle2, XCircle } from 'lucide-react'
 import { useTx, wsLocale, type Tx } from '../i18n'
-import { STATUS_COLORS, brandVars, typeCss, changeFeed, patternUrl, storyOrder, type BlockId, type ChangeItem, type ClientPage, type ProjectStatus } from '../../../lib/client-pages/config'
+import { STATUS_COLORS, brandVars, keyFigures, typeCss, changeFeed, patternUrl, storyOrder, type BlockId, type ChangeItem, type ClientPage, type ProjectStatus } from '../../../lib/client-pages/config'
 import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
 import type { WorkspaceData } from '../sample-data'
 import { ViewThumb } from '../studio/ViewThumb'
@@ -144,6 +144,40 @@ function Scene({ scene, onOpen, tx, className = '', strip = true, button = true 
   )
 }
 
+/** The model, large, under the title: the uploaded image, else the scene's first saved view, else nothing. */
+function Hero({ page, scene, className = '' }: { page: ClientPage; scene: FileScene | undefined; className?: string }) {
+  const view = scene?.views?.[0]
+  if (!page.hero && !view) return null
+  const caption = page.heroCaption || view?.name || ''
+  return (
+    <figure className={className} data-testid="cp-hero">
+      {page.hero
+        ? <img src={page.hero} alt={caption} className="block w-full aspect-[16/9] object-cover rounded-[4px]" style={{ background: 'var(--cp-card)' }} />
+        : <ViewThumb view={view} className="!aspect-[16/9] rounded-[4px]" />}
+      {caption && <figcaption className="mt-2 text-[length:var(--cp-fs-small)] tabular-nums" style={{ color: 'var(--cp-dim)' }}>{caption}</figcaption>}
+    </figure>
+  )
+}
+
+/** Three numbers a client reads at a glance: open points, quality and its change, the next date. */
+function Figures({ projects, page, tx, narrow, className = '' }: { projects: WorkspaceData['projects']; page: ClientPage; tx: Tx; narrow: boolean; className?: string }) {
+  const k = keyFigures(projects, page.milestones)
+  const cells: Array<[string, string, string]> = [
+    [tx('Open points'), String(k.open), ''],
+    ...(k.score != null ? [[tx('Quality score'), `${k.score}`, k.delta ? (k.delta > 0 ? `+${k.delta}` : `${k.delta}`) : '']] as Array<[string, string, string]> : []),
+    ...(k.next ? [[tx('Next milestone'), fmtDate(k.next.date), k.next.name]] as Array<[string, string, string]> : []),
+  ]
+  if (!projects.length) return null
+  return (
+    <dl className={`grid ${narrow ? 'grid-cols-1 gap-4' : 'grid-cols-3 gap-8'} border-t border-b border-[var(--cp-border)] py-5 ${className}`} data-testid="cp-figures">
+      {cells.map(([label, value, note]) => <div key={label} className="min-w-0">
+        <dt className="text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{label}</dt>
+        <dd className="mt-1 flex items-baseline gap-2 tabular-nums"><span className="text-[length:var(--cp-fs-3)] leading-none font-semibold">{value}</span>{note && <span className="text-[length:var(--cp-fs-small)] [overflow-wrap:anywhere]" style={{ color: 'var(--cp-dim)' }}>{note}</span>}</dd>
+      </div>)}
+    </dl>
+  )
+}
+
 // ── The page ──────────────────────────────────────────────────────────────────
 
 export default function ClientPageView({ page, data, scenes = [], owner, narrow = false, onEdit, onOpenScene }: ClientPageProps) {
@@ -187,7 +221,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <ul className="mt-2">{changes.map((c, i) => <li key={i} className="flex items-baseline gap-4 border-t border-[var(--cp-border)] py-3 text-[length:var(--cp-fs-1)]"><span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{changeText(tx, c)}</span><span className="shrink-0 whitespace-nowrap tabular-nums text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{fmtDate(c.date)}</span></li>)}</ul>
       ) : <None>{tx('Nothing new since the last version.')}</None>
       case 'asks': return page.asks.length ? (
-        <ol className="mt-2">{page.asks.map((a, i) => <li key={i} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-[var(--cp-border)] py-3 text-[length:var(--cp-fs-1)]"><span className="flex-1 min-w-[12ch] [overflow-wrap:anywhere]">{a.text}</span>{a.due && <span className="shrink-0 whitespace-nowrap tabular-nums font-medium">{tx('by {{date}}', { date: fmtDate(a.due) })}</span>}{page.contactEmail && <a href={`mailto:${page.contactEmail}?subject=${encodeURIComponent(a.text)}`} className="shrink-0 font-medium underline underline-offset-2" style={{ color: 'var(--cp-link)' }}>{tx('Reply')}</a>}</li>)}</ol>
+        <ol className="mt-2">{page.asks.map((a, i) => <li key={i} className="border-t border-[var(--cp-border)] py-3 text-[length:var(--cp-fs-1)]"><p className="[overflow-wrap:anywhere]">{a.text}</p><p className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[length:var(--cp-fs-small)]">{a.due && <span className="whitespace-nowrap tabular-nums font-medium">{tx('by {{date}}', { date: fmtDate(a.due) })}</span>}{page.contactEmail && <a href={`mailto:${page.contactEmail}?subject=${encodeURIComponent(a.text)}`} className="font-medium underline underline-offset-2" style={{ color: 'var(--cp-link)' }}>{tx('Reply')}</a>}</p></li>)}</ol>
       ) : <None>{tx('Nothing for now. We will write it here when there is.')}</None>
       case 'delivery': return projects.length ? (
         <ul className="mt-2">{projects.map((p) => { const v = last(p); if (!v) return null; return (
@@ -227,6 +261,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <main className={narrow ? 'px-5 py-8' : 'px-14 py-12 max-w-[860px]'}>
           {heading(narrow ? 'text-[length:var(--cp-fs-3)] leading-tight' : 'text-[length:var(--cp-fs-4)] leading-[1.1]', newest ? tx('Version {{version}} is ready', { version: newest.label }) : tx('Your delivery is ready'))}
           {welcome('mt-4 text-[length:var(--cp-fs-1)]')}
+          <Hero page={page} scene={page.blocks.includes('scene') ? undefined : scene} className="mt-8" />
           <div className={narrow ? 'mt-9 space-y-9' : 'mt-12 space-y-12'}>{blocks.filter((b) => narrow || b !== 'contact').map((b) => block(b))}</div>
         </main>
       </div>{foot}</>)
@@ -240,16 +275,16 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <header className={narrow ? 'px-5 pt-6' : 'px-12 pt-10'}><div className="flex items-center justify-between gap-6"><Mark page={page} owner={owner} />{project && !narrow && <span className="text-[length:var(--cp-fs-1)] text-right" style={{ color: 'var(--cp-dim)' }}>{project.name}</span>}</div></header>
         <main className={`flex-1 ${narrow ? 'px-5 py-8' : 'px-12 py-12'}`}>
           {heading(narrow ? 'text-[length:var(--cp-fs-3)] leading-tight' : 'text-[length:var(--cp-fs-4)] leading-[1.08] max-w-[20ch]', tx('Where your project stands'))}
+          {(page.welcome || onEdit) && welcome(`${narrow ? 'mt-4' : 'mt-5'} text-[length:var(--cp-fs-2)] leading-[1.4]`)}
+          <Hero page={page} scene={page.blocks.includes('scene') ? undefined : scene} className={narrow ? 'mt-7' : 'mt-10'} />
+          <Figures projects={projects} page={page} tx={tx} narrow={narrow} className={narrow ? 'mt-7' : 'mt-10'} />
           {/* The story first: verdict and what we need on the left, what changed on the right (one column on a phone, in that order). */}
-          {(lead.length > 0 || asks) && <div className={narrow ? 'mt-8 space-y-9' : 'mt-10 grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-x-14 gap-y-10'}>
+          {(lead.length > 0 || asks) && <div className={narrow ? 'mt-8 space-y-9' : 'mt-12 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1.35fr)] gap-x-14 gap-y-10'}>
             {narrow ? <>{lead.map((b) => block(b))}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</>
               : <><div className="space-y-10 min-w-0">{lead.includes('verdict') && block('verdict')}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</div><div className="min-w-0">{lead.includes('changes') && block('changes')}</div></>}
           </div>}
           {page.blocks.includes('milestones') && <section data-testid="cp-block-milestones" aria-label={title('milestones')} className={narrow ? 'mt-8' : 'mt-12'}><Milestones page={page} narrow={narrow} tx={tx} /></section>}
-          <div className={narrow ? 'mt-9 space-y-9' : `mt-14 grid gap-x-14 gap-y-12 ${page.welcome || onEdit ? 'grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]' : ''}`}>
-            {(page.welcome || onEdit) && <div className="space-y-8">{welcome('text-[length:var(--cp-fs-1)]')}</div>}
-            <div className="space-y-10 min-w-0">{rest.map((b) => block(b))}</div>
-          </div>
+          {rest.length > 0 && <div className={narrow ? 'mt-9 space-y-9' : 'mt-14 space-y-10 max-w-[860px]'}>{rest.map((b) => block(b))}</div>}
         </main>{foot}</>)
     }
 

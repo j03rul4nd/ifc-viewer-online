@@ -2428,5 +2428,14 @@
   "Precise": "Precisa",
   "Editorial": "Editorial",
   "Technical": "Técnica",
-  "Use the palette colour": "Usar a cor da paleta"
+  "Use the palette colour": "Usar a cor da paleta",
+  "Open points": "Pontos em aberto",
+  "Quality score": "Qualidade",
+  "Next milestone": "Próximo marco",
+  "Main image": "Imagem principal",
+  "Upload image": "Carregar imagem",
+  "Image caption": "Legenda",
+  "Federated model · v4 · 14 Oct 2026": "Modelo federado · v4 · 14 out 2026",
+  "Use a JPG, PNG or WebP image of 1 MB or less.": "Use uma imagem JPG, PNG ou WebP de até 1 MB.",
+  "Without an image, the page uses the first saved view of the model.": "Sem imagem, a página usa a primeira vista guardada do modelo."
 }
