@@ -2226,6 +2226,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         setLookAt: (...pose) => ctrls.setLookAt(...pose),
         mouseButtons: ctrls.mouseButtons,
       }, window, {
+        // Keys at walking pace look dead from high over the map.
+        speedScale: () => {
+          const { x, y, z } = world.camera.three.position
+          const ground = travelGroundAt(x, z)
+          return ground === null || sceneExtent.containsPoint(world.camera.three.position) ? 1 : Math.max(1, (y - ground) / 10)
+        },
         noneAction: ACTION.NONE,
         pointerTarget: wr.domElement,
         // Fragments stream geometry on camera movement, and walking never fires

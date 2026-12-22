@@ -139,6 +139,9 @@ export interface WalkOptions<A> {
    * see, so "forward" there means up the screen instead.
    */
   isOrthographic?: () => boolean
+  /** Multiplies the speed outside walk mode, for a host that can be high above
+   * its scene. In the mode the speed is the one on screen. */
+  speedScale?: () => number
   /** Reports whether the pointer is currently captured, for hosts with a DOM. */
   isPointerLocked?: () => boolean
   exitPointerLock?: () => void
@@ -258,6 +261,7 @@ export function bindWalkNavigation<A>(
     onMove,
     onStateChange,
     isOrthographic = () => false,
+    speedScale = () => 1,
     isPointerLocked = () => (typeof document !== 'undefined' && document.pointerLockElement != null),
     exitPointerLock = () => { if (typeof document !== 'undefined') document.exitPointerLock?.() },
   }: WalkOptions<A>,
@@ -445,6 +449,7 @@ export function bindWalkNavigation<A>(
       // sprint, which is the whole point of having a stick.
       const throttle = Math.min(1, mag) / mag
       const s = walkSpeed * (sprint ? sprintMultiplier : 1) * (creep ? creepMultiplier : 1) * throttle
+        * (active ? 1 : speedScale())
       desiredX = ax * s; desiredY = ay * s; desiredZ = az * s
       glideTo = null   // any input cancels a teleport still in flight
     }

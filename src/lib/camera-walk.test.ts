@@ -285,6 +285,19 @@ describe('bindWalkNavigation', () => {
     expect(controls.look.tx).toBeCloseTo(0, 5)
   })
 
+  it('covers more ground from high above the scene, but not in walk mode', () => {
+    setup({ speedScale: () => 50 })
+    nav.setAmbientMovement(true)
+    target.fire('keydown', key('KeyW'))
+    run(1)
+    expect(controls.look.pz).toBeCloseTo(-100)
+    setup({ speedScale: () => 50 })
+    nav.start()
+    target.fire('keydown', key('KeyW'))
+    run(1)
+    expect(controls.look.pz).toBeCloseTo(-2)
+  })
+
   it('stops asking for frames once ambient movement has coasted to a stop', () => {
     let scheduled = 0
     let pending: ((t: number) => void) | null = null
