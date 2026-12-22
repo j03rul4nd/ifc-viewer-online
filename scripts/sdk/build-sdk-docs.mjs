@@ -1507,7 +1507,7 @@ h2:hover .anchor{opacity:1}
 .btn.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
 .peek-l{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px}
 /* trust */
-.trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:18px 0 0;border-top:1px solid var(--border)}
+.trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:18px 0;border-top:1px solid var(--border)}
 .trust li{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:13px;color:var(--dim);box-shadow:var(--shadow)}
 .t-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:var(--accent-tint);color:var(--accent-strong);font:600 10px/1 ui-monospace,monospace}
 /* code */
@@ -1585,7 +1585,7 @@ button.demo.primary{background:var(--accent);border-color:var(--accent);color:va
 .api-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .api-sig{font:13px/1.5 ui-monospace,monospace;color:var(--text);background:transparent;border:0;padding:0}
 .api-ret{font:12px/1.5 ui-monospace,monospace;color:var(--accent-strong)}
-.api-desc{margin:5px 0 0;color:var(--dim);font-size:14px}
+.api-desc{overflow-wrap:anywhere;margin:5px 0 0;color:var(--dim);font-size:14px}
 .table-wrap{overflow-x:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:12px}
 table.dt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
 table.dt th{text-align:left;padding:10px 14px;color:var(--faint);font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);background:var(--surface)}
@@ -1615,12 +1615,12 @@ table.dt td code{white-space:nowrap}
 /* responsive */
 @media (max-width:1119px){:root{--bar-h:56px}}
 @media (max-width:1024px){
-  .layout{grid-template-columns:1fr;gap:0}
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
   .rail{display:none}
-  .hero{grid-template-columns:1fr;gap:24px}
-  .cards-3{grid-template-columns:1fr}
-  .cards-2{grid-template-columns:1fr}
-  .concept{grid-template-columns:1fr;gap:14px}
+  .hero{grid-template-columns:minmax(0,1fr);gap:24px}
+  .cards-3{grid-template-columns:minmax(0,1fr)}
+  .cards-2{grid-template-columns:minmax(0,1fr)}
+  .concept{grid-template-columns:minmax(0,1fr);gap:14px}
 }
 @media (max-width:560px){
   .shell{padding:0 16px}

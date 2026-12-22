@@ -644,6 +644,7 @@ h3{font-size:var(--t-l)}
 
 .foot{margin-top:88px;padding-top:24px;padding-bottom:40px;border-top:1px solid var(--line);font-size:var(--t-s);color:var(--text-3)}
 .foot a{color:var(--text-2);text-decoration:none;margin-right:16px}
+.foot p{display:flex;flex-wrap:wrap;row-gap:4px}
 .foot a:hover{color:var(--text)}
 .langs{display:flex;flex-wrap:wrap;gap:4px 0;margin-bottom:14px}
 .langs span{margin-right:16px;color:var(--text)}
