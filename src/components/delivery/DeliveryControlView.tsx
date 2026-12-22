@@ -6,6 +6,7 @@
 // Everything runs in this browser. The hosted parts (portal, history,
 // notifications) are early access with an email, not functional billing.
 
+import SiteHeader from '../site-header/SiteHeader'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IDS_EXAMPLES } from '../../lib/ids/ids-examples'
@@ -410,6 +411,7 @@ export default function DeliveryControlView() {
 
   return (
     <div className={`min-h-full bg-[var(--bg)] text-[var(--text)] ${theme === 'light' ? 'lp-light' : ''}`} data-theme={theme}>
+      <SiteHeader onHome={() => { window.location.href = import.meta.env.BASE_URL }} />
       <main className="mx-auto w-full max-w-[1040px] px-4 py-6 sm:py-10 flex flex-col gap-6">
         <header className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -448,7 +450,7 @@ export default function DeliveryControlView() {
         </header>
 
         {role === 'receiver' && (
-          <nav className="sticky top-0 z-10 -mx-4 px-4 flex gap-6 border-b border-[var(--border)] bg-[var(--bg)]" role="tablist">
+          <nav className="sticky top-[56px] min-[1120px]:top-[64px] z-10 -mx-4 px-4 flex gap-6 border-b border-[var(--border)] bg-[var(--bg)]" role="tablist">
             <button type="button" role="tab" aria-selected={tab === 'requirements'} className={tabBtn('requirements')} onClick={() => setTab('requirements')}>
               {t('tabs.requirementsShort')} <span className="text-[var(--text-faint)]">· {requirementCount(payload)}</span>
             </button>

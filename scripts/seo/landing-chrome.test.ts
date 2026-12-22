@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync } from 'fs'
 import path from 'path'
 import {
-  COPY, LANGS, MIN_FONT_PX, THEMES, CHROME_CSS, literalColours, tokenizeDecls, applyDotGrid, DOT_GRID, applyChrome, chromeLinks, landingFiles, raiseSmallFonts, splitHero, renderHeader, renderNextStep,
+  LANGS, MIN_FONT_PX, THEMES, CHROME_CSS, literalColours, tokenizeDecls, applyDotGrid, DOT_GRID, applyChrome, chromeLinks, landingFiles, raiseSmallFonts, splitHero, renderHeader, renderNextStep,
 } from './landing-chrome'
+import { NAV_COPY } from '../../src/lib/site-nav/site-nav'
 
 const ROOT = path.resolve(__dirname, '..', '..')
 const PUBLIC = path.join(ROOT, 'public')
@@ -26,7 +27,7 @@ describe('landing chrome', () => {
   it('reads in order: header menu, then the page, then the next step, then the footer', () => {
     const page = '<html lang="es"><head><style>.a{font-size:11px}</style></head><body><header><a class="nav-cta">x</a></header><main><h1>H</h1></main><footer>f</footer></body></html>'
     const out = applyChrome(page)
-    const order = ['class="lc-top"', '<h1>', 'class="lc-next"', '<footer'].map((s) => out.indexOf(s))
+    const order = ['class="lc-top sn"', '<h1>', 'class="lc-next"', '<footer'].map((s) => out.indexOf(s))
     expect(order.every((v) => v >= 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
     expect(out).toContain('Siguiente paso')
@@ -48,7 +49,7 @@ describe('landing chrome', () => {
     for (const f of files) {
       const html = readFileSync(f, 'utf8')
       expect(applyChrome(html), path.relative(ROOT, f)).toBe(html)
-      expect(html.match(/class="lc-top"/g)?.length, f).toBe(1)
+      expect(html.match(/class="lc-top sn"/g)?.length, f).toBe(1)
       expect(html.match(/class="lc-next"/g)?.length, f).toBe(1)
     }
   })
@@ -113,7 +114,7 @@ describe('landing chrome', () => {
       expect(head, f).toContain(':root[data-theme="light"]')
       // native <select> popups: options take the theme's panel/text, not the UA dark default
       expect(head, f).toContain('select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}')
-      expect(html.match(/data-lc-theme aria/g)?.length, f).toBe(1)
+      expect(html.match(/data-sn-theme aria/g)?.length, f).toBe(2) // bar and phone menu
     }
   })
 
@@ -141,7 +142,7 @@ describe('landing chrome', () => {
     for (const l of LANGS) {
       const k = chromeLinks(l)
       for (const h of [...k.nav.map((n) => n.href), k.open, ...k.steps.filter((s) => s.startsWith('/'))]) expect(linkExists(h), `${l}: ${h}`).toBe(true)
-      expect(renderHeader(l)).toContain(COPY[l].pricing)
+      expect(renderHeader(l)).toContain(NAV_COPY[l].pricing)
       expect(renderNextStep(l)).toContain('/sign-up')
     }
   })

@@ -9,6 +9,7 @@
 // intent buttons that each show a real product capture and deep-link into the
 // app. Then concrete proof facts, the founder offer and where the account lives.
 
+import SiteHeader from './site-header/SiteHeader'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../stores/cloudAccountStore'
 import { trackWelcomeIntent } from '../lib/analytics'
@@ -56,6 +57,7 @@ export default function WelcomeView({ onIntent, onOpenDashboard, theme = 'dark' 
       style={{ background: 'var(--bg)', color: 'var(--text)' }}
       data-testid="welcome-view"
     >
+      <SiteHeader onHome={() => { window.location.href = import.meta.env.BASE_URL }} />
       <main className="mx-auto w-full max-w-[960px] px-4 sm:px-6 py-10 sm:py-14">
         {/* 1 — outcome headline */}
         <header>

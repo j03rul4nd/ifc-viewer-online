@@ -193,7 +193,7 @@ footer a:hover{color:${TOKENS.text}!important}
 /** Before first paint: the remembered theme, so a light visitor never sees a dark flash. */
 export const THEME_HEAD = `<script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>`
 /** Menus, theme and languages of the header (src/lib/site-nav/behaviour.js, inlined). */
-export const HEADER_SCRIPT = `<script data-landing-chrome>${siteHeaderScript(readFileSync(new URL('../../src/lib/site-nav/behaviour.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n'))}</script>`
+export const HEADER_SCRIPT = `<script data-landing-chrome>${siteHeaderScript(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../src/lib/site-nav/behaviour.js'), 'utf8').replace(/\r\n/g, '\n'))}</script>`
 
 /** `path` marks the page in the menu; `theme: false` for pages that only follow the system. */
 export const renderHeader = (l: Lang, path = '', theme = true): string => siteHeaderHtml(l, { path, theme })
@@ -318,7 +318,8 @@ export function landingFiles(): string[] {
       const rel = relative(PUBLIC, p).split('\\').join('/')
       const top = rel.split('/')[0]
       if (depth === 0 && SKIP_TOP.has(top)) continue
-      if (depth === 1 && SKIP_TOP.has(name)) continue
+      // /twin-builder/ is the app; its translations are landings like any other.
+      if (depth === 1 && name !== 'twin-builder' && SKIP_TOP.has(name)) continue
       const f = join(p, 'index.html')
       if (existsSync(f) && (depth === 1 || !(LANGS as readonly string[]).includes(name))) {
         const h = readFileSync(f, 'utf8')

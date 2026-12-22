@@ -180,13 +180,13 @@ describe('pricing page HTML', () => {
 
   it.each(PRICING_LANGS)('%s: the home header (logo, landing nav, current page marked)', (lang) => {
     const doc = new JSDOM(renderPricingPage(lang)).window.document
-    const header = doc.querySelector('header.site')!
-    expect(header.querySelector('.brand svg')).not.toBeNull()
-    expect(header.querySelector('.brand')!.textContent).toBe('IFC Viewer')
-    expect([...header.querySelectorAll('.links a')].map((a) => a.getAttribute('href'))).toEqual(chromeLinks(lang).nav.map((n) => n.href))
-    expect(header.querySelector('[aria-current="page"]')!.getAttribute('href')).toBe(pricingPath(lang))
-    expect(header.querySelector('.ic-sun')).not.toBeNull()
-    expect(header.querySelector('.ic-moon')).not.toBeNull()
+    const header = doc.querySelector('header.sn')!
+    expect(header.querySelector('.sn-logo svg')).not.toBeNull()
+    expect(header.querySelector('.sn-logo')!.textContent).toBe('IFC Viewer')
+    expect([...header.querySelectorAll('.sn-nav a')].map((a) => a.getAttribute('href'))).toEqual(chromeLinks(lang).nav.map((n) => n.href))
+    expect(header.querySelector('.sn-nav [aria-current="page"]')!.getAttribute('href')).toBe(pricingPath(lang))
+    expect(header.querySelector('[data-sn-theme]')).not.toBeNull()
+    expect(header.querySelector('[data-sn-open]')!.getAttribute('data-cta')).toBe('header_open')
   })
 
   it('works without JavaScript: every plan and the one email form are in the HTML', () => {

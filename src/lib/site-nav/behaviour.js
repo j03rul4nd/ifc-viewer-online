@@ -21,7 +21,29 @@ export function mountSiteHeader(root, opts) {
     if (yes && !locked) { var el = scroller(); locked = { el: el, was: el.style.overflow }; el.style.overflow = 'hidden' }
     else if (!yes && locked) { locked.el.style.overflow = locked.was; locked = null }
   }
-  function closeAll(except) { all.forEach(function (d) { if (d !== except) d.open = false }) }
+  function closeAll(except) { if (!except) root.querySelector('.sn-nav').removeAttribute('data-dir'); all.forEach(function (d) { if (d !== except) d.open = false }) }
+
+  // Which way the next menu enters: from the side the visitor is moving to.
+  var bar = root.querySelector('.sn-nav'), drops = all.filter(function (d) { return d !== sheet }), timer = 0
+  function show(d) {
+    var was = drops.filter(function (x) { return x.open && x !== d })[0]
+    if (was) bar.setAttribute('data-dir', drops.indexOf(d) > drops.indexOf(was) ? 'next' : 'prev')
+    else bar.removeAttribute('data-dir')
+    d.open = true
+    closeAll(d)
+  }
+  drops.forEach(function (d) {
+    var s = d.querySelector('summary')
+    on(s, 'click', function (e) { e.preventDefault(); if (d.open) { bar.removeAttribute('data-dir'); d.open = false } else show(d) })
+    // A click opens the first one. With one open, moving along the bar changes it, as in
+    // any desktop menu; the pause lets the pointer cross a name on its way to a link.
+    on(s, 'pointerenter', function (e) {
+      win.clearTimeout(timer)
+      if (e.pointerType !== 'mouse' || d.open || !drops.some(function (x) { return x.open })) return
+      timer = win.setTimeout(function () { if (drops.some(function (x) { return x.open })) show(d) }, 130)
+    })
+    on(s, 'pointerleave', function () { win.clearTimeout(timer) })
+  })
 
   all.forEach(function (d) {
     on(d, 'toggle', function () {
@@ -35,6 +57,11 @@ export function mountSiteHeader(root, opts) {
   on(doc, 'keydown', function (e) {
     var open = all.filter(function (d) { return d.open })[0]
     if (!open) return
+    // Arrows walk the links of the open menu; Tab keeps working as always.
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open !== sheet && open.contains(doc.activeElement)) {
+      var links = Array.prototype.slice.call(open.querySelectorAll('a[href]')), at = links.indexOf(doc.activeElement)
+      e.preventDefault(); links[(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + links.length) % links.length].focus(); return
+    }
     if (e.key === 'Escape') { e.preventDefault(); open.open = false; open.querySelector('summary').focus(); return }
     if (e.key !== 'Tab' || open !== sheet) return
     var items = [burger].concat(Array.prototype.slice.call(panel.querySelectorAll('a[href],button,select'))).filter(function (x) { return x.getClientRects().length })
@@ -77,5 +104,5 @@ export function mountSiteHeader(root, opts) {
       if (hit) win.location.href = hit.href
     })
   })
-  return function () { lock(false); offs.forEach(function (f) { f() }) }
+  return function () { win.clearTimeout(timer); lock(false); offs.forEach(function (f) { f() }) }
 }

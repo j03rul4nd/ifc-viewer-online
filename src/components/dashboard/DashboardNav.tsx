@@ -25,7 +25,7 @@ interface Props {
 }
 
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]'
-const rowClass = (on: boolean) => `w-full flex items-center gap-2.5 min-h-[40px] px-3 rounded-lg text-left text-[14px] no-underline cursor-pointer transition-colors ${focus} ${on ? 'bg-[var(--surface-2)] text-[var(--text)] font-semibold' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'}`
+const rowClass = (on: boolean) => `w-full flex items-center gap-2.5 min-h-[40px] px-3 rounded-lg text-left text-[14px] active:scale-[.985] motion-reduce:active:scale-100 no-underline cursor-pointer transition-[color,background-color,transform] duration-150 ${focus} ${on ? 'bg-[var(--surface-2)] text-[var(--text)] font-semibold' : 'text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'}`
 
 export default function DashboardNav({ tab, onTab, email, planLabel, isAdmin, onViewer, onNavigate, onSignOut }: Props) {
   const { t, i18n } = useTranslation('pro')
@@ -47,7 +47,7 @@ export default function DashboardNav({ tab, onTab, email, planLabel, isAdmin, on
 
   return (
     <>
-      <nav aria-label={t('dash.navAria')} className="hidden md:flex flex-col sticky top-[84px] self-start h-[calc(100dvh-108px)] overflow-y-auto">
+      <nav aria-label={t('dash.navAria')} className="hidden md:flex flex-col sticky top-[88px] self-start h-[calc(100dvh-112px)] overflow-y-auto">
         <ul className="flex flex-col gap-0.5">
           <Row icon={LayoutGrid} label={t('dash.tabs.overview')} on={tab === 'overview'} onClick={() => onTab('overview')} />
           <Row icon={Box} label={t('dash.openViewer')} onClick={onViewer} />
@@ -59,7 +59,7 @@ export default function DashboardNav({ tab, onTab, email, planLabel, isAdmin, on
           {isAdmin && <Row icon={ShieldCheck} label={t('dash.admin')} onClick={() => onNavigate('/admin')} />}
         </ul>
         <div className="mt-auto pt-3 border-t border-[var(--border)]">
-          <p className="px-3 pb-1.5 text-[12px] leading-snug text-[var(--text-dim)]">
+          <p className="px-3 pb-1.5 text-[13px] leading-snug text-[var(--text-dim)]">
             {email && <span className="block truncate" title={email}>{email}</span>}{planLabel}
           </p>
           <ul className="flex flex-col gap-0.5">
@@ -72,7 +72,7 @@ export default function DashboardNav({ tab, onTab, email, planLabel, isAdmin, on
       <nav aria-label={t('dash.navAria')} className="md:hidden fixed inset-x-0 bottom-0 z-20 border-t border-[var(--border)] bg-[var(--bg)] pb-[env(safe-area-inset-bottom)]">
         <div className="flex h-[60px]">
           <Tab icon={LayoutGrid} label={t('dash.tabs.overview')} on={tab === 'overview'} onClick={() => onTab('overview')} />
-          <Tab icon={Box} label={t('dash.openViewer')} onClick={onViewer} />
+          <Tab icon={Box} label={c.viewer} onClick={onViewer} />
           <Tab icon={Settings} label={t('dash.tabs.settings')} on={tab === 'settings'} onClick={() => onTab('settings')} />
           <Tab icon={UserRound} label={c.profile} onClick={() => onNavigate('/account')} />
         </div>

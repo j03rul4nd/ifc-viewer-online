@@ -80,14 +80,14 @@ function PlanCol({ name, price, note, items, currentLabel, soonLabel }: { name: 
     <div className="p-5 flex flex-col gap-3" style={{ background: 'var(--surface)' }}>
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-[15px] font-semibold">{name}</h3>
-        {currentLabel && <span className="text-[11px] font-medium px-2 py-0.5 rounded border" style={{ borderColor: 'var(--border)', color: 'var(--text-dim)' }}>{currentLabel}</span>}
+        {currentLabel && <span className="text-[13px] font-medium px-2 py-0.5 rounded border" style={{ borderColor: 'var(--border)', color: 'var(--text-dim)' }}>{currentLabel}</span>}
       </div>
-      <p><span className="text-[22px] font-semibold tabular-nums">{price}</span><span className="block text-[11px] mt-0.5" style={S.faint}>{note}</span></p>
+      <p><span className="text-[22px] font-semibold tabular-nums">{price}</span><span className="block text-[13px] mt-0.5" style={S.faint}>{note}</span></p>
       <ul className="flex flex-col gap-2">
         {items.map(([label, soon]) => (
-          <li key={label} className="flex gap-2 text-[12px] leading-snug" style={S.dim}>
+          <li key={label} className="flex gap-2 text-[13px] leading-snug" style={S.dim}>
             <span className="mt-px shrink-0" style={{ color: soon ? 'var(--text-faint)' : 'var(--ok)' }}><Check /></span>
-            <span>{label}{soon && <span className="ml-1.5 text-[10px] font-medium uppercase tracking-[0.04em] px-1 py-px rounded border whitespace-nowrap" style={{ borderColor: 'var(--border)', color: 'var(--text-faint)' }}>{soonLabel}</span>}</span>
+            <span>{label}{soon && <span className="ml-1.5 text-[12px] font-medium uppercase tracking-[0.04em] px-1 py-px rounded border whitespace-nowrap" style={{ borderColor: 'var(--border)', color: 'var(--text-faint)' }}>{soonLabel}</span>}</span>
           </li>
         ))}
       </ul>
@@ -100,7 +100,7 @@ function Locked({ title, body, cta, onClick }: { title: string; body: string; ct
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0 max-w-[60ch]">
         <h2 className="text-[14px] font-semibold">{title}</h2>
-        <p className="text-[12px] mt-1 leading-relaxed" style={S.dim}>{body}</p>
+        <p className="text-[13px] mt-1 leading-relaxed" style={S.dim}>{body}</p>
       </div>
       <button onClick={onClick} className={`${link} inline-flex items-center gap-1`} style={{ color: 'var(--dash-link)' }}>{cta} <Arrow /></button>
     </div>
@@ -255,13 +255,13 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
   // ── Overview blocks ─────────────────────────────────────────────────────────
   const continueBlock = certs.length > 0 && (
     <section className="rounded-lg border p-5" style={S.panel} aria-labelledby="dash-cont">
-      <h2 id="dash-cont" className="text-[12px] font-semibold uppercase tracking-[0.06em]" style={S.faint}>{t('dash.cont.title')}</h2>
+      <h2 id="dash-cont" className="text-[13px] font-semibold uppercase tracking-[0.06em]" style={S.faint}>{t('dash.cont.title')}</h2>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-baseline gap-3">
           <span className="text-[40px] font-semibold leading-none tabular-nums" style={{ color: scoreColor(certs[0].payload.health_score) }}>{certs[0].payload.health_score}</span>
           <div>
             <p className="text-[14px] font-medium">{t('dash.cont.last')}</p>
-            <p className="text-[12px]" style={S.dim}>{t('dash.cont.issued', { date: fmtDate(certs[0].created_at) })}</p>
+            <p className="text-[13px]" style={S.dim}>{t('dash.cont.issued', { date: fmtDate(certs[0].created_at) })}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -272,12 +272,12 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
       </div>
       {certs.length > 1 && (
         <div className="mt-5">
-          <h3 className="text-[12px] font-medium" style={S.dim}>{t('dash.cont.recent')}</h3>
+          <h3 className="text-[13px] font-medium" style={S.dim}>{t('dash.cont.recent')}</h3>
           <ul className="mt-1 divide-y" style={{ borderColor: 'var(--border)' }}>
             {certs.slice(1, RECENT + 1).map((c) => (
               <li key={c.cert_hash} className="flex items-center gap-3 py-2.5" style={{ borderColor: 'var(--border)' }}>
                 <span className="w-9 text-[15px] font-semibold tabular-nums" style={{ color: scoreColor(c.payload.health_score) }}>{c.payload.health_score}</span>
-                <span className="flex-1 min-w-0 text-[12px] truncate" style={S.dim}>
+                <span className="flex-1 min-w-0 text-[13px] truncate" style={S.dim}>
                   {fmtDate(c.created_at)} · <span className="font-mono" style={S.faint}>{c.cert_hash.slice(0, 10)}</span>
                   {c.status === 'revoked' ? ` · ${t('history.revoked')}` : ''}
                 </span>
@@ -298,17 +298,17 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
       <ol className="mt-4 grid gap-px rounded-md overflow-hidden border md:grid-cols-3" style={{ borderColor: 'var(--border)', background: 'var(--border)' }}>
         {([1, 2, 3] as const).map((n) => (
           <li key={n} className="p-4 flex gap-3" style={{ background: 'var(--surface)' }}>
-            <span className="shrink-0 grid place-items-center w-6 h-6 rounded-full border text-[12px] font-semibold tabular-nums" style={{ borderColor: 'var(--border)', color: 'var(--text-dim)' }} aria-hidden>{n}</span>
+            <span className="shrink-0 grid place-items-center w-6 h-6 rounded-full border text-[13px] font-semibold tabular-nums" style={{ borderColor: 'var(--border)', color: 'var(--text-dim)' }} aria-hidden>{n}</span>
             <div>
               <p className="text-[13px] font-medium">{t(`dash.start.s${n}t` as const)}</p>
-              <p className="mt-0.5 text-[12px] leading-relaxed" style={S.dim}>{t(`dash.start.s${n}d` as const)}</p>
+              <p className="mt-0.5 text-[13px] leading-relaxed" style={S.dim}>{t(`dash.start.s${n}d` as const)}</p>
             </div>
           </li>
         ))}
       </ol>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <button onClick={openViewer} className={btn} style={S.primary}>{t('dash.start.cta')}</button>
-        <span className="text-[12px]" style={S.faint}>{t('dash.start.private')}</span>
+        <span className="text-[13px]" style={S.faint}>{t('dash.start.private')}</span>
       </div>
     </section>
   )
@@ -348,7 +348,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
     <section className="rounded-lg border px-5 py-4 flex flex-wrap items-center justify-between gap-3" style={S.panel} aria-labelledby="dash-fb">
       <div className="min-w-0">
         <h2 id="dash-fb" className="text-[14px] font-semibold">{t('dash.fb.title')}</h2>
-        <p className="text-[12px] mt-0.5" style={S.dim}>{t('dash.fb.body')}</p>
+        <p className="text-[13px] mt-0.5" style={S.dim}>{t('dash.fb.body')}</p>
       </div>
       <button onClick={() => { cta('feature_request'); openFeatureRequest('dashboard') }} className={btn} style={S.secondary}>{t('dash.fb.cta')}</button>
     </section>
@@ -385,7 +385,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
         <section className="rounded-lg border p-5 flex flex-wrap items-center justify-between gap-3" style={S.panel} aria-labelledby="dash-bill">
           <div className="min-w-0">
             <h2 id="dash-bill" className="text-[14px] font-semibold">{state === 'team' ? t('dash.team.title') : t('dash.billing.title')}</h2>
-            <p className="text-[12px] mt-1" style={S.dim}>{state === 'team' ? t('dash.team.body') : t('dash.billing.body')}</p>
+            <p className="text-[13px] mt-1" style={S.dim}>{state === 'team' ? t('dash.team.body') : t('dash.billing.body')}</p>
           </div>
           <button onClick={() => void handlePortal()} disabled={busy === 'portal'} className={btn} style={S.secondary}>
             {busy === 'portal' ? t('plan.redirecting') : state === 'team' ? t('dash.team.cta') : t('dash.billing.cta')}
@@ -405,13 +405,13 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
                 </label>
               )}
             </div>
-            <p className="text-[12px] mt-1" style={S.dim}>{branding.phase === 'off' ? t('dash.settings.later') : t('branding.hint')}</p>
+            <p className="text-[13px] mt-1" style={S.dim}>{branding.phase === 'off' ? t('dash.settings.later') : t('branding.hint')}</p>
             {branding.phase === 'ready' && (branding.logo ? (
               <div className="mt-3 flex items-center gap-3">
                 <img src={branding.logo} alt={t('dash.settings.logoAlt')} className="max-h-12 max-w-[180px] object-contain rounded bg-white p-1.5 border" style={{ borderColor: 'var(--border)' }} />
                 <button onClick={() => void handleRemoveLogo()} disabled={busy === 'logo'} className={btn} style={{ ...S.secondary, color: 'var(--danger)' }}>{t('branding.remove')}</button>
               </div>
-            ) : <p className="mt-3 text-[12px]" style={S.faint}>{t('branding.empty', { kb: Math.round(MAX_LOGO_BYTES / 1024) })}</p>)}
+            ) : <p className="mt-3 text-[13px]" style={S.faint}>{t('branding.empty', { kb: Math.round(MAX_LOGO_BYTES / 1024) })}</p>)}
           </>
         )}
       </section>
@@ -423,20 +423,20 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
               <h2 id="dash-keys" className="text-[14px] font-semibold">{t('keys.title')}</h2>
               {keys.phase === 'ready' && <button onClick={() => void handleCreateKey()} disabled={busy === 'create'} className={btn} style={S.secondary}>{busy === 'create' ? t('keys.creating') : t('keys.create')}</button>}
             </div>
-            <p className="text-[12px] mt-1" style={S.dim}>{keys.phase === 'off' ? t('dash.settings.later') : t('keys.hint')}</p>
+            <p className="text-[13px] mt-1" style={S.dim}>{keys.phase === 'off' ? t('dash.settings.later') : t('keys.hint')}</p>
             {newKey && (
               <div className="mt-3 rounded-md border p-2.5 flex items-center gap-2" style={{ borderColor: 'var(--ok)' }} role="status">
-                <code className="flex-1 truncate font-mono text-[12px] px-2 py-1 rounded" style={{ background: 'var(--surface-2)' }}>{newKey.key}</code>
+                <code className="flex-1 truncate font-mono text-[13px] px-2 py-1 rounded" style={{ background: 'var(--surface-2)' }}>{newKey.key}</code>
                 <button onClick={() => void copyKey(newKey.key)} className={btn} style={S.secondary}>{copied ? t('keys.copied') : t('keys.copy')}</button>
               </div>
             )}
-            {keys.phase === 'ready' && keys.keys!.length === 0 && !newKey && <p className="mt-3 text-[12px]" style={S.faint}>{t('keys.empty')}</p>}
+            {keys.phase === 'ready' && keys.keys!.length === 0 && !newKey && <p className="mt-3 text-[13px]" style={S.faint}>{t('keys.empty')}</p>}
             {keys.phase === 'ready' && keys.keys!.length > 0 && (
               <ul className="mt-3 divide-y" style={{ borderColor: 'var(--border)' }}>
                 {keys.keys!.map((k) => (
                   <li key={k.id} className="flex items-center gap-3 py-2" style={{ borderColor: 'var(--border)' }}>
-                    <code className="font-mono text-[12px]">{k.prefix}…</code>
-                    <span className="flex-1 min-w-0 text-[11px] truncate" style={S.faint}>{fmtDate(k.created_at)}{k.last_used_at ? ` · ${t('keys.lastUsed')} ${fmtDate(k.last_used_at)}` : ''}</span>
+                    <code className="font-mono text-[13px]">{k.prefix}…</code>
+                    <span className="flex-1 min-w-0 text-[13px] truncate" style={S.faint}>{fmtDate(k.created_at)}{k.last_used_at ? ` · ${t('keys.lastUsed')} ${fmtDate(k.last_used_at)}` : ''}</span>
                     <button onClick={() => void handleRevoke(k.id)} disabled={busy === k.id} className={btn} style={{ ...S.secondary, color: 'var(--danger)' }}>{t('keys.revoke')}</button>
                   </li>
                 ))}
@@ -449,7 +449,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
       <section className="rounded-lg border p-5 flex flex-wrap items-center justify-between gap-3" style={S.panel} aria-labelledby="dash-profile">
         <div className="min-w-0">
           <h2 id="dash-profile" className="text-[14px] font-semibold">{t('dash.settings.profileTitle')}</h2>
-          <p className="text-[12px] mt-1 truncate" style={S.dim}>{email}</p>
+          <p className="text-[13px] mt-1 truncate" style={S.dim}>{email}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button onClick={() => onNavigate('/account')} className={btn} style={S.secondary}>{t('manageProfile')}</button>
@@ -494,7 +494,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
                   <li key={n} className="flex gap-2 text-[13px] leading-snug" style={S.dim}><span className="mt-px shrink-0" style={{ color: 'var(--ok)' }}><Check /></span>{t(`dash.anon.p${n}` as const)}</li>
                 ))}
               </ul>
-              <p className="mt-4 text-[12px]" style={S.faint}>{t('dash.anon.free')}</p>
+              <p className="mt-4 text-[13px]" style={S.faint}>{t('dash.anon.free')}</p>
             </div>
           </section>
         ) : (
