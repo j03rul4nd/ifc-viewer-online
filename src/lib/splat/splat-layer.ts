@@ -6,13 +6,14 @@
 //
 // One SparkRenderer per three.js scene, shared by every splat in it and
 // removed with the last one. Low-memory phones/tablets refuse files over
-// MAX_SPLATS_LOW_MEMORY before decoding (header count) and after (real count).
+// MAX_SPLATS_LOW_MEMORY × SPLAT_DECIMATE_FACTOR, and thin anything between the
+// cap and that to an even subset of MAX_SPLATS_LOW_MEMORY splats.
 
-import type * as THREE from 'three'
+import * as THREE from 'three'
 import { createLogger } from '../logger'
 import type { SceneAnchor } from '../geo/scene-anchor'
 import {
-  checkSplatBudget, isGzip, parsePlyHeader, spzSplatCount, splatExtensionOf, PLY_SNIFF_BYTES,
+  splatBudgetPlan, decimatePacked, clamp01, isGzip, parsePlyHeader, spzSplatCount, splatExtensionOf, PLY_SNIFF_BYTES,
 } from './splat-format'
 import { parseSplatGeoref, splatSceneMatrix, anchorFromSplatGeoref, type SplatGeoref } from './splat-transform'
 
@@ -22,6 +23,8 @@ export interface SplatHost {
   scene: THREE.Scene
   renderer: THREE.WebGLRenderer
   requestRender(): void
+  /** Move the camera; `smooth` = an arrival glide (instant under reduced motion). */
+  setView?(position: THREE.Vector3, target: THREE.Vector3, smooth?: boolean): void
 }
 
 export type SplatSource = { type: 'file'; file: File } | { type: 'url'; url: string; name?: string }
@@ -35,15 +38,41 @@ export interface SplatLoadOptions {
   lowMemory?: boolean
 }
 
+/** Crop of a splat in its own frame (see SplatLayerHandle.setCrop). */
+export interface SplatCrop {
+  center: THREE.Vector3
+  radius: number
+  /** Unit "up" in the splat frame; with `top`, splats higher than `top` above `center` fade. */
+  up?: THREE.Vector3
+  top?: number
+  /** Splats whose scale vector is longer than this fade (sky floaters). */
+  maxSize?: number
+}
+
 export interface SplatLayerHandle {
   name: string
   count: number
+  /** Splats in the file when it was thinned to fit this device, else null. */
+  decimatedFrom?: number | null
   /** True when placed by a resolvable georef. */
   anchored: boolean
   georef: SplatGeoref | null
   object: THREE.Object3D
+  /** Whole-layer opacity, 0..1. */
+  setOpacity(opacity: number): void
+  /**
+   * Radial reveal from the splat's centre, 0 (nothing) .. 1 (all). Built on a
+   * Spark dyno object modifier, installed on first use.
+   */
+  setRevealProgress(progress: number): void
+  /**
+   * Crop in the splat's own frame (null clears it); the reveal then grows
+   * from the crop centre.
+   */
+  setCrop?(crop: SplatCrop | null): void
   dispose(): void
 }
+
 
 export class SplatBudgetError extends Error {
   constructor(public readonly count: number, public readonly max: number) {
@@ -106,8 +135,9 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
   const name = src.type === 'file' ? src.file.name : (src.name ?? src.url.split('/').pop() ?? 'splat')
   const lowMemory = opts.lowMemory ?? false
 
-  const pre = checkSplatBudget(await headerSplatCount(src), lowMemory)
-  if (!pre.ok) throw new SplatBudgetError(pre.count, pre.max)
+  // Over the cap but within reach: decoded, then thinned (below). Far over: refused.
+  const pre = splatBudgetPlan(await headerSplatCount(src), lowMemory)
+  if (pre.mode === 'refuse') throw new SplatBudgetError(pre.count, pre.max)
 
   let georef: SplatGeoref | null = null
   if (opts.georef !== undefined) {
@@ -116,7 +146,7 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
     georef = g.value
   }
 
-  const { SplatMesh, SparkRenderer } = await loadSpark()
+  const { SplatMesh, SparkRenderer, PackedSplats, dyno } = await loadSpark()
 
   let shared = renderers.get(host.scene)
   if (!shared) {
@@ -127,7 +157,7 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
   }
   shared.refs++
 
-  const mesh = src.type === 'file'
+  let mesh = src.type === 'file'
     ? new SplatMesh({ fileBytes: await src.file.arrayBuffer(), fileName: src.file.name })
     : new SplatMesh({ url: src.url, fileName: name })
 
@@ -152,9 +182,30 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
     release()
     throw e
   }
-  const count = mesh.packedSplats?.numSplats ?? mesh.extSplats?.numSplats ?? 0
-  const post = checkSplatBudget(count, lowMemory)
-  if (!post.ok) { release(); throw new SplatBudgetError(post.count, post.max) }
+  let count = mesh.packedSplats?.numSplats ?? mesh.extSplats?.numSplats ?? 0
+  const post = splatBudgetPlan(count, lowMemory)
+  let decimatedFrom: number | null = null
+  if (post.mode !== 'full') {
+    const packed = mesh.packedSplats?.packedArray
+    if (post.mode === 'refuse' || !packed || !mesh.packedSplats) { release(); throw new SplatBudgetError(post.count, post.max) }
+    // Thin to the device cap: an even subset of the decoded splats (no
+    // spherical harmonics — view-dependent colour is the first thing a phone
+    // can do without). The full mesh never reaches the GPU.
+    const thin = new PackedSplats({ packedArray: decimatePacked(packed, count, post.max), numSplats: post.max, splatEncoding: mesh.packedSplats.splatEncoding })
+    const full = mesh
+    try {
+      mesh = new SplatMesh({ packedSplats: thin })
+      await mesh.initialized
+    } catch (e) {
+      full.dispose()
+      release()
+      throw e
+    }
+    full.dispose()
+    decimatedFrom = count
+    count = post.max
+    log.info(`${name}: thinned ${decimatedFrom} → ${count} splats for this device`)
+  }
 
   let anchored = false
   if (georef) {
@@ -176,5 +227,126 @@ export async function loadSplat(host: SplatHost, src: SplatSource, opts: SplatLo
   host.requestRender()
   log.info(`loaded ${name}: ${count} splats${anchored ? ' (georeferenced)' : ''}`)
 
-  return { name, count, anchored, georef, object: mesh, dispose: release }
+  type Uniform<T> = { value: T }
+  type Crop = SplatCrop
+  let reveal: { progress: Uniform<number>; center: Uniform<THREE.Vector3>; reach: Uniform<number>; cropC: Uniform<THREE.Vector3>; cropR: Uniform<number>; up: Uniform<THREE.Vector3>; top: Uniform<number>; maxSize: Uniform<number> } | null = null
+  // Optional crop (layer-local): splats beyond `radius` of `center`, above
+  // `top` along `up`, or larger than `maxSize` fade out. Hides the smeared
+  // periphery and sky floaters a capture leaves around its subject.
+  let crop: Crop | null = null
+  const BIG = 1e12
+  const revealFrame = (): { c: THREE.Vector3; radius: number } => {
+    if (crop) return { c: crop.center.clone(), radius: crop.radius }
+    const box = mesh.getBoundingBox(true)
+    return { c: box.getCenter(box.min.clone()), radius: Math.max(1e-3, box.getSize(box.max.clone()).length() / 2) }
+  }
+  const installReveal = (): NonNullable<typeof reveal> => {
+    const f = revealFrame()
+    const progress = dyno.dynoFloat(1)
+    const center = dyno.dynoVec3(f.c)
+    const reach = dyno.dynoFloat(f.radius)
+    const cropC = dyno.dynoVec3(crop ? crop.center.clone() : new THREE.Vector3())
+    const cropR = dyno.dynoFloat(crop ? crop.radius : BIG)
+    const up = dyno.dynoVec3(crop?.up?.clone() ?? new THREE.Vector3(0, 1, 0))
+    const top = dyno.dynoFloat(crop?.top ?? BIG)
+    const maxSize = dyno.dynoFloat(crop?.maxSize ?? BIG)
+    const one = dyno.dynoConst('float', 1)
+    const fadeAbove = (edge: ReturnType<typeof dyno.dynoFloat>, soft: number, x: ReturnType<typeof dyno.length>) =>
+      dyno.sub(one, dyno.smoothstep(dyno.mul(edge, dyno.dynoConst('float', soft)), edge, x))
+    mesh.objectModifier = dyno.dynoBlock({ gsplat: dyno.Gsplat }, { gsplat: dyno.Gsplat }, ({ gsplat }) => {
+      if (!gsplat) throw new Error('reveal: no gsplat input')
+      const { center: p, opacity, scales } = dyno.splitGsplat(gsplat).outputs
+      const band = dyno.mul(reach, dyno.dynoConst('float', 0.15))
+      const front = dyno.mul(progress, dyno.add(reach, band))
+      const d = dyno.length(dyno.sub(p, center))
+      const k = dyno.sub(one, dyno.smoothstep(dyno.sub(front, band), front, d))
+      const rel = dyno.sub(p, cropC)
+      const kc = fadeAbove(cropR, 0.75, dyno.length(rel))
+      const h = dyno.dot(rel, up)
+      const kt = dyno.sub(one, dyno.smoothstep(dyno.sub(top, dyno.mul(cropR, dyno.dynoConst('float', 0.05))), top, h))
+      const ks = fadeAbove(maxSize, 0.6, dyno.length(scales))
+      return { gsplat: dyno.combineGsplat({ gsplat, opacity: dyno.mul(opacity, dyno.mul(dyno.mul(k, kc), dyno.mul(kt, ks))) }) }
+    })
+    mesh.updateGenerator()
+    return { progress, center, reach, cropC, cropR, up, top, maxSize } as unknown as NonNullable<typeof reveal>
+  }
+
+  return {
+    name, count, decimatedFrom, anchored, georef, object: mesh,
+    setOpacity: (o) => { mesh.opacity = clamp01(o); host.requestRender() },
+    setRevealProgress: (v) => {
+      const p = clamp01(v)
+      if (!reveal && p >= 1) return
+      reveal ??= installReveal()
+      reveal.progress.value = p
+      mesh.updateVersion()
+      host.requestRender()
+    },
+    setCrop: (c) => {
+      crop = c && c.radius > 0 ? { ...c, center: c.center.clone() } : null
+      reveal ??= installReveal()
+      const f = revealFrame()
+      reveal.center.value.copy(f.c)
+      reveal.reach.value = f.radius
+      reveal.cropC.value.copy(crop ? crop.center : new THREE.Vector3())
+      reveal.cropR.value = crop ? crop.radius : BIG
+      reveal.up.value.copy(crop?.up ?? new THREE.Vector3(0, 1, 0))
+      reveal.top.value = crop?.top ?? BIG
+      reveal.maxSize.value = crop?.maxSize ?? BIG
+      mesh.updateVersion()
+      host.requestRender()
+    },
+    dispose: release,
+  }
+}
+
+/**
+ * Bounds of the bulk of a splat: the 2nd-98th percentile of a sample of splat
+ * centres per axis. Captures carry floaters far from the subject (sky, stray
+ * reconstructions), and a min/max box would frame those instead of the subject.
+ * Pure: exported for tests.
+ */
+export function robustBounds(xs: ArrayLike<number>, ys: ArrayLike<number>, zs: ArrayLike<number>, lo = 0.02, hi = 0.98): { min: [number, number, number]; max: [number, number, number] } | null {
+  const n = Math.min(xs.length, ys.length, zs.length)
+  if (n === 0) return null
+  const pick = (a: ArrayLike<number>): [number, number] => {
+    const v = Array.from({ length: n }, (_, i) => a[i]).filter(Number.isFinite).sort((p, q) => p - q)
+    if (v.length === 0) return [NaN, NaN]
+    return [v[Math.floor(lo * (v.length - 1))], v[Math.ceil(hi * (v.length - 1))]]
+  }
+  const [x0, x1] = pick(xs), [y0, y1] = pick(ys), [z0, z1] = pick(zs)
+  if (![x0, x1, y0, y1, z0, z1].every(Number.isFinite)) return null
+  return { min: [x0, y0, z0], max: [x1, y1, z1] }
+}
+
+/** Splat centres sampled for framing — enough for stable percentiles, cheap on a million splats. */
+const FRAME_SAMPLE = 20_000
+
+/**
+ * A calm three-quarter view that holds a loaded splat, in world space, or null
+ * when it has no extent yet. Used to glide to a splat that has just arrived.
+ */
+export async function arrivalViewOf(handle: Pick<SplatLayerHandle, 'object' | 'count'>): Promise<{ position: THREE.Vector3; target: THREE.Vector3 } | null> {
+  try {
+    type Centres = (cb: (i: number, center: THREE.Vector3) => void) => void
+    const obj = handle.object as THREE.Object3D & { forEachSplat?: Centres; initialized?: Promise<unknown> }
+    // The splats are decoded after the mesh exists: measure once they are in.
+    if (obj.initialized) await obj.initialized
+    if (!obj.forEachSplat) return null
+    const stride = Math.max(1, Math.floor((handle.count || 1) / FRAME_SAMPLE))
+    const xs: number[] = [], ys: number[] = [], zs: number[] = []
+    obj.forEachSplat((i, c) => { if (i % stride === 0) { xs.push(c.x); ys.push(c.y); zs.push(c.z) } })
+    const b = robustBounds(xs, ys, zs)
+    if (!b) return null
+    // Runtime three, loaded on demand like Spark (this module only imports its types).
+    const THREE = await import('three')
+    obj.updateMatrixWorld(true)
+    const box = new THREE.Box3(new THREE.Vector3(...b.min), new THREE.Vector3(...b.max)).applyMatrix4(obj.matrixWorld)
+    const target = box.getCenter(new THREE.Vector3())
+    const r = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1e-3)
+    const dir = new THREE.Vector3(1, 0.7, 1.2).normalize()
+    return { position: target.clone().addScaledVector(dir, r * 1.25), target }
+  } catch {
+    return null
+  }
 }

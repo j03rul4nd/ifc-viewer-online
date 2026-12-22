@@ -1,0 +1,26 @@
+{
+  "title": "Official LiDAR of this area",
+  "meta": "{{dataset}} · ~{{density}} pts/m² · {{licence}}",
+  "dismiss": "Not for this project",
+  "radius": "Around the model",
+  "radiusValue": "{{m}} m",
+  "pnoaSteps": "Opens the CNIG download centre. Search sheet {{sheet}}, confirm the captcha and download; then choose the file here.",
+  "moreTiles": "{{count}} tiles cover this radius: {{ids}}",
+  "openPortal": "Open CNIG download",
+  "download": "Download tile (~{{mb}} MB)",
+  "chooseFile": "Choose downloaded file",
+  "waiting": "When the download finishes, choose the file or drop it here.",
+  "cropping": "Cropping {{m}} m around the model…",
+  "loadingCloud": "Placing the cloud…",
+  "cancel": "Cancel",
+  "dropHint": "Drop the .laz file on this card",
+  "pill": {
+    "label": "LiDAR available",
+    "aria": "Show the official LiDAR available here"
+  },
+  "error": {
+    "notLidar": "That is not a .laz or .las file.",
+    "empty": "The file has no points around this model. Is it the right tile?",
+    "crop": "The file could not be cropped. Try again or load it from the point cloud panel."
+  }
+}

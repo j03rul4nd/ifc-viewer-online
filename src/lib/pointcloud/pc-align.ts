@@ -209,6 +209,9 @@ export function gridBearingDelta(from: CrsDef, to: CrsDef, e: number, n: number)
 
 // ── Rung 3 — geographic anchor only ────────────────────────────────────────────
 
+/** Beyond this, a scan and a model's site lat/lon are not the same site. */
+export const GEOGRAPHIC_MAX_DISTANCE_M = 50_000
+
 function tryGeographic(input: AlignInput): PointCloudAlignment | null {
   const { frame, placement, modelBounds } = input
   if (!placement || !frame.epsgCode) return null
@@ -224,6 +227,11 @@ function tryGeographic(input: AlignInput): PointCloudAlignment | null {
   if (!ll) return null
 
   const { east, north } = enuOffset(placement.lat, placement.lon, ll.lat, ll.lon)
+  // A model whose site latitude/longitude is a placeholder (Null Island, the
+  // authoring tool's default city) would fling a real scan hundreds of km
+  // away: the camera frames both and neither is visible. That far, the two are
+  // not the same site, so this rung does not apply.
+  if (Math.hypot(east, north) > GEOGRAPHIC_MAX_DISTANCE_M) return null
   const gamma = placement.rotationDeg * DEG
   const cos = Math.cos(gamma), sin = Math.sin(gamma)
   // True-north frame → project plan: R(−γ).

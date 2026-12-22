@@ -8,6 +8,7 @@
     "urlLoadFailed": "无法加载链接的模型：{{message}}",
     "mapFailed": "无法打开地图模式：{{message}}",
     "scanLoadFailed": "无法加载链接中的扫描数据：{{message}}",
+    "scanLoaded": "已载入“{{fileName}}” — {{count}} 个点",
     "loadFailedNamed": "无法加载 \"{{fileName}}\" — {{reason}}",
     "serverProcessingAction": "大模型流式加载（抢先体验）",
     "serverProcessingOffer": "此文件对这台设备来说可能太大。从我们的服务器流式加载会对你有帮助吗？",

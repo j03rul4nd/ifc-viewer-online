@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import { acceptFor, addDataCatalogue, dropLegend, formatCodes, type AddDataFlags } from './add-data-catalogue'
-import { LAYER_FILE_ACCEPT, POINTCLOUD_EXTENSIONS } from './drop-routing'
+import { LAYER_FILE_ACCEPT, POINTCLOUD_EXTENSIONS, SPLAT_EXTENSIONS } from './drop-routing'
 import { VIDEO_ACCEPT } from '../video/video-types'
 import en from '../../locales/en/toolbar.json'
 
@@ -41,7 +41,7 @@ describe('addDataCatalogue', () => {
 
 describe('acceptFor', () => {
   it('ties every picker to the routing tables', () => {
-    expect(acceptFor('pointcloud', ALL).split(',')).toEqual([...POINTCLOUD_EXTENSIONS])
+    expect(acceptFor('pointcloud', ALL).split(',')).toEqual([...POINTCLOUD_EXTENSIONS, ...SPLAT_EXTENSIONS])
     expect(acceptFor('video', ALL)).toBe(VIDEO_ACCEPT)
     expect(acceptFor('layers', ALL)).toBe(LAYER_FILE_ACCEPT)
     expect(acceptFor('scene', ALL)).toBe('.json,application/json')

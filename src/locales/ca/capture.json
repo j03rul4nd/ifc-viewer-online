@@ -1111,5 +1111,43 @@
   "emailDone": "GIF per a correu descarregat. Puja’l a la teva eina de correu (Mailchimp, HubSpot, Outlook…) i enllaça la imatge al model 3D.",
   "emailDoneNoLink": "GIF per a correu descarregat. Puja’l a la teva eina de correu (Mailchimp, HubSpot, Outlook…). Obre el model des d’un enllaç públic per tenir-ne també un enllaç.",
   "emailCopyLink": "Copiar l’enllaç al model 3D",
-  "emailLinkCopied": "Enllaç copiat: enganxa’l com a enllaç de la imatge"
+  "emailLinkCopied": "Enllaç copiat: enganxa’l com a enllaç de la imatge",
+  "cinematic": {
+    "open": "Cinemàtic",
+    "title": "Presentació cinemàtica",
+    "description": "Moviments de càmera, transicions i un títol sobre negre, gravats en vídeo 9:16 o 16:9.",
+    "template": "Plantilla",
+    "templates": {
+      "droneReveal": "Revelat amb dron",
+      "flyThrough": "Recorregut",
+      "beforeAfter": "Abans / després",
+      "bimOverlay": "Superposició BIM",
+      "keyframes": "Els teus keyframes"
+    },
+    "hints": {
+      "droneReveal": "Òrbita, densificar, obrir l’enquadrament i allunyar-se fins a una illa flotant.",
+      "flyThrough": "Una passada suau per un recorregut dins l’escena.",
+      "beforeAfter": "Dues versions es fonen durant una òrbita lenta.",
+      "bimOverlay": "Primer la captura de la realitat; després l’IFC apareix a sobre.",
+      "keyframes": "Desa vistes; el clip vola suaument entre elles."
+    },
+    "aspect": "Format",
+    "vertical": "9:16 vertical",
+    "horizontal": "16:9 horitzontal",
+    "duration": "Durada",
+    "seconds": "{{n}} s",
+    "titleCard": "Títol",
+    "titlePlaceholder": "RESULTAT",
+    "preview": "Previsualitza",
+    "record": "Grava",
+    "cancel": "Cancel·la",
+    "rendering": "Renderitzant… {{pct}} %",
+    "done": "Vídeo {{format}} baixat",
+    "failed": "No s’ha pogut renderitzar: {{message}}",
+    "noModel": "Carrega primer un model",
+    "output": "Sortida {{width}}×{{height}} · {{fps}} fps",
+    "saveView": "Desa la vista actual",
+    "clearViews": "Esborra",
+    "views": "{{n}} vistes desades"
+  }
 }

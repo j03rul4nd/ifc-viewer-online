@@ -17,6 +17,7 @@ import { WORKSPACE_POSTS_CA } from './workspace-ca'
 import { GIS_SEARCH_POSTS_CA } from './gis-search-ca'
 import './scenes-ca'
 import { productFilm } from '../blog-films'
+import { REALITY_POSTS_CA } from './reality-capture-ca'
 
 export const BLOG_POSTS_CA: BlogPost[] = [
   {
@@ -25583,4 +25584,5 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   ...DELIVERY_CONTROL_POSTS_CA,
   ...WORKSPACE_POSTS_CA,
   ...GIS_SEARCH_POSTS_CA,
+  ...REALITY_POSTS_CA,
 ]

@@ -27,7 +27,7 @@ import { isHostPanel, type RailId } from './lib/ui/panel-rail'
 import { expandArchives, isArchiveName, captureDropEntries, filesFromEntries, UNSUPPORTED_ARCHIVE_EXT } from './lib/loading/expand-drop'
 import { fileExtensionOf as extOfFile } from './lib/loading/drop-routing'
 import { setupStepOf } from './lib/loading/setup-step'
-import { planDrop, followUp, holdsForReview, listNames, plannedCount, type DropPlan, type FollowUpKind } from './lib/loading/drop-plan'
+import { planDrop, followUp, holdsForReview, documentsNotice, listNames, plannedCount, type DropPlan, type FollowUpKind } from './lib/loading/drop-plan'
 import type { AddDataKind } from './lib/loading/add-data-catalogue'
 import { openDataPanel, openDataSamples } from './lib/ui/data-panels'
 import { readSceneContent } from './lib/ui/scene-content'
@@ -125,9 +125,13 @@ const LazyPlansSite = React.lazy(() => import('./components/plans/PlansSite'))
 import type { SharedReportPayload } from './components/SharedReportView'
 import DemoGallery from './components/DemoGallery'
 import MobileBottomNav from './components/MobileBottomNav'
+import AddSheet, { AddButton } from './components/mobile/AddSheet'
+import { useAddMediaStore } from './stores/addMediaStore'
+import { readSharedFiles } from './lib/addmedia/share-target'
 import DualScreenPane, { DualScreenOffer } from './components/dual/DualScreenPane'
 import { useDualLayout } from './hooks/useDualLayout'
 import { useDualScreenStore } from './stores/dualScreenStore'
+import { useSplatStore } from './stores/splatStore'
 import { MobileSheet } from './components/mobile/MobileSheet'
 import OverlayHud from './components/OverlayHud'
 import Blog from './components/Blog'
@@ -203,6 +207,7 @@ import { useTransformHistoryStore } from './stores/transformHistoryStore'
 // pc-types is deliberately dependency-free — importing it here costs the
 // entry bundle nothing, which is why clampOffset and NO_OFFSET live there.
 import { NO_OFFSET } from './lib/pointcloud/pc-types'
+import { scanLoadedCount } from './lib/pointcloud/scan-loaded'
 import { useSolarStore } from './stores/solarStore'
 
 // Lazy: GeoPanel statically imports proj4/placement/geo runners, which must
@@ -216,6 +221,7 @@ const FloodPanel = React.lazy(() => import('./features/flood/ui/FloodPanel'))
 // Lazy: PointCloudPanel statically imports the point cloud engine, its shader
 // and its readers — none of that may reach the entry chunk.
 const PointCloudPanel = React.lazy(() => import('./components/PointCloudPanel'))
+const LidarSuggestion = React.lazy(() => import('./components/pointcloud/LidarSuggestion'))
 // Lazy for the same reason: MeshPanel statically imports three's GLTF, OBJ and
 // MTL loaders, which nobody who never imports a model should download.
 const MeshPanel = React.lazy(() => import('./components/MeshPanel'))
@@ -299,7 +305,11 @@ import { useCaptureStore } from './stores/captureStore'
 import { usePresentationStore } from './stores/presentationStore'
 import { useSolarAnalysisStore } from './stores/solarAnalysisStore'
 import { toast, useToastStore } from './stores/toastStore'
-import { splitSplatDrop, dropMayHoldSplats, openSplatDrop } from './lib/splat/splat-drop'
+import { splitSplatDrop, dropMayHoldSplats, openSplatDrop, disposeAllSplats, openSplats } from './lib/splat/splat-drop'
+import { frameSplatOnEmptyScene } from './lib/addmedia/frame-splat'
+import { splitRealityDrop, hasRealityCapture } from './lib/reality/capture'
+import { installRealityCinematics } from './lib/reality/cinematic'
+import { installSplatCinematics } from './lib/splat/splat-cinematic'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -662,6 +672,12 @@ export default function App() {
   // ── Client presentation skin (D-25) ───────────────────────────────────────
   // `?ui=client` bootstraps uiStore.clientMode; from there the flag is a pure
   // UI layer toggleable in-app (no reload, no remount — model/camera persist).
+  // Reality captures and splats join the cinematic timeline as they are opened.
+  useEffect(() => {
+    const a = installRealityCinematics(), b = installSplatCinematics()
+    return () => { a(); b() }
+  }, [])
+
   useEffect(() => {
     if (urlParams.preset === 'client') useUIStore.getState().setClientMode(true)
   }, [urlParams])
@@ -2564,19 +2580,48 @@ export default function App() {
     })
   }, [openSceneFromFile, tToolbar])
 
-  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean } = {}): void => {
+  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean; realityChecked?: boolean } = {}): void => {
     const via = opts.via ?? 'drop'
+    // A COLMAP model (cameras + images [+ points3D], with its photos) or a
+    // TUM / KITTI pose file opens as camera frustums; the rest routes as usual.
+    if (!opts.realityChecked && !clientMode && hasRealityCapture(splitRealityDrop(files))) {
+      void import('./lib/reality/viewer-drop').then((m) => m.openRealityDrop(files, () => viewerApiRef.current, (n) => {
+        void i18n.loadNamespaces('reality').then(() => {
+          const t = i18n.t as unknown as (k: string, v: Record<string, unknown>) => string
+          if (n.kind === 'imported') {
+            // The capture is listed (hide / remove) in the Scene panel: open it on
+            // desktop, offer it on phones where the sheet would cover the view.
+            if (window.matchMedia('(min-width: 768px)').matches) setScenePanelOpen(true)
+            toast(t('reality:imported', { name: n.name, cameras: n.cameras, points: n.points }), 'success', {
+              action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) },
+            })
+          }
+          else toast(t('reality:failed', { file: n.file, detail: n.detail }), 'error', { duration: 12000 })
+        })
+      })).then((rest) => { if (rest.length > 0) routeDroppedFiles(rest, { ...opts, realityChecked: true }) })
+      return
+    }
     // Gaussian splats (.spz, or a .ply with 3DGS properties) open on their own;
     // a .ply header must be read first, so the rest of the drop waits for it.
     if (!opts.splatChecked && !clientMode) {
       const sd = splitSplatDrop(files)
       if (dropMayHoldSplats(sd)) {
+        const splatsBefore = useSplatStore.getState().layers.length
         void openSplatDrop(sd, () => viewerApiRef.current?.splatHost() ?? null, (f) => {
           void i18n.loadNamespaces('ski').then(() => {
             const vars = { file: f.file, ...('count' in f ? { count: f.count, max: f.max } : {}), ...('detail' in f ? { detail: f.detail } : {}) }
-            toast((i18n.t as unknown as (k: string, v: Record<string, unknown>) => string)(`ski:splat.${f.reason}`, vars), 'error', { duration: 12000 })
+            toast((i18n.t as unknown as (k: string, v: Record<string, unknown>) => string)(`ski:splat.${f.reason}`, vars), f.reason === 'decimated' ? 'info' : 'error', { duration: 12000 })
           })
         }).then((back) => {
+          // Listed (hide / remove) in the Scene panel, like a reality capture.
+          if (useSplatStore.getState().layers.length > splatsBefore) {
+            // An empty scene: nothing else decides the view, so show the capture.
+            if (useSceneStore.getState().models.length === 0 && splatsBefore === 0) {
+              frameSplatOnEmptyScene(openSplats(), viewerApiRef.current?.splatHost() ?? null)
+            }
+            if (window.matchMedia('(min-width: 768px)').matches) setScenePanelOpen(true)
+            else toast(tToolbar('drop.splatOpened'), 'success', { action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) } })
+          }
           const rest = [...sd.rest, ...back]
           if (rest.length > 0) routeDroppedFiles(rest, { ...opts, splatChecked: true })
         })
@@ -2688,8 +2733,10 @@ export default function App() {
     // Documents travel with the project: kept next to the scene, listed in the Scene panel.
     if (plan.documents.length > 0) {
       const added = useDocumentStore.getState().add(plan.documents)
-      if (added > 0 && interactive) {
-        toast(tToolbar('drop.documentsKept', { count: added }), 'info', {
+      const notice = documentsNotice(plan.documents, added, { interactive, via, quiet: clientMode || !!effectiveChrome.quiet })
+      if (notice) {
+        toast(tToolbar(notice.key, { count: notice.count }), 'info', {
+          duration: notice.key === 'drop.photosKept' ? 8000 : undefined,
           action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) },
         })
       }
@@ -2733,7 +2780,33 @@ export default function App() {
     }
     trackPlan(plan, via)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handleIdsFile, tToasts, tToolbar, clientMode, effectiveChrome, embedChrome.embed, namesOf, offerScene])
+  }, [handleIdsFile, tToasts, tToolbar, clientMode, effectiveChrome, embedChrome.embed, namesOf, offerScene, setScenePanelOpen])
+
+  // Files handed over by the Add sheet, the examples gallery and the PWA share
+  // target take the same path as a drop.
+  useEffect(() => {
+    const drain = (): void => {
+      const files = useAddMediaStore.getState().take()
+      if (files.length > 0) routeDroppedFiles(files, { via: 'menu' })
+    }
+    drain()
+    return useAddMediaStore.subscribe((st, prev) => { if (st.pending !== prev.pending && st.pending.length > 0) drain() })
+  }, [routeDroppedFiles])
+  useEffect(() => {
+    void readSharedFiles().then((files) => { if (files.length > 0) useAddMediaStore.getState().request(files) })
+  }, [])
+  /**
+   * A short, quiet confirmation once a dropped scan has fully landed: its name
+   * and how many points it brought. The reveal already showed it arriving; this
+   * closes the loop for the eye that looked away during a long decode.
+   */
+  function confirmScanLoaded(outcome: JobOutcome): void {
+    if (outcome.status !== 'loaded') return
+    const entry = usePointCloudStore.getState().clouds.find((c) => c.id === outcome.resultId)
+    const count = scanLoadedCount(entry)
+    if (!entry || count <= 0) return
+    toast(tToasts('model.scanLoaded', { fileName: entry.fileName, count: count.toLocaleString(i18n.language) }), 'success', { duration: 3500 })
+  }
 
   /** Dropped scans and meshes → the loading queue (one job per scan, one per model). */
   function submitDroppedSources(pointcloud: File[], mesh: File[]): void {
@@ -2742,6 +2815,7 @@ export default function App() {
     if (pointcloud.length > 0) {
       // A scan already in the scene is not decoded again (see loadPointCloudsOnce).
       void loadPointCloudsOnce(pointcloud.map((file) => ({ source: { type: 'file', file } })), { origin: 'drop' })
+        .then((handles) => { for (const h of handles) void h.settled.then(confirmScanLoaded) })
     }
     const groups = groupMeshFiles(mesh)
     if (groups.length > 0) {
@@ -3124,6 +3198,7 @@ export default function App() {
     // Imported meshes too: the viewer's mesh system is disposed with it, and
     // rows left behind listed "ready" models no scene held.
     useMeshStore.getState().clearMeshes()
+    disposeAllSplats()
     modelRegistry.clear()
     clearScene()
     useFederationStore.getState().reset()
@@ -5974,6 +6049,12 @@ export default function App() {
                       />
                     </React.Suspense>
                   )}
+                  {/* Official LiDAR offer for IFCs located in Spain (ICGC / PNOA). */}
+                  {isPointCloudEnabled() && !clientMode && activeModelId && (
+                    <React.Suspense fallback={null}>
+                      <LidarSuggestion surfaceOk={largeFileDoorOkRef.current} otherModalOpen={largeFileDoorMb !== null} />
+                    </React.Suspense>
+                  )}
                   {/* Same treatment as scans: an imported model is legitimate
                       with no IFC loaded, and hidden in client presentation mode
                       where the audience is not placing anything. */}
@@ -6162,6 +6243,12 @@ export default function App() {
                   />
                   )}
                   <div className="sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}</div>
+                  {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
+                    <>
+                      <AddButton raised={sceneModels.length > 0} />
+                      <AddSheet />
+                    </>
+                  )}
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
                   <MobileBottomNav
                     canSuggest={feedbackSurfaceOk}

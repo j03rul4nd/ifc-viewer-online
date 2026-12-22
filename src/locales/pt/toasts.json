@@ -8,6 +8,7 @@
     "urlLoadFailed": "Não foi possível carregar o modelo vinculado: {{message}}",
     "mapFailed": "Não foi possível abrir o modo mapa: {{message}}",
     "scanLoadFailed": "Não foi possível carregar o scan do link: {{message}}",
+    "scanLoaded": "\"{{fileName}}\" carregado — {{count}} pontos",
     "loadFailedNamed": "Não foi possível carregar \"{{fileName}}\" — {{reason}}",
     "serverProcessingAction": "Carregamento por streaming para modelos pesados (acesso antecipado)",
     "serverProcessingOffer": "Este ficheiro pode ser demasiado pesado para este dispositivo. Ajudaria carregá-lo por streaming a partir dos nossos servidores?",

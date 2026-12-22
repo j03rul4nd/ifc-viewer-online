@@ -1,0 +1,79 @@
+{
+  "add": "Ajouter",
+  "addTitle": "Ajouter à la scène",
+  "addHint": "Pas besoin de maquette. Choisissez ce que vous avez, cela s'ouvre en 3D.",
+  "close": "Fermer",
+  "back": "Retour",
+  "kinds": {
+    "photo": "Photo",
+    "video": "Vidéo",
+    "drone": "Vidéo de drone",
+    "pointcloud": "Nuage de points",
+    "splat": "Splat",
+    "colmap": "Capture photo (COLMAP)",
+    "ifc": "Maquette IFC"
+  },
+  "hints": {
+    "photo": "Depuis Photos, Fichiers ou l'appareil photo. Le HEIC de l'iPhone fonctionne.",
+    "video": "MP4 ou MOV d'iPhone. Lu sur un écran dans la scène.",
+    "drone": "Ajoutez aussi le fichier .SRT du drone et nous plaçons le vol sur la carte.",
+    "pointcloud": "Scans laser : LAS, LAZ, COPC, PLY ; infos sur E57.",
+    "splat": "Captures 3D photoréalistes : SOG, SPZ, SPLAT, PLY.",
+    "colmap": "Fichiers cameras + images d'une reconstruction photo, avec ou sans les photos.",
+    "ifc": "Une maquette BIM. S'ouvre par-dessus ce qui est déjà là."
+  },
+  "camera": {
+    "photo": "Prendre une photo",
+    "video": "Filmer"
+  },
+  "problem": {
+    "title": "Certains fichiers demandent un autre format",
+    "heic-unsupported": "{{file}} : ce navigateur n'affiche pas les photos HEIC de l'iPhone. Sur iPhone, Safari les ouvre ; ailleurs, exportez en JPEG (Photos → Partager → Options → Le plus compatible).",
+    "hevc-maybe": "{{file}} : les MOV d'iPhone sont souvent en HEVC, que seul Safari lit. Si l'image reste noire, réglez Appareil photo → Formats → Le plus compatible, ou exportez en MP4."
+  },
+  "drone": {
+    "title": "Vidéo de drone ajoutée",
+    "placed": "Vol trouvé : {{points}} positions, {{seconds}} s. La carte est centrée sur le départ.",
+    "found": "Vol trouvé : {{points}} positions, {{seconds}} s.",
+    "noTrack": "Ce clip ne contient pas de données de vol. Ajoutez le fichier .SRT enregistré par le drone à côté pour le placer sur la carte.",
+    "addSrt": "Ajouter le fichier .SRT",
+    "to3d": "Transformer en 3D",
+    "to3dBody": "Transformer une vidéo de drone en capture 3D se fait sur nos serveurs. C'est une fonction payante en accès anticipé : laissez votre e-mail et nous vous prévenons à l'ouverture.",
+    "notify": "Me prévenir",
+    "emailPlaceholder": "Votre e-mail",
+    "sent": "Merci. Nous vous écrirons à l'ouverture.",
+    "failed": "Impossible d'enregistrer l'e-mail. Réessayez plus tard.",
+    "done": "Terminé"
+  },
+  "added": "Ajouté à la scène",
+  "examples": {
+    "title": "Exemples",
+    "hint": "De vraies captures prêtes à explorer. Un geste pour ouvrir.",
+    "open": "Ouvrir",
+    "opening": "Ouverture…",
+    "failed": "Impossible de télécharger cet exemple. Vérifiez la connexion et réessayez.",
+    "points": "{{count}} points",
+    "size": "{{mb}} Mo"
+  },
+  "types": {
+    "lidar": "LiDAR",
+    "photogrammetry": "Photogrammétrie",
+    "splat": "Splat",
+    "colmap": "COLMAP"
+  },
+  "typeHelp": {
+    "lidar": "Mesuré au scanner laser : géométrie précise.",
+    "photogrammetry": "Reconstruit à partir de photos.",
+    "splat": "Une capture photoréaliste faite de taches de couleur douces.",
+    "colmap": "Positions des caméras et points épars d'une reconstruction photo."
+  },
+  "card": {
+    "source": "Source",
+    "fit": "Tout voir",
+    "hide": "Masquer",
+    "show": "Afficher"
+  },
+  "share": {
+    "export": "Partager"
+  }
+}
