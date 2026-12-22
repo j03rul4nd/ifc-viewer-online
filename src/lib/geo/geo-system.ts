@@ -16,6 +16,7 @@ import { variate } from './feature-variation'
 import * as THREE from 'three'
 import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
 import { createQualityGovernor, lodResolution } from './basemap/tile-quality'
+import { castTriangles, enterHull, HULL, writeHull, type Ray6 } from './building-hulls'
 import { createCityLod, type CityLod, type CityLodStats } from './city-lod'
 import { cityTriangleBudget, cityByteBudget, cityAdmitTriangles } from './city-cells'
 import { loadTileJson } from './basemap/tilejson'
@@ -561,6 +562,8 @@ export interface GeoSystemAPI {
    * Data layers drape on it so a route sits on the street, not under a hill.
    */
   groundAtWorld(x: number, z: number): number | null
+  /** The building of the map under a client-space point, near or far. */
+  buildingPointAt(clientX: number, clientY: number): THREE.Vector3 | null
   // ── Measuring on the map (lib/measure) ───────────────────────────────────
   /** What the measurement tools may land on: the OSM buildings and the relief. */
   measureTargets(): THREE.Object3D[]
@@ -1393,6 +1396,26 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** A sky is waiting for its shaders (`skyShadersReady`). */
   let skyWarmPending = false
 
+  /** The district's hulls, one per range; made on the first press after it changes. */
+  let districtHulls: { position: THREE.BufferAttribute; version: number; ranges: BuildingRange[]; hulls: Float32Array } | null = null
+  /** How far along `r`, in the mesh's own space, the district is met. */
+  function castDistrict(mesh: THREE.Mesh, r: Ray6): number {
+    const position = mesh.geometry.getAttribute('position') as THREE.BufferAttribute | undefined
+    if (!position?.array) return Infinity
+    const pos = position.array
+    const index = mesh.geometry.index?.array ?? null
+    let d = districtHulls
+    if (!d || d.position !== position || d.version !== position.version || d.ranges !== buildingRanges) {
+      const hulls = new Float32Array(buildingRanges.length * HULL)
+      buildingRanges.forEach((b, i) => writeHull(pos, b.start, b.end, hulls, i * HULL, index))
+      d = districtHulls = { position, version: position.version, ranges: buildingRanges, hulls }
+    }
+    let best = Infinity
+    buildingRanges.forEach((b, i) => {
+      if (enterHull(d.hulls, i * HULL, r) < best) best = Math.min(best, castTriangles(pos, b.start, b.end, r, best, index))
+    })
+    return best
+  }
   const raycaster = new THREE.Raycaster()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
 
@@ -1412,6 +1435,27 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         out.push(o)
       })
       return out
+    },
+
+    buildingPointAt(clientX, clientY) {
+      const rect = ctx.renderer.domElement.getBoundingClientRect()
+      if (!geoRoot || rect.width === 0 || rect.height === 0) return null
+      raycaster.setFromCamera(new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1, 1 - ((clientY - rect.top) / rect.height) * 2,
+      ), ctx.getActiveCamera() as THREE.PerspectiveCamera)
+      const { origin, direction } = raycaster.ray
+      // The same metres in every space: a direction carried along unscaled.
+      const within = (o: THREE.Object3D): Ray6 => {
+        o.updateWorldMatrix(true, false)
+        const inverse = o.matrixWorld.clone().invert()
+        const a = origin.clone().applyMatrix4(inverse)
+        const b = origin.clone().add(direction).applyMatrix4(inverse).sub(a)
+        return { x: a.x, y: a.y, z: a.z, dx: b.x, dy: b.y, dz: b.z }
+      }
+      const near = buildingsMesh?.visible ? castDistrict(buildingsMesh, within(buildingsMesh)) : Infinity
+      const far = cityLod?.group.visible ? cityLod.cast(within(cityLod.group)) : Infinity
+      const t = Math.min(near, far)
+      return Number.isFinite(t) ? direction.clone().multiplyScalar(t).add(origin) : null
     },
 
     describeMapHit(object, faceIndex) {
@@ -1616,6 +1660,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       hoverCallback = null
       hoverKey = null
       buildingRanges = []
+      districtHulls = null
       buildingsMesh = null
       osmFeatures = null
       buildingsEnabled = false
@@ -3190,6 +3235,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (key === 'building') {
       buildingsMesh = null
       buildingRanges = []
+      districtHulls = null
     }
   }
 

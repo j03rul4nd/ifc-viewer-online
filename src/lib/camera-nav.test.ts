@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clearPolar, createMapDrag, eyeForGrab, grabAt, orbitDistance, type MapDrag } from './camera-map'
+import { clearPolar, createMapDrag, eyeForGrab, grabAt, groundReach, orbitDistance, type MapDrag } from './camera-map'
 import { rayToGround } from './camera-travel'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
@@ -56,6 +56,7 @@ describe('dragging on the map', () => {
     const controls = makeControls()
     const target = makeTarget()
     const mapDrag: MapDrag = {
+      free: () => false,
       press: (kind) => { log.push(kind); return taken && kind === 'pan' },
       move: () => { log.push('move') },
       release: () => undefined,
@@ -99,6 +100,51 @@ describe('dragging on the map', () => {
   })
 })
 
+describe('buttons over the map', () => {
+  function over(free: boolean) {
+    const log: string[] = []
+    let orbit: (() => void) | undefined
+    const controls = makeControls()
+    const target = makeTarget()
+    const mapDrag: MapDrag = {
+      free: () => free,
+      press: (kind, _x, _y, o) => { log.push(kind); orbit = o; return kind !== 'orbit' },
+      move: () => undefined,
+      release: () => undefined,
+    }
+    bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
+    const press = (patch: Record<string, unknown>) => {
+      target.fire('pointerdown', undefined, { buttons: 1, ...patch })
+      target.fire('pointerup', undefined, patch)
+    }
+    return { log, controls, target, press, orbit: () => orbit?.() }
+  }
+
+  it('left grabs, Shift + left pans', () => {
+    const { log, press, target } = over(true)
+    press({ button: 0 })
+    target.fire('keydown', 'Shift')
+    press({ button: 0, shiftKey: true })
+    expect(log).toEqual(['grab', 'pan'])
+  })
+
+  it('with a tool in hand the buttons keep their jobs', () => {
+    const { log, press } = over(false)
+    press({ button: 0 })
+    press({ button: 2 })
+    expect(log).toEqual(['orbit', 'pan'])
+  })
+
+  it('Shift pressed in mid-grab does not leave the left button dead', () => {
+    const { controls, target } = over(true)
+    target.fire('pointerdown', undefined, { button: 0, buttons: 1 })
+    target.fire('keydown', 'Shift')
+    target.fire('pointerup', undefined, { button: 0 })
+    target.fire('keyup', 'Shift')
+    expect(controls.mouseButtons.left).toBe(ORBIT)
+  })
+})
+
 describe('a press on the map that is not a drag for us', () => {
   const touch = (id: number) => ({ button: 0, buttons: 1, pointerType: 'touch', pointerId: id })
   function pressed() {
@@ -106,6 +152,7 @@ describe('a press on the map that is not a drag for us', () => {
     const controls = makeControls()
     const target = makeTarget()
     const mapDrag: MapDrag = {
+      free: () => false,
       press: (kind) => { log.push(kind); return kind === 'pan' },
       move: () => { log.push('move') },
       release: () => undefined,
@@ -150,7 +197,7 @@ describe('a press on the map that is not a drag for us', () => {
 
 describe('a pan that something else interrupts', () => {
   /** A camera 100 m up, looking down at 45 degrees; the cursor turns the ray. */
-  function flying(distance = 140) {
+  function flying(distance = 140, model = false) {
     const d = Math.SQRT1_2
     const cam = { x: 0, y: 100, z: 0 }
     const view = { x: d, y: -d, z: 0 }
@@ -161,21 +208,24 @@ describe('a pan that something else interrupts', () => {
       return { x: r.x / l, y: r.y / l, z: r.z / l }
     }
     let poses = 0
+    let aim: { x: number; y: number; z: number } | null = null
     const at = () => ({ ...cam })
     const drag = createMapDrag({
       active: () => true,
+      free: () => true,
       getPose: () => ({ position: at(), target: { x: cam.x + view.x * distance, y: cam.y + view.y * distance, z: cam.z } }),
       heldAt: at,
       gliding: () => left,
       rayDirection: ray,
-      pick: async (x, y) => ({ point: rayToGround(cam, ray(x, y), 1e4, () => 0)!, model: false }),
+      pick: async (x, y) => ({ point: rayToGround(cam, ray(x, y), 1e4, () => 0)!, model }),
       ground: () => null,
+      overModel: () => false,
       groundAt: () => 0,
       model: () => null,
       keepsPivot: () => false,
-      setPose: (p) => { Object.assign(cam, p); poses++ },
+      setPose: (p, t) => { Object.assign(cam, p); aim = t; poses++ },
     })
-    return { cam, drag, glide: (m: number) => { left = m }, poses: () => poses }
+    return { cam, drag, glide: (m: number) => { left = m }, poses: () => poses, target: () => aim }
   }
 
   it('goes on from where a wheel notch left the camera', async () => {
@@ -205,6 +255,23 @@ describe('a pan that something else interrupts', () => {
     for (let i = 1; i <= 20; i++) { drag.move(i * 5, 0); cam.x += 3 }
     expect(cam.x).toBeGreaterThan(55)
     expect(cam.z).toBeLessThan(-10)
+  })
+
+  it('a grab holds the map, and gives the drag back when it starts on a model', async () => {
+    const map = flying()
+    let orbits = 0
+    map.drag.press('grab', 0, 0, () => { orbits++ })
+    map.drag.move(20, 0)
+    await Promise.resolve(); await Promise.resolve()
+    expect(map.cam.z).toBeLessThan(0)
+    expect(orbits).toBe(0)
+    const model = flying(140, true)
+    expect(model.drag.press('grab', 0, 0, () => { orbits++ })).toBe(true)
+    await Promise.resolve(); await Promise.resolve()
+    expect(orbits).toBe(0)
+    model.drag.move(20, 0)
+    expect(orbits).toBe(1)
+    expect(model.cam).toEqual({ x: 0, y: 100, z: 0 })
   })
 
   it('leaves a pivot at arm\'s length for looking around', () => {
@@ -241,11 +308,41 @@ describe('holding the ground', () => {
     const eye = { x: 0, y: 1.7, z: 0 }
     const low = unit(1, -0.3, 0)
     const ground = grabAt(eye, low, { point: rayToGround(eye, low, 1e4, () => 0)!, model: false }, 1.7)
-    expect(Math.abs(eyeForGrab(ground, eye, unit(1, 0.5, 0), view).x)).toBeLessThan(20)
+    expect(Math.abs(eyeForGrab(ground, eye, unit(1, 0.5, 0), view).x)).toBeLessThan(115)
     const sky = grabAt(eye, unit(1, 0.2, 0), null, 1.7)
     const pulled = eyeForGrab(sky, eye, unit(1, 0, 0), view)
     expect(pulled.x).toBeGreaterThan(0)
     expect(pulled.x).toBeLessThan(40)
+  })
+
+  it('fades at the horizon without a jump, faster than nothing and never back', () => {
+    const g = 0.05
+    expect(groundReach(10, 0.2, g)).toBe(50)
+    let last = groundReach(10, 0.3, g)
+    let step = 0
+    for (let slope = 0.3; slope > -1; slope -= 1e-3) {
+      const now = groundReach(10, slope, g)
+      expect(now).toBeGreaterThanOrEqual(last)
+      step = Math.max(step, now - last)
+      last = now
+    }
+    // The fastest it ever goes is at the edge of the exact hold.
+    expect(step).toBeLessThanOrEqual((10 / g ** 2) * 1e-3 * 1.05)
+    expect(last).toBeLessThanOrEqual((2 * 10) / g)
+  })
+
+  it('from the street a building is held as a wall, from above by its roof', () => {
+    const street = grabAt({ x: 0, y: 1.7, z: 0 }, unit(1, 0.1, 0), { point: { x: 40, y: 5.7, z: 0 }, model: false }, 1.7, 5.7)
+    expect(street.kind).toBe('facade')
+    const eye = { x: 0, y: 300, z: 0 }
+    const ray = unit(1, -0.4, 0)
+    const roof = grabAt(eye, ray, { point: { x: 700, y: 20, z: 0 }, model: false }, 300, 20)
+    expect(roof.kind).toBe('ground')
+    const to = unit(1, -0.6, 0.3)
+    const next = eyeForGrab(roof, eye, to, view)
+    const k = (next.y - 20) / -to.y
+    expect(next.x + to.x * k).toBeCloseTo(700)
+    expect(next.z + to.z * k).toBeCloseTo(0)
   })
 
   it('a facade follows the cursor up and down as well', () => {

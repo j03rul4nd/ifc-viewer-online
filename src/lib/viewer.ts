@@ -2022,6 +2022,35 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const p = await travelPicker.pick(x, y, { snaps: null })
     return p && { point: p.surfacePoint, model: p.map === null }
   }
+  type DragHit = { point: THREE.Vector3; model: boolean }
+  /** The map under the cursor, ground or building, without waiting for anyone. */
+  const mapUnder = (x: number, y: number): DragHit | null => {
+    const { origin, direction } = aimNavRay(x, y)
+    const eye = origin.clone()
+    const g = rayToGround(eye, direction, 30_000, travelGroundAt)
+    const ground = g && new THREE.Vector3(g.x, g.y, g.z)
+    const wall = geoSystemInstance?.buildingPointAt(x, y) ?? null
+    const point = wall && (!ground || wall.distanceTo(eye) < ground.distanceTo(eye)) ? wall : ground
+    return point && { point, model: false }
+  }
+  /** What a hand takes hold of: whatever the picture shows, map buildings included. */
+  const pickForDrag = async (x: number, y: number): Promise<DragHit | null> => {
+    const map = mapUnder(x, y)
+    // Asking the models takes a worker's round trip, and most drags start far
+    // from them: the map answers at once.
+    const models = combinedModelsBox().expandByScalar(2)
+    const { origin } = aimNavRay(x, y)
+    if (modelObjects.size > 0 && models.isEmpty()) return await pickForTravel(x, y) ?? map
+    if (looseMeshes().length === 0 && !navRay.ray.intersectsBox(models)) return map
+    const eye = origin.clone()
+    // The map's own copy of the building, not taken away yet, is not in front of it.
+    const twin = map !== null && models.containsPoint(map.point)
+      && map.point.y > (travelGroundAt(map.point.x, map.point.z) ?? Infinity) + 2
+    const limit = map && !twin ? map.point.distanceTo(eye) : Infinity
+    const seen = await pickForTravel(x, y)
+    // A basement is hit through the ground that hides it.
+    return seen?.model && seen.point.distanceTo(eye) < limit + 2 ? seen : map
+  }
   function createWheelTravel(): ReturnType<typeof createTraveller> {
     const ctrls = world.camera.controls
     const ray = navRay
@@ -2111,16 +2140,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     return createMapDrag({
       active: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true
         && travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null,
+      free: () => !walkNav?.isActive() && !measureSystem.isActive() && !sectionSystem.isPlacing() && !sectionSystem.isOverHandle()
+        && !geoPointerSuppressed && !floodPointerSuppressed && !sceneGizmo?.isHot(),
       getPose: drawnPose,
       heldAt: () => ctrls.getPosition(new THREE.Vector3(), false),
       gliding: () => ctrls.getPosition(new THREE.Vector3(), false).distanceTo(ctrls.getPosition(new THREE.Vector3(), true)),
       rayDirection: (x, y) => aimNavRay(x, y).direction.clone(),
-      pick: pickForTravel,
-      ground: (x, y) => {
-        const { origin, direction } = aimNavRay(x, y)
-        const point = rayToGround(origin, direction, 30_000, travelGroundAt)
-        return point && { point, model: false }
-      },
+      pick: pickForDrag,
+      ground: mapUnder,
+      overModel: () => hoveredLocalId !== null,
       groundAt: travelGroundAt,
       model: (position, view) => {
         navRay.ray.origin.copy(position as THREE.Vector3)
@@ -2210,6 +2238,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         traveller: createWheelTravel(),
         mapDrag: createMapDragging(),
         noneAction: ACTION.NONE,
+        rotateAction: ACTION.ROTATE,
       })
     }
   } catch (err) {
@@ -3377,13 +3406,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // The wheel's picker asks many times a second, so of the map it takes the
   // ground height alone: raycasting a loaded city takes half a second.
   const travelRay = new THREE.Raycaster()
+  /** Imported meshes and clouds: whatever is loaded that is not an IFC model. */
+  function looseMeshes(): THREE.Object3D[] {
+    const roots = new Set<THREE.Object3D>()
+    for (const m of modelObjects.values()) roots.add(m.object)
+    return [...world.meshes].filter((o) => !roots.has(o)) as THREE.Object3D[]
+  }
   const travelPicker = createScenePicker({
     ...pickerDeps,
-    getExtraTargets: () => {
-      const roots = new Set<THREE.Object3D>()
-      for (const m of modelObjects.values()) roots.add(m.object)
-      return [...world.meshes].filter((o) => !roots.has(o)) as THREE.Object3D[]
-    },
+    getExtraTargets: looseMeshes,
     mapGroundAt: (x, y) => {
       const r = canvas.getBoundingClientRect()
       travelRay.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), world.camera.three)
@@ -3601,7 +3632,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // measurement and section state (and drive the picker) without pixels.
   if (import.meta.env.DEV) {
     ;(globalThis as Record<string, unknown>).__measure = {
-      measure: measureSystem, sections: sectionSystem, picker, travelPicker, travelGroundAt,
+      measure: measureSystem, sections: sectionSystem, picker, travelPicker, travelGroundAt, pickForDrag,
       camera: () => world.camera.three,
       frame: () => { const b = combinedModelsBox(); if (!b.isEmpty()) void world.camera.controls.fitToBox(b, false) },
       controls: () => world.camera.controls,

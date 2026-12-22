@@ -18,7 +18,7 @@
  * as "I cannot get away from the one I focused", because you could not.
  */
 
-import type { MapDrag } from './camera-map'
+import type { DragKind, MapDrag } from './camera-map'
 import { wheelNotches, type Traveller } from './camera-travel'
 
 /** The slice of camera-controls this module touches. */
@@ -68,6 +68,8 @@ export interface NavOptions<A> {
   mapDrag?: MapDrag
   /** camera-controls' ACTION.NONE: a button whose drag `mapDrag` moves. */
   noneAction?: A
+  /** camera-controls' ACTION.ROTATE; the left button's own when left out. */
+  rotateAction?: A
   /** Shorter values make camera motion settle sooner. */
   smoothTime?: number
   draggingSmoothTime?: number
@@ -143,6 +145,7 @@ export function bindNavigation<A>(
     traveller,
     mapDrag,
     noneAction,
+    rotateAction = controls.mouseButtons.left,
     smoothTime = 0.12,
     draggingSmoothTime = 0.065,
     restThreshold = 0.01,
@@ -215,6 +218,7 @@ export function bindNavigation<A>(
     const e = event as PointerEvent
     endDrag()
     if (!mapDrag || controls.enabled === false || e.button === undefined) return
+    if (e.shiftKey) engage()
     // A second finger makes it a pinch, and moving the pivot under a pinch
     // throws the camera sideways. Nothing until every finger has been up.
     if (e.pointerType === 'touch' && [...touches].some((id) => id !== e.pointerId)) return
@@ -226,7 +230,12 @@ export function bindNavigation<A>(
     pressed = button
     pressedId = e.pointerId
     const pans = action === truckAction && e.pointerType !== 'touch'
-    if (mapDrag.press(pans ? 'pan' : 'orbit', e.clientX, e.clientY) && noneAction !== undefined) {
+    // Over the map the left button moves it, as in Google Earth. Without a map,
+    // or with a tool in hand, it keeps its job.
+    let kind: DragKind = pans ? 'pan' : 'orbit'
+    if (e.pointerType !== 'touch' && button === 'left' && !pans && mapDrag.free()) kind = 'grab'
+    const orbit = (): void => { controls.mouseButtons[button] = rotateAction }
+    if (mapDrag.press(kind, e.clientX, e.clientY, orbit) && noneAction !== undefined) {
       muted = action
       controls.mouseButtons[button] = noneAction
     }
@@ -242,7 +251,9 @@ export function bindNavigation<A>(
   }
 
   const engage = (): void => {
-    if (restore !== null) return
+    // In mid-drag the button is muted, and that is not what to restore: the key
+    // repeats, and takes effect at the next press.
+    if (restore !== null || (pressed === 'left' && muted !== null)) return
     restore = controls.mouseButtons.left
     controls.mouseButtons.left = truckAction
   }

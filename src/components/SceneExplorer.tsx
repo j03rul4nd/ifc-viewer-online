@@ -29,6 +29,7 @@ import { useTwinDeviceStore, selectShownReadings } from '../stores/twinDeviceSto
 import { useValidationStore } from '../stores/validationStore'
 import { useSceneStore } from '../stores/sceneStore'
 import { useVectorLayerStore } from '../stores/vectorLayerStore'
+import { useGeoStore } from '../stores/geoStore'
 import { useInspectorStore } from '../lib/inspector'
 import { buildCatalog, buildGuidIndex, resolveLocs } from '../lib/twin/devices'
 import { flattenProperties } from '../lib/twin/flatten-props'
@@ -139,6 +140,8 @@ function NavDock({ viewerApiRef, onHome }: { viewerApiRef: React.MutableRefObjec
   const { t } = useTranslation('viewer')
   const [top, setTop] = useState(false)
   const [help, setHelp] = useState(false)
+  // Over the map the buttons do other things (lib/camera-map).
+  const onMap = useGeoStore((s) => s.mapMode === 'on')
   const dockRef = useRef<HTMLDivElement>(null)
   const closeHelp = React.useCallback(() => setHelp(false), [])
   useDismiss(dockRef, help, closeHelp)
@@ -198,7 +201,7 @@ function NavDock({ viewerApiRef, onHome }: { viewerApiRef: React.MutableRefObjec
           <div className="text-[12px] font-semibold mb-1.5">{t('explorer.helpTitle')}</div>
           <ul className="flex flex-col gap-1 text-[var(--text-dim)]">
             <li>{t('explorer.helpClick')}</li>
-            <li>{t('explorer.helpDrag')}</li>
+            <li>{t(onMap ? 'explorer.helpMapDrag' : 'explorer.helpDrag')}</li>
             <li>{t('explorer.helpPan')}</li>
             <li>{t('explorer.helpWheel')}</li>
             <li>{t('explorer.helpDouble')}</li>

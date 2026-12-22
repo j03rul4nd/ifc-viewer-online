@@ -4,7 +4,8 @@
 // them go when the view has moved on or the budget is spent.
 // See city-cells.ts for the rules and where the data comes from.
 //
-// Memory (WP1): a mesh keeps NOTHING on the CPU once it is on the GPU — every
+// Memory (WP1): a mesh keeps no geometry on the CPU once it is on the GPU (forty
+// bytes a building stay, to know what the cursor is on: building-hulls) — every
 // attribute array is dropped on upload, positions included, after each
 // building has been seated on the ground and the positions packed to 16 bits.
 // So a new ground (the relief arrived, the exaggeration changed) rebuilds the
@@ -21,6 +22,7 @@ import {
 import { seatBuilding } from './city-cells-look'
 import type { ContextTone } from './building-mesh'
 import type { CellRequest, CellResponse } from '../../workers/city-cells.worker'
+import { castHulls, HULL, writeHull, type Ray6 } from './building-hulls'
 import { isNetOffline } from './net-gate'
 import type { Steps } from './steps'
 
@@ -79,6 +81,11 @@ export interface CityLod {
   /** The full-detail district's box(es); their buildings are left out of the cells. */
   setExclude(box: CellRequest['exclude']): void
   setTone(tone: ContextTone): void
+  /**
+   * Where a ray, in the group's own space, meets a building: how many times
+   * `d` along it, or Infinity. Against each building's hull (building-hulls).
+   */
+  cast(ray: Ray6): number
   /** Triangles the planner may spend (city-cells cityAdmitTriangles). */
   setBudget(triangles: number): void
   /**
@@ -100,6 +107,9 @@ interface Unit {
   cells: string[]
   /** null = built, and there is nothing there (sea, a park). */
   mesh: THREE.Mesh | null
+  /** Its buildings' hulls, local to `origin`. */
+  hulls: Float32Array
+  origin: { x: number; y: number }
   triangles: number
   buildings: number
   bytes: number
@@ -212,19 +222,21 @@ export function createCityLod(): CityLod {
    */
   function* seatAndPack(
     geometry: THREE.BufferGeometry, pos: Float32Array, ranges: Uint32Array, origin: { x: number; y: number },
-  ): Steps<{ centre: [number, number, number]; scale: number }> {
+  ): Steps<{ centre: [number, number, number]; scale: number; hulls: Float32Array }> {
+    const hulls = new Float32Array((ranges.length / 2) * HULL)
     // One ground for the whole cell, whatever arrives between two slices.
     const under = ground
     if (under) {
       const z = (nx: number, ny: number): number => under.z(nx, ny)
       for (let j = 0; j < ranges.length; j += 2) {
         seatBuilding(pos, ranges[j], ranges[j + 1], origin, z)
+        writeHull(pos, ranges[j], ranges[j + 1], hulls, (j / 2) * HULL)
         yield
       }
     }
     const q = quantizePositions(pos)
     geometry.setAttribute('position', new THREE.BufferAttribute(q.array, 3, true))
-    return { centre: q.centre, scale: q.scale }
+    return { centre: q.centre, scale: q.scale, hulls }
   }
 
   function overlaps(a: readonly string[], b: readonly string[]): boolean {
@@ -296,6 +308,7 @@ export function createCityLod(): CityLod {
     }
     const unit: Unit = {
       key, lod: p.unit.lod, tile: p.unit.tile, cells: p.unit.cells, mesh: null,
+      hulls: new Float32Array(0), origin: { x: 0, y: 0 },
       triangles: msg.triangles, buildings: msg.buildings, bytes: 0, groundKey: p.groundKey,
       bornAt: null, lastWanted: performance.now(),
     }
@@ -309,6 +322,8 @@ export function createCityLod(): CityLod {
       if (msg.index) geometry.setIndex(new THREE.BufferAttribute(msg.index, 1))
       if (!positions) { lastError = 'cell without positions'; return }
       const packed = yield* seatAndPack(geometry, positions, msg.ranges, msg.origin)
+      unit.hulls = packed.hulls
+      unit.origin = { x: msg.origin.x, y: msg.origin.y }
       geometry.computeBoundingSphere()
       for (const attr of Object.values(geometry.attributes)) {
         const a = attr as THREE.BufferAttribute
@@ -393,6 +408,15 @@ export function createCityLod(): CityLod {
     },
 
     setBudget(triangles) { budget = triangles },
+
+    cast(ray) {
+      let best = Infinity
+      for (const u of units.values()) {
+        if (!u.mesh) continue
+        best = Math.min(best, castHulls(u.hulls, { ...ray, x: ray.x - u.origin.x, y: ray.y - u.origin.y }, best))
+      }
+      return best
+    },
 
     update(view, nextGround, nextAnchor, still = false) {
       if (disposed) return

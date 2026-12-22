@@ -412,6 +412,7 @@
     "helpClick": "Clique em qualquer coisa para ver os dados.",
     "helpDrag": "Arraste para girar.",
     "helpPan": "Arraste com o botão direito, ou com dois dedos, para se deslocar.",
+    "helpMapDrag": "No mapa, arraste o chão ou um edifício para se mover, como se o segurasse. No seu modelo, arraste para girar à volta dele.",
     "helpWheel": "A roda ou a pinça levam você até onde aponta, sem limite, também através das paredes. Shift + roda move de lado (clique na vista primeiro).",
     "helpDouble": "Clique duas vezes num ponto para girar à volta dele.",
     "explore": "Explorar",

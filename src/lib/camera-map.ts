@@ -2,6 +2,12 @@
  * Dragging on the map: the geometry of taking hold of the ground, of choosing
  * what an orbit turns around, and of the floor nobody goes through.
  *
+ * A left-drag holds what it started on, as in Google Earth: a ray through the
+ * cursor meets a level plane at the grabbed height, and the camera moves by the
+ * difference (EnvironmentControls in 3DTilesRendererJS, pan3D in Cesium). Both
+ * stop the ray dead at a shallow angle, so the hand meets a wall there; here the
+ * reach goes on past it, ever more slowly.
+ *
  * camera-controls measures all three from its orbit target. On a model that is
  * the building you are looking at. On a map it is wherever the last wheel left
  * it, so the same drag could cross the district or not move at all, and a low
@@ -13,8 +19,15 @@ import { rayToGround, reachAt, type TravelHit, type Vec } from './camera-travel'
 /** Closest any gesture leaves the camera to the map's ground. */
 export const FLOOR_M = 1.6
 
-/** Lowest angle at which the ground is still held exactly: about 6 degrees. */
-const GRAZING = 0.1
+/**
+ * Lowest slope at which the ground is still held exactly: 2 degrees in the
+ * street, 6 from high up, where the same slope would be kilometres a pixel.
+ */
+const GRAZING = [0.03, 0.1] as const
+/** A building this much above its street is held as a building. */
+const RAISED_M = 2
+/** Down to this slope a building seen from above slides like the ground. */
+const ROOFS = 0.2
 /** A model seen from above this angle slides like the ground it stands on. */
 const FROM_ABOVE = 0.5
 /** An orbit pivot this close to the right depth is left alone. */
@@ -25,6 +38,8 @@ const LOOK_AROUND_M = 0.5
 const DRAG_PX = 3
 /** A drag waits this long to learn what it took hold of. */
 const PICK_WAIT_MS = 90
+/** Longer where the answer decides between moving the map and turning the model. */
+const GRAB_WAIT_MS = 250
 
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z })
 const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y + a.z * b.z
@@ -32,19 +47,53 @@ const length = (a: Vec): number => Math.hypot(a.x, a.y, a.z)
 
 /** What a pan holds on to, decided when it starts. */
 export type Grab =
-  /** A point of the ground: it stays under the cursor and the height is kept. */
-  | { kind: 'ground'; point: Vec }
+  /** A point of the ground: it stays under the cursor and the height is kept.
+   * `point` is on a level plane; beyond `grazing` it is where the reach ends. */
+  | { kind: 'ground'; point: Vec; grazing: number }
   /** A point of a facade: it stays under the cursor, up and down included. */
   | { kind: 'facade'; point: Vec }
   /** Near the horizon or on the sky: slide, at the pace of this depth. */
   | { kind: 'slide'; ray: Vec; depth: number }
 
-export function grabAt(eye: Vec, ray: Vec, hit: TravelHit | null, height: number): Grab {
+/**
+ * How far away, along the ground, a hand at height `h` over the plane reaches
+ * with a ray that goes down `slope` per metre. Exact down to `grazing`; from
+ * there it goes on at the same rate and fades out, at twice that distance, so
+ * the horizon is neither a jump nor a wall.
+ */
+export function groundReach(h: number, slope: number, grazing: number): number {
+  if (slope >= grazing) return h / slope
+  return (h / grazing) * (2 - Math.exp((slope - grazing) / grazing))
+}
+
+const grazingAt = (h: number): number => Math.min(GRAZING[1], Math.max(GRAZING[0], h / 1000))
+
+/** Where a ray's hold on the plane at `y` is, a ray straight down included. */
+function onPlane(eye: Vec, ray: Vec, y: number, grazing: number): Vec {
+  const flat = Math.hypot(ray.x, ray.z)
+  if (flat < 1e-6) return { x: eye.x, y, z: eye.z }
+  const reach = groundReach(eye.y - y, -ray.y / flat, grazing) / flat
+  return { x: eye.x + ray.x * reach, y, z: eye.z + ray.z * reach }
+}
+
+/** Hold the level plane at `y`, from where the camera is. */
+function grabPlane(eye: Vec, ray: Vec, y: number): Grab {
+  const grazing = grazingAt(eye.y - y)
+  return { kind: 'ground', point: onPlane(eye, ray, y, grazing), grazing }
+}
+
+/** `raised`: how far the hit is above the street, for a building of the map. */
+export function grabAt(eye: Vec, ray: Vec, hit: TravelHit | null, height: number, raised = 0): Grab {
   const down = -ray.y
   if (hit?.model && down < FROM_ABOVE) return { kind: 'facade', point: hit.point }
-  if (hit && down > GRAZING && eye.y > hit.point.y) return { kind: 'ground', point: hit.point }
-  const depth = hit ? length(sub(hit.point, eye)) : Infinity
-  return { kind: 'slide', ray, depth: Math.min(depth, reachAt(height)) }
+  if (hit) {
+    // From the street a wall, or a hillside, is in front and not below: there
+    // is no level plane to slide it on, so it is held up and down as well.
+    const inFront = raised > RAISED_M && down < ROOFS && height < raised * 2
+    if (inFront || hit.point.y > eye.y - 0.5) return { kind: 'facade', point: hit.point }
+    return grabPlane(eye, ray, hit.point.y)
+  }
+  return { kind: 'slide', ray, depth: reachAt(height) }
 }
 
 /**
@@ -57,11 +106,8 @@ export function eyeForGrab(grab: Grab, eye: Vec, ray: Vec, view: Vec): Vec {
     return { x: grab.point.x - ray.x * s, y: grab.point.y - ray.y * s, z: grab.point.z - ray.z * s }
   }
   if (grab.kind === 'ground') {
-    // Dragged up to the horizon the ground would be infinitely far: hold there.
-    const flat = Math.hypot(ray.x, ray.z)
-    const slope = Math.max(-ray.y / Math.max(flat, 1e-6), GRAZING)
-    const s = flat < 1e-6 ? 0 : (eye.y - grab.point.y) / slope / flat
-    return { x: grab.point.x - ray.x * s, y: eye.y, z: grab.point.z - ray.z * s }
+    const now = onPlane(eye, ray, grab.point.y, grab.grazing)
+    return { x: eye.x + grab.point.x - now.x, y: eye.y, z: eye.z + grab.point.z - now.z }
   }
   // Sideways as the cursor moves; up and down the screen is away and back.
   const flat = Math.hypot(view.x, view.z) || 1
@@ -125,6 +171,7 @@ export function clearPolar(
 export interface MapDragHost {
   /** On the map, above ground, in perspective. */
   active(): boolean
+  free(): boolean
   /** Pose of the camera as drawn now, not where a glide will end. */
   getPose(): { position: Vec; target: Vec }
   /** Where the controls have the camera, what was set since the last frame included. */
@@ -132,9 +179,12 @@ export interface MapDragHost {
   /** Metres a glide still has to go. */
   gliding(): number
   rayDirection(clientX: number, clientY: number): Vec
+  /** What the picture shows there: a model, a building of the map or its ground. */
   pick(clientX: number, clientY: number): Promise<TravelHit | null>
   /** The ground under a client-space point, without asking the models. */
   ground(clientX: number, clientY: number): TravelHit | null
+  /** The last hover was on a model: the best guess while a pick is late. */
+  overModel(): boolean
   groundAt(x: number, z: number): number | null
   /** Where a ray crosses what is loaded: into its box, and level with its middle. */
   model(position: Vec, view: Vec): { entry: number; middle: number } | null
@@ -144,15 +194,28 @@ export interface MapDragHost {
   setPose(position: Vec, target: Vec): void
 }
 
+/**
+ * grab: hold the map, or orbit when it starts on a model or the sky.
+ * pan: hold whatever it is. orbit: the controls turn, around a pivot that makes
+ * sense.
+ */
+export type DragKind = 'grab' | 'pan' | 'orbit'
+
 export interface MapDrag {
-  /** A press that may become a drag. True when this module will do the moving. */
-  press(kind: 'pan' | 'orbit', clientX: number, clientY: number): boolean
+  /** True where a plain drag belongs to the map: no walk, tool or gizmo has it. */
+  free(): boolean
+  /**
+   * A press that may become a drag. True when the controls must keep still;
+   * `orbit` is called if it turns out to be theirs after all.
+   */
+  press(kind: DragKind, clientX: number, clientY: number, orbit?: () => void): boolean
   move(clientX: number, clientY: number): void
   release(): void
 }
 
 export function createMapDrag(host: MapDragHost): MapDrag {
-  let kind: 'pan' | 'orbit' | null = null
+  let kind: DragKind | null = null
+  let handOver: (() => void) | undefined
   let press = 0
   let start = { x: 0, y: 0 }
   let last = { x: 0, y: 0 }
@@ -171,6 +234,8 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   }
   const ahead = (p: Vec, view: Vec, d: number): Vec => ({ x: p.x + view.x * d, y: p.y + view.y * d, z: p.z + view.z * d })
   const heightAt = (p: Vec): number => Math.max(0, p.y - (host.groundAt(p.x, p.z) ?? p.y))
+  const raisedAt = (h: TravelHit | null): number =>
+    (!h || h.model ? 0 : h.point.y - (host.groundAt(h.point.x, h.point.z) ?? h.point.y))
 
   /** The same drag from where the wheel or the keys have put the camera. */
   function holdAgain(from: { x: number; y: number }): void {
@@ -183,6 +248,9 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     if (grab.kind === 'facade') {
       const s = dot(sub(grab.point, eye), view) / Math.max(0.05, dot(ray, view))
       if (s > 0) next = { kind: 'facade', point: ahead(eye, ray, s) }
+    } else if (grab.kind === 'ground' && eye.y - grab.point.y > 0.5) {
+      // The same roof or street, at its own height.
+      next = grabPlane(eye, ray, grab.point.y)
     }
     held = { grab: next, eye, view, distance, at: eye }
   }
@@ -200,13 +268,23 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       const { position, view, distance } = look()
       // What the cursor was on when the button went down, seen from here.
       const ray = host.rayDirection(start.x, start.y)
-      held = { grab: grabAt(position, ray, hit, heightAt(position)), eye: position, view, distance, at: position }
+      held = { grab: grabAt(position, ray, hit, heightAt(position), raisedAt(hit)), eye: position, view, distance, at: position }
     }
     const { grab, eye, view, distance } = held
-    const next = eyeForGrab(grab, eye, host.rayDirection(last.x, last.y), view)
-    // Uphill the ground lifts the camera (the shared floor): keep that lift.
-    const ground = host.groundAt(next.x, next.z)
-    if (ground !== null && eye.y >= (host.groundAt(eye.x, eye.z) ?? eye.y)) next.y = Math.max(next.y, ground + FLOOR_M)
+    const ray = host.rayDirection(last.x, last.y)
+    let next = eyeForGrab(grab, eye, ray, view)
+    // Uphill the ground lifts the camera (the shared floor): keep that lift, and
+    // the hold with it, since from higher up the same ray reaches further.
+    if (eye.y >= (host.groundAt(eye.x, eye.z) ?? eye.y)) {
+      for (let i = 0; i < 3; i++) {
+        const ground = host.groundAt(next.x, next.z)
+        const y = Math.max(eye.y, (ground ?? -Infinity) + FLOOR_M)
+        if (grab.kind !== 'ground' || Math.abs(y - next.y) < 0.01) break
+        next = eyeForGrab(grab, { ...eye, y }, ray, view)
+      }
+      const ground = host.groundAt(next.x, next.z)
+      if (ground !== null) next.y = Math.max(next.y, ground + FLOOR_M)
+    }
     host.setPose(next, ahead(next, view, distance))
     held.at = host.heldAt()
   }
@@ -227,6 +305,17 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     if (d !== distance) host.setPose(position, ahead(position, view, d))
   }
 
+  /** The press has moved and what it took hold of is known. */
+  function begin(from: { x: number; y: number }): void {
+    if (kind === 'grab' && hit && !hit.model) kind = 'pan'
+    if (kind === 'pan') { pan(from); return }
+    if (hit === undefined && kind !== 'orbit') return
+    seat()
+    const orbit = handOver
+    release()
+    orbit?.()
+  }
+
   function rayDepth(position: Vec, view: Vec): number | null {
     const point = rayToGround(position, view, 30_000, host.groundAt)
     return point && dot(sub(point, position), view)
@@ -234,6 +323,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
 
   function release(): void {
     kind = null
+    handOver = undefined
     held = null
     waiting = false
     press++
@@ -242,10 +332,12 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   }
 
   return {
-    press(next, x, y) {
+    free: () => host.active() && host.free(),
+    press(next, x, y, orbit) {
       release()
       if (!host.active()) return false
       kind = next
+      handOver = orbit
       start = last = { x, y }
       hit = undefined
       if (kind === 'orbit') return false
@@ -253,10 +345,11 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       const settle = (h: TravelHit | null): void => {
         if (mine !== press || hit !== undefined) return
         hit = h
-        if (last !== start) pan(start)
+        if (last !== start) begin(start)
       }
-      timer = setTimeout(() => settle(host.ground(start.x, start.y)), PICK_WAIT_MS)
-      host.pick(x, y).then(settle, () => settle(host.ground(start.x, start.y)))
+      const guess = (): void => settle(kind === 'grab' && host.overModel() ? null : host.ground(x, y))
+      timer = setTimeout(guess, kind === 'grab' ? GRAB_WAIT_MS : PICK_WAIT_MS)
+      host.pick(x, y).then(settle, guess)
       return true
     },
     move(x, y) {
@@ -264,9 +357,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       if (last === start && Math.hypot(x - start.x, y - start.y) < DRAG_PX) return
       const from = last
       last = { x, y }
-      if (kind === 'pan') { pan(from); return }
-      seat()
-      release()
+      begin(from)
     },
     release,
   }

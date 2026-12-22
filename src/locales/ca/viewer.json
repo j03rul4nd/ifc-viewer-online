@@ -412,6 +412,7 @@
     "helpClick": "Fes clic a qualsevol cosa per veure les seves dades.",
     "helpDrag": "Arrossega per girar.",
     "helpPan": "Arrossega amb el botó dret, o amb dos dits, per desplaçar-te.",
+    "helpMapDrag": "Al mapa, arrossega el terra o un edifici per moure't, com si l'agafessis. Sobre el teu model, arrossega per girar al seu voltant.",
     "helpWheel": "La roda (o pessigar) et porta cap on apuntes, sense límit: també travessa murs. Maj + roda et mou de costat (fes clic a la vista primer).",
     "helpDouble": "Doble clic en un punt per girar al seu voltant.",
     "explore": "Explorar",
