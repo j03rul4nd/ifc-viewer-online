@@ -5795,6 +5795,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           orthoCamera: world.camera.threeOrtho,
           getActiveCamera: () => world.camera.three,
           renderer: world.renderer!.three,
+          getRestPixelRatio: () => baseDensity,
           controls: world.camera.controls,
           onProjectionChanged: (cb) => {
             world.camera.projection.onChanged.add(cb)

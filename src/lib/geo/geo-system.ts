@@ -307,6 +307,12 @@ export interface GeoSystemContext {
   orthoCamera: THREE.OrthographicCamera
   getActiveCamera(): THREE.Camera
   renderer: THREE.WebGLRenderer
+  /**
+   * The pixel ratio of the picture at rest. The renderer's own drops while the
+   * camera moves on a slow GPU, and following it threw away every place name
+   * and sharp ground square at each step, to paint them again on stopping.
+   */
+  getRestPixelRatio?(): number
   controls: GeoControlsLike
   /** Subscribe to ortho/persp swaps. Returns an unsubscribe function. */
   onProjectionChanged(cb: (camera: THREE.Camera) => void): () => void
@@ -939,6 +945,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** The chosen fidelity profile (T-359a); null = device default. */
   let fidelity: FidelityProfileId | null = null
 
+  const restPixelRatio = (): number => ctx.getRestPixelRatio?.() ?? ctx.renderer.getPixelRatio()
+
   function fidelityPlan(opts: { terrainOn?: boolean } = {}): FidelityPlan {
     const box = placement ? boxAround(placement.lat, placement.lon, BUILDINGS_HALF_SIZE_M) : null
     return planFidelity(fidelity, {
@@ -1513,7 +1521,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       geoRoot.add(engine.group)
       engine.setProvider(provider)
       engine.setCamera(ctx.getActiveCamera())
-      engine.setResolution(ctx.getActiveCamera(), ctx.renderer)
+      engine.setResolution(ctx.getActiveCamera(), ctx.renderer, restPixelRatio)
 
       staging = createModelStaging(ctx.scene)
       applyPlacement(p)
@@ -1523,7 +1531,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // 4 — projection swaps must re-register the camera or LOD freezes (T9)
       unsubscribeProjection = ctx.onProjectionChanged((camera) => {
         engine?.setCamera(camera)
-        engine?.setResolution(camera, ctx.renderer)
+        engine?.setResolution(camera, ctx.renderer, restPixelRatio)
       })
 
       // 5 — geo-owned RAF driving tile LOD/streaming (see T0 decision block)
@@ -3608,7 +3616,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     detailHit.y = ground
     const distance = Math.max(1, detailEye.distanceTo(detailHit))
     ctx.renderer.getSize(detailSize)
-    const lod = lodResolution(detailSize.x, detailSize.y, ctx.renderer.getPixelRatio())
+    const lod = lodResolution(detailSize.x, detailSize.y, restPixelRatio())
     const pixelM = cam.isPerspectiveCamera
       ? (distance * 2 * Math.tan((cam.fov * Math.PI) / 360)) / lod.height
       : (cam.top - cam.bottom) / (cam.zoom || 1) / lod.height

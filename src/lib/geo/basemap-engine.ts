@@ -95,8 +95,11 @@ export interface BasemapEngine {
   setProvider(provider: MapProvider): void
   /** Register the active camera used for LOD/visibility selection. */
   setCamera(camera: THREE.Camera): void
-  /** Update the per-camera resolution (call on resize and projection swap). */
-  setResolution(camera: THREE.Camera, renderer: THREE.WebGLRenderer): void
+  /**
+   * Update the per-camera resolution (call on resize and projection swap).
+   * `density` is the pixel ratio to plan for, when it is not the renderer's own.
+   */
+  setResolution(camera: THREE.Camera, renderer: THREE.WebGLRenderer, density?: () => number): void
   /** Per-frame tick — schedules tile loads and LOD selection. */
   update(): void
   /**
@@ -181,6 +184,7 @@ export function createBasemapEngine(): BasemapEngine {
   let provider: MapProvider | null = null
   let camera: THREE.Camera | null = null
   let renderer: THREE.WebGLRenderer | null = null
+  let pixelRatio = (): number => 1
   let disposed = false
   let quality: BasemapQuality = 'balanced'
   /** Screen-space place names (vector providers only), and their overlay. */
@@ -230,9 +234,10 @@ export function createBasemapEngine(): BasemapEngine {
       syncResolution()
     },
 
-    setResolution(cam, r) {
+    setResolution(cam, r, density) {
       if (disposed) return
       renderer = r
+      pixelRatio = density ?? (() => r.getPixelRatio())
       if (camera === cam) { lod = null; syncResolution() }
     },
 
@@ -422,7 +427,7 @@ export function createBasemapEngine(): BasemapEngine {
   function syncResolution(): void {
     if (!tiles || !camera || !renderer) return
     renderer.getSize(cssSize)
-    const next = lodResolution(cssSize.x, cssSize.y, LOW_MEMORY ? Math.min(1, renderer.getPixelRatio()) : renderer.getPixelRatio())
+    const next = lodResolution(cssSize.x, cssSize.y, LOW_MEMORY ? Math.min(1, pixelRatio()) : pixelRatio())
     if (lod && lod.width === next.width && lod.height === next.height) return
     lod = next
     tiles.setResolution(camera, next.width, next.height)
@@ -446,7 +451,7 @@ export function createBasemapEngine(): BasemapEngine {
     renderer.getSize(viewportCss)
     tiles.group.updateMatrixWorld()
     labels.update(camera, { width: viewportCss.x, height: viewportCss.y }, keys,
-      Math.min(2, renderer.getPixelRatio()), tiles.group.matrixWorld, labelKeepOut?.(),
+      Math.min(2, pixelRatio()), tiles.group.matrixWorld, labelKeepOut?.(),
       groundYUnderCamera(camera, tiles.group.matrixWorld))
   }
 
