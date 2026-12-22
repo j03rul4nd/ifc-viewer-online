@@ -413,6 +413,7 @@
     "helpDrag": "Arrastra para girar.",
     "helpPan": "Arrastra con el botón derecho, o con dos dedos, para desplazarte.",
     "helpMapDrag": "En el mapa, arrastra el suelo o un edificio para moverte, como si lo agarraras. Sobre tu modelo, arrastra para girar a su alrededor.",
+    "helpMapTurn": "Arrastra con el botón derecho, con el central o con Ctrl para girar e inclinar el mapa. Mayús + arrastrar también desplaza.",
     "helpWheel": "La rueda (o pellizcar) te lleva hacia donde apuntas, sin límite: también atraviesa muros. Mayús + rueda te mueve de lado (haz clic en la vista primero).",
     "helpDouble": "Doble clic en un punto para girar a su alrededor.",
     "explore": "Explorar",

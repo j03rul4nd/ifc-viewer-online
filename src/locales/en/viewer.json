@@ -425,6 +425,7 @@
     "helpDrag": "Drag to turn around.",
     "helpPan": "Right-drag, or drag with two fingers, to move sideways.",
     "helpMapDrag": "On the map, drag the ground or a building to move, as if you held it. On your model, drag to turn around it.",
+    "helpMapTurn": "Right-drag, middle-drag or Ctrl + drag turns and tilts the map. Shift + drag also moves.",
     "helpWheel": "Scroll or pinch to move towards where you point, as far as you like, even through walls. Shift + scroll moves sideways (click the view first).",
     "helpDouble": "Double-click a spot to turn around it.",
     "explore": "Explore",

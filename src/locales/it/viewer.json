@@ -413,6 +413,7 @@
     "helpDrag": "Trascina per ruotare.",
     "helpPan": "Trascina con il tasto destro, o con due dita, per spostarti.",
     "helpMapDrag": "Sulla mappa, trascina il suolo o un edificio per spostarti, come se lo tenessi in mano. Sul tuo modello, trascina per girargli attorno.",
+    "helpMapTurn": "Trascina con il tasto destro, con quello centrale o con Ctrl per ruotare e inclinare la mappa. Anche Maiusc + trascinamento sposta.",
     "helpWheel": "Rotellina o pizzico ti portano dove punti, senza limite, anche attraverso i muri. Maiusc + rotellina sposta di lato (prima fai clic nella vista).",
     "helpDouble": "Doppio clic su un punto per ruotarvi attorno.",
     "explore": "Esplora",

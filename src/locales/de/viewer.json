@@ -413,6 +413,7 @@
     "helpDrag": "Ziehen zum Drehen.",
     "helpPan": "Mit rechter Maustaste oder zwei Fingern ziehen, um zu verschieben.",
     "helpMapDrag": "Auf der Karte den Boden oder ein Gebäude ziehen, um sich zu bewegen, als hielten Sie es fest. Auf Ihrem Modell ziehen, um es zu umkreisen.",
+    "helpMapTurn": "Mit rechter oder mittlerer Maustaste oder mit Strg ziehen, um die Karte zu drehen und zu neigen. Umschalt + Ziehen verschiebt ebenfalls.",
     "helpWheel": "Mausrad oder Zwei-Finger-Geste bewegt Sie dorthin, wo Sie zeigen, ohne Grenze und auch durch Wände. Umschalt + Mausrad bewegt seitwärts (zuerst in die Ansicht klicken).",
     "helpDouble": "Doppelklick auf einen Punkt, um sich um ihn zu drehen.",
     "explore": "Erkunden",

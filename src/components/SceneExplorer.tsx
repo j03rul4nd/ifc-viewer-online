@@ -202,7 +202,7 @@ function NavDock({ viewerApiRef, onHome }: { viewerApiRef: React.MutableRefObjec
           <ul className="flex flex-col gap-1 text-[var(--text-dim)]">
             <li>{t('explorer.helpClick')}</li>
             <li>{t(onMap ? 'explorer.helpMapDrag' : 'explorer.helpDrag')}</li>
-            <li>{t('explorer.helpPan')}</li>
+            <li>{t(onMap ? 'explorer.helpMapTurn' : 'explorer.helpPan')}</li>
             <li>{t('explorer.helpWheel')}</li>
             <li>{t('explorer.helpDouble')}</li>
           </ul>

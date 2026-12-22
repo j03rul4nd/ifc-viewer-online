@@ -1,13 +1,14 @@
 // Dragging the map by hand, in the real viewer: the point under the cursor at
-// press is still under it at release, and nobody ends under the ground.
-//   VITE_FEATURE_GIS=true npx vite --port 5394 &  node scripts/e2e/map-drag.mjs <outDir> [baseUrl] [hold,exact,horizon]
+// press is still under it at release, a right-drag turns around the middle of
+// the view, and nobody ends under the ground.
+//   VITE_FEATURE_GIS=true npx vite --port 5394 &  node scripts/e2e/map-drag.mjs <outDir> [baseUrl] [hold,exact,horizon,turn]
 // Needs the DEV build: it reads the camera through window.__measure.
 import { chromium } from 'playwright-core'
 
 const OUT = process.argv[2] ?? '.'
 const BASE = process.argv[3] ?? 'http://localhost:5394'
 /** The model and rest checks always run. */
-const want = (part) => (process.argv[4] ?? 'hold,exact,horizon').split(',').includes(part)
+const want = (part) => (process.argv[4] ?? 'hold,exact,horizon,turn').split(',').includes(part)
 const MODEL = `${BASE}/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc`
 const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: true,
@@ -160,6 +161,28 @@ try {
   check('the horizon is no jump', Math.max(...steps) < 700 && steps.at(-1) < 100, `max ${Math.max(...steps).toFixed(0)} m`)
   }
 
+  // B. The turn.
+  if (want('turn')) for (const [name, x, z, h, tilt] of [['high', 0, 0, 1500, 0.9], ['middle', -150, -900, 120, 0.6]]) {
+    for (const button of ['right', 'middle', 'ctrl']) {
+      await stand(x, z, h, tilt, Math.PI)
+      const mid = await page.evaluate(() => {
+        const cam = window.__measure.camera()
+        const p = cam.getWorldDirection(cam.position.clone()).add(cam.position).project(cam)
+        const r = document.querySelector('canvas').getBoundingClientRect()
+        return [r.left + ((p.x + 1) / 2) * r.width, r.top + ((1 - p.y) / 2) * r.height]
+      })
+      const centre = await pick(mid)
+      const before = await pose()
+      if (button === 'ctrl') await page.keyboard.down('Control')
+      await drag(at(0.5, 0.6), at(0.35, 0.5), button === 'ctrl' ? 'left' : button)
+      const px = gap(await project(centre.p), mid)
+      const after = await pose()
+      await page.mouse.up({ button: button === 'ctrl' ? 'left' : button })
+      if (button === 'ctrl') await page.keyboard.up('Control')
+      check(`${name}, ${button}: turns around the middle`, px < 4 && Math.abs(after.az - before.az) > 0.3 && Math.abs(after.polar - before.polar) > 0.05,
+        `${px.toFixed(1)} px, turned ${(after.az - before.az).toFixed(2)}, tilted ${(after.polar - before.polar).toFixed(2)}`)
+    }
+  }
   // On the model the left button still orbits.
   await page.evaluate(() => window.__measure.frame()); await sleep(1200)
   let spot = null

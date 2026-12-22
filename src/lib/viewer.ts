@@ -2147,6 +2147,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       gliding: () => ctrls.getPosition(new THREE.Vector3(), false).distanceTo(ctrls.getPosition(new THREE.Vector3(), true)),
       rayDirection: (x, y) => aimNavRay(x, y).direction.clone(),
       pick: pickForDrag,
+      middle: () => {
+        const cam = world.camera.three
+        const r = wr.domElement.getBoundingClientRect()
+        const p = cam.getWorldDirection(new THREE.Vector3()).add(cam.position).project(cam)
+        return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
+      },
       ground: mapUnder,
       overModel: () => hoveredLocalId !== null,
       groundAt: travelGroundAt,

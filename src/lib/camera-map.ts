@@ -6,7 +6,8 @@
  * cursor meets a level plane at the grabbed height, and the camera moves by the
  * difference (EnvironmentControls in 3DTilesRendererJS, pan3D in Cesium). Both
  * stop the ray dead at a shallow angle, so the hand meets a wall there; here the
- * reach goes on past it, ever more slowly.
+ * reach goes on past it, ever more slowly. A turn goes around what the middle of
+ * the view shows.
  *
  * camera-controls measures all three from its orbit target. On a model that is
  * the building you are looking at. On a map it is wherever the last wheel left
@@ -123,6 +124,10 @@ export function eyeForGrab(grab: Grab, eye: Vec, ray: Vec, view: Vec): Vec {
   return { x: eye.x - f.z * side + f.x * forward, y: eye.y, z: eye.z + f.x * side + f.z * forward }
 }
 
+/** Furthest a turn's pivot may be: the reach of the hand, and never at your nose. */
+export const turnDistance = (seen: number | null, height: number): number =>
+  Math.min(seen ?? Infinity, Math.max(12, height * 8))
+
 /**
  * How far ahead an orbit should turn: the ground at the middle of the view, or
  * the model if the view crosses it first. `now` is kept when it is already
@@ -181,6 +186,8 @@ export interface MapDragHost {
   rayDirection(clientX: number, clientY: number): Vec
   /** What the picture shows there: a model, a building of the map or its ground. */
   pick(clientX: number, clientY: number): Promise<TravelHit | null>
+  /** Client-space point the camera looks at (a side panel shifts it). */
+  middle(): { x: number; y: number }
   /** The ground under a client-space point, without asking the models. */
   ground(clientX: number, clientY: number): TravelHit | null
   /** The last hover was on a model: the best guess while a pick is late. */
@@ -196,10 +203,10 @@ export interface MapDragHost {
 
 /**
  * grab: hold the map, or orbit when it starts on a model or the sky.
- * pan: hold whatever it is. orbit: the controls turn, around a pivot that makes
- * sense.
+ * turn: around the middle of the view. pan: hold whatever it is. orbit: the
+ * controls turn, around a pivot that makes sense.
  */
-export type DragKind = 'grab' | 'pan' | 'orbit'
+export type DragKind = 'grab' | 'turn' | 'pan' | 'orbit'
 
 export interface MapDrag {
   /** True where a plain drag belongs to the map: no walk, tool or gizmo has it. */
@@ -305,12 +312,22 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     if (d !== distance) host.setPose(position, ahead(position, view, d))
   }
 
+  /** Put the pivot on what the middle of the view shows; indoors, leave it. */
+  function seatTurn(): void {
+    const { position, view, distance } = look()
+    if (host.keepsPivot(position, position) || distance < LOOK_AROUND_M) return
+    const seen = hit ? dot(sub(hit.point, position), view) : null
+    // Set even when it is there already: what was still gliding stops here.
+    host.setPose(position, ahead(position, view, turnDistance(seen !== null && seen > 0 ? seen : null, heightAt(position))))
+  }
+
   /** The press has moved and what it took hold of is known. */
   function begin(from: { x: number; y: number }): void {
     if (kind === 'grab' && hit && !hit.model) kind = 'pan'
     if (kind === 'pan') { pan(from); return }
     if (hit === undefined && kind !== 'orbit') return
-    seat()
+    if (kind === 'turn') seatTurn()
+    else seat()
     const orbit = handOver
     release()
     orbit?.()
@@ -342,14 +359,15 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       hit = undefined
       if (kind === 'orbit') return false
       const mine = press
+      const at = kind === 'turn' ? host.middle() : start
       const settle = (h: TravelHit | null): void => {
         if (mine !== press || hit !== undefined) return
         hit = h
         if (last !== start) begin(start)
       }
-      const guess = (): void => settle(kind === 'grab' && host.overModel() ? null : host.ground(x, y))
+      const guess = (): void => settle(kind === 'grab' && host.overModel() ? null : host.ground(at.x, at.y))
       timer = setTimeout(guess, kind === 'grab' ? GRAB_WAIT_MS : PICK_WAIT_MS)
-      host.pick(x, y).then(settle, guess)
+      host.pick(at.x, at.y).then(settle, guess)
       return true
     },
     move(x, y) {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clearPolar, createMapDrag, eyeForGrab, grabAt, groundReach, orbitDistance, type MapDrag } from './camera-map'
+import { clearPolar, createMapDrag, eyeForGrab, grabAt, groundReach, orbitDistance, turnDistance, type MapDrag } from './camera-map'
 import { rayToGround } from './camera-travel'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
@@ -120,12 +120,15 @@ describe('buttons over the map', () => {
     return { log, controls, target, press, orbit: () => orbit?.() }
   }
 
-  it('left grabs, Shift + left pans', () => {
+  it('left grabs, right, middle and Ctrl + left turn, Shift + left pans', () => {
     const { log, press, target } = over(true)
     press({ button: 0 })
+    press({ button: 2 })
+    press({ button: 1 })
+    press({ button: 0, ctrlKey: true })
     target.fire('keydown', 'Shift')
     press({ button: 0, shiftKey: true })
-    expect(log).toEqual(['grab', 'pan'])
+    expect(log).toEqual(['grab', 'turn', 'turn', 'turn', 'pan'])
   })
 
   it('with a tool in hand the buttons keep their jobs', () => {
@@ -133,6 +136,16 @@ describe('buttons over the map', () => {
     press({ button: 0 })
     press({ button: 2 })
     expect(log).toEqual(['orbit', 'pan'])
+  })
+
+  it('a turn gives the button to the orbit, and the release gives it back', () => {
+    const { controls, target, orbit } = over(true)
+    target.fire('pointerdown', undefined, { button: 2, buttons: 2 })
+    expect(controls.mouseButtons.right).toBe(0)
+    orbit()
+    expect(controls.mouseButtons.right).toBe(ORBIT)
+    target.fire('pointerup', undefined, { button: 2 })
+    expect(controls.mouseButtons.right).toBe(TRUCK)
   })
 
   it('Shift pressed in mid-grab does not leave the left button dead', () => {
@@ -213,6 +226,7 @@ describe('a pan that something else interrupts', () => {
     const drag = createMapDrag({
       active: () => true,
       free: () => true,
+      middle: () => ({ x: 0, y: 0 }),
       getPose: () => ({ position: at(), target: { x: cam.x + view.x * distance, y: cam.y + view.y * distance, z: cam.z } }),
       heldAt: at,
       gliding: () => left,
@@ -272,6 +286,18 @@ describe('a pan that something else interrupts', () => {
     model.drag.move(20, 0)
     expect(orbits).toBe(1)
     expect(model.cam).toEqual({ x: 0, y: 100, z: 0 })
+  })
+
+  it('a turn goes around the ground in the middle of the view', async () => {
+    const { cam, drag, target } = flying(20)
+    let orbits = 0
+    drag.press('turn', 300, 200, () => { orbits++ })
+    await Promise.resolve(); await Promise.resolve()
+    drag.move(310, 200)
+    expect(orbits).toBe(1)
+    expect(target()!.x).toBeCloseTo(100)
+    expect(target()!.y).toBeCloseTo(0)
+    expect(cam).toEqual({ x: 0, y: 100, z: 0 })
   })
 
   it('leaves a pivot at arm\'s length for looking around', () => {
@@ -343,6 +369,12 @@ describe('holding the ground', () => {
     const k = (next.y - 20) / -to.y
     expect(next.x + to.x * k).toBeCloseTo(700)
     expect(next.z + to.z * k).toBeCloseTo(0)
+  })
+
+  it('a turn does not go around the horizon', () => {
+    expect(turnDistance(300, 100)).toBe(300)
+    expect(turnDistance(20_000, 100)).toBe(800)
+    expect(turnDistance(null, 1.7)).toBeCloseTo(13.6)
   })
 
   it('a facade follows the cursor up and down as well', () => {

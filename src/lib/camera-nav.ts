@@ -230,10 +230,12 @@ export function bindNavigation<A>(
     pressed = button
     pressedId = e.pointerId
     const pans = action === truckAction && e.pointerType !== 'touch'
-    // Over the map the left button moves it, as in Google Earth. Without a map,
-    // or with a tool in hand, it keeps its job.
+    // Over the map the left button moves it and the others turn, as in Google
+    // Earth. Without a map, or with a tool in hand, the buttons keep their jobs.
     let kind: DragKind = pans ? 'pan' : 'orbit'
-    if (e.pointerType !== 'touch' && button === 'left' && !pans && mapDrag.free()) kind = 'grab'
+    if (e.pointerType !== 'touch' && !(button === 'left' && pans) && mapDrag.free()) {
+      kind = button === 'left' && !e.ctrlKey ? 'grab' : 'turn'
+    }
     const orbit = (): void => { controls.mouseButtons[button] = rotateAction }
     if (mapDrag.press(kind, e.clientX, e.clientY, orbit) && noneAction !== undefined) {
       muted = action
