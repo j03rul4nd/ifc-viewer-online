@@ -246,6 +246,7 @@ const SteelTakeoffPanel = React.lazy(() => import('./components/steel/SteelTakeo
 const SnagPins = React.lazy(() => import('./components/site/SnagPins'))
 import { DEFAULT_DEMO_MODEL, DEMO_FILENAMES, DEMO_MODELS, type DemoModel, type DemoSet } from './demo-models/models'
 import { lighten } from './lib/utils'
+import { blogUrlBase, isBlogPath, relPath, routeOfBlogPath } from './lib/blog-route'
 import { modelRegistry } from './lib/model-registry'
 import { expandWithDecomp } from './lib/visibility'
 import { useIfcLoader } from './lib/loader'
@@ -634,17 +635,6 @@ const LARGE_FILE_FAKE_DOOR_MB = 100
 
 const CAMERA_PRESETS: CameraPreset[] = ['iso', 'top', 'bottom', 'front', 'back', 'left', 'right']
 
-// All non-English blog language prefixes supported in URLs
-const BLOG_LANGS = 'es|de|fr|pt|it|ca|zh|ja|th'
-const BLOG_LANG_RE = new RegExp(`^\\/(${BLOG_LANGS})\\/blog`)
-const BLOG_SLUG_RE = new RegExp(`^(?:\\/(${BLOG_LANGS}))\\/blog\\/([^/]+)\\/?$`)
-
-function blogUrlBase(lang: string): string {
-  const base = import.meta.env.BASE_URL ?? '/'
-  const prefix = lang !== 'en' ? `${lang}/` : ''
-  return base.endsWith('/') ? `${base}${prefix}blog/` : `${base}/${prefix}blog/`
-}
-
 /** The `?finish=clay` base: white, as in the cover 'clay' look; the scene lighting greys it. */
 const CLAY_FINISH = '#FFFFFF'
 
@@ -832,7 +822,7 @@ export default function App() {
       if (rel === '/delivery' || rel === '/delivery/') return 'delivery'
       // A requirements link opens on the viewer, ready for the supplier's file.
       if (window.location.hash.startsWith('#r=')) return 'viewer'
-      if (BLOG_LANG_RE.test(rel) || rel.startsWith('/blog')) return 'blog'
+      if (isBlogPath(rel)) return 'blog'
       if (rel === '/privacy' || rel.startsWith('/privacy/')) return 'privacy'
       if (rel === '/terms'   || rel.startsWith('/terms/'))   return 'terms'
       if (rel.startsWith('/verify/')) return 'verify'
@@ -882,23 +872,10 @@ export default function App() {
   })
 
   // Blog sub-route: null = list, string = post slug
-  const [blogSlug, setBlogSlug] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null
-    const base = import.meta.env.BASE_URL ?? '/'
-    const rel = window.location.pathname.replace(base.replace(/\/$/, ''), '') || '/'
-    const m = BLOG_SLUG_RE.exec(rel) ?? /^\/blog\/([^/]+)\/?$/.exec(rel)
-    // BLOG_SLUG_RE has 2 capture groups (lang, slug); plain blog RE has 1 (slug)
-    return m ? (m[2] ?? m[1]) : null
-  })
+  const [blogSlug, setBlogSlug] = useState<string | null>(() => routeOfBlogPath(relPath()).slug)
 
   // Blog language: 'en' | 'es' | 'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' | 'th'
-  const [blogLang, setBlogLang] = useState<string>(() => {
-    if (typeof window === 'undefined') return 'en'
-    const base = import.meta.env.BASE_URL ?? '/'
-    const rel = window.location.pathname.replace(base.replace(/\/$/, ''), '') || '/'
-    const m = BLOG_LANG_RE.exec(rel)
-    return m ? m[1] : 'en'
-  })
+  const [blogLang, setBlogLang] = useState<string>(() => routeOfBlogPath(relPath()).lang)
   const [accent, setAccent] = useState(() => urlParams.accent ?? '#0A8481')
 
   // One site theme: the landing, the editor and the static pages share it
@@ -951,12 +928,11 @@ export default function App() {
       const rel = window.location.pathname.replace(base.replace(/\/$/, ''), '') || '/'
       if (window.location.hash && decodeReportHash(window.location.hash)) {
         setRoute('report')
-      } else if (BLOG_LANG_RE.test(rel) || rel.startsWith('/blog')) {
+      } else if (isBlogPath(rel)) {
         setRoute('blog')
-        const langM = BLOG_LANG_RE.exec(rel)
-        setBlogLang(langM ? langM[1] : 'en')
-        const slugM = BLOG_SLUG_RE.exec(rel) ?? /^\/blog\/([^/]+)\/?$/.exec(rel)
-        setBlogSlug(slugM ? (slugM[2] ?? slugM[1]) : null)
+        const at = routeOfBlogPath(rel)
+        setBlogLang(at.lang)
+        setBlogSlug(at.slug)
       } else if (rel === '/privacy' || rel.startsWith('/privacy/')) {
         setRoute('privacy')
       } else if (rel === '/terms' || rel.startsWith('/terms/')) {

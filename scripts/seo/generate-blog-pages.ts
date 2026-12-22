@@ -28,6 +28,7 @@ import { slugify as slugifyHeading } from '../../src/lib/blog-related'
 import { articleToolsCopy } from '../../src/lib/article-tools-copy'
 import { markdownPath, markdownUrl, postMarkdown } from '../../src/lib/blog-markdown'
 import { STATIC_ID } from '../../src/lib/static-article'
+import { readerAssets, withAssets } from './reader-assets'
 import { validatorLabel, validatorPath } from '../../src/lib/localized-landings'
 import path    from 'path'
 import { fileURLToPath } from 'url'
@@ -899,7 +900,10 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
     console.warn('[blog-pages] dist/index.html not found — skipping blog page generation.')
     return result
   }
-  const template = readFileSync(indexPath, 'utf-8')
+  // The app's shell with the blog's own, much smaller bundle in it (src/reader-main.tsx).
+  const reader = readerAssets(distDir)
+  const shell = readFileSync(indexPath, 'utf-8')
+  const template = reader ? withAssets(shell, reader) : shell
   const today    = new Date().toISOString().slice(0, 10)
 
   // ── Generate pages for each language ──────────────────────────────────────
