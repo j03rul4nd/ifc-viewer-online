@@ -22,9 +22,17 @@ import { seatBuilding } from './city-cells-look'
 import type { ContextTone } from './building-mesh'
 import type { CellRequest, CellResponse } from '../../workers/city-cells.worker'
 import { isNetOffline } from './net-gate'
+import type { Steps } from './steps'
 
 /** Cells being built at once. One worker: more would only queue behind it. */
 const MAX_IN_FLIGHT = 2
+/** Built cells that may wait to be put on the ground before more are asked for. */
+const MAX_WAITING = 2
+/**
+ * Time a frame may give to seating cells. A cell of the centre takes 60 to
+ * 300 ms: done in one go when it arrived, it froze the camera that asked for it.
+ */
+const SEAT_BUDGET_MS = 6
 /** The plan is re-read this often; a camera does not cross a cell in less. */
 const PLAN_EVERY_MS = 200
 /** A cell out of the plan this long is unloaded. */
@@ -139,7 +147,11 @@ export function createCityLod(): CityLod {
   const known = new Map<string, number>()
   let worker: Worker | null = null
   let nextId = 1
-  const pending = new Map<number, { unit: CityUnit; generation: number; groundKey: unknown }>()
+  interface Asked { unit: CityUnit; generation: number; groundKey: unknown }
+  const pending = new Map<number, Asked>()
+  /** Cells back from the worker, not on screen yet; seated a slice per frame. */
+  const arrived: Array<{ msg: CellResponse; asked: Asked }> = []
+  let seating: Steps<void> | null = null
 
   let template: string | null = null
   let exclude: CellRequest['exclude'] = null
@@ -175,6 +187,8 @@ export function createCityLod(): CityLod {
     for (const unit of [...units.values()]) disposeUnit(unit)
     inFlight.clear()
     pending.clear()
+    arrived.length = 0
+    seating = null
     failedUntil.clear()
     plan = new Map()
     lastPlan = -Infinity
@@ -185,12 +199,17 @@ export function createCityLod(): CityLod {
    * ground, skirt down to the lowest — city-cells-look seatBuilding), then pack
    * the positions. `pos` is local to `origin` (normalized units, z in scene units).
    */
-  function seatAndPack(
+  function* seatAndPack(
     geometry: THREE.BufferGeometry, pos: Float32Array, ranges: Uint32Array, origin: { x: number; y: number },
-  ): { centre: [number, number, number]; scale: number } {
-    if (ground) {
-      const z = (nx: number, ny: number): number => ground!.z(nx, ny)
-      for (let j = 0; j < ranges.length; j += 2) seatBuilding(pos, ranges[j], ranges[j + 1], origin, z)
+  ): Steps<{ centre: [number, number, number]; scale: number }> {
+    // One ground for the whole cell, whatever arrives between two slices.
+    const under = ground
+    if (under) {
+      const z = (nx: number, ny: number): number => under.z(nx, ny)
+      for (let j = 0; j < ranges.length; j += 2) {
+        seatBuilding(pos, ranges[j], ranges[j + 1], origin, z)
+        yield
+      }
     }
     const q = quantizePositions(pos)
     geometry.setAttribute('position', new THREE.BufferAttribute(q.array, 3, true))
@@ -226,12 +245,32 @@ export function createCityLod(): CityLod {
   }
 
   function onReply(msg: CellResponse): void {
-    const p = pending.get(msg.id)
+    const asked = pending.get(msg.id)
     pending.delete(msg.id)
-    if (!p || disposed) return
+    if (asked && !disposed && asked.generation === generation) arrived.push({ msg, asked })
+  }
+
+  /** Put what has arrived on screen, within this frame's budget. */
+  function seatArrived(): void {
+    const until = performance.now() + SEAT_BUDGET_MS
+    do {
+      if (!seating) {
+        const next = arrived.shift()
+        if (!next) return
+        seating = place(next.msg, next.asked)
+      }
+      if (seating.next().done) seating = null
+    } while (performance.now() < until)
+  }
+
+  /** One reply as a mesh. It stays "in flight" until it is up, or it would be asked for again. */
+  function* place(msg: CellResponse, p: Asked): Steps<void> {
     const key = p.unit.key
-    if (inFlight.get(key)?.id === msg.id) inFlight.delete(key)
-    if (p.generation !== generation) return
+    try { yield* build(msg, p) } finally { if (inFlight.get(key)?.id === msg.id) inFlight.delete(key) }
+  }
+
+  function* build(msg: CellResponse, p: Asked): Steps<void> {
+    const key = p.unit.key
     if (msg.type === 'error') {
       lastError = msg.message
       failedUntil.set(key, performance.now() + RETRY_AFTER_MS)
@@ -242,11 +281,10 @@ export function createCityLod(): CityLod {
     } else {
       known.set(`${key}|${p.unit.lod}`, msg.triangles)
     }
-    const prev = units.get(key)
     const unit: Unit = {
       key, lod: p.unit.lod, tile: p.unit.tile, cells: p.unit.cells, mesh: null,
       triangles: msg.triangles, buildings: msg.buildings, bytes: 0, groundKey: p.groundKey,
-      bornAt: null, lastWanted: prev?.lastWanted ?? performance.now(),
+      bornAt: null, lastWanted: performance.now(),
     }
     if (msg.triangles > 0) {
       const geometry = new THREE.BufferGeometry()
@@ -257,7 +295,7 @@ export function createCityLod(): CityLod {
       }
       if (msg.index) geometry.setIndex(new THREE.BufferAttribute(msg.index, 1))
       if (!positions) { lastError = 'cell without positions'; return }
-      const packed = seatAndPack(geometry, positions, msg.ranges, msg.origin)
+      const packed = yield* seatAndPack(geometry, positions, msg.ranges, msg.origin)
       geometry.computeBoundingSphere()
       for (const attr of Object.values(geometry.attributes)) {
         const a = attr as THREE.BufferAttribute
@@ -280,14 +318,15 @@ export function createCityLod(): CityLod {
       unit.mesh = mesh
       // A first appearance dissolves in; a replacement (new level, new ground)
       // takes its predecessor's place at once.
-      const replacing = !!prev?.mesh || [...units.values()].some((o) => o.mesh && overlaps(o.cells, unit.cells))
+      const replacing = !!units.get(key)?.mesh || [...units.values()].some((o) => o.mesh && overlaps(o.cells, unit.cells))
       if (!replacing) {
         unit.bornAt = performance.now()
         mesh.material = fadeMaterials[0]
       }
       group.add(mesh)
     }
-    if (prev) disposeUnit(prev)
+    const prev = units.get(key)
+    if (prev) { unit.lastWanted = prev.lastWanted; disposeUnit(prev) }
     units.set(key, unit)
     retireUnder(unit)
   }
@@ -352,6 +391,7 @@ export function createCityLod(): CityLod {
       ground = nextGround
       const now = performance.now()
       fade(now)
+      seatArrived()
       if (now - lastPlan < PLAN_EVERY_MS) return
       lastPlan = now
 
@@ -369,7 +409,7 @@ export function createCityLod(): CityLod {
         if (unit && unit.lod === w.lod && unit.groundKey === groundKey) continue
         const flying = inFlight.get(w.key)
         if (flying && flying.lod === w.lod) continue
-        if (inFlight.size >= MAX_IN_FLIGHT) continue
+        if (pending.size >= MAX_IN_FLIGHT || inFlight.size >= MAX_IN_FLIGHT + MAX_WAITING) continue
         if ((failedUntil.get(w.key) ?? 0) > now) continue
         request(w)
       }
