@@ -19,10 +19,13 @@ export interface Fadeable {
   ready?(): Promise<void>
 }
 
-/** Roles templates animate. Other tasks register into these. */
-export type LayerRole = 'ifc' | 'points' | 'splat' | 'frustums' | 'epochA' | 'epochB'
+/**
+ * Roles templates animate. Other tasks register into these. 'model' is a clean
+ * model derived from a scan (reality/scan-model), fitted on that scan.
+ */
+export type LayerRole = 'ifc' | 'points' | 'splat' | 'frustums' | 'epochA' | 'epochB' | 'model'
 
-export const LAYER_ROLES: readonly LayerRole[] = ['ifc', 'points', 'splat', 'frustums', 'epochA', 'epochB']
+export const LAYER_ROLES: readonly LayerRole[] = ['ifc', 'points', 'splat', 'frustums', 'epochA', 'epochB', 'model']
 
 export interface ScalarKey {
   /** Seconds from the start of the sequence. */

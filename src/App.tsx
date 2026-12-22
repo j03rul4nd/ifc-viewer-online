@@ -312,6 +312,7 @@ import { frameSplatOnEmptyScene } from './lib/addmedia/frame-splat'
 import { splitRealityDrop, hasRealityCapture } from './lib/reality/capture'
 import { installRealityCinematics } from './lib/reality/cinematic'
 import { installSplatCinematics } from './lib/splat/splat-cinematic'
+import { splitScanModelDrop } from './lib/reality/scan-model-meta'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -2602,6 +2603,21 @@ export default function App() {
 
   const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean; realityChecked?: boolean } = {}): void => {
     const via = opts.via ?? 'drop'
+    // A clean model derived from a scan (model.glb + model.json) hangs under
+    // that scan once it is in; the scan itself routes as usual.
+    if (!clientMode) {
+      const sm = splitScanModelDrop(files)
+      if (sm.pair) {
+        const pair = sm.pair
+        files = sm.rest
+        void import('./lib/reality/scan-model').then((m) => m.openScanModel(pair, {
+          requestRender: () => viewerApiRef.current?.drawingHost().requestRender(),
+          renderer: viewerApiRef.current?.splatHost()?.renderer ?? null,
+          pointClouds: () => viewerApiRef.current?.peekPointClouds() ?? null,
+        })).then((r) => { if (r && !r.ok) toast(tToolbar('drop.scanModelFailed', { file: pair.glb.name }), 'error') })
+        if (files.length === 0) return
+      }
+    }
     // A COLMAP model (cameras + images [+ points3D], with its photos) or a
     // TUM / KITTI pose file opens as camera frustums; the rest routes as usual.
     if (!opts.realityChecked && !clientMode && hasRealityCapture(splitRealityDrop(files))) {

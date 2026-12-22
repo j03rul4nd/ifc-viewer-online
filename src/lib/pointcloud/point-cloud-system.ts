@@ -188,6 +188,12 @@ export interface PointCloudSystemAPI {
   /** Dispose one cloud's GPU resources and drop it from the scene. */
   remove(cloudId: string): void
   /**
+   * The cloud's scene root and the file coordinates its local origin stands
+   * for (local = file − origin). Lets a companion model (scan-model) hang
+   * under the cloud and follow its placement. Null for an unknown id.
+   */
+  cloudFrame(cloudId: string): { root: THREE.Object3D; origin: { x: number; y: number; z: number } } | null
+  /**
    * Nearest visible point under a screen position, or null.
    *
    * Deliberately NOT wired into the model raycaster: a cloud must never
@@ -1052,6 +1058,13 @@ export function createPointCloudSystem(ctx: PointCloudContext): PointCloudSystem
 
     getBounds(cloudId) {
       return worldBounds(cloudId)
+    },
+
+    cloudFrame(cloudId) {
+      const cloud = clouds.get(cloudId)
+      if (!cloud) return null
+      const o = cloud.streaming?.frameOrigin ?? cloud.sourceOrigin
+      return { root: cloud.root, origin: { x: o.x, y: o.y, z: o.z } }
     },
 
     setExpectedBounds(cloudId, min, max) {

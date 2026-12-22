@@ -16,6 +16,7 @@ import { downloadBlob } from '../lib/diffStore'
 import type { ViewerAPI } from '../lib/viewer'
 import * as THREE from 'three'
 import { getRealityLayers } from '../lib/reality/import'
+import { scanModelsBox } from '../lib/reality/scan-model'
 import { splatWorldBox } from '../lib/reality/splat-align'
 import { boxToBounds, boxesOverlap, captureFocusPose, realitySubjectBox } from '../lib/reality/cinematic'
 import { getSplatLayer, listSplatLayers } from '../lib/splat/splat-registry'
@@ -25,7 +26,7 @@ import type { CloudStyle } from '../lib/pointcloud/pc-types'
 import { useCinematicStore, type CinematicSubject } from '../stores/cinematicStore'
 import type { Fadeable } from '../lib/cinematic'
 import {
-  TEMPLATE_IDS, buildTemplate, applyCinematicLook, CINEMATIC_IFC_LOOK, closingBounds, ifcLookFadeable, ifcModelFadeable, presentRoles, previewSequence,
+  TEMPLATE_IDS, buildTemplate, applyCinematicLook, CINEMATIC_IFC_LOOK, closingBounds, ifcEndBounds, ifcLookFadeable, ifcModelFadeable, presentRoles, previewSequence,
   recordSequence, withRegisteredLayers, type Bounds, type CameraPose, type LayerRegistry, type TemplateId,
 } from '../lib/cinematic'
 
@@ -219,7 +220,9 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
     const ifc = ifcBox(v)
     const bounds = scan ? boxToBounds(scan) : sceneBounds(v)
     if (!bounds) { toast(t('cinematic.noModel'), 'info'); return }
-    const endBounds = scan && ifc ? closingBounds(boxToBounds(scan), boxToBounds(ifc)) : undefined
+    // No IFC but a model derived from the scan: the closing beat frames that model.
+    const derived = scan && !ifc ? scanModelsBox() : null
+    const endBounds = scan && ifc ? closingBounds(boxToBounds(scan), boxToBounds(ifc)) : derived ? ifcEndBounds(boxToBounds(derived), 0.2) : undefined
     const layers = layersFor(v, !!ifc)
     const size0 = SIZE[aspect]
     const splatOverlaps = !subject || splatBoxes().some((b) => boxesOverlap(subject, b))
@@ -231,7 +234,7 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
     const opts = { width: size.w, height: size.h, fps, bounds, layers, signal: ctrl.signal, onProgress: setProgress }
     let restoreLook: () => void = () => {}
     try {
-      restoreLook = await applyCinematicLook(v, useSceneStore.getState().background, { ifc: !!ifc })
+      restoreLook = await applyCinematicLook(v, useSceneStore.getState().background, { ifc: !!ifc, model: !!derived })
       if (mode === 'preview') {
         if (canvasRef.current) await previewSequence(v, seq, opts, canvasRef.current)
       } else {

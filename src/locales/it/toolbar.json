@@ -298,7 +298,8 @@
     "documentsKept": "{{count}} documento di progetto conservato con la scena",
     "documentsKept_other": "{{count}} documenti di progetto conservati con la scena",
     "photosKept": "{{count}} foto senza posizione GPS: è conservata con i documenti della scena. Aprila in Scena › Documenti.",
-    "photosKept_other": "{{count}} foto senza posizione GPS: sono conservate con i documenti della scena. Aprile in Scena › Documenti."
+    "photosKept_other": "{{count}} foto senza posizione GPS: sono conservate con i documenti della scena. Aprile in Scena › Documenti.",
+    "scanModelFailed": "Impossibile aprire il modello {{file}}: aprilo insieme alla sua scansione."
   },
   "theme": {
     "toggle": "Tema: {{mode}}",

@@ -291,6 +291,12 @@
       "lifted": "Ajusté au terrain (+{{m}} m)",
       "undo": "Annuler",
       "seated": "Posé au sol ({{m}} m)"
+    },
+    "model": {
+      "title": "Modèle issu du relevé",
+      "show": "Afficher le modèle",
+      "seeThrough": "Semi-transparent",
+      "fit": "Écart au relevé : {{fit}} RMS"
     }
   }
 }

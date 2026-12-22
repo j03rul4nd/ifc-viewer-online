@@ -291,6 +291,12 @@
       "lifted": "Ajustat al terreny (+{{m}} m)",
       "undo": "Desfer",
       "seated": "Assentat a terra ({{m}} m)"
+    },
+    "model": {
+      "title": "Model de l'escaneig",
+      "show": "Mostra el model",
+      "seeThrough": "Semitransparent",
+      "fit": "Ajust a l'escaneig: {{fit}} RMS"
     }
   }
 }

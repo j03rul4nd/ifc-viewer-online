@@ -292,6 +292,12 @@
       "lifted": "Ajustada al terreno (+{{m}} m)",
       "undo": "Deshacer",
       "seated": "Asentada en el suelo ({{m}} m)"
+    },
+    "model": {
+      "title": "Modelo del escaneo",
+      "show": "Mostrar modelo",
+      "seeThrough": "Semitransparente",
+      "fit": "Ajuste al escaneo: {{fit}} RMS"
     }
   }
 }
