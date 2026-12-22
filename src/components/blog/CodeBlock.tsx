@@ -109,7 +109,7 @@ export default function CodeBlock({ code, lang = 'text', articleLang = 'en' }: P
     <div className="code-panel my-6 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface-2)]">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--border)] bg-[rgba(0,0,0,0.2)]">
-        <span className="text-[10.5px] font-mono font-bold tracking-[0.1em] text-[var(--text-faint)]">
+        <span className="text-[13px] font-mono font-bold tracking-[0.1em] text-[var(--text-faint)]">
           {label}
         </span>
         <div className="flex items-center gap-1 -mr-2">
@@ -118,7 +118,7 @@ export default function CodeBlock({ code, lang = 'text', articleLang = 'en' }: P
             type="button"
             onClick={() => setWrap((w) => !w)}
             aria-pressed={wrap}
-            className="min-h-[36px] px-2.5 rounded-md text-[11px] font-mono text-[var(--text-faint)] hover:text-[var(--text)] aria-pressed:text-[var(--accent-2)] [@media(pointer:coarse)]:min-h-[44px]"
+            className="min-h-[36px] px-2.5 rounded-md text-[13px] font-mono text-[var(--text-faint)] hover:text-[var(--text)] aria-pressed:text-[var(--accent-2)] [@media(pointer:coarse)]:min-h-[44px]"
           >
             {ui.wrapLines}
           </button>
@@ -127,7 +127,7 @@ export default function CodeBlock({ code, lang = 'text', articleLang = 'en' }: P
           type="button"
           onClick={copy}
           aria-live="polite"
-          className="flex min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] items-center gap-1.5 px-2.5 rounded-md text-[11px] font-mono
+          className="flex min-h-[36px] [@media(pointer:coarse)]:min-h-[44px] items-center gap-1.5 px-2.5 rounded-md text-[13px] font-mono
                      text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[rgba(255,255,255,0.06)]
                      transition-all active:scale-95"
         >
@@ -153,11 +153,11 @@ export default function CodeBlock({ code, lang = 'text', articleLang = 'en' }: P
 
       {/* Code body */}
       <div className="overflow-x-auto" tabIndex={wrap ? undefined : 0} role={wrap ? undefined : 'region'} aria-label={wrap ? undefined : label}>
-        <pre className={`p-4 text-[12.5px] sm:text-[13px] font-mono leading-[1.75] ${wrap ? 'whitespace-pre-wrap break-words' : ''}`}>
+        <pre className={`p-4 text-[13px] sm:text-[13px] font-mono leading-[1.75] ${wrap ? 'whitespace-pre-wrap break-words' : ''}`}>
           {multiline ? (
             lines.map((line, i) => (
               <div key={i} className="flex">
-                <span className="select-none w-[2.5em] shrink-0 text-right pr-4 text-[var(--text-faint)] opacity-40 text-[11px]">
+                <span className="select-none w-[2.5em] shrink-0 text-right pr-4 text-[var(--text-faint)] opacity-40 text-[13px]">
                   {i + 1}
                 </span>
                 <code className="flex-1 min-w-0">

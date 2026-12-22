@@ -11,7 +11,9 @@
 //      the "open the viewer" button (src/lib/site-nav, docs/SITE_NAVIGATION.md).
 //   2. Before <footer>: the funnel's next step — try the demo → keep your
 //      checks with a free account → see the plans.
-//   3. CSS: every font-size under 13 px in the page's own <style> is raised to
+//   3. <footer>…</footer> → shared footer (src/lib/site-nav/site-footer.ts,
+//      docs/SITE_FOOTER.md); the page's own links stay in it as "Related pages".
+//   4. CSS: every font-size under 13 px in the page's own <style> is raised to
 //      13 px, and gradient-filled text becomes a flat token colour.
 //
 // It is idempotent: running it on its own output changes nothing, which is
@@ -25,6 +27,7 @@ import { join, relative, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { THEMES, SITE_HEADER_CSS, siteHeaderHtml, siteHeaderScript, siteNav, homePath } from '../../src/lib/site-nav/site-nav'
+import { SITE_FOOTER_CSS, footerColumns, siteFooterHtml, type FooterLink } from '../../src/lib/site-nav/site-footer'
 
 export { THEMES }
 export const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th'] as const
@@ -186,9 +189,7 @@ h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
   section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
   section.hero .split + * { margin-top: 32px; }
 }
-footer a,footer p,footer span,footer li{color:${TOKENS.text3}!important}
-footer a:hover{color:${TOKENS.text}!important}
-</style>`
+${SITE_FOOTER_CSS}</style>`
 
 /** Before first paint: the remembered theme, so a light visitor never sees a dark flash. */
 export const THEME_HEAD = `<script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>`
@@ -204,11 +205,38 @@ const pathOf = (html: string): string => {
   return c ? c[1] : ''
 }
 
-/** For generated pages with their own design (pricing, integrations, fix guides): swap in the shared header only. */
+const unesc = (s: string) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
+/**
+ * The page's footer → the site's. The links only this page had (its neighbours in
+ * the subject) are kept as "Related pages": they are how those pages get found.
+ */
+export function withSiteFooter(html: string): string {
+  const old = /<footer\b[^>]*>[\s\S]*?<\/footer>/.exec(html)?.[0]
+  if (!old) return html
+  const l = langOf(html), self = pathOf(html), base = `https://x${self || '/'}`
+  const done = old.includes('data-site-footer')
+  const own = done ? /<nav class="sf-row sf-rel"[\s\S]*?<\/nav>/.exec(old)?.[0] ?? '' : old
+  const known = new Set([self, homePath(l), '/', ...footerColumns(l).flatMap((g) => g.links.map((x) => x.href.replace(/([^/])$/, '$1/')))])
+  const related: FooterLink[] = []
+  for (const [, attrs, text] of own.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+    const href = /href="([^"]*)"/.exec(attrs)?.[1] ?? ''
+    if (/hreflang=/.test(attrs) || /^(https?:|mailto:|#)/.test(href)) continue
+    const u = new URL(unesc(href), base), at = u.pathname + u.search, label = unesc(text.replace(/<[^>]+>/g, '')).trim()
+    if (!label || known.has(at) || known.has(`${at}/`)) continue
+    known.add(at)
+    related.push({ href: at, label })
+  }
+  const langs = [...html.slice(0, html.indexOf('</head>')).matchAll(/<link rel="alternate" hreflang="([a-z]{2})"\s+href="https?:\/\/[^/"]+([^"]*)"/g)]
+    .map((m) => ({ code: m[1], href: m[2] || '/' }))
+  return html.replace(old, () => siteFooterHtml(l, { langs, related }))
+}
+
+/** For generated pages with their own design (pricing, integrations, fix guides): swap in the shared header and footer only. */
 export function withSiteHeader(html: string, opts: { theme?: boolean } = {}): string {
-  return html
+  return withSiteFooter(html)
     .replace(/<header\b[^>]*>[\s\S]*?<\/header>/, () => renderHeader(langOf(html), pathOf(html), opts.theme))
-    .replace('</head>', () => `<style data-landing-chrome>${SITE_HEADER_CSS}</style>\n</head>`)
+    .replace('</head>', () => `<style data-landing-chrome>${SITE_HEADER_CSS}${SITE_FOOTER_CSS}</style>\n</head>`)
     .replace(/<\/body>(?![\s\S]*<\/body>)/, () => `${HEADER_SCRIPT}\n</body>`)
 }
 
@@ -282,6 +310,7 @@ function applyChromeLf(input: string): string {
   html = html.replace(/\s*<section class="lc-next"[\s\S]*?<\/section>/, '')
   html = html.replace(/(\s*)<footer\b/, `\n  ${renderNextStep(l)}$1<footer`)
   html = splitHero(html)
+  html = withSiteFooter(html)
   // 3. page CSS: minimum size + no gradient text
   html = html.replace(/<style(?![^>]*data-landing-chrome)([^>]*)>([\s\S]*?)<\/style>/g, (_m, attrs: string, css: string) => `<style${attrs}>${tokenizeCss(raiseSmallFonts(css))}</style>`)
   // 4. colours outside <style>: style="" and SVG paint attributes → tokens

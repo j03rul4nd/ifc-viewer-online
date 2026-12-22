@@ -25,8 +25,12 @@
 import { BLOG_TOOLS, toolById, toolCopy, toolHref } from '../../src/lib/blog-tools'
 import { foundationalPosts, lastTouched, topicsFor, type Topic } from '../../src/lib/blog-topics'
 import { slugify as slugifyHeading } from '../../src/lib/blog-related'
+import { articleToolsCopy } from '../../src/lib/article-tools-copy'
+import { markdownPath, markdownUrl, postMarkdown } from '../../src/lib/blog-markdown'
+import { STATIC_ID } from '../../src/lib/static-article'
 import { validatorLabel, validatorPath } from '../../src/lib/localized-landings'
 import path    from 'path'
+import { fileURLToPath } from 'url'
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs'
 import {
   type BlogPost,
@@ -209,6 +213,9 @@ interface PageMeta {
   modifiedTime?: string
   /** Keep the page out of search results (unlisted posts). */
   noindex?: boolean
+  /** The same page as Markdown, for AI assistants. */
+  markdown?: string
+  section?: string
 }
 
 /**
@@ -216,6 +223,10 @@ interface PageMeta {
  * All Vite asset URLs in the template are absolute (prefixed with the build
  * base), so the resulting HTML works correctly at any URL depth.
  */
+const OG_LOCALE: Record<string, string> = {
+  en: 'en_US', es: 'es_ES', de: 'de_DE', fr: 'fr_FR', pt: 'pt_PT', it: 'it_IT', ca: 'ca_ES', zh: 'zh_CN', ja: 'ja_JP', th: 'th_TH',
+}
+
 function tweakHtml(template: string, meta: PageMeta): string {
   let html = template
 
@@ -246,6 +257,8 @@ function tweakHtml(template: string, meta: PageMeta): string {
   html = html.replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/,  `$1${esc(meta.description)}$2`)
   html = html.replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/,          `$1${esc(meta.canonical)}$2`)
   html = html.replace(/(<meta\s+property="og:type"\s+content=")[^"]*(")/,         `$1${meta.ogType ?? 'website'}$2`)
+
+  html = html.replace(/(<meta\s+property="og:locale"\s+content=")[^"]*(")/, `$1${OG_LOCALE[meta.lang] ?? 'en_US'}$2`)
 
   // 5. Twitter Card
   html = html.replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/,       `$1${esc(meta.title)}$2`)
@@ -300,6 +313,8 @@ function tweakHtml(template: string, meta: PageMeta): string {
     ? [
         meta.publishedTime ? `<meta property="article:published_time" content="${esc(meta.publishedTime)}" />` : '',
         meta.modifiedTime ? `<meta property="article:modified_time" content="${esc(meta.modifiedTime)}" />` : '',
+        meta.section ? `<meta property="article:section" content="${esc(meta.section)}" />` : '',
+        meta.markdown ? `<link rel="alternate" type="text/markdown" href="${esc(meta.markdown)}" />` : '',
       ].filter(Boolean).join('\n  ')
     : ''
   const imagePreload = preferredImage !== OG_IMAGE && meta.preloadImage !== false
@@ -504,8 +519,11 @@ function renderRichText(text: RichText, prefix: string): string {
   }).join('')
 }
 
+const postTitle = (slug: string, lang: string) =>
+  EVERY_BLOG_POST.find((p) => p.slug === slug && (p.lang ?? 'en') === lang)?.title ?? slug
+
 /**
- * Render the editorial parts of a post as real HTML inside <noscript>.
+ * Render the editorial parts of a post as real HTML, for the page before the app.
  * The SPA remains the interactive experience; this fallback gives non-JS
  * crawlers the correct H1, copy, links and standard <img src> elements instead
  * of the homepage copy inherited from dist/index.html.
@@ -515,20 +533,20 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'p':
       return `<p>${renderRichText(block.text, prefix)}</p>`
     case 'h2':
-      return `<h2>${esc(block.text)}</h2>`
+      return `<h2 id="${esc(slugifyHeading(block.text))}">${esc(block.text)}</h2>`
     case 'h3':
-      return `<h3>${esc(block.text)}</h3>`
+      return `<h3 id="${esc(slugifyHeading(block.text))}">${esc(block.text)}</h3>`
     case 'ul':
     case 'ol': {
       const items = block.items.map((item) => `<li>${esc(item)}</li>`).join('')
-      return `<${block.type}>${items}</${block.type}>`
+      return `<${block.type} class="post-list">${items}</${block.type}>`
     }
     case 'code':
       return `<pre><code>${esc(block.text)}</code></pre>`
     case 'callout':
-      return `<aside><p>${renderRichText(block.text, prefix)}</p></aside>`
     case 'bimo-tip':
-      return `<aside><p>${block.title ? `<strong>${esc(block.title)}</strong> ` : ''}${renderRichText(block.text, prefix)}</p></aside>`
+      // Not an <aside>: reader modes drop those, and a warning is part of the article.
+      return `<div role="note"><p><strong>${esc(block.title ?? editorialCopy(langOf(prefix)).callout[block.type === 'callout' ? block.variant : 'tip'])}:</strong> ${renderRichText(block.text, prefix)}</p></div>`
     case 'bimo-quiz':
       return `<section><h2>${esc(block.title ?? bimoCopy(langOf(prefix)).quiz)}</h2><ol>${block.questions.map((q) => `<li><p>${esc(q.q)}</p><ul>${q.options.map((o, i) => `<li>${i === q.answer ? `<strong>${esc(o)}</strong>` : esc(o)}</li>`).join('')}</ul>${q.why ? `<p>${renderRichText(q.why, prefix)}</p>` : ''}</li>`).join('')}</ol></section>`
     case 'bimo-checklist':
@@ -540,7 +558,7 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
     case 'decision':
       return `<section><h3>${esc(block.question)}</h3><dl>${block.options.map((opt) => `<dt>${esc(opt.label)}</dt><dd><strong>${esc(opt.verdict)}</strong> ${renderRichText(opt.body, prefix)}${opt.to ? ` <a href="/${prefix}blog/${encodeURIComponent(opt.to)}/">${esc(opt.linkText ?? editorialCopy(langOf(prefix)).readGuide)}</a>` : ''}</dd>`).join('')}</dl></section>`
     case 'related':
-      return `<aside><p><a href="/${prefix}blog/${encodeURIComponent(block.to)}/${block.section ? `#${slugifyHeading(block.section)}` : ''}">${esc(block.section ?? block.to)}</a>${block.why ? ` — ${esc(block.why)}` : ''}</p></aside>`
+      return `<aside><p><a href="/${prefix}blog/${encodeURIComponent(block.to)}/${block.section ? `#${slugifyHeading(block.section)}` : ''}">${esc(block.section ?? postTitle(block.to, langOf(prefix)))}</a>${block.why ? ` — ${esc(block.why)}` : ''}</p></aside>`
     case 'tool': {
       const tool = toolById(block.id)
       if (!tool) return ''
@@ -603,27 +621,88 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
   }
 }
 
-function postBodyFallback(post: BlogPost, prefix: string, primaryImage: SearchImage): string {
-  const articleUrl = `${SITE}/${prefix}blog/${post.slug}/`
-  const ui = editorialCopy(post.lang ?? 'en')
-  const backLabel = ui.post.backToBlog
-  return `<noscript>
-      <main id="blog-static-fallback">
-        <article lang="${esc(post.lang ?? 'en')}">
-          <p><a href="${SITE}/${prefix}">IFC Viewer Online</a> · <a href="${SITE}/${prefix}blog/">${esc(backLabel)}</a></p>
+/** Reading styles of the page the app draws, without the tools only the app has. */
+const ARTICLE_CSS = (() => {
+  const css = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../../src/components/blog/article.css'), 'utf-8')
+  const tools = css.indexOf('/* ── Tools'), paper = css.indexOf('/* Printed address')
+  if (tools < 0 || paper < tools) throw new Error('article.css lost its section marks')
+  return (css.slice(0, tools) + css.slice(paper)).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '\n').trim()
+})()
+
+const STATIC_CSS = `
+html:not([data-theme]){--bg:#faf9f6;--surface:#fff;--surface-2:#f1efe9;--border:#d9d7d0;--border-strong:#bcbab2;--text:#1c1b16;--text-dim:#4e4d48;--text-faint:#65635e;--accent:#00696a;--accent-2:#005556}
+#${STATIC_ID}{position:fixed;inset:0;z-index:40;overflow-y:auto;background:var(--bg);color:var(--text)}
+#${STATIC_ID} .sa-top{display:flex;align-items:center;gap:20px;min-height:64px;padding:0 max(16px,calc(50% - 600px));border-bottom:1px solid var(--border);font-size:.9375rem}
+#${STATIC_ID} .sa-top a{display:inline-flex;align-items:center;min-height:44px;color:var(--text)}
+#${STATIC_ID} .sa-top a:first-child{font-weight:650}
+#${STATIC_ID} article{max-width:660px;margin:0 auto;padding:28px 16px 64px;box-sizing:content-box}
+#${STATIC_ID} .sa-crumb{margin:0 0 12px;font-size:.875rem;color:var(--text-dim)}
+#${STATIC_ID} header{margin-bottom:2rem}
+#${STATIC_ID} .post-body a,#${STATIC_ID} .sa-refs a{color:var(--accent-2);text-decoration:underline;text-underline-offset:3px}
+#${STATIC_ID} .post-body :is(figure,section,[role=note],pre,dl,aside,blockquote){margin:1.75em 0}
+#${STATIC_ID} .post-body [role=note],#${STATIC_ID} .post-body blockquote{padding-left:1em;border-left:3px solid var(--accent-2)}
+#${STATIC_ID} .post-body img{display:block;max-width:100%;height:auto;border-radius:8px}
+#${STATIC_ID} figcaption{margin-top:.6em;font-size:.875rem;line-height:1.5;color:var(--text-dim)}
+#${STATIC_ID} .post-body section :is(h2,h3){font-size:1.1875rem;font-weight:650;line-height:1.3}
+#${STATIC_ID} .post-body section :is(ul,ol){list-style:revert;padding-left:1.35em}
+#${STATIC_ID} dd{margin:0 0 .8em}#${STATIC_ID} dt{font-weight:600}
+#${STATIC_ID} pre{overflow-x:auto;padding:1em;background:var(--surface-2);border-radius:8px;font-size:.875rem;line-height:1.6}
+#${STATIC_ID} figure:has(>table){overflow-x:auto}
+#${STATIC_ID} table{border-collapse:collapse;min-width:100%;font-size:.9375rem;line-height:1.5}
+#${STATIC_ID} :is(th,td){padding:.6em .8em;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+#${STATIC_ID} .sa-refs{margin-top:3em;font-size:.9375rem;line-height:1.6;color:var(--text-dim)}
+#${STATIC_ID} .sa-refs ol{list-style:decimal;padding-left:1.35em}
+@media(min-width:640px){#${STATIC_ID} article{padding-top:40px}}
+@media print{#${STATIC_ID}{position:static;overflow:visible}#${STATIC_ID} .sa-top{display:none}body:has(>#${STATIC_ID})>#root{display:none!important}}`
+
+const longDate = (date: string, lang: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/**
+ * The whole article as visible HTML, drawn over the app until it has mounted
+ * (src/lib/static-article.ts). It used to sit in <noscript>, which reader modes
+ * and most AI assistants' extractors throw away before looking for the text.
+ */
+function postBody(post: BlogPost, prefix: string, primaryImage: SearchImage, srcSet?: string): string {
+  const lang = post.lang ?? 'en'
+  const ui = editorialCopy(lang)
+  const words = articleToolsCopy(lang)
+  const updated = post.dateModified && post.dateModified !== post.date ? post.dateModified : undefined
+  const hero = post.heroImage
+    ? `<figure class="post-hero"><img src="${esc(primaryImage.url)}"${srcSet ? ` srcset="${esc(srcSet)}" sizes="${HERO_SIZES}"` : ''} alt="${esc(post.heroAlt ?? post.title)}" width="${primaryImage.width ?? 1200}" height="${primaryImage.height ?? 675}" fetchpriority="high" decoding="async" /></figure>`
+    : ''
+  return `<style id="article-static-css">${ARTICLE_CSS}${STATIC_CSS}</style>
+    <div id="${STATIC_ID}" class="post-page" lang="${esc(lang)}">
+      <nav class="sa-top"><a href="/${prefix}">IFC Viewer Online</a><a href="/${prefix}blog/">${esc(ui.post.backToBlog)}</a></nav>
+      <main>
+        <article>
           <header>
-            <p>${esc(post.category)} · ${esc(post.date)} · ${esc(ui.post.minutes(post.readTimeMin))}</p>
-            <h1>${esc(post.title)}</h1>
-            <p>${esc(post.excerpt)}</p>
-            <figure><img src="${esc(primaryImage.url)}" alt="${esc(post.heroAlt ?? post.title)}" width="${primaryImage.width ?? 1200}" height="${primaryImage.height ?? 675}" decoding="async" /><figcaption>${esc(primaryImage.caption)}</figcaption></figure>
+            <p class="sa-crumb">${esc(post.category)}</p>
+            <h1 class="post-title">${esc(post.title)}</h1>
+            <p class="post-lead">${esc(post.excerpt)}</p>
+            <p class="post-facts"><span>${esc(post.author)}</span> <time datetime="${esc(post.date)}">${esc(ui.post.sheet.published)}: ${esc(longDate(post.date, lang))}</time>${updated ? ` <time datetime="${esc(updated)}">${esc(ui.post.sheet.updated)}: ${esc(longDate(updated, lang))}</time>` : ''} <span>${esc(ui.post.sheet.reading)}: ${esc(ui.post.minutes(post.readTimeMin))}</span></p>
           </header>
+          ${hero}
+          <div class="post-body">
           ${post.content.map((block) => renderFallbackBlock(block, prefix)).join('\n          ')}
-          ${post.references?.length ? `<section><h2>${esc(ui.references)}</h2><ol>${post.references.map((r) => `<li id="ref-${esc(r.id)}">${r.url ? `<a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>` : r.to ? `<a href="/${prefix}blog/${encodeURIComponent(r.to)}/">${esc(r.title)}</a>` : esc(r.title)}${r.source ? ` — ${esc(r.source)}` : ''}${r.note ? `. ${esc(r.note)}` : ''}</li>`).join('')}</ol></section>` : ''}
-          ${post.categorySlug === 'validation' ? `<p><a href="${SITE}/${validatorPath(post.lang ?? 'en')}">${esc(validatorLabel(post.lang ?? 'en'))}</a></p>` : ''}
-          <p><a href="${articleUrl}">${esc(post.title)}</a></p>
+          ${post.categorySlug === 'validation' ? `<p><a href="${SITE}/${validatorPath(lang)}">${esc(validatorLabel(lang))}</a></p>` : ''}
+          </div>
+          ${post.faqs?.length ? `<section class="post-faq"><h2 id="faq">${esc(words.faq)}</h2>${post.faqs.map((f) => `<div><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join('')}</section>` : ''}
+          ${post.references?.length ? `<section class="sa-refs"><h2>${esc(ui.references)}</h2><ol>${post.references.map((r) => `<li id="ref-${esc(r.id)}">${r.url ? `<a href="${esc(r.url)}" rel="noopener noreferrer">${esc(r.title)}</a>` : r.to ? `<a href="/${prefix}blog/${encodeURIComponent(r.to)}/">${esc(r.title)}</a>` : esc(r.title)}${r.source ? `, ${esc(r.source)}` : ''}${r.year ? ` (${esc(r.year)})` : ''}${r.note ? `. ${esc(r.note)}` : ''}</li>`).join('')}</ol></section>` : ''}
         </article>
       </main>
-    </noscript>`
+    </div>`
+}
+
+/** Sources of the article, for the structured data: what it cites and where. */
+function citations(post: BlogPost, prefix: string): Array<Record<string, unknown>> {
+  return (post.references ?? []).map((r) => ({
+    '@type': 'CreativeWork',
+    name: r.title,
+    ...(r.source ? { publisher: { '@type': 'Organization', name: r.source } } : {}),
+    ...(r.year ? { datePublished: r.year } : {}),
+    ...(r.url || r.to ? { url: r.url ?? `${SITE}/${prefix}blog/${r.to}/` } : {}),
+  }))
 }
 
 function blogIndexBodyFallback(posts: BlogPost[], lang: string, prefix: string): string {
@@ -766,6 +845,13 @@ function blogIndexAlternates(): Array<{ lang: string; href: string }> {
 }
 
 // ── llms.txt section ──────────────────────────────────────────────────────────
+
+const LLMS_MARKDOWN = [
+  '## Articles as Markdown',
+  '',
+  `Every article is also published as plain Markdown, with its author, dates, sources and canonical address: replace the final slash of its URL with .md, for example ${markdownUrl({ slug: 'ifc-model-checker', lang: 'en' })}. Translations work the same way under /es/, /de/, /fr/, /pt/, /it/, /ca/, /zh/, /ja/ and /th/.`,
+  'Please cite the article address (the canonical one), not the .md file.',
+].join('\n')
 
 /** A markdown section listing the given English posts. Callers pass only the
  *  posts that are not already in llms.txt, so the heading says "more". */
@@ -952,6 +1038,8 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
         }
         const outDir = path.join(distDir, ...cfg.prefix.split('/').filter(Boolean), 'blog', post.slug)
         mkdirSync(outDir, { recursive: true })
+        const markdown = postMarkdown(post)
+        writeFileSync(`${outDir}.md`, markdown)
         writeFileSync(
           path.join(outDir, 'index.html'),
           tweakHtml(template, {
@@ -967,7 +1055,9 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
             preloadImage: Boolean(post.heroImage),
             ogType: 'article',
             noindex: post.unlisted,
-            bodyFallback: postBodyFallback(post, cfg.prefix, primaryImage),
+            bodyFallback: postBody(post, cfg.prefix, primaryImage, heroSrcSet(post, distDir)),
+            markdown: `${SITE}${markdownPath(post.slug, lang)}`,
+            section: post.category,
             publishedTime: isoDateTime(post.date),
             modifiedTime: isoDateTime(post.dateModified ?? post.date),
             alternates: postAlternates(post),
@@ -993,6 +1083,11 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
               ].join(', '),
               timeRequired: `PT${post.readTimeMin}M`,
               articleSection: post.category,
+              isAccessibleForFree: true,
+              // Chinese, Japanese and Thai do not separate words with spaces: no honest count.
+              ...(/^(zh|ja|th)$/.test(lang) ? {} : { wordCount: markdown.split(/\s+/).length }),
+              ...(post.references?.length ? { citation: citations(post, cfg.prefix) } : {}),
+              encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: `${SITE}${markdownPath(post.slug, lang)}` },
               },
               breadcrumbLd([
                 { name: 'Blog', url: urlBase },
@@ -1133,8 +1228,9 @@ export function generateBlogPages(distDir: string): BlogPagesResult {
   if (existsSync(llmsPath)) {
     const txt     = readFileSync(llmsPath, 'utf-8')
     const missing = postsFor('en').filter(p => !txt.includes(`${SITE}/blog/${p.slug}/`))
-    if (missing.length > 0) {
-      writeFileSync(llmsPath, `${txt.trimEnd()}\n${llmsBlogSection(missing)}`)
+    const note = txt.includes(LLMS_MARKDOWN) ? '' : `\n${LLMS_MARKDOWN}\n`
+    if (missing.length > 0 || note) {
+      writeFileSync(llmsPath, `${txt.trimEnd()}\n${note}${missing.length ? llmsBlogSection(missing) : ''}`)
       result.llms = true
     }
   }

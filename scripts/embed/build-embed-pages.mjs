@@ -12,6 +12,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { COPY } from './copy.mjs'
+import { siteFooter } from '../site-header.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = resolve(ROOT, 'public/embed')
@@ -190,9 +191,6 @@ pre{margin:0;padding:14px;border:1px solid var(--lc-line);border-radius:var(--r-
 .faq p{margin:0;max-width:680px;color:var(--lc-text-2)}
 .rel{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0;padding:0!important;list-style:none}
 .rel a{display:inline-flex;min-height:40px;align-items:center}
-footer{border-top:1px solid var(--lc-line);padding:24px 16px 40px;font-size:14px}
-footer nav{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:4px 18px}
-footer a{display:inline-flex;min-height:32px;align-items:center}
 @media (max-width:900px){.b{grid-template-columns:minmax(0,1fr)}.out{position:static}.snip,.where{grid-template-columns:minmax(0,1fr)}#stage{height:380px}}
 @media (max-width:640px){.bar [data-width]{display:none}}
 @media (max-width:420px){.samples{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -364,9 +362,7 @@ function page(lang) {
     </section>
   </main>
   ${k.next}
-  <footer>
-    <nav>${LANGS.map((l) => `<a href="${pagePath(l)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="page"' : ''}>${esc(LANG_LABEL[l])}</a>`).join(' ')}</nav>
-  </footer>
+  ${siteFooter(lang, { langs: LANGS.map((code) => ({ code, href: pagePath(code) })) }).footer}
   <script type="application/json" id="builder-strings">${json(Object.fromEntries(STATUS.map((s) => [s, c[s]])))}</script>
   <script type="module" src="${asset}builder.js"></script>
 ${k.themeSwitch}

@@ -97,13 +97,13 @@ export function Citation({ id, text }: { id: string; text?: string }) {
       <span id={cardId} role="status" className={open ? '' : 'sr-only'}>
         {open && (
           <span className={CARD} style={{ left: shift }}>
-            <span className="mb-1 flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent-2)]">
+            <span className="mb-1 flex items-center gap-2 text-[13px] font-semibold text-[var(--accent-2)]">
               <span className="ed-cite !ml-0" aria-hidden="true">{n}</span>
               {ref.to ? copy.relatedGuide : copy.source}
             </span>
             <span className="block font-semibold text-[var(--text)]">{ref.title}</span>
             {(ref.source || ref.year) && (
-              <span className="mt-0.5 block text-[12px] text-[var(--text-faint)]">
+              <span className="mt-0.5 block text-[13px] text-[var(--text-faint)]">
                 {[ref.source, ref.year].filter(Boolean).join(' · ')}
               </span>
             )}
@@ -186,7 +186,7 @@ export function ReferenceList() {
               <button
                 type="button"
                 onClick={() => jumpTo(`cite-${r.id}`)}
-                className="mt-0.5 inline-flex min-h-[32px] items-center gap-1 text-[12.5px] text-[var(--accent-2)] hover:underline"
+                className="mt-0.5 inline-flex min-h-[32px] items-center gap-1 text-[13px] text-[var(--accent-2)] hover:underline"
                 aria-label={copy.backToCitation(i + 1)}
               >
                 <span aria-hidden="true">↩</span> {copy.backToText}
@@ -245,7 +245,7 @@ export function PostPreviewLink({ slug, lang, href, className, onNavigate, child
       </a>
       {open && post && (
         <span id={cardId} role="tooltip" className={CARD} style={{ left: shift }}>
-          <span className="block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent-2)]">
+          <span className="block text-[13px] font-semibold text-[var(--accent-2)]">
             {post.category} · {post.readTimeMin} min
           </span>
           <span className="mt-1 block font-semibold text-[var(--text)]">{post.title}</span>
