@@ -109,7 +109,7 @@ describe('rendering', () => {
     expect(r.html).toContain('up 4 since last week')
     expect(r.html).toContain('Stop these updates')
     expect(r.html).not.toMatch(/<img/i)
-    expect(r.text).toContain('HELLO LUCÍA')
+    expect(r.text).toContain('Hello Lucía')
   })
   it('dark differs from light; the language follows the contact', () => {
     expect(renderEmail(input('dark')).html).not.toBe(renderEmail(input('light')).html)

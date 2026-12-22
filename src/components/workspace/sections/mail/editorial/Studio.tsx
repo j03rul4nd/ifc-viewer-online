@@ -28,6 +28,7 @@ export const BLOCK_NAMES: Record<EBlock['k'], { es: string; en: string }> = {
   milestones: { es: 'Hitos', en: 'Milestones' }, capture: { es: 'Captura del modelo', en: 'Model capture' }, actions: { es: 'Qué te toca', en: 'What is yours' },
   note: { es: 'Nota o cita', en: 'Note or quote' }, decision: { es: 'Decisión pendiente', en: 'Pending decision' }, requirements: { es: 'Requisitos que fallan', en: 'Failing requirements' },
   list: { es: 'Lista', en: 'List' }, cta: { es: 'Botón', en: 'Button' },
+  amounts: { es: 'Importes', en: 'Amounts' }, event: { es: 'Cita o inspección', en: 'Meeting or inspection' }, file: { es: 'Archivo compartido', en: 'Shared file' },
 }
 
 export interface StudioProps {
