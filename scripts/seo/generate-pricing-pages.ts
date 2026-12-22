@@ -882,8 +882,9 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 @media (max-width:679px){
   .acts .btn-s{display:none}
   .brand{min-height:44px}
-  .glance{position:sticky;top:65px;z-index:4;grid-template-columns:repeat(4,minmax(min-content,1fr));gap:4px;margin:0 -16px 16px;padding:8px 16px;background:var(--canvas);border-bottom:1px solid var(--line)}
+  .glance{position:sticky;top:56px;z-index:4;grid-template-columns:repeat(4,minmax(min-content,1fr));gap:4px;margin:0 -16px 16px;padding:8px 16px;background:var(--canvas);border-bottom:1px solid var(--line)}
   .glance a{justify-content:space-between;gap:4px;min-height:60px;padding:8px;border-color:transparent;background:none;transition:background-color .25s cubic-bezier(.16,1,.3,1),border-color .25s cubic-bezier(.16,1,.3,1)}
+  @media (max-width:349px){.glance{gap:0}.glance a{padding:8px 4px}.glance strong{font-size:16px}}
   .glance span{font-size:13px;line-height:1.2;letter-spacing:-.01em;white-space:normal;overflow:visible}
   .glance span:lang(ja){word-break:auto-phrase;overflow-wrap:normal}
   .glance a[aria-current]{background:var(--panel);border-color:var(--accent-text)}

@@ -25,6 +25,8 @@ export interface SiteHeaderProps {
   /** Changes the language in place; without it the select uses `langs`. */
   onLang?: (code: string) => void
   langs?: SiteHeaderOptions['langs']
+  /** For a page that keeps its own light or dark choice. */
+  onTheme?: () => void
 }
 
 /** Pages of the app itself: reached by changing the address, without loading it again. */
@@ -52,7 +54,7 @@ export default function SiteHeader(props: SiteHeaderProps) {
   const path = props.path ?? window.location.pathname
   const { resolvedTheme, setMode } = useTheme()
   const host = useRef<HTMLDivElement>(null)
-  const flip = () => setMode(resolvedTheme === 'dark' ? 'light' : 'dark')
+  const flip = props.onTheme ?? (() => setMode(resolvedTheme === 'dark' ? 'light' : 'dark'))
   const live = useRef({ ...props, flip })
   live.current = { ...props, flip }
 

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { existsSync } from 'fs'
 import path from 'path'
+import { NAV_HINTS, NAV_KEYS } from './copy'
 import { NAV_COPY, NAV_LANGS, SITE_HEADER_CSS, siteHeaderHtml, siteNav } from './site-nav'
 import { ACCOUNT_KEY, afterSignIn, rememberAccount } from './account-hint'
 import { mountSiteHeader, type SiteHeaderOptions } from './behaviour.js'
@@ -29,6 +30,10 @@ describe('site header: contents', () => {
       if (!BUILT.test(href)) expect(existsSync(path.join(PUBLIC, href, 'index.html')), href).toBe(true)
     }
     expect(Object.values(NAV_COPY[l]).every(Boolean)).toBe(true)
+    for (const k of NAV_KEYS) {
+      expect(NAV_HINTS[l][k].length, k).toBeLessThanOrEqual(52)
+      if (l !== 'en') expect(NAV_HINTS[l][k], k).not.toBe(NAV_HINTS.en[k])
+    }
   })
   it.each(NAV_LANGS)('%s: signing in and the dashboard are on the bar and in the phone menu', (l) => {
     document.body.innerHTML = siteHeaderHtml(l)
@@ -48,8 +53,11 @@ describe('site header: contents', () => {
     expect(siteHeaderHtml('en', { path: '/' })).not.toContain('aria-current')
   })
   it('finger targets of 44 px on phones', () => {
-    expect(SITE_HEADER_CSS).toMatch(/\.sn \.sn-sheet li>a\{min-height:44px/)
-    expect(SITE_HEADER_CSS).toMatch(/\.sn \.sn-m>summary\.sn-icon,\.sn a\.sn-acc,\.sn a\.sn-cta\{min-height:44px\}/)
+    expect(SITE_HEADER_CSS).toMatch(/\.sn \.sn-sheet li>a\{height:100%;min-height:44px/)
+    expect(SITE_HEADER_CSS).toMatch(/\.sn \.sn-m>summary\.sn-icon\{width:44px;height:44px/)
+    // 36 px to the eye, 44 to the finger.
+    expect(SITE_HEADER_CSS).toMatch(/\.sn a\.sn-acc,\.sn a\.sn-cta\{height:36px\}/)
+    expect(SITE_HEADER_CSS).toMatch(/\.sn a\.sn-acc::after,\.sn a\.sn-cta::after\{content:"";position:absolute;inset:-4px 0\}/)
   })
 })
 
@@ -61,6 +69,20 @@ describe('site header: behaviour', () => {
     key('Escape')
     expect(drops[1].open).toBe(false)
     expect(document.activeElement).toBe(drops[1].querySelector('summary'))
+  })
+  it('with a menu open, a mouse resting on another name changes it; a passing one does not', () => {
+    vi.useFakeTimers()
+    const { root, drops } = mount()
+    const over = (i: number, type: string) => { const e = new Event(type); Object.assign(e, { pointerType: 'mouse' }); drops[i].querySelector('summary')!.dispatchEvent(e) }
+    over(1, 'pointerenter'); vi.advanceTimersByTime(500)
+    expect(drops.some((d) => d.open)).toBe(false)
+    drops[0].querySelector('summary')!.click()
+    over(1, 'pointerenter'); vi.advanceTimersByTime(60); over(1, 'pointerleave'); vi.advanceTimersByTime(500)
+    expect(drops.map((d) => d.open)).toEqual([true, false, false])
+    over(2, 'pointerenter'); vi.advanceTimersByTime(200)
+    expect(drops.map((d) => d.open)).toEqual([false, false, true])
+    expect(root.querySelector<HTMLElement>('.sn-nav')!.dataset.dir).toBe('next')
+    vi.useRealTimers()
   })
   it('a press outside closes; the phone menu holds the page still while open', () => {
     const { drops, sheet } = mount()

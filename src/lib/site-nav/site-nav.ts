@@ -210,7 +210,7 @@ export const SITE_HEADER_CSS = `
 @media (min-width:640px) and (max-width:${NAV_WIDE - 1}px){
 .sn .sn-in{padding:0 max(18px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left))}
 .sn .sn-sheet{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
-.sn .sn-card{display:flex;align-items:center;justify-content:space-between;gap:24px}:root[data-acct="in"] .sn .sn-card.sn-has{display:flex}
+:root:not([data-acct="in"]):not([data-acct="off"]) .sn .sn-card.sn-out,:root[data-acct="in"] .sn .sn-card.sn-has{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .sn .sn-card p{margin:0}.sn .sn-card>div{display:flex;flex:none}.sn a.sn-btn{padding:6px 18px}
 .sn .sn-sheet nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
 .sn .sn-sheet ul{display:block}

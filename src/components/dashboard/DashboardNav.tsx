@@ -4,14 +4,13 @@
 // bar at the bottom, within reach of the thumb, four at most; the rest is in Settings
 // and in the site menu. Rules: docs/SITE_NAVIGATION.md.
 
-import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Box, CreditCard, LayoutGrid, LifeBuoy, LogOut, Settings, ShieldCheck, UserRound } from 'lucide-react'
+import { type LucideIcon, Box, CreditCard, LayoutGrid, LifeBuoy, LogOut, Settings, ShieldCheck, UserRound } from 'lucide-react'
 import { NAV_COPY, asNavLang, siteNav } from '../../lib/site-nav/site-nav'
 import { helpPath } from '../../lib/help-paths'
 
 export type DashboardTab = 'overview' | 'settings'
-type Icon = ComponentType<{ size?: number; className?: string; 'aria-hidden'?: boolean }>
+type Icon = LucideIcon
 
 interface Props {
   tab: DashboardTab
