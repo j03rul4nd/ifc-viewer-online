@@ -18,6 +18,9 @@
 
 export interface Vec { x: number; y: number; z: number }
 
+/** What the cursor is on; `model` when it belongs to a loaded model. */
+export interface TravelHit { point: Vec; model: boolean }
+
 export interface TravelHost {
   /** False on a plan or elevation: with no depth, the wheel stays a zoom. */
   canTravel(): boolean
@@ -26,7 +29,10 @@ export interface TravelHost {
   /** Unit direction from the camera through a client-space point. */
   rayDirection(clientX: number, clientY: number): Vec
   /** The surface under a client-space point, or null. */
-  pick(clientX: number, clientY: number): Promise<Vec | null>
+  pick(clientX: number, clientY: number): Promise<TravelHit | null>
+  /** Height of the map's ground at a plan position; null without a map, or
+   * with its underground open. */
+  groundAt(x: number, z: number): number | null
   /** Distance to pace by when nothing is under the cursor. */
   openDepth(position: Vec, direction: Vec): number
   /** Diagonal of what is loaded, in metres. */
@@ -48,6 +54,9 @@ const FLOOR_M = [0.4, 1.2] as const
 const MAX_SHARE = 0.8
 /** Closest the orbit target is parked, so a drag indoors looks around. */
 const NEAR_ORBIT_M = 2
+
+/** Over the ground the wheel levels off at eye height and follows the street. */
+const EYE_M = 1.7
 
 /** Wheel silence that ends a gesture: the next notch picks again first. */
 const GESTURE_GAP_MS = 250
@@ -92,6 +101,36 @@ export function travelStep(notches: number, depth: number, burst: number, sceneS
   return Math.min(step, Math.max(floor * Math.abs(notches), depth * MAX_SHARE))
 }
 
+/**
+ * Where a ray meets the ground, by sampling its height along the way. A city of
+ * relief, water and pavement meshes takes far too long to raycast on a wheel.
+ */
+export function rayToGround(
+  origin: Vec, direction: Vec, maxDistance: number, groundAt: (x: number, z: number) => number | null,
+): Vec | null {
+  const above = (t: number): number | null => {
+    const g = groundAt(origin.x + direction.x * t, origin.z + direction.z * t)
+    return g === null ? null : origin.y + direction.y * t - g
+  }
+  const start = above(0)
+  if (start === null || start <= 0) return null
+  let near = 0
+  for (let far = Math.max(0.5, start * 0.5); near < maxDistance; far *= 1.15) {
+    const h = above(far)
+    if (h === null) return null
+    if (h > 0) { near = far; continue }
+    let lo = near
+    let hi = far
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2
+      if ((above(mid) ?? 0) > 0) lo = mid
+      else hi = mid
+    }
+    return { x: origin.x + direction.x * hi, y: origin.y + direction.y * hi, z: origin.z + direction.z * hi }
+  }
+  return null
+}
+
 export interface Traveller {
   /** Travel for one wheel event. False leaves the event to the normal zoom. */
   wheel(e: WheelEvent, burst: number): boolean
@@ -103,6 +142,7 @@ export function createTraveller(
   now: () => number = () => performance.now(),
 ): Traveller {
   let surface: Vec | null = null
+  let onModel = false
   let ready = false
   let lastAt = Number.NEGATIVE_INFINITY
   let anchorX = 0
@@ -139,6 +179,15 @@ export function createTraveller(
     } else {
       const step = travelStep(forward, depth, burst, size)
       move = { x: ray.x * step, y: ray.y * step, z: ray.z * step }
+      // Down to the street, then along it: never under the map. A model may
+      // have a basement, so going into one is not held up.
+      const ground = step > 0 && onModel ? null : host.groundAt(position.x + move.x, position.z + move.z)
+      if (ground !== null && position.y > ground && position.y + move.y < ground + EYE_M) {
+        const y = Math.max(-Math.abs(step), Math.min(0, ground + EYE_M - position.y))
+        const flat = Math.hypot(ray.x, ray.z)
+        const along = flat > 1e-3 ? (Math.sign(step) * Math.sqrt(Math.max(0, step * step - y * y))) / flat : 0
+        move = { x: ray.x * along, y, z: ray.z * along }
+      }
       const cos = dot(ray, view)
       nextDistance = distance - step * cos
       const left = (depth - step) * cos
@@ -148,6 +197,12 @@ export function createTraveller(
     }
 
     const next = { x: position.x + move.x, y: position.y + move.y, z: position.z + move.z }
+    // Uphill the street rises to meet you.
+    if (!(forward > 0 && onModel)) {
+      const under = host.groundAt(position.x, position.z)
+      const ahead = host.groundAt(next.x, next.z)
+      if (under !== null && ahead !== null && position.y > under) next.y = Math.max(next.y, ahead + EYE_M)
+    }
     // The one limit left: never further from the scene than "lost in space".
     const away = host.sceneDistance(next)
     if (away > host.maxDistance() && away > host.sceneDistance(position)) return
@@ -173,7 +228,7 @@ export function createTraveller(
     picking = true
     const mine = gesture
     const started = now()
-    const settle = (hit: Vec | null): void => {
+    const settle = (hit: TravelHit | null): void => {
       picking = false
       pickedAt = now()
       pickCost = pickedAt - started
@@ -182,7 +237,8 @@ export function createTraveller(
         if (!ready && timer) requestPick(owed.x, owed.y)
         return
       }
-      surface = hit
+      surface = hit?.point ?? null
+      onModel = hit?.model ?? false
       if (!ready) flush()
     }
     host.pick(x, y).then(settle, () => settle(null))
@@ -202,6 +258,7 @@ export function createTraveller(
         anchorX = e.clientX
         anchorY = e.clientY
         surface = null
+        onModel = false
         ready = false
         if (timer) clearTimeout(timer)
         timer = setTimeout(flush, FIRST_PICK_MS)

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTraveller, travelStep, wheelNotches, type TravelHost, type Vec } from './camera-travel'
+import { createTraveller, rayToGround, travelStep, wheelNotches, type TravelHost, type Vec } from './camera-travel'
 
 describe('wheelNotches', () => {
   it('wheel up goes forward, wheel down goes back', () => {
@@ -41,8 +41,9 @@ function rig(over: Partial<TravelHost> = {}) {
     pick: async (x) => {
       picks.push(x)
       const wall = [10, 20, 30].find((w) => w > position.x)
-      return wall === undefined ? null : { x: wall, y: 0, z: 0 }
+      return wall === undefined ? null : { point: { x: wall, y: 0, z: 0 }, model: true }
     },
+    groundAt: () => null,
     openDepth: () => 0,
     sceneSize: () => 40,
     sceneDistance: (p) => Math.hypot(p.x - 20, p.y, p.z),
@@ -108,6 +109,43 @@ describe('createTraveller', () => {
     expect(r.at().x).toBeGreaterThan(far)
   })
 
+  /** A city on a slope, the cursor looking down at 45 degrees. */
+  function city(model: boolean) {
+    let position: Vec = { x: 0, y: 60, z: 0 }
+    let target: Vec = { x: 30, y: 30, z: 0 }
+    const d = Math.SQRT1_2
+    const groundAt = (x: number): number => x * 0.05
+    const r = rig({
+      getPose: () => ({ position, target }),
+      rayDirection: () => ({ x: d, y: -d, z: 0 }),
+      groundAt,
+      pick: async () => {
+        const point = model ? { x: 60, y: 0, z: 0 } : rayToGround(position, { x: d, y: -d, z: 0 }, 1e4, groundAt)
+        return point && { point, model }
+      },
+      moveTo: (tgt, dist) => { target = tgt; position = { x: tgt.x - d * dist, y: tgt.y + d * dist, z: 0 } },
+    })
+    return { r, at: () => position, clearance: () => position.y - groundAt(position.x) }
+  }
+
+  it('comes down to the street and follows it uphill, never under the map', async () => {
+    const c = city(false)
+    let last = 0
+    for (let i = 0; i < 120; i++) {
+      await c.r.wheel()
+      expect(c.clearance()).toBeGreaterThan(1.69)
+      expect(c.at().x).toBeGreaterThan(last)
+      last = c.at().x
+    }
+    expect(c.clearance()).toBeCloseTo(1.7, 1)
+  })
+
+  it('still goes down into the basement of a model', async () => {
+    const c = city(true)
+    for (let i = 0; i < 80; i++) await c.r.wheel()
+    expect(c.clearance()).toBeLessThan(0)
+  })
+
   it('moves sideways without turning', async () => {
     const r = rig({ moveTo: (tgt, d) => { moved = { tgt, d } } })
     let moved: { tgt: Vec; d: number } | null = null
@@ -135,5 +173,14 @@ describe('createTraveller', () => {
     r.traveller.dispose()
     await vi.advanceTimersByTimeAsync(200)
     expect(r.at().x).toBe(0)
+  })
+})
+
+describe('rayToGround', () => {
+  it('finds flat ground, and none when looking up or without a map', () => {
+    const o = { x: 0, y: 100, z: 0 }
+    expect(rayToGround(o, { x: 0.6, y: -0.8, z: 0 }, 1e4, () => 0)!.x).toBeCloseTo(75, 0)
+    expect(rayToGround(o, { x: 1, y: 0, z: 0 }, 1e4, () => 0)).toBeNull()
+    expect(rayToGround(o, { x: 0, y: -1, z: 0 }, 1e4, () => null)).toBeNull()
   })
 })
