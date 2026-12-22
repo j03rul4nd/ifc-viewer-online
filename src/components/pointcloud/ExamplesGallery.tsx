@@ -67,9 +67,9 @@ function useCover(key: string | null): string | null {
 
 function CoverTile({ src, size, label }: { src: string | null; size: number; label: string }) {
   return src
-    ? <img src={src} alt="" width={size} height={size} className="rounded-[8px] object-cover shrink-0 bg-[#100F0C]" style={{ width: size, height: size }} />
+    ? <img src={src} alt="" width={size} height={size} className="rounded-[8px] object-cover shrink-0 bg-[var(--surface-2)]" style={{ width: size, height: size }} />
     : (
-      <span aria-hidden="true" className="rounded-[8px] shrink-0 grid place-items-center bg-[#100F0C] text-[var(--accent-text)] text-[11px] font-semibold" style={{ width: size, height: size }}>
+      <span aria-hidden="true" className="rounded-[8px] shrink-0 grid place-items-center bg-[var(--surface-2)] text-[var(--accent-text)] text-[11px] font-semibold" style={{ width: size, height: size }}>
         {label.slice(0, 2).toUpperCase()}
       </span>
     )
@@ -188,7 +188,7 @@ function ExampleCard({ ex, lang, busy, disabled, failed, lowMemory, onOpen }: {
             {variant.points ? `${t('examples.points', { count: variant.points })} · ` : ''}
             {t('examples.size', { mb: (variant.bytes / 1e6).toFixed(1) })} · {ex.attribution}
           </span>
-          {failed && <span className="text-[11.5px] text-[#E0523F]" role="alert">{t('examples.failed')}</span>}
+          {failed && <span className="text-[11.5px] text-[var(--danger)]" role="alert">{t('examples.failed')}</span>}
         </span>
         <span className="self-center shrink-0 text-[12.5px] font-semibold text-[var(--accent-text)] min-w-[44px] text-right">
           {busy ? t('examples.opening') : t('examples.open')}

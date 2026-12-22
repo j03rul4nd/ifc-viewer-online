@@ -52,7 +52,7 @@ export function AddButton({ raised }: { raised: boolean }) {
       data-testid="add-button"
       onClick={() => { haptic('light'); open(true) }}
       aria-label={t('addTitle')}
-      className="md:hidden fixed z-[45] right-4 flex items-center gap-1.5 rounded-full px-4 min-h-[48px] bg-[var(--accent)] text-white font-semibold text-[15px] shadow-lg active:scale-[0.96] transition-transform motion-reduce:transition-none"
+      className="md:hidden fixed z-[45] right-4 flex items-center gap-1.5 rounded-full px-4 min-h-[48px] bg-[var(--accent)] text-[var(--accent-contrast)] font-semibold text-[15px] shadow-lg active:scale-[0.96] transition-transform motion-reduce:transition-none"
       style={{ bottom: `calc(env(safe-area-inset-bottom, 0px) + ${raised ? 84 : 20}px)` }}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -206,7 +206,7 @@ export default function AddSheet() {
               ))}
               <div className="flex gap-2">
                 <button type="button" onClick={() => dispatch({ type: 'back' })} className="flex-1 min-h-[44px] rounded-[12px] border border-[var(--border)] text-[15px]">{t('back')}</button>
-                <button type="button" onClick={close} className="flex-1 min-h-[44px] rounded-[12px] bg-[var(--accent)] text-white text-[15px] font-medium">{t('drone.done')}</button>
+                <button type="button" onClick={close} className="flex-1 min-h-[44px] rounded-[12px] bg-[var(--accent)] text-[var(--accent-contrast)] text-[15px] font-medium">{t('drone.done')}</button>
               </div>
             </div>
           )}
@@ -275,15 +275,15 @@ function DroneReview({ track, placed, lang, onAddSrt, onDone }: {
                   placeholder={t('drone.emailPlaceholder')}
                   aria-label={t('drone.emailPlaceholder')}
                 />
-                <button type="submit" disabled={wait === 'sending'} className="min-h-[44px] px-4 rounded-[10px] bg-[var(--accent)] text-white text-[15px] font-medium disabled:opacity-50">{t('drone.notify')}</button>
+                <button type="submit" disabled={wait === 'sending'} className="min-h-[44px] px-4 rounded-[10px] bg-[var(--accent)] text-[var(--accent-contrast)] text-[15px] font-medium disabled:opacity-50">{t('drone.notify')}</button>
               </form>
             )}
             {wait === 'sent' && <p className="text-[13px] text-[var(--accent-text)]">{t('drone.sent')}</p>}
-            {wait === 'failed' && <p className="text-[13px] text-[#E0523F]">{t('drone.failed')}</p>}
+            {wait === 'failed' && <p className="text-[13px] text-[var(--danger)]">{t('drone.failed')}</p>}
           </>
         )}
       </div>
-      <button type="button" onClick={onDone} className="min-h-[48px] rounded-[12px] bg-[var(--accent)] text-white text-[15.5px] font-semibold">{t('drone.done')}</button>
+      <button type="button" onClick={onDone} className="min-h-[48px] rounded-[12px] bg-[var(--accent)] text-[var(--accent-contrast)] text-[15.5px] font-semibold">{t('drone.done')}</button>
     </div>
   )
 }
