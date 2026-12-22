@@ -313,6 +313,8 @@ export interface GeoSystemContext {
    * and sharp ground square at each step, to paint them again on stopping.
    */
   getRestPixelRatio?(): number
+  /** The camera as seen, any hidden orbit offset included (viewer's readPose). */
+  getCameraPose?(): { position: THREE.Vector3; target: THREE.Vector3 }
   controls: GeoControlsLike
   /** Subscribe to ortho/persp swaps. Returns an unsubscribe function. */
   onProjectionChanged(cb: (camera: THREE.Camera) => void): () => void
@@ -3588,6 +3590,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * Pushed to the fog only when it has moved by more than the eye can see.
    */
   const detailEye = new THREE.Vector3()
+  /** The view of the last frame, to tell a camera at rest (city cells seat faster then). */
+  const seatEye = new THREE.Vector3()
+  const seatDir = new THREE.Vector3()
+  const CITY_STILL_MS = 300
+  let movedAt = 0
   const detailDir = new THREE.Vector3()
   const detailHit = new THREE.Vector3()
   const detailSize = new THREE.Vector2()
@@ -3603,6 +3610,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const cam = ctx.getActiveCamera() as THREE.PerspectiveCamera & THREE.OrthographicCamera
     cam.getWorldPosition(detailEye)
     cam.getWorldDirection(detailDir)
+    if (!seatEye.equals(detailEye) || !seatDir.equals(detailDir)) {
+      seatEye.copy(detailEye)
+      seatDir.copy(detailDir)
+      movedAt = performance.now()
+    }
     const under = api.groundHeightAt(detailEye.x, detailEye.z) ?? geoRoot.position.y
     const height = Math.max(1, detailEye.y - under)
     // Where the middle of the view meets the ground — but never further ahead
@@ -3682,6 +3694,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       on ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
       frame ? { key: frame, z: (nx, ny) => frame.groundZ(nx, ny) } : null,
       { lat: placement.lat, lon: placement.lon },
+      performance.now() - movedAt > CITY_STILL_MS,
     )
   }
 
@@ -4460,6 +4473,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   function takeSnapshot(): EnvSnapshot {
     const fog = ctx.scene.fog instanceof THREE.Fog ? ctx.scene.fog : null
+    const pose = ctx.getCameraPose?.()
     return {
       perspNear: ctx.perspCamera.near,
       perspFar: ctx.perspCamera.far,
@@ -4478,8 +4492,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
             return { left: c.left, right: c.right, top: c.top, bottom: c.bottom, far: c.far }
           })()
         : null,
-      cameraPos: ctx.controls.getPosition(new THREE.Vector3()),
-      cameraTarget: ctx.controls.getTarget(new THREE.Vector3()),
+      cameraPos: pose?.position ?? ctx.controls.getPosition(new THREE.Vector3()),
+      cameraTarget: pose?.target ?? ctx.controls.getTarget(new THREE.Vector3()),
       keyColor: ctx.keyLight ? ctx.keyLight.color.clone() : null,
       keyIntensity: ctx.keyLight?.intensity ?? 0,
       exposure: ctx.renderer.toneMappingExposure,

@@ -1363,6 +1363,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let mayBlur = false
   let cameraMoving = false
   let lastMoveFrame = 0
+  /** Last camera input while a scan draws fewer points for it; 0 = it draws them all. */
+  let scanBusyAt = 0
   let effectsHeld = false
   /** Set once the engine is up: its slow refresh must not outlive the viewer. */
   let stopEngineRefresh: (() => void) | null = null
@@ -1443,8 +1445,14 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       || o === selectionBox || o.name === 'measure-overlay' || o.name === 'section-gizmos' || o.name.startsWith('ifc-model-pivot-')
     renderer.update = (): void => {
       if (!renderer.enabled || !renderer.currentWorld) return
-      if (!governorReady) { draw(); return }
       const now = performance.now()
+      // 'rest' does not always come: a map pan sets the pose without a glide,
+      // and a press that moves nothing never rests.
+      if (scanBusyAt && now - Math.max(scanBusyAt, lastMoveFrame) > SETTLE_MS) {
+        scanBusyAt = 0
+        pointCloudInstance?.setInteractionActive(false)
+      }
+      if (!governorReady) { draw(); return }
       const cam = world.camera.three
       const moved = !seenCam.equals(cam.matrixWorld) || !seenProj.equals(cam.projectionMatrix)
       const changed = moved || renderer.needsUpdate || !world.scene.three.children.every(still)
@@ -1934,6 +1942,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // itself; one update per animation frame is both fresher and cheaper.
   const fragmentUpdates = createFrameCoalescer(() => { void fragmentsManager.core.update() })
   const onCameraControl = (): void => {
+    scanBusyAt = performance.now()
     pointCloudInstance?.setInteractionActive(true)
     fragmentUpdates.request()
     // The measurement HUD sits on a projected point: keep it on it. (The system
@@ -1942,7 +1951,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
   }
   const onCameraRest = (): void => {
-    cameraStopped()
+    // Not the end of the gesture: a slow orbit rests between two moves of the
+    // hand. renderer.update sees when the camera has really stopped.
+    wakeRenderer()
+    scanBusyAt = 0
     pointCloudInstance?.setInteractionActive(false)
     fragmentUpdates.request()
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
@@ -2059,11 +2071,21 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     return { position, target: cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(distance).add(position) }
   }
 
+  /**
+   * The pose for whoever only asks: panels poll it several times a second, and
+   * a reader that folded the offset away took the pivot from under the next drag.
+   */
+  function readPose(): { position: THREE.Vector3; target: THREE.Vector3 } {
+    const ctrls = world.camera.controls
+    if (ctrls.getFocalOffset(focalOffset).lengthSq() > 1e-12) return drawnPose()
+    return { position: ctrls.getPosition(new THREE.Vector3()), target: ctrls.getTarget(new THREE.Vector3()) }
+  }
+
   // Double-clicking a model moves the pivot off the middle of the view, which
   // camera-controls does with a hidden sideways offset in metres. Only an orbit
-  // wants it: anything else that reads or sets the pose must first turn it into
-  // an ordinary pose (the picture does not change) or it works from a camera
-  // that is somewhere else.
+  // wants it: whatever is about to move the camera must first turn it into an
+  // ordinary pose (the picture does not change) or it works from a camera that
+  // is somewhere else. To read the pose, use readPose.
   const focalOffset = new THREE.Vector3()
   function foldOrbitOffset(): void {
     const ctrls = world.camera.controls
@@ -2090,6 +2112,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       active: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true
         && travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null,
       getPose: drawnPose,
+      heldAt: () => ctrls.getPosition(new THREE.Vector3(), false),
+      gliding: () => ctrls.getPosition(new THREE.Vector3(), false).distanceTo(ctrls.getPosition(new THREE.Vector3(), true)),
       rayDirection: (x, y) => aimNavRay(x, y).direction.clone(),
       pick: pickForTravel,
       ground: (x, y) => {
@@ -3205,6 +3229,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
   // Double-click: while measuring it finishes a path or an area.
   const onDoubleClick = (e: MouseEvent): void => {
+    if (geoPointerSuppressed || floodPointerSuppressed) return // two quick probes are not a double-click
     if (measureSystem.doubleClick(e)) return
     if (sectionSystem.isPlacing()) return
     // ── Walking: double-click is "go there" ───────────────────────────────────
@@ -5239,10 +5264,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     getCameraViewpoint(): CameraViewpoint | null {
       try {
-        const controls = world.camera.controls
-        foldOrbitOffset()
-        const pos = controls.getPosition(new THREE.Vector3())
-        const tgt = controls.getTarget(new THREE.Vector3())
+        const { position: pos, target: tgt } = readPose()
         const dir = tgt.clone().sub(pos)
         if (dir.lengthSq() === 0) dir.set(0, 0, -1)
         dir.normalize()
@@ -5768,7 +5790,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!world.renderer) return null
       const r = world.renderer
       return { scene: world.scene.three, renderer: r.three, camera: () => world.camera.three, canvas: r.three.domElement, requestRender: () => { r.needsUpdate = true },
-        getView: () => ({ position: world.camera.controls.getPosition(new THREE.Vector3()), target: world.camera.controls.getTarget(new THREE.Vector3()) }),
+        getView: readPose,
         setView: (p, t, smooth) => {
           const c = world.camera.controls
           // smooth = an arrival (a capture or splat just landed): the same soft
@@ -5876,10 +5898,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     drawingCamera() {
       try {
-        const controls = world.camera.controls
-        foldOrbitOffset()
-        const pos = controls.getPosition(new THREE.Vector3())
-        const tgt = controls.getTarget(new THREE.Vector3())
+        const { position: pos, target: tgt } = readPose()
         return { x: pos.x, y: -pos.z, dx: tgt.x - pos.x, dy: -(tgt.z - pos.z) }
       } catch { return null }
     },
@@ -5978,6 +5997,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           getActiveCamera: () => world.camera.three,
           renderer: world.renderer!.three,
           getRestPixelRatio: () => baseDensity,
+          getCameraPose: readPose,
           controls: world.camera.controls,
           onProjectionChanged: (cb) => {
             world.camera.projection.onChanged.add(cb)
