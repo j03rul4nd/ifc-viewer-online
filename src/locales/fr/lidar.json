@@ -1,0 +1,26 @@
+{
+  "title": "LiDAR officiel de cette zone",
+  "meta": "{{dataset}} · ~{{density}} pts/m² · {{licence}}",
+  "dismiss": "Pas pour ce projet",
+  "radius": "Autour du modèle",
+  "radiusValue": "{{m}} m",
+  "pnoaSteps": "Ouvre le centre de téléchargement du CNIG. Cherchez la feuille {{sheet}}, validez le captcha et téléchargez ; puis choisissez le fichier ici.",
+  "moreTiles": "{{count}} dalles couvrent ce rayon : {{ids}}",
+  "openPortal": "Ouvrir le téléchargement CNIG",
+  "download": "Télécharger la dalle (~{{mb}} Mo)",
+  "chooseFile": "Choisir le fichier téléchargé",
+  "waiting": "Une fois le téléchargement terminé, choisissez le fichier ou déposez-le ici.",
+  "cropping": "Découpe de {{m}} m autour du modèle…",
+  "loadingCloud": "Placement du nuage…",
+  "cancel": "Annuler",
+  "dropHint": "Déposez le fichier .laz sur cette carte",
+  "pill": {
+    "label": "LiDAR disponible",
+    "aria": "Afficher le LiDAR officiel disponible ici"
+  },
+  "error": {
+    "notLidar": "Ce n'est pas un fichier .laz ou .las.",
+    "empty": "Le fichier n'a aucun point autour de ce modèle. Est-ce la bonne dalle ?",
+    "crop": "Impossible de découper le fichier. Réessayez ou chargez-le depuis le panneau nuages de points."
+  }
+}

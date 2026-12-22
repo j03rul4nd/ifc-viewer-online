@@ -1,0 +1,26 @@
+{
+  "title": "该区域的官方 LiDAR",
+  "meta": "{{dataset}} · 约 {{density}} 点/m² · {{licence}}",
+  "dismiss": "此项目不需要",
+  "radius": "模型周围",
+  "radiusValue": "{{m}} 米",
+  "pnoaSteps": "打开 CNIG 下载中心。搜索图幅 {{sheet}}，完成验证码并下载；然后在此选择文件。",
+  "moreTiles": "{{count}} 个图块覆盖此半径：{{ids}}",
+  "openPortal": "打开 CNIG 下载",
+  "download": "下载图块（约 {{mb}} MB）",
+  "chooseFile": "选择已下载的文件",
+  "waiting": "下载完成后，选择文件或拖放到此处。",
+  "cropping": "正在裁剪模型周围 {{m}} 米…",
+  "loadingCloud": "正在放置点云…",
+  "cancel": "取消",
+  "dropHint": "将 .laz 文件拖放到此卡片",
+  "pill": {
+    "label": "LiDAR 可用",
+    "aria": "显示此处可用的官方 LiDAR"
+  },
+  "error": {
+    "notLidar": "该文件不是 .laz 或 .las。",
+    "empty": "该文件在此模型周围没有点。图块是否正确？",
+    "crop": "无法裁剪该文件。请重试或从点云面板加载。"
+  }
+}

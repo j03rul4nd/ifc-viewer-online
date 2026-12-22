@@ -1,0 +1,26 @@
+{
+  "title": "LiDAR oficial desta área",
+  "meta": "{{dataset}} · ~{{density}} pts/m² · {{licence}}",
+  "dismiss": "Não para este projeto",
+  "radius": "À volta do modelo",
+  "radiusValue": "{{m}} m",
+  "pnoaSteps": "Abre o centro de downloads do CNIG. Procure a folha {{sheet}}, confirme o captcha e descarregue; depois escolha o ficheiro aqui.",
+  "moreTiles": "{{count}} quadrículas cobrem este raio: {{ids}}",
+  "openPortal": "Abrir download do CNIG",
+  "download": "Descarregar quadrícula (~{{mb}} MB)",
+  "chooseFile": "Escolher ficheiro descarregado",
+  "waiting": "Quando o download terminar, escolha o ficheiro ou largue-o aqui.",
+  "cropping": "A recortar {{m}} m à volta do modelo…",
+  "loadingCloud": "A posicionar a nuvem…",
+  "cancel": "Cancelar",
+  "dropHint": "Largue o ficheiro .laz neste cartão",
+  "pill": {
+    "label": "LiDAR disponível",
+    "aria": "Mostrar o LiDAR oficial disponível aqui"
+  },
+  "error": {
+    "notLidar": "Esse ficheiro não é .laz nem .las.",
+    "empty": "O ficheiro não tem pontos à volta deste modelo. É a quadrícula certa?",
+    "crop": "Não foi possível recortar o ficheiro. Tente de novo ou carregue-o no painel de nuvens de pontos."
+  }
+}

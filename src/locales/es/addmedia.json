@@ -1,0 +1,79 @@
+{
+  "add": "Añadir",
+  "addTitle": "Añadir a la escena",
+  "addHint": "No hace falta modelo. Elige lo que tengas y se abre en 3D.",
+  "close": "Cerrar",
+  "back": "Atrás",
+  "kinds": {
+    "photo": "Foto",
+    "video": "Vídeo",
+    "drone": "Vídeo de dron",
+    "pointcloud": "Nube de puntos",
+    "splat": "Splat",
+    "colmap": "Captura fotográfica (COLMAP)",
+    "ifc": "Modelo IFC"
+  },
+  "hints": {
+    "photo": "Desde Fotos, Archivos o la cámara. Funciona el HEIC del iPhone.",
+    "video": "MP4 o MOV del iPhone. Se reproduce en una pantalla en la escena.",
+    "drone": "Añade también el archivo .SRT del dron y situamos el vuelo en el mapa.",
+    "pointcloud": "Escaneos láser: LAS, LAZ, COPC, PLY; info sobre E57.",
+    "splat": "Capturas 3D fotorrealistas: SOG, SPZ, SPLAT, PLY.",
+    "colmap": "Archivos cameras + images de una reconstrucción fotográfica, con o sin las fotos.",
+    "ifc": "Un modelo BIM. Se abre encima de lo que ya hay."
+  },
+  "camera": {
+    "photo": "Hacer foto",
+    "video": "Grabar"
+  },
+  "problem": {
+    "title": "Algunos archivos necesitan otro formato",
+    "heic-unsupported": "{{file}}: este navegador no muestra fotos HEIC del iPhone. En iPhone, Safari las abre; en otros, expórtala como JPEG (Fotos → Compartir → Opciones → Más compatible).",
+    "hevc-maybe": "{{file}}: los MOV del iPhone suelen ser HEVC, que solo reproduce Safari. Si se queda en negro, elige Cámara → Formatos → Más compatible, o expórtalo como MP4."
+  },
+  "drone": {
+    "title": "Vídeo de dron añadido",
+    "placed": "Vuelo encontrado: {{points}} posiciones, {{seconds}} s. El mapa se centra donde empieza.",
+    "found": "Vuelo encontrado: {{points}} posiciones, {{seconds}} s.",
+    "noTrack": "Este clip no trae datos de vuelo. Añade el archivo .SRT que el dron guardó al lado para situarlo en el mapa.",
+    "addSrt": "Añadir archivo .SRT",
+    "to3d": "Convertir en 3D",
+    "to3dBody": "Convertir un vídeo de dron en una captura 3D se hace en nuestros servidores. Es una función de pago en acceso anticipado: deja tu correo y te avisamos cuando abra.",
+    "notify": "Avisarme",
+    "emailPlaceholder": "Tu correo",
+    "sent": "Gracias. Te escribiremos cuando abra.",
+    "failed": "No se pudo guardar el correo. Inténtalo más tarde.",
+    "done": "Hecho"
+  },
+  "added": "Añadido a la escena",
+  "examples": {
+    "title": "Ejemplos",
+    "hint": "Capturas reales listas para explorar. Un toque para abrir.",
+    "open": "Abrir",
+    "opening": "Abriendo…",
+    "failed": "No se pudo descargar el ejemplo. Revisa la conexión y vuelve a intentarlo.",
+    "points": "{{count}} puntos",
+    "size": "{{mb}} MB"
+  },
+  "types": {
+    "lidar": "LiDAR",
+    "photogrammetry": "Fotogrametría",
+    "splat": "Splat",
+    "colmap": "COLMAP"
+  },
+  "typeHelp": {
+    "lidar": "Medido con escáner láser: geometría precisa.",
+    "photogrammetry": "Reconstruido a partir de fotos.",
+    "splat": "Una captura fotorrealista hecha de manchas de color suaves.",
+    "colmap": "Posiciones de cámara y puntos dispersos de una reconstrucción fotográfica."
+  },
+  "card": {
+    "source": "Fuente",
+    "fit": "Ver todo",
+    "hide": "Ocultar",
+    "show": "Mostrar"
+  },
+  "share": {
+    "export": "Compartir"
+  }
+}

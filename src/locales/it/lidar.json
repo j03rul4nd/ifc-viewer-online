@@ -1,0 +1,26 @@
+{
+  "title": "LiDAR ufficiale di quest'area",
+  "meta": "{{dataset}} · ~{{density}} pti/m² · {{licence}}",
+  "dismiss": "Non per questo progetto",
+  "radius": "Intorno al modello",
+  "radiusValue": "{{m}} m",
+  "pnoaSteps": "Apre il centro download del CNIG. Cerca il foglio {{sheet}}, conferma il captcha e scarica; poi scegli il file qui.",
+  "moreTiles": "{{count}} tasselli coprono questo raggio: {{ids}}",
+  "openPortal": "Apri download CNIG",
+  "download": "Scarica tassello (~{{mb}} MB)",
+  "chooseFile": "Scegli il file scaricato",
+  "waiting": "Al termine del download, scegli il file o trascinalo qui.",
+  "cropping": "Ritaglio di {{m}} m intorno al modello…",
+  "loadingCloud": "Posizionamento della nuvola…",
+  "cancel": "Annulla",
+  "dropHint": "Trascina il file .laz su questa scheda",
+  "pill": {
+    "label": "LiDAR disponibile",
+    "aria": "Mostra il LiDAR ufficiale disponibile qui"
+  },
+  "error": {
+    "notLidar": "Non è un file .laz o .las.",
+    "empty": "Il file non ha punti intorno a questo modello. È il tassello giusto?",
+    "crop": "Impossibile ritagliare il file. Riprova o caricalo dal pannello nuvole di punti."
+  }
+}
