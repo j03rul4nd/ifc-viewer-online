@@ -26,7 +26,7 @@ describe('classifyPbr', () => {
   })
   it('keeps glass see-through and steel metallic', () => {
     expect(PBR_PRESETS.glass.opacity).toBeLessThan(0.5)
-    expect(PBR_PRESETS.steel.metalness).toBe(1)
+    expect(PBR_PRESETS.steel.metalness).toBeCloseTo(0.9)
   })
 })
 

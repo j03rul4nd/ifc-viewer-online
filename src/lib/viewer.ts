@@ -30,6 +30,7 @@ import { createOverlayController, type SeverityFilter, type OverlayMaterials } f
 import { ownerModelId } from './element-owner'
 import { pivotForYaw } from './geo/multi-placement'
 import { createPhotoLook, groupByPreset, loadDefaultHdri, PBR_PRESETS } from './presentation/photo-look'
+import { loadTextureDefault } from './presentation/pbr-materials'
 import { resolveThemedBackground, followsTheme, DEFAULT_BACKGROUND, type BackgroundSettings } from './scene/background'
 import { getSceneTheme, subscribeSceneTheme, type SceneTheme } from '../theme/sceneTheme'
 import { clearInspectorTarget } from './inspector'
@@ -2496,6 +2497,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     getBounds: () => { const b = combinedModelsBox(); return b.isEmpty() ? null : b },
     getModelRoots: () => [...modelObjects.values()].map((m) => m.object),
     loadEnvironment: () => loadDefaultHdri(),
+    loadTexture: loadTextureDefault,
     async paint() {
       hidePresentationGrid(true)
       for (const [modelId, model] of modelObjects) {

@@ -6,33 +6,15 @@
 // devices. Everything it changes is recorded and put back on disable, and every
 // GPU resource it creates (PMREM target, ground plane) is disposed.
 //
-// Fragments draws with MeshLambertMaterial, which in three r184 takes
-// scene.environment as diffuse irradiance, so the HDRI lights the model without
-// swapping the engine's materials. The table's roughness / metalness are kept
-// for engines that can use them and to tune the env intensity per material.
+// The table drives two things: model.highlight() paints each class its preset
+// colour (Fragments' own, restorable path), and pbr-materials.ts swaps those
+// Lambert materials for shared MeshStandardMaterials per frame (see there).
 
 import * as THREE from 'three'
+import { createPbrSwap, type TextureLoaderFn } from './pbr-materials'
 
-export type PbrKey = 'concrete' | 'glass' | 'steel' | 'timber' | 'brick' | 'plaster' | 'mep' | 'default'
-
-export interface PbrPreset {
-  color: number
-  opacity: number
-  roughness: number
-  metalness: number
-}
-
-/** Tuned, untextured PBR parameters (colour in sRGB). */
-export const PBR_PRESETS: Readonly<Record<PbrKey, PbrPreset>> = {
-  concrete: { color: 0xB9B5AE, opacity: 1, roughness: 0.85, metalness: 0 },
-  glass:    { color: 0x9FB8BE, opacity: 0.32, roughness: 0.05, metalness: 0 },
-  steel:    { color: 0x7E848A, opacity: 1, roughness: 0.4, metalness: 1 },
-  timber:   { color: 0xB08155, opacity: 1, roughness: 0.6, metalness: 0 },
-  brick:    { color: 0xA4583F, opacity: 1, roughness: 0.8, metalness: 0 },
-  plaster:  { color: 0xEDEAE3, opacity: 1, roughness: 0.9, metalness: 0 },
-  mep:      { color: 0x4F7FA6, opacity: 1, roughness: 0.45, metalness: 0.3 },
-  default:  { color: 0xD8D4CC, opacity: 1, roughness: 0.7, metalness: 0 },
-}
+import { PBR_PRESETS, type PbrKey } from './pbr-presets'
+export { PBR_PRESETS, type PbrKey, type PbrPreset } from './pbr-presets'
 
 // Material names first (multilingual keywords), they say more than the class.
 const NAME_RULES: ReadonlyArray<[RegExp, PbrKey]> = [
@@ -98,6 +80,8 @@ export interface PhotoLookHost {
   unpaint(): Promise<void>
   /** Equirectangular HDR texture; injected so tests never touch the network. */
   loadEnvironment(): Promise<THREE.Texture>
+  /** Texture loader for the triplanar concrete/timber maps; omitted = flat PBR. */
+  loadTexture?: TextureLoaderFn
 }
 
 export const PHOTO_LOOK_HDRI = '/env/kloofendal_overcast_1k.hdr'
@@ -136,6 +120,7 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
   let envTarget: THREE.WebGLRenderTarget | null = null
   let ground: THREE.Mesh | null = null
   let busy: Promise<void> = Promise.resolve()
+  let pbr: ReturnType<typeof createPbrSwap> | null = null
 
   const queue = (fn: () => Promise<void>): Promise<void> => (busy = busy.then(fn, fn))
 
@@ -168,7 +153,7 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
 
     // AgX ships with three ≥ r160; Neutral is the fallback.
     r.toneMapping = (THREE as { AgXToneMapping?: THREE.ToneMapping }).AgXToneMapping ?? THREE.NeutralToneMapping
-    r.toneMappingExposure = 1.0
+    r.toneMappingExposure = 0.85
     r.shadowMap.enabled = true
     r.shadowMap.type = THREE.PCFShadowMap
 
@@ -181,7 +166,7 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
       pmrem.dispose()
       hdr.dispose()
       scene.environment = envTarget.texture
-      scene.environmentIntensity = 0.9
+      scene.environmentIntensity = 0.7
     } catch (err) {
       console.warn('[PhotoLook] environment unavailable, keeping the lights only:', err)
     }
@@ -193,7 +178,7 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
     const span = Math.max(size.x, size.z, size.y, 10) * 0.75
     sun.castShadow = true
     sun.intensity = Math.max(saved.sun.intensity, 2.2)
-    sun.shadow.mapSize.set(4096, 4096)
+    sun.shadow.mapSize.set(2048, 2048)
     sun.shadow.radius = 4
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.02
@@ -220,12 +205,19 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
 
     shadowMeshes()
     await host.paint()
+    // Real PBR: one shared material per class, swapped in for each frame only.
+    pbr = createPbrSwap(host.loadTexture)
+    try { await pbr.loadTextures() } catch (err) { console.warn('[PhotoLook] textures unavailable, flat PBR:', err) }
+    if (!saved) { pbr.dispose(); pbr = null; return }
+    pbr.install(scene, () => host.getModelRoots())
   }
 
   async function disable(): Promise<void> {
     const s = saved
     if (!s) return
     saved = null
+    pbr?.dispose()
+    pbr = null
     const { renderer: r, scene, sun } = host
     r.toneMapping = s.toneMapping
     r.toneMappingExposure = s.exposure
