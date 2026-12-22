@@ -5,8 +5,10 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
   MAIL_LIVE, MailDisabledError, QueueError, aggregateClicks, canReceive, confirmConsent, decide, dryRunAdapter, envelopeFor, historyOf, moveBlock,
-  nextRun, portalLink, queueFromEvent, quotaUse, recipientsFor, renderEmail, resendAdapter, sendMessage, smtpAdapter, suggestRoute, withdraw,
+  nextRun, portalLink, attachmentsOf, resendBody, queueFromEvent, quotaUse, recipientsFor, renderEmail, resendAdapter, sendMessage, smtpAdapter, suggestRoute, withdraw,
 } from './model'
+import { renderIssue } from './editorial/render'
+import { TEMPLATES_V3, samplePublication } from './editorial/templates'
 import { AUTOMATIONS, BRAND, CONTACTS, DEPARTMENTS, OUTGOING, PROJECTS, REPLIES, TEMPLATES } from './sample'
 import { MX_LOCALES, mxFor } from './strings'
 import ClientMail, { BLOCK_LABELS, CONSENT_LABELS, KIND_LABELS, SAMPLE_KEYS, SOURCE_LABELS, STATUS_LABELS, TAB_LABELS, TRIGGER_LABELS, WEEKDAYS } from './ClientMail'
@@ -93,6 +95,28 @@ describe('approval and sending', () => {
     expect(r).toMatchObject({ sent: 2, skipped: 1 })
     expect(ad.log.map((e) => e.to)).toEqual(['lucia@marina.example.com', 'jordi@marina.example.com'])
     expect(ad.log[0].headers['List-Unsubscribe']).toBe('<https://x/u>')
+  })
+  it('never sends to pending or withdrawn contacts', async () => {
+    const approved = decide({ ...m, to: ['c3', 'c4'] }, 'approve', 'a')
+    const ad = dryRunAdapter()
+    const r = await sendMessage(approved, CONTACTS, (c) => envelopeFor(input(), c.email), ad, 'now')
+    expect(r).toMatchObject({ sent: 0, skipped: 2 })
+    expect(ad.log).toHaveLength(0)
+    expect(CONTACTS.filter(canReceive).every((c) => c.consent === 'granted' && c.consentAt)).toBe(true)
+  })
+  it('carries the inspection .ics through the envelope to the Resend body as base64', async () => {
+    const t = TEMPLATES_V3.find((x) => x.id === 'inspection')!, pub = samplePublication('en')
+    const r = renderIssue(t.build({ lang: 'en', pub, base: 'https://x' }), pub, { lang: 'en', unsubscribeUrl: 'https://x/u' })
+    const att = attachmentsOf(r)!
+    const approved = decide({ ...m, to: ['c1'] }, 'approve', 'a')
+    const ad = dryRunAdapter()
+    await sendMessage(approved, CONTACTS, (c) => ({ ...envelopeFor(input(), c.email), attachments: att }), ad, 'now')
+    const body = resendBody(ad.log[0])
+    expect(body.attachments).toHaveLength(1)
+    expect(body.attachments![0].filename).toMatch(/\.ics$/)
+    const decoded = new TextDecoder().decode(Uint8Array.from(atob(body.attachments![0].content), (ch) => ch.charCodeAt(0)))
+    expect(decoded).toBe(r.attachments![0].content)
+    expect(resendBody(envelopeFor(input(), 'a@b.c'))).not.toHaveProperty('attachments')
   })
   it('real adapters refuse while dark', async () => {
     expect(MAIL_LIVE).toBe(false)
