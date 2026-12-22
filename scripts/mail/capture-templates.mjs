@@ -20,6 +20,23 @@ await vite.close()
 // Images resolve against public/ so the files open locally.
 const base = pathToFileURL(join(root, 'public')).href
 const files = []
+// --matrix: a few templates in each type direction and palette (es, light), fonts from public/.
+const MATRIX = [
+  ['weekly', 'editorial', 'hormigon'], ['weekly', 'tecnica', 'acero'], ['weekly', 'clasica', 'madera'],
+  ['invoice', 'clasica', 'terracota'], ['invoice', 'editorial', 'hormigon'],
+  ['inspection', 'tecnica', 'bosque'], ['shared', 'editorial', 'noche'], ['shared', 'clasica', 'hormigon'],
+]
+const localFonts = (html) => html.replaceAll('https://ifcvieweronline.eu/fonts/', `${base}/fonts/`)
+if (process.argv.includes('--matrix')) {
+  for (const [id, pairing, palette] of MATRIX) {
+    const t = TEMPLATES_V3.find((x) => x.id === id)
+    const pub = { ...samplePublication('es'), pairing, palette }
+    const r = renderIssue(t.build({ lang: 'es', pub, base }), pub, { lang: 'es', scheme: 'light', unsubscribeUrl: 'https://www.ifcvieweronline.eu/u/preview' })
+    const f = join(out, `${id}-${pairing}-${palette}`)
+    writeFileSync(`${f}.html`, localFonts(r.html))
+    files.push({ f, lang: 'matrix', kb: Buffer.byteLength(r.html) / 1024 })
+  }
+} else
 for (const t of TEMPLATES_V3) for (const lang of ['es', 'en']) {
   const pub = samplePublication(lang)
   const r = renderIssue(t.build({ lang, pub, base }), pub, { lang, unsubscribeUrl: 'https://www.ifcvieweronline.eu/u/preview' })
@@ -34,7 +51,7 @@ const pw = join(process.env.LOCALAPPDATA ?? '', 'ms-playwright')
 const auto = existsSync(pw) ? readdirSync(pw).filter((d) => /^chromium-\d+$/.test(d)).sort().reverse().map((d) => join(pw, d, 'chrome-win64', 'chrome.exe')).find(existsSync) : undefined
 const browser = await chromium.launch(process.env.CHROME || auto ? { executablePath: process.env.CHROME || auto } : {})
 for (const { f, lang, kb } of files) {
-  const shots = lang === 'es' ? [['desktop', 720, 'light', 1], ['mobile', 375, 'light', 2], ['dark', 720, 'dark', 1]] : [['desktop', 720, 'light', 1]]
+  const shots = lang === 'matrix' ? [['desktop', 720, 'light', 1]] : lang === 'es' ? [['desktop', 720, 'light', 1], ['mobile', 375, 'light', 2], ['dark', 720, 'dark', 1]] : [['desktop', 720, 'light', 1]]
   for (const [tag, w, scheme, dpr] of shots) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, colorScheme: scheme, deviceScaleFactor: dpr })
     const page = await ctx.newPage()

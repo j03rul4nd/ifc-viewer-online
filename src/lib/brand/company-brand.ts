@@ -11,6 +11,7 @@
 import { featureAccess } from '../plans/entitlements'
 import type { PlanKey } from '../plans/types'
 import { isSafeLogoDataUrl } from './brand-logo'
+import { isPaletteId, isTypeId, type PaletteId, type TypeId } from '../client-pages/type'
 
 export const COMPANY_BRAND_FEATURE = 'white_label'
 export const COMPANY_BRAND_KEY = 'ifc-company-brand-v1'
@@ -27,6 +28,10 @@ export interface CompanyBrand {
   /** #rrggbb */
   accent?: string
   footer?: string
+  /** Type direction for client pages and project mail; absent = the default. */
+  type?: TypeId
+  /** Paper-and-ink palette for client pages and project mail; absent = the default. */
+  palette?: PaletteId
 }
 
 export interface KvStore { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
@@ -42,7 +47,7 @@ export function normalizeBrand(v: unknown): CompanyBrand | null {
   const accent = typeof o.accent === 'string' && HEX.test(o.accent) ? o.accent.toLowerCase() : undefined
   const footer = typeof o.footer === 'string' ? o.footer.replace(/\s+/g, ' ').trim().slice(0, MAX_FOOTER) : ''
   if (!name && !logo) return null
-  return { name, ...(logo ? { logo } : {}), ...(accent ? { accent } : {}), ...(footer ? { footer } : {}) }
+  return { name, ...(logo ? { logo } : {}), ...(accent ? { accent } : {}), ...(footer ? { footer } : {}), ...(isTypeId(o.type) ? { type: o.type } : {}), ...(isPaletteId(o.palette) ? { palette: o.palette } : {}) }
 }
 
 function kv(s?: KvStore): KvStore | null {

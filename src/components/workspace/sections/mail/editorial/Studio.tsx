@@ -12,12 +12,13 @@ import { AUDIENCES, SAMPLE_FACTS, TEMPLATES_V3, nameOf, purposeOf, samplePublica
 import { LANGS, asLang, labels } from './labels'
 import { makeX } from './content'
 import { PAIRINGS, isHex, type Pairing } from './tokens'
+import { PALETTES, PALETTE_IDS, DEFAULT_PALETTE, type PaletteId } from '../../../../../lib/client-pages/type'
 
 // UI words: Spanish and English here; the other eight in ./content (see content.ts).
 const LANG_NAMES: Record<string, string> = { en: 'English', es: 'Español', ca: 'Català', fr: 'Français', de: 'Deutsch', it: 'Italiano', pt: 'Português', ja: '日本語', zh: '中文', th: 'ไทย' }
 export const UI = {
-  es: { all: 'Todas', for: 'Para', gallery: 'Plantillas', edit: 'Editar', back: 'Volver a la galería', blocks: 'Bloques', up: 'Subir', down: 'Bajar', hide: 'Ocultar', show: 'Mostrar', capture: 'Insertar captura del visor', report: 'Insertar informe de validación', brand: 'Marca y publicación', pubName: 'Nombre de la publicación', accent: 'Color de acento', type: 'Tipografía', lang: 'Idioma del correo', subject: 'Asunto', preheader: 'Preheader', text: 'Texto plano', html: 'Correo', queue: 'Enviar a aprobación', locked: 'Tu plan ve y prepara las plantillas; el envío está en {{plan}}.', headline: 'Titular', lede: 'Entradilla', note: 'Texto', label: 'Botón', title: 'Título de sección', weight: '{{kb}} KB · límite de Gmail 102 KB', liveData: 'Cifras del proyecto', sampleData: 'Cifras de ejemplo', captureCaption: 'Vista del visor · {{p}}', reportTitle: 'Informe de validación' },
-  en: { all: 'All', for: 'For', gallery: 'Templates', edit: 'Edit', back: 'Back to the gallery', blocks: 'Blocks', up: 'Move up', down: 'Move down', hide: 'Hide', show: 'Show', capture: 'Insert a viewer capture', report: 'Insert a validation report', brand: 'Brand and publication', pubName: 'Publication name', accent: 'Accent colour', type: 'Typography', lang: 'Mail language', subject: 'Subject', preheader: 'Preheader', text: 'Plain text', html: 'Mail', queue: 'Send for approval', locked: 'Your plan sees and prepares templates; sending is in {{plan}}.', headline: 'Headline', lede: 'Standfirst', note: 'Text', label: 'Button', title: 'Section title', weight: '{{kb}} KB · Gmail limit 102 KB', liveData: 'Project figures', sampleData: 'Sample figures', captureCaption: 'Viewer capture · {{p}}', reportTitle: 'Validation report' },
+  es: { all: 'Todas', for: 'Para', gallery: 'Plantillas', edit: 'Editar', back: 'Volver a la galería', blocks: 'Bloques', up: 'Subir', down: 'Bajar', hide: 'Ocultar', show: 'Mostrar', capture: 'Insertar captura del visor', report: 'Insertar informe de validación', brand: 'Marca y publicación', pubName: 'Nombre de la publicación', accent: 'Color de acento', type: 'Tipografía', palette: 'Paleta', lang: 'Idioma del correo', subject: 'Asunto', preheader: 'Preheader', text: 'Texto plano', html: 'Correo', queue: 'Enviar a aprobación', locked: 'Tu plan ve y prepara las plantillas; el envío está en {{plan}}.', headline: 'Titular', lede: 'Entradilla', note: 'Texto', label: 'Botón', title: 'Título de sección', weight: '{{kb}} KB · límite de Gmail 102 KB', liveData: 'Cifras del proyecto', sampleData: 'Cifras de ejemplo', captureCaption: 'Vista del visor · {{p}}', reportTitle: 'Informe de validación' },
+  en: { all: 'All', for: 'For', gallery: 'Templates', edit: 'Edit', back: 'Back to the gallery', blocks: 'Blocks', up: 'Move up', down: 'Move down', hide: 'Hide', show: 'Show', capture: 'Insert a viewer capture', report: 'Insert a validation report', brand: 'Brand and publication', pubName: 'Publication name', accent: 'Accent colour', type: 'Typography', palette: 'Palette', lang: 'Mail language', subject: 'Subject', preheader: 'Preheader', text: 'Plain text', html: 'Mail', queue: 'Send for approval', locked: 'Your plan sees and prepares templates; sending is in {{plan}}.', headline: 'Headline', lede: 'Standfirst', note: 'Text', label: 'Button', title: 'Section title', weight: '{{kb}} KB · Gmail limit 102 KB', liveData: 'Project figures', sampleData: 'Sample figures', captureCaption: 'Viewer capture · {{p}}', reportTitle: 'Validation report' },
 }
 type UiKey = keyof typeof UI.en
 const ui = (lang: string) => { const x = makeX(lang); return (k: UiKey, v?: Record<string, string>) => x(UI.es[k], UI.en[k], v) }
@@ -28,6 +29,7 @@ export const BLOCK_NAMES: Record<EBlock['k'], { es: string; en: string }> = {
   milestones: { es: 'Hitos', en: 'Milestones' }, capture: { es: 'Captura del modelo', en: 'Model capture' }, actions: { es: 'Qué te toca', en: 'What is yours' },
   note: { es: 'Nota o cita', en: 'Note or quote' }, decision: { es: 'Decisión pendiente', en: 'Pending decision' }, requirements: { es: 'Requisitos que fallan', en: 'Failing requirements' },
   list: { es: 'Lista', en: 'List' }, cta: { es: 'Botón', en: 'Button' },
+  amounts: { es: 'Importes', en: 'Amounts' }, event: { es: 'Cita o inspección', en: 'Meeting or inspection' }, file: { es: 'Archivo compartido', en: 'Shared file' },
 }
 
 export interface StudioProps {
@@ -131,14 +133,15 @@ export default function Studio({ lang, facts, canSend, sendPlanName, onQueue, Pr
             ))}
           </ol>
           <div className="flex flex-wrap gap-2 mt-3">
-            <Quiet onClick={() => insertAt({ id: `c${Date.now()}`, k: 'capture', src: `${base}/images/mail/sample-capture.jpg`, w: 1280, h: 600, caption: t('captureCaption', { p: pub.rev }), href: `${base}/` })}><ImageIcon size={13} aria-hidden /> {t('capture')}</Quiet>
+            <Quiet onClick={() => insertAt({ id: `c${Date.now()}`, k: 'capture', src: `${base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: t('captureCaption', { p: pub.rev }), href: `${base}/` })}><ImageIcon size={13} aria-hidden /> {t('capture')}</Quiet>
             <Quiet onClick={() => insertAt({ id: `r${Date.now()}`, k: 'stamp', title: t('reportTitle'), score: f.health, prev: f.healthPrev, against: f.ids, reqs: f.reqs, pass: `${f.passPct} %` })}><ShieldCheck size={13} aria-hidden /> {t('report')}</Quiet>
           </div>
           <SectionLabel>{t('brand')}</SectionLabel>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-4">
             <Field label={t('pubName')}><input className={inputClass} value={pub.name} onChange={(e) => setPub({ ...pub, name: e.target.value })} /></Field>
             <Field label={t('accent')}><span className="flex gap-2"><input type="color" aria-label={t('accent')} value={isHex(pub.accent) ? pub.accent : '#00696a'} onChange={(e) => setPub({ ...pub, accent: e.target.value })} className="h-[34px] w-[42px] rounded border border-[var(--border)] bg-transparent" /><input className={inputClass} value={pub.accent} onChange={(e) => setPub({ ...pub, accent: e.target.value })} /></span></Field>
             <Field label={t('type')}><select className={inputClass} value={pub.pairing} onChange={(e) => setPub({ ...pub, pairing: e.target.value as Pairing })}>{(Object.keys(PAIRINGS) as Pairing[]).map((k) => <option key={k} value={k}>{PAIRINGS[k].label}</option>)}</select></Field>
+            <Field label={t('palette')}><select className={inputClass} value={pub.palette ?? DEFAULT_PALETTE} onChange={(e) => setPub({ ...pub, palette: e.target.value as PaletteId })}>{PALETTE_IDS.map((k) => <option key={k} value={k}>{PALETTES[k].label}</option>)}</select></Field>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Primary disabled={!canSend} onClick={() => onQueue?.({ subject: out.subject, html: out.html, text: out.text, templateId: def.id })}>{t('queue')}</Primary>
