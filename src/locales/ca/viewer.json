@@ -414,6 +414,8 @@
     "helpPan": "Arrossega amb el botó dret, o amb dos dits, per desplaçar-te.",
     "helpMapDrag": "Al mapa, arrossega el terra o un edifici per moure't, com si l'agafessis. Sobre el teu model, arrossega per girar al seu voltant.",
     "helpMapTurn": "Arrossega amb el botó dret, amb el central o amb Ctrl per girar i inclinar el mapa. Maj + arrossegar també desplaça.",
+    "helpMapTouch": "Al mapa, un dit agafa el terra i el mou. Pessiga i gira amb dos per acostar-te i girar; llisca'ls tots dos amunt o avall per inclinar.",
+    "helpMapDouble": "Doble clic al terra o a un edifici per volar fins a mig camí. Al teu model, per girar al voltant d'aquell punt.",
     "helpWheel": "La roda (o pessigar) et porta cap on apuntes, sense límit: també travessa murs. Maj + roda et mou de costat (fes clic a la vista primer).",
     "helpDouble": "Doble clic en un punt per girar al seu voltant.",
     "explore": "Explorar",

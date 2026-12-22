@@ -414,6 +414,8 @@
     "helpPan": "Glissez avec le bouton droit, ou à deux doigts, pour vous déplacer.",
     "helpMapDrag": "Sur la carte, faites glisser le sol ou un bâtiment pour vous déplacer, comme si vous le teniez. Sur votre maquette, faites glisser pour tourner autour.",
     "helpMapTurn": "Glissez avec le bouton droit, le bouton central ou Ctrl pour tourner et incliner la carte. Maj + glisser déplace aussi.",
+    "helpMapTouch": "Sur la carte, un doigt saisit le sol et le déplace. Pincez et pivotez à deux doigts pour vous approcher et tourner ; glissez les deux vers le haut ou le bas pour incliner.",
+    "helpMapDouble": "Double-cliquez sur le sol ou un bâtiment pour voler jusqu'à mi-chemin. Sur votre maquette, pour tourner autour de ce point.",
     "helpWheel": "La molette ou le pincement vous fait avancer là où vous pointez, sans limite, même à travers les murs. Maj + molette déplace sur le côté (cliquez d'abord dans la vue).",
     "helpDouble": "Double-cliquez sur un point pour tourner autour.",
     "explore": "Explorer",

@@ -50,6 +50,8 @@ const length = (a: Vec): number => Math.hypot(a.x, a.y, a.z)
 const GLIDE_MS = 800
 /** Only the end of a drag says how fast the hand was going. */
 const FLICK_MS = 100
+/** On a slow device two moves are further apart than that, and still a push. */
+const SLOW_FLICK_MS = 250
 /** A hand that has been still this long lets go of a map at rest. */
 const STILL_MS = 80
 /** Slower than this, in pixels a second, is putting the map down, not a push. */
@@ -67,7 +69,9 @@ export interface DragSample { t: number; x: number; y: number; eye: Vec }
 export function flickVelocity(samples: readonly DragSample[], t: number, max: number): Vec | null {
   const last = samples[samples.length - 1]
   if (!last || t - last.t > STILL_MS) return null
-  const first = samples.find((s) => last.t - s.t <= FLICK_MS)!
+  let first = samples.find((s) => last.t - s.t <= FLICK_MS)!
+  const previous = samples[samples.length - 2]
+  if (first === last && previous && last.t - previous.t <= SLOW_FLICK_MS) first = previous
   const dt = (last.t - first.t) / 1000
   // Two events in one millisecond are not a speed.
   if (dt < 0.015 || Math.hypot(last.x - first.x, last.y - first.y) / dt < PUSH_PX) return null
@@ -173,6 +177,81 @@ export function eyeForGrab(grab: Grab, eye: Vec, ray: Vec, view: Vec): Vec {
   return { x: eye.x - f.z * side + f.x * forward, y: eye.y, z: eye.z + f.x * side + f.z * forward }
 }
 
+// ── Two fingers ─────────────────────────────────────────────────────────────
+
+type Px = { x: number; y: number }
+
+/** Two fingers as one hand: its middle, how far apart they are and which way they lie. */
+export interface Fingers { x: number; y: number; spread: number; angle: number }
+
+export const fingersAt = (a: Px, b: Px): Fingers => ({
+  x: (a.x + b.x) / 2,
+  y: (a.y + b.y) / 2,
+  spread: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
+  angle: Math.atan2(b.y - a.y, b.x - a.x),
+})
+
+/** An angle from -PI to PI: the short way round. */
+export const wrapAngle = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a))
+
+/** Travel that tells a tilt from a pinch. */
+const DECIDE_PX = 8
+/** One finger that has gone this far alone, with the other still, is a pinch. */
+const ALONE_PX = 24
+/** Fingers never spread along a perfect line: this much of a twist, along its arc, is not one. */
+const TWIST_PX = 8
+/** A pivot nearer than this is the ground in front of someone standing on it. */
+export const AT_YOUR_FEET_M = 15
+/** Radians of tilt per pixel: a third of a phone goes from above to the horizon. */
+const TILT_PER_PX = 0.006
+/** From nearer than this a pinch goes on through a roof or a wall, like the wheel. */
+const THROUGH_M = 5
+
+/**
+ * What two fingers are doing, from how far each has gone since both were down:
+ * up or down side by side tilts, anything else is a pinch. Null: too soon to say.
+ */
+export function twoFingerMode(a: Px, b: Px): 'tilt' | 'pinch' | null {
+  const da = Math.hypot(a.x, a.y)
+  const db = Math.hypot(b.x, b.y)
+  if (Math.max(da, db) < DECIDE_PX) return null
+  if (Math.min(da, db) < DECIDE_PX / 2) return Math.max(da, db) < ALONE_PX ? null : 'pinch'
+  const upright = (d: Px): boolean => Math.abs(d.y) > Math.abs(d.x) * 1.7
+  const together = Math.min(da, db) > Math.max(da, db) * 0.4
+  return upright(a) && upright(b) && a.y * b.y > 0 && together ? 'tilt' : 'pinch'
+}
+
+/** `v` turned around the vertical by `angle`, the way the azimuth grows. */
+export function turned(v: Vec, angle: number): Vec {
+  const c = Math.cos(angle)
+  const s = Math.sin(angle)
+  return { x: v.x * c + v.z * s, y: v.y, z: v.z * c - v.x * s }
+}
+
+/** Unit vector from a pivot to a camera at these angles, as camera-controls has them. */
+export const outwards = (azimuth: number, polar: number): Vec => ({
+  x: Math.sin(polar) * Math.sin(azimuth), y: Math.cos(polar), z: Math.sin(polar) * Math.cos(azimuth),
+})
+
+/**
+ * Where the camera stands so that `point` is under the middle of two fingers that
+ * are now `scale` times as far apart as when it stood at `eye`. The ground is
+ * approached by height, so that moving both fingers slides it level; `floor` is
+ * the lowest it may stand, and from there it goes on along the street.
+ */
+export function eyeForPinch(kind: 'ground' | 'facade', point: Vec, eye: Vec, ray: Vec, scale: number, floor: number): Vec {
+  if (kind === 'ground') {
+    const wanted = (eye.y - point.y) / scale
+    const h = Math.max(floor - point.y, wanted)
+    const at = onPlane({ x: 0, y: h, z: 0 }, ray, 0, grazingAt(h))
+    const k = Math.min(1, wanted / h)
+    return { x: point.x - at.x * k, y: point.y + h, z: point.z - at.z * k }
+  }
+  const from = length(sub(point, eye))
+  const left = from - (1 - 1 / scale) * Math.max(from, THROUGH_M)
+  return { x: point.x - ray.x * left, y: point.y - ray.y * left, z: point.z - ray.z * left }
+}
+
 /**
  * No further than `max` from `centre`, along the ground: past that a move slides
  * round the edge. Whoever is already outside may stay there, but not go on.
@@ -265,6 +344,8 @@ export interface MapDragHost {
   /** Tell the rest of the viewer the camera moves, when no pointer says so. */
   moving(): void
   reducedMotion(): boolean
+  /** Straight from above, and as near to the horizon as an orbit may look. */
+  polarLimits(): { min: number; max: number }
   requestFrame(cb: (now: number) => void): number
   cancelFrame(id: number): void
 }
@@ -288,6 +369,9 @@ export interface MapDrag {
   move(clientX: number, clientY: number, at?: number): void
   /** With `at`, the hand let go then and the map may coast; without, it was cut short. */
   release(at?: number): void
+  /** Two fingers are down: pinch, twist and slide, or tilt. */
+  pinch(a: Px, b: Px): void
+  pinchMove(a: Px, b: Px): void
   /**
    * A double-click: fly half of the way to what is there, looking the same way,
    * so that it stays under the cursor. On a model nothing moves and the answer
@@ -313,6 +397,8 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   let samples: DragSample[] = []
   /** The frame asked for by a camera that moves by itself. */
   let frame = 0
+  /** Two fingers, from where they came down. `go` moves the camera, once it is clear what they do. */
+  let pair: { a: Px; b: Px; now: [Px, Px]; go: ((f: Fingers) => void) | null } | null = null
   /** Counts what the hand does, so that a late answer does not move the camera. */
   let inputs = 0
 
@@ -423,6 +509,120 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     frame = host.requestFrame(step)
   }
 
+  /** The camera as the controls have it, and the angles it looks from. */
+  function stance(): { eye: Vec; view: Vec; distance: number; azimuth: number; polar: number } {
+    const { view, distance } = look()
+    return { eye: host.heldAt(), view, distance, azimuth: Math.atan2(-view.x, -view.z), polar: Math.acos(Math.max(-1, Math.min(1, -view.y))) }
+  }
+
+  /** Look at `pivot` from these angles, no lower than the ground allows. */
+  function standAround(pivot: Vec, radius: number, azimuth: number, polar: number): { eye: Vec; view: Vec; distance: number } {
+    const { min, max } = host.polarLimits()
+    const wanted = Math.min(max, Math.max(min, polar))
+    const clear = Math.max(min, clearPolar(pivot, radius, azimuth, wanted, host.groundAt) ?? wanted)
+    // Down in the street there is no lower to go: the eyes are raised instead.
+    const back = outwards(azimuth, radius < AT_YOUR_FEET_M ? wanted : clear)
+    return { eye: ahead(pivot, outwards(azimuth, clear), radius), view: { x: -back.x, y: -back.y, z: -back.z }, distance: radius }
+  }
+
+  /** How far ahead the middle of the view meets something, as far as a turn may reach. */
+  function middleDistance(eye: Vec, view: Vec, distance: number): number {
+    if (host.keepsPivot(eye, eye)) return distance
+    const at = host.middle()
+    const ground = host.ground(at.x, at.y)
+    const model = host.model(eye, view)
+    let seen = ground && dot(sub(ground.point, eye), view)
+    if (model && model.entry < (seen ?? Infinity)) seen = model.middle
+    return turnDistance(seen !== null && seen > 0 ? seen : null, heightAt(eye))
+  }
+
+  /** Two fingers up or down: tilt around the middle of the view. */
+  function startTilt(from: Fingers): (f: Fingers) => void {
+    const s = stance()
+    const radius = middleDistance(s.eye, s.view, s.distance)
+    const pivot = ahead(s.eye, s.view, radius)
+    return (f) => {
+      const to = standAround(pivot, radius, s.azimuth, s.polar + (from.y - f.y) * TILT_PER_PX)
+      place(to.eye, to.view, to.distance, true)
+    }
+  }
+
+  /** Two fingers any other way: what was between them stays there. */
+  function startPinch(from: Fingers, seen: TravelHit | null): (f: Fingers) => void {
+    const s = stance()
+    const height = heightAt(s.eye)
+    const aboveGround = s.eye.y >= (host.groundAt(s.eye.x, s.eye.z) ?? s.eye.y)
+    const ray = host.rayDirection(from.x, from.y)
+    const raised = raisedAt(seen)
+    let grab = grabAt(s.eye, ray, seen, height, raised)
+    // A roof just below is gone through, not landed on.
+    if (seen && grab.kind === 'ground' && raised > RAISED_M && s.eye.y - seen.point.y < THROUGH_M) grab = { kind: 'facade', point: seen.point }
+    const kind = grab.kind === 'ground' ? 'ground' : 'facade'
+    const point = grab.kind === 'slide' ? ahead(s.eye, ray, grab.depth) : grab.point
+    const leash = host.leash()
+    let twist = 0
+    let twisting = false
+    let angle = from.angle
+    return (f) => {
+      twist += wrapAngle(f.angle - angle)
+      angle = f.angle
+      if (!twisting && Math.abs(twist) * f.spread / 2 > TWIST_PX) { twisting = true; twist = 0 }
+      const turn = twisting ? twist : 0
+      // The picture may be a frame behind: turn its ray to where the view will be.
+      const drawn = stance()
+      const now = turned(host.rayDirection(f.x, f.y), s.azimuth + turn - drawn.azimuth)
+      const here = host.heldAt()
+      const floor = (host.groundAt(here.x, here.z) ?? -Infinity) + FLOOR_M
+      const eye = eyeForPinch(kind, point, s.eye, now, f.spread / from.spread, aboveGround ? floor : -Infinity)
+      // The sky has nothing to climb to.
+      if (grab.kind === 'slide') eye.y = s.eye.y
+      if (leash) eye.y = Math.min(eye.y, Math.max(s.eye.y, leash.centre.y + leash.max))
+      const view = turned(s.view, turn)
+      place(eye, view, Math.max(LOOK_AROUND_M * 2, dot(sub(point, eye), view)), aboveGround)
+    }
+  }
+
+  function pinch(a: Px, b: Px): void {
+    stop()
+    release()
+    if (!host.active()) return
+    hit = undefined
+    pair = { a, b, now: [a, b], go: null }
+    const mine = press
+    const f = fingersAt(a, b)
+    const settle = (h: TravelHit | null): void => {
+      if (mine !== press || hit !== undefined) return
+      hit = h
+      if (pair) pinchMove(...pair.now)
+    }
+    const guess = (): void => settle(host.ground(f.x, f.y))
+    timer = setTimeout(guess, PICK_WAIT_MS)
+    host.pick(f.x, f.y).then(settle, guess)
+  }
+
+  function pinchMove(a: Px, b: Px): void {
+    if (!pair) return
+    pair.now = [a, b]
+    const f = fingersAt(a, b)
+    if (!pair.go) {
+      const mode = twoFingerMode({ x: a.x - pair.a.x, y: a.y - pair.a.y }, { x: b.x - pair.b.x, y: b.y - pair.b.y })
+      if (!mode || hit === undefined) return
+      // Off from where the fingers are now, so that deciding is not a jump.
+      if (mode === 'tilt') pair.go = startTilt(f)
+      else pair.go = startPinch(f, hit && { ...hit, point: beside(hit, f) })
+    }
+    pair.go(f)
+  }
+
+  /** What was hit between the fingers, moved to where they have gone meanwhile. */
+  function beside(h: TravelHit, f: Fingers): Vec {
+    const eye = host.heldAt()
+    const { view } = look()
+    const ray = host.rayDirection(f.x, f.y)
+    if (!h.model && raisedAt(h) < RAISED_M) return rayToGround(eye, ray, 30_000, host.groundAt) ?? h.point
+    return ahead(eye, ray, dot(sub(h.point, eye), view) / Math.max(0.05, dot(ray, view)))
+  }
+
   async function fly(x: number, y: number): Promise<TravelHit | null> {
     stop()
     const mine = inputs
@@ -496,6 +696,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   function release(at?: number): void {
     if (at !== undefined) coast(at)
     samples = []
+    pair = null
     kind = null
     handOver = undefined
     held = null
@@ -535,11 +736,13 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       last = { x, y }
       begin(from)
       if (held && !waiting) {
-        samples = samples.filter((s) => at - s.t <= FLICK_MS)
+        samples = samples.filter((s) => at - s.t <= SLOW_FLICK_MS)
         samples.push({ t: at, x, y, eye: host.heldAt() })
       }
     },
     release,
+    pinch,
+    pinchMove,
     fly,
     stop,
   }

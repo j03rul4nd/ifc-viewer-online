@@ -1,13 +1,14 @@
 // Moves the map makes by itself, in the real viewer: coasting after a drag and
-// the double-click flight. Real input events; after each one the camera must stand still and drawing go back to
+// the double-click flight; and moves with fingers (Chrome's own touch events, not a
+// phone). Real input events; after each one the camera must stand still and drawing go back to
 // what it was at rest.
-//   VITE_FEATURE_GIS=true npx vite --port 5394 &  node scripts/e2e/map-moves.mjs <outDir> [baseUrl] [glide,fly]
+//   VITE_FEATURE_GIS=true npx vite --port 5394 &  node scripts/e2e/map-moves.mjs <outDir> [baseUrl] [glide,fly,touch]
 // Needs the DEV build: it reads the camera through window.__measure.
 import { chromium } from 'playwright-core'
 
 const OUT = process.argv[2] ?? '.'
 const BASE = process.argv[3] ?? 'http://localhost:5394'
-const want = (part) => (process.argv[4] ?? 'glide,fly').split(',').includes(part)
+const want = (part) => (process.argv[4] ?? 'glide,fly,touch').split(',').includes(part)
 const MODEL = `${BASE}/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc`
 const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: true,
@@ -43,7 +44,8 @@ try {
     w.__measure.controls().addEventListener('control', () => { w.__moves++ })
     const tick = () => {
       const c = w.__measure.camera().position
-      w.__low = Math.min(w.__low, c.y - (w.__measure.travelGroundAt(c.x, c.z) ?? -Infinity))
+      const h = c.y - (w.__measure.travelGroundAt(c.x, c.z) ?? -Infinity)
+      if (h < w.__low) { w.__low = h; w.__lowAt = [w.__part, c.x, c.y, c.z] }
       w.__trail.push([performance.now(), c.x, c.y, c.z])
       if (w.__trail.length > 2000) w.__trail.shift()
       w.__ticks++
@@ -96,6 +98,7 @@ try {
     const r = await idle()
     check(`${name}: at rest afterwards`, r.moved === 0 && r.moves === 0 && r.wakes <= idleWakes + 3, JSON.stringify(r))
   }
+  const part = (name) => page.evaluate((n) => { window.__part = n }, name)
   const mark = () => page.evaluate(() => { window.__trail.length = 0; return performance.now() })
   /** How long after `t` the camera kept moving, the way it went and the biggest frame. */
   const trail = (t) => page.evaluate((t) => {
@@ -132,7 +135,7 @@ try {
       for (let i = 0; i < 4; i++) {
         await stand(-150, -900, h, tilt, Math.PI)
         t = await flick(at(0.6, 0.65), at(0.35, 0.72))
-        if (await page.evaluate(() => window.__late) < 55) break
+        if (await page.evaluate(() => window.__late) < 75) break
         console.log('     ', name, 'the page stalled before the release; again')
       }
       await sleep(1500)
@@ -215,7 +218,101 @@ try {
     check('on the model it does not fly', gap(a.at, b.at) < 0.5, `moved ${gap(a.at, b.at).toFixed(2)} m, turned ${(b.az - a.az).toFixed(2)}`)
   }
 
+  if (want('touch')) {
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 3 })
+    const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) })
+    /** Fingers from `a` to `b` (lists of points), let go with or without a pause. */
+    const swipe = async (a, b, still = 300, steps = 16) => {
+      await send('touchStart', a.slice(0, 1))
+      if (a.length > 1) await send('touchStart', a)
+      for (let i = 1; i <= steps; i++) { await send('touchMove', a.map((p, k) => p.map((v, j) => v + ((b[k][j] - v) * i) / steps))); await sleep(12) }
+      if (still) { await sleep(still); await drawn() }
+    }
+    const lift = () => send('touchEnd', [])
+    const away = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1])
+    for (const [name, h, tilt] of [['high', 1500, 0.9], ['middle', 120, 0.6], ['street', 1.7, 0.2]]) {
+      await stand(-150, -900, h, tilt, Math.PI)
+      const from = at(0.6, 0.7), to = at(0.3, 0.75)
+      const held = await pick(from)
+      await swipe([from], [to])
+      const px = away(await project(held.p), to)
+      await lift()
+      check(`${name}: one finger holds the map`, px < 3, `${px.toFixed(1)} px`)
+      await rests(`${name}, one finger`)
+      // Apart, and turned by 40 degrees.
+      await stand(-150, -900, h, tilt, Math.PI)
+      await part(`${name}, two fingers`)
+      const m = at(0.35, 0.6)
+      const ring = (r, deg) => [0, 180].map((o) => [m[0] + r * Math.cos(((deg + o) * Math.PI) / 180), m[1] + r * Math.sin(((deg + o) * Math.PI) / 180)])
+      const mid = await pick(m)
+      let a = await pose()
+      await swipe(ring(60, 0), ring(150, 40))
+      let b = await pose()
+      let off = away(await project(mid.p), m)
+      await page.screenshot({ path: `${OUT}/pinch-${name}.png` })
+      await lift()
+      const spin = Math.atan2(Math.sin(b.az - a.az), Math.cos(b.az - a.az))
+      check(`${name}: two fingers come closer and turn together`, gap(b.at, mid.p) < gap(a.at, mid.p) * 0.62 && spin > 0.4 && spin < 0.75 && (off < 25 || h < 5), `${gap(a.at, mid.p).toFixed(1)} -> ${gap(b.at, mid.p).toFixed(1)} m, turned ${((spin * 180) / Math.PI).toFixed(0)} deg, middle ${off.toFixed(1)} px off, height ${a.h.toFixed(1)} -> ${b.h.toFixed(1)}`)
+      await rests(`${name}, two fingers`)
+      a = await pose()
+      await swipe(ring(150, 0), ring(60, 0)); await lift()
+      b = await pose()
+      check(`${name}: and back out`, b.h > a.h * 1.5 || gap(b.at, a.at) > 1, `height ${a.h.toFixed(1)} -> ${b.h.toFixed(1)}`)
+      await part(`${name}, tilt`)
+      // Side by side, up and then down.
+      await stand(-150, -900, h, tilt, Math.PI)
+      a = await pose()
+      const side = (y) => [[m[0] - 60, y], [m[0] + 60, y]]
+      await swipe(side(m[1]), side(m[1] - 90)); await lift()
+      b = await pose()
+      await swipe(side(m[1] - 90), side(m[1] + 60)); await lift()
+      const c = await pose()
+      check(`${name}: two fingers up and down tilt`, (b.polar > a.polar + 0.2 || b.polar > 1.5) && c.polar < b.polar - 0.4 && Math.abs(Math.sin(c.az - a.az)) < 0.02, `${a.polar.toFixed(2)} -> ${b.polar.toFixed(2)} -> ${c.polar.toFixed(2)}, height ${b.h.toFixed(1)}`)
+    }
+    await part('one finger')
+    let t
+    for (let i = 0; i < 4; i++) {
+      await stand(-150, -900, 120, 0.6, Math.PI)
+      await swipe([at(0.6, 0.65)], [at(0.35, 0.72)], 0); await lift()
+      t = await mark()
+      const late = await page.evaluate(() => window.__late)
+      if (late < 75) break
+      console.log('      released', late.toFixed(0), 'ms after the last move; again')
+    }
+    await sleep(1400)
+    check('a finger that lets go moving leaves it coasting', (await trail(t)).way > 2, JSON.stringify(await trail(t)))
+    // A double tap.
+    await stand(-150, -900, 120, 0.6, Math.PI)
+    const spotH = (await pose()).h
+    for (let i = 0; i < 2; i++) { await send('touchStart', [at(0.62, 0.7)]); await sleep(40); await lift(); await sleep(60) }
+    await sleep(1500)
+    console.log('      a double tap: height', spotH.toFixed(0), '->', (await pose()).h.toFixed(0))
+    await part('the model')
+    // Held still: the menu, on the model as with the right button.
+    await page.evaluate(() => { window.__menus = 0; window.addEventListener('contextmenu', () => { window.__menus++ }) })
+    await page.evaluate(() => window.__measure.frame()); await sleep(1200)
+    let spot = null
+    for (const fx of [0.5, 0.45, 0.55, 0.4, 0.6]) for (const fy of [0.5, 0.4, 0.6]) if (!spot && (await pick(at(fx, fy)))?.model) spot = at(fx, fy)
+    let a = await pose()
+    await swipe([spot], [[spot[0] - 120, spot[1]]]); await lift()
+    await sleep(600)
+    let b = await pose()
+    check('one finger on the model orbits it', Math.abs(b.az - a.az) > 0.2, (b.az - a.az).toFixed(2))
+    await page.evaluate(() => window.__measure.frame()); await sleep(1200)
+    a = await pose()
+    await send('touchStart', [spot]); await sleep(800)
+    const menus = await page.evaluate(() => window.__menus)
+    await page.screenshot({ path: `${OUT}/long-press.png` })
+    await lift()
+    check('a long press opens the menu and moves nothing', menus === 1 && gap((await pose()).at, a.at) < 0.01, `${menus} menu`)
+    await page.keyboard.press('Escape')
+    const own = await page.evaluate(() => { const c = window.__measure.controls(); const A = c.constructor.ACTION; return c.touches.one === A.TOUCH_ROTATE && c.touches.two !== A.NONE })
+    check('the fingers are handed back', own)
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+  }
+
   const low = await page.evaluate(() => window.__low)
-  check('never under the ground', low > 1.55, `lowest ${low.toFixed(2)} m`)
+  check('never under the ground', low > 1.55, `lowest ${low.toFixed(2)} m, at ${await page.evaluate(() => JSON.stringify(window.__lowAt))}`)
 } finally { await browser.close() }
 process.exit(failed ? 1 : 0)

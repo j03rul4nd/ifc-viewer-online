@@ -11,7 +11,7 @@ import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
 import { createTraveller, rayToGround, type Vec } from './camera-travel'
-import { clearPolar, createMapDrag, FLOOR_M, tether } from './camera-map'
+import { AT_YOUR_FEET_M, clearPolar, createMapDrag, FLOOR_M, tether } from './camera-map'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { fewerPixelsCanHelp, FrameGate, GestureScale, ResolutionGovernor } from './perf/render-governor'
@@ -2178,6 +2178,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       setPose: (p, t) => { void ctrls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false) },
       moving: () => { ctrls.dispatchEvent({ type: 'control' }) },
       reducedMotion,
+      // Never quite from above: there a view has no heading to keep.
+      polarLimits: () => ({ min: Math.max(0.01, ctrls.minPolarAngle), max: ctrls.maxPolarAngle }),
       requestFrame: (cb) => requestAnimationFrame(cb),
       cancelFrame: (id) => cancelAnimationFrame(id),
     })
@@ -2188,8 +2190,6 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // drawn: drags, keys, inertia and flights over a hill. Only the inside of a
   // model may be under the ground, and not by dragging the camera down into it.
   let underground = false
-  /** A pivot nearer than this is the ground in front of someone standing on it. */
-  const AT_YOUR_FEET_M = 15
   const keepAboveGround = (): void => {
     const cam = world.camera.three
     if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera !== true) return

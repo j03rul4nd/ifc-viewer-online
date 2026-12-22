@@ -31,6 +31,8 @@ export interface NavigableControls<A> {
   restThreshold: number
   infinityDolly: boolean
   mouseButtons: { left: A; middle: A; right: A }
+  /** What one, two and three fingers do. */
+  touches?: { one: unknown; two: unknown; three: unknown }
   /** Off while a gizmo, a grip or a touch aim owns the pointer. */
   enabled?: boolean
 }
@@ -199,8 +201,8 @@ export function bindNavigation<A>(
   // permanently panning on left-drag with no way back.
   let restore: A | null = null
 
-  /** Fingers on the canvas. */
-  const touches = new Set<number>()
+  /** Fingers on the canvas, and where they are. */
+  const touches = new Map<number, Readonly<{ x: number; y: number }>>()
 
   // On the map a pan takes hold of the ground itself. camera-controls still
   // sees the press (the render governor lives off its events), with an action
@@ -215,8 +217,55 @@ export function bindNavigation<A>(
     muted = null
     mapDrag?.release(at)
   }
-  const onDragUp = (event: Event): void => endDrag(event.timeStamp)
-  const onDragCancel = (): void => endDrag()
+  // Over the map the fingers are ours, as the buttons are: one holds the map, two
+  // pinch, twist and tilt. camera-controls gets them back once all are up.
+  let fingerActions: { one: unknown; two: unknown; three: unknown } | null = null
+  const muteFingers = (): void => {
+    if (fingerActions || !controls.touches || noneAction === undefined) return
+    fingerActions = { ...controls.touches }
+    Object.assign(controls.touches, { one: noneAction, two: noneAction, three: noneAction })
+  }
+  const freeFingers = (): void => {
+    if (fingerActions && controls.touches) Object.assign(controls.touches, fingerActions)
+    fingerActions = null
+  }
+  let pinching = false
+  /** A finger more or less over the map. False: it is not ours. */
+  const fingersChanged = (e: PointerEvent): boolean => {
+    if (!mapDrag || !controls.touches || (!fingerActions && !mapDrag.free())) return false
+    const down = [...touches]
+    // Two that become one: it goes on holding whatever it is on.
+    const after = pinching
+    endDrag()
+    pinching = false
+    if (down.length === 1) {
+      const [[id, p]] = down
+      pressed = 'left'
+      pressedId = id
+      const orbit = (): void => { if (fingerActions) Object.assign(controls.touches!, { one: fingerActions.one }) }
+      if (mapDrag.press(after ? 'pan' : 'grab', p.x, p.y, orbit)) muteFingers()
+    } else {
+      muteFingers()
+      if (controls.touches) controls.touches.one = noneAction
+      pinching = down.length === 2
+      if (pinching) mapDrag.pinch(down[0][1], down[1][1])
+    }
+    return e.pointerType === 'touch'
+  }
+  const onDragUp = (event: Event): void => {
+    const e = event as PointerEvent
+    if (e.pointerType !== 'touch') { endDrag(e.timeStamp); return }
+    if (!touches.delete(e.pointerId)) return
+    if (touches.size > 0 && fingerActions) fingersChanged(e)
+    else if (touches.size === 0 || e.pointerId === pressedId) endDrag(pinching ? undefined : e.timeStamp)
+    if (touches.size === 0) { pinching = false; freeFingers() }
+  }
+  const onDragCancel = (event: Event): void => {
+    touches.delete((event as PointerEvent).pointerId)
+    endDrag()
+    pinching = false
+    if (touches.size === 0) freeFingers()
+  }
   /** A press anywhere, a wheel or a key: the hand takes the camera back. */
   const stopMoving = (): void => mapDrag?.stop()
   const startDrag = (event: Event): void => {
@@ -224,9 +273,10 @@ export function bindNavigation<A>(
     endDrag()
     if (!mapDrag || controls.enabled === false || e.button === undefined) return
     if (e.shiftKey) engage()
-    // A second finger makes it a pinch, and moving the pivot under a pinch
-    // throws the camera sideways. Nothing until every finger has been up.
-    if (e.pointerType === 'touch' && [...touches].some((id) => id !== e.pointerId)) return
+    if (e.pointerType === 'touch' && fingersChanged(e)) return
+    // Without the map, a second finger is camera-controls' pinch, and moving the
+    // pivot under it throws the camera sideways. Nothing until all have been up.
+    if (e.pointerType === 'touch' && [...touches.keys()].some((id) => id !== e.pointerId)) return
     const button = e.pointerType === 'touch' ? 'left' : (['left', 'middle', 'right'] as const)[e.button]
     if (!button) return
     const action = controls.mouseButtons[button]
@@ -249,6 +299,14 @@ export function bindNavigation<A>(
   }
   const onDragMove = (event: Event): void => {
     const e = event as PointerEvent
+    const finger = touches.has(e.pointerId)
+    if (finger) touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (finger && pinching) {
+      if (controls.enabled === false) { endDrag(); pinching = false; return }
+      const [a, b] = [...touches.values()]
+      mapDrag?.pinchMove(a, b)
+      return
+    }
     // Another finger may be moving over a panel.
     if (!pressed || e.pointerId !== pressedId) return
     // A release over another window is never seen, and a gizmo pressed under
@@ -281,7 +339,7 @@ export function bindNavigation<A>(
 
   // A window that loses focus mid-drag never sees the keyup — alt-tab away
   // while panning and the left button would stay stuck on pan forever.
-  const onBlur = (): void => { release(); endDrag() }
+  const onBlur = (): void => { release(); endDrag(); pinching = false; freeFingers() }
 
   // camera-controls uses a multiplicative dolly. That is ideal across scans of
   // wildly different scale, but a low constant speed makes backing out from a
@@ -345,6 +403,12 @@ export function bindNavigation<A>(
   // A pinch gesture does not emit wheel events on every platform. Do not let a
   // previous accelerated wheel-out speed leak into the next touch gesture.
   const onPointerDown = (event: Event): void => {
+    const e = event as PointerEvent
+    if (e.pointerType === 'touch') {
+      // The first finger down is alone: one whose release was never seen is not there.
+      if (e.isPrimary) touches.clear()
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    }
     startDrag(event)
     controls.dollySpeed = dollySpeed
     // A pinch may dolly in; leave the inward behaviour armed for it.
@@ -429,7 +493,6 @@ export function bindNavigation<A>(
   const onTouchDown = (event: Event): void => {
     const e = event as PointerEvent
     if (e.pointerType !== 'touch') return
-    touches.add(e.pointerId)
     cancelPress()
     if (touches.size !== 1) return
     const target = e.target
@@ -457,7 +520,6 @@ export function bindNavigation<A>(
   }
   const onTouchEnd = (event: Event): void => {
     const e = event as PointerEvent
-    touches.delete(e.pointerId)
     if (press && e.pointerId === press.id) cancelPress()
   }
 
@@ -492,6 +554,7 @@ export function bindNavigation<A>(
     keyTarget.removeEventListener('pointercancel', onDragCancel, true)
     keyTarget.removeEventListener('pointerdown', stopMoving, true)
     endDrag()
+    freeFingers()
     stopMoving()
     keyTarget.removeEventListener('pointerdown', onRightDown)
     keyTarget.removeEventListener('pointermove', onRightMove)

@@ -142,6 +142,7 @@ function NavDock({ viewerApiRef, onHome }: { viewerApiRef: React.MutableRefObjec
   const [help, setHelp] = useState(false)
   // Over the map the buttons do other things (lib/camera-map).
   const onMap = useGeoStore((s) => s.mapMode === 'on')
+  const fingers = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
   const dockRef = useRef<HTMLDivElement>(null)
   const closeHelp = React.useCallback(() => setHelp(false), [])
   useDismiss(dockRef, help, closeHelp)
@@ -201,10 +202,14 @@ function NavDock({ viewerApiRef, onHome }: { viewerApiRef: React.MutableRefObjec
           <div className="text-[12px] font-semibold mb-1.5">{t('explorer.helpTitle')}</div>
           <ul className="flex flex-col gap-1 text-[var(--text-dim)]">
             <li>{t('explorer.helpClick')}</li>
-            <li>{t(onMap ? 'explorer.helpMapDrag' : 'explorer.helpDrag')}</li>
-            <li>{t(onMap ? 'explorer.helpMapTurn' : 'explorer.helpPan')}</li>
-            <li>{t('explorer.helpWheel')}</li>
-            <li>{t('explorer.helpDouble')}</li>
+            {onMap && fingers ? <li>{t('explorer.helpMapTouch')}</li> : (
+              <>
+                <li>{t(onMap ? 'explorer.helpMapDrag' : 'explorer.helpDrag')}</li>
+                <li>{t(onMap ? 'explorer.helpMapTurn' : 'explorer.helpPan')}</li>
+                <li>{t('explorer.helpWheel')}</li>
+              </>
+            )}
+            <li>{t(onMap ? 'explorer.helpMapDouble' : 'explorer.helpDouble')}</li>
           </ul>
         </div>
       )}

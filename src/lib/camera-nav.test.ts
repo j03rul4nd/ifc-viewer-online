@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clearPolar, createMapDrag, eyeForGrab, flickVelocity, glideReach, grabAt, groundReach, orbitDistance, tether, turnDistance, type MapDrag } from './camera-map'
+import { clearPolar, createMapDrag, eyeForGrab, eyeForPinch, fingersAt, flickVelocity, glideReach, grabAt, groundReach, orbitDistance, tether, turnDistance, turned, twoFingerMode, wrapAngle, type MapDrag } from './camera-map'
 import { rayToGround } from './camera-travel'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
@@ -62,6 +62,8 @@ describe('dragging on the map', () => {
       release: () => undefined,
       stop: () => undefined,
       fly: async () => null,
+      pinch: () => undefined,
+      pinchMove: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: NONE, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -115,6 +117,8 @@ describe('buttons over the map', () => {
       release: () => undefined,
       stop: () => undefined,
       fly: async () => null,
+      pinch: () => undefined,
+      pinchMove: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
     const press = (patch: Record<string, unknown>) => {
@@ -162,6 +166,120 @@ describe('buttons over the map', () => {
   })
 })
 
+describe('fingers over the map', () => {
+  const finger = (id: number, x = 0, y = 0, patch: Record<string, unknown> = {}) =>
+    ({ button: 0, buttons: 1, pointerType: 'touch', pointerId: id, clientX: x, clientY: y, isPrimary: id === 1, ...patch })
+  function hands(free = true) {
+    const log: string[] = []
+    let orbit: (() => void) | undefined
+    const controls = { ...makeControls(), touches: { one: 11 as unknown, two: 12 as unknown, three: 13 as unknown } }
+    const target = makeTarget()
+    const mapDrag: MapDrag = {
+      free: () => free,
+      press: (kind, _x, _y, o) => { log.push(kind); orbit = o; return kind !== 'orbit' },
+      move: () => { log.push('move') },
+      release: (at) => { if (at !== undefined) log.push('let go') },
+      stop: () => undefined,
+      fly: async () => null,
+      pinch: (a, b) => { log.push(`pinch ${a.x} ${b.x}`) },
+      pinchMove: (a, b) => { log.push(`to ${a.x} ${b.x}`) },
+    }
+    const teardown = bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
+    return { log, controls, target, teardown, orbit: () => orbit?.() }
+  }
+  const OWN = { one: 11, two: 12, three: 13 }
+
+  it('one grabs, two pinch, and the one that is left goes on holding', () => {
+    const { log, controls, target } = hands()
+    target.fire('pointerdown', undefined, finger(1, 10))
+    expect(controls.touches).toEqual({ one: 0, two: 0, three: 0 })
+    target.fire('pointermove', undefined, finger(1, 12))
+    target.fire('pointerdown', undefined, finger(2, 50))
+    target.fire('pointermove', undefined, finger(2, 60))
+    target.fire('pointerup', undefined, finger(1, 12))
+    target.fire('pointermove', undefined, finger(2, 70))
+    target.fire('pointerup', undefined, finger(2, 70, 0, { timeStamp: 5 }))
+    expect(log).toEqual(['grab', 'move', 'pinch 12 50', 'to 12 60', 'pan', 'move', 'let go'])
+    expect(controls.touches).toEqual(OWN)
+  })
+
+  it('a finger on the model orbits it, until a second one comes', () => {
+    const { controls, target, orbit } = hands()
+    target.fire('pointerdown', undefined, finger(1))
+    orbit()
+    expect(controls.touches.one).toBe(11)
+    target.fire('pointerdown', undefined, finger(2))
+    expect(controls.touches.one).toBe(0)
+    target.fire('pointerup', undefined, finger(2))
+    target.fire('pointerup', undefined, finger(1))
+    expect(controls.touches).toEqual(OWN)
+  })
+
+  it('a third finger holds everything still', () => {
+    const { log, target } = hands()
+    for (const id of [1, 2, 3]) target.fire('pointerdown', undefined, finger(id, id))
+    target.fire('pointermove', undefined, finger(3, 40))
+    expect(log).toEqual(['grab', 'pinch 1 2'])
+  })
+
+  it('with a tool in hand the fingers keep their jobs', () => {
+    const { log, controls, target } = hands(false)
+    target.fire('pointerdown', undefined, finger(1))
+    target.fire('pointerdown', undefined, finger(2))
+    expect(log).toEqual(['orbit'])
+    expect(controls.touches).toEqual(OWN)
+  })
+
+  it('gives the fingers back when the gesture is cut short', () => {
+    for (const cut of ['blur', 'pointercancel', 'teardown']) {
+      const { controls, target, teardown } = hands()
+      target.fire('pointerdown', undefined, finger(1))
+      if (cut === 'teardown') teardown()
+      else target.fire(cut, undefined, finger(1))
+      expect(controls.touches, cut).toEqual(OWN)
+    }
+  })
+
+  it('tells a tilt from a pinch', () => {
+    expect(twoFingerMode({ x: 0, y: 3 }, { x: 0, y: 2 })).toBeNull()
+    expect(twoFingerMode({ x: 1, y: -12 }, { x: -1, y: -10 })).toBe('tilt')
+    expect(twoFingerMode({ x: 0, y: -12 }, { x: 0, y: 12 })).toBe('pinch')
+    expect(twoFingerMode({ x: 12, y: 0 }, { x: 11, y: 1 })).toBe('pinch')
+    // The other finger may not have reported yet.
+    expect(twoFingerMode({ x: 0, y: 12 }, { x: 0, y: 0 })).toBeNull()
+    expect(twoFingerMode({ x: 0, y: 30 }, { x: 0, y: 0 })).toBe('pinch')
+  })
+
+  const unit = (x: number, y: number, z: number) => { const l = Math.hypot(x, y, z); return { x: x / l, y: y / l, z: z / l } }
+
+  it('a pinch keeps the ground between the fingers there, twice as near', () => {
+    const point = { x: 100, y: 0, z: 0 }
+    const eye = { x: 0, y: 100, z: 0 }
+    expect(eyeForPinch('ground', point, eye, unit(1, -1, 0), 1, 1.6)).toEqual({ x: expect.closeTo(0), y: expect.closeTo(100), z: expect.closeTo(0) })
+    const ray = unit(1, -0.8, 0.2)
+    const near = eyeForPinch('ground', point, eye, ray, 2, 1.6)
+    expect(near.y).toBeCloseTo(50)
+    const s = near.y / -ray.y
+    expect(near.x + ray.x * s).toBeCloseTo(100)
+    expect(near.z + ray.z * s).toBeCloseTo(0)
+  })
+
+  it('a pinch in the street goes on along it, and through a wall', () => {
+    const eye = { x: 0, y: 1.6, z: 0 }
+    const street = eyeForPinch('ground', { x: 10, y: 0, z: 0 }, eye, unit(1, -0.16, 0), 2, 1.6)
+    expect(street.y).toBeCloseTo(1.6)
+    expect(street.x).toBeCloseTo(5)
+    expect(eyeForPinch('facade', { x: 1, y: 1.6, z: 0 }, eye, unit(1, 0, 0), 2, 1.6).x).toBeCloseTo(2.5)
+  })
+
+  it('turns the view the way the fingers turn', () => {
+    const v = turned({ x: Math.sin(0.3), y: 0, z: Math.cos(0.3) }, 0.5)
+    expect(Math.atan2(v.x, v.z)).toBeCloseTo(0.8)
+    expect(wrapAngle(3 + 3)).toBeCloseTo(6 - 2 * Math.PI)
+    expect(fingersAt({ x: 0, y: 0 }, { x: 0, y: 10 })).toEqual({ x: 0, y: 5, spread: 10, angle: Math.PI / 2 })
+  })
+})
+
 describe('a press on the map that is not a drag for us', () => {
   const touch = (id: number) => ({ button: 0, buttons: 1, pointerType: 'touch', pointerId: id })
   function pressed() {
@@ -175,6 +293,8 @@ describe('a press on the map that is not a drag for us', () => {
       release: () => undefined,
       stop: () => undefined,
       fly: async () => null,
+      pinch: () => undefined,
+      pinchMove: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -250,6 +370,7 @@ describe('a pan that something else interrupts', () => {
       setPose: (p, t) => { Object.assign(cam, p); aim = t; poses++ },
       moving: () => undefined,
       reducedMotion: () => calm,
+      polarLimits: () => ({ min: 0.01, max: Math.PI / 2 }),
       requestFrame: (cb) => { next = cb; return ++frames },
       cancelFrame: () => { next = null },
     })
@@ -308,6 +429,8 @@ describe('a pan that something else interrupts', () => {
       const samples = [0, 20, 40].map((t) => ({ t, x: t, y: 0, eye: eye(t / 10) }))
       expect(flickVelocity(samples, 45, 1e4)!.x).toBeCloseTo(100)
       expect(flickVelocity(samples, 45, 30)!.x).toBeCloseTo(30)
+      // A device at seven frames a second pushes as well.
+      expect(flickVelocity([0, 140].map((t) => ({ t, x: t, y: 0, eye: eye(t / 10) })), 150, 1e4)!.x).toBeCloseTo(100)
       expect(glideReach(1)).toBeCloseTo(0.001, 5)
       expect(glideReach(5000)).toBe(glideReach(800))
     })
@@ -368,6 +491,41 @@ describe('a pan that something else interrupts', () => {
       map.run()
       expect(map.cam).toEqual(there)
       expect(there.y).toBeGreaterThan(50)
+    })
+  })
+
+  describe('two fingers', () => {
+    it('spread, they halve the height and keep the heading; a twist turns', async () => {
+      const map = flying()
+      map.drag.pinch({ x: -100, y: 0 }, { x: 100, y: 0 })
+      await Promise.resolve(); await Promise.resolve()
+      map.drag.pinchMove({ x: -100, y: 0 }, { x: 125, y: 0 })
+      const start = map.cam.y
+      map.drag.pinchMove({ x: -200, y: 0 }, { x: 250, y: 0 })
+      expect(map.cam.y).toBeCloseTo(start / 2)
+      const t = map.target()!
+      expect(Math.atan2(t.x - map.cam.x, t.z - map.cam.z)).toBeCloseTo(Math.PI / 2)
+    })
+    it('move the camera from real pointer events, the start kept apart from the moves', async () => {
+      const map = flying()
+      const target = makeTarget()
+      const controls = { ...makeControls(), touches: { one: 11 as unknown, two: 12 as unknown, three: 13 as unknown } }
+      bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, wheelTarget: target, mapDrag: map.drag })
+      const finger = (id: number, x: number) => ({ button: 0, buttons: 1, pointerType: 'touch', pointerId: id, clientX: x, clientY: 0 })
+      target.fire('pointerdown', undefined, finger(1, -100))
+      target.fire('pointerdown', undefined, finger(2, 100))
+      await Promise.resolve(); await Promise.resolve()
+      for (let x = 100; x <= 300; x += 10) { target.fire('pointermove', undefined, finger(1, -x)); target.fire('pointermove', undefined, finger(2, x)) }
+      expect(map.cam.y).toBeLessThan(50)
+    })
+    it('up together, they tilt to the horizon and no further', async () => {
+      const map = flying()
+      map.drag.pinch({ x: -100, y: 0 }, { x: 100, y: 0 })
+      await Promise.resolve(); await Promise.resolve()
+      map.drag.pinchMove({ x: -100, y: -10 }, { x: 100, y: -10 })
+      map.drag.pinchMove({ x: -100, y: -900 }, { x: 100, y: -900 })
+      expect(map.cam.y).toBeGreaterThanOrEqual(1.59)
+      expect(map.cam.y).toBeLessThan(5)
     })
   })
 
