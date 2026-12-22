@@ -33,8 +33,13 @@ const MAX_WAITING = 2
  * 300 ms: done in one go when it arrived, it froze the camera that asked for it.
  */
 const SEAT_BUDGET_MS = 6
-/** The same with the camera at rest, where the missing streets are what shows. */
-const SEAT_BUDGET_STILL_MS = 14
+/**
+ * The same with the camera at rest, where the missing streets are what shows. A
+ * machine that draws slowly gets a share of its long frames instead, or it would
+ * also be the one that fills last.
+ */
+const SEAT_BUDGET_STILL_MS = [14, 40] as const
+const SEAT_SHARE_STILL = 0.4
 /** The plan is re-read this often; a camera does not cross a cell in less. */
 const PLAN_EVERY_MS = 200
 /** A cell out of the plan this long is unloaded. */
@@ -164,6 +169,7 @@ export function createCityLod(): CityLod {
   let budget = 0
   let generation = 0
   let lastPlan = -Infinity
+  let lastUpdate = 0
   /** The latest plan, by unit key. */
   let plan = new Map<string, CityUnit>()
   let lastError: string | null = null
@@ -256,8 +262,10 @@ export function createCityLod(): CityLod {
   }
 
   /** Put what has arrived on screen, within this frame's budget. */
-  function seatArrived(still: boolean): void {
-    const until = performance.now() + (still ? SEAT_BUDGET_STILL_MS : SEAT_BUDGET_MS)
+  function seatArrived(now: number, still: boolean): void {
+    const [least, most] = SEAT_BUDGET_STILL_MS
+    const until = now + (still ? Math.min(most, Math.max(least, (now - lastUpdate) * SEAT_SHARE_STILL)) : SEAT_BUDGET_MS)
+    lastUpdate = now
     do {
       if (!seating) {
         const next = arrived.shift()
@@ -396,7 +404,7 @@ export function createCityLod(): CityLod {
       ground = nextGround
       const now = performance.now()
       fade(now)
-      seatArrived(still)
+      seatArrived(now, still)
       if (now - lastPlan < PLAN_EVERY_MS) return
       lastPlan = now
 
