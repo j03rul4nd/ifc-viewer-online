@@ -7,7 +7,7 @@
  * difference (EnvironmentControls in 3DTilesRendererJS, pan3D in Cesium). Both
  * stop the ray dead at a shallow angle, so the hand meets a wall there; here the
  * reach goes on past it, ever more slowly. A turn goes around what the middle of
- * the view shows.
+ * the view shows. Let go while moving and the map coasts to a stop.
  *
  * camera-controls measures all three from its orbit target. On a model that is
  * the building you are looking at. On a map it is wherever the last wheel left
@@ -45,6 +45,45 @@ const GRAB_WAIT_MS = 250
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z })
 const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y + a.z * b.z
 const length = (a: Vec): number => Math.hypot(a.x, a.y, a.z)
+
+/** How long the map takes to come to a stop after it is let go. */
+const GLIDE_MS = 800
+/** Only the end of a drag says how fast the hand was going. */
+const FLICK_MS = 100
+/** A hand that has been still this long lets go of a map at rest. */
+const STILL_MS = 60
+/** Slower than this, in pixels a second, is putting the map down, not a push. */
+const PUSH_PX = 100
+/** A stalled page goes on from where it was instead of jumping ahead. */
+const MAX_FRAME_MS = 100
+
+/** One moment of a drag: where the pointer and the camera were. */
+export interface DragSample { t: number; x: number; y: number; eye: Vec }
+
+/**
+ * Velocity of the camera, per second, when the hand lets go at `t`; null when it
+ * was still. No faster than `max`: near the horizon a pixel is a hundred metres.
+ */
+export function flickVelocity(samples: readonly DragSample[], t: number, max: number): Vec | null {
+  const last = samples[samples.length - 1]
+  if (!last || t - last.t > STILL_MS) return null
+  const first = samples.find((s) => last.t - s.t <= FLICK_MS)!
+  const dt = (last.t - first.t) / 1000
+  // Two events in one millisecond are not a speed.
+  if (dt < 0.015 || Math.hypot(last.x - first.x, last.y - first.y) / dt < PUSH_PX) return null
+  const d = sub(last.eye, first.eye)
+  const speed = length(d) / dt
+  if (speed < 1e-6) return null
+  const k = Math.min(1, max / speed) / dt
+  return { x: d.x * k, y: d.y * k, z: d.z * k }
+}
+
+/** Seconds' worth of the first speed covered after `ms`: it starts at that
+ * speed, slows down evenly and stops dead on GLIDE_MS. */
+export function glideReach(ms: number): number {
+  const left = 1 - Math.min(1, Math.max(0, ms / GLIDE_MS))
+  return (GLIDE_MS / 3000) * (1 - left ** 3)
+}
 
 /** What a pan holds on to, decided when it starts. */
 export type Grab =
@@ -213,6 +252,11 @@ export interface MapDragHost {
   keepsPivot(position: Vec, target: Vec): boolean
   /** Set the pose at once, ending any glide. */
   setPose(position: Vec, target: Vec): void
+  /** Tell the rest of the viewer the camera moves, when no pointer says so. */
+  moving(): void
+  reducedMotion(): boolean
+  requestFrame(cb: (now: number) => void): number
+  cancelFrame(id: number): void
 }
 
 /**
@@ -230,8 +274,12 @@ export interface MapDrag {
    * `orbit` is called if it turns out to be theirs after all.
    */
   press(kind: DragKind, clientX: number, clientY: number, orbit?: () => void): boolean
-  move(clientX: number, clientY: number): void
-  release(): void
+  /** `at` is when the hand moved, from the event: a busy page hears it late. */
+  move(clientX: number, clientY: number, at?: number): void
+  /** With `at`, the hand let go then and the map may coast; without, it was cut short. */
+  release(at?: number): void
+  /** Any press, wheel or key: whatever moves by itself stops where it is. */
+  stop(): void
 }
 
 export function createMapDrag(host: MapDragHost): MapDrag {
@@ -246,6 +294,9 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   let held: { grab: Grab; eye: Vec; view: Vec; distance: number; at: Vec } | null = null
   /** The wheel took the camera away in mid-pan: hold on again when it arrives. */
   let waiting = false
+  let samples: DragSample[] = []
+  /** The frame asked for by a camera that moves by itself. */
+  let frame = 0
 
   const look = (): { position: Vec; view: Vec; distance: number } => {
     const { position, target } = host.getPose()
@@ -294,22 +345,76 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     const { grab, eye, view, distance } = held
     const ray = host.rayDirection(last.x, last.y)
     let next = eyeForGrab(grab, eye, ray, view)
+    const aboveGround = eye.y >= (host.groundAt(eye.x, eye.z) ?? eye.y)
     // Uphill the ground lifts the camera (the shared floor): keep that lift, and
     // the hold with it, since from higher up the same ray reaches further.
-    if (eye.y >= (host.groundAt(eye.x, eye.z) ?? eye.y)) {
+    if (aboveGround) {
       for (let i = 0; i < 3; i++) {
         const ground = host.groundAt(next.x, next.z)
         const y = Math.max(eye.y, (ground ?? -Infinity) + FLOOR_M)
         if (grab.kind !== 'ground' || Math.abs(y - next.y) < 0.01) break
         next = eyeForGrab(grab, { ...eye, y }, ray, view)
       }
-      const ground = host.groundAt(next.x, next.z)
-      if (ground !== null) next.y = Math.max(next.y, ground + FLOOR_M)
     }
+    place(next, view, distance, aboveGround)
+    held.at = host.heldAt()
+  }
+
+  /** Stand at `p`: over the ground, if we were, and within reach of the project. */
+  function place(p: Vec, view: Vec, distance: number, aboveGround: boolean): void {
+    let next = p
     const leash = host.leash()
     if (leash) next = tether(host.heldAt(), next, leash.centre, leash.max)
+    const ground = aboveGround ? host.groundAt(next.x, next.z) : null
+    if (ground !== null) next = { ...next, y: Math.max(next.y, ground + FLOOR_M) }
     host.setPose(next, ahead(next, view, distance))
-    held.at = host.heldAt()
+  }
+
+  function stop(): void {
+    if (frame) host.cancelFrame(frame)
+    frame = 0
+  }
+
+  /**
+   * Move the camera by itself for `ms`, and then ask for no more frames, so the
+   * renderer can sleep. It gives way to anything else that moves the camera.
+   */
+  function animate(ms: number, pose: (ms: number) => { eye: Vec; view: Vec; distance: number }): void {
+    stop()
+    const from = host.heldAt()
+    const aboveGround = from.y >= (host.groundAt(from.x, from.z) ?? from.y)
+    const show = (t: number): void => {
+      const { eye, view, distance } = pose(t)
+      place(eye, view, distance, aboveGround)
+      host.moving()
+    }
+    if (host.reducedMotion()) { show(ms); return }
+    let elapsed = 0
+    let before: number | null = null
+    let at = from
+    const step = (now: number): void => {
+      frame = 0
+      if (length(sub(host.heldAt(), at)) > Math.max(0.02, heightAt(at) * 0.01)) return
+      elapsed += before === null ? 16 : Math.min(MAX_FRAME_MS, Math.max(0, now - before))
+      before = now
+      show(Math.min(ms, elapsed))
+      at = host.heldAt()
+      if (elapsed < ms) frame = host.requestFrame(step)
+    }
+    frame = host.requestFrame(step)
+  }
+
+  /** The hand let go of the map at `t`: it goes on for a moment. */
+  function coast(t: number): void {
+    if (!held || waiting || host.reducedMotion()) return
+    const { view, distance } = held
+    const from = host.heldAt()
+    const v = flickVelocity(samples, t, reachAt(heightAt(from)))
+    if (!v) return
+    animate(GLIDE_MS, (ms) => {
+      const s = glideReach(ms)
+      return { eye: { x: from.x + v.x * s, y: from.y + v.y * s, z: from.z + v.z * s }, view, distance }
+    })
   }
 
   /** Slide the pivot along the line of sight: nothing on screen moves. */
@@ -354,7 +459,9 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     return point && dot(sub(point, position), view)
   }
 
-  function release(): void {
+  function release(at?: number): void {
+    if (at !== undefined) coast(at)
+    samples = []
     kind = null
     handOver = undefined
     held = null
@@ -367,6 +474,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   return {
     free: () => host.active() && host.free(),
     press(next, x, y, orbit) {
+      stop()
       release()
       if (!host.active()) return false
       kind = next
@@ -386,13 +494,18 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       host.pick(at.x, at.y).then(settle, guess)
       return true
     },
-    move(x, y) {
+    move(x, y, at = 0) {
       if (!kind) return
       if (last === start && Math.hypot(x - start.x, y - start.y) < DRAG_PX) return
       const from = last
       last = { x, y }
       begin(from)
+      if (held && !waiting) {
+        samples = samples.filter((s) => at - s.t <= FLICK_MS)
+        samples.push({ t: at, x, y, eye: host.heldAt() })
+      }
     },
     release,
+    stop,
   }
 }

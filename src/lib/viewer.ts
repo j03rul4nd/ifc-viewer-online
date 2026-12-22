@@ -2176,6 +2176,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       keepsPivot: (position, target) =>
         sceneExtent.containsPoint(position as THREE.Vector3) || sceneExtent.containsPoint(target as THREE.Vector3),
       setPose: (p, t) => { void ctrls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false) },
+      moving: () => { ctrls.dispatchEvent({ type: 'control' }) },
+      reducedMotion,
+      requestFrame: (cb) => requestAnimationFrame(cb),
+      cancelFrame: (id) => cancelAnimationFrame(id),
     })
   }
 

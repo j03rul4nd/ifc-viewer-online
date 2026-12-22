@@ -208,12 +208,17 @@ export function bindNavigation<A>(
   let pressed: 'left' | 'middle' | 'right' | null = null
   let pressedId: number | undefined
   let muted: A | null = null
-  const endDrag = (): void => {
+  /** `at`: when the button came up, for a map that was let go while moving. */
+  const endDrag = (at?: number): void => {
     if (pressed && muted !== null) controls.mouseButtons[pressed] = muted
     pressed = null
     muted = null
-    mapDrag?.release()
+    mapDrag?.release(at)
   }
+  const onDragUp = (event: Event): void => endDrag(event.timeStamp)
+  const onDragCancel = (): void => endDrag()
+  /** A press anywhere, a wheel or a key: the hand takes the camera back. */
+  const stopMoving = (): void => mapDrag?.stop()
   const startDrag = (event: Event): void => {
     const e = event as PointerEvent
     endDrag()
@@ -249,7 +254,7 @@ export function bindNavigation<A>(
     // A release over another window is never seen, and a gizmo pressed under
     // the cursor takes the pointer after us.
     if (e.buttons === 0 || controls.enabled === false) endDrag()
-    else mapDrag?.move(e.clientX, e.clientY)
+    else mapDrag?.move(e.clientX, e.clientY, e.timeStamp)
   }
 
   const engage = (): void => {
@@ -268,6 +273,7 @@ export function bindNavigation<A>(
   }
 
   const onKey = (event: Event): void => {
+    if (event.type === 'keydown') stopMoving()
     if ((event as KeyboardEvent).key !== 'Shift') return
     if (event.type === 'keydown') engage()
     else release()
@@ -287,6 +293,7 @@ export function bindNavigation<A>(
   let lastWheelAxis: 'forward' | 'side' | undefined
   let burst = 0
   const onWheel = (event: Event): void => {
+    stopMoving()
     const wheel = event as WheelEvent
     const kind = classifyWheel(wheel)
     if (kind.kind === 'pinch' && typeof WheelEvent !== 'undefined' && event.target) {
@@ -464,8 +471,9 @@ export function bindNavigation<A>(
   keyTarget.addEventListener('blur', onBlur)
   // Capture: the pivot is seated before camera-controls turns around it.
   keyTarget.addEventListener('pointermove', onDragMove, true)
-  keyTarget.addEventListener('pointerup', endDrag, true)
-  keyTarget.addEventListener('pointercancel', endDrag, true)
+  keyTarget.addEventListener('pointerup', onDragUp, true)
+  keyTarget.addEventListener('pointercancel', onDragCancel, true)
+  keyTarget.addEventListener('pointerdown', stopMoving, true)
   keyTarget.addEventListener('pointerdown', onRightDown)
   keyTarget.addEventListener('pointermove', onRightMove)
   keyTarget.addEventListener('pointerup', onRightUp)
@@ -480,9 +488,11 @@ export function bindNavigation<A>(
     keyTarget.removeEventListener('keyup', onKey)
     keyTarget.removeEventListener('blur', onBlur)
     keyTarget.removeEventListener('pointermove', onDragMove, true)
-    keyTarget.removeEventListener('pointerup', endDrag, true)
-    keyTarget.removeEventListener('pointercancel', endDrag, true)
+    keyTarget.removeEventListener('pointerup', onDragUp, true)
+    keyTarget.removeEventListener('pointercancel', onDragCancel, true)
+    keyTarget.removeEventListener('pointerdown', stopMoving, true)
     endDrag()
+    stopMoving()
     keyTarget.removeEventListener('pointerdown', onRightDown)
     keyTarget.removeEventListener('pointermove', onRightMove)
     keyTarget.removeEventListener('pointerup', onRightUp)

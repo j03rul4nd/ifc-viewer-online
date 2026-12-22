@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clearPolar, createMapDrag, eyeForGrab, grabAt, groundReach, orbitDistance, tether, turnDistance, type MapDrag } from './camera-map'
+import { clearPolar, createMapDrag, eyeForGrab, flickVelocity, glideReach, grabAt, groundReach, orbitDistance, tether, turnDistance, type MapDrag } from './camera-map'
 import { rayToGround } from './camera-travel'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
@@ -60,6 +60,7 @@ describe('dragging on the map', () => {
       press: (kind) => { log.push(kind); return taken && kind === 'pan' },
       move: () => { log.push('move') },
       release: () => undefined,
+      stop: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: NONE, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -111,6 +112,7 @@ describe('buttons over the map', () => {
       press: (kind, _x, _y, o) => { log.push(kind); orbit = o; return kind !== 'orbit' },
       move: () => undefined,
       release: () => undefined,
+      stop: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
     const press = (patch: Record<string, unknown>) => {
@@ -169,6 +171,7 @@ describe('a press on the map that is not a drag for us', () => {
       press: (kind) => { log.push(kind); return kind === 'pan' },
       move: () => { log.push('move') },
       release: () => undefined,
+      stop: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -210,7 +213,10 @@ describe('a press on the map that is not a drag for us', () => {
 
 describe('a pan that something else interrupts', () => {
   /** A camera 100 m up, looking down at 45 degrees; the cursor turns the ray. */
-  function flying(distance = 140, model = false) {
+  function flying(distance = 140, model = false, calm = false) {
+    let next: ((now: number) => void) | null = null
+    let frames = 0
+    let clock = 0
     const d = Math.SQRT1_2
     const cam = { x: 0, y: 100, z: 0 }
     const view = { x: d, y: -d, z: 0 }
@@ -239,8 +245,18 @@ describe('a pan that something else interrupts', () => {
       model: () => null,
       keepsPivot: () => false,
       setPose: (p, t) => { Object.assign(cam, p); aim = t; poses++ },
+      moving: () => undefined,
+      reducedMotion: () => calm,
+      requestFrame: (cb) => { next = cb; return ++frames },
+      cancelFrame: () => { next = null },
     })
-    return { cam, drag, glide: (m: number) => { left = m }, poses: () => poses, target: () => aim }
+    /** Run the frames asked for, 16 ms apart; how many there were. */
+    const run = (max = 1000) => {
+      let n = 0
+      for (; next && n < max; n++) { const cb = next; next = null; cb((clock += 16)) }
+      return n
+    }
+    return { cam, drag, run, glide: (m: number) => { left = m }, poses: () => poses, target: () => aim }
   }
 
   it('goes on from where a wheel notch left the camera', async () => {
@@ -261,6 +277,64 @@ describe('a pan that something else interrupts', () => {
     expect(Math.hypot(cam.x - there.x, cam.z - there.z)).toBeLessThan(1)
     drag.move(45, 0)
     expect(cam.z).toBeLessThan(there.z - 1)
+  })
+
+  describe('let go while moving', () => {
+    /** Drag 100 px in 100 ms and let go `wait` ms after the last move. */
+    async function flick(map: ReturnType<typeof flying>, wait = 5) {
+      map.drag.press('grab', 0, 0)
+      await Promise.resolve(); await Promise.resolve()
+      for (let i = 1; i <= 10; i++) map.drag.move(i * 10, 0, i * 10)
+      map.drag.release(100 + wait)
+    }
+
+    it('coasts to a stop in under a second, slowing down all the way', async () => {
+      const map = flying()
+      await flick(map)
+      const steps: number[] = []
+      let z = map.cam.z
+      while (map.run(1)) { steps.push(z - map.cam.z); z = map.cam.z }
+      expect(steps.length * 16).toBeGreaterThan(500)
+      expect(steps.length * 16).toBeLessThan(1000)
+      expect(steps.every((s, i) => s >= -1e-9 && (i < 2 || s <= steps[i - 1] + 1e-9))).toBe(true)
+      expect(map.cam.y).toBe(100)
+    })
+
+    it('starts at the speed of the hand', () => {
+      const eye = (x: number) => ({ x, y: 0, z: 0 })
+      const samples = [0, 20, 40].map((t) => ({ t, x: t, y: 0, eye: eye(t / 10) }))
+      expect(flickVelocity(samples, 45, 1e4)!.x).toBeCloseTo(100)
+      expect(flickVelocity(samples, 45, 30)!.x).toBeCloseTo(30)
+      expect(glideReach(1)).toBeCloseTo(0.001, 5)
+      expect(glideReach(5000)).toBe(glideReach(800))
+    })
+
+    it('stays put after a still release, a slow one, or with reduced motion', async () => {
+      const still = flying()
+      await flick(still, 200)
+      expect(still.run()).toBe(0)
+      const calm = flying(140, false, true)
+      await flick(calm)
+      expect(calm.run()).toBe(0)
+      const slow = [0, 50, 100].map((t) => ({ t, x: t / 20, y: 0, eye: { x: t, y: 0, z: 0 } }))
+      expect(flickVelocity(slow, 100, 1e4)).toBeNull()
+    })
+
+    it('stops at once, and gives way to whoever else moves the camera', async () => {
+      const map = flying()
+      await flick(map)
+      map.run(5)
+      map.drag.stop()
+      const there = { ...map.cam }
+      expect(map.run()).toBe(0)
+      expect(map.cam).toEqual(there)
+      await flick(map)
+      map.run(5)
+      map.cam.x += 50
+      const x = map.cam.x
+      expect(map.run()).toBe(1)
+      expect(map.cam.x).toBe(x)
+    })
   })
 
   it('adds up with the movement keys', async () => {
