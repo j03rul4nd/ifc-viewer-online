@@ -289,7 +289,9 @@
     "idsWillCheckMore": "{{file}} vai verificar os modelos quando carregarem · mais {{count}} IDS na biblioteca",
     "idsChecked": "{{file}}: modelos verificados — resultados no painel IDS",
     "documentsKept": "{{count}} documento do projeto guardado com a cena",
-    "documentsKept_other": "{{count}} documentos do projeto guardados com a cena"
+    "documentsKept_other": "{{count}} documentos do projeto guardados com a cena",
+    "photosKept": "{{count}} foto sem posição GPS: fica guardada com os documentos da cena. Abra em Cena › Documentos.",
+    "photosKept_other": "{{count}} fotos sem posição GPS: ficam guardadas com os documentos da cena. Abra em Cena › Documentos."
   },
   "theme": {
     "toggle": "Tema: {{mode}}",

@@ -183,3 +183,25 @@ export function listNames(files: readonly File[], max = 3): { names: string; mor
     more: Math.max(0, files.length - max),
   }
 }
+
+const PHOTO_DOC_EXTENSIONS: ReadonlySet<string> = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.heic', '.heif', '.tif', '.tiff'])
+
+/**
+ * How kept documents are announced. A drop on the full toolbar gets the usual
+ * note; a pick from the Add sheet (via 'menu') always says where the file went,
+ * whatever the chrome — and photos (no GPS, so nothing to place on the map) get
+ * their own wording pointing at Scene › Documents. Null only for a quiet host
+ * (client mode / quiet embed) or a drop outside the full toolbar.
+ */
+export function documentsNotice(
+  documents: readonly File[],
+  added: number,
+  opts: { interactive: boolean; via: string; quiet: boolean },
+): { key: 'drop.documentsKept' | 'drop.photosKept'; count: number } | null {
+  if (added <= 0 || opts.quiet) return null
+  const fromSheet = opts.via === 'menu'
+  if (!opts.interactive && !fromSheet) return null
+  const photos = documents.filter((f) => PHOTO_DOC_EXTENSIONS.has(fileExtensionOf(f.name))).length
+  if (fromSheet && photos > 0 && photos === documents.length) return { key: 'drop.photosKept', count: added }
+  return { key: 'drop.documentsKept', count: added }
+}

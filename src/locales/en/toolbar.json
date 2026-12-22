@@ -289,7 +289,9 @@
     "idsWillCheckMore": "{{file}} will check the models as soon as they load · {{count}} more IDS kept in the library",
     "idsChecked": "{{file}}: models checked — results in the IDS panel",
     "documentsKept": "{{count}} project document kept with the scene",
-    "documentsKept_other": "{{count}} project documents kept with the scene"
+    "documentsKept_other": "{{count}} project documents kept with the scene",
+    "photosKept": "{{count}} photo has no GPS position, so it is kept with the scene's documents. Open Scene › Documents to view it.",
+    "photosKept_other": "{{count}} photos have no GPS position, so they are kept with the scene's documents. Open Scene › Documents to view them."
   },
   "theme": {
     "toggle": "Theme: {{mode}}",

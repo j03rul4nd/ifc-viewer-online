@@ -27,7 +27,7 @@ import { isHostPanel, type RailId } from './lib/ui/panel-rail'
 import { expandArchives, isArchiveName, captureDropEntries, filesFromEntries, UNSUPPORTED_ARCHIVE_EXT } from './lib/loading/expand-drop'
 import { fileExtensionOf as extOfFile } from './lib/loading/drop-routing'
 import { setupStepOf } from './lib/loading/setup-step'
-import { planDrop, followUp, holdsForReview, listNames, plannedCount, type DropPlan, type FollowUpKind } from './lib/loading/drop-plan'
+import { planDrop, followUp, holdsForReview, documentsNotice, listNames, plannedCount, type DropPlan, type FollowUpKind } from './lib/loading/drop-plan'
 import type { AddDataKind } from './lib/loading/add-data-catalogue'
 import { openDataPanel, openDataSamples } from './lib/ui/data-panels'
 import { readSceneContent } from './lib/ui/scene-content'
@@ -206,6 +206,7 @@ import { useTransformHistoryStore } from './stores/transformHistoryStore'
 // pc-types is deliberately dependency-free — importing it here costs the
 // entry bundle nothing, which is why clampOffset and NO_OFFSET live there.
 import { NO_OFFSET } from './lib/pointcloud/pc-types'
+import { scanLoadedCount } from './lib/pointcloud/scan-loaded'
 import { useSolarStore } from './stores/solarStore'
 
 // Lazy: GeoPanel statically imports proj4/placement/geo runners, which must
@@ -2721,8 +2722,10 @@ export default function App() {
     // Documents travel with the project: kept next to the scene, listed in the Scene panel.
     if (plan.documents.length > 0) {
       const added = useDocumentStore.getState().add(plan.documents)
-      if (added > 0 && interactive) {
-        toast(tToolbar('drop.documentsKept', { count: added }), 'info', {
+      const notice = documentsNotice(plan.documents, added, { interactive, via, quiet: clientMode || !!effectiveChrome.quiet })
+      if (notice) {
+        toast(tToolbar(notice.key, { count: notice.count }), 'info', {
+          duration: notice.key === 'drop.photosKept' ? 8000 : undefined,
           action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) },
         })
       }
@@ -2789,8 +2792,9 @@ export default function App() {
   function confirmScanLoaded(outcome: JobOutcome): void {
     if (outcome.status !== 'loaded') return
     const entry = usePointCloudStore.getState().clouds.find((c) => c.id === outcome.resultId)
-    if (!entry || entry.pointCount <= 0) return
-    toast(tToasts('model.scanLoaded', { fileName: entry.fileName, count: entry.pointCount.toLocaleString(i18n.language) }), 'success', { duration: 3500 })
+    const count = scanLoadedCount(entry)
+    if (!entry || count <= 0) return
+    toast(tToasts('model.scanLoaded', { fileName: entry.fileName, count: count.toLocaleString(i18n.language) }), 'success', { duration: 3500 })
   }
 
   /** Dropped scans and meshes → the loading queue (one job per scan, one per model). */
