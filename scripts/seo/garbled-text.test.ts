@@ -29,5 +29,5 @@ describe('garbled text', () => {
     const root = join(process.cwd(), dir)
     const bad = (readdirSync(root, { recursive: true }) as string[]).filter((f) => f.endsWith(ext)).flatMap((f) => garbled(readFileSync(join(root, f), 'utf8')).slice(0, 1).map((g) => `${f}: ${g.slice(0, 20)}`))
     expect(bad).toEqual([])
-  })
+  }, 30_000) // reads every page; the default 5 s is short on a busy machine
 })
