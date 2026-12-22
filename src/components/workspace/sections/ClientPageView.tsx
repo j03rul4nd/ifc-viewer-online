@@ -1,14 +1,16 @@
 // ─── The branded client page ──────────────────────────────────────────────────
 // What a studio's client sees, from a saved config (lib/client-pages). Five
 // compositions, each for a different moment of a job; they share the pieces
-// (register, dates, scene, contact) but not the layout. Brand colours arrive
-// only as CSS variables on this root (--cp-*), so they never reach the
-// workspace theme. `narrow` lays it out for a phone without an iframe.
+// (register, dates, scene, contact) but not the layout. Every composition tells
+// the same story first: the verdict, what changed, what we need from you, then
+// the evidence. One brand colour arrives as CSS variables on this root (--cp-*)
+// and only marks the accent (button, links, focus, a 3 px rule); it never fills
+// a large area or reaches the workspace theme. `narrow` lays it out for a phone.
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
-import { ArrowUpRight, Check } from 'lucide-react'
+import { AlertTriangle, ArrowUpRight, Check, CheckCircle2, XCircle } from 'lucide-react'
 import { useTx, wsLocale, type Tx } from '../i18n'
-import { brandVars, patternUrl, type BlockId, type ClientPage } from '../../../lib/client-pages/config'
+import { STATUS_COLORS, brandVars, changeFeed, patternUrl, storyOrder, type BlockId, type ChangeItem, type ClientPage, type ProjectStatus } from '../../../lib/client-pages/config'
 import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
 import type { WorkspaceData } from '../sample-data'
 import { ViewThumb } from '../studio/ViewThumb'
@@ -60,7 +62,29 @@ function Mark({ page, owner, size = 36 }: { page: ClientPage; owner?: string; si
     : <span className="font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]" style={{ fontSize: size * 0.5 }}>{owner || page.name}</span>
 }
 
-const H = ({ children }: { children: ReactNode }) => <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{children}</h2>
+const H = ({ children }: { children: ReactNode }) => <h2 className="text-[20px] leading-[1.2] font-semibold tracking-[-0.01em]">{children}</h2>
+
+const STATUS_ICON = { 'on-track': CheckCircle2, 'at-risk': AlertTriangle, 'off-track': XCircle } as const
+export const statusLabel = (tx: Tx, s: ProjectStatus): string => ({ 'on-track': tx('On track'), 'at-risk': tx('At risk'), 'off-track': tx('Off track'), none: tx('No status') })[s]
+
+/** An adjective with its icon, never the colour alone, and never a link or a button (GOV.UK tag rule). */
+export function StatusChip({ status, surface, tx, big = false }: { status: ProjectStatus; surface: ClientPage['surface']; tx: Tx; big?: boolean }) {
+  if (status === 'none') return null
+  const c = STATUS_COLORS[status][surface], Icon = STATUS_ICON[status]
+  return <span data-testid="cp-status" data-status={status} className={`inline-flex items-center gap-1.5 rounded-[6px] font-semibold ${big ? 'h-8 px-3 text-[16px]' : 'h-6 px-2 text-[13px]'}`} style={{ color: c.fg, background: c.bg }}><Icon aria-hidden size={big ? 17 : 14} strokeWidth={2.25} />{statusLabel(tx, status)}</span>
+}
+
+/** Quality out of 100 as a plain bar: the track in the border colour, the value in the accent. */
+function Bar({ value, label }: { value: number; label: string }) {
+  const v = Math.max(0, Math.min(100, value))
+  return <span role="img" aria-label={label} className="mt-2 block h-1.5 w-full max-w-[240px] rounded-full overflow-hidden" style={{ background: 'var(--cp-border)' }}><span className="block h-full" style={{ width: `${v}%`, background: 'var(--cp-link)' }} /></span>
+}
+
+function changeText(tx: Tx, c: ChangeItem): string {
+  if (c.kind === 'version') return tx('{{project}}: new version {{version}}', { project: c.project, version: c.version })
+  if (c.kind === 'score') return tx('{{project}} {{version}}: quality {{delta}} points', { project: c.project, version: c.version, delta: c.value > 0 ? `+${c.value}` : `${c.value}` })
+  return tx('{{project}} {{version}}: {{n}} points solved', { project: c.project, version: c.version, n: c.value })
+}
 const None = ({ children }: { children: ReactNode }) => <p className="mt-2 text-[14px]" style={{ color: 'var(--cp-dim)' }}>{children}</p>
 
 interface Row { id: string; name: string; meta: string; rev?: string; date?: string; action?: string }
@@ -113,7 +137,7 @@ function Scene({ scene, onOpen, tx, className = '', strip = true, button = true 
     <figure className={className}>
       <div className="relative overflow-hidden rounded-[6px] ring-1 ring-[var(--cp-border)]">
         <ViewThumb view={views[0]} />
-        {button && <button type="button" onClick={() => onOpen?.(scene.id)} className="absolute left-4 bottom-4 h-[44px] px-4 rounded-[8px] text-[14px] font-medium" style={{ background: 'var(--cp-primary)', color: 'var(--cp-on-primary)' }}>{tx('Explore in 3D')}</button>}
+        {button && <button type="button" onClick={() => onOpen?.(scene.id)} className="absolute left-4 bottom-4 h-[44px] px-4 rounded-[8px] text-[14px] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
       </div>
       {strip && views.length > 1 && <div className="mt-2 grid grid-cols-4 gap-2">{views.slice(1, 5).map((v) => <span key={v.id} className="min-w-0"><ViewThumb view={v} className="rounded-[4px] ring-1 ring-[var(--cp-border)]" /><span className="block mt-1 truncate text-[12.5px]" style={{ color: 'var(--cp-dim)' }}>{v.name}</span></span>)}</div>}
     </figure>
@@ -130,8 +154,9 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
   const vars = brandVars(page)
   const style = {
     ...vars,
-    // The accent marks one thing per page; when it would not be seen, the text colour does.
-    '--cp-mark': page.accent,
+    // The accent marks one thing per page, in the readable step of the brand.
+    '--cp-mark': vars['--cp-link'],
+    borderTop: '3px solid var(--cp-rule)',
     '--cp-border-strong': `color-mix(in srgb, ${vars['--cp-text']} 28%, ${vars['--cp-bg']})`,
     backgroundColor: 'var(--cp-bg)', color: 'var(--cp-text)', colorScheme: page.surface,
   } as CSSProperties
@@ -140,7 +165,9 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
   const certRows: Row[] = certificates.map((c) => ({ id: c.id, name: c.file, meta: c.profile, rev: c.id, date: fmtDate(c.issuedAt), action: tx('Check') }))
   const docRows: Row[] = projects.flatMap((p) => p.versions.slice(-2).reverse().map((v) => ({ id: `${p.id}-${v.label}`, name: tx('Quality report'), meta: p.name, rev: v.label, date: fmtDate(v.date), action: tx('Read') })))
 
-  const title = (b: BlockId): string => ({ scene: tx('The model'), asks: tx('What we need from you'), milestones: tx('Key dates'), models: tx('Models'), certificates: tx('Certificates'), delivery: tx('State of the delivery'), documents: tx('Documents'), contact: tx('Questions') })[b]
+  const changes = changeFeed(projects)
+  const blocks = storyOrder(page.blocks)
+  const title = (b: BlockId): string => ({ verdict: tx('Where we are'), changes: tx('What has changed'), scene: tx('The model'), asks: tx('What we need from you'), milestones: tx('Key dates'), models: tx('Models'), certificates: tx('Certificates'), delivery: tx('State of the delivery'), documents: tx('Documents'), contact: tx('Questions') })[b]
 
   const body = (b: BlockId): ReactNode => {
     switch (b) {
@@ -149,14 +176,24 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
       case 'documents': return docRows.length ? <Register rows={docRows} narrow={narrow} /> : <None>{tx('Nothing to show yet.')}</None>
       case 'scene': return <Scene scene={scene} onOpen={onOpenScene} tx={tx} className="mt-3" />
       case 'milestones': return <Milestones page={page} narrow={narrow} tx={tx} />
+      case 'verdict': return page.status === 'none' && !page.statusNote ? <None>{tx('Set where the project stands in the page settings.')}</None> : (
+        <div className="mt-3">
+          <StatusChip status={page.status} surface={page.surface} tx={tx} big />
+          {page.statusNote && <p className="mt-3 max-w-[62ch] text-[16px] leading-[1.5] [overflow-wrap:anywhere]">{page.statusNote}</p>}
+          <p className="mt-2 text-[13px] tabular-nums" style={{ color: 'var(--cp-dim)' }}>{tx('Updated {{date}}', { date: fmtDate(page.statusAt || page.updatedAt) })}</p>
+        </div>)
+      case 'changes': return changes.length ? (
+        <ul className="mt-2">{changes.map((c, i) => <li key={i} className="flex items-baseline gap-4 border-t border-[var(--cp-border)] py-3 text-[14.5px]"><span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{changeText(tx, c)}</span><span className="shrink-0 whitespace-nowrap tabular-nums text-[13px]" style={{ color: 'var(--cp-dim)' }}>{fmtDate(c.date)}</span></li>)}</ul>
+      ) : <None>{tx('Nothing new since the last version.')}</None>
       case 'asks': return page.asks.length ? (
-        <ol className="mt-2">{page.asks.map((a, i) => <li key={i} className="flex items-baseline gap-4 border-t border-[var(--cp-border)] py-3 text-[14.5px]"><span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{a.text}</span>{a.due && <span className="shrink-0 whitespace-nowrap tabular-nums font-medium">{tx('by {{date}}', { date: fmtDate(a.due) })}</span>}</li>)}</ol>
+        <ol className="mt-2">{page.asks.map((a, i) => <li key={i} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-[var(--cp-border)] py-3 text-[14.5px]"><span className="flex-1 min-w-[12ch] [overflow-wrap:anywhere]">{a.text}</span>{a.due && <span className="shrink-0 whitespace-nowrap tabular-nums font-medium">{tx('by {{date}}', { date: fmtDate(a.due) })}</span>}{page.contactEmail && <a href={`mailto:${page.contactEmail}?subject=${encodeURIComponent(a.text)}`} className="shrink-0 font-medium underline underline-offset-2" style={{ color: 'var(--cp-link)' }}>{tx('Reply')}</a>}</li>)}</ol>
       ) : <None>{tx('Nothing for now. We will write it here when there is.')}</None>
       case 'delivery': return projects.length ? (
         <ul className="mt-2">{projects.map((p) => { const v = last(p); if (!v) return null; return (
           <li key={p.id} className="border-t border-[var(--cp-border)] py-3 text-[14.5px]">
             <p className="font-medium [overflow-wrap:anywhere]">{p.name}</p>
-            <p className="mt-0.5" style={{ color: 'var(--cp-dim)' }}>{v.issues === 0 ? tx('{{version}} has no open points.', { version: v.label }) : tx('{{version}}: {{fixed}} points solved, {{open}} still open.', { version: v.label, fixed: v.fixedIssues, open: v.issues })} {tx('Quality {{score}} of 100.', { score: v.score })}</p>
+            <p className="mt-0.5" style={{ color: 'var(--cp-dim)' }}>{v.issues === 0 ? tx('{{version}} has no open points.', { version: v.label }) : tx('{{version}}: {{fixed}} points solved, {{open}} still open.', { version: v.label, fixed: v.fixedIssues, open: v.issues })} {tx('Quality {{score}} of 100.', { score: v.score })}{(() => { const prev = p.versions[p.versions.length - 2]; const d = prev ? v.score - prev.score : 0; return d ? ` ${tx('{{delta}} on {{version}}.', { delta: d > 0 ? `+${d}` : `${d}`, version: prev!.label })}` : '' })()}</p>
+            <Bar value={v.score} label={tx('Quality {{score}} of 100.', { score: v.score })} />
           </li>) })}</ul>
       ) : <None>{tx('Nothing to show yet.')}</None>
       case 'contact': return (
@@ -166,14 +203,14 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
       )
     }
   }
-  const block = (b: BlockId, className = '') => <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
+  const block = (b: BlockId, className = '') => (!onEdit && ((b === 'asks' && !page.asks.length) || (b === 'verdict' && page.status === 'none' && !page.statusNote))) ? null : <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
   const newest = projects.map(last).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date))[0]
   const project = projects.length === 1 ? projects[0] : undefined
   const heading = (cls: string, ph: string) => <Text as="h1" field="welcomeTitle" value={page.welcomeTitle} placeholder={ph} onEdit={onEdit} className={`font-semibold tracking-[-0.025em] text-balance [overflow-wrap:anywhere] ${cls}`} />
   const welcome = (cls = '') => <Text field="welcome" value={page.welcome} placeholder={tx('Write a couple of lines to your client')} onEdit={onEdit} className={`max-w-[62ch] leading-relaxed whitespace-pre-line ${cls}`} />
   const foot = <footer className={`flex flex-wrap gap-x-6 gap-y-1 text-[13px] ${narrow ? 'px-5 py-6' : 'px-12 py-8'}`} style={{ color: 'var(--cp-dim)' }}><span className="flex-1">{tx('Updated {{date}}', { date: fmtDate(page.updatedAt) })}</span><span>{tx('Quality checks by IFC Viewer Online')}</span></footer>
   const root = (children: ReactNode) => <div style={style} className="min-h-full w-full flex flex-col" data-testid="client-page" data-template={page.template} lang={wsLocale()}>{children}</div>
-  const pattern = { backgroundImage: patternUrl(page.pattern, page.primary) }
+  const pattern = { backgroundImage: patternUrl(page.pattern, vars['--cp-text']) }
 
   switch (page.template) {
     // A letter with its enclosures: who and what on the left, the goods on the right.
@@ -189,21 +226,27 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <main className={narrow ? 'px-5 py-8' : 'px-14 py-12 max-w-[860px]'}>
           {heading(narrow ? 'text-[28px] leading-tight' : 'text-[40px] leading-[1.1]', newest ? tx('Version {{version}} is ready', { version: newest.label }) : tx('Your delivery is ready'))}
           {welcome('mt-4 text-[16px]')}
-          <div className={narrow ? 'mt-9 space-y-9' : 'mt-12 space-y-12'}>{page.blocks.filter((b) => narrow || b !== 'contact').map((b) => block(b))}</div>
+          <div className={narrow ? 'mt-9 space-y-9' : 'mt-12 space-y-12'}>{blocks.filter((b) => narrow || b !== 'contact').map((b) => block(b))}</div>
         </main>
       </div>{foot}</>)
 
     // Where we are first: the line of dates runs the full width, above everything.
     case 'progress': {
-      const rest = page.blocks.filter((b) => b !== 'milestones' && b !== 'asks')
-      const asks = page.blocks.includes('asks')
+      const lead: BlockId[] = blocks.filter((b) => b === 'verdict' || b === 'changes')
+      const rest = blocks.filter((b) => b !== 'milestones' && b !== 'asks' && !lead.includes(b))
+      const asks = page.blocks.includes('asks') && (!!onEdit || page.asks.length > 0)
       return root(<>
         <header className={narrow ? 'px-5 pt-6' : 'px-12 pt-10'}><div className="flex items-center justify-between gap-6"><Mark page={page} owner={owner} />{project && !narrow && <span className="text-[14px] text-right" style={{ color: 'var(--cp-dim)' }}>{project.name}</span>}</div></header>
         <main className={`flex-1 ${narrow ? 'px-5 py-8' : 'px-12 py-12'}`}>
           {heading(narrow ? 'text-[28px] leading-tight' : 'text-[44px] leading-[1.08] max-w-[20ch]', tx('Where your project stands'))}
+          {/* The story first: verdict and what we need on the left, what changed on the right (one column on a phone, in that order). */}
+          {(lead.length > 0 || asks) && <div className={narrow ? 'mt-8 space-y-9' : 'mt-10 grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-x-14 gap-y-10'}>
+            {narrow ? <>{lead.map((b) => block(b))}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</>
+              : <><div className="space-y-10 min-w-0">{lead.includes('verdict') && block('verdict')}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</div><div className="min-w-0">{lead.includes('changes') && block('changes')}</div></>}
+          </div>}
           {page.blocks.includes('milestones') && <section data-testid="cp-block-milestones" aria-label={title('milestones')} className={narrow ? 'mt-8' : 'mt-12'}><Milestones page={page} narrow={narrow} tx={tx} /></section>}
-          <div className={narrow ? 'mt-9 space-y-9' : `mt-14 grid gap-x-14 gap-y-12 ${asks || page.welcome || onEdit ? 'grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]' : ''}`}>
-            {(asks || page.welcome || onEdit) && <div className="space-y-8">{welcome('text-[16px]')}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</div>}
+          <div className={narrow ? 'mt-9 space-y-9' : `mt-14 grid gap-x-14 gap-y-12 ${page.welcome || onEdit ? 'grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]' : ''}`}>
+            {(page.welcome || onEdit) && <div className="space-y-8">{welcome('text-[16px]')}</div>}
             <div className="space-y-10 min-w-0">{rest.map((b) => block(b))}</div>
           </div>
         </main>{foot}</>)
@@ -211,7 +254,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
 
     // The design fills the screen; words come after looking.
     case 'presentation': {
-      const rest = page.blocks.filter((b) => b !== 'scene')
+      const rest = blocks.filter((b) => b !== 'scene')
       const views = scene?.views ?? []
       return root(<>
         <header className="relative overflow-hidden">
@@ -222,7 +265,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
           <div className={narrow ? '' : 'relative -mt-[92px] w-[min(760px,78%)] pr-12 pt-9 rounded-tr-[10px]'} style={{ background: 'var(--cp-bg)' }}>
             {heading(narrow ? 'text-[32px] leading-[1.08]' : 'text-[56px] leading-[1.02]', project?.name ?? tx('A first look at your project'))}
             {welcome(narrow ? 'mt-4 text-[16px]' : 'mt-5 text-[18px]')}
-            {page.blocks.includes('scene') && scene && <button type="button" onClick={() => onOpenScene?.(scene.id)} className="mt-6 h-[48px] px-5 rounded-[8px] text-[15px] font-medium" style={{ background: 'var(--cp-primary)', color: 'var(--cp-on-primary)' }}>{tx('Explore in 3D')}</button>}
+            {page.blocks.includes('scene') && scene && <button type="button" onClick={() => onOpenScene?.(scene.id)} className="mt-6 h-[48px] px-5 rounded-[8px] text-[15px] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
             {!scene && onEdit && <p className="mt-4 text-[14px]" style={{ color: 'var(--cp-dim)' }}>{tx('Choose a scene with saved views to show the model here.')}</p>}
           </div>
           {page.blocks.includes('scene') && views.length > 1 && (
@@ -236,7 +279,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
 
     // A drawing sheet: frame, content, and the title block where everyone in the trade looks for it.
     case 'dossier': {
-      const rest = page.blocks.filter((b) => b !== 'contact' && b !== 'scene')
+      const rest = blocks.filter((b) => b !== 'contact' && b !== 'scene')
       const cell = 'border-[var(--cp-border-strong)] px-3 py-2 min-w-0'
       return root(
         <div className={`flex-1 ${narrow ? 'p-2.5' : 'p-6'}`}>
@@ -264,7 +307,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         <Mark page={page} owner={owner} />
         {heading(narrow ? 'mt-8 text-[28px] leading-tight' : 'mt-12 text-[36px] leading-[1.12]', tx('Everything about your project'))}
         {welcome('mt-3 text-[16px]')}
-        <div className="mt-10 space-y-10">{page.blocks.map((b) => block(b))}</div>
+        <div className="mt-10 space-y-10">{blocks.map((b) => block(b))}</div>
       </main>{foot}</>)
   }
 }

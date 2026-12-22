@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest'
 import {
-  normalizeHex, contrast, textOn, checkContrast, brandVars, patternSvg, patternUrl, PATTERN_IDS,
+  normalizeHex, contrast, textOn, checkContrast, brandVars, brandScale, brandRoles, hexToOklch, oklchToHex, storyOrder, changeFeed, STATUS_IDS, TEMPLATE_BLOCKS, patternSvg, patternUrl, PATTERN_IDS,
   slugify, slugProblem, uniqueSlug, logoProblem, isLogoDataUrl, newPage, sanitizePage, parsePages,
   loadPages, savePages, STORAGE_KEY, moveBlock, toggleBlock, previewPath, slugFromPreviewPath, MAX_LOGO_BYTES,
   type ClientPage, type KeyValueStore,
@@ -29,18 +29,6 @@ describe('colour', () => {
     expect(textOn('#ffff00')).toBe('#111111')
     expect(textOn('#1f2a44')).toBe('#ffffff')
   })
-  it('flags unreadable brand colours against the page surface', () => {
-    const light = checkContrast({ primary: '#ffeb3b', accent: '#1f5fbf', surface: 'light' })
-    expect(light.find((c) => c.pair === 'primary-on-page')!.level).toBe('fail')
-    expect(light.find((c) => c.pair === 'accent-on-page')!.level).toBe('ok')
-    const dark = checkContrast({ primary: '#ffeb3b', accent: '#0a0a0a', surface: 'dark' })
-    expect(dark.find((c) => c.pair === 'primary-on-page')!.level).toBe('ok')
-    expect(dark.find((c) => c.pair === 'accent-on-page')!.level).toBe('fail')
-  })
-  it('only uses the primary for links when readable', () => {
-    expect(brandVars({ primary: '#ffeb3b', accent: '#000000', surface: 'light' })['--cp-link']).toBe('#17171a')
-    expect(brandVars({ primary: '#1f5fbf', accent: '#000000', surface: 'light' })['--cp-link']).toBe('#1f5fbf')
-  })
 })
 
 describe('patterns', () => {
@@ -51,10 +39,10 @@ describe('patterns', () => {
       else expect(svg.startsWith('<svg')).toBe(true)
     }
     expect(patternUrl('none', '#000000')).toBe('none')
-    expect(patternUrl('dots', '#000000')).toMatch(/^url\("data:image\/svg\+xml,/)
+    expect(patternUrl('grid', '#000000')).toMatch(/^url\("data:image\/svg\+xml,/)
   })
   it('never injects a non-hex colour', () => {
-    expect(patternSvg('dots', '"/><script>')).not.toContain('script')
+    expect(patternSvg('grid', '"/><script>')).not.toContain('script')
   })
 })
 
@@ -95,8 +83,7 @@ describe('sanitise and store', () => {
   it('cleans untrusted input', () => {
     const p = sanitizePage({ id: 'x1', slug: 'My Page', primary: 'nope', accent: '#FFF', surface: 'pink', pattern: 'evil', blocks: ['contact', 'models', 'bogus', 'contact'], logo: 'http://x/y.png', contactEmail: 'not-an-email' })!
     expect(p.slug).toBe('my-page')
-    expect(p.primary).toBe('#1f5fbf')
-    expect(p.accent).toBe('#ffffff')
+    expect(p.brand).toBe('#ffffff')
     expect(p.surface).toBe('light')
     expect(p.pattern).toBe('none')
     expect(p.blocks).toEqual(['contact', 'models'])
@@ -136,5 +123,108 @@ describe('blocks and paths', () => {
     expect(slugFromPreviewPath('/workspace/pages/view/acme')).toBe('acme')
     expect(slugFromPreviewPath('/es/workspace/pages/view/acme/')).toBe('acme')
     expect(slugFromPreviewPath('/workspace/pages')).toBe('')
+  })
+})
+
+// Light yellow, mid blue, dark green: one brand colour each, as the client page paints it.
+const BRANDS = { yellow: '#f5c400', blue: '#1f6fd1', green: '#0f4d2a' }
+
+describe('one brand colour, OKLCH scale', () => {
+  it('round-trips through OKLCH', () => {
+    for (const hex of Object.values(BRANDS)) expect(oklchToHex(hexToOklch(hex))).toBe(hex)
+  })
+  it('builds 12 steps, light to dark, with the brand at step 9', () => {
+    for (const hex of Object.values(BRANDS)) {
+      const sc = brandScale(hex)
+      expect(sc).toHaveLength(12)
+      expect(sc[8]).toBe(hex)
+      for (const c of sc) expect(c).toMatch(/^#[0-9a-f]{6}$/)
+      const L = sc.map((c) => hexToOklch(c).l)
+      for (let i = 1; i < 8; i++) expect(L[i]).toBeLessThan(L[i - 1])
+      expect(L[11]).toBeLessThan(L[10])
+      // Same hue family where there is chroma to carry it.
+      if (hexToOklch(hex).c > 0.05) expect(Math.abs(hexToOklch(sc[10]).h - hexToOklch(hex).h)).toBeLessThan(12)
+    }
+  })
+  for (const surface of ['light', 'dark'] as const) {
+    for (const [name, hex] of Object.entries(BRANDS)) {
+      it(`${name} on the ${surface} page: text 4.5:1, UI 3:1`, () => {
+        const checks = checkContrast({ brand: hex, surface })
+        const get = (pair: string) => checks.find((c) => c.pair === pair)!
+        expect(get('link-on-page').ratio).toBeGreaterThanOrEqual(4.5)
+        expect(get('text-on-button').ratio).toBeGreaterThanOrEqual(4.5)
+        expect(get('button-on-page').ratio).toBeGreaterThanOrEqual(3)
+        const v = brandVars({ brand: hex, surface })
+        expect(contrast(v['--cp-link'], v['--cp-card'])).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(v['--cp-brand'], v['--cp-on-brand'])).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(v['--cp-text'], v['--cp-card'])).toBeGreaterThanOrEqual(4.5)
+        expect(contrast(v['--cp-dim'], v['--cp-card'])).toBeGreaterThanOrEqual(4.5)
+      })
+    }
+  }
+  it('keeps a readable brand as is and darkens a light one within its hue', () => {
+    expect(brandRoles(BRANDS.blue, 'light').text).toBe(BRANDS.blue)
+    const y = brandRoles(BRANDS.yellow, 'light')
+    expect(y.text).not.toBe(BRANDS.yellow)
+    expect(brandScale(BRANDS.yellow)).toContain(y.text)
+    expect(checkContrast({ brand: BRANDS.yellow, surface: 'light' }).find((c) => c.pair === 'brand-on-page')!.level).toBe('fail')
+    expect(checkContrast({ brand: BRANDS.yellow, surface: 'light' }).find((c) => c.pair === 'link-on-page')!.step).toBeGreaterThan(9)
+  })
+  it('picks readable text on a fill', () => {
+    expect(textOn('#ffff00')).toBe('#111111')
+    expect(textOn('#1f2a44')).toBe('#ffffff')
+  })
+})
+
+describe('migration of pages saved with two colours', () => {
+  it('takes the accent as the brand, then the primary, then the default', () => {
+    expect(sanitizePage({ id: 'a', slug: 'a', primary: '#112233', accent: '#c2410c' })!.brand).toBe('#c2410c')
+    expect(sanitizePage({ id: 'a', slug: 'a', primary: '#112233' })!.brand).toBe('#112233')
+    expect(sanitizePage({ id: 'a', slug: 'a' })!.brand).toBe('#1f5fbf')
+    expect(sanitizePage({ id: 'a', slug: 'a', brand: '#0f4d2a', accent: '#c2410c' })!.brand).toBe('#0f4d2a')
+    expect('primary' in sanitizePage({ id: 'a', slug: 'a', primary: '#112233', accent: '#c2410c' })!).toBe(false)
+  })
+  it('loads an old stored list unchanged otherwise', () => {
+    const old = [{ id: 'cp_old', name: 'Old', slug: 'old', logo: '', primary: '#1f5fbf', accent: '#c2410c', surface: 'light', pattern: 'waves', welcomeTitle: 'Hi', welcome: '', blocks: ['models', 'contact'], template: 'handover', sceneId: '', milestones: [], asks: [], projectId: '', contactName: '', contactEmail: '', updatedAt: '2026-11-01' }]
+    const [p] = parsePages(JSON.stringify(old))
+    expect(p).toMatchObject({ id: 'cp_old', brand: '#c2410c', pattern: 'none', status: 'none', statusNote: '', blocks: ['models', 'contact'], template: 'handover', welcomeTitle: 'Hi' })
+  })
+  it('retires the decorative patterns', () => {
+    for (const old of ['waves', 'hex', 'dots', 'diagonal']) expect(sanitizePage({ id: 'a', slug: 'a', pattern: old })!.pattern).toBe('none')
+    expect(sanitizePage({ id: 'a', slug: 'a', pattern: 'blueprint' })!.pattern).toBe('blueprint')
+  })
+})
+
+describe('status', () => {
+  it('defaults to none and keeps a valid status and note', () => {
+    expect(newPage('A', [], '2026-12-10T00:00:00Z', 'cp_a')).toMatchObject({ status: 'none', statusNote: '', statusAt: '' })
+    const p = sanitizePage({ id: 'a', slug: 'a', status: 'at-risk', statusNote: 'x'.repeat(400), statusAt: '2026-12-20T10:00:00Z' })!
+    expect(p.status).toBe('at-risk')
+    expect(p.statusNote).toHaveLength(280)
+    expect(p.statusAt).toBe('2026-12-20T10:00:00Z')
+    expect(sanitizePage({ id: 'a', slug: 'a', status: 'great' })!.status).toBe('none')
+    expect(STATUS_IDS).toEqual(['on-track', 'at-risk', 'off-track', 'none'])
+  })
+  it('prefills the brand given to a new page', () => {
+    expect(newPage('A', [], undefined, 'cp_a', '#0F4D2A').brand).toBe('#0f4d2a')
+  })
+})
+
+describe('story order', () => {
+  it('puts verdict, then what changed, then what we need, then the evidence', () => {
+    expect(storyOrder(['models', 'asks', 'contact', 'changes', 'verdict'])).toEqual(['verdict', 'changes', 'asks', 'models', 'contact'])
+    for (const blocks of Object.values(TEMPLATE_BLOCKS)) expect(storyOrder(blocks)).toEqual(blocks)
+  })
+  it('feeds the latest changes, newest first, at most 7', () => {
+    const v = (label: string, date: string, score: number, fixedIssues: number) => ({ label, date, score, issues: 10, fixedIssues })
+    const feed = changeFeed([{ name: 'Hotel', versions: [v('v1', '2026-11-01', 60, 0), v('v2', '2026-12-01', 72, 14)] }])
+    expect(feed).toEqual([
+      { kind: 'version', project: 'Hotel', version: 'v2', date: '2026-12-01', value: 0 },
+      { kind: 'score', project: 'Hotel', version: 'v2', date: '2026-12-01', value: 12 },
+      { kind: 'fixed', project: 'Hotel', version: 'v2', date: '2026-12-01', value: 14 },
+    ])
+    const many = Array.from({ length: 9 }, (_, i) => v(`v${i + 1}`, `2026-0${1 + (i % 9)}-01`, 50 + i, 3))
+    expect(changeFeed([{ name: 'H', versions: many }], '2025-01-01')).toHaveLength(7)
+    expect(changeFeed([{ name: 'H', versions: [] }])).toEqual([])
   })
 })
