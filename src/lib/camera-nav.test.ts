@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clearPolar, createMapDrag, eyeForGrab, eyeForPinch, fingersAt, flickVelocity, glideReach, grabAt, groundReach, orbitDistance, tether, turnDistance, turned, twoFingerMode, wrapAngle, type MapDrag } from './camera-map'
+import { azimuthOfNorth, clearPolar, createMapDrag, eyeForGrab, eyeForPinch, fingersAt, flickVelocity, glideReach, grabAt, groundReach, headingOf, orbitDistance, tether, turnDistance, turned, twoFingerMode, wrapAngle, type MapDrag } from './camera-map'
 import { rayToGround } from './camera-travel'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
@@ -65,6 +65,7 @@ describe('dragging on the map', () => {
       pinch: () => undefined,
       pinchMove: () => undefined,
       turnBy: () => undefined,
+      turnTo: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: NONE, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -121,6 +122,7 @@ describe('buttons over the map', () => {
       pinch: () => undefined,
       pinchMove: () => undefined,
       turnBy: () => undefined,
+      turnTo: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
     const press = (patch: Record<string, unknown>) => {
@@ -186,6 +188,7 @@ describe('fingers over the map', () => {
       pinch: (a, b) => { log.push(`pinch ${a.x} ${b.x}`) },
       pinchMove: (a, b) => { log.push(`to ${a.x} ${b.x}`) },
       turnBy: () => undefined,
+      turnTo: () => undefined,
     }
     const teardown = bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
     return { log, controls, target, teardown, orbit: () => orbit?.() }
@@ -299,6 +302,7 @@ describe('a press on the map that is not a drag for us', () => {
       pinch: () => undefined,
       pinchMove: () => undefined,
       turnBy: () => undefined,
+      turnTo: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -543,6 +547,23 @@ describe('a pan that something else interrupts', () => {
     expect(cam.y).toBeGreaterThanOrEqual(1.59)
     for (let i = 0; i < 80; i++) drag.turnBy(0, -0.05, false)
     expect(Math.hypot(cam.x - pivot.x, cam.z - pivot.z)).toBeLessThan(r * 0.02)
+  })
+
+  it('the compass turns to north the short way and looks from above', () => {
+    // North is -z here; the view looks east.
+    const north = { x: 0, z: -1 }
+    expect(headingOf(azimuthOfNorth(north), north)).toBeCloseTo(0)
+    expect(headingOf(-Math.PI / 2, north)).toBeCloseTo(Math.PI / 2)
+    // The map turned: north is where +x was.
+    expect(headingOf(-Math.PI / 2, { x: 1, z: 0 })).toBeCloseTo(0)
+    const { cam, drag, run, target } = flying()
+    drag.turnBy(0, 0, true)
+    const pivot = { ...target()! }
+    drag.turnTo(azimuthOfNorth(north), null)
+    expect(run() * 16).toBeLessThan(800)
+    expect(cam.x).toBeCloseTo(pivot.x)
+    expect(cam.z).toBeGreaterThan(pivot.z)
+    expect(cam.y).toBeCloseTo(100)
   })
 
   it('adds up with the movement keys', async () => {

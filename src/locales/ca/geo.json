@@ -1,4 +1,10 @@
 {
+  "compass": {
+    "label": "Brúixola",
+    "north": "Tornar al nord",
+    "fromAbove": "Veure des de dalt",
+    "tilted": "Veure en 3D"
+  },
   "panel": {
     "title": "Mapa",
     "close": "Tanca el panell",

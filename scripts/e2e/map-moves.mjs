@@ -1,14 +1,14 @@
-// Moves the map makes by itself, in the real viewer: coasting after a drag and
-// the double-click flight; and moves with keys and with fingers (Chrome's own touch events, not a
+// Moves the map makes by itself, in the real viewer: coasting after a drag, the
+// double-click flight and the compass; and moves with keys and with fingers (Chrome's own touch events, not a
 // phone). Real input events; after each one the camera must stand still and drawing go back to
 // what it was at rest.
-//   VITE_FEATURE_GIS=true npx vite --port 5394 &  node scripts/e2e/map-moves.mjs <outDir> [baseUrl] [glide,fly,touch,keys]
+//   VITE_FEATURE_GIS=true npx vite --port 5394 &  node scripts/e2e/map-moves.mjs <outDir> [baseUrl] [glide,fly,touch,keys,compass,phone]
 // Needs the DEV build: it reads the camera through window.__measure.
 import { chromium } from 'playwright-core'
 
 const OUT = process.argv[2] ?? '.'
 const BASE = process.argv[3] ?? 'http://localhost:5394'
-const want = (part) => (process.argv[4] ?? 'glide,fly,touch,keys').split(',').includes(part)
+const want = (part) => (process.argv[4] ?? 'glide,fly,touch,keys,compass,phone').split(',').includes(part)
 const MODEL = `${BASE}/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc`
 const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: true,
@@ -354,7 +354,80 @@ try {
     }
   }
 
+  if (want('compass')) {
+    await part('compass')
+    const compass = page.getByTestId('map-compass')
+    const [tilt, north] = [compass.locator('button').nth(0), compass.locator('button').nth(1)]
+    // True north from the map itself: a step up in latitude, not the code's own answer.
+    const bearing = () => page.evaluate(async () => {
+      const geo = await window.__measure.geo()
+      const g = geo.getAnchor().placement
+      const [a, b] = [geo.sceneOfLatLon(g.lat, g.lon), geo.sceneOfLatLon(g.lat + 0.001, g.lon)]
+      const d = window.__measure.camera().getWorldDirection(a.clone())
+      const w = Math.atan2(d.x, -d.z) - Math.atan2(b.x - a.x, -(b.z - a.z))
+      const shown = Number(/rotate\(([-\d.]+)/.exec(document.querySelector('[data-testid=map-compass] g').getAttribute('transform'))[1])
+      return { real: (Math.atan2(Math.sin(w), Math.cos(w)) * 180) / Math.PI, shown }
+    })
+    /** A short move takes longer on a page that stalls: wait until the camera stands still. */
+    const landed = async () => {
+      await sleep(300)
+      for (let i = 0, last = null; i < 40; i++) {
+        const now = JSON.stringify(await pose())
+        if (now === last) return
+        last = now
+        await sleep(250)
+      }
+    }
+    const apart = (b) => Math.abs(((b.real + b.shown + 540) % 360) - 180)
+    for (const az of [Math.PI, 0.7, -1.9]) {
+      await stand(-150, -900, 300, 0.6, az)
+      const b = await bearing()
+      check('the needle shows real north', apart(b) < 0.2, `looking ${b.real.toFixed(1)} deg from north, needle at ${b.shown}`)
+    }
+    await page.screenshot({ path: `${OUT}/compass-wide.png` })
+    const mid = await pick(at(0.5, 0.5))
+    await north.click()
+    await landed()
+    let b = await bearing()
+    const p = await pose()
+    check('a click turns north up', Math.abs(b.real) < 0.1 && Math.abs(p.h - 300) < 40, `${b.real.toFixed(2)} deg, height ${p.h.toFixed(0)}, middle was ${gap(mid.p, p.at).toFixed(0)} m away`)
+    await tilt.click(); await landed()
+    const above = await pose()
+    b = await bearing()
+    await page.screenshot({ path: `${OUT}/compass-above.png` })
+    check('seen from above, north still up', above.polar < 0.02 && Math.abs(b.shown) < 0.2, `polar ${above.polar.toFixed(3)}, needle ${b.shown}, button says ${await tilt.getAttribute('aria-label')}`)
+    // By keyboard, and interrupted by a wheel.
+    await tilt.focus(); await page.keyboard.press('Enter'); await landed()
+    check('and back in 3D from the keyboard', Math.abs((await pose()).polar - 0.95) < 0.02, `focus kept: ${await tilt.evaluate((e) => e === document.activeElement)}`)
+    await rests('compass')
+    await stand(-150, -900, 300, 0.6, 0.2)
+    await north.click(); await sleep(120)
+    await page.mouse.move(...at(0.3, 0.5)); await page.mouse.wheel(0, 1); await sleep(900)
+    check('a wheel interrupts the turn', Math.abs((await bearing()).real) > 5)
+    await page.evaluate(() => window.__measure.controls().setLookAt(0, 200, 300, 0, 0, 0, false))
+    await page.keyboard.press('g'); await sleep(500)
+    check('it leaves while walking', await compass.count() === 0)
+    await page.keyboard.press('g'); await sleep(500)
+  }
+
   const low = await page.evaluate(() => window.__low)
   check('never under the ground', low > 1.55, `lowest ${low.toFixed(2)} m, at ${await page.evaluate(() => JSON.stringify(window.__lowAt))}`)
+  // A phone-sized window with touch, opened that way: the compass under a finger.
+  if (want('phone')) {
+    await page.close()
+    const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'es-ES' })
+    await phone.addInitScript(() => localStorage.setItem('ifc-geo-consent:v1', '1'))
+    await phone.goto(`${BASE}/?lang=es&model=${MODEL}&map=terrain,buildings&validate=0`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+    const north = phone.getByTestId('map-compass').locator('button').nth(1)
+    await north.waitFor({ timeout: 150_000 })
+    await sleep(12_000)
+    await phone.screenshot({ path: `${OUT}/compass-phone.png` })
+    const own = await north.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, top: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button') === e } })
+    await phone.touchscreen.tap(own.x, own.y)
+    await sleep(3000)
+    const turn = await north.locator('g').getAttribute('transform')
+    check('on a phone the compass is free and answers a tap', own.top && own.w >= 40 && Math.abs(Number(/rotate\(([-\d.]+)/.exec(turn)[1])) < 0.2, `${JSON.stringify(own)} ${turn}`)
+    await phone.screenshot({ path: `${OUT}/compass-phone-north.png` })
+  }
 } finally { await browser.close() }
 process.exit(failed ? 1 : 0)

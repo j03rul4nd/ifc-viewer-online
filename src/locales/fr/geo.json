@@ -1,4 +1,10 @@
 {
+  "compass": {
+    "label": "Boussole",
+    "north": "Remettre le nord en haut",
+    "fromAbove": "Voir d'en haut",
+    "tilted": "Voir en 3D"
+  },
   "panel": {
     "title": "Carte",
     "close": "Fermer le panneau",

@@ -1,4 +1,10 @@
 {
+  "compass": {
+    "label": "Brújula",
+    "north": "Volver al norte",
+    "fromAbove": "Ver desde arriba",
+    "tilted": "Ver en 3D"
+  },
   "panel": {
     "title": "Mapa",
     "close": "Cerrar panel",

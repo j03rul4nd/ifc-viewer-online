@@ -11,7 +11,7 @@ import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
 import { createTraveller, rayToGround, type Vec } from './camera-travel'
-import { AT_YOUR_FEET_M, clearPolar, createMapDrag, FLOOR_M, tether } from './camera-map'
+import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, tether } from './camera-map'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { fewerPixelsCanHelp, FrameGate, GestureScale, ResolutionGovernor } from './perf/render-governor'
@@ -576,6 +576,18 @@ export interface ViewerAPI {
    * the ids has geometry.
    */
   frameItems(ids: ReadonlyArray<string>, opts?: CameraPresetOptions): boolean
+  /**
+   * Which way the view looks over the map, in radians clockwise from true north,
+   * and whether from straight above. Null without a map to turn: off, on a plan
+   * or elevation, underground, or walking.
+   */
+  getMapHeading(): { heading: number; fromAbove: boolean } | null
+  /** Called whenever that may have changed, up to once a frame. Returns unsubscribe. */
+  onMapHeadingChange(cb: () => void): () => void
+  /** Turn the map until north is up, around the middle of the view. */
+  turnMapNorth(): void
+  /** See the map from straight above, or at an angle again. */
+  tiltMap(fromAbove: boolean): void
   /**
    * First-person walk mode: WASD to move, left-drag to look, Q/E for height.
    *
@@ -2142,13 +2154,16 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     }
   }
 
+  /** Over the map, above its ground and in perspective: where the hands move the map. */
+  const overMap = (): boolean => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true
+    && travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null
+
   /** Pans that hold the ground, and orbits around what is in view, on the map. */
   function createMapDragging(): ReturnType<typeof createMapDrag> {
     const ctrls = world.camera.controls
     const box = new THREE.Vector3()
     return createMapDrag({
-      active: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true
-        && travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null,
+      active: overMap,
       free: () => !walkNav?.isActive() && !measureSystem.isActive() && !sectionSystem.isPlacing() && !sectionSystem.isOverHandle()
         && !geoPointerSuppressed && !floodPointerSuppressed && !sceneGizmo?.isHot(),
       getPose: drawnPose,
@@ -2244,6 +2259,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   world.camera.controls.addEventListener('update', keepAboveGround)
 
   const mapDrag = createMapDragging()
+  /** Nearer to the vertical than this counts as seen from above. */
+  const FROM_ABOVE_POLAR = 0.12
+  /** The angle the compass goes back to from there: a calm view of the streets. */
+  const TILTED_POLAR = 0.95
   let unbindNavigation: (() => void) | null = null
   try {
     const ctrls = world.camera.controls
@@ -3666,6 +3685,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       measure: measureSystem, sections: sectionSystem, picker, travelPicker, travelGroundAt, pickForDrag,
       camera: () => world.camera.three,
       scene: () => world.scene.three,
+      geo: () => geoLoadPromise,
       frame: () => { const b = combinedModelsBox(); if (!b.isEmpty()) void world.camera.controls.fitToBox(b, false) },
       controls: () => world.camera.controls,
       recordingCanvas: () => recording?.canvas ?? null,
@@ -4340,6 +4360,32 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     resetCamera() {
       walkNav?.stop()
       void world.camera.controls.setLookAt(30, 24, 36, 0, 2, 0, true)
+    },
+
+    getMapHeading() {
+      if (!geoSystemInstance || walkNav?.isActive() || !overMap()) return null
+      const { azimuthAngle, polarAngle } = world.camera.controls
+      return { heading: headingOf(azimuthAngle, geoSystemInstance.getNorthDirection()), fromAbove: polarAngle < FROM_ABOVE_POLAR }
+    },
+
+    onMapHeadingChange(cb) {
+      const controls = world.camera.controls
+      controls.addEventListener('update', cb)
+      world.camera.projection.onChanged.add(cb)
+      walkStateSubscribers.add(cb)
+      return () => {
+        controls.removeEventListener('update', cb)
+        world.camera.projection.onChanged.remove(cb)
+        walkStateSubscribers.delete(cb)
+      }
+    },
+
+    turnMapNorth() {
+      if (geoSystemInstance) mapDrag.turnTo(azimuthOfNorth(geoSystemInstance.getNorthDirection()), null)
+    },
+
+    tiltMap(fromAbove: boolean) {
+      mapDrag.turnTo(null, fromAbove ? 0.01 : TILTED_POLAR)
     },
 
     setWalkMode(on: boolean): boolean {

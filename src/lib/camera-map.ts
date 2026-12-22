@@ -99,6 +99,15 @@ export const ease = (k: number): number => {
   return t * t * (3 - 2 * t)
 }
 
+const TURN_MS = 700
+/** Seen from above, the map is at least this far down: a plan of one paving stone is none. */
+const ABOVE_M = 60
+
+/** Which way the view looks, in radians clockwise from `north` (its scene direction). */
+export const headingOf = (azimuth: number, north: { x: number; z: number }): number => wrapAngle(azimuthOfNorth(north) - azimuth)
+/** The azimuth of a view that looks north. */
+export const azimuthOfNorth = (north: { x: number; z: number }): number => Math.atan2(-north.x, -north.z)
+
 /** What a pan holds on to, decided when it starts. */
 export type Grab =
   /** A point of the ground: it stays under the cursor and the height is kept.
@@ -383,6 +392,11 @@ export interface MapDrag {
    * the first of a run: the ones that follow go around the same point.
    */
   turnBy(azimuth: number, polar: number, start: boolean): void
+  /**
+   * Turn, or tilt, around the middle of the view in a short eased move. Null
+   * leaves that angle as it is.
+   */
+  turnTo(azimuth: number | null, polar: number | null): void
   /** Any press, wheel or key: whatever moves by itself stops where it is. */
   stop(): void
 }
@@ -558,6 +572,20 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     t.polar = Math.min(max, Math.max(min, t.polar + polar))
     const to = standAround(t.pivot, t.radius, t.azimuth, t.polar)
     place(to.eye, to.view, to.distance, t.aboveGround)
+  }
+
+  function turnTo(azimuth: number | null, polar: number | null): void {
+    if (!host.active()) return
+    const s = stance()
+    const radius = middleDistance(s.eye, s.view, s.distance)
+    const pivot = ahead(s.eye, s.view, radius)
+    const turn = azimuth === null ? 0 : wrapAngle(azimuth - s.azimuth)
+    const tilt = polar === null ? 0 : polar - s.polar
+    const away = tilt < 0 ? Math.max(radius, ABOVE_M) : radius
+    animate(TURN_MS, (ms) => {
+      const k = ease(ms / TURN_MS)
+      return standAround(pivot, radius + (away - radius) * k, s.azimuth + turn * k, s.polar + tilt * k)
+    })
   }
 
   /** Two fingers up or down: tilt around the middle of the view. */
@@ -769,6 +797,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     pinchMove,
     fly,
     turnBy,
+    turnTo,
     stop,
   }
 }

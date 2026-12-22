@@ -43,6 +43,7 @@ import { useWakeLock } from './hooks/useWakeLock'
 import ValidationPanel from './components/ValidationPanel'
 import ToastContainer from './components/ToastContainer'
 import CameraControls from './components/CameraControls'
+import MapCompass from './components/geo/MapCompass'
 import WalkHud from './components/WalkHud'
 import ModelInfoPanel from './components/ModelInfoPanel'
 import ScenePanel from './components/ScenePanel'
@@ -5925,6 +5926,8 @@ export default function App() {
                       onToggle={toggleCameraControls}
                     />
                   )}
+
+                  {effectiveChrome.showCameraControls && tourMode !== 'playing' && <MapCompass viewerApiRef={viewerApiRef} />}
 
                   {/* Data legend — a chip in the corner while data layers are
                       visible; the legend itself only when the viewer opens it. */}

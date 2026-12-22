@@ -1,4 +1,10 @@
 {
+  "compass": {
+    "label": "Compass",
+    "north": "Turn north up",
+    "fromAbove": "See from above",
+    "tilted": "See in 3D"
+  },
   "panel": {
     "title": "Map",
     "close": "Close panel",
