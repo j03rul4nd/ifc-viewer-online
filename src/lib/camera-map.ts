@@ -692,7 +692,8 @@ export function createMapDrag(host: MapDragHost): MapDrag {
 
   /** The hand let go of the map at `t`: it goes on for a moment. */
   function coast(t: number): void {
-    if (!held || waiting || host.reducedMotion()) return
+    // With a tool in hand the view must stay where it was put.
+    if (!held || waiting || !host.free() || host.reducedMotion()) return
     const { view, distance } = held
     const from = host.heldAt()
     const v = flickVelocity(samples, t, reachAt(heightAt(from)))

@@ -358,11 +358,12 @@ describe('a pan that something else interrupts', () => {
       return { x: r.x / l, y: r.y / l, z: r.z / l }
     }
     let poses = 0
+    const tool = { free: true }
     let aim: { x: number; y: number; z: number } | null = null
     const at = () => ({ ...cam })
     const drag = createMapDrag({
       active: () => true,
-      free: () => true,
+      free: () => tool.free,
       middle: () => ({ x: 0, y: 0 }),
       leash: () => null,
       getPose: () => ({ position: at(), target: { x: cam.x + view.x * distance, y: cam.y + view.y * distance, z: cam.z } }),
@@ -388,7 +389,7 @@ describe('a pan that something else interrupts', () => {
       for (; next && n < max; n++) { const cb = next; next = null; cb((clock += 16)) }
       return n
     }
-    return { cam, drag, run, glide: (m: number) => { left = m }, poses: () => poses, target: () => aim }
+    return { cam, drag, run, tool, glide: (m: number) => { left = m }, poses: () => poses, target: () => aim }
   }
 
   it('goes on from where a wheel notch left the camera', async () => {
@@ -450,6 +451,10 @@ describe('a pan that something else interrupts', () => {
       const calm = flying(140, false, true)
       await flick(calm)
       expect(calm.run()).toBe(0)
+      const measuring = flying()
+      measuring.tool.free = false
+      await flick(measuring)
+      expect(measuring.run()).toBe(0)
       const slow = [0, 50, 100].map((t) => ({ t, x: t / 20, y: 0, eye: { x: t, y: 0, z: 0 } }))
       expect(flickVelocity(slow, 100, 1e4)).toBeNull()
     })
