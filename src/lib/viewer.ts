@@ -29,6 +29,7 @@ import { calibrateLevels, mergeLevels, type Level, type RawStorey } from './meas
 import { createOverlayController, type SeverityFilter, type OverlayMaterials } from './overlay-controller'
 import { ownerModelId } from './element-owner'
 import { pivotForYaw } from './geo/multi-placement'
+import { createPhotoLook, groupByPreset, loadDefaultHdri, PBR_PRESETS } from './presentation/photo-look'
 import { resolveThemedBackground, followsTheme, DEFAULT_BACKGROUND, type BackgroundSettings } from './scene/background'
 import { getSceneTheme, subscribeSceneTheme, type SceneTheme } from '../theme/sceneTheme'
 import { clearInspectorTarget } from './inspector'
@@ -482,6 +483,12 @@ export interface ViewerAPI {
    * the fragments have been updated, so a takeSnapshot() right after sees it.
    */
   setPresentationLook(look: PresentationLook | null): Promise<void>
+  /**
+   * Photo look (T-408): HDRI light, AgX, soft sun shadows on a ground catcher
+   * and the PBR material table by IFC class. Off by default; resolves false
+   * (and does nothing) on touch / low-memory devices. Off restores the palette.
+   */
+  setPhotoLook(on: boolean): Promise<boolean>
   /**
    * Paint some elements and fade the rest, for going from one to the next.
    * Only the first call repaints the whole model; after that only what changes
@@ -2476,6 +2483,36 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const SPOT_COLOR = '#d6402b', SPOT_REST = '#8f949c', SPOT_REST_OPACITY = 0.16
   const SPOT_MAT = lookMaterial(SPOT_COLOR), SPOT_REST_MAT = lookMaterial(SPOT_REST, SPOT_REST_OPACITY)
 
+  // ─── Photo look (T-408) ───────────────────────────────────────────────
+  const photoLookAllowed = (): boolean => {
+    if (coarsePointer) return false
+    const mem = (navigator as { deviceMemory?: number }).deviceMemory
+    return !(typeof mem === 'number' && mem < 4)
+  }
+  const photoLook = createPhotoLook({
+    renderer: world.renderer!.three,
+    scene: world.scene.three,
+    sun: dir,
+    getBounds: () => { const b = combinedModelsBox(); return b.isEmpty() ? null : b },
+    getModelRoots: () => [...modelObjects.values()].map((m) => m.object),
+    loadEnvironment: () => loadDefaultHdri(),
+    async paint() {
+      hidePresentationGrid(true)
+      for (const [modelId, model] of modelObjects) {
+        await model.resetHighlight(undefined)
+        const groups = groupByPreset(typeMapByModel.get(modelId) ?? new Map<number, string>())
+        for (const [key, ids] of groups) {
+          const p = PBR_PRESETS[key]
+          if (ids.length) await model.highlight(ids, lookMaterial(p.color, p.opacity))
+        }
+      }
+      twinSuppressed = true
+      await fragmentsManager.core.update(true)
+      photoLook.refresh()
+    },
+    unpaint: () => paintLook(null),
+  })
+
   async function paintLook(look: PresentationLook | null): Promise<void> {
     spotlight = null
     if (!sectionPrevPlanes) hidePresentationGrid(!!look?.hideGrid)
@@ -4413,6 +4450,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     setPresentationLook: paintLook,
 
+    async setPhotoLook(on: boolean) {
+      if (!on) { await photoLook.disable(); return true }
+      if (!photoLookAllowed()) return false
+      await photoLook.enable()
+      return true
+    },
+
     async setPresentationSection(section) {
       const wr3 = world.renderer!.three
       wr3.clippingPlanes = sectionPrevPlanes ?? wr3.clippingPlanes
@@ -6194,6 +6238,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
 
     dispose() {
+      void photoLook.dispose()
       unsubscribeSceneTheme()
       stopTurntable()
       uprightObserver?.disconnect()
