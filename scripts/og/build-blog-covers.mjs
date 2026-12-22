@@ -287,6 +287,11 @@ const REAL_CAPTURE_BY_KEY = {
   '3d-sketching-online-draw-in-3d': { source: 'public/blog/images/3d-sketch-twisted-tower-browser-1600x900.jpg', badge: { en: 'REAL ENGINE · DRAW LIVE', es: 'MOTOR REAL · DIBUJA EN VIVO' }, shortTitle: '3D SKETCHING ONLINE' },
   'sketch-over-ifc-bim-model-redline': { source: 'public/blog/images/3d-sketch-redlines-over-ifc-model-1600x900.jpg', badge: { en: 'REAL IFC · SKETCH OVER IT', es: 'IFC REAL · BOCETA ENCIMA' }, shortTitle: 'SKETCH OVER IFC IN 3D' },
   'digital-twin-infrastructure-concept-sketch': { source: 'public/blog/images/3d-sketch-cable-stayed-bridge-monitoring-1600x900.jpg', badge: { en: 'ILLUSTRATION · LIVE DEMO', es: 'ILUSTRACIÓN · DEMO EN VIVO' }, shortTitle: 'SKETCH A DIGITAL TWIN' },
+  'fast-ifc-viewer-browser-performance': {
+    source: 'public/blog/images/fast-ifc-viewer-browser-performance-1600x900.jpg',
+    badge: { en: 'ACTUAL VIEWER · MEASURED', es: 'VISOR REAL · CON MEDICIONES' },
+    shortTitle: 'WHAT MAKES AN IFC VIEWER FAST',
+  },
   'foldable-phone-ifc-viewer': {
     source: 'public/blog/images/foldable-ifc-viewer-book-posture.jpg',
     badge: { en: 'ACTUAL VIEWER · TWO SCREENS', es: 'VISOR REAL · DOS PANTALLAS' },
