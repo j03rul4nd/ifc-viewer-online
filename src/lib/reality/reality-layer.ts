@@ -65,6 +65,22 @@ export function frustumSizeFor(subjectRadius: number, centres: readonly Vec3[]):
   return med > 0 ? Math.min(base, Math.max(base * 0.8, med * 3)) : base
 }
 
+/**
+ * Photo thumbnails on frustums: how many and how big. Phones and low-memory
+ * devices get fewer, smaller ones (each is a GPU texture).
+ */
+export function thumbnailBudget(env: { coarsePointer?: boolean; deviceMemory?: number } = probeDevice()): { count: number; px: number } {
+  const constrained = !!env.coarsePointer || (env.deviceMemory !== undefined && env.deviceMemory <= 4)
+  return constrained ? { count: 16, px: 160 } : { count: 48, px: 256 }
+}
+
+function probeDevice(): { coarsePointer?: boolean; deviceMemory?: number } {
+  if (typeof window === 'undefined') return {}
+  const coarsePointer = typeof window.matchMedia === 'function' ? window.matchMedia('(pointer: coarse)').matches : false
+  const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+  return { coarsePointer, deviceMemory }
+}
+
 export class RealityLayer {
   readonly object = new THREE.Group()
   readonly frustums: FrustumSet
@@ -79,7 +95,8 @@ export class RealityLayer {
     const centres = capture.poses.map((p) => p.position)
     this.subject = subjectBox(capture.poses, capture.points)
     const size = opts.frustumSize ?? frustumSizeFor(this.subject.radius, centres)
-    const fo: FrustumSetOptions = { size, color: opts.frustumColor ?? FRUSTUM_COLOR, maxTextured: opts.maxTextured ?? 64 }
+    const budget = thumbnailBudget()
+    const fo: FrustumSetOptions = { size, color: opts.frustumColor ?? FRUSTUM_COLOR, maxTextured: opts.maxTextured ?? budget.count, thumbnailSize: budget.px }
     this.frustums = new FrustumSet(capture.poses, capture.cameras, fo)
     this.object.add(this.frustums.object)
     this.trajectory = centres.length >= 2 ? new TrajectoryLine(centres, { color: opts.trajectoryColor ?? CAPTURE_COLORS.a, width: 4 }) : null

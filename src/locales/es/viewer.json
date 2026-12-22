@@ -199,7 +199,8 @@
         "single": "Archivo único"
       },
       "editScan": "Editar en el panel Nube de puntos",
-      "topics": "Temas: {{names}}"
+      "topics": "Temas: {{names}}",
+      "openLayer": "Abrir sus controles"
     },
     "scope": {
       "label": "Ámbito",

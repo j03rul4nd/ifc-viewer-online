@@ -220,5 +220,78 @@
     "frame3d": "Encuadrar en la vista 3D",
     "typeIssues": "{{count}} incidencia de validación",
     "typeIssues_other": "{{count}} incidencias de validación"
+  },
+  "layer": {
+    "actions": {
+      "clip": "Crear un clip",
+      "frame": "Encuadrar",
+      "hideOthers": "Ocultar los demás",
+      "isolate": "Aislar",
+      "remove": "Quitar",
+      "removeConfirm": "Pulsa otra vez para quitar",
+      "showAll": "Mostrar todo de nuevo",
+      "title": "Acciones"
+    },
+    "advanced": {
+      "hint": "Correcciones finas. Casi nunca hacen falta.",
+      "pcPanel": "Abrir el panel completo de nubes de puntos",
+      "title": "Avanzado"
+    },
+    "appearance": "Apariencia",
+    "credit": "Fuente: {{source}}",
+    "crop": {
+      "bottom": "Abajo",
+      "floaters": "Quitar flotantes",
+      "height": "Rango de altura",
+      "heightHint": "Compartido por todos los escaneos de la escena.",
+      "radius": "Recortar con un radio",
+      "radiusSize": "Radio",
+      "title": "Recorte",
+      "top": "Arriba",
+      "unavailable": "Esta capa no se puede recortar aquí."
+    },
+    "gone": "Esta capa ya no está en la escena.",
+    "openFromPoint": "Controles de la capa",
+    "place": {
+      "alignMap": "Alinear con el mapa",
+      "beside": "Colocar junto al modelo",
+      "besideHint": "Ponerla al lado del modelo, suelo con suelo, sin solaparse.",
+      "exact": "valor exacto",
+      "fit": "Ajustar al modelo",
+      "fitHint": "Asentarla sobre el modelo: centrada, suelo con suelo.",
+      "handle": "Manipulador en la vista 3D",
+      "handleMove": "Mover",
+      "handleOff": "Desactivado",
+      "handleTurn": "Girar",
+      "hint": "Escribe un valor o arrastra.",
+      "needModel": "Abre un modelo IFC para usar esto.",
+      "reset": "Restablecer colocación",
+      "title": "Colocación"
+    },
+    "type": {
+      "scan": "Nube de puntos"
+    },
+    "update": {
+      "failed": "No se pudo sustituir el archivo. La capa no ha cambiado.",
+      "officialLidar": "Actualizar con LiDAR oficial",
+      "reload": "Recargar",
+      "reloadHint": "Volver a leer el mismo archivo.",
+      "reloadPick": "Elige el archivo para leerlo de nuevo.",
+      "replace": "Sustituir archivo",
+      "replaceHint": "Conserva la colocación y el aspecto.",
+      "working": "Procesando…",
+      "title": "Actualizar"
+    },
+    "visible": "Visible",
+    "count": {
+      "points": "{{n}} puntos",
+      "splats": "{{n}} splats",
+      "cameras": "{{n}} cámaras"
+    },
+    "terrain": {
+      "lifted": "Ajustada al terreno (+{{m}} m)",
+      "undo": "Deshacer",
+      "seated": "Asentada en el suelo ({{m}} m)"
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { createFindingIsolation, type FindingTarget } from './lib/project/finding-isolation'
+import { useLayerSceneHooks } from './components/layer-inspector/useLayerSceneHooks'
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTheme } from './theme'
 import { setPainCardSurface } from './lib/pain/pain-card'
@@ -668,6 +669,8 @@ export default function App() {
   // host iframe (blog, CDE panel, third-party screen) should show.
   const urlParams   = useMemo(() => parseAppUrlParams(), [])
   const skiScene    = useMemo(() => isSkiDemoScene(), [])
+  // A georeferenced scan alone anchors the scene: the map opens on its street.
+  const sceneAnchored = useSceneAnchorStore((s) => s.anchor !== null)
   const embedChrome = useMemo(() => resolveEmbedChrome(urlParams), [urlParams])
 
   // ── Client presentation skin (D-25) ───────────────────────────────────────
@@ -1100,6 +1103,8 @@ export default function App() {
   // Viewer interaction state
   const [viewerStyle] = useState<ViewerStyle>('shaded')
   const [selected,   setSelected]   = useState<SelectedInfo | null>(null)
+  // Scans / splats / captures: click in 3D opens their controls; buried georeferenced scans are lifted onto the terrain.
+  useLayerSceneHooks(viewerApiRef, selected ? `${selected.modelId ?? ''}:${selected.id}` : null)
   // Spaces start hidden — see DEFAULT_HIDDEN_TYPES for why a room's air was
   // tinting the whole facade.
   const [hidden,     setHidden]     = useState<Set<string>>(() => new Set(DEFAULT_HIDDEN_TYPES))
@@ -6017,7 +6022,7 @@ export default function App() {
                       a scene or the SDK asks for is answered by this controller
                       (sdk:site) — without it `?map=…&ui=client` never came up. */}
                   {/* A slope-hazard study needs no model: a KMZ anchors the map (hazard/anchor.ts). */}
-                  {isGisEnabled() && (sceneModels.length > 0 || isHazardEnabled() || skiScene) && (
+                  {isGisEnabled() && (sceneModels.length > 0 || sceneAnchored || isHazardEnabled() || skiScene) && (
                     <React.Suspense fallback={null}>
                       <GeoPanel viewerApiRef={viewerApiRef} panel={!clientMode} />
                     </React.Suspense>

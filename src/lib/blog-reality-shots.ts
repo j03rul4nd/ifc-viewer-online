@@ -25,7 +25,12 @@ export type RealityShot = {
   src: string
   /** Poster frame, relative to public/. The pending poster until recorded. */
   poster: string
+  /** Carries an ambient music bed (original, CC0): the player shows a sound button. */
+  music?: boolean
 }
+
+/** Credit for the clips' music bed (language-neutral). */
+export const REALITY_MUSIC_CREDIT = '♪ Original ambient score, CC0'
 
 export const REALITY_SLUGS = {
   drone: 'drone-video-to-3d-next-to-ifc',
@@ -33,14 +38,14 @@ export const REALITY_SLUGS = {
   lidar: 'open-national-lidar-around-your-building',
 } as const
 
-const shot = (id: string, post: string, brief: string, src = '', poster = REALITY_PENDING_POSTER): RealityShot => ({ id, post, brief, src, poster })
+const shot = (id: string, post: string, brief: string, src = '', poster = REALITY_PENDING_POSTER, music = false): RealityShot => ({ id, post, brief, src, poster, ...(music ? { music } : {}) })
 const rec = (name: string): [string, string] => [`blog/videos/reality/${name}.mp4`, `blog/images/reality/${name}-poster.jpg`]
 
 export const REALITY_SHOTS = {
-  'reality-video:colmap-drop': shot('reality-video:colmap-drop', REALITY_SLUGS.drone, 'Pexels silos orbit: drop the sparse/0 folder next to an IFC; camera frustums ring out and the sparse points appear. 10 s, 16:9.', ...rec('colmap-drop')),
-  'reality-video:drone-reveal': shot('reality-video:drone-reveal', REALITY_SLUGS.drone, 'Cinematic "drone reveal" on the Pexels silos capture: one frustum, the ring of cameras, points, the IFC landing last. 16:9 cut of T-367 cinematic-droneReveal.', ...rec('drone-reveal')),
-  'reality-video:splat-next-to-ifc': shot('reality-video:splat-next-to-ifc', REALITY_SLUGS.formats, 'Hospital splat (Pexels orbit, .sog) with its COLMAP project beside a sample IFC, bimOverlay orbit; composition only, not aligned. 10 s.', ...rec('splat-next-to-ifc')),
-  'reality-video:icgc-laz-around-ifc': shot('reality-video:icgc-laz-around-ifc', REALITY_SLUGS.lidar, 'ICGC LiDAR tile (Barcelona, Glòries) dropped next to a georeferenced IFC; attribution "© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0" visible. 10 s.', ...rec('icgc-laz-around-ifc')),
+  'reality-video:colmap-drop': shot('reality-video:colmap-drop', REALITY_SLUGS.drone, 'Pexels village church orbit (COLMAP sparse + thumbs), droneReveal 10 s 16:9: photo frustums appear one by one along the path, sparse points rise and densify; no splat, no IFC. Ambient music bed.', ...rec('colmap-drop'), true),
+  'reality-video:drone-reveal': shot('reality-video:drone-reveal', REALITY_SLUGS.drone, 'Pexels ruins orbit (COLMAP sparse + thumbs + Brush splat), droneReveal 16 s 16:9: one photo frustum, ring of photo frustums, sparse → dense → splat; no sample IFC. Ambient music bed.', ...rec('drone-reveal'), true),
+  'reality-video:splat-next-to-ifc': shot('reality-video:splat-next-to-ifc', REALITY_SLUGS.formats, 'Pexels hospital splat (.sog) beside the FZK-Haus sample IFC, bimOverlay 10 s 16:9: splat orbit, IFC lands in clay, push-in; side by side, not aligned.', ...rec('splat-next-to-ifc')),
+  'reality-video:icgc-laz-around-ifc': shot('reality-video:icgc-laz-around-ifc', REALITY_SLUGS.lidar, 'IGN LiDAR HD around the Pont du Gard (no IFC), bimOverlay 10 s 16:9: orbit + push-in, presentation points; credit IGN – LiDAR HD, BD ORTHO (Etalab 2.0) under the clip. Ambient music bed.', ...rec('ign-lidar-pont-du-gard'), true),
 } as const satisfies Record<string, RealityShot>
 
 export type RealityShotId = keyof typeof REALITY_SHOTS

@@ -199,7 +199,8 @@
         "single": "Einzelne Datei"
       },
       "editScan": "Im Punktwolken-Panel bearbeiten",
-      "topics": "Themen: {{names}}"
+      "topics": "Themen: {{names}}",
+      "openLayer": "Steuerung öffnen"
     },
     "scope": {
       "label": "Bereich",

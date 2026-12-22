@@ -82,6 +82,13 @@ export default function LidarSuggestion({ surfaceOk, otherModalOpen = false }: L
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offer?.provider.id, project, surfaceOk])
 
+  // The layer panel's "Update from official LiDAR" opens this card on demand.
+  useEffect(() => {
+    const onOpen = (): void => setOpen(true)
+    window.addEventListener('ifc:lidar-offer-open', onOpen)
+    return () => window.removeEventListener('ifc:lidar-offer-open', onOpen)
+  }, [])
+
   // Credit stays on screen while a cloud is; cleared once none is left.
   useEffect(() => { if (cloudCount === 0) setExtraAttributions('lidar-offer', null) }, [cloudCount])
 

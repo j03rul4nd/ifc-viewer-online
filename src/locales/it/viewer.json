@@ -199,7 +199,8 @@
         "single": "File singolo"
       },
       "editScan": "Modifica nel pannello Nuvola di punti",
-      "topics": "Argomenti: {{names}}"
+      "topics": "Argomenti: {{names}}",
+      "openLayer": "Apri i controlli"
     },
     "scope": {
       "label": "Ambito",

@@ -82,3 +82,48 @@ export function writeCover(key: string, dataUrl: string, storage: Pick<Storage, 
 function safeStorage(): Storage | null {
   try { return typeof localStorage === 'undefined' ? null : localStorage } catch { return null }
 }
+
+/** FNV-1a hash of a string → 32-bit seed. */
+function seedOf(s: string): number {
+  let h = 0x811c9dc5
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) }
+  return h >>> 0
+}
+
+/**
+ * A stand-in point sample for a card that has no cover yet (example not
+ * loaded, cloud still decoding): a small plot of ground with a few blocks,
+ * laid out from `key` so each card differs but never changes. Drawn with
+ * renderPointCover, so the gallery never shows an empty slot.
+ */
+export function fallbackCoverSample(key: string, n = 2400): { positions: Float32Array; colors: Uint8Array } {
+  let s = seedOf(key) || 1
+  const rnd = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000 }
+  const blocks = Array.from({ length: 3 + Math.floor(rnd() * 3) }, () => ({ x: rnd() * 0.7 - 0.35, z: rnd() * 0.7 - 0.35, w: 0.08 + rnd() * 0.12, d: 0.08 + rnd() * 0.12, h: 0.1 + rnd() * 0.35 }))
+  const positions = new Float32Array(n * 3), colors = new Uint8Array(n * 3)
+  for (let i = 0; i < n; i++) {
+    let x: number, y: number, z: number, r: number, g: number, b: number
+    if (i % 3 === 0) {
+      const bl = blocks[i % blocks.length]
+      const face = Math.floor(rnd() * 3)
+      x = bl.x + (rnd() - 0.5) * bl.w; z = bl.z + (rnd() - 0.5) * bl.d; y = face === 0 ? bl.h : rnd() * bl.h
+      if (face === 1) x = bl.x + (rnd() < 0.5 ? -0.5 : 0.5) * bl.w
+      if (face === 2) z = bl.z + (rnd() < 0.5 ? -0.5 : 0.5) * bl.d
+      const k = 150 + Math.round(70 * (y / 0.45)); r = k; g = k - 6; b = k - 14
+    } else {
+      x = rnd() - 0.5; z = rnd() - 0.5
+      y = 0.03 * Math.sin(x * 7 + z * 5)
+      const v = rnd(); r = Math.round(70 + 40 * v); g = Math.round(96 + 50 * v); b = Math.round(60 + 25 * v)
+    }
+    positions.set([x, y, z], i * 3); colors.set([r, g, b], i * 3)
+  }
+  return { positions, colors }
+}
+
+/** Stand-in cover data URL for `key` (null without a canvas). Cached per key in memory. */
+const fallbackCache = new Map<string, string | null>()
+export function fallbackCover(key: string, px = 128): string | null {
+  const k = `${key}@${px}`
+  if (!fallbackCache.has(k)) fallbackCache.set(k, renderPointCover(fallbackCoverSample(key), px))
+  return fallbackCache.get(k) ?? null
+}

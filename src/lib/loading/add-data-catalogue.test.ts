@@ -64,3 +64,12 @@ describe('dropLegend and formatCodes', () => {
     expect(formatCodes(['.las', '.scene.json'])).toEqual(['LAS', '.scene.json'])
   })
 })
+
+import { canSetUpMap } from './add-data-catalogue'
+describe('canSetUpMap', () => {
+  it('opens with an IFC, or with only a georeferenced scan anchoring the scene', () => {
+    expect(canSetUpMap(0, false)).toBe(false)
+    expect(canSetUpMap(1, false)).toBe(true)
+    expect(canSetUpMap(0, true)).toBe(true)
+  })
+})

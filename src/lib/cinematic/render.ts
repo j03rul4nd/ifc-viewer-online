@@ -57,6 +57,7 @@ export async function runSequence(viewer: ShotRenderer, seq: Sequence, o: Sequen
   const times = frameTimes(seq, o.fps)
   await viewer.beginShotRender(even(o.width), even(o.height))
   try {
+    await layersReady(o.layers)
     for (let w = 0; w < (o.warmupFrames ?? 2); w++) {
       checkAbort(o.signal)
       await renderSequenceFrame(viewer, seq, o, sink.ctx, 0)
@@ -140,6 +141,16 @@ async function recordWithMediaRecorder(viewer: ShotRenderer, seq: Sequence, o: S
     await stopped
   }
   return new Blob(chunks, { type: (mime || 'video/webm').split(';')[0] })
+}
+
+/** Wait (bounded) for every layer's lazy assets before the first frame. */
+export async function layersReady(layers: LayerRegistry, timeoutMs = 20_000): Promise<void> {
+  const waits: Promise<void>[] = []
+  for (const list of Object.values(layers)) for (const l of list ?? []) if (l.ready) waits.push(l.ready().catch(() => undefined))
+  if (!waits.length) return
+  let timer: ReturnType<typeof setTimeout> | undefined
+  await Promise.race([Promise.all(waits), new Promise<void>((r) => { timer = setTimeout(r, timeoutMs) })])
+  if (timer) clearTimeout(timer)
 }
 
 export function restoreLayers(layers: LayerRegistry): void {

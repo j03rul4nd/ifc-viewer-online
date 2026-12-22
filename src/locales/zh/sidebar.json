@@ -219,5 +219,78 @@
     "frame3d": "在 3D 视图中定位",
     "typeIssues": "{{count}} 个验证问题",
     "typeIssues_other": "{{count}} 个验证问题"
+  },
+  "layer": {
+    "actions": {
+      "clip": "制作短片",
+      "frame": "取景",
+      "hideOthers": "隐藏其他",
+      "isolate": "隔离",
+      "remove": "移除",
+      "removeConfirm": "再次点击以移除",
+      "showAll": "重新显示全部",
+      "title": "操作"
+    },
+    "advanced": {
+      "hint": "微调，通常用不到。",
+      "pcPanel": "打开完整点云面板",
+      "title": "高级"
+    },
+    "appearance": "外观",
+    "credit": "来源：{{source}}",
+    "crop": {
+      "bottom": "底部",
+      "floaters": "去除漂浮物",
+      "height": "高度范围",
+      "heightHint": "对场景中的所有扫描生效。",
+      "radius": "按半径裁剪",
+      "radiusSize": "半径",
+      "title": "裁剪",
+      "top": "顶部",
+      "unavailable": "此图层无法在此裁剪。"
+    },
+    "gone": "此图层已不在场景中。",
+    "openFromPoint": "图层控制",
+    "place": {
+      "alignMap": "与地图对齐",
+      "beside": "放在模型旁边",
+      "besideHint": "放在模型旁边，地面对齐，不重叠。",
+      "exact": "精确值",
+      "fit": "贴合模型",
+      "fitHint": "放在模型上：居中，地面对齐。",
+      "handle": "3D 视图中的手柄",
+      "handleMove": "移动",
+      "handleOff": "关闭",
+      "handleTurn": "旋转",
+      "hint": "输入数值或拖动。",
+      "needModel": "打开 IFC 模型后可用。",
+      "reset": "重置位置",
+      "title": "位置"
+    },
+    "type": {
+      "scan": "点云"
+    },
+    "update": {
+      "failed": "无法替换文件，图层未改变。",
+      "officialLidar": "用官方 LiDAR 更新",
+      "reload": "重新加载",
+      "reloadHint": "重新读取同一文件。",
+      "reloadPick": "选择文件以重新读取。",
+      "replace": "替换文件",
+      "replaceHint": "保留位置和外观。",
+      "working": "处理中…",
+      "title": "更新"
+    },
+    "visible": "可见",
+    "count": {
+      "points": "{{n}} 个点",
+      "splats": "{{n}} 个 splat",
+      "cameras": "{{n}} 台相机"
+    },
+    "terrain": {
+      "lifted": "已贴合地形 (+{{m}} 米)",
+      "undo": "撤销",
+      "seated": "已落到地面 ({{m}} 米)"
+    }
   }
 }
