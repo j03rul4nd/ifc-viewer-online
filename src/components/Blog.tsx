@@ -13,7 +13,11 @@ import BimoMascot                  from './mascot/BimoMascot'
 import TableOfContents, { extractHeadings, slugify } from './blog/TableOfContents'
 import CodeBlock                   from './blog/CodeBlock'
 import { BlogVideo }               from './blog/BlogVideo'
-import CopyForAI                   from './blog/CopyForAI'
+import ArticleTools                 from './blog/ArticleTools'
+import SiteFooter from './site-header/SiteFooter'
+import { articleToolsCopy } from '../lib/article-tools-copy'
+import { articleUrl, markdownUrl } from '../lib/blog-markdown'
+import { takeOverStaticArticle } from '../lib/static-article'
 import BimGlossary                 from './blog/BimGlossary'
 import { embedCopy } from '../lib/blog-embed-copy'
 import HealthScoreWidget, { HealthScoreRow } from './blog/HealthScoreWidget'
@@ -198,7 +202,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
 
     case 'p':
       return (
-        <p className="text-[15.5px] leading-[1.82] text-[var(--text-dim)] mb-5">
+        <p>
           <RenderInline text={block.text} lang={lang} onNavigateToPost={onNavigateToPost} />
         </p>
       )
@@ -207,7 +211,6 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
       return (
         <h2
           id={slugify(block.text)}
-          className="scroll-mt-20 text-[19px] sm:text-[22px] font-semibold tracking-[-0.025em] text-[var(--text)] mt-8 sm:mt-12 mb-4 pb-3 border-b border-[var(--border)]"
         >
           {block.text}
           <SectionLink id={slugify(block.text)} heading={block.text} lang={lang} />
@@ -218,7 +221,6 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
       return (
         <h3
           id={slugify(block.text)}
-          className="scroll-mt-20 text-[15px] sm:text-[16.5px] font-semibold tracking-tight text-[var(--text)] mt-6 sm:mt-8 mb-2.5"
         >
           {block.text}
           <SectionLink id={slugify(block.text)} heading={block.text} lang={lang} />
@@ -226,30 +228,10 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
       )
 
     case 'ul':
-      return (
-        <ul className="mb-6 space-y-3 pl-0 list-none">
-          {block.items.map((item, i) => (
-            <li key={i} className="flex gap-3 text-[15px] leading-[1.72] text-[var(--text-dim)]">
-              <span className="mt-[7px] w-1.5 h-1.5 rounded-full bg-[var(--accent)] opacity-70 shrink-0" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      )
+      return <ul className="post-list">{block.items.map((item, i) => <li key={i}>{item}</li>)}</ul>
 
     case 'ol':
-      return (
-        <ol className="mb-6 space-y-3 pl-0 list-none">
-          {block.items.map((item, i) => (
-            <li key={i} className="flex gap-3 text-[15px] leading-[1.72] text-[var(--text-dim)]">
-              <span className="shrink-0 w-[22px] h-[22px] mt-[0px] rounded-full bg-[rgba(10,132,129,0.15)] text-[var(--accent-2)] text-[11px] font-bold font-mono flex items-center justify-center">
-                {i + 1}
-              </span>
-              <span className="pt-[2px]">{item}</span>
-            </li>
-          ))}
-        </ol>
-      )
+      return <ol className="post-list">{block.items.map((item, i) => <li key={i}>{item}</li>)}</ol>
 
     case 'code':
       return <CodeBlock code={block.text} lang={block.lang} articleLang={lang} />
@@ -417,7 +399,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
               stiffness={70}
               damping={20}
               numberClassName={`${block.stats.length === 3 ? 'text-[22px]' : 'text-[26px]'} sm:text-[32px] font-semibold tracking-tight text-[var(--text)] tabular-nums`}
-              labelClassName="text-[11px] sm:text-[11.5px] text-[var(--text-faint)] mt-1 leading-tight"
+              labelClassName="text-[13px] sm:text-[13px] text-[var(--text-faint)] mt-1 leading-tight"
               label={s.label}
               className="flex flex-col items-center"
             />
@@ -466,7 +448,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
                     : 'border-[var(--border)] bg-[var(--surface)]'
                 }`}
               >
-                <h3 className={`text-[11px] font-mono font-bold uppercase tracking-[0.12em] mb-3.5 ${
+                <h3 className={`text-[13px] font-bold mb-3.5 ${
                   accent ? 'text-[var(--accent-2)]' : 'text-[var(--text-faint)]'
                 }`}>
                   {side.label}
@@ -495,8 +477,8 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
     case 'pull-quote':
       return (
         <blockquote className="my-8 pl-5 border-l-[3px] border-[var(--accent)]">
-          <p className="text-[17px] sm:text-[19px] font-medium leading-[1.6] text-[var(--text)] tracking-[-0.01em] italic">
-            "{block.text}"
+          <p className="text-[1.25rem] sm:text-[1.4375rem] font-medium leading-[1.4] text-[var(--text)] tracking-[-0.015em]">
+            “{block.text}”
           </p>
           {block.cite && (
             <cite className="block mt-2 text-[13px] text-[var(--text-faint)] not-italic">
@@ -522,7 +504,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
               style={{ boxShadow: '0 12px 26px -12px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06)' }}
             />
             <div className="min-w-0">
-              <p className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-[var(--accent-2)]">
+              <p className="text-[13px] font-medium text-[var(--accent-2)]">
                 Free PDF · normally {book.retail}
               </p>
               <p className="mt-1.5 text-[16px] font-semibold tracking-tight text-[var(--text)]">
@@ -562,13 +544,13 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
         <div className="my-7 sm:my-10">
           {/* Schema + size badges above the viewer */}
           <div className="flex items-center gap-2 mb-2.5">
-            <span className="text-[9.5px] font-mono font-bold tracking-[0.12em] text-[var(--accent-2)]">
+            <span className="text-[13px] font-mono font-bold tracking-[0.12em] text-[var(--accent-2)]">
               DEMO MODEL
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[9.5px] font-mono text-[var(--text-dim)]">
+            <span className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[13px] font-mono text-[var(--text-dim)]">
               {block.schema}
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[9.5px] font-mono text-[var(--text-dim)]">
+            <span className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[13px] font-mono text-[var(--text-dim)]">
               {block.size}
             </span>
           </div>
@@ -586,7 +568,7 @@ function RenderBlock({ block, lang, onNavigateToPost, onNavigateToLanding }: {
           />
 
           {/* Footer note — accurate: the sample model IS fetched (GitHub), nothing goes up */}
-          <p className="mt-2 text-[10.5px] text-[var(--text-faint)] text-center">
+          <p className="mt-2 text-[13px] text-[var(--text-faint)] text-center">
             {embedCopy(lang).sampleNote}
           </p>
         </div>
@@ -745,13 +727,13 @@ function EbookBanner() {
             style={{ boxShadow: '0 10px 22px -12px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.06)' }}
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-[var(--accent-2)]">
+            <p className="text-[13px] font-medium text-[var(--accent-2)]">
               Free PDF · {book.pages} pages
             </p>
             <p className="mt-1 text-[15px] sm:text-[16px] font-semibold tracking-tight text-[var(--text)]">
               {book.title}
             </p>
-            <span className="mt-2.5 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--accent-2)]">
+            <span className="mt-2.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--accent-2)]">
               Get it free
               <Icons.ArrowRight size={12} aria-hidden="true" />
             </span>
@@ -985,7 +967,8 @@ function topicHref(slug: string, lang: string): string {
 function blogLangs(path: string): Array<{ code: string; href: string }> {
   const declared = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'))
     .map((l) => ({ code: l.hreflang, href: new URL(l.href).pathname }))
-  if (declared.some((l) => l.href === path)) return declared
+  // The blog's front page exists in every language, whatever its head declares.
+  if (!NAV_LANGS.some((code) => blogHomeHref(code) === path) && declared.some((l) => l.href === path)) return declared
   return NAV_LANGS.map((code) => ({ code, href: blogHomeHref(code) }))
 }
 
@@ -1216,12 +1199,15 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
   )
 
   const footer = (
-    <BlogFooter
+    <SiteFooter
       lang={lang}
-      copy={copy}
-      topics={topics}
-      onOpenTopic={openTopic}
-      onNavigateToLanding={onNavigateToLanding}
+      langs={blogLangs(topic ? topicHref(topic.slug, lang) : blogHomeHref(lang))}
+      related={topics.map((t) => ({ href: topicHref(t.slug, lang), label: t.label }))}
+      onLink={(path) => {
+        const hit = topics.find((t) => topicHref(t.slug, lang) === path)
+        if (hit) openTopic(hit.slug, 'footer')
+        return !!hit
+      }}
     />
   )
 
@@ -1329,7 +1315,7 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
                     <PostLink key={post.slug} post={post} from="lab" position={i} onNavigate={onNavigateToPost} className="ed-showcase-item ed-focus group">
                       <PostThumb post={post} sizes="(min-width: 640px) 560px, 84vw" className="absolute inset-0" />
                       <span className="ed-showcase-text">
-                        <span className="text-[12.5px] font-semibold text-[#8fe3dd]">{copy.demoBadge}</span>
+                        <span className="text-[13px] font-semibold text-[#8fe3dd]">{copy.demoBadge}</span>
                         <span role="heading" aria-level={3} className="mt-0.5 block text-[17px] sm:text-[19px] font-semibold leading-[1.3] tracking-[-0.015em] text-white text-balance line-clamp-3">{post.title}</span>
                       </span>
                     </PostLink>
@@ -1456,7 +1442,7 @@ function TopicHubView({ topic, topics, lang, copy, read, inbound, onOpenTopic, o
 
   return (
     <main className="max-w-[1120px] mx-auto px-4 sm:px-7 pt-6 sm:pt-10 pb-12 sm:pb-16">
-      <nav aria-label="Breadcrumb" className="text-[12.5px] text-[var(--text-faint)]">
+      <nav aria-label="Breadcrumb" className="text-[13px] text-[var(--text-faint)]">
         <ol className="flex flex-wrap items-center gap-1.5" role="list">
           <li>
             <a
@@ -1473,7 +1459,7 @@ function TopicHubView({ topic, topics, lang, copy, read, inbound, onOpenTopic, o
       </nav>
 
       <header className="mt-4 max-w-[760px]">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-2)]">
+        <p className="text-[13px] font-semibold text-[var(--accent-2)]">
           {copy.topicEyebrow} · {copy.topicGuides(topic.posts.length)}
         </p>
         <h1 className="mt-2 font-semibold tracking-[-0.03em] leading-[1.15] text-[var(--text)]" style={{ fontSize: 'clamp(26px, 6vw, 44px)' }}>
@@ -1484,7 +1470,7 @@ function TopicHubView({ topic, topics, lang, copy, read, inbound, onOpenTopic, o
 
       {pillar && (
         <section className="mt-8 sm:mt-10" aria-labelledby="topic-start-title">
-          <h2 id="topic-start-title" className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-faint)]">{copy.startWith}</h2>
+          <h2 id="topic-start-title" className="mb-3 text-[13px] font-semibold text-[var(--text-faint)]">{copy.startWith}</h2>
           <LeadCard post={pillar} from="topic_hub" read={read} copy={copy} lang={lang} onNavigate={onNavigateToPost} wide />
         </section>
       )}
@@ -1523,7 +1509,7 @@ function TopicHubView({ topic, topics, lang, copy, read, inbound, onOpenTopic, o
 
       {topics.length > 1 && (
         <section className="mt-10 sm:mt-14 border-t border-[var(--border)] pt-8" aria-labelledby="topic-others-title">
-          <h2 id="topic-others-title" className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-faint)]">{copy.otherTopics}</h2>
+          <h2 id="topic-others-title" className="mb-3 text-[13px] font-semibold text-[var(--text-faint)]">{copy.otherTopics}</h2>
           <ul className="flex flex-wrap gap-2" role="list">
             {topics.filter((t) => t.slug !== topic.slug).map((t) => (
               <li key={t.slug}>
@@ -1532,7 +1518,7 @@ function TopicHubView({ topic, topics, lang, copy, read, inbound, onOpenTopic, o
                   onClick={(e) => { if (e.metaKey || e.ctrlKey || e.button !== 0) return; e.preventDefault(); onOpenTopic(t.slug, 'topic_hub') }}
                   className="ed-chip ed-focus inline-flex items-center gap-2"
                 >
-                  {t.label}<span className="text-[11px] tabular-nums text-[var(--text-faint)]">{t.posts.length}</span>
+                  {t.label}<span className="text-[13px] tabular-nums text-[var(--text-faint)]">{t.posts.length}</span>
                 </a>
               </li>
             ))}
@@ -1552,103 +1538,33 @@ function TopicHubView({ topic, topics, lang, copy, read, inbound, onOpenTopic, o
   )
 }
 
-// ─── Editorial footer ─────────────────────────────────────────────────────────
-// Every topic and tool, one click from any blog page: the crawl path to the
-// hubs, and the route from reading to using the product.
-
-function BlogFooter({ lang, copy, topics, onOpenTopic, onNavigateToLanding }: {
-  lang: string
-  copy: BlogHubCopy
-  topics: Topic[]
-  onOpenTopic: (slug: string, from: BlogSurface | 'breadcrumb') => void
-  onNavigateToLanding: () => void
-}) {
-  const tools = BLOG_TOOLS.filter((t) => ['validator', 'fix-guides', 'viewer', 'embed', 'sdk'].includes(t.id))
-  return (
-    <footer className="border-t border-[var(--border)] bg-[var(--surface-2)]">
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-7 py-10 sm:py-14 grid gap-8 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <div>
-          <p className="text-[15px] sm:text-[16px] font-semibold text-[var(--text)]">{copy.viewerPrompt}</p>
-          <button
-            onClick={onNavigateToLanding}
-            className="mt-4 w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-5 text-[14px] font-semibold rounded-xl bg-[var(--accent)] text-white cursor-pointer hover:brightness-110 active:brightness-90 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-2)]"
-          >
-            {copy.viewerCta}
-            <Icons.ArrowRight size={14} />
-          </button>
-        </div>
-        {topics.length > 0 && (
-          <nav aria-labelledby="blog-footer-topics">
-            <h2 id="blog-footer-topics" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-faint)]">{copy.footerTopics}</h2>
-            <ul className="mt-3 space-y-0.5" role="list">
-              {topics.map((t) => (
-                <li key={t.slug}>
-                  <a
-                    href={topicHref(t.slug, lang)}
-                    onClick={(e) => { if (e.metaKey || e.ctrlKey || e.button !== 0) return; e.preventDefault(); onOpenTopic(t.slug, 'footer') }}
-                    className="inline-flex min-h-9 items-center text-[13.5px] text-[var(--text-dim)] hover:text-[var(--text)]"
-                  >
-                    {t.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-        <nav aria-labelledby="blog-footer-tools">
-          <h2 id="blog-footer-tools" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-faint)]">{copy.footerTools}</h2>
-          <ul className="mt-3 space-y-0.5" role="list">
-            {tools.map((tool) => (
-              <li key={tool.id}>
-                <a
-                  href={toolHref(tool, lang)}
-                  onClick={() => trackBlogToolClicked({ tool: tool.id, from: 'footer', lang })}
-                  className="inline-flex min-h-9 items-center text-[13.5px] text-[var(--text-dim)] hover:text-[var(--text)]"
-                >
-                  {toolCopy(tool, lang).name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-    </footer>
-  )
-}
-
 // ─── Post view ────────────────────────────────────────────────────────────────
 
-// Hero strip shown at the top of every PostView. Tries the generated blog cover
-// first (always present after `npm run blog-covers`). Falls back silently.
-function HeroCoverStrip({ slug, heroImage, alt }: { slug: string; heroImage?: string; alt?: string }) {
+// The article's picture, whole: most are captures of the viewer, and a cropped
+// interface cannot be read. It follows the title, so the page opens with words.
+function HeroFigure({ heroImage, alt }: { heroImage: string; alt?: string }) {
   const [visible, setVisible] = React.useState(true)
   if (!visible) return null
-  const src = heroImage ? asset(heroImage) : asset(slug)
-  const sources = heroImage ? heroSources(heroImage) : []
+  const sources = heroSources(heroImage)
   const srcSet = sources.length > 1
     ? sources.map((s) => `${asset(s.src)} ${s.width}w`).join(', ')
     : undefined
   return (
-    <div className="relative h-[240px] sm:h-[420px] overflow-hidden bg-[var(--surface-2)] border-b border-[var(--border)]">
+    <figure className="post-hero">
       <img
-        src={src}
+        src={asset(heroImage)}
         srcSet={srcSet}
         sizes={HERO_SIZES}
         alt={alt ?? ''}
         width={1600}
         height={900}
-        className="w-full h-full object-cover object-center"
         decoding="async"
         // The largest paint of the page, and the static shell preloads it with
         // the same priority. React 18 passes only the lowercase attribute.
         {...{ fetchpriority: 'high' }}
         onError={() => setVisible(false)}
       />
-      <div
-        className="absolute inset-0"
-        style={{ background: 'linear-gradient(to bottom, transparent 58%, var(--bg) 100%)' }}
-      />
-    </div>
+    </figure>
   )
 }
 
@@ -1716,12 +1632,19 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
       window.removeEventListener('keydown', stop)
     }
   }, [post.slug])
-  const headings = extractHeadings(post.content)
+  // Contents: the sections, plus the questions at the end when the article has them.
+  const headings = [
+    ...extractHeadings(post.content),
+    ...(post.faqs?.length ? [{ id: 'faq', text: articleToolsCopy(post.lang ?? 'en').faq, depth: 2 as const }] : []),
+  ]
   const chrome = editorialCopy(post.lang ?? 'en').post
   // Topic CTAs: after the first block, around the middle, and at the end.
   const ctaInterest = useBlogInterest(post, (slug) => getBlogPost(slug, post.lang ?? 'en'))
   const ctaProps = { interest: ctaInterest, slug: post.slug, category: post.categorySlug, lang: post.lang ?? 'en' }
   const midCtaIndex = post.content.length >= 6 ? Math.floor(post.content.length / 2) : -1
+
+  // The static copy of this article, if the visitor arrived on it, gives way here.
+  React.useLayoutEffect(() => takeOverStaticArticle(), [])
 
   // Update document title + OG/Twitter meta while viewing a specific post.
   React.useEffect(() => {
@@ -1757,6 +1680,9 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
     const prevCanonical = canonical?.href ?? ''
     const canonicalUrl = canonical ? new URL(window.location.pathname, canonical.href).href : window.location.href
     if (canonical) canonical.href = canonicalUrl
+    // The Markdown copy an assistant would look for is this article's, not the first one's.
+    const mdLink = document.querySelector<HTMLLinkElement>('link[type="text/markdown"]') ?? document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'alternate', type: 'text/markdown' }))
+    mdLink.href = markdownUrl(post)
     const prevOgUrl = update('meta[property="og:url"]', 'content', canonicalUrl)
 
     return () => {
@@ -1774,6 +1700,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
       update('meta[name="twitter:image:alt"]',   'content', prevTwAlt)
       update('meta[property="og:url"]',          'content', prevOgUrl)
       if (canonical) canonical.href = prevCanonical
+      mdLink.remove()
     }
   }, [post.slug])
 
@@ -1784,22 +1711,18 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28 }}
-      className="min-h-screen bg-[var(--bg)]"
+      className="post-page min-h-screen bg-[var(--bg)]"
     >
-      <ReadingProgress />
-      <BimoMascot variant="blog" />
-      <SiteHeader
-        lang={post.lang ?? 'en'}
-        onHome={onNavigateToLanding}
-        onBlog={onNavigateToBlog}
-        langs={blogLangs(window.location.pathname)}
-      />
-
-      {/* Only a real picture of the work. The generated covers (purple glow,
-          category icon, the title again as an image) stay as og:image for
-          social cards; on the page they repeated the heading, sometimes an
-          older version of it. */}
-      {post.heroImage && <HeroCoverStrip slug={post.slug} heroImage={postHero(post)} alt={post.heroAlt} />}
+      <div className="contents" data-noprint>
+        <ReadingProgress />
+        <BimoMascot variant="blog" />
+        <SiteHeader
+          lang={post.lang ?? 'en'}
+          onHome={onNavigateToLanding}
+          onBlog={onNavigateToBlog}
+          langs={blogLangs(window.location.pathname)}
+        />
+      </div>
 
       {/* ── Article — single col on mobile / 2-col on xl+ ── */}
       <div className="max-w-[1200px] mx-auto px-4 sm:px-8 pt-7 sm:pt-10 pb-16">
@@ -1807,15 +1730,15 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
         <div className="xl:flex xl:gap-16 xl:items-start xl:justify-center">
 
           {/* ── Main column — constrained reading width, centered on non-xl ── */}
-          <article className="w-full max-w-[720px] mx-auto min-w-0 xl:w-[720px] xl:max-w-none xl:mx-0 xl:shrink-0 xl:flex-none">
+          <article className="w-full max-w-[660px] mx-auto min-w-0 xl:w-[660px] xl:max-w-none xl:mx-0 xl:shrink-0 xl:flex-none">
 
             {/* Article header */}
-            <header className="mb-7 sm:mb-10">
+            <header>
               {/* Breadcrumb: Blog › Topic. The topic links up to its hub page —
                   the article's place in the site, for readers and crawlers. */}
               <div className="flex items-center justify-between gap-3 mb-3">
                 <nav aria-label="Breadcrumb">
-                  <ol className="flex flex-wrap items-center gap-1.5 text-[12px] text-[var(--text-faint)]" role="list">
+                  <ol className="flex flex-wrap items-center gap-1.5 text-[13px] text-[var(--text-faint)]" role="list">
                     <li>
                       <a
                         href={blogHomeHref(post.lang ?? 'en')}
@@ -1838,59 +1761,44 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
                             // The list mounts after this; it reads the topic from the URL.
                             history.replaceState(null, '', topicHref(postTopic.slug, post.lang ?? 'en'))
                           }}
-                          className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${catColor(post.categorySlug)} hover:brightness-125`}
+                          className={`inline-flex px-2 py-0.5 rounded-full text-[13px] font-semibold ${catColor(post.categorySlug)} hover:brightness-125`}
                         >
                           {post.category}
                         </a>
                       ) : (
-                        <span className={`inline-flex px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${catColor(post.categorySlug)}`}>{post.category}</span>
+                        <span className={`inline-flex px-2 py-0.5 rounded-full text-[13px] font-semibold ${catColor(post.categorySlug)}`}>{post.category}</span>
                       )}
                     </li>
                   </ol>
                 </nav>
               </div>
 
-              <h1
-                className="font-semibold tracking-[-0.03em] leading-[1.12] text-[var(--text)] mb-4"
-                style={{ fontSize: 'clamp(22px, 6vw, 40px)' }}
-              >
-                {post.title}
-              </h1>
-
-              <p className="text-[15px] sm:text-[17px] leading-[1.7] text-[var(--text-dim)] mb-5 pb-5"
-                style={{ borderBottom: '1px solid var(--border)' }}
-              >
-                {post.excerpt}
+              <h1 className="post-title">{post.title}</h1>
+              <p className="post-lead">{post.excerpt}</p>
+              {/* What a reader checks before trusting a technical guide. */}
+              <p className="post-facts">
+                <span>{post.author}</span>
+                <time dateTime={post.date}>{chrome.sheet.published}: {formatDate(post.date, post.lang ?? 'en')}</time>
+                {post.dateModified && post.dateModified !== post.date && (
+                  <time dateTime={post.dateModified}>{chrome.sheet.updated}: {formatDate(post.dateModified, post.lang ?? 'en')}</time>
+                )}
+                <span>{chrome.sheet.reading}: {chrome.minutes(post.readTimeMin)}</span>
               </p>
-
-              {/* Title block, laid out like the one on a drawing sheet: the facts a
-                  reader checks before trusting a technical guide, in fixed cells. */}
-              <dl className="post-sheet grid grid-cols-2 sm:grid-cols-4 mb-4 rounded-[8px] overflow-hidden border border-[var(--border)]">
-                {([
-                  [chrome.sheet.topic, post.category],
-                  [chrome.sheet.published, <time key="p" dateTime={post.date}>{formatDate(post.date, post.lang ?? 'en')}</time>],
-                  [chrome.sheet.updated, <time key="u" dateTime={post.dateModified ?? post.date}>{formatDate(post.dateModified ?? post.date, post.lang ?? 'en')}</time>],
-                  [chrome.sheet.reading, chrome.minutes(post.readTimeMin)],
-                ] as const).map(([label, value], i) => (
-                  <div key={i} className="px-3 py-2.5 border-[var(--border)] [&:nth-child(odd)]:border-r sm:border-r sm:last:border-r-0 [&:nth-child(-n+2)]:border-b sm:[&:nth-child(-n+2)]:border-b-0">
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-faint)] mb-1">{label}</dt>
-                    <dd className="text-[13px] text-[var(--text)]">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="flex justify-end">
-                <CopyForAI post={post} />
-              </div>
+              <p className="post-print">IFC Viewer Online · {articleUrl(post)}</p>
+              <ArticleTools post={post} place="top" />
+              {/* Only a real picture of the work: the generated covers repeat the
+                  title as an image and stay as og:image. */}
+              {post.heroImage && <HeroFigure heroImage={postHero(post)!} alt={post.heroAlt} />}
             </header>
 
             {/* TOC — mobile only (hidden on xl where it's in the sidebar) */}
-            <div className="xl:hidden">
+            <div className="xl:hidden" data-noprint>
               <TableOfContents headings={headings} label={chrome.onThisPage} ariaLabel={chrome.tableOfContents} />
             </div>
 
             {/* Article body */}
             <ReferencesProvider value={refsCtx}>
-            <div ref={bodyRef}>
+            <div ref={bodyRef} className="post-body" lang={post.lang ?? 'en'}>
               {post.content.map((block, i) => (
                 <React.Fragment key={i}>
                   <RenderBlock
@@ -1916,51 +1824,48 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
               )}
             </div>
 
+            {/* The same questions the page's structured data declares, in the open. */}
+            {!!post.faqs?.length && (
+              <section className="post-faq" aria-labelledby="faq">
+                <h2 id="faq" className="scroll-mt-20">{articleToolsCopy(post.lang ?? 'en').faq}</h2>
+                {post.faqs.map((f) => <div key={f.q}><h3>{f.q}</h3><p>{f.a}</p></div>)}
+              </section>
+            )}
+
             <ReferenceList />
             </ReferencesProvider>
 
+            <ArticleTools post={post} place="end" />
+
             {/* "Was this useful?" — the one signal we get from readers who don't
                 convert; Bimo reacts so answering feels acknowledged. */}
-            <BimoFeedback
+            <div data-noprint><BimoFeedback
               id={post.slug}
               lang={post.lang ?? 'en'}
               onVote={(vote) => trackBlogFeedback({ slug: post.slug, lang: post.lang ?? 'en', vote })}
-            />
+            /></div>
 
             <SelectionShare containerRef={bodyRef} pageUrl={`${typeof location !== 'undefined' ? location.origin : ''}${postHref(post.slug, post.lang ?? 'en')}`} title={post.title} lang={post.lang ?? 'en'} />
 
             {/* BIM Glossary — its definitions are English, and under an article
                 in another language a block of English prose reads as a page
                 left untranslated. */}
-            {(post.lang ?? 'en') === 'en' && <BimGlossary />}
+            {(post.lang ?? 'en') === 'en' && <div data-noprint><BimGlossary /></div>}
 
-            {/* Bottom CTA */}
-            <div className="mt-10 sm:mt-14 pt-8 sm:pt-10 border-t border-[var(--border)] text-center">
-              <p className="text-[13.5px] sm:text-[14px] text-[var(--text-dim)] mb-4">
-                {chrome.bottomPrompt}
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button
-                  onClick={onNavigateToLanding}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-11 sm:h-10 px-5 text-[14px] sm:text-[13.5px] font-semibold rounded-xl bg-[var(--accent)] text-white hover:brightness-110 active:brightness-90 transition-all"
-                >
-                  {chrome.bottomCta}
-                  <Icons.ArrowRight size={14} />
-                </button>
-                <CopyForAI post={post} />
-              </div>
-            </div>
           </article>
 
           {/* ── Desktop TOC sidebar — xl+ only (hidden on mobile) ── */}
-          <div className="hidden xl:block shrink-0">
+          <div className="hidden xl:block shrink-0" data-noprint>
             <TableOfContents headings={headings} label={chrome.onThisPage} ariaLabel={chrome.tableOfContents} />
           </div>
         </div>
       </div>
 
       {/* ── What next: ranked reads + tools for the topic ── */}
-      <ContinueReading post={post} />
+      <div data-noprint>
+        <ContinueReading post={post} />
+        <SiteFooter lang={post.lang ?? 'en'} langs={blogLangs(window.location.pathname)} />
+      </div>
     </motion.div>
     </RecsProvider>
   )

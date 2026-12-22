@@ -97,6 +97,13 @@ for (const h of vercel.headers ?? []) {
     blocks.push([s, ...h.headers.map((x) => `  ${x.key}: ${x.value}`)].join('\n'))
   }
 }
+// 3b. Articles as Markdown (/blog/<slug>.md): readable text, and search engines
+// are told that the article is the page to list.
+for (const l of ['', '/es', '/de', '/fr', '/pt', '/it', '/ca', '/zh', '/ja', '/th']) {
+  blocks.push([`${l}/blog/*.md`, '  Content-Type: text/markdown; charset=utf-8',
+    `  Link: <https://www.ifcvieweronline.eu${l}/blog/:splat/>; rel="canonical"`].join('\n'))
+}
+if (blocks.length > 100) throw new Error(`${blocks.length} header rules, Pages allows 100`)
 writeFileSync(join(dist, '_headers'), blocks.join('\n') + '\n')
 
 // 4. Pages serves dir/index.html at /dir/ and 308s /dir to it. A page whose

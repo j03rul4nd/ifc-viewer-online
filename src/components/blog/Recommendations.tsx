@@ -119,7 +119,7 @@ export function ArticlePeek({ post, focusSection, onClose }: { post: BlogPost; f
         <p className="text-[14.5px] leading-[1.7] text-[var(--text-dim)]">{post.excerpt}</p>
         {sections.length > 0 && (
           <>
-            <h3 className="mt-5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--text-faint)]">{copy.inThisArticle}</h3>
+            <h3 className="mt-5 text-[13px] font-semibold text-[var(--text-faint)]">{copy.inThisArticle}</h3>
             <ol className="mt-2 divide-y divide-[var(--border)]" role="list">
               {sections.map((s) => (
                 <li key={s.id}>
@@ -133,7 +133,7 @@ export function ArticlePeek({ post, focusSection, onClose }: { post: BlogPost; f
                       <span className="text-[14px] font-medium text-[var(--text)]">{s.title}</span>
                       <Icons.ArrowRight size={13} aria-hidden="true" className="mt-1 shrink-0 text-[var(--text-faint)] group-hover:text-[var(--accent-2)]" />
                     </span>
-                    {s.lead && <span className="mt-0.5 block text-[12.5px] leading-[1.55] text-[var(--text-faint)] line-clamp-2">{s.lead}</span>}
+                    {s.lead && <span className="mt-0.5 block text-[13px] leading-[1.55] text-[var(--text-faint)] line-clamp-2">{s.lead}</span>}
                   </SpaLink>
                 </li>
               ))}
@@ -166,13 +166,13 @@ export function RelatedPoint({ to, section, why }: { to: string; section?: strin
       aria-label={`${copy.pointOfInterest}: ${post.title}`}
       className="my-7 rounded-xl border border-[var(--border)] border-l-[3px] border-l-[var(--accent)] bg-[var(--surface)] px-4 py-3.5 sm:px-5"
     >
-      <p className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent-2)]">
+      <p className="flex items-center gap-2 text-[13px] font-semibold text-[var(--accent-2)]">
         <Icons.Link size={12} aria-hidden="true" /> {copy.pointOfInterest} · {post.category}
       </p>
       <p className="mt-1.5 text-[15px] font-semibold leading-snug tracking-tight text-[var(--text)]">
         {target ? target.title : post.title}
       </p>
-      {target && <p className="mt-0.5 text-[12.5px] text-[var(--text-faint)]">{post.title}</p>}
+      {target && <p className="mt-0.5 text-[13px] text-[var(--text-faint)]">{post.title}</p>}
       <p className="mt-1.5 text-[14px] leading-[1.65] text-[var(--text-dim)] line-clamp-3">
         {why ?? target?.lead ?? post.excerpt}
       </p>
@@ -199,6 +199,7 @@ export function ToolCard({ id, why, compact = false }: { id: string; why?: strin
   const label = editorialCopy(nav.lang).toolLabel
   return (
     <a
+      data-noprint
       href={toolHref(tool, nav.lang)}
       className={`ed-focus group flex items-start gap-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] transition-colors hover:border-[color-mix(in_srgb,var(--accent)_50%,var(--border))] ${compact ? 'p-3.5 h-full' : 'my-7 p-4 sm:p-5'}`}
     >
@@ -206,7 +207,7 @@ export function ToolCard({ id, why, compact = false }: { id: string; why?: strin
         <ToolIcon icon={tool.icon} />
       </span>
       <span className="min-w-0 flex-1">
-        {!compact && <span className="block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--text-faint)]">{label}</span>}
+        {!compact && <span className="block text-[13px] font-semibold text-[var(--text-faint)]">{label}</span>}
         <span className="block text-[14.5px] font-semibold tracking-tight text-[var(--text)]">{t.name}</span>
         <span className="mt-0.5 block text-[13.5px] leading-[1.6] text-[var(--text-dim)]">{why ?? t.blurb}</span>
         <span className="mt-2 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent-2)]">
@@ -258,9 +259,9 @@ export function ContinueReading({ post }: { post: BlogPost }) {
           <div className="min-w-0">
             {next && (
               <>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-2)]">{copy.nextUp}</p>
+                <p className="text-[13px] font-semibold text-[var(--accent-2)]">{copy.nextUp}</p>
                 <article className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5 sm:p-6">
-                  <p className="text-[12px] text-[var(--text-faint)]">
+                  <p className="text-[13px] text-[var(--text-faint)]">
                     <span className="text-[var(--accent-2)]">{reasonText(next.reason, copy)}</span> · {copy.minRead(next.post.readTimeMin)}
                   </p>
                   <h3 className="mt-1.5 text-[19px] sm:text-[21px] font-semibold leading-snug tracking-[-0.02em] text-[var(--text)]">
@@ -281,7 +282,7 @@ export function ContinueReading({ post }: { post: BlogPost }) {
 
             {more.length > 0 && (
               <>
-                <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-faint)]">{copy.keepExploring}</p>
+                <p className="mt-8 text-[13px] font-semibold text-[var(--text-faint)]">{copy.keepExploring}</p>
                 <ul className="mt-2 divide-y divide-[var(--border)]" role="list">
                   {more.map((r) => (
                     <li key={r.post.slug} className="flex items-start gap-3 py-3">
@@ -289,7 +290,7 @@ export function ContinueReading({ post }: { post: BlogPost }) {
                         <SpaLink slug={r.post.slug} className="ed-focus text-[15px] font-medium leading-snug text-[var(--text)] hover:text-[var(--accent-2)]">
                           {r.post.title}
                         </SpaLink>
-                        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-[var(--text-faint)]">
+                        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-[var(--text-faint)]">
                           <span>{reasonText(r.reason, copy)}</span>
                           <span aria-hidden="true">·</span>
                           <span>{copy.minRead(r.post.readTimeMin)}</span>
@@ -315,7 +316,7 @@ export function ContinueReading({ post }: { post: BlogPost }) {
 
           {tools.length > 0 && (
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-faint)]">{copy.toolsForTopic}</p>
+              <p className="text-[13px] font-semibold text-[var(--text-faint)]">{copy.toolsForTopic}</p>
               <ul className="mt-3 grid gap-2.5" role="list">
                 {tools.map((t) => <li key={t.id}><ToolCard id={t.id} compact /></li>)}
               </ul>

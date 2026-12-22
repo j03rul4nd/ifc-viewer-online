@@ -112,17 +112,17 @@ export default function HealthScoreWidget({ score, label, size = 'md', lang = 'e
         {/* Score number */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <AnimatedScore target={inView ? score : 0} fontSize={fontSize} color={color} />
-          <span className="text-[10px] font-mono text-[var(--text-faint)] mt-0.5">/ 100</span>
+          <span className="text-[13px] font-mono text-[var(--text-faint)] mt-0.5">/ 100</span>
         </div>
       </div>
 
       {/* Label */}
       <div className="text-center">
-        <div className="text-[12px] font-semibold" style={{ color }}>
+        <div className="text-[13px] font-semibold" style={{ color }}>
           {statusLb}
         </div>
         {label && (
-          <div className="text-[11px] text-[var(--text-faint)] mt-0.5">{label}</div>
+          <div className="text-[13px] text-[var(--text-faint)] mt-0.5">{label}</div>
         )}
       </div>
     </div>

@@ -4,7 +4,7 @@ The blog index (`/blog/`) and the topic hubs (`/blog/topic/<slug>/`) as they are
 after the September and December 2026 reworks, why each part exists, and what is left to do.
 Article-level components are in [BLOG_COMPONENTS.md](BLOG_COMPONENTS.md).
 
-Code: `BlogList`, `TopicHubView`, `BlogFooter` in `src/components/Blog.tsx`;
+Code: `BlogList`, `TopicHubView` (footer: `SiteFooter`, docs/SITE_FOOTER.md) in `src/components/Blog.tsx`;
 topics in `src/lib/blog-topics.ts`; copy in `src/lib/blog-hub.ts`; static HTML,
 JSON-LD and sitemap in `scripts/seo/generate-blog-pages.ts`.
 

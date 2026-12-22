@@ -186,7 +186,7 @@ export function QuoteShare({ quote, pageUrl, title, lang = 'en' }: { quote: stri
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="ed-focus inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-[12.5px] font-medium text-[var(--text-faint)] hover:text-[var(--accent-2)]"
+          className="ed-focus inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-[var(--text-faint)] hover:text-[var(--accent-2)]"
         >
           <Icons.Share size={13} aria-hidden="true" />
           {copy.shareQuote}

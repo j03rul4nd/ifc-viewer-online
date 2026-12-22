@@ -230,9 +230,24 @@ describe('generateBlogPages — per-post pages (EN)', () => {
       const html = readFileSync(path.join(OUT, 'blog', post.slug, 'index.html'), 'utf-8')
       expect(html).toContain('content="index, follow, max-image-preview:large, max-snippet:-1"')
       expect(html).toContain('property="og:type" content="article"')
-      expect(html).toContain(`<h1>${post.title.replace(/&/g, '&amp;')}</h1>`)
+      expect(html).toContain(`<h1 class="post-title">${post.title.replace(/&/g, '&amp;')}</h1>`)
       expect(html).toContain(`/blog/covers/${post.slug}.png`)
       expect(html).not.toContain('Free Browser-Based BIM Viewer</h1>')
+    }
+  })
+
+  it('serves the text in the open, once, and the same page as Markdown', () => {
+    for (const post of [LISTED[0], ...BLOG_POSTS_ES.slice(0, 1)]) {
+      const dir = path.join(OUT, ...(post.lang === 'es' ? ['es'] : []), 'blog')
+      const html = readFileSync(path.join(dir, post.slug, 'index.html'), 'utf-8')
+      expect(html).not.toContain('<noscript')
+      expect(html.match(/id="article-static"/g)).toHaveLength(1)
+      expect(html.indexOf('id="article-static"')).toBeLessThan(html.indexOf('<div id="root">'))
+      const url = `/${post.lang === 'es' ? 'es/' : ''}blog/${post.slug}.md`
+      expect(html).toContain(`<link rel="alternate" type="text/markdown" href="${SITE}${url}" />`)
+      const md = readFileSync(path.join(OUT, url), 'utf-8')
+      for (const b of post.content) if (b.type === 'h2') expect(md).toContain(`## ${b.text}`)
+      for (const f of post.faqs ?? []) expect(html.split('id="faq"')[1]).toContain(f.q.replace(/&/g, '&amp;'))
     }
   })
 
@@ -602,7 +617,7 @@ describe('generateBlogPages — images', () => {
   it('preloads the hero from the same set the page draws, at high priority', () => {
     const preload = html().match(/<link rel="preload" as="image"[^>]*>/)![0]
     expect(preload).toContain(`imagesrcset="${SITE}/blog/images/${slug}-800x450.jpg 800w, ${SITE}/blog/images/${slug}-1600x900.jpg 1600w"`)
-    expect(preload).toContain('imagesizes="100vw"')
+    expect(preload).toContain('imagesizes="(min-width: 700px) 660px, 100vw"')
     expect(preload).toContain('fetchpriority="high"')
   })
 

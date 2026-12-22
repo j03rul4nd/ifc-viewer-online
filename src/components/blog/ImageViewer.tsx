@@ -53,14 +53,15 @@ export function AnnotatedImage({ image, annotations = [], copy, caption }: {
   return (
     <figure className="my-8">
       <div className="relative">
+        {/* The picture is NOT inside the button: reader modes and extractors delete buttons with all they hold. */}
+        <div className="overflow-hidden rounded-xl border border-[var(--border)]">{image}</div>
         <button
           ref={triggerRef}
           type="button"
           onClick={() => setOpenAt(null)}
-          className="ed-focus group relative block w-full cursor-zoom-in overflow-hidden rounded-xl border border-[var(--border)] text-left"
+          className="ed-focus group absolute inset-0 block w-full cursor-zoom-in rounded-xl text-left"
           aria-label={`${copy.enlarge}: ${alt}`}
         >
-          {image}
           <span
             aria-hidden="true"
             className="absolute left-2 top-2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
@@ -103,7 +104,7 @@ export function AnnotatedImage({ image, annotations = [], copy, caption }: {
       )}
 
       {caption && (
-        <figcaption className="mt-2.5 text-center text-[12px] text-[var(--text-faint)]">{caption}</figcaption>
+        <figcaption className="mt-2.5 text-center text-[13px] text-[var(--text-faint)]">{caption}</figcaption>
       )}
 
       {openAt !== undefined && (
@@ -346,7 +347,7 @@ export function Lightbox({ src, alt, annotations = [], copy, onClose, returnFocu
             <Icons.Plus size={18} aria-hidden="true" />
           </button>
         </div>
-        <p className="text-[11.5px] text-white/60" aria-hidden="true">{copy.hint}</p>
+        <p className="text-[13px] text-white/60" aria-hidden="true">{copy.hint}</p>
       </div>
     </div>
     </Modal>

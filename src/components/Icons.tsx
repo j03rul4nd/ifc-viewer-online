@@ -39,6 +39,8 @@ export const Warn = (p: IconProps) => <Icon {...p}><path d="M12 3L2 20h20L12 3z"
 export const ErrorIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></Icon>
 export const OK = (p: IconProps) => <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" /></Icon>
 export const Chevron = (p: IconProps) => <Icon {...p} d="M9 6l6 6-6 6" />
+export const Quote = (p: IconProps) => <Icon {...p}><path d="M9.5 6.5C6 7.6 4 10 4 13.6V17h5.5v-5.5H6.6M20 6.5c-3.500 1.100-5.500 3.500-5.500 7.100V17H20v-5.500h-2.900" /></Icon>
+export const Chat = (p: IconProps) => <Icon {...p}><path d="M20 5H4v11h4v4l5-4h7z" /><path d="M8 9h8M8 12h5" /></Icon>
 export const Download = (p: IconProps) => <Icon {...p}><path d="M12 4v12M12 16l-4-4M12 16l4-4" /><path d="M4 20h16" /></Icon>
 export const Layers = (p: IconProps) => <Icon {...p}><path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5M2 12l10 5 10-5" /></Icon>
 export const Building = (p: IconProps) => <Icon {...p}><rect x="4" y="3" width="16" height="18" rx="1" /><path d="M9 8h0M15 8h0M9 12h0M15 12h0M9 16h0M15 16h0" /></Icon>
