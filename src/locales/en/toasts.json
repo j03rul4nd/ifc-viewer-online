@@ -2,6 +2,8 @@
   "model": {
     "loaded": "\"{{fileName}}\" loaded — {{count}} elements",
     "loadedFromCache": "\"{{fileName}}\" loaded — {{count}} elements (from cache ⚡)",
+    "tryAnyway": "Try anyway",
+    "notAutoValidated": "Large file: not checked automatically, to save memory on this device. Press Validate when you want the check.",
     "loadFailed": "Failed to load: {{message}}",
     "demoUnavailable": "Demo file could not be loaded. Please open your own IFC file.",
     "removeFailed": "Could not remove model: {{message}}",

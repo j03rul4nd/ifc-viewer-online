@@ -109,6 +109,7 @@ beforeEach(() => {
     cancel: record('cancel'), cancelAll: record('cancelAll'), retry: record('retry'), hold: record('hold'),
     resume: record('resume'), setPriority: record('setPriority'), move: record('move'), remove: record('remove'),
     reload: record('reload'), dismiss: record('dismiss'), clearFinished: record('clearFinished'), focus: record('focus'),
+    reloadModels: async () => true,
     openExisting: record('openExisting'), submitFiles: record('submitFiles'),
     findDuplicate: () => null, canCreateGroups: () => false, getRenderStats: () => null, listCache: async () => [], clearCache: async () => {},
   }

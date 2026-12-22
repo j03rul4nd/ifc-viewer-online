@@ -34,8 +34,8 @@ import { createMeshSourceAdapter } from './mesh-source'
 import { registerLoadingController, type DuplicateMatch, type ImportOptions, type LoadingController } from './controller'
 import { inferBatchName } from './discipline'
 import { fingerprintBlob, meshIdentity } from './fingerprint'
-import { isHeavyConvert } from './device-profile'
-import { armLoadGuard, settleLoadGuard, startedAfterLoadCrash } from '../perf/load-crash-guard'
+import { isHeavyConvert, isMemoryConstrained, shouldRefuseConvert } from './device-profile'
+import { armLoadGuard, disarmLoadGuard, justCrashed, settleLoadGuard, shouldHoldAutoLoad, startedAfterLoadCrash } from '../perf/load-crash-guard'
 import type {
   JobHandle, JobOrigin, LoadBatchView, LoadError, LoadEvent, LoadJobView, LoadSource, Priority, SourceKind, SubmitOptions,
 } from './types'
@@ -183,6 +183,12 @@ export function getLoadManager(): LoadManager {
           log.debug('prebuilt tree skipped:', err)
         }
       }
+      // The tree is one more whole parse of the file. In a tab that has already
+      // died, a heavy model stays on screen without it.
+      if (startedAfterLoadCrash() && isHeavyConvert(modelRegistry.getBuffer(modelId)?.byteLength ?? 0)) {
+        log.info('light mode: spatial tree skipped for a heavy model')
+        return
+      }
       await buildSpatialTree(modelId)
     },
     afterCommit: (modelId, ifcBuffer) => {
@@ -204,6 +210,11 @@ export function getLoadManager(): LoadManager {
       if (!isHeavyConvert(sizeBytes)) return
       toast(i18n.t('toasts:model.heavyOnDevice', { fileName, mb: Math.round(sizeBytes / 1024 ** 2) }), 'warning', { duration: 9000 })
     },
+    // A file the user has just picked is always tried; a link or a demo that has
+    // ended this tab twice waits to be asked for.
+    refuse: ({ stage, origin, sizeBytes }) => stage === 'start'
+      ? shouldHoldAutoLoad() && (origin === 'url' || origin === 'demo' || origin === 'sdk' || origin === 'companion')
+      : shouldRefuseConvert(sizeBytes),
     warmUrl: (url) => { void import('./prebuilt-frags').then((m) => m.warmPrebuiltForUrl(url)) },
     prebuilt: (fingerprint, signal) => import('./prebuilt-frags').then((m) => m.findPrebuiltFragments(fingerprint, signal)),
     // The policy knows the device budget: a job whose estimated peak is over
@@ -414,6 +425,11 @@ function startBridges(mgr: LoadManager): () => void {
     flushTimer = setTimeout(flush, STORE_THROTTLE_MS)
   }
 
+  // The last model left the scene: nothing of ours can end the tab now.
+  const offRegistry = modelRegistry.subscribe(() => {
+    if (modelRegistry.size() === 0 && !mgr.getSnapshot().jobs.some((j) => isModelJob(j) && ACTIVE_STATUSES.has(j.status))) disarmLoadGuard()
+  })
+
   const off = mgr.subscribe((e) => {
     if (IMMEDIATE_EVENTS.has(e.type)) flush()
     else schedule()
@@ -431,7 +447,7 @@ function startBridges(mgr: LoadManager): () => void {
       case 'started':
         if (isModelJob(e.job)) {
           armLoadGuard()
-          if (startedAfterLoadCrash() && !toldLightMode) {
+          if (justCrashed() && !shouldHoldAutoLoad() && !toldLightMode) {
             toldLightMode = true
             toast(i18n.t('toasts:viewer.lightMode'), 'info', { duration: 9000 })
           }
@@ -495,7 +511,8 @@ function startBridges(mgr: LoadManager): () => void {
         break
       }
       case 'idle':
-        settleLoadGuard()
+        if (modelRegistry.size() === 0) disarmLoadGuard()
+        else settleLoadGuard(isMemoryConstrained())
         appBus.emit('load:idle', undefined)
         h?.onIdle?.()
         break
@@ -506,6 +523,7 @@ function startBridges(mgr: LoadManager): () => void {
   flush()
   return () => {
     off()
+    offRegistry()
     if (flushTimer !== null) clearTimeout(flushTimer)
     flushTimer = null
   }
@@ -536,6 +554,27 @@ function findDuplicate(fingerprint: string): DuplicateMatch | null {
   return null
 }
 
+/**
+ * Load these models again (their GPU data is gone). A model whose row the user
+ * cleared from the list has no job to reload: it is taken out and loaded from
+ * the bytes the registry keeps. False when one of them could not be.
+ */
+async function reloadModels(modelIds: string[]): Promise<boolean> {
+  const mgr = getLoadManager()
+  let all = true
+  for (const id of modelIds) {
+    const job = mgr.getSnapshot().jobs.find((j) => j.resultId === id && j.kind === 'ifc' && j.status === 'loaded')
+    if (job && mgr.reload(job.id)) continue
+    const entry = modelRegistry.get(id)
+    const h = currentHooks()
+    if (!entry || entry.ifcBuffer.byteLength === 0 || !h) { all = false; continue }
+    const file = new File([entry.ifcBuffer], entry.fileName)
+    await h.removeModel(id)
+    mgr.submit({ type: 'file', file }, 'ifc', { origin: 'reload', frame: false })
+  }
+  return all
+}
+
 const controller: LoadingController = {
   cancel: (id) => getLoadManager().cancel(id),
   cancelAll: () => getLoadManager().cancelAll(),
@@ -549,6 +588,7 @@ const controller: LoadingController = {
     currentHooks()?.beforeSubmit?.({ count: 1, sceneEmpty: false })
     getLoadManager().reload(id)
   },
+  reloadModels,
   dismiss: (id) => getLoadManager().dismiss(id),
   clearFinished: () => getLoadManager().clearFinished(),
   focus: (id) => {

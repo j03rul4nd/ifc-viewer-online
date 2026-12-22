@@ -2,6 +2,8 @@
   "model": {
     "loaded": "\"{{fileName}}\" cargado — {{count}} elementos",
     "loadedFromCache": "\"{{fileName}}\" cargado — {{count}} elementos (desde caché ⚡)",
+    "tryAnyway": "Intentar igualmente",
+    "notAutoValidated": "Archivo grande: no se ha validado automáticamente para ahorrar memoria en este dispositivo. Pulsa Validar cuando quieras hacerlo.",
     "loadFailed": "Error al cargar: {{message}}",
     "demoUnavailable": "No se pudo cargar el archivo de demo. Por favor, abre tu propio archivo IFC.",
     "removeFailed": "No se pudo eliminar el modelo: {{message}}",

@@ -14,7 +14,7 @@ import type { LoadError, LoadErrorCode, PhaseId, RetryDecision, RetryHints } fro
 
 const CODES: ReadonlySet<LoadErrorCode> = new Set<LoadErrorCode>([
   'invalid-file', 'unsupported', 'read-failed', 'network', 'http', 'parse', 'worker-crash',
-  'worker-init', 'out-of-memory', 'cache-corrupt', 'scene', 'gpu', 'viewer-unavailable',
+  'worker-init', 'out-of-memory', 'cache-corrupt', 'scene', 'gpu', 'viewer-unavailable', 'device-memory',
   'timeout', 'cancelled', 'unknown',
 ])
 
@@ -63,6 +63,7 @@ function flagsFor(code: LoadErrorCode, httpStatus?: number): { autoRetryable: bo
     case 'gpu':
     case 'read-failed':
     case 'viewer-unavailable':
+    case 'device-memory':   // retrying IS the user's "try anyway"
     case 'unknown':
       return { autoRetryable: false, userRetryable: true }
     case 'invalid-file':

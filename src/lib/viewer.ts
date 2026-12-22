@@ -15,6 +15,7 @@ import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { FrameGate, ResolutionGovernor } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
+import { ContextLossPolicy } from './perf/context-loss'
 import { startedAfterLoadCrash } from './perf/load-crash-guard'
 import { createFrameCoalescer } from './frame-coalescer'
 import { createScenePicker } from './measure/picker'
@@ -1344,7 +1345,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const coarsePointer = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     && window.matchMedia('(pointer: coarse)').matches
   const densityFor = (quality: 'standard' | 'quality'): number =>
-    Math.min(window.devicePixelRatio || 1, coarsePointer && quality !== 'quality' ? 1.5 : 2)
+    Math.min(window.devicePixelRatio || 1, startedAfterLoadCrash() ? 1.25 : coarsePointer && quality !== 'quality' ? 1.5 : 2)
   if (coarsePointer) wr.setPixelRatio(densityFor('standard'))
 
   // ── Render governor (docs/DEVICE_PERFORMANCE.md) ──
@@ -1358,6 +1359,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let cameraMoving = false
   let lastMoveFrame = 0
   let effectsHeld = false
+  /** Set once the engine is up: its slow refresh must not outlive the viewer. */
+  let stopEngineRefresh: (() => void) | null = null
+  /** What the engine may keep; lowered when the GPU runs out (see "Losing the GPU"). */
+  const budget = engineBudget()
   /** components.init() draws at once, before the rest of this function has run. */
   let governorReady = false
   let wakes = 0
@@ -1379,7 +1384,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (hold === effectsHeld) return
     try {
       const pp = world.renderer!.postproduction
-      if (hold && !pp.enabled) return
+      // The split view has its own reason to keep them off, and puts them back.
+      if (hold && (!pp.enabled || splitView)) return
       pp.enabled = !hold
       effectsHeld = hold
     } catch { /* not initialised */ }
@@ -1397,7 +1403,19 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   }
   {
     const renderer = world.renderer
-    const draw = renderer.update.bind(renderer)
+    const engineDraw = renderer.update.bind(renderer)
+    // The engine asks for its next frame after drawing this one: one exception
+    // here (a lost context, a broken tile) and the view froze for good.
+    let failures = 0
+    const draw = (): void => {
+      try {
+        engineDraw()
+        failures = 0
+      } catch (err) {
+        if (failures++ === 0) log.error('a frame could not be drawn:', err)
+        renderer.needsUpdate = false
+      }
+    }
     const seenCam = new THREE.Matrix4()
     const seenProj = new THREE.Matrix4()
     // What a plain model scene holds. Anything else at the root (the map, water,
@@ -1468,25 +1486,34 @@ export function createViewer(container: HTMLElement): ViewerAPI {
      * frame trying). Take them out of the picture and load them again from the
      * cache, with the camera where it was.
      */
+    const losses = new ContextLossPolicy()
+    let offReload: (() => void) | null = null
     const reloadLostModels = async (): Promise<void> => {
       const ids = [...modelObjects.keys()]
       if (ids.length === 0) return
       for (const id of ids) { const pivot = modelPivots.get(id); if (pivot) pivot.visible = false }
-      const [{ loadingController }, { useLoadingStore }, { appBus }] = await Promise.all([
-        import('./loading/controller'), import('../stores/loadingStore'), import('./event-bus'),
-      ])
-      const jobs = useLoadingStore.getState().jobs.filter((j) => j.status === 'loaded' && j.kind === 'ifc' && ids.includes(j.resultId ?? ''))
-      // A viewer outside the app (an article's figure) has no loading manager.
-      if (jobs.length < ids.length) { tellGpuLost(); return }
-      const position = world.camera.controls.getPosition(new THREE.Vector3())
-      const target = world.camera.controls.getTarget(new THREE.Vector3())
-      const off = appBus.on('load:idle', () => {
-        off()
-        void world.camera.controls.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, false)
+      const step = losses.recover(performance.now())
+      if (step.density < 1) {
+        baseDensity = Math.max(0.75, baseDensity * step.density)
+        budget.gpuBytes *= step.budget
+        settleRenderer()
+        log.warn(`context lost again: density ${baseDensity.toFixed(2)}, GPU budget ${Math.round(budget.gpuBytes / 1e6)} MB`)
+      }
+      if (!step.reload) { tellGpuLost(); return }
+      const [{ loadingController }, { appBus }] = await Promise.all([import('./loading/controller'), import('./event-bus')])
+      const controls = world.camera.controls
+      const position = controls.getPosition(new THREE.Vector3())
+      const target = controls.getTarget(new THREE.Vector3())
+      offReload?.()
+      offReload = appBus.on('load:idle', () => {
+        offReload?.()
+        offReload = null
+        void controls.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, false)
         fragmentUpdates.request()
       })
-      log.info(`reloading ${jobs.length} model(s) into the new WebGL context`)
-      for (const j of jobs) loadingController.reload(j.id)
+      log.info(`reloading ${ids.length} model(s) into the new WebGL context`)
+      // False too for a viewer outside the app (an article's figure).
+      if (!await loadingController.reloadModels(ids)) tellGpuLost()
     }
     canvas.addEventListener('webglcontextlost', () => {
       log.warn('WebGL context lost')
@@ -2098,7 +2125,6 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // components types only `classicWorker`, but passes the options through
     // as-is to fragments' FragmentsModels, which reads the worker-pool ones.
     const initFragments = fragmentsManager.init.bind(fragmentsManager) as (url: string, options?: ReturnType<typeof fragmentsWorkerOptions>) => void
-    const budget = engineBudget()
     initFragments(fragmentsWorkerUrl, fragmentsWorkerOptions(isWebKit()) ?? { maxWorkers: budget.maxWorkers, threadGroups: {} })
     // What the engine may keep follows the device, not the size of its screen.
     fragmentsManager.core.models.list.onItemSet.add(({ value }) => {
@@ -2127,6 +2153,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // change nobody announced, and it lets the cores sleep.
       if (typeof scheduleRefresh === 'function') {
         let slow: ReturnType<typeof setTimeout> | null = null
+        stopEngineRefresh = () => { if (slow) clearTimeout(slow); slow = null; meshes._onUpdate = () => {} }
         meshes._onUpdate = () => {
           if (slow) { clearTimeout(slow); slow = null }
           if (settled && !meshes.requests?.arePending && frameGate.idleFor(performance.now()) > STILL_MS) {
@@ -4784,6 +4811,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
 
     setSplitView(split) {
+      holdEffects(false)
       splitView = split && (split.left.length || split.right.length) ? { left: [...split.left], right: [...split.right], insetLeft: split.insetLeft ?? 0 } : null
       // Postproduction renders through its own targets; the split draws straight to the canvas.
       if (postproductionReady) {
@@ -6152,6 +6180,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // every reload leaves another set of key listeners holding dead controls.
       unbindNavigation?.()
       walkNav?.dispose()
+      stopEngineRefresh?.()
       for (const e of wakeEvents) document.removeEventListener(e, wakeRenderer, { capture: true })
       document.removeEventListener('visibilitychange', wakeRenderer)
       container.removeEventListener('pointermove', wakeRenderer)

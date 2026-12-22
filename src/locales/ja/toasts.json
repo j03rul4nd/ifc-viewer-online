@@ -2,6 +2,8 @@
   "model": {
     "loaded": "\"{{fileName}}\" を読み込みました — {{count}} 要素",
     "loadedFromCache": "\"{{fileName}}\" を読み込みました — {{count}} 要素（キャッシュから ⚡）",
+    "tryAnyway": "このまま試す",
+    "notAutoValidated": "大きなファイルのため、このデバイスのメモリを節約するために自動検証は行いませんでした。必要なときに「検証」を押してください。",
     "loadFailed": "読み込みに失敗しました: {{message}}",
     "demoUnavailable": "デモファイルを読み込めませんでした。独自の IFC ファイルを開いてください。",
     "removeFailed": "モデルを削除できませんでした: {{message}}",
