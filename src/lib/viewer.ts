@@ -2943,6 +2943,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (measureSystem.isActive()) { measureSystem.pointerMove(e); return }
     if (sectionSystem.isPlacing() || sectionSystem.isOverHandle()) return
     if (modelObjects.size === 0) return
+    // Orbiting or panning: the engine is busy enough without a pick per move.
+    if (e.buttons !== 0) return
 
     const now = performance.now()
     if (now - lastRaycastTime < RAYCAST_THROTTLE_MS) return

@@ -299,7 +299,13 @@ export function useGeoEffects(
     let geo: GeoSystemAPI | null = null
     void getGeo()?.then((g) => { if (!cancelled) geo = g })
 
+    // A drag also ends in a click: orbiting must not inspect what it stops on.
+    // Same limits as the viewer's own selection (viewer.ts onPointerUp).
+    let press: { x: number; y: number; at: number } | null = null
+    const onDown = (e: PointerEvent): void => { press = { x: e.clientX, y: e.clientY, at: e.timeStamp } }
+
     const onClick = (e: MouseEvent): void => {
+      if (press && (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5 || e.timeStamp - press.at > 300)) return
       // SYNCHRONOUS on purpose: picking inside a promise meant stopPropagation
       // no longer stopped anything, so the same click also deselected the
       // model standing behind the building.
@@ -348,9 +354,11 @@ export function useGeoEffects(
         provenance,
       })
     }
+    canvas.addEventListener('pointerdown', onDown, true)
     canvas.addEventListener('click', onClick, true)
     return () => {
       cancelled = true
+      canvas.removeEventListener('pointerdown', onDown, true)
       canvas.removeEventListener('click', onClick, true)
     }
   }, [mapMode, buildingsEnabled, viewerApiRef, getGeo])

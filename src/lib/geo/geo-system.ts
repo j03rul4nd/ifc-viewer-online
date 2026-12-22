@@ -2122,6 +2122,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // on the picked id: a raycast against a merged neighbourhood is cheap,
         // re-rendering React on every pixel of mouse travel is not.
         hoverAttached = (e: PointerEvent): void => {
+          // A held button is a drag: nobody reads a label then, and the ray is
+          // tested against every triangle of the district.
+          if (e.buttons !== 0) {
+            if (hoverKey !== null) { hoverKey = null; hoverCallback?.(null) }
+            return
+          }
           const hit = pickBuilding(e.clientX, e.clientY)
           const key = hit ? `${hit.name ?? ''}|${hit.label ?? ''}` : null
           if (key === null && hoverKey === null) return
