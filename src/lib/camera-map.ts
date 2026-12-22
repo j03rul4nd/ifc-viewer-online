@@ -19,6 +19,8 @@ const GRAZING = 0.1
 const FROM_ABOVE = 0.5
 /** An orbit pivot this close to the right depth is left alone. */
 const PIVOT_SLACK = 1.6
+/** A pivot at arm's length is there to look around from (a 360 photo). */
+const LOOK_AROUND_M = 0.5
 /** Pointer travel that turns a press into a drag. */
 const DRAG_PX = 3
 /** A drag waits this long to learn what it took hold of. */
@@ -125,6 +127,10 @@ export interface MapDragHost {
   active(): boolean
   /** Pose of the camera as drawn now, not where a glide will end. */
   getPose(): { position: Vec; target: Vec }
+  /** Where the controls have the camera, what was set since the last frame included. */
+  heldAt(): Vec
+  /** Metres a glide still has to go. */
+  gliding(): number
   rayDirection(clientX: number, clientY: number): Vec
   pick(clientX: number, clientY: number): Promise<TravelHit | null>
   /** The ground under a client-space point, without asking the models. */
@@ -153,7 +159,9 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   let timer: ReturnType<typeof setTimeout> | null = null
   /** Undefined until the pick answers. */
   let hit: TravelHit | null | undefined
-  let held: { grab: Grab; eye: Vec; view: Vec; distance: number } | null = null
+  let held: { grab: Grab; eye: Vec; view: Vec; distance: number; at: Vec } | null = null
+  /** The wheel took the camera away in mid-pan: hold on again when it arrives. */
+  let waiting = false
 
   const look = (): { position: Vec; view: Vec; distance: number } => {
     const { position, target } = host.getPose()
@@ -164,13 +172,35 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   const ahead = (p: Vec, view: Vec, d: number): Vec => ({ x: p.x + view.x * d, y: p.y + view.y * d, z: p.z + view.z * d })
   const heightAt = (p: Vec): number => Math.max(0, p.y - (host.groundAt(p.x, p.z) ?? p.y))
 
-  function pan(): void {
+  /** The same drag from where the wheel or the keys have put the camera. */
+  function holdAgain(from: { x: number; y: number }): void {
+    if (!held) return
+    const { view, distance, grab } = held
+    const eye = host.heldAt()
+    const ray = host.rayDirection(from.x, from.y)
+    const point = rayToGround(eye, ray, 30_000, host.groundAt)
+    let next = grabAt(eye, ray, point && { point, model: false }, heightAt(eye))
+    if (grab.kind === 'facade') {
+      const s = dot(sub(grab.point, eye), view) / Math.max(0.05, dot(ray, view))
+      if (s > 0) next = { kind: 'facade', point: ahead(eye, ray, s) }
+    }
+    held = { grab: next, eye, view, distance, at: eye }
+  }
+
+  function pan(from: { x: number; y: number }): void {
+    if (held) {
+      const eye = host.heldAt()
+      const slack = Math.max(0.02, heightAt(eye) * 0.01)
+      if (host.gliding() > slack) { waiting = true; return }
+      if (waiting || length(sub(eye, held.at)) > slack) holdAgain(from)
+      waiting = false
+    }
     if (!held) {
       if (hit === undefined) return
       const { position, view, distance } = look()
       // What the cursor was on when the button went down, seen from here.
       const ray = host.rayDirection(start.x, start.y)
-      held = { grab: grabAt(position, ray, hit, heightAt(position)), eye: position, view, distance }
+      held = { grab: grabAt(position, ray, hit, heightAt(position)), eye: position, view, distance, at: position }
     }
     const { grab, eye, view, distance } = held
     const next = eyeForGrab(grab, eye, host.rayDirection(last.x, last.y), view)
@@ -178,6 +208,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     const ground = host.groundAt(next.x, next.z)
     if (ground !== null && eye.y >= (host.groundAt(eye.x, eye.z) ?? eye.y)) next.y = Math.max(next.y, ground + FLOOR_M)
     host.setPose(next, ahead(next, view, distance))
+    held.at = host.heldAt()
   }
 
   /** Slide the pivot along the line of sight: nothing on screen moves. */
@@ -185,6 +216,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     const { position, target } = host.getPose()
     if (host.keepsPivot(position, target)) return
     const { view, distance } = look()
+    if (distance < LOOK_AROUND_M) return
     const height = heightAt(position)
     // A pivot on the ground is a good one, from a hillside too, where the line
     // of sight grazes the slope long before it.
@@ -203,6 +235,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   function release(): void {
     kind = null
     held = null
+    waiting = false
     press++
     if (timer) clearTimeout(timer)
     timer = null
@@ -220,7 +253,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       const settle = (h: TravelHit | null): void => {
         if (mine !== press || hit !== undefined) return
         hit = h
-        if (last !== start) pan()
+        if (last !== start) pan(start)
       }
       timer = setTimeout(() => settle(host.ground(start.x, start.y)), PICK_WAIT_MS)
       host.pick(x, y).then(settle, () => settle(host.ground(start.x, start.y)))
@@ -229,8 +262,9 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     move(x, y) {
       if (!kind) return
       if (last === start && Math.hypot(x - start.x, y - start.y) < DRAG_PX) return
+      const from = last
       last = { x, y }
-      if (kind === 'pan') { pan(); return }
+      if (kind === 'pan') { pan(from); return }
       seat()
       release()
     },

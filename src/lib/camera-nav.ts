@@ -196,10 +196,14 @@ export function bindNavigation<A>(
   // permanently panning on left-drag with no way back.
   let restore: A | null = null
 
+  /** Fingers on the canvas. */
+  const touches = new Set<number>()
+
   // On the map a pan takes hold of the ground itself. camera-controls still
   // sees the press (the render governor lives off its events), with an action
   // that moves nothing.
   let pressed: 'left' | 'middle' | 'right' | null = null
+  let pressedId: number | undefined
   let muted: A | null = null
   const endDrag = (): void => {
     if (pressed && muted !== null) controls.mouseButtons[pressed] = muted
@@ -211,12 +215,16 @@ export function bindNavigation<A>(
     const e = event as PointerEvent
     endDrag()
     if (!mapDrag || controls.enabled === false || e.button === undefined) return
+    // A second finger makes it a pinch, and moving the pivot under a pinch
+    // throws the camera sideways. Nothing until every finger has been up.
+    if (e.pointerType === 'touch' && [...touches].some((id) => id !== e.pointerId)) return
     const button = e.pointerType === 'touch' ? 'left' : (['left', 'middle', 'right'] as const)[e.button]
     if (!button) return
     const action = controls.mouseButtons[button]
     // Walking, the left button looks around and is not ours.
     if (action === noneAction) return
     pressed = button
+    pressedId = e.pointerId
     const pans = action === truckAction && e.pointerType !== 'touch'
     if (mapDrag.press(pans ? 'pan' : 'orbit', e.clientX, e.clientY) && noneAction !== undefined) {
       muted = action
@@ -224,10 +232,12 @@ export function bindNavigation<A>(
     }
   }
   const onDragMove = (event: Event): void => {
-    if (!pressed) return
     const e = event as PointerEvent
-    // A release over another window is never seen.
-    if (e.buttons === 0) endDrag()
+    // Another finger may be moving over a panel.
+    if (!pressed || e.pointerId !== pressedId) return
+    // A release over another window is never seen, and a gizmo pressed under
+    // the cursor takes the pointer after us.
+    if (e.buttons === 0 || controls.enabled === false) endDrag()
     else mapDrag?.move(e.clientX, e.clientY)
   }
 
@@ -393,7 +403,6 @@ export function bindNavigation<A>(
   // does, so the viewer needs no second path. A second finger (pinch) or any
   // travel past the drag threshold cancels it: that is an orbit, not a press.
   const LONG_PRESS_MS = 520
-  const touches = new Set<number>()
   let press: { id: number; x: number; y: number; target: EventTarget | null; timer: ReturnType<typeof setTimeout> } | null = null
   const cancelPress = (): void => { if (press) { clearTimeout(press.timer); press = null } }
 

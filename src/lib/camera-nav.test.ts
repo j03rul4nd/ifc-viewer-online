@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clearPolar, eyeForGrab, grabAt, orbitDistance, type MapDrag } from './camera-map'
+import { clearPolar, createMapDrag, eyeForGrab, grabAt, orbitDistance, type MapDrag } from './camera-map'
 import { rayToGround } from './camera-travel'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
@@ -96,6 +96,126 @@ describe('dragging on the map', () => {
     target.fire('pointerdown', undefined, { button: 2, buttons: 2 })
     target.fire('pointermove', undefined, { buttons: 0 })
     expect(controls.mouseButtons.right).toBe(TRUCK)
+  })
+})
+
+describe('a press on the map that is not a drag for us', () => {
+  const touch = (id: number) => ({ button: 0, buttons: 1, pointerType: 'touch', pointerId: id })
+  function pressed() {
+    const log: string[] = []
+    const controls = makeControls()
+    const target = makeTarget()
+    const mapDrag: MapDrag = {
+      press: (kind) => { log.push(kind); return kind === 'pan' },
+      move: () => { log.push('move') },
+      release: () => undefined,
+    }
+    bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, wheelTarget: target, mapDrag })
+    return { log, controls, target }
+  }
+
+  it('a second finger lets go of the pivot until every finger is up', () => {
+    const { log, target } = pressed()
+    target.fire('pointerdown', undefined, touch(1))
+    target.fire('pointerdown', undefined, touch(2))
+    target.fire('pointermove', undefined, touch(1))
+    expect(log).toEqual(['orbit'])
+    target.fire('pointerup', undefined, touch(2))
+    target.fire('pointerdown', undefined, touch(3))
+    expect(log).toEqual(['orbit'])
+    target.fire('pointerup', undefined, touch(1))
+    target.fire('pointerup', undefined, touch(3))
+    target.fire('pointerdown', undefined, touch(4))
+    expect(log).toEqual(['orbit', 'orbit'])
+  })
+
+  it('a finger moving over a panel is not the one that pressed', () => {
+    const { log, target } = pressed()
+    target.fire('pointerdown', undefined, touch(1))
+    target.fire('pointermove', undefined, touch(2))
+    expect(log).toEqual(['orbit'])
+    target.fire('pointermove', undefined, touch(1))
+    expect(log).toEqual(['orbit', 'move'])
+  })
+
+  it('a gizmo that takes the pointer stops the pan', () => {
+    const { log, controls, target } = pressed()
+    target.fire('pointerdown', undefined, { button: 2, buttons: 2 })
+    controls.enabled = false
+    target.fire('pointermove', undefined, { buttons: 2 })
+    expect(log).toEqual(['pan'])
+    expect(controls.mouseButtons.right).toBe(TRUCK)
+  })
+})
+
+describe('a pan that something else interrupts', () => {
+  /** A camera 100 m up, looking down at 45 degrees; the cursor turns the ray. */
+  function flying(distance = 140) {
+    const d = Math.SQRT1_2
+    const cam = { x: 0, y: 100, z: 0 }
+    const view = { x: d, y: -d, z: 0 }
+    let left = 0
+    const ray = (x: number, y: number) => {
+      const r = { x: d + y * 1e-3 * d, y: -d + y * 1e-3 * d, z: x * 1e-3 }
+      const l = Math.hypot(r.x, r.y, r.z)
+      return { x: r.x / l, y: r.y / l, z: r.z / l }
+    }
+    let poses = 0
+    const at = () => ({ ...cam })
+    const drag = createMapDrag({
+      active: () => true,
+      getPose: () => ({ position: at(), target: { x: cam.x + view.x * distance, y: cam.y + view.y * distance, z: cam.z } }),
+      heldAt: at,
+      gliding: () => left,
+      rayDirection: ray,
+      pick: async (x, y) => ({ point: rayToGround(cam, ray(x, y), 1e4, () => 0)!, model: false }),
+      ground: () => null,
+      groundAt: () => 0,
+      model: () => null,
+      keepsPivot: () => false,
+      setPose: (p) => { Object.assign(cam, p); poses++ },
+    })
+    return { cam, drag, glide: (m: number) => { left = m }, poses: () => poses }
+  }
+
+  it('goes on from where a wheel notch left the camera', async () => {
+    const { cam, drag, glide } = flying()
+    drag.press('pan', 0, 0)
+    await Promise.resolve(); await Promise.resolve()
+    drag.move(20, 0)
+    expect(cam.z).toBeLessThan(0)
+    // The notch: 60 m of glide, with the hand still moving.
+    glide(40); cam.x += 20; cam.y -= 20
+    const mid = { ...cam }
+    drag.move(24, 0)
+    expect(cam).toEqual(mid)
+    glide(0); cam.x += 22; cam.y -= 22
+    const there = { ...cam }
+    drag.move(25, 0)
+    expect(cam.y).toBeCloseTo(there.y)
+    expect(Math.hypot(cam.x - there.x, cam.z - there.z)).toBeLessThan(1)
+    drag.move(45, 0)
+    expect(cam.z).toBeLessThan(there.z - 1)
+  })
+
+  it('adds up with the movement keys', async () => {
+    const { cam, drag } = flying()
+    drag.press('pan', 0, 0)
+    await Promise.resolve(); await Promise.resolve()
+    for (let i = 1; i <= 20; i++) { drag.move(i * 5, 0); cam.x += 3 }
+    expect(cam.x).toBeGreaterThan(55)
+    expect(cam.z).toBeLessThan(-10)
+  })
+
+  it('leaves a pivot at arm\'s length for looking around', () => {
+    const inPhoto = flying(0.1)
+    inPhoto.drag.press('orbit', 0, 0)
+    inPhoto.drag.move(10, 0)
+    expect(inPhoto.poses()).toBe(0)
+    const parked = flying(2)
+    parked.drag.press('orbit', 0, 0)
+    parked.drag.move(10, 0)
+    expect(parked.poses()).toBe(1)
   })
 })
 
