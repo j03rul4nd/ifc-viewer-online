@@ -60,7 +60,7 @@ import WelcomeView from './components/WelcomeView'
 import { isPricingPreview } from './lib/pricing/pricing-preview'
 import DashboardView from './components/dashboard/DashboardView'
 import AdminView from './components/dashboard/AdminView'
-import { isAccountEnabled, openFeatureRequest, useCloudAccountStore } from './stores/cloudAccountStore'
+import { isAccountEnabled, isConnectOpen, openFeatureRequest, useCloudAccountStore } from './stores/cloudAccountStore'
 import { feedbackAllowed, hasPendingDraft, takePendingDraft } from './lib/feedback-gate'
 
 // Client-side admin gate: a UX fast-path only — the REAL boundary is the
@@ -88,6 +88,7 @@ const ADMIN_USER_IDS = new Set(['user_3LmQIZhfjNlCn5seaan6KVrLAnX', 'user_3GP6gq
 
 // Dedicated auth pages ride in the lazy vendor-auth chunk (they import
 // @clerk/*) — loaded only when /sign-in, /sign-up or /account is visited.
+const LazyConnectPage = React.lazy(() => import('./components/account/ConnectPage'))
 const LazyAuthPage = React.lazy(() => import('./components/account/AuthPage'))
 // "Request a feature" (signed-in users) and its founder read-back. Clerk-free.
 const LazyFeatureRequestModal = React.lazy(() => import('./components/account/FeatureRequestModal'))
@@ -845,6 +846,7 @@ export default function App() {
       if (rel === '/unsubscribe' || rel === '/unsubscribe/') return 'unsubscribe'
       if ((rel === '/deliver' || rel === '/deliver/') && import.meta.env.VITE_FEATURE_SUPPLIER_UPLOAD === 'true') return 'deliver'
       if ((rel === '/plans' || rel.startsWith('/plans/')) && isPricingPreview()) return 'plans'
+      if (isConnectOpen() && (rel === '/connect' || rel === '/connect/')) return 'connect'
       // Dedicated auth pages (F2) — only exist when accounts are enabled.
       if (isAccountEnabled()) {
         if (rel === '/sign-in' || rel.startsWith('/sign-in/')) return 'signin'
@@ -980,6 +982,8 @@ export default function App() {
       } else if (rel === '/ebook' || rel.startsWith('/ebook/')) {
         setRoute('ebook')
         setEbookRoute(/^\/ebook\/([^/]*)\/?$/.exec(rel)?.[1] ?? '')
+      } else if (isConnectOpen() && (rel === '/connect' || rel === '/connect/')) {
+        setRoute('connect')
       } else if (isAccountEnabled() && (rel === '/sign-in' || rel.startsWith('/sign-in/'))) {
         setRoute('signin')
       } else if (isAccountEnabled() && (rel === '/sign-up' || rel.startsWith('/sign-up/'))) {
@@ -5566,6 +5570,12 @@ export default function App() {
               <LazyMspGlobalView />
             </React.Suspense>
           </motion.div>
+        )}
+
+        {route === 'connect' && (
+          <div data-route-scroller className="absolute inset-0 overflow-y-auto">
+            <React.Suspense fallback={null}><LazyConnectPage theme={landingTheme} /></React.Suspense>
+          </div>
         )}
 
         {(route === 'signin' || route === 'signup' || route === 'account') && (

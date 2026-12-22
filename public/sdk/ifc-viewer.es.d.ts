@@ -1,5 +1,168 @@
 // Type definitions for the IFC Viewer SDK (ifc-viewer.es.js).
 // GENERATED from src/sdk/ifc-viewer-sdk.ts by `npm run build:sdk` — do not edit.
+/** What an app may ask for. `models:write` includes reading. */
+export type CloudScope = 'models:read' | 'models:write';
+export interface IfcCloudOptions {
+    /** The public id of your app (`ifca_…`), from Workspace → API. */
+    clientId: string;
+    /** What to ask for. Default: `['models:read']`. Ask for the least you need. */
+    scopes?: CloudScope[];
+    /**
+     * Where the customer comes back to. Must be registered, character by
+     * character. Default: this page's address without its query and hash.
+     */
+    redirectUri?: string;
+    /**
+     * `session` (default) keeps the sign-in for this tab, reloads included.
+     * `memory` forgets it on reload. Nothing is ever kept in localStorage.
+     */
+    storage?: 'session' | 'memory';
+    /** Address of the IFC Viewer Online app. Default: where this SDK was loaded from. */
+    baseUrl?: string;
+}
+/** One version of a model. `id` belongs to the version; `name` to the model. */
+export interface CloudModel {
+    id: string;
+    name: string;
+    /** 1, 2, 3… A new file under the same name is a new version. */
+    version: number;
+    fileName: string;
+    /** SHA-256 of the file, lowercase hex. */
+    fileHash: string;
+    sizeBytes: number;
+    state: 'wip' | 'shared' | 'published' | 'archived';
+    /** Health Score measured on the server, or null when it was not validated there. */
+    score: number | null;
+    createdAt: Date;
+}
+export interface CloudAccount {
+    plan: string;
+    /** The person's role in the workspace. */
+    role: 'owner' | 'admin' | 'editor' | 'reviewer' | 'viewer' | 'guest';
+    /** What this app may do now: the smaller of what was granted and what the role allows. */
+    scopes: CloudScope[];
+    workspace: {
+        id: string;
+        name: string;
+        type: 'personal' | 'company';
+    };
+    storage: {
+        usedBytes: number;
+        limitBytes: number;
+    };
+    maxFileBytes: number;
+}
+export type CloudErrorCode = 
+/** Connected apps are not open yet, or are paused. */
+'service_disabled'
+/** No session, or it ended (plan, company or permission removed): call signIn(). */
+ | 'signed_out'
+/** The customer said no, or closed the window. */
+ | 'access_denied' | 'cancelled'
+/** Call signIn() directly inside the click, or use `{ mode: 'redirect' }`. */
+ | 'popup_blocked' | 'plan_required' | 'approval_required' | 'insufficient_scope' | 'forbidden' | 'storage_full' | 'file_too_large' | 'upload_missing' | 'upload_mismatch' | 'corrupt_download' | 'not_found' | 'invalid_payload' | 'rate_limited' | 'network' | 'internal';
+/** Every failure of IfcCloud. Branch on `code`; `message` is for the console. */
+export declare class IfcCloudError extends Error {
+    readonly code: CloudErrorCode;
+    /** HTTP status, when there was an answer. */
+    readonly status?: number;
+    /** Seconds to wait, with `rate_limited`. */
+    readonly retryAfter?: number;
+    constructor(code: CloudErrorCode, message: string, status?: number, retryAfter?: number);
+}
+export interface CloudProgress {
+    loaded: number;
+    total: number;
+    percent: number;
+}
+export interface CloudRequestOptions {
+    signal?: AbortSignal;
+    onProgress?: (p: CloudProgress) => void;
+}
+/** Anything with IfcViewer's `add`: the viewer itself or an `<ifc-viewer>` element. */
+export interface ModelTarget<T = unknown> {
+    add(name: string, bytes: ArrayBuffer): Promise<T>;
+}
+declare class IfcCloudBase {
+    /** Settles once a sign-in that came back to this page has been finished. Await it before reading `isSignedIn`. */
+    readonly ready: Promise<void>;
+    private readonly clientId;
+    private readonly scopes;
+    private readonly redirectUri;
+    private readonly baseUrl;
+    private readonly keep;
+    private session;
+    private service;
+    private renewing;
+    private stopWaiting;
+    private listeners;
+    constructor(options: IfcCloudOptions, defaultBaseUrl?: string);
+    /** Whether there is a session. It may still turn out to have ended on the next call (`signed_out`). */
+    get isSignedIn(): boolean;
+    /** Called with `true` or `false` when the customer signs in or out, or the session ends. Returns a function that stops it. */
+    onChange(listener: (signedIn: boolean) => void): () => void;
+    /**
+     * Ask the customer to sign in and approve. Call it directly inside a click,
+     * or the browser blocks the window. Resolves once signed in.
+     *
+     * `mode: 'redirect'` leaves this page and comes back to it: safer on phones
+     * and in embedded browsers. The promise then never settles; use `ready` on return.
+     */
+    signIn(options?: {
+        mode?: 'popup' | 'redirect';
+    }): Promise<void>;
+    /** End the connection here and on the server. Never fails: the session is gone from this page either way. */
+    signOut(): Promise<void>;
+    /** Who is connected: plan, role, permissions, workspace and space left. */
+    getAccount(): Promise<CloudAccount>;
+    /** The newest version of each model, by name. Pass `next` back as `after` for the following page. */
+    listModels(options?: {
+        search?: string;
+        limit?: number;
+        after?: string;
+    } & Pick<CloudRequestOptions, 'signal'>): Promise<{
+        models: CloudModel[];
+        next: string | null;
+    }>;
+    /** Every version of a model, newest first. */
+    getVersions(model: CloudModel | string): Promise<CloudModel[]>;
+    /** The bytes of a model, checked against its SHA-256. */
+    download(model: CloudModel | string, options?: CloudRequestOptions): Promise<{
+        name: string;
+        bytes: ArrayBuffer;
+    }>;
+    /**
+     * Store an IFC in the customer's workspace (needs `models:write`). A file with
+     * the `name` of an existing model becomes its next version; the very same file
+     * is not uploaded again.
+     */
+    upload(file: File | {
+        name: string;
+        bytes: ArrayBuffer | Uint8Array | Blob;
+    }, options?: {
+        name?: string;
+    } & CloudRequestOptions): Promise<CloudModel>;
+    /** Download a model and show it: `cloud.open(viewer, model)`. Resolves with what `viewer.add()` does. */
+    open<T>(viewer: ModelTarget<T>, model: CloudModel | string, options?: CloudRequestOptions): Promise<T>;
+    private load;
+    private save;
+    private setSession;
+    /** If this page load is the return from the sign-in, take the answer out of the address and use it. */
+    private comeBack;
+    /**
+     * The answer of the sign-in window. Closing it rejects with `cancelled`, but
+     * that is a guess (see below), so a late answer still signs the customer in:
+     * the app hears it through onChange().
+     */
+    private waitForPopup;
+    private exchange;
+    private token;
+    /** One renewal at a time: calls made together share it. */
+    private renew;
+    /** Where the service is, asked once. Kept out of the SDK file, so a pinned SDK follows it if it moves. */
+    private discover;
+    private call;
+}
 export type IfcViewerPreset = 'minimal' | 'full' | 'kiosk' | 'client' | 'article' | 'embed';
 /**
  * Named camera views: `iso` (from the front-right corner, above), `top`,
@@ -1663,6 +1826,32 @@ export interface MeshFileInput {
     name: string;
     bytes: ArrayBuffer;
 }
+/** What `addFiles()` did with one file. `part`: a texture or .bin used by a 3D model of the same selection. */
+export type AddedFile = {
+    name: string;
+} & ({
+    ok: true;
+    kind: 'model';
+    model: ModelLoadedEvent;
+} | {
+    ok: true;
+    kind: 'pointcloud' | 'mesh';
+    id: string;
+} | {
+    ok: true;
+    kind: 'layer';
+    layer: DataLayerInfo;
+} | {
+    ok: true;
+    kind: 'ids';
+    ids: IdsResult;
+} | {
+    ok: true;
+    kind: 'part';
+} | {
+    ok: false;
+    error: Error;
+});
 export declare class IfcViewer {
     /** Languages the viewer ships with (code + native label). */
     static readonly LANGUAGES: readonly {
@@ -1673,7 +1862,7 @@ export declare class IfcViewer {
     static readonly SUPPORTED_LANGUAGES: string[];
     /** Create a viewer and resolve once it is ready to accept commands. */
     static create(target: string | HTMLElement, options?: IfcViewerOptions): Promise<IfcViewer>;
-    readonly version = "1.21.0";
+    readonly version = "1.22.0";
     readonly iframe: HTMLIFrameElement;
     /** The box the article kit draws around the frame (poster, aspect ratio, expand button), if any. */
     readonly box: HTMLDivElement | null;
@@ -1746,6 +1935,22 @@ export declare class IfcViewer {
     add(name: string, bytes: ArrayBuffer | Uint8Array): Promise<ModelLoadedEvent>;
     /** Load a model from a public (CORS-enabled) URL. */
     addFromUrl(url: string, name?: string): Promise<ModelLoadedEvent>;
+    /**
+     * Load whatever the user picked or dropped (since v1.22.0): IFC models, scans
+     * (LAS, LAZ, PLY, PCD, XYZ, PTS, ASC, TXT), 3D models (GLB, glTF, OBJ — pick
+     * their .bin, .mtl and textures too), GeoJSON layers and IDS requirements.
+     *
+     * One after another, and one that fails does not stop the rest: the answer
+     * has a result for every file, in the order they were given.
+     *
+     * ```js
+     * input.onchange = async () => {
+     *   const results = await viewer.addFiles(input.files)
+     *   for (const r of results) if (!r.ok) showError(r.name, r.error.message)
+     * }
+     * ```
+     */
+    addFiles(files: Iterable<File> | ArrayLike<File>): Promise<AddedFile[]>;
     /**
      * Select + frame an element by its IFC expressID, or by its GlobalId (a
      * 22-character string, since v1.18.0) — which also finds its model.
@@ -2384,6 +2589,7 @@ export declare class IfcViewerElement extends HTMLElement {
         modelId?: string;
     }): Promise<IssuesResult>;
     screenshot(): Promise<string>;
+    addFiles(files: Iterable<File> | ArrayLike<File>): Promise<AddedFile[]>;
     addPointCloud(name: string, bytes: ArrayBuffer | Uint8Array): Promise<string>;
     addPointCloudFromUrl(url: string, name?: string): Promise<string>;
     listPointClouds(): Promise<PointCloudInfo[]>;
@@ -2443,6 +2649,13 @@ export declare class IfcViewerElement extends HTMLElement {
     getGroups(): Promise<SceneGroupsState>;
     isolateGroup(groupId: string | null): Promise<void>;
     frameGroup(groupId: string): Promise<void>;
+}
+/**
+ * Signs customers of IFC Viewer Online in from your page and works with their
+ * models. See `./cloud.ts`; the app address defaults to where this SDK came from.
+ */
+export declare class IfcCloud extends IfcCloudBase {
+    constructor(options: IfcCloudOptions);
 }
 /** Register the <ifc-viewer> element (idempotent). Auto-called on import. */
 export declare function defineIfcViewerElement(tag?: string): void;

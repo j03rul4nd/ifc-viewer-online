@@ -75,6 +75,9 @@ export const openFeatureRequest = (source = 'unknown', preset: FeatureRequestPre
   useCloudAccountStore.setState({ featureRequestSource: source, featureRequestPreset: preset, featureRequestOpen: true })
 }
 
+/** Apps built with the SDK may sign customers in: the /connect page and its workspace screen. Off until the API is. */
+export const isConnectOpen = (): boolean => import.meta.env.VITE_FEATURE_SDK_CONNECT === 'true'
+
 export const isAccountEnabled = (): boolean =>
   Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
 

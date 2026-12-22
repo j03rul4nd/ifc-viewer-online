@@ -1,6 +1,18 @@
 {
-  "latest": "1.21.0",
+  "latest": "1.22.0",
   "versions": {
+    "1.22.0": {
+      "ifc-viewer.es.js": {
+        "path": "1.22.0/ifc-viewer.es.js",
+        "integrity": "sha384-oB1KRhFFgEZf5io7mIIYl3+H8Ymk0ZZhkteADqc6gKhrQT4eeE+Q0b+mC4wJMM4t",
+        "bytes": 87204
+      },
+      "ifc-viewer.es.d.ts": {
+        "path": "1.22.0/ifc-viewer.es.d.ts",
+        "integrity": "sha384-R0Hk1uFC7uZgYgLAJEPLDIjJRZ13gJ6snODeqC0se3bkAo9wD9ivkq3S19Z+Ilh9",
+        "bytes": 105430
+      }
+    },
     "1.21.0": {
       "ifc-viewer.es.js": {
         "path": "1.21.0/ifc-viewer.es.js",
