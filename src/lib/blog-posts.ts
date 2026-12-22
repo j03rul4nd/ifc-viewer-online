@@ -272,6 +272,8 @@ export type ContentBlock =
        * or data saving it stays on the poster with a play button.
        */
       ambient?: boolean
+      /** An ambient clip with a music bed: still autoplays muted, but shows the sound button. */
+      music?: boolean
       /** Source credit shown under the caption (footage licence, author). */
       credit?: string
     }

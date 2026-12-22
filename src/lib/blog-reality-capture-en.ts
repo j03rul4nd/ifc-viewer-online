@@ -1,6 +1,6 @@
 import type { BlogPost, BlogReference, ContentBlock, RichText } from './blog-posts'
 import { pricingPath } from './pricing/pricing-paths.ts'
-import { REALITY_SHOTS, REALITY_SLUGS, type RealityShotId } from './blog-reality-shots.ts'
+import { REALITY_MUSIC_CREDIT, REALITY_SHOTS, REALITY_SLUGS, type RealityShotId } from './blog-reality-shots.ts'
 
 // Three posts written on 2026-12-21 about reality capture next to IFC
 // (splat layer, COLMAP frustums and the cinematic drone reveal, feat/reality-capture).
@@ -186,11 +186,12 @@ export function buildRealityPosts(t: RealityText): BlogPost[] {
         title: c.title,
         description: c.caption,
         caption: file.src ? c.caption : `${c.caption} ${t.pending}`,
-        credit: c.credit ?? t.pexelsCredit,
+        credit: file.music ? `${c.credit ?? t.pexelsCredit} · ${REALITY_MUSIC_CREDIT}` : c.credit ?? t.pexelsCredit,
         width: 1280,
         height: 720,
         preload: 'none',
         ambient: true,
+        ...(file.music ? { music: true } : {}),
       },
     ]
   }
@@ -335,7 +336,7 @@ export const REALITY_TEXT_EN: RealityText = {
     shotFrames: { alt: 'Contact sheet of frames extracted from a drone orbit around a group of silos', caption: 'Frames from the silos orbit: a steady orbit with strong overlap between neighbours.' },
     shotSparse: { alt: 'Ring of camera positions above the sparse point cloud of the silos', caption: 'The silos capture in the viewer: 192 camera positions as a ring, and the sparse points below.' },
     clipDrop: { title: 'Dropping a COLMAP model in the viewer', lead: 'What the next clip shows: the photo positions first. Each camera that COLMAP solved appears as a small frustum carrying its own frame, one after another along the drone orbit, with a thin line for the path. Then the sparse points rise into place and thicken into the shape of the church.', caption: 'Village church orbit: camera frustums with their photos appear along the drone path, then the sparse points rise and densify. No splat in this one.', credit: 'Footage: Pexels (Pexels License). Render: IFC Viewer Online' },
-    clipReveal: { title: 'From photos to a splat, then the IFC', lead: 'The whole chain in one clip, on a drone orbit over abandoned buildings: one photo on its frustum, the ring of camera positions, the sparse cloud, the cloud densifying, the cross-fade to the Gaussian splat and, last, an IFC landing in a plain clay finish next to the scan.', caption: 'Photo positions → sparse points → dense points → splat → IFC. The IFC (a sample house) is placed beside the capture for the picture, not aligned to it.', credit: 'Footage: Dimitar on Pexels (Pexels License). IFC: AC20-FZK-Haus, KIT. Render: IFC Viewer Online' },
+    clipReveal: { title: 'From photos to a splat', lead: 'The whole chain in one clip, on a drone orbit over abandoned buildings: one photo on its frustum, the ring of camera positions, each carrying its photo, the sparse cloud, the cloud densifying and, last, the cross-fade to the Gaussian splat.', caption: 'Photo positions → sparse points → dense points → splat.', credit: 'Footage: Dimitar on Pexels (Pexels License). Render: IFC Viewer Online' },
     toFormats: ['Which splat file to use, and how each one opens, is explained in ', 'Gaussian splat formats and how to open them', '.'],
     tryIt: ['Open your IFC and drop a COLMAP folder in the ', 'free viewer', ': nothing is uploaded.'],
     cta: ['Want photos in and a georeferenced 3D model out, without running COLMAP yourself? See the ', 'plans', ' and join the waiting list for processing.'],

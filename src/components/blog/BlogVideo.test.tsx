@@ -84,4 +84,10 @@ describe('BlogVideo ambient clips', () => {
     expect(play).not.toHaveBeenCalled()
     expect(host.querySelector('button[aria-label="Play"]')).toBeTruthy()
   })
+  it('a clip with a music bed still starts muted but offers a named sound button', () => {
+    phone(false)
+    const host = show({ ...block, music: true }, 'es')
+    expect(host.querySelector('video')!.muted).toBe(true)
+    expect(host.querySelector('button[aria-label="Activar el sonido"]')).toBeTruthy()
+  })
 })

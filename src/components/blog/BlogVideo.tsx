@@ -4,7 +4,7 @@
 // native bar would cover the words. On a phone held upright it plays the tall
 // cut: the same scene reframed, with words large enough to read there.
 // An `ambient` clip (reality-capture footage, no sound) behaves the same way
-// without the sound button: muted loop on screen, poster + play button for a
+// without the sound button (unless it carries a music bed): muted loop on screen, poster + play button for a
 // reader who asked for reduced motion or less data.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -58,7 +58,7 @@ export function BlogVideo({ block, lang }: { block: VideoBlock; lang: string }) 
           // Still being recorded: the poster alone, never an empty player.
           <img src={poster} alt={label} loading="lazy" decoding="async" className="block h-auto w-full object-cover" {...size} />
         ) : block.tall || block.ambient ? (
-          <Scene key={src} src={src} poster={poster} label={label} lang={lang} size={size} silent={!!block.ambient && !block.tall} />
+          <Scene key={src} src={src} poster={poster} label={label} lang={lang} size={size} silent={!!block.ambient && !block.tall && !block.music} />
         ) : (
           <video src={src} poster={poster} controls muted loop playsInline preload={block.preload ?? 'metadata'} aria-label={label} className="block h-auto w-full" {...size}>
             <a href={src}>{block.title}</a>

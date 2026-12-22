@@ -56,7 +56,7 @@ export const REALITY_TEXT: RealityText = {
     shotFrames: { alt: '从环绕筒仓的无人机视频中抽取的画面拼图', caption: '筒仓环绕视频的画面：飞行平稳，相邻画面重叠充分。' },
     shotSparse: { alt: '筒仓稀疏点云上方的一圈相机位置', caption: '查看器中的筒仓捕捉：192 个相机位置围成一圈，下方是稀疏点云。' },
     clipDrop: { title: '把 COLMAP 模型拖进查看器', lead: '下一段视频先展示照片的位置。COLMAP 解算出的每台相机都显示为一个带着自己画面的小视锥，沿无人机环绕路径一个接一个出现，路径用一条细线表示。随后稀疏点从下方升到原位，并逐渐变密，勾勒出教堂的形状。', caption: '环绕一座乡村教堂：带照片的相机视锥沿航线出现，然后稀疏点升起并加密。这一段没有 splat。', credit: '视频：Pexels（Pexels 许可）。渲染：IFC Viewer Online' },
-    clipReveal: { title: '从照片到 splat，再到 IFC', lead: '整条流程放在一段视频里，素材是一段环绕废弃建筑的无人机航拍：视锥上的一张照片、一圈相机位置、稀疏点云、点云加密、交叉淡入高斯 splat，最后一个中性陶土材质的 IFC 出现在扫描旁边。', caption: '照片位置 → 稀疏点 → 稠密点 → splat → IFC。IFC（示例住宅）只是为了画面放在拍摄旁边，并未对齐。', credit: '视频：Dimitar（Pexels，Pexels 许可）。IFC：AC20-FZK-Haus，KIT。渲染：IFC Viewer Online' },
+    clipReveal: { title: '从照片到 splat', lead: '整条流程放在一段视频里，素材是一段环绕废弃建筑的无人机航拍：视锥上的一张照片、一圈各自带着照片的相机位置、稀疏点云、点云逐渐加密，最后淡入高斯 splat。', caption: '照片位置 → 稀疏点 → 密集点 → splat。', credit: '素材：Pexels 上的 Dimitar（Pexels 许可）。渲染：IFC Viewer Online' },
     toFormats: ['该用哪种泼溅文件、各自如何打开，请看', '高斯泼溅格式及打开方法', '。'],
     tryIt: ['打开你的 IFC，把 COLMAP 文件夹拖进', '免费查看器', '：不会上传任何内容。'],
     cta: ['想上传照片、直接拿回已地理配准的三维模型，而不用自己跑 COLMAP？查看', '套餐', '并登记处理功能的候补名单。'],
