@@ -15,6 +15,7 @@ import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camer
 import { FrameGate, ResolutionGovernor } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
 import { ContextLossPolicy } from './perf/context-loss'
+import { rebuildModel } from './perf/model-rebuild'
 import { startedAfterLoadCrash } from './perf/load-crash-guard'
 import { createFrameCoalescer } from './frame-coalescer'
 import { createScenePicker } from './measure/picker'
@@ -1479,26 +1480,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         })
       }).catch(() => { /* nothing left to tell */ })
     }
-    /**
-     * The engine drops its copy of each tile once the GPU has it, so a new
-     * context has nothing to draw the models from (and three.js throws on every
-     * frame trying). Take them out of the picture and load them again from the
-     * cache, with the camera where it was.
-     */
     const losses = new ContextLossPolicy()
+    let lossCount = 0
     let offReload: (() => void) | null = null
-    const reloadLostModels = async (): Promise<void> => {
-      const ids = [...modelObjects.keys()]
-      if (ids.length === 0) return
-      for (const id of ids) { const pivot = modelPivots.get(id); if (pivot) pivot.visible = false }
-      const step = losses.recover(performance.now())
-      if (step.density < 1) {
-        baseDensity = Math.max(0.75, baseDensity * step.density)
-        budget.gpuBytes *= step.budget
-        settleRenderer()
-        log.warn(`context lost again: density ${baseDensity.toFixed(2)}, GPU budget ${Math.round(budget.gpuBytes / 1e6)} MB`)
-      }
-      if (!step.reload) { tellGpuLost(); return }
+    /** Second resort: the app loads the models again from the cache or their files. */
+    const reloadFromFiles = async (ids: string[]): Promise<void> => {
       const [{ loadingController }, { appBus }] = await Promise.all([import('./loading/controller'), import('./event-bus')])
       const controls = world.camera.controls
       const position = controls.getPosition(new THREE.Vector3())
@@ -1514,8 +1500,38 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // False too for a viewer outside the app (an article's figure).
       if (!await loadingController.reloadModels(ids)) tellGpuLost()
     }
+    /**
+     * A new context has nothing to draw the models from (see model-rebuild.ts),
+     * and three.js throws on every frame trying: take them out of the picture
+     * and build them again in place, one at a time to keep the memory peak low.
+     */
+    const recoverModels = async (loss: number): Promise<void> => {
+      const ids = [...modelObjects.keys()]
+      if (ids.length === 0) return
+      for (const id of ids) { const pivot = modelPivots.get(id); if (pivot) pivot.visible = false }
+      const step = losses.recover(performance.now())
+      if (step.density < 1) {
+        baseDensity = Math.max(0.75, baseDensity * step.density)
+        budget.gpuBytes *= step.budget
+        settleRenderer()
+        log.warn(`context lost again: density ${baseDensity.toFixed(2)}, GPU budget ${Math.round(budget.gpuBytes / 1e6)} MB`)
+      }
+      if (!step.reload) { tellGpuLost(); return }
+      const failed: string[] = []
+      for (const id of ids) {
+        // Lost again meanwhile: that recovery is queued behind this one.
+        if (loss !== lossCount) return
+        try { await rebuildInPlace(id) } catch (err) {
+          log.warn(`"${id}" not rebuilt in place:`, err)
+          if (modelObjects.has(id)) failed.push(id)
+        }
+      }
+      if (loss === lossCount && failed.length) await reloadFromFiles(failed)
+    }
+    let recovering: Promise<void> = Promise.resolve()
     canvas.addEventListener('webglcontextlost', () => {
       log.warn('WebGL context lost')
+      lossCount++
       if (lostTimer) clearTimeout(lostTimer)
       lostTimer = setTimeout(() => {
         lostTimer = null
@@ -1533,7 +1549,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // The engine switched its loop off when the context went.
       if (world.renderer && !paused && !shotSession) world.renderer.enabled = true
       wakeRenderer()
-      void reloadLostModels().catch((err) => { log.warn('models not reloaded after the context came back:', err); tellGpuLost() })
+      const loss = lossCount
+      recovering = recovering.then(() => recoverModels(loss)).catch((err) => { log.warn('models not reloaded after the context came back:', err); tellGpuLost() })
       // Inside the try: this can fire before postproductionReady is declared.
       try {
         if (postproductionReady) world.renderer?.postproduction.setSize(canvas.width, canvas.height)
@@ -3607,6 +3624,43 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     }
   }
 
+  /** Models whose setup is still running, by id: swapping one now would fail its load. */
+  const settingUp = new Map<string, Promise<void>>()
+
+  /** Build a loaded model again under the same id, after a lost WebGL context. */
+  async function rebuildInPlace(modelId: string): Promise<void> {
+    await settingUp.get(modelId)
+    const old = modelObjects.get(modelId)
+    const pivot = modelPivots.get(modelId)
+    if (!old || !pivot) return
+    const { core } = fragmentsManager
+    const next = await rebuildModel<FRAGS.FragmentsModel>(old, {
+      forget: () => {
+        // A tile still queued for the old model would be hung on the new one.
+        const queue = (core.models as unknown as { requests?: { list?: { modelId?: string }[] } }).requests
+        if (queue?.list) queue.list = queue.list.filter((r) => r.modelId !== modelId)
+      },
+      load: async (bytes) => {
+        const model = await core.load(bytes, { modelId, raw: true, camera: world.camera.three })
+        bindClippingPlanes(model)
+        return model
+      },
+    })
+    // The user may have removed the model meanwhile.
+    if (modelObjects.get(modelId) !== old) { await next.dispose(); return }
+    next.object.position.copy(old.object.position)
+    next.object.quaternion.copy(old.object.quaternion)
+    next.object.scale.copy(old.object.scale)
+    next.object.visible = old.object.visible
+    old.object.removeFromParent()
+    pivot.add(next.object)
+    pivot.visible = true
+    modelObjects.set(modelId, next)
+    if (currentModel === old) currentModel = next
+    await core.update(true)
+    log.info(`"${modelId}" rebuilt in the new WebGL context`)
+  }
+
   /**
    * Undo a loadFragments call that got its model from fragments but did not
    * finish — cancelled during setup, or setup threw. Leaves the viewer as the
@@ -3822,14 +3876,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         modelObjects.set(modelId, model)
         bindClippingPlanes(model)
 
-        await reconcileCoordination(modelId, model)
-        throwIfLoadAborted(signal)
-
-        const result = await setupLoadedModel(model, modelId, fileName, fileSize ?? 0, onProgress, {
-          signal,
-          frame: options?.frame,
-          onStage: stage,
-        })
+        const setup = (async () => {
+          await reconcileCoordination(modelId, model)
+          throwIfLoadAborted(signal)
+          return setupLoadedModel(model, modelId, fileName, fileSize ?? 0, onProgress, {
+            signal,
+            frame: options?.frame,
+            onStage: stage,
+          })
+        })()
+        settingUp.set(modelId, setup.then(() => undefined, () => undefined))
+        const result = await setup.finally(() => settingUp.delete(modelId))
         stage('done', 1)
         return { ...result, modelId }
       } catch (err) {
