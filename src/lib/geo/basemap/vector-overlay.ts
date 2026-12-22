@@ -24,10 +24,12 @@ export { loadTileJson } from './tilejson'
 import { createLogger } from '../../logger'
 import { getMapStyle, type MapStyleId } from './map-styles'
 import { paintTile, toPaintTile, type RasterDraw, type TileFrame } from './vector-painter'
-import { loadRaster, RASTER_SOURCES } from './raster-sources'
+import { loadRaster, RASTER_SOURCES, setHillshader } from './raster-sources'
+import { shadeOffThread } from './hillshade-worker'
 import { labelKey, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
 
 const log = createLogger('VectorBasemap')
+setHillshader(shadeOffThread)
 
 /** Deepest surface level — ≈ 4 cm per texel at 512 px; nobody needs more. */
 export const SURFACE_LEVELS = 21
