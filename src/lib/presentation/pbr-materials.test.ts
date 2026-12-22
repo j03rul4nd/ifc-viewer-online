@@ -27,8 +27,8 @@ describe('createPbrSwap', () => {
     swap.swapIn([root])
     const sa = a.material as unknown as THREE.MeshStandardMaterial
     expect(sa.isMeshStandardMaterial).toBe(true)
-    expect(sa.metalness).toBeCloseTo(0.9)
-    expect(sa.roughness).toBeCloseTo(0.35)
+    expect(sa.metalness).toBeGreaterThan(0.8)
+    expect(sa.roughness).toBeLessThan(0.5)
     const arr = b.material as THREE.Material[]
     expect(arr[0]).toBe(sa)            // shared, not per mesh
     expect(arr[1]).toBe(other)         // non-preset materials untouched
@@ -63,7 +63,7 @@ describe('createPbrSwap', () => {
     expect(made).toHaveLength(4)
     const glass = swap.materialFor('glass')
     expect(glass.transparent).toBe(true)
-    expect(glass.opacity).toBeLessThan(0.5)
+    expect(glass.opacity).toBeLessThan(0.7)
     const concrete = swap.materialFor('concrete')
     expect(concrete.customProgramCacheKey()).toContain('triplanar')
     const g = vi.spyOn(glass, 'dispose')

@@ -67,7 +67,7 @@ vec4 tpSample(sampler2D t, vec3 w) {
 }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
   vec3 tpw = tpWeights();
-  diffuseColor.rgb *= tpSample(tpColor, tpw).rgb * 1.3;`)
+  diffuseColor.rgb *= tpSample(tpColor, tpw).rgb * 1.15;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
   roughnessFactor *= mix(0.75, 1.25, tpSample(tpRough, tpw).g);`)
   }
@@ -82,10 +82,10 @@ function makeMaterial(key: PbrKey): THREE.MeshStandardMaterial {
     transparent: p.opacity < 1, opacity: p.opacity, side: THREE.DoubleSide,
   })
   m.name = `photo-look-${key}`
-  if (key === 'glass') { m.depthWrite = false; m.envMapIntensity = 1.6 }
+  if (key === 'glass') { m.depthWrite = false; m.envMapIntensity = 2.2 }
   if (key === 'steel') m.envMapIntensity = 1.2
   // Textures multiply over the colour: start from white-ish so they read true.
-  if (PBR_TEXTURES[key]) m.color.set(0xffffff).lerp(new THREE.Color(p.color), 0.8)
+  if (PBR_TEXTURES[key]) m.color.set(0xffffff).lerp(new THREE.Color(p.color), 0.9)
   return m
 }
 

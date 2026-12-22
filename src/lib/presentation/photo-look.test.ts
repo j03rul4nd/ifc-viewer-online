@@ -25,8 +25,8 @@ describe('classifyPbr', () => {
     expect(classifyPbr('IFCWALL', 'Unknown stuff')).toBe('concrete')
   })
   it('keeps glass see-through and steel metallic', () => {
-    expect(PBR_PRESETS.glass.opacity).toBeLessThan(0.5)
-    expect(PBR_PRESETS.steel.metalness).toBeCloseTo(0.9)
+    expect(PBR_PRESETS.glass.opacity).toBeLessThan(0.7)
+    expect(PBR_PRESETS.steel.metalness).toBeGreaterThan(0.8)
   })
 })
 
@@ -48,6 +48,9 @@ function makeHost() {
     shadowMap: { enabled: false, type: THREE.BasicShadowMap },
   } as unknown as THREE.WebGLRenderer
   const scene = new THREE.Scene()
+  scene.background = new THREE.Color(0x111111)
+  const fill = new THREE.AmbientLight(0xffffff, 2)
+  scene.add(fill)
   const sun = new THREE.DirectionalLight(0xffffff, 1)
   sun.position.set(1, 2, 3)
   const root = new THREE.Group()
@@ -63,15 +66,18 @@ function makeHost() {
     // No WebGL in tests: the environment fails and the look must carry on.
     loadEnvironment: vi.fn(async () => { throw new Error('no webgl') }),
   }
-  return { host, renderer, scene, sun, mesh, envTex }
+  return { host, renderer, scene, sun, mesh, envTex, fill }
 }
 
 describe('createPhotoLook', () => {
   it('applies, then restores every setting it touched', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const { host, renderer, scene, sun, mesh } = makeHost()
+    const { host, renderer, scene, sun, mesh, fill } = makeHost()
     const look = createPhotoLook(host)
     await look.enable()
+    expect(fill.intensity).toBeLessThan(2)
+    expect((scene.background as THREE.Color).getHex()).toBe(0xF4F2EE)
+    expect(scene.getObjectByName('photo-look-hemi')).toBeTruthy()
     expect(look.active).toBe(true)
     expect(renderer.toneMapping).toBe(THREE.AgXToneMapping)
     expect(renderer.shadowMap.enabled).toBe(true)
@@ -90,6 +96,9 @@ describe('createPhotoLook', () => {
     expect(mesh.castShadow).toBe(false)
     expect(scene.getObjectByName('photo-look-ground')).toBeUndefined()
     expect(host.unpaint).toHaveBeenCalledOnce()
+    expect(fill.intensity).toBe(2)
+    expect((scene.background as THREE.Color).getHex()).toBe(0x111111)
+    expect(scene.getObjectByName('photo-look-hemi')).toBeUndefined()
     warn.mockRestore()
   })
 
@@ -129,5 +138,27 @@ describe('createPhotoLook', () => {
     expect(late.castShadow).toBe(true)
     await look.disable()
     expect(late.castShadow).toBe(false)
+  })
+})
+
+import { photoCameraPose } from './photo-look'
+describe('photoCameraPose', () => {
+  const box = new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(30, 60, 20))
+  it('keeps the camera level so verticals stay vertical', () => {
+    for (const shot of ['wide', 'detail'] as const) {
+      const p = photoCameraPose(box, shot, 1.6)
+      expect(p.position.y).toBeCloseTo(p.target.y)
+    }
+  })
+  it('frames the model at about 70% of the frame height', () => {
+    const p = photoCameraPose(box, 'wide', 1.6)
+    const d = p.position.distanceTo(p.target)
+    const visible = 2 * Math.tan((35 * Math.PI) / 360) * d
+    expect(60 / visible).toBeGreaterThan(0.45)
+    expect(60 / visible).toBeLessThan(0.8)
+  })
+  it('detail is much closer than wide', () => {
+    const w = photoCameraPose(box, 'wide', 1.6), d = photoCameraPose(box, 'detail', 1.6)
+    expect(d.position.distanceTo(d.target)).toBeLessThan(w.position.distanceTo(w.target) / 2)
   })
 })

@@ -104,7 +104,15 @@ interface Saved {
   sun: { castShadow: boolean; mapSize: THREE.Vector2; radius: number; bias: number; normalBias: number; position: THREE.Vector3; intensity: number
     cam: { left: number; right: number; top: number; bottom: number; near: number; far: number } }
   meshes: Map<THREE.Mesh, { cast: boolean; receive: boolean }>
+  background: THREE.Scene['background']
+  fog: THREE.Scene['fog']
+  lights: Map<THREE.Light, number>
+  sunColor: THREE.Color
 }
+
+/** Warm paper backdrop (T-405 «Hormigón») and golden-hour light. */
+export const PHOTO_PAPER = 0xF4F2EE
+export const PHOTO_SUN = { color: 0xFFC98E, intensity: 3.2, azimuthDeg: 225, elevationDeg: 20 }
 
 export interface PhotoLook {
   readonly active: boolean
@@ -149,11 +157,27 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
         bias: sun.shadow.bias, normalBias: sun.shadow.normalBias, position: sun.position.clone(), intensity: sun.intensity,
         cam: { left: sc.left, right: sc.right, top: sc.top, bottom: sc.bottom, near: sc.near, far: sc.far } },
       meshes: new Map(),
+      background: scene.background, fog: scene.fog, lights: new Map(), sunColor: sun.color.clone(),
     }
+
+    // The viewer's own ambient/fill lights would wash the image out: dim them,
+    // and light the sky/ground gradient with one warm hemisphere instead.
+    scene.traverse((o) => {
+      const l = o as THREE.Light
+      if (!l.isLight || l === sun) return
+      saved!.lights.set(l, l.intensity)
+      l.intensity *= 0.25
+    })
+    const hemi = new THREE.HemisphereLight(0xDCE6F0, 0x8A7A66, 0.45)
+    hemi.name = 'photo-look-hemi'
+    hemi.userData.photoLook = true
+    scene.add(hemi)
+    scene.background = new THREE.Color(PHOTO_PAPER)
+    scene.fog = new THREE.Fog(PHOTO_PAPER, 1e4, 2e4)
 
     // AgX ships with three ≥ r160; Neutral is the fallback.
     r.toneMapping = (THREE as { AgXToneMapping?: THREE.ToneMapping }).AgXToneMapping ?? THREE.NeutralToneMapping
-    r.toneMappingExposure = 0.85
+    r.toneMappingExposure = 0.72
     r.shadowMap.enabled = true
     r.shadowMap.type = THREE.PCFShadowMap
 
@@ -166,7 +190,7 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
       pmrem.dispose()
       hdr.dispose()
       scene.environment = envTarget.texture
-      scene.environmentIntensity = 0.7
+      scene.environmentIntensity = 0.55
     } catch (err) {
       console.warn('[PhotoLook] environment unavailable, keeping the lights only:', err)
     }
@@ -177,23 +201,28 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
     const center = box ? box.getCenter(new THREE.Vector3()) : new THREE.Vector3()
     const span = Math.max(size.x, size.z, size.y, 10) * 0.75
     sun.castShadow = true
-    sun.intensity = Math.max(saved.sun.intensity, 2.2)
+    sun.intensity = PHOTO_SUN.intensity
+    sun.color.set(PHOTO_SUN.color)
     sun.shadow.mapSize.set(2048, 2048)
     sun.shadow.radius = 4
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.02
-    sun.position.set(center.x - span * 1.2, center.y + span * 1.6, center.z + span * 0.9)
+    // Golden hour: low sun, long defined shadows.
+    const az = (PHOTO_SUN.azimuthDeg * Math.PI) / 180
+    const el = (PHOTO_SUN.elevationDeg * Math.PI) / 180
+    const dist = span * 3
+    sun.position.set(center.x + Math.sin(az) * Math.cos(el) * dist, center.y + Math.sin(el) * dist, center.z + Math.cos(az) * Math.cos(el) * dist)
     sun.target.position.copy(center)
     sun.target.updateMatrixWorld()
-    Object.assign(sc, { left: -span, right: span, top: span, bottom: -span, near: 0.5, far: span * 6 })
+    Object.assign(sc, { left: -span * 1.6, right: span * 1.6, top: span * 1.6, bottom: -span * 1.6, near: 0.5, far: span * 8 })
     sc.updateProjectionMatrix()
     sun.shadow.map?.dispose()
     ;(sun.shadow as { map: THREE.WebGLRenderTarget | null }).map = null
 
     // Ground shadow catcher just under the model.
     const g = new THREE.Mesh(
-      new THREE.PlaneGeometry(span * 4, span * 4),
-      new THREE.ShadowMaterial({ opacity: 0.28, color: 0x1E2328 }),
+      new THREE.PlaneGeometry(span * 10, span * 10),
+      new THREE.ShadowMaterial({ opacity: 0.34, color: 0x3A2E22 }),
     )
     g.rotation.x = -Math.PI / 2
     g.position.set(center.x, (box ? box.min.y : 0) - 0.01, center.z)
@@ -234,6 +263,12 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
     sun.shadow.normalBias = s.sun.normalBias
     sun.position.copy(s.sun.position)
     sun.intensity = s.sun.intensity
+    sun.color.copy(s.sunColor)
+    for (const [l, i] of s.lights) l.intensity = i
+    scene.background = s.background
+    scene.fog = s.fog
+    const hemi = scene.getObjectByName('photo-look-hemi')
+    if (hemi) { scene.remove(hemi); (hemi as THREE.HemisphereLight).dispose() }
     const sc = sun.shadow.camera as THREE.OrthographicCamera
     Object.assign(sc, s.sun.cam)
     sc.updateProjectionMatrix()
@@ -256,4 +291,42 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
     refresh: shadowMeshes,
     dispose: () => queue(disable),
   }
+}
+
+// ─── Capture framing ─────────────────────────────────────────────────────────
+
+export type PhotoShot = 'wide' | 'detail'
+export const PHOTO_FOV = 35
+
+/**
+ * A level architectural camera (no pitch, so verticals stay vertical) from a
+ * low three-quarter angle. 'wide' makes the model fill ~70 % of the frame;
+ * 'detail' looks at the lower front corner from close by.
+ */
+export function photoCameraPose(box: THREE.Box3, shot: PhotoShot, aspect: number, fovDeg = PHOTO_FOV): { position: THREE.Vector3; target: THREE.Vector3 } {
+  const size = box.getSize(new THREE.Vector3())
+  const center = box.getCenter(new THREE.Vector3())
+  const vFov = (fovDeg * Math.PI) / 180
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect)
+  const az = (-35 * Math.PI) / 180
+  const dir = new THREE.Vector3(Math.sin(az), 0, Math.cos(az))
+  if (shot === 'wide') {
+    // Width seen from a three-quarter angle ≈ the projected footprint.
+    const across = Math.abs(size.x * Math.cos(az)) + Math.abs(size.z * Math.sin(az))
+    const depth = Math.abs(size.x * Math.sin(az)) + Math.abs(size.z * Math.cos(az))
+    const fill = 0.7
+    const dH = across / fill / (2 * Math.tan(hFov / 2))
+    const dV = size.y / fill / (2 * Math.tan(vFov / 2))
+    const d = Math.max(dH, dV) + depth / 2
+    const target = new THREE.Vector3(center.x, box.min.y + size.y * 0.45, center.z)
+    return { position: target.clone().addScaledVector(dir, d), target }
+  }
+  // Detail: the corner nearest the camera, at storey scale.
+  const corner = new THREE.Vector3(dir.x < 0 ? box.min.x : box.max.x, box.min.y, dir.z < 0 ? box.min.z : box.max.z)
+  const storeyish = Math.min(Math.max(size.y * 0.3, 6), 14)
+  const target = new THREE.Vector3(
+    corner.x + (center.x - corner.x) * 0.25, box.min.y + storeyish * 0.6, corner.z + (center.z - corner.z) * 0.25)
+  const d = storeyish / 0.7 / (2 * Math.tan(vFov / 2))
+  const side = new THREE.Vector3(Math.sin(az - 0.6), 0, Math.cos(az - 0.6))
+  return { position: target.clone().addScaledVector(side, d * 1.4).setY(target.y), target }
 }

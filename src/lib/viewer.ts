@@ -29,7 +29,7 @@ import { calibrateLevels, mergeLevels, type Level, type RawStorey } from './meas
 import { createOverlayController, type SeverityFilter, type OverlayMaterials } from './overlay-controller'
 import { ownerModelId } from './element-owner'
 import { pivotForYaw } from './geo/multi-placement'
-import { createPhotoLook, groupByPreset, loadDefaultHdri, PBR_PRESETS } from './presentation/photo-look'
+import { createPhotoLook, groupByPreset, loadDefaultHdri, PBR_PRESETS, PHOTO_FOV, photoCameraPose } from './presentation/photo-look'
 import { loadTextureDefault } from './presentation/pbr-materials'
 import { resolveThemedBackground, followsTheme, DEFAULT_BACKGROUND, type BackgroundSettings } from './scene/background'
 import { getSceneTheme, subscribeSceneTheme, type SceneTheme } from '../theme/sceneTheme'
@@ -490,6 +490,8 @@ export interface ViewerAPI {
    * (and does nothing) on touch / low-memory devices. Off restores the palette.
    */
   setPhotoLook(on: boolean): Promise<boolean>
+  /** Capture framing for the photo look: level low 3/4 'wide' or a close 'detail'. */
+  framePhoto(shot: 'wide' | 'detail'): Promise<void>
   /**
    * Paint some elements and fade the rest, for going from one to the next.
    * Only the first call repaints the whole model; after that only what changes
@@ -2490,6 +2492,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const mem = (navigator as { deviceMemory?: number }).deviceMemory
     return !(typeof mem === 'number' && mem < 4)
   }
+  let photoFovWas: number | null = null
   const photoLook = createPhotoLook({
     renderer: world.renderer!.three,
     scene: world.scene.three,
@@ -4452,8 +4455,24 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     setPresentationLook: paintLook,
 
+    async framePhoto(shot) {
+      const box = combinedModelsBox()
+      if (box.isEmpty()) return
+      const cam = world.camera.threePersp
+      if (photoFovWas === null) photoFovWas = cam.fov
+      cam.fov = PHOTO_FOV
+      cam.updateProjectionMatrix()
+      const r = container.getBoundingClientRect()
+      const { position: p, target: t } = photoCameraPose(box, shot, r.width / Math.max(1, r.height))
+      await world.camera.controls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false)
+    },
+
     async setPhotoLook(on: boolean) {
-      if (!on) { await photoLook.disable(); return true }
+      if (!on) {
+        await photoLook.disable()
+        if (photoFovWas !== null) { const cam = world.camera.threePersp; cam.fov = photoFovWas; cam.updateProjectionMatrix(); photoFovWas = null }
+        return true
+      }
       if (!photoLookAllowed()) return false
       await photoLook.enable()
       return true
