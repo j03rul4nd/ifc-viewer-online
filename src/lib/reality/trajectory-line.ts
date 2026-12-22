@@ -36,6 +36,14 @@ export class TrajectoryLine {
     if (typeof window !== 'undefined') this.mat.resolution.set(window.innerWidth, window.innerHeight)
     this.object = new Line2(this.geom, this.mat)
     this.object.name = 'reality-trajectory'
+    // Pixel width follows the viewport being drawn (canvas or a 1080×1920 clip target).
+    const vp = new THREE.Vector4()
+    this.object.onBeforeRender = (renderer) => {
+      const r = renderer as THREE.WebGLRenderer
+      if (typeof r.getCurrentViewport !== 'function') return
+      r.getCurrentViewport(vp)
+      if (vp.z > 0 && vp.w > 0) this.mat.resolution.set(vp.z, vp.w)
+    }
     this.object.computeLineDistances()
   }
 

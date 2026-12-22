@@ -298,7 +298,8 @@
     "documentsKept": "{{count}} Projektdokument bei der Szene abgelegt",
     "documentsKept_other": "{{count}} Projektdokumente bei der Szene abgelegt",
     "photosKept": "{{count}} Foto hat keine GPS-Position und liegt bei den Dokumenten der Szene. Öffnen unter Szene › Dokumente.",
-    "photosKept_other": "{{count}} Fotos haben keine GPS-Position und liegen bei den Dokumenten der Szene. Öffnen unter Szene › Dokumente."
+    "photosKept_other": "{{count}} Fotos haben keine GPS-Position und liegen bei den Dokumenten der Szene. Öffnen unter Szene › Dokumente.",
+    "scanModelFailed": "Das Modell {{file}} ließ sich nicht öffnen: Öffne es zusammen mit seinem Scan."
   },
   "theme": {
     "toggle": "Design: {{mode}}",

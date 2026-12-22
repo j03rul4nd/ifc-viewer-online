@@ -298,7 +298,8 @@
     "documentsKept": "{{count}} document del projecte desat amb l'escena",
     "documentsKept_other": "{{count}} documents del projecte desats amb l'escena",
     "photosKept": "{{count}} foto no té posició GPS: es desa amb els documents de l'escena. Obre-la a Escena › Documents.",
-    "photosKept_other": "{{count}} fotos no tenen posició GPS: es desen amb els documents de l'escena. Obre-les a Escena › Documents."
+    "photosKept_other": "{{count}} fotos no tenen posició GPS: es desen amb els documents de l'escena. Obre-les a Escena › Documents.",
+    "scanModelFailed": "No s'ha pogut obrir el model {{file}}: obre'l juntament amb el seu escaneig."
   },
   "theme": {
     "toggle": "Tema: {{mode}}",

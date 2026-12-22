@@ -40,8 +40,17 @@ export interface AddDataCard {
   panel: DataPanelKind | null
   /** Display codes ('LAS', 'MP4', '.scene.json'). Not translated. */
   formats: string[]
-  /** Disabled until an IFC model is in the scene. */
+  /** Disabled until an IFC model (or a georeferenced scan/splat that anchors the map) is in the scene. */
   needsModel: boolean
+}
+
+/**
+ * The map can be set up once something places the scene on Earth: an IFC model,
+ * or a scan/splat whose CRS gave the scene an anchor (its centre reprojected to
+ * lat/lon), so a scan alone opens on its real street.
+ */
+export function canSetUpMap(models: number, sceneAnchored: boolean): boolean {
+  return models > 0 || sceneAnchored
 }
 
 const LAYER_EXTENSIONS = ['.geojson', '.gpkg', '.shp', '.kml', '.kmz', '.gpx', '.city.json', '.gml', '.csv'] as const

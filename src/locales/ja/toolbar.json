@@ -298,7 +298,8 @@
     "documentsKept": "プロジェクト文書 {{count}} 件をシーンに保存",
     "documentsKept_other": "プロジェクト文書 {{count}} 件をシーンに保存",
     "photosKept": "GPS 位置のない写真 {{count}} 枚をシーンの文書に保存しました。シーン › 文書で表示できます。",
-    "photosKept_other": "GPS 位置のない写真 {{count}} 枚をシーンの文書に保存しました。シーン › 文書で表示できます。"
+    "photosKept_other": "GPS 位置のない写真 {{count}} 枚をシーンの文書に保存しました。シーン › 文書で表示できます。",
+    "scanModelFailed": "モデル {{file}} を開けませんでした。スキャンと一緒に開いてください。"
   },
   "theme": {
     "toggle": "テーマ: {{mode}}",

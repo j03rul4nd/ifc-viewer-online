@@ -298,7 +298,8 @@
     "documentsKept": "已随场景保存 {{count}} 个项目文档",
     "documentsKept_other": "已随场景保存 {{count}} 个项目文档",
     "photosKept": "{{count}} 张照片没有 GPS 位置，已保存到场景文档中。可在 场景 › 文档 中查看。",
-    "photosKept_other": "{{count}} 张照片没有 GPS 位置，已保存到场景文档中。可在 场景 › 文档 中查看。"
+    "photosKept_other": "{{count}} 张照片没有 GPS 位置，已保存到场景文档中。可在 场景 › 文档 中查看。",
+    "scanModelFailed": "无法打开模型 {{file}}：请与其扫描一起打开。"
   },
   "theme": {
     "toggle": "主题：{{mode}}",

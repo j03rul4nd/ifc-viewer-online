@@ -1,7 +1,7 @@
 // ─── Cinematic presentation panel ─────────────────────────────────────────────
 // Pick a template (drone reveal, fly-through, before/after, BIM overlay), an
 // aspect, a length and a title card; preview it here, then record it frame by
-// frame to MP4/WebM at 1080×1920 or 1920×1080, 30 fps. The maths lives in
+// frame to MP4/WebM at 1080×1920 or 1920×1080, 24 or 30 fps. The maths lives in
 // lib/cinematic (pure, tested); this file only wires the viewer to it.
 // Lazy-loaded from CaptureToolbar.
 
@@ -16,19 +16,24 @@ import { downloadBlob } from '../lib/diffStore'
 import type { ViewerAPI } from '../lib/viewer'
 import * as THREE from 'three'
 import { getRealityLayers } from '../lib/reality/import'
+import { scanModelsBox } from '../lib/reality/scan-model'
 import { splatWorldBox } from '../lib/reality/splat-align'
 import { boxToBounds, boxesOverlap, captureFocusPose, realitySubjectBox } from '../lib/reality/cinematic'
 import { getSplatLayer, listSplatLayers } from '../lib/splat/splat-registry'
 import { usePointCloudStore } from '../stores/pointCloudStore'
+import { clipCloudDisplay, clipCloudStyle, styleOf } from '../lib/cinematic/cloud-look'
+import type { CloudStyle } from '../lib/pointcloud/pc-types'
+import { useCinematicStore, type CinematicSubject } from '../stores/cinematicStore'
 import type { Fadeable } from '../lib/cinematic'
 import {
-  TEMPLATE_IDS, buildTemplate, applyPresentationLook, ifcModelFadeable, presentRoles, previewSequence,
+  TEMPLATE_IDS, buildTemplate, applyCinematicLook, CINEMATIC_IFC_LOOK, closingBounds, ifcEndBounds, ifcLookFadeable, ifcModelFadeable, presentRoles, previewSequence,
   recordSequence, withRegisteredLayers, type Bounds, type CameraPose, type LayerRegistry, type TemplateId,
 } from '../lib/cinematic'
 
 type Aspect = 'vertical' | 'horizontal'
 const SIZE: Record<Aspect, { w: number; h: number }> = { vertical: { w: 1080, h: 1920 }, horizontal: { w: 1920, h: 1080 } }
-const FPS = 30
+const FPS_OPTIONS = [24, 30] as const
+type Fps = (typeof FPS_OPTIONS)[number]
 
 interface Props {
   viewerApiRef: React.MutableRefObject<ViewerAPI | null>
@@ -58,6 +63,66 @@ function sceneBounds(v: ViewerAPI): Bounds | null {
   return { center: { x: c.x, y: c.y, z: c.z }, size: { x: sz.x, y: sz.y, z: sz.z } }
 }
 
+/** Union of the loaded IFC models' boxes, or null. */
+function ifcBox(v: ViewerAPI): THREE.Box3 | null {
+  const box = new THREE.Box3()
+  for (const id of v.getLoadedModelIds()) {
+    const b = v.getModelBounds(id)
+    if (!b) continue
+    box.union(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(b.center.x, b.center.y, b.center.z), new THREE.Vector3(b.size.x, b.size.y, b.size.z)))
+  }
+  return box.isEmpty() ? null : box
+}
+
+/** What a scan clip frames: the capture's subject, else the splats, else the LiDAR. */
+function scanBox(v: ViewerAPI): THREE.Box3 | null {
+  const subject = realitySubjectBox()
+  if (subject) return subject
+  const box = new THREE.Box3()
+  for (const sb of splatBoxes()) box.union(sb)
+  const pc = v.peekPointClouds()
+  for (const c of usePointCloudStore.getState().clouds) {
+    if (!c.visible || !pc) continue
+    const s = pc.samplePoints(c.id, 20_000)
+    const qb = s ? quantileBox(s.positions) : null
+    const hb = qb ?? pc.getBounds(c.id)
+    if (hb) box.union(new THREE.Box3(hb.min.clone(), hb.max.clone()))
+  }
+  return box.isEmpty() ? null : box
+}
+
+/**
+ * 2–98 % box of a point sample: a LiDAR file's header box often covers the
+ * whole source tile (or a few far outliers), which framed the crop as a dot.
+ */
+function quantileBox(p: Float32Array, q = 0.02): { min: THREE.Vector3; max: THREE.Vector3 } | null {
+  const n = Math.floor(p.length / 3)
+  if (n < 50) return null
+  const lo: number[] = [], hi: number[] = []
+  for (let c = 0; c < 3; c++) {
+    const a = new Float32Array(n)
+    for (let i = 0; i < n; i++) a[i] = p[i * 3 + c]
+    a.sort()
+    lo.push(a[Math.floor(n * q)]); hi.push(a[Math.min(n - 1, Math.floor(n * (1 - q)))])
+  }
+  return { min: new THREE.Vector3(lo[0], lo[1], lo[2]), max: new THREE.Vector3(hi[0], hi[1], hi[2]) }
+}
+
+/** World box of the layer a clip was opened for ("Make a clip" in the layer panel). */
+function layerSubjectBox(v: ViewerAPI, s: CinematicSubject): THREE.Box3 | null {
+  let box: THREE.Box3 | null = null
+  if (s.kind === 'cloud') {
+    const b = v.peekPointClouds()?.getBounds(s.id)
+    box = b ? new THREE.Box3(b.min.clone(), b.max.clone()) : null
+  } else if (s.kind === 'splat') {
+    const o = getSplatLayer(s.id)?.object
+    box = o ? splatWorldBox(o) : null
+  } else {
+    box = getRealityLayers().find((l) => l.object.uuid === s.id)?.bounds(0.25) ?? null
+  }
+  return box && !box.isEmpty() && Number.isFinite(box.min.x) ? box : null
+}
+
 /** Visible splats' world boxes. */
 function splatBoxes(): THREE.Box3[] {
   const out: THREE.Box3[] = []
@@ -70,22 +135,52 @@ function splatBoxes(): THREE.Box3[] {
   return out
 }
 
-/** LiDAR clouds: shown / hidden at mid-fade (their shader owns opacity). */
+/**
+ * LiDAR clouds: shown / hidden at mid-fade (their shader owns opacity). For
+ * the clip the scene display goes "presentation": bigger round sprites and
+ * the eye-dome depth cue, so a 1080p frame is not a faint grey dust.
+ */
 function lidarFadeables(v: ViewerAPI): Fadeable[] {
   const pc = v.peekPointClouds()
   if (!pc) return []
-  return usePointCloudStore.getState().clouds.filter((c) => c.visible).map((c) => {
+  const clouds = usePointCloudStore.getState().clouds.filter((c) => c.visible)
+  let saved: ReturnType<typeof pc.getCloudDisplay> = null
+  const savedStyles = new Map<string, CloudStyle>()
+  let dressed = false
+  const dress = () => {
+    if (dressed || !clouds.length) return
+    dressed = true
+    saved = pc.getCloudDisplay(clouds[0].id)
+    if (saved) pc.setDisplay(clipCloudDisplay(saved))
+    // Per-scan styles win over the scene display: restyle each scan too, so
+    // one with RGB records in true colour (not its topic / identity grey).
+    for (const c of clouds) {
+      const eff = pc.getCloudDisplay(c.id)
+      if (!eff) continue
+      savedStyles.set(c.id, styleOf(eff))
+      pc.setCloudStyle(c.id, clipCloudStyle(eff, c.attributes))
+    }
+  }
+  const undress = () => {
+    for (const [id, st] of savedStyles) pc.setCloudStyle(id, st)
+    savedStyles.clear()
+  }
+  return clouds.map((c, i) => {
     let shown = true
     return {
-      setOpacity(o: number) { const want = o > 0.5; if (want !== shown) { shown = want; pc.setVisible(c.id, want) } },
-      restore() { if (!shown) { shown = true; pc.setVisible(c.id, true) } },
+      setOpacity(o: number) { dress(); const want = o > 0.5; if (want !== shown) { shown = want; pc.setVisible(c.id, want) } },
+      restore() {
+        if (!shown) { shown = true; pc.setVisible(c.id, true) }
+        if (i === 0 && dressed) { dressed = false; if (saved) pc.setDisplay(saved); saved = null; undress() }
+      },
     }
   })
 }
 
-function layersFor(v: ViewerAPI): LayerRegistry {
+function layersFor(v: ViewerAPI, dressed: boolean): LayerRegistry {
   const ids = v.getLoadedModelIds()
-  const base: LayerRegistry = { ifc: ids.map((id) => ifcModelFadeable(v, id)) }
+  // Dressed in clay: fade through the look, so the colours never come back mid-clip.
+  const base: LayerRegistry = { ifc: dressed && ids.length ? [ifcLookFadeable(v, CINEMATIC_IFC_LOOK)] : ids.map((id) => ifcModelFadeable(v, id)) }
   const lidar = lidarFadeables(v)
   if (lidar.length) base.points = lidar
   if (ids.length >= 2) {
@@ -100,6 +195,7 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
   const [template, setTemplate] = useState<TemplateId>('droneReveal')
   const [aspect, setAspect] = useState<Aspect>('vertical')
   const [duration, setDuration] = useState(16)
+  const [fps, setFps] = useState<Fps>(30)
   const [title, setTitle] = useState('')
   const [keys, setKeys] = useState<CameraPose[]>([])
   const [busy, setBusy] = useState<null | 'preview' | 'record'>(null)
@@ -114,21 +210,31 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
   async function run(mode: 'preview' | 'record') {
     const v = viewerApiRef.current
     if (!v || busy) return
-    // A drone reveal frames the capture's subject (outliers cropped); the IFC lands on top.
-    const subject = template === 'droneReveal' ? realitySubjectBox() : null
-    const bounds = subject ? boxToBounds(subject) : sceneBounds(v)
+    // A layer picked in the layer panel ("Make a clip") wins; otherwise scan clips
+    // frame the scan (capture subject / splat / LiDAR), not the union with the IFC;
+    // the IFC gets its own closing beat (endBounds).
+    const picked = useCinematicStore.getState().subject
+    const layerBox = picked ? layerSubjectBox(v, picked) : null
+    const subject = layerBox ?? (template === 'droneReveal' ? realitySubjectBox() : null)
+    const scan = layerBox ?? (template === 'droneReveal' || template === 'bimOverlay' ? scanBox(v) : null)
+    const ifc = ifcBox(v)
+    const bounds = scan ? boxToBounds(scan) : sceneBounds(v)
     if (!bounds) { toast(t('cinematic.noModel'), 'info'); return }
-    const layers = layersFor(v)
+    // No IFC but a model derived from the scan: the closing beat frames that model.
+    const derived = scan && !ifc ? scanModelsBox() : null
+    const endBounds = scan && ifc ? closingBounds(boxToBounds(scan), boxToBounds(ifc)) : derived ? ifcEndBounds(boxToBounds(derived), 0.2) : undefined
+    const layers = layersFor(v, !!ifc)
     const size0 = SIZE[aspect]
     const splatOverlaps = !subject || splatBoxes().some((b) => boxesOverlap(subject, b))
-    const seq = buildTemplate(template, { duration, bounds, roles: presentRoles(layers), title, keyframes: keys, focus: captureFocusPose(), splatOverlaps, aspect: size0.w / size0.h })
+    const seq = buildTemplate(template, { duration, bounds, roles: presentRoles(layers), title, keyframes: keys, focus: captureFocusPose(), splatOverlaps, aspect: size0.w / size0.h, endBounds })
     const ctrl = new AbortController()
     abortRef.current = ctrl
     setBusy(mode); setProgress(0)
-    const restoreLook = applyPresentationLook(v, useSceneStore.getState().background)
     const size = SIZE[aspect]
-    const opts = { width: size.w, height: size.h, fps: FPS, bounds, layers, signal: ctrl.signal, onProgress: setProgress }
+    const opts = { width: size.w, height: size.h, fps, bounds, layers, signal: ctrl.signal, onProgress: setProgress }
+    let restoreLook: () => void = () => {}
     try {
+      restoreLook = await applyCinematicLook(v, useSceneStore.getState().background, { ifc: !!ifc, model: !!derived })
       if (mode === 'preview') {
         if (canvasRef.current) await previewSequence(v, seq, opts, canvasRef.current)
       } else {
@@ -215,6 +321,14 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
               </button>
             ))}
           </fieldset>
+          <fieldset disabled={!!busy} className="flex gap-2">
+            {FPS_OPTIONS.map((f) => (
+              <button key={f} type="button" aria-pressed={fps === f} onClick={() => setFps(f)} data-testid={`cinematic-fps-${f}`}
+                className={`px-2.5 h-[28px] rounded border text-[12px] ${fps === f ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>
+                {f} fps
+              </button>
+            ))}
+          </fieldset>
           <label className="flex flex-col gap-1">
             <span className="text-[11px] uppercase tracking-wider text-[var(--text-faint)]">{t('cinematic.duration')} · {t('cinematic.seconds', { n: duration })}</span>
             <input type="range" min={6} max={40} step={1} value={duration} disabled={!!busy} onChange={(e) => setDuration(Number(e.target.value))} />
@@ -223,7 +337,7 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
             <span className="text-[11px] uppercase tracking-wider text-[var(--text-faint)]">{t('cinematic.titleCard')}</span>
             <input className={cls.input} value={title} maxLength={40} disabled={!!busy} placeholder={t('cinematic.titlePlaceholder')} onChange={(e) => setTitle(e.target.value)} data-testid="cinematic-title" />
           </label>
-          <p className="text-[11px] text-[var(--text-faint)]">{t('cinematic.output', { width: SIZE[aspect].w, height: SIZE[aspect].h, fps: FPS })}</p>
+          <p className="text-[11px] text-[var(--text-faint)]">{t('cinematic.output', { width: SIZE[aspect].w, height: SIZE[aspect].h, fps })}</p>
         </div>
       </div>
     </Modal>

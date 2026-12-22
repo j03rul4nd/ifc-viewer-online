@@ -2,7 +2,7 @@
 // A PointsMaterial patched through onBeforeCompile. The look is a pure function
 // of the timeline (reveal 0–1, opacity 0–1) — `livingPointsAt` — so frames are
 // deterministic and testable; the shader only mirrors that state per point.
-//   assemble: points fly in from scattered noise to their place
+//   assemble: points rise in from scattered noise below to their place
 //   sweep:    a bright band travels bottom → top while the cloud assembles
 //   pulse:    point size breathes during assembly, settles at 1
 //   dissolve: on fade-out points drop out in random order (no global alpha)
@@ -30,7 +30,7 @@ export interface LivingPointsState {
 const smooth = (x: number) => { const k = clamp01(x); return k * k * (3 - 2 * k) }
 
 /** Size multiplier at full "grow" (densified look). */
-export const LIVING_GROW_MAX = 1.8
+export const LIVING_GROW_MAX = 2
 
 /** The whole effect at a timeline instant. reveal/opacity/grow come from the tracks. */
 export function livingPointsAt(reveal: number, opacity = 1, grow = 0): LivingPointsState {
@@ -52,9 +52,9 @@ export function livingPointsAt(reveal: number, opacity = 1, grow = 0): LivingPoi
 export const LIVING_IDLE: LivingPointsState = { assemble: 1, dissolve: 0, sweep: -1, sizeMul: 1, density: 1 }
 
 /** Median sRGB brightness the exposure lift aims for (0..1). */
-export const LIVING_TARGET_BRIGHTNESS = 0.42
+export const LIVING_TARGET_BRIGHTNESS = 0.5
 /** Largest linear-light gain the exposure lift applies. */
-export const LIVING_MAX_GAIN = 4
+export const LIVING_MAX_GAIN = 5
 
 /**
  * Linear-light gain that lifts a dark cloud's median brightness towards
@@ -94,6 +94,8 @@ const VERT_BODY = /* glsl */ `
 #include <begin_vertex>
 float lpR = lpHash(position);
 vec3 lpDir = vec3(lpHash(position + 1.7), lpHash(position + 3.1), lpHash(position + 5.3)) - 0.5;
+// Mostly from below: the cloud rises into place (the reels' look), with some spread.
+lpDir.y = -abs(lpDir.y) * 1.6 - 0.35;
 lpDir = normalize(lpDir + vec3(1e-4));
 float lpK = 1.0 - uLpAssemble;
 transformed += lpDir * uLpScatter * lpK * lpK * (0.4 + lpR);
@@ -175,7 +177,7 @@ export function installLivingPoints(mat: THREE.PointsMaterial, o: LivingPointsOp
     shader.vertexShader = p.vertex
     shader.fragmentShader = p.fragment
   }
-  mat.customProgramCacheKey = () => 'living-points-v3'
+  mat.customProgramCacheKey = () => 'living-points-v4'
   mat.needsUpdate = true
   return {
     set(s) { setUniforms(uu, s) },
@@ -194,7 +196,14 @@ export function installLivingPoints(mat: THREE.PointsMaterial, o: LivingPointsOp
  * effect. The patch is installed on first use and removed on restore().
  */
 /** Sparse SfM clouds read thin at 1080p: points draw this much bigger during a clip. */
-export const LIVING_SIZE_BOOST = 1.6
+export const LIVING_SIZE_BOOST = 2.2
+/** Dense clouds already cover their surfaces: the boost tapers to this. */
+export const LIVING_SIZE_BOOST_DENSE = 1.2
+/** Clip boost for a cloud of `count` points, given the reference sparse count. */
+export function livingSizeBoostFor(count: number, refCount: number): number {
+  if (!(count > refCount)) return LIVING_SIZE_BOOST
+  return Math.max(LIVING_SIZE_BOOST_DENSE, LIVING_SIZE_BOOST * Math.sqrt(refCount / count))
+}
 
 export interface LivingPointsFrame {
   /** How far points start from home, world units (default 35 % of the cloud's box diagonal). */
@@ -202,6 +211,8 @@ export interface LivingPointsFrame {
   /** World-space height range of the sweep (default the cloud's box). */
   yMin?: number
   yMax?: number
+  /** Size multiplier during the clip (default LIVING_SIZE_BOOST). */
+  sizeBoost?: number
 }
 
 /**
@@ -223,7 +234,7 @@ export function livingPointsFadeable(points: THREE.Points, frame: LivingPointsFr
     range = { start: geom.drawRange.start, count: geom.drawRange.count }
     origVisible = points.visible
     origSize = mat.size
-    mat.size = origSize * LIVING_SIZE_BOOST
+    mat.size = origSize * (frame.sizeBoost ?? LIVING_SIZE_BOOST)
     origBlend = { transparent: mat.transparent, depthWrite: mat.depthWrite }
     // Soft sprite edges need blending; no depth writes so edges don't punch holes.
     mat.transparent = true; mat.depthWrite = false

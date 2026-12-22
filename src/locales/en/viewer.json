@@ -211,7 +211,8 @@
         "single": "Single file"
       },
       "editScan": "Edit in Point cloud panel",
-      "topics": "Topics: {{names}}"
+      "topics": "Topics: {{names}}",
+      "openLayer": "Open its controls"
     },
     "scope": {
       "label": "Scope",

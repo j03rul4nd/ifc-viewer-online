@@ -266,6 +266,16 @@ export type ContentBlock =
       preload?: 'none' | 'metadata'
       /** The same clip reframed for a phone held upright, with larger words. */
       tall?: { src: string; poster: string; width: number; height: number }
+      /**
+       * A silent loop that reads like a moving figure (reality-capture clips):
+       * autoplays muted while on screen, no sound button; with reduced motion
+       * or data saving it stays on the poster with a play button.
+       */
+      ambient?: boolean
+      /** An ambient clip with a music bed: still autoplays muted, but shows the sound button. */
+      music?: boolean
+      /** Source credit shown under the caption (footage licence, author). */
+      credit?: string
     }
   | {
       type: 'ifc-demo'

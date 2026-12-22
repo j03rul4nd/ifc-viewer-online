@@ -1,4 +1,5 @@
 import { createFindingIsolation, type FindingTarget } from './lib/project/finding-isolation'
+import { useLayerSceneHooks } from './components/layer-inspector/useLayerSceneHooks'
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTheme } from './theme'
 import { setPainCardSurface } from './lib/pain/pain-card'
@@ -311,6 +312,7 @@ import { frameSplatOnEmptyScene } from './lib/addmedia/frame-splat'
 import { splitRealityDrop, hasRealityCapture } from './lib/reality/capture'
 import { installRealityCinematics } from './lib/reality/cinematic'
 import { installSplatCinematics } from './lib/splat/splat-cinematic'
+import { splitScanModelDrop } from './lib/reality/scan-model-meta'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -668,6 +670,8 @@ export default function App() {
   // host iframe (blog, CDE panel, third-party screen) should show.
   const urlParams   = useMemo(() => parseAppUrlParams(), [])
   const skiScene    = useMemo(() => isSkiDemoScene(), [])
+  // A georeferenced scan alone anchors the scene: the map opens on its street.
+  const sceneAnchored = useSceneAnchorStore((s) => s.anchor !== null)
   const embedChrome = useMemo(() => resolveEmbedChrome(urlParams), [urlParams])
 
   // ── Client presentation skin (D-25) ───────────────────────────────────────
@@ -1100,6 +1104,8 @@ export default function App() {
   // Viewer interaction state
   const [viewerStyle] = useState<ViewerStyle>('shaded')
   const [selected,   setSelected]   = useState<SelectedInfo | null>(null)
+  // Scans / splats / captures: click in 3D opens their controls; buried georeferenced scans are lifted onto the terrain.
+  useLayerSceneHooks(viewerApiRef, selected ? `${selected.modelId ?? ''}:${selected.id}` : null)
   // Spaces start hidden — see DEFAULT_HIDDEN_TYPES for why a room's air was
   // tinting the whole facade.
   const [hidden,     setHidden]     = useState<Set<string>>(() => new Set(DEFAULT_HIDDEN_TYPES))
@@ -2597,6 +2603,21 @@ export default function App() {
 
   const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean; realityChecked?: boolean } = {}): void => {
     const via = opts.via ?? 'drop'
+    // A clean model derived from a scan (model.glb + model.json) hangs under
+    // that scan once it is in; the scan itself routes as usual.
+    if (!clientMode) {
+      const sm = splitScanModelDrop(files)
+      if (sm.pair) {
+        const pair = sm.pair
+        files = sm.rest
+        void import('./lib/reality/scan-model').then((m) => m.openScanModel(pair, {
+          requestRender: () => viewerApiRef.current?.drawingHost().requestRender(),
+          renderer: viewerApiRef.current?.splatHost()?.renderer ?? null,
+          pointClouds: () => viewerApiRef.current?.peekPointClouds() ?? null,
+        })).then((r) => { if (r && !r.ok) toast(tToolbar('drop.scanModelFailed', { file: pair.glb.name }), 'error') })
+        if (files.length === 0) return
+      }
+    }
     // A COLMAP model (cameras + images [+ points3D], with its photos) or a
     // TUM / KITTI pose file opens as camera frustums; the rest routes as usual.
     if (!opts.realityChecked && !clientMode && hasRealityCapture(splitRealityDrop(files))) {
@@ -6017,7 +6038,7 @@ export default function App() {
                       a scene or the SDK asks for is answered by this controller
                       (sdk:site) — without it `?map=…&ui=client` never came up. */}
                   {/* A slope-hazard study needs no model: a KMZ anchors the map (hazard/anchor.ts). */}
-                  {isGisEnabled() && (sceneModels.length > 0 || isHazardEnabled() || skiScene) && (
+                  {isGisEnabled() && (sceneModels.length > 0 || sceneAnchored || isHazardEnabled() || skiScene) && (
                     <React.Suspense fallback={null}>
                       <GeoPanel viewerApiRef={viewerApiRef} panel={!clientMode} />
                     </React.Suspense>

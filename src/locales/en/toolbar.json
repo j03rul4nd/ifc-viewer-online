@@ -291,7 +291,8 @@
     "documentsKept": "{{count}} project document kept with the scene",
     "documentsKept_other": "{{count}} project documents kept with the scene",
     "photosKept": "{{count}} photo has no GPS position, so it is kept with the scene's documents. Open Scene › Documents to view it.",
-    "photosKept_other": "{{count}} photos have no GPS position, so they are kept with the scene's documents. Open Scene › Documents to view them."
+    "photosKept_other": "{{count}} photos have no GPS position, so they are kept with the scene's documents. Open Scene › Documents to view them.",
+    "scanModelFailed": "Couldn't open the model {{file}}: open its scan with it."
   },
   "theme": {
     "toggle": "Theme: {{mode}}",

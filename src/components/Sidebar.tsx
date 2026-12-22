@@ -1,5 +1,6 @@
 import { TwinLiveSection } from './TwinLiveSection'
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react'
+import { openLayerInspector } from './layer-inspector/open-layer'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { issueMessage } from '../lib/issue-message'
@@ -32,6 +33,9 @@ import type { IFCItemData, IFCPropertySet, IFCQuantitySet, ViewerAPI } from '../
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
 /** Returns [Site, Building, Storey, …] path to `targetId` */
+// Scan / splat / capture controls, loaded when one is first selected.
+const LayerInspector = React.lazy(() => import('./layer-inspector/LayerInspector'))
+
 function findSpatialPath(
   nodes: SpatialNode[],
   targetId: number,
@@ -669,6 +673,16 @@ function PointBody({ target, onClear }: { target: PointTarget; onClear: () => vo
           />
         )}
       </div>
+      <div className="px-4 pt-3">
+        <button
+          type="button"
+          data-testid="point-open-layer"
+          onClick={() => openLayerInspector('cloud', target.cloudId)}
+          className="w-full px-3 py-2 max-md:min-h-[44px] rounded-[9px] text-[12px] font-medium border border-[var(--border-strong)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"
+        >
+          {t('layer.openFromPoint')}
+        </button>
+      </div>
     </InspectorShell>
   )
 }
@@ -955,6 +969,13 @@ function PropertiesPanel({
   }
   if (inspectorTarget?.kind === 'map-feature') {
     return <MapFeatureBody target={inspectorTarget} onClear={clearInspectorTarget} />
+  }
+  if (inspectorTarget?.kind === 'layer') {
+    return (
+      <Suspense fallback={null}>
+        <LayerInspector target={inspectorTarget} viewerApiRef={viewerApiRef} onClear={clearInspectorTarget} />
+      </Suspense>
+    )
   }
 
   if (!selected || expressId === null) {

@@ -219,5 +219,84 @@
     "frame3d": "Enquadrar a la vista 3D",
     "typeIssues": "{{count}} incidència de validació",
     "typeIssues_other": "{{count}} incidències de validació"
+  },
+  "layer": {
+    "actions": {
+      "clip": "Crear un clip",
+      "frame": "Enquadrar",
+      "hideOthers": "Amagar els altres",
+      "isolate": "Aïllar",
+      "remove": "Treure",
+      "removeConfirm": "Torna a prémer per treure",
+      "showAll": "Mostrar-ho tot de nou",
+      "title": "Accions"
+    },
+    "advanced": {
+      "hint": "Correccions fines. Gairebé mai calen.",
+      "pcPanel": "Obrir el tauler complet de núvols de punts",
+      "title": "Avançat"
+    },
+    "appearance": "Aparença",
+    "credit": "Font: {{source}}",
+    "crop": {
+      "bottom": "A baix",
+      "floaters": "Treure flotants",
+      "height": "Rang d’alçada",
+      "heightHint": "Compartit per tots els escanejos de l’escena.",
+      "radius": "Retallar amb un radi",
+      "radiusSize": "Radi",
+      "title": "Retall",
+      "top": "A dalt",
+      "unavailable": "Aquesta capa no es pot retallar aquí."
+    },
+    "gone": "Aquesta capa ja no és a l’escena.",
+    "openFromPoint": "Controls de la capa",
+    "place": {
+      "alignMap": "Alinear amb el mapa",
+      "beside": "Col·locar al costat del model",
+      "besideHint": "Posar-la al costat del model, terra amb terra, sense solapar-se.",
+      "exact": "valor exacte",
+      "fit": "Ajustar al model",
+      "fitHint": "Assentar-la sobre el model: centrada, terra amb terra.",
+      "handle": "Manipulador a la vista 3D",
+      "handleMove": "Moure",
+      "handleOff": "Desactivat",
+      "handleTurn": "Girar",
+      "hint": "Escriu un valor o arrossega.",
+      "needModel": "Obre un model IFC per fer servir això.",
+      "reset": "Restablir la col·locació",
+      "title": "Col·locació"
+    },
+    "type": {
+      "scan": "Núvol de punts"
+    },
+    "update": {
+      "failed": "No s’ha pogut substituir el fitxer. La capa no ha canviat.",
+      "officialLidar": "Actualitzar amb LiDAR oficial",
+      "reload": "Recarregar",
+      "reloadHint": "Tornar a llegir el mateix fitxer.",
+      "reloadPick": "Tria el fitxer per llegir-lo de nou.",
+      "replace": "Substituir fitxer",
+      "replaceHint": "Conserva la col·locació i l’aspecte.",
+      "working": "Processant…",
+      "title": "Actualitzar"
+    },
+    "visible": "Visible",
+    "count": {
+      "points": "{{n}} punts",
+      "splats": "{{n}} splats",
+      "cameras": "{{n}} càmeres"
+    },
+    "terrain": {
+      "lifted": "Ajustat al terreny (+{{m}} m)",
+      "undo": "Desfer",
+      "seated": "Assentat a terra ({{m}} m)"
+    },
+    "model": {
+      "title": "Model de l'escaneig",
+      "show": "Mostra el model",
+      "seeThrough": "Semitransparent",
+      "fit": "Ajust a l'escaneig: {{fit}} RMS"
+    }
   }
 }

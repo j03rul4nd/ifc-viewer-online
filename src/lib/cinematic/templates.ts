@@ -32,6 +32,37 @@ export interface TemplateInput {
   splatOverlaps?: boolean
   /** Output width / height (default 9:16). Needed to open on `focus`. */
   aspect?: number
+  /**
+   * The IFC's framing for the closing "IFC over the scan" beat (see
+   * ifcEndBounds). Without it the clip ends on `bounds`.
+   */
+  endBounds?: Bounds
+}
+
+/**
+ * Closing framing for an IFC with a scan: both together when the IFC sits
+ * beside the scan or the scan is at most `ratio` × the IFC; an IFC inside a
+ * big scan gets the IFC with some scan around it (ifcEndBounds).
+ */
+export function closingBounds(scan: Bounds, ifc: Bounds, ratio = 4): Bounds {
+  const diag = (b: Bounds) => Math.hypot(b.size.x, b.size.y, b.size.z)
+  const apart = (['x', 'y', 'z'] as const).some((k) => Math.abs(scan.center[k] - ifc.center[k]) > (scan.size[k] + ifc.size[k]) / 2)
+  // Inside a big scan: close on the IFC. Beside it (placed next to the capture): both.
+  if (!apart && diag(scan) > ratio * diag(ifc)) return ifcEndBounds(ifc)
+  const lo = (k: 'x' | 'y' | 'z') => Math.min(scan.center[k] - scan.size[k] / 2, ifc.center[k] - ifc.size[k] / 2)
+  const hi = (k: 'x' | 'y' | 'z') => Math.max(scan.center[k] + scan.size[k] / 2, ifc.center[k] + ifc.size[k] / 2)
+  const c = (k: 'x' | 'y' | 'z') => (lo(k) + hi(k)) / 2
+  return { center: { x: c('x'), y: c('y'), z: c('z') }, size: { x: hi('x') - lo('x'), y: hi('y') - lo('y'), z: hi('z') - lo('z') } }
+}
+
+/**
+ * Framing for the closing beat: the IFC box grown by `context` × its size on
+ * every side, so the scan around it shows but the model stays big — never the
+ * whole scan (a 360 m LiDAR tile would shrink a house to a dot).
+ */
+export function ifcEndBounds(ifc: Bounds, context = 0.45): Bounds {
+  const g = 1 + 2 * Math.max(0, context)
+  return { center: { ...ifc.center }, size: { x: ifc.size.x * g, y: ifc.size.y * (1 + Math.max(0, context)), z: ifc.size.z * g } }
 }
 
 const k = (t: number, v: number, ease?: ScalarKey['ease']): ScalarKey => (ease ? { t, v, ease } : { t, v })
@@ -52,7 +83,12 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
       const hasSplat = splatPresent && input.splatOverlaps !== false
       const hasCapture = input.roles.has('frustums')
       const ifcEnd = reality && input.roles.has('ifc')
-      const orbit: Shot = { type: 'orbit', duration: 0.4 * D, easing: 'linear', params: { headingDeg: 30, sweepDeg: 85, fromScale: 1.0, toScale: 0.78, elevationDeg: 32 } }
+      // A clean model derived from the scan: it builds up on the scan and the
+      // clip closes on a slow orbit with both, never on the small island.
+      const modelEnd = reality && input.roles.has('model')
+      // Tight on the subject: the cloud fills the frame (the reels never show it small).
+      const orbit: Shot = { type: 'orbit', duration: 0.4 * D, easing: 'linear', params: { headingDeg: 30, sweepDeg: 85, fromScale: 0.86, toScale: 0.66, elevationDeg: 32 } }
+      const end = ifcEnd ? input.endBounds : undefined
       const shots: Shot[] = []
       if (input.focus) {
         const start = shotPoseAt(orbit, input.bounds, input.aspect ?? 9 / 16, 0)
@@ -63,8 +99,14 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
       }
       shots.push(
         orbit,
-        { type: 'pushIn', duration: 0.2 * D, easing: 'linear', params: { headingDeg: 115, sweepDeg: 20, fromScale: 0.78, toScale: 0.68, elevationDeg: 32 } },
-        { type: 'pullBack', duration: 0.18 * D, easing: 'easeInOutCubic', params: { headingDeg: 135, sweepDeg: 25, fromScale: 0.68, toScale: 1.45, elevationDeg: 38 } },
+        { type: 'pushIn', duration: 0.2 * D, easing: 'linear', params: { headingDeg: 115, sweepDeg: 20, fromScale: 0.66, toScale: 0.58, elevationDeg: 32 } },
+        // Closing beat: onto the IFC landing on the scan, or out to the small island.
+        end
+          ? { type: 'pushIn', duration: 0.18 * D, easing: 'easeInOutCubic', bounds: end, params: { headingDeg: 135, sweepDeg: 25, fromScale: 1.25, toScale: 0.95, elevationDeg: 34 } }
+          : modelEnd
+          // Onto the model on its scan (its own framing when given), slow orbit.
+          ? { type: 'orbit', duration: 0.18 * D, easing: 'easeOutCubic', ...(input.endBounds ? { bounds: input.endBounds } : {}), params: { headingDeg: 135, sweepDeg: 35, fromScale: input.endBounds ? 0.9 : 0.58, toScale: input.endBounds ? 0.72 : 0.66, elevationDeg: 34 } }
+          : { type: 'pullBack', duration: 0.18 * D, easing: 'easeInOutCubic', params: { headingDeg: 135, sweepDeg: 25, fromScale: 0.58, toScale: 1.3, elevationDeg: 38 } },
       )
       const splatIn = 0.5 * D, splatFull = 0.62 * D
       const tracks: LayerTrack[] = [
@@ -75,6 +117,8 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
         track('points', 'reveal', [k(0.08 * D, 0), k(0.38 * D, 1)]),
         ...(hasSplat
           ? [
+              // sparse → dense → splat: the points swell into a surface, then cross-fade.
+              track('points', 'grow', [k(0.36 * D, 0), k(splatIn + 0.04 * D, 1)]),
               track('splat', 'opacity', [k(splatIn, 0), k(splatFull, 1)]),
               track('splat', 'reveal', [k(splatIn - 0.02 * D, 0), k(splatFull + 0.04 * D, 1)]),
             ]
@@ -82,15 +126,19 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
               ...(splatPresent ? [track('splat', 'opacity', [k(0, 0)])] : []),
               track('points', 'grow', [k(0.48 * D, 0), k(0.72 * D, 1)]),
             ]),
+        ...(modelEnd ? modelTracks(0.68 * D, 0.84 * D, D) : []),
         // With reality layers the BIM lands last, on top; alone it "densifies" in.
         track('ifc', 'opacity', ifcEnd
-          ? [k(0.8 * D, 0), k(0.92 * D, 1)]
+          ? [k(0.78 * D, 0), k(0.86 * D, 1)]
           : reality ? [k(0, 0)] : [k(0.05 * D, 0), k(0.4 * D, 1)]),
       ]
       return {
         shots, transitions: [], tracks,
-        // Visible disc from the first frame; wide (corners cropped) mid-clip; island at the end.
-        vignette: [k(0, 0.5), k(0.2 * D, 0.62), k(0.5 * D, 0.98), k(0.8 * D, 0.98), k(0.94 * D, 0.56), k(D, 0.5)],
+        // Visible disc from the first frame; wide (corners cropped) mid-clip; island at
+        // the end — or kept wide when the clip ends on the IFC over the scan.
+        vignette: end || modelEnd
+          ? [k(0, 0.5), k(0.2 * D, 0.62), k(0.5 * D, 0.98), k(D, 1.05)]
+          : [k(0, 0.5), k(0.2 * D, 0.62), k(0.5 * D, 0.98), k(0.8 * D, 0.98), k(0.94 * D, 0.56), k(D, 0.5)],
         // Under the island, not over it.
         title: title ? { text: title, from: 0.84 * D, to: D, fade: 0.5, y: 0.8 } : undefined,
       }
@@ -133,22 +181,44 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
     }
     case 'bimOverlay':
     default: {
+      // The scan first, then the IFC lands opaque (clay) and the camera pushes
+      // onto it: the model fills the closing frame with the scan around it.
+      const end = input.endBounds
       return {
         shots: [
-          { type: 'orbit', duration: 0.55 * D, easing: 'easeInCubic', params: { headingDeg: 25, sweepDeg: 70, fromScale: 1.3, toScale: 1.1 } },
-          { type: 'pushIn', duration: 0.45 * D, easing: 'easeOutCubic', params: { headingDeg: 95, sweepDeg: 20, fromScale: 1.1, toScale: 0.8 } },
+          { type: 'orbit', duration: 0.5 * D, easing: 'smooth', params: { headingDeg: 25, sweepDeg: 60, fromScale: 1.0, toScale: 0.85, elevationDeg: 30 } },
+          { type: 'pushIn', duration: 0.5 * D, easing: 'easeInOutCubic', bounds: end, params: { headingDeg: 85, sweepDeg: 30, fromScale: end ? 1.15 : 0.85, toScale: end ? 0.85 : 0.7, elevationDeg: 28 } },
         ],
         transitions: [{ kind: 'crossfade', duration: Math.min(1, 0.08 * D) }],
         tracks: [
+          // The finished scan only: the splat when there is one (its sparse
+          // points and camera frustums belong to the drone reveal).
           track('splat', 'opacity', [k(0, 1)]),
-          track('points', 'opacity', [k(0, 1)]),
-          track('ifc', 'opacity', reality ? [k(0.35 * D, 0), k(0.6 * D, 0.85)] : [k(0.2 * D, 0.15), k(0.6 * D, 1)]),
+          track('points', 'opacity', [k(0, input.roles.has('splat') ? 0 : 1)]),
+          track('frustums', 'opacity', [k(0, 0)]),
+          ...(reality && input.roles.has('model') ? modelTracks(0.4 * D, 0.58 * D, D) : []),
+          // A short ramp: a half-transparent IFC shows its insides.
+          track('ifc', 'opacity', reality ? [k(0.4 * D, 0), k(0.52 * D, 1)] : [k(0.2 * D, 0.15), k(0.6 * D, 1)]),
         ],
-        vignette: [k(0, 1.1), k(0.85 * D, 1.1), k(D, 0.7)],
+        vignette: [k(0, 1.1), k(0.85 * D, 1.1), k(D, 0.9)],
         title: title ? { text: title, from: 0.82 * D, to: D, fade: 0.5 } : undefined,
       }
     }
   }
+}
+
+/**
+ * The scan-derived model's ending: it builds up from its base on the scan
+ * (reveal) while fading in, holds opaque, then turns see-through over the last
+ * beat so the scan under it shows how well it fits.
+ */
+export const MODEL_SEE_THROUGH = 0.55
+export function modelTracks(from: number, full: number, D: number): LayerTrack[] {
+  const hold = Math.max(full, D - 0.12 * D)
+  return [
+    track('model', 'reveal', [k(from, 0), k(full, 1, 'easeInOutCubic')]),
+    track('model', 'opacity', [k(from, 0), k(from + 0.4 * (full - from), 1), k(hold, 1), k(D, MODEL_SEE_THROUGH)]),
+  ]
 }
 
 /** Which roles play "before" and "after": explicit epochs, else reality vs BIM. */

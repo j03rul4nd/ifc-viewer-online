@@ -4,6 +4,7 @@
 
 import type * as THREE from 'three'
 import type { Fadeable } from './tracks'
+import type { PresentationLook } from '../viewer'
 
 /** The slice of ViewerAPI an IFC model adapter needs. */
 export interface ModelOpacityHost {
@@ -62,6 +63,34 @@ export function pointsFadeable(points: THREE.Points): Fadeable {
         if (m.transparent !== orig[i].transparent) { m.transparent = orig[i].transparent; m.needsUpdate = true }
       })
       geom.setDrawRange(range.start, range.count)
+    },
+  }
+}
+
+/** The slice of ViewerAPI the dressed (clay) IFC fade needs. */
+export interface LookOpacityHost {
+  setPresentationLook(look: PresentationLook | null): Promise<void>
+}
+
+/**
+ * Every IFC model in the clip's presentation look, faded through the look's
+ * own material opacity (Fragments' model opacity would drop the clay and
+ * bring the category colours back). 10 % steps; while fading the glazing
+ * fades with the rest, at 1 the full look (glazing tint) is back.
+ */
+export function ifcLookFadeable(host: LookOpacityHost, look: PresentationLook): Fadeable {
+  let last = -1
+  return {
+    setOpacity(v) {
+      // 0 = fully gone (a transparent 0-opacity clay draws nothing; no ghost on black).
+      const q = Math.round(Math.max(0, v) * 10) / 10
+      if (q === last) return
+      last = q
+      void host.setPresentationLook(q >= 1 ? look : { ...look, baseOpacity: q, focusTypes: [], focusColor: null }).catch(() => {})
+    },
+    restore() {
+      if (last !== 1 && last !== -1) void host.setPresentationLook(look).catch(() => {})
+      last = -1
     },
   }
 }

@@ -298,7 +298,8 @@
     "documentsKept": "{{count}} documento do projeto guardado com a cena",
     "documentsKept_other": "{{count}} documentos do projeto guardados com a cena",
     "photosKept": "{{count}} foto sem posição GPS: fica guardada com os documentos da cena. Abra em Cena › Documentos.",
-    "photosKept_other": "{{count}} fotos sem posição GPS: ficam guardadas com os documentos da cena. Abra em Cena › Documentos."
+    "photosKept_other": "{{count}} fotos sem posição GPS: ficam guardadas com os documentos da cena. Abra em Cena › Documentos.",
+    "scanModelFailed": "Não foi possível abrir o modelo {{file}}: abra-o junto com o seu levantamento."
   },
   "theme": {
     "toggle": "Tema: {{mode}}",

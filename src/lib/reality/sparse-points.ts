@@ -29,6 +29,18 @@ export const SRGB_TO_LINEAR: Float32Array = (() => {
   return t
 })()
 
+/**
+ * A sparse SfM cloud has a few thousand points; a dense COLMAP cloud (a whole
+ * church) has hundreds of thousands, and at the sparse size they merge into
+ * large overlapping dots (a 38k-point church read as confetti). Point spacing on a surface falls with sqrt(count),
+ * so the sprite shrinks with it, down to a floor that still reads.
+ */
+export const SPARSE_REF_POINTS = 8_000
+export function densityPointScale(count: number): number {
+  if (!(count > SPARSE_REF_POINTS)) return 1
+  return Math.max(0.3, Math.sqrt(SPARSE_REF_POINTS / count))
+}
+
 export class SparsePoints {
   readonly object: THREE.Points
   private readonly mat: THREE.PointsMaterial

@@ -59,3 +59,35 @@ describe('BlogVideo', () => {
     }
   })
 })
+
+describe('BlogVideo ambient clips', () => {
+  const block = { type: 'video', src: 'blog/videos/reality/drone-reveal.mp4', poster: 'blog/images/reality/drone-reveal-poster.jpg', title: 'T', description: 'D', caption: 'C', credit: 'Footage: Pexels', width: 1280, height: 720, preload: 'none', ambient: true }
+  it('is a muted, looping, inline, lazy clip with poster, no controls, no sound button, credit shown', () => {
+    phone(false)
+    const host = show(block, 'en')
+    const v = host.querySelector('video')!
+    expect(v.muted).toBe(true)
+    expect(v.loop).toBe(true)
+    expect(v.hasAttribute('playsinline')).toBe(true)
+    expect(v.getAttribute('preload')).toBe('none')
+    expect(v.getAttribute('poster')).toMatch(/drone-reveal-poster\.jpg$/)
+    expect(v.hasAttribute('controls')).toBe(false)
+    expect(v.style.aspectRatio).toBe('1280 / 720')
+    expect(host.querySelector('button[aria-label="Turn sound on"]')).toBeNull()
+    expect(host.querySelector('button[aria-label="Play"]')).toBeTruthy()
+    expect(host.querySelector('[data-testid=blog-video-credit]')!.textContent).toBe('Footage: Pexels')
+  })
+  it('with reduced motion it never starts by itself (poster + play button)', () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), addEventListener() {}, removeEventListener() {} }))
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+    const host = show(block, 'en')
+    expect(play).not.toHaveBeenCalled()
+    expect(host.querySelector('button[aria-label="Play"]')).toBeTruthy()
+  })
+  it('a clip with a music bed still starts muted but offers a named sound button', () => {
+    phone(false)
+    const host = show({ ...block, music: true }, 'es')
+    expect(host.querySelector('video')!.muted).toBe(true)
+    expect(host.querySelector('button[aria-label="Activar el sonido"]')).toBeTruthy()
+  })
+})
