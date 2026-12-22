@@ -141,6 +141,7 @@ import TermsOfUse from './components/legal/TermsOfUse'
 import EmbedModal from './components/EmbedModal'
 import IdsModal from './components/IdsModal'
 import BatchFolderDoor from './components/pricing/BatchFolderDoor'
+import { isHeavyConvert } from './lib/loading/device-profile'
 import LargeFileDoor from './components/pricing/LargeFileDoor'
 import { fetchSharedFrag, fragParam, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
 import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
@@ -1937,7 +1938,14 @@ export default function App() {
       // the first model and every member of a URL list or demo set. Now every
       // model is validated, once the queue is idle: validation parses the IFC
       // again in WASM, and doing that while other models convert slows both.
-      if (urlParams.autoValidate && !comparing) pendingAutoValidateRef.current.add(modelId)
+      // …except a heavy file on a phone: that parse, right after the load, is
+      // what ends the tab. The Validate button is still there.
+      if (urlParams.autoValidate && !comparing) {
+        if (isHeavyConvert(modelRegistry.get(modelId)?.ifcBuffer.byteLength ?? 0)) {
+          toast(tToasts('model.notAutoValidated'), 'info', { duration: 9000 })
+          emitEmbedEvent('validation-failed', { modelId, message: 'Not validated automatically: large file on a device with little memory' })
+        } else pendingAutoValidateRef.current.add(modelId)
+      }
     },
 
     onLoadFailed: (job, error) => {
@@ -1983,6 +1991,13 @@ export default function App() {
         setLargeFileDoorMb(sizeMb)
         // Exposure, so zero emails can be told apart from zero chances.
         trackServerProcessingOffered({ file_size_mb: sizeMb, source: 'failure' })
+      }
+      if (error.code === 'device-memory') {
+        toast(tToasts('model.loadFailedNamed', { fileName: job.displayName, reason }), 'warning', {
+          duration: 0,
+          action: { label: tToasts('model.tryAnyway'), run: () => { setLoadError(null); getLoadManager().retry(job.id) } },
+        })
+        return
       }
       // The geometry did not fit (a 300–400 MB model, typically) but the file is
       // readable IFC: offer the Health Score without the 3D instead of a dead end.

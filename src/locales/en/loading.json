@@ -195,6 +195,7 @@
     "scene": "The model could not be added to the scene. Retry, or reload the page.",
     "gpu": "The graphics device ran out of resources or was reset. Reload the page to recover.",
     "viewer-unavailable": "The 3D viewer was not ready. Retry in a moment.",
+    "device-memory": "This device may not have enough memory for it, and the page could close. Open it on a computer, or try anyway.",
     "timeout": "The operation took too long and was stopped. Retry.",
     "cancelled": "The load was cancelled.",
     "unknown": "Something went wrong while loading. Retry, or check the technical details."

@@ -195,6 +195,7 @@
     "scene": "Le modèle n'a pas pu être ajouté à la scène. Réessayez ou rechargez la page.",
     "gpu": "Le périphérique graphique a manqué de ressources ou a été réinitialisé. Rechargez la page pour le récupérer.",
     "viewer-unavailable": "Le visualiseur 3D n'était pas prêt. Réessayez dans un instant.",
+    "device-memory": "Cet appareil n'a peut-être pas assez de mémoire et la page pourrait se fermer. Ouvrez-le sur un ordinateur ou essayez quand même.",
     "timeout": "L'opération a pris trop de temps et a été interrompue. Réessayez.",
     "cancelled": "Le chargement a été annulé.",
     "unknown": "Un problème est survenu pendant le chargement. Réessayez ou consultez les détails techniques."

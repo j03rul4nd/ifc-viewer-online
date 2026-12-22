@@ -51,7 +51,7 @@ interface EngineViewManager { newView?: (...args: unknown[]) => EngineView }
  * setting for this, so the model's own view manager is wrapped; false (and the
  * engine's defaults) if a new version moved it.
  */
-export function applyEngineBudget(model: unknown, budget: EngineBudget): boolean {
+export function applyEngineBudget(model: unknown, budget: EngineBudget): boolean {   // read on every view: lowering it later works
   const vm = (model as { _viewManager?: EngineViewManager } | null)?._viewManager
   const original = vm?.newView
   if (!vm || typeof original !== 'function') return false

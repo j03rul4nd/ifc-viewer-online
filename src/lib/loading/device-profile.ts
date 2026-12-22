@@ -69,9 +69,21 @@ export function computeMemoryConstrained(g: unknown = globalThis): boolean {
  */
 export const HEAVY_CONVERT_BYTES = 80 * 1024 * 1024
 
+/** Peak ≈ 5 × 200 + 100 = 1.1 GB, beside the viewer: past what an iPhone tab is given. */
+export const REFUSE_CONVERT_BYTES = 200 * 1024 * 1024
+
 /** True when converting `sizeBytes` here deserves a warning first. */
-export function isHeavyConvert(sizeBytes: number, constrained = isMemoryConstrained()): boolean {
-  return constrained && sizeBytes >= HEAVY_CONVERT_BYTES
+export function isHeavyConvert(sizeBytes: number, constrained = isMemoryConstrained(), afterCrash = startedAfterLoadCrash()): boolean {
+  return constrained && sizeBytes >= (afterCrash ? HEAVY_CONVERT_BYTES / 2 : HEAVY_CONVERT_BYTES)
+}
+
+/**
+ * True when converting `sizeBytes` would most likely end the tab: the user is
+ * asked first instead of losing the page. The limit drops in a tab that has
+ * already died, because then the real ceiling is known to be lower.
+ */
+export function shouldRefuseConvert(sizeBytes: number, constrained = isMemoryConstrained(), afterCrash = startedAfterLoadCrash()): boolean {
+  return constrained && sizeBytes >= (afterCrash ? HEAVY_CONVERT_BYTES : REFUSE_CONVERT_BYTES)
 }
 
 let cached: boolean | null = null

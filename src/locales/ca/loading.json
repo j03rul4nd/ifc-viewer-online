@@ -195,6 +195,7 @@
     "scene": "No s'ha pogut afegir el model a l'escena. Torna-ho a intentar o torna a carregar la pàgina.",
     "gpu": "El dispositiu gràfic s'ha quedat sense recursos o s'ha reiniciat. Torna a carregar la pàgina per recuperar-lo.",
     "viewer-unavailable": "El visualitzador 3D no estava llest. Torna-ho a intentar d'aquí a un moment.",
+    "device-memory": "Pot ser que aquest dispositiu no tingui prou memòria i la pàgina es podria tancar. Obre'l en un ordinador o prova-ho igualment.",
     "timeout": "L'operació ha trigat massa i s'ha aturat. Torna-ho a intentar.",
     "cancelled": "S'ha cancel·lat la càrrega.",
     "unknown": "Alguna cosa ha anat malament durant la càrrega. Torna-ho a intentar o revisa els detalls tècnics."
