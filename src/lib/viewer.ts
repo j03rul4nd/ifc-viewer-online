@@ -11,6 +11,7 @@ import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
 import { createTraveller, rayToGround } from './camera-travel'
+import { clearPolar, createMapDrag, FLOOR_M } from './camera-map'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { fewerPixelsCanHelp, FrameGate, GestureScale, ResolutionGovernor } from './perf/render-governor'
@@ -2081,6 +2082,81 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     }
   }
 
+  /** Pans that hold the ground, and orbits around what is in view, on the map. */
+  function createMapDragging(): ReturnType<typeof createMapDrag> {
+    const ctrls = world.camera.controls
+    const box = new THREE.Vector3()
+    return createMapDrag({
+      active: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true
+        && travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null,
+      getPose: drawnPose,
+      rayDirection: (x, y) => aimNavRay(x, y).direction.clone(),
+      pick: pickForTravel,
+      ground: (x, y) => {
+        const { origin, direction } = aimNavRay(x, y)
+        const point = rayToGround(origin, direction, 30_000, travelGroundAt)
+        return point && { point, model: false }
+      },
+      groundAt: travelGroundAt,
+      model: (position, view) => {
+        navRay.ray.origin.copy(position as THREE.Vector3)
+        navRay.ray.direction.copy(view as THREE.Vector3)
+        if (sceneExtent.isEmpty() || !navRay.ray.intersectBox(sceneExtent, box)) return null
+        const entry = box.distanceTo(navRay.ray.origin)
+        const middle = sceneExtent.getCenter(box).sub(navRay.ray.origin).dot(navRay.ray.direction)
+        return { entry, middle: Math.max(entry, middle) }
+      },
+      // Indoors a drag looks around, and a pivot on the model is there on purpose.
+      keepsPivot: (position, target) =>
+        sceneExtent.containsPoint(position as THREE.Vector3) || sceneExtent.containsPoint(target as THREE.Vector3),
+      setPose: (p, t) => { void ctrls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false) },
+    })
+  }
+
+  // ── The map's floor ────────────────────────────────────────────────────────
+  // Every way of moving ends here, on the frame it happens and before it is
+  // drawn: drags, keys, inertia and flights over a hill. Only the inside of a
+  // model may be under the ground, and not by dragging the camera down into it.
+  let underground = false
+  const keepAboveGround = (): void => {
+    const cam = world.camera.three
+    if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera !== true) return
+    const ground = travelGroundAt(cam.position.x, cam.position.z)
+    if (ground === null) return
+    const short = ground + FLOOR_M - cam.position.y
+    if (short < 0.005) { underground = false; return }
+    const ctrls = world.camera.controls
+    const ACTION = (ctrls.constructor as unknown as { ACTION: Record<string, number> }).ACTION
+    const action = ctrls.currentAction as number
+    if (inModelFootprint(cam.position) && (underground || action === ACTION.NONE)) { underground = true; return }
+
+    const target = ctrls.getTarget(new THREE.Vector3(), false)
+    if (action & (ACTION.ROTATE | ACTION.TOUCH_ROTATE | ACTION.TOUCH_DOLLY_ROTATE | ACTION.TOUCH_ZOOM_ROTATE)) {
+      // An orbit stops at the ground, or rides up over the hill, and comes
+      // back the way it went.
+      const from = ctrls.getPosition(new THREE.Vector3(), false)
+      const polar = clearPolar(target, from.distanceTo(target), ctrls.azimuthAngle, ctrls.polarAngle, travelGroundAt)
+      if (polar !== null) {
+        ctrls.polarAngle = polar
+        cam.position.copy(ctrls.getPosition(from, false))
+        cam.lookAt(target)
+        return
+      }
+    }
+    // Lift the frame being drawn, and where the movement will end only as far
+    // as that needs: a flight over a hill still lands where it was sent.
+    const end = ctrls.getTarget(new THREE.Vector3(), true)
+    const landing = ctrls.getPosition(new THREE.Vector3(), true)
+    const under = travelGroundAt(landing.x, landing.z)
+    if (under !== null && !inModelFootprint(landing)) end.y += Math.max(0, under + FLOOR_M - landing.y)
+    void ctrls.moveTo(target.x, target.y + short, target.z, false)
+    void ctrls.moveTo(end.x, end.y, end.z, true)
+    cam.position.y += short
+  }
+  const inModelFootprint = (p: THREE.Vector3): boolean =>
+    p.x > sceneExtent.min.x && p.x < sceneExtent.max.x && p.z > sceneExtent.min.z && p.z < sceneExtent.max.z
+  world.camera.controls.addEventListener('update', keepAboveGround)
+
   let unbindNavigation: (() => void) | null = null
   try {
     const ctrls = world.camera.controls
@@ -2094,6 +2170,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         truckAction: ACTION.TRUCK,
         wheelTarget: wr.domElement,
         traveller: createWheelTravel(),
+        mapDrag: createMapDragging(),
+        noneAction: ACTION.NONE,
       })
     }
   } catch (err) {
@@ -6343,6 +6421,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       document.removeEventListener('visibilitychange', wakeRenderer)
       container.removeEventListener('pointermove', wakeRenderer)
       world.camera.controls.removeEventListener('control', onCameraControl)
+      world.camera.controls.removeEventListener('update', keepAboveGround)
       world.camera.controls.removeEventListener('rest', onCameraRest)
       fragmentUpdates.dispose()
       if (recording) {

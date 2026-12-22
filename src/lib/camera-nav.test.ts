@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import { clearPolar, eyeForGrab, grabAt, orbitDistance, type MapDrag } from './camera-map'
+import { rayToGround } from './camera-travel'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
 /** camera-controls' ACTION values are opaque numbers; only identity matters. */
@@ -46,6 +48,124 @@ function bind(controls = makeControls(), target = makeTarget()) {
   const teardown = bindNavigation(controls, target, { truckAction: TRUCK, wheelTarget: target })
   return { controls, target, teardown }
 }
+
+describe('dragging on the map', () => {
+  const NONE = 0
+  function withMap(taken = true) {
+    const log: string[] = []
+    const controls = makeControls()
+    const target = makeTarget()
+    const mapDrag: MapDrag = {
+      press: (kind) => { log.push(kind); return taken && kind === 'pan' },
+      move: () => { log.push('move') },
+      release: () => undefined,
+    }
+    bindNavigation(controls, target, { truckAction: TRUCK, noneAction: NONE, wheelTarget: target, mapDrag })
+    return { log, controls, target }
+  }
+
+  it('takes the pan over and hands the button back', () => {
+    const { log, controls, target } = withMap()
+    target.fire('pointerdown', undefined, { button: 2, buttons: 2 })
+    expect(controls.mouseButtons.right).toBe(NONE)
+    target.fire('pointermove', undefined, { buttons: 2 })
+    target.fire('pointerup', undefined, { button: 2 })
+    expect(controls.mouseButtons.right).toBe(TRUCK)
+    expect(log).toEqual(['pan', 'move'])
+  })
+
+  it('leaves the button alone without a map', () => {
+    const { controls, target } = withMap(false)
+    target.fire('pointerdown', undefined, { button: 2, buttons: 2 })
+    expect(controls.mouseButtons.right).toBe(TRUCK)
+  })
+
+  it('Shift released in mid-pan gives orbit back to the left button', () => {
+    const { log, controls, target } = withMap()
+    target.fire('keydown', 'Shift')
+    target.fire('pointerdown', undefined, { button: 0, buttons: 1 })
+    expect(log).toEqual(['pan'])
+    target.fire('keyup', 'Shift')
+    expect(controls.mouseButtons.left).toBe(ORBIT)
+    target.fire('pointerup', undefined, { button: 0 })
+    expect(controls.mouseButtons.left).toBe(ORBIT)
+  })
+
+  it('a release nobody saw does not leave the button muted', () => {
+    const { controls, target } = withMap()
+    target.fire('pointerdown', undefined, { button: 2, buttons: 2 })
+    target.fire('pointermove', undefined, { buttons: 0 })
+    expect(controls.mouseButtons.right).toBe(TRUCK)
+  })
+})
+
+describe('holding the ground', () => {
+  const unit = (x: number, y: number, z: number) => { const l = Math.hypot(x, y, z); return { x: x / l, y: y / l, z: z / l } }
+  const view = unit(1, -0.6, 0)
+
+  it('keeps the grabbed point under the cursor and the height unchanged', () => {
+    for (const h of [5, 60, 500, 3000]) {
+      const eye = { x: 0, y: h, z: 0 }
+      const from = unit(1, -0.7, 0.1)
+      const point = rayToGround(eye, from, 30_000, () => 0)!
+      const grab = grabAt(eye, from, { point, model: false }, h)
+      const to = unit(1, -0.5, -0.2)
+      const next = eyeForGrab(grab, eye, to, view)
+      expect(next.y).toBe(h)
+      const seen = rayToGround(next, to, 30_000, () => 0)!
+      expect(Math.hypot(seen.x - point.x, seen.z - point.z)).toBeLessThan(h * 0.01)
+    }
+  })
+
+  it('never bolts when dragged to the horizon or grabbed on it', () => {
+    const eye = { x: 0, y: 1.7, z: 0 }
+    const low = unit(1, -0.3, 0)
+    const ground = grabAt(eye, low, { point: rayToGround(eye, low, 1e4, () => 0)!, model: false }, 1.7)
+    expect(Math.abs(eyeForGrab(ground, eye, unit(1, 0.5, 0), view).x)).toBeLessThan(20)
+    const sky = grabAt(eye, unit(1, 0.2, 0), null, 1.7)
+    const pulled = eyeForGrab(sky, eye, unit(1, 0, 0), view)
+    expect(pulled.x).toBeGreaterThan(0)
+    expect(pulled.x).toBeLessThan(40)
+  })
+
+  it('a facade follows the cursor up and down as well', () => {
+    const eye = { x: 0, y: 20, z: 0 }
+    const flat = unit(1, 0, 0)
+    const grab = grabAt(eye, flat, { point: { x: 50, y: 20, z: 0 }, model: true }, 20)
+    const next = eyeForGrab(grab, eye, unit(1, 0.1, 0), flat)
+    expect(next.y).toBeCloseTo(15)
+    expect(next.x).toBeCloseTo(0)
+  })
+})
+
+describe('what an orbit turns around on the map', () => {
+  it('replaces a pivot the wheel left at arm\'s length', () => {
+    expect(orbitDistance({ now: 2, ground: 128, model: null, height: 64 })).toBe(128)
+  })
+  it('does not reach for the horizon', () => {
+    expect(orbitDistance({ now: 9000, ground: 9000, model: null, height: 100 })).toBe(400)
+  })
+  it('turns around the model when the view crosses it', () => {
+    expect(orbitDistance({ now: 2, ground: 400, model: { entry: 90, middle: 150 }, height: 50 })).toBe(150)
+  })
+  it('leaves a pivot that is already about right', () => {
+    expect(orbitDistance({ now: 100, ground: 128, model: null, height: 64 })).toBe(100)
+  })
+})
+
+describe('an orbit on a hillside', () => {
+  const hill = (x: number) => Math.max(0, x * 0.3)
+  it('stops at the ground instead of inside it', () => {
+    const polar = clearPolar({ x: 0, y: 0, z: 0 }, 150, Math.PI / 2, 1.5, hill)!
+    expect(polar).toBeLessThan(1.5)
+    expect(150 * Math.cos(polar)).toBeGreaterThanOrEqual(hill(150 * Math.sin(polar)) + 1.59)
+    expect(150 * Math.cos(polar)).toBeLessThan(hill(150 * Math.sin(polar)) + 3)
+  })
+  it('leaves a clear angle alone, and gives up when there is none', () => {
+    expect(clearPolar({ x: 0, y: 0, z: 0 }, 150, -Math.PI / 2, 1.5, hill)).toBe(1.5)
+    expect(clearPolar({ x: 0, y: 0, z: 0 }, 150, 0, 1.5, () => 500)).toBeNull()
+  })
+})
 
 describe('bindNavigation', () => {
   it('gives the scene a pan, which right-drag could not because the context menu owns it', () => {

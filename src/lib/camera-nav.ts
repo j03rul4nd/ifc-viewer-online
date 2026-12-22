@@ -18,6 +18,7 @@
  * as "I cannot get away from the one I focused", because you could not.
  */
 
+import type { MapDrag } from './camera-map'
 import { wheelNotches, type Traveller } from './camera-travel'
 
 /** The slice of camera-controls this module touches. */
@@ -63,6 +64,10 @@ export interface NavOptions<A> {
   /** Turns the wheel into travel (camera-travel). Without it, or where it
    * declines (plans, elevations), the wheel is camera-controls' zoom. */
   traveller?: Traveller
+  /** Pans, and seats the orbit's pivot, while the map is on (camera-map). */
+  mapDrag?: MapDrag
+  /** camera-controls' ACTION.NONE: a button whose drag `mapDrag` moves. */
+  noneAction?: A
   /** Shorter values make camera motion settle sooner. */
   smoothTime?: number
   draggingSmoothTime?: number
@@ -136,6 +141,8 @@ export function bindNavigation<A>(
     burstDollySpeed = 5,
     wheelTarget,
     traveller,
+    mapDrag,
+    noneAction,
     smoothTime = 0.12,
     draggingSmoothTime = 0.065,
     restThreshold = 0.01,
@@ -189,6 +196,41 @@ export function bindNavigation<A>(
   // permanently panning on left-drag with no way back.
   let restore: A | null = null
 
+  // On the map a pan takes hold of the ground itself. camera-controls still
+  // sees the press (the render governor lives off its events), with an action
+  // that moves nothing.
+  let pressed: 'left' | 'middle' | 'right' | null = null
+  let muted: A | null = null
+  const endDrag = (): void => {
+    if (pressed && muted !== null) controls.mouseButtons[pressed] = muted
+    pressed = null
+    muted = null
+    mapDrag?.release()
+  }
+  const startDrag = (event: Event): void => {
+    const e = event as PointerEvent
+    endDrag()
+    if (!mapDrag || controls.enabled === false || e.button === undefined) return
+    const button = e.pointerType === 'touch' ? 'left' : (['left', 'middle', 'right'] as const)[e.button]
+    if (!button) return
+    const action = controls.mouseButtons[button]
+    // Walking, the left button looks around and is not ours.
+    if (action === noneAction) return
+    pressed = button
+    const pans = action === truckAction && e.pointerType !== 'touch'
+    if (mapDrag.press(pans ? 'pan' : 'orbit', e.clientX, e.clientY) && noneAction !== undefined) {
+      muted = action
+      controls.mouseButtons[button] = noneAction
+    }
+  }
+  const onDragMove = (event: Event): void => {
+    if (!pressed) return
+    const e = event as PointerEvent
+    // A release over another window is never seen.
+    if (e.buttons === 0) endDrag()
+    else mapDrag?.move(e.clientX, e.clientY)
+  }
+
   const engage = (): void => {
     if (restore !== null) return
     restore = controls.mouseButtons.left
@@ -197,6 +239,7 @@ export function bindNavigation<A>(
 
   const release = (): void => {
     if (restore === null) return
+    if (pressed === 'left') endDrag()
     controls.mouseButtons.left = restore
     restore = null
   }
@@ -209,7 +252,7 @@ export function bindNavigation<A>(
 
   // A window that loses focus mid-drag never sees the keyup — alt-tab away
   // while panning and the left button would stay stuck on pan forever.
-  const onBlur = (): void => { release() }
+  const onBlur = (): void => { release(); endDrag() }
 
   // camera-controls uses a multiplicative dolly. That is ideal across scans of
   // wildly different scale, but a low constant speed makes backing out from a
@@ -271,7 +314,8 @@ export function bindNavigation<A>(
 
   // A pinch gesture does not emit wheel events on every platform. Do not let a
   // previous accelerated wheel-out speed leak into the next touch gesture.
-  const onPointerDown = (): void => {
+  const onPointerDown = (event: Event): void => {
+    startDrag(event)
     controls.dollySpeed = dollySpeed
     // A pinch may dolly in; leave the inward behaviour armed for it.
     controls.infinityDolly = true
@@ -396,6 +440,10 @@ export function bindNavigation<A>(
   keyTarget.addEventListener('keydown', onKey)
   keyTarget.addEventListener('keyup', onKey)
   keyTarget.addEventListener('blur', onBlur)
+  // Capture: the pivot is seated before camera-controls turns around it.
+  keyTarget.addEventListener('pointermove', onDragMove, true)
+  keyTarget.addEventListener('pointerup', endDrag, true)
+  keyTarget.addEventListener('pointercancel', endDrag, true)
   keyTarget.addEventListener('pointerdown', onRightDown)
   keyTarget.addEventListener('pointermove', onRightMove)
   keyTarget.addEventListener('pointerup', onRightUp)
@@ -409,6 +457,10 @@ export function bindNavigation<A>(
     keyTarget.removeEventListener('keydown', onKey)
     keyTarget.removeEventListener('keyup', onKey)
     keyTarget.removeEventListener('blur', onBlur)
+    keyTarget.removeEventListener('pointermove', onDragMove, true)
+    keyTarget.removeEventListener('pointerup', endDrag, true)
+    keyTarget.removeEventListener('pointercancel', endDrag, true)
+    endDrag()
     keyTarget.removeEventListener('pointerdown', onRightDown)
     keyTarget.removeEventListener('pointermove', onRightMove)
     keyTarget.removeEventListener('pointerup', onRightUp)
