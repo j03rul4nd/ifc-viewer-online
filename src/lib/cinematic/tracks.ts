@@ -15,6 +15,8 @@ export interface Fadeable {
   setGrow?(value: number): void
   /** Put the layer back as it was before the cinematic. */
   restore?(): void
+  /** Optional: resolves once lazy assets (photo thumbnails…) are in; recorders wait on it before frame 0. */
+  ready?(): Promise<void>
 }
 
 /** Roles templates animate. Other tasks register into these. */

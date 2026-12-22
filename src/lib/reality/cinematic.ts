@@ -52,6 +52,9 @@ export function frustumsFadeable(layer: RealityLayer): Fadeable {
     const subset = n > cap ? (cap === fs.maxTextured ? fs.defaultTexturedIndices() : fs.evenIndices(cap)) : null
     fs.setDisplay(subset, 1)
     fs.setDisplay(subset, clipFrustumScale(fs.size, fs.displayedSpacing()))
+    // Every drawn frustum carries its photo: the clip subset (≤ 36) is not the
+    // import's (up to 48), so re-texture to exactly what is drawn.
+    if (fs.hasImages) void fs.setTextured(subset ?? fs.evenIndices(n))
     fs.setColor(CLIP_FRUSTUM_COLOR)
     fs.setLineWidth(CLIP_FRUSTUM_LINE_PX)
     layer.trajectory?.setWidth(CLIP_TRAJECTORY_PX)
@@ -74,6 +77,10 @@ export function frustumsFadeable(layer: RealityLayer): Fadeable {
       fs.setRevealCount(Math.max(1, Math.ceil(reveal * n)))
       applyPath()
     },
+    ready() {
+      ensure()
+      return fs.whenTexturesReady()
+    },
     restore() {
       if (!touched) return
       touched = false
@@ -83,6 +90,7 @@ export function frustumsFadeable(layer: RealityLayer): Fadeable {
         saved = null
       }
       fs.setDisplay(null, 1)
+      if (fs.hasImages) void fs.setTextured(fs.defaultTexturedIndices())
       fs.setOpacity(1)
       fs.setRevealCount(n)
       opacity = 1; reveal = 1

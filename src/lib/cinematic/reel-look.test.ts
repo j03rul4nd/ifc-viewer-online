@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest'
 import { applyCinematicLook, CINEMATIC_IFC_LOOK, CINEMATIC_LIGHTING, BLACK_BACKGROUND } from './look'
 import { buildTemplate, ifcEndBounds, closingBounds } from './templates'
-import { clipCloudDisplay, CLIP_MIN_POINT_PX } from './cloud-look'
+import { clipCloudDisplay, clipCloudStyle, styleOf, CLIP_MIN_POINT_PX } from './cloud-look'
 import { sequencePosesAt, sequenceDuration } from './sequence'
 import { valueAt } from './tracks'
 import type { Bounds } from './path'
 import type { BackgroundSettings } from '../scene/background'
-import type { PointCloudDisplay } from '../pointcloud/pc-types'
+import { DEFAULT_DISPLAY, type PointCloudDisplay } from '../pointcloud/pc-types'
 
 const SCAN: Bounds = { center: { x: 0, y: 10, z: 0 }, size: { x: 300, y: 40, z: 300 } }
 const IFC: Bounds = { center: { x: 60, y: 5, z: 0 }, size: { x: 12, y: 10, z: 10 } }
@@ -102,5 +102,19 @@ describe('LiDAR in a clip', () => {
     expect(c.density).toBe(1)
     expect(c.colorMode).toBe('rgb')
     expect(clipCloudDisplay({ ...d, attenuate: true, pointSize: 2 }).pointSize).toBeCloseTo(3)
+  })
+})
+
+describe('a scan with RGB records in colour', () => {
+  const topicGrey = { ...DEFAULT_DISPLAY, colorMode: 'flat' as const, flatColor: 0x8a8f98 }
+  const attrs = (color: boolean) => ({ color, intensity: true, classification: false, confidence: false })
+  it('a per-scan topic/identity flat colour gives way to RGB in the clip', () => {
+    const st = clipCloudStyle(topicGrey, attrs(true))
+    expect(st.colorMode).toBe('rgb')
+    expect(st.pointSize).toBeGreaterThanOrEqual(3)
+  })
+  it('a scan without RGB keeps its mode; styleOf restores what it drew with', () => {
+    expect(clipCloudStyle(topicGrey, attrs(false)).colorMode).toBe('flat')
+    expect(styleOf(topicGrey)).toEqual({ colorMode: 'flat', flatColor: 0x8a8f98, pointSize: topicGrey.pointSize, opacity: 1 })
   })
 })

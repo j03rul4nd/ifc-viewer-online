@@ -20,7 +20,8 @@ import { splatWorldBox } from '../lib/reality/splat-align'
 import { boxToBounds, boxesOverlap, captureFocusPose, realitySubjectBox } from '../lib/reality/cinematic'
 import { getSplatLayer, listSplatLayers } from '../lib/splat/splat-registry'
 import { usePointCloudStore } from '../stores/pointCloudStore'
-import { clipCloudDisplay } from '../lib/cinematic/cloud-look'
+import { clipCloudDisplay, clipCloudStyle, styleOf } from '../lib/cinematic/cloud-look'
+import type { CloudStyle } from '../lib/pointcloud/pc-types'
 import { useCinematicStore, type CinematicSubject } from '../stores/cinematicStore'
 import type { Fadeable } from '../lib/cinematic'
 import {
@@ -143,12 +144,25 @@ function lidarFadeables(v: ViewerAPI): Fadeable[] {
   if (!pc) return []
   const clouds = usePointCloudStore.getState().clouds.filter((c) => c.visible)
   let saved: ReturnType<typeof pc.getCloudDisplay> = null
+  const savedStyles = new Map<string, CloudStyle>()
   let dressed = false
   const dress = () => {
     if (dressed || !clouds.length) return
     dressed = true
     saved = pc.getCloudDisplay(clouds[0].id)
     if (saved) pc.setDisplay(clipCloudDisplay(saved))
+    // Per-scan styles win over the scene display: restyle each scan too, so
+    // one with RGB records in true colour (not its topic / identity grey).
+    for (const c of clouds) {
+      const eff = pc.getCloudDisplay(c.id)
+      if (!eff) continue
+      savedStyles.set(c.id, styleOf(eff))
+      pc.setCloudStyle(c.id, clipCloudStyle(eff, c.attributes))
+    }
+  }
+  const undress = () => {
+    for (const [id, st] of savedStyles) pc.setCloudStyle(id, st)
+    savedStyles.clear()
   }
   return clouds.map((c, i) => {
     let shown = true
@@ -156,7 +170,7 @@ function lidarFadeables(v: ViewerAPI): Fadeable[] {
       setOpacity(o: number) { dress(); const want = o > 0.5; if (want !== shown) { shown = want; pc.setVisible(c.id, want) } },
       restore() {
         if (!shown) { shown = true; pc.setVisible(c.id, true) }
-        if (i === 0 && dressed) { dressed = false; if (saved) pc.setDisplay(saved); saved = null }
+        if (i === 0 && dressed) { dressed = false; if (saved) pc.setDisplay(saved); saved = null; undress() }
       },
     }
   })

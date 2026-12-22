@@ -36,13 +36,23 @@ export function frustumCorners(cam: Pick<CameraIntrinsics, 'width' | 'height' | 
   return [at(0, 0), at(c.width, 0), at(c.width, c.height), at(0, c.height)]
 }
 
+function disposeTexture(tex: THREE.Texture): void {
+  const img = tex.image as ImageBitmap | undefined
+  tex.dispose()
+  if (img && typeof img.close === 'function') img.close()
+}
+
 export class FrustumSet {
   readonly object = new THREE.Group()
   private readonly lines: LineSegments2
   private readonly lineGeom: LineSegmentsGeometry
   private readonly lineMat: LineMaterial
   private readonly planes = new Map<number, THREE.Mesh>()
-  private readonly loading = new Set<number>()
+  private readonly loading = new Map<number, Promise<void>>()
+  /** Indices that should carry a photo now (the latest setTextured call). */
+  private wanted = new Set<number>()
+  private imageOf: ((name: string) => Blob | undefined) | null = null
+  private onLoaded: (() => void) | undefined
   private revealed: number
   private fade = 1
   /** Pose indices drawn (capture order); all by default, a subset in a clip. */
@@ -191,27 +201,48 @@ export class FrustumSet {
    * Put photos on the far plane of these frustums (and drop the others), capped
    * at `maxTextured`. `imageOf` returns the photo for a pose name, if any.
    */
-  async setTextured(indices: readonly number[], imageOf: (name: string) => Blob | undefined, onLoaded?: () => void): Promise<void> {
+  async setTextured(indices: readonly number[], imageOf?: (name: string) => Blob | undefined, onLoaded?: () => void): Promise<void> {
+    if (imageOf) this.imageOf = imageOf
+    if (onLoaded) this.onLoaded = onLoaded
     const want = new Set(indices.slice(0, this.opts.maxTextured))
+    this.wanted = want
     for (const [i, m] of this.planes) if (!want.has(i)) { this.disposePlane(m); this.planes.delete(i) }
-    await Promise.all([...want].map(async (i) => {
-      if (this.planes.has(i) || this.loading.has(i)) return
+    const get = this.imageOf
+    if (!get) return
+    await Promise.all([...want].map((i) => {
+      if (this.planes.has(i)) return undefined
+      const inflight = this.loading.get(i)
+      if (inflight) return inflight
       const pose = this.poses[i]
-      const blob = pose && imageOf(pose.name)
-      if (!blob) return
-      this.loading.add(i)
-      try {
-        const tex = await this.decode(blob)
-        if (!tex) return
-        if (this.disposed || !want.has(i)) { tex.dispose(); return }
-        const mesh = this.buildPlane(pose, tex)
-        mesh.visible = i < this.revealed && this.display.includes(i)
-        mesh.scale.setScalar(this.scale)
-        this.planes.set(i, mesh)
-        this.object.add(mesh)
-        onLoaded?.()
-      } finally { this.loading.delete(i) }
+      const blob = pose && get(pose.name)
+      if (!blob) return undefined
+      const job = (async () => {
+        try {
+          const tex = await this.decode(blob)
+          if (!tex) return
+          if (this.disposed || !this.wanted.has(i) || this.planes.has(i)) { disposeTexture(tex); return }
+          const mesh = this.buildPlane(pose, tex)
+          mesh.visible = i < this.revealed && this.display.includes(i)
+          mesh.scale.setScalar(this.scale)
+          this.planes.set(i, mesh)
+          this.object.add(mesh)
+          this.onLoaded?.()
+        } finally { this.loading.delete(i) }
+      })()
+      this.loading.set(i, job)
+      return job
     }))
+  }
+
+  /** Can this set put photos on frustums (images were given)? */
+  get hasImages(): boolean { return this.imageOf !== null }
+
+  /** Indices carrying a photo now (tests / clips). */
+  get texturedIndices(): number[] { return [...this.planes.keys()].sort((a, b) => a - b) }
+
+  /** Resolves once every thumbnail still decoding has landed (a recorder waits on this). */
+  async whenTexturesReady(): Promise<void> {
+    while (this.loading.size) await Promise.all([...this.loading.values()])
   }
 
   private async decode(blob: Blob): Promise<THREE.Texture | null> {

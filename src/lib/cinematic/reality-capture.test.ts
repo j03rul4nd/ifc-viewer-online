@@ -89,6 +89,29 @@ describe('reality layers on the timeline', () => {
     f.restore!()
     expect(segs()).toBe(200 * 8)
   })
+  it('every drawn clip frustum carries its photo (48 thumbs at import, 36 in a clip), and ready() waits for them', async () => {
+    const g = globalThis as { createImageBitmap?: unknown }
+    const prev = g.createImageBitmap
+    g.createImageBitmap = async () => ({ width: 64, height: 48, close() {} })
+    try {
+      const c = capture(200)
+      const images = new Map(c.poses.map((p) => [p.name, new Blob(['x'])]))
+      const layer = new RealityLayer(c, { levelToCameras: false, maxTextured: 48, images })
+      await layer.frustums.whenTexturesReady()
+      expect(layer.frustums.texturedIndices).toEqual(layer.frustums.defaultTexturedIndices())
+      const f = frustumsFadeable(layer)
+      await f.ready!()
+      f.setRevealProgress!(1)
+      const drawn = layer.frustums.displayed
+      expect(drawn.length).toBe(36)
+      expect(layer.frustums.texturedIndices).toEqual(drawn)
+      const photos = layer.frustums.object.children.filter((o) => o.name === 'reality-frustum-photo' && o.visible)
+      expect(photos.length).toBe(36)
+      f.restore!()
+      await layer.frustums.whenTexturesReady()
+      expect(layer.frustums.texturedIndices).toEqual(layer.frustums.defaultTexturedIndices())
+    } finally { g.createImageBitmap = prev }
+  })
   it('clip frustums follow the drawn spacing (no band), within limits', () => {
     expect(clipFrustumScale(1, 0.5)).toBe(0.5)
     expect(clipFrustumScale(1, 3)).toBeCloseTo(1.35)
