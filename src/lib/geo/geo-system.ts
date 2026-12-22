@@ -4550,7 +4550,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function retuneDepthRange(): void {
     const distance = ctx.controls.getPosition(scratchCam)
       .distanceTo(ctx.controls.getTarget(scratchTarget))
-    const next = depthRangeFor(distance, MAP_FAR_M)
+    const eye = ctx.getActiveCamera().position
+    const ground = subsurfaceMode === 'surface' ? api.groundAtWorld(eye.x, eye.z) : null
+    const above = ground !== null && eye.y > ground ? eye.y - ground : Infinity
+    const next = depthRangeFor(distance, MAP_FAR_M, above)
     if (!depthRangeChanged(depthRange, next)) return
     depthRange = next
     applyCameraPlanes(next.nearM, next.farM)

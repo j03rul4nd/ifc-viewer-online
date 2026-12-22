@@ -86,6 +86,13 @@ describe('depthRangeFor', () => {
   })
 })
 
+describe('low over the ground', () => {
+  it('does not cut away the slope at the camera\'s feet', () => {
+    expect(depthRangeFor(300, FAR, 1.6).nearM).toBeLessThan(1.6)
+    expect(depthRangeFor(300, FAR, 200).nearM).toBe(depthRangeFor(300, FAR).nearM)
+  })
+})
+
 describe('depthResolutionM', () => {
   it('degrades with the square of distance, which is why near has to move', () => {
     const a = depthResolutionM(1, 100)
