@@ -2422,5 +2422,11 @@
   "Your webhook URL": "Your webhook URL",
   "Your webhooks": "Your webhooks",
   "Your workspace": "Your workspace",
-  "Your workspace plan does not include this yet.": "Your workspace plan does not include this yet."
+  "Your workspace plan does not include this yet.": "Your workspace plan does not include this yet.",
+  "Typography": "Typography",
+  "Palette": "Palette",
+  "Precise": "Precise",
+  "Editorial": "Editorial",
+  "Technical": "Technical",
+  "Use the palette colour": "Use the palette colour"
 }

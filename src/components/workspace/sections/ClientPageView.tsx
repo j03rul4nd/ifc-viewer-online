@@ -10,7 +10,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AlertTriangle, ArrowUpRight, Check, CheckCircle2, XCircle } from 'lucide-react'
 import { useTx, wsLocale, type Tx } from '../i18n'
-import { STATUS_COLORS, brandVars, changeFeed, patternUrl, storyOrder, type BlockId, type ChangeItem, type ClientPage, type ProjectStatus } from '../../../lib/client-pages/config'
+import { STATUS_COLORS, brandVars, typeCss, changeFeed, patternUrl, storyOrder, type BlockId, type ChangeItem, type ClientPage, type ProjectStatus } from '../../../lib/client-pages/config'
 import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
 import type { WorkspaceData } from '../sample-data'
 import { ViewThumb } from '../studio/ViewThumb'
@@ -59,10 +59,10 @@ function Text({ as: As = 'p', field, value, placeholder, onEdit, className, styl
 
 function Mark({ page, owner, size = 36 }: { page: ClientPage; owner?: string; size?: number }) {
   return page.logo ? <img src={page.logo} alt={owner || page.name} style={{ height: size, maxWidth: size * 5 }} className="object-contain object-left" />
-    : <span className="font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]" style={{ fontSize: size * 0.5 }}>{owner || page.name}</span>
+    : <span className="font-semibold [overflow-wrap:anywhere]" style={{ fontSize: size * 0.5 }}>{owner || page.name}</span>
 }
 
-const H = ({ children }: { children: ReactNode }) => <h2 className="text-[20px] leading-[1.2] font-semibold tracking-[-0.01em]">{children}</h2>
+const H = ({ children }: { children: ReactNode }) => <h2 className="text-[length:var(--cp-fs-2)] leading-[1.2] font-semibold">{children}</h2>
 
 const STATUS_ICON = { 'on-track': CheckCircle2, 'at-risk': AlertTriangle, 'off-track': XCircle } as const
 export const statusLabel = (tx: Tx, s: ProjectStatus): string => ({ 'on-track': tx('On track'), 'at-risk': tx('At risk'), 'off-track': tx('Off track'), none: tx('No status') })[s]
@@ -71,7 +71,7 @@ export const statusLabel = (tx: Tx, s: ProjectStatus): string => ({ 'on-track': 
 export function StatusChip({ status, surface, tx, big = false }: { status: ProjectStatus; surface: ClientPage['surface']; tx: Tx; big?: boolean }) {
   if (status === 'none') return null
   const c = STATUS_COLORS[status][surface], Icon = STATUS_ICON[status]
-  return <span data-testid="cp-status" data-status={status} className={`inline-flex items-center gap-1.5 rounded-[6px] font-semibold ${big ? 'h-8 px-3 text-[16px]' : 'h-6 px-2 text-[13px]'}`} style={{ color: c.fg, background: c.bg }}><Icon aria-hidden size={big ? 17 : 14} strokeWidth={2.25} />{statusLabel(tx, status)}</span>
+  return <span data-testid="cp-status" data-status={status} className={`inline-flex items-center gap-1.5 rounded-[6px] font-semibold ${big ? 'h-8 px-3 text-[length:var(--cp-fs-1)]' : 'h-6 px-2 text-[length:var(--cp-fs-small)]'}`} style={{ color: c.fg, background: c.bg }}><Icon aria-hidden size={big ? 17 : 14} strokeWidth={2.25} />{statusLabel(tx, status)}</span>
 }
 
 /** Quality out of 100 as a plain bar: the track in the border colour, the value in the accent. */
@@ -85,20 +85,20 @@ function changeText(tx: Tx, c: ChangeItem): string {
   if (c.kind === 'score') return tx('{{project}} {{version}}: quality {{delta}} points', { project: c.project, version: c.version, delta: c.value > 0 ? `+${c.value}` : `${c.value}` })
   return tx('{{project}} {{version}}: {{n}} points solved', { project: c.project, version: c.version, n: c.value })
 }
-const None = ({ children }: { children: ReactNode }) => <p className="mt-2 text-[14px]" style={{ color: 'var(--cp-dim)' }}>{children}</p>
+const None = ({ children }: { children: ReactNode }) => <p className="mt-2 text-[length:var(--cp-fs-1)]" style={{ color: 'var(--cp-dim)' }}>{children}</p>
 
 interface Row { id: string; name: string; meta: string; rev?: string; date?: string; action?: string }
 
 /** The list of what is handed over, ruled like a document register. */
 function Register({ rows, narrow, head }: { rows: Row[]; narrow: boolean; head?: [string, string, string] }) {
   return (
-    <ul className="mt-2 text-[14px]">
-      {head && !narrow && <li className="grid grid-cols-[minmax(0,1fr)_120px_110px_90px] gap-4 pb-1.5 text-[12.5px]" style={{ color: 'var(--cp-dim)' }}><span>{head[0]}</span><span>{head[1]}</span><span>{head[2]}</span><span /></li>}
+    <ul className="mt-2 text-[length:var(--cp-fs-1)]">
+      {head && !narrow && <li className="grid grid-cols-[minmax(0,1fr)_120px_110px_90px] gap-4 pb-1.5 text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}><span>{head[0]}</span><span>{head[1]}</span><span>{head[2]}</span><span /></li>}
       {rows.map((r) => (
         <li key={r.id} className={`border-t border-[var(--cp-border)] py-3 ${narrow ? '' : 'grid grid-cols-[minmax(0,1fr)_120px_110px_90px] gap-4 items-baseline'}`}>
-          <span className="min-w-0 block"><span className="block font-medium [overflow-wrap:anywhere]">{r.name}</span><span className="block text-[13px]" style={{ color: 'var(--cp-dim)' }}>{r.meta}</span></span>
-          <span className={`tabular-nums [overflow-wrap:anywhere] ${narrow ? 'mr-3 text-[13px]' : ''}`}>{r.rev}</span>
-          <span className={`tabular-nums whitespace-nowrap ${narrow ? 'text-[13px]' : ''}`} style={{ color: 'var(--cp-dim)' }}>{r.date}</span>
+          <span className="min-w-0 block"><span className="block font-medium [overflow-wrap:anywhere]">{r.name}</span><span className="block text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{r.meta}</span></span>
+          <span className={`tabular-nums [overflow-wrap:anywhere] ${narrow ? 'mr-3 text-[length:var(--cp-fs-small)]' : ''}`}>{r.rev}</span>
+          <span className={`tabular-nums whitespace-nowrap ${narrow ? 'text-[length:var(--cp-fs-small)]' : ''}`} style={{ color: 'var(--cp-dim)' }}>{r.date}</span>
           {r.action ? <span className={`inline-flex items-center gap-1 font-medium whitespace-nowrap ${narrow ? 'float-right' : 'justify-self-end'}`} style={{ color: 'var(--cp-link)' }}>{r.action}<ArrowUpRight aria-hidden size={15} /></span> : <span />}
         </li>
       ))}
@@ -121,8 +121,8 @@ function Milestones({ page, narrow, tx }: { page: ClientPage; narrow: boolean; t
           <li key={i} className={narrow ? 'relative pl-7 pb-5 last:pb-0' : 'relative pt-7 pr-4'} aria-current={here ? 'step' : undefined}>
             <span aria-hidden className={`absolute ${narrow ? 'left-[7px] top-2 bottom-[-8px] w-[2px]' : 'left-2 right-[-8px] top-[7px] h-[2px]'}`} style={{ background: i === list.length - 1 ? 'transparent' : m.done ? 'var(--cp-text)' : 'var(--cp-border-strong)' }} />
             <span aria-hidden className={`absolute left-0 ${narrow ? 'top-[3px]' : 'top-0'} w-4 h-4 rounded-full border-2 grid place-items-center`} style={{ borderColor: here ? 'var(--cp-mark)' : m.done ? 'var(--cp-text)' : 'var(--cp-border-strong)', background: here ? 'var(--cp-mark)' : m.done ? 'var(--cp-text)' : 'var(--cp-bg)' }}>{m.done && <Check size={10} strokeWidth={3.5} color="var(--cp-bg)" />}</span>
-            <p className={`text-[14.5px] leading-snug [overflow-wrap:anywhere] ${here ? 'font-semibold' : 'font-medium'}`}>{m.name}</p>
-            <p className="mt-0.5 text-[13px] tabular-nums" style={{ color: 'var(--cp-dim)' }}>{m.date ? fmtDate(m.date) : ''}{here && ` · ${late ? tx('running late') : tx('now')}`}</p>
+            <p className={`text-[length:var(--cp-fs-1)] leading-snug [overflow-wrap:anywhere] ${here ? 'font-semibold' : 'font-medium'}`}>{m.name}</p>
+            <p className="mt-0.5 text-[length:var(--cp-fs-small)] tabular-nums" style={{ color: 'var(--cp-dim)' }}>{m.date ? fmtDate(m.date) : ''}{here && ` · ${late ? tx('running late') : tx('now')}`}</p>
           </li>
         )
       })}
@@ -131,15 +131,15 @@ function Milestones({ page, narrow, tx }: { page: ClientPage; narrow: boolean; t
 }
 
 function Scene({ scene, onOpen, tx, className = '', strip = true, button = true }: { scene: FileScene | undefined; onOpen?: (id: string) => void; tx: Tx; className?: string; strip?: boolean; button?: boolean }) {
-  if (!scene) return <div className={`grid place-items-center aspect-[16/9] border border-dashed border-[var(--cp-border-strong)] px-6 text-center text-[14px] ${className}`} style={{ color: 'var(--cp-dim)' }}>{tx('Choose a scene with saved views to show the model here.')}</div>
+  if (!scene) return <div className={`grid place-items-center aspect-[16/9] border border-dashed border-[var(--cp-border-strong)] px-6 text-center text-[length:var(--cp-fs-1)] ${className}`} style={{ color: 'var(--cp-dim)' }}>{tx('Choose a scene with saved views to show the model here.')}</div>
   const views = scene.views ?? []
   return (
     <figure className={className}>
       <div className="relative overflow-hidden rounded-[6px] ring-1 ring-[var(--cp-border)]">
         <ViewThumb view={views[0]} />
-        {button && <button type="button" onClick={() => onOpen?.(scene.id)} className="absolute left-4 bottom-4 h-[44px] px-4 rounded-[8px] text-[14px] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
+        {button && <button type="button" onClick={() => onOpen?.(scene.id)} className="absolute left-4 bottom-4 h-[44px] px-4 rounded-[8px] text-[length:var(--cp-fs-1)] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
       </div>
-      {strip && views.length > 1 && <div className="mt-2 grid grid-cols-4 gap-2">{views.slice(1, 5).map((v) => <span key={v.id} className="min-w-0"><ViewThumb view={v} className="rounded-[4px] ring-1 ring-[var(--cp-border)]" /><span className="block mt-1 truncate text-[12.5px]" style={{ color: 'var(--cp-dim)' }}>{v.name}</span></span>)}</div>}
+      {strip && views.length > 1 && <div className="mt-2 grid grid-cols-4 gap-2">{views.slice(1, 5).map((v) => <span key={v.id} className="min-w-0"><ViewThumb view={v} className="rounded-[4px] ring-1 ring-[var(--cp-border)]" /><span className="block mt-1 truncate text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{v.name}</span></span>)}</div>}
     </figure>
   )
 }
@@ -152,6 +152,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
   const scene = pageScene(page, scenes)
   const last = (p: WorkspaceData['projects'][number]) => p.versions[p.versions.length - 1]
   const vars = brandVars(page)
+  const css = typeCss(page.type)
   const style = {
     ...vars,
     // The accent marks one thing per page, in the readable step of the brand.
@@ -179,25 +180,25 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
       case 'verdict': return page.status === 'none' && !page.statusNote ? <None>{tx('Set where the project stands in the page settings.')}</None> : (
         <div className="mt-3">
           <StatusChip status={page.status} surface={page.surface} tx={tx} big />
-          {page.statusNote && <p className="mt-3 max-w-[62ch] text-[16px] leading-[1.5] [overflow-wrap:anywhere]">{page.statusNote}</p>}
-          <p className="mt-2 text-[13px] tabular-nums" style={{ color: 'var(--cp-dim)' }}>{tx('Updated {{date}}', { date: fmtDate(page.statusAt || page.updatedAt) })}</p>
+          {page.statusNote && <p className="mt-3 max-w-[62ch] text-[length:var(--cp-fs-1)] leading-[1.5] [overflow-wrap:anywhere]">{page.statusNote}</p>}
+          <p className="mt-2 text-[length:var(--cp-fs-small)] tabular-nums" style={{ color: 'var(--cp-dim)' }}>{tx('Updated {{date}}', { date: fmtDate(page.statusAt || page.updatedAt) })}</p>
         </div>)
       case 'changes': return changes.length ? (
-        <ul className="mt-2">{changes.map((c, i) => <li key={i} className="flex items-baseline gap-4 border-t border-[var(--cp-border)] py-3 text-[14.5px]"><span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{changeText(tx, c)}</span><span className="shrink-0 whitespace-nowrap tabular-nums text-[13px]" style={{ color: 'var(--cp-dim)' }}>{fmtDate(c.date)}</span></li>)}</ul>
+        <ul className="mt-2">{changes.map((c, i) => <li key={i} className="flex items-baseline gap-4 border-t border-[var(--cp-border)] py-3 text-[length:var(--cp-fs-1)]"><span className="flex-1 min-w-0 [overflow-wrap:anywhere]">{changeText(tx, c)}</span><span className="shrink-0 whitespace-nowrap tabular-nums text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{fmtDate(c.date)}</span></li>)}</ul>
       ) : <None>{tx('Nothing new since the last version.')}</None>
       case 'asks': return page.asks.length ? (
-        <ol className="mt-2">{page.asks.map((a, i) => <li key={i} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-[var(--cp-border)] py-3 text-[14.5px]"><span className="flex-1 min-w-[12ch] [overflow-wrap:anywhere]">{a.text}</span>{a.due && <span className="shrink-0 whitespace-nowrap tabular-nums font-medium">{tx('by {{date}}', { date: fmtDate(a.due) })}</span>}{page.contactEmail && <a href={`mailto:${page.contactEmail}?subject=${encodeURIComponent(a.text)}`} className="shrink-0 font-medium underline underline-offset-2" style={{ color: 'var(--cp-link)' }}>{tx('Reply')}</a>}</li>)}</ol>
+        <ol className="mt-2">{page.asks.map((a, i) => <li key={i} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-[var(--cp-border)] py-3 text-[length:var(--cp-fs-1)]"><span className="flex-1 min-w-[12ch] [overflow-wrap:anywhere]">{a.text}</span>{a.due && <span className="shrink-0 whitespace-nowrap tabular-nums font-medium">{tx('by {{date}}', { date: fmtDate(a.due) })}</span>}{page.contactEmail && <a href={`mailto:${page.contactEmail}?subject=${encodeURIComponent(a.text)}`} className="shrink-0 font-medium underline underline-offset-2" style={{ color: 'var(--cp-link)' }}>{tx('Reply')}</a>}</li>)}</ol>
       ) : <None>{tx('Nothing for now. We will write it here when there is.')}</None>
       case 'delivery': return projects.length ? (
         <ul className="mt-2">{projects.map((p) => { const v = last(p); if (!v) return null; return (
-          <li key={p.id} className="border-t border-[var(--cp-border)] py-3 text-[14.5px]">
+          <li key={p.id} className="border-t border-[var(--cp-border)] py-3 text-[length:var(--cp-fs-1)]">
             <p className="font-medium [overflow-wrap:anywhere]">{p.name}</p>
             <p className="mt-0.5" style={{ color: 'var(--cp-dim)' }}>{v.issues === 0 ? tx('{{version}} has no open points.', { version: v.label }) : tx('{{version}}: {{fixed}} points solved, {{open}} still open.', { version: v.label, fixed: v.fixedIssues, open: v.issues })} {tx('Quality {{score}} of 100.', { score: v.score })}{(() => { const prev = p.versions[p.versions.length - 2]; const d = prev ? v.score - prev.score : 0; return d ? ` ${tx('{{delta}} on {{version}}.', { delta: d > 0 ? `+${d}` : `${d}`, version: prev!.label })}` : '' })()}</p>
             <Bar value={v.score} label={tx('Quality {{score}} of 100.', { score: v.score })} />
           </li>) })}</ul>
       ) : <None>{tx('Nothing to show yet.')}</None>
       case 'contact': return (
-        <p className="mt-2 text-[14.5px]">{page.contactName || tx('Your project team')}<br />{page.contactEmail
+        <p className="mt-2 text-[length:var(--cp-fs-1)]">{page.contactName || tx('Your project team')}<br />{page.contactEmail
           ? <a href={`mailto:${page.contactEmail}`} className="underline underline-offset-2 [overflow-wrap:anywhere]" style={{ color: 'var(--cp-link)' }}>{page.contactEmail}</a>
           : <span style={{ color: 'var(--cp-dim)' }}>{onEdit ? tx('Add a contact email in the page settings.') : ''}</span>}</p>
       )
@@ -206,10 +207,10 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
   const block = (b: BlockId, className = '') => (!onEdit && ((b === 'asks' && !page.asks.length) || (b === 'verdict' && page.status === 'none' && !page.statusNote))) ? null : <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
   const newest = projects.map(last).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date))[0]
   const project = projects.length === 1 ? projects[0] : undefined
-  const heading = (cls: string, ph: string) => <Text as="h1" field="welcomeTitle" value={page.welcomeTitle} placeholder={ph} onEdit={onEdit} className={`font-semibold tracking-[-0.025em] text-balance [overflow-wrap:anywhere] ${cls}`} />
-  const welcome = (cls = '') => <Text field="welcome" value={page.welcome} placeholder={tx('Write a couple of lines to your client')} onEdit={onEdit} className={`max-w-[62ch] leading-relaxed whitespace-pre-line ${cls}`} />
-  const foot = <footer className={`flex flex-wrap gap-x-6 gap-y-1 text-[13px] ${narrow ? 'px-5 py-6' : 'px-12 py-8'}`} style={{ color: 'var(--cp-dim)' }}><span className="flex-1">{tx('Updated {{date}}', { date: fmtDate(page.updatedAt) })}</span><span>{tx('Quality checks by IFC Viewer Online')}</span></footer>
-  const root = (children: ReactNode) => <div style={style} className="min-h-full w-full flex flex-col" data-testid="client-page" data-template={page.template} lang={wsLocale()}>{children}</div>
+  const heading = (cls: string, ph: string) => <Text as="h1" field="welcomeTitle" value={page.welcomeTitle} placeholder={ph} onEdit={onEdit} className={`font-semibold text-balance [overflow-wrap:anywhere] ${cls}`} />
+  const welcome = (cls = '') => <Text field="welcome" value={page.welcome} placeholder={tx('Write a couple of lines to your client')} onEdit={onEdit} className={`max-w-[62ch] leading-[1.5] whitespace-pre-line ${cls}`} />
+  const foot = <footer className={`flex flex-wrap gap-x-6 gap-y-1 text-[length:var(--cp-fs-small)] ${narrow ? 'px-5 py-6' : 'px-12 py-8'}`} style={{ color: 'var(--cp-dim)' }}><span className="flex-1">{tx('Updated {{date}}', { date: fmtDate(page.updatedAt) })}</span><span>{tx('Quality checks by IFC Viewer Online')}</span></footer>
+  const root = (children: ReactNode) => <div style={style} className="cp-root min-h-full w-full flex flex-col" data-testid="client-page" data-template={page.template} data-type={page.type} data-palette={page.palette} lang={wsLocale()}><style>{css}</style>{children}</div>
   const pattern = { backgroundImage: patternUrl(page.pattern, vars['--cp-text']) }
 
   switch (page.template) {
@@ -218,14 +219,14 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
       <div className={`flex-1 ${narrow ? '' : 'grid grid-cols-[320px_minmax(0,1fr)]'}`}>
         <aside className={narrow ? 'px-5 pt-6 pb-6' : 'px-12 py-12 border-r border-[var(--cp-border)]'} style={{ ...pattern, backgroundColor: 'var(--cp-card)' }}>
           <Mark page={page} owner={owner} />
-          <dl className={`text-[14px] ${narrow ? 'mt-5 grid grid-cols-2 gap-4' : 'mt-14 space-y-5'}`}>
-            {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label], [tx('Delivered'), newest && fmtDate(newest.date, 'long')]] as const).map(([k, v]) => v && <div key={k} className="min-w-0"><dt style={{ color: 'var(--cp-dim)' }} className="text-[13px]">{k}</dt><dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+          <dl className={`text-[length:var(--cp-fs-1)] ${narrow ? 'mt-5 grid grid-cols-2 gap-4' : 'mt-14 space-y-5'}`}>
+            {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label], [tx('Delivered'), newest && fmtDate(newest.date, 'long')]] as const).map(([k, v]) => v && <div key={k} className="min-w-0"><dt style={{ color: 'var(--cp-dim)' }} className="text-[length:var(--cp-fs-small)]">{k}</dt><dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
           </dl>
           {page.blocks.includes('contact') && !narrow && <div className="mt-14">{block('contact')}</div>}
         </aside>
         <main className={narrow ? 'px-5 py-8' : 'px-14 py-12 max-w-[860px]'}>
-          {heading(narrow ? 'text-[28px] leading-tight' : 'text-[40px] leading-[1.1]', newest ? tx('Version {{version}} is ready', { version: newest.label }) : tx('Your delivery is ready'))}
-          {welcome('mt-4 text-[16px]')}
+          {heading(narrow ? 'text-[length:var(--cp-fs-3)] leading-tight' : 'text-[length:var(--cp-fs-4)] leading-[1.1]', newest ? tx('Version {{version}} is ready', { version: newest.label }) : tx('Your delivery is ready'))}
+          {welcome('mt-4 text-[length:var(--cp-fs-1)]')}
           <div className={narrow ? 'mt-9 space-y-9' : 'mt-12 space-y-12'}>{blocks.filter((b) => narrow || b !== 'contact').map((b) => block(b))}</div>
         </main>
       </div>{foot}</>)
@@ -236,9 +237,9 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
       const rest = blocks.filter((b) => b !== 'milestones' && b !== 'asks' && !lead.includes(b))
       const asks = page.blocks.includes('asks') && (!!onEdit || page.asks.length > 0)
       return root(<>
-        <header className={narrow ? 'px-5 pt-6' : 'px-12 pt-10'}><div className="flex items-center justify-between gap-6"><Mark page={page} owner={owner} />{project && !narrow && <span className="text-[14px] text-right" style={{ color: 'var(--cp-dim)' }}>{project.name}</span>}</div></header>
+        <header className={narrow ? 'px-5 pt-6' : 'px-12 pt-10'}><div className="flex items-center justify-between gap-6"><Mark page={page} owner={owner} />{project && !narrow && <span className="text-[length:var(--cp-fs-1)] text-right" style={{ color: 'var(--cp-dim)' }}>{project.name}</span>}</div></header>
         <main className={`flex-1 ${narrow ? 'px-5 py-8' : 'px-12 py-12'}`}>
-          {heading(narrow ? 'text-[28px] leading-tight' : 'text-[44px] leading-[1.08] max-w-[20ch]', tx('Where your project stands'))}
+          {heading(narrow ? 'text-[length:var(--cp-fs-3)] leading-tight' : 'text-[length:var(--cp-fs-4)] leading-[1.08] max-w-[20ch]', tx('Where your project stands'))}
           {/* The story first: verdict and what we need on the left, what changed on the right (one column on a phone, in that order). */}
           {(lead.length > 0 || asks) && <div className={narrow ? 'mt-8 space-y-9' : 'mt-10 grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-x-14 gap-y-10'}>
             {narrow ? <>{lead.map((b) => block(b))}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</>
@@ -246,7 +247,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
           </div>}
           {page.blocks.includes('milestones') && <section data-testid="cp-block-milestones" aria-label={title('milestones')} className={narrow ? 'mt-8' : 'mt-12'}><Milestones page={page} narrow={narrow} tx={tx} /></section>}
           <div className={narrow ? 'mt-9 space-y-9' : `mt-14 grid gap-x-14 gap-y-12 ${page.welcome || onEdit ? 'grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]' : ''}`}>
-            {(page.welcome || onEdit) && <div className="space-y-8">{welcome('text-[16px]')}</div>}
+            {(page.welcome || onEdit) && <div className="space-y-8">{welcome('text-[length:var(--cp-fs-1)]')}</div>}
             <div className="space-y-10 min-w-0">{rest.map((b) => block(b))}</div>
           </div>
         </main>{foot}</>)
@@ -263,14 +264,14 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
         </header>
         <main className={`flex-1 ${narrow ? 'px-5 py-8' : 'px-12 pb-14'}`}>
           <div className={narrow ? '' : 'relative -mt-[92px] w-[min(760px,78%)] pr-12 pt-9 rounded-tr-[10px]'} style={{ background: 'var(--cp-bg)' }}>
-            {heading(narrow ? 'text-[32px] leading-[1.08]' : 'text-[56px] leading-[1.02]', project?.name ?? tx('A first look at your project'))}
-            {welcome(narrow ? 'mt-4 text-[16px]' : 'mt-5 text-[18px]')}
-            {page.blocks.includes('scene') && scene && <button type="button" onClick={() => onOpenScene?.(scene.id)} className="mt-6 h-[48px] px-5 rounded-[8px] text-[15px] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
-            {!scene && onEdit && <p className="mt-4 text-[14px]" style={{ color: 'var(--cp-dim)' }}>{tx('Choose a scene with saved views to show the model here.')}</p>}
+            {heading(narrow ? 'text-[length:var(--cp-fs-3)] leading-[1.08]' : 'text-[length:var(--cp-fs-5)] leading-[1.02]', project?.name ?? tx('A first look at your project'))}
+            {welcome(narrow ? 'mt-4 text-[length:var(--cp-fs-1)]' : 'mt-5 text-[length:var(--cp-fs-2)]')}
+            {page.blocks.includes('scene') && scene && <button type="button" onClick={() => onOpenScene?.(scene.id)} className="mt-6 h-[48px] px-5 rounded-[8px] text-[length:var(--cp-fs-1)] font-medium" style={{ background: 'var(--cp-brand)', color: 'var(--cp-on-brand)' }}>{tx('Explore in 3D')}</button>}
+            {!scene && onEdit && <p className="mt-4 text-[length:var(--cp-fs-1)]" style={{ color: 'var(--cp-dim)' }}>{tx('Choose a scene with saved views to show the model here.')}</p>}
           </div>
           {page.blocks.includes('scene') && views.length > 1 && (
             <div data-testid="cp-block-scene" className={narrow ? 'mt-9 space-y-6' : 'mt-16 grid grid-cols-12 gap-x-6 gap-y-10'}>
-              {views.slice(1, 5).map((v, i) => <figure key={v.id} className={narrow ? '' : ['col-span-7', 'col-span-5 self-end', 'col-span-5', 'col-span-7'][i]}><ViewThumb view={v} className="rounded-[4px]" /><figcaption className="mt-2 text-[14px]"><span className="font-medium">{v.name}</span>{v.note && <span style={{ color: 'var(--cp-dim)' }}> {v.note}</span>}</figcaption></figure>)}
+              {views.slice(1, 5).map((v, i) => <figure key={v.id} className={narrow ? '' : ['col-span-7', 'col-span-5 self-end', 'col-span-5', 'col-span-7'][i]}><ViewThumb view={v} className="rounded-[4px]" /><figcaption className="mt-2 text-[length:var(--cp-fs-1)]"><span className="font-medium">{v.name}</span>{v.note && <span style={{ color: 'var(--cp-dim)' }}> {v.note}</span>}</figcaption></figure>)}
             </div>
           )}
           {rest.length > 0 && <div className={narrow ? 'mt-10 space-y-9' : 'mt-16 grid grid-cols-2 gap-x-14 gap-y-10'}>{rest.map((b) => block(b, !narrow && b !== 'contact' ? 'col-span-2' : ''))}</div>}
@@ -286,18 +287,18 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
           <div className="min-h-full flex flex-col border border-[var(--cp-text)] bg-[var(--cp-card)]">
             <div className={`flex-1 ${narrow ? 'p-4' : 'p-10 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-12 content-start'}`} style={pattern}>
               <div className="min-w-0">
-                {heading(narrow ? 'text-[24px] leading-tight' : 'text-[30px] leading-[1.15]', project?.name ?? tx('Project record'))}
-                {welcome('mt-3 text-[15px]')}
+                {heading(narrow ? 'text-[length:var(--cp-fs-2)] leading-tight' : 'text-[length:var(--cp-fs-3)] leading-[1.15]', project?.name ?? tx('Project record'))}
+                {welcome('mt-3 text-[length:var(--cp-fs-1)]')}
                 {page.blocks.includes('scene') && <div data-testid="cp-block-scene"><Scene scene={scene} onOpen={onOpenScene} tx={tx} className="mt-8" strip={!narrow} /></div>}
               </div>
               <div className={`min-w-0 space-y-9 ${narrow ? 'mt-8' : ''}`}>{rest.map((b) => block(b))}</div>
             </div>
-            <dl className={`border-t border-[var(--cp-text)] text-[13.5px] ${narrow ? 'grid grid-cols-2' : 'ml-auto grid w-[620px] grid-cols-[1.6fr_1fr_1fr] border-l'}`}>
+            <dl className={`border-t border-[var(--cp-text)] text-[length:var(--cp-fs-small)] ${narrow ? 'grid grid-cols-2' : 'ml-auto grid w-[620px] grid-cols-[1.6fr_1fr_1fr] border-l'}`}>
               <div className={`${cell} ${narrow ? 'col-span-2 border-b' : 'row-span-2 border-r'} flex items-center`}><dt className="sr-only">{tx('Author')}</dt><dd><Mark page={page} owner={owner} size={32} /></dd></div>
-              {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label ?? '—'], [tx('Date'), fmtDate(newest?.date ?? page.updatedAt)], [tx('Contact'), page.contactName || page.contactEmail || '—']] as const).map(([k, v], i) => <div key={k} className={`${cell} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}><dt className="text-[12px]" style={{ color: 'var(--cp-dim)' }}>{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+              {([[tx('Project'), project?.name ?? tx('{{count}} projects', { count: projects.length })], [tx('Version'), newest?.label ?? '—'], [tx('Date'), fmtDate(newest?.date ?? page.updatedAt)], [tx('Contact'), page.contactName || page.contactEmail || '—']] as const).map(([k, v], i) => <div key={k} className={`${cell} ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b' : ''}`}><dt className="text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{k}</dt><dd className="font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
             </dl>
           </div>
-          <p className="pt-2 text-right text-[12px]" style={{ color: 'var(--cp-dim)' }}>{tx('Quality checks by IFC Viewer Online')}</p>
+          <p className="pt-2 text-right text-[length:var(--cp-fs-small)]" style={{ color: 'var(--cp-dim)' }}>{tx('Quality checks by IFC Viewer Online')}</p>
         </div>)
     }
 
@@ -305,8 +306,8 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
     default: return root(<>
       <main className={`flex-1 w-full mx-auto max-w-[680px] ${narrow ? 'px-5 py-8' : 'px-8 py-16'}`}>
         <Mark page={page} owner={owner} />
-        {heading(narrow ? 'mt-8 text-[28px] leading-tight' : 'mt-12 text-[36px] leading-[1.12]', tx('Everything about your project'))}
-        {welcome('mt-3 text-[16px]')}
+        {heading(narrow ? 'mt-8 text-[length:var(--cp-fs-3)] leading-tight' : 'mt-12 text-[length:var(--cp-fs-4)] leading-[1.12]', tx('Everything about your project'))}
+        {welcome('mt-3 text-[length:var(--cp-fs-1)]')}
         <div className="mt-10 space-y-10">{blocks.map((b) => block(b))}</div>
       </main>{foot}</>)
   }

@@ -2422,5 +2422,11 @@
   "We are on schedule. The coordinated models are ready and the ground floor plans wait for your approval.": "予定どおり進んでいます。調整済みモデルは完成し、1階の図面がご承認待ちです。",
   "What has changed": "変更点",
   "Where it stands, why, and the next date. {{n}} characters left.": "現状、その理由、次の日付。残り {{n}} 文字。",
-  "Where we are": "現在の状況"
+  "Where we are": "現在の状況",
+  "Typography": "タイポグラフィ",
+  "Palette": "カラーパレット",
+  "Precise": "精確",
+  "Editorial": "エディトリアル",
+  "Technical": "テクニカル",
+  "Use the palette colour": "パレットの色を使う"
 }

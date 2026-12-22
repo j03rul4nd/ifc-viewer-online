@@ -177,10 +177,11 @@ describe('one brand colour, OKLCH scale', () => {
 })
 
 describe('migration of pages saved with two colours', () => {
-  it('takes the accent as the brand, then the primary, then the default', () => {
+  it('takes the accent as the brand, then the primary, then the palette accent', () => {
     expect(sanitizePage({ id: 'a', slug: 'a', primary: '#112233', accent: '#c2410c' })!.brand).toBe('#c2410c')
     expect(sanitizePage({ id: 'a', slug: 'a', primary: '#112233' })!.brand).toBe('#112233')
-    expect(sanitizePage({ id: 'a', slug: 'a' })!.brand).toBe('#1f5fbf')
+    // No colour saved: the palette's own accent.
+    expect(sanitizePage({ id: 'a', slug: 'a' })!.brand).toBe('')
     expect(sanitizePage({ id: 'a', slug: 'a', brand: '#0f4d2a', accent: '#c2410c' })!.brand).toBe('#0f4d2a')
     expect('primary' in sanitizePage({ id: 'a', slug: 'a', primary: '#112233', accent: '#c2410c' })!).toBe(false)
   })

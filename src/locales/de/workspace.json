@@ -2422,5 +2422,11 @@
   "We are on schedule. The coordinated models are ready and the ground floor plans wait for your approval.": "Wir liegen im Zeitplan. Die koordinierten Modelle sind fertig, die Pläne des Erdgeschosses warten auf Ihre Freigabe.",
   "What has changed": "Was sich geändert hat",
   "Where it stands, why, and the next date. {{n}} characters left.": "Wo es steht, warum, und der nächste Termin. Noch {{n}} Zeichen.",
-  "Where we are": "Wo wir stehen"
+  "Where we are": "Wo wir stehen",
+  "Typography": "Typografie",
+  "Palette": "Palette",
+  "Precise": "Präzise",
+  "Editorial": "Redaktionell",
+  "Technical": "Technisch",
+  "Use the palette colour": "Farbe der Palette verwenden"
 }

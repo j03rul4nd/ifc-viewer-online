@@ -18,8 +18,8 @@ import { loadCompanyBrand } from '../../../lib/brand/company-brand'
 import { localDay } from '../../../lib/workspace/work/model'
 import {
   BLOCK_IDS, MAX_PAGES, MAX_STATUS_NOTE, PAGES_EVENT, PATTERN_IDS, STATUS_IDS, TEMPLATE_BLOCKS, brandScale, TEMPLATE_IDS, checkContrast, findBySlug, isLogoDataUrl, loadPages, logoProblem, moveBlock,
-  newPage, normalizeHex, previewPath, savePages, slugFromPreviewPath, slugProblem, slugify, toggleBlock,
-  type BlockId, type ClientPage, type ContrastCheck, type PatternId, type ProjectStatus, type TemplateId,
+  PALETTES, PALETTE_IDS, TYPE_DIRECTIONS, TYPE_IDS, surfaceFor, newPage, normalizeHex, previewPath, savePages, slugFromPreviewPath, slugProblem, slugify, toggleBlock,
+  type BlockId, type ClientPage, type ContrastCheck, type PaletteId, type TypeId, type PatternId, type ProjectStatus, type TemplateId,
 } from '../../../lib/client-pages/config'
 
 /** A preview is a picture of a page: its links and buttons are out of reach, for the keyboard too. */
@@ -32,6 +32,8 @@ const blockLabel = (tx: Tx, b: BlockId) => ({
 const patternLabel = (tx: Tx, p: PatternId) => ({
   none: tx('None'), grid: tx('Grid'), blueprint: tx('Blueprint'),
 })[p]
+
+const typeLabel = (tx: Tx, t: TypeId) => `${({ precise: tx('Precise'), editorial: tx('Editorial'), technical: tx('Technical') })[t]} · ${TYPE_DIRECTIONS[t].label}`
 
 const pairLabel = (tx: Tx, c: ContrastCheck) => ({
   'brand-on-page': tx('Brand colour on the page'), 'button-on-page': tx('Buttons on the page'), 'text-on-button': tx('Text on buttons'), 'link-on-page': tx('Links on the page'),
@@ -110,7 +112,7 @@ function fromTemplate(tx: Tx, t: TemplateId, pages: ClientPage[], projectId: str
   const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return localDay(d) }
   return {
     ...newPage(projectName ?? templateText(tx, t).name, pages), template: t, projectId, blocks: [...TEMPLATE_BLOCKS[t]], pattern: t === 'dossier' ? 'grid' : 'none',
-    ...(brand?.accent && normalizeHex(brand.accent) ? { brand: normalizeHex(brand.accent)! } : {}), ...(brand?.logo && isLogoDataUrl(brand.logo) ? { logo: brand.logo } : {}),
+    ...(brand?.accent && normalizeHex(brand.accent) ? { brand: normalizeHex(brand.accent)! } : {}), ...(brand?.logo && isLogoDataUrl(brand.logo) ? { logo: brand.logo } : {}), ...(brand?.type ? { type: brand.type } : {}), ...(brand?.palette ? { palette: brand.palette, surface: surfaceFor(brand.palette) } : {}),
     ...(t === 'progress' ? {
       milestones: [{ name: tx('Design agreed'), date: day(-40), done: true }, { name: tx('Models coordinated'), date: day(-12), done: true }, { name: tx('Client review'), date: day(5), done: false }, { name: tx('Final delivery'), date: day(30), done: false }],
       asks: [{ text: tx('Approve the plans of the ground floor'), due: day(5) }],
@@ -265,10 +267,12 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
             {page.logo ? <Quiet onClick={() => set('logo', '')}>{tx('Remove')}</Quiet> : <Quiet onClick={() => file.current?.click()}><Upload size={14} aria-hidden />{tx('Logo')}</Quiet>}
           </div>
           {logoError && <p className="text-[12px] text-[var(--danger)]" role="alert">{logoError}</p>}
-          <ColourField label={tx('Brand colour')} value={page.brand} onChange={(v) => set('brand', v)} />
-          <div aria-hidden className="flex h-3 overflow-hidden rounded-[4px] ring-1 ring-[var(--border)]" data-testid="cp-scale">{brandScale(page.brand).map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />)}</div>
+          <Field label={tx('Typography')}><select className={inputClass} value={page.type} onChange={(e) => set('type', e.target.value as TypeId)} data-testid="cp-type">{TYPE_IDS.map((t) => <option key={t} value={t}>{typeLabel(tx, t)}</option>)}</select></Field>
+          <Field label={tx('Palette')}><select className={inputClass} value={page.palette} onChange={(e) => { const v = e.target.value as PaletteId; onChange({ ...page, palette: v, surface: surfaceFor(v) }) }} data-testid="cp-palette">{PALETTE_IDS.map((id) => <option key={id} value={id}>{PALETTES[id].label}</option>)}</select></Field>
+          <ColourField label={tx('Brand colour')} value={page.brand || PALETTES[page.palette].accent} onChange={(v) => set('brand', v)} />
+          {page.brand ? <button type="button" className="self-start text-[12.5px] underline underline-offset-2 text-[var(--text-dim)] hover:text-[var(--text)]" onClick={() => set('brand', '')}>{tx('Use the palette colour')}</button> : null}
+          {page.brand ? <div aria-hidden className="flex h-3 overflow-hidden rounded-[4px] ring-1 ring-[var(--border)]" data-testid="cp-scale">{brandScale(page.brand).map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />)}</div> : null}
           {(() => { const link = checks.find((c) => c.pair === 'link-on-page'); return link && link.step !== 9 ? <p className="text-[12.5px] text-[var(--text-dim)]" role="status">{tx('The brand colour is too light to read on this page, so links and buttons use a darker step of it (step {{step}}).', { step: link.step || '—' })}</p> : null })()}
-          <div className="flex items-center justify-between gap-3 text-[13.5px]"><span>{tx('Dark page')}</span><Toggle checked={page.surface === 'dark'} onChange={(v) => set('surface', v ? 'dark' : 'light')} label={tx('Dark page')} /></div>
           <Field label={tx('Background pattern')}><select className={inputClass} value={page.pattern} onChange={(e) => set('pattern', e.target.value as PatternId)}>{PATTERN_IDS.map((p) => <option key={p} value={p}>{patternLabel(tx, p)}</option>)}</select></Field>
           {failing.some((c) => c.pair !== 'brand-on-page') && <div className="text-[12.5px] text-[var(--text-dim)]" role="status"><p className="font-medium text-[var(--text)]">{failing.some((c) => c.level === 'fail') ? tx('Some text would be hard to read') : tx('Readable only at large sizes')}</p><ul data-testid="cp-contrast">{failing.filter((c) => c.pair !== 'brand-on-page').map((c) => <li key={c.pair}>{tx('{{pair}}: contrast {{ratio}}:1 (needs 4.5:1)', { pair: pairLabel(tx, c), ratio: c.ratio })}</li>)}</ul><p>{tx('Links and headings fall back to the page text colour where the brand colour is not readable.')}</p></div>}
         </Group>

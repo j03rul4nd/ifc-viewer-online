@@ -2422,5 +2422,11 @@
   "We are on schedule. The coordinated models are ready and the ground floor plans wait for your approval.": "เราเป็นไปตามกำหนด โมเดลที่ประสานงานแล้วพร้อม และแบบชั้นล่างรอการอนุมัติจากคุณ",
   "What has changed": "มีอะไรเปลี่ยนแปลง",
   "Where it stands, why, and the next date. {{n}} characters left.": "สถานะ เหตุผล และวันถัดไป เหลือ {{n}} ตัวอักษร",
-  "Where we are": "สถานะปัจจุบัน"
+  "Where we are": "สถานะปัจจุบัน",
+  "Typography": "ตัวอักษร",
+  "Palette": "ชุดสี",
+  "Precise": "แม่นยำ",
+  "Editorial": "แบบบรรณาธิการ",
+  "Technical": "แบบเทคนิค",
+  "Use the palette colour": "ใช้สีของชุดสี"
 }

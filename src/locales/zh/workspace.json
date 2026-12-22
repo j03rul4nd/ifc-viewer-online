@@ -2422,5 +2422,11 @@
   "We are on schedule. The coordinated models are ready and the ground floor plans wait for your approval.": "项目按计划推进。协调模型已完成，一层图纸等待您的批准。",
   "What has changed": "有哪些变化",
   "Where it stands, why, and the next date. {{n}} characters left.": "进展、原因和下一个日期。还可输入 {{n}} 个字符。",
-  "Where we are": "当前进展"
+  "Where we are": "当前进展",
+  "Typography": "字体",
+  "Palette": "配色",
+  "Precise": "精确",
+  "Editorial": "编辑风格",
+  "Technical": "技术风格",
+  "Use the palette colour": "使用配色中的颜色"
 }

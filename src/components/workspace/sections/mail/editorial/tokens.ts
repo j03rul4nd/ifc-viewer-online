@@ -2,6 +2,8 @@
 // Neutrals and the default accent follow docs/COLOR_SYSTEM.md; status colours
 // only appear when something has that state. See docs/EMAIL_DESIGN.md.
 
+import { PALETTES, DEFAULT_PALETTE, TYPE_DIRECTIONS, isPaletteId, mixHex, type PaletteId, type TypeId } from '../../../../../lib/client-pages/type'
+
 export type Scheme = 'light' | 'dark'
 
 export const NEUTRALS = {
@@ -23,19 +25,28 @@ export const DISCIPLINES = {
 } as const
 export type Disc = keyof typeof DISCIPLINES
 
-/** Type pairings a studio can choose. Every stack ends in fonts every mail client has. */
-/** System sans: renders the same in every client, no web font download. */
-export const SYS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-export const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+/** Monospace for codes and figures; every stack ends in fonts every mail client has. */
+export const MONO = "'IBM Plex Mono',Consolas,'Courier New',monospace"
 
-/** Type choices a studio can make. Body text is always the system sans; only
- * the headline may change. Every stack ends in fonts every mail client has. */
+/**
+ * The three type directions of the client page, in mail form: the web font
+ * first (Apple Mail, Outlook.com, iOS), then the closest system face (Gmail web
+ * and classic Outlook fall back to it). Keys are kept from the earlier names so
+ * saved publications keep their choice; 'editorial' is the default, as on the
+ * client page.
+ */
 export const PAIRINGS = {
-  editorial: { label: 'Sans', display: SYS, body: SYS, lede: SYS, mono: MONO },
-  tecnica: { label: 'Sans + mono', display: SYS, body: SYS, lede: SYS, mono: MONO },
-  clasica: { label: 'Serif headline', display: "Georgia,'Times New Roman',Times,serif", body: SYS, lede: SYS, mono: MONO },
+  editorial: { label: 'Schibsted Grotesk', type: 'precise', ...mailStacks('precise') },
+  clasica: { label: 'Newsreader + Literata', type: 'editorial', ...mailStacks('editorial') },
+  tecnica: { label: 'IBM Plex', type: 'technical', ...mailStacks('technical') },
 } as const
 export type Pairing = keyof typeof PAIRINGS
+function mailStacks(t: TypeId) { const m = TYPE_DIRECTIONS[t].mail; return { display: m.display, body: m.body, lede: m.body, mono: m.mono, mso: m.mso } }
+/** The direction a publication renders in; unknown keys read as the default. */
+export const pairingOf = (k: string | undefined) => PAIRINGS[(k ?? '') as Pairing] ?? PAIRINGS.editorial
+
+/** Five sizes on one ratio (1.25) plus a small one, each with a line height in px (Outlook ignores unitless). */
+export const TYPE = { small: '13px/20px', body: '16px/24px', sub: '20px/28px', head: '25px/32px', big: '31px/38px', huge: '39px/44px' } as const
 
 export const SPACE = { gutter: 32, gutterM: 20, section: 32, block: 16, width: 600 } as const
 
@@ -65,12 +76,28 @@ export function readableOn(color: string, bg: string, min = 4.5): string {
 export const textOn = (fill: string) => (contrast('#ffffff', fill) >= contrast('#111111', fill) ? '#ffffff' : '#111111')
 
 /** The full palette for one scheme with the brand accent made readable on it. */
-export function palette(scheme: Scheme, accent = DEFAULT_ACCENT) {
-  const n = NEUTRALS[scheme]
+/**
+ * The neutrals for one scheme. A light scheme takes the preset's paper and ink;
+ * Noche is dark in both schemes; the other presets use the shared dark neutrals
+ * when the reader's client is dark.
+ */
+export function neutrals(scheme: Scheme, preset: PaletteId = DEFAULT_PALETTE) {
+  const pal = PALETTES[isPaletteId(preset) ? preset : DEFAULT_PALETTE]
+  if (scheme === 'dark' && !pal.dark) return NEUTRALS.dark
+  const st = pal.dark ? NEUTRALS.dark : NEUTRALS.light
+  return { canvas: pal.bg, paper: pal.card, band: pal.bg, ink: pal.ink, dim: pal.dim, faint: pal.dim, rule: mixHex(pal.ink, pal.card, 0.2), hair: mixHex(pal.ink, pal.card, 0.12), ok: st.ok, warn: st.warn, danger: st.danger }
+}
+
+/** The full palette for one scheme. The brand accent, when set, replaces the preset's; either way it is made readable. */
+export function palette(scheme: Scheme, accent = DEFAULT_ACCENT, preset: PaletteId = DEFAULT_PALETTE) {
+  const n = neutrals(scheme, preset)
+  const pal = PALETTES[isPaletteId(preset) ? preset : DEFAULT_PALETTE]
+  // No brand colour (or the old default): the preset's own accent.
+  if (!isHex(accent) || accent.toLowerCase() === DEFAULT_ACCENT) accent = pal.dark || scheme === 'light' ? pal.accent : DEFAULT_ACCENT
   // The button keeps the brand colour itself when white or near-black text reads on it.
-  const brand = isHex(accent) ? accent : DEFAULT_ACCENT
-  const fill = Math.max(contrast('#ffffff', brand), contrast('#111111', brand)) >= 4.5 ? brand : readableOn(brand, '#ffffff', 4.5)
-  const link = scheme === 'light' ? readableOn(accent, n.paper) : readableOn(accent === DEFAULT_ACCENT ? '#55cac3' : accent, n.paper)
+  const brand = accent
+  const fill = Math.max(contrast('#ffffff', brand), contrast('#111111', brand)) >= 4.5 ? brand : readableOn(brand, '#ffffff', 4.5) // theme-allow-color — mail content, not workspace chrome
+  const link = scheme === 'light' || pal.dark ? readableOn(accent, n.paper) : readableOn(accent === DEFAULT_ACCENT ? '#55cac3' : accent, n.paper)
   return { ...n, accent: link, fill, onFill: textOn(fill) }
 }
 export type Palette = ReturnType<typeof palette>

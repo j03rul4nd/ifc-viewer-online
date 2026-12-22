@@ -9,6 +9,9 @@
 // inside the client page through CSS variables (see `brandVars`), never to the
 // workspace chrome.
 
+import { PALETTES, DEFAULT_PALETTE, DEFAULT_TYPE, TYPE_DIRECTIONS, TYPE_SCALE, fontFaceCss, isPaletteId, isTypeId, ruleOf, type PaletteId, type TypeId } from './type'
+export { PALETTES, PALETTE_IDS, TYPE_IDS, TYPE_DIRECTIONS, type PaletteId, type TypeId } from './type'
+
 export type BlockId = 'verdict' | 'changes' | 'scene' | 'asks' | 'milestones' | 'models' | 'certificates' | 'delivery' | 'documents' | 'contact'
 export const BLOCK_IDS: readonly BlockId[] = ['verdict', 'changes', 'scene', 'asks', 'milestones', 'models', 'certificates', 'delivery', 'documents', 'contact']
 
@@ -60,8 +63,12 @@ export interface ClientPage {
   slug: string
   /** Logo as a data URL (image/png, jpeg, svg+xml, webp); '' for none. */
   logo: string
-  /** The one brand colour, #rrggbb. Pages saved with primary + accent migrate on load. */
+  /** The one brand colour, #rrggbb, or '' for the palette's own accent. Pages saved with primary + accent migrate on load. */
   brand: string
+  /** Type direction; pages saved before there was a choice read as the default. */
+  type: TypeId
+  /** Paper-and-ink palette; the brand colour, when set, replaces its accent. */
+  palette: PaletteId
   status: ProjectStatus
   /** One or two sentences: the state, the cause, the next date. */
   statusNote: string
@@ -95,6 +102,16 @@ export const SURFACES: Record<Surface, { bg: string; card: string; text: string;
   light: { bg: '#f7f7f5', card: '#ffffff', text: '#17171a', dim: '#5b5b66', border: '#e3e3e0' }, // theme-allow-color
   dark: { bg: '#121316', card: '#1b1d22', text: '#f1f1f3', dim: '#a3a3ad', border: '#2c2f36' }, // theme-allow-color
 }
+
+/** The page's grounds and text: the palette's when there is one, else the fixed surface. */
+export function surfaceOf(surface: Surface, palette?: PaletteId): { bg: string; card: string; text: string; dim: string; border: string } {
+  if (!palette) return SURFACES[surface]
+  const pal = PALETTES[palette]
+  return { bg: pal.bg, card: pal.card, text: pal.ink, dim: pal.dim, border: ruleOf(pal) }
+}
+
+/** The surface a palette implies. */
+export const surfaceFor = (palette: PaletteId): Surface => (PALETTES[palette].dark ? 'dark' : 'light')
 
 // ── Colour ────────────────────────────────────────────────────────────────────
 
@@ -206,9 +223,14 @@ export interface BrandRoles {
  * step of the same hue (11, then 12), so it stays the brand and can be read.
  * On the dark surface the lighter steps take its place. Never a large fill.
  */
-export function brandRoles(brand: string, surface: Surface): BrandRoles {
+export function brandRoles(brand: string, surface: Surface, palette?: PaletteId): BrandRoles {
+  const s = surfaceOf(surface, palette)
+  if (!normalizeHex(brand) && palette) {
+    // No brand colour: the palette's accent, chosen to read on its card and ground.
+    const pal = PALETTES[palette]
+    return { fill: pal.accent, onFill: pal.onAccent, text: pal.accent, rule: pal.accent }
+  }
   const sc = brandScale(brand)
-  const s = SURFACES[surface]
   const cands = [sc[8], ...(surface === 'light' ? [sc[10], sc[11]] : [sc[5], sc[3], sc[1]])]
   const pick = (min: number) => cands.find((c) => contrast(c, s.card) >= min) ?? s.text
   const fill = pick(3)
@@ -225,12 +247,12 @@ const level = (r: number): ContrastLevel => (r >= 4.5 ? 'ok' : r >= 3 ? 'large-o
  * 'brand-on-page' is the raw colour, to tell the studio when a darker step is
  * used; the others are what the page really paints: text 4.5:1, UI 3:1.
  */
-export function checkContrast(p: Pick<ClientPage, 'brand' | 'surface'>): ContrastCheck[] {
-  const s = SURFACES[p.surface]
-  const r = brandRoles(p.brand, p.surface)
-  const sc = brandScale(p.brand)
+export function checkContrast(p: Pick<ClientPage, 'brand' | 'surface'> & { palette?: PaletteId }): ContrastCheck[] {
+  const s = surfaceOf(p.surface, p.palette)
+  const r = brandRoles(p.brand, p.surface, p.palette)
+  const sc = normalizeHex(p.brand) ? brandScale(p.brand) : [...Array(8).fill(''), r.text]
   const step = (c: string) => sc.indexOf(c) + 1
-  const raw = contrast(sc[8], s.card), btn = contrast(r.fill, s.card), onFill = contrast(r.fill, r.onFill), link = contrast(r.text, s.card)
+  const raw = contrast(sc[8] || r.text, s.card), btn = contrast(r.fill, s.card), onFill = contrast(r.fill, r.onFill), link = contrast(r.text, s.card)
   return [
     { pair: 'brand-on-page', ratio: raw, level: level(raw), step: 9 },
     { pair: 'button-on-page', ratio: btn, level: btn >= 3 ? 'ok' : 'fail', step: step(r.fill) },
@@ -240,9 +262,9 @@ export function checkContrast(p: Pick<ClientPage, 'brand' | 'surface'>): Contras
 }
 
 /** CSS custom properties for the client page root. Only used inside the page. */
-export function brandVars(p: Pick<ClientPage, 'brand' | 'surface'>): Record<string, string> {
-  const s = SURFACES[p.surface]
-  const r = brandRoles(p.brand, p.surface)
+export function brandVars(p: Pick<ClientPage, 'brand' | 'surface'> & { palette?: PaletteId }): Record<string, string> {
+  const s = surfaceOf(p.surface, p.palette)
+  const r = brandRoles(p.brand, p.surface, p.palette)
   return {
     '--cp-brand': r.fill,
     '--cp-on-brand': r.onFill,
@@ -356,10 +378,10 @@ export const isLogoDataUrl = (s: string): boolean => LOGO.test(s) && s.length <=
 
 export const DEFAULT_BLOCKS: BlockId[] = ['models', 'certificates', 'delivery', 'contact']
 
-export function newPage(name: string, pages: ClientPage[], now = new Date().toISOString(), id = `cp_${Math.random().toString(36).slice(2, 10)}`, brand = DEFAULT_BRAND): ClientPage {
+export function newPage(name: string, pages: ClientPage[], now = new Date().toISOString(), id = `cp_${Math.random().toString(36).slice(2, 10)}`, brand = ''): ClientPage {
   return {
     id, name: name.trim() || 'Client page', slug: uniqueSlug(name, pages),
-    logo: '', brand: normalizeHex(brand) ?? DEFAULT_BRAND, surface: 'light', pattern: 'grid',
+    logo: '', brand: normalizeHex(brand) ?? '', type: DEFAULT_TYPE, palette: DEFAULT_PALETTE, surface: 'light', pattern: 'grid',
     status: 'none', statusNote: '', statusAt: '',
     welcomeTitle: '', welcome: '', blocks: [...DEFAULT_BLOCKS], projectId: '',
     template: 'simple', sceneId: '', milestones: [], asks: [],
@@ -384,14 +406,18 @@ export function sanitizePage(raw: unknown): ClientPage | null {
   const order = Array.isArray(r.blocks) ? (r.blocks as unknown[]).filter((b): b is BlockId => BLOCK_IDS.includes(b as BlockId)) : blocks
   const logo = str(r.logo, MAX_LOGO_BYTES * 2)
   const email = str(r.contactEmail, 120).trim()
+  // Pages saved before the palette choice: a dark page reads as Noche, the rest as the default.
+  const palette: PaletteId = isPaletteId(r.palette) ? r.palette : r.surface === 'dark' ? 'noche' : DEFAULT_PALETTE
   return {
     id, slug,
     name: str(r.name, 80) || 'Client page',
     logo: isLogoDataUrl(logo) ? logo : '',
     // Pages saved with two colours keep the accent as their brand (it marked the
     // important), then the primary; `brand` wins once saved.
-    brand: normalizeHex(str(r.brand, 9)) ?? normalizeHex(str(r.accent, 9)) ?? normalizeHex(str(r.primary, 9)) ?? DEFAULT_BRAND,
-    surface: r.surface === 'dark' ? 'dark' : 'light',
+    brand: normalizeHex(str(r.brand, 9)) ?? normalizeHex(str(r.accent, 9)) ?? normalizeHex(str(r.primary, 9)) ?? '',
+    type: isTypeId(r.type) ? r.type : DEFAULT_TYPE,
+    palette,
+    surface: surfaceFor(palette),
     // dots, diagonal, waves and hex are retired.
     pattern: PATTERN_IDS.includes(r.pattern as PatternId) ? (r.pattern as PatternId) : 'none',
     status: STATUS_IDS.includes(r.status as ProjectStatus) ? (r.status as ProjectStatus) : 'none',
@@ -463,4 +489,27 @@ export const previewPath = (slug: string): string => `/workspace/pages/view/${sl
 export function slugFromPreviewPath(pathname: string): string {
   const m = /\/workspace\/pages\/view\/([a-z0-9-]{1,48})\/?$/.exec(pathname)
   return m ? m[1] : ''
+}
+
+// ── Type ──────────────────────────────────────────────────────────────────────
+
+/**
+ * The page's own stylesheet: the direction's self-hosted faces, the five-step
+ * scale, body measure, tracking that tightens with size, real italics only,
+ * tabular figures and balanced headings. Scoped to `.cp-root`.
+ */
+export function typeCss(type: TypeId): string {
+  const d = TYPE_DIRECTIONS[type], S = TYPE_SCALE, tr = d.tracking
+  const R = '.cp-root'
+  return fontFaceCss(type)
+    + `${R}{--cp-fs-1:${S.steps[0]};--cp-fs-2:${S.steps[1]};--cp-fs-3:${S.steps[2]};--cp-fs-4:${S.steps[3]};--cp-fs-5:${S.steps[4]};--cp-fs-small:${S.small};`
+    + `--cp-font-display:${d.display};--cp-font-body:${d.body};--cp-font-mono:${d.mono};`
+    + `font-family:var(--cp-font-body);font-size:var(--cp-fs-1);line-height:${S.lineBody};font-synthesis:none;font-kerning:normal;font-optical-sizing:auto;font-variant-numeric:lining-nums}`
+    + `${R} p{max-width:${S.measure};text-wrap:pretty}`
+    + `${R} h1,${R} h2,${R} h3{font-family:var(--cp-font-display);font-weight:${d.headWeight};line-height:${S.lineHead};text-wrap:balance}`
+    + `${R} h1{letter-spacing:${tr[4]}em}${R} h2{letter-spacing:${tr[1]}em}${R} h3{letter-spacing:${tr[2]}em}`
+    + `${R} table,${R} time,${R} .tabular-nums,${R} dd{font-variant-numeric:tabular-nums lining-nums}`
+    + `${R} code,${R} .cp-mono{font-family:var(--cp-font-mono)}`
+    + `${R}:lang(ja),${R}:lang(zh){line-height:1.7}${R}:lang(ja) *,${R}:lang(zh) *{letter-spacing:0!important;font-style:normal}`
+    + `${R}:lang(th){line-height:1.6}`
 }
