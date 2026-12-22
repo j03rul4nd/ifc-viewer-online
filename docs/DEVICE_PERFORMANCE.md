@@ -1,0 +1,93 @@
+# Device performance
+
+How the viewer uses the GPU, CPU and memory of the device it runs on, and why.
+Loading itself (queue, conversion, cache) is in [MODEL_LOADING.md](MODEL_LOADING.md).
+
+## What the devices are like
+
+**iPhone and iPad.** The GPU is [tile-based and deferred](https://developer.apple.com/documentation/metal/tailor-your-apps-for-apple-gpus-and-tile-based-deferred-rendering):
+it splits the screen in tiles and finds the visible surface before shading.
+Hidden opaque geometry costs no shading, so a depth pre-pass is wasted work.
+What costs is the number of pixels, transparency and memory traffic.
+Safari always reports "Apple GPU" and [4 or 8 cores](https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebCore/page/NavigatorBase.cpp),
+and has no `deviceMemory`: the exact model cannot be known, only the behaviour measured.
+
+**Memory is the hard limit there, not speed.** Reports put the tab's soft limit at
+[about 1.5 GB](https://bugs.webkit.org/show_bug.cgi?id=277848), with
+[a kill at 2 GB](https://developer.apple.com/forums/thread/823061) on an iPhone 17 Pro.
+The tab can go [without a `webglcontextlost`](https://bugs.webkit.org/show_bug.cgi?id=300782),
+and WebAssembly may get [less memory after a reload](https://bugs.webkit.org/show_bug.cgi?id=269777).
+
+**Frame rate.** Safari normally runs `requestAnimationFrame` at 60 fps, and at
+[30 in Low Power Mode](https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebCore/platform/graphics/AnimationFrameRate.cpp).
+A slow frame is therefore not always a slow GPU: lowering the resolution must prove it helps.
+
+**Android** GPUs are tile-based too ([Arm](https://documentation-service.arm.com/static/67a62b17091bfc3e0a947695),
+[Qualcomm](https://docs.qualcomm.com/bundle/publicresource/80-78185-2/topics/mobile_best_practices.md)).
+**Desktop** has more memory, but an integrated GPU on a 4K screen is limited by pixels as well.
+
+## What we do
+
+| Problem | Answer | Where |
+| --- | --- | --- |
+| The renderer drew every frame, even with nothing moving | Draw when the camera, the engine or the page changes something. A slow heartbeat catches changes nobody announced. Objects we do not know (map, scans, animations) keep drawing | `FrameGate`, `render-governor.ts` |
+| Fixed resolution | If frames are slow while moving, fewer pixels; full resolution again at rest. A step that wins less than 8 % is undone | `ResolutionGovernor` |
+| The engine sized its GPU budget from screen pixels: ~590 MB on an iPhone, ~415 MB on a 1080p PC | A budget per device (table below) | `engine-budget.ts` |
+| The engine polled its workers about every 100 ms for ever | Slowed down while nothing moves | `viewer.ts` |
+| After a lost WebGL context the engine built a second renderer, and its tiles had no data left to upload | One renderer; models load again from the cache with the same camera | `reloadLostModels`, `viewer.ts` |
+| A tab killed while opening a model reopened it the same way | A note in `sessionStorage`; the next start is in light mode and says so | `load-crash-guard.ts` |
+
+| Device | GPU | Geometry cache per worker | Engine workers |
+| --- | --- | --- | --- |
+| After a load that ended the tab | 160 MB | 64 MB | 2 |
+| iPhone, iPad | 256 MB | 96 MB | 2 |
+| Other constrained device | 256–384 MB | 128 MB | 2 |
+| Desktop, memory unknown (Safari, Firefox) | 700 MB | 300 MB | cores − 3, 2 to 8 |
+| Desktop under 16 GB | 1000 MB | 600 MB | same |
+| Desktop with 16 GB or more | 1500 MB | 800 MB | same |
+
+The budgets are our choice from the limits above, not values measured on each device.
+
+Captures and recordings do not use the reduced resolution, and a recording keeps one size.
+
+## Measured
+
+22 December 2026, Linux, Intel integrated GPU, headless Chrome, on a machine busy with
+other work (load 26 to 57 on 16 threads). Before = `?governor=0`. 1440×900 at density 2,
+two runs in opposite order.
+
+| | Hotel Vela (5 MB) | Cras (66 MB) |
+| --- | --- | --- |
+| Draws per second, nothing moving | 34 and 15 → 1.8 and 1 | 14 and 10 → 3 and 2.5 |
+| fps while turning, second half | 35 → 59, and 12 → 33 | 15 → 28, but 17 → 13 in the other order |
+
+The large model's frame rate is **not settled**: the two runs disagree. The GPU time per
+frame is steadier (timer query, 1920×1080):
+
+| Density | Cras | Hotel Vela |
+| --- | --- | --- |
+| 2 | 19.4 ms | 11.4 ms |
+| 1.4 | 7.3 ms | 3.3 ms |
+| 1 | 5.5 ms | 1.8 ms |
+
+With a large model the CPU also limits the frame, and fewer pixels do not help there.
+
+## Checking it
+
+- `?governor=0` turns off the frame gate and the changing resolution, to compare.
+- `?lite=1` / `?lite=0` force the constrained profile on or off.
+- In development, `__ifcGovernor()` in the console shows the current state.
+- `engine-budget.test.ts` fails if a fragments update moves the internals we wrap.
+
+## Limits
+
+- Not tested on a real iPhone, nor in Safari or Firefox: phone checks were Chrome emulation,
+  which has neither Safari's memory limit nor an Apple GPU.
+- The original IFC stays in memory while its model is open (`modelRegistry`), because
+  validation, export and comparison read it synchronously. Keeping it as a `Blob` would
+  free that memory; it is the next step with most to gain on phones.
+- Converting an IFC needs far more memory than showing it. On phones, a file already in
+  the cache or converted beforehand is much safer.
+- WebGPU: not yet. In three.js r184 its renderer is
+  [experimental](https://raw.githubusercontent.com/mrdoob/three.js/r184/manual/en/webgpurenderer.html)
+  and does not run our custom shaders or post-processing.
