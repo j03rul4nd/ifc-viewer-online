@@ -14,9 +14,9 @@ describe('stride', () => {
 describe('crop → LAS', () => {
   it('keeps only points in the radius, writes a valid georeferenced LAS', () => {
     const c = new CropCollector({ centreE: 432500.37, centreN: 4583500.81, radiusM: 10, maxPoints: 100, epsg: 25831, keepEvery: 1 })
-    c.push(432500.37, 4583500.81, 12.34, 255, 0, 10, 100, 2, 255)
-    c.push(432505, 4583505, 13, 0, 255, 0, 0, 6, 255)
-    c.push(432600, 4583600, 13, 0, 0, 0, 0, 2, 255) // outside
+    c.push(432500.37, 4583500.81, 12.34, 255, 0, 10, 100, 2)
+    c.push(432505, 4583505, 13, 0, 255, 0, 0, 6)
+    c.push(432600, 4583600, 13, 0, 0, 0, 0, 2) // outside
     expect(c.count).toBe(2)
     const las = c.toLas()
     const h = parseLasHeader(las)
@@ -35,7 +35,7 @@ describe('crop → LAS', () => {
   })
   it('thins deterministically and caps at the budget', () => {
     const c = new CropCollector({ centreE: 0, centreN: 0, radiusM: 100, maxPoints: 3, epsg: 25830, keepEvery: 2 })
-    for (let i = 0; i < 20; i++) c.push(i, 0, 0, 0, 0, 0, 0, 1, 255)
+    for (let i = 0; i < 20; i++) c.push(i, 0, 0, 0, 0, 0, 0, 1)
     expect(c.count).toBe(3)
     expect(c.full).toBe(true)
   })
