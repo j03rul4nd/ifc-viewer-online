@@ -21,6 +21,7 @@ import { boxToBounds, boxesOverlap, captureFocusPose, realitySubjectBox } from '
 import { getSplatLayer, listSplatLayers } from '../lib/splat/splat-registry'
 import { usePointCloudStore } from '../stores/pointCloudStore'
 import { clipCloudDisplay } from '../lib/cinematic/cloud-look'
+import { useCinematicStore, type CinematicSubject } from '../stores/cinematicStore'
 import type { Fadeable } from '../lib/cinematic'
 import {
   TEMPLATE_IDS, buildTemplate, applyCinematicLook, CINEMATIC_IFC_LOOK, closingBounds, ifcLookFadeable, ifcModelFadeable, presentRoles, previewSequence,
@@ -105,6 +106,21 @@ function quantileBox(p: Float32Array, q = 0.02): { min: THREE.Vector3; max: THRE
   return { min: new THREE.Vector3(lo[0], lo[1], lo[2]), max: new THREE.Vector3(hi[0], hi[1], hi[2]) }
 }
 
+/** World box of the layer a clip was opened for ("Make a clip" in the layer panel). */
+function layerSubjectBox(v: ViewerAPI, s: CinematicSubject): THREE.Box3 | null {
+  let box: THREE.Box3 | null = null
+  if (s.kind === 'cloud') {
+    const b = v.peekPointClouds()?.getBounds(s.id)
+    box = b ? new THREE.Box3(b.min.clone(), b.max.clone()) : null
+  } else if (s.kind === 'splat') {
+    const o = getSplatLayer(s.id)?.object
+    box = o ? splatWorldBox(o) : null
+  } else {
+    box = getRealityLayers().find((l) => l.object.uuid === s.id)?.bounds(0.25) ?? null
+  }
+  return box && !box.isEmpty() && Number.isFinite(box.min.x) ? box : null
+}
+
 /** Visible splats' world boxes. */
 function splatBoxes(): THREE.Box3[] {
   const out: THREE.Box3[] = []
@@ -179,10 +195,13 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
   async function run(mode: 'preview' | 'record') {
     const v = viewerApiRef.current
     if (!v || busy) return
-    // Scan clips frame the scan (capture subject / splat / LiDAR), not the
-    // union with the IFC; the IFC gets its own closing beat (endBounds).
-    const subject = template === 'droneReveal' ? realitySubjectBox() : null
-    const scan = template === 'droneReveal' || template === 'bimOverlay' ? scanBox(v) : null
+    // A layer picked in the layer panel ("Make a clip") wins; otherwise scan clips
+    // frame the scan (capture subject / splat / LiDAR), not the union with the IFC;
+    // the IFC gets its own closing beat (endBounds).
+    const picked = useCinematicStore.getState().subject
+    const layerBox = picked ? layerSubjectBox(v, picked) : null
+    const subject = layerBox ?? (template === 'droneReveal' ? realitySubjectBox() : null)
+    const scan = layerBox ?? (template === 'droneReveal' || template === 'bimOverlay' ? scanBox(v) : null)
     const ifc = ifcBox(v)
     const bounds = scan ? boxToBounds(scan) : sceneBounds(v)
     if (!bounds) { toast(t('cinematic.noModel'), 'info'); return }

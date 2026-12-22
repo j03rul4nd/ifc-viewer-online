@@ -199,7 +199,8 @@
         "single": "单个文件"
       },
       "editScan": "在点云面板中编辑",
-      "topics": "主题：{{names}}"
+      "topics": "主题：{{names}}",
+      "openLayer": "打开控制"
     },
     "scope": {
       "label": "范围",

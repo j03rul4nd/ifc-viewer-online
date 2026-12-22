@@ -87,6 +87,22 @@ export function ScanCover({ fileName, fileKey, size = 40 }: { fileName: string; 
 }
 
 /**
+ * Source credit of a layer opened from the examples gallery ("Name · licence"),
+ * null for the user's own files.
+ */
+export function useExampleCredit(fileName: string | null): string | null {
+  const exampleId = useAddMediaStore((s) => (fileName ? s.exampleOf[fileName] : undefined))
+  const [credit, setCredit] = useState<string | null>(null)
+  useEffect(() => {
+    if (!exampleId) { setCredit(null); return }
+    let live = true
+    void loadManifest().then((list) => { if (live) setCredit(list.find((e) => e.id === exampleId)?.attribution ?? null) })
+    return () => { live = false }
+  }, [exampleId])
+  return credit
+}
+
+/**
  * Draws a cover for every ready scan that has none yet (once per scan). A
  * sample of 12 k points on a 2D canvas: no GPU work, safe on iPhone.
  */
