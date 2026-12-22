@@ -1,214 +1,27 @@
 <!doctype html>
 <html lang="th">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="index,follow" />
-  <link rel="canonical" href="https://www.ifcvieweronline.eu/sdk/th/" />
-  <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/sdk/" />
-  <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/sdk/es/" />
-  <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/sdk/de/" />
-  <link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/sdk/fr/" />
-  <link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/sdk/pt/" />
-  <link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/sdk/it/" />
-  <link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/sdk/ca/" />
-  <link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/sdk/zh/" />
-  <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/sdk/ja/" />
-  <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/sdk/th/" />
-  <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/sdk/" />
-  <meta name="color-scheme" content="dark light" />
-  <title>IFC Viewer SDK — ฝังตัวแสดงผลลงใน CDE หรือแอปของคุณ</title>
-  <meta name="description" content="ฝังตัวแสดงผล IFC ลงใน CDE ดิจิทัลทวิน หรือเครื่องมือภายใน โหลดไบต์ IFC จากแอปของคุณเอง โดยการแปลงอยู่ในเบราว์เซอร์ ไม่ต้องมีแบ็กเอนด์อัปโหลด" />
-  <script>try{var th=localStorage.getItem('lp-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',th);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
-  <link rel="stylesheet" href="/fonts.css" />
-  <style>
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-:root{
-  --maxw:1180px; --rail:212px; --bar-h:64px;
-  --bg:#100f0c; --bg2:#0e0e13; --surface:#15151b; --raised:#1b1b23;
-  --border:#262630; --border2:#33333f; --chip:#1a1a21;
-  --text:#ECECF1; --dim:#B7B7C4; --faint:#8E8E9E;
-  --accent:#55CAC3; --accent-strong:#55cac3; --accent-ink:#0b0b13;
-  --accent-tint:rgba(85,202,195,.14); --accent-line:rgba(85,202,195,.40);
-  --code-bg:#0a0a10; --code-bd:#1d1d27; --shadow:0 1px 0 rgba(255,255,255,.02);
-}
-:root[data-theme="light"]{
-  --bg:#f4f3f0; --bg2:#fff; --surface:#fff; --raised:#fff;
-  --border:#E7E7EE; --border2:#DADAE3; --chip:#F1F1F5;
-  --text:#16161D; --dim:#54545F; --faint:#74747F;
-  --accent:#00696A; --accent-strong:#00696A; --accent-ink:#fff;
-  --accent-tint:rgba(0,105,106,.08); --accent-line:rgba(0,105,106,.30);
-  --code-bg:#0d0d14; --code-bd:#21212c; --shadow:0 1px 2px rgba(20,20,40,.05);
-}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 'Geist',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.shell{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-.grow{flex:1}
-.muted{color:var(--dim)}
-.small{font-size:13px}
-.skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px}
-.skip:focus{left:14px;top:10px}
-.rail-v{margin:0 0 18px;color:var(--text);font-size:14px;font-weight:650;letter-spacing:-.01em}.rail-v span{margin-left:6px;color:var(--faint);font-weight:500}
-/* layout */
-.layout{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:48px;align-items:start;padding-top:8px}
-.rail{position:sticky;top:calc(var(--bar-h) + 18px);align-self:start;max-height:calc(100vh - var(--bar-h) - 36px);overflow:auto}
-.rail-h{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px}
-.rail ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
-.rail a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--faint);font-size:13.5px}
-.rail a:hover{color:var(--dim);text-decoration:none}
-.rail a.on{color:var(--text);border-left-color:var(--accent);font-weight:550}
-main{min-width:0;padding-bottom:80px}
-main>section,.hero{scroll-margin-top:calc(var(--bar-h) + 20px)}
-/* typography */
-.eyebrow{font:650 12px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:0 0 12px}
-h1{font-size:clamp(30px,4.4vw,42px);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px;font-weight:700}
-h2{font-size:25px;letter-spacing:-.02em;margin:0 0 8px;font-weight:680;position:relative}
-h3{font-size:16px;letter-spacing:-.01em;margin:30px 0 12px;font-weight:650;color:var(--text)}
-.anchor{position:absolute;left:-20px;color:var(--faint);opacity:0;text-decoration:none;font-weight:400}
-h2:hover .anchor{opacity:1}
-.lede{color:var(--dim);font-size:16.5px;line-height:1.6;max-width:66ch;margin:0 0 4px}
-.sec{padding:44px 0;border-top:1px solid var(--border)}
-.sec p{max-width:68ch}
-/* hero */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:40px 0 30px}
-.hero .lede{margin-bottom:22px}
-.cta{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border2);color:var(--text);background:var(--surface)}
-.btn:hover{border-color:var(--accent);text-decoration:none}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
-.peek-l{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px}
-/* trust */
-.trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:18px 0;border-top:1px solid var(--border)}
-.trust li{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:13px;color:var(--dim);box-shadow:var(--shadow)}
-.t-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:var(--accent-tint);color:var(--accent-strong);font:600 10px/1 ui-monospace,monospace}
-/* code */
-.code{margin:16px 0;border:1px solid var(--code-bd);border-radius:12px;overflow:hidden;background:var(--code-bg)}
-.code-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--code-bd);background:rgba(255,255,255,.02)}
-.code-lang{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:#8b8ba0}
-.copy{cursor:pointer;font:600 11.5px/1 ui-monospace,monospace;color:#a9b0d6;background:transparent;border:1px solid var(--code-bd);border-radius:7px;padding:5px 9px}
-.copy:hover{color:#fff;border-color:#3a3a4a}
-.copy.ok{color:#9ece6a;border-color:#3a4a32}
-.code pre{margin:0;padding:15px 16px;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cdd2e6}
-.code code{font:inherit}
-.t-com{color:#6b7394;font-style:italic}
-.t-str{color:#9ece6a}
-.t-kw{color:#bb9af7}
-.t-const{color:#ff9e64}
-.t-num{color:#ff9e64}
-.t-tag{color:#7aa2f7}
-.t-attr{color:#7dcfff}
-:where(p,li,.lede,td,summary,.api-desc) code{font:12.5px/1 ui-monospace,monospace;background:var(--chip);border:1px solid var(--border);border-radius:5px;padding:2px 5px;color:var(--text)}
-.muted-code{color:var(--dim)!important;background:transparent!important;border:0!important;padding:0!important}
-/* tabs */
-.tabs{margin:18px 0}
-.tablist{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:2px}
-.tab{cursor:pointer;font:600 13px/1 inherit;color:var(--faint);background:transparent;border:0;border-bottom:2px solid transparent;padding:10px 13px;margin-bottom:-1px;border-radius:7px 7px 0 0}
-.tab:hover{color:var(--dim)}
-.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
-.callout{display:flex;flex-direction:column;gap:3px;border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--surface);border-radius:10px;padding:13px 16px;margin:18px 0}
-.callout-t{font-weight:650;margin:0;font-size:14px}
-.callout p{margin:0;color:var(--dim);font-size:14px;max-width:none}
-/* demo */
-.demo-wrap{margin-top:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
-button.demo{cursor:pointer;font:600 13px/1 inherit;color:var(--text);background:var(--surface);border:1px solid var(--border2);padding:10px 13px;border-radius:9px;min-height:38px}
-button.demo:hover:not(:disabled){border-color:var(--accent)}
-button.demo:disabled{opacity:.45;cursor:not-allowed}
-button.demo.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.status{font:12px/1 ui-monospace,monospace;color:var(--faint);align-self:center;margin-left:auto}
-.demo-meta{display:flex;align-items:center;gap:8px;font-size:12px;margin:0 0 8px;color:var(--faint)}
-.demo-call-l{font:600 10px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
-.demo-call{font:12.5px/1 ui-monospace,monospace;color:var(--accent-strong)}
-.bar-track{height:3px;border-radius:999px;background:var(--border);overflow:hidden;margin:0 0 10px}
-.bar-fill{height:100%;width:0;background:var(--accent);transition:width .2s ease}
-.viewer-shell{position:relative;height:520px;border-radius:14px;overflow:hidden;border:1px solid var(--accent-line);background:var(--bg2)}
-.demo-hint{margin:10px 0 0;font-size:13px;color:#e0a85a}
-/* cards / how */
-.diagram-wrap{margin:18px 0 24px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:18px}
-.diagram{width:100%;height:auto}
-.dg-box{fill:var(--raised);stroke:var(--border2)}
-.dg-frame{fill:var(--accent-tint);stroke:var(--accent-line);stroke-dasharray:4 4}
-.dg-t{fill:var(--text);font:600 13px ui-monospace,monospace;text-anchor:middle}
-.dg-s{fill:var(--faint);font:10px ui-monospace,monospace;text-anchor:middle}
-.dg-l{fill:var(--dim);font:600 10px ui-monospace,monospace;text-anchor:middle}
-.dg-frame-l{fill:var(--accent-strong);font:600 10px ui-monospace,monospace;text-anchor:middle}
-.dg-arrow line{stroke:var(--accent);stroke-width:1.5}
-.dg-arrow polygon{fill:var(--accent)}
-.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
-.cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0 0}
-.card{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow)}
-.card-t{font-weight:650;margin:0 0 6px;font-size:14.5px}
-.card p{margin:0;color:var(--dim);font-size:13.5px;max-width:none}
-/* concepts */
-.concept{display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;align-items:center;padding:22px 0;border-top:1px solid var(--border)}
-.concept:first-of-type{border-top:0}
-.concept-txt .card-t{font-size:16px}
-.concept-txt p{color:var(--dim);margin:0;max-width:46ch}
-.concept-code{min-width:0}
-.concept-code .code{margin:0}
-/* api */
-.api-groups{margin-top:12px}
-.api-group{margin:0 0 8px;padding:18px 0 6px;border-top:1px solid var(--border)}
-.api-group:first-child{border-top:0;padding-top:6px}
-.api-group h3{margin:0 0 10px}
-.api-m{padding:11px 0;border-bottom:1px solid var(--border)}
-.api-m:last-child{border-bottom:0}
-.api-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.api-sig{font:13px/1.5 ui-monospace,monospace;color:var(--text);background:transparent;border:0;padding:0}
-.api-ret{font:12px/1.5 ui-monospace,monospace;color:var(--accent-strong)}
-.api-desc{overflow-wrap:anywhere;margin:5px 0 0;color:var(--dim);font-size:14px}
-.table-wrap{overflow-x:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:12px}
-table.dt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
-table.dt th{text-align:left;padding:10px 14px;color:var(--faint);font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);background:var(--surface)}
-table.dt td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--dim)}
-table.dt tr:last-child td{border-bottom:0}
-table.dt td code{white-space:nowrap}
-.chip{display:inline-block;font:12px/1 ui-monospace,monospace;background:var(--chip);border:1px solid var(--border);border-radius:6px;padding:3px 7px;margin:0 4px 4px 0;color:var(--text)}
-/* recipes */
-.recipe{padding:20px 0;border-top:1px solid var(--border)}
-.recipe:first-of-type{border-top:0}
-.recipe .card-t{font-size:15.5px;margin-bottom:3px}
-.recipe>p.muted{margin:0;max-width:60ch}
-/* faq */
-.faq{border:1px solid var(--border);border-radius:11px;margin:8px 0;background:var(--surface);overflow:hidden}
-.faq>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:10px}
-.faq>summary::-webkit-details-marker{display:none}
-.faq>summary::before{content:"+";color:var(--accent);font:700 16px/1 ui-monospace,monospace;width:14px}
-.faq[open]>summary::before{content:"–"}
-.faq-body{padding:0 16px 15px 40px}
-.faq-body p{margin:0;color:var(--dim);font-size:14px}
-/* footer */
-.footer{border-top:1px solid var(--border);background:var(--bg2);margin-top:20px}
-.footer-in{padding:30px 24px 44px}
-.foot-tag{font-weight:600;margin:0 0 6px}
-.foot-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 0;font-size:13.5px}
-.foot-links span{color:var(--faint)}
-/* responsive */
-@media (max-width:1119px){:root{--bar-h:56px}}
-@media (max-width:1024px){
-  .layout{grid-template-columns:minmax(0,1fr);gap:0}
-  .rail{display:none}
-  .hero{grid-template-columns:minmax(0,1fr);gap:24px}
-  .cards-3{grid-template-columns:minmax(0,1fr)}
-  .cards-2{grid-template-columns:minmax(0,1fr)}
-  .concept{grid-template-columns:minmax(0,1fr);gap:14px}
-}
-@media (max-width:560px){
-  .shell{padding:0 16px}
-  .viewer-shell{height:62vh;min-height:360px}
-  .status{margin-left:0;width:100%}
-  h2{font-size:22px}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-</style>
-  <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IFC Viewer SDK — ฝังตัวแสดงผลลงใน CDE หรือแอปของคุณ</title>
+<meta name="description" content="ฝังตัวแสดงผล IFC ลงใน CDE ดิจิทัลทวิน หรือเครื่องมือภายใน โหลดไบต์ IFC จากแอปของคุณเอง โดยการแปลงอยู่ในเบราว์เซอร์ ไม่ต้องมีแบ็กเอนด์อัปโหลด">
+<link rel="canonical" href="https://www.ifcvieweronline.eu/sdk/th/">
+<link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/sdk/">
+<link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/sdk/es/">
+<link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/sdk/de/">
+<link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/sdk/fr/">
+<link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/sdk/pt/">
+<link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/sdk/it/">
+<link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/sdk/ca/">
+<link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/sdk/zh/">
+<link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/sdk/ja/">
+<link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/sdk/th/">
+<link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/sdk/">
+<link rel="alternate" type="text/markdown" href="/sdk/sdk.md">
+<meta property="og:title" content="IFC Viewer SDK — ฝังตัวแสดงผลลงใน CDE หรือแอปของคุณ"><meta property="og:description" content="ฝังตัวแสดงผล IFC ลงใน CDE ดิจิทัลทวิน หรือเครื่องมือภายใน โหลดไบต์ IFC จากแอปของคุณเอง โดยการแปลงอยู่ในเบราว์เซอร์ ไม่ต้องมีแบ็กเอนด์อัปโหลด"><meta property="og:type" content="website"><meta property="og:url" content="https://www.ifcvieweronline.eu/sdk/th/">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('lp-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="stylesheet" href="/fonts.css">
+<style>
 .lc-top.sn{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--r-ctl:8px;--sn-h:64px;--sn-hover:color-mix(in srgb,var(--lc-ink) 6%,transparent);--sn-in:cubic-bezier(.22,1,.36,1);--sn-sheet:cubic-bezier(.32,.72,0,1);color-scheme:dark;position:sticky;top:0;z-index:50;display:block;margin:0;padding:0;width:auto;max-width:none;text-align:left;background:var(--lc-canvas);border:0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:15px;line-height:1.3;letter-spacing:normal;-webkit-tap-highlight-color:transparent}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
 :root[data-theme="light"] .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
@@ -324,11 +137,181 @@ table.dt td code{white-space:nowrap}
 @keyframes sn-line{from{border-bottom-color:transparent}to{border-bottom-color:var(--lc-line)}}
 @media (forced-colors:active){.sn .sn-s::after{background:Highlight}.sn a.sn-cta,.sn a.sn-btn{border:1px solid ButtonText}}
 @media print{.lc-top.sn{display:none}}
+
+footer.sf.sf{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--m:.36px;color-scheme:dark;display:block;clear:both;margin:0;padding:0;width:auto;max-width:none;border:0;border-top:1px solid var(--lc-line);background:var(--lc-canvas);color:var(--lc-text-2);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:14px;line-height:1.45;letter-spacing:normal;text-align:left}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sf.sf *{box-sizing:border-box}
+.sf .sf-in{max-width:1256px;margin:0 auto;padding:56px max(28px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+.sf.sf ul{list-style:none;margin:0;padding:0}.sf.sf li{margin:0;padding:0}
+.sf.sf a{color:var(--lc-text-2);font-size:inherit;font-weight:400;text-decoration:none}
+.sf.sf a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:4px}
+.sf .sf-draw{position:relative;margin:0;padding:0;border:0;background:none}
+.sf .sf-say{position:absolute;top:0;left:0;max-width:430px}
+.sf.sf h2{margin:0;padding:0;border:0;color:var(--lc-text);font-size:26px;font-weight:600;line-height:1.18;letter-spacing:-.022em;text-align:left;text-wrap:balance}
+.sf.sf .sf-say p{margin:10px 0 0;color:var(--lc-text-2);font-size:15px;line-height:1.5;text-wrap:pretty}
+.sf.sf .sf-sky{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto}
+.sf.sf .sf-m,.sf.sf .sf-m>a{display:grid;grid-row:1/span 2;grid-template-rows:subgrid;align-items:end}
+.sf.sf .sf-m>a{position:relative;padding:0 0 4px;color:var(--lc-text-2)}
+.sf .sf-e{display:block;overflow:clip;overflow-clip-margin:0;border-bottom:1px solid var(--lc-text-3)}
+.sf .sf-e i{display:block;width:calc(var(--w)*var(--m));height:calc(var(--h)*var(--m));background:color-mix(in srgb,var(--lc-text) 34%,var(--lc-canvas));-webkit-mask:var(--src) 0 100%/100% 100% no-repeat;mask:var(--src) 0 100%/100% 100% no-repeat;transition:background-color 160ms ease}
+.sf .sf-n,.sf .sf-h{display:block;font-size:13px;line-height:1.4}
+.sf .sf-w{align-self:start;padding:10px 6px 0 0}
+.sf .sf-n{color:var(--lc-text);font-weight:500}
+.sf .sf-h{color:var(--lc-text-3);font-variant-numeric:tabular-nums}
+.sf .sf-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin:48px 0 0;padding:0;max-width:none}
+.sf.sf .sf-g{margin:0 0 6px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.5;letter-spacing:normal;text-transform:none}
+.sf .sf-cols a,.sf .sf-row a,.sf .sf-row span{display:inline-flex;align-items:center;min-height:32px;line-height:1.35}
+.sf.sf .sf-cols a{color:var(--lc-text)}
+.sf .sf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:0 24px;align-items:baseline;margin:28px 0 0;padding:14px 0 0;max-width:none;border-top:1px solid var(--lc-line)}
+.sf .sf-row+.sf-row{margin-top:14px}
+.sf .sf-row ul{display:flex;flex-wrap:wrap;gap:0 20px}
+.sf .sf-row [aria-current]{color:var(--lc-text);font-weight:500}
+.sf.sf .sf-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--lc-line);color:var(--lc-text-3);font-size:13px;line-height:1.5}
+.sf.sf .sf-end a{color:inherit;text-decoration:underline;text-decoration-color:var(--lc-line);text-underline-offset:3px}
+@media (hover:hover){
+.sf.sf .sf-cols a:hover,.sf.sf .sf-row a:hover{color:var(--lc-accent-text)}.sf.sf .sf-end a:hover{color:var(--lc-text)}
+.sf .sf-m>a:hover i{background-color:var(--lc-accent-text)}.sf .sf-m>a:hover .sf-n{color:var(--lc-accent-text)}
+}
+.sf .sf-m>a:focus-visible i{background-color:var(--lc-accent-text)}
+@media (max-width:899px){
+footer.sf.sf{--m:.27px}
+.sf .sf-in{padding-top:44px}
+.sf .sf-say{max-width:320px}
+.sf .sf-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:639px){
+footer.sf.sf{--m:.24px;font-size:15px}
+.sf .sf-in{padding:36px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.sf .sf-say{position:static;max-width:none}
+.sf.sf h2{font-size:23px}
+.sf.sf .sf-sky{grid-template-columns:.8fr 1.1fr 1.1fr 1fr;margin-top:12px}
+.sf.sf .sf-torre-poblenou,.sf.sf .sf-swfc{display:none}
+.sf .sf-cols{gap:24px 16px;margin-top:36px}
+.sf .sf-cols a{min-height:44px}
+.sf .sf-row{display:block}.sf .sf-row a,.sf .sf-row span{min-height:40px}
+.sf.sf .sf-end{display:block}.sf .sf-end span{display:block}.sf .sf-end span+span{margin-top:6px}
+}
+@media (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:view()){
+.sf .sf-e i{animation:sf-rise linear both;animation-timeline:view(nearest);animation-range:entry 0% entry 100%}
+}
+}
+@keyframes sf-rise{from{transform:translateY(100%)}}
+@media (forced-colors:active){.sf .sf-e i{forced-color-adjust:none;background:CanvasText}}
+@media print{footer.sf.sf{display:none}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#100f0c;--panel:#181714;--raised:#21201d;--line:#34332e;--ink:#ecebe7;--ink2:#b2b1ab;--ink3:#94928d;--link:#55cac3;--fill:#0a8481;--warn:#f2af48;
+--c-com:#94928d;--c-str:#a5cf9f;--c-kw:#55cac3;--c-num:#e6b566;--c-tag:#9dbbe0;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--bar:64px}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f3f0;--panel:#fefdfc;--raised:#e9e8e4;--line:#d5d4d0;--ink:#1c1b16;--ink2:#4e4d48;--ink3:#65635e;--link:#00696a;--fill:#00696a;--warn:#915c08;
+--c-com:#65635e;--c-str:#206b38;--c-kw:#00696a;--c-num:#8a4b08;--c-tag:#24578f}
+html{scroll-padding-top:calc(var(--bar) + 24px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-underline-offset:.18em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--fill);color:#fff;padding:12px 16px}
+.docs{max-width:1400px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:264px minmax(0,1fr);gap:0 52px}
+.lc-top.sn .sn-in,footer.sf.sf .sf-in{max-width:1400px}
+/* side */
+.side{position:sticky;top:var(--bar);align-self:start;height:calc(100vh - var(--bar));display:flex;flex-direction:column;padding-top:28px;z-index:5}
+.side details{flex:0 1 auto;min-height:0;overflow:auto;padding:0 8px 40px 0;scrollbar-width:thin}
+.side summary{display:none}
+.ver{margin:0 0 14px;font-size:15px;font-weight:600}.ver a{color:var(--ink3);font:400 13px var(--mono);margin-left:8px;text-decoration:none}
+.find{position:relative;margin:0 0 20px}
+.find input{width:100%;height:44px;padding:0 22px 0 12px;font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.find input::placeholder{color:var(--ink3)}
+.find kbd{position:absolute;right:10px;top:12px;font:13px/20px var(--mono);color:var(--ink3);pointer-events:none}
+.find input:focus+kbd{display:none}
+#q-list{position:absolute;top:48px;left:0;width:min(440px,calc(100vw - 40px));max-height:60vh;overflow:auto;margin:0;padding:6px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgb(0 0 0/.22);z-index:9}
+#q-list a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:8px 10px;border-radius:5px;color:var(--ink);text-decoration:none}
+#q-list b{font:500 14px/1.5 var(--mono);overflow-wrap:anywhere}#q-list small{font-size:13px;color:var(--ink3)}
+#q-list span{grid-column:1/-1;font-size:13.5px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#q-list [aria-selected=true] a{background:var(--raised)}#q-list .none{padding:10px;color:var(--ink2);font-size:14px}
+@media(hover:hover){#q-list a:hover{background:var(--raised)}.side li a:hover{color:var(--ink)}}
+.side ul{list-style:none;margin:0;padding:0}
+.side li a{display:block;padding:6px 0;color:var(--ink2);font-size:15px;line-height:1.4;text-decoration:none}
+.side li>[aria-current=page]{color:var(--ink);font-weight:600}
+.side ul ul{margin:2px 0 12px;border-left:1px solid var(--line)}
+.side ul ul a{font-size:14px;padding:5px 0 5px 14px;margin-left:-1px;border-left:1px solid transparent}
+.side ul ul [aria-current=true]{color:var(--link);border-color:var(--link)}
+.side-end{margin-top:22px!important;padding-top:16px!important;border-top:1px solid var(--line)}.side-end a{font-size:14px!important}
+/* text */
+main{min-width:0;padding:44px 0 96px}
+h1{font-size:clamp(30px,3.6vw,42px);line-height:1.12;letter-spacing:-.022em;font-weight:600;margin:0 0 16px;max-width:20ch;text-wrap:balance}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.014em;font-weight:600;margin:72px 0 12px;text-wrap:balance}
+h3{font-size:18px;line-height:1.35;font-weight:600;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:68ch;text-wrap:pretty}.lede{font-size:18px;line-height:1.55;color:var(--ink2)}
+h2 a,h3 a.hash{color:inherit;text-decoration:none}
+code{font-variant-ligatures:none;font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+:is(p,li,td,dd) code{background:var(--raised);padding:.1em .34em;border-radius:4px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.go,.go2{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:500;font-size:16px;text-decoration:none;border:1px solid var(--fill);cursor:pointer;font-family:inherit}
+.go{background:var(--fill);color:#fff}.go2{color:var(--ink);border-color:var(--line);background:none}
+@media(hover:hover){.go:hover{filter:brightness(.88)}.go2:hover{border-color:var(--ink3)}}
+/* code */
+figure.code{margin:0 0 20px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:0 4px 0 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink3)}
+figure.code button{min-height:36px;padding:0 10px;border:0;background:none;color:var(--ink2);font:500 13px 'Geist',sans-serif;cursor:pointer}figure.code button.ok{color:var(--link)}
+pre{margin:0;padding:14px;overflow:auto;font:400 13.5px/1.6 var(--mono);tab-size:2;font-variant-ligatures:none}pre code{font:inherit;overflow-wrap:normal}
+.t-com{color:var(--c-com)}.t-str{color:var(--c-str)}.t-kw{color:var(--c-kw)}.t-const,.t-num{color:var(--c-num)}.t-tag,.t-attr{color:var(--c-tag)}
+/* tabs */
+[role=tablist]{display:flex;overflow-x:auto;gap:20px;margin:20px 0 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
+[role=tab]{min-height:44px;padding:0;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink2);font:500 15px 'Geist',sans-serif;cursor:pointer;white-space:nowrap}
+[hidden]{display:none!important}
+[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--link)}
+/* tables and facts */
+.tw{overflow-x:auto;margin:20px 0 24px}
+td:nth-child(3) .ty{overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
+th{text-align:left;font-size:13.5px;font-weight:500;color:var(--ink3);padding:0 20px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{vertical-align:top;padding:12px 20px 12px 0;border-bottom:1px solid var(--line)}td:last-child,th:last-child{padding-right:0}
+td:first-child{font-weight:500}td code{white-space:normal}td .ty{background:none;padding:0;color:var(--ink2);font-size:13.5px}
+.facts{margin:36px 0 0;border-top:1px solid var(--line);max-width:860px}.facts div{display:grid;grid-template-columns:150px 1fr;gap:4px 24px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-weight:500}.facts dd{margin:0;color:var(--ink2)}
+.note{margin:24px 0;padding:14px 18px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 6px 6px 0;background:var(--panel);max-width:76ch}.note p{margin:0}.note b{display:block;margin-bottom:2px}
+.checks{margin:16px 0;padding:0;list-style:none;max-width:72ch}.checks li{padding:12px 0;border-bottom:1px solid var(--line)}.checks li:first-child{border-top:1px solid var(--line)}
+.links{list-style:none;margin:16px 0 0;padding:0;columns:2;column-gap:40px;max-width:860px}.links li{break-inside:avoid;border-bottom:1px solid var(--line)}.links a{display:block;padding:11px 0;text-decoration:none}
+/* how */
+.how{display:grid;grid-template-columns:1fr auto 1.6fr;align-items:stretch;margin:24px 0;max-width:860px;font-size:15px}
+.how div{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:16px 18px}.how b{display:block}.how span{color:var(--ink2)}
+.how i{align-self:center;font:normal 13px var(--mono);color:var(--ink2);padding:0 14px;text-align:center}.how i::after{content:'';display:block;height:1px;margin-top:6px;background:var(--link)}
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);margin:20px 0}
+.demo ol{list-style:none;margin:0;padding:8px;border-right:1px solid var(--line)}
+.demo li button{width:100%;min-height:44px;text-align:left;border:0;border-radius:5px;background:none;color:var(--ink);font:400 13.5px/1.45 var(--mono);padding:9px 10px;cursor:pointer;overflow-wrap:anywhere}
+.demo li button:disabled{color:var(--ink3);cursor:default}.demo li [aria-current=true]{background:var(--raised)}
+@media(hover:hover){.demo li button:not(:disabled):hover{background:var(--raised)}}
+.stage{position:relative;height:440px;background:var(--raised)}#demo-view{height:100%}
+.poster{position:absolute;inset:0;display:grid;place-items:center}.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.poster .go{position:relative}
+.demo figure{grid-column:1/-1;margin:0;border-top:1px solid var(--line)}.demo figcaption{padding:10px 14px 0;font-size:13px;color:var(--ink3)}
+#demo-out{height:180px;white-space:pre-wrap}
+/* reference */
+.m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;padding:28px 0 12px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--bar) + 12px)}
+.m h3{margin:0 0 10px;font:500 17px/1.4 var(--mono);overflow-wrap:anywhere}.m .sig{padding:0;margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2);font-size:13.5px}
+.m .meta{font-size:13.5px;color:var(--ink3);margin:0 0 14px}.m .meta span+span::before{content:'·';margin:0 8px}
+.m figure.code{align-self:start}.m figure.code pre{white-space:pre-wrap;overflow-wrap:anywhere}.m p{margin-bottom:10px}
+.ty-box{margin:0 0 16px;font-size:14px}.ty-box summary{min-height:32px;cursor:pointer;color:var(--ink2);line-height:32px}.ty-box summary code{color:var(--link)}
+.ty-box pre{border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12.5px;margin:8px 0;scroll-margin-top:calc(var(--bar) + 12px)}
+.uses{font-size:14px;color:var(--ink3)}
+.recipe+.recipe{margin-top:44px}
+details.q{border-bottom:1px solid var(--line);max-width:860px}details.q summary{padding:14px 0;font-weight:500;cursor:pointer}
+.nextp{margin-top:88px;padding-top:20px;border-top:1px solid var(--line);font-size:18px}.nextp span{display:block;font-size:14px;color:var(--ink3)}
+.log{max-width:76ch}.log li{margin:0 0 14px}.log{padding:0;list-style:none}
+@media(max-width:1180px){.m{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:999px){
+.docs{display:block;padding:0 20px}
+.side{position:relative;top:0;height:auto;padding-top:20px}.side details{padding:0}
+.side summary{display:flex;align-items:center;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-weight:500;cursor:pointer}
+.side nav{padding-top:12px}.find{margin-bottom:10px}.find input{font-size:16px;height:48px}.find kbd{display:none}.side li a{padding:10px 0}.side ul ul a{padding:9px 0 9px 14px}
+main{padding-top:32px}h2{margin-top:56px}}
+@media(max-width:640px){
+.demo,.how{grid-template-columns:minmax(0,1fr)}.demo ol{border:0;order:2}.demo .stage{height:340px}.demo figure{order:3}.how i{padding:12px 0}.how i::after{width:1px;height:16px;margin:6px auto 0}
+.facts div{grid-template-columns:1fr}.links{columns:1}
+table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,tr,td){display:block}table.stack td{border:0;padding:0 0 4px}table.stack tr{padding:14px 0;border-bottom:1px solid var(--line)}}
 </style>
 </head>
-<body>
-  <a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
-  <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
+<body data-page="start" data-base="/sdk/th/">
+<a class="skip" href="#main">ข้ามไปยังเนื้อหา</a>
+<header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
       <a href="/th/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="เมนูหลัก">
@@ -358,15 +341,17 @@ table.dt td code{white-space:nowrap}
       </div>
     </div>
   </header>
-
-  <div class="shell layout">
-    <aside class="rail"><p class="rail-v">IFC Viewer SDK<span>v1.22.0</span></p><nav aria-label="ในหน้านี้"><p class="rail-h">ในหน้านี้</p><ul><li><a href="#quickstart" data-spy="quickstart">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="#demo" data-spy="demo">เดโมสด</a></li><li><a href="#how" data-spy="how">ทำงานอย่างไร</a></li><li><a href="#concepts" data-spy="concepts">แนวคิดหลัก</a></li><li><a href="#api" data-spy="api">อ้างอิง API</a></li><li><a href="#recipes" data-spy="recipes">สูตรสำเร็จ</a></li><li><a href="#validation" data-spy="validation">วงจรการตรวจสอบ</a></li><li><a href="#versions" data-spy="versions">ตรึงเวอร์ชัน</a></li><li><a href="#faq" data-spy="faq">การแก้ปัญหา</a></li></ul></nav></aside>
-    <main id="main" tabindex="-1">
-      <section class="hero"><div class="hero-main"><p class="eyebrow">IFC Viewer SDK · v1.22.0</p><h1>ฝังตัวแสดงผล IFC ลงในผลิตภัณฑ์ของคุณเอง</h1><p class="lede">แทรกตัวแสดงผลบนเบราว์เซอร์เดียวกันลงใน CDE ดิจิทัลทวิน หรือเครื่องมือภายในของโครงการ โหลดข้อมูล IFC จากแอปของคุณ โดยแต่ละโมเดลถูกประมวลผลที่ฝั่งไคลเอนต์</p><div class="cta"><a class="btn primary" href="#quickstart">เริ่มต้น</a><a class="btn" href="#demo">ดูเดโมสด</a></div></div><div class="hero-peek"><p class="peek-l">สามบรรทัดถึงการเรนเดอร์ครั้งแรก</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#viewer"</span>);
-
-<span class="t-kw">await</span> viewer.add(<span class="t-str">"project.ifc"</span>, ifcBytes);
-<span class="t-com">// → rendered, validated, all on the client</span></code></pre></figure></div></section><ul class="trust" aria-label="IFC Viewer SDK"><li><span class="t-ic" aria-hidden="true">◆</span>ทำงานฝั่งไคลเอนต์ 100%</li><li><span class="t-ic" aria-hidden="true">↑</span>ไม่ต้องมีแบ็กเอนด์สำหรับอัปโหลด</li><li><span class="t-ic" aria-hidden="true">∅</span>ไม่มี dependency ตอนรันไทม์</li><li><span class="t-ic" aria-hidden="true">⌀</span>ตัวห่อขนาด ~6 KB</li><li><span class="t-ic" aria-hidden="true">TS</span>มี type ของ TypeScript</li><li><span class="t-ic" aria-hidden="true">文</span>10 ภาษา</li><li><span class="t-ic" aria-hidden="true">✓</span>เอนจินที่ผ่านการตรวจด้วย IDS</li></ul>
-      <section id="quickstart" class="sec"><p class="eyebrow">การติดตั้ง</p><h2><a class="anchor" href="#quickstart" tabindex="-1" aria-hidden="true">#</a>เริ่มต้นอย่างรวดเร็ว</h2><p class="lede">เลือกสแตกของคุณ คัดลอก วาง แล้วเรนเดอร์ — ไม่ต้องมีขั้นตอน build ไม่ต้องใช้ API key</p><div class="tabs" data-persist="fw"><div class="tablist" role="tablist" aria-label="เริ่มต้นอย่างรวดเร็ว"><button class="tab" role="tab" id="qs-t0" aria-controls="qs-p0" aria-selected="true" tabindex="0">JavaScript</button><button class="tab" role="tab" id="qs-t1" aria-controls="qs-p1" aria-selected="false" tabindex="-1">Web component</button><button class="tab" role="tab" id="qs-t2" aria-controls="qs-p2" aria-selected="false" tabindex="-1">React</button><button class="tab" role="tab" id="qs-t3" aria-controls="qs-p3" aria-selected="false" tabindex="-1">Vue</button></div><div class="tabpanel" role="tabpanel" id="qs-p0" aria-labelledby="qs-t0"><figure class="code"><figcaption class="code-bar"><span class="code-lang">HTML</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;div</span> <span class="t-attr">id</span>=<span class="t-str">"viewer"</span> <span class="t-attr">style</span>=<span class="t-str">"height:520px"</span>&gt;<span class="t-tag">&lt;/div</span>&gt;
+<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/th/versions/">1.22.0</a></p>
+<div class="find"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-label="ค้นหาในเอกสาร" placeholder="ค้นหาในเอกสาร" data-index="/sdk/search/th.json" data-none="ไม่พบชื่อนี้"><kbd aria-hidden="true">/</kbd><ul id="q-list" role="listbox" aria-label="ค้นหาในเอกสาร" hidden></ul></div>
+<details open><summary>สารบัญ</summary><nav aria-label="IFC Viewer SDK"><ul><li><a href="/sdk/th/" aria-current="page">ภาพรวม</a><ul><li><a href="#quickstart">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="#demo">เดโมสด</a></li><li><a href="#how">ทำงานอย่างไร</a></li><li><a href="#security">ข้อมูลใดออกจากเบราว์เซอร์</a></li><li><a href="#build">สูตรสำเร็จ</a></li></ul></li><li><a href="/sdk/th/accounts/">ลูกค้าและโมเดลของลูกค้า</a></li><li><a href="/sdk/th/guides/">คู่มือ</a></li><li><a href="/sdk/th/reference/">ข้อมูลอ้างอิง</a></li><li><a href="/sdk/th/versions/">เวอร์ชัน</a></li></ul></nav>
+<ul class="side-end"><li><a href="/sdk/sdk.md">ทั้งหมดในไฟล์ Markdown เดียว สำหรับผู้ช่วย AI (ภาษาอังกฤษ)</a></li><li><a href="https://github.com/j03rul4nd/ifc-viewer-online">ซอร์สโค้ด (MIT)</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<h1>ฝังตัวแสดงผล IFC ลงในผลิตภัณฑ์ของคุณเอง</h1><p class="lede">แทรกตัวแสดงผลบนเบราว์เซอร์เดียวกันลงใน CDE ดิจิทัลทวิน หรือเครื่องมือภายในของโครงการ โหลดข้อมูล IFC จากแอปของคุณ โดยแต่ละโมเดลถูกประมวลผลที่ฝั่งไคลเอนต์</p>
+<div class="acts"><a class="go" href="#quickstart">เริ่มต้น</a><a class="go2" href="/sdk/th/reference/">อ้างอิง API</a></div>
+<dl class="facts"><div><dt>ขนาด</dt><dd>บีบอัดแล้ว 26 KB ไม่มีไลบรารีอื่น ตัวโปรแกรมดูโหลดแยกใน iframe ของตัวเอง</dd></div><div><dt>การติดตั้ง</dt><dd>ES module เดียว นำเข้าด้วย URL ไม่ต้อง build และไม่ต้องใช้คีย์</dd></div><div><dt>TypeScript</dt><dd>มีนิยามชนิดข้อมูลครบถ้วนคู่กับโมดูลในทุกเวอร์ชัน <a href="/sdk/ifc-viewer.es.d.ts">ifc-viewer.es.d.ts</a></dd></div><div><dt>ราคา</dt><dd>ฟรี รวมถึงในผลิตภัณฑ์เชิงพาณิชย์ <a href="https://github.com/j03rul4nd/ifc-viewer-online">ซอร์สโค้ด (MIT)</a></dd></div></dl>
+<h2 id="quickstart"><a href="#quickstart">เริ่มต้นอย่างรวดเร็ว</a></h2><p>เลือกสแตกของคุณ คัดลอก วาง แล้วเรนเดอร์ — ไม่ต้องมีขั้นตอน build ไม่ต้องใช้ API key</p>
+<div role="tablist" aria-label="เริ่มต้นอย่างรวดเร็ว"><button role="tab" type="button" id="qs-t0" aria-controls="qs-p0" aria-selected="true" tabindex="0">JavaScript</button><button role="tab" type="button" id="qs-t1" aria-controls="qs-p1" aria-selected="false" tabindex="-1">Web component</button><button role="tab" type="button" id="qs-t2" aria-controls="qs-p2" aria-selected="false" tabindex="-1">React</button><button role="tab" type="button" id="qs-t3" aria-controls="qs-p3" aria-selected="false" tabindex="-1">Vue</button></div>
+<div role="tabpanel" id="qs-p0" aria-labelledby="qs-t0"><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="คัดลอกแล้ว!">คัดลอก</button></figcaption><pre tabindex="0"><code><span class="t-tag">&lt;div</span> <span class="t-attr">id</span>=<span class="t-str">"viewer"</span> <span class="t-attr">style</span>=<span class="t-str">"height:520px"</span>&gt;<span class="t-tag">&lt;/div</span>&gt;
 <span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span>&gt;
   <span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>;
 
@@ -375,10 +360,10 @@ table.dt td code{white-space:nowrap}
   <span class="t-com">// Load IFC bytes from your app — nothing is uploaded</span>
   <span class="t-kw">const</span> bytes = <span class="t-kw">await</span> fetch(<span class="t-str">"/models/project.ifc"</span>).then(r =&gt; r.arrayBuffer());
   <span class="t-kw">await</span> viewer.add(<span class="t-str">"project.ifc"</span>, bytes);
-<span class="t-tag">&lt;/script</span>&gt;</code></pre></figure></div><div class="tabpanel" role="tabpanel" id="qs-p1" aria-labelledby="qs-t1" hidden><p class="muted">ไม่ต้องเขียน JavaScript — วางแท็กลงในหน้าเว็บหรือแดชบอร์ดใดก็ได้ แล้วกำหนดแอตทริบิวต์</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">HTML</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span> <span class="t-attr">src</span>=<span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>&gt;<span class="t-tag">&lt;/script</span>&gt;
+<span class="t-tag">&lt;/script</span>&gt;</code></pre></figure></div><div role="tabpanel" id="qs-p1" aria-labelledby="qs-t1" hidden><p>ไม่ต้องเขียน JavaScript — วางแท็กลงในหน้าเว็บหรือแดชบอร์ดใดก็ได้ แล้วกำหนดแอตทริบิวต์</p><figure class="code"><figcaption><span>Web component</span><button type="button" data-copy="คัดลอกแล้ว!">คัดลอก</button></figcaption><pre tabindex="0"><code><span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span> <span class="t-attr">src</span>=<span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>&gt;<span class="t-tag">&lt;/script</span>&gt;
 
 <span class="t-tag">&lt;ifc-viewer</span> <span class="t-attr">model</span>=<span class="t-str">"https://your-cde.com/model.ifc"</span> <span class="t-attr">ui</span>=<span class="t-str">"minimal"</span> <span class="t-attr">accent</span>=<span class="t-str">"#3fa866"</span>
-            <span class="t-attr">style</span>=<span class="t-str">"display:block;height:520px"</span>&gt;<span class="t-tag">&lt;/ifc-viewer</span>&gt;</code></pre></figure></div><div class="tabpanel" role="tabpanel" id="qs-p2" aria-labelledby="qs-t2" hidden><p class="muted">mount ใน effect และคืนทรัพยากรตอน unmount ปลอดภัยกับการเรียกซ้ำสองครั้งของ StrictMode ใน React 18</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">React</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">import</span> { useEffect, useRef } <span class="t-kw">from</span> <span class="t-str">"react"</span>;
+            <span class="t-attr">style</span>=<span class="t-str">"display:block;height:520px"</span>&gt;<span class="t-tag">&lt;/ifc-viewer</span>&gt;</code></pre></figure></div><div role="tabpanel" id="qs-p2" aria-labelledby="qs-t2" hidden><p>mount ใน effect และคืนทรัพยากรตอน unmount ปลอดภัยกับการเรียกซ้ำสองครั้งของ StrictMode ใน React 18</p><figure class="code"><figcaption><span>React</span><button type="button" data-copy="คัดลอกแล้ว!">คัดลอก</button></figcaption><pre tabindex="0"><code><span class="t-kw">import</span> { useEffect, useRef } <span class="t-kw">from</span> <span class="t-str">"react"</span>;
 <span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>;
 
 <span class="t-kw">export</span> <span class="t-kw">function</span> ModelViewer({ url }) {
@@ -390,7 +375,7 @@ table.dt td code{white-space:nowrap}
   }, [url]);
 
   <span class="t-kw">return</span> &lt;div ref={host} style={{ height: <span class="t-num">520</span> }} /&gt;;
-}</code></pre></figure></div><div class="tabpanel" role="tabpanel" id="qs-p3" aria-labelledby="qs-t3" hidden><p class="muted">mount ที่ onMounted และคืนทรัพยากรที่ onUnmounted</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">Vue</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;script</span> setup&gt;
+}</code></pre></figure></div><div role="tabpanel" id="qs-p3" aria-labelledby="qs-t3" hidden><p>mount ที่ onMounted และคืนทรัพยากรที่ onUnmounted</p><figure class="code"><figcaption><span>Vue</span><button type="button" data-copy="คัดลอกแล้ว!">คัดลอก</button></figcaption><pre tabindex="0"><code><span class="t-tag">&lt;script</span> setup&gt;
 <span class="t-kw">import</span> { onMounted, onUnmounted, ref } <span class="t-kw">from</span> <span class="t-str">"vue"</span>;
 <span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>;
 
@@ -402,161 +387,65 @@ onUnmounted(() =&gt; viewer &amp;&amp; viewer.dispose());
 
 <span class="t-tag">&lt;template</span>&gt;
   <span class="t-tag">&lt;div</span> <span class="t-attr">ref</span>=<span class="t-str">"host"</span> <span class="t-attr">style</span>=<span class="t-str">"height: 520px"</span> /&gt;
-<span class="t-tag">&lt;/template</span>&gt;</code></pre></figure></div></div><div class="callout" role="note"><p class="callout-t">โฮสต์โดยเราหรือโฮสต์เอง</p><p>ตัวอย่างโค้ดนำเข้าจาก CDN ของเรา ซึ่งใช้ได้กับทุกออริจิน หากต้องการโฮสต์เอง ให้เสิร์ฟ ifc-viewer.es.js จากโดเมนของคุณ — SDK จะหา URL ของแอปโดยอ้างอิงตำแหน่งของสคริปต์เอง หากแอปอยู่ที่อื่น ให้กำหนดตัวเลือก baseUrl</p></div><p class="muted small">ยังไม่มีแพ็กเกจ npm: นำเข้าโมดูลผ่าน URL (ด้านบน) หรือรวม ifc-viewer.es.js ไว้ในแอปของคุณ</p></section>
-      <section id="demo" class="sec"><p class="eyebrow">พิสูจน์</p><h2><a class="anchor" href="#demo" tabindex="-1" aria-hidden="true">#</a>เดโมสด</h2><p class="lede">หน้านี้กำลังรัน SDK คลิกปุ่มควบคุมเพื่อดึงไฟล์ IFC ตัวอย่างและสั่งงานตัวแสดงผล — แต่ละปุ่มจะแสดงเมธอดที่เรียกใช้</p><div class="demo-wrap"><div class="row"><button class="demo primary" id="load">โหลด IFC ตัวอย่าง</button><button class="demo" id="isolate" disabled>แยกผนัง</button><button class="demo" id="top" disabled>มุมมองด้านบน</button><button class="demo" id="fit" disabled>พอดี</button><button class="demo" id="reset" disabled>รีเซ็ตกล้อง</button><button class="demo" id="shot" aria-label="Screenshot" disabled>📷</button><button class="demo" id="clear" disabled>ล้าง</button><span class="status" id="status" role="status" aria-live="polite">ว่าง</span></div><div class="demo-meta"><span class="demo-call-l">การเรียกล่าสุด</span> <code class="demo-call" id="democall">—</code></div><div class="bar-track"><div id="bar" class="bar-fill"></div></div><div class="viewer-shell"><div id="viewer" style="height:100%"></div></div><p class="demo-hint" id="demohint" role="alert" hidden>⚠ โฮสต์ตัวอย่างอาจกำลังจำกัดอัตราการเรียก ลองใหม่อีกครั้งในอีกสักครู่</p></div></section>
-      <section id="how" class="sec"><p class="eyebrow">สถาปัตยกรรม</p><h2><a class="anchor" href="#how" tabindex="-1" aria-hidden="true">#</a>ทำงานอย่างไร</h2><p class="lede">ตัวห่อขนาดเล็กมากในหน้าเว็บของคุณ ตัวแสดงผลเต็มรูปแบบใน iframe ที่แยกออกมา ไบต์ของคุณส่งผ่านระหว่างกัน — และถูกประมวลผลในที่ที่มันอยู่แล้ว</p><div class="diagram-wrap"><svg class="diagram" viewBox="0 0 720 180" role="img" aria-label="แอปของคุณส่งไบต์ IFC ให้ SDK ซึ่งส่งต่อผ่าน postMessage ไปยัง iframe ที่แยกออกมา ที่นั่น three.js และ web-ifc (WebAssembly) จะ parse และเรนเดอร์โมเดลในเบราว์เซอร์ของผู้เข้าชม ไม่มีการอัปโหลดใด ๆ" xmlns="http://www.w3.org/2000/svg"><rect class="dg-frame" x="300" y="28" width="408" height="124" rx="16"/><text class="dg-frame-l" x="504" y="146">เบราว์เซอร์ของผู้เข้าชม — ไม่มีการอัปโหลด</text><rect class="dg-box" x="12" y="46" width="150" height="78" rx="12"/><text class="dg-t" x="87" y="80">แอปของคุณ</text><rect class="dg-box" x="318" y="46" width="150" height="78" rx="12"/><text class="dg-t" x="393" y="80">SDK · ~6 KB</text><rect class="dg-box" x="540" y="46" width="156" height="78" rx="12"/><text class="dg-t" x="618" y="80">iframe ที่แยกออกมา</text><text class="dg-s" x="618" y="100">three.js · web-ifc · WASM</text><g class="dg-arrow"><line x1="164" y1="85" x2="316" y2="85"/><polygon points="316,85 306,80 306,90"/><text class="dg-l" x="240" y="76">ไบต์ IFC</text></g><g class="dg-arrow"><line x1="470" y1="85" x2="538" y2="85"/><polygon points="538,85 528,80 528,90"/><text class="dg-l" x="504" y="76">postMessage</text></g></svg></div><div class="cards-3"><div class="card"><p class="card-t">แอปของคุณ</p><p>โมดูล ES ขนาด ~6 KB ที่สร้าง iframe และ JS API แบบมี type น้ำหนักของ 3D และการ parse ไม่แตะบันเดิลของคุณเลย</p></div><div class="card"><p class="card-t">สะพาน postMessage</p><p>ไบต์ IFC ถูกโอนไปยัง iframe ในรูป ArrayBuffer (ไม่มีการคัดลอก) คำสั่งและคำค้นเป็นข้อความแบบ request/response ที่จับคู่กัน</p></div><div class="card"><p class="card-t">ตัวแสดงผล</p><p>three.js และ web-ifc ที่คอมไพล์เป็น WebAssembly ทำการ parse และเรนเดอร์โมเดลภายใน iframe — บนเครื่องของผู้เข้าชม</p></div></div><div class="cards-2"><div class="card"><p class="card-t">ทำไมจึงเป็นส่วนตัว</p><p>โมเดลไม่เคยไปถึงเซิร์ฟเวอร์ ไม่มีสายการอัปโหลดให้ต้องดูแลความปลอดภัย ไม่มีคำถามเรื่องถิ่นที่อยู่ของข้อมูล ไม่มีคิวตามขนาดไฟล์</p></div><div class="card"><p class="card-t">ทำไมจึงขยายตัวได้</p><p>การคำนวณเกิดขึ้นบนอุปกรณ์ของผู้เข้าชมแต่ละคน การเสิร์ฟโมเดล 200 MB มีต้นทุนเท่ากับ 2 MB — เพราะมันคือไฟล์สแตติก</p></div></div></section>
-      <section id="concepts" class="sec"><p class="eyebrow">แนวคิด</p><h2><a class="anchor" href="#concepts" tabindex="-1" aria-hidden="true">#</a>แนวคิดหลัก</h2><p class="lede">สี่เรื่องที่ควรรู้ก่อนลงมือสร้าง</p><div class="concept"><div class="concept-txt"><p class="card-t">การ mount และความพร้อม</p><p>new IfcViewer(target) จะ mount ทันทีและเก็บคำสั่งไว้ในคิวจนกว่าตัวแสดงผลจะพร้อม ส่วน await IfcViewer.create(target) (หรือ whenReady()) จะให้อินสแตนซ์ที่ใช้ได้ทันที</p></div><div class="concept-code"><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// queues commands until ready</span>
-<span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#viewer"</span>);
-
-<span class="t-com">// …or await an instance that is ready to use</span>
-<span class="t-kw">const</span> viewer = <span class="t-kw">await</span> IfcViewer.create(<span class="t-str">"#viewer"</span>);</code></pre></figure></div></div><div class="concept"><div class="concept-txt"><p class="card-t">ไบต์หรือ URL</p><p>add(name, bytes) ส่งไบต์ที่คุณมีอยู่แล้ว — ไม่เกี่ยวกับ CORS และไม่มีการอัปโหลด บัฟเฟอร์จะถูกโอน (กลายเป็น detached) ดังนั้นให้ส่งสำเนาไปหากยังต้องใช้ ส่วน addFromUrl(url) จะดึงจาก URL สาธารณะที่เปิด CORS</p></div><div class="concept-code"><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// you already have the bytes — no CORS, nothing uploaded</span>
-<span class="t-kw">await</span> viewer.add(<span class="t-str">"a.ifc"</span>, bytes);
-
-<span class="t-com">// …or load a public, CORS-enabled URL</span>
-<span class="t-kw">await</span> viewer.addFromUrl(<span class="t-str">"https://host/b.ifc"</span>);</code></pre></figure></div></div><div class="concept"><div class="concept-txt"><p class="card-t">อีเวนต์</p><p>สมัครรับด้วย on(event, cb) ซึ่งคืนฟังก์ชันสำหรับยกเลิกการสมัคร มีให้ใช้ทั้ง ready, model-progress, model-loaded, validation-completed, model-error และ element-selected</p></div><div class="concept-code"><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> off = viewer.on(<span class="t-str">"model-loaded"</span>, (m) =&gt; {
-  console.log(m.fileName, m.elementCount);
-});
-<span class="t-com">// later: off();</span></code></pre></figure></div></div><div class="concept"><div class="concept-txt"><p class="card-t">การสืบค้น</p><p>ดึงข้อมูลตามต้องการ: getModels, getElement, getValidation, getStats, getIssues, checkIds, checkEir, screenshot แต่ละตัวเป็นแบบ request/response และจะ reject เมื่อหมดเวลา (30 วินาที; IDS / EIR สูงสุด 120 วินาที)</p></div><div class="concept-code"><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> models = <span class="t-kw">await</span> viewer.getModels();
-<span class="t-kw">const</span> { qualityScore } = <span class="t-kw">await</span> viewer.getValidation();
-<span class="t-kw">const</span> png = <span class="t-kw">await</span> viewer.screenshot();</code></pre></figure></div></div></section>
-      <section id="api" class="sec"><p class="eyebrow">อ้างอิง</p><h2><a class="anchor" href="#api" tabindex="-1" aria-hidden="true">#</a>อ้างอิง API</h2><p class="lede">ทุกเมธอด จัดเป็นกลุ่ม — พร้อมลายเซ็นและชนิดค่าที่คืน ถัดไปคือตัวเลือกของ constructor อีเวนต์ และ web component &lt;ifc-viewer&gt;</p><div class="api-groups"><div class="api-group" id="grp-construct"><h3>Constructor</h3><div class="api-m" id="m-new"><div class="api-head"><code class="api-sig">new IfcViewer(target, options?)</code><span class="api-ret">IfcViewer</span></div><p class="api-desc">ติดตั้งในตัวเลือก CSS หรืออิลิเมนต์ ดูออปชันด้านล่าง</p></div><div class="api-m" id="m-ifcviewer-create"><div class="api-head"><code class="api-sig">IfcViewer.create(target, options?)</code><span class="api-ret">Promise&lt;IfcViewer&gt;</span></div><p class="api-desc">สร้างตัวแสดงผลและ resolve เมื่อพร้อมรับคำสั่ง</p></div></div><div class="api-group" id="grp-loading"><h3>การโหลดโมเดล</h3><div class="api-m" id="m-add"><div class="api-head"><code class="api-sig">add(name, bytes)</code><span class="api-ret">Promise&lt;ModelLoadedEvent&gt;</span></div><p class="api-desc">โหลดไบต์ IFC (ArrayBuffer/Uint8Array) จากแอปของคุณ บัฟเฟอร์ถูกถ่ายโอนแบบไม่คัดลอก</p></div><div class="api-m" id="m-addfromurl"><div class="api-head"><code class="api-sig">addFromUrl(url, name?)</code><span class="api-ret">Promise&lt;ModelLoadedEvent&gt;</span></div><p class="api-desc">โหลด URL IFC สาธารณะที่เปิด CORS</p></div><div class="api-m" id="m-removemodel"><div class="api-head"><code class="api-sig">removeModel(modelId)</code><span class="api-ret">void</span></div><p class="api-desc">ยกเลิกการโหลดโมเดลตาม id</p></div><div class="api-m" id="m-clear"><div class="api-head"><code class="api-sig">clear()</code><span class="api-ret">void</span></div><p class="api-desc">ลบโมเดลที่โหลดไว้ทั้งหมด</p></div></div><div class="api-group" id="grp-camera"><h3>กล้องและการเลือก</h3><div class="api-m" id="m-select"><div class="api-head"><code class="api-sig">select(expressId | globalId, modelId?)</code><span class="api-ret">void</span></div><p class="api-desc">เลือกและจัดเฟรมชิ้นส่วน — ด้วย expressID ของ IFC หรือด้วย GlobalId (ซึ่งหาโมเดลให้ด้วย)</p></div><div class="api-m" id="m-setview"><div class="api-head"><code class="api-sig">setView(view)</code><span class="api-ret">void</span></div><p class="api-desc">บินไปยังมุมมองที่มีชื่อของฉาก — iso, front, back, left, right, top, bottom — ให้ทั้งฉากอยู่ในเฟรม ไม่มีการตอบกลับ (ตั้งแต่ 1.14 ถึง 1.17 ตัวแสดงผลเพิกเฉยต่อคำสั่งนี้)</p></div><div class="api-m" id="m-frame"><div class="api-head"><code class="api-sig">frame({ view?, fill?, azimuth?, elevation?, animate? })</code><span class="api-ret">Promise&lt;{ scope }&gt;</span></div><p class="api-desc">จัดเฟรมเพื่อนำเสนอ: โมเดลกินพื้นที่ `fill` ของเฟรม (0.2–0.98 ค่าเริ่มต้น 0.85) โดยพอดีกับมุมของกล่อง ไม่ใช่ทรงกลมล้อมรอบ azimuth / elevation เลือกมุมมองได้ทุกมุม</p></div><div class="api-m" id="m-frame-2"><div class="api-head"><code class="api-sig">frame(elementId, modelId?, options?)</code><span class="api-ret">Promise&lt;{ scope: 'element' }&gt;</span></div><p class="api-desc">จัดเฟรมชิ้นส่วนเดียว (expressID): จากมุมปัจจุบัน เว้นแต่ระบุมุมมอง ปฏิเสธหากไม่อยู่ในโมเดล</p></div><div class="api-m" id="m-fit"><div class="api-head"><code class="api-sig">fit() · reset()</code><span class="api-ret">void</span></div><p class="api-desc">จัดเฟรมโมเดลที่ใช้งานจากมุมปัจจุบันพร้อมระยะขอบ / รีเซ็ตกล้อง</p></div><div class="api-m" id="m-setcamera"><div class="api-head"><code class="api-sig">setCamera(position, direction)</code><span class="api-ret">void</span></div><p class="api-desc">วางกล้องที่ตำแหน่งหนึ่งโดยมองไปตามทิศทาง</p></div><div class="api-m" id="m-getcamera"><div class="api-head"><code class="api-sig">getCamera()</code><span class="api-ret">Promise&lt;CameraState | null&gt;</span></div><p class="api-desc">ตำแหน่งกล้องและจุดที่มอง — บันทึกไว้แล้วคืนค่าด้วย lookAt</p></div><div class="api-m" id="m-lookat"><div class="api-head"><code class="api-sig">lookAt(position, target, animate?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">พากล้องไปยังตำแหน่งหนึ่งโดยมองไปที่เป้าหมาย (เมตรในฉาก, แกน Y ชี้ขึ้น)</p></div><div class="api-m" id="m-setwalkmode"><div class="api-head"><code class="api-sig">setWalkMode(enabled, { speed? })</code><span class="api-ret">Promise&lt;WalkState&gt;</span></div><p class="api-desc">โหมดเดินมุมมองบุคคลที่หนึ่ง (WASD, ลากเพื่อมอง, Esc เพื่อออก) ส่ง walk-changed</p></div><div class="api-m" id="m-getwalkstate"><div class="api-head"><code class="api-sig">getWalkState()</code><span class="api-ret">Promise&lt;WalkState&gt;</span></div><p class="api-desc">โหมดเดินเปิดอยู่หรือไม่ และที่ความเร็วเท่าใด</p></div></div><div class="api-group" id="grp-visibility"><h3>การแสดงผล</h3><div class="api-m" id="m-isolate"><div class="api-head"><code class="api-sig">isolate(ifcType?)</code><span class="api-ret">void</span></div><p class="api-desc">แยกหมวดหมู่ (เช่น "IfcWall"); เว้นว่างเพื่อล้าง</p></div><div class="api-m" id="m-showall"><div class="api-head"><code class="api-sig">showAll()</code><span class="api-ret">void</span></div><p class="api-desc">คืนการมองเห็นทั้งหมด (ล้างที่ซ่อน + การแยก)</p></div><div class="api-m" id="m-hideelements"><div class="api-head"><code class="api-sig">hideElements(ids, modelId?) · showElements(ids, modelId?)</code><span class="api-ret">void</span></div><p class="api-desc">ซ่อน / แสดงชุดอิลิเมนต์ตาม expressID</p></div><div class="api-m" id="m-setmodelvisible"><div class="api-head"><code class="api-sig">setModelVisible(modelId, visible)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">แสดงหรือซ่อนโมเดลหนึ่งในฉากรวมโดยไม่ต้องยกเลิกการโหลด</p></div><div class="api-m" id="m-setmodelopacity"><div class="api-head"><code class="api-sig">setModelOpacity(opacity, modelId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ทำให้โมเดลโปร่งแสง (0.05–1) — เช่น งานสถาปัตย์รอบงานระบบ</p></div><div class="api-m" id="m-isolatemodel"><div class="api-head"><code class="api-sig">isolateModel(modelId | null)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">แสดงเฉพาะโมเดลนี้; null เพื่อแสดงทั้งหมดอีกครั้ง</p></div></div><div class="api-group" id="grp-look"><h3>รูปลักษณ์และการนำเสนอ</h3><div class="api-m" id="m-setbackground"><div class="api-head"><code class="api-sig">setBackground(background)</code><span class="api-ret">Promise&lt;BackgroundState&gt;</span></div><p class="api-desc">เปลี่ยนพื้นหลังฉาก: พรีเซ็ต ('white', 'paper', 'blueprint', 'sky', 'studio'), '#rrggbb', '#บน,#ล่าง' หรือ { top, bottom } ไม่ถูกบันทึกเป็นค่ากำหนดของผู้เข้าชม</p></div><div class="api-m" id="m-getbackground"><div class="api-head"><code class="api-sig">getBackground()</code><span class="api-ret">Promise&lt;BackgroundState&gt;</span></div><p class="api-desc">พื้นหลังฉากปัจจุบัน</p></div><div class="api-m" id="m-setaccent"><div class="api-head"><code class="api-sig">setAccent(color)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">เปลี่ยนสีเน้นของ UI ระหว่างทำงาน (#rrggbb)</p></div><div class="api-m" id="m-setclientmode"><div class="api-head"><code class="api-sig">setClientMode(enabled)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">เปิดหรือปิดมุมมองลูกค้า — มุมมองสำหรับผู้มีส่วนได้ส่วนเสีย เหมือน ui: 'client'</p></div><div class="api-m" id="m-setrenderquality"><div class="api-head"><code class="api-sig">setRenderQuality(quality)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">'quality' เปิดการเรนเดอร์ที่หนักขึ้นสำหรับภาพหลัก; 'standard' สำหรับใช้งานทั่วไป</p></div></div><div class="api-group" id="grp-sun"><h3>การศึกษาแสงแดด</h3><div class="api-m" id="m-setsolar"><div class="api-head"><code class="api-sig">setSolar(opts?)</code><span class="api-ret">Promise&lt;SolarState&gt;</span></div><p class="api-desc">เงาจริงตามวันและเวลาท้องถิ่นของไซต์: { date: '06-21', time: '18:00' } ตำแหน่งไซต์มาจากการอ้างอิงพิกัดของ IFC; ส่ง location สำหรับโมเดลที่ไม่มี — ไม่มีการใช้เมืองเริ่มต้นแบบเงียบ ๆ</p></div><div class="api-m" id="m-getsolar"><div class="api-head"><code class="api-sig">getSolar()</code><span class="api-ret">Promise&lt;SolarState&gt;</span></div><p class="api-desc">วันที่ เวลา และเขตเวลาของการศึกษา และตำแหน่งของไซต์</p></div></div><div class="api-group" id="grp-map"><h3>โหมดแผนที่</h3><div class="api-m" id="m-setsitecontext"><div class="api-head"><code class="api-sig">setSiteContext(opts?)</code><span class="api-ret">Promise&lt;SiteContextState&gt;</span></div><p class="api-desc">วางโมเดลบนแผนที่พร้อมภูมิประเทศและสภาพแวดล้อมจาก OpenStreetMap การเรียกใช้หมายถึงหน้าของคุณให้ความยินยอมโหลดไทล์แทนผู้เข้าชม; แสดงข้อความระบุแหล่งที่มา</p></div><div class="api-m" id="m-getsitecontext"><div class="api-head"><code class="api-sig">getSiteContext()</code><span class="api-ret">Promise&lt;SiteContextState&gt;</span></div><p class="api-desc">สถานะโหมดแผนที่ ตำแหน่งการวาง และข้อความระบุแหล่งที่มาที่ต้องแสดง</p></div></div><div class="api-group" id="grp-scenes"><h3>ฉาก</h3><div class="api-m" id="m-openscene"><div class="api-head"><code class="api-sig">openScene(url | SceneDocument)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">เปิดฉากอื่น: URL ของไฟล์ .scene.json หรือเอกสารฉาก (ถูกบีบอัดไปกับที่อยู่ของเฟรม จึงต้องใส่ในลิงก์ได้) ตัวแสดงผลจะโหลดใหม่ การเรียกที่รออยู่จะถูกปฏิเสธ และ ready จะทำงานอีกครั้ง</p></div><div class="api-m" id="m-exportscene"><div class="api-head"><code class="api-sig">exportScene({ title?, description?, camera? })</code><span class="api-ret">Promise&lt;SceneExport&gt;</span></div><p class="api-desc">ฉากบนหน้าจอในรูปเอกสารฉาก — โมเดลตาม URL ชั้นข้อมูล ทวิน แผนที่ กล้อง — พร้อมแหล่งข้อมูลที่ต้องให้เครดิตและลิงก์ที่บรรจุฉากไว้</p></div><div class="api-m" id="m-packscene"><div class="api-head"><code class="api-sig">packScene(doc)</code><span class="api-ret">Promise&lt;string | null&gt;</span></div><p class="api-desc">บีบอัดเอกสารฉากสำหรับลิงก์ #scene= ด้วยตนเอง (เป็น null เมื่อใหญ่เกินลิงก์)</p></div></div><div class="api-group" id="grp-data"><h3>ชั้นข้อมูลและทวิน</h3><div class="api-m" id="m-getlayerpresets"><div class="api-head"><code class="api-sig">getLayerPresets()</code><span class="api-ret">Promise&lt;LayerPreset[]&gt;</span></div><p class="api-desc">แค็ตตาล็อกแหล่งข้อมูลสาธารณะแบบสด ตั้งชื่อตามภาษาของตัวแสดงผล พร้อมสิ่งที่แต่ละแหล่งต้องใช้ในเบราว์เซอร์ (คีย์ พร็อกซี) และมีข้อมูลใกล้ที่ตั้งหรือไม่</p></div><div class="api-m" id="m-addlayer"><div class="api-head"><code class="api-sig">addLayer({ preset } | { url, live? } | { geojson })</code><span class="api-ret">Promise&lt;DataLayerInfo&gt;</span></div><p class="api-desc">เพิ่มชั้นข้อมูล: แหล่งจากแค็ตตาล็อก ({ preset }) GeoJSON หรือฟีดสดที่ URL ({ url, live }) หรือ GeoJSON ที่คุณมีอยู่ ({ geojson }) ใช้เฉพาะเซสชัน ไม่บันทึกลงชั้นข้อมูลของผู้เยี่ยมชม</p></div><div class="api-m" id="m-getlayers"><div class="api-head"><code class="api-sig">getLayers()</code><span class="api-ret">Promise&lt;DataLayerInfo[]&gt;</span></div><p class="api-desc">ชั้นข้อมูลทั้งหมด: สถานะ จำนวนฟีเจอร์ ขอบเขต การรีเฟรช และการอ้างอิงแหล่งที่มา</p></div><div class="api-m" id="m-setlayervisible"><div class="api-head"><code class="api-sig">setLayerVisible(id, visible)</code><span class="api-ret">Promise&lt;DataLayerInfo&gt;</span></div><p class="api-desc">แสดงหรือซ่อนชั้นข้อมูล</p></div><div class="api-m" id="m-framelayer"><div class="api-head"><code class="api-sig">frameLayer(id)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">พากล้องไปยังฟีเจอร์ของชั้นข้อมูล</p></div><div class="api-m" id="m-removelayer"><div class="api-head"><code class="api-sig">removeLayer(id)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ลบชั้นข้อมูล</p></div><div class="api-m" id="m-gettwin"><div class="api-head"><code class="api-sig">getTwin()</code><span class="api-ret">Promise&lt;TwinState&gt;</span></div><p class="api-desc">ทวินเชิงปฏิบัติการตอนนี้: แหล่งข้อมูลอุปกรณ์ (สถานะ ค่าล่าสุด) และสำหรับแต่ละการผูก กฎที่ตรง สีของกฎ ค่าป้าย และกำลังแจ้งเตือนหรือไม่</p></div></div><div class="api-group" id="grp-sections"><h3>ภาพตัด</h3><div class="api-m" id="m-addsection"><div class="api-head"><code class="api-sig">addSection({ axis?, offset?, level?, flip? })</code><span class="api-ret">Promise&lt;SectionsState &amp; { id }&gt;</span></div><p class="api-desc">เพิ่มระนาบตัด { level: 'ชั้น 1' } คือผังพื้นที่ชั้นนั้น; { axis: 'x', offset: 4.5 } คือภาพตัดที่ 4.5 ม.</p></div><div class="api-m" id="m-updatesection"><div class="api-head"><code class="api-sig">updateSection(id, { offset?, enabled?, flipped? })</code><span class="api-ret">Promise&lt;SectionsState&gt;</span></div><p class="api-desc">เลื่อน เปิด/ปิด หรือกลับด้านระนาบ</p></div><div class="api-m" id="m-removesection"><div class="api-head"><code class="api-sig">removeSection(id?)</code><span class="api-ret">Promise&lt;SectionsState&gt;</span></div><p class="api-desc">ลบระนาบหนึ่ง หรือลบการตัดทั้งหมดเมื่อไม่ระบุ id</p></div><div class="api-m" id="m-setsectionbox"><div class="api-head"><code class="api-sig">setSectionBox('model' | 'selection' | false)</code><span class="api-ret">Promise&lt;SectionsState&gt;</span></div><p class="api-desc">กล่องตัดรอบโมเดลหรือส่วนที่เลือก; false เพื่อลบ</p></div><div class="api-m" id="m-getsections"><div class="api-head"><code class="api-sig">getSections()</code><span class="api-ret">Promise&lt;SectionsState&gt;</span></div><p class="api-desc">ระนาบทั้งหมด กล่อง และชั้นที่ใช้ตัดตามระดับได้</p></div></div><div class="api-group" id="grp-tours"><h3>ทัวร์</h3><div class="api-m" id="m-starttour"><div class="api-head"><code class="api-sig">startTour(template?, { autoplay?, title? })</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">เริ่มทัวร์สำเร็จรูป: 'social', 'client-walkthrough' หรือ 'technical-review' (ไล่ดูปัญหาจากการตรวจสอบ) เล่นด้วยแถบทัวร์ของตัวแสดงผลเอง</p></div><div class="api-m" id="m-playtour"><div class="api-head"><code class="api-sig">playTour({ title?, steps }, { startAt?, autoplay? })</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">เล่นทัวร์ที่คุณสร้างเอง: จุดหยุดกล้องพร้อมคำบรรยาย การไฮไลต์ และคลาสที่แยกแสดง autoplay: true หรือ ms ต่อจุด</p></div><div class="api-m" id="m-nexttourstep"><div class="api-head"><code class="api-sig">nextTourStep() · prevTourStep() · goToTourStep(i)</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">เลื่อนไปมาระหว่างจุดหยุด</p></div><div class="api-m" id="m-settourautoplay"><div class="api-head"><code class="api-sig">setTourAutoplay(autoplay)</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">เปิดหรือปิดการเลื่อนอัตโนมัติของทัวร์ที่กำลังเล่น</p></div><div class="api-m" id="m-stoptour"><div class="api-head"><code class="api-sig">stopTour()</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">หยุดทัวร์และคืนการควบคุมกล้อง</p></div><div class="api-m" id="m-gettour"><div class="api-head"><code class="api-sig">getTour()</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">ทัวร์และจุดหยุดในรูปแบบเดียวกับ playTour() — บันทึกไว้แล้วเล่นซ้ำภายหลังได้</p></div></div><div class="api-group" id="grp-director"><h3>ผู้กำกับงานนำเสนอ</h3><div class="api-m" id="m-getpresentationrecipes"><div class="api-head"><code class="api-sig">getPresentationRecipes()</code><span class="api-ret">Promise&lt;PresentationRecipe[]&gt;</span></div><p class="api-desc">สูตรสำเร็จของผู้กำกับ (เดโมประชุม, รีล, ทีเซอร์ LinkedIn, สไตล์เปิดตัว, ลุคบรรณาธิการ…)</p></div><div class="api-m" id="m-createpresentation"><div class="api-head"><code class="api-sig">createPresentation(recipe?, options?)</code><span class="api-ret">Promise&lt;PresentationState&gt;</span></div><p class="api-desc">เปลี่ยนโมเดลเป็นวิดีโอที่ตัดต่อแล้วจากสูตร: ช็อตวางแผนจาก IFC คำบรรยาย ดนตรี เปิด Clip Studio พร้อมผลลัพธ์ ติดตามได้ทาง presentation-progress</p></div><div class="api-m" id="m-exportpresentation"><div class="api-head"><code class="api-sig">exportPresentation({ resolution?, music? })</code><span class="api-ret">Promise&lt;PresentationVideo&gt;</span></div><p class="api-desc">เข้ารหัสงานนำเสนอในเบราว์เซอร์ของผู้เข้าชมและส่งไบต์ MP4 กลับมา — อัปโหลด แนบ หรือเล่นใน &lt;video&gt;</p></div><div class="api-m" id="m-closepresentation"><div class="api-head"><code class="api-sig">closePresentation()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ปิด Clip Studio</p></div></div><div class="api-group" id="grp-cover"><h3>สตูดิโอหน้าปก</h3><div class="api-m" id="m-getcoveroptions"><div class="api-head"><code class="api-sig">getCoverOptions()</code><span class="api-ret">Promise&lt;CoverCatalog&gt;</span></div><p class="api-desc">สูตร เทมเพลต รูปแบบ และชุดสีที่สตูดิโอหน้าปกมีให้</p></div><div class="api-m" id="m-createcover"><div class="api-head"><code class="api-sig">createCover({ recipe?, template?, format?, palette?, text? })</code><span class="api-ret">Promise&lt;CoverState&gt;</span></div><p class="api-desc">สร้างหน้าปก: รันสูตร (ถ่ายมุมมองที่ต้องใช้) แล้วกำหนดเทมเพลต รูปแบบ ชุดสี และข้อความ เปิดสตูดิโอหน้าปกและยังแก้ไขต่อได้</p></div><div class="api-m" id="m-getcover"><div class="api-head"><code class="api-sig">getCover()</code><span class="api-ret">Promise&lt;CoverState | null&gt;</span></div><p class="api-desc">หน้าปกในสถานะปัจจุบัน หรือ null เมื่อปิดสตูดิโอ</p></div><div class="api-m" id="m-exportcover"><div class="api-head"><code class="api-sig">exportCover({ type?, slide? })</code><span class="api-ret">Promise&lt;CoverFile&gt;</span></div><p class="api-desc">ส่งออก: png / jpeg (หนึ่งหน้า), pdf / pptx (ทั้งเอกสาร), zip (ทุกหน้า) ส่งไบต์กลับมา</p></div><div class="api-m" id="m-closecover"><div class="api-head"><code class="api-sig">closeCover()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ปิดสตูดิโอหน้าปก</p></div></div><div class="api-group" id="grp-article"><h3>ชุดสำหรับบทความ</h3><div class="api-m" id="m-activate"><div class="api-head"><code class="api-sig">activate()</code><span class="api-ret">void</span></div><p class="api-desc">เริ่มตัวดูที่โหลดภายหลังทันที (เหมือนปุ่มบนโปสเตอร์) คำสั่งก่อนหน้านี้จะรอในคิว</p></div><div class="api-m" id="m-bindsteps"><div class="api-head"><code class="api-sig">bindSteps(steps, { rootMargin? })</code><span class="api-ret">() =&gt; void</span></div><p class="api-desc">Scrollytelling: ขณะแต่ละย่อหน้าผ่านกลางจอ จะจัดเฟรม แยกองค์ประกอบ ขยับดวงอาทิตย์ หรือรันโค้ดของคุณ คืนค่าฟังก์ชันสำหรับยกเลิก</p></div><div class="api-m" id="m-setturntable"><div class="api-head"><code class="api-sig">setTurntable(enabled | degPerSec)</code><span class="api-ret">Promise&lt;{ active, speed }&gt;</span></div><p class="api-desc">หมุนช้าๆ ขณะว่าง (องศาต่อวินาที; false เพื่อหยุด) หยุดเมื่อแตะครั้งแรก และไม่ทำงานเมื่อลดการเคลื่อนไหว</p></div><div class="api-m" id="m-togglefullscreen"><div class="api-head"><code class="api-sig">toggleFullscreen()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ขยายภาพประกอบเต็มจอ หรือย้อนกลับ</p></div><div class="api-m" id="m-setpaused"><div class="api-head"><code class="api-sig">setPaused(paused)</code><span class="api-ret">Promise&lt;{ paused }&gt;</span></div><p class="api-desc">หยุดหรือเริ่มการเรนเดอร์ pauseOffscreen ทำให้อัตโนมัติ</p></div></div><div class="api-group" id="grp-groups"><h3>กลุ่มในฉาก</h3><div class="api-m" id="m-getgroups"><div class="api-head"><code class="api-sig">getGroups()</code><span class="api-ret">Promise&lt;SceneGroupsState&gt;</span></div><p class="api-desc">ทุกกลุ่มในฉาก — อนุมานจาก IFC (โครงการ ไซต์ ตำแหน่ง) และที่ผู้ใช้สร้าง</p></div><div class="api-m" id="m-creategroup"><div class="api-head"><code class="api-sig">createGroup(name, modelIds?)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">สร้างกลุ่ม ใส่โมเดลได้ตามต้องการ ส่ง id กลับมา</p></div><div class="api-m" id="m-renamegroup"><div class="api-head"><code class="api-sig">renameGroup(id, name) · deleteGroup(id)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">เปลี่ยนชื่อหรือลบกลุ่มของผู้ใช้ กลุ่มอัตโนมัติแก้ไขไม่ได้</p></div><div class="api-m" id="m-assigntogroup"><div class="api-head"><code class="api-sig">assignToGroup(itemId, groupId | null | 'loose')</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ย้ายโมเดลหรือพอยต์คลาวด์เข้ากลุ่ม; null คืนให้การจัดกลุ่มอัตโนมัติ, 'loose' ไม่อยู่ในกลุ่มใด</p></div><div class="api-m" id="m-setgroupvisible"><div class="api-head"><code class="api-sig">setGroupVisible(id, visible) · isolateGroup(id | null)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">แสดงหรือซ่อนทั้งกลุ่ม หรือแสดงเพียงกลุ่มเดียว</p></div><div class="api-m" id="m-framegroup"><div class="api-head"><code class="api-sig">frameGroup(id)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">จัดกล้องให้พอดีกับกลุ่ม รวมสมาชิกที่ซ่อนอยู่</p></div></div><div class="api-group" id="grp-measure"><h3>การวัด</h3><div class="api-m" id="m-setmeasuretool"><div class="api-head"><code class="api-sig">setMeasureTool(tool)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">เปิดเครื่องมือวัดให้ผู้เข้าชม (เปิดแผงวัด) หรือ 'none' ผลลัพธ์มาทาง measurements-changed</p></div><div class="api-m" id="m-getmeasurements"><div class="api-head"><code class="api-sig">getMeasurements()</code><span class="api-ret">Promise&lt;MeasurementsState&gt;</span></div><p class="api-desc">การวัดทั้งหมดบนหน้าจอ ค่าเป็นหน่วย SI เสมอ — เมตร, ตร.ม., องศา — ไม่ว่าจะแสดงอย่างไร</p></div><div class="api-m" id="m-clearmeasurements"><div class="api-head"><code class="api-sig">clearMeasurements(id?)</code><span class="api-ret">Promise&lt;MeasurementsState&gt;</span></div><p class="api-desc">ลบการวัดหนึ่งรายการ หรือทั้งหมด</p></div></div><div class="api-group" id="grp-queries"><h3>การสืบค้น</h3><div class="api-m" id="m-getmodels"><div class="api-head"><code class="api-sig">getModels()</code><span class="api-ret">Promise&lt;ModelSummary[]&gt;</span></div><p class="api-desc">แสดงรายการโมเดลที่โหลด คืนค่า Promise</p></div><div class="api-m" id="m-findelements"><div class="api-head"><code class="api-sig">findElements({ ifcClass?, globalId?, name?, modelId?, limit? })</code><span class="api-ret">Promise&lt;ElementSummary[]&gt;</span></div><p class="api-desc">ค้นหาชิ้นส่วนตามคลาส IFC, GlobalId และ/หรือชื่อ ในโมเดลที่โหลด แต่ละผลลัพธ์มีข้อมูลที่ getElement(), select() และ frame() ต้องการ</p></div><div class="api-m" id="m-getelement"><div class="api-head"><code class="api-sig">getElement(expressId | globalId, modelId?)</code><span class="api-ret">Promise&lt;IfcElementData | null&gt;</span></div><p class="api-desc">ด้วย expressID หรือ GlobalId ข้อมูล IFC ของชิ้นส่วน: แอตทริบิวต์พร้อม GlobalId ชุดคุณสมบัติและปริมาณ และของประเภท — typeName, typeProperties — พร้อมหน่วย effectivePropertySets รวมทั้งสองแบบโดยค่าของชิ้นส่วนเองมีผลเหนือกว่า</p></div><div class="api-m" id="m-validate"><div class="api-head"><code class="api-sig">validate(modelId?, { force? })</code><span class="api-ret">Promise&lt;ValidationRunResult&gt;</span></div><p class="api-desc">ตรวจสอบโมเดลทันที (ค่าเริ่มต้นคือโมเดลที่ใช้งาน) และคืนค่าด้วย Health Score และจำนวนปัญหา ปฏิเสธพร้อมเหตุผล</p></div><div class="api-m" id="m-getvalidation"><div class="api-head"><code class="api-sig">getValidation()</code><span class="api-ret">Promise&lt;ValidationSummary | null&gt;</span></div><p class="api-desc">ผลการตรวจสอบที่แสดงอยู่ หรือ null ก่อนที่การรันใดจะให้ผล ดู “วงจรการตรวจสอบ”</p></div><div class="api-m" id="m-getvalidationstatus"><div class="api-head"><code class="api-sig">getValidationStatus()</code><span class="api-ret">Promise&lt;ValidationStatus&gt;</span></div><p class="api-desc">สถานะการตรวจสอบขณะนี้: idle, running (พร้อมความคืบหน้า), done หรือ error</p></div><div class="api-m" id="m-getstats"><div class="api-head"><code class="api-sig">getStats()</code><span class="api-ret">Promise&lt;StatsResult&gt;</span></div><p class="api-desc">จำนวนอิลิเมนต์ตามหมวดหมู่ของแต่ละโมเดล — สำหรับกราฟแดชบอร์ด คืนค่า Promise</p></div><div class="api-m" id="m-getissues"><div class="api-head"><code class="api-sig">getIssues({ severity?, limit?, modelId? })</code><span class="api-ret">Promise&lt;IssuesResult&gt;</span></div><p class="api-desc">ปัญหาการตรวจสอบสำหรับตาราง (กรองตามระดับ / จำกัดจำนวน) คืนค่า Promise</p></div><div class="api-m" id="m-screenshot"><div class="api-head"><code class="api-sig">screenshot()</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">จับภาพมุมมอง 3D ปัจจุบันเป็น PNG data URL คืนค่า Promise</p></div><div class="api-m" id="m-compare"><div class="api-head"><code class="api-sig">compare({ base, head, baseLabel?, headLabel? })</code><span class="api-ret">Promise&lt;{ changes }&gt;</span></div><p class="api-desc">เปรียบเทียบงานส่งมอบสองชุดจาก URL (ตาม GlobalId) และเปิดพื้นที่เปรียบเทียบพร้อมผลลัพธ์</p></div></div><div class="api-group" id="grp-panels"><h3>แผงเครื่องมือ</h3><div class="api-m" id="m-openpanel"><div class="api-head"><code class="api-sig">openPanel(panel | null) · closePanel()</code><span class="api-ret">void</span></div><p class="api-desc">เปิดแผงเครื่องมือ หรือส่ง null เพื่อปิดแผงที่เปิดอยู่ แผงที่ไม่พร้อมใช้งาน — ถูกซ่อนโดยโครงหน้าจอ หรือยังไม่มีข้อมูลให้ทำงานด้วย — จะไม่เกิดอะไรขึ้น และไม่ถือเป็นข้อผิดพลาด</p></div><div class="api-m" id="m-getpanels"><div class="api-head"><code class="api-sig">getPanels()</code><span class="api-ret">Promise&lt;PanelsResult&gt;</span></div><p class="api-desc">แผงที่เปิดอยู่ และแผงที่มีให้เลือกในขณะนี้ เครื่องมือที่ไม่ปรากฏใน `available` จะเปิดไม่ได้ ไม่ใช่แค่ถูกปิดการใช้งาน</p></div><div class="api-m" id="m-setpanels"><div class="api-head"><code class="api-sig">setPanels(panels)</code><span class="api-ret">void</span></div><p class="api-desc">จำกัดแถบเครื่องมือให้เหลือเฉพาะแผงเหล่านี้ขณะทำงาน ใช้คำเดียวกับพารามิเตอร์ URL `panels=` และมีลำดับความสำคัญเหนือกว่า จะจำกัดสิ่งที่ตัวแสดงผลมีให้เท่านั้น ไม่เพิ่มใหม่ อาร์เรย์ว่างหมายถึงไม่มีแถบ</p></div></div><div class="api-group" id="grp-pointclouds"><h3>พอยต์คลาวด์</h3><div class="api-m" id="m-addpointcloud"><div class="api-head"><code class="api-sig">addPointCloud(fileName, bytes)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">โหลดไฟล์สแกนจากไบต์ — LAS, LAZ, COPC, PLY, PCD หรือข้อความ บัฟเฟอร์จะถูกโอนย้ายไม่ใช่คัดลอก และคืนค่า id ของกลุ่มจุด</p></div><div class="api-m" id="m-addpointcloudfromurl"><div class="api-head"><code class="api-sig">addPointCloudFromUrl(url, fileName?)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">โหลดไฟล์สแกนที่ตัวโปรแกรมไปดึงมาเอง URL ต้องอนุญาต CORS</p></div><div class="api-m" id="m-listpointclouds"><div class="api-head"><code class="api-sig">listPointClouds()</code><span class="api-ret">Promise&lt;PointCloudInfo[]&gt;</span></div><p class="api-desc">ไฟล์สแกนที่โหลดไว้ทั้งหมด `pointCount` คือจำนวนที่อยู่ในหน่วยความจำ ส่วน `declaredCount` คือจำนวนที่ไฟล์มี — ต่างกันเมื่อโควตาตัดการอ่านให้สั้นลง</p></div><div class="api-m" id="m-removepointcloud"><div class="api-head"><code class="api-sig">removePointCloud(cloudId) · clearPointClouds()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">เอาไฟล์สแกนหนึ่งชิ้นออกและคืนบัฟเฟอร์ GPU หรือเอาออกทั้งหมด</p></div><div class="api-m" id="m-setpointcloudvisible"><div class="api-head"><code class="api-sig">setPointCloudVisible(cloudId, visible)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">แสดงหรือซ่อนไฟล์สแกนโดยไม่ต้องเอาออกจากหน่วยความจำ</p></div><div class="api-m" id="m-fitpointcloud"><div class="api-head"><code class="api-sig">fitPointCloud(cloudId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">จัดกล้องให้พอดีกับไฟล์สแกนหนึ่งชิ้น หรือชิ้นแรกที่โหลด</p></div><div class="api-m" id="m-setpointclouddisplay"><div class="api-head"><code class="api-sig">setPointCloudDisplay(display, renderBudget?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ขนาดจุด ความทึบ โหมดสี ความหนาแน่น และเกณฑ์ความเชื่อมั่น — ใช้ร่วมกันทุกไฟล์ ทุกค่าเป็น uniform ของเชเดอร์ จึงมีผลทันทีแม้ที่ 20 ล้านจุด</p></div><div class="api-m" id="m-inspectpointcloud"><div class="api-head"><code class="api-sig">inspectPointCloud(enabled?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">เปิดโหมดคลิกเพื่ออ่านค่า เมื่อเปิดอยู่ การคลิกจุดจะส่ง `pointcloud-picked` พร้อมพิกัดในไฟล์ควบคู่กับพิกัดในฉาก</p></div><div class="api-m" id="m-setpointcloudplacement"><div class="api-head"><code class="api-sig">setPointCloudPlacement(placement, cloudId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ปรับไฟล์สแกนด้วยมือ: ตำแหน่ง การหมุน การปรับระดับ และมาตราส่วน ส่งบางส่วนได้และค่าจะถูกจำกัด โดยซ้อนทับการจัดแนวที่คำนวณไว้ ไม่ได้แทนที่</p></div><div class="api-m" id="m-setpointcloudupaxis"><div class="api-head"><code class="api-sig">setPointCloudUpAxis(axis, cloudId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">แก้ว่าไฟล์สแกนถือแกนใดเป็นแกนขึ้นบน PLY, PCD และข้อความไม่ระบุทิศทาง โปรแกรมจึงอนุมานเอง — ตรวจ `upAxisSource` ก่อนเชื่อ</p></div></div><div class="api-group" id="grp-meshes"><h3>Imported 3D models</h3><div class="api-m" id="m-addmesh"><div class="api-head"><code class="api-sig">addMesh(files)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">นำเข้าโมเดลจากไบต์ รับเป็นรายการ: .gltf ต้องมี .bin และเท็กซ์เจอร์ ส่วน .obj ต้องมี .mtl — ถ้าส่งเฉพาะไฟล์หลักจะได้เรขาคณิตสีเทา</p></div><div class="api-m" id="m-addmeshfromurl"><div class="api-head"><code class="api-sig">addMeshFromUrl(urls)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">นำเข้าโมเดลที่ตัวโปรแกรมไปดึงมาเอง ส่ง URL ทุกไฟล์ที่ต้องใช้ ระบบจะดึงพร้อมกันและทุกไฟล์ต้องอนุญาต CORS</p></div><div class="api-m" id="m-listmeshes"><div class="api-head"><code class="api-sig">listMeshes()</code><span class="api-ret">Promise&lt;MeshInfo[]&gt;</span></div><p class="api-desc">โมเดลที่นำเข้าทั้งหมด พร้อมจำนวนสามเหลี่ยมและเท็กซ์เจอร์ ควรอ่าน `unitSource` และ `upAxisSource` ก่อนเชื่อค่าที่อยู่ข้าง ๆ</p></div><div class="api-m" id="m-removemesh"><div class="api-head"><code class="api-sig">removeMesh(meshId?) · clearMeshes()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">เอาโมเดลที่นำเข้าออกหนึ่งชิ้นและคืนเรขาคณิต วัสดุ และเท็กซ์เจอร์ หรือเอาออกทั้งหมด</p></div><div class="api-m" id="m-setmeshvisible"><div class="api-head"><code class="api-sig">setMeshVisible(visible, meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">แสดงหรือซ่อนโมเดลที่นำเข้าโดยไม่ต้องเอาออกจากหน่วยความจำ</p></div><div class="api-m" id="m-fitmesh"><div class="api-head"><code class="api-sig">fitMesh(meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">จัดกล้องให้พอดีกับโมเดลที่นำเข้าหนึ่งชิ้น หรือทั้งหมด</p></div><div class="api-m" id="m-setmeshplacement"><div class="api-head"><code class="api-sig">setMeshPlacement(placement, meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">วางโมเดลที่นำเข้าด้วยมือ: ตำแหน่ง การหมุน การปรับระดับ และมาตราส่วน ส่งบางส่วนได้และค่าจะถูกจำกัด โมเดลจะเริ่มอยู่กึ่งกลางบน IFC และวางบนพื้นของมัน</p></div><div class="api-m" id="m-setmeshupaxis"><div class="api-head"><code class="api-sig">setMeshUpAxis(axis, meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">แก้แกนแนวตั้งของต้นทาง มีความหมายเฉพาะกับ OBJ — ข้อกำหนดของ glTF บังคับให้ Y ขึ้นบน จึงรายงานเป็น `upAxisSource: 'declared'`</p></div><div class="api-m" id="m-setmeshunit"><div class="api-head"><code class="api-sig">setMeshUnit(unitScale, meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">แก้หน่วยของต้นทาง: 1 เมตร, 0.01 เซนติเมตร, 0.001 มิลลิเมตร, 0.3048 ฟุต ไม่มีรูปแบบใดบันทึกหน่วยไว้ โปรแกรมจึงอนุมานจากขนาดของโมเดล</p></div></div><div class="api-group" id="grp-ids"><h3>ความสอดคล้อง IDS และ EIR</h3><div class="api-m" id="m-checkids"><div class="api-head"><code class="api-sig">checkIds(idsXml)</code><span class="api-ret">Promise&lt;IdsResult&gt;</span></div><p class="api-desc">ตรวจโมเดลกับ IDS ของ buildingSMART (ไฟล์ XML .ids) ทำงานใน worker และคืนผลผ่าน/ไม่ผ่านแยกตามข้อกำหนด</p></div><div class="api-m" id="m-checkeir"><div class="api-head"><code class="api-sig">checkEir(profile)</code><span class="api-ret">Promise&lt;IdsResult&gt;</span></div><p class="api-desc">ตรวจแบบจำลองตามโปรไฟล์การตรวจสอบ EIR / BIM — เป็นออบเจกต์ JSON ของมัน (รวมรูปแบบย่อ) หรือ id ของโปรไฟล์ในตัว เช่น 'builtin-en14351-1' คอมไพล์เป็น IDS และทำงานบนเอนจินเดียวกัน: ได้ IdsResult รูปแบบเดียวกับ checkIds</p></div></div><div class="api-group" id="grp-lang"><h3>ภาษา</h3><div class="api-m" id="m-setlanguage"><div class="api-head"><code class="api-sig">setLanguage(lang)</code><span class="api-ret">void</span></div><p class="api-desc">เปลี่ยนภาษาอินเทอร์เฟซขณะทำงาน</p></div><div class="api-m" id="m-getlanguages"><div class="api-head"><code class="api-sig">getLanguages()</code><span class="api-ret">string[]</span></div><p class="api-desc">แสดงรายการรหัสภาษาที่รองรับ (ป้ายกำกับดูที่ IfcViewer.LANGUAGES)</p></div></div><div class="api-group" id="grp-lifecycle"><h3>วงจรชีวิตและอีเวนต์</h3><div class="api-m" id="m-whenready"><div class="api-head"><code class="api-sig">whenReady()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">Resolve เมื่อตัวแสดงผลพร้อมรับคำสั่ง</p></div><div class="api-m" id="m-isready"><div class="api-head"><code class="api-sig">isReady</code><span class="api-ret">boolean</span></div><p class="api-desc">Getter — เป็น true ทันทีที่ตัวแสดงผลแจ้งว่าพร้อมแล้ว</p></div><div class="api-m" id="m-on"><div class="api-head"><code class="api-sig">on(event, cb)</code><span class="api-ret">() =&gt; void</span></div><p class="api-desc">สมัครรับอีเวนต์ คืนค่าฟังก์ชันสำหรับยกเลิก</p></div><div class="api-m" id="m-off"><div class="api-head"><code class="api-sig">off(event, cb)</code><span class="api-ret">void</span></div><p class="api-desc">ลบตัวรับอีเวนต์ที่เพิ่มไว้ก่อนหน้า</p></div><div class="api-m" id="m-dispose"><div class="api-head"><code class="api-sig">dispose()</code><span class="api-ret">void</span></div><p class="api-desc">รื้อตัวแสดงผลและลบ iframe</p></div></div></div><p class="muted small">การเรียก add() / addFromUrl() พร้อมกันจะถูกทำให้เป็นลำดับภายใน และแต่ละ promise จะจับคู่กับการโหลดของตัวเอง — การโหลดที่เริ่มโดยแอป (พารามิเตอร์ URL หรือการอัปโหลดภายใน iframe) จะไม่มีวัน resolve promise ของ add() ที่คุณเรียก</p><h3 id="grp-options">ตัวเลือกของ constructor</h3><div class="table-wrap"><table class="dt"><thead><tr><th>ตัวเลือก</th><th>ชนิด</th><th>ค่าเริ่มต้น</th><th>คำอธิบาย</th></tr></thead><tbody><tr><td><code>ui</code></td><td><code class="muted-code">'minimal' | 'full' | 'kiosk' | 'client' | 'article' | 'embed'</code></td><td><code class="muted-code">'minimal'</code></td><td>พรีเซ็ตอินเทอร์เฟซ 'embed': สำหรับแอปโฮสต์ที่ส่งไฟล์เอง — 3D แสดงคุณสมบัติเมื่อเลือก แถบเครื่องมือแบบกะทัดรัดที่มี ตรวจสอบ และ วัด ไม่มี เปิด แชร์ บัญชี หรือภาษา</td></tr><tr><td><code>toolbar</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">preset</code></td><td>แสดงแถบเครื่องมือ (ค่าเริ่มต้นตามพรีเซ็ต) false จะเหลือเพียงมุมมอง 3D และแผง</td></tr><tr><td><code>tools</code></td><td><code class="muted-code">('validate' | 'measure')[]</code></td><td><code class="muted-code">['validate', 'measure']</code></td><td>เครื่องมือบนแถบกะทัดรัดของ ui: 'embed' — 'validate', 'measure' [] หมายถึงไม่มี</td></tr><tr><td><code>autoFrame</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">true</code></td><td>จัดเฟรมทั้งฉากจากมุม iso พร้อมระยะขอบทุกครั้งที่การโหลดเสร็จ false ให้คุณควบคุมกล้องเอง</td></tr><tr><td><code>validate</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">true</code></td><td>รันการตรวจสอบตอนโหลด (เป็นที่มาของ Health Score)</td></tr><tr><td><code>panel</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">false</code></td><td>เปิดแผงการตรวจสอบโดยอัตโนมัติ</td></tr><tr><td><code>panels</code></td><td><code class="muted-code">PanelName[]</code></td><td><code class="muted-code">—</code></td><td>จำกัดแถบเครื่องมือให้เหลือเฉพาะแผงเหล่านี้ตั้งแต่เฟรมแรก — `['scene','map']` หรือ `[]` เพื่อไม่ให้มีแถบ ใช้ชื่อเดียวกับ setPanels และพารามิเตอร์ URL `panels=` ดีกว่าการเรียก setPanels หลังโหลด ซึ่งจะแสดงแถบเต็มก่อนแล้วค่อยเอาเครื่องมือออก</td></tr><tr><td><code>lang</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">auto</code></td><td>บังคับภาษาของอินเทอร์เฟซ (เช่น en, es, ja)</td></tr><tr><td><code>accent</code></td><td><code class="muted-code">#rrggbb</code></td><td><code class="muted-code">brand</code></td><td>ปรับสีตัวแสดงผลให้เข้ากับแดชบอร์ดของคุณ</td></tr><tr><td><code>model</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>โหลด URL สาธารณะของ IFC นี้โดยอัตโนมัติเมื่อพร้อม</td></tr><tr><td><code>background</code></td><td><code class="muted-code">BackgroundSpec</code></td><td><code class="muted-code">—</code></td><td>พื้นหลังฉากตั้งแต่เฟรมแรก — พรีเซ็ต, '#rrggbb' หรือ '#บน,#ล่าง'</td></tr><tr><td><code>map</code></td><td><code class="muted-code">boolean | ('terrain' | 'buildings' | 'showcase' | 'xray' | 'cut')[]</code></td><td><code class="muted-code">—</code></td><td>วางโมเดลบนแผนที่เมื่อโหลด: true หรือเลเยอร์ ['terrain','buildings','showcase']; 'xray' หรือ 'cut' เปิดมุมมองใต้ดิน</td></tr><tr><td><code>solar · moon</code></td><td><code class="muted-code">'MM-DDTHH:MM' · boolean</code></td><td><code class="muted-code">—</code></td><td>เปิดการศึกษาแสงแดดที่เวลาท้องถิ่นของไซต์: '06-21T18:00'</td></tr><tr><td><code>scans</code></td><td><code class="muted-code">string[]</code></td><td><code class="muted-code">—</code></td><td>URL ของพอยต์คลาวด์ที่จะโหลดพร้อมโมเดล</td></tr><tr><td><code>layers</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>การตั้งค่าชั้นข้อมูลที่จะเปิด: URL ของ JSON ที่ส่งออกจากแผงชั้นข้อมูล (แหล่งสด สไตล์ การแจ้งเตือน) ตั้งแต่ 1.16</td></tr><tr><td><code>scene</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>ฉากที่จะเปิด: URL ของเอกสารฉาก (โมเดล ชั้นข้อมูล อุปกรณ์สด แผนที่ กล้อง) ตั้งแต่ 1.17</td></tr><tr><td><code>view · fill</code></td><td><code class="muted-code">CameraView · number</code></td><td><code class="muted-code">—</code></td><td>เมื่อโหลดโมเดลครบ จัดเฟรมให้พอดีจากมุมมองนี้ ui: 'article' ใช้ 'iso' โดยอัตโนมัติ</td></tr><tr><td><code>wheel</code></td><td><code class="muted-code">'always' | 'ctrl'</code></td><td><code class="muted-code">'always'</code></td><td>'ctrl': ล้อเมาส์เลื่อนหน้าเว็บของคุณ และซูมเฉพาะเมื่อกด Ctrl/⌘ เหมือนแผนที่ฝัง ui: 'article' ใช้โดยอัตโนมัติ</td></tr><tr><td><code>rule</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>หลังตรวจสอบ เปิดกลุ่มของกฎนี้และแสดงองค์ประกอบใน 3D — 'RULE_MISSING_TYPE'</td></tr><tr><td><code>flood</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>จำลองน้ำท่วมจากฝนเมื่อโหลดโมเดลแล้ว: 'extreme' หรือ 'storm,1m,closed,loam' (ฝน, เซลล์, ขอบ, ดิน)</td></tr><tr><td><code>analysis</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>รันการวิเคราะห์แสงอาทิตย์เมื่อโหลดโมเดลแล้ว: 'year:passive', 'hot:base21' จะไม่ดึงข้อมูลภูมิอากาศโดยไม่คลิก เว้นแต่มีในแคช</td></tr><tr><td><code>site</code></td><td><code class="muted-code">{ lat, lon }</code></td><td><code class="muted-code">—</code></td><td>ศึกษาแสงอาทิตย์และภูมิอากาศ ณ ตำแหน่งนี้แทนตำแหน่งของโมเดล — { lat, lon }</td></tr><tr><td><code>explore</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">preset</code></td><td>แสดงหรือซ่อนตัวสำรวจฉากบนแคนวาส ค่าเริ่มต้น: ตามพรีเซ็ต</td></tr><tr><td><code>drawings</code></td><td><code class="muted-code">boolean | 'plan'</code></td><td><code class="muted-code">false</code></td><td>เปิดแผงแบบเทคนิคข้างโมเดล; 'plan' ตัดแปลนชั้นแรกด้วย ไม่อ่านหรือบันทึกแผ่นงานของผู้อ่าน</td></tr><tr><td><code>grid</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">true</code></td><td>false ซ่อนตารางพื้นใต้โมเดล เทียบเท่า `?grid=0`</td></tr><tr><td><code>finish</code></td><td><code class="muted-code">'daylight' | 'clay'</code></td><td><code class="muted-code">—</code></td><td>'daylight' (สว่าง เงานุ่ม) หรือ 'clay' (ด้านสีกลาง) แทนสีเดิมของโมเดล เทียบเท่า `?finish=`</td></tr><tr><td><code>lazy</code></td><td><code class="muted-code">boolean | 'visible'</code></td><td><code class="muted-code">false</code></td><td>ไม่โหลดจนกว่าจะต้องการ: true แสดงโปสเตอร์พร้อมปุ่ม, 'visible' เริ่มเมื่อภาพเข้าใกล้หน้าจอ</td></tr><tr><td><code>poster · posterTitle · posterText · launchLabel</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>ภาพ ชื่อ ข้อความ และปุ่มของโปสเตอร์ จนกว่าตัวดูจะพร้อม</td></tr><tr><td><code>aspectRatio</code></td><td><code class="muted-code">string ('16/10')</code></td><td><code class="muted-code">—</code></td><td>กำหนดขนาดตามสัดส่วน ('16/10'): โปสเตอร์และตัวดูใช้กล่องเดียวกัน หน้าเว็บไม่กระโดด</td></tr><tr><td><code>turntable</code></td><td><code class="muted-code">boolean | number</code></td><td><code class="muted-code">false</code></td><td>หมุนช้าๆ หลังโหลด (true = 6°/วินาที หรือระบุองศาต่อวินาที)</td></tr><tr><td><code>pauseOffscreen</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">ui === 'article'</code></td><td>หยุดเรนเดอร์เมื่ออยู่นอกจอ ค่าเริ่มต้น true เมื่อใช้ ui: 'article'</td></tr><tr><td><code>fullscreenButton</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">false</code></td><td>ปุ่มขยายเล็กๆ ที่มุม</td></tr><tr><td><code>height · width</code></td><td><code class="muted-code">number | string</code></td><td><code class="muted-code">'100%'</code></td><td>ขนาดของ iframe (ตัวเลข → px)</td></tr><tr><td><code>baseUrl</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">auto</code></td><td>URL ฐานของแอป อนุมานจาก URL ของสคริปต์</td></tr><tr><td><code>loadTimeout</code></td><td><code class="muted-code">number</code></td><td><code class="muted-code">120000</code></td><td>Reject add()/addFromUrl() หลังผ่านไป N มิลลิวินาที (0 คือปิดใช้งาน)</td></tr><tr><td><code>className · title</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>คลาสเพิ่มเติม / title ของ iframe</td></tr><tr><td><code>on* callbacks</code></td><td><code class="muted-code">function</code></td><td><code class="muted-code">—</code></td><td>คอลแบ็กเพื่อความสะดวก — เหมือนกับ .on(...)</td></tr></tbody></table></div><h3 id="grp-events">อีเวนต์</h3><div class="table-wrap"><table class="dt"><thead><tr><th>อีเวนต์</th><th>Payload</th><th>คำอธิบาย</th></tr></thead><tbody><tr><td><code>ready</code></td><td><code class="muted-code">{ languages }</code></td><td>ตัวแสดงผลติดตั้งและพร้อม</td></tr><tr><td><code>model-progress</code></td><td><code class="muted-code">{ percent, phase }</code></td><td>ความคืบหน้าการโหลด (ดาวน์โหลด → แปลง → เรนเดอร์)</td></tr><tr><td><code>model-loaded</code></td><td><code class="muted-code">{ modelId, fileName, elementCount, fromCache }</code></td><td>โมเดลโหลดเสร็จแล้ว</td></tr><tr><td><code>validation-started</code></td><td><code class="muted-code">{ modelId }</code></td><td>เริ่มการตรวจสอบโมเดลแล้ว — หลังการโหลด (validate: true) หรือจาก validate()</td></tr><tr><td><code>validation-completed</code></td><td><code class="muted-code">{ modelId, qualityScore, errors, warnings, info, total }</code></td><td>การตรวจสอบเสร็จแล้ว: Health Score และจำนวน พร้อมโมเดลที่เกี่ยวข้อง (null สำหรับผลรวมของฉากที่รวมหลายโมเดล)</td></tr><tr><td><code>validation-failed</code></td><td><code class="muted-code">{ modelId, message }</code></td><td>การตรวจสอบไม่สามารถรันหรือไม่เสร็จ — พร้อมเหตุผล</td></tr><tr><td><code>model-error</code></td><td><code class="muted-code">{ message, url?, name? }</code></td><td>การโหลดล้มเหลว</td></tr><tr><td><code>element-selected</code></td><td><code class="muted-code">{ expressId, modelId, ifcType, name, globalId }</code></td><td>ผู้ใช้เลือกชิ้นส่วน — พร้อม GlobalId เพื่อจับคู่กับข้อมูลของคุณเอง</td></tr><tr><td><code>pointcloud-picked</code></td><td><code class="muted-code">{ cloudId, position, sourcePosition, classification, intensity, distance }</code></td><td>อ่านค่าจุดจากข้อมูลสแกน โดยใช้พิกัดของไฟล์ ไม่ใช่ของฉาก</td></tr><tr><td><code>map-feature-picked</code></td><td><code class="muted-code">{ id, name?, label?, featureKind, heightM?, heightEstimated }</code></td><td>คลิกอาคารในสภาพแวดล้อมจาก OpenStreetMap เป็นบริบท ไม่ใช่โมเดล</td></tr><tr><td><code>walk-changed</code></td><td><code class="muted-code">{ active, speed }</code></td><td>โหมดเดินถูกเปิดหรือปิด — โดยผู้เข้าชมหรือโฮสต์</td></tr><tr><td><code>measurements-changed</code></td><td><code class="muted-code">{ tool, units, items }</code></td><td>มีการเพิ่ม ลบ หรือเปลี่ยนชื่อการวัด ส่งรายการทั้งหมด</td></tr><tr><td><code>tour-started</code></td><td><code class="muted-code">{ title, total, template }</code></td><td>ทัวร์เริ่มเล่น</td></tr><tr><td><code>tour-step</code></td><td><code class="muted-code">{ index, total, caption }</code></td><td>ทัวร์ย้ายไปจุดหยุดอื่น</td></tr><tr><td><code>tour-ended</code></td><td><code class="muted-code">{ completed }</code></td><td>ทัวร์หยุดลง; completed เมื่อถึงจุดสุดท้าย</td></tr><tr><td><code>presentation-progress</code></td><td><code class="muted-code">{ stage, label?, progress }</code></td><td>ผู้กำกับกำลังสร้างหรือส่งออกงานนำเสนอ</td></tr><tr><td><code>layer-feature-picked</code></td><td><code class="muted-code">{ layerId, layer, featureId, geometry, lonLat, properties }</code></td><td>มีการคลิกฟีเจอร์ของชั้นข้อมูล: ชั้นข้อมูล คุณสมบัติ และจุดสำหรับทำเครื่องหมาย</td></tr><tr><td><code>alert</code></td><td><code class="muted-code">{ kind, from, id, name, rule, count, sample }</code></td><td>กฎของชั้นข้อมูลหรือของทวินเริ่มหรือหยุดแจ้งเตือน</td></tr></tbody></table></div><div class="callout" role="note"><p class="callout-t">สมาชิกแบบสแตติก</p><p>IfcViewer.LANGUAGES ({ code, label }[], ชื่อในภาษานั้น ๆ) และ IfcViewer.SUPPORTED_LANGUAGES (รหัสภาษา) — ใช้สร้างตัวเลือกภาษาได้ก่อนที่ตัวแสดงผลจะพร้อม</p></div><h3 id="grp-wc">Web component</h3><p>ไม่ต้องเขียน JavaScript — วางแท็กลงในหน้าเว็บหรือแดชบอร์ดใดก็ได้ แล้วกำหนดแอตทริบิวต์</p><p class="muted small"><b>แอตทริบิวต์:</b> <code class="chip">model</code><code class="chip">ui</code><code class="chip">lang</code><code class="chip">accent</code><code class="chip">validate</code><code class="chip">panel</code><code class="chip">base-url</code><code class="chip">toolbar</code><code class="chip">tools</code><code class="chip">auto-frame</code></p><p>อีเวนต์จะถูกส่งซ้ำเป็น CustomEvent ของ DOM ชื่อ ifcviewer:&lt;type&gt; (detail = payload) ตัว IfcViewer ที่อยู่เบื้องหลังอยู่ที่ .viewer ของอิลิเมนต์ ส่วน getStats / getIssues / screenshot จะส่งต่อไปยังตัวนั้น</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> el = document.querySelector(<span class="t-str">"ifc-viewer"</span>);
-el.addEventListener(<span class="t-str">"ifcviewer:validation-completed"</span>, (e) =&gt; {
-  updateScore(e.detail.qualityScore);
-});
-<span class="t-kw">const</span> stats = <span class="t-kw">await</span> el.getStats();</code></pre></figure></section>
-      <section id="recipes" class="sec"><p class="eyebrow">คู่มือ</p><h2><a class="anchor" href="#recipes" tabindex="-1" aria-hidden="true">#</a>สูตรสำเร็จ</h2><p class="lede">รูปแบบที่คัดลอกไปวางได้ สำหรับสิ่งที่ทีมสร้างกันจริง ๆ</p><div class="recipe"><p class="card-t">ตัวตรวจสอบอิลิเมนต์</p><p class="muted">คลิกในมุมมอง 3 มิติ แล้วอ่าน property set ของ IFC เข้าสู่แผงของคุณเอง</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code>viewer.on(<span class="t-str">"element-selected"</span>, <span class="t-kw">async</span> (e) =&gt; {
-  <span class="t-kw">const</span> data = <span class="t-kw">await</span> viewer.getElement(e.expressId, e.modelId);
-  renderPanel(data.name, data.globalId, data.propertySets);
-});</code></pre></figure></div><div class="recipe"><p class="card-t">วิดเจ็ต Health Score</p><p class="muted">แสดงคะแนนคุณภาพของโมเดลและจำนวนปัญหาบนแดชบอร์ดของคุณ</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code>viewer.on(<span class="t-str">"validation-completed"</span>, (v) =&gt; {
-  setScore(v.qualityScore);                 <span class="t-com">// 0–100, or null</span>
-  setCounts(v.errors, v.warnings, v.info);
-});</code></pre></figure></div><div class="recipe"><p class="card-t">ตรวจความสอดคล้องด้วย IDS</p><p class="muted">ตรวจกับ IDS ของ buildingSMART แล้วแสดงผลผ่าน / ไม่ผ่าน แยกตามข้อกำหนด</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> ids = <span class="t-kw">await</span> fetch(<span class="t-str">"/specs/project.ids"</span>).then(r =&gt; r.text());
-<span class="t-kw">const</span> res = <span class="t-kw">await</span> viewer.checkIds(ids);     <span class="t-com">// runs in a worker</span>
-
-res.specs.forEach((spec) =&gt; {
-  row(spec.name, spec.status, spec.passedCount + <span class="t-str">"/"</span> + spec.applicableCount);
-  spec.failures.forEach((f) =&gt; onClick(() =&gt; viewer.select(f.expressId, f.modelId)));
-});</code></pre></figure></div><div class="recipe"><p class="card-t">การตรวจสอบ EIR / BIM</p><p class="muted">รันโปรไฟล์ EIR ที่แก้ไขได้ (สไตล์ ISO 19650) — ไม่ต้องมีไฟล์ .ids ผลที่ไม่ผ่านจะมี GlobalId ของอิลิเมนต์ติดมาด้วย</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// An editable EIR profile — object, JSON, or the compact shorthand below.</span>
-<span class="t-kw">const</span> profile = {
-  name: <span class="t-str">"Door QA"</span>,
-  rules: [
-    { type: <span class="t-str">"requiredProperty"</span>, entity: <span class="t-str">"IfcDoor"</span>, property: <span class="t-str">"FireRating"</span>, severity: <span class="t-str">"error"</span> },
-    { type: <span class="t-str">"allowedValues"</span>, entity: <span class="t-str">"IfcDoor"</span>, property: <span class="t-str">"FireRating"</span>,
-      values: [<span class="t-str">"EI30"</span>, <span class="t-str">"EI60"</span>, <span class="t-str">"EI90"</span>], severity: <span class="t-str">"warning"</span> },
-  ],
-};
-<span class="t-kw">const</span> res = <span class="t-kw">await</span> viewer.checkEir(profile);   <span class="t-com">// same IdsResult as checkIds</span>
-res.specs.forEach((spec) =&gt; {
-  spec.failures.forEach((f) =&gt; row(spec.name, f.globalId, f.reasons.join(<span class="t-str">" · "</span>)));
-});</code></pre></figure></div><div class="recipe"><p class="card-t">ฉากสำหรับบทความบล็อก</p><p class="muted">พื้นหลังสีขาว โมเดลบนไซต์ของมัน และเงายามเย็นของวันครีษมายัน — กำหนดไว้ล่วงหน้า ไม่ต้องคลิก</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// Declared up front: the iframe boots with all of it, no clicks, no flash.</span>
-<span class="t-kw">const</span> viewer = <span class="t-kw">await</span> IfcViewer.create(<span class="t-str">"#viewer"</span>, {
-  model: <span class="t-str">"https://example.com/house.ifc"</span>,
-  ui: <span class="t-str">"client"</span>,
-  background: <span class="t-str">"white"</span>,
-  map: [<span class="t-str">"terrain"</span>, <span class="t-str">"buildings"</span>],   <span class="t-com">// your page declares tile consent</span>
-  solar: <span class="t-str">"06-21T19:30"</span>,            <span class="t-com">// summer solstice, site-local</span>
-});
-
-<span class="t-com">// …or change the story as the reader scrolls</span>
-<span class="t-kw">await</span> viewer.setSolar({ date: <span class="t-str">"12-21"</span>, time: <span class="t-str">"09:30"</span> });
-<span class="t-kw">const</span> { attributions } = <span class="t-kw">await</span> viewer.getSiteContext(); <span class="t-com">// show these</span></code></pre></figure></div><div class="recipe"><p class="card-t">ผังพื้นและการวัด</p><p class="muted">ตัดผังพื้นที่ชั้นตามชื่อ ให้ผู้อ่านวัด แล้วอ่านผลเป็นหน่วย SI</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> { levels } = <span class="t-kw">await</span> viewer.getSections();
-<span class="t-kw">await</span> viewer.addSection({ level: levels[<span class="t-num">0</span>].name });   <span class="t-com">// floor plan, 1.2 m up</span>
-viewer.setView(<span class="t-str">"top"</span>);
-
-<span class="t-kw">await</span> viewer.setMeasureTool(<span class="t-str">"distance"</span>);
-viewer.on(<span class="t-str">"measurements-changed"</span>, ({ items }) =&gt; {
-  <span class="t-com">// value is SI — metres, m², degrees — whatever the viewer displays</span>
-  render(items.map((m) =&gt; m.kind + <span class="t-str">": "</span> + m.value?.toFixed(<span class="t-num">2</span>)));
-});</code></pre></figure></div><div class="recipe"><p class="card-t">ทัวร์นำชมในบทความ</p><p class="muted">กำหนดจุดหยุดครั้งเดียวด้วย getCamera() แล้วปล่อยให้ทัวร์เล่นเองข้างเนื้อหา</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// 1. Once, while writing the post: frame each view and copy the camera.</span>
-console.log(JSON.stringify(<span class="t-kw">await</span> viewer.getCamera()));
-
-<span class="t-com">// 2. In the page: play the stops, self-running, next to your text.</span>
-<span class="t-kw">await</span> viewer.playTour({
-  title: <span class="t-str">"Casa Poblenou"</span>,
-  steps: [
-    { position: { x: <span class="t-num">52</span>, y: <span class="t-num">29</span>, z: <span class="t-num">24</span> }, target: { x: <span class="t-num">18</span>, y: <span class="t-num">7</span>, z: -<span class="t-num">11</span> }, caption: <span class="t-str">"The site"</span> },
-    { position: { x: <span class="t-num">18</span>, y: <span class="t-num">40</span>, z: <span class="t-num">11</span> }, target: { x: <span class="t-num">18</span>, y: <span class="t-num">0</span>, z: <span class="t-num">10</span> },
-      caption: <span class="t-str">"Structure"</span>, isolate: [<span class="t-str">"IfcColumn"</span>, <span class="t-str">"IfcSlab"</span>] },
-  ],
-}, { autoplay: <span class="t-num">6000</span> });
-viewer.on(<span class="t-str">"tour-step"</span>, ({ index, caption }) =&gt; highlightParagraph(index));</code></pre></figure></div><div class="recipe"><p class="card-t">วิดีโอของโมเดลจากหน้าของคุณ</p><p class="muted">สร้างงานนำเสนอด้วยสูตรแล้วรับไฟล์ MP4 กลับมา — ไม่ต้องอัดหน้าจอ ไม่ต้องอัปโหลด</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code>viewer.on(<span class="t-str">"presentation-progress"</span>, ({ stage, progress }) =&gt; bar.value = progress ?? <span class="t-num">0</span>);
-<span class="t-kw">await</span> viewer.createPresentation(<span class="t-str">"linkedin-teaser"</span>, { title: <span class="t-str">"Casa Poblenou"</span>, targetSec: <span class="t-num">20</span> });
-
-<span class="t-kw">const</span> { bytes, mimeType } = <span class="t-kw">await</span> viewer.exportPresentation({ resolution: <span class="t-num">1080</span> });
-video.src = URL.createObjectURL(<span class="t-kw">new</span> Blob([bytes], { type: mimeType }));</code></pre></figure></div><div class="recipe"><p class="card-t">หน้าปกสำหรับโพสต์ของคุณ</p><p class="muted">สร้างพินบน Pinterest หรือการ์ด LinkedIn ของโมเดลพร้อมชื่อเรื่องของคุณ แล้วรับไฟล์ PNG กลับมา</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">await</span> viewer.createCover({
-  recipe: <span class="t-str">"pinterest"</span>,
-  text: { title: <span class="t-str">"Casa Poblenou"</span>, location: <span class="t-str">"Barcelona"</span>, website: <span class="t-str">"https://example.com"</span> },
-});
-<span class="t-kw">const</span> { bytes, mimeType } = <span class="t-kw">await</span> viewer.exportCover({ type: <span class="t-str">"png"</span> });
-img.src = URL.createObjectURL(<span class="t-kw">new</span> Blob([bytes], { type: mimeType }));</code></pre></figure></div><div class="recipe"><p class="card-t">โมเดลในบทความ</p><p class="muted">ui: 'article' มีเพียงแคนวาส จัดเฟรมให้โมเดลเต็มพื้นที่ และล้อเมาส์ให้ผู้อ่านเลื่อนอ่านต่อได้ เลือกมุมด้วย frame()</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#figure"</span>, {
-  ui: <span class="t-str">"article"</span>,            <span class="t-com">// canvas only, tight iso framing, wheel scrolls the page</span>
-  model: <span class="t-str">"https://example.com/pavilion.ifc"</span>,
-  lazy: <span class="t-const">true</span>,               <span class="t-com">// nothing loads until the reader asks</span>
-  poster: <span class="t-str">"/img/pavilion.jpg"</span>,
-  posterTitle: <span class="t-str">"The pavilion, live"</span>,
-  aspectRatio: <span class="t-str">"16/10"</span>,     <span class="t-com">// no layout shift from poster to viewer</span>
-  background: <span class="t-str">"auto"</span>,       <span class="t-com">// paper on a light page, studio on a dark one</span>
-  turntable: <span class="t-const">true</span>,          <span class="t-com">// a slow turn until the reader takes over</span>
-  fullscreenButton: <span class="t-const">true</span>,
-  validate: <span class="t-const">false</span>,
-});</code></pre></figure></div><div class="recipe"><p class="card-t">เรื่องราวที่เดินไปพร้อมข้อความ</p><p class="muted">ตรึงตัวดูไว้ ให้แต่ละย่อหน้ากำหนดมุมกล้อง: แยกเฉพาะผนัง หมุนรอบ และเติมแสงแดดยามเย็น</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// &lt;div id="figure" style="position:sticky;top:1rem"&gt;&lt;/div&gt;</span>
-<span class="t-com">// &lt;p id="s1"&gt;…&lt;/p&gt; &lt;p id="s2"&gt;…&lt;/p&gt; &lt;p id="s3"&gt;…&lt;/p&gt;</span>
-<span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#figure"</span>, { ui: <span class="t-str">"article"</span>, aspectRatio: <span class="t-str">"16/10"</span>, model: url });
-viewer.bindSteps([
-  { el: <span class="t-str">"#s1"</span>, frame: { view: <span class="t-str">"iso"</span> } },
-  { el: <span class="t-str">"#s2"</span>, isolate: <span class="t-str">"IfcWall"</span>, frame: { azimuth: <span class="t-num">225</span>, elevation: <span class="t-num">20</span> } },
-  { el: <span class="t-str">"#s3"</span>, isolate: <span class="t-const">null</span>, solar: { active: <span class="t-const">true</span>, date: <span class="t-str">"06-21"</span>, time: <span class="t-str">"19:30"</span> } },
-]);</code></pre></figure></div><div class="recipe"><p class="card-t">ทวินเมืองแบบสดในหน้าเว็บของคุณ</p><p class="muted">เปิดฉากที่เผยแพร่แล้ว ตอบสนองต่อการแจ้งเตือนและการคลิก เพิ่มแหล่งข้อมูลสดของคุณเองไว้ข้างกัน และแชร์ลิงก์ของผลลัพธ์</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#twin"</span>, {
-  ui: <span class="t-str">"client"</span>,
-  scene: <span class="t-str">"https://www.ifcvieweronline.eu/scenes/barcelona-placa-catalunya.scene.json"</span>,
-});
-viewer.on(<span class="t-str">"alert"</span>, (a) =&gt; { <span class="t-kw">if</span> (a.kind === <span class="t-str">"start"</span>) notify(a.name + <span class="t-str">": "</span> + a.rule) });
-viewer.on(<span class="t-str">"layer-feature-picked"</span>, (f) =&gt; showCard(f.layer, f.properties));
-
-<span class="t-com">// Your own live source next to the scene's (GeoJSON with CORS, every 60 s)</span>
-<span class="t-kw">await</span> viewer.addLayer({ url: <span class="t-str">"https://example.org/sensors.geojson"</span>, live: <span class="t-num">60</span> });
-<span class="t-kw">const</span> { link, sources } = <span class="t-kw">await</span> viewer.exportScene({ title: <span class="t-str">"Our twin"</span> });</code></pre></figure></div><div class="recipe"><p class="card-t">หน้าข้อมูลสินค้าในแอปของคุณ</p><p class="muted">ตรึงเวอร์ชัน ส่งไฟล์ และแสดงสิ่งที่ผู้ผลิตใส่ไว้ในประเภท: ค่า U ระดับแรงลม ผู้ผลิต</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js"</span>;
-
-<span class="t-kw">const</span> viewer = <span class="t-kw">await</span> IfcViewer.create(<span class="t-str">"#product-3d"</span>, {
-  ui: <span class="t-str">"embed"</span>,               <span class="t-com">// 3D + properties, Validate and Measure only</span>
-  panels: [<span class="t-str">"properties"</span>],
-  lang: <span class="t-str">"es"</span>,
-});
-<span class="t-kw">const</span> bytes = <span class="t-kw">await</span> fetch(product.ifcUrl).then(r =&gt; r.arrayBuffer());
-<span class="t-kw">await</span> viewer.add(<span class="t-str">"V-70-PR.ifc"</span>, bytes);                      <span class="t-com">// framed for you</span>
-
-<span class="t-com">// The product, by class (or by its GlobalId) — no expressIDs to know</span>
-<span class="t-kw">const</span> [win] = <span class="t-kw">await</span> viewer.findElements({ ifcClass: <span class="t-str">"IfcWindow"</span> });
-
-<span class="t-com">// What the manufacturer put in the type (IfcWindowType → HasPropertySets)</span>
-<span class="t-kw">const</span> el = <span class="t-kw">await</span> viewer.getElement(win.globalId);
-<span class="t-kw">const</span> pset = (name) =&gt; el.effectivePropertySets.find(s =&gt; s.name === name);
-<span class="t-kw">const</span> uw = pset(<span class="t-str">"Pset_WindowCommon"</span>)?.properties.find(p =&gt; p.name === <span class="t-str">"ThermalTransmittance"</span>);
-console.log(el.typeName, el.globalId, uw?.value, uw?.unit);   <span class="t-com">// "Ventana V-70 practicable" … 1.2 "W/(m²·K)"</span>
-
-<span class="t-kw">const</span> { qualityScore } = <span class="t-kw">await</span> viewer.validate();             <span class="t-com">// Health Score, on demand</span>
-
-<span class="t-com">// Declared performance per EN 14351-1: wind, water, acoustics, Uw, g / τv, DoP</span>
-<span class="t-kw">const</span> en = <span class="t-kw">await</span> viewer.checkEir(<span class="t-str">"builtin-en14351-1"</span>);
-<span class="t-kw">const</span> missing = en.specs.filter(s =&gt; s.status === <span class="t-str">"fail"</span>).map(s =&gt; s.name);</code></pre></figure></div><div class="recipe"><p class="card-t">ปรับให้เข้ากับแบรนด์</p><p class="muted">จับคู่ตัวแสดงผลกับผลิตภัณฑ์ของคุณด้วยสีเน้นเพียงสีเดียว</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">new</span> IfcViewer(<span class="t-str">"#viewer"</span>, { accent: <span class="t-str">"#3fa866"</span> });
-
-<span class="t-com">// …or on the web component:</span>
-<span class="t-com">// &lt;ifc-viewer accent="#3fa866" model="…"&gt;&lt;/ifc-viewer&gt;</span></code></pre></figure></div><div class="recipe"><p class="card-t">ตัวเลือกภาษา</p><p class="muted">สร้างตัวเลือกจากภาษาที่มาพร้อมกับตัวแสดงผล</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// build a &lt;select&gt; from the bundled languages</span>
-IfcViewer.LANGUAGES.forEach(({ code, label }) =&gt; addOption(code, label));
-
-<span class="t-com">// switch at runtime</span>
-viewer.setLanguage(<span class="t-str">"ja"</span>);</code></pre></figure></div></section>
-      <section id="validation" class="sec"><p class="eyebrow">Health Score</p><h2><a class="anchor" href="#validation" tabindex="-1" aria-hidden="true">#</a>วงจรการตรวจสอบ</h2><p class="lede">validate: true ตรวจสอบแต่ละโมเดลเมื่อโหลดเสร็จ validate() รันตามต้องการและคืนค่าด้วยผลลัพธ์ สิ่งที่ getValidation() คืนในแต่ละช่วง:</p><div class="table-wrap"><table class="dt"><thead><tr><th>เมื่อใด</th><th>getValidation() คืนค่า</th></tr></thead><tbody><tr><td>ก่อนการตรวจสอบใด ๆ</td><td>null — getValidationStatus() บอกว่า idle</td></tr><tr><td>ระหว่างการรันครั้งแรก</td><td>null — getValidationStatus() บอกว่า running พร้อมความคืบหน้า และ validation-started ถูกส่งแล้ว</td></tr><tr><td>หลังการรัน</td><td>{ qualityScore, errors, warnings, info, total, status: 'done', modelId } หากมีหลายโมเดลจะเป็นผลรวม (modelId: null)</td></tr><tr><td>ระหว่างการรันครั้งใหม่</td><td>ตัวเลขก่อนหน้า พร้อม status: 'running'</td></tr><tr><td>หลังการรันล้มเหลว</td><td>ตัวเลขก่อนหน้าพร้อม status: 'error' และ error — หรือ null หากไม่มี validation-failed ถูกส่งและ validate() ปฏิเสธแล้ว</td></tr></tbody></table></div></section>
-      <section id="versions" class="sec"><p class="eyebrow">เวอร์ชัน</p><h2><a class="anchor" href="#versions" tabindex="-1" aria-hidden="true">#</a>ตรึงเวอร์ชัน</h2><p class="lede">ตั้งแต่ 1.18.0 ทุกรีลีสจะเผยแพร่ที่พาธที่ไม่เปลี่ยนแปลงด้วย ตรึงไว้ในโปรดักชัน ส่วนพาธที่เปลี่ยนได้จะตามรีลีสล่าสุด</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">HTML</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span>&gt;
-  <span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js"</span>;
-<span class="t-tag">&lt;/script</span>&gt;</code></pre></figure><div class="table-wrap"><table class="dt"><thead><tr><th>พาธ</th><th>แคช</th><th>การใช้งาน</th></tr></thead><tbody><tr><td><code>/sdk/ifc-viewer.es.js</code></td><td>ตรวจสอบใหม่ทุกครั้งที่โหลด</td><td>สำหรับทดลอง — ล่าสุดเสมอ</td></tr><tr><td><code>/sdk/1.22.0/ifc-viewer.es.js</code></td><td>ไม่เปลี่ยนแปลง แคชหนึ่งปี</td><td>โปรดักชัน — โค้ดที่คุณทดสอบคือโค้ดที่รัน</td></tr></tbody></table></div><div class="callout" role="note"><p class="callout-t">SDK ที่ตรึงไว้เปิดตัวแสดงผลตัวไหน?</p><p>iframe คือตัวแสดงผลจริงที่ origin เดียวกัน ไม่ใช่สำเนาที่แช่แข็ง: SDK ที่ตรึงไว้คง API และพฤติกรรมของตัวเอง ขณะที่ตัวแสดงผลด้านในยังพัฒนาต่อ ตัวแสดงผลตอบทุกคำสั่งจาก SDK ทุกเวอร์ชันที่เผยแพร่ — มีการตรวจตอน build — เวอร์ชันเก่าที่ตรึงไว้จึงยังใช้งานได้</p></div><p class="card-t">ตรึงเนื้อหาด้วย</p><p class="muted">versions.json ข้าง SDK แสดงแฮช Subresource Integrity ของแต่ละเวอร์ชัน:</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">HTML</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span> <span class="t-attr">src</span>=<span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js"</span>
-        <span class="t-attr">integrity</span>=<span class="t-str">"sha384-oB1KRhFFgEZf5io7mIIYl3+H8Ymk0ZZhkteADqc6gKhrQT4eeE+Q0b+mC4wJMM4t"</span> <span class="t-attr">crossorigin</span>=<span class="t-str">"anonymous"</span>&gt;<span class="t-tag">&lt;/script</span>&gt;</code></pre></figure><h3 id="changelog">บันทึกการเปลี่ยนแปลง</h3><p>1.20.0 — grid: false ซ่อนตารางพื้น และ finish: 'daylight' | 'clay' เปลี่ยนรูปลักษณ์ ใช้ชื่อเดียวกันเป็นพารามิเตอร์ URL และแอตทริบิวต์ของ &lt;ifc-viewer&gt; ได้</p><p>1.19.0 — ลิงก์เชิงลึกเป็นตัวเลือก: rule, flood, analysis, site, explore, drawings และ map: ['xray' | 'cut'] สำหรับมุมมองใต้ดิน; ชื่อเดียวกันใช้เป็นแอตทริบิวต์ของ &lt;ifc-viewer&gt; ได้</p><p>1.18.0 — วัตถุแคตตาล็อกในแอปโฮสต์ getElement() คืน GlobalId และข้อมูลของประเภท (typeName, typeProperties พร้อมหน่วย, effectivePropertySets; ประเภทของ IFC4 และสไตล์ของ IFC2x3) เพิ่ม validate(), getValidationStatus(), validation-started / validation-failed และ validate: true ตรวจสอบจริงหลังการโหลดทุกครั้ง จัดเฟรมอัตโนมัติหลังโหลด fit() และ frame() มีระยะขอบสำหรับวัตถุขนาดเล็ก frame(elementId) และ setView() ขยับกล้องได้อีกครั้ง ui: 'embed' พร้อม toolbar และ tools บิลด์ที่ตรึงไว้อยู่ที่ /sdk/1.18.0/ เพิ่ม findElements(), GlobalId ใน getElement() / select() / element-selected, ชุดคุณสมบัติวงกบและบานของหน้าต่างและประตู และวัสดุของประเภท ใน ui: 'embed' แผงคุณสมบัติจะไม่บังวัตถุที่เลือก checkEir('builtin-en14351-1') ตรวจสมรรถนะที่ประกาศของหน้าต่างและประตูภายนอกตาม EN 14351-1 — แรงลม การกันน้ำ เสียง ค่าการถ่ายเทความร้อน g และ τv ผู้ผลิตและรหัสผลิตภัณฑ์ — บน property set มาตรฐานของ IFC; กฎ EIR เพิ่ม where (เฉพาะองค์ประกอบที่มีค่าคุณสมบัติ) และ optional</p></section>
-      <section id="faq" class="sec"><p class="eyebrow">ความช่วยเหลือ</p><h2><a class="anchor" href="#faq" tabindex="-1" aria-hidden="true">#</a>การแก้ปัญหา</h2><p class="lede">ไม่กี่เรื่องที่คนมักสะดุด</p><details class="faq"><summary>ไม่มีอะไรถูกเรนเดอร์</summary><div class="faq-body"><p>ตรวจตามลำดับนี้: ตัวแสดงผลถึงสถานะ ready แล้วหรือไม่, โมเดลโหลดสำเร็จหรือไม่ (model-loaded ไม่ใช่ model-error), คอนเทนเนอร์มีความสูงไม่เป็นศูนย์หรือไม่ และแหล่งไบต์เป็น IFC ที่ถูกต้องหรือไม่ ข้อความของ model-error จะบอกสาเหตุ</p></div></details><details class="faq"><summary>เจอข้อผิดพลาด CORS ตอนโหลดโมเดล</summary><div class="faq-body"><p>CORS มีผลเฉพาะกับ addFromUrl(url) หากคุณควบคุมไบต์ได้เอง ให้ดึงเองแล้วเรียก add(name, bytes) — ไม่มี CORS เข้ามาเกี่ยวข้อง เพราะคุณส่งข้อมูลให้โดยตรง</p></div></details><details class="faq"><summary>iframe ว่างเปล่าหรือไม่ยอมโหลด</summary><div class="faq-body"><p>แอปต้องฝังได้ — ต้องไม่มี X-Frame-Options: DENY และไม่มี CSP frame-ancestors ที่เข้มงวดบนโฮสต์ แอปที่เราโฮสต์อนุญาตให้ฝังได้</p></div></details><details class="faq"><summary>ArrayBuffer ของฉันว่างเปล่าหลังเรียก add()</summary><div class="faq-body"><p>add() จะโอนบัฟเฟอร์เพื่อส่งมอบแบบไม่คัดลอก ซึ่งทำให้มันกลายเป็น detached ในโค้ดของคุณ ให้ส่งสำเนา (bytes.slice(0)) หากยังต้องใช้ไบต์เหล่านั้นภายหลัง</p></div></details><details class="faq"><summary>การโหลดหรือการสืบค้นหมดเวลา</summary><div class="faq-body"><p>add()/addFromUrl() จะ reject หลังครบ loadTimeout (ค่าเริ่มต้น 120 วินาที; 0 คือปิดใช้งาน) การสืบค้นจะ reject ที่ 30 วินาที และ checkIds ที่ 120 วินาที โมเดลขนาดใหญ่บนอุปกรณ์ที่ช้าอาจต้องใช้ loadTimeout ที่สูงขึ้น</p></div></details><details class="faq"><summary>รองรับเบราว์เซอร์ใดบ้าง?</summary><div class="faq-body"><p>เบราว์เซอร์สมัยใหม่ที่อัปเดตต่อเนื่องและรองรับ WebAssembly กับ ES module — Chrome, Edge, Firefox, Safari ไม่รองรับ Internet Explorer</p></div></details><details class="faq"><summary>ได้ 404 บนเซิร์ฟเวอร์พัฒนาเครื่องผม</summary><div class="faq-body"><p>เซิร์ฟเวอร์พัฒนาแบบ SPA อาจดักเส้นทาง /sdk/ ด้วย HTML fallback ให้ทดสอบกับ build จริงหรือโฮสต์แบบสแตติก หรือนำเข้าโมดูล /sdk/ifc-viewer.es.js โดยตรง</p></div></details></section>
-    </main>
-  </div>
-  <footer class="footer"><div class="shell footer-in"><p class="foot-tag">ฝังตัวแสดงผล IFC ได้ทุกที่ ประมวลผลในเบราว์เซอร์ ไม่มีการอัปโหลด</p><p class="muted small">โมเดลถูกดึงในเบราว์เซอร์ของผู้เข้าชมและแปลงที่ฝั่งไคลเอนต์ด้วย WebAssembly — ไม่มีการอัปโหลดไปยังเซิร์ฟเวอร์ของเรา</p><p class="foot-links"><a href="../../">เปิดตัวแสดงผล</a><span>·</span><a href="mailto:joelbenitezdonari@gmail.com">ติดต่อ</a><span>·</span><span class="muted">API ที่เสถียร · v1.22.0</span></p></div></footer>
-
-  <script>(function(){function mountSiteHeader(root, opts) {
+<span class="t-tag">&lt;/template</span>&gt;</code></pre></figure></div>
+<h3>โฮสต์โดยเราหรือโฮสต์เอง</h3><p>ตัวอย่างโค้ดนำเข้าจาก CDN ของเรา ซึ่งใช้ได้กับทุกออริจิน หากต้องการโฮสต์เอง ให้เสิร์ฟ ifc-viewer.es.js จากโดเมนของคุณ — SDK จะหา URL ของแอปโดยอ้างอิงตำแหน่งของสคริปต์เอง หากแอปอยู่ที่อื่น ให้กำหนดตัวเลือก baseUrl</p>
+<h2 id="demo"><a href="#demo">เดโมสด</a></h2><p>จะไม่โหลดอะไรจนกว่าคุณจะกดปุ่ม จากนั้นทุกคำสั่งจะทำงานจริงในโปรแกรมดู และแสดงคำตอบจริง</p>
+<div class="demo"><ol><li><button type="button" data-call="add" disabled>viewer.add(<span class="t-str">"house.ifc"</span>, bytes)</button></li><li><button type="button" data-call="getStats" disabled>viewer.getStats()</button></li><li><button type="button" data-call="findElements" disabled>viewer.findElements({ ifcClass: <span class="t-str">"IfcDoor"</span>, limit: <span class="t-num">3</span> })</button></li><li><button type="button" data-call="isolate" disabled>viewer.isolate(<span class="t-str">"IfcWallStandardCase"</span>)</button></li><li><button type="button" data-call="showAll" disabled>viewer.showAll()</button></li><li><button type="button" data-call="addSection" disabled>viewer.addSection({ axis: <span class="t-str">"y"</span>, offset: <span class="t-num">4</span> })</button></li><li><button type="button" data-call="frame" disabled>viewer.frame({ view: <span class="t-str">"top"</span> })</button></li><li><button type="button" data-call="validate" disabled>viewer.validate()</button></li></ol>
+<div class="stage"><div id="demo-view"></div><div class="poster"><img src="/sdk/demo.webp" alt="" loading="lazy" decoding="async" width="1200" height="750"><button type="button" class="go" id="demo-run">เริ่มเดโม</button></div></div>
+<figure hidden><figcaption>คำตอบ</figcaption><pre id="demo-out" role="status" tabindex="0"></pre></figure></div>
+<h2 id="how"><a href="#how">ทำงานอย่างไร</a></h2><p>ตัวห่อขนาดเล็กมากในหน้าเว็บของคุณ ตัวแสดงผลเต็มรูปแบบใน iframe ที่แยกออกมา ไบต์ของคุณส่งผ่านระหว่างกัน — และถูกประมวลผลในที่ที่มันอยู่แล้ว</p>
+<div class="how"><div><b>แอปของคุณ</b><span>SDK · 26 KB</span></div><i>ไบต์ IFC · postMessage</i><div><b>iframe ที่แยกออกมา</b><span>three.js · web-ifc · WASM</span></div></div>
+<h2 id="security"><a href="#security">ข้อมูลใดออกจากเบราว์เซอร์</a></h2><p>สิ่งที่ทีมความปลอดภัยของคุณจะถาม ทุกแถวคุณเป็นผู้กำหนด</p>
+<div class="tw"><table class="stack"><thead><tr><th scope="col">อะไร</th><th scope="col">ไปที่ไหน</th></tr></thead><tbody><tr><td>ไฟล์ที่ส่งด้วย <code>add()</code> หรือ <code>addFiles()</code></td><td>ไม่ไปที่ใดเลย ไฟล์ถูกอ่านและวาดบนอุปกรณ์ของผู้เข้าชม</td></tr><tr><td>โมเดลที่ระบุด้วย URL</td><td>เบราว์เซอร์ของผู้เข้าชมขอจากเซิร์ฟเวอร์ของคุณ ไม่ใช่ของเรา</td></tr><tr><td>แผนที่ อาคาร และชั้นข้อมูล</td><td>ปิดอยู่จนกว่าคุณจะเปิด เมื่อเปิดแล้ว เซิร์ฟเวอร์แผนที่สาธารณะจะเห็น IP ของผู้เข้าชมและพื้นที่ที่แสดง</td></tr><tr><td>เหตุการณ์การใช้งานและ Health Score</td><td>ส่งถึงเราแบบไม่ระบุตัวตน ไม่มีชื่อไฟล์หรือเนื้อหา ปิดได้ด้วย <code>analytics: false</code> หรือเมื่อเบราว์เซอร์ส่ง GPC หรือ DNT</td></tr><tr><td>โมเดลที่บันทึกด้วย <code>cloud.upload()</code></td><td>ไปยังพื้นที่ทำงานของลูกค้าที่ลงชื่อเข้าใช้ และเฉพาะหลังจากลูกค้าอนุญาตแล้ว</td></tr></tbody></table></div>
+<h3>Content Security Policy</h3><p>หากเว็บไซต์ของคุณส่ง CSP โปรแกรมดูต้องการสองแหล่งนี้ นโยบายของคุณยังมีผลกับหน้าของคุณ ส่วนโปรแกรมดูทำงานภายใต้นโยบายของเราในอีก origin ซึ่งอ่านหน้าของคุณไม่ได้</p><figure class="code"><figcaption><span>HTTP</span><button type="button" data-copy="คัดลอกแล้ว!">คัดลอก</button></figcaption><pre tabindex="0"><code>Content-Security-Policy:
+  script-src https://www.ifcvieweronline.eu;
+  frame-src https://www.ifcvieweronline.eu;</code></pre></figure>
+<h3>พบปัญหาด้านความปลอดภัยหรือไม่</h3><p>เขียนถึง <a href="mailto:privacy@ifcvieweronline.eu?subject=SECURITY">privacy@ifcvieweronline.eu</a> โดยใส่ SECURITY ในหัวเรื่อง หรือแจ้งแบบส่วนตัวบน <a href="https://github.com/j03rul4nd/ifc-viewer-online/security/advisories/new">GitHub</a> เราตอบภายในไม่กี่วันและให้เครดิตผู้พบ</p>
+<h2 id="build"><a href="#build">สูตรสำเร็จ</a></h2><p>รูปแบบที่คัดลอกไปวางได้ สำหรับสิ่งที่ทีมสร้างกันจริง ๆ</p>
+<ul class="links"><li><a href="/sdk/th/accounts/">ลูกค้าและโมเดลของลูกค้า</a></li><li><a href="/sdk/th/guides/#files">โหลดข้อมูลหลายประเภท</a></li><li><a href="/sdk/th/guides/#rec1">ตัวตรวจสอบอิลิเมนต์</a></li><li><a href="/sdk/th/guides/#rec2">วิดเจ็ต Health Score</a></li><li><a href="/sdk/th/guides/#rec3">ตรวจความสอดคล้องด้วย IDS</a></li><li><a href="/sdk/th/guides/#rec6">การตรวจสอบ EIR / BIM</a></li><li><a href="/sdk/th/guides/#rec15">หน้าข้อมูลสินค้าในแอปของคุณ</a></li><li><a href="/sdk/th/guides/#rec8">ผังพื้นและการวัด</a></li><li><a href="/sdk/th/guides/#rec7">ฉากสำหรับบทความบล็อก</a></li><li><a href="/sdk/th/guides/#rec12">โมเดลในบทความ</a></li><li><a href="/sdk/th/guides/#rec13">เรื่องราวที่เดินไปพร้อมข้อความ</a></li><li><a href="/sdk/th/guides/#rec9">ทัวร์นำชมในบทความ</a></li></ul>
+<p class="nextp"><span>ถัดไป</span><a href="/sdk/th/accounts/">ลูกค้าและโมเดลของลูกค้า</a></p></main></div>
+<footer class="sf" data-site-footer lang="th">
+    <div class="sf-in">
+      <section class="sf-draw" aria-labelledby="sf-t">
+        <div class="sf-say"><h2 id="sf-t">จากบ้านสูง 7 เมตร ถึงหอคอยสูง 632 เมตร</h2><p>โมเดล IFC ที่เปิดดูได้ที่นี่ ทั้งหมดอยู่ในมาตราส่วนเดียวกัน เส้นรอบรูปมาจากเรขาคณิตในไฟล์ของแต่ละโมเดล</p></div>
+        <ul class="sf-sky">
+        <li class="sf-m sf-duplex"><a href="/th/?model=/Ifc2x3_Duplex_Architecture.ifc" rel="nofollow" title="เปิด Duplex ในตัวดู (IFC, 2 MB)">
+          <span class="sf-e" style="--w:17.9;--h:6.6"><i style="--src:url(/brand/elevations/duplex.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Duplex</span> <span class="sf-h">6.6 m</span></span>
+        </a></li>
+        <li class="sf-m sf-torre-poblenou"><a href="/th/?model=/models/torre-poblenou/BCN-IVO-ZZ-XX-M3-Z-0002.ifc" rel="nofollow" title="เปิด Torre Poblenou ในตัวดู (IFC, 3 MB)">
+          <span class="sf-e" style="--w:51;--h:82"><i style="--src:url(/brand/elevations/torre-poblenou.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Torre Poblenou</span> <span class="sf-h">82 m</span></span>
+        </a></li>
+        <li class="sf-m sf-hotel-vela"><a href="/th/?model=/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-S-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-M-0002.ifc" rel="nofollow" title="เปิด Hotel Vela ในตัวดู (IFC, 7 MB)">
+          <span class="sf-e" style="--w:127.4;--h:98.8"><i style="--src:url(/brand/elevations/hotel-vela.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Hotel Vela</span> <span class="sf-h">98.8 m</span></span>
+        </a></li>
+        <li class="sf-m sf-oriental-pearl"><a href="/th/?model=/models/oriental-pearl/SHA-IVO-ORIENTAL-PEARL-A-0001.ifc" rel="nofollow" title="เปิด หอไข่มุกตะวันออก ในตัวดู (IFC, 22 MB)">
+          <span class="sf-e" style="--w:60.1;--h:468"><i style="--src:url(/brand/elevations/oriental-pearl.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">หอไข่มุกตะวันออก</span> <span class="sf-h">468 m</span></span>
+        </a></li>
+        <li class="sf-m sf-swfc"><a href="/th/?model=/models/swfc/SHA-IVO-SWFC-A-0001.ifc" rel="nofollow" title="เปิด SWFC ในตัวดู (IFC, 13 MB)">
+          <span class="sf-e" style="--w:82.1;--h:492"><i style="--src:url(/brand/elevations/swfc.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">SWFC</span> <span class="sf-h">492 m</span></span>
+        </a></li>
+        <li class="sf-m sf-shanghai-tower"><a href="/th/?model=/models/shanghai-tower/SHA-IVO-SHANGHAI-TOWER-A-0001.ifc" rel="nofollow" title="เปิด Shanghai Tower ในตัวดู (IFC, 94 MB)">
+          <span class="sf-e" style="--w:99.1;--h:632.2"><i style="--src:url(/brand/elevations/shanghai-tower.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Shanghai Tower</span> <span class="sf-h">632 m</span></span>
+        </a></li>
+        </ul>
+      </section>
+      <nav class="sf-cols" aria-label="เว็บไซต์">
+        <div><p class="sf-g">ผลิตภัณฑ์</p><ul><li><a href="/th/">ตัวดู</a></li><li><a href="/th/ifc-validator-online/">ตัวตรวจสอบ IFC</a></li><li><a href="/th/ifc-editor-online/">ตัวแก้ไข IFC</a></li><li><a href="/th/ifc-classification-checker/">ตรวจสอบการจัดหมวดหมู่ IFC</a></li><li><a href="/th/ifc-health-check/">ตรวจสุขภาพโมเดล IFC</a></li><li><a href="/th/integrations/">การเชื่อมต่อ</a></li><li><a href="/sdk/th/">SDK สำหรับนักพัฒนา</a></li><li><a href="/th/pricing/">ราคา</a></li></ul></div>
+        <div><p class="sf-g">โซลูชัน</p><ul><li><a href="/th/for-contractors/">ผู้รับเหมา</a></li><li><a href="/th/for-engineering/">บริษัทวิศวกรรม</a></li><li><a href="/th/ifc-delivery-control/">ควบคุมการส่งมอบ</a></li><li><a href="/th/lightweight-cde-bim-studio/">CDE ขนาดเบา</a></li><li><a href="/th/solibri-alternative/">ทางเลือกแทน Solibri</a></li></ul></div>
+        <div><p class="sf-g">แหล่งข้อมูล</p><ul><li><a href="/th/fix/">คู่มือแก้ไข</a></li><li><a href="/th/blog/">บล็อก</a></li><li><a href="/th/ifc-viewer-examples/">ตัวอย่าง</a></li><li><a href="/th/videos/">วิดีโอ</a></li><li><a href="/th/help/">ช่วยเหลือ</a></li></ul></div>
+        <div><p class="sf-g">โครงการ</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">ซอร์สโค้ดบน GitHub</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">ความเป็นส่วนตัว</a></li><li><a href="/terms/">ข้อกำหนด</a></li></ul></div>
+      </nav>
+      <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">ภาษา</p><ul><li><a href="/sdk/" hreflang="en" lang="en">English</a></li><li><a href="/sdk/es/" hreflang="es" lang="es">Español</a></li><li><a href="/sdk/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/sdk/fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="/sdk/pt/" hreflang="pt" lang="pt">Português</a></li><li><a href="/sdk/it/" hreflang="it" lang="it">Italiano</a></li><li><a href="/sdk/ca/" hreflang="ca" lang="ca">Català</a></li><li><a href="/sdk/zh/" hreflang="zh" lang="zh">中文</a></li><li><a href="/sdk/ja/" hreflang="ja" lang="ja">日本語</a></li><li><span lang="th" aria-current="true">ภาษาไทย</span></li></ul></nav>
+      <p class="sf-end"><span>ตัวดูแบบฟรีอ่านไฟล์ในเบราว์เซอร์ โดยไม่อัปโหลด</span> <span>© 2026 IFC Viewer Online · สร้างโดย <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+    </div>
+  </footer>
+<script>(function(){function mountSiteHeader(root, opts) {
 opts = opts || {}
 var doc = root.ownerDocument, win = doc.defaultView
 var all = Array.prototype.slice.call(root.querySelectorAll('details'))
@@ -648,112 +537,140 @@ if (hit) win.location.href = hit.href
 return function () { win.clearTimeout(timer); lock(false); offs.forEach(function (f) { f() }) }
 }
 document.querySelectorAll('.sn').forEach(function(h){mountSiteHeader(h)})})()</script>
-  <script>
-(function () {
-  var d = document, root = d.documentElement;
-  d.addEventListener('click', function (ev) {
-    var b = ev.target.closest ? ev.target.closest('[data-copy]') : null;
-    if (!b) return;
-    var fig = b.closest('.code'); if (!fig) return;
-    var c = fig.querySelector('code'); if (!c) return;
-    var txt = c.textContent, orig = b.textContent;
-    var done = function () {
-      b.textContent = b.getAttribute('data-copied') || 'Copied';
-      b.classList.add('ok');
-      setTimeout(function () { b.textContent = orig; b.classList.remove('ok'); }, 1500);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
-    else { try { var ta = d.createElement('textarea'); ta.value = txt; d.body.appendChild(ta); ta.select(); d.execCommand('copy'); d.body.removeChild(ta); done(); } catch (e) {} }
-  });
+<script>(function () {
+  var d = document, $ = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)) }
 
-  // close the language menu on outside click
-  d.addEventListener('click', function (ev) {
-    d.querySelectorAll('details.lang[open]').forEach(function (el) {
-      if (!el.contains(ev.target)) el.removeAttribute('open');
-    });
-  });
+  // Links to the old single page (/sdk/#m-addfromurl, #recipes…) land where that part lives now.
+  var h = location.hash.slice(1), base = d.body.dataset.base
+  if (d.body.dataset.page === 'start' && h && !d.getElementById(h)) {
+    var to = /^(m-|grp-|t-|api$)/.test(h) ? 'reference/' : /^(versions|changelog)$/.test(h) ? 'versions/' : /^(concepts|recipes|validation|faq)$/.test(h) ? 'guides/' : ''
+    if (to) { location.replace(base + to + (h === 'api' ? '' : '#' + h)); return }
+  }
 
-  Array.prototype.forEach.call(d.querySelectorAll('[role=tablist]'), function (tl) {
-    var tabs = Array.prototype.slice.call(tl.querySelectorAll('[role=tab]'));
-    var wrap = tl.closest('.tabs');
-    var persist = wrap ? wrap.getAttribute('data-persist') : null;
-    function activate(i, focus) {
+  // Copy
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]'); if (!b) return
+    navigator.clipboard.writeText(b.closest('figure').querySelector('code').textContent).then(function () {
+      var was = b.textContent; b.textContent = b.dataset.copy; b.classList.add('ok')
+      setTimeout(function () { b.textContent = was; b.classList.remove('ok') }, 1500)
+    })
+  })
+
+  // A link to a type opens the box it is in.
+  function reveal() {
+    var t = location.hash && d.getElementById(decodeURIComponent(location.hash.slice(1))), box = t && t.closest('details')
+    if (box && !box.open) { box.open = true; t.scrollIntoView() }
+  }
+  addEventListener('hashchange', reveal); reveal()
+
+  // Tabs
+  $('[role=tablist]').forEach(function (list) {
+    var tabs = $('[role=tab]', list)
+    function show(i, focus) {
       tabs.forEach(function (t, j) {
-        var sel = j === i;
-        t.setAttribute('aria-selected', sel ? 'true' : 'false');
-        t.tabIndex = sel ? 0 : -1;
-        var p = d.getElementById(t.getAttribute('aria-controls'));
-        if (p) { if (sel) p.removeAttribute('hidden'); else p.setAttribute('hidden', ''); }
-        if (sel && focus) t.focus();
-      });
-      if (persist) { try { localStorage.setItem('ifcsdk-tab-' + persist, String(i)); } catch (e) {} }
+        t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1
+        d.getElementById(t.getAttribute('aria-controls')).hidden = i !== j
+      })
+      if (focus) tabs[i].focus()
     }
     tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { activate(i); });
-      t.addEventListener('keydown', function (e) {
-        var n;
-        if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
-        else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
-        else if (e.key === 'Home') n = 0;
-        else if (e.key === 'End') n = tabs.length - 1;
-        else return;
-        e.preventDefault(); activate(n, true);
-      });
-    });
-    if (persist) { try { var s = localStorage.getItem('ifcsdk-tab-' + persist); if (s != null) { var idx = parseInt(s, 10); if (idx >= 0 && idx < tabs.length) activate(idx); } } catch (e) {} }
-  });
+      t.onclick = function () { show(i); try { localStorage.setItem('ifcsdk-tab-fw', i) } catch (e) {} }
+      t.onkeydown = function (e) {
+        var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
+        if (n != null) { e.preventDefault(); show((n + tabs.length) % tabs.length, true) }
+      }
+    })
+    try { var s = Number(localStorage.getItem('ifcsdk-tab-fw')); if (s && tabs[s]) show(s) } catch (e) {}
+  })
 
-  var spies = d.querySelectorAll('[data-spy]');
-  if (spies.length && 'IntersectionObserver' in window) {
-    var map = {};
-    Array.prototype.forEach.call(spies, function (a) { map[a.getAttribute('data-spy')] = a; });
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        Array.prototype.forEach.call(spies, function (a) { a.removeAttribute('aria-current'); a.classList.remove('on'); });
-        var a = map[en.target.id];
-        if (a) { a.setAttribute('aria-current', 'true'); a.classList.add('on'); }
-      });
-    }, { rootMargin: '-42% 0px -50% 0px' });
-    Array.prototype.forEach.call(d.querySelectorAll('main section[id]'), function (s) { obs.observe(s); });
+  // Where the reader is, in the side list
+  var links = {}
+  $('.side a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a })
+  var marks = Object.keys(links).map(function (id) { return d.getElementById(id) }).filter(Boolean)
+  if (marks.length && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return
+        for (var k in links) links[k].removeAttribute('aria-current')
+        var a = links[e.target.id], side = d.querySelector('.side details')
+        a.setAttribute('aria-current', 'true')
+        if (side.scrollHeight > side.clientHeight) { var r = a.getBoundingClientRect(), s = side.getBoundingClientRect(); if (r.top < s.top || r.bottom > s.bottom) side.scrollTop += r.top - s.top - s.height / 2 }
+      })
+    }, { rootMargin: '-15% 0px -75% 0px' })
+    marks.forEach(function (m) { io.observe(m) })
   }
-})();
+  // On a phone the list is closed, and closes again once a part is chosen.
+  var menu = d.querySelector('.side details')
+  if (menu) {
+    var wide = matchMedia('(min-width:1000px)'), fit = function () { menu.open = wide.matches }
+    fit(); wide.addEventListener('change', fit)
+    menu.addEventListener('click', function (e) { if (!wide.matches && e.target.closest('a')) menu.open = false })
+  }
+
+  // Search: the index loads when the field is first used.
+  var q = d.getElementById('q'), out = d.getElementById('q-list'), index = null, at = -1
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
+  function load() { return index = index || fetch(q.dataset.index).then(function (r) { return r.json() }).catch(function () { index = null; return [] }) }
+  function close() { out.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); at = -1 }
+  function find() {
+    var s = q.value.trim().toLowerCase(); if (!s) { close(); return }
+    load().then(function (all) {
+      if (q.value.trim().toLowerCase() !== s) return
+      var hits = all.map(function (x) {
+        var n = x[0].toLowerCase(), i = n.indexOf(s)
+        return [i === 0 ? 0 : i > 0 ? 1 : x[3].toLowerCase().indexOf(s) >= 0 ? 2 : 9, x]
+      }).filter(function (x) { return x[0] < 9 }).sort(function (a, b) { return a[0] - b[0] || a[1][0].length - b[1][0].length }).slice(0, 12)
+      out.innerHTML = hits.length ? hits.map(function (x, i) { x = x[1]; return '<li role="option" id="q-' + i + '" aria-selected="false"><a tabindex="-1" href="' + base + x[2] + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small><span>' + esc(x[3]) + '</span></a></li>' }).join('') : '<li class="none">' + esc(q.dataset.none) + '</li>'
+      out.hidden = false; q.setAttribute('aria-expanded', 'true'); at = -1
+    })
+  }
+  q.onfocus = load; q.oninput = find
+  q.onkeydown = function (e) {
+    var o = $('[role=option]', out)
+    if (e.key === 'Escape') { close(); return }
+    if (e.key === 'Enter') { var a = o[Math.max(at, 0)]; if (a && !out.hidden) { e.preventDefault(); a.firstChild.click() } return }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' || !o.length) return
+    e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length
+    o.forEach(function (x, i) { x.setAttribute('aria-selected', String(i === at)) }); o[at].scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', o[at].id)
+  }
+  out.addEventListener('click', function (e) { if (e.target.closest('a')) { close(); q.blur() } })
+  d.addEventListener('click', function (e) { if (!e.target.closest('.find')) close() })
+  d.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); q.focus() }
+  })
+
+  // Demo: nothing of the viewer loads before the button.
+  var demo = d.getElementById('demo-run'); if (!demo) return
+  var say = d.getElementById('demo-out'), calls = $('[data-call]'), viewer, busy = false
+  function print(v) {
+    var s = v === undefined ? 'undefined' : JSON.stringify(v, function (k, x) { return Array.isArray(x) && x.length > 3 ? x.slice(0, 3).concat('… ' + (x.length - 3)) : x }, 2)
+    say.textContent = s.length > 1400 ? s.slice(0, 1400) + '\n…' : s
+  }
+  function run(btn, job) {
+    if (busy) return; busy = true
+    calls.forEach(function (c) { c.removeAttribute('aria-current') }); btn.setAttribute('aria-current', 'true'); say.textContent = '…'
+    return Promise.resolve().then(job).then(print, function (e) { say.textContent = String(e) }).then(function () { busy = false })
+  }
+  var jobs = {
+    add: function () { return fetch('/Ifc2x3_Duplex_Architecture.ifc').then(function (r) { return r.arrayBuffer() }).then(function (b) { return viewer.add('house.ifc', b) }) },
+    getStats: function () { return viewer.getStats() },
+    findElements: function () { return viewer.findElements({ ifcClass: 'IfcDoor', limit: 3 }) },
+    isolate: function () { return viewer.isolate('IfcWallStandardCase') },
+    showAll: function () { return viewer.showAll() },
+    addSection: function () { return viewer.addSection({ axis: 'y', offset: 4 }) },
+    frame: function () { return viewer.frame({ view: 'top' }) },
+    validate: function () { return viewer.validate() },
+  }
+  demo.onclick = function () {
+    demo.disabled = true; say.parentNode.hidden = false
+    import('/sdk/ifc-viewer.es.js').then(function (sdk) {
+      viewer = new sdk.IfcViewer('#demo-view', { ui: 'embed', lang: d.documentElement.lang, title: 'IFC Viewer' })
+      viewer.on('model-progress', function (p) { say.textContent = p.phase + ' ' + Math.round(p.percent) + ' %' })
+      return run(calls[0], jobs.add)
+    }).then(function () { demo.parentNode.remove(); calls.forEach(function (c) { c.disabled = false }) }, function (e) { demo.disabled = false; say.textContent = String(e) })
+  }
+  calls.forEach(function (c) { c.onclick = function () { run(c, jobs[c.dataset.call]) } })
+})()
 </script>
-  <script type="module">
-    import { IfcViewer } from "../ifc-viewer.es.js";
-    const SAMPLE = "https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc";
-    const I18N = {"ready":"พร้อม — คลิก “โหลด IFC ตัวอย่าง”","fetching":"กำลังดึง IFC ตัวอย่าง…","handing":"กำลังส่งไบต์ไปยังตัวแสดงผล…","cleared":"ล้างแล้ว"};
-    const $ = function (id) { return document.getElementById(id); };
-    const statusEl = $("status"), barEl = $("bar"), callEl = $("democall");
-    const setStatus = function (s) { statusEl.textContent = s; };
-    const setBar = function (p) { barEl.style.width = (p || 0) + "%"; };
-    const setCall = function (c) { if (callEl) callEl.textContent = c; };
-    const hint = function (on) { var h = $("demohint"); if (h) h.hidden = !on; };
-    const controls = ["isolate", "top", "fit", "reset", "shot", "clear"];
-    const setEnabled = function (on) { controls.forEach(function (id) { var b = $(id); if (b) b.disabled = !on; }); };
-
-    const viewer = new IfcViewer("#viewer", { ui: "minimal" });
-    viewer.on("ready", function () { setStatus(I18N.ready); $("load").disabled = false; });
-    viewer.on("model-progress", function (p) { setBar(p.percent); setStatus(p.phase + "… " + Math.round(p.percent) + "%"); });
-    viewer.on("model-loaded", function (m) { setBar(100); setEnabled(true); setStatus("✓ " + m.fileName + " · " + m.elementCount); });
-    viewer.on("validation-completed", function (v) { if (v.qualityScore != null) setStatus("Health Score: " + v.qualityScore + " / 100"); });
-    viewer.on("model-error", function (e) { setStatus("⚠ " + e.message); hint(true); });
-    viewer.on("element-selected", function (e) { setStatus(e.ifcType + " #" + e.expressId); });
-
-    $("load").addEventListener("click", async function () {
-      setStatus(I18N.fetching); setBar(0); hint(false); setCall('await viewer.add("Ifc4_SampleHouse.ifc", bytes)');
-      try {
-        const bytes = await fetch(SAMPLE).then(function (r) { return r.arrayBuffer(); });
-        setStatus(I18N.handing);
-        await viewer.add("Ifc4_SampleHouse.ifc", bytes);
-      } catch (err) { setStatus("⚠ " + (err && err.message || err)); hint(true); }
-    });
-    $("isolate").addEventListener("click", function () { setCall('viewer.isolate("IfcWall")'); viewer.isolate("IfcWall"); });
-    $("top").addEventListener("click", function () { setCall('viewer.setView("top")'); viewer.setView("top"); });
-    $("fit").addEventListener("click", function () { setCall('viewer.fit()'); viewer.fit(); });
-    $("reset").addEventListener("click", function () { setCall('viewer.reset()'); viewer.reset(); });
-    $("clear").addEventListener("click", function () { setCall('viewer.clear()'); viewer.clear(); setBar(0); setEnabled(false); setStatus(I18N.cleared); });
-    $("shot").addEventListener("click", async function () { setCall('await viewer.screenshot()'); try { const url = await viewer.screenshot(); if (url) window.open(url, "_blank"); } catch (e) { setStatus("⚠ " + (e && e.message || e)); } });
-  </script>
 </body>
 </html>

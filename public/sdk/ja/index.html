@@ -1,214 +1,27 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="index,follow" />
-  <link rel="canonical" href="https://www.ifcvieweronline.eu/sdk/ja/" />
-  <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/sdk/" />
-  <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/sdk/es/" />
-  <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/sdk/de/" />
-  <link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/sdk/fr/" />
-  <link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/sdk/pt/" />
-  <link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/sdk/it/" />
-  <link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/sdk/ca/" />
-  <link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/sdk/zh/" />
-  <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/sdk/ja/" />
-  <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/sdk/th/" />
-  <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/sdk/" />
-  <meta name="color-scheme" content="dark light" />
-  <title>IFC Viewer SDK — ビューアを CDE やアプリに組み込む</title>
-  <meta name="description" content="IFC ビューアを CDE、デジタルツイン、社内ツールに組み込みます。IFC バイトを自社アプリから読み込み、解析はブラウザ内で行います。アップロード用バックエンド不要。" />
-  <script>try{var th=localStorage.getItem('lp-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',th);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
-  <link rel="stylesheet" href="/fonts.css" />
-  <style>
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-:root{
-  --maxw:1180px; --rail:212px; --bar-h:64px;
-  --bg:#100f0c; --bg2:#0e0e13; --surface:#15151b; --raised:#1b1b23;
-  --border:#262630; --border2:#33333f; --chip:#1a1a21;
-  --text:#ECECF1; --dim:#B7B7C4; --faint:#8E8E9E;
-  --accent:#55CAC3; --accent-strong:#55cac3; --accent-ink:#0b0b13;
-  --accent-tint:rgba(85,202,195,.14); --accent-line:rgba(85,202,195,.40);
-  --code-bg:#0a0a10; --code-bd:#1d1d27; --shadow:0 1px 0 rgba(255,255,255,.02);
-}
-:root[data-theme="light"]{
-  --bg:#f4f3f0; --bg2:#fff; --surface:#fff; --raised:#fff;
-  --border:#E7E7EE; --border2:#DADAE3; --chip:#F1F1F5;
-  --text:#16161D; --dim:#54545F; --faint:#74747F;
-  --accent:#00696A; --accent-strong:#00696A; --accent-ink:#fff;
-  --accent-tint:rgba(0,105,106,.08); --accent-line:rgba(0,105,106,.30);
-  --code-bg:#0d0d14; --code-bd:#21212c; --shadow:0 1px 2px rgba(20,20,40,.05);
-}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 'Geist',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.shell{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-.grow{flex:1}
-.muted{color:var(--dim)}
-.small{font-size:13px}
-.skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px}
-.skip:focus{left:14px;top:10px}
-.rail-v{margin:0 0 18px;color:var(--text);font-size:14px;font-weight:650;letter-spacing:-.01em}.rail-v span{margin-left:6px;color:var(--faint);font-weight:500}
-/* layout */
-.layout{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:48px;align-items:start;padding-top:8px}
-.rail{position:sticky;top:calc(var(--bar-h) + 18px);align-self:start;max-height:calc(100vh - var(--bar-h) - 36px);overflow:auto}
-.rail-h{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px}
-.rail ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
-.rail a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--faint);font-size:13.5px}
-.rail a:hover{color:var(--dim);text-decoration:none}
-.rail a.on{color:var(--text);border-left-color:var(--accent);font-weight:550}
-main{min-width:0;padding-bottom:80px}
-main>section,.hero{scroll-margin-top:calc(var(--bar-h) + 20px)}
-/* typography */
-.eyebrow{font:650 12px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:0 0 12px}
-h1{font-size:clamp(30px,4.4vw,42px);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px;font-weight:700}
-h2{font-size:25px;letter-spacing:-.02em;margin:0 0 8px;font-weight:680;position:relative}
-h3{font-size:16px;letter-spacing:-.01em;margin:30px 0 12px;font-weight:650;color:var(--text)}
-.anchor{position:absolute;left:-20px;color:var(--faint);opacity:0;text-decoration:none;font-weight:400}
-h2:hover .anchor{opacity:1}
-.lede{color:var(--dim);font-size:16.5px;line-height:1.6;max-width:66ch;margin:0 0 4px}
-.sec{padding:44px 0;border-top:1px solid var(--border)}
-.sec p{max-width:68ch}
-/* hero */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:40px 0 30px}
-.hero .lede{margin-bottom:22px}
-.cta{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border2);color:var(--text);background:var(--surface)}
-.btn:hover{border-color:var(--accent);text-decoration:none}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
-.peek-l{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px}
-/* trust */
-.trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:18px 0;border-top:1px solid var(--border)}
-.trust li{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:13px;color:var(--dim);box-shadow:var(--shadow)}
-.t-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:var(--accent-tint);color:var(--accent-strong);font:600 10px/1 ui-monospace,monospace}
-/* code */
-.code{margin:16px 0;border:1px solid var(--code-bd);border-radius:12px;overflow:hidden;background:var(--code-bg)}
-.code-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--code-bd);background:rgba(255,255,255,.02)}
-.code-lang{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:#8b8ba0}
-.copy{cursor:pointer;font:600 11.5px/1 ui-monospace,monospace;color:#a9b0d6;background:transparent;border:1px solid var(--code-bd);border-radius:7px;padding:5px 9px}
-.copy:hover{color:#fff;border-color:#3a3a4a}
-.copy.ok{color:#9ece6a;border-color:#3a4a32}
-.code pre{margin:0;padding:15px 16px;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cdd2e6}
-.code code{font:inherit}
-.t-com{color:#6b7394;font-style:italic}
-.t-str{color:#9ece6a}
-.t-kw{color:#bb9af7}
-.t-const{color:#ff9e64}
-.t-num{color:#ff9e64}
-.t-tag{color:#7aa2f7}
-.t-attr{color:#7dcfff}
-:where(p,li,.lede,td,summary,.api-desc) code{font:12.5px/1 ui-monospace,monospace;background:var(--chip);border:1px solid var(--border);border-radius:5px;padding:2px 5px;color:var(--text)}
-.muted-code{color:var(--dim)!important;background:transparent!important;border:0!important;padding:0!important}
-/* tabs */
-.tabs{margin:18px 0}
-.tablist{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:2px}
-.tab{cursor:pointer;font:600 13px/1 inherit;color:var(--faint);background:transparent;border:0;border-bottom:2px solid transparent;padding:10px 13px;margin-bottom:-1px;border-radius:7px 7px 0 0}
-.tab:hover{color:var(--dim)}
-.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
-.callout{display:flex;flex-direction:column;gap:3px;border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--surface);border-radius:10px;padding:13px 16px;margin:18px 0}
-.callout-t{font-weight:650;margin:0;font-size:14px}
-.callout p{margin:0;color:var(--dim);font-size:14px;max-width:none}
-/* demo */
-.demo-wrap{margin-top:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
-button.demo{cursor:pointer;font:600 13px/1 inherit;color:var(--text);background:var(--surface);border:1px solid var(--border2);padding:10px 13px;border-radius:9px;min-height:38px}
-button.demo:hover:not(:disabled){border-color:var(--accent)}
-button.demo:disabled{opacity:.45;cursor:not-allowed}
-button.demo.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.status{font:12px/1 ui-monospace,monospace;color:var(--faint);align-self:center;margin-left:auto}
-.demo-meta{display:flex;align-items:center;gap:8px;font-size:12px;margin:0 0 8px;color:var(--faint)}
-.demo-call-l{font:600 10px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
-.demo-call{font:12.5px/1 ui-monospace,monospace;color:var(--accent-strong)}
-.bar-track{height:3px;border-radius:999px;background:var(--border);overflow:hidden;margin:0 0 10px}
-.bar-fill{height:100%;width:0;background:var(--accent);transition:width .2s ease}
-.viewer-shell{position:relative;height:520px;border-radius:14px;overflow:hidden;border:1px solid var(--accent-line);background:var(--bg2)}
-.demo-hint{margin:10px 0 0;font-size:13px;color:#e0a85a}
-/* cards / how */
-.diagram-wrap{margin:18px 0 24px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:18px}
-.diagram{width:100%;height:auto}
-.dg-box{fill:var(--raised);stroke:var(--border2)}
-.dg-frame{fill:var(--accent-tint);stroke:var(--accent-line);stroke-dasharray:4 4}
-.dg-t{fill:var(--text);font:600 13px ui-monospace,monospace;text-anchor:middle}
-.dg-s{fill:var(--faint);font:10px ui-monospace,monospace;text-anchor:middle}
-.dg-l{fill:var(--dim);font:600 10px ui-monospace,monospace;text-anchor:middle}
-.dg-frame-l{fill:var(--accent-strong);font:600 10px ui-monospace,monospace;text-anchor:middle}
-.dg-arrow line{stroke:var(--accent);stroke-width:1.5}
-.dg-arrow polygon{fill:var(--accent)}
-.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
-.cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0 0}
-.card{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow)}
-.card-t{font-weight:650;margin:0 0 6px;font-size:14.5px}
-.card p{margin:0;color:var(--dim);font-size:13.5px;max-width:none}
-/* concepts */
-.concept{display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;align-items:center;padding:22px 0;border-top:1px solid var(--border)}
-.concept:first-of-type{border-top:0}
-.concept-txt .card-t{font-size:16px}
-.concept-txt p{color:var(--dim);margin:0;max-width:46ch}
-.concept-code{min-width:0}
-.concept-code .code{margin:0}
-/* api */
-.api-groups{margin-top:12px}
-.api-group{margin:0 0 8px;padding:18px 0 6px;border-top:1px solid var(--border)}
-.api-group:first-child{border-top:0;padding-top:6px}
-.api-group h3{margin:0 0 10px}
-.api-m{padding:11px 0;border-bottom:1px solid var(--border)}
-.api-m:last-child{border-bottom:0}
-.api-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.api-sig{font:13px/1.5 ui-monospace,monospace;color:var(--text);background:transparent;border:0;padding:0}
-.api-ret{font:12px/1.5 ui-monospace,monospace;color:var(--accent-strong)}
-.api-desc{overflow-wrap:anywhere;margin:5px 0 0;color:var(--dim);font-size:14px}
-.table-wrap{overflow-x:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:12px}
-table.dt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
-table.dt th{text-align:left;padding:10px 14px;color:var(--faint);font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);background:var(--surface)}
-table.dt td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--dim)}
-table.dt tr:last-child td{border-bottom:0}
-table.dt td code{white-space:nowrap}
-.chip{display:inline-block;font:12px/1 ui-monospace,monospace;background:var(--chip);border:1px solid var(--border);border-radius:6px;padding:3px 7px;margin:0 4px 4px 0;color:var(--text)}
-/* recipes */
-.recipe{padding:20px 0;border-top:1px solid var(--border)}
-.recipe:first-of-type{border-top:0}
-.recipe .card-t{font-size:15.5px;margin-bottom:3px}
-.recipe>p.muted{margin:0;max-width:60ch}
-/* faq */
-.faq{border:1px solid var(--border);border-radius:11px;margin:8px 0;background:var(--surface);overflow:hidden}
-.faq>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:10px}
-.faq>summary::-webkit-details-marker{display:none}
-.faq>summary::before{content:"+";color:var(--accent);font:700 16px/1 ui-monospace,monospace;width:14px}
-.faq[open]>summary::before{content:"–"}
-.faq-body{padding:0 16px 15px 40px}
-.faq-body p{margin:0;color:var(--dim);font-size:14px}
-/* footer */
-.footer{border-top:1px solid var(--border);background:var(--bg2);margin-top:20px}
-.footer-in{padding:30px 24px 44px}
-.foot-tag{font-weight:600;margin:0 0 6px}
-.foot-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 0;font-size:13.5px}
-.foot-links span{color:var(--faint)}
-/* responsive */
-@media (max-width:1119px){:root{--bar-h:56px}}
-@media (max-width:1024px){
-  .layout{grid-template-columns:minmax(0,1fr);gap:0}
-  .rail{display:none}
-  .hero{grid-template-columns:minmax(0,1fr);gap:24px}
-  .cards-3{grid-template-columns:minmax(0,1fr)}
-  .cards-2{grid-template-columns:minmax(0,1fr)}
-  .concept{grid-template-columns:minmax(0,1fr);gap:14px}
-}
-@media (max-width:560px){
-  .shell{padding:0 16px}
-  .viewer-shell{height:62vh;min-height:360px}
-  .status{margin-left:0;width:100%}
-  h2{font-size:22px}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-</style>
-  <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IFC Viewer SDK — ビューアを CDE やアプリに組み込む</title>
+<meta name="description" content="IFC ビューアを CDE、デジタルツイン、社内ツールに組み込みます。IFC バイトを自社アプリから読み込み、解析はブラウザ内で行います。アップロード用バックエンド不要。">
+<link rel="canonical" href="https://www.ifcvieweronline.eu/sdk/ja/">
+<link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/sdk/">
+<link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/sdk/es/">
+<link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/sdk/de/">
+<link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/sdk/fr/">
+<link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/sdk/pt/">
+<link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/sdk/it/">
+<link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/sdk/ca/">
+<link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/sdk/zh/">
+<link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/sdk/ja/">
+<link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/sdk/th/">
+<link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/sdk/">
+<link rel="alternate" type="text/markdown" href="/sdk/sdk.md">
+<meta property="og:title" content="IFC Viewer SDK — ビューアを CDE やアプリに組み込む"><meta property="og:description" content="IFC ビューアを CDE、デジタルツイン、社内ツールに組み込みます。IFC バイトを自社アプリから読み込み、解析はブラウザ内で行います。アップロード用バックエンド不要。"><meta property="og:type" content="website"><meta property="og:url" content="https://www.ifcvieweronline.eu/sdk/ja/">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('lp-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="stylesheet" href="/fonts.css">
+<style>
 .lc-top.sn{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--r-ctl:8px;--sn-h:64px;--sn-hover:color-mix(in srgb,var(--lc-ink) 6%,transparent);--sn-in:cubic-bezier(.22,1,.36,1);--sn-sheet:cubic-bezier(.32,.72,0,1);color-scheme:dark;position:sticky;top:0;z-index:50;display:block;margin:0;padding:0;width:auto;max-width:none;text-align:left;background:var(--lc-canvas);border:0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:15px;line-height:1.3;letter-spacing:normal;-webkit-tap-highlight-color:transparent}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
 :root[data-theme="light"] .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
@@ -324,11 +137,181 @@ table.dt td code{white-space:nowrap}
 @keyframes sn-line{from{border-bottom-color:transparent}to{border-bottom-color:var(--lc-line)}}
 @media (forced-colors:active){.sn .sn-s::after{background:Highlight}.sn a.sn-cta,.sn a.sn-btn{border:1px solid ButtonText}}
 @media print{.lc-top.sn{display:none}}
+
+footer.sf.sf{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--m:.36px;color-scheme:dark;display:block;clear:both;margin:0;padding:0;width:auto;max-width:none;border:0;border-top:1px solid var(--lc-line);background:var(--lc-canvas);color:var(--lc-text-2);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:14px;line-height:1.45;letter-spacing:normal;text-align:left}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sf.sf *{box-sizing:border-box}
+.sf .sf-in{max-width:1256px;margin:0 auto;padding:56px max(28px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+.sf.sf ul{list-style:none;margin:0;padding:0}.sf.sf li{margin:0;padding:0}
+.sf.sf a{color:var(--lc-text-2);font-size:inherit;font-weight:400;text-decoration:none}
+.sf.sf a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:4px}
+.sf .sf-draw{position:relative;margin:0;padding:0;border:0;background:none}
+.sf .sf-say{position:absolute;top:0;left:0;max-width:430px}
+.sf.sf h2{margin:0;padding:0;border:0;color:var(--lc-text);font-size:26px;font-weight:600;line-height:1.18;letter-spacing:-.022em;text-align:left;text-wrap:balance}
+.sf.sf .sf-say p{margin:10px 0 0;color:var(--lc-text-2);font-size:15px;line-height:1.5;text-wrap:pretty}
+.sf.sf .sf-sky{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto}
+.sf.sf .sf-m,.sf.sf .sf-m>a{display:grid;grid-row:1/span 2;grid-template-rows:subgrid;align-items:end}
+.sf.sf .sf-m>a{position:relative;padding:0 0 4px;color:var(--lc-text-2)}
+.sf .sf-e{display:block;overflow:clip;overflow-clip-margin:0;border-bottom:1px solid var(--lc-text-3)}
+.sf .sf-e i{display:block;width:calc(var(--w)*var(--m));height:calc(var(--h)*var(--m));background:color-mix(in srgb,var(--lc-text) 34%,var(--lc-canvas));-webkit-mask:var(--src) 0 100%/100% 100% no-repeat;mask:var(--src) 0 100%/100% 100% no-repeat;transition:background-color 160ms ease}
+.sf .sf-n,.sf .sf-h{display:block;font-size:13px;line-height:1.4}
+.sf .sf-w{align-self:start;padding:10px 6px 0 0}
+.sf .sf-n{color:var(--lc-text);font-weight:500}
+.sf .sf-h{color:var(--lc-text-3);font-variant-numeric:tabular-nums}
+.sf .sf-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin:48px 0 0;padding:0;max-width:none}
+.sf.sf .sf-g{margin:0 0 6px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.5;letter-spacing:normal;text-transform:none}
+.sf .sf-cols a,.sf .sf-row a,.sf .sf-row span{display:inline-flex;align-items:center;min-height:32px;line-height:1.35}
+.sf.sf .sf-cols a{color:var(--lc-text)}
+.sf .sf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:0 24px;align-items:baseline;margin:28px 0 0;padding:14px 0 0;max-width:none;border-top:1px solid var(--lc-line)}
+.sf .sf-row+.sf-row{margin-top:14px}
+.sf .sf-row ul{display:flex;flex-wrap:wrap;gap:0 20px}
+.sf .sf-row [aria-current]{color:var(--lc-text);font-weight:500}
+.sf.sf .sf-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--lc-line);color:var(--lc-text-3);font-size:13px;line-height:1.5}
+.sf.sf .sf-end a{color:inherit;text-decoration:underline;text-decoration-color:var(--lc-line);text-underline-offset:3px}
+@media (hover:hover){
+.sf.sf .sf-cols a:hover,.sf.sf .sf-row a:hover{color:var(--lc-accent-text)}.sf.sf .sf-end a:hover{color:var(--lc-text)}
+.sf .sf-m>a:hover i{background-color:var(--lc-accent-text)}.sf .sf-m>a:hover .sf-n{color:var(--lc-accent-text)}
+}
+.sf .sf-m>a:focus-visible i{background-color:var(--lc-accent-text)}
+@media (max-width:899px){
+footer.sf.sf{--m:.27px}
+.sf .sf-in{padding-top:44px}
+.sf .sf-say{max-width:320px}
+.sf .sf-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:639px){
+footer.sf.sf{--m:.24px;font-size:15px}
+.sf .sf-in{padding:36px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.sf .sf-say{position:static;max-width:none}
+.sf.sf h2{font-size:23px}
+.sf.sf .sf-sky{grid-template-columns:.8fr 1.1fr 1.1fr 1fr;margin-top:12px}
+.sf.sf .sf-torre-poblenou,.sf.sf .sf-swfc{display:none}
+.sf .sf-cols{gap:24px 16px;margin-top:36px}
+.sf .sf-cols a{min-height:44px}
+.sf .sf-row{display:block}.sf .sf-row a,.sf .sf-row span{min-height:40px}
+.sf.sf .sf-end{display:block}.sf .sf-end span{display:block}.sf .sf-end span+span{margin-top:6px}
+}
+@media (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:view()){
+.sf .sf-e i{animation:sf-rise linear both;animation-timeline:view(nearest);animation-range:entry 0% entry 100%}
+}
+}
+@keyframes sf-rise{from{transform:translateY(100%)}}
+@media (forced-colors:active){.sf .sf-e i{forced-color-adjust:none;background:CanvasText}}
+@media print{footer.sf.sf{display:none}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#100f0c;--panel:#181714;--raised:#21201d;--line:#34332e;--ink:#ecebe7;--ink2:#b2b1ab;--ink3:#94928d;--link:#55cac3;--fill:#0a8481;--warn:#f2af48;
+--c-com:#94928d;--c-str:#a5cf9f;--c-kw:#55cac3;--c-num:#e6b566;--c-tag:#9dbbe0;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--bar:64px}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f3f0;--panel:#fefdfc;--raised:#e9e8e4;--line:#d5d4d0;--ink:#1c1b16;--ink2:#4e4d48;--ink3:#65635e;--link:#00696a;--fill:#00696a;--warn:#915c08;
+--c-com:#65635e;--c-str:#206b38;--c-kw:#00696a;--c-num:#8a4b08;--c-tag:#24578f}
+html{scroll-padding-top:calc(var(--bar) + 24px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-underline-offset:.18em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--fill);color:#fff;padding:12px 16px}
+.docs{max-width:1400px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:264px minmax(0,1fr);gap:0 52px}
+.lc-top.sn .sn-in,footer.sf.sf .sf-in{max-width:1400px}
+/* side */
+.side{position:sticky;top:var(--bar);align-self:start;height:calc(100vh - var(--bar));display:flex;flex-direction:column;padding-top:28px;z-index:5}
+.side details{flex:0 1 auto;min-height:0;overflow:auto;padding:0 8px 40px 0;scrollbar-width:thin}
+.side summary{display:none}
+.ver{margin:0 0 14px;font-size:15px;font-weight:600}.ver a{color:var(--ink3);font:400 13px var(--mono);margin-left:8px;text-decoration:none}
+.find{position:relative;margin:0 0 20px}
+.find input{width:100%;height:44px;padding:0 22px 0 12px;font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.find input::placeholder{color:var(--ink3)}
+.find kbd{position:absolute;right:10px;top:12px;font:13px/20px var(--mono);color:var(--ink3);pointer-events:none}
+.find input:focus+kbd{display:none}
+#q-list{position:absolute;top:48px;left:0;width:min(440px,calc(100vw - 40px));max-height:60vh;overflow:auto;margin:0;padding:6px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgb(0 0 0/.22);z-index:9}
+#q-list a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:8px 10px;border-radius:5px;color:var(--ink);text-decoration:none}
+#q-list b{font:500 14px/1.5 var(--mono);overflow-wrap:anywhere}#q-list small{font-size:13px;color:var(--ink3)}
+#q-list span{grid-column:1/-1;font-size:13.5px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#q-list [aria-selected=true] a{background:var(--raised)}#q-list .none{padding:10px;color:var(--ink2);font-size:14px}
+@media(hover:hover){#q-list a:hover{background:var(--raised)}.side li a:hover{color:var(--ink)}}
+.side ul{list-style:none;margin:0;padding:0}
+.side li a{display:block;padding:6px 0;color:var(--ink2);font-size:15px;line-height:1.4;text-decoration:none}
+.side li>[aria-current=page]{color:var(--ink);font-weight:600}
+.side ul ul{margin:2px 0 12px;border-left:1px solid var(--line)}
+.side ul ul a{font-size:14px;padding:5px 0 5px 14px;margin-left:-1px;border-left:1px solid transparent}
+.side ul ul [aria-current=true]{color:var(--link);border-color:var(--link)}
+.side-end{margin-top:22px!important;padding-top:16px!important;border-top:1px solid var(--line)}.side-end a{font-size:14px!important}
+/* text */
+main{min-width:0;padding:44px 0 96px}
+h1{font-size:clamp(30px,3.6vw,42px);line-height:1.12;letter-spacing:-.022em;font-weight:600;margin:0 0 16px;max-width:20ch;text-wrap:balance}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.014em;font-weight:600;margin:72px 0 12px;text-wrap:balance}
+h3{font-size:18px;line-height:1.35;font-weight:600;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:68ch;text-wrap:pretty}.lede{font-size:18px;line-height:1.55;color:var(--ink2)}
+h2 a,h3 a.hash{color:inherit;text-decoration:none}
+code{font-variant-ligatures:none;font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+:is(p,li,td,dd) code{background:var(--raised);padding:.1em .34em;border-radius:4px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.go,.go2{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:500;font-size:16px;text-decoration:none;border:1px solid var(--fill);cursor:pointer;font-family:inherit}
+.go{background:var(--fill);color:#fff}.go2{color:var(--ink);border-color:var(--line);background:none}
+@media(hover:hover){.go:hover{filter:brightness(.88)}.go2:hover{border-color:var(--ink3)}}
+/* code */
+figure.code{margin:0 0 20px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:0 4px 0 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink3)}
+figure.code button{min-height:36px;padding:0 10px;border:0;background:none;color:var(--ink2);font:500 13px 'Geist',sans-serif;cursor:pointer}figure.code button.ok{color:var(--link)}
+pre{margin:0;padding:14px;overflow:auto;font:400 13.5px/1.6 var(--mono);tab-size:2;font-variant-ligatures:none}pre code{font:inherit;overflow-wrap:normal}
+.t-com{color:var(--c-com)}.t-str{color:var(--c-str)}.t-kw{color:var(--c-kw)}.t-const,.t-num{color:var(--c-num)}.t-tag,.t-attr{color:var(--c-tag)}
+/* tabs */
+[role=tablist]{display:flex;overflow-x:auto;gap:20px;margin:20px 0 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
+[role=tab]{min-height:44px;padding:0;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink2);font:500 15px 'Geist',sans-serif;cursor:pointer;white-space:nowrap}
+[hidden]{display:none!important}
+[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--link)}
+/* tables and facts */
+.tw{overflow-x:auto;margin:20px 0 24px}
+td:nth-child(3) .ty{overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
+th{text-align:left;font-size:13.5px;font-weight:500;color:var(--ink3);padding:0 20px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{vertical-align:top;padding:12px 20px 12px 0;border-bottom:1px solid var(--line)}td:last-child,th:last-child{padding-right:0}
+td:first-child{font-weight:500}td code{white-space:normal}td .ty{background:none;padding:0;color:var(--ink2);font-size:13.5px}
+.facts{margin:36px 0 0;border-top:1px solid var(--line);max-width:860px}.facts div{display:grid;grid-template-columns:150px 1fr;gap:4px 24px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-weight:500}.facts dd{margin:0;color:var(--ink2)}
+.note{margin:24px 0;padding:14px 18px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 6px 6px 0;background:var(--panel);max-width:76ch}.note p{margin:0}.note b{display:block;margin-bottom:2px}
+.checks{margin:16px 0;padding:0;list-style:none;max-width:72ch}.checks li{padding:12px 0;border-bottom:1px solid var(--line)}.checks li:first-child{border-top:1px solid var(--line)}
+.links{list-style:none;margin:16px 0 0;padding:0;columns:2;column-gap:40px;max-width:860px}.links li{break-inside:avoid;border-bottom:1px solid var(--line)}.links a{display:block;padding:11px 0;text-decoration:none}
+/* how */
+.how{display:grid;grid-template-columns:1fr auto 1.6fr;align-items:stretch;margin:24px 0;max-width:860px;font-size:15px}
+.how div{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:16px 18px}.how b{display:block}.how span{color:var(--ink2)}
+.how i{align-self:center;font:normal 13px var(--mono);color:var(--ink2);padding:0 14px;text-align:center}.how i::after{content:'';display:block;height:1px;margin-top:6px;background:var(--link)}
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);margin:20px 0}
+.demo ol{list-style:none;margin:0;padding:8px;border-right:1px solid var(--line)}
+.demo li button{width:100%;min-height:44px;text-align:left;border:0;border-radius:5px;background:none;color:var(--ink);font:400 13.5px/1.45 var(--mono);padding:9px 10px;cursor:pointer;overflow-wrap:anywhere}
+.demo li button:disabled{color:var(--ink3);cursor:default}.demo li [aria-current=true]{background:var(--raised)}
+@media(hover:hover){.demo li button:not(:disabled):hover{background:var(--raised)}}
+.stage{position:relative;height:440px;background:var(--raised)}#demo-view{height:100%}
+.poster{position:absolute;inset:0;display:grid;place-items:center}.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.poster .go{position:relative}
+.demo figure{grid-column:1/-1;margin:0;border-top:1px solid var(--line)}.demo figcaption{padding:10px 14px 0;font-size:13px;color:var(--ink3)}
+#demo-out{height:180px;white-space:pre-wrap}
+/* reference */
+.m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;padding:28px 0 12px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--bar) + 12px)}
+.m h3{margin:0 0 10px;font:500 17px/1.4 var(--mono);overflow-wrap:anywhere}.m .sig{padding:0;margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2);font-size:13.5px}
+.m .meta{font-size:13.5px;color:var(--ink3);margin:0 0 14px}.m .meta span+span::before{content:'·';margin:0 8px}
+.m figure.code{align-self:start}.m figure.code pre{white-space:pre-wrap;overflow-wrap:anywhere}.m p{margin-bottom:10px}
+.ty-box{margin:0 0 16px;font-size:14px}.ty-box summary{min-height:32px;cursor:pointer;color:var(--ink2);line-height:32px}.ty-box summary code{color:var(--link)}
+.ty-box pre{border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12.5px;margin:8px 0;scroll-margin-top:calc(var(--bar) + 12px)}
+.uses{font-size:14px;color:var(--ink3)}
+.recipe+.recipe{margin-top:44px}
+details.q{border-bottom:1px solid var(--line);max-width:860px}details.q summary{padding:14px 0;font-weight:500;cursor:pointer}
+.nextp{margin-top:88px;padding-top:20px;border-top:1px solid var(--line);font-size:18px}.nextp span{display:block;font-size:14px;color:var(--ink3)}
+.log{max-width:76ch}.log li{margin:0 0 14px}.log{padding:0;list-style:none}
+@media(max-width:1180px){.m{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:999px){
+.docs{display:block;padding:0 20px}
+.side{position:relative;top:0;height:auto;padding-top:20px}.side details{padding:0}
+.side summary{display:flex;align-items:center;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-weight:500;cursor:pointer}
+.side nav{padding-top:12px}.find{margin-bottom:10px}.find input{font-size:16px;height:48px}.find kbd{display:none}.side li a{padding:10px 0}.side ul ul a{padding:9px 0 9px 14px}
+main{padding-top:32px}h2{margin-top:56px}}
+@media(max-width:640px){
+.demo,.how{grid-template-columns:minmax(0,1fr)}.demo ol{border:0;order:2}.demo .stage{height:340px}.demo figure{order:3}.how i{padding:12px 0}.how i::after{width:1px;height:16px;margin:6px auto 0}
+.facts div{grid-template-columns:1fr}.links{columns:1}
+table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,tr,td){display:block}table.stack td{border:0;padding:0 0 4px}table.stack tr{padding:14px 0;border-bottom:1px solid var(--line)}}
 </style>
 </head>
-<body>
-  <a class="skip" href="#main">本文へスキップ</a>
-  <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
+<body data-page="start" data-base="/sdk/ja/">
+<a class="skip" href="#main">本文へスキップ</a>
+<header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
       <a href="/ja/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="メインメニュー">
@@ -358,15 +341,17 @@ table.dt td code{white-space:nowrap}
       </div>
     </div>
   </header>
-
-  <div class="shell layout">
-    <aside class="rail"><p class="rail-v">IFC Viewer SDK<span>v1.22.0</span></p><nav aria-label="このページの内容"><p class="rail-h">このページの内容</p><ul><li><a href="#quickstart" data-spy="quickstart">クイックスタート</a></li><li><a href="#demo" data-spy="demo">ライブデモ</a></li><li><a href="#how" data-spy="how">仕組み</a></li><li><a href="#concepts" data-spy="concepts">基本コンセプト</a></li><li><a href="#api" data-spy="api">API リファレンス</a></li><li><a href="#recipes" data-spy="recipes">レシピ</a></li><li><a href="#validation" data-spy="validation">検証のライフサイクル</a></li><li><a href="#versions" data-spy="versions">バージョンを固定する</a></li><li><a href="#faq" data-spy="faq">トラブルシューティング</a></li></ul></nav></aside>
-    <main id="main" tabindex="-1">
-      <section class="hero"><div class="hero-main"><p class="eyebrow">IFC Viewer SDK · v1.22.0</p><h1>IFC ビューアを自社プロダクトに組み込む</h1><p class="lede">同じブラウザビューアを CDE、デジタルツイン、社内のプロジェクトツールに組み込みます。各モデルはクライアント側で解析され、IFC データを自社アプリから直接読み込みます。</p><div class="cta"><a class="btn primary" href="#quickstart">はじめる</a><a class="btn" href="#demo">ライブデモを見る</a></div></div><div class="hero-peek"><p class="peek-l">3 行で最初の描画まで</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#viewer"</span>);
-
-<span class="t-kw">await</span> viewer.add(<span class="t-str">"project.ifc"</span>, ifcBytes);
-<span class="t-com">// → rendered, validated, all on the client</span></code></pre></figure></div></section><ul class="trust" aria-label="IFC Viewer SDK"><li><span class="t-ic" aria-hidden="true">◆</span>100% クライアントサイド</li><li><span class="t-ic" aria-hidden="true">↑</span>アップロード用バックエンド不要</li><li><span class="t-ic" aria-hidden="true">∅</span>ランタイム依存ゼロ</li><li><span class="t-ic" aria-hidden="true">⌀</span>約 6 KB のラッパー</li><li><span class="t-ic" aria-hidden="true">TS</span>TypeScript 型定義</li><li><span class="t-ic" aria-hidden="true">文</span>10 言語</li><li><span class="t-ic" aria-hidden="true">✓</span>IDS で検証済みのエンジン</li></ul>
-      <section id="quickstart" class="sec"><p class="eyebrow">セットアップ</p><h2><a class="anchor" href="#quickstart" tabindex="-1" aria-hidden="true">#</a>クイックスタート</h2><p class="lede">使っているスタックを選んでください。コピーして貼り付ければ描画されます — ビルド手順も API キーも不要です。</p><div class="tabs" data-persist="fw"><div class="tablist" role="tablist" aria-label="クイックスタート"><button class="tab" role="tab" id="qs-t0" aria-controls="qs-p0" aria-selected="true" tabindex="0">JavaScript</button><button class="tab" role="tab" id="qs-t1" aria-controls="qs-p1" aria-selected="false" tabindex="-1">Web component</button><button class="tab" role="tab" id="qs-t2" aria-controls="qs-p2" aria-selected="false" tabindex="-1">React</button><button class="tab" role="tab" id="qs-t3" aria-controls="qs-p3" aria-selected="false" tabindex="-1">Vue</button></div><div class="tabpanel" role="tabpanel" id="qs-p0" aria-labelledby="qs-t0"><figure class="code"><figcaption class="code-bar"><span class="code-lang">HTML</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;div</span> <span class="t-attr">id</span>=<span class="t-str">"viewer"</span> <span class="t-attr">style</span>=<span class="t-str">"height:520px"</span>&gt;<span class="t-tag">&lt;/div</span>&gt;
+<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/ja/versions/">1.22.0</a></p>
+<div class="find"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-label="ドキュメントを検索" placeholder="ドキュメントを検索" data-index="/sdk/search/ja.json" data-none="該当する項目はありません"><kbd aria-hidden="true">/</kbd><ul id="q-list" role="listbox" aria-label="ドキュメントを検索" hidden></ul></div>
+<details open><summary>目次</summary><nav aria-label="IFC Viewer SDK"><ul><li><a href="/sdk/ja/" aria-current="page">概要</a><ul><li><a href="#quickstart">クイックスタート</a></li><li><a href="#demo">ライブデモ</a></li><li><a href="#how">仕組み</a></li><li><a href="#security">ブラウザの外に出るもの</a></li><li><a href="#build">レシピ</a></li></ul></li><li><a href="/sdk/ja/accounts/">顧客とそのモデル</a></li><li><a href="/sdk/ja/guides/">ガイド</a></li><li><a href="/sdk/ja/reference/">リファレンス</a></li><li><a href="/sdk/ja/versions/">バージョン</a></li></ul></nav>
+<ul class="side-end"><li><a href="/sdk/sdk.md">すべてを 1 つの Markdown にまとめたもの（AI アシスタント用・英語）</a></li><li><a href="https://github.com/j03rul4nd/ifc-viewer-online">ソースコード（MIT）</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<h1>IFC ビューアを自社プロダクトに組み込む</h1><p class="lede">同じブラウザビューアを CDE、デジタルツイン、社内のプロジェクトツールに組み込みます。各モデルはクライアント側で解析され、IFC データを自社アプリから直接読み込みます。</p>
+<div class="acts"><a class="go" href="#quickstart">はじめる</a><a class="go2" href="/sdk/ja/reference/">API リファレンス</a></div>
+<dl class="facts"><div><dt>サイズ</dt><dd>圧縮後 26 KB、依存なし。ビューア本体は専用の iframe に読み込まれます。</dd></div><div><dt>導入</dt><dd>URL で読み込む ES モジュール 1 つ。ビルドもキーも不要。</dd></div><div><dt>TypeScript</dt><dd>どのバージョンにも、モジュールの隣に完全な型定義があります。 <a href="/sdk/ifc-viewer.es.d.ts">ifc-viewer.es.d.ts</a></dd></div><div><dt>料金</dt><dd>無料。商用製品でも使えます。 <a href="https://github.com/j03rul4nd/ifc-viewer-online">ソースコード（MIT）</a></dd></div></dl>
+<h2 id="quickstart"><a href="#quickstart">クイックスタート</a></h2><p>使っているスタックを選んでください。コピーして貼り付ければ描画されます — ビルド手順も API キーも不要です。</p>
+<div role="tablist" aria-label="クイックスタート"><button role="tab" type="button" id="qs-t0" aria-controls="qs-p0" aria-selected="true" tabindex="0">JavaScript</button><button role="tab" type="button" id="qs-t1" aria-controls="qs-p1" aria-selected="false" tabindex="-1">Web component</button><button role="tab" type="button" id="qs-t2" aria-controls="qs-p2" aria-selected="false" tabindex="-1">React</button><button role="tab" type="button" id="qs-t3" aria-controls="qs-p3" aria-selected="false" tabindex="-1">Vue</button></div>
+<div role="tabpanel" id="qs-p0" aria-labelledby="qs-t0"><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="コピーしました！">コピー</button></figcaption><pre tabindex="0"><code><span class="t-tag">&lt;div</span> <span class="t-attr">id</span>=<span class="t-str">"viewer"</span> <span class="t-attr">style</span>=<span class="t-str">"height:520px"</span>&gt;<span class="t-tag">&lt;/div</span>&gt;
 <span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span>&gt;
   <span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>;
 
@@ -375,10 +360,10 @@ table.dt td code{white-space:nowrap}
   <span class="t-com">// Load IFC bytes from your app — nothing is uploaded</span>
   <span class="t-kw">const</span> bytes = <span class="t-kw">await</span> fetch(<span class="t-str">"/models/project.ifc"</span>).then(r =&gt; r.arrayBuffer());
   <span class="t-kw">await</span> viewer.add(<span class="t-str">"project.ifc"</span>, bytes);
-<span class="t-tag">&lt;/script</span>&gt;</code></pre></figure></div><div class="tabpanel" role="tabpanel" id="qs-p1" aria-labelledby="qs-t1" hidden><p class="muted">JavaScript は不要 — タグを任意のページやダッシュボードに置き、属性を設定するだけです。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">HTML</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span> <span class="t-attr">src</span>=<span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>&gt;<span class="t-tag">&lt;/script</span>&gt;
+<span class="t-tag">&lt;/script</span>&gt;</code></pre></figure></div><div role="tabpanel" id="qs-p1" aria-labelledby="qs-t1" hidden><p>JavaScript は不要 — タグを任意のページやダッシュボードに置き、属性を設定するだけです。</p><figure class="code"><figcaption><span>Web component</span><button type="button" data-copy="コピーしました！">コピー</button></figcaption><pre tabindex="0"><code><span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span> <span class="t-attr">src</span>=<span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>&gt;<span class="t-tag">&lt;/script</span>&gt;
 
 <span class="t-tag">&lt;ifc-viewer</span> <span class="t-attr">model</span>=<span class="t-str">"https://your-cde.com/model.ifc"</span> <span class="t-attr">ui</span>=<span class="t-str">"minimal"</span> <span class="t-attr">accent</span>=<span class="t-str">"#3fa866"</span>
-            <span class="t-attr">style</span>=<span class="t-str">"display:block;height:520px"</span>&gt;<span class="t-tag">&lt;/ifc-viewer</span>&gt;</code></pre></figure></div><div class="tabpanel" role="tabpanel" id="qs-p2" aria-labelledby="qs-t2" hidden><p class="muted">effect でマウントし、アンマウント時に破棄します。React 18 StrictMode の二重実行にも安全です。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">React</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">import</span> { useEffect, useRef } <span class="t-kw">from</span> <span class="t-str">"react"</span>;
+            <span class="t-attr">style</span>=<span class="t-str">"display:block;height:520px"</span>&gt;<span class="t-tag">&lt;/ifc-viewer</span>&gt;</code></pre></figure></div><div role="tabpanel" id="qs-p2" aria-labelledby="qs-t2" hidden><p>effect でマウントし、アンマウント時に破棄します。React 18 StrictMode の二重実行にも安全です。</p><figure class="code"><figcaption><span>React</span><button type="button" data-copy="コピーしました！">コピー</button></figcaption><pre tabindex="0"><code><span class="t-kw">import</span> { useEffect, useRef } <span class="t-kw">from</span> <span class="t-str">"react"</span>;
 <span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>;
 
 <span class="t-kw">export</span> <span class="t-kw">function</span> ModelViewer({ url }) {
@@ -390,7 +375,7 @@ table.dt td code{white-space:nowrap}
   }, [url]);
 
   <span class="t-kw">return</span> &lt;div ref={host} style={{ height: <span class="t-num">520</span> }} /&gt;;
-}</code></pre></figure></div><div class="tabpanel" role="tabpanel" id="qs-p3" aria-labelledby="qs-t3" hidden><p class="muted">onMounted でマウントし、onUnmounted で破棄します。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">Vue</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;script</span> setup&gt;
+}</code></pre></figure></div><div role="tabpanel" id="qs-p3" aria-labelledby="qs-t3" hidden><p>onMounted でマウントし、onUnmounted で破棄します。</p><figure class="code"><figcaption><span>Vue</span><button type="button" data-copy="コピーしました！">コピー</button></figcaption><pre tabindex="0"><code><span class="t-tag">&lt;script</span> setup&gt;
 <span class="t-kw">import</span> { onMounted, onUnmounted, ref } <span class="t-kw">from</span> <span class="t-str">"vue"</span>;
 <span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js"</span>;
 
@@ -402,161 +387,65 @@ onUnmounted(() =&gt; viewer &amp;&amp; viewer.dispose());
 
 <span class="t-tag">&lt;template</span>&gt;
   <span class="t-tag">&lt;div</span> <span class="t-attr">ref</span>=<span class="t-str">"host"</span> <span class="t-attr">style</span>=<span class="t-str">"height: 520px"</span> /&gt;
-<span class="t-tag">&lt;/template</span>&gt;</code></pre></figure></div></div><div class="callout" role="note"><p class="callout-t">ホスティング版とセルフホスト</p><p>各スニペットは当方の CDN から読み込みます。どのオリジンからでも動作します。セルフホストする場合は ifc-viewer.es.js を自社ドメインから配信してください — SDK はスクリプトからの相対位置でアプリの URL を自動的に解決します。アプリを別の場所に置いている場合は baseUrl オプションを指定してください。</p></div><p class="muted small">npm パッケージはまだありません。URL でモジュールを読み込む（上記）か、ifc-viewer.es.js を自分のアプリに同梱してください。</p></section>
-      <section id="demo" class="sec"><p class="eyebrow">実証</p><h2><a class="anchor" href="#demo" tabindex="-1" aria-hidden="true">#</a>ライブデモ</h2><p class="lede">このページは SDK を実行しています。コントロールをクリックするとサンプル IFC を取得してビューアを操作します — 各ボタンは呼び出すメソッドを表示します。</p><div class="demo-wrap"><div class="row"><button class="demo primary" id="load">サンプル IFC を読み込む</button><button class="demo" id="isolate" disabled>壁を分離</button><button class="demo" id="top" disabled>上面ビュー</button><button class="demo" id="fit" disabled>フィット</button><button class="demo" id="reset" disabled>カメラをリセット</button><button class="demo" id="shot" aria-label="Screenshot" disabled>📷</button><button class="demo" id="clear" disabled>クリア</button><span class="status" id="status" role="status" aria-live="polite">待機中</span></div><div class="demo-meta"><span class="demo-call-l">直近の呼び出し</span> <code class="demo-call" id="democall">—</code></div><div class="bar-track"><div id="bar" class="bar-fill"></div></div><div class="viewer-shell"><div id="viewer" style="height:100%"></div></div><p class="demo-hint" id="demohint" role="alert" hidden>⚠ サンプルのホストがレート制限をかけている可能性があります。しばらくしてからもう一度お試しください。</p></div></section>
-      <section id="how" class="sec"><p class="eyebrow">アーキテクチャ</p><h2><a class="anchor" href="#how" tabindex="-1" aria-hidden="true">#</a>仕組み</h2><p class="lede">ページ側にはごく小さなラッパー、サンドボックス化された iframe には完全なビューア、その間をあなたのバイト列が渡り — データはもともとある場所で解析されます。</p><div class="diagram-wrap"><svg class="diagram" viewBox="0 0 720 180" role="img" aria-label="あなたのアプリが IFC のバイト列を SDK に渡し、SDK はそれを postMessage でサンドボックス化された iframe へ送ります。そこで three.js と web-ifc（WebAssembly）が閲覧者のブラウザ内でモデルを解析・描画します。何もアップロードされません。" xmlns="http://www.w3.org/2000/svg"><rect class="dg-frame" x="300" y="28" width="408" height="124" rx="16"/><text class="dg-frame-l" x="504" y="146">閲覧者のブラウザ — 何もアップロードされません</text><rect class="dg-box" x="12" y="46" width="150" height="78" rx="12"/><text class="dg-t" x="87" y="80">あなたのアプリ</text><rect class="dg-box" x="318" y="46" width="150" height="78" rx="12"/><text class="dg-t" x="393" y="80">SDK · 約 6 KB</text><rect class="dg-box" x="540" y="46" width="156" height="78" rx="12"/><text class="dg-t" x="618" y="80">サンドボックス iframe</text><text class="dg-s" x="618" y="100">three.js · web-ifc · WASM</text><g class="dg-arrow"><line x1="164" y1="85" x2="316" y2="85"/><polygon points="316,85 306,80 306,90"/><text class="dg-l" x="240" y="76">IFC バイト列</text></g><g class="dg-arrow"><line x1="470" y1="85" x2="538" y2="85"/><polygon points="538,85 528,80 528,90"/><text class="dg-l" x="504" y="76">postMessage</text></g></svg></div><div class="cards-3"><div class="card"><p class="card-t">あなたのアプリ</p><p>iframe と型付き JS API を生成する約 6 KB の ES モジュール。3D や解析の重量はいっさいあなたのバンドルに入りません。</p></div><div class="card"><p class="card-t">postMessage ブリッジ</p><p>IFC のバイト列は ArrayBuffer として iframe へ転送されます（ゼロコピー）。コマンドとクエリは対応付けられたリクエスト／レスポンスのメッセージです。</p></div><div class="card"><p class="card-t">ビューア</p><p>three.js と WebAssembly にコンパイルされた web-ifc が、iframe の中でモデルを解析・描画します — 閲覧者のマシン上で。</p></div></div><div class="cards-2"><div class="card"><p class="card-t">なぜプライベートなのか</p><p>モデルがサーバーに届くことはありません。守るべきアップロード経路も、データ所在地の論点も、ファイルサイズ待ちの列もありません。</p></div><div class="card"><p class="card-t">なぜスケールするのか</p><p>計算は閲覧者それぞれの端末で走ります。200 MB のモデルを配信するコストは 2 MB のものと同じ — ただの静的ファイルだからです。</p></div></div></section>
-      <section id="concepts" class="sec"><p class="eyebrow">コンセプト</p><h2><a class="anchor" href="#concepts" tabindex="-1" aria-hidden="true">#</a>基本コンセプト</h2><p class="lede">作り始める前に押さえておきたい 4 点。</p><div class="concept"><div class="concept-txt"><p class="card-t">マウントと準備完了</p><p>new IfcViewer(target) は即座にマウントし、ビューアの準備ができるまでコマンドをキューに入れます。await IfcViewer.create(target)（または whenReady()）ならすぐに使えるインスタンスが得られます。</p></div><div class="concept-code"><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// queues commands until ready</span>
-<span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#viewer"</span>);
-
-<span class="t-com">// …or await an instance that is ready to use</span>
-<span class="t-kw">const</span> viewer = <span class="t-kw">await</span> IfcViewer.create(<span class="t-str">"#viewer"</span>);</code></pre></figure></div></div><div class="concept"><div class="concept-txt"><p class="card-t">バイト列か URL か</p><p>add(name, bytes) は手元にあるバイト列を渡します — CORS は不要で、何もアップロードされません。バッファは転送される（detached になる）ため、後でも必要ならコピーを渡してください。addFromUrl(url) は CORS 対応の公開 URL を取得します。</p></div><div class="concept-code"><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// you already have the bytes — no CORS, nothing uploaded</span>
-<span class="t-kw">await</span> viewer.add(<span class="t-str">"a.ifc"</span>, bytes);
-
-<span class="t-com">// …or load a public, CORS-enabled URL</span>
-<span class="t-kw">await</span> viewer.addFromUrl(<span class="t-str">"https://host/b.ifc"</span>);</code></pre></figure></div></div><div class="concept"><div class="concept-txt"><p class="card-t">イベント</p><p>on(event, cb) で購読すると、購読解除用の関数が返ります。ready、model-progress、model-loaded、validation-completed、model-error、element-selected が利用できます。</p></div><div class="concept-code"><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> off = viewer.on(<span class="t-str">"model-loaded"</span>, (m) =&gt; {
-  console.log(m.fileName, m.elementCount);
-});
-<span class="t-com">// later: off();</span></code></pre></figure></div></div><div class="concept"><div class="concept-txt"><p class="card-t">クエリ</p><p>必要なときにデータを取得します：getModels、getElement、getValidation、getStats、getIssues、checkIds、checkEir、screenshot。いずれもリクエスト／レスポンス方式で、タイムアウト後に reject します（30 秒。IDS / EIR は最大 120 秒）。</p></div><div class="concept-code"><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> models = <span class="t-kw">await</span> viewer.getModels();
-<span class="t-kw">const</span> { qualityScore } = <span class="t-kw">await</span> viewer.getValidation();
-<span class="t-kw">const</span> png = <span class="t-kw">await</span> viewer.screenshot();</code></pre></figure></div></div></section>
-      <section id="api" class="sec"><p class="eyebrow">リファレンス</p><h2><a class="anchor" href="#api" tabindex="-1" aria-hidden="true">#</a>API リファレンス</h2><p class="lede">すべてのメソッドをグループ別に — シグネチャと戻り値の型つきで。続いてコンストラクタのオプション、イベント、&lt;ifc-viewer&gt; Web component を掲載します。</p><div class="api-groups"><div class="api-group" id="grp-construct"><h3>コンストラクタ</h3><div class="api-m" id="m-new"><div class="api-head"><code class="api-sig">new IfcViewer(target, options?)</code><span class="api-ret">IfcViewer</span></div><p class="api-desc">CSS セレクタまたは要素にマウント。下のオプションを参照。</p></div><div class="api-m" id="m-ifcviewer-create"><div class="api-head"><code class="api-sig">IfcViewer.create(target, options?)</code><span class="api-ret">Promise&lt;IfcViewer&gt;</span></div><p class="api-desc">ビューアを生成し、コマンドを受け付けられる状態になったら解決します。</p></div></div><div class="api-group" id="grp-loading"><h3>モデルの読み込み</h3><div class="api-m" id="m-add"><div class="api-head"><code class="api-sig">add(name, bytes)</code><span class="api-ret">Promise&lt;ModelLoadedEvent&gt;</span></div><p class="api-desc">自社アプリから IFC バイト（ArrayBuffer/Uint8Array）を読み込みます。バッファはゼロコピーで転送されます。</p></div><div class="api-m" id="m-addfromurl"><div class="api-head"><code class="api-sig">addFromUrl(url, name?)</code><span class="api-ret">Promise&lt;ModelLoadedEvent&gt;</span></div><p class="api-desc">CORS 対応の公開 IFC URL を読み込みます。</p></div><div class="api-m" id="m-removemodel"><div class="api-head"><code class="api-sig">removeModel(modelId)</code><span class="api-ret">void</span></div><p class="api-desc">id でモデルをアンロードします。</p></div><div class="api-m" id="m-clear"><div class="api-head"><code class="api-sig">clear()</code><span class="api-ret">void</span></div><p class="api-desc">読み込み済みのモデルをすべて削除します。</p></div></div><div class="api-group" id="grp-camera"><h3>カメラと選択</h3><div class="api-m" id="m-select"><div class="api-head"><code class="api-sig">select(expressId | globalId, modelId?)</code><span class="api-ret">void</span></div><p class="api-desc">要素を選択して収めます — IFC の expressID、または GlobalId で（GlobalId ならモデルも特定されます）。</p></div><div class="api-m" id="m-setview"><div class="api-head"><code class="api-sig">setView(view)</code><span class="api-ret">void</span></div><p class="api-desc">シーンの名前付きビュー（iso、front、back、left、right、top、bottom）へ移動し、シーン全体を収めます。応答なし（1.14〜1.17 ではビューアが無視していました）。</p></div><div class="api-m" id="m-frame"><div class="api-head"><code class="api-sig">frame({ view?, fill?, azimuth?, elevation?, animate? })</code><span class="api-ret">Promise&lt;{ scope }&gt;</span></div><p class="api-desc">プレゼン用の構図：モデルが画面の `fill`（0.2–0.98、既定 0.85）を占めるよう、外接球ではなく角に合わせてフィットします。azimuth / elevation で任意の角度から。</p></div><div class="api-m" id="m-frame-2"><div class="api-head"><code class="api-sig">frame(elementId, modelId?, options?)</code><span class="api-ret">Promise&lt;{ scope: 'element' }&gt;</span></div><p class="api-desc">1 つの要素（expressID）を収めます。ビューを指定しない限り現在の角度のまま。モデルにない場合は拒否します。</p></div><div class="api-m" id="m-fit"><div class="api-head"><code class="api-sig">fit() · reset()</code><span class="api-ret">void</span></div><p class="api-desc">現在の角度から余白付きでアクティブなモデルを収める / カメラをリセット。</p></div><div class="api-m" id="m-setcamera"><div class="api-head"><code class="api-sig">setCamera(position, direction)</code><span class="api-ret">void</span></div><p class="api-desc">カメラを指定位置に置き、指定方向を向かせます。</p></div><div class="api-m" id="m-getcamera"><div class="api-head"><code class="api-sig">getCamera()</code><span class="api-ret">Promise&lt;CameraState | null&gt;</span></div><p class="api-desc">カメラの位置と注視点——保存して lookAt で復元できます。</p></div><div class="api-m" id="m-lookat"><div class="api-head"><code class="api-sig">lookAt(position, target, animate?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">カメラを指定位置へ移動し、ターゲットを注視（シーン単位メートル、Y が上）。</p></div><div class="api-m" id="m-setwalkmode"><div class="api-head"><code class="api-sig">setWalkMode(enabled, { speed? })</code><span class="api-ret">Promise&lt;WalkState&gt;</span></div><p class="api-desc">一人称のウォークモード（WASD で移動、ドラッグで見回し、Esc で終了）。walk-changed を発行。</p></div><div class="api-m" id="m-getwalkstate"><div class="api-head"><code class="api-sig">getWalkState()</code><span class="api-ret">Promise&lt;WalkState&gt;</span></div><p class="api-desc">ウォークモードが有効か、その速度。</p></div></div><div class="api-group" id="grp-visibility"><h3>表示・非表示</h3><div class="api-m" id="m-isolate"><div class="api-head"><code class="api-sig">isolate(ifcType?)</code><span class="api-ret">void</span></div><p class="api-desc">カテゴリを分離（例: "IfcWall"）。省略でクリア。</p></div><div class="api-m" id="m-showall"><div class="api-head"><code class="api-sig">showAll()</code><span class="api-ret">void</span></div><p class="api-desc">表示を全復元（非表示・分離を解除）。</p></div><div class="api-m" id="m-hideelements"><div class="api-head"><code class="api-sig">hideElements(ids, modelId?) · showElements(ids, modelId?)</code><span class="api-ret">void</span></div><p class="api-desc">expressID で要素の集合を非表示 / 表示します。</p></div><div class="api-m" id="m-setmodelvisible"><div class="api-head"><code class="api-sig">setModelVisible(modelId, visible)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">統合シーン内のモデルをアンロードせずに表示／非表示。</p></div><div class="api-m" id="m-setmodelopacity"><div class="api-head"><code class="api-sig">setModelOpacity(opacity, modelId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">モデルを半透明に（0.05–1）——例：設備の周りの意匠。</p></div><div class="api-m" id="m-isolatemodel"><div class="api-head"><code class="api-sig">isolateModel(modelId | null)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">このモデルのみ表示。null ですべて再表示。</p></div></div><div class="api-group" id="grp-look"><h3>外観と表示</h3><div class="api-m" id="m-setbackground"><div class="api-head"><code class="api-sig">setBackground(background)</code><span class="api-ret">Promise&lt;BackgroundState&gt;</span></div><p class="api-desc">シーン背景を変更：プリセット（'white'、'paper'、'blueprint'、'sky'、'studio'）、'#rrggbb'、'#上,#下'、または { top, bottom }。訪問者自身の設定としては保存されません。</p></div><div class="api-m" id="m-getbackground"><div class="api-head"><code class="api-sig">getBackground()</code><span class="api-ret">Promise&lt;BackgroundState&gt;</span></div><p class="api-desc">現在のシーン背景。</p></div><div class="api-m" id="m-setaccent"><div class="api-head"><code class="api-sig">setAccent(color)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">実行時に UI のアクセントカラーを変更（#rrggbb）。</p></div><div class="api-m" id="m-setclientmode"><div class="api-head"><code class="api-sig">setClientMode(enabled)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">クライアント表示のオン／オフ——関係者向けの表示で、ui: 'client' と同じです。</p></div><div class="api-m" id="m-setrenderquality"><div class="api-head"><code class="api-sig">setRenderQuality(quality)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">'quality' はメインビジュアル用の重いレンダリングを有効化。普段は 'standard'。</p></div></div><div class="api-group" id="grp-sun"><h3>日照スタディ</h3><div class="api-m" id="m-setsolar"><div class="api-head"><code class="api-sig">setSolar(opts?)</code><span class="api-ret">Promise&lt;SolarState&gt;</span></div><p class="api-desc">敷地の現地日時でのリアルな影：{ date: '06-21', time: '18:00' }。敷地は IFC のジオリファレンスから取得。ない場合は location を渡してください——既定の都市を黙って使うことはありません。</p></div><div class="api-m" id="m-getsolar"><div class="api-head"><code class="api-sig">getSolar()</code><span class="api-ret">Promise&lt;SolarState&gt;</span></div><p class="api-desc">スタディの日付・時刻・タイムゾーンと敷地の位置。</p></div></div><div class="api-group" id="grp-map"><h3>マップモード</h3><div class="api-m" id="m-setsitecontext"><div class="api-head"><code class="api-sig">setSiteContext(opts?)</code><span class="api-ret">Promise&lt;SiteContextState&gt;</span></div><p class="api-desc">モデルを地形と OpenStreetMap の周辺環境とともに地図上に配置。呼び出しは、あなたのページが訪問者に代わってタイル利用に同意することを意味します。帰属表示を表示してください。</p></div><div class="api-m" id="m-getsitecontext"><div class="api-head"><code class="api-sig">getSiteContext()</code><span class="api-ret">Promise&lt;SiteContextState&gt;</span></div><p class="api-desc">マップモードの状態、配置、表示が必要な帰属表示。</p></div></div><div class="api-group" id="grp-scenes"><h3>シーン</h3><div class="api-m" id="m-openscene"><div class="api-head"><code class="api-sig">openScene(url | SceneDocument)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">別のシーンを開く：.scene.json の URL、またはシーン文書（フレームのアドレスに圧縮して渡すため、リンクに収まる必要があります）。ビューアーはそのシーンで再読み込みし、待機中の呼び出しは拒否され、ready が再度発火します。</p></div><div class="api-m" id="m-exportscene"><div class="api-head"><code class="api-sig">exportScene({ title?, description?, camera? })</code><span class="api-ret">Promise&lt;SceneExport&gt;</span></div><p class="api-desc">画面上のシーンをシーン文書として取得 — URL によるモデル、レイヤー、ツイン、地図、カメラ — クレジットすべきソースと、それを含むリンク付き。</p></div><div class="api-m" id="m-packscene"><div class="api-head"><code class="api-sig">packScene(doc)</code><span class="api-ret">Promise&lt;string | null&gt;</span></div><p class="api-desc">シーン文書を #scene= リンク用に自分で圧縮する（リンクに収まらないときは null）。</p></div></div><div class="api-group" id="grp-data"><h3>データレイヤーとツイン</h3><div class="api-m" id="m-getlayerpresets"><div class="api-head"><code class="api-sig">getLayerPresets()</code><span class="api-ret">Promise&lt;LayerPreset[]&gt;</span></div><p class="api-desc">公開ライブソースのカタログ。ビューアーの言語で名前が付き、ブラウザーで必要なもの（キー、プロキシ）と、敷地の近くにデータがあるかを示します。</p></div><div class="api-m" id="m-addlayer"><div class="api-head"><code class="api-sig">addLayer({ preset } | { url, live? } | { geojson })</code><span class="api-ret">Promise&lt;DataLayerInfo&gt;</span></div><p class="api-desc">レイヤーを追加：カタログのソース（{ preset }）、URL 上の GeoJSON またはライブフィード（{ url, live }）、手元の GeoJSON（{ geojson }）。セッション限定で、訪問者のレイヤーには保存されません。</p></div><div class="api-m" id="m-getlayers"><div class="api-head"><code class="api-sig">getLayers()</code><span class="api-ret">Promise&lt;DataLayerInfo[]&gt;</span></div><p class="api-desc">すべてのデータレイヤー：状態、フィーチャー数、範囲、更新、帰属表示。</p></div><div class="api-m" id="m-setlayervisible"><div class="api-head"><code class="api-sig">setLayerVisible(id, visible)</code><span class="api-ret">Promise&lt;DataLayerInfo&gt;</span></div><p class="api-desc">レイヤーの表示・非表示。</p></div><div class="api-m" id="m-framelayer"><div class="api-head"><code class="api-sig">frameLayer(id)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">レイヤーのフィーチャーへカメラを移動。</p></div><div class="api-m" id="m-removelayer"><div class="api-head"><code class="api-sig">removeLayer(id)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">レイヤーを削除。</p></div><div class="api-m" id="m-gettwin"><div class="api-head"><code class="api-sig">getTwin()</code><span class="api-ret">Promise&lt;TwinState&gt;</span></div><p class="api-desc">現在の運用ツイン：デバイスソース（状態、最新の読み取り）と、バインディングごとの該当ルール、その色、ラベル値、アラート中かどうか。</p></div></div><div class="api-group" id="grp-sections"><h3>断面</h3><div class="api-m" id="m-addsection"><div class="api-head"><code class="api-sig">addSection({ axis?, offset?, level?, flip? })</code><span class="api-ret">Promise&lt;SectionsState &amp; { id }&gt;</span></div><p class="api-desc">断面を追加。{ level: '1階' } はその階の平面図、{ axis: 'x', offset: 4.5 } は 4.5 m の断面。</p></div><div class="api-m" id="m-updatesection"><div class="api-head"><code class="api-sig">updateSection(id, { offset?, enabled?, flipped? })</code><span class="api-ret">Promise&lt;SectionsState&gt;</span></div><p class="api-desc">断面の移動、有効／無効、反転。</p></div><div class="api-m" id="m-removesection"><div class="api-head"><code class="api-sig">removeSection(id?)</code><span class="api-ret">Promise&lt;SectionsState&gt;</span></div><p class="api-desc">断面を 1 つ削除。id を省略するとすべての切断を削除。</p></div><div class="api-m" id="m-setsectionbox"><div class="api-head"><code class="api-sig">setSectionBox('model' | 'selection' | false)</code><span class="api-ret">Promise&lt;SectionsState&gt;</span></div><p class="api-desc">モデルまたは選択範囲を囲むセクションボックス。false で削除。</p></div><div class="api-m" id="m-getsections"><div class="api-head"><code class="api-sig">getSections()</code><span class="api-ret">Promise&lt;SectionsState&gt;</span></div><p class="api-desc">すべての断面、ボックス、階ごとの切断に使える階の一覧。</p></div></div><div class="api-group" id="grp-tours"><h3>ツアー</h3><div class="api-m" id="m-starttour"><div class="api-head"><code class="api-sig">startTour(template?, { autoplay?, title? })</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">組み込みツアーを開始：'social'、'client-walkthrough'、'technical-review'（検証の指摘を順に確認）。ビューア自身のツアーバーで再生されます。</p></div><div class="api-m" id="m-playtour"><div class="api-head"><code class="api-sig">playTour({ title?, steps }, { startAt?, autoplay? })</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">自作のツアーを再生：キャプション、ハイライト、分離するクラス付きのカメラ停留点。autoplay は true または停留点ごとの ms。</p></div><div class="api-m" id="m-nexttourstep"><div class="api-head"><code class="api-sig">nextTourStep() · prevTourStep() · goToTourStep(i)</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">停留点を移動。</p></div><div class="api-m" id="m-settourautoplay"><div class="api-head"><code class="api-sig">setTourAutoplay(autoplay)</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">再生中のツアーの自動送りをオン／オフ。</p></div><div class="api-m" id="m-stoptour"><div class="api-head"><code class="api-sig">stopTour()</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">ツアーを停止してカメラを戻します。</p></div><div class="api-m" id="m-gettour"><div class="api-head"><code class="api-sig">getTour()</code><span class="api-ret">Promise&lt;TourState&gt;</span></div><p class="api-desc">ツアーとその停留点（playTour() と同じ形式）——保存して後で再生できます。</p></div></div><div class="api-group" id="grp-director"><h3>プレゼンテーション・ディレクター</h3><div class="api-m" id="m-getpresentationrecipes"><div class="api-head"><code class="api-sig">getPresentationRecipes()</code><span class="api-ret">Promise&lt;PresentationRecipe[]&gt;</span></div><p class="api-desc">組み込みのディレクターレシピ（会議デモ、リール、LinkedIn ティーザー、ローンチ、エディトリアルなど）。</p></div><div class="api-m" id="m-createpresentation"><div class="api-head"><code class="api-sig">createPresentation(recipe?, options?)</code><span class="api-ret">Promise&lt;PresentationState&gt;</span></div><p class="api-desc">レシピからモデルを編集済み動画に：IFC から計画したショット、キャプション、音楽。結果を Clip Studio で開きます。進捗は presentation-progress で。</p></div><div class="api-m" id="m-exportpresentation"><div class="api-head"><code class="api-sig">exportPresentation({ resolution?, music? })</code><span class="api-ret">Promise&lt;PresentationVideo&gt;</span></div><p class="api-desc">訪問者のブラウザでプレゼンテーションをエンコードし、MP4 のバイトを返します——アップロード、添付、&lt;video&gt; での再生に。</p></div><div class="api-m" id="m-closepresentation"><div class="api-head"><code class="api-sig">closePresentation()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">Clip Studio を閉じます。</p></div></div><div class="api-group" id="grp-cover"><h3>カバースタジオ</h3><div class="api-m" id="m-getcoveroptions"><div class="api-head"><code class="api-sig">getCoverOptions()</code><span class="api-ret">Promise&lt;CoverCatalog&gt;</span></div><p class="api-desc">カバースタジオのレシピ、テンプレート、フォーマット、パレット。</p></div><div class="api-m" id="m-createcover"><div class="api-head"><code class="api-sig">createCover({ recipe?, template?, format?, palette?, text? })</code><span class="api-ret">Promise&lt;CoverState&gt;</span></div><p class="api-desc">カバーを作成：レシピを実行（必要なビューを撮影）してから、テンプレート・フォーマット・パレット・テキストを設定。カバースタジオが開き、引き続き編集できます。</p></div><div class="api-m" id="m-getcover"><div class="api-head"><code class="api-sig">getCover()</code><span class="api-ret">Promise&lt;CoverState | null&gt;</span></div><p class="api-desc">現在のカバー。カバースタジオが閉じていれば null。</p></div><div class="api-m" id="m-exportcover"><div class="api-head"><code class="api-sig">exportCover({ type?, slide? })</code><span class="api-ret">Promise&lt;CoverFile&gt;</span></div><p class="api-desc">エクスポート：png / jpeg（1 ページ）、pdf / pptx（文書全体）、zip（全ページ）。バイトを返します。</p></div><div class="api-m" id="m-closecover"><div class="api-head"><code class="api-sig">closeCover()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">カバースタジオを閉じます。</p></div></div><div class="api-group" id="grp-article"><h3>記事キット</h3><div class="api-m" id="m-activate"><div class="api-head"><code class="api-sig">activate()</code><span class="api-ret">void</span></div><p class="api-desc">遅延ビューアを今すぐ起動します（ポスターのボタンと同じ）。それまでの呼び出しはキューで待機。</p></div><div class="api-m" id="m-bindsteps"><div class="api-head"><code class="api-sig">bindSteps(steps, { rootMargin? })</code><span class="api-ret">() =&gt; void</span></div><p class="api-desc">スクロールテリング：各段落が画面中央を通るとき、構図・分離・太陽の移動・独自コードを実行。解除関数を返します。</p></div><div class="api-m" id="m-setturntable"><div class="api-head"><code class="api-sig">setTurntable(enabled | degPerSec)</code><span class="api-ret">Promise&lt;{ active, speed }&gt;</span></div><p class="api-desc">アイドル時のゆっくりした回転（度/秒、false で停止）。最初の操作で止まり、動きを減らす設定では動きません。</p></div><div class="api-m" id="m-togglefullscreen"><div class="api-head"><code class="api-sig">toggleFullscreen()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">図を全画面に拡大、または元に戻します。</p></div><div class="api-m" id="m-setpaused"><div class="api-head"><code class="api-sig">setPaused(paused)</code><span class="api-ret">Promise&lt;{ paused }&gt;</span></div><p class="api-desc">描画を停止・再開します。pauseOffscreen が自動で行います。</p></div></div><div class="api-group" id="grp-groups"><h3>シーングループ</h3><div class="api-m" id="m-getgroups"><div class="api-head"><code class="api-sig">getGroups()</code><span class="api-ret">Promise&lt;SceneGroupsState&gt;</span></div><p class="api-desc">シーン内のすべてのグループ——IFC から推定（プロジェクト、敷地、位置）されたものとユーザーが作成したもの。</p></div><div class="api-m" id="m-creategroup"><div class="api-head"><code class="api-sig">createGroup(name, modelIds?)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">グループを作成（モデルを入れることも可）。id を返します。</p></div><div class="api-m" id="m-renamegroup"><div class="api-head"><code class="api-sig">renameGroup(id, name) · deleteGroup(id)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ユーザーグループの名前変更・削除。自動グループは編集できません。</p></div><div class="api-m" id="m-assigntogroup"><div class="api-head"><code class="api-sig">assignToGroup(itemId, groupId | null | 'loose')</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">モデルまたは点群をグループへ移動。null で自動グループ化に戻し、'loose' でどのグループにも入れません。</p></div><div class="api-m" id="m-setgroupvisible"><div class="api-head"><code class="api-sig">setGroupVisible(id, visible) · isolateGroup(id | null)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">グループ全体の表示／非表示、または 1 つだけ表示。</p></div><div class="api-m" id="m-framegroup"><div class="api-head"><code class="api-sig">frameGroup(id)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">グループにカメラを合わせます（非表示のメンバーも含む）。</p></div></div><div class="api-group" id="grp-measure"><h3>計測</h3><div class="api-m" id="m-setmeasuretool"><div class="api-head"><code class="api-sig">setMeasureTool(tool)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">訪問者向けに計測ツールを有効化（計測パネルを開きます）、または 'none'。結果は measurements-changed で届きます。</p></div><div class="api-m" id="m-getmeasurements"><div class="api-head"><code class="api-sig">getMeasurements()</code><span class="api-ret">Promise&lt;MeasurementsState&gt;</span></div><p class="api-desc">画面上のすべての計測。値は常に SI 単位——m、m²、度——表示とは無関係です。</p></div><div class="api-m" id="m-clearmeasurements"><div class="api-head"><code class="api-sig">clearMeasurements(id?)</code><span class="api-ret">Promise&lt;MeasurementsState&gt;</span></div><p class="api-desc">計測を 1 つ、またはすべて削除。</p></div></div><div class="api-group" id="grp-queries"><h3>クエリ</h3><div class="api-m" id="m-getmodels"><div class="api-head"><code class="api-sig">getModels()</code><span class="api-ret">Promise&lt;ModelSummary[]&gt;</span></div><p class="api-desc">読み込み済みモデルを列挙。Promise を返します。</p></div><div class="api-m" id="m-findelements"><div class="api-head"><code class="api-sig">findElements({ ifcClass?, globalId?, name?, modelId?, limit? })</code><span class="api-ret">Promise&lt;ElementSummary[]&gt;</span></div><p class="api-desc">読み込んだモデルから IFC クラス、GlobalId、名前で要素を探します。各結果には getElement()、select()、frame() に渡す情報が含まれます。</p></div><div class="api-m" id="m-getelement"><div class="api-head"><code class="api-sig">getElement(expressId | globalId, modelId?)</code><span class="api-ret">Promise&lt;IfcElementData | null&gt;</span></div><p class="api-desc">expressID または GlobalId で。要素の IFC データ：GlobalId を含む属性、プロパティセットと数量、そしてタイプのデータ（typeName、typeProperties）を単位付きで。effectivePropertySets は両者を統合し、要素自身の値が優先されます。</p></div><div class="api-m" id="m-validate"><div class="api-head"><code class="api-sig">validate(modelId?, { force? })</code><span class="api-ret">Promise&lt;ValidationRunResult&gt;</span></div><p class="api-desc">モデルを今すぐ検証し（既定はアクティブなモデル）、その Health Score と問題数で解決します。失敗時は理由付きで拒否。</p></div><div class="api-m" id="m-getvalidation"><div class="api-head"><code class="api-sig">getValidation()</code><span class="api-ret">Promise&lt;ValidationSummary | null&gt;</span></div><p class="api-desc">画面上の検証結果。まだ結果がなければ null。「検証のライフサイクル」を参照。</p></div><div class="api-m" id="m-getvalidationstatus"><div class="api-head"><code class="api-sig">getValidationStatus()</code><span class="api-ret">Promise&lt;ValidationStatus&gt;</span></div><p class="api-desc">検証の現在の状態：idle、running（進捗付き）、done、error。</p></div><div class="api-m" id="m-getstats"><div class="api-head"><code class="api-sig">getStats()</code><span class="api-ret">Promise&lt;StatsResult&gt;</span></div><p class="api-desc">モデルごとのカテゴリ別要素数 — ダッシュボードのグラフ用。Promise を返します。</p></div><div class="api-m" id="m-getissues"><div class="api-head"><code class="api-sig">getIssues({ severity?, limit?, modelId? })</code><span class="api-ret">Promise&lt;IssuesResult&gt;</span></div><p class="api-desc">テーブル用の検証問題（重大度 / 件数でフィルタ）。Promise を返します。</p></div><div class="api-m" id="m-screenshot"><div class="api-head"><code class="api-sig">screenshot()</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">現在の 3D ビューを PNG data URL として取得。Promise を返します。</p></div><div class="api-m" id="m-compare"><div class="api-head"><code class="api-sig">compare({ base, head, baseLabel?, headLabel? })</code><span class="api-ret">Promise&lt;{ changes }&gt;</span></div><p class="api-desc">URL で 2 つの納品を（GlobalId で）比較し、結果を比較画面で開きます。</p></div></div><div class="api-group" id="grp-panels"><h3>パネル</h3><div class="api-m" id="m-openpanel"><div class="api-head"><code class="api-sig">openPanel(panel | null) · closePanel()</code><span class="api-ret">void</span></div><p class="api-desc">ツールパネルを開きます。null を渡すと開いているパネルを閉じます。利用できないパネル（クロームが隠している、または対象となる読み込み済みデータがない）は何も起こらず、エラーにもなりません。</p></div><div class="api-m" id="m-getpanels"><div class="api-head"><code class="api-sig">getPanels()</code><span class="api-ret">Promise&lt;PanelsResult&gt;</span></div><p class="api-desc">現在開いているパネルと、この時点で提供されているパネル。`available` にないツールは開けません。単に無効化されているのではありません。</p></div><div class="api-m" id="m-setpanels"><div class="api-head"><code class="api-sig">setPanels(panels)</code><span class="api-ret">void</span></div><p class="api-desc">実行時にレールをこれらのパネルに限定します。URL パラメータ `panels=` と同じ語彙で、そちらより優先されます。ビューアが提供するものを絞るだけで追加はしません。空配列はレールなしを意味します。</p></div></div><div class="api-group" id="grp-pointclouds"><h3>点群</h3><div class="api-m" id="m-addpointcloud"><div class="api-head"><code class="api-sig">addPointCloud(fileName, bytes)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">バイト列からスキャンを読み込みます——LAS、LAZ、COPC、PLY、PCD、テキスト。バッファーはコピーではなく転送され、点群 id を返します。</p></div><div class="api-m" id="m-addpointcloudfromurl"><div class="api-head"><code class="api-sig">addPointCloudFromUrl(url, fileName?)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">ビューアー自身が取得するスキャンを読み込みます。URL は CORS を許可している必要があります。</p></div><div class="api-m" id="m-listpointclouds"><div class="api-head"><code class="api-sig">listPointClouds()</code><span class="api-ret">Promise&lt;PointCloudInfo[]&gt;</span></div><p class="api-desc">読み込み済みのすべてのスキャン。`pointCount` は常駐している数、`declaredCount` はファイルが持つ数で、予算が解析を打ち切ったときに食い違います。</p></div><div class="api-m" id="m-removepointcloud"><div class="api-head"><code class="api-sig">removePointCloud(cloudId) · clearPointClouds()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">スキャンを 1 つ解放して GPU バッファーを返すか、すべて解放します。</p></div><div class="api-m" id="m-setpointcloudvisible"><div class="api-head"><code class="api-sig">setPointCloudVisible(cloudId, visible)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">スキャンを解放せずに表示・非表示を切り替えます。</p></div><div class="api-m" id="m-fitpointcloud"><div class="api-head"><code class="api-sig">fitPointCloud(cloudId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">カメラをスキャンに、または最初に読み込んだものに合わせます。</p></div><div class="api-m" id="m-setpointclouddisplay"><div class="api-head"><code class="api-sig">setPointCloudDisplay(display, renderBudget?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">点サイズ、不透明度、配色、密度、信頼度しきい値——すべてのスキャンで共通です。いずれもシェーダーの uniform なので、2000 万点でも即座に反映されます。</p></div><div class="api-m" id="m-inspectpointcloud"><div class="api-head"><code class="api-sig">inspectPointCloud(enabled?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">クリックで読み取るモードを有効にします。有効な間、点をクリックすると `pointcloud-picked` がシーン座標とファイル内の座標の両方を伴って発火します。</p></div><div class="api-m" id="m-setpointcloudplacement"><div class="api-head"><code class="api-sig">setPointCloudPlacement(placement, cloudId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">スキャンを手で微調整します——位置、ヨー、水平出し、スケール。部分指定でき、値はクランプされます。導出された位置合わせを置き換えず、その上に乗ります。</p></div><div class="api-m" id="m-setpointcloudupaxis"><div class="api-head"><code class="api-sig">setPointCloudUpAxis(axis, cloudId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">スキャンがどの軸を上とみなすかを修正します。PLY、PCD、テキストは方向を宣言しないためビューアーが推定します——`upAxisSource` を確認してください。</p></div></div><div class="api-group" id="grp-meshes"><h3>Imported 3D models</h3><div class="api-m" id="m-addmesh"><div class="api-head"><code class="api-sig">addMesh(files)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">バイト列からモデルを取り込みます。リストを受け取ります：.gltf には .bin とテクスチャー、.obj には .mtl が必要で、入口ファイルだけではグレーのジオメトリーになります。</p></div><div class="api-m" id="m-addmeshfromurl"><div class="api-head"><code class="api-sig">addMeshFromUrl(urls)</code><span class="api-ret">Promise&lt;string&gt;</span></div><p class="api-desc">ビューアーが取得するモデルを取り込みます。必要な URL をすべて渡してください。並列に取得され、すべて CORS を許可している必要があります。</p></div><div class="api-m" id="m-listmeshes"><div class="api-head"><code class="api-sig">listMeshes()</code><span class="api-ret">Promise&lt;MeshInfo[]&gt;</span></div><p class="api-desc">取り込み済みのすべてのモデルと、その三角形数・テクスチャー数。隣の値を信頼する前に `unitSource` と `upAxisSource` を読んでください。</p></div><div class="api-m" id="m-removemesh"><div class="api-head"><code class="api-sig">removeMesh(meshId?) · clearMeshes()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">取り込みを 1 つ削除してジオメトリー・マテリアル・テクスチャーを解放するか、すべて削除します。</p></div><div class="api-m" id="m-setmeshvisible"><div class="api-head"><code class="api-sig">setMeshVisible(visible, meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">取り込みを解放せずに表示・非表示を切り替えます。</p></div><div class="api-m" id="m-fitmesh"><div class="api-head"><code class="api-sig">fitMesh(meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">カメラを 1 つの取り込みに、またはすべてに合わせます。</p></div><div class="api-m" id="m-setmeshplacement"><div class="api-head"><code class="api-sig">setMeshPlacement(placement, meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">取り込みを手で配置します——位置、ヨー、水平出し、スケール。部分指定でき、クランプされます。取り込みは IFC の中央、その床の上から始まります。</p></div><div class="api-m" id="m-setmeshupaxis"><div class="api-head"><code class="api-sig">setMeshUpAxis(axis, meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ソースの上方向の軸を修正します。意味があるのは OBJ だけです——glTF は仕様で Y を上と定めているため `upAxisSource: 'declared'` を返します。</p></div><div class="api-m" id="m-setmeshunit"><div class="api-head"><code class="api-sig">setMeshUnit(unitScale, meshId?)</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ソースの単位を修正します：1 メートル、0.01 センチメートル、0.001 ミリメートル、0.3048 フィート。どの形式も単位を記録しないため、ビューアーがモデルの大きさから推定します。</p></div></div><div class="api-group" id="grp-ids"><h3>IDS / EIR 適合性</h3><div class="api-m" id="m-checkids"><div class="api-head"><code class="api-sig">checkIds(idsXml)</code><span class="api-ret">Promise&lt;IdsResult&gt;</span></div><p class="api-desc">モデルを buildingSMART の IDS（.ids XML）と照合します。ワーカー内で実行され、仕様ごとの合否を返します。</p></div><div class="api-m" id="m-checkeir"><div class="api-head"><code class="api-sig">checkEir(profile)</code><span class="api-ret">Promise&lt;IdsResult&gt;</span></div><p class="api-desc">EIR / BIM 検証プロファイルでモデルをチェックします。オブジェクト、その JSON（省略形も可）、または 'builtin-en14351-1' のような組み込みプロファイルの id を渡せます。IDS にコンパイルされ同じエンジンで実行されるため、checkIds と同じ IdsResult を返します。</p></div></div><div class="api-group" id="grp-lang"><h3>言語</h3><div class="api-m" id="m-setlanguage"><div class="api-head"><code class="api-sig">setLanguage(lang)</code><span class="api-ret">void</span></div><p class="api-desc">実行時に UI 言語を変更します。</p></div><div class="api-m" id="m-getlanguages"><div class="api-head"><code class="api-sig">getLanguages()</code><span class="api-ret">string[]</span></div><p class="api-desc">対応言語コードを列挙（ラベルは IfcViewer.LANGUAGES）。</p></div></div><div class="api-group" id="grp-lifecycle"><h3>ライフサイクルとイベント</h3><div class="api-m" id="m-whenready"><div class="api-head"><code class="api-sig">whenReady()</code><span class="api-ret">Promise&lt;void&gt;</span></div><p class="api-desc">ビューアがコマンドを受け付けられる状態になったら解決します。</p></div><div class="api-m" id="m-isready"><div class="api-head"><code class="api-sig">isReady</code><span class="api-ret">boolean</span></div><p class="api-desc">ゲッター — ビューアが準備完了を通知した時点で true になります。</p></div><div class="api-m" id="m-on"><div class="api-head"><code class="api-sig">on(event, cb)</code><span class="api-ret">() =&gt; void</span></div><p class="api-desc">イベントを購読。解除用の関数を返します。</p></div><div class="api-m" id="m-off"><div class="api-head"><code class="api-sig">off(event, cb)</code><span class="api-ret">void</span></div><p class="api-desc">以前に追加したイベントリスナーを削除します。</p></div><div class="api-m" id="m-dispose"><div class="api-head"><code class="api-sig">dispose()</code><span class="api-ret">void</span></div><p class="api-desc">ビューアを破棄して iframe を削除します。</p></div></div></div><p class="muted small">同時に呼ばれた add() / addFromUrl() は内部で直列化され、各 Promise はそれぞれの読み込みに対応づけられます — アプリ側で始まった読み込み（URL パラメータ、iframe 内でのアップロード）があなたの add() の Promise を解決することはありません。</p><h3 id="grp-options">コンストラクタのオプション</h3><div class="table-wrap"><table class="dt"><thead><tr><th>オプション</th><th>型</th><th>既定値</th><th>説明</th></tr></thead><tbody><tr><td><code>ui</code></td><td><code class="muted-code">'minimal' | 'full' | 'kiosk' | 'client' | 'article' | 'embed'</code></td><td><code class="muted-code">'minimal'</code></td><td>UI プリセット。'embed'：ファイルを自ら渡すホストアプリ向け — 3D、選択時のプロパティ、検証と計測だけのコンパクトなツールバー。開く・共有・アカウント・言語はなし。</td></tr><tr><td><code>toolbar</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">preset</code></td><td>ツールバーを表示（既定はプリセットに従う）。false で 3D ビューとパネルのみ。</td></tr><tr><td><code>tools</code></td><td><code class="muted-code">('validate' | 'measure')[]</code></td><td><code class="muted-code">['validate', 'measure']</code></td><td>ui: 'embed' のコンパクトなツールバーのツール — 'validate'、'measure'。[] でなし。</td></tr><tr><td><code>autoFrame</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">true</code></td><td>読み込みが落ち着くたびに、シーン全体を iso から余白付きで収めます。false ならカメラはあなた次第。</td></tr><tr><td><code>validate</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">true</code></td><td>読み込み時に検証を実行します（ヘルススコアの元になります）。</td></tr><tr><td><code>panel</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">false</code></td><td>検証パネルを自動的に開きます。</td></tr><tr><td><code>panels</code></td><td><code class="muted-code">PanelName[]</code></td><td><code class="muted-code">—</code></td><td>最初のフレームからツールレールをこれらのパネルに限定します — `['scene','map']`、レールなしは `[]`。setPanels および URL パラメータ `panels=` と同じ名前です。読み込み後に setPanels を呼ぶより望ましく、後者は完全なレールを表示してからツールを取り除きます。</td></tr><tr><td><code>lang</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">auto</code></td><td>UI の言語を固定します（例：en、es、ja）。</td></tr><tr><td><code>accent</code></td><td><code class="muted-code">#rrggbb</code></td><td><code class="muted-code">brand</code></td><td>ダッシュボードに合わせてビューアを色づけします。</td></tr><tr><td><code>model</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>準備完了後にこの公開 IFC URL を自動で読み込みます。</td></tr><tr><td><code>background</code></td><td><code class="muted-code">BackgroundSpec</code></td><td><code class="muted-code">—</code></td><td>最初のフレームからのシーン背景——プリセット、'#rrggbb'、'#上,#下'。</td></tr><tr><td><code>map</code></td><td><code class="muted-code">boolean | ('terrain' | 'buildings' | 'showcase' | 'xray' | 'cut')[]</code></td><td><code class="muted-code">—</code></td><td>読み込み後にモデルを地図に配置：true、またはレイヤー ['terrain','buildings','showcase']。'xray' か 'cut' で地下ビューを開きます。</td></tr><tr><td><code>solar · moon</code></td><td><code class="muted-code">'MM-DDTHH:MM' · boolean</code></td><td><code class="muted-code">—</code></td><td>敷地の現地時刻で日照スタディを開く：'06-21T18:00'。</td></tr><tr><td><code>scans</code></td><td><code class="muted-code">string[]</code></td><td><code class="muted-code">—</code></td><td>モデルと一緒に読み込む点群の URL。</td></tr><tr><td><code>layers</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>開くデータレイヤー設定：データレイヤーパネルから書き出した JSON の URL（ライブソース、スタイル、アラート）。1.16 以降。</td></tr><tr><td><code>scene</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>開くシーン：シーン文書の URL（モデル、データレイヤー、ライブデバイス、地図、カメラ）。1.17 以降。</td></tr><tr><td><code>view · fill</code></td><td><code class="muted-code">CameraView · number</code></td><td><code class="muted-code">—</code></td><td>すべてのモデルの読み込み後、このビューからぴったり収めます。ui: 'article' は 'iso' を含みます。</td></tr><tr><td><code>wheel</code></td><td><code class="muted-code">'always' | 'ctrl'</code></td><td><code class="muted-code">'always'</code></td><td>'ctrl'：ホイールはページをスクロールし、Ctrl/⌘ を押したときだけズーム。埋め込み地図と同じ動き。ui: 'article' で有効。</td></tr><tr><td><code>rule</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>検証後、このルールのグループを開き、その要素を 3D で表示 — 'RULE_MISSING_TYPE'。</td></tr><tr><td><code>flood</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>モデル読み込み後に豪雨浸水を実行：'extreme'、または 'storm,1m,closed,loam'（雨、セル、境界、土壌）。</td></tr><tr><td><code>analysis</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>モデル読み込み後に日射解析を実行：'year:passive'、'hot:base21'。キャッシュがない限り、クリックなしで気候データは取得しません。</td></tr><tr><td><code>site</code></td><td><code class="muted-code">{ lat, lon }</code></td><td><code class="muted-code">—</code></td><td>モデル自身の場所ではなく、この場所の日射と気候を調べる — { lat, lon }。</td></tr><tr><td><code>explore</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">preset</code></td><td>キャンバス上のシーンエクスプローラーを表示/非表示。既定はプリセットに従います。</td></tr><tr><td><code>drawings</code></td><td><code class="muted-code">boolean | 'plan'</code></td><td><code class="muted-code">false</code></td><td>モデルの横に技術図面ペインを開きます。'plan' は最初の平面図も切り出します。閲覧者自身のシートは読み込みも保存もしません。</td></tr><tr><td><code>grid</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">true</code></td><td>false でモデル下の地面グリッドを非表示にします。`?grid=0` と同じです。</td></tr><tr><td><code>finish</code></td><td><code class="muted-code">'daylight' | 'clay'</code></td><td><code class="muted-code">—</code></td><td>モデル本来の色の代わりに 'daylight'（明るく柔らかな影）または 'clay'（ニュートラルなマット）。`?finish=` と同じです。</td></tr><tr><td><code>lazy</code></td><td><code class="muted-code">boolean | 'visible'</code></td><td><code class="muted-code">false</code></td><td>必要になるまで読み込まない：true はボタン付きポスター、'visible' は図が画面に近づくと起動。</td></tr><tr><td><code>poster · posterTitle · posterText · launchLabel</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>ビューアの準備ができるまで表示するポスター画像・タイトル・テキスト・ボタン名。</td></tr><tr><td><code>aspectRatio</code></td><td><code class="muted-code">string ('16/10')</code></td><td><code class="muted-code">—</code></td><td>比率でサイズ指定（'16/10'）：ポスターとビューアが同じ枠を共有し、ページが動きません。</td></tr><tr><td><code>turntable</code></td><td><code class="muted-code">boolean | number</code></td><td><code class="muted-code">false</code></td><td>読み込み後のゆっくりした回転（true = 6°/秒、または度/秒）。</td></tr><tr><td><code>pauseOffscreen</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">ui === 'article'</code></td><td>画面外では描画を停止。ui: 'article' では既定で true。</td></tr><tr><td><code>fullscreenButton</code></td><td><code class="muted-code">boolean</code></td><td><code class="muted-code">false</code></td><td>隅に小さな拡大ボタン。</td></tr><tr><td><code>height · width</code></td><td><code class="muted-code">number | string</code></td><td><code class="muted-code">'100%'</code></td><td>iframe のサイズ（数値 → px）。</td></tr><tr><td><code>baseUrl</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">auto</code></td><td>アプリのベース URL。スクリプトの URL から自動的に導出されます。</td></tr><tr><td><code>loadTimeout</code></td><td><code class="muted-code">number</code></td><td><code class="muted-code">120000</code></td><td>N ミリ秒後に add()/addFromUrl() を reject します（0 で無効）。</td></tr><tr><td><code>className · title</code></td><td><code class="muted-code">string</code></td><td><code class="muted-code">—</code></td><td>追加の class / iframe の title。</td></tr><tr><td><code>on* callbacks</code></td><td><code class="muted-code">function</code></td><td><code class="muted-code">—</code></td><td>簡易コールバック — .on(...) と同じです。</td></tr></tbody></table></div><h3 id="grp-events">イベント</h3><div class="table-wrap"><table class="dt"><thead><tr><th>イベント</th><th>Payload</th><th>説明</th></tr></thead><tbody><tr><td><code>ready</code></td><td><code class="muted-code">{ languages }</code></td><td>ビューアがマウントされ準備完了。</td></tr><tr><td><code>model-progress</code></td><td><code class="muted-code">{ percent, phase }</code></td><td>読み込みの進捗（ダウンロード → 解析 → 描画）。</td></tr><tr><td><code>model-loaded</code></td><td><code class="muted-code">{ modelId, fileName, elementCount, fromCache }</code></td><td>モデルの読み込みが完了。</td></tr><tr><td><code>validation-started</code></td><td><code class="muted-code">{ modelId }</code></td><td>モデルの検証が始まりました — 読み込み後（validate: true）または validate() から。</td></tr><tr><td><code>validation-completed</code></td><td><code class="muted-code">{ modelId, qualityScore, errors, warnings, info, total }</code></td><td>検証完了：Health Score と件数、および対象のモデル（統合シーンの集計では null）。</td></tr><tr><td><code>validation-failed</code></td><td><code class="muted-code">{ modelId, message }</code></td><td>検証を実行できなかった、または完了しなかった — 理由付き。</td></tr><tr><td><code>model-error</code></td><td><code class="muted-code">{ message, url?, name? }</code></td><td>読み込みに失敗。</td></tr><tr><td><code>element-selected</code></td><td><code class="muted-code">{ expressId, modelId, ifcType, name, globalId }</code></td><td>ユーザーが要素を選択しました — 自社データと照合できるよう GlobalId 付き。</td></tr><tr><td><code>pointcloud-picked</code></td><td><code class="muted-code">{ cloudId, position, sourcePosition, classification, intensity, distance }</code></td><td>スキャンから点を取得。シーンではなくファイル自身の座標です。</td></tr><tr><td><code>map-feature-picked</code></td><td><code class="muted-code">{ id, name?, label?, featureKind, heightM?, heightEstimated }</code></td><td>OpenStreetMap の周辺建物をクリック。文脈であってモデルではありません。</td></tr><tr><td><code>walk-changed</code></td><td><code class="muted-code">{ active, speed }</code></td><td>ウォークモードがオン／オフになった——訪問者またはホストによって。</td></tr><tr><td><code>measurements-changed</code></td><td><code class="muted-code">{ tool, units, items }</code></td><td>計測が追加・削除・名前変更された。リスト全体を含みます。</td></tr><tr><td><code>tour-started</code></td><td><code class="muted-code">{ title, total, template }</code></td><td>ツアーが始まった。</td></tr><tr><td><code>tour-step</code></td><td><code class="muted-code">{ index, total, caption }</code></td><td>ツアーが別の停留点へ移動した。</td></tr><tr><td><code>tour-ended</code></td><td><code class="muted-code">{ completed }</code></td><td>ツアーが停止した。最後の停留点に達していれば completed。</td></tr><tr><td><code>presentation-progress</code></td><td><code class="muted-code">{ stage, label?, progress }</code></td><td>ディレクターがプレゼンテーションを生成またはエクスポート中。</td></tr><tr><td><code>layer-feature-picked</code></td><td><code class="muted-code">{ layerId, layer, featureId, geometry, lonLat, properties }</code></td><td>データレイヤーのフィーチャーがクリックされた：レイヤー、プロパティ、マーカー用の地点。</td></tr><tr><td><code>alert</code></td><td><code class="muted-code">{ kind, from, id, name, rule, count, sample }</code></td><td>データレイヤーまたはツインのルールがアラートを開始・終了した。</td></tr></tbody></table></div><div class="callout" role="note"><p class="callout-t">静的メンバー</p><p>IfcViewer.LANGUAGES（{ code, label }[]、母語表記）と IfcViewer.SUPPORTED_LANGUAGES（コード）— ビューアの準備が整う前に言語ピッカーを作れます。</p></div><h3 id="grp-wc">Web component</h3><p>JavaScript は不要 — タグを任意のページやダッシュボードに置き、属性を設定するだけです。</p><p class="muted small"><b>属性:</b> <code class="chip">model</code><code class="chip">ui</code><code class="chip">lang</code><code class="chip">accent</code><code class="chip">validate</code><code class="chip">panel</code><code class="chip">base-url</code><code class="chip">toolbar</code><code class="chip">tools</code><code class="chip">auto-frame</code></p><p>イベントは ifcviewer:&lt;type&gt; という名前の DOM CustomEvent として再送出されます（detail = payload）。内部の IfcViewer は要素の .viewer にあり、getStats / getIssues / screenshot はそこへ委譲されます。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> el = document.querySelector(<span class="t-str">"ifc-viewer"</span>);
-el.addEventListener(<span class="t-str">"ifcviewer:validation-completed"</span>, (e) =&gt; {
-  updateScore(e.detail.qualityScore);
-});
-<span class="t-kw">const</span> stats = <span class="t-kw">await</span> el.getStats();</code></pre></figure></section>
-      <section id="recipes" class="sec"><p class="eyebrow">ガイド</p><h2><a class="anchor" href="#recipes" tabindex="-1" aria-hidden="true">#</a>レシピ</h2><p class="lede">実際にチームが作るものを、コピー＆ペーストできる形で。</p><div class="recipe"><p class="card-t">要素インスペクタ</p><p class="muted">3D 上でクリックし、IFC のプロパティセットを自前のパネルに読み込みます。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code>viewer.on(<span class="t-str">"element-selected"</span>, <span class="t-kw">async</span> (e) =&gt; {
-  <span class="t-kw">const</span> data = <span class="t-kw">await</span> viewer.getElement(e.expressId, e.modelId);
-  renderPanel(data.name, data.globalId, data.propertySets);
-});</code></pre></figure></div><div class="recipe"><p class="card-t">ヘルススコア ウィジェット</p><p class="muted">モデルの品質スコアと指摘件数をダッシュボードに表示します。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code>viewer.on(<span class="t-str">"validation-completed"</span>, (v) =&gt; {
-  setScore(v.qualityScore);                 <span class="t-com">// 0–100, or null</span>
-  setCounts(v.errors, v.warnings, v.info);
-});</code></pre></figure></div><div class="recipe"><p class="card-t">IDS 適合性チェック</p><p class="muted">buildingSMART の IDS に対して検証し、仕様ごとに合否を一覧表示します。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> ids = <span class="t-kw">await</span> fetch(<span class="t-str">"/specs/project.ids"</span>).then(r =&gt; r.text());
-<span class="t-kw">const</span> res = <span class="t-kw">await</span> viewer.checkIds(ids);     <span class="t-com">// runs in a worker</span>
-
-res.specs.forEach((spec) =&gt; {
-  row(spec.name, spec.status, spec.passedCount + <span class="t-str">"/"</span> + spec.applicableCount);
-  spec.failures.forEach((f) =&gt; onClick(() =&gt; viewer.select(f.expressId, f.modelId)));
-});</code></pre></figure></div><div class="recipe"><p class="card-t">EIR / BIM 検証</p><p class="muted">編集可能な EIR プロファイル（ISO 19650 スタイル）を実行します — .ids ファイルは不要。失敗には要素の GlobalId が付きます。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// An editable EIR profile — object, JSON, or the compact shorthand below.</span>
-<span class="t-kw">const</span> profile = {
-  name: <span class="t-str">"Door QA"</span>,
-  rules: [
-    { type: <span class="t-str">"requiredProperty"</span>, entity: <span class="t-str">"IfcDoor"</span>, property: <span class="t-str">"FireRating"</span>, severity: <span class="t-str">"error"</span> },
-    { type: <span class="t-str">"allowedValues"</span>, entity: <span class="t-str">"IfcDoor"</span>, property: <span class="t-str">"FireRating"</span>,
-      values: [<span class="t-str">"EI30"</span>, <span class="t-str">"EI60"</span>, <span class="t-str">"EI90"</span>], severity: <span class="t-str">"warning"</span> },
-  ],
-};
-<span class="t-kw">const</span> res = <span class="t-kw">await</span> viewer.checkEir(profile);   <span class="t-com">// same IdsResult as checkIds</span>
-res.specs.forEach((spec) =&gt; {
-  spec.failures.forEach((f) =&gt; row(spec.name, f.globalId, f.reasons.join(<span class="t-str">" · "</span>)));
-});</code></pre></figure></div><div class="recipe"><p class="card-t">ブログ記事向けのシーン</p><p class="muted">白背景、敷地に置かれたモデル、夏至の夕方の影——事前に宣言、クリック不要。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// Declared up front: the iframe boots with all of it, no clicks, no flash.</span>
-<span class="t-kw">const</span> viewer = <span class="t-kw">await</span> IfcViewer.create(<span class="t-str">"#viewer"</span>, {
-  model: <span class="t-str">"https://example.com/house.ifc"</span>,
-  ui: <span class="t-str">"client"</span>,
-  background: <span class="t-str">"white"</span>,
-  map: [<span class="t-str">"terrain"</span>, <span class="t-str">"buildings"</span>],   <span class="t-com">// your page declares tile consent</span>
-  solar: <span class="t-str">"06-21T19:30"</span>,            <span class="t-com">// summer solstice, site-local</span>
-});
-
-<span class="t-com">// …or change the story as the reader scrolls</span>
-<span class="t-kw">await</span> viewer.setSolar({ date: <span class="t-str">"12-21"</span>, time: <span class="t-str">"09:30"</span> });
-<span class="t-kw">const</span> { attributions } = <span class="t-kw">await</span> viewer.getSiteContext(); <span class="t-com">// show these</span></code></pre></figure></div><div class="recipe"><p class="card-t">平面図と計測</p><p class="muted">階名で平面を切断し、読者に計測してもらい、結果を SI 単位で読み取ります。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> { levels } = <span class="t-kw">await</span> viewer.getSections();
-<span class="t-kw">await</span> viewer.addSection({ level: levels[<span class="t-num">0</span>].name });   <span class="t-com">// floor plan, 1.2 m up</span>
-viewer.setView(<span class="t-str">"top"</span>);
-
-<span class="t-kw">await</span> viewer.setMeasureTool(<span class="t-str">"distance"</span>);
-viewer.on(<span class="t-str">"measurements-changed"</span>, ({ items }) =&gt; {
-  <span class="t-com">// value is SI — metres, m², degrees — whatever the viewer displays</span>
-  render(items.map((m) =&gt; m.kind + <span class="t-str">": "</span> + m.value?.toFixed(<span class="t-num">2</span>)));
-});</code></pre></figure></div><div class="recipe"><p class="card-t">記事の中のガイドツアー</p><p class="muted">getCamera() で停留点を一度定義し、本文の横でツアーを自動再生させます。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// 1. Once, while writing the post: frame each view and copy the camera.</span>
-console.log(JSON.stringify(<span class="t-kw">await</span> viewer.getCamera()));
-
-<span class="t-com">// 2. In the page: play the stops, self-running, next to your text.</span>
-<span class="t-kw">await</span> viewer.playTour({
-  title: <span class="t-str">"Casa Poblenou"</span>,
-  steps: [
-    { position: { x: <span class="t-num">52</span>, y: <span class="t-num">29</span>, z: <span class="t-num">24</span> }, target: { x: <span class="t-num">18</span>, y: <span class="t-num">7</span>, z: -<span class="t-num">11</span> }, caption: <span class="t-str">"The site"</span> },
-    { position: { x: <span class="t-num">18</span>, y: <span class="t-num">40</span>, z: <span class="t-num">11</span> }, target: { x: <span class="t-num">18</span>, y: <span class="t-num">0</span>, z: <span class="t-num">10</span> },
-      caption: <span class="t-str">"Structure"</span>, isolate: [<span class="t-str">"IfcColumn"</span>, <span class="t-str">"IfcSlab"</span>] },
-  ],
-}, { autoplay: <span class="t-num">6000</span> });
-viewer.on(<span class="t-str">"tour-step"</span>, ({ index, caption }) =&gt; highlightParagraph(index));</code></pre></figure></div><div class="recipe"><p class="card-t">ページからモデルの動画を</p><p class="muted">レシピでプレゼンテーションを生成し MP4 を受け取ります——画面録画もアップロードも不要。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code>viewer.on(<span class="t-str">"presentation-progress"</span>, ({ stage, progress }) =&gt; bar.value = progress ?? <span class="t-num">0</span>);
-<span class="t-kw">await</span> viewer.createPresentation(<span class="t-str">"linkedin-teaser"</span>, { title: <span class="t-str">"Casa Poblenou"</span>, targetSec: <span class="t-num">20</span> });
-
-<span class="t-kw">const</span> { bytes, mimeType } = <span class="t-kw">await</span> viewer.exportPresentation({ resolution: <span class="t-num">1080</span> });
-video.src = URL.createObjectURL(<span class="t-kw">new</span> Blob([bytes], { type: mimeType }));</code></pre></figure></div><div class="recipe"><p class="card-t">投稿用のカバー</p><p class="muted">タイトル入りのモデルの Pinterest ピンや LinkedIn カードを生成し、PNG を受け取ります。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">await</span> viewer.createCover({
-  recipe: <span class="t-str">"pinterest"</span>,
-  text: { title: <span class="t-str">"Casa Poblenou"</span>, location: <span class="t-str">"Barcelona"</span>, website: <span class="t-str">"https://example.com"</span> },
-});
-<span class="t-kw">const</span> { bytes, mimeType } = <span class="t-kw">await</span> viewer.exportCover({ type: <span class="t-str">"png"</span> });
-img.src = URL.createObjectURL(<span class="t-kw">new</span> Blob([bytes], { type: mimeType }));</code></pre></figure></div><div class="recipe"><p class="card-t">記事の中のモデル</p><p class="muted">ui: 'article' はキャンバスだけ。モデルが画面いっぱいに収まり、ホイールでは読者がそのまま読み進められます。角度は frame() で。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#figure"</span>, {
-  ui: <span class="t-str">"article"</span>,            <span class="t-com">// canvas only, tight iso framing, wheel scrolls the page</span>
-  model: <span class="t-str">"https://example.com/pavilion.ifc"</span>,
-  lazy: <span class="t-const">true</span>,               <span class="t-com">// nothing loads until the reader asks</span>
-  poster: <span class="t-str">"/img/pavilion.jpg"</span>,
-  posterTitle: <span class="t-str">"The pavilion, live"</span>,
-  aspectRatio: <span class="t-str">"16/10"</span>,     <span class="t-com">// no layout shift from poster to viewer</span>
-  background: <span class="t-str">"auto"</span>,       <span class="t-com">// paper on a light page, studio on a dark one</span>
-  turntable: <span class="t-const">true</span>,          <span class="t-com">// a slow turn until the reader takes over</span>
-  fullscreenButton: <span class="t-const">true</span>,
-  validate: <span class="t-const">false</span>,
-});</code></pre></figure></div><div class="recipe"><p class="card-t">本文とともに進むストーリー</p><p class="muted">ビューアを固定し、各段落でショットを決めます：壁だけを表示、回り込み、夕方の太陽。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// &lt;div id="figure" style="position:sticky;top:1rem"&gt;&lt;/div&gt;</span>
-<span class="t-com">// &lt;p id="s1"&gt;…&lt;/p&gt; &lt;p id="s2"&gt;…&lt;/p&gt; &lt;p id="s3"&gt;…&lt;/p&gt;</span>
-<span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#figure"</span>, { ui: <span class="t-str">"article"</span>, aspectRatio: <span class="t-str">"16/10"</span>, model: url });
-viewer.bindSteps([
-  { el: <span class="t-str">"#s1"</span>, frame: { view: <span class="t-str">"iso"</span> } },
-  { el: <span class="t-str">"#s2"</span>, isolate: <span class="t-str">"IfcWall"</span>, frame: { azimuth: <span class="t-num">225</span>, elevation: <span class="t-num">20</span> } },
-  { el: <span class="t-str">"#s3"</span>, isolate: <span class="t-const">null</span>, solar: { active: <span class="t-const">true</span>, date: <span class="t-str">"06-21"</span>, time: <span class="t-str">"19:30"</span> } },
-]);</code></pre></figure></div><div class="recipe"><p class="card-t">ページに組み込むライブ都市ツイン</p><p class="muted">公開済みのシーンを開き、アラートやクリックに反応し、自分のライブソースを横に追加して、結果へのリンクを共有します。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#twin"</span>, {
-  ui: <span class="t-str">"client"</span>,
-  scene: <span class="t-str">"https://www.ifcvieweronline.eu/scenes/barcelona-placa-catalunya.scene.json"</span>,
-});
-viewer.on(<span class="t-str">"alert"</span>, (a) =&gt; { <span class="t-kw">if</span> (a.kind === <span class="t-str">"start"</span>) notify(a.name + <span class="t-str">": "</span> + a.rule) });
-viewer.on(<span class="t-str">"layer-feature-picked"</span>, (f) =&gt; showCard(f.layer, f.properties));
-
-<span class="t-com">// Your own live source next to the scene's (GeoJSON with CORS, every 60 s)</span>
-<span class="t-kw">await</span> viewer.addLayer({ url: <span class="t-str">"https://example.org/sensors.geojson"</span>, live: <span class="t-num">60</span> });
-<span class="t-kw">const</span> { link, sources } = <span class="t-kw">await</span> viewer.exportScene({ title: <span class="t-str">"Our twin"</span> });</code></pre></figure></div><div class="recipe"><p class="card-t">アプリ内の製品シート</p><p class="muted">バージョンを固定し、ファイルを渡し、メーカーがタイプに記載した内容（熱貫流率、耐風圧等級、メーカー）を表示します。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js"</span>;
-
-<span class="t-kw">const</span> viewer = <span class="t-kw">await</span> IfcViewer.create(<span class="t-str">"#product-3d"</span>, {
-  ui: <span class="t-str">"embed"</span>,               <span class="t-com">// 3D + properties, Validate and Measure only</span>
-  panels: [<span class="t-str">"properties"</span>],
-  lang: <span class="t-str">"es"</span>,
-});
-<span class="t-kw">const</span> bytes = <span class="t-kw">await</span> fetch(product.ifcUrl).then(r =&gt; r.arrayBuffer());
-<span class="t-kw">await</span> viewer.add(<span class="t-str">"V-70-PR.ifc"</span>, bytes);                      <span class="t-com">// framed for you</span>
-
-<span class="t-com">// The product, by class (or by its GlobalId) — no expressIDs to know</span>
-<span class="t-kw">const</span> [win] = <span class="t-kw">await</span> viewer.findElements({ ifcClass: <span class="t-str">"IfcWindow"</span> });
-
-<span class="t-com">// What the manufacturer put in the type (IfcWindowType → HasPropertySets)</span>
-<span class="t-kw">const</span> el = <span class="t-kw">await</span> viewer.getElement(win.globalId);
-<span class="t-kw">const</span> pset = (name) =&gt; el.effectivePropertySets.find(s =&gt; s.name === name);
-<span class="t-kw">const</span> uw = pset(<span class="t-str">"Pset_WindowCommon"</span>)?.properties.find(p =&gt; p.name === <span class="t-str">"ThermalTransmittance"</span>);
-console.log(el.typeName, el.globalId, uw?.value, uw?.unit);   <span class="t-com">// "Ventana V-70 practicable" … 1.2 "W/(m²·K)"</span>
-
-<span class="t-kw">const</span> { qualityScore } = <span class="t-kw">await</span> viewer.validate();             <span class="t-com">// Health Score, on demand</span>
-
-<span class="t-com">// Declared performance per EN 14351-1: wind, water, acoustics, Uw, g / τv, DoP</span>
-<span class="t-kw">const</span> en = <span class="t-kw">await</span> viewer.checkEir(<span class="t-str">"builtin-en14351-1"</span>);
-<span class="t-kw">const</span> missing = en.specs.filter(s =&gt; s.status === <span class="t-str">"fail"</span>).map(s =&gt; s.name);</code></pre></figure></div><div class="recipe"><p class="card-t">自社ブランドに合わせる</p><p class="muted">アクセントカラー 1 色でビューアを自社プロダクトに揃えます。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-kw">new</span> IfcViewer(<span class="t-str">"#viewer"</span>, { accent: <span class="t-str">"#3fa866"</span> });
-
-<span class="t-com">// …or on the web component:</span>
-<span class="t-com">// &lt;ifc-viewer accent="#3fa866" model="…"&gt;&lt;/ifc-viewer&gt;</span></code></pre></figure></div><div class="recipe"><p class="card-t">言語ピッカー</p><p class="muted">ビューアに同梱された言語からセレクタを組み立てます。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">JavaScript</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-com">// build a &lt;select&gt; from the bundled languages</span>
-IfcViewer.LANGUAGES.forEach(({ code, label }) =&gt; addOption(code, label));
-
-<span class="t-com">// switch at runtime</span>
-viewer.setLanguage(<span class="t-str">"ja"</span>);</code></pre></figure></div></section>
-      <section id="validation" class="sec"><p class="eyebrow">Health Score</p><h2><a class="anchor" href="#validation" tabindex="-1" aria-hidden="true">#</a>検証のライフサイクル</h2><p class="lede">validate: true は各モデルの読み込み後に検証し、validate() は必要なときに実行して結果で解決します。getValidation() が各時点で返すもの：</p><div class="table-wrap"><table class="dt"><thead><tr><th>タイミング</th><th>getValidation() の戻り値</th></tr></thead><tbody><tr><td>検証前</td><td>null — getValidationStatus() は idle。</td></tr><tr><td>最初の実行中</td><td>null — getValidationStatus() は進捗付きの running。validation-started は発火済み。</td></tr><tr><td>実行後</td><td>{ qualityScore, errors, warnings, info, total, status: 'done', modelId }。複数モデルでは集計（modelId: null）。</td></tr><tr><td>新しい実行の最中</td><td>前回の数値、status: 'running'。</td></tr><tr><td>失敗後</td><td>前回の数値に status: 'error' と error — 前回がなければ null。validation-failed が発火し、validate() は拒否済み。</td></tr></tbody></table></div></section>
-      <section id="versions" class="sec"><p class="eyebrow">バージョン</p><h2><a class="anchor" href="#versions" tabindex="-1" aria-hidden="true">#</a>バージョンを固定する</h2><p class="lede">1.18.0 以降、各リリースは決して変わらないパスにも公開されます。本番では固定してください。可変パスは常に最新リリースを指します。</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">HTML</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span>&gt;
-  <span class="t-kw">import</span> { IfcViewer } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js"</span>;
-<span class="t-tag">&lt;/script</span>&gt;</code></pre></figure><div class="table-wrap"><table class="dt"><thead><tr><th>パス</th><th>キャッシュ</th><th>用途</th></tr></thead><tbody><tr><td><code>/sdk/ifc-viewer.es.js</code></td><td>読み込みごとに再検証</td><td>試用 — 常に最新。</td></tr><tr><td><code>/sdk/1.22.0/ifc-viewer.es.js</code></td><td>不変、1 年間キャッシュ</td><td>本番 — テストしたコードがそのまま動きます。</td></tr></tbody></table></div><div class="callout" role="note"><p class="callout-t">固定した SDK はどのビューアを開く？</p><p>iframe は同一オリジンのライブなビューアで、凍結されたコピーではありません。固定した SDK は自身の API と挙動を保ち、中のビューアは改善を続けます。ビューアは公開済みのどの SDK が送るコマンドにも応答し（ビルドで検査）、古い固定版も動き続けます。</p></div><p class="card-t">内容も固定する</p><p class="muted">SDK の隣にある versions.json に各バージョンの Subresource Integrity ハッシュがあります：</p><figure class="code"><figcaption class="code-bar"><span class="code-lang">HTML</span><button class="copy" type="button" data-copy data-copied="Copied!" aria-label="Copy">Copy</button></figcaption><pre><code><span class="t-tag">&lt;script</span> <span class="t-attr">type</span>=<span class="t-str">"module"</span> <span class="t-attr">src</span>=<span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js"</span>
-        <span class="t-attr">integrity</span>=<span class="t-str">"sha384-oB1KRhFFgEZf5io7mIIYl3+H8Ymk0ZZhkteADqc6gKhrQT4eeE+Q0b+mC4wJMM4t"</span> <span class="t-attr">crossorigin</span>=<span class="t-str">"anonymous"</span>&gt;<span class="t-tag">&lt;/script</span>&gt;</code></pre></figure><h3 id="changelog">変更履歴</h3><p>1.20.0 — grid: false で地面グリッドを非表示、finish: 'daylight' | 'clay' で見た目を変更。同じ名前を URL パラメーターと &lt;ifc-viewer&gt; 属性でも使えます。</p><p>1.19.0 — ディープリンクをオプションに：rule、flood、analysis、site、explore、drawings、地下ビュー用の map: ['xray' | 'cut']。同じ名前を &lt;ifc-viewer&gt; の属性としても使えます。</p><p>1.18.0 — ホストアプリ内のカタログオブジェクト。getElement() が GlobalId とタイプのデータ（typeName、単位付き typeProperties、effectivePropertySets。IFC4 のタイプと IFC2x3 のスタイル）を返します。validate()、getValidationStatus()、validation-started / validation-failed を追加し、validate: true は読み込みごとに確実に検証します。読み込み後の自動フレーミング、小さな物体にも余白をとる fit() と frame()、frame(elementId)、setView() が再びカメラを動かします。ui: 'embed' と toolbar・tools。固定ビルドは /sdk/1.18.0/。findElements()、getElement() / select() / element-selected での GlobalId、窓とドアの枠・パネルのプロパティセット、タイプの材料を追加。ui: 'embed' ではプロパティパネルが選択したオブジェクトを隠しません。 checkEir('builtin-en14351-1') は EN 14351-1 に基づく窓と外部ドアの宣言性能（耐風圧、水密性、遮音、熱貫流率、g と τv、製造者と製品型式コード）を標準 IFC プロパティセットでチェックします。EIR ルールに where（特定のプロパティ値を持つ要素のみ）と optional が加わりました。</p></section>
-      <section id="faq" class="sec"><p class="eyebrow">ヘルプ</p><h2><a class="anchor" href="#faq" tabindex="-1" aria-hidden="true">#</a>トラブルシューティング</h2><p class="lede">つまずきやすいのは、ほんの数点です。</p><details class="faq"><summary>何も描画されません</summary><div class="faq-body"><p>順に確認してください：ビューアが ready に到達したか、モデルが読み込まれたか（model-error ではなく model-loaded か）、コンテナの高さがゼロでないか、バイト列が正しい IFC か。原因は model-error のメッセージに示されます。</p></div></details><details class="faq"><summary>モデルの読み込みで CORS エラーになります</summary><div class="faq-body"><p>CORS が関係するのは addFromUrl(url) だけです。バイト列を自分で扱えるなら、自分で取得して add(name, bytes) を呼んでください — データを直接渡すので CORS は関係しません。</p></div></details><details class="faq"><summary>iframe が真っ白、または読み込まれません</summary><div class="faq-body"><p>アプリが埋め込み可能である必要があります — ホスト側に X-Frame-Options: DENY や厳しい frame-ancestors の CSP があってはいけません。当方のホスティング版は埋め込みを許可しています。</p></div></details><details class="faq"><summary>add() のあと ArrayBuffer が空になります</summary><div class="faq-body"><p>add() はゼロコピーで受け渡すためにバッファを転送し、その結果あなたのコード側では detached になります。あとでもバイト列が必要ならコピー（bytes.slice(0)）を渡してください。</p></div></details><details class="faq"><summary>読み込みやクエリがタイムアウトします</summary><div class="faq-body"><p>add()/addFromUrl() は loadTimeout 後に reject します（既定 120 秒。0 で無効）。クエリは 30 秒、checkIds は 120 秒です。低速な端末で大きなモデルを扱う場合は loadTimeout を大きくしてください。</p></div></details><details class="faq"><summary>対応ブラウザは？</summary><div class="faq-body"><p>WebAssembly と ES モジュールに対応した最新のブラウザであれば動作します — Chrome、Edge、Firefox、Safari。Internet Explorer は対象外です。</p></div></details><details class="faq"><summary>ローカルの開発サーバーで 404 になります</summary><div class="faq-body"><p>SPA の開発サーバーが HTML フォールバックで /sdk/ を横取りすることがあります。実際のビルドや静的ホスティングで試すか、/sdk/ifc-viewer.es.js モジュールを直接 import してください。</p></div></details></section>
-    </main>
-  </div>
-  <footer class="footer"><div class="shell footer-in"><p class="foot-tag">IFC ビューアをどこにでも埋め込めます。ブラウザで解析し、アップロードはしません。</p><p class="muted small">モデルは訪問者のブラウザで取得され、WebAssembly によりクライアント側で解析されます — 当社サーバーには何もアップロードされません。</p><p class="foot-links"><a href="../../">ビューアを開く</a><span>·</span><a href="mailto:joelbenitezdonari@gmail.com">お問い合わせ</a><span>·</span><span class="muted">安定した API · v1.22.0</span></p></div></footer>
-
-  <script>(function(){function mountSiteHeader(root, opts) {
+<span class="t-tag">&lt;/template</span>&gt;</code></pre></figure></div>
+<h3>ホスティング版とセルフホスト</h3><p>各スニペットは当方の CDN から読み込みます。どのオリジンからでも動作します。セルフホストする場合は ifc-viewer.es.js を自社ドメインから配信してください — SDK はスクリプトからの相対位置でアプリの URL を自動的に解決します。アプリを別の場所に置いている場合は baseUrl オプションを指定してください。</p>
+<h2 id="demo"><a href="#demo">ライブデモ</a></h2><p>ボタンを押すまで何も読み込みません。押した後は、各呼び出しがビューアで実行され、実際の応答が表示されます。</p>
+<div class="demo"><ol><li><button type="button" data-call="add" disabled>viewer.add(<span class="t-str">"house.ifc"</span>, bytes)</button></li><li><button type="button" data-call="getStats" disabled>viewer.getStats()</button></li><li><button type="button" data-call="findElements" disabled>viewer.findElements({ ifcClass: <span class="t-str">"IfcDoor"</span>, limit: <span class="t-num">3</span> })</button></li><li><button type="button" data-call="isolate" disabled>viewer.isolate(<span class="t-str">"IfcWallStandardCase"</span>)</button></li><li><button type="button" data-call="showAll" disabled>viewer.showAll()</button></li><li><button type="button" data-call="addSection" disabled>viewer.addSection({ axis: <span class="t-str">"y"</span>, offset: <span class="t-num">4</span> })</button></li><li><button type="button" data-call="frame" disabled>viewer.frame({ view: <span class="t-str">"top"</span> })</button></li><li><button type="button" data-call="validate" disabled>viewer.validate()</button></li></ol>
+<div class="stage"><div id="demo-view"></div><div class="poster"><img src="/sdk/demo.webp" alt="" loading="lazy" decoding="async" width="1200" height="750"><button type="button" class="go" id="demo-run">デモを開始</button></div></div>
+<figure hidden><figcaption>応答</figcaption><pre id="demo-out" role="status" tabindex="0"></pre></figure></div>
+<h2 id="how"><a href="#how">仕組み</a></h2><p>ページ側にはごく小さなラッパー、分離された iframe には完全なビューア、その間をあなたのバイト列が渡り — データはもともとある場所で解析されます。</p>
+<div class="how"><div><b>あなたのアプリ</b><span>SDK · 26 KB</span></div><i>IFC バイト列 · postMessage</i><div><b>分離された  iframe</b><span>three.js · web-ifc · WASM</span></div></div>
+<h2 id="security"><a href="#security">ブラウザの外に出るもの</a></h2><p>セキュリティ担当者が確認したい点です。どの行もあなたが決められます。</p>
+<div class="tw"><table class="stack"><thead><tr><th scope="col">対象</th><th scope="col">送信先</th></tr></thead><tbody><tr><td><code>add()</code> や <code>addFiles()</code> で渡したファイル</td><td>どこにも送られません。訪問者の端末で読み込まれ、描画されます。</td></tr><tr><td>URL で指定したモデル</td><td>訪問者のブラウザが、当社ではなくあなたのサーバーに要求します。</td></tr><tr><td>地図・建物・データレイヤー</td><td>有効にするまでオフです。有効にすると、公開地図サーバーに訪問者の IP と表示範囲が伝わります。</td></tr><tr><td>利用イベントと Health Score</td><td>当社へ匿名で送られ、ファイル名や内容は含みません。<code>analytics: false</code>、またはブラウザの GPC / DNT で停止します。</td></tr><tr><td><code>cloud.upload()</code> で保存したモデル</td><td>ログインした顧客のワークスペースへ。本人が許可した後に限ります。</td></tr></tbody></table></div>
+<h3>Content Security Policy</h3><p>サイトで CSP を送っている場合、ビューアに必要なのはこの 2 つの許可元です。あなたのページにはあなたのポリシーが引き続き適用され、ビューアは別オリジンで動くため、ページを読み取れません。</p><figure class="code"><figcaption><span>HTTP</span><button type="button" data-copy="コピーしました！">コピー</button></figcaption><pre tabindex="0"><code>Content-Security-Policy:
+  script-src https://www.ifcvieweronline.eu;
+  frame-src https://www.ifcvieweronline.eu;</code></pre></figure>
+<h3>セキュリティの問題を見つけたら</h3><p>件名に SECURITY と書いて <a href="mailto:privacy@ifcvieweronline.eu?subject=SECURITY">privacy@ifcvieweronline.eu</a> へ、または <a href="https://github.com/j03rul4nd/ifc-viewer-online/security/advisories/new">GitHub</a> で非公開で報告してください。数日以内に返信し、発見者のお名前を掲載します。</p>
+<h2 id="build"><a href="#build">レシピ</a></h2><p>実際にチームが作るものを、コピー＆ペーストできる形で。</p>
+<ul class="links"><li><a href="/sdk/ja/accounts/">顧客とそのモデル</a></li><li><a href="/sdk/ja/guides/#files">さまざまなデータを読み込む</a></li><li><a href="/sdk/ja/guides/#rec1">要素インスペクタ</a></li><li><a href="/sdk/ja/guides/#rec2">ヘルススコア ウィジェット</a></li><li><a href="/sdk/ja/guides/#rec3">IDS 適合性チェック</a></li><li><a href="/sdk/ja/guides/#rec6">EIR / BIM 検証</a></li><li><a href="/sdk/ja/guides/#rec15">アプリ内の製品シート</a></li><li><a href="/sdk/ja/guides/#rec8">平面図と計測</a></li><li><a href="/sdk/ja/guides/#rec7">ブログ記事向けのシーン</a></li><li><a href="/sdk/ja/guides/#rec12">記事の中のモデル</a></li><li><a href="/sdk/ja/guides/#rec13">本文とともに進むストーリー</a></li><li><a href="/sdk/ja/guides/#rec9">記事の中のガイドツアー</a></li></ul>
+<p class="nextp"><span>次へ</span><a href="/sdk/ja/accounts/">顧客とそのモデル</a></p></main></div>
+<footer class="sf" data-site-footer lang="ja">
+    <div class="sf-in">
+      <section class="sf-draw" aria-labelledby="sf-t">
+        <div class="sf-say"><h2 id="sf-t">高さ 7 m の住宅から 632 m のタワーまで</h2><p>ここで開ける IFC モデルを同じ縮尺で並べました。輪郭はすべて、各ファイルの形状データから描いています。</p></div>
+        <ul class="sf-sky">
+        <li class="sf-m sf-duplex"><a href="/ja/?model=/Ifc2x3_Duplex_Architecture.ifc" rel="nofollow" title="Duplexをビューアで開く（IFC、2 MB）">
+          <span class="sf-e" style="--w:17.9;--h:6.6"><i style="--src:url(/brand/elevations/duplex.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Duplex</span> <span class="sf-h">6.6 m</span></span>
+        </a></li>
+        <li class="sf-m sf-torre-poblenou"><a href="/ja/?model=/models/torre-poblenou/BCN-IVO-ZZ-XX-M3-Z-0002.ifc" rel="nofollow" title="Torre Poblenouをビューアで開く（IFC、3 MB）">
+          <span class="sf-e" style="--w:51;--h:82"><i style="--src:url(/brand/elevations/torre-poblenou.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Torre Poblenou</span> <span class="sf-h">82 m</span></span>
+        </a></li>
+        <li class="sf-m sf-hotel-vela"><a href="/ja/?model=/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-S-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-M-0002.ifc" rel="nofollow" title="Hotel Velaをビューアで開く（IFC、7 MB）">
+          <span class="sf-e" style="--w:127.4;--h:98.8"><i style="--src:url(/brand/elevations/hotel-vela.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Hotel Vela</span> <span class="sf-h">98.8 m</span></span>
+        </a></li>
+        <li class="sf-m sf-oriental-pearl"><a href="/ja/?model=/models/oriental-pearl/SHA-IVO-ORIENTAL-PEARL-A-0001.ifc" rel="nofollow" title="東方明珠塔をビューアで開く（IFC、22 MB）">
+          <span class="sf-e" style="--w:60.1;--h:468"><i style="--src:url(/brand/elevations/oriental-pearl.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">東方明珠塔</span> <span class="sf-h">468 m</span></span>
+        </a></li>
+        <li class="sf-m sf-swfc"><a href="/ja/?model=/models/swfc/SHA-IVO-SWFC-A-0001.ifc" rel="nofollow" title="SWFCをビューアで開く（IFC、13 MB）">
+          <span class="sf-e" style="--w:82.1;--h:492"><i style="--src:url(/brand/elevations/swfc.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">SWFC</span> <span class="sf-h">492 m</span></span>
+        </a></li>
+        <li class="sf-m sf-shanghai-tower"><a href="/ja/?model=/models/shanghai-tower/SHA-IVO-SHANGHAI-TOWER-A-0001.ifc" rel="nofollow" title="上海タワーをビューアで開く（IFC、94 MB）">
+          <span class="sf-e" style="--w:99.1;--h:632.2"><i style="--src:url(/brand/elevations/shanghai-tower.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">上海タワー</span> <span class="sf-h">632 m</span></span>
+        </a></li>
+        </ul>
+      </section>
+      <nav class="sf-cols" aria-label="サイト">
+        <div><p class="sf-g">製品</p><ul><li><a href="/ja/">ビューア</a></li><li><a href="/ja/ifc-validator-online/">IFC バリデーター</a></li><li><a href="/ja/ifc-editor-online/">IFC エディター</a></li><li><a href="/ja/ifc-classification-checker/">IFC 分類チェック</a></li><li><a href="/ja/ifc-health-check/">IFC モデルのヘルスチェック</a></li><li><a href="/ja/integrations/">連携</a></li><li><a href="/sdk/ja/">開発者向け SDK</a></li><li><a href="/ja/pricing/">料金</a></li></ul></div>
+        <div><p class="sf-g">ソリューション</p><ul><li><a href="/ja/for-contractors/">建設会社</a></li><li><a href="/ja/for-engineering/">設計・エンジニアリング</a></li><li><a href="/ja/ifc-delivery-control/">納品管理</a></li><li><a href="/ja/lightweight-cde-bim-studio/">軽量 CDE</a></li><li><a href="/ja/solibri-alternative/">Solibri の代替</a></li></ul></div>
+        <div><p class="sf-g">リソース</p><ul><li><a href="/ja/fix/">修正ガイド</a></li><li><a href="/ja/blog/">ブログ</a></li><li><a href="/ja/ifc-viewer-examples/">事例</a></li><li><a href="/ja/videos/">動画</a></li><li><a href="/ja/help/">ヘルプ</a></li></ul></div>
+        <div><p class="sf-g">プロジェクト</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">GitHub のソースコード</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">プライバシー</a></li><li><a href="/terms/">利用規約</a></li></ul></div>
+      </nav>
+      <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">言語</p><ul><li><a href="/sdk/" hreflang="en" lang="en">English</a></li><li><a href="/sdk/es/" hreflang="es" lang="es">Español</a></li><li><a href="/sdk/de/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/sdk/fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="/sdk/pt/" hreflang="pt" lang="pt">Português</a></li><li><a href="/sdk/it/" hreflang="it" lang="it">Italiano</a></li><li><a href="/sdk/ca/" hreflang="ca" lang="ca">Català</a></li><li><a href="/sdk/zh/" hreflang="zh" lang="zh">中文</a></li><li><span lang="ja" aria-current="true">日本語</span></li><li><a href="/sdk/th/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
+      <p class="sf-end"><span>無料ビューアはファイルをブラウザ内で読み込み、アップロードしません。</span> <span>© 2026 IFC Viewer Online · 制作 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+    </div>
+  </footer>
+<script>(function(){function mountSiteHeader(root, opts) {
 opts = opts || {}
 var doc = root.ownerDocument, win = doc.defaultView
 var all = Array.prototype.slice.call(root.querySelectorAll('details'))
@@ -648,112 +537,140 @@ if (hit) win.location.href = hit.href
 return function () { win.clearTimeout(timer); lock(false); offs.forEach(function (f) { f() }) }
 }
 document.querySelectorAll('.sn').forEach(function(h){mountSiteHeader(h)})})()</script>
-  <script>
-(function () {
-  var d = document, root = d.documentElement;
-  d.addEventListener('click', function (ev) {
-    var b = ev.target.closest ? ev.target.closest('[data-copy]') : null;
-    if (!b) return;
-    var fig = b.closest('.code'); if (!fig) return;
-    var c = fig.querySelector('code'); if (!c) return;
-    var txt = c.textContent, orig = b.textContent;
-    var done = function () {
-      b.textContent = b.getAttribute('data-copied') || 'Copied';
-      b.classList.add('ok');
-      setTimeout(function () { b.textContent = orig; b.classList.remove('ok'); }, 1500);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
-    else { try { var ta = d.createElement('textarea'); ta.value = txt; d.body.appendChild(ta); ta.select(); d.execCommand('copy'); d.body.removeChild(ta); done(); } catch (e) {} }
-  });
+<script>(function () {
+  var d = document, $ = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)) }
 
-  // close the language menu on outside click
-  d.addEventListener('click', function (ev) {
-    d.querySelectorAll('details.lang[open]').forEach(function (el) {
-      if (!el.contains(ev.target)) el.removeAttribute('open');
-    });
-  });
+  // Links to the old single page (/sdk/#m-addfromurl, #recipes…) land where that part lives now.
+  var h = location.hash.slice(1), base = d.body.dataset.base
+  if (d.body.dataset.page === 'start' && h && !d.getElementById(h)) {
+    var to = /^(m-|grp-|t-|api$)/.test(h) ? 'reference/' : /^(versions|changelog)$/.test(h) ? 'versions/' : /^(concepts|recipes|validation|faq)$/.test(h) ? 'guides/' : ''
+    if (to) { location.replace(base + to + (h === 'api' ? '' : '#' + h)); return }
+  }
 
-  Array.prototype.forEach.call(d.querySelectorAll('[role=tablist]'), function (tl) {
-    var tabs = Array.prototype.slice.call(tl.querySelectorAll('[role=tab]'));
-    var wrap = tl.closest('.tabs');
-    var persist = wrap ? wrap.getAttribute('data-persist') : null;
-    function activate(i, focus) {
+  // Copy
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]'); if (!b) return
+    navigator.clipboard.writeText(b.closest('figure').querySelector('code').textContent).then(function () {
+      var was = b.textContent; b.textContent = b.dataset.copy; b.classList.add('ok')
+      setTimeout(function () { b.textContent = was; b.classList.remove('ok') }, 1500)
+    })
+  })
+
+  // A link to a type opens the box it is in.
+  function reveal() {
+    var t = location.hash && d.getElementById(decodeURIComponent(location.hash.slice(1))), box = t && t.closest('details')
+    if (box && !box.open) { box.open = true; t.scrollIntoView() }
+  }
+  addEventListener('hashchange', reveal); reveal()
+
+  // Tabs
+  $('[role=tablist]').forEach(function (list) {
+    var tabs = $('[role=tab]', list)
+    function show(i, focus) {
       tabs.forEach(function (t, j) {
-        var sel = j === i;
-        t.setAttribute('aria-selected', sel ? 'true' : 'false');
-        t.tabIndex = sel ? 0 : -1;
-        var p = d.getElementById(t.getAttribute('aria-controls'));
-        if (p) { if (sel) p.removeAttribute('hidden'); else p.setAttribute('hidden', ''); }
-        if (sel && focus) t.focus();
-      });
-      if (persist) { try { localStorage.setItem('ifcsdk-tab-' + persist, String(i)); } catch (e) {} }
+        t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1
+        d.getElementById(t.getAttribute('aria-controls')).hidden = i !== j
+      })
+      if (focus) tabs[i].focus()
     }
     tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { activate(i); });
-      t.addEventListener('keydown', function (e) {
-        var n;
-        if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
-        else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
-        else if (e.key === 'Home') n = 0;
-        else if (e.key === 'End') n = tabs.length - 1;
-        else return;
-        e.preventDefault(); activate(n, true);
-      });
-    });
-    if (persist) { try { var s = localStorage.getItem('ifcsdk-tab-' + persist); if (s != null) { var idx = parseInt(s, 10); if (idx >= 0 && idx < tabs.length) activate(idx); } } catch (e) {} }
-  });
+      t.onclick = function () { show(i); try { localStorage.setItem('ifcsdk-tab-fw', i) } catch (e) {} }
+      t.onkeydown = function (e) {
+        var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
+        if (n != null) { e.preventDefault(); show((n + tabs.length) % tabs.length, true) }
+      }
+    })
+    try { var s = Number(localStorage.getItem('ifcsdk-tab-fw')); if (s && tabs[s]) show(s) } catch (e) {}
+  })
 
-  var spies = d.querySelectorAll('[data-spy]');
-  if (spies.length && 'IntersectionObserver' in window) {
-    var map = {};
-    Array.prototype.forEach.call(spies, function (a) { map[a.getAttribute('data-spy')] = a; });
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        Array.prototype.forEach.call(spies, function (a) { a.removeAttribute('aria-current'); a.classList.remove('on'); });
-        var a = map[en.target.id];
-        if (a) { a.setAttribute('aria-current', 'true'); a.classList.add('on'); }
-      });
-    }, { rootMargin: '-42% 0px -50% 0px' });
-    Array.prototype.forEach.call(d.querySelectorAll('main section[id]'), function (s) { obs.observe(s); });
+  // Where the reader is, in the side list
+  var links = {}
+  $('.side a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a })
+  var marks = Object.keys(links).map(function (id) { return d.getElementById(id) }).filter(Boolean)
+  if (marks.length && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return
+        for (var k in links) links[k].removeAttribute('aria-current')
+        var a = links[e.target.id], side = d.querySelector('.side details')
+        a.setAttribute('aria-current', 'true')
+        if (side.scrollHeight > side.clientHeight) { var r = a.getBoundingClientRect(), s = side.getBoundingClientRect(); if (r.top < s.top || r.bottom > s.bottom) side.scrollTop += r.top - s.top - s.height / 2 }
+      })
+    }, { rootMargin: '-15% 0px -75% 0px' })
+    marks.forEach(function (m) { io.observe(m) })
   }
-})();
+  // On a phone the list is closed, and closes again once a part is chosen.
+  var menu = d.querySelector('.side details')
+  if (menu) {
+    var wide = matchMedia('(min-width:1000px)'), fit = function () { menu.open = wide.matches }
+    fit(); wide.addEventListener('change', fit)
+    menu.addEventListener('click', function (e) { if (!wide.matches && e.target.closest('a')) menu.open = false })
+  }
+
+  // Search: the index loads when the field is first used.
+  var q = d.getElementById('q'), out = d.getElementById('q-list'), index = null, at = -1
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
+  function load() { return index = index || fetch(q.dataset.index).then(function (r) { return r.json() }).catch(function () { index = null; return [] }) }
+  function close() { out.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); at = -1 }
+  function find() {
+    var s = q.value.trim().toLowerCase(); if (!s) { close(); return }
+    load().then(function (all) {
+      if (q.value.trim().toLowerCase() !== s) return
+      var hits = all.map(function (x) {
+        var n = x[0].toLowerCase(), i = n.indexOf(s)
+        return [i === 0 ? 0 : i > 0 ? 1 : x[3].toLowerCase().indexOf(s) >= 0 ? 2 : 9, x]
+      }).filter(function (x) { return x[0] < 9 }).sort(function (a, b) { return a[0] - b[0] || a[1][0].length - b[1][0].length }).slice(0, 12)
+      out.innerHTML = hits.length ? hits.map(function (x, i) { x = x[1]; return '<li role="option" id="q-' + i + '" aria-selected="false"><a tabindex="-1" href="' + base + x[2] + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small><span>' + esc(x[3]) + '</span></a></li>' }).join('') : '<li class="none">' + esc(q.dataset.none) + '</li>'
+      out.hidden = false; q.setAttribute('aria-expanded', 'true'); at = -1
+    })
+  }
+  q.onfocus = load; q.oninput = find
+  q.onkeydown = function (e) {
+    var o = $('[role=option]', out)
+    if (e.key === 'Escape') { close(); return }
+    if (e.key === 'Enter') { var a = o[Math.max(at, 0)]; if (a && !out.hidden) { e.preventDefault(); a.firstChild.click() } return }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' || !o.length) return
+    e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length
+    o.forEach(function (x, i) { x.setAttribute('aria-selected', String(i === at)) }); o[at].scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', o[at].id)
+  }
+  out.addEventListener('click', function (e) { if (e.target.closest('a')) { close(); q.blur() } })
+  d.addEventListener('click', function (e) { if (!e.target.closest('.find')) close() })
+  d.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); q.focus() }
+  })
+
+  // Demo: nothing of the viewer loads before the button.
+  var demo = d.getElementById('demo-run'); if (!demo) return
+  var say = d.getElementById('demo-out'), calls = $('[data-call]'), viewer, busy = false
+  function print(v) {
+    var s = v === undefined ? 'undefined' : JSON.stringify(v, function (k, x) { return Array.isArray(x) && x.length > 3 ? x.slice(0, 3).concat('… ' + (x.length - 3)) : x }, 2)
+    say.textContent = s.length > 1400 ? s.slice(0, 1400) + '\n…' : s
+  }
+  function run(btn, job) {
+    if (busy) return; busy = true
+    calls.forEach(function (c) { c.removeAttribute('aria-current') }); btn.setAttribute('aria-current', 'true'); say.textContent = '…'
+    return Promise.resolve().then(job).then(print, function (e) { say.textContent = String(e) }).then(function () { busy = false })
+  }
+  var jobs = {
+    add: function () { return fetch('/Ifc2x3_Duplex_Architecture.ifc').then(function (r) { return r.arrayBuffer() }).then(function (b) { return viewer.add('house.ifc', b) }) },
+    getStats: function () { return viewer.getStats() },
+    findElements: function () { return viewer.findElements({ ifcClass: 'IfcDoor', limit: 3 }) },
+    isolate: function () { return viewer.isolate('IfcWallStandardCase') },
+    showAll: function () { return viewer.showAll() },
+    addSection: function () { return viewer.addSection({ axis: 'y', offset: 4 }) },
+    frame: function () { return viewer.frame({ view: 'top' }) },
+    validate: function () { return viewer.validate() },
+  }
+  demo.onclick = function () {
+    demo.disabled = true; say.parentNode.hidden = false
+    import('/sdk/ifc-viewer.es.js').then(function (sdk) {
+      viewer = new sdk.IfcViewer('#demo-view', { ui: 'embed', lang: d.documentElement.lang, title: 'IFC Viewer' })
+      viewer.on('model-progress', function (p) { say.textContent = p.phase + ' ' + Math.round(p.percent) + ' %' })
+      return run(calls[0], jobs.add)
+    }).then(function () { demo.parentNode.remove(); calls.forEach(function (c) { c.disabled = false }) }, function (e) { demo.disabled = false; say.textContent = String(e) })
+  }
+  calls.forEach(function (c) { c.onclick = function () { run(c, jobs[c.dataset.call]) } })
+})()
 </script>
-  <script type="module">
-    import { IfcViewer } from "../ifc-viewer.es.js";
-    const SAMPLE = "https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc";
-    const I18N = {"ready":"準備完了 — 「サンプル IFC を読み込む」をクリック","fetching":"サンプル IFC を取得中…","handing":"バイトをビューアに渡しています…","cleared":"クリアしました"};
-    const $ = function (id) { return document.getElementById(id); };
-    const statusEl = $("status"), barEl = $("bar"), callEl = $("democall");
-    const setStatus = function (s) { statusEl.textContent = s; };
-    const setBar = function (p) { barEl.style.width = (p || 0) + "%"; };
-    const setCall = function (c) { if (callEl) callEl.textContent = c; };
-    const hint = function (on) { var h = $("demohint"); if (h) h.hidden = !on; };
-    const controls = ["isolate", "top", "fit", "reset", "shot", "clear"];
-    const setEnabled = function (on) { controls.forEach(function (id) { var b = $(id); if (b) b.disabled = !on; }); };
-
-    const viewer = new IfcViewer("#viewer", { ui: "minimal" });
-    viewer.on("ready", function () { setStatus(I18N.ready); $("load").disabled = false; });
-    viewer.on("model-progress", function (p) { setBar(p.percent); setStatus(p.phase + "… " + Math.round(p.percent) + "%"); });
-    viewer.on("model-loaded", function (m) { setBar(100); setEnabled(true); setStatus("✓ " + m.fileName + " · " + m.elementCount); });
-    viewer.on("validation-completed", function (v) { if (v.qualityScore != null) setStatus("Health Score: " + v.qualityScore + " / 100"); });
-    viewer.on("model-error", function (e) { setStatus("⚠ " + e.message); hint(true); });
-    viewer.on("element-selected", function (e) { setStatus(e.ifcType + " #" + e.expressId); });
-
-    $("load").addEventListener("click", async function () {
-      setStatus(I18N.fetching); setBar(0); hint(false); setCall('await viewer.add("Ifc4_SampleHouse.ifc", bytes)');
-      try {
-        const bytes = await fetch(SAMPLE).then(function (r) { return r.arrayBuffer(); });
-        setStatus(I18N.handing);
-        await viewer.add("Ifc4_SampleHouse.ifc", bytes);
-      } catch (err) { setStatus("⚠ " + (err && err.message || err)); hint(true); }
-    });
-    $("isolate").addEventListener("click", function () { setCall('viewer.isolate("IfcWall")'); viewer.isolate("IfcWall"); });
-    $("top").addEventListener("click", function () { setCall('viewer.setView("top")'); viewer.setView("top"); });
-    $("fit").addEventListener("click", function () { setCall('viewer.fit()'); viewer.fit(); });
-    $("reset").addEventListener("click", function () { setCall('viewer.reset()'); viewer.reset(); });
-    $("clear").addEventListener("click", function () { setCall('viewer.clear()'); viewer.clear(); setBar(0); setEnabled(false); setStatus(I18N.cleared); });
-    $("shot").addEventListener("click", async function () { setCall('await viewer.screenshot()'); try { const url = await viewer.screenshot(); if (url) window.open(url, "_blank"); } catch (e) { setStatus("⚠ " + (e && e.message || e)); } });
-  </script>
 </body>
 </html>

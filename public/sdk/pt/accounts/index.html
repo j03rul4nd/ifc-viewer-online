@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clientes e os seus modelos — IFC Viewer SDK</title>
+<meta name="description" content="Quem já paga o IFC Viewer Online inicia sessão a partir da sua ferramenta, abre os modelos do seu espaço e guarda novos. A palavra-passe fica com a…">
+<link rel="canonical" href="https://www.ifcvieweronline.eu/sdk/pt/accounts/">
+<link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/sdk/accounts/">
+<link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/sdk/es/accounts/">
+<link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/sdk/de/accounts/">
+<link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/sdk/fr/accounts/">
+<link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/sdk/pt/accounts/">
+<link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/sdk/it/accounts/">
+<link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/sdk/ca/accounts/">
+<link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/sdk/zh/accounts/">
+<link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/sdk/ja/accounts/">
+<link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/sdk/th/accounts/">
+<link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/sdk/accounts/">
+<link rel="alternate" type="text/markdown" href="/sdk/sdk.md">
+<meta property="og:title" content="Clientes e os seus modelos — IFC Viewer SDK"><meta property="og:description" content="Quem já paga o IFC Viewer Online inicia sessão a partir da sua ferramenta, abre os modelos do seu espaço e guarda novos. A palavra-passe fica com a…"><meta property="og:type" content="website"><meta property="og:url" content="https://www.ifcvieweronline.eu/sdk/pt/accounts/">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('lp-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="stylesheet" href="/fonts.css">
+<style>
+.lc-top.sn{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--r-ctl:8px;--sn-h:64px;--sn-hover:color-mix(in srgb,var(--lc-ink) 6%,transparent);--sn-in:cubic-bezier(.22,1,.36,1);--sn-sheet:cubic-bezier(.32,.72,0,1);color-scheme:dark;position:sticky;top:0;z-index:50;display:block;margin:0;padding:0;width:auto;max-width:none;text-align:left;background:var(--lc-canvas);border:0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:15px;line-height:1.3;letter-spacing:normal;-webkit-tap-highlight-color:transparent}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sn *{box-sizing:border-box}
+.sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
+.sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
+.sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
+.sn details.sn-d{position:relative;margin:0;padding:0;border:0;border-radius:0;background:none}
+.sn .sn-nav>details{display:flex;align-items:stretch}
+.sn .sn-d>summary{list-style:none;cursor:pointer;margin:0;-webkit-user-select:none;user-select:none}
+.sn .sn-d>summary::-webkit-details-marker{display:none}
+.sn .sn-d>summary::before{content:none}
+.sn .sn-s,.sn .sn-d>summary.sn-s{position:relative;display:inline-flex;align-items:center;gap:4px;height:100%;padding:0 13px;border:0;background:none;color:var(--lc-text-2);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:color 160ms ease}
+.sn .sn-s svg{margin-right:-3px;opacity:.7;transition:transform 240ms var(--sn-in)}.sn .sn-d[open]>.sn-s svg{transform:rotate(180deg)}
+.sn .sn-d[open]>.sn-s,.sn .sn-s.sn-here,.sn .sn-s[aria-current]{color:var(--lc-text)}
+.sn .sn-s::after,.sn .sn-d>summary.sn-s::after{content:"";position:absolute;left:13px;right:13px;bottom:14px;width:auto;height:2px;margin:0;border:0;border-radius:1px;background:var(--lc-accent-text);transform:scaleX(0);transform-origin:0 50%;transition:transform 240ms var(--sn-in)}
+.sn .sn-d>summary.sn-s.sn-here::after,.sn a.sn-s[aria-current]::after{transform:none}
+.sn .sn-pop{position:absolute;top:calc(100% + 7px);left:-3px;z-index:1;width:336px;padding:6px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel);box-shadow:0 1px 2px color-mix(in srgb,var(--lc-shadow) 8%,transparent),0 20px 44px -18px color-mix(in srgb,var(--lc-shadow) 38%,transparent);transform-origin:48px 0}
+.sn ul{list-style:none;margin:0;padding:0}.sn li{margin:0;padding:0}
+.sn li>a{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 12px;border-radius:9px;color:var(--lc-text);font-size:14px;font-weight:550;line-height:1.35;text-decoration:none;transition:background-color 120ms ease}
+.sn li>a small{margin-top:1px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.4}
+.sn li>a[aria-current]{color:var(--lc-accent-text)}
+.sn .sn-pop li>a[aria-current]{background:color-mix(in srgb,var(--lc-accent) 10%,transparent)}
+.sn .sn-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sn .sn-wide{display:flex;align-items:center;gap:2px;margin-right:6px}
+.sn .sn-icon,.sn .sn-d>summary.sn-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--lc-text-2);cursor:pointer}
+.sn .sn-lang{position:relative;display:inline-flex;align-items:center;gap:12px;margin:0;color:var(--lc-text-2)}.sn .sn-lang[hidden]{display:none}
+.sn .sn-lang>svg{position:absolute;right:9px;top:50%;margin-top:-8px;opacity:.7;pointer-events:none}
+.sn .sn-wide .sn-lang>span{display:none}
+.sn .sn-lang select{-webkit-appearance:none;appearance:none;field-sizing:content;height:36px;width:auto;max-width:140px;margin:0;padding:0 28px 0 10px;border:0;border-radius:var(--r-ctl);background:none;color:inherit;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.sn .sn-lang option{background-color:var(--lc-panel);color:var(--lc-text)}
+.sn a.sn-acc{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:var(--r-ctl);color:var(--lc-text);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn a.sn-acc[aria-current]{color:var(--lc-accent-text)}
+.sn a.sn-cta{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn .sn-short,.sn .sn-m,.sn .sn-has,.sn a.sn-acc.sn-has{display:none}
+:root[data-acct="in"] .sn .sn-out,:root[data-acct="off"] .sn .sn-out{display:none}
+:root[data-acct="in"] .sn a.sn-acc.sn-has{display:inline-flex}:root[data-acct="in"] .sn .sn-card.sn-has{display:block}
+.sn a:focus-visible,.sn summary:focus-visible,.sn button:focus-visible,.sn select:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+.sn .sn-nav .sn-s:focus-visible{outline-offset:-6px;border-radius:12px}
+@media (hover:hover){
+.sn .sn-s:hover{color:var(--lc-text)}.sn .sn-lang:hover{color:var(--lc-text)}
+.sn a.sn-acc:hover,.sn .sn-icon:hover,.sn .sn-lang select:hover,.sn li>a:not([aria-current]):hover{background-color:var(--sn-hover)}
+.sn .sn-icon:hover{color:var(--lc-text)}
+.sn a.sn-cta:hover,.sn a.sn-main:hover{filter:brightness(.92)}
+.sn a.sn-btn:not(.sn-main):hover{background-color:var(--sn-hover)}
+}
+.sn .sn-bars path{transform-origin:12px 12px;transition:transform 280ms var(--sn-sheet),opacity 120ms ease}
+.sn .sn-m[open] .sn-bars path:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.sn .sn-m[open] .sn-bars path:nth-child(2){opacity:0;transform:scaleX(.3)}
+.sn .sn-m[open] .sn-bars path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.sn .sn-sheet{position:absolute;top:100%;left:0;right:0;height:calc(100vh - var(--sn-h));height:calc(100dvh - var(--sn-h));overflow-y:auto;overscroll-behavior:contain;padding:12px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--lc-canvas)}
+.sn .sn-sheet nav{display:grid;gap:14px;margin:18px 0 0;padding:0;max-width:none}
+.sn .sn-sheet section{margin:0;padding:0;border:0}
+.sn .sn-h{margin:0 0 2px;padding:0 12px;color:var(--lc-text-3);font-size:13px;font-weight:500;line-height:1.5}
+.sn .sn-sheet ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
+.sn .sn-sheet li>a{height:100%;min-height:44px;padding:8px 12px;font-size:16px;font-weight:500;line-height:1.25;letter-spacing:-.005em;overflow-wrap:anywhere}
+.sn .sn-sheet li>a[aria-current]::before{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--lc-accent-text)}
+.sn .sn-sheet .sn-row{padding-top:10px;border-top:1px solid var(--lc-line)}
+.sn .sn-sheet .sn-row ul{display:block}
+.sn .sn-sheet .sn-row li>a small{margin-top:2px;letter-spacing:normal}
+.sn .sn-card{padding:16px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel)}
+.sn .sn-card p{margin:0 0 12px;color:var(--lc-text-2);font-size:14px;line-height:1.45;text-wrap:pretty}
+.sn .sn-card>div{display:flex;flex-wrap:wrap;gap:8px}
+.sn a.sn-btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);color:var(--lc-text);font-size:15px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
+.sn a.sn-btn.sn-main{border-color:transparent;background:var(--lc-accent);color:var(--lc-on-accent)}
+.sn .sn-prefs{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 4px 0 12px;border-top:1px solid var(--lc-line);color:var(--lc-text-2);font-size:15px}
+.sn .sn-prefs select{height:44px;max-width:190px;font-size:16px;color:var(--lc-text)}
+.sn .sn-prefs .sn-icon{width:44px;height:44px;margin-left:auto}
+@media (max-width:1119px){
+.lc-top.sn{--sn-h:56px}
+.sn .sn-in{padding:0 max(8px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));gap:8px}
+.sn nav.sn-nav,.sn .sn-wide{display:none}
+.sn .sn-acts{gap:4px}
+.sn details.sn-m{display:block;position:static}
+.sn .sn-m>summary.sn-icon{width:44px;height:44px;color:var(--lc-text)}
+.sn a.sn-acc,.sn a.sn-cta{height:36px}
+.sn a.sn-acc::after,.sn a.sn-cta::after{content:"";position:absolute;inset:-4px 0}
+.sn a.sn-acc{transition:opacity 160ms ease}
+.sn .sn-acts:has(.sn-m[open]) a.sn-acc{opacity:0;visibility:hidden}
+}
+@media (min-width:640px) and (max-width:1119px){
+.sn .sn-in{padding:0 max(18px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left))}
+.sn .sn-sheet{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+:root:not([data-acct="in"]):not([data-acct="off"]) .sn .sn-card.sn-out,:root[data-acct="in"] .sn .sn-card.sn-has{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.sn .sn-card p{margin:0}.sn .sn-card>div{display:flex;flex:none}.sn a.sn-btn{padding:6px 18px}
+.sn .sn-sheet nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
+.sn .sn-sheet ul{display:block}
+.sn .sn-sheet .sn-row{grid-column:1/-1}
+}
+@media (max-width:559px){.sn .sn-long{display:none}.sn .sn-short{display:inline}.sn a.sn-acc{padding:0 9px}.sn a.sn-cta{padding:0 14px}}
+@media (max-width:439px){.sn a.sn-logo span{display:none}}
+@media (max-width:359px){.sn .sn-sheet li>a{font-size:15px;padding:8px 10px}.sn .sn-h{padding:0 10px}.sn a.sn-acc{font-size:13px;padding:0 6px}.sn a.sn-acc svg{display:none}}
+@media (prefers-reduced-motion:no-preference){
+.sn .sn-d::details-content{transition:content-visibility 160ms allow-discrete}
+.sn .sn-pop{opacity:0;transform:translateY(-4px) scale(.98);transition:opacity 140ms ease,transform 160ms var(--sn-in);pointer-events:none}
+.sn .sn-d[open]>.sn-pop{opacity:1;transform:none;transition:opacity 160ms ease,transform 240ms var(--sn-in);pointer-events:auto}
+.sn .sn-nav[data-dir] .sn-d:not([open])>.sn-pop{transition:none}.sn .sn-nav[data-dir] .sn-d[open]>.sn-pop{transition:transform 260ms var(--sn-in)}
+.sn .sn-sheet{opacity:0;transition:opacity 160ms ease}
+.sn .sn-m[open]>.sn-sheet{opacity:1;transition:opacity 180ms ease}
+.sn .sn-m[open] .sn-sheet>*,.sn .sn-m[open] .sn-sheet section{animation:sn-rise 320ms var(--sn-sheet) backwards}
+.sn .sn-m[open] .sn-sheet section:nth-of-type(2){animation-delay:25ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(3){animation-delay:50ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(4){animation-delay:75ms}
+@starting-style{
+.sn .sn-d[open]>.sn-pop{opacity:0;transform:translateY(-6px) scale(.97)}
+.sn .sn-nav[data-dir="next"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(-18px)}.sn .sn-nav[data-dir="prev"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(18px)}
+.sn .sn-m[open]>.sn-sheet{opacity:0}
+}
+@supports (animation-timeline:scroll()){.lc-top.sn{animation:sn-line linear both;animation-timeline:scroll(nearest);animation-range:0 48px}.lc-top.sn:has(.sn-m[open]){animation:none}}
+}
+@keyframes sn-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes sn-line{from{border-bottom-color:transparent}to{border-bottom-color:var(--lc-line)}}
+@media (forced-colors:active){.sn .sn-s::after{background:Highlight}.sn a.sn-cta,.sn a.sn-btn{border:1px solid ButtonText}}
+@media print{.lc-top.sn{display:none}}
+
+footer.sf.sf{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--m:.36px;color-scheme:dark;display:block;clear:both;margin:0;padding:0;width:auto;max-width:none;border:0;border-top:1px solid var(--lc-line);background:var(--lc-canvas);color:var(--lc-text-2);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:14px;line-height:1.45;letter-spacing:normal;text-align:left}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sf.sf *{box-sizing:border-box}
+.sf .sf-in{max-width:1256px;margin:0 auto;padding:56px max(28px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+.sf.sf ul{list-style:none;margin:0;padding:0}.sf.sf li{margin:0;padding:0}
+.sf.sf a{color:var(--lc-text-2);font-size:inherit;font-weight:400;text-decoration:none}
+.sf.sf a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:4px}
+.sf .sf-draw{position:relative;margin:0;padding:0;border:0;background:none}
+.sf .sf-say{position:absolute;top:0;left:0;max-width:430px}
+.sf.sf h2{margin:0;padding:0;border:0;color:var(--lc-text);font-size:26px;font-weight:600;line-height:1.18;letter-spacing:-.022em;text-align:left;text-wrap:balance}
+.sf.sf .sf-say p{margin:10px 0 0;color:var(--lc-text-2);font-size:15px;line-height:1.5;text-wrap:pretty}
+.sf.sf .sf-sky{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto}
+.sf.sf .sf-m,.sf.sf .sf-m>a{display:grid;grid-row:1/span 2;grid-template-rows:subgrid;align-items:end}
+.sf.sf .sf-m>a{position:relative;padding:0 0 4px;color:var(--lc-text-2)}
+.sf .sf-e{display:block;overflow:clip;overflow-clip-margin:0;border-bottom:1px solid var(--lc-text-3)}
+.sf .sf-e i{display:block;width:calc(var(--w)*var(--m));height:calc(var(--h)*var(--m));background:color-mix(in srgb,var(--lc-text) 34%,var(--lc-canvas));-webkit-mask:var(--src) 0 100%/100% 100% no-repeat;mask:var(--src) 0 100%/100% 100% no-repeat;transition:background-color 160ms ease}
+.sf .sf-n,.sf .sf-h{display:block;font-size:13px;line-height:1.4}
+.sf .sf-w{align-self:start;padding:10px 6px 0 0}
+.sf .sf-n{color:var(--lc-text);font-weight:500}
+.sf .sf-h{color:var(--lc-text-3);font-variant-numeric:tabular-nums}
+.sf .sf-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin:48px 0 0;padding:0;max-width:none}
+.sf.sf .sf-g{margin:0 0 6px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.5;letter-spacing:normal;text-transform:none}
+.sf .sf-cols a,.sf .sf-row a,.sf .sf-row span{display:inline-flex;align-items:center;min-height:32px;line-height:1.35}
+.sf.sf .sf-cols a{color:var(--lc-text)}
+.sf .sf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:0 24px;align-items:baseline;margin:28px 0 0;padding:14px 0 0;max-width:none;border-top:1px solid var(--lc-line)}
+.sf .sf-row+.sf-row{margin-top:14px}
+.sf .sf-row ul{display:flex;flex-wrap:wrap;gap:0 20px}
+.sf .sf-row [aria-current]{color:var(--lc-text);font-weight:500}
+.sf.sf .sf-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--lc-line);color:var(--lc-text-3);font-size:13px;line-height:1.5}
+.sf.sf .sf-end a{color:inherit;text-decoration:underline;text-decoration-color:var(--lc-line);text-underline-offset:3px}
+@media (hover:hover){
+.sf.sf .sf-cols a:hover,.sf.sf .sf-row a:hover{color:var(--lc-accent-text)}.sf.sf .sf-end a:hover{color:var(--lc-text)}
+.sf .sf-m>a:hover i{background-color:var(--lc-accent-text)}.sf .sf-m>a:hover .sf-n{color:var(--lc-accent-text)}
+}
+.sf .sf-m>a:focus-visible i{background-color:var(--lc-accent-text)}
+@media (max-width:899px){
+footer.sf.sf{--m:.27px}
+.sf .sf-in{padding-top:44px}
+.sf .sf-say{max-width:320px}
+.sf .sf-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:639px){
+footer.sf.sf{--m:.24px;font-size:15px}
+.sf .sf-in{padding:36px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.sf .sf-say{position:static;max-width:none}
+.sf.sf h2{font-size:23px}
+.sf.sf .sf-sky{grid-template-columns:.8fr 1.1fr 1.1fr 1fr;margin-top:12px}
+.sf.sf .sf-torre-poblenou,.sf.sf .sf-swfc{display:none}
+.sf .sf-cols{gap:24px 16px;margin-top:36px}
+.sf .sf-cols a{min-height:44px}
+.sf .sf-row{display:block}.sf .sf-row a,.sf .sf-row span{min-height:40px}
+.sf.sf .sf-end{display:block}.sf .sf-end span{display:block}.sf .sf-end span+span{margin-top:6px}
+}
+@media (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:view()){
+.sf .sf-e i{animation:sf-rise linear both;animation-timeline:view(nearest);animation-range:entry 0% entry 100%}
+}
+}
+@keyframes sf-rise{from{transform:translateY(100%)}}
+@media (forced-colors:active){.sf .sf-e i{forced-color-adjust:none;background:CanvasText}}
+@media print{footer.sf.sf{display:none}}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#100f0c;--panel:#181714;--raised:#21201d;--line:#34332e;--ink:#ecebe7;--ink2:#b2b1ab;--ink3:#94928d;--link:#55cac3;--fill:#0a8481;--warn:#f2af48;
+--c-com:#94928d;--c-str:#a5cf9f;--c-kw:#55cac3;--c-num:#e6b566;--c-tag:#9dbbe0;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--bar:64px}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f3f0;--panel:#fefdfc;--raised:#e9e8e4;--line:#d5d4d0;--ink:#1c1b16;--ink2:#4e4d48;--ink3:#65635e;--link:#00696a;--fill:#00696a;--warn:#915c08;
+--c-com:#65635e;--c-str:#206b38;--c-kw:#00696a;--c-num:#8a4b08;--c-tag:#24578f}
+html{scroll-padding-top:calc(var(--bar) + 24px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 'Geist',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-underline-offset:.18em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--fill);color:#fff;padding:12px 16px}
+.docs{max-width:1400px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:264px minmax(0,1fr);gap:0 52px}
+.lc-top.sn .sn-in,footer.sf.sf .sf-in{max-width:1400px}
+/* side */
+.side{position:sticky;top:var(--bar);align-self:start;height:calc(100vh - var(--bar));display:flex;flex-direction:column;padding-top:28px;z-index:5}
+.side details{flex:0 1 auto;min-height:0;overflow:auto;padding:0 8px 40px 0;scrollbar-width:thin}
+.side summary{display:none}
+.ver{margin:0 0 14px;font-size:15px;font-weight:600}.ver a{color:var(--ink3);font:400 13px var(--mono);margin-left:8px;text-decoration:none}
+.find{position:relative;margin:0 0 20px}
+.find input{width:100%;height:44px;padding:0 22px 0 12px;font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.find input::placeholder{color:var(--ink3)}
+.find kbd{position:absolute;right:10px;top:12px;font:13px/20px var(--mono);color:var(--ink3);pointer-events:none}
+.find input:focus+kbd{display:none}
+#q-list{position:absolute;top:48px;left:0;width:min(440px,calc(100vw - 40px));max-height:60vh;overflow:auto;margin:0;padding:6px;list-style:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgb(0 0 0/.22);z-index:9}
+#q-list a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:8px 10px;border-radius:5px;color:var(--ink);text-decoration:none}
+#q-list b{font:500 14px/1.5 var(--mono);overflow-wrap:anywhere}#q-list small{font-size:13px;color:var(--ink3)}
+#q-list span{grid-column:1/-1;font-size:13.5px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#q-list [aria-selected=true] a{background:var(--raised)}#q-list .none{padding:10px;color:var(--ink2);font-size:14px}
+@media(hover:hover){#q-list a:hover{background:var(--raised)}.side li a:hover{color:var(--ink)}}
+.side ul{list-style:none;margin:0;padding:0}
+.side li a{display:block;padding:6px 0;color:var(--ink2);font-size:15px;line-height:1.4;text-decoration:none}
+.side li>[aria-current=page]{color:var(--ink);font-weight:600}
+.side ul ul{margin:2px 0 12px;border-left:1px solid var(--line)}
+.side ul ul a{font-size:14px;padding:5px 0 5px 14px;margin-left:-1px;border-left:1px solid transparent}
+.side ul ul [aria-current=true]{color:var(--link);border-color:var(--link)}
+.side-end{margin-top:22px!important;padding-top:16px!important;border-top:1px solid var(--line)}.side-end a{font-size:14px!important}
+/* text */
+main{min-width:0;padding:44px 0 96px}
+h1{font-size:clamp(30px,3.6vw,42px);line-height:1.12;letter-spacing:-.022em;font-weight:600;margin:0 0 16px;max-width:20ch;text-wrap:balance}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.014em;font-weight:600;margin:72px 0 12px;text-wrap:balance}
+h3{font-size:18px;line-height:1.35;font-weight:600;margin:36px 0 8px}
+p{margin:0 0 16px;max-width:68ch;text-wrap:pretty}.lede{font-size:18px;line-height:1.55;color:var(--ink2)}
+h2 a,h3 a.hash{color:inherit;text-decoration:none}
+code{font-variant-ligatures:none;font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+:is(p,li,td,dd) code{background:var(--raised);padding:.1em .34em;border-radius:4px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 0}
+.go,.go2{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:500;font-size:16px;text-decoration:none;border:1px solid var(--fill);cursor:pointer;font-family:inherit}
+.go{background:var(--fill);color:#fff}.go2{color:var(--ink);border-color:var(--line);background:none}
+@media(hover:hover){.go:hover{filter:brightness(.88)}.go2:hover{border-color:var(--ink3)}}
+/* code */
+figure.code{margin:0 0 20px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;min-width:0}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:0 4px 0 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink3)}
+figure.code button{min-height:36px;padding:0 10px;border:0;background:none;color:var(--ink2);font:500 13px 'Geist',sans-serif;cursor:pointer}figure.code button.ok{color:var(--link)}
+pre{margin:0;padding:14px;overflow:auto;font:400 13.5px/1.6 var(--mono);tab-size:2;font-variant-ligatures:none}pre code{font:inherit;overflow-wrap:normal}
+.t-com{color:var(--c-com)}.t-str{color:var(--c-str)}.t-kw{color:var(--c-kw)}.t-const,.t-num{color:var(--c-num)}.t-tag,.t-attr{color:var(--c-tag)}
+/* tabs */
+[role=tablist]{display:flex;overflow-x:auto;gap:20px;margin:20px 0 14px;border-bottom:1px solid var(--line);scrollbar-width:none}
+[role=tab]{min-height:44px;padding:0;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink2);font:500 15px 'Geist',sans-serif;cursor:pointer;white-space:nowrap}
+[hidden]{display:none!important}
+[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--link)}
+/* tables and facts */
+.tw{overflow-x:auto;margin:20px 0 24px}
+td:nth-child(3) .ty{overflow-wrap:normal}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}
+th{text-align:left;font-size:13.5px;font-weight:500;color:var(--ink3);padding:0 20px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{vertical-align:top;padding:12px 20px 12px 0;border-bottom:1px solid var(--line)}td:last-child,th:last-child{padding-right:0}
+td:first-child{font-weight:500}td code{white-space:normal}td .ty{background:none;padding:0;color:var(--ink2);font-size:13.5px}
+.facts{margin:36px 0 0;border-top:1px solid var(--line);max-width:860px}.facts div{display:grid;grid-template-columns:150px 1fr;gap:4px 24px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-weight:500}.facts dd{margin:0;color:var(--ink2)}
+.note{margin:24px 0;padding:14px 18px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:0 6px 6px 0;background:var(--panel);max-width:76ch}.note p{margin:0}.note b{display:block;margin-bottom:2px}
+.checks{margin:16px 0;padding:0;list-style:none;max-width:72ch}.checks li{padding:12px 0;border-bottom:1px solid var(--line)}.checks li:first-child{border-top:1px solid var(--line)}
+.links{list-style:none;margin:16px 0 0;padding:0;columns:2;column-gap:40px;max-width:860px}.links li{break-inside:avoid;border-bottom:1px solid var(--line)}.links a{display:block;padding:11px 0;text-decoration:none}
+/* how */
+.how{display:grid;grid-template-columns:1fr auto 1.6fr;align-items:stretch;margin:24px 0;max-width:860px;font-size:15px}
+.how div{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:16px 18px}.how b{display:block}.how span{color:var(--ink2)}
+.how i{align-self:center;font:normal 13px var(--mono);color:var(--ink2);padding:0 14px;text-align:center}.how i::after{content:'';display:block;height:1px;margin-top:6px;background:var(--link)}
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);margin:20px 0}
+.demo ol{list-style:none;margin:0;padding:8px;border-right:1px solid var(--line)}
+.demo li button{width:100%;min-height:44px;text-align:left;border:0;border-radius:5px;background:none;color:var(--ink);font:400 13.5px/1.45 var(--mono);padding:9px 10px;cursor:pointer;overflow-wrap:anywhere}
+.demo li button:disabled{color:var(--ink3);cursor:default}.demo li [aria-current=true]{background:var(--raised)}
+@media(hover:hover){.demo li button:not(:disabled):hover{background:var(--raised)}}
+.stage{position:relative;height:440px;background:var(--raised)}#demo-view{height:100%}
+.poster{position:absolute;inset:0;display:grid;place-items:center}.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.poster .go{position:relative}
+.demo figure{grid-column:1/-1;margin:0;border-top:1px solid var(--line)}.demo figcaption{padding:10px 14px 0;font-size:13px;color:var(--ink3)}
+#demo-out{height:180px;white-space:pre-wrap}
+/* reference */
+.m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;padding:28px 0 12px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--bar) + 12px)}
+.m h3{margin:0 0 10px;font:500 17px/1.4 var(--mono);overflow-wrap:anywhere}.m .sig{padding:0;margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink2);font-size:13.5px}
+.m .meta{font-size:13.5px;color:var(--ink3);margin:0 0 14px}.m .meta span+span::before{content:'·';margin:0 8px}
+.m figure.code{align-self:start}.m figure.code pre{white-space:pre-wrap;overflow-wrap:anywhere}.m p{margin-bottom:10px}
+.ty-box{margin:0 0 16px;font-size:14px}.ty-box summary{min-height:32px;cursor:pointer;color:var(--ink2);line-height:32px}.ty-box summary code{color:var(--link)}
+.ty-box pre{border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12.5px;margin:8px 0;scroll-margin-top:calc(var(--bar) + 12px)}
+.uses{font-size:14px;color:var(--ink3)}
+.recipe+.recipe{margin-top:44px}
+details.q{border-bottom:1px solid var(--line);max-width:860px}details.q summary{padding:14px 0;font-weight:500;cursor:pointer}
+.nextp{margin-top:88px;padding-top:20px;border-top:1px solid var(--line);font-size:18px}.nextp span{display:block;font-size:14px;color:var(--ink3)}
+.log{max-width:76ch}.log li{margin:0 0 14px}.log{padding:0;list-style:none}
+@media(max-width:1180px){.m{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:999px){
+.docs{display:block;padding:0 20px}
+.side{position:relative;top:0;height:auto;padding-top:20px}.side details{padding:0}
+.side summary{display:flex;align-items:center;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-weight:500;cursor:pointer}
+.side nav{padding-top:12px}.find{margin-bottom:10px}.find input{font-size:16px;height:48px}.find kbd{display:none}.side li a{padding:10px 0}.side ul ul a{padding:9px 0 9px 14px}
+main{padding-top:32px}h2{margin-top:56px}}
+@media(max-width:640px){
+.demo,.how{grid-template-columns:minmax(0,1fr)}.demo ol{border:0;order:2}.demo .stage{height:340px}.demo figure{order:3}.how i{padding:12px 0}.how i::after{width:1px;height:16px;margin:6px auto 0}
+.facts div{grid-template-columns:1fr}.links{columns:1}
+table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,tr,td){display:block}table.stack td{border:0;padding:0 0 4px}table.stack tr{padding:14px 0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body data-page="accounts" data-base="/sdk/pt/">
+<a class="skip" href="#main">Saltar para o conteúdo</a>
+<header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
+    <div class="sn-in">
+      <a href="/pt/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <nav class="sn-nav" aria-label="Menu principal">
+        <details class="sn-d"><summary class="sn-s sn-here">Produto<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/pt/validador-ifc-online/"><span>Validador IFC</span><small>44 regras, IDS e Health Score</small></a></li><li><a href="/pt/editor-ifc-online/"><span>Editor IFC</span><small>Corrija nomes, propriedades e GUID</small></a></li><li><a href="/pt/integracoes/"><span>Integrações</span><small>WordPress, Shopify e programas de secretária</small></a></li><li><a href="/sdk/pt/" aria-current="page"><span>SDK para programadores</span><small>O visualizador dentro da sua aplicação</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Soluções<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/pt/para-construtoras/"><span>Construtoras</span><small>Reveja só os modelos que cumprem</small></a></li><li><a href="/pt/para-engenharias/"><span>Engenharias</span><small>Modelos aceites à primeira</small></a></li><li><a href="/pt/controlo-entregas-ifc/"><span>Controlo de entregas</span><small>Os seus requisitos num só link</small></a></li><li><a href="/pt/cde-leve-gabinete-bim/"><span>CDE leve</span><small>Ficheiros, funções e pesquisa para equipas pequenas</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Recursos<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/pt/fix/"><span>Guias de correção</span><small>O que significa cada erro e como resolvê-lo</small></a></li><li><a href="/pt/blog/"><span>Blog</span><small>Artigos práticos sobre IFC e BIM</small></a></li><li><a href="/pt/exemplos-visualizador-ifc/"><span>Exemplos</span><small>Modelos reais para abrir e explorar</small></a></li><li><a href="/pt/videos/"><span>Vídeos</span><small>Clipes curtos do espaço de trabalho</small></a></li><li><a href="/pt/help/"><span>Ajuda</span><small>Guias do espaço de trabalho pago</small></a></li></ul></div></details>
+        <a class="sn-s" href="/pt/precos/">Preços</a>
+      </nav>
+      <div class="sn-acts">
+        <div class="sn-wide"><label class="sn-lang"><span>Idioma</span><select aria-label="Idioma"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt" selected>Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="Tema claro ou escuro" title="Tema claro ou escuro"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+        <a class="sn-acc sn-out" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Entrar</a>
+        <a class="sn-acc sn-has" href="/dashboard" rel="nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>O meu painel</span></a>
+        <a class="sn-cta m-press" href="/pt/" data-sn-open aria-label="Abrir o visualizador"><span class="sn-long">Abrir o visualizador</span><span class="sn-short">Abrir</span></a>
+        <details class="sn-d sn-m"><summary class="sn-icon" aria-label="Menu"><svg class="sn-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></summary>
+          <div class="sn-sheet">
+            <div class="sn-card sn-out"><p>Certificados e perfis de regras em todos os seus dispositivos.</p><div><a class="sn-btn sn-main" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Entrar</a><a class="sn-btn" href="/sign-up" rel="nofollow">Criar conta gratuita</a></div></div>
+            <div class="sn-card sn-has"><div><a class="sn-btn sn-main" href="/dashboard" rel="nofollow">O meu painel</a><a class="sn-btn" href="/account" rel="nofollow">Perfil</a></div></div>
+            <nav aria-label="Menu principal">
+              <section><p class="sn-h">Produto</p><ul><li><a href="/pt/validador-ifc-online/">Validador IFC</a></li><li><a href="/pt/editor-ifc-online/">Editor IFC</a></li><li><a href="/pt/integracoes/">Integrações</a></li><li><a href="/sdk/pt/" aria-current="page">SDK para programadores</a></li></ul></section>
+              <section><p class="sn-h">Soluções</p><ul><li><a href="/pt/para-construtoras/">Construtoras</a></li><li><a href="/pt/para-engenharias/">Engenharias</a></li><li><a href="/pt/controlo-entregas-ifc/">Controlo de entregas</a></li><li><a href="/pt/cde-leve-gabinete-bim/">CDE leve</a></li></ul></section>
+              <section><p class="sn-h">Recursos</p><ul><li><a href="/pt/fix/">Guias de correção</a></li><li><a href="/pt/blog/">Blog</a></li><li><a href="/pt/exemplos-visualizador-ifc/">Exemplos</a></li><li><a href="/pt/videos/">Vídeos</a></li><li><a href="/pt/help/">Ajuda</a></li></ul></section>
+              <section class="sn-row"><ul><li><a href="/pt/precos/"><span>Preços</span><small>Grátis, relatório avulso, Pro e Project</small></a></li></ul></section>
+            </nav>
+            <div class="sn-prefs"><label class="sn-lang"><span>Idioma</span><select aria-label="Idioma"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt" selected>Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="Tema claro ou escuro" title="Tema claro ou escuro"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+<div class="docs"><aside class="side"><p class="ver">IFC Viewer SDK<a href="/sdk/pt/versions/">1.22.0</a></p>
+<div class="find"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-label="Pesquisar na documentação" placeholder="Pesquisar na documentação" data-index="/sdk/search/pt.json" data-none="Nada com esse nome"><kbd aria-hidden="true">/</kbd><ul id="q-list" role="listbox" aria-label="Pesquisar na documentação" hidden></ul></div>
+<details open><summary>Conteúdo</summary><nav aria-label="IFC Viewer SDK"><ul><li><a href="/sdk/pt/">Visão geral</a></li><li><a href="/sdk/pt/accounts/" aria-current="page">Clientes e os seus modelos</a><ul><li><a href="#a1">Registe a sua app</a></li><li><a href="#a2">Inicie a sessão de um cliente</a></li><li><a href="#a3">Liste e abra os modelos</a></li><li><a href="#a4">Guarde um modelo</a></li><li><a href="#a5">Acompanhe a sessão</a></li><li><a href="#protection">Como o acesso é protegido</a></li><li><a href="#errors">Códigos de erro</a></li><li><a href="#ifccloud">IfcCloud</a></li></ul></li><li><a href="/sdk/pt/guides/">Guias</a></li><li><a href="/sdk/pt/reference/">Referência</a></li><li><a href="/sdk/pt/versions/">Versões</a></li></ul></nav>
+<ul class="side-end"><li><a href="/sdk/sdk.md">Tudo num único ficheiro Markdown, para assistentes de IA</a></li><li><a href="https://github.com/j03rul4nd/ifc-viewer-online">Código-fonte (MIT)</a></li></ul></details></aside>
+<main id="main" tabindex="-1">
+<h1>Clientes e os seus modelos</h1><p class="lede">Quem já paga o IFC Viewer Online inicia sessão a partir da sua ferramenta, abre os modelos do seu espaço e guarda novos. A palavra-passe fica com a pessoa: nunca a vê, e não precisa de servidor.</p><div class="note" role="note"><p><b>Ainda não está aberto</b>O código já está no SDK e as chamadas abaixo não mudam sem uma nova versão, mas o serviço ainda está fechado: hoje <code>signIn()</code> é rejeitado com <code>service_disabled</code>. Escreva-nos se quiser experimentar primeiro. <a href="mailto:joelbenitezdonari@gmail.com?subject=IfcCloud">Contacto</a></p></div>
+<h2 id="a1"><a href="#a1">Registe a sua app</a></h2><p>No seu espaço, abra API e depois Apps. Dê-lhe um nome que os seus clientes reconheçam e os endereços exatos das páginas onde se inicia sessão. Recebe um identificador que começa por <code>ifca_</code>. É público: pode estar no código da página. Não há nenhum segredo a proteger.</p><h2 id="a2"><a href="#a2">Inicie a sessão de um cliente</a></h2><p>Chame <code>signIn()</code> diretamente dentro do clique, ou o navegador bloqueia a janela. A nossa página mostra o nome da sua app, o endereço e o que pede, e o cliente permite ou não. Em telemóveis use <code>{ mode: &quot;redirect&quot; }</code>: a página sai e volta com a sessão iniciada.</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">import</span> { IfcViewer, IfcCloud, IfcCloudError } <span class="t-kw">from</span> <span class="t-str">"https://www.ifcvieweronline.eu/sdk/1.22.0/ifc-viewer.es.js"</span>;
+
+<span class="t-kw">const</span> viewer = <span class="t-kw">new</span> IfcViewer(<span class="t-str">"#viewer"</span>);
+<span class="t-kw">const</span> cloud = <span class="t-kw">new</span> IfcCloud({ clientId: <span class="t-str">"ifca_AbCdEfGhIjKlMnOpQrStUvWx"</span> });
+
+signInButton.onclick = <span class="t-kw">async</span> () =&gt; {
+  <span class="t-kw">try</span> {
+    <span class="t-kw">await</span> cloud.signIn();                       <span class="t-com">// opens our window</span>
+  } <span class="t-kw">catch</span> (e) {
+    <span class="t-kw">if</span> (e <span class="t-kw">instanceof</span> IfcCloudError) showMessage(e.code);
+  }
+};</code></pre></figure><h2 id="a3"><a href="#a3">Liste e abra os modelos</a></h2><p><code>listModels()</code> devolve a versão mais recente de cada modelo. <code>open()</code> descarrega-o, verifica o SHA-256 e entrega-o ao visualizador.</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> { models } = <span class="t-kw">await</span> cloud.listModels({ search: <span class="t-str">"house"</span> });
+
+<span class="t-kw">for</span> (<span class="t-kw">const</span> model <span class="t-kw">of</span> models) {
+  addRow(model.name, model.version, () =&gt; cloud.open(viewer, model));
+}</code></pre></figure><h2 id="a4"><a href="#a4">Guarde um modelo</a></h2><p>Peça <code>models:write</code>. Um ficheiro com o nome de um modelo existente passa a ser a versão seguinte, e o mesmo ficheiro nunca é enviado duas vezes. Ocupa o espaço do cliente, não o seu.</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> cloud = <span class="t-kw">new</span> IfcCloud({
+  clientId: <span class="t-str">"ifca_AbCdEfGhIjKlMnOpQrStUvWx"</span>,
+  scopes: [<span class="t-str">"models:write"</span>],                     <span class="t-com">// reading is included</span>
+});
+
+<span class="t-kw">const</span> saved = <span class="t-kw">await</span> cloud.upload(file, {
+  onProgress: (p) =&gt; { bar.value = p.percent; },
+});
+console.log(saved.name, saved.version);         <span class="t-com">// "House" 3</span></code></pre></figure><h2 id="a5"><a href="#a5">Acompanhe a sessão</a></h2><p>Dura enquanto o separador estiver aberto, recarregamentos incluídos, e renova-se sozinha. Termina quando o cliente sai, fecha o separador ou retira o acesso: <code>onChange()</code> avisa.</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">await</span> cloud.ready;                              <span class="t-com">// after a reload or a redirect</span>
+cloud.onChange((signedIn) =&gt; render(signedIn)); <span class="t-com">// also when access is withdrawn</span>
+render(cloud.isSignedIn);</code></pre></figure>
+<h2 id="protection"><a href="#protection">Como o acesso é protegido</a></h2><ul class="checks"><li>A sua app obtém a menor de duas coisas: o que o cliente permitiu e o que a função dele permite hoje. É verificado em cada chamada.</li><li>OAuth 2.1 com PKCE. A chave de acesso dura uma hora; a que a renova muda a cada uso, e uma cópia roubada termina a ligação.</li><li>Nada é guardado em <code>localStorage</code>. A sessão vive no separador, ou só em memória com <code>storage: &quot;memory&quot;</code>.</li><li>Numa empresa, um responsável aprova a sua app uma vez antes de alguém a ligar. Os clientes podem desligá-la quando quiserem no seu espaço.</li></ul><figure class="code"><figcaption><span>HTTP</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code>Content-Security-Policy:
+  script-src https://www.ifcvieweronline.eu;
+  frame-src https://www.ifcvieweronline.eu;
+  connect-src https://www.ifcvieweronline.eu https://ifc-api.joelbenitezdonari.workers.dev https://*.r2.cloudflarestorage.com;</code></pre></figure>
+<h2 id="errors"><a href="#errors">Códigos de erro</a></h2><p>Qualquer falha é um IfcCloudError. Decida pelo code; a mensagem é para a sua consola.</p><div class="tw"><table class="stack"><thead><tr><th scope="col">code</th><th scope="col">O que significa</th></tr></thead><tbody><tr><td><code>service_disabled</code></td><td>O serviço ainda não está aberto ou está em pausa.</td></tr><tr><td><code>signed_out</code></td><td>Não há sessão ou terminou. Mostre o botão de iniciar sessão.</td></tr><tr><td><code>access_denied</code></td><td>O cliente recusou.</td></tr><tr><td><code>cancelled</code></td><td>A janela foi fechada sem resposta.</td></tr><tr><td><code>popup_blocked</code></td><td><code>signIn()</code> não foi chamado dentro de um clique. Use <code>mode: &quot;redirect&quot;</code>.</td></tr><tr><td><code>plan_required</code></td><td>O plano do cliente não o inclui.</td></tr><tr><td><code>approval_required</code></td><td>Um responsável da empresa tem de aprovar primeiro a sua app.</td></tr><tr><td><code>insufficient_scope</code><br><code>forbidden</code></td><td>A sua app não o pediu, ou a função da pessoa não o permite.</td></tr><tr><td><code>storage_full</code><br><code>file_too_large</code></td><td>Não há espaço livre, ou o ficheiro excede o limite do plano.</td></tr><tr><td><code>upload_missing</code><br><code>upload_mismatch</code><br><code>corrupt_download</code></td><td>O ficheiro não chegou inteiro. Tente de novo.</td></tr><tr><td><code>not_found</code></td><td>O modelo já não existe, ou essa pessoa não o pode ver.</td></tr><tr><td><code>rate_limited</code></td><td>Demasiadas chamadas. Espere retryAfter segundos.</td></tr><tr><td><code>network</code><br><code>internal</code></td><td>Sem ligação, ou algo falhou do nosso lado. A sessão mantém-se: tente de novo.</td></tr></tbody></table></div>
+<h2 id="ifccloud"><a href="#ifccloud">IfcCloud</a></h2><section class="m" id="c-ifccloud"><div><h3><a class="hash" href="#c-ifccloud">IfcCloud</a></h3>
+<pre class="sig"><code><span class="t-kw">new</span> IfcCloud(options: IfcCloudOptions)</code></pre>
+<p>clientId é obrigatório. scopes, redirectUri, storage e baseUrl têm valores seguros por defeito.</p><p class="meta"><span>Desde 1.22</span></p>
+<details class="ty-box"><summary>Tipos: <code>IfcCloudOptions</code>, <code>CloudScope</code></summary><pre id="ct-IfcCloudOptions" tabindex="0"><code>interface IfcCloudOptions {
+  <span class="t-com">/** The public id of your app (`ifca_…`), from Workspace → API. */</span>
+  clientId: string;
+  <span class="t-com">/** What to ask for. Default: `['models:read']`. Ask for the least you need. */</span>
+  scopes?: CloudScope[];
+  <span class="t-com">/**
+   * Where the customer comes back to. Must be registered, character by
+   * character. Default: this page's address without its query and hash.
+   */</span>
+  redirectUri?: string;
+  <span class="t-com">/**
+   * `session` (default) keeps the sign-in for this tab, reloads included.
+   * `memory` forgets it on reload. Nothing is ever kept in localStorage.
+   */</span>
+  storage?: <span class="t-str">'session'</span> | <span class="t-str">'memory'</span>;
+  <span class="t-com">/** Address of the IFC Viewer Online app. Default: where this SDK was loaded from. */</span>
+  baseUrl?: string;
+}</code></pre><pre id="ct-CloudScope" tabindex="0"><code><span class="t-com">// Type definitions for the IFC Viewer SDK (ifc-viewer.es.js).</span>
+<span class="t-com">// GENERATED from src/sdk/ifc-viewer-sdk.ts by `npm run build:sdk` — do not edit.</span>
+<span class="t-com">/** What an app may ask for. `models:write` includes reading. */</span>
+type CloudScope = <span class="t-str">'models:read'</span> | <span class="t-str">'models:write'</span>;</code></pre></details></div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> cloud = <span class="t-kw">new</span> IfcCloud({
+  clientId: <span class="t-str">"ifca_AbCdEfGhIjKlMnOpQrStUvWx"</span>,
+  scopes: [<span class="t-str">"models:read"</span>],
+});</code></pre></figure></section><section class="m" id="c-ready"><div><h3><a class="hash" href="#c-ready">ready</a></h3>
+<pre class="sig"><code>ready: Promise&lt;<span class="t-kw">void</span>&gt;</code></pre>
+<p>Resolve-se quando termina um início de sessão que voltou a esta página. Espere-a antes de ler isSignedIn.</p><p class="meta"><span>Desde 1.22</span></p>
+</div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">await</span> cloud.ready;
+render(cloud.isSignedIn);</code></pre></figure></section><section class="m" id="c-issignedin"><div><h3><a class="hash" href="#c-issignedin">isSignedIn</a></h3>
+<pre class="sig"><code>isSignedIn: boolean</code></pre>
+<p>Se há sessão.</p><p class="meta"><span>Desde 1.22</span></p>
+</div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code>button.hidden = cloud.isSignedIn;</code></pre></figure></section><section class="m" id="c-onchange"><div><h3><a class="hash" href="#c-onchange">onChange</a></h3>
+<pre class="sig"><code>onChange(
+  listener: (signedIn: boolean) =&gt; <span class="t-kw">void</span>,
+): () =&gt; <span class="t-kw">void</span></code></pre>
+<p>É chamado com true ou false quando a sessão começa ou termina. Devolve a função que o para.</p><p class="meta"><span>Desde 1.22</span></p>
+</div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> stop = cloud.onChange((signedIn) =&gt; render(signedIn));</code></pre></figure></section><section class="m" id="c-signin"><div><h3><a class="hash" href="#c-signin">signIn</a></h3>
+<pre class="sig"><code>signIn(
+  options?: { mode?: <span class="t-str">'popup'</span> | <span class="t-str">'redirect'</span> },
+): Promise&lt;<span class="t-kw">void</span>&gt;</code></pre>
+<p>Pede ao cliente que inicie sessão e permita a sua app, numa janela ou saindo da página e voltando.</p><p class="meta"><span>Desde 1.22</span></p>
+</div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code>button.onclick = () =&gt; cloud.signIn();
+phoneButton.onclick = () =&gt; cloud.signIn({ mode: <span class="t-str">"redirect"</span> });</code></pre></figure></section><section class="m" id="c-signout"><div><h3><a class="hash" href="#c-signout">signOut</a></h3>
+<pre class="sig"><code>signOut(): Promise&lt;<span class="t-kw">void</span>&gt;</code></pre>
+<p>Termina a ligação aqui e no nosso servidor. Nunca falha.</p><p class="meta"><span>Desde 1.22</span></p>
+</div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">await</span> cloud.signOut();</code></pre></figure></section><section class="m" id="c-getaccount"><div><h3><a class="hash" href="#c-getaccount">getAccount</a></h3>
+<pre class="sig"><code>getAccount(): Promise&lt;CloudAccount&gt;</code></pre>
+<p>Plano, função, o que a sua app pode fazer, espaço de trabalho e armazenamento livre. Sem nome nem e-mail.</p><p class="meta"><span>Desde 1.22</span></p>
+<details class="ty-box"><summary>Tipos: <code>CloudAccount</code></summary><pre id="ct-CloudAccount" tabindex="0"><code>interface CloudAccount {
+  plan: string;
+  <span class="t-com">/** The person's role in the workspace. */</span>
+  role: <span class="t-str">'owner'</span> | <span class="t-str">'admin'</span> | <span class="t-str">'editor'</span> | <span class="t-str">'reviewer'</span> | <span class="t-str">'viewer'</span> | <span class="t-str">'guest'</span>;
+  <span class="t-com">/** What this app may do now: the smaller of what was granted and what the role allows. */</span>
+  scopes: CloudScope[];
+  workspace: {
+    id: string;
+    name: string;
+    type: <span class="t-str">'personal'</span> | <span class="t-str">'company'</span>;
+  };
+  storage: {
+    usedBytes: number;
+    limitBytes: number;
+  };
+  maxFileBytes: number;
+}</code></pre></details></div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> { plan, workspace, storage } = <span class="t-kw">await</span> cloud.getAccount();
+<span class="t-kw">const</span> free = storage.limitBytes - storage.usedBytes;</code></pre></figure></section><section class="m" id="c-listmodels"><div><h3><a class="hash" href="#c-listmodels">listModels</a></h3>
+<pre class="sig"><code>listModels(
+  options?: { search?: string; limit?: number; after?: string } &amp; Pick&lt;CloudRequestOptions, <span class="t-str">'signal'</span>&gt;,
+): Promise&lt;{ models: CloudModel[]; next: string | <span class="t-const">null</span> }&gt;</code></pre>
+<p>A versão mais recente de cada modelo, por nome. Passe next como after para a página seguinte.</p><p class="meta"><span>Desde 1.22</span></p>
+<details class="ty-box"><summary>Tipos: <code>CloudRequestOptions</code>, <code>CloudProgress</code>, <code>CloudModel</code></summary><pre id="ct-CloudRequestOptions" tabindex="0"><code>interface CloudRequestOptions {
+  signal?: AbortSignal;
+  onProgress?: (p: CloudProgress) =&gt; <span class="t-kw">void</span>;
+}</code></pre><pre id="ct-CloudProgress" tabindex="0"><code>interface CloudProgress {
+  loaded: number;
+  total: number;
+  percent: number;
+}</code></pre><pre id="ct-CloudModel" tabindex="0"><code><span class="t-com">/** One version of a model. `id` belongs to the version; `name` to the model. */</span>
+interface CloudModel {
+  id: string;
+  name: string;
+  <span class="t-com">/** 1, 2, 3… A new file under the same name is a new version. */</span>
+  version: number;
+  fileName: string;
+  <span class="t-com">/** SHA-256 of the file, lowercase hex. */</span>
+  fileHash: string;
+  sizeBytes: number;
+  state: <span class="t-str">'wip'</span> | <span class="t-str">'shared'</span> | <span class="t-str">'published'</span> | <span class="t-str">'archived'</span>;
+  <span class="t-com">/** Health Score measured on the server, or null when it was not validated there. */</span>
+  score: number | <span class="t-const">null</span>;
+  createdAt: Date;
+}</code></pre></details></div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">let</span> after: string | <span class="t-const">undefined</span>;
+<span class="t-kw">do</span> {
+  <span class="t-kw">const</span> page = <span class="t-kw">await</span> cloud.listModels({ search: <span class="t-str">"house"</span>, limit: <span class="t-num">50</span>, after });
+  page.models.forEach((m) =&gt; addRow(m.name, m.version));
+  after = page.next ?? <span class="t-const">undefined</span>;
+} <span class="t-kw">while</span> (after);</code></pre></figure></section><section class="m" id="c-getversions"><div><h3><a class="hash" href="#c-getversions">getVersions</a></h3>
+<pre class="sig"><code>getVersions(
+  model: CloudModel | string,
+): Promise&lt;CloudModel[]&gt;</code></pre>
+<p>Todas as versões de um modelo, a mais recente primeiro.</p><p class="meta"><span>Desde 1.22</span></p>
+<p class="uses">Tipos: <a href="#ct-CloudModel"><code>CloudModel</code></a></p></div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> versions = <span class="t-kw">await</span> cloud.getVersions(model);</code></pre></figure></section><section class="m" id="c-download"><div><h3><a class="hash" href="#c-download">download</a></h3>
+<pre class="sig"><code>download(
+  model: CloudModel | string,
+  options?: CloudRequestOptions,
+): Promise&lt;{ name: string; bytes: ArrayBuffer }&gt;</code></pre>
+<p>Os bytes de um modelo, verificados com o SHA-256.</p><p class="meta"><span>Desde 1.22</span></p>
+<p class="uses">Tipos: <a href="#ct-CloudModel"><code>CloudModel</code></a>, <a href="#ct-CloudRequestOptions"><code>CloudRequestOptions</code></a></p></div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> { name, bytes: ifc } = <span class="t-kw">await</span> cloud.download(model, {
+  onProgress: (p) =&gt; { bar.value = p.percent; },
+});</code></pre></figure></section><section class="m" id="c-upload"><div><h3><a class="hash" href="#c-upload">upload</a></h3>
+<pre class="sig"><code>upload(
+  file: File | { name: string; bytes: ArrayBuffer | Uint8Array | Blob },
+  options?: { name?: string } &amp; CloudRequestOptions,
+): Promise&lt;CloudModel&gt;</code></pre>
+<p>Guarda um IFC no espaço do cliente. Precisa de <code>models:write</code>.</p><p class="meta"><span>Desde 1.22</span></p>
+<p class="uses">Tipos: <a href="#ct-CloudRequestOptions"><code>CloudRequestOptions</code></a>, <a href="#ct-CloudModel"><code>CloudModel</code></a></p></div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> saved = <span class="t-kw">await</span> cloud.upload(file, {
+  name: <span class="t-str">"House"</span>,   <span class="t-com">// a new file under the same name is its next version</span>
+  onProgress: (p) =&gt; { bar.value = p.percent; },
+});</code></pre></figure></section><section class="m" id="c-open"><div><h3><a class="hash" href="#c-open">open</a></h3>
+<pre class="sig"><code>open&lt;T&gt;(
+  viewer: ModelTarget&lt;T&gt;,
+  model: CloudModel | string,
+  options?: CloudRequestOptions,
+): Promise&lt;T&gt;</code></pre>
+<p>Descarrega um modelo e mostra-o no visualizador.</p><p class="meta"><span>Desde 1.22</span></p>
+<details class="ty-box"><summary>Tipos: <code>ModelTarget</code></summary><p class="uses"><a href="#ct-CloudModel"><code>CloudModel</code></a>, <a href="#ct-CloudRequestOptions"><code>CloudRequestOptions</code></a></p><pre id="ct-ModelTarget" tabindex="0"><code><span class="t-com">/** Anything with IfcViewer's `add`: the viewer itself or an `&lt;ifc-viewer&gt;` element. */</span>
+interface ModelTarget&lt;T = unknown&gt; {
+  add(name: string, bytes: ArrayBuffer): Promise&lt;T&gt;;
+}</code></pre></details></div>
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> loaded = <span class="t-kw">await</span> cloud.open(viewer, model);</code></pre></figure></section>
+<p class="nextp"><span>Seguinte</span><a href="/sdk/pt/guides/">Guias</a></p></main></div>
+<footer class="sf" data-site-footer lang="pt">
+    <div class="sf-in">
+      <section class="sf-draw" aria-labelledby="sf-t">
+        <div class="sf-say"><h2 id="sf-t">De uma casa de 7 metros a uma torre de 632</h2><p>Modelos IFC que pode abrir aqui, todos à mesma escala. Cada silhueta vem da geometria do próprio ficheiro.</p></div>
+        <ul class="sf-sky">
+        <li class="sf-m sf-duplex"><a href="/pt/?model=/Ifc2x3_Duplex_Architecture.ifc" rel="nofollow" title="Abrir Duplex no visualizador (IFC, 2 MB)">
+          <span class="sf-e" style="--w:17.9;--h:6.6"><i style="--src:url(/brand/elevations/duplex.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Duplex</span> <span class="sf-h">6,6 m</span></span>
+        </a></li>
+        <li class="sf-m sf-torre-poblenou"><a href="/pt/?model=/models/torre-poblenou/BCN-IVO-ZZ-XX-M3-Z-0002.ifc" rel="nofollow" title="Abrir Torre Poblenou no visualizador (IFC, 3 MB)">
+          <span class="sf-e" style="--w:51;--h:82"><i style="--src:url(/brand/elevations/torre-poblenou.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Torre Poblenou</span> <span class="sf-h">82 m</span></span>
+        </a></li>
+        <li class="sf-m sf-hotel-vela"><a href="/pt/?model=/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-S-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-M-0002.ifc" rel="nofollow" title="Abrir Hotel Vela no visualizador (IFC, 7 MB)">
+          <span class="sf-e" style="--w:127.4;--h:98.8"><i style="--src:url(/brand/elevations/hotel-vela.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Hotel Vela</span> <span class="sf-h">98,8 m</span></span>
+        </a></li>
+        <li class="sf-m sf-oriental-pearl"><a href="/pt/?model=/models/oriental-pearl/SHA-IVO-ORIENTAL-PEARL-A-0001.ifc" rel="nofollow" title="Abrir Pérola Oriental no visualizador (IFC, 22 MB)">
+          <span class="sf-e" style="--w:60.1;--h:468"><i style="--src:url(/brand/elevations/oriental-pearl.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Pérola Oriental</span> <span class="sf-h">468 m</span></span>
+        </a></li>
+        <li class="sf-m sf-swfc"><a href="/pt/?model=/models/swfc/SHA-IVO-SWFC-A-0001.ifc" rel="nofollow" title="Abrir SWFC no visualizador (IFC, 13 MB)">
+          <span class="sf-e" style="--w:82.1;--h:492"><i style="--src:url(/brand/elevations/swfc.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">SWFC</span> <span class="sf-h">492 m</span></span>
+        </a></li>
+        <li class="sf-m sf-shanghai-tower"><a href="/pt/?model=/models/shanghai-tower/SHA-IVO-SHANGHAI-TOWER-A-0001.ifc" rel="nofollow" title="Abrir Shanghai Tower no visualizador (IFC, 94 MB)">
+          <span class="sf-e" style="--w:99.1;--h:632.2"><i style="--src:url(/brand/elevations/shanghai-tower.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Shanghai Tower</span> <span class="sf-h">632 m</span></span>
+        </a></li>
+        </ul>
+      </section>
+      <nav class="sf-cols" aria-label="Site">
+        <div><p class="sf-g">Produto</p><ul><li><a href="/pt/">Visualizador</a></li><li><a href="/pt/validador-ifc-online/">Validador IFC</a></li><li><a href="/pt/editor-ifc-online/">Editor IFC</a></li><li><a href="/pt/verificar-classificacao-ifc/">Verificar a classificação IFC</a></li><li><a href="/pt/verificacao-qualidade-ifc/">Verificação de qualidade IFC</a></li><li><a href="/pt/integracoes/">Integrações</a></li><li><a href="/sdk/pt/">SDK para programadores</a></li><li><a href="/pt/precos/">Preços</a></li></ul></div>
+        <div><p class="sf-g">Soluções</p><ul><li><a href="/pt/para-construtoras/">Construtoras</a></li><li><a href="/pt/para-engenharias/">Engenharias</a></li><li><a href="/pt/controlo-entregas-ifc/">Controlo de entregas</a></li><li><a href="/pt/cde-leve-gabinete-bim/">CDE leve</a></li><li><a href="/pt/alternativa-ao-solibri/">Alternativa ao Solibri</a></li></ul></div>
+        <div><p class="sf-g">Recursos</p><ul><li><a href="/pt/fix/">Guias de correção</a></li><li><a href="/pt/blog/">Blog</a></li><li><a href="/pt/exemplos-visualizador-ifc/">Exemplos</a></li><li><a href="/pt/videos/">Vídeos</a></li><li><a href="/pt/help/">Ajuda</a></li></ul></div>
+        <div><p class="sf-g">Projeto</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">Código-fonte no GitHub</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">Privacidade</a></li><li><a href="/terms/">Termos</a></li></ul></div>
+      </nav>
+      <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Idioma</p><ul><li><a href="/sdk/accounts/" hreflang="en" lang="en">English</a></li><li><a href="/sdk/es/accounts/" hreflang="es" lang="es">Español</a></li><li><a href="/sdk/de/accounts/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/sdk/fr/accounts/" hreflang="fr" lang="fr">Français</a></li><li><span lang="pt" aria-current="true">Português</span></li><li><a href="/sdk/it/accounts/" hreflang="it" lang="it">Italiano</a></li><li><a href="/sdk/ca/accounts/" hreflang="ca" lang="ca">Català</a></li><li><a href="/sdk/zh/accounts/" hreflang="zh" lang="zh">中文</a></li><li><a href="/sdk/ja/accounts/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/sdk/th/accounts/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
+      <p class="sf-end"><span>O visualizador gratuito lê os seus ficheiros no navegador. Não os envia.</span> <span>© 2026 IFC Viewer Online · Feito por <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+    </div>
+  </footer>
+<script>(function(){function mountSiteHeader(root, opts) {
+opts = opts || {}
+var doc = root.ownerDocument, win = doc.defaultView
+var all = Array.prototype.slice.call(root.querySelectorAll('details'))
+var sheet = root.querySelector('.sn-m'), panel = root.querySelector('.sn-sheet'), burger = sheet.querySelector('summary')
+var offs = [], locked = null
+function on(el, type, fn, cap) { el.addEventListener(type, fn, cap); offs.push(function () { el.removeEventListener(type, fn, cap) }) }
+function scroller() {
+for (var el = root.parentElement; el && el !== doc.body; el = el.parentElement) {
+if (/auto|scroll/.test(win.getComputedStyle(el).overflowY)) return el
+}
+return doc.documentElement
+}
+function lock(yes) {
+if (yes && !locked) { var el = scroller(); locked = { el: el, was: el.style.overflow }; el.style.overflow = 'hidden' }
+else if (!yes && locked) { locked.el.style.overflow = locked.was; locked = null }
+}
+function closeAll(except) { if (!except) root.querySelector('.sn-nav').removeAttribute('data-dir'); all.forEach(function (d) { if (d !== except) d.open = false }) }
+var bar = root.querySelector('.sn-nav'), drops = all.filter(function (d) { return d !== sheet }), timer = 0
+function show(d) {
+var was = drops.filter(function (x) { return x.open && x !== d })[0]
+if (was) bar.setAttribute('data-dir', drops.indexOf(d) > drops.indexOf(was) ? 'next' : 'prev')
+else bar.removeAttribute('data-dir')
+d.open = true
+closeAll(d)
+}
+drops.forEach(function (d) {
+var s = d.querySelector('summary')
+on(s, 'click', function (e) { e.preventDefault(); if (d.open) { bar.removeAttribute('data-dir'); d.open = false } else show(d) })
+on(s, 'pointerenter', function (e) {
+win.clearTimeout(timer)
+if (e.pointerType !== 'mouse' || d.open || !drops.some(function (x) { return x.open })) return
+timer = win.setTimeout(function () { if (drops.some(function (x) { return x.open })) show(d) }, 130)
+})
+on(s, 'pointerleave', function () { win.clearTimeout(timer) })
+})
+all.forEach(function (d) {
+on(d, 'toggle', function () {
+if (d.open) closeAll(d)
+if (d === sheet) lock(d.open)
+})
+if (d !== sheet) on(d, 'focusout', function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false })
+})
+on(doc, 'pointerdown', function (e) { if (!root.contains(e.target)) closeAll(); else all.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false }) })
+on(doc, 'keydown', function (e) {
+var open = all.filter(function (d) { return d.open })[0]
+if (!open) return
+if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open !== sheet && open.contains(doc.activeElement)) {
+var links = Array.prototype.slice.call(open.querySelectorAll('a[href]')), at = links.indexOf(doc.activeElement)
+e.preventDefault(); links[(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + links.length) % links.length].focus(); return
+}
+if (e.key === 'Escape') { e.preventDefault(); open.open = false; open.querySelector('summary').focus(); return }
+if (e.key !== 'Tab' || open !== sheet) return
+var items = [burger].concat(Array.prototype.slice.call(panel.querySelectorAll('a[href],button,select'))).filter(function (x) { return x.getClientRects().length })
+var first = items[0], last = items[items.length - 1]
+if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus() }
+else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus() }
+})
+on(win, 'resize', function () { if (sheet.open && !burger.getClientRects().length) sheet.open = false })
+on(root, 'click', function (e) {
+var a = e.target.closest('a[href]')
+if (a) {
+closeAll()
+if (opts.onLink && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) opts.onLink(a, e)
+return
+}
+if (e.target.closest('[data-sn-theme]')) {
+if (opts.onTheme) { opts.onTheme(); return }
+var el = doc.documentElement
+var cur = el.dataset.theme || (win.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+el.dataset.theme = cur === 'light' ? 'dark' : 'light'
+try { win.localStorage.setItem('lp-theme', el.dataset.theme) } catch (_) { /* private mode */ }
+}
+})
+var langs = opts.langs || Array.prototype.slice.call(doc.querySelectorAll('link[rel="alternate"][hreflang]'))
+.map(function (l) { return { code: l.getAttribute('hreflang'), href: new URL(l.href, win.location.href).pathname } })
+.filter(function (l) { return l.code !== 'x-default' })
+root.querySelectorAll('.sn-lang').forEach(function (box) {
+var select = box.querySelector('select'), names = {}
+Array.prototype.slice.call(select.options).forEach(function (o) { names[o.value] = o })
+var keep = langs.filter(function (l) { return names[l.code] })
+if (!opts.onLang) Object.keys(names).forEach(function (c) { if (!keep.some(function (l) { return l.code === c })) names[c].hidden = names[c].disabled = true })
+box.hidden = !opts.onLang && keep.length < 2
+on(select, 'change', function () {
+if (opts.onLang) { opts.onLang(select.value); return }
+var hit = keep.filter(function (l) { return l.code === select.value })[0]
+if (hit) win.location.href = hit.href
+})
+})
+return function () { win.clearTimeout(timer); lock(false); offs.forEach(function (f) { f() }) }
+}
+document.querySelectorAll('.sn').forEach(function(h){mountSiteHeader(h)})})()</script>
+<script>(function () {
+  var d = document, $ = function (s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)) }
+
+  // Links to the old single page (/sdk/#m-addfromurl, #recipes…) land where that part lives now.
+  var h = location.hash.slice(1), base = d.body.dataset.base
+  if (d.body.dataset.page === 'start' && h && !d.getElementById(h)) {
+    var to = /^(m-|grp-|t-|api$)/.test(h) ? 'reference/' : /^(versions|changelog)$/.test(h) ? 'versions/' : /^(concepts|recipes|validation|faq)$/.test(h) ? 'guides/' : ''
+    if (to) { location.replace(base + to + (h === 'api' ? '' : '#' + h)); return }
+  }
+
+  // Copy
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]'); if (!b) return
+    navigator.clipboard.writeText(b.closest('figure').querySelector('code').textContent).then(function () {
+      var was = b.textContent; b.textContent = b.dataset.copy; b.classList.add('ok')
+      setTimeout(function () { b.textContent = was; b.classList.remove('ok') }, 1500)
+    })
+  })
+
+  // A link to a type opens the box it is in.
+  function reveal() {
+    var t = location.hash && d.getElementById(decodeURIComponent(location.hash.slice(1))), box = t && t.closest('details')
+    if (box && !box.open) { box.open = true; t.scrollIntoView() }
+  }
+  addEventListener('hashchange', reveal); reveal()
+
+  // Tabs
+  $('[role=tablist]').forEach(function (list) {
+    var tabs = $('[role=tab]', list)
+    function show(i, focus) {
+      tabs.forEach(function (t, j) {
+        t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1
+        d.getElementById(t.getAttribute('aria-controls')).hidden = i !== j
+      })
+      if (focus) tabs[i].focus()
+    }
+    tabs.forEach(function (t, i) {
+      t.onclick = function () { show(i); try { localStorage.setItem('ifcsdk-tab-fw', i) } catch (e) {} }
+      t.onkeydown = function (e) {
+        var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
+        if (n != null) { e.preventDefault(); show((n + tabs.length) % tabs.length, true) }
+      }
+    })
+    try { var s = Number(localStorage.getItem('ifcsdk-tab-fw')); if (s && tabs[s]) show(s) } catch (e) {}
+  })
+
+  // Where the reader is, in the side list
+  var links = {}
+  $('.side a[href^="#"]').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a })
+  var marks = Object.keys(links).map(function (id) { return d.getElementById(id) }).filter(Boolean)
+  if (marks.length && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return
+        for (var k in links) links[k].removeAttribute('aria-current')
+        var a = links[e.target.id], side = d.querySelector('.side details')
+        a.setAttribute('aria-current', 'true')
+        if (side.scrollHeight > side.clientHeight) { var r = a.getBoundingClientRect(), s = side.getBoundingClientRect(); if (r.top < s.top || r.bottom > s.bottom) side.scrollTop += r.top - s.top - s.height / 2 }
+      })
+    }, { rootMargin: '-15% 0px -75% 0px' })
+    marks.forEach(function (m) { io.observe(m) })
+  }
+  // On a phone the list is closed, and closes again once a part is chosen.
+  var menu = d.querySelector('.side details')
+  if (menu) {
+    var wide = matchMedia('(min-width:1000px)'), fit = function () { menu.open = wide.matches }
+    fit(); wide.addEventListener('change', fit)
+    menu.addEventListener('click', function (e) { if (!wide.matches && e.target.closest('a')) menu.open = false })
+  }
+
+  // Search: the index loads when the field is first used.
+  var q = d.getElementById('q'), out = d.getElementById('q-list'), index = null, at = -1
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';' }) }
+  function load() { return index = index || fetch(q.dataset.index).then(function (r) { return r.json() }).catch(function () { index = null; return [] }) }
+  function close() { out.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); at = -1 }
+  function find() {
+    var s = q.value.trim().toLowerCase(); if (!s) { close(); return }
+    load().then(function (all) {
+      if (q.value.trim().toLowerCase() !== s) return
+      var hits = all.map(function (x) {
+        var n = x[0].toLowerCase(), i = n.indexOf(s)
+        return [i === 0 ? 0 : i > 0 ? 1 : x[3].toLowerCase().indexOf(s) >= 0 ? 2 : 9, x]
+      }).filter(function (x) { return x[0] < 9 }).sort(function (a, b) { return a[0] - b[0] || a[1][0].length - b[1][0].length }).slice(0, 12)
+      out.innerHTML = hits.length ? hits.map(function (x, i) { x = x[1]; return '<li role="option" id="q-' + i + '" aria-selected="false"><a tabindex="-1" href="' + base + x[2] + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small><span>' + esc(x[3]) + '</span></a></li>' }).join('') : '<li class="none">' + esc(q.dataset.none) + '</li>'
+      out.hidden = false; q.setAttribute('aria-expanded', 'true'); at = -1
+    })
+  }
+  q.onfocus = load; q.oninput = find
+  q.onkeydown = function (e) {
+    var o = $('[role=option]', out)
+    if (e.key === 'Escape') { close(); return }
+    if (e.key === 'Enter') { var a = o[Math.max(at, 0)]; if (a && !out.hidden) { e.preventDefault(); a.firstChild.click() } return }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' || !o.length) return
+    e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + o.length) % o.length
+    o.forEach(function (x, i) { x.setAttribute('aria-selected', String(i === at)) }); o[at].scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', o[at].id)
+  }
+  out.addEventListener('click', function (e) { if (e.target.closest('a')) { close(); q.blur() } })
+  d.addEventListener('click', function (e) { if (!e.target.closest('.find')) close() })
+  d.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); q.focus() }
+  })
+
+  // Demo: nothing of the viewer loads before the button.
+  var demo = d.getElementById('demo-run'); if (!demo) return
+  var say = d.getElementById('demo-out'), calls = $('[data-call]'), viewer, busy = false
+  function print(v) {
+    var s = v === undefined ? 'undefined' : JSON.stringify(v, function (k, x) { return Array.isArray(x) && x.length > 3 ? x.slice(0, 3).concat('… ' + (x.length - 3)) : x }, 2)
+    say.textContent = s.length > 1400 ? s.slice(0, 1400) + '\n…' : s
+  }
+  function run(btn, job) {
+    if (busy) return; busy = true
+    calls.forEach(function (c) { c.removeAttribute('aria-current') }); btn.setAttribute('aria-current', 'true'); say.textContent = '…'
+    return Promise.resolve().then(job).then(print, function (e) { say.textContent = String(e) }).then(function () { busy = false })
+  }
+  var jobs = {
+    add: function () { return fetch('/Ifc2x3_Duplex_Architecture.ifc').then(function (r) { return r.arrayBuffer() }).then(function (b) { return viewer.add('house.ifc', b) }) },
+    getStats: function () { return viewer.getStats() },
+    findElements: function () { return viewer.findElements({ ifcClass: 'IfcDoor', limit: 3 }) },
+    isolate: function () { return viewer.isolate('IfcWallStandardCase') },
+    showAll: function () { return viewer.showAll() },
+    addSection: function () { return viewer.addSection({ axis: 'y', offset: 4 }) },
+    frame: function () { return viewer.frame({ view: 'top' }) },
+    validate: function () { return viewer.validate() },
+  }
+  demo.onclick = function () {
+    demo.disabled = true; say.parentNode.hidden = false
+    import('/sdk/ifc-viewer.es.js').then(function (sdk) {
+      viewer = new sdk.IfcViewer('#demo-view', { ui: 'embed', lang: d.documentElement.lang, title: 'IFC Viewer' })
+      viewer.on('model-progress', function (p) { say.textContent = p.phase + ' ' + Math.round(p.percent) + ' %' })
+      return run(calls[0], jobs.add)
+    }).then(function () { demo.parentNode.remove(); calls.forEach(function (c) { c.disabled = false }) }, function (e) { demo.disabled = false; say.textContent = String(e) })
+  }
+  calls.forEach(function (c) { c.onclick = function () { run(c, jobs[c.dataset.call]) } })
+})()
+</script>
+</body>
+</html>

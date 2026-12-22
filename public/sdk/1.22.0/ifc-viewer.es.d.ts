@@ -372,6 +372,12 @@ export interface IfcViewerOptions {
     aspectRatio?: string;
     /** Slow idle orbit once the model is in (`true` = 6°/s, or degrees per second). Stops at the first touch. */
     turntable?: boolean | number;
+    /**
+     * `false`: the viewer sends no usage events and no anonymous Health Score.
+     * It never sends file names or contents, with or without this. Default: the
+     * visitor's own choice and browser signals (GPC, DNT) decide. Since v1.22.
+     */
+    analytics?: boolean;
     /** `false` hides the ground grid under the model. Default: shown. Since v1.20. */
     grid?: boolean;
     /**

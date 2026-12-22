@@ -10,6 +10,7 @@
 import type { StoredPlan } from '../lib/plans/entitlements'
 import { create } from 'zustand'
 import { rememberAccount } from '../lib/site-nav/account-hint'
+import { isViewerFrame } from '../lib/url-params'
 
 export type CloudAccountStatus =
   | 'disabled' // no VITE_CLERK_PUBLISHABLE_KEY — accounts do not exist
@@ -78,8 +79,11 @@ export const openFeatureRequest = (source = 'unknown', preset: FeatureRequestPre
 /** Apps built with the SDK may sign customers in: the /connect page and its workspace screen. Off until the API is. */
 export const isConnectOpen = (): boolean => import.meta.env.VITE_FEATURE_SDK_CONNECT === 'true'
 
+// Read once: the address may change while the app runs, what kind of window it is does not.
+const viewerFrame = isViewerFrame()
+
 export const isAccountEnabled = (): boolean =>
-  Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
+  Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) && !viewerFrame
 
 export const useCloudAccountStore = create<CloudAccountState>()((set) => ({
   status: isAccountEnabled() ? 'loading' : 'disabled',
