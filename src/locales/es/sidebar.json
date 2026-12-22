@@ -290,7 +290,8 @@
     },
     "terrain": {
       "lifted": "Ajustada al terreno (+{{m}} m)",
-      "undo": "Deshacer"
+      "undo": "Deshacer",
+      "seated": "Asentada en el suelo ({{m}} m)"
     }
   }
 }

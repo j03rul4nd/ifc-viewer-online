@@ -174,6 +174,11 @@ function tryMapConversion(input: AlignInput): PointCloudAlignment | null {
   if (georef.heightM === null) reasons.push('align.reason.noElevationDatum')
   const zP = (oH - heightM) / s
 
+  // A scan of another site entirely (a French survey next to a Barcelona IFC)
+  // reprojects correctly — hundreds of km away, where nobody looks. Same
+  // threshold as the geographic rung: that far, it is not the same site.
+  if (Math.hypot(xP, yP) * s > GEOGRAPHIC_MAX_DISTANCE_M) return null
+
   const exact = sameCrs && georef.heightM !== null && georef.status === 'found'
 
   return {

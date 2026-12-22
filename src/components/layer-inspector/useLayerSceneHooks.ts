@@ -18,7 +18,7 @@ import { useInspectorStore } from '../../lib/inspector'
 import { getSplatLayer } from '../../lib/splat/splat-registry'
 import { getRealityLayers } from '../../lib/reality/import'
 import { applyCloudOffset } from '../../lib/pointcloud/pc-gpu-sync'
-import { measureGroundGap, terrainLift, type GroundGap } from '../../lib/layer-inspector/terrain-fit'
+import { measureGroundGap, terrainLift, floorReseat, type GroundGap } from '../../lib/layer-inspector/terrain-fit'
 import { toast } from '../../stores/toastStore'
 import { openLayerInspector } from './open-layer'
 
@@ -65,6 +65,37 @@ export function useLayerSceneHooks(
   const selRef = useRef(selectedKey)
   selRef.current = selectedKey
 
+  // Dev-only probe for the placement QA harness (scripts/e2e/t387-layer-shots.mjs).
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const onOpen = (e: Event): void => { const d = (e as CustomEvent<{ kind: 'cloud' | 'splat' | 'capture'; id: string }>).detail; openLayerInspector(d.kind, d.id) }
+    window.addEventListener('qa:open-layer', onOpen)
+    ;(window as unknown as { __layerQA?: unknown }).__layerQA = {
+      clouds: () => usePointCloudStore.getState().clouds.map((c) => ({ id: c.id, name: c.fileName, status: c.status, rung: c.alignment?.rung ?? null, offsetY: c.alignment?.offset.y ?? null, epsg: c.frame?.epsgCode ?? null })),
+      splats: () => useSplatStore.getState().layers.map((l) => ({ id: l.id, name: l.name, opacity: l.opacity, transform: l.transform })),
+      async measure() {
+        const v = viewerApiRef.current
+        const sys = v?.peekPointClouds()
+        const geo = useGeoStore.getState().mapMode === 'on' && v ? await v.getGeo() : null
+        const mb = v?.getModelBounds()
+        return usePointCloudStore.getState().clouds.map((c) => {
+          const b = sys?.getBounds(c.id)
+          const s = sys?.samplePoints(c.id, 30_000)
+          const gap = s && geo ? measureGroundGap(s.positions, (x, z) => geo.groundHeightAt(x, z)) : null
+          const ground = s ? measureGroundGap(s.positions, () => 0) : null
+          const centre = b ? { x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2 } : null
+          return {
+            id: c.id, name: c.fileName, rung: c.alignment?.rung ?? null,
+            minY: b?.min.y ?? null, maxY: b?.max.y ?? null, centre,
+            modelFloor: mb ? mb.center.y - mb.size.y / 2 : null, modelCentre: mb ? { x: mb.center.x, z: mb.center.z } : null,
+            groundY: ground?.median ?? null, terrainGap: gap?.median ?? null, patches: gap?.patches ?? 0,
+          }
+        })
+      },
+    }
+    return () => window.removeEventListener('qa:open-layer', onOpen)
+  }, [viewerApiRef])
+
   // ── Click in 3D → layer controls ───────────────────────────────────────────
   useEffect(() => {
     let canvas: HTMLCanvasElement | null = null
@@ -104,6 +135,36 @@ export function useLayerSceneHooks(
       canvas?.removeEventListener('pointerup', onUp)
     }
   }, [viewerApiRef])
+
+  // ── Scan placed from a noisy header floor → seat it on the model's floor ───
+  const seated = useRef(new Set<string>())
+  const readyAll = usePointCloudStore((s) => s.clouds.filter((c) => c.status === 'ready' && c.alignment).map((c) => c.id).join('|'))
+  useEffect(() => {
+    if (!readyAll) return
+    const timer = setTimeout(() => {
+      const v = viewerApiRef.current
+      const system = v?.peekPointClouds()
+      if (!v || !system) return
+      for (const c of usePointCloudStore.getState().clouds) {
+        if (seated.current.has(c.id) || c.status !== 'ready' || !c.alignment) continue
+        const sample = system.samplePoints(c.id, 30_000)
+        if (!sample) continue
+        seated.current.add(c.id)
+        const mb = v.getModelBounds()
+        const floor = mb ? mb.center.y - mb.size.y / 2 : 0
+        const ground = measureGroundGap(sample.positions, () => 0)?.median ?? null
+        const d = floorReseat(c.alignment.rung, c.alignment.offset.y, ground, floor)
+        if (d === 0) continue
+        applyCloudOffset(system, c.id, { y: d })
+        toast(t('layer.terrain.seated', { m: (d > 0 ? '+' : '') + d.toFixed(1) }), 'info', {
+          duration: 12_000,
+          action: { label: t('layer.terrain.undo'), run: () => { applyCloudOffset(v.peekPointClouds(), c.id, { y: 0 }) } },
+        })
+        terrainFitLog.push({ cloudId: c.id, name: c.name || c.fileName, before: ground === null ? null : { median: ground - floor, patches: 0 }, lift: d, after: { median: ground! + d - floor, patches: 0 } })
+      }
+    }, 2000)
+    return () => clearTimeout(timer)
+  }, [readyAll, viewerApiRef, t])
 
   // ── Georeferenced scan below the terrain → lift it onto the ground ─────────
   const mapOn = useGeoStore((s) => s.mapMode === 'on')

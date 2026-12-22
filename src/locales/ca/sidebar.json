@@ -289,7 +289,8 @@
     },
     "terrain": {
       "lifted": "Ajustat al terreny (+{{m}} m)",
-      "undo": "Desfer"
+      "undo": "Desfer",
+      "seated": "Assentat a terra ({{m}} m)"
     }
   }
 }

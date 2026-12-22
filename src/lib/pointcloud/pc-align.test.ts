@@ -531,3 +531,18 @@ describe('the model may be drawn away from its own coordinates', () => {
     expect(manual.origin).toEqual(bare.origin)
   })
 })
+
+describe('alignCloud — a scan of another site', () => {
+  it('does not place a survey 340 km from the model: grid rung refused, it lands at the model', () => {
+    const g = georef({ eastings: 500_000, northings: 4_500_000, heightM: 0 })
+    const far = frameOf({ x: 840_000, y: 4_500_000, z: 0 }, { x: 840_200, y: 4_500_200, z: 30 })
+    const a = alignCloud({ frame: far, georef: g, placement: null, modelBounds: MODEL_BOUNDS })
+    expect(a.rung).not.toBe('map-conversion')
+    expect(Math.hypot(a.origin.x, a.origin.z)).toBeLessThan(1000)
+  })
+  it('a survey a few km away still aligns by its grid', () => {
+    const g = georef({ eastings: 500_000, northings: 4_500_000, heightM: 0 })
+    const near = frameOf({ x: 503_000, y: 4_500_000, z: 0 }, { x: 503_200, y: 4_500_200, z: 30 })
+    expect(alignCloud({ frame: near, georef: g, placement: null, modelBounds: MODEL_BOUNDS }).rung).toBe('map-conversion')
+  })
+})

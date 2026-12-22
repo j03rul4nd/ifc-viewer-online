@@ -290,7 +290,8 @@
     },
     "terrain": {
       "lifted": "Fitted to terrain (+{{m}} m)",
-      "undo": "Undo"
+      "undo": "Undo",
+      "seated": "Set on the ground ({{m}} m)"
     }
   }
 }

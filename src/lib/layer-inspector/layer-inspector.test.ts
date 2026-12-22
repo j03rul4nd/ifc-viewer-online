@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
   resolveLayerView, cloudCarry, applyCloudCarry, splatCarry, applySplatCarry, newLayerId,
-  fitToModel, placeBeside, composeSplat, framePose,
+  fitToModel, placeBeside, composeSplat, framePose, robustBox,
 } from './layer-inspector'
 import { measureGroundGap, terrainLift } from './terrain-fit'
 import type { PointCloudEntry } from '../pointcloud/pc-types'
@@ -148,5 +148,34 @@ describe('terrain fit', () => {
   })
   it('no terrain under the scan → no verdict', () => {
     expect(measureGroundGap(scan(0), () => null)).toBeNull()
+  })
+})
+
+describe('robust box', () => {
+  it('ignores noise points far above and below the scan', () => {
+    const pts: number[] = []
+    for (let i = 0; i < 1000; i++) pts.push(i % 100, 10 + (i % 7), Math.floor(i / 100))
+    pts.push(50, -190, 5, 50, 320, 5) // multipath + a bird
+    const b = robustBox(pts)!
+    expect(b.min[1]).toBeGreaterThanOrEqual(10)
+    expect(b.max[1]).toBeLessThanOrEqual(16)
+    // Beside the model, the floor now lands on the model floor, not 186 m up.
+    const m = placeBeside(b, { min: [0, 0, 0], max: [10, 6, 10] }, false)
+    expect(b.min[1] + m.delta[1]).toBeCloseTo(0)
+    expect(Math.abs(m.delta[1])).toBeLessThan(20)
+  })
+})
+
+describe('floor re-seat (header floor polluted by noise)', () => {
+  it('a Barcelona tile seated 186 m above the model by its noisy header comes down', async () => {
+    const { floorReseat } = await import('./terrain-fit')
+    expect(floorReseat('manual', 0, 184.5, -1.3)).toBeCloseTo(-185.8)
+    expect(floorReseat('geographic', 0, -40, 0)).toBe(40)
+  })
+  it('leaves surveyed rungs, small gaps and user placements alone', async () => {
+    const { floorReseat } = await import('./terrain-fit')
+    expect(floorReseat('map-conversion', 0, 184, 0)).toBe(0)
+    expect(floorReseat('manual', 0, 1.5, 0)).toBe(0)
+    expect(floorReseat('manual', 3, 184, 0)).toBe(0)
   })
 })

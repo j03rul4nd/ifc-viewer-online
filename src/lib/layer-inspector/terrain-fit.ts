@@ -71,3 +71,19 @@ export function terrainLift(gap: GroundGap | null, tolerance = BURIED_TOLERANCE_
   if (!gap || !(gap.median < -tolerance)) return 0
   return Math.round(-gap.median * 100) / 100
 }
+
+/** Past this, a scan's ground and the model's floor visibly disagree. */
+export const FLOOR_TOLERANCE_M = 2
+
+/**
+ * Rungs that put the scan's floor on the model's floor from the file HEADER's
+ * min Z. Airborne LiDAR's header includes multipath noise far below the ground,
+ * so the real ground ended up 150-200 m above the model. Re-seat on the
+ * measured ground instead. Returns metres to move (signed), 0 when fine.
+ */
+export function floorReseat(rung: string | null, offsetY: number, groundY: number | null, modelFloor: number): number {
+  if (rung !== 'manual' && rung !== 'geographic') return 0
+  if (offsetY !== 0 || groundY === null) return 0 // the user placed it: theirs
+  const d = modelFloor - groundY
+  return Math.abs(d) > FLOOR_TOLERANCE_M ? Math.round(d * 100) / 100 : 0
+}

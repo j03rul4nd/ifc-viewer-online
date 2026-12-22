@@ -15,7 +15,7 @@ import type { ViewerAPI } from '../../lib/viewer'
 import type { LayerTarget } from '../../lib/inspector'
 import {
   resolveLayerView, cloudCarry, applyCloudCarry, splatCarry, applySplatCarry, newLayerId,
-  fitToModel, placeBeside, composeSplat, offsetAfterMove, framePose, toDeg, toRad,
+  fitToModel, placeBeside, composeSplat, robustBox, offsetAfterMove, framePose, toDeg, toRad,
   type Box, type CaptureSummary, type LayerView, type UniformMove,
 } from '../../lib/layer-inspector/layer-inspector'
 import { usePointCloudStore } from '../../stores/pointCloudStore'
@@ -71,7 +71,11 @@ function modelBox(v: ViewerAPI | null): Box | null {
 }
 
 async function layerBox(v: ViewerAPI | null, view: Pick<LayerView, 'kind' | 'id'>): Promise<Box | null> {
-  if (view.kind === 'cloud') return toBox(v?.peekPointClouds()?.getBounds(view.id) ?? null)
+  if (view.kind === 'cloud') {
+    // The resident sample without its noise; the header box includes birds and multipath.
+    const sample = v?.peekPointClouds()?.samplePoints(view.id, 40_000)
+    return (sample ? robustBox(sample.positions) : null) ?? toBox(v?.peekPointClouds()?.getBounds(view.id) ?? null)
+  }
   if (view.kind === 'splat') {
     const o = getSplatLayer(view.id)?.object
     if (!o) return null

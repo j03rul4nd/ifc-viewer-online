@@ -286,3 +286,22 @@ export function framePose(b: Box): { position: Vec3; target: Vec3 } | null {
 /** Degrees ↔ radians for the numeric fields. */
 export const toDeg = (r: number): number => Math.round((r * 180) / Math.PI * 10) / 10
 export const toRad = (d: number): number => (d * Math.PI) / 180
+
+/**
+ * Box of a point sample without its outliers (2nd..98th percentile per axis).
+ * Airborne LiDAR carries birds and multipath noise hundreds of metres off the
+ * ground; a header bbox that includes them made "Place next to model" lift a
+ * Barcelona tile 186 m into the air.
+ */
+export function robustBox(positions: ArrayLike<number>, lo = 0.02, hi = 0.98): Box | null {
+  const n = Math.floor(positions.length / 3)
+  if (n < 3) return null
+  const axis = (k: number): [number, number] => {
+    const v = new Float64Array(n)
+    for (let i = 0; i < n; i++) v[i] = positions[i * 3 + k]
+    v.sort()
+    return [v[Math.floor(lo * (n - 1))], v[Math.ceil(hi * (n - 1))]]
+  }
+  const [x0, x1] = axis(0), [y0, y1] = axis(1), [z0, z1] = axis(2)
+  return { min: [x0, y0, z0], max: [x1, y1, z1] }
+}
