@@ -2,6 +2,8 @@
   "model": {
     "loaded": "\"{{fileName}}\" 已加载 — {{count}} 个构件",
     "loadedFromCache": "\"{{fileName}}\" 已加载 — {{count}} 个构件（来自缓存 ⚡）",
+    "tryAnyway": "仍然尝试",
+    "notAutoValidated": "文件较大：为节省此设备的内存，未自动验证。需要时请点击“验证”。",
     "loadFailed": "加载失败：{{message}}",
     "demoUnavailable": "演示文件无法加载，请打开您自己的 IFC 文件。",
     "removeFailed": "无法移除模型：{{message}}",
@@ -55,6 +57,7 @@
   },
   "viewer": {
     "gpuLost": "3D 视图丢失了图形内存。请重新加载以恢复。",
+    "lightMode": "页面在打开模型时意外关闭，现在以轻量模式运行。在电脑上可以看到更多细节。",
     "reload": "重新加载"
   },
   "requirements": {

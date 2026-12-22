@@ -2,6 +2,8 @@
   "model": {
     "loaded": "\"{{fileName}}\" carregat — {{count}} elements",
     "loadedFromCache": "\"{{fileName}}\" carregat — {{count}} elements (des de la memòria cau ⚡)",
+    "tryAnyway": "Prova-ho igualment",
+    "notAutoValidated": "Fitxer gran: no s'ha validat automàticament per estalviar memòria en aquest dispositiu. Prem Valida quan ho vulguis fer.",
     "loadFailed": "Error en carregar: {{message}}",
     "demoUnavailable": "No s'ha pogut carregar el fitxer de demostració. Obre el teu propi fitxer IFC.",
     "removeFailed": "No s'ha pogut eliminar el model: {{message}}",
@@ -55,6 +57,7 @@
   },
   "viewer": {
     "gpuLost": "La vista 3D s'ha quedat sense memòria gràfica. Recarrega per recuperar-la.",
+    "lightMode": "La pàgina es va tancar en obrir un model, així que ara funciona en mode lleuger. En un ordinador veuràs més detall.",
     "reload": "Recarrega"
   },
   "requirements": {

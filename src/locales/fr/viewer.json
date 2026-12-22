@@ -396,7 +396,7 @@
     "copyGlobalId": "Copier le GlobalId",
     "more": "Plus d'actions"
   },
-  "wheelHintEngage": "Cliquez dans la vue, puis utilisez la molette pour zoomer · ou {{key}} + molette",
+  "wheelHintEngage": "Cliquez dans la vue, puis avancez avec la molette · ou {{key}} + molette",
   "explorer": {
     "cardLabel": "Détails de la sélection",
     "navLabel": "Se déplacer dans la scène",
@@ -412,7 +412,7 @@
     "helpClick": "Cliquez sur n'importe quel élément pour voir ses données.",
     "helpDrag": "Faites glisser pour tourner.",
     "helpPan": "Glissez avec le bouton droit, ou à deux doigts, pour vous déplacer.",
-    "helpWheel": "Molette ou pincement pour zoomer là où vous pointez (cliquez d'abord dans la vue).",
+    "helpWheel": "La molette ou le pincement vous fait avancer là où vous pointez, sans limite, même à travers les murs. Maj + molette déplace sur le côté (cliquez d'abord dans la vue).",
     "helpDouble": "Double-cliquez sur un point pour tourner autour.",
     "explore": "Explorer",
     "liveCount_one": "{{count}} en direct",

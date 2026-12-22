@@ -195,6 +195,7 @@
     "scene": "No se pudo añadir el modelo a la escena. Reintenta o recarga la página.",
     "gpu": "El dispositivo gráfico se ha quedado sin recursos o se ha reiniciado. Recarga la página para recuperarlo.",
     "viewer-unavailable": "El visor 3D no estaba listo. Reintenta en un momento.",
+    "device-memory": "Puede que este dispositivo no tenga memoria suficiente y la página podría cerrarse. Ábrelo en un ordenador o inténtalo igualmente.",
     "timeout": "La operación ha tardado demasiado y se ha detenido. Reintenta.",
     "cancelled": "Se ha cancelado la carga.",
     "unknown": "Algo ha salido mal durante la carga. Reintenta o revisa los detalles técnicos."

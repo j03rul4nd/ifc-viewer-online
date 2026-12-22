@@ -396,7 +396,7 @@
     "copyGlobalId": "Copiar GlobalId",
     "more": "Mais ações"
   },
-  "wheelHintEngage": "Clique na vista e use a roda do mouse para aproximar · ou {{key}} + roda",
+  "wheelHintEngage": "Clique na vista e use a roda do mouse para avançar · ou {{key}} + roda",
   "explorer": {
     "cardLabel": "Detalhes da seleção",
     "navLabel": "Mover-se pela cena",
@@ -412,7 +412,7 @@
     "helpClick": "Clique em qualquer coisa para ver os dados.",
     "helpDrag": "Arraste para girar.",
     "helpPan": "Arraste com o botão direito, ou com dois dedos, para se deslocar.",
-    "helpWheel": "Use a roda ou a pinça para aproximar onde aponta (clique na vista primeiro).",
+    "helpWheel": "A roda ou a pinça levam você até onde aponta, sem limite, também através das paredes. Shift + roda move de lado (clique na vista primeiro).",
     "helpDouble": "Clique duas vezes num ponto para girar à volta dele.",
     "explore": "Explorar",
     "liveCount_one": "{{count}} ao vivo",

@@ -12,6 +12,7 @@
 // kiosk, a test), `?lite=0` turns it off; DEV can pin it via localStorage.
 
 import { probeEnvironment } from './resource-policy'
+import { startedAfterLoadCrash } from '../perf/load-crash-guard'
 
 const DEV_KEY = 'ifc:memory-constrained'
 
@@ -61,16 +62,30 @@ export function computeMemoryConstrained(g: unknown = globalThis): boolean {
 }
 
 /**
- * Above this an IFC converted ON a constrained device risks the tab: the
- * conversion peaks near 5× the file plus ~100 MB, next to the viewer and the
- * GPU in one capped process. Measured headroom on recent iPhones is roughly a
- * 1–1.5 GB tab; 80 MB (≈ 500 MB peak) is where it stops being comfortable.
+ * What opening an IFC costs the whole tab. Measured in the WebKit engine with an
+ * iPhone profile (22 Dec 2026, built site): a 5 MB file peaks near 1.0–1.2 GB and
+ * a 66 MB one near 1.35 GB, so about 1 GB + 5 × the file; the automatic
+ * validation afterwards peaks almost as high as the conversion. An iPhone tab is
+ * in trouble from about 1.5 GB and has been seen killed at 2 GB
+ * (docs/DEVICE_PERFORMANCE.md).
  */
-export const HEAVY_CONVERT_BYTES = 80 * 1024 * 1024
+export const HEAVY_CONVERT_BYTES = 60 * 1024 * 1024
+
+/** ≈ 1.6 GB: past the soft limit, so the user decides before the page is at risk. */
+export const REFUSE_CONVERT_BYTES = 120 * 1024 * 1024
 
 /** True when converting `sizeBytes` here deserves a warning first. */
-export function isHeavyConvert(sizeBytes: number, constrained = isMemoryConstrained()): boolean {
-  return constrained && sizeBytes >= HEAVY_CONVERT_BYTES
+export function isHeavyConvert(sizeBytes: number, constrained = isMemoryConstrained(), afterCrash = startedAfterLoadCrash()): boolean {
+  return constrained && sizeBytes >= (afterCrash ? HEAVY_CONVERT_BYTES / 2 : HEAVY_CONVERT_BYTES)
+}
+
+/**
+ * True when converting `sizeBytes` would most likely end the tab: the user is
+ * asked first instead of losing the page. The limit drops in a tab that has
+ * already died, because then the real ceiling is known to be lower.
+ */
+export function shouldRefuseConvert(sizeBytes: number, constrained = isMemoryConstrained(), afterCrash = startedAfterLoadCrash()): boolean {
+  return constrained && sizeBytes >= (afterCrash ? HEAVY_CONVERT_BYTES : REFUSE_CONVERT_BYTES)
 }
 
 let cached: boolean | null = null
@@ -81,7 +96,8 @@ let cached: boolean | null = null
  * Read once per session — the device does not change under the page.
  */
 export function isMemoryConstrained(): boolean {
-  if (cached === null) cached = computeMemoryConstrained()
+  // A tab that died opening a model is a constrained device, whatever it reports.
+  if (cached === null) cached = computeMemoryConstrained() || (startedAfterLoadCrash() && readOverride(globalThis as GlobalLike) !== false)
   return cached
 }
 

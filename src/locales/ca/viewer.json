@@ -396,7 +396,7 @@
     "copyGlobalId": "Copia el GlobalId",
     "more": "Més accions"
   },
-  "wheelHintEngage": "Fes clic a la vista i fes servir la roda per apropar · o {{key}} + roda",
+  "wheelHintEngage": "Fes clic a la vista i fes servir la roda per avançar · o {{key}} + roda",
   "explorer": {
     "cardLabel": "Detalls de la selecció",
     "navLabel": "Moure's per l'escena",
@@ -412,7 +412,7 @@
     "helpClick": "Fes clic a qualsevol cosa per veure les seves dades.",
     "helpDrag": "Arrossega per girar.",
     "helpPan": "Arrossega amb el botó dret, o amb dos dits, per desplaçar-te.",
-    "helpWheel": "Fes servir la roda o pessiga per apropar-te on apuntes (fes clic a la vista primer).",
+    "helpWheel": "La roda (o pessigar) et porta cap on apuntes, sense límit: també travessa murs. Maj + roda et mou de costat (fes clic a la vista primer).",
     "helpDouble": "Doble clic en un punt per girar al seu voltant.",
     "explore": "Explorar",
     "liveCount_one": "{{count}} en directe",
