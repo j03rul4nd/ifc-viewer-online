@@ -65,7 +65,17 @@ export interface MapFeatureTarget {
   provenance?: ResolvedProvenance
 }
 
-export type InspectorTarget = PointTarget | MapFeatureTarget
+/**
+ * A whole scan, splat or photo capture: the panel shows its controls
+ * (appearance, placement, crop, update) rather than one point of it.
+ */
+export interface LayerTarget {
+  kind: 'layer'
+  layerKind: 'cloud' | 'splat' | 'capture'
+  id: string
+}
+
+export type InspectorTarget = PointTarget | MapFeatureTarget | LayerTarget
 
 interface InspectorStore {
   /** What is being inspected, when it is not an IFC element. */

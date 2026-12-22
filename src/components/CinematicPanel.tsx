@@ -20,6 +20,7 @@ import { splatWorldBox } from '../lib/reality/splat-align'
 import { boxToBounds, boxesOverlap, captureFocusPose, realitySubjectBox } from '../lib/reality/cinematic'
 import { getSplatLayer, listSplatLayers } from '../lib/splat/splat-registry'
 import { usePointCloudStore } from '../stores/pointCloudStore'
+import { useCinematicStore, type CinematicSubject } from '../stores/cinematicStore'
 import type { Fadeable } from '../lib/cinematic'
 import {
   TEMPLATE_IDS, buildTemplate, applyPresentationLook, ifcModelFadeable, presentRoles, previewSequence,
@@ -56,6 +57,21 @@ function sceneBounds(v: ViewerAPI): Bounds | null {
   if (box.isEmpty()) return null
   const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3())
   return { center: { x: c.x, y: c.y, z: c.z }, size: { x: sz.x, y: sz.y, z: sz.z } }
+}
+
+/** World box of the layer a clip was opened for ("Make a clip" in the layer panel). */
+function layerSubjectBox(v: ViewerAPI, s: CinematicSubject): THREE.Box3 | null {
+  let box: THREE.Box3 | null = null
+  if (s.kind === 'cloud') {
+    const b = v.peekPointClouds()?.getBounds(s.id)
+    box = b ? new THREE.Box3(b.min.clone(), b.max.clone()) : null
+  } else if (s.kind === 'splat') {
+    const o = getSplatLayer(s.id)?.object
+    box = o ? splatWorldBox(o) : null
+  } else {
+    box = getRealityLayers().find((l) => l.object.uuid === s.id)?.bounds(0.25) ?? null
+  }
+  return box && !box.isEmpty() && Number.isFinite(box.min.x) ? box : null
 }
 
 /** Visible splats' world boxes. */
@@ -115,7 +131,9 @@ export default function CinematicPanel({ viewerApiRef, onClose }: Props) {
     const v = viewerApiRef.current
     if (!v || busy) return
     // A drone reveal frames the capture's subject (outliers cropped); the IFC lands on top.
-    const subject = template === 'droneReveal' ? realitySubjectBox() : null
+    const picked = useCinematicStore.getState().subject
+    const layerBox = picked ? layerSubjectBox(v, picked) : null
+    const subject = layerBox ?? (template === 'droneReveal' ? realitySubjectBox() : null)
     const bounds = subject ? boxToBounds(subject) : sceneBounds(v)
     if (!bounds) { toast(t('cinematic.noModel'), 'info'); return }
     const layers = layersFor(v)

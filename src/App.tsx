@@ -1,4 +1,5 @@
 import { createFindingIsolation, type FindingTarget } from './lib/project/finding-isolation'
+import { useLayerSceneHooks } from './components/layer-inspector/useLayerSceneHooks'
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTheme } from './theme'
 import { setPainCardSurface } from './lib/pain/pain-card'
@@ -1099,6 +1100,8 @@ export default function App() {
   // Viewer interaction state
   const [viewerStyle] = useState<ViewerStyle>('shaded')
   const [selected,   setSelected]   = useState<SelectedInfo | null>(null)
+  // Scans / splats / captures: click in 3D opens their controls; buried georeferenced scans are lifted onto the terrain.
+  useLayerSceneHooks(viewerApiRef, selected ? `${selected.modelId ?? ''}:${selected.id}` : null)
   // Spaces start hidden — see DEFAULT_HIDDEN_TYPES for why a room's air was
   // tinting the whole facade.
   const [hidden,     setHidden]     = useState<Set<string>>(() => new Set(DEFAULT_HIDDEN_TYPES))

@@ -199,7 +199,8 @@
         "single": "Fitxer únic"
       },
       "editScan": "Edita al panell Núvol de punts",
-      "topics": "Temes: {{names}}"
+      "topics": "Temes: {{names}}",
+      "openLayer": "Obrir-ne els controls"
     },
     "scope": {
       "label": "Àmbit",

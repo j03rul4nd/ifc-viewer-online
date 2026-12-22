@@ -199,7 +199,8 @@
         "single": "単一ファイル"
       },
       "editScan": "点群パネルで編集",
-      "topics": "トピック: {{names}}"
+      "topics": "トピック: {{names}}",
+      "openLayer": "操作を開く"
     },
     "scope": {
       "label": "範囲",

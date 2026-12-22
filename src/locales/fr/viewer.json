@@ -199,7 +199,8 @@
         "single": "Fichier unique"
       },
       "editScan": "Modifier dans le panneau Nuage de points",
-      "topics": "Thèmes : {{names}}"
+      "topics": "Thèmes : {{names}}",
+      "openLayer": "Ouvrir ses commandes"
     },
     "scope": {
       "label": "Portée",

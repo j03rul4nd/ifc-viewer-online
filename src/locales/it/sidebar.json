@@ -219,5 +219,77 @@
     "frame3d": "Inquadra nella vista 3D",
     "typeIssues": "{{count}} problema di validazione",
     "typeIssues_other": "{{count}} problemi di validazione"
+  },
+  "layer": {
+    "actions": {
+      "clip": "Crea una clip",
+      "frame": "Inquadra",
+      "hideOthers": "Nascondi gli altri",
+      "isolate": "Isola",
+      "remove": "Rimuovi",
+      "removeConfirm": "Clicca di nuovo per rimuovere",
+      "showAll": "Mostra di nuovo tutto",
+      "title": "Azioni"
+    },
+    "advanced": {
+      "hint": "Correzioni fini. Servono di rado.",
+      "pcPanel": "Apri il pannello completo delle nuvole di punti",
+      "title": "Avanzate"
+    },
+    "appearance": "Aspetto",
+    "credit": "Fonte: {{source}}",
+    "crop": {
+      "bottom": "Basso",
+      "floaters": "Rimuovi i fluttuanti",
+      "height": "Intervallo di altezza",
+      "heightHint": "Condiviso da tutte le scansioni della scena.",
+      "radius": "Ritaglia con un raggio",
+      "radiusSize": "Raggio",
+      "title": "Ritaglio",
+      "top": "Alto",
+      "unavailable": "Questo livello non si può ritagliare qui."
+    },
+    "gone": "Questo livello non è più nella scena.",
+    "openFromPoint": "Controlli del livello",
+    "place": {
+      "alignMap": "Allinea alla mappa",
+      "beside": "Posiziona accanto al modello",
+      "besideHint": "Mettilo accanto al modello, pavimento su pavimento, senza sovrapporsi.",
+      "exact": "valore esatto",
+      "fit": "Adatta al modello",
+      "fitHint": "Appoggialo sul modello: centrato, pavimento su pavimento.",
+      "handle": "Maniglia nella vista 3D",
+      "handleMove": "Sposta",
+      "handleOff": "Spento",
+      "handleTurn": "Ruota",
+      "hint": "Scrivi un valore o trascina.",
+      "needModel": "Apri un modello IFC per usarlo.",
+      "reset": "Ripristina posizionamento",
+      "title": "Posizionamento"
+    },
+    "type": {
+      "scan": "Nuvola di punti"
+    },
+    "update": {
+      "failed": "Impossibile sostituire il file. Il livello è invariato.",
+      "officialLidar": "Aggiorna con LiDAR ufficiale",
+      "reload": "Ricarica",
+      "reloadHint": "Rileggi lo stesso file.",
+      "reloadPick": "Scegli il file per rileggerlo.",
+      "replace": "Sostituisci file",
+      "replaceHint": "Mantiene posizionamento e aspetto.",
+      "working": "Elaborazione…",
+      "title": "Aggiorna"
+    },
+    "visible": "Visibile",
+    "count": {
+      "points": "{{n}} punti",
+      "splats": "{{n}} splat",
+      "cameras": "{{n}} fotocamere"
+    },
+    "terrain": {
+      "lifted": "Adattata al terreno (+{{m}} m)",
+      "undo": "Annulla"
+    }
   }
 }

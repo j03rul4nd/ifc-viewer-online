@@ -22,6 +22,7 @@ import type { GroupBasis } from '../lib/model-grouping'
 import { useSceneGroupStore } from '../stores/sceneGroupStore'
 import { useShallow } from 'zustand/react/shallow'
 import { usePointCloudStore, cloudLabel } from '../stores/pointCloudStore'
+import { openLayerInspector } from './layer-inspector/open-layer'
 import { useSplatStore } from '../stores/splatStore'
 import { setSplatVisible, removeSplatLayer } from '../lib/splat/splat-registry'
 import { getRealityLayers, onRealityLayersChange, realityLayersVersion, removeRealityLayer, setRealityLayerVisible } from '../lib/reality/import'
@@ -99,12 +100,13 @@ export function RealityLayerRows(): React.ReactElement | null {
                 <EyeIcon on={on} />
               </button>
               <span className="flex-none text-[8.5px] font-semibold px-1 py-px rounded bg-[color-mix(in_srgb,var(--info)_14%,transparent)] text-[var(--info)]">SfM</span>
-              <span className="flex-1 min-w-0">
-                <span className="block truncate text-[11.5px] text-[var(--text)]" title={l.capture.name}>{l.capture.name}</span>
+              <button type="button" className="flex-1 min-w-0 text-left max-md:min-h-[44px]" data-testid="scene-reality-open"
+                onClick={() => openLayerInspector('capture', l.object.uuid)} title={t('scene.tree.openLayer')}>
+                <span className="block truncate text-[11.5px] text-[var(--text)]">{l.capture.name}</span>
                 <span className="block text-[10px] text-[var(--text-muted)] tabular-nums">
                   {t('scene.tree.realityCount', { count: l.frustums.count, formatted: l.frustums.count.toLocaleString() })}
                 </span>
-              </span>
+              </button>
               <button
                 onClick={() => removeRealityLayer(l)}
                 title={t('scene.tree.removeReality')}
@@ -143,12 +145,13 @@ function SplatLayerRows(): React.ReactElement | null {
               <EyeIcon on={l.visible} />
             </button>
             <span className="flex-none text-[8.5px] font-semibold px-1 py-px rounded bg-[color-mix(in_srgb,var(--warning)_14%,transparent)] text-[var(--warning)]">GS</span>
-            <span className="flex-1 min-w-0">
-              <span className="block truncate text-[11.5px] text-[var(--text)]" title={l.name}>{l.name}</span>
+            <button type="button" className="flex-1 min-w-0 text-left max-md:min-h-[44px]" data-testid="scene-splat-open"
+              onClick={() => openLayerInspector('splat', l.id)} title={t('scene.tree.openLayer')}>
+              <span className="block truncate text-[11.5px] text-[var(--text)]">{l.name}</span>
               <span className="block text-[10px] text-[var(--text-muted)] tabular-nums">
                 {t('scene.tree.splatCount', { count: l.count, formatted: l.count.toLocaleString() })}
               </span>
-            </span>
+            </button>
             <button
               onClick={() => removeSplatLayer(l.id)}
               title={t('scene.tree.removeSplat')}
@@ -424,6 +427,8 @@ export default function SceneGroupTree({
       onClick={(e) => {
         if ((e.target as Element).closest('button,select,input')) return
         usePointCloudStore.getState().clickCloud(c.id, modeFromEvent(e), treeCloudOrder)
+        // A plain click opens the scan's controls in the properties panel.
+        if (!e.shiftKey && !e.ctrlKey && !e.metaKey) openLayerInspector('cloud', c.id)
       }}
       className={`flex items-center gap-1 px-2 py-1.5 rounded-lg border hover:bg-[rgba(255,255,255,0.04)] ${
         touchDraggingId === c.id ? 'opacity-60 border-[var(--accent)]'
@@ -457,7 +462,7 @@ export default function SceneGroupTree({
       <button
         onClick={() => {
           usePointCloudStore.getState().selectClouds([c.id])
-          usePointCloudStore.getState().setPanelOpen(true)
+          openLayerInspector('cloud', c.id)
         }}
         title={t('scene.tree.editScan')}
         aria-label={t('scene.tree.editScan')}

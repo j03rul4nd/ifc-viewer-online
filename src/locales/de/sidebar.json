@@ -219,5 +219,77 @@
     "frame3d": "In der 3D-Ansicht zeigen",
     "typeIssues": "{{count}} Prüfproblem",
     "typeIssues_other": "{{count}} Prüfprobleme"
+  },
+  "layer": {
+    "actions": {
+      "clip": "Clip erstellen",
+      "frame": "Einpassen",
+      "hideOthers": "Andere ausblenden",
+      "isolate": "Isolieren",
+      "remove": "Entfernen",
+      "removeConfirm": "Zum Entfernen erneut klicken",
+      "showAll": "Wieder alles zeigen",
+      "title": "Aktionen"
+    },
+    "advanced": {
+      "hint": "Feinkorrekturen. Selten nötig.",
+      "pcPanel": "Vollständiges Punktwolken-Panel öffnen",
+      "title": "Erweitert"
+    },
+    "appearance": "Darstellung",
+    "credit": "Quelle: {{source}}",
+    "crop": {
+      "bottom": "Unten",
+      "floaters": "Schwebende Splats entfernen",
+      "height": "Höhenbereich",
+      "heightHint": "Gilt für alle Scans der Szene.",
+      "radius": "Mit Radius zuschneiden",
+      "radiusSize": "Radius",
+      "title": "Zuschnitt",
+      "top": "Oben",
+      "unavailable": "Diese Ebene lässt sich hier nicht zuschneiden."
+    },
+    "gone": "Diese Ebene ist nicht mehr in der Szene.",
+    "openFromPoint": "Ebenen-Steuerung",
+    "place": {
+      "alignMap": "An Karte ausrichten",
+      "beside": "Neben das Modell setzen",
+      "besideHint": "Neben das Modell stellen, Boden auf Boden, ohne Überlappung.",
+      "exact": "exakter Wert",
+      "fit": "An Modell anpassen",
+      "fitHint": "Auf das Modell setzen: zentriert, Boden auf Boden.",
+      "handle": "Griff in der 3D-Ansicht",
+      "handleMove": "Verschieben",
+      "handleOff": "Aus",
+      "handleTurn": "Drehen",
+      "hint": "Wert eingeben oder ziehen.",
+      "needModel": "Öffnen Sie ein IFC-Modell, um dies zu nutzen.",
+      "reset": "Platzierung zurücksetzen",
+      "title": "Platzierung"
+    },
+    "type": {
+      "scan": "Punktwolke"
+    },
+    "update": {
+      "failed": "Datei konnte nicht ersetzt werden. Die Ebene ist unverändert.",
+      "officialLidar": "Mit amtlichem LiDAR aktualisieren",
+      "reload": "Neu laden",
+      "reloadHint": "Dieselbe Datei erneut lesen.",
+      "reloadPick": "Datei wählen, um sie erneut zu lesen.",
+      "replace": "Datei ersetzen",
+      "replaceHint": "Behält Platzierung und Darstellung.",
+      "working": "Wird verarbeitet…",
+      "title": "Aktualisieren"
+    },
+    "visible": "Sichtbar",
+    "count": {
+      "points": "{{n}} Punkte",
+      "splats": "{{n}} Splats",
+      "cameras": "{{n}} Kameras"
+    },
+    "terrain": {
+      "lifted": "An Gelände angepasst (+{{m}} m)",
+      "undo": "Rückgängig"
+    }
   }
 }

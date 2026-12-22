@@ -219,5 +219,77 @@
     "frame3d": "Enquadrar na vista 3D",
     "typeIssues": "{{count}} problema de validação",
     "typeIssues_other": "{{count}} problemas de validação"
+  },
+  "layer": {
+    "actions": {
+      "clip": "Criar um clipe",
+      "frame": "Enquadrar",
+      "hideOthers": "Ocultar os outros",
+      "isolate": "Isolar",
+      "remove": "Remover",
+      "removeConfirm": "Clique de novo para remover",
+      "showAll": "Mostrar tudo de novo",
+      "title": "Ações"
+    },
+    "advanced": {
+      "hint": "Correções finas. Raramente necessárias.",
+      "pcPanel": "Abrir o painel completo de nuvens de pontos",
+      "title": "Avançado"
+    },
+    "appearance": "Aparência",
+    "credit": "Fonte: {{source}}",
+    "crop": {
+      "bottom": "Base",
+      "floaters": "Remover flutuantes",
+      "height": "Intervalo de altura",
+      "heightHint": "Partilhado por todos os levantamentos da cena.",
+      "radius": "Recortar com um raio",
+      "radiusSize": "Raio",
+      "title": "Recorte",
+      "top": "Topo",
+      "unavailable": "Esta camada não pode ser recortada aqui."
+    },
+    "gone": "Esta camada já não está na cena.",
+    "openFromPoint": "Controlos da camada",
+    "place": {
+      "alignMap": "Alinhar com o mapa",
+      "beside": "Colocar ao lado do modelo",
+      "besideHint": "Pô-la ao lado do modelo, chão com chão, sem sobreposição.",
+      "exact": "valor exato",
+      "fit": "Ajustar ao modelo",
+      "fitHint": "Assentá-la no modelo: centrada, chão com chão.",
+      "handle": "Manípulo na vista 3D",
+      "handleMove": "Mover",
+      "handleOff": "Desligado",
+      "handleTurn": "Rodar",
+      "hint": "Escreva um valor ou arraste.",
+      "needModel": "Abra um modelo IFC para usar isto.",
+      "reset": "Repor colocação",
+      "title": "Colocação"
+    },
+    "type": {
+      "scan": "Nuvem de pontos"
+    },
+    "update": {
+      "failed": "Não foi possível substituir o ficheiro. A camada não mudou.",
+      "officialLidar": "Atualizar com LiDAR oficial",
+      "reload": "Recarregar",
+      "reloadHint": "Ler de novo o mesmo ficheiro.",
+      "reloadPick": "Escolha o ficheiro para o ler de novo.",
+      "replace": "Substituir ficheiro",
+      "replaceHint": "Mantém a colocação e o aspeto.",
+      "working": "A processar…",
+      "title": "Atualizar"
+    },
+    "visible": "Visível",
+    "count": {
+      "points": "{{n}} pontos",
+      "splats": "{{n}} splats",
+      "cameras": "{{n}} câmaras"
+    },
+    "terrain": {
+      "lifted": "Ajustada ao terreno (+{{m}} m)",
+      "undo": "Desfazer"
+    }
   }
 }

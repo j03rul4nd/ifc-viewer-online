@@ -49,6 +49,20 @@ import { toast } from '../stores/toastStore'
 import { createLogger } from '../lib/logger'
 import { appBus } from '../lib/event-bus'
 import { publishInspectorTarget } from '../lib/inspector'
+import { openLayerInspector } from './layer-inspector/open-layer'
+
+/** The selected scan's controls live in the properties panel; one tap gets there. */
+function OpenInProperties() {
+  const { t } = useTranslation('sidebar')
+  const id = usePointCloudStore((s) => s.selectedCloudIds[0] ?? s.activeCloudId ?? s.clouds[0]?.id ?? null)
+  if (!id) return null
+  return (
+    <button type="button" data-testid="pc-open-properties" onClick={() => openLayerInspector('cloud', id)}
+      className="w-full px-3 py-2 max-md:min-h-[44px] rounded-[9px] text-[12px] font-medium border border-[var(--accent)] text-[var(--accent-text)] hover:bg-[var(--surface-2)]">
+      {t('layer.openFromPoint')}
+    </button>
+  )
+}
 import { emitEmbedEvent } from '../lib/url-params'
 import { TemporalReplayController, type TemporalReplaySnapshot } from '../lib/pointcloud/temporal-replay'
 import {
@@ -1725,6 +1739,7 @@ export default function PointCloudPanel({
                 onRemove={removeClouds}
               />
               {sceneModels.length === 0 && <Note>{t('status.noModel')}</Note>}
+              <OpenInProperties />
             </div>
 
             {/* ── Replay transport while a temporal demo runs ─────────────── */}
