@@ -152,7 +152,7 @@ function Hero({ page, scene, className = '' }: { page: ClientPage; scene: FileSc
   return (
     <figure className={className} data-testid="cp-hero">
       {page.hero
-        ? <img src={page.hero} alt={caption} className="block w-full aspect-[16/9] object-cover rounded-[4px]" style={{ background: 'var(--cp-card)' }} />
+        ? <img src={page.hero} alt={caption} className="block w-full aspect-[3/2] object-cover rounded-[4px]" style={{ background: 'var(--cp-card)' }} />
         : <ViewThumb view={view} className="!aspect-[16/9] rounded-[4px]" />}
       {caption && <figcaption className="mt-2 text-[length:var(--cp-fs-small)] tabular-nums" style={{ color: 'var(--cp-dim)' }}>{caption}</figcaption>}
     </figure>

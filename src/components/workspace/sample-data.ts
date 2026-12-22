@@ -106,6 +106,14 @@ export const SAMPLE_PROJECTS: SampleProject[] = [
       { label: 'v1', date: '2026-10-11', score: 58, issues: 233, newIssues: 233, fixedIssues: 0 },
     ],
   },
+  {
+    id: 'hotel-vela', name: 'Hotel Vela', client: 'Promocions Port Vell', discipline: 'ARQ + EST + MEP',
+    versions: [
+      { label: 'P03', date: '2026-09-22', score: 72, issues: 164, newIssues: 164, fixedIssues: 0 },
+      { label: 'P04', date: '2026-10-20', score: 79, issues: 97, newIssues: 18, fixedIssues: 85 },
+      { label: 'P05', date: '2026-11-10', score: 88, issues: 41, newIssues: 6, fixedIssues: 62 },
+    ],
+  },
 ]
 
 export const SAMPLE_JOBS: SampleJob[] = [

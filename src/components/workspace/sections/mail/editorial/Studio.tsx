@@ -133,7 +133,7 @@ export default function Studio({ lang, facts, canSend, sendPlanName, onQueue, Pr
             ))}
           </ol>
           <div className="flex flex-wrap gap-2 mt-3">
-            <Quiet onClick={() => insertAt({ id: `c${Date.now()}`, k: 'capture', src: `${base}/images/mail/model-view-hotel-vela.jpg`, w: 1247, h: 514, caption: t('captureCaption', { p: pub.rev }), href: `${base}/` })}><ImageIcon size={13} aria-hidden /> {t('capture')}</Quiet>
+            <Quiet onClick={() => insertAt({ id: `c${Date.now()}`, k: 'capture', src: `${base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: t('captureCaption', { p: pub.rev }), href: `${base}/` })}><ImageIcon size={13} aria-hidden /> {t('capture')}</Quiet>
             <Quiet onClick={() => insertAt({ id: `r${Date.now()}`, k: 'stamp', title: t('reportTitle'), score: f.health, prev: f.healthPrev, against: f.ids, reqs: f.reqs, pass: `${f.passPct} %` })}><ShieldCheck size={13} aria-hidden /> {t('report')}</Quiet>
           </div>
           <SectionLabel>{t('brand')}</SectionLabel>

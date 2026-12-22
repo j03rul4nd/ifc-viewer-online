@@ -114,7 +114,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
             { a: 'ARQ', b: 'EST', prev: 13, open: 9, owner: 'Ferrer Arquitectura', due: '18.11' },
             { a: 'ARQ', b: 'MEP', prev: 9, open: 7, owner: 'Instal·lacions Garraf', due: '20.11' },
           ] },
-          { id: id(), k: 'capture', title: x('Vista del modelo', 'Model view'), src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1247, h: 514,
+          { id: id(), k: 'capture', title: x('Vista del modelo', 'Model view'), src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800,
             caption: x('Fachada sur · Planta baja · Federado P05 · 11 elementos sin FireRating resaltados', 'South elevation · Ground floor · Federated P05 · 11 elements without FireRating highlighted'), href: `${c.base}/?v=llv-p05-south` },
           { id: id(), k: 'actions', title: x('Acciones · responsable · fecha', 'Actions · owner · date'), items: [
             { who: 'Instal·lacions Garraf', what: x('Resolver 14 cruces de saneamiento con vigas en ejes C–D / 2–4', 'Resolve 14 drainage crossings with beams on grids C–D / 2–4'), due: x('Jue 20.11', 'Thu 20 Nov') },
@@ -151,7 +151,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
             { disc: 'ARQ', file: x('P4 · ejes A–B / 4', 'L4 · grid A–B / 4'), from: 'P04', to: 'P05', note: x('Falso techo de cocina baja de 2,60 a 2,50 m', 'Kitchen ceiling lowered from 2.60 to 2.50 m') },
             { disc: 'ARQ', file: x('PB · eje C / 1', 'GF · grid C / 1'), from: 'P04', to: 'P05', note: x('Cuarto de contadores: puerta EI2 60 girada', 'Meter room: EI2 60 door now opens outwards') },
           ] },
-          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1247, h: 514, caption: x('P3 · eje D / 2 · patinillo nuevo en P05', 'L3 · grid D / 2 · new shaft in P05'), href: `${c.base}/?v=llv-p05-shaft` },
+          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: x('P3 · eje D / 2 · patinillo nuevo en P05', 'L3 · grid D / 2 · new shaft in P05'), href: `${c.base}/?v=llv-p05-shaft` },
           { id: id(), k: 'actions', title: x('Qué te toca', 'What is yours'), to: x('Instal·lacions Garraf, antes de la comparación del jueves:', 'Instal·lacions Garraf, before Thursday’s comparison:'), items: [
             { who: 'Instal·lacions Garraf', what: x('Reconducir BV-07 y BV-08 al patinillo nuevo', 'Reroute BV-07 and BV-08 into the new shaft'), due: x('Jue 20.11', 'Thu 20 Nov') },
             { who: 'Instal·lacions Garraf', what: x('Bajar conductos de cocina en P4 a +2,45 m', 'Lower kitchen ducts on L4 to +2.45 m'), due: x('Jue 20.11', 'Thu 20 Nov') },
@@ -206,7 +206,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
           { id: id(), k: 'editor', headline: x('El proyecto de ejecución, entregado y comprobado', 'Detailed design, delivered and checked'),
             lede: x('Hoy cerramos el hito 3. Los modelos de arquitectura, estructura e instalaciones están federados, revisados entre sí y comprobados contra los requisitos de información del contrato. Ya pueden usarse para pedir precios.', 'Today we close milestone 3. The architecture, structure and services models are federated, checked against each other and against the information requirements in the contract. They are ready for pricing.') },
           { id: id(), k: 'stamp', title: x('Certificado de validación', 'Validation certificate'), score: f.certificate.score, against: f.ids, reqs: f.reqs, pass: pct(99.1, es), cert: f.certificate.id },
-          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1247, h: 514, caption: x('Fachada sur, modelo federado P05', 'South elevation, federated model P05'), href: `${c.base}/?v=llv-p05-south` },
+          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: x('Fachada sur, modelo federado P05', 'South elevation, federated model P05'), href: `${c.base}/?v=llv-p05-south` },
           { id: id(), k: 'milestones', title: x('Dónde estamos', 'Where we are'), items: f.milestones ?? [
             { name: x('Anteproyecto', 'Concept design'), date: '03.2026', state: 'done' },
             { name: x('Proyecto básico y licencia', 'Planning application'), date: '06.2026', state: 'done' },
@@ -240,7 +240,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
             { label: x('Health Score del modelo', 'Model Health Score'), value: String(f.health), delta: sign(f.health - 71, es) },
             { label: x('Días de retraso', 'Days of delay'), value: '0' },
           ] },
-          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1247, h: 514, caption: x('Fachada sur con la nueva carpintería de aluminio', 'South elevation with the new aluminium frames'), href: `${c.base}/?v=llv-south` },
+          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: x('Fachada sur con la nueva carpintería de aluminio', 'South elevation with the new aluminium frames'), href: `${c.base}/?v=llv-south` },
           { id: id(), k: 'note', title: x('Una decisión para diciembre', 'One decision for December'), text: x('La carpintería de fachada sur puede pasar a aluminio con rotura de puente térmico de gama media. Ahorra unos 38.000 € y mantiene la calificación energética A. Necesitamos vuestra respuesta antes del 12 de diciembre para incluirlo en la licitación.', 'The south façade frames can move to mid-range thermally broken aluminium. It saves about €38,000 and keeps the A energy rating. We need your answer by 12 December to include it in the tender.') },
           { id: id(), k: 'milestones', title: x('Lo que viene', 'What comes next'), items: [
             { name: x('Respuesta sobre carpintería', 'Decision on window frames'), date: '12.12', state: 'next' },
@@ -270,7 +270,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
             { label: x('Pasos Ø160 con manguito y refuerzo en 6 vigas', 'Ø160 sleeved openings with reinforcement in 6 beams'), impact: x('+3.100 € · sin retraso · estructura revisa el 18.11', '+€3,100 · no delay · structure reviews on 18 Nov') },
             { label: x('Colector por debajo de las vigas', 'Collector below the beams'), impact: x('+7.300 € · falso techo a 2,25 m · 5 días más de instalaciones', '+€7,300 · ceiling at 2.25 m · 5 more days of services work') },
           ], deadline: x('Mar 18.11', 'Tue 18 Nov'), owner: x('Jordi Puig, jefe de obra', 'Jordi Puig, site manager') },
-          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1247, h: 514, caption: x('PB · ejes C–D / 2–4 · vigas afectadas en naranja', 'GF · grid C–D / 2–4 · affected beams in orange'), href: `${c.base}/?v=llv-rfi031` },
+          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: x('PB · ejes C–D / 2–4 · vigas afectadas en naranja', 'GF · grid C–D / 2–4 · affected beams in orange'), href: `${c.base}/?v=llv-rfi031` },
           { id: id(), k: 'note', text: x('Recomendación de coordinación: opción A. Es más barata, no toca el gálibo del aparcamiento y estructura ya la ha validado en cálculo preliminar.', 'Coordination recommendation: option A. It is cheaper, keeps the car-park clearance, and structure has already checked it in preliminary calculation.') },
           { id: id(), k: 'cta', label: x('Responder a la RFI', 'Answer the RFI'), href: `${c.base}/?rfi=031` },
         ],
