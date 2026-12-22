@@ -95,11 +95,12 @@ describe('dressed IFC fade', () => {
 
 describe('LiDAR in a clip', () => {
   it('bigger round points, eye-dome on, full density', () => {
-    const d = { pointSize: 1.5, attenuate: false, round: false, edl: false, density: 0.5, opacity: 1 } as PointCloudDisplay
+    const d = { pointSize: 1.5, attenuate: false, round: false, edl: false, density: 0.5, opacity: 1, colorMode: 'elevation' } as PointCloudDisplay
     const c = clipCloudDisplay(d)
     expect(c.pointSize).toBe(CLIP_MIN_POINT_PX)
     expect(c.round && c.edl).toBe(true)
     expect(c.density).toBe(1)
+    expect(c.colorMode).toBe('rgb')
     expect(clipCloudDisplay({ ...d, attenuate: true, pointSize: 2 }).pointSize).toBeCloseTo(3)
   })
 })

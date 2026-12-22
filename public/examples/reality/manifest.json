@@ -21,8 +21,12 @@
         41.40363
       ],
       "files": {},
-      "cover": null,
-      "hosting": "pending"
+      "cover": "barcelona-sagrada-familia/cover-1x1.webp",
+      "hosting": "pending",
+      "covers": {
+        "16x9": "barcelona-sagrada-familia/cover-16x9.webp",
+        "1x1": "barcelona-sagrada-familia/cover-1x1.webp"
+      }
     },
     {
       "id": "barcelona-glories",
@@ -50,8 +54,12 @@
           "points": 925361
         }
       },
-      "cover": "/blog/images/reality/icgc-laz-around-ifc-poster.jpg",
-      "hosting": "repo"
+      "cover": "barcelona-glories/cover-1x1.webp",
+      "hosting": "repo",
+      "covers": {
+        "16x9": "barcelona-glories/cover-16x9.webp",
+        "1x1": "barcelona-glories/cover-1x1.webp"
+      }
     },
     {
       "id": "drone-silos",
@@ -70,8 +78,12 @@
       "attribution": "Video: Dimitar / Pexels",
       "center_lonlat": null,
       "files": {},
-      "cover": "/blog/images/reality/drone-reveal-poster.jpg",
-      "hosting": "pending"
+      "cover": "drone-silos/cover-1x1.webp",
+      "hosting": "pending",
+      "covers": {
+        "16x9": "drone-silos/cover-16x9.webp",
+        "1x1": "drone-silos/cover-1x1.webp"
+      }
     },
     {
       "id": "drone-hospital",
@@ -95,8 +107,12 @@
           "bytes": 3293878
         }
       },
-      "cover": "/blog/images/reality/splat-next-to-ifc-poster.jpg",
-      "hosting": "repo"
+      "cover": "drone-hospital/cover-1x1.webp",
+      "hosting": "repo",
+      "covers": {
+        "16x9": "drone-hospital/cover-16x9.webp",
+        "1x1": "drone-hospital/cover-1x1.webp"
+      }
     }
   ]
 }

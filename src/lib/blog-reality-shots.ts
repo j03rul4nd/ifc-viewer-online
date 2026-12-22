@@ -37,10 +37,10 @@ const shot = (id: string, post: string, brief: string, src = '', poster = REALIT
 const rec = (name: string): [string, string] => [`blog/videos/reality/${name}.mp4`, `blog/images/reality/${name}-poster.jpg`]
 
 export const REALITY_SHOTS = {
-  'reality-video:colmap-drop': shot('reality-video:colmap-drop', REALITY_SLUGS.drone, 'Pexels silos orbit (COLMAP sparse + frames), droneReveal 10 s 16:9: photo frustums appear one by one along the path, sparse points rise and densify; no splat, no IFC.', ...rec('colmap-drop')),
+  'reality-video:colmap-drop': shot('reality-video:colmap-drop', REALITY_SLUGS.drone, 'Pexels village church orbit (COLMAP sparse + thumbs), droneReveal 10 s 16:9: photo frustums appear one by one along the path, sparse points rise and densify; no splat, no IFC.', ...rec('colmap-drop')),
   'reality-video:drone-reveal': shot('reality-video:drone-reveal', REALITY_SLUGS.drone, 'Pexels ruins orbit (COLMAP sparse + thumbs + Brush splat), droneReveal 16 s 16:9: one photo frustum, ring of photo frustums, sparse → dense → splat, FZK-Haus IFC in clay lands beside the scan (not aligned).', ...rec('drone-reveal')),
   'reality-video:splat-next-to-ifc': shot('reality-video:splat-next-to-ifc', REALITY_SLUGS.formats, 'Pexels hospital splat (.sog) beside the FZK-Haus sample IFC, bimOverlay 10 s 16:9: splat orbit, IFC lands in clay, push-in; side by side, not aligned.', ...rec('splat-next-to-ifc')),
-  'reality-video:icgc-laz-around-ifc': shot('reality-video:icgc-laz-around-ifc', REALITY_SLUGS.lidar, 'ICGC LiDAR 360 m crop at Glòries alone (no IFC), bimOverlay 10 s 16:9: orbit + push-in, presentation points; credit © ICGC CC BY 4.0 under the clip.', ...rec('icgc-laz-around-ifc')),
+  'reality-video:icgc-laz-around-ifc': shot('reality-video:icgc-laz-around-ifc', REALITY_SLUGS.lidar, 'IGN LiDAR HD around the Pont du Gard (no IFC), bimOverlay 10 s 16:9: orbit + push-in, presentation points; credit IGN – LiDAR HD, BD ORTHO (Etalab 2.0) under the clip.', ...rec('ign-lidar-pont-du-gard')),
 } as const satisfies Record<string, RealityShot>
 
 export type RealityShotId = keyof typeof REALITY_SHOTS
