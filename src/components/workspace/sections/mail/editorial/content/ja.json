@@ -301,5 +301,9 @@
   "Open the model in the viewer": "ビューアでモデルを開く",
   "Amounts": "金額",
   "Meeting or inspection": "会議・検査",
-  "Shared file": "共有ファイル"
+  "Shared file": "共有ファイル",
+  "L2 · grid B–C / 3": "2階 · 通り芯 B–C / 3",
+  "L3 · grid D / 2": "3階 · 通り芯 D / 2",
+  "L4 · grid A–B / 4": "4階 · 通り芯 A–B / 4",
+  "GF · grid C / 1": "1階 · 通り芯 C / 1"
 }

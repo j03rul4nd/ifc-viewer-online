@@ -177,6 +177,12 @@
       "frameGroup": "Encuadrar grupo",
       "emptyGroup": "Grupo vacío: arrastra aquí modelos o nubes",
       "looseClouds": "Nubes sin asignar",
+      "splats": "Gaussian splats (capturas fotorrealistas)",
+      "splatCount": "{{formatted}} gaussianas",
+      "removeSplat": "Quitar splat",
+      "realityCaptures": "Capturas de realidad",
+      "realityCount": "{{formatted}} fotos",
+      "removeReality": "Quitar captura",
       "dropToCreate": "Suelta para crear un grupo",
       "newGroup": "Nuevo grupo",
       "defaultName": "Grupo {{n}}",
@@ -193,7 +199,8 @@
         "single": "Archivo único"
       },
       "editScan": "Editar en el panel Nube de puntos",
-      "topics": "Temas: {{names}}"
+      "topics": "Temas: {{names}}",
+      "openLayer": "Abrir sus controles"
     },
     "scope": {
       "label": "Ámbito",
@@ -389,7 +396,7 @@
     "copyGlobalId": "Copiar GlobalId",
     "more": "Más acciones"
   },
-  "wheelHintEngage": "Haz clic en la vista y usa la rueda para acercar · o {{key}} + rueda",
+  "wheelHintEngage": "Haz clic en la vista y usa la rueda para avanzar · o {{key}} + rueda",
   "explorer": {
     "cardLabel": "Detalles de la selección",
     "navLabel": "Moverse por la escena",
@@ -405,7 +412,7 @@
     "helpClick": "Haz clic en cualquier cosa para ver sus datos.",
     "helpDrag": "Arrastra para girar.",
     "helpPan": "Arrastra con el botón derecho, o con dos dedos, para desplazarte.",
-    "helpWheel": "Usa la rueda o pellizca para acercarte a donde apuntas (haz clic en la vista primero).",
+    "helpWheel": "La rueda (o pellizcar) te lleva hacia donde apuntas, sin límite: también atraviesa muros. Mayús + rueda te mueve de lado (haz clic en la vista primero).",
     "helpDouble": "Doble clic en un punto para girar a su alrededor.",
     "explore": "Explorar",
     "liveCount_one": "{{count}} en vivo",

@@ -23,6 +23,8 @@ import type enVerify from '../locales/en/verify.json';
 import type enPro from '../locales/en/pro.json';
 import type enPointCloud from '../locales/en/pointcloud.json';
 import type enMesh from '../locales/en/mesh.json';
+import type enLidar from '../locales/en/lidar.json';
+import type enAddmedia from '../locales/en/addmedia.json';
 import type enLayers from '../locales/en/layers.json';
 import type enVideo from '../locales/en/video.json';
 import type enDrawings from '../locales/en/drawings.json';
@@ -37,6 +39,7 @@ import type enAutofixProxy from '../locales/en/autofix-proxy.json';
 import type enAutofixQto from '../locales/en/autofix-qto.json';
 import type enContextWhy from '../locales/en/context-why.json';
 import type enProject from '../locales/en/project.json';
+import type enSearch from '../locales/en/search.json';
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -67,6 +70,8 @@ declare module 'i18next' {
       pro: typeof enPro;
       pointcloud: typeof enPointCloud;
       mesh: typeof enMesh;
+      lidar: typeof enLidar;
+      addmedia: typeof enAddmedia;
       layers: typeof enLayers;
       video: typeof enVideo;
       drawings: typeof enDrawings;
@@ -83,6 +88,8 @@ declare module 'i18next' {
       'context-why': typeof enContextWhy;
       // Lazy (E-PROJECT): loaded only with 2+ models.
       project: typeof enProject;
+      // Lazy: loaded with the search box, the first time it opens.
+      search: typeof enSearch;
     };
   }
 }

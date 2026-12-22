@@ -29,6 +29,7 @@
   "splat": {
     "hint": "有雪道的高斯泼溅文件（.spz、.ply）吗？将它与 georef.json 一起拖入查看器即可放置在这里。",
     "tooManySplats": "未打开“{{file}}”：它有 {{count}} 个泼溅点，此设备上限为 {{max}}。",
+    "decimated": "“{{file}}”已为此设备简化：显示其 {{count}} 个 splat 中的 {{max}} 个。请在电脑上打开以查看完整内容。",
     "georef": "未打开“{{file}}”：其 georef.json 无效（{{detail}}）。",
     "noViewer": "未打开“{{file}}”：3D 视图尚未就绪，请稍后重试。",
     "failed": "无法将“{{file}}”作为高斯泼溅打开：{{detail}}"

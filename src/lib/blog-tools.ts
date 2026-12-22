@@ -58,7 +58,7 @@ export const BLOG_TOOLS: BlogTool[] = [
   },
   {
     id: 'guid-fixer', icon: 'wrench',
-    href: { en: '/tools/fix-duplicate-guids/' },
+    href: { en: '/tools/fix-duplicate-guids/', ...Object.fromEntries(['es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th'].map((l) => [l, `/${l}/tools/fix-duplicate-guids/`])) },
     terms: ['guid', 'globalid', 'duplicate'],
     copy: {
       en: { name: 'Duplicate GUID fixer', action: 'Fix duplicate GUIDs', blurb: 'Find and repair duplicate GlobalIds that break BCF and model comparison.' },

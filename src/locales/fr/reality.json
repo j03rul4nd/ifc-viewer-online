@@ -1,0 +1,4 @@
+{
+  "imported": "« {{name}} » ouvert : {{cameras}} caméras, {{points}} points.",
+  "failed": "« {{file}} » n'a pas pu être ouvert comme reconstruction de caméras : {{detail}}"
+}

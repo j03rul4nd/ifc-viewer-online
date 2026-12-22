@@ -46,6 +46,7 @@ function formatBytes(bytes: number): string {
 
 export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps) {
   const { t } = useTranslation('toolbar')
+  const { t: tv } = useTranslation('validation')
   const models  = useSceneStore((s) => s.models)
   const history = useEditorStore((s) => s.history)
   const historyIndex = useEditorStore((s) => s.historyIndex)
@@ -97,7 +98,7 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
       log.error('IFC export failed:', msg)
-      toast(`IFC export failed: ${msg}`, 'error')
+      toast(tv('screen.exportFailed', { format: 'IFC', msg }), 'error')
       setStatus(modelId, 'ifc', 'error')
       return false
     }
@@ -120,7 +121,7 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
       log.error('GLB export failed:', msg)
-      toast(`GLB export failed: ${msg}`, 'error')
+      toast(tv('screen.exportFailed', { format: 'GLB', msg }), 'error')
       setStatus(modelId, 'glb', 'error')
       return false
     }
@@ -133,7 +134,7 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
       if (!ok) failed++
     }
     if (failed > 0) {
-      toast(`${failed} of ${models.length} IFC exports failed — check the individual model rows for details.`, 'warning')
+      toast(tv('screen.exportsFailed', { failed, total: models.length, format: 'IFC' }), 'warning')
     }
   }
 
@@ -144,7 +145,7 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
       if (!ok) failed++
     }
     if (failed > 0) {
-      toast(`${failed} of ${models.length} GLB exports failed.`, 'warning')
+      toast(tv('screen.exportsFailed', { failed, total: models.length, format: 'GLB' }), 'warning')
     }
   }
 

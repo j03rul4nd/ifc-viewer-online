@@ -23,6 +23,7 @@ import { modeFromEvent } from '../../lib/selection'
 import { itemKey, membershipState, topicsOf, MAX_TOPICS } from '../../lib/topics'
 import { hexColor } from '../../lib/pointcloud/pc-style'
 import { RowIcon, SectionTitle, SmallButton, formatCount } from './pc-ui'
+import { ScanCover, TypeBadge, captureTypeOf } from './ExamplesGallery'
 
 export interface ScanListProps {
   describeError: (key: string | null | undefined) => string
@@ -318,6 +319,7 @@ const ScanRow = memo(function ScanRow({
             />
           </label>
         )}
+        <ScanCover fileName={cloud.fileName} fileKey={cloud.fileKey} size={36} />
         <label
           data-testid="pc-row-swatch"
           title={t('list.color', { name: label })}
@@ -352,9 +354,12 @@ const ScanRow = memo(function ScanRow({
               }}
             />
           ) : (
-            <div className="text-[12.5px] font-medium text-[var(--text)] truncate select-text"
-              title={`${cloud.fileName} · ${t('list.renameHint')}`}>
-              {label}
+            <div className="flex items-center gap-1.5 min-w-0">
+              <div className="text-[12.5px] font-medium text-[var(--text)] truncate select-text"
+                title={`${cloud.fileName} · ${t('list.renameHint')}`}>
+                {label}
+              </div>
+              {(() => { const ct = captureTypeOf(cloud.format); return ct ? <TypeBadge type={ct} /> : null })()}
             </div>
           )}
           <div className={`text-[11px] font-mono ${failed ? 'text-[#E0523F] select-text' : 'text-[var(--text-faint)]'} truncate flex items-center gap-1`}>

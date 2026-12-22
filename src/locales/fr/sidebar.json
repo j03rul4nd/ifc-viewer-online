@@ -157,7 +157,146 @@
       "bcnId": "Réf. Ajuntament",
       "contextNoteBcn": "Environs issus de l’inventaire des arbres de la Ville de Barcelone — du contexte, pas une partie de votre modèle. Rien ici n’est validé ni exporté.",
       "seededId": "ID",
-      "contextNoteSeeded": "Généré par la visionneuse pour compléter la scène — pas des données, ni une partie de votre modèle. Rien ici n’est validé ni exporté."
+      "contextNoteSeeded": "Généré par la visionneuse pour compléter la scène — pas des données, ni une partie de votre modèle. Rien ici n’est validé ni exporté.",
+      "source": {
+        "title": "Source",
+        "dataset": "Jeu de données",
+        "date": "Date",
+        "retrieved": "consulté le {{date}}",
+        "resolution": "Résolution",
+        "method": "Méthode",
+        "heightClass": "Hauteur",
+        "transforms": "Transformations",
+        "licence": "Licence",
+        "class": {
+          "observed": "Observé",
+          "reconstructed": "Reconstruit",
+          "attribute-derived": "Dérivé d’un attribut",
+          "interpolated": "Interpolé",
+          "visual-only": "Visuel uniquement"
+        },
+        "attr": {
+          "geometry": "Géométrie issue de",
+          "height": "Hauteur issue de",
+          "levels": "Niveaux issus de",
+          "use": "Usage issu de",
+          "date": "Date issue de",
+          "species": "Espèce issue de"
+        },
+        "xf": {
+          "Clipped": "découpé",
+          "Simplified": "simplifié",
+          "Deduped": "dédoublonné",
+          "Snapped": "accroché",
+          "Draped": "drapé sur le terrain",
+          "Suppressed": "supprimé",
+          "HeightFromPrior": "hauteur d’après la valeur typique du quartier"
+        }
+      }
+    }
+  },
+  "ui": {
+    "copy": "Copier {{what}}",
+    "unsaved": "Modification non enregistrée",
+    "edit": "Modifier",
+    "autoFix": "CORRECTION AUTO",
+    "rule": "Règle :",
+    "path": "Chemin :",
+    "edits": "{{count}} modif.",
+    "edits_other": "{{count}} modifs",
+    "errors": "{{count}} err.",
+    "warnings": "{{count}} avert.",
+    "exportTitle": "Exporter les données de l’élément",
+    "export": "Exporter",
+    "exportAs": "Exporter en {{format}}",
+    "goTo": "Aller à {{name}}",
+    "unsavedEdits": "{{count}} modification non enregistrée",
+    "unsavedEdits_other": "{{count}} modifications non enregistrées",
+    "discard": "Annuler",
+    "discardTitle": "Annuler les modifications non enregistrées de cet élément",
+    "clear": "Effacer",
+    "isolateType": "Isoler en 3D : n’afficher que ce type",
+    "frame3d": "Cadrer dans la vue 3D",
+    "typeIssues": "{{count}} problème de validation",
+    "typeIssues_other": "{{count}} problèmes de validation"
+  },
+  "layer": {
+    "actions": {
+      "clip": "Créer un clip",
+      "frame": "Cadrer",
+      "hideOthers": "Masquer les autres",
+      "isolate": "Isoler",
+      "remove": "Retirer",
+      "removeConfirm": "Cliquez à nouveau pour retirer",
+      "showAll": "Tout réafficher",
+      "title": "Actions"
+    },
+    "advanced": {
+      "hint": "Corrections fines. Rarement nécessaires.",
+      "pcPanel": "Ouvrir le panneau complet des nuages de points",
+      "title": "Avancé"
+    },
+    "appearance": "Apparence",
+    "credit": "Source : {{source}}",
+    "crop": {
+      "bottom": "Bas",
+      "floaters": "Retirer les flottants",
+      "height": "Plage de hauteur",
+      "heightHint": "Partagé par tous les relevés de la scène.",
+      "radius": "Recadrer avec un rayon",
+      "radiusSize": "Rayon",
+      "title": "Recadrage",
+      "top": "Haut",
+      "unavailable": "Ce calque ne peut pas être recadré ici."
+    },
+    "gone": "Ce calque n’est plus dans la scène.",
+    "openFromPoint": "Commandes du calque",
+    "place": {
+      "alignMap": "Aligner sur la carte",
+      "beside": "Placer à côté du modèle",
+      "besideHint": "Le poser à côté du modèle, sol contre sol, sans chevauchement.",
+      "exact": "valeur exacte",
+      "fit": "Ajuster au modèle",
+      "fitHint": "Le poser sur le modèle : centré, sol contre sol.",
+      "handle": "Poignée dans la vue 3D",
+      "handleMove": "Déplacer",
+      "handleOff": "Désactivé",
+      "handleTurn": "Tourner",
+      "hint": "Saisissez une valeur ou faites glisser.",
+      "needModel": "Ouvrez un modèle IFC pour utiliser ceci.",
+      "reset": "Réinitialiser le placement",
+      "title": "Placement"
+    },
+    "type": {
+      "scan": "Nuage de points"
+    },
+    "update": {
+      "failed": "Impossible de remplacer le fichier. Le calque est inchangé.",
+      "officialLidar": "Mettre à jour avec le LiDAR officiel",
+      "reload": "Recharger",
+      "reloadHint": "Relire le même fichier.",
+      "reloadPick": "Choisissez le fichier pour le relire.",
+      "replace": "Remplacer le fichier",
+      "replaceHint": "Conserve le placement et l’apparence.",
+      "working": "Traitement…",
+      "title": "Mettre à jour"
+    },
+    "visible": "Visible",
+    "count": {
+      "points": "{{n}} points",
+      "splats": "{{n}} splats",
+      "cameras": "{{n}} caméras"
+    },
+    "terrain": {
+      "lifted": "Ajusté au terrain (+{{m}} m)",
+      "undo": "Annuler",
+      "seated": "Posé au sol ({{m}} m)"
+    },
+    "model": {
+      "title": "Modèle issu du relevé",
+      "show": "Afficher le modèle",
+      "seeThrough": "Semi-transparent",
+      "fit": "Écart au relevé : {{fit}} RMS"
     }
   }
 }

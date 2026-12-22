@@ -4,7 +4,7 @@ import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, waitlistRoleFor } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
-import { CAPTURES, CSS, captureAlt, NOTIFY_PLANS, PAGE_CSS, SOLIBRI_FROM_YEARLY, TRIPWIRE_SOURCE, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
+import { CAPTURES, CSS, captureAlt, inLang, NOTIFY_PLANS, PAGE_CSS, SCENE_SHOTS, SOLIBRI_FROM_YEARLY, TRIPWIRE_SOURCE, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
 import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
 import { chromeLinks } from './landing-chrome'
@@ -142,13 +142,18 @@ describe('pricing page HTML', () => {
       expect(inclusions(lang, plan).every((s) => !/[(（]/.test(s)), plan).toBe(true)
       const img = card.querySelectorAll('figure.shot img')
       expect(img, plan).toHaveLength(1)
-      expect(img[0].getAttribute('src')).toBe(CAPTURES[plan].src)
+      expect(img[0].getAttribute('src')).toBe(inLang(CAPTURES[plan], lang).src)
       expect(card.querySelector('figcaption')!.textContent).toBe(captureAlt(lang, plan))
     }
   })
 
-  it('every capture is a real file in public/', () => {
-    for (const c of Object.values(CAPTURES)) expect(existsSync(path.join(ROOT, 'public', c.src)), c.src).toBe(true)
+  it('every capture is a real file in public/, one per language', () => {
+    for (const lang of PRICING_LANGS) for (const c of [...Object.values(CAPTURES), ...SCENE_SHOTS]) {
+      if (!c) continue
+      const { src } = inLang(c, lang)
+      if (lang !== 'en') expect(src).toContain(`-${lang}.jpg`)
+      for (const f of [src, src.replace(/\.jpg$/, '.webp')]) expect(existsSync(path.join(ROOT, 'public', f)), f).toBe(true)
+    }
   })
 
   it.each(PRICING_LANGS)('%s: monthly/yearly switch is two radios, monthly by default', (lang) => {
@@ -175,13 +180,13 @@ describe('pricing page HTML', () => {
 
   it.each(PRICING_LANGS)('%s: the home header (logo, landing nav, current page marked)', (lang) => {
     const doc = new JSDOM(renderPricingPage(lang)).window.document
-    const header = doc.querySelector('header.site')!
-    expect(header.querySelector('.brand svg')).not.toBeNull()
-    expect(header.querySelector('.brand')!.textContent).toBe('IFC Viewer')
-    expect([...header.querySelectorAll('.links a')].map((a) => a.getAttribute('href'))).toEqual(chromeLinks(lang).nav.map((n) => n.href))
-    expect(header.querySelector('[aria-current="page"]')!.getAttribute('href')).toBe(pricingPath(lang))
-    expect(header.querySelector('.ic-sun')).not.toBeNull()
-    expect(header.querySelector('.ic-moon')).not.toBeNull()
+    const header = doc.querySelector('header.sn')!
+    expect(header.querySelector('.sn-logo svg')).not.toBeNull()
+    expect(header.querySelector('.sn-logo')!.textContent).toBe('IFC Viewer')
+    expect([...header.querySelectorAll('.sn-nav a')].map((a) => a.getAttribute('href'))).toEqual(chromeLinks(lang).nav.map((n) => n.href))
+    expect(header.querySelector('.sn-nav [aria-current="page"]')!.getAttribute('href')).toBe(pricingPath(lang))
+    expect(header.querySelector('[data-sn-theme]')).not.toBeNull()
+    expect(header.querySelector('[data-sn-open]')!.getAttribute('data-cta')).toBe('header_open')
   })
 
   it('works without JavaScript: every plan and the one email form are in the HTML', () => {

@@ -157,7 +157,146 @@
       "bcnId": "バルセロナ市の参照番号",
       "contextNoteBcn": "周辺はバルセロナ市の街路樹台帳のデータです。文脈であって、あなたのモデルの一部ではありません。検証も書き出しもされません。",
       "seededId": "ID",
-      "contextNoteSeeded": "シーンを補うためにビューアーが生成したものです。データではなく、あなたのモデルの一部でもありません。検証も書き出しもされません。"
+      "contextNoteSeeded": "シーンを補うためにビューアーが生成したものです。データではなく、あなたのモデルの一部でもありません。検証も書き出しもされません。",
+      "source": {
+        "title": "出典",
+        "dataset": "データセット",
+        "date": "日付",
+        "retrieved": "{{date}} に取得",
+        "resolution": "解像度",
+        "method": "手法",
+        "heightClass": "高さ",
+        "transforms": "変換",
+        "licence": "ライセンス",
+        "class": {
+          "observed": "観測",
+          "reconstructed": "再構築",
+          "attribute-derived": "属性から推定",
+          "interpolated": "補間",
+          "visual-only": "表示のみ"
+        },
+        "attr": {
+          "geometry": "ジオメトリの出典",
+          "height": "高さの出典",
+          "levels": "階数の出典",
+          "use": "用途の出典",
+          "date": "日付の出典",
+          "species": "樹種の出典"
+        },
+        "xf": {
+          "Clipped": "切り抜き",
+          "Simplified": "簡略化",
+          "Deduped": "重複除去",
+          "Snapped": "スナップ",
+          "Draped": "地形に投影",
+          "Suppressed": "抑制",
+          "HeightFromPrior": "高さは地区の標準値から"
+        }
+      }
+    }
+  },
+  "ui": {
+    "copy": "{{what}} をコピー",
+    "unsaved": "未保存の変更",
+    "edit": "編集",
+    "autoFix": "自動修正",
+    "rule": "ルール：",
+    "path": "パス：",
+    "edits": "変更 {{count}} 件",
+    "edits_other": "変更 {{count}} 件",
+    "errors": "エラー {{count}}",
+    "warnings": "警告 {{count}}",
+    "exportTitle": "要素データを書き出す",
+    "export": "書き出す",
+    "exportAs": "{{format}} で書き出す",
+    "goTo": "{{name}} へ移動",
+    "unsavedEdits": "未保存の変更 {{count}} 件",
+    "unsavedEdits_other": "未保存の変更 {{count}} 件",
+    "discard": "破棄",
+    "discardTitle": "この要素の未保存の変更をすべて破棄",
+    "clear": "クリア",
+    "isolateType": "3D で分離：このタイプだけ表示",
+    "frame3d": "3D ビューで表示",
+    "typeIssues": "検証の問題 {{count}} 件",
+    "typeIssues_other": "検証の問題 {{count}} 件"
+  },
+  "layer": {
+    "actions": {
+      "clip": "クリップを作成",
+      "frame": "フレーム",
+      "hideOthers": "他を非表示",
+      "isolate": "分離",
+      "remove": "削除",
+      "removeConfirm": "もう一度押すと削除",
+      "showAll": "すべて再表示",
+      "title": "操作"
+    },
+    "advanced": {
+      "hint": "微調整。通常は不要です。",
+      "pcPanel": "点群パネルをすべて開く",
+      "title": "詳細設定"
+    },
+    "appearance": "表示",
+    "credit": "出典: {{source}}",
+    "crop": {
+      "bottom": "下端",
+      "floaters": "浮遊物を除去",
+      "height": "高さの範囲",
+      "heightHint": "シーン内のすべてのスキャンに共通です。",
+      "radius": "半径でクロップ",
+      "radiusSize": "半径",
+      "title": "クロップ",
+      "top": "上端",
+      "unavailable": "このレイヤーはここではクロップできません。"
+    },
+    "gone": "このレイヤーはシーンにありません。",
+    "openFromPoint": "レイヤーの操作",
+    "place": {
+      "alignMap": "地図に合わせる",
+      "beside": "モデルの横に配置",
+      "besideHint": "床を揃えて、重ならないようにモデルの横に置きます。",
+      "exact": "正確な値",
+      "fit": "モデルに合わせる",
+      "fitHint": "モデルの上に中央・床揃えで置きます。",
+      "handle": "3Dビューのハンドル",
+      "handleMove": "移動",
+      "handleOff": "オフ",
+      "handleTurn": "回転",
+      "hint": "値を入力するかドラッグします。",
+      "needModel": "IFCモデルを開くと使えます。",
+      "reset": "配置をリセット",
+      "title": "配置"
+    },
+    "type": {
+      "scan": "点群"
+    },
+    "update": {
+      "failed": "ファイルを置き換えられませんでした。レイヤーは変わっていません。",
+      "officialLidar": "公式LiDARで更新",
+      "reload": "再読み込み",
+      "reloadHint": "同じファイルを読み直します。",
+      "reloadPick": "読み直すファイルを選んでください。",
+      "replace": "ファイルを置き換え",
+      "replaceHint": "配置と表示はそのままです。",
+      "working": "処理中…",
+      "title": "更新"
+    },
+    "visible": "表示",
+    "count": {
+      "points": "{{n}} 点",
+      "splats": "{{n}} スプラット",
+      "cameras": "{{n}} カメラ"
+    },
+    "terrain": {
+      "lifted": "地形に合わせました (+{{m}} m)",
+      "undo": "元に戻す",
+      "seated": "地面に合わせました ({{m}} m)"
+    },
+    "model": {
+      "title": "スキャンから作ったモデル",
+      "show": "モデルを表示",
+      "seeThrough": "半透明",
+      "fit": "スキャンとの誤差: {{fit}} RMS"
     }
   }
 }

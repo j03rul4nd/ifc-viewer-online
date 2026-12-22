@@ -135,9 +135,9 @@ describe('localized home shells', () => {
       expect(h1[0]?.startsWith('<h1>Visor IFC gratis online')).toBe(true)
     })
 
-    it('states the hero capture and the five of «El visor en acción», with Spanish alt text', () => {
+    it('states the hero capture and the seven of «El visor en acción», with Spanish alt text', () => {
       const pics = homePictures('es')
-      expect(pics).toHaveLength(6)
+      expect(pics).toHaveLength(8)
       expect(SHOWCASE_COPY.es.label).toBe('El visor en acción')
       for (const p of pics) {
         expect(html).toContain(`<img src="${p.url}" alt="${attr(p.alt)}"`)
@@ -252,8 +252,8 @@ describe('pricing pages link to the home in their own language', () => {
     it(`${l}: logo, header button and footer go to ${l === 'en' ? '/' : `/${l}/`}`, () => {
       const home = l === 'en' ? '/' : `/${l}/`
       const html = read(path.join('public', pricingPath(l), 'index.html'))
-      expect(html).toContain(`<a href="${home}" class="brand" hreflang="${l}">`)
-      expect(html).toContain(`<a href="${home}" class="btn btn-main btn-s" data-cta="header_open" hreflang="${l}">`)
+      expect(html).toContain(`<a href="${home}" class="sn-logo"`)
+      expect(html).toContain(`href="${home}" data-sn-open data-cta="header_open"`)
       if (l !== 'en') expect(html, 'no link to the English home').not.toMatch(/href="\/"/)
     })
   }

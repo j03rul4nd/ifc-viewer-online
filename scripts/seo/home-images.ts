@@ -17,9 +17,10 @@
 // of this belongs on their pages.
 
 import {
-  HERO_IMAGE, HERO_MOBILE, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER, SHOWCASE_COPY, type HomeImage,
+  HERO_IMAGE, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER, SHOWCASE_COPY, imageIn, type HomeImage,
 } from '../../src/components/landing/home-showcase'
 import { homeLang } from '../../src/components/landing/home-copy'
+import { clip } from '../../src/components/landing/home-film'
 
 const SITE = (process.env.VITE_SITE_URL || 'https://www.ifcvieweronline.eu').replace(/\/$/, '')
 
@@ -45,7 +46,7 @@ export function homePictures(lang: string): HomePicture[] {
   })
   return [
     of(HERO_IMAGE, c.heroAlt, c.heroCaption),
-    ...SHOT_ORDER.map((id) => of(SHOT_IMAGES[id], c.shots[id].alt, `${c.shots[id].title}. ${c.shots[id].body}`)),
+    ...SHOT_ORDER.map((id) => of(imageIn(SHOT_IMAGES[id], homeLang(lang)), c.shots[id].alt, `${c.shots[id].title}. ${c.shots[id].body}`)),
   ]
 }
 
@@ -86,12 +87,12 @@ export function sitemapImages(lang: string): string {
   return homePictures(lang).map((p) => `    <image:image><image:loc>${p.url}</image:loc></image:image>`).join('\n')
 }
 
-/** Preloads for the first picture: the phone crop under 640 px, the window above. */
-export function heroPreloads(base = '/'): string {
+/** Preloads for the first picture: the upright film's still under 640 px, the window above. */
+export function heroPreloads(base = '/', lang = 'en'): string {
   const dir = `${base}${HOME_IMAGE_DIR}`
   const set = HERO_IMAGE.webp.map((w) => `${dir}${HERO_IMAGE.file}-${w}.webp ${w}w`).join(', ')
   return [
-    `<link rel="preload" as="image" type="image/webp" href="${dir}${HERO_MOBILE.file}" media="(max-width: 639px)" fetchpriority="high" />`,
+    `<link rel="preload" as="image" type="image/webp" href="${base}${clip('cover-tall', homeLang(lang)).poster.slice(1)}" media="(max-width: 639px)" fetchpriority="high" />`,
     `<link rel="preload" as="image" type="image/webp" imagesrcset="${set}" imagesizes="(max-width: 1240px) 100vw, 1200px" media="(min-width: 640px)" fetchpriority="high" />`,
   ].join('\n    ')
 }

@@ -54,6 +54,8 @@ export interface LoadingController {
   remove(jobId: string): void
   /** Remove and load again a loaded model (fast when cached). */
   reload(jobId: string): void
+  /** Load models again after the GPU lost them, with or without their row; false if any could not be. */
+  reloadModels(modelIds: string[]): Promise<boolean>
   /** Drop a finished row from the list. */
   dismiss(jobId: string): void
   clearFinished(): void
@@ -93,6 +95,7 @@ const fallback: LoadingController = {
   move: unregistered('move'),
   remove: unregistered('remove'),
   reload: unregistered('reload'),
+  reloadModels: async () => false,
   dismiss: unregistered('dismiss'),
   clearFinished: unregistered('clearFinished'),
   focus: unregistered('focus'),

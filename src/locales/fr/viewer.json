@@ -177,6 +177,12 @@
       "frameGroup": "Cadrer le groupe",
       "emptyGroup": "Groupe vide : glissez ici des modèles ou des nuages",
       "looseClouds": "Nuages de points non assignés",
+      "splats": "Gaussian splats (captures photoréalistes)",
+      "splatCount": "{{formatted}} gaussiennes",
+      "removeSplat": "Retirer le splat",
+      "realityCaptures": "Captures de la réalité",
+      "realityCount": "{{formatted}} photos",
+      "removeReality": "Retirer la capture",
       "dropToCreate": "Déposez pour créer un groupe",
       "newGroup": "Nouveau groupe",
       "defaultName": "Groupe {{n}}",
@@ -193,7 +199,8 @@
         "single": "Fichier unique"
       },
       "editScan": "Modifier dans le panneau Nuage de points",
-      "topics": "Thèmes : {{names}}"
+      "topics": "Thèmes : {{names}}",
+      "openLayer": "Ouvrir ses commandes"
     },
     "scope": {
       "label": "Portée",
@@ -328,7 +335,7 @@
   },
   "renderQuality": {
     "title": "Qualité de rendu",
-    "performance": "Performance",
+    "performance": "Performances",
     "quality": "Qualité",
     "ssaoNote": "SSAO + détection des contours actifs. Peut affecter les performances sur mobile.",
     "performanceHint": "Standard — rastérisation WebGL, meilleures performances",
@@ -389,7 +396,7 @@
     "copyGlobalId": "Copier le GlobalId",
     "more": "Plus d'actions"
   },
-  "wheelHintEngage": "Cliquez dans la vue, puis utilisez la molette pour zoomer · ou {{key}} + molette",
+  "wheelHintEngage": "Cliquez dans la vue, puis avancez avec la molette · ou {{key}} + molette",
   "explorer": {
     "cardLabel": "Détails de la sélection",
     "navLabel": "Se déplacer dans la scène",
@@ -405,7 +412,7 @@
     "helpClick": "Cliquez sur n'importe quel élément pour voir ses données.",
     "helpDrag": "Faites glisser pour tourner.",
     "helpPan": "Glissez avec le bouton droit, ou à deux doigts, pour vous déplacer.",
-    "helpWheel": "Molette ou pincement pour zoomer là où vous pointez (cliquez d'abord dans la vue).",
+    "helpWheel": "La molette ou le pincement vous fait avancer là où vous pointez, sans limite, même à travers les murs. Maj + molette déplace sur le côté (cliquez d'abord dans la vue).",
     "helpDouble": "Double-cliquez sur un point pour tourner autour.",
     "explore": "Explorer",
     "liveCount_one": "{{count}} en direct",

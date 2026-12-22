@@ -93,14 +93,14 @@ export function SendTab({ mx, plan, project, contacts, templates, addTemplate, q
           </Field>
           {!caps.segments && <p className="mt-1 text-[12px] text-[var(--text-faint)]">{mx('Segments: from the {{plan}} plan.', { plan: mx(PLAN_LABELS[planFor('segments')]) })}</p>}
           {seg === 'pick' && <ul className="mt-2 flex flex-col gap-1">{pool.map((c) => (
-            <li key={c.id}><label className="inline-flex items-center gap-2 text-[12.5px]"><input type="checkbox" checked={picked.includes(c.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id))} />{c.name} · {mx(c.role)}</label></li>
+            <li key={c.id}><label className="inline-flex items-center gap-2 text-[12.5px]"><input type="checkbox" className="w-4 h-4 shrink-0 accent-[var(--accent)]" checked={picked.includes(c.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, c.id] : picked.filter((x) => x !== c.id))} />{c.name} · {mx(c.role)}</label></li>
           ))}</ul>}
           <p className="mt-2 text-[12px] text-[var(--text-dim)]">{mx('{{n}} recipients, only people who agreed.', { n: to.length })}</p>
         </div>
         <div className="mt-4">
           {caps.abTest ? (
             <>
-              <label className="inline-flex items-center gap-2 text-[13px]"><input type="checkbox" checked={ab} onChange={(e) => setAb(e.target.checked)} />{mx('Test two subjects')}</label>
+              <label className="inline-flex items-center gap-2 text-[13px]"><input type="checkbox" className="w-4 h-4 shrink-0 accent-[var(--accent)]" checked={ab} onChange={(e) => setAb(e.target.checked)} />{mx('Test two subjects')}</label>
               {ab && <div className="mt-2 grid gap-2">
                 <Field label={mx('Subject A')}><input className={inputClass} value={tpl?.subject ?? ''} readOnly /></Field>
                 <Field label={mx('Subject B')}><input className={inputClass} value={subjectB} onChange={(e) => setSubjectB(e.target.value)} /></Field>
@@ -120,7 +120,7 @@ export function SendTab({ mx, plan, project, contacts, templates, addTemplate, q
         <SectionLabel>{mx('Last A/B test')}</SectionLabel>
         {[['A', AB_RESULT.subjectA, AB_RESULT.A, r.rateA], ['B', AB_RESULT.subjectB, AB_RESULT.B, r.rateB]].map(([k, s, v, rate]) => (
           <div key={k as string} className="mb-3">
-            <p className="text-[13px]"><span className="font-medium">{k as string}</span> · {(s as string).replace('{project}', project.name)} {r.winner === k && <span className="ml-1 text-[11px] text-[var(--ok)]">{mx('winner')}</span>}</p>
+            <p className="text-[13px]"><span className="font-medium">{k as string}</span> · {(s as string).replace('{project}', project.name)} {r.winner === k && <span className="ml-1 text-[12px] text-[var(--ok)]">{mx('winner')}</span>}</p>
             <div className="h-[6px] rounded-full bg-[var(--surface-2)] mt-1 overflow-hidden"><div className="h-full bg-[var(--accent)]" style={{ width: `${Math.round((rate as number) * 100)}%` }} /></div>
             <p className="text-[12px] text-[var(--text-faint)]">{mx('{{c}} clicks of {{s}} sent', { c: (v as { clicks: number }).clicks, s: (v as { sent: number }).sent })}</p>
           </div>
@@ -177,7 +177,7 @@ export function Thread({ mx, reply, clientName, lang }: { mx: Mx; reply: Reply; 
     <div className="mt-2 rounded-[8px] border border-[var(--border)] p-2.5">
       <ol className="flex flex-col gap-2">{posts.map((p) => (
         <li key={p.id} className={`max-w-[85%] rounded-[8px] px-2.5 py-1.5 text-[12.5px] ${p.fromClient ? 'bg-[var(--surface-2)]' : 'self-end bg-[var(--accent)]/15'}`}>
-          <p className="text-[11px] text-[var(--text-faint)]">{p.author} · {new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(p.at))}</p>
+          <p className="text-[12px] text-[var(--text-faint)]">{p.author} · {new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(p.at))}</p>
           <p>{mx(p.text)}</p>
         </li>
       ))}</ol>
@@ -185,7 +185,7 @@ export function Thread({ mx, reply, clientName, lang }: { mx: Mx; reply: Reply; 
         <input aria-label={mx('Answer in the thread')} placeholder={mx('Answer in the thread')} className={inputClass} value={draft} onChange={(e) => setDraft(e.target.value)} />
         <Quiet disabled={!draft.trim()} onClick={() => { setExtra([...extra, { id: `x${extra.length}`, replyId: reply.id, at: new Date().toISOString(), author: 'Marta Ferrer', fromClient: false, text: draft }]); setDraft('') }}>{mx('Answer')}</Quiet>
       </div>
-      <p className="mt-1 text-[11.5px] text-[var(--text-faint)]">{mx('Your answer goes by email from the department, in the same thread.')}</p>
+      <p className="mt-1 text-[12px] text-[var(--text-faint)]">{mx('Your answer goes by email from the department, in the same thread.')}</p>
     </div>
   )
 }

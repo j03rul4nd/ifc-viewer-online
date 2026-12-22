@@ -71,6 +71,7 @@
     },
     "keys": {
       "openFile": "Ouvrir un fichier",
+      "search": "Rechercher",
       "frameElement": "Zoomer sur l'élément sélectionné",
       "isolateElement": "Isoler l'élément sélectionné",
       "hideElement": "Masquer l'élément sélectionné",
@@ -111,7 +112,8 @@
       "walkExit": "Quitter le parcours",
       "moveAlways": "Déplacer la caméra (à tout moment)",
       "moveAlwaysHeight": "Monter / descendre"
-    }
+    },
+    "search": "Chercher outils, éléments et actions"
   },
   "upload": {
     "idle": {
@@ -335,6 +337,29 @@
       "consentBefore": "Sans compte ni carte. Un email, désinscription à tout moment. Consultez la ",
       "privacyLink": "politique de confidentialité",
       "consentAfter": "."
+    },
+    "ebookPaid": {
+      "codeLabel": "Vous avez un code ?",
+      "codeHelp": "Vous avez acheté le livre ou reçu un code par e-mail ? Saisissez-le ici et le PDF se télécharge aussitôt.",
+      "redeem": "Télécharger avec mon code",
+      "redeeming": "Vérification…",
+      "errEmpty": "Saisissez d’abord le code reçu par e-mail.",
+      "errMalformed": "Cela ne ressemble pas à l’un de nos codes. Vérifiez s’il manque un groupe ou s’il y a une faute de frappe.",
+      "errInvalid": "Nous ne reconnaissons pas ce code. Copiez-le à nouveau depuis l’e-mail, tirets compris.",
+      "errExpired": "Ce code a expiré (les codes sont valables 90 jours). Répondez à l’e-mail dans lequel vous l’avez reçu et nous réglerons cela.",
+      "errRateLimited": "Trop de tentatives depuis cette connexion. Patientez quelques minutes et réessayez.",
+      "errUnavailable": "Les téléchargements sont indisponibles pour le moment. Réessayez plus tard ou répondez à l’e-mail contenant votre code.",
+      "errNetwork": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+      "thanksTitle": "Merci, et bonne lecture",
+      "thanksBody": "Votre téléchargement a commencé. Conservez le code : il fonctionne à nouveau depuis n’importe quel appareil tant qu’il est valable.",
+      "downloadAgain": "Télécharger à nouveau le PDF",
+      "buy": "Acheter le PDF · {{price}} €",
+      "buying": "Ouverture du paiement…",
+      "buyError": "Impossible d’ouvrir le paiement. Réessayez dans un instant.",
+      "notifyLabel": "La vente ouvre bientôt. Laissez votre e-mail et nous vous enverrons un seul message quand vous pourrez l’acheter.",
+      "notifySubmit": "Me prévenir à la mise en vente",
+      "notifyThanks": "Merci, nous vous écrirons une seule fois, à la mise en vente.",
+      "notifyError": "Enregistrement impossible. Réessayez."
     }
   },
   "externalData": {
@@ -414,5 +439,8 @@
   "sharedLink": {
     "by": "Partagé par {{company}}",
     "hide": "Masquer"
+  },
+  "search": {
+    "open": "Rechercher"
   }
 }

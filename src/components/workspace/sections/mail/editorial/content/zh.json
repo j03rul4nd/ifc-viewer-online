@@ -301,5 +301,9 @@
   "Open the model in the viewer": "在查看器中打开模型",
   "Amounts": "金额",
   "Meeting or inspection": "会议或检查",
-  "Shared file": "共享文件"
+  "Shared file": "共享文件",
+  "L2 · grid B–C / 3": "2层 · B–C / 3 轴",
+  "L3 · grid D / 2": "3层 · D / 2 轴",
+  "L4 · grid A–B / 4": "4层 · A–B / 4 轴",
+  "GF · grid C / 1": "首层 · C / 1 轴"
 }

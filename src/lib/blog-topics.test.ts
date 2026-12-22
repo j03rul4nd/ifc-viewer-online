@@ -36,7 +36,8 @@ describe('foundational posts', () => {
 describe('freshness', () => {
   const today = new Date('2026-09-23')
   it('marks recent posts as new', () => {
-    expect(freshness(post('n', { date: '2026-09-10' }), today)).toBe('new')
+    expect(freshness(post('n', { date: '2026-09-18' }), today)).toBe('new')
+    expect(freshness(post('o', { date: '2026-09-10' }), today)).toBeNull()
   })
   it('marks a real, recent revision as updated — not a same-week tweak', () => {
     expect(freshness(post('u', { date: '2026-03-01', dateModified: '2026-08-20' }), today)).toBe('updated')

@@ -22,7 +22,7 @@ export const copy: LangCopy = {
     rulesLabel: 'Les regles',
     rulesTitle: 'Totes les regles que comprova el validador IFC',
     rulesSub: '{n} regles, agrupades com les agrupa el validador. Cada una enllaça a què vol dir i com corregir-la a Revit, Archicad, Tekla, Allplan o Civil 3D.',
-    deliveryNote: 'Revises models de subcontractistes? Fixa els requisits una vegada i envia’ls un enllaç: <a>prova la demo de control de lliuraments</a> (en anglès).',
+    deliveryNote: 'Revises models de subcontractistes? Fixa els requisits una vegada i envia’ls un enllaç: <a>prova la demo de control de lliuraments</a>.',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ export const copy: LangCopy = {
       cta2: 'o obre el model d’exemple',
       note: 'Sense compte. IFC2x3, IFC4, IFC4x1 i IFC4x3, fins a 2 GB per fitxer.',
       shots: [
-        { alt: 'Validació IFC d’una casa de dues plantes al navegador: Health Score 77, un error i 161 avisos, les tres correccions que recuperen més punts, i la vista 3D recorrent els 119 elements sense tipus', cap: 'El model públic d’exemple Duplex (2,3 MB, 7.181 entitats) treu un 77. «Show in 3D» a la primera correcció enquadra els 119 elements sense tipus, amb un comptador per recórrer-los d’un en un.' },
+        { alt: 'Validació IFC d’una casa de dues plantes al navegador: Health Score 79, cap error i 162 avisos, les tres correccions que recuperen més punts, i la vista 3D recorrent els 119 elements sense tipus', cap: 'El model públic d’exemple Duplex (2,3 MB, 7.181 entitats) treu un 79. «Veure en 3D» a la primera correcció enquadra els 119 elements sense tipus, amb un comptador per recórrer-los d’un en un.' },
         { alt: 'Llista d’incidències de la validació IFC agrupades per regla, amb el nombre d’elements que incompleixen cada regla i l’explicació de com corregir-la', cap: 'Cada regla es desplega amb els seus elements i amb els passos per corregir-la a Revit, Archicad o Tekla.' },
       ],
       sections: [
@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       note: 'Sense compte, sense instal·lar res, i el fitxer no es puja.',
       heroSources: ['solibriPricing'],
       shots: [
-        { alt: 'Model IFC comprovat al navegador amb la regla de col·lisions activada: Health Score 70, 36 col·lisions entre elements al capdamunt de la llista de correccions, i els elements implicats ressaltats a la vista 3D', cap: 'El model d’exemple amb la regla de col·lisions activada: 36 solapaments entre caixes contenidores, i la puntuació baixa de 77 a 70. És un primer filtre dins d’un sol model, no la detecció de col·lisions que ven Solibri.' },
+        { alt: 'Model IFC comprovat al navegador amb la regla de col·lisions activada: Health Score 72, 36 col·lisions entre elements al capdamunt de la llista de correccions, i els elements implicats ressaltats a la vista 3D', cap: 'El model d’exemple amb la regla de col·lisions activada: 36 solapaments entre caixes contenidores, i la puntuació baixa de 79 a 72. És un primer filtre dins d’un sol model, no la detecció de col·lisions que ven Solibri.' },
         { alt: 'Comprovació IDS al navegador: una especificació IDS que exigeix una resistència al foc als murs, incomplerta pels 57 murs del model IFC mostrat en 3D', cap: 'Un fitxer IDS 1.0 comprovat contra el model, gratis i sense compte: a 57 murs els falta la resistència al foc que demana l’especificació.' },
       ],
       sections: [

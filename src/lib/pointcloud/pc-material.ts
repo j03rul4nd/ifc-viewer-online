@@ -66,6 +66,7 @@ const VERTEX_SHADER = /* glsl */`
   uniform float uClassVisible[16];
   uniform float uContours;
   uniform float uContourStep;    // scene metres
+  uniform float uReveal;         // 0..1 eased settle of a freshly decoded chunk (pc-reveal)
 
   varying vec3 vColor;
   varying float vDrop;
@@ -81,6 +82,10 @@ const VERTEX_SHADER = /* glsl */`
     vec3 mid  = vec3(0.35, 0.72, 0.55);
     vec3 high = vec3(0.95, 0.86, 0.55);
     return t < 0.5 ? mix(low, mid, t * 2.0) : mix(mid, high, (t - 0.5) * 2.0);
+  }
+
+  vec3 srgbToLinear3(vec3 c) {
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
   }
 
   void main() {
@@ -104,10 +109,20 @@ const VERTEX_SHADER = /* glsl */`
     bool hasCls = rawCls < 254.5;
     int cls = hasCls ? int(clamp(rawCls + 0.5, 0.0, 15.0)) : 1;
     if (hasCls && uClassVisible[cls] < 0.5) vDrop = 1.0;
+    // Arrival settle: a stable per-point dither dissolves the chunk in (no
+    // blending, so no sorting and depth stays exact), the sprite grows into
+    // its final size, and the colour lands from a slightly lifted tone.
+    if (uReveal < 0.999) {
+      float n = fract(sin(dot(position.xyz, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+      if (n > uReveal * 1.15) vDrop = 1.0;
+    }
     if (vDrop > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 
     int mode = int(uMode + 0.5);
-    if (mode == 0)      vColor = pcColor;
+    // Scan RGB is sRGB-encoded; the fragment's colorspace step encodes again,
+    // which washed true colour out to pastel grey (worst on a black clip
+    // background). Decode it to linear here so it lands as captured.
+    if (mode == 0)      vColor = srgbToLinear3(pcColor);
     else if (mode == 1) vColor = rampIntensity(pcIntensity);
     // The elevation ramp reads TRUE scene height, not the chunk-local Z — using
     // the local value would band the ramp separately inside every chunk.
@@ -124,8 +139,10 @@ const VERTEX_SHADER = /* glsl */`
       if (band < step * 0.06) vColor = mix(vColor, vec3(0.05, 0.05, 0.07), 0.75);
     }
 
+    if (uReveal < 0.999) vColor = mix(vec3(0.92, 0.94, 0.98), vColor, 0.55 + 0.45 * uReveal);
+
     float attenuated = uSize * uPixelRatio * (300.0 / max(-mvPosition.z, 0.001));
-    gl_PointSize = max(1.0, mix(uSize * uPixelRatio, attenuated, uAttenuate));
+    gl_PointSize = max(1.0, mix(uSize * uPixelRatio, attenuated, uAttenuate) * (0.55 + 0.45 * uReveal));
   }
 `
 
@@ -177,6 +194,7 @@ export function createPointCloudMaterial(display: PointCloudDisplay, pixelRatio:
       uClassVisible:  { value: classVisibility(display.classMask) },
       uContours:      { value: display.contours ? 1 : 0 },
       uContourStep:   { value: display.contourInterval },
+      uReveal:        { value: 1 },
     },
     transparent: display.opacity < 1,
     depthWrite: display.opacity >= 1,

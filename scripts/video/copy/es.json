@@ -15,13 +15,15 @@
     "client": "Hospital Norte",
     "searchPerson": "marta",
     "searchFeature": "control de calidad",
-    "roleName": "Jefe de obra"
+    "roleName": "Jefe de obra",
+    "taskLine": "Revisar los conductos @pau #mep mañana"
   },
   "ui": {
     "8 requirements": "8 requisitos",
     "Walls carry a fire rating": "Los muros tienen resistencia al fuego",
     "9 of 57 walls fail": "9 de 57 muros fallan",
-    "Missing type": "Tipo faltante"
+    "Missing type": "Tipo faltante",
+    "Check": "Revisar"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "Hospital Norte: EIR rev. C",
@@ -227,6 +229,71 @@
         "bcf": "Lo que falta sale en BCF"
       }
     },
+    "cde-upload": {
+      "title": "Subir",
+      "hook": "Sube: suelta un ZIP y el CDE lo ordena",
+      "beats": {
+        "drop": "Suelta la entrega entera",
+        "unpacked": "Se descomprime sola, con sus carpetas",
+        "named": "Nombre ISO 19650 y estado en cada archivo",
+        "preview": "Abre cualquier IFC sin descargarlo"
+      }
+    },
+    "cde-gate": {
+      "title": "Control de calidad",
+      "hook": "Comprueba: nada se publica por debajo de tu estándar",
+      "beats": {
+        "every": "Cada subida recibe su Health Score",
+        "minimum": "Tú fijas el mínimo para publicar",
+        "reviewer": "Y quién tiene que aprobarlo"
+      }
+    },
+    "cde-tasks": {
+      "title": "Tareas",
+      "hook": "Coordina: cada tarea junto a su archivo",
+      "beats": {
+        "write": "Escríbela como la dirías",
+        "parsed": "Persona, etiqueta y fecha, entendidas",
+        "approve": "Lo que espera tu aprobación, en un sitio"
+      }
+    },
+    "cde-client": {
+      "title": "Página de cliente",
+      "hook": "Entrega: una página para tu cliente",
+      "beats": {
+        "layout": "Elige el diseño según lo que quieras contar",
+        "brand": "Tu logo y tus colores, sus modelos",
+        "model": "El modelo primero, en 3D"
+      }
+    },
+    "cde-reception": {
+      "title": "Recepción",
+      "hook": "Los proveedores suben por un enlace, sin cuenta",
+      "beats": {
+        "link": "Tus requisitos, en la página del proveedor",
+        "fails": "Un nombre mal puesto se detecta antes de llegarte",
+        "inbox": "Tu bandeja: solo lo ya comprobado",
+        "review": "Cada entrega, junto a la anterior",
+        "before": "Acéptala o devuélvela con una tecla",
+        "suppliers": "Y mira quién entrega bien"
+      }
+    },
+    "cde-projects": {
+      "title": "Proyectos",
+      "hook": "Cada proyecto, con su calidad en el tiempo",
+      "beats": {
+        "score": "La nota de cada entrega y su tendencia"
+      }
+    },
+    "cde-mail": {
+      "title": "Novedades para clientes",
+      "hook": "Novedades que tu cliente sí lee",
+      "beats": {
+        "weekly": "El informe semanal se escribe solo",
+        "real": "Con datos reales: nota, modelos, incidencias",
+        "approve": "Tú lo apruebas y sale en su idioma"
+      }
+    },
     "wow-federation": {
       "title": "Tres disciplinas y el escaneo de la parcela, juntos",
       "hook": "Arquitectura, MEP, estructura.\n*Y el escaneo.*",
@@ -293,6 +360,29 @@
       "who": "IFC, escaneos, capas de mapa, datos en vivo",
       "payoff": "Una escena. En el navegador.",
       "cta": "Abre el visor gratis"
+    }
+  },
+  "cde": {
+    "cde-how-it-works": {
+      "title": "Cómo funciona el CDE, de la subida al cliente",
+      "who": "Para responsables BIM y estudios pequeños",
+      "problem": "Modelos en el correo, planos en el escritorio de alguien,\naprobaciones perdidas en un chat.",
+      "payoff": "Un solo sitio para archivos, controles, tareas y tu cliente",
+      "cta": "Abre la vista previa"
+    },
+    "cde-supplier-reception": {
+      "title": "Modelos de proveedores que llegan ya comprobados",
+      "who": "Para constructoras y responsables BIM",
+      "problem": "Cada proveedor manda un archivo distinto\ny tú lo compruebas a mano.",
+      "payoff": "Los proveedores comprueban gratis. Tú solo recibes lo que cumple",
+      "cta": "Abre la vista previa"
+    },
+    "cde-client-updates": {
+      "title": "Tu cliente al día sin escribir informes",
+      "who": "Para estudios que informan a sus clientes",
+      "problem": "Cada viernes, el mismo informe\nescrito a mano.",
+      "payoff": "Tu cliente ve lo que de verdad ha avanzado, con tu marca",
+      "cta": "Abre la vista previa"
     }
   }
 }

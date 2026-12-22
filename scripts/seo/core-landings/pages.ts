@@ -104,7 +104,7 @@ export const KEPT_TITLES: Record<Family, Partial<Record<Lang, string>>> = {
 
 // ── Captures ────────────────────────────────────────────────────────────────
 // Real captures of the viewer (scripts/seo/core-landings/capture.cjs), with the
-// interface in English. The .jpg is the indexed file and carries the IPTC
+// interface in the page's language (<file>-<lang>). The .jpg is the indexed file and carries the IPTC
 // rights; the .webp renditions are what browsers download.
 
 export const IMAGE_DIR = 'images/landings/'

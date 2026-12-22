@@ -299,7 +299,8 @@
       "b": "新リビジョン (B)",
       "hint": "IFC をここにドロップ、またはタップして選択",
       "files_other": "{{count}} ファイル",
-      "swap": "A と B を入れ替え"
+      "swap": "A と B を入れ替え",
+      "files_one": "{{count}} ファイル"
     },
     "local": "ブラウザ内で処理：ファイルはこの端末から出ません。",
     "localShort": "ローカル",
@@ -341,7 +342,9 @@
     },
     "counter": {
       "changes_other": "{{count}} 件の変更",
-      "reviewed_other": "{{count}} 件確認済み"
+      "reviewed_other": "{{count}} 件確認済み",
+      "changes_one": "{{count}} 件の変更",
+      "reviewed_one": "{{count}} 件確認済み"
     },
     "view": {
       "label": "表示",
@@ -437,7 +440,8 @@
       "relations_changed": "関係変更",
       "property_changed": "{{key}}: {{before}} → {{after}}",
       "properties_changed_other": "{{count}} 件のプロパティ変更",
-      "changed": "変更"
+      "changed": "変更",
+      "properties_changed_one": "{{count}} 件のプロパティ変更"
     },
     "tour": {
       "title": "リビジョン比較ツアー",
@@ -532,6 +536,9 @@
       "removeA": "A（旧リビジョン）のみ削除",
       "keep": "両方をシーンに残す",
       "cancel": "キャンセル"
-    }
-  }
+    },
+    "list_one": "{{count}} 件の変更"
+  },
+  "elements_one": "{{count}} 要素",
+  "filesCount_one": "{{count}} ファイル"
 }

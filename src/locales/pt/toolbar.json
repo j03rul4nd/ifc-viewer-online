@@ -73,7 +73,7 @@
     "modelUrlLabel": "URL pública do IFC",
     "modelUrlPlaceholder": "https://seu-cde.com/modelo.ifc",
     "modelUrlHelp": "O arquivo deve estar acessível via HTTPS e permitir solicitações de origem cruzada (CORS).",
-    "presetLabel": "Layout",
+    "presetLabel": "Esquema",
     "preset": {
       "minimal": "Mínimo",
       "minimalDesc": "3D + categorias + pontuação",
@@ -95,7 +95,14 @@
     "heightLabel": "Altura (px)",
     "accentLabel": "Cor de destaque",
     "startLabel": "Abrir com",
-    "start": { "none": "Nada mais", "drawings": "Planta ao lado do modelo", "map": "No mapa", "underground": "Vista subterrânea (raio X)", "solar": "Análise solar (ano)", "flood": "Inundação por chuva (tempestade)" },
+    "start": {
+      "none": "Nada mais",
+      "drawings": "Planta ao lado do modelo",
+      "map": "No mapa",
+      "underground": "Vista subterrânea (raio X)",
+      "solar": "Análise solar (ano)",
+      "flood": "Inundação por chuva (tempestade)"
+    },
     "iframeTab": "iframe",
     "urlTab": "Link",
     "copy": "Copiar para a área de transferência",
@@ -238,7 +245,7 @@
       },
       "layers": {
         "title": "Camadas de dados",
-        "desc": "Pontos, rotas e zonas a partir de ficheiros GeoJSON ou CSV, URL, serviços WFS ou fontes públicas ao vivo."
+        "desc": "Pontos, rotas e zonas a partir de ficheiros GeoJSON, GeoPackage, Shapefile, KML ou CSV, URL, serviços WFS ou fontes públicas ao vivo."
       },
       "devices": {
         "title": "Dispositivos ao vivo",
@@ -275,6 +282,7 @@
     "skipped": "{{count}} ficheiro ignorado",
     "skipped_other": "{{count}} ficheiros ignorados",
     "show": "Mostrar",
+    "splatOpened": "Splat aberto — aparece no painel Cena.",
     "sceneReplace": "Abrir «{{name}}» substitui a cena atual.",
     "openScene": "Abrir cena",
     "sceneAlone": "Um ficheiro de cena abre-se sozinho. Adicione os outros ficheiros depois de carregar.",
@@ -288,7 +296,10 @@
     "idsWillCheckMore": "{{file}} vai verificar os modelos quando carregarem · mais {{count}} IDS na biblioteca",
     "idsChecked": "{{file}}: modelos verificados — resultados no painel IDS",
     "documentsKept": "{{count}} documento do projeto guardado com a cena",
-    "documentsKept_other": "{{count}} documentos do projeto guardados com a cena"
+    "documentsKept_other": "{{count}} documentos do projeto guardados com a cena",
+    "photosKept": "{{count}} foto sem posição GPS: fica guardada com os documentos da cena. Abra em Cena › Documentos.",
+    "photosKept_other": "{{count}} fotos sem posição GPS: ficam guardadas com os documentos da cena. Abra em Cena › Documentos.",
+    "scanModelFailed": "Não foi possível abrir o modelo {{file}}: abra-o junto com o seu levantamento."
   },
   "theme": {
     "toggle": "Tema: {{mode}}",

@@ -71,6 +71,7 @@
     },
     "keys": {
       "openFile": "打开文件",
+      "search": "搜索",
       "frameElement": "缩放至选中的构件",
       "isolateElement": "隔离选中的构件",
       "hideElement": "隐藏选中的构件",
@@ -111,7 +112,8 @@
       "walkExit": "退出漫游",
       "moveAlways": "移动相机（随时）",
       "moveAlwaysHeight": "上升／下降"
-    }
+    },
+    "search": "搜索工具、构件和操作"
   },
   "upload": {
     "idle": {
@@ -178,7 +180,9 @@
         "interior": "室内",
         "furniture": "家具",
         "coordination": "综合协调"
-      }
+      },
+      "title_one": "检测到 {{count}} 个模型",
+      "defaultBatchName_one": "{{count}} 个模型"
     },
     "duplicate": {
       "title": "{{name}} 已加载。",
@@ -207,7 +211,8 @@
       "UNKNOWN": "检查文件时发生意外错误。"
     },
     "submitted": {
-      "title_other": "正在后台加载 {{count}} 个模型"
+      "title_other": "正在后台加载 {{count}} 个模型",
+      "title_one": "正在后台加载 {{count}} 个模型"
     },
     "active": {
       "drop": "将 .ifc 文件拖放至此",
@@ -238,7 +243,8 @@
     "parsing": "解析中…",
     "loading": "加载中…",
     "processing": "处理中…",
-    "fromCache": "来自缓存"
+    "fromCache": "来自缓存",
+    "preparing_one": "正在准备 {{count}} 个模型…"
   },
   "mascot": {
     "label": "IFC Viewer 的吉祥物 Bimo",
@@ -331,6 +337,29 @@
       "consentBefore": "无需账户，无需银行卡。只发一封邮件，可随时退订。请查看",
       "privacyLink": "隐私政策",
       "consentAfter": "。"
+    },
+    "ebookPaid": {
+      "codeLabel": "有兑换码？",
+      "codeHelp": "已购买本书，或通过邮件收到了兑换码？在此输入，即可立即下载 PDF。",
+      "redeem": "用兑换码下载",
+      "redeeming": "正在检查…",
+      "errEmpty": "请先输入邮件中的兑换码。",
+      "errMalformed": "这不像是我们的兑换码。请检查是否缺少一组字符或有输入错误。",
+      "errInvalid": "无法识别该兑换码。请从邮件中重新复制，包括连字符。",
+      "errExpired": "该兑换码已过期（有效期为 90 天）。请回复收到兑换码的那封邮件，我们会为你处理。",
+      "errRateLimited": "此连接的尝试次数过多。请等待几分钟后再试。",
+      "errUnavailable": "目前无法下载。请稍后再试，或回复兑换码邮件。",
+      "errNetwork": "无法连接到服务器。请检查网络连接后重试。",
+      "thanksTitle": "谢谢，祝你阅读愉快",
+      "thanksBody": "下载已开始。请保留兑换码：在有效期内，可在任何设备上再次使用。",
+      "downloadAgain": "再次下载 PDF",
+      "buy": "购买 PDF · {{price}} €",
+      "buying": "正在打开支付页面…",
+      "buyError": "无法打开支付页面。请稍后重试。",
+      "notifyLabel": "即将开售。留下邮箱，开售时我们会给你发一封邮件。",
+      "notifySubmit": "开售时通知我",
+      "notifyThanks": "谢谢，开售时我们会给你发一封邮件。",
+      "notifyError": "无法保存，请重试。"
     }
   },
   "externalData": {
@@ -401,7 +430,8 @@
       "elementsHint": "选择此联合模型的旧 IFC 文件，在版本比较中作为旧版本打开；然后拖入当前文件作为新版本。",
       "noOldMatch": "所选文件均不属于此联合模型。",
       "sizeUnknown": "大小未知"
-    }
+    },
+    "viewsSkipped_one": "文件中的 {{count}} 个视图超出了已保存视图的上限"
   },
   "notify": {
     "consent": "此邮箱仅用于告知该功能的消息：现在发一封确认邮件，功能就绪时再发一封。可在任意邮件中一键退订。"
@@ -409,5 +439,8 @@
   "sharedLink": {
     "by": "由 {{company}} 分享",
     "hide": "隐藏"
+  },
+  "search": {
+    "open": "搜索"
   }
 }

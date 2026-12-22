@@ -301,5 +301,9 @@
   "Open the model in the viewer": "Ouvrir le modèle dans le visualiseur",
   "Amounts": "Montants",
   "Meeting or inspection": "Réunion ou inspection",
-  "Shared file": "Fichier partagé"
+  "Shared file": "Fichier partagé",
+  "L2 · grid B–C / 3": "R+2 · files B–C / 3",
+  "L3 · grid D / 2": "R+3 · file D / 2",
+  "L4 · grid A–B / 4": "R+4 · files A–B / 4",
+  "GF · grid C / 1": "RDC · file C / 1"
 }

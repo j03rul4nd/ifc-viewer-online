@@ -8,17 +8,18 @@ import React, { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { subscribeEmail } from '../lib/subscribe'
 import { trackEmailCaptured, trackProEntryClick } from '../lib/analytics'
-import { LanguageSelectorNav } from './LanguageSelector'
+import SiteHeader from './site-header/SiteHeader'
+import { useLocale } from '../i18n/hooks/useLocale'
+import type { SupportedLocale } from '../i18n/registry'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import * as Icons from './Icons'
 import IntegrationsHub from './landing/IntegrationsHub'
 import { INTEGRATIONS_COPY } from './landing/home-integrations'
 import { MORE_FAQ, HOME_COPY, PRIMARY_FEATURES, homeLang, DELIVERY_LINE } from './landing/home-copy'
 import { LocaleSuggestion } from './LocaleSuggestion'
-import { LandingMobileMenu } from './landing/LandingMobileMenu'
 import { HeroFigure, CompareSection } from './landing/HomeShowcase'
-import { ProofSection, FounderListSection, HowSection, JobsSection, TrustSection, WorkspaceSection, PaidSection, MoreSection } from './landing/HomeStory'
-import { ShowSection } from './landing/HomeFilm'
+import { ProofSection, CitySection, FounderListSection, HowSection, JobsSection, TrustSection, WorkspaceSection, PaidSection, MoreSection } from './landing/HomeStory'
+import { FilmSection, ShowSection } from './landing/HomeFilm'
 import { STORY, STORY_ORDER } from './landing/home-story'
 import { observeSections, SECTION_ATTR } from './landing/section-views'
 import { HomeGuideSection, HomeLanguages } from './landing/HomeGuide'
@@ -37,28 +38,6 @@ interface LandingProps {
 }
 
 // ── Theme toggle button ───────────────────────────────────────────────────────
-function ThemeToggleBtn({ theme, onToggle }: { theme: 'dark' | 'light'; onToggle: () => void }) {
-  return (
-    <button
-      onClick={onToggle}
-      className="w-[30px] h-[30px] flex items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-all flex-shrink-0"
-      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={theme === 'dark' ? 'Switch to professional light mode' : 'Switch to dark mode'}
-    >
-      {theme === 'dark' ? (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"/>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-        </svg>
-      ) : (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      )}
-    </button>
-  )
-}
-
 // ── Design tokens ─────────────────────────────────────────────────────────────
 
 const GITHUB_URL = 'https://github.com/j03rul4nd/ifc-viewer-online'
@@ -118,6 +97,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
   // the already-translated category labels (catFull.*). 'landing' stays the default
   // namespace, so every other t() call in this component is unchanged.
   const { t, i18n } = useTranslation(['landing', 'validation'])
+  const { setLocale } = useLocale()
   const { t: te } = useTranslation('common', { keyPrefix: 'emailCapture.footer' })
 
   // Base URL for the static fix-guide pages. EN at the site root, other locales
@@ -221,92 +201,13 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
       */}
       <div ref={scrollRef} data-theme={landingTheme === 'dark' ? 'dark' : undefined} className={`landing-scroll absolute inset-0 overflow-auto bg-[var(--bg)] text-[var(--text)]${landingTheme === 'light' ? ' lp-light' : ' lp-dark'}`}>
 
-        {/* ── Nav ── */}
-        <nav
-          className="relative max-w-[1256px] mx-auto px-4 sm:px-7 py-4 sm:py-[22px] flex items-center justify-between"
-          style={{ zIndex: 3 }}
-          aria-label="Main navigation"
-        >
-          {/* Logo */}
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <Icons.Logo size={22} aria-hidden="true" />
-            <span className="text-[14px] sm:text-[15px] font-semibold tracking-tight whitespace-nowrap">IFC Viewer</span>
-          </div>
-
-          {/* Desktop nav — md (768px+) tablet-friendly, lg (1024px+) full */}
-          <div className="hidden md:flex items-center gap-3 lg:gap-5">
-            {/* Nav links — small subset at md, full set at lg */}
-            <a href="#features"
-              className="text-[13px] text-[var(--text-dim)] no-underline hover:text-[var(--text)] transition-colors whitespace-nowrap"
-            >{t('nav.features')}</a>
-            <a href="#how"
-              className="text-[13px] text-[var(--text-dim)] no-underline hover:text-[var(--text)] transition-colors whitespace-nowrap"
-            >{t('nav.howItWorks')}</a>
-            <a href="#fix-guides"
-              className="hidden lg:inline text-[13px] text-[var(--text-dim)] no-underline hover:text-[var(--text)] transition-colors whitespace-nowrap"
-            >{t('nav.fixGuides')}</a>
-            <a href="#integrations"
-              className="hidden lg:inline text-[13px] text-[var(--text-dim)] no-underline hover:text-[var(--text)] transition-colors whitespace-nowrap"
-            >{INTEGRATIONS_COPY[homeLang(langShort)].nav}</a>
-            <a href="#faq"
-              className="text-[13px] text-[var(--text-dim)] no-underline hover:text-[var(--text)] transition-colors whitespace-nowrap"
-            >{t('nav.faq')}</a>
-            <a
-              href={blogBase}
-              onClick={(e) => { e.preventDefault(); onNavigateToBlog(langShort) }}
-              className="text-[13px] text-[var(--text-dim)] bg-transparent border-0 p-0 cursor-pointer hover:text-[var(--text)] transition-colors whitespace-nowrap"
-            >Blog</a>
-            {/* Public pricing page (static, crawlable): plans and their waitlists. */}
-            <a
-              href={`${import.meta.env.BASE_URL}${pricingPath(langShort).slice(1)}`}
-              onClick={() => trackProEntryClick({ source: 'landing' })}
-              className="text-[13px] text-[var(--text-dim)] no-underline hover:text-[var(--text)] transition-colors whitespace-nowrap"
-            >{t('nav.pricing')}</a>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer"
-              className="hidden lg:inline text-[13px] text-[var(--text-dim)] no-underline hover:text-[var(--text)] transition-colors whitespace-nowrap"
-              aria-label="View source code on GitHub"
-            >{t('nav.github')}</a>
-
-            {/* Controls — always visible */}
-            <ThemeToggleBtn theme={landingTheme} onToggle={onToggleLandingTheme} />
-            <LanguageSelectorNav landingTheme={landingTheme} />
-            <button
-              onClick={onLaunch}
-              className="inline-flex items-center gap-1.5 lg:gap-2 h-[30px] px-2.5 lg:px-3 text-[13px] font-medium rounded-[9px] bg-[var(--accent)] text-white hover:brightness-110 active:brightness-90 transition-all cursor-pointer whitespace-nowrap"
-            >
-              <Icons.ArrowRight size={13} />
-              <span className="hidden lg:inline">{t('actions.openViewer')}</span>
-              <span className="lg:hidden">{t('actions.launch')}</span>
-            </button>
-          </div>
-
-          {/* Mobile (< md): logo + menu + primary CTA; everything else lives in the menu. */}
-          <div className="flex md:hidden items-center gap-2 flex-shrink-0">
-            <LandingMobileMenu
-              menuLabel={t('nav.menu', { defaultValue: 'Menu' })}
-              lightLabel={t('nav.lightMode', { defaultValue: 'Light mode' })}
-              darkLabel={t('nav.darkMode', { defaultValue: 'Dark mode' })}
-              theme={landingTheme}
-              onToggleTheme={onToggleLandingTheme}
-              links={[
-                { href: '#features', label: t('nav.features') },
-                { href: '#how', label: t('nav.howItWorks') },
-                { href: '#fix-guides', label: t('nav.fixGuides') },
-                { href: '#integrations', label: INTEGRATIONS_COPY[homeLang(langShort)].nav },
-                { href: '#faq', label: t('nav.faq') },
-                { href: blogBase, label: 'Blog', onClick: (e) => { e.preventDefault(); onNavigateToBlog(langShort) } },
-                { href: `${import.meta.env.BASE_URL}${pricingPath(langShort).slice(1)}`, label: t('nav.pricing'), onClick: () => trackProEntryClick({ source: 'landing' }) },
-                { href: GITHUB_URL, label: t('nav.github'), external: true },
-              ]}
-            />
-            <button
-              onClick={onLaunch}
-              className="inline-flex items-center gap-1.5 h-9 px-3 text-[13px] font-semibold rounded-[9px] bg-[var(--accent)] text-white active:brightness-90 cursor-pointer whitespace-nowrap"
-            >
-              {t('actions.launch')}
-            </button>
-          </div>
-        </nav>
+        <SiteHeader
+          path="/"
+          onHome={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+          onOpen={onLaunch}
+          onBlog={onNavigateToBlog}
+          onLang={(code) => setLocale(code as SupportedLocale)}
+        />
 
         <LocaleSuggestion mode="navigate" />
 
@@ -374,6 +275,14 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
 
         <ProofSection lang={langShort} onOpenUpload={onOpenUpload} />
 
+        <CitySection
+          lang={langShort}
+          links={{
+            lujiazui: `${blogBase}ifc-coordinates-georeferencing/`,
+            wukang: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
+          }}
+        />
+
         <ShowSection lang={langShort} />
 
         <HowSection lang={langShort} />
@@ -386,6 +295,8 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             sdk: '/sdk/',
           }}
         />
+
+        <FilmSection lang={langShort} />
 
         <TrustSection lang={langShort} githubUrl={GITHUB_URL} onNavigateToPrivacy={onNavigateToPrivacy} />
 

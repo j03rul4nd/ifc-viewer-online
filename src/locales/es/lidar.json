@@ -1,0 +1,26 @@
+{
+  "title": "LiDAR oficial de esta zona",
+  "meta": "{{dataset}} · ~{{density}} pts/m² · {{licence}}",
+  "dismiss": "No para este proyecto",
+  "radius": "Alrededor del modelo",
+  "radiusValue": "{{m}} m",
+  "pnoaSteps": "Abre el centro de descargas del CNIG. Busca la hoja {{sheet}}, confirma el captcha y descarga; después elige el archivo aquí.",
+  "moreTiles": "{{count}} teselas cubren este radio: {{ids}}",
+  "openPortal": "Abrir descarga del CNIG",
+  "download": "Descargar tesela (~{{mb}} MB)",
+  "chooseFile": "Elegir archivo descargado",
+  "waiting": "Cuando termine la descarga, elige el archivo o suéltalo aquí.",
+  "cropping": "Recortando {{m}} m alrededor del modelo…",
+  "loadingCloud": "Colocando la nube…",
+  "cancel": "Cancelar",
+  "dropHint": "Suelta el archivo .laz en esta tarjeta",
+  "pill": {
+    "label": "LiDAR disponible",
+    "aria": "Mostrar el LiDAR oficial disponible aquí"
+  },
+  "error": {
+    "notLidar": "Ese archivo no es .laz ni .las.",
+    "empty": "El archivo no tiene puntos alrededor de este modelo. ¿Es la tesela correcta?",
+    "crop": "No se pudo recortar el archivo. Inténtalo de nuevo o cárgalo desde el panel de nubes de puntos."
+  }
+}

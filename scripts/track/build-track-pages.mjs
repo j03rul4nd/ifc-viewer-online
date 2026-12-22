@@ -12,6 +12,7 @@ import { build } from 'esbuild'
 import { COPY as A } from './track-copy.mjs'
 import { COPY as B } from './track-copy-2.mjs'
 import { EMAIL } from './track-copy-email.mjs'
+import { siteHeader } from '../site-header.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -39,7 +40,7 @@ const check = (k, label) => `<label class="ck"><input type="checkbox" data-k="${
 const field = (label, control, help) => `<label class="f"><span>${esc(label)}</span>${control}${help ? `<small>${esc(help)}</small>` : ''}</label>`
 const sel = (attr, opts) => `<select ${attr}>${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>`
 const steps = a => `<ol>${a.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`
-const snip = (key, c, title) => `<div class="sn">${title ? `<h4>${esc(title)}</h4>` : ''}<pre tabindex="0" data-out="${key}"></pre><button type="button" class="cp" data-copy="${key}" data-done="${esc(c.copied)}">${esc(c.copy)}</button></div>`
+const snip = (key, c, title) => `<div class="snip">${title ? `<h4>${esc(title)}</h4>` : ''}<pre tabindex="0" data-out="${key}"></pre><button type="button" class="cp" data-copy="${key}" data-done="${esc(c.copied)}">${esc(c.copy)}</button></div>`
 const colorRow = (k, label) => field(label, `<input type="color" data-k="theme.${k}">`)
 
 function page(l) {
@@ -48,19 +49,20 @@ function page(l) {
   const app = { '@type': 'WebApplication', name: 'Tracking Globe', url: urlFor(l), applicationCategory: 'BusinessApplication', operatingSystem: 'Any (web browser)', inLanguage: l, description: c.desc, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, publisher: { '@type': 'Organization', name: 'IFC Viewer Online', url: SITE } }
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [app, faqLd] }).replace(/</g, '\\u003c')
   const blog = `${l === 'en' ? '' : `/${l}`}/blog/${BLOG}/`
+  const chrome = siteHeader(l, { path: new URL(urlFor(l)).pathname, theme: false })
   return `<!doctype html>
-<html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${l}" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(c.title)}</title><meta name="description" content="${esc(c.desc)}">
 <link rel="canonical" href="${urlFor(l)}">
 ${LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${urlFor(x)}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${urlFor('en')}">
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(c.title)}"><meta property="og:description" content="${esc(c.desc)}"><meta property="og:url" content="${urlFor(l)}"><meta property="og:image" content="${SITE}/img/tracking-globe-shipments.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(c.title)}"><meta property="og:description" content="${esc(c.desc)}"><meta property="og:url" content="${urlFor(l)}"><meta property="og:image" content="${SITE}/blog/images/tracking-globe-shipments${l === 'en' ? '' : `-${l}`}.jpg"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${ld}</script>
 <link rel="stylesheet" href="/fonts.css">
 <style>
 :root{--bg:#100f0c;--p:#181714;--r:#21201d;--l:#34332e;--t:#ecebe7;--m:#b2b1ab;--a:#55cac3;--wn:#f2af48}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 Geist,system-ui,sans-serif}
-a{color:var(--a)}a:hover{color:var(--t)}main{max-width:1240px;margin:auto;padding:0 16px 64px}nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;max-width:1240px;margin:auto}nav a{color:var(--t);text-decoration:none;font-weight:600}nav select{width:auto}
+a{color:var(--a)}a:hover{color:var(--t)}main{max-width:1240px;margin:auto;padding:0 16px 64px}
 h1{font-size:clamp(28px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:24px 0 12px;max-width:22ch}.lede{color:var(--m);font-size:17px;max-width:68ch;margin:0 0 28px}
 h2{font-size:22px;letter-spacing:-.01em;margin:48px 0 14px}h3{font-size:13px;font-weight:600;margin:0 0 10px}h4{font-size:12px;font-weight:500;color:var(--m);margin:12px 0 4px}
 .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}.side{display:grid;gap:12px}.right{position:sticky;top:12px;display:grid;gap:12px;min-width:0}
@@ -73,13 +75,13 @@ input[type=color]{height:32px;padding:2px}textarea.short{min-height:58px}details
 .note{font-size:12px;border:1px solid var(--l);border-inline-start:2px solid var(--wn);color:var(--t);padding:8px 10px;border-radius:7px;margin:8px 0 0}.fixed{color:var(--m);font-size:12px;border-top:1px solid var(--l);padding-top:8px;margin:8px 0 0}
 [hidden]{display:none!important}
 .tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--l);margin:-2px -2px 12px}.tabs button{all:unset;cursor:pointer;padding:8px 12px;font-size:13px;color:var(--m);white-space:nowrap;border-bottom:2px solid transparent}.tabs button[aria-selected=true]{color:var(--t);border-color:var(--a)}
-ol{margin:0 0 10px;padding-inline-start:20px;font-size:13px}li{margin-bottom:5px}.sn{position:relative}pre{margin:0;background:var(--bg);border:1px solid var(--l);border-radius:7px;padding:10px 64px 10px 10px;font:12px/1.5 'Geist Mono',monospace;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}
+ol{margin:0 0 10px;padding-inline-start:20px;font-size:13px}li{margin-bottom:5px}.snip{position:relative}pre{margin:0;background:var(--bg);border:1px solid var(--l);border-radius:7px;padding:10px 64px 10px 10px;font:12px/1.5 'Geist Mono',monospace;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}
 button.cp,.btn{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--l);color:var(--t)}button.cp{position:absolute;right:6px;bottom:6px}.btn{display:inline-block;margin-top:4px;padding:7px 12px}.cp:hover,.btn:hover{background:#45433d}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--l);vertical-align:top}th{color:var(--m);font-weight:500;font-size:12px}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.why p,details p{color:var(--m);margin:0;font-size:14px}.why h3{font-size:15px}details{border-bottom:1px solid var(--l);padding:10px 0}summary{cursor:pointer;font-weight:500}details p{margin-top:6px}
 footer{border-top:1px solid var(--l);padding:18px 16px;text-align:center;color:var(--m);font-size:13px}
-</style></head><body>
-<nav><a href="${l === 'en' ? '/' : `/${l}/`}">IFC Viewer Online</a>${`<select aria-label="Language" onchange="location.href=this.value">${LANGS.map(x => `<option value="${x === 'en' ? '' : `/${x}`}/tracking-globe/"${x === l ? ' selected' : ''}>${LABEL[x]}</option>`).join('')}</select>`}</nav>
+</style><style>${chrome.css}</style></head><body>
+${chrome.header}
 <main><h1>${esc(c.h1)}</h1><p class="lede">${esc(c.lede)}</p>
 <div class="grid"><div class="side">
 <fieldset><legend>${esc(c.sData)}</legend>
@@ -143,7 +145,7 @@ ${snip('emailHtml', c, c.oHtml)}
 <p style="margin-top:24px"><a href="${blog}">${esc(c.article)}</a> · <a href="https://github.com/j03rul4nd/ifc-viewer-online/blob/main/docs/TRACKING_GLOBE.md">${esc(c.guide)}</a></p>
 </main><footer>IFC Viewer Online · <a href="/privacy/">Privacy</a></footer>
 <script src="/track/v1/tracker.js"></script><script src="/track/v1/configurator.js"></script>
-</body></html>
+${chrome.script}</body></html>
 `.replace(/\$\{p\}/g, p)
 }
 

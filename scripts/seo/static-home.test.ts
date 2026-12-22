@@ -11,7 +11,7 @@ const DOC = `<html><head><title>x</title></head><body>
 
 describe('static home: content visible in #root', () => {
   const out = moveNoscriptToRoot(DOC)
-  const root = out.split('<div id="root">')[1]?.split('</div></div>')[0] ?? ''
+  const root = out.split('<div id="root">')[1]?.split('<script type="module"')[0] ?? ''
 
   it('puts the h1, links and features inside #root', () => {
     expect(root).toContain(`class="${STATIC_HOME_CLASS}"`)
@@ -38,8 +38,9 @@ describe('static home: content visible in #root', () => {
 describe('static home nav', () => {
   it('adds a collapsible nav with per-language links', () => {
     const out = moveNoscriptToRoot(DOC.replace('<html>', '<html lang="de">'))
-    expect(out).toContain('aria-label="Main navigation"')
-    expect(out).toMatch(/<details><summary>Menu<\/summary>/)
+    expect(out).toContain('class="lc-top sn"')
+    expect(out).toContain('aria-label="Hauptmenü"')
+    expect(out).toContain('href="/sign-in?redirect_url=%2Fdashboard"')
     expect(out).toContain('href="/de/preise/"')
     expect(out).toContain('href="/de/blog/"')
     expect(out).toMatch(/\.static-home table\{[^}]*overflow-x:auto/)

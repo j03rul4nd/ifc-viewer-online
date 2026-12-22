@@ -1,30 +1,41 @@
 // Two deliveries side by side: score, which rules moved, and the elements
 // behind it. Elements are matched by GlobalId, never by STEP number.
 
+import { useTranslation } from 'react-i18next'
+import { issueMessage } from '../../../../lib/issue-message'
 import { useEffect, useState } from 'react'
 import { Banner, DataList, Dialog, Field, Panel, Quiet, inputClass, fmtInt, scoreColor } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { getRuleLabel } from '../../../../types'
-import { diffIssues, ruleChanges, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { diffIssues, ruleChanges, groupOf, isRequirement, ownName, ruleName, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getIssues } from '../../../../lib/workspace/projects/store'
 import { useJ } from './strings'
 
 const SHOWN = 100
 export const signed = (n: number): string => (n > 0 ? `+${fmtInt(n)}` : n < 0 ? `−${fmtInt(-n)}` : '±0')
 
-export function IssueRows({ rows, max = SHOWN }: { rows: StoredIssue[]; max?: number }) {
-  const j = useJ()
+/** "Element has no Name" says no more than its rule; a property set's name does. */
+const specific = (i: StoredIssue): boolean => isRequirement(i.r) || /["\d]/.test(i.m)
+
+export function IssueRows({ rows, max = SHOWN, oneRule = false }: { rows: StoredIssue[]; max?: number; /** Under its own rule: no need to name it on every line. */ oneRule?: boolean }) {
+  const j = useJ(), { t } = useTranslation('validation', { useSuspense: false })
+  // What is wrong with each one. The same for all of them: said once, above.
+  const said = rows.slice(0, max).map((i) => issueMessage(i.m, t)), all = oneRule && rows.length > 1 && rows.every((i) => i.m === rows[0].m)
   return (
+    <>
+    {all && said[0] && <p className="py-1 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{said[0]}</p>}
     <ul className="m-0 p-0 list-none text-[12.5px] max-h-[320px] overflow-y-auto">
       {rows.slice(0, max).map((i, k) => (
         <li key={k} className="py-1.5 border-b border-[var(--border)] last:border-b-0 min-w-0 [overflow-wrap:anywhere]">
-          <span className="font-medium">{i.g ? (i.n && i.n !== '(empty)' ? i.n : i.c) : j('Whole file')}</span>
-          <span className="text-[var(--text-dim)]"> · {getRuleLabel(i.r, wsLocale())}</span>
-          {i.g && <span className="block font-mono text-[11.5px] text-[var(--text-faint)]">{i.c} · {i.g}</span>}
+          <span className="font-medium">{i.g ? (groupOf(i) ? j('Elements ({{n}})', { n: fmtInt(groupOf(i)) }) : ownName(i) || i.c) : j('Whole file')}</span>
+          {!oneRule && <span className="text-[var(--text-dim)]"> · {ruleName(i.r, wsLocale())}</span>}
+          {!all && said[k] && (oneRule || specific(i)) && <span className="block text-[var(--text-dim)]">{said[k]}</span>}
+          {i.g && <span className="block font-mono text-[12px] text-[var(--text-faint)]">{groupOf(i) || ownName(i) ? `${i.c} · ${i.g}` : i.g}</span>}
         </li>
       ))}
       {rows.length > max && <li className="py-1.5 text-[12px] text-[var(--text-faint)]">{j('and {{n}} more', { n: fmtInt(rows.length - max) })}</li>}
     </ul>
+    </>
   )
 }
 
@@ -55,8 +66,8 @@ export default function Comparison({ project, from, to, onClose }: { project: Pr
       <div className="grid grid-cols-3 gap-3 mb-5">
         <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{tx('Score')}</p>
           <p className="text-[20px] font-semibold tabular-nums"><span style={{ color: scoreColor(b.score) }}>{b.score}</span> <span className="text-[13px] font-normal" style={{ color: delta < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{signed(delta)}</span></p></Panel>
-        <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{tx('New')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.added.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.after - r.before), 0))}</p></Panel>
-        <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{tx('Fixed')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.fixed.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.before - r.after), 0))}</p></Panel>
+        <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{j('New ones')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.added.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.after - r.before), 0))}</p></Panel>
+        <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{j('Fixed ones')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.fixed.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.before - r.after), 0))}</p></Panel>
       </div>
       {rules.length > 0 && (
         <div className="mb-5">

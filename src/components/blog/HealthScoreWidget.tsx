@@ -4,11 +4,14 @@
 
 import React, { useRef, useEffect, useState } from 'react'
 import { useInView } from 'framer-motion'
+import { embedCopy } from '../../lib/blog-embed-copy'
 
 interface Props {
   score: number
   label?: string
   size?: 'sm' | 'md' | 'lg'
+  /** The article's language. */
+  lang?: string
 }
 
 function scoreColor(score: number): string {
@@ -17,11 +20,12 @@ function scoreColor(score: number): string {
   return '#f87171'                    // red
 }
 
-function scoreLabel(score: number): string {
-  if (score >= 90) return 'Excellent'
-  if (score >= 80) return 'Good'
-  if (score >= 60) return 'Needs work'
-  return 'Critical'
+function scoreLabel(score: number, lang: string): string {
+  const ui = embedCopy(lang)
+  if (score >= 90) return ui.excellent
+  if (score >= 80) return ui.good
+  if (score >= 60) return ui.needsWork
+  return ui.critical
 }
 
 // ── Animated number ───────────────────────────────────────────────────────────
@@ -62,7 +66,7 @@ const SIZES = {
   lg: { r: 60, stroke: 6, total: 152, fontSize: 34 },
 }
 
-export default function HealthScoreWidget({ score, label, size = 'md' }: Props) {
+export default function HealthScoreWidget({ score, label, size = 'md', lang = 'en' }: Props) {
   const ref    = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { once: true, margin: '-10% 0px' })
 
@@ -70,7 +74,7 @@ export default function HealthScoreWidget({ score, label, size = 'md' }: Props) 
   const circ     = 2 * Math.PI * r
   const filled   = inView ? circ * (1 - score / 100) : circ
   const color    = scoreColor(score)
-  const statusLb = scoreLabel(score)
+  const statusLb = scoreLabel(score, lang)
   const svgSize  = total
 
   return (
@@ -130,11 +134,11 @@ export default function HealthScoreWidget({ score, label, size = 'md' }: Props) 
 
 interface ScoreItem { score: number; label: string }
 
-export function HealthScoreRow({ items }: { items: ScoreItem[] }) {
+export function HealthScoreRow({ items, lang }: { items: ScoreItem[]; lang?: string }) {
   return (
     <div className="my-8 flex flex-wrap items-center justify-center gap-8 p-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
       {items.map((item, i) => (
-        <HealthScoreWidget key={i} score={item.score} label={item.label} size="md" />
+        <HealthScoreWidget key={i} score={item.score} label={item.label} size="md" lang={lang} />
       ))}
     </div>
   )

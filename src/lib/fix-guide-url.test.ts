@@ -63,7 +63,7 @@ describe('the URL the panel links to', () => {
     for (const ruleId of Object.keys(HANDWRITTEN_FIX_GUIDES)) {
       expect(fixGuidePath(ruleId, 'en')).toBe('tools/fix-duplicate-guids/')
       // and the hand-authored page is language-agnostic, so no prefix creeps in
-      expect(fixGuidePath(ruleId, 'de')).toBe('tools/fix-duplicate-guids/')
+      expect(fixGuidePath(ruleId, 'de')).toBe('de/tools/fix-duplicate-guids/')
     }
   })
 

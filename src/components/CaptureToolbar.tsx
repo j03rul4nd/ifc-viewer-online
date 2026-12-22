@@ -5,13 +5,17 @@
 // Self-contained: owns the replay buffer hook, syncs captureStore, and lazily
 // mounts the preview modal. The heavy export machinery loads on demand.
 
-import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { usePointCloudStore } from '../stores/pointCloudStore'
+import React, { Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as Icons from './Icons'
 import { useSceneStore } from '../stores/sceneStore'
 import { useCaptureStore } from '../stores/captureStore'
 import { useClipStudioStore } from '../stores/clipStudioStore'
 import { useCoverStudioStore } from '../stores/coverStudioStore'
+import { useCinematicStore } from '../stores/cinematicStore'
+import { useSplatStore } from '../stores/splatStore'
+import { getRealityLayers, onRealityLayersChange } from '../lib/reality/import'
 import { toast, toastFromError } from '../stores/toastStore'
 import { useIsMobile } from '../hooks/useIsMobile'
 import { useAppEvent } from '../hooks/useAppEvent'
@@ -35,6 +39,7 @@ const log = createLogger('CaptureToolbar')
 const CapturePreviewModal = React.lazy(() => import('./CapturePreviewModal'))
 const ClipStudio = React.lazy(() => import('./studio/ClipStudio'))
 const CoverStudioModal = React.lazy(() => import('./CoverStudioModal'))
+const CinematicPanel = React.lazy(() => import('./CinematicPanel'))
 
 function timestamp(): string {
   return new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)
@@ -63,7 +68,12 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
   const isMobile = useIsMobile()
 
   const sceneModels = useSceneStore((s) => s.models)
-  const hasModel = sceneModels.length > 0
+  // Anything recordable counts: an IFC, a point cloud, a reality capture or a splat — a clip
+  // of only a capture must not need a stand-in model.
+  const splatCount = useSplatStore((s) => s.layers.length)
+  const realityCount = useSyncExternalStore(onRealityLayersChange, () => getRealityLayers().length)
+  const cloudCount = usePointCloudStore((s) => s.clouds.length)
+  const hasModel = sceneModels.length > 0 || splatCount > 0 || realityCount > 0 || cloudCount > 0
 
   const captureSeconds = useCaptureStore((s) => s.captureSeconds)
   const setCaptureSeconds = useCaptureStore((s) => s.setCaptureSeconds)
@@ -81,6 +91,8 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
   const background = useSceneStore((s) => s.background)
   const coverOpen = useCoverStudioStore((s) => s.open)
   const setCoverOpen = useCoverStudioStore((s) => s.setOpen)
+  const cinematicOpen = useCinematicStore((s) => s.open)
+  const setCinematicOpen = useCinematicStore((s) => s.setOpen)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   // ── Canvas acquisition ──────────────────────────────────────────────────────
@@ -341,6 +353,16 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
                   <span className="w-[16px] flex justify-center shrink-0"><Icons.Sparkles size={15} /></span>
                   <span className="flex-1 text-left">{tToolbar('menu.coverStudio')}</span>
                 </button>
+                <button
+                  role="menuitem"
+                  data-testid="cinematic-open"
+                  onClick={() => { setMenuOpen(false); setCinematicOpen(true) }}
+                  title={t('cinematic.description')}
+                  className="w-full flex items-center gap-2.5 px-3 h-[34px] text-[13px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] transition-colors"
+                >
+                  <span className="w-[16px] flex justify-center shrink-0"><Icons.Film size={15} /></span>
+                  <span className="flex-1 text-left">{t('cinematic.open')}</span>
+                </button>
                 {replay && (
                   <button
                     role="menuitem"
@@ -556,6 +578,11 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
       {replay && coverOpen && (
         <Suspense fallback={null}>
           <CoverStudioModal viewerApiRef={viewerApiRef} onClose={() => setCoverOpen(false)} />
+        </Suspense>
+      )}
+      {replay && cinematicOpen && (
+        <Suspense fallback={null}>
+          <CinematicPanel viewerApiRef={viewerApiRef} onClose={() => setCinematicOpen(false)} />
         </Suspense>
       )}
     </>

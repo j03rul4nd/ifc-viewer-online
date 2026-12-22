@@ -2,12 +2,15 @@
   "model": {
     "loaded": "\"{{fileName}}\" carregado — {{count}} elementos",
     "loadedFromCache": "\"{{fileName}}\" carregado — {{count}} elementos (do cache ⚡)",
+    "tryAnyway": "Tentar mesmo assim",
+    "notAutoValidated": "Arquivo grande: não foi validado automaticamente para poupar memória neste dispositivo. Toque em Validar quando quiser.",
     "loadFailed": "Falha ao carregar: {{message}}",
     "demoUnavailable": "O arquivo de demonstração não pôde ser carregado. Abra seu próprio arquivo IFC.",
     "removeFailed": "Não foi possível remover o modelo: {{message}}",
     "urlLoadFailed": "Não foi possível carregar o modelo vinculado: {{message}}",
     "mapFailed": "Não foi possível abrir o modo mapa: {{message}}",
     "scanLoadFailed": "Não foi possível carregar o scan do link: {{message}}",
+    "scanLoaded": "\"{{fileName}}\" carregado — {{count}} pontos",
     "loadFailedNamed": "Não foi possível carregar \"{{fileName}}\" — {{reason}}",
     "serverProcessingAction": "Carregamento por streaming para modelos pesados (acesso antecipado)",
     "serverProcessingOffer": "Este ficheiro pode ser demasiado pesado para este dispositivo. Ajudaria carregá-lo por streaming a partir dos nossos servidores?",
@@ -54,6 +57,7 @@
   },
   "viewer": {
     "gpuLost": "A vista 3D perdeu a memória gráfica. Recarregue para a recuperar.",
+    "lightMode": "A página fechou-se ao abrir um modelo, por isso funciona agora em modo leve. Num computador verá mais detalhe.",
     "reload": "Recarregar"
   },
   "requirements": {

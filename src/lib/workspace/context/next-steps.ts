@@ -10,7 +10,7 @@ import { pathTo } from '../cde/model'
 import { sceneRole, type FileScene } from '../cde/file-scenes'
 import { byUrgency, decision, isLate, isOpen, needsMyReview, type WorkItem } from '../work/model'
 
-export type StepKind = 'review' | 'publish' | 'late' | 'fix' | 'compare-scan' | 'first-scene' | 'views' | 'client-page' | 'unassigned' | 'score-drop'
+export type StepKind = 'review' | 'publish' | 'late' | 'today' | 'fix' | 'compare-scan' | 'first-scene' | 'views' | 'client-page' | 'unassigned' | 'score-drop'
 
 export interface NextStep {
   /** Stable for the same situation, so a dismissal sticks to it. */
@@ -21,7 +21,11 @@ export interface NextStep {
   name: string
   other?: string
   count?: number
+  /** How many more of the same kind wait behind this one. */
+  more?: number
   workN?: number
+  /** When nobody has it: the day it was due. */
+  due?: string
   sceneId?: string
   fileIds?: string[]
   projectId?: string
@@ -42,8 +46,10 @@ export interface StepContext {
   can?: { pages: boolean; scenes: boolean }
 }
 
-const BASE: Record<StepKind, number> = { review: 100, publish: 92, late: 88, fix: 84, 'score-drop': 74, 'compare-scan': 66, unassigned: 52, 'client-page': 48, views: 40, 'first-scene': 38 }
+const BASE: Record<StepKind, number> = { review: 100, publish: 92, late: 88, today: 86, fix: 84, 'score-drop': 74, 'compare-scan': 66, unassigned: 52, 'client-page': 48, views: 40, 'first-scene': 38 }
 const SECTION: Partial<Record<StepKind, string>> = { 'compare-scan': 'scenes', 'first-scene': 'scenes', views: 'scenes', 'client-page': 'pages', 'score-drop': 'projects' }
+
+const nobodys = (i: WorkItem): boolean => i.kind === 'task' && !i.assignees.length
 
 export function nextSteps(c: StepContext, limit = 3): NextStep[] {
   const out: NextStep[] = []
@@ -54,9 +60,11 @@ export function nextSteps(c: StepContext, limit = 3): NextStep[] {
     if (needsMyReview(i, c.me)) add({ id: `review:${i.n}`, kind: 'review', name: i.title, workN: i.n })
     else if (i.kind === 'review' && isOpen(i) && i.author === c.me && decision(i) === 'approved') add({ id: `publish:${i.n}`, kind: 'publish', name: i.title, workN: i.n })
     else if (i.kind === 'review' && isOpen(i) && i.author === c.me && decision(i) === 'changes') add({ id: `fix:${i.n}`, kind: 'fix', name: i.title, workN: i.n })
-    else if (isLate(i, c.today) && i.assignees.includes(c.me)) add({ id: `late:${i.n}`, kind: 'late', name: i.title, workN: i.n })
+    // Nobody's late task is everybody's: someone working alone never assigns one. Waved away, it is back tomorrow.
+    else if (isLate(i, c.today) && (i.assignees.includes(c.me) || nobodys(i))) add({ id: `late:${i.n}:${c.today}`, kind: 'late', name: i.title, workN: i.n, ...(nobodys(i) ? { due: i.due } : {}) })
+    else if (isOpen(i) && i.kind === 'task' && i.due === c.today && (i.assignees.includes(c.me) || nobodys(i))) add({ id: `today:${i.n}:${c.today}`, kind: 'today', name: i.title, workN: i.n })
   }
-  const loose = urgent.filter((i) => isOpen(i) && i.kind === 'task' && !i.assignees.length)
+  const loose = urgent.filter((i) => isOpen(i) && nobodys(i) && !isLate(i, c.today) && i.due !== c.today)
   if (loose.length) add({ id: `unassigned:${loose.map((i) => i.n).join('.')}`, kind: 'unassigned', name: loose[0].title, count: loose.length, workN: loose[0].n })
 
   for (const p of c.projects) {
@@ -84,9 +92,10 @@ export function nextSteps(c: StepContext, limit = 3): NextStep[] {
 
   const total = Object.values(c.visits ?? {}).reduce((a, b) => a + b, 0) || 1
   const seen = new Set<StepKind>()
-  return out
-    .filter((s) => (c.dismissed?.[s.id] ?? 0) < 1 && (c.dismissed?.[`kind:${s.kind}`] ?? 0) < 2)
-    .map((s) => ({ ...s, score: s.score + 20 * ((c.visits?.[SECTION[s.kind] ?? 'work'] ?? 0) / total) }))
+  const live = out.filter((s) => (c.dismissed?.[s.id] ?? 0) < 1 && (c.dismissed?.[`kind:${s.kind}`] ?? 0) < 2)
+  const others = (k: StepKind) => live.filter((x) => x.kind === k).length - 1
+  return live
+    .map((s) => ({ ...s, ...(others(s.kind) > 0 ? { more: others(s.kind) } : {}), score: s.score + 20 * ((c.visits?.[SECTION[s.kind] ?? 'work'] ?? 0) / total) }))
     .sort((a, b) => b.score - a.score)
     // One of each kind first: three overdue tasks say less than three different things.
     .filter((s) => (seen.has(s.kind) ? false : (seen.add(s.kind), true)))
@@ -107,7 +116,7 @@ export function dismiss(step: Pick<NextStep, 'id' | 'kind'>, s?: Kv): Record<str
   const d = loadDismissed(s)
   const next = { ...d, [step.id]: 1 }
   // Work that is really waiting keeps coming; only ideas can be silenced for good.
-  if (!['review', 'publish', 'late', 'fix'].includes(step.kind)) next[`kind:${step.kind}`] = (d[`kind:${step.kind}`] ?? 0) + 1
+  if (!['review', 'publish', 'late', 'today', 'fix'].includes(step.kind)) next[`kind:${step.kind}`] = (d[`kind:${step.kind}`] ?? 0) + 1
   try { kv(s)?.setItem(DISMISS_KEY, JSON.stringify(next)) } catch { /* private mode */ }
   return next
 }

@@ -301,5 +301,9 @@
   "Open the model in the viewer": "เปิดโมเดลในตัวแสดงผล",
   "Amounts": "ยอดเงิน",
   "Meeting or inspection": "การประชุมหรือการตรวจ",
-  "Shared file": "ไฟล์ที่แชร์"
+  "Shared file": "ไฟล์ที่แชร์",
+  "L2 · grid B–C / 3": "ชั้น 2 · กริด B–C / 3",
+  "L3 · grid D / 2": "ชั้น 3 · กริด D / 2",
+  "L4 · grid A–B / 4": "ชั้น 4 · กริด A–B / 4",
+  "GF · grid C / 1": "ชั้นล่าง · กริด C / 1"
 }

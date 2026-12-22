@@ -436,7 +436,7 @@
         "hint": "Clique num ponto da laje: mantém uma faixa fina à volta e desenha uma linha a cada 1 cm, pelo que saliências e depressões surgem como anéis."
       },
       "scanVsBim": {
-        "label": "Scan vs BIM",
+        "label": "Digitalização vs BIM",
         "hint": "Desenha o scan numa cor viva sobre o modelo translúcido: o que não foi construído segundo o projeto salta à vista. Requer um modelo IFC."
       },
       "clearance": {

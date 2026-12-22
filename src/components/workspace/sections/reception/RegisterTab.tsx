@@ -7,6 +7,7 @@ import { fmtDate, short } from './format'
 import { registerCsv, verifyChain, type RegisterEntry } from './register'
 import type { RxProject } from './sample'
 import type { Rx } from './strings'
+import { localDate } from '../../../../lib/site/local-date'
 
 const EVENT: Record<RegisterEntry['event'], string> = { invited: 'Invited', received: 'Received', accepted: 'Accepted', returned: 'Returned' }
 export const EVENT_LABELS = Object.values(EVENT)
@@ -30,7 +31,7 @@ export default function RegisterTab({ project, chain, supplierName, rx, lang }: 
     const blob = new Blob(['﻿' + registerCsv(chain!, supplierName)], { type: 'text/csv;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `${project.code}-register-${new Date().toISOString().slice(0, 10)}.csv`
+    a.download = `${project.code}-register-${localDate()}.csv`
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
@@ -52,13 +53,13 @@ export default function RegisterTab({ project, chain, supplierName, rx, lang }: 
         : <Banner tone="danger" title={rx('Chain broken at entry #{{n}}', { n: check.broken })}>{rx('That entry or one before it was changed after it was written. Entries after it cannot be trusted.')}</Banner>)}
       <DataList rows={rows} rowKey={(e) => String(e.seq)} primaryHeader={rx('Entry')}
         primary={(e) => <><p className="font-medium [overflow-wrap:anywhere]">{rx(EVENT[e.event])} · <span className="font-mono text-[12px] font-normal">{e.subject}</span></p>
-          <p className="text-[11.5px] text-[var(--text-faint)]">#{e.seq} · {fmtDate(e.at, lang)} · {e.event === 'received' ? supplierName(e.by) : e.by}</p></>}
+          <p className="text-[12px] text-[var(--text-faint)]">#{e.seq} · {fmtDate(e.at, lang)} · {e.event === 'received' ? supplierName(e.by) : e.by}</p></>}
         columns={[
           { key: 'supplier', header: rx('Supplier'), hideOnPhone: true, cell: (e) => <span className="text-[12px]">{supplierName(e.supplierId)}</span> },
-          { key: 'file', header: rx('File SHA-256'), desktopOnly: true, cell: (e) => <span className="font-mono text-[11.5px] text-[var(--text-dim)]">{e.fileHash ? short(e.fileHash) : '—'}</span> },
-          { key: 'hash', header: rx('Entry hash'), cell: (e) => <span className="font-mono text-[11.5px]" title={e.hash}>{short(e.hash)}</span> },
+          { key: 'file', header: rx('File SHA-256'), desktopOnly: true, cell: (e) => <span className="font-mono text-[12px] text-[var(--text-dim)]">{e.fileHash ? short(e.fileHash) : '—'}</span> },
+          { key: 'hash', header: rx('Entry hash'), cell: (e) => <span className="font-mono text-[12px]" title={e.hash}>{short(e.hash)}</span> },
         ]} />
-      <p className="text-[11.5px] text-[var(--text-faint)] mt-2">{rx('Sample register: file hashes are computed from the sample names because there are no files.')}</p>
+      <p className="text-[12px] text-[var(--text-faint)] mt-2">{rx('Sample register: file hashes are computed from the sample names because there are no files.')}</p>
     </>
   )
 }

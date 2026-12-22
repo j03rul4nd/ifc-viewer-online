@@ -1,7 +1,9 @@
 import { TwinLiveSection } from './TwinLiveSection'
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react'
+import { openLayerInspector } from './layer-inspector/open-layer'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { issueMessage } from '../lib/issue-message'
 import { announceOpen, announceClosed } from '../lib/ui/panel-registry'
 import * as Icons from './Icons'
 import { useValidationStore } from '../stores/validationStore'
@@ -31,6 +33,9 @@ import type { IFCItemData, IFCPropertySet, IFCQuantitySet, ViewerAPI } from '../
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
 /** Returns [Site, Building, Storey, …] path to `targetId` */
+// Scan / splat / capture controls, loaded when one is first selected.
+const LayerInspector = React.lazy(() => import('./layer-inspector/LayerInspector'))
+
 function findSpatialPath(
   nodes: SpatialNode[],
   targetId: number,
@@ -99,6 +104,7 @@ function SectionHeader({ label, open, onToggle, badge }: {
 }
 
 function CopyButton({ value, label }: { value: string; label?: string }) {
+  const { t } = useTranslation('sidebar')
   const [copied, setCopied] = useState(false)
   return (
     <button
@@ -108,7 +114,7 @@ function CopyButton({ value, label }: { value: string; label?: string }) {
         setTimeout(() => setCopied(false), 1500)
       }}
       className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors"
-      title={`Copy ${label ?? value}`}
+      title={t('ui.copy', { what: label ?? value })}
     >
       {copied ? (
         <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="var(--success)" strokeWidth="1.8" strokeLinecap="round">
@@ -142,6 +148,7 @@ interface EditableFieldProps {
 }
 
 function EditableField({ label, value, isDirty, onCommit }: EditableFieldProps) {
+  const { t } = useTranslation('sidebar')
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -165,7 +172,7 @@ function EditableField({ label, value, isDirty, onCommit }: EditableFieldProps) 
       <div className="w-[38%] flex-shrink-0 flex items-center gap-1">
         <span className="text-[11px] text-[var(--text-dim)]">{label}</span>
         {isDirty && (
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" title="Unsaved change" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" title={t('ui.unsaved')} />
         )}
       </div>
       {editing ? (
@@ -194,7 +201,7 @@ function EditableField({ label, value, isDirty, onCommit }: EditableFieldProps) 
           </span>
           <button
             className="shrink-0 opacity-0 group-hover/field:opacity-50 hover:!opacity-100 transition-opacity p-0.5 rounded hover:bg-[var(--border)]"
-            title="Edit"
+            title={t('ui.edit')}
             onClick={e => { e.stopPropagation(); setEditing(true) }}
           >
             <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
@@ -232,6 +239,8 @@ function ReadOnlyField({ label, value, mono = false, copyable = false }: {
 // ─── IssuePill ─────────────────────────────────────────────────────────────────
 
 function IssuePill({ issue }: { issue: ValidationIssue }) {
+  const { t: tIssue } = useTranslation('validation')
+  const { t } = useTranslation('sidebar')
   const [open, setOpen] = useState(false)
   const colors = {
     error:   { bg: 'color-mix(in srgb, var(--danger) 12%, var(--bg-surface))', border: 'color-mix(in srgb, var(--danger) 27%, transparent)', text: 'var(--danger)', dot: 'var(--danger)' },
@@ -248,11 +257,11 @@ function IssuePill({ issue }: { issue: ValidationIssue }) {
       <div className="flex items-center gap-2 px-2.5 py-1.5">
         <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: colors.dot }} />
         <span className="flex-1 text-[11.5px] truncate" style={{ color: colors.text }}>
-          {issue.message}
+          {issueMessage(issue.message, tIssue)}
         </span>
         {issue.autoFixable && (
           <span className="text-[9px] px-1 py-0.5 rounded bg-[color-mix(in_srgb,var(--success)_9%,transparent)] text-[var(--success)] border border-[color-mix(in_srgb,var(--success)_20%,transparent)] shrink-0 font-medium">
-            AUTO-FIX
+            {t('ui.autoFix')}
           </span>
         )}
         <svg
@@ -272,11 +281,11 @@ function IssuePill({ issue }: { issue: ValidationIssue }) {
           >
             <div className="px-2.5 pb-2 pt-0.5 space-y-0.5">
               <div className="text-[10.5px] text-[var(--text-dim)]">
-                Rule: <span className="font-mono text-[var(--text-faint)]">{issue.ruleId}</span>
+                {t('ui.rule')} <span className="font-mono text-[var(--text-faint)]">{issue.ruleId}</span>
               </div>
               {issue.path.length > 0 && (
                 <div className="text-[10.5px] text-[var(--text-dim)]">
-                  Path: <span className="text-[var(--text-faint)]">{issue.path.join(' › ')}</span>
+                  {t('ui.path')} <span className="text-[var(--text-faint)]">{issue.path.join(' › ')}</span>
                 </div>
               )}
             </div>
@@ -366,7 +375,7 @@ function PsetRow({
                         {prop.name}
                       </span>
                       {isDirtyProp && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" title="Unsaved change" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0" title={t('ui.unsaved')} />
                       )}
                     </div>
                     <div className="flex-1 flex items-center gap-1 min-w-0">
@@ -421,7 +430,7 @@ function PsetRow({
                           {prop.expressId > 0 && (
                             <button
                               className="shrink-0 opacity-0 group-hover/prop:opacity-60 hover:!opacity-100 transition-opacity p-0.5 rounded hover:bg-[var(--border)]"
-                              title="Edit value"
+                              title={t('ui.edit')}
                               onClick={() => startEdit(prop.expressId, String(isDirtyProp ? pendingVal : (prop.value ?? '')))}
                             >
                               <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -456,6 +465,7 @@ function QuantitySetRow({ qset, forceOpen = false }: {
   qset: IFCQuantitySet
   forceOpen?: boolean
 }) {
+  const { i18n } = useTranslation('sidebar')
   const [userOpen, setUserOpen] = useState(false)
   const open = forceOpen || userOpen
 
@@ -494,7 +504,7 @@ function QuantitySetRow({ qset, forceOpen = false }: {
                     </span>
                     <span className="flex-1 font-mono text-[11.5px] text-[var(--text)] truncate">
                       {q.value !== null
-                        ? q.value.toLocaleString(undefined, { maximumFractionDigits: 4 })
+                        ? q.value.toLocaleString(i18n.language, { maximumFractionDigits: 4 })
                         : <span className="text-[var(--text-faint)] italic">—</span>}
                       {/* The quantity's own unit, else the project's (a model in mm
                           reports 1000, not 1 — the SI fallback is only a guess). */}
@@ -662,6 +672,16 @@ function PointBody({ target, onClear }: { target: PointTarget; onClear: () => vo
             }
           />
         )}
+      </div>
+      <div className="px-4 pt-3">
+        <button
+          type="button"
+          data-testid="point-open-layer"
+          onClick={() => openLayerInspector('cloud', target.cloudId)}
+          className="w-full px-3 py-2 max-md:min-h-[44px] rounded-[9px] text-[12px] font-medium border border-[var(--border-strong)] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"
+        >
+          {t('layer.openFromPoint')}
+        </button>
       </div>
     </InspectorShell>
   )
@@ -950,6 +970,13 @@ function PropertiesPanel({
   if (inspectorTarget?.kind === 'map-feature') {
     return <MapFeatureBody target={inspectorTarget} onClear={clearInspectorTarget} />
   }
+  if (inspectorTarget?.kind === 'layer') {
+    return (
+      <Suspense fallback={null}>
+        <LayerInspector target={inspectorTarget} viewerApiRef={viewerApiRef} onClear={clearInspectorTarget} />
+      </Suspense>
+    )
+  }
 
   if (!selected || expressId === null) {
     return (
@@ -1057,17 +1084,17 @@ function PropertiesPanel({
           </span>
           {hasDirty && (
             <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-contrast)] font-medium leading-none">
-              {dirtyCount} edit{dirtyCount !== 1 ? 's' : ''}
+              {t('ui.edits', { count: dirtyCount })}
             </span>
           )}
           {errorCount > 0 && (
             <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--danger)_12%,var(--bg-surface))] text-[var(--danger)] font-normal leading-none">
-              {errorCount} err
+              {t('ui.errors', { count: errorCount })}
             </span>
           )}
           {warningCount > 0 && (
             <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[color-mix(in_srgb,var(--warning)_12%,var(--bg-surface))] text-[var(--warning)] font-normal leading-none">
-              {warningCount} warn
+              {t('ui.warnings', { count: warningCount })}
             </span>
           )}
           {/* IFC data loading indicator */}
@@ -1080,12 +1107,12 @@ function PropertiesPanel({
               <button
                 onClick={() => setExportOpen(v => !v)}
                 className="flex items-center gap-1 h-5 px-1.5 rounded-md bg-[var(--surface-2)] border border-[var(--border)] text-[10px] text-[var(--text-dim)] hover:text-[var(--text)] hover:border-[var(--accent)] transition-colors"
-                title="Export element data"
+                title={t('ui.exportTitle')}
               >
                 <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                   <path d="M6 1v7M3 5l3 3 3-3M1 10h10" />
                 </svg>
-                Export
+                {t('ui.export')}
               </button>
               {exportOpen && (
                 <div className="absolute right-0 top-6 z-50 min-w-[110px] bg-[var(--surface)] border border-[var(--border)] rounded-lg shadow-xl overflow-hidden">
@@ -1094,14 +1121,14 @@ function PropertiesPanel({
                     className="w-full text-left px-3 py-2 text-[11.5px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] flex items-center gap-2"
                   >
                     <span className="font-mono text-[9px] text-[var(--success)]">JSON</span>
-                    Export JSON
+                    {t('ui.exportAs', { format: 'JSON' })}
                   </button>
                   <button
                     onClick={handleExportCsv}
                     className="w-full text-left px-3 py-2 text-[11.5px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] flex items-center gap-2"
                   >
                     <span className="font-mono text-[9px] text-[var(--warning)]">CSV</span>
-                    Export CSV
+                    {t('ui.exportAs', { format: 'CSV' })}
                   </button>
                 </div>
               )}
@@ -1204,7 +1231,7 @@ function PropertiesPanel({
                             onClick={() => onRevealInTree?.(node.expressId, selected?.modelId)}
                             className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] hover:bg-[var(--surface-2)] transition-colors"
                             style={{ color }}
-                            title={`Go to ${node.name}`}
+                            title={t('ui.goTo', { name: node.name })}
                           >
                             <span className="font-mono text-[9px] opacity-60 uppercase">
                               {node.ifcClass.replace('Ifc', '')}
@@ -1343,14 +1370,14 @@ function PropertiesPanel({
                       <path d="M6 4v3M6 8.5v.5" />
                     </svg>
                     <span className="flex-1 text-[10.5px] text-[var(--accent-2)]">
-                      {dirtyCount} unsaved edit{dirtyCount !== 1 ? 's' : ''}
+                      {t('ui.unsavedEdits', { count: dirtyCount })}
                     </span>
                     <button
                       onClick={() => expressId !== null && useEditorStore.getState().discardForElement(expressId, selected?.modelId)}
                       className="text-[10px] text-[var(--accent-2)] hover:text-[var(--text)] underline transition-colors"
-                      title="Discard all unsaved edits to this element"
+                      title={t('ui.discardTitle')}
                     >
-                      Discard
+                      {t('ui.discard')}
                     </button>
                   </div>
                 )}
@@ -1417,7 +1444,7 @@ function PropertiesPanel({
                             <button
                               onClick={() => setPsetQuery('')}
                               className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--border)]"
-                              title="Clear"
+                              title={t('ui.clear')}
                             >
                               <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
                                 <path d="M3 3l6 6M9 3l-6 6" />
@@ -1505,7 +1532,7 @@ function PropertiesPanel({
       {qsets.length > 0 && (
         <div className="border-b border-[var(--border)]">
           <SectionHeader
-            label="Quantities"
+            label={t('properties.quantities')}
             open={sections.quantities}
             onToggle={() => toggle('quantities')}
             badge={qsets.reduce((acc, qs) => acc + qs.quantities.length, 0)}
@@ -1528,7 +1555,7 @@ function PropertiesPanel({
       {materials.length > 0 && (
         <div className="border-b border-[var(--border)]">
           <SectionHeader
-            label="Materials"
+            label={t('properties.materials')}
             open={sections.materials}
             onToggle={() => toggle('materials')}
             badge={materials.length}
@@ -1617,6 +1644,7 @@ function CategoryRow({
   onFrameElement?: (expressId: number, modelId?: string) => void
   issueCount?: number
 }) {
+  const { t } = useTranslation('sidebar')
   const hexColor    = `#${cat.color.toString(16).padStart(6, '0')}`
   const isMultiModel = sceneModels.length > 1
   const soleModelId  = isMultiModel ? undefined : sceneModels[0]?.id
@@ -1663,14 +1691,14 @@ function CategoryRow({
               ? '0 0 0 2px var(--accent), 0 0 0 1px rgba(0,0,0,0.3) inset'
               : '0 0 0 1px rgba(0,0,0,0.25) inset',
           }}
-          title={isIsolated ? 'Clear isolation' : 'Isolate in 3D · click to show only this type'}
+          title={isIsolated ? t('actions.clearIsolation') : t('ui.isolateType')}
         />
 
         {/* Label — click to frame */}
         <button
           className="flex-1 text-left text-[12.5px] text-[var(--text)] truncate hover:text-[var(--accent-2)] transition-colors cursor-pointer"
           onClick={() => onFrame(cat.id)}
-          title="Frame in 3D view"
+          title={t('ui.frame3d')}
         >
           {cat.label}
         </button>
@@ -1680,7 +1708,7 @@ function CategoryRow({
           <span
             className="inline-flex items-center gap-0.5 text-[10px] font-mono px-1 py-0.5 rounded leading-none shrink-0"
             style={{ color: 'var(--warning)', background: 'color-mix(in srgb, var(--warning) 15%, transparent)', border: '1px solid color-mix(in srgb, var(--warning) 25%, transparent)' }}
-            title={`${issueCount} validation issue${issueCount !== 1 ? 's' : ''}`}
+            title={t('ui.typeIssues', { count: issueCount })}
           >
             <svg width="8" height="8" viewBox="0 0 12 12" fill="currentColor" style={{ opacity: 0.9 }}>
               <path d="M6 1L11 10H1L6 1zm0 2.5v3m0 1.5v.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" fill="none"/>
@@ -1696,7 +1724,7 @@ function CategoryRow({
         <button
           onClick={e => { e.stopPropagation(); onToggleHidden(cat.id) }}
           className="p-0.5 rounded text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--border)] shrink-0 opacity-0 group-hover/row:opacity-100 transition-opacity"
-          title={isHidden ? 'Show' : 'Hide'}
+          title={isHidden ? t('actions.show') : t('actions.hide')}
         >
           {isHidden ? <Icons.EyeOff size={13} /> : <Icons.Eye size={13} />}
         </button>
@@ -2022,7 +2050,7 @@ function CategoryPanel({
 // ─── Takeoff Panel ──────────────────────────────────────────────────────────────
 
 function TakeoffPanel() {
-  const { t } = useTranslation('sidebar')
+  const { t, i18n } = useTranslation('sidebar')
   const sceneModels = useSceneStore((s) => s.models)
   const activeModelId = useSceneStore((s) => s.activeModelId)
 
@@ -2159,7 +2187,7 @@ function TakeoffPanel() {
           <div key={g.ifcClass} className="px-3.5 py-2.5 hover:bg-[var(--surface-2)] transition-colors">
             <div className="flex items-baseline justify-between gap-2 mb-1">
               <span className="text-[12.5px] font-medium text-[var(--text)]">{g.label}</span>
-              <span className="text-[11px] font-mono text-[var(--text-dim)] shrink-0">{g.count.toLocaleString()}</span>
+              <span className="text-[11px] font-mono text-[var(--text-dim)] shrink-0">{g.count.toLocaleString(i18n.language)}</span>
             </div>
             {g.quantities.length > 0 ? (
               <div className="space-y-0.5">
@@ -2167,7 +2195,7 @@ function TakeoffPanel() {
                   <div key={q.name} className="flex justify-between text-[11px]">
                     <span className="text-[var(--text-faint)] truncate pr-2">{q.name}</span>
                     <span className="font-mono text-[var(--text-dim)] shrink-0">
-                      {q.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}
+                      {q.value.toLocaleString(i18n.language, { maximumFractionDigits: 1 })}
                       {q.unit && <span className="text-[var(--text-faint)] ml-0.5">{q.unit}</span>}
                     </span>
                   </div>

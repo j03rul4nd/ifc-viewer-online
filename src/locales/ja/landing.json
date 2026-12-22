@@ -360,7 +360,8 @@
       "scene-tokyo-tochomae": "東京の地下鉄出口",
       "scene-tokyo-waseda": "東京の路面電車停留場",
       "cloud-cras-feup-labs": "実験室の実スキャン",
-      "cloud-poblenou-site-scan": "モデルと揃うスキャン"
+      "cloud-poblenou-site-scan": "モデルと揃うスキャン",
+      "scene-aachen-campus": "アーヘンのGISゾーン"
     },
     "hints": {
       "duplex-architecture": "最初に最適：すぐ開く小さな住宅です。",

@@ -8,7 +8,7 @@
     "type": "类型",
     "name": "名称",
     "expressId": "Express ID",
-    "globalId": "Global ID",
+    "globalId": "全局 ID",
     "model": "模型"
   },
   "categories": {
@@ -157,7 +157,146 @@
       "bcnId": "巴塞罗那市政府编号",
       "contextNoteBcn": "周边环境来自巴塞罗那市政府行道树清单 — 仅作背景参考，不属于你的模型。这些内容不会被校验，也不会被导出。",
       "seededId": "编号",
-      "contextNoteSeeded": "由查看器生成以填充场景 — 不是数据，也不属于你的模型。这些内容不会被校验，也不会被导出。"
+      "contextNoteSeeded": "由查看器生成以填充场景 — 不是数据，也不属于你的模型。这些内容不会被校验，也不会被导出。",
+      "source": {
+        "title": "来源",
+        "dataset": "数据集",
+        "date": "日期",
+        "retrieved": "获取于 {{date}}",
+        "resolution": "分辨率",
+        "method": "方法",
+        "heightClass": "高度",
+        "transforms": "处理",
+        "licence": "许可",
+        "class": {
+          "observed": "实测",
+          "reconstructed": "重建",
+          "attribute-derived": "由属性推导",
+          "interpolated": "插值",
+          "visual-only": "仅视觉"
+        },
+        "attr": {
+          "geometry": "几何来源",
+          "height": "高度来源",
+          "levels": "层数来源",
+          "use": "用途来源",
+          "date": "日期来源",
+          "species": "树种来源"
+        },
+        "xf": {
+          "Clipped": "已裁剪",
+          "Simplified": "已简化",
+          "Deduped": "已去重",
+          "Snapped": "已吸附",
+          "Draped": "已贴合地形",
+          "Suppressed": "已抑制",
+          "HeightFromPrior": "高度取自街区典型值"
+        }
+      }
+    }
+  },
+  "ui": {
+    "copy": "复制 {{what}}",
+    "unsaved": "未保存的更改",
+    "edit": "编辑",
+    "autoFix": "自动修复",
+    "rule": "规则：",
+    "path": "路径：",
+    "edits": "{{count}} 处更改",
+    "edits_other": "{{count}} 处更改",
+    "errors": "{{count}} 错误",
+    "warnings": "{{count}} 警告",
+    "exportTitle": "导出构件数据",
+    "export": "导出",
+    "exportAs": "导出 {{format}}",
+    "goTo": "转到 {{name}}",
+    "unsavedEdits": "{{count}} 处未保存的更改",
+    "unsavedEdits_other": "{{count}} 处未保存的更改",
+    "discard": "放弃",
+    "discardTitle": "放弃此构件的所有未保存更改",
+    "clear": "清除",
+    "isolateType": "在 3D 中隔离：只显示此类型",
+    "frame3d": "在 3D 视图中定位",
+    "typeIssues": "{{count}} 个验证问题",
+    "typeIssues_other": "{{count}} 个验证问题"
+  },
+  "layer": {
+    "actions": {
+      "clip": "制作短片",
+      "frame": "取景",
+      "hideOthers": "隐藏其他",
+      "isolate": "隔离",
+      "remove": "移除",
+      "removeConfirm": "再次点击以移除",
+      "showAll": "重新显示全部",
+      "title": "操作"
+    },
+    "advanced": {
+      "hint": "微调，通常用不到。",
+      "pcPanel": "打开完整点云面板",
+      "title": "高级"
+    },
+    "appearance": "外观",
+    "credit": "来源：{{source}}",
+    "crop": {
+      "bottom": "底部",
+      "floaters": "去除漂浮物",
+      "height": "高度范围",
+      "heightHint": "对场景中的所有扫描生效。",
+      "radius": "按半径裁剪",
+      "radiusSize": "半径",
+      "title": "裁剪",
+      "top": "顶部",
+      "unavailable": "此图层无法在此裁剪。"
+    },
+    "gone": "此图层已不在场景中。",
+    "openFromPoint": "图层控制",
+    "place": {
+      "alignMap": "与地图对齐",
+      "beside": "放在模型旁边",
+      "besideHint": "放在模型旁边，地面对齐，不重叠。",
+      "exact": "精确值",
+      "fit": "贴合模型",
+      "fitHint": "放在模型上：居中，地面对齐。",
+      "handle": "3D 视图中的手柄",
+      "handleMove": "移动",
+      "handleOff": "关闭",
+      "handleTurn": "旋转",
+      "hint": "输入数值或拖动。",
+      "needModel": "打开 IFC 模型后可用。",
+      "reset": "重置位置",
+      "title": "位置"
+    },
+    "type": {
+      "scan": "点云"
+    },
+    "update": {
+      "failed": "无法替换文件，图层未改变。",
+      "officialLidar": "用官方 LiDAR 更新",
+      "reload": "重新加载",
+      "reloadHint": "重新读取同一文件。",
+      "reloadPick": "选择文件以重新读取。",
+      "replace": "替换文件",
+      "replaceHint": "保留位置和外观。",
+      "working": "处理中…",
+      "title": "更新"
+    },
+    "visible": "可见",
+    "count": {
+      "points": "{{n}} 个点",
+      "splats": "{{n}} 个 splat",
+      "cameras": "{{n}} 台相机"
+    },
+    "terrain": {
+      "lifted": "已贴合地形 (+{{m}} 米)",
+      "undo": "撤销",
+      "seated": "已落到地面 ({{m}} 米)"
+    },
+    "model": {
+      "title": "由扫描生成的模型",
+      "show": "显示模型",
+      "seeThrough": "半透明",
+      "fit": "与扫描的偏差：{{fit}} RMS"
     }
   }
 }

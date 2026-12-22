@@ -95,7 +95,14 @@
     "heightLabel": "高さ (px)",
     "accentLabel": "アクセントカラー",
     "startLabel": "開くときに",
-    "start": { "none": "追加なし", "drawings": "モデル横に平面図", "map": "地図上に", "underground": "地下ビュー（透視）", "solar": "日射解析（年間）", "flood": "豪雨浸水（嵐）" },
+    "start": {
+      "none": "追加なし",
+      "drawings": "モデル横に平面図",
+      "map": "地図上に",
+      "underground": "地下ビュー（透視）",
+      "solar": "日射解析（年間）",
+      "flood": "豪雨浸水（嵐）"
+    },
     "iframeTab": "iframe",
     "urlTab": "リンク",
     "copy": "クリップボードにコピー",
@@ -238,7 +245,7 @@
       },
       "layers": {
         "title": "データレイヤー",
-        "desc": "GeoJSONやCSVファイル、URL、WFSサービス、公開ライブフィードからのポイント、ルート、ゾーン。"
+        "desc": "GeoJSON、GeoPackage、Shapefile、KMLやCSVファイル、URL、WFSサービス、公開ライブフィードからのポイント、ルート、ゾーン。"
       },
       "devices": {
         "title": "ライブデバイス",
@@ -275,6 +282,7 @@
     "skipped": "{{count}}ファイルをスキップ",
     "skipped_other": "{{count}}ファイルをスキップ",
     "show": "表示",
+    "splatOpened": "スプラットを開きました。シーンパネルに表示されます。",
     "sceneReplace": "「{{name}}」を開くと現在のシーンが置き換わります。",
     "openScene": "シーンを開く",
     "sceneAlone": "シーンファイルは単独で開きます。読み込み後に他のファイルを追加してください。",
@@ -288,7 +296,10 @@
     "idsWillCheckMore": "読込後に {{file}} でチェック · 他の IDS {{count}} 件をライブラリに保存",
     "idsChecked": "{{file}}: チェック完了 — 結果は IDS パネルに",
     "documentsKept": "プロジェクト文書 {{count}} 件をシーンに保存",
-    "documentsKept_other": "プロジェクト文書 {{count}} 件をシーンに保存"
+    "documentsKept_other": "プロジェクト文書 {{count}} 件をシーンに保存",
+    "photosKept": "GPS 位置のない写真 {{count}} 枚をシーンの文書に保存しました。シーン › 文書で表示できます。",
+    "photosKept_other": "GPS 位置のない写真 {{count}} 枚をシーンの文書に保存しました。シーン › 文書で表示できます。",
+    "scanModelFailed": "モデル {{file}} を開けませんでした。スキャンと一緒に開いてください。"
   },
   "theme": {
     "toggle": "テーマ: {{mode}}",

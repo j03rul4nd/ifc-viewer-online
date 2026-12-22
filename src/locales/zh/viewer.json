@@ -177,6 +177,12 @@
       "frameGroup": "取景分组",
       "emptyGroup": "空分组：将模型或点云拖到这里",
       "looseClouds": "未分配的点云",
+      "splats": "高斯泼溅",
+      "splatCount": "{{formatted}} 个高斯点",
+      "removeSplat": "移除高斯泼溅",
+      "realityCaptures": "实景采集",
+      "realityCount": "{{formatted}} 张照片",
+      "removeReality": "移除采集",
       "dropToCreate": "松开以创建分组",
       "newGroup": "新建分组",
       "defaultName": "分组 {{n}}",
@@ -193,7 +199,8 @@
         "single": "单个文件"
       },
       "editScan": "在点云面板中编辑",
-      "topics": "主题：{{names}}"
+      "topics": "主题：{{names}}",
+      "openLayer": "打开控制"
     },
     "scope": {
       "label": "范围",
@@ -305,7 +312,8 @@
         "schema": "架构",
         "version": "版本"
       },
-      "supersededNote_other": "同一文件的 {{count}} 个旧版本"
+      "supersededNote_other": "同一文件的 {{count}} 个旧版本",
+      "supersededNote_one": "同一文件的 1 个旧版本"
     },
     "documents": {
       "title": "文档 · {{count}}",
@@ -388,7 +396,7 @@
     "copyGlobalId": "复制 GlobalId",
     "more": "更多操作"
   },
-  "wheelHintEngage": "先点击视图，再滚动滚轮缩放 · 或 {{key}} + 滚轮",
+  "wheelHintEngage": "先点击视图，再滚动滚轮移动 · 或 {{key}} + 滚轮",
   "explorer": {
     "cardLabel": "所选对象详情",
     "navLabel": "在场景中移动",
@@ -404,7 +412,7 @@
     "helpClick": "点击任意对象查看其数据。",
     "helpDrag": "拖动以旋转。",
     "helpPan": "右键拖动或双指拖动以平移。",
-    "helpWheel": "滚轮或双指缩放，朝指向处缩放（先点击视图）。",
+    "helpWheel": "滚轮或双指捏合可朝指向处一直前进，也能穿过墙体。Shift + 滚轮可左右移动（先点击视图）。",
     "helpDouble": "双击某处，围绕该点旋转。",
     "explore": "探索",
     "liveCount_one": "{{count}} 个实时",

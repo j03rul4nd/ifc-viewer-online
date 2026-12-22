@@ -301,5 +301,9 @@
   "Open the model in the viewer": "Modell im Viewer öffnen",
   "Amounts": "Beträge",
   "Meeting or inspection": "Termin oder Abnahme",
-  "Shared file": "Geteilte Datei"
+  "Shared file": "Geteilte Datei",
+  "L2 · grid B–C / 3": "OG 2 · Achsen B–C / 3",
+  "L3 · grid D / 2": "OG 3 · Achse D / 2",
+  "L4 · grid A–B / 4": "OG 4 · Achsen A–B / 4",
+  "GF · grid C / 1": "EG · Achse C / 1"
 }

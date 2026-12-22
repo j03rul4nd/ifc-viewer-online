@@ -73,7 +73,7 @@ const T: LeadText = {
     seoTitle: 'Condividere un modello IFC con un cliente senza software BIM',
     seoDescription: 'Tre modi gratuiti per mostrare il tuo modello IFC a un cliente nel browser: un link, incorporato nella pagina del progetto o un WordPress con password.',
     excerpt: 'Il tuo cliente non ha Revit, Archicad né Solibri, e non dovrebbe averne bisogno per guardare il modello. Tre modi gratuiti per condividere un IFC che si apre in qualsiasi browser: un link, incorporato nella pagina del progetto o una pagina protetta da password sul tuo WordPress.',
-    heroAlt: 'Pagina di progetto con un modello IFC incorporato in vista cliente, aperta in un browser',
+    heroAlt: "Pagina di progetto che il cliente apre dall'aggiornamento settimanale: riepilogo, cronologia e Health Score",
     keywords: ['condividere modello IFC con cliente', 'inviare IFC al cliente', 'vedere IFC senza software BIM', 'link a modello IFC', 'mostrare modello BIM al cliente', 'modello IFC con password'],
     faqs: [
       { q: 'Il mio cliente deve installare qualcosa?', a: 'No. Il modello si apre nel browser di un computer, un tablet o un telefono. Nessun account, nessun plugin.' },

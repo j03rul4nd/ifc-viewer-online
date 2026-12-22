@@ -21,11 +21,12 @@ export const MAX_BYTES = 512 * 1024 * 1024
 export const MAX_JSON_BYTES = 32 * 1024 * 1024
 export const FETCH_TIMEOUT_MS = 60_000
 
-export type SourceKind = 'ifc' | 'ids' | 'dxf'
+export type SourceKind = 'ifc' | 'ids' | 'dxf' | 'gis'
 export const EXTENSIONS: Record<SourceKind, readonly string[]> = {
   ifc: ['.ifc', '.ifczip', '.ifcxml'],
   ids: ['.ids', '.xml'],
   dxf: ['.dxf', '.dwg'],
+  gis: ['.geojson', '.json', '.jsonl', '.gpkg', '.shp', '.dbf', '.prj', '.cpg', '.zip', '.gml', '.citygml'],
 }
 
 export class SafeIoError extends Error {}

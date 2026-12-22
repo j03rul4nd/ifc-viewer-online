@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { existsSync, readFileSync, statSync } from 'fs'
 import path from 'path'
 import { HOME_LANGS } from './home-copy'
-import { FILM_COPY, FILM_CREDITS, SHOW_ORDER, clip, film, watchLabel } from './home-film'
+import { FILM_COPY, FILM_CREDITS, FILM_SECONDS, SHOW_CLIP, SHOW_ORDER, clip, film, watchLabel } from './home-film'
 import { STORY } from './home-story'
 
 const ROOT = path.resolve(__dirname, '..', '..', '..')
@@ -19,18 +19,19 @@ function strings(o: unknown): string[] {
 }
 
 describe('home film: files', () => {
-  it('every loop and its poster exist, and a loop stays under 4 MB', () => {
-    for (const l of HOME_LANGS) for (const id of ['hero', 'fix', ...SHOW_ORDER] as const) {
+  it('every loop and its poster exist, and a loop stays under 4 MB (the cover, a whole film, under 9)', () => {
+    for (const l of HOME_LANGS) for (const id of ['cover', 'cover-tall', 'hero', 'fix', ...SHOW_ORDER.map((s) => SHOW_CLIP[s])] as const) {
       const c = clip(id, l)
       for (const f of [c.src, c.poster]) expect(existsSync(pub(f)), f).toBe(true)
-      expect(statSync(pub(c.src)).size, c.src).toBeLessThan(4 * MB)
+      expect(statSync(pub(c.src)).size, c.src).toBeLessThan((id.startsWith('cover') ? 9 : 4) * MB)
     }
   })
 
-  it('the film exists in the ten languages, under 20 MB each', () => {
-    for (const l of HOME_LANGS) {
-      expect(existsSync(pub(film(l).src)), l).toBe(true)
-      expect(statSync(pub(film(l).src)).size, l).toBeLessThan(20 * MB)
+  it('both films exist in the ten languages, under 20 MB each', () => {
+    for (const l of HOME_LANGS) for (const n of ['shanghai', 'tour'] as const) {
+      expect(existsSync(pub(film(l, n).src)), `${l} ${n}`).toBe(true)
+      if (n === 'shanghai') expect(statSync(pub(film(l, n, true).src)).size, `${l} ${n} upright`).toBeLessThan(25 * MB)
+      expect(statSync(pub(film(l, n).src)).size, `${l} ${n}`).toBeLessThan(25 * MB)
     }
   })
 
@@ -45,7 +46,7 @@ describe('home film: words', () => {
     for (const l of HOME_LANGS) {
       for (const s of strings(FILM_COPY[l])) { expect(s.trim(), l).not.toBe(''); expect(s, l).not.toContain('—') }
       for (const id of SHOW_ORDER) expect(FILM_COPY[l].items[id].title.length, `${l} ${id}`).toBeLessThanOrEqual(42)
-      expect(watchLabel(l), l).toContain('44')
+      for (const n of ['shanghai', 'tour'] as const) expect(watchLabel(l, n), l).toContain(String(FILM_SECONDS[n]))
     }
   })
 

@@ -143,6 +143,7 @@ export const ERROR_KEYS = {
   'scene':              'error.scene',
   'gpu':                'error.gpu',
   'viewer-unavailable': 'error.viewer-unavailable',
+  'device-memory': 'error.device-memory',
   'timeout':            'error.timeout',
   'cancelled':          'error.cancelled',
   'unknown':            'error.unknown',

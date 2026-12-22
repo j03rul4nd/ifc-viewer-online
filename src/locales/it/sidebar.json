@@ -157,7 +157,146 @@
       "bcnId": "Rif. Ajuntament",
       "contextNoteBcn": "Dintorni dall’inventario degli alberi del Comune di Barcellona — contesto, non fanno parte del tuo modello. Nulla di questo viene validato o esportato.",
       "seededId": "ID",
-      "contextNoteSeeded": "Generato dal visualizzatore per completare la scena — non sono dati e non fanno parte del tuo modello. Nulla di questo viene validato o esportato."
+      "contextNoteSeeded": "Generato dal visualizzatore per completare la scena — non sono dati e non fanno parte del tuo modello. Nulla di questo viene validato o esportato.",
+      "source": {
+        "title": "Fonte",
+        "dataset": "Set di dati",
+        "date": "Data",
+        "retrieved": "ottenuto il {{date}}",
+        "resolution": "Risoluzione",
+        "method": "Metodo",
+        "heightClass": "Altezza",
+        "transforms": "Trasformazioni",
+        "licence": "Licenza",
+        "class": {
+          "observed": "Osservato",
+          "reconstructed": "Ricostruito",
+          "attribute-derived": "Derivato da attributo",
+          "interpolated": "Interpolato",
+          "visual-only": "Solo visivo"
+        },
+        "attr": {
+          "geometry": "Geometria da",
+          "height": "Altezza da",
+          "levels": "Piani da",
+          "use": "Uso da",
+          "date": "Data da",
+          "species": "Specie da"
+        },
+        "xf": {
+          "Clipped": "ritagliato",
+          "Simplified": "semplificato",
+          "Deduped": "senza duplicati",
+          "Snapped": "allineato",
+          "Draped": "adagiato sul terreno",
+          "Suppressed": "soppresso",
+          "HeightFromPrior": "altezza dal valore tipico del quartiere"
+        }
+      }
+    }
+  },
+  "ui": {
+    "copy": "Copia {{what}}",
+    "unsaved": "Modifica non salvata",
+    "edit": "Modifica",
+    "autoFix": "CORREZIONE AUTO",
+    "rule": "Regola:",
+    "path": "Percorso:",
+    "edits": "{{count}} modifica",
+    "edits_other": "{{count}} modifiche",
+    "errors": "{{count}} err.",
+    "warnings": "{{count}} avvisi",
+    "exportTitle": "Esporta i dati dell’elemento",
+    "export": "Esporta",
+    "exportAs": "Esporta {{format}}",
+    "goTo": "Vai a {{name}}",
+    "unsavedEdits": "{{count}} modifica non salvata",
+    "unsavedEdits_other": "{{count}} modifiche non salvate",
+    "discard": "Scarta",
+    "discardTitle": "Scarta le modifiche non salvate di questo elemento",
+    "clear": "Cancella",
+    "isolateType": "Isola in 3D: mostra solo questo tipo",
+    "frame3d": "Inquadra nella vista 3D",
+    "typeIssues": "{{count}} problema di validazione",
+    "typeIssues_other": "{{count}} problemi di validazione"
+  },
+  "layer": {
+    "actions": {
+      "clip": "Crea una clip",
+      "frame": "Inquadra",
+      "hideOthers": "Nascondi gli altri",
+      "isolate": "Isola",
+      "remove": "Rimuovi",
+      "removeConfirm": "Clicca di nuovo per rimuovere",
+      "showAll": "Mostra di nuovo tutto",
+      "title": "Azioni"
+    },
+    "advanced": {
+      "hint": "Correzioni fini. Servono di rado.",
+      "pcPanel": "Apri il pannello completo delle nuvole di punti",
+      "title": "Avanzate"
+    },
+    "appearance": "Aspetto",
+    "credit": "Fonte: {{source}}",
+    "crop": {
+      "bottom": "Basso",
+      "floaters": "Rimuovi i fluttuanti",
+      "height": "Intervallo di altezza",
+      "heightHint": "Condiviso da tutte le scansioni della scena.",
+      "radius": "Ritaglia con un raggio",
+      "radiusSize": "Raggio",
+      "title": "Ritaglio",
+      "top": "Alto",
+      "unavailable": "Questo livello non si può ritagliare qui."
+    },
+    "gone": "Questo livello non è più nella scena.",
+    "openFromPoint": "Controlli del livello",
+    "place": {
+      "alignMap": "Allinea alla mappa",
+      "beside": "Posiziona accanto al modello",
+      "besideHint": "Mettilo accanto al modello, pavimento su pavimento, senza sovrapporsi.",
+      "exact": "valore esatto",
+      "fit": "Adatta al modello",
+      "fitHint": "Appoggialo sul modello: centrato, pavimento su pavimento.",
+      "handle": "Maniglia nella vista 3D",
+      "handleMove": "Sposta",
+      "handleOff": "Spento",
+      "handleTurn": "Ruota",
+      "hint": "Scrivi un valore o trascina.",
+      "needModel": "Apri un modello IFC per usarlo.",
+      "reset": "Ripristina posizionamento",
+      "title": "Posizionamento"
+    },
+    "type": {
+      "scan": "Nuvola di punti"
+    },
+    "update": {
+      "failed": "Impossibile sostituire il file. Il livello è invariato.",
+      "officialLidar": "Aggiorna con LiDAR ufficiale",
+      "reload": "Ricarica",
+      "reloadHint": "Rileggi lo stesso file.",
+      "reloadPick": "Scegli il file per rileggerlo.",
+      "replace": "Sostituisci file",
+      "replaceHint": "Mantiene posizionamento e aspetto.",
+      "working": "Elaborazione…",
+      "title": "Aggiorna"
+    },
+    "visible": "Visibile",
+    "count": {
+      "points": "{{n}} punti",
+      "splats": "{{n}} splat",
+      "cameras": "{{n}} fotocamere"
+    },
+    "terrain": {
+      "lifted": "Adattata al terreno (+{{m}} m)",
+      "undo": "Annulla",
+      "seated": "Appoggiata al suolo ({{m}} m)"
+    },
+    "model": {
+      "title": "Modello dalla scansione",
+      "show": "Mostra modello",
+      "seeThrough": "Semitrasparente",
+      "fit": "Aderenza alla scansione: {{fit}} RMS"
     }
   }
 }

@@ -2,7 +2,7 @@ import type { BlogPost, ContentBlock, RichText } from './blog-posts'
 import { pricingPath } from './pricing/pricing-paths.ts'
 
 // Five posts written on 2026-12-16 about the paid workspace sections that went
-// live behind the preview in December 2026 (#900–#926):
+// live behind the preview in December 2026 (PR 900–PR 926):
 //
 // One query, one page (existing posts keep their own query):
 //   "BIM GIS integration / IFC with WFS, GeoJSON, terrain"   → bim-gis-scene-ifc-wfs-geojson
@@ -218,10 +218,11 @@ const shot = (src: string, w: number, h: number, s: Shot, srcSet?: Array<{ src: 
   credit: 'IFC Viewer Online',
 })
 
-const landingShot = (name: string, s: Shot) => shot(`images/landings/${name}.jpg`, 1600, 1000, s, [
+/** A capture shared with the landing pages, once per language. */
+const landingShot = (name: string, s: Shot): ContentBlock => ({ ...shot(`images/landings/${name}.jpg`, 1600, 1000, s, [
   { src: `images/landings/${name}-800.webp`, width: 800 },
   { src: `images/landings/${name}-1600.webp`, width: 1600 },
-])
+]), localized: true } as ContentBlock)
 
 /** A launch clip: the English cut in every pack, the Spanish one where it exists. */
 const clip = (id: string, c: Clip): ContentBlock => ({
@@ -320,16 +321,16 @@ export function buildWorkspacePosts(t: WorkspaceText): BlogPost[] {
         { type: 'p', text: o.intro2 },
         { type: 'takeaways', items: o.takeaways },
         { type: 'h2', text: o.whatH },
-        { type: 'p', text: [o.what1, ' ', { cite: 'opencde-foundation' }] },
+        { type: 'p', text: [`${o.what1} `, { cite: 'opencde-foundation' }] },
         { type: 'table', headers: o.apiTable.headers, rows: o.apiTable.rows, caption: o.apiTable.caption },
         { type: 'h2', text: o.connectH },
         { type: 'steps', items: o.connectSteps },
         { type: 'p', text: o.connect2 },
         { type: 'h2', text: o.bcfH },
-        { type: 'p', text: [o.bcf1, ' ', { cite: 'opencde-bcf' }] },
+        { type: 'p', text: [`${o.bcf1} `, { cite: 'opencde-bcf' }] },
         { type: 'ul', items: o.bcfList },
         { type: 'h2', text: o.docsH },
-        { type: 'p', text: [o.docs1, ' ', { cite: 'opencde-documents' }] },
+        { type: 'p', text: [`${o.docs1} `, { cite: 'opencde-documents' }] },
         { type: 'p', text: o.docs2 },
         { type: 'h2', text: o.corsH },
         { type: 'p', text: o.cors1 },
@@ -384,7 +385,7 @@ export function buildWorkspacePosts(t: WorkspaceText): BlogPost[] {
         { type: 'p', text: d.intro2 },
         { type: 'takeaways', items: d.takeaways },
         { type: 'h2', text: d.statesH },
-        { type: 'p', text: [d.states1, ' ', { cite: 'iso-19650-1' }] },
+        { type: 'p', text: [`${d.states1} `, { cite: 'iso-19650-1' }] },
         { type: 'table', headers: d.statesTable.headers, rows: d.statesTable.rows, caption: d.statesTable.caption },
         { type: 'p', text: d.states2 },
         { type: 'h2', text: d.zipH },
@@ -400,7 +401,7 @@ export function buildWorkspacePosts(t: WorkspaceText): BlogPost[] {
         clip('roles', d.clipRoles),
         { type: 'h2', text: d.notH },
         { type: 'ul', items: d.notList },
-        { type: 'p', text: [d.guides, ' ', { text: d.guideFiles, href: helpHref(lang, 'files') }, ' · ', { text: d.guideTeam, href: helpHref(lang, 'team') }] },
+        { type: 'p', text: [`${d.guides} `, { text: d.guideFiles, href: helpHref(lang, 'files') }, ' · ', { text: d.guideTeam, href: helpHref(lang, 'team') }] },
         { type: 'related', to: 'cde-supplier-data-isolation' },
         { type: 'p', text: link(d.cta, landingHref(lang, 'cde')) },
       ],

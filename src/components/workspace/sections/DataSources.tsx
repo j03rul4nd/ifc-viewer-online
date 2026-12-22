@@ -21,6 +21,8 @@ import {
 import ConnectionWizard from '../ConnectionWizard'
 import { usePaidLive } from '../../../hooks/usePaidQuery'
 import ApiKeys from './ApiKeys'
+import { ConnectionDialog, OwnConnections, useOwnConnections } from './data/OwnConnections'
+import { useJ } from './projects/strings'
 import { useTx, rich, wsLocale } from '../i18n'
 
 
@@ -54,7 +56,7 @@ function HowItWorks() {
     <ol className="grid gap-2 sm:grid-cols-3 mb-6" data-tour="data-explainer">
       {boxes.map(([n, t, b]) => (
         <li key={n} className="rounded-[10px] border border-[var(--border)] p-3 flex gap-3">
-          <span className="w-6 h-6 shrink-0 grid place-items-center rounded-full border border-[var(--border)] text-[11.5px] text-[var(--text-dim)]">{n}</span>
+          <span className="w-6 h-6 shrink-0 grid place-items-center rounded-full border border-[var(--border)] text-[12px] text-[var(--text-dim)]">{n}</span>
           <span><span className="block text-[13px] font-medium">{tx(t)}</span><span className="block text-[12px] text-[var(--text-dim)]">{tx(b)}</span></span>
         </li>
       ))}
@@ -127,8 +129,8 @@ function NewApiKeyDialog({ onClose }: { onClose: () => void }) {
           <div className="space-y-1.5">
             {API_SCOPES.map((s) => (
               <label key={s.id} className="flex items-start gap-2.5 rounded-[9px] border border-[var(--border)] px-3 py-2 cursor-pointer">
-                <input type="checkbox" className="mt-0.5" checked={scopes.includes(s.id)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s.id] : scopes.filter((x) => x !== s.id))} />
-                <span><span className="block text-[13px]">{tx(s.label)}</span><span className="block text-[11.5px] text-[var(--text-dim)]">{tx(s.detail)}</span></span>
+                <input type="checkbox" className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={scopes.includes(s.id)} onChange={(e) => setScopes(e.target.checked ? [...scopes, s.id] : scopes.filter((x) => x !== s.id))} />
+                <span><span className="block text-[13px]">{tx(s.label)}</span><span className="block text-[12px] text-[var(--text-dim)]">{tx(s.detail)}</span></span>
               </label>
             ))}
           </div>
@@ -143,10 +145,16 @@ function NewApiKeyDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-export default function DataSources({ actions }: SectionProps) {
+export default function DataSources({ data, actions }: SectionProps) {
   const live = usePaidLive()
   const tx = useTx()
-  const [tab, setTab] = useSubTab<Tab>('data', TABS)
+  const j = useJ()
+  // With connections or projects of one's own there is no sample left on screen: those tabs are the server's.
+  const own = useOwnConnections(), mine = own.length > 0 || !!data.own
+  const tabs = TABS.filter((t) => !mine || t.id === 'connections' || (t.id === 'api-keys' && live))
+  const [picked, setTab] = useSubTab<Tab>('data', TABS)
+  const tab = tabs.some((t) => t.id === picked) ? picked : 'connections'
+  const [editing, setEditing] = useState<string | null | false>(false)
   const [wizard, setWizard] = useState(false)
   const [open, setOpen] = useState<SampleConnection | null>(null)
   const [newKey, setNewKey] = useState(false)
@@ -156,12 +164,17 @@ export default function DataSources({ actions }: SectionProps) {
   return (
     <>
       <Head title={tx("Data sources")} sub={tx("Sensors, APIs, databases and files your scenes read — set up once, reused everywhere.")}
-        action={tab === 'api-keys' ? !live && <Primary onClick={() => setNewKey(true)}>{tx("New API key")}</Primary> : <Primary onClick={() => setWizard(true)}>{tx("New connection")}</Primary>} />
+        action={tab === 'api-keys' ? !live && <Primary onClick={() => setNewKey(true)}>{tx("New API key")}</Primary> : <Primary onClick={() => setEditing(null)}>{tx("New connection")}</Primary>} />
       <Tabs label={tx("Data sources")} value={tab} onChange={setTab}
-        tabs={TABS.map((t) => ({ ...t, count: t.id === 'connections' ? SAMPLE_CONNECTIONS.length : t.id === 'credentials' ? SAMPLE_CREDENTIALS.length : t.id === 'api-keys' && !live ? SAMPLE_API_KEYS.length : undefined }))} />
+        tabs={tabs.map((t) => ({ ...t, count: t.id === 'connections' ? (mine ? own.length : SAMPLE_CONNECTIONS.length) : t.id === 'credentials' ? SAMPLE_CREDENTIALS.length : t.id === 'api-keys' && !live ? SAMPLE_API_KEYS.length : undefined }))} />
 
-      {tab === 'connections' && (
+      {tab === 'connections' && own.length > 0 && <OwnConnections onOpen={setEditing} />}
+      {tab === 'connections' && mine && !own.length && (
+        <Empty title={tx("No connections yet")} body={j('Connect a sensor, an API or a message broker that this browser can read. You test it before saving.')} action={<Primary onClick={() => setEditing(null)}>{tx("New connection")}</Primary>} />
+      )}
+      {tab === 'connections' && !mine && (
         <>
+          <p className="mb-4 text-[12.5px] text-[var(--text-dim)] max-w-[720px]">{j('These are sample connections. Create yours and they go away.')}</p>
           <HowItWorks />
           {failing > 0 && <p className="mb-3 text-[12.5px]" style={{ color: 'var(--danger)' }}>{tx('{{count}} connections failing — open them to see why.', { count: failing })}</p>}
           {SAMPLE_CONNECTIONS.length === 0 ? (
@@ -171,7 +184,7 @@ export default function DataSources({ actions }: SectionProps) {
               rows={SAMPLE_CONNECTIONS}
               rowKey={(c) => c.id}
               primaryHeader={tx("Connection")}
-              primary={(c) => <><button onClick={() => setOpen(c)} className="font-medium text-left hover:underline">{c.name}</button><p className="text-[11.5px] text-[var(--text-faint)]">{tx(protocolById(c.protocol).name)} · {c.schedule ? describeSchedule(c.schedule, tx, wsLocale()) : c.mode === 'stream' ? tx('live') : c.mode === 'push' ? tx('when your system sends') : ''}</p></>}
+              primary={(c) => <><button onClick={() => setOpen(c)} className="font-medium text-left hover:underline">{c.name}</button><p className="text-[12px] text-[var(--text-faint)]">{tx(protocolById(c.protocol).name)} · {c.schedule ? describeSchedule(c.schedule, tx, wsLocale()) : c.mode === 'stream' ? tx('live') : c.mode === 'push' ? tx('when your system sends') : ''}</p></>}
               columns={[
                 { key: 'health', header: tx("Status"), cell: (c) => <Health h={c.health} /> },
                 { key: 'records', header: tx("Last 24 h"), align: 'right', cell: (c) => <span className="tabular-nums">{fmtInt(c.records24h)}</span> },
@@ -187,13 +200,13 @@ export default function DataSources({ actions }: SectionProps) {
         <>
           <Panel tour="vault-note" className="p-4 mb-4 text-[12.5px] text-[var(--text-dim)]">
             {tx("Keys and passwords for the systems you read from. Encrypted at rest in the EU; we never show a secret again once saved — only its last four characters. Update one here and every connection using it picks it up.")}
-            <span className="block mt-2 text-[11.5px] text-[var(--text-faint)]">{tx("Allow-list our gateway if your firewall needs it: 185.199.110.42, 185.199.111.42")}</span>
+            <span className="block mt-2 text-[12px] text-[var(--text-faint)]">{tx("Allow-list our gateway if your firewall needs it: 185.199.110.42, 185.199.111.42")}</span>
           </Panel>
           <DataList tour="credential-list"
             rows={SAMPLE_CREDENTIALS}
             rowKey={(c) => c.id}
             primaryHeader={tx("Credential")}
-            primary={(c) => <><p className="font-medium">{c.name}</p><p className="text-[11.5px] text-[var(--text-faint)]">{tx(CREDENTIAL_KINDS[c.kind].label)} · <span className="font-mono">{c.preview}</span></p></>}
+            primary={(c) => <><p className="font-medium">{c.name}</p><p className="text-[12px] text-[var(--text-faint)]">{tx(CREDENTIAL_KINDS[c.kind].label)} · <span className="font-mono">{c.preview}</span></p></>}
             columns={[
               { key: 'used', header: tx("Used by"), wide: true, cell: (c) => <span className="text-[var(--text-dim)]">{c.usedBy.map((id) => SAMPLE_CONNECTIONS.find((x) => x.id === id)?.name).join(', ')}</span> },
               { key: 'last', header: tx("Last used"), hideOnPhone: true, cell: (c) => <span className="tabular-nums text-[var(--text-dim)]">{c.lastUsed ?? tx("Never")}</span> },
@@ -214,7 +227,7 @@ export default function DataSources({ actions }: SectionProps) {
             rows={SAMPLE_API_KEYS}
             rowKey={(k) => k.id}
             primaryHeader={tx("Key")}
-            primary={(k) => <><p className="font-medium">{k.name}</p><p className="text-[11.5px] text-[var(--text-faint)] font-mono">{k.prefix}…</p></>}
+            primary={(k) => <><p className="font-medium">{k.name}</p><p className="text-[12px] text-[var(--text-faint)] font-mono">{k.prefix}…</p></>}
             columns={[
               { key: 'scopes', header: tx("Can"), wide: true, cell: (k) => <span className="text-[var(--text-dim)]">{k.scopes.map((s) => tx(API_SCOPES.find((x) => x.id === s)!.label)).join(', ')}</span> },
               { key: 'last', header: tx("Last used"), hideOnPhone: true, cell: (k) => <span className="tabular-nums text-[var(--text-dim)]">{k.lastUsed ?? tx("Never")}</span> },
@@ -238,6 +251,9 @@ export default function DataSources({ actions }: SectionProps) {
         />
       )}
 
+      {tab === 'connections' && <p className="mt-4 text-[12.5px] text-[var(--text-dim)]">{j('Databases, webhooks and schedules with the browser closed need our server.')} <button className="underline min-h-[32px]" onClick={() => setWizard(true)}>{j('See how they will work')}</button></p>}
+
+      {editing !== false && <ConnectionDialog key={editing ?? 'new'} id={editing} onClose={() => setEditing(false)} />}
       {wizard && <ConnectionWizard credentials={SAMPLE_CREDENTIALS} onClose={() => setWizard(false)} />}
       {open && <ConnectionDetail c={open} onClose={() => setOpen(null)} onReport={() => { setOpen(null); actions.contact('bug', open.id) }} />}
       {newKey && <NewApiKeyDialog onClose={() => setNewKey(false)} />}

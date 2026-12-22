@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EirSeverity } from '../../../../lib/eir/eir-types'
 import { Panel, Primary, Quiet, Dot, inputClass, Field } from '../../ui'
+import type { IdsElement } from '../../../../lib/ids/ids-types'
 import { prettyClass, latest, approved, type RuleSet, SAMPLE_MODEL_NAME } from './rules-lib'
 import {
   ADVANCED_RULES, PHASES, type Phase, type AdvancedRule, appliesAt, runAdvanced, issueFor, type DraftIssue, type SpatialFailure,
@@ -64,7 +65,7 @@ export function AdvancedTab() {
               <div className="flex items-start gap-2 flex-wrap">
                 <Dot color={SEV[a.rule.severity]} />
                 <p className="text-[13px] font-medium flex-1 min-w-0 -mt-1">{label(a)}</p>
-                <span className="text-[11px] text-[var(--text-faint)]">{a.type === 'spatial' ? r('Geometry') : r('Relation · IDS')} · {(a.rule.phases ?? []).join(' ')}</span>
+                <span className="text-[12px] text-[var(--text-faint)]">{a.type === 'spatial' ? r('Geometry') : r('Relation · IDS')} · {(a.rule.phases ?? []).join(' ')}</span>
               </div>
               {!on ? <p className="text-[12px] text-[var(--text-faint)] mt-2">{r('Not required at {{phase}}.', { phase })}</p> : <>
                 <p className="text-[12px] text-[var(--text-dim)] mt-1.5">{r('{{checked}} checked · {{failed}} fail', { checked: res.checked, failed: res.failures.length })}</p>
@@ -86,13 +87,13 @@ export function AdvancedTab() {
           <p className="text-[13px] font-semibold">{r('Issue')}</p>
           {!open ? <p className="text-[12.5px] text-[var(--text-faint)] mt-2">{r('Pick a failure to open an issue. It carries the element, the rule and how to fix it in each authoring tool.')}</p> : <>
             <p className="text-[12.5px] mt-2 font-medium [overflow-wrap:anywhere]">{open.title}</p>
-            <p className="font-mono text-[11px] text-[var(--text-faint)] mt-0.5">{open.guid}</p>
-            <p className="text-[11px] uppercase tracking-wide text-[var(--text-faint)] mt-3">{r('How to fix it')}</p>
+            <p className="font-mono text-[12px] text-[var(--text-faint)] mt-0.5">{open.guid}</p>
+            <p className="text-[12px] uppercase tracking-wide text-[var(--text-faint)] mt-3">{r('How to fix it')}</p>
             <p className="text-[12.5px] mt-1">{open.fixSummary}</p>
             <ul className="mt-2 space-y-2">
               {open.fixSteps.map((s) => <li key={s.tool} className="text-[12px] text-[var(--text-dim)]"><span className="font-medium text-[var(--text)]">{TOOL[s.tool] ?? s.tool}:</span> {s.text}</li>)}
             </ul>
-            <p className="text-[11px] text-[var(--text-faint)] mt-3">{r('Guidance written by hand for each rule and tool, the same as the free fix guides.')}</p>
+            <p className="text-[12px] text-[var(--text-faint)] mt-3">{r('Guidance written by hand for each rule and tool, the same as the free fix guides.')}</p>
           </>}
           {Object.keys(issues).length > 0 && <p className="text-[12px] mt-3 pt-3 border-t border-[var(--border)] text-[var(--text-dim)]">{r('{{n}} issues ready for the team board.', { n: Object.keys(issues).length })}</p>}
         </Panel>
@@ -103,14 +104,16 @@ export function AdvancedTab() {
 
 // ── Library extras: impact of a change on the model, and sharing ─────────────
 
-export function LibraryExtras({ set }: { set: RuleSet }) {
+const names = (l: IdsElement[]): string => `${l.slice(0, 20).map((e) => e.name || `#${e.expressId}`).join(', ')}${l.length > 20 ? ` +${l.length - 20}` : ''}`
+
+export function LibraryExtras({ set, issuer, model }: { set: RuleSet; issuer: string; model: { name: string; elements: IdsElement[] } | null }) {
   const r = useR()
   const cur = latest(set)
   const prev = set.versions.length > 1 ? set.versions[set.versions.length - 2] : null
   const impacts = useMemo(() => !prev ? [] : cur.rules.flatMap((after) => {
     const before = prev.rules.find((x) => x.id === after.id)
-    return before && JSON.stringify(before) !== JSON.stringify(after) ? [{ id: after.id, entity: after.entity, d: compareRuleVersions(before, after) }] : []
-  }), [cur, prev])
+    return before && JSON.stringify(before) !== JSON.stringify(after) ? [{ id: after.id, entity: after.entity, d: compareRuleVersions(before, after, model?.elements) }] : []
+  }), [cur, prev, model])
   const ok = approved(set)
   const [phase, setPhase] = useState<Phase>('S4')
   const [link, setLink] = useState<{ ok: boolean; text: string } | null>(null)
@@ -119,7 +122,7 @@ export function LibraryExtras({ set }: { set: RuleSet }) {
   async function make() {
     if (!ok) return
     const base = typeof location !== 'undefined' ? location.origin + '/' : 'https://www.ifcvieweronline.eu/'
-    const res = await subcontractorLink(base, set.name, 'Constructora Norte', ok.rules, phase)
+    const res = await subcontractorLink(base, set.name, issuer, ok.rules, phase)
     setCopied(false)
     setLink(res.ok ? { ok: true, text: res.url } : { ok: false, text: r('The rule set is too long for a link. Split it by discipline.') })
   }
@@ -128,13 +131,13 @@ export function LibraryExtras({ set }: { set: RuleSet }) {
     <>
       {impacts.length > 0 && prev && (
         <Panel className="p-4">
-          <p className="text-[13px] font-semibold">{r('Effect on {{model}}', { model: SAMPLE_MODEL_NAME })}</p>
+          <p className="text-[13px] font-semibold">{r('Effect on {{model}}', { model: model?.name ?? SAMPLE_MODEL_NAME })}</p>
           <p className="text-[12px] text-[var(--text-dim)] mt-0.5">{r('Same model, v{{a}} against v{{b}}: who starts or stops failing before you approve.', { a: prev.version, b: cur.version })}</p>
           {impacts.map(({ id, entity, d }) => (
             <div key={id} className="mt-3 text-[12.5px]">
               <p className="font-medium">{entity} · {r('{{a}} fail → {{b}} fail', { a: d.before, b: d.after })}</p>
-              {d.newlyPassing.length > 0 && <p className="text-[var(--warn)]">{r('Stop failing:')} {d.newlyPassing.map((e) => e.name).join(', ')}</p>}
-              {d.newlyFailing.length > 0 && <p className="text-[var(--danger)]">{r('Start failing:')} {d.newlyFailing.map((e) => e.name).join(', ')}</p>}
+              {d.newlyPassing.length > 0 && <p className="text-[var(--warn)]">{r('Stop failing:')} {names(d.newlyPassing)}</p>}
+              {d.newlyFailing.length > 0 && <p className="text-[var(--danger)]">{r('Start failing:')} {names(d.newlyFailing)}</p>}
               {d.newlyFailing.length + d.newlyPassing.length === 0 && <p className="text-[var(--text-faint)]">{r('No element changes on this model.')}</p>}
             </div>
           ))}
@@ -149,7 +152,7 @@ export function LibraryExtras({ set }: { set: RuleSet }) {
             <Primary onClick={() => void make()}>{r('Create link for v{{v}}', { v: ok.version })}</Primary>
           </div>
           {link && (link.ok
-            ? <div className="flex gap-2 mt-3"><input readOnly aria-label={r('Link')} className={`${inputClass} font-mono text-[11.5px]`} value={link.text} /><Quiet onClick={() => { void navigator.clipboard?.writeText(link.text); setCopied(true) }}>{copied ? r('Copied') : r('Copy')}</Quiet></div>
+            ? <div className="flex gap-2 mt-3"><input readOnly aria-label={r('Link')} className={`${inputClass} font-mono text-[12px]`} value={link.text} /><Quiet onClick={() => { void navigator.clipboard?.writeText(link.text); setCopied(true) }}>{copied ? r('Copied') : r('Copy')}</Quiet></div>
             : <p className="text-[12px] mt-2 text-[var(--danger)]">{link.text}</p>)}
         </>}
       </Panel>

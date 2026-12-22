@@ -393,6 +393,7 @@ interface HarnessOpts {
   sha256?: (data: Uint8Array) => Promise<ArrayBuffer>
   prebuilt?: (fingerprint: string, signal: AbortSignal) => Promise<ArrayBuffer | null>
   willConvert?: (info: { fileName: string; sizeBytes: number }) => void
+  refuse?: Parameters<typeof createIfcSourceAdapter>[0]['refuse']
 }
 
 function harness(opts: HarnessOpts = {}) {
@@ -456,6 +457,7 @@ function harness(opts: HarnessOpts = {}) {
     sha256: opts.sha256,
     prebuilt: opts.prebuilt,
     willConvert: opts.willConvert,
+    refuse: opts.refuse,
   })
   mgr.registerAdapter(adapter)
   const events: LoadEvent[] = []
@@ -650,6 +652,30 @@ describe('IFC source — cache', () => {
     const hit = harness({ prebuilt: async () => new Uint8Array([1, 2, 3]).buffer, willConvert: (i) => seen.push(i.fileName) })
     await settle(hit.submitFile('Shipped.ifc'))
     expect(seen).toEqual(['Big.ifc'])
+  })
+
+  it('does not convert what would end the tab, until the user insists', async () => {
+    const h = harness({ refuse: ({ stage }) => stage === 'convert' })
+    const handle = h.submitFile('Huge.ifc')
+    expect(await settle(handle)).toMatchObject({ status: 'failed', error: { code: 'device-memory', autoRetryable: false, userRetryable: true } })
+    expect(h.pool.calls).toHaveLength(0)
+    const again = h.mgr.retry(handle.id)!
+    expect(await settle(again)).toMatchObject({ status: 'loaded' })
+    expect(h.pool.calls).toHaveLength(1)
+  })
+
+  it('opens a cached model whatever its size: only the conversion is dangerous', async () => {
+    const h = harness({ refuse: ({ stage }) => stage === 'convert' })
+    const file = ifcFile('Huge.ifc')
+    h.cache.seed(buildCacheKey(file))
+    expect(await settle(h.submit({ type: 'file', file }))).toMatchObject({ status: 'loaded', fromCache: true })
+  })
+
+  it('a link held after repeated crashes downloads nothing', async () => {
+    const h = harness({ refuse: ({ stage, origin }) => stage === 'start' && origin === 'url' })
+    const outcome = await settle(h.submit({ type: 'url', url: 'https://x.test/a.ifc' }, { origin: 'url' }))
+    expect(outcome).toMatchObject({ status: 'failed', error: { code: 'device-memory' } })
+    expect(h.pool.calls).toHaveLength(0)
   })
 
   it('skipCache evicts the entry and converts', async () => {

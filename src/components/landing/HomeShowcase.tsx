@@ -4,10 +4,10 @@
 // Reserved sizes on every image, so nothing shifts as they arrive.
 
 import { homeLang } from './home-copy'
-import { FILM_COPY, FILM_CREDITS } from './home-film'
+import { FILM_COPY, FILM_CREDITS, clip } from './home-film'
 import { HeroFilm } from './HomeFilm'
 import {
-  COMPARE_ROWS, HERO_IMAGE, HERO_MOBILE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES,
+  COMPARE_ROWS, HERO_IMAGE, HERO_SCENE_QUERY, HOME_IMAGE_DIR, SHOT_IMAGES, imageIn,
   SHOWCASE_COPY, examplesPath, type HomeImage, type ShotId,
 } from './home-showcase'
 
@@ -17,18 +17,16 @@ function srcSet(img: HomeImage): string {
   return img.webp.map((w) => `${base()}${img.file}-${w}.webp ${w}w`).join(', ')
 }
 
-// ── Hero: the loop over its still, the film one press away ───────────────────
+// ── Hero: three IFC towers on the city ───────────────────────────────────────
 export function HeroFigure({ lang }: { lang: string }) {
   const c = SHOWCASE_COPY[homeLang(lang)]
+  const tall = clip('cover-tall', homeLang(lang)) // phones: the upright film, so its words can be read
   const sceneHref = `${import.meta.env.BASE_URL}${HERO_SCENE_QUERY}`
   return (
     <figure className="m-0 mt-8 sm:mt-11" data-testid="hero-figure">
-      <HeroFilm
-        lang={lang}
-        alt={c.heroAlt}
-        picture={
+      <HeroFilm name="shanghai" lang={lang} alt={c.heroAlt} picture={(
           <picture>
-            <source media="(max-width: 639px)" type="image/webp" srcSet={`${base()}${HERO_MOBILE.file}`} width={HERO_MOBILE.width} height={HERO_MOBILE.height} />
+            <source media="(max-width: 639px)" type="image/webp" srcSet={`${import.meta.env.BASE_URL}${tall.poster.slice(1)}`} width={tall.width} height={tall.height} />
             <source type="image/webp" srcSet={srcSet(HERO_IMAGE)} sizes="(max-width: 1240px) 100vw, 1200px" />
             <img
               src={`${base()}${HERO_IMAGE.file}.jpg`}
@@ -40,8 +38,7 @@ export function HeroFigure({ lang }: { lang: string }) {
               {...{ fetchpriority: 'high' }}
             />
           </picture>
-        }
-      />
+      )} />
       <figcaption className="mt-3 text-[13px] sm:text-[14px] leading-[1.5] text-[var(--text-dim)] flex flex-wrap gap-x-5 gap-y-1">
         <span className="max-w-[760px]">{c.heroCaption}</span>
         <a href={sceneHref} className="text-[var(--accent-2)] font-medium no-underline hover:underline underline-offset-2">{c.heroOpen} →</a>
@@ -53,7 +50,7 @@ export function HeroFigure({ lang }: { lang: string }) {
 
 // ── One capture of the viewer, lazy, with its size reserved ───────────────────
 export function ShotFigure({ lang, id, sizes = '(max-width: 1023px) 100vw, 780px' }: { lang: string; id: ShotId; sizes?: string }) {
-  const img = SHOT_IMAGES[id]
+  const img = imageIn(SHOT_IMAGES[id], homeLang(lang))
   return (
     <figure className="m-0" data-shot={id}>
       <div className="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface)]">

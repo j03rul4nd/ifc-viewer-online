@@ -7,6 +7,7 @@
 // public/sitemap.xml. Plain HTML, the pricing page's tokens and stylesheet, one
 // tiny script for the theme switch: it must read fine with JavaScript off.
 
+import { withSiteHeader } from './landing-chrome'
 import path from 'path'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { INTEGRATIONS_LANGS, integrationsPath, type IntegrationsLang } from '../../src/lib/integrations/integrations-paths'
@@ -111,9 +112,8 @@ export function renderIntegrationsPage(lang: IntegrationsLang): string {
   const url = SITE + integrationsPath(lang)
   const alternates = [...INTEGRATIONS_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${integrationsPath(l)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${integrationsPath('en')}" />`].join('\n')
-  const blog = lang === 'en' ? '/blog/' : `/${lang}/blog/`
   const toc = PAGE_ORDER.map((id) => `<a href="#${id}">${esc(c.items[id].name)}</a>`).join('')
-  return `<!doctype html>
+  return withSiteHeader(`<!doctype html>
 <html lang="${c.htmlLang}">
 <head>
   <meta charset="UTF-8" />
@@ -138,18 +138,7 @@ ${alternates}
   <style>${PRICING_CSS}${EXTRA_CSS}</style>
 </head>
 <body>
-  <header class="top">
-    <div class="wrap bar">
-      <a href="${home(lang)}" class="logo">IFC Viewer Online</a>
-      <nav aria-label="Main">
-        <a href="${pricingPath(lang)}" class="hide-s">${esc(c.nav.pricing)}</a>
-        <a href="/sdk/" class="hide-s">SDK</a>
-        <a href="${blog}" class="hide-s">${esc(c.nav.blog)}</a>
-        <button type="button" class="theme" id="theme" aria-label="${esc(c.nav.theme)}" title="${esc(c.nav.theme)}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>
-        <a href="${home(lang)}" class="btn btn-quiet">${esc(c.nav.open)}</a>
-      </nav>
-    </div>
-  </header>
+  <header></header>
 
   <main>
     <section class="hero wrap">
@@ -175,10 +164,9 @@ ${PAGE_ORDER.map((id) => section(c, id)).join('\n')}
       : `<a href="${integrationsPath(l)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
     <p><a href="${home(lang)}">IFC Viewer Online</a><a href="${pricingPath(lang)}">${esc(c.nav.pricing)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.foot.privacy)}</a><a href="/terms/">${esc(c.foot.terms)}</a></p>
   </footer>
-  <script>document.getElementById('theme').addEventListener('click',function(){var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}})</script>
 </body>
 </html>
-`
+`)
 }
 
 // ── Write ─────────────────────────────────────────────────────────────────────

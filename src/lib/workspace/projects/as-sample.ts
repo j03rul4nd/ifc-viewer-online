@@ -6,11 +6,12 @@ import { useMemo } from 'react'
 import type { SampleProject } from '../../../components/workspace/sample-data'
 import type { Project } from './model'
 import { useProjects } from './store'
+import { localDayOf } from '../../site/local-date'
 
 export const asSample = (p: Project): SampleProject => ({
   id: p.id, name: p.name, client: p.client, discipline: p.discipline,
   // Oldest to newest, as in the sample data.
-  versions: p.deliveries.map((d) => ({ label: d.label, date: d.at.slice(0, 10), score: d.score, issues: d.total, newIssues: d.newIssues, fixedIssues: d.fixedIssues })),
+  versions: p.deliveries.map((d) => ({ label: d.label, date: localDayOf(d.at), score: d.score, issues: d.total, newIssues: d.newIssues, fixedIssues: d.fixedIssues })),
 })
 
 /** Those screens always read the last delivery, so a project with none is left out. */

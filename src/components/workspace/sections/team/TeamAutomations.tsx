@@ -65,10 +65,10 @@ function SampleAutomations(props: SectionProps) {
         ? <EmptySources tt={tt} onConnect={() => setWizard(true)} />
         : <>
             <div className="grid gap-3 grid-cols-2 lg:grid-cols-4 mb-6">
-              <Panel className="px-4 py-3 min-w-0"><p className="text-[11.5px] text-[var(--text-faint)]">{tt('Checked this week')}</p><div className="flex items-end justify-between gap-2"><p className="text-[20px] font-semibold tabular-nums">{WEEK.validated}</p><Sparkline values={WEEK.daily} width={64} height={22} /></div></Panel>
-              <Panel className="px-4 py-3 min-w-0"><p className="text-[11.5px] text-[var(--text-faint)]">{tt('Failed')}</p><p className="text-[20px] font-semibold tabular-nums">{WEEK.failed}<span className="ml-1.5 text-[12px] font-normal text-[var(--text-faint)]">{tt('{{n}} not checked', { n: WEEK.errors })}</span></p></Panel>
-              <Panel className="px-4 py-3 min-w-0"><p className="text-[11.5px] text-[var(--text-faint)]">{tt('Issues opened on their own')}</p><p className="text-[20px] font-semibold tabular-nums">{WEEK.issuesOpened}</p></Panel>
-              <Panel className="px-4 py-3 min-w-0"><p className="text-[11.5px] text-[var(--text-faint)]">{tt('Median time to report')}</p><p className="text-[20px] font-semibold tabular-nums">{WEEK.medianSeconds} s</p></Panel>
+              <Panel className="px-4 py-3 min-w-0"><p className="text-[12px] text-[var(--text-faint)]">{tt('Checked this week')}</p><div className="flex items-end justify-between gap-2"><p className="text-[20px] font-semibold tabular-nums">{WEEK.validated}</p><Sparkline values={WEEK.daily} width={64} height={22} /></div></Panel>
+              <Panel className="px-4 py-3 min-w-0"><p className="text-[12px] text-[var(--text-faint)]">{tt('Failed')}</p><p className="text-[20px] font-semibold tabular-nums">{WEEK.failed}<span className="ml-1.5 text-[12px] font-normal text-[var(--text-faint)]">{tt('{{n}} not checked', { n: WEEK.errors })}</span></p></Panel>
+              <Panel className="px-4 py-3 min-w-0"><p className="text-[12px] text-[var(--text-faint)]">{tt('Issues opened on their own')}</p><p className="text-[20px] font-semibold tabular-nums">{WEEK.issuesOpened}</p></Panel>
+              <Panel className="px-4 py-3 min-w-0"><p className="text-[12px] text-[var(--text-faint)]">{tt('Median time to report')}</p><p className="text-[20px] font-semibold tabular-nums">{WEEK.medianSeconds} s</p></Panel>
             </div>
             <div className="flex items-center justify-between gap-3 mb-3 [&_h2]:mb-0">
               <SectionLabel>{tt('Latest deliveries')}</SectionLabel>
@@ -78,7 +78,7 @@ function SampleAutomations(props: SectionProps) {
               </select>
             </div>
             <DataList rows={runs} rowKey={(r) => r.id} primaryHeader={tt('File')}
-              primary={(r) => <><p className="font-medium [overflow-wrap:anywhere]">{r.file}</p><p className="text-[11.5px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{r.at} · {srcOf(r.source).name}</p></>}
+              primary={(r) => <><p className="font-medium [overflow-wrap:anywhere]">{r.file}</p><p className="text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{r.at} · {srcOf(r.source).name}</p></>}
               columns={[
                 { key: 'result', header: tt('Result'), cell: (r) => <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap"><Dot color={RESULT[r.result]} />{resultLabel(tt, r.result)}</span> },
                 { key: 'score', header: tt('Score'), cell: (r) => r.score === null ? <span className="text-[12px] text-[var(--text-faint)]">—</span> : <span className="text-[12.5px] tabular-nums font-medium" style={{ color: scoreColor(r.score) }}>{r.score}</span> },
@@ -192,7 +192,7 @@ function ConnectWizard({ tt, onClose, onDone }: { tt: TeamTx; onClose: () => voi
         {step > 0 ? <Quiet onClick={() => setStep(step - 1)}>{tt('Back')}</Quiet> : <Quiet onClick={onClose}>{tt('Cancel')}</Quiet>}
         {step < 3 ? <Primary disabled={step === 0 && name.trim().length < 3} onClick={() => setStep(step + 1)}>{tt('Continue')}</Primary> : <Primary onClick={finish}>{tt('Done, start watching')}</Primary>}
       </>}>
-      <ol className="flex gap-1.5 mb-5 text-[11.5px]" aria-label={tt('Steps')}>
+      <ol className="flex gap-1.5 mb-5 text-[12px]" aria-label={tt('Steps')}>
         {steps.map((s, k) => <li key={s} aria-current={k === step ? 'step' : undefined} className={`flex-1 min-w-0 truncate border-t-2 pt-1.5 ${k <= step ? 'border-[var(--accent)] text-[var(--text)]' : 'border-[var(--border)] text-[var(--text-faint)]'}`}>{s}</li>)}
       </ol>
       {step === 0 && (
@@ -235,7 +235,7 @@ function ConnectWizard({ tt, onClose, onDone }: { tt: TeamTx; onClose: () => voi
       {step === 3 && (
         <div className="flex flex-col gap-3">
           <p className="text-[12.5px] text-[var(--text-dim)]">{kind === 'folder' ? tt('Run this on the machine that sees the folder. It only uploads new or changed files.') : kind === 'ci' ? tt('Add this step to your pipeline and save the key as a secret.') : tt('Post each file; the answer has the report link, and the webhook follows.')}</p>
-          <pre className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[11.5px] leading-[1.55] overflow-x-auto whitespace-pre"><code>{snippet(kind, profile)}</code></pre>
+          <pre className="rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[12px] leading-[1.55] overflow-x-auto whitespace-pre"><code>{snippet(kind, profile)}</code></pre>
           <CopyField label={tt('Key for this source')} value="ws_live_9Hc2…preview" secret />
           <p className="text-[12px] text-[var(--text-faint)]">{tt('Preview: the key is not real and nothing is checked until the Project plan opens.')}</p>
         </div>
@@ -261,7 +261,7 @@ function WebhookDialog({ tt, hook, onClose, onSave }: { tt: TeamTx; hook: Webhoo
           <legend className="text-[12px] text-[var(--text-dim)] mb-1">{tt('Events')}</legend>
           {EVENTS.map((ev) => (
             <label key={ev} className="flex items-center gap-2 text-[12.5px] font-mono">
-              <input type="checkbox" checked={events.includes(ev)} onChange={(e) => setEvents((all) => (e.target.checked ? [...all, ev] : all.filter((x) => x !== ev)))} />{ev}
+              <input type="checkbox" className="w-4 h-4 shrink-0 accent-[var(--accent)]" checked={events.includes(ev)} onChange={(e) => setEvents((all) => (e.target.checked ? [...all, ev] : all.filter((x) => x !== ev)))} />{ev}
             </label>
           ))}
         </fieldset>
@@ -309,14 +309,14 @@ function GateView({ tt }: { tt: TeamTx }) {
         <p className="mt-1 text-[12px] text-[var(--text-faint)]">{tt('With {{min}}, {{n}} of the last {{t}} versions would have been stopped.', { min, n: wouldStop, t: GATE_HISTORY.length })}</p>
         <div className="mt-4">
           <p className="text-[12px] text-[var(--text-dim)] mb-1.5">{tt('Rules that must pass whatever the score')}</p>
-          <div className="flex flex-wrap gap-1.5">{GATE.mustPass.map((r) => <span key={r} className="px-2 py-0.5 rounded-full border border-[var(--border)] text-[11.5px] font-mono">{r}</span>)}</div>
+          <div className="flex flex-wrap gap-1.5">{GATE.mustPass.map((r) => <span key={r} className="px-2 py-0.5 rounded-full border border-[var(--border)] text-[12px] font-mono">{r}</span>)}</div>
         </div>
         <div className="mt-4 flex items-center justify-between gap-3"><span className="text-[13px]">{tt('A reviewer approves before publishing')}</span><Toggle checked={reviewer} onChange={setReviewer} label={tt('A reviewer approves before publishing')} /></div>
       </Panel>
       <div>
         <SectionLabel>{tt('Gate history')}</SectionLabel>
         <DataList rows={GATE_HISTORY} rowKey={(e) => e.at + e.file} primaryHeader={tt('File')}
-          primary={(e) => <><p className="font-medium [overflow-wrap:anywhere]">{e.file}</p><p className="text-[11.5px] text-[var(--text-faint)]">{e.at}</p></>}
+          primary={(e) => <><p className="font-medium [overflow-wrap:anywhere]">{e.file}</p><p className="text-[12px] text-[var(--text-faint)]">{e.at}</p></>}
           columns={[
             { key: 'out', header: tt('Result'), cell: (e) => <span className="inline-flex items-center gap-1.5 text-[12px] whitespace-nowrap"><Dot color={OUT[e.outcome][1]} />{OUT[e.outcome][0]}</span> },
             { key: 'score', header: tt('Score'), cell: (e) => <span className="text-[12.5px] tabular-nums font-medium" style={{ color: scoreColor(e.score) }}>{e.score}</span> },

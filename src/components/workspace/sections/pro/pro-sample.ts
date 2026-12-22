@@ -2,6 +2,7 @@
 // A freelance BIM coordinator (Marta Vidal, four clients, ~12 deliveries a
 // month). Sample only: the Pro screens are dark (docs-planning/25b «Iteración
 // UI Pro»), nothing here reaches a server.
+import { PRICES } from '../../../../lib/pricing/plans'
 
 export const PRO_PROFILES = ['ISO 19650 basics', 'IDS CatSalut', 'EIR Ajuntament de Sabadell 2026'] as const
 
@@ -129,7 +130,7 @@ export interface MonthActivity { deliveries: number; batchFiles: number; linkVie
 export const SAMPLE_MONTH: MonthActivity = { deliveries: 11, batchFiles: 36, linkViews: 42, certificates: 3, diffs: 7 }
 /** Minutes each action saves against doing it by hand (estimates, shown with the formula). */
 export const MINUTES_SAVED = { batchFiles: 6, diffs: 45, certificates: 20, linkViews: 3 } as const
-export const PRO_PRICE_EUR = 39
+export const PRO_PRICE_EUR = PRICES.pro.monthly
 export const HOURLY_RATE_EUR = 45
 
 export const SAMPLE_CERT_DOC = { id: 'CERT-9A41', file: 'HCA_ARQ_v4.ifc', score: 84, profile: 'EIR Ajuntament de Sabadell 2026', date: '2026-11-11', hash: '7c1e04d9…b902', client: 'Servei Català de la Salut' }

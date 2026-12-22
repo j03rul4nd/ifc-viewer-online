@@ -101,6 +101,9 @@
     "collapsePanel": "Panel reduzieren",
     "shareReport": "Teilen",
     "shareReportTitle": "Teilbaren Berichtslink kopieren",
+    "copyForAi": "Für KI kopieren",
+    "copyForAiTitle": "Bericht als Text für Claude oder ChatGPT kopieren",
+    "copied": "Kopiert",
     "reportLinkCopied": "Link kopiert – einfügen, um Ihren Health Score zu teilen",
     "reportLinkError": "Link konnte nicht kopiert werden – bitte erneut versuchen"
   },
@@ -648,7 +651,13 @@
       "project-georef-mismatch": "Die Georeferenzierung weicht vom Referenzmodell {{reference}} ab. Exportieren Sie mit denselben gemeinsamen Koordinaten und derselben Kartenkonvertierung wie die Referenz.",
       "project-storey-offset": "Die Geschosshöhen weichen vom Referenzmodell {{reference}} ab. Richten Sie die Ebenen vor dem Export an der Referenz aus.",
       "project-origin-shift": "Dieses Modell liegt weit vom Referenzmodell {{reference}} entfernt. Prüfen Sie die Einheiten und verwenden Sie den gemeinsamen Ursprung der Referenz.",
-      "project-discipline-misplaced": "Die Disziplin dieses Modells passt nicht zu einigen seiner Elemente ({{classes}}), z. B. Kanäle in einem Tragwerksmodell. Vermutlich wurde es mit falschem Umfang oder Filter exportiert, oder diese Elemente gehören in das Modell einer anderen Disziplin. Prüfen Sie den Exportfilter oder verschieben Sie sie in das richtige Modell."
+      "project-discipline-misplaced": "Die Disziplin dieses Modells passt nicht zu einigen seiner Elemente ({{classes}}), z. B. Kanäle in einem Tragwerksmodell. Vermutlich wurde es mit falschem Umfang oder Filter exportiert, oder diese Elemente gehören in das Modell einer anderen Disziplin. Prüfen Sie den Exportfilter oder verschieben Sie sie in das richtige Modell.",
+      "revit-export-defaults": "Die Datei wurde offenbar mit Standardeinstellungen exportiert: Elemente ohne Zuordnung zu einer IFC-Klasse wurden zu Proxys, und die Basismengen waren ausgeschaltet. Richten Sie die IFC-Klassenzuordnung ein, aktivieren Sie „Basismengen exportieren“ und exportieren Sie erneut.",
+      "revit-shared-coordinates": "Der Vermessungsversatz wurde offenbar doppelt angewendet (in der Platzierung von IfcSite und in der IfcMapConversion). Exportieren Sie mit nur einer Koordinatenbasis, zum Beispiel „Gemeinsam genutzte Koordinaten“ mit einem aktuellen Exporter.",
+      "tekla-no-storeys": "Alle Teile liegen in einer einzigen Ebene. Ordnen Sie das Modell in den Exporteinstellungen den Gebäudegeschossen zu, damit jedes Teil in seinem Geschoss landet.",
+      "script-converter": "Die Datei wurde offenbar von einem Skript oder Konverter geschrieben: Der Dateikopf ist leer, OwnerHistory fehlt oder die Textkodierung ist fehlerhaft. Korrigieren Sie das Exportskript oder die Konvertereinstellungen.",
+      "guid-copy-cluster": "Mehrere Elemente haben dieselbe GlobalId, typisch für kopierte Elemente oder Gruppen. Erzeugen Sie die doppelten IDs neu.",
+      "mapconversion-scale": "Der Maßstab der IfcMapConversion passt nicht zur Längeneinheit des Projekts, daher liegt das Modell um den Faktor 1000 daneben. Stellen Sie den Maßstab passend zur Einheit ein (0,001 für Millimeter)."
     },
     "why": {
       "structure": {
@@ -661,6 +670,90 @@
       "mep": {
         "RULE_MISSING_TYPE": "TGA-Praxis: Segmente und Endgeräte werden an ihrem Typ dimensioniert und spezifiziert (z. B. IfcDuctSegmentType); ohne ihn bleiben Anlagenlisten leer."
       }
+    },
+    "title": "Wahrscheinliche Ursache",
+    "tool": "Exportiert aus {{tool}}",
+    "toolVersion": "Exportiert aus {{tool}} {{version}}",
+    "evidence": "Grundlage: {{rules}}",
+    "tools": {
+      "other": "einem anderen Werkzeug",
+      "unknown": "einem unbekannten Werkzeug"
     }
+  },
+  "message": {
+    "noName": "Das Element hat keinen Name",
+    "noLongName": "{{cls}} hat keinen LongName",
+    "duplicateName": "Name „{{name}}“ kommt auf derselben Ebene mehrfach vor",
+    "namePattern": "Name „{{name}}“ entspricht nicht dem Muster {{pattern}}",
+    "noType": "Dem Element ist kein IfcTypeObject zugeordnet",
+    "duplicateGuid": "Doppelte GlobalId „{{guid}}“ (zuerst bei #{{id}})",
+    "badGuid": "GlobalId „{{guid}}“ ist keine gültige IFC-GUID: Sie muss genau 22 Zeichen aus [0-9A-Za-z_$] haben.",
+    "missingPset": "Erforderliches Property Set „{{pset}}“ fehlt",
+    "emptyPropertyMany": "Property „{{prop}}“ in „{{pset}}“ ist leer oder null ({{n}} Elemente).",
+    "emptyProperty": "Property „{{prop}}“ in „{{pset}}“ ist leer oder null.",
+    "noMaterial": "{{cls}} hat kein zugeordnetes Material (IfcRelAssociatesMaterial).",
+    "directInBuilding": "Das Element liegt direkt in IfcBuilding: Es gehört in ein IfcBuildingStorey.",
+    "mepClash": "{{a}} „{{aName}}“ (TGA) kollidiert mit {{b}} „{{bName}}“ (Tragwerk).",
+    "clash": "{{a}} „{{aName}}“ kollidiert mit {{b}} „{{bName}}“",
+    "emptyStorey": "IfcBuildingStorey enthält weder Elemente noch Räume.",
+    "headerDescription": "FILE_DESCRIPTION im STEP-Header der IFC ist leer: Ergänzen Sie eine Lieferbeschreibung für die Nachvollziehbarkeit.",
+    "headerAuthor": "FILE_NAME im STEP-Header der IFC nennt keinen Autor.",
+    "headerResponsible": "Der IFC-Header nennt weder Autor noch Organisation: ISO 19650 verlangt eine nachvollziehbare Verantwortung für Informationen.",
+    "projectLongName": "IfcProject hat keinen LongName (offizieller Projektname), der für formelle Lieferungen nötig ist.",
+    "storeyElevation": "IfcBuildingStorey hat keine Elevation, die für Grundrisse und Energieanalysen nötig ist.",
+    "noClassification": "{{cls}} hat keine Klassifikationsreferenz.",
+    "noSystem": "{{cls}} ist keinem IfcSystem zugeordnet.",
+    "proxy": "Proxy-Element ohne passenden IFC-Typ ({{pct}} % der Modellelemente sind Proxys). Exportieren Sie erneut aus der Ursprungssoftware oder wandeln Sie Familien in typisierte IFC-Elemente um.",
+    "oldSchema": "Die Datei nutzt das Schema {{schema}}. Ein Wechsel zu IFC4 oder IFC4X3 bietet den vollen Funktionsumfang.",
+    "orphanOpening": "IfcOpeningElement ist über IfcRelVoidsElement mit keinem Wirtselement verbunden: Verwaiste Öffnungen führen zu Geometriefehlern in Viewern und Exportern.",
+    "spaceArea": "IfcSpace hat keine Menge NetFloorArea, die für Energieanalysen, Raumbücher und Mengenermittlung nötig ist.",
+    "noPort": "{{cls}} hat keine IfcDistributionPort-Verbindung: Isolierte Segmente fehlen in Strömungs- und Energieberechnungen.",
+    "sameElevation": "IfcBuildingStorey hat dieselbe Höhe {{elev}} m wie ein anderes Geschoss im Gebäude: Doppelte Höhen weisen auf eine falsch eingerichtete Ebene hin."
+  },
+  "shared": {
+    "badge": "Geteilter Bericht",
+    "excellent": "Ausgezeichnet",
+    "good": "Gut",
+    "fair": "Mittel",
+    "poor": "Schwach",
+    "critical": "Kritisch",
+    "shown": "Probleme · {{count}} angezeigt",
+    "topOf": "(die ersten {{shown}} von {{total}})",
+    "error": "Fehler",
+    "warning": "Warnung",
+    "info": "Info",
+    "howToFix": "So beheben",
+    "fullGuide": "Vollständige Anleitung →",
+    "moreInGroup": "+{{n}} weitere in dieser Gruppe",
+    "passed": "Dieses Modell erfüllt alle Prüfregeln.",
+    "ctaTitle": "Prüfen Sie Ihr eigenes IFC-Modell",
+    "ctaText": "Kostenlos · Kein Upload · Kein Konto · {{rules}} Prüfregeln · In jedem Browser",
+    "ctaButton": "IFC-Viewer öffnen",
+    "privacyNote": "Die IFC-Datei hat den Browser des Absenders nie verlassen. Geteilt wurde nur dieser Bericht.",
+    "privacyPolicy": "Datenschutz"
+  },
+  "screen": {
+    "avg": "Ø {{n}}",
+    "avgTitle": "Der Durchschnitt liegt bei {{avg}}/100 über {{n}} geprüfte Modelle (Median {{p50}}, beste 10 % ab {{p90}}).",
+    "badge": "Badge",
+    "badgeTitle": "Health-Score-Badge (Markdown) für Ihre Lieferunterlagen kopieren",
+    "badgeCopied": "Badge kopiert. Fügen Sie es in Ihre Lieferunterlagen ein.",
+    "aiCopied": "Bericht kopiert. Fügen Sie ihn in Claude oder ChatGPT ein.",
+    "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen. Bitte erneut versuchen.",
+    "exportFailed": "{{format}}-Export fehlgeschlagen: {{msg}}",
+    "exportsFailed": "{{failed}} von {{total}} {{format}}-Exporten fehlgeschlagen. Details beim jeweiligen Modell."
+  },
+  "bcfList": {
+    "due": "Fällig {{date}}",
+    "auto": "auto",
+    "goTo": "Zum Blickpunkt",
+    "deleteTopic": "Thema löschen",
+    "deleteAsk": "Löschen?",
+    "yes": "Ja",
+    "titlePlaceholder": "Titel des Themas…",
+    "removeView": "Blickpunkt entfernen",
+    "all": "Alle",
+    "search": "Themen suchen…",
+    "noMatch": "Kein Thema passt zum Filter"
   }
 }

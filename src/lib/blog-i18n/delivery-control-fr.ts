@@ -154,8 +154,8 @@ const T: DeliveryControlText = {
       { title: "Lire les spécifications en échec", body: "Si l’une échoue sur toutes les maquettes, réécrivez-la avant que quiconque la voie." },
     ],
     shotIds: {
-      alt: "Résultats du contrôle de livraison avec l’IDS d’exemple : spécifications en échec listées par maquette avec le nombre d’éléments",
-      caption: "L’IDS d’exemple exécuté sur les maquettes de démonstration. Une spécification qui échoue partout est un problème de rédaction, pas de modélisation.",
+      alt: 'Contrôle de livraison avec l’IDS d’exemple : quatre maquettes, le nombre de spécifications respectées sur cinq et le résultat',
+      caption: 'L’IDS d’exemple exécuté sur les maquettes de démonstration. Seules comptent comme respectées les spécifications qui ont trouvé quelque chose à vérifier : une maquette sans dalles ne respecte pas celle des dalles, mais ne l’enfreint pas non plus.',
     },
     try2: "Quand il passe sur vos propres maquettes, envoyez-le avec le lien du contrôle des livraisons. Les sous-traitants exécutent exactement le même contrôle avant de livrer : la première fois que vous voyez leur maquette, l’IDS est déjà satisfait ou les écarts sont déjà connus.",
     growH: "Faire évoluer l’IDS au fil du projet",

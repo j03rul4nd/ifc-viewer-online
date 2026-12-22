@@ -177,6 +177,12 @@
       "frameGroup": "グループにフィット",
       "emptyGroup": "空のグループ：モデルや点群をここにドラッグ",
       "looseClouds": "未割り当ての点群",
+      "splats": "ガウシアンスプラット",
+      "splatCount": "{{formatted}} スプラット",
+      "removeSplat": "スプラットを削除",
+      "realityCaptures": "リアリティキャプチャ",
+      "realityCount": "{{formatted}} 枚の写真",
+      "removeReality": "キャプチャを削除",
       "dropToCreate": "ドロップしてグループを作成",
       "newGroup": "新しいグループ",
       "defaultName": "グループ {{n}}",
@@ -193,7 +199,8 @@
         "single": "単一ファイル"
       },
       "editScan": "点群パネルで編集",
-      "topics": "トピック: {{names}}"
+      "topics": "トピック: {{names}}",
+      "openLayer": "操作を開く"
     },
     "scope": {
       "label": "範囲",
@@ -305,7 +312,8 @@
         "schema": "スキーマ",
         "version": "版"
       },
-      "supersededNote_other": "同じファイルの古いリビジョン {{count}} 件"
+      "supersededNote_other": "同じファイルの古いリビジョン {{count}} 件",
+      "supersededNote_one": "同じファイルの古いリビジョン 1 件"
     },
     "documents": {
       "title": "文書 · {{count}}",
@@ -388,7 +396,7 @@
     "copyGlobalId": "GlobalId をコピー",
     "more": "その他の操作"
   },
-  "wheelHintEngage": "ビューをクリックしてからホイールでズーム・または {{key}} + ホイール",
+  "wheelHintEngage": "ビューをクリックしてからホイールで移動・または {{key}} + ホイール",
   "explorer": {
     "cardLabel": "選択の詳細",
     "navLabel": "シーン内を移動",
@@ -404,7 +412,7 @@
     "helpClick": "クリックするとデータを表示します。",
     "helpDrag": "ドラッグで回転します。",
     "helpPan": "右ボタンまたは 2 本指でドラッグすると平行移動します。",
-    "helpWheel": "ホイールまたはピンチで指した場所にズームします（先にビューをクリック）。",
+    "helpWheel": "ホイールまたはピンチで、指した方向へどこまでも進みます。壁も通り抜けます。Shift + ホイールで横に移動します（先にビューをクリック）。",
     "helpDouble": "地点をダブルクリックすると、その周りを回転します。",
     "explore": "探索",
     "liveCount_one": "ライブ {{count}}",

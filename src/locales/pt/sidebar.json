@@ -157,7 +157,146 @@
       "bcnId": "Ref. Ajuntament",
       "contextNoteBcn": "Envolvente do inventário de árvores da Câmara de Barcelona — contexto, não faz parte do seu modelo. Nada disto é validado nem exportado.",
       "seededId": "ID",
-      "contextNoteSeeded": "Gerado pelo visualizador para completar a cena — não são dados nem fazem parte do seu modelo. Nada disto é validado nem exportado."
+      "contextNoteSeeded": "Gerado pelo visualizador para completar a cena — não são dados nem fazem parte do seu modelo. Nada disto é validado nem exportado.",
+      "source": {
+        "title": "Fonte",
+        "dataset": "Conjunto de dados",
+        "date": "Data",
+        "retrieved": "obtido em {{date}}",
+        "resolution": "Resolução",
+        "method": "Método",
+        "heightClass": "Altura",
+        "transforms": "Transformações",
+        "licence": "Licença",
+        "class": {
+          "observed": "Observado",
+          "reconstructed": "Reconstruído",
+          "attribute-derived": "Derivado de atributo",
+          "interpolated": "Interpolado",
+          "visual-only": "Apenas visual"
+        },
+        "attr": {
+          "geometry": "Geometria de",
+          "height": "Altura de",
+          "levels": "Pisos de",
+          "use": "Uso de",
+          "date": "Data de",
+          "species": "Espécie de"
+        },
+        "xf": {
+          "Clipped": "recortado",
+          "Simplified": "simplificado",
+          "Deduped": "sem duplicados",
+          "Snapped": "ajustado",
+          "Draped": "sobre o terreno",
+          "Suppressed": "suprimido",
+          "HeightFromPrior": "altura pelo valor típico do bairro"
+        }
+      }
+    }
+  },
+  "ui": {
+    "copy": "Copiar {{what}}",
+    "unsaved": "Alteração por guardar",
+    "edit": "Editar",
+    "autoFix": "CORREÇÃO AUTOMÁTICA",
+    "rule": "Regra:",
+    "path": "Caminho:",
+    "edits": "{{count}} alteração",
+    "edits_other": "{{count}} alterações",
+    "errors": "{{count}} erros",
+    "warnings": "{{count}} avisos",
+    "exportTitle": "Exportar os dados do elemento",
+    "export": "Exportar",
+    "exportAs": "Exportar {{format}}",
+    "goTo": "Ir para {{name}}",
+    "unsavedEdits": "{{count}} alteração por guardar",
+    "unsavedEdits_other": "{{count}} alterações por guardar",
+    "discard": "Descartar",
+    "discardTitle": "Descartar as alterações por guardar deste elemento",
+    "clear": "Limpar",
+    "isolateType": "Isolar em 3D: ver só este tipo",
+    "frame3d": "Enquadrar na vista 3D",
+    "typeIssues": "{{count}} problema de validação",
+    "typeIssues_other": "{{count}} problemas de validação"
+  },
+  "layer": {
+    "actions": {
+      "clip": "Criar um clipe",
+      "frame": "Enquadrar",
+      "hideOthers": "Ocultar os outros",
+      "isolate": "Isolar",
+      "remove": "Remover",
+      "removeConfirm": "Clique de novo para remover",
+      "showAll": "Mostrar tudo de novo",
+      "title": "Ações"
+    },
+    "advanced": {
+      "hint": "Correções finas. Raramente necessárias.",
+      "pcPanel": "Abrir o painel completo de nuvens de pontos",
+      "title": "Avançado"
+    },
+    "appearance": "Aparência",
+    "credit": "Fonte: {{source}}",
+    "crop": {
+      "bottom": "Base",
+      "floaters": "Remover flutuantes",
+      "height": "Intervalo de altura",
+      "heightHint": "Partilhado por todos os levantamentos da cena.",
+      "radius": "Recortar com um raio",
+      "radiusSize": "Raio",
+      "title": "Recorte",
+      "top": "Topo",
+      "unavailable": "Esta camada não pode ser recortada aqui."
+    },
+    "gone": "Esta camada já não está na cena.",
+    "openFromPoint": "Controlos da camada",
+    "place": {
+      "alignMap": "Alinhar com o mapa",
+      "beside": "Colocar ao lado do modelo",
+      "besideHint": "Pô-la ao lado do modelo, chão com chão, sem sobreposição.",
+      "exact": "valor exato",
+      "fit": "Ajustar ao modelo",
+      "fitHint": "Assentá-la no modelo: centrada, chão com chão.",
+      "handle": "Manípulo na vista 3D",
+      "handleMove": "Mover",
+      "handleOff": "Desligado",
+      "handleTurn": "Rodar",
+      "hint": "Escreva um valor ou arraste.",
+      "needModel": "Abra um modelo IFC para usar isto.",
+      "reset": "Repor colocação",
+      "title": "Colocação"
+    },
+    "type": {
+      "scan": "Nuvem de pontos"
+    },
+    "update": {
+      "failed": "Não foi possível substituir o ficheiro. A camada não mudou.",
+      "officialLidar": "Atualizar com LiDAR oficial",
+      "reload": "Recarregar",
+      "reloadHint": "Ler de novo o mesmo ficheiro.",
+      "reloadPick": "Escolha o ficheiro para o ler de novo.",
+      "replace": "Substituir ficheiro",
+      "replaceHint": "Mantém a colocação e o aspeto.",
+      "working": "A processar…",
+      "title": "Atualizar"
+    },
+    "visible": "Visível",
+    "count": {
+      "points": "{{n}} pontos",
+      "splats": "{{n}} splats",
+      "cameras": "{{n}} câmaras"
+    },
+    "terrain": {
+      "lifted": "Ajustada ao terreno (+{{m}} m)",
+      "undo": "Desfazer",
+      "seated": "Assente no chão ({{m}} m)"
+    },
+    "model": {
+      "title": "Modelo do levantamento",
+      "show": "Mostrar modelo",
+      "seeThrough": "Semitransparente",
+      "fit": "Ajuste ao levantamento: {{fit}} RMS"
     }
   }
 }

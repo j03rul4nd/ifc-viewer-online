@@ -606,6 +606,12 @@ export interface GeoSystemAPI {
   /** Subscribe to the tile-failure degraded signal (null to clear). */
   setDegradedCallback(cb: ((degraded: boolean) => void) | null): void
   /**
+   * The map plane moved against the models without the placement changing: the
+   * ground height under a file's stated elevation is fetched, and lands seconds
+   * after the map is up. Whatever stands on the map must follow.
+   */
+  setAlignmentCallback(cb: (() => void) | null): void
+  /**
    * Report what the pointer is over among the SURROUNDING buildings. Null when
    * it is over nothing, or over something we know no name or use for — an
    * unmapped block must stay silent rather than announce itself as "Building".
@@ -1324,6 +1330,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     )
   }
 
+  let alignmentCallback: (() => void) | null = null
   let degradedCallback: ((degraded: boolean) => void) | null = null
   /**
    * Prefiltered sky driving image-based lighting while the map is on.
@@ -2129,6 +2136,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         hoverKey = null
       }
     },
+
+    setAlignmentCallback(cb) { alignmentCallback = cb },
 
     setDegradedCallback(cb) {
       degradedCallback = cb
@@ -4657,7 +4666,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     // floorY is the floor the map plane is measured from (origin or bbox
     // bottom, groundAnchorY), so a pairing reproduces the map plane exactly.
+    const moved = !lastAnchor || lastAnchor.placement.heightOffsetM !== p.heightOffsetM
+      || lastAnchor.scene.x !== anchorScene.x || lastAnchor.scene.z !== anchorScene.z
     lastAnchor = { placement: p, scene: anchorScene, floorY: groundAnchorY(modelMinY, originY) }
+    if (moved) alignmentCallback?.()
     placeSatellites(p, anchorScene, t.position.y, anchor?.modelId ?? null, satellites)
     // The hole planes live in WORLD space — refresh them when the root moves.
     if (terrain && engine) engine.setHole(computeHolePlanes())

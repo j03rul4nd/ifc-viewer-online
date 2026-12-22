@@ -29,6 +29,7 @@
   "splat": {
     "hint": "Tem um splat gaussiano (.spz, .ply) de uma pista? Largue-o no visualizador com o seu georef.json para o colocar aqui.",
     "tooManySplats": "\"{{file}}\" não foi aberto: tem {{count}} splats e este dispositivo está limitado a {{max}}.",
+    "decimated": "\"{{file}}\" foi simplificado para este dispositivo: são mostrados {{max}} dos seus {{count}} splats. Abra-o num computador para o ver completo.",
     "georef": "\"{{file}}\" não foi aberto: o seu georef.json não é válido ({{detail}}).",
     "noViewer": "\"{{file}}\" não foi aberto: a vista 3D ainda não está pronta. Tente de novo dentro de momentos.",
     "failed": "\"{{file}}\" não pôde ser aberto como splat gaussiano: {{detail}}"
@@ -146,7 +147,7 @@
       "temp": "Temp. topo / base",
       "wind": "Vento",
       "fresh": "Fresca 24 h",
-      "bpa": "Avalanche",
+      "bpa": "Avalanches",
       "updated": "Atualizado {{time}}"
     },
     "quality": {

@@ -2,12 +2,15 @@
   "model": {
     "loaded": "\"{{fileName}}\" を読み込みました — {{count}} 要素",
     "loadedFromCache": "\"{{fileName}}\" を読み込みました — {{count}} 要素（キャッシュから ⚡）",
+    "tryAnyway": "このまま試す",
+    "notAutoValidated": "大きなファイルのため、このデバイスのメモリを節約するために自動検証は行いませんでした。必要なときに「検証」を押してください。",
     "loadFailed": "読み込みに失敗しました: {{message}}",
     "demoUnavailable": "デモファイルを読み込めませんでした。独自の IFC ファイルを開いてください。",
     "removeFailed": "モデルを削除できませんでした: {{message}}",
     "urlLoadFailed": "リンクされたモデルを読み込めませんでした: {{message}}",
     "mapFailed": "マップモードを開けませんでした: {{message}}",
     "scanLoadFailed": "リンクのスキャンを読み込めませんでした: {{message}}",
+    "scanLoaded": "「{{fileName}}」を読み込みました — {{count}} 点",
     "loadFailedNamed": "\"{{fileName}}\" を読み込めませんでした — {{reason}}",
     "serverProcessingAction": "重いモデルのストリーミング読み込み (先行アクセス)",
     "serverProcessingOffer": "このファイルはこのデバイスには重すぎるかもしれません。当社サーバーからのストリーミング読み込みは役に立ちますか？",
@@ -18,7 +21,9 @@
     "dropBcfHint": ".bcf ファイルを読み込むには BCF パネルを開いてください",
     "dropWeatherNoModel": "先にモデルを開いてから、.epw 気象ファイルをその上にドロップしてください",
     "mapDeclined": "リンクは地図の表示を求めていましたが、許可するまでオフのままです（マップパネル）。",
-    "heavyOnDevice": "「{{fileName}}」は {{mb}} MB で、この端末には大きすぎます。ここで変換するとタブが閉じる場合があります。パソコンなら安全に読み込めます。"
+    "heavyOnDevice": "「{{fileName}}」は {{mb}} MB で、この端末には大きすぎます。ここで変換するとタブが閉じる場合があります。パソコンなら安全に読み込めます。",
+    "batchLoaded_one": "{{name}} — {{count}} 個のモデルを読み込みました",
+    "dropUnsupported_one": "{{count}} 個のファイルは対応していない形式です"
   },
   "validation": {
     "complete": "検証完了 — {{count}} 件の問題が見つかりました",
@@ -52,6 +57,7 @@
   },
   "viewer": {
     "gpuLost": "3D ビューがグラフィックメモリを失いました。再読み込みして復元してください。",
+    "lightMode": "モデルを開く途中でページが終了したため、軽量モードで動作しています。パソコンではより詳細に表示できます。",
     "reload": "再読み込み"
   },
   "requirements": {

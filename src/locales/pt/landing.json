@@ -194,7 +194,7 @@
     ]
   },
   "openSource": {
-    "label": "OPEN SOURCE",
+    "label": "CÓDIGO ABERTO",
     "title": "Construído em público, gratuito para sempre",
     "body": "O código-fonte está no GitHub. Construído com @thatopen/components, three.js, web-ifc e React."
   },
@@ -360,7 +360,8 @@
       "scene-tokyo-tochomae": "Saída de metro em Tóquio",
       "scene-tokyo-waseda": "Paragem de elétrico em Tóquio",
       "cloud-cras-feup-labs": "Digitalização real de laboratórios",
-      "cloud-poblenou-site-scan": "Digitalização alinhada ao modelo"
+      "cloud-poblenou-site-scan": "Digitalização alinhada ao modelo",
+      "scene-aachen-campus": "Zona GIS em Aachen"
     },
     "hints": {
       "duplex-architecture": "O mais simples para começar: uma casa pequena que abre de imediato.",
@@ -372,8 +373,8 @@
     "seeAll_other": "Ver todas ({{count}})"
   },
   "footer": {
-    "poweredBy": "Powered by IFC.js",
-    "openSource": "Open source",
+    "poweredBy": "Com tecnologia IFC.js",
+    "openSource": "Código aberto",
     "copyright": "IFC Viewer Online © 2026",
     "builtWith": "Construído com @thatopen/components · three.js · web-ifc",
     "fixGuide": "Corrigir erros IFC",

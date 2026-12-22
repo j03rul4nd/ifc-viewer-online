@@ -24,25 +24,25 @@ export function ProReserveBlock({ surface }: { surface: ProReserveSurface }) {
 
   if (phase === 'done') {
     return (
-      <p role="status" className="text-[12px] leading-snug" style={{ color: 'var(--success)' }}>
+      <p role="status" className="text-[13px] leading-snug" style={{ color: 'var(--success)' }}>
         ✓ {t('reserve.done')}
       </p>
     )
   }
   return (
     <div className="flex flex-col gap-1.5" data-testid="pro-reserve">
-      <p className="text-[12px] font-medium text-[var(--text)]">{t('reserve.title')}</p>
-      <p className="text-[11px] leading-snug text-[var(--text-muted)]">{t('reserve.body', { price: formatEur(PRICES.pro.monthly, i18n.language || 'en') })}</p>
+      <p className="text-[13px] font-medium text-[var(--text)]">{t('reserve.title')}</p>
+      <p className="text-[13px] leading-snug text-[var(--text-muted)]">{t('reserve.body', { price: formatEur(PRICES.pro.monthly, i18n.language || 'en') })}</p>
       <button
         onClick={() => void onReserve()}
         disabled={phase === 'sending'}
-        className="self-start h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors disabled:opacity-50"
+        className="self-start h-8 px-3 rounded-lg text-[13px] font-semibold transition-colors disabled:opacity-50"
         style={{ background: 'var(--accent)', color: 'var(--accent-contrast)' }}
       >
         {phase === 'sending' ? t('reserve.sending') : t('reserve.cta')}
       </button>
       {phase === 'failed' && (
-        <p role="alert" className="text-[11px] leading-snug" style={{ color: 'var(--warning)' }}>{t('reserve.failed')}</p>
+        <p role="alert" className="text-[13px] leading-snug" style={{ color: 'var(--warning)' }}>{t('reserve.failed')}</p>
       )}
     </div>
   )
@@ -68,22 +68,22 @@ export function WelcomeCard({ showReserve, onCall, onDismiss }: {
   return (
     <section
       aria-labelledby="welcome-new-h"
-      className="rounded-xl border p-3 flex flex-col gap-2"
+      className="rounded-xl border p-5 flex flex-col gap-3"
       style={{ borderColor: 'color-mix(in srgb, var(--accent) 40%, transparent)', background: 'color-mix(in srgb, var(--accent) 6%, transparent)' }}
     >
       <div className="flex items-start justify-between gap-2">
-        <h2 id="welcome-new-h" className="text-[13px] font-semibold text-[var(--text)]">{t('welcomeNew.title')}</h2>
-        <button onClick={onDismiss} className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]">{t('welcomeNew.dismiss')}</button>
+        <h2 id="welcome-new-h" className="text-[16px] font-semibold tracking-[-0.01em] text-[var(--text)]">{t('welcomeNew.title')}</h2>
+        <button onClick={onDismiss} className="text-[13px] text-[var(--text-muted)] hover:text-[var(--text)]">{t('welcomeNew.dismiss')}</button>
       </div>
-      <p className="text-[11px] text-[var(--text-muted)]">{t('welcomeNew.freeTitle')}</p>
-      <ul className="text-[11px] text-[var(--text-muted)] leading-relaxed list-disc pl-4">
+      <p className="text-[13px] text-[var(--text-muted)]">{t('welcomeNew.freeTitle')}</p>
+      <ul className="text-[13px] text-[var(--text-muted)] leading-relaxed list-disc pl-4 sm:columns-2 sm:gap-8 max-w-[620px]">
         <li>{t('dash.plan.free1')}</li>
         <li>{t('dash.plan.free2')}</li>
         <li>{t('dash.plan.free3')}</li>
         <li>{t('dash.plan.free4')}</li>
       </ul>
       {showReserve && <ProReserveBlock surface="welcome" />}
-      <button onClick={onCall} className="self-start text-[11px] underline text-[var(--text)]">{t('welcomeNew.call')}</button>
+      <button onClick={onCall} className="self-start text-[13px] underline text-[var(--text)]">{t('welcomeNew.call')}</button>
     </section>
   )
 }

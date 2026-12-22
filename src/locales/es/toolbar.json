@@ -238,7 +238,7 @@
       },
       "layers": {
         "title": "Capas de datos",
-        "desc": "Puntos, rutas y zonas desde archivos GeoJSON o CSV, URL, servicios WFS o fuentes públicas en vivo."
+        "desc": "Puntos, rutas y zonas desde archivos GeoJSON, GeoPackage, Shapefile, KML o CSV, URL, servicios WFS o fuentes públicas en vivo."
       },
       "devices": {
         "title": "Dispositivos en vivo",
@@ -275,6 +275,7 @@
     "skipped": "{{count}} archivo omitido",
     "skipped_other": "{{count}} archivos omitidos",
     "show": "Mostrar",
+    "splatOpened": "Splat abierto: aparece en el panel Escena.",
     "sceneReplace": "Abrir «{{name}}» sustituye la escena actual.",
     "openScene": "Abrir escena",
     "sceneAlone": "Un archivo de escena se abre solo. Añade los demás archivos cuando haya cargado.",
@@ -288,7 +289,10 @@
     "idsWillCheckMore": "{{file}} comprobará los modelos en cuanto carguen · {{count}} IDS más en la biblioteca",
     "idsChecked": "{{file}}: modelos comprobados — resultados en el panel IDS",
     "documentsKept": "{{count}} documento del proyecto guardado con la escena",
-    "documentsKept_other": "{{count}} documentos del proyecto guardados con la escena"
+    "documentsKept_other": "{{count}} documentos del proyecto guardados con la escena",
+    "photosKept": "{{count}} foto no tiene posición GPS: se guarda con los documentos de la escena. Ábrela en Escena › Documentos.",
+    "photosKept_other": "{{count}} fotos no tienen posición GPS: se guardan con los documentos de la escena. Ábrelas en Escena › Documentos.",
+    "scanModelFailed": "No se pudo abrir el modelo {{file}}: ábrelo junto con su escaneo."
   },
   "theme": {
     "toggle": "Tema: {{mode}}",

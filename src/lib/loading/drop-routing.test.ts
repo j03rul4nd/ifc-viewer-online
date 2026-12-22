@@ -239,3 +239,14 @@ describe('import-free extension modules', () => {
     for (const ext of VIDEO_FILE_EXTENSIONS) expect(parts).toContain(ext)
   })
 })
+
+describe('Gaussian splat files', () => {
+  it('pickers accept splat formats alongside point clouds', async () => {
+    const { acceptFor } = await import('./add-data-catalogue')
+    const flags = { pointcloud: true, video: true, mesh: true, gis: true }
+    for (const ext of ['.spz', '.splat', '.ksplat', '.sog', '.ply']) {
+      expect(acceptFor('pointcloud', flags).split(',')).toContain(ext)
+      expect(acceptFor('any', flags).split(',')).toContain(ext)
+    }
+  })
+})

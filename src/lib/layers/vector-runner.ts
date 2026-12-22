@@ -35,6 +35,9 @@ import {
   tableTime, transientRetryMs, type FeedKind, type Freshness,
 } from './feeds'
 import { DEFAULT_STYLE, type VectorStyle } from './vector-mesh'
+import { cleanNames, localName } from '../twin/localize'
+import { toGeoJsonDoc } from './layer-files'
+import type { FileLayer } from './formats/types'
 import type { DataSource } from './connectors'
 import type { VectorLayerSystemAPI } from './vector-layer-system'
 import { singleSymbology, type Symbology } from './symbology'
@@ -137,7 +140,7 @@ export function attachVectorHost(h: VectorHost): () => void {
   // historyData lives in the same store, so time travel already reschedules.
   const offGeo = useGeoStore.subscribe((s, p) => {
     // A model's georeference landing (georefByModel) can move the anchor too.
-    if (s.placement !== p.placement || s.mapMode !== p.mapMode || s.terrainStatus !== p.terrainStatus ||
+    if (s.placement !== p.placement || s.mapAlignment !== p.mapAlignment || s.mapMode !== p.mapMode || s.terrainStatus !== p.terrainStatus ||
       s.terrainExaggeration !== p.terrainExaggeration || s.georefByModel !== p.georefByModel) schedule()
   })
   schedule()
@@ -208,7 +211,7 @@ async function sync(): Promise<void> {
   const anchor = currentAnchor()
   if (!anchor) return
   const geo = useGeoStore.getState()
-  const groundKey = `${geo.mapMode}|${geo.terrainStatus}|${geo.terrainExaggeration}`
+  const groundKey = `${geo.mapAlignment}|${geo.mapMode}|${geo.terrainStatus}|${geo.terrainExaggeration}`
   const ground = (x: number, z: number): number => h.mapGroundAt(x, z) ?? anchor.scene.y
 
   for (const layer0 of layers) {
@@ -552,6 +555,8 @@ interface PersistedLayer {
    */
   preset?: string
   name: string
+  /** The name in other languages, for hand-written scenes (as bindings have). */
+  names?: Record<string, string>
   source: DataSource
   style: VectorStyle
   heightMode: HeightMode
@@ -675,7 +680,7 @@ async function loadSaved(saved: PersistedLayer[]): Promise<{ restored: number; f
     if (!parsed || !parsed.ok) { problems.push({ name: p.name, errorKey: why }); failedRecords.push(saved[i]); continue }
     // A preset styled from what it contains (TMB lines, barris) gets its look now.
     if (p.preset && !p.layerStyle) p.layerStyle = (await presetStyleFromData(p.preset, parsed.value)) ?? undefined
-    const r = addParsed(p.name, p.source, parsed.value, p.attribution,
+    const r = addParsed(localName({ name: p.name, names: cleanNames(p.names) }, i18n.language), p.source, parsed.value, p.attribution,
       { text: p.text, fetchUrl: p.fetchUrl, feed: p.feed },
       { style: p.style, heightMode: p.heightMode, visible: p.visible, symbology: p.symbology, layerStyle: p.layerStyle, live: p.live, history: p.history, alerts: p.alerts })
     if (r.ok) ok++; else { problems.push({ name: p.name, errorKey: r.errorKey }); failedRecords.push(p) }
@@ -745,8 +750,8 @@ async function fetchSaved(p: PersistedLayer): Promise<{ text?: string; why: stri
     const r = await fetchFeed(p.feed)
     if (r.ok) text = r.text; else why = r.errorKey
   } else if (!text && p.fetchUrl) {
-    const r = await fetchText(p.fetchUrl)
-    const g = r.ok ? toGeoJsonText(r.text) : null
+    const r = await fetchRaw(p.fetchUrl)
+    const g = r.ok ? await bodyToGeoJsonText(p.fetchUrl, r) : null
     if (g && g.ok) text = g.text; else why = !r.ok ? r.errorKey : g && !g.ok ? g.errorKey : why
   }
   return { text, why }
@@ -872,6 +877,9 @@ function defaultStyle(data: VectorLayerData): VectorStyle {
  * (drone paths, sensor heights) means anyway.
  */
 function defaultHeightMode(data: VectorLayerData, anchor: SceneAnchor): HeightMode {
+  // 3D objects stand on the ground that is drawn: the map's terrain is off the
+  // national datum by metres, and a city hovering over it reads as a mistake.
+  if (data.solids) return 'relative'
   return data.heightSource === 'coordinates' && anchor.elevationM !== null ? 'absolute' : 'relative'
 }
 
@@ -891,7 +899,7 @@ function addParsed(
     symbology: saved?.symbology ?? singleSymbology(style.color, Math.max(2, style.pointRadiusM * 2)),
     // Layers saved before groups existed come back with their rules as groups.
     layerStyle: saved?.layerStyle
-      ?? (saved?.symbology ? fromSymbology(saved.symbology, defaultLayerStyle(style.color)) : defaultLayerStyle(style.color)),
+      ?? (saved?.symbology ? fromSymbology(saved.symbology, defaultLayerStyle(style.color)) : initialLayerStyle(data, style.color)),
     live: saved?.live,
     history: saved?.history,
     alerts: saved?.alerts,
@@ -902,6 +910,14 @@ function addParsed(
   useVectorLayerStore.getState().add(layer)
   return { ok: true, id }
 }
+
+/** Buildings with walls and roofs start opaque and stone-coloured, not as tinted glass. */
+function initialLayerStyle(data: VectorLayerData, color: string): LayerStyle {
+  if (!data.solids) return defaultLayerStyle(color)
+  const s = defaultLayerStyle(SOLID_COLOR)
+  return { ...s, fallback: { ...s.fallback, area: { ...s.fallback.area, fillOpacity: 1, outline: false } } }
+}
+const SOLID_COLOR = '#d8d0c4'
 
 function parseErrorKey(e: Error): string {
   return `error.${e.message}`
@@ -918,9 +934,27 @@ export function addGeoJsonText(
   return addParsed(name, source, r.value, undefined, fetchUrl ? { fetchUrl } : { text })
 }
 
-export async function addGeoJsonFile(file: File, crs?: string | null): Promise<AddResult> {
-  const text = await file.text()
-  return addGeoJsonText(file.name, text, { type: 'file', name: file.name, size: file.size }, crs)
+/** One layer of a GIS file (layer-files.ts) into the scene. `crs` wins over the file's own. */
+export function addFileLayer(layer: FileLayer, file: { name: string; size: number }, crs?: string | null): AddResult {
+  const doc = crs ? { type: 'FeatureCollection', features: layer.features } : toGeoJsonDoc(layer)
+  const r = parseGeoJson(doc, { crs: crs ?? null, axisOrder: 'auto' })
+  if (!r.ok) return { ok: false, errorKey: parseErrorKey(r.error) }
+  // Kept on this device only when it fits; a city tile is opened again instead.
+  let text: string | undefined
+  if (layer.features.length < 3000) {
+    text = JSON.stringify(crs ? { ...doc, crs: { type: 'name', properties: { name: crs } } } : doc)
+    if (text.length > MAX_PERSISTED_TEXT) text = undefined
+  }
+  return addParsed(layer.name, { type: 'file', name: file.name, size: file.size }, r.value, undefined, text ? { text } : undefined)
+}
+
+/** A fetched body as GeoJSON text, whatever format the URL serves. */
+async function bodyToGeoJsonText(url: string, raw: RawOk): Promise<{ ok: true; text: string } | { ok: false; errorKey: string }> {
+  const { layerFromBytes } = await import('./layer-files')
+  const layer = raw.bytes ? await layerFromBytes(url, raw.bytes) : null
+  if (layer && 'errorKey' in layer) return { ok: false, errorKey: layer.errorKey }
+  if (layer) return { ok: true, text: JSON.stringify(toGeoJsonDoc(layer)) }
+  return toGeoJsonText(raw.text)
 }
 
 // ── Network ────────────────────────────────────────────────────────────────────
@@ -1247,9 +1281,9 @@ export async function addGeoJsonUrl(url: string, signal?: AbortSignal): Promise<
   // A live protocol pasted in the plain URL box is still a live protocol.
   const kind = detectFeedKind(parsed.toString())
   if (kind === 'gbfs' || kind === 'gtfs-rt' || kind === 'ods') return addFeedLayer(parsed.toString(), { kind }, signal)
-  const r = await fetchText(parsed.toString(), signal)
+  const r = await fetchRaw(parsed.toString(), signal)
   if (!r.ok) return r
-  const g = toGeoJsonText(r.text)
+  const g = await bodyToGeoJsonText(parsed.toString(), r)
   if (!g.ok) return g
   const name = parsed.pathname.split('/').filter(Boolean).pop() || parsed.hostname
   return addGeoJsonText(decodeURIComponent(name), g.text, { type: 'url', url: parsed.toString(), format: 'geojson' }, null, parsed.toString())

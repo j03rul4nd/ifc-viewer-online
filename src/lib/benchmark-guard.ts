@@ -13,6 +13,7 @@
 import type { ValidationResult } from '../types'
 import { DEMO_FILENAMES } from '../demo-models/models'
 import { readIfcHeader } from './ifc-header'
+import { OUR_PREPROCESSOR } from './geo/site-convention'
 import { modelRegistry } from './model-registry'
 import { useValidationStore } from '../stores/validationStore'
 
@@ -44,8 +45,6 @@ export function benchmarkCandidates(
   return out
 }
 
-/** The tool string every export stamps into FILE_NAME (diffStore.exportAsIfcDetailed). */
-const OUR_PREPROCESSOR = 'IFC Viewer Online'
 const HEADER_PROBE = 64 * 1024
 
 const exportVerdicts = new WeakMap<ArrayBuffer, boolean>()

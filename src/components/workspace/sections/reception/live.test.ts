@@ -23,5 +23,7 @@ describe('Reception on server data', () => {
   it('a delivery keeps the real file hash and the decision', () => {
     const d = deliveryFromApi(del)
     expect(d).toMatchObject({ projectId: 's1', supplierId: 'u1', verdict: 'returned', fileHash: del.file_hash, decidedBy: 'user_x', sizeMb: 2.5 })
+    // The server does not say which version it was checked against: no number, and no false "older version" warning.
+    expect(d.profileVersion).toBeUndefined()
   })
 })

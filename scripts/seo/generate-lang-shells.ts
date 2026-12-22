@@ -54,7 +54,7 @@ import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { HOME_COPY } from '../../src/components/landing/home-copy'
 import { HOME_GUIDE, HOME_LANGUAGE_NAMES, guideHref } from '../../src/components/landing/home-guide'
 import { COMPARE_ROWS, SHOWCASE_COPY, examplesPath } from '../../src/components/landing/home-showcase'
-import { DELIVERY_DEMO, DELIVERY_LINK_LABEL } from './delivery-demo'
+import { deliveryDemo, DELIVERY_LINK_LABEL } from './delivery-demo'
 import { moveNoscriptToRoot } from './static-home'
 import { heroPreloads, homePictures, imageObjects, noscriptFigures } from './home-images'
 import { storyFinalHtml, storyHeroHtml, storySectionsHtml } from './home-story-html'
@@ -183,7 +183,7 @@ function tweakHead(template: string, meta: ShellMeta, jsonLd: Record<string, unk
 
   const ld = `<script type="application/ld+json">${jsonEsc(JSON.stringify(jsonLd))}</script>`
   // The first picture is the page's largest paint: fetch it before the app boots.
-  html = html.replace('</head>', `  ${hreflangCluster()}\n  ${heroPreloads()}\n  ${ld}\n</head>`)
+  html = html.replace('</head>', `  ${hreflangCluster()}\n  ${heroPreloads('/', meta.lang)}\n  ${ld}\n</head>`)
 
   return html
 }
@@ -235,7 +235,7 @@ function landingLinks(lang: Lang, t: LandingLocale): string[] {
   return [
     `<li><a href="${SITE}/${lang}/fix/">${esc(t.fixGuides?.title ?? 'Fix IFC validation errors')}</a></li>`,
     `<li><a href="${SITE}/${validatorPath(lang)}">${esc(shots.validation.cta)}</a></li>`,
-    `<li><a href="${SITE}${DELIVERY_DEMO}">${esc(DELIVERY_LINK_LABEL[lang])}</a></li>`,
+    `<li><a href="${SITE}${esc(deliveryDemo(lang))}">${esc(DELIVERY_LINK_LABEL[lang])}</a></li>`,
     `<li><a href="${SITE}/${examplesPath(lang)}">${esc(shots.properties.cta)}</a></li>`,
     ...toolLandings(lang).map((l) => `<li><a href="${SITE}/${l.path}">${esc(l.label)}</a></li>`),
     `<li><a href="${SITE}${pricingPath(lang)}">${esc(t.nav?.pricing ?? 'Pricing')}</a></li>`,

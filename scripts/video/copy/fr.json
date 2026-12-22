@@ -15,12 +15,14 @@
     "client": "Hôpital Nord",
     "searchPerson": "marta",
     "searchFeature": "contrôle qualité",
-    "roleName": "Conducteur de travaux"
+    "roleName": "Conducteur de travaux",
+    "taskLine": "Vérifier les gaines @pau #mep demain"
   },
   "ui": {
     "8 requirements": "8 exigences",
     "Walls carry a fire rating": "Les murs ont un degré coupe-feu",
-    "9 of 57 walls fail": "9 murs sur 57 échouent"
+    "9 of 57 walls fail": "9 murs sur 57 échouent",
+    "Missing type": "Type manquant"
   },
   "tender": {
     "Hospital Norte: EIR rev C": "Hôpital Nord : cahier des charges BIM rév. C",
@@ -119,6 +121,235 @@
         "plain": "Ce qu’il peut faire, clairement",
         "toggle": "S’il dépose des fichiers,\nc’est un siège payant"
       }
+    },
+    "ad-bridge": {
+      "title": "Un pont de 31 km, dans le navigateur",
+      "hook": "Un pont de 31 km.\n*Dans un onglet.*",
+      "beats": {
+        "whole": "107 548 éléments. Rien à installer.",
+        "closer": "De la traversée entière…",
+        "orbit": "…jusqu’à un seul tablier"
+      },
+      "cta": "Ouvrir la visionneuse gratuite"
+    },
+    "ad-health": {
+      "title": "Health Score : quoi corriger d’abord",
+      "hook": "Ce modèle est-il\n*prêt à envoyer ?*",
+      "beats": {
+        "score": "Une note, sur 100",
+        "first": "Corrections classées par gain",
+        "show": "Chacune, montrée en 3D"
+      },
+      "cta": "Ouvrir la visionneuse gratuite"
+    },
+    "ad-clash": {
+      "title": "Détection de clashs entre modèles",
+      "hook": "Des gaines dans les murs ?\n*Trouvez-les d’abord.*",
+      "beats": {
+        "two": "Architecture + CVC, ensemble",
+        "run": "Un clic : *Lancer les tests*",
+        "count": "Des centaines de clashs, regroupés",
+        "see": "La transparence mène à chacun"
+      },
+      "cta": "Ouvrir la visionneuse gratuite"
+    },
+    "ad-bcf": {
+      "title": "Des clashs au BCF en un clic",
+      "hook": "Des clashs que votre équipe\n*peut vraiment ouvrir*",
+      "beats": {
+        "issue": "Allez à n’importe quel clash",
+        "export": "Exportez en *BCF* : BIMcollab, Solibri, Revit",
+        "report": "Ou envoyez un rapport HTML"
+      },
+      "cta": "Ouvrir la visionneuse gratuite"
+    },
+    "ad-ids": {
+      "title": "Contrôle IDS dans le navigateur",
+      "hook": "Respecte-t-il\n*l’IDS du client ?*",
+      "beats": {
+        "load": "Chargez un IDS ou essayez un exemple",
+        "run": "Lancez le contrôle",
+        "result": "Conforme ou non, par exigence",
+        "see": "Les éléments en échec, en 3D"
+      },
+      "cta": "Ouvrir la visionneuse gratuite"
+    },
+    "ad-mep": {
+      "title": "Chaque gaine, chaque tuyau, dans le navigateur",
+      "hook": "Chaque gaine, chaque tuyau.\n*Sans plugin.*",
+      "beats": {
+        "every": "Le modèle CVC complet, dans un onglet",
+        "closer": "Approchez-vous pour vérifier les tracés"
+      },
+      "cta": "Ouvrir la visionneuse gratuite"
+    },
+    "ad-files": {
+      "title": "Déposez un ZIP, obtenez un CDE rangé",
+      "hook": "Déposez le ZIP.\n*C’est déjà classé.*",
+      "beats": {
+        "drop": "Il se décompresse tout seul",
+        "unpacked": "Les dossiers tels que livrés",
+        "preview": "Ouvrez un IFC sans le télécharger"
+      }
+    },
+    "ad-search": {
+      "title": "Ctrl+K trouve tout",
+      "hook": "*Ctrl+K*.\nC’est tout.",
+      "beats": {
+        "open": "Un raccourci, sur tous les écrans",
+        "files": "Les fichiers par un bout de leur nom",
+        "jump": "Entrée, et vous y êtes"
+      }
+    },
+    "ad-roles": {
+      "title": "Places gratuites pour les relecteurs",
+      "hook": "Les relecteurs\n*n’occupent pas de place payante*",
+      "beats": {
+        "create": "Créez un rôle en mots simples",
+        "free": "Relecteurs et clients : gratuit",
+        "toggle": "Il dépose des fichiers ? Place payante."
+      }
+    },
+    "ad-brand": {
+      "title": "Votre marque sur chaque rapport",
+      "hook": "Des rapports à l’image\n*de votre bureau*",
+      "beats": {
+        "logo": "Ajoutez votre logo",
+        "colour": "Choisissez votre couleur",
+        "preview": "Sur chaque rapport et chaque lien"
+      }
+    },
+    "ad-tender": {
+      "title": "Clauses de l’appel d’offres, vérifiées sur le modèle",
+      "hook": "Chaque clause du marché,\n*vérifiée sur le modèle*",
+      "beats": {
+        "register": "Clauses, sources et statut",
+        "evidence": "Les preuves viennent du modèle vérifié",
+        "bcf": "Les manques partent en BCF"
+      }
+    },
+    "cde-upload": {
+      "title": "Déposer",
+      "hook": "Déposez : un ZIP, et le CDE le range",
+      "beats": {
+        "drop": "Déposez la livraison entière",
+        "unpacked": "Elle se décompresse seule, dossiers compris",
+        "named": "Nom ISO 19650 et statut pour chaque fichier",
+        "preview": "Ouvrez n'importe quel IFC sans le télécharger"
+      }
+    },
+    "cde-gate": {
+      "title": "Contrôle qualité",
+      "hook": "Contrôlez : rien n'est publié sous votre standard",
+      "beats": {
+        "every": "Chaque dépôt reçoit son Health Score",
+        "minimum": "Vous fixez le minimum pour publier",
+        "reviewer": "Et qui doit valider"
+      }
+    },
+    "cde-tasks": {
+      "title": "Tâches",
+      "hook": "Coordonnez : chaque tâche à côté de son fichier",
+      "beats": {
+        "write": "Écrivez-la comme vous la diriez",
+        "parsed": "Personne, étiquette et date, comprises",
+        "approve": "Ce qui attend votre validation, au même endroit"
+      }
+    },
+    "cde-client": {
+      "title": "Page client",
+      "hook": "Livrez : une page pour votre client",
+      "beats": {
+        "layout": "Choisissez la mise en page selon le message",
+        "brand": "Votre logo et vos couleurs, ses maquettes",
+        "model": "La maquette d'abord, en 3D"
+      }
+    },
+    "cde-reception": {
+      "title": "Réception",
+      "hook": "Les sous-traitants déposent par un lien, sans compte",
+      "beats": {
+        "link": "Vos exigences, sur la page du sous-traitant",
+        "fails": "Un nom erroné est repéré avant de vous arriver",
+        "inbox": "Votre boîte : seulement ce qui est déjà contrôlé",
+        "review": "Chaque livraison, à côté de la précédente",
+        "before": "Acceptez ou renvoyez d'une touche",
+        "suppliers": "Et voyez qui livre bien"
+      }
+    },
+    "cde-projects": {
+      "title": "Projets",
+      "hook": "Chaque projet, avec sa qualité dans le temps",
+      "beats": {
+        "score": "La note de chaque livraison et sa tendance"
+      }
+    },
+    "cde-mail": {
+      "title": "Nouvelles aux clients",
+      "hook": "Des nouvelles que votre client lit vraiment",
+      "beats": {
+        "weekly": "Le rapport hebdomadaire s'écrit seul",
+        "real": "À partir de données réelles : note, maquettes, incidents",
+        "approve": "Vous validez, il part dans sa langue"
+      }
+    }
+  },
+  "personas": {
+    "bim-coordinator": {
+      "title": "Pour les coordinateurs BIM",
+      "who": "Coordination BIM",
+      "problem": "Vendredi. Trois modèles.\nLequel bloque la livraison ?",
+      "payoff": "Vérifiez-le avant qu’il quitte le bureau",
+      "cta": "Valider un modèle gratuitement"
+    },
+    "studio-owner": {
+      "title": "Pour les petits bureaux BIM",
+      "who": "Direction du bureau",
+      "problem": "Des fichiers par e-mail, sur WeTransfer\net sur le bureau de quelqu’un.",
+      "payoff": "Un seul espace rangé pour tout le bureau"
+    },
+    "contractor": {
+      "title": "Pour les entreprises et leurs appels d’offres",
+      "who": "Entreprise · appels d’offres",
+      "problem": "200 clauses dans le marché.\nQui vérifie le modèle ?",
+      "payoff": "Prouvez la conformité avant de remettre l’offre"
+    },
+    "mep-engineer": {
+      "title": "Pour les ingénieurs CVC et fluides",
+      "who": "Ingénierie des fluides",
+      "problem": "Vos gaines sont justes.\nLes murs ont bougé.",
+      "payoff": "Repérez-le avant le chantier",
+      "cta": "Lancer une détection de clashs"
+    },
+    "asset-owner": {
+      "title": "Pour les maîtres d’ouvrage et jumeaux numériques",
+      "who": "Maîtrise d’ouvrage · exploitation",
+      "problem": "Le modèle est livré.\nEt maintenant, qui peut l’ouvrir ?",
+      "payoff": "Chaque modèle, ouvert dans un onglet",
+      "cta": "Ouvrir la visionneuse"
+    }
+  },
+  "cde": {
+    "cde-how-it-works": {
+      "title": "Comment fonctionne le CDE, du dépôt au client",
+      "who": "Pour les BIM managers et les petites agences",
+      "problem": "Des maquettes dans les mails, des plans sur le bureau de quelqu'un,\ndes validations perdues dans un chat.",
+      "payoff": "Un seul endroit pour les fichiers, les contrôles, les tâches et votre client",
+      "cta": "Ouvrir l’aperçu"
+    },
+    "cde-supplier-reception": {
+      "title": "Des maquettes de sous-traitants déjà contrôlées",
+      "who": "Pour les entreprises et les BIM managers",
+      "problem": "Chaque sous-traitant envoie un fichier différent,\net vous les contrôlez à la main.",
+      "payoff": "Les sous-traitants contrôlent gratuitement. Vous ne recevez que ce qui est conforme",
+      "cta": "Ouvrir l’aperçu"
+    },
+    "cde-client-updates": {
+      "title": "Votre client informé sans rédiger de rapports",
+      "who": "Pour les agences qui rendent compte à leurs clients",
+      "problem": "Chaque vendredi, le même rapport\nécrit à la main.",
+      "payoff": "Votre client voit ce qui a vraiment avancé, à vos couleurs",
+      "cta": "Ouvrir l’aperçu"
     }
   }
 }

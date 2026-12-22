@@ -176,6 +176,8 @@ export interface WorkQuery {
   author?: string
   label?: string
   review?: 'needed' | 'approved' | 'changes'
+  /** A word of the project's name, or none. */
+  project?: string
   text: string
 }
 
@@ -183,7 +185,7 @@ export function parseQuery(q: string): WorkQuery {
   const out: WorkQuery = { text: '' }
   const rest: string[] = []
   for (const tok of q.trim().split(/\s+/).filter(Boolean)) {
-    const m = /^(is|assignee|author|label|review):(.+)$/i.exec(tok)
+    const m = /^(is|assignee|author|label|review|project):(.+)$/i.exec(tok)
     if (!m) { rest.push(tok); continue }
     const v = m[2].toLowerCase().replace(/^@/, '')
     switch (m[1].toLowerCase()) {
@@ -192,6 +194,7 @@ export function parseQuery(q: string): WorkQuery {
       case 'author': out.author = v; break
       case 'label': out.label = cleanLabel(v); break
       case 'review': if (['needed', 'approved', 'changes'].includes(v)) out.review = v as WorkQuery['review']; break
+      case 'project': out.project = v; break
     }
   }
   out.text = rest.join(' ')
@@ -201,7 +204,12 @@ export function parseQuery(q: string): WorkQuery {
 const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const isPerson = (p: Person | undefined, v: string) => !!p && (p.id === v || fold(p.name).split(' ').some((w) => w.startsWith(fold(v))))
 
-export function runQuery(items: WorkItem[], q: WorkQuery, ctx: { me: string; today: string; people: Person[] }): WorkItem[] {
+export function runQuery(items: WorkItem[], q: WorkQuery, ctx: { me: string; today: string; people: Person[]; projects?: ReadonlyArray<{ id: string; name: string }> }): WorkItem[] {
+  const inProject = (i: WorkItem): boolean => {
+    const ids = [i.projectId, ...i.links.filter((l) => l.type === 'project').map((l) => l.id)].filter(Boolean)
+    if (q.project === 'none') return !ids.length
+    return ids.some((id) => fold(ctx.projects?.find((p) => p.id === id)?.name ?? '').split(/\s+/).some((w) => w.startsWith(fold(q.project!))))
+  }
   const who = (id: string, v: string) => (v === 'me' ? id === ctx.me : isPerson(ctx.people.find((p) => p.id === id), v))
   const text = fold(q.text)
   return items.filter((i) => {
@@ -212,6 +220,7 @@ export function runQuery(items: WorkItem[], q: WorkQuery, ctx: { me: string; tod
     if (q.assignee === 'none' ? i.assignees.length > 0 : q.assignee ? !i.assignees.some((a) => who(a, q.assignee!)) : false) return false
     if (q.author && !who(i.author, q.author)) return false
     if (q.label && !i.labels.includes(q.label)) return false
+    if (q.project && !inProject(i)) return false
     if (q.review === 'needed' && !i.reviewers.some((r) => r.state === 'pending')) return false
     if (q.review === 'approved' && decision(i) !== 'approved') return false
     if (q.review === 'changes' && decision(i) !== 'changes') return false
@@ -260,15 +269,19 @@ function explicitDate(tok: string, now: Date): string | undefined {
   if (!y) return undefined
   const dt = new Date(y, m - 1, d)
   if (dt.getMonth() !== m - 1 || dt.getDate() !== d) return undefined
-  // "3/1" typed in December means next January.
-  if (dm && !dm[3] && localDay(dt) < localDay(now)) dt.setFullYear(y + 1)
+  // "3/1" typed in December means next January; "10/12" typed on the 18th is last week, and late.
+  if (dm && !dm[3] && localDay(dt) < localDay(addDays(now, -60))) dt.setFullYear(y + 1)
   return localDay(dt)
 }
+
+/** Words that only lead in to a date at the end of a line, in the ten languages. */
+const LEAD_IN = new Set(['on', 'by', 'until', 'before', 'due', 'el', 'del', 'para', 'hasta', 'antes', 'le', 'du', 'pour', 'avant', 'jusqu\'au', 'am', 'bis', 'zum', 'vor', 'il', 'entro', 'prima', 'no', 'na', 'ate', 'fins', 'abans'])
 
 export function parseQuick(line: string, people: Person[], locale = 'en', now = new Date()): Quick {
   const out: Quick = { title: '', assignees: [], labels: [], priority: 'normal' }
   const words = dateWords(locale, now)
   const keep: string[] = []
+  let byWord = false
   const toks = line.trim().split(/\s+/).filter(Boolean)
   toks.forEach((tok, i) => {
     if (/^@.{2,}/.test(tok)) {
@@ -277,14 +290,16 @@ export function parseQuick(line: string, people: Person[], locale = 'en', now = 
     }
     if (/^#[^\d#].*/.test(tok)) { const l = cleanLabel(tok); if (l) { if (!out.labels.includes(l)) out.labels.push(l); return } }
     if (tok === '!' || tok === '!!') { out.priority = 'high'; return }
-    const date = explicitDate(tok, now)
-    if (date) { out.due = date; return }
     // A date word counts only at the end of what is said: "Friday meeting notes" keeps its Friday.
     const rest = toks.slice(i + 1).every((t) => /^[@#!]/.test(t))
+    const date = explicitDate(tok, now)
+    if (date) { out.due = date; byWord = rest; return }
     const w = rest ? words.get(fold(tok)) : undefined
-    if (w && keep.length) { out.due = w; return }
+    if (w && keep.length) { out.due = w; byWord = true; return }
     keep.push(tok)
   })
+  // "before the meeting on friday": the date takes its little word with it.
+  if (byWord && keep.length > 1 && LEAD_IN.has(fold(keep[keep.length - 1]))) keep.pop()
   out.title = keep.join(' ')
   return out
 }

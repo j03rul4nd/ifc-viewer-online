@@ -167,6 +167,7 @@ export type LoadErrorCode =
   | 'cache-corrupt'       // a cached .frag failed to load into the scene
   | 'scene'               // fragments load / setup failed
   | 'gpu'                 // WebGL context lost / GPU allocation failure
+  | 'device-memory'       // not tried: it would most likely end the tab on this device
   | 'viewer-unavailable'  // the 3D viewer never became ready, or was disposed
   | 'timeout'
   | 'cancelled'

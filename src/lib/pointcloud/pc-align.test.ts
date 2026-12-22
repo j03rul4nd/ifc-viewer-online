@@ -195,12 +195,23 @@ describe('alignCloud — geographic anchor', () => {
 
   it('uses the site lat/lon when the model has no map conversion, and says it is approximate', () => {
     const g = georef({ eastings: null, northings: null, lat: placement.lat, lon: placement.lon, rung: 3 })
-    const frame = frameOf({ x: 430_000, y: 4_581_000, z: 0 }, { x: 430_100, y: 4_581_100, z: 15 })
+    const frame = frameOf({ x: 430_000, y: 4_581_000, z: 0 }, { x: 430_100, y: 4_581_100, z: 15 }, { epsgCode: 'EPSG:25831' })
     const alignment = alignCloud({ frame, georef: g, placement, modelBounds: MODEL_BOUNDS })
 
     expect(alignment.rung).toBe('geographic')
     expect(alignment.confidence).toBe('approximate')
     expect(alignment.reasons).toContain('align.reason.geographicAnchor')
+  })
+
+  it('ignores a site lat/lon on another continent instead of flinging the scan away', () => {
+    const far: GeoPlacement = { ...placement, lat: 42.3601, lon: -71.0589 }
+    const g = georef({ eastings: null, northings: null, lat: far.lat, lon: far.lon, rung: 3 })
+    const frame = frameOf({ x: 430_000, y: 4_581_000, z: 0 }, { x: 430_100, y: 4_581_100, z: 15 }, { epsgCode: 'EPSG:25831' })
+    const alignment = alignCloud({ frame, georef: g, placement: far, modelBounds: MODEL_BOUNDS })
+
+    expect(alignment.rung).not.toBe('geographic')
+    const d = Math.hypot(alignment.origin.x - MODEL_BOUNDS.center.x, alignment.origin.z - MODEL_BOUNDS.center.z)
+    expect(d).toBeLessThan(1_000)
   })
 
   it('places the scan floor on the model floor when no elevation datum is shared', () => {
@@ -518,5 +529,20 @@ describe('the model may be drawn away from its own coordinates', () => {
     expect(manual.rung).toBe('manual')
     const bare = alignCloud({ frame, georef: null, placement: null, modelBounds: null })
     expect(manual.origin).toEqual(bare.origin)
+  })
+})
+
+describe('alignCloud — a scan of another site', () => {
+  it('does not place a survey 340 km from the model: grid rung refused, it lands at the model', () => {
+    const g = georef({ eastings: 500_000, northings: 4_500_000, heightM: 0 })
+    const far = frameOf({ x: 840_000, y: 4_500_000, z: 0 }, { x: 840_200, y: 4_500_200, z: 30 })
+    const a = alignCloud({ frame: far, georef: g, placement: null, modelBounds: MODEL_BOUNDS })
+    expect(a.rung).not.toBe('map-conversion')
+    expect(Math.hypot(a.origin.x, a.origin.z)).toBeLessThan(1000)
+  })
+  it('a survey a few km away still aligns by its grid', () => {
+    const g = georef({ eastings: 500_000, northings: 4_500_000, heightM: 0 })
+    const near = frameOf({ x: 503_000, y: 4_500_000, z: 0 }, { x: 503_200, y: 4_500_200, z: 30 })
+    expect(alignCloud({ frame: near, georef: g, placement: null, modelBounds: MODEL_BOUNDS }).rung).toBe('map-conversion')
   })
 })

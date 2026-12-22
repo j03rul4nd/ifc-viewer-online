@@ -128,3 +128,18 @@ describe('pc-align — scene-anchor rung', () => {
     expect(al.rung).toBe('manual')
   })
 })
+
+describe('a scan alone anchors the map at its real place', () => {
+  it('Lambert-93 (EPSG:2154) Pont du Gard COPC → its lat/lon', () => {
+    const a = anchorFromGridFrame(frame(810_500, 6_319_700, 20, 80, 'EPSG:2154'), 'pdg.copc.laz')!
+    expect(Math.abs(a.lat - 43.95)).toBeLessThan(0.2) // Gard, France
+    expect(Math.abs(a.lon - 4.5)).toBeLessThan(0.3)
+    const p = anchorToPlacement(a)
+    expect(p.lat).toBe(a.lat)
+  })
+  it('ETRS89/UTM 31N (EPSG:25831) Glòries COPC → Barcelona', () => {
+    const a = anchorFromGridFrame(frame(432_600, 4_583_800, 0, 40, 'EPSG:25831'), 'glories.copc.laz')!
+    expect(a.lat).toBeCloseTo(41.40, 1)
+    expect(a.lon).toBeCloseTo(2.19, 1)
+  })
+})

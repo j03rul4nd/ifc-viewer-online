@@ -97,7 +97,7 @@
     "property": "propietat",
     "classification": "classificació",
     "material": "material",
-    "partOf": "partOf"
+    "partOf": "part de"
   },
   "collapsed": {
     "noFile": "sense fitxer",
@@ -243,7 +243,7 @@
         "number": "Número"
       },
       "issue": {
-        "fieldCount": "{{got}} camps en lloc de {{expected}}",
+        "fieldCount": "Camps: {{got}} en lloc de {{expected}}",
         "empty": "{{field}} és buit",
         "chars": "{{field}} «{{value}}»: només lletres i dígits",
         "value": "{{field}} «{{value}}» no està permès ({{allowed}})",

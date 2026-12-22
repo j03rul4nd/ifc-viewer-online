@@ -15,6 +15,7 @@ import ProbableCauseCard from './fix/ProbableCauseCard'
 import { emotionForScore } from './mascot/bimo-face'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useTranslation } from 'react-i18next'
+import { issueMessage } from '../lib/issue-message'
 import { paidApi } from '../lib/cloud/paid-client'
 import { usePaidDataSource } from '../hooks/usePaidQuery'
 import type { TFunction } from 'i18next'
@@ -50,6 +51,7 @@ import { modelRegistry } from '../lib/model-registry'
 import { detectAuthoringToolFromBuffer } from '../lib/ifc-authoring-tool'
 import { resolveAdviceModelId } from '../lib/autofix/diagnosis-stats'
 import { DEMO_FILENAMES } from '../demo-models/models'
+import { useSearchStore } from '../stores/searchStore'
 import BatchRenameDialog, { type BatchRenameApply } from './fix/BatchRenameDialog'
 // F4 confirm fixes: own chunk, loaded when a "Review and fix" is opened.
 const ConfirmFixDialog = React.lazy(() => import('./fix/ConfirmFixDialog'))
@@ -372,7 +374,7 @@ function IssueRow({
             </span>
           </div>
           {/* Row 3: message */}
-          <p className="text-[11px] text-[var(--text-dim)] leading-snug">{issue.message}</p>
+          <p className="text-[11px] text-[var(--text-dim)] leading-snug">{issueMessage(issue.message, t)}</p>
           <PathBreadcrumb path={issue.path} />
         </div>
 
@@ -1706,7 +1708,7 @@ function ValidationHistoryPanel({ onClose }: { onClose: () => void }) {
                   </span>
                   {issueTotal > 0 && (
                     <span className="text-[9px] text-[var(--text-faint)] font-mono">
-                      {issueTotal} issue{issueTotal !== 1 ? 's' : ''}
+                      {t('results.issueCount', { count: issueTotal })}
                     </span>
                   )}
                   {run.profileId && (
@@ -1744,7 +1746,7 @@ function SearchInput({ value, onChange }: { value: string; onChange: (v: string)
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={t('filters.search')}
-        className="h-6 pl-6 pr-6 text-[11px] bg-[var(--surface-2)] border border-[var(--border-control)] rounded text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none focus:border-[var(--accent)] w-28 transition-colors"
+        className="h-6 pl-6 pr-6 text-[11px] bg-[var(--surface-2)] border border-[var(--border-control)] rounded text-[var(--text)] placeholder:text-[var(--text-faint)] outline-none focus:border-[var(--accent)] w-40 transition-colors"
       />
       {value && (
         <button
@@ -1990,13 +1992,13 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       list = list.filter(
         (i) =>
           i.elementName.toLowerCase().includes(q) ||
-          i.message.toLowerCase().includes(q) ||
+          i.message.toLowerCase().includes(q) || issueMessage(i.message, t).toLowerCase().includes(q) ||
           i.path.join(' ').toLowerCase().includes(q) ||
           i.ruleId.toLowerCase().includes(q),
       )
     }
     return list
-  }, [issues, filters.activeTab, search, modelFilter])
+  }, [issues, filters.activeTab, search, modelFilter, t])
 
   const grouped = useMemo(() => {
     const map = new Map<string, ValidationIssue[]>()
@@ -2243,6 +2245,20 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     setBatchDialog({ ruleId, beforeScore: displayScore })
   }, [batchState, displayScore])
 
+  // A fix asked for in the search box: same dialogs, same re-check as here.
+  const fixRequest = useSearchStore((s) => s.fixRequest)
+  useEffect(() => {
+    if (!fixRequest) return
+    useSearchStore.getState().clearFix()
+    if (fixRequest.kind === 'names') handleOpenBatchRename(fixRequest.ruleId)
+    else if (fixRequest.kind === 'confirm') setConfirmFix({ ruleId: fixRequest.ruleId, modelId: fixRequest.modelId })
+    else {
+      const all = useValidationStore.getState().result?.issues ?? []
+      const fixable = selectAutoFixable(fixRequest.ruleId ? all.filter((i) => i.ruleId === fixRequest.ruleId) : all)
+      if (fixable.length) startVerifiedFix(fixable)
+    }
+  }, [fixRequest, handleOpenBatchRename, startVerifiedFix])
+
   const fixFileNames = useMemo(() => {
     const names: Record<string, string> = {}
     for (const m of sceneModels) names[m.id] = m.fileName
@@ -2428,7 +2444,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     if (!result) return
     setSendOffer('share')
 
-    const payload = validationResultToSharePayload(result, sceneModels[0]?.fileName ?? 'model.ifc')
+    const payload = validationResultToSharePayload(result, sceneModels[0]?.fileName ?? 'model.ifc', (m) => issueMessage(m, t))
 
     try {
       // Prefer the crawlable Cloudflare Worker route (server-rendered HTML + OG
@@ -2438,7 +2454,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       // src/lib/share-report.ts (mirrored by the Worker's decodeReport).
       const reportBase = import.meta.env.VITE_REPORT_URL as string | undefined
       const appBase    = `${window.location.origin}${window.location.pathname}`
-      const { url }    = buildShareUrl(payload, reportBase, appBase)
+      const { url }    = buildShareUrl(payload, reportBase, appBase, undefined, i18n.language)
 
       // Prefer the native OS share sheet (Web Share API) — especially powerful
       // on iOS Safari and Android Chrome where it opens WhatsApp, Slack, Mail, etc.
@@ -2469,7 +2485,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     } catch {
       toast(t('actions.reportLinkError'), 'error')
     }
-  }, [result, sceneModels, t])
+  }, [result, sceneModels, t, i18n.language])
 
   // ── Copy Badge (embeddable Health Score) ──────────────────────────────────
   // Copies a markdown snippet — an SVG badge that links to the crawlable report
@@ -2479,10 +2495,10 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
   const handleCopyBadge = useCallback(async () => {
     if (!result) return
     const fileName   = sceneModels[0]?.fileName ?? 'model.ifc'
-    const payload    = validationResultToSharePayload(result, fileName)
+    const payload    = validationResultToSharePayload(result, fileName, (m) => issueMessage(m, t))
     const reportBase = import.meta.env.VITE_REPORT_URL as string | undefined
     const appBase    = `${window.location.origin}${window.location.pathname}`
-    const { url }    = buildShareUrl(payload, reportBase, appBase)
+    const { url }    = buildShareUrl(payload, reportBase, appBase, undefined, i18n.language)
     const markdown   = buildBadgeMarkdown(result.qualityScore ?? 0, url, reportBase)
     if (!markdown) {
       toast(t('actions.reportLinkError'), 'error')
@@ -2491,10 +2507,10 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     const copied = await copyToClipboard(markdown)
     trackShareReportClicked()
     toast(
-      copied ? 'Badge markdown copied — paste it into your deliverable README' : t('actions.reportLinkError'),
+      copied ? t('screen.badgeCopied') : t('actions.reportLinkError'),
       copied ? 'success' : 'error',
     )
-  }, [result, sceneModels, t])
+  }, [result, sceneModels, t, i18n.language])
 
   // ── Copy for AI ──────────────────────────────────────────────────────────────
   // Formats the validation result as structured plain text and copies it to the
@@ -2513,16 +2529,16 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       trackFeatureUsed({ feature: 'copy_for_ai' })
       toast(
         ok
-          ? 'Report copied — paste into Claude or ChatGPT'
-          : 'Clipboard unavailable — try again',
+          ? t('screen.aiCopied')
+          : t('screen.copyFailed'),
         ok ? 'success' : 'error',
       )
     } catch {
-      toast('Could not copy to clipboard', 'error')
+      toast(t('screen.copyFailed'), 'error')
     } finally {
       setTimeout(() => setCopying(false), 2000)
     }
-  }, [result, sceneModels, copying])
+  }, [result, sceneModels, copying, t])
 
   const handleAddIssueToBcf = useCallback((issue: ValidationIssue) => {
     const snapshot = viewer?.takeSnapshot?.() ?? undefined
@@ -2875,9 +2891,9 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
               <span
                 className="text-[9px] font-mono shrink-0 hidden sm:inline"
                 style={{ color: result.qualityScore >= bench.avg ? 'var(--ok)' : 'var(--text-dim)' }}
-                title={`Industry average is ${bench.avg}/100 across ${bench.n.toLocaleString()} validated models (median ${bench.p50 ?? '—'}, top 10% ≥ ${bench.p90 ?? '—'}).`}
+                title={t('screen.avgTitle', { avg: bench.avg, n: bench.n.toLocaleString(i18n.language), p50: bench.p50 ?? '—', p90: bench.p90 ?? '—' })}
               >
-                {result.qualityScore >= bench.avg ? '↑' : '↓'} avg {bench.avg}
+                {result.qualityScore >= bench.avg ? '↑' : '↓'} {t('screen.avg', { n: bench.avg })}
               </span>
             )}
             {result && (
@@ -2923,14 +2939,14 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
         {result && import.meta.env.VITE_REPORT_URL && (
           <button
             onClick={handleCopyBadge}
-            title="Copy an embeddable Health Score badge (markdown) for your deliverable README or handoff"
+            title={t('screen.badgeTitle')}
             className="flex items-center gap-1 px-2 h-6 rounded text-[10px] font-medium border transition-colors shrink-0"
             style={{ background: 'var(--surface-2)', color: 'var(--text-dim)', borderColor: 'var(--border)' }}
           >
             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
               <path d="M12 2l2.5 7.5H22l-6 4.5 2.3 7.5L12 17l-6.3 4.5L8 14 2 9.5h7.5z" />
             </svg>
-            Badge
+            {t('screen.badge')}
           </button>
         )}
 
@@ -2939,8 +2955,8 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
           <button
             onClick={handleCopyForAI}
             disabled={copying}
-            title="Copy validation report as plain text for Claude or ChatGPT"
-            aria-label={copying ? 'Copied to clipboard' : 'Copy for AI'}
+            title={t('actions.copyForAiTitle')}
+            aria-label={copying ? t('actions.copied') : t('actions.copyForAi')}
             className="flex items-center gap-1 px-2 h-6 rounded text-[10px] font-medium border transition-all duration-200 shrink-0 select-none"
             style={
               copying
@@ -2954,7 +2970,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                 <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                   <path d="M2 6.5l3 3 5-6" />
                 </svg>
-                <span className="hidden sm:inline">Copied</span>
+                <span className="hidden sm:inline">{t('actions.copied')}</span>
               </>
             ) : (
               <>
@@ -2962,7 +2978,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                 <svg width="9" height="9" viewBox="0 0 12 12" fill="currentColor" className="shrink-0 opacity-80">
                   <path d="M6 1l1.1 3.9L11 6l-3.9 1.1L6 11l-1.1-3.9L1 6l3.9-1.1Z" />
                 </svg>
-                <span className="hidden sm:inline">Copy for AI</span>
+                <span className="hidden sm:inline">{t('actions.copyForAi')}</span>
               </>
             )}
           </button>

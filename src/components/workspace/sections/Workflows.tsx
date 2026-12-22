@@ -9,7 +9,10 @@ import { ArrowRight, Check, Trash2 } from 'lucide-react'
 import type { SectionProps } from '../registry'
 import { Dialog, Field, Head, Panel, Primary, Quiet, SectionLabel, Tabs, inputClass, useSubTab } from '../ui'
 import { useTx, type Tx } from '../i18n'
-import { MEMBERS } from './team/sample'
+import { ownPeople, rosterOf } from '../work/roster'
+import { loadWork } from '../../../lib/workspace/work/store'
+import { useIssues } from '../../../lib/workspace/issues/store'
+import { ME as WORK_ME } from './team/sample'
 import { ME, openWorkspace, personName, today, useChecklists } from './MyChecklist'
 import { TEMPLATES, type SignalId, type WorkflowStep, type WorkflowTemplate } from '../../../lib/workspace-workflows/templates'
 import { doneSteps, progress, settle, startRun, stepHref, templateFromRun, toggleStep, type WorkflowRun } from '../../../lib/workspace-workflows/runner'
@@ -66,7 +69,7 @@ function RunCard({ run, signals, onChange, onRemove, onSave }: { run: WorkflowRu
       {p.next
         ? <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3 rounded-[8px] bg-[var(--surface-2)] p-3">
             <div className="flex-1 min-w-0">
-              <p className="m-0 text-[11.5px] text-[var(--text-faint)]">{tx('Next')}</p>
+              <p className="m-0 text-[12px] text-[var(--text-faint)]">{tx('Next')}</p>
               <p className="m-0 text-[13.5px] font-medium">{t(p.next.title)}</p>
               <p className="m-0 text-[12px] text-[var(--text-dim)]">{t(p.next.body)}</p>
             </div>
@@ -78,11 +81,11 @@ function RunCard({ run, signals, onChange, onRemove, onSave }: { run: WorkflowRu
           const auto = !!s.signal && signals.has(s.signal)
           return (
             <li key={s.id} className="flex items-start gap-2.5 text-[13px]">
-              <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={done.has(s.id)} disabled={auto}
+              <input type="checkbox" className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={done.has(s.id)} disabled={auto}
                 onChange={() => onChange(toggleStep(run, s.id))} aria-label={t(s.title)} />
               <span className={`flex-1 min-w-0 ${done.has(s.id) ? 'text-[var(--text-faint)] line-through' : ''}`}>{i + 1}. {t(s.title)}</span>
-              {auto ? <span className="shrink-0 text-[11.5px] text-[var(--text-faint)]">{tx('Ticked on its own')}</span>
-                : s.signal ? <span className="shrink-0 text-[11.5px] text-[var(--text-faint)]">{tx('Ticks on its own')}</span> : null}
+              {auto ? <span className="shrink-0 text-[12px] text-[var(--text-faint)]">{tx('Ticked on its own')}</span>
+                : s.signal ? <span className="shrink-0 text-[12px] text-[var(--text-faint)]">{tx('Ticks on its own')}</span> : null}
             </li>
           )
         })}
@@ -173,10 +176,12 @@ function ListCard({ list, onChange, onRemove, projects }: { list: Checklist; onC
   const [text, setText] = useState('')
   const [who, setWho] = useState(list.scope === 'personal' ? '' : ME)
   const [due, setDue] = useState('')
+  const own = ownPeople(), issues = useIssues()
+  const people = useMemo(() => rosterOf(!own, loadWork() ?? [], [...(issues ?? []).map((i) => i.assignee), ...list.items.flatMap((i) => (i.assignee && i.assignee !== ME ? [i.assignee] : []))]).filter((x) => !own || x.id !== WORK_ME), [own, issues, list])
   const p = listProgress(list)
   const day = today()
   const project = projects.find((x) => x.id === list.project)?.name
-  const add = () => { onChange(addItem(list, { text, assignee: who || undefined, due: due || undefined })); setText(''); setDue('') }
+  const add = () => { onChange(addItem(list, { text, assignee: who.trim() || undefined, due: due || undefined })); setText(''); setDue('') }
   return (
     <Panel className="p-4 sm:p-5 min-w-0">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -187,9 +192,9 @@ function ListCard({ list, onChange, onRemove, projects }: { list: Checklist; onC
       <ul className="mt-3 flex flex-col gap-1.5">
         {list.items.map((i) => (
           <li key={i.id} className="flex items-start gap-2.5 text-[13px] min-w-0">
-            <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={i.done} onChange={() => onChange(toggleItem(list, i.id))} aria-label={i.text} />
+            <input type="checkbox" className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent)]" checked={i.done} onChange={() => onChange(toggleItem(list, i.id))} aria-label={i.text} />
             <span className={`flex-1 min-w-0 [overflow-wrap:anywhere] ${i.done ? 'text-[var(--text-faint)] line-through' : ''}`}>{i.text}</span>
-            <span className="shrink-0 text-[11.5px] text-[var(--text-faint)]">
+            <span className="shrink-0 text-[12px] text-[var(--text-faint)]">
               {personName(i.assignee, tx)}{i.assignee && i.due ? ' · ' : ''}
               {i.due && <span className={isOverdue(i, day) ? 'text-[var(--warn)]' : ''}>{i.due}</span>}
             </span>
@@ -199,11 +204,16 @@ function ListCard({ list, onChange, onRemove, projects }: { list: Checklist; onC
       </ul>
       <form className="mt-3 grid gap-2 sm:grid-cols-[1fr_140px_140px_auto]" onSubmit={(e) => { e.preventDefault(); add() }}>
         <input className={inputClass} placeholder={tx('New item')} aria-label={tx('New item')} value={text} onChange={(e) => setText(e.target.value)} />
-        <select className={inputClass} aria-label={tx('Assignee')} value={who} onChange={(e) => setWho(e.target.value)}>
-          <option value="">{tx('Nobody')}</option>
-          <option value={ME}>{tx('Me')}</option>
-          {list.scope !== 'personal' && MEMBERS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-        </select>
+        {own && list.scope !== 'personal' ? (
+          <><input className={inputClass} aria-label={tx('Assignee')} placeholder={tx('Assignee')} list={`people-${list.id}`} maxLength={120} value={who === ME ? tx('Me') : who} onChange={(e) => setWho(e.target.value === tx('Me') ? ME : e.target.value)} />
+            <datalist id={`people-${list.id}`}><option value={tx('Me')} />{people.map((m) => <option key={m.id} value={m.name} />)}</datalist></>
+        ) : (
+          <select className={inputClass} aria-label={tx('Assignee')} value={who} onChange={(e) => setWho(e.target.value)}>
+            <option value="">{tx('Nobody')}</option>
+            <option value={ME}>{tx('Me')}</option>
+            {list.scope !== 'personal' && people.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </select>
+        )}
         <input type="date" className={inputClass} aria-label={tx('Due date')} value={due} onChange={(e) => setDue(e.target.value)} />
         <Primary type="submit" disabled={!text.trim()}>{tx('Add')}</Primary>
       </form>
@@ -226,7 +236,7 @@ function GoalRow({ goal, onChange, onRemove }: { goal: Goal; onChange: (g: Goal)
         </div>
       </div>
       <Bar pct={p.pct} label={goal.title} />
-      <p className="m-0 text-[11.5px] text-[var(--text-faint)]">{p.reached ? tx('Reached') : tx('{{pct}}% of the target', { pct: p.pct })}</p>
+      <p className="m-0 text-[12px] text-[var(--text-faint)]">{p.reached ? tx('Reached') : tx('{{pct}}% of the target', { pct: p.pct })}</p>
     </li>
   )
 }

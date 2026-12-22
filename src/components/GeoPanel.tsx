@@ -45,21 +45,28 @@ interface GeoPanelProps {
   panel?: boolean
 }
 
-/** Below this much room for the body, the panel scrolls as one piece. */
-const COMPACT_BELOW_PX = 360
+/** Below this much room (header included), the panel scrolls as one piece. */
+const COMPACT_BELOW_PX = 402
 
-/** True while the element is shorter than `px`. */
-function useShortHeight(ref: React.RefObject<HTMLElement>, px: number): boolean {
+/**
+ * True while the ROOM the panel has is shorter than `px`.
+ *
+ * The room, not the body: the card hugs its content, so a body that was short
+ * only because its sections had not rendered yet used to read as a short
+ * viewport, and the panel swapped scrollers once they did.
+ */
+function useShortRoom(el: HTMLElement | null, px: number): boolean {
   const [short, setShort] = useState(false)
   useEffect(() => {
-    const el = ref.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const measure = (): void => setShort(el.clientHeight > 0 && el.clientHeight < px)
+    // Desktop: the lane the card sits in. Phone: the sheet's visible band.
+    const room = el?.closest<HTMLElement>('[data-viewport-panel]') ?? el?.parentElement
+    if (!room || typeof ResizeObserver === 'undefined') return
+    const measure = (): void => { if (room.clientHeight > 0) setShort(room.clientHeight < px) }
     measure()
     const ro = new ResizeObserver(measure)
-    ro.observe(el)
+    ro.observe(room)
     return () => ro.disconnect()
-  })
+  }, [el, px])
   return short
 }
 
@@ -84,8 +91,8 @@ export default function GeoPanel({ viewerApiRef, panel = true }: GeoPanelProps) 
   const [tab, setTab] = useState<AdvancedTabId>('base')
   const close = (): void => setPanelOpen(false)
   const boundary = { message: t('panel.sectionFailed'), retryLabel: t('panel.sectionRetry') }
-  const bodyRef = useRef<HTMLDivElement>(null)
-  const compact = useShortHeight(bodyRef, COMPACT_BELOW_PX)
+  const [bodyEl, setBodyEl] = useState<HTMLDivElement | null>(null)
+  const compact = useShortRoom(bodyEl, COMPACT_BELOW_PX)
   const scrollBody = compact ? 'border-t border-[var(--border)]' : 'border-t border-[var(--border)] flex-1 overflow-y-auto overscroll-contain'
 
   // A sub-flow takes the whole body — one question at a time, with a way back.
@@ -121,7 +128,7 @@ export default function GeoPanel({ viewerApiRef, panel = true }: GeoPanelProps) 
             leave the body unreachable, so the whole thing becomes one scroller
             and only the tab bar stays stuck. */}
         <div
-          ref={bodyRef}
+          ref={setBodyEl}
           className={`flex-1 min-h-0 flex flex-col ${compact ? 'overflow-y-auto overscroll-contain' : ''}`}
         >
           <SectionBoundary {...boundary}>

@@ -22,7 +22,7 @@ export const copy: LangCopy = {
     rulesLabel: 'Die Regeln',
     rulesTitle: 'Alle Regeln, die der IFC-Validator prüft',
     rulesSub: '{n} Regeln, gruppiert wie im Validator. Jede verweist darauf, was sie bedeutet und wie man den Fehler in Revit, Archicad, Tekla, Allplan oder Civil 3D behebt.',
-    deliveryNote: 'Modelle von Nachunternehmern prüfen? Anforderungen einmal festlegen und einen Link schicken: <a>Demo der Lieferkontrolle ausprobieren</a> (auf Englisch).',
+    deliveryNote: 'Modelle von Nachunternehmern prüfen? Anforderungen einmal festlegen und einen Link schicken: <a>Demo der Lieferkontrolle ausprobieren</a>.',
   },
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ export const copy: LangCopy = {
       cta2: 'oder das Beispielmodell öffnen',
       note: 'Ohne Konto. IFC2x3, IFC4, IFC4x1 und IFC4x3, bis 2 GB pro Datei.',
       shots: [
-        { alt: 'IFC-Validierung eines zweigeschossigen Hauses im Browser: Health Score 77, ein Fehler und 161 Warnungen, die drei Korrekturen, die die meisten Punkte zurückbringen, und die 3D-Ansicht, die die 119 Elemente ohne Typ nacheinander anfährt', cap: 'Das öffentliche Duplex-Beispiel (2,3 MB, 7.181 Entitäten) erreicht 77 Punkte. „Show in 3D“ bei der ersten Korrektur zoomt auf die 119 Elemente ohne Typ; mit einem Zähler gehen Sie sie einzeln durch.' },
+        { alt: 'IFC-Validierung eines zweigeschossigen Hauses im Browser: Health Score 79, keine Fehler und 162 Warnungen, die drei Korrekturen, die die meisten Punkte zurückbringen, und die 3D-Ansicht, die die 119 Elemente ohne Typ nacheinander anfährt', cap: 'Das öffentliche Duplex-Beispiel (2,3 MB, 7.181 Entitäten) erreicht 79 Punkte. „In 3D zeigen“ bei der ersten Korrektur zoomt auf die 119 Elemente ohne Typ; mit einem Zähler gehen Sie sie einzeln durch.' },
         { alt: 'Liste der Probleme einer IFC-Validierung, nach Regel gruppiert, mit der Anzahl der Elemente, die jede Regel verletzen, und der Erklärung, wie man sie behebt', cap: 'Jede Regel lässt sich aufklappen: zu ihren Elementen und zu den Schritten, mit denen man sie in Revit, Archicad oder Tekla behebt.' },
       ],
       sections: [
@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       note: 'Ohne Konto, ohne Installation, und die Datei wird nicht hochgeladen.',
       heroSources: ['solibriPricing'],
       shots: [
-        { alt: 'IFC-Modell, im Browser mit eingeschalteter Kollisionsregel geprüft: Health Score 70, 36 Elementkollisionen an erster Stelle der Korrekturliste und die beteiligten Elemente in der 3D-Ansicht hervorgehoben', cap: 'Das Beispielmodell mit eingeschalteter Kollisionsregel: 36 Überlappungen zwischen Bounding Boxes, und der Score fällt von 77 auf 70. Das ist ein erster Filter innerhalb eines Modells, nicht die Kollisionsprüfung, die Solibri verkauft.' },
+        { alt: 'IFC-Modell, im Browser mit eingeschalteter Kollisionsregel geprüft: Health Score 72, 36 Elementkollisionen an erster Stelle der Korrekturliste und die beteiligten Elemente in der 3D-Ansicht hervorgehoben', cap: 'Das Beispielmodell mit eingeschalteter Kollisionsregel: 36 Überlappungen zwischen Bounding Boxes, und der Score fällt von 79 auf 72. Das ist ein erster Filter innerhalb eines Modells, nicht die Kollisionsprüfung, die Solibri verkauft.' },
         { alt: 'IDS-Prüfung im Browser: eine IDS-Spezifikation, die eine Feuerwiderstandsklasse für Wände verlangt und von den 57 Wänden des in 3D gezeigten IFC-Modells nicht erfüllt wird', cap: 'Eine IDS-1.0-Datei, gegen das Modell geprüft, kostenlos und ohne Konto: 57 Wänden fehlt die Feuerwiderstandsklasse, die die Spezifikation verlangt.' },
       ],
       sections: [

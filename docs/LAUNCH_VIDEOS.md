@@ -50,6 +50,61 @@ A file over budget (4 MB for a clip, 20 MB for the film; Cloudflare Pages
 allows 25 MB a file) is not published and the run says so. H.264 High, CRF 25,
 30 fps, no audio track, `faststart` for streaming.
 
+## Product films
+
+Four one-take films of about 15 seconds, `film-tour`, which joins them in 51, and two longer ones in Shanghai, with music, made in Blender instead of
+recorded from the screen. They use real public files, and every number in them
+comes from the product or from the data.
+
+| Film | What it shows | Source | Where it plays |
+|---|---|---|---|
+| `film-shanghai` (42 s) | Three files dropped on the city at sunset, one fixed, one compared in three versions, one opened by floors, then night | Our reference towers, OpenStreetMap | home cover, article `view-ifc-on-3d-map-online` |
+| `film-wukang` (30 s) | The Wukang Mansion opens into eight floors and is counted: 720 walls, 472 windows, 174 doors | Our reference model, OpenStreetMap | article `ifc-quantity-takeoff-online`; its silent loop on the home |
+| `film-repair` | 507 repeated names fixed in one press | Vienna apartment building, TU Wien | `/ifc-validator/`, home |
+| `film-compare` | 111 elements removed, 108 added between two versions | The same building, two versions | `/for-contractors/`, home |
+| `film-scan` | Golden Gate, 1,280 m from tower to tower | USGS 3DEP lidar | `/digital-twin-examples/`, home |
+| `film-trades` | Heating, ventilation and plumbing switched on one by one | DigitalHub, RWTH Aachen | `/for-engineering/`, home |
+
+The scenes live outside this repo, in `launch-film/scripts` (`f1_fix.py`,
+`f2_compare.py`, `f3_scan.py`, `f4_trades.py`, `f7_shanghai.py`, `f8_wukang.py`, with `_words` and `_sound` beside
+them). Blender renders frames without words; the words, figures and pointer are
+set per language afterwards, so a change of copy does not need a new render.
+
+```bash
+node scripts/video/product-films.mjs
+```
+
+That fits the exported films to the web, cuts the silent loops of the home page
+and updates the manifest. `npm run video` keeps these entries. Run
+`npm run seo:videos`, `seo:core` and `seo:solutions` afterwards.
+
+Sources and licences: `public/media/film/CREDITS.txt`.
+
+## CDE explainers
+
+Three films that explain the paid workspace in chapters, with music, for the blog
+articles that lead to the plans. Each one is an opening card (the problem), a few
+chapters recorded whole from the workspace preview on the Project plan (the hook of
+each chapter is its title) and the end card.
+
+| Film | Chapters | Articles |
+|---|---|---|
+| `cde-how-it-works` (~57 s) | upload, quality gate, tasks, client page | `iso-19650-cde-small-studio`, `ifc-delivery-control-walkthrough`, `iso19650-ifc-checklist` |
+| `cde-supplier-reception` (~40 s) | supplier link and inbox, quality gate | `supplier-ifc-upload-page-no-account`, `cde-supplier-data-isolation`, `ifc-reception-pilot-step-by-step`, `review-subcontractor-ifc-models` |
+| `cde-client-updates` (~40 s) | projects, client page, client updates | `weekly-bim-client-update`, `bim-project-email-templates`, `branded-client-portal-bim-delivery` |
+
+```bash
+npm run video -- --set cde --orient h     # record, ten languages (landscape only)
+npm run video:music                       # score each film to its cuts and add the sound
+```
+
+The chapters live in `scripts/video/cde.ts`, their words in `copy/<lang>.json`
+(`clips.cde-*`, `cde.<film>`). The music is synthesised by `scripts/video/cde_music.py`
+with the films' kit (`launch-film/scripts/sonido.py`, `PYTHON` needs numpy and scipy):
+the motif returns at each chapter, which starts on a soft hit, and the end card has
+its own figure. Placement and blog captions: `CDE_PLAN` in `src/lib/blog-scenes.ts`
+and `src/lib/blog-cde-films.ts`.
+
 ## How it works
 
 | File | Role |

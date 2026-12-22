@@ -81,16 +81,16 @@ export default function CertificateBrand() {
           <div className="flex items-start justify-between gap-3">
             {brand.logo
               ? <img src={brand.logo} alt={p('Your logo')} className="h-10 max-w-[160px] object-contain" />
-              : <span className="h-10 px-3 inline-flex items-center rounded-[6px] border border-dashed border-[var(--border)] text-[11.5px] text-[var(--text-faint)]">{p('Your logo here')}</span>}
-            <span className="text-[11px] text-[var(--text-faint)] font-mono">{cert.id}</span>
+              : <span className="h-10 px-3 inline-flex items-center rounded-[6px] border border-dashed border-[var(--border)] text-[12px] text-[var(--text-faint)]">{p('Your logo here')}</span>}
+            <span className="text-[12px] text-[var(--text-faint)] font-mono">{cert.id}</span>
           </div>
-          <p className="mt-4 text-[11.5px] uppercase tracking-[0.06em] text-[var(--text-faint)]">{p('Verified delivery')}</p>
+          <p className="mt-4 text-[12px] uppercase tracking-[0.06em] text-[var(--text-faint)]">{p('Verified delivery')}</p>
           <p className="mt-1 text-[15px] font-semibold [overflow-wrap:anywhere]">{cert.file}</p>
           <p className="text-[12.5px] text-[var(--text-dim)]">{p('Checked against {{profile}} on {{date}}', { profile: cert.profile, date: cert.date })}</p>
           <p className="mt-3 text-[28px] font-semibold tabular-nums" style={{ color: scoreColor(cert.score) }}>{cert.score}</p>
           <p className="text-[12.5px]">{p('For {{client}}', { client: cert.client })}</p>
-          <p className="mt-3 font-mono text-[11px] text-[var(--text-faint)] break-all">SHA-256 {cert.hash}</p>
-          <p className="mt-1 text-[11.5px] text-[var(--text-dim)] break-all">{verifyUrl(cert.id)}</p>
+          <p className="mt-3 font-mono text-[12px] text-[var(--text-faint)] break-all">SHA-256 {cert.hash}</p>
+          <p className="mt-1 text-[12px] text-[var(--text-dim)] break-all">{verifyUrl(cert.id)}</p>
           <p className="mt-3 pt-3 border-t border-[var(--border)] text-[12px] text-[var(--text-dim)]">{p('Issued by {{studio}}', { studio: brand.studio })}</p>
         </div>
       </Panel>

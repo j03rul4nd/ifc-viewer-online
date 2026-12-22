@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { editorialCopy } from '../../lib/blog-editorial-copy'
 
 export type SpatialDemoId =
   | 'poblenou-scan-ifc'
@@ -15,6 +16,8 @@ interface SpatialMediaDemoProps {
   description: string
   poster: string
   posterAlt: string
+  /** Language of the article: the fixed labels follow it. */
+  lang?: string
   launchLabel?: string
   readyLabel?: string
   height?: number
@@ -89,6 +92,7 @@ export default function SpatialMediaDemo({
   description,
   poster,
   posterAlt,
+  lang = 'en',
   launchLabel = 'Start live example',
   readyLabel = 'Interactive example ready',
   height = 520,
@@ -100,6 +104,7 @@ export default function SpatialMediaDemo({
   const [attempt, setAttempt] = useState(0)
   const [error, setError] = useState('')
   const config = DEMOS[demo]
+  const ui = editorialCopy(lang).toolDemo
 
   const viewerUrl = useMemo(() => {
     if (typeof window === 'undefined') return '#'
@@ -109,9 +114,10 @@ export default function SpatialMediaDemo({
     url.searchParams.set('validate', '0')
     url.searchParams.set('model', absoluteAsset(config.model))
     url.searchParams.set('name', config.fileName)
+    url.searchParams.set('lang', lang)
     if (config.map) url.searchParams.set('map', config.map)
     return url.href
-  }, [config])
+  }, [config, lang])
 
   const start = useCallback(() => {
     commandSentRef.current = false
@@ -129,13 +135,15 @@ export default function SpatialMediaDemo({
       if (!message || message.source !== 'ifc-validator' || typeof message.type !== 'string') return
 
       if (message.type === 'model-error') {
-        setError(typeof message.error === 'string' ? message.error : 'The IFC model could not be loaded.')
+        setError(ui.loadFailed)
         setPhase('error')
         return
       }
 
       if (message.type === 'model-loaded' && !commandSentRef.current) {
         commandSentRef.current = true
+        // The stored language of this origin can win over ?lang=: say it again once loaded.
+        frameRef.current?.contentWindow?.postMessage({ source: 'ifc-article-demo', type: 'ifcviewer:set-language', lang }, window.location.origin)
         // Map demos are driven by the iframe's own ?map= deep link. There is no
         // second media command to send: once the IFC is ready, map context keeps
         // streaming progressively inside the live frame.
@@ -158,17 +166,17 @@ export default function SpatialMediaDemo({
       if (message.type === 'result' && message.requestId === requestIdRef.current) {
         if (message.ok === true) setPhase('ready')
         else {
-          setError(typeof message.error === 'string' ? message.error : 'The spatial resource could not be started.')
+          setError(ui.loadFailed)
           setPhase('error')
         }
       }
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [config])
+  }, [config, ui, lang])
 
-  const status = phase === 'loading-model' ? 'Loading IFC…'
-    : phase === 'loading-media' ? 'Aligning spatial media…'
+  const status = phase === 'loading-model' ? ui.loading(0).replace(/\s*0\s?%/, '')
+    : phase === 'loading-media' ? ui.running
       : phase === 'ready' ? readyLabel
         : phase === 'error' ? error
           : ''
@@ -192,7 +200,7 @@ export default function SpatialMediaDemo({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#09090d] via-[rgba(9,9,13,0.38)] to-[rgba(9,9,13,0.12)]" />
             <div className="relative z-10 flex min-h-[390px] flex-col items-start justify-end p-5 sm:p-7">
-              <span className="mb-3 rounded-full border border-[rgba(103,232,249,0.35)] bg-[rgba(6,182,212,0.12)] px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest text-[#67e8f9]">LIVE 3D EXAMPLE</span>
+              <span className="mb-3 rounded-full border border-[rgba(103,232,249,0.35)] bg-[rgba(6,182,212,0.12)] px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest text-[#67e8f9]">{ui.live}</span>
               <h3 className="mb-2 text-[20px] font-semibold tracking-tight text-white sm:text-[24px]">{title}</h3>
               <p className="mb-5 max-w-2xl text-[13px] leading-6 text-slate-200 sm:text-[14px]">{description}</p>
               <button type="button" onClick={start} className="rounded-lg bg-[#0a8481] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#67e8f9]">
@@ -219,7 +227,7 @@ export default function SpatialMediaDemo({
             {phase === 'error' && (
               <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[rgba(9,9,13,0.9)] p-6 text-center">
                 <p className="max-w-lg text-[13px] leading-6 text-slate-200">{error}</p>
-                <button type="button" onClick={start} className="rounded-lg border border-slate-600 px-4 py-2 text-[12px] font-semibold text-white hover:bg-slate-800">Try again</button>
+                <button type="button" onClick={start} className="rounded-lg border border-slate-600 px-4 py-2 text-[12px] font-semibold text-white hover:bg-slate-800">{ui.retry}</button>
               </div>
             )}
           </>
@@ -227,7 +235,7 @@ export default function SpatialMediaDemo({
       </div>
       <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-faint)]">
         <span>{description}</span>
-        <a href={viewerUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent-2)] hover:underline">Open full viewer</a>
+        <a href={viewerUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent-2)] hover:underline">{ui.openFull}</a>
       </figcaption>
     </figure>
   )

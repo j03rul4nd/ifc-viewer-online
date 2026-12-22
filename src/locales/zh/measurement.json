@@ -348,7 +348,7 @@
     "missing_other": "{{total}} 个构件中有 {{count}} 个没有 IFC 工程量，未计入合计。",
     "note": "每个构件取一个值，净量优先于毛量。* = 并非所有构件都有。",
     "refresh": "重新计算",
-    "filename": "takeoff"
+    "filename": "工程量"
   },
   "notice": {
     "no-surface": "此点上方和下方都没有表面",

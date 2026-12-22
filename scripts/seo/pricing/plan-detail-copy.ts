@@ -112,7 +112,7 @@ const en: DetailCopy = {
     },
     pro: {
       title: 'Pro plan — clash detection, client reports and heavy files | IFC Viewer Online',
-      description: 'Pro for one person: clash detection with BCF, CSV and HTML, heavy files up to 150 MB opened for you, 5 GB of deliverables. {p}/month, {y} yearly.',
+      description: 'Pro for one person: clash detection with BCF, CSV and HTML, heavy files up to 150 MB opened for you. {p}/month, {y} yearly.',
       h1: 'Deliver checked models to your clients, on your own.',
       lead: 'For the person who sends models out: every revision checked, every change marked, every report with your name on it.',
       priceLine: '{p} per month · {y} per month billed yearly · 1 person',
@@ -139,7 +139,7 @@ const en: DetailCopy = {
           alt: 'Real capture: the HTML clash report exported from the Wukang Mansion model' },
         { h: 'Heavy files opened for you',
           problem: 'Models scattered across laptops, email attachments and transfer links that expire.',
-          body: 'Files up to 150 MB are opened on our servers, 20 a month, and your deliverables are kept online in the EU (5 GB). Larger files and 20 GB for your projects are coming. The viewer itself stays free and local.',
+          body: 'Files up to 150 MB are opened on our servers, 20 a month, and your deliverables are kept online in the EU. Larger files and 20 GB for your projects are coming. The viewer itself stays free and local.',
           saved: 'Open the last version of any project from any machine.',
           alt: 'Real capture: the Wukang Mansion IFC in the viewer, light theme, 3/4 view' },
       ],
@@ -148,7 +148,7 @@ const en: DetailCopy = {
         { row: 'Filter false positives', hand: 'Your judgement, every time', generic: 'Not included', plan: 'Ignore rules and a test matrix, saved' },
         { row: 'Hand results to the team', hand: 'Spreadsheet and screenshots', generic: 'Screenshots', plan: 'BCF 2.1 / 3.0, CSV, HTML report' },
         { row: 'Look professional to the client', hand: 'Depends on your template', generic: 'Another brand on the report', plan: 'Your logo on every report' },
-        { row: 'Keep projects', hand: 'Local folders and email', generic: 'Local files', plan: '5 GB of deliverables; 20 GB (coming)' },
+        { row: 'Keep projects', hand: 'Local folders and email', generic: 'Local files', plan: 'Your deliverables; 20 GB (coming)' },
       ],
       faq: [
         { q: 'Can I try clash detection now?', a: 'Yes. The preview in the free viewer runs the full test and shows every count; the first 20 issues are listed and exports are part of Pro.' },

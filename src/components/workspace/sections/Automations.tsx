@@ -166,9 +166,9 @@ export default function Automations({ embedded, actions }: SectionProps & { embe
         <SectionLabel>{tx('Running now')}</SectionLabel>
         <p className="mb-3 text-[13px] text-[var(--text-dim)]">{tx('{{runs}} firings in 30 days, about {{hours}} hours by your own estimates.', { runs: rules.reduce((a, r) => a + r.runs, 0), hours: fmtInt(Math.round(minutes / 60)) })}</p>
         <DataList rows={rules} rowKey={(r) => r.id} primaryHeader={tx('Automation')}
-          primary={(r) => <><p className="font-medium [overflow-wrap:anywhere]">{r.name}</p><p className="text-[11.5px] text-[var(--text-faint)]">{TRIGGER[r.trigger]} → {ACT[r.act]}</p></>}
+          primary={(r) => <><p className="font-medium [overflow-wrap:anywhere]">{r.name}</p><p className="text-[12px] text-[var(--text-faint)]">{TRIGGER[r.trigger]} → {ACT[r.act]}</p></>}
           columns={[
-            { key: 'runs', header: tx('In 30 days'), cell: (r) => <span className="text-[12.5px] tabular-nums">{fmtInt(r.runs)}</span> },
+            { key: 'runs', header: tx('Last 30 days'), cell: (r) => <span className="text-[12.5px] tabular-nums">{fmtInt(r.runs)}</span> },
             { key: 'each', header: tx('Saves each time'), hideOnPhone: true, cell: (r) => <span className="text-[12.5px] tabular-nums whitespace-nowrap">{r.minutes} min</span> },
           ]}
           actions={(r) => (
@@ -187,7 +187,7 @@ export default function Automations({ embedded, actions }: SectionProps & { embe
             {runs.map((run) => (
               <li key={run.id} className="px-3 py-2 flex flex-wrap gap-x-3 gap-y-0.5">
                 <span className="font-medium">{rules.find((x) => x.id === run.automation_id)?.name ?? '—'}</span>
-                <span className="text-[var(--text-faint)] font-mono text-[11.5px] [overflow-wrap:anywhere]">{run.subject}</span>
+                <span className="text-[var(--text-faint)] font-mono text-[12px] [overflow-wrap:anywhere]">{run.subject}</span>
                 <span className="text-[var(--text-dim)]">{(run.results ?? []).map((x) => runText(x, rules.find((y) => y.id === run.automation_id)?.to)).join(' · ')}</span>
               </li>
             ))}

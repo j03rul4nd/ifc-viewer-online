@@ -40,7 +40,7 @@ import { editorialCopy } from '../../src/lib/blog-editorial-copy'
 import { featureDemoCopy, featureDemoLinks } from '../../src/lib/blog-feature-demo-copy'
 import { bimoCopy } from '../../src/components/mascot/bimo-copy'
 import { serpWidth } from '../../src/lib/serp-width'
-import { HERO_SIZES, heroSources } from '../../src/lib/blog-hero'
+import { HERO_SIZES, hasHeroPicture, heroSources, postCard, postHero, shotSrc } from '../../src/lib/blog-hero'
 import { localizedMediaSrc, localizedSrc } from '../../src/lib/blog-image-lang'
 import { withRights, type DigitalSourceType, type ImageRights } from './image-metadata'
 import { explainerCss, explainerFigure } from '../iso/figure'
@@ -368,13 +368,12 @@ function postImages(post: BlogPost): SearchImage[] {
     images.push(image)
   }
 
-  const explicitHero = post.heroImage
-    && (post.heroImage.includes('/') || /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(post.heroImage))
+  const explicitHero = hasHeroPicture(post)
   if (explicitHero) {
     const heroBlock = post.content.find((block) => block.type === 'image' && block.src === post.heroImage)
     const heroVariant = post.heroImageVariants?.find((variant) => variant.src === post.heroImage)
     add({
-      url: mediaUrl(post.heroImage!),
+      url: mediaUrl(postHero(post)!),
       caption: post.heroAlt ?? post.title,
       credit: post.heroCredit ?? heroBlock?.credit ?? OWN_CREDIT,
       width: heroVariant?.width ?? heroBlock?.width,
@@ -392,12 +391,14 @@ function postImages(post: BlogPost): SearchImage[] {
       height: variant.height,
     })
   }
-  add({
-    url: mediaUrl(`blog/covers/${post.slug}.png`),
+  // Outside English the card only exists when there is no hero (see postCard).
+  const english = (post.lang ?? 'en') === 'en'
+  if (english || !explicitHero) add({
+    url: mediaUrl(postCard(post)),
     caption: `${post.title} — IFC Viewer Online article cover`,
     credit: 'IFC Viewer Online',
-    width: 1800,
-    height: 945,
+    width: english ? 1800 : 1200,
+    height: english ? 945 : 630,
   })
   for (const block of post.content) {
     if (block.type === 'image') {
@@ -413,7 +414,7 @@ function postImages(post: BlogPost): SearchImage[] {
       // A live demo shows its poster until the reader starts it — for a
       // crawler, the poster is the picture of the demo. The twin posts'
       // only capture of the full scene is one of these.
-      add({ url: mediaUrl(block.poster), caption: block.posterAlt, credit: OWN_CREDIT })
+      add({ url: mediaUrl(shotSrc(block.poster, post.lang ?? 'en')), caption: block.posterAlt, credit: OWN_CREDIT })
     } else if (block.type === 'video') {
       add({ url: mediaUrl(localizedMediaSrc(block.poster, block.localized, post.lang ?? 'en')), caption: block.caption ?? block.title, credit: OWN_CREDIT })
     }
@@ -427,7 +428,7 @@ function postImages(post: BlogPost): SearchImage[] {
  */
 function heroSrcSet(post: BlogPost, distDir: string): string | undefined {
   if (!post.heroImage?.includes('/')) return undefined
-  const sources = heroSources(post.heroImage)
+  const sources = heroSources(postHero(post)!)
   if (sources.length < 2) return undefined
   if (!sources.every((s) => existsSync(path.join(distDir, s.src)))) return undefined
   return sources.map((s) => `${mediaUrl(s.src)} ${s.width}w`).join(', ')
@@ -558,9 +559,9 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
       return `<figure><img src="${esc(mediaUrl(localizedSrc(block.src, block.localized, langOf(prefix))))}" alt="${esc(block.alt)}"${width}${height} loading="lazy" decoding="async" />${block.caption ? `<figcaption>${esc(block.caption)}</figcaption>` : ''}</figure>`
     }
     case 'spatial-demo':
-      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /><figcaption>${esc(block.readyLabel ?? block.title)}</figcaption></figure></section>`
+      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(shotSrc(block.poster, langOf(prefix))))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /><figcaption>${esc(block.readyLabel ?? block.title)}</figcaption></figure></section>`
     case 'sketch-demo':
-      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="500" loading="lazy" decoding="async" /></figure><p><a href="/sketch/">${esc(block.labels.open)}</a></p></section>`
+      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(shotSrc(block.poster, langOf(prefix))))}" alt="${esc(block.posterAlt)}" width="800" height="500" loading="lazy" decoding="async" /></figure><p><a href="/sketch/">${esc(block.labels.open)}</a></p></section>`
     case 'explainer':
       // The same figure the app fetches, inline: drawing, title and notes in the page's language.
       return `<style>${standaloneTokens()}${explainerCss()}</style>${explainerFigure(block.scene as SceneId, langOf(prefix))}`
@@ -572,7 +573,7 @@ function renderFallbackBlock(block: ContentBlock, prefix: string): string {
       return `<section><h3>${esc(c.steps[block.step])}</h3><p>${esc(c.body)} ${esc(c.sample)}</p><ol><li><a href="${esc(l.free)}">${esc(c.ladder.free)}</a></li><li><a href="${esc(l.demoStart)}">${esc(c.ladder.demo)}</a></li><li><a href="${esc(l.waitlist)}">${esc(c.ladder.waitlist)}</a> · <a href="${esc(l.talk)}">${esc(c.ladder.talk)}</a></li></ol></section>`
     }
     case 'tool-demo':
-      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(block.poster))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /></figure><p><a href="/${prefix}">${esc(editorialCopy(langOf(prefix)).post.openInteractiveViewer)}</a></p></section>`
+      return `<section><h2>${esc(block.title)}</h2><p>${esc(block.description)}</p><figure><img src="${esc(mediaUrl(shotSrc(block.poster, langOf(prefix))))}" alt="${esc(block.posterAlt)}" width="800" height="450" loading="lazy" decoding="async" /></figure><p><a href="/${prefix}">${esc(editorialCopy(langOf(prefix)).post.openInteractiveViewer)}</a></p></section>`
     case 'video': {
       const width = block.width ?? 1280
       const height = block.height ?? 720
@@ -643,7 +644,7 @@ function blogIndexBodyFallback(posts: BlogPost[], lang: string, prefix: string):
         <section aria-labelledby="static-blog-library">
           <h2 id="static-blog-library">${esc(copy.allGuidesTitle)}</h2>
           <p>${esc(copy.allGuidesDescription)}</p>
-          ${sortedPosts.map((post) => `<article><a href="${SITE}/${prefix}blog/${post.slug}/"><img src="${mediaUrl(`blog/covers/${post.slug}.png`)}" alt="" width="1800" height="945" loading="lazy" decoding="async" /><h3>${esc(post.title)}</h3></a><p>${esc(post.excerpt)}</p></article>`).join('\n          ')}
+          ${sortedPosts.map((post) => `<article><a href="${SITE}/${prefix}blog/${post.slug}/"><img src="${mediaUrl(postCard(post))}" alt="" loading="lazy" decoding="async" /><h3>${esc(post.title)}</h3></a><p>${esc(post.excerpt)}</p></article>`).join('\n          ')}
         </section>
         <section aria-labelledby="static-blog-faq">
           <h2 id="static-blog-faq">${esc(copy.faqTitle)}</h2>
@@ -1186,8 +1187,8 @@ function stampBlogImages(distDir: string): number {
     }
     // The responsive cuts the page draws (srcset) are the same picture.
     const cuts: Array<[string, string]> = []
-    const hero = post.heroImage?.includes('/') ? mediaUrl(post.heroImage) : undefined
-    if (post.heroImage && hero) for (const s of heroSources(post.heroImage)) cuts.push([mediaUrl(s.src), hero])
+    const hero = post.heroImage?.includes('/') ? mediaUrl(postHero(post)!) : undefined
+    if (post.heroImage && hero) for (const s of heroSources(postHero(post)!)) cuts.push([mediaUrl(s.src), hero])
     for (const block of post.content) {
       if (block.type === 'image') for (const s of block.srcSet ?? []) cuts.push([mediaUrl(localizedSrc(s.src, block.localized, post.lang ?? 'en')), mediaUrl(localizedSrc(block.src, block.localized, post.lang ?? 'en'))])
     }

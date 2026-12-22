@@ -2,12 +2,15 @@
   "model": {
     "loaded": "\"{{fileName}}\" 已加载 — {{count}} 个构件",
     "loadedFromCache": "\"{{fileName}}\" 已加载 — {{count}} 个构件（来自缓存 ⚡）",
+    "tryAnyway": "仍然尝试",
+    "notAutoValidated": "文件较大：为节省此设备的内存，未自动验证。需要时请点击“验证”。",
     "loadFailed": "加载失败：{{message}}",
     "demoUnavailable": "演示文件无法加载，请打开您自己的 IFC 文件。",
     "removeFailed": "无法移除模型：{{message}}",
     "urlLoadFailed": "无法加载链接的模型：{{message}}",
     "mapFailed": "无法打开地图模式：{{message}}",
     "scanLoadFailed": "无法加载链接中的扫描数据：{{message}}",
+    "scanLoaded": "已载入“{{fileName}}” — {{count}} 个点",
     "loadFailedNamed": "无法加载 \"{{fileName}}\" — {{reason}}",
     "serverProcessingAction": "大模型流式加载（抢先体验）",
     "serverProcessingOffer": "此文件对这台设备来说可能太大。从我们的服务器流式加载会对你有帮助吗？",
@@ -18,7 +21,9 @@
     "dropBcfHint": "请打开 BCF 面板以导入 .bcf 文件",
     "dropWeatherNoModel": "请先打开一个模型，再将 .epw 气象文件拖放到模型上",
     "mapDeclined": "该链接请求显示地图；在你允许之前，地图保持关闭（「地图」面板）。",
-    "heavyOnDevice": "“{{fileName}}”大小为 {{mb}} MB，对此设备来说较大。在此转换可能导致标签页关闭；在电脑上可以安全加载。"
+    "heavyOnDevice": "“{{fileName}}”大小为 {{mb}} MB，对此设备来说较大。在此转换可能导致标签页关闭；在电脑上可以安全加载。",
+    "batchLoaded_one": "{{name}} — 已加载 {{count}} 个模型",
+    "dropUnsupported_one": "{{count}} 个文件的格式不受支持"
   },
   "validation": {
     "complete": "验证完成 — 发现 {{count}} 个问题",
@@ -52,6 +57,7 @@
   },
   "viewer": {
     "gpuLost": "3D 视图丢失了图形内存。请重新加载以恢复。",
+    "lightMode": "页面在打开模型时意外关闭，现在以轻量模式运行。在电脑上可以看到更多细节。",
     "reload": "重新加载"
   },
   "requirements": {

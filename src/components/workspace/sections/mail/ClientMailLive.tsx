@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react'
 import { Banner, DataList, Field, Head, Panel, Primary, Quiet, Skeleton, Tabs, inputClass, useSubTab } from '../../ui'
 import { paidApi, type ApiContact, type ApiDelivery, type ApiMail, type PaidErrorCode } from '../../../../lib/cloud/paid-client'
-import { usePaidQuery } from '../../../../hooks/usePaidQuery'
+import { usePaidQuery, useRefreshWhile } from '../../../../hooks/usePaidQuery'
 import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
 import { DEFAULT_ACCENT, isHex } from './editorial/tokens'
 import ContactsLive from './ContactsLive'
@@ -48,6 +48,7 @@ export default function ClientMailLive() {
   const [notice, setNotice] = useState<string | null>(null)
   const waiting = box.data.messages.filter((m) => m.status === 'awaiting').length
   const error = box.error ?? contacts.error
+  useRefreshWhile(!!usage.data?.sending && box.data.messages.some((m) => m.status === 'queued'), box.reload)
   const show = (t: TabId) => { setTab(t); if (t === 'write') contacts.reload() }
 
   return (
@@ -127,12 +128,12 @@ function Write({ mx, contacts, toContacts, onQueued }: { mx: Mx; contacts: ApiCo
           <div className="max-h-[180px] overflow-auto space-y-1.5">
             {people.map((c) => (
               <label key={c.id} className="flex items-center gap-2 text-[13px]">
-                <input type="checkbox" className="accent-[var(--accent)]" checked={to.includes(c.id)} onChange={(e) => setTo((t) => (e.target.checked ? [...t, c.id] : t.filter((x) => x !== c.id)))} />
+                <input type="checkbox" className="w-4 h-4 shrink-0 accent-[var(--accent)]" checked={to.includes(c.id)} onChange={(e) => setTo((t) => (e.target.checked ? [...t, c.id] : t.filter((x) => x !== c.id)))} />
                 <span className="min-w-0 truncate">{c.name ?? c.email} <span className="text-[var(--text-faint)]">{c.name ? c.email : ''}</span></span>
               </label>
             ))}
           </div>
-          <p className="mt-1.5 text-[11.5px] text-[var(--text-faint)]">{mx('Each person gets their own e-mail and does not see the others.')}</p>
+          <p className="mt-1.5 text-[12px] text-[var(--text-faint)]">{mx('Each person gets their own e-mail and does not see the others.')}</p>
         </fieldset>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Field label={mx('Your name or company')}><input className={inputClass} maxLength={80} value={f.company} onChange={set('company')} /></Field>

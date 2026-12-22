@@ -48,7 +48,7 @@ const de: LangPack = {
         { lead: 'Bleib einfach.', text: 'Öffne Kollisionen, lass Hart mit der Standardtoleranz und gruppiere nach Geschoss.' },
         { lead: 'Geh dahin, wo es wehtut.', text: 'Fang beim Geschoss mit den meisten Kollisionen an, und dort beim Gewerkepaar, das sich wiederholt.' },
       ],
-      image: { file: 'live-clash-hotel-vela-groups.jpg', alt: 'Kollisionen gruppiert nach Geschoss und Gewerkepaar', caption: 'Kollisionen nach Geschoss gruppiert, an einem Hotelmodell. Von dieser Ansicht gehe ich aus.' },
+      image: { file: 'clash-groups-by-storey.jpg', alt: 'Kollisionen gruppiert nach Geschoss', caption: 'Kollisionen nach Geschoss gruppiert, an einem Hotelmodell. Von dieser Ansicht gehe ich aus.' },
       close: [
         'Der kostenlose Lauf zeigt 20 Kollisionen vollständig und die echte Gesamtzahl für den Rest. So kennst du die Größe des Problems, bevor du alles siehst. Nichts wird hochgeladen.',
         'Die vollständige Liste, gespeicherte Läufe und der BCF-Export sind Pro. Pro ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet.',
@@ -69,7 +69,7 @@ const de: LangPack = {
         { lead: 'Blende aus, was du nicht brauchst.', text: 'Räume, Möbel, Beschriftungen. Oder exportiere getrennt nach Gewerk oder Geschoss.' },
         { lead: 'Lass das 3D weg.', text: 'Wenn du die Daten brauchst, liefert „Ohne 3D prüfen“ den Health Score und alle Befunde, ohne Geometrie zu laden.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Ein IFC im Browser prüfen, ohne es hochzuladen', caption: 'Alles läuft auf deinem Rechner. Das ist der Grund, und die Grenze.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Ein IFC im Browser prüfen, ohne es hochzuladen', caption: 'Alles läuft auf deinem Rechner. Das ist der Grund, und die Grenze.' },
       close: [
         'Die meisten fehlgeschlagenen Ladevorgänge, die wir sehen, sind Dateien über 300 MB. Dafür: andere Tabs schließen und einen Desktop-Browser nehmen.',
         'Streaming wandelt das Modell einmal um und schickt es in Teilen, sodass eine Datei mit mehreren hundert MB auf einem normalen Laptop aufgeht. Das ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet.',
@@ -110,7 +110,7 @@ const de: LangPack = {
         { lead: 'Ein Link pro Nachunternehmer.', text: 'Sie prüfen ihr IFC im Browser, bevor sie es schicken.' },
         { lead: 'Du entscheidest.', text: 'Der Bericht kommt mit dem Modell, und bei jedem Befund nimmst du an, gibst zurück oder erteilst eine Ausnahme.' },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Ablauf der Lieferannahme vom Paket bis zur Entscheidung', caption: 'Der ganze Ablauf auf einem Bildschirm. Aus der laufenden Version aufgenommen.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Übersichtstabelle mit vier IFC-Dateien, ihrem Health Score, den Ergebnissen für IDS und Dateiname sowie Schaltflächen zum Abnehmen und Ablehnen', caption: 'Vier Lieferungen gegen ein Paket: eine erfüllt es, zwei fallen bei der IDS durch, eine beim Dateinamen.' },
       close: [
         'Der Plan ergänzt das gehostete Projekt: geteilter Link, Versionsverlauf und 5 Plätze, für {{price.project.monthly}} im Monat ({{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung). Die ersten 10 Kunden bekommen 30 % Rabatt für 12 Monate.',
         'Das ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet, mit diesen Konditionen.',
@@ -194,7 +194,7 @@ const de: LangPack = {
         { lead: 'Speichere ein Regelprofil.', text: 'Behalte die Regeln, die deinem Auftraggeber wichtig sind, damit die nächste Prüfung dort startet.' },
         { lead: 'Prüf eine Lieferung, bevor sie ankommt.', text: 'Ein Paket (IDS, Mindestscore, Dateiname) für deine nächste Lieferung.', link: { label: 'Paket festlegen', path: '/delivery' } },
       ],
-      image: { file: 'verifiable-ifc-quality-report-1600x900.jpg', alt: 'Verifizierbarer Qualitätsbericht eines IFC-Modells', caption: 'Das Zertifikat einer Prüfung. Eines der Dinge, die dein Konto behält.' },
+      image: { file: 'screens/proof/certificate-crop.jpg', alt: 'Verifizierbarer Qualitätsbericht eines IFC-Modells', caption: 'Das Zertifikat einer Prüfung. Eines der Dinge, die dein Konto behält.' },
       close: [
         'Alles oben ist kostenlos und läuft in deinem Browser.',
         'Öffne dasselbe Projekt auf einem anderen Rechner, und deine früheren Scores sind da. Nichts einzurichten.',
@@ -236,7 +236,7 @@ const de: LangPack = {
         { lead: 'Blende ganze Kategorien aus.', text: 'Räume, Möbel, Beschriftungen. Was ausgeblendet ist, kostet nichts mehr.' },
         { lead: 'Lass das 3D weg.', text: 'Wenn du die Daten brauchst, liefert „Ohne 3D prüfen“ den Health Score und alle Befunde, ohne Geometrie zu laden.' },
       ],
-      image: { file: 'validate-ifc-locally-no-upload-1600x900.jpg', alt: 'Ein IFC im Browser prüfen, ohne es hochzuladen', caption: 'Alles läuft auf deinem Rechner. Das ist der Grund, und die Grenze.' },
+      image: { file: 'ifc-model-checker-missing-material-selected.jpg', alt: 'Ein IFC im Browser prüfen, ohne es hochzuladen', caption: 'Alles läuft auf deinem Rechner. Das ist der Grund, und die Grenze.' },
       close: [
         'Die meisten fehlgeschlagenen Ladevorgänge, die wir sehen, sind Dateien über 300 MB. Dafür: andere Tabs schließen, einen Desktop-Browser nehmen oder das Modell getrennt nach Gewerk oder Geschoss exportieren.',
         'Ich baue einen Weg, Dateien mit mehreren hundert MB auf einem normalen Laptop zu öffnen. Er ist noch nicht fertig, und ich verkaufe ihn nicht vorher.',
@@ -316,7 +316,7 @@ const de: LangPack = {
         { lead: 'Projekt, {{price.project.monthly}} im Monat.', text: 'Pro aktivem Projekt, 5 Plätze inklusive, Nachunternehmer kostenlos. {{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung.' },
         { lead: 'Gründerkonditionen.', text: 'Die ersten 10 Kunden mit Projekt oder Organisation bekommen 30 % Rabatt für 12 Monate.', link: { label: 'Pläne ansehen', path: '@pricing' } },
       ],
-      image: { file: 'live-reception-demo-flow.jpg', alt: 'Ablauf der Lieferannahme vom Paket bis zur Entscheidung', caption: 'Der Lieferablauf, den der Projekt-Plan hostet. Aus der laufenden Version aufgenommen.' },
+      image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Übersichtstabelle mit vier IFC-Dateien, ihrem Health Score, den Ergebnissen für IDS und Dateiname sowie Schaltflächen zum Abnehmen und Ablehnen', caption: 'Vier Lieferungen gegen ein Paket: eine erfüllt es, zwei fallen bei der IDS durch, eine beim Dateinamen.' },
       close: [
         'Der Viewer, der Health Score, IDS und BCF bleiben kostenlos. Nichts wandert hinter eine Bezahlschranke.',
         'Wenn nichts davon für dich passt, ignorier diese Mail. Ich schreibe dazu nicht noch einmal.',

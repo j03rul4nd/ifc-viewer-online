@@ -1,0 +1,79 @@
+{
+  "add": "Add",
+  "addTitle": "Add to the scene",
+  "addHint": "No model needed. Pick what you have and it opens in 3D.",
+  "close": "Close",
+  "back": "Back",
+  "kinds": {
+    "photo": "Photo",
+    "video": "Video",
+    "drone": "Drone video",
+    "pointcloud": "Point cloud",
+    "splat": "Splat",
+    "colmap": "Photo capture (COLMAP)",
+    "ifc": "IFC model"
+  },
+  "hints": {
+    "photo": "From Photos, Files or the camera. iPhone HEIC works.",
+    "video": "MP4 or iPhone MOV. Plays on a screen in the scene.",
+    "drone": "Add the .SRT file from the drone too and we place the flight on the map.",
+    "pointcloud": "Laser scans: LAS, LAZ, COPC, PLY, E57 info.",
+    "splat": "Photo-real 3D captures: SOG, SPZ, SPLAT, PLY.",
+    "colmap": "cameras + images files from a photo reconstruction, with or without the photos.",
+    "ifc": "A BIM model. Opens on top of whatever is already here."
+  },
+  "camera": {
+    "photo": "Take photo",
+    "video": "Record"
+  },
+  "problem": {
+    "title": "Some files need a different format",
+    "heic-unsupported": "{{file}}: this browser cannot show iPhone HEIC photos. On iPhone, Safari opens them; elsewhere, export as JPEG (Photos → Share → Options → Most compatible).",
+    "hevc-maybe": "{{file}}: iPhone MOV clips are often HEVC, which only Safari plays. If it stays black, set Camera → Formats → Most compatible, or export as MP4."
+  },
+  "drone": {
+    "title": "Drone video added",
+    "placed": "Flight found: {{points}} positions, {{seconds}} s. The map is centred where it starts.",
+    "found": "Flight found: {{points}} positions, {{seconds}} s.",
+    "noTrack": "No flight data in this clip. Add the .SRT file the drone saved next to it to place it on the map.",
+    "addSrt": "Add .SRT file",
+    "to3d": "Turn into 3D",
+    "to3dBody": "Turning a drone video into a 3D capture runs on our servers. It is a paid feature in early access: leave your email and we tell you when it opens.",
+    "notify": "Notify me",
+    "emailPlaceholder": "Your email",
+    "sent": "Thanks. We will write when it opens.",
+    "failed": "Could not save the email. Try again later.",
+    "done": "Done"
+  },
+  "added": "Added to the scene",
+  "examples": {
+    "title": "Examples",
+    "hint": "Real captures, ready to explore. One tap to open.",
+    "open": "Open",
+    "opening": "Opening…",
+    "failed": "That example could not be downloaded. Check the connection and try again.",
+    "points": "{{count}} points",
+    "size": "{{mb}} MB"
+  },
+  "types": {
+    "lidar": "LiDAR",
+    "photogrammetry": "Photogrammetry",
+    "splat": "Splat",
+    "colmap": "COLMAP"
+  },
+  "typeHelp": {
+    "lidar": "Measured by a laser scanner: accurate geometry.",
+    "photogrammetry": "Rebuilt from photos.",
+    "splat": "A photo-real capture made of soft coloured blobs.",
+    "colmap": "Camera positions and sparse points from a photo reconstruction."
+  },
+  "card": {
+    "source": "Source",
+    "fit": "Show all",
+    "hide": "Hide",
+    "show": "Show"
+  },
+  "share": {
+    "export": "Share"
+  }
+}

@@ -13,6 +13,8 @@ import {
   MESH_TEXTURE_EXTENSIONS,
   POINTCLOUD_EXTENSIONS,
   SCENE_FILE_SUFFIX,
+  SHAPEFILE_SIDECARS,
+  SPLAT_EXTENSIONS,
   VECTOR_EXTENSIONS,
 } from './drop-routing'
 import { VIDEO_ACCEPT, VIDEO_FILE_EXTENSIONS } from '../video/video-types'
@@ -38,16 +40,25 @@ export interface AddDataCard {
   panel: DataPanelKind | null
   /** Display codes ('LAS', 'MP4', '.scene.json'). Not translated. */
   formats: string[]
-  /** Disabled until an IFC model is in the scene. */
+  /** Disabled until an IFC model (or a georeferenced scan/splat that anchors the map) is in the scene. */
   needsModel: boolean
 }
 
-const LAYER_EXTENSIONS = ['.geojson', '.json', '.csv', '.tsv'] as const
+/**
+ * The map can be set up once something places the scene on Earth: an IFC model,
+ * or a scan/splat whose CRS gave the scene an anchor (its centre reprojected to
+ * lat/lon), so a scan alone opens on its real street.
+ */
+export function canSetUpMap(models: number, sceneAnchored: boolean): boolean {
+  return models > 0 || sceneAnchored
+}
+
+const LAYER_EXTENSIONS = ['.geojson', '.gpkg', '.shp', '.kml', '.kmz', '.gpx', '.city.json', '.gml', '.csv'] as const
 const MESH_FORMAT_EXTENSIONS = [...MESH_ENTRY_EXTENSIONS] as const
 
 /** '.las' → 'LAS'; the scene suffix stays literal so it reads as a file name. */
 export function formatCodes(exts: readonly string[]): string[] {
-  return exts.map((ext) => ext === SCENE_FILE_SUFFIX ? ext : ext.replace(/^\./, '').toUpperCase())
+  return exts.map((ext) => ext === '.city.json' ? 'CityJSON' : ext === SCENE_FILE_SUFFIX ? ext : ext.replace(/^\./, '').toUpperCase())
 }
 
 /** Point-cloud codes without the ambiguous text formats doubling as layer codes. */
@@ -97,7 +108,7 @@ const ARCHIVE_ACCEPT = ['.zip', '.ifczip', '.gz', '.tgz', '.tar', '.rar', '.7z']
 
 export function acceptFor(kind: AddDataKind | 'any', flags: AddDataFlags): string {
   switch (kind) {
-    case 'pointcloud': return POINTCLOUD_EXTENSIONS.join(',')
+    case 'pointcloud': return [...POINTCLOUD_EXTENSIONS, ...SPLAT_EXTENSIONS].join(',')
     case 'video': return VIDEO_ACCEPT
     case 'ifc': return [...IFC_EXTENSIONS, ...ARCHIVE_ACCEPT].join(',')
     case 'mesh': return [...MESH_ENTRY_EXTENSIONS, ...MESH_SIDECAR_EXTENSIONS, ...MESH_TEXTURE_EXTENSIONS].join(',')
@@ -108,10 +119,10 @@ export function acceptFor(kind: AddDataKind | 'any', flags: AddDataFlags): strin
       return ''
     case 'any': {
       const parts: string[] = [...IFC_EXTENSIONS, ...IDS_EXTENSIONS]
-      if (flags.pointcloud) parts.push(...POINTCLOUD_EXTENSIONS)
+      if (flags.pointcloud) parts.push(...POINTCLOUD_EXTENSIONS, ...SPLAT_EXTENSIONS)
       if (flags.video) parts.push(...VIDEO_FILE_EXTENSIONS)
       if (flags.mesh) parts.push(...MESH_ENTRY_EXTENSIONS, ...MESH_SIDECAR_EXTENSIONS, ...MESH_TEXTURE_EXTENSIONS)
-      parts.push(...VECTOR_EXTENSIONS, '.json', ...ARCHIVE_ACCEPT)
+      parts.push(...VECTOR_EXTENSIONS, ...SHAPEFILE_SIDECARS, '.jsonl', '.json', ...ARCHIVE_ACCEPT)
       return parts.join(',')
     }
   }

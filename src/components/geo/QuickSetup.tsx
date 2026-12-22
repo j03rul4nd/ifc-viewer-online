@@ -11,7 +11,7 @@ import { useGeoStore } from '../../stores/geoStore'
 import { PROP_ASSETS_KB } from '../../lib/geo/props-assets'
 import { SCENE_PRESETS, matchPreset, type ScenePreset, type ScenePresetId } from '../../lib/geo/scene-presets'
 import { useGeoCtl } from './useGeoController'
-import { useBasemapOptions, MapStyleChoices } from './sections/BasemapSection'
+import { useBasemapOptions, MapStyleChoices, NationalMapChoices } from './sections/BasemapSection'
 import { LookChoices } from './sections/LookChoices'
 import { MapPrivacy } from './sections/MapPrivacy'
 import { IconBuildings, IconPlan, IconSparkle, IconTerrain } from './icons'
@@ -74,6 +74,7 @@ export function QuickSetup() {
         onSelect={ctl.selectBasemap}
       />
       <MapStyleChoices />
+      <NationalMapChoices />
       <LookChoices />
 
       <Caption>{t('quick.show')}</Caption>

@@ -30,7 +30,7 @@ export const copy: LangCopy = {
       note: 'Aperçu : l’offre Reception est conçue et présentée ici avec des données d’exemple. Elle n’est pas encore en vente et rien n’est enregistré. Vérifier un modèle est gratuit et fonctionne dès aujourd’hui.',
       hero: {
         alt: 'Vue d’ensemble Reception d’un projet résidentiel avec des données d’exemple : actions du jour, heures et euros économisés estimés, et fournisseurs par jalon',
-        cap: 'Le chantier d’un coup d’œil, avec des données d’exemple : ce qu’il faut contrôler aujourd’hui, les économies estimées avec leurs hypothèses et chaque fournisseur par jalon. Interface en espagnol.',
+        cap: 'Le chantier d’un coup d’œil, avec des données d’exemple : ce qu’il faut contrôler aujourd’hui, les économies estimées avec leurs hypothèses et chaque fournisseur par jalon.',
       },
       sections: [
         {
@@ -44,7 +44,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Comment ça marche', h2: 'De vos exigences au rapport pour le maître d’ouvrage',
-          sub: 'Toutes les captures ci-dessous montrent la conception de Reception avec des données d’exemple (projet "Mirador del Turia", dix fournisseurs). L’interface est en espagnol.',
+          sub: 'Toutes les captures ci-dessous montrent la conception de Reception avec des données d’exemple (projet "Mirador del Turia", dix fournisseurs).',
           steps: [
             { h: 'Publiez vos exigences sous forme de lien', p: 'Règles, IDS et score minimal par statut ISO 19650. Les sous-traitants reçoivent la version approuvée ; un ancien lien continue de fonctionner.', alt: 'Bibliothèque de règles avec un changement de version, son effet sur le même modèle et un bouton pour créer le lien destiné aux sous-traitants', cap: 'Ce qui change entre deux versions de règles et le lien envoyé aux sous-traitants.' },
             { h: 'Les sous-traitants vérifient gratuitement avant l’envoi', p: 'Sans compte. Ils voient le score, ce qui échoue, les éléments concernés et le [guide de correction](fix) de chaque règle, si bien que la plupart des erreurs sont corrigées avant de vous parvenir.', alt: 'Page fournisseur sans compte affichant un score de 84, un nom de fichier erroné et la liste des corrections', cap: 'La page que voit un sous-traitant : ce qui passe, ce qui échoue et comment renommer le fichier.' },
@@ -115,7 +115,7 @@ export const copy: LangCopy = {
       note: 'Aperçu : l’offre Project est conçue et présentée ici avec des données d’exemple. Elle n’est pas encore en vente et rien n’est enregistré. Vérifier un modèle avec votre IDS est gratuit et fonctionne dès aujourd’hui.',
       hero: {
         alt: 'Tableau de bord Project avec des données d’exemple : Health Score par projet et sa tendance, problèmes ouverts par personne et échéances menacées',
-        cap: 'Le tableau de bord de l’équipe, avec des données d’exemple : santé de chaque projet, charge par personne et échéances menacées. Interface en espagnol.',
+        cap: 'Le tableau de bord de l’équipe, avec des données d’exemple : santé de chaque projet, charge par personne et échéances menacées.',
       },
       sections: [
         {
@@ -129,7 +129,7 @@ export const copy: LangCopy = {
         },
         {
           kind: 'flow', label: 'Comment ça marche', h2: 'Des règles de l’entreprise au modèle publié',
-          sub: 'Toutes les captures ci-dessous montrent la conception de Project avec des données d’exemple. L’interface est en espagnol.',
+          sub: 'Toutes les captures ci-dessous montrent la conception de Project avec des données d’exemple.',
           steps: [
             { h: 'Écrivez les règles une fois, sous forme de phrases', p: 'Classe, condition, exigence et gravité, y compris la géométrie (dégagement devant les portes, hauteur libre) et les relations (porte dans un mur). Chaque règle est en IDS 1.0.', alt: 'Éditeur de règles avec des règles de géométrie et de relation, les résultats sur le modèle d’exemple et un problème créé avec sa correction', cap: 'Règles de géométrie et de relation vérifiées sur un modèle d’exemple.' },
             { h: 'Gérez-les à l’échelle de l’entreprise', p: 'Une bibliothèque partagée avec versions, auteur, relecture et approbation (l’auteur n’approuve pas sa propre règle), commentaires et export en IDS.', alt: 'Bibliothèque de règles de l’entreprise avec une version en relecture, les changements de v2 à v3 et des commentaires', cap: 'Un jeu de règles en relecture : ce qui a changé, qui l’approuve et l’historique.' },

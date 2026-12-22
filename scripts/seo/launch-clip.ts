@@ -6,13 +6,15 @@ import { videoClip } from '../../src/lib/videos/videos-page'
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** The persona story each landing plays under its hero (manifest `page`). */
-export const PERSONA_CLIP = {
-  validator: 'persona-bim-coordinator',
+/** What each landing plays under its hero: the product film that shows its
+ *  subject (scripts/video/product-films.mjs), or a persona story where there is
+ *  none. The other persona stories stay on /videos/. */
+export const LANDING_CLIP = {
+  validator: 'film-repair',
   cde: 'persona-studio-owner',
-  contractors: 'persona-contractor',
-  engineering: 'persona-mep-engineer',
-  twin: 'persona-asset-owner',
+  contractors: 'film-compare',
+  engineering: 'film-trades',
+  twin: 'film-scan',
 } as const
 
 export function launchClipFigure(id: string, lang: string, label?: string): string {
@@ -20,7 +22,7 @@ export function launchClipFigure(id: string, lang: string, label?: string): stri
   if (!c) return ''
   const v = c.landscape
   return `\n        <figure class="shot clip" data-clip="${esc(id)}">
-          <video controls muted playsinline preload="none" width="${v.width}" height="${v.height}" poster="${v.poster}" aria-label="${esc(label ?? c.title)}" style="display:block;width:100%;height:auto">
+          <video controls${id.startsWith('film-') ? '' : ' muted'} playsinline preload="none" width="${v.width}" height="${v.height}" poster="${v.poster}" aria-label="${esc(label ?? c.title)}" style="display:block;width:100%;height:auto">
             <source src="${v.src}" type="video/mp4" />
           </video>
         </figure>`

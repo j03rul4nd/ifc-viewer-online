@@ -195,5 +195,109 @@
         }
       }
     }
+  },
+  "ui": {
+    "copy": "Copy {{what}}",
+    "unsaved": "Unsaved change",
+    "edit": "Edit",
+    "autoFix": "AUTO-FIX",
+    "rule": "Rule:",
+    "path": "Path:",
+    "edits": "{{count}} edit",
+    "edits_other": "{{count}} edits",
+    "errors": "{{count}} err",
+    "warnings": "{{count}} warn",
+    "exportTitle": "Export element data",
+    "export": "Export",
+    "exportAs": "Export {{format}}",
+    "goTo": "Go to {{name}}",
+    "unsavedEdits": "{{count}} unsaved edit",
+    "unsavedEdits_other": "{{count}} unsaved edits",
+    "discard": "Discard",
+    "discardTitle": "Discard all unsaved edits to this element",
+    "clear": "Clear",
+    "isolateType": "Isolate in 3D: show only this type",
+    "frame3d": "Frame in the 3D view",
+    "typeIssues": "{{count}} validation issue",
+    "typeIssues_other": "{{count}} validation issues"
+  },
+  "layer": {
+    "actions": {
+      "clip": "Make a clip",
+      "frame": "Frame",
+      "hideOthers": "Hide others",
+      "isolate": "Isolate",
+      "remove": "Remove",
+      "removeConfirm": "Click again to remove",
+      "showAll": "Show all again",
+      "title": "Actions"
+    },
+    "advanced": {
+      "hint": "Fine corrections. Most layers never need them.",
+      "pcPanel": "Open the full point cloud panel",
+      "title": "Advanced"
+    },
+    "appearance": "Appearance",
+    "credit": "Source: {{source}}",
+    "crop": {
+      "bottom": "Bottom",
+      "floaters": "Remove floaters",
+      "height": "Height range",
+      "heightHint": "Shared by every scan in the scene.",
+      "radius": "Crop with a radius",
+      "radiusSize": "Radius",
+      "title": "Crop",
+      "top": "Top",
+      "unavailable": "This layer cannot be cropped here."
+    },
+    "gone": "This layer is no longer in the scene.",
+    "openFromPoint": "Layer controls",
+    "place": {
+      "alignMap": "Align with the map",
+      "beside": "Place next to model",
+      "besideHint": "Put it beside the model, floor on floor, without overlapping.",
+      "exact": "exact value",
+      "fit": "Fit to model",
+      "fitHint": "Sit it on the model: centred, floor on floor.",
+      "handle": "Handle in the 3D view",
+      "handleMove": "Move",
+      "handleOff": "Off",
+      "handleTurn": "Turn",
+      "hint": "Type a value or drag.",
+      "needModel": "Open an IFC model to use these.",
+      "reset": "Reset placement",
+      "title": "Placement"
+    },
+    "type": {
+      "scan": "Point cloud"
+    },
+    "update": {
+      "failed": "Could not replace the file. The layer is unchanged.",
+      "officialLidar": "Update from official LiDAR",
+      "reload": "Reload",
+      "reloadHint": "Read the same file again.",
+      "reloadPick": "Pick the file to read it again.",
+      "replace": "Replace file",
+      "replaceHint": "Keeps the placement and the look.",
+      "working": "Working…",
+      "title": "Update"
+    },
+    "visible": "Visible",
+    "count": {
+      "points": "{{n}} points",
+      "splats": "{{n}} splats",
+      "cameras": "{{n}} cameras"
+    },
+    "terrain": {
+      "lifted": "Fitted to terrain (+{{m}} m)",
+      "undo": "Undo",
+      "seated": "Set on the ground ({{m}} m)"
+    },
+    "model": {
+      "title": "Model from the scan",
+      "show": "Show model",
+      "seeThrough": "See-through",
+      "fit": "Fit to the scan: {{fit}} RMS"
+    }
   }
 }

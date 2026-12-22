@@ -101,6 +101,9 @@
     "collapsePanel": "Réduire le panneau",
     "shareReport": "Partager",
     "shareReportTitle": "Copier le lien du rapport à partager",
+    "copyForAi": "Copier pour l’IA",
+    "copyForAiTitle": "Copier le rapport en texte pour Claude ou ChatGPT",
+    "copied": "Copié",
     "reportLinkCopied": "Lien copié — collez-le pour partager votre Health Score",
     "reportLinkError": "Impossible de copier le lien — réessayez"
   },
@@ -275,7 +278,7 @@
     "iso19650": "ISO",
     "classification": "Class.",
     "mep": "MEP",
-    "clash": "Clash"
+    "clash": "Conflit"
   },
   "customProfile": {
     "title": "Nouveau profil personnalisé",
@@ -648,7 +651,13 @@
       "project-georef-mismatch": "Le géoréférencement diffère du modèle de référence {{reference}}. Exportez avec les mêmes coordonnées partagées et la même conversion cartographique que la référence.",
       "project-storey-offset": "Les niveaux d'étage diffèrent du modèle de référence {{reference}}. Alignez les niveaux sur la référence avant l'export.",
       "project-origin-shift": "Ce modèle est placé loin du modèle de référence {{reference}}. Vérifiez les unités et utilisez l'origine partagée de la référence.",
-      "project-discipline-misplaced": "La discipline de ce modèle ne correspond pas à certains de ses éléments ({{classes}}), par ex. des gaines dans un modèle de structure. Il a probablement été exporté avec une portée ou un filtre erronés, ou ces éléments appartiennent au modèle d'une autre discipline. Vérifiez le filtre d'export ou déplacez-les vers le bon modèle."
+      "project-discipline-misplaced": "La discipline de ce modèle ne correspond pas à certains de ses éléments ({{classes}}), par ex. des gaines dans un modèle de structure. Il a probablement été exporté avec une portée ou un filtre erronés, ou ces éléments appartiennent au modèle d'une autre discipline. Vérifiez le filtre d'export ou déplacez-les vers le bon modèle.",
+      "revit-export-defaults": "Le fichier semble exporté avec les réglages par défaut : les éléments sans correspondance de classe IFC sont devenus des proxys et les quantités de base étaient désactivées. Configurez la correspondance des classes IFC, activez « Exporter les quantités de base », puis exportez à nouveau.",
+      "revit-shared-coordinates": "Le décalage topographique semble appliqué deux fois (dans le placement du site et dans la conversion cartographique). Exportez avec une seule base de coordonnées, par exemple « Coordonnées partagées » avec un exportateur récent.",
+      "tekla-no-storeys": "Toutes les pièces se trouvent sur un seul niveau. Associez le modèle aux étages du bâtiment dans les paramètres d’export pour que chaque pièce soit rattachée au sien.",
+      "script-converter": "Le fichier semble écrit par un script ou un convertisseur : l’en-tête est vide, OwnerHistory est absent ou l’encodage du texte est incorrect. Corrigez le script d’export ou les réglages du convertisseur.",
+      "guid-copy-cluster": "Plusieurs éléments partagent le même GlobalId, ce qui est typique d’éléments ou de groupes copiés. Régénérez les identifiants en double.",
+      "mapconversion-scale": "L’échelle de la conversion cartographique ne correspond pas à l’unité de longueur du projet : le modèle est décalé d’un facteur 1000. Réglez l’échelle selon l’unité (0,001 pour les millimètres)."
     },
     "why": {
       "structure": {
@@ -661,6 +670,90 @@
       "mep": {
         "RULE_MISSING_TYPE": "Pratique CVC/fluides : tronçons et terminaux sont dimensionnés et spécifiés sur leur type (ex. IfcDuctSegmentType) ; sans lui, les nomenclatures de réseaux restent vides."
       }
+    },
+    "title": "Cause probable",
+    "tool": "Exporté depuis {{tool}}",
+    "toolVersion": "Exporté depuis {{tool}} {{version}}",
+    "evidence": "D’après : {{rules}}",
+    "tools": {
+      "other": "un autre outil",
+      "unknown": "un outil inconnu"
     }
+  },
+  "message": {
+    "noName": "L’élément n’a pas de Name",
+    "noLongName": "{{cls}} n’a pas de LongName",
+    "duplicateName": "Name « {{name}} » en double parmi les éléments de même niveau",
+    "namePattern": "Le Name « {{name}} » ne respecte pas le modèle {{pattern}}",
+    "noType": "Aucun IfcTypeObject n’est associé à l’élément",
+    "duplicateGuid": "GlobalId « {{guid}} » en double (déjà présent à #{{id}})",
+    "badGuid": "Le GlobalId « {{guid}} » n’est pas un GUID IFC valide : il doit comporter exactement 22 caractères parmi [0-9A-Za-z_$].",
+    "missingPset": "Jeu de propriétés obligatoire « {{pset}} » manquant",
+    "emptyPropertyMany": "La propriété « {{prop}} » de « {{pset}} » est vide ou nulle ({{n}} éléments).",
+    "emptyProperty": "La propriété « {{prop}} » de « {{pset}} » est vide ou nulle.",
+    "noMaterial": "{{cls}} n’a pas de matériau associé (IfcRelAssociatesMaterial).",
+    "directInBuilding": "L’élément est placé directement dans IfcBuilding : il devrait être dans un IfcBuildingStorey.",
+    "mepClash": "{{a}} « {{aName}} » (réseaux) est en conflit avec {{b}} « {{bName}} » (structure).",
+    "clash": "{{a}} « {{aName}} » est en conflit avec {{b}} « {{bName}} »",
+    "emptyStorey": "IfcBuildingStorey ne contient ni éléments ni espaces.",
+    "headerDescription": "FILE_DESCRIPTION est vide dans l’en-tête STEP de l’IFC : ajoutez une description de la livraison pour la traçabilité.",
+    "headerAuthor": "FILE_NAME n’indique pas d’auteur dans l’en-tête STEP de l’IFC.",
+    "headerResponsible": "L’en-tête IFC n’indique ni auteur ni organisation : l’ISO 19650 exige une responsabilité de l’information traçable.",
+    "projectLongName": "IfcProject n’a pas de LongName (nom officiel du projet), nécessaire aux livraisons formelles.",
+    "storeyElevation": "IfcBuildingStorey n’a pas d’Elevation, nécessaire aux plans d’étage et à l’analyse énergétique.",
+    "noClassification": "{{cls}} n’a pas de référence de classification.",
+    "noSystem": "{{cls}} n’est affecté à aucun IfcSystem.",
+    "proxy": "Élément proxy non converti en type IFC adapté ({{pct}} % des éléments de la maquette sont des proxys). Réexportez depuis le logiciel d’origine ou convertissez les familles en éléments IFC typés.",
+    "oldSchema": "Le fichier utilise le schéma {{schema}}. Passez à IFC4 ou IFC4X3 pour profiter de toutes les fonctions.",
+    "orphanOpening": "IfcOpeningElement n’est relié à aucun élément hôte par IfcRelVoidsElement : les ouvertures orphelines provoquent des erreurs de géométrie dans les visionneuses et les exports.",
+    "spaceArea": "IfcSpace n’a pas de quantité NetFloorArea, nécessaire à l’analyse énergétique, aux tableaux de surfaces et au métré.",
+    "noPort": "{{cls}} n’a pas de connexion IfcDistributionPort : les tronçons isolés sont exclus des calculs de débit et d’énergie.",
+    "sameElevation": "IfcBuildingStorey partage l’altitude {{elev}} m avec un autre étage du même bâtiment : des altitudes en double signalent un niveau mal configuré."
+  },
+  "shared": {
+    "badge": "Rapport partagé",
+    "excellent": "Excellent",
+    "good": "Bon",
+    "fair": "Moyen",
+    "poor": "Faible",
+    "critical": "Critique",
+    "shown": "Problèmes · {{count}} affichés",
+    "topOf": "(les {{shown}} premiers sur {{total}})",
+    "error": "erreur",
+    "warning": "avertissement",
+    "info": "info",
+    "howToFix": "Comment corriger",
+    "fullGuide": "Guide complet →",
+    "moreInGroup": "+{{n}} de plus dans ce groupe",
+    "passed": "Cette maquette respecte toutes les règles de validation.",
+    "ctaTitle": "Validez votre propre maquette IFC",
+    "ctaText": "Gratuit · Sans envoi · Sans compte · {{rules}} règles de validation · Dans tout navigateur",
+    "ctaButton": "Ouvrir la visionneuse IFC",
+    "privacyNote": "Le fichier IFC n’a jamais quitté le navigateur de l’expéditeur. Seul ce rapport est partagé.",
+    "privacyPolicy": "Politique de confidentialité"
+  },
+  "screen": {
+    "avg": "moy. {{n}}",
+    "avgTitle": "La moyenne est de {{avg}}/100 sur {{n}} maquettes validées (médiane {{p50}}, meilleurs 10 % dès {{p90}}).",
+    "badge": "Badge",
+    "badgeTitle": "Copier un badge Health Score (Markdown) à coller dans votre dossier de livraison",
+    "badgeCopied": "Badge copié. Collez-le dans votre dossier de livraison.",
+    "aiCopied": "Rapport copié. Collez-le dans Claude ou ChatGPT.",
+    "copyFailed": "Copie dans le presse-papiers impossible. Réessayez.",
+    "exportFailed": "Échec de l’export {{format}} : {{msg}}",
+    "exportsFailed": "{{failed}} exports {{format}} sur {{total}} ont échoué. Voyez chaque maquette dans la liste."
+  },
+  "bcfList": {
+    "due": "Échéance {{date}}",
+    "auto": "auto",
+    "goTo": "Aller à la vue",
+    "deleteTopic": "Supprimer le sujet",
+    "deleteAsk": "Supprimer ?",
+    "yes": "Oui",
+    "titlePlaceholder": "Titre du sujet…",
+    "removeView": "Retirer la vue",
+    "all": "Tous",
+    "search": "Rechercher des sujets…",
+    "noMatch": "Aucun sujet ne correspond au filtre"
   }
 }

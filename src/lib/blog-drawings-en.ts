@@ -4,7 +4,12 @@ import type { BlogPost } from './blog-posts'
 // the real app with the Poblenou demo. Limits are in the text on purpose: anyone
 // who opens a real DXF will find them anyway.
 
-const shot = (name: string) => ({ type: 'image' as const, src: `blog/images/${name}.jpg`, width: 1600, height: 900 })
+/** Screens captured once per language (blog-localized-shots.ts). */
+const shot = (name: string) => ({
+  type: 'image' as const, src: `blog/images/${name}.jpg`, width: 1600, height: 900,
+  srcSet: [{ src: `blog/images/${name}-800.webp`, width: 800 }, { src: `blog/images/${name}.webp`, width: 1600 }],
+  localized: true as const, sizes: '(max-width: 860px) 100vw, 820px',
+})
 
 export const DRAWINGS_POSTS_EN: BlogPost[] = [
   {

@@ -177,6 +177,12 @@
       "frameGroup": "Inquadra gruppo",
       "emptyGroup": "Gruppo vuoto: trascina qui modelli o nuvole",
       "looseClouds": "Nuvole di punti non assegnate",
+      "splats": "Gaussian splat (acquisizioni fotorealistiche)",
+      "splatCount": "{{formatted}} gaussiane",
+      "removeSplat": "Rimuovi splat",
+      "realityCaptures": "Rilievi fotografici",
+      "realityCount": "{{formatted}} foto",
+      "removeReality": "Rimuovi rilievo",
       "dropToCreate": "Rilascia per creare un gruppo",
       "newGroup": "Nuovo gruppo",
       "defaultName": "Gruppo {{n}}",
@@ -193,7 +199,8 @@
         "single": "File singolo"
       },
       "editScan": "Modifica nel pannello Nuvola di punti",
-      "topics": "Argomenti: {{names}}"
+      "topics": "Argomenti: {{names}}",
+      "openLayer": "Apri i controlli"
     },
     "scope": {
       "label": "Ambito",
@@ -389,7 +396,7 @@
     "copyGlobalId": "Copia GlobalId",
     "more": "Altre azioni"
   },
-  "wheelHintEngage": "Fai clic nella vista, poi usa la rotellina per lo zoom · oppure {{key}} + rotellina",
+  "wheelHintEngage": "Fai clic nella vista, poi usa la rotellina per avanzare · oppure {{key}} + rotellina",
   "explorer": {
     "cardLabel": "Dettagli della selezione",
     "navLabel": "Muoversi nella scena",
@@ -405,7 +412,7 @@
     "helpClick": "Fai clic su qualsiasi cosa per vederne i dati.",
     "helpDrag": "Trascina per ruotare.",
     "helpPan": "Trascina con il tasto destro, o con due dita, per spostarti.",
-    "helpWheel": "Rotellina o pizzico per lo zoom dove punti (prima fai clic nella vista).",
+    "helpWheel": "Rotellina o pizzico ti portano dove punti, senza limite, anche attraverso i muri. Maiusc + rotellina sposta di lato (prima fai clic nella vista).",
     "helpDouble": "Doppio clic su un punto per ruotarvi attorno.",
     "explore": "Esplora",
     "liveCount_one": "{{count}} in diretta",

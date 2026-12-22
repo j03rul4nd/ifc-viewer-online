@@ -198,6 +198,7 @@ interface CardProps {
 }
 
 function BcfTopicCard({ topic, onOpen, onStatusCycle, onNavigate, onDelete }: CardProps) {
+  const { t } = useTranslation('validation')
   const hasCamera   = !!topic.viewpoints[0]?.cameraPosition
   const hasSnapshot = topic.viewpoints[0]?.snapshotBase64
   const commentCnt  = topic.comments.length
@@ -232,9 +233,9 @@ function BcfTopicCard({ topic, onOpen, onStatusCycle, onNavigate, onDelete }: Ca
           <div className="flex items-center gap-2 text-[10px] text-[var(--text-faint)] font-mono flex-wrap">
             {commentCnt > 0 && <span>{commentCnt} {commentCnt === 1 ? 'comment' : 'comments'}</span>}
             {topic.assignedTo && <span>→ {topic.assignedTo}</span>}
-            {topic.dueDate && <span>Due {formatDate(topic.dueDate)}</span>}
+            {topic.dueDate && <span>{t('bcfList.due', { date: formatDate(topic.dueDate) })}</span>}
             {topic.source === 'generated' && (
-              <span className="border border-[var(--border)] px-1 rounded text-[8px]">gen</span>
+              <span className="border border-[var(--border)] px-1 rounded text-[8px]">{t('bcfList.auto')}</span>
             )}
           </div>
         </div>
@@ -253,7 +254,7 @@ function BcfTopicCard({ topic, onOpen, onStatusCycle, onNavigate, onDelete }: Ca
           {hasCamera && (
             <button
               onClick={(e) => { e.stopPropagation(); onNavigate(topic) }}
-              title="Navigate to viewpoint"
+              title={t('bcfList.goTo')}
               className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-faint)] hover:text-[var(--text)] border border-transparent hover:border-[var(--border)] transition-colors"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -263,7 +264,7 @@ function BcfTopicCard({ topic, onOpen, onStatusCycle, onNavigate, onDelete }: Ca
           )}
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(topic.guid) }}
-            title="Delete topic"
+            title={t('bcfList.deleteTopic')}
             className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-faint)] hover:text-[var(--danger)] border border-transparent hover:border-[var(--danger)]/30 transition-colors"
           >
             <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -375,11 +376,11 @@ function BcfDetailView({ topicGuid, viewer, onBack, onDeleted }: DetailProps) {
         </button>
         {showDeleteConfirm ? (
           <div className="flex items-center gap-1">
-            <span className="text-[9px] text-[var(--danger)]">Delete?</span>
+            <span className="text-[9px] text-[var(--danger)]">{t('bcfList.deleteAsk')}</span>
             <button
               onClick={handleDelete}
               className="px-1.5 h-5 text-[9px] font-medium rounded bg-[var(--danger)]/10 text-[var(--danger)] border border-[var(--danger)]/30"
-            >Yes</button>
+            >{t('bcfList.yes')}</button>
             <button
               onClick={() => setShowDeleteConfirm(false)}
               className="px-1.5 h-5 text-[9px] text-[var(--text-faint)] border border-[var(--border)] rounded"
@@ -388,7 +389,7 @@ function BcfDetailView({ topicGuid, viewer, onBack, onDeleted }: DetailProps) {
         ) : (
           <button
             onClick={() => setShowDeleteConfirm(true)}
-            title="Delete topic"
+            title={t('bcfList.deleteTopic')}
             className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-faint)] hover:text-[var(--danger)] border border-transparent hover:border-[var(--danger)]/30 transition-colors"
           >
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -408,7 +409,7 @@ function BcfDetailView({ topicGuid, viewer, onBack, onDeleted }: DetailProps) {
             onChange={(e) => setLocalTitle(e.target.value)}
             onBlur={() => localTitle.trim() && save({ title: localTitle.trim() })}
             className="w-full text-[13px] font-semibold text-[var(--text)] bg-transparent border-b border-transparent focus:border-[var(--accent)] outline-none pb-0.5 transition-colors placeholder:text-[var(--text-faint)]"
-            placeholder="Topic title…"
+            placeholder={t('bcfList.titlePlaceholder')}
           />
         </div>
 
@@ -517,7 +518,7 @@ function BcfDetailView({ topicGuid, viewer, onBack, onDeleted }: DetailProps) {
                   </button>
                   <button
                     onClick={() => save({ viewpoints: topic.viewpoints.filter((v) => v.guid !== vp.guid) })}
-                    title="Remove viewpoint"
+                    title={t('bcfList.removeView')}
                     className="absolute top-0.5 right-0.5 w-4 h-4 bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border)] rounded flex items-center justify-center opacity-0 group-hover/vp:opacity-100 transition-opacity"
                   >
                     <svg width="6" height="6" viewBox="0 0 6 6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -952,7 +953,7 @@ function BcfListView({ viewer, onSelectTopic, onCreateNew }: ListViewProps) {
                 : { color: 'var(--text-faint)', border: '1px solid transparent' }
             }
           >
-            All {topics.length}
+            {t('bcfList.all')} {topics.length}
           </button>
           {statChips.filter((c) => c.count > 0).map((chip) => (
             <button
@@ -986,7 +987,7 @@ function BcfListView({ viewer, onSelectTopic, onCreateNew }: ListViewProps) {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search topics…"
+              placeholder={t('bcfList.search')}
               className="w-full text-[10px] bg-transparent text-[var(--text)] pl-5 pr-1 h-5 outline-none placeholder:text-[var(--text-faint)]"
             />
           </div>
@@ -1030,7 +1031,7 @@ function BcfListView({ viewer, onSelectTopic, onCreateNew }: ListViewProps) {
         )}
 
         {filtered.length === 0 && topics.length > 0 && (
-          <p className="text-[10px] text-[var(--text-faint)] text-center py-6 italic">No topics match the filter</p>
+          <p className="text-[10px] text-[var(--text-faint)] text-center py-6 italic">{t('bcfList.noMatch')}</p>
         )}
 
         {filtered.map((topic) => (

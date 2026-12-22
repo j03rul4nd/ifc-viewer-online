@@ -22,6 +22,8 @@ export { readSource } from './safe-io'
 import {
   SITE, viewerUrl, embedHtml, fixGuideUrl, SKETCH_URL, TWIN_SCENES, TWIN_BUILDER_URL, portSearch,
 } from './links'
+import { basemaps, gisScene, gisSceneInput, readGis } from './gis'
+import { findFeatures } from './features'
 
 // Validation and IDS hold the whole model in WASM memory: two at a time at most.
 const HEAVY_JOBS = 2
@@ -128,6 +130,7 @@ export function registerTools(server: McpServer): void {
       isolate: z.string().max(80).optional().describe('Show only this IFC class, e.g. IfcWall, IfcDoor, IfcSpace.'),
       ui: z.enum(['full', 'minimal', 'kiosk', 'client', 'article']).optional().describe('Interface preset: full (all panels), minimal, kiosk (no chrome), client (read-only for clients), article (for embedding in pages).'),
       validate: z.boolean().optional().describe('Run validation after loading (default true).'),
+      find: z.string().max(200).optional().describe('Open the viewer with its search box showing this text (e.g. "cut the model" or "hide the doors on level 2"). The person presses Enter to run it.'),
       scans: z.array(z.string().max(MAX_STR).url()).max(20).optional().describe('Public point-cloud URLs (LAS/LAZ/E57/PLY…) to load with the models.'),
       lang,
     },
@@ -136,6 +139,57 @@ export function registerTools(server: McpServer): void {
     try {
       return text({ viewerUrl: viewerUrl(a), embedHtml: embedHtml(a), note: 'The viewer downloads the files itself, so their host must allow cross-origin requests (CORS). Without a public URL, the user can open ' + SITE + ' and drop the file on the page.' })
     } catch (e) { return fail(e) }
+  })
+
+  // ── Finding the way around ──────────────────────────────────────────────────
+
+  server.registerTool('find_feature', {
+    title: 'Find a feature of the viewer',
+    description:
+      'Search what IFC Viewer Online can do, in plain words and any of its ten languages ("cut the building to see inside", "el modelo sale en el mar", "共有"). Returns the matching features with what each does, what it needs first and how to reach it; with model URLs, also a link that opens the viewer with its search box ready. An empty query lists everything. Use it when the user asks how to do something in the viewer, where a tool is, or whether it can do something, instead of guessing.',
+    inputSchema: {
+      query: z.string().max(200).describe('What the person wants to do, in their own words.'),
+      models: z.array(z.string().max(MAX_STR).url()).max(20).optional().describe('Public IFC URLs, to get a link that opens them with the search box ready.'),
+      limit: z.number().int().min(1).max(20).optional().describe('Most features to return (default 5).'),
+      lang,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async (a) => {
+    try { return text(findFeatures(a.query, a)) } catch (e) { return fail(e) }
+  })
+
+  // ── Maps and GIS ────────────────────────────────────────────────────────────
+
+  server.registerTool('read_gis_file', {
+    title: 'Read a GIS file',
+    description:
+      'Describe a map data file: GeoJSON, GeoPackage (.gpkg), Shapefile (.shp with its parts beside it, or a .zip), CityJSON or CityGML. Per layer: feature count, points/lines/polygons/3D solids, coordinate system, bounding box in latitude/longitude, the height it carries, its fields with their values, and a few sample records. Runs locally; nothing is uploaded. Use it before open_gis_scene to choose a layer and colours, or when the user asks what is in a GIS file or whether it is 2D or 3D.',
+    inputSchema: {
+      source: z.string().min(1).max(MAX_STR).describe('Local path or public http(s) URL of the file.'),
+      layer: z.string().max(200).optional().describe('Only this layer of a GeoPackage.'),
+      sample: z.number().int().min(0).max(20).optional().describe('Records to show per layer (default 2).'),
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  }, async (a) => {
+    try { return text(await heavy(() => readGis(a.source, a))) } catch (e) { return fail(e) }
+  })
+
+  server.registerTool('list_basemaps', {
+    title: 'List background maps',
+    description:
+      'List the background maps the viewer can show: official aerial photos and topographic maps of Spain, Catalonia, France, Switzerland, Germany, North Rhine-Westphalia, the Netherlands, Austria, Norway, the United States and Japan, and the worldwide ones, each with its id and the credit its licence asks for. With a latitude and longitude, only the official maps that cover that point, most local first. Use it to pick the `basemap` of open_gis_scene, or when the user wants a sharper or official map of a place.',
+    inputSchema: { lat: z.number().min(-85).max(85).optional(), lon: z.number().min(-180).max(180).optional() },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async (a) => text(basemaps(a.lat !== undefined && a.lon !== undefined ? { lat: a.lat, lon: a.lon } : undefined)))
+
+  server.registerTool('open_gis_scene', {
+    title: 'Open models and GIS layers together on the map',
+    description:
+      'Build a link that opens several IFC models and several GIS layers together on the 3D map: 2D zones, 3D buildings, points and routes from GeoJSON, GeoPackage, Shapefile, CityJSON or CityGML, over the background map you choose. The link holds the whole scene in its fragment, so nothing is stored anywhere. Also returns the scene as JSON, to host or edit. Use it when the user wants to see a project in its city, mix zoning or 3D city data with a model, or share a GIS scene. Give the link to the user to click.',
+    inputSchema: gisSceneInput,
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async (a) => {
+    try { return text(await gisScene(a)) } catch (e) { return fail(e) }
   })
 
   // ── Technical drawings ──────────────────────────────────────────────────────
@@ -182,7 +236,7 @@ export function registerTools(server: McpServer): void {
   server.registerTool('list_digital_twins', {
     title: 'List live digital twin scenes',
     description:
-      'List the ready-made city digital twins (Barcelona, Helsinki, Tokyo): georeferenced IFC models on terrain and the OpenStreetMap city, painted with live open data (bikes, EV chargers, traffic, air quality, trains). Each has a link and an embed link. Also returns the link to the twin builder, where the user builds their own twin (AGV warehouse, import tracking) from a CSV or live feed. Use it when the user asks for a digital twin demo or wants to start one.',
+      'List the ready-made city scenes: a GIS zone in Aachen that mixes three IFC models with GeoPackage and GeoJSON layers, and the live digital twins (Barcelona, Helsinki, Tokyo): georeferenced IFC models on terrain and the OpenStreetMap city, painted with live open data (bikes, EV chargers, traffic, air quality, trains). Each has a link and an embed link. Also returns the link to the twin builder, where the user builds their own twin (AGV warehouse, import tracking) from a CSV or live feed. Use it when the user asks for a digital twin demo or wants to start one.',
     inputSchema: {},
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async () => text({ scenes: TWIN_SCENES, twinBuilder: TWIN_BUILDER_URL, sceneFormat: 'A scene is one JSON (models, data layers, live device bindings, map, camera). Host your own and open it with ' + SITE + '/?scene=<url>.' }))

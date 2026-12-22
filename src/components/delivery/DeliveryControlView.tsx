@@ -6,6 +6,7 @@
 // Everything runs in this browser. The hosted parts (portal, history,
 // notifications) are early access with an email, not functional billing.
 
+import SiteHeader from '../site-header/SiteHeader'
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { IDS_EXAMPLES } from '../../lib/ids/ids-examples'
@@ -38,7 +39,7 @@ import NotifyMeForm from '../pricing/NotifyMeForm'
 import { LocaleSuggestion } from '../LocaleSuggestion'
 import PackageBuilder, { PackageSummary, payloadFromState, requirementCount, stateFromPayload, type BuilderState } from './PackageBuilder'
 import { downloadText, printHtml, stemOf } from './download'
-import { Check, Moon, Sun, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 
 type Tf = (k: string, o?: Record<string, unknown>) => string
 
@@ -105,7 +106,6 @@ export default function DeliveryControlView() {
   const { t: tt, i18n } = useTranslation('delivery' as never)
   const t = tt as unknown as Tf
   const { t: ti } = useTranslation('ids')
-  const { t: tb } = useTranslation('toolbar')
   // Same setting as the home and pricing pages: a saved choice, else the system.
   const [theme, setTheme] = useState<'light' | 'dark'>(readSiteTheme)
   const toggleTheme = (): void => {
@@ -121,7 +121,6 @@ export default function DeliveryControlView() {
     root.setAttribute('data-theme', theme)
     return () => { if (prev) root.setAttribute('data-theme', prev); else root.removeAttribute('data-theme') }
   }, [theme])
-  const themeLabel = tb('theme.toggle', { mode: theme === 'light' ? tb('theme.light') : tb('theme.dark') })
   /** Accept on a failing row asks once, inline. */
   const [confirming, setConfirming] = useState<string | null>(null)
   const lang = i18n.language
@@ -410,6 +409,7 @@ export default function DeliveryControlView() {
 
   return (
     <div className={`min-h-full bg-[var(--bg)] text-[var(--text)] ${theme === 'light' ? 'lp-light' : ''}`} data-theme={theme}>
+      <SiteHeader onHome={() => { window.location.href = import.meta.env.BASE_URL }} onTheme={toggleTheme} />
       <main className="mx-auto w-full max-w-[1040px] px-4 py-6 sm:py-10 flex flex-col gap-6">
         <header className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -420,16 +420,6 @@ export default function DeliveryControlView() {
             </nav>
             <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
               <LocaleSuggestion mode="switch" className="flex items-center gap-2 text-[12.5px] text-[var(--text-dim)]" />
-              <button
-                type="button"
-                onClick={toggleTheme}
-                title={themeLabel}
-                aria-label={themeLabel}
-                className="flex items-center justify-center h-8 w-8 rounded-md text-[var(--text-dim)] hover:bg-[var(--bg-hover)] hover:text-[var(--text)]"
-              >
-                {theme === 'light' ? <Sun aria-hidden size={15} /> : <Moon aria-hidden size={15} />}
-              </button>
-              <a href="/" className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)]">{t('header.backToViewer')}</a>
             </div>
           </div>
           {role === 'supplier' && locked ? (
@@ -448,7 +438,7 @@ export default function DeliveryControlView() {
         </header>
 
         {role === 'receiver' && (
-          <nav className="sticky top-0 z-10 -mx-4 px-4 flex gap-6 border-b border-[var(--border)] bg-[var(--bg)]" role="tablist">
+          <nav className="sticky top-[56px] min-[1120px]:top-[64px] z-10 -mx-4 px-4 flex gap-6 border-b border-[var(--border)] bg-[var(--bg)]" role="tablist">
             <button type="button" role="tab" aria-selected={tab === 'requirements'} className={tabBtn('requirements')} onClick={() => setTab('requirements')}>
               {t('tabs.requirementsShort')} <span className="text-[var(--text-faint)]">· {requirementCount(payload)}</span>
             </button>
@@ -556,8 +546,9 @@ export default function DeliveryControlView() {
                           <div role="row" className={`${grid} px-3 py-2.5`}>
                             <div role="cell" className="col-span-3 sm:col-span-1 min-w-0">
                               <p className="m-0 truncate font-mono text-[12.5px]" title={r.name}>{r.name}</p>
+                              {/* What a dropped report proves is never cut short. */}
                               {rep && (
-                                <p className="m-0 truncate text-[11.5px] text-[var(--text-faint)] tabular-nums">
+                                <p className={`m-0 text-[11.5px] text-[var(--text-faint)] tabular-nums ${r.fromReport || otherPkg ? 'break-words' : 'truncate'}`}>
                                   {shortHash(rep.file.sha256)}
                                   {r.fromReport && <> · {t('check.fromReport')} · <span className={r.integrity === 'intact' ? 'text-[var(--ok)]' : 'text-[var(--danger)]'}>{t(r.integrity === 'intact' ? 'check.intact' : 'check.edited')}</span></>}
                                   {r.fromReport && ifcHashes.has(rep.file.sha256) && <> · {t('check.hashMatch')}</>}

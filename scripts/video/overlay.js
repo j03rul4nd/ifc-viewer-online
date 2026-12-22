@@ -6,7 +6,7 @@
 (() => {
   if (window.__lv) return
   const css = `
-  #lv-root{position:fixed;inset:0;pointer-events:none;z-index:2147483647;font-family:var(--font-sans,Inter,system-ui,sans-serif)}
+  #lv-root{position:fixed;inset:0;pointer-events:none;z-index:2147483647;font-family:Geist,'Noto Sans JP','Noto Sans SC','Noto Sans Thai',system-ui,sans-serif}
   #lv-cursor{position:fixed;left:0;top:0;width:26px;height:26px;transform:translate(-100px,-100px);transition:opacity .3s}
   #lv-cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
   .lv-ripple{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid var(--accent,#0f6b63);animation:lvr .65s ease-out forwards}
@@ -32,7 +32,7 @@
   #lv-end.on{opacity:1}
   #lv-credit{position:fixed;right:1.2vw;bottom:1.2vh;font-size:max(11px,1.25vmin);color:#fff;background:rgba(16,19,22,.62);border-radius:6px;padding:.25em .6em;font-weight:500;opacity:0;transition:opacity .4s}
   #lv-credit.on{opacity:1}
-  #lv-end .p{font-weight:700;letter-spacing:-.02em}
+  #lv-end .p{font-weight:700;font-size:1.45em;line-height:1.14;letter-spacing:-.025em;white-space:pre-line;text-wrap:balance}
   #lv-end .u{color:var(--accent,#0f6b63);font-weight:650}
   #lv-end .c{margin-top:.6em;background:var(--accent,#0f6b63);color:#fff;border-radius:999px;padding:.45em 1.1em;font-weight:650}
   #lv-end .t{color:var(--text-dim,#5b6068);font-weight:500}
@@ -90,7 +90,7 @@
     end(card) {
       const e = $('lv-end')
       if (!card) { e.classList.remove('on'); return }
-      e.innerHTML = `<div class="p">${esc(card.product)}</div>${card.tagline ? `<div class="t">${esc(card.tagline)}</div>` : ''}<div class="u">${esc(card.url)}</div><div class="c">${esc(card.cta)}</div>`
+      e.innerHTML = `<div class="p">${esc(card.product)}</div>${card.tagline ? `<div class="t">${esc(card.tagline)}</div>` : ''}${card.url ? `<div class="u">${esc(card.url)}</div>` : ''}${card.cta ? `<div class="c">${esc(card.cta)}</div>` : ''}`
       this.caption(''); this.cursor(false); this.spot(null); this.credit(''); e.classList.add('on')
     },
   }

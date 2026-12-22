@@ -40,7 +40,7 @@
 // See docs/MODEL_LOADING.md §3, §5, §7, §10.
 
 import type {
-  AdapterEstimate, AdapterResult, JobContext, JobLogger, JobMetaPatch, LoadError, LoadErrorCode, LoadSource,
+  AdapterEstimate, AdapterResult, JobContext, JobLogger, JobMetaPatch, JobOrigin, LoadError, LoadErrorCode, LoadSource,
   PhaseId, PhasePlanEntry, PhaseReporter, SourceAdapter, SubmitOptions,
 } from './types'
 import { PRIORITY } from './types'
@@ -264,6 +264,13 @@ export interface IfcSourceDeps {
    * device — the conversion peak is what kills a phone's tab. Must not throw.
    */
   willConvert?(info: { fileName: string; sizeBytes: number }): void
+  /**
+   * Asked on a FIRST attempt, before anything is downloaded ('start', size
+   * unknown) and before converting ('convert'): true fails the job as
+   * `device-memory` instead of risking the tab. A manual retry is not asked:
+   * the user has read the warning and wants it anyway.
+   */
+  refuse?(info: { stage: 'start' | 'convert'; origin: JobOrigin; sizeBytes: number }): boolean
   /** Decide camera framing for this job (default: opts.frame ?? true). */
   shouldFrame?(opts: Readonly<SubmitOptions>): boolean
   /**
@@ -750,6 +757,12 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
       return reporter
     }
 
+    const refuseIfRisky = (stage: 'start' | 'convert', sizeBytes: number): void => {
+      if (ctx.attempt > 1 || !deps.refuse?.({ stage, origin: ctx.opts.origin, sizeBytes })) return
+      throw new IfcSourceError('device-memory', `Not opened (${stage}): it would most likely end the page on this device`, current)
+    }
+    refuseIfRisky('start', 0)
+
     // 1. materialise ─────────────────────────────────────────────────────────
     const m = await materialise(ctx, enter, st)
     const { fileName, size } = m
@@ -867,6 +880,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
       }
     }
     if (!fragments) {
+      refuseIfRisky('convert', size)
       try { deps.willConvert?.({ fileName, sizeBytes: size }) } catch { /* a warning must not fail the load */ }
       fragments = await convert(ctx, m, enter, () => current, () => reporter)
     }

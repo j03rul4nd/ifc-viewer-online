@@ -8,6 +8,7 @@ import type { BlogPost } from './blog-posts'
 
 const shot = (name: string, width: number, height: number) => ({
   type: 'image' as const,
+  localized: true,
   src: `blog/images/${name}.jpg`,
   srcSet: [
     { src: `blog/images/${name}-800.jpg`, width: 800 },

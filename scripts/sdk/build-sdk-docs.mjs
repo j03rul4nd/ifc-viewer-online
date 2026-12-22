@@ -12,6 +12,7 @@
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
+import { siteHeader } from '../site-header.mjs'
 import { SDK_DOCS_I18N } from './sdk-docs-i18n.mjs'
 import { SDK_DOCS_V111 } from './sdk-docs-v111.mjs'
 import { SDK_DOCS_V112 } from './sdk-docs-v112.mjs'
@@ -45,10 +46,6 @@ try {
 } catch { /* not versioned yet: the docs simply leave the hash out */ }
 
 const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
-const LANG_LABEL = {
-  en: 'English', es: 'Español', de: 'Deutsch', fr: 'Français', pt: 'Português',
-  it: 'Italiano', ca: 'Català', zh: '中文', ja: '日本語', th: 'ไทย',
-}
 
 // ── Translations (existing, fully localized) ──────────────────────────────────
 const T = {
@@ -613,14 +610,6 @@ function code(raw, mode, label) {
     '<button class="copy" type="button" data-copy data-copied="' + esc(T.en.copied) + '" aria-label="' + esc(T.en.copy) + '">' + esc(T.en.copy) + '</button>' +
     '</figcaption><pre><code>' + hl + '</code></pre></figure>'
   )
-}
-
-function langLinks(current) {
-  return LANGS.map((l) => {
-    const href = l === 'en' ? (current === 'en' ? './' : '../') : (current === l ? './' : (current === 'en' ? l + '/' : '../' + l + '/'))
-    const active = l === current
-    return '<a href="' + href + '" hreflang="' + l + '"' + (active ? ' aria-current="true"' : '') + '>' + esc(LANG_LABEL[l]) + '</a>'
-  }).join('')
 }
 
 // ── API model ─────────────────────────────────────────────────────────────────
@@ -1362,8 +1351,9 @@ function page(lang) {
     '</section>'
 
   // rail
+  const chrome = siteHeader(lang, { path: lang === 'en' ? '/sdk/' : '/sdk/' + lang + '/' })
   const railItems = NAV.map(([id, k]) => '<li><a href="#' + id + '" data-spy="' + id + '">' + esc(tr(k)) + '</a></li>').join('')
-  const rail = '<aside class="rail"><nav aria-label="' + esc(tr('onThisPage')) + '"><p class="rail-h">' + esc(tr('onThisPage')) + '</p><ul>' + railItems + '</ul></nav></aside>'
+  const rail = '<aside class="rail"><p class="rail-v">IFC Viewer SDK<span>v' + VERSION + '</span></p><nav aria-label="' + esc(tr('onThisPage')) + '"><p class="rail-h">' + esc(tr('onThisPage')) + '</p><ul>' + railItems + '</ul></nav></aside>'
 
   const footer =
     '<footer class="footer"><div class="shell footer-in">' +
@@ -1386,19 +1376,14 @@ function page(lang) {
   <meta name="color-scheme" content="dark light" />
   <title>${esc(t.title)}</title>
   <meta name="description" content="${esc(t.desc)}" />
-  <script>try{var th=localStorage.getItem('ifcsdk-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',th);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+  <script>try{var th=localStorage.getItem('lp-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',th);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+  <link rel="stylesheet" href="/fonts.css" />
   <style>${CSS}</style>
+  <style>${chrome.css}</style>
 </head>
 <body>
   <a class="skip" href="#main">${esc(tr('skip'))}</a>
-  <header class="topbar"><div class="shell topbar-in">
-    <a class="brand" href="#main"><span class="brand-dot" aria-hidden="true"></span>IFC&nbsp;Viewer&nbsp;SDK</a>
-    <span class="ver">v${VERSION}</span>
-    <span class="grow"></span>
-    <a class="tb-link" href="${appUrl}">${esc(tr('openApp'))}</a>
-    <details class="lang"><summary aria-label="${esc(tr('langLabel'))}">${esc(LANG_LABEL[lang])}</summary><div class="lang-menu" role="menu">${langLinks(lang)}</div></details>
-    <button id="theme" class="icon-btn" type="button" aria-label="${esc(tr('themeLabel'))}"><span aria-hidden="true">◐</span></button>
-  </div></header>
+  ${chrome.header}
 
   <div class="shell layout">
     ${rail}
@@ -1417,6 +1402,7 @@ function page(lang) {
   </div>
   ${footer}
 
+  ${chrome.script}
   <script>${UI_JS}</script>
   <script type="module">
     import { IfcViewer } from "${sdkPath}";
@@ -1464,7 +1450,7 @@ const CSS = `
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 :root{
-  --maxw:1180px; --rail:212px; --bar-h:54px;
+  --maxw:1180px; --rail:212px; --bar-h:64px;
   --bg:#100f0c; --bg2:#0e0e13; --surface:#15151b; --raised:#1b1b23;
   --border:#262630; --border2:#33333f; --chip:#1a1a21;
   --text:#ECECF1; --dim:#B7B7C4; --faint:#8E8E9E;
@@ -1473,14 +1459,14 @@ html{scroll-behavior:smooth}
   --code-bg:#0a0a10; --code-bd:#1d1d27; --shadow:0 1px 0 rgba(255,255,255,.02);
 }
 :root[data-theme="light"]{
-  --bg:#fefdfc; --bg2:#fff; --surface:#fff; --raised:#fff;
+  --bg:#f4f3f0; --bg2:#fff; --surface:#fff; --raised:#fff;
   --border:#E7E7EE; --border2:#DADAE3; --chip:#F1F1F5;
   --text:#16161D; --dim:#54545F; --faint:#74747F;
   --accent:#00696A; --accent-strong:#00696A; --accent-ink:#fff;
   --accent-tint:rgba(0,105,106,.08); --accent-line:rgba(0,105,106,.30);
   --code-bg:#0d0d14; --code-bd:#21212c; --shadow:0 1px 2px rgba(20,20,40,.05);
 }
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 'Geist',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
@@ -1490,25 +1476,7 @@ a:hover{text-decoration:underline}
 .small{font-size:13px}
 .skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px}
 .skip:focus{left:14px;top:10px}
-/* topbar */
-.topbar{position:sticky;top:0;z-index:40;height:var(--bar-h);border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(12px)}
-.topbar-in{display:flex;align-items:center;gap:12px;height:var(--bar-h)}
-.brand{display:inline-flex;align-items:center;gap:9px;color:var(--text);font-weight:650;font-size:14px;letter-spacing:-.01em}
-.brand:hover{text-decoration:none}
-.brand-dot{width:11px;height:11px;border-radius:3px;background:linear-gradient(135deg,var(--accent),var(--accent-strong));box-shadow:0 0 0 3px var(--accent-tint)}
-.ver{font:600 11px/1 ui-monospace,monospace;color:var(--faint);border:1px solid var(--border);border-radius:999px;padding:4px 7px}
-.tb-link{color:var(--dim);font-size:13px;font-weight:500}
-.icon-btn{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--dim);font-size:16px}
-.icon-btn:hover{color:var(--text);border-color:var(--border2)}
-.lang{position:relative}
-.lang>summary{cursor:pointer;list-style:none;font-size:13px;color:var(--dim);border:1px solid var(--border);background:var(--surface);border-radius:9px;padding:7px 11px}
-.lang>summary::-webkit-details-marker{display:none}
-.lang>summary::after{content:"▾";margin-left:6px;color:var(--faint)}
-.lang[open]>summary{color:var(--text);border-color:var(--border2)}
-.lang-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:148px;background:var(--raised);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:1px;z-index:50}
-.lang-menu a{display:block;padding:8px 11px;border-radius:8px;color:var(--dim);font-size:13.5px}
-.lang-menu a:hover{background:var(--accent-tint);color:var(--text);text-decoration:none}
-.lang-menu a[aria-current]{color:var(--text);font-weight:600;background:var(--accent-tint)}
+.rail-v{margin:0 0 18px;color:var(--text);font-size:14px;font-weight:650;letter-spacing:-.01em}.rail-v span{margin-left:6px;color:var(--faint);font-weight:500}
 /* layout */
 .layout{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:48px;align-items:start;padding-top:8px}
 .rail{position:sticky;top:calc(var(--bar-h) + 18px);align-self:start;max-height:calc(100vh - var(--bar-h) - 36px);overflow:auto}
@@ -1539,7 +1507,7 @@ h2:hover .anchor{opacity:1}
 .btn.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
 .peek-l{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px}
 /* trust */
-.trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:18px 0 0;border-top:1px solid var(--border)}
+.trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:18px 0;border-top:1px solid var(--border)}
 .trust li{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:13px;color:var(--dim);box-shadow:var(--shadow)}
 .t-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:var(--accent-tint);color:var(--accent-strong);font:600 10px/1 ui-monospace,monospace}
 /* code */
@@ -1617,7 +1585,7 @@ button.demo.primary{background:var(--accent);border-color:var(--accent);color:va
 .api-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .api-sig{font:13px/1.5 ui-monospace,monospace;color:var(--text);background:transparent;border:0;padding:0}
 .api-ret{font:12px/1.5 ui-monospace,monospace;color:var(--accent-strong)}
-.api-desc{margin:5px 0 0;color:var(--dim);font-size:14px}
+.api-desc{overflow-wrap:anywhere;margin:5px 0 0;color:var(--dim);font-size:14px}
 .table-wrap{overflow-x:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:12px}
 table.dt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
 table.dt th{text-align:left;padding:10px 14px;color:var(--faint);font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);background:var(--surface)}
@@ -1645,17 +1613,17 @@ table.dt td code{white-space:nowrap}
 .foot-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 0;font-size:13.5px}
 .foot-links span{color:var(--faint)}
 /* responsive */
+@media (max-width:1119px){:root{--bar-h:56px}}
 @media (max-width:1024px){
-  .layout{grid-template-columns:1fr;gap:0}
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
   .rail{display:none}
-  .hero{grid-template-columns:1fr;gap:24px}
-  .cards-3{grid-template-columns:1fr}
-  .cards-2{grid-template-columns:1fr}
-  .concept{grid-template-columns:1fr;gap:14px}
+  .hero{grid-template-columns:minmax(0,1fr);gap:24px}
+  .cards-3{grid-template-columns:minmax(0,1fr)}
+  .cards-2{grid-template-columns:minmax(0,1fr)}
+  .concept{grid-template-columns:minmax(0,1fr);gap:14px}
 }
 @media (max-width:560px){
   .shell{padding:0 16px}
-  .tb-link{display:none}
   .viewer-shell{height:62vh;min-height:360px}
   .status{margin-left:0;width:100%}
   h2{font-size:22px}
@@ -1670,13 +1638,6 @@ table.dt td code{white-space:nowrap}
 const UI_JS = `
 (function () {
   var d = document, root = d.documentElement;
-  var tbtn = d.getElementById('theme');
-  if (tbtn) tbtn.addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('ifcsdk-theme', next); } catch (e) {}
-  });
-
   d.addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('[data-copy]') : null;
     if (!b) return;

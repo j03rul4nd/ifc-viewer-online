@@ -10,6 +10,8 @@
 // (scripts/seo/proof-captures/capture.cjs). Billing is off: the call to action
 // is the pricing page's one email form, with the plan preselected.
 
+import { localizedSrc } from '../../src/lib/blog-image-lang'
+import { jpgSize } from './jpg-size'
 import path from 'path'
 import { mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
@@ -18,8 +20,9 @@ import { COPY } from './pricing/pricing-i18n'
 import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { PAGE_CSS, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
-import { COPY as CHROME, chromeLinks } from './landing-chrome'
+import { withSiteHeader } from './landing-chrome'
 import { replaceSitemapBlock } from './sitemap-block'
+import { FILM_CSS, FILM_SCRIPT, filmFigure } from './pricing/plan-films'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..')
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -30,18 +33,6 @@ const LANG_NAME: Record<PricingLang, string> = {
 export const planPath = (lang: PricingLang, plan: DetailPlan): string => `${pricingPath(lang)}${plan}/`
 
 const jsonEsc = (s: string): string => s.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
-
-/** Width and height of a JPEG in public/, read from its SOF marker. */
-export function jpgSize(src: string): { w: number; h: number } {
-  const b = readFileSync(path.join(ROOT, 'public', src))
-  let i = 2
-  while (i < b.length) {
-    const m = b[i + 1], len = b.readUInt16BE(i + 2)
-    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) }
-    i += 2 + len
-  }
-  throw new Error(`no size in ${src}`)
-}
 
 /** A still (jpg + webp) or a clip (webm + poster). */
 export type Media = { still: string } | { clip: string }
@@ -86,13 +77,13 @@ function launchClips(lang: PricingLang, plan: DetailPlan): string {
 `
 }
 
-function media(m: Media, alt: string, note: string, eager = false): string {
+function media(m: Media, lang: PricingLang, alt: string, note: string, eager = false): string {
   if ('still' in m) {
-    const { w, h } = jpgSize(m.still)
-    return `<picture><source srcset="${m.still.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${m.still}" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" /></picture>`
+    const src = localizedSrc(m.still, true, lang), { w, h } = jpgSize(src)
+    return `<picture><source srcset="${src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${src}" width="${w}" height="${h}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" /></picture>`
   }
-  const poster = `${m.clip}-poster.jpg`, { w, h } = jpgSize(poster)
-  return `<video class="clip" muted loop playsinline preload="none" width="${w}" height="${h}" poster="${poster}" aria-label="${esc(alt)}" title="${esc(note)}"><source src="${m.clip}.webm" type="video/webm" /></video>`
+  const poster = localizedSrc(`${m.clip}-poster.jpg`, true, lang), { w, h } = jpgSize(poster)
+  return `<video class="clip" muted loop playsinline preload="none" width="${w}" height="${h}" poster="${poster}" aria-label="${esc(alt)}" title="${esc(note)}"><source src="${localizedSrc(`${m.clip}.webm`, true, lang)}" type="video/webm" /></video>`
 }
 
 function vars(lang: PricingLang, plan: DetailPlan): Record<string, string | number> {
@@ -127,7 +118,6 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const { title, description } = planMeta(lang, plan)
   const notify = `${pricingPath(lang)}?plan=${plan}#notify`
   const home = lang === 'en' ? '/' : `/${lang}/`
-  const links = chromeLinks(lang)
   const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${planPath(l, plan)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
   const price = plan === 'report' ? PRICES.report.single : PRICES[plan].monthly
@@ -157,12 +147,12 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
             <div class="gain"><dt>${esc(d.savedLabel)}</dt><dd>${f(x.saved)}</dd></div>
           </dl>
         </div>
-        <figure class="frame">${media(FEATURE_MEDIA[plan][i], fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}</figcaption></figure>
+        <figure class="frame">${media(FEATURE_MEDIA[plan][i], lang, fill(altOf(i), v), d.clipNote)}<figcaption>${f(altOf(i))}</figcaption></figure>
       </section>${PLAN_EXPLAINERS[plan][i] ? `
       ${isoFigure(PLAN_EXPLAINERS[plan][i]!, lang)}` : ''}`).join('')
   const others = DETAIL_PLANS.filter((p) => p !== plan).map((p) => `<a class="other" href="${planPath(lang, p)}" hreflang="${lang}"><span>${esc(c.names[p])}</span><span class="o-out">${esc(DETAIL_COPY[lang].plans[p].h1)}</span></a>`).join('')
 
-  return `<!doctype html>
+  return withSiteHeader(`<!doctype html>
 <html lang="${c.htmlLang}">
 <head>
   <meta charset="UTF-8" />
@@ -184,22 +174,11 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${PAGE_CSS}${DETAIL_CSS}${isoCss()}</style>
+  <style>${PAGE_CSS}${DETAIL_CSS}${isoCss()}${FILM_CSS}.sec-film{padding-top:56px}</style>
 </head>
 <body>
   <a class="skip" href="#main">${esc(t.h1)}</a>
-  <header class="site">
-    <div class="wrap bar">
-      <a href="${home}" class="brand" hreflang="${lang}">${LOGO}<span>IFC Viewer</span></a>
-      <nav class="links" aria-label="${esc(CHROME[lang].menu)}">
-        ${links.nav.map((n) => n.href === pricingPath(lang) ? `<a href="${n.href}" aria-current="page">${esc(n.label)}</a>` : `<a href="${n.href}">${esc(n.label)}</a>`).join('\n        ')}
-      </nav>
-      <div class="acts">
-        <button type="button" class="theme" id="theme" aria-label="${esc(c.nav.theme)}" title="${esc(c.nav.theme)}">${SUN}${MOON}</button>
-        <a href="${home}" class="btn btn-main btn-s" hreflang="${lang}">${esc(c.nav.open)}</a>
-      </div>
-    </div>
-  </header>
+  <header></header>
 
   <main id="main">
     <section class="d-hero wrap">
@@ -209,7 +188,7 @@ ${alternates}
       <p class="lead">${f(t.lead)}</p>
       <p class="d-price">${f(t.priceLine)}</p>
       <div class="d-ctas"><a class="btn btn-main" href="${notify}" hreflang="${lang}">${f(d.ctaBtn)}</a><a class="btn btn-quiet" href="${home}" hreflang="${lang}">${esc(d.ctaFree)}</a></div>
-      <figure class="frame hero-frame">${media(hero, d.realCapture, d.clipNote, true)}<figcaption>${esc(d.realCapture)}</figcaption></figure>
+      <figure class="frame hero-frame">${media(hero, lang, d.realCapture, d.clipNote, true)}<figcaption>${esc(d.realCapture)}</figcaption></figure>
     </section>
 
     <section class="wrap proof" aria-labelledby="proof-h">
@@ -217,7 +196,9 @@ ${alternates}
       <ul>${t.proof.map((p) => `<li><strong>${esc(p.n)}</strong><span>${esc(p.label)}</span></li>`).join('')}</ul>
       <p class="proof-note">${esc(d.proofNote)}</p>
     </section>
-
+${filmFigure(ROOT, lang, plan) ? `
+    <section class="wrap sec-film">${filmFigure(ROOT, lang, plan)}</section>
+` : ''}
     <div class="wrap feats">${features}
     </div>
 ${launchClips(lang, plan)}
@@ -254,10 +235,10 @@ ${launchClips(lang, plan)}
       : `<a href="${planPath(l, plan)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
     <p><a href="${home}">IFC Viewer Online</a><a href="${pricingPath(lang)}">${esc(d.back)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a></p>
   </footer>
-  <script>${SCRIPT}</script>
+  <script>${FILM_SCRIPT}${SCRIPT}</script>
 </body>
 </html>
-`
+`)
 }
 
 // Roles only; colour values come from the pricing page's token blocks.
@@ -312,11 +293,8 @@ export const DETAIL_CSS = `
 .o-out{font-size:14px;color:var(--text-2)}
 `
 
-// Theme switch and clips: play only on screen, never with reduced motion.
+// Clips: play only on screen, never with reduced motion.
 const SCRIPT = `(function(){
-document.getElementById('theme').addEventListener('click',function(){
-  var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}});
 var still=matchMedia('(prefers-reduced-motion: reduce)');
 var vids=[].slice.call(document.querySelectorAll('video.clip'));
 if(!('IntersectionObserver' in window))return;

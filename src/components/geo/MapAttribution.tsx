@@ -47,6 +47,8 @@ export function withSourceCredits(
   return out
 }
 
+const AGENCIES = /Geobasis NRW|GeoBasis-DE|basemap\.(?:de|at)|swisstopo|Kartverket|PDOK|Kadaster|ICGC|Institut Cartogràfic|USGS|国土地理院|地理院タイル|Geospatial Information Authority|\bIGN\b|Instituto Geográfico Nacional|Stadt Aachen/i
+
 /**
  * Collapsed chip text. CC BY sources drawn over the map (ESA WorldCover land
  * cover, EOX Sentinel-2 imagery) must stay credited while collapsed, so their
@@ -56,6 +58,11 @@ export function collapsedCredit(attributions: readonly string[]): string {
   const parts = ['© OSM']
   if (attributions.some((a) => /WorldCover/i.test(a))) parts.push('ESA')
   if (attributions.some((a) => /\bEOX\b/.test(a))) parts.push('EOX')
+  // An official map (national-providers.ts) is what fills the screen: its agency is named too.
+  for (const a of attributions) {
+    const name = a.match(AGENCIES)?.[0]
+    if (name && !parts.includes(name)) parts.push(name)
+  }
   return parts.length > 1 ? parts.join(' · ') : '© OpenStreetMap'
 }
 

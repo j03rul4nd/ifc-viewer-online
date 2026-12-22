@@ -96,7 +96,7 @@ const encode = (payload) => {
   for (const b of bytes) bin += String.fromCharCode(b)
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
-const basePayload = { v: 1, score: 100, file: 'Tower-A.ifc', e: 0, w: 0, i: 0, ms: 900, ts: '2026-08-11T00:00:00.000Z', issues: [] }
+const basePayload = { v: 1, score: 100, file: 'Tower-A.ifc', e: 0, w: 0, i: 0, ms: 900, ts: new Date().toISOString(), issues: [] }
 {
   // The dangerous case: a flawless 100 with nothing failing, because the entities
   // that would have failed were never read.
@@ -123,6 +123,18 @@ const basePayload = { v: 1, score: 100, file: 'Tower-A.ifc', e: 0, w: 0, i: 0, m
   // Attacker-controlled payload: a hostile count must not reach the page.
   const body = await worker.fetch(req(`https://w/_r?d=${encode({ ...basePayload, u: -5, nr: 'lots' })}`), {}).then((r) => r.text())
   check('/r coerces hostile caveat values away', !body.includes('could not be read') && !body.includes('lots'))
+}
+// ── /r in the sender's language ──
+{
+  const p = { ...basePayload, score: 71, w: 1, issues: [{ r: 'RULE_MISSING_TYPE', s: 'w', n: 'Muro', c: 'IfcWall', m: 'x' }, { r: '__proto__', s: 'i', n: '<b>', c: 'c', m: 'm' }] }
+  const es = await worker.fetch(req(`https://w/_r?d=${encode(p)}&lang=es`), {}).then((r) => r.text())
+  check('/r?lang=es is Spanish', es.includes('<html lang="es">') && es.includes('Informe compartido') && es.includes('Tipo faltante') && es.includes('1 advertencia<'))
+  check('/r?lang=es leaves no English', !/Shared report|How to fix|Open IFC Viewer/.test(es))
+  check('/r?lang=es links the Spanish guide and app', es.includes('/es/fix/missing-type/') && es.includes('href="https://www.ifcvieweronline.eu/es/"'))
+  check('/r escapes element names in every language', !es.includes('<b>\n') && es.includes('&lt;b&gt;'))
+  const bad = await worker.fetch(req(`https://w/_r?d=${encode(p)}&lang=constructor`), {}).then((r) => r.text())
+  check('/r with an unknown language reads in English', bad.includes('<html lang="en">') && bad.includes('Shared report'))
+  check('/r leaves no unfilled placeholder', !/\{\{/.test(es + bad))
 }
 // ── /badge marks a partial run ──
 {

@@ -1,7 +1,7 @@
 {
   "entry": "数据图层",
   "title": "数据图层",
-  "intro": "从 GeoJSON 文件、URL 或 WFS 服务导入路线、区域和点。所有内容都与模型、扫描和地图放在同一场地。",
+  "intro": "导入路线、区域、三维建筑和点：GeoJSON、GeoPackage、Shapefile、KML、GPX、CityJSON、CityGML、URL 或 WFS 服务。所有内容都会落在与模型、扫描和地图相同的地点。",
   "working": "加载中…",
   "anchor": {
     "by": "以 {{label}}（{{source}}）为基准放置",
@@ -15,13 +15,13 @@
     }
   },
   "file": {
-    "drop": "打开 GeoJSON 文件…",
+    "drop": "打开地图文件…",
     "sample": "试用示例（合成数据，巴塞罗那）",
     "sampleLive": "试用实时数据（模拟列车，巴塞罗那）",
     "sampleLiveName": "模拟列车"
   },
   "url": {
-    "title": "来自 URL 的 GeoJSON",
+    "title": "从 URL 添加地图数据",
     "add": "添加"
   },
   "wfs": {
@@ -102,7 +102,13 @@
     "notLayersFile": "此文件不是数据图层配置。",
     "layersFileVersion": "此配置由更新的版本保存。请刷新页面后重试。",
     "unknown": "无法读取。",
-    "timeout": "服务器在 90 秒内没有响应。请稍后再试。"
+    "timeout": "服务器在 90 秒内没有响应。请稍后再试。",
+    "unreadable": "文件已损坏，或是此查看器无法读取的变体。",
+    "notGeoPackage": "这不是 GeoPackage。",
+    "gpkgNoFeatures": "此 GeoPackage 没有矢量图层（只有影像或表格）。",
+    "shapefileParts": "这只是 Shapefile 的一部分。请与其 .shp 一起打开，或打包成一个 .zip。",
+    "archive": "无法打开压缩包。",
+    "archiveNoLayers": "其中没有地图数据。"
   },
   "kind": {
     "point": "点",
@@ -904,7 +910,11 @@
       "models_one": "{{count}} 个 IFC 模型",
       "models_other": "{{count}} 个 IFC 模型",
       "live_one": "{{count}} 个实时数据源",
-      "live_other": "{{count}} 个实时数据源"
+      "live_other": "{{count}} 个实时数据源",
+      "aachen": {
+        "name": "亚琛 · GIS 区域",
+        "description": "三栋 IFC 办公楼置身于 362 栋真实三维建筑、土地利用、树木和城区之中，由 GeoPackage 与 GeoJSON 文件混合叠加在官方航拍影像上。"
+      }
     }
   },
   "wait": {
@@ -932,5 +942,16 @@
       "furniture": "街道设施",
       "monument": "纪念物"
     }
+  },
+  "import": {
+    "title": "{{file}} 包含多个图层",
+    "hint": "选择要添加的图层。城市文件常以多个细节层次重复相同的建筑。",
+    "add_one": "添加 {{count}} 个图层",
+    "add_other": "添加 {{count}} 个图层",
+    "cancel": "取消",
+    "crsTitle": "{{name}} 在哪里？",
+    "crsHint": "该文件未说明所用的坐标系。请输入 EPSG 代码，例如 4547（CGCS2000 中央经线 114°）。",
+    "crsApply": "放置",
+    "truncated": "{{name}}：为保证浏览器流畅，仅显示 {{total}} 个要素中的 {{shown}} 个。"
   }
 }

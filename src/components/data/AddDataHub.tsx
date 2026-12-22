@@ -22,7 +22,9 @@ import { hasFilePayload } from '../../lib/loading/drop-routing'
 import { captureDropEntries, filesFromEntries, isJunkPath } from '../../lib/loading/expand-drop'
 import {
   acceptFor, addDataCatalogue, type AddDataCard, type AddDataFlags, type AddDataKind,
+  canSetUpMap,
 } from '../../lib/loading/add-data-catalogue'
+import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import type { DataPanelKind } from '../../lib/ui/data-panels'
 
 export interface AddDataHubProps {
@@ -87,6 +89,7 @@ export default function AddDataHub({ onClose, onPick, onOpenPanel, onOpenSamples
   const cards = useMemo(() => addDataCatalogue(flags), [flags])
   const content = useSceneContent()
   const deviceCount = useTwinDeviceStore((s) => s.sources.length)
+  const sceneAnchored = useSceneAnchorStore((s) => s.anchor !== null)
 
   // One hidden input for every picker: accept and multiple are set per pick,
   // and click() is called synchronously inside the user's click.
@@ -222,7 +225,7 @@ export default function AddDataHub({ onClose, onPick, onOpenPanel, onOpenSamples
           {cards.map((card) => {
             const Glyph = CARD_ICON[card.kind]
             const count = countOf(card.kind)
-            const blocked = card.needsModel && content.models === 0
+            const blocked = card.needsModel && !canSetUpMap(content.models, sceneAnchored)
             const panel = card.panel
             return (
               <article

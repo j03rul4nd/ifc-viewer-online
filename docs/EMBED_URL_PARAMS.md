@@ -54,6 +54,7 @@ URL, or a `#scene=` link from *Share → Digital-twin scene*). This doc is the r
 | `scan`     | URL(s)                           | —         | Point cloud(s) to load alongside the model. Comma-separated or repeated, like `model`. |
 | `layers`   | URL                              | —         | A data-layer setup exported from the Data layers panel (*Export setup*): sources, styles, groups, alerts. Host the JSON anywhere with CORS. While present it is what the scene shows; the visitor's own saved layers are neither restored nor overwritten. |
 | `scene`    | URL                              | —         | A **scene document** (see [`SCENE_FORMAT.md`](SCENE_FORMAT.md)): models, data layers, live device bindings, map, background and camera in one JSON. Same rules as `layers` (CORS, session-only). Also accepted in the fragment as `#scene=<packed>`, which carries the whole scene in the link without hosting anything. Explicit parameters in the same URL win over the scene's. |
+| `find`     | text (max 200)                   | —         | Opens the search box with this text once a model is in. It never runs: the visitor presses Enter. Only in the full interface. |
 | `hide`     | `w123,r456,n789`                 | —         | OpenStreetMap features to hide in map mode for this page view (not saved as the visitor's own hidden features). A scene's `view.hide`. |
 | `camera`   | `px,py,pz,tx,ty,tz`              | —         | Open on this exact camera (scene metres, Y up: eye, then orbit target) once the models are in, after the map's own fly-in when `map` is set. Wins over `view`. |
 | `view`     | `iso` · `top` · `front` · `back` · `left` · `right` · `bottom` | — (`iso` with `ui=article`) | Once every model has loaded, frame them from this view with a **tight fit**: fitted to the box's corners, not its bounding sphere, so a long low building fills the frame. *(1.14)* |
@@ -170,6 +171,8 @@ that is the first URL, which always lands first.
 ```
 
 `map` layers: `terrain` (3D relief), `buildings` (OpenStreetMap surroundings),
+`base:<id>` (the background map, e.g. `base:nat-es-pnoa`; ids in
+`src/lib/geo/national-providers.ts`, prefixed `nat-`),
 `showcase` (presentation-grade context — also downloads the authored props),
 `xray` or `cut` (underground view, for tunnels, metro stations and buried
 utilities: `xray` makes the ground see-through, `cut` opens a pit over the
@@ -422,6 +425,8 @@ as "no model yet", "feature not in this build" or "model has no location".
 | `ifcviewer:set-client-mode` | `enabled` | Turns the stakeholder skin on or off |
 | `ifcviewer:set-render-quality` | `quality`: `standard` \| `quality` | Switches the heavier rendering |
 | `ifcviewer:get-camera` | — | `{ position, target, direction, up, fovDeg }` (scene metres, Y up) |
+| `ifcviewer:get-viewpoint` | — | The view as a BCF viewpoint: camera, section planes and picture, in the file's real coordinates (scene axes). `null` with no model |
+| `ifcviewer:set-viewpoint` | `viewpoint` | Flies to it (or to its `componentGuids` when it has no camera) and paints those elements, fading the rest. Returns `{ found, of }` |
 | `ifcviewer:look-at` | `position`, `target`, `animate?` | Flies the camera |
 | `ifcviewer:set-walk` | `enabled?`, `speed?` (m/s) | Walk mode. Returns `{ active, speed }` |
 | `ifcviewer:get-walk` | — | `{ active, speed }` |

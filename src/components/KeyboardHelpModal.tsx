@@ -111,6 +111,7 @@ export default function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalPr
         <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-y-auto">
 
           <Section title={g('validation')}>
+            <Row label={k('search')}    keys={[Mod, 'K']} />
             <Row label={k('validate')}  keys={[Mod, 'Shift', 'V']} />
           </Section>
 

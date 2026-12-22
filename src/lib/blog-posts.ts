@@ -1,3 +1,6 @@
+import { productFilm } from './blog-films'
+import './blog-scenes-en'
+import { withScenes } from './blog-scenes'
 import { SHANGHAI_POSTS_ES } from './blog-shanghai-es.ts'
 import { resolvePriceTokensDeep } from './pricing/plans.ts'
 import { SHANGHAI_POSTS_EN } from './blog-shanghai-en.ts'
@@ -27,6 +30,8 @@ import { MCP_TOOLS_POSTS_EN } from './blog-mcp-tools-en.ts'
 import { FALSE_POSITIVES_POSTS_EN } from './blog-validation-false-positives-en.ts'
 import { DELIVERY_CONTROL_POSTS_EN } from './blog-delivery-control-en.ts'
 import { WORKSPACE_POSTS_EN } from './blog-workspace-en.ts'
+import { GIS_SEARCH_POSTS_EN } from './blog-gis-search-en.ts'
+import { REALITY_POSTS_EN } from './blog-reality-capture-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
 // Content data — no JSX, no static imports (the translated packs at the
@@ -259,6 +264,18 @@ export type ContentBlock =
       localized?: readonly string[]
       /** 'none' for clips below the fold: nothing is fetched until the reader presses play. */
       preload?: 'none' | 'metadata'
+      /** The same clip reframed for a phone held upright, with larger words. */
+      tall?: { src: string; poster: string; width: number; height: number }
+      /**
+       * A silent loop that reads like a moving figure (reality-capture clips):
+       * autoplays muted while on screen, no sound button; with reduced motion
+       * or data saving it stays on the poster with a play button.
+       */
+      ambient?: boolean
+      /** An ambient clip with a music bed: still autoplays muted, but shows the sound button. */
+      music?: boolean
+      /** Source credit shown under the caption (footage licence, author). */
+      credit?: string
     }
   | {
       type: 'ifc-demo'
@@ -420,9 +437,11 @@ export interface BlogPost {
 // ─── Posts ────────────────────────────────────────────────────────────────────
 
 const EN_POSTS_SOURCE: BlogPost[] = [
+  ...GIS_SEARCH_POSTS_EN,
   ...SKI_TWIN_POSTS_EN,
   ...DELIVERY_CONTROL_POSTS_EN,
   ...WORKSPACE_POSTS_EN,
+  ...REALITY_POSTS_EN,
   ...FALSE_POSITIVES_POSTS_EN,
   ...MCP_TOOLS_POSTS_EN,
   ...LEAD_POSTS_EN,
@@ -471,6 +490,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/iso-19650-file-name-anatomy.png',
+        localized: true,
         alt: 'Anatomy of an ISO 19650 file name TWR-ARQ-Z1-03-M3-A-0001: project, originator, volume or system, level or location, type, role and number, with common role codes',
         caption: 'An ISO 19650 file name has seven fields. The role field is the one that tells tools which discipline a model belongs to.',
         width: 1600, height: 900,
@@ -573,6 +593,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/las-classification-codes-asprs.png',
+        localized: true,
         alt: 'Table of ASPRS LAS 1.4 point cloud classification codes 0 to 18 with colour swatches: ground, low, medium and high vegetation, building, noise, water, rail, road, wires, tower, bridge deck',
         caption: 'The ASPRS LAS 1.4 standard classes. Codes 19–63 are reserved; 64–255 are free for project-specific use.',
         width: 1600, height: 900,
@@ -658,6 +679,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/point-cloud-floor-plan-slice.png',
+        localized: true,
         alt: 'Diagram of a point cloud floor plan: a horizontal slice 1.2 m above the floor keeps walls and openings, removes furniture, and seen from above becomes a plan',
         caption: 'A horizontal slice about 1.2 m above the floor, seen from above, is a plan of what was built.',
         width: 1600, height: 900,
@@ -737,6 +759,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-4-3-facility-hierarchy.png',
+        localized: true,
         alt: 'IFC 4.3 facility hierarchy: IfcSite aggregates IfcBuilding, IfcBridge, IfcRoad, IfcRailway and IfcMarineFacility, each with its parts, plus IfcAlignment and IfcLinearPlacement',
         caption: 'In IFC 4.3, a building is one kind of facility. Bridges, roads, railways and marine facilities sit beside it, each with its own parts.',
         width: 1600, height: 900,
@@ -829,6 +852,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-classification-reference-chain.png',
+        localized: true,
         alt: 'Diagram of IFC classification: IfcWall linked by IfcRelAssociatesClassification to IfcClassificationReference Ss_25_10_30 and IfcClassification Uniclass 2015, with a table comparing Uniclass, OmniClass, CCI and NL-SfB',
         caption: 'A classification code reaches an element through a relationship, not a property. The reference holds the code; the classification names the system.',
         width: 1600, height: 900,
@@ -904,6 +928,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-spatial-structure-hierarchy.png',
+        localized: true,
         alt: 'Diagram of the IFC spatial structure: IfcProject aggregates IfcSite, IfcBuilding, IfcBuildingStorey and IfcSpace, with walls, doors, slabs and columns contained in a storey',
         caption: 'The IFC spatial structure. Blue lines are aggregation (the spatial tree); dashed green lines are containment (each element in exactly one storey).',
         width: 1600,
@@ -956,6 +981,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-local-placement-chain.png',
+        localized: true,
         alt: 'Diagram of the IFC local placement chain: IfcMapConversion, IfcSite, IfcBuilding, IfcBuildingStorey and IfcWall, each placed relative to its parent',
         caption: 'Placements are relative to their parent. Real-world coordinates belong at the top, in the georeferencing — not in every element.',
         width: 1600,
@@ -1026,6 +1052,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-step-file-anatomy.png',
+        localized: true,
         alt: 'Annotated IFC STEP file: ISO-10303-21 header with FILE_SCHEMA IFC4, numbered instances such as #245 IFCWALL with its GlobalId, a property set relationship and Pset_WallCommon FireRating',
         caption: 'An IFC file in the STEP format (ISO 10303-21): a header that names the schema, then one numbered instance per line.',
         width: 1600,
@@ -1078,6 +1105,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-entity-inheritance-ifcwall.png',
+        localized: true,
         alt: 'IFC entity inheritance diagram for IfcWall: IfcRoot, IfcObjectDefinition, IfcObject, IfcProduct, IfcElement, IfcBuiltElement, IfcWall',
         caption: 'Every entity inherits the attributes of its supertypes. A check written for IfcElement applies to every wall, door and column below it.',
         width: 1600,
@@ -1093,6 +1121,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-property-set-relationship.png',
+        localized: true,
         alt: 'Diagram of how an IFC property reaches an element: IfcWall linked by IfcRelDefinesByProperties to IfcPropertySet Pset_WallCommon with FireRating and IsExternal, and inherited from IfcWallType',
         caption: 'Properties live in property sets, attached to the element or to its type. A property set on the type applies to every occurrence.',
         width: 1600,
@@ -1161,6 +1190,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/sun-study-true-north-vs-project-north.png",
+        localized: true,
         alt: "Diagram of project north versus true north rotated 28 degrees, with the inputs a correct sun and shadow study needs: latitude, longitude, true north and time zone",
         caption: "Project north is not true north. A sun study that ignores the rotation turns every shadow by the same angle.",
         width: 1600,
@@ -1259,6 +1289,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/measure-snap-targets-vertex-edge-face.png",
+        localized: true,
         alt: "Four snap targets for measuring an IFC model: vertex, edge midpoint, edge and face, each shown on a wall corner",
         caption: "The four snap targets. Knowing which one the tool found, before you click, is what makes the number trustworthy.",
         width: 1600,
@@ -1358,6 +1389,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-walk-mode-keyboard-controls.png",
+        localized: true,
         alt: "Keyboard controls for walking through an IFC model in first person: G to enter walk mode, W A S D to move, mouse to look, double-click to go",
         caption: "Walk mode controls: G to start, WASD to move, the mouse to look around, double-click a floor to go there at eye height.",
         width: 1600,
@@ -1457,6 +1489,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/vertical-video-fit-vs-crop-building.png",
+        localized: true,
         alt: "Comparison of a 9:16 vertical video of a wide building: a centre crop cuts the building off, fitting with blurred bands keeps it whole and leaves room for a title",
         caption: "A centre crop keeps about a third of a landscape frame. Fitting keeps the whole building, and the bands hold the title.",
         width: 1600,
@@ -1532,6 +1565,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-presentation-image-types.png",
+        localized: true,
         alt: "Four presentation image types made from an IFC model: cover, board, data sheet with QR code, and discipline-coloured coordination view",
         caption: "Cover, board, data sheet and coordination view — four images every project needs, all made from the model.",
         width: 1600,
@@ -1625,6 +1659,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ids-specification-applicability-requirements.png",
+        localized: true,
         alt: "Diagram of an IDS specification: applicability (entity, classification, partOf) selects elements, requirements (property, attribute, material) are tested on them",
         caption: "An IDS specification reads as one sentence: for every element matching the applicability, require the requirements.",
         width: 1600,
@@ -1660,6 +1695,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-property-set-relationship.png",
+        localized: true,
         alt: "Diagram showing an IFC property set attached to an IfcWall occurrence and to its IfcWallType, whose properties every occurrence inherits",
         caption: "Properties can sit on the type rather than the occurrence. An IDS checker must follow the type, or it fails elements that are fine.",
         width: 1600,
@@ -1736,10 +1772,12 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'p', text: "Every Monday, somewhere, a BIM coordinator receives a new drop of discipline models and asks the only question that matters: what changed? The honest answer on most projects is \"we open both and look\". That works for a house. It does not work for eleven files and forty thousand elements." },
       { type: 'p', text: "Comparing IFC versions properly is not hard, but it rests on one decision that most tools get subtly wrong: what counts as \"the same element\"." },
 
+      productFilm('film-compare', 'en'),
       { type: 'h2', text: 'Identity is the whole problem' },
       {
         type: "image",
         src: "blog/images/ifc-version-compare-globalid.png",
+        localized: true,
         alt: "Table comparing two IFC revisions by GlobalId: unchanged, modified property, element moved to another file, added and removed elements",
         caption: "Matching by GlobalId across the whole set: a changed property, an element that moved between discipline files, an addition and a removal.",
         width: 1600,
@@ -1848,6 +1886,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/bcf-2-1-vs-3-0-markup-structure.png",
+        localized: true,
         alt: "Side-by-side XML of markup.bcf in BCF 2.1 and BCF 3.0 showing where Comments, Viewpoints and Labels are nested",
         caption: "The same issue in BCF 2.1 and 3.0. Comments, viewpoints and labels move inside the Topic and into containers.",
         width: 1600,
@@ -1879,6 +1918,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-z-up-vs-threejs-y-up-axes.png",
+        localized: true,
         alt: "Axes diagram: IFC world coordinates are Z-up and right-handed, a three.js scene is Y-up; BCF cameras must be converted back before export",
         caption: "IFC is Z-up; three.js is Y-up. Skip the conversion and the camera arrives rotated 90°; skip the offset and it arrives in the wrong place.",
         width: 1600,
@@ -1952,6 +1992,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/cobie-sheets-from-ifc-entities.png",
+        localized: true,
         alt: "Diagram mapping COBie sheets to IFC entities: Facility, Floor, Space, Zone, Type, Component and System, with Space, Type and Component marked as FM core",
         caption: "Each COBie sheet is a view of IFC entities. Component, Space and Type carry most of what facilities management uses.",
         width: 1600,
@@ -2073,6 +2114,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-embed-iframe-cors-flow.png",
+        localized: true,
         alt: "Flow diagram of an embedded IFC viewer: the page loads the iframe, the viewer fetches the IFC from your storage, which must return an Access-Control-Allow-Origin header",
         caption: "The model travels from your storage to the visitor's browser. Without a CORS header on the host, the browser refuses to hand it over.",
         width: 1600,
@@ -2476,6 +2518,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     author: 'IFC Viewer Team',
     content: [
       { type: 'p', text: "A Health Score is a single 0–100 number that summarises the structural and data quality of an IFC file. Think of it like a credit score for your model: below 60 means serious problems, 60–80 means needs attention before coordination, 80+ means ready for CDE delivery." },
+      productFilm('film-repair', 'en'),
       { type: 'h2', text: "How It's Calculated" },
       { type: 'p', text: "The score uses a logarithmic penalty model: each validation issue subtracts points from 100, but the penalty diminishes with scale. A model with 1,000 duplicate GUID errors is penalised more than one with 10, but not 100× more — this prevents a large, dense model from looking arbitrarily worse than a small, sparse one for the same underlying problem density." },
       { type: 'p', text: "Issue severity is weighted: schema errors carry 3× the penalty of warnings, which carry 3× the penalty of info checks. The final score is calculated per-model and aggregated when multiple models are open." },
@@ -7785,7 +7828,7 @@ Archive report → Upload to CDE`,
     categorySlug: 'digital-twins',
     author: 'IFC Viewer Team',
     heroImage: 'blog/images/ifc-point-cloud-browser-scan-to-bim-1600x900.jpg',
-    heroAlt: 'Cover titled IFC Point Cloud Viewer over a real CRAS Labs TLS point cloud aligned with its IFC model',
+    heroAlt: 'Real laser scan of the CRAS Labs building in blue, aligned with its IFC model',
     heroImageVariants: [
       { src: 'blog/images/ifc-point-cloud-browser-scan-to-bim-1600x900.jpg', width: 1600, height: 900 },
       { src: 'blog/images/ifc-point-cloud-browser-scan-to-bim-1200x900.jpg', width: 1200, height: 900 },
@@ -7809,6 +7852,7 @@ Archive report → Upload to CDE`,
           { value: 0, suffix: ' uploads', label: 'required for local files' },
         ],
       },
+      productFilm('film-scan', 'en'),
       { type: 'h2', text: 'Try IFC + a Point Cloud Live' },
       { type: 'p', text: 'Start the example to load a lightweight IFC4 pavilion and its matching LAS survey in the real viewer. Orbit the scene, inspect the overlay and open the full viewer if you want the complete point-cloud controls. This pair is synthetic and uses a shared ETRS89 / UTM 31N reference; it demonstrates the workflow, not the accuracy of a physical instrument.' },
       {
@@ -7891,8 +7935,8 @@ Archive report → Upload to CDE`,
     category: 'Digital twins',
     categorySlug: 'digital-twins',
     author: 'IFC Viewer Team',
-    heroImage: 'blog/images/real-time-lidar-web-digital-twin-mcap-1600x900.jpg',
-    heroAlt: 'Cover titled Real-Time LiDAR and IFC over an actual viewer capture showing the simulated temporal replay aligned with a pavilion',
+    heroImage: 'blog/images/ifc-lidar-temporal-replay-real-viewer.jpg',
+    heroAlt: 'Actual IFC Viewer Online interface showing a simulated temporal LiDAR replay aligned with the Operations Pavilion IFC',
     heroImageVariants: [
       { src: 'blog/images/real-time-lidar-web-digital-twin-mcap-1600x900.jpg', width: 1600, height: 900 },
       { src: 'blog/images/real-time-lidar-web-digital-twin-mcap-1200x900.jpg', width: 1200, height: 900 },
@@ -7910,6 +7954,7 @@ Archive report → Upload to CDE`,
       {
         type: 'image',
         src: 'blog/images/real-time-lidar-web-pipeline.svg',
+        localized: true,
         alt: 'Five-stage real-time LiDAR web pipeline from sensor and edge filtering through binary transport and a two-to-three-frame buffer to an IFC point-cloud overlay',
         caption: 'The browser receives bounded, validated frames; filtering and coordinate normalization belong at the edge.',
         width: 1600,
@@ -7923,18 +7968,19 @@ Archive report → Upload to CDE`,
         demo: 'pavilion-lidar-replay',
         title: 'Operations Pavilion — simulated temporal LiDAR',
         description: 'A 16-second, 12 FPS simulated scan aligned to a bundled IFC4 pavilion. This proves the playback pipeline; it is not a physical-sensor claim.',
-        poster: 'blog/images/ifc-lidar-temporal-replay-real-viewer.png',
+        poster: 'blog/images/ifc-lidar-temporal-replay-real-viewer.jpg',
         posterAlt: 'Actual IFC Viewer Online interface showing a simulated temporal LiDAR replay aligned with the Operations Pavilion IFC',
         launchLabel: 'Start simulated LiDAR replay',
         readyLabel: 'Simulated LiDAR is playing — drag to orbit',
       },
       {
         type: 'image',
-        src: 'blog/images/ifc-lidar-temporal-replay-real-viewer.png',
+        src: 'blog/images/ifc-lidar-temporal-replay-real-viewer.jpg',
+        localized: true,
         alt: 'IFC Viewer Online displaying a simulated temporal LiDAR scan over the Operations Pavilion IFC with replay and alignment telemetry visible',
         caption: 'Actual product capture: the temporal source is a deterministic simulated replay, while parsing, buffering, GPU updates and IFC alignment run in the real viewer.',
-        width: 1440,
-        height: 900,
+        width: 1600,
+        height: 982,
         credit: 'IFC Viewer Online · actual application capture',
       },
       { type: 'h2', text: 'The Minimum Frame Contract' },
@@ -7996,8 +8042,8 @@ Archive report → Upload to CDE`,
     category: 'Digital twins',
     categorySlug: 'digital-twins',
     author: 'IFC Viewer Team',
-    heroImage: 'blog/images/ifc-video-3d-terrain-construction-progress-1600x900.jpg',
-    heroAlt: 'Cover titled IFC and Video on 3D Terrain over an actual viewer capture with the Operations Pavilion and video placement controls',
+    heroImage: 'blog/images/ifc-video-3d-placement-controls-real-viewer.jpg',
+    heroAlt: 'Actual IFC Viewer Online interface showing the pavilion, the video billboard and metric position, size and opacity controls',
     heroImageVariants: [
       { src: 'blog/images/ifc-video-3d-terrain-construction-progress-1600x900.jpg', width: 1600, height: 900 },
       { src: 'blog/images/ifc-video-3d-terrain-construction-progress-1200x900.jpg', width: 1200, height: 900 },
@@ -8038,30 +8084,32 @@ Archive report → Upload to CDE`,
         demo: 'pavilion-video-terrain',
         title: 'Operations Pavilion — IFC + video texture',
         description: 'Interactive WebGL example using a bundled IFC4 model and its matching synthetic progress loop as a camera-facing 3D resource.',
-        poster: 'blog/images/ifc-video-3d-placement-controls-real-viewer.png',
+        poster: 'blog/images/ifc-video-3d-placement-controls-real-viewer.jpg',
         posterAlt: 'Actual IFC Viewer Online interface showing the pavilion, the video billboard and metric position, size and opacity controls',
         launchLabel: 'Load IFC + 3D video',
         readyLabel: 'IFC and video are ready — drag to orbit',
       },
       {
         type: 'image',
-        src: 'blog/images/ifc-video-3d-placement-controls-real-viewer.png',
+        src: 'blog/images/ifc-video-3d-placement-controls-real-viewer.jpg',
+        localized: true,
         alt: 'IFC Viewer Online showing the Operations Pavilion, a video billboard and controls for screen, terrain, position, width and opacity',
         caption: 'Actual product capture: the bundled IFC and MP4 are loaded together and the video surface can be positioned, resized and made transparent.',
-        width: 1440,
-        height: 900,
+        width: 1600,
+        height: 1000,
         credit: 'IFC Viewer Online · actual application capture',
         annotations: [
-          { x: 61, y: 23, label: 'Video surface', text: 'The MP4 becomes a textured plane in the 3D scene, next to the IFC model.' },
-          { x: 88, y: 49, label: 'Surface preset', text: 'Screen, Terrain or Billboard — the three placement modes explained below.' },
-          { x: 88, y: 77, label: 'Position and appearance', text: 'X/Y/Z in metres, width and opacity, so the video lines up with the model.' },
-          { x: 83, y: 93, label: 'Place automatically', text: 'Positions the video relative to the model for you, instead of by hand.' },
+          { x: 38, y: 29, label: 'Video surface', text: 'The MP4 becomes a textured plane in the 3D scene, next to the IFC model.' },
+          { x: 89, y: 46, label: 'Surface preset', text: 'Screen, Terrain or Billboard — the three placement modes explained below.' },
+          { x: 90, y: 66, label: 'Position and appearance', text: 'X/Y/Z in metres, width and opacity, so the video lines up with the model.' },
+          { x: 75, y: 92, label: 'Place automatically', text: 'Positions the video relative to the model for you, instead of by hand.' },
         ],
       },
       { type: 'h2', text: 'Three Placement Modes, Three Different Jobs' },
       {
         type: 'image',
         src: 'blog/images/ifc-video-terrain-placement-modes.svg',
+        localized: true,
         alt: 'Comparison of a construction video placed as a vertical screen, a ground-aligned terrain overlay and a camera-facing billboard beside an IFC pavilion',
         caption: 'Screen, ground overlay and billboard are presentation choices, not interchangeable visual effects.',
         width: 1600,
@@ -8125,7 +8173,7 @@ Archive report → Upload to CDE`,
     author: 'IFC Viewer Team',
     lang: 'en',
     translationKey: 'warehouse-ifc-moving-lidar-digital-twin',
-    heroImage: 'blog/images/warehouse-ifc-moving-lidar-digital-twin-1600x900.jpg',
+    heroImage: 'blog/images/warehouse-ifc-moving-lidar-real-viewer.jpg',
     heroAlt: 'Actual IFC Viewer Online warehouse scene with moving orange forklift returns, cyan autonomous cart points and a translucent IFC reference',
     heroImageVariants: [
       { src: 'blog/images/warehouse-ifc-moving-lidar-digital-twin-1600x900.jpg', width: 1600, height: 900 },
@@ -8190,7 +8238,7 @@ Archive report → Upload to CDE`,
     author: 'IFC Viewer Team',
     lang: 'en',
     translationKey: 'construction-progress-ifc-temporal-point-cloud',
-    heroImage: 'blog/images/4d-construction-progress-ifc-temporal-point-cloud-1600x900.jpg',
+    heroImage: 'blog/images/construction-progress-ifc-lidar-real-viewer.jpg',
     heroAlt: 'Actual IFC Viewer Online construction scene with phased point-cloud structure, moving lifted panel and red shifted-column deviation returns',
     heroImageVariants: [
       { src: 'blog/images/4d-construction-progress-ifc-temporal-point-cloud-1600x900.jpg', width: 1600, height: 900 },
@@ -8253,7 +8301,7 @@ Archive report → Upload to CDE`,
     author: 'IFC Viewer Team',
     lang: 'en',
     translationKey: 'utility-tunnel-ifc-mobile-lidar-inspection',
-    heroImage: 'blog/images/utility-tunnel-ifc-mobile-lidar-inspection-1600x900.jpg',
+    heroImage: 'blog/images/utility-tunnel-ifc-lidar-real-viewer.jpg',
     heroAlt: 'Actual IFC Viewer Online utility tunnel with dense service points, moving inspection trolley, cyan scan fan and localized red wall-condition returns',
     heroImageVariants: [
       { src: 'blog/images/utility-tunnel-ifc-mobile-lidar-inspection-1600x900.jpg', width: 1600, height: 900 },
@@ -8346,6 +8394,7 @@ Archive report → Upload to CDE`,
         height: 900,
         credit: 'IFC Viewer Online · OpenStreetMap contributors (ODbL) · terrain attribution visible in viewer',
       },
+      productFilm('film-shanghai', 'en'),
       { type: 'h2', text: 'Try the IFC + 3D Map Demo' },
       { type: 'p', text: 'Start the example to load the bundled IFC locally and then request its 3D site context. Orbit, zoom and open the full viewer if you want the complete map controls. External map services can take a few seconds to stream terrain and surrounding features.' },
       {
@@ -8375,6 +8424,7 @@ Archive report → Upload to CDE`,
       {
         type: 'image',
         src: 'blog/images/ifc-map-georeferencing-flow.svg',
+        localized: true,
         alt: 'Diagram showing local IFC coordinates transformed by IfcProjectedCRS and IfcMapConversion into aligned terrain and 3D map context',
         caption: 'The map aligns around the local model. Keeping geometry near the project origin avoids sacrificing rendering precision to very large global coordinates.',
         width: 1600,
@@ -8468,7 +8518,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
     author: 'IFC Viewer Team',
     lang: 'es',
     translationKey: 'warehouse-ifc-moving-lidar-digital-twin',
-    heroImage: 'blog/images/gemelo-digital-almacen-ifc-lidar-movimiento-1600x900.jpg',
+    heroImage: 'blog/images/warehouse-ifc-moving-lidar-real-viewer.jpg',
     heroAlt: 'Captura real de IFC Viewer Online con almacén IFC translúcido, puntos naranjas de una carretilla móvil y carro autónomo en cian',
     heroImageVariants: [
       { src: 'blog/images/gemelo-digital-almacen-ifc-lidar-movimiento-1600x900.jpg', width: 1600, height: 900 },
@@ -8530,7 +8580,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
     author: 'IFC Viewer Team',
     lang: 'es',
     translationKey: 'construction-progress-ifc-temporal-point-cloud',
-    heroImage: 'blog/images/progreso-obra-4d-ifc-nube-puntos-temporal-1600x900.jpg',
+    heroImage: 'blog/images/construction-progress-ifc-lidar-real-viewer.jpg',
     heroAlt: 'Captura real del visor con estructura IFC, nube que aparece por fases, panel elevado y retornos rojos de un pilar desplazado',
     heroImageVariants: [
       { src: 'blog/images/progreso-obra-4d-ifc-nube-puntos-temporal-1600x900.jpg', width: 1600, height: 900 },
@@ -8591,7 +8641,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
     author: 'IFC Viewer Team',
     lang: 'es',
     translationKey: 'utility-tunnel-ifc-mobile-lidar-inspection',
-    heroImage: 'blog/images/inspeccion-tunel-ifc-lidar-movil-1600x900.jpg',
+    heroImage: 'blog/images/utility-tunnel-ifc-lidar-real-viewer.jpg',
     heroAlt: 'Captura real del túnel técnico IFC con servicios densos, carro móvil, abanico cian y retornos rojos localizados en el muro',
     heroImageVariants: [
       { src: 'blog/images/inspeccion-tunel-ifc-lidar-movil-1600x900.jpg', width: 1600, height: 900 },
@@ -8715,6 +8765,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
       { type: 'p', text: 'En todos los proyectos BIM en los que he trabajado, el Plan de Ejecución BIM menciona "entrega de un IFC de calidad". En ninguno se ha definido con precisión qué significa eso. La validación ocurre de forma manual, inconsistente, o directamente no ocurre — hasta que el modelo federado produce absurdos y alguien empieza a investigar.' },
       { type: 'p', text: 'Un Health Score cambia eso. Es un número de 0 a 100 calculado automáticamente contra 44 reglas de validación. Siempre el mismo número, en cualquier máquina, en cualquier versión del modelo. Debería estar en el PEB como requisito de entrega.' },
       { type: 'pull-quote', text: 'Un Health Score convierte un requisito de calidad vago en un criterio de entrega medible y exigible contractualmente.', cite: 'IFC Viewer Blog' },
+      productFilm('film-repair', 'es'),
       { type: 'h2', text: 'Cómo se calcula' },
       { type: 'p', text: 'La puntuación parte de 100. Cada problema de validación resta puntos usando un modelo de penalización logarítmica: el error número 1.000 de GUIDs duplicados resta muchos menos que el número 10, porque la degradación de calidad no es lineal. Un modelo fundamentalmente roto colapsa cerca de cero; uno con inconsistencias menores de nomenclatura se mantiene por encima de 85.' },
       {
@@ -8894,7 +8945,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
     author: 'IFC Viewer Team',
     lang: 'es',
     heroImage: 'blog/images/ifc-nube-de-puntos-scan-to-bim-navegador-1600x900.jpg',
-    heroAlt: 'Cover titulada Visor IFC más nube de puntos sobre la nube TLS real de CRAS Labs alineada con su modelo IFC',
+    heroAlt: 'Escaneo láser real del edificio CRAS Labs en azul, alineado con su modelo IFC',
     heroImageVariants: [
       { src: 'blog/images/ifc-nube-de-puntos-scan-to-bim-navegador-1600x900.jpg', width: 1600, height: 900 },
       { src: 'blog/images/ifc-nube-de-puntos-scan-to-bim-navegador-1200x900.jpg', width: 1200, height: 900 },
@@ -8909,6 +8960,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
     content: [
       { type: 'p', text: 'Dibujar IFC y puntos en una misma escena es sencillo comparado con demostrar que ocupan el mismo sistema de referencia. Un visor Scan-to-BIM útil debe conservar las unidades de origen, resolver el eje vertical, documentar el CRS o la transformación manual y limitar los puntos residentes sin ocultar que se ha aplicado muestreo.' },
       { type: 'p', text: 'Este artículo separa la demostración visual de la evidencia métrica. El ejemplo en vivo utiliza un conjunto sintético ligero; las imágenes de validación proceden de un escaneado láser terrestre real.' },
+      productFilm('film-scan', 'es'),
       { type: 'h2', text: 'Prueba IFC + nube de puntos en vivo' },
       {
         type: 'spatial-demo',
@@ -8975,8 +9027,8 @@ export const BLOG_POSTS_ES: BlogPost[] = [
     categorySlug: 'digital-twins',
     author: 'IFC Viewer Team',
     lang: 'es',
-    heroImage: 'blog/images/lidar-tiempo-real-web-gemelo-digital-mcap-1600x900.jpg',
-    heroAlt: 'Cover titulada LiDAR en tiempo real más IFC sobre una captura real del visor con el replay temporal simulado alineado al pabellón',
+    heroImage: 'blog/images/ifc-lidar-temporal-replay-real-viewer.jpg',
+    heroAlt: 'Interfaz real de IFC Viewer Online mostrando el replay LiDAR temporal simulado y alineado con el IFC del pabellón',
     heroImageVariants: [
       { src: 'blog/images/lidar-tiempo-real-web-gemelo-digital-mcap-1600x900.jpg', width: 1600, height: 900 },
       { src: 'blog/images/lidar-tiempo-real-web-gemelo-digital-mcap-1200x900.jpg', width: 1200, height: 900 },
@@ -8993,6 +9045,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/real-time-lidar-web-pipeline.svg',
+        localized: true,
         alt: 'Pipeline LiDAR web en cinco etapas desde el sensor y filtrado edge hasta transporte binario, buffer de dos o tres frames y superposición con IFC',
         caption: 'El edge normaliza y filtra; el navegador valida y conserva únicamente frames acotados.',
         width: 1600,
@@ -9005,18 +9058,19 @@ export const BLOG_POSTS_ES: BlogPost[] = [
         demo: 'pavilion-lidar-replay',
         title: 'Pabellón de operaciones — LiDAR temporal simulado',
         description: 'Escaneo simulado de 16 segundos a 12 FPS alineado con un IFC4. Demuestra el pipeline; no representa un sensor físico.',
-        poster: 'blog/images/ifc-lidar-temporal-replay-real-viewer.png',
+        poster: 'blog/images/ifc-lidar-temporal-replay-real-viewer.jpg',
         posterAlt: 'Interfaz real de IFC Viewer Online mostrando el replay LiDAR temporal simulado y alineado con el IFC del pabellón',
         launchLabel: 'Iniciar replay LiDAR simulado',
         readyLabel: 'LiDAR simulado en reproducción — arrastra para orbitar',
       },
       {
         type: 'image',
-        src: 'blog/images/ifc-lidar-temporal-replay-real-viewer.png',
+        src: 'blog/images/ifc-lidar-temporal-replay-real-viewer.jpg',
+        localized: true,
         alt: 'IFC Viewer Online mostrando un escaneo LiDAR temporal simulado sobre el IFC del pabellón con telemetría de replay y alineación',
         caption: 'Captura real del producto: la fuente temporal es simulada y determinista; parser, buffer, actualización GPU y alineación IFC funcionan en el visor real.',
-        width: 1440,
-        height: 900,
+        width: 1600,
+        height: 982,
         credit: 'IFC Viewer Online · captura real de la aplicación',
       },
       { type: 'h2', text: 'Contrato mínimo del frame' },
@@ -9056,8 +9110,8 @@ export const BLOG_POSTS_ES: BlogPost[] = [
     categorySlug: 'digital-twins',
     author: 'IFC Viewer Team',
     lang: 'es',
-    heroImage: 'blog/images/ifc-video-terreno-3d-seguimiento-obra-1600x900.jpg',
-    heroAlt: 'Cover titulada IFC más vídeo sobre terreno 3D creada con una captura real del visor, el pabellón y sus controles de colocación',
+    heroImage: 'blog/images/ifc-video-3d-placement-controls-real-viewer.jpg',
+    heroAlt: 'Interfaz real de IFC Viewer Online con el pabellón, el billboard de vídeo y controles métricos de posición, tamaño y opacidad',
     heroImageVariants: [
       { src: 'blog/images/ifc-video-terreno-3d-seguimiento-obra-1600x900.jpg', width: 1600, height: 900 },
       { src: 'blog/images/ifc-video-terreno-3d-seguimiento-obra-1200x900.jpg', width: 1200, height: 900 },
@@ -9096,24 +9150,26 @@ export const BLOG_POSTS_ES: BlogPost[] = [
         demo: 'pavilion-video-terrain',
         title: 'Pabellón de operaciones — IFC + textura de vídeo',
         description: 'Ejemplo WebGL con un IFC4 incluido y su loop sintético colocado como recurso 3D orientado a cámara.',
-        poster: 'blog/images/ifc-video-3d-placement-controls-real-viewer.png',
+        poster: 'blog/images/ifc-video-3d-placement-controls-real-viewer.jpg',
         posterAlt: 'Interfaz real de IFC Viewer Online con el pabellón, el billboard de vídeo y controles métricos de posición, tamaño y opacidad',
         launchLabel: 'Cargar IFC + vídeo 3D',
         readyLabel: 'IFC y vídeo listos — arrastra para orbitar',
       },
       {
         type: 'image',
-        src: 'blog/images/ifc-video-3d-placement-controls-real-viewer.png',
+        src: 'blog/images/ifc-video-3d-placement-controls-real-viewer.jpg',
+        localized: true,
         alt: 'IFC Viewer Online mostrando el pabellón de operaciones, un billboard de vídeo y controles de pantalla, terreno, posición, anchura y opacidad',
         caption: 'Captura real del producto: el IFC y el MP4 incluidos están cargados juntos y la superficie de vídeo se puede colocar, escalar y transparentar.',
-        width: 1440,
-        height: 900,
+        width: 1600,
+        height: 1000,
         credit: 'IFC Viewer Online · captura real de la aplicación',
       },
       { type: 'h2', text: 'Pantalla, terreno o billboard' },
       {
         type: 'image',
         src: 'blog/images/ifc-video-terrain-placement-modes.svg',
+        localized: true,
         alt: 'Comparación de vídeo colocado como pantalla vertical, proyección sobre terreno y billboard orientado a cámara junto a un pabellón IFC',
         caption: 'Cada modo responde a una pregunta distinta; no son efectos intercambiables.',
         width: 1600,
@@ -9194,6 +9250,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
         height: 900,
         credit: 'IFC Viewer Online · colaboradores de OpenStreetMap (ODbL) · atribución del terreno visible en el visor',
       },
+      productFilm('film-shanghai', 'es'),
       { type: 'h2', text: 'Prueba la demo IFC + mapa 3D' },
       { type: 'p', text: 'Inicia el ejemplo para cargar el IFC incluido localmente y solicitar después su contexto 3D. Puedes orbitar, acercarte y abrir el visor completo. El terreno y los elementos del entorno dependen de servicios externos y pueden tardar unos segundos.' },
       {
@@ -9223,6 +9280,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
       {
         type: 'image',
         src: 'blog/images/ifc-map-georeferencing-flow.svg',
+        localized: true,
         alt: 'Diagrama del paso de coordenadas IFC locales por IfcProjectedCRS e IfcMapConversion hasta un terreno y mapa 3D alineados',
         caption: 'El mapa se alinea alrededor del modelo local. Mantener la geometría cerca del origen del proyecto evita perder precisión de render por usar coordenadas globales enormes.',
         width: 1600,
@@ -9503,7 +9561,7 @@ function relinkRetired(value: unknown): unknown {
 export function withoutRetired(posts: BlogPost[]): BlogPost[] {
   return posts
     .filter((p) => !(p.slug in RETIRED_POSTS) && !((p.translationKey ?? '') in RETIRED_POSTS))
-    .map((p) => resolvePriceTokensDeep(relinkRetired(p) as BlogPost, p.lang ?? 'en'))
+    .map((p) => withScenes(resolvePriceTokensDeep(relinkRetired(p) as BlogPost, p.lang ?? 'en')))
 }
 
 /** English library as published (retired posts removed). */
@@ -9570,7 +9628,8 @@ export function registerBlogPosts(lang: string, posts: BlogPost[]): void {
 export function getBlogPostsByLang(lang: string): BlogPost[] {
   const written = ALL_BLOG_POSTS.filter(p => (p.lang ?? 'en') === lang)
   const pack = loadedPacks.get(lang)
-  return pack ? [...written, ...pack] : written
+  // The words of a language's scenes arrive with its pack, after the hand-written posts were read.
+  return pack ? [...written.map(withScenes), ...pack] : written
 }
 
 /** The posts that appear in lists (blog index, hubs, recommendations, sitemap). */

@@ -7,6 +7,7 @@
 // blog-posts.ts (guarded by blog-i18n.test.ts).
 
 import { ALL_BLOG_POSTS, registerBlogPosts, withoutRetired, type BlogPost } from '../blog-posts'
+import { withScenes } from '../blog-scenes'
 import { BLOG_POSTS_CA } from './ca'
 import { BLOG_POSTS_DE_PACK } from './de'
 import { BLOG_POSTS_ES_PACK } from './es'
@@ -36,4 +37,4 @@ export const TRANSLATED_POSTS: Record<string, BlogPost[]> = {
 // getBlogPost() & co. read the packs from here on, as they would after a load.
 for (const [lang, posts] of Object.entries(TRANSLATED_POSTS)) registerBlogPosts(lang, posts)
 
-export const EVERY_BLOG_POST: BlogPost[] = [...ALL_BLOG_POSTS, ...Object.values(TRANSLATED_POSTS).flat()]
+export const EVERY_BLOG_POST: BlogPost[] = [...ALL_BLOG_POSTS.map(withScenes), ...Object.values(TRANSLATED_POSTS).flat()]

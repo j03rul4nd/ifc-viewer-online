@@ -62,10 +62,10 @@ export default function Integrations(_: SectionProps) {
           <Panel key={i.id} className="p-4">
             <div className="flex items-start justify-between gap-2">
               <p className="text-[13.5px] font-medium">{i.name}</p>
-              <span className={`text-[10.5px] px-1.5 py-[1px] rounded-[5px] border border-[var(--border)] whitespace-nowrap ${i.status === 'live' ? 'text-[var(--ok)]' : 'text-[var(--text-faint)]'}`}>{tx(STATUS[i.status])}</span>
+              <span className={`text-[12px] px-1.5 py-[1px] rounded-[5px] border border-[var(--border)] whitespace-nowrap ${i.status === 'live' ? 'text-[var(--ok)]' : 'text-[var(--text-faint)]'}`}>{tx(STATUS[i.status])}</span>
             </div>
             <p className="text-[12.5px] text-[var(--text-dim)] mt-1">{tx(i.does)}</p>
-            <p className="text-[11.5px] text-[var(--text-faint)] mt-2">{i.plan === 'free' ? tx('Free') : planDef(i.plan).name}</p>
+            <p className="text-[12px] text-[var(--text-faint)] mt-2">{i.plan === 'free' ? tx('Free') : planDef(i.plan).name}</p>
           </Panel>
         ))}
       </div>
@@ -75,19 +75,19 @@ export default function Integrations(_: SectionProps) {
       <SectionLabel>{tx('Your webhooks')}</SectionLabel>
       {msg && <p role="status" className="text-[12.5px] mb-3" style={{ color: msg.tone === 'ok' ? 'var(--ok)' : 'var(--danger)' }}>{msg.text}</p>}
       <DataList rows={rows} rowKey={(e) => e.id} primaryHeader={tx('Endpoint')}
-        primary={(e) => <><code className="text-[12px] [overflow-wrap:anywhere]">{e.url}</code><p className="text-[11.5px] text-[var(--text-faint)]">{channelLabel(webhookChannel(e.url), tx)}</p></>}
+        primary={(e) => <><code className="text-[12px] [overflow-wrap:anywhere]">{e.url}</code><p className="text-[12px] text-[var(--text-faint)]">{channelLabel(webhookChannel(e.url), tx)}</p></>}
         columns={[{ key: 'events', header: tx('Events'), wide: true, cell: (e) => <span className="text-[12px] text-[var(--text-dim)]">{e.events.join(', ')}</span> }]}
         actions={(e) => <Quiet onClick={() => void remove(e.id)}>{tx('Remove')}</Quiet>} />
       <Panel className="p-4 mt-3">
         <p className="text-[13px] font-medium">{tx('Add a webhook')}</p>
         <p className="text-[12px] text-[var(--text-dim)] mt-1">{tx('Paste a Slack or Teams incoming-webhook URL for chat alerts, or any https URL (n8n, Zapier, Make, Power Automate) for signed JSON.')}</p>
         <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://hooks.slack.com/services/…" aria-label={tx('Webhook URL')} className={`${inputClass} mt-3`} />
-        {url.trim() && <p className="text-[11.5px] mt-1" style={{ color: urlOk ? 'var(--text-dim)' : 'var(--danger)' }}>{urlOk ? channelLabel(channel, tx) : tx('Only public https addresses are accepted.')}</p>}
+        {url.trim() && <p className="text-[12px] mt-1" style={{ color: urlOk ? 'var(--text-dim)' : 'var(--danger)' }}>{urlOk ? channelLabel(channel, tx) : tx('Only public https addresses are accepted.')}</p>}
         <fieldset className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
           <legend className="text-[12px] text-[var(--text-dim)] mb-1">{tx('Events')}</legend>
           {SERVER_WEBHOOK_EVENTS.map((ev) => (
             <label key={ev} className="inline-flex items-center gap-1.5 text-[12px]">
-              <input type="checkbox" checked={events.includes(ev)} onChange={(e) => setEvents((cur) => e.target.checked ? [...cur, ev] : cur.filter((x) => x !== ev))} />
+              <input type="checkbox" className="w-4 h-4 shrink-0 accent-[var(--accent)]" checked={events.includes(ev)} onChange={(e) => setEvents((cur) => e.target.checked ? [...cur, ev] : cur.filter((x) => x !== ev))} />
               <code>{ev}</code>
             </label>
           ))}

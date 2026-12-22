@@ -2,12 +2,15 @@
   "model": {
     "loaded": "\"{{fileName}}\" loaded — {{count}} elements",
     "loadedFromCache": "\"{{fileName}}\" loaded — {{count}} elements (from cache ⚡)",
+    "tryAnyway": "Try anyway",
+    "notAutoValidated": "Large file: not checked automatically, to save memory on this device. Press Validate when you want the check.",
     "loadFailed": "Failed to load: {{message}}",
     "demoUnavailable": "Demo file could not be loaded. Please open your own IFC file.",
     "removeFailed": "Could not remove model: {{message}}",
     "urlLoadFailed": "Could not load the linked model: {{message}}",
     "mapFailed": "Map mode could not open: {{message}}",
     "scanLoadFailed": "Could not load the linked scan: {{message}}",
+    "scanLoaded": "\"{{fileName}}\" is in — {{count}} points",
     "loadFailedNamed": "\"{{fileName}}\" could not be loaded — {{reason}}",
     "serverProcessingAction": "Streamed loading for heavy models (early access)",
     "serverProcessingOffer": "This file may be too heavy for this device. Would streamed loading from our servers help you?",
@@ -54,6 +57,7 @@
   },
   "viewer": {
     "gpuLost": "The 3D view lost its graphics memory. Reload to get it back.",
+    "lightMode": "This page closed while opening a model, so it now runs in light mode. A computer gives the best detail.",
     "reload": "Reload"
   },
   "requirements": {

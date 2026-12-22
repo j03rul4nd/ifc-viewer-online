@@ -24,6 +24,7 @@ import { createViewer, type ViewerAPI } from '../../lib/viewer'
 import { loadIfcForEmbed } from '../../lib/embed-loader'
 import { DEMO_MODELS } from '../../demo-models/models'
 import EmbedModal from '../EmbedModal'
+import { embedCopy, type EmbedCopy } from '../../lib/blog-embed-copy'
 import type { Category, SelectedInfo } from '../../types'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
@@ -85,6 +86,8 @@ export interface EmbedViewerProps {
   /** Override the preview placeholder image URL. */
   previewImage?: string
   variant?: EmbedVariant
+  /** The article's language. */
+  lang?: string
 }
 
 // ── Phase state ────────────────────────────────────────────────────────────────
@@ -93,7 +96,7 @@ type Phase = 'idle' | 'loading' | 'ready' | 'error'
 
 // ── OrbitHint ──────────────────────────────────────────────────────────────────
 
-function OrbitHint() {
+function OrbitHint({ text }: { text: string }) {
   const [show, setShow] = useState(true)
   useEffect(() => {
     const t = setTimeout(() => setShow(false), 3200)
@@ -101,13 +104,13 @@ function OrbitHint() {
   }, [])
   return (
     <div
-      className="absolute bottom-12 left-1/2 -translate-x-1/2 pointer-events-none"
+      className="absolute bottom-24 left-1/2 w-max max-w-[92%] -translate-x-1/2 text-center pointer-events-none"
       style={{ opacity: show ? 0.75 : 0, transition: 'opacity 0.8s ease' }}
       aria-hidden="true"
     >
       <div className="px-3 py-1.5 rounded-full bg-[rgba(0,0,0,0.65)] backdrop-blur-sm border border-[rgba(255,255,255,0.12)]">
         <span className="text-[10.5px] font-mono text-white tracking-wide">
-          Drag to orbit · Scroll to zoom · Click to inspect
+          {text}
         </span>
       </div>
     </div>
@@ -127,7 +130,9 @@ export default function EmbedViewer({
   height,
   previewImage,
   variant = 'inline',
+  lang = 'en',
 }: EmbedViewerProps) {
+  const ui = embedCopy(lang)
   const containerRef  = useRef<HTMLDivElement>(null)
   const mountRef      = useRef<HTMLDivElement>(null)
   const apiRef        = useRef<ViewerAPI | null>(null)
@@ -187,9 +192,9 @@ export default function EmbedViewer({
         (loadPhase, progress) => {
           setPct(progress)
           setPhaseLabel(
-            loadPhase === 'downloading' ? 'Downloading model…' :
-            loadPhase === 'parsing'     ? 'Parsing IFC…'       :
-                                         'Building scene…',
+            loadPhase === 'downloading' ? ui.downloading :
+            loadPhase === 'parsing'     ? ui.parsing :
+                                         ui.building,
           )
         },
       )
@@ -199,10 +204,10 @@ export default function EmbedViewer({
     } catch (err) {
       if (abort.signal.aborted) return
       loadStarted.current = false
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to load model')
+      setErrorMsg(err instanceof Error ? err.message : ui.loadFailed)
       setPhase('error')
     }
-  }, [resolvedUrl, resolvedName, initViewer])
+  }, [resolvedUrl, resolvedName, initViewer, ui])
 
   // ── IntersectionObserver: fire startLoad when viewer enters viewport ───────
   useEffect(() => {
@@ -272,7 +277,7 @@ export default function EmbedViewer({
           : 'rounded-2xl border border-[rgba(10,132,129,0.28)]'
       }`}
       style={{ height: containerH }}
-      aria-label={title ? `Interactive IFC model: ${title}` : 'Interactive IFC model'}
+      aria-label={title ? `${ui.interactiveModel}: ${title}` : ui.interactiveModel}
     >
       {/* ── Preview image — always in DOM, hidden when ready ── */}
       <div
@@ -309,17 +314,18 @@ export default function EmbedViewer({
 
       {/* Idle — waiting for scroll */}
       {phase === 'idle' && (
-        <IdleState title={title} description={description} />
+        <IdleState ui={ui} title={title} description={description} />
       )}
 
       {/* Loading — progress bar */}
       {phase === 'loading' && (
-        <LoadingState pct={pct} label={phaseLabel} title={title} description={description} />
+        <LoadingState ui={ui} pct={pct} label={phaseLabel} title={title} description={description} />
       )}
 
       {/* Error */}
       {phase === 'error' && (
         <ErrorState
+          ui={ui}
           message={errorMsg}
           onRetry={() => { loadStarted.current = false; void startLoad() }}
         />
@@ -341,11 +347,11 @@ export default function EmbedViewer({
               {/* INTERACTIVE badge */}
               <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-full bg-[rgba(16,185,129,0.12)] border border-[rgba(52,211,153,0.25)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
-                <span className="text-[9px] font-mono text-[#34d399] tracking-wide">INTERACTIVE</span>
+                <span className="text-[9px] font-mono text-[#34d399] tracking-wide">{ui.interactive}</span>
               </div>
 
               {/* Reset camera */}
-              <IconBtn title="Reset camera" onClick={() => apiRef.current?.resetCamera()}>
+              <IconBtn title={ui.resetCamera} onClick={() => apiRef.current?.resetCamera()}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                   <path d="M3 3v5h5"/>
@@ -354,7 +360,7 @@ export default function EmbedViewer({
 
               {/* Embed — get iframe/link for this model */}
               {resolvedUrl && (
-                <IconBtn title="Embed this model" onClick={() => setShowEmbed(true)}>
+                <IconBtn title={ui.embedModel} onClick={() => setShowEmbed(true)}>
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>
                   </svg>
@@ -364,7 +370,7 @@ export default function EmbedViewer({
               {/* Fullscreen */}
               {allowFullscreen && (
                 <IconBtn
-                  title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                  title={isFullscreen ? ui.exitFullscreen : ui.fullscreen}
                   onClick={toggleFullscreen}
                 >
                   {isFullscreen ? (
@@ -383,7 +389,7 @@ export default function EmbedViewer({
 
           {/* Element inspector panel — top right, below controls */}
           {showProperties && selected && (
-            <InspectorPanel selected={selected} onClose={() => setSelected(null)} />
+            <InspectorPanel ui={ui} selected={selected} onClose={() => setSelected(null)} />
           )}
 
           {/* Category toggles — bottom bar */}
@@ -401,7 +407,7 @@ export default function EmbedViewer({
                         ? 'bg-[rgba(0,0,0,0.35)] border-[rgba(255,255,255,0.08)] text-[rgba(255,255,255,0.28)] line-through'
                         : 'bg-[rgba(0,0,0,0.55)] border-[rgba(255,255,255,0.18)] text-[rgba(255,255,255,0.78)] hover:border-[rgba(255,255,255,0.35)]'
                     }`}
-                    title={hidden ? `Show ${cat.label}` : `Hide ${cat.label}`}
+                    title={(hidden ? ui.show : ui.hide).replace('{name}', cat.label)}
                   >
                     {icon && <span className="mr-0.5">{icon}</span>}
                     {cat.label}
@@ -413,7 +419,7 @@ export default function EmbedViewer({
           )}
 
           {/* One-time "how to interact" hint */}
-          <OrbitHint />
+          <OrbitHint text={ui.orbitHint} />
         </>
       )}
 
@@ -445,7 +451,7 @@ function IconBtn({
   )
 }
 
-function IdleState({ title, description }: { title?: string; description?: string }) {
+function IdleState({ ui, title, description }: { ui: EmbedCopy; title?: string; description?: string }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6">
       {(title || description) && (
@@ -473,15 +479,15 @@ function IdleState({ title, description }: { title?: string; description?: strin
       </div>
 
       <p className="text-[11px] text-[rgba(255,255,255,0.62)] font-mono">
-        Interactive IFC model · Scroll to load
+        {ui.interactiveModel} · {ui.scrollToLoad}
       </p>
     </div>
   )
 }
 
 function LoadingState({
-  pct, label, title, description,
-}: { pct: number; label: string; title?: string; description?: string }) {
+  ui, pct, label, title, description,
+}: { ui: EmbedCopy; pct: number; label: string; title?: string; description?: string }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-6">
       {(title || description) && (
@@ -508,14 +514,14 @@ function LoadingState({
           />
         </div>
         <p className="text-[10px] text-[rgba(255,255,255,0.3)] font-mono text-center">
-          Parsed locally — nothing sent to any server
+          {ui.parsedLocally}
         </p>
       </div>
     </div>
   )
 }
 
-function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+function ErrorState({ ui, message, onRetry }: { ui: EmbedCopy; message: string; onRetry: () => void }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6">
       <div className="w-10 h-10 rounded-full bg-[rgba(224,82,63,0.12)] border border-[rgba(224,82,63,0.3)] flex items-center justify-center" aria-hidden="true">
@@ -532,13 +538,13 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
         onClick={onRetry}
         className="text-[12px] text-[var(--accent-2)] underline underline-offset-2 hover:no-underline transition-all"
       >
-        Try again
+        {ui.tryAgain}
       </button>
     </div>
   )
 }
 
-function InspectorPanel({ selected, onClose }: { selected: SelectedInfo; onClose: () => void }) {
+function InspectorPanel({ ui, selected, onClose }: { ui: EmbedCopy; selected: SelectedInfo; onClose: () => void }) {
   const prettyType = selected.type.startsWith('IFC')
     ? selected.type.slice(3).charAt(0) + selected.type.slice(4).toLowerCase()
     : selected.type
@@ -551,17 +557,17 @@ function InspectorPanel({ selected, onClose }: { selected: SelectedInfo; onClose
     >
       <button
         onClick={onClose}
-        aria-label="Close inspector"
+        aria-label={ui.closeInspector}
         className="absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded text-[rgba(255,255,255,0.35)] hover:text-[rgba(255,255,255,0.7)] text-[11px] transition-colors"
       >
         ✕
       </button>
 
       <p className="text-[9.5px] font-mono uppercase tracking-widest text-[rgba(255,255,255,0.35)] mb-1">
-        Selected element
+        {ui.selectedElement}
       </p>
       <p className="text-[13px] font-semibold text-white leading-snug break-words pr-5 mb-1.5">
-        {selected.name || '(unnamed)'}
+        {selected.name || ui.unnamed}
       </p>
       <span className="inline-block px-1.5 py-0.5 rounded-md bg-[rgba(10,132,129,0.2)] border border-[rgba(10,132,129,0.3)] text-[10.5px] font-mono text-[rgba(85,202,195,0.9)]">
         {prettyType}

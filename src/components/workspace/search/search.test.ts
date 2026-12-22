@@ -68,5 +68,40 @@ describe('palette search', () => {
     expect(html).toContain('role="listbox"')
     expect(html).toContain('role="option"')
     expect(html).toContain('Run a cloud job')
+    // Each group is named by one id: a title with spaces must not split it into several.
+    const ids = [...html.matchAll(/aria-labelledby="([^"]*)"/g)].map((m) => m[1])
+    expect(ids.length).toBeGreaterThan(0)
+    for (const id of ids) { expect(id).not.toMatch(/\s/); expect(html).toContain(`id="${id}"`) }
+  })
+
+  it('finds tasks, files, scenes and client pages, each at its own address', () => {
+    const own = buildItems({ ...data, projects: [], jobs: [], certificates: [], activity: [] }, tx, {
+      visible: all, projects: [{ id: 'p', name: 'Library', deliveries: [{ fileName: 'arq.ifc', fileId: 'f1' }] }],
+      work: [{ n: 3, title: 'Check doors', state: 'done', labels: [] }, { n: 2, title: 'Check doors', state: 'open', labels: ['mep'], projectId: 'p' }],
+      cde: { nodes: {
+        d: { id: 'd', kind: 'folder', name: 'Drawings', parent: null } as never,
+        f1: { id: 'f1', kind: 'file', name: 'arq.ifc', parent: null } as never,
+        f2: { id: 'f2', kind: 'file', name: 'section.pdf', parent: 'd' } as never,
+      } },
+      scenes: [{ id: 's1', name: 'Site view' }, { id: 's2', name: 'Site view', removed: true }], pages: [{ id: 'c', name: 'Handover', slug: 'handover' }],
+    })
+    const of = (kind: string) => own.filter((i) => i.kind === kind)
+    // The open one first, also when both match the same.
+    expect(searchItems(own, 'check doors')[0].items).toMatchObject([{ label: '#2 Check doors', hint: 'Library', target: { type: 'path', path: 'work/2' } }, { label: '#3 Check doors', hint: 'Done' }])
+    // A delivered file shows once, with its project.
+    expect(of('file')).toMatchObject([{ label: 'arq.ifc', hint: 'Library', target: { type: 'file' } }, { label: 'Drawings' }, { label: 'section.pdf', hint: 'Drawings', target: { type: 'path', path: 'files/f2' } }])
+    expect(of('scene')).toMatchObject([{ target: { type: 'path', path: 'scenes/s1' } }])
+    expect(of('page')).toMatchObject([{ target: { type: 'path', path: 'pages/view/handover' } }])
+  })
+
+  it('finds the user’s own issues and delivered files', () => {
+    const own = buildItems({ ...data, projects: [], jobs: [], certificates: [], activity: [] }, tx, {
+      visible: all, issues: [{ n: 12, title: 'Walls without a name', assignee: 'Pau', projectId: 'p' }],
+      projects: [{ id: 'p', name: 'Library', deliveries: [{ fileName: 'arq.ifc' }, { fileName: 'arq.ifc' }] }, { id: 'q', name: 'Old', archived: true, deliveries: [{ fileName: 'old.ifc' }] }],
+    })
+    expect(searchItems(own, '#12')[0].items[0].target).toEqual({ type: 'issue', n: 12 })
+    expect(searchItems(own, 'pau')[0].items[0]).toMatchObject({ kind: 'issue', hint: 'Library · Pau' })
+    expect(own.filter((i) => i.kind === 'file')).toMatchObject([{ key: 'file:arq.ifc', target: { type: 'file', project: 'p' } }])
+    expect(buildItems(data, tx, { visible: [{ id: 'projects' }], issues: [{ n: 1, title: 'x', assignee: '' }] }).some((i) => i.kind === 'issue')).toBe(false)
   })
 })

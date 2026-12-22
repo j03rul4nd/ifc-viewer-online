@@ -1,4 +1,5 @@
 import { createFindingIsolation, type FindingTarget } from './lib/project/finding-isolation'
+import { useLayerSceneHooks } from './components/layer-inspector/useLayerSceneHooks'
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTheme } from './theme'
 import { setPainCardSurface } from './lib/pain/pain-card'
@@ -27,7 +28,7 @@ import { isHostPanel, type RailId } from './lib/ui/panel-rail'
 import { expandArchives, isArchiveName, captureDropEntries, filesFromEntries, UNSUPPORTED_ARCHIVE_EXT } from './lib/loading/expand-drop'
 import { fileExtensionOf as extOfFile } from './lib/loading/drop-routing'
 import { setupStepOf } from './lib/loading/setup-step'
-import { planDrop, followUp, holdsForReview, listNames, plannedCount, type DropPlan, type FollowUpKind } from './lib/loading/drop-plan'
+import { planDrop, followUp, holdsForReview, documentsNotice, listNames, plannedCount, type DropPlan, type FollowUpKind } from './lib/loading/drop-plan'
 import type { AddDataKind } from './lib/loading/add-data-catalogue'
 import { openDataPanel, openDataSamples } from './lib/ui/data-panels'
 import { readSceneContent } from './lib/ui/scene-content'
@@ -90,6 +91,7 @@ const ADMIN_USER_IDS = new Set(['user_3LmQIZhfjNlCn5seaan6KVrLAnX', 'user_3GP6gq
 const LazyAuthPage = React.lazy(() => import('./components/account/AuthPage'))
 // "Request a feature" (signed-in users) and its founder read-back. Clerk-free.
 const LazyFeatureRequestModal = React.lazy(() => import('./components/account/FeatureRequestModal'))
+const SmartSearch = React.lazy(() => import('./components/search/SmartSearch'))
 const LazyFeedbackAdminView = React.lazy(() => import('./components/dashboard/FeedbackAdminView'))
 const LazyCallBookingView = React.lazy(() => import('./components/account/CallBookingView'))
 const LazyRequestUpdates = React.lazy(() => import('./components/account/RequestUpdates'))
@@ -124,9 +126,13 @@ const LazyPlansSite = React.lazy(() => import('./components/plans/PlansSite'))
 import type { SharedReportPayload } from './components/SharedReportView'
 import DemoGallery from './components/DemoGallery'
 import MobileBottomNav from './components/MobileBottomNav'
+import AddSheet, { AddButton } from './components/mobile/AddSheet'
+import { useAddMediaStore } from './stores/addMediaStore'
+import { readSharedFiles } from './lib/addmedia/share-target'
 import DualScreenPane, { DualScreenOffer } from './components/dual/DualScreenPane'
 import { useDualLayout } from './hooks/useDualLayout'
 import { useDualScreenStore } from './stores/dualScreenStore'
+import { useSplatStore } from './stores/splatStore'
 import { MobileSheet } from './components/mobile/MobileSheet'
 import OverlayHud from './components/OverlayHud'
 import Blog from './components/Blog'
@@ -136,6 +142,7 @@ import TermsOfUse from './components/legal/TermsOfUse'
 import EmbedModal from './components/EmbedModal'
 import IdsModal from './components/IdsModal'
 import BatchFolderDoor from './components/pricing/BatchFolderDoor'
+import { isHeavyConvert } from './lib/loading/device-profile'
 import LargeFileDoor from './components/pricing/LargeFileDoor'
 import { fetchSharedFrag, fragParam, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
 import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
@@ -202,6 +209,7 @@ import { useTransformHistoryStore } from './stores/transformHistoryStore'
 // pc-types is deliberately dependency-free — importing it here costs the
 // entry bundle nothing, which is why clampOffset and NO_OFFSET live there.
 import { NO_OFFSET } from './lib/pointcloud/pc-types'
+import { scanLoadedCount } from './lib/pointcloud/scan-loaded'
 import { useSolarStore } from './stores/solarStore'
 
 // Lazy: GeoPanel statically imports proj4/placement/geo runners, which must
@@ -215,6 +223,7 @@ const FloodPanel = React.lazy(() => import('./features/flood/ui/FloodPanel'))
 // Lazy: PointCloudPanel statically imports the point cloud engine, its shader
 // and its readers — none of that may reach the entry chunk.
 const PointCloudPanel = React.lazy(() => import('./components/PointCloudPanel'))
+const LidarSuggestion = React.lazy(() => import('./components/pointcloud/LidarSuggestion'))
 // Lazy for the same reason: MeshPanel statically imports three's GLTF, OBJ and
 // MTL loaders, which nobody who never imports a model should download.
 const MeshPanel = React.lazy(() => import('./components/MeshPanel'))
@@ -261,6 +270,8 @@ import { PRESET_VIEW } from './lib/camera-framing'
 import { useEditorHistory } from './hooks/useEditorHistory'
 import { useValidationRunner } from './hooks/useValidationRunner'
 import { useElementFocus } from './hooks/useElementFocus'
+import { useSearchActions } from './hooks/useSearchActions'
+import { useSearchStore } from './stores/searchStore'
 import { usePersistedPreferences } from './hooks/usePersistedPreferences'
 import { isShortTouch, useFoldWhenShort } from './hooks/useShortTouch'
 import { useValidationStore } from './stores/validationStore'
@@ -296,7 +307,12 @@ import { useCaptureStore } from './stores/captureStore'
 import { usePresentationStore } from './stores/presentationStore'
 import { useSolarAnalysisStore } from './stores/solarAnalysisStore'
 import { toast, useToastStore } from './stores/toastStore'
-import { splitSplatDrop, dropMayHoldSplats, openSplatDrop } from './lib/splat/splat-drop'
+import { splitSplatDrop, dropMayHoldSplats, openSplatDrop, disposeAllSplats, openSplats } from './lib/splat/splat-drop'
+import { frameSplatOnEmptyScene } from './lib/addmedia/frame-splat'
+import { splitRealityDrop, hasRealityCapture } from './lib/reality/capture'
+import { installRealityCinematics } from './lib/reality/cinematic'
+import { installSplatCinematics } from './lib/splat/splat-cinematic'
+import { splitScanModelDrop } from './lib/reality/scan-model-meta'
 import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt } from './lib/privacy/external-data'
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
@@ -306,7 +322,7 @@ import type { GeoPlacement } from './lib/geo/geo-types'
 import { useTwinDeviceStore, setTwinPersistence } from './stores/twinDeviceStore'
 import { bootedScene, sceneBootFailure } from './lib/scene-doc/scene-boot'
 import { TwinLabels } from './components/TwinLabels'
-import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset } from './types'
+import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset, BcfViewpoint } from './types'
 import * as Icons from './components/Icons'
 import { useSeo } from './seo'
 import i18n from './i18n/config'
@@ -654,11 +670,19 @@ export default function App() {
   // host iframe (blog, CDE panel, third-party screen) should show.
   const urlParams   = useMemo(() => parseAppUrlParams(), [])
   const skiScene    = useMemo(() => isSkiDemoScene(), [])
+  // A georeferenced scan alone anchors the scene: the map opens on its street.
+  const sceneAnchored = useSceneAnchorStore((s) => s.anchor !== null)
   const embedChrome = useMemo(() => resolveEmbedChrome(urlParams), [urlParams])
 
   // ── Client presentation skin (D-25) ───────────────────────────────────────
   // `?ui=client` bootstraps uiStore.clientMode; from there the flag is a pure
   // UI layer toggleable in-app (no reload, no remount — model/camera persist).
+  // Reality captures and splats join the cinematic timeline as they are opened.
+  useEffect(() => {
+    const a = installRealityCinematics(), b = installSplatCinematics()
+    return () => { a(); b() }
+  }, [])
+
   useEffect(() => {
     if (urlParams.preset === 'client') useUIStore.getState().setClientMode(true)
   }, [urlParams])
@@ -1080,6 +1104,8 @@ export default function App() {
   // Viewer interaction state
   const [viewerStyle] = useState<ViewerStyle>('shaded')
   const [selected,   setSelected]   = useState<SelectedInfo | null>(null)
+  // Scans / splats / captures: click in 3D opens their controls; buried georeferenced scans are lifted onto the terrain.
+  useLayerSceneHooks(viewerApiRef, selected ? `${selected.modelId ?? ''}:${selected.id}` : null)
   // Spaces start hidden — see DEFAULT_HIDDEN_TYPES for why a room's air was
   // tinting the whole facade.
   const [hidden,     setHidden]     = useState<Set<string>>(() => new Set(DEFAULT_HIDDEN_TYPES))
@@ -1721,6 +1747,7 @@ export default function App() {
   // Validation lifecycle
   const validation = useValidationRunner()
 
+  const searchAllowedRef = useRef(false)
   // ── Global keyboard shortcuts ─────────────────────────────────────────────
   // Ctrl+Shift+V — validate | ? — shortcut help
   useEffect(() => {
@@ -1736,6 +1763,13 @@ export default function App() {
         if (!validation.isRunning && validation.canRun) {
           void validation.runAll(undefined, true)
         }
+      }
+
+      // Also from inside a field: it is how you leave one for something else.
+      if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k' && searchAllowedRef.current) {
+        e.preventDefault()
+        const s = useSearchStore.getState()
+        s.setOpen(!s.open)
       }
 
       if (e.key === '?' && !inInput && !mod) {
@@ -1910,7 +1944,14 @@ export default function App() {
       // the first model and every member of a URL list or demo set. Now every
       // model is validated, once the queue is idle: validation parses the IFC
       // again in WASM, and doing that while other models convert slows both.
-      if (urlParams.autoValidate && !comparing) pendingAutoValidateRef.current.add(modelId)
+      // …except a heavy file on a phone: that parse, right after the load, is
+      // what ends the tab. The Validate button is still there.
+      if (urlParams.autoValidate && !comparing) {
+        if (isHeavyConvert(modelRegistry.get(modelId)?.ifcBuffer.byteLength ?? 0)) {
+          toast(tToasts('model.notAutoValidated'), 'info', { duration: 9000 })
+          emitEmbedEvent('validation-failed', { modelId, message: 'Not validated automatically: large file on a device with little memory' })
+        } else pendingAutoValidateRef.current.add(modelId)
+      }
     },
 
     onLoadFailed: (job, error) => {
@@ -1956,6 +1997,13 @@ export default function App() {
         setLargeFileDoorMb(sizeMb)
         // Exposure, so zero emails can be told apart from zero chances.
         trackServerProcessingOffered({ file_size_mb: sizeMb, source: 'failure' })
+      }
+      if (error.code === 'device-memory') {
+        toast(tToasts('model.loadFailedNamed', { fileName: job.displayName, reason }), 'warning', {
+          duration: 0,
+          action: { label: tToasts('model.tryAnyway'), run: () => { setLoadError(null); getLoadManager().retry(job.id) } },
+        })
+        return
       }
       // The geometry did not fit (a 300–400 MB model, typically) but the file is
       // readable IFC: offer the Health Score without the 3D instead of a dead end.
@@ -2553,19 +2601,63 @@ export default function App() {
     })
   }, [openSceneFromFile, tToolbar])
 
-  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean } = {}): void => {
+  const routeDroppedFiles = useCallback((files: File[], opts: { via?: DataVia; splatChecked?: boolean; realityChecked?: boolean } = {}): void => {
     const via = opts.via ?? 'drop'
+    // A clean model derived from a scan (model.glb + model.json) hangs under
+    // that scan once it is in; the scan itself routes as usual.
+    if (!clientMode) {
+      const sm = splitScanModelDrop(files)
+      if (sm.pair) {
+        const pair = sm.pair
+        files = sm.rest
+        void import('./lib/reality/scan-model').then((m) => m.openScanModel(pair, {
+          requestRender: () => viewerApiRef.current?.drawingHost().requestRender(),
+          renderer: viewerApiRef.current?.splatHost()?.renderer ?? null,
+          pointClouds: () => viewerApiRef.current?.peekPointClouds() ?? null,
+        })).then((r) => { if (r && !r.ok) toast(tToolbar('drop.scanModelFailed', { file: pair.glb.name }), 'error') })
+        if (files.length === 0) return
+      }
+    }
+    // A COLMAP model (cameras + images [+ points3D], with its photos) or a
+    // TUM / KITTI pose file opens as camera frustums; the rest routes as usual.
+    if (!opts.realityChecked && !clientMode && hasRealityCapture(splitRealityDrop(files))) {
+      void import('./lib/reality/viewer-drop').then((m) => m.openRealityDrop(files, () => viewerApiRef.current, (n) => {
+        void i18n.loadNamespaces('reality').then(() => {
+          const t = i18n.t as unknown as (k: string, v: Record<string, unknown>) => string
+          if (n.kind === 'imported') {
+            // The capture is listed (hide / remove) in the Scene panel: open it on
+            // desktop, offer it on phones where the sheet would cover the view.
+            if (window.matchMedia('(min-width: 768px)').matches) setScenePanelOpen(true)
+            toast(t('reality:imported', { name: n.name, cameras: n.cameras, points: n.points }), 'success', {
+              action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) },
+            })
+          }
+          else toast(t('reality:failed', { file: n.file, detail: n.detail }), 'error', { duration: 12000 })
+        })
+      })).then((rest) => { if (rest.length > 0) routeDroppedFiles(rest, { ...opts, realityChecked: true }) })
+      return
+    }
     // Gaussian splats (.spz, or a .ply with 3DGS properties) open on their own;
     // a .ply header must be read first, so the rest of the drop waits for it.
     if (!opts.splatChecked && !clientMode) {
       const sd = splitSplatDrop(files)
       if (dropMayHoldSplats(sd)) {
+        const splatsBefore = useSplatStore.getState().layers.length
         void openSplatDrop(sd, () => viewerApiRef.current?.splatHost() ?? null, (f) => {
           void i18n.loadNamespaces('ski').then(() => {
             const vars = { file: f.file, ...('count' in f ? { count: f.count, max: f.max } : {}), ...('detail' in f ? { detail: f.detail } : {}) }
-            toast((i18n.t as unknown as (k: string, v: Record<string, unknown>) => string)(`ski:splat.${f.reason}`, vars), 'error', { duration: 12000 })
+            toast((i18n.t as unknown as (k: string, v: Record<string, unknown>) => string)(`ski:splat.${f.reason}`, vars), f.reason === 'decimated' ? 'info' : 'error', { duration: 12000 })
           })
         }).then((back) => {
+          // Listed (hide / remove) in the Scene panel, like a reality capture.
+          if (useSplatStore.getState().layers.length > splatsBefore) {
+            // An empty scene: nothing else decides the view, so show the capture.
+            if (useSceneStore.getState().models.length === 0 && splatsBefore === 0) {
+              frameSplatOnEmptyScene(openSplats(), viewerApiRef.current?.splatHost() ?? null)
+            }
+            if (window.matchMedia('(min-width: 768px)').matches) setScenePanelOpen(true)
+            else toast(tToolbar('drop.splatOpened'), 'success', { action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) } })
+          }
           const rest = [...sd.rest, ...back]
           if (rest.length > 0) routeDroppedFiles(rest, { ...opts, splatChecked: true })
         })
@@ -2677,8 +2769,10 @@ export default function App() {
     // Documents travel with the project: kept next to the scene, listed in the Scene panel.
     if (plan.documents.length > 0) {
       const added = useDocumentStore.getState().add(plan.documents)
-      if (added > 0 && interactive) {
-        toast(tToolbar('drop.documentsKept', { count: added }), 'info', {
+      const notice = documentsNotice(plan.documents, added, { interactive, via, quiet: clientMode || !!effectiveChrome.quiet })
+      if (notice) {
+        toast(tToolbar(notice.key, { count: notice.count }), 'info', {
+          duration: notice.key === 'drop.photosKept' ? 8000 : undefined,
           action: { label: tToolbar('drop.show'), run: () => setScenePanelOpen(true) },
         })
       }
@@ -2722,7 +2816,33 @@ export default function App() {
     }
     trackPlan(plan, via)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handleIdsFile, tToasts, tToolbar, clientMode, effectiveChrome, embedChrome.embed, namesOf, offerScene])
+  }, [handleIdsFile, tToasts, tToolbar, clientMode, effectiveChrome, embedChrome.embed, namesOf, offerScene, setScenePanelOpen])
+
+  // Files handed over by the Add sheet, the examples gallery and the PWA share
+  // target take the same path as a drop.
+  useEffect(() => {
+    const drain = (): void => {
+      const files = useAddMediaStore.getState().take()
+      if (files.length > 0) routeDroppedFiles(files, { via: 'menu' })
+    }
+    drain()
+    return useAddMediaStore.subscribe((st, prev) => { if (st.pending !== prev.pending && st.pending.length > 0) drain() })
+  }, [routeDroppedFiles])
+  useEffect(() => {
+    void readSharedFiles().then((files) => { if (files.length > 0) useAddMediaStore.getState().request(files) })
+  }, [])
+  /**
+   * A short, quiet confirmation once a dropped scan has fully landed: its name
+   * and how many points it brought. The reveal already showed it arriving; this
+   * closes the loop for the eye that looked away during a long decode.
+   */
+  function confirmScanLoaded(outcome: JobOutcome): void {
+    if (outcome.status !== 'loaded') return
+    const entry = usePointCloudStore.getState().clouds.find((c) => c.id === outcome.resultId)
+    const count = scanLoadedCount(entry)
+    if (!entry || count <= 0) return
+    toast(tToasts('model.scanLoaded', { fileName: entry.fileName, count: count.toLocaleString(i18n.language) }), 'success', { duration: 3500 })
+  }
 
   /** Dropped scans and meshes → the loading queue (one job per scan, one per model). */
   function submitDroppedSources(pointcloud: File[], mesh: File[]): void {
@@ -2731,6 +2851,7 @@ export default function App() {
     if (pointcloud.length > 0) {
       // A scan already in the scene is not decoded again (see loadPointCloudsOnce).
       void loadPointCloudsOnce(pointcloud.map((file) => ({ source: { type: 'file', file } })), { origin: 'drop' })
+        .then((handles) => { for (const h of handles) void h.settled.then(confirmScanLoaded) })
     }
     const groups = groupMeshFiles(mesh)
     if (groups.length > 0) {
@@ -3113,6 +3234,7 @@ export default function App() {
     // Imported meshes too: the viewer's mesh system is disposed with it, and
     // rows left behind listed "ready" models no scene held.
     useMeshStore.getState().clearMeshes()
+    disposeAllSplats()
     modelRegistry.clear()
     clearScene()
     useFederationStore.getState().reset()
@@ -3149,6 +3271,12 @@ export default function App() {
     else if (path.startsWith('/sign-up')) setRoute('signup')
     else if (path.startsWith('/account')) setRoute('account')
     else setRoute('landing')
+  }, [])
+
+  // After signing in: replace the sign-in page, so Back does not return to it.
+  const handleSignedIn = useCallback((to: string): void => {
+    history.replaceState(null, '', to)
+    window.dispatchEvent(new PopStateEvent('popstate'))
   }, [])
 
   // Project memory (T-392): the offer opens sign-in in a new tab so the
@@ -4244,6 +4372,21 @@ export default function App() {
         case 'ifcviewer:get-camera':
           void respond(() => viewerApiRef.current?.getCameraViewpoint() ?? null)
           break
+        // A BCF viewpoint in and out, in the file's real coordinates: for a
+        // host page that keeps the issues (the workspace does).
+        case 'ifcviewer:get-viewpoint':
+          void respond(async () => {
+            const v = viewerRef.current
+            return v && modelRegistry.size() > 0 ? (await import('./lib/embed-viewpoint')).takeViewpoint(v) : null
+          })
+          break
+        case 'ifcviewer:set-viewpoint':
+          void respond(async () => {
+            const v = viewerRef.current, api = viewerApiRef.current, vp = msg.viewpoint as BcfViewpoint | undefined
+            if (!v || !api || !vp || typeof vp !== 'object') throw new Error('No viewpoint')
+            return (await import('./lib/embed-viewpoint')).showViewpoint(v, api, vp)
+          })
+          break
         case 'ifcviewer:look-at': {
           void respond(() => {
             const p = asVec3(msg.position)
@@ -5017,6 +5160,7 @@ export default function App() {
             look:      wanted.look,
             lookTo:    wanted.lookTo,
             subsurface: wanted.subsurface,
+            basemap:   wanted.basemap,
           }, {
             // Two different failures wearing one message cost a debugging
             // session: the build flag being off, and the panel simply not
@@ -5070,6 +5214,42 @@ export default function App() {
   const studioViewerOwner = useRef({})
   // The compact toolbar (`embed`) carries no capture menu, so it owns nothing.
   const toolbarIsFull = effectiveChrome.showToolbar && effectiveChrome.toolbarVariant === 'full'
+  // ── Search box (Ctrl/Cmd+K, components/search) ────────────────────────────
+  // The whole app only: an embed shows what its host chose to show.
+  const searchAllowed = route === 'viewer' && toolbarIsFull && !clientMode && tourMode !== 'playing'
+  searchAllowedRef.current = searchAllowed
+  const searchOpen = useSearchStore((s) => s.open)
+  // `?find=`: the box opens with the text typed, once there is a model to ask
+  // about. It waits for the person: a link must not hide, fix or move anything.
+  const findRef = useRef(new URLSearchParams(window.location.search).get('find'))
+  useEffect(() => {
+    if (!findRef.current || !searchAllowed || !sceneModels.length) return
+    useSearchStore.getState().setOpen(true, findRef.current)
+    findRef.current = null
+  }, [searchAllowed, sceneModels.length])
+  const runSearchAction = useSearchActions({
+    selected,
+    openUpload: openUploadModal,
+    openDemos: openDemoGallery,
+    openAddData: () => openAddData('search'),
+    openExport: () => setShowExportModal(true),
+    openEmbed: () => setShowEmbedModal(true),
+    openShareScene: () => setShowSceneModal(true),
+    openIds: () => setShowIdsModal(true),
+    openCompare: () => setShowCompareModal(true),
+    openHelp: () => setShowHelp(true),
+    openSketch: () => { window.open('/sketch/', '_blank', 'noopener') },
+    validate: () => { if (!validation.isRunning && validation.canRun) void validation.runAll(undefined, true) },
+    resetCamera: () => viewerRef.current?.resetCamera(),
+    cameraPreset: (p) => { viewerApiRef.current?.setCameraPreset(p) },
+    showAll: () => { handleRestoreVisibility(); setHidden(new Set(DEFAULT_HIDDEN_TYPES)) },
+    unhideClasses: (classes) => setHidden((h) => (classes.some((c) => h.has(c)) ? new Set([...h].filter((c) => !classes.includes(c))) : h)),
+    isolate: handleIsolateFindingElements,
+    goToElement: (expressId, modelId) => handleJumpToElement(expressId, modelId),
+    openIfcUrl: (url) => { void loadUrls([{ url, fileName: decodeURIComponent(new URL(url).pathname.split('/').pop() || 'model.ifc') }], { origin: 'url' }) },
+    site: (cmd) => dispatchPanelCommand('sdk:site', cmd, { unavailable: 'Map unavailable' }),
+    solar: (cmd) => dispatchPanelCommand('sdk:solar', cmd, { unavailable: 'Sun study unavailable' }),
+  })
   const studioStandalone = clipStudioOpen && !toolbarIsFull && tourMode !== 'playing'
   useEffect(() => {
     if (!studioStandalone) return
@@ -5401,10 +5581,7 @@ export default function App() {
                 kind={route}
                 theme={landingTheme}
                 onNavigateHome={handleNavigateToLanding}
-                onNavigateWelcome={() => {
-                  history.replaceState(null, '', '/welcome')
-                  setRoute('welcome')
-                }}
+                onDone={handleSignedIn}
               />
             </React.Suspense>
           </motion.div>
@@ -5637,6 +5814,7 @@ export default function App() {
                       onOpenIds={() => setShowIdsModal(true)}
                       onOpenCompare={() => setShowCompareModal(true)}
                       onOpenHelp={() => setShowHelp(true)}
+                      onOpenSearch={() => useSearchStore.getState().setOpen(true)}
                       variant={effectiveChrome.toolbarVariant}
                       tools={effectiveChrome.toolbarTools}
                     />
@@ -5860,7 +6038,7 @@ export default function App() {
                       a scene or the SDK asks for is answered by this controller
                       (sdk:site) — without it `?map=…&ui=client` never came up. */}
                   {/* A slope-hazard study needs no model: a KMZ anchors the map (hazard/anchor.ts). */}
-                  {isGisEnabled() && (sceneModels.length > 0 || isHazardEnabled() || skiScene) && (
+                  {isGisEnabled() && (sceneModels.length > 0 || sceneAnchored || isHazardEnabled() || skiScene) && (
                     <React.Suspense fallback={null}>
                       <GeoPanel viewerApiRef={viewerApiRef} panel={!clientMode} />
                     </React.Suspense>
@@ -5908,6 +6086,12 @@ export default function App() {
                         viewerApiRef={viewerApiRef}
                         onLoadCompanionModel={handleLoadVideoCompanion}
                       />
+                    </React.Suspense>
+                  )}
+                  {/* Official LiDAR offer for IFCs located in Spain (ICGC / PNOA). */}
+                  {isPointCloudEnabled() && !clientMode && activeModelId && (
+                    <React.Suspense fallback={null}>
+                      <LidarSuggestion surfaceOk={largeFileDoorOkRef.current} otherModalOpen={largeFileDoorMb !== null} />
                     </React.Suspense>
                   )}
                   {/* Same treatment as scans: an imported model is legitimate
@@ -6099,6 +6283,12 @@ export default function App() {
                   )}
                   <div className="sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}</div>
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
+                    <>
+                      <AddButton raised={sceneModels.length > 0} />
+                      <AddSheet />
+                    </>
+                  )}
+                  {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
                   <MobileBottomNav
                     canSuggest={feedbackSurfaceOk}
                     // Properties is excluded: the bottom nav already has its
@@ -6216,6 +6406,11 @@ export default function App() {
       )}
 
       {/* ── Keyboard help modal ── */}
+      {searchOpen && searchAllowed && (
+        <React.Suspense fallback={null}>
+          <SmartSearch selected={selected} run={runSearchAction} />
+        </React.Suspense>
+      )}
       <KeyboardHelpModal open={showHelp} onClose={() => setShowHelp(false)} />
       <ExternalDataPrompt />
 

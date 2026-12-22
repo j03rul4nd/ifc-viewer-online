@@ -18,6 +18,8 @@
 // - Light and dark from docs/COLOR_SYSTEM.md tokens; follows the system, and
 //   the landing's own switch (localStorage 'lp-theme') when it was used.
 
+import { localizedSrc } from '../../src/lib/blog-image-lang'
+import { jpgSize } from './jpg-size'
 import path from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
@@ -28,8 +30,9 @@ import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
 import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
 import { FUNNEL_COPY } from './pricing/funnel-copy'
+import { FILM_CSS, FILM_H, FILM_SCRIPT, filmFigure, type FilmPlan } from './pricing/plan-films'
 import { FEATURE_ORDER, FEATURE_PLAN, WORKSPACE_COPY } from './pricing/workspace-features-copy'
-import { COPY as CHROME, chromeLinks } from './landing-chrome'
+import { withSiteHeader } from './landing-chrome'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { COPY as SOLUTION_COPY } from './solution-landings/copy'
 import { replaceSitemapBlock } from './sitemap-block'
@@ -69,11 +72,17 @@ export const NOTIFY_PLANS = ['report', 'pro', 'project', 'organization', 'api', 
 type NotifyPlan = (typeof NOTIFY_PLANS)[number]
 
 /** One real product capture per plan (public/screens/proof/, made by scripts/seo/proof-captures/capture.cjs). */
-export const CAPTURES: Record<CardPlan, { src: string; w: number; h: number }> = {
-  free: { src: '/screens/plans/wukang-3d-light.jpg', w: 2160, h: 1350 },
-  report: { src: '/screens/plans/wukang-health.jpg', w: 2160, h: 1350 },
-  pro: { src: '/screens/plans/wukang-clash.jpg', w: 1728, h: 1080 },
-  project: { src: '/screens/proof/delivery-result-light.jpg', w: 2080, h: 961 },
+export const CAPTURES: Record<CardPlan, { src: string }> = {
+  free: { src: '/screens/plans/wukang-3d-light.jpg' },
+  report: { src: '/screens/plans/wukang-health.jpg' },
+  pro: { src: '/screens/plans/wukang-clash.jpg' },
+  project: { src: '/screens/proof/delivery-result-light.jpg' },
+}
+
+/** The same capture with the app in the page's language (English keeps the plain name). */
+export function inLang(img: { src: string }, lang: PricingLang): { src: string; w: number; h: number } {
+  const src = localizedSrc(img.src, true, lang)
+  return { src, ...jpgSize(src) }
 }
 
 /** Alt text of a card's capture: the Wukang shots share the detail pages' wording. */
@@ -120,7 +129,7 @@ function notifyLink(lang: PricingLang, plan: NotifyPlan, label: string, cls = 'b
 }
 
 function card(lang: PricingLang, plan: CardPlan): string {
-  const c = COPY[lang], p = PAGE_COPY[lang], img = CAPTURES[plan], free = plan === 'free'
+  const c = COPY[lang], p = PAGE_COPY[lang], img = inLang(CAPTURES[plan], lang), free = plan === 'free'
   const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
   const cta = free
     ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
@@ -241,16 +250,27 @@ function notify(lang: PricingLang): string {
 // ── Story blocks (T-436) ─────────────────────────────────────────────────────
 
 /** Numbers every story string may use, formatted for the language. */
+/** The plan films that exist so far, side by side, under the plan cards. */
+function films(lang: PricingLang): string {
+  const figs = (['report', 'pro', 'project'] as FilmPlan[]).map((p) => filmFigure(ROOT, lang, p)).filter(Boolean)
+  if (!figs.length) return ''
+  return `
+    <section class="sec wrap" id="films" aria-labelledby="films-h">
+      <h2 id="films-h">${esc(FILM_H[lang])}</h2>
+      <div class="pfilms n${figs.length}">${figs.join('')}</div>
+    </section>`
+}
+
 function storyVars(lang: PricingLang): Record<string, string> {
   const n = new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions)
   return { e: n.format(MODELS_WITH_ERRORS), t: n.format(MODELS_CHECKED), s: eur(lang, SOLIBRI_FROM_YEARLY), r: eur(lang, PRICES.report.single), p: eur(lang, PRICES.pro.monthly), d: String(PRICES.founder.discountPct), f: String(PRICES.founder.customers) }
 }
 
 /** Real captures for the 3 scenes (public/screens/proof/, scripts/seo/proof-captures/capture.cjs). */
-export const SCENE_SHOTS: (null | { src: string; w: number; h: number })[] = [
-  { src: '/screens/proof/validation-crop.jpg', w: 1120, h: 700 },
-  { src: '/screens/proof/auto-fix.jpg', w: 1120, h: 700 },
-  { src: '/screens/proof/certificate-crop.jpg', w: 1120, h: 700 },
+export const SCENE_SHOTS: (null | { src: string })[] = [
+  { src: '/screens/proof/validation-crop.jpg' },
+  { src: '/screens/proof/auto-fix.jpg' },
+  { src: '/screens/proof/certificate-crop.jpg' },
 ]
 
 function hero(lang: PricingLang): string {
@@ -266,14 +286,14 @@ function hero(lang: PricingLang): string {
 
 /**
  * Text-free story clip rendered in Blender from the Hotel Vela sample model
- * (scripts/blender/render-pricing-vsl.py). Captions stay in the HTML so they
+ * (Blender, vela.py in the launch-clips workshop; render-pricing-vsl.py made the first, dark one). Captions stay in the HTML so they
  * localise. No autoplay attribute: the page script plays it when it scrolls into
- * view, picks the 9:16 cut on narrow screens and leaves the poster alone when the
+ * view, picks the 4:5 cut on narrow screens and leaves the poster alone when the
  * visitor prefers reduced motion.
  */
 export const STORY_CLIP = {
   wide: { mp4: '/media/pricing/pricing-story.mp4', poster: '/media/pricing/pricing-story.jpg', w: 1280, h: 720 },
-  tall: { mp4: '/media/pricing/pricing-story-vertical.mp4', poster: '/media/pricing/pricing-story-vertical.jpg', w: 720, h: 1280 },
+  tall: { mp4: '/media/pricing/pricing-story-vertical.mp4', poster: '/media/pricing/pricing-story-vertical.jpg', w: 864, h: 1080 },
 }
 
 function storyClip(lang: PricingLang): string {
@@ -290,7 +310,7 @@ function storyClip(lang: PricingLang): string {
 function scenes(lang: PricingLang): string {
   const s = STORY[lang]
   const li = s.scenes.map((sc, i) => {
-    const img = SCENE_SHOTS[i]
+    const shot = SCENE_SHOTS[i], img = shot && inLang(shot, lang)
     const fig = img && sc.alt ? `<figure class="shot scene-shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(sc.alt)}" loading="lazy" decoding="async" /></picture></figure>` : ''
     return `<li><p class="scene-n">${esc(sc.name)}</p><h3>${esc(sc.title)}</h3><p>${esc(sc.body)}</p>${fig}</li>`
   }).join('')
@@ -329,12 +349,12 @@ function compare(lang: PricingLang): string {
   const s = STORY[lang], v = storyVars(lang)
   const rows = (['time', 'price', 'privacy'] as const).map((k) => {
     const r = s.cmpRows[k]
-    return `<tr><th scope="row">${esc(r.label)}</th>${r.cells.map((c, i) => `<td${i === 2 ? ' class="us"' : ''}>${esc(fill(c, v))}</td>`).join('')}</tr>`
+    return `<tr role="row"><th scope="row" role="rowheader">${esc(r.label)}</th>${r.cells.map((c, i) => `<td role="cell" data-col="${esc(s.cmpCols[i])}"${i === 2 ? ' class="us"' : ''}>${esc(fill(c, v))}</td>`).join('')}</tr>`
   }).join('')
   return `
     <section class="sec wrap" id="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">${esc(s.cmpH2)}</h2>
-      <div class="cmp3"><table><thead><tr><td></td>${s.cmpCols.map((c, i) => `<th scope="col"${i === 2 ? ' class="us"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td>${s.cmpCols.map((c, i) => `<th scope="col" role="columnheader"${i === 2 ? ' class="us"' : ''}>${esc(c)}</th>`).join('')}</tr></thead><tbody role="rowgroup">${rows}</tbody></table></div>
       <p class="anchor">${esc(s.cmpNote)}</p>
     </section>`
 }
@@ -400,8 +420,7 @@ export function renderPricingPage(lang: PricingLang): string {
   // Strings the script needs, already in this language.
   const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err, twOk: PAGE_COPY[lang].ladder.reserved }
   const home = lang === 'en' ? '/' : `/${lang}/`
-  const links = chromeLinks(lang)
-  return `<!doctype html>
+  return withSiteHeader(`<!doctype html>
 <html lang="${c.htmlLang}">
 <head>
   <meta charset="UTF-8" />
@@ -423,27 +442,16 @@ ${alternates}
   <link rel="stylesheet" href="/fonts.css" />
   <script>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>
-  <style>${PAGE_CSS}${WS_CSS}</style>
+  <style>${PAGE_CSS}${WS_CSS}${FILM_CSS}</style>
 </head>
 <body>
   <a class="skip" href="#plans">${esc(c.plans.h2)}</a>
-  <header class="site">
-    <div class="wrap bar">
-      <a href="${home}" class="brand" hreflang="${lang}">${LOGO}<span>IFC Viewer</span></a>
-      <nav class="links" aria-label="${esc(CHROME[lang].menu)}">
-        ${links.nav.map((n) => n.href === pricingPath(lang) ? `<a href="${n.href}" aria-current="page">${esc(n.label)}</a>` : `<a href="${n.href}">${esc(n.label)}</a>`).join('\n        ')}
-      </nav>
-      <div class="acts">
-        <button type="button" class="theme" id="theme" aria-label="${esc(c.nav.theme)}" title="${esc(c.nav.theme)}">${SUN}${MOON}</button>
-        <a href="${home}" class="btn btn-main btn-s" data-cta="header_open" hreflang="${lang}">${esc(c.nav.open)}</a>
-      </div>
-    </div>
-  </header>
+  <header></header>
 
   <main>
 ${hero(lang)}
 <div data-block="plans">
-${plans(lang)}
+${plans(lang)}${films(lang)}
 ${ladder(lang)}
 </div>
 <div data-block="scenes">
@@ -476,10 +484,10 @@ ${notify(lang)}
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>
-  <script>${SCRIPT.replace('__LANG__', lang)}</script>
+  <script>${FILM_SCRIPT}${SCRIPT.replace('__LANG__', lang)}</script>
 </body>
 </html>
-`
+`).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
 }
 
 
@@ -534,7 +542,6 @@ h3{font-size:var(--t-l)}
 .top nav{display:flex;align-items:center;gap:16px;font-size:var(--t-s)}
 .top nav a:not(.btn){color:var(--text-2);text-decoration:none}
 .top nav a:not(.btn):hover{color:var(--text)}
-.theme{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--text-2);cursor:pointer}
 @media (max-width:719px){.hide-s{display:none}}
 
 .hero{padding-top:56px;padding-bottom:8px}
@@ -637,6 +644,7 @@ h3{font-size:var(--t-l)}
 
 .foot{margin-top:88px;padding-top:24px;padding-bottom:40px;border-top:1px solid var(--line);font-size:var(--t-s);color:var(--text-3)}
 .foot a{color:var(--text-2);text-decoration:none;margin-right:16px}
+.foot p{display:flex;flex-wrap:wrap;row-gap:4px}
 .foot a:hover{color:var(--text)}
 .langs{display:flex;flex-wrap:wrap;gap:4px 0;margin-bottom:14px}
 .langs span{margin-right:16px;color:var(--text)}
@@ -678,8 +686,6 @@ h3{font-size:var(--t-l)}
 .links a:hover,.links a[aria-current="page"]{color:var(--text)}
 .links a[aria-current="page"]{font-weight:600}
 .acts{display:flex;align-items:center;gap:10px}
-.theme{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--text-2);cursor:pointer}
-.theme:hover{color:var(--text)}
 .ic-moon{display:none}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .ic-sun{display:none}:root:not([data-theme="dark"]) .ic-moon{display:block}}
 :root[data-theme="light"] .ic-sun{display:none}:root[data-theme="light"] .ic-moon{display:block}
@@ -792,7 +798,7 @@ h3{font-size:var(--t-l)}
 .story-clip{margin:20px 0 0}
 .story-clip video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--canvas);border-radius:14px;border:1px solid var(--line)}
 .story-clip figcaption{margin-top:8px;font-size:var(--t-s);color:var(--text-2)}
-@media (max-width:600px){.story-clip video{aspect-ratio:9/16;max-height:78vh;width:auto;max-width:100%;margin:0 auto}}
+@media (max-width:600px){.story-clip video{aspect-ratio:4/5}}
 .scenes{list-style:none;display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:860px){.scenes{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .scenes li{display:flex;flex-direction:column;gap:8px;padding:20px;border:1px solid var(--line);border-radius:14px;min-width:0}
@@ -871,6 +877,48 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
   body{padding-bottom:72px}
 }
 
+/* Phones: the four plans are one swipeable row with the price tabs on top, the comparison
+   is stacked cards, one fixed bar carries the action, and everything tappable is 44px tall. */
+.faq summary::after{margin-right:4px}
+@media (max-width:679px){
+  .acts .btn-s{display:none}
+  .brand{min-height:44px}
+  .glance{position:sticky;top:56px;z-index:4;grid-template-columns:repeat(4,minmax(min-content,1fr));gap:4px;margin:0 -16px 16px;padding:8px 16px;background:var(--canvas);border-bottom:1px solid var(--line)}
+  .glance a{justify-content:space-between;gap:4px;min-height:60px;padding:8px;border-color:transparent;background:none;transition:background-color .25s cubic-bezier(.16,1,.3,1),border-color .25s cubic-bezier(.16,1,.3,1)}
+  @media (max-width:349px){.glance{gap:0}.glance a{padding:8px 4px}.glance strong{font-size:16px}}
+  .glance span{font-size:13px;line-height:1.2;letter-spacing:-.01em;white-space:normal;overflow:visible}
+  .glance span:lang(ja){word-break:auto-phrase;overflow-wrap:normal}
+  .glance a[aria-current]{background:var(--panel);border-color:var(--accent-text)}
+  .glance a[aria-current] span{color:var(--text)}
+  .bill{width:100%}
+  .bill label{flex:1 1 0;text-align:center}
+  .bill span{padding:11px 12px}
+  .cards{display:flex;gap:12px;margin:16px -16px 0;padding:0 16px 4px;align-items:flex-start;transition:height .4s cubic-bezier(.16,1,.3,1)}
+  .scenes{display:flex;gap:12px;margin:20px -16px 0;padding:0 16px 4px}
+  .scenes li{flex:0 0 calc(100% - 44px);scroll-snap-align:start}
+  .cards,.scenes{overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:0 16px;overscroll-behavior-x:contain;scrollbar-width:none}
+  .cards::-webkit-scrollbar,.scenes::-webkit-scrollbar{display:none}
+  .card{flex:0 0 calc(100% - 28px);scroll-snap-align:start;scroll-snap-stop:always}
+  .more-link,.mini .link,.ladder .link{display:flex;align-items:center;min-height:44px}
+  .more-link{justify-content:center}
+  .fold > summary{min-height:56px}
+  .chips span{padding:11px 16px}
+  .ladder li,.scenes li,.mini{padding:18px}
+  .ladder p,.scenes p,.mini .body{font-size:15px}
+  .cmp3{border:0;border-radius:0;overflow:visible}
+  .cmp3 table{display:block;min-width:0}
+  .cmp3 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cmp3 tbody{display:grid;gap:12px}
+  .cmp3 tr{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .cmp3 tbody th{display:block;padding:14px 16px 6px;border:0;font-size:var(--t-l);color:var(--text)}
+  .cmp3 tbody td{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:12px;padding:10px 16px;border:0;font-size:15px}
+  .cmp3 tbody td::before{content:attr(data-col);font-size:var(--t-s);line-height:1.75;color:var(--text-2)}
+  .cmp3 tbody td.us{padding:14px 16px;font-weight:600;border-top:1px solid var(--line);margin-top:4px}
+  .cmp3 tbody td.us::before{color:var(--accent-text);font-weight:600}
+  .foot{margin-top:48px}
+  .foot a,.langs span{display:inline-flex;align-items:center;min-height:44px;line-height:1.3}
+}
+
 .foot a:hover{color:var(--text)}
 .langs{display:flex;flex-wrap:wrap;gap:4px 0;margin-bottom:14px}
 .langs span{margin-right:16px;color:var(--text)}
@@ -886,7 +934,7 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 const SCRIPT = `(function(){
 var LANG='__LANG__';
 var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
-// Story clip: 9:16 cut on phones, plays only while on screen; poster only when
+// Story clip: 4:5 cut on phones, plays only while on screen; poster only when
 // the visitor prefers reduced motion or the browser lacks IntersectionObserver.
 (function(){var v=document.querySelector('video[data-clip]');if(!v)return;
   var tall=window.matchMedia('(max-width:600px)').matches;if(tall)v.poster=v.getAttribute('data-tall-poster');
@@ -911,11 +959,6 @@ var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});
 
 document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',function(){track('pricing_billing_toggled',{billing:i.value})})});
-
-// Light or dark; remembered with the landing's own key.
-document.getElementById('theme').addEventListener('click',function(){
-  var cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-  var next=cur==='light'?'dark':'light';document.documentElement.dataset.theme=next;try{localStorage.setItem('lp-theme',next)}catch(e){}});
 
 document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('pricing_cta_clicked',{cta:a.dataset.cta})})});
 
@@ -942,6 +985,18 @@ form.addEventListener('submit',function(e){e.preventDefault();var email=input.va
      track('email_captured',{source:source,surface:'pricing',plan:p,already_subscribed:!!res.d.already});
      track('lead_submitted',{surface:'pricing',source:source,plan:p})}else{throw new Error()}})
    .catch(function(){msg.className='msg';msg.textContent=T.err;submit.disabled=false;track('pricing_email_error',{plan:p})})});
+
+// Phones: the price tabs and the swiped row of plans follow each other.
+var row=document.querySelector('.cards'),tabs=[].slice.call(document.querySelectorAll('.glance a'));
+if(row&&tabs.length){var cards=tabs.map(function(a){return document.getElementById(a.hash.slice(1))}),now=-1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var swiped=function(){return row.scrollWidth>row.clientWidth+4};
+  var mark=function(i){if(i===now)return;now=i;tabs.forEach(function(a,k){if(k===i)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});fit()};
+  var fit=function(){row.style.height=swiped()&&now>=0?cards[now].offsetHeight+6+'px':''};
+  var sync=function(){if(!swiped())return;var x=row.scrollLeft,best=0,d=1e9;cards.forEach(function(c,k){var q=Math.abs(c.offsetLeft-cards[0].offsetLeft-x);if(q<d){d=q;best=k}});if(x>row.scrollWidth-row.clientWidth-8)best=cards.length-1;mark(best)};
+  var go=function(i,smooth){row.scrollTo({left:cards[i].offsetLeft-cards[0].offsetLeft,behavior:smooth&&!calm?'smooth':'auto'})};
+  row.addEventListener('scroll',function(){requestAnimationFrame(sync)},{passive:true});addEventListener('resize',function(){sync();fit()});document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',fit)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  tabs.forEach(function(a,i){a.addEventListener('click',function(e){if(!swiped())return;e.preventDefault();go(i,true);track('pricing_plan_tab',{plan:a.hash.slice(6)})})});
+  var at=tabs.findIndex(function(a){return a.hash===location.hash});if(at>0&&swiped())go(at,false);sync()}
 
 // Phones: the sticky bar steps aside while the hero, the plans' own buttons or the final form are on screen.
 var bar=document.getElementById('sticky-cta');

@@ -10,8 +10,14 @@ import { safeVoid } from './errors'
 import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
+import { createTraveller, rayToGround } from './camera-travel'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
+import { FrameGate, ResolutionGovernor } from './perf/render-governor'
+import { applyEngineBudget, engineBudget } from './perf/engine-budget'
+import { ContextLossPolicy } from './perf/context-loss'
+import { rebuildModel } from './perf/model-rebuild'
+import { startedAfterLoadCrash } from './perf/load-crash-guard'
 import { createFrameCoalescer } from './frame-coalescer'
 import { createScenePicker } from './measure/picker'
 import { haptic } from './haptics'
@@ -44,6 +50,7 @@ import {
 } from './loading/viewer-abort'
 import type { RenderStats } from './loading/controller'
 import { ifcClassNameFromUpper } from './ifc-type-names'
+import { glide, glideToBoxOblique } from './camera-glide'
 
 const log = createLogger('Viewer')
 
@@ -475,6 +482,12 @@ export interface ViewerAPI {
    * the fragments have been updated, so a takeSnapshot() right after sees it.
    */
   setPresentationLook(look: PresentationLook | null): Promise<void>
+  /**
+   * Paint some elements and fade the rest, for going from one to the next.
+   * Only the first call repaints the whole model; after that only what changes
+   * does. null puts the category palette back. Resolves once it is drawn.
+   */
+  setSpotlight(groups: ReadonlyArray<{ modelId: string; ids: number[] }> | null): Promise<void>
   /**
    * Cut the scene with one plane for a capture, and paint the cut solids in
    * `poche` (the architectural section fill). Keeps the side the normal points
@@ -1003,7 +1016,7 @@ export interface ViewerAPI {
   /** What drawings need of the scene: where to lay a sheet in 3D and how to redraw. */
   drawingHost(): { scene: THREE.Scene; requestRender(): void }
   /** What the Gaussian-splat and 360-photo layers need: scene, WebGL renderer, live camera, canvas. */
-  splatHost(): { scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera(): THREE.Camera; canvas: HTMLCanvasElement; requestRender(): void; getView(): { position: THREE.Vector3; target: THREE.Vector3 }; setView(position: THREE.Vector3, target: THREE.Vector3): void } | null
+  splatHost(): { scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera(): THREE.Camera; canvas: HTMLCanvasElement; requestRender(): void; getView(): { position: THREE.Vector3; target: THREE.Vector3 }; setView(position: THREE.Vector3, target: THREE.Vector3, smooth?: boolean): void } | null
   /** The shared scene picker (measure/section snapping); used by the As-Built point-pair tool. */
   getScenePicker(): import('./measure/picker').ScenePicker
   /** Every visible model's triangles in scene space, per IFC class; the source of plans and sections. */
@@ -1262,7 +1275,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const world      = worlds.create<OBC.SimpleScene, OBC.OrthoPerspectiveCamera, OBCF.PostproductionRenderer>()
 
   world.scene    = new OBC.SimpleScene(components)
-  world.renderer = new OBCF.PostproductionRenderer(components, container)
+  // A laptop with two GPUs draws with the slow one unless asked. Phones have one.
+  world.renderer = new OBCF.PostproductionRenderer(components, container, { powerPreference: 'high-performance' })
   world.renderer.showLogo = false
   world.camera   = new OBC.OrthoPerspectiveCamera(components)
 
@@ -1332,8 +1346,115 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const coarsePointer = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
     && window.matchMedia('(pointer: coarse)').matches
   const densityFor = (quality: 'standard' | 'quality'): number =>
-    Math.min(window.devicePixelRatio || 1, coarsePointer && quality !== 'quality' ? 1.5 : 2)
+    Math.min(window.devicePixelRatio || 1, startedAfterLoadCrash() ? 1.25 : coarsePointer && quality !== 'quality' ? 1.5 : 2)
   if (coarsePointer) wr.setPixelRatio(densityFor('standard'))
+
+  // ── Render governor (docs/DEVICE_PERFORMANCE.md) ──
+  // Draw only when the picture can have changed, and fewer pixels while the
+  // camera moves if this GPU cannot fill the screen in time.
+  const frameGate = new FrameGate(performance.now())
+  let baseDensity = wr.getPixelRatio()
+  if (startedAfterLoadCrash()) { baseDensity = Math.min(baseDensity, 1.25); wr.setPixelRatio(baseDensity) }
+  // A 1x screen shows every missing pixel; a dense one hides half of them.
+  let resolution = new ResolutionGovernor(baseDensity >= 1.5 ? 0.5 : 0.7)
+  let cameraMoving = false
+  let lastMoveFrame = 0
+  let effectsHeld = false
+  /** Set once the engine is up: its slow refresh must not outlive the viewer. */
+  let stopEngineRefresh: (() => void) | null = null
+  /** What the engine may keep; lowered when the GPU runs out (see "Losing the GPU"). */
+  const budget = engineBudget()
+  /** components.init() draws at once, before the rest of this function has run. */
+  let governorReady = false
+  let wakes = 0
+  /** A still camera gets its full resolution back after this. */
+  const SETTLE_MS = 140
+  /** `?governor=0`: the engine's own behaviour, to compare or to rule this out. */
+  const GOVERNOR_OFF = (() => { try { return new URLSearchParams(window.location.search).get('governor') === '0' } catch { return false } })()
+  /** Nothing has changed for this long: the engine may refresh slowly too. */
+  const STILL_MS = 1500
+  const ENGINE_IDLE_REFRESH_MS = 900
+  const wakeRenderer = (): void => { frameGate.wake(performance.now()); if (import.meta.env.DEV) wakes++ }
+  const setDensity = (ratio: number): void => {
+    if (Math.abs(wr.getPixelRatio() - ratio) < 1e-3) return
+    wr.setPixelRatio(ratio)
+    try { if (postproductionReady) world.renderer!.postproduction.setSize(wr.domElement.width, wr.domElement.height) } catch { /* not initialised */ }
+  }
+  /** Ambient occlusion is the dearest pass: held while a struggling GPU moves. */
+  const holdEffects = (hold: boolean): void => {
+    if (hold === effectsHeld) return
+    try {
+      const pp = world.renderer!.postproduction
+      // The split view has its own reason to keep them off, and puts them back.
+      if (hold && (!pp.enabled || splitView)) return
+      pp.enabled = !hold
+      effectsHeld = hold
+    } catch { /* not initialised */ }
+  }
+  /** Full resolution and effects, now: for the still picture and before any capture. */
+  const settleRenderer = (): void => {
+    if (!governorReady) return
+    cameraMoving = false
+    resolution.pause()
+    // A capture owns the buffer and its size while it runs.
+    if (shotSession) return
+    setDensity(baseDensity)
+    holdEffects(false)
+    wakeRenderer()
+  }
+  {
+    const renderer = world.renderer
+    const engineDraw = renderer.update.bind(renderer)
+    // The engine asks for its next frame after drawing this one: one exception
+    // here (a lost context, a broken tile) and the view froze for good.
+    let failures = 0
+    const draw = (): void => {
+      try {
+        engineDraw()
+        failures = 0
+      } catch (err) {
+        if (failures++ === 0) log.error('a frame could not be drawn:', err)
+        renderer.needsUpdate = false
+      }
+    }
+    const seenCam = new THREE.Matrix4()
+    const seenProj = new THREE.Matrix4()
+    // What a plain model scene holds. Anything else at the root (the map, water,
+    // particles, splats, a scan arriving) may animate by itself: draw every tick.
+    const still = (o: THREE.Object3D): boolean => !o.visible || (o as THREE.Light).isLight === true || o === grid.three
+      || o === selectionBox || o.name === 'measure-overlay' || o.name === 'section-gizmos' || o.name.startsWith('ifc-model-pivot-')
+    renderer.update = (): void => {
+      if (!renderer.enabled || !renderer.currentWorld) return
+      if (!governorReady) { draw(); return }
+      const now = performance.now()
+      const cam = world.camera.three
+      const moved = !seenCam.equals(cam.matrixWorld) || !seenProj.equals(cam.projectionMatrix)
+      const changed = moved || renderer.needsUpdate || !world.scene.three.children.every(still)
+      if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { settleRenderer(); fragmentUpdates.request() }
+      if (!frameGate.shouldRender(now, changed)) return
+      if (moved && !shotSession) {
+        // Judged by the camera, not by input events: walking and turntables count.
+        if (cameraMoving) {
+          const scale = resolution.frame(now, now - lastMoveFrame)
+          holdEffects(scale < 1)
+          setDensity(baseDensity * scale)
+        }
+        cameraMoving = true
+        lastMoveFrame = now
+        fragmentUpdates.request()
+      }
+      draw()
+      seenCam.copy(cam.matrixWorld)
+      seenProj.copy(cam.projectionMatrix)
+    }
+    renderer.onResize.add(wakeRenderer)
+  }
+  // Any press, key or wheel, in the scene or in a panel, may change the picture;
+  // so may a pointer over the canvas (hover highlight).
+  const wakeEvents = ['pointerdown', 'pointerup', 'keydown', 'wheel', 'input', 'change', 'drop'] as const
+  for (const e of wakeEvents) document.addEventListener(e, wakeRenderer, { capture: true, passive: true })
+  document.addEventListener('visibilitychange', wakeRenderer)
+  container.addEventListener('pointermove', wakeRenderer, { passive: true })
   wr.shadowMap.enabled   = true
   wr.shadowMap.type      = THREE.PCFShadowMap   // PCFSoftShadowMap deprecated in Three.js r175+
 
@@ -1346,9 +1467,72 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // instead of a black viewer that looks like a crash.
   {
     const canvas = wr.domElement
+    // The engine answers a restored context by building a SECOND renderer on the
+    // same canvas. Everything here (split view, captures, density, map) holds the
+    // first one, which three.js restores by itself, so the first one stays.
+    const engine = world.renderer as unknown as { onContextBack?: EventListener }
+    if (typeof engine.onContextBack === 'function') canvas.removeEventListener('webglcontextrestored', engine.onContextBack, false)
     let lostTimer: ReturnType<typeof setTimeout> | null = null
+    const tellGpuLost = (): void => {
+      void Promise.all([import('../stores/toastStore'), import('../i18n/config')]).then(([{ toast }, { default: i18n }]) => {
+        toast(i18n.t('toasts:viewer.gpuLost'), 'error', {
+          duration: 0,
+          action: { label: i18n.t('toasts:viewer.reload'), run: () => window.location.reload() },
+        })
+      }).catch(() => { /* nothing left to tell */ })
+    }
+    const losses = new ContextLossPolicy()
+    let lossCount = 0
+    let offReload: (() => void) | null = null
+    /** Second resort: the app loads the models again from the cache or their files. */
+    const reloadFromFiles = async (ids: string[]): Promise<void> => {
+      const [{ loadingController }, { appBus }] = await Promise.all([import('./loading/controller'), import('./event-bus')])
+      const controls = world.camera.controls
+      const position = controls.getPosition(new THREE.Vector3())
+      const target = controls.getTarget(new THREE.Vector3())
+      offReload?.()
+      offReload = appBus.on('load:idle', () => {
+        offReload?.()
+        offReload = null
+        void controls.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, false)
+        fragmentUpdates.request()
+      })
+      log.info(`reloading ${ids.length} model(s) into the new WebGL context`)
+      // False too for a viewer outside the app (an article's figure).
+      if (!await loadingController.reloadModels(ids)) tellGpuLost()
+    }
+    /**
+     * A new context has nothing to draw the models from (see model-rebuild.ts),
+     * and three.js throws on every frame trying: take them out of the picture
+     * and build them again in place, one at a time to keep the memory peak low.
+     */
+    const recoverModels = async (loss: number): Promise<void> => {
+      const ids = [...modelObjects.keys()]
+      if (ids.length === 0) return
+      for (const id of ids) { const pivot = modelPivots.get(id); if (pivot) pivot.visible = false }
+      const step = losses.recover(performance.now())
+      if (step.density < 1) {
+        baseDensity = Math.max(0.75, baseDensity * step.density)
+        budget.gpuBytes *= step.budget
+        settleRenderer()
+        log.warn(`context lost again: density ${baseDensity.toFixed(2)}, GPU budget ${Math.round(budget.gpuBytes / 1e6)} MB`)
+      }
+      if (!step.reload) { tellGpuLost(); return }
+      const failed: string[] = []
+      for (const id of ids) {
+        // Lost again meanwhile: that recovery is queued behind this one.
+        if (loss !== lossCount) return
+        try { await rebuildInPlace(id) } catch (err) {
+          log.warn(`"${id}" not rebuilt in place:`, err)
+          if (modelObjects.has(id)) failed.push(id)
+        }
+      }
+      if (loss === lossCount && failed.length) await reloadFromFiles(failed)
+    }
+    let recovering: Promise<void> = Promise.resolve()
     canvas.addEventListener('webglcontextlost', () => {
       log.warn('WebGL context lost')
+      lossCount++
       if (lostTimer) clearTimeout(lostTimer)
       lostTimer = setTimeout(() => {
         lostTimer = null
@@ -1357,17 +1541,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         // canvas has left the page. Only a live, still-lost canvas is news.
         if (!canvas.isConnected) return
         try { if (!wr.getContext().isContextLost()) return } catch { /* no context at all: tell */ }
-        void Promise.all([import('../stores/toastStore'), import('../i18n/config')]).then(([{ toast }, { default: i18n }]) => {
-          toast(i18n.t('toasts:viewer.gpuLost'), 'error', {
-            duration: 0,
-            action: { label: i18n.t('toasts:viewer.reload'), run: () => window.location.reload() },
-          })
-        }).catch(() => { /* nothing left to tell */ })
+        tellGpuLost()
       }, 4000)
     })
     canvas.addEventListener('webglcontextrestored', () => {
       log.info('WebGL context restored')
       if (lostTimer) { clearTimeout(lostTimer); lostTimer = null }
+      // The engine switched its loop off when the context went.
+      if (world.renderer && !paused && !shotSession) world.renderer.enabled = true
+      wakeRenderer()
+      const loss = lossCount
+      recovering = recovering.then(() => recoverModels(loss)).catch((err) => { log.warn('models not reloaded after the context came back:', err); tellGpuLost() })
       // Inside the try: this can fire before postproductionReady is declared.
       try {
         if (postproductionReady) world.renderer?.postproduction.setSize(canvas.width, canvas.height)
@@ -1650,7 +1834,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // A fixed near/far + fog hides small elements when zoomed in (near-plane
   // clipping) and fogs out whole buildings when zoomed out. Re-tune both to the
   // actual scene scale so geometry of every size renders crisply.
+  /** What is loaded, as last tuned for: the wheel paces itself by it. */
+  const sceneExtent = new THREE.Box3()
   function tuneSceneToBounds(box: THREE.Box3): void {
+    if (!box.isEmpty()) sceneExtent.copy(box)
     // Map mode owns near/far/fog while active (INV-3) — a model load mid-map
     // must not clobber the 60 km horizon. Re-tuning resumes after exit.
     if (sceneTuneLocked) return
@@ -1730,6 +1917,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
   }
   const onCameraRest = (): void => {
+    settleRenderer()
     pointCloudInstance?.setInteractionActive(false)
     fragmentUpdates.request()
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
@@ -1778,6 +1966,58 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // So: middle-drag pans (the CAD convention), Shift+left-drag pans too (for
   // anyone without a middle button), and double-clicking geometry re-centres
   // the orbit on the point you clicked without moving the camera.
+  //
+  // The wheel travels towards the cursor instead of zooming (camera-travel).
+  /** The map's ground, while it is a floor: with its underground open (the
+   * camera may look up from below) going through it is the point. */
+  const travelGroundAt = (x: number, z: number): number | null =>
+    (geoSystemInstance?.isActive() && world.camera.controls.maxPolarAngle <= Math.PI / 2
+      ? geoSystemInstance.groundAtWorld(x, z) : null)
+  function createWheelTravel(): ReturnType<typeof createTraveller> {
+    const ctrls = world.camera.controls
+    const ray = new THREE.Raycaster()
+    const ndc = new THREE.Vector2()
+    const hit = new THREE.Vector3()
+    const size = (): number => (sceneExtent.isEmpty() ? 20 : sceneExtent.getSize(new THREE.Vector3()).length())
+    return createTraveller({
+      canTravel: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true,
+      getPose: () => ({
+        position: ctrls.getPosition(new THREE.Vector3(), true),
+        target: ctrls.getTarget(new THREE.Vector3(), true),
+      }),
+      rayDirection: (x, y) => {
+        const r = wr.domElement.getBoundingClientRect()
+        ndc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2)
+        ray.setFromCamera(ndc, world.camera.three)
+        return ray.ray.direction.clone()
+      },
+      pick: async (x, y) => {
+        const p = await travelPicker.pick(x, y, { snaps: null })
+        return p && { point: p.surfacePoint, model: p.map === null }
+      },
+      groundAt: travelGroundAt,
+      openDepth: (position, direction) => {
+        if (sceneExtent.isEmpty()) return size()
+        ray.ray.origin.set(position.x, position.y, position.z)
+        ray.ray.direction.set(direction.x, direction.y, direction.z)
+        // In the open there is nothing to be careful with: pace by the scene's
+        // size, and by the height when flying over a map.
+        const open = Math.max(size() * 0.15, Math.abs(position.y - sceneExtent.min.y))
+        if (sceneExtent.containsPoint(ray.ray.origin)) return size() * 0.15
+        const entry = ray.ray.intersectBox(sceneExtent, hit)
+        return Math.max(open, entry ? entry.distanceTo(ray.ray.origin) : 0)
+      },
+      sceneSize: size,
+      sceneDistance: (p) => (sceneExtent.isEmpty() ? 0 : sceneExtent.getCenter(hit).distanceTo(p as THREE.Vector3)),
+      maxDistance: () => ctrls.maxDistance,
+      moveTo: (target, distance) => {
+        void ctrls.moveTo(target.x, target.y, target.z, true)
+        void ctrls.dollyTo(distance, true)
+        // What a wheel zoom announces: fragments stream, framing redo stands down.
+        ctrls.dispatchEvent({ type: 'control' })
+      },
+    })
+  }
   let unbindNavigation: (() => void) | null = null
   try {
     const ctrls = world.camera.controls
@@ -1790,6 +2030,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       unbindNavigation = bindNavigation(ctrls, window, {
         truckAction: ACTION.TRUCK,
         wheelTarget: wr.domElement,
+        traveller: createWheelTravel(),
       })
     }
   } catch (err) {
@@ -1901,7 +2142,45 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // components types only `classicWorker`, but passes the options through
     // as-is to fragments' FragmentsModels, which reads the worker-pool ones.
     const initFragments = fragmentsManager.init.bind(fragmentsManager) as (url: string, options?: ReturnType<typeof fragmentsWorkerOptions>) => void
-    initFragments(fragmentsWorkerUrl, fragmentsWorkerOptions(isWebKit()))
+    initFragments(fragmentsWorkerUrl, fragmentsWorkerOptions(isWebKit()) ?? { maxWorkers: budget.maxWorkers, threadGroups: {} })
+    // What the engine may keep follows the device, not the size of its screen.
+    fragmentsManager.core.models.list.onItemSet.add(({ value }) => {
+      if (!GOVERNOR_OFF && !applyEngineBudget(value, budget)) log.warn('engine budget not applied: fragments changed its view manager')
+    })
+    // Everything the engine changes on screen (a tile arriving, a highlight, an
+    // element hidden) goes through here. Not `update()` or `onViewUpdated`: the
+    // engine refreshes itself every 100 ms whether or not anything changed.
+    const meshes = fragmentsManager.core.models as unknown as {
+      processTileRequest?: (request: { tileRequestClass?: number }) => void
+      _onUpdate?: () => void
+      requests?: { arePending?: boolean }
+    }
+    const processTile = meshes.processTileRequest
+    const scheduleRefresh = meshes._onUpdate
+    if (typeof processTile === 'function' && !GOVERNOR_OFF) {
+      const FINISH = 3   // TileRequestClass.FINISH, not exported
+      let settled = false
+      meshes.processTileRequest = (request) => {
+        processTile.call(meshes, request)
+        settled = request.tileRequestClass === FINISH
+        if (!settled) wakeRenderer()
+      }
+      // That refresh sends the view to the workers and back for ever, even with
+      // nothing moving. A still scene does it once a second: enough to pick up a
+      // change nobody announced, and it lets the cores sleep.
+      if (typeof scheduleRefresh === 'function') {
+        let slow: ReturnType<typeof setTimeout> | null = null
+        stopEngineRefresh = () => { if (slow) clearTimeout(slow); slow = null; meshes._onUpdate = () => {} }
+        meshes._onUpdate = () => {
+          if (slow) { clearTimeout(slow); slow = null }
+          if (settled && !meshes.requests?.arePending && frameGate.idleFor(performance.now()) > STILL_MS) {
+            slow = setTimeout(() => { slow = null; scheduleRefresh() }, ENGINE_IDLE_REFRESH_MS)
+          } else scheduleRefresh()
+        }
+      }
+    } else if (!GOVERNOR_OFF) {
+      log.warn('render governor: tile hook not found, relying on the heartbeat')
+    }
     // fragments aligns every model to the FIRST one it loaded, whatever that
     // one is: a UTM model loaded after a local one is sent back to its
     // 4,600 km coordinates, and a local model loaded after a UTM one is thrown
@@ -2141,6 +2420,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
    * are put back before returning, so the live view never sees the change.
    */
   function withRenderScale<T>(scale: number, fn: () => T): T {
+    settleRenderer()
     if (!(scale > 1)) return fn()
     const renderer = world.renderer!
     const three = renderer.three
@@ -2189,13 +2469,60 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
   })
 
+  // What setSpotlight() left painted, per model; null when something else owns the colours.
+  let spotlight: Map<string, Set<number>> | null = null
+  let spotQueue: Promise<void> = Promise.resolve()
+  // theme-allow-color: 3D materials, the same in both themes
+  const SPOT_COLOR = '#d6402b', SPOT_REST = '#8f949c', SPOT_REST_OPACITY = 0.16
+  const SPOT_MAT = lookMaterial(SPOT_COLOR), SPOT_REST_MAT = lookMaterial(SPOT_REST, SPOT_REST_OPACITY)
+
+  async function paintLook(look: PresentationLook | null): Promise<void> {
+    spotlight = null
+    if (!sectionPrevPlanes) hidePresentationGrid(!!look?.hideGrid)
+    if (modelObjects.size === 0) return
+    for (const [modelId, model] of modelObjects) {
+      const typeMap = typeMapByModel.get(modelId) ?? new Map<number, string>()
+      // resetHighlight clears without creating materials (resetColor/resetOpacity
+      // would append one per item — see lookMaterial()).
+      await model.resetHighlight(undefined)
+      if (!look) { await paintPalette(model, typeMap); continue }
+
+      const focus = new Set(look.focusTypes.map((t) => t.toUpperCase()))
+      const focusIds: number[] = []
+      const restIds: number[] = []
+      for (const [localId, rawType] of typeMap) {
+        const t = rawType.toUpperCase()
+        if (focus.has(t) || focus.has(canonicalType(rawType))) focusIds.push(localId)
+        else restIds.push(localId)
+      }
+      const opacity = look.modelOpacities?.[modelId] ?? look.baseOpacity
+      if (look.base === 'original') {
+        await paintPaletteFlat(model, new Map(restIds.map((id) => [id, typeMap.get(id)!])))
+      } else if (restIds.length) {
+        await model.highlight(restIds, lookMaterial(look.modelColors?.[modelId] ?? look.baseColor, opacity))
+      }
+      if (focusIds.length) {
+        if (look.focusColor) await model.highlight(focusIds, lookMaterial(look.focusColor))
+        else await paintPaletteFlat(model, new Map(focusIds.map((id) => [id, typeMap.get(id)!])))
+      }
+      for (const o of look.overrides ?? []) {
+        if (o.modelId === modelId && o.ids.length) await model.highlight(o.ids, lookMaterial(o.color))
+      }
+    }
+    // Every highlight was reset: a look owns the colours; without one the twin comes back.
+    twinSuppressed = !!look
+    scheduleTwin(true)
+    await fragmentsManager.core.update(true)
+  }
+
   /** Reset an element's highlight, then restore the overlay colour it should keep
    *  (issue / IDS-fail / ghost) so hover & selection never erase the overlay. */
   async function resetHighlightPreservingOverlay(
     model: FRAGS.FragmentsModel, modelId: string, localId: number,
   ): Promise<void> {
     await model.resetHighlight([localId])
-    const mat = overlay.materialFor(modelId, localId) ?? (overlayActive ? null : twinMaterialFor(modelId, localId))
+    const lit = spotlight && !overlayActive ? spotlight.get(modelId) : undefined
+    const mat = overlay.materialFor(modelId, localId) ?? (lit ? (lit.has(localId) ? SPOT_MAT : SPOT_REST_MAT) : null) ?? (overlayActive ? null : twinMaterialFor(modelId, localId))
     if (mat) {
       try { await model.highlight([localId], mat) } catch (e) {
         console.debug('[Viewer] restore overlay highlight failed:', e instanceof Error ? e.message : e)
@@ -2804,7 +3131,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const locked = typeof document !== 'undefined' && document.pointerLockElement === canvas
     return aimPoint(locked, canvas.getBoundingClientRect(), e.clientX, e.clientY)
   }
-  const picker = createScenePicker({
+  const pickerDeps: Parameters<typeof createScenePicker>[0] = {
     canvas,
     getCamera: () => world.camera.three,
     getModels: function* () {
@@ -2827,6 +3154,24 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     describeMapHit: (object, faceIndex) => (geoSystemInstance?.isActive() ? geoSystemInstance.describeMapHit(object, faceIndex) : null),
     mapFeatureTriangles: (id) => (geoSystemInstance?.isActive() ? geoSystemInstance.featureTriangles(id) : null),
     mapGroundAt: (x, y) => (geoSystemInstance?.isActive() ? geoSystemInstance.groundHitAt(x, y) : null),
+  }
+  const picker = createScenePicker(pickerDeps)
+  // The wheel's picker asks many times a second, so of the map it takes the
+  // ground height alone: raycasting a loaded city takes half a second.
+  const travelRay = new THREE.Raycaster()
+  const travelPicker = createScenePicker({
+    ...pickerDeps,
+    getExtraTargets: () => {
+      const roots = new Set<THREE.Object3D>()
+      for (const m of modelObjects.values()) roots.add(m.object)
+      return [...world.meshes].filter((o) => !roots.has(o)) as THREE.Object3D[]
+    },
+    mapGroundAt: (x, y) => {
+      const r = canvas.getBoundingClientRect()
+      travelRay.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), world.camera.three)
+      const g = rayToGround(travelRay.ray.origin, travelRay.ray.direction, 30_000, travelGroundAt)
+      return g && new THREE.Vector3(g.x, g.y, g.z)
+    },
   })
 
   let controlsBeforeGrip: boolean | null = null
@@ -3038,7 +3383,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // measurement and section state (and drive the picker) without pixels.
   if (import.meta.env.DEV) {
     ;(globalThis as Record<string, unknown>).__measure = {
-      measure: measureSystem, sections: sectionSystem, picker,
+      measure: measureSystem, sections: sectionSystem, picker, travelPicker, travelGroundAt,
       camera: () => world.camera.three,
       frame: () => { const b = combinedModelsBox(); if (!b.isEmpty()) void world.camera.controls.fitToBox(b, false) },
       controls: () => world.camera.controls,
@@ -3074,15 +3419,19 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const src = wr.domElement
     if (src.width === 0 || src.height === 0) return
     rec.last = now
-    if (rec.canvas.width !== src.width || rec.canvas.height !== src.height) {
-      rec.canvas.width = src.width
-      rec.canvas.height = src.height
+    // The buffer shrinks while a slow GPU moves; a recording keeps one size.
+    const full = shotSession ? 1 : baseDensity / wr.getPixelRatio()
+    const w = Math.round(src.width * full), h = Math.round(src.height * full)
+    if (Math.abs(rec.canvas.width - w) > 2 || Math.abs(rec.canvas.height - h) > 2) {
+      rec.canvas.width = w
+      rec.canvas.height = h
     }
+    const cw = rec.canvas.width, ch = rec.canvas.height
     try {
-      rec.ctx.drawImage(src, 0, 0)
-      const sc = src.width / Math.max(1, src.clientWidth || src.width)
-      measureSystem.paintLabels(rec.ctx, src.width, src.height, sc)
-      paintCaptureOverlays(rec.ctx, src.width, src.height, sc)
+      rec.ctx.drawImage(src, 0, 0, cw, ch)
+      const sc = cw / Math.max(1, src.clientWidth || cw)
+      measureSystem.paintLabels(rec.ctx, cw, ch, sc)
+      paintCaptureOverlays(rec.ctx, cw, ch, sc)
     } catch (err) {
       console.debug('[Viewer] recording frame failed:', err instanceof Error ? err.message : err)
     }
@@ -3350,6 +3699,43 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     }
   }
 
+  /** Models whose setup is still running, by id: swapping one now would fail its load. */
+  const settingUp = new Map<string, Promise<void>>()
+
+  /** Build a loaded model again under the same id, after a lost WebGL context. */
+  async function rebuildInPlace(modelId: string): Promise<void> {
+    await settingUp.get(modelId)
+    const old = modelObjects.get(modelId)
+    const pivot = modelPivots.get(modelId)
+    if (!old || !pivot) return
+    const { core } = fragmentsManager
+    const next = await rebuildModel<FRAGS.FragmentsModel>(old, {
+      forget: () => {
+        // A tile still queued for the old model would be hung on the new one.
+        const queue = (core.models as unknown as { requests?: { list?: { modelId?: string }[] } }).requests
+        if (queue?.list) queue.list = queue.list.filter((r) => r.modelId !== modelId)
+      },
+      load: async (bytes) => {
+        const model = await core.load(bytes, { modelId, raw: true, camera: world.camera.three })
+        bindClippingPlanes(model)
+        return model
+      },
+    })
+    // The user may have removed the model meanwhile.
+    if (modelObjects.get(modelId) !== old) { await next.dispose(); return }
+    next.object.position.copy(old.object.position)
+    next.object.quaternion.copy(old.object.quaternion)
+    next.object.scale.copy(old.object.scale)
+    next.object.visible = old.object.visible
+    old.object.removeFromParent()
+    pivot.add(next.object)
+    pivot.visible = true
+    modelObjects.set(modelId, next)
+    if (currentModel === old) currentModel = next
+    await core.update(true)
+    log.info(`"${modelId}" rebuilt in the new WebGL context`)
+  }
+
   /**
    * Undo a loadFragments call that got its model from fragments but did not
    * finish — cancelled during setup, or setup threw. Leaves the viewer as the
@@ -3565,14 +3951,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         modelObjects.set(modelId, model)
         bindClippingPlanes(model)
 
-        await reconcileCoordination(modelId, model)
-        throwIfLoadAborted(signal)
-
-        const result = await setupLoadedModel(model, modelId, fileName, fileSize ?? 0, onProgress, {
-          signal,
-          frame: options?.frame,
-          onStage: stage,
-        })
+        const setup = (async () => {
+          await reconcileCoordination(modelId, model)
+          throwIfLoadAborted(signal)
+          return setupLoadedModel(model, modelId, fileName, fileSize ?? 0, onProgress, {
+            signal,
+            frame: options?.frame,
+            onStage: stage,
+          })
+        })()
+        settingUp.set(modelId, setup.then(() => undefined, () => undefined))
+        const result = await setup.finally(() => settingUp.delete(modelId))
         stage('done', 1)
         return { ...result, modelId }
       } catch (err) {
@@ -3997,43 +4386,32 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
     },
 
-    async setPresentationLook(look) {
-      if (!sectionPrevPlanes) hidePresentationGrid(!!look?.hideGrid)
-      if (modelObjects.size === 0) return
-      for (const [modelId, model] of modelObjects) {
-        const typeMap = typeMapByModel.get(modelId) ?? new Map<number, string>()
-        // resetHighlight clears without creating materials (resetColor/resetOpacity
-        // would append one per item — see lookMaterial()).
-        await model.resetHighlight(undefined)
-        if (!look) { await paintPalette(model, typeMap); continue }
-
-        const focus = new Set(look.focusTypes.map((t) => t.toUpperCase()))
-        const focusIds: number[] = []
-        const restIds: number[] = []
-        for (const [localId, rawType] of typeMap) {
-          const t = rawType.toUpperCase()
-          if (focus.has(t) || focus.has(canonicalType(rawType))) focusIds.push(localId)
-          else restIds.push(localId)
+    setSpotlight(groups) {
+      // One at a time: two quick steps must not mix their colours.
+      spotQueue = spotQueue.catch(() => undefined).then(async () => {
+        const want = groups && new Map([...modelObjects.keys()].map((id) => [id, new Set(groups.filter((g) => g.modelId === id).flatMap((g) => g.ids))]))
+        const was = spotlight
+        if (!want || !was || overlayActive || was.size !== want.size || [...want.keys()].some((id) => !was.has(id))) {
+          await paintLook(want && {
+            base: 'ghost', baseColor: SPOT_REST, baseOpacity: SPOT_REST_OPACITY, focusTypes: [], focusColor: null, hideGrid: true,
+            overrides: [...want].map(([modelId, ids]) => ({ modelId, ids: [...ids], color: SPOT_COLOR })),
+          })
+          spotlight = want
+          return
         }
-        const opacity = look.modelOpacities?.[modelId] ?? look.baseOpacity
-        if (look.base === 'original') {
-          await paintPaletteFlat(model, new Map(restIds.map((id) => [id, typeMap.get(id)!])))
-        } else if (restIds.length) {
-          await model.highlight(restIds, lookMaterial(look.modelColors?.[modelId] ?? look.baseColor, opacity))
+        for (const [id, model] of modelObjects) {
+          const before = was.get(id)!, after = want.get(id)!
+          const off = [...before].filter((x) => !after.has(x)), on = [...after].filter((x) => !before.has(x))
+          if (off.length) await model.highlight(off, SPOT_REST_MAT)
+          if (on.length) await model.highlight(on, SPOT_MAT)
         }
-        if (focusIds.length) {
-          if (look.focusColor) await model.highlight(focusIds, lookMaterial(look.focusColor))
-          else await paintPaletteFlat(model, new Map(focusIds.map((id) => [id, typeMap.get(id)!])))
-        }
-        for (const o of look.overrides ?? []) {
-          if (o.modelId === modelId && o.ids.length) await model.highlight(o.ids, lookMaterial(o.color))
-        }
-      }
-      // Every highlight was reset: a look owns the colours; without one the twin comes back.
-      twinSuppressed = !!look
-      scheduleTwin(true)
-      await fragmentsManager.core.update(true)
+        spotlight = want
+        await fragmentsManager.core.update(true)
+      })
+      return spotQueue
     },
+
+    setPresentationLook: paintLook,
 
     async setPresentationSection(section) {
       const wr3 = world.renderer!.three
@@ -4490,6 +4868,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
 
     setSplitView(split) {
+      holdEffects(false)
       splitView = split && (split.left.length || split.right.length) ? { left: [...split.left], right: [...split.right], insetLeft: split.insetLeft ?? 0 } : null
       // Postproduction renders through its own targets; the split draws straight to the canvas.
       if (postproductionReady) {
@@ -4779,6 +5158,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
 
     async applyModelPalette(palette, glazingOpacity = 0.5) {
+      spotlight = null
       for (const [modelId, model] of modelObjects) {
         const typeMap = typeMapByModel.get(modelId)
         if (!typeMap) continue
@@ -5023,6 +5403,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const tgt = new THREE.Vector3()
       controls.getPosition(pos)
       controls.getTarget(tgt)
+      settleRenderer()
       const size = wr.getSize(new THREE.Vector2())
       const wasOrtho = world.camera.projection.current !== 'Perspective'
       // Shots are perspective moves; an ortho view would ignore the fov.
@@ -5075,7 +5456,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // Fragments decides what to stream (and at what detail) from the camera.
       // Waiting for it is what makes an instant camera jump render complete
       // geometry instead of whatever the previous pose had loaded.
-      try { await fragmentsManager.core.update(true) } catch { /* render what is loaded */ }
+      // With no IFC (a reality-capture / splat-only clip) there is nothing to
+      // stream, and the update never settles after the last model is removed.
+      if (fragmentsManager.core.models.list.size > 0) {
+        try { await fragmentsManager.core.update(true) } catch { /* render what is loaded */ }
+      }
       const ex = shotExplode
       if (ex && ex.offsets.some((o) => o !== 0)) renderExploded(ex, cam)
       else wr.render(world.scene.three, cam)
@@ -5120,20 +5505,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     setRenderQuality(quality: 'standard' | 'quality') {
       // Touch devices also trade render density (see "Render density" above).
-      if (coarsePointer) {
-        try {
-          const three = world.renderer!.three
-          const next = densityFor(quality)
-          if (three.getPixelRatio() !== next) {
-            three.setPixelRatio(next)
-            if (postproductionReady) {
-              try { world.renderer!.postproduction.setSize(three.domElement.width, three.domElement.height) } catch { /* not initialised */ }
-            }
-          }
-        } catch (err) {
-          console.warn('[Viewer] render density change failed:', err)
-        }
-      }
+      effectsHeld = false
+      if (coarsePointer) baseDensity = densityFor(quality)
+      // Another cost per pixel: what was learnt about this GPU starts over.
+      resolution = new ResolutionGovernor(baseDensity >= 1.5 ? 0.5 : 0.7)
+      settleRenderer()
       if (!postproductionReady) return
       try {
         const renderer = world.renderer
@@ -5210,7 +5586,14 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const r = world.renderer
       return { scene: world.scene.three, renderer: r.three, camera: () => world.camera.three, canvas: r.three.domElement, requestRender: () => { r.needsUpdate = true },
         getView: () => ({ position: world.camera.controls.getPosition(new THREE.Vector3()), target: world.camera.controls.getTarget(new THREE.Vector3()) }),
-        setView: (p, t) => { void world.camera.controls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false); r.needsUpdate = true },
+        setView: (p, t, smooth) => {
+          const c = world.camera.controls
+          // smooth = an arrival (a capture or splat just landed): the same soft
+          // glide as a scan, instant under reduced motion. Default stays a cut.
+          if (smooth) glide(c, (tr) => c.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, tr))
+          else void c.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false)
+          r.needsUpdate = true
+        },
       }
     },
 
@@ -5784,7 +6167,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
                 scene.expandByPoint(centre.clone().add(half))
               }
               tuneSceneToBounds(scene)
-              void world.camera.controls.fitToBox(box, true)
+              glideToBoxOblique(world.camera.controls, box.getBoundingSphere(new THREE.Sphere()))
             } catch (e) {
               console.debug('[Viewer] point cloud fit failed:', e instanceof Error ? e.message : e)
             }
@@ -5854,6 +6237,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // every reload leaves another set of key listeners holding dead controls.
       unbindNavigation?.()
       walkNav?.dispose()
+      stopEngineRefresh?.()
+      for (const e of wakeEvents) document.removeEventListener(e, wakeRenderer, { capture: true })
+      document.removeEventListener('visibilitychange', wakeRenderer)
+      container.removeEventListener('pointermove', wakeRenderer)
       world.camera.controls.removeEventListener('control', onCameraControl)
       world.camera.controls.removeEventListener('rest', onCameraRest)
       fragmentUpdates.dispose()
@@ -5870,5 +6257,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
   }
   selfApi = viewerApi
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ wakes, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
+  governorReady = !GOVERNOR_OFF
   return viewerApi
 }

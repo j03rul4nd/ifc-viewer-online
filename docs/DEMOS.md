@@ -372,6 +372,50 @@ Tram ODPT5254 at Waseda (`toStation` empty) → both platform edges green with
 
 ---
 
+## Aachen · RWTH Campus Melaten — a GIS zone with three IFC models
+
+**Open it:** `https://www.ifcvieweronline.eu/?scene=/scenes/aachen-campus.scene.json`
+**Scene file:** [`public/scenes/aachen-campus.scene.json`](../public/scenes/aachen-campus.scene.json)
+
+### What it shows
+
+Three IFC office buildings standing among the real buildings of the campus, with four GIS
+layers of different kinds on the official aerial photo of North Rhine-Westphalia. No live
+data: this is the demo for mixing files. A three-step guided tour explains it.
+
+| Layer | File | Geometry |
+|---|---|---|
+| Buildings | `campus.gpkg#layer=buildings_lod2` | 3D solids (LoD2 roofs and walls) |
+| Land use | `campus.gpkg#layer=land_use` | 2D polygons, coloured by `category` |
+| Street trees | `trees.geojson` | Points, sized by crown |
+| City districts | `districts.geojson` | 2D polygons |
+
+### Sources and licences
+
+- 3D buildings and land use: Geobasis NRW, dl-de/zero-2-0.
+- Aerial photo: Geobasis NRW (WMS DOP), dl-de/zero-2-0.
+- Trees and districts: © Stadt Aachen, dl-de/by-2-0.
+- IFC offices: "Archetypes for German Office Buildings of Construction Years 1970, 1998 and
+  2026" (RWTH Aachen), doi:10.5281/zenodo.21820756, CC BY 4.0.
+
+### How to rebuild it
+
+`python3 -I scripts/gis/build-aachen-scene.py <folder with the downloads>` writes the
+GeoPackage, the two GeoJSON files and the three IFC files with their georeference.
+
+### Limitations
+
+- The offices are typical buildings, not existing ones.
+- The 2026 office stands where its file says; the other two were published at the same
+  point and have been moved beside it.
+
+### Verification (2026-12-16)
+
+Three models, four layers and the aerial photo drawn together in Chrome, with the solids on
+the terrain around the offices.
+
+---
+
 ## Adding a demo
 
 1. Put the scene in `public/scenes/<id>.scene.json` (models same-origin under

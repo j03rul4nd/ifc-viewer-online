@@ -28,6 +28,7 @@ import {
   effectiveColorMode, mixedValue, requestedStyle, resolveCloudStyle,
 } from '../lib/pointcloud/pc-style'
 import { ScanList } from './pointcloud/ScanList'
+import { ExamplesGallery, CoverMaker } from './pointcloud/ExamplesGallery'
 import { TopicBar } from './pointcloud/TopicBar'
 import { ScopeBar } from './pointcloud/ScopeBar'
 import AsBuiltSection from './asbuilt/AsBuiltSection'
@@ -48,6 +49,20 @@ import { toast } from '../stores/toastStore'
 import { createLogger } from '../lib/logger'
 import { appBus } from '../lib/event-bus'
 import { publishInspectorTarget } from '../lib/inspector'
+import { openLayerInspector } from './layer-inspector/open-layer'
+
+/** The selected scan's controls live in the properties panel; one tap gets there. */
+function OpenInProperties() {
+  const { t } = useTranslation('sidebar')
+  const id = usePointCloudStore((s) => s.selectedCloudIds[0] ?? s.activeCloudId ?? s.clouds[0]?.id ?? null)
+  if (!id) return null
+  return (
+    <button type="button" data-testid="pc-open-properties" onClick={() => openLayerInspector('cloud', id)}
+      className="w-full px-3 py-2 max-md:min-h-[44px] rounded-[9px] text-[12px] font-medium border border-[var(--accent)] text-[var(--accent-text)] hover:bg-[var(--surface-2)]">
+      {t('layer.openFromPoint')}
+    </button>
+  )
+}
 import { emitEmbedEvent } from '../lib/url-params'
 import { TemporalReplayController, type TemporalReplaySnapshot } from '../lib/pointcloud/temporal-replay'
 import {
@@ -1468,6 +1483,7 @@ export default function PointCloudPanel({
   // ── Sample scans ───────────────────────────────────────────────────────────
   const samplesBlock = (
     <div className="flex flex-col gap-2">
+      <ExamplesGallery />
       <div className="grid grid-cols-1 gap-2">
         {visibleSamples.map((demo) => {
           const busy = demoBusy === demo.id
@@ -1711,6 +1727,7 @@ export default function PointCloudPanel({
           <div key="loaded" ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto">
             {/* ── Topics + loaded scans ────────────────────────────────────── */}
             <div className="px-4 pt-3 pb-2 flex flex-col gap-2">
+              <CoverMaker viewerApiRef={viewerApiRef} />
               <TopicBar onVisible={setCloudsVisible} onSolo={soloClouds} />
               <ScanList
                 describeError={describeError}
@@ -1722,6 +1739,7 @@ export default function PointCloudPanel({
                 onRemove={removeClouds}
               />
               {sceneModels.length === 0 && <Note>{t('status.noModel')}</Note>}
+              <OpenInProperties />
             </div>
 
             {/* ── Replay transport while a temporal demo runs ─────────────── */}

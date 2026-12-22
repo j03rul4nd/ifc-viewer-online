@@ -258,7 +258,7 @@ describe('generateBlogPages — per-post pages (EN)', () => {
     expect(html).toContain('blog/covers/ifc-point-cloud-browser-scan-to-bim.png')
     expect(html).toContain('blog/images/ifc-point-cloud-browser-scan-to-bim-1600x900.jpg')
     expect(html).toContain('"@type":"ImageObject"')
-    expect(html).toContain('real CRAS Labs TLS point cloud')
+    expect(html).toContain('Real laser scan of the CRAS Labs building')
   })
 
   it('uses the clean Ciutadella product capture as the primary map-article image', () => {
@@ -275,7 +275,8 @@ describe('generateBlogPages — per-post pages (EN)', () => {
     expect(en).toContain(`<meta property="og:image" content="${cleanCapture}"`)
     expect(es).toContain(`<meta property="og:image" content="${cleanCapture}"`)
     expect(en.indexOf(cleanCapture)).toBeLessThan(en.indexOf(`${SITE}/blog/covers/view-ifc-on-3d-map-online.png`))
-    expect(es.indexOf(cleanCapture)).toBeLessThan(es.indexOf(`${SITE}/blog/covers/ver-ifc-mapa-3d-online.png`))
+    // Outside English the hero stands alone: the PNG cover is an English card.
+    expect(es).not.toContain('/blog/covers/')
   })
 
   it('links translated spatial articles with hreflang', () => {

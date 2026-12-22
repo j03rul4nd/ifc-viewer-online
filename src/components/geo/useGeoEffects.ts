@@ -6,6 +6,7 @@
 // while the panel is closed, because the SDK drives map mode through here and
 // the canvas handlers must keep working with the panel out of the way.
 
+import { resolveProvider } from '../../lib/geo/providers'
 import React, { useEffect, useRef } from 'react'
 import { useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
@@ -69,6 +70,21 @@ export function useGeoEffects(
           return
         }
 
+        if (cmd.customSource !== undefined) {
+          ctl.setFlow({ kind: 'custom', url: cmd.customSource })
+          cmd.done?.(true)
+          return
+        }
+        if (cmd.placeAt) {
+          if (!useGeoStore.getState().consentGiven) {
+            const accepted = await new Promise<boolean>((decide) => ctl.setFlow({ kind: 'consent', decide }))
+            if (!accepted) throw new Error(MAP_CONSENT_DECLINED)
+          }
+          await ctl.applyManual(cmd.placeAt.lat, cmd.placeAt.lon)
+          cmd.done?.(true)
+          return
+        }
+
         // Look settings first: they are stored preferences, so applying them
         // before the enable means the map comes up already styled — and the
         // geo system coalesces them into a single rebuild.
@@ -79,6 +95,10 @@ export function useGeoEffects(
         // Before the enable, like the others: it is a stored preference, so the
         // map comes up already in the look (sun included) instead of switching.
         if (cmd.look) ctl.applyMapLook(cmd.look)
+        // A link never accepts a provider's terms on the visitor's behalf, nor
+        // points the map at a source only its author has.
+        const base = cmd.basemap ? resolveProvider(cmd.basemap) : null
+        if (base && base.kind !== 'custom' && !base.requiresTermsNotice) ctl.selectBasemap(base.id)
         if (cmd.layers) {
           const on: FeatureKind[] = []
           const off: FeatureKind[] = []

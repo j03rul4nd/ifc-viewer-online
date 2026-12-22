@@ -1,7 +1,7 @@
 {
   "entry": "Data layers",
   "title": "Data layers",
-  "intro": "Bring in routes, zones and points from GeoJSON files, URLs or WFS services. Everything lands on the same site as your model, scans and map.",
+  "intro": "Bring in routes, zones, 3D buildings and points: GeoJSON, GeoPackage, Shapefile, KML, GPX, CityJSON, CityGML, a URL or a WFS service. Everything lands on the same site as your models, scans and map.",
   "working": "Loading…",
   "anchor": {
     "by": "Placed against {{label}} ({{source}})",
@@ -15,13 +15,13 @@
     }
   },
   "file": {
-    "drop": "Open GeoJSON file…",
+    "drop": "Open map files…",
     "sample": "Try a sample (synthetic, Barcelona)",
     "sampleLive": "Try live data (simulated trains, Barcelona)",
     "sampleLiveName": "Simulated trains"
   },
   "url": {
-    "title": "GeoJSON from a URL",
+    "title": "Map data from a URL",
     "add": "Add"
   },
   "wfs": {
@@ -102,7 +102,13 @@
     "notLayersFile": "This file is not a data-layers setup.",
     "layersFileVersion": "This setup was saved by a newer version. Update the page and try again.",
     "unknown": "it could not be read.",
-    "timeout": "The server did not answer within 90 s. Try again later."
+    "timeout": "The server did not answer within 90 s. Try again later.",
+    "unreadable": "the file is damaged or in a variant this viewer cannot read.",
+    "notGeoPackage": "this is not a GeoPackage.",
+    "gpkgNoFeatures": "this GeoPackage has no vector layers (only images or tables).",
+    "shapefileParts": "this is only a part of a Shapefile. Open it together with its .shp, or as one .zip.",
+    "archive": "the archive could not be opened.",
+    "archiveNoLayers": "there is no map data inside."
   },
   "kind": {
     "point": "Point",
@@ -904,7 +910,11 @@
       "models_one": "{{count}} IFC model",
       "models_other": "{{count}} IFC models",
       "live_one": "{{count}} live source",
-      "live_other": "{{count}} live sources"
+      "live_other": "{{count}} live sources",
+      "aachen": {
+        "name": "Aachen · GIS zone",
+        "description": "Three IFC offices among 362 real 3D buildings, land use, trees and city districts, mixed from GeoPackage and GeoJSON files on the official aerial photo."
+      }
     }
   },
   "wait": {
@@ -932,5 +942,16 @@
       "furniture": "Street furniture",
       "monument": "Monuments"
     }
+  },
+  "import": {
+    "title": "{{file}} has several layers",
+    "hint": "Choose which to add. City files often repeat the same buildings at several levels of detail.",
+    "add_one": "Add {{count}} layer",
+    "add_other": "Add {{count}} layers",
+    "cancel": "Cancel",
+    "crsTitle": "Where is {{name}}?",
+    "crsHint": "The file does not say which coordinate system it uses. Enter its EPSG code, for example 25831 for Catalonia or 25830 for most of Spain.",
+    "crsApply": "Place it",
+    "truncated": "{{name}}: showing {{shown}} of {{total}} features, so the browser keeps up."
   }
 }

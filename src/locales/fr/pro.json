@@ -474,5 +474,23 @@
       "logoAlt": "Votre logo actuel",
       "profileTitle": "Profil et connexion"
     }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "greeting": "Bon retour",
+    "subtitle": "Vos certificats, vos clés et votre image de marque, au même endroit.",
+    "openViewer": "Ouvrir le validateur",
+    "admin": "Administration",
+    "signInTitle": "Connectez-vous à votre tableau de bord",
+    "signInBody": "Consultez l’historique de vos certificats, gérez vos clés API et ajoutez votre image de marque. Le validateur gratuit reste gratuit : un compte ne conserve que ce que vous choisissez de garder.",
+    "signInCta": "Se connecter",
+    "statCertificates": "Certificats",
+    "statAvgScore": "Health Score moyen",
+    "statBestScore": "Meilleur score",
+    "statApiKeys": "Clés API",
+    "statPlan": "Formule",
+    "quickActions": "Actions rapides",
+    "manageBilling": "Gérer la facturation",
+    "loadingSession": "Chargement de votre compte…"
   }
 }

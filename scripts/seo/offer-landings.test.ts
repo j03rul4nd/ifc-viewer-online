@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 import {
   captionsSrc, COPY, demoHref, page, pagePath, posterSrc, render, stepSrc, videoSrc, vtt, SITEMAP_START,
 } from './generate-offer-landings'
-import { LANGS, OFFERS, PRICE, SLUGS, VIDEO } from './offer-landings/pages'
+import { LANGS, OFFERS, PRICE, SLUGS, video } from './offer-landings/pages'
 import type { Lang, Offer } from './offer-landings/types'
 import { SLUGS as SOLUTION_SLUGS } from './solution-landings/pages'
 import { DETAILS } from './offer-landings/details'
@@ -65,9 +65,9 @@ describe('offer landings: pages on disk', () => {
     })
   })
   it('the video, poster and step pictures exist, and the video never autoplays', () => {
-    for (const o of OFFERS) {
-      for (const f of [videoSrc(o, 'webm'), posterSrc(o), ...[0, 1, 2, 3].map((i) => stepSrc(o, i))]) expect(existsSync(join(PUBLIC, f)), f).toBe(true)
-    }
+    each((o, l) => {
+      for (const f of [videoSrc(o, 'webm', l), posterSrc(o, l), ...[0, 1, 2, 3].flatMap((i) => [stepSrc(o, i, l), stepSrc(o, i, l, true)])]) expect(existsSync(join(PUBLIC, f)), f).toBe(true)
+    })
     each((o, l) => {
       const html = readFileSync(file(o, l), 'utf8')
       expect(html).toMatch(/<video controls playsinline preload="none"/)
@@ -77,8 +77,8 @@ describe('offer landings: pages on disk', () => {
   })
   it('captions have one cue per line of the script', () => {
     each((o, l) => {
-      expect(vtt(o, l).split('-->').length - 1).toBe(VIDEO[o].cues.length)
-      expect(page(o, l).video.cues.length).toBe(VIDEO[o].cues.length)
+      expect(vtt(o, l).split('-->').length - 1).toBe(video(o, l).cues.length)
+      expect(page(o, l).video.cues.length).toBe(video(o, l).cues.length)
     })
   })
   it('every internal link leads to a page that exists', () => {
@@ -114,7 +114,8 @@ describe('offer landings: pages on disk', () => {
       expect(html).not.toContain('class="badge"')
       expect(html).toContain('class="eyebrow"')
       expect(html.match(/class="qa"/g)?.length, `${o}/${l}`).toBe(1)
-      expect(html.match(/class="co"/g)?.length).toBe(8)
+      // One set per theme: the light stills are another take.
+      for (const t of ['dk', 'lt']) expect(html.match(new RegExp(`class="co ${t}"`, 'g'))?.length, `${o}/${l} ${t}`).toBe(8)
       expect(html).toContain('class="spec"')
       expect(html).not.toContain('class="bottom"')
       expect(html.match(/href="#early-access"/g)?.length).toBe(1)

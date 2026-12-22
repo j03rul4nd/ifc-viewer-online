@@ -1,19 +1,25 @@
 // ─── Backup of the projects ──────────────────────────────────────────────────
 // Projects live in one browser. A backup is one JSON file with every project,
-// its deliveries and their issues; not the IFC files, which can be huge and
+// its deliveries, what failed in them, the user's rule sets and the issues they track; not the IFC files, which can be huge and
 // are the user's own. Restoring merges: nothing already here is lost or doubled.
 
 import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Project, type StoredIssue } from './model'
-import { changeProjects, getIssues, loadProjects, putIssues } from './store'
+import type { RuleSet } from '../../../components/workspace/sections/rules/rules-lib'
+import { MAX_ISSUES, mergeIssues, readIssue, type Issue } from '../issues/model'
+import { allIssues, changeIssues, getPictures } from '../issues/store'
+import { changeRuleSets, loadRuleSets, mergeRuleSets, readRuleSets } from '../rules/store'
+import { markBackup } from './last-backup'
+import { changeProjects, getFindings, loadProjects, putIssues } from './store'
 
 const KIND = 'ifc-viewer-online/projects'
 
-export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project[]; issues: Record<string, StoredIssue[]> }
+export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project[]; issues: Record<string, StoredIssue[]>; rules?: RuleSet[]; tracked?: Issue[]; pictures?: Record<string, string> }
 
 export async function makeBackup(at = new Date().toISOString()): Promise<Backup> {
   const projects = loadProjects(), issues: Backup['issues'] = {}
-  for (const d of projects.flatMap((p) => p.deliveries)) { const i = await getIssues(d.id); if (i) issues[d.id] = i }
-  return { kind: KIND, v: 1, at, projects, issues }
+  for (const d of projects.flatMap((p) => p.deliveries)) { const i = await getFindings(d.id); if (i) issues[d.id] = i }
+  const tracked = await allIssues()
+  return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets(), tracked, pictures: await getPictures(tracked.flatMap((i) => i.viewpoints.map((v) => v.guid))) }
 }
 
 const isIssue = (v: unknown): v is StoredIssue => {
@@ -22,14 +28,15 @@ const isIssue = (v: unknown): v is StoredIssue => {
 }
 
 /** Null when the text is not one of our backups. */
-export function readBackup(text: string): Pick<Backup, 'projects' | 'issues'> | null {
+export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules' | 'tracked' | 'pictures'>> & { at: string } | null {
   let v: Backup
   try { v = JSON.parse(text) as Backup } catch { return null }
   if (v?.kind !== KIND || v.v !== 1) return null
   const projects = readProjects(v), known = new Set(projects.flatMap((p) => p.deliveries.map((d) => d.id)))
   const issues: Backup['issues'] = {}
   for (const [id, list] of Object.entries(v.issues ?? {})) if (known.has(id) && Array.isArray(list)) issues[id] = list.filter(isIssue).slice(0, MAX_STORED_ISSUES)
-  return { projects, issues }
+  const pictures = Object.fromEntries(Object.entries(v.pictures ?? {}).filter(([, x]) => typeof x === 'string' && x.startsWith('data:image/')))
+  return { at: typeof v.at === 'string' ? v.at : '', projects, issues, rules: readRuleSets(v.rules), tracked: (Array.isArray(v.tracked) ? v.tracked : []).flatMap((i) => readIssue(i) ?? []).slice(0, MAX_ISSUES), pictures }
 }
 
 /** Joins two lists: the same project keeps every delivery of both and the settings changed last. */
@@ -51,9 +58,13 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   const b = readBackup(text)
   if (!b) return { ok: false, why: 'not-a-backup' }
   const count = (l: readonly Project[]): number => l.reduce((n, p) => n + p.deliveries.length, 0)
-  const before = loadProjects()
+  const before = loadProjects(), empty = !before.length && !(await allIssues()).length
   if (!changeProjects((l) => mergeProjects(l, b.projects))) return { ok: false, why: 'no-room' }
+  if (b.rules.length && !changeRuleSets((l) => mergeRuleSets(l, b.rules))) return { ok: false, why: 'no-room' }
+  if (b.tracked.length && !(await changeIssues((l, next) => ({ issues: mergeIssues(l, b.tracked, next), pictures: b.pictures })))) return { ok: false, why: 'no-room' }
   const after = loadProjects(), kept = new Set(after.flatMap((p) => p.deliveries.map((d) => d.id)))
-  for (const [id, list] of Object.entries(b.issues)) if (kept.has(id) && !(await getIssues(id))) await putIssues(id, list)
+  for (const [id, list] of Object.entries(b.issues)) if (kept.has(id) && !(await getFindings(id))) await putIssues(id, list)
+  // All there is now is what the file has.
+  if (empty) markBackup(b.at)
   return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before) }
 }

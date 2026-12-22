@@ -213,7 +213,7 @@
     "SG": {
       "name": "Singapur",
       "corenetx-30k": "CORENET X es obligatorio desde el 1 oct 2025 en obra nueva de 30.000 m² o más de GFA.",
-      "corenetx-5k": "CORENET X será obligatorio desde el 1 oct 2026 en obra nueva de 5.000 m² o más de GFA.",
+      "corenetx-5k": "CORENET X es obligatorio desde el 1 oct 2026 en obra nueva de 5.000 m² o más de GFA.",
       "corenetx-ongoing": "CORENET X se aplica a proyectos en curso desde el 1 oct 2027.",
       "ifc-sg": "IFC-SG es obligatorio en obra nueva y en ampliaciones que añadan 5.000 m² o más de GFA."
     },
@@ -250,7 +250,7 @@
     "tekla": {
       "name": "Tekla Structures",
       "assembly-double-count": "Práctica habitual: comprueba que conjuntos y piezas no se cuentan dos veces.",
-      "tekla-psets-not-qto": "Tekla en IFC4 siempre escribe cantidades; en IFC2x3 solo escribe las cantidades base si se marca la opci�n Base quantities.",
+      "tekla-psets-not-qto": "Tekla en IFC4 siempre escribe cantidades; en IFC2x3 solo escribe las cantidades base si se marca la opción Base quantities.",
       "bolts-no-geometry": "Tekla exporta los tornillos como B-rep; solo faltan cuando la entidad IFC de la pieza es None."
     },
     "allplan": {

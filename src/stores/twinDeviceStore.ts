@@ -99,7 +99,16 @@ export function flushTwinPersistence(): void {
   save(s.sources, s.bindings)
 }
 
-if (typeof window !== 'undefined') window.addEventListener('pagehide', flushTwinPersistence)
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushTwinPersistence)
+  // Another tab (the workspace, or the viewer) changed the twin: take it, or this
+  // tab's next save would put the old one back. An edit of its own comes first.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== LS_KEY || !persistEnabled || saveTimer) return
+    const p = load(), demos = useTwinDeviceStore.getState().sources.filter((x) => x.url.startsWith('sim:')), keep = new Set(demos.map((x) => x.id))
+    useTwinDeviceStore.setState((s) => ({ sources: [...p.sources, ...demos], bindings: [...p.bindings, ...s.bindings.filter((b) => keep.has(b.sourceId))], version: s.version + 1 }))
+  })
+}
 
 export function loadSecrets(): Record<string, Record<string, string>> {
   try { return JSON.parse(localStorage.getItem(SECRETS_KEY) ?? '{}') ?? {} } catch { return {} }

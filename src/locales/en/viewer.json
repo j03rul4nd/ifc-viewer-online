@@ -189,6 +189,12 @@
       "frameGroup": "Frame group",
       "emptyGroup": "Empty group: drag models or clouds here",
       "looseClouds": "Unassigned point clouds",
+      "splats": "Gaussian splats",
+      "splatCount": "{{formatted}} splats",
+      "removeSplat": "Remove splat",
+      "realityCaptures": "Reality captures",
+      "realityCount": "{{formatted}} photos",
+      "removeReality": "Remove capture",
       "dropToCreate": "Drop to create a group",
       "newGroup": "New group",
       "defaultName": "Group {{n}}",
@@ -205,7 +211,8 @@
         "single": "Single file"
       },
       "editScan": "Edit in Point cloud panel",
-      "topics": "Topics: {{names}}"
+      "topics": "Topics: {{names}}",
+      "openLayer": "Open its controls"
     },
     "scope": {
       "label": "Scope",
@@ -401,7 +408,7 @@
     "copyGlobalId": "Copy GlobalId",
     "more": "More actions"
   },
-  "wheelHintEngage": "Click the view, then scroll to zoom · or {{key}} + scroll",
+  "wheelHintEngage": "Click the view, then scroll to move · or {{key}} + scroll",
   "explorer": {
     "cardLabel": "Details of the selection",
     "navLabel": "Move around the scene",
@@ -417,7 +424,7 @@
     "helpClick": "Click anything to see its data.",
     "helpDrag": "Drag to turn around.",
     "helpPan": "Right-drag, or drag with two fingers, to move sideways.",
-    "helpWheel": "Scroll or pinch to zoom where you point (click the view first).",
+    "helpWheel": "Scroll or pinch to move towards where you point, as far as you like, even through walls. Shift + scroll moves sideways (click the view first).",
     "helpDouble": "Double-click a spot to turn around it.",
     "explore": "Explore",
     "liveCount_one": "{{count}} live",

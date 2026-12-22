@@ -15,6 +15,7 @@ import { createReader } from '../lib/pointcloud/pc-format'
 import { PointChunker, cellSizeFor, chunkTransferables } from '../lib/pointcloud/pc-chunker'
 import { Bounds } from '../lib/pointcloud/pc-reader'
 import { CopcReader } from '../lib/pointcloud/copc-reader'
+import { PreviewSampler } from '../lib/pointcloud/pc-preview'
 import { sharedNodeCache } from '../lib/pointcloud/pc-node-cache'
 import type {
   PointCloudParseRequest, PointCloudStreamOpenRequest, PointCloudStreamNodesRequest,
@@ -281,6 +282,19 @@ async function run(req: PointCloudParseRequest): Promise<void> {
     },
   })
 
+  // An early thin sample of the whole file, so a long decode shows the site
+  // within a second instead of after the first voxel cell fills (pc-preview).
+  // Only for files big enough to have that wait.
+  const preview = (header.declaredCount ?? 0) >= 2 * req.chunkPoints
+    ? new PreviewSampler(header.declaredCount, header.frame.origin, header.attributes, performance.now())
+    : null
+  let previewFraction = 0
+  const maybePostPreview = (): void => {
+    if (!preview || !preview.due(performance.now(), previewFraction) || stop()) return
+    const chunk = preview.snapshot()
+    if (chunk) post({ type: 'preview', id: req.id, chunk }, chunkTransferables(chunk))
+  }
+
   // Wrap the chunker so the exact bounds are accumulated on the same pass.
   const consumer = {
     push(
@@ -291,6 +305,10 @@ async function run(req: PointCloudParseRequest): Promise<void> {
       exact.add(x, y, z)
       decoded++
       chunker.push(x, y, z, r, g, b, i, c, q)
+      if (preview) {
+        preview.push(x, y, z, r, g, b, i, c)
+        if ((decoded & 0x3fff) === 0) maybePostPreview()
+      }
     },
   }
 
@@ -301,6 +319,7 @@ async function run(req: PointCloudParseRequest): Promise<void> {
       onProgress: (p) => {
         const fraction = Math.min(1, Math.max(0, p))
         lastProgress = Math.round(fraction * 100)
+        previewFraction = fraction
         if (!stop()) reportProgress(fraction)
       },
       shouldStop: stop,

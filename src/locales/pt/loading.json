@@ -113,7 +113,7 @@
     "collapse": "Ocultar detalhes"
   },
   "phase": {
-    "download": "Download",
+    "download": "Transferência",
     "identify": "Verificação do arquivo",
     "cache-lookup": "Consulta ao cache",
     "geometry": "Processamento da geometria",
@@ -126,7 +126,7 @@
     "read": "Leitura do arquivo",
     "stream": "Envio para a GPU",
     "index": "Índice espacial",
-    "fetch": "Download",
+    "fetch": "Transferência",
     "decode": "Decodificação",
     "place": "Posicionamento"
   },
@@ -195,6 +195,7 @@
     "scene": "Não foi possível adicionar o modelo à cena. Tente novamente ou recarregue a página.",
     "gpu": "O dispositivo gráfico ficou sem recursos ou foi reiniciado. Recarregue a página para recuperá-lo.",
     "viewer-unavailable": "O visualizador 3D não estava pronto. Tente novamente em instantes.",
+    "device-memory": "Este dispositivo pode não ter memória suficiente e a página pode fechar. Abra-o num computador ou tente mesmo assim.",
     "timeout": "A operação demorou demais e foi interrompida. Tente novamente.",
     "cancelled": "O carregamento foi cancelado.",
     "unknown": "Algo deu errado durante o carregamento. Tente novamente ou verifique os detalhes técnicos."
@@ -260,7 +261,7 @@
   "metrics": {
     "title": "Métricas",
     "fileSize": "Tamanho do arquivo",
-    "status": "Status",
+    "status": "Estado",
     "elapsed": "Decorrido",
     "eta": "Tempo restante",
     "etaUnknown": "ainda não é previsível",

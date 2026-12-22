@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Dialog, Primary, Quiet, Danger, Field, inputClass } from './ui'
 import type { TicketKind } from './sample-data'
 import { useTx, rich } from './i18n'
+import { longDay } from './dates'
 
 type Reason = 'project_ended' | 'too_expensive' | 'missing_feature' | 'not_working' | 'switching' | 'other'
 
@@ -51,7 +52,7 @@ export default function CancelFlow({ renewsOn, credits, onClose, onYearly, onCon
   if (step === 'done') {
     return (
       <Dialog title={tx("Your plan is cancelled")} onClose={onClose} footer={<Primary onClick={onClose}>{tx("Done")}</Primary>}>
-        <p className="text-[13.5px]">{rich(tx('It stays active until <0>{{date}}</0>; nothing more will be charged.', { date: renewsOn }), [(c) => <b>{c}</b>])}</p>
+        <p className="text-[13.5px]">{rich(tx('It stays active until <0>{{date}}</0>; nothing more will be charged.', { date: longDay(renewsOn) }), [(c) => <b>{c}</b>])}</p>
         <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">{tx("Changed your mind? “Resume plan” in Credits & billing works until then, without paying again. Thanks for telling us why.")}</p>
       </Dialog>
     )
@@ -60,7 +61,7 @@ export default function CancelFlow({ renewsOn, credits, onClose, onYearly, onCon
     return (
       <Dialog title={tx("Cancel at the end of this period?")} onClose={onClose}
         footer={<><Quiet onClick={onClose}>{tx("Keep my plan")}</Quiet><Danger onClick={() => setStep('done')}>{tx("Cancel plan")}</Danger></>}>
-        <p className="text-[13.5px]">{rich(tx('Your plan stays active until <0>{{date}}</0>. After that:', { date: renewsOn }), [(c) => <b>{c}</b>])}</p>
+        <p className="text-[13.5px]">{rich(tx('Your plan stays active until <0>{{date}}</0>. After that:', { date: longDay(renewsOn) }), [(c) => <b>{c}</b>])}</p>
         <ul className="mt-3 space-y-1.5 text-[12.5px] text-[var(--text-dim)]">
           <li>· {tx('The {{count}} plan credits you have left expire; pack credits stay until their own date.', { count: credits })}</li>
           <li>· {tx("Projects become read-only for 90 days, then are deleted. Download what you need.")}</li>
