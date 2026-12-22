@@ -34,7 +34,7 @@ A slow frame is therefore not always a slow GPU: lowering the resolution must pr
 | Fixed resolution | If frames are slow while moving, fewer pixels; full resolution again at rest. A step that wins less than 8 % is undone | `ResolutionGovernor` |
 | The engine sized its GPU budget from screen pixels: ~590 MB on an iPhone, ~415 MB on a 1080p PC | A budget per device (table below) | `engine-budget.ts` |
 | The engine polled its workers about every 100 ms for ever | Slowed down while nothing moves | `viewer.ts` |
-| After a lost WebGL context the engine built a second renderer, and its tiles had no data left to upload | One renderer; models load again from the cache with the same camera. A second loss within 5 minutes asks for less memory and pixels, a third stops with a message | `context-loss.ts`, `viewer.ts` |
+| After a lost WebGL context the engine built a second renderer, and its tiles had no data left to upload | One renderer; each model is built again in place from the engine's worker, with the same id, camera, hidden elements and colours. If that fails it loads from the cache. A second loss within 5 minutes asks for less memory and pixels, a third stops with a message | `context-loss.ts`, `model-rebuild.ts`, `viewer.ts` |
 | One exception while drawing stopped the engine's loop for good: a frozen view | The frame is skipped and the loop goes on | `viewer.ts` |
 | A tab killed with a model open reopened it the same way, for ever | See "When the tab dies" | `load-crash-guard.ts` |
 | A file the device cannot hold took the page with it | Asked before converting; "Try anyway" goes ahead. A model already in the cache is not converted and opens at any size | `device-profile.ts`, `ifc-source.ts` |
@@ -114,7 +114,7 @@ With a large model the CPU also limits the frame, and fewer pixels do not help t
 - Tested in the WebKit and Firefox engines on Linux, not on a real iPhone: there is no Apple
   GPU and no iOS memory limit here. The crash loop was tested by killing the page's process
   in Chrome and starting a new one with the same `sessionStorage`.
-- After a lost context the models come back, but elements hidden or coloured by hand do not.
+- After a lost context, if a model cannot be rebuilt in place it loads from the cache instead, and then elements hidden or coloured by hand do not come back.
 - The original IFC stays in memory while its model is open (`modelRegistry`), because
   validation, export and comparison read it synchronously. Keeping it as a `Blob` would
   free that memory; it is the next step with most to gain on phones.
