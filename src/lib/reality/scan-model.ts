@@ -54,8 +54,15 @@ export const SCAN_MODEL_SOLID_RENDER_ORDER = -5
  * covers the model.
  */
 export const SCAN_MODEL_DEPTH_BIAS_OF_DIAG = 0.012
-export function scanModelDepthBias(diag: number): number {
+/**
+ * A splat writes no depth and three depth-tests each gaussian at its centre,
+ * so the blobs of a surface straddle it by their own size: a splat's model is
+ * pulled further forward (the fallback for a scan without a depth buffer).
+ */
+export const SCAN_MODEL_SPLAT_BIAS_OF_DIAG = 0.05
+export function scanModelDepthBias(diag: number, kind: ScanModelTarget['kind'] = 'cloud'): number {
   if (!(diag > 0) || !Number.isFinite(diag)) return 0
+  if (kind === 'splat') return Math.min(4, Math.max(0.05, diag * SCAN_MODEL_SPLAT_BIAS_OF_DIAG))
   return Math.min(0.6, Math.max(0.02, diag * SCAN_MODEL_DEPTH_BIAS_OF_DIAG))
 }
 
@@ -298,7 +305,7 @@ export async function openScanModel(
   found.parent.add(group)
   group.updateMatrixWorld(true)
   const sb = solidsBox(group)
-  bias.value = sb.isEmpty() ? 0 : scanModelDepthBias(sb.getSize(new THREE.Vector3()).length())
+  bias.value = sb.isEmpty() ? 0 : scanModelDepthBias(sb.getSize(new THREE.Vector3()).length(), found.target.kind)
   const entry: ScanModelEntry = { id: group.uuid, name: pair.glb.name, meta, target: found.target, shown: true, seeThrough: false }
   const l: Live = { entry, group, gate, faces, edges, host, offCinematic: () => {}, clip: null, bias }
   l.offCinematic = registerCinematicLayer('model', modelFadeable(l))
