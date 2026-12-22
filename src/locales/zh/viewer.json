@@ -395,7 +395,7 @@
     "copyGlobalId": "复制 GlobalId",
     "more": "更多操作"
   },
-  "wheelHintEngage": "先点击视图，再滚动滚轮缩放 · 或 {{key}} + 滚轮",
+  "wheelHintEngage": "先点击视图，再滚动滚轮移动 · 或 {{key}} + 滚轮",
   "explorer": {
     "cardLabel": "所选对象详情",
     "navLabel": "在场景中移动",
@@ -411,7 +411,7 @@
     "helpClick": "点击任意对象查看其数据。",
     "helpDrag": "拖动以旋转。",
     "helpPan": "右键拖动或双指拖动以平移。",
-    "helpWheel": "滚轮或双指缩放，朝指向处缩放（先点击视图）。",
+    "helpWheel": "滚轮或双指捏合可朝指向处一直前进，也能穿过墙体。Shift + 滚轮可左右移动（先点击视图）。",
     "helpDouble": "双击某处，围绕该点旋转。",
     "explore": "探索",
     "liveCount_one": "{{count}} 个实时",

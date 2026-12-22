@@ -10,6 +10,7 @@ import { safeVoid } from './errors'
 import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
+import { createTraveller, rayToGround } from './camera-travel'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { FrameGate, ResolutionGovernor } from './perf/render-governor'
@@ -1833,7 +1834,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // A fixed near/far + fog hides small elements when zoomed in (near-plane
   // clipping) and fogs out whole buildings when zoomed out. Re-tune both to the
   // actual scene scale so geometry of every size renders crisply.
+  /** What is loaded, as last tuned for: the wheel paces itself by it. */
+  const sceneExtent = new THREE.Box3()
   function tuneSceneToBounds(box: THREE.Box3): void {
+    if (!box.isEmpty()) sceneExtent.copy(box)
     // Map mode owns near/far/fog while active (INV-3) — a model load mid-map
     // must not clobber the 60 km horizon. Re-tuning resumes after exit.
     if (sceneTuneLocked) return
@@ -1962,6 +1966,58 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // So: middle-drag pans (the CAD convention), Shift+left-drag pans too (for
   // anyone without a middle button), and double-clicking geometry re-centres
   // the orbit on the point you clicked without moving the camera.
+  //
+  // The wheel travels towards the cursor instead of zooming (camera-travel).
+  /** The map's ground, while it is a floor: with its underground open (the
+   * camera may look up from below) going through it is the point. */
+  const travelGroundAt = (x: number, z: number): number | null =>
+    (geoSystemInstance?.isActive() && world.camera.controls.maxPolarAngle <= Math.PI / 2
+      ? geoSystemInstance.groundAtWorld(x, z) : null)
+  function createWheelTravel(): ReturnType<typeof createTraveller> {
+    const ctrls = world.camera.controls
+    const ray = new THREE.Raycaster()
+    const ndc = new THREE.Vector2()
+    const hit = new THREE.Vector3()
+    const size = (): number => (sceneExtent.isEmpty() ? 20 : sceneExtent.getSize(new THREE.Vector3()).length())
+    return createTraveller({
+      canTravel: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true,
+      getPose: () => ({
+        position: ctrls.getPosition(new THREE.Vector3(), true),
+        target: ctrls.getTarget(new THREE.Vector3(), true),
+      }),
+      rayDirection: (x, y) => {
+        const r = wr.domElement.getBoundingClientRect()
+        ndc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2)
+        ray.setFromCamera(ndc, world.camera.three)
+        return ray.ray.direction.clone()
+      },
+      pick: async (x, y) => {
+        const p = await travelPicker.pick(x, y, { snaps: null })
+        return p && { point: p.surfacePoint, model: p.map === null }
+      },
+      groundAt: travelGroundAt,
+      openDepth: (position, direction) => {
+        if (sceneExtent.isEmpty()) return size()
+        ray.ray.origin.set(position.x, position.y, position.z)
+        ray.ray.direction.set(direction.x, direction.y, direction.z)
+        // In the open there is nothing to be careful with: pace by the scene's
+        // size, and by the height when flying over a map.
+        const open = Math.max(size() * 0.15, Math.abs(position.y - sceneExtent.min.y))
+        if (sceneExtent.containsPoint(ray.ray.origin)) return size() * 0.15
+        const entry = ray.ray.intersectBox(sceneExtent, hit)
+        return Math.max(open, entry ? entry.distanceTo(ray.ray.origin) : 0)
+      },
+      sceneSize: size,
+      sceneDistance: (p) => (sceneExtent.isEmpty() ? 0 : sceneExtent.getCenter(hit).distanceTo(p as THREE.Vector3)),
+      maxDistance: () => ctrls.maxDistance,
+      moveTo: (target, distance) => {
+        void ctrls.moveTo(target.x, target.y, target.z, true)
+        void ctrls.dollyTo(distance, true)
+        // What a wheel zoom announces: fragments stream, framing redo stands down.
+        ctrls.dispatchEvent({ type: 'control' })
+      },
+    })
+  }
   let unbindNavigation: (() => void) | null = null
   try {
     const ctrls = world.camera.controls
@@ -1974,6 +2030,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       unbindNavigation = bindNavigation(ctrls, window, {
         truckAction: ACTION.TRUCK,
         wheelTarget: wr.domElement,
+        traveller: createWheelTravel(),
       })
     }
   } catch (err) {
@@ -3074,7 +3131,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const locked = typeof document !== 'undefined' && document.pointerLockElement === canvas
     return aimPoint(locked, canvas.getBoundingClientRect(), e.clientX, e.clientY)
   }
-  const picker = createScenePicker({
+  const pickerDeps: Parameters<typeof createScenePicker>[0] = {
     canvas,
     getCamera: () => world.camera.three,
     getModels: function* () {
@@ -3097,6 +3154,24 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     describeMapHit: (object, faceIndex) => (geoSystemInstance?.isActive() ? geoSystemInstance.describeMapHit(object, faceIndex) : null),
     mapFeatureTriangles: (id) => (geoSystemInstance?.isActive() ? geoSystemInstance.featureTriangles(id) : null),
     mapGroundAt: (x, y) => (geoSystemInstance?.isActive() ? geoSystemInstance.groundHitAt(x, y) : null),
+  }
+  const picker = createScenePicker(pickerDeps)
+  // The wheel's picker asks many times a second, so of the map it takes the
+  // ground height alone: raycasting a loaded city takes half a second.
+  const travelRay = new THREE.Raycaster()
+  const travelPicker = createScenePicker({
+    ...pickerDeps,
+    getExtraTargets: () => {
+      const roots = new Set<THREE.Object3D>()
+      for (const m of modelObjects.values()) roots.add(m.object)
+      return [...world.meshes].filter((o) => !roots.has(o)) as THREE.Object3D[]
+    },
+    mapGroundAt: (x, y) => {
+      const r = canvas.getBoundingClientRect()
+      travelRay.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), world.camera.three)
+      const g = rayToGround(travelRay.ray.origin, travelRay.ray.direction, 30_000, travelGroundAt)
+      return g && new THREE.Vector3(g.x, g.y, g.z)
+    },
   })
 
   let controlsBeforeGrip: boolean | null = null
@@ -3308,7 +3383,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // measurement and section state (and drive the picker) without pixels.
   if (import.meta.env.DEV) {
     ;(globalThis as Record<string, unknown>).__measure = {
-      measure: measureSystem, sections: sectionSystem, picker,
+      measure: measureSystem, sections: sectionSystem, picker, travelPicker, travelGroundAt,
       camera: () => world.camera.three,
       frame: () => { const b = combinedModelsBox(); if (!b.isEmpty()) void world.camera.controls.fitToBox(b, false) },
       controls: () => world.camera.controls,
