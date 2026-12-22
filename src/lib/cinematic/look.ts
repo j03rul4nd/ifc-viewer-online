@@ -36,13 +36,14 @@ export const CINEMATIC_LIGHTING: SceneLighting = {
  * the clay presentation material and studio light. Resolves once the IFC is
  * repainted; returns the function that puts everything back.
  */
-export async function applyCinematicLook(host: LookHost, previousBackground: BackgroundSettings, o: { ifc: boolean }): Promise<() => void> {
+export async function applyCinematicLook(host: LookHost, previousBackground: BackgroundSettings, o: { ifc: boolean; model?: boolean }): Promise<() => void> {
   const restoreBase = applyPresentationLook(host, previousBackground)
   const dressed = o.ifc && typeof host.setPresentationLook === 'function'
   if (dressed) {
     try { await host.setPresentationLook!(CINEMATIC_IFC_LOOK) } catch { /* plain palette */ }
   }
-  const lit = o.ifc && typeof host.setLighting === 'function'
+  // A clay model derived from a scan reads as planes under the same studio light.
+  const lit = (o.ifc || o.model === true) && typeof host.setLighting === 'function'
   if (lit) host.setLighting!(CINEMATIC_LIGHTING)
   let done = false
   return () => {

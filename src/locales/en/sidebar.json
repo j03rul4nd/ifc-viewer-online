@@ -292,6 +292,12 @@
       "lifted": "Fitted to terrain (+{{m}} m)",
       "undo": "Undo",
       "seated": "Set on the ground ({{m}} m)"
+    },
+    "model": {
+      "title": "Model from the scan",
+      "show": "Show model",
+      "seeThrough": "See-through",
+      "fit": "Fit to the scan: {{fit}} RMS"
     }
   }
 }

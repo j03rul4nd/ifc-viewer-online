@@ -298,7 +298,8 @@
     "documentsKept": "{{count}} document du projet conservé avec la scène",
     "documentsKept_other": "{{count}} documents du projet conservés avec la scène",
     "photosKept": "{{count}} photo sans position GPS : elle est conservée avec les documents de la scène. Ouvrez Scène › Documents.",
-    "photosKept_other": "{{count}} photos sans position GPS : elles sont conservées avec les documents de la scène. Ouvrez Scène › Documents."
+    "photosKept_other": "{{count}} photos sans position GPS : elles sont conservées avec les documents de la scène. Ouvrez Scène › Documents.",
+    "scanModelFailed": "Impossible d'ouvrir le modèle {{file}} : ouvrez-le avec son relevé."
   },
   "theme": {
     "toggle": "Thème : {{mode}}",

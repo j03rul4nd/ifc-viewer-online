@@ -291,6 +291,12 @@
       "lifted": "Adattata al terreno (+{{m}} m)",
       "undo": "Annulla",
       "seated": "Appoggiata al suolo ({{m}} m)"
+    },
+    "model": {
+      "title": "Modello dalla scansione",
+      "show": "Mostra modello",
+      "seeThrough": "Semitrasparente",
+      "fit": "Aderenza alla scansione: {{fit}} RMS"
     }
   }
 }

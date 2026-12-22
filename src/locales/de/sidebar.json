@@ -291,6 +291,12 @@
       "lifted": "An Gelände angepasst (+{{m}} m)",
       "undo": "Rückgängig",
       "seated": "Auf den Boden gesetzt ({{m}} m)"
+    },
+    "model": {
+      "title": "Modell aus dem Scan",
+      "show": "Modell zeigen",
+      "seeThrough": "Durchscheinend",
+      "fit": "Passung zum Scan: {{fit}} RMS"
     }
   }
 }

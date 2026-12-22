@@ -291,6 +291,12 @@
       "lifted": "Ajustada ao terreno (+{{m}} m)",
       "undo": "Desfazer",
       "seated": "Assente no chão ({{m}} m)"
+    },
+    "model": {
+      "title": "Modelo do levantamento",
+      "show": "Mostrar modelo",
+      "seeThrough": "Semitransparente",
+      "fit": "Ajuste ao levantamento: {{fit}} RMS"
     }
   }
 }

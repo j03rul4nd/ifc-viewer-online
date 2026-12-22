@@ -83,6 +83,9 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
       const hasSplat = splatPresent && input.splatOverlaps !== false
       const hasCapture = input.roles.has('frustums')
       const ifcEnd = reality && input.roles.has('ifc')
+      // A clean model derived from the scan: it builds up on the scan and the
+      // clip closes on a slow orbit with both, never on the small island.
+      const modelEnd = reality && input.roles.has('model')
       // Tight on the subject: the cloud fills the frame (the reels never show it small).
       const orbit: Shot = { type: 'orbit', duration: 0.4 * D, easing: 'linear', params: { headingDeg: 30, sweepDeg: 85, fromScale: 0.86, toScale: 0.66, elevationDeg: 32 } }
       const end = ifcEnd ? input.endBounds : undefined
@@ -100,6 +103,9 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
         // Closing beat: onto the IFC landing on the scan, or out to the small island.
         end
           ? { type: 'pushIn', duration: 0.18 * D, easing: 'easeInOutCubic', bounds: end, params: { headingDeg: 135, sweepDeg: 25, fromScale: 1.25, toScale: 0.95, elevationDeg: 34 } }
+          : modelEnd
+          // Onto the model on its scan (its own framing when given), slow orbit.
+          ? { type: 'orbit', duration: 0.18 * D, easing: 'easeOutCubic', ...(input.endBounds ? { bounds: input.endBounds } : {}), params: { headingDeg: 135, sweepDeg: 35, fromScale: input.endBounds ? 0.9 : 0.58, toScale: input.endBounds ? 0.72 : 0.66, elevationDeg: 34 } }
           : { type: 'pullBack', duration: 0.18 * D, easing: 'easeInOutCubic', params: { headingDeg: 135, sweepDeg: 25, fromScale: 0.58, toScale: 1.3, elevationDeg: 38 } },
       )
       const splatIn = 0.5 * D, splatFull = 0.62 * D
@@ -120,6 +126,7 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
               ...(splatPresent ? [track('splat', 'opacity', [k(0, 0)])] : []),
               track('points', 'grow', [k(0.48 * D, 0), k(0.72 * D, 1)]),
             ]),
+        ...(modelEnd ? modelTracks(0.68 * D, 0.84 * D, D) : []),
         // With reality layers the BIM lands last, on top; alone it "densifies" in.
         track('ifc', 'opacity', ifcEnd
           ? [k(0.78 * D, 0), k(0.86 * D, 1)]
@@ -129,7 +136,7 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
         shots, transitions: [], tracks,
         // Visible disc from the first frame; wide (corners cropped) mid-clip; island at
         // the end — or kept wide when the clip ends on the IFC over the scan.
-        vignette: end
+        vignette: end || modelEnd
           ? [k(0, 0.5), k(0.2 * D, 0.62), k(0.5 * D, 0.98), k(D, 1.05)]
           : [k(0, 0.5), k(0.2 * D, 0.62), k(0.5 * D, 0.98), k(0.8 * D, 0.98), k(0.94 * D, 0.56), k(D, 0.5)],
         // Under the island, not over it.
@@ -189,6 +196,7 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
           track('splat', 'opacity', [k(0, 1)]),
           track('points', 'opacity', [k(0, input.roles.has('splat') ? 0 : 1)]),
           track('frustums', 'opacity', [k(0, 0)]),
+          ...(reality && input.roles.has('model') ? modelTracks(0.4 * D, 0.58 * D, D) : []),
           // A short ramp: a half-transparent IFC shows its insides.
           track('ifc', 'opacity', reality ? [k(0.4 * D, 0), k(0.52 * D, 1)] : [k(0.2 * D, 0.15), k(0.6 * D, 1)]),
         ],
@@ -197,6 +205,20 @@ export function buildTemplate(id: TemplateId, input: TemplateInput): Sequence {
       }
     }
   }
+}
+
+/**
+ * The scan-derived model's ending: it builds up from its base on the scan
+ * (reveal) while fading in, holds opaque, then turns see-through over the last
+ * beat so the scan under it shows how well it fits.
+ */
+export const MODEL_SEE_THROUGH = 0.55
+export function modelTracks(from: number, full: number, D: number): LayerTrack[] {
+  const hold = Math.max(full, D - 0.12 * D)
+  return [
+    track('model', 'reveal', [k(from, 0), k(full, 1, 'easeInOutCubic')]),
+    track('model', 'opacity', [k(from, 0), k(from + 0.4 * (full - from), 1), k(hold, 1), k(D, MODEL_SEE_THROUGH)]),
+  ]
 }
 
 /** Which roles play "before" and "after": explicit epochs, else reality vs BIM. */

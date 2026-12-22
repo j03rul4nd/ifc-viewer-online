@@ -41,6 +41,7 @@ import { modelLatLon } from '../pointcloud/LidarSuggestion'
 import { findLidarOffer } from '../../lib/pointcloud/providers/lidar-providers'
 import { CROP_RADII } from '../../lib/pointcloud/providers/lidar-crop'
 import { openLayerInspector } from './open-layer'
+import { ScanModelSection } from './ScanModelSection'
 
 /** Ask the LiDAR offer card (LidarSuggestion) to open itself. */
 export const LIDAR_OFFER_OPEN_EVENT = 'ifc:lidar-offer-open'
@@ -472,6 +473,7 @@ export default function LayerInspector({ target, viewerApiRef, onClear }: {
         </div>
       </div>
 
+      {/* theme-allow-color: fallback of the danger token, kept as it was */}
       {error && <div role="alert" className="mx-4 mt-3 text-[11.5px] text-[var(--danger,#e5484d)]">{error}</div>}
 
       {/* ── Appearance ─────────────────────────────────────────────────── */}
@@ -498,6 +500,9 @@ export default function LayerInspector({ target, viewerApiRef, onClear }: {
           </div>
         )}
       </div>
+
+      {/* ── Model derived from this scan (only when it has one) ───────── */}
+      <ScanModelSection target={{ kind: view.kind, id: view.id }} section={section} sectionTitle={sectionTitle} />
 
       {/* ── Placement ──────────────────────────────────────────────────── */}
       <div className={section}>
