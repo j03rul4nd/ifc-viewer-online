@@ -190,7 +190,17 @@ export function useLayerSceneHooks(
         if (!sample) continue
         checked.current.add(c.id)
         const groundAt = (x: number, z: number): number | null => geo.groundHeightAt(x, z)
-        const before = measureGroundGap(sample.positions, groundAt)
+        // The relief streams in after the map turns on: measure until two
+        // readings agree, so a flat placeholder ground is never what we fit to.
+        let before = measureGroundGap(sample.positions, groundAt)
+        for (let i = 0; i < 10 && !cancelled; i++) {
+          await new Promise((r) => setTimeout(r, 3000))
+          const next = measureGroundGap(sample.positions, groundAt)
+          const stable = !!before && !!next && Math.abs(next.median - before.median) < 0.3
+          before = next
+          if (stable) break
+        }
+        if (cancelled) return
         const lift = georeferenced ? terrainLift(before) : 0
         let after = before
         if (lift > 0) {
