@@ -1,7 +1,8 @@
 // Moves the map makes by itself, in the real viewer: coasting after a drag, the
-// double-click flight and the compass; and moves with keys and with fingers (Chrome's own touch events, not a
-// phone). Real input events; after each one the camera must stand still and drawing go back to
-// what it was at rest.
+// double-click flight and the compass; and moves with keys and with fingers
+// (Chrome's own touch events, not a phone). Real input events; after each one the
+// camera must stand still and drawing go back to what it was at rest. Moves are
+// timed: with the machine under load, run the parts one by one.
 //   VITE_FEATURE_GIS=true npx vite --port 5394 &  node scripts/e2e/map-moves.mjs <outDir> [baseUrl] [glide,fly,touch,keys,compass,phone]
 // Needs the DEV build: it reads the camera through window.__measure.
 import { chromium } from 'playwright-core'
@@ -33,6 +34,8 @@ try {
   await page.waitForFunction(() => window.__measure?.camera && document.querySelector('canvas'), null, { timeout: 90_000 })
   await page.waitForFunction(() => window.__measure.travelGroundAt(0, 0) !== null, null, { timeout: 120_000, polling: 500 })
   await sleep(12_000)
+  // On a busy machine the app offers help over the corner where the compass is.
+  await page.addStyleTag({ content: '[data-testid=perf-struggle-notice]{display:none!important}' })
   // Every frame: where the camera is, how low over the ground, and what was drawn.
   await page.evaluate(() => {
     const w = window
@@ -271,16 +274,16 @@ try {
       check(`${name}: two fingers up and down tilt`, (b.polar > a.polar + 0.2 || b.polar > 1.5) && c.polar < b.polar - 0.4 && Math.abs(Math.sin(c.az - a.az)) < 0.02, `${a.polar.toFixed(2)} -> ${b.polar.toFixed(2)} -> ${c.polar.toFixed(2)}, height ${b.h.toFixed(1)}`)
     }
     await part('one finger')
-    let t
-    for (let i = 0; i < 4; i++) {
-      await stand(-150, -900, 120, 0.6, Math.PI)
-      await swipe([at(0.6, 0.65)], [at(0.35, 0.72)], 0); await lift()
-      t = await mark()
-      const late = await page.evaluate(() => window.__late)
-      if (late < 75) break
-      console.log('      released', late.toFixed(0), 'ms after the last move; again')
-    }
-    await sleep(1400)
+    await stand(-150, -900, 120, 0.6, Math.PI)
+    // Stamped 12 ms apart, as the screen would: how late the page hears them does not count.
+    const start = Date.now() / 1000
+    const [from, to] = [at(0.6, 0.65), at(0.35, 0.72)]
+    const timed = (type, k) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: start + k * 0.012, touchPoints: type === 'touchEnd' ? [] : [{ x: from[0] + ((to[0] - from[0]) * k) / 16, y: from[1] + ((to[1] - from[1]) * k) / 16, id: 0 }] })
+    await timed('touchStart', 0)
+    for (let k = 1; k <= 16; k++) { await timed('touchMove', k); await sleep(12) }
+    await timed('touchEnd', 17)
+    const t = await mark()
+    await sleep(2500)
     check('a finger that lets go moving leaves it coasting', (await trail(t)).way > 2, JSON.stringify(await trail(t)))
     // A double tap.
     await stand(-150, -900, 120, 0.6, Math.PI)
@@ -319,36 +322,42 @@ try {
       const r = document.querySelector('canvas').getBoundingClientRect()
       return [r.left + ((p.x + 1) / 2) * r.width, r.top + ((1 - p.y) / 2) * r.height]
     })
+    /** Hold keys for `ms`; false when the page drew too few frames to feel them. */
     const hold = async (keys, ms) => {
+      const ticks = await page.evaluate(() => window.__ticks)
       for (const k of keys) await page.keyboard.down(k)
       await sleep(ms)
       for (const k of [...keys].reverse()) await page.keyboard.up(k)
+      const felt = (await page.evaluate(() => window.__ticks)) - ticks > ms / 50
       await sleep(400)
+      return felt
     }
+    /** From the same place until the page keeps up, twenty times at most. */
+    const steady = async (go) => { for (let i = 0; i < 20 && !await go(); i++) console.log('      the page stalled under the keys; again') }
     for (const [name, h, tilt] of [['high', 1500, 0.9], ['middle', 120, 0.6], ['street', 1.7, 0.2]]) {
       await part(`${name}, keys`)
-      await stand(-150, -900, h, tilt, Math.PI)
-      // The city of a new place loads first: a page that stalls loses key time.
-      await sleep(2500)
-      let a = await pose()
-      await hold(['ArrowUp'], 700)
-      let b = await pose()
+      let a, b
+      const from = async (keys, ms) => {
+        await stand(-150, -900, h, tilt, Math.PI)
+        a = await pose()
+        const felt = await hold(keys, ms)
+        b = await pose()
+        return felt
+      }
+      await steady(() => from(['ArrowUp'], 700))
       const arrow = gap(a.at, b.at)
-      await stand(-150, -900, h, tilt, Math.PI)
-      a = await pose()
-      await hold(['w'], 700)
-      const w = gap(a.at, (await pose()).at)
-      check(`${name}: the arrows and W move, by the height`, arrow > Math.max(1, h * 0.1) && w > Math.max(1, h * 0.1) && Math.abs(b.az - a.az) < 1e-6, `${arrow.toFixed(1)} m and ${w.toFixed(1)} m in 0.7 s`)
+      const straight = Math.abs(b.az - a.az) < 1e-6
+      await steady(() => from(['w'], 700))
+      const w = gap(a.at, b.at)
+      check(`${name}: the arrows and W move, by the height`, arrow > Math.max(1, h * 0.1) && w > Math.max(1, h * 0.1) && straight, `${arrow.toFixed(1)} m and ${w.toFixed(1)} m in 0.7 s`)
       await stand(-150, -900, h, tilt, Math.PI)
       const mid = await middle()
       const centre = await pick(mid)
-      a = await pose()
-      await hold(['Shift', 'ArrowRight'], 900)
-      b = await pose()
+      await steady(() => from(['Shift', 'ArrowRight'], 900))
       const px = Math.hypot(...(await project(centre.p)).map((v, i) => v - mid[i]))
       const right = Math.atan2(Math.sin(b.az - a.az), Math.cos(b.az - a.az))
-      await hold(['Shift', 'ArrowDown'], 500)
-      const c = await pose()
+      let c
+      await steady(async () => { const felt = await hold(['Shift', 'ArrowDown'], 500); c = await pose(); return felt })
       check(`${name}: Shift + arrows turn and tilt around the middle`, right < -0.4 && c.polar < b.polar - 0.1 && (px < 4 || h < 5), `${right.toFixed(2)} rad, ${px.toFixed(1)} px, tilt ${b.polar.toFixed(2)} -> ${c.polar.toFixed(2)}`)
       await rests(`${name}, keys`)
     }
