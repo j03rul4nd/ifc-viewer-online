@@ -115,9 +115,24 @@ export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost
         // Trained from a COLMAP project already in the scene: take its frame.
         const { getRealityLayers } = await import('../reality/import')
         const layers = getRealityLayers()
+        let aligned = false
         if (layers.length > 0) {
           const { alignSplatToCapture } = await import('../reality/splat-align')
-          if (alignSplatToCapture(handle, layers)) h.requestRender()
+          aligned = alignSplatToCapture(handle, layers) !== null
+          if (aligned) h.requestRender()
+        }
+        // On its own: level a tilted site capture and crop its smeared sky.
+        if (!aligned) {
+          const { looseSplatFrame, sampleSplatCentres } = await import('./splat-level')
+          const centres = sampleSplatCentres(handle.object)
+          const f = centres ? looseSplatFrame(centres) : null
+          if (f) {
+            handle.object.quaternion.premultiply(f.quaternion)
+            handle.object.updateMatrixWorld(true)
+            handle.object.userData.realityCrop = f.crop
+            handle.setCrop?.(f.crop)
+            h.requestRender()
+          }
         }
       }
       registerSplatLayer(handle, () => h.requestRender())

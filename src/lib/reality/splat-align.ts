@@ -104,7 +104,21 @@ export function alignSplatToCapture(splat: AlignableSplat, layers: readonly Real
  */
 export function splatWorldBox(o: THREE.Object3D): THREE.Box3 {
   o.updateMatrixWorld(true)
-  const crop = o.userData.realityCrop as { center: THREE.Vector3; radius: number } | undefined
+  const crop = o.userData.realityCrop as { center: THREE.Vector3; radius: number; up?: THREE.Vector3; top?: number } | undefined
+  if (crop && crop.up && crop.top !== undefined) {
+    // A levelled site is a disc, not a ball: frame its plan (where the fade
+    // starts, not where it ends) and its height up to the cut.
+    const worldUp = crop.up.clone().transformDirection(o.matrixWorld)
+    if (worldUp.y > 0.97) {
+      const s = o.matrixWorld.getMaxScaleOnAxis()
+      const c = crop.center.clone().applyMatrix4(o.matrixWorld)
+      const r = crop.radius * 0.85 * s
+      return new THREE.Box3(
+        new THREE.Vector3(c.x - r, c.y - crop.radius * 0.2 * s, c.z - r),
+        new THREE.Vector3(c.x + r, c.y + Math.max(crop.top, crop.radius * 0.1) * s, c.z + r),
+      )
+    }
+  }
   if (crop) {
     const r = crop.radius
     return new THREE.Box3().setFromCenterAndSize(crop.center, new THREE.Vector3(2 * r, 2 * r, 2 * r)).applyMatrix4(o.matrixWorld)
