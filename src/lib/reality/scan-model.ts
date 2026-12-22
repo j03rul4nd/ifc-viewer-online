@@ -37,13 +37,37 @@ export interface ScanModelHost {
 export const SCAN_MODEL_EDGE_COLOR = 0x3b3935
 /** Edges between faces bent less than this are not drawn (flat walls stay clean). */
 export const SCAN_MODEL_EDGE_ANGLE = 25
-/** After the scan's own layers (splats, points), so the model reads over the scan. */
+/** See-through: after the scan's own layers (splats, points), so the translucent model reads over the scan. */
 export const SCAN_MODEL_RENDER_ORDER = 20
+/**
+ * Solid: before every transparent layer (splat 0, living points 0, the floor
+ * grid 0, a translucent cloud -1). The model writes depth first, so the grid
+ * stays under it and scan content in front of it still draws in front.
+ */
+export const SCAN_MODEL_SOLID_RENDER_ORDER = -5
+
+/**
+ * How far the solid model is pulled towards the camera, as a fraction of its
+ * box diagonal. The model was fitted on the scan's own surfaces: without the
+ * nudge a splat's gaussians and a clip's point discs on those surfaces would
+ * speckle its faces; with it only content clearly in front (trees, railings)
+ * covers the model.
+ */
+export const SCAN_MODEL_DEPTH_BIAS_OF_DIAG = 0.012
+export function scanModelDepthBias(diag: number): number {
+  if (!(diag > 0) || !Number.isFinite(diag)) return 0
+  return Math.min(0.6, Math.max(0.02, diag * SCAN_MODEL_DEPTH_BIAS_OF_DIAG))
+}
+
+/** Render order of the faces for a given state (edges draw one after). */
+export function scanModelRenderOrder(solid: boolean): number {
+  return solid ? SCAN_MODEL_SOLID_RENDER_ORDER : SCAN_MODEL_RENDER_ORDER
+}
 
 interface Live {
   entry: ScanModelEntry
   group: THREE.Group
-  /** Clears depth just before the model draws: in a clip it reads over the scan. */
+  /** Clears depth just before a see-through model draws in a clip (the fade-out ending). */
   gate: THREE.Mesh
   faces: THREE.MeshStandardMaterial
   edges: THREE.LineBasicMaterial
@@ -51,6 +75,8 @@ interface Live {
   offCinematic: () => void
   /** Cinematic multiplier on top of the inspector's opacity. */
   clip: { opacity: number; reveal: number } | null
+  /** World-unit pull towards the camera (shader uniform, shared by faces + edges). */
+  bias: { value: number }
 }
 
 const live = new Map<string, Live>()
@@ -67,7 +93,27 @@ export function scanModelFor(target: Pick<ScanModelTarget, 'kind' | 'id'>): Scan
 }
 
 /** Clay faces + crisp edges for every mesh under `root`. Shares two materials. */
-function dress(root: THREE.Object3D): { faces: THREE.MeshStandardMaterial; edges: THREE.LineBasicMaterial } {
+/**
+ * Pull every vertex `uScanBias` world units towards the camera without moving
+ * it on screen: along the view ray in perspective, along view z in ortho.
+ */
+function installDepthBias(mat: THREE.Material, bias: { value: number }): void {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uScanBias = bias
+    shader.vertexShader = 'uniform float uScanBias;\n' + shader.vertexShader.replace(
+      '#include <clipping_planes_vertex>',
+      `#include <clipping_planes_vertex>
+if (uScanBias > 0.0) {
+  if (projectionMatrix[3][3] > 0.5) mvPosition.z += uScanBias;
+  else mvPosition.xyz *= max(0.0, 1.0 - uScanBias / max(length(mvPosition.xyz), 1e-4));
+  gl_Position = projectionMatrix * mvPosition;
+}`,
+    )
+  }
+  mat.customProgramCacheKey = () => 'scan-model-bias-v1'
+}
+
+function dress(root: THREE.Object3D, bias: { value: number }): { faces: THREE.MeshStandardMaterial; edges: THREE.LineBasicMaterial } {
   const faces = new THREE.MeshStandardMaterial({
     color: new THREE.Color(CINEMATIC_IFC_LOOK.baseColor ?? '#ECE9E3'), // theme-allow-color: clay of the model in the video frame
     roughness: 0.92, metalness: 0, side: THREE.DoubleSide,
@@ -78,6 +124,8 @@ function dress(root: THREE.Object3D): { faces: THREE.MeshStandardMaterial; edges
   // an opaque model would come out speckled by the gaussians on its faces.
   faces.transparent = true
   edges.transparent = true
+  installDepthBias(faces, bias)
+  installDepthBias(edges, bias)
   const meshes: THREE.Mesh[] = []
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh) })
   for (const m of meshes) {
@@ -113,6 +161,15 @@ function depthGate(): THREE.Mesh {
 }
 
 /** World box of the model's solids (not its edges or depth gate). */
+function setOrder(group: THREE.Object3D, solid: boolean): void {
+  const order = scanModelRenderOrder(solid)
+  group.traverse((o) => {
+    if (o.name === 'scan-model-depth-gate') return
+    if ((o as THREE.LineSegments).isLineSegments) o.renderOrder = order + 1
+    else if ((o as THREE.Mesh).isMesh) o.renderOrder = order
+  })
+}
+
 function solidsBox(group: THREE.Object3D): THREE.Box3 {
   group.updateMatrixWorld(true)
   const b = new THREE.Box3()
@@ -135,8 +192,11 @@ function apply(l: Live): void {
   const o = l.clip ? l.clip.opacity * base : base
   const op = Math.max(0, Math.min(1, o))
   l.group.visible = op > 0.004
-  l.gate.visible = l.clip !== null
   const solid = op >= 0.999
+  // Solid: depth-tested against the scan (nudged forward), drawn before the grid.
+  // See-through (inspector or a clip's fade-out): over the scan as before.
+  l.gate.visible = l.clip !== null && !solid
+  setOrder(l.group, solid)
   for (const m of [l.faces, l.edges] as THREE.Material[]) {
     m.opacity = op
     m.depthWrite = solid
@@ -231,13 +291,16 @@ export async function openScanModel(
   group.name = 'scan-model'
   group.matrixAutoUpdate = false
   group.matrix.fromArray(scanModelLocalMatrix(meta, found.origin))
-  const { faces, edges } = dress(group)
+  const bias = { value: 0 }
+  const { faces, edges } = dress(group, bias)
   const gate = depthGate()
   group.add(gate)
   found.parent.add(group)
   group.updateMatrixWorld(true)
+  const sb = solidsBox(group)
+  bias.value = sb.isEmpty() ? 0 : scanModelDepthBias(sb.getSize(new THREE.Vector3()).length())
   const entry: ScanModelEntry = { id: group.uuid, name: pair.glb.name, meta, target: found.target, shown: true, seeThrough: false }
-  const l: Live = { entry, group, gate, faces, edges, host, offCinematic: () => {}, clip: null }
+  const l: Live = { entry, group, gate, faces, edges, host, offCinematic: () => {}, clip: null, bias }
   l.offCinematic = registerCinematicLayer('model', modelFadeable(l))
   live.set(entry.id, l)
   watchScans()

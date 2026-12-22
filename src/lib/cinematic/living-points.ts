@@ -197,6 +197,13 @@ export function installLivingPoints(mat: THREE.PointsMaterial, o: LivingPointsOp
  */
 /** Sparse SfM clouds read thin at 1080p: points draw this much bigger during a clip. */
 export const LIVING_SIZE_BOOST = 2.2
+/** Dense clouds already cover their surfaces: the boost tapers to this. */
+export const LIVING_SIZE_BOOST_DENSE = 1.2
+/** Clip boost for a cloud of `count` points, given the reference sparse count. */
+export function livingSizeBoostFor(count: number, refCount: number): number {
+  if (!(count > refCount)) return LIVING_SIZE_BOOST
+  return Math.max(LIVING_SIZE_BOOST_DENSE, LIVING_SIZE_BOOST * Math.sqrt(refCount / count))
+}
 
 export interface LivingPointsFrame {
   /** How far points start from home, world units (default 35 % of the cloud's box diagonal). */
@@ -204,6 +211,8 @@ export interface LivingPointsFrame {
   /** World-space height range of the sweep (default the cloud's box). */
   yMin?: number
   yMax?: number
+  /** Size multiplier during the clip (default LIVING_SIZE_BOOST). */
+  sizeBoost?: number
 }
 
 /**
@@ -225,7 +234,7 @@ export function livingPointsFadeable(points: THREE.Points, frame: LivingPointsFr
     range = { start: geom.drawRange.start, count: geom.drawRange.count }
     origVisible = points.visible
     origSize = mat.size
-    mat.size = origSize * LIVING_SIZE_BOOST
+    mat.size = origSize * (frame.sizeBoost ?? LIVING_SIZE_BOOST)
     origBlend = { transparent: mat.transparent, depthWrite: mat.depthWrite }
     // Soft sprite edges need blending; no depth writes so edges don't punch holes.
     mat.transparent = true; mat.depthWrite = false
