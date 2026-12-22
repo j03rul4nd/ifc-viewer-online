@@ -1511,6 +1511,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const reloadFromFiles = async (ids: string[]): Promise<void> => {
       const [{ loadingController }, { appBus }] = await Promise.all([import('./loading/controller'), import('./event-bus')])
       const controls = world.camera.controls
+      foldOrbitOffset()
       const position = controls.getPosition(new THREE.Vector3())
       const target = controls.getTarget(new THREE.Vector3())
       offReload?.()
@@ -1996,28 +1997,34 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const travelGroundAt = (x: number, z: number): number | null =>
     (geoSystemInstance?.isActive() && world.camera.controls.maxPolarAngle <= Math.PI / 2
       ? geoSystemInstance.groundAtWorld(x, z) : null)
+  const navRay = new THREE.Raycaster()
+  const navNdc = new THREE.Vector2()
+  function aimNavRay(x: number, y: number): THREE.Ray {
+    const r = wr.domElement.getBoundingClientRect()
+    navNdc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2)
+    navRay.setFromCamera(navNdc, world.camera.three)
+    return navRay.ray
+  }
+  const pickForTravel = async (x: number, y: number): Promise<{ point: THREE.Vector3; model: boolean } | null> => {
+    const p = await travelPicker.pick(x, y, { snaps: null })
+    return p && { point: p.surfacePoint, model: p.map === null }
+  }
   function createWheelTravel(): ReturnType<typeof createTraveller> {
     const ctrls = world.camera.controls
-    const ray = new THREE.Raycaster()
-    const ndc = new THREE.Vector2()
+    const ray = navRay
     const hit = new THREE.Vector3()
     const size = (): number => (sceneExtent.isEmpty() ? 20 : sceneExtent.getSize(new THREE.Vector3()).length())
     return createTraveller({
       canTravel: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true,
-      getPose: () => ({
-        position: ctrls.getPosition(new THREE.Vector3(), true),
-        target: ctrls.getTarget(new THREE.Vector3(), true),
-      }),
-      rayDirection: (x, y) => {
-        const r = wr.domElement.getBoundingClientRect()
-        ndc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2)
-        ray.setFromCamera(ndc, world.camera.three)
-        return ray.ray.direction.clone()
+      getPose: () => {
+        foldOrbitOffset()
+        return {
+          position: ctrls.getPosition(new THREE.Vector3(), true),
+          target: ctrls.getTarget(new THREE.Vector3(), true),
+        }
       },
-      pick: async (x, y) => {
-        const p = await travelPicker.pick(x, y, { snaps: null })
-        return p && { point: p.surfacePoint, model: p.map === null }
-      },
+      rayDirection: (x, y) => aimNavRay(x, y).direction.clone(),
+      pick: pickForTravel,
       groundAt: travelGroundAt,
       insideModel: (p) => sceneExtent.containsPoint(p as THREE.Vector3),
       openDepth: (position, direction) => {
@@ -2042,6 +2049,38 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       },
     })
   }
+  /** The camera as drawn, and a target straight ahead of it at the pivot's distance. */
+  function drawnPose(): { position: THREE.Vector3; target: THREE.Vector3 } {
+    const ctrls = world.camera.controls
+    const cam = world.camera.three
+    const distance = ctrls.getPosition(new THREE.Vector3(), false).distanceTo(ctrls.getTarget(new THREE.Vector3(), false))
+    const position = cam.position.clone()
+    return { position, target: cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(distance).add(position) }
+  }
+
+  // Double-clicking a model moves the pivot off the middle of the view, which
+  // camera-controls does with a hidden sideways offset in metres. Only an orbit
+  // wants it: anything else that reads or sets the pose must first turn it into
+  // an ordinary pose (the picture does not change) or it works from a camera
+  // that is somewhere else.
+  const focalOffset = new THREE.Vector3()
+  function foldOrbitOffset(): void {
+    const ctrls = world.camera.controls
+    if (ctrls.getFocalOffset(focalOffset, false).lengthSq() < 1e-12) return
+    const { position: p, target: t } = drawnPose()
+    void ctrls.setFocalOffset(0, 0, 0, false)
+    void ctrls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false)
+  }
+  {
+    // A view command says where the camera goes: not that, plus the offset.
+    const ctrls = world.camera.controls
+    const setLookAt = ctrls.setLookAt.bind(ctrls)
+    ctrls.setLookAt = (px, py, pz, tx, ty, tz, smooth) => {
+      if (ctrls.getFocalOffset(focalOffset).lengthSq() > 1e-12) void ctrls.setFocalOffset(0, 0, 0, smooth)
+      return setLookAt(px, py, pz, tx, ty, tz, smooth)
+    }
+  }
+
   let unbindNavigation: (() => void) | null = null
   try {
     const ctrls = world.camera.controls
@@ -2103,7 +2142,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     type ButtonAction = typeof ctrls.mouseButtons.left
     const ACTION = (ctrls.constructor as unknown as { ACTION?: Record<string, ButtonAction> }).ACTION
     if (ACTION?.NONE !== undefined) {
-      walkNav = bindWalkNavigation(ctrls, window, {
+      walkNav = bindWalkNavigation({
+        getPosition: (out) => { foldOrbitOffset(); return ctrls.getPosition(out as THREE.Vector3) },
+        getTarget: (out) => ctrls.getTarget(out as THREE.Vector3),
+        setLookAt: (...pose) => ctrls.setLookAt(...pose),
+        mouseButtons: ctrls.mouseButtons,
+      }, window, {
         noneAction: ACTION.NONE,
         pointerTarget: wr.domElement,
         // Fragments stream geometry on camera movement, and walking never fires
@@ -3088,8 +3132,33 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (modelObjects.size === 0) return
       aimAt(e)
       void (async () => {
-        const point = await pickWorldPoint()
+        const point = await pickWorldPoint() ?? (await pickForTravel(e.clientX, e.clientY))?.point
         if (point) walkNav?.walkTo(point)
+      })()
+      return
+    }
+
+    // On the map: turn to whatever was double-clicked, ground included, so that
+    // it is in the middle of the view and the next drag goes around it.
+    if (travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null) {
+      void (async () => {
+        const hit = await pickForTravel(e.clientX, e.clientY)
+        if (!hit) return
+        const ctrls = world.camera.controls
+        const { position: p, target: ahead } = drawnPose()
+        const to = hit.point.clone().sub(p)
+        // No higher than the map lets an orbit look up, or the next one jumps.
+        to.y = Math.min(to.y, -Math.hypot(to.x, to.z) / Math.tan(ctrls.maxPolarAngle))
+        // The pivot goes to its new distance first, unseen, so that the camera
+        // stays where it is while the view turns.
+        ahead.sub(p).setLength(to.length()).add(p)
+        void ctrls.setLookAt(p.x, p.y, p.z, ahead.x, ahead.y, ahead.z, false)
+        const from = ctrls.azimuthAngle
+        const turn = Math.atan2(-to.x, -to.z) - from
+        const polar = Math.acos(-to.y / to.length())
+        void ctrls.moveTo(p.x + to.x, p.y + to.y, p.z + to.z, true)
+        // The short way round.
+        void ctrls.rotateTo(from + Math.atan2(Math.sin(turn), Math.cos(turn)), polar, true)
       })()
       return
     }
@@ -5004,6 +5073,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const box = new THREE.Box3().setFromObject(model.object)
       if (box.isEmpty()) return null
       const controls = world.camera.controls
+      foldOrbitOffset()
       const pos = controls.getPosition(new THREE.Vector3())
       const tgt = controls.getTarget(new THREE.Vector3())
       const others: THREE.Object3D[] = []
@@ -5086,6 +5156,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     getCameraViewpoint(): CameraViewpoint | null {
       try {
         const controls = world.camera.controls
+        foldOrbitOffset()
         const pos = controls.getPosition(new THREE.Vector3())
         const tgt = controls.getTarget(new THREE.Vector3())
         const dir = tgt.clone().sub(pos)
@@ -5427,6 +5498,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const controls = world.camera.controls
       const pos = new THREE.Vector3()
       const tgt = new THREE.Vector3()
+      foldOrbitOffset()
       controls.getPosition(pos)
       controls.getTarget(tgt)
       settleRenderer()
@@ -5721,6 +5793,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     drawingCamera() {
       try {
         const controls = world.camera.controls
+        foldOrbitOffset()
         const pos = controls.getPosition(new THREE.Vector3())
         const tgt = controls.getTarget(new THREE.Vector3())
         return { x: pos.x, y: -pos.z, dx: tgt.x - pos.x, dy: -(tgt.z - pos.z) }
