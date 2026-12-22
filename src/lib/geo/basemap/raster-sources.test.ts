@@ -136,6 +136,16 @@ describe('hillshade', () => {
       expect(await second).toHaveLength(1)
       expect(fetched).toHaveBeenCalledTimes(1)
     })
+    it('a dropped tile lets go at once, however slow the download', async () => {
+      stub()
+      vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)))
+      const gone = new AbortController()
+      const tile = loadRaster(HILLSHADE, 15, 16632, 12272, gone.signal)
+      gone.abort()
+      expect(await tile).toEqual([])
+      expect(await loadRaster(HILLSHADE, 15, 16640, 12272, gone.signal)).toEqual([])
+      expect(fetch).toHaveBeenCalledTimes(1)
+    })
     it('asks again after a failure', async () => {
       expect(await (stub(false), loadRaster(HILLSHADE, 15, 16616, 12256))).toEqual([])
       const fetched = stub()

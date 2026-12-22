@@ -257,6 +257,21 @@ export async function shadedImage(job: ShadeJob): Promise<ImageBitmap | null> {
   return px && createImageBitmap(px)
 }
 
+/** The image, or null as soon as the tile is dropped: the map has few slots for
+ * tiles under way, and one it left behind must not hold a slot to the end. */
+function unlessAborted(image: Promise<ImageBitmap | null>, signal?: AbortSignal): Promise<ImageBitmap | null> {
+  if (!signal) return image
+  return new Promise((done, fail) => {
+    const drop = (): void => done(null)
+    signal.addEventListener('abort', drop, { once: true })
+    image.then((made) => {
+      signal.removeEventListener('abort', drop)
+      if (signal.aborted) made?.close()
+      done(signal.aborted ? null : made)
+    }, fail)
+  })
+}
+
 let shade = shadedImage
 /** Who shades: the page hands this to a worker (hillshade-worker). */
 export function setHillshader(run: typeof shadedImage): void { shade = run }
@@ -274,6 +289,7 @@ export const HILLSHADE: RasterSource = {
     return [{ url: `${TERRARIUM}/${dz}/${Math.floor(x / k)}/${Math.floor(y / k)}.png`, fx: 0, fy: 0, fw: 1, fh: 1 }]
   },
   async load(z, x, y, signal) {
+    if (signal?.aborted) return []
     const dz = Math.min(z, HILLSHADE_DATA_MAX_Z)
     const k = 2 ** (z - dz)
     const [req] = HILLSHADE.urlsFor(z, x, y)
@@ -281,9 +297,8 @@ export const HILLSHADE: RasterSource = {
     // it reads; close in, keep it true.
     const zFactor = 1 + Math.max(0, 11 - z) * 0.45
     try {
-      const image = await shade({ url: req.url, z: dz, x: Math.floor(x / k), y: Math.floor(y / k), zFactor })
+      const image = await unlessAborted(shade({ url: req.url, z: dz, x: Math.floor(x / k), y: Math.floor(y / k), zFactor }), signal)
       if (!image) return []
-      if (signal?.aborted) { image.close(); return [] }
       // An overzoomed tile shows its part of the data tile, stretched to fill.
       const sx = x % k, sy = y % k
       return [{ image, fx: -sx, fy: -sy, fw: k, fh: k }]
