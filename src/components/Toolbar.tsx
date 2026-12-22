@@ -35,6 +35,8 @@ import { MessageSquarePlus, Moon, Sun, Monitor, Search as SearchIcon } from 'luc
 import { useTheme } from '../theme'
 import { trackProEntryClick, trackExportClicked, trackMapPanelOpened } from '../lib/analytics'
 import { useSceneContent } from '../hooks/useSceneContent'
+import { useSceneAnchorStore } from '../stores/sceneAnchorStore'
+import { canSetUpMap } from '../lib/loading/add-data-catalogue'
 
 // Account surface (F2) — lazy so @clerk/* stays out of the eager bundle (I-1).
 const AccountModal = React.lazy(() => import('./account/AccountModal'))
@@ -281,6 +283,7 @@ export default function Toolbar({
 
   // Menu gates follow what is in the scene, not whether validation is idle.
   const content = useSceneContent()
+  const sceneAnchored = useSceneAnchorStore((s) => s.anchor !== null)
 
   const statusColor = loadingState === 'loaded' ? 'var(--ok)'     :
                       loadingState === 'error'  ? 'var(--danger)' : 'var(--warn)'
@@ -891,7 +894,7 @@ export default function Toolbar({
       {/* Map — its own button once a model is open, so the 3D site (terrain,
           OpenStreetMap city, Presentation look) is found without the Tools
           menu. Desktop only; phones keep it in Tools. */}
-      {isGisEnabled() && content.models > 0 && (
+      {isGisEnabled() && canSetUpMap(content.models, sceneAnchored) && (
         <div className={`${compact ? 'tb-icons ' : ''}hidden md:flex items-center shrink-0 ml-1`}>
           <button
             type="button"
