@@ -57,6 +57,18 @@ try {
   check('went past the first surface', dist(start, prev) > depth, `${dist(start, prev).toFixed(1)} m travelled`)
   await page.screenshot({ path: `${OUT}/end.png` })
 
+  // The renderer draws on demand: the last frame must show where the camera
+  // stopped. An input event forces a fresh one, which must look the same.
+  const clip = { x: spot[0] - 330, y: spot[1] - 150, width: 300, height: 300 }
+  const shot = () => page.screenshot({ clip })
+  const far = await shot()
+  for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 100); await settled() }
+  await sleep(1500)
+  const resting = await shot()
+  await page.mouse.move(spot[0] + 1, spot[1]); await sleep(1000)
+  check('the picture followed the camera', !resting.equals(far))
+  check('no stale frame after stopping', resting.equals(await shot()))
+
   // Sideways: Shift+wheel and a touchpad's horizontal scroll.
   let before = await cam()
   await page.keyboard.down('Shift'); await page.mouse.wheel(0, 100); await page.keyboard.up('Shift')
