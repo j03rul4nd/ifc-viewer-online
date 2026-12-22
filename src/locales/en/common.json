@@ -111,7 +111,9 @@
       "walkGo": "Go to a surface",
       "walkExit": "Leave walk mode",
       "moveAlways": "Move the camera (any time)",
-      "moveAlwaysHeight": "Up / down"
+      "moveAlwaysHeight": "Up / down",
+      "moveArrows": "Move the camera (scene focused)",
+      "mapTurn": "Turn and tilt the map"
     },
     "search": "Search tools, elements and actions"
   },

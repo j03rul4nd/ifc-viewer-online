@@ -64,6 +64,7 @@ describe('dragging on the map', () => {
       fly: async () => null,
       pinch: () => undefined,
       pinchMove: () => undefined,
+      turnBy: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: NONE, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -119,6 +120,7 @@ describe('buttons over the map', () => {
       fly: async () => null,
       pinch: () => undefined,
       pinchMove: () => undefined,
+      turnBy: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
     const press = (patch: Record<string, unknown>) => {
@@ -183,6 +185,7 @@ describe('fingers over the map', () => {
       fly: async () => null,
       pinch: (a, b) => { log.push(`pinch ${a.x} ${b.x}`) },
       pinchMove: (a, b) => { log.push(`to ${a.x} ${b.x}`) },
+      turnBy: () => undefined,
     }
     const teardown = bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
     return { log, controls, target, teardown, orbit: () => orbit?.() }
@@ -295,6 +298,7 @@ describe('a press on the map that is not a drag for us', () => {
       fly: async () => null,
       pinch: () => undefined,
       pinchMove: () => undefined,
+      turnBy: () => undefined,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -527,6 +531,18 @@ describe('a pan that something else interrupts', () => {
       expect(map.cam.y).toBeGreaterThanOrEqual(1.59)
       expect(map.cam.y).toBeLessThan(5)
     })
+  })
+
+  it('Shift + arrows turn around the middle of the view and stop at the limits', () => {
+    const { cam, drag, target } = flying()
+    drag.turnBy(0, 0, true)
+    const pivot = { ...target()! }
+    const r = Math.hypot(cam.x - pivot.x, cam.y - pivot.y, cam.z - pivot.z)
+    for (let i = 0; i < 40; i++) drag.turnBy(0.05, 0.05, false)
+    expect(Math.hypot(cam.x - pivot.x, cam.y - pivot.y, cam.z - pivot.z)).toBeCloseTo(r)
+    expect(cam.y).toBeGreaterThanOrEqual(1.59)
+    for (let i = 0; i < 80; i++) drag.turnBy(0, -0.05, false)
+    expect(Math.hypot(cam.x - pivot.x, cam.z - pivot.z)).toBeLessThan(r * 0.02)
   })
 
   it('adds up with the movement keys', async () => {

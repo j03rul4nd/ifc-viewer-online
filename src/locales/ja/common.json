@@ -111,7 +111,9 @@
       "walkGo": "面まで移動",
       "walkExit": "ウォークモードを終了",
       "moveAlways": "カメラを移動（いつでも）",
-      "moveAlwaysHeight": "上昇／下降"
+      "moveAlwaysHeight": "上昇／下降",
+      "moveArrows": "カメラを移動（シーン選択時）",
+      "mapTurn": "地図を回転・傾斜"
     },
     "search": "ツール・要素・操作を検索"
   },

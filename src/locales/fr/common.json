@@ -111,7 +111,9 @@
       "walkGo": "Aller vers une surface",
       "walkExit": "Quitter le parcours",
       "moveAlways": "Déplacer la caméra (à tout moment)",
-      "moveAlwaysHeight": "Monter / descendre"
+      "moveAlwaysHeight": "Monter / descendre",
+      "moveArrows": "Déplacer la caméra (scène active)",
+      "mapTurn": "Tourner et incliner la carte"
     },
     "search": "Chercher outils, éléments et actions"
   },

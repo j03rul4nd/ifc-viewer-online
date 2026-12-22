@@ -1,14 +1,14 @@
 // Moves the map makes by itself, in the real viewer: coasting after a drag and
-// the double-click flight; and moves with fingers (Chrome's own touch events, not a
+// the double-click flight; and moves with keys and with fingers (Chrome's own touch events, not a
 // phone). Real input events; after each one the camera must stand still and drawing go back to
 // what it was at rest.
-//   VITE_FEATURE_GIS=true npx vite --port 5394 &  node scripts/e2e/map-moves.mjs <outDir> [baseUrl] [glide,fly,touch]
+//   VITE_FEATURE_GIS=true npx vite --port 5394 &  node scripts/e2e/map-moves.mjs <outDir> [baseUrl] [glide,fly,touch,keys]
 // Needs the DEV build: it reads the camera through window.__measure.
 import { chromium } from 'playwright-core'
 
 const OUT = process.argv[2] ?? '.'
 const BASE = process.argv[3] ?? 'http://localhost:5394'
-const want = (part) => (process.argv[4] ?? 'glide,fly,touch').split(',').includes(part)
+const want = (part) => (process.argv[4] ?? 'glide,fly,touch,keys').split(',').includes(part)
 const MODEL = `${BASE}/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc`
 const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? '/usr/bin/google-chrome', headless: true,
@@ -310,6 +310,48 @@ try {
     const own = await page.evaluate(() => { const c = window.__measure.controls(); const A = c.constructor.ACTION; return c.touches.one === A.TOUCH_ROTATE && c.touches.two !== A.NONE })
     check('the fingers are handed back', own)
     await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+  }
+
+  if (want('keys')) {
+    const middle = () => page.evaluate(() => {
+      const cam = window.__measure.camera()
+      const p = cam.getWorldDirection(cam.position.clone()).add(cam.position).project(cam)
+      const r = document.querySelector('canvas').getBoundingClientRect()
+      return [r.left + ((p.x + 1) / 2) * r.width, r.top + ((1 - p.y) / 2) * r.height]
+    })
+    const hold = async (keys, ms) => {
+      for (const k of keys) await page.keyboard.down(k)
+      await sleep(ms)
+      for (const k of [...keys].reverse()) await page.keyboard.up(k)
+      await sleep(400)
+    }
+    for (const [name, h, tilt] of [['high', 1500, 0.9], ['middle', 120, 0.6], ['street', 1.7, 0.2]]) {
+      await part(`${name}, keys`)
+      await stand(-150, -900, h, tilt, Math.PI)
+      // The city of a new place loads first: a page that stalls loses key time.
+      await sleep(2500)
+      let a = await pose()
+      await hold(['ArrowUp'], 700)
+      let b = await pose()
+      const arrow = gap(a.at, b.at)
+      await stand(-150, -900, h, tilt, Math.PI)
+      a = await pose()
+      await hold(['w'], 700)
+      const w = gap(a.at, (await pose()).at)
+      check(`${name}: the arrows and W move, by the height`, arrow > Math.max(1, h * 0.1) && w > Math.max(1, h * 0.1) && Math.abs(b.az - a.az) < 1e-6, `${arrow.toFixed(1)} m and ${w.toFixed(1)} m in 0.7 s`)
+      await stand(-150, -900, h, tilt, Math.PI)
+      const mid = await middle()
+      const centre = await pick(mid)
+      a = await pose()
+      await hold(['Shift', 'ArrowRight'], 900)
+      b = await pose()
+      const px = Math.hypot(...(await project(centre.p)).map((v, i) => v - mid[i]))
+      const right = Math.atan2(Math.sin(b.az - a.az), Math.cos(b.az - a.az))
+      await hold(['Shift', 'ArrowDown'], 500)
+      const c = await pose()
+      check(`${name}: Shift + arrows turn and tilt around the middle`, right < -0.4 && c.polar < b.polar - 0.1 && (px < 4 || h < 5), `${right.toFixed(2)} rad, ${px.toFixed(1)} px, tilt ${b.polar.toFixed(2)} -> ${c.polar.toFixed(2)}`)
+      await rests(`${name}, keys`)
+    }
   }
 
   const low = await page.evaluate(() => window.__low)

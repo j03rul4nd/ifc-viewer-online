@@ -378,6 +378,11 @@ export interface MapDrag {
    * is what was hit.
    */
   fly(clientX: number, clientY: number): Promise<TravelHit | null>
+  /**
+   * Turn and tilt around the middle of the view, by these radians. `start` for
+   * the first of a run: the ones that follow go around the same point.
+   */
+  turnBy(azimuth: number, polar: number, start: boolean): void
   /** Any press, wheel or key: whatever moves by itself stops where it is. */
   stop(): void
 }
@@ -534,6 +539,25 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     let seen = ground && dot(sub(ground.point, eye), view)
     if (model && model.entry < (seen ?? Infinity)) seen = model.middle
     return turnDistance(seen !== null && seen > 0 ? seen : null, heightAt(eye))
+  }
+
+  let turning: { pivot: Vec; radius: number; azimuth: number; polar: number; aboveGround: boolean } | null = null
+  function turnBy(azimuth: number, polar: number, start: boolean): void {
+    if (!host.active()) return
+    if (start || !turning) {
+      const s = stance()
+      const radius = middleDistance(s.eye, s.view, s.distance)
+      turning = {
+        pivot: ahead(s.eye, s.view, radius), radius, azimuth: s.azimuth, polar: s.polar,
+        aboveGround: s.eye.y >= (host.groundAt(s.eye.x, s.eye.z) ?? s.eye.y),
+      }
+    }
+    const t = turning
+    const { min, max } = host.polarLimits()
+    t.azimuth += azimuth
+    t.polar = Math.min(max, Math.max(min, t.polar + polar))
+    const to = standAround(t.pivot, t.radius, t.azimuth, t.polar)
+    place(to.eye, to.view, to.distance, t.aboveGround)
   }
 
   /** Two fingers up or down: tilt around the middle of the view. */
@@ -744,6 +768,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     pinch,
     pinchMove,
     fly,
+    turnBy,
     stop,
   }
 }

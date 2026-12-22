@@ -2328,6 +2328,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           const ground = travelGroundAt(x, z)
           return ground === null || sceneExtent.containsPoint(world.camera.three.position) ? 1 : Math.max(1, (y - ground) / 10)
         },
+        turn: { free: () => mapDrag.free(), by: (azimuth, polar, start) => mapDrag.turnBy(azimuth, polar, start) },
         noneAction: ACTION.NONE,
         pointerTarget: wr.domElement,
         // Fragments stream geometry on camera movement, and walking never fires

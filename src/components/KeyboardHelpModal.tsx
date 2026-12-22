@@ -160,6 +160,8 @@ export default function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalPr
                 mode is on. */}
             <Row label={k('moveAlways')}       keys={['W', 'A', 'S', 'D']} />
             <Row label={k('moveAlwaysHeight')} keys={['Q', 'E']} />
+            <Row label={k('moveArrows')}      keys={['←', '↑', '↓', '→']} />
+            <Row label={k('mapTurn')}         keys={['Shift', '← ↑ ↓ →']} />
             <Row label={k('walkToggle')}  keys={['G']} />
             <Row label={k('walkLook')}    keys={['Drag']} />
             <Row label={k('walkRun')}     keys={['Shift', 'Alt']} />
