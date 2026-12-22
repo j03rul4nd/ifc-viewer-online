@@ -50,7 +50,7 @@
           "points": 925361
         }
       },
-      "cover": null,
+      "cover": "/blog/images/reality/icgc-laz-around-ifc-poster.jpg",
       "hosting": "repo"
     },
     {
@@ -70,7 +70,7 @@
       "attribution": "Video: Dimitar / Pexels",
       "center_lonlat": null,
       "files": {},
-      "cover": null,
+      "cover": "/blog/images/reality/drone-reveal-poster.jpg",
       "hosting": "pending"
     },
     {
@@ -95,7 +95,7 @@
           "bytes": 3293878
         }
       },
-      "cover": null,
+      "cover": "/blog/images/reality/splat-next-to-ifc-poster.jpg",
       "hosting": "repo"
     }
   ]
