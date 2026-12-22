@@ -282,6 +282,7 @@
     "skipped": "{{count}} fitxer omès",
     "skipped_other": "{{count}} fitxers omesos",
     "show": "Mostra",
+    "splatOpened": "Splat obert: apareix al panell Escena.",
     "sceneReplace": "Obrir «{{name}}» substitueix l’escena actual.",
     "openScene": "Obre l’escena",
     "sceneAlone": "Un fitxer d’escena s’obre sol. Afegeix els altres fitxers quan s’hagi carregat.",
@@ -295,7 +296,9 @@
     "idsWillCheckMore": "{{file}} comprovarà els models quan carreguin · {{count}} IDS més a la biblioteca",
     "idsChecked": "{{file}}: models comprovats — resultats al panell IDS",
     "documentsKept": "{{count}} document del projecte desat amb l'escena",
-    "documentsKept_other": "{{count}} documents del projecte desats amb l'escena"
+    "documentsKept_other": "{{count}} documents del projecte desats amb l'escena",
+    "photosKept": "{{count}} foto no té posició GPS: es desa amb els documents de l'escena. Obre-la a Escena › Documents.",
+    "photosKept_other": "{{count}} fotos no tenen posició GPS: es desen amb els documents de l'escena. Obre-les a Escena › Documents."
   },
   "theme": {
     "toggle": "Tema: {{mode}}",

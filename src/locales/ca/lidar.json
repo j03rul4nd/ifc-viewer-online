@@ -1,0 +1,26 @@
+{
+  "title": "LiDAR oficial d'aquesta zona",
+  "meta": "{{dataset}} · ~{{density}} pts/m² · {{licence}}",
+  "dismiss": "No per a aquest projecte",
+  "radius": "Al voltant del model",
+  "radiusValue": "{{m}} m",
+  "pnoaSteps": "Obre el centre de descàrregues del CNIG. Cerca el full {{sheet}}, confirma el captcha i descarrega; després tria el fitxer aquí.",
+  "moreTiles": "{{count}} tessel·les cobreixen aquest radi: {{ids}}",
+  "openPortal": "Obrir descàrrega del CNIG",
+  "download": "Descarregar tessel·la (~{{mb}} MB)",
+  "chooseFile": "Triar el fitxer descarregat",
+  "waiting": "Quan acabi la descàrrega, tria el fitxer o deixa'l anar aquí.",
+  "cropping": "Retallant {{m}} m al voltant del model…",
+  "loadingCloud": "Col·locant el núvol…",
+  "cancel": "Cancel·lar",
+  "dropHint": "Deixa anar el fitxer .laz en aquesta targeta",
+  "pill": {
+    "label": "LiDAR disponible",
+    "aria": "Mostra el LiDAR oficial disponible aquí"
+  },
+  "error": {
+    "notLidar": "Aquest fitxer no és .laz ni .las.",
+    "empty": "El fitxer no té punts al voltant d'aquest model. És la tessel·la correcta?",
+    "crop": "No s'ha pogut retallar el fitxer. Torna-ho a provar o carrega'l des del panell de núvols de punts."
+  }
+}

@@ -8,6 +8,7 @@
     "urlLoadFailed": "ไม่สามารถโหลดโมเดลที่เชื่อมโยงได้: {{message}}",
     "mapFailed": "ไม่สามารถเปิดโหมดแผนที่ได้: {{message}}",
     "scanLoadFailed": "ไม่สามารถโหลดข้อมูลสแกนจากลิงก์ได้: {{message}}",
+    "scanLoaded": "โหลด \"{{fileName}}\" แล้ว — {{count}} จุด",
     "loadFailedNamed": "ไม่สามารถโหลด \"{{fileName}}\" ได้ — {{reason}}",
     "serverProcessingAction": "การโหลดแบบสตรีมสำหรับโมเดลขนาดใหญ่ (เข้าถึงก่อนใคร)",
     "serverProcessingOffer": "ไฟล์นี้อาจหนักเกินไปสำหรับอุปกรณ์นี้ การโหลดแบบสตรีมจากเซิร์ฟเวอร์ของเราจะช่วยคุณได้ไหม?",

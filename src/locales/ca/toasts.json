@@ -8,6 +8,7 @@
     "urlLoadFailed": "No s'ha pogut carregar el model enllaçat: {{message}}",
     "mapFailed": "No s'ha pogut obrir el mode mapa: {{message}}",
     "scanLoadFailed": "No s'ha pogut carregar l'escaneig de l'enllaç: {{message}}",
+    "scanLoaded": "\"{{fileName}}\" a punt — {{count}} punts",
     "loadFailedNamed": "No s'ha pogut carregar \"{{fileName}}\" — {{reason}}",
     "serverProcessingAction": "Càrrega per streaming per a models pesats (accés anticipat)",
     "serverProcessingOffer": "Aquest fitxer pot ser massa pesat per a aquest dispositiu. T'ajudaria carregar-lo per streaming des dels nostres servidors?",

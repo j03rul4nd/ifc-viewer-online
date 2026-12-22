@@ -44,6 +44,7 @@ import {
 } from './loading/viewer-abort'
 import type { RenderStats } from './loading/controller'
 import { ifcClassNameFromUpper } from './ifc-type-names'
+import { glide, glideToBoxOblique } from './camera-glide'
 
 const log = createLogger('Viewer')
 
@@ -1009,7 +1010,7 @@ export interface ViewerAPI {
   /** What drawings need of the scene: where to lay a sheet in 3D and how to redraw. */
   drawingHost(): { scene: THREE.Scene; requestRender(): void }
   /** What the Gaussian-splat and 360-photo layers need: scene, WebGL renderer, live camera, canvas. */
-  splatHost(): { scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera(): THREE.Camera; canvas: HTMLCanvasElement; requestRender(): void; getView(): { position: THREE.Vector3; target: THREE.Vector3 }; setView(position: THREE.Vector3, target: THREE.Vector3): void } | null
+  splatHost(): { scene: THREE.Scene; renderer: THREE.WebGLRenderer; camera(): THREE.Camera; canvas: HTMLCanvasElement; requestRender(): void; getView(): { position: THREE.Vector3; target: THREE.Vector3 }; setView(position: THREE.Vector3, target: THREE.Vector3, smooth?: boolean): void } | null
   /** The shared scene picker (measure/section snapping); used by the As-Built point-pair tool. */
   getScenePicker(): import('./measure/picker').ScenePicker
   /** Every visible model's triangles in scene space, per IFC class; the source of plans and sections. */
@@ -5118,7 +5119,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // Fragments decides what to stream (and at what detail) from the camera.
       // Waiting for it is what makes an instant camera jump render complete
       // geometry instead of whatever the previous pose had loaded.
-      try { await fragmentsManager.core.update(true) } catch { /* render what is loaded */ }
+      // With no IFC (a reality-capture / splat-only clip) there is nothing to
+      // stream, and the update never settles after the last model is removed.
+      if (fragmentsManager.core.models.list.size > 0) {
+        try { await fragmentsManager.core.update(true) } catch { /* render what is loaded */ }
+      }
       const ex = shotExplode
       if (ex && ex.offsets.some((o) => o !== 0)) renderExploded(ex, cam)
       else wr.render(world.scene.three, cam)
@@ -5253,7 +5258,14 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const r = world.renderer
       return { scene: world.scene.three, renderer: r.three, camera: () => world.camera.three, canvas: r.three.domElement, requestRender: () => { r.needsUpdate = true },
         getView: () => ({ position: world.camera.controls.getPosition(new THREE.Vector3()), target: world.camera.controls.getTarget(new THREE.Vector3()) }),
-        setView: (p, t) => { void world.camera.controls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false); r.needsUpdate = true },
+        setView: (p, t, smooth) => {
+          const c = world.camera.controls
+          // smooth = an arrival (a capture or splat just landed): the same soft
+          // glide as a scan, instant under reduced motion. Default stays a cut.
+          if (smooth) glide(c, (tr) => c.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, tr))
+          else void c.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false)
+          r.needsUpdate = true
+        },
       }
     },
 
@@ -5827,7 +5839,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
                 scene.expandByPoint(centre.clone().add(half))
               }
               tuneSceneToBounds(scene)
-              void world.camera.controls.fitToBox(box, true)
+              glideToBoxOblique(world.camera.controls, box.getBoundingSphere(new THREE.Sphere()))
             } catch (e) {
               console.debug('[Viewer] point cloud fit failed:', e instanceof Error ? e.message : e)
             }

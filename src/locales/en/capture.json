@@ -1111,5 +1111,43 @@
   "emailDone": "GIF for email downloaded. Upload it to your email tool (Mailchimp, HubSpot, Outlook…) and link the image to the 3D model.",
   "emailDoneNoLink": "GIF for email downloaded. Upload it to your email tool (Mailchimp, HubSpot, Outlook…). Open the model from a public link to also get a link to it.",
   "emailCopyLink": "Copy link to the 3D model",
-  "emailLinkCopied": "Link copied — paste it as the image link"
+  "emailLinkCopied": "Link copied — paste it as the image link",
+  "cinematic": {
+    "open": "Cinematic",
+    "title": "Cinematic presentation",
+    "description": "Camera moves, transitions and a title card on black — recorded as a 9:16 or 16:9 video.",
+    "template": "Template",
+    "templates": {
+      "droneReveal": "Drone reveal",
+      "flyThrough": "Fly-through",
+      "beforeAfter": "Before / after",
+      "bimOverlay": "BIM overlay",
+      "keyframes": "Your keyframes"
+    },
+    "hints": {
+      "droneReveal": "Orbit in, densify, open the frame, pull back to a floating island.",
+      "flyThrough": "A smooth pass along a path through the scene.",
+      "beforeAfter": "Two versions cross-fade during a slow orbit.",
+      "bimOverlay": "The reality capture first, then the IFC fades in on top.",
+      "keyframes": "Save views with the button below; the clip flies smoothly between them."
+    },
+    "aspect": "Format",
+    "vertical": "9:16 vertical",
+    "horizontal": "16:9 horizontal",
+    "duration": "Length",
+    "seconds": "{{n}} s",
+    "titleCard": "Title card",
+    "titlePlaceholder": "RESULT",
+    "preview": "Preview",
+    "record": "Record",
+    "cancel": "Cancel",
+    "rendering": "Rendering… {{pct}}%",
+    "done": "{{format}} video downloaded",
+    "failed": "Could not render: {{message}}",
+    "noModel": "Load a model first",
+    "output": "Output {{width}}×{{height}} · {{fps}} fps",
+    "saveView": "Save current view",
+    "clearViews": "Clear",
+    "views": "{{n}} views saved"
+  }
 }

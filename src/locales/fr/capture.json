@@ -1111,5 +1111,43 @@
   "emailDone": "GIF pour e-mail téléchargé. Importez-le dans votre outil d’e-mail (Mailchimp, HubSpot, Outlook…) et liez l’image au modèle 3D.",
   "emailDoneNoLink": "GIF pour e-mail téléchargé. Importez-le dans votre outil d’e-mail (Mailchimp, HubSpot, Outlook…). Ouvrez le modèle depuis un lien public pour obtenir aussi un lien vers lui.",
   "emailCopyLink": "Copier le lien vers le modèle 3D",
-  "emailLinkCopied": "Lien copié : collez-le comme lien de l’image"
+  "emailLinkCopied": "Lien copié : collez-le comme lien de l’image",
+  "cinematic": {
+    "open": "Cinématique",
+    "title": "Présentation cinématique",
+    "description": "Mouvements de caméra, transitions et titre sur fond noir, enregistrés en vidéo 9:16 ou 16:9.",
+    "template": "Modèle",
+    "templates": {
+      "droneReveal": "Révélation drone",
+      "flyThrough": "Survol",
+      "beforeAfter": "Avant / après",
+      "bimOverlay": "Superposition BIM",
+      "keyframes": "Vos images clés"
+    },
+    "hints": {
+      "droneReveal": "Orbite, densification, ouverture du cadre, recul jusqu’à une île flottante.",
+      "flyThrough": "Un passage fluide le long d’un trajet dans la scène.",
+      "beforeAfter": "Deux versions en fondu pendant une orbite lente.",
+      "bimOverlay": "D’abord la capture réelle, puis l’IFC apparaît par-dessus.",
+      "keyframes": "Enregistrez des vues ; le clip vole en douceur de l’une à l’autre."
+    },
+    "aspect": "Format",
+    "vertical": "9:16 vertical",
+    "horizontal": "16:9 horizontal",
+    "duration": "Durée",
+    "seconds": "{{n}} s",
+    "titleCard": "Carton titre",
+    "titlePlaceholder": "RÉSULTAT",
+    "preview": "Aperçu",
+    "record": "Enregistrer",
+    "cancel": "Annuler",
+    "rendering": "Rendu… {{pct}} %",
+    "done": "Vidéo {{format}} téléchargée",
+    "failed": "Rendu impossible : {{message}}",
+    "noModel": "Chargez d’abord un modèle",
+    "output": "Sortie {{width}}×{{height}} · {{fps}} i/s",
+    "saveView": "Enregistrer la vue",
+    "clearViews": "Effacer",
+    "views": "{{n}} vues enregistrées"
+  }
 }

@@ -1111,5 +1111,43 @@
   "emailDone": "GIF für E-Mail heruntergeladen. Laden Sie es in Ihr E-Mail-Tool (Mailchimp, HubSpot, Outlook…) hoch und verlinken Sie das Bild mit dem 3D-Modell.",
   "emailDoneNoLink": "GIF für E-Mail heruntergeladen. Laden Sie es in Ihr E-Mail-Tool (Mailchimp, HubSpot, Outlook…) hoch. Öffnen Sie das Modell über einen öffentlichen Link, um auch einen Link darauf zu erhalten.",
   "emailCopyLink": "Link zum 3D-Modell kopieren",
-  "emailLinkCopied": "Link kopiert – als Bildlink einfügen"
+  "emailLinkCopied": "Link kopiert – als Bildlink einfügen",
+  "cinematic": {
+    "open": "Kino",
+    "title": "Kinoreife Präsentation",
+    "description": "Kamerafahrten, Übergänge und eine Titelkarte auf Schwarz – als 9:16- oder 16:9-Video aufgenommen.",
+    "template": "Vorlage",
+    "templates": {
+      "droneReveal": "Drohnen-Reveal",
+      "flyThrough": "Durchflug",
+      "beforeAfter": "Vorher / nachher",
+      "bimOverlay": "BIM-Überlagerung",
+      "keyframes": "Eigene Keyframes"
+    },
+    "hints": {
+      "droneReveal": "Umkreisen, verdichten, Bild öffnen, zur schwebenden Insel zurückziehen.",
+      "flyThrough": "Ein ruhiger Flug entlang eines Pfads durch die Szene.",
+      "beforeAfter": "Zwei Stände blenden bei langsamer Umkreisung ineinander.",
+      "bimOverlay": "Erst die Realitätserfassung, dann wird das IFC darüber eingeblendet.",
+      "keyframes": "Ansichten speichern; der Clip fliegt weich zwischen ihnen."
+    },
+    "aspect": "Format",
+    "vertical": "9:16 hoch",
+    "horizontal": "16:9 quer",
+    "duration": "Länge",
+    "seconds": "{{n}} s",
+    "titleCard": "Titelkarte",
+    "titlePlaceholder": "ERGEBNIS",
+    "preview": "Vorschau",
+    "record": "Aufnehmen",
+    "cancel": "Abbrechen",
+    "rendering": "Wird gerendert… {{pct}} %",
+    "done": "{{format}}-Video heruntergeladen",
+    "failed": "Rendern fehlgeschlagen: {{message}}",
+    "noModel": "Zuerst ein Modell laden",
+    "output": "Ausgabe {{width}}×{{height}} · {{fps}} fps",
+    "saveView": "Aktuelle Ansicht speichern",
+    "clearViews": "Leeren",
+    "views": "{{n}} Ansichten gespeichert"
+  }
 }

@@ -1,0 +1,160 @@
+// The three reality-capture posts in Deutsch. Structure comes from
+// buildRealityPosts() in blog-reality-capture-en.ts.
+
+import type { BlogPost } from '../blog-posts'
+import { buildRealityPosts, type RealityText } from '../blog-reality-capture-en'
+
+export const REALITY_TEXT: RealityText = {
+  lang: 'de',
+  catTools: 'Werkzeuge',
+  earlyTitle: 'Early Access',
+  pending: '(Clip wird aufgenommen: bis dahin steht hier ein Platzhalterbild.)',
+  pexelsCredit: 'Video: Dimitar auf Pexels (Pexels-Lizenz). Render: IFC Viewer Online',
+  drone: {
+    title: 'Vom Drohnenvideo zum 3D-Modell neben Ihrem IFC: Kameras, Punktwolke und Splat im Browser',
+    seoTitle: 'Drohnenvideo zu 3D neben Ihrem IFC-Modell',
+    seoDescription: 'Drohnen-Orbit zu COLMAP-Kameras, Punktwolke und Gaussian Splat, geöffnet neben Ihrem IFC im Browser. Mit echten Testwerten.',
+    excerpt: 'Eine Minute Drohnenflug im Orbit reicht, um einen Standort in 3D zu rekonstruieren. Hier ist der ganze Weg von den Videobildern zu COLMAP-Kameras, Punktwolke und Splat, und wie Sie das Ergebnis schon heute neben Ihrem IFC-Modell im Browser öffnen.',
+    heroAlt: 'Kamerapositionen eines Drohnen-Orbits als weißer Ring über der dünnen Punktwolke einer Siloanlage',
+    keywords: ['Drohnenvideo zu 3D', 'Photogrammetrie neben BIM', 'COLMAP im Browser', 'Drohnen-Punktwolke IFC', 'Gaussian Splat IFC', 'Reality Capture BIM', 'Drohnen-Orbit 3D-Modell'],
+    faqs: [
+      { q: 'Kann ich ein Video hochladen und ein 3D-Modell zurückbekommen?', a: 'Noch nicht. Die Verarbeitung von Fotos oder Videos zu 3D auf unserem Server ist eine kostenpflichtige Funktion im Early Access, mit Warteliste. Heute führen Sie COLMAP (und für einen Splat einen Splat-Trainer) auf Ihrem Rechner aus und öffnen die Ergebnisse im Viewer.' },
+      { q: 'Welche COLMAP-Dateien liest der Viewer?', a: 'Ein dünnes Modell: cameras, images und points3D, als Text (.txt) oder binär (.bin), meist der Ordner sparse/0. Posendateien im TUM- und KITTI-Format werden ebenfalls gelesen.' },
+      { q: 'Brauche ich eine GPU?', a: 'Nicht für COLMAP bei einem kurzen Orbit. In unserem Test lief die komplette Rekonstruktion jedes Videos in 14 bis 24 Minuten auf der CPU eines Laptops. Für das Training eines Splats braucht man eine GPU.' },
+      { q: 'Wird beim Öffnen etwas hochgeladen?', a: 'Nein. COLMAP-Modelle, Splats und Punktwolken werden in Ihrem Browser gelesen; nichts geht an unsere Server.' },
+    ],
+    early: 'COLMAP-Modelle, Splats und Punktwolken neben Ihrem IFC zu öffnen funktioniert heute im Viewer, kostenlos und in Ihrem Browser. Fotos oder Videos auf unserem Server in 3D umzuwandeln ist eine kostenpflichtige Funktion im Early Access: noch nicht offen, mit Warteliste.',
+    intro: [
+      'Ein Drohnen-Orbit um ein Gebäude ist die günstigste 3D-Vermessung, die es gibt. Eine Minute Video, ein paar hundert Einzelbilder, und der Standort kommt als Kameras, Punkte und mit etwas mehr Aufwand als fotorealistischer Splat zurück.',
+      'Was meist schiefgeht, ist der letzte Schritt: Das Ergebnis bleibt in einem anderen Werkzeug und liegt nie neben dem Planungsmodell. Dieser Artikel folgt einem echten Orbit vom Video bis in den Browser, mit den Zahlen unseres eigenen Tests, und zeigt, was Sie heute neben Ihrem IFC öffnen können.',
+    ],
+    takeaways: [
+      'Extrahieren Sie 2 bis 6 Bilder pro Sekunde; rund 200 scharfe Bilder reichen für einen Orbit.',
+      'COLMAP macht aus den Bildern ein dünnes Modell: wo jedes Foto aufgenommen wurde, und eine Punktwolke.',
+      'Ziehen Sie den Ordner sparse/0 in den Viewer: Die Kameras erscheinen als Sichtpyramiden, die Punkte neben Ihrem IFC.',
+      'Der Splat ist der fotorealistische Schritt nach COLMAP; der Viewer öffnet .ply, .spz, .splat, .ksplat und .sog.',
+      'Die Verarbeitung auf unserem Server ist noch nicht offen; sie ist eine kostenpflichtige Funktion im Early Access.',
+    ],
+    sections: [
+      { h: 'Was Sie brauchen', p: ['Ein Video mit viel Überlappung: Ein langsamer, ruhiger Orbit in konstanter Höhe funktioniert am besten. Schärfe zählt mehr als Auflösung.'], li: ['Ein Drohnen- oder Handyvideo von 30 bis 90 Sekunden rund um das Objekt.', 'COLMAP (kostenlos und quelloffen) auf Ihrem Rechner.', 'Optional einen Splat-Trainer und eine GPU für den fotorealistischen Schritt.', 'Ihr IFC-Modell, idealerweise georeferenziert.'] },
+      { h: 'Vom Video zu Einzelbildern', p: ['Extrahieren Sie Bilder in festem Takt, sodass sich zwei aufeinanderfolgende Bilder zu mehr als der Hälfte überlappen. Bei unseren drei Testvideos waren das 6, 3 und 2,5 Bilder pro Sekunde: jeweils etwa 190 bis 200 Bilder, auf 1.600 Pixel Breite skaliert.'] },
+      { h: 'COLMAP: Kameras und eine dünne Punktwolke', p: ['COLMAP findet dieselben Merkmale in vielen Fotos, berechnet, wo jedes Foto aufgenommen wurde, und trianguliert die Merkmale zu Punkten. Das Ergebnis ist das dünne Modell: cameras.bin, images.bin und points3D.bin in sparse/0.', 'Wir haben es mit drei Drohnen-Orbits von Pexels getestet: ein Krankenhaus, eine Siloanlage und eine Ruine. Alle Bilder wurden registriert, der mittlere Rückprojektionsfehler lag bei etwa einem halben Pixel. Alles auf der CPU eines Laptops.'] },
+      { h: 'Das Ergebnis neben Ihrem IFC öffnen', p: ['Öffnen Sie Ihr IFC im Viewer und ziehen Sie den ganzen Ordner sparse/0 auf die Seite. Jedes Foto wird zu einer kleinen Sichtpyramide, der Flugweg der Drohne zu einer Linie, und die Punkte erscheinen in derselben Szene.'], li: ['COLMAP-Modelle als Text und binär funktionieren beide.', 'Ziehen Sie auch die Bilder mit hinein, wenn die Fotos auf den Pyramiden erscheinen sollen.', 'Blenden Sie die Aufnahme im Szenenbaum ein, aus oder entfernen Sie sie.', 'Ein COLMAP-Modell hat eigenen Maßstab und Ursprung: Bis es platziert ist, liegt es neben dem Modell, nicht darauf.'] },
+      { h: 'Von Punkten zum Splat', p: ['Eine dünne Wolke zeigt die Form; ein Gaussian Splat zeigt, wie der Ort aussieht. Ein Splat-Trainer startet vom selben COLMAP-Modell und den Bildern und rechnet auf einer GPU Minuten bis Stunden.', 'Das Ergebnis ist eine .ply-Datei, die oft in ein kleineres .spz oder .sog umgewandelt wird. Eine georef.json daneben (EPSG-Code, Ursprung und eine 4×4-Matrix) platziert den Splat mit Ihrem IFC auf der Karte.'] },
+      { h: 'Ein Präsentationsclip', p: ['Das Kino-Panel hat eine Drohnen-Enthüllung: Sie beginnt bei einer Kamera, zieht auf den Kameraring auf, geht zu den Punkten oder zum Splat über und endet am Gebäude, wobei das IFC zuletzt erscheint. Nehmen Sie sie als Video für einen Kunden oder eine Baubesprechung auf.'] },
+      { h: 'Was kostenlos ist und was kommt', p: ['Alles oben, was in Ihrem Browser läuft, ist kostenlos.'], li: ['Heute kostenlos: COLMAP-Modelle, Posendateien, Splats und Punktwolken neben Ihrem IFC öffnen und den Clip aufnehmen.', 'Kommt, kostenpflichtig: Fotos oder ein Video hochladen und Kameras, Punkte und einen georeferenzierten Splat von unserem Server zurückbekommen.', 'Im Browser nicht geplant: einen Splat auf dem Handy trainieren.'] },
+    ],
+    testTable: {
+      headers: ['Video (Pexels)', 'Länge', 'Registrierte Bilder', 'Punkte', 'Rückprojektionsfehler', 'Zeit auf Laptop-CPU'],
+      rows: [
+        ['Krankenhaus', '32 s', '193 / 193', '29.710', '0,51 px', 'ca. 24 min'],
+        ['Silos', '63 s', '192 / 192', '75.326', '0,49 px', 'ca. 19 min'],
+        ['Ruine', '79 s', '199 / 199', '71.493', '0,57 px', 'ca. 14 min'],
+      ],
+      caption: 'Unser COLMAP-4.2-Lauf auf drei Drohnen-Orbits, Dezember 2026: Merkmalsextraktion, sequenzielles Matching und globales Mapping, alles auf der CPU.',
+    },
+    shotFrames: { alt: 'Kontaktabzug mit Einzelbildern eines Drohnen-Orbits um eine Siloanlage', caption: 'Bilder aus dem Silo-Orbit: ein ruhiger Flug mit starker Überlappung zwischen Nachbarbildern.' },
+    shotSparse: { alt: 'Ring aus Kamerapositionen über der dünnen Punktwolke der Silos', caption: 'Die Silo-Aufnahme im Viewer: 192 Kamerapositionen als Ring, darunter die dünnen Punkte.' },
+    clipDrop: { title: 'Ein COLMAP-Modell neben einem IFC ablegen', caption: 'Der Ordner sparse/0 auf der Seite abgelegt: Pyramiden, Flugweg und Punkte erscheinen in der Szene.' },
+    clipReveal: { title: 'Drohnen-Enthüllung', caption: 'Die Kino-Drohnen-Enthüllung auf der Silo-Aufnahme.' },
+    toFormats: ['Welche Splat-Datei Sie verwenden und wie sich jede öffnen lässt, steht in ', 'Gaussian-Splat-Formate und wie man sie öffnet', '.'],
+    tryIt: ['Öffnen Sie Ihr IFC und ziehen Sie einen COLMAP-Ordner in den ', 'kostenlosen Viewer', ': nichts wird hochgeladen.'],
+    cta: ['Fotos hinein, georeferenziertes 3D-Modell heraus, ohne COLMAP selbst laufen zu lassen? Sehen Sie sich die ', 'Tarife', ' an und tragen Sie sich in die Warteliste für die Verarbeitung ein.'],
+  },
+  formats: {
+    title: 'Gaussian Splats und IFC im Browser: .ply, .spz, .sog, .splat und .ksplat erklärt',
+    seoTitle: 'Gaussian-Splat-Formate: .ply, .spz, .sog, .ksplat',
+    seoDescription: 'Was jedes Gaussian-Splat-Format speichert, wie groß es wird und wie Sie es neben einem IFC-Modell im Browser öffnen, kostenlos und ohne Upload.',
+    excerpt: 'Gaussian Splats kommen heute in fünf Dateiformaten. Dieser Leitfaden erklärt, was jedes speichert, welches Sie an einen Kunden schicken und wie Sie jedes davon neben Ihrem IFC-Modell im Browser öffnen.',
+    heroAlt: 'Kamerapositionen und dünne Punkte einer Drohnenaufnahme, der Ausgangspunkt eines Gaussian Splats',
+    keywords: ['Gaussian-Splat-Formate', 'spz-Datei öffnen', 'sog Splat-Format', 'ksplat-Datei', 'Gaussian Splat ply', 'Splat-Viewer online', 'Gaussian Splat IFC'],
+    faqs: [
+      { q: 'Woran erkennt der Viewer, dass eine .ply ein Splat ist?', a: 'Er liest den Header. Eine .ply mit den Splat-Eigenschaften (Farbe, Skalierung, Rotation, Deckkraft) öffnet sich als Splat; jede andere .ply als Punktwolke.' },
+      { q: 'Welches Format schicke ich einem Kunden?', a: 'Ein .spz oder .sog: Sie sind um ein Vielfaches kleiner als die ursprüngliche .ply und behalten genug Qualität für die Prüfung.' },
+      { q: 'Warum lehnt mein Handy einen Splat ab?', a: 'Auf Handys und Tablets mit wenig Speicher lehnt der Viewer Splats über einer Million ab, weil der Browser den Tab sonst ohne Warnung schließen würde.' },
+      { q: 'Ist das kostenlos?', a: 'Ja. Splats neben einem IFC zu öffnen läuft in Ihrem Browser, und nichts wird hochgeladen.' },
+    ],
+    intro: [
+      'Ein Gaussian Splat ist eine 3D-Aufnahme aus Millionen kleiner, farbiger, halbtransparenter Flecken. Aus jedem Winkel sieht er aus wie ein Foto, und deshalb ist er der überzeugendste Weg, den realen Standort neben einem Planungsmodell zu zeigen.',
+      'Der Haken: Splats kommen in fünf verschiedenen Dateiformaten. Dieser Leitfaden listet sie auf, erklärt, wofür jedes da ist, und zeigt, wie Sie jedes davon neben einem IFC im Browser öffnen.',
+    ],
+    takeaways: [
+      'Die ursprüngliche .ply ist die Referenz und die größte Datei.',
+      '.spz und .sog sind die kompakten Formate zum Teilen.',
+      '.splat und .ksplat stammen aus frühen Web-Viewern und sind noch im Umlauf.',
+      'Ziehen Sie jedes der fünf in den Viewer; eine georef.json platziert den Splat mit Ihrem IFC auf der Karte.',
+    ],
+    sections: [
+      { h: 'Was eine Splat-Datei speichert', p: ['Jeder Splat hat eine Position, eine Größe entlang dreier Achsen, eine Rotation, eine Deckkraft und eine Farbe, die sich mit dem Blickwinkel ändern kann. Die Formate unterscheiden sich darin, wie genau sie diese Werte speichern und wie sie sie komprimieren.'] },
+      { h: 'Die fünf Formate im Vergleich', p: ['Die Größen hängen von der Zahl der Splats und vom erhaltenen Farbdetail ab.'] },
+      { h: 'Eine .ply kann Splat oder Punktwolke sein', p: ['Die Endung .ply teilen sich gewöhnliche Punktwolken und Netze. Der Viewer liest die ersten Bytes des Headers: Mit den Splat-Eigenschaften öffnet er einen Splat, sonst eine Punktwolke. Komprimierte .ply-Dateien aus SuperSplat und PlayCanvas werden ebenfalls erkannt.'] },
+      { h: 'Einen Splat neben Ihrem IFC platzieren', p: ['Ein aus Fotos trainierter Splat hat eigenen Ursprung und Maßstab. Damit er an der richtigen Stelle landet, legen Sie eine georef.json dazu, benannt georef.json oder <name>.georef.json. Sie enthält den EPSG-Code, den Ursprung in diesem System und eine 4×4-Matrix vom Splat zur Karte.', 'Mit einem georeferenzierten IFC in der Szene landen beide an derselben Stelle. Ohne georef.json öffnet sich der Splat im Ursprung der Szene, und Sie können ihn von Hand verschieben, skalieren und ausblenden.'] },
+      { h: 'Handys und große Splats', p: ['Ein Splat mit mehreren Millionen Flecken ist schwer für ein Handy. Auf Geräten mit wenig Speicher lehnt der Viewer Splats über einer Million ab und sagt warum, statt den Browser den Tab schließen zu lassen.'], li: ['Schneiden Sie den Splat vor dem Teilen auf den benötigten Bereich zu.', 'Für Mobilgeräte lieber .spz oder .sog.', 'Auf einem Laptop sind größere Dateien kein Problem.'] },
+      { h: 'Splats, Punktwolken und IFC in einer Szene', p: ['Ein Splat zeigt, wie der Ort aussieht; an einer Punktwolke messen Sie; das IFC ist, was gebaut wird. Der Viewer öffnet alle drei zusammen, mit Sichtbarkeit pro Ebene und einem Deckkraftregler am Splat, sodass Sie ihn ausblenden und das Modell darin sehen.'] },
+    ],
+    formatTable: {
+      headers: ['Format', 'Herkunft', 'Was es behält', 'Typische Verwendung'],
+      rows: [
+        ['.ply', '3DGS-Paper (Inria, 2023)', 'Alles, in voller Genauigkeit', 'Trainingsausgabe, Archiv'],
+        ['.spz', 'Niantic, quelloffen', 'Alles, komprimiert', 'Teilen, Mobilgeräte'],
+        ['.sog', 'PlayCanvas', 'Alles, als komprimierte Bilder gespeichert', 'Auslieferung im Web'],
+        ['.splat', 'Frühe Web-Viewer', 'Position, Größe, Rotation, Grundfarbe; keine blickwinkelabhängige Farbe', 'Ältere Demos'],
+        ['.ksplat', 'GaussianSplats3D', 'Komprimiert, mit wählbarer Genauigkeit', 'Three.js-Projekte'],
+      ],
+      caption: 'Die fünf Splat-Formate, die der Viewer per Drag and Drop öffnet.',
+    },
+    shotPoints: { alt: 'Dünne Punkte und Kameraring einer Drohnenaufnahme einer Siloanlage', caption: 'Jeder Splat beginnt mit Kameras und Punkten wie diesen, aus einem Drohnen-Orbit von Pexels.' },
+    clipSplat: { title: 'Ein Splat neben einem IFC', caption: 'Ein Splat aus einem Pexels-Drohnenflug, neben einem Beispiel-IFC geöffnet; das Modell blendet darüber ein. Für das Bild nebeneinander gestellt, nicht ausgerichtet.' },
+    toDrone: ['Wie Sie aus einem Drohnenvideo einen eigenen Splat erzeugen, steht in ', 'Vom Drohnenvideo zum 3D-Modell neben Ihrem IFC', '.'],
+    tryIt: ['Ziehen Sie einen Splat und Ihr IFC in den ', 'kostenlosen Viewer', '. Nichts wird hochgeladen.'],
+  },
+  lidar: {
+    title: 'Offenes nationales LiDAR rund um Ihr Gebäude: ICGC, PNOA, IGN LiDAR HD, AHN und USGS 3DEP',
+    seoTitle: 'Kostenloses nationales LiDAR rund um Ihr IFC-Gebäude',
+    seoDescription: 'Kostenloses LiDAR aus Katalonien, Spanien, Frankreich, den Niederlanden und den USA: Bezugsquellen, Quellenangabe und das .laz neben Ihrem IFC.',
+    excerpt: 'Mehrere Länder haben ihr ganzes Gebiet per Laser gescannt und veröffentlichen die Daten kostenlos. Hier steht, wo Sie die Kachel unter Ihrem Gebäude finden, welche Quellenangabe jede Lizenz verlangt und wie Sie das .laz neben Ihrem IFC-Modell ablegen.',
+    heroAlt: 'LiDAR-Punkte eines Häuserblocks neben einem Gebäudemodell',
+    keywords: ['LiDAR kostenlos herunterladen', 'nationale LiDAR-Punktwolke', 'ICGC LiDAR', 'PNOA LiDAR', 'LiDAR HD IGN', 'AHN Punktwolke', 'USGS 3DEP LiDAR', 'LiDAR neben IFC'],
+    faqs: [
+      { q: 'Reicht nationales LiDAR, um ein Gebäude zu prüfen?', a: 'Für Kontext, Gelände, Nachbarn und Höhen ja. Für As-built-Toleranzen von wenigen Millimetern nein: Nutzen Sie dafür einen terrestrischen oder Drohnen-Scan des Gebäudes selbst.' },
+      { q: 'Darf ich die Daten in einem kommerziellen Projekt nutzen?', a: 'Die hier gelisteten Lizenzen erlauben kommerzielle Nutzung mit Quellenangabe (bei gemeinfreien Daten auch ohne). Zeigen Sie immer die Quellenzeile, die der Anbieter verlangt.' },
+      { q: 'Warum liegt mein LiDAR weit vom Modell entfernt?', a: 'Meist ist das IFC nicht georeferenziert oder nutzt ein anderes Koordinatensystem als die Kachel. Prüfen Sie zuerst die Georeferenzierung des IFC.' },
+      { q: 'Wird das .laz hochgeladen?', a: 'Nein. Die Punktwolke wird in Ihrem Browser gelesen, wie das IFC.' },
+    ],
+    intro: [
+      'Man muss nicht immer eine Drohne fliegen, um zu wissen, was ein Gebäude umgibt. Mehrere nationale und regionale Vermessungsbehörden haben ihr gesamtes Gebiet mit Airborne-LiDAR gescannt und veröffentlichen die Punktwolken als offene Daten.',
+      'Dieser Leitfaden nennt die wichtigsten Quellen, die Quellenangabe, die jede Lizenz verlangt, und die Schritte, um die Kachel unter Ihrem Gebäude im Browser neben Ihr IFC zu legen.',
+    ],
+    takeaways: [
+      'Katalonien (ICGC), Spanien (PNOA), Frankreich (LiDAR HD), die Niederlande (AHN) und die USA (3DEP) veröffentlichen offenes LiDAR.',
+      'Jede Lizenz verlangt eine Quellenzeile; ICGC: „© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0“.',
+      'Laden Sie die 1-km-Kachel Ihres Grundstücks als .laz und legen Sie sie neben Ihr IFC.',
+      'Ein im selben Koordinatensystem georeferenziertes IFC landet ohne manuelles Ausrichten auf den Punkten.',
+    ],
+    sections: [
+      { h: 'Warum offenes LiDAR neben einem IFC', p: ['Airborne-LiDAR liefert Gelände, Nachbargebäude und Bäume rund um das Grundstück, gemessen, nicht modelliert. Neben einem Planungsmodell beantwortet es frühe Fragen: Passt die Geländehöhe, wie hoch sind die Nachbarn, was steht im Weg.'] },
+      { h: 'Wo Sie es herunterladen', p: ['Dichte und Abdeckung unterscheiden sich nach Land und Jahr. Prüfen Sie vor dem Download auf der Seite des Anbieters die neueste Befliegung.'] },
+      { h: 'Lizenzen und Quellenangabe', p: ['Alle Quellen in der Tabelle erlauben die Weiterverwendung, auch kommerziell. Im Gegenzug verlangen sie eine Quellenzeile überall dort, wo die Daten gezeigt werden: in einem Bericht, einem Screenshot oder einem Video.', 'Für das spanische PNOA ist die IGN-Lizenz mit CC BY 4.0 kompatibel und verlangt die Nennung von Herkunft und Inhaber, dem Instituto Geográfico Nacional. Übernehmen Sie den genauen Wortlaut von der Seite des Anbieters, da er sich ändern kann.'] },
+      { h: 'Schritt für Schritt', p: ['Die Schritte sind bei jedem Anbieter gleich.'], li: ['Ermitteln Sie die Koordinaten Ihres Grundstücks und öffnen Sie den Kachelindex oder die Downloadseite des Anbieters.', 'Laden Sie die 1-km-Kachel herunter, die das Gebäude abdeckt, als .laz oder .copc.laz.', 'Öffnen Sie Ihr IFC im Viewer.', 'Ziehen Sie das .laz auf die Seite; es wird in Ihrem Browser gelesen.', 'Blenden Sie Boden- oder Vegetationsklassen aus, die Sie nicht brauchen.'] },
+      { h: 'Damit es passt', p: ['Eine Kachel kommt im nationalen Koordinatensystem ihres Landes, etwa ETRS89 / UTM 31N (EPSG:25831) in Katalonien. Ist Ihr IFC im selben System georeferenziert, landen beide an derselben Stelle. Wenn nicht, korrigieren Sie zuerst die Georeferenzierung in der Autorensoftware.'] },
+      { h: 'Grenzen', p: ['Eine 1-km-Kachel kann über 20 Millionen Punkte und 300 MB umfassen: auf einem Laptop kein Problem, auf einem Handy schwer. Nationales LiDAR wird alle paar Jahre beflogen; es zeigt den Ort also, wie er war, nicht wie er heute ist, und seine Genauigkeit liegt im Zentimeter-, nicht im Millimeterbereich.'] },
+    ],
+    providerTable: {
+      headers: ['Anbieter', 'Gebiet', 'Dichte', 'Format', 'Lizenz und Quellenangabe'],
+      rows: [
+        ['ICGC, LiDAR Territorial', 'Katalonien', '≥ 8 Pkt/m²', 'LAZ, 1-km-Kacheln, RGB', 'CC BY 4.0, „© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0“'],
+        ['IGN / CNIG, LiDAR PNOA', 'Spanien', '0,5 bis 5+ Pkt/m² je Befliegung', 'LAZ, 1-km-Kacheln', 'Kompatibel mit CC BY 4.0, Instituto Geográfico Nacional nennen'],
+        ['IGN, LiDAR HD', 'Frankreich', '≥ 10 Pkt/m²', 'COPC LAZ, 1-km-Kacheln', 'Licence Ouverte Etalab 2.0, „© IGN – LiDAR HD“'],
+        ['AHN', 'Niederlande', 'Etwa 10 bis 20 Pkt/m² (AHN4)', 'LAZ / COPC', 'Offene Daten; Lizenz auf ahn.nl prüfen'],
+        ['USGS 3DEP', 'Vereinigte Staaten', '2 bis 8+ Pkt/m²', 'LAZ, EPT', 'Gemeinfrei, Quellenangabe „USGS 3DEP“'],
+      ],
+      caption: 'Wichtige offene LiDAR-Quellen, Dezember 2026. Prüfen Sie Dichte und Lizenz vor der Nutzung auf der Seite des jeweiligen Anbieters.',
+    },
+    icgcCredit: 'Daten aus Katalonien: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Behalten Sie diese Zeile auf jedem Screenshot, Video oder Bericht, der die Punkte zeigt.',
+    clipIcgc: { title: 'Eine ICGC-LiDAR-Kachel neben einem IFC', caption: 'Ein 360-m-Ausschnitt einer ICGC-LiDAR-Kachel an der Glòries in Barcelona, geöffnet mit einem Beispiel-IFC; das Modell ist hier nicht georeferenziert, die Kachel wird für das Bild um es herum gelegt. Daten © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0.' },
+    toClasses: ['Wie Sie Boden, Vegetation oder Gebäude ausblenden, steht bei den ', 'LAS-Klassifizierungscodes', '.'],
+    tryIt: ['Öffnen Sie Ihr IFC und ziehen Sie die Kachel in den ', 'kostenlosen Viewer', '. Nichts wird hochgeladen.'],
+  },
+}
+
+export const REALITY_POSTS_DE: BlogPost[] = buildRealityPosts(REALITY_TEXT)

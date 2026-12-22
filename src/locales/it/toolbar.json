@@ -282,6 +282,7 @@
     "skipped": "{{count}} file ignorato",
     "skipped_other": "{{count}} file ignorati",
     "show": "Mostra",
+    "splatOpened": "Splat aperto: è elencato nel pannello Scena.",
     "sceneReplace": "Aprire «{{name}}» sostituisce la scena attuale.",
     "openScene": "Apri scena",
     "sceneAlone": "Un file di scena si apre da solo. Aggiungi gli altri file quando è stato caricato.",
@@ -295,7 +296,9 @@
     "idsWillCheckMore": "{{file}} verificherà i modelli appena caricati · altri {{count}} IDS nella libreria",
     "idsChecked": "{{file}}: modelli verificati — risultati nel pannello IDS",
     "documentsKept": "{{count}} documento di progetto conservato con la scena",
-    "documentsKept_other": "{{count}} documenti di progetto conservati con la scena"
+    "documentsKept_other": "{{count}} documenti di progetto conservati con la scena",
+    "photosKept": "{{count}} foto senza posizione GPS: è conservata con i documenti della scena. Aprila in Scena › Documenti.",
+    "photosKept_other": "{{count}} foto senza posizione GPS: sono conservate con i documenti della scena. Aprile in Scena › Documenti."
   },
   "theme": {
     "toggle": "Tema: {{mode}}",

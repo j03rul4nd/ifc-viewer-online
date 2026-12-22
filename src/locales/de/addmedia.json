@@ -1,0 +1,79 @@
+{
+  "add": "Hinzufügen",
+  "addTitle": "Zur Szene hinzufügen",
+  "addHint": "Kein Modell nötig. Wähle, was du hast, und es öffnet sich in 3D.",
+  "close": "Schließen",
+  "back": "Zurück",
+  "kinds": {
+    "photo": "Foto",
+    "video": "Video",
+    "drone": "Drohnenvideo",
+    "pointcloud": "Punktwolke",
+    "splat": "Splat",
+    "colmap": "Fotoaufnahme (COLMAP)",
+    "ifc": "IFC-Modell"
+  },
+  "hints": {
+    "photo": "Aus Fotos, Dateien oder der Kamera. iPhone-HEIC funktioniert.",
+    "video": "MP4 oder iPhone-MOV. Läuft auf einem Bildschirm in der Szene.",
+    "drone": "Füge auch die .SRT-Datei der Drohne hinzu, dann setzen wir den Flug auf die Karte.",
+    "pointcloud": "Laserscans: LAS, LAZ, COPC, PLY; Infos zu E57.",
+    "splat": "Fotorealistische 3D-Aufnahmen: SOG, SPZ, SPLAT, PLY.",
+    "colmap": "cameras- und images-Dateien einer Fotorekonstruktion, mit oder ohne Fotos.",
+    "ifc": "Ein BIM-Modell. Öffnet sich über dem, was schon da ist."
+  },
+  "camera": {
+    "photo": "Foto aufnehmen",
+    "video": "Aufnehmen"
+  },
+  "problem": {
+    "title": "Einige Dateien brauchen ein anderes Format",
+    "heic-unsupported": "{{file}}: Dieser Browser zeigt keine iPhone-HEIC-Fotos. Auf dem iPhone öffnet Safari sie; sonst als JPEG exportieren (Fotos → Teilen → Optionen → Maximale Kompatibilität).",
+    "hevc-maybe": "{{file}}: iPhone-MOV-Clips sind oft HEVC, das nur Safari abspielt. Bleibt es schwarz, stelle Kamera → Formate → Maximale Kompatibilität ein oder exportiere als MP4."
+  },
+  "drone": {
+    "title": "Drohnenvideo hinzugefügt",
+    "placed": "Flug gefunden: {{points}} Positionen, {{seconds}} s. Die Karte ist auf den Startpunkt zentriert.",
+    "found": "Flug gefunden: {{points}} Positionen, {{seconds}} s.",
+    "noTrack": "Dieser Clip enthält keine Flugdaten. Füge die .SRT-Datei hinzu, die die Drohne daneben gespeichert hat, um ihn auf der Karte zu platzieren.",
+    "addSrt": ".SRT-Datei hinzufügen",
+    "to3d": "In 3D umwandeln",
+    "to3dBody": "Die Umwandlung eines Drohnenvideos in eine 3D-Aufnahme läuft auf unseren Servern. Es ist eine kostenpflichtige Funktion im frühen Zugang: Hinterlasse deine E-Mail und wir melden uns, wenn sie startet.",
+    "notify": "Benachrichtigen",
+    "emailPlaceholder": "Deine E-Mail",
+    "sent": "Danke. Wir schreiben, sobald es losgeht.",
+    "failed": "Die E-Mail konnte nicht gespeichert werden. Versuche es später erneut.",
+    "done": "Fertig"
+  },
+  "added": "Zur Szene hinzugefügt",
+  "examples": {
+    "title": "Beispiele",
+    "hint": "Echte Aufnahmen zum Erkunden. Ein Tipp zum Öffnen.",
+    "open": "Öffnen",
+    "opening": "Wird geöffnet…",
+    "failed": "Das Beispiel konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
+    "points": "{{count}} Punkte",
+    "size": "{{mb}} MB"
+  },
+  "types": {
+    "lidar": "LiDAR",
+    "photogrammetry": "Photogrammetrie",
+    "splat": "Splat",
+    "colmap": "COLMAP"
+  },
+  "typeHelp": {
+    "lidar": "Mit einem Laserscanner gemessen: genaue Geometrie.",
+    "photogrammetry": "Aus Fotos rekonstruiert.",
+    "splat": "Eine fotorealistische Aufnahme aus weichen Farbflecken.",
+    "colmap": "Kamerapositionen und dünne Punkte einer Fotorekonstruktion."
+  },
+  "card": {
+    "source": "Quelle",
+    "fit": "Alles zeigen",
+    "hide": "Ausblenden",
+    "show": "Einblenden"
+  },
+  "share": {
+    "export": "Teilen"
+  }
+}

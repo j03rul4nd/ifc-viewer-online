@@ -17,6 +17,7 @@ import { WORKSPACE_POSTS_ZH } from './workspace-zh'
 import { GIS_SEARCH_POSTS_ZH } from './gis-search-zh'
 import './scenes-zh'
 import { productFilm } from '../blog-films'
+import { REALITY_POSTS_ZH } from './reality-capture-zh'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [
   {
@@ -22031,4 +22032,5 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   ...DELIVERY_CONTROL_POSTS_ZH,
   ...WORKSPACE_POSTS_ZH,
   ...GIS_SEARCH_POSTS_ZH,
+  ...REALITY_POSTS_ZH,
 ]

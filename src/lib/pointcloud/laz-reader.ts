@@ -240,25 +240,33 @@ export class LazReader implements PointReader {
       // So each record is copied into a JS-owned block buffer first (reading
       // `lazPerf.HEAPU8` fresh every time, since that property is what emscripten
       // re-points after growth), and the block is decoded from there.
+      //
+      // The decoder writes each record straight into a WASM-side block (pointer
+      // arithmetic survives heap growth; only views do not), and the block is
+      // copied out ONCE per block. The previous per-record subarray + set made
+      // 20 M tiny typed-array views on a 20 M-point file.
       const BLOCK = 50_000
-      const blockBytes = new Uint8Array(BLOCK * this.recordLength)
-      const blockView = new DataView(blockBytes.buffer)
-      const ptr = this.pointPtr
       const len = this.recordLength
+      const blockBytes = new Uint8Array(BLOCK * len)
+      const blockView = new DataView(blockBytes.buffer)
+      const wasmBlock = lazPerf._malloc(BLOCK * len)
+      if (!wasmBlock) throw new Error('lazDecode')
 
-      while (read < limit) {
-        if (opts.shouldStop()) break
-        const count = Math.min(BLOCK, limit - read)
-        for (let i = 0; i < count; i++) {
-          laszip.getPoint(ptr)
-          blockBytes.set(lazPerf.HEAPU8.subarray(ptr, ptr + len), i * len)
+      try {
+        while (read < limit) {
+          if (opts.shouldStop()) break
+          const count = Math.min(BLOCK, limit - read)
+          for (let i = 0; i < count; i++) laszip.getPoint(wasmBlock + i * len)
+          blockBytes.set(lazPerf.HEAPU8.subarray(wasmBlock, wasmBlock + count * len))
+          for (let i = 0; i < count; i++) decodeRecord(blockView, i * len, layout, consumer)
+          read += count
+          opts.onProgress(read / limit)
+          // Hand the event loop back: without this a 20 M-point file blocks the
+          // worker solid and no cancel or progress message is ever processed.
+          await Promise.resolve()
         }
-        for (let i = 0; i < count; i++) decodeRecord(blockView, i * len, layout, consumer)
-        read += count
-        opts.onProgress(read / limit)
-        // Hand the event loop back: without this a 20 M-point file blocks the
-        // worker solid and no cancel or progress message is ever processed.
-        await Promise.resolve()
+      } finally {
+        try { lazPerf._free(wasmBlock) } catch { /* heap already gone */ }
       }
     } finally {
       this.dispose()

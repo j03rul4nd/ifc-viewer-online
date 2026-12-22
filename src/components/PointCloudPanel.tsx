@@ -28,6 +28,7 @@ import {
   effectiveColorMode, mixedValue, requestedStyle, resolveCloudStyle,
 } from '../lib/pointcloud/pc-style'
 import { ScanList } from './pointcloud/ScanList'
+import { ExamplesGallery, CoverMaker } from './pointcloud/ExamplesGallery'
 import { TopicBar } from './pointcloud/TopicBar'
 import { ScopeBar } from './pointcloud/ScopeBar'
 import AsBuiltSection from './asbuilt/AsBuiltSection'
@@ -1468,6 +1469,7 @@ export default function PointCloudPanel({
   // ── Sample scans ───────────────────────────────────────────────────────────
   const samplesBlock = (
     <div className="flex flex-col gap-2">
+      <ExamplesGallery />
       <div className="grid grid-cols-1 gap-2">
         {visibleSamples.map((demo) => {
           const busy = demoBusy === demo.id
@@ -1711,6 +1713,7 @@ export default function PointCloudPanel({
           <div key="loaded" ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto">
             {/* ── Topics + loaded scans ────────────────────────────────────── */}
             <div className="px-4 pt-3 pb-2 flex flex-col gap-2">
+              <CoverMaker viewerApiRef={viewerApiRef} />
               <TopicBar onVisible={setCloudsVisible} onSolo={soloClouds} />
               <ScanList
                 describeError={describeError}

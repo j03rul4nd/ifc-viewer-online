@@ -1111,5 +1111,43 @@
   "emailDone": "GIF para email transferido. Carregue-o na sua ferramenta de email (Mailchimp, HubSpot, Outlook…) e ligue a imagem ao modelo 3D.",
   "emailDoneNoLink": "GIF para email transferido. Carregue-o na sua ferramenta de email (Mailchimp, HubSpot, Outlook…). Abra o modelo a partir de um link público para ter também um link para ele.",
   "emailCopyLink": "Copiar link para o modelo 3D",
-  "emailLinkCopied": "Link copiado: cole-o como link da imagem"
+  "emailLinkCopied": "Link copiado: cole-o como link da imagem",
+  "cinematic": {
+    "open": "Cinemático",
+    "title": "Apresentação cinemática",
+    "description": "Movimentos de câmara, transições e um título sobre preto, gravados em vídeo 9:16 ou 16:9.",
+    "template": "Modelo",
+    "templates": {
+      "droneReveal": "Revelação com drone",
+      "flyThrough": "Voo pelo interior",
+      "beforeAfter": "Antes / depois",
+      "bimOverlay": "Sobreposição BIM",
+      "keyframes": "Os seus keyframes"
+    },
+    "hints": {
+      "droneReveal": "Órbita, densificar, abrir o enquadramento e recuar até uma ilha flutuante.",
+      "flyThrough": "Uma passagem suave ao longo de um percurso na cena.",
+      "beforeAfter": "Duas versões em transição durante uma órbita lenta.",
+      "bimOverlay": "Primeiro a captura da realidade, depois o IFC aparece por cima.",
+      "keyframes": "Guarde vistas; o clip voa suavemente entre elas."
+    },
+    "aspect": "Formato",
+    "vertical": "9:16 vertical",
+    "horizontal": "16:9 horizontal",
+    "duration": "Duração",
+    "seconds": "{{n}} s",
+    "titleCard": "Título",
+    "titlePlaceholder": "RESULTADO",
+    "preview": "Pré-visualizar",
+    "record": "Gravar",
+    "cancel": "Cancelar",
+    "rendering": "A renderizar… {{pct}}%",
+    "done": "Vídeo {{format}} transferido",
+    "failed": "Não foi possível renderizar: {{message}}",
+    "noModel": "Carregue primeiro um modelo",
+    "output": "Saída {{width}}×{{height}} · {{fps}} fps",
+    "saveView": "Guardar vista atual",
+    "clearViews": "Limpar",
+    "views": "{{n}} vistas guardadas"
+  }
 }

@@ -10,6 +10,8 @@ import type { SplatHost, SplatLayerHandle } from './splat-layer'
 import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { isLowMemoryDevice } from '../geo/scene-budget'
 import { createLogger } from '../logger'
+import { isLightMotionDevice, prefersReducedMotion, runRevealTween } from '../pointcloud/pc-reveal'
+import { getSplatLayer, listSplatLayers, registerSplatLayer, removeAllSplatLayers } from './splat-registry'
 
 const log = createLogger('splat-drop')
 
@@ -50,18 +52,20 @@ export function georefFor(splatName: string, georefs: readonly File[]): File | n
     ?? (georefs.length === 1 ? georefs[0] : null)
 }
 
-const open: SplatLayerHandle[] = []
-
-/** Every splat opened from a drop (for disposal on scene reset). */
-export function openSplats(): readonly SplatLayerHandle[] { return open }
-
-export function disposeAllSplats(): void {
-  for (const h of open.splice(0)) h.dispose()
+/** Every splat layer open in the scene (for disposal on scene reset). */
+export function openSplats(): readonly SplatLayerHandle[] {
+  return listSplatLayers().map((l) => getSplatLayer(l.id)).filter((h): h is SplatLayerHandle => !!h)
 }
 
-/** Why a splat was not opened, for a message the visitor can act on. */
+export function disposeAllSplats(): void { removeAllSplatLayers() }
+
+/**
+ * Why a splat was not opened (or, for 'decimated', opened thinned to fit the
+ * device), for a message the visitor can act on.
+ */
 export type SplatFailure =
   | { file: string; reason: 'tooManySplats'; count: number; max: number }
+  | { file: string; reason: 'decimated'; count: number; max: number }
   | { file: string; reason: 'georef'; detail: string }
   | { file: string; reason: 'noViewer' }
   | { file: string; reason: 'failed'; detail: string }
@@ -77,13 +81,19 @@ export function splatFailureOf(file: string, e: unknown): SplatFailure {
   return { file, reason: 'failed', detail }
 }
 
+/** Splat arrival reveal length for this device (0 = instant). */
+export function splatRevealMs(): number {
+  if (prefersReducedMotion()) return 0
+  return isLightMotionDevice() ? 900 : 1_400
+}
+
 /**
  * Open the splats of a drop; returns the files that are NOT splats (plain
  * point-cloud .ply files and unused georef sidecars go back to normal routing).
  * Every splat that is refused or fails is reported through `onError`.
  */
 export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost | null, onError?: (f: SplatFailure) => void): Promise<File[]> {
-  const { isSplatPlyFile, loadSplat } = await import('./splat-layer')
+  const { isSplatPlyFile, loadSplat, arrivalViewOf } = await import('./splat-layer')
   const splats = [...split.splats]
   const back: File[] = []
   for (const ply of split.plys) {
@@ -108,7 +118,39 @@ export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost
         claimAnchor: (a) => { store.claim(a) },
         lowMemory: isLowMemoryDevice(),
       })
-      open.push(handle)
+      if (!handle.anchored) {
+        // Trained from a COLMAP project already in the scene: take its frame.
+        const { getRealityLayers } = await import('../reality/import')
+        const layers = getRealityLayers()
+        let aligned = false
+        if (layers.length > 0) {
+          const { alignSplatToCapture } = await import('../reality/splat-align')
+          aligned = alignSplatToCapture(handle, layers) !== null
+          if (aligned) h.requestRender()
+        }
+        // On its own: level a tilted site capture and crop its smeared sky.
+        if (!aligned) {
+          const { looseSplatFrame, sampleSplatCentres } = await import('./splat-level')
+          const centres = sampleSplatCentres(handle.object)
+          const f = centres ? looseSplatFrame(centres) : null
+          if (f) {
+            handle.object.quaternion.premultiply(f.quaternion)
+            handle.object.updateMatrixWorld(true)
+            handle.object.userData.realityCrop = f.crop
+            handle.setCrop?.(f.crop)
+            h.requestRender()
+          }
+        }
+      }
+      registerSplatLayer(handle, () => h.requestRender())
+      // Arrive gently: a soft front grows from the subject outward. Drawn on the
+      // handle directly (not the store) so the panel does not re-render per frame.
+      // Reduced motion: it is simply there.
+      runRevealTween((p) => handle.setRevealProgress(p), splatRevealMs())
+      // Glide to it: a splat at the origin, or georeferenced away from the
+      // model, would otherwise reveal itself where nobody is looking.
+      void arrivalViewOf(handle).then((view) => { if (view && h.setView) h.setView(view.position, view.target, true) })
+      if (handle.decimatedFrom) onError?.({ file: file.name, reason: 'decimated', count: handle.decimatedFrom, max: handle.count })
     } catch (e) {
       log.error(`could not open splat ${file.name}`, e)
       onError?.(splatFailureOf(file.name, e))
