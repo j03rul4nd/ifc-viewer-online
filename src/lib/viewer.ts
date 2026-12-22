@@ -12,6 +12,9 @@ import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
+import { FrameGate, ResolutionGovernor } from './perf/render-governor'
+import { applyEngineBudget, engineBudget } from './perf/engine-budget'
+import { startedAfterLoadCrash } from './perf/load-crash-guard'
 import { createFrameCoalescer } from './frame-coalescer'
 import { createScenePicker } from './measure/picker'
 import { haptic } from './haptics'
@@ -1269,7 +1272,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const world      = worlds.create<OBC.SimpleScene, OBC.OrthoPerspectiveCamera, OBCF.PostproductionRenderer>()
 
   world.scene    = new OBC.SimpleScene(components)
-  world.renderer = new OBCF.PostproductionRenderer(components, container)
+  // A laptop with two GPUs draws with the slow one unless asked. Phones have one.
+  world.renderer = new OBCF.PostproductionRenderer(components, container, { powerPreference: 'high-performance' })
   world.renderer.showLogo = false
   world.camera   = new OBC.OrthoPerspectiveCamera(components)
 
@@ -1341,6 +1345,96 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const densityFor = (quality: 'standard' | 'quality'): number =>
     Math.min(window.devicePixelRatio || 1, coarsePointer && quality !== 'quality' ? 1.5 : 2)
   if (coarsePointer) wr.setPixelRatio(densityFor('standard'))
+
+  // ── Render governor (docs/DEVICE_PERFORMANCE.md) ──
+  // Draw only when the picture can have changed, and fewer pixels while the
+  // camera moves if this GPU cannot fill the screen in time.
+  const frameGate = new FrameGate(performance.now())
+  let baseDensity = wr.getPixelRatio()
+  if (startedAfterLoadCrash()) { baseDensity = Math.min(baseDensity, 1.25); wr.setPixelRatio(baseDensity) }
+  // A 1x screen shows every missing pixel; a dense one hides half of them.
+  let resolution = new ResolutionGovernor(baseDensity >= 1.5 ? 0.5 : 0.7)
+  let cameraMoving = false
+  let lastMoveFrame = 0
+  let effectsHeld = false
+  /** components.init() draws at once, before the rest of this function has run. */
+  let governorReady = false
+  let wakes = 0
+  /** A still camera gets its full resolution back after this. */
+  const SETTLE_MS = 140
+  /** `?governor=0`: the engine's own behaviour, to compare or to rule this out. */
+  const GOVERNOR_OFF = (() => { try { return new URLSearchParams(window.location.search).get('governor') === '0' } catch { return false } })()
+  /** Nothing has changed for this long: the engine may refresh slowly too. */
+  const STILL_MS = 1500
+  const ENGINE_IDLE_REFRESH_MS = 900
+  const wakeRenderer = (): void => { frameGate.wake(performance.now()); if (import.meta.env.DEV) wakes++ }
+  const setDensity = (ratio: number): void => {
+    if (Math.abs(wr.getPixelRatio() - ratio) < 1e-3) return
+    wr.setPixelRatio(ratio)
+    try { if (postproductionReady) world.renderer!.postproduction.setSize(wr.domElement.width, wr.domElement.height) } catch { /* not initialised */ }
+  }
+  /** Ambient occlusion is the dearest pass: held while a struggling GPU moves. */
+  const holdEffects = (hold: boolean): void => {
+    if (hold === effectsHeld) return
+    try {
+      const pp = world.renderer!.postproduction
+      if (hold && !pp.enabled) return
+      pp.enabled = !hold
+      effectsHeld = hold
+    } catch { /* not initialised */ }
+  }
+  /** Full resolution and effects, now: for the still picture and before any capture. */
+  const settleRenderer = (): void => {
+    if (!governorReady) return
+    cameraMoving = false
+    resolution.pause()
+    // A capture owns the buffer and its size while it runs.
+    if (shotSession) return
+    setDensity(baseDensity)
+    holdEffects(false)
+    wakeRenderer()
+  }
+  {
+    const renderer = world.renderer
+    const draw = renderer.update.bind(renderer)
+    const seenCam = new THREE.Matrix4()
+    const seenProj = new THREE.Matrix4()
+    // What a plain model scene holds. Anything else at the root (the map, water,
+    // particles, splats, a scan arriving) may animate by itself: draw every tick.
+    const still = (o: THREE.Object3D): boolean => !o.visible || (o as THREE.Light).isLight === true || o === grid.three
+      || o === selectionBox || o.name === 'measure-overlay' || o.name === 'section-gizmos' || o.name.startsWith('ifc-model-pivot-')
+    renderer.update = (): void => {
+      if (!renderer.enabled || !renderer.currentWorld) return
+      if (!governorReady) { draw(); return }
+      const now = performance.now()
+      const cam = world.camera.three
+      const moved = !seenCam.equals(cam.matrixWorld) || !seenProj.equals(cam.projectionMatrix)
+      const changed = moved || renderer.needsUpdate || !world.scene.three.children.every(still)
+      if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { settleRenderer(); fragmentUpdates.request() }
+      if (!frameGate.shouldRender(now, changed)) return
+      if (moved && !shotSession) {
+        // Judged by the camera, not by input events: walking and turntables count.
+        if (cameraMoving) {
+          const scale = resolution.frame(now, now - lastMoveFrame)
+          holdEffects(scale < 1)
+          setDensity(baseDensity * scale)
+        }
+        cameraMoving = true
+        lastMoveFrame = now
+        fragmentUpdates.request()
+      }
+      draw()
+      seenCam.copy(cam.matrixWorld)
+      seenProj.copy(cam.projectionMatrix)
+    }
+    renderer.onResize.add(wakeRenderer)
+  }
+  // Any press, key or wheel, in the scene or in a panel, may change the picture;
+  // so may a pointer over the canvas (hover highlight).
+  const wakeEvents = ['pointerdown', 'pointerup', 'keydown', 'wheel', 'input', 'change', 'drop'] as const
+  for (const e of wakeEvents) document.addEventListener(e, wakeRenderer, { capture: true, passive: true })
+  document.addEventListener('visibilitychange', wakeRenderer)
+  container.addEventListener('pointermove', wakeRenderer, { passive: true })
   wr.shadowMap.enabled   = true
   wr.shadowMap.type      = THREE.PCFShadowMap   // PCFSoftShadowMap deprecated in Three.js r175+
 
@@ -1353,7 +1447,46 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // instead of a black viewer that looks like a crash.
   {
     const canvas = wr.domElement
+    // The engine answers a restored context by building a SECOND renderer on the
+    // same canvas. Everything here (split view, captures, density, map) holds the
+    // first one, which three.js restores by itself, so the first one stays.
+    const engine = world.renderer as unknown as { onContextBack?: EventListener }
+    if (typeof engine.onContextBack === 'function') canvas.removeEventListener('webglcontextrestored', engine.onContextBack, false)
     let lostTimer: ReturnType<typeof setTimeout> | null = null
+    const tellGpuLost = (): void => {
+      void Promise.all([import('../stores/toastStore'), import('../i18n/config')]).then(([{ toast }, { default: i18n }]) => {
+        toast(i18n.t('toasts:viewer.gpuLost'), 'error', {
+          duration: 0,
+          action: { label: i18n.t('toasts:viewer.reload'), run: () => window.location.reload() },
+        })
+      }).catch(() => { /* nothing left to tell */ })
+    }
+    /**
+     * The engine drops its copy of each tile once the GPU has it, so a new
+     * context has nothing to draw the models from (and three.js throws on every
+     * frame trying). Take them out of the picture and load them again from the
+     * cache, with the camera where it was.
+     */
+    const reloadLostModels = async (): Promise<void> => {
+      const ids = [...modelObjects.keys()]
+      if (ids.length === 0) return
+      for (const id of ids) { const pivot = modelPivots.get(id); if (pivot) pivot.visible = false }
+      const [{ loadingController }, { useLoadingStore }, { appBus }] = await Promise.all([
+        import('./loading/controller'), import('../stores/loadingStore'), import('./event-bus'),
+      ])
+      const jobs = useLoadingStore.getState().jobs.filter((j) => j.status === 'loaded' && j.kind === 'ifc' && ids.includes(j.resultId ?? ''))
+      // A viewer outside the app (an article's figure) has no loading manager.
+      if (jobs.length < ids.length) { tellGpuLost(); return }
+      const position = world.camera.controls.getPosition(new THREE.Vector3())
+      const target = world.camera.controls.getTarget(new THREE.Vector3())
+      const off = appBus.on('load:idle', () => {
+        off()
+        void world.camera.controls.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, false)
+        fragmentUpdates.request()
+      })
+      log.info(`reloading ${jobs.length} model(s) into the new WebGL context`)
+      for (const j of jobs) loadingController.reload(j.id)
+    }
     canvas.addEventListener('webglcontextlost', () => {
       log.warn('WebGL context lost')
       if (lostTimer) clearTimeout(lostTimer)
@@ -1364,17 +1497,16 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         // canvas has left the page. Only a live, still-lost canvas is news.
         if (!canvas.isConnected) return
         try { if (!wr.getContext().isContextLost()) return } catch { /* no context at all: tell */ }
-        void Promise.all([import('../stores/toastStore'), import('../i18n/config')]).then(([{ toast }, { default: i18n }]) => {
-          toast(i18n.t('toasts:viewer.gpuLost'), 'error', {
-            duration: 0,
-            action: { label: i18n.t('toasts:viewer.reload'), run: () => window.location.reload() },
-          })
-        }).catch(() => { /* nothing left to tell */ })
+        tellGpuLost()
       }, 4000)
     })
     canvas.addEventListener('webglcontextrestored', () => {
       log.info('WebGL context restored')
       if (lostTimer) { clearTimeout(lostTimer); lostTimer = null }
+      // The engine switched its loop off when the context went.
+      if (world.renderer && !paused && !shotSession) world.renderer.enabled = true
+      wakeRenderer()
+      void reloadLostModels().catch((err) => { log.warn('models not reloaded after the context came back:', err); tellGpuLost() })
       // Inside the try: this can fire before postproductionReady is declared.
       try {
         if (postproductionReady) world.renderer?.postproduction.setSize(canvas.width, canvas.height)
@@ -1737,6 +1869,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
   }
   const onCameraRest = (): void => {
+    settleRenderer()
     pointCloudInstance?.setInteractionActive(false)
     fragmentUpdates.request()
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
@@ -1908,7 +2041,45 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // components types only `classicWorker`, but passes the options through
     // as-is to fragments' FragmentsModels, which reads the worker-pool ones.
     const initFragments = fragmentsManager.init.bind(fragmentsManager) as (url: string, options?: ReturnType<typeof fragmentsWorkerOptions>) => void
-    initFragments(fragmentsWorkerUrl, fragmentsWorkerOptions(isWebKit()))
+    const budget = engineBudget()
+    initFragments(fragmentsWorkerUrl, fragmentsWorkerOptions(isWebKit()) ?? { maxWorkers: budget.maxWorkers, threadGroups: {} })
+    // What the engine may keep follows the device, not the size of its screen.
+    fragmentsManager.core.models.list.onItemSet.add(({ value }) => {
+      if (!GOVERNOR_OFF && !applyEngineBudget(value, budget)) log.warn('engine budget not applied: fragments changed its view manager')
+    })
+    // Everything the engine changes on screen (a tile arriving, a highlight, an
+    // element hidden) goes through here. Not `update()` or `onViewUpdated`: the
+    // engine refreshes itself every 100 ms whether or not anything changed.
+    const meshes = fragmentsManager.core.models as unknown as {
+      processTileRequest?: (request: { tileRequestClass?: number }) => void
+      _onUpdate?: () => void
+      requests?: { arePending?: boolean }
+    }
+    const processTile = meshes.processTileRequest
+    const scheduleRefresh = meshes._onUpdate
+    if (typeof processTile === 'function' && !GOVERNOR_OFF) {
+      const FINISH = 3   // TileRequestClass.FINISH, not exported
+      let settled = false
+      meshes.processTileRequest = (request) => {
+        processTile.call(meshes, request)
+        settled = request.tileRequestClass === FINISH
+        if (!settled) wakeRenderer()
+      }
+      // That refresh sends the view to the workers and back for ever, even with
+      // nothing moving. A still scene does it once a second: enough to pick up a
+      // change nobody announced, and it lets the cores sleep.
+      if (typeof scheduleRefresh === 'function') {
+        let slow: ReturnType<typeof setTimeout> | null = null
+        meshes._onUpdate = () => {
+          if (slow) { clearTimeout(slow); slow = null }
+          if (settled && !meshes.requests?.arePending && frameGate.idleFor(performance.now()) > STILL_MS) {
+            slow = setTimeout(() => { slow = null; scheduleRefresh() }, ENGINE_IDLE_REFRESH_MS)
+          } else scheduleRefresh()
+        }
+      }
+    } else if (!GOVERNOR_OFF) {
+      log.warn('render governor: tile hook not found, relying on the heartbeat')
+    }
     // fragments aligns every model to the FIRST one it loaded, whatever that
     // one is: a UTM model loaded after a local one is sent back to its
     // 4,600 km coordinates, and a local model loaded after a UTM one is thrown
@@ -2148,6 +2319,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
    * are put back before returning, so the live view never sees the change.
    */
   function withRenderScale<T>(scale: number, fn: () => T): T {
+    settleRenderer()
     if (!(scale > 1)) return fn()
     const renderer = world.renderer!
     const three = renderer.three
@@ -3128,15 +3300,19 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const src = wr.domElement
     if (src.width === 0 || src.height === 0) return
     rec.last = now
-    if (rec.canvas.width !== src.width || rec.canvas.height !== src.height) {
-      rec.canvas.width = src.width
-      rec.canvas.height = src.height
+    // The buffer shrinks while a slow GPU moves; a recording keeps one size.
+    const full = shotSession ? 1 : baseDensity / wr.getPixelRatio()
+    const w = Math.round(src.width * full), h = Math.round(src.height * full)
+    if (Math.abs(rec.canvas.width - w) > 2 || Math.abs(rec.canvas.height - h) > 2) {
+      rec.canvas.width = w
+      rec.canvas.height = h
     }
+    const cw = rec.canvas.width, ch = rec.canvas.height
     try {
-      rec.ctx.drawImage(src, 0, 0)
-      const sc = src.width / Math.max(1, src.clientWidth || src.width)
-      measureSystem.paintLabels(rec.ctx, src.width, src.height, sc)
-      paintCaptureOverlays(rec.ctx, src.width, src.height, sc)
+      rec.ctx.drawImage(src, 0, 0, cw, ch)
+      const sc = cw / Math.max(1, src.clientWidth || cw)
+      measureSystem.paintLabels(rec.ctx, cw, ch, sc)
+      paintCaptureOverlays(rec.ctx, cw, ch, sc)
     } catch (err) {
       console.debug('[Viewer] recording frame failed:', err instanceof Error ? err.message : err)
     }
@@ -5067,6 +5243,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const tgt = new THREE.Vector3()
       controls.getPosition(pos)
       controls.getTarget(tgt)
+      settleRenderer()
       const size = wr.getSize(new THREE.Vector2())
       const wasOrtho = world.camera.projection.current !== 'Perspective'
       // Shots are perspective moves; an ortho view would ignore the fov.
@@ -5168,20 +5345,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     setRenderQuality(quality: 'standard' | 'quality') {
       // Touch devices also trade render density (see "Render density" above).
-      if (coarsePointer) {
-        try {
-          const three = world.renderer!.three
-          const next = densityFor(quality)
-          if (three.getPixelRatio() !== next) {
-            three.setPixelRatio(next)
-            if (postproductionReady) {
-              try { world.renderer!.postproduction.setSize(three.domElement.width, three.domElement.height) } catch { /* not initialised */ }
-            }
-          }
-        } catch (err) {
-          console.warn('[Viewer] render density change failed:', err)
-        }
-      }
+      effectsHeld = false
+      if (coarsePointer) baseDensity = densityFor(quality)
+      // Another cost per pixel: what was learnt about this GPU starts over.
+      resolution = new ResolutionGovernor(baseDensity >= 1.5 ? 0.5 : 0.7)
+      settleRenderer()
       if (!postproductionReady) return
       try {
         const renderer = world.renderer
@@ -5909,6 +6077,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // every reload leaves another set of key listeners holding dead controls.
       unbindNavigation?.()
       walkNav?.dispose()
+      for (const e of wakeEvents) document.removeEventListener(e, wakeRenderer, { capture: true })
+      document.removeEventListener('visibilitychange', wakeRenderer)
+      container.removeEventListener('pointermove', wakeRenderer)
       world.camera.controls.removeEventListener('control', onCameraControl)
       world.camera.controls.removeEventListener('rest', onCameraRest)
       fragmentUpdates.dispose()
@@ -5925,5 +6096,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
   }
   selfApi = viewerApi
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ wakes, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
+  governorReady = !GOVERNOR_OFF
   return viewerApi
 }

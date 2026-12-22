@@ -55,6 +55,7 @@
   },
   "viewer": {
     "gpuLost": "La vista 3D ha perso la memoria grafica. Ricarica per ripristinarla.",
+    "lightMode": "La pagina si è chiusa all'apertura di un modello, quindi ora funziona in modalità leggera. Su un computer vedrai più dettagli.",
     "reload": "Ricarica"
   },
   "requirements": {

@@ -12,6 +12,7 @@
 // kiosk, a test), `?lite=0` turns it off; DEV can pin it via localStorage.
 
 import { probeEnvironment } from './resource-policy'
+import { startedAfterLoadCrash } from '../perf/load-crash-guard'
 
 const DEV_KEY = 'ifc:memory-constrained'
 
@@ -81,7 +82,8 @@ let cached: boolean | null = null
  * Read once per session — the device does not change under the page.
  */
 export function isMemoryConstrained(): boolean {
-  if (cached === null) cached = computeMemoryConstrained()
+  // A tab that died opening a model is a constrained device, whatever it reports.
+  if (cached === null) cached = computeMemoryConstrained() || (startedAfterLoadCrash() && readOverride(globalThis as GlobalLike) !== false)
   return cached
 }
 
