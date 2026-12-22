@@ -2142,6 +2142,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // drawn: drags, keys, inertia and flights over a hill. Only the inside of a
   // model may be under the ground, and not by dragging the camera down into it.
   let underground = false
+  /** A pivot nearer than this is the ground in front of someone standing on it. */
+  const AT_YOUR_FEET_M = 15
   const keepAboveGround = (): void => {
     const cam = world.camera.three
     if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera !== true) return
@@ -2161,6 +2163,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const from = ctrls.getPosition(new THREE.Vector3(), false)
       const polar = clearPolar(target, from.distanceTo(target), ctrls.azimuthAngle, ctrls.polarAngle, travelGroundAt)
       if (polar !== null) {
+        const radius = from.distanceTo(target)
+        if (radius < AT_YOUR_FEET_M && ctrls.polarAngle > polar) {
+          // Down in the street, looking at the paving: there is no lower to go,
+          // so the same drag raises the eyes instead of doing nothing.
+          const wanted = ctrls.getSpherical(new THREE.Spherical(), true)
+          const eye = new THREE.Vector3().setFromSphericalCoords(radius, polar, wanted.theta).add(target)
+          const ahead = new THREE.Vector3().setFromSphericalCoords(radius, wanted.phi, wanted.theta).negate().add(eye)
+          void ctrls.setLookAt(eye.x, eye.y, eye.z, ahead.x, ahead.y, ahead.z, false)
+          cam.position.copy(eye)
+          cam.lookAt(ahead)
+          return
+        }
         ctrls.polarAngle = polar
         cam.position.copy(ctrls.getPosition(from, false))
         cam.lookAt(target)
