@@ -10,8 +10,8 @@ import { safeVoid } from './errors'
 import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
-import { createTraveller, rayToGround } from './camera-travel'
-import { clearPolar, createMapDrag, FLOOR_M } from './camera-map'
+import { createTraveller, rayToGround, type Vec } from './camera-travel'
+import { clearPolar, createMapDrag, FLOOR_M, tether } from './camera-map'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { fewerPixelsCanHelp, FrameGate, GestureScale, ResolutionGovernor } from './perf/render-governor'
@@ -2051,6 +2051,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // A basement is hit through the ground that hides it.
     return seen?.model && seen.point.distanceTo(eye) < limit + 2 ? seen : map
   }
+  /** Moves by hand stay this near to the project, or to the map's own place without one. */
+  function mapLeash(): { centre: Vec; max: number } | null {
+    const site = geoSystemInstance?.getAnchor()
+    if (sceneExtent.isEmpty() && !site) return null
+    const centre = sceneExtent.isEmpty() ? { x: site!.scene.x, y: site!.floorY, z: site!.scene.z } : sceneExtent.getCenter(new THREE.Vector3())
+    return { centre, max: world.camera.controls.maxDistance }
+  }
   function createWheelTravel(): ReturnType<typeof createTraveller> {
     const ctrls = world.camera.controls
     const ray = navRay
@@ -2153,6 +2160,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         const p = cam.getWorldDirection(new THREE.Vector3()).add(cam.position).project(cam)
         return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
       },
+      leash: mapLeash,
       ground: mapUnder,
       overModel: () => hoveredLocalId !== null,
       groundAt: travelGroundAt,
@@ -2296,7 +2304,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       walkNav = bindWalkNavigation({
         getPosition: (out) => { foldOrbitOffset(); return ctrls.getPosition(out as THREE.Vector3) },
         getTarget: (out) => ctrls.getTarget(out as THREE.Vector3),
-        setLookAt: (...pose) => ctrls.setLookAt(...pose),
+        setLookAt: (px, py, pz, tx, ty, tz, smooth) => {
+          // The keys do not fly off the map either.
+          const leash = travelGroundAt(px, pz) === null ? null : mapLeash()
+          const to = { x: px, y: py, z: pz }
+          const kept = leash ? tether(ctrls.getPosition(new THREE.Vector3(), false), to, leash.centre, leash.max) : to
+          const dx = kept.x - px
+          const dz = kept.z - pz
+          return ctrls.setLookAt(px + dx, py, pz + dz, tx + dx, ty, tz + dz, smooth)
+        },
         mouseButtons: ctrls.mouseButtons,
       }, window, {
         // Keys at walking pace look dead from high over the map.

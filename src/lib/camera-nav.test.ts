@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clearPolar, createMapDrag, eyeForGrab, grabAt, groundReach, orbitDistance, turnDistance, type MapDrag } from './camera-map'
+import { clearPolar, createMapDrag, eyeForGrab, grabAt, groundReach, orbitDistance, tether, turnDistance, type MapDrag } from './camera-map'
 import { rayToGround } from './camera-travel'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
@@ -227,6 +227,7 @@ describe('a pan that something else interrupts', () => {
       active: () => true,
       free: () => true,
       middle: () => ({ x: 0, y: 0 }),
+      leash: () => null,
       getPose: () => ({ position: at(), target: { x: cam.x + view.x * distance, y: cam.y + view.y * distance, z: cam.z } }),
       heldAt: at,
       gliding: () => left,
@@ -369,6 +370,15 @@ describe('holding the ground', () => {
     const k = (next.y - 20) / -to.y
     expect(next.x + to.x * k).toBeCloseTo(700)
     expect(next.z + to.z * k).toBeCloseTo(0)
+  })
+
+  it('stays within reach of the project, sliding round the edge', () => {
+    const o = { x: 0, y: 0, z: 0 }
+    const near = { x: 5, y: 9, z: 0 }
+    expect(tether(o, near, o, 10)).toBe(near)
+    expect(tether({ x: 10, y: 5, z: 0 }, { x: 30, y: 5, z: 40 }, o, 10)).toEqual({ x: 6, y: 5, z: 8 })
+    // Already outside: free to move, not to go on.
+    expect(tether({ x: 20, y: 5, z: 0 }, { x: 0, y: 5, z: 30 }, o, 10)).toEqual({ x: 0, y: 5, z: 20 })
   })
 
   it('a turn does not go around the horizon', () => {

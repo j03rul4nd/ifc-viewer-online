@@ -124,6 +124,18 @@ export function eyeForGrab(grab: Grab, eye: Vec, ray: Vec, view: Vec): Vec {
   return { x: eye.x - f.z * side + f.x * forward, y: eye.y, z: eye.z + f.x * side + f.z * forward }
 }
 
+/**
+ * No further than `max` from `centre`, along the ground: past that a move slides
+ * round the edge. Whoever is already outside may stay there, but not go on.
+ */
+export function tether(from: Vec, to: Vec, centre: Vec, max: number): Vec {
+  const far = Math.hypot(to.x - centre.x, to.z - centre.z)
+  const limit = Math.max(max, Math.hypot(from.x - centre.x, from.z - centre.z))
+  if (far <= limit) return to
+  const k = limit / far
+  return { x: centre.x + (to.x - centre.x) * k, y: to.y, z: centre.z + (to.z - centre.z) * k }
+}
+
 /** Furthest a turn's pivot may be: the reach of the hand, and never at your nose. */
 export const turnDistance = (seen: number | null, height: number): number =>
   Math.min(seen ?? Infinity, Math.max(12, height * 8))
@@ -188,6 +200,8 @@ export interface MapDragHost {
   pick(clientX: number, clientY: number): Promise<TravelHit | null>
   /** Client-space point the camera looks at (a side panel shifts it). */
   middle(): { x: number; y: number }
+  /** What to stay near, and how far from it one may go. */
+  leash(): { centre: Vec; max: number } | null
   /** The ground under a client-space point, without asking the models. */
   ground(clientX: number, clientY: number): TravelHit | null
   /** The last hover was on a model: the best guess while a pick is late. */
@@ -292,6 +306,8 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       const ground = host.groundAt(next.x, next.z)
       if (ground !== null) next.y = Math.max(next.y, ground + FLOOR_M)
     }
+    const leash = host.leash()
+    if (leash) next = tether(host.heldAt(), next, leash.centre, leash.max)
     host.setPose(next, ahead(next, view, distance))
     held.at = host.heldAt()
   }

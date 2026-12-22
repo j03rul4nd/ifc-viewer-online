@@ -209,6 +209,11 @@ try {
   await sleep(800)
   const later = await pose()
   check('the camera comes to rest', rest.at.every((v, i) => v === later.at[i]))
+  // Pulled again and again towards the horizon, it stays near the project.
+  await stand(0, 0, 3000, 0.4, Math.PI)
+  for (let i = 0; i < 8; i++) { await drag(at(0.3, 0.8), at(0.3, 0.2), 'left', 6); await page.mouse.up() }
+  const far = Math.hypot(...(await pose()).at.filter((_, i) => i !== 1))
+  check('never lost', far > 5000 && far < 30_500, `${(far / 1000).toFixed(1)} km from the project`)
   // Dive and turn at the ground from low down.
   await stand(-150, -900, 8, 0.3, 1)
   await drag(at(0.55, 0.25), at(0.4, 0.8), 'right'); await page.mouse.up({ button: 'right' })
