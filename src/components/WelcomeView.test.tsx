@@ -11,13 +11,14 @@ vi.mock('react-i18next', () => ({
 }))
 
 import WelcomeView, { WELCOME_INTENTS } from './WelcomeView'
+import { ThemeProvider } from '../theme/ThemeProvider'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 const render = (el: import('react').ReactElement) => {
   document.body.innerHTML = ''
   const host = document.createElement('div')
   document.body.appendChild(host)
-  act(() => { createRoot(host).render(el) })
+  act(() => { createRoot(host).render(<ThemeProvider>{el}</ThemeProvider>) })
 }
 const fireEvent = { click: (el: Element) => act(() => { (el as HTMLElement).click() }) }
 const screen = { getByText: (t: string) => Array.from(document.querySelectorAll<HTMLElement>('a')).find((a) => a.textContent === t)! }
