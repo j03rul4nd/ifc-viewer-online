@@ -157,6 +157,12 @@ describe('terrain fit', () => {
     expect(terrainFitLift('scene-anchor', deep)).toBe(0)
     expect(terrainFitLift('map-conversion', deep)).toBeCloseTo(MAX_ANCHORED_FIT_M + 10, 1)
   })
+  it('an anchored scan floating above the terrain (noisy header floor) is set down; a georeferenced one keeps its height', () => {
+    const floating = measureGroundGap(scan(109.47), terrain)
+    expect(terrainFitLift('scene-anchor', floating)).toBeCloseTo(-9.47, 1)
+    expect(terrainFitLift('map-conversion', floating)).toBe(0)
+    expect(terrainFitLift('scene-anchor', measureGroundGap(scan(100.3), terrain))).toBe(0)
+  })
   it('a scan mostly outside the loaded terrain tile is never lifted', () => {
     const partial = (x: number): number | null => (x < 12 ? 100 : null)
     const gap = measureGroundGap(scan(98), (x) => partial(x))

@@ -107,15 +107,17 @@ export const MIN_TERRAIN_COVERAGE = 0.6
 export const MAX_ANCHORED_FIT_M = 25
 
 /**
- * Metres to lift a scan onto the map's terrain (0 = leave it). Any rung may be
- * fitted, but only when most of the scan sits over loaded terrain, and a scan
- * placed by an anchor only when it is within MAX_ANCHORED_FIT_M of the ground.
+ * Metres to move a scan so its ground meets the map's terrain (signed; 0 =
+ * leave it). Only when most of the scan sits over loaded terrain. A
+ * georeferenced scan keeps its own heights and is only ever lifted (a datum
+ * gap buries it). A scan placed by an anchor (scene / IFC) has no trustworthy
+ * height of its own — a noisy header floor leaves it floating — so it is set
+ * on the ground either way, but only within MAX_ANCHORED_FIT_M.
  */
-export function terrainFitLift(rung: string | null, gap: GroundGap | null): number {
+export function terrainFitLift(rung: string | null, gap: GroundGap | null, tolerance = BURIED_TOLERANCE_M): number {
   if (!gap) return 0
   if (gap.cells !== undefined && gap.cells > 0 && gap.patches / gap.cells < MIN_TERRAIN_COVERAGE) return 0
-  const lift = terrainLift(gap)
-  if (lift <= 0) return 0
-  if (!isGeoreferencedRung(rung) && lift > MAX_ANCHORED_FIT_M) return 0
-  return lift
+  if (isGeoreferencedRung(rung)) return terrainLift(gap, tolerance)
+  if (!(Math.abs(gap.median) > tolerance) || Math.abs(gap.median) > MAX_ANCHORED_FIT_M) return 0
+  return Math.round(-gap.median * 100) / 100
 }

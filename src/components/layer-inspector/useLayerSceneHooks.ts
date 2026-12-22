@@ -204,12 +204,12 @@ export function useLayerSceneHooks(
         if (cancelled) return
         const lift = terrainFitLift(rung, before)
         let after = before
-        if (lift > 0) {
+        if (lift !== 0) {
           const y0 = c.alignment.offset.y
           applyCloudOffset(system, c.id, { y: y0 + lift })
           const s2 = system.samplePoints(c.id, 30_000)
           after = s2 ? measureGroundGap(s2.positions, groundAt) : null
-          toast(t('layer.terrain.lifted', { m: lift.toFixed(1) }), 'info', {
+          toast(lift > 0 ? t('layer.terrain.lifted', { m: lift.toFixed(1) }) : t('layer.terrain.seated', { m: lift.toFixed(1) }), 'info', {
             duration: 12_000,
             action: { label: t('layer.terrain.undo'), run: () => { applyCloudOffset(v.peekPointClouds(), c.id, { y: y0 }) } },
           })
