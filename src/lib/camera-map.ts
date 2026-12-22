@@ -51,7 +51,7 @@ const GLIDE_MS = 800
 /** Only the end of a drag says how fast the hand was going. */
 const FLICK_MS = 100
 /** A hand that has been still this long lets go of a map at rest. */
-const STILL_MS = 60
+const STILL_MS = 80
 /** Slower than this, in pixels a second, is putting the map down, not a push. */
 const PUSH_PX = 100
 /** A stalled page goes on from where it was instead of jumping ahead. */
@@ -83,6 +83,16 @@ export function flickVelocity(samples: readonly DragSample[], t: number, max: nu
 export function glideReach(ms: number): number {
   const left = 1 - Math.min(1, Math.max(0, ms / GLIDE_MS))
   return (GLIDE_MS / 3000) * (1 - left ** 3)
+}
+
+/** A double-click goes half of the way there. */
+const FLY_SHARE = 0.5
+const FLY_MS = 700
+
+/** Slow to start and slow to arrive, from 0 to 1. */
+export const ease = (k: number): number => {
+  const t = Math.min(1, Math.max(0, k))
+  return t * t * (3 - 2 * t)
 }
 
 /** What a pan holds on to, decided when it starts. */
@@ -278,6 +288,12 @@ export interface MapDrag {
   move(clientX: number, clientY: number, at?: number): void
   /** With `at`, the hand let go then and the map may coast; without, it was cut short. */
   release(at?: number): void
+  /**
+   * A double-click: fly half of the way to what is there, looking the same way,
+   * so that it stays under the cursor. On a model nothing moves and the answer
+   * is what was hit.
+   */
+  fly(clientX: number, clientY: number): Promise<TravelHit | null>
   /** Any press, wheel or key: whatever moves by itself stops where it is. */
   stop(): void
 }
@@ -297,6 +313,8 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   let samples: DragSample[] = []
   /** The frame asked for by a camera that moves by itself. */
   let frame = 0
+  /** Counts what the hand does, so that a late answer does not move the camera. */
+  let inputs = 0
 
   const look = (): { position: Vec; view: Vec; distance: number } => {
     const { position, target } = host.getPose()
@@ -371,6 +389,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   }
 
   function stop(): void {
+    inputs++
     if (frame) host.cancelFrame(frame)
     frame = 0
   }
@@ -402,6 +421,21 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       if (elapsed < ms) frame = host.requestFrame(step)
     }
     frame = host.requestFrame(step)
+  }
+
+  async function fly(x: number, y: number): Promise<TravelHit | null> {
+    stop()
+    const mine = inputs
+    const hit = await host.pick(x, y)
+    if (hit?.model || !hit || mine !== inputs) return mine === inputs ? hit : null
+    const { position: from, view } = look()
+    const to = sub(hit.point, from)
+    const depth = Math.max(LOOK_AROUND_M, dot(to, view))
+    animate(FLY_MS, (ms) => {
+      const k = FLY_SHARE * ease(ms / FLY_MS)
+      return { eye: ahead(from, to, k), view, distance: depth * (1 - k) }
+    })
+    return null
   }
 
   /** The hand let go of the map at `t`: it goes on for a moment. */
@@ -506,6 +540,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       }
     },
     release,
+    fly,
     stop,
   }
 }

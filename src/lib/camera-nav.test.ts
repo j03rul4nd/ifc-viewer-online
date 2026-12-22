@@ -61,6 +61,7 @@ describe('dragging on the map', () => {
       move: () => { log.push('move') },
       release: () => undefined,
       stop: () => undefined,
+      fly: async () => null,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: NONE, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -113,6 +114,7 @@ describe('buttons over the map', () => {
       move: () => undefined,
       release: () => undefined,
       stop: () => undefined,
+      fly: async () => null,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
     const press = (patch: Record<string, unknown>) => {
@@ -172,6 +174,7 @@ describe('a press on the map that is not a drag for us', () => {
       move: () => { log.push('move') },
       release: () => undefined,
       stop: () => undefined,
+      fly: async () => null,
     }
     bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, wheelTarget: target, mapDrag })
     return { log, controls, target }
@@ -334,6 +337,37 @@ describe('a pan that something else interrupts', () => {
       const x = map.cam.x
       expect(map.run()).toBe(1)
       expect(map.cam.x).toBe(x)
+    })
+  })
+
+  describe('a double-click', () => {
+    it('flies half of the way, keeping the place under the cursor', async () => {
+      const map = flying()
+      const ray = { x: Math.SQRT1_2, y: -Math.SQRT1_2 }
+      await map.drag.fly(0, 0)
+      expect(map.run() * 16).toBeLessThan(1000)
+      expect(map.cam.y).toBeCloseTo(50)
+      expect(map.cam.x + ray.x * (50 / -ray.y)).toBeCloseTo(100)
+      expect(map.target()!.y).toBeCloseTo(0)
+    })
+    it('leaves a model to its own double-click', async () => {
+      const map = flying(140, true)
+      expect((await map.drag.fly(0, 0))?.model).toBe(true)
+      expect(map.run()).toBe(0)
+    })
+    it('is over as soon as the hand does anything, even before it began', async () => {
+      const map = flying()
+      const going = map.drag.fly(0, 0)
+      map.drag.stop()
+      await going
+      expect(map.run()).toBe(0)
+      await map.drag.fly(0, 0)
+      map.run(10)
+      map.drag.stop()
+      const there = { ...map.cam }
+      map.run()
+      expect(map.cam).toEqual(there)
+      expect(there.y).toBeGreaterThan(50)
     })
   })
 

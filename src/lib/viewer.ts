@@ -2241,6 +2241,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     p.x > sceneExtent.min.x && p.x < sceneExtent.max.x && p.z > sceneExtent.min.z && p.z < sceneExtent.max.z
   world.camera.controls.addEventListener('update', keepAboveGround)
 
+  const mapDrag = createMapDragging()
   let unbindNavigation: (() => void) | null = null
   try {
     const ctrls = world.camera.controls
@@ -2254,7 +2255,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         truckAction: ACTION.TRUCK,
         wheelTarget: wr.domElement,
         traveller: createWheelTravel(),
-        mapDrag: createMapDragging(),
+        mapDrag,
         noneAction: ACTION.NONE,
         rotateAction: ACTION.ROTATE,
       })
@@ -3316,15 +3317,16 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       return
     }
 
-    // On the map: turn to whatever was double-clicked, ground included, so that
-    // it is in the middle of the view and the next drag goes around it.
+    // On the map: fly towards the ground or the building that was double-clicked,
+    // or turn to the model, so that it is in the middle of the view and the next
+    // drag goes around it.
     if (travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null) {
       void (async () => {
-        const hit = await pickForTravel(e.clientX, e.clientY)
+        const hit = mapDrag.free() ? await mapDrag.fly(e.clientX, e.clientY) : await pickForTravel(e.clientX, e.clientY)
         if (!hit) return
         const ctrls = world.camera.controls
         const { position: p, target: ahead } = drawnPose()
-        const to = hit.point.clone().sub(p)
+        const to = new THREE.Vector3(hit.point.x, hit.point.y, hit.point.z).sub(p)
         // No higher than the map lets an orbit look up, or the next one jumps.
         to.y = Math.min(to.y, -Math.hypot(to.x, to.z) / Math.tan(ctrls.maxPolarAngle))
         // The pivot goes to its new distance first, unseen, so that the camera
@@ -3660,6 +3662,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     ;(globalThis as Record<string, unknown>).__measure = {
       measure: measureSystem, sections: sectionSystem, picker, travelPicker, travelGroundAt, pickForDrag,
       camera: () => world.camera.three,
+      scene: () => world.scene.three,
       frame: () => { const b = combinedModelsBox(); if (!b.isEmpty()) void world.camera.controls.fitToBox(b, false) },
       controls: () => world.camera.controls,
       recordingCanvas: () => recording?.canvas ?? null,
