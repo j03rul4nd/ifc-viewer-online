@@ -406,6 +406,7 @@ SDK is not checked: a host that adds a scan twice asked for two.
 | `worker-crash` | once | fresh worker |
 | `worker-init` | once, after 2 s | fresh worker |
 | `out-of-memory` | once | exclusive, and the session drops to 1 convert |
+| `device-memory` (not tried: the conversion would most likely end the tab) | no (manual = "Try anyway") | — |
 | `cache-corrupt` (failure inside fragments' load of a cached buffer) | once | `skipCache` (entry evicted) |
 | `scene` (setup failed after fragments had the model) | no (manual) | fresh attach, cache kept |
 | `gpu` | no (manual) | fresh attach (`skipCache` only if it came from cache) |
