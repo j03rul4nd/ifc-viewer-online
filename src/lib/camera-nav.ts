@@ -81,6 +81,8 @@ export interface NavOptions<A> {
 }
 
 const WHEEL_BURST_WINDOW_MS = 160
+/** A touchpad swipe keeps its axis until the wheel has been quiet this long. */
+const WHEEL_AXIS_MS = 250
 /**
  * How fast a sustained gesture reaches full speed. Raised from 0.22: crossing a
  * site meant a dozen unhurried wheel clicks before the ramp bit, which is the
@@ -216,6 +218,7 @@ export function bindNavigation<A>(
   // normalisation and dolly-to-cursor implementation.
   let lastWheelAt = Number.NEGATIVE_INFINITY
   let lastWheelDirection = 0
+  let lastWheelAxis: 'forward' | 'side' | undefined
   let burst = 0
   const onWheel = (event: Event): void => {
     const wheel = event as WheelEvent
@@ -235,11 +238,12 @@ export function bindNavigation<A>(
       event.target.dispatchEvent(again)
       return
     }
-    const notches = wheelNotches(wheel)
+    const now = Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now()
+    const notches = wheelNotches(wheel, now - lastWheelAt <= WHEEL_AXIS_MS ? lastWheelAxis : undefined)
     const direction = Math.sign(notches.side || -notches.forward)
     if (direction === 0) return
+    lastWheelAxis = notches.side ? 'side' : 'forward'
 
-    const now = Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now()
     if (direction === lastWheelDirection && now - lastWheelAt <= WHEEL_BURST_WINDOW_MS) {
       // By notches, not events: a touchpad sends dozens of tiny ones.
       burst = Math.min(1, burst + WHEEL_BURST_STEP * Math.min(1, Math.abs(notches.side || notches.forward)))
@@ -249,7 +253,7 @@ export function bindNavigation<A>(
     lastWheelAt = now
     lastWheelDirection = direction
 
-    if (controls.enabled !== false && traveller?.wheel(wheel, burst)) {
+    if (controls.enabled !== false && traveller?.wheel(wheel, burst, notches)) {
       event.preventDefault()
       event.stopImmediatePropagation()
       return

@@ -2019,6 +2019,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         return p && { point: p.surfacePoint, model: p.map === null }
       },
       groundAt: travelGroundAt,
+      insideModel: (p) => sceneExtent.containsPoint(p as THREE.Vector3),
       openDepth: (position, direction) => {
         if (sceneExtent.isEmpty()) return size()
         ray.ray.origin.set(position.x, position.y, position.z)
