@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ACTIVE_MS, FrameGate, HEARTBEAT_MS, LONG_HEARTBEAT_MS, LONG_IDLE_MS, ResolutionGovernor, WINDOW_FRAMES,
+  ACTIVE_MS, FrameGate, GestureScale, HEARTBEAT_MS, LONG_HEARTBEAT_MS, LONG_IDLE_MS, LONG_MOVE_MS, ResolutionGovernor, WINDOW_FRAMES,
 } from './render-governor'
 
 /** Draws in [from, to) at 60 ticks a second. */
@@ -92,5 +92,39 @@ describe('ResolutionGovernor', () => {
     const h = new ResolutionGovernor(0.5)
     for (let i = 0; i < 100; i++) h.frame(i * 900, 900)
     expect(h.scale).toBe(1)
+  })
+})
+
+describe('GestureScale', () => {
+  /** A gesture of `ms`, on a GPU whose frame costs `cost(scale)`. Returns the scales it used. */
+  const move = (g: GestureScale, cost: (s: number) => number, from: number, ms: number) => {
+    const used = [g.start(from)]
+    let t = from
+    while (t < from + ms) { const dt = cost(used[used.length - 1]); t += dt; used.push(g.frame(t, dt)) }
+    g.pause()
+    return { used: new Set(used), end: t }
+  }
+  const pixelBound = (s: number) => Math.max(16.7, 45 * s * s)
+
+  it('never changes the canvas in the middle of a drag, and starts the next one lighter', () => {
+    const g = new GestureScale(new ResolutionGovernor(0.5))
+    const first = move(g, pixelBound, 0, 4000)
+    expect([...first.used]).toEqual([1])
+    const second = move(g, pixelBound, first.end + 1000, 4000)
+    expect(second.used.size).toBe(1)
+    expect(pixelBound([...second.used][0])).toBeLessThanOrEqual(24)
+  })
+  it('still finds out that fewer pixels do not help', () => {
+    const g = new GestureScale(new ResolutionGovernor(0.5))
+    const a = move(g, () => 50, 0, 3000)
+    const b = move(g, () => 50, a.end + 1000, 3000)
+    const c = move(g, () => 50, b.end + 1000, 3000)
+    expect([...b.used][0]).toBeLessThan(1)
+    expect([...c.used]).toEqual([1])
+  })
+  it('does not leave a long walk slow until it ends', () => {
+    const g = new GestureScale(new ResolutionGovernor(0.5))
+    const { used } = move(g, pixelBound, 0, LONG_MOVE_MS + 2000)
+    expect(used.size).toBe(2)
   })
 })

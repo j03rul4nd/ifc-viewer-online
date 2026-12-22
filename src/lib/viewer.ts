@@ -13,7 +13,7 @@ import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
 import { createTraveller, rayToGround } from './camera-travel'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
-import { FrameGate, ResolutionGovernor } from './perf/render-governor'
+import { FrameGate, GestureScale, ResolutionGovernor } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
 import { ContextLossPolicy } from './perf/context-loss'
 import { rebuildModel } from './perf/model-rebuild'
@@ -1357,6 +1357,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   if (startedAfterLoadCrash()) { baseDensity = Math.min(baseDensity, 1.25); wr.setPixelRatio(baseDensity) }
   // A 1x screen shows every missing pixel; a dense one hides half of them.
   let resolution = new ResolutionGovernor(baseDensity >= 1.5 ? 0.5 : 0.7)
+  let gesture = new GestureScale(resolution)
   let cameraMoving = false
   let lastMoveFrame = 0
   let effectsHeld = false
@@ -1367,8 +1368,14 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   /** components.init() draws at once, before the rest of this function has run. */
   let governorReady = false
   let wakes = 0
-  /** A still camera gets its full resolution back after this. */
+  /** The camera counts as still after this: the engine is told where it stopped. */
   const SETTLE_MS = 140
+  /**
+   * A still camera gets its full resolution back after this. Longer than the gap
+   * between two wheel notches: each change resizes the canvas, which can stop
+   * the page for a moment.
+   */
+  const RESTORE_MS = 500
   /** `?governor=0`: the engine's own behaviour, to compare or to rule this out. */
   const GOVERNOR_OFF = (() => { try { return new URLSearchParams(window.location.search).get('governor') === '0' } catch { return false } })()
   /** Nothing has changed for this long: the engine may refresh slowly too. */
@@ -1395,11 +1402,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const settleRenderer = (): void => {
     if (!governorReady) return
     cameraMoving = false
-    resolution.pause()
+    gesture.pause()
     // A capture owns the buffer and its size while it runs.
     if (shotSession) return
     setDensity(baseDensity)
     holdEffects(false)
+    wakeRenderer()
+  }
+  /** The camera stopped: the picture sharpens a little later (RESTORE_MS). */
+  const cameraStopped = (): void => {
+    if (!governorReady) return
+    cameraMoving = false
+    gesture.pause()
     wakeRenderer()
   }
   {
@@ -1430,15 +1444,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const cam = world.camera.three
       const moved = !seenCam.equals(cam.matrixWorld) || !seenProj.equals(cam.projectionMatrix)
       const changed = moved || renderer.needsUpdate || !world.scene.three.children.every(still)
-      if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { settleRenderer(); fragmentUpdates.request() }
+      if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { cameraStopped(); fragmentUpdates.request() }
+      if (!moved && !cameraMoving && now - lastMoveFrame > RESTORE_MS
+        && (effectsHeld || Math.abs(wr.getPixelRatio() - baseDensity) > 1e-3) && !shotSession) settleRenderer()
       if (!frameGate.shouldRender(now, changed)) return
       if (moved && !shotSession) {
         // Judged by the camera, not by input events: walking and turntables count.
-        if (cameraMoving) {
-          const scale = resolution.frame(now, now - lastMoveFrame)
-          holdEffects(scale < 1)
-          setDensity(baseDensity * scale)
-        }
+        const scale = cameraMoving ? gesture.frame(now, now - lastMoveFrame) : gesture.start(now)
+        holdEffects(scale < 1)
+        setDensity(baseDensity * scale)
         cameraMoving = true
         lastMoveFrame = now
         fragmentUpdates.request()
@@ -1917,7 +1931,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
   }
   const onCameraRest = (): void => {
-    settleRenderer()
+    cameraStopped()
     pointCloudInstance?.setInteractionActive(false)
     fragmentUpdates.request()
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
@@ -5511,6 +5525,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (coarsePointer) baseDensity = densityFor(quality)
       // Another cost per pixel: what was learnt about this GPU starts over.
       resolution = new ResolutionGovernor(baseDensity >= 1.5 ? 0.5 : 0.7)
+      gesture = new GestureScale(resolution)
       settleRenderer()
       if (!postproductionReady) return
       try {

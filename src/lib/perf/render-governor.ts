@@ -145,3 +145,41 @@ export class ResolutionGovernor {
     return this.scale
   }
 }
+
+/** A move this long (walking, a turntable) takes a new scale without waiting for its end. */
+export const LONG_MOVE_MS = 6_000
+
+/**
+ * When the governor's scale reaches the canvas. Resizing the canvas makes the
+ * page stop while it happens: about 50 ms at the start of a drag, up to 760 ms in
+ * the middle of one (integrated GPU, map on). So a gesture keeps the scale it
+ * started with, and what it teaches is for the next one.
+ */
+export class GestureScale {
+  private applied = 1
+  private startedAt = 0
+
+  constructor(private readonly governor: ResolutionGovernor) {}
+
+  /** The camera starts to move: the scale of this gesture. */
+  start(now: number): number {
+    this.startedAt = now
+    this.applied = this.governor.scale
+    return this.applied
+  }
+
+  /** One frame of the gesture; `dt` is the time since the previous one. */
+  frame(now: number, dt: number): number {
+    // While a new scale waits, frames say nothing about it: judging it by them
+    // would undo it as useless.
+    if (this.governor.scale === this.applied) this.governor.frame(now, dt)
+    if (this.governor.scale !== this.applied && now - this.startedAt > LONG_MOVE_MS) {
+      this.startedAt = now
+      this.applied = this.governor.scale
+    }
+    return this.applied
+  }
+
+  /** The camera stopped. */
+  pause(): void { this.governor.pause() }
+}
