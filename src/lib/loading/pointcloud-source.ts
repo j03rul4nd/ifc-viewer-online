@@ -224,6 +224,16 @@ export function createPointCloudSourceAdapter(deps: PointCloudSourceDeps): Sourc
 
     const decode: LaneTicket = await ctx.acquire('decode')
     let cloudId: string | null = null
+    let framedEarly = false
+    const frameCloud = (system: PointCloudSystemAPI, id: string): void => {
+      try {
+        if (deps.shouldFrame(ctx.opts, id)) system.frame(id)
+        // A scan the model view cannot show (a georeferenced tile around the
+        // building, or one far from it) is framed with the model, or it looks
+        // like nothing loaded.
+        else if (ctx.opts.frame !== false) system.frameIfOutOfSight?.(id)
+      } catch { /* framing is a courtesy, never a failure */ }
+    }
     try {
       const result = await runner.runPointCloudLoad({
         file,
@@ -240,6 +250,13 @@ export function createPointCloudSourceAdapter(deps: PointCloudSourceDeps): Sourc
         resolveAlignment: () => deps.alignmentInputs(),
         onStage: (stage) => { enter(stage) },
         onProgress: (p) => {
+          // Frame as soon as the first points exist, on the header's box: the
+          // scan then streams into a view that is already looking at it,
+          // instead of the camera jumping only once everything has decoded.
+          if (!framedEarly && cloudId && p.points > 0) {
+            framedEarly = true
+            frameCloud(system, cloudId)
+          }
           enter('decode').progress(p.fraction, {
             done: p.points,
             total: p.totalPoints ?? undefined,
@@ -268,13 +285,9 @@ export function createPointCloudSourceAdapter(deps: PointCloudSourceDeps): Sourc
       undo(runner, system, committedId)
       throw err
     }
-    try {
-      if (deps.shouldFrame(ctx.opts, committedId)) system.frame(committedId)
-      // A scan the model view cannot show (a georeferenced tile around the
-      // building, or one far from it) is framed with the model, or it looks
-      // like nothing loaded.
-      else if (ctx.opts.frame !== false) system.frameIfOutOfSight?.(committedId)
-    } catch { /* framing is a courtesy, never a failure */ }
+    // Already framed on the header box while decoding: a second move at the
+    // end would read as a hiccup, not a correction.
+    if (!framedEarly) frameCloud(system, committedId)
     return { resultId: committedId, fromCache: false }
   }
 

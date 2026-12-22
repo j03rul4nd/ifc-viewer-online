@@ -10,6 +10,7 @@ import type { SplatHost, SplatLayerHandle } from './splat-layer'
 import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { isLowMemoryDevice } from '../geo/scene-budget'
 import { createLogger } from '../logger'
+import { isLightMotionDevice, prefersReducedMotion, runRevealTween } from '../pointcloud/pc-reveal'
 import { getSplatLayer, listSplatLayers, registerSplatLayer, removeAllSplatLayers } from './splat-registry'
 
 const log = createLogger('splat-drop')
@@ -80,13 +81,19 @@ export function splatFailureOf(file: string, e: unknown): SplatFailure {
   return { file, reason: 'failed', detail }
 }
 
+/** Splat arrival reveal length for this device (0 = instant). */
+export function splatRevealMs(): number {
+  if (prefersReducedMotion()) return 0
+  return isLightMotionDevice() ? 900 : 1_400
+}
+
 /**
  * Open the splats of a drop; returns the files that are NOT splats (plain
  * point-cloud .ply files and unused georef sidecars go back to normal routing).
  * Every splat that is refused or fails is reported through `onError`.
  */
 export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost | null, onError?: (f: SplatFailure) => void): Promise<File[]> {
-  const { isSplatPlyFile, loadSplat } = await import('./splat-layer')
+  const { isSplatPlyFile, loadSplat, arrivalViewOf } = await import('./splat-layer')
   const splats = [...split.splats]
   const back: File[] = []
   for (const ply of split.plys) {
@@ -112,6 +119,13 @@ export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost
         lowMemory: isLowMemoryDevice(),
       })
       registerSplatLayer(handle, () => h.requestRender())
+      // Arrive gently: a soft front grows from the subject outward. Drawn on the
+      // handle directly (not the store) so the panel does not re-render per frame.
+      // Reduced motion: it is simply there.
+      runRevealTween((p) => handle.setRevealProgress(p), splatRevealMs())
+      // Glide to it: a splat at the origin, or georeferenced away from the
+      // model, would otherwise reveal itself where nobody is looking.
+      void arrivalViewOf(handle).then((view) => { if (view && h.setView) h.setView(view.position, view.target, true) })
       if (handle.decimatedFrom) onError?.({ file: file.name, reason: 'decimated', count: handle.decimatedFrom, max: handle.count })
     } catch (e) {
       log.error(`could not open splat ${file.name}`, e)

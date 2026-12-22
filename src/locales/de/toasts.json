@@ -8,6 +8,7 @@
     "urlLoadFailed": "Das verlinkte Modell konnte nicht geladen werden: {{message}}",
     "mapFailed": "Der Kartenmodus ließ sich nicht öffnen: {{message}}",
     "scanLoadFailed": "Der verlinkte Scan konnte nicht geladen werden: {{message}}",
+    "scanLoaded": "„{{fileName}}\" ist geladen — {{count}} Punkte",
     "loadFailedNamed": "\"{{fileName}}\" konnte nicht geladen werden — {{reason}}",
     "serverProcessingAction": "Streaming-Laden für schwere Modelle (Early Access)",
     "serverProcessingOffer": "Diese Datei könnte für dieses Gerät zu schwer sein. Würde Ihnen Streaming-Laden von unseren Servern helfen?",

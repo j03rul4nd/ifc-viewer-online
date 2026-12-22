@@ -8,6 +8,7 @@
     "urlLoadFailed": "Could not load the linked model: {{message}}",
     "mapFailed": "Map mode could not open: {{message}}",
     "scanLoadFailed": "Could not load the linked scan: {{message}}",
+    "scanLoaded": "\"{{fileName}}\" is in — {{count}} points",
     "loadFailedNamed": "\"{{fileName}}\" could not be loaded — {{reason}}",
     "serverProcessingAction": "Streamed loading for heavy models (early access)",
     "serverProcessingOffer": "This file may be too heavy for this device. Would streamed loading from our servers help you?",

@@ -34,3 +34,18 @@ export function scanNeedsFraming(scan: Box3Like | null, model: Box3Like | null):
   const m = diag(model)
   return m <= 0 || diag(scan) > DWARF_RATIO * m
 }
+
+/** A model whose centre is within this many scan diagonals of the scan's is "near". */
+export const NEAR_RATIO = 0.75
+
+/**
+ * Should the model be included in the framing of a scan? Only when it is near:
+ * a building inside or beside the tile adds context, but a model a kilometre
+ * away would shrink the scan to a speck in a mostly empty view.
+ */
+export function modelNearScan(scan: Box3Like, model: Box3Like): boolean {
+  if (!disjoint(scan, model)) return true
+  const c = (b: Box3Like) => ({ x: (b.min.x + b.max.x) / 2, y: (b.min.y + b.max.y) / 2, z: (b.min.z + b.max.z) / 2 })
+  const a = c(scan), b = c(model)
+  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) <= NEAR_RATIO * Math.max(diag(scan), diag(model))
+}

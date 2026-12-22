@@ -3,11 +3,12 @@
 
 import * as THREE from 'three'
 import { importRealityCapture } from './import'
+import { prefersReducedMotion, runRevealTween, SEQUENCE_REVEAL_MS } from '../pointcloud/pc-reveal'
 
 export interface RealityViewerApi {
   drawingHost(): { scene: THREE.Scene; requestRender(): void }
   /** Only its camera setter is used, to frame the capture. */
-  splatHost(): { setView(position: THREE.Vector3, target: THREE.Vector3): void } | null
+  splatHost(): { setView(position: THREE.Vector3, target: THREE.Vector3, smooth?: boolean): void } | null
 }
 
 /** A three-quarter view from above that holds the whole box. */
@@ -27,7 +28,14 @@ export async function openRealityDrop(files: File[], getApi: () => RealityViewer
   const api = getApi()
   if (!api) return files
   const host = api.drawingHost()
-  const r = await importRealityCapture(files, { scene: host.scene, requestRender: host.requestRender, frameBox: (b) => { const v = viewForBox(b); api.splatHost()?.setView(v.position, v.target) } })
+  const r = await importRealityCapture(files, { scene: host.scene, requestRender: host.requestRender, frameBox: (b) => { const v = viewForBox(b); api.splatHost()?.setView(v.position, v.target, true) } })
+  // The capture lays itself down: frustums appear along the path in capture
+  // order, the trajectory draws behind them, the sparse points fill in. Under
+  // reduced motion everything is simply there.
+  for (const l of r.layers) {
+    runRevealTween((p) => { l.setRevealProgress(p); host.requestRender() },
+      prefersReducedMotion() ? 0 : SEQUENCE_REVEAL_MS, undefined, (t) => t < 1 ? 1 - Math.pow(1 - t, 2) : 1)
+  }
   for (const l of r.layers) notify({ kind: 'imported', name: l.capture.name, cameras: l.capture.poses.length, points: l.points?.count ?? 0 })
   for (const e of r.errors) notify({ kind: 'failed', file: e.file, detail: e.message })
   return r.rest
