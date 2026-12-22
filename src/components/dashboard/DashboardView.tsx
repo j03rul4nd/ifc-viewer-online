@@ -27,7 +27,7 @@ import { useCloudAccountStore, openFeatureRequest } from '../../stores/cloudAcco
 import { useEntitlement } from '../../hooks/useEntitlement'
 import { isCloudEnabled } from '../../lib/cloud/api-client'
 import {
-  createApiKey, createCheckout, createPortal as createBillingPortal,
+  createApiKey, getEntitlement,
   listApiKeys, revokeApiKey, listCertificates,
   getBranding, putBranding, deleteBranding, MAX_LOGO_BYTES,
   type ApiKeySummary, type CreatedApiKey, type HistoryCertificate,
@@ -39,7 +39,9 @@ import { pricingPath } from '../../lib/pricing/pricing-paths'
 import { trackCheckoutStarted, trackDashboardCta } from '../../lib/analytics'
 import { toast } from '../../stores/toastStore'
 import { pageState, type DashboardState } from './dashboard-state'
-import { isBillingEnabled, isBillingOffCode, handleBillingOffCheckout } from '../../lib/cloud/pro-reserve'
+import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
+import { startCheckout, openPortal } from '../../lib/billing/billing-actions'
+import PastDueBanner from '../account/PastDueBanner'
 import { ProReserveBlock, WelcomeCard, useFirstWelcome } from '../account/ProReserve'
 import MyDeliverables from '../honey/MyDeliverables'
 
@@ -178,6 +180,18 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
   const state: DashboardState = pageState(status, entitlement.plan, entitlement.status, certs.length)
   const cta = (c: Cta) => trackDashboardCta({ cta: c, state })
 
+  // Payment failed: the banner names the last day of the grace period, which
+  // only the Worker knows (the Clerk cache carries plan + status only).
+  const [graceUntil, setGraceUntil] = useState<string | null>(null)
+  useEffect(() => {
+    if (state !== 'past_due' || !getToken) return
+    let cancelled = false
+    void getToken().then((token) => (token ? getEntitlement(token) : null)).then((r) => {
+      if (!cancelled && r?.ok) setGraceUntil(r.value.graceUntil)
+    })
+    return () => { cancelled = true }
+  }, [state, getToken])
+
   const lang = i18n.language || undefined
   const prices = useMemo(() => {
     const pro = planDef('pro'), team = planDef('reception')
@@ -192,29 +206,19 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
   const openViewer = () => { cta('open_viewer'); onOpenViewer() }
   const handleCheckout = async () => {
     cta('checkout')
-    // Payments not open: keep the interest inline (reserve block), never a
-    // dead-end toast or a redirect.
+    // No API at all: keep the interest inline (reserve block).
     const toWaitlist = () => setBillingOff(true)
     const token = await getToken?.()
     if (!token || !cloud) { toWaitlist(); return }
     setBusy('checkout'); trackCheckoutStarted({ interval: 'year' })
-    const r = await createCheckout(token, { plan: 'pro', interval: 'year' }); setBusy(null)
-    if (r.ok) window.location.href = r.value.url
-    else if (isBillingOffCode(r.error.code)) {
-      toWaitlist()
-      // Payments not open: the Clerk email joins the Pro waitlist (T-370).
-      setBusy('checkout')
-      await handleBillingOffCheckout(email, (i18n.language || 'en').slice(0, 2), { toast, t })
-      setBusy(null)
-    }
-    else toast(t('errors.generic'), 'error')
+    // Success leaves for Stripe; a failure opens /billing/return (error, or
+    // disabled with the waitlist) instead of a mute toast.
+    await startCheckout(token, { plan: 'pro', interval: 'year' }); setBusy(null)
   }
   const handlePortal = async () => {
     cta('billing_portal')
     const token = await getToken?.(); if (!token) return
-    setBusy('portal'); const r = await createBillingPortal(token); setBusy(null)
-    if (r.ok) window.location.href = r.value.url
-    else toast(r.error.code === 'service_disabled' || r.error.code === 'cloud_disabled' ? t('billing.notYet') : t('errors.generic'), 'info', { duration: 6000 })
+    setBusy('portal'); await openPortal(token); setBusy(null)
   }
   const handleCreateKey = async () => {
     const token = await getToken?.(); if (!token) return
@@ -500,10 +504,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
         ) : (
           <>
             {state === 'past_due' && (
-              <div role="alert" className="mb-5 rounded-lg border px-5 py-4 flex flex-wrap items-center justify-between gap-3" style={{ borderColor: 'var(--warn)', background: 'var(--surface)' }}>
-                <p className="text-[13px]">{t('plan.pastDue')}</p>
-                <button onClick={() => void handlePortal()} disabled={busy === 'portal'} className={btn} style={S.primary}>{busy === 'portal' ? t('plan.redirecting') : t('dash.pastDueCta')}</button>
-              </div>
+              <PastDueBanner graceUntil={graceUntil} busy={busy === 'portal'} onUpdateCard={() => void handlePortal()} />
             )}
             <div className="flex flex-col gap-4">
               {tab === 'settings' ? settings

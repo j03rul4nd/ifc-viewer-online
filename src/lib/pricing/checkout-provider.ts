@@ -52,7 +52,7 @@ export function liveCheckoutProvider(deps: LiveCheckoutDeps): CheckoutProvider {
       const r = await deps.createCheckout(token, order)
       if (!r.ok) return { status: 'failed', reason: isBillingOffCode(r.error.code) ? BILLING_OFF : OWN_WORDS.has(r.error.code) ? r.error.code : (r.error.message ?? r.error.code) }
       deps.redirect(r.value.url)
-      // The page is leaving for Stripe; the result comes back on ?billing=success|cancel.
+      // The page is leaving for Stripe; the result comes back on /billing/return.
       return new Promise<CheckoutOutcome>(() => {})
     },
   }

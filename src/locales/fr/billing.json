@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Facturation · IFC Viewer Online"
+  },
+  "brand": "IFC Viewer Online",
+  "contact": "Une question sur un paiement ? Écrivez-nous à {{email}}.",
+  "home": "Retour à l'accueil",
+  "account": "Aller à votre compte",
+  "openViewer": "Ouvrir la visionneuse",
+  "pricing": "Voir les offres et les prix",
+  "retry": "Réessayer",
+  "manage": "Gérer la facturation",
+  "price": {
+    "month": "{{amount}} par mois, TVA incluse",
+    "year": "{{amount}} par an, TVA incluse"
+  },
+  "signedOut": {
+    "title": "Connectez-vous pour voir votre offre",
+    "body": "Votre paiement est en sécurité. Connectez-vous avec le compte utilisé pour payer afin de terminer.",
+    "cta": "Se connecter"
+  },
+  "success": {
+    "checkingTitle": "Confirmation de votre paiement…",
+    "checkingBody": "Le paiement est passé. Nous faisons passer votre compte à Pro ; cela prend généralement quelques secondes.",
+    "doneTitle": "Bienvenue dans Pro",
+    "doneBody": "Votre compte est sur Pro et tout est prêt. La facture arrive par e-mail.",
+    "slowTitle": "Votre paiement est passé. L'activation prend un peu plus de temps",
+    "slowBody": "Vous n'avez rien d'autre à faire : votre offre s'active toute seule d'ici une minute ou deux. Vous pouvez vérifier à nouveau maintenant, ou nous écrire si ce n'est pas le cas.",
+    "check": "Vérifier à nouveau"
+  },
+  "canceled": {
+    "title": "Aucun montant n'a été débité",
+    "body": "Vous avez quitté la page de paiement avant de payer. Votre carte n'a pas été débitée et votre offre n'a pas changé."
+  },
+  "portal": {
+    "loading": "Lecture de votre offre…",
+    "active": {
+      "title": "Votre offre Pro est active",
+      "body": "Rien n'a changé. Votre carte, votre offre et vos factures sont à jour."
+    },
+    "renewed": {
+      "title": "Votre offre Pro continue",
+      "body": "La résiliation est annulée. L'offre se renouvelle normalement."
+    },
+    "cancelScheduled": {
+      "title": "Votre offre va se terminer",
+      "body": "Vous gardez Pro jusqu'à la fin de la période payée et ne serez plus débité. Vous pouvez la reprendre à tout moment d'ici là."
+    },
+    "changed": {
+      "title": "Votre offre a changé",
+      "month": "Vous êtes désormais facturé au mois.",
+      "year": "Vous êtes désormais facturé à l'année."
+    },
+    "pastDue": {
+      "title": "Votre dernier paiement a échoué",
+      "body": "Pro reste actif le temps de mettre à jour votre carte."
+    },
+    "ended": {
+      "title": "Votre offre Pro est terminée",
+      "body": "Votre compte est sur Free. Tout ce qui était gratuit le reste."
+    },
+    "none": {
+      "title": "Aucun abonnement sur ce compte",
+      "body": "Ce compte n'a pas encore d'offre payante."
+    },
+    "updated": {
+      "title": "De retour du portail de facturation",
+      "body": "Toute modification faite là-bas est enregistrée et s'applique d'elle-même. Votre offre reste Pro."
+    }
+  },
+  "error": {
+    "title": "Impossible d'ouvrir la page de paiement",
+    "body": "Un problème est survenu de notre côté ou sur la connexion. Rien n'a été débité. Réessayez dans un instant.",
+    "portalTitle": "Impossible d'ouvrir le portail de facturation",
+    "portalBody": "Un problème est survenu de notre côté ou sur la connexion. Votre offre n'a pas changé. Réessayez dans un instant."
+  },
+  "disabled": {
+    "title": "Les paiements ne sont pas encore ouverts",
+    "body": "Pro ouvre bientôt. Laissez votre e-mail et nous vous écrirons le jour de l'ouverture des paiements. Sans carte, sans engagement.",
+    "email": "E-mail",
+    "submit": "Me prévenir",
+    "sending": "Enregistrement…",
+    "done": "Vous êtes sur la liste. Nous écrirons à {{email}} à l'ouverture des paiements.",
+    "failed": "Impossible d'enregistrer pour l'instant. Réessayez dans un instant."
+  },
+  "facts": {
+    "plan": "Offre",
+    "renewal": "Prochain renouvellement",
+    "end": "Se termine le"
+  }
+}

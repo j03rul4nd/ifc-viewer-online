@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Billing · IFC Viewer Online"
+  },
+  "brand": "IFC Viewer Online",
+  "contact": "Questions about a payment? Write to {{email}}.",
+  "home": "Back to the home page",
+  "account": "Go to your account",
+  "openViewer": "Open the viewer",
+  "pricing": "See plans and prices",
+  "retry": "Try again",
+  "manage": "Manage billing",
+  "price": {
+    "month": "{{amount}} a month, VAT included",
+    "year": "{{amount}} a year, VAT included"
+  },
+  "signedOut": {
+    "title": "Sign in to see your plan",
+    "body": "Your payment is safe. Sign in with the account you paid with to finish.",
+    "cta": "Sign in"
+  },
+  "success": {
+    "checkingTitle": "Confirming your payment…",
+    "checkingBody": "The payment went through. We are switching your account to Pro; this usually takes a few seconds.",
+    "doneTitle": "Welcome to Pro",
+    "doneBody": "Your account is on Pro and everything is ready. The invoice is on its way to your email.",
+    "slowTitle": "Your payment went through. Activation is taking a little longer",
+    "slowBody": "There is nothing else to do: your plan switches on by itself in a minute or two. You can check again now, or write to us if it does not.",
+    "check": "Check again"
+  },
+  "canceled": {
+    "title": "No charge was made",
+    "body": "You left the payment page before paying. Your card was not charged and your plan has not changed."
+  },
+  "portal": {
+    "loading": "Reading your plan…",
+    "active": {
+      "title": "Your Pro plan is active",
+      "body": "Nothing has changed. Your card, plan and invoices are up to date."
+    },
+    "renewed": {
+      "title": "Your Pro plan carries on",
+      "body": "The cancellation is undone. The plan renews as usual."
+    },
+    "cancelScheduled": {
+      "title": "Your plan is set to end",
+      "body": "You keep Pro until the end of the period you paid for and will not be charged again. You can resume it at any time before then."
+    },
+    "changed": {
+      "title": "Your plan has changed",
+      "month": "You are now billed monthly.",
+      "year": "You are now billed yearly."
+    },
+    "pastDue": {
+      "title": "Your last payment failed",
+      "body": "Pro stays on while you update your card."
+    },
+    "ended": {
+      "title": "Your Pro plan has ended",
+      "body": "Your account is on Free. Everything that was free stays free."
+    },
+    "none": {
+      "title": "No subscription on this account",
+      "body": "This account has no paid plan yet."
+    },
+    "updated": {
+      "title": "Back from the billing portal",
+      "body": "Any change you made there is saved and applies on its own. Your plan stays Pro."
+    }
+  },
+  "error": {
+    "title": "We could not open the payment page",
+    "body": "Something failed on our side or on the connection. Nothing has been charged. Try again in a moment.",
+    "portalTitle": "We could not open the billing portal",
+    "portalBody": "Something failed on our side or on the connection. Your plan has not changed. Try again in a moment."
+  },
+  "disabled": {
+    "title": "Payments are not open yet",
+    "body": "Pro opens soon. Leave your email and we will write to you the day payments open. No card, no commitment.",
+    "email": "Email",
+    "submit": "Notify me",
+    "sending": "Saving…",
+    "done": "You are on the list. We will write to {{email}} when payments open.",
+    "failed": "We could not save it right now. Try again in a moment."
+  },
+  "facts": {
+    "plan": "Plan",
+    "renewal": "Next renewal",
+    "end": "Ends on"
+  }
+}

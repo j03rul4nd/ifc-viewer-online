@@ -95,6 +95,22 @@ export const createCheckout = (token: string, order: CheckoutOrder) =>
 export const createPortal = (token: string) =>
   request<{ url: string }>(token, '/billing/portal', { method: 'POST', body: '{}' })
 
+/** The caller's subscription as Stripe sees it (read-only; the plan itself is /entitlement). */
+export interface SubscriptionSummary {
+  status: string
+  interval: 'month' | 'year' | null
+  cancelAtPeriodEnd: boolean
+  cancelAt: string | null
+  currentPeriodEnd: string | null
+  priceId: string | null
+  /** Per interval, minor units, VAT included. */
+  amount: number | null
+  currency: string | null
+}
+
+export const getSubscription = (token: string) =>
+  request<{ subscription: SubscriptionSummary | null }>(token, '/billing/subscription')
+
 // ── Ruleset sync (F2 P6) ──────────────────────────────────────────────────────
 // One table, three kinds. `content` is opaque here — the caller serialises and
 // re-validates with the real parsers on import (a remote spec is no more

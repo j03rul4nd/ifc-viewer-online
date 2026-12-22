@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "账单 · IFC Viewer Online"
+  },
+  "brand": "IFC Viewer Online",
+  "contact": "对付款有疑问？请写信至 {{email}}。",
+  "home": "返回首页",
+  "account": "前往你的账户",
+  "openViewer": "打开查看器",
+  "pricing": "查看方案和价格",
+  "retry": "重试",
+  "manage": "管理账单",
+  "price": {
+    "month": "每月 {{amount}}，含增值税",
+    "year": "每年 {{amount}}，含增值税"
+  },
+  "signedOut": {
+    "title": "登录以查看你的方案",
+    "body": "你的付款是安全的。请使用付款时的账户登录以完成。",
+    "cta": "登录"
+  },
+  "success": {
+    "checkingTitle": "正在确认你的付款…",
+    "checkingBody": "付款已完成。我们正在将你的账户切换为 Pro，通常只需几秒钟。",
+    "doneTitle": "欢迎使用 Pro",
+    "doneBody": "你的账户已是 Pro，一切就绪。发票将发送到你的邮箱。",
+    "slowTitle": "付款已完成，激活需要稍长时间",
+    "slowBody": "无需任何操作：你的方案将在一两分钟内自动激活。你可以现在再次检查，如果仍未激活请联系我们。",
+    "check": "再次检查"
+  },
+  "canceled": {
+    "title": "未产生任何扣款",
+    "body": "你在付款前离开了付款页面。你的银行卡未被扣款，方案也没有变化。"
+  },
+  "portal": {
+    "loading": "正在读取你的方案…",
+    "active": {
+      "title": "你的 Pro 方案已生效",
+      "body": "没有任何变化。你的银行卡、方案和发票均为最新。"
+    },
+    "renewed": {
+      "title": "你的 Pro 方案将继续",
+      "body": "取消已撤销。方案将照常续订。"
+    },
+    "cancelScheduled": {
+      "title": "你的方案即将结束",
+      "body": "在已付费周期结束前你仍可使用 Pro，且不会再被扣款。在此之前你可以随时恢复。"
+    },
+    "changed": {
+      "title": "你的方案已更改",
+      "month": "现在按月付费。",
+      "year": "现在按年付费。"
+    },
+    "pastDue": {
+      "title": "上一次付款失败",
+      "body": "在你更新银行卡期间，Pro 仍然有效。"
+    },
+    "ended": {
+      "title": "你的 Pro 方案已结束",
+      "body": "你的账户为 Free。原本免费的功能依然免费。"
+    },
+    "none": {
+      "title": "此账户没有订阅",
+      "body": "此账户还没有付费方案。"
+    },
+    "updated": {
+      "title": "已从账单门户返回",
+      "body": "你在那里所做的任何更改都已保存并会自动生效。你的方案仍为 Pro。"
+    }
+  },
+  "error": {
+    "title": "无法打开付款页面",
+    "body": "我们这边或网络连接出现问题。未产生任何扣款。请稍后再试。",
+    "portalTitle": "无法打开账单门户",
+    "portalBody": "我们这边或网络连接出现问题。你的方案没有变化。请稍后再试。"
+  },
+  "disabled": {
+    "title": "付款尚未开放",
+    "body": "Pro 即将推出。留下你的邮箱，付款开放当天我们会通知你。无需银行卡，无需承诺。",
+    "email": "电子邮箱",
+    "submit": "通知我",
+    "sending": "正在保存…",
+    "done": "你已在名单中。付款开放时我们会写信至 {{email}}。",
+    "failed": "现在无法保存，请稍后再试。"
+  },
+  "facts": {
+    "plan": "方案",
+    "renewal": "下次续订",
+    "end": "结束日期"
+  }
+}

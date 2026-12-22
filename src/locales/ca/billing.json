@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Facturació · IFC Viewer Online"
+  },
+  "brand": "IFC Viewer Online",
+  "contact": "Dubtes sobre un pagament? Escriu-nos a {{email}}.",
+  "home": "Tornar a la portada",
+  "account": "Anar al teu compte",
+  "openViewer": "Obrir el visor",
+  "pricing": "Veure plans i preus",
+  "retry": "Tornar-ho a provar",
+  "manage": "Gestionar la facturació",
+  "price": {
+    "month": "{{amount}} al mes, IVA inclòs",
+    "year": "{{amount}} l'any, IVA inclòs"
+  },
+  "signedOut": {
+    "title": "Inicia sessió per veure el teu pla",
+    "body": "El teu pagament està a recer. Inicia sessió amb el compte amb què vas pagar per acabar.",
+    "cta": "Iniciar sessió"
+  },
+  "success": {
+    "checkingTitle": "Confirmant el pagament…",
+    "checkingBody": "El pagament s'ha fet. Estem passant el teu compte a Pro; sol trigar uns segons.",
+    "doneTitle": "Benvingut a Pro",
+    "doneBody": "El teu compte ja és Pro i tot està a punt. La factura és de camí al teu correu.",
+    "slowTitle": "El pagament s'ha fet. L'activació triga una mica més",
+    "slowBody": "No has de fer res: el pla s'activa sol en un parell de minuts. Pots tornar-ho a comprovar ara o escriure'ns si no s'activa.",
+    "check": "Tornar a comprovar"
+  },
+  "canceled": {
+    "title": "No s'ha fet cap càrrec",
+    "body": "Vas sortir de la pàgina de pagament abans de pagar. No s'ha cobrat res a la targeta i el pla no ha canviat."
+  },
+  "portal": {
+    "loading": "Llegint el teu pla…",
+    "active": {
+      "title": "El teu pla Pro és actiu",
+      "body": "No ha canviat res. La targeta, el pla i les factures estan al dia."
+    },
+    "renewed": {
+      "title": "El teu pla Pro continua",
+      "body": "La cancel·lació s'ha desfet. El pla es renova amb normalitat."
+    },
+    "cancelScheduled": {
+      "title": "El teu pla s'acabarà",
+      "body": "Conserves Pro fins al final del període pagat i no se't tornarà a cobrar. El pots reprendre quan vulguis abans d'aquesta data."
+    },
+    "changed": {
+      "title": "El teu pla ha canviat",
+      "month": "Ara pagues mensualment.",
+      "year": "Ara pagues anualment."
+    },
+    "pastDue": {
+      "title": "El teu últim pagament ha fallat",
+      "body": "Pro continua actiu mentre actualitzes la targeta."
+    },
+    "ended": {
+      "title": "El teu pla Pro s'ha acabat",
+      "body": "El teu compte és Free. Tot el que era gratuït continua sent gratuït."
+    },
+    "none": {
+      "title": "Aquest compte no té subscripció",
+      "body": "Aquest compte encara no té cap pla de pagament."
+    },
+    "updated": {
+      "title": "De tornada del portal de facturació",
+      "body": "Qualsevol canvi que hi fessis està desat i s'aplica sol. El teu pla continua sent Pro."
+    }
+  },
+  "error": {
+    "title": "No hem pogut obrir la pàgina de pagament",
+    "body": "Alguna cosa ha fallat per part nostra o en la connexió. No s'ha cobrat res. Torna-ho a provar d'aquí a un moment.",
+    "portalTitle": "No hem pogut obrir el portal de facturació",
+    "portalBody": "Alguna cosa ha fallat per part nostra o en la connexió. El teu pla no ha canviat. Torna-ho a provar d'aquí a un moment."
+  },
+  "disabled": {
+    "title": "Els pagaments encara no estan oberts",
+    "body": "Pro obre aviat. Deixa'ns el correu i t'escriurem el dia que s'obrin els pagaments. Sense targeta, sense compromís.",
+    "email": "Correu electrònic",
+    "submit": "Avisa'm",
+    "sending": "Desant…",
+    "done": "Ets a la llista. Escriurem a {{email}} quan s'obrin els pagaments.",
+    "failed": "No ho hem pogut desar ara. Torna-ho a provar d'aquí a un moment."
+  },
+  "facts": {
+    "plan": "Pla",
+    "renewal": "Propera renovació",
+    "end": "S'acaba el"
+  }
+}

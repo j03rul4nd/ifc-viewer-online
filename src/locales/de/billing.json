@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Abrechnung · IFC Viewer Online"
+  },
+  "brand": "IFC Viewer Online",
+  "contact": "Fragen zu einer Zahlung? Schreib uns an {{email}}.",
+  "home": "Zur Startseite",
+  "account": "Zu deinem Konto",
+  "openViewer": "Viewer öffnen",
+  "pricing": "Pläne und Preise ansehen",
+  "retry": "Erneut versuchen",
+  "manage": "Abrechnung verwalten",
+  "price": {
+    "month": "{{amount}} pro Monat, inkl. MwSt.",
+    "year": "{{amount}} pro Jahr, inkl. MwSt."
+  },
+  "signedOut": {
+    "title": "Melde dich an, um deinen Plan zu sehen",
+    "body": "Deine Zahlung ist sicher. Melde dich mit dem Konto an, mit dem du bezahlt hast, um abzuschließen.",
+    "cta": "Anmelden"
+  },
+  "success": {
+    "checkingTitle": "Zahlung wird bestätigt…",
+    "checkingBody": "Die Zahlung ist eingegangen. Wir stellen dein Konto auf Pro um; das dauert meist nur ein paar Sekunden.",
+    "doneTitle": "Willkommen bei Pro",
+    "doneBody": "Dein Konto ist jetzt Pro und alles ist bereit. Die Rechnung ist per E-Mail unterwegs.",
+    "slowTitle": "Deine Zahlung ist eingegangen. Die Aktivierung dauert etwas länger",
+    "slowBody": "Du musst nichts weiter tun: Dein Plan wird in ein, zwei Minuten von selbst aktiviert. Du kannst jetzt erneut prüfen oder uns schreiben, falls nicht.",
+    "check": "Erneut prüfen"
+  },
+  "canceled": {
+    "title": "Es wurde nichts belastet",
+    "body": "Du hast die Zahlungsseite vor dem Bezahlen verlassen. Deine Karte wurde nicht belastet und dein Plan ist unverändert."
+  },
+  "portal": {
+    "loading": "Plan wird gelesen…",
+    "active": {
+      "title": "Dein Pro-Plan ist aktiv",
+      "body": "Nichts hat sich geändert. Karte, Plan und Rechnungen sind auf dem neuesten Stand."
+    },
+    "renewed": {
+      "title": "Dein Pro-Plan läuft weiter",
+      "body": "Die Kündigung ist zurückgenommen. Der Plan verlängert sich wie gewohnt."
+    },
+    "cancelScheduled": {
+      "title": "Dein Plan wird enden",
+      "body": "Du behältst Pro bis zum Ende des bezahlten Zeitraums und wirst nicht erneut belastet. Du kannst ihn bis dahin jederzeit fortsetzen."
+    },
+    "changed": {
+      "title": "Dein Plan wurde geändert",
+      "month": "Du zahlst jetzt monatlich.",
+      "year": "Du zahlst jetzt jährlich."
+    },
+    "pastDue": {
+      "title": "Deine letzte Zahlung ist fehlgeschlagen",
+      "body": "Pro bleibt aktiv, während du deine Karte aktualisierst."
+    },
+    "ended": {
+      "title": "Dein Pro-Plan ist beendet",
+      "body": "Dein Konto ist auf Free. Alles, was kostenlos war, bleibt kostenlos."
+    },
+    "none": {
+      "title": "Kein Abonnement für dieses Konto",
+      "body": "Dieses Konto hat noch keinen bezahlten Plan."
+    },
+    "updated": {
+      "title": "Zurück aus dem Abrechnungsportal",
+      "body": "Jede Änderung, die du dort vorgenommen hast, ist gespeichert und wird automatisch übernommen. Dein Plan bleibt Pro."
+    }
+  },
+  "error": {
+    "title": "Die Zahlungsseite konnte nicht geöffnet werden",
+    "body": "Bei uns oder bei der Verbindung ist etwas schiefgegangen. Es wurde nichts belastet. Versuche es gleich noch einmal.",
+    "portalTitle": "Das Abrechnungsportal konnte nicht geöffnet werden",
+    "portalBody": "Bei uns oder bei der Verbindung ist etwas schiefgegangen. Dein Plan ist unverändert. Versuche es gleich noch einmal."
+  },
+  "disabled": {
+    "title": "Zahlungen sind noch nicht geöffnet",
+    "body": "Pro startet bald. Hinterlass deine E-Mail und wir schreiben dir, sobald Zahlungen möglich sind. Keine Karte, keine Verpflichtung.",
+    "email": "E-Mail",
+    "submit": "Benachrichtige mich",
+    "sending": "Wird gespeichert…",
+    "done": "Du stehst auf der Liste. Wir schreiben an {{email}}, sobald Zahlungen möglich sind.",
+    "failed": "Das konnte gerade nicht gespeichert werden. Versuche es gleich noch einmal."
+  },
+  "facts": {
+    "plan": "Plan",
+    "renewal": "Nächste Verlängerung",
+    "end": "Endet am"
+  }
+}

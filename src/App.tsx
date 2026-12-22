@@ -61,6 +61,7 @@ import { isPricingPreview } from './lib/pricing/pricing-preview'
 import DashboardView from './components/dashboard/DashboardView'
 import AdminView from './components/dashboard/AdminView'
 import { isAccountEnabled, openFeatureRequest, useCloudAccountStore } from './stores/cloudAccountStore'
+import { isBillingReturnPath } from './lib/billing/billing-return'
 import { feedbackAllowed, hasPendingDraft, takePendingDraft } from './lib/feedback-gate'
 
 // Client-side admin gate: a UX fast-path only — the REAL boundary is the
@@ -122,6 +123,9 @@ const LazySupplierUploadPage = React.lazy(() =>
   Promise.all([import('./components/workspace/sections/reception/SupplierUploadPage'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
 // Where the unsubscribe link of every client e-mail leads. Always reachable.
 const LazyUnsubscribePage = React.lazy(() => import('./components/workspace/sections/mail/UnsubscribePage'))
+// Every way back from Stripe (T-490): own chunk, own `billing` namespace.
+const LazyBillingReturnPage = React.lazy(() =>
+  Promise.all([import('./components/billing/BillingReturnPage'), i18n.loadNamespaces('billing')]).then(([m]) => m))
 const LazyPlansSite = React.lazy(() => import('./components/plans/PlansSite'))
 import type { SharedReportPayload } from './components/SharedReportView'
 import DemoGallery from './components/DemoGallery'
@@ -843,6 +847,7 @@ export default function App() {
       if (rel === '/sketch' || rel === '/sketch/') return 'sketch'
       if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isPricingPreview()) return 'workspace'
       if (rel === '/unsubscribe' || rel === '/unsubscribe/') return 'unsubscribe'
+      if (isAccountEnabled() && isBillingReturnPath(rel)) return 'billingReturn'
       if ((rel === '/deliver' || rel === '/deliver/') && import.meta.env.VITE_FEATURE_SUPPLIER_UPLOAD === 'true') return 'deliver'
       if ((rel === '/plans' || rel.startsWith('/plans/')) && isPricingPreview()) return 'plans'
       // Dedicated auth pages (F2) — only exist when accounts are enabled.
@@ -862,7 +867,7 @@ export default function App() {
   // Locale-driven document meta. Disabled on routes that own their own title
   // and share metadata. This hook lives in the parent, so it would otherwise
   // overwrite blog/article meta after the child effect has set it.
-  useSeo({ enabled: route !== 'ebook' && route !== 'blog' && route !== 'msp' && route !== 'delivery' && route !== 'twin' && route !== 'sketch' })
+  useSeo({ enabled: route !== 'ebook' && route !== 'blog' && route !== 'msp' && route !== 'delivery' && route !== 'twin' && route !== 'sketch' && route !== 'billingReturn' })
 
   // /verify/<cert_hash> — public certificate verification (F1). NOT in the
   // sitemap (the space of hashes is unbounded).
@@ -980,6 +985,8 @@ export default function App() {
       } else if (rel === '/ebook' || rel.startsWith('/ebook/')) {
         setRoute('ebook')
         setEbookRoute(/^\/ebook\/([^/]*)\/?$/.exec(rel)?.[1] ?? '')
+      } else if (isAccountEnabled() && isBillingReturnPath(rel)) {
+        setRoute('billingReturn')
       } else if (isAccountEnabled() && (rel === '/sign-in' || rel.startsWith('/sign-in/'))) {
         setRoute('signin')
       } else if (isAccountEnabled() && (rel === '/sign-up' || rel.startsWith('/sign-up/'))) {
@@ -3264,6 +3271,7 @@ export default function App() {
   const handleSpaNavigate = useCallback((path: string): void => {
     history.pushState(null, '', path)
     if (path.startsWith('/dashboard')) setRoute('dashboard')
+    else if (path.startsWith('/billing/return')) setRoute('billingReturn')
     else if (path.startsWith('/admin/feedback')) setRoute('feedbackAdmin')
     else if (path.startsWith('/call')) setRoute('call')
     else if (path.startsWith('/admin')) setRoute('admin')
@@ -5473,6 +5481,13 @@ export default function App() {
         {route === 'unsubscribe' && (
           <motion.div key="unsubscribe" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} data-route-scroller className="absolute inset-0 overflow-y-auto">
             <React.Suspense fallback={null}><LazyUnsubscribePage /></React.Suspense>
+          </motion.div>
+        )}
+        {route === 'billingReturn' && (
+          <motion.div key="billingReturn" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} data-route-scroller className="absolute inset-0 overflow-y-auto">
+            <React.Suspense fallback={null}>
+              <LazyBillingReturnPage onNavigateHome={handleNavigateToLanding} onOpenViewer={handleNavigateToLanding} onNavigate={handleSpaNavigate} />
+            </React.Suspense>
           </motion.div>
         )}
         {route === 'deliver' && (
