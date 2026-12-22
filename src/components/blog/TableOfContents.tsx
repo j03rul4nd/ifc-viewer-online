@@ -112,7 +112,7 @@ export default function TableOfContents({ headings, label = 'On this page', aria
       {/* ── Desktop sticky sidebar ── */}
       <aside
         aria-label={ariaLabel}
-        className="hidden xl:block w-[220px] shrink-0 self-start sticky top-[70px]"
+        className="hidden xl:block w-[220px] shrink-0 self-start sticky top-[88px]"
       >
         <div className="border border-[var(--border)] rounded-xl p-3 bg-[var(--surface)]">
           <p className="text-[10px] font-mono font-bold tracking-[0.12em] text-[var(--text-faint)] px-2 mb-3">

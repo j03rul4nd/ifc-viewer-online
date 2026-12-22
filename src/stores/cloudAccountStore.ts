@@ -9,6 +9,7 @@
 
 import type { StoredPlan } from '../lib/plans/entitlements'
 import { create } from 'zustand'
+import { rememberAccount } from '../lib/site-nav/account-hint'
 
 export type CloudAccountStatus =
   | 'disabled' // no VITE_CLERK_PUBLISHABLE_KEY — accounts do not exist
@@ -95,3 +96,7 @@ export const useCloudAccountStore = create<CloudAccountState>()((set) => ({
   setAccountModalOpen: (accountModalOpen) => set({ accountModalOpen }),
   setFeatureRequestOpen: (featureRequestOpen) => set({ featureRequestOpen }),
 }))
+
+// The header of every page (static ones too) shows "Sign in" or the dashboard from this.
+rememberAccount(useCloudAccountStore.getState().status)
+useCloudAccountStore.subscribe((s, prev) => { if (s.status !== prev.status) rememberAccount(s.status) })

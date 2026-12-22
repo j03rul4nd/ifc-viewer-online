@@ -9,6 +9,7 @@
 //
 // Never describe the book as free or as a bonus of anything (D-400).
 
+import SiteHeader from './site-header/SiteHeader'
 import { useState, useEffect, useCallback, useRef, type FormEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
@@ -221,13 +222,7 @@ export default function EbookPaidView({ onNavigateToLanding, book }: { onNavigat
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--bg)', color: 'var(--text)', position: 'relative' }}>
-      <header className="border-b border-[var(--border)] px-4 sm:px-7 py-4 flex items-center gap-3 sticky top-0 z-10" style={{ background: 'var(--bg)' }}>
-        <button onClick={onNavigateToLanding} className="flex items-center gap-2 text-[var(--text-dim)] hover:text-[var(--text)] transition-colors">
-          <Icons.Logo size={18} aria-hidden="true" />
-          <span className="text-[13px] font-semibold tracking-tight">IFC Viewer Online</span>
-        </button>
-        <a href={url('blog/')} className="ml-auto text-[12px] text-[var(--text-dim)] hover:text-[var(--text)] transition-colors">Blog</a>
-      </header>
+      <SiteHeader onHome={onNavigateToLanding} />
 
       <main className="flex-1">
         {/* ── Hero ── */}

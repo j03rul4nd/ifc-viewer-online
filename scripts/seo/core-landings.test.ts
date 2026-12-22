@@ -131,7 +131,7 @@ describe('core landings: every language of every family', () => {
       const html = render(f, l)
       for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {
         const href = m[1]
-        if (/^\/(sign-up|privacy|terms)\/?$/.test(href) || href === '/' || /\.(css|ico|svg|png|js)$/.test(href)) continue
+        if (/^\/(sign-in|sign-up|dashboard|account|privacy|terms)\/?$/.test(href) || href === '/' || /\.(css|ico|svg|png|js)$/.test(href)) continue
         // The blog and the fix guides are written at build time, not committed.
         if (/^\/([a-z]{2}\/)?(blog|fix|tools\/fix-duplicate-guids)\//.test(href)) continue
         // The language homes are written by generate-lang-shells.ts at build time.

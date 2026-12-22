@@ -3237,6 +3237,12 @@ export default function App() {
     else setRoute('landing')
   }, [])
 
+  // After signing in: replace the sign-in page, so Back does not return to it.
+  const handleSignedIn = useCallback((to: string): void => {
+    history.replaceState(null, '', to)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, [])
+
   // Project memory (T-392): the offer opens sign-in in a new tab so the
   // loaded model stays put; the Clerk session reaches this tab on its own.
   // `return_session` counts days since the previous visit (local only).
@@ -5539,10 +5545,7 @@ export default function App() {
                 kind={route}
                 theme={landingTheme}
                 onNavigateHome={handleNavigateToLanding}
-                onNavigateWelcome={() => {
-                  history.replaceState(null, '', '/welcome')
-                  setRoute('welcome')
-                }}
+                onDone={handleSignedIn}
               />
             </React.Suspense>
           </motion.div>

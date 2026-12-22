@@ -90,9 +90,10 @@ function chrome(lang) {
   return {
     themeHead: take(/<script data-landing-chrome>try[\s\S]*?<\/script>/, 'theme script'),
     css: take(/<style data-landing-chrome>[\s\S]*?<\/style>/, 'chrome CSS'),
-    header: take(/<header class="lc-top"[\s\S]*?<\/header>/, 'header'),
+    header: take(/<header class="lc-top[\s\S]*?<\/header>/, 'header')
+      .replace(/ aria-current="page"/g, '').replace(/ sn-here/g, ''), // the marks belong to the page it comes from
     next: take(/<section class="lc-next"[\s\S]*?<\/section>/, 'next step'),
-    themeSwitch: take(/<script data-landing-chrome>document[\s\S]*?<\/script>/, 'theme switch'),
+    themeSwitch: take(/<script data-landing-chrome>\(function[\s\S]*?<\/script>/, 'header script'),
   }
 }
 
@@ -122,7 +123,7 @@ const BUCKET = `[{ "AllowedOrigins": ["*"], "AllowedMethods": ["GET", "HEAD"], "
 // light and dark themes.
 const CSS = `
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;font:16px/1.6 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1120px;margin:0 auto;padding:36px 16px 64px}
 a{color:var(--lc-accent-text)}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
@@ -248,6 +249,7 @@ function page(lang) {
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="modulepreload" href="${asset}embed-core.js" />
   <script type="application/ld+json">${json(ld)}</script>
+  <link rel="stylesheet" href="/fonts.css" />
   <style>${CSS}</style>
   ${k.themeHead}
   ${k.css}

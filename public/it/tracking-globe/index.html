@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="it" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mappa di tracciamento spedizioni per il sito: globo 3D</title><meta name="description" content="Incorpora un globo 3D o una mappa delle spedizioni, Cina-Europa o ogni rotta. WordPress, Shopify, SharePoint. 30 KB, senza cookie, col tuo marchio.">
 <link rel="canonical" href="https://www.ifcvieweronline.eu/it/tracking-globe/">
 <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/tracking-globe/">
@@ -19,7 +19,7 @@
 <style>
 :root{--bg:#100f0c;--p:#181714;--r:#21201d;--l:#34332e;--t:#ecebe7;--m:#b2b1ab;--a:#55cac3;--wn:#f2af48}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 Geist,system-ui,sans-serif}
-a{color:var(--a)}a:hover{color:var(--t)}main{max-width:1240px;margin:auto;padding:0 16px 64px}nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;max-width:1240px;margin:auto}nav a{color:var(--t);text-decoration:none;font-weight:600}nav select{width:auto}
+a{color:var(--a)}a:hover{color:var(--t)}main{max-width:1240px;margin:auto;padding:0 16px 64px}
 h1{font-size:clamp(28px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:24px 0 12px;max-width:22ch}.lede{color:var(--m);font-size:17px;max-width:68ch;margin:0 0 28px}
 h2{font-size:22px;letter-spacing:-.01em;margin:48px 0 14px}h3{font-size:13px;font-weight:600;margin:0 0 10px}h4{font-size:12px;font-weight:500;color:var(--m);margin:12px 0 4px}
 .grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}.side{display:grid;gap:12px}.right{position:sticky;top:12px;display:grid;gap:12px;min-width:0}
@@ -32,13 +32,158 @@ input[type=color]{height:32px;padding:2px}textarea.short{min-height:58px}details
 .note{font-size:12px;border:1px solid var(--l);border-inline-start:2px solid var(--wn);color:var(--t);padding:8px 10px;border-radius:7px;margin:8px 0 0}.fixed{color:var(--m);font-size:12px;border-top:1px solid var(--l);padding-top:8px;margin:8px 0 0}
 [hidden]{display:none!important}
 .tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--l);margin:-2px -2px 12px}.tabs button{all:unset;cursor:pointer;padding:8px 12px;font-size:13px;color:var(--m);white-space:nowrap;border-bottom:2px solid transparent}.tabs button[aria-selected=true]{color:var(--t);border-color:var(--a)}
-ol{margin:0 0 10px;padding-inline-start:20px;font-size:13px}li{margin-bottom:5px}.sn{position:relative}pre{margin:0;background:var(--bg);border:1px solid var(--l);border-radius:7px;padding:10px 64px 10px 10px;font:12px/1.5 'Geist Mono',monospace;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}
+ol{margin:0 0 10px;padding-inline-start:20px;font-size:13px}li{margin-bottom:5px}.snip{position:relative}pre{margin:0;background:var(--bg);border:1px solid var(--l);border-radius:7px;padding:10px 64px 10px 10px;font:12px/1.5 'Geist Mono',monospace;white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto}
 button.cp,.btn{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--l);color:var(--t)}button.cp{position:absolute;right:6px;bottom:6px}.btn{display:inline-block;margin-top:4px;padding:7px 12px}.cp:hover,.btn:hover{background:#45433d}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--l);vertical-align:top}th{color:var(--m);font-weight:500;font-size:12px}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.why p,details p{color:var(--m);margin:0;font-size:14px}.why h3{font-size:15px}details{border-bottom:1px solid var(--l);padding:10px 0}summary{cursor:pointer;font-weight:500}details p{margin-top:6px}
 footer{border-top:1px solid var(--l);padding:18px 16px;text-align:center;color:var(--m);font-size:13px}
+</style><style>
+.lc-top.sn{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--r-ctl:8px;--sn-h:64px;--sn-hover:color-mix(in srgb,var(--lc-ink) 6%,transparent);--sn-in:cubic-bezier(.22,1,.36,1);--sn-sheet:cubic-bezier(.32,.72,0,1);color-scheme:dark;position:sticky;top:0;z-index:50;display:block;margin:0;padding:0;width:auto;max-width:none;text-align:left;background:var(--lc-canvas);border:0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:15px;line-height:1.3;letter-spacing:normal;-webkit-tap-highlight-color:transparent}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sn *{box-sizing:border-box}
+.sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
+.sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
+.sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
+.sn details.sn-d{position:relative;margin:0;padding:0;border:0;border-radius:0;background:none}
+.sn .sn-nav>details{display:flex;align-items:stretch}
+.sn .sn-d>summary{list-style:none;cursor:pointer;margin:0;-webkit-user-select:none;user-select:none}
+.sn .sn-d>summary::-webkit-details-marker{display:none}
+.sn .sn-d>summary::before{content:none}
+.sn .sn-s,.sn .sn-d>summary.sn-s{position:relative;display:inline-flex;align-items:center;gap:4px;height:100%;padding:0 13px;border:0;background:none;color:var(--lc-text-2);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:color 160ms ease}
+.sn .sn-s svg{margin-right:-3px;opacity:.7;transition:transform 240ms var(--sn-in)}.sn .sn-d[open]>.sn-s svg{transform:rotate(180deg)}
+.sn .sn-d[open]>.sn-s,.sn .sn-s.sn-here,.sn .sn-s[aria-current]{color:var(--lc-text)}
+.sn .sn-s::after,.sn .sn-d>summary.sn-s::after{content:"";position:absolute;left:13px;right:13px;bottom:14px;width:auto;height:2px;margin:0;border:0;border-radius:1px;background:var(--lc-accent-text);transform:scaleX(0);transform-origin:0 50%;transition:transform 240ms var(--sn-in)}
+.sn .sn-d>summary.sn-s.sn-here::after,.sn a.sn-s[aria-current]::after{transform:none}
+.sn .sn-pop{position:absolute;top:calc(100% + 7px);left:-3px;z-index:1;width:336px;padding:6px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel);box-shadow:0 1px 2px color-mix(in srgb,var(--lc-shadow) 8%,transparent),0 20px 44px -18px color-mix(in srgb,var(--lc-shadow) 38%,transparent);transform-origin:48px 0}
+.sn ul{list-style:none;margin:0;padding:0}.sn li{margin:0;padding:0}
+.sn li>a{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 12px;border-radius:9px;color:var(--lc-text);font-size:14px;font-weight:550;line-height:1.35;text-decoration:none;transition:background-color 120ms ease}
+.sn li>a small{margin-top:1px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.4}
+.sn li>a[aria-current]{color:var(--lc-accent-text)}
+.sn .sn-pop li>a[aria-current]{background:color-mix(in srgb,var(--lc-accent) 10%,transparent)}
+.sn .sn-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sn .sn-wide{display:flex;align-items:center;gap:2px;margin-right:6px}
+.sn .sn-icon,.sn .sn-d>summary.sn-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--lc-text-2);cursor:pointer}
+.sn .sn-lang{position:relative;display:inline-flex;align-items:center;gap:12px;margin:0;color:var(--lc-text-2)}.sn .sn-lang[hidden]{display:none}
+.sn .sn-lang>svg{position:absolute;right:9px;top:50%;margin-top:-8px;opacity:.7;pointer-events:none}
+.sn .sn-wide .sn-lang>span{display:none}
+.sn .sn-lang select{-webkit-appearance:none;appearance:none;field-sizing:content;height:36px;width:auto;max-width:140px;margin:0;padding:0 28px 0 10px;border:0;border-radius:var(--r-ctl);background:none;color:inherit;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.sn .sn-lang option{background-color:var(--lc-panel);color:var(--lc-text)}
+.sn a.sn-acc{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:var(--r-ctl);color:var(--lc-text);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn a.sn-acc[aria-current]{color:var(--lc-accent-text)}
+.sn a.sn-cta{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn .sn-short,.sn .sn-m,.sn .sn-has,.sn a.sn-acc.sn-has{display:none}
+:root[data-acct="in"] .sn .sn-out,:root[data-acct="off"] .sn .sn-out{display:none}
+:root[data-acct="in"] .sn a.sn-acc.sn-has{display:inline-flex}:root[data-acct="in"] .sn .sn-card.sn-has{display:block}
+.sn a:focus-visible,.sn summary:focus-visible,.sn button:focus-visible,.sn select:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+.sn .sn-nav .sn-s:focus-visible{outline-offset:-6px;border-radius:12px}
+@media (hover:hover){
+.sn .sn-s:hover{color:var(--lc-text)}.sn .sn-lang:hover{color:var(--lc-text)}
+.sn a.sn-acc:hover,.sn .sn-icon:hover,.sn .sn-lang select:hover,.sn li>a:not([aria-current]):hover{background-color:var(--sn-hover)}
+.sn .sn-icon:hover{color:var(--lc-text)}
+.sn a.sn-cta:hover,.sn a.sn-main:hover{filter:brightness(.92)}
+.sn a.sn-btn:not(.sn-main):hover{background-color:var(--sn-hover)}
+}
+.sn .sn-bars path{transform-origin:12px 12px;transition:transform 280ms var(--sn-sheet),opacity 120ms ease}
+.sn .sn-m[open] .sn-bars path:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.sn .sn-m[open] .sn-bars path:nth-child(2){opacity:0;transform:scaleX(.3)}
+.sn .sn-m[open] .sn-bars path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.sn .sn-sheet{position:absolute;top:100%;left:0;right:0;height:calc(100vh - var(--sn-h));height:calc(100dvh - var(--sn-h));overflow-y:auto;overscroll-behavior:contain;padding:12px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--lc-canvas)}
+.sn .sn-sheet nav{display:grid;gap:14px;margin:18px 0 0;padding:0;max-width:none}
+.sn .sn-sheet section{margin:0;padding:0;border:0}
+.sn .sn-h{margin:0 0 2px;padding:0 12px;color:var(--lc-text-3);font-size:13px;font-weight:500;line-height:1.5}
+.sn .sn-sheet ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
+.sn .sn-sheet li>a{height:100%;min-height:44px;padding:8px 12px;font-size:16px;font-weight:500;line-height:1.25;letter-spacing:-.005em;overflow-wrap:anywhere}
+.sn .sn-sheet li>a[aria-current]::before{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--lc-accent-text)}
+.sn .sn-sheet .sn-row{padding-top:10px;border-top:1px solid var(--lc-line)}
+.sn .sn-sheet .sn-row ul{display:block}
+.sn .sn-sheet .sn-row li>a small{margin-top:2px;letter-spacing:normal}
+.sn .sn-card{padding:16px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel)}
+.sn .sn-card p{margin:0 0 12px;color:var(--lc-text-2);font-size:14px;line-height:1.45;text-wrap:pretty}
+.sn .sn-card>div{display:flex;flex-wrap:wrap;gap:8px}
+.sn a.sn-btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);color:var(--lc-text);font-size:15px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
+.sn a.sn-btn.sn-main{border-color:transparent;background:var(--lc-accent);color:var(--lc-on-accent)}
+.sn .sn-prefs{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 4px 0 12px;border-top:1px solid var(--lc-line);color:var(--lc-text-2);font-size:15px}
+.sn .sn-prefs select{height:44px;max-width:190px;font-size:16px;color:var(--lc-text)}
+.sn .sn-prefs .sn-icon{width:44px;height:44px;margin-left:auto}
+@media (max-width:1119px){
+.lc-top.sn{--sn-h:56px}
+.sn .sn-in{padding:0 max(8px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));gap:8px}
+.sn nav.sn-nav,.sn .sn-wide{display:none}
+.sn .sn-acts{gap:4px}
+.sn details.sn-m{display:block;position:static}
+.sn .sn-m>summary.sn-icon{width:44px;height:44px;color:var(--lc-text)}
+.sn a.sn-acc,.sn a.sn-cta{height:36px}
+.sn a.sn-acc::after,.sn a.sn-cta::after{content:"";position:absolute;inset:-4px 0}
+.sn a.sn-acc{transition:opacity 160ms ease}
+.sn .sn-acts:has(.sn-m[open]) a.sn-acc{opacity:0;visibility:hidden}
+}
+@media (min-width:640px) and (max-width:1119px){
+.sn .sn-in{padding:0 max(18px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left))}
+.sn .sn-sheet{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+:root:not([data-acct="in"]):not([data-acct="off"]) .sn .sn-card.sn-out,:root[data-acct="in"] .sn .sn-card.sn-has{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.sn .sn-card p{margin:0}.sn .sn-card>div{display:flex;flex:none}.sn a.sn-btn{padding:6px 18px}
+.sn .sn-sheet nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
+.sn .sn-sheet ul{display:block}
+.sn .sn-sheet .sn-row{grid-column:1/-1}
+}
+@media (max-width:559px){.sn .sn-long{display:none}.sn .sn-short{display:inline}.sn a.sn-acc{padding:0 9px}.sn a.sn-cta{padding:0 14px}}
+@media (max-width:439px){.sn a.sn-logo span{display:none}}
+@media (max-width:359px){.sn .sn-sheet li>a{font-size:15px;padding:8px 10px}.sn .sn-h{padding:0 10px}.sn a.sn-acc{font-size:13px;padding:0 6px}.sn a.sn-acc svg{display:none}}
+@media (prefers-reduced-motion:no-preference){
+.sn .sn-d::details-content{transition:content-visibility 160ms allow-discrete}
+.sn .sn-pop{opacity:0;transform:translateY(-4px) scale(.98);transition:opacity 140ms ease,transform 160ms var(--sn-in);pointer-events:none}
+.sn .sn-d[open]>.sn-pop{opacity:1;transform:none;transition:opacity 160ms ease,transform 240ms var(--sn-in);pointer-events:auto}
+.sn .sn-nav[data-dir] .sn-d:not([open])>.sn-pop{transition:none}.sn .sn-nav[data-dir] .sn-d[open]>.sn-pop{transition:transform 260ms var(--sn-in)}
+.sn .sn-sheet{opacity:0;transition:opacity 160ms ease}
+.sn .sn-m[open]>.sn-sheet{opacity:1;transition:opacity 180ms ease}
+.sn .sn-m[open] .sn-sheet>*,.sn .sn-m[open] .sn-sheet section{animation:sn-rise 320ms var(--sn-sheet) backwards}
+.sn .sn-m[open] .sn-sheet section:nth-of-type(2){animation-delay:25ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(3){animation-delay:50ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(4){animation-delay:75ms}
+@starting-style{
+.sn .sn-d[open]>.sn-pop{opacity:0;transform:translateY(-6px) scale(.97)}
+.sn .sn-nav[data-dir="next"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(-18px)}.sn .sn-nav[data-dir="prev"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(18px)}
+.sn .sn-m[open]>.sn-sheet{opacity:0}
+}
+@supports (animation-timeline:scroll()){.lc-top.sn{animation:sn-line linear both;animation-timeline:scroll(nearest);animation-range:0 48px}.lc-top.sn:has(.sn-m[open]){animation:none}}
+}
+@keyframes sn-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes sn-line{from{border-bottom-color:transparent}to{border-bottom-color:var(--lc-line)}}
+@media (forced-colors:active){.sn .sn-s::after{background:Highlight}.sn a.sn-cta,.sn a.sn-btn{border:1px solid ButtonText}}
+@media print{.lc-top.sn{display:none}}
 </style></head><body>
-<nav><a href="/it/">IFC Viewer Online</a><select aria-label="Language" onchange="location.href=this.value"><option value="/tracking-globe/">English</option><option value="/es/tracking-globe/">Español</option><option value="/de/tracking-globe/">Deutsch</option><option value="/fr/tracking-globe/">Français</option><option value="/pt/tracking-globe/">Português</option><option value="/it/tracking-globe/" selected>Italiano</option><option value="/ca/tracking-globe/">Català</option><option value="/zh/tracking-globe/">中文</option><option value="/ja/tracking-globe/">日本語</option><option value="/th/tracking-globe/">ไทย</option></select></nav>
+<header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
+    <div class="sn-in">
+      <a href="/it/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <nav class="sn-nav" aria-label="Menu principale">
+        <details class="sn-d"><summary class="sn-s">Prodotto<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/it/validatore-ifc-online/"><span>Validatore IFC</span><small>44 regole, IDS e Health Score</small></a></li><li><a href="/it/editor-ifc-online/"><span>Editor IFC</span><small>Correggi nomi, proprietà e GUID</small></a></li><li><a href="/it/integrazioni/"><span>Integrazioni</span><small>WordPress, Shopify e programmi desktop</small></a></li><li><a href="/sdk/it/"><span>SDK per sviluppatori</span><small>Il visualizzatore nella tua applicazione</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Soluzioni<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/it/per-imprese-di-costruzione/"><span>Imprese di costruzione</span><small>Controlla solo i modelli conformi</small></a></li><li><a href="/it/per-studi-di-ingegneria/"><span>Studi di ingegneria</span><small>Modelli accettati al primo invio</small></a></li><li><a href="/it/controllo-consegne-ifc/"><span>Controllo consegne</span><small>I tuoi requisiti in un solo link</small></a></li><li><a href="/it/cde-leggero-studio-bim/"><span>CDE leggero</span><small>File, ruoli e ricerca per piccoli team</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Risorse<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/it/fix/"><span>Guide alle correzioni</span><small>Cosa significa ogni errore e come risolverlo</small></a></li><li><a href="/it/blog/"><span>Blog</span><small>Articoli pratici su IFC e BIM</small></a></li><li><a href="/it/esempi-visualizzatore-ifc/"><span>Esempi</span><small>Modelli reali da aprire ed esplorare</small></a></li><li><a href="/it/video/"><span>Video</span><small>Brevi clip dell’area di lavoro</small></a></li><li><a href="/it/help/"><span>Aiuto</span><small>Guide all’area di lavoro a pagamento</small></a></li></ul></div></details>
+        <a class="sn-s" href="/it/prezzi/">Prezzi</a>
+      </nav>
+      <div class="sn-acts">
+        <div class="sn-wide"><label class="sn-lang"><span>Lingua</span><select aria-label="Lingua"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it" selected>Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label></div>
+        <a class="sn-acc sn-out" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Accedi</a>
+        <a class="sn-acc sn-has" href="/dashboard" rel="nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Dashboard</span></a>
+        <a class="sn-cta m-press" href="/it/" data-sn-open aria-label="Apri il visualizzatore"><span class="sn-long">Apri il visualizzatore</span><span class="sn-short">Apri</span></a>
+        <details class="sn-d sn-m"><summary class="sn-icon" aria-label="Menu"><svg class="sn-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></summary>
+          <div class="sn-sheet">
+            <div class="sn-card sn-out"><p>Certificati e profili di regole su tutti i tuoi dispositivi.</p><div><a class="sn-btn sn-main" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Accedi</a><a class="sn-btn" href="/sign-up" rel="nofollow">Crea un account gratuito</a></div></div>
+            <div class="sn-card sn-has"><div><a class="sn-btn sn-main" href="/dashboard" rel="nofollow">Dashboard</a><a class="sn-btn" href="/account" rel="nofollow">Profilo</a></div></div>
+            <nav aria-label="Menu principale">
+              <section><p class="sn-h">Prodotto</p><ul><li><a href="/it/validatore-ifc-online/">Validatore IFC</a></li><li><a href="/it/editor-ifc-online/">Editor IFC</a></li><li><a href="/it/integrazioni/">Integrazioni</a></li><li><a href="/sdk/it/">SDK per sviluppatori</a></li></ul></section>
+              <section><p class="sn-h">Soluzioni</p><ul><li><a href="/it/per-imprese-di-costruzione/">Imprese di costruzione</a></li><li><a href="/it/per-studi-di-ingegneria/">Studi di ingegneria</a></li><li><a href="/it/controllo-consegne-ifc/">Controllo consegne</a></li><li><a href="/it/cde-leggero-studio-bim/">CDE leggero</a></li></ul></section>
+              <section><p class="sn-h">Risorse</p><ul><li><a href="/it/fix/">Guide alle correzioni</a></li><li><a href="/it/blog/">Blog</a></li><li><a href="/it/esempi-visualizzatore-ifc/">Esempi</a></li><li><a href="/it/video/">Video</a></li><li><a href="/it/help/">Aiuto</a></li></ul></section>
+              <section class="sn-row"><ul><li><a href="/it/prezzi/"><span>Prezzi</span><small>Gratis, report singolo, Pro e Project</small></a></li></ul></section>
+            </nav>
+            <div class="sn-prefs"><label class="sn-lang"><span>Lingua</span><select aria-label="Lingua"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it" selected>Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
 <main><h1>Un globo di tracciamento spedizioni per il tuo sito</h1><p class="lede">Mostra ai clienti dov’è la merce, su un globo 3D o una mappa piana, con i tuoi colori e nella tua lingua. Incolla un frammento di codice. Il widget pesa circa 30 KB, non usa cookie, si carica solo avvicinandosi allo schermo e non chiede account.</p>
 <div class="grid"><div class="side">
 <fieldset><legend>Dati</legend>
@@ -77,20 +222,20 @@ footer{border-top:1px solid var(--l);padding:18px 16px;text-align:center;color:v
 <tracking-globe id="tg-preview" aria-label="Anteprima live" style="display:block;height:560px"></tracking-globe>
 <div class="card"><h3>Aggiungilo al tuo sito</h3>
 <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="html" aria-controls="p-html">Qualsiasi sito</button><button type="button" role="tab" data-tab="wordpress" aria-controls="p-wordpress">WordPress</button><button type="button" role="tab" data-tab="shopify" aria-controls="p-shopify">Shopify</button><button type="button" role="tab" data-tab="sharepoint" aria-controls="p-sharepoint">SharePoint</button><button type="button" role="tab" data-tab="taobao" aria-controls="p-taobao">Taobao</button><button type="button" role="tab" data-tab="link" aria-controls="p-link">Link</button><button type="button" role="tab" data-tab="email" aria-controls="p-email">Email · Pro</button></div>
-<div id="p-html" role="tabpanel"><ol><li>Incolla dove deve apparire la mappa. Il tag script basta una volta per pagina.</li></ol><div class="sn"><pre tabindex="0" data-out="html"></pre><button type="button" class="cp" data-copy="html" data-done="Copiato">Copia</button></div></div>
-<div id="p-wordpress" role="tabpanel" hidden><ol><li>Aggiungi un blocco HTML personalizzato e incolla questo.</li><li>Se WordPress lo rimuove, il tuo ruolo non ha unfiltered_html (comune per gli Editor in multisito). Installa il plugin qui sotto e usa lo shortcode, o chiedi a un amministratore.</li><li>WordPress.com: serve un piano a pagamento con le funzioni di hosting attive; il piano gratuito rimuove script e iframe.</li></ol><div class="sn"><pre tabindex="0" data-out="wordpress"></pre><button type="button" class="cp" data-copy="wordpress" data-done="Copiato">Copia</button></div><div class="sn"><h4>Shortcode</h4><pre tabindex="0" data-out="wordpressShort"></pre><button type="button" class="cp" data-copy="wordpressShort" data-done="Copiato">Copia</button></div><div class="sn"><h4>iframe, se gli script sono rifiutati</h4><pre tabindex="0" data-out="wordpressFrame"></pre><button type="button" class="cp" data-copy="wordpressFrame" data-done="Copiato">Copia</button></div><a class="btn" href="/track/integrations/tracking-globe.txt" download="tracking-globe.php">File del plugin</a></div>
-<div id="p-shopify" role="tabpanel" hidden><ol><li>Editor del tema → Aggiungi sezione → Liquid personalizzato, e incolla questo.</li><li>Oppure aggiungi il file qui sotto alla cartella sections/ del tema, scegli “Tracking globe” nell’editor e incolla la configurazione.</li><li>I campi di testo formattato di pagine e prodotti rimuovono questo codice; usa una sezione.</li><li>I negozi headless con Content-Security-Policy propria devono permettere l’host di questo script.</li></ol><div class="sn"><pre tabindex="0" data-out="shopify"></pre><button type="button" class="cp" data-copy="shopify" data-done="Copiato">Copia</button></div><div class="sn"><h4>Valore di configurazione</h4><pre tabindex="0" data-out="shopifyConfig"></pre><button type="button" class="cp" data-copy="shopifyConfig" data-done="Copiato">Copia</button></div><a class="btn" href="/track/integrations/tracking-globe.liquid" download>File di sezione</a></div>
-<div id="p-sharepoint" role="tabpanel" hidden><ol><li>Le pagine moderne non eseguono script dal contenuto, quindi SharePoint usa la versione iframe.</li><li>Un proprietario del sito aggiunge questo dominio in Impostazioni sito → Sicurezza campi HTML.</li><li>Modifica la pagina → aggiungi la web part Incorpora → incolla l’indirizzo o l’iframe.</li><li>Se dice che il contenuto non si può incorporare, manca il passaggio del dominio o la tua organizzazione lo limita.</li></ol><div class="sn"><h4>Dominio da consentire</h4><pre tabindex="0" data-out="sharepointDomain"></pre><button type="button" class="cp" data-copy="sharepointDomain" data-done="Copiato">Copia</button></div><div class="sn"><h4>Indirizzo per la web part Incorpora</h4><pre tabindex="0" data-out="sharepoint"></pre><button type="button" class="cp" data-copy="sharepoint" data-done="Copiato">Copia</button></div><div class="sn"><h4>iframe</h4><pre tabindex="0" data-out="sharepointFrame"></pre><button type="button" class="cp" data-copy="sharepointFrame" data-done="Copiato">Copia</button></div></div>
+<div id="p-html" role="tabpanel"><ol><li>Incolla dove deve apparire la mappa. Il tag script basta una volta per pagina.</li></ol><div class="snip"><pre tabindex="0" data-out="html"></pre><button type="button" class="cp" data-copy="html" data-done="Copiato">Copia</button></div></div>
+<div id="p-wordpress" role="tabpanel" hidden><ol><li>Aggiungi un blocco HTML personalizzato e incolla questo.</li><li>Se WordPress lo rimuove, il tuo ruolo non ha unfiltered_html (comune per gli Editor in multisito). Installa il plugin qui sotto e usa lo shortcode, o chiedi a un amministratore.</li><li>WordPress.com: serve un piano a pagamento con le funzioni di hosting attive; il piano gratuito rimuove script e iframe.</li></ol><div class="snip"><pre tabindex="0" data-out="wordpress"></pre><button type="button" class="cp" data-copy="wordpress" data-done="Copiato">Copia</button></div><div class="snip"><h4>Shortcode</h4><pre tabindex="0" data-out="wordpressShort"></pre><button type="button" class="cp" data-copy="wordpressShort" data-done="Copiato">Copia</button></div><div class="snip"><h4>iframe, se gli script sono rifiutati</h4><pre tabindex="0" data-out="wordpressFrame"></pre><button type="button" class="cp" data-copy="wordpressFrame" data-done="Copiato">Copia</button></div><a class="btn" href="/track/integrations/tracking-globe.txt" download="tracking-globe.php">File del plugin</a></div>
+<div id="p-shopify" role="tabpanel" hidden><ol><li>Editor del tema → Aggiungi sezione → Liquid personalizzato, e incolla questo.</li><li>Oppure aggiungi il file qui sotto alla cartella sections/ del tema, scegli “Tracking globe” nell’editor e incolla la configurazione.</li><li>I campi di testo formattato di pagine e prodotti rimuovono questo codice; usa una sezione.</li><li>I negozi headless con Content-Security-Policy propria devono permettere l’host di questo script.</li></ol><div class="snip"><pre tabindex="0" data-out="shopify"></pre><button type="button" class="cp" data-copy="shopify" data-done="Copiato">Copia</button></div><div class="snip"><h4>Valore di configurazione</h4><pre tabindex="0" data-out="shopifyConfig"></pre><button type="button" class="cp" data-copy="shopifyConfig" data-done="Copiato">Copia</button></div><a class="btn" href="/track/integrations/tracking-globe.liquid" download>File di sezione</a></div>
+<div id="p-sharepoint" role="tabpanel" hidden><ol><li>Le pagine moderne non eseguono script dal contenuto, quindi SharePoint usa la versione iframe.</li><li>Un proprietario del sito aggiunge questo dominio in Impostazioni sito → Sicurezza campi HTML.</li><li>Modifica la pagina → aggiungi la web part Incorpora → incolla l’indirizzo o l’iframe.</li><li>Se dice che il contenuto non si può incorporare, manca il passaggio del dominio o la tua organizzazione lo limita.</li></ol><div class="snip"><h4>Dominio da consentire</h4><pre tabindex="0" data-out="sharepointDomain"></pre><button type="button" class="cp" data-copy="sharepointDomain" data-done="Copiato">Copia</button></div><div class="snip"><h4>Indirizzo per la web part Incorpora</h4><pre tabindex="0" data-out="sharepoint"></pre><button type="button" class="cp" data-copy="sharepoint" data-done="Copiato">Copia</button></div><div class="snip"><h4>iframe</h4><pre tabindex="0" data-out="sharepointFrame"></pre><button type="button" class="cp" data-copy="sharepointFrame" data-done="Copiato">Copia</button></div></div>
 <div id="p-taobao" role="tabpanel" hidden><ol><li>Ciò che abbiamo potuto confermare: la decorazione dei negozi Taobao e Tmall è un editor chiuso, con modelli e moduli approvati. Non abbiamo trovato un modo supportato per eseguire script o iframe di terzi, né una regola ufficiale attuale che dica il contrario, quindi lì non promettiamo un widget live.</li><li>Ciò che funziona: scarica questa vista come immagine e caricala nello spazio immagini del negozio.</li><li>Per il tracciamento live, ospita il widget sulla tua pagina e condividila fuori dall’inserzione. I link esterni nelle inserzioni sono limitati dalle regole della piattaforma: verificale prima.</li><li>Acquirenti in Cina: ospita tracker.js ed engine.js su un server in Cina. Non abbiamo misurato come si carica questo sito da lì.</li></ol><button type="button" class="btn" id="png">Scarica PNG</button></div>
-<div id="p-link" role="tabpanel" hidden><ol><li>Una pagina con la sola mappa, per e-mail, codici QR o tutto ciò che accetta un URL.</li></ol><div class="sn"><pre tabindex="0" data-out="link"></pre><button type="button" class="cp" data-copy="link" data-done="Copiato">Copia</button></div><div class="sn"><h4>iframe</h4><pre tabindex="0" data-out="linkFrame"></pre><button type="button" class="cp" data-copy="linkFrame" data-done="Copiato">Copia</button></div></div>
+<div id="p-link" role="tabpanel" hidden><ol><li>Una pagina con la sola mappa, per e-mail, codici QR o tutto ciò che accetta un URL.</li></ol><div class="snip"><pre tabindex="0" data-out="link"></pre><button type="button" class="cp" data-copy="link" data-done="Copiato">Copia</button></div><div class="snip"><h4>iframe</h4><pre tabindex="0" data-out="linkFrame"></pre><button type="button" class="cp" data-copy="linkFrame" data-done="Copiato">Copia</button></div></div>
 <div id="p-email" role="tabpanel" hidden><div data-pro-lock><h3>Kit email: piano Pro</h3><p style="font-size:13px;margin:0 0 10px">I link personali per la tua piattaforma email, la pagina di vendita col tuo marchio, le immagini di stato e la GIF fanno parte di Pro, non ancora in vendita. Il widget per il tuo sito resta gratuito.</p><form id="pro-notify" hidden><label class="f"><span>Avvisami quando è disponibile</span><input type="email" required placeholder="you@company.com" autocomplete="email"></label><button class="btn" type="submit">Avvisami</button><small role="status" data-thanks="Grazie. Ti scriveremo una sola volta, al lancio." data-error="Salvataggio non riuscito. Riprova."></small></form></div><div data-pro hidden><ol><li>Crea questi campi nella tua piattaforma, compilati per ogni destinatario.</li><li>Carica le quattro immagini di stato sul tuo sito o nel gestore file e indica la cartella qui sotto.</li><li>Incolla il blocco HTML in un blocco di codice, o usa solo il link sul tuo pulsante.</li><li>Invia a te stesso un test e apri il link prima di ogni campagna.</li></ol>
 <div class="two"><label class="f"><span>Piattaforma email</span><select id="esp"><option value="mailchimp">Mailchimp</option><option value="hubspot">HubSpot</option><option value="sfmc">Salesforce Marketing Cloud</option><option value="pardot">Account Engagement (Pardot)</option><option value="klaviyo">Klaviyo</option><option value="other">Altra</option></select></label><label class="f"><span>Da dove arriva lo stato</span><select id="link-data"><option value="fields">Campi nel link (fissi all’invio)</option><option value="lookup">Il mio URL di tracciamento (sempre aggiornato)</option></select></label></div>
 <div data-when-lookup hidden><label class="f"><span>Cerca un riferimento (facoltativo)</span><input type="url" data-k="lookup" placeholder="https://example.com/track/{id}"><small>URL con {id}. Il visitatore vede solo la spedizione richiesta, non tutta la lista.</small></label></div>
 <details class="st"><summary>I miei nomi di campo</summary><div class="two"><label class="f"><span>id</span><input data-field="id" spellcheck="false"></label><label class="f"><span>from</span><input data-field="from" spellcheck="false"></label><label class="f"><span>to</span><input data-field="to" spellcheck="false"></label><label class="f"><span>mode</span><input data-field="mode" spellcheck="false"></label><label class="f"><span>status</span><input data-field="status" spellcheck="false"></label><label class="f"><span>etd</span><input data-field="etd" spellcheck="false"></label><label class="f"><span>eta</span><input data-field="eta" spellcheck="false"></label></div><small>Usa i nomi della tua piattaforma. I valori non possono contenere &amp; o #. Usa codici come shanghai, o prova i tuoi.</small></details>
-<div class="sn"><h4>Link personale</h4><pre tabindex="0" data-out="emailLink"></pre><button type="button" class="cp" data-copy="emailLink" data-done="Copiato">Copia</button></div><p class="note" id="warn-link" hidden>Questo link è lungo. Ospita il file del marchio sul tuo sito (Avanzate) per accorciarlo.</p><a class="btn" id="email-test" target="_blank" rel="noopener">Apri una pagina di esempio</a>
+<div class="snip"><h4>Link personale</h4><pre tabindex="0" data-out="emailLink"></pre><button type="button" class="cp" data-copy="emailLink" data-done="Copiato">Copia</button></div><p class="note" id="warn-link" hidden>Questo link è lungo. Ospita il file del marchio sul tuo sito (Avanzate) per accorciarlo.</p><a class="btn" id="email-test" target="_blank" rel="noopener">Apri una pagina di esempio</a>
 <label class="f"><span>Cartella delle immagini di stato</span><input id="image-base" type="url" placeholder="https://your-site.example/tracking/"><small>Il campo stato deve essere esattamente pending, transit, delayed o delivered.</small></label>
 <button type="button" class="btn" id="dl-images">Scarica 4 immagini di stato</button> <button type="button" class="btn" id="dl-gif">GIF animata</button> <small id="gif-size" style="display:inline"></small><small>Alcune versioni desktop di Outlook mostrano solo il primo fotogramma. Controlla il peso prima di inviare.</small>
-<div class="sn"><h4>Blocco HTML per l’email</h4><pre tabindex="0" data-out="emailHtml"></pre><button type="button" class="cp" data-copy="emailHtml" data-done="Copiato">Copia</button></div>
+<div class="snip"><h4>Blocco HTML per l’email</h4><pre tabindex="0" data-out="emailHtml"></pre><button type="button" class="cp" data-copy="emailHtml" data-done="Copiato">Copia</button></div>
 <details class="st"><summary>Avanzate</summary><label class="f"><span>Formato del link</span><select id="link-style"><option value="hash">Dopo # (consigliato)</option><option value="query">Dopo ?</option></select><small>Usa ? solo se il tracciamento dei clic elimina ciò che segue #. Con ? sul nostro indirizzo i dati finiscono nei log del nostro server; in tal caso ospita tu la pagina.</small></label><label class="f"><span>File del marchio sul tuo sito</span><input id="kit" type="url" placeholder="https://your-site.example/tracking-brand.json"><small>Link più corti, e puoi cambiare le offerte dopo l’invio. Deve consentire richieste cross-origin.</small></label><button type="button" class="btn" id="dl-kit">Scarica il file del marchio</button></details>
 <p class="note">Per campagne reali ospita p.html, page.js, tracker.js ed engine.js sul tuo dominio: destinatari e filtri antispam se ne fidano di più. I tag seguono la sintassi di ogni piattaforma ma non sono stati inviati da esse: prova prima. Chi ha un link può modificarlo, quindi non inserirvi mai dati privati.</p></div></div>
 <div style="margin-top:12px"><label class="f"><span>Indirizzo dello script</span><input id="base" type="url"><small>Cambialo se ospiti tu tracker.js ed engine.js.</small></label></div>
@@ -102,4 +247,95 @@ footer{border-top:1px solid var(--l);padding:18px 16px;text-align:center;color:v
 <p style="margin-top:24px"><a href="/it/blog/embed-shipment-tracking-map-website/">Leggi la guida</a> · <a href="https://github.com/j03rul4nd/ifc-viewer-online/blob/main/docs/TRACKING_GLOBE.md">Guida completa all’integrazione</a></p>
 </main><footer>IFC Viewer Online · <a href="/privacy/">Privacy</a></footer>
 <script src="/track/v1/tracker.js"></script><script src="/track/v1/configurator.js"></script>
-</body></html>
+<script>(function(){function mountSiteHeader(root, opts) {
+opts = opts || {}
+var doc = root.ownerDocument, win = doc.defaultView
+var all = Array.prototype.slice.call(root.querySelectorAll('details'))
+var sheet = root.querySelector('.sn-m'), panel = root.querySelector('.sn-sheet'), burger = sheet.querySelector('summary')
+var offs = [], locked = null
+function on(el, type, fn, cap) { el.addEventListener(type, fn, cap); offs.push(function () { el.removeEventListener(type, fn, cap) }) }
+function scroller() {
+for (var el = root.parentElement; el && el !== doc.body; el = el.parentElement) {
+if (/auto|scroll/.test(win.getComputedStyle(el).overflowY)) return el
+}
+return doc.documentElement
+}
+function lock(yes) {
+if (yes && !locked) { var el = scroller(); locked = { el: el, was: el.style.overflow }; el.style.overflow = 'hidden' }
+else if (!yes && locked) { locked.el.style.overflow = locked.was; locked = null }
+}
+function closeAll(except) { if (!except) root.querySelector('.sn-nav').removeAttribute('data-dir'); all.forEach(function (d) { if (d !== except) d.open = false }) }
+var bar = root.querySelector('.sn-nav'), drops = all.filter(function (d) { return d !== sheet }), timer = 0
+function show(d) {
+var was = drops.filter(function (x) { return x.open && x !== d })[0]
+if (was) bar.setAttribute('data-dir', drops.indexOf(d) > drops.indexOf(was) ? 'next' : 'prev')
+else bar.removeAttribute('data-dir')
+d.open = true
+closeAll(d)
+}
+drops.forEach(function (d) {
+var s = d.querySelector('summary')
+on(s, 'click', function (e) { e.preventDefault(); if (d.open) { bar.removeAttribute('data-dir'); d.open = false } else show(d) })
+on(s, 'pointerenter', function (e) {
+win.clearTimeout(timer)
+if (e.pointerType !== 'mouse' || d.open || !drops.some(function (x) { return x.open })) return
+timer = win.setTimeout(function () { if (drops.some(function (x) { return x.open })) show(d) }, 130)
+})
+on(s, 'pointerleave', function () { win.clearTimeout(timer) })
+})
+all.forEach(function (d) {
+on(d, 'toggle', function () {
+if (d.open) closeAll(d)
+if (d === sheet) lock(d.open)
+})
+if (d !== sheet) on(d, 'focusout', function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false })
+})
+on(doc, 'pointerdown', function (e) { if (!root.contains(e.target)) closeAll(); else all.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false }) })
+on(doc, 'keydown', function (e) {
+var open = all.filter(function (d) { return d.open })[0]
+if (!open) return
+if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open !== sheet && open.contains(doc.activeElement)) {
+var links = Array.prototype.slice.call(open.querySelectorAll('a[href]')), at = links.indexOf(doc.activeElement)
+e.preventDefault(); links[(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + links.length) % links.length].focus(); return
+}
+if (e.key === 'Escape') { e.preventDefault(); open.open = false; open.querySelector('summary').focus(); return }
+if (e.key !== 'Tab' || open !== sheet) return
+var items = [burger].concat(Array.prototype.slice.call(panel.querySelectorAll('a[href],button,select'))).filter(function (x) { return x.getClientRects().length })
+var first = items[0], last = items[items.length - 1]
+if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus() }
+else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus() }
+})
+on(win, 'resize', function () { if (sheet.open && !burger.getClientRects().length) sheet.open = false })
+on(root, 'click', function (e) {
+var a = e.target.closest('a[href]')
+if (a) {
+closeAll()
+if (opts.onLink && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) opts.onLink(a, e)
+return
+}
+if (e.target.closest('[data-sn-theme]')) {
+if (opts.onTheme) { opts.onTheme(); return }
+var el = doc.documentElement
+var cur = el.dataset.theme || (win.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+el.dataset.theme = cur === 'light' ? 'dark' : 'light'
+try { win.localStorage.setItem('lp-theme', el.dataset.theme) } catch (_) { /* private mode */ }
+}
+})
+var langs = opts.langs || Array.prototype.slice.call(doc.querySelectorAll('link[rel="alternate"][hreflang]'))
+.map(function (l) { return { code: l.getAttribute('hreflang'), href: new URL(l.href, win.location.href).pathname } })
+.filter(function (l) { return l.code !== 'x-default' })
+root.querySelectorAll('.sn-lang').forEach(function (box) {
+var select = box.querySelector('select'), names = {}
+Array.prototype.slice.call(select.options).forEach(function (o) { names[o.value] = o })
+var keep = langs.filter(function (l) { return names[l.code] })
+if (!opts.onLang) Object.keys(names).forEach(function (c) { if (!keep.some(function (l) { return l.code === c })) names[c].hidden = names[c].disabled = true })
+box.hidden = !opts.onLang && keep.length < 2
+on(select, 'change', function () {
+if (opts.onLang) { opts.onLang(select.value); return }
+var hit = keep.filter(function (l) { return l.code === select.value })[0]
+if (hit) win.location.href = hit.href
+})
+})
+return function () { win.clearTimeout(timer); lock(false); offs.forEach(function (f) { f() }) }
+}
+document.querySelectorAll('.sn').forEach(function(h){mountSiteHeader(h)})})()</script></body></html>

@@ -24,6 +24,6 @@ describe('shared motion layer', () => {
   })
   it('asks for browser support before hiding anything to reveal it', () => {
     expect(motion.indexOf('@supports (animation-timeline: view())')).toBeLessThan(motion.indexOf('@keyframes m-arrive'))
-    expect(motion.indexOf('@supports (interpolate-size: allow-keywords)')).toBeLessThan(motion.indexOf('details::details-content'))
+    expect(motion.indexOf('@supports (interpolate-size: allow-keywords)')).toBeLessThan(motion.indexOf('::details-content'))
   })
 })

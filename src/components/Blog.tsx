@@ -1,5 +1,7 @@
 import { scrollPageTop } from '../lib/nav/scrollOnNavigate'
 import React from 'react'
+import { NAV_LANGS } from '../lib/site-nav/site-nav'
+import SiteHeader from './site-header/SiteHeader'
 import { motion } from 'framer-motion'
 import { getBlogPost, getBlogPostsByLang, listedPosts, isBlogLanguageReady, loadBlogLanguage, type BlogPost, type ContentBlock, type RichText } from '../lib/blog-posts'
 import * as Icons from './Icons'
@@ -52,28 +54,6 @@ import {
 import { cardImage, finderGuides, FINDER_TOPIC, tileTerm } from '../lib/blog-landing'
 
 // ─── Theme toggle button (shared by BlogList + PostView navs) ─────────────────
-
-function ThemeToggleBtn({ theme, onToggle }: { theme: 'dark' | 'light'; onToggle: () => void }) {
-  return (
-    <button
-      onClick={onToggle}
-      className="w-[30px] h-[30px] flex items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-all flex-shrink-0"
-      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={theme === 'dark' ? 'Switch to professional light mode' : 'Switch to dark mode'}
-    >
-      {theme === 'dark' ? (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"/>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-        </svg>
-      ) : (
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-      )}
-    </button>
-  )
-}
 
 // ─── Asset resolution ─────────────────────────────────────────────────────────
 
@@ -1000,6 +980,15 @@ function topicHref(slug: string, lang: string): string {
   return `${BASE}${prefix}blog/topic/${slug}/`
 }
 
+/** The same page in the other languages: this document's own list when it is about
+ *  this address, otherwise (reached without a reload) each language's blog. */
+function blogLangs(path: string): Array<{ code: string; href: string }> {
+  const declared = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]'))
+    .map((l) => ({ code: l.hreflang, href: new URL(l.href).pathname }))
+  if (declared.some((l) => l.href === path)) return declared
+  return NAV_LANGS.map((code) => ({ code, href: blogHomeHref(code) }))
+}
+
 function blogHomeHref(lang: string): string {
   return `${BASE}${lang === 'en' ? '' : `${lang}/`}blog/`
 }
@@ -1217,40 +1206,13 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
     }
   }, [lang, topic])
 
-  const navBg = landingTheme === 'dark'
-    ? 'bg-[rgba(10,10,14,0.96)]'
-    : 'bg-[rgba(244,243,240,0.96)]'
-
   const nav = (
-    <nav className={`lp-sticky-nav sticky top-0 z-20 border-b border-[var(--border)] backdrop-blur-[14px] ${navBg}`}>
-      <div className="max-w-[1120px] mx-auto px-4 sm:px-7 h-[54px] flex items-center justify-between">
-        <button
-          onClick={onNavigateToLanding}
-          className="flex items-center gap-2 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] transition-colors"
-        >
-          <Icons.Chevron size={12} className="rotate-180" />
-          <span>IFC Viewer</span>
-        </button>
-        <a
-          href={blogHomeHref(lang)}
-          onClick={(e) => { if (e.metaKey || e.ctrlKey || e.button !== 0) return; e.preventDefault(); openTopic('', 'breadcrumb') }}
-          className="flex items-center gap-1.5"
-        >
-          <Icons.Logo size={15} className="text-[var(--text-faint)]" aria-hidden="true" />
-          <span className="text-[13.5px] font-semibold tracking-tight">{chrome.blog}</span>
-        </a>
-        <div className="flex items-center gap-2">
-          <ThemeToggleBtn theme={landingTheme} onToggle={onToggleLandingTheme} />
-          <button
-            onClick={onNavigateToLanding}
-            className="inline-flex items-center gap-1.5 h-[30px] px-3 text-[12.5px] font-semibold rounded-[8px] bg-[var(--accent)] text-white hover:brightness-110 transition-all"
-          >
-            <Icons.ArrowRight size={12} />
-            {chrome.openViewer}
-          </button>
-        </div>
-      </div>
-    </nav>
+    <SiteHeader
+      lang={lang}
+      onHome={onNavigateToLanding}
+      onBlog={() => openTopic('', 'breadcrumb')}
+      langs={blogLangs(topic ? topicHref(topic.slug, lang) : blogHomeHref(lang))}
+    />
   )
 
   const footer = (
@@ -1815,10 +1777,6 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
     }
   }, [post.slug])
 
-  const navBg = landingTheme === 'dark'
-    ? 'bg-[rgba(10,10,14,0.88)]'
-    : 'bg-[rgba(244,243,240,0.92)]'
-
   return (
     <RecsProvider value={recsNav}>
     <motion.div
@@ -1830,35 +1788,12 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
     >
       <ReadingProgress />
       <BimoMascot variant="blog" />
-      {/* ── Sticky nav ── */}
-      <nav className={`lp-sticky-nav sticky top-0 z-20 border-b border-[var(--border)] backdrop-blur-[14px] ${navBg}`}>
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-7 h-[54px] flex items-center justify-between">
-          <button
-            onClick={onNavigateToBlog}
-            className="flex items-center gap-2 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] transition-colors"
-          >
-            <Icons.Chevron size={12} className="rotate-180" />
-            <span className="hidden sm:inline">{chrome.allArticles}</span>
-            <span className="sm:hidden">{chrome.blog}</span>
-          </button>
-
-          <div className="hidden sm:flex items-center gap-1.5">
-            <Icons.Logo size={15} className="text-[var(--text-faint)]" aria-hidden="true" />
-            <span className="text-[13.5px] font-semibold tracking-tight">{chrome.blog}</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <ThemeToggleBtn theme={landingTheme} onToggle={onToggleLandingTheme} />
-            <button
-              onClick={onNavigateToLanding}
-              className="inline-flex items-center gap-1.5 h-[30px] px-3 text-[12.5px] font-semibold rounded-[8px] bg-[var(--accent)] text-white hover:brightness-110 transition-all"
-            >
-              <Icons.ArrowRight size={12} />
-              {chrome.openViewer}
-            </button>
-          </div>
-        </div>
-      </nav>
+      <SiteHeader
+        lang={post.lang ?? 'en'}
+        onHome={onNavigateToLanding}
+        onBlog={onNavigateToBlog}
+        langs={blogLangs(window.location.pathname)}
+      />
 
       {/* Only a real picture of the work. The generated covers (purple glow,
           category icon, the title again as an image) stay as og:image for

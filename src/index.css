@@ -780,11 +780,6 @@ select option:disabled { color: var(--text-faint); }
     linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
 }
 
-/* Sticky blog navs: swap hardcoded dark rgba for a light frosted glass */
-.lp-light nav.lp-sticky-nav {
-  background: rgba(244, 243, 240, 0.92) !important;
-}
-
 /* Data layers panel on phones: every control is a finger target (≥ 36 px),
    without retouching dozens of desktop-dense buttons one by one. Inline text
    links stay text, just taller to hit. Range sliders, checkboxes and colour
