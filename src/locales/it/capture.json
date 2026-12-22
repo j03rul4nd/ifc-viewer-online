@@ -1111,5 +1111,43 @@
   "emailDone": "GIF per email scaricata. Caricala nel tuo strumento email (Mailchimp, HubSpot, Outlook…) e collega l’immagine al modello 3D.",
   "emailDoneNoLink": "GIF per email scaricata. Caricala nel tuo strumento email (Mailchimp, HubSpot, Outlook…). Apri il modello da un link pubblico per avere anche un link al modello.",
   "emailCopyLink": "Copia link al modello 3D",
-  "emailLinkCopied": "Link copiato: incollalo come link dell’immagine"
+  "emailLinkCopied": "Link copiato: incollalo come link dell’immagine",
+  "cinematic": {
+    "open": "Cinematico",
+    "title": "Presentazione cinematografica",
+    "description": "Movimenti di camera, transizioni e un titolo su nero, registrati in video 9:16 o 16:9.",
+    "template": "Modello",
+    "templates": {
+      "droneReveal": "Rivelazione con drone",
+      "flyThrough": "Sorvolo",
+      "beforeAfter": "Prima / dopo",
+      "bimOverlay": "Sovrapposizione BIM",
+      "keyframes": "I tuoi keyframe"
+    },
+    "hints": {
+      "droneReveal": "Orbita, densificazione, apertura dell’inquadratura, allontanamento fino a un’isola sospesa.",
+      "flyThrough": "Un passaggio fluido lungo un percorso nella scena.",
+      "beforeAfter": "Due versioni in dissolvenza durante un’orbita lenta.",
+      "bimOverlay": "Prima il rilievo della realtà, poi l’IFC compare sopra.",
+      "keyframes": "Salva delle viste; il clip vola fluido tra di esse."
+    },
+    "aspect": "Formato",
+    "vertical": "9:16 verticale",
+    "horizontal": "16:9 orizzontale",
+    "duration": "Durata",
+    "seconds": "{{n}} s",
+    "titleCard": "Titolo",
+    "titlePlaceholder": "RISULTATO",
+    "preview": "Anteprima",
+    "record": "Registra",
+    "cancel": "Annulla",
+    "rendering": "Rendering… {{pct}}%",
+    "done": "Video {{format}} scaricato",
+    "failed": "Rendering non riuscito: {{message}}",
+    "noModel": "Carica prima un modello",
+    "output": "Uscita {{width}}×{{height}} · {{fps}} fps",
+    "saveView": "Salva vista attuale",
+    "clearViews": "Cancella",
+    "views": "{{n}} viste salvate"
+  }
 }

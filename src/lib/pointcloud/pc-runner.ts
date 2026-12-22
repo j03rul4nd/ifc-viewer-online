@@ -27,6 +27,7 @@ import { anchorFromGridFrame, anchorToPlacement, type SceneAnchor } from '../geo
 import { usePointCloudStore, registerOffsetPersistence } from '../../stores/pointCloudStore'
 import { createLogger } from '../logger'
 import { detectFormat } from './pc-format'
+import { PREVIEW_CHUNK_ID } from './pc-preview'
 import {
   alignCloud, cloudFileKey, loadOffset, saveOffset, loadCloudProj4,
   loadCloudUpAxis, saveCloudUpAxis, type ModelBoundsLike,
@@ -667,6 +668,7 @@ async function placeFromHeader(
     fileDate: header.fileDate ?? null,
   })
   opts.system.create(cloudId, alignment, frame.origin)
+  opts.system.setExpectedBounds?.(cloudId, frame.min, frame.max)
   onPlaced()
   return true
 }
@@ -856,13 +858,26 @@ function runWholeFile(opts: PointCloudRunOptions, format: PointCloudFormat): Pro
           break
         }
 
+        case 'preview': {
+          // Swapped in place; never counted as decoded points. Dropped before
+          // placement rather than queued: a newer one is never far behind.
+          if (!ready) break
+          system.removeNode(cloudId, PREVIEW_CHUNK_ID)
+          system.addChunk(cloudId, msg.chunk)
+          break
+        }
+
         case 'done': {
           const done = msg
           if (!placed) { finish({ ok: false, errorKey: 'error.headerFailed' }, 'error'); break }
+          // A scan that decoded to nothing must say so, not sit "ready" and empty.
+          if (done.pointCount === 0) { finish({ ok: false, errorKey: 'error.noPoints' }, 'error'); break }
           guardPostHeader(placed.then((ok) => {
             if (settled) return
             if (!ok || stale()) { finish(CANCELLED, 'cancelled'); return }
             drainPending()
+            // The real points are all in: the early sample has done its job.
+            system.removeNode(cloudId, PREVIEW_CHUNK_ID)
             // The worker's frame is the EXACT box, measured while reading — but
             // its up-axis is the reader's guess. The axis resolved at header
             // time (a saved correction, or one the user made while this was

@@ -14,6 +14,7 @@ import { MCP_TOOLS_POSTS_IT } from './mcp-tools-it'
 import { FALSE_POSITIVES_POSTS_IT } from './validation-false-positives-it'
 import { DELIVERY_CONTROL_POSTS_IT } from './delivery-control-it'
 import { WORKSPACE_POSTS_IT } from './workspace-it'
+import { REALITY_POSTS_IT } from './reality-capture-it'
 
 export const BLOG_POSTS_IT: BlogPost[] = [
   {
@@ -25436,4 +25437,5 @@ export const BLOG_POSTS_IT: BlogPost[] = [
   ...FALSE_POSITIVES_POSTS_IT,
   ...DELIVERY_CONTROL_POSTS_IT,
   ...WORKSPACE_POSTS_IT,
+  ...REALITY_POSTS_IT,
 ]

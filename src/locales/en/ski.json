@@ -29,6 +29,7 @@
   "splat": {
     "hint": "Have a Gaussian splat (.spz, .ply) of a slope? Drop it on the viewer with its georef.json to place it here.",
     "tooManySplats": "\"{{file}}\" was not opened: it has {{count}} splats and this device is limited to {{max}}.",
+    "decimated": "\"{{file}}\" was simplified to fit this device: {{max}} of its {{count}} splats are shown. Open it on a computer to see it in full.",
     "georef": "\"{{file}}\" was not opened: its georef.json is not valid ({{detail}}).",
     "noViewer": "\"{{file}}\" was not opened: the 3D view is not ready yet. Try again in a moment.",
     "failed": "\"{{file}}\" could not be opened as a Gaussian splat: {{detail}}"

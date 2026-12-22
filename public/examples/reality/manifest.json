@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "examples": [
+    {
+      "id": "barcelona-sagrada-familia",
+      "kind": "pointcloud",
+      "format": "copc",
+      "title": {
+        "en": "Sagrada Família, Barcelona (aerial LiDAR)",
+        "es": "Sagrada Família, Barcelona (LiDAR aéreo)"
+      },
+      "description": {
+        "en": "300 x 256 m of airborne LiDAR with RGB around the basilica, classified, water/noise removed.",
+        "es": "300 x 256 m de LiDAR aéreo con color alrededor de la basílica, clasificado, sin agua ni ruido."
+      },
+      "source": "ICGC LiDAR Territorial v3r1 (2021-2023), tiles 430583 + 431583",
+      "licence": "CC BY 4.0",
+      "attribution": "Institut Cartogràfic i Geològic de Catalunya (ICGC), LiDAR Territorial 2021-2023, CC BY 4.0",
+      "center_lonlat": [
+        2.17436,
+        41.40363
+      ],
+      "files": {},
+      "cover": null,
+      "hosting": "pending"
+    },
+    {
+      "id": "barcelona-glories",
+      "kind": "pointcloud",
+      "format": "copc",
+      "title": {
+        "en": "Glòries & Torre Glòries, Barcelona (aerial LiDAR)",
+        "es": "Glòries y Torre Glòries, Barcelona (LiDAR aéreo)"
+      },
+      "description": {
+        "en": "360 m crop of the Glòries square and tower, airborne LiDAR with RGB.",
+        "es": "Recorte de 360 m de la plaza y la torre Glòries, LiDAR aéreo con color."
+      },
+      "source": "ICGC LiDAR Territorial v3r1 (2021-2023), tile 432583 (pre-cropped glories-360m.laz)",
+      "licence": "CC BY 4.0",
+      "attribution": "Institut Cartogràfic i Geològic de Catalunya (ICGC), LiDAR Territorial 2021-2023, CC BY 4.0",
+      "center_lonlat": [
+        2.1874,
+        41.4036
+      ],
+      "files": {
+        "desktop": {
+          "url": "barcelona-glories/glories.copc.laz",
+          "bytes": 13333419,
+          "points": 925361
+        }
+      },
+      "cover": "/blog/images/reality/icgc-laz-around-ifc-poster.jpg",
+      "hosting": "repo"
+    },
+    {
+      "id": "drone-silos",
+      "kind": "splat",
+      "format": "sog",
+      "title": {
+        "en": "Abandoned silos (drone photogrammetry + Gaussian splat)",
+        "es": "Silos abandonados (fotogrametría con dron + splat gaussiano)"
+      },
+      "description": {
+        "en": "Close drone orbit reconstructed with COLMAP (cameras + sparse cloud) and trained as a splat.",
+        "es": "Órbita cercana de dron reconstruida con COLMAP (cámaras + nube dispersa) y entrenada como splat."
+      },
+      "source": "Pexels video 19443456 by Dimitar; COLMAP + Brush",
+      "licence": "Pexels License",
+      "attribution": "Video: Dimitar / Pexels",
+      "center_lonlat": null,
+      "files": {},
+      "cover": "/blog/images/reality/drone-reveal-poster.jpg",
+      "hosting": "pending"
+    },
+    {
+      "id": "drone-hospital",
+      "kind": "splat",
+      "format": "sog",
+      "title": {
+        "en": "Abandoned hospital (drone photogrammetry + Gaussian splat)",
+        "es": "Hospital abandonado (fotogrametría con dron + splat gaussiano)"
+      },
+      "description": {
+        "en": "Drone orbit reconstructed with COLMAP and trained as a splat; light enough for mobile.",
+        "es": "Órbita de dron reconstruida con COLMAP y entrenada como splat; apta para móvil."
+      },
+      "source": "Pexels video 19676452 by Dimitar; COLMAP + Brush",
+      "licence": "Pexels License",
+      "attribution": "Video: Dimitar / Pexels",
+      "center_lonlat": null,
+      "files": {
+        "desktop": {
+          "url": "drone-hospital/hospital.sog",
+          "bytes": 3293878
+        }
+      },
+      "cover": "/blog/images/reality/splat-next-to-ifc-poster.jpg",
+      "hosting": "repo"
+    }
+  ]
+}

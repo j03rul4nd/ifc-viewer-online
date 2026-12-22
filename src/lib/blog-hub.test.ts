@@ -64,8 +64,10 @@ describe('blog hub discovery', () => {
       'real-time-city-data-freshness-test',
       'as-built-vs-bim-point-cloud-conformance',
       'city-digital-twin-on-phone-safari',
+      'drone-video-to-3d-next-to-ifc',
+      'open-national-lidar-around-your-building',
     ]))
-    expect(results).toHaveLength(34)
+    expect(results).toHaveLength(36)
   })
 
   it('filters by category and sorts short reads first', () => {

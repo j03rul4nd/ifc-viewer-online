@@ -8,5 +8,18 @@
   "theme_color": "#0A8481",
   "background_color": "#100F0C",
   "display": "standalone",
-  "start_url": "/"
+  "start_url": "/",
+  "share_target": {
+    "action": "/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "files",
+          "accept": ["image/*", "video/*", ".ifc", ".las", ".laz", ".copc", ".ply", ".e57", ".sog", ".spz", ".splat", ".ksplat", ".srt"]
+        }
+      ]
+    }
+  }
 }

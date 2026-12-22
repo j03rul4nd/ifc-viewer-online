@@ -1,0 +1,4 @@
+{
+  "imported": "「{{name}}」を開きました：カメラ {{cameras}} 台、点 {{points}} 個。",
+  "failed": "「{{file}}」をカメラ再構成として開けませんでした：{{detail}}"
+}

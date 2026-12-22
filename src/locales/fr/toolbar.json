@@ -275,6 +275,7 @@
     "skipped": "{{count}} fichier ignoré",
     "skipped_other": "{{count}} fichiers ignorés",
     "show": "Afficher",
+    "splatOpened": "Splat ouvert — il figure dans le panneau Scène.",
     "sceneReplace": "Ouvrir « {{name}} » remplace la scène actuelle.",
     "openScene": "Ouvrir la scène",
     "sceneAlone": "Un fichier de scène s’ouvre seul. Ajoutez les autres fichiers une fois qu’il est chargé.",
@@ -288,7 +289,9 @@
     "idsWillCheckMore": "{{file}} vérifiera les maquettes dès leur chargement · {{count}} autres IDS dans la bibliothèque",
     "idsChecked": "{{file}} : maquettes vérifiées — résultats dans le panneau IDS",
     "documentsKept": "{{count}} document du projet conservé avec la scène",
-    "documentsKept_other": "{{count}} documents du projet conservés avec la scène"
+    "documentsKept_other": "{{count}} documents du projet conservés avec la scène",
+    "photosKept": "{{count}} photo sans position GPS : elle est conservée avec les documents de la scène. Ouvrez Scène › Documents.",
+    "photosKept_other": "{{count}} photos sans position GPS : elles sont conservées avec les documents de la scène. Ouvrez Scène › Documents."
   },
   "theme": {
     "toggle": "Thème : {{mode}}",

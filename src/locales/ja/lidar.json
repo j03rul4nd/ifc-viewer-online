@@ -1,0 +1,26 @@
+{
+  "title": "この地域の公式 LiDAR",
+  "meta": "{{dataset}} · 約 {{density}} 点/m² · {{licence}}",
+  "dismiss": "このプロジェクトでは不要",
+  "radius": "モデルの周囲",
+  "radiusValue": "{{m}} m",
+  "pnoaSteps": "CNIG ダウンロードセンターを開きます。図郭 {{sheet}} を検索し、キャプチャを確認してダウンロードし、ここでファイルを選択してください。",
+  "moreTiles": "{{count}} 枚のタイルがこの半径をカバー: {{ids}}",
+  "openPortal": "CNIG ダウンロードを開く",
+  "download": "タイルをダウンロード（約 {{mb}} MB）",
+  "chooseFile": "ダウンロードしたファイルを選択",
+  "waiting": "ダウンロードが終わったら、ファイルを選択するかここにドロップしてください。",
+  "cropping": "モデルの周囲 {{m}} m を切り出し中…",
+  "loadingCloud": "点群を配置中…",
+  "cancel": "キャンセル",
+  "dropHint": ".laz ファイルをこのカードにドロップ",
+  "pill": {
+    "label": "LiDAR あり",
+    "aria": "ここで利用できる公式 LiDAR を表示"
+  },
+  "error": {
+    "notLidar": "そのファイルは .laz でも .las でもありません。",
+    "empty": "このモデルの周囲に点がありません。正しいタイルですか？",
+    "crop": "ファイルを切り出せませんでした。再試行するか点群パネルから読み込んでください。"
+  }
+}

@@ -511,6 +511,11 @@ export type PointCloudWorkerOut =
   | { type: 'header'; id: string; frame: SourceFrame; attributes: PointAttributesPresent; declaredCount: number | null; fileDate?: string | null }
   | { type: 'chunk'; id: string; chunk: PointChunk; progress: number }
   /**
+   * A thin early sample of the whole file (pc-preview), replacing the previous
+   * one. Not counted as decoded points; removed when the load completes.
+   */
+  | { type: 'preview'; id: string; chunk: PointChunk }
+  /**
    * Read progress, independent of chunks: `fraction` 0-1 as the reader reports
    * it, `points` decoded so far. Throttled in the worker.
    *

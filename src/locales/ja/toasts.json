@@ -8,6 +8,7 @@
     "urlLoadFailed": "リンクされたモデルを読み込めませんでした: {{message}}",
     "mapFailed": "マップモードを開けませんでした: {{message}}",
     "scanLoadFailed": "リンクのスキャンを読み込めませんでした: {{message}}",
+    "scanLoaded": "「{{fileName}}」を読み込みました — {{count}} 点",
     "loadFailedNamed": "\"{{fileName}}\" を読み込めませんでした — {{reason}}",
     "serverProcessingAction": "重いモデルのストリーミング読み込み (先行アクセス)",
     "serverProcessingOffer": "このファイルはこのデバイスには重すぎるかもしれません。当社サーバーからのストリーミング読み込みは役に立ちますか？",

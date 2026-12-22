@@ -12,7 +12,7 @@
 //
 // The composition is `lib/scene-tree`; the overrides are `sceneGroupStore`.
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../lib/viewer'
 import type { SceneModel } from '../types'
@@ -22,6 +22,9 @@ import type { GroupBasis } from '../lib/model-grouping'
 import { useSceneGroupStore } from '../stores/sceneGroupStore'
 import { useShallow } from 'zustand/react/shallow'
 import { usePointCloudStore, cloudLabel } from '../stores/pointCloudStore'
+import { useSplatStore } from '../stores/splatStore'
+import { setSplatVisible, removeSplatLayer } from '../lib/splat/splat-registry'
+import { getRealityLayers, onRealityLayersChange, realityLayersVersion, removeRealityLayer, setRealityLayerVisible } from '../lib/reality/import'
 import { useTopicStore } from '../stores/topicStore'
 import { itemKey, topicsOf } from '../lib/topics'
 import { modeFromEvent } from '../lib/selection'
@@ -70,6 +73,97 @@ const MoveIcon = (): React.ReactElement => (
 )
 
 const iconBtn = 'flex-none w-6 h-6 max-md:w-9 max-md:h-9 max-md:rounded-[9px] flex items-center justify-center rounded text-[var(--text-muted)] hover:text-[var(--text)] transition-colors'
+
+// ── Reality captures (COLMAP / pose files) ───────────────────────────────────
+// Camera frustums + trajectory + sparse points of one capture: show/hide, remove.
+
+export function RealityLayerRows(): React.ReactElement | null {
+  const { t } = useTranslation('viewer')
+  useSyncExternalStore(onRealityLayersChange, realityLayersVersion, realityLayersVersion)
+  const layers = getRealityLayers()
+  if (layers.length === 0) return null
+  return (
+    <div className="rounded-[8px] border border-[var(--border)]" data-testid="scene-reality-section">
+      <p className="px-2.5 pt-1.5 text-[9.5px] uppercase tracking-wider text-[var(--text-muted)]">{t('scene.tree.realityCaptures')}</p>
+      <div className="px-1 pb-1 space-y-1">
+        {layers.map((l, i) => {
+          const on = l.object.visible
+          return (
+            <div key={`${l.capture.name}-${i}`} data-testid="scene-reality-row" className="flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-[rgba(255,255,255,0.04)]">
+              <button
+                onClick={() => setRealityLayerVisible(l, !on)}
+                title={on ? t('scene.tree.hide') : t('scene.tree.show')}
+                data-testid="scene-reality-toggle"
+                className={`${iconBtn} ${on ? 'text-[var(--accent-text)]' : ''}`}
+              >
+                <EyeIcon on={on} />
+              </button>
+              <span className="flex-none text-[8.5px] font-semibold px-1 py-px rounded bg-[rgba(64,170,196,0.14)] text-[rgb(110,200,220)]">SfM</span>
+              <span className="flex-1 min-w-0">
+                <span className="block truncate text-[11.5px] text-[var(--text)]" title={l.capture.name}>{l.capture.name}</span>
+                <span className="block text-[10px] text-[var(--text-muted)] tabular-nums">
+                  {t('scene.tree.realityCount', { count: l.frustums.count, formatted: l.frustums.count.toLocaleString() })}
+                </span>
+              </span>
+              <button
+                onClick={() => removeRealityLayer(l)}
+                title={t('scene.tree.removeReality')}
+                aria-label={t('scene.tree.removeReality')}
+                data-testid="scene-reality-remove"
+                className={iconBtn}
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+              </button>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// ── Gaussian-splat layers ────────────────────────────────────────────────────
+// Photoreal captures dropped next to the IFC: show/hide and remove (frees GPU).
+
+function SplatLayerRows(): React.ReactElement | null {
+  const { t } = useTranslation('viewer')
+  const layers = useSplatStore((s) => s.layers)
+  if (layers.length === 0) return null
+  return (
+    <div className="rounded-[8px] border border-[var(--border)]" data-testid="scene-splat-section">
+      <p className="px-2.5 pt-1.5 text-[9.5px] uppercase tracking-wider text-[var(--text-muted)]">{t('scene.tree.splats')}</p>
+      <div className="px-1 pb-1 space-y-1">
+        {layers.map((l) => (
+          <div key={l.id} data-testid="scene-splat-row" className="flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-[rgba(255,255,255,0.04)]">
+            <button
+              onClick={() => setSplatVisible(l.id, !l.visible)}
+              title={l.visible ? t('scene.tree.hide') : t('scene.tree.show')}
+              className={`${iconBtn} ${l.visible ? 'text-[var(--accent-text)]' : ''}`}
+            >
+              <EyeIcon on={l.visible} />
+            </button>
+            <span className="flex-none text-[8.5px] font-semibold px-1 py-px rounded bg-[rgba(196,140,64,0.14)] text-[rgb(220,170,90)]">GS</span>
+            <span className="flex-1 min-w-0">
+              <span className="block truncate text-[11.5px] text-[var(--text)]" title={l.name}>{l.name}</span>
+              <span className="block text-[10px] text-[var(--text-muted)] tabular-nums">
+                {t('scene.tree.splatCount', { count: l.count, formatted: l.count.toLocaleString() })}
+              </span>
+            </span>
+            <button
+              onClick={() => removeSplatLayer(l.id)}
+              title={t('scene.tree.removeSplat')}
+              aria-label={t('scene.tree.removeSplat')}
+              data-testid="scene-splat-remove"
+              className={iconBtn}
+            >
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
 
 // ── Move-to control ──────────────────────────────────────────────────────────
 // A native <select> laid over an icon: one tap on a phone, keyboard and screen
@@ -532,6 +626,9 @@ export default function SceneGroupTree({
           <div className="px-1 pb-1 space-y-1">{looseClouds.map(cloudRow)}</div>
         </div>
       )}
+
+      <RealityLayerRows />
+      <SplatLayerRows />
 
       <button
         onClick={() => setRenaming(store.createGroup(newGroupName()))}

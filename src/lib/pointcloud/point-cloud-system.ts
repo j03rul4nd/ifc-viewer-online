@@ -17,6 +17,9 @@
 //            Point clouds are the largest GPU allocation the app can make; a
 //            leak here is measured in hundreds of megabytes.
 
+import { modelNearScan, scanNeedsFraming } from './pc-framing'
+import { PREVIEW_CHUNK_ID } from './pc-preview'
+import { RevealClock, revealDurationMs, isLightMotionDevice, prefersReducedMotion } from './pc-reveal'
 import * as THREE from 'three'
 import { createPointCloudMaterial, UNCLASSIFIED_CODE, type PointCloudMaterial } from './pc-material'
 import { effectiveTransform } from './pc-align'
@@ -153,8 +156,18 @@ export interface PointCloudSystemAPI {
   getBounds(cloudId?: string): { min: THREE.Vector3; max: THREE.Vector3 } | null
   /** Frame a cloud (or every cloud) with the viewer's own camera framing. */
   frame(cloudId?: string): void
+  /**
+   * Declare the box the file's header promises (SOURCE coordinates), so the
+   * camera can frame the scan while it is still streaming in.
+   */
+  setExpectedBounds?(cloudId: string, min: { x: number; y: number; z: number }, max: { x: number; y: number; z: number }): void
   /** Frame the IFC model and every cloud together. */
   frameWithModel(): void
+  /**
+   * Frame one scan together with the model when the model view cannot show it
+   * (no model, scan away from it, or a site scan around it). Returns whether it framed.
+   */
+  frameIfOutOfSight?(cloudId: string): boolean
   getStats(cloudId?: string): CloudStats
   /**
    * Put a cloud under view-dependent streaming: the LOD pass will decide which
@@ -223,6 +236,10 @@ interface CloudRecord {
   drawnCount: number
   /** Local-space bbox accumulated as chunks arrive. */
   localBox: THREE.Box3
+  /** Header-declared box (local space), used for framing before the chunks arrive. */
+  expectedBox?: THREE.Box3
+  /** An early preview sample has been drawn for this cloud (pc-preview). */
+  previewShown?: boolean
   /** SourceFrame.origin, so a pick can report the file's own coordinates. */
   sourceOrigin: { x: number; y: number; z: number }
   /** Set only for streamed (COPC) clouds. */
@@ -328,9 +345,36 @@ export function createPointCloudSystem(ctx: PointCloudContext): PointCloudSystem
   // ── Bounds ───────────────────────────────────────────────────────────────────
 
   function cloudWorldBox(cloud: CloudRecord): THREE.Box3 | null {
-    if (cloud.localBox.isEmpty()) return null
+    // While the first chunks are still arriving, the header's box is the
+    // honest answer to "where is this scan" — framing on two chunks would aim
+    // the camera at a corner of the site.
+    const local = cloud.expectedBox && !cloud.expectedBox.isEmpty()
+      ? cloud.expectedBox.clone().union(cloud.localBox)
+      : cloud.localBox
+    if (local.isEmpty()) return null
     cloud.root.updateMatrixWorld(true)
-    return cloud.localBox.clone().applyMatrix4(cloud.root.matrixWorld)
+    return local.clone().applyMatrix4(cloud.root.matrixWorld)
+  }
+
+  // ── Arrival reveal ───────────────────────────────────────────────────────────
+  // Each new chunk settles in over a few hundred ms (pc-reveal). The material is
+  // shared per cloud, so the reveal is a uniform written just before each
+  // chunk's draw — and only re-uploaded when the value actually changes, which
+  // is never once every chunk has landed.
+  const revealClock = new RevealClock<THREE.Object3D>(
+    revealDurationMs({ mobile: isLightMotionDevice(), reducedMotion: prefersReducedMotion() }),
+  )
+
+  function armReveal(points: THREE.Points, material: PointCloudMaterial): void {
+    revealClock.setDuration(revealDurationMs({ mobile: isLightMotionDevice(), reducedMotion: prefersReducedMotion() }))
+    revealClock.start(points, performance.now())
+    points.onBeforeRender = () => {
+      const p = revealClock.progress(points, performance.now())
+      const u = material.uniforms.uReveal
+      if (!u || u.value === p) return
+      u.value = p
+      material.uniformsNeedUpdate = true
+    }
   }
 
   function worldBounds(cloudId?: string): { min: THREE.Vector3; max: THREE.Vector3 } | null {
@@ -756,6 +800,11 @@ export function createPointCloudSystem(ctx: PointCloudContext): PointCloudSystem
       // Never intercept a model click: the IFC selection raycast must behave
       // exactly as it did before a cloud was loaded.
       points.raycast = () => { /* not pickable */ }
+      // A preview replacing an earlier preview is mostly the same points: only
+      // the first one settles in, or the sketch would flicker at every swap.
+      const replacingPreview = chunk.id === PREVIEW_CHUNK_ID && cloud.previewShown === true
+      if (chunk.id === PREVIEW_CHUNK_ID) cloud.previewShown = true
+      if (!replacingPreview) armReveal(points, cloud.material)
       cloud.root.add(points)
 
       const record: ChunkRecord = {
@@ -995,9 +1044,36 @@ export function createPointCloudSystem(ctx: PointCloudContext): PointCloudSystem
       return worldBounds(cloudId)
     },
 
+    setExpectedBounds(cloudId, min, max) {
+      const cloud = clouds.get(cloudId)
+      if (!cloud) return
+      const o = cloud.sourceOrigin
+      const box = new THREE.Box3(
+        new THREE.Vector3(min.x - o.x, min.y - o.y, min.z - o.z),
+        new THREE.Vector3(max.x - o.x, max.y - o.y, max.z - o.z),
+      )
+      const finite = [box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z].every(Number.isFinite)
+      cloud.expectedBox = finite && !box.isEmpty() ? box : undefined
+    },
+
     frame(cloudId) {
       const b = worldBounds(cloudId)
       if (b) ctx.frameBox(b.min, b.max)
+    },
+
+    frameIfOutOfSight(cloudId) {
+      const b = worldBounds(cloudId)
+      const m = ctx.getActiveModelBounds()
+      const model = m ? {
+        min: { x: m.center.x - m.size.x / 2, y: m.center.y - m.size.y / 2, z: m.center.z - m.size.z / 2 },
+        max: { x: m.center.x + m.size.x / 2, y: m.center.y + m.size.y / 2, z: m.center.z + m.size.z / 2 },
+      } : null
+      if (!scanNeedsFraming(b, model)) return false
+      if (!b) return false
+      const box = new THREE.Box3(b.min.clone(), b.max.clone())
+      if (model && modelNearScan(b, model)) box.union(new THREE.Box3(new THREE.Vector3(model.min.x, model.min.y, model.min.z), new THREE.Vector3(model.max.x, model.max.y, model.max.z)))
+      ctx.frameBox(box.min, box.max)
+      return true
     },
 
     frameWithModel() {

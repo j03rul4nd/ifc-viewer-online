@@ -1,0 +1,79 @@
+{
+  "add": "Afegeix",
+  "addTitle": "Afegeix a l'escena",
+  "addHint": "No cal model. Tria el que tinguis i s'obre en 3D.",
+  "close": "Tanca",
+  "back": "Enrere",
+  "kinds": {
+    "photo": "Foto",
+    "video": "Vídeo",
+    "drone": "Vídeo de dron",
+    "pointcloud": "Núvol de punts",
+    "splat": "Splat",
+    "colmap": "Captura fotogràfica (COLMAP)",
+    "ifc": "Model IFC"
+  },
+  "hints": {
+    "photo": "Des de Fotos, Arxius o la càmera. Funciona l'HEIC de l'iPhone.",
+    "video": "MP4 o MOV de l'iPhone. Es reprodueix en una pantalla a l'escena.",
+    "drone": "Afegeix també el fitxer .SRT del dron i situem el vol al mapa.",
+    "pointcloud": "Escanejos làser: LAS, LAZ, COPC, PLY; info sobre E57.",
+    "splat": "Captures 3D fotorealistes: SOG, SPZ, SPLAT, PLY.",
+    "colmap": "Fitxers cameras + images d'una reconstrucció fotogràfica, amb o sense les fotos.",
+    "ifc": "Un model BIM. S'obre damunt del que ja hi ha."
+  },
+  "camera": {
+    "photo": "Fes una foto",
+    "video": "Grava"
+  },
+  "problem": {
+    "title": "Alguns fitxers necessiten un altre format",
+    "heic-unsupported": "{{file}}: aquest navegador no mostra fotos HEIC de l'iPhone. A l'iPhone, Safari les obre; en altres, exporta-la com a JPEG (Fotos → Comparteix → Opcions → Més compatible).",
+    "hevc-maybe": "{{file}}: els MOV de l'iPhone solen ser HEVC, que només reprodueix Safari. Si queda en negre, tria Càmera → Formats → Més compatible, o exporta'l com a MP4."
+  },
+  "drone": {
+    "title": "Vídeo de dron afegit",
+    "placed": "Vol trobat: {{points}} posicions, {{seconds}} s. El mapa es centra on comença.",
+    "found": "Vol trobat: {{points}} posicions, {{seconds}} s.",
+    "noTrack": "Aquest clip no porta dades de vol. Afegeix el fitxer .SRT que el dron va desar al costat per situar-lo al mapa.",
+    "addSrt": "Afegeix el fitxer .SRT",
+    "to3d": "Converteix en 3D",
+    "to3dBody": "Convertir un vídeo de dron en una captura 3D es fa als nostres servidors. És una funció de pagament en accés anticipat: deixa el teu correu i t'avisem quan obri.",
+    "notify": "Avisa'm",
+    "emailPlaceholder": "El teu correu",
+    "sent": "Gràcies. T'escriurem quan obri.",
+    "failed": "No s'ha pogut desar el correu. Torna-ho a provar més tard.",
+    "done": "Fet"
+  },
+  "added": "Afegit a l'escena",
+  "examples": {
+    "title": "Exemples",
+    "hint": "Captures reals a punt per explorar. Un toc per obrir.",
+    "open": "Obre",
+    "opening": "Obrint…",
+    "failed": "No s'ha pogut descarregar l'exemple. Revisa la connexió i torna-ho a provar.",
+    "points": "{{count}} punts",
+    "size": "{{mb}} MB"
+  },
+  "types": {
+    "lidar": "LiDAR",
+    "photogrammetry": "Fotogrametria",
+    "splat": "Splat",
+    "colmap": "COLMAP"
+  },
+  "typeHelp": {
+    "lidar": "Mesurat amb escàner làser: geometria precisa.",
+    "photogrammetry": "Reconstruït a partir de fotos.",
+    "splat": "Una captura fotorealista feta de taques de color suaus.",
+    "colmap": "Posicions de càmera i punts dispersos d'una reconstrucció fotogràfica."
+  },
+  "card": {
+    "source": "Font",
+    "fit": "Mostra-ho tot",
+    "hide": "Amaga",
+    "show": "Mostra"
+  },
+  "share": {
+    "export": "Comparteix"
+  }
+}

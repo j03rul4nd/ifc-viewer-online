@@ -1,0 +1,79 @@
+{
+  "add": "追加",
+  "addTitle": "シーンに追加",
+  "addHint": "モデルは不要です。手元のファイルを選ぶと3Dで開きます。",
+  "close": "閉じる",
+  "back": "戻る",
+  "kinds": {
+    "photo": "写真",
+    "video": "動画",
+    "drone": "ドローン動画",
+    "pointcloud": "点群",
+    "splat": "スプラット",
+    "colmap": "写真キャプチャ（COLMAP）",
+    "ifc": "IFCモデル"
+  },
+  "hints": {
+    "photo": "写真、ファイル、カメラから。iPhoneのHEICも使えます。",
+    "video": "MP4またはiPhoneのMOV。シーン内のスクリーンで再生します。",
+    "drone": "ドローンの.SRTファイルも追加すると、飛行を地図上に配置します。",
+    "pointcloud": "レーザースキャン：LAS、LAZ、COPC、PLY。E57の案内あり。",
+    "splat": "フォトリアルな3Dキャプチャ：SOG、SPZ、SPLAT、PLY。",
+    "colmap": "写真再構成のcameras・imagesファイル（写真の有無は問いません）。",
+    "ifc": "BIMモデル。既存の内容の上に開きます。"
+  },
+  "camera": {
+    "photo": "写真を撮る",
+    "video": "録画"
+  },
+  "problem": {
+    "title": "別の形式が必要なファイルがあります",
+    "heic-unsupported": "{{file}}：このブラウザはiPhoneのHEIC写真を表示できません。iPhoneではSafariで開けます。それ以外ではJPEGで書き出してください（写真 → 共有 → オプション → 互換性優先）。",
+    "hevc-maybe": "{{file}}：iPhoneのMOVは多くがHEVCで、Safariでのみ再生できます。黒いままなら、カメラ → フォーマット → 互換性優先にするか、MP4で書き出してください。"
+  },
+  "drone": {
+    "title": "ドローン動画を追加しました",
+    "placed": "飛行データあり：{{points}}地点、{{seconds}}秒。地図を開始地点に合わせました。",
+    "found": "飛行データあり：{{points}}地点、{{seconds}}秒。",
+    "noTrack": "このクリップには飛行データがありません。ドローンが横に保存した.SRTファイルを追加すると地図上に配置できます。",
+    "addSrt": ".SRTファイルを追加",
+    "to3d": "3Dに変換",
+    "to3dBody": "ドローン動画の3D化は当社サーバーで行います。早期アクセス中の有料機能です。メールアドレスを残していただければ、開始時にお知らせします。",
+    "notify": "通知を受け取る",
+    "emailPlaceholder": "メールアドレス",
+    "sent": "ありがとうございます。開始時にご連絡します。",
+    "failed": "メールアドレスを保存できませんでした。後でもう一度お試しください。",
+    "done": "完了"
+  },
+  "added": "シーンに追加しました",
+  "examples": {
+    "title": "サンプル",
+    "hint": "すぐに見られる実際のキャプチャ。タップで開きます。",
+    "open": "開く",
+    "opening": "開いています…",
+    "failed": "サンプルをダウンロードできませんでした。接続を確認して再試行してください。",
+    "points": "{{count}}点",
+    "size": "{{mb}} MB"
+  },
+  "types": {
+    "lidar": "LiDAR",
+    "photogrammetry": "写真測量",
+    "splat": "スプラット",
+    "colmap": "COLMAP"
+  },
+  "typeHelp": {
+    "lidar": "レーザースキャナーで計測：正確な形状。",
+    "photogrammetry": "写真から再構成。",
+    "splat": "柔らかな色の粒でできたフォトリアルなキャプチャ。",
+    "colmap": "写真再構成によるカメラ位置と疎な点。"
+  },
+  "card": {
+    "source": "出典",
+    "fit": "全体を表示",
+    "hide": "非表示",
+    "show": "表示"
+  },
+  "share": {
+    "export": "共有"
+  }
+}
