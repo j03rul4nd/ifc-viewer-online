@@ -118,14 +118,17 @@ export async function waitForPaidPlan(
     org?: string | null; timeoutMs?: number; intervalMs?: number
     /** Which plan counts as "bought" (default: any paid plan, for that org when given). */
     accept?: (e: EntitlementResponse) => boolean
+    /** Project: the COMPANY's plan counts (`e.org`), not the person's. */
+    project?: boolean
   } = {},
 ): Promise<PollOutcome> {
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
   const now = deps.now ?? Date.now
   const deadline = now() + (opts.timeoutMs ?? POLL_TIMEOUT_MS)
   const org = opts.org ?? null
-  const paid = (e: EntitlementResponse) =>
-    e.plan !== 'free' && e.planStatus !== 'canceled' && (!org || e.orgId === org) && (opts.accept?.(e) ?? true)
+  const paid = (e: EntitlementResponse) => opts.project
+    ? companyOnProject(e, org)
+    : e.plan !== 'free' && e.planStatus !== 'canceled' && (!org || e.orgId === org) && (opts.accept?.(e) ?? true)
   // Check, then sleep, until the deadline: the check after the last sleep
   // still counts, so a webhook landing in the final seconds is not missed.
   for (;;) {
@@ -146,6 +149,10 @@ export const isApiPlan = (e: Pick<EntitlementResponse, 'plan'>): boolean =>
 /** Project as the Worker stores it ('reception'; 'org' and 'team' are older names). */
 export const isProjectPlan = (e: Pick<EntitlementResponse, 'plan'>): boolean =>
   e.plan === 'reception' || e.plan === 'org' || e.plan === 'team' || e.plan === 'enterprise'
+
+/** The session's company is on Project (the one just paid for, when `org` is given). */
+export const companyOnProject = (e: EntitlementResponse, org: string | null = null): boolean =>
+  Boolean(e.org && (!org || e.org.id === org) && isProjectPlan({ plan: e.org.plan }) && e.org.status !== 'canceled')
 
 // ── success for one-off and metered buys: poll the credits ─────────────────
 

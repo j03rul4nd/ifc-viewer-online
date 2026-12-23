@@ -14,6 +14,8 @@ export interface EntitlementResponse {
   graceUntil: string | null
   orgId: string | null
   orgRole: string | null
+  /** The active company's own plan (Project is the company's). Absent on older Workers. */
+  org?: { id: string; plan: StoredPlan; status: 'active' | 'past_due' | 'canceled'; seats: number } | null
 }
 
 export interface ApiKeySummary {

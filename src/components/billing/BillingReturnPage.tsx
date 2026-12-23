@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 import { getCredits, getEntitlement, getSubscription, type SubscriptionSummary } from '../../lib/cloud/account-client'
 import {
-  PORTAL_SNAPSHOT_KEY, describePortalReturn, isApiPlan, isProjectPlan, parseReturnParams,
+  PORTAL_SNAPSHOT_KEY, describePortalReturn, isApiPlan, parseReturnParams,
   readPortalSnapshot, reportCreditsOf, waitForCredits, waitForPaidPlan, type PortalOutcome,
 } from '../../lib/billing/billing-return'
 import { openPortal } from '../../lib/billing/billing-actions'
@@ -192,8 +192,9 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
     void (async () => {
       // Someone already on Pro who buys Project or the API waits for that
       // plan, not for the one they already had.
-      const accept = kind === 'api' ? isApiPlan : kind === 'project' ? isProjectPlan : undefined
-      const out = await waitForPaidPlan({ getToken, getEntitlement, cancelled: () => cancelled }, { org, accept })
+      // Project is the company's plan: wait on the company, not on the person.
+      const accept = kind === 'api' ? isApiPlan : undefined
+      const out = await waitForPaidPlan({ getToken, getEntitlement, cancelled: () => cancelled }, { org, accept, project: kind === 'project' })
       if (cancelled) return
       if (out.kind === 'active') {
         setPlanCache({ plan: out.entitlement.plan, planStatus: out.entitlement.planStatus })

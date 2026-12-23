@@ -103,6 +103,22 @@ describe('waitForPaidPlan', () => {
     expect(out).toMatchObject({ kind: 'active', entitlement: { orgId: 'org_x' } })
   })
 
+  it('Project: waits on the company\'s own plan while the person stays free', async () => {
+    const c = clock()
+    const answers = [
+      ent({ orgId: 'org_x', org: { id: 'org_x', plan: 'free', status: 'active', seats: 5 } }),
+      ent({ orgId: 'org_x', org: { id: 'org_y', plan: 'reception', status: 'active', seats: 5 } }), // another company
+      ent({ orgId: 'org_x', org: { id: 'org_x', plan: 'reception', status: 'active', seats: 10 } }),
+    ]
+    const getEntitlement = vi.fn(async () => ({ ok: true as const, value: answers.shift()! }))
+    const out = await waitForPaidPlan({ getToken: async () => 'tok', getEntitlement, ...c }, { org: 'org_x', project: true })
+    expect(out).toMatchObject({ kind: 'active', entitlement: { plan: 'free', org: { id: 'org_x', plan: 'reception' } } })
+    expect(getEntitlement).toHaveBeenCalledTimes(3)
+    // The person's own Pro never counts as the company's Project; an older Worker without `org` times out.
+    const pro = vi.fn(async () => ({ ok: true as const, value: ent({ plan: 'pro' }) }))
+    expect((await waitForPaidPlan({ getToken: async () => 'tok', getEntitlement: pro, ...clock() }, { project: true })).kind).toBe('timeout')
+  })
+
   it('survives API errors and stops when signed out or cancelled', async () => {
     const c = clock()
     let n = 0
