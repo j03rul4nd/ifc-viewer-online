@@ -7,7 +7,7 @@ import { ChevronLeft } from 'lucide-react'
 import { Banner, Primary, Quiet, Skeleton, Tabs, fmtInt, inputClass } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
-import { inStream, removeDelivery, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { latestIn, inStream, removeDelivery, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues, keepFile, keptFile, useProjects } from '../../../../lib/workspace/projects/store'
 import { changeRound, dropRounds, putShot, useRound } from '../../../../lib/workspace/round/store'
 import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
@@ -124,6 +124,12 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
   }
 }
 
+/** The newest version of its chain, when this one is not it. */
+function newerThan(p: Project, d: Delivery): { label: string; open: () => void } | undefined {
+  const last = latestIn(p, streamOf(d))
+  return last && last.id !== d.id ? { label: last.label, open: () => openWorkspace(roundPath(p.id, last.id)) } : undefined
+}
+
 /** Bigger than this, the 3D is not loaded without asking. */
 const SELF_3D = 40 * 1024 * 1024
 
@@ -202,7 +208,7 @@ function Answer({ round, kept, project, d }: { round: Round; /** As it is saved.
       {!isOtherModel(kept) && <SendBar round={kept} project={project} d={d} quiet={view === 'clashes'} />}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <div className="min-w-0">
-          <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
+          <IssuesBlock round={round} label={d.label} newer={newerThan(project, d)} chosen={look?.key ?? null} onLook={choose} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
           <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes in the model'), count: changesIn(round) || undefined }, ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
           {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}

@@ -16,7 +16,8 @@ import type { Issue } from '../issues/model'
 import { allIssues, changeIssues } from '../issues/store'
 import { checkFile, hashFile, NotIfcError, type CheckResult } from '../projects/check'
 import { loadPerson } from '../projects/gate'
-import { addDelivery, checkKey, createProject, inStream, isRequirement, latestIn, previous, sameFile, streamOf, type Delivery, type Project, type ProjectInput, type StoredIssue } from '../projects/model'
+import { isOption, lineParts, nameHint, startLine } from '../projects/lines'
+import { addDelivery, beforeNext, checkKey, createProject, inStream, isRequirement, latestIn, previous, sameFile, streamOf, type Delivery, type Project, type ProjectInput, type StoredIssue } from '../projects/model'
 import { changeProjects, getFindings, keepFile, keptFile, loadProjects, putIssues } from '../projects/store'
 import { compareVersions, type Comparison, type RoundSide } from './compute'
 import { allIds, isCutShort, readFacts } from './facts'
@@ -36,10 +37,13 @@ export { NotIfcError }
  */
 export class DamagedIfcError extends NotIfcError {}
 
+/** The round was worked out and could not be kept. */
+export class NoRoomError extends Error {}
+
 export interface Opened { file: File; bytes: Uint8Array; sha256: string; facts: FileFacts; proposal: IntakeProposal; /** Milliseconds it took to read. */ readMs: number }
 
 export type PrepareResult =
-  | { ok: true; projectId: string; delivery: Delivery; round: Round; kept: boolean }
+  | { ok: true; projectId: string; delivery: Delivery; round: Round; kept: boolean; /** The version is there, but this browser had no room for its round. */ unsaved?: true }
   | { ok: false; why: 'twin' | 'gone' | 'no-room' | 'stopped'; label?: string; projectId?: string; deliveryId?: string }
 
 /** Over this size the check and the snapshot go one after the other: each one opens the model whole, several times the size of the file. */
@@ -222,7 +226,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   const check = (): void => { if (signal?.aborted) throw stopped() }
   const isNew = 'newProject' in o.to, stream = 'stream' in o.to ? o.to.stream : ''
   const started = new Date().toISOString()
-  const input: ProjectInput | null = 'newProject' in o.to ? { ...o.to.newProject, discipline: o.to.newProject.discipline || o.to.discipline } : null
+  const input: ProjectInput | null = 'newProject' in o.to ? { ...o.to.newProject, discipline: o.to.newProject.discipline || (o.to.discipline === 'X' ? '' : o.to.discipline) } : null
   // A new project is only drawn here: it exists when its first delivery does.
   const drawn = input ? createProject([], input)[1] : null
   const current = (): Project | undefined => (isNew ? drawn ?? undefined : find((o.to as { projectId: string }).projectId))
@@ -247,7 +251,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   try {
     const checking = (): Promise<CheckResult> => timed('check', () => checkFile({ name: file.name, bytes, sha256 }, project.check, { signal: both.signal, onPhase: (p, n) => onStep?.(p, n) }))
     const reading = (): Promise<Read> => { onStep?.('model', 0); return timed('snapshot', () => readModel(file.name, bytes, both.signal, (n) => onStep?.('model', n))) }
-    const earlier = async (): Promise<Before | null> => { const d = latestIn(project, stream); if (!d) return null; onStep?.('before', 0); return timed('before', () => sideBefore(project, d, both.signal, (n) => onStep?.('before', n))) }
+    const earlier = async (): Promise<Before | null> => { const d = beforeNext(project, stream); if (!d) return null; onStep?.('before', 0); return timed('before', () => sideBefore(project, d, both.signal, (n) => onStep?.('before', n))) }
     if (bytes.byteLength > ONE_AT_A_TIME) { res = await checking(); model = await reading(); before = await earlier() }
     else {
       // The first to fail stops the other one.
@@ -258,18 +262,19 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   check()
 
   // 2. Compared, kept and saved. Again when another tab added a version meanwhile.
-  const found = [...res.issues, ...(res.requirements ?? [])], checked = { ...res.file, ...(stream ? { stream } : {}), ...(facts.projectGid ? { gid: facts.projectGid } : {}) }
+  const found = [...res.issues, ...(res.requirements ?? [])], checked = { ...res.file, ...(stream ? { stream } : {}), ...(facts.projectGid ? { gid: facts.projectGid } : {}), ...(facts.discipline ? { trade: facts.discipline } : {}) }
+  const line = (at: string): { who: string; name?: string; at: string } => ({ who: by, at, ...(lineParts(stream)?.kind === 'part' ? { name: nameHint(file.name)?.text } : {}) })
   let fileId: string | undefined, tried = false, hadFolder = true
   const undo = async (r: PrepareResult): Promise<PrepareResult> => { await unkeep(fileId, hadFolder); return r }
   for (;;) {
     const p = current(), at = new Date().toISOString()
     if (!p) return undo({ ok: false, why: 'gone' })
-    const last = latestIn(p, stream)
+    const last = beforeNext(p, stream)
     if (last?.id !== before?.delivery.id) before = last ? await timed('before', () => sideBefore(p, last, signal, (n) => onStep?.('before', n))) : null
     onStep?.('compare', 0)
     await breathe()
     // The delivery as it will be: the round is worked out before anything exists.
-    const [[planned], plan] = addDelivery([p], p.id, checked, null, at)
+    const [[planned], plan] = addDelivery(startLine([p], p.id, stream, line(at)), p.id, checked, null, at)
     if (!plan) return undo({ ok: false, why: 'no-room' })
     const failure = !before ? 'first' : model.failure ?? before.read.failure, detail = model.failure ? model.detail : before?.read.detail
     const c = await timed('compare', () => compareVersions({ project: planned, from: before?.side ?? null, to: { delivery: plan, findings: found, snapshot: model.snapshot }, failure, detail, issues: [], at, timings, ...before?.followed }))
@@ -297,8 +302,8 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
       if (input) { const [next, made] = createProject(l, input); if (!made) return l; list = next; id = made.id }
       const now = list.find((x) => x.id === id)
       if (!now) { answer = { ok: false, why: 'gone' }; return l }
-      if (latestIn(now, stream)?.id !== before?.delivery.id) { answer = 'again'; return l }
-      const [next, d] = addDelivery(list, id, { ...checked, fileId }, before ? { added: many('new'), fixed: many('fixed') } : null, at)
+      if (beforeNext(now, stream)?.id !== before?.delivery.id) { answer = 'again'; return l }
+      const [next, d] = addDelivery(startLine(list, id, stream, line(at)), id, { ...checked, fileId }, before ? { added: many('new'), fixed: many('fixed') } : null, at)
       if (!d) return l
       delivery = d; home = next.find((x) => x.id === id)!
       return next
@@ -311,11 +316,11 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
     }
     await putIssues(d.id, found)
     if (model.snapshot && (await putSnapshot(d.id, model.snapshot)) && before) await dropKnownIds(before.delivery.id)
-    const settled = await settleIssues(h, d, c, found, o.ruleTitle ?? ((r) => r))
+    // An option being tried opens, closes and reopens nothing: the issues are about the current version.
+    const settled = isOption(stream) ? c.round : await settleIssues(h, d, c, found, o.ruleTitle ?? ((r) => r))
     const now = o.droppedAt > 1e12 ? Date.now() : performance.now()
     const round: Round = { ...settled, id: d.id, projectId: h.id, timings: { ...timings, total: Math.max(0, Math.round(now - o.droppedAt)) } }
-    await putRound(round)
-    return { ok: true, projectId: h.id, delivery: d, round, kept: !!fileId }
+    return { ok: true, projectId: h.id, delivery: d, round, kept: !!fileId, ...((await putRound(round)) ? {} : { unsaved: true as const }) }
   }
 }
 
@@ -341,7 +346,7 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
     timings.compare = Math.round(performance.now() - t2)
     if (signal?.aborted) return null
     // Resolved and opened by hand stay as they are; only what a round had resolved opens again.
-    let round = c.propose(await allIssues())
+    let round = isOption(streamOf(d)) ? c.round : c.propose(await allIssues())
     if (round.proposals.some((x) => x.suggest === 'reopen')) {
       let next = round
       const at = new Date().toISOString()
@@ -355,7 +360,7 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
     if (!now?.deliveries.some((x) => x.id === deliveryId)) return null
     // Or the one before it, and then this compares with nothing.
     if (previous(now, deliveryId)?.id !== old?.id) return await makeRound(projectId, deliveryId, o)
-    await putRound(round)
+    if (!(await putRound(round))) throw new NoRoomError()
     if (d.recount || (had && had.fromId !== round.fromId)) recount(projectId, deliveryId, round, c)
     return round
   } catch (e) {

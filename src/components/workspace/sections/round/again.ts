@@ -43,11 +43,10 @@ export const remake = (projectId: string, deliveryId: string): void => { const p
 /** After deleting a version. `before`: the project with it. */
 export async function versionGone(before: Project, d: Delivery): Promise<void> {
   const next = following(before, d.id)
-  if (next) {
-    // Until it is compared nothing is said of what is new or fixed in it.
-    changeProjects((l) => l.map((p) => (p.id === before.id && p.deliveries.some((x) => x.id === next.id) ? withCounts([before], p) : p)))
-    remake(before.id, next.id)
-    return
+  if (next.length) {
+    // Until they are compared nothing is said of what is new or fixed in them.
+    changeProjects((l) => l.map((p) => (p.id === before.id ? withCounts([before], p) : p)))
+    for (const x of next) remake(before.id, x.id)
   }
   const newest = latestIn(loadProjects().find((p) => p.id === before.id) ?? before, streamOf(d))
   if (newest && newest.id !== d.id) await (await import('../../../../lib/workspace/round/store')).keepKnownIds(newest.id)

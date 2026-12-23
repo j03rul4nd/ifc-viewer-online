@@ -6,7 +6,7 @@ import { loadPlainRule } from './plain-rule'
 import { loadProjects } from '../../../../lib/workspace/projects/store'
 import { chainFor, proposeIntake } from '../../../../lib/workspace/round/intake'
 import { guessPlan, olderThan } from '../../../../lib/workspace/round/plan'
-import { DamagedIfcError, knownIds, lookAt, makeRound, NotIfcError, openFile, prepareRound } from '../../../../lib/workspace/round/prepare'
+import { DamagedIfcError, knownIds, lookAt, makeRound, NoRoomError, NotIfcError, openFile, prepareRound } from '../../../../lib/workspace/round/prepare'
 import { goalsOf } from './goals'
 import type { Engine } from './session'
 
@@ -22,6 +22,6 @@ export const engine: Engine = {
   within: (o, projectId) => proposeIntake(loadProjects().filter((p) => p.id === projectId), o.facts),
   prepare: async (o) => prepareRound({ ...o, by: ME, ruleTitle: await loadPlainRule() }),
   make: (projectId, deliveryId, o) => makeRound(projectId, deliveryId, o),
-  trouble: (err) => (err instanceof DamagedIfcError ? 'cut' : err instanceof NotIfcError ? 'not-ifc' : 'failed'),
+  trouble: (err) => (err instanceof DamagedIfcError ? 'cut' : err instanceof NotIfcError ? 'not-ifc' : err instanceof NoRoomError ? 'no-room' : 'failed'),
   place: (projectId, label) => [find(projectId)?.name, label].filter(Boolean).join(' · '),
 }

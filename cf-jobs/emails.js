@@ -132,11 +132,31 @@ function render(lang, paragraphs, unsubUrl, t) {
   return { text, html }
 }
 
-/** Job-ready email. */
-export function readyEmail({ lang, shareUrl, expiresAt, summary, unsubUrl }) {
+// Converted model: the email names it, so the reader knows which file it is about.
+const MODEL_READY = {
+  en: ["“{name}” is ready to open", "We converted “{name}”. Open it here:"],
+  es: ["«{name}» está listo para abrir", "Hemos convertido «{name}». Ábrelo aquí:"],
+  ca: ["«{name}» està a punt per obrir", "Hem convertit «{name}». Obre'l aquí:"],
+  de: ["„{name}“ kann geöffnet werden", "Wir haben „{name}“ konvertiert. Hier öffnen:"],
+  fr: ["« {name} » est prêt à ouvrir", "Nous avons converti « {name} ». Ouvrez-le ici :"],
+  it: ["«{name}» è pronto da aprire", "Abbiamo convertito «{name}». Aprilo qui:"],
+  pt: ["«{name}» está pronto a abrir", "Convertemos «{name}». Abra-o aqui:"],
+  ja: ["「{name}」を開く準備ができました", "「{name}」を変換しました。こちらから開けます:"],
+  zh: ["“{name}”已可打开", "我们已转换“{name}”。在此打开："],
+  th: ["“{name}” พร้อมเปิดแล้ว", "เราแปลง “{name}” เรียบร้อยแล้ว เปิดได้ที่นี่:"],
+}
+export const MODEL_READY_STRINGS = MODEL_READY
+// One line, no control characters: the name comes from the uploader and goes into a subject.
+const cleanName = (name) => String(name ?? '').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/\.(ifc|frag)$/i, '').trim().slice(0, 80)
+
+/** Job-ready email. modelName: set for a converted model, which is then named in the subject and first line. */
+export function readyEmail({ lang, shareUrl, expiresAt, summary, unsubUrl, modelName }) {
   const l = pickLang(lang); const t = T[l]
-  const { text, html } = render(l, [t.readyIntro, { link: shareUrl }, summaryLine(t, summary), fill(t.readyExpires, { date: fmtDate(expiresAt, l) })], unsubUrl, t)
-  return { subject: t.readySubject, text, html }
+  const name = cleanName(modelName)
+  // A function replacement keeps `$&` and friends in a file name literal.
+  const [subject, intro] = name ? MODEL_READY[l].map((x) => x.replace('{name}', () => name)) : [t.readySubject, t.readyIntro]
+  const { text, html } = render(l, [intro, { link: shareUrl }, summaryLine(t, summary), fill(t.readyExpires, { date: fmtDate(expiresAt, l) })], unsubUrl, t)
+  return { subject, text, html }
 }
 
 const EXPIRY = {

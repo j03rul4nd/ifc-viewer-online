@@ -74,6 +74,8 @@ export interface AppUrlParams {
   preset: EmbedUiPreset
   /** Run validation automatically after load (default true). */
   autoValidate: boolean
+  /** `?expect=1`: the host is about to hand over a file (`ifcviewer:load-bytes`), so nobody is asked for one. */
+  expect?: boolean
   /** UI language code requested by the host (validated by the caller). */
   lang?: string
   /** Accent colour (validated `#rgb`/`#rrggbb`) to theme the viewer to a host. */
@@ -464,6 +466,7 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
     embed,
     preset,
     autoValidate: parseBool(p.get('validate')) !== false,
+    ...(parseBool(p.get('expect')) ? { expect: true } : {}),
     lang,
     accent: accentHex,
     select: Number.isFinite(selectRaw) && selectRaw > 0 ? selectRaw : undefined,

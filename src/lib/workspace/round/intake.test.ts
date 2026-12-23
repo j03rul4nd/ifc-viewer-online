@@ -58,6 +58,38 @@ describe('where it goes', () => {
     expect(proposeIntake([p], file('nave.ifc')).kind).toBe('ask')
     expect(proposeIntake([make('Duplex', [['duplex.ifc', {}]])], file('HOSP-IVO-ZZ-XX-M3-A-0001-P01.ifc')).kind).toBe('ask')
   })
+  it('the first file does not say its discipline: another one can still come in', () => {
+    const p = make('Oficinas', [['Oficinas.ifc', {}]]), r = proposeIntake([p], file('Oficinas-EST.ifc'))
+    expect(picked(r)).toEqual(['ask', `${p.id}/S`, `${p.id}/`])
+    // What it is made of says it: then it is a new chain, as with a name that does.
+    const q = make('Oficinas', [['Oficinas.ifc', { trade: 'A' }]])
+    expect(chainFor(q, 'S')).toEqual({ stream: 'S', isNew: true })
+    expect(chainFor(q, 'A')).toEqual({ stream: '', isNew: false })
+    // The same elements: it is the same model, whatever its name says now.
+    expect(proposeIntake([p], file('Oficinas-EST.ifc'), new Map([[last(p), new Set(ids('n'))]]))).toMatchObject({ kind: 'sure', pick: { stream: '' } })
+  })
+  it('another option is asked, never taken for the next version', () => {
+    const p = make('Casa', [['Casa_ARQ_v2.ifc'], ['Casa_ARQ_v3.ifc']]), known = new Map([[last(p), new Set(ids('n'))]])
+    const r = proposeIntake([p], file('Casa_ARQ_opcionB.ifc'), known)
+    expect(r).toMatchObject({ kind: 'ask', candidates: [{ stream: '~oB', newStream: true, as: 'option', label: 'B1', afterId: last(p) }, { stream: '', as: 'next', label: 'v3' }, { stream: '~p2', as: 'part', label: 'v1' }] })
+    // Once it is there, its next version finds its place, and so does the current one's.
+    const [list] = addDelivery([p], p.id, { fileName: 'Casa_ARQ_opcionB.ifc', size: 1, sha256: 'b1', score: 80, total: 0, errors: 0, warnings: 0, byRule: {}, checkKey: checkKey(CHECK), stream: '~oB' }, null)
+    expect(picked(proposeIntake(list, file('Casa_ARQ_opcionB_v2.ifc')))).toEqual(['sure', p.id, '~oB', false, 'B2'])
+    expect(picked(proposeIntake(list, file('Casa_ARQ_v4.ifc'), known))).toEqual(['sure', p.id, '', false, 'v3'])
+    expect(proposeIntake(list, file('Casa_ARQ_opcionC.ifc'), known)).toMatchObject({ kind: 'ask', candidates: [{ stream: '~oC', as: 'option' }, { stream: '~oB' }, { stream: '' }, { stream: '~p2' }] })
+    // Every file of this project says option A: that is its name, not another option.
+    const q = make('Patio', [['Patio opción A v1.ifc']])
+    expect(proposeIntake([q], file('Patio opción A v2.ifc'), new Map([[last(q), new Set(ids('n'))]]))).toMatchObject({ kind: 'sure', pick: { stream: '' } })
+  })
+  it('an option without a name of its own: with one being tried, it asks which', () => {
+    const p = make('Casa', [['Casa_ARQ_v2.ifc'], ['Casa_ARQ_v3.ifc', { stream: '~oA' }]])
+    expect(proposeIntake([p], file('Casa_ARQ_v4.ifc'), new Map([[last(p), new Set(ids('n'))]]))).toMatchObject({ kind: 'ask', candidates: [{ stream: '', as: 'next' }, { stream: '~oA', as: 'next', label: 'A2' }, { stream: '~oB', as: 'option' }] })
+  })
+  it('another building is another part, unless it is made of the same elements', () => {
+    const p = make('Casa', [['Casa_EST_edificio1.ifc']]), f = file('Casa_EST_edificio2.ifc', { sample: ids('z') }), r = proposeIntake([p], f)
+    expect(r).toMatchObject({ kind: 'ask', candidates: [{ stream: '~p2', newStream: true, as: 'part', label: 'v1', afterId: null }, { stream: '', as: 'next' }, { as: 'option' }] })
+    expect(proposeIntake([p], file('Casa_EST_edificio2.ifc'), new Map([[last(p), new Set(ids('n'))]]))).toMatchObject({ kind: 'sure', pick: { stream: '' } })
+  })
   it('the same bytes are a twin, in an archived project too', () => {
     const p = make('Torre', [['a.ifc', { sha256: 'new' }]])
     expect(proposeIntake([p], file('b.ifc'))).toEqual({ kind: 'twin', projectId: p.id, deliveryId: last(p), label: 'v1' })

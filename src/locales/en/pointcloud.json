@@ -5,7 +5,7 @@
   "load": {
     "another": "Add another",
     "drop": "Drop a scan here, or browse",
-    "formats": "LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
+    "formats": "E57 · LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
     "hint": "Parsed in your browser. Nothing is uploaded.",
     "parsingShort": "Reading…"
   },
@@ -113,7 +113,8 @@
     "pointsDrawn": "{{drawn}} of {{total}} drawn",
     "chunks": "{{count}} blocks",
     "memory": "{{mb}} MB on the GPU",
-    "truncated": "Stopped at {{count}} points — the file holds more than this viewer keeps in memory at once.",
+    "truncated": "Showing {{count}} points. The file holds more than this viewer keeps in memory at once.",
+    "truncatedOf": "Showing {{count}} of {{total}} points. The file holds more than this viewer keeps in memory at once.",
     "noModel": "No IFC model loaded — the scan is placed on its own.",
     "partial": "Part of this scan could not be read and is missing from the view. What you see is incomplete.",
     "budget": "Point budget: {{used}} of {{max}}",
@@ -249,8 +250,7 @@
     "hidden": "Hidden"
   },
   "unsupported": {
-    "e57": "E57 is not supported yet. Export the scan as LAS or PLY from your scanner software.",
-    "proprietary": "That is a scanner-native project file. Export it as LAS or PLY first.",
+    "proprietary": "That is a scanner-native project file. Export it as E57, LAS or PLY first.",
     "unknown": "That file type is not a point cloud this viewer can read."
   },
   "error": {
@@ -282,6 +282,12 @@
     "pcdEncoding": "That PCD uses a data encoding this reader does not handle.",
     "pcdCompressed": "The compressed PCD body could not be decoded. The file may be truncated.",
     "pcdMalformed": "The PCD header could not be read.",
+    "notE57": "This does not look like an E57 file.",
+    "e57Truncated": "The E57 file is incomplete. The download or copy was probably cut short: get it again.",
+    "e57Checksum": "The E57 file is damaged: some of its data does not match its checksum. Copy it again or export it again.",
+    "e57Malformed": "The structure of the E57 file could not be read. Export it again from your scanner software.",
+    "e57Unsupported": "This E57 file stores its points in a way this viewer does not read. Export it again as standard E57, or as LAS.",
+    "e57NoXyz": "The scans in this E57 file have no point coordinates.",
     "alignFailed": "The scan was read, but its placement could not be worked out. It has been left unplaced."
   },
   "tabs": {
@@ -339,7 +345,7 @@
     "issue": {
       "failed": "This file could not be opened.",
       "partial": "Part of the scan could not be read — what you see is incomplete.",
-      "truncated": "Only part of the file fits in memory, so the scan was cut short.",
+      "truncated": "The file does not fit in memory whole, so some of its points are not shown.",
       "upAxisGuessed": "The file does not say which way is up. If it looks like it is lying on its side, flip it.",
       "colorUnavailable": "The file has no data for the current colour mode, so it draws flat.",
       "hidden": "This scan is hidden.",
@@ -411,7 +417,7 @@
       "label": "It won't load",
       "hint": "Common causes"
     },
-    "brokenTips": "LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV read here. E57 and scanner projects (RCP, FLS, LSPROJ) must be exported to LAS or PLY first. Some LAZ files use a LASzip variant browsers cannot decode — re-save them as LAS or COPC. Very large files: crop or decimate them first."
+    "brokenTips": "E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV read here. Scanner projects (RCP, FLS, LSPROJ) must be exported to LAS or PLY first. Some LAZ files use a LASzip variant browsers cannot decode — re-save them as LAS or COPC. Very large files: crop or decimate them first."
   },
   "analyze": {
     "recipes": {

@@ -1,6 +1,6 @@
 // ─── Point cloud / mesh failures → LoadError ──────────────────────────────────
 // The point cloud and mesh runners speak in i18n keys ('error.lazTooLarge',
-// 'unsupported.e57', 'error.noEntryFile'): that is what their panels show and
+// 'unsupported.proprietary', 'error.noEntryFile'): that is what their panels show and
 // what the SDK hands a host. The manager speaks in LoadErrorCodes, which decide
 // retries and the Loading Center's generic reason. This module is the one
 // translation between the two, shared by both adapters, so a key means the same
@@ -54,7 +54,7 @@ export class SourceLoadError extends Error {
 
 /** Keys that say "this is not a file of that kind" — retrying reads the same bytes. */
 const INVALID_FILE_KEYS: ReadonlySet<string> = new Set([
-  'error.emptyFile', 'error.notLas', 'error.notLaz', 'error.notPly', 'error.notCopc',
+  'error.emptyFile', 'error.notLas', 'error.notLaz', 'error.notPly', 'error.notCopc', 'error.notE57',
   'error.noEntryFile', 'error.noGeometry', 'error.noPoints',
 ])
 

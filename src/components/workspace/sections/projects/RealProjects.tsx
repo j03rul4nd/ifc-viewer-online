@@ -30,6 +30,7 @@ import { issueUrl } from '../issues/shared'
 import { useJ } from './strings'
 import ProjectTasks, { tasksOf } from './ProjectTasks'
 import RealActivity from '../RealActivity'
+import ScoreHistory from './ScoreHistory'
 import { useWork } from '../../work/useWork'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { localDayOf } from '../../../../lib/site/local-date'
@@ -43,6 +44,9 @@ const NewVersion = lazy(() => import('../round/NewVersion'))
 const RoundAction = lazy(() => import('../round/RoundAction'))
 const RoundMarks = lazy(() => import('../round/RoundMarks'))
 const OtherMark = lazy(() => import('../round/RoundMarks').then((m) => ({ default: m.OtherMark })))
+
+/** The chains of a project with several disciplines (Delivery.stream). */
+const TRADE: Record<string, string> = { A: 'Architecture', S: 'Structure', M: 'Air conditioning', E: 'Electrical', P: 'Plumbing', F: 'Fire protection', C: 'Civil works', L: 'Landscape' }
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
 
@@ -257,10 +261,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
         <>
           {!project.archived && <AddDelivery project={project} onAdded={() => undefined} />}
           {round && <Suspense fallback={null}><RoundMarks project={project} onMarks={setMarks} /></Suspense>}
-          {project.deliveries.length > 2 && (
-            <Panel tour="score-history" className="p-4 sm:p-5 mb-4"><p className="text-[12px] text-[var(--text-dim)] mb-2">{tx('Health Score per delivery')}</p>
-              <Sparkline values={project.deliveries.map((d) => d.score)} width={560} height={90} className="w-full h-[90px]" /></Panel>
-          )}
+          <ScoreHistory project={project} onOpen={setLook} nameOf={(s) => (s ? j(TRADE[s] ?? s) : project.discipline)} />
           {rows.length > 0 && <DataList rows={rows} rowKey={(d) => d.id} primaryHeader={tx('Delivery')}
             primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button>{pub?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}{marks.get(d.id) === 'other' && <Suspense fallback={null}><OtherMark project={project} deliveryId={d.id} label={d.label} /></Suspense>}</>}
             columns={[

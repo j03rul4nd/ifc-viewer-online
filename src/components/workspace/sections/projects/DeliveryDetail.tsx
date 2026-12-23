@@ -8,6 +8,7 @@ import { Danger, Dialog, Field, Primary, Quiet, inputClass, fmtInt, scoreColor }
 import { useTx, wsLocale } from '../../i18n'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
+import { isOption } from '../../../../lib/workspace/projects/lines'
 import { failing, isRequirement, latestIn, removeDelivery, ruleName, setDeliveryNote, streamOf, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { loadLog, publishedIn } from '../../../../lib/workspace/projects/gate'
 import { changeProjects, dropIssues, getFindings, keptFile } from '../../../../lib/workspace/projects/store'
@@ -45,7 +46,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
   const [failed, setFailed] = useState(false)
   const tracked = useIssues() ?? [], [making, setMaking] = useState<string | null>(null)
   // Work is about the newest file: an older delivery is a record.
-  const current = latestIn(project, streamOf(d))?.id === d.id && !project.archived
+  const current = latestIn(project, streamOf(d))?.id === d.id && !isOption(streamOf(d)) && !project.archived
   useEffect(() => {
     let live = true
     void getFindings(d.id).then((x) => { if (live) setIssues(x) })
@@ -92,12 +93,10 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
   return (
     <Dialog size="lg" title={`${d.label} · ${d.fileName}`} onClose={() => { saveNote(); onClose() }}
       footer={<>
-        <Danger onClick={remove}>{sure ? j('Press again to delete') : j('Delete this delivery')}</Danger>
         <Quiet onClick={report}>{j('Report for the client')}</Quiet>
         {onCompare && <Quiet onClick={() => { saveNote(); onCompare() }}>{j('Compare')}</Quiet>}
         {file && file !== 'loading' && <><Quiet onClick={() => void download(file)}>{tx('Download')}</Quiet><Primary onClick={() => onView(file)}>{j('Open in 3D')}</Primary></>}
       </>}>
-      {sure && <p className="mb-3 text-[12.5px] text-[var(--text-dim)]">{j('This delivery and its score are removed. The IFC file stays in Files.')}</p>}
       {failed && <p role="alert" className="mb-3 text-[12.5px] text-[var(--danger)]">{j('Not saved: this browser has no storage left. Delete an old project or free some space.')}</p>}
       <div className="flex items-baseline gap-3 flex-wrap">
         <span className="text-[30px] leading-none font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span>
@@ -113,6 +112,11 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
 
       <Field label={j('Note')} className="mt-5"><textarea className={`${inputClass} !h-auto py-2`} rows={2} maxLength={500} value={note} placeholder={j('What changed in this version, who sent it…')} onChange={(e) => setNote(e.target.value)} onBlur={saveNote} /></Field>
       <p className="mt-4 text-[12px] text-[var(--text-dim)]">{j('File fingerprint (SHA-256)')}<span className="block font-mono text-[12px] text-[var(--text-faint)] break-all select-all">{d.sha256}</span></p>
+      {/* Away from the buttons of every day. */}
+      <div className="mt-5 pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Danger onClick={remove}>{sure ? j('Press again to delete') : j('Delete this delivery')}</Danger>
+        {sure && <p role="status" className="flex-1 basis-[220px] text-[12.5px] text-[var(--text-dim)]">{j('This delivery and its score are removed. The IFC file stays in Files.')}</p>}
+      </div>
     </Dialog>
   )
 }

@@ -102,7 +102,8 @@ export default function RoundShell() {
     if (!idle || !l.result || from !== location.pathname || document.querySelector('[role="dialog"]')) return
     // Three disciplines dropped together: the round that opens lists the others.
     for (const x of now.current) if (x.state === 'done' && x.result?.projectId === l.result.projectId && x.result.kept !== false) session.close(x.id)
-    session.close(l.id)
+    // What could not be kept stays said, over the round too.
+    if (l.result.kept !== false) session.close(l.id)
     openWorkspace(roundPath(l.result.projectId, l.result.deliveryId))
   }), [])
 

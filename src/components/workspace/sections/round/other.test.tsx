@@ -26,7 +26,7 @@ const show = async (x: ReactNode, on = true): Promise<string> => { await act(asy
 const press = async (name: string | RegExp): Promise<void> => { const b = [...document.querySelectorAll('button')].find((x) => (typeof name === 'string' ? x.textContent === name : name.test(x.textContent ?? '')))!; await act(async () => { b.click(); await new Promise((r) => setTimeout(r, 80)) }) }
 const g = globalThis as unknown as Record<string, unknown>, was = g.indexedDB
 /** Waits for what comes from the disk and from the parts loaded when they are needed. */
-const until = (f: () => void): Promise<void> => act(async () => { await vi.waitFor(f, { timeout: 10_000, interval: 20 }) })
+const until = (f: () => void): Promise<void> => vi.waitFor(async () => { await act(async () => { await new Promise((r) => setTimeout(r, 20)) }); f() }, { timeout: 10_000, interval: 5 })
 beforeEach(async () => {
   vi.stubGlobal('matchMedia', (media: string) => ({ matches: false, media, addEventListener: () => undefined, removeEventListener: () => undefined }))
   clearDbs(); localStorage.clear(); made.calls = []

@@ -129,7 +129,7 @@
   "scene": {
     "title": "In dieser Szene",
     "frame": "Alles einpassen",
-    "empty": "Noch nichts da. Legen Sie ein IFC, einen Scan (LAS, LAZ, PLY…) oder eine DXF auf den Viewer: Sie teilen sich eine Szene und ein Koordinatensystem.",
+    "empty": "Noch nichts da. Legen Sie ein IFC, einen Scan (E57, LAS, LAZ…) oder eine DXF auf den Viewer: Sie teilen sich eine Szene und ein Koordinatensystem.",
     "models": "IFC-Modelle ({{count}})",
     "scans": "Punktwolken ({{count}})",
     "show": "{{name}} anzeigen",

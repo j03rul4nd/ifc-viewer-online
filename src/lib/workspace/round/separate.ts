@@ -15,6 +15,7 @@ import { allIssues, changeIssues } from '../issues/store'
 import type { Issue } from '../issues/model'
 import { fileStem } from '../../requirements/iso-naming'
 import { asideId, dropClashRuns, loadClashRun, moveClashRun } from '../round-clash/store'
+import { tradeOf } from '../projects/lines'
 import { moveEvents } from '../projects/gate'
 import { createProject, inStream, latestIn, MAX_DELIVERIES, previous, sameFile, streamOf, type Delivery, type Project, type Split } from '../projects/model'
 import { changeProjects, getFindings, keptFile, loadProjects } from '../projects/store'
@@ -76,15 +77,21 @@ export function splitProjects(list: readonly Project[], o: Plan): { list: Projec
   const left = withCounts([from], { ...from, updated: o.at, deliveries: from.deliveries.filter((d) => !ids.has(d.id)).map((d) => (shifted.has(d.id) ? { ...d, label: closeUp(d, moved) } : d)) })
 
   // By date among the ones already there: an old version never becomes the newest.
-  const joined = [...to.deliveries]
-  for (const d of moved) { const at = joined.findIndex((x) => x.at > d.at); joined.splice(at < 0 ? joined.length : at, 0, d) }
-  const line = joined.filter((d) => streamOf(d) === stream), first = line.findIndex((d) => ids.has(d.id)), label = new Map<string, string>()
+  // What was an option or a part there is the model of its discipline here.
+  const joined = [...to.deliveries], home = tradeOf(stream)
+  for (const m of moved) {
+    const d = home === stream ? m : { ...m, stream: home }
+    const at = joined.findIndex((x) => x.at > d.at); joined.splice(at < 0 ? joined.length : at, 0, d)
+  }
+  const line = joined.filter((d) => streamOf(d) === home), first = line.findIndex((d) => ids.has(d.id)), label = new Map<string, string>()
   let n = Math.max(0, ...line.slice(0, first).map(number))
   for (const d of line.slice(first)) label.set(d.id, number(d) ? `v${++n}` : d.label)
   const right = withCounts([from, to], { ...to, updated: o.at, deliveries: joined.map((d) => (label.has(d.id) ? { ...d, label: label.get(d.id)! } : d)) })
 
   const was: Split['was'] = {}
-  for (const d of [...from.deliveries, ...to.deliveries]) if (ids.has(d.id) || shifted.has(d.id) || label.has(d.id)) was[d.id] = { label: d.label, newIssues: d.newIssues, fixedIssues: d.fixedIssues, ...(d.recount ? { recount: true } : {}) }
+  for (const [old, now] of [[from, left], [to, right]] as const) for (const d of old.deliveries) {
+    if (ids.has(d.id) || shifted.has(d.id) || label.has(d.id) || previous(old, d.id)?.id !== previous(now, d.id)?.id) was[d.id] = { label: d.label, newIssues: d.newIssues, fixedIssues: d.fixedIssues, ...(d.recount ? { recount: true } : {}), ...(ids.has(d.id) && home !== stream ? { stream } : {}) }
+  }
   const split: Split = {
     from: from.id, to: to.id, ...(made ? { made: true } : {}), at: o.at, ids: moved.map((d) => d.id),
     before: { from: from.deliveries.map((d) => d.id), to: to.deliveries.map((d) => d.id) }, updated: { from: from.updated, to: to.updated }, was, names: [from.name, to.name],
@@ -155,8 +162,8 @@ async function settleRounds(s: Split, again: Array<[string, string]>): Promise<b
     const aside = async (): Promise<void> => { if (!back && r && !kept) await putRoundBefore(r) }
     if (r && r.fromId === prev) {
       const mine = (guid: string): boolean => !issues.has(guid) || issues.get(guid) === p.id
-      const next = (x: Round): Round => ({ ...x, projectId: p.id, proposals: x.proposals.filter((q) => mine(q.guid)).map((q) => (q.done?.by === was.label && !back ? { ...q, done: { ...q.done, by: d.label } } : q)) })
-      if (JSON.stringify([r.projectId, r.proposals]) === JSON.stringify([p.id, next(r).proposals])) continue
+      const next = (x: Round): Round => ({ ...x, projectId: p.id, stream: streamOf(d), proposals: x.proposals.filter((q) => mine(q.guid)).map((q) => (q.done?.by === was.label && !back ? { ...q, done: { ...q.done, by: d.label } } : q)) })
+      if (JSON.stringify([r.projectId, r.stream, r.proposals]) === JSON.stringify([p.id, streamOf(d), next(r).proposals])) continue
       await aside()
       if (!(await changeRound(id, next))) ok = false
     } else if (prev && !r && !d.recount) continue
@@ -170,8 +177,8 @@ async function settleRounds(s: Split, again: Array<[string, string]>): Promise<b
     if (back) await dropRoundBefore(id)
   }
   // The last of each chain is the one a dropped file is recognised by.
-  const stream = streamOf(s.ids.map((id) => homeOf(id)?.d).find(Boolean) ?? {})
-  for (const p of loadProjects()) if (p.id === s.from || p.id === s.to) { const last = latestIn(p, stream); if (last) await keepKnownIds(last.id) }
+  const here = streamOf(s.ids.map((id) => homeOf(id)?.d).find(Boolean) ?? {})
+  for (const p of loadProjects()) if (p.id === s.from || p.id === s.to) { const last = latestIn(p, p.id === s.from ? s.was[s.ids[0]]?.stream ?? here : here); if (last) await keepKnownIds(last.id) }
   return ok
 }
 
@@ -345,7 +352,7 @@ export async function separate(projectId: string, deliveryId: string, o: Separat
       if (there?.p.split?.from === projectId && there.p.split.ids.includes(deliveryId)) return answer(there.p.split, deliveryId, !there.p.split.todo || await settle(there.p.split, again))
       if (!from || there?.p.id !== projectId) return { ok: false, why: 'gone' }
       const moved = await versionsTogether(from, deliveryId), stream = streamOf(moved[0]), chain = inStream(from, stream).map((d) => d.id).join()
-      const name = o.to ? '' : nameFor(o.facts ?? await factsOf(moved), list), belongs = await belongings(from, moved)
+      const name = o.to ? '' : nameFor(o.facts && moved[0].id === deliveryId ? o.facts : await factsOf(moved), list), belongs = await belongings(from, moved)
       if (o.signal?.aborted) return { ok: false, why: 'stopped' }
       const out: { split: Split | null; why?: Refused | 'again' } = { split: null }
       const saved = changeProjects((l) => {

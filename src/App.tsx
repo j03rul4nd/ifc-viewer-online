@@ -2790,7 +2790,7 @@ export default function App() {
       void i18n.loadNamespaces('pointcloud').then(() => {
         toast(`${namesOf(d.files)}: ${i18n.t(`pointcloud:${d.reasonKey}` as never)}`, 'warning', { duration: 9000 })
       })
-      trackDataRefused({ reason: d.reasonKey === 'unsupported.e57' ? 'e57' : 'proprietary', via })
+      trackDataRefused({ reason: 'proprietary', via })
     }
     // A weather file belongs to the solar analysis: it waits in the store for
     // the panel to read, and the panel opens. It needs a building to stand on —
@@ -3526,7 +3526,8 @@ export default function App() {
     if (urlParams.modelUrls.length === 0) {
       // Embed with no model → drop straight onto an upload prompt so the host
       // user can pick a file.
-      if (urlParams.embed) setShowUpload(true)
+      // The workspace hands the file over by message: asking for one in the meantime would cover it.
+      if (urlParams.embed && !urlParams.expect) setShowUpload(true)
       return
     }
 
@@ -5444,7 +5445,7 @@ export default function App() {
       onFrame={(id) => viewerRef.current?.frameCategory(id)}
       onSelectElement={(id, modelId) => viewerApiRef.current?.selectElement(id, modelId)}
       onFrameElement={handleFrameElement}
-      onRevealInTree={handleRevealInTree}
+      onRevealInTree={effectiveChrome.showTree ? handleRevealInTree : undefined}
       viewerApiRef={viewerApiRef}
       mobileOpen={docked ? false : mobileSidebarOpen}
       onMobileClose={() => setMobileSidebarOpen(false)}
@@ -5816,6 +5817,7 @@ export default function App() {
                     <Toolbar
                       compact={!!dualLayout}
                       canSuggest={feedbackSurfaceOk}
+                      hasTree={effectiveChrome.showTree}
                       fileName={displayName}
                       elementCount={displayCount}
                       // Models already in the scene stay usable while others load;
@@ -6311,6 +6313,7 @@ export default function App() {
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
                   <MobileBottomNav
                     canSuggest={feedbackSurfaceOk}
+                    hasTree={effectiveChrome.showTree}
                     // Properties is excluded: the bottom nav already has its
                     // own tab for it, and the rail item toggles the desktop
                     // column's flag, which is not what a phone shows.

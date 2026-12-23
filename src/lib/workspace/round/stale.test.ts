@@ -38,7 +38,7 @@ async function three(): Promise<Delivery[]> {
 }
 /** What the screens do: the version goes, and the next one is made again. */
 async function gone(d: Delivery, make = true): Promise<void> {
-  const before = now(), next = m.following(before, d.id)
+  const before = now(), next = m.following(before, d.id)[0]
   m.changeProjects((l) => m.removeDelivery(l, before.id, d.id).map((p) => m.withCounts([before], p))); await m.dropRounds([d.id])
   if (make && next) await m.makeRound(before.id, next.id)
 }

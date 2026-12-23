@@ -98,6 +98,25 @@ describe('which versions go together', () => {
   })
 })
 
+describe('options and parts of a discipline', () => {
+  const x = (): Project => {
+    const d = (id: string, n: number, stream?: string): Delivery => ({ id, label: `v${n}`, at: `2026-01-0${n}`, fileName: `${id}.ifc`, sha256: id, size: 1, score: 1, total: 5, errors: 0, warnings: 0, byRule: {}, newIssues: 1, fixedIssues: 1, checkKey: 'k', ...(stream ? { stream } : {}) })
+    return { id: 'p', name: 'Casa', client: '', discipline: '', check: CHECK, minScore: null, created: '', updated: '', lines: [{ id: '~oA', at: '2026-01-02', from: 'b' }], deliveries: [d('a', 1), d('b', 2), d('o1', 1, '~oA'), d('o2', 2, '~oA')] }
+  }
+  it('an option of another building is the model of its new project, and an option again when it comes back', () => {
+    const p = x(), r = m.splitProjects([p], { from: 'p', ids: ['o1', 'o2'], to: { name: 'Hospital' }, at: '2026-02-01' }), to = r.list[0]
+    expect(to.deliveries.map((d) => [d.stream, d.label, d.newIssues, d.recount])).toEqual([['', 'v1', 5, undefined], ['', 'v2', 1, undefined]])
+    expect(r.list[1].lines).toEqual(p.lines)
+    expect(JSON.stringify(m.joinProjects(r.list, to.id).map(({ unsplit: _, ...q }) => q))).toBe(JSON.stringify([p]))
+  })
+  it('the version an option was made from goes: the option has nothing to be compared with', () => {
+    const p = x(), r = m.splitProjects([p], { from: 'p', ids: ['b'], to: { name: 'Hospital' }, at: '2026-02-01' }), option = r.list[1].deliveries[1]
+    expect([option.id, option.newIssues, option.fixedIssues, Object.keys(r.split!.was)]).toEqual(['o1', 5, 0, ['b', 'o1']])
+    expect(m.following(p, 'b').map((d) => d.id)).toEqual(['o1'])
+    expect(m.isStale(r.list[1], { id: 'o1', fromId: 'b' })).toBe(true)
+  })
+})
+
 describe('the house and the hospital', () => {
   it('v3 and v4 go to their own project, and each one is a version of its building again', async () => {
     const { id, ids } = await mixed()

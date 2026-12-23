@@ -13,7 +13,7 @@ const slug = (s) => String(s).replace(/[^a-zA-Z0-9]+/g, '-').replace(/(^-|-$)/g,
 const PAGES = [['start', '', 'nStart'], ['accounts', 'accounts/', 'nAccounts'], ['guides', 'guides/', 'nGuides'], ['reference', 'reference/', 'nRef'], ['versions', 'versions/', 'nVer']]
 const DATA_KINDS = [
   ['grpLoading', '.ifc', ['add', 'addFromUrl']],
-  ['grpPointClouds', '.las .laz .ply .pcd .xyz .pts .asc .txt', ['addPointCloud', 'addPointCloudFromUrl']],
+  ['grpPointClouds', '.las .laz .e57 .ply .pcd .xyz .pts .asc .txt', ['addPointCloud', 'addPointCloudFromUrl']],
   ['grpMeshes', '.glb .gltf .obj + .bin .mtl .png .jpg', ['addMesh', 'addMeshFromUrl']],
   ['grpData', '.geojson .json', ['addLayer']],
   ['grpIds', '.ids', ['checkIds']],

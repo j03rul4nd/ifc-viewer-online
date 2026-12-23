@@ -55,7 +55,7 @@ function useMove(project: Project, d: Delivery): { move: () => void; busy: boole
 export function OtherNotice({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
   const r = useR(), { move, busy, wrong } = useMove(project, d), [together, setTogether] = useState<string[]>([]), [failed, setFailed] = useState(false)
   const before = project.deliveries.find((x) => x.id === round.fromId)?.label ?? '', many = together.length > 1, one = together[0]
-  useEffect(() => { let live = true; void load().then((m) => m.versionsTogether(project, d.id)).then((l) => { if (live && l.length) setTogether(l.map((x) => x.label)) }).catch(() => undefined); return () => { live = false } }, [project, d.id])
+  useEffect(() => { let live = true; void load().then((m) => m.versionsTogether(project, d.id)).then((l) => { if (live) setTogether(l.length ? l.map((x) => x.label) : [d.label]) }).catch(() => { if (live) setTogether([d.label]) }); return () => { live = false } }, [project, d.id, d.label])
   return (
     <Banner tone="warn" title={!one ? r('It looks like another building') : many ? r('{{list}} look like another building', { list: labelsText(together, wsLocale()) }) : r('{{label}} looks like another building', { label: one })}
       action={<div className="flex flex-col sm:flex-row gap-2 shrink-0">

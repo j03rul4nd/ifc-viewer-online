@@ -33,13 +33,13 @@ export default function Amounts({ round, project }: { round: Round; project: Pro
       {!lines.length ? <p className="py-8 text-[14px] text-[var(--text-dim)]">{tr('The quantities are the same.')}</p> : (
         <ul className="border-t border-[var(--border)] divide-y divide-[var(--border)]">
           {lines.map((l) => {
-            const n = l.countAfter - l.countBefore, v = l.volumeAfter - l.volumeBefore, none = l.missing.before >= l.countBefore && l.missing.after >= l.countAfter, part = !none && l.missing.before + l.missing.after > 0
+            const n = l.countAfter - l.countBefore, v = l.volumeAfter - l.volumeBefore, blind = { before: l.countBefore > 0 && l.missing.before >= l.countBefore, after: l.countAfter > 0 && l.missing.after >= l.countAfter }, none = l.missing.before >= l.countBefore && l.missing.after >= l.countAfter, part = !none && l.missing.before + l.missing.after > 0
             return (
               <li key={l.ifcClass} data-class={l.ifcClass} className="py-2.5 flex items-start gap-4 text-[13px] tabular-nums">
                 <div className="flex-1 min-w-0">
                   <p className="text-[14px] font-medium [overflow-wrap:anywhere]">{classText(tr, l.ifcClass)}</p>
                   <p className="text-[var(--text-dim)]">{s('Units: {{a}} → {{b}}', { a: num(l.countBefore), b: num(l.countAfter) })}{n !== 0 && <span className="ml-1.5 text-[var(--text)]">{signed(n, lang)}</span>}</p>
-                  <p className="text-[var(--text-dim)]">{none ? s('Volume not measured') : <>{s('Volume: {{a}} → {{b}} m³', { a: num(l.volumeBefore), b: num(l.volumeAfter) })}{Math.abs(v) >= 0.005 && <span className="ml-1.5 text-[var(--text)]">{signed(v, lang, 2)}</span>}</>}</p>
+                  <p className="text-[var(--text-dim)]">{none ? s('Volume not measured') : <>{s('Volume: {{a}} → {{b}} m³', { a: blind.before ? '—' : num(l.volumeBefore), b: blind.after ? '—' : num(l.volumeAfter) })}{!blind.before && !blind.after && Math.abs(v) >= 0.005 && <span className="ml-1.5 text-[var(--text)]">{signed(v, lang, 2)}</span>}</>}</p>
                   {part && <p className="text-[12.5px] text-[var(--text-dim)]">{s('Volume not measured in {{a}} before and {{b}} now', { a: num(l.missing.before), b: num(l.missing.after) })}</p>}
                 </div>
                 {cost && <p className="shrink-0 pt-px text-[14px]">{l.amount === null ? <span className="text-[13px] text-[var(--text-dim)]">{s('no estimate')}</span> : moneyText(l.amount, cost.currency, lang)}</p>}

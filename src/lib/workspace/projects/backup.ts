@@ -3,6 +3,7 @@
 // its deliveries, what failed in them, the user's rule sets and the issues they track; not the IFC files, which can be huge and
 // are the user's own. Restoring merges: nothing already here is lost or doubled.
 
+import { mergeLines } from './lines'
 import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Project, type StoredIssue } from './model'
 import type { RuleSet } from '../../../components/workspace/sections/rules/rules-lib'
 import { MAX_ISSUES, mergeIssues, readIssue, type Issue } from '../issues/model'
@@ -54,7 +55,8 @@ export function mergeProjects(here: readonly Project[], there: readonly Project[
     if (i < 0) { if (out.length < MAX_PROJECTS) out.push(p); continue }
     const mine = out[i], have = new Set(mine.deliveries.map((d) => d.id))
     const deliveries = [...mine.deliveries, ...p.deliveries.filter((d) => !have.has(d.id))].sort((a, b) => a.at.localeCompare(b.at))
-    out[i] = { ...(p.updated > mine.updated ? p : mine), deliveries }
+    const lines = mergeLines(mine.lines, p.lines)
+    out[i] = { ...(p.updated > mine.updated ? p : mine), deliveries, ...(lines ? { lines } : {}) }
   }
   return out
 }

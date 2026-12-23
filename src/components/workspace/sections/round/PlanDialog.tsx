@@ -4,10 +4,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Dialog, Primary, Quiet, inputClass } from '../../ui'
 import { useTx } from '../../i18n'
-import { arrange, freeName, isNewId, type PlanProject } from '../../../../lib/workspace/round/plan'
+import { arrange, freeName, isNewId, retarget, type PlanProject } from '../../../../lib/workspace/round/plan'
 import { goalsOf } from './goals'
 import type { Goal, Line, Plan } from './session'
-import { disciplineText, reasonText, troubleText } from './words'
+import { disciplineText, linesText, reasonText, troubleText } from './words'
 import { useR } from './strings'
 
 const OUT = 'out', OWN = 'own'
@@ -19,7 +19,8 @@ export default function PlanDialog({ plan, lines, onAnswer }: { plan: Plan; /** 
   const [open, setOpen] = useState<number | null>(null), body = useRef<HTMLDivElement>(null)
   // It is already worked out: the keyboard starts on the yes, not on a name (which opens the keyboard of a phone).
   useEffect(() => { [...(body.current?.closest('[role="dialog"]')?.querySelectorAll('button') ?? [])].pop()?.focus() }, [])
-  const rows = useMemo(() => arrange(projects, made, files, choice, guess.streams), [projects, made, files, choice, guess.streams])
+  const [streams, setStreams] = useState(guess.streams)
+  const rows = useMemo(() => arrange(projects, made, files, choice, streams), [projects, made, files, choice, streams])
   const groups = [...new Set(rows.map((x) => x.to))], fileName = (key: number): string => files.find((f) => f.key === key)?.facts.fileName ?? ''
   const nameOf = (id: string): string => (isNewId(id) ? names.get(id)?.trim() : projects.find((p) => p.id === id)?.name) || r('New project')
 
@@ -32,12 +33,20 @@ export default function PlanDialog({ plan, lines, onAnswer }: { plan: Plan; /** 
     }
     setChoice(new Map([...choice, [key, id]])); setMoved(new Set([...moved, key])); setOpen(null)
   }
+  const what = (key: number, as: 'option' | 'part' | 'next'): void => {
+    setStreams(new Map([...streams, [key, [choice.get(key)!, retarget(projects, made, files, choice, streams, key, as)]]])); setMoved(new Set([...moved, key])); setOpen(null)
+  }
   // Only the projects in play and the ones they have: an emptied new one is gone.
   const places = [...groups.filter(isNewId), ...projects.filter((p) => !p.archived).map((p) => p.id)]
   const where = (key: number, now: string): React.ReactNode => (open !== key
     ? <Quiet className="shrink-0 self-start sm:self-auto !h-[44px] sm:!h-[32px]" aria-label={`${r('Change')}: ${fileName(key)}`} onClick={() => setOpen(key)}>{r('Change')}</Quiet>
-    : <select autoFocus aria-label={r('Where {{name}} goes', { name: fileName(key) })} value={now} onChange={(e) => move(key, e.target.value)} className={`${inputClass} !h-[44px] sm:!h-[32px] !w-full sm:!w-[220px] shrink-0 !text-[13px]`}>
+    : <select autoFocus aria-label={r('Where {{name}} goes', { name: fileName(key) })} value={now} onChange={(e) => { const as = /^as:(option|part|next)$/.exec(e.target.value)?.[1]; if (as) what(key, as as 'option' | 'part' | 'next'); else move(key, e.target.value) }} className={`${inputClass} !h-[44px] sm:!h-[32px] !w-full sm:!w-[220px] shrink-0 !text-[13px]`}>
       {places.map((id) => <option key={id} value={id}>{nameOf(id)}</option>)}
+      {now !== OUT && (rows.filter((x) => x.to === now).length > 1 || projects.some((p) => p.id === now && p.deliveries.length > 0)) && <optgroup label={r('What is this file?')}>
+        <option value="as:next">{r('The next version')}</option>
+        <option value="as:option">{r('Another option')}</option>
+        <option value="as:part">{r('Another part: a building, a zone or a storey')}</option>
+      </optgroup>}
       <option value={OWN}>{r('A project of its own')}</option>
       <option value={OUT}>{r('Do not add it')}</option>
     </select>
@@ -50,7 +59,7 @@ export default function PlanDialog({ plan, lines, onAnswer }: { plan: Plan; /** 
     if (a.why === 'older') return r('It is older than {{label}}, which you already have.', { label: a.of })
     return a.why === 'repeated' ? r('It is the same file as {{label}}.', { label: a.of }) : r('It is the same file as {{label}} of {{project}}. Nothing was added.', { label: a.of, project: projects.find((p) => p.id === a.projectId)?.name ?? '' }).trim()
   }
-  const go = (): void => onAnswer(goalsOf({ ...plan, guess: { ...guess, projects: made } }, choice, { names, moved, discipline: (c) => disciplineText(r, c) }))
+  const go = (): void => onAnswer(goalsOf({ ...plan, guess: { ...guess, projects: made, streams } }, choice, { names, moved, discipline: (c) => disciplineText(r, c) }))
 
   return (
     <Dialog size="lg" title={r('Where each file goes')} onClose={() => onAnswer(null)}
@@ -68,7 +77,7 @@ export default function PlanDialog({ plan, lines, onAnswer }: { plan: Plan; /** 
                   <li key={x.key} className={`py-2 flex items-center gap-3${open === x.key ? ' max-sm:flex-col max-sm:items-stretch' : ''}`} data-testid="plan-row">
                     <div className="min-w-0 flex-1">
                       <p className="text-[13.5px] [overflow-wrap:anywhere]">{fileName(x.key)}</p>
-                      <p className="text-[12.5px] text-[var(--text-dim)]">{[x.label, disciplineText(r, x.discipline), said].filter(Boolean).join(' · ')}</p>
+                      <p className="text-[12.5px] text-[var(--text-dim)]">{[x.label, disciplineText(r, x.discipline), ...linesText(r, projects.find((p) => p.id === id), x.stream), said].filter(Boolean).join(' · ')}</p>
                     </div>
                     {where(x.key, id)}
                   </li>

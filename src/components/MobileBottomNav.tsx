@@ -40,6 +40,8 @@ interface MobileBottomNavProps {
   onGoHome?: () => void
   /** Show "Suggest" in More: App decides with lib/feedback-gate. */
   canSuggest?: boolean
+  /** False where the page has no place for the tree. */
+  hasTree?: boolean
   viewerApiRef: React.MutableRefObject<ViewerAPI | null>
   /**
    * The tool catalogue, the same list the desktop rail draws.
@@ -262,7 +264,7 @@ export default function MobileBottomNav({
   tools,
   visible, selected, canIsolate,
   onOpenSidebarTab, onReset, onUpload, onIsolate,
-  onOpenDemoGallery, onOpenExportModal, onOpenHelp, onOpenCompare, onGoHome, canSuggest = false,
+  onOpenDemoGallery, onOpenExportModal, onOpenHelp, onOpenCompare, onGoHome, canSuggest = false, hasTree = true,
 }: MobileBottomNavProps) {
   const { t }        = useTranslation('toolbar')
   const { t: tComm } = useTranslation('common')
@@ -444,8 +446,8 @@ export default function MobileBottomNav({
             <SheetBtn icon={<Icons.Isolate size={22} />} label={t('isolate')}
               active={canIsolate && !!selected} disabled={!canIsolate}
               onClick={() => { closeSheet(); onIsolate() }} />
-            <SheetBtn icon={TreeSVG(22)} label={t('tree')}
-              onClick={() => { useUIStore.getState().setTreeVisible(!useUIStore.getState().treeVisible); closeSheet() }} />
+            {hasTree && <SheetBtn icon={TreeSVG(22)} label={t('tree')}
+              onClick={() => { useUIStore.getState().setTreeVisible(!useUIStore.getState().treeVisible); closeSheet() }} />}
             <SheetBtn icon={<Icons.Replay size={22} />} label={tTour('entry')}
               onClick={() => { usePresentationStore.getState().setRecording(true); closeSheet() }} />
           </div>

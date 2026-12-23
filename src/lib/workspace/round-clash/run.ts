@@ -6,6 +6,7 @@
 
 import type { RoundClashIn, RoundClashOut } from '../../../workers/round-clash.worker'
 import { localCdeStore } from '../cde/store'
+import { officialOf, officialStreams } from '../projects/lines'
 import { latestIn, streamOf, type Delivery, type Project } from '../projects/model'
 import { keptFile } from '../projects/store'
 import { MAX_FLOATS, TOLERANCE } from './basics'
@@ -51,8 +52,9 @@ function work<K extends 'read' | 'crossed'>(msg: RoundClashIn, move: Transferabl
  */
 export function sidesOf(project: Project, deliveryId: string): Delivery[] {
   const own = project.deliveries.find((d) => d.id === deliveryId)
-  const streams = [...new Set(project.deliveries.map(streamOf))].sort()
-  return streams.map((s) => (own && streamOf(own) === s ? own : latestIn(project, s))).filter((d): d is Delivery => !!d)
+  // An option takes the place of the current version it competes with, and only in its own round.
+  const place = own && officialOf(streamOf(own)), streams = [...new Set([...officialStreams(project), ...(place === undefined ? [] : [place])])].sort()
+  return streams.map((s) => (place === s ? own : latestIn(project, s))).filter((d): d is Delivery => !!d)
 }
 
 export async function runRoundClash(i: {

@@ -1,6 +1,7 @@
 // Words that come from data: disciplines, reasons, steps, dates.
 
 import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { lineOf, lineParts, tradeOf } from '../../../../lib/workspace/projects/lines'
 import { chainDiscipline } from '../../../../lib/workspace/round/intake'
 import type { IntakeCandidate, UnknownWhy } from '../../../../lib/workspace/round/types'
 import { wsLocale } from '../../i18n'
@@ -11,7 +12,17 @@ const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', 
 /** '' when it is not known: better nothing than "Other". */
 export const disciplineText = (r: Rt, code: string): string => (DISCIPLINE[code] ? r(DISCIPLINE[code]) : '')
 /** The chain of a delivery: its code, or what its own chain is in the project. */
-export const chainText = (r: Rt, p: Project, d: Pick<Delivery, 'stream'>): string => disciplineText(r, streamOf(d) || chainDiscipline(p)) || (streamOf(d) ? '' : p.discipline)
+export const chainText = (r: Rt, p: Project, d: Pick<Delivery, 'stream'>): string => {
+  const s = streamOf(d), trade = tradeOf(s), what = disciplineText(r, trade || chainDiscipline(p)) || (trade || p.discipline === 'X' ? '' : p.discipline)
+  return [what, ...linesText(r, p, s)].filter(Boolean).join(' · ')
+}
+/** "Option B", or a part by its name; the outermost first. */
+export function linesText(r: Rt, p: Project | undefined, stream: string): string[] {
+  const l = lineParts(stream)
+  if (!l) return []
+  const name = p && lineOf(p, stream)?.name
+  return [...linesText(r, p, l.base), l.kind === 'option' ? [r('Option {{letter}}', { letter: l.tag }), name && `«${name}»`].filter(Boolean).join(' ') : name || r('Part {{n}}', { n: l.tag })]
+}
 
 export const dayText = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 /** "41 s", "2 min 5 s". */
@@ -64,6 +75,7 @@ export function troubleText(r: Rt, l: Line): string {
     case 'twin': return r('It is the same file as {{label}}.', { label: l.label ?? '' })
     case 'gone': return r('The project was deleted. Nothing was saved.')
     case 'no-room': return r('Not saved: this browser has no space left.')
+    case 'no-round': return r('The version was added, but its round could not be kept: this browser has no space left.')
     default: return r('It could not be checked. Nothing was saved.')
   }
 }

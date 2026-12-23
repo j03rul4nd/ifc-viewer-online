@@ -135,3 +135,25 @@ With the switch on the menu is Today, Projects and Team. Every other section sta
 # An issue asks only when there is something to decide
 
 While an element of an issue still fails, the issue is simply open. It proposes to close when all are fixed, and asks when none fails any more but some were deleted or could not be compared.
+
+# When a round stops being true
+
+A round compares a version with the one before it. `round/stale.ts` (pure) says when that is no longer so: `isStale(project, round)`. Deleting a version or moving it makes it happen. Then:
+
+- the round page shows no numbers and compares again by itself, once; if it cannot, it says so and offers the button;
+- the minutes, the link and the BCF refuse (`mustBeCurrent`), and Today says what the round needs instead of its numbers;
+- `Delivery.recount` marks a version whose new and fixed are not known until it is compared: the table shows a dash.
+
+The next one is made again by `sections/round/again.ts`, apart from the queue of dropped files, which opens what it finishes.
+
+# A version of another building
+
+```ts
+// round/separate.ts — takes a version, and the ones after it that go with it, out of a chain they do not belong to
+separate(projectId, deliveryId, o?: { to?: string; facts?; signal?; onStep?; remake? }): Promise<Separated>
+undoSeparate(projectId /* the one they went to */, o?): Promise<Undone>     // refused ('changed') when either project has another version or the new one was edited
+finishSeparation(projectId, o?): Promise<boolean>                            // ends what a full disk or a closed tab cut short
+versionsTogether(project, deliveryId): Promise<Delivery[]>                   // what would move, for the words of the button
+```
+
+The versions change project in one write of the project list, and the record of the move (`Project.split`) goes in that same write. Everything else is then put where its version is now, not by a list of steps: any of it can fail, any tab can finish it, and going back is the same work the other way. Delivery ids never change. `Round.sameProject` is a person saying that it is not another building: nobody asks again.

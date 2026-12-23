@@ -3,6 +3,7 @@
 // together. The key is the English text; each row lists es, ca, fr, de, it, pt,
 // ja, zh, th (as ./strings.ts). clash-strings.test.ts checks every row.
 
+import { tradeOf } from '../../../../../lib/workspace/projects/lines'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { detectDiscipline } from '../../../../../lib/federation'
@@ -108,7 +109,7 @@ export function useClashT(): ClashT {
 const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', M: 'Air conditioning', E: 'Electrical', P: 'Plumbing', F: 'Fire protection', C: 'Civil works', L: 'Landscape' }
 /** One of the models of the run: its discipline, or its file when that is not known or two have the same. */
 export function sideText(run: Pick<ClashRun, 'sides'>, d: number, tr: ClashT): string {
-  const code = (x: number): string => run.sides[x]?.stream || detectDiscipline(run.sides[x]?.fileName ?? ''), mine = DISCIPLINE[code(d)]
+  const code = (x: number): string => tradeOf(run.sides[x]?.stream ?? '') || detectDiscipline(run.sides[x]?.fileName ?? ''), mine = DISCIPLINE[code(d)]
   return mine && run.sides.filter((_, x) => code(x) === code(d)).length === 1 ? tr(mine) : run.sides[d]?.fileName ?? ''
 }
 /** The name people know it by. Of Revit's "Family:Type:1234", the type; the family when the type says nothing. Without a name, its GlobalId. */

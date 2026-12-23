@@ -5,6 +5,8 @@
 import { addComment, addView, patchIssue, type Issue } from '../../../../lib/workspace/issues/model'
 import { changeIssues } from '../../../../lib/workspace/issues/store'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
+import { latestIn, streamOf } from '../../../../lib/workspace/projects/model'
+import { loadProjects } from '../../../../lib/workspace/projects/store'
 import { decide, markDone } from '../../../../lib/workspace/round/issues'
 import { changeRound, getShots } from '../../../../lib/workspace/round/store'
 import type { IssueProposal, Round } from '../../../../lib/workspace/round/types'
@@ -34,8 +36,16 @@ const withViews = (i: Issue, e: Evidence, at: string): Issue => e.views.reduce((
 const SOMEBODY = '-'
 export const byItself = (p: IssueProposal, label: string): boolean => p.done?.by === label
 
+/** The version that came after this one's, if any: what fails today is said there, and decided there. */
+function overtaken(round: Round): boolean {
+  const p = loadProjects().find((x) => x.id === round.projectId), d = p?.deliveries.find((x) => x.id === round.id)
+  return !!p && !!d && latestIn(p, streamOf(d))?.id !== d.id
+}
+
 /** False = not saved, nothing changed. `say`: the comment, in the person's language. */
 export async function settle(round: Round, label: string, list: readonly IssueProposal[], what: 'resolved' | 'reopened' | 'kept', say: (p: IssueProposal) => string): Promise<boolean> {
+  // Another tab may have added a version while this one was being looked at.
+  if (overtaken(round)) return false
   const by = loadPerson(), at = new Date().toISOString(), mine = new Map(list.map((p) => [p.guid, p]))
   if (what !== 'kept') {
     const shots = what === 'resolved' ? await getShots(list.flatMap((p) => [p.shots?.before, p.shots?.after].filter((k): k is string => !!k))) : {}

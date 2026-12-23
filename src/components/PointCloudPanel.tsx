@@ -2574,7 +2574,9 @@ function CheckUp({ issues, onFix, t, describeError, cloud, title, children }: {
                   )}
                   {issue.id === 'truncated' && (
                     <span className="block mt-0.5 text-[var(--text-faint)]">
-                      {t('status.truncated', { count: formatCount(cloud.pointCount) })}
+                      {cloud.declaredCount
+                        ? t('status.truncatedOf', { count: formatCount(cloud.pointCount), total: formatCount(cloud.declaredCount) })
+                        : t('status.truncated', { count: formatCount(cloud.pointCount) })}
                     </span>
                   )}
                 </div>

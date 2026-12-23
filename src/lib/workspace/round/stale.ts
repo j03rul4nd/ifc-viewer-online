@@ -3,7 +3,7 @@
 // to another project, and its numbers are of a comparison that is not there any
 // more. Pure: the screens, the minutes, the link and the BCF ask here.
 
-import { inStream, previous, streamOf, type Delivery, type Project } from '../projects/model'
+import { previous, type Delivery, type Project } from '../projects/model'
 import type { Round } from './types'
 
 /** It was made against another version than the one before it now. */
@@ -17,11 +17,8 @@ export function mustBeCurrent(p: Project, r: Pick<Round, 'id' | 'fromId'> | null
   if (r && isStale(p, r)) throw new Error('This round was made against another version: it has to be compared again.')
 }
 
-/** The version after this one in its chain: the one whose round goes stale when this one leaves. */
-export function following(p: Project, id: string): Delivery | undefined {
-  const d = p.deliveries.find((x) => x.id === id), chain = d ? inStream(p, streamOf(d)) : []
-  return d && chain[chain.indexOf(d) + 1]
-}
+/** The versions compared with this one: the one after it, and the options made from it. Their rounds go stale when it leaves. */
+export const following = (p: Project, id: string): Delivery[] => p.deliveries.filter((d) => previous(p, d.id)?.id === id)
 
 /** The project with nothing said of what is new or fixed in the versions that have another one before them now, until they are compared. `before`: the projects they were in. */
 export function withCounts(before: readonly Project[], after: Project): Project {
