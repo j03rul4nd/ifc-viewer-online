@@ -1,0 +1,33 @@
+{
+ "kind": "scan-model",
+ "version": 1,
+ "frame": "pointcloud",
+ "units": "m",
+ "crs": "EPSG:2154",
+ "upAxis": "z",
+ "toScan": [
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  823247.0,
+  6317670.0,
+  0.0,
+  1
+ ],
+ "rms": 0.702,
+ "median": 0.28,
+ "rmsRelative": 0.0025,
+ "parts": [
+  "aqueduct"
+ ],
+ "method": "Unclassified LiDAR points of the aqueduct projected onto its axis; the three tiers extruded across their measured widths, arch openings traced from the gaps in the elevation and closed with round arches, cut to the ground (class 2)."
+}

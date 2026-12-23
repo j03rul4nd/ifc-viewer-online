@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { ADD_KINDS, ADD_OPTIONS, CAMERA_OPTIONS, classifyAddFile, compatIssue, isHeicFile, isQuickTimeFile, matchSidecar, planAdd } from './add-kinds'
 import { parseDjiSrt, parseDjiXmp, trackSummary } from './dji-track'
 import { addSheetReducer, isOpen, type AddSheetState } from './add-sheet-state'
@@ -117,6 +119,42 @@ describe('examples manifest', () => {
     expect(pickVariant(list[1], false).url).toBe('https://cdn.example/a.sog')
     expect(exampleFileName(list[0], list[0].desktop!)).toBe('glories-glories.copc.laz')
     expect(parseExamplesManifest(null)).toEqual([])
+  })
+  it('reads the companion model and resolves its URLs', () => {
+    const list = parseExamplesManifest({ examples: [
+      { id: 'm', kind: 'pointcloud', format: 'copc', files: { desktop: { url: 'm/a.copc.laz', bytes: 1 } }, model: { glb: 'm/model.glb', json: 'm/model.json' } },
+      { id: 'n', kind: 'pointcloud', format: 'copc', files: { desktop: { url: 'n/a.copc.laz', bytes: 1 } }, model: { glb: 'n/model.glb' } },
+    ] }, '/examples/reality/manifest.json')
+    expect(list[0].model).toEqual({ glb: '/examples/reality/m/model.glb', json: '/examples/reality/m/model.json' })
+    expect(list[1].model).toBeNull()
+  })
+  it('shipped manifest: every hosted file and cover exists, fits Pages, and credits its source', () => {
+    const dir = resolve(__dirname, '../../../public/examples/reality')
+    const raw = JSON.parse(readFileSync(resolve(dir, 'manifest.json'), 'utf8')) as { examples: Array<Record<string, unknown>> }
+    const list = parseExamplesManifest(raw, '/examples/reality/manifest.json')
+    expect(list.length).toBeGreaterThanOrEqual(9)
+    const local = (u: string): string => resolve(dir, u.replace('/examples/reality/', ''))
+    for (const ex of list) {
+      expect(ex.attribution, ex.id).not.toBe('')
+      expect(ex.licence, ex.id).not.toBe('')
+      for (const f of [ex.desktop, ex.mobile]) {
+        if (!f) continue
+        expect(existsSync(local(f.url)), f.url).toBe(true)
+        const size = statSync(local(f.url)).size
+        expect(size, f.url).toBe(f.bytes)
+        expect(size, f.url).toBeLessThanOrEqual(20e6)
+      }
+      if (ex.model) for (const u of [ex.model.glb, ex.model.json]) expect(existsSync(local(u)), u).toBe(true)
+    }
+    for (const e of raw.examples) {
+      const covers = e.covers as Record<string, string>
+      for (const k of ['16x9', '1x1']) {
+        const p = resolve(dir, covers[k])
+        expect(existsSync(p), covers[k]).toBe(true)
+        expect(statSync(p).size, covers[k]).toBeLessThanOrEqual(150_000)
+      }
+      if (e.crs === 'EPSG:2154') expect((e.vertical as Record<string, string>).datum).toBe('NGF-IGN69')
+    }
   })
   it('localises with fallback', () => {
     expect(localized({ en: 'A', es: 'B' }, 'es-ES')).toBe('B')

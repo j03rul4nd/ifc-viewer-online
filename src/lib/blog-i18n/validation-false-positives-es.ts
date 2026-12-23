@@ -93,6 +93,10 @@ const T: FalsePositivesText = {
   relErrors: 'Los errores de validación que sí son reales y cómo corregir cada uno.',
   relIds: 'IDS, para comprobar los requisitos de tu proyecto además del esquema.',
   toolWhy: 'Valida un modelo IFC 4.3 o civil en el navegador, sin subirlo.',
+  fig1Alt: "El ejemplo IFC 4.3 Infra-Bridge de buildingSMART en el navegador, con emplazamientos, puentes (IfcBridge) y partes de puente (IfcBridgePart) en el árbol espacial en lugar de edificios y plantas",
+  fig1Caption: "Instalaciones como estructura espacial: en el ejemplo de puente de buildingSMART, IfcBridge e IfcBridgePart cuelgan de los emplazamientos, sin IfcBuilding para los puentes.",
+  fig2Alt: "Validación del ejemplo de puente IFC4X3 en el navegador: puntuación 96, ningún error, 17 avisos por nombres duplicados, contexto detectado Puente y esquema IFC4X3",
+  fig2Caption: "Leído en un puente IFC 4.3 real: ningún error, puntuación 96. Lo que queda son 17 nombres duplicados como avisos y 3 notas sobre contenedores como información.",
 }
 
 export const FALSE_POSITIVES_POSTS_ES: BlogPost[] = buildFalsePositivesPosts(T)
