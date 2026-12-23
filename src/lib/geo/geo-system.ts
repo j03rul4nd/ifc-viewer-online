@@ -3636,11 +3636,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * Pushed to the fog only when it has moved by more than the eye can see.
    */
   const detailEye = new THREE.Vector3()
-  /** The view of the last frame, to tell a camera at rest (city cells seat faster then). */
-  const seatEye = new THREE.Vector3()
-  const seatDir = new THREE.Vector3()
-  const CITY_STILL_MS = 300
-  let movedAt = 0
   const detailDir = new THREE.Vector3()
   const detailHit = new THREE.Vector3()
   const detailSize = new THREE.Vector2()
@@ -3656,11 +3651,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const cam = ctx.getActiveCamera() as THREE.PerspectiveCamera & THREE.OrthographicCamera
     cam.getWorldPosition(detailEye)
     cam.getWorldDirection(detailDir)
-    if (!seatEye.equals(detailEye) || !seatDir.equals(detailDir)) {
-      seatEye.copy(detailEye)
-      seatDir.copy(detailDir)
-      movedAt = performance.now()
-    }
     const under = api.groundHeightAt(detailEye.x, detailEye.z) ?? geoRoot.position.y
     const height = Math.max(1, detailEye.y - under)
     // Where the middle of the view meets the ground — but never further ahead
@@ -3738,9 +3728,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const frame = bareGroundFrame()
     cityLod.update(
       on ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
-      frame ? { key: frame, z: (nx, ny) => frame.groundZ(nx, ny) } : null,
+      frame ? {
+        key: frame,
+        samples: () => terrain && {
+          ...terrain.groundSamples(),
+          anchorElevationM: frame.anchorElevationM, mToN: frame.mToN, exaggeration: frame.exaggeration,
+        },
+      } : null,
       { lat: placement.lat, lon: placement.lon },
-      performance.now() - movedAt > CITY_STILL_MS,
     )
   }
 

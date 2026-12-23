@@ -33,6 +33,7 @@ import type { SurfaceQuality } from './osm-scene'
 import { createLogger } from '../logger'
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook } from './geo-types'
 import { latticeSurfaceN, type CoarseDem } from './coarse-dem'
+import { sampleField, samplePatchM, type GroundSamples, type PatchSamples } from './ground-samples'
 import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../workers/geo-terrain.worker'
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
 import { naturalGroundColor, natureLines } from './natural-ground'
@@ -158,6 +159,11 @@ export interface TerrainPatch {
    * Used to sit context buildings on the terrain.
    */
   sampleGroundM(nx: number, ny: number): number
+  /**
+   * The same ground as data, for a worker to read (ground-samples). `version`
+   * changes when the heights do; the arrays are the live ones, to be copied.
+   */
+  groundSamples(): PatchSamples & Pick<GroundSamples, 'version'>
   zoom: number
   centerTx: number
   centerTy: number
@@ -363,6 +369,7 @@ function assemblePatch(
   // Working buffers: `heights` stays the untouched MEASURED surface; `effective`
   // is what the mesh actually shows (measured + synthetic detail × blend).
   const effective = Float32Array.from(heights)
+  const samples = { centre, sizeN: patchSize, grid, heights: effective, coarse, version: 0 }
   let effectiveNormals = normals
   let minH = 0
   let maxH = 0
@@ -509,6 +516,7 @@ function assemblePatch(
    * the user is not looking at.
    */
   function applyHeights(): void {
+    samples.version++
     minH = Infinity
     maxH = -Infinity
     const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
@@ -761,31 +769,6 @@ function assemblePatch(
   recolor()
   log.debug(`patch: z${zoom}, ${verts}×${verts} verts, anchor elev ${anchorElevation.toFixed(1)} m`)
 
-  function insidePatch(nx: number, ny: number): boolean {
-    const h = patchSize / 2
-    return Math.abs(nx - centre.nx) <= h && Math.abs(ny - centre.ny) <= h
-  }
-
-  /** Bilinear read of a per-vertex field at a normalized position (edge-clamped). */
-  function sampleField(at: (idx: number) => number, nx: number, ny: number): number {
-    // Normalized position → fractional vertex index. The patch spans
-    // `patchSize` centred on `centre`; row 0 is the NORTH edge, so the Y
-    // axis is inverted relative to the grid index.
-    const u = (nx - (centre.nx - patchSize / 2)) / patchSize
-    const v = ((centre.ny + patchSize / 2) - ny) / patchSize
-    const fx = Math.min(Math.max(u, 0), 1) * grid
-    const fy = Math.min(Math.max(v, 0), 1) * grid
-    const x0 = Math.floor(fx)
-    const y0 = Math.floor(fy)
-    const x1 = Math.min(x0 + 1, grid)
-    const y1 = Math.min(y0 + 1, grid)
-    const tx = fx - x0
-    const ty = fy - y0
-    const top = at(y0 * verts + x0) * (1 - tx) + at(y0 * verts + x1) * tx
-    const bot = at(y1 * verts + x0) * (1 - tx) + at(y1 * verts + x1) * tx
-    return top * (1 - ty) + bot * ty
-  }
-
   return {
     group,
     anchorElevation,
@@ -806,12 +789,13 @@ function assemblePatch(
       // Sample the EFFECTIVE surface (measured + any synthetic blend) so a
       // building sits on the ground the user is actually looking at.
       // Beyond the patch, the city's coarse relief (WP2); without it the edge clamps.
-      if (coarse && !insidePatch(nx, ny)) return latticeSurfaceN(coarse, nx, ny)
-      return sampleField((idx) => effective[idx], nx, ny)
+      return samplePatchM(samples, nx, ny)
     },
 
+    groundSamples: () => samples,
+
     sampleMeasuredM(nx, ny) {
-      return sampleField((idx) => heights[idx] + detail[idx] * look.detail, nx, ny)
+      return sampleField(samples, (idx) => heights[idx] + detail[idx] * look.detail, nx, ny)
     },
 
     async redrape(provider) {

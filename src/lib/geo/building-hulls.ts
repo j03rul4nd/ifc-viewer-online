@@ -27,6 +27,18 @@ export function writeHull(
   }
 }
 
+/** The hull around all of `hulls`: a ray that misses it misses every one. */
+export function wrapHulls(hulls: Float32Array): Float32Array {
+  const out = new Float32Array(HULL)
+  for (let k = 0; k < HULL; k += 2) { out[k] = Infinity; out[k + 1] = -Infinity }
+  for (let i = 0; i < hulls.length; i += 2) {
+    const k = i % HULL
+    if (hulls[i] < out[k]) out[k] = hulls[i]
+    if (hulls[i + 1] > out[k + 1]) out[k + 1] = hulls[i + 1]
+  }
+  return out
+}
+
 export interface Ray6 { x: number; y: number; z: number; dx: number; dy: number; dz: number }
 
 /** Where along the ray it enters hull `at`, or Infinity; 0 when it starts inside. */

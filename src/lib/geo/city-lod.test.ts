@@ -1,44 +1,53 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createCityLod, type CityLod, type CityLodGround } from './city-lod'
-import type { CellRequest, CellResponse } from '../../workers/city-cells.worker'
+import type { GroundSamples } from './ground-samples'
+import type { CellGround, CellRequest, CellResponse } from '../../workers/city-cells.worker'
 
-// The worker is a stub that answers when told to, and the clock moves only when
-// the ground is read: each building seated costs a fixed time.
+// The worker is a stub that answers when told to; the clock moves by hand.
 let now = 0
 const sent: CellRequest[] = []
+const grounds: CellGround[] = []
 let reply: ((r: CellResponse) => void) | null = null
 class FakeWorker {
   onmessage: ((e: MessageEvent<CellResponse>) => void) | null = null
   constructor() { reply = (data) => this.onmessage?.({ data } as MessageEvent<CellResponse>) }
-  postMessage(m: CellRequest) { sent.push(m) }
+  postMessage(m: CellRequest | CellGround) { if (m.type === 'ground') grounds.push(m); else sent.push(m) }
   terminate() {}
 }
 
-const BUILDINGS = 50
-const ground: CityLodGround = { key: 'g', z: () => { now += 1; return 2 } }
+const relief = { version: 1 } as unknown as GroundSamples
+const ground: CityLodGround = { key: 'g', samples: () => relief }
 const view = { focusNx: 0, focusNy: 0, distanceM: 400, metresPerUnit: 3e7 }
 const anchor = { lat: 41.4, lon: 2.19 }
 
-/** One triangle per building. */
+/** One building of one triangle, a box of side 2 around the cell's origin. */
 function answer(id: number): CellResponse {
-  const pos = new Float32Array(BUILDINGS * 9)
-  const ranges = new Uint32Array(BUILDINGS * 2)
-  for (let i = 0; i < BUILDINGS; i++) {
-    pos.set([i, 0, 0, i, 1, 0, i, 0, 5], i * 9)
-    ranges.set([i * 3, i * 3 + 3], i * 2)
-  }
   return {
-    type: 'cell', id, triangles: BUILDINGS, buildings: BUILDINGS, ranges, origin: { x: 0, y: 0 }, index: null,
-    attributes: [{ name: 'position', array: pos, itemSize: 3, normalized: false }],
-  } as unknown as CellResponse
+    type: 'cell', id, triangles: 1, buildings: 1, index: null, quarters: null,
+    attributes: [{ name: 'position', array: new Int16Array(9), itemSize: 3, normalized: true }],
+    place: {
+      origin: { x: 0, y: 0 }, centre: [0, 0, 0], scale: 1, sphere: [0, 0, 0, 2],
+      hulls: new Float32Array([-1, 1, -1, 1, 0, 5, -2, 2, -2, 2]),
+    },
+  }
 }
 
 describe('city-lod: cells arriving', () => {
   let city: CityLod
-  const frame = (): void => { now += 16; city.update(view, ground, anchor) }
+  const frame = (ms = 16): void => { now += ms; city.update(view, ground, anchor) }
+  /** Answers everything asked until nothing more is. */
+  const settle = (): void => {
+    let done = 0
+    for (let quiet = 0; quiet < 3;) {
+      if (done < sent.length) { reply!(answer(sent[done++].id)); quiet = 0 } else quiet++
+      frame(200)
+    }
+  }
+  const at = (m: CellRequest): string => `${m.tile ? 't/' : ''}${m.x}/${m.y}`
   beforeEach(() => {
     now = 1000
     sent.length = 0
+    grounds.length = 0
     vi.stubGlobal('Worker', FakeWorker)
     vi.spyOn(performance, 'now').mockImplementation(() => now)
     city = createCityLod()
@@ -48,47 +57,53 @@ describe('city-lod: cells arriving', () => {
   })
   afterEach(() => { city.dispose(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
-  it('seats a cell over several frames, never in one block', () => {
-    expect(sent.length).toBeGreaterThan(0)
-    reply!(answer(sent[0].id))
+  it('puts one cell up per frame, however many came together', () => {
+    expect(sent.length).toBeGreaterThan(1)
+    for (const m of sent.slice(0, 2)) reply!(answer(m.id))
     expect(city.stats().cells).toBe(0)
-    let frames = 0
-    while (city.stats().cells === 0 && frames < 200) {
-      const before = now
-      frame()
-      frames++
-      // The frame's own 16 ms, the budget, and at most one building over it.
-      expect(now - before).toBeLessThan(16 + 6 + 5)
-    }
-    expect(frames).toBeGreaterThan(5)
-    expect(city.stats()).toMatchObject({ cells: 1, buildings: BUILDINGS })
+    frame()
+    expect(city.stats().cells).toBe(1)
+    frame()
+    expect(city.stats().cells).toBe(2)
   })
 
-  it('takes longer slices once the camera is at rest', () => {
-    const framesToSeat = (still: boolean): number => {
-      if (still) city.setTone('neutral') // starts the city over
-      now += 200
-      city.update(view, ground, anchor, still)
-      reply!(answer(sent[sent.length - 1].id))
-      let n = 0
-      while (city.stats().cells === 0 && n < 200) { now += 16; city.update(view, ground, anchor, still); n++ }
-      return n
-    }
-    const moving = framesToSeat(false)
-    expect(framesToSeat(true)).toBeLessThan(moving * 0.6)
+  it('tells the worker the ground once, and again when its heights change', () => {
+    settle()
+    expect(grounds.map((g) => g.samples)).toEqual([relief])
+    const carved = { version: 2 } as unknown as GroundSamples
+    now += 200
+    // Half a kilometre on, so that there is something new to ask for.
+    city.update({ ...view, focusNx: 5e-5 }, { key: 'g', samples: () => carved }, anchor)
+    expect(grounds.map((g) => g.samples)).toEqual([relief, carved])
   })
 
-  it('does not ask again for a cell that is being seated', () => {
-    const id = sent[0].id
-    const same = (m: CellRequest): boolean => m.x === sent[0].x && m.y === sent[0].y && m.lod === sent[0].lod
-    reply!(answer(id))
-    for (let i = 0; i < 20 && city.stats().cells === 0; i++) { now += 200; frame() }
-    expect(sent.filter(same)).toHaveLength(1)
+  it('a new district box keeps the city up and rebuilds only the cells it touches', () => {
+    settle()
+    const { cells } = city.stats()
+    const asked = sent.length
+    expect(cells).toBeGreaterThan(10)
+    // A box well inside one cell, at its north-east corner.
+    city.setExclude({ minNx: 2e-6, maxNx: 4e-6, minNy: 2e-6, maxNy: 4e-6 })
+    frame()
+    expect(city.stats().cells).toBe(cells)
+    settle()
+    const again = sent.slice(asked)
+    expect(again.length).toBeGreaterThan(0)
+    expect(again.length).toBeLessThan(6)
+    expect(new Set(again.map(at)).size).toBe(again.length)
+    expect(city.stats().cells).toBe(cells)
   })
 
-  it('drops a half-seated cell when the city it was for has gone', () => {
+  it('finds a building along a ray, and not beside it', () => {
     reply!(answer(sent[0].id))
     frame()
+    const down = { z: 10, dx: 0, dy: 0, dz: -1 }
+    expect(city.cast({ ...down, x: 0.5, y: 0 })).toBeCloseTo(5)
+    expect(city.cast({ ...down, x: 3, y: 0 })).toBe(Infinity)
+  })
+
+  it('drops a cell when the city it was for has gone', () => {
+    reply!(answer(sent[0].id))
     city.setTone('neutral')
     for (let i = 0; i < 100; i++) frame()
     expect(city.stats().cells).toBe(0)
