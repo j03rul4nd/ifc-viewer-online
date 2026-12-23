@@ -5,7 +5,7 @@
   "load": {
     "another": "Añadir otra",
     "drop": "Suelta un escaneo aquí, o examina",
-    "formats": "LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
+    "formats": "E57 · LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
     "hint": "Se procesa en tu navegador. No se sube nada.",
     "parsingShort": "Leyendo…"
   },
@@ -113,7 +113,8 @@
     "pointsDrawn": "{{drawn}} de {{total}} dibujados",
     "chunks": "{{count}} bloques",
     "memory": "{{mb}} MB en la GPU",
-    "truncated": "Detenido en {{count}} puntos: el archivo contiene más de los que este visor mantiene en memoria a la vez.",
+    "truncated": "Se muestran {{count}} puntos. El archivo contiene más de los que este visor mantiene en memoria a la vez.",
+    "truncatedOf": "Se muestran {{count}} de {{total}} puntos. El archivo contiene más de los que este visor mantiene en memoria a la vez.",
     "noModel": "No hay modelo IFC cargado: el escaneo se coloca por su cuenta.",
     "partial": "Parte de este escaneo no se pudo leer y falta en la vista. Lo que ves está incompleto.",
     "budget": "Presupuesto de puntos: {{used}} de {{max}}",
@@ -249,8 +250,7 @@
     "hidden": "Oculto"
   },
   "unsupported": {
-    "e57": "E57 todavía no está soportado. Exporta el escaneo como LAS o PLY desde el software del escáner.",
-    "proprietary": "Es un archivo de proyecto nativo del escáner. Expórtalo primero como LAS o PLY.",
+    "proprietary": "Es un archivo de proyecto nativo del escáner. Expórtalo primero como E57, LAS o PLY.",
     "unknown": "Ese tipo de archivo no es una nube de puntos que este visor pueda leer."
   },
   "error": {
@@ -282,6 +282,12 @@
     "pcdEncoding": "Ese PCD usa una codificación de datos que este lector no admite.",
     "pcdCompressed": "No se pudo descomprimir el cuerpo del PCD. Puede que el archivo esté truncado.",
     "pcdMalformed": "No se pudo leer la cabecera del PCD.",
+    "notE57": "Esto no parece un archivo E57.",
+    "e57Truncated": "El archivo E57 está incompleto. Seguramente se cortó la descarga o la copia: vuelve a obtenerlo.",
+    "e57Checksum": "El archivo E57 está dañado: parte de sus datos no coincide con su suma de comprobación. Cópialo o expórtalo de nuevo.",
+    "e57Malformed": "No se pudo leer la estructura del archivo E57. Expórtalo de nuevo desde el software del escáner.",
+    "e57Unsupported": "Este E57 guarda los puntos de una forma que el visor no lee. Expórtalo de nuevo como E57 estándar o como LAS.",
+    "e57NoXyz": "Los escaneos de este E57 no tienen coordenadas de puntos.",
     "alignFailed": "El escaneo se leyó bien, pero no se pudo calcular su colocación. Se ha dejado sin situar."
   },
   "tabs": {
@@ -340,7 +346,7 @@
     "issue": {
       "failed": "No se ha podido abrir este archivo.",
       "partial": "Parte de la nube no se pudo leer: lo que ves está incompleto.",
-      "truncated": "Solo cabe en memoria una parte del archivo, así que la nube se ha recortado.",
+      "truncated": "El archivo entero no cabe en memoria, así que parte de sus puntos no se muestran.",
       "upAxisGuessed": "El archivo no indica qué eje es arriba. Si parece tumbada, gírala.",
       "colorUnavailable": "El archivo no tiene datos para el modo de color actual y se dibuja plano.",
       "hidden": "Esta nube está oculta.",
@@ -411,7 +417,7 @@
       "label": "No carga",
       "hint": "Causas habituales"
     },
-    "brokenTips": "Aquí se leen LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. E57 y los proyectos de escáner (RCP, FLS, LSPROJ) hay que exportarlos antes a LAS o PLY. Algunos LAZ usan una variante de LASzip que el navegador no puede descomprimir: guárdalos como LAS o COPC. Archivos muy grandes: recórtalos o diézmalos antes."
+    "brokenTips": "Aquí se leen E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Los proyectos de escáner (RCP, FLS, LSPROJ) hay que exportarlos antes a LAS o PLY. Algunos LAZ usan una variante de LASzip que el navegador no puede descomprimir: guárdalos como LAS o COPC. Archivos muy grandes: recórtalos o diézmalos antes."
   },
   "analyze": {
     "recipes": {

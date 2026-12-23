@@ -54,13 +54,19 @@ describe('planDrop + followUp', () => {
   })
 
   it('groups deferred scanner formats by reason', () => {
-    const p = plan(['scan.e57', 'job.rcp'])
+    const p = plan(['scan.fls', 'job.rcp'])
     expect(p.deferred.map((d) => [d.reasonKey, names(d.files)])).toEqual([
-      ['unsupported.e57', ['scan.e57']],
-      ['unsupported.proprietary', ['job.rcp']],
+      ['unsupported.proprietary', ['scan.fls', 'job.rcp']],
     ])
     expect(plannedCount(p)).toBe(0)
     expect(p.unsupported).toEqual([])
+  })
+
+  it('hands an E57 to the point cloud loader, like any other scan', () => {
+    const p = plan(['scan.e57'])
+    expect(names(p.pointcloud)).toEqual(['scan.e57'])
+    expect(p.deferred).toEqual([])
+    expect(plannedCount(p)).toBe(1)
   })
 
   it('keeps every IDS (first active, the rest for the library) and one scene file', () => {

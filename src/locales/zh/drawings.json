@@ -129,7 +129,7 @@
   "scene": {
     "title": "此场景中",
     "frame": "全部框选",
-    "empty": "这里还没有内容。把 IFC、点云(LAS、LAZ、PLY…)或 DXF 拖到查看器:它们共用一个场景和同一坐标系。",
+    "empty": "这里还没有内容。把 IFC、点云(E57、LAS、LAZ…)或 DXF 拖到查看器:它们共用一个场景和同一坐标系。",
     "models": "IFC 模型({{count}})",
     "scans": "点云({{count}})",
     "show": "显示 {{name}}",

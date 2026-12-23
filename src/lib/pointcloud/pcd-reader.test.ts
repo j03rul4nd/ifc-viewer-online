@@ -310,10 +310,4 @@ describe('PCD detection', () => {
     expect(sniffMagic(text('VERSION 0.7'))).toBe('pcd')
     expect(detectFormat('cloud.txt', text('# .PCD v0.7')).format).toBe('pcd')
   })
-
-  it('still refuses E57, with its own reason', () => {
-    const d = detectFormat('scan.e57')
-    expect(d.ok).toBe(false)
-    expect(d.errorKey).toBe('unsupported.e57')
-  })
 })

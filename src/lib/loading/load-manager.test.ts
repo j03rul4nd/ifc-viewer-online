@@ -504,7 +504,7 @@ describe('LoadManager — single jobs', () => {
 
   it('a kind with no adapter fails as unsupported', async () => {
     const h = harness()
-    const handle = h.mgr.submit(fileSource('scan.e57'), 'mesh', { origin: 'upload' })
+    const handle = h.mgr.submit(fileSource('scan.rcp'), 'mesh', { origin: 'upload' })
     const outcome = await handle.settled
     expect(outcome.status).toBe('failed')
     expect(h.job(handle.id).error?.code).toBe('unsupported')

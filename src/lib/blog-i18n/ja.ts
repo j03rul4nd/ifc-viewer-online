@@ -3941,7 +3941,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     categorySlug: "tools",
     readTimeMin: 8,
     heroImage: "blog/images/live-clash-hotel-vela-groups.jpg",
-    heroAlt: "Hotel Velaの3つのIFCモデルでのブラウザー上の干渉チェック：50グループ109件の干渉を3Dモデルの横に一覧表示",
+    heroAlt: "Hotel Velaの3つのIFCモデルでのブラウザー上の干渉チェック：109件の干渉を3Dモデルの横に一覧表示",
     heroCredit: "IFC Viewer Online",
     keywords: [
       "IFC 干渉チェック",
@@ -3982,7 +3982,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     faqs: [
       {
         q: "現在、IFCファイルで干渉チェックを実行できますか？",
-        a: "まだできません。干渉チェックは開発と計測を終えていますが、プレビュー版の段階で提供開始前です。複数のIFCモデルの統合、分野別の色分け、BCFのエクスポートは現在無料で使えます。",
+        a: "はい、プレビュー版として実行できます。2つ以上のIFCモデルを開き、ブラウザーでテストを実行してください。件数はすべて完全に表示され、最初の20グループが一覧表示されます。全件リスト、ステータス管理、書き出しはProの機能です。",
       },
       { q: "干渉チェックのためにモデルはアップロードされますか？", a: "いいえ。形状はブラウザー内で読み込まれてテストされるため、モデルは手元のコンピューターから出ません。" },
       { q: "どのような干渉を検出しますか？", a: "2つの要素が貫通し合うハードクラッシュ（バウンディングボックスだけでなく三角形同士でテスト）と、2つの要素が設定距離より近いクリアランス干渉です。" },
@@ -4001,7 +4001,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         variant: "info",
         title: "プレビュー",
         text: [
-          "干渉チェックは開発と計測を終えていますが、まだ提供開始前です。スクリーンショットはサンプルモデルを使っています。提供開始時に試したい方は",
+          "干渉チェックは、今日から自分のファイルで実行できます。件数はすべて完全に表示され、最初の20グループが一覧表示されます。全件リストと書き出しはProの機能です。スクリーンショットはサンプルモデルを使っています。Proの提供開始を知りたい方は",
           { text: "ウェイティングリストに登録", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
           "してください。",
         ],
@@ -4077,7 +4077,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "統合サンプルモデル（Hotel Vela：意匠・構造・設備、要素1,987個）では、標準マトリクスで2秒のうちに50グループ、109件の干渉が見つかります。屋根と空調機、カーテンウォールとスラブ、スラブから1mmの給気立管。見つかって当然のものです。",
+        text: "統合サンプルモデル（Hotel Vela：意匠・構造・設備、要素1,987個）では、標準マトリクスで2秒のうちに109件の干渉が見つかります。屋根と空調機、カーテンウォールとスラブ、スラブから1mmの給気立管。見つかって当然のものです。",
       },
       { type: "h2", text: "無視ルールでノイズを取り除く" },
       {
@@ -4302,7 +4302,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { text: "複数のIFCファイルを開いて統合する", href: "https://www.ifcvieweronline.eu/" },
           "こと、分野別の色分け、BCFのインポートとエクスポート、バージョン比較、",
           { text: "各モデルをHealth Score（ヘルススコア）でチェックする", to: "ifc-model-checker" },
-          "ことは無料のままです。干渉チェックは新しいツールとして有料になる予定です。Solibriとのより広い比較は",
+          "ことは無料のままです。干渉チェックは新しいツールで、プレビューは無料、完全版は有料になる予定です。Solibriとのより広い比較は",
           { text: "Solibriの代替", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           "ページをご覧ください。",
         ],
@@ -4316,13 +4316,13 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         width: 1122, height: 820,
         credit: 'IFC Viewer Online',
       },
-      { type: "h2", text: "提供開始時に試してみませんか？" },
+      { type: "h2", text: "Proの提供開始時に完全版を使ってみませんか？" },
       {
         type: "p",
         text: [
-          "干渉チェックは現在プレビュー版です。モデルの調整を担当していて、自分のIFCファイルでいち早く試したい方は",
+          "干渉チェックは現在プレビュー版です。モデルの調整を担当していて、全件リスト、ステータス管理、書き出しを使いたい方は",
           { text: "ウェイティングリストに登録", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          "してください。提供開始時にご連絡します。チームで複数のプロジェクトを調整していて、オンライン通話で見てみたい方は",
+          "してください。Proの提供開始時にご連絡します。チームで複数のプロジェクトを調整していて、オンライン通話で見てみたい方は",
           { text: "お問い合わせ", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           "ください。",
         ],
@@ -5295,7 +5295,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     faqs: [
       {
         q: "どの形式を 1 つのシーンに置けますか?",
-        a: "IFC モデル、LAS、LAZ、COPC、PLY、PCD、XYZ の点群、DXF・PDF シート、IFC 要素に紐づけたライブデバイスです。E57 やスキャナー独自形式はまだ読めません。",
+        a: "IFC モデル、LAS、LAZ、COPC、E57、PLY、PCD、XYZ の点群、DXF・PDF シート、IFC 要素に紐づけたライブデバイスです。RCP や FLS などのスキャナー独自形式は読めないため、E57 または LAS で書き出してください。",
       },
       {
         q: "どれくらい扱えますか?",
@@ -5336,7 +5336,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         headers: ["ソース", "答える問い", "読み込み元"],
         rows: [
           ["IFC モデル", "何が設計されたか(属性付き)", "IFC 2x3, 4, 4.3"],
-          ["点群", "実際に何があるか", "LAS, LAZ, COPC, PLY, PCD, XYZ"],
+          ["点群", "実際に何があるか", "E57, LAS, LAZ, COPC, PLY, PCD, XYZ"],
           ["図面", "図面に何と書かれているか", "DXF、PDF、または IFC から切断"],
           ["ライブデバイス", "今何が起きているか", "要素に紐づけたライブソース"],
         ],
@@ -14197,7 +14197,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Revitの再エクスポート：Revitのエクスポート設定によっては、既定でエクスポートのたびにGUIDを再生成します。同じモデルを2回エクスポートすると別々のGUIDになり、さらに3回目のエクスポートで古いファイルから要素をコピーすると、衝突が起きます。",
+          "Revitプロジェクトのコピー：RVTを別名で保存しても、GlobalIdの元になる要素の内部IDはそのまま残ります。両方のファイルをエクスポートすると、共通の要素が同じGlobalIdを持つため、2つのIFCを統合した時点で衝突します。",
           "オーサリングツール（BIMソフト）でのコピー＆ペースト：GUIDが再発行されないままファミリのインスタンスを複製すると（ArchiCADやVectorworksでよくあります）、同一のGlobalIdを持つ2つの要素ができてしまいます。",
           "モデルの統合：2つのIFCファイルを、互いのGUIDの衝突を確認せずに統合すると、確実に重複が生じます。両方のファイルが同じ元モデルからエクスポートされている場合は、なおさらです。",
           "スクリプトで生成したGUID：独自のエクスポートスクリプトが通常のUUID（16進数32文字）でGUIDを生成し、正しいBase64エンコードを行わずに22文字に切り詰めると、一意でない文字列や無効な形式が生まれます。",
@@ -14207,7 +14207,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "related",
         to: "ifc-guids-changing-every-export",
         section: "RevitがGUIDを再生成する理由",
-        why: "関連する問題：エクスポートのたびに変わってしまうGUIDと、その原因となるRevitの設定。",
+        why: "関連する問題：エクスポートの間に変わってしまうGUIDと、Revitで安定させる方法。",
       },
       { type: "h2", text: "GUIDの重複で壊れるもの" },
       {
@@ -14257,12 +14257,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "方法2：Revitで修正する" },
       {
         type: "p",
-        text: "オープンソースのIFCエクスポーターを使っているRevitの場合：File → Export → IFC → Modify Setup → Advancedタブ →「Export IFC GUIDs」を「Keep Existing」に設定します。これにより、エクスポートのたびにGUIDを再生成するのではなく、Revitが内部で割り当てている安定したGlobalIdがそのまま保持されます。",
+        text: "Revitの場合：GlobalIdが重複している要素を選択し、IfcGUIDパラメーターを確認します。値が別の要素からコピーされたものであれば、消去して再エクスポートしてください。エクスポーターが要素自体からGlobalIdを導き出します。GlobalIdをモデルに保存するには、File → Export → IFC → Modify Setup → Advancedで「Store the IFC GUID in an element parameter after export」をオンにします。",
       },
       { type: "h3", text: "方法3：ArchiCADで修正する" },
       {
         type: "p",
-        text: "ArchiCADの場合：File → Save As → IFC 2x3 → Settings → IFC Translation Settings →「Write stable GlobalIDs (from AC internal IDs)」を有効にします。これを有効にしないと、ArchiCADはエクスポートのたびに新しいGUIDを生成します。",
+        text: "ArchiCADの場合：エクスポート用のIFC変換設定で、GlobalIdを「Keep ARCHICAD IFC ID」に設定します。「Generate new values」にすると、エクスポートのたびにすべての要素に新しいGlobalIdが割り当てられます。",
       },
       {
         type: "callout",
@@ -14409,9 +14409,9 @@ export const BLOG_POSTS_JA: BlogPost[] = [
   {
     slug: "common-ifc-validation-errors",
     title: "IFC検証で最も多い7つのエラーとその修正方法",
-    excerpt: "GUIDの重複、孤立要素、空間階層の破綻だけで、IFC納品が差し戻される原因の80%以上を占めます。モデルがCDEに届く前に、それぞれを見つけて修正する方法を紹介します。",
+    excerpt: "GUIDの重複、孤立要素、空間階層の破綻は、IFC納品が差し戻される原因になります。モデルがCDEに届く前に、それぞれを見つけて修正する方法を紹介します。",
     seoTitle: "IFC検証でよくある7つのエラーと修正方法",
-    seoDescription: "GUIDの重複、孤立要素、空間階層の破綻が、IFC納品の差し戻しの80%以上を占めます。CDEに届く前に、それぞれを見つけて修正する方法を解説します。",
+    seoDescription: "GUIDの重複、孤立要素、空間階層の破綻は、IFC納品が差し戻される原因になります。CDEに届く前に、それぞれを見つけて修正する方法を解説します。",
     date: "2026-05-05",
     readTimeMin: 8,
     category: "検証",
@@ -14420,13 +14420,13 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "BIMコーディネーターなら誰もが経験しているはずです。IFCファイルをエクスポートして共通データ環境（CDE）に送ったところ、存在すら知らなかった構造的なエラーのせいで差し戻される。何千ものIFCファイルを検証してきた経験から言えば、不合格になる納品の大半は、同じ7つのエラーが原因です。",
+        text: "BIMコーディネーターなら誰もが経験しているはずです。IFCファイルをエクスポートして共通データ環境（CDE）に送ったところ、存在すら知らなかった構造的なエラーのせいで差し戻される。最初に確認したいのは、次の7つのエラーです。どれも納品前に見つけて修正できます。",
       },
       {
         type: "stat-row",
         stats: [
           { value: 44, suffix: "", label: "チェックするルール" },
-          { value: 7, suffix: "", label: "差し戻しの80%の原因" },
+          { value: 7, suffix: "", label: "このガイドで扱うエラー" },
           { value: 30, suffix: "秒", label: "どのモデルでも検証完了まで" },
           { value: 100, suffix: "%", label: "ブラウザー内で実行" },
         ],
@@ -14439,7 +14439,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "Revitの場合：File → Export → IFC → Modify Setup → Advanced →「Export IFC GUIDs」を「Keep Existing」に設定します。これにより、エクスポートのたびにGlobalIdが再生成されることなく、安定した値が保持されます。",
+        text: "Revitの場合：File → Export → IFC → Modify Setup → Advanced →「Store the IFC GUID in an element parameter after export」をオンにします。GlobalIdが要素に保存され、以降のエクスポートで再利用されます。",
       },
       {
         type: "related",
@@ -14598,8 +14598,8 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         title: "Revit の IFC 書き出し設定",
         items: [
           {
-            label: "\"Export GUIDs\": Keep Existing",
-            hint: "「Generate New」は絶対に避けてください。再書き出しのたびに BCF の相互参照が壊れます。",
+            label: "\"Store the IFC GUID in an element parameter after export\": On",
+            hint: "以降の書き出しで保存済みの GlobalId が再利用され、BCF の参照が同じ要素を指し続けます。",
           },
           { label: "\"Site Placement\": Shared Coordinates", hint: "要素が WCS 原点から 10 km 離れた位置に配置されるのを防ぎます。" },
           { label: "\"Include Steel Connections\": Off", hint: "鉄骨構造モデルを納品する場合を除きます。" },
@@ -14638,10 +14638,10 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         title: "理解度チェック",
         questions: [
           {
-            q: "再書き出しをしても BCF トピックのリンクを保つ「Export GUIDs」の設定は？",
-            options: ["Generate New", "Keep Existing", "違いはない"],
+            q: "各 GlobalId をモデルに保存し、以降の書き出しで再利用できるようにする設定は？",
+            options: ["Export Base Quantities", "Store the IFC GUID in an element parameter after export", "Split Walls and Columns by Level"],
             answer: 1,
-            why: "書き出しのたびに GUID が変わると、すべての BCF トピックが存在しない要素を指すことになります。",
+            why: "エクスポーターは保存済みの値を先に読むため、BCF トピックは同じ要素を指し続けます。",
           },
           {
             q: "書き出し後、要素が原点から約 10 km 離れた位置に出ます。最初に確認する設定は？",
@@ -14847,13 +14847,13 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "かつてRevitのIFC GUIDパラメータは読み取り専用だったため、チームが固定したくても固定できませんでした。新しいバージョンのエクスポーターでは読み書き可能になり、値を保存して再利用できるようになっています。ただし、構成によっては再生成が既定の動作になっているため、正しい設定を自分でオンにする必要があります。",
+        text: "かつてRevitのIFC GUIDパラメータは読み取り専用だったため、チームが固定したくても固定できませんでした。新しいバージョンのエクスポーターでは読み書き可能になり、値を保存して再利用できるようになっています。エクスポーターは、値が有効であればそれを使い、そうでなければRevitの要素の内部IDからGlobalIdを導き出します。",
       },
       {
         type: "ul",
         items: [
           "サブ要素への分割：1つのホスト要素が複数のIFCエンティティとしてエクスポートされるケース（手すり、階段、カーテンウォール、鼻隠し付きの屋根）は、GUIDがずれる典型的な原因です。",
-          "「新規生成」の動作での再エクスポート：エクスポート設定によっては、保存された値を再利用せず、毎回GUIDを作り直すものがあります。",
+          "要素の削除と再作成：作り直した要素は内部IDが新しくなるため、見た目が同じでも新しいGlobalIdでエクスポートされます。",
           "オーサリングツール（BIMソフト）でのコピー＆ペーストやグループの編集によって、GUIDの元になる内部IDがリセットされることがあります。",
           "GlobalIdを保持しないツールを経由したラウンドトリップ（ビューアーやコンバーターで開いて保存し直すなど）では、GlobalIdが書き換えられます。",
         ],
@@ -14900,12 +14900,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "Revit" },
       {
         type: "p",
-        text: "オープンソースのIFCエクスポーターを使い、File → Export → IFC → Modify Setup → Advancedで、「Export IFC GUIDs」を「Keep Existing」に設定します（「Generate New」は決して選ばないでください）。こうすると、エクスポートのたびに新しいGlobalIdを発行するのではなく、Revitが要素ごとに保存している安定したGlobalIdが再利用されます。複数のIFCエンティティに分かれる要素については、サブエンティティが完全には安定しない可能性があることを受け入れ、調整作業はホスト要素のIDを基準に行いましょう。",
+        text: "File → Export → IFC → Modify Setup → Advancedで、「Store the IFC GUID in an element parameter after export」をオンにします。Revitは各GlobalIdを要素のIfcGUIDパラメーターに書き込み、以降のエクスポートで再利用します。このパラメーターは消去や上書きをせず、要素は削除して描き直すのではなく編集してください。複数のIFCエンティティに分かれる要素については、サブエンティティが完全には安定しない可能性があることを受け入れ、調整作業はホスト要素のIDを基準に行いましょう。",
       },
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "IFC Translatorの設定で、「Write stable GlobalIDs (from AC internal IDs)」を有効にします。これを有効にしないと、ArchiCADはエクスポートごとに変わりうる方法でGlobalIdを導き出します。",
+        text: "エクスポート用のIFC変換設定で、GlobalIdを「Keep ARCHICAD IFC ID」に設定します。もう一方の「Generate new values」では、エクスポートのたびに各要素に新しいGlobalIdが割り当てられます。",
       },
       { type: "h3", text: "すでにずれてしまったGUIDの修正" },
       {
@@ -14915,7 +14915,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "BIM実行計画（BEP）に明記しておきましょう。「IFCの納品では、リビジョンをまたいで安定したGlobalIdを使用すること（Keep Existing）。範囲外または重複したGlobalIdを含むファイルは、共通データ環境（CDE）で受け付けない」。この一文だけで、ある種類の調整トラブルをまるごと防げます。",
+        text: "BIM実行計画（BEP）に明記しておきましょう。「IFCの納品では、リビジョンをまたいで安定したGlobalIdを使用すること。範囲外または重複したGlobalIdを含むファイルは、共通データ環境（CDE）で受け付けない」。この一文だけで、ある種類の調整トラブルをまるごと防げます。",
       },
       {
         type: "p",
@@ -14931,10 +14931,10 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "bimo-quiz",
         questions: [
           {
-            q: "Revit が書き出しのたびに新しい GlobalId を作るのを防ぐ設定は？",
-            options: ["「Export IFC GUIDs」：Keep Existing", "「Export IFC GUIDs」：Generate New", "IFC2x3 ではなく IFC4 で書き出す"],
+            q: "GlobalId を要素に保存し、以降の書き出しで再利用できるようにする Revit の設定は？",
+            options: ["Store the IFC GUID in an element parameter after export", "Export Base Quantities", "IFC2x3 ではなく IFC4 で書き出す"],
             answer: 0,
-            why: "Keep Existing は、毎回新しく作る代わりに Revit が要素ごとに保存している GlobalId を再利用します。",
+            why: "エクスポーターは GlobalId を要素のパラメーターに書き込み、値が有効であれば次回それを読み込みます。",
           },
           {
             q: "GlobalId が文字「Z」で始まっています。これは何を意味する？",
@@ -15811,7 +15811,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "エクスポート設定は一度だけ構成しておきます（既存GUIDの保持、共有座標、標準Pset、Building Storyフラグ）。",
+          "エクスポート設定は一度だけ構成しておきます（要素に保存したGUID、共有座標、標準Pset、Building Storyフラグ）。",
           "CDEに直接ではなく、必ずローカルフォルダーにエクスポートします。",
           "検証ツールでファイルを開き、6つのカテゴリーすべてについてレポートを確認します。",
           "IFCのテキストを編集するのではなく、発生源であるオーサリングツールで修正してから再エクスポートします。",
@@ -18654,7 +18654,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "シナリオ2：設備（MEP）のIFC、68点" },
       {
         type: "p",
-        text: "Revit 2025 MEPからエクスポートした機械・電気設備の全体モデル、LOD 250。スコアは68点です。ルール別の内訳は、原因を優先度順に示しています。重複したGlobalIdが214件（重大度：高。Revitのエクスポート設定でGUIDが再生成され、古いリンクモデルからコピーした要素と衝突した）、階ではなくIfcBuildingの直下に配置された要素が89件（空間包含の不備。複数階を貫く空調のライザーが、地下階に紐付けられず建物レベルに配置されていた）、分類のないIfcFlowTerminal要素が44件（EIRではUniclassが必須）、分電盤に対する命名の警告が312件。空間包含の不備と重複したGUIDはスキーマレベルの問題で、BCFの参照を壊し、FM向けのエクスポートを失敗させます。このモデルは納品すべきではありません。GUIDを修正し（自動修正可能）、ライザーの階への配置を直し、分類を追加してから再検証します。修正後の予想スコアは83以上です。",
+        text: "Revit 2025 MEPからエクスポートした機械・電気設備の全体モデル、LOD 250。スコアは68点です。ルール別の内訳は、原因を優先度順に示しています。重複したGlobalIdが214件（重大度：高。古いリンクモデルからコピーした要素に、元のIfcGUIDの値が残っていた）、階ではなくIfcBuildingの直下に配置された要素が89件（空間包含の不備。複数階を貫く空調のライザーが、地下階に紐付けられず建物レベルに配置されていた）、分類のないIfcFlowTerminal要素が44件（EIRではUniclassが必須）、分電盤に対する命名の警告が312件。空間包含の不備と重複したGUIDはスキーマレベルの問題で、BCFの参照を壊し、FM向けのエクスポートを失敗させます。このモデルは納品すべきではありません。GUIDを修正し（自動修正可能）、ライザーの階への配置を直し、分類を追加してから再検証します。修正後の予想スコアは83以上です。",
       },
       { type: "h3", text: "シナリオ3：インフラのIFC、82点" },
       {
@@ -18860,7 +18860,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "2回のエクスポートの間にスコアが81から47に急落した" },
       {
         type: "p",
-        text: "改訂の間にスコアが20点以上下がった場合、ほぼ間違いなくエクスポート設定が変わっています。具体的には、GUIDの生成設定が「Keep Existing」から「Generate New」に変わったケースです。これによって数千もの新しいGlobalIdが生まれ、検証ツールはそれを範囲外、あるいは以前のリンクファイルと重複していると判断します。IFCエクスポーターの設定を確認し、GUIDを安定して出力する設定に戻してください。",
+        text: "改訂の間にスコアが20点以上下がった場合、多くはエクスポート設定の変更かファイルの統合が原因です。たとえば、プロパティセットがエクスポートされなくなった、統合によってGlobalIdが重複した、といったケースです。2つのレポートをルールごとに比べて、どの項目が増えたかを確認し、そのうえでIFCエクスポーターの設定を見直してください。",
       },
       { type: "h3", text: "スコアは76だが、インフォメーションマネージャーは80を求めている" },
       {
@@ -20040,7 +20040,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "SolibriにできてIFC Viewer Onlineにできないことは何ですか？",
-        a: "組織固有のBIM要件に合わせたカスタムルールの作成、干渉マトリクスを使った分野間の干渉チェック、CDE連携を備えたBCFによる指摘事項の管理、数量・情報の拾い出し、ネイティブのRevitモデルの統合、そして制限されたネットワーク向けの完全オフラインのプランです（solibri.com/pricing、2026-11-10閲覧）。",
+        a: "組織固有のBIM要件に合わせたカスタムルールの作成、ルールベースの干渉チェック、CDE連携を備えたBCFによる指摘事項の管理、数量・情報の拾い出し、ネイティブのRevitモデルの統合、そして制限されたネットワーク向けの完全オフラインのプランです（solibri.com/pricing、2026-11-10閲覧）。",
       },
       {
         q: "Solibriに無料版はありますか？",
@@ -20164,7 +20164,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             icon: "💥",
             title: "統合モデルにおけるジオメトリの干渉チェック",
-            body: "構造・設備（MEP）・意匠のモデルを空間的に調整しなければならない複雑な建物やインフラでは、Solibriの干渉チェック（Essentialではハードクラッシュとソフトクラッシュ、Advancedでは許容差付きの干渉マトリクス）によって、本ツールが探さない不整合を見つけられます。IFC Viewer Onlineは、単一のモデル内でバウンディングボックスを比較するだけです。",
+            body: "構造・設備（MEP）・意匠のモデルを空間的に調整しなければならない複雑な建物やインフラでは、Solibriの干渉チェック（Essentialではハードクラッシュとソフトクラッシュ、Advancedでは許容差付きの干渉マトリクス）を、独自のルールや指摘事項の管理と組み合わせて使えます。IFC Viewer Onlineも、モデル同士のハードクラッシュとクリアランス不足をProのプレビュー版でチェックできます。件数はすべて完全に表示され、最初の20グループが一覧表示されます。",
           },
           {
             icon: "✅",
@@ -21990,7 +21990,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           label: "修正と予防",
           color: "accent",
           items: [
-            "Revitの場合：IFCエクスポーターのオプションで、エクスポート時にGUIDを再生成する",
+            "Revitの場合：コピーした要素に残っている重複したIfcGUIDの値を消去し、再エクスポートする",
             "ArchiCADの場合：エクスポート前にGUID管理ツールを使う",
             "予防策：プロジェクト間の受け渡しにコピー＆ペーストは使わず、リンクを使う",
             "予防策：大きなモデル統合を行うたびに、重複をチェックする",

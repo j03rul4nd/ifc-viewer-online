@@ -129,7 +129,7 @@
   "scene": {
     "title": "Nesta cena",
     "frame": "Enquadrar tudo",
-    "empty": "Ainda não há nada. Solte no visualizador um IFC, uma nuvem (LAS, LAZ, PLY…) ou um DXF: eles compartilham uma cena e um sistema de coordenadas.",
+    "empty": "Ainda não há nada. Solte no visualizador um IFC, uma nuvem (E57, LAS, LAZ…) ou um DXF: eles compartilham uma cena e um sistema de coordenadas.",
     "models": "Modelos IFC ({{count}})",
     "scans": "Nuvens de pontos ({{count}})",
     "show": "Mostrar {{name}}",

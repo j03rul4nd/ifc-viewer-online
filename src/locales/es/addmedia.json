@@ -16,7 +16,7 @@
     "photo": "Desde Fotos, Archivos o la cámara. Funciona el HEIC del iPhone.",
     "video": "MP4 o MOV del iPhone. Se reproduce en una pantalla en la escena.",
     "drone": "Añade también el archivo .SRT del dron y situamos el vuelo en el mapa.",
-    "pointcloud": "Escaneos láser: LAS, LAZ, COPC, PLY; info sobre E57.",
+    "pointcloud": "Escaneos láser: E57, LAS, LAZ, COPC, PLY.",
     "splat": "Capturas 3D fotorrealistas: SOG, SPZ, SPLAT, PLY.",
     "colmap": "Archivos cameras + images de una reconstrucción fotográfica, con o sin las fotos.",
     "ifc": "Un modelo BIM. Se abre encima de lo que ya hay."

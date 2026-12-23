@@ -16,12 +16,13 @@
  *   copc — Cloud Optimized Point Cloud: LAZ + an octree, range-read node by node
  *   xyz — whitespace/comma separated text (also .pts, .csv, .asc)
  *   pcd — Point Cloud Library: ascii, binary and LZF binary_compressed
+ *   e57 — ASTM E2807: every scan of a laser scanner project, posed and merged
  */
-export type PointCloudFormat = 'las' | 'laz' | 'copc' | 'ply' | 'xyz' | 'pcd'
+export type PointCloudFormat = 'las' | 'laz' | 'copc' | 'ply' | 'xyz' | 'pcd' | 'e57'
 
 /** Extensions accepted by the file picker, in the order they are advertised. */
 export const POINT_CLOUD_EXTENSIONS =
-  ['.las', '.laz', '.copc', '.ply', '.pcd', '.xyz', '.pts', '.csv', '.asc', '.txt'] as const
+  ['.las', '.laz', '.copc', '.e57', '.ply', '.pcd', '.xyz', '.pts', '.csv', '.asc', '.txt'] as const
 
 /**
  * Formats we deliberately do NOT decode yet, mapped to the i18n reason key the
@@ -30,7 +31,6 @@ export const POINT_CLOUD_EXTENSIONS =
  * file is and tells you what to do with it".
  */
 export const DEFERRED_EXTENSIONS: Record<string, string> = {
-  '.e57': 'unsupported.e57',
   '.rcp': 'unsupported.proprietary',
   '.rcs': 'unsupported.proprietary',
   '.fls': 'unsupported.proprietary',

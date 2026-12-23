@@ -53,7 +53,7 @@ export const BCF_EXTENSIONS = ['.bcf', '.bcfzip'] as const
 export { SPLAT_EXTENSIONS } from '../splat/splat-format'
 
 export const POINTCLOUD_EXTENSIONS = [
-  '.las', '.laz', '.copc', '.ply', '.pcd', '.xyz', '.pts', '.csv', '.asc', '.txt',
+  '.las', '.laz', '.copc', '.e57', '.ply', '.pcd', '.xyz', '.pts', '.csv', '.asc', '.txt',
 ] as const
 
 /**
@@ -133,7 +133,7 @@ export interface FileRouting {
   video: File[]
   /** `*.scene.json` documents — opening one replaces the scene. */
   scene: File[]
-  /** Scanner formats we recognise but do not decode (E57, ReCap, FARO): specific advice, not "unsupported". */
+  /** Scanner formats we recognise but do not decode (ReCap, FARO, Z+F): specific advice, not "unsupported". */
   deferred: File[]
   /** Anything no subsystem opens: the caller decides whether to say so. */
   other: File[]

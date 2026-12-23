@@ -142,7 +142,7 @@ export const SDK_DOCS_I18N = {
     // footer
     // v1.9.0 — point clouds
     grpPointClouds: "Nubes de puntos",
-    addPointCloud: "Carga un escaneo desde bytes que ya tienes — LAS, LAZ, COPC, PLY o texto (XYZ/PTS/CSV/ASC). Se procesa en el navegador como un IFC; conserva la extensión real del archivo. Resuelve cuando termina el parseo, que para un escaneo de varios GB son minutos.",
+    addPointCloud: "Carga un escaneo desde bytes que ya tienes — LAS, LAZ, COPC, E57, PLY o texto (XYZ/PTS/CSV/ASC). Se procesa en el navegador como un IFC; conserva la extensión real del archivo. Resuelve cuando termina el parseo, que para un escaneo de varios GB son minutos.",
     addPointCloudFromUrl: "Carga un escaneo desde una URL pública con CORS habilitado.",
     getPointClouds: "Los escaneos cargados, con recuento de puntos, atributos disponibles, CRS y cómo se alineó cada uno.",
     removePointCloud: "Descarga un escaneo por id, o todos de golpe. Los modelos IFC se quedan.",
@@ -278,7 +278,7 @@ export const SDK_DOCS_I18N = {
     siteNoteB: "Gelände- und Basiskarten-Kacheln werden von Drittanbietern geladen, und OpenStreetMap-Daten sind mit einer Attributionspflicht verbunden. Die Standortumgebung einzuschalten erklärt diese Zustimmung im Namen der Besucher DEINER Seite — ihnen wird der eigene Zustimmungsdialog des Viewers nicht gezeigt. Zeige die attributions aus setSiteContext() an, wenn deine eigene Oberfläche das Attributions-Label des Viewers verdeckt. Die Standortumgebung braucht außerdem ein georeferenziertes Modell und ist bei ui: 'client' ausgeblendet.",
     // v1.9.0 — point clouds
     grpPointClouds: "Punktwolken",
-    addPointCloud: "Lädt einen Scan aus Bytes, die du schon hast — LAS, LAZ, COPC, PLY oder Text (XYZ/PTS/CSV/ASC). Wird im Browser verarbeitet wie eine IFC; behalte die echte Dateiendung. Löst auf, wenn das Parsen fertig ist — bei einem Mehr-GB-Scan sind das Minuten.",
+    addPointCloud: "Lädt einen Scan aus Bytes, die du schon hast — LAS, LAZ, COPC, E57, PLY oder Text (XYZ/PTS/CSV/ASC). Wird im Browser verarbeitet wie eine IFC; behalte die echte Dateiendung. Löst auf, wenn das Parsen fertig ist — bei einem Mehr-GB-Scan sind das Minuten.",
     addPointCloudFromUrl: "Lädt einen Scan von einer öffentlichen URL mit aktiviertem CORS.",
     getPointClouds: "Die geladenen Scans, mit Punktzahlen, vorhandenen Attributen, CRS und der Art ihrer Ausrichtung.",
     removePointCloud: "Entlädt einen Scan per id oder alle auf einmal. IFC-Modelle bleiben.",
@@ -414,7 +414,7 @@ export const SDK_DOCS_I18N = {
     siteNoteB: "Les tuiles de terrain et de fond de carte proviennent de fournisseurs tiers, et les données OpenStreetMap s’accompagnent d’une obligation d’attribution. Activer le contexte du site déclare ce consentement au nom des visiteurs de VOTRE page — la fenêtre de consentement du visualiseur ne leur est pas présentée. Affichez les attributions renvoyées par setSiteContext() lorsque votre interface masque la pastille d’attribution du visualiseur. Le contexte du site nécessite aussi un modèle géoréférencé, et il est masqué par ui: 'client'.",
     // v1.9.0 — point clouds
     grpPointClouds: "Nuages de points",
-    addPointCloud: "Charge un scan à partir d’octets que vous avez déjà — LAS, LAZ, COPC, PLY ou texte (XYZ/PTS/CSV/ASC). Analysé dans le navigateur comme un IFC ; conservez la vraie extension. Se résout à la fin de l’analyse, ce qui pour un scan de plusieurs Go prend des minutes.",
+    addPointCloud: "Charge un scan à partir d’octets que vous avez déjà — LAS, LAZ, COPC, E57, PLY ou texte (XYZ/PTS/CSV/ASC). Analysé dans le navigateur comme un IFC ; conservez la vraie extension. Se résout à la fin de l’analyse, ce qui pour un scan de plusieurs Go prend des minutes.",
     addPointCloudFromUrl: "Charge un scan depuis une URL publique compatible CORS.",
     getPointClouds: "Les scans chargés, avec le nombre de points, les attributs présents, le CRS et la façon dont chacun a été aligné.",
     removePointCloud: "Décharge un scan par id, ou tous d’un coup. Les modèles IFC restent en place.",
@@ -550,7 +550,7 @@ export const SDK_DOCS_I18N = {
     siteNoteB: "Os mosaicos de terreno e de mapa base são obtidos de fornecedores terceiros, e os dados do OpenStreetMap trazem uma obrigação de atribuição. Ativar o contexto do local declara esse consentimento em nome dos visitantes da SUA página — a folha de consentimento do próprio visualizador não lhes é mostrada. Apresente as attributions devolvidas por setSiteContext() quando a sua interface esconder a etiqueta de atribuição do visualizador. O contexto do local precisa também de um modelo georreferenciado, e fica oculto com ui: 'client'.",
     // v1.9.0 — point clouds
     grpPointClouds: "Nuvens de pontos",
-    addPointCloud: "Carrega uma digitalização a partir de bytes que já tem — LAS, LAZ, COPC, PLY ou texto (XYZ/PTS/CSV/ASC). Processado no navegador como um IFC; mantenha a extensão real do ficheiro. Resolve quando o processamento termina, o que para uma digitalização de vários GB são minutos.",
+    addPointCloud: "Carrega uma digitalização a partir de bytes que já tem — LAS, LAZ, COPC, E57, PLY ou texto (XYZ/PTS/CSV/ASC). Processado no navegador como um IFC; mantenha a extensão real do ficheiro. Resolve quando o processamento termina, o que para uma digitalização de vários GB são minutos.",
     addPointCloudFromUrl: "Carrega uma digitalização a partir de um URL público com CORS ativado.",
     getPointClouds: "As digitalizações carregadas, com contagem de pontos, atributos presentes, CRS e como cada uma foi alinhada.",
     removePointCloud: "Descarrega uma digitalização por id, ou todas de uma vez. Os modelos IFC ficam.",
@@ -686,7 +686,7 @@ export const SDK_DOCS_I18N = {
     siteNoteB: "Le tile di terreno e di mappa base provengono da fornitori terzi, e i dati OpenStreetMap comportano un obbligo di attribuzione. Attivare il contesto del sito dichiara quel consenso per conto dei visitatori della TUA pagina — a loro non viene mostrata la scheda di consenso del viewer. Mostra le attributions restituite da setSiteContext() quando la tua interfaccia nasconde la pillola di attribuzione del viewer. Il contesto del sito richiede anche un modello georeferenziato, ed è nascosto da ui: 'client'.",
     // v1.9.0 — point clouds
     grpPointClouds: "Nuvole di punti",
-    addPointCloud: "Carica una scansione da byte che hai già — LAS, LAZ, COPC, PLY o testo (XYZ/PTS/CSV/ASC). Elaborata nel browser come un IFC; mantieni l’estensione reale del file. Si risolve a fine parsing, che per una scansione da più GB significa minuti.",
+    addPointCloud: "Carica una scansione da byte che hai già — LAS, LAZ, COPC, E57, PLY o testo (XYZ/PTS/CSV/ASC). Elaborata nel browser come un IFC; mantieni l’estensione reale del file. Si risolve a fine parsing, che per una scansione da più GB significa minuti.",
     addPointCloudFromUrl: "Carica una scansione da un URL pubblico con CORS abilitato.",
     getPointClouds: "Le scansioni caricate, con conteggio punti, attributi presenti, CRS e come ciascuna è stata allineata.",
     removePointCloud: "Scarica una scansione per id, o tutte insieme. I modelli IFC restano.",
@@ -822,7 +822,7 @@ export const SDK_DOCS_I18N = {
     siteNoteB: "Les tessel·les de terreny i de mapa base es descarreguen de proveïdors externs, i les dades d’OpenStreetMap porten una obligació d’atribució. Activar el context de l’emplaçament declara aquest consentiment en nom dels visitants de la TEVA pàgina — a ells no se’ls mostra el full de consentiment del visor. Pinta les attributions que retorna setSiteContext() quan la teva interfície amagui la píndola d’atribució del visor. El context de l’emplaçament també necessita un model georeferenciat, i queda amagat amb ui: 'client'.",
     // v1.9.0 — point clouds
     grpPointClouds: "Núvols de punts",
-    addPointCloud: "Carrega un escaneig des de bytes que ja tens — LAS, LAZ, COPC, PLY o text (XYZ/PTS/CSV/ASC). Es processa al navegador com un IFC; conserva l’extensió real del fitxer. Es resol quan acaba el parseig, que per a un escaneig de diversos GB són minuts.",
+    addPointCloud: "Carrega un escaneig des de bytes que ja tens — LAS, LAZ, COPC, E57, PLY o text (XYZ/PTS/CSV/ASC). Es processa al navegador com un IFC; conserva l’extensió real del fitxer. Es resol quan acaba el parseig, que per a un escaneig de diversos GB són minuts.",
     addPointCloudFromUrl: "Carrega un escaneig des d’un URL públic amb CORS activat.",
     getPointClouds: "Els escanejos carregats, amb recompte de punts, atributs presents, CRS i com s’ha alineat cadascun.",
     removePointCloud: "Descarrega un escaneig per id, o tots alhora. Els models IFC es queden.",
@@ -958,7 +958,7 @@ export const SDK_DOCS_I18N = {
     siteNoteB: "地形与底图瓦片来自第三方提供方，且 OpenStreetMap 数据附带署名义务。开启场地环境即代表你替**你自己**页面的访客作出该同意 —— 他们不会看到查看器自带的同意面板。当你的界面遮住查看器的署名标签时，请自行渲染 setSiteContext() 返回的 attributions。场地环境同样需要已地理参照的模型，并且在 ui: 'client' 下会被隐藏。",
     // v1.9.0 — point clouds
     grpPointClouds: "点云",
-    addPointCloud: "从你已持有的字节加载扫描数据 —— LAS、LAZ、COPC、PLY 或文本（XYZ/PTS/CSV/ASC）。与 IFC 一样在浏览器中解析；请保留真实的文件扩展名。解析完成时兑现，数 GB 的扫描需要数分钟。",
+    addPointCloud: "从你已持有的字节加载扫描数据 —— LAS、LAZ、COPC、E57、PLY 或文本（XYZ/PTS/CSV/ASC）。与 IFC 一样在浏览器中解析；请保留真实的文件扩展名。解析完成时兑现，数 GB 的扫描需要数分钟。",
     addPointCloudFromUrl: "从启用了 CORS 的公开 URL 加载扫描数据。",
     getPointClouds: "已加载的扫描，含点数、可用属性、CRS 以及各自的对齐方式。",
     removePointCloud: "按 id 卸载一个扫描，或一次全部卸载。IFC 模型保持不变。",
@@ -1094,7 +1094,7 @@ export const SDK_DOCS_I18N = {
     siteNoteB: "地形と背景地図のタイルはサードパーティの提供元から取得され、OpenStreetMap のデータには帰属表示の義務が伴います。敷地の周辺環境を有効にすることは、その同意を「あなたのページ」の訪問者に代わって表明することを意味します — 訪問者にビューア自身の同意シートは表示されません。あなたの UI がビューアの帰属表示を隠す場合は、setSiteContext() が返す attributions を自分で表示してください。敷地の周辺環境には座標付きモデルも必要で、ui: 'client' では非表示になります。",
     // v1.9.0 — point clouds
     grpPointClouds: "点群",
-    addPointCloud: "手元のバイト列からスキャンを読み込みます — LAS、LAZ、COPC、PLY、テキスト（XYZ/PTS/CSV/ASC）。IFC と同じくブラウザで解析されます。実際の拡張子は残してください。解析完了時に解決し、数 GB のスキャンでは数分かかります。",
+    addPointCloud: "手元のバイト列からスキャンを読み込みます — LAS、LAZ、COPC、E57、PLY、テキスト（XYZ/PTS/CSV/ASC）。IFC と同じくブラウザで解析されます。実際の拡張子は残してください。解析完了時に解決し、数 GB のスキャンでは数分かかります。",
     addPointCloudFromUrl: "CORS 対応の公開 URL からスキャンを読み込みます。",
     getPointClouds: "読み込み済みのスキャン。点数、含まれる属性、CRS、そしてどう位置合わせされたかを返します。",
     removePointCloud: "id を指定して 1 つ、またはすべてのスキャンをアンロードします。IFC モデルはそのままです。",
@@ -1230,7 +1230,7 @@ export const SDK_DOCS_I18N = {
     siteNoteB: "ไทล์ภูมิประเทศและแผนที่ฐานดึงมาจากผู้ให้บริการภายนอก และข้อมูล OpenStreetMap มาพร้อมข้อผูกพันเรื่องการระบุแหล่งที่มา การเปิดบริบทของที่ตั้งเท่ากับเป็นการประกาศความยินยอมนั้นแทนผู้เข้าชม “หน้าเว็บของคุณ” — พวกเขาจะไม่เห็นแผ่นขอความยินยอมของตัวแสดงผลเอง โปรดแสดง attributions ที่ setSiteContext() คืนมา เมื่ออินเทอร์เฟซของคุณบังป้ายระบุแหล่งที่มาของตัวแสดงผล บริบทของที่ตั้งยังต้องใช้โมเดลที่มีพิกัดภูมิศาสตร์ และจะถูกซ่อนเมื่อใช้ ui: 'client'",
     // v1.9.0 — point clouds
     grpPointClouds: "พอยต์คลาวด์",
-    addPointCloud: "โหลดข้อมูลสแกนจากไบต์ที่คุณมีอยู่แล้ว — LAS, LAZ, COPC, PLY หรือข้อความ (XYZ/PTS/CSV/ASC) ประมวลผลในเบราว์เซอร์เหมือน IFC และควรคงนามสกุลไฟล์จริงไว้ จะ resolve เมื่อประมวลผลเสร็จ ซึ่งสำหรับสแกนขนาดหลาย GB ใช้เวลาหลายนาที",
+    addPointCloud: "โหลดข้อมูลสแกนจากไบต์ที่คุณมีอยู่แล้ว — LAS, LAZ, COPC, E57, PLY หรือข้อความ (XYZ/PTS/CSV/ASC) ประมวลผลในเบราว์เซอร์เหมือน IFC และควรคงนามสกุลไฟล์จริงไว้ จะ resolve เมื่อประมวลผลเสร็จ ซึ่งสำหรับสแกนขนาดหลาย GB ใช้เวลาหลายนาที",
     addPointCloudFromUrl: "โหลดข้อมูลสแกนจาก URL สาธารณะที่เปิด CORS",
     getPointClouds: "สแกนที่โหลดไว้ พร้อมจำนวนจุด แอตทริบิวต์ที่มี CRS และวิธีที่แต่ละชุดถูกจัดวาง",
     removePointCloud: "ยกเลิกการโหลดสแกนตาม id หรือทั้งหมดพร้อมกัน โมเดล IFC ยังคงอยู่",

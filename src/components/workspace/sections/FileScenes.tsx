@@ -11,7 +11,6 @@ import { TYPE_ICON, useCover, geoSummary } from './FilePreview'
 
 export function referenceText(tx: Tx, r: ReferenceReason): string {
   switch (r) {
-    case 'e57': return tx('E57 scans are kept with the scene; convert to LAS or LAZ to see the points.')
     case 'dem': return tx('Kept with the scene. Relief comes from public elevation data for now.')
     case 'tiles3d': return tx('3D Tiles are kept with the scene; they are not drawn yet.')
     case 'raster-service': return tx('Kept with the scene; map overlays from WMS, WMTS and tile services are not drawn yet.')
@@ -54,7 +53,7 @@ export function AddFromFiles({ store, state, picked, setPicked }: { store: CdeSt
   const tx = useTx()
   if (!state) return <p className="text-[12.5px] text-[var(--text-faint)] animate-pulse">{tx('Reading your files…')}</p>
   const rows = sceneCandidates(state)
-  if (!rows.length) return <p className="text-[12.5px] text-[var(--text-dim)]">{tx('Nothing in Files can go into a scene yet. Upload an IFC model, a point cloud (LAS, LAZ, PLY, XYZ), a GeoJSON, KML or GPX file, or add a WFS service link.')}</p>
+  if (!rows.length) return <p className="text-[12.5px] text-[var(--text-dim)]">{tx('Nothing in Files can go into a scene yet. Upload an IFC model, a point cloud (E57, LAS, LAZ, PLY, XYZ), a GeoJSON, KML or GPX file, or add a WFS service link.')}</p>
   return (
     <div className="max-h-[42dvh] overflow-auto -mx-1 border border-[var(--border-subtle)] rounded-[10px] p-1" data-testid="scene-from-files">
       {rows.map((f) => <CandidateRow key={f.id} store={store} f={f} checked={picked.includes(f.id)} onChange={(v) => setPicked(v ? [...picked, f.id] : picked.filter((x) => x !== f.id))} />)}
