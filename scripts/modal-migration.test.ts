@@ -74,6 +74,8 @@ const NOT_YET_MIGRATED = new Set([
   'workspace/sections/issues/IssueView.tsx',
   // A menu that opens by its button; the layer is only its backdrop on a phone.
   'workspace/Pop.tsx',
+  // The "drop it here" veil while a file is dragged: nothing in it can be pressed.
+  'workspace/sections/round/Shell.tsx',
   // Queued: the search palette and the full-screen file viewer.
   'workspace/search/CommandPalette.tsx',
   'workspace/sections/FilePreview.tsx',
