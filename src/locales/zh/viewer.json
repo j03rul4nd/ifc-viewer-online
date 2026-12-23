@@ -544,5 +544,16 @@
     "split": "分屏视图",
     "menu": "分屏",
     "noModel": "加载模型后即可在此浏览其空间结构。"
+  },
+  "look": {
+    "enter": "环顾四周",
+    "exit": "停止环顾",
+    "behind": "向后看",
+    "hint": "拖动即可原地环顾"
+  },
+  "navStyle": {
+    "label": "鼠标习惯",
+    "default": "IFC Viewer",
+    "hint": "中键和右键的操作与所选软件一致"
   }
 }

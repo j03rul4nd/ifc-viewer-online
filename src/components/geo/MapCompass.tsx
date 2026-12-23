@@ -1,7 +1,7 @@
 // ─── MapCompass ───────────────────────────────────────────────────────────────
 // Which way is north, and two ways to straighten the map: a press on the needle
 // turns north up, and the button above it switches between seen from above and
-// 3D. Only over the map in 3D; it stacks on the camera button, clear of a phone's
+// 3D. Only over the map in 3D; it stacks on the camera and eye buttons, clear of a phone's
 // Add button, and shares its look (docs/RIGHT_EDGE.md).
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type MutableRefObject } from 'react'
@@ -48,14 +48,14 @@ export default function MapCompass({ viewerApiRef }: { viewerApiRef: MutableRefO
   const drawn = useCallback((g: SVGGElement | null): void => { needle.current = g; point() }, [point])
 
   // Its place above the viewer's bottom, its two buttons and a gap.
-  useRailReserve('compass', view ? 130 : null)
+  useRailReserve('compass', view ? 162 : null)
 
   if (!view) return null
   const tilt = t(view === 'above' ? 'compass.tilted' : 'compass.fromAbove')
   return (
     <div
       role="group" aria-label={t('compass.label')} data-testid="map-compass"
-      className="absolute bottom-[142px] sm:bottom-14 right-4 z-[8] flex flex-col gap-1.5 select-none pointer-events-auto"
+      className="absolute bottom-[188px] sm:bottom-[88px] right-4 z-[8] flex flex-col gap-1.5 select-none pointer-events-auto"
     >
       <button type="button" className={`${button} text-[11px] font-semibold`} title={tilt} aria-label={tilt}
         onClick={(e) => { viewerApiRef.current?.tiltMap(view !== 'above'); letGo(e) }}>

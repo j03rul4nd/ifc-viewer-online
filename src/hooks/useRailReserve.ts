@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 /**
- * Buttons standing on the right edge under the tool rail (the map's
+ * Buttons standing on the right edge under the tool rail (the eye, the map's
  * compass) say how far up from the viewer's bottom they reach, and the rail ends
  * above the highest: it scrolls, where they would just be covered. Without any,
  * index.css reserves the camera button's own height.
