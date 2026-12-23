@@ -33,7 +33,8 @@ export function staleOf(r: ClashRun, now: readonly ClashSide[]): Stale[] {
     const was = had.find((x) => x.stream === s.stream)
     out.push(was ? { why: 'newer', was, now: s } : { why: 'added', now: s })
   }
-  for (const s of had) if (!now.some((x) => x.stream === s.stream)) out.push({ why: 'gone', was: s })
+  // One that was not measured says nothing here, so nothing of it is out of date.
+  for (const s of r.sides) if (!now.some((x) => x.stream === s.stream)) out.push({ why: 'gone', was: s })
   return out
 }
 

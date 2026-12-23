@@ -13,13 +13,13 @@ import { useS } from './strings'
 export const sendPath = (projectId: string, deliveryId: string): string => `${roundPath(projectId, deliveryId)}/send`
 export const isSendPath = (pathname: string): boolean => /\/round\/[^/]+\/send\/?$/.test(pathname)
 
-export default function SendBar({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
+export default function SendBar({ round, project, d, quiet }: { round: Round; project: Project; d: Delivery; /** The screen has another main button now. */ quiet?: boolean }) {
   const { s } = useS(), issues = useIssues()
   // An old version is kept for its minutes: what it says of problems and issues is not of today.
   const old = !newest(project).some((x) => x.id === d.id)
   const left = useMemo(() => (issues && !old ? toAssign({ project, round, issues }).reduce((n, x) => n + x.items.length, 0) : 0), [issues, old, project, round])
   // One main button in the screen: what looks fixed is decided first.
-  const Button = old || sortProposals(round.proposals).fixed.length ? Quiet : Primary
+  const Button = quiet || old || sortProposals(round.proposals).fixed.length ? Quiet : Primary
   return (
     <div data-testid="round-send-bar" className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
       <Button className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(sendPath(project.id, d.id))}>{s('Send the round')}</Button>

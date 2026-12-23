@@ -65,17 +65,18 @@ function Progress({ job, onStop }: { job: Job; onStop: () => void }) {
 
 /** What the number does not cover: without it, the number says more than was measured. */
 function Limits({ run }: { run: ClashRun }) {
-  const c = useC(), tr = useClashT(), sides = [...run.sides, ...run.notChecked.map((x) => x.side)], name = named(sides, tr), n = leftOut(run)
+  const c = useC(), tr = useClashT(), sides = [...run.sides, ...run.notChecked.map((x) => x.side)], name = named(sides, tr), n = leftOut(run), all = verdictOf(run) === 'apart'
   const loud = [
     ...run.notChecked.map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : '{{name}} could not be read.', { name: name(side) })),
-    ...(run.apart ?? []).map(([a, b]) => c('{{list}} do not meet anywhere. That there are no clashes between them says nothing.', { list: listText(tr.lang, [name(run.sides[a]), name(run.sides[b])]) })),
+    ...(all ? [] : run.apart ?? []).map(([a, b]) => c('{{list}} do not meet anywhere. That there are no clashes between them says nothing.', { list: listText(tr.lang, [name(run.sides[a]), name(run.sides[b])]) })),
   ]
   const why = { twice: 'The same element drawn in two models: {{n}}', covering: 'A finish on what it covers: {{n}}', mounted: 'Something mounted in a wall, slab or beam: {{n}}', embedded: 'Steel inside concrete: {{n}}' } as const
   const small = [run.cut && c('There are too many to list them all: the first {{n}} are grouped.', { n: fmtInt(run.clashes.length) }), run.noShape > 0 && c('Without a shape, not measured: {{n}}', { n: fmtInt(run.noShape) })].filter(Boolean)
   const least = c('Less than {{d}} is not counted.', { d: `${(run.tolerance * 100).toLocaleString(wsLocale(), { maximumFractionDigits: 1 })} cm` })
   return (
     <div data-testid="clash-limits" className="mb-4">
-      {loud.length > 0 && <div className="[&>div]:mb-3"><Banner tone="warn" title={c('Not everything was measured')}>{loud.map((x) => <span key={x} className="block">{x}</span>)}</Banner></div>}
+      {all && <p className="mt-1 mb-2 text-[14px]">{c('{{list}} do not meet anywhere. That there are no clashes between them says nothing.', { list: listText(tr.lang, run.sides.map(name)) })}</p>}
+      {loud.length > 0 && <div className="mt-2 [&>div]:mb-3"><Banner tone="warn" title={c('Not everything was measured')}>{loud.map((x) => <span key={x} className="block">{x}</span>)}</Banner></div>}
       {small.map((x) => <p key={String(x)} className="text-[13px] text-[var(--text-dim)]">{x}</p>)}
       {n > 0 ? (
         <details className="group">
@@ -172,7 +173,8 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   const storeys = (x: ClashCause): string => (x.storeys.length > 3 ? c('{{n}} storeys', { n: fmtInt(x.storeys.length) }) : x.storeys.join(', '))
   const chosenOnes = run.causes.filter((x) => picked.has(x.id) && canCreate(about.get(x.id)))
   const link = (i: Issue): ReactNode => <button type="button" data-issue-link={i.n} onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{c('Issue #{{n}}', { n: i.n })}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}</button>
-  const issue = cause && about.get(cause.id)
+  // One main button: first the result has to be of today.
+  const issue = cause && about.get(cause.id), Create = stale.length ? Quiet : Primary
   const arrow = `w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
 
   const beside = (
@@ -188,7 +190,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
             </>}
             <span className="flex-1" />
             {issue && link(issue)}
-            {canCreate(issue) && <Primary className={big} onClick={() => setMaking([cause])}>{c('Create issue')}</Primary>}
+            {canCreate(issue) && <Create className={big} onClick={() => setMaking([cause])}>{c('Create issue')}</Create>}
           </div>
           {open3d && files ? <Suspense fallback={<div className="flex-1" aria-busy="true" />}><ClashViewer ref={viewer} run={run} files={files} clash={clash} className="flex-1" /></Suspense>
             : <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center">{can3d ? <Quiet className={big} onClick={() => setOpen3d(true)}>{r('See in 3D')}{size > SELF_3D && ` · ${fmtBytes(size, wsLocale())}`}</Quiet> : files ? <p className="text-[13.5px] text-[var(--text-dim)]">{r('The file of this version is not in this browser, so it cannot be seen in 3D.')}</p> : null}</div>}
@@ -209,14 +211,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
         {!stale.length && <Quiet className={`shrink-0 ${big}`} onClick={start}>{c('Look again')}</Quiet>}
       </div>
       <Limits run={run} />
-      <p role="status" className="text-[13px] text-[var(--text-dim)] empty:hidden">{said}</p>
-      {chosenOnes.length > 1 && (
-        <div className="sticky bottom-[76px] md:bottom-3 lg:static z-[5] mb-2 flex flex-wrap items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
-          <span className="flex-1 text-[13px] tabular-nums">{c('{{n}} chosen', { n: fmtInt(chosenOnes.length) })}</span>
-          <Quiet className={big} onClick={() => setPicked(new Set())}>{c('Choose none')}</Quiet>
-          <Primary className={big} onClick={() => setMaking(chosenOnes)}>{c('Create {{n}} issues', { n: fmtInt(chosenOnes.length) })}</Primary>
-        </div>
-      )}
+      <p role="status" className="mb-2 text-[13px] text-[var(--text-dim)] empty:hidden">{said}</p>
       {run.causes.length > 0 && (
         <ul ref={box} aria-label={c('What to decide')} onKeyDown={upDown} className="border-t border-[var(--border)]">
           {run.causes.slice(0, shown).map((x) => {
@@ -232,7 +227,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
                     <span className="block mt-0.5 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{t.why}</span>
                     <span className="block mt-0.5 text-[12.5px] tabular-nums text-[var(--text-dim)] [overflow-wrap:anywhere]">{[form(c('{{n}} crossing/{{n}} crossings', { n: fmtInt(x.clashes.length) }), x.clashes.length, tr.lang), storeys(x)].filter(Boolean).join(' · ')}</span>
                   </button>
-                  {i && <div className="pb-1.5">{link(i)}</div>}
+                  {i && <div className="-mt-1.5 pb-1">{link(i)}</div>}
                 </div>
               </li>
             )
@@ -240,7 +235,14 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
         </ul>
       )}
       {run.causes.length > shown && <button type="button" onClick={() => setShown((n) => n + PAGE * 5)} className={`min-h-[44px] sm:min-h-[36px] pr-3 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] ${ring}`}>{r('Show more ({{n}})', { n: fmtInt(run.causes.length - shown) })}</button>}
-      {slot && createPortal(beside, slot)}
+      {chosenOnes.length > 1 && (
+        <div className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-3 z-[5] mt-3 flex flex-wrap items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 shadow-lg">
+          <span className="flex-1 text-[13px] tabular-nums">{c('{{n}} chosen', { n: fmtInt(chosenOnes.length) })}</span>
+          <Quiet className={big} onClick={() => setPicked(new Set())}>{c('Choose none')}</Quiet>
+          <Primary className={`${big} w-full md:w-auto`} onClick={() => setMaking(chosenOnes)}>{c('Create {{n}} issues', { n: fmtInt(chosenOnes.length) })}</Primary>
+        </div>
+      )}
+      {slot && run.causes.length > 0 && createPortal(beside, slot)}
       {making && <CreateIssues run={run} causes={making} texts={texts} sides={listText(tr.lang, run.sides.map(measured))} issues={issues} onScreen={making.length === 1 && making[0].id === chosen ? clash : null}
         shoot={(n) => viewer.current?.shoot(n) ?? Promise.resolve(undefined)} onClose={() => setMaking(null)}
         onDone={(ns) => {

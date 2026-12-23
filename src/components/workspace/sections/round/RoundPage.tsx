@@ -188,7 +188,7 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
   return (
     <>
       <Notice round={round} project={project} d={d} onSee={() => { pickView('problems'); pickState('unknown') }} />
-      <SendBar round={round} project={project} d={d} />
+      <SendBar round={round} project={project} d={d} quiet={view === 'clashes'} />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <div className="min-w-0">
           <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />

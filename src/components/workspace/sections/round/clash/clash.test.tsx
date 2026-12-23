@@ -34,6 +34,7 @@ describe('what the number means', () => {
     expect(staleOf(run(), [side('S')])).toEqual([{ why: 'gone', was: side('M') }])
     // One that was there and could not be measured is not new.
     expect(staleOf(run({ notChecked: [{ side: side('A'), why: 'no-file' }] }), [side('S'), side('M'), side('A')])).toEqual([])
+    expect(staleOf(run({ notChecked: [{ side: side('A'), why: 'no-file' }] }), [side('S'), side('M')])).toEqual([])
   })
 })
 
