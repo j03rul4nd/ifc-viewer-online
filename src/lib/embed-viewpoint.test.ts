@@ -103,7 +103,7 @@ it('a clash: two colours, both in sight, and the camera where they meet and not 
   expect(s.f.setSpotlight).toHaveBeenCalledWith([{ modelId: 'old', ids: [1], color: '#111111' }, { modelId: 'new', ids: [7], color: '#222222' }])
   expect(s.setVisible).toHaveBeenCalledTimes(2)
   // A point where they are not: the two of them whole.
-  await showAcross(s.v, s.f, { models, look: 'old', around: { at: [900, 0, 0], reach: 0.5 } }); expect(s.target().x).toBe(1.5); expect(s.target().y).toBe(1)
+  expect((await showAcross(s.v, s.f, { models, look: 'old', around: { at: [900, 0, 0], reach: 0.5 } })).models.map((m) => m.away)).toEqual([true, true]); expect(s.target().x).toBe(1.5); expect(s.target().y).toBe(1)
 })
 it('paints the parts of a stair with it', async () => {
   const s = scene({ ids: { old: {}, new: { a: 7 } }, parts: [8, 9] })

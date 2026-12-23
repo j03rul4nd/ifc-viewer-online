@@ -35,6 +35,8 @@ const STEEL = /^IFC(REINFORCING|TENDON|FASTENER|MECHANICALFASTENER|DISCRETEACCES
 
 /** Metres a socket or the foot of a railing goes into what holds it. Deeper is out of place. */
 const MOUNT = 0.15
+/** Metres the hanger of a light or a detector goes into the beam or the slab that holds it. */
+const HANG = 0.05
 /** Metres two drawings of the same element may differ: the figure of the clash panel for A against S (clash/quality). */
 export const TWIN_SLACK = 0.025
 
@@ -76,7 +78,7 @@ export function byDesign(a: Tested, b: Tested): DesignReason | null {
     if (/^IFCCOVERING/.test(x.c) && HOST.test(on.c)) return 'covering'
     if (STEEL.test(x.c) && HOST.test(on.c)) return 'embedded'
     if (depth > MOUNT) continue
-    if (isDevice(x) && WALLISH.test(on.c)) return 'mounted'
+    if (isDevice(x) && (WALLISH.test(on.c) || (depth <= HANG && /^IFC(BEAM|SLAB|ROOF|MEMBER)/.test(on.c)))) return 'mounted'
     if (/^IFCAIRTERMINAL$/.test(x.c) && /^IFCCOVERING/.test(on.c)) return 'mounted'
     if (/^IFCRAILING/.test(x.c) && /^IFC(SLAB|STAIR|RAMP|BEAM|WALL)/.test(on.c)) return 'mounted'
   }

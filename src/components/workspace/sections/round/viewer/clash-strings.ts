@@ -110,12 +110,11 @@ export function sideText(run: Pick<ClashRun, 'sides'>, d: number, tr: ClashT): s
   const code = (x: number): string => run.sides[x]?.stream || detectDiscipline(run.sides[x]?.fileName ?? ''), mine = DISCIPLINE[code(d)]
   return mine && run.sides.filter((_, x) => code(x) === code(d)).length === 1 ? tr(mine) : run.sides[d]?.fileName ?? ''
 }
-/** The name people know it by. Revit's "Family:Type:1234" without the family; without a name, its GlobalId. */
+/** The name people know it by. Of Revit's "Family:Type:1234", the type; the family when the type says nothing. Without a name, its GlobalId. */
 export function elementText(e: ClashElement): string {
-  const m = /^.+?:(.+:\d{3,})$/.exec(e.n)
-  return (m ? m[1] : e.n) || e.g
+  const m = /^(.+?):(.+):(\d{3,})$/.exec(e.n)
+  return (m ? `${/^(standard|plain|default|est[aá]ndar)$/i.test(m[2]) ? m[1] : m[2]}:${m[3]}` : e.n) || e.g
 }
-const typeText = (t: unknown): string => String(t ?? '').replace(/^.+?:(?=[^:]+$)/, '')
 const several = (c: string, tr: ClashT): string => classText(tr.lang, c, 2)
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -134,7 +133,7 @@ export function causeText(cause: ClashCause, run: ClashRun, tr: ClashT): { title
       return say(p.kindsB === 1 ? '{{one}} {{name}} crosses {{n}} {{many}}' : '{{one}} {{name}} crosses {{n}} elements of {{b}}', v, 'A single element is in all these clashes. Moving it or opening it may be enough.')
     }
     case 'repeated': return say('{{As}} and {{bs}} cross the same way on {{storeys}} storeys', { ...pair, storeys: num(p.storeys) },
-      p.where === 'plan' ? 'The same two types meet at the same point of the plan, one storey above another: {{typeA}} and {{typeB}}.' : 'The same two types meet at the same height above each floor: {{typeA}} and {{typeB}}.', { typeA: typeText(p.typeA), typeB: typeText(p.typeB) })
+      p.where === 'plan' ? 'The same two types meet at the same point of the plan, one storey above another: {{typeA}} and {{typeB}}.' : 'The same two types meet at the same height above each floor: {{typeA}} and {{typeB}}.', { typeA: p.typeA, typeB: p.typeB })
     case 'same-pair': return say(cause.storeys[0] ? '{{As}} and {{bs}} cross {{n}} times on {{storey}}' : '{{As}} and {{bs}} cross {{n}} times', { ...pair, n: num(p.n), storey: cause.storeys[0] },
       'The same kinds of element on the same storey. It may take more than one change.')
     case 'single': {

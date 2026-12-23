@@ -87,7 +87,7 @@ export interface AcrossModels {
   around?: { at: readonly [number, number, number]; reach: number }
 }
 /** `drawn` is false when none of the elements found has a shape. */
-export interface FoundInModel { modelId: string; found: number; of: number; drawn: boolean }
+export interface FoundInModel { modelId: string; found: number; of: number; drawn: boolean; /** With `around`: it is drawn, but not there. Its model is out of place in the scene. */ away?: boolean }
 
 type AcrossFinder = Finder & Pick<ViewerAPI, 'getModelBounds' | 'getModelCoordination' | 'getFragmentsModel' | 'waitForModelIdle'>
 type Box = { min: Vec3Like; max: Vec3Like }
@@ -166,10 +166,13 @@ export async function showAcross(viewer: Cam, finder: AcrossFinder, q: AcrossMod
   }
   const cam = viewer.getCameraViewpoint()
   let boxes = parts.flatMap((p, i) => (p.box ? [movedBox(p.box, minus(off.get(q.models[i].modelId)!, look))] : []))
+  const away = new Set<number>()
   if (q.around && boxes.length) {
     const [x, y, z] = q.around.at, c = minus(fromIfcAxes({ x, y, z }), look), r = q.around.reach, near = { min: minus(c, { x: r, y: r, z: r }), max: plus(c, { x: r, y: r, z: r }) }
     const cut = (b: Box): Box => ({ min: { x: Math.max(b.min.x, near.min.x), y: Math.max(b.min.y, near.min.y), z: Math.max(b.min.z, near.min.z) }, max: { x: Math.min(b.max.x, near.max.x), y: Math.min(b.max.y, near.max.y), z: Math.min(b.max.z, near.max.z) } })
-    const seen = boxes.map(cut).filter((b) => b.min.x <= b.max.x && b.min.y <= b.max.y && b.min.z <= b.max.z)
+    const some = (b: Box): boolean => b.min.x <= b.max.x && b.min.y <= b.max.y && b.min.z <= b.max.z
+    parts.forEach((p, i) => { if (p.box && !some(cut(movedBox(p.box, minus(off.get(q.models[i].modelId)!, look))))) away.add(i) })
+    const seen = boxes.map(cut).filter(some)
     // An element that is not near the point at all is not where the crossing was measured: then all of them.
     if (seen.length === boxes.length) boxes = seen
   }
@@ -189,5 +192,5 @@ export async function showAcross(viewer: Cam, finder: AcrossFinder, q: AcrossMod
   // Faded too where the element is missing: the place where it was is the answer.
   await finder.setSpotlight(parts.some((p) => p.ids.length) ? q.models.map((m, i) => ({ modelId: m.modelId, ids: parts[i].ids, ...(m.color ? { color: m.color } : {}) })) : null)
   for (const id of q.around ? new Set(q.models.map((m) => m.modelId)) : [q.look]) await finder.waitForModelIdle(id, 8000)
-  return { models: parts.map((p, i) => ({ modelId: q.models[i].modelId, found: p.found, of: p.of, drawn: !!p.box })) }
+  return { models: parts.map((p, i) => ({ modelId: q.models[i].modelId, found: p.found, of: p.of, drawn: !!p.box, ...(away.has(i) ? { away: true } : {}) })) }
 }

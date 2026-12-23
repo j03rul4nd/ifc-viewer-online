@@ -99,7 +99,8 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
     const r = await send('set-viewpoint', { across }), got = (r.data as { models: FoundInModel[] } | undefined)?.models ?? []
     let k = 0
     const found = ids.map((id) => (s.model.has(id) ? got[k++] ?? null : null))
-    return { at, ok: r.ok && found.some((f) => f?.drawn), found }
+    // Drawn somewhere else than where it was measured (web-ifc streams a few files wrong): not a picture of this clash.
+    return { at, ok: r.ok && found.some((f) => f?.drawn) && !found.some((f) => f?.away), found }
   }, [s, send, open, mark])
 
   useEffect(() => {
@@ -140,7 +141,9 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
     const l = load[idOf(e)]
     if (l === 'missing') return [v('The file of {{name}} is not on this device.', { name: sideText(p.run, e.d, tr) })]
     if (l === 'failed') return [v('{{name}} could not be opened.', { name: fileName(e) })]
-    return here?.found[i] && !here.found[i]!.found ? [v('Not found in its model: {{name}}', { name: elementText(e) })] : []
+    const f = here?.found[i]
+    if (f?.away) return [v('The 3D draws {{name}} out of its place, so this clash cannot be shown. It was measured with the coordinates of the file.', { name: fileName(e) })]
+    return f && !f.found ? [v('Not found in its model: {{name}}', { name: elementText(e) })] : []
   })
   const wait = busy ? v('Taking the pictures…') : reading ? v('Opening {{name}}…', { name: fileName(reading) }) : c && !here ? v('Looking for the element…') : ''
   const nothing = !!here && !here.ok

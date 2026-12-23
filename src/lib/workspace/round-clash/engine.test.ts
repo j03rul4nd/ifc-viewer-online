@@ -64,6 +64,9 @@ describe('crossing the files', () => {
   it('made to be inside: a socket in a wall, a ceiling on a slab. A duct through a ceiling is not', () => {
     const wall: Box = { c: 'IFCWALL', at: [0, 0, 0], size: [5, 3, 0.2] }, ceiling: Box = { c: 'IFCCOVERING', at: [0, 2.9, 0], size: [5, 0.1, 5] }
     expect(cross(sides(file([wall]), file([{ c: 'IFCOUTLET', at: [1, 1, 0.15], size: [0.1, 0.1, 0.1] }])))).toMatchObject({ clashes: [], byDesign: { mounted: 1 } })
+    const light = (y: number): Box => ({ c: 'IFCLIGHTFIXTURE', at: [1, y, 1], size: [0.1, 0.6, 1.2] }), b: Box = { at: [0, 3, 0], size: [5, 0.4, 5] }
+    expect(cross(sides(file([b]), file([light(2.43)])))).toMatchObject({ clashes: [], byDesign: { mounted: 1 } }) // hung from the beam
+    expect(cross(sides(file([b]), file([light(2.6)]))).clashes).toHaveLength(1)
     expect(cross(sides(file([ceiling]), file([{ c: 'IFCSLAB', at: [0, 2.95, 0], size: [5, 0.3, 5] }])))).toMatchObject({ clashes: [], byDesign: { covering: 1 } })
     expect(cross(sides(file([ceiling]), file([{ c: 'IFCDUCTSEGMENT', at: [1, 1, 1], size: [0.3, 4, 0.3] }]))).clashes).toHaveLength(1)
   })

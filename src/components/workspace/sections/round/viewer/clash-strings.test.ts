@@ -47,6 +47,6 @@ describe('words of the clashes', () => {
     const tr = clashT('es')
     expect(sideText(run([side('', 'PRJ-ORG-ZZ-XX-M3-S-0001.ifc')]), 0, tr)).toBe('Estructura'); expect(sideText(run([side('', 'casa.ifc')]), 0, tr)).toBe('casa.ifc')
     expect(sideText(run([side('S', 'nave.ifc'), side('', 'PRJ-ORG-ZZ-XX-M3-S-0001.ifc')]), 0, tr)).toBe('nave.ifc')
-    expect(elementText({ ...beam, n: 'UB-Universal Beam:406x178x60UB:176733' })).toBe('406x178x60UB:176733'); expect(elementText({ ...beam, n: '' })).toBe('gB')
+    expect(elementText({ ...beam, n: 'UB-Universal Beam:406x178x60UB:176733' })).toBe('406x178x60UB:176733'); expect(elementText({ ...beam, n: 'M_Nurse Station:Standard:631688' })).toBe('M_Nurse Station:631688'); expect(elementText({ ...beam, n: '' })).toBe('gB')
   })
 })
