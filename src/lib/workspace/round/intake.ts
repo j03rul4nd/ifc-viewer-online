@@ -30,9 +30,10 @@ const SUFFIX = (t: string): boolean => isRevision(t.toUpperCase()) || isStatusLi
  * 0002 are two models, so the number is part of it.
  */
 export function containerCode(fileName: string): string | null {
-  const t = fileStem(fileName).replace(DATES, ' ').split(/[-_\s]+/).filter(Boolean)
-  while (t.length > 1 && !/^\d{3,6}$/.test(t[t.length - 1]) && SUFFIX(t[t.length - 1])) t.pop()
-  if (t.length < 5 || !/^\d{3,6}$/.test(t[t.length - 1]) || !t.every((x) => /^[A-Za-z0-9]{1,8}$/.test(x))) return null
+  const all = fileStem(fileName).replace(DATES, ' ').split(/[-_\s()]+/).filter(Boolean)
+  // It ends in its number; what a download or a person adds after the revision is not part of it.
+  const end = all.findIndex((x, n) => n >= 4 && /^\d{3,6}$/.test(x) && (n === all.length - 1 || SUFFIX(all[n + 1]))), t = all.slice(0, end + 1)
+  if (end < 0 || !t.every((x) => /^[A-Za-z0-9]{1,8}$/.test(x))) return null
   return t.some((x) => ISO_TYPE_CODES.includes(x.toUpperCase())) ? t.join('-').toUpperCase() : null
 }
 

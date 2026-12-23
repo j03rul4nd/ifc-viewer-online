@@ -19,7 +19,7 @@ const picked = (r: IntakeProposal): unknown[] => (r.kind === 'sure' ? ['sure', r
 describe('names', () => {
   it('a container is its code without status, revision or date', () => {
     const c = 'BCN-IVO-ZZ-XX-M3-A-0001'
-    for (const x of [`${c}.ifc`, `${c}-P01.ifc`, `${c}-S2-P02.ifc`, `${c}_S2_C01.ifc`, `${c}-P01.1.ifc`, `${c} 2026-12-01.ifc`, `${c}_v3.ifc`]) expect([x, containerCode(x)]).toEqual([x, c])
+    for (const x of [`${c}.ifc`, `${c}-P01.ifc`, `${c}-S2-P02.ifc`, `${c}_S2_C01.ifc`, `${c}-P01.1.ifc`, `${c} 2026-12-01.ifc`, `${c}_v3.ifc`, `${c}-P02 (1).ifc`, `${c}-P02 para revisar.ifc`]) expect([x, containerCode(x)]).toEqual([x, c])
     expect(containerCode('BCN-IVO-ZZ-XX-M3-A-0002-P01.ifc')).not.toBe(c)
     for (const x of ['Hospital_ARQ_v03.ifc', 'casa.ifc', 'a-b-c-d-e-f.ifc']) expect(containerCode(x)).toBeNull()
   })
