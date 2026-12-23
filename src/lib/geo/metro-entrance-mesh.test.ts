@@ -33,6 +33,24 @@ describe('entrances on the street', () => {
     for (let i = 0; i < z.count; i++) expect(z.getZ(i)).toBeCloseTo(z.getZ(0), 6)
   })
 
+  it('stands on the ground at its threshold: nothing hangs where there is no paving', () => {
+    const { plans, object } = buildEntranceLayer(features, { anchorLat: lat, anchorLon: lon })!
+    const solid = mesh(object, 'solid').geometry.getAttribute('position')
+    const opening = mesh(object, 'stairwell').geometry.getAttribute('position').getZ(0)
+    for (const p of plans.filter((q) => q.kind === 'stairs')) {
+      // Points of solid just outside the tactile strip, along the way in.
+      const z: number[] = []
+      for (let i = 0; i < solid.count; i++) {
+        const dx = solid.getX(i) - p.x, dy = solid.getY(i) - p.y
+        const along = dx * Math.cos(p.yaw) + dy * Math.sin(p.yaw), across = -dx * Math.sin(p.yaw) + dy * Math.cos(p.yaw)
+        if (along < -0.5 && along > -0.6 && Math.abs(across) < p.widthM / 2 + 0.2) z.push(solid.getZ(i))
+      }
+      expect(Math.min(...z)).toBeLessThan(opening - 0.32)
+      expect(Math.max(...z)).toBeLessThan(opening)
+      expect(Math.max(...z)).toBeGreaterThan(opening - 0.08)
+    }
+  })
+
   it('has nothing to build without an entrance', () => {
     expect(buildEntranceLayer(features.filter((f) => !f.style.access), { anchorLat: lat, anchorLon: lon })).toBeNull()
   })
