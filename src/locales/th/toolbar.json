@@ -256,7 +256,7 @@
         "desc": "ไฟล์ .scene.json ที่มีคนแชร์ให้คุณ การเปิดจะแทนที่ฉากปัจจุบัน"
       }
     },
-    "pointcloudNote": "E57, ReCap หรือ FARO? ส่งออกเป็น LAS, LAZ หรือ PLY ก่อน",
+    "pointcloudNote": "เป็นโปรเจกต์ ReCap หรือ FARO? ส่งออกเป็น E57, LAS หรือ LAZ ก่อน",
     "action": {
       "samples": "ตัวอย่าง",
       "liveAndDemo": "กล้อง หน้าจอ และเดโม",

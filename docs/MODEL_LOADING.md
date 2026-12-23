@@ -415,7 +415,7 @@ SDK is not checked: a host that adds a scan twice asked for two.
 | `cancelled` | no | — |
 
 Point clouds and meshes speak in i18n keys (`error.lazTooLarge`,
-`unsupported.e57`, `error.noEntryFile`). `source-errors.ts` maps each to a code
+`unsupported.proprietary`, `error.noEntryFile`). `source-errors.ts` maps each to a code
 and carries the key on as `LoadError.detailKey` ("pointcloud:error.lazTooLarge"),
 which the Loading Center shows instead of the generic sentence. Their errors
 are `autoRetryable: false` except a crashed worker (the policy honours the
@@ -656,7 +656,7 @@ The global drop now plans with `planDrop` (lib/loading/drop-plan.ts) on top of
 `classifyFiles`, which gained three buckets: `video` (.mp4 .m4v .mov .webm .ogv
 .ogg → the 3D video queue, held with scans and meshes while the IFC review is
 open), `scene` (`*.scene.json`, opened alone; guarded by a confirm toast when the
-scene has content) and `deferred` (E57 / ReCap / FARO → specific export advice).
+scene has content) and `deferred` (ReCap / FARO → specific export advice).
 After a drop, `followUp` opens the single kind's panel or shows one "Adding to
 the scene" toast with Show, only in the interactive full chrome. A route-level
 overlay shows the format legend while files are dragged. Details and tables:

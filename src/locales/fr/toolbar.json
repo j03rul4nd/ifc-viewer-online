@@ -256,7 +256,7 @@
         "desc": "Un .scene.json que l’on vous a partagé. L’ouvrir remplace la scène actuelle."
       }
     },
-    "pointcloudNote": "E57, ReCap ou FARO ? Exportez d’abord en LAS, LAZ ou PLY.",
+    "pointcloudNote": "Projet ReCap ou FARO ? Exportez-le d’abord en E57, LAS ou LAZ.",
     "action": {
       "samples": "Exemples",
       "liveAndDemo": "Caméra, écran et démo",

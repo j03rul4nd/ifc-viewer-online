@@ -2128,7 +2128,7 @@ viewer.closePanel();</code></pre></figure></section><section class="m" id="m-get
   fileName: string,
   bytes: ArrayBuffer | Uint8Array,
 ): Promise&lt;string&gt;</code></pre>
-<p>Charge un relevé depuis des octets — LAS, LAZ, COPC, PLY, PCD ou texte. Le tampon est transféré, pas copié. Résout avec l'identifiant du nuage.</p><p class="meta"><span>Depuis 1.8</span><span>Délai: 15 minutes</span></p>
+<p>Charge un relevé depuis des octets — LAS, LAZ, COPC, E57, PLY, PCD ou texte. Le tampon est transféré, pas copié. Résout avec l'identifiant du nuage.</p><p class="meta"><span>Depuis 1.8</span><span>Délai: 15 minutes</span></p>
 </div>
 <figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copié !">Copier</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> cloudId = <span class="t-kw">await</span> viewer.addPointCloud(<span class="t-str">"scan.laz"</span>, bytes);
 <span class="t-kw">await</span> viewer.fitPointCloud(cloudId);</code></pre></figure></section><section class="m" id="m-addpointcloudfromurl"><div><h3><a class="hash" href="#m-addpointcloudfromurl">addPointCloudFromUrl</a></h3>

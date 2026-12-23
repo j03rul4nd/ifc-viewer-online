@@ -5,7 +5,7 @@
   "load": {
     "another": "再添加一个",
     "drop": "把扫描文件拖到这里，或浏览选择",
-    "formats": "LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
+    "formats": "E57 · LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
     "hint": "在你的浏览器中解析。不会上传任何内容。",
     "parsingShort": "读取中…"
   },
@@ -249,8 +249,7 @@
     "hidden": "已隐藏"
   },
   "unsupported": {
-    "e57": "尚不支持 E57。请在你的扫描仪软件中将扫描导出为 LAS 或 PLY。",
-    "proprietary": "这是扫描仪专有的工程文件。请先将它导出为 LAS 或 PLY。",
+    "proprietary": "这是扫描仪专有的工程文件。请先将它导出为 E57、LAS 或 PLY。",
     "unknown": "该文件类型不是本查看器能读取的点云。"
   },
   "error": {
@@ -282,6 +281,12 @@
     "pcdEncoding": "该 PCD 使用了本读取器不支持的数据编码方式。",
     "pcdCompressed": "无法解码 PCD 的压缩数据体。文件可能被截断。",
     "pcdMalformed": "无法读取 PCD 文件头。",
+    "notE57": "这看起来不像是 E57 文件。",
+    "e57Truncated": "E57 文件不完整，可能是下载或复制中断了。请重新获取该文件。",
+    "e57Checksum": "E57 文件已损坏：部分数据与校验和不符。请重新复制或重新导出。",
+    "e57Malformed": "无法读取 E57 文件的结构。请从扫描仪软件重新导出。",
+    "e57Unsupported": "此 E57 文件存储点的方式不受本查看器支持。请重新导出为标准 E57 或 LAS。",
+    "e57NoXyz": "此 E57 文件中的扫描没有点坐标。",
     "alignFailed": "扫描已成功读取，但无法计算它的放置位置，因此未被放置。"
   },
   "tabs": {
@@ -411,7 +416,7 @@
       "label": "无法加载",
       "hint": "常见原因"
     },
-    "brokenTips": "支持 LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV。E57 和扫描仪工程文件（RCP、FLS、LSPROJ）需先导出为 LAS 或 PLY。部分 LAZ 使用浏览器无法解码的 LASzip 变体——请另存为 LAS 或 COPC。超大文件请先裁剪或抽稀。"
+    "brokenTips": "支持 E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV。扫描仪工程文件（RCP、FLS、LSPROJ）需先导出为 LAS 或 PLY。部分 LAZ 使用浏览器无法解码的 LASzip 变体——请另存为 LAS 或 COPC。超大文件请先裁剪或抽稀。"
   },
   "analyze": {
     "recipes": {

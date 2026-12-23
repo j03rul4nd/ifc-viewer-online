@@ -92,7 +92,7 @@ addFiles() takes a file input or a drop as it comes, sorts the files and sends e
 | Data | Files | Methods |
 |---|---|---|
 | Loading models | .ifc | add, addFromUrl |
-| Point clouds | .las .laz .ply .pcd .xyz .pts .asc .txt | addPointCloud, addPointCloudFromUrl |
+| Point clouds | .las .laz .e57 .ply .pcd .xyz .pts .asc .txt | addPointCloud, addPointCloudFromUrl |
 | Imported 3D models | .glb .gltf .obj + .bin .mtl .png .jpg | addMesh, addMeshFromUrl |
 | Data layers and twin | .geojson .json | addLayer |
 | IDS & EIR compliance | .ids | checkIds |
@@ -1968,7 +1968,7 @@ addPointCloud(
 ): Promise<string>
 ```
 
-Load a scan from bytes — LAS, LAZ, COPC, PLY, PCD or text. The buffer is transferred, not copied. Resolves with the cloud id. Since 1.8. Time limit: 900 s.
+Load a scan from bytes — LAS, LAZ, COPC, E57, PLY, PCD or text. The buffer is transferred, not copied. Resolves with the cloud id. Since 1.8. Time limit: 900 s.
 
 ```js
 const cloudId = await viewer.addPointCloud("scan.laz", bytes);

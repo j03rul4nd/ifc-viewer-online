@@ -5903,7 +5903,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     faqs: [
       {
         q: "Quais formatos podem dividir uma cena?",
-        a: "Modelos IFC, nuvens de pontos em LAS, LAZ, COPC, PLY, PCD e XYZ, folhas DXF e PDF, e dispositivos ao vivo ligados a elementos IFC. E57 e formatos proprietários de scanner ainda não são lidos.",
+        a: "Modelos IFC, nuvens de pontos em LAS, LAZ, COPC, E57, PLY, PCD e XYZ, folhas DXF e PDF, e dispositivos ao vivo ligados a elementos IFC. Formatos proprietários de scanner, como RCP ou FLS, não são lidos: exporte-os em E57 ou LAS.",
       },
       {
         q: "Quanto ela comporta?",
@@ -5947,7 +5947,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         headers: ["Fonte", "Responde", "Lido de"],
         rows: [
           ["Modelo IFC", "O que foi projetado, com propriedades", "IFC 2x3, 4, 4.3"],
-          ["Nuvem de pontos", "O que existe de fato", "LAS, LAZ, COPC, PLY, PCD, XYZ"],
+          ["Nuvem de pontos", "O que existe de fato", "E57, LAS, LAZ, COPC, PLY, PCD, XYZ"],
           ["Planta", "O que o desenho diz", "DXF, PDF ou cortada do IFC"],
           ["Dispositivo ao vivo", "O que está acontecendo agora", "Fontes ao vivo ligadas a elementos"],
         ],

@@ -5,7 +5,7 @@
   "load": {
     "another": "En ajouter un autre",
     "drop": "Déposez un relevé ici, ou parcourez",
-    "formats": "LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
+    "formats": "E57 · LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
     "hint": "Analysé dans votre navigateur. Rien n'est envoyé.",
     "parsingShort": "Lecture…"
   },
@@ -249,8 +249,7 @@
     "hidden": "Masqué"
   },
   "unsupported": {
-    "e57": "E57 n'est pas encore pris en charge. Exportez le relevé en LAS ou PLY depuis le logiciel de votre scanner.",
-    "proprietary": "C'est un fichier de projet propre au scanner. Exportez-le d'abord en LAS ou PLY.",
+    "proprietary": "C'est un fichier de projet propre au scanner. Exportez-le d'abord en E57, LAS ou PLY.",
     "unknown": "Ce type de fichier n'est pas un nuage de points que ce visualiseur sait lire."
   },
   "error": {
@@ -282,6 +281,12 @@
     "pcdEncoding": "Ce PCD utilise un encodage de données que ce lecteur ne gère pas.",
     "pcdCompressed": "Le corps compressé du PCD n'a pas pu être décodé. Le fichier est peut-être tronqué.",
     "pcdMalformed": "L'en-tête PCD n'a pas pu être lu.",
+    "notE57": "Cela ne ressemble pas à un fichier E57.",
+    "e57Truncated": "Le fichier E57 est incomplet. Le téléchargement ou la copie a sans doute été interrompu : récupérez-le à nouveau.",
+    "e57Checksum": "Le fichier E57 est endommagé : une partie des données ne correspond pas à sa somme de contrôle. Copiez-le ou exportez-le à nouveau.",
+    "e57Malformed": "La structure du fichier E57 n'a pas pu être lue. Exportez-le à nouveau depuis le logiciel de votre scanner.",
+    "e57Unsupported": "Ce fichier E57 enregistre ses points d'une manière que cette visionneuse ne lit pas. Exportez-le à nouveau en E57 standard ou en LAS.",
+    "e57NoXyz": "Les scans de ce fichier E57 n'ont pas de coordonnées de points.",
     "alignFailed": "Le relevé a bien été lu, mais son placement n'a pas pu être calculé. Il reste non placé."
   },
   "tabs": {
@@ -411,7 +416,7 @@
       "label": "Ne se charge pas",
       "hint": "Causes fréquentes"
     },
-    "brokenTips": "Formats lus : LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. E57 et projets scanner (RCP, FLS, LSPROJ) doivent d'abord être exportés en LAS ou PLY. Certains LAZ utilisent une variante LASzip que les navigateurs ne décodent pas : réenregistrez-les en LAS ou COPC. Fichiers très lourds : recadrez-les ou décimez-les avant."
+    "brokenTips": "Formats lus : E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Les projets scanner (RCP, FLS, LSPROJ) doivent d'abord être exportés en LAS ou PLY. Certains LAZ utilisent une variante LASzip que les navigateurs ne décodent pas : réenregistrez-les en LAS ou COPC. Fichiers très lourds : recadrez-les ou décimez-les avant."
   },
   "analyze": {
     "recipes": {

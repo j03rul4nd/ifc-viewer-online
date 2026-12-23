@@ -5926,7 +5926,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Welche Formate können sich eine Szene teilen?",
-        a: "IFC-Modelle, Punktwolken in LAS, LAZ, COPC, PLY, PCD und XYZ, DXF- und PDF-Blätter sowie an IFC-Elemente gebundene Live-Geräte. E57 und proprietäre Scannerformate werden noch nicht gelesen.",
+        a: "IFC-Modelle, Punktwolken in LAS, LAZ, COPC, E57, PLY, PCD und XYZ, DXF- und PDF-Blätter sowie an IFC-Elemente gebundene Live-Geräte. Proprietäre Scannerformate wie RCP oder FLS werden nicht gelesen: Exportieren Sie sie als E57 oder LAS.",
       },
       {
         q: "Wie viel passt hinein?",
@@ -5970,7 +5970,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         headers: ["Quelle", "Beantwortet", "Gelesen aus"],
         rows: [
           ["IFC-Modell", "Was geplant wurde, mit Eigenschaften", "IFC 2x3, 4, 4.3"],
-          ["Punktwolke", "Was tatsächlich da ist", "LAS, LAZ, COPC, PLY, PCD, XYZ"],
+          ["Punktwolke", "Was tatsächlich da ist", "E57, LAS, LAZ, COPC, PLY, PCD, XYZ"],
           ["Plan", "Was die Zeichnung sagt", "DXF, PDF oder aus dem IFC geschnitten"],
           ["Live-Gerät", "Was gerade geschieht", "An Elemente gebundene Live-Quellen"],
         ],

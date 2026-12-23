@@ -5875,7 +5875,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     faqs: [
       {
         q: "Quins formats poden compartir escena?",
-        a: "Models IFC, núvols de punts en LAS, LAZ, COPC, PLY, PCD i XYZ, fulls DXF i PDF, i dispositius en viu vinculats a elements IFC. E57 i els formats propietaris d'escàner encara no es llegeixen.",
+        a: "Models IFC, núvols de punts en LAS, LAZ, COPC, E57, PLY, PCD i XYZ, fulls DXF i PDF, i dispositius en viu vinculats a elements IFC. Els formats propietaris d'escàner, com RCP o FLS, no es llegeixen: exporta'ls a E57 o LAS.",
       },
       {
         q: "Quant hi cap?",
@@ -5919,7 +5919,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         headers: ["Font", "Respon a", "Es llegeix de"],
         rows: [
           ["Model IFC", "Què es va dissenyar, amb les propietats", "IFC 2x3, 4, 4.3"],
-          ["Núvol de punts", "Què hi ha realment", "LAS, LAZ, COPC, PLY, PCD, XYZ"],
+          ["Núvol de punts", "Què hi ha realment", "E57, LAS, LAZ, COPC, PLY, PCD, XYZ"],
           ["Plànol", "Què diu el dibuix", "DXF, PDF o tallat de l'IFC"],
           ["Dispositiu en viu", "Què passa ara", "Fonts en viu vinculades a elements"],
         ],

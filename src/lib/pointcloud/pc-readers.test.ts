@@ -511,11 +511,11 @@ describe('format detection', () => {
   })
 
   it('gives deferred formats their own reason instead of "unsupported"', () => {
-    expect(detectFormat('scan.e57').errorKey).toBe('unsupported.e57')
     expect(detectFormat('scan.rcp').errorKey).toBe('unsupported.proprietary')
     expect(detectFormat('scan.docx').errorKey).toBe('unsupported.unknown')
-    // .pcd used to be here. It has a reader now — see pcd-reader.test.ts.
+    // .pcd and .e57 used to be here. Both have a reader now.
     expect(detectFormat('scan.pcd').ok).toBe(true)
+    expect(detectFormat('scan.e57').ok).toBe(true)
   })
 
   it('lets the magic number override a misleading extension', () => {

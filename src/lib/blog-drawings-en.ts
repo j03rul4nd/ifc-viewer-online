@@ -71,7 +71,7 @@ export const DRAWINGS_POSTS_EN: BlogPost[] = [
     heroAlt: 'Building model with a laser scan around it in 3D, next to a list of the models, scans and sheets in the scene',
     keywords: ['IFC and point cloud viewer', 'point cloud and BIM in one scene', 'federated model viewer online', 'LAS and IFC together', 'overlay point cloud on IFC', 'multi-source 3D viewer', 'BIM viewer with sensors', 'scan to BIM viewer online'],
     faqs: [
-      { q: 'Which formats can share a scene?', a: 'IFC models, point clouds in LAS, LAZ, COPC, PLY, PCD and XYZ, DXF and PDF sheets, and live devices bound to IFC elements. E57 and proprietary scanner formats are not read yet.' },
+      { q: 'Which formats can share a scene?', a: 'IFC models, point clouds in LAS, LAZ, COPC, E57, PLY, PCD and XYZ, DXF and PDF sheets, and live devices bound to IFC elements. Proprietary scanner formats such as RCP or FLS are not read: export them as E57 or LAS.' },
       { q: 'How much can it hold?', a: 'That depends on your device, because everything runs on it. COPC scans stream by view, and the viewer keeps a budget of points on the graphics card. We have not published a fixed limit.' },
       { q: 'Do the scan and the model line up automatically?', a: 'Only if their coordinates agree. Otherwise you align them by hand in the point cloud panel. Sheets cut from the scene already sit on the model.' },
       { q: 'Can I share the scene?', a: 'Models and scans can be shared by link when they are at a public URL, and the viewer embeds in a web page. Saving private scenes on a server is planned for the paid plans and is not available yet.' },
@@ -88,7 +88,7 @@ export const DRAWINGS_POSTS_EN: BlogPost[] = [
       { type: 'h2', text: 'What each source adds' },
       { type: 'table', headers: ['Source', 'Answers', 'Read from'], rows: [
         ['IFC model', 'What was designed, with its properties', 'IFC 2x3, 4, 4.3'],
-        ['Point cloud', 'What is actually there', 'LAS, LAZ, COPC, PLY, PCD, XYZ'],
+        ['Point cloud', 'What is actually there', 'E57, LAS, LAZ, COPC, PLY, PCD, XYZ'],
         ['Plan', 'What the drawing says', 'DXF, PDF, or cut from the IFC'],
         ['Live device', 'What is happening now', 'Live sources bound to elements'],
       ] },

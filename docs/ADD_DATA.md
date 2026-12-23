@@ -70,13 +70,13 @@ imports as a setup) and Scene file (opened directly: picking one is deliberate).
 | ifc | .ifc | Upload dialog (review) |
 | ids | .ids (first one) | IDS flow |
 | bcf | .bcf .bcfzip | hint toast |
-| pointcloud | .las .laz .copc .ply .pcd .xyz .pts .csv .asc .txt | loading queue |
+| pointcloud | .las .laz .copc .e57 .ply .pcd .xyz .pts .csv .asc .txt | loading queue |
 | mesh | .glb .gltf .obj + .bin .mtl + textures | loading queue (flag) |
 | video | .mp4 .m4v .mov .webm .ogv .ogg | 3D video queue (flag, not client mode) |
 | vector | .geojson | Data layers queue |
 | weather | .epw, a `.zip` whose name carries TMY/CWEC/IWEC/EPW | solar analysis panel (flag, not client mode; needs a model or an IFC in the drop) |
 | scene | `*.scene.json` (suffix, checked first) | scene opener (not in embeds) |
-| deferred | .e57 → `pointcloud:unsupported.e57`; .rcp .rcs .fls .zfs → `unsupported.proprietary` | specific advice toast |
+| deferred | .rcp .rcs .fls .zfs → `unsupported.proprietary` | specific advice toast |
 
 Everything else, flag-off kinds, extra IDS/scene files and sidecar-only mesh
 picks are `unsupported`. The generic warning appears only when nothing was
@@ -138,7 +138,7 @@ Cookieless, enum-only, through `track()`:
 
 - `add_data_opened {from: toolbar | open_menu | mobile | upload_dialog}`
 - `data_added {kind: ifc | pointcloud | mesh | video | layers | scene | ids, via: drop | hub | menu, files: 1 | 2-5 | 6+}` — "handed to a loader or the review", not "loaded"; the scene event is best-effort (the page reloads)
-- `data_refused {reason: e57 | proprietary | unsupported | flag_off, via}`
+- `data_refused {reason: proprietary | unsupported | flag_off, via}`
 
 Never names, sizes, URLs or coordinates.
 

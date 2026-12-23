@@ -5295,7 +5295,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     faqs: [
       {
         q: "どの形式を 1 つのシーンに置けますか?",
-        a: "IFC モデル、LAS、LAZ、COPC、PLY、PCD、XYZ の点群、DXF・PDF シート、IFC 要素に紐づけたライブデバイスです。E57 やスキャナー独自形式はまだ読めません。",
+        a: "IFC モデル、LAS、LAZ、COPC、E57、PLY、PCD、XYZ の点群、DXF・PDF シート、IFC 要素に紐づけたライブデバイスです。RCP や FLS などのスキャナー独自形式は読めないため、E57 または LAS で書き出してください。",
       },
       {
         q: "どれくらい扱えますか?",
@@ -5336,7 +5336,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         headers: ["ソース", "答える問い", "読み込み元"],
         rows: [
           ["IFC モデル", "何が設計されたか(属性付き)", "IFC 2x3, 4, 4.3"],
-          ["点群", "実際に何があるか", "LAS, LAZ, COPC, PLY, PCD, XYZ"],
+          ["点群", "実際に何があるか", "E57, LAS, LAZ, COPC, PLY, PCD, XYZ"],
           ["図面", "図面に何と書かれているか", "DXF、PDF、または IFC から切断"],
           ["ライブデバイス", "今何が起きているか", "要素に紐づけたライブソース"],
         ],

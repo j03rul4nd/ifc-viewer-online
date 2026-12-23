@@ -17,7 +17,7 @@
     "photo": "来自照片、文件或相机。支持 iPhone HEIC。",
     "video": "MP4 或 iPhone MOV。在场景中的屏幕上播放。",
     "drone": "同时添加无人机的 .SRT 文件，我们会把航线放到地图上。",
-    "pointcloud": "激光扫描：LAS、LAZ、COPC、PLY；E57 说明。",
+    "pointcloud": "激光扫描：E57、LAS、LAZ、COPC、PLY。",
     "splat": "照片级 3D 采集：SOG、SPZ、SPLAT、PLY。",
     "colmap": "照片重建的 cameras + images 文件，可带或不带照片。",
     "ifc": "BIM 模型。在现有内容之上打开。"
