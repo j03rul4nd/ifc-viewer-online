@@ -8,7 +8,13 @@ export const CLASH_RUN_VERSION = 1
 export interface ClashSide { deliveryId: string; stream: string; label: string; fileName: string }
 
 /** One element in one of the sides. `d`: index in `ClashRun.sides`. */
-export interface ClashElement { d: number; g: string; n: string; c: string; s?: string }
+export interface ClashElement {
+  d: number; g: string; n: string; c: string; s?: string
+  /** Name of its type. */
+  t?: string
+  /** Height of its storey, metres, in the file's own coordinates. The name of a storey changes between sides; its height does not. */
+  z?: number
+}
 
 export interface RoundClash {
   a: ClashElement
@@ -19,6 +25,8 @@ export interface RoundClash {
   depth?: number
   /** Where, in metres, IFC axes (x east, y north, z up), in the file's own coordinates. */
   at: [number, number, number]
+  /** Height of the middle of what they share. `at` is any point where they touch; this one can be compared between storeys. */
+  mid?: number
 }
 
 /**
@@ -73,6 +81,10 @@ export interface ClashRun {
   notChecked: Array<{ side: ClashSide; why: 'no-file' | 'too-big' | 'unreadable' }>
   /** Elements that should have been measured and have no shape. */
   noShape: number
+  /** Left out because they are drawn that way on purpose, counted by reason (./design). */
+  byDesign?: Partial<Record<'twice' | 'covering' | 'mounted' | 'embedded', number>>
+  /** Pairs of sides (indexes) that do not even meet in space: 0 clashes between them means nothing. */
+  apart?: Array<[number, number]>
   /** Crossings less deep than this were left out, in metres. */
   tolerance: number
   ms: number

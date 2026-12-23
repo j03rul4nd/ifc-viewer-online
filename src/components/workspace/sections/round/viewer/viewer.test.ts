@@ -8,7 +8,7 @@ describe('words of the before / after viewer', () => {
   const used = new Set<string>()
   for (const f of readdirSync(__dirname).filter((x) => x.endsWith('.tsx'))) {
     const code = readFileSync(resolve(__dirname, f), 'utf8')
-    for (const call of code.matchAll(/\bv\(([^()]*)\)/g)) for (const m of call[1].matchAll(/'([^']+)'/g)) if (m[1] !== 'before') used.add(m[1])
+    for (const call of code.matchAll(/\bv\(([^()]*)/g)) for (const m of call[1].matchAll(/'([^']+)'/g)) if (m[1] !== 'before') used.add(m[1])
   }
   it('every text has nine translations with the same values in it, and none is left over', () => {
     const params = (s: string): string => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join()

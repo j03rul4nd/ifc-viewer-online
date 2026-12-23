@@ -68,6 +68,8 @@ export interface ModelTarget {
   globalIds: string[]
   /** Metres in IFC axes that take this model to where the others are. */
   shift?: readonly [number, number, number]
+  /** Its own colour, when there are two to tell apart. The same model can come twice, with one each. */
+  color?: string
 }
 export interface AcrossModels {
   models: ModelTarget[]
@@ -77,9 +79,15 @@ export interface AcrossModels {
   from?: string
   /** With `from`: goes to the elements anyway when the ones of `look` are out of the picture. */
   refit?: boolean
+  /**
+   * Two elements that cross, seen at once: the camera goes to where they meet and
+   * not to all of them (a slab is as big as the building). `at`: metres, IFC axes, in the
+   * file's own coordinates; `reach`: how much of them to show around it, metres.
+   */
+  around?: { at: readonly [number, number, number]; reach: number }
 }
 /** `drawn` is false when none of the elements found has a shape. */
-export interface FoundInModel { modelId: string; found: number; of: number; drawn: boolean }
+export interface FoundInModel { modelId: string; found: number; of: number; drawn: boolean; /** With `around`: it is drawn, but not there. Its model is out of place in the scene. */ away?: boolean }
 
 type AcrossFinder = Finder & Pick<ViewerAPI, 'getModelBounds' | 'getModelCoordination' | 'getFragmentsModel' | 'waitForModelIdle'>
 type Box = { min: Vec3Like; max: Vec3Like }
@@ -107,6 +115,8 @@ async function locate(finder: AcrossFinder, m: ModelTarget): Promise<{ found: nu
 
 /** Share of the picture for the elements: the rest is what tells where they are. */
 const FILL_ACROSS = 0.32
+/** Closer for a crossing: what matters is where two elements meet. */
+const FILL_AROUND = 0.45
 /** Metres: a door handle is framed as if it were this big, or nothing around it would show. */
 const LEAST = 2
 
@@ -155,7 +165,17 @@ export async function showAcross(viewer: Cam, finder: AcrossFinder, q: AcrossMod
     go = !!q.refit && !!cam && !!box && !inPicture(movedBox(box, minus({ x: 0, y: 0, z: 0 }, d)), cam)
   }
   const cam = viewer.getCameraViewpoint()
-  const boxes = parts.flatMap((p, i) => (p.box ? [movedBox(p.box, minus(off.get(q.models[i].modelId)!, look))] : []))
+  let boxes = parts.flatMap((p, i) => (p.box ? [movedBox(p.box, minus(off.get(q.models[i].modelId)!, look))] : []))
+  const away = new Set<number>()
+  if (q.around && boxes.length) {
+    const [x, y, z] = q.around.at, c = minus(fromIfcAxes({ x, y, z }), look), r = q.around.reach, near = { min: minus(c, { x: r, y: r, z: r }), max: plus(c, { x: r, y: r, z: r }) }
+    const cut = (b: Box): Box => ({ min: { x: Math.max(b.min.x, near.min.x), y: Math.max(b.min.y, near.min.y), z: Math.max(b.min.z, near.min.z) }, max: { x: Math.min(b.max.x, near.max.x), y: Math.min(b.max.y, near.max.y), z: Math.min(b.max.z, near.max.z) } })
+    const some = (b: Box): boolean => b.min.x <= b.max.x && b.min.y <= b.max.y && b.min.z <= b.max.z
+    parts.forEach((p, i) => { if (p.box && !some(cut(movedBox(p.box, minus(off.get(q.models[i].modelId)!, look))))) away.add(i) })
+    const seen = boxes.map(cut).filter(some)
+    // An element that is not near the point at all is not where the crossing was measured: then all of them.
+    if (seen.length === boxes.length) boxes = seen
+  }
   if (go && cam && boxes.length) {
     const of = (f: (...n: number[]) => number, k: 'min' | 'max'): Vec3Like => ({ x: f(...boxes.map((b) => b[k].x)), y: f(...boxes.map((b) => b[k].y)), z: f(...boxes.map((b) => b[k].z)) })
     viewer.applySectionPlanes([])
@@ -163,15 +183,14 @@ export async function showAcross(viewer: Cam, finder: AcrossFinder, q: AcrossMod
     // Always the building of the first model, or the two versions could be seen from different corners.
     const b = finder.getModelBounds(q.models[0].modelId), half = b && { x: b.size.x / 2, y: b.size.y / 2, z: b.size.z / 2 }
     const building = b && half ? movedBox({ min: minus(b.center, half), max: plus(b.center, half) }, minus(off.get(q.models[0].modelId)!, look)) : null
-    const pose = fitPose(atLeast(box), viewTowards(box, building), cam.fovDeg, cam.aspect ?? 1.6, FILL_ACROSS)
+    const pose = fitPose(atLeast(box), viewTowards(box, building), cam.fovDeg, cam.aspect ?? 1.6, q.around ? FILL_AROUND : FILL_ACROSS)
     finder.setCameraLookAt(pose.position, pose.target, false)
   }
 
   // Rooms start hidden: one that is asked for has to show.
-  const at = q.models.findIndex((m) => m.modelId === q.look)
-  if (parts[at].ids.length) await (finder.getFragmentsModel(q.look) as Parts)?.setVisible(parts[at].ids, true)
+  for (const [i, m] of q.models.entries()) if ((q.around || m.modelId === q.look) && parts[i].ids.length) await (finder.getFragmentsModel(m.modelId) as Parts)?.setVisible(parts[i].ids, true)
   // Faded too where the element is missing: the place where it was is the answer.
-  await finder.setSpotlight(parts.some((p) => p.ids.length) ? q.models.map((m, i) => ({ modelId: m.modelId, ids: parts[i].ids })) : null)
-  await finder.waitForModelIdle(q.look, 8000)
-  return { models: parts.map((p, i) => ({ modelId: q.models[i].modelId, found: p.found, of: p.of, drawn: !!p.box })) }
+  await finder.setSpotlight(parts.some((p) => p.ids.length) ? q.models.map((m, i) => ({ modelId: m.modelId, ids: parts[i].ids, ...(m.color ? { color: m.color } : {}) })) : null)
+  for (const id of q.around ? new Set(q.models.map((m) => m.modelId)) : [q.look]) await finder.waitForModelIdle(id, 8000)
+  return { models: parts.map((p, i) => ({ modelId: q.models[i].modelId, found: p.found, of: p.of, drawn: !!p.box, ...(away.has(i) ? { away: true } : {}) })) }
 }
