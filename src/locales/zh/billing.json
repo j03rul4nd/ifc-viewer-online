@@ -22,7 +22,7 @@
   },
   "success": {
     "checkingTitle": "正在确认你的付款…",
-    "checkingBody": "付款已完成。我们正在将你的账户切换为 Pro，通常只需几秒钟。",
+    "checkingBody": "付款已完成。我们正在将你的账户切换为 {{plan}}，通常只需几秒钟。",
     "doneTitle": "欢迎使用 Pro",
     "doneBody": "你的账户已是 Pro，一切就绪。发票将发送到你的邮箱。",
     "slowTitle": "付款已完成，激活需要稍长时间",
@@ -86,7 +86,7 @@
   },
   "disabled": {
     "title": "付款尚未开放",
-    "body": "Pro 即将推出。留下你的邮箱，付款开放当天我们会通知你。无需银行卡，无需承诺。",
+    "body": "{{plan}} 即将推出。留下你的邮箱，付款开放当天我们会通知你。无需银行卡，无需承诺。",
     "email": "电子邮箱",
     "submit": "通知我",
     "sending": "正在保存…",
@@ -139,6 +139,7 @@
     "rateLimited": "短时间内尝试次数过多。请在 {{seconds}} 秒后重试。",
     "rateLimitedNoTime": "短时间内尝试次数过多。请稍候再试。",
     "companyRequired": "Project 需以公司名义购买：请在上方填写公司名称。",
+    "orgsUnavailable": "以公司名义购买尚未开放。请联系我们，我们会为你安排。",
     "forbidden": "只有公司所有者才能为公司购买计划。",
     "continue": "前往付款",
     "opening": "正在打开安全付款页面…",

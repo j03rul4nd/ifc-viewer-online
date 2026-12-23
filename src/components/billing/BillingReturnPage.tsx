@@ -141,7 +141,7 @@ function BillingReturnPage({ onNavigateHome, onOpenViewer, onNavigate }: Props) 
   const body = (() => {
     if (params.status === 'canceled') return <Canceled t={t} pricingHref={pricingHref} kind={params.kind} onNavigate={onNavigate} onNavigateHome={onNavigateHome} />
     if (params.status === 'error') return <Failed t={t} from={params.from} kind={params.kind} getToken={getToken} onNavigate={onNavigate} />
-    if (params.status === 'disabled') return <Disabled t={t} email={email} lang={lang} from={params.from} onNavigateHome={onNavigateHome} />
+    if (params.status === 'disabled') return <Disabled t={t} email={email} lang={lang} kind={params.kind} from={params.from} onNavigateHome={onNavigateHome} />
     // success / portal need the session.
     if (status === 'loading') return <Card state="loading" tone="busy" title={params.status === 'success' ? t('success.checkingTitle') : t('portal.loading')} />
     if (status !== 'signed-in' || !getToken) {
@@ -212,7 +212,8 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
     return () => { cancelled = true }
   }, [attempt, getToken, kind, org, setPlanCache])
 
-  if (phase === 'checking') return <Card state="success-checking" tone="busy" title={t('success.checkingTitle')} body={t('success.checkingBody')} />
+  const plan = planName(kind === 'project' ? 'project' : kind === 'api' ? 'api' : 'pro', lang)
+  if (phase === 'checking') return <Card state="success-checking" tone="busy" title={t('success.checkingTitle')} body={t('success.checkingBody', { plan })} />
   if (phase === 'slow') {
     return (
       <Card state="success-slow" tone="info" title={t('success.slowTitle')} body={t('success.slowBody')}>
@@ -225,7 +226,6 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
   }
   const price = priceLine(t, sub, fmt.money)
   const renews = sub?.currentPeriodEnd ? fmt.date(sub.currentPeriodEnd) : null
-  const plan = planName(kind === 'project' ? 'project' : kind === 'api' ? 'api' : 'pro', lang)
   const done = kind === 'project'
     ? { state: 'success-done-project', title: t('success.projectDoneTitle'), body: t('success.projectDoneBody') }
     : kind === 'api'
@@ -406,7 +406,7 @@ function Failed({ t, from, kind, getToken, onNavigate }: { t: T; from: 'checkout
   )
 }
 
-function Disabled({ t, email: knownEmail, lang, from, onNavigateHome }: { t: T; email: string | null; lang: string; from: 'checkout' | 'portal' | null; onNavigateHome: () => void }) {
+function Disabled({ t, email: knownEmail, lang, kind, from, onNavigateHome }: { t: T; email: string | null; lang: string; kind: BuyPlan | null; from: 'checkout' | 'portal' | null; onNavigateHome: () => void }) {
   const [value, setValue] = useState(knownEmail ?? '')
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle')
   const [saved, setSaved] = useState('')
@@ -437,7 +437,7 @@ function Disabled({ t, email: knownEmail, lang, from, onNavigateHome }: { t: T; 
   }
 
   return (
-    <Card state="disabled" tone="info" title={t('disabled.title')} body={state === 'done' ? undefined : t('disabled.body')}>
+    <Card state="disabled" tone="info" title={t('disabled.title')} body={state === 'done' ? undefined : t('disabled.body', { plan: planName(kind ?? 'pro', lang) })}>
       {state === 'done' ? (
         <p role="status" className="mt-3 text-[14px] text-[var(--text)]">{t('disabled.done', { email: saved })}</p>
       ) : (

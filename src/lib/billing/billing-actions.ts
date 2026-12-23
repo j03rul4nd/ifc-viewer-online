@@ -33,13 +33,14 @@ export type BillingCallOutcome = 'redirected' | 'disabled' | 'error'
  *   conflict          — the buyer already has this plan (offer the portal)
  *   rate_limited      — too many tries; `retryAfterSeconds` when the server said
  *   company_required  — Project needs a company name
+ *   orgs_unavailable  — companies cannot be created yet (Project not on sale)
  *   forbidden         — only the company owner buys Project
  *   busy              — a checkout is already being opened (double click)
  */
 export type CheckoutOutcome =
   | { kind: 'redirected'; founderApplied: boolean }
   | { kind: 'disabled' | 'error' }
-  | { kind: 'conflict' | 'company_required' | 'forbidden' | 'busy' }
+  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'busy' }
   | { kind: 'rate_limited'; retryAfterSeconds: number | null }
 
 // One checkout at a time per tab: a second click while the first is on its
@@ -84,7 +85,7 @@ export async function startCheckout(
       return { kind: 'redirected', founderApplied: r.value.founderApplied === true }
     }
     const code = r.error.code as string
-    if (code === 'conflict' || code === 'company_required' || code === 'forbidden') return { kind: code }
+    if (code === 'conflict' || code === 'company_required' || code === 'orgs_unavailable' || code === 'forbidden') return { kind: code }
     if (code === 'rate_limited') return { kind: 'rate_limited', retryAfterSeconds: r.error.retryAfterSeconds ?? null }
     const status = failureStatus(code)
     nav.toReturn(status, { from: 'checkout', kind: order.plan })

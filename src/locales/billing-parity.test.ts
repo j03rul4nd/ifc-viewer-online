@@ -56,3 +56,15 @@ describe('billing locale parity', () => {
     }
   })
 })
+
+describe('billing copy names the plan bought, not always Pro', () => {
+  for (const [lng, data] of Object.entries({ en: EN, ...LOCALES })) {
+    it(`${lng}: confirming and "opens soon" take {{plan}}`, () => {
+      for (const k of ['success.checkingBody', 'disabled.body']) {
+        expect(data[k], k).toContain('{{plan}}')
+        expect(data[k], k).not.toMatch(/\bPro\b/)
+      }
+      expect(data['buy.orgsUnavailable']).toBeTruthy()
+    })
+  }
+})

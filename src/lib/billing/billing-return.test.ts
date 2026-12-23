@@ -193,7 +193,7 @@ describe('billing actions', () => {
   })
 
   it('checkout: 409, 429, company and owner answers stay on the page', async () => {
-    for (const code of ['conflict', 'company_required', 'forbidden'] as const) {
+    for (const code of ['conflict', 'company_required', 'orgs_unavailable', 'forbidden'] as const) {
       const n = nav()
       expect(await startCheckout('tok', { plan: 'project', interval: 'year', projects: 2 }, { nav: n, create: fail(code) })).toEqual({ kind: code })
       expect(n.toReturn).not.toHaveBeenCalled()

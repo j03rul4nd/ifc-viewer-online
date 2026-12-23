@@ -22,7 +22,7 @@
   },
   "success": {
     "checkingTitle": "Confirming your payment…",
-    "checkingBody": "The payment went through. We are switching your account to Pro; this usually takes a few seconds.",
+    "checkingBody": "The payment went through. We are switching your account to {{plan}}; this usually takes a few seconds.",
     "doneTitle": "Welcome to Pro",
     "doneBody": "Your account is on Pro and everything is ready. The invoice is on its way to your email.",
     "slowTitle": "Your payment went through. Activation is taking a little longer",
@@ -86,7 +86,7 @@
   },
   "disabled": {
     "title": "Payments are not open yet",
-    "body": "Pro opens soon. Leave your email and we will write to you the day payments open. No card, no commitment.",
+    "body": "{{plan}} opens soon. Leave your email and we will write to you the day payments open. No card, no commitment.",
     "email": "Email",
     "submit": "Notify me",
     "sending": "Saving…",
@@ -139,6 +139,7 @@
     "rateLimited": "Too many tries in a short time. Try again in {{seconds}} s.",
     "rateLimitedNoTime": "Too many tries in a short time. Wait a moment and try again.",
     "companyRequired": "Project is bought by a company: write its name above.",
+    "orgsUnavailable": "Buying for a company is not open yet. Write to us and we will set it up for you.",
     "forbidden": "Only the owner of the company can buy a plan for it.",
     "continue": "Continue to payment",
     "opening": "Opening the secure payment page…",

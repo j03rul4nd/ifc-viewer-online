@@ -31,7 +31,7 @@ interface Props {
 }
 
 type Notice =
-  | { kind: 'conflict' | 'company_required' | 'forbidden' }
+  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' }
   | { kind: 'rate_limited'; until: number | null }
 
 const segCls = (on: boolean) =>
@@ -129,7 +129,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
     if (!mounted.current) return
     if (out.kind === 'redirected') return // leaving for Stripe: the button stays off
     setBusy(false)
-    if (out.kind === 'conflict' || out.kind === 'company_required' || out.kind === 'forbidden') setNotice({ kind: out.kind })
+    if (out.kind === 'conflict' || out.kind === 'company_required' || out.kind === 'orgs_unavailable' || out.kind === 'forbidden') setNotice({ kind: out.kind })
     else if (out.kind === 'rate_limited') {
       const s = out.retryAfterSeconds && out.retryAfterSeconds > 0 ? Math.min(out.retryAfterSeconds, 600) : null
       setNow(Date.now()); setNotice({ kind: 'rate_limited', until: s ? Date.now() + s * 1000 : null })
@@ -235,6 +235,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
               )}
               {notice.kind === 'company_required' && <p>{t('buy.companyRequired')}</p>}
               {notice.kind === 'forbidden' && <p>{t('buy.forbidden')}</p>}
+              {notice.kind === 'orgs_unavailable' && <p>{t('buy.orgsUnavailable')}</p>}
             </div>
           )}
 

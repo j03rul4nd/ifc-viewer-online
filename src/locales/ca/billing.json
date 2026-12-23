@@ -22,7 +22,7 @@
   },
   "success": {
     "checkingTitle": "Confirmant el pagament…",
-    "checkingBody": "El pagament s'ha fet. Estem passant el teu compte a Pro; sol trigar uns segons.",
+    "checkingBody": "El pagament s'ha fet. Estem passant el teu compte a {{plan}}; sol trigar uns segons.",
     "doneTitle": "Benvingut a Pro",
     "doneBody": "El teu compte ja és Pro i tot està a punt. La factura és de camí al teu correu.",
     "slowTitle": "El pagament s'ha fet. L'activació triga una mica més",
@@ -86,7 +86,7 @@
   },
   "disabled": {
     "title": "Els pagaments encara no estan oberts",
-    "body": "Pro obre aviat. Deixa'ns el correu i t'escriurem el dia que s'obrin els pagaments. Sense targeta, sense compromís.",
+    "body": "{{plan}} obre aviat. Deixa'ns el correu i t'escriurem el dia que s'obrin els pagaments. Sense targeta, sense compromís.",
     "email": "Correu electrònic",
     "submit": "Avisa'm",
     "sending": "Desant…",
@@ -139,6 +139,7 @@
     "rateLimited": "Massa intents en poc temps. Torna-ho a provar d'aquí a {{seconds}} s.",
     "rateLimitedNoTime": "Massa intents en poc temps. Espera un moment i torna-ho a provar.",
     "companyRequired": "Projecte el compra una empresa: escriu-ne el nom a dalt.",
+    "orgsUnavailable": "La compra per a empreses encara no està oberta. Escriu-nos i ho preparem per tu.",
     "forbidden": "Només el propietari de l'empresa li pot comprar un pla.",
     "continue": "Continuar al pagament",
     "opening": "Obrint la pàgina de pagament segura…",

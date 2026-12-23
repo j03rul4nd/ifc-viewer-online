@@ -22,7 +22,7 @@
   },
   "success": {
     "checkingTitle": "Confirmation de votre paiement…",
-    "checkingBody": "Le paiement est passé. Nous faisons passer votre compte à Pro ; cela prend généralement quelques secondes.",
+    "checkingBody": "Le paiement est passé. Nous faisons passer votre compte à {{plan}} ; cela prend généralement quelques secondes.",
     "doneTitle": "Bienvenue dans Pro",
     "doneBody": "Votre compte est sur Pro et tout est prêt. La facture arrive par e-mail.",
     "slowTitle": "Votre paiement est passé. L'activation prend un peu plus de temps",
@@ -86,7 +86,7 @@
   },
   "disabled": {
     "title": "Les paiements ne sont pas encore ouverts",
-    "body": "Pro ouvre bientôt. Laissez votre e-mail et nous vous écrirons le jour de l'ouverture des paiements. Sans carte, sans engagement.",
+    "body": "{{plan}} ouvre bientôt. Laissez votre e-mail et nous vous écrirons le jour de l'ouverture des paiements. Sans carte, sans engagement.",
     "email": "E-mail",
     "submit": "Me prévenir",
     "sending": "Enregistrement…",
@@ -139,6 +139,7 @@
     "rateLimited": "Trop de tentatives en peu de temps. Réessayez dans {{seconds}} s.",
     "rateLimitedNoTime": "Trop de tentatives en peu de temps. Patientez un instant et réessayez.",
     "companyRequired": "Projet s'achète au nom d'une entreprise : saisissez son nom ci-dessus.",
+    "orgsUnavailable": "L'achat pour une entreprise n'est pas encore ouvert. Écrivez-nous et nous le préparerons pour vous.",
     "forbidden": "Seul le propriétaire de l'entreprise peut lui acheter un plan.",
     "continue": "Continuer vers le paiement",
     "opening": "Ouverture de la page de paiement sécurisée…",
