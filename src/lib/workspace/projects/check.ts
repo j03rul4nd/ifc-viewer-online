@@ -38,6 +38,11 @@ export async function checkFile(
     score: Math.round(v.qualityScore ?? 0), total: v.stats.total, errors: v.stats.errors, warnings: v.stats.warnings, byRule: v.stats.byRule,
     checkKey: checkKey(check),
   }
+  // A rule that failed leaves no problems behind, the same as one that found none: said apart, or the next version reads "fixed".
+  const { coverage, clashCapped } = v.metadata ?? {}
+  const notRun = (coverage?.entries ?? []).filter((e) => e.status !== 'ok').map((e) => e.ruleId)
+  if (clashCapped && !notRun.includes('RULE_CLASH_MEP_STRUCTURAL')) notRun.push('RULE_CLASH_MEP_STRUCTURAL')
+  if (notRun.length) out.notRun = notRun
   let requirements: StoredIssue[] | undefined
   if (check.kind === 'ids') {
     onPhase?.('ids', 0)

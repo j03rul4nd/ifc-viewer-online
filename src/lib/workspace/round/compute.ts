@@ -239,7 +239,7 @@ function holders(els: Elements, key: string): string[] {
 
 const RANK = { error: 0, warning: 1, info: 2 }
 
-export interface Comparison { round: Round; /** The proposals again, for the issues as they are stored now. */ propose(issues: readonly Issue[]): Round }
+export interface Comparison { round: Round; /** The proposals again, for the issues as they are stored now. */ propose(issues: readonly Issue[]): Round; /** How many problems of some rules have a state, all of them and not only the ones kept. */ count(state: RoundItem['state'], ofRule: (rule: string) => boolean): number }
 
 /** The work of a round once; the issues can be looked at again without repeating it. */
 export function compareVersions(i: RoundInput): Comparison {
@@ -310,7 +310,7 @@ export function compareVersions(i: RoundInput): Comparison {
     items: items.slice(0, MAX_ITEMS), counts, ...(items.length > MAX_ITEMS ? { cut: true } : {}), model: els.model, proposals: [], quantities: els.quantities ?? null, timings: i.timings,
   }
   const propose = (issues: readonly Issue[]): Round => { const { proposals, renamed } = proposeIssues({ project, delivery: to.delivery, issues, verdict, renamed: i.renamed ?? {} }); return { ...base, proposals, ...(Object.keys(renamed).length ? { renamed } : {}) } }
-  return { round: propose(i.issues), propose }
+  return { round: propose(i.issues), propose, count: (state, ofRule) => items.filter((x) => x.state === state && ofRule(x.rule)).length }
 }
 
 export const buildRound = (i: RoundInput): Round => compareVersions(i).round
