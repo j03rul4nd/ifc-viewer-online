@@ -6,7 +6,7 @@
 import { ShapeUtils, Vector2 } from 'three'
 import { cellGroundZ, type StreetFrame } from './city-streets-frame'
 import {
-  decodeStreets, flatStreets, junctionNodes, nearSegment, ownPieces, ribbonOutline, simplifyLine, PAINT_TONE,
+  decodeStreets, flatStreets, junctionNodes, nearSegment, ownPieces, paintLines, ribbonOutline, simplifyLine, PAINT_TONE,
   type Box, type OwnedWay, type Poly, type StreetDetail, type TileStreets,
 } from './city-streets'
 import { deckDepthM, deckGroups, deckSampler, solveHeights, splitRaised, RAISED_M, type HeightAt } from './city-decks'
@@ -181,18 +181,24 @@ export function buildStreetMesh(tile: TileStreets, f: StreetFrame, req: StreetRe
     const l = Math.hypot(dx, dy, 1)
     return [-dx / l, -dy / l, 1 / l]
   }
-  const lay = (pts: Pt[], faces: Array<[number, number, number]>, tone: Tone, rough: number, lift: number): void => {
-    const laid = f.under ? followSurface(pts, faces, z, full ? GROUND_TOL_M : FAR_TOL_M) : { pts, zs: pts.map(() => 0), faces }
+  const lay = (pts: Pt[], faces: Array<[number, number, number]>, tone: Tone, rough: number, lift: number, deck?: (p: Pt) => number): void => {
+    const laid = deck || f.under ? followSurface(pts, faces, deck ?? z, full ? GROUND_TOL_M : FAR_TOL_M) : { pts, zs: pts.map(() => 0), faces }
     const base = mesh.pos.length / 3
     laid.pts.forEach((p, i) => mesh.vertex(p, laid.zs[i] + lift, tone, f.under ? slope(p) : [0, 0, 1], rough))
     for (const [a, b, c] of laid.faces) mesh.face(base + a, base + b, base + c)
   }
   for (const s of surfaces) for (const poly of s.polys) { const t = triangulatePoly(poly); lay(t.pts, t.faces, s.tone, s.rough, LIFT_M) }
-  if (paint.length > 0) {
-    lay(paint.flat(), paint.flatMap((_, i): Array<[number, number, number]> => [[i * 4, i * 4 + 1, i * 4 + 2], [i * 4, i * 4 + 2, i * 4 + 3]]), PAINT_TONE, 0.22, LIFT_M + 0.02)
+  const stripes = (quads: Pt[][], lift: number, deck?: (p: Pt) => number): void => {
+    if (quads.length === 0) return
+    lay(quads.flat(), quads.flatMap((_, i): Array<[number, number, number]> => [[i * 4, i * 4 + 1, i * 4 + 2], [i * 4, i * 4 + 2, i * 4 + 3]]), PAINT_TONE, 0.22, lift, deck)
   }
+  stripes(paint, LIFT_M + 0.02)
+  // A deck's lines are with the ground's: that part is drawn after the solids,
+  // and never fights them for depth.
+  const decks = groups.map((group) => ({ group, level: deckLevel(group, z) }))
+  for (const { group, level } of decks) stripes(paintLines(group, nodes, square), 0.04, level)
   const flatIndices = mesh.idx.length
-  for (const group of groups) solid(mesh, group, square, z, near)
+  for (const { group, level } of decks) solid(mesh, group, level, square, z, near)
 
   if (mesh.idx.length === 0) return null
   return {
@@ -201,14 +207,19 @@ export function buildStreetMesh(tile: TileStreets, f: StreetFrame, req: StreetRe
   }
 }
 
+/** Height of a structure's surface over the plan. */
+function deckLevel(group: ReturnType<typeof deckGroups>[number], z: (p: Pt) => number): (p: Pt) => number {
+  const at = deckSampler(group)
+  return (p) => { const d = at(p); return z(d.axis) + d.above + LIFT_M }
+}
+
 /** One structure: its deck, the walls down to the ground or the deck's underside, and its piers. */
 function solid(
-  mesh: Mesh, group: ReturnType<typeof deckGroups>[number], square: Box, z: (p: Pt) => number,
+  mesh: Mesh, group: ReturnType<typeof deckGroups>[number], level: (p: Pt) => number, square: Box, z: (p: Pt) => number,
   near: ReadonlyArray<{ line: { id: string; halfM: number; cls: string }; pts: Pt[] }>,
 ): void {
   const top = group.reduce((a, b) => (b.line.rank > a.line.rank ? b : a)).line
   const deckPoint = deckSampler(group)
-  const level = (p: Pt): number => { const d = deckPoint(p); return z(d.axis) + d.above + LIFT_M }
   for (const poly of ribbonOutline(group, square)) {
     const t = triangulatePoly(poly)
     const laid = followSurface(t.pts, t.faces, level, 0.15, 40)

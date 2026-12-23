@@ -29,7 +29,7 @@ import { omtTags } from './omt-fallback'
 import { railWidth, resolveFeatureStyle, roadWidth, functionalType, ROAD_CLASS_ROUGHNESS, type RoadClass } from './osm-features'
 import { sidewalkWidthM, SIDEWALK_TONE } from './sidewalks'
 import { readVerticalTags, type VerticalTags, type FunctionalType } from './vertical'
-import { groupRings, type Pt } from './city-cells'
+import { groupRings, ringArea2, type Pt } from './city-cells'
 
 /** What a cell draws of its streets. */
 export type StreetDetail = 'full' | 'majors' | 'none'
@@ -435,9 +435,13 @@ export function flatStreets(
   return { surfaces, paint: coarse ? [] : paintLines(pieces, nodes, square) }
 }
 
-/** The outline of a set of ribbons of one width each, cut to the cell (city-decks). */
+/** A gap between twin decks smaller than this is their joint, not a hole. */
+const JOINT_M2 = 25
+
+/** The outline of a deck's ribbons, cut to the cell (city-decks). */
 export function ribbonOutline(pieces: readonly Piece[], square: Box): Poly[] {
   return toPolys(outline(pieces, () => 0, KERB_RADIUS_M), [boxPath(square)])
+    .map((p) => ({ ...p, holes: p.holes.filter((h) => Math.abs(ringArea2(h)) > 2 * JOINT_M2) }))
 }
 
 // ── Paint ─────────────────────────────────────────────────────────────────────

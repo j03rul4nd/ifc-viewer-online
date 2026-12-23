@@ -49,6 +49,11 @@ function surfacesOf(s: Site) {
   return { lines, square, decks, ...flatStreets(flat, areas, square, [], 'full', junctionNodes(lines)) }
 }
 
+const straight = (from: number, to: number): { line: StreetLine; pts: Pt[] } => {
+  const line = decode('eixample').lines.find((l) => l.rank === 16)!
+  return { line, pts: [{ x: from, y: 0 }, { x: to, y: 0 }] }
+}
+
 describe('city-streets: surfaces', () => {
   it.each(Object.keys(SITES) as Site[])('%s: no overlap, no hole and no inverted triangle inside a tone', (s) => {
     const { surfaces } = surfacesOf(s)
@@ -130,11 +135,6 @@ describe('city-streets: borders', () => {
     a.forEach((span, i) => { expect(Math.abs(span[0] - b[i][0])).toBeLessThan(0.05); expect(Math.abs(span[1] - b[i][1])).toBeLessThan(0.05) })
   })
 
-  const straight = (from: number, to: number): { line: StreetLine; pts: Pt[] } => {
-    const line = decode('eixample').lines.find((l) => l.rank === 16)!
-    return { line, pts: [{ x: from, y: 0 }, { x: to, y: 0 }] }
-  }
-
   it('leaves the district its box, and its ways past it, and goes on where they stop', () => {
     const { line, pts } = straight(-100, 100)
     const box = { x0: -200, y0: -200, x1: 0, y1: 200 }
@@ -201,6 +201,28 @@ describe('city-decks', () => {
     expect(lengthM(flat[0].pts) + lengthM(decks[0].pts)).toBeCloseTo(100, 1)
     expect(decks[0].above[0]).toBeCloseTo(RAISED_M, 1)
     expect(decks[0].above[decks[0].above.length - 1]).toBeCloseTo(3, 1)
+  })
+
+  it.each(['trinitat', 'tokyo'] as Site[])('%s: no spike and no broken normal on a deck', (s) => {
+    const m = mesh(s)
+    for (let i = m.flat; i < m.index.length; i += 3) {
+      const v = [0, 1, 2].map((k) => m.index[i + k]), p = tri(m, i)
+      for (const k of v) expect(Math.hypot(m.normal[k * 3], m.normal[k * 3 + 1], m.normal[k * 3 + 2])).toBeCloseTo(1, 3)
+      if (m.normal[v[0] * 3 + 2] !== 1) continue
+      for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) {
+        const run = Math.hypot(p[a].x - p[b].x, p[a].y - p[b].y)
+        expect(Math.abs(m.position[v[a] * 3 + 2] - m.position[v[b] * 3 + 2])).toBeLessThan(0.3 + run * 0.35)
+      }
+    }
+  })
+
+  it('a deck that comes out of a tunnel starts on the ground', () => {
+    const line: StreetLine = { ...straight(0, 1).line, id: 'b', vertical: { structure: 'bridge', layer: 1 } as StreetLine['vertical'] }
+    const pts = [{ x: 0, y: 0 }, { x: 400, y: 0 }]
+    const h = solveHeights([{ line, pts }], () => 0, { x0: -50, y0: -50, x1: 400, y1: 50 }, []).get('b')!
+    expect(h(0, pts[0])).toBeLessThan(0.1)
+    expect(h(200, { x: 200, y: 0 })).toBeGreaterThan(4.9)
+    expect(h(400, pts[1])).toBeCloseTo(5.5, 1)
   })
 
   it('a deck is drawn with its sides, over the ground everywhere', () => {

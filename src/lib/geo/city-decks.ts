@@ -111,6 +111,16 @@ export function solveHeights(lines: ReadonlyArray<Line>, groundM: (p: Pt) => num
     pins.push({ ...q, on: joinedAt(p, lines, q.reach) })
   }
 
+  // An end that nothing joins comes out of a tunnel, or just stops: it is on the ground.
+  for (const { line, layer, at } of free.values()) {
+    if (layer === 0) continue
+    for (const [p, s] of [[line.pts[0], 0], [line.pts[line.pts.length - 1], lengthM(line.pts)]] as Array<[Pt, number]>) {
+      if (!inTile(p) || pins.some((q) => q.on?.has(line.line.id) && Math.hypot(q.p.x - p.x, q.p.y - p.y) < 1)) continue
+      if (lines.some((l) => l.line.id !== line.line.id && l.line.kind === line.line.kind && stationOf(l.pts, p) !== null)) continue
+      pins.push(pin(p, -1, new Set([line.line.id]), -at(s)))
+    }
+  }
+
   const out = new Map<string, HeightAt>()
   const ids = new Set([...free.keys(), ...pins.flatMap((q) => [...(q.on ?? [])])])
   for (const id of ids) {
@@ -176,15 +186,37 @@ export function splitRaised(pieces: readonly Piece[], heights: ReadonlyMap<strin
   return { flat, decks }
 }
 
-/** Runs that make one structure: a layer of the bridges, or the ramps between them. */
+/** Decks closer than this in height, where they touch, are one slab. */
+const SAME_LEVEL_M = 0.6
+
+/** Do two runs overlap on the plan at different heights? Then neither can be cut out of the other. */
+function clash(a: DeckRun, b: DeckRun): boolean {
+  const reach = a.line.halfM + b.line.halfM
+  const A = boxOf(a.pts), B = boxOf(b.pts)
+  if (A.x0 > B.x1 + reach || A.x1 < B.x0 - reach || A.y0 > B.y1 + reach || A.y1 < B.y0 - reach) return false
+  const [few, many] = a.pts.length < b.pts.length ? [a, b] : [b, a]
+  const at = deckSampler([many])
+  return few.pts.some((p, i) => {
+    const d = at(p)
+    return Math.hypot(d.axis.x - p.x, d.axis.y - p.y) < reach && Math.abs(d.above - few.above[i]) > SAME_LEVEL_M
+  })
+}
+
+/**
+ * Runs that make one structure: a layer of the bridges, or the ramps between
+ * them, as long as they are level with each other. A ramp that leaves another
+ * one going up is a solid of its own, or its slab would jump between the two.
+ */
 export function deckGroups(decks: readonly DeckRun[]): DeckRun[][] {
-  const by = new Map<string, DeckRun[]>()
-  for (const d of decks) {
+  const by = new Map<string, DeckRun[][]>()
+  for (const d of [...decks].sort((a, b) => b.line.rank - a.line.rank)) {
     const key = `${d.bridge ? Math.max(1, d.line.vertical.layer) : 0}|${d.line.functional}`
-    const list = by.get(key)
-    if (list) list.push(d); else by.set(key, [d])
+    const list = by.get(key) ?? []
+    const home = list.find((g) => !g.some((o) => clash(o, d)))
+    if (home) home.push(d); else list.push([d])
+    by.set(key, list)
   }
-  return [...by.values()]
+  return [...by.values()].flat()
 }
 
 export const deckDepthM = (run: DeckRun): number => (run.line.kind === 'rail' ? 1.1 : DECK_DEPTH_M[run.line.cls])

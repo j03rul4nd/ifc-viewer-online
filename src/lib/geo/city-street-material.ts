@@ -24,6 +24,10 @@ function litMaterial(solid: boolean, opacity: number): THREE.Material {
       if (!shader.vertexShader.includes(from)) throw new Error('city-street-material: surface-shaders changed its aSurf')
       shader.vertexShader = shader.vertexShader.replace(from, to)
     }
+    // The normals say which way is up. Turned by the facing side, a sliver that
+    // a slope tips over goes black.
+    shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>',
+      THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
   }
   m.customProgramCacheKey = () => 'surface-asphalt-city'
   return finish(m, solid, opacity)
