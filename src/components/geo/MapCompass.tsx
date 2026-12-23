@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type Mutable
 import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../../lib/viewer'
 import { useGeoStore } from '../../stores/geoStore'
+import { useRailReserve } from '../../hooks/useRailReserve'
 
 /** The map can start, or open its underground, without the camera moving. */
 const CHECK_MS = 1000
@@ -45,6 +46,9 @@ export default function MapCompass({ viewerApiRef }: { viewerApiRef: MutableRefO
   }, [on, viewerApiRef, point])
 
   const drawn = useCallback((g: SVGGElement | null): void => { needle.current = g; point() }, [point])
+
+  // Its place above the viewer's bottom, its two buttons and a gap.
+  useRailReserve('compass', view ? 130 : null)
 
   if (!view) return null
   const tilt = t(view === 'above' ? 'compass.tilted' : 'compass.fromAbove')
