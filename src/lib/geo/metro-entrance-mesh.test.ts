@@ -47,8 +47,7 @@ describe('entrances on the street', () => {
         if (along < -0.5 && along > -0.6 && Math.abs(across) < p.widthM / 2 + 0.2) z.push(solid.getZ(i))
       }
       expect(Math.min(...z)).toBeLessThan(opening - 0.32)
-      expect(Math.max(...z)).toBeLessThan(opening)
-      expect(Math.max(...z)).toBeGreaterThan(opening - 0.08)
+      expect(Math.max(...z)).toBeCloseTo(opening, 4)
     }
   })
 
