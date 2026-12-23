@@ -23,7 +23,7 @@ interface HomeCopy {
 
 export const HOME_COPY: Record<HomeLang, HomeCopy> = {
   en: {
-    kicker: 'Free IFC viewer online',
+    kicker: 'IFC viewer online, free in your browser',
     h1: 'Find what is wrong with an IFC model before anyone else does',
     pathsTitle: 'Where do you sit in the delivery?',
     paths: {

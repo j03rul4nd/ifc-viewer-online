@@ -225,10 +225,12 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             className="font-semibold tracking-[-0.03em] leading-[1.08] m-0 lg:col-span-7 text-balance"
             style={{ fontSize: 'clamp(31px, 5.2vw, 58px)' }}
           >
-            <span className="block text-[15px] sm:text-[17px] font-medium tracking-normal text-[var(--accent-2)] mb-3 sm:mb-4">
-              {HOME_COPY[homeLang(langShort)].kicker}
+            {/* The searched term is the headline: someone who typed «ifc viewer
+                online» must see they are in the right place before anything else. */}
+            <span className="block">{HOME_COPY[homeLang(langShort)].kicker}</span>
+            <span className="block text-[19px] sm:text-[23px] leading-[1.3] font-medium tracking-[-0.01em] text-[var(--text-dim)] mt-3 sm:mt-4">
+              {HOME_COPY[homeLang(langShort)].h1}
             </span>
-            {HOME_COPY[homeLang(langShort)].h1}
           </h1>
 
           <div className="lg:col-span-5">

@@ -52,6 +52,7 @@
     "seo:chrome": "tsx scripts/seo/landing-chrome.ts",
     "seo:core": "tsx scripts/seo/generate-core-landings.ts",
     "bench:map": "node scripts/geo/map-bench.mjs",
+    "seo:organic": "tsx scripts/seo/generate-organic-pages.ts",
     "seo:solutions": "tsx scripts/seo/generate-solution-landings.ts",
     "seo:offers": "tsx scripts/seo/generate-offer-landings.ts",
     "seo:founder": "tsx scripts/seo/generate-founder-pages.ts",
