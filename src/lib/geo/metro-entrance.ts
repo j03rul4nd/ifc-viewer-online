@@ -215,6 +215,7 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
   const steps = new Map<number, RawEl & { pts: LatLonPoint[] }>()
   const liftOutlines = new Map<number, RawEl & { pts: LatLonPoint[] }>()
   const barriers: Array<{ id: number; pts: LatLonPoint[] }> = []
+  const seenBarriers = new Set<number>()
   const wanted = new Set<string>()
   const seenNodes = new Set<number>()
   for (const raw of elements) {
@@ -229,7 +230,7 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
     } else if (el.type === 'way' && el.geometry && PARAPET.has(t['barrier'] ?? '')) {
       const pts = el.geometry.filter((p): p is LatLonPoint => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lon))
       // A street's own railing or a garden wall is longer than any stairwell.
-      if (pts.length >= 2 && pts.length <= 24 && !barriers.some((b) => b.id === el.id)) barriers.push({ id: el.id, pts })
+      if (pts.length >= 2 && pts.length <= 24 && !seenBarriers.has(el.id)) { seenBarriers.add(el.id); barriers.push({ id: el.id, pts }) }
     } else if (el.type === 'way' && el.geometry && (t['highway'] === 'steps' || t['highway'] === 'elevator')) {
       const pts = el.geometry.filter((p): p is LatLonPoint => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lon))
       if (pts.length < 2) continue
@@ -246,6 +247,11 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
 
   // Who touches those points. One pass over the reply; only wanted points kept.
   const touching = new Map<string, Array<{ el: RawEl; index: number }>>()
+  // Writing a key costs more than all the rest here, and nearly every point of a
+  // city is refused: its latitude alone says so.
+  const lat7 = (p: LatLonPoint): number => Math.round(p.lat * 1e7)
+  const wantedLat = new Set<number>()
+  for (const k of wanted) for (const d of [-1, 0, 1]) wantedLat.add(Math.round(Number.parseFloat(k) * 1e7) + d)
   const seenWays = new Set<number>()
   for (const raw of elements) {
     const el = raw as RawEl
@@ -253,7 +259,7 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
     if (!el.tags['highway'] && !el.tags['area:highway']) continue
     seenWays.add(el.id)
     el.geometry.forEach((p, index) => {
-      if (!p) return
+      if (!p || !wantedLat.has(lat7(p))) return
       const k = key(p)
       if (!wanted.has(k)) return
       const list = touching.get(k)
@@ -618,6 +624,17 @@ function gather(at: V, features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonP
   return out
 }
 
+/** The part of the neighbourhood that something within `reach` of `at` can touch. */
+function closer(a: Around, at: V, reach: number): Around {
+  return {
+    traffic: a.traffic.filter((s) => distToSeg(at, s).d < reach + s.half + 0.3),
+    paths: [],
+    points: a.points.filter((p) => Math.hypot(p.x - at.x, p.y - at.y) < reach + 0.5),
+    buildings: a.buildings.filter((r) => inside(at, r)
+      || r.some((p, i) => distToSeg(at, { a: p, b: r[(i + 1) % r.length], half: 0 }).d < reach + 0.2)),
+  }
+}
+
 const angleOf = (s: Seg): number => Math.atan2(s.b.y - s.a.y, s.b.x - s.a.x)
 
 function nearest(at: V, segs: ReadonlyArray<Seg>, reach: number): { seg: Seg; d: number; at: V } | null {
@@ -789,16 +806,20 @@ export function* entrancePlanSteps(
       // stands where it was mapped, or not at all.
       const r: Footprint = { at: head, yaw, l: wantL + D.parapetM, w: wantW + 2 * D.parapetM }
       if (!taken.some((t) => rectsOverlap(r, t))) best = { r, d: 0, cost: 0 }
-    } else    for (const l of lengths) for (const w of widths) for (const y of yaws) {
-      const loss = (wantL - l) * 0.35 + (wantW - w) * 1.2
-      if (best && loss >= best.cost) continue
-      const c = Math.cos(y), s = Math.sin(y)
-      for (const m of MOVES) {
-        const cost = loss + m.d
-        if (best && cost >= best.cost) break
-        const at = { x: head.x + m.along * c - m.across * s, y: head.y + m.along * s + m.across * c }
-        const r: Footprint = { at, yaw: y, l: l + D.parapetM, w: w + 2 * D.parapetM }
-        if (free(r, around, taken)) { best = { r, d: m.d, cost }; break }
+    } else {
+      const tight = closer(around, head, MAX_SHIFT_M + Math.hypot(wantL + D.parapetM, wantW / 2 + D.parapetM))
+      for (const l of lengths) for (const w of widths) for (const y of yaws) {
+        const loss = (wantL - l) * 0.35 + (wantW - w) * 1.2
+        if (best && loss >= best.cost) continue
+        yield
+        const c = Math.cos(y), s = Math.sin(y)
+        for (const m of MOVES) {
+          const cost = loss + m.d
+          if (best && cost >= best.cost) break
+          const at = { x: head.x + m.along * c - m.across * s, y: head.y + m.along * s + m.across * c }
+          const r: Footprint = { at, yaw: y, l: l + D.parapetM, w: w + 2 * D.parapetM }
+          if (free(r, tight, taken)) { best = { r, d: m.d, cost }; break }
+        }
       }
     }
     if (!best) {
