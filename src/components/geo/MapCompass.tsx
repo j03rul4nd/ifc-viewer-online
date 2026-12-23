@@ -47,6 +47,7 @@ export default function MapCompass({ viewerApiRef }: { viewerApiRef: MutableRefO
 
   const drawn = useCallback((g: SVGGElement | null): void => { needle.current = g; point() }, [point])
 
+  // Its place above the viewer's bottom, its two buttons and a gap.
   useRailReserve('compass', view ? 162 : null)
 
   if (!view) return null
