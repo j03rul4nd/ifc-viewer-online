@@ -3,11 +3,11 @@
 
 import { useEffect, useState } from 'react'
 import { Banner, Danger, Dialog, Dot, Field, Primary, Quiet, SectionLabel, inputClass } from '../../ui'
-import { wsLocale } from '../../i18n'
 import { useTeamTx } from '../team/i18n'
 import { FixSuggestion } from '../team/TeamIssues'
 import { useJ } from '../projects/strings'
-import { ruleName, type Project } from '../../../../lib/workspace/projects/model'
+import { useRuleTitle } from '../round/plain-rule'
+import type { Project } from '../../../../lib/workspace/projects/model'
 import { addComment, isOpen, isOverdue, localDay, patchIssue, people, removeView, STATUSES, type Check, type Issue, type Patch, type Status } from '../../../../lib/workspace/issues/model'
 import { changeIssue, changeIssues, getPictures } from '../../../../lib/workspace/issues/store'
 import { AssigneeField, CheckLine, PersonField, PrioritySelect, dayText, momentText, priorityText, statusText, usePerson } from './shared'
@@ -17,7 +17,7 @@ const SHOWN = 30
 export default function IssueDialog({ issue: i, issues, projects, check, can3d, onView, onClose }: {
   issue: Issue; issues: readonly Issue[]; projects: readonly Project[]; check?: Check; can3d: boolean; onView: (viewpoint?: string) => void; onClose: () => void
 }) {
-  const tt = useTeamTx(), j = useJ()
+  const tt = useTeamTx(), j = useJ(), ruleTitle = useRuleTitle()
   const [me, setMe] = usePerson()
   const [asked] = useState(!me)
   const [title, setTitle] = useState(i.title), [description, setDescription] = useState(i.description), [assignee, setAssignee] = useState(i.assignee)
@@ -101,7 +101,7 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
           </details>
         )}
         {i.origin && <>
-          <p className="text-[12.5px] text-[var(--text-dim)]">{j('From {{label}}: {{rule}}', { label: i.origin.label, rule: ruleName(i.origin.rule, wsLocale()) })}</p>
+          <p className="text-[12.5px] text-[var(--text-dim)]">{j('From {{label}}: {{rule}}', { label: i.origin.label, rule: ruleTitle(i.origin.rule) })}</p>
           <FixSuggestion rule={i.origin.rule} tt={tt} />
         </>}
 
