@@ -274,3 +274,45 @@ describe.runIf(existsSync(REAL_DOOR))('real file: PTA-EXT-80.ifc', () => {
     expect(data.typeProperties.map((s) => s.name)).toContain('Pset_ManufacturerTypeInformation')
   }, 60_000)
 })
+
+describe('IFC 4.3 facilities (IfcBridge, IfcRailway, IfcFacilityPart…)', () => {
+  let model: SingleThreadedFragmentsModel
+  beforeAll(async () => {
+    model = await convert(path.join(process.cwd(), 'test', 'fixtures', 'ifc43', 'facilities.synthetic.ifc'))
+  }, 60_000)
+
+  const cases: Array<[number, string, string]> = [
+    [20, 'IFCBRIDGE', 'road river bridge'],
+    [21, 'IFCBRIDGEPART', 'bridge - pier'],
+    [30, 'IFCRAILWAY', 'main line'],
+    [31, 'IFCRAILWAYPART', 'main line - track'],
+    [40, 'IFCROAD', 'ring road'],
+    [41, 'IFCROADPART', 'ring road - carriageway'],
+    [50, 'IFCFACILITY', 'depot'],
+    [51, 'IFCFACILITYPART', 'depot - yard'],
+    [60, 'IFCMARINEFACILITY', 'quay'],
+  ]
+  it.each(cases)('#%i reads as %s named "%s"', (id, cls, name) => {
+    const data = elementData(model, id)
+    expect(data.ifcClass).toBe(cls)
+    expect(data.name).toBe(name)
+  })
+
+  it('the bridge keeps its GlobalId and property set', () => {
+    const data = elementData(model, 20)
+    expect(data.globalId).toBe('3vzNAxKB5AJA_Ehx4miINx')
+    expect(prop(data.propertySets, 'Pset_BridgeCommon', 'StructureIndicator')?.value).toBe('COMPOSITE')
+  })
+
+  it('the spatial structure reaches the facility and its parts', async () => {
+    const tree = JSON.stringify(await model.getSpatialStructure())
+    for (const id of [20, 21, 30, 31, 50, 51]) expect(tree, String(id)).toContain(`"localId":${id}`)
+  })
+
+  it('without the additions the bridge had no class and no name (the bug)', async () => {
+    const bare = await convert(path.join(process.cwd(), 'test', 'fixtures', 'ifc43', 'facilities.synthetic.ifc'), { extraClasses: false })
+    const [raw] = bare.getItemsData([20], ITEM_DATA_CONFIG)
+    const data = parseItemData((raw ?? {}) as Record<string, unknown>)
+    expect(data.name).toBeNull()
+  }, 60_000)
+})
