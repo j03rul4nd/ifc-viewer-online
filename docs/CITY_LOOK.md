@@ -25,12 +25,12 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
 
 ## The direction
 
-1. **Matte and quiet.** Walls sit in a narrow band of value with half the chroma
-   they had. Variety is small steps between neighbours, not different materials.
+1. **Matte and quiet.** Walls sit in a narrow band of value with a fifth less
+   chroma than they had: at half, brick came out pink. Variety is small steps between neighbours, not different materials.
 2. **A clear key and a readable shade side.** A shaded wall is darker and cooler,
    never black. The ground bounces: `sky.ground` in each preset is lit pavement.
-3. **Tones go up in steps.** Tarmac 0.11, paving 0.39, roof decks about 0.6,
-   walls about 0.7 (linear luminance), tarmac cool and paving warm. From above, roofs are the
+3. **Tones go up in steps.** Tarmac 0.07, paving 0.39, roof decks about 0.5,
+   walls about 0.65 (linear luminance), tarmac cool and paving warm. From above, roofs are the
    light part. Each tone was reasonable alone before, and in a picture pavement,
    roofs and open ground were within five levels of 255. `city-tones.test.ts`
    holds the steps.
@@ -44,13 +44,16 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
 6. **After dark the street has its own light.** `setStreetGlow` is one uniform for
    every street, near and far, detailed or simple. It is even along the street: no
    lamp is placed where none is mapped. It adds no pass and no draw call.
-7. **Detail fades before it aliases.** Every line in the facade shader knows its
+7. **The street layer is one-sided.** It is laid over the relief in order, without
+   depth, so its underside showed through every rise as black cracks
+   (`faceUpSteps`).
+8. **Detail fades before it aliases.** Every line in the facade shader knows its
    width in pixels and settles into the average tone of its bay. Randomness is
    read from integers (`kindSeed`): a hash of an interpolated float gives a
    different number per pixel, and that was the noise in the windows.
-8. **Nothing invented without saying so.** A monument has no windows because
+9. **Nothing invented without saying so.** A monument has no windows because
    nobody mapped any. A height taken from the footprint is marked as estimated.
-9. **The map under the scene is ground, not a second map.** `getSceneMapStyle`
+10. **The map under the scene is ground, not a second map.** `getSceneMapStyle`
    has the land, water, names and widths of the chosen style with neutral roads,
    and nothing that runs underground. Its land is a step darker than on the flat
    map: there it is paper, here it is what the buildings stand on. The flat

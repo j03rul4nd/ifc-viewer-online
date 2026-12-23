@@ -121,14 +121,14 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
   },
   day: {
     id: 'day', sunAzimuth: 215, sunAltitude: 48,
-    keyColor: '#fff0da', keyIntensity: 4.5,
+    keyColor: '#fff0da', keyIntensity: 4.3,
     // Strong warm sun, thinner and bluer fill: the difference between them is
     // what tells a roof from the street below it. A pale lit ground keeps the
     // shaded walls and the bridge soffits off black.
     sky: { zenith: '#4a86d8', horizon: '#c2d8f0', ground: '#8a847a', sunHigh: '#fff6e0', sunLow: '#ffa060', intensity: 1 },
     // The tints take back what the exposure adds: maps, photographs, water and
     // simple detail are unlit, and came out bleached.
-    fog: '#c3d3e4', exposure: 1.32, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#e5e5e5', floodlight: 0, streetTint: '#e5e5e5', mapTint: '#e5e5e5', ambient: 0.75,
+    fog: '#b9cde3', exposure: 1.22, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#ececec', floodlight: 0, streetTint: '#ececec', mapTint: '#ececec', ambient: 0.55,
   },
   dusk: {
     // Golden hour, not sunset: the sun still high enough to rake the slopes

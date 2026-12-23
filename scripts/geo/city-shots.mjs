@@ -120,14 +120,16 @@ try {
         await ready(page); box = site.box
         console.log(site.box, await stable(page), await page.evaluate(() => globalThis.__geoStore.getState().contextDetail))
       }
-      const s = await page.evaluate(({ lat, lon }) => {
-        const geo = globalThis.__geoSystem, p = geo.sceneOfLatLon(lat, lon)
-        return { x: p.x, z: p.z, g: (geo.walkHeightAt ?? geo.groundHeightAt)(p.x, p.z) ?? p.y }
-      }, site)
       for (const v of views) {
+        // `street`: a place and heading of its own, on a carriageway with nothing in front.
+        const at = { ...site, ...(v === 'street' ? site.street : {}) }
+        const s = await page.evaluate(({ lat, lon }) => {
+          const geo = globalThis.__geoSystem, p = geo.sceneOfLatLon(lat, lon)
+          return { x: p.x, z: p.z, g: (geo.walkHeightAt ?? geo.groundHeightAt)(p.x, p.z) ?? p.y }
+        }, at)
         const c = { bird: { d: 330, up: 0.95 }, mid: { d: 95, up: 0.5 }, street: { d: 26, up: 0 } }[v]
         // `heading`: compass degrees the camera looks towards. Scene +x east, −z north.
-        const h = ((site.heading ?? 30) * Math.PI) / 180
+        const h = ((at.heading ?? 30) * Math.PI) / 180
         const dist = site.dist?.[v] ?? c.d
         const px = s.x - Math.sin(h) * dist, pz = s.z + Math.cos(h) * dist
         await page.evaluate(({ px, pz, s, up, dist, street }) => {

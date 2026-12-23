@@ -6,10 +6,12 @@ const lum = (c: readonly number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c
 const BRICK: Rgb = [0.60, 0.38, 0.30], SLATE: Rgb = [0.26, 0.27, 0.29], WHITE: Rgb = [0.88, 0.88, 0.86]
 
 describe('city palette', () => {
-  it('keeps the hue and halves the shout', () => {
+  it('keeps the hue and turns the shout down', () => {
     const b = settleWall(BRICK)
     expect(b[0]).toBeGreaterThan(b[1]); expect(b[1]).toBeGreaterThan(b[2])
-    expect(spread(b)).toBeLessThan(spread(BRICK) * 0.85)
+    // Colour against its own brightness: brick is still brick.
+    expect(spread(b) / lum(b)).toBeLessThan((spread(BRICK) / lum(BRICK)) * 0.9)
+    expect(spread(b) / lum(b)).toBeGreaterThan((spread(BRICK) / lum(BRICK)) * 0.7)
   })
   it('brings dark and pale walls closer together, in order', () => {
     const [s, w] = [lum(settleWall(SLATE)), lum(settleWall(WHITE))]

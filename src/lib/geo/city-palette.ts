@@ -8,7 +8,8 @@
 // quiet mass behind it, varied enough not to look cast from one mould.
 //
 // So every generated tone passes through here last: its hue survives, its
-// chroma and its distance from the common value are roughly halved. A tone
+// chroma drops by a fifth and its distance from the common value by about half.
+// (At half the chroma, brick came out pink and Barcelona came out nowhere.) A tone
 // somebody SURVEYED (`building:colour`) only has its chroma capped, because it
 // is a fact about that building.
 //
@@ -37,15 +38,15 @@ function settle(c: Readonly<Rgb>, centre: number, spread: number, chroma: number
 
 /** A generated wall tone, brought into the family. */
 export function settleWall(c: Readonly<Rgb>): Rgb {
-  return settle(c, 0.70, 0.55, 0.6)
+  return settle(c, 0.64, 0.58, 0.8)
 }
 
 /**
- * A generated roof. From above roofs ARE the city, so they are its light part,
- * over grey paving and dark tarmac. Tiles stay tiles: more of the hue is kept.
+ * A generated roof. From above roofs ARE the city, so they are a step lighter
+ * than the paving, and far lighter than tarmac. Tiles stay tiles.
  */
 export function settleRoof(c: Readonly<Rgb>): Rgb {
-  return settle(c, 0.92, 0.5, 0.5)
+  return settle(c, 0.74, 0.65, 0.8)
 }
 
 /** Most chroma (max − min) a surveyed colour keeps. */

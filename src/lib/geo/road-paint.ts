@@ -74,6 +74,10 @@ const PIECE_M = 4
 const LETTER_M = 2.6
 const LETTER_W_M = 0.85
 const STROKE_M = 0.18
+const LETTER_GAP_M = 0.28
+const WORD_M = 3 * LETTER_W_M + 2 * LETTER_GAP_M
+/** What the word takes of its lane: the rest is room beside the lines. */
+const WORD_SHARE = 0.62
 const BUS_REPEAT_M = 70
 
 /** Is this point of the road free to be painted by it? */
@@ -215,14 +219,18 @@ export function paintRoad(road: PaintRoad, owns: Owns): PaintQuad[] {
     if (span < 30) continue
     const back = road.reverse || (!road.oneway && (road.drivesLeft ? lane >= lanes / 2 : lane < lanes / 2))
     const n = Math.max(1, Math.round(span / BUS_REPEAT_M))
-    for (let i = 0; i < n; i++) busWord(r, from + (span * (i + 0.5)) / n, back, Math.min(1, (width / lanes) * 0.3))
+    for (let i = 0; i < n; i++) busWord(r, from + (span * (i + 0.5)) / n, back, Math.min(1, (width / lanes) * WORD_SHARE / WORD_M))
   }
 
   function busWord(r: Rail, s: number, back: boolean, k: number): void {
     const { p, i } = pointAt(r, s)
-    if (!owns(p.x, p.y)) return
     const d = r.line[i].clone().sub(r.line[i - 1]).normalize()
     if (back) d.negate()
+    // The whole word or none of it: half a letter under a kerb reads as damage.
+    for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) {
+      const a = (u * LETTER_M * k) / 2, b = (v * WORD_M * k) / 2
+      if (!owns(p.x + d.x * a + d.y * b, p.y + d.y * a - d.x * b)) return
+    }
     // Read by the driver: up is away along the road, right is the driver's right.
     const put = (x0: number, y0: number, x1: number, y1: number, ox: number): void => {
       const q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => {
@@ -232,7 +240,7 @@ export function paintRoad(road: PaintRoad, owns: Owns): PaintQuad[] {
       out.push({ tone: 'white', quad: q })
     }
     const w = STROKE_M / LETTER_W_M, h = (STROKE_M * 1.7) / LETTER_M
-    const gap = 0.28, step = LETTER_W_M + gap, x0 = -(3 * LETTER_W_M + 2 * gap) / 2
+    const step = LETTER_W_M + LETTER_GAP_M, x0 = -WORD_M / 2
     // B
     for (const b of [[0, 0, w, 1], [w, 0, 1 - w * 0.6, h], [w, 0.5 - h / 2, 1 - w * 0.6, 0.5 + h / 2], [w, 1 - h, 1 - w * 0.6, 1], [1 - w, h * 0.6, 1, 0.5 - h * 0.4], [1 - w, 0.5 + h * 0.4, 1, 1 - h * 0.6]]) put(b[0], b[1], b[2], b[3], x0)
     // U

@@ -58,4 +58,4 @@ export function sidewalkSides(tags: Record<string, string> | undefined): Sidewal
 export const SIDEWALK_TONE: [number, number, number] = [0.40, 0.39, 0.365]
 
 /** Tarmac, near and far alike: the district and the cells beyond it have to meet unseen. */
-export const ASPHALT_TONE: [number, number, number] = [0.108, 0.112, 0.122]
+export const ASPHALT_TONE: [number, number, number] = [0.070, 0.074, 0.084]

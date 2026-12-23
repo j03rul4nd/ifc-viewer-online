@@ -702,7 +702,7 @@ const ASPHALT_NIGHT: Partial<Palette> = {
 const LAND_DAY: Partial<Palette> = {
   background: '#c3c2be', residential: '#bdbab3', commercial: '#c2bab5', industrial: '#bab8bd', institutional: '#c0bbaf',
   aeroway: '#b9b9be', building: '#b9b5ad', buildingOutline: '#a59f95',
-  wood: '#98b687', grass: '#aec59a', park: '#a4c190', cemetery: '#acbd9f', pitch: '#98bd88', sand: '#d2c5a4',
+  wood: '#80a56c', grass: '#99ba80', park: '#8fb476', cemetery: '#9fb48e', pitch: '#86b272', sand: '#d2c5a4',
 }
 /** The pale style stays the paler and greyer of the two. */
 const LAND_LIGHT: Partial<Palette> = {

@@ -3646,6 +3646,12 @@ export function* linearLayerSteps(
   geometry.computeBoundingSphere()
   yield
 
+  // One side only: where the ground falls away behind a rise, the asphalt beyond
+  // it is seen from below, and being laid over the relief it showed through the
+  // rise as black cracks. Rails have sides of their own and stay as they were.
+  const groundSide = kind === 'road' ? THREE.FrontSide : THREE.DoubleSide
+  if (kind === 'road') yield* faceUpSteps(geometry, mergeRanges([...solidRanges, ...raisedRanges, ...openRanges]))
+
   // What lies in an open cut is drawn with the inside of the cut, before the
   // ground closes round it: the same vertices, an index of their own.
   const hiddenFromGround = mergeRanges([...openRanges, ...openPaintRanges])
@@ -3693,6 +3699,7 @@ export function* linearLayerSteps(
     // default three draws a transparent two-sided mesh as all its back faces and
     // then all its front ones, which put half the paint under the asphalt.
     groundMaterial.forceSinglePass = true
+    groundMaterial.side = groundSide
     // Ground overlays need ordering; a bridge needs depth occlusion. Drawing
     // its underside through its fascia produced alternating dark panels.
     const solid = (): THREE.MeshStandardMaterial => {
@@ -3737,7 +3744,7 @@ export function* linearLayerSteps(
     // renderOrder again: relief 1, greenery 2, water 3, roads 4. The detailed
     // path's createSurfaceMaterial has always been transparent for this reason.
     transparent: true,
-    side: THREE.DoubleSide,
+    side: groundSide,
     // Once, in the order it was laid: see the detailed path above.
     forceSinglePass: true,
   }))
@@ -3914,6 +3921,29 @@ function* vertexNormalSteps(geometry: THREE.BufferGeometry): Steps<void> {
   const normal = new THREE.BufferAttribute(normals, 3)
   normal.needsUpdate = true
   geometry.setAttribute('normal', normal)
+}
+
+/**
+ * Turn every floor that was wound facing down, outside the runs given (what has
+ * an underside of its own). Uprights, the kerb's face among them, keep their side.
+ */
+function* faceUpSteps(geometry: THREE.BufferGeometry, except: ReadonlyArray<readonly [number, number]>): Steps<void> {
+  const normal = geometry.getAttribute('normal').array as Float32Array
+  const swapped = [geometry.getAttribute('position').array, geometry.getAttribute('color').array] as Float32Array[]
+  const end = normal.length / 3
+  let skip = 0
+  for (let v = 0; v < end; v += 3) {
+    if (v % 90_000 === 0) yield
+    while (skip < except.length && except[skip][1] <= v) skip++
+    if (skip < except.length && v >= except[skip][0]) continue
+    if (normal[v * 3 + 2] > -0.05) continue
+    for (const a of swapped) for (let k = 0; k < 3; k++) {
+      const b = (v + 1) * 3 + k, c = b + 3, t = a[b]
+      a[b] = a[c]
+      a[c] = t
+    }
+    for (let k = v * 3; k < v * 3 + 9; k++) normal[k] = -normal[k]
+  }
 }
 
 /**

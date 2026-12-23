@@ -105,3 +105,25 @@ describe('the runner', () => {
     expect(() => runToEnd(waits())).toThrow(/runSliced/)
   })
 })
+
+describe('what lies on the ground', () => {
+  it('faces up and is drawn from above only', () => {
+    for (const quality of ['simple', 'detailed'] as const) {
+      const made = buildLinearLayer(features, 'road', { ...opts, quality })!
+      let road: THREE.Mesh | null = null
+      made.object.traverse((o) => { if (o.name === 'osm-road' && (o as THREE.Mesh).isMesh) road = o as THREE.Mesh })
+      const { geometry, material } = road! as THREE.Mesh
+      const ground = Array.isArray(material) ? material[0] : material
+      expect(ground.side).toBe(THREE.FrontSide)
+      const p = geometry.getAttribute('position'), index = geometry.getIndex()
+      const { start, count } = geometry.groups.find((g) => g.materialIndex === 0) ?? { start: 0, count: index?.count ?? p.count }
+      const at = (i: number): THREE.Vector3 => new THREE.Vector3().fromBufferAttribute(p, index ? index.getX(i) : i)
+      let down = 0
+      for (let i = start; i < start + count; i += 3) {
+        const n = at(i + 1).sub(at(i)).cross(at(i + 2).sub(at(i)))
+        if (n.z < -0.05 * n.length()) down++
+      }
+      expect(down).toBe(0)
+    }
+  })
+})

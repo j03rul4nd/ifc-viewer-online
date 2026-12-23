@@ -100,8 +100,8 @@ export const HAZE_FAR_CAP_M = 55_000
 /** The haze begins just short of the thing being looked at… */
 const HAZE_NEAR_PER_VIEW = 0.9
 /** …and takes this many view-distances, plus a floor, to close completely. */
-const HAZE_SPAN_PER_VIEW = 16
-const HAZE_SPAN_FLOOR_M = 4_500
+const HAZE_SPAN_PER_VIEW = 20
+const HAZE_SPAN_FLOOR_M = 6_000
 
 /**
  * The fog range for a camera `viewDistanceM` from what it is looking at.
