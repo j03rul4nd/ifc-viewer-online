@@ -332,6 +332,7 @@ import type { GeoPlacement } from './lib/geo/geo-types'
 import { useTwinDeviceStore, setTwinPersistence } from './stores/twinDeviceStore'
 import { bootedScene, sceneBootFailure } from './lib/scene-doc/scene-boot'
 import { TwinLabels } from './components/TwinLabels'
+import type { AcrossModels } from './lib/embed-viewpoint'
 import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset, BcfViewpoint } from './types'
 import * as Icons from './components/Icons'
 import { useSeo } from './seo'
@@ -3452,8 +3453,8 @@ export default function App() {
   // ── Load model from raw IFC bytes handed in by a host app (SDK path) ───────
   // The bytes stay the registry's copy once committed (no File wrap, no extra
   // read); failures and cancels reach the host as model-error via the hooks.
-  const loadModelFromBytes = useCallback(async (name: string, bytes: Uint8Array, requestId?: string): Promise<void> => {
-    await loadBytes(name, bytes, { requestId })
+  const loadModelFromBytes = useCallback(async (name: string, bytes: Uint8Array, requestId?: string, frame?: false): Promise<void> => {
+    await loadBytes(name, bytes, { requestId, frame })
   }, [loadBytes])
 
   // ── Open a server-converted .frag (`/?frag=<shareId>`, T-399) ─────────────
@@ -3604,7 +3605,8 @@ export default function App() {
             bytes = new Uint8Array(v.buffer, v.byteOffset, v.byteLength)
           }
           const name = typeof msg.name === 'string' ? msg.name : 'model.ifc'
-          if (bytes && bytes.byteLength > 0) void loadModelFromBytes(name, bytes, requestId)
+          // `frame: false`: it lands without moving the camera (a second version beside the one on screen).
+          if (bytes && bytes.byteLength > 0) void loadModelFromBytes(name, bytes, requestId, msg.frame === false ? false : undefined)
           else if (requestId) emitEmbedEvent('model-error', { message: 'Empty or invalid bytes', requestId })
           break
         }
@@ -4380,6 +4382,9 @@ export default function App() {
         case 'ifcviewer:set-viewpoint':
           void respond(async () => {
             const v = viewerRef.current, api = viewerApiRef.current, vp = msg.viewpoint as BcfViewpoint | undefined
+            // `across` instead of a viewpoint: the same elements in two versions of a model (the version round).
+            const across = msg.across as AcrossModels | undefined
+            if (v && api && across && Array.isArray(across.models)) return (await import('./lib/embed-viewpoint')).showAcross(v, api, across)
             if (!v || !api || !vp || typeof vp !== 'object') throw new Error('No viewpoint')
             return (await import('./lib/embed-viewpoint')).showViewpoint(v, api, vp)
           })
