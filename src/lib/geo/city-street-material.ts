@@ -27,9 +27,11 @@ function litMaterial(solid: boolean, opacity: number): THREE.Material {
     // The normals say which way is up. Turned by the facing side, a sliver that
     // a slope tips over goes black.
     shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>',
-      THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
+      THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')
+      // A deck's underside is dark, and has no business showing from above.
+      + (solid ? '\nif ( ! gl_FrontFacing && dot( normal, cross( vTanX, vTanY ) ) < - 0.5 ) discard;\n' : ''))
   }
-  m.customProgramCacheKey = () => 'surface-asphalt-city'
+  m.customProgramCacheKey = () => `surface-asphalt-city${solid ? '-solid' : ''}`
   return finish(m, solid, opacity)
 }
 

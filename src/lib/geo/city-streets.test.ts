@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import eixample from './__fixtures__/city/tiles-eixample.json'
 import trinitat from './__fixtures__/city/tiles-trinitat.json'
 import tokyo from './__fixtures__/city/tiles-tokyo.json'
-import { cutLine, decodeStreets, flatStreets, junctionNodes, lengthM, ownPieces, type Box, type OwnedWay, type Poly, type StreetLine, type TileStreets, type VTLayer } from './city-streets'
+import { builtUp, cutLine, decodeStreets, flatStreets, junctionNodes, lengthM, ownPieces, type Box, type OwnedWay, type Poly, type StreetLine, type TileStreets, type VTLayer } from './city-streets'
 import { deckGroups, deckSampler, solveHeights, splitRaised, RAISED_M } from './city-decks'
 import { buildStreetMesh, followSurface, triangulatePoly, type StreetMeshData } from './city-streets-mesh'
 import { streetFrame } from './city-streets-frame'
@@ -24,7 +24,7 @@ const SITES = {
   tokyo: { f: tokyo as Fixture, tile: { z: 14, x: 14550, y: 6452 }, lat: 35.66, urban: false },
 }
 type Site = keyof typeof SITES
-const decode = (s: Site): TileStreets => decodeStreets(layerOf(SITES[s].f), s, SITES[s].urban)
+const decode = (s: Site): TileStreets => decodeStreets(layerOf(SITES[s].f), s, () => SITES[s].urban)
 /** Around the window's own centre, for every box of it: one frame to compare in. */
 const frameOf = (s: Site) => {
   const [x0, y0, x1, y1] = SITES[s].f.window
@@ -233,6 +233,16 @@ describe('city-decks', () => {
     for (let i = m.flat; i < m.index.length; i++) top = Math.max(top, m.position[m.index[i] * 3 + 2])
     expect(top).toBeGreaterThan(5)
     expect(top).toBeLessThan(30)
+  })
+})
+
+describe('builtUp', () => {
+  it('a street is in town when buildings stand along half of it', () => {
+    const house = (x: number): { outer: Pt[] } => ({ outer: [{ x, y: 30 }, { x: x + 10, y: 30 }, { x: x + 10, y: 40 }, { x, y: 40 }] })
+    const town = builtUp([0, 50, 100, 150].map(house), 25)
+    expect(town([{ x: 0, y: 0 }, { x: 200, y: 0 }])).toBe(true)
+    expect(town([{ x: 0, y: 0 }, { x: 900, y: 0 }])).toBe(false)
+    expect(town([{ x: 0, y: -200 }, { x: 200, y: -200 }])).toBe(false)
   })
 })
 

@@ -19,8 +19,8 @@ type Tone = readonly [number, number, number]
 
 /** Height of a carriageway over the ground, metres: LINEAR_LIFT_M.road in osm-scene. */
 const LIFT_M = 0.25
-/** The ground may leave a street's plane by this much before it is split. */
-const GROUND_TOL_M = 0.25
+/** The ground may leave a street's plane by this much before it is split: the lift and a little of the depth nudge. */
+const GROUND_TOL_M = 0.35
 /** ...and at the far level, a kilometre and more away. */
 const FAR_TOL_M = 1.2
 const MAX_EDGE_M = 120

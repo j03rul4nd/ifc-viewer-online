@@ -28,7 +28,7 @@ import { groundSamplesZ, type GroundSamples } from '../lib/geo/ground-samples'
 import { HULL, writeHull } from '../lib/geo/building-hulls'
 import { decodeStreets, buildStreetMesh, type StreetMeshData } from '../lib/geo/city-streets-mesh'
 import { streetFrame, type StreetFrame } from '../lib/geo/city-streets-frame'
-import type { StreetDetail, TileStreets, VTLayer } from '../lib/geo/city-streets'
+import { builtUp, type StreetDetail, type TileStreets, type VTLayer } from '../lib/geo/city-streets'
 import { isBarcelona } from '../lib/geo/barcelona-barris'
 import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
@@ -174,14 +174,17 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
         for (const poly of groupRings(f.loadGeometry() as unknown as Pt[][])) green.push(poly)
       }
     }
+    const buildings: TileBuilding[] = []
     let decoded: TileStreets | null = null
     const streets = (): TileStreets => {
-      const c = tilePointToLatLon(2048, 2048, 4096, z, x, y)
-      return decoded ??= decodeStreets(vt.layers.transportation as unknown as VTLayer | undefined, `${x}/${y}`, isBarcelona(c.lat, c.lon))
+      const roads = vt.layers.transportation as unknown as VTLayer | undefined
+      const extent = roads?.extent ?? 4096
+      const c = tilePointToLatLon(extent / 2, extent / 2, extent, z, x, y)
+      const metres = (40_075_017 * Math.cos((c.lat * Math.PI) / 180)) / 2 ** z / extent
+      return decoded ??= decodeStreets(roads, `${x}/${y}`, isBarcelona(c.lat, c.lon) ? () => true : builtUp(buildings, 25 / metres))
     }
-    if (!layer) return { extent: 4096, buildings: [], green, streets, prior: null }
+    if (!layer) return { extent: 4096, buildings, green, streets, prior: null }
     const extent = layer.extent
-    const buildings: TileBuilding[] = []
     for (let i = 0; i < layer.length; i++) {
       const f = layer.feature(i)
       if (f.type !== 3) continue

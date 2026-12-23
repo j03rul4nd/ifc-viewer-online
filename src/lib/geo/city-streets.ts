@@ -98,8 +98,36 @@ function streetTags(f: VTFeature): Record<string, string> | null {
   return tags
 }
 
-/** `urban`: the city is known to pave its streets (sidewalks.ts). */
-export function decodeStreets(layer: VTLayer | undefined, tileId: string, urban: boolean): TileStreets {
+/**
+ * A pavement in town goes on to the façade. The cells do not measure where that
+ * is: the band is this much wider, and what runs under a building is hidden.
+ */
+const TO_FACADE_M = 3
+
+/**
+ * Is a street in town? Buildings stand along at least half of it, as the
+ * district asks of its own (osm-scene). Everything in tile units.
+ */
+export function builtUp(buildings: ReadonlyArray<{ outer: readonly Pt[] }>, cell: number): (pts: readonly Pt[]) => boolean {
+  const taken = new Set<number>()
+  const key = (x: number, y: number): number => (Math.floor(x / cell) + 1024) * 65536 + Math.floor(y / cell) + 1024
+  for (const b of buildings) for (const p of b.outer) taken.add(key(p.x, p.y))
+  return (pts) => {
+    let hits = 0, asked = 0
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / cell))
+      for (let k = 0; k < n; k++) {
+        const x = a.x + ((b.x - a.x) * (k + 0.5)) / n, y = a.y + ((b.y - a.y) * (k + 0.5)) / n
+        asked++
+        hits += +[-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => taken.has(key(x + dx * cell, y + dy * cell))))
+      }
+    }
+    return hits * 2 >= asked
+  }
+}
+
+/** `inTown`: does a street have a pavement nobody has to state? (sidewalks.ts) */
+export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown: (pts: readonly Pt[]) => boolean): TileStreets {
   const out: TileStreets = { extent: layer?.extent ?? 4096, lines: [], areas: [] }
   if (!layer) return out
   for (let i = 0; i < layer.length; i++) {
@@ -120,6 +148,8 @@ export function decodeStreets(layer: VTLayer | undefined, tileId: string, urban:
     const cls: RoadClass = kind === 'rail' ? 'vehicular' : style.roadClass ?? 'vehicular'
     const base = (tags.highway ?? '').replace(/_link$/, '')
     const rank = kind === 'rail' ? RAIL_RANK : cls === 'vehicular' ? RANK[base] ?? 12 : cls === 'track' ? 2 : 1
+    // Tiles never state a pavement: it is the usual one of the class.
+    const paveM = kind === 'road' && cls === 'vehicular' && vertical.structure === 'ground' ? sidewalkWidthM(tags, true) ?? 0 : 0
     f.loadGeometry().forEach((part, k) => {
       const pts = part.filter((p, j) => j === 0 || p.x !== part[j - 1].x || p.y !== part[j - 1].y).map((p) => ({ x: p.x, y: p.y }))
       if (pts.length < 2) return
@@ -128,7 +158,7 @@ export function decodeStreets(layer: VTLayer | undefined, tileId: string, urban:
       out.lines.push({
         id: `${tileId}/${i}/${k}`, pts, kind, cls, rank, major: rank >= RANK.secondary && rank < RAIL_RANK,
         halfM: (kind === 'rail' ? railWidth(tags) : roadWidth(tags)) / 2,
-        paveM: kind === 'road' && cls === 'vehicular' && vertical.structure === 'ground' ? sidewalkWidthM(tags, urban) ?? 0 : 0,
+        paveM: paveM > 0 && inTown(pts) ? paveM + TO_FACADE_M : 0,
         tone, rough: kind === 'rail' ? 0.85 : ROAD_CLASS_ROUGHNESS[cls],
         oneway: style.oneway === true, vertical, functional: functionalType(kind, cls),
         x0, y0, x1, y1,
