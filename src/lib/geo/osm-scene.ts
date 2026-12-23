@@ -85,6 +85,8 @@ import { placePiers, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
 import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
+import { conformToGround, drawnGroundM } from './ground-conform'
+import type { PatchSamples } from './ground-samples'
 import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type LL } from './hydro-network'
 import { levelAlongFn } from './level-along'
 import {
@@ -113,6 +115,11 @@ export interface LayerMeshOptions {
   anchorLon?: number
   /** Ground height in metres at a normalized position; null on the flat map. */
   sampleGroundM?: ((nx: number, ny: number) => number) | null
+  /**
+   * The grid the ground is drawn with. With it, what lies on the ground is cut
+   * along its triangles (ground-conform); without it, split until short enough.
+   */
+  groundGrid?: PatchSamples | null
   /** Elevation the map plane represents, metres. */
   anchorElevationM?: number
   /**
@@ -219,6 +226,18 @@ const DETAIL_EDGE_M: Record<SurfaceLayerKind, number> =
   { water: 8, green: 9, sand: 9, rock: 9 }
 
 /**
+ * The same, for a piece already cut along the ground (ground-conform): just over
+ * the diagonal of the patch's cell, so only the wide cells beyond it are split.
+ */
+const CONFORMED_EDGE_M = 16
+
+/**
+ * Most points one polygon may take to be cut along the ground, about 6 km² of
+ * the patch's grid. A forest larger than that keeps the uniform split.
+ */
+const CONFORM_MAX_POINTS = 120_000
+
+/**
  * Edge target for a paved AREA — a square, an esplanade, a pedestrianised street.
  *
  * Under the terrain mesh's own grain (GRID_SEGMENTS: ~9.5 m), for paving and
@@ -239,6 +258,9 @@ const PAVED_AREA_EDGE_M = 8
  * in the scene already does.
  */
 const PAVED_AREA_SPARE_POINTS = 600
+
+/** Most points it may take to be cut along the ground instead: about 20 ha. */
+const PAVED_AREA_LAID_POINTS = 8000
 
 /**
  * How far a road may leave the ground between two cuts, metres, before a cut
@@ -413,6 +435,8 @@ function* buildSimpleSurface(
   const montane = frame.hasTerrain && isMontane(opts.anchorLat, opts.anchorElevationM)
   const sink = underWater(features, layer, frame)
   const natureLinesHere = montane ? natureLines(opts.anchorLat) : null
+  const grid = layer !== 'water' && frame.hasTerrain ? opts.groundGrid ?? null : null
+  const groundZ = grid ? (x: number, y: number) => frame.zAtElevationM(drawnGroundM(grid, x, y)) : frame.groundZ
 
   // Typed, growing sinks — see growable-array. Plain arrays here were most of
   // the greenery layer's cost on a district, and all of it garbage collection.
@@ -466,17 +490,20 @@ function* buildSimpleSurface(
     // A river or a reservoir is one feature of thousands of faces, each split
     // many times over the relief: a pause point every few faces keeps it from
     // being one long task (T-361b). Only WHEN changes, not what.
+    const laid = grid && conformToGround([outerM, ...holesM].flat(), faces, grid, origin, mToN, CONFORM_MAX_POINTS)
+    const laidAt = laid ? laid.points.map((p) => new THREE.Vector2(origin.x + p.x * mToN, origin.y + p.y * mToN)) : vertices
+    if (laid) yield
     let sinceYield = 0
-    for (const [a, b, c] of faces) {
+    for (const [a, b, c] of laid ? laid.faces : faces) {
       if (++sinceYield >= SURFACE_FACES_PER_STEP) { sinceYield = 0; yield }
-      const face: [THREE.Vector2, THREE.Vector2, THREE.Vector2] = [vertices[a], vertices[b], vertices[c]]
+      const face: [THREE.Vector2, THREE.Vector2, THREE.Vector2] = [laidAt[a], laidAt[b], laidAt[c]]
       // Still water is one plane: nothing under it to follow, so nothing to split.
       const level = layer === 'water' && !course
-      for (const tri of level ? [face] : subdivideOnGround(face, frame)) {
+      for (const tri of level || laid ? [face] : subdivideOnGround(face, frame)) {
         for (const p of tri) {
           const z = layer === 'water'
             ? (course ? frame.zAtElevationM(course(p.x, p.y) + lift) : flatZ)
-            : sink(p.x, p.y, frame.groundZ(p.x, p.y) + (montaneCover ? Math.max(lift, 1.2) : lift) * mToN)
+            : sink(p.x, p.y, groundZ(p.x, p.y) + (montaneCover ? Math.max(lift, 1.2) : lift) * mToN)
           positions.push(p.x, p.y, z)
           if (montaneCover) {
             const c = montaneGreenAt(frame, p.x, p.y, montaneCover, natureLinesHere!)
@@ -886,6 +913,8 @@ function* buildDetailedSurface(
   const lift = LIFT_M[layer]
   const isWater = layer === 'water'
   const sink = underWater(features, layer, frame)
+  const grid = !isWater && frame.hasTerrain ? opts.groundGrid ?? null : null
+  const groundZ = grid ? (x: number, y: number) => frame.zAtElevationM(drawnGroundM(grid, x, y)) : frame.groundZ
 
   const wanted = features.filter((f) => f.kind === layer && f.ring && f.ring.length >= 3)
   if (wanted.length === 0) return null
@@ -961,13 +990,17 @@ function* buildDetailedSurface(
     const share = totalClaim > 0
       ? (spare * areaM2 * weightOf({ ringM })) / totalClaim
       : spare / pieces.items.length
-    const mesh = subdivideMesh(ringM, faces, {
-      maxEdgeM: DETAIL_EDGE_M[layer],
+    // Cut along the ground's own triangles first, whatever the share: a lawn
+    // starved of points had the ground standing out of it in pale shards. The
+    // share then only buys shading, inside pieces that already lie true.
+    const laid = grid && conformToGround(ringM, faces, grid, { x: originX, y: originY }, mToN, CONFORM_MAX_POINTS)
+    const mesh = subdivideMesh(laid ? laid.points : ringM, laid ? laid.faces : faces, {
+      maxEdgeM: laid ? CONFORMED_EDGE_M : DETAIL_EDGE_M[layer],
       maxPoints: ringM.length + share,
     })
     // "Degraded" means it ASKED for refinement and did not get it. A small
     // polygon already inside the edge target is finished, not starved.
-    if (mesh.points.length === ringM.length && longestEdge(ringM, faces) > DETAIL_EDGE_M[layer]) {
+    if (!laid && mesh.points.length === ringM.length && longestEdge(ringM, faces) > DETAIL_EDGE_M[layer]) {
       degraded++
     }
 
@@ -1003,7 +1036,7 @@ function* buildDetailedSurface(
       const ny = originY + p.y * mToN
       const z = isWater
         ? (course ? frame.zAtElevationM(course(nx, ny) + lift) : flatZ)
-        : sink(nx, ny, frame.groundZ(nx, ny) + lift * mToN)
+        : sink(nx, ny, groundZ(nx, ny) + lift * mToN)
       positions.push(nx, ny, z)
 
       // Normals from the SLOPE OF THE GROUND, not from the triangles. Face
@@ -2301,6 +2334,8 @@ function* linearLayerSteps(
    * close to half the paved ground, all of it wearing motorway grain.
    */
   const surfaceBands: RoughnessBand[] = []
+  /** Vertices of floors cut along the ground, lit as the level places they are. */
+  const levelFloors: Array<[number, number]> = []
   /**
    * Rings the triangulator refused.
    *
@@ -2392,7 +2427,10 @@ function* linearLayerSteps(
         if (!faces) { dropped++; continue }
         // Refined against the ground, within a budget. On the flat map
         // `hasTerrain` is false and this is the base triangulation, unchanged.
-        const refined = frame.hasTerrain
+        // Along the ground's own triangles where they are known (ground-conform).
+        const laid = frame.hasTerrain && opts.groundGrid
+          ? conformToGround(dense, faces, opts.groundGrid, { x: 0, y: 0 }, 1, dense.length + PAVED_AREA_LAID_POINTS) : null
+        const refined = laid ?? (frame.hasTerrain
           ? subdivideMesh(
               dense.map((v) => ({ x: v.x, y: v.y })),
               faces.map((t) => [t[0], t[1], t[2]] as [number, number, number]),
@@ -2401,7 +2439,7 @@ function* linearLayerSteps(
                 maxPoints: dense.length + PAVED_AREA_SPARE_POINTS,
               },
             )
-          : { points: dense.map((v) => ({ x: v.x, y: v.y })), faces }
+          : { points: dense.map((v) => ({ x: v.x, y: v.y })), faces })
         // `baseLift`, not `lift`: the class loop below raises `lift` per road
         // class, and an area must not inherit whichever class happened to run
         // last. Naming the constant here removes an ordering dependency that
@@ -2412,7 +2450,9 @@ function* linearLayerSteps(
           if(buriedHere([i0,i1,i2].map(i=>new THREE.Vector2(refined.points[i].x,refined.points[i].y)))) continue
           for (const idx of [i0, i1, i2]) {
             const v = refined.points[idx]
-            positions.push(v.x, v.y, structuralZ(v.x, v.y) + areaZ)
+            const z = laid && !activeProfile && junctionZ === null
+              ? frame.zAtElevationM(drawnGroundM(opts.groundGrid!, v.x, v.y)) : structuralZ(v.x, v.y)
+            positions.push(v.x, v.y, z + areaZ)
             colors.push(tone[0], tone[1], tone[2])
           }
         }
@@ -2438,6 +2478,7 @@ function* linearLayerSteps(
         // a square tagged `paving_stones` is laid in slabs, not poured like
         // tarmac. A pedestrian floor that says nothing is paved, the commonest
         // answer for a square by far.
+        if (laid && !activeProfile) levelFloors.push([areaStart, positions.length / 3])
         const areaSurface = f.style.surface
           ?? (f.style.roadClass === 'pedestrian' && !f.style.court ? 'paving_stones' : undefined)
         if (areaSurface) {
@@ -3004,6 +3045,10 @@ function* linearLayerSteps(
   geometry.setAttribute('position', new THREE.BufferAttribute(yield* positions.toFloat32Steps(), 3))
   geometry.setAttribute('color', new THREE.BufferAttribute(yield* colors.toFloat32Steps(), 3))
   yield* vertexNormalSteps(geometry)
+  // The elevation drops from quay to water inside one cell, and a floor that
+  // follows it exactly had a dark facet per triangle all along the edge.
+  const floorNormals = geometry.getAttribute('normal') as THREE.BufferAttribute
+  for (const [start, end] of levelFloors) for (let v = start; v < end; v++) floorNormals.setXYZ(v, 0, 0, 1)
   yield
   geometry.computeBoundingSphere()
   yield

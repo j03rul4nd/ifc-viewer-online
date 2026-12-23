@@ -39,7 +39,7 @@ import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-deta
 import { naturalGroundColor, natureLines } from './natural-ground'
 import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
 import { isMontane } from './feature-variation'
-import { WATER_BED_DEPTH_M } from './water-bed'
+import { WATER_BED_DEPTH_M, WATER_EDGE_DEPTH_M } from './water-bed'
 import { attachLevelWater, createLevelWaterUniforms, isPhotoMap, setLevelWater } from './map-water'
 
 /** Multiplier for a city drape in Presentation: light warm stone, not snow. */
@@ -931,14 +931,15 @@ function assemblePatch(
         const wet = new Float32Array(verts * verts).fill(Infinity)
         for (let idx = 0; idx < wet.length; idx++) {
           const l = level(x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step)
-          if (l !== null) wet[idx] = l - WATER_BED_DEPTH_M
+          if (l !== null) wet[idx] = l
         }
-        // Not the vertices next to a shore: the cell between would tilt the bank.
-        const bed = new Float32Array(wet.length).fill(Infinity)
+        // Beside a shore only just under: the cell between would tilt the bank.
+        const bed = new Float32Array(wet.length)
+        for (let k = 0; k < wet.length; k++) bed[k] = wet[k] - WATER_EDGE_DEPTH_M
         for (let j = 1; j < grid; j++) for (let i = 1; i < grid; i++) {
           const k = j * verts + i
           if (wet[k] < Infinity && wet[k - 1] < Infinity && wet[k + 1] < Infinity
-            && wet[k - verts] < Infinity && wet[k + verts] < Infinity) bed[k] = wet[k]
+            && wet[k - verts] < Infinity && wet[k + verts] < Infinity) bed[k] = wet[k] - WATER_BED_DEPTH_M
         }
         waterBedM = bed
       }

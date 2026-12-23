@@ -100,6 +100,7 @@ import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
 import { paintMapWater, settleMapWater } from './map-water'
 import { seaDatumM, waterLevelAt } from './water-bed'
+import { tileGround, type TileGround } from './basemap/tile-ground'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
   budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
@@ -838,6 +839,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let unsubscribeProjection: (() => void) | null = null
   let disposed = false
   let terrain: TerrainPatch | null = null
+  /** What the scene lays on the ground, for the tiles beyond the patch (tile-ground). */
+  let laidGround: TileGround | null = null
   /** Bumped on teardown — invalidates terrain builds still in flight. */
   let terrainToken = 0
   /** Debounce for placement-driven terrain rebuilds (editor nudges). */
@@ -2923,6 +2926,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // Sit everything on the terrain when it exists; on the flat map the
       // ground plane is the honest answer.
       sampleGroundM: ground ? (nx: number, ny: number) => ground.sampleGroundM(nx, ny) : null,
+      groundGrid: ground?.groundSamples?.() ?? null,
       anchorElevationM: ground?.anchorElevation ?? 0,
       // The terrain shows its relief multiplied by this, so everything standing
       // on the terrain has to be placed against the SAME surface. Leaving it out
@@ -2964,7 +2968,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     opts.seaLevelM = seaDatumM(features, groundFrameFor(opts))
     if (typeof ground?.setWaterLevel === 'function') {
       const frame = groundFrameFor(opts)
-      ground.setWaterLevel(waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea)))
+      laidGround = tileGround(waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea)), features)
+      ground.setWaterLevel(laidGround.levelAt)
+      applyMapLevel() // the tiles beyond the patch go under the water too
     }
 
     // The water mask goes in first: over a harbour the raster is measuring
@@ -4217,6 +4223,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!terrain) return undefined
     terrain.dispose()
     terrain = null
+    laidGround = null
     repaintWater()
     applyMapLevel()
     engine?.setHole(null) // restore the full flat basemap
@@ -4424,6 +4431,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       engine.setRelief({
         dem: t.coarse, anchorM: t.anchorElevation, metresToN: metresToNormalized(placement.lat),
         lodDatumM: Number.isFinite(t.rimDatumM) ? t.rimDatumM : t.anchorElevation,
+        ground: laidGround,
       })
       return
     }

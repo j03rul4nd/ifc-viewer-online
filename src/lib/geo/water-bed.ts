@@ -30,6 +30,13 @@ const LEVEL_BODY_M = 4
 export const WATER_BED_DEPTH_M = POND_BED_DEPTH_M
 
 /**
+ * The same for the last vertex before a shore: only just under. Left at its own
+ * height it held a row of ground teeth over the water all along the bank; at the
+ * bed's depth it would pull the bank down with it.
+ */
+export const WATER_EDGE_DEPTH_M = 0.1
+
+/**
  * The level of the mapped water AREAS (sea, lakes, river polygons), islands left
  * out. Null when the scene has none. `levelOf` is the scene's own rule
  * (osm-scene waterLevelM), so ground and water can never disagree.
@@ -76,9 +83,9 @@ export function waterLevelAt(
 }
 
 /**
- * The same, but only where the water also reaches `marginM` to every side. The
- * drawn ground is a grid of about that step: lowering its last vertex before the
- * shore would tilt the bank itself into the water.
+ * The same, but only where the water also reaches `marginM` to every side: for a
+ * park or a beach mapped past its shore, whose last step before the bank stays on
+ * the ground. The ground's own grid has its rule for that step (WATER_EDGE_DEPTH_M).
  */
 export function openWaterLevelAt(level: WaterLevelAt, frame: GroundFrame, marginM: number): WaterLevelAt {
   const d = marginM * frame.mToN
