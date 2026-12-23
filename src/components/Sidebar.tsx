@@ -1011,6 +1011,10 @@ function PropertiesPanel({
 
   // Resolved display values from real IFC data
   const ifcData = ifcState.status === 'loaded' ? ifcState.data : null
+  // A selection made outside the geometry (spatial tree: an IfcBridge, an
+  // IfcFacilityPart) has no entry in the viewer's type map and arrives as the
+  // placeholder IFCELEMENT; the element's own data knows its real class.
+  const selectedType = selected.type === 'IFCELEMENT' && ifcData?.ifcClass ? ifcData.ifcClass : selected.type
 
   // The "display name" shown in the header: prefer real IFC Name, fall back to synthetic
   const displayName = getDisplayValue('Name', ifcData?.name ?? null) || selected.name
@@ -1080,7 +1084,7 @@ function PropertiesPanel({
         <div className="flex items-center gap-2 mb-2">
           <div className="w-2.5 h-2.5 rounded-[3px] shrink-0" style={{ background: catColor }} />
           <span className="font-mono text-[10px] text-[var(--text-faint)] tracking-wider uppercase">
-            {selected.type}
+            {selectedType}
           </span>
           {hasDirty && (
             <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--accent-contrast)] font-medium leading-none">
@@ -1259,7 +1263,7 @@ function PropertiesPanel({
                   <div className="flex items-center gap-1.5">
                     <div className="w-2 h-2 rounded-sm" style={{ background: catColor }} />
                     <span className="text-[11.5px] text-[var(--text)]">
-                      {IFC_DISPLAY_NAMES[selected.type] ?? prettyType(selected.type)}
+                      {IFC_DISPLAY_NAMES[selectedType] ?? prettyType(selectedType)}
                     </span>
                     <span className="text-[10px] font-mono text-[var(--text-faint)]">
                       ({cat?.count ?? '—'})
@@ -1330,8 +1334,8 @@ function PropertiesPanel({
                 <div className="flex items-baseline px-4 py-1">
                   <div className="w-[38%] flex-shrink-0 text-[11px] text-[var(--text-dim)]">Type</div>
                   <div className="flex-1 flex items-center gap-1.5">
-                    <span className="text-[12px] text-[var(--text)]">{selected.type}</span>
-                    <CopyButton value={selected.type} />
+                    <span className="text-[12px] text-[var(--text)]">{selectedType}</span>
+                    <CopyButton value={selectedType} />
                   </div>
                 </div>
 
