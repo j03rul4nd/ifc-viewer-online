@@ -23,6 +23,10 @@
     "metro-plaza": { "box": "espanya", "lat": 41.375182, "lon": 2.150283, "heading": 300, "what": "Barcelona, Plaça d'Espanya: metro entrances on every side" },
     "puente-agua": { "box": "paris", "lat": 48.86345, "lon": 2.30155, "heading": 20, "what": "Paris, Pont de l'Alma: bridge over the Seine, quays and underpass" },
     "tranvia": { "box": "zurich", "lat": 47.37685, "lon": 8.5438, "heading": 20, "what": "Zürich, Central: tram tracks through a junction, river beside it" },
-    "tokio-elevada": { "box": "tokyo", "lat": 35.65775, "lon": 139.7022, "heading": 60, "what": "Tokyo, Shibuya: elevated expressway over a street, left-hand traffic" }
+    "tokio-elevada": { "box": "tokyo", "lat": 35.65775, "lon": 139.7022, "heading": 60, "what": "Tokyo, Shibuya: elevated expressway over a street, left-hand traffic" },
+    "trinchera-abierta": { "box": "glories", "lat": 41.40915, "lon": 2.19465, "heading": 45, "what": "Barcelona, Gran Via: main carriageways in an open cutting, side streets above" },
+    "boca-dalt": { "box": "carmel", "lat": 41.412411, "lon": 2.162576, "heading": 296, "dist": { "mid": 60 }, "what": "Barcelona, Travessera de Dalt: looking into the mouth of the bore" },
+    "boca-paris": { "box": "paris", "lat": 48.864489, "lon": 2.302697, "heading": 258, "dist": { "mid": 60 }, "what": "Paris, Alma: looking into the mouth of the quay underpass" },
+    "paso-terraplen": { "box": "tokyo", "lat": 35.6576, "lon": 139.70199, "heading": 246, "what": "Tokyo, Shibuya: street through the railway embankment" }
   }
 }

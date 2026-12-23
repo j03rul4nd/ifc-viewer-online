@@ -1,0 +1,144 @@
+// Levels on real streets: cropped OpenStreetMap data (© contributors, ODbL),
+// through the parser, the solver, the earthworks and the mesh.
+
+import { describe, expect, it } from 'vitest'
+import { parseOsmFeatures, type OsmFeature } from './osm-features'
+import { buildLinearLayer, groundFrameFor, solveSceneVertical, type LayerMeshOptions } from './osm-scene'
+import { sceneEarthworks, openingAt } from './street-earthworks'
+import { findLevelCrossings, sampleProfile, type SolvedProfile, type VerticalWay } from './vertical-network'
+import { latLonToNormalized } from './geo-math'
+import * as THREE from 'three'
+import interchange from './__fixtures__/city/levels-interchange.json'
+import mouth from './__fixtures__/city/levels-tunnel-mouth.json'
+import embankment from './__fixtures__/city/levels-embankment.json'
+
+interface Scene {
+  features: OsmFeature[]
+  opts: LayerMeshOptions
+  vertical: Map<string, SolvedProfile>
+  ways: VerticalWay[]
+}
+
+function scene(json: unknown, lat: number, lon: number, relief?: (nx: number, ny: number) => number): Scene {
+  const features = parseOsmFeatures(json)
+  const opts: LayerMeshOptions = {
+    anchorLat: lat, anchorLon: lon, quality: 'detailed',
+    ...(relief ? { sampleGroundM: relief, anchorElevationM: 0 } : {}),
+  }
+  const vertical = solveSceneVertical(features, opts)
+  opts.vertical = vertical
+  const ways = features.filter((f) => vertical.has(f.id) && f.vertical && f.ring).map((f) => ({
+    id: f.id, tags: f.vertical!, functional: f.functional ?? 'road',
+    points: f.ring!.map((p) => { const { nx, ny } = latLonToNormalized(p.lat, p.lon); return new THREE.Vector2(nx, ny) }),
+  } as VerticalWay))
+  return { features, opts, vertical, ways }
+}
+
+const SITES: Array<[string, Scene]> = [
+  ['interchange', scene(interchange, 41.449885, 2.1978)],
+  ['tunnel mouth', scene(mouth, 41.401583, 2.184583)],
+  ['embankment', scene(embankment, 35.65775, 139.7022)],
+]
+const site = (name: string): Scene => SITES.find(([n]) => n === name)![1]
+const rise = (p: SolvedProfile): number[] => p.elevationM.map((e, i) => e - p.groundM[i])
+
+describe.each(SITES)('levels: %s', (_name, s) => {
+  const mToN = groundFrameFor(s.opts).mToN
+
+  it('keeps every way continuous, and ways that share an end at one height', () => {
+    const at = new Map<string, Array<{ z: number; f: string }>>()
+    const stairs = new Set(s.features.filter((f) => f.style.accessKind).map((f) => f.id))
+    for (const p of s.vertical.values()) {
+      // Paths squeezed between two levels are marked `relaxed` by the solver.
+      if (stairs.has(p.wayId) || p.functional === 'pedestrian') continue
+      for (let i = 1; i < p.points.length; i++) {
+        const run = p.stationM[i] - p.stationM[i - 1]
+        expect(Math.abs(p.elevationM[i] - p.elevationM[i - 1])).toBeLessThanOrEqual(run * 0.35 + 0.3)
+      }
+      for (const i of [0, p.points.length - 1]) {
+        const k = `${p.points[i].x.toFixed(10)}:${p.points[i].y.toFixed(10)}`
+        const list = at.get(k) ?? []
+        list.push({ z: p.elevationM[i], f: p.functional }); at.set(k, list)
+      }
+    }
+    for (const list of at.values()) {
+      const z = list.filter((v) => v.f === 'road').map((v) => v.z)
+      if (z.length > 1) expect(Math.max(...z) - Math.min(...z)).toBeLessThan(0.6)
+    }
+  })
+
+  it('leaves room between two levels that cross', () => {
+    const tight: string[] = []
+    for (const c of findLevelCrossings(s.ways, { mToN } as Parameters<typeof findLevelCrossings>[1])) {
+      const over = s.vertical.get(c.overId)!, under = s.vertical.get(c.underId)!
+      if (over.functional === 'pedestrian' || under.functional === 'pedestrian') continue
+      const gap = sampleProfile(over).atStation(c.stationM).elevationM - sampleProfile(under).atStation(c.underStationM).elevationM
+      if (gap < 4) tight.push(`${c.overId} over ${c.underId}: ${gap.toFixed(1)}`)
+    }
+    expect(tight).toEqual([])
+  })
+
+  it('builds no broken triangle, and no wall without a normal', () => {
+    const layer = buildLinearLayer(s.features, 'road', s.opts)!
+    layer.object.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh) return
+      const p = m.geometry.getAttribute('position'), n = m.geometry.getAttribute('normal')
+      for (let i = 0; i < p.count; i++) if (!Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))) throw new Error(`${m.name}: vertex ${i}`)
+      if (m.name !== 'osm-road-structures') return
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3()
+      for (let i = 0; i < p.count; i += 3) {
+        a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1).sub(a); c.fromBufferAttribute(p, i + 2).sub(a)
+        const face = b.cross(c)
+        // Soffits are lit from above on purpose; everything else as it faces.
+        if (n.getZ(i) !== 1) expect(face.x * n.getX(i) + face.y * n.getY(i)).toBeGreaterThan(0)
+      }
+    })
+  })
+})
+
+describe('a tunnel mouth', () => {
+  const s = site('tunnel mouth')
+  const works = sceneEarthworks(s.features, s.opts, 'road')!
+
+  it('stands where the tunnel begins, with room for a vehicle and a roof over it', () => {
+    expect(works.portals.length).toBeGreaterThan(0)
+    for (const p of works.portals) {
+      expect(p.heightM).toBeGreaterThanOrEqual(3)
+      expect(p.groundM - p.bedM).toBeGreaterThan(p.heightM)
+    }
+  })
+
+  it('opens the ground over the approach and closes it over the bore', () => {
+    const main = works.portals.find((p) => p.wayId === 'w1000038393')!
+    const at = (d: number): ReturnType<typeof openingAt> => openingAt(s.opts,
+      works.origin.x + (main.at.x + main.into.x * d) * works.mToN, works.origin.y + (main.at.y + main.into.y * d) * works.mToN)
+    expect(at(-8)).not.toBeNull()
+    expect(at(-8)!.roadM - at(-8)!.roadGroundM).toBeLessThan(-4)
+    expect(at(8)).toBeNull()
+  })
+
+  it('keeps the approach short: a street a block away is still at grade', () => {
+    for (const p of s.vertical.values()) if (p.structure === 'ground' && p.sunk) {
+      const r = rise(p)
+      expect(Math.min(...r)).toBeGreaterThan(-6.5)
+    }
+    const flat = [...s.vertical.values()].filter((p) => p.structure === 'ground' && !p.sunk)
+    for (const p of flat) expect(Math.min(...rise(p))).toBeGreaterThan(-0.05)
+  })
+})
+
+describe('a street under a line on an embankment', () => {
+  const s = site('embankment')
+  it('stays at grade, through the bank', () => {
+    // Tamagawa-dori under the Yamanote line, mapped tunnel=yes layer=-1.
+    const under = [...s.vertical.values()].filter((p) => p.structure === 'covered' && p.functional === 'road')
+    expect(under.length).toBeGreaterThan(0)
+    for (const p of under) expect(Math.min(...rise(p))).toBeGreaterThan(-0.3)
+  })
+  it('carries the line over it with headroom', () => {
+    const banked = s.features.filter((f) => f.kind === 'rail' && f.vertical?.embanked)
+    const top = Math.max(...banked.map((f) => Math.max(...rise(s.vertical.get(f.id)!))))
+    expect(top).toBeGreaterThan(5)
+  })
+})

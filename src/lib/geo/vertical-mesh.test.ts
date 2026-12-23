@@ -154,27 +154,39 @@ describe('the bore, and where the road stops being visible', () => {
     expect(Math.min(...zs)).toBeLessThan(-0.2)
   })
 
-  it('but does NOT draw the buried section', () => {
-    // Drawn, it would z-fight its way through the ground above it or be
-    // occluded anyway. The portal is exactly where the alignment crosses the
-    // surface — no portal geometry, no marker, no special case.
-    expect(Math.min(...zs)).toBeGreaterThan(boreM + 3)
-    expect(Math.min(...zs)).toBeGreaterThan(-2)
+  it('takes the road to the mouth at depth, and closes the bore behind it', () => {
+    // The approach is an open cutting down to the mouth, and the bore is drawn
+    // only as far in as it can be seen. (Before the ground could be opened the
+    // road stopped half a metre under the street and the mouth was not there.)
+    const below: THREE.Object3D[] = []
+    layer.object.traverse((o) => { if (o.name === 'osm-road-below') below.push(o) })
+    expect(below).toHaveLength(1)
+    expect(Math.min(...zs)).toBeGreaterThanOrEqual(boreM - 0.35)
+    expect(Math.min(...zs)).toBeLessThan(-5)
   })
 
-  it('treats an open cutting the same way — it stops at the surface too', () => {
-    // A trench is shallower than a bore but it is still below the ground, and
-    // the terrain is not cut to reveal it (see the note on not deforming the
-    // surface to suit infrastructure). So it stops at the same place.
+  it('opens the ground over the approach, not over the bore', () => {
+    let lid: THREE.Mesh | null = null
+    layer.object.traverse((o) => { if (o.name === 'osm-ground-openings') lid = o as THREE.Mesh })
+    const m = (lid as THREE.Mesh | null)!.material as THREE.Material
+    expect(m.colorWrite).toBe(false)
+    expect(m.depthWrite).toBe(true)
+    expect(m.side).toBe(THREE.FrontSide)
+  })
+
+  it('draws an open cutting to its bed', () => {
     const cutting = build(overpass({ layer: '-1' }), FLAT)
     expect(cutting.vertical.get('span')!.structure).toBe('trench')
     const deepest = Math.min(...metres(cutting.layer.object, cutting.frame.mToN))
-    expect(deepest).toBeLessThan(-0.2)
-    expect(deepest).toBeGreaterThan(-2)
+    expect(deepest).toBeLessThan(-4)
+    expect(deepest).toBeGreaterThan(-7)
   })
 
   it('leaves the crossing road untouched above it', () => {
-    expect(Math.max(...zs)).toBeLessThan(0.5)
+    const over = vertical.get('under')
+    if (over) expect(Math.max(...over.elevationM)).toBeLessThan(0.5)
+    // Nothing over the street but the parapet of the headwall.
+    expect(Math.max(...zs)).toBeLessThan(1.5)
   })
 })
 

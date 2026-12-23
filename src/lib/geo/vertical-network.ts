@@ -46,7 +46,8 @@ import {
   lipschitzEnvelope, resolveStructureElevationM,
   bestConfidence, MAX_GRADE, CROSSING_CLEARANCE_M,
 } from './vertical'
-import { corridorHighM, corridorLowM } from './terrain-truth'
+import { corridorHighM } from './terrain-truth'
+import { solveSunkWays } from './sunk-ways'
 import { runToEnd, type Steps } from './steps'
 
 // ── Level crossings ────────────────────────────────────────────────────────────
@@ -60,6 +61,16 @@ export interface VerticalWay {
   tags: VerticalTags
 }
 
+/**
+ * The level a way is ordered at against what it crosses. `layer` where the
+ * mapper gave one; a bridge or a bore without it still passes over or under
+ * the street it crosses, which is all this has to say.
+ */
+export function orderingLevel(tags: VerticalTags): number {
+  if (tags.layer !== 0) return tags.layer
+  return tags.structure === 'bridge' ? 0.5 : tags.structure === 'tunnel' ? -0.5 : 0
+}
+
 /** One place two ways overlap in plan while sitting on different levels. */
 export interface LevelCrossing {
   /** The way on top. */
@@ -68,6 +79,8 @@ export interface LevelCrossing {
   underId: string
   /** Station along the OVER way where the crossing happens, metres. */
   stationM: number
+  /** The same point along the UNDER way, metres. */
+  underStationM: number
   /** What the lower way is, which is what sets the headroom required. */
   underFunctional: FunctionalType
 }
@@ -164,12 +177,12 @@ export function findLevelCrossings(
         const wa = ways[A.wayIdx]
         const wb = ways[B.wayIdx]
         // Same level: whatever happens here, it is not a grade separation.
-        if (wa.tags.layer === wb.tags.layer) continue
+        if (orderingLevel(wa.tags) === orderingLevel(wb.tags)) continue
 
         const hit = segmentCross(A.a, A.b, B.a, B.b)
         if (!hit) continue
 
-        const aOver = wa.tags.layer > wb.tags.layer
+        const aOver = orderingLevel(wa.tags) > orderingLevel(wb.tags)
         const over = aOver ? A : B
         const under = aOver ? B : A
         const overWay = ways[over.wayIdx]
@@ -182,11 +195,15 @@ export function findLevelCrossings(
         const stations = stationsFor(over.wayIdx)
         const segLenM =
           overWay.points[over.segIdx + 1].distanceTo(overWay.points[over.segIdx]) / opts.mToN
-        const t = aOver ? hit.t : (segmentCross(B.a, B.b, A.a, A.b)?.t ?? 0.5)
+        const other = segmentCross(B.a, B.b, A.a, A.b)?.t ?? 0.5
+        const t = aOver ? hit.t : other
+        const underLenM =
+          underWay.points[under.segIdx + 1].distanceTo(underWay.points[under.segIdx]) / opts.mToN
         found.push({
           overId: overWay.id,
           underId: underWay.id,
           stationM: stations[over.segIdx] + t * segLenM,
+          underStationM: stationsFor(under.wayIdx)[under.segIdx] + (aOver ? other : hit.t) * underLenM,
           underFunctional: underWay.functional,
         })
       }
@@ -257,6 +274,8 @@ export interface SolvedProfile {
   confidence: VerticalConfidence
   /** True where the maximum grade had to be exceeded to stay continuous. */
   relaxed: boolean
+  /** Leads down to a tunnel or a cutting, or is one: its ground is opened. */
+  sunk?: boolean
 }
 
 export interface VerticalNetworkOptions {
@@ -295,6 +314,15 @@ const DEFAULT_MAX_STATIONS = 64
  */
 const BEND_EPSILON = 0.002
 
+/** Height of a deck that needs none: level with the street it carries, metres. */
+const LEVEL_DECK_M = 0.3
+/** The ground has to fall this far under a span to count as holding it up, metres. */
+const DIP_M = 1.5
+/** A cover this long is one bridge deck or one building, metres. */
+const SHORT_COVER_M = 60
+/** What lies between a street and the top of the bank it runs through, metres. */
+const BANK_DECK_M = 1.1
+
 /** Within this of the ground, a vertex is ON the ground rather than ramping. */
 const SURFACE_TOLERANCE_M = 0.5
 /** Within this of the structure's level, a vertex is deck rather than ramp. */
@@ -313,6 +341,9 @@ class NodeIndex {
     // a boundary. Sampling the 3×3 neighbourhood is what makes it reliable.
     this.cell = Math.max(1e-15, snapN)
   }
+
+  /** How many nodes have been handed out. */
+  get size(): number { return this.next }
 
   private key(x: number, y: number): string {
     return `${Math.round(x / this.cell)}:${Math.round(y / this.cell)}`
@@ -338,6 +369,8 @@ class NodeIndex {
 interface Densified {
   points: THREE.Vector2[]
   stationM: number[]
+  /** Index of each ORIGINAL vertex: where other ways may be joined to this one. */
+  vertexAt: number[]
 }
 
 function densify(
@@ -345,6 +378,7 @@ function densify(
 ): Densified {
   const out: THREE.Vector2[] = [points[0].clone()]
   const stationM: number[] = [0]
+  const vertexAt: number[] = [0]
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i]
     const b = points[i + 1]
@@ -356,8 +390,9 @@ function densify(
       out.push(p)
       stationM.push(stationM[stationM.length - 1] + (p.distanceTo(out[out.length - 2]) / mToN))
     }
+    vertexAt.push(out.length - 1)
   }
-  return { points: out, stationM }
+  return { points: out, stationM, vertexAt }
 }
 
 // ── Chains ─────────────────────────────────────────────────────────────────────
@@ -455,6 +490,8 @@ interface WayPlan {
   /** The structure's own level, metres — null for ways on the ground. */
   core: number | null
   confidence: VerticalConfidence
+  /** Steepest grade this way was laid out at, where it is steeper than the norm. */
+  gradeM?: number
 }
 
 /**
@@ -523,73 +560,212 @@ export function* verticalNetworkSteps(
     stackedUnder.set(w.id, 1 + carriedLevels.size)
   }
 
-  // ── 1, 2, 4. Per-way plans ──────────────────────────────────────────────────
-  const planWay = (w: VerticalWay): WayPlan => {
+  // ── 1, 2. Ground under every way ────────────────────────────────────────────
+  const sampled: Array<{ densified: Densified; ground: number[] }> = []
+  for (const w of sorted) {
+    yield
     const densified = densify(w.points, stepN, mToN, maxPer)
-    const ground = densified.points.map((p) => opts.groundM(p.x, p.y))
+    sampled.push({ densified, ground: densified.points.map((p) => opts.groundM(p.x, p.y)) })
+  }
+  const wayIndex = new Map(sorted.map((w, i) => [w.id, i] as const))
+
+  // ── AN UNDERPASS THROUGH AN EMBANKMENT IS LEVEL ─────────────────────────────
+  // `tunnel=yes` under a line on an embankment is a hole through the bank: the
+  // street runs straight on and the line stands above it (the Yamanote line
+  // over Tamagawa-dori). Sinking the street instead took its approaches off the
+  // map for seventy metres on both sides.
+  const carriedAs = sorted.map((w) => w.tags.structure)
+  const raisedBy = new Map<number, number>()
+  {
+    const over = new Map<number, { banked: number[]; plain: number }>()
+    for (const c of crossings) {
+      const u = wayIndex.get(c.underId)!, o = wayIndex.get(c.overId)!
+      if (sorted[u].tags.structure !== 'tunnel' || sorted[o].tags.structure !== 'ground') continue
+      const list = over.get(u) ?? { banked: [], plain: 0 }
+      if (sorted[o].tags.embanked) list.banked.push(o); else list.plain++
+      over.set(u, list)
+    }
+    // Tagged a tunnel with no layer: a short piece, and either everything over
+    // it is a bridge or nothing is mapped over it. The bridges are what gives
+    // it its roof (a line under a motorway junction), so it runs level.
+    for (let u = 0; u < sorted.length; u++) {
+      const { structure, layer } = sorted[u].tags
+      if (structure !== 'tunnel' || layer !== 0 || sampled[u].densified.stationM[sampled[u].densified.stationM.length - 1] > SHORT_COVER_M) continue
+      const above = crossings.filter((c) => c.underId === sorted[u].id).map((c) => sorted[wayIndex.get(c.overId)!].tags.structure)
+      if (above.every((s) => s === 'bridge')) carriedAs[u] = 'covered'
+    }
+    for (const [u, list] of over) {
+      if (list.banked.length <= list.plain) continue
+      carriedAs[u] = 'covered'
+      const need = CROSSING_CLEARANCE_M[sorted[u].functional] + BANK_DECK_M
+      for (const o of list.banked) raisedBy.set(o, Math.max(raisedBy.get(o) ?? 0, need))
+    }
+  }
+
+  // ── Ways below the street, and the ramps that lead down to them ─────────────
+  const topo = new NodeIndex(snapN)
+  const nodeOf = sampled.map(({ densified }, k) => {
+    const out = new Array<number>(densified.points.length)
+    densified.vertexAt.forEach((i, v) => { out[i] = topo.id(sorted[k].points[v]) })
+    return out
+  })
+  let nextNode = topo.size
+  for (const list of nodeOf) for (let i = 0; i < list.length; i++) list[i] ??= nextNode++
+  const underGround = new Map<number, number[]>()
+  const underSunk = new Map<number, Array<{ way: number; stationM: number; underStationM: number }>>()
+  for (const c of crossings) {
+    const u = wayIndex.get(c.underId)!
+    const s = carriedAs[wayIndex.get(c.overId)!]
+    if (s === 'tunnel' || s === 'trench') {
+      const list = underSunk.get(u), at = { way: wayIndex.get(c.overId)!, stationM: c.stationM, underStationM: c.underStationM }
+      if (list) list.push(at); else underSunk.set(u, [at])
+    }
+    if (s !== 'ground' && s !== 'covered') continue
+    const list = underGround.get(u)
+    if (list) list.push(c.underStationM); else underGround.set(u, [c.underStationM])
+  }
+  // A path mapped below what it crosses, but under nothing except bridges, is
+  // a path on the ground: a quay, a riverside walk.
+  for (let k = 0; k < sorted.length; k++) {
+    if (carriedAs[k] === 'trench' && sorted[k].functional === 'pedestrian' && !underGround.has(k)) carriedAs[k] = 'ground'
+  }
+  const sunk = solveSunkWays(sorted.map((w, k) => ({
+    functional: w.functional,
+    structure: carriedAs[k],
+    points: sampled[k].densified.points.map((p) => ({ x: (p.x - sorted[0].points[0].x) / mToN, y: (p.y - sorted[0].points[0].y) / mToN })),
+    stationM: sampled[k].densified.stationM,
+    groundM: sampled[k].ground,
+    node: nodeOf[k],
+    underGroundWayAt: underGround.get(k) ?? [],
+    underSunk: underSunk.get(k),
+    layer: w.tags.layer,
+  })), (x, y) => opts.groundM(sorted[0].points[0].x + x * mToN, sorted[0].points[0].y + y * mToN))
+  yield
+
+  /** Level of the lower way where a crossing is, as it is planned to run. */
+  const plannedUnder = (c: LevelCrossing): number => {
+    const u = wayIndex.get(c.underId)!
+    const { densified, ground } = sampled[u]
+    let j = 0
+    while (j < densified.stationM.length - 1 && densified.stationM[j + 1] <= c.underStationM) j++
+    const e = sunk.elevationM[u][j]
+    return Number.isFinite(e) ? e : ground[j]
+  }
+
+  // ── 4. Per-way plans ────────────────────────────────────────────────────────
+  /** Offsets found for bridge pieces that know what they cross. */
+  const known = new Map<number, number>()
+  const planWay = (w: VerticalWay, k: number): WayPlan => {
+    const { densified, ground } = sampled[k]
     const anyTrusted = densified.points.some((p) => trusted(p.x, p.y))
-
-    const structureIsUp = w.tags.structure === 'bridge'
-    const structureIsDown = w.tags.structure === 'tunnel' || w.tags.structure === 'trench'
-
-    // THE ROBUST DATUM. `max over the whole span` is what let one moored ship
-    // lift a viaduct; the trimmed statistic keeps the intent — clear the high
-    // ground — while refusing to let the extreme sample decide.
-    const datumM = structureIsUp
-      ? corridorHighM(ground)
-      : structureIsDown ? corridorLowM(ground) : 0
-
-    const target = resolveStructureElevationM(w.tags, w.functional, {
-      crossingClearanceM: clearanceFromCrossings(overIndex.get(w.id) ?? []),
-      stackedLevels: stackedUnder.get(w.id),
-      groundM: datumM,
-      groundTrusted: anyTrusted,
-    })
-
+    const structure = carriedAs[k]
     const n = densified.points.length
     const targetM = new Array<number>(n)
     const hard = new Array<boolean>(n)
     const phase = new Array<VerticalPhase>(n)
-    let core: number | null = null
 
-    if (w.tags.structure === 'ground' || w.tags.structure === 'covered') {
+    if (structure === 'ground' || structure === 'covered' || structure === 'tunnel' || structure === 'trench') {
+      const below = sunk.elevationM[k]
+      const down = structure === 'tunnel' || structure === 'trench'
       for (let i = 0; i < n; i++) {
-        targetM[i] = ground[i]
-        hard[i] = false
-        phase[i] = 'surface'
+        const z = below[i]
+        hard[i] = Number.isFinite(z)
+        targetM[i] = hard[i] ? z : ground[i]
+        phase[i] = hard[i] ? (down ? 'core' : 'ramp') : 'surface'
       }
-    } else {
-      // A deck is LEVEL relative to its own datum, not draped: that is what
-      // makes it read as a structure rather than as a road with a hill in it.
-      core = datumM + target.offsetM
-      for (let i = 0; i < n; i++) {
-        // The ENDS are left soft on purpose. That is the whole mechanism: the
-        // interior holds the deck height, the ends are free to be pulled toward
-        // the ground on either side, and the grade limit decides where the ramp
-        // actually falls. Pinning the ends would reinstate the cliff.
-        const closedDeck = structureIsUp && w.points[0].distanceToSquared(w.points[w.points.length - 1]) < snapN * snapN
-        hard[i] = closedDeck || (i > 0 && i < n - 1)
-        // …and a soft end WISHES FOR THE GROUND, not for the deck. It is a ramp
-        // end, and a ramp wants to reach the terrain; the envelope then lifts
-        // it exactly as far as the grade forces and no further. Wishing for the
-        // deck instead makes the join asymmetric — the entry ramp inherits the
-        // approach's ground target while the exit ramp inherits the deck's, so
-        // one side ramps correctly and the other leaves at deck height and
-        // drops at twice the legal gradient.
-        targetM[i] = hard[i] ? core : ground[i]
-        phase[i] = hard[i] ? 'core' : 'ramp'
+      const estimate = down || hard.some(Boolean)
+      return {
+        densified, ground, targetM, hard, phase,
+        core: down ? targetM[n >> 1] : null,
+        confidence: !estimate ? 'tagged' : (underGround.has(k) ? 'inferred' : 'assumed'),
+        gradeM: sunk.grade[k] > 0 ? sunk.grade[k] * 1.001 : undefined,
       }
-      // A two-point way has no interior at all. Pin both ends, or the structure
-      // collapses to the ground and vanishes entirely.
-      if (n === 2) { hard[0] = true; hard[1] = true; targetM[0] = core; targetM[1] = core }
     }
+
+    // THE ROBUST DATUM. `max over the whole span` is what let one moored ship
+    // lift a viaduct; the trimmed statistic keeps the intent — clear the high
+    // ground — while refusing to let the extreme sample decide.
+    const datumM = corridorHighM(ground)
+    const under = overIndex.get(w.id) ?? []
+    let clearance: number | undefined
+    for (const c of under) {
+      // Headroom is owed from where the lower way RUNS. Over a street in a
+      // cutting the bridge is level with its own street, not a storey up.
+      const need = plannedUnder(c) + CROSSING_CLEARANCE_M[c.underFunctional] - datumM
+      clearance = Math.max(clearance ?? LEVEL_DECK_M, need)
+    }
+    if (clearance === undefined) {
+      // Nothing crossed. Over a river or a dip the banks already hold the deck
+      // up: what the ground falls by under the span is clearance it has.
+      const mid = [...ground].sort((a, b) => a - b)[n >> 2]
+      const fall = Math.min(ground[0], ground[n - 1]) - mid
+      if (fall >= DIP_M) clearance = Math.max(LEVEL_DECK_M, CROSSING_CLEARANCE_M.water - fall)
+    }
+    const target = resolveStructureElevationM(w.tags, w.functional, {
+      crossingClearanceM: clearance,
+      stackedLevels: stackedUnder.get(w.id),
+      groundM: datumM,
+      groundTrusted: anyTrusted,
+    })
+    if (clearance !== undefined || target.confidence === 'surveyed') known.set(k, target.offsetM)
+
+    // A deck is LEVEL relative to its own datum, not draped: that is what
+    // makes it read as a structure rather than as a road with a hill in it.
+    const core = datumM + target.offsetM
+    for (let i = 0; i < n; i++) {
+      // The ENDS are left soft on purpose. That is the whole mechanism: the
+      // interior holds the deck height, the ends are free to be pulled toward
+      // the ground on either side, and the grade limit decides where the ramp
+      // actually falls. Pinning the ends would reinstate the cliff.
+      const closedDeck = structure === 'bridge' && w.points[0].distanceToSquared(w.points[w.points.length - 1]) < snapN * snapN
+      hard[i] = closedDeck || (i > 0 && i < n - 1)
+      // …and a soft end WISHES FOR THE GROUND, not for the deck. It is a ramp
+      // end, and a ramp wants to reach the terrain; the envelope then lifts
+      // it exactly as far as the grade forces and no further. Wishing for the
+      // deck instead makes the join asymmetric — the entry ramp inherits the
+      // approach's ground target while the exit ramp inherits the deck's, so
+      // one side ramps correctly and the other leaves at deck height and
+      // drops at twice the legal gradient.
+      targetM[i] = hard[i] ? core : ground[i]
+      phase[i] = hard[i] ? 'core' : 'ramp'
+    }
+    // A two-point way has no interior at all. Pin both ends, or the structure
+    // collapses to the ground and vanishes entirely.
+    if (n === 2) { hard[0] = true; hard[1] = true; targetM[0] = core; targetM[1] = core }
 
     return { densified, ground, targetM, hard, phase, core, confidence: target.confidence }
   }
   const plans: WayPlan[] = []
-  for (const w of sorted) {
+  for (let k = 0; k < sorted.length; k++) {
     yield
-    plans.push(planWay(w))
+    plans.push(planWay(sorted[k], k))
+  }
+
+  // A BRIDGE IS ONE THING IN MANY PIECES. A three-metre piece at the end of a
+  // river bridge crosses nothing and dips over nothing, so alone it asked for
+  // the default five metres and stood up as a hump. A piece that knows nothing
+  // takes the level of the nearest piece of the same structure that does.
+  if (known.size > 0) {
+    const atEnd = new Map<number, number[]>()
+    const ends = (k: number): number[] => [nodeOf[k][0], nodeOf[k][nodeOf[k].length - 1]]
+    for (let k = 0; k < sorted.length; k++) {
+      if (carriedAs[k] !== 'bridge') continue
+      for (const n of ends(k)) { const l = atEnd.get(n); if (l) l.push(k); else atEnd.set(n, [k]) }
+    }
+    const queue = [...known.keys()].sort((a, b) => a - b)
+    for (let q = 0; q < queue.length; q++) {
+      const from = queue[q]
+      for (const n of ends(from)) for (const k of atEnd.get(n) ?? []) {
+        if (known.has(k) || plans[k].confidence === 'surveyed') continue
+        const offset = known.get(from)!
+        known.set(k, offset)
+        queue.push(k)
+        const p = plans[k], core = corridorHighM(p.ground) + offset
+        for (let i = 0; i < p.targetM.length; i++) if (p.hard[i]) p.targetM[i] = core
+        p.core = core
+        p.confidence = 'inferred'
+      }
+    }
   }
 
   // ── 5. Chains ───────────────────────────────────────────────────────────────
@@ -600,7 +776,7 @@ export function* verticalNetworkSteps(
   const interiorDecks = new Map<number, { elevationM: number; functional: FunctionalType }>()
   const attachmentSeeds = new Map<string, number>()
   for (let w = 0; w < sorted.length; w++) {
-    if (sorted[w].tags.structure !== 'bridge') continue
+    if (carriedAs[w] !== 'bridge') continue
     const plan = plans[w]
     for (let i = 1; i < sorted[w].points.length - 1; i++) {
       const p = sorted[w].points[i]
@@ -633,7 +809,13 @@ export function* verticalNetworkSteps(
   const crossingFloors = new Map<string, number>()
   /** Ways carrying at least one crossing floor. */
   const floorWays = new Set<number>()
-  const wayIndex = new Map(sorted.map((w, i) => [w.id, i] as const))
+  // A line raised on its embankment over a street: the whole mapped bank stands
+  // at that height, and the line comes down beyond it at its own legal grade.
+  for (const [k, height] of raisedBy) {
+    for (let i = 0; i < plans[k].ground.length; i++) crossingFloors.set(`${k}:${i}`, plans[k].ground[i] + height)
+    plans[k].confidence = 'inferred'
+    floorWays.add(k)
+  }
   /**
    * (Re)derive the floors from what the lower ways stand at. First from their
    * INTENT; then, after a solve, from where they actually ended up — a slip
@@ -687,6 +869,8 @@ export function* verticalNetworkSteps(
     const owners: Array<Array<{ way: number; idx: number }>> = []
     let station = 0
     let grade = Infinity
+    /** A ramp laid out steeper than the norm keeps its shape: see sunk-ways. */
+    let steepest = 0
     let lastPoint: THREE.Vector2 | null = null
 
     for (let c = 0; c < chain.length; c++) {
@@ -694,6 +878,7 @@ export function* verticalNetworkSteps(
       const plan = plans[wayIdx]
       const n = plan.densified.points.length
       grade = Math.min(grade, MAX_GRADE[sorted[wayIdx].functional])
+      steepest = Math.max(steepest, plan.gradeM ?? 0)
 
       for (let k = 0; k < n; k++) {
         const i = reversed ? n - 1 - k : k
@@ -733,6 +918,7 @@ export function* verticalNetworkSteps(
       }
     }
 
+    grade = Math.max(grade, steepest)
     const { elevationM, relaxed } = lipschitzEnvelope(verts, grade)
     // The general envelope can relax conflicting hard seeds. An existing deck
     // attachment is a boundary condition: lift the approach, never detach it.
@@ -878,13 +1064,14 @@ export function* verticalNetworkSteps(
       groundM: plan.ground,
       phase,
       breakpoints: [...new Set(breakpoints)].sort((a, b) => a - b),
-      structure: w.tags.structure,
+      structure: carriedAs[i],
       functional: w.functional,
       confidence: relaxedWay[i]
         ? bestConfidence(plan.confidence, 'assumed') === 'assumed'
           ? 'assumed' : plan.confidence
         : plan.confidence,
       relaxed: relaxedWay[i],
+      ...(carriedAs[i] !== 'bridge' && carriedAs[i] !== 'floating' && plan.hard.some(Boolean) ? { sunk: true } : {}),
     }
   }
   const profiles: SolvedProfile[] = []
