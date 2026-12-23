@@ -74,6 +74,13 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
   const found = runClashTests({ positions, offsets, modelIndex: side, group, classIndex, duplicates: Uint32Array.from({ length: n }, (_x, i) => i), tests },
     (p) => o.onProgress?.(p.test === DUPLICATE_TEST ? 0.02 : (tests.findIndex((t) => t.id === p.test) + (p.total ? p.done / p.total : 1)) / Math.max(1, tests.length)))
 
+  // A column both have is joined to its beams in the model of the structure: that the
+  // architect's one meets those same beams is that joint again, not a clash.
+  const twins = new Map<number, number[]>(), TOUCH = 0.05
+  for (const c of found) if (c.test !== DUPLICATE_TEST && byDesign(all[c.a], all[c.b]) === 'twice') for (const [x, y] of [[c.a, c.b], [c.b, c.a]]) twins.set(x, [...(twins.get(x) ?? []), y])
+  const near = (a: ArrayLike<number>, b: ArrayLike<number>): boolean => [0, 1, 2].every((k) => a[k] <= b[k + 3] + TOUCH && b[k] <= a[k + 3] + TOUCH)
+  const joint = (x: number, y: number): boolean => (twins.get(x) ?? []).some((t) => side[t] === side[y] && near(all[t].box, all[y].box))
+
   const left: Partial<Record<DesignReason, number>> = {}, seen = new Set<string>(), clashes: RoundClash[] = []
   for (const c of found) {
     const copy = c.test === DUPLICATE_TEST, [i, j] = all[c.a].d <= all[c.b].d ? [c.a, c.b] : [c.b, c.a], a = all[i], b = all[j]
@@ -82,7 +89,7 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     const key = `${Math.min(i, j)}:${Math.max(i, j)}`
     if (seen.has(key)) continue
     seen.add(key)
-    const why = copy ? null : byDesign(a, b)
+    const why = copy ? null : byDesign(a, b) ?? (joint(i, j) || joint(j, i) ? 'twice' : null)
     if (why) { left[why] = (left[why] ?? 0) + 1; continue }
     // The engine gives the middle of two triangles that touch, and those of a slab are as big as
     // the slab: metres away from the pipe. What the two boxes share says where; that point, only

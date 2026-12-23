@@ -52,6 +52,15 @@ describe('crossing the files', () => {
     // Lined with plaster: still the same one.
     expect(cross(sides(file([col([-0.05, 0, -0.05], { size: [0.5, 3, 0.5] })]), file([col([0, 0, 0])]))).byDesign).toEqual({ twice: 1 })
   })
+  it('a beam that rests on the engineer’s column does not clash with the architect’s one', () => {
+    const lined = col([-0.05, 0, -0.05], { size: [0.5, 3, 0.5] }), b: Box = { at: [0.2, 2.5, 0.05], size: [5, 0.5, 0.3] }
+    expect(cross(sides(file([lined]), file([col([0, 0, 0]), b])))).toMatchObject({ clashes: [], byDesign: { twice: 2 } })
+    // Without its twin there is no joint to speak of.
+    expect(cross(sides(file([lined]), file([b]))).clashes).toHaveLength(1)
+  })
+  it('a wall across another one is not the same wall', () => {
+    expect(cross(sides(file([{ c: 'IFCWALL', at: [0, 0, 0], size: [5, 3, 0.2] }]), file([{ c: 'IFCWALL', at: [2, 0, -2], size: [0.2, 3, 5] }]))).clashes).toHaveLength(1)
+  })
   it('made to be inside: a socket in a wall, a ceiling on a slab. A duct through a ceiling is not', () => {
     const wall: Box = { c: 'IFCWALL', at: [0, 0, 0], size: [5, 3, 0.2] }, ceiling: Box = { c: 'IFCCOVERING', at: [0, 2.9, 0], size: [5, 0.1, 5] }
     expect(cross(sides(file([wall]), file([{ c: 'IFCOUTLET', at: [1, 1, 0.15], size: [0.1, 0.1, 0.1] }])))).toMatchObject({ clashes: [], byDesign: { mounted: 1 } })
