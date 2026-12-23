@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseOsmFeatures, type OsmFeature } from './osm-features'
 import { buildLinearLayer, groundFrameFor, solveSceneVertical, type LayerMeshOptions } from './osm-scene'
+import { GROUND_LID, isRampTop } from './road-structures'
 import { sceneEarthworks, openingAt } from './street-earthworks'
 import { findLevelCrossings, sampleProfile, type SolvedProfile, type VerticalWay } from './vertical-network'
 import { latLonToNormalized } from './geo-math'
@@ -182,6 +183,24 @@ describe('a tunnel mouth', () => {
 })
 
 describe('the street past the top of a ramp', () => {
+  it('meets the lid at street level, and only there', () => {
+    // Over the street, the lid's edge let a strip of bare ground be seen under it.
+    const s = site('tunnel mouth'), works = sceneEarthworks(s.features, s.opts, 'road')!
+    const tops = works.cuts.flatMap((r) => r.outer.filter((a, i) => isRampTop(a, r.outer[(i + 1) % r.outer.length])))
+    expect(tops.length).toBeGreaterThan(0)
+    const m = groundFrameFor(s.opts).mToN
+    buildLinearLayer(s.features, 'road', s.opts)!.object.traverse((o) => {
+      if (o.name !== GROUND_LID) return
+      const p = (o as THREE.Mesh).geometry.getAttribute('position')
+      for (let i = 0; i < p.count; i++) {
+        const top = tops.some((t) => Math.hypot(t.x - p.getX(i) / m, t.y - p.getY(i) / m) < 0.05)
+        const h = p.getZ(i) / m
+        if (top) expect(h).toBeLessThan(0.1)
+        else expect(h).toBeLessThanOrEqual(0.451)
+      }
+    })
+  })
+
   it('lies under the asphalt where the ground slopes across, too', () => {
     // 8 % each way: across the avenue, which runs from south-west to north-east.
     const o = latLonToNormalized(41.401583, 2.184583)

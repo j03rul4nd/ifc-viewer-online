@@ -87,7 +87,7 @@ import { runToEnd, type Steps } from './steps'
 import { sceneEarthworksSteps, type SceneEarthworks } from './street-earthworks'
 import { CUT_FROM_M, CUT_WORTH_M } from './earthworks'
 import {
-  appendEarthworks, deckBay, frame as appendFrame, lidMesh, pier as appendPier, platformBase, structureMesh,
+  appendEarthworks, deckBay, frame as appendFrame, isRampTop, lidMesh, LID_TOP_LIFT_M, pier as appendPier, platformBase, structureMesh,
   INTERIOR_ORDER, LID_LIFT_M, StructureSink,
 } from './road-structures'
 import { isSeaCut } from './coastline'
@@ -3685,9 +3685,16 @@ function* lidSteps(
   works: SceneEarthworks, opts: LayerMeshOptions, frame: GroundFrame, origin: { nx: number; ny: number },
 ): Steps<Float32Array> {
   const mToN = frame.mToN, out: number[] = []
-  const lift = LID_LIFT_M * mToN
   for (const r of works.cuts) {
     yield
+    // At the top of a ramp the lid comes down to the street: standing over it, it
+    // let the ground be seen under its edge, a pale line across every carriageway.
+    const tops = [r.outer, ...r.holes].flatMap((ring) => ring.flatMap((a, i) => {
+      const b = ring[(i + 1) % ring.length]
+      return isRampTop(a, b) ? [a, b] : []
+    }))
+    const lift = (p: { x: number; y: number }): number =>
+      (tops.some((t) => Math.abs(t.x - p.x) < 0.02 && Math.abs(t.y - p.y) < 0.02) ? LID_TOP_LIFT_M : LID_LIFT_M) * mToN
     const v2 = (p: { x: number; y: number }): THREE.Vector2 => new THREE.Vector2(p.x, p.y)
     const outer = r.outer.map(v2), holes = r.holes.map((h) => h.map(v2))
     let faces: number[][]
@@ -3700,7 +3707,7 @@ function* lidSteps(
     }
     const z = points.map((p) => {
       const nx = origin.nx + p.x * mToN, ny = origin.ny + p.y * mToN
-      return (frame.hasTerrain && opts.groundGrid ? frame.zAtElevationM(drawnGroundM(opts.groundGrid, nx, ny)) : frame.groundZ(nx, ny)) + lift
+      return (frame.hasTerrain && opts.groundGrid ? frame.zAtElevationM(drawnGroundM(opts.groundGrid, nx, ny)) : frame.groundZ(nx, ny)) + lift(p)
     })
     for (const [i, j, k] of tris) {
       const a = points[i], b = points[j], c = points[k]

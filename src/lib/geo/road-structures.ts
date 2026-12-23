@@ -234,6 +234,10 @@ function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [n
 /** Is a tunnel mouth drawn at this point of a cutting's end? */
 const atMouth = (works: Earthworks, x: number, y: number): boolean => works.portals.some((q) => onMouth(q, x, y, 2))
 
+/** The end of a cutting where the road has come up to the street. */
+export const isRampTop = (a: RegionVertex, b: RegionVertex): boolean =>
+  a.cap && Math.max(a.roadGroundM - a.roadM, b.roadGroundM - b.roadM) < 0.35
+
 function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
   const f = sink.frame, m = f.mToN
   for (const w of works.ways) {
@@ -281,7 +285,7 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
   for (const r of works.cuts) for (const { a, b, inward } of edges(r)) {
     // An end is a ramp's top or a tunnel's mouth. Where it is neither, the road
     // stops at the edge of what was downloaded, and the hole has to be closed.
-    if (a.cap && (Math.max(a.roadGroundM - a.roadM, b.roadGroundM - b.roadM) < 0.35 || atMouth(works, (a.x + b.x) / 2, (a.y + b.y) / 2))) continue
+    if (isRampTop(a, b) || (a.cap && atMouth(works, (a.x + b.x) / 2, (a.y + b.y) / 2))) continue
     const ga = f.groundZ(a.x, a.y), gb = f.groundZ(b.x, b.y)
     const ta = ga + COPING_H_M * m, tb = gb + COPING_H_M * m
     const ra = Math.min(ga, roadZ(f, a)) - 0.3 * m, rb = Math.min(gb, roadZ(f, b)) - 0.3 * m
@@ -389,6 +393,12 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): 
     const e = p.bore[p.bore.length - 1], n = normal(p.bore.length - 1), z = f.z(e.bedM, e.groundM), k = 0.02
     sink.quad([shift(e, n, -h), shift(e, n, h), shift(e, n, h), shift(e, n, -h)], [z, z, z + p.heightM * m, z + p.heightM * m],
       [-p.into.x, -p.into.y, 0], LINING, [k, k, k, k])
+  }
+  // The floor of the bore stands a hand over the bed outside: closed, or a sliver
+  // of sky shows under it at the kerb.
+  {
+    const l = onLine(h), r = onLine(-h)
+    sink.wall(r, l, bed - 0.1 * m, bed - 0.1 * m, bed + 0.2 * m, bed + 0.2 * m, { x: -p.into.x, y: -p.into.y }, FLOOR, 0.6, 0.6)
   }
   // The threshold: the bed goes on under the jambs, or the corners show through.
   const sill = (d: number, back: number): P2 => shift(onLine(d), p.into, back)
@@ -598,6 +608,8 @@ export function structureMesh(sink: StructureSink, origin: P2): THREE.Mesh | nul
 const LID_NUDGE = 0.003
 /** Over the ground, above everything laid on it, metres. */
 export const LID_LIFT_M = 0.45
+/** The same at the top of a ramp, where the street begins again. */
+export const LID_TOP_LIFT_M = 0.08
 
 /**
  * THE GROUND IS OPENED WITH A LID THAT CANNOT BE SEEN.
