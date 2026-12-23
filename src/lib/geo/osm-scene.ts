@@ -121,6 +121,8 @@ export interface LayerMeshOptions {
   exaggeration?: number
   /** DEM vertex spacing, metres — what geometry is densified against. */
   groundStepM?: number
+  /** Mean sea level in the elevation's own datum, metres (water-bed seaDatumM). 0 when absent. */
+  seaLevelM?: number
   /**
    * The solved vertical field, keyed by feature id.
    *
@@ -752,6 +754,7 @@ export function groundFrameFor(opts: LayerMeshOptions): GroundFrame {
     sampleGroundM: opts.sampleGroundM,
     exaggeration: opts.exaggeration,
     groundStepM: opts.groundStepM,
+    seaLevelM: opts.seaLevelM,
   })
 }
 

@@ -89,3 +89,43 @@ export function openWaterLevelAt(level: WaterLevelAt, frame: GroundFrame, margin
       && level(nx, ny - d) !== null && level(nx, ny + d) !== null ? l : null
   }
 }
+
+/** Below this the elevation agrees with mean sea level and 0 stands. */
+const SEA_DATUM_MIN_M = 6
+/** Most the middle half of the samples may spread for them to be a water surface. */
+const SEA_SPREAD_M = 5
+
+/**
+ * Mean sea level in the elevation's own datum, metres.
+ *
+ * It is 0 in most of the world. Part of the northern data is measured from the
+ * ellipsoid instead, some 17 m lower in Helsinki, and there the sea was drawn 17 m
+ * under its own harbour. The elevation says so itself: read over the mapped
+ * sea, it is flat and nowhere near 0. A low percentile, because what stands on
+ * the water stands above it; and only a large, even difference counts, or a port
+ * full of ships would lift the sea.
+ */
+export function seaDatumM(
+  features: ReadonlyArray<OsmFeature>, frame: GroundFrame,
+): number {
+  if (!frame.hasTerrain) return 0
+  const samples: number[] = []
+  for (const f of features) {
+    if (f.kind !== 'water' || !f.isSea || !f.ring || f.ring.length < 3) continue
+    const toN = (p: { lat: number; lon: number }): P => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } }
+    const ring = f.ring.map(toN), o = ring[0]
+    const local = (p: P): P => ({ x: (p.x - o.x) / frame.mToN, y: (p.y - o.y) / frame.mToN })
+    const r = ring.map(local)
+    const on = ringTester(r), isles = (f.holes ?? []).map((h) => ringTester(h.map((p) => local(toN(p)))))
+    const xs = r.map((p) => p.x), ys = r.map((p) => p.y)
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys)
+    const step = Math.max(20, Math.max(x1 - x0, y1 - y0) / 40)
+    for (let x = x0 + step / 2; x < x1; x += step) for (let y = y0 + step / 2; y < y1; y += step) {
+      if (on(x, y) && !isles.some((i) => i(x, y))) samples.push(frame.groundM(o.x + x * frame.mToN, o.y + y * frame.mToN))
+    }
+  }
+  if (samples.length < 20) return 0
+  samples.sort((a, b) => a - b)
+  const q = (k: number): number => samples[Math.floor(k * (samples.length - 1))]
+  return q(0.1) >= SEA_DATUM_MIN_M && q(0.75) - q(0.25) <= SEA_SPREAD_M ? q(0.1) : 0
+}

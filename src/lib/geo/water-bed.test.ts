@@ -4,7 +4,7 @@ import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './ge
 import { resolveFeatureStyle } from './osm-features'
 import type { OsmFeature } from './osm-features'
 import { buildSurfaceLayer, waterLevelM } from './osm-scene'
-import { openWaterLevelAt, waterLevelAt } from './water-bed'
+import { openWaterLevelAt, seaDatumM, waterLevelAt } from './water-bed'
 
 const LAT = 60.17, LON = 24.95
 const O = latLonToNormalized(LAT, LON), K = metresToNormalized(LAT)
@@ -52,5 +52,21 @@ describe('the ground drawn under the water', () => {
     let over = -Infinity
     for (let i = 0; i < pos.count; i++) if (Math.abs((pos.getY(i) - O.ny) / K) < 50) over = Math.max(over, pos.getZ(i))
     expect(over).toBeLessThan(frame.zAtElevationM(0))
+  })
+})
+
+describe('the sea\'s level in the elevation\'s own datum', () => {
+  const sea = feature('s', 'water', box(-600, -600, 600, 600), { isSea: true })
+  it('is 0 where the elevation agrees, ships and all', () => {
+    expect(seaDatumM([sea], frameOf(() => 0.3))).toBe(0)
+    // Port Vell: a third of the basin reads as decks and terminal roofs.
+    expect(seaDatumM([sea], frameOf((x) => (x > 200 ? 9 : 1)))).toBe(0)
+  })
+  it('is what the water reads where heights come from the ellipsoid', () => {
+    expect(seaDatumM([sea], frameOf((x, y) => 17.2 + Math.sin(x + y) * 0.6))).toBeCloseTo(16.7, 0)
+  })
+  it('is 0 with no relief, and with no sea', () => {
+    expect(seaDatumM([sea], createGroundFrame({ anchorLat: LAT }))).toBe(0)
+    expect(seaDatumM([feature('r', 'water', box(-100, -400, 100, 400))], frameOf(() => 40))).toBe(0)
   })
 })
