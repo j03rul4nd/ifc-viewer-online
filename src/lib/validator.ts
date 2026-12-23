@@ -18,6 +18,8 @@ import { useValidationStore } from '../stores/validationStore'
 import { useModelStore }      from '../stores/modelStore'
 import { useSceneStore }      from '../stores/sceneStore'
 import { modelRegistry }      from './model-registry'
+import i18n from 'i18next'
+import { lacksIfc, refuseWithoutIfc } from './ifc-availability'
 import { toast, toastFromError } from '../stores/toastStore'
 import { createLogger }       from './logger'
 import { isMemoryConstrained } from './loading/device-profile'
@@ -321,6 +323,10 @@ function resolveBuffer(modelId?: string): ArrayBuffer | null {
     const storeBuf = useModelStore.getState().getBuffer(targetId)
     if (storeBuf) return storeBuf
 
+    // Registered without its IFC (a converted model). The legacy buffer below
+    // is some other model's: its result would be reported as this one's.
+    if (modelRegistry.get(targetId)) return null
+
     log.warn(`resolveBuffer: "${targetId}" not in registry or store — falling back to legacy buffer`)
   }
   return useModelStore.getState().ifcBuffer
@@ -563,6 +569,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
   } = useValidationStore.getState()
 
   // ── Pre-flight ────────────────────────────────────────────────────────────
+  if (refuseWithoutIfc(resolvedId)) return
   const bufferError = validateBufferForWorker(ifcBuffer)
   if (bufferError) {
     log.warn('Pre-flight failed:', bufferError.message)
@@ -983,8 +990,12 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
  * @param force  Bypass the per-model result cache (use for explicit user re-runs).
  */
 export async function runValidationAll(rules?: RulesConfig, force = false): Promise<void> {
-  const models = useSceneStore.getState().models
-  const ids = models.map((m) => m.id)
+  const all = useSceneStore.getState().models.map((m) => m.id)
+  // Models opened without their IFC cannot be validated: say so once, and
+  // validate the rest. With nothing else, the single path below says it.
+  const ids = all.filter((id) => !lacksIfc(id))
+  if (ids.length === 0 && all.length > 0) return runValidation(all[0], rules, force)
+  if (ids.length < all.length) toast(i18n.t('toasts:model.someNeedIfc', { count: all.length - ids.length }), 'info')
 
   // Zero or one model → defer to the normal single-model path (active model).
   if (ids.length <= 1) {

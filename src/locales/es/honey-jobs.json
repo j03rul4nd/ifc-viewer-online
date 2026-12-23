@@ -56,6 +56,7 @@
   },
   "large": {
     "offer": "«{{name}}» ({{size}} MB) puede ser demasiado grande para este dispositivo. Inicia sesión y lo convertimos en nuestro servidor (archivos de hasta 150 MB). Te avisamos por correo cuando esté listo.",
+    "offerSignedIn": "«{{name}}» ({{size}} MB) puede ser demasiado grande para este dispositivo. Podemos convertirlo en nuestro servidor (archivos de hasta 150 MB). Te avisamos por correo cuando esté listo.",
     "convert": "Convertirlo por mí",
     "uploading": "Subiendo…",
     "queued": "En cola.",

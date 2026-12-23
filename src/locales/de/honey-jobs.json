@@ -56,6 +56,7 @@
   },
   "large": {
     "offer": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Melden Sie sich an, und wir konvertieren die Datei auf unserem Server (Dateien bis 150 MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
+    "offerSignedIn": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Wir können die Datei auf unserem Server konvertieren (Dateien bis 150 MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
     "convert": "Für mich konvertieren",
     "uploading": "Wird hochgeladen…",
     "queued": "In der Warteschlange.",

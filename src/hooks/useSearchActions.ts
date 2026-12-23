@@ -4,6 +4,7 @@
 // panel command bus), so the search box adds a way in and no second behaviour.
 
 import { useRef } from 'react'
+import { refuseWithoutIfc } from '../lib/ifc-availability'
 import { useTranslation } from 'react-i18next'
 import { useCoverStudioStore } from '../stores/coverStudioStore'
 import { useClipStudioStore } from '../stores/clipStudioStore'
@@ -173,7 +174,7 @@ export function useSearchActions(host: SearchHost): (action: SearchAction) => vo
         break
       case 'rename': {
         const s = h.selected
-        if (!s) break
+        if (!s || refuseWithoutIfc(s.modelId)) break
         const expressId = Number(s.id)
         const pending = useEditorStore.getState().diffs.filter((d) => d.type === 'RENAME' && d.expressId === expressId && d.field === 'Name').pop()
         useEditorStore.getState().addCommand({

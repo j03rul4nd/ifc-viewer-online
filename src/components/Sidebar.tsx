@@ -1,4 +1,5 @@
 import { TwinLiveSection } from './TwinLiveSection'
+import { lacksIfc, needsIfcText } from '../lib/ifc-availability'
 import React, { useState, useEffect, useMemo, useCallback, useRef, Suspense } from 'react'
 import { openLayerInspector } from './layer-inspector/open-layer'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -2109,11 +2110,12 @@ function TakeoffPanel() {
           </div>
           <div className="text-[13px] text-[var(--text-dim)] mb-1">{t('takeoff.title')}</div>
           <div className="text-[11.5px] text-[var(--text-faint)] leading-relaxed mb-4">
-            {t('takeoff.description')}
+            {lacksIfc(modelId) ? needsIfcText() : t('takeoff.description')}
           </div>
           <button
+            disabled={lacksIfc(modelId)}
             onClick={() => void computeTakeoff(modelId)}
-            className="px-3.5 py-1.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12px] text-[var(--text-dim)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors"
+            className="px-3.5 py-1.5 rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[12px] text-[var(--text-dim)] hover:text-[var(--text)] hover:border-[var(--border-strong)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {t('takeoff.computeQuantities')}
           </button>

@@ -13,6 +13,7 @@ import { clashText } from '../lib/clash/i18n'
 import { useUIStore } from '../stores/uiStore'
 import { haptic } from '../lib/haptics'
 import { useSceneStore } from '../stores/sceneStore'
+import { lacksIfc, needsIfcText } from '../lib/ifc-availability'
 import { useDualScreenStore } from '../stores/dualScreenStore'
 import { useModelGroups } from '../hooks/useModelGroups'
 import { toast } from '../stores/toastStore'
@@ -197,7 +198,7 @@ function ToolMenu({
 }
 
 function MenuItem({
-  icon, label, onClick, active = false, disabled = false, badge,
+  icon, label, onClick, active = false, disabled = false, badge, title,
 }: {
   icon: React.ReactNode
   label: string
@@ -205,10 +206,12 @@ function MenuItem({
   active?: boolean
   disabled?: boolean
   badge?: number | string
+  title?: string
 }) {
   return (
     <button
       role="menuitem"
+      title={title}
       onClick={onClick}
       disabled={disabled}
       className={[
@@ -294,7 +297,6 @@ export default function Toolbar({
   const { diffs, canUndo, canRedo } = useEditorStore()
   const { undo, redo }              = useEditorHistory()
   const { validationMode, toggleValidationMode, result } = useValidationStore()
-  const qualityScore = result?.qualityScore ?? null
 
   const drawingsOpen = useDrawingStore((s) => s.panelOpen)
   const clashOpen = useClashStore((s) => s.open)
@@ -342,6 +344,11 @@ export default function Toolbar({
     run: runValidation, cancel: cancelValidation, canRun, isRunning, status: validationStatus,
     issueCount, errorCount, hasIssues, progress: validationProgress,
   } = useValidationRunner()
+
+  // A converted model came without its IFC: what reads it is disabled, with the reason.
+  const activeLacksIfc = lacksIfc(activeModelId ?? sceneModels[0]?.id)
+  // `result` is the last run's. Beside a model that cannot be validated it is another model's score.
+  const qualityScore = activeLacksIfc ? null : result?.qualityScore ?? null
 
   const [openMenu, setOpenMenu]   = useState<MenuId | null>(null)
   const sceneInputRef = useRef<HTMLInputElement>(null)
@@ -574,9 +581,9 @@ export default function Toolbar({
     >
       <Btn
         onClick={isRunning ? cancelValidation : () => void runValidation(undefined, undefined, true)}
-        disabled={!isRunning && !canRun}
-        variant={canRun || isRunning ? 'primary' : 'ghost'}
-        title={isRunning ? t('cancelValidation') : validationStatus === 'error' ? t('validationFailed') : t('runValidation')}
+        disabled={!isRunning && (!canRun || activeLacksIfc)}
+        variant={(canRun && !activeLacksIfc) || isRunning ? 'primary' : 'ghost'}
+        title={isRunning ? t('cancelValidation') : activeLacksIfc ? needsIfcText() : validationStatus === 'error' ? t('validationFailed') : t('runValidation')}
       >
         {isRunning ? SpinSVG : ValidateSVG}
         {isRunning
@@ -791,7 +798,8 @@ export default function Toolbar({
               setOpenMenu(null)
             }} />
           <MenuDivider />
-          <MenuItem icon={<Icons.Shield size={15} />} label={t('menu.idsCheck')} disabled={!canRun}
+          <MenuItem icon={<Icons.Shield size={15} />} label={t('menu.idsCheck')} disabled={!canRun || activeLacksIfc}
+            title={activeLacksIfc ? needsIfcText() : undefined}
             onClick={() => { onOpenIds(); setOpenMenu(null) }} />
           <MenuItem icon={<Icons.GitCompare size={15} />} label={t('menu.compareVersions')}
             onClick={() => { onOpenCompare(); setOpenMenu(null) }} />
@@ -947,6 +955,7 @@ export default function Toolbar({
               <MenuItem
                 icon={<span className="font-mono text-[var(--accent-text)] text-[9px] font-semibold">IFC</span>}
                 label={diffs.length > 0 ? t('exportIfcWithEdits', { count: diffs.length }) : t('exportIfc')}
+                disabled={activeLacksIfc} title={activeLacksIfc ? needsIfcText() : undefined}
                 onClick={() => void handleExportIfc()} />
               <MenuItem
                 icon={<span className="font-mono text-[var(--ok)] text-[9px] font-semibold">GLB</span>}
