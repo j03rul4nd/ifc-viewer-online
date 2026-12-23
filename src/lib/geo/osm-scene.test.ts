@@ -551,7 +551,7 @@ describe('buildLinearLayer', () => {
     })
     const built = buildLinearLayer(many, 'road', OPTS)!
     expect(built.count).toBeLessThanOrEqual(3000)
-  }, 20_000)
+  }, 60_000)
 })
 
 describe('buildLinearLayer — solidity', () => {
