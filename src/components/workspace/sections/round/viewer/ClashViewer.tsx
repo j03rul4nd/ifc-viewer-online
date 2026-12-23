@@ -158,8 +158,8 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
             {/* A shape as well as a colour. */}
             <span aria-hidden className={`mt-[3px] shrink-0 w-3 h-3 border border-[var(--border-control)] ${i ? 'rounded-full' : 'rounded-[2px]'}`} style={{ background: CLASH_COLORS[i] }} />
             <span className="min-w-0">
-              <span className="block break-words font-medium">{elementText(e) || classText(tr.lang, e.c, 1)}</span>
-              <span className="block break-words text-[12px] text-[var(--text-dim)]">{[classText(tr.lang, e.c, 1), sideText(p.run, e.d, tr), e.s].filter(Boolean).join(' · ')}</span>
+              <span className="block break-words font-medium">{elementText(e) || classText(tr.lang, e.c, 'label')}</span>
+              <span className="block break-words text-[12px] text-[var(--text-dim)]">{[classText(tr.lang, e.c, 'label'), sideText(p.run, e.d, tr), e.s].filter(Boolean).join(' · ')}</span>
             </span>
           </li>
         ))}

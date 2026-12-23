@@ -34,7 +34,7 @@ describe('words of the clashes', () => {
     const es = (o: Partial<ClashCause>, r = run()) => causeText(cause(o), r, clashT('es-ES'))
     expect(es({ kind: 'one-element', main: beam })).toEqual({ title: 'La viga V-12 cruza 14 conductos', why: 'Un solo elemento está en todos estos choques. Quizá baste con moverlo o abrirle huecos.' })
     expect(es(all[3]).title).toBe('La viga V-12 cruza 14 elementos de Climatización')
-    expect(es(all[0]).title).toBe('Climatización está desplazado 0,30 m respecto a Estructura')
+    expect(es(all[0]).title).toBe('El modelo de Climatización está desplazado 0,30 m respecto a Estructura')
     expect(es(all[4])).toMatchObject({ title: 'Vigas y conductos se cruzan igual en 3 plantas', why: expect.stringContaining('HEB y D200') })
     expect(es({}).title).toBe('La viga V-12 cruza el conducto D-3')
     // Both columns: then whose each one is.
@@ -43,7 +43,7 @@ describe('words of the clashes', () => {
     expect(causeText(cause({ kind: 'one-element', main: beam }), run(), clashT('en')).title).toBe('Beam V-12 crosses 14 ducts')
   })
   it('names: the class nobody listed, the file when the discipline is not known or is twice', () => {
-    expect(classText('es', 'IFCWALLSTANDARDCASE', 2)).toBe('muros'); expect(classText('es', 'IFCREACTORTHING', 1)).toBe('IfcREACTORTHING'); expect(classText('ja', 'IfcBeam', 2)).toBe('梁')
+    expect(classText('es', 'IFCWALLSTANDARDCASE', 2)).toBe('muros'); expect(classText('es', 'IFCWALL', 'label')).toBe('muro'); expect(classText('fr', 'IFCLIGHTFIXTURE', 'label')).toBe('luminaire'); expect(classText('it', 'IFCSTAIR', 'label')).toBe('scala'); expect(classText('ca', 'IFCSTAIRFLIGHT', 'label')).toBe('escala'); expect(classText('en', 'IFCCURTAINWALL', 'label')).toBe('curtain wall'); expect(classText('es', 'IFCREACTORTHING', 1)).toBe('IfcREACTORTHING'); expect(classText('ja', 'IfcBeam', 2)).toBe('梁')
     const tr = clashT('es')
     expect(sideText(run([side('', 'PRJ-ORG-ZZ-XX-M3-S-0001.ifc')]), 0, tr)).toBe('Estructura'); expect(sideText(run([side('', 'casa.ifc')]), 0, tr)).toBe('casa.ifc')
     expect(sideText(run([side('S', 'nave.ifc'), side('', 'PRJ-ORG-ZZ-XX-M3-S-0001.ifc')]), 0, tr)).toBe('nave.ifc')
