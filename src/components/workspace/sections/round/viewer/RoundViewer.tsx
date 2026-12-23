@@ -72,6 +72,9 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
   const [seen, setSeen] = useState<{ key: string; seen: Seen }>({ key: '', seen: NOTHING })
   const [busy, setBusy] = useState<'pictures' | null>(null)
 
+  /** The second version is about to land in the scene: for a moment both would be seen. */
+  const [landing, setLanding] = useState(false)
+
   const props = useRef(p); props.current = p
   const s = useRef({
     alive: true,
@@ -102,8 +105,16 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
 
   const mark = useCallback((side: RoundSideName, to: Load): void => {
     s.load[side] = to
-    if (s.alive) setLoad({ ...s.load })
+    if (s.alive) { setLoad({ ...s.load }); setLanding(false) }
   }, [s])
+  useEffect(() => {
+    const onMsg = (e: MessageEvent): void => {
+      const d = e.data as { source?: string; type?: string; phase?: string } | null
+      if (e.source === frame.current?.contentWindow && e.origin === location.origin && d?.source === 'ifc-validator' && d.type === 'model-progress' && d.phase === 'uploading' && s.at) setLanding(true)
+    }
+    addEventListener('message', onMsg)
+    return () => removeEventListener('message', onMsg)
+  }, [s, frame])
 
   /** Shows one version and hides the other. Filters are put back by the viewer, so rooms stay hidden. */
   const only = useCallback(async (side: RoundSideName): Promise<void> => {
@@ -200,7 +211,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
   }), [s, enqueue, open, only, across, send])
 
   // ── What it says ────────────────────────────────────────────────────────────
-  const mine = p[p.side], state = load[p.side], want = idsOf(p.target, p.side), got = seen.seen[p.side]
+  const mine = p[p.side], state = load[p.side], got = seen.seen[p.side]
   const opening = SIDES.find((x) => load[x] === 'loading') ?? (state === 'idle' ? p.side : undefined)
   const what = opening && p[opening] ? `${p[opening]!.label} · ${p[opening]!.file.name}` : ''
   const wait = busy === 'pictures' ? v('Taking the pictures…') : opening ? v('Opening {{name}}…', { name: what }) : ''
@@ -214,8 +225,8 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
     else if (got.found < got.of) found = v('Elements found in this version: {{found}} of {{of}}', { found: got.found, of: got.of })
   }
   if (asked && state === 'ready' && seen.key !== key) found = v('Looking for the element…')
-  // The scene stays in sight while the version before opens for a picture.
-  const cover = wrong || (state !== 'ready' || busy ? wait : '')
+  // The scene stays in sight while the other version is read; only its landing and the pictures are covered.
+  const cover = wrong || (state !== 'ready' || busy || (landing && opening) ? wait : '')
 
   return (
     <section className={`flex flex-col min-h-0 min-w-0 text-[var(--text)] ${p.className ?? ''}`} data-testid="round-viewer" data-state={state} data-side={p.side}>
