@@ -11,8 +11,8 @@ describe('home page copy', () => {
     expect(PATH_ORDER).toEqual(['deliver', 'receive', 'build'])
     for (const l of HOME_LANGS) {
       const c = HOME_COPY[l]
-      expect(c.h1.length, l).toBeGreaterThan(10)
-      expect(c.h1, l).not.toMatch(/^IFC Viewer Online$/)
+      expect(c.promise.length, l).toBeGreaterThan(10)
+      expect(c.promise, l).not.toMatch(/^IFC Viewer Online$/)
       for (const id of PATH_ORDER) for (const k of ['who', 'title', 'body', 'cta'] as const) expect(c.paths[id][k].trim(), `${l}.${id}.${k}`).not.toBe('')
     }
   })
@@ -45,7 +45,7 @@ describe('home page copy', () => {
 
   it('the headline is rendered from this module, and the two jobs sit before the feature list', () => {
     const src = read('src/components/Landing.tsx')
-    expect(src).toContain('{HOME_COPY[homeLang(langShort)].h1}')
+    expect(src).toContain('const hero = HOME_COPY[homeLang(langShort)]')
     expect(src.indexOf('<JobsSection')).toBeGreaterThan(0)
     expect(src.indexOf('<JobsSection')).toBeLessThan(src.indexOf('<MoreSection'))
   })

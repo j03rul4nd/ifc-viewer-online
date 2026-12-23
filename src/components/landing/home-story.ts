@@ -24,7 +24,7 @@ export interface StoryCopy {
   receiving: string
   /** Facts under the button, as one line. */
   facts: string
-  proof: { label: string; title: string; body: string; cta: string }
+  proof: { label: string; title: string; body: string; cta: string; names: string; materials: string; empty: string; checkedIn: string }
   how: { label: string; title: string; steps: [Item, Item, Item] }
   jobs: {
     label: string
@@ -39,18 +39,26 @@ export interface StoryCopy {
   final: { title: string; sub: string }
 }
 
+/** What the validator says about the apartment building in the clip: read off
+ *  the capture ifc-validation-issues-highlighted-in-3d (0 errors, 836 warnings). */
+export const PROOF_RESULT = { file: 'vienna.ifc', mb: 12.9, seconds: 3.5, score: 78, names: 507, materials: 239, empty: 87 } as const
+
 export const STORY: Record<HomeLang, StoryCopy> = {
   en: {
-    sub: 'Drop in a model and get a Health Score from 0 to 100 within seconds. Each problem is listed and shown in 3D. The file stays on your computer, and you need no account.',
+    sub: 'It opens in your browser, with nothing to install and no account.\nThe file stays on your device.',
     open: 'Open an IFC file',
-    sample: 'No file at hand? Open the sample model',
+    sample: 'Try it with a sample',
     receiving: 'Receiving models from subcontractors? See a delivery check',
-    facts: 'Free. Nothing uploaded. IFC2x3, IFC4 and IFC4.3.',
+    facts: 'IFC2x3, IFC4 and IFC4.3',
     proof: {
       label: 'What you get',
       title: 'A score, and a list of what to fix first',
       body: 'This apartment building scores 78 out of 100. The biggest problem comes first: 507 elements share their name with another one. Press Fix all 507 and your browser renames them.',
       cta: 'Try it with your own model',
+      names: 'Duplicate names',
+      materials: 'Missing materials',
+      empty: 'Empty names',
+      checkedIn: 'Checked in',
     },
     how: {
       label: 'How it works',
@@ -107,16 +115,20 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Open your IFC and see the score', sub: 'Free, in your browser, with nothing uploaded.' },
   },
   es: {
-    sub: 'Arrastra un modelo y obtén un Health Score de 0 a 100 en segundos. Cada problema aparece en una lista y en 3D. El archivo no sale de tu ordenador y no hace falta cuenta.',
+    sub: 'Se abre en el navegador, sin instalar nada y sin cuenta.\nEl archivo no sale de tu dispositivo.',
     open: 'Abrir un archivo IFC',
-    sample: '¿No tienes un archivo a mano? Abre el modelo de ejemplo',
+    sample: 'Probar con un ejemplo',
     receiving: '¿Recibes modelos de subcontratas? Mira una revisión de entrega',
-    facts: 'Gratis. No se sube nada. IFC2x3, IFC4 e IFC4.3.',
+    facts: 'IFC2x3, IFC4 e IFC4.3',
     proof: {
       label: 'Lo que obtienes',
       title: 'Una nota y la lista de lo que hay que corregir primero',
       body: 'Este edificio de viviendas saca un 78 sobre 100. El problema más grande va primero: 507 elementos comparten nombre con otro. Pulsa Corregir 507 y tu navegador los renombra.',
       cta: 'Pruébalo con tu propio modelo',
+      names: 'Nombres duplicados',
+      materials: 'Sin material',
+      empty: 'Nombres vacíos',
+      checkedIn: 'Revisado en',
     },
     how: {
       label: 'Cómo funciona',
@@ -173,16 +185,20 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Abre tu IFC y mira la nota', sub: 'Gratis, en tu navegador, sin subir nada.' },
   },
   ca: {
-    sub: 'Arrossega un model i obtén un Health Score de 0 a 100 en pocs segons. Cada problema surt en una llista i en 3D. El fitxer no surt del teu ordinador i no cal compte.',
+    sub: 'S’obre al navegador, sense instal·lar res i sense compte.\nEl fitxer no surt del teu dispositiu.',
     open: 'Obrir un fitxer IFC',
-    sample: 'No tens cap fitxer a mà? Obre el model d’exemple',
+    sample: 'Provar amb un exemple',
     receiving: 'Reps models de subcontractes? Mira una revisió de lliurament',
-    facts: 'Gratuït. No es puja res. IFC2x3, IFC4 i IFC4.3.',
+    facts: 'IFC2x3, IFC4 i IFC4.3',
     proof: {
       label: 'Què obtens',
       title: 'Una nota i la llista del que cal corregir primer',
       body: 'Aquest edifici d’habitatges treu un 78 sobre 100. El problema més gran va primer: 507 elements comparteixen nom amb un altre. Prem Corregeix 507 i el teu navegador els reanomena.',
       cta: 'Prova-ho amb el teu model',
+      names: 'Noms duplicats',
+      materials: 'Sense material',
+      empty: 'Noms buits',
+      checkedIn: 'Revisat en',
     },
     how: {
       label: 'Com funciona',
@@ -239,16 +255,20 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Obre el teu IFC i mira la nota', sub: 'Gratuït, al navegador, sense pujar res.' },
   },
   de: {
-    sub: 'Modell hineinziehen und in Sekunden einen Health Score von 0 bis 100 erhalten. Jedes Problem steht in einer Liste und wird in 3D gezeigt. Die Datei bleibt auf Ihrem Rechner, ein Konto brauchen Sie nicht.',
+    sub: 'Läuft im Browser, ohne Installation und ohne Konto.\nDie Datei bleibt auf Ihrem Gerät.',
     open: 'IFC-Datei öffnen',
-    sample: 'Keine Datei zur Hand? Beispielmodell öffnen',
+    sample: 'Mit einem Beispiel testen',
     receiving: 'Sie erhalten Modelle von Nachunternehmern? Eine Lieferprüfung ansehen',
-    facts: 'Kostenlos. Kein Upload. IFC2x3, IFC4 und IFC4.3.',
+    facts: 'IFC2x3, IFC4 und IFC4.3',
     proof: {
       label: 'Was Sie bekommen',
       title: 'Eine Bewertung und eine Liste, was zuerst zu beheben ist',
       body: 'Dieses Wohnhaus erreicht 78 von 100 Punkten. Das größte Problem steht oben: 507 Elemente teilen sich ihren Namen mit einem anderen. Ein Klick auf „507 beheben“, und Ihr Browser benennt sie um.',
       cta: 'Mit dem eigenen Modell testen',
+      names: 'Doppelte Namen',
+      materials: 'Fehlende Materialien',
+      empty: 'Leere Namen',
+      checkedIn: 'Geprüft in',
     },
     how: {
       label: 'So funktioniert es',
@@ -305,16 +325,20 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'IFC öffnen und die Bewertung sehen', sub: 'Kostenlos, im Browser, ohne Upload.' },
   },
   fr: {
-    sub: 'Déposez une maquette et obtenez un Health Score de 0 à 100 en quelques secondes. Chaque problème est listé et montré en 3D. Le fichier reste sur votre ordinateur, sans compte.',
+    sub: 'Tout se passe dans le navigateur, sans installation ni compte.\nLe fichier reste sur votre appareil.',
     open: 'Ouvrir un fichier IFC',
-    sample: 'Pas de fichier sous la main ? Ouvrez la maquette d’exemple',
+    sample: 'Essayer avec un exemple',
     receiving: 'Vous recevez des maquettes de sous-traitants ? Voir un contrôle de livraison',
-    facts: 'Gratuit. Rien n’est envoyé. IFC2x3, IFC4 et IFC4.3.',
+    facts: 'IFC2x3, IFC4 et IFC4.3',
     proof: {
       label: 'Ce que vous obtenez',
       title: 'Une note, et la liste de ce qu’il faut corriger d’abord',
       body: 'Cet immeuble obtient 78 sur 100. Le plus gros problème vient en premier : 507 éléments portent le même nom qu’un autre. Cliquez sur Corriger 507 et votre navigateur les renomme.',
       cta: 'Essayer avec votre maquette',
+      names: 'Noms en double',
+      materials: 'Matériaux manquants',
+      empty: 'Noms vides',
+      checkedIn: 'Contrôlé en',
     },
     how: {
       label: 'Comment ça marche',
@@ -371,16 +395,20 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Ouvrez votre IFC et voyez sa note', sub: 'Gratuit, dans votre navigateur, sans rien envoyer.' },
   },
   it: {
-    sub: 'Trascina un modello e ottieni un Health Score da 0 a 100 in pochi secondi. Ogni problema è in elenco e si vede in 3D. Il file resta sul tuo computer e non serve un account.',
+    sub: 'Si apre nel browser, senza installare nulla e senza account.\nIl file resta sul tuo dispositivo.',
     open: 'Apri un file IFC',
-    sample: 'Non hai un file a portata di mano? Apri il modello di esempio',
+    sample: 'Prova con un esempio',
     receiving: 'Ricevi modelli dai subappaltatori? Guarda un controllo di consegna',
-    facts: 'Gratis. Nessun caricamento. IFC2x3, IFC4 e IFC4.3.',
+    facts: 'IFC2x3, IFC4 e IFC4.3',
     proof: {
       label: 'Cosa ottieni',
       title: 'Un punteggio e l’elenco di cosa correggere per primo',
       body: 'Questo edificio residenziale ottiene 78 su 100. Il problema più grande viene prima: 507 elementi hanno lo stesso nome di un altro. Premi Correggi 507 e il tuo browser li rinomina.',
       cta: 'Provalo con il tuo modello',
+      names: 'Nomi duplicati',
+      materials: 'Materiali mancanti',
+      empty: 'Nomi vuoti',
+      checkedIn: 'Controllato in',
     },
     how: {
       label: 'Come funziona',
@@ -437,16 +465,20 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Apri il tuo IFC e guarda il punteggio', sub: 'Gratis, nel browser, senza caricare nulla.' },
   },
   pt: {
-    sub: 'Arraste um modelo e obtenha um Health Score de 0 a 100 em segundos. Cada problema aparece numa lista e em 3D. O ficheiro fica no seu computador e não precisa de conta.',
+    sub: 'Abre no navegador, sem instalar nada e sem conta.\nO ficheiro não sai do seu dispositivo.',
     open: 'Abrir um ficheiro IFC',
-    sample: 'Não tem um ficheiro à mão? Abra o modelo de exemplo',
+    sample: 'Experimentar com um exemplo',
     receiving: 'Recebe modelos de subempreiteiros? Veja uma verificação de entrega',
-    facts: 'Grátis. Nada é carregado. IFC2x3, IFC4 e IFC4.3.',
+    facts: 'IFC2x3, IFC4 e IFC4.3',
     proof: {
       label: 'O que obtém',
       title: 'Uma nota e a lista do que corrigir primeiro',
       body: 'Este edifício de habitação tem 78 em 100. O maior problema vem primeiro: 507 elementos partilham o nome com outro. Prima Corrigir 507 e o seu navegador dá-lhes novos nomes.',
       cta: 'Experimente com o seu modelo',
+      names: 'Nomes duplicados',
+      materials: 'Materiais em falta',
+      empty: 'Nomes vazios',
+      checkedIn: 'Verificado em',
     },
     how: {
       label: 'Como funciona',
@@ -503,16 +535,20 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Abra o seu IFC e veja a nota', sub: 'Grátis, no navegador, sem carregar nada.' },
   },
   ja: {
-    sub: 'モデルをドロップすると、数秒で 0〜100 の Health Score が出ます。問題は一覧と 3D で確認できます。ファイルはお使いのパソコンから出ません。アカウントも不要です。',
+    sub: 'ブラウザで開くので、インストールもアカウントも不要。\nファイルは端末から出ません。',
     open: 'IFC ファイルを開く',
-    sample: '手元にファイルがない場合は、サンプルモデルを開く',
+    sample: 'サンプルで試す',
     receiving: '協力会社からモデルを受け取る方へ：納品チェックを見る',
-    facts: '無料。アップロードなし。IFC2x3、IFC4、IFC4.3 に対応。',
+    facts: 'IFC2x3、IFC4、IFC4.3',
     proof: {
       label: 'わかること',
       title: 'スコアと、最初に直すべき項目の一覧',
       body: 'この集合住宅のスコアは 100 点中 78 点です。一番大きな問題が先頭に出ます。名前が重複している要素は 507 個。「507 件をすべて修正」を押すと、ブラウザの中で名前が付け直されます。',
       cta: '自分のモデルで試す',
+      names: '名前の重複',
+      materials: '材料なし',
+      empty: '名前なし',
+      checkedIn: 'チェック時間',
     },
     how: {
       label: '使い方',
@@ -569,16 +605,20 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'IFC を開いてスコアを確認', sub: '無料、ブラウザ内で完結、アップロードなし。' },
   },
   zh: {
-    sub: '拖入模型，几秒内得到 0 到 100 的健康评分。每个问题都会列出来，并在 3D 中标出。文件不会离开您的电脑，也不需要注册账号。',
+    sub: '在浏览器中直接打开，无需安装，也无需注册。\n文件不会离开您的设备。',
     open: '打开 IFC 文件',
-    sample: '手头没有文件？打开示例模型',
+    sample: '用示例模型试试',
     receiving: '要接收分包商的模型？看看交付检查',
-    facts: '免费。不上传。支持 IFC2x3、IFC4 和 IFC4.3。',
+    facts: 'IFC2x3、IFC4、IFC4.3',
     proof: {
       label: '您会得到什么',
       title: '一个评分，和一份先改什么的清单',
       body: '这栋住宅楼得分 78（满分 100）。最大的问题排在最前面：507 个构件与其他构件重名。点击“全部修复（507）”，浏览器就会为它们重新命名。',
       cta: '用自己的模型试试',
+      names: '重复名称',
+      materials: '缺少材质',
+      empty: '空名称',
+      checkedIn: '检查用时',
     },
     how: {
       label: '使用方法',
@@ -635,16 +675,20 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: '打开您的 IFC，看看评分', sub: '免费，在浏览器中运行，不上传任何内容。' },
   },
   th: {
-    sub: 'ลากโมเดลเข้ามา แล้วได้ Health Score 0 ถึง 100 ภายในไม่กี่วินาที ทุกปัญหาแสดงเป็นรายการและใน 3D ไฟล์อยู่ในเครื่องของคุณ ไม่ต้องสมัครบัญชี',
+    sub: 'เปิดในเบราว์เซอร์ได้เลย ไม่ต้องติดตั้งและไม่ต้องสมัครบัญชี\nไฟล์อยู่ในเครื่องของคุณ',
     open: 'เปิดไฟล์ IFC',
-    sample: 'ไม่มีไฟล์อยู่ในมือ? เปิดโมเดลตัวอย่าง',
+    sample: 'ลองกับโมเดลตัวอย่าง',
     receiving: 'รับโมเดลจากผู้รับเหมาช่วงอยู่หรือไม่? ดูตัวอย่างการตรวจรับ',
-    facts: 'ฟรี ไม่มีการอัปโหลด รองรับ IFC2x3, IFC4 และ IFC4.3',
+    facts: 'IFC2x3, IFC4 และ IFC4.3',
     proof: {
       label: 'สิ่งที่คุณจะได้',
       title: 'คะแนน และรายการสิ่งที่ต้องแก้ก่อน',
       body: 'อาคารที่พักอาศัยนี้ได้ 78 จาก 100 ปัญหาใหญ่ที่สุดมาก่อน: 507 ชิ้นมีชื่อซ้ำกับชิ้นอื่น กดแก้ไขทั้งหมด (507) แล้วเบราว์เซอร์ของคุณจะตั้งชื่อใหม่ให้',
       cta: 'ลองกับโมเดลของคุณเอง',
+      names: 'ชื่อซ้ำ',
+      materials: 'ไม่มีวัสดุ',
+      empty: 'ชื่อว่าง',
+      checkedIn: 'ตรวจใน',
     },
     how: {
       label: 'วิธีใช้งาน',

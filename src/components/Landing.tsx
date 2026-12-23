@@ -17,7 +17,7 @@ import * as Icons from './Icons'
 import IntegrationsHub from './landing/IntegrationsHub'
 import { INTEGRATIONS_COPY } from './landing/home-integrations'
 import { HOME_LANGS, homePath } from './landing/home-guide'
-import { MORE_FAQ, HOME_COPY, PRIMARY_FEATURES, homeLang, DELIVERY_LINE } from './landing/home-copy'
+import { MORE_FAQ, HOME_COPY, PRIMARY_FEATURES, homeLang } from './landing/home-copy'
 import { LocaleSuggestion } from './LocaleSuggestion'
 import { HeroFigure, CompareSection } from './landing/HomeShowcase'
 import { ProofSection, CitySection, FounderListSection, HowSection, JobsSection, TrustSection, WorkspaceSection, PaidSection, MoreSection } from './landing/HomeStory'
@@ -194,6 +194,8 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
     return observeSections(scrollRef.current, langShort, STORY_ORDER)
   }, [langShort])
 
+  const hero = HOME_COPY[homeLang(langShort)]
+
   return (
     <Tooltip.Provider delayDuration={300}>
       {/*
@@ -219,58 +221,39 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
           className="relative max-w-[1256px] mx-auto px-4 sm:px-7 pt-8 sm:pt-12 pb-10 sm:pb-[60px] text-left"
           style={{ zIndex: 2 }}
         >
-          <div className="grid gap-5 lg:gap-12 lg:grid-cols-12 items-end">
-          {/* H1: the searched term, then the result in the reader's words. */}
-          <h1
-            className="font-semibold tracking-[-0.03em] leading-[1.08] m-0 lg:col-span-7 text-balance"
-            style={{ fontSize: 'clamp(31px, 5.2vw, 58px)' }}
-          >
-            {/* The searched term is the headline: someone who typed «ifc viewer
-                online» must see they are in the right place before anything else. */}
-            <span className="block">{HOME_COPY[homeLang(langShort)].kicker}</span>
-            <span className="block text-[19px] sm:text-[23px] leading-[1.3] font-medium tracking-[-0.01em] text-[var(--text-dim)] mt-3 sm:mt-4">
-              {HOME_COPY[homeLang(langShort)].h1}
-            </span>
-          </h1>
-
-          <div className="lg:col-span-5">
-          <p
-            className="text-[var(--text-dim)] leading-[1.5] max-w-[620px] tracking-[-0.005em] m-0"
-            style={{ fontSize: 'clamp(15px, 3.6vw, 17px)' }}
-          >
-            {story.sub}
-          </p>
-
-          {/* One primary action. On a phone few people carry an IFC, so the
-              button loads the sample model there (24% vs 57% opened a model). */}
-          <div className="flex gap-x-5 gap-y-3 mt-6 sm:mt-7 flex-wrap items-center">
-            <button
-              type="button"
-              onClick={onLaunch}
-              className="sm:hidden inline-flex items-center gap-2 h-[44px] px-5 text-[14px] font-semibold rounded-[10px] bg-[var(--accent)] text-white active:brightness-90 cursor-pointer"
-            >
-              <Icons.ArrowRight size={15} />
-              {t('actions.loadDemo')}
-            </button>
-            <button type="button" onClick={onOpenUpload} className="hidden sm:inline-flex items-center gap-2 h-11 px-5 rounded-[10px] bg-[var(--accent)] text-white text-[14px] font-semibold hover:brightness-110 active:brightness-95 transition-[filter] cursor-pointer">
-              <Icons.Upload size={14} />
-              {story.open}
-            </button>
-            <button type="button" onClick={onOpenUpload} className="sm:hidden text-[14px] text-[var(--accent-2)] font-medium underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer">
-              {story.open}
-            </button>
-            <button type="button" onClick={onOpenDemoGallery} className="hidden sm:inline text-[14px] text-[var(--text-dim)] hover:text-[var(--accent-2)] underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer">
-              {story.sample}
-            </button>
+          {/* The h1 names the tool, for whoever searched for it; the h2 is what they came to do. */}
+          <div className="flex items-baseline justify-between gap-6 text-[16px] sm:text-[18px] leading-[1.4]">
+            <h1 className="m-0 text-[length:inherit] font-medium tracking-[-0.01em] text-[var(--text)]">{hero.kicker}</h1>
+            <p className="hidden sm:block m-0 text-[var(--text-faint)] tabular-nums">{story.facts}</p>
           </div>
+          <h2 className="hero-type mt-3 sm:mt-4 mb-0 -ml-[0.05em]">{hero.promise}</h2>
 
-          <p className="mt-4 mb-0 text-[13px] sm:text-[14px] text-[var(--text-faint)]">{story.facts}</p>
+          {/* What usually stops people, on the left; the way in, on the right. */}
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-12 mt-5 sm:mt-6">
+            <p className="m-0 text-[17px] sm:text-[19px] leading-[1.45] text-[var(--text-dim)] max-w-[620px] text-pretty sm:whitespace-pre-line">{story.sub}</p>
 
-          {/* The receiving side of a delivery, as a text link (paid offer page). */}
-          <p className="mt-2 mb-0 text-[13px] sm:text-[14px] text-[var(--text-dim)]" data-testid="home-delivery-line">
-            <a href={DELIVERY_LINE[homeLang(langShort)].href} className="text-[var(--accent-2)] underline underline-offset-2">{story.receiving}</a>
-          </p>
-          </div>
+            <div className="shrink-0 w-full sm:w-auto">
+              {/* One primary action. On a phone few people carry an IFC, so the
+                  button loads the sample model there (24% vs 57% opened a model). */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-2.5 lg:flex-row-reverse">
+                <button
+                  type="button"
+                  onClick={onLaunch}
+                  className="sm:hidden inline-flex items-center justify-center gap-2 h-12 px-5 text-[16px] font-medium rounded-[10px] bg-[var(--accent)] text-white active:brightness-90 cursor-pointer"
+                >
+                  {t('actions.loadDemo')}
+                </button>
+                <button type="button" onClick={onOpenUpload} className="hidden sm:inline-flex items-center gap-2 h-12 px-5 rounded-[10px] bg-[var(--accent)] text-white text-[16px] font-medium hover:brightness-90 active:brightness-90 transition-[filter] cursor-pointer">
+                  {story.open}
+                </button>
+                <button type="button" onClick={onOpenUpload} className="sm:hidden h-12 px-5 rounded-[10px] text-[16px] font-medium text-[var(--text)] bg-transparent border border-[var(--border-strong)] active:bg-[var(--surface)] cursor-pointer">
+                  {story.open}
+                </button>
+                <button type="button" onClick={onOpenDemoGallery} className="hidden sm:inline text-[16px] text-[var(--text)] hover:text-[var(--accent-2)] underline decoration-[var(--border-strong)] underline-offset-[6px] bg-transparent border-0 p-0 cursor-pointer">
+                  {story.sample}
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* The film loop over its still; the film with sound is one press away. */}
@@ -343,7 +326,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
               </div>
               <h2
                 id="fix-guides-heading"
-                className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 text-balance"
+                className="font-medium tracking-[-0.042em] leading-[1.06] m-0 text-balance"
                 style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}
               >
                 {t('fixGuides.title')}
@@ -408,7 +391,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
           <div className="max-w-[1200px] mx-auto grid gap-x-12 lg:grid-cols-12">
             <h2
               id="faq-heading"
-              className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 mb-5 lg:col-span-4 text-balance"
+              className="font-medium tracking-[-0.042em] leading-[1.06] m-0 mb-5 lg:col-span-4 text-balance"
               style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}
             >
               {t('faqSection.title')}
@@ -435,7 +418,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             className="mx-auto max-w-[680px]"
           >
             <h2
-              className="font-semibold tracking-[-0.03em] mb-3 sm:mb-4"
+              className="font-medium tracking-[-0.042em] leading-[1.06] mb-3 sm:mb-4"
               style={{ fontSize: 'clamp(28px, 8vw, 48px)' }}
             >
               {story.final.title}

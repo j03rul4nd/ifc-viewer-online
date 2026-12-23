@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { moveNoscriptToRoot, STATIC_HOME_CLASS } from './static-home'
+import { HOME_COPY } from '../../src/components/landing/home-copy'
 import { renderSignupShell } from './generate-signup-page'
 
 const DOC = `<html><head><title>x</title></head><body>
@@ -32,6 +33,15 @@ describe('static home: content visible in #root', () => {
   it('leaves a document without an empty #root alone', () => {
     const shell = DOC.replace('<div id="root"></div>', '<div id="root"><main>x</main></div>')
     expect(moveNoscriptToRoot(shell)).toBe(shell)
+  })
+})
+
+describe('static home: the first screen matches the app', () => {
+  it('sets the h1 over the large h2 and shows the still of the film after the opening paragraph', () => {
+    const doc = `<html lang="es"><head></head><body><noscript><h1>${HOME_COPY.es.kicker}</h1>\n<h2>${HOME_COPY.es.promise}</h2><p>a</p><p>b</p><p>c</p></noscript><div id="root"></div></body></html>`
+    const out = moveNoscriptToRoot(doc)
+    expect(out.replace(/\u00a0/g, ' ')).toContain('<div class="top"><h1>Visor IFC gratis online</h1><p>IFC2x3, IFC4 e IFC4.3</p></div><h2>Abre tu IFC y mira qué falla</h2><p>a</p>')
+    expect(out).toMatch(/<p>a<\/p><picture><source[^>]*cover-tall\.webp"><img class="first-picture"[^>]*><\/picture><p>b<\/p>/)
   })
 })
 
