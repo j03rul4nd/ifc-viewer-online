@@ -1,0 +1,112 @@
+// What the round screen shows, worked out apart from how it looks.
+
+import type { ChangeKind } from '../../../../lib/compare/revision-types'
+import { latestIn, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import type { CompareFailure, IntakeProposal, IssueProposal, Round, RoundChange, RoundItem, RoundState, UnknownWhy } from '../../../../lib/workspace/round/types'
+
+// ── The address ───────────────────────────────────────────────────────────────
+
+/** /workspace/projects/<project>/round/<delivery> */
+export function roundFromPath(pathname: string): { projectId: string; deliveryId: string } | null {
+  const m = /\/workspace\/projects\/([^/]+)\/round\/([^/?#]+)/.exec(pathname)
+  return m ? { projectId: m[1], deliveryId: m[2] } : null
+}
+/** For openWorkspace. */
+export const roundPath = (projectId: string, deliveryId: string): string => `projects/${projectId}/round/${deliveryId}`
+
+// ── Problems ──────────────────────────────────────────────────────────────────
+
+export const MAIN: readonly RoundState[] = ['new', 'same', 'fixed']
+export const ASIDE: readonly RoundState[] = ['gone', 'unknown']
+
+export const isFirst = (r: Round): boolean => r.fromId === null || r.model.failure === 'first'
+/** What opens: what is new, and if there is nothing new, the next that has something. */
+export const firstState = (r: Round): RoundState => [...MAIN, ...ASIDE].find((s) => r.counts[s] > 0) ?? 'new'
+
+export interface Group { rule: string; severity: RoundItem['severity']; items: RoundItem[] }
+/** By rule, the errors first and then the longest; the order inside is the round's. */
+export function groupsOf(r: Round, state: RoundState | 'all'): Group[] {
+  const by = new Map<string, Group>(), rank = { error: 0, warning: 1, info: 2 }
+  for (const i of r.items) {
+    if (state !== 'all' && i.state !== state) continue
+    const g = by.get(i.rule)
+    if (g) g.items.push(i); else by.set(i.rule, { rule: i.rule, severity: i.severity, items: [i] })
+  }
+  return [...by.values()].sort((a, b) => rank[a.severity] - rank[b.severity] || b.items.length - a.items.length)
+}
+
+// ── Where to look ─────────────────────────────────────────────────────────────
+
+export interface Look { key: string; now: string[]; before: string[]; side: 'before' | 'after' }
+
+export function lookAtItem(i: RoundItem): Look | null {
+  if (!i.el?.g) return null
+  // `g` of a deleted one is the one it had before.
+  return i.state === 'gone' ? { key: i.id, now: [], before: [i.el.was ?? i.el.g], side: 'before' } : { key: i.id, now: [i.el.g], before: [i.el.was ?? i.el.g], side: 'after' }
+}
+export const lookAtChange = (c: RoundChange): Look => {
+  const key = `change|${c.kind}|${c.el.g}`
+  if (c.kind === 'removed') return { key, now: [], before: [c.el.was ?? c.el.g], side: 'before' }
+  return { key, now: [c.el.g], before: c.kind === 'added' ? [] : [c.el.was ?? c.el.g], side: 'after' }
+}
+export const lookAtIssue = (p: IssueProposal): Look => ({ key: `issue|${p.guid}`, now: p.now, before: p.before, side: p.now.length ? 'after' : 'before' })
+
+// ── What the model says ───────────────────────────────────────────────────────
+
+export const KINDS: ReadonlyArray<Exclude<ChangeKind, 'unchanged'>> = ['added', 'removed', 'moved', 'reshaped', 'type_changed', 'properties_changed', 'relations_changed']
+export const kindCounts = (r: Round): Array<{ kind: Exclude<ChangeKind, 'unchanged'>; n: number }> => KINDS.flatMap((kind) => { const n = r.model.byKind[kind] ?? 0; return n ? [{ kind, n }] : [] })
+export const changesIn = (r: Round): number => kindCounts(r).reduce((n, k) => n + k.n, 0)
+/** Everything was compared: only then "nothing changed" is true. */
+export function complete(r: Round): boolean {
+  const n = r.model.notCompared
+  return !r.model.failure && !n.noIdentity && !n.unreadable && !n.noGeometry && !n.meshOnly && !n.notRecognised?.before && !n.notRecognised?.after
+}
+
+// ── The notice on top ─────────────────────────────────────────────────────────
+
+export type Notice =
+  | { kind: 'failure'; failure: Exclude<CompareFailure, null | 'first'> }
+  /** Problems without an answer, with the reasons and how many each. */
+  | { kind: 'unknown'; n: number; why: Array<[UnknownWhy, number]> }
+  | { kind: 'unread'; n: number }
+  | null
+export function noticeOf(r: Round): Notice {
+  if (r.model.failure && r.model.failure !== 'first') return { kind: 'failure', failure: r.model.failure }
+  if (r.counts.unknown > 0) {
+    const by = new Map<UnknownWhy, number>()
+    for (const i of r.items) if (i.state === 'unknown' && i.why) by.set(i.why, (by.get(i.why) ?? 0) + 1)
+    return { kind: 'unknown', n: r.counts.unknown, why: [...by].sort((a, b) => b[1] - a[1]) }
+  }
+  const lost = r.model.notCompared.unreadable
+  return lost ? { kind: 'unread', n: lost } : null
+}
+
+// ── Issues ────────────────────────────────────────────────────────────────────
+
+export interface Sorted { fixed: IssueProposal[]; back: IssueProposal[]; ask: IssueProposal[]; done: IssueProposal[] }
+export function sortProposals(list: readonly IssueProposal[]): Sorted {
+  const open = list.filter((p) => !p.done)
+  return { fixed: open.filter((p) => p.suggest === 'resolve'), back: open.filter((p) => p.suggest === 'reopen'), ask: open.filter((p) => p.suggest === 'ask'), done: list.filter((p) => p.done) }
+}
+export const undecided = (r: Round): number => r.proposals.filter((p) => !p.done).length
+
+// ── Deliveries and their rounds ───────────────────────────────────────────────
+
+/** The newest delivery of each chain: the only ones whose round still asks for something. */
+export function newest(p: Project): Delivery[] {
+  return [...new Set(p.deliveries.map(streamOf))].flatMap((s) => latestIn(p, s) ?? [])
+}
+
+// ── The question on the way in ────────────────────────────────────────────────
+
+export type Screen = 'twin' | 'confirm' | 'choose' | 'new'
+/** Which screen a proposal opens on. */
+export const screenFor = (p: IntakeProposal): Screen => (p.kind === 'twin' ? 'twin' : p.kind === 'sure' ? 'confirm' : p.kind === 'ask' ? 'choose' : 'new')
+/** Chosen beforehand only when something points to it; that it is the only project is not evidence. */
+export function preselect(p: IntakeProposal, here?: string): number | null {
+  if (p.kind !== 'ask') return p.kind === 'sure' ? 0 : null
+  const said = p.candidates.findIndex((c) => c.reasons.some((r) => r !== 'only-project'))
+  if (said === 0 && (p.candidates[1]?.score ?? -1) < p.candidates[0].score) return 0
+  const open = p.candidates.findIndex((c) => c.projectId === here)
+  return open >= 0 ? open : null
+}

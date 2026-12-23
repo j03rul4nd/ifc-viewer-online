@@ -1,0 +1,137 @@
+// What La Ronda adds around every screen of the workspace: the place to drop a
+// version (anywhere), the question about it, and the bar that says how it goes
+// while the person does something else. Loaded only when the round is on.
+
+import { useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
+import { Quiet } from '../../ui'
+import { useTx } from '../../i18n'
+import { openWorkspace } from '../MyChecklist'
+import IntakeDialog from './IntakeDialog'
+import { onLineDone, session, useLines, type Line } from './session'
+import { filesFrom, hasFiles } from './drop'
+import { roundPath } from './view'
+import { stepText, troubleText } from './words'
+import { useR } from './strings'
+
+/** No dragover for this long: the files left the window, or were dropped. */
+const GONE_MS = 700
+
+/**
+ * Files over the page. A zone that takes them itself (Files, a project, a scene)
+ * says so with preventDefault and keeps them; the rest of the page is ours, so
+ * the browser never opens a raw IFC in another tab.
+ */
+function useDropAnywhere(): boolean {
+  const [over, setOver] = useState(false)
+  useEffect(() => {
+    let last: ReturnType<typeof setTimeout> | undefined
+    const end = (): void => { clearTimeout(last); setOver(false) }
+    const drag = (e: DragEvent): void => {
+      if (!hasFiles(e.dataTransfer)) return
+      clearTimeout(last); last = setTimeout(end, GONE_MS)
+      if (e.defaultPrevented) { setOver(false); return }
+      e.preventDefault()
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
+      setOver(true)
+    }
+    const drop = (e: DragEvent): void => {
+      end()
+      if (!hasFiles(e.dataTransfer) || e.defaultPrevented) return
+      e.preventDefault()
+      void filesFrom(e.dataTransfer!).then((files) => session.take(files))
+    }
+    // Leaving the window; between two elements of the page there is always another one.
+    const leave = (e: DragEvent): void => { if (!e.relatedTarget) end() }
+    // A zone may keep its drop to itself: the sign goes away in any case.
+    addEventListener('drop', end, true)
+    addEventListener('dragenter', drag); addEventListener('dragover', drag); addEventListener('drop', drop); addEventListener('dragleave', leave)
+    return () => {
+      clearTimeout(last); removeEventListener('drop', end, true)
+      removeEventListener('dragenter', drag); removeEventListener('dragover', drag); removeEventListener('drop', drop); removeEventListener('dragleave', leave)
+    }
+  }, [])
+  return over
+}
+
+function Row({ l }: { l: Line }) {
+  const tx = useTx(), r = useR()
+  const ended = l.state === 'done' || l.state === 'failed', says = l.state === 'done' ? (l.result?.kept === false ? r('Ready. There was no space to keep the file, so the next version cannot be compared with it.') : r('The round is ready.')) : l.state === 'failed' ? troubleText(r, l) : stepText(r, l)
+  const pct = l.state === 'working' ? Math.round(l.pct) : 0
+  return (
+    <li className="py-2.5" data-state={l.state}>
+      <div className="flex items-center gap-3">
+        <div className="flex-1 min-w-0">
+          <p className="text-[13.5px] font-medium truncate" title={l.name}>{l.where || l.name}</p>
+          <p className={`text-[12.5px] ${l.state === 'failed' ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{says}</p>
+        </div>
+        {l.result && <Quiet className="shrink-0 !h-[44px] sm:!h-[32px]" onClick={() => { const { projectId, deliveryId } = l.result!; session.close(l.id); openWorkspace(roundPath(projectId, deliveryId)) }}>{r('See the round')}</Quiet>}
+        {ended
+          ? <button type="button" onClick={() => session.close(l.id)} aria-label={`${tx('Close')}: ${l.name}`} className="shrink-0 w-11 h-11 sm:w-8 sm:h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><X aria-hidden size={15} /></button>
+          : <Quiet className="shrink-0 !h-[44px] sm:!h-[32px]" aria-label={`${r('Stop')}: ${l.name}`} onClick={() => session.close(l.id)}>{r('Stop')}</Quiet>}
+      </div>
+      {l.state === 'working' && (
+        <div className="mt-2 h-1 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-label={l.where || l.name} aria-valuetext={says} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-[var(--accent)] motion-safe:transition-[width]" style={{ width: `${Math.max(2, pct)}%` }} />
+        </div>
+      )}
+    </li>
+  )
+}
+
+const projectHere = (): string | undefined => /\/workspace\/projects\/([^/]+)/.exec(location.pathname)?.[1]
+
+export default function RoundShell() {
+  const r = useR(), over = useDropAnywhere(), lines = useLines()
+  const asking = lines.find((l) => l.state === 'asking')
+  const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || l.state === 'asking')
+  // Where the person was when they said yes: the round opens by itself only if they are still there.
+  const stayed = useRef(new Map<number, string>())
+  const note = (id: number): void => { stayed.current.set(id, location.pathname) }
+
+  useEffect(() => { for (const l of lines) if (l.state === 'working' && !stayed.current.has(l.id)) note(l.id) }, [lines])
+  useEffect(() => onLineDone((l, idle) => {
+    const from = stayed.current.get(l.id)
+    stayed.current.delete(l.id)
+    // Never over something open, and not while another file still needs an answer.
+    if (!idle || !l.result || from !== location.pathname || document.querySelector('[role="dialog"]')) return
+    session.close(l.id)
+    openWorkspace(roundPath(l.result.projectId, l.result.deliveryId))
+  }), [])
+
+  useEffect(() => {
+    if (!busy) return
+    const ask = (e: BeforeUnloadEvent): void => { e.preventDefault(); e.returnValue = '' }
+    addEventListener('beforeunload', ask)
+    return () => removeEventListener('beforeunload', ask)
+  }, [busy])
+
+  const now = lines.find((l) => l.state === 'working')
+  const said = asking || !now ? lines.filter((l) => l.state === 'done' || l.state === 'failed').map((l) => `${l.name}: ${l.state === 'done' ? r('The round is ready.') : troubleText(r, l)}`).at(-1) ?? '' : `${now.where ?? now.name}: ${stepText(r, now)}`
+  return (
+    <>
+      {over && (
+        <div className="fixed inset-0 z-[60] p-3 sm:p-5 pointer-events-none bg-[var(--overlay)]" data-testid="round-drop">
+          {/* A viewer inside a frame would take the file for itself. */}
+          <style>{'iframe{pointer-events:none!important}'}</style>
+          <div className="h-full grid place-items-center rounded-[14px] border-2 border-dashed border-[var(--accent)]">
+            <p className="rounded-[10px] bg-[var(--surface)] px-6 py-4 text-[18px] font-semibold">{r('Drop the version')}</p>
+          </div>
+        </div>
+      )}
+      {/* The name comes with the question: one at a time. */}
+      {asking && <IntakeDialog key={asking.id} line={asking} here={projectHere()} onAnswer={(a) => { if (a) note(asking.id); session.answer(asking.id, a) }} />}
+      <p className="sr-only" role="status" aria-live="polite">{said}</p>
+      {lines.length > 0 && (
+        <>
+          {/* Room at the end of the page for the bar. */}
+          <div aria-hidden style={{ height: Math.min(3, lines.length) * 66 + 16 }} />
+          <section aria-label={r('Versions being prepared')} data-testid="round-dock"
+            className="fixed z-20 inset-x-3 bottom-[calc(68px+env(safe-area-inset-bottom))] md:bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[560px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-xl">
+            <ul className="max-h-[40dvh] overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{lines.map((l) => <Row key={l.id} l={l} />)}</ul>
+          </section>
+        </>
+      )}
+    </>
+  )
+}
