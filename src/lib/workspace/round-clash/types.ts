@@ -1,0 +1,80 @@
+// ─── Clashes of a round: many crossings, few decisions ───────────────────────
+// The latest version of each discipline is measured against the others, and
+// the crossings are gathered by what probably causes them. Every cause is a
+// rule a person can check on screen, never a guess.
+
+export const CLASH_RUN_VERSION = 1
+
+export interface ClashSide { deliveryId: string; stream: string; label: string; fileName: string }
+
+/** One element in one of the sides. `d`: index in `ClashRun.sides`. */
+export interface ClashElement { d: number; g: string; n: string; c: string; s?: string }
+
+export interface RoundClash {
+  a: ClashElement
+  b: ClashElement
+  /** They cross; or one is a copy on top of the other. */
+  kind: 'hard' | 'duplicate'
+  /** Metres one goes into the other, as the engine measures it. Absent when it could not. */
+  depth?: number
+  /** Where, in metres, IFC axes (x east, y north, z up), in the file's own coordinates. */
+  at: [number, number, number]
+}
+
+/**
+ * Why several crossings are one decision. In the order they are tried: a
+ * crossing belongs to the first that explains it, and to one only.
+ */
+export type CauseKind =
+  /** Most of one model crosses the other the same way: it is out of place as a whole. */
+  | 'moved-model'
+  /** Copies on top of each other. */
+  | 'duplicates'
+  /** One element crosses many: move or open that one. */
+  | 'one-element'
+  /** The same pair of types at the same height or offset, storey after storey. */
+  | 'repeated'
+  /** The same kind of element against the same kind, on the same storey. */
+  | 'same-pair'
+  /** Alone. */
+  | 'single'
+
+export interface ClashCause {
+  /** Stable between runs when the elements are the same. */
+  id: string
+  kind: CauseKind
+  /** Indexes in `ClashRun.clashes`. */
+  clashes: number[]
+  /** The one element, for 'one-element'. */
+  main?: ClashElement
+  /** Classes on each side, the most common first. */
+  classes: [string, string]
+  storeys: string[]
+  /** Numbers the sentence needs ({{n}} crossings, metres of the shift…). */
+  params: Record<string, string | number>
+  /** The deepest crossing: the one to show first. */
+  show: number
+}
+
+export interface ClashRun {
+  v: typeof CLASH_RUN_VERSION
+  /** The delivery whose round asked for it. */
+  id: string
+  projectId: string
+  at: string
+  sides: ClashSide[]
+  clashes: RoundClash[]
+  /** All the crossings found; `clashes` keeps at most MAX_CLASHES. */
+  total: number
+  cut?: boolean
+  /** Together they cover every crossing in `clashes`, once each. */
+  causes: ClashCause[]
+  /** What was not measured. Shown whenever there is any: 0 clashes means nothing without it. */
+  notChecked: Array<{ side: ClashSide; why: 'no-file' | 'too-big' | 'unreadable' }>
+  /** Elements that should have been measured and have no shape. */
+  noShape: number
+  /** Crossings less deep than this were left out, in metres. */
+  tolerance: number
+  ms: number
+}
+export const MAX_CLASHES = 20_000
