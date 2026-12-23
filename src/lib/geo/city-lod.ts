@@ -20,9 +20,11 @@ import {
   type CellLod, type CityUnit, type CityView,
 } from './city-cells'
 import type { ContextTone } from './building-mesh'
-import type { CellGround, CellRequest, CellResponse, ExcludeBox } from '../../workers/city-cells.worker'
+import type { CellAttribute, CellGround, CellRequest, CellResponse, ExcludeBox, OwnedStreet } from '../../workers/city-cells.worker'
 import { castHulls, enterHull, wrapHulls, type Ray6 } from './building-hulls'
 import type { GroundSamples } from './ground-samples'
+import { createStreetPalette } from './city-street-material'
+import type { StreetDetail } from './city-streets'
 import { isNetOffline } from './net-gate'
 
 /** Cells being built at once. One worker: more would only queue behind it. */
@@ -44,6 +46,8 @@ export interface CityLodStats {
   /** Of `far`, how many are whole z14 tiles. */
   farTiles: number
   triangles: number
+  /** Of `triangles`, the streets'. */
+  streetTriangles: number
   buildings: number
   inFlight: number
   /** Vertex + index bytes on the GPU. Nothing is kept on the CPU. */
@@ -77,6 +81,16 @@ export interface CityLod {
    * `d` along it, or Infinity. Against each building's hull (building-hulls).
    */
   cast(ray: Ray6): number
+  /**
+   * The streets under the cells' buildings: how much of them (city-streets),
+   * lit like the detailed district or plain like the simple one, and whether
+   * they are on screen at all.
+   */
+  setStreets(opts: { detail: StreetDetail; lit: boolean; visible: boolean }): void
+  /** The district's ways that run past its boxes. A new array means they changed. */
+  setOwnedStreets(ways: OwnedStreet[]): void
+  /** The look's light on plain streets (map-look streetTint). */
+  readonly streetTint: THREE.Color
   /** Triangles the planner may spend (city-cells cityAdmitTriangles). */
   setBudget(triangles: number): void
   /**
@@ -99,6 +113,8 @@ interface Unit {
   cells: string[]
   /** null = built, and there is nothing there (sea, a park). */
   mesh: THREE.Mesh | null
+  streets: THREE.Mesh | null
+  streetTriangles: number
   /** Its buildings' hulls, local to `origin`, and the one around them all. */
   hulls: Float32Array
   around: Float32Array
@@ -113,6 +129,24 @@ interface Unit {
   /** When its mesh appeared, for the fade-in; null = not fading. */
   bornAt: number | null
   lastWanted: number
+}
+
+/** A mesh's geometry from what the worker packed; its arrays live on the GPU only. */
+function geometryOf(attributes: readonly CellAttribute[], index: Uint16Array | Uint32Array | null, sphere: readonly number[]): { geometry: THREE.BufferGeometry; bytes: number } {
+  const geometry = new THREE.BufferGeometry()
+  let bytes = 0
+  for (const a of attributes) {
+    const attr = new THREE.BufferAttribute(a.array, a.itemSize, a.normalized)
+    bytes += a.array.byteLength
+    attr.onUpload(dropOnUpload)
+    geometry.setAttribute(a.name, attr)
+  }
+  if (index) {
+    bytes += index.byteLength
+    geometry.setIndex(new THREE.BufferAttribute(index, 1).onUpload(dropOnUpload))
+  }
+  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(sphere[0], sphere[1], sphere[2]), sphere[3])
+  return { geometry, bytes }
 }
 
 /** Drop a buffer's CPU copy once three has it on the GPU. */
@@ -153,6 +187,10 @@ export function createCityLod(): CityLod {
   const group = new THREE.Group()
   group.name = 'city-cells'
   const material = createUnlitFacadeMaterial()
+  const streetGroup = new THREE.Group()
+  streetGroup.name = 'city-streets'
+  group.add(streetGroup)
+  const palette = createStreetPalette()
   const fadeMaterials = Array.from({ length: FADE_LEVELS }, (_, i) => createFadeMaterial(i))
 
   const units = new Map<string, Unit>()
@@ -169,6 +207,12 @@ export function createCityLod(): CityLod {
 
   let template: string | null = null
   let exclude: ExcludeBox[] = []
+  let owned: OwnedStreet[] = []
+  /** Each owned way's box, as `exclude`. */
+  let ownedBoxes: ExcludeBox[] = []
+  let ownedVersion = 0
+  let streetDetail: StreetDetail = 'none'
+  let streetsLit = false
   /** Per unit key, which boxes touch it; emptied when they change. */
   const cuts = new Map<string, string>()
   let tone: ContextTone = 'natural'
@@ -196,6 +240,10 @@ export function createCityLod(): CityLod {
       group.remove(unit.mesh)
       unit.mesh.geometry.dispose()
     }
+    if (unit.streets) {
+      streetGroup.remove(unit.streets)
+      unit.streets.geometry.dispose()
+    }
     units.delete(unit.key)
   }
 
@@ -220,7 +268,9 @@ export function createCityLod(): CityLod {
       const pad = 0.25 / 2 ** CELL_Z
       const x0 = u.x * size - 0.5 - pad, x1 = x0 + size + 2 * pad
       const y1 = 0.5 - u.y * size + pad, y0 = y1 - size - 2 * pad
-      cut = JSON.stringify(exclude.filter((b) => b.minNx < x1 && b.maxNx > x0 && b.minNy < y1 && b.maxNy > y0))
+      const touches = (b: ExcludeBox): boolean => b.minNx < x1 && b.maxNx > x0 && b.minNy < y1 && b.maxNy > y0
+      cut = JSON.stringify(exclude.filter(touches))
+      if (streetDetail !== 'none' && ownedBoxes.some(touches)) cut += `|${ownedVersion}`
       cuts.set(u.key, cut)
     }
     return cut
@@ -276,24 +326,15 @@ export function createCityLod(): CityLod {
     }
     const unit: Unit = {
       key, lod: p.unit.lod, tile: p.unit.tile, cells: p.unit.cells, mesh: null,
+      streets: null, streetTriangles: msg.streets?.triangles ?? 0,
       hulls: new Float32Array(0), around: new Float32Array(0), origin: { x: 0, y: 0 },
       triangles: msg.triangles, buildings: msg.buildings, bytes: 0, groundKey: p.groundKey, cut: p.cut,
       bornAt: null, lastWanted: performance.now(),
     }
     if (msg.place) {
       const { origin, centre, scale, sphere, hulls } = msg.place
-      const geometry = new THREE.BufferGeometry()
-      for (const a of msg.attributes) {
-        const attr = new THREE.BufferAttribute(a.array, a.itemSize, a.normalized)
-        unit.bytes += a.array.byteLength
-        attr.onUpload(dropOnUpload)
-        geometry.setAttribute(a.name, attr)
-      }
-      if (msg.index) {
-        unit.bytes += msg.index.byteLength
-        geometry.setIndex(new THREE.BufferAttribute(msg.index, 1).onUpload(dropOnUpload))
-      }
-      geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(sphere[0], sphere[1], sphere[2]), sphere[3])
+      const { geometry, bytes } = geometryOf(msg.attributes, msg.index, sphere)
+      unit.bytes += bytes
       unit.hulls = hulls
       unit.around = wrapHulls(hulls)
       unit.origin = origin
@@ -306,14 +347,31 @@ export function createCityLod(): CityLod {
       // Not a pick target: these are scenery, and the CPU copy is gone anyway.
       mesh.raycast = () => {}
       unit.mesh = mesh
-      // A first appearance dissolves in; a replacement (new level, new ground)
-      // takes its predecessor's place at once.
-      const replacing = !!units.get(key)?.mesh || [...units.values()].some((o) => o.mesh && overlaps(o.cells, unit.cells))
-      if (!replacing) {
-        unit.bornAt = performance.now()
-        mesh.material = fadeMaterials[0]
-      }
       group.add(mesh)
+    }
+    if (msg.streets) {
+      const { attributes, index, flat, at, scale, sphere } = msg.streets
+      const { geometry, bytes } = geometryOf(attributes, index, sphere)
+      unit.bytes += bytes
+      geometry.addGroup(0, flat, 0)
+      if (index.length > flat) geometry.addGroup(flat, index.length - flat, 1)
+      const mesh = new THREE.Mesh(geometry, palette.get(streetsLit, null))
+      mesh.name = `city-streets ${key} ${p.unit.lod}`
+      mesh.position.set(at[0], at[1], at[2])
+      mesh.scale.setScalar(scale)
+      // Over the relief, the greens and the water, under the district's own roads (4).
+      mesh.renderOrder = 3.9
+      mesh.raycast = () => {}
+      unit.streets = mesh
+      streetGroup.add(mesh)
+    }
+    // A first appearance dissolves in; a replacement (new level, new ground)
+    // takes its predecessor's place at once.
+    const replacing = [...units.values()].some((o) => (o.mesh || o.streets) && overlaps(o.cells, unit.cells))
+    if (!replacing && (unit.mesh || unit.streets)) {
+      unit.bornAt = performance.now()
+      if (unit.mesh) unit.mesh.material = fadeMaterials[0]
+      if (unit.streets) unit.streets.material = palette.get(streetsLit, 0)
     }
     const prev = units.get(key)
     if (prev) { unit.lastWanted = prev.lastWanted; disposeUnit(prev) }
@@ -339,6 +397,8 @@ export function createCityLod(): CityLod {
     const msg: CellRequest = {
       type: 'build-cell', id, template, x: u.x, y: u.y, tile: u.tile, lod: u.lod,
       anchorLat: anchor.lat, anchorLon: anchor.lon, contextTone: tone, exclude: exclude.length > 0 ? exclude : null,
+      streets: u.lod === 'far' && streetDetail === 'full' ? 'majors' : streetDetail,
+      owned: owned.length > 0 && cutOf(u).includes('|') ? owned : null,
     }
     ensureWorker().postMessage({ ...msg, offline: isNetOffline() })
   }
@@ -346,14 +406,11 @@ export function createCityLod(): CityLod {
   /** Step the meshes that are dissolving in. Every frame, a handful at most. */
   function fade(now: number): void {
     for (const unit of units.values()) {
-      if (unit.bornAt === null || !unit.mesh) continue
+      if (unit.bornAt === null) continue
       const level = fadeLevel(now - unit.bornAt)
-      if (level === null) {
-        unit.mesh.material = material
-        unit.bornAt = null
-      } else {
-        unit.mesh.material = fadeMaterials[level]
-      }
+      if (unit.mesh) unit.mesh.material = level === null ? material : fadeMaterials[level]
+      if (unit.streets) unit.streets.material = palette.get(streetsLit, level)
+      if (level === null) unit.bornAt = null
     }
   }
 
@@ -380,6 +437,35 @@ export function createCityLod(): CityLod {
       tone = next
       reset()
     },
+
+    setStreets({ detail, lit, visible }) {
+      streetGroup.visible = visible
+      if (lit !== streetsLit) {
+        streetsLit = lit
+        for (const u of units.values()) if (u.streets && u.bornAt === null) u.streets.material = palette.get(lit, null)
+      }
+      if (detail === streetDetail) return
+      streetDetail = detail
+      reset()
+    },
+
+    setOwnedStreets(ways) {
+      if (ways === owned || (ways.length === 0 && owned.length === 0)) return
+      owned = ways
+      ownedVersion++
+      ownedBoxes = ways.map((w) => {
+        const b = { minNx: Infinity, maxNx: -Infinity, minNy: Infinity, maxNy: -Infinity }
+        for (let i = 0; i < w.pts.length; i += 2) {
+          b.minNx = Math.min(b.minNx, w.pts[i]); b.maxNx = Math.max(b.maxNx, w.pts[i])
+          b.minNy = Math.min(b.minNy, w.pts[i + 1]); b.maxNy = Math.max(b.maxNy, w.pts[i + 1])
+        }
+        return b
+      })
+      cuts.clear()
+      lastPlan = -Infinity
+    },
+
+    streetTint: palette.tint,
 
     setBudget(triangles) { budget = triangles },
 
@@ -431,7 +517,7 @@ export function createCityLod(): CityLod {
         // Its replacement (the other level) has not arrived: unloading now
         // would open a hole for the time the worker takes. retireUnder lets
         // it go the moment the new mesh is up.
-        if (unit.mesh && unit.cells.some((c) => planDrawsCell(c) && !drawnElsewhere(c, unit))) continue
+        if ((unit.mesh || unit.streets) && unit.cells.some((c) => planDrawsCell(c) && !drawnElsewhere(c, unit))) continue
         disposeUnit(unit)
       }
     },
@@ -445,16 +531,17 @@ export function createCityLod(): CityLod {
     contextRestored() { reset() },
 
     stats() {
-      let mid = 0, far = 0, farTiles = 0, triangles = 0, bytes = 0, buildings = 0
+      let mid = 0, far = 0, farTiles = 0, triangles = 0, bytes = 0, buildings = 0, streetTriangles = 0
       for (const u of units.values()) {
         if (u.lod === 'mid') mid++; else far++
         if (u.tile) farTiles++
         triangles += u.triangles
+        streetTriangles += u.streetTriangles
         bytes += u.bytes
         buildings += u.buildings
       }
       return {
-        cells: units.size, mid, far, farTiles, triangles, buildings, inFlight: inFlight.size, bytes,
+        cells: units.size, mid, far, farTiles, triangles, streetTriangles, buildings, inFlight: inFlight.size, bytes,
         wanted: plan.size, lastError,
       }
     },
@@ -465,6 +552,7 @@ export function createCityLod(): CityLod {
       worker?.terminate()
       worker = null
       material.dispose()
+      palette.dispose()
       for (const m of fadeMaterials) m.dispose()
       group.removeFromParent()
     },

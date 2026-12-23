@@ -321,10 +321,10 @@ manager, `city-cells.worker.ts` builder).
   each, built in a worker with the district's own `buildBuildingsGeometry` at
   Simple, so a cell looks like the district at Simple.
   - `mid` (within 0.5–1.6 km of the view's focus, 1.2 × the camera distance):
-    every building, real outline and courtyards. No trees, no furniture —
-    the streets are the basemap under it.
+    every building, real outline and courtyards, and the streets (below). No
+    street furniture.
   - `far` (out to 2.5–8 km, 10 × the camera distance): outlines simplified to
-    3 m, footprints under 80 m² dropped, courtyards filled.
+    3 m, footprints under 80 m² dropped, courtyards filled, major roads only.
   - A cell at `mid` keeps it to 1.25 × the radius (no flicker on the line); a
     cell out of the plan for 2.5 s is unloaded.
 - **Budget.** Cells are admitted nearest first until the device's triangle
@@ -355,6 +355,30 @@ so moving the district means moving the relief with it — a change to the
 vertical frame, not to this layer. Cells are not pick targets, pop in without
 a fade, and the CPU copy of each cell's buffers is kept (re-seating needs the
 positions).
+
+#### Streets of the far city (2026-12)
+
+`city-streets*.ts` and `city-decks.ts`, all in the cells worker, from the
+`transportation` layer of the tiles the cells already have: no request of its own.
+
+- **mid** cells draw paths, a pavement band, one merged carriageway per road class
+  with rounded corners, centre and lane lines, rail as ballast, and bridges as
+  decks with sides, an underside and piers. **far** cells draw the major roads
+  only, simplified and flat. Constrained and low-tier devices get the major roads
+  at both levels.
+- Widths, tones and heights come from the district's own functions (`omtTags` →
+  `roadWidth`, `roadTone`, `solveVerticalNetwork`), so both sides of the border
+  agree. **Estimated**: the tiles have no lane count and no width, so widths are
+  the class's usual one, and heights come from `layer`, not from a survey.
+- The district draws whole ways, past its box. `city-streets-owned.ts` tells the
+  cells which ones and how wide and high each stops: a street goes on from that
+  point and eases to its own width in 45 m and to its own height within a ramp.
+- Heights are solved per tile. Where a bridge crosses a tile's edge both tiles are
+  pinned to `layer` × 5.5 m there, so they meet without knowing each other. A deck
+  that nothing joins on the ground (it leaves a tunnel) starts at ground level.
+- The ground part has no depth of its own: it is painted in order over the relief
+  (render order 3.9, under the district's roads), so nothing fights the flat map.
+- Tunnels are not drawn: the map shows them.
 
 #### How the cells look (WP4, 2026-11)
 

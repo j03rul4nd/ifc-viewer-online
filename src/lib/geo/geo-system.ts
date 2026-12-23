@@ -18,6 +18,7 @@ import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
 import { createQualityGovernor, lodResolution } from './basemap/tile-quality'
 import { castTriangles, enterHull, HULL, writeHull, type Ray6 } from './building-hulls'
 import { createCityLod, type CityLod, type CityLodStats } from './city-lod'
+import { ownedStreets } from './city-streets-owned'
 import { cityTriangleBudget, cityByteBudget, cityAdmitTriangles } from './city-cells'
 import { loadTileJson } from './basemap/tilejson'
 import { OPENFREEMAP_TILEJSON } from './providers'
@@ -3662,6 +3663,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     retuneAtmosphere()
     restage()
     streetTint.set(light.streetTint)
+    cityLod?.streetTint.copy(streetTint)
     for (const [kind, objs] of layerObjects) for (const obj of objs) tintUnlit(obj, kind)
     for (const obj of propObjects) tintUnlit(obj)
     scaleFillLights(light.ambient)
@@ -3775,11 +3777,16 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * what budget (city-cells). It is part of the Buildings layer — off with it —
    * and it leaves the district's own box to the district.
    */
+  let ownedFrom: { prelude: ScenePrelude | null; boxes: number } = { prelude: null, boxes: 0 }
   function updateCity(focusNx: number, focusNy: number, distanceM: number): void {
     if (!cityLod || !geoRoot || !placement) return
     const on = autoDetail && buildingsEnabled && layerVisibility.building
     cityLod.group.visible = on
     cityLod.setTone(contextTone)
+    cityLod.setStreets({
+      detail: isMemoryConstrained() || deviceTier() === 'low' ? 'majors' : 'full',
+      lit: surfaceQuality() === 'detailed', visible: layerVisibility.road,
+    })
     const lift = budgetLifted ? 3 : 1
     cityLod.setBudget(cityAdmitTriangles(
       cityTriangleBudget(deviceTier(), isMemoryConstrained()) * lift,
@@ -3811,6 +3818,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
     }
     cityLod.setExclude(boxes.length > 0 ? boxes : null)
+    // The ways the district draws past those boxes, and the height each stops at.
+    if (lastPrelude !== ownedFrom.prelude || boxes.length !== ownedFrom.boxes) {
+      ownedFrom = { prelude: lastPrelude, boxes: boxes.length }
+      cityLod.setOwnedStreets(lastPrelude && districtHere ? ownedStreets(lastPrelude.features, lastPrelude.opts.vertical ?? null, boxes) : [])
+    }
     const frame = bareGroundFrame()
     cityLod.update(
       on ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
