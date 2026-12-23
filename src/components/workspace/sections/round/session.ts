@@ -19,7 +19,7 @@ export interface Goal extends Answer { shared?: string; stream: string; discipli
 export interface Plan { batch: number; files: PlanFile[]; projects: readonly Project[]; guess: Guess }
 
 export type LineState = 'waiting' | 'opening' | 'asking' | 'working' | 'done' | 'failed'
-export type Trouble = 'not-ifc' | 'cut' | 'twin' | 'gone' | 'no-room' | 'failed'
+export type Trouble = 'not-ifc' | 'cut' | 'twin' | 'gone' | 'no-room' | 'no-round' | 'failed'
 
 export interface Line {
   id: number
@@ -122,7 +122,8 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       if (r.ok && goal?.shared) homes.set(`${line.batch}|${goal.shared}`, r.projectId)
       else if (!r.ok && goal?.shared) changed.add(line.batch!)
       if (signal.aborted) return
-      if (r.ok) finish(id, { projectId: r.projectId, deliveryId: r.delivery.id, kept: r.kept })
+      if (r.ok && r.unsaved) fail(id, 'no-round')
+      else if (r.ok) finish(id, { projectId: r.projectId, deliveryId: r.delivery.id, kept: r.kept })
       else if (r.why === 'stopped') remove(id)
       else fail(id, r.why, { label: r.label, ...(r.projectId && r.deliveryId ? { result: { projectId: r.projectId, deliveryId: r.deliveryId, kept: true } } : {}) })
     } catch (err) {

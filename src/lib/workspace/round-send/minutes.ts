@@ -4,13 +4,12 @@
 // the project reads it: no codes, no names of tools, nobody to blame, and what
 // is not known is written like the rest.
 
-import type { QuantityRow } from '../../compare/quantity-deltas'
 import type { ChangeKind } from '../../compare/revision-types'
 import { ifcClassLabel } from '../../scene-explore/ifc-class-label'
 import { isOverdue, localDay, type Issue } from '../issues/model'
 import { ruleName, streamOf, type Delivery, type Project } from '../projects/model'
-import { lineChanged, moneyText, priceKey, roundCost } from '../round/cost'
-import type { Cost, NoCost } from '../round/cost-types'
+import { costOf, lineChanged, moneyText, priceKey, roundCost } from '../round/cost'
+import type { Cost, CostLine, NoCost } from '../round/cost-types'
 import { chainDiscipline } from '../round/intake'
 import type { Round, RoundState, UnknownWhy } from '../round/types'
 import type { ClashCause, ClashRun, ClashSide } from '../round-clash/types'
@@ -37,7 +36,8 @@ export interface MinutesData {
   cut: boolean
   model: Round['model']
   /** Classes that changed. */
-  quantities: QuantityRow[]
+  /** What changed, with the same walls together, as on the screen. */
+  quantities: CostLine[]
   cost: Cost | null
   noCost: NoCost | null
   retyped: number
@@ -63,7 +63,7 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
   return {
     project: p.name, client: p.client, discipline: code(stream), disciplineText: p.discipline, version: d.label, before: o.from?.label ?? null, date: d.at, counts: r.counts,
     rules: { fixed: rules('fixed'), same: rules('same'), new: rules('new') }, cut: !!r.cut, model: r.model,
-    quantities: (r.quantities ?? []).filter((q) => q.countBefore !== q.countAfter || Math.abs(q.volumeAfter - q.volumeBefore) >= 0.001), cost: money?.cost ?? null, noCost: money?.why ?? null, retyped: money?.retyped ?? 0,
+    quantities: costOf(r.quantities ?? [], undefined).lines.filter(lineChanged), cost: money?.cost ?? null, noCost: money?.why ?? null, retyped: money?.retyped ?? 0,
     clashes: o.clashes && { run: o.clashes, sides: o.clashes.sides.map(side), missing: o.clashes.notChecked.map((x) => side(x.side)) },
     closed: mine.filter(closedHere).map(said),
     open: !open.length ? [] : o.withPeople ? people(open).map((g) => ({ who: g.who, issues: g.list.map(said).sort(byDue) })).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who)) : [{ who: '', issues: open.map(said).sort(byDue) }],
@@ -213,7 +213,7 @@ function money(d: MinutesData, tr: Tr, lang: string, out: Block[], num: (n: numb
   const { cost } = d, priced = !!cost && !!cost.currency, amount = (n: number): string => moneyText(n, cost!.currency, lang)
   const vol = (v: number, count: number, missing: number): string => (!count ? num(0) : missing >= count ? '—' : `${num(v, 2)}${missing ? ' *' : ''}`)
   // The lines of the cost, that are the quantities with the same walls together; only what changed.
-  const lines = (cost?.lines ?? d.quantities.map((q) => ({ ifcClass: q.ifcClass, countBefore: q.countBefore, countAfter: q.countAfter, volumeBefore: q.volumeBefore, volumeAfter: q.volumeAfter, price: null, amount: null, missing: { before: q.countBefore - (q.measuredBefore ?? q.countBefore), after: q.countAfter - (q.measuredAfter ?? q.countAfter) } }))).filter(lineChanged), shown = lines.slice(0, MAX_ROWS)
+  const lines = (cost?.lines ?? d.quantities).filter(lineChanged), shown = lines.slice(0, MAX_ROWS)
   if (!shown.length) { out.push({ is: 'line', text: tr('The quantities are the same.') }); return }
   // With something left out it is not the cost of the change: it is said in the same line, not only below.
   if (priced && cost!.total !== null) out.push({ is: 'strong', text: tr(lines.some((l) => l.amount === null) ? 'Estimate of a part of the change: {{amount}}' : 'Estimate of the change: {{amount}}', { amount: cost!.total ? tr('about {{amount}}', { amount: amount(cost!.total) }) : amount(0) }) })

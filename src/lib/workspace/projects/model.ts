@@ -45,6 +45,8 @@ export interface Delivery {
   stream?: string
   /** Rules that did not run to the end: no problems of theirs does not mean fixed. */
   notRun?: string[]
+  /** Discipline its elements point to, for a name that does not say it (round/facts). */
+  trade?: string
   /** GlobalId of its IfcProject: how the next version of the same model is recognised. */
   gid?: string
 }
@@ -248,7 +250,7 @@ export interface CheckedFile {
   /** Key of the check that really ran, taken before it started. */
   checkKey: string
   fileId?: string; note?: string
-  stream?: string; gid?: string; notRun?: string[]
+  stream?: string; gid?: string; trade?: string; notRun?: string[]
 }
 
 /** Adds a checked file as the next delivery. `diff` is against the delivery before it, when there is one. */
@@ -260,7 +262,7 @@ export function addDelivery(list: readonly Project[], id: string, f: CheckedFile
     score: f.score, total: f.total, errors: f.errors, warnings: f.warnings, byRule: f.byRule,
     newIssues: diff ? diff.added.length : f.total, fixedIssues: diff ? diff.fixed.length : 0,
     checkKey: f.checkKey, ...(f.ids ? { ids: f.ids } : {}), ...(f.fileId ? { fileId: f.fileId } : {}), ...(f.note?.trim() ? { note: clean(f.note, 500) } : {}),
-    ...(f.stream ? { stream: f.stream } : {}), ...(f.gid ? { gid: f.gid } : {}), ...(f.notRun?.length ? { notRun: f.notRun } : {}),
+    ...(f.stream ? { stream: f.stream } : {}), ...(f.gid ? { gid: f.gid } : {}), ...(f.trade ? { trade: f.trade } : {}), ...(f.notRun?.length ? { notRun: f.notRun } : {}),
   }
   return [patch(list, id, (x) => ({ ...x, updated: at, deliveries: [...x.deliveries, d] })), d]
 }

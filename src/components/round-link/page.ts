@@ -23,7 +23,8 @@ const dayText = (d: string, lang: string): string => new Date(`${d}T12:00:00`).t
 /** Elements in sight before asking for the rest. */
 const FEW = 4
 
-export function packedFrom(hash: string): string { return /^#(?:l=)?([\w-]+)$/.exec(hash)?.[1] ?? '' }
+/** What a mail or a chat leaves stuck to the end of an address (a full stop, a space, its own tracking) is not part of the list. */
+export function packedFrom(hash: string): string { return /^#(?:l=)?([\w-]+)(?:$|[.,;:!?)\]}>'"…»]|&|%[0-9A-F]{2}|\s*$)/i.exec(hash)?.[1] ?? '' }
 
 function message(root: HTMLElement, title: string, body = ''): void {
   root.replaceChildren(el('main', { class: 'alone' }, el('h1', {}, title), !!body && el('p', {}, body)))

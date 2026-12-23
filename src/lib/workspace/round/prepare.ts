@@ -36,10 +36,13 @@ export { NotIfcError }
  */
 export class DamagedIfcError extends NotIfcError {}
 
+/** The round was worked out and could not be kept. */
+export class NoRoomError extends Error {}
+
 export interface Opened { file: File; bytes: Uint8Array; sha256: string; facts: FileFacts; proposal: IntakeProposal; /** Milliseconds it took to read. */ readMs: number }
 
 export type PrepareResult =
-  | { ok: true; projectId: string; delivery: Delivery; round: Round; kept: boolean }
+  | { ok: true; projectId: string; delivery: Delivery; round: Round; kept: boolean; /** The version is there, but this browser had no room for its round. */ unsaved?: true }
   | { ok: false; why: 'twin' | 'gone' | 'no-room' | 'stopped'; label?: string; projectId?: string; deliveryId?: string }
 
 /** Over this size the check and the snapshot go one after the other: each one opens the model whole, several times the size of the file. */
@@ -220,7 +223,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   const check = (): void => { if (signal?.aborted) throw stopped() }
   const isNew = 'newProject' in o.to, stream = 'stream' in o.to ? o.to.stream : ''
   const started = new Date().toISOString()
-  const input: ProjectInput | null = 'newProject' in o.to ? { ...o.to.newProject, discipline: o.to.newProject.discipline || o.to.discipline } : null
+  const input: ProjectInput | null = 'newProject' in o.to ? { ...o.to.newProject, discipline: o.to.newProject.discipline || (o.to.discipline === 'X' ? '' : o.to.discipline) } : null
   // A new project is only drawn here: it exists when its first delivery does.
   const drawn = input ? createProject([], input)[1] : null
   const current = (): Project | undefined => (isNew ? drawn ?? undefined : find((o.to as { projectId: string }).projectId))
@@ -256,7 +259,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   check()
 
   // 2. Compared, kept and saved. Again when another tab added a version meanwhile.
-  const found = [...res.issues, ...(res.requirements ?? [])], checked = { ...res.file, ...(stream ? { stream } : {}), ...(facts.projectGid ? { gid: facts.projectGid } : {}) }
+  const found = [...res.issues, ...(res.requirements ?? [])], checked = { ...res.file, ...(stream ? { stream } : {}), ...(facts.projectGid ? { gid: facts.projectGid } : {}), ...(facts.discipline ? { trade: facts.discipline } : {}) }
   let fileId: string | undefined, tried = false, hadFolder = true
   const undo = async (r: PrepareResult): Promise<PrepareResult> => { await unkeep(fileId, hadFolder); return r }
   for (;;) {
@@ -312,8 +315,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
     const settled = await settleIssues(h, d, c, found, o.ruleTitle ?? ((r) => r))
     const now = o.droppedAt > 1e12 ? Date.now() : performance.now()
     const round: Round = { ...settled, id: d.id, projectId: h.id, timings: { ...timings, total: Math.max(0, Math.round(now - o.droppedAt)) } }
-    await putRound(round)
-    return { ok: true, projectId: h.id, delivery: d, round, kept: !!fileId }
+    return { ok: true, projectId: h.id, delivery: d, round, kept: !!fileId, ...((await putRound(round)) ? {} : { unsaved: true as const }) }
   }
 }
 
@@ -349,7 +351,7 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
     onStep?.('compare', 100)
     // The delivery may have been deleted while this was being read.
     if (!find(projectId)?.deliveries.some((x) => x.id === deliveryId)) return null
-    await putRound(round)
+    if (!(await putRound(round))) throw new NoRoomError()
     return round
   } catch (e) {
     if (signal?.aborted) return null

@@ -11,7 +11,7 @@ const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', 
 /** '' when it is not known: better nothing than "Other". */
 export const disciplineText = (r: Rt, code: string): string => (DISCIPLINE[code] ? r(DISCIPLINE[code]) : '')
 /** The chain of a delivery: its code, or what its own chain is in the project. */
-export const chainText = (r: Rt, p: Project, d: Pick<Delivery, 'stream'>): string => disciplineText(r, streamOf(d) || chainDiscipline(p)) || (streamOf(d) ? '' : p.discipline)
+export const chainText = (r: Rt, p: Project, d: Pick<Delivery, 'stream'>): string => disciplineText(r, streamOf(d) || chainDiscipline(p)) || (streamOf(d) || p.discipline === 'X' ? '' : p.discipline)
 
 export const dayText = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 /** "41 s", "2 min 5 s". */
@@ -64,6 +64,7 @@ export function troubleText(r: Rt, l: Line): string {
     case 'twin': return r('It is the same file as {{label}}.', { label: l.label ?? '' })
     case 'gone': return r('The project was deleted. Nothing was saved.')
     case 'no-room': return r('Not saved: this browser has no space left.')
+    case 'no-round': return r('The version was added, but its round could not be kept: this browser has no space left.')
     default: return r('It could not be checked. Nothing was saved.')
   }
 }

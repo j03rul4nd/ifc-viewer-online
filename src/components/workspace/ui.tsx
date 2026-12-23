@@ -237,14 +237,14 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
         className={`w-full ${size === 'lg' ? 'sm:max-w-[640px]' : 'sm:max-w-[500px]'} max-h-[92dvh] flex flex-col rounded-t-[16px] sm:rounded-[14px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl`}>
         <div className="sm:hidden mx-auto mt-2 h-1 w-10 rounded-full bg-[var(--border)]" aria-hidden />
         <div className="flex items-center gap-3 px-5 sm:px-6 pt-4 sm:pt-5">
-          <h2 id={titleId} className="flex-1 text-[17px] font-semibold">{title}</h2>
+          <h2 id={titleId} className="flex-1 min-w-0 text-[17px] font-semibold [overflow-wrap:anywhere]">{title}</h2>
           {dismissable && (
             <button data-close onClick={onClose} aria-label={tx("Close")} className="w-10 h-10 sm:w-8 sm:h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">✕</button>
           )}
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4">{children}</div>
         {footer && (
-          <div className="px-5 sm:px-6 py-4 border-t border-[var(--border)] flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="px-5 sm:px-6 py-4 border-t border-[var(--border)] flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {footer}
           </div>
         )}
@@ -304,7 +304,7 @@ export function SettingGroup({ title, children, tone, tour }: { title: string; c
 export function Danger({ children, onClick, disabled, type = 'button', className = '' }: BtnProps) {
   return (
     <button type={type} onClick={onClick} disabled={disabled}
-      className={`inline-flex items-center justify-center h-[34px] sm:h-[30px] px-3 rounded-[7px] text-[12.5px] font-medium border text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] disabled:opacity-50 ${className}`}
+      className={`inline-flex items-center justify-center h-[38px] sm:h-[32px] px-3 rounded-[8px] text-[13px] font-medium whitespace-nowrap border text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] disabled:opacity-50 ${className}`}
       style={{ borderColor: 'color-mix(in srgb, var(--danger) 50%, var(--border))' }}>
       {children}
     </button>
@@ -348,7 +348,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs:
     <select data-tour="tabs" aria-label={label} className={`${inputClass} sm:hidden mb-5 font-medium`} value={value} onChange={(e) => onChange(e.target.value as T)}>
       {tabs.map((t) => <option key={t.id} value={t.id}>{tx(t.label)}{t.count ? ` (${t.count})` : ''}</option>)}
     </select>
-    <div data-tour="tabs" role="tablist" aria-label={label} className="hidden sm:flex gap-1 overflow-x-auto border-b border-[var(--border)] mb-5">
+    <div data-tour="tabs" role="tablist" aria-label={label} className="hidden sm:flex gap-1 overflow-x-auto overflow-y-hidden border-b border-[var(--border)] mb-5">
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
           className={`shrink-0 h-[38px] px-3 -mb-px border-b-2 text-[13px] whitespace-nowrap ${value === t.id ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-transparent text-[var(--text-faint)] hover:text-[var(--text)]'}`}>

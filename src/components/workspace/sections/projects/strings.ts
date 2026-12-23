@@ -41,6 +41,16 @@ Does not meet the requirements|No cumple los requisitos|No compleix els requisit
 Score below {{min}}|Puntuación por debajo de {{min}}|Puntuació per sota de {{min}}|Score inférieur à {{min}}|Punktzahl unter {{min}}|Punteggio sotto {{min}}|Pontuação abaixo de {{min}}|スコアが {{min}} 未満|得分低于 {{min}}|คะแนนต่ำกว่า {{min}}
 IDS specifications not met: {{count}}|Especificaciones del IDS sin cumplir: {{count}}|Especificacions de l’IDS sense complir: {{count}}|Spécifications IDS non respectées : {{count}}|Nicht erfüllte IDS-Spezifikationen: {{count}}|Specifiche IDS non soddisfatte: {{count}}|Especificações do IDS não atendidas: {{count}}|未達の IDS 仕様：{{count}}|未满足的 IDS 规范：{{count}}|ข้อกำหนด IDS ที่ยังไม่ผ่าน: {{count}}
 Points lost since {{label}}: {{n}}|Puntos perdidos desde {{label}}: {{n}}|Punts perduts des de {{label}}: {{n}}|Points perdus depuis {{label}} : {{n}}|Verlorene Punkte seit {{label}}: {{n}}|Punti persi da {{label}}: {{n}}|Pontos perdidos desde {{label}}: {{n}}|{{label}} から失った点数：{{n}}|自 {{label}} 起失分：{{n}}|คะแนนที่เสียไปตั้งแต่ {{label}}: {{n}}
+Architecture|Arquitectura|Arquitectura|Architecture|Architektur|Architettura|Arquitetura|意匠|建筑|สถาปัตยกรรม
+Structure|Estructura|Estructura|Structure|Tragwerk|Strutture|Estrutura|構造|结构|โครงสร้าง
+Air conditioning|Climatización|Climatització|CVC|Heizung und Lüftung|Climatizzazione|Climatização|空調|暖通|ปรับอากาศ
+Electrical|Electricidad|Electricitat|Électricité|Elektro|Impianti elettrici|Elétrica|電気|电气|ไฟฟ้า
+Plumbing|Fontanería|Lampisteria|Plomberie|Sanitär|Idraulica|Hidráulica|衛生|给排水|สุขาภิบาล
+Fire protection|Protección contra incendios|Protecció contra incendis|Protection incendie|Brandschutz|Antincendio|Proteção contra incêndio|消防|消防|ป้องกันอัคคีภัย
+Civil works|Obra civil|Obra civil|VRD|Tiefbau|Opere civili|Obra civil|土木|市政|งานโยธา
+Landscape|Paisajismo|Paisatgisme|Paysage|Freianlagen|Paesaggio|Paisagismo|外構|景观|ภูมิทัศน์
+since {{label}}|desde {{label}}|des de {{label}}|depuis {{label}}|seit {{label}}|da {{label}}|desde {{label}}|（{{label}} から）|（自 {{label}} 起）|จาก {{label}}
+Version|Versión|Versió|Version|Version|Versione|Versão|版|版本|เวอร์ชัน
 See what changed|Ver qué ha cambiado|Veure què ha canviat|Voir ce qui a changé|Änderungen ansehen|Vedi cosa è cambiato|Ver o que mudou|変更点を見る|查看变化|ดูสิ่งที่เปลี่ยน
 No deliveries yet|Todavía no hay entregas|Encara no hi ha lliuraments|Pas encore de livraison|Noch keine Lieferungen|Ancora nessuna consegna|Ainda não há entregas|まだ納品がありません|尚无交付|ยังไม่มีการส่งมอบ
 Details|Detalles|Detalls|Détails|Details|Dettagli|Detalhes|詳細|详情|รายละเอียด

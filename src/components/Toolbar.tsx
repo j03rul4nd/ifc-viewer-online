@@ -93,6 +93,8 @@ interface ToolbarProps {
    * Check, View, Tools, Capture, Share, help, account and language are gone.
    */
   variant?: 'full' | 'compact'
+  /** False where the page has no place for the tree (an embed without it): its button would do nothing. */
+  hasTree?: boolean
   /** The compact bar's tools. */
   tools?: ReadonlyArray<'validate' | 'measure'>
 }
@@ -261,7 +263,7 @@ function scoreColor(score: number): string {
 export default function Toolbar({
   compact = false, canSuggest = false, fileName, elementCount, loadingState, canIsolate,
   viewerApiRef, onReset, onIsolate, onUpload, onOpenDemoGallery, onOpenAddData, onOpenSceneFile, onOpenExportModal, onOpenEmbed, onOpenScene, onOpenIds, onOpenCompare, onOpenHelp, onOpenSearch,
-  variant = 'full', tools = ['validate', 'measure'],
+  variant = 'full', tools = ['validate', 'measure'], hasTree = true,
 }: ToolbarProps) {
   const { t, i18n } = useTranslation('toolbar')
   const { t: tCommon } = useTranslation('common')
@@ -821,8 +823,8 @@ export default function Toolbar({
           dot={viewActive} disabled={!content.any} align="right"
         >
           <MenuLabel>{t('menu.navigate')}</MenuLabel>
-          <MenuItem icon={TreeSVG} label={t('tree')} active={treeVisible} disabled={content.models === 0}
-            onClick={() => { setTreeVisible(!treeVisible); setOpenMenu(null) }} />
+          {hasTree && <MenuItem icon={TreeSVG} label={t('tree')} active={treeVisible} disabled={content.models === 0}
+            onClick={() => { setTreeVisible(!treeVisible); setOpenMenu(null) }} />}
           {dualStatus.canSplit && (
             <MenuItem icon={SplitSVG} label={tViewer('dualScreen.menu')} active={dualStatus.active}
               onClick={() => {

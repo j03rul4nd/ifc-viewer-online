@@ -58,6 +58,16 @@ describe('where it goes', () => {
     expect(proposeIntake([p], file('nave.ifc')).kind).toBe('ask')
     expect(proposeIntake([make('Duplex', [['duplex.ifc', {}]])], file('HOSP-IVO-ZZ-XX-M3-A-0001-P01.ifc')).kind).toBe('ask')
   })
+  it('the first file does not say its discipline: another one can still come in', () => {
+    const p = make('Oficinas', [['Oficinas.ifc', {}]]), r = proposeIntake([p], file('Oficinas-EST.ifc'))
+    expect(picked(r)).toEqual(['ask', `${p.id}/S`, `${p.id}/`])
+    // What it is made of says it: then it is a new chain, as with a name that does.
+    const q = make('Oficinas', [['Oficinas.ifc', { trade: 'A' }]])
+    expect(chainFor(q, 'S')).toEqual({ stream: 'S', isNew: true })
+    expect(chainFor(q, 'A')).toEqual({ stream: '', isNew: false })
+    // The same elements: it is the same model, whatever its name says now.
+    expect(proposeIntake([p], file('Oficinas-EST.ifc'), new Map([[last(p), new Set(ids('n'))]]))).toMatchObject({ kind: 'sure', pick: { stream: '' } })
+  })
   it('the same bytes are a twin, in an archived project too', () => {
     const p = make('Torre', [['a.ifc', { sha256: 'new' }]])
     expect(proposeIntake([p], file('b.ifc'))).toEqual({ kind: 'twin', projectId: p.id, deliveryId: last(p), label: 'v1' })

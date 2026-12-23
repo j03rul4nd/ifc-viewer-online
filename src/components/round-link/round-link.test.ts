@@ -119,6 +119,7 @@ describe('the page', () => {
   it('opens with the switch of the build or of the link', () => {
     expect([isPageOpen('', undefined), isPageOpen('?round=1', undefined), isPageOpen('', 'true'), isPageOpen('', '1'), isPageOpen('?round=0', 'false')]).toEqual([false, true, true, true, false])
     expect([packedFrom('#l=ab-_9'), packedFrom('#ab'), packedFrom('#l=a b'), packedFrom('')]).toEqual(['ab-_9', 'ab', '', ''])
+    expect(['#l=ab.', '#l=ab%20', '#l=ab&utm_source=x', '#l=ab)', '#l=ab,'].map(packedFrom)).toEqual(['ab', 'ab', 'ab', 'ab', 'ab'])
   })
 })
 

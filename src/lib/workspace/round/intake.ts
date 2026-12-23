@@ -98,7 +98,7 @@ export const disciplineOf = (f: Pick<FileFacts, 'fileName' | 'discipline'>): str
 /** The discipline of the project's own chain: the one most of its files declare. 'X' when none or a tie. */
 export function chainDiscipline(p: Project): string {
   const n = new Map<string, number>()
-  for (const d of inStream(p, '')) { const c = declared(d.fileName); n.set(c, (n.get(c) ?? 0) + 1) }
+  for (const d of inStream(p, '')) { const c = disciplineOf({ fileName: d.fileName, discipline: d.trade }); n.set(c, (n.get(c) ?? 0) + 1) }
   const [a, b] = [...n].sort((x, y) => y[1] - x[1])
   return !a || (b && b[1] === a[1]) ? 'X' : a[0]
 }
@@ -168,6 +168,17 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
       const reasons: IntakeReason[] = [...(gidIn ? ['same-project-id' as const] : []), ...(alike >= 0.4 ? ['similar-name' as const] : [])]
       // The name itself must say the discipline: what the file is made of is a hint, not a new chain.
       if (reasons.length) mine.push({ c: make(place.stream, true, reasons, alike), strong: gidIn && alike >= 0.4 && declared(f.fileName) !== 'X' })
+    }
+    // Nobody knows what the ones that are there are of, and this one says it: it may be the next version, or the first of another discipline. Said, not guessed.
+    if (!place.isNew && place.stream === '' && discipline !== 'X' && inStream(p, '').length > 0 && chainDiscipline(p) === 'X' && !mine.some((m) => m.strong && m.c.reasons.some((r) => r === 'same-elements' || r === 'same-code'))) {
+      const alike = Math.max(0, ...p.deliveries.map((d) => nameLikeness(f.fileName, d.fileName))), reasons: IntakeReason[] = gidIn ? ['same-project-id'] : alike >= 0.4 ? ['similar-name'] : []
+      if (reasons.length || active.length === 1) {
+        for (const m of mine) m.strong = false
+        if (!mine.some((m) => m.c.stream === '')) mine.push({ c: make('', false, reasons.length ? reasons : ['only-project'], alike), strong: false })
+        const c = make(discipline, true, reasons.length ? reasons : ['only-project'], alike), best = Math.max(0, ...mine.map((m) => m.c.score))
+        // A name that says the trade is more often another trade than a change of name.
+        mine.push({ c: { ...c, score: declared(f.fileName) !== 'X' && reasons.length ? Math.max(c.score, best + 1) : Math.min(c.score, best) }, strong: false })
+      }
     }
     // Named like the project itself, which has nothing yet.
     if (!p.deliveries.length && nameLikeness(f.fileName, p.name) >= 0.4) mine.push({ c: make('', false, ['similar-name']), strong: false })

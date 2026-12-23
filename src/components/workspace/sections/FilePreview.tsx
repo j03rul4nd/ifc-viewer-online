@@ -451,7 +451,7 @@ export function FullViewer({ store, f, onClose }: { store: CdeStore; f: CdeFile;
       </div>
       <div className="flex-1 min-h-0 grid place-items-center">
         {error ? <span className="text-[13px] text-[var(--text-faint)]">{tx('This file could not be opened.')}</span>
-          : how === 'ifc' ? <iframe ref={frame} title={f.name} src={`${base}?embed=1`} className="w-full h-full border-0" />
+          : how === 'ifc' ? <iframe ref={frame} title={f.name} src={`${base}?embed=1&tree=1&expect=1&lang=${encodeURIComponent(wsLocale())}`} className="w-full h-full border-0" />
           : how === 'pdf' && src ? <iframe title={f.name} src={src} className="w-full h-full border-0" />
           : how === 'image' && src ? <img src={src} alt={f.name} className="max-w-full max-h-full object-contain" />
           : how === 'sheet' && rows ? <div className="w-full h-full"><SheetTable rows={rows.rows} sheet={rows.sheet} full /></div>
