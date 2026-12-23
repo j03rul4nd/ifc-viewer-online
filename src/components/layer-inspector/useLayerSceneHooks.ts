@@ -19,7 +19,7 @@ import { useInspectorStore } from '../../lib/inspector'
 import { getSplatLayer } from '../../lib/splat/splat-registry'
 import { getRealityLayers } from '../../lib/reality/import'
 import { applyCloudOffset } from '../../lib/pointcloud/pc-gpu-sync'
-import { measureGroundGap, terrainFitLift, floorReseat, type GroundGap } from '../../lib/layer-inspector/terrain-fit'
+import { measureGroundGap, terrainFitLift, floorReseat, isFittableGround, type GroundGap } from '../../lib/layer-inspector/terrain-fit'
 import { toast } from '../../stores/toastStore'
 import { openLayerInspector } from './open-layer'
 
@@ -193,16 +193,29 @@ export function useLayerSceneHooks(
         const groundAt = (x: number, z: number): number | null => geo.groundHeightAt(x, z)
         // The relief streams in after the map turns on: measure until two
         // readings agree, so a flat placeholder ground is never what we fit to.
+        // A flat plane under a scan while the relief is on is the placeholder
+        // the elevation tiles replace: wait for real relief (up to two minutes).
+        // A relief that failed leaves the flat map as the ground: fit to that.
+        const reliefOn = (): boolean => {
+          const g = useGeoStore.getState()
+          return (g.terrainEnabled && g.terrainStatus !== 'error') || (geo.getTerrainInfo()?.relief ?? false)
+        }
+        const reliefReady = (): boolean => {
+          const g = useGeoStore.getState()
+          return !g.terrainEnabled || g.terrainStatus === 'ready' || g.terrainStatus === 'error'
+        }
         let before = measureGroundGap(sample.positions, groundAt)
-        for (let i = 0; i < 10 && !cancelled; i++) {
+        let fittable = false
+        for (let i = 0; i < 40 && !cancelled; i++) {
           await new Promise((r) => setTimeout(r, 3000))
           const next = measureGroundGap(sample.positions, groundAt)
           const stable = !!before && !!next && Math.abs(next.median - before.median) < 0.3
           before = next
-          if (stable) break
+          fittable = reliefReady() && isFittableGround(next, reliefOn())
+          if (stable && fittable) break
         }
         if (cancelled) return
-        const lift = terrainFitLift(rung, before)
+        const lift = fittable ? terrainFitLift(rung, before) : 0
         let after = before
         if (lift !== 0) {
           const y0 = c.alignment.offset.y

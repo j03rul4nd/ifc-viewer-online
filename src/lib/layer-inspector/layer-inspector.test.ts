@@ -204,3 +204,25 @@ describe('floor re-seat (header floor polluted by noise)', () => {
     expect(floorReseat('manual', 3, 184, 0)).toBe(0)
   })
 })
+
+describe('terrain fit waits for real relief', async () => {
+  const { isFittableGround, PLACEHOLDER_SPREAD_M } = await import('./terrain-fit')
+  const grid = (): number[] => {
+    const out: number[] = []
+    for (let x = 0; x < 40; x++) for (let z = 0; z < 40; z++) out.push(x, 10, z)
+    return out
+  }
+  it('reports the spread of the terrain read under the scan', () => {
+    const flat = measureGroundGap(grid(), () => 0)!
+    expect(flat.terrainSpread).toBe(0)
+    const sloped = measureGroundGap(grid(), (x) => x * 0.1)!
+    expect(sloped.terrainSpread!).toBeGreaterThan(1)
+  })
+  it('does not fit to the flat placeholder while the relief is on', () => {
+    const flat = measureGroundGap(grid(), () => 0)
+    expect(isFittableGround(flat, true)).toBe(false)
+    expect(isFittableGround(flat, false)).toBe(true)
+    expect(isFittableGround(measureGroundGap(grid(), (x) => x * PLACEHOLDER_SPREAD_M), true)).toBe(true)
+    expect(isFittableGround(null, false)).toBe(false)
+  })
+})
