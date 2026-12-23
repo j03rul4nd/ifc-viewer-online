@@ -39,6 +39,8 @@ const LOOK_UNIFORMS = {
   uGlowColor: { value: new THREE.Color('#ffd9a0') },
   /** What the light preset does to an UNLIT surface (simple detail). */
   uLightTint: { value: new THREE.Color(1, 1, 1) },
+  /** The same for an unlit FACADE: that light with most of its colour out. */
+  uFacadeTint: { value: new THREE.Color(1, 1, 1) },
   /** World Y of the map's ground — where the street-level wash starts. */
   uGroundY: { value: 0 },
   /** Towards the sun, world axes: what shades the UNLIT facades (simple, far cells). */
@@ -114,10 +116,16 @@ export function setFacadeLook(finish: BuildingFinish, light: LightPreset): void 
   LOOK_UNIFORMS.uWindowGlow.value = light.windowGlow
   LOOK_UNIFORMS.uGlowColor.value.set(light.glowColor)
   LOOK_UNIFORMS.uLightTint.value.set(light.groundTint)
-  // Only the HUE of the key and of the sky, half strength: enough for a warm
-  // side and a cool side, never a second tint on top of uLightTint.
-  LOOK_UNIFORMS.uKeyShade.value.copy(hueOnly(light.keyColor, 0.5))
-  LOOK_UNIFORMS.uSkyShade.value.copy(hueOnly(light.sky.horizon, 0.45))
+  // Lit walls under a moon are grey, not blue: the ground's tint is meant for a
+  // painted map, and whole it turned the far city into a sea behind the near one.
+  const t = LOOK_UNIFORMS.uLightTint.value
+  const grey = 0.2126 * t.r + 0.7152 * t.g + 0.0722 * t.b
+  LOOK_UNIFORMS.uFacadeTint.value.copy(t).lerp(new THREE.Color(grey, grey, grey), 0.6)
+  // Only the HUE of the key and of the sky, a quarter of it: enough for a warm
+  // side and a cool side, never a second tint. The key also carries how strong
+  // this light is, so a moon does not model the city like a noon sun.
+  LOOK_UNIFORMS.uKeyShade.value.copy(hueOnly(light.keyColor, 0.25)).multiplyScalar(Math.min(1, light.keyIntensity / 3))
+  LOOK_UNIFORMS.uSkyShade.value.copy(hueOnly(light.sky.horizon, 0.22))
 }
 
 /** A colour's hue at luminance 1, mixed towards white by `amount`. */
@@ -137,7 +145,7 @@ function hueOnly(hex: string, amount: number): THREE.Color {
 export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
   const material = new THREE.MeshBasicMaterial({ vertexColors: true })
   material.name = 'facade-unlit'
-  material.customProgramCacheKey = () => 'facade-unlit-look-2'
+  material.customProgramCacheKey = () => 'facade-unlit-look-3'
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, LOOK_UNIFORMS)
     const token = '#include <color_fragment>'
@@ -163,7 +171,8 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
           float baked = abs(normal.z) < 0.5
             ? 0.42 + 0.48 * max(0.0, dot(normal.xy, vec2(-0.707, 0.707))) : 0.86;
           float key = max(0.0, dot(vLookN, uSunDir));
-          float skyFill = 0.46 + 0.14 * vLookN.y;
+          // A roof sees the whole sky; a wall half of it.
+          float skyFill = 0.46 + 0.30 * max(0.0, vLookN.y);
           vSunShade = (uSkyShade * skyFill + uKeyShade * key * 0.5) / baked;
         }
       `)
@@ -176,7 +185,7 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
         uniform float uFinishRelief;
         uniform float uWindowGlow;
         uniform vec3 uGlowColor;
-        uniform vec3 uLightTint;
+        uniform vec3 uFacadeTint;
         ${NIGHT_WASH_FRAG_DECL}
         ${NIGHT_WASH_GLSL}
         float lookHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -187,7 +196,7 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
           diffuseColor.rgb *= vSunShade;
           float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
           float relief = mix(1.0, clamp(lum / 0.42, 0.3, 1.5), uFinishRelief);
-          vec3 c = mix(diffuseColor.rgb, uFinishTint * relief, uFinishMix) * uLightTint;
+          vec3 c = mix(diffuseColor.rgb, uFinishTint * relief, uFinishMix) * uFacadeTint;
 
           // Lit windows at night. Simple detail has no fabric to tell where
           // the openings are, so a window grid is laid on every WALL (never a
@@ -264,7 +273,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
     roughness: WALL_ROUGHNESS,
   })
   material.name = 'facade-lit'
-  material.customProgramCacheKey = () => 'facade-lit-look-2'
+  material.customProgramCacheKey = () => 'facade-lit-look-3'
 
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uGlassRoughness = { value: GLASS_ROUGHNESS }
@@ -403,7 +412,8 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
               fill = mix(fill, iron, bars * (1.0 - shut) * 0.8);
               fillRough = mix(uGlassRoughness, 0.55, shut);
               col *= 1.0 - 0.09 * facCover(h - (G - 0.5), 0.26, wh) * facCover(cu, halfW + 0.2, wu);
-              facGlow = open * (1.0 - shut);
+              // A lit shop is brighter under its ceiling and never one flat slab.
+              facGlow = open * (1.0 - shut) * (1.0 - 0.85 * bars) * (0.30 + 0.35 * r) * mix(0.55, 1.1, clamp(h / G, 0.0, 1.0));
             } else if (kind >= 2.0) {
               // Curtain wall and ribbon glazing: a glass band per storey between
               // spandrels, cut by mullions. No shutters and no single windows.

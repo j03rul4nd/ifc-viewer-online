@@ -46,7 +46,7 @@ export function settleRoof(c: Readonly<Rgb>): Rgb {
 }
 
 /** Most chroma (max − min) a surveyed colour keeps. */
-export const TAGGED_CHROMA_CAP = 0.42
+export const TAGGED_CHROMA_CAP = 0.3
 
 /** A surveyed colour: hue and value as stated, chroma under the cap. */
 export function settleTagged(c: Readonly<Rgb>): Rgb {
