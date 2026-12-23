@@ -6,7 +6,7 @@
 // run through the ordinary validator: Health Score, issues, fixes, report — all
 // of it except jumping to an element in 3D.
 
-import { GEOMETRY_FAILURE_CODES, type LoadErrorCode, type LoadSource } from './types'
+import { GEOMETRY_FAILURE_CODES, isConvertedSource, type LoadErrorCode, type LoadSource } from './types'
 import { modelRegistry } from '../model-registry'
 import { runValidation } from '../validator'
 import { useValidationStore } from '../../stores/validationStore'
@@ -14,7 +14,7 @@ import { useUIStore } from '../../stores/uiStore'
 
 /** Pure: whether a failed IFC load is worth offering "validate without 3D". */
 export function canValidateWithout3d(code: LoadErrorCode, source: LoadSource | null): boolean {
-  return source !== null && GEOMETRY_FAILURE_CODES.has(code)
+  return source !== null && !isConvertedSource(source) && GEOMETRY_FAILURE_CODES.has(code)
 }
 
 async function readSource(source: LoadSource): Promise<ArrayBuffer> {

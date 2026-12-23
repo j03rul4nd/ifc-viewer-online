@@ -11,6 +11,7 @@ import { useSceneStore } from '../stores/sceneStore'
 import { useIdsStore } from '../stores/idsStore'
 import { useUIStore } from '../stores/uiStore'
 import { modelRegistry } from '../lib/model-registry'
+import { needsIfcText } from '../lib/ifc-availability'
 import { parseIds, IdsParseError } from '../lib/ids/ids-parser'
 import { IDS_EXAMPLES, type IdsExample } from '../lib/ids/ids-examples'
 import { useIdsRun } from '../hooks/useIdsRun'
@@ -248,7 +249,7 @@ export default function IdsModal({ onClose }: IdsModalProps) {
           )}
 
           {!hasBuffer && modelId && (
-            <p className="text-[11px] m-0" style={{ color: '#E9A23B' }}>{t('states.bufferUnavailable')}</p>
+            <p className="text-[11px] m-0" style={{ color: '#E9A23B' }}>{needsIfcText()}</p>
           )}
           {error && (
             <p className="text-[11.5px] text-[var(--danger)] m-0" title={idsErrorDetail(t, error)}>

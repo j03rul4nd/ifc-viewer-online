@@ -5,6 +5,7 @@
 
 import { match } from 'ts-pattern'
 import { modelRegistry }  from './model-registry'
+import { refuseWithoutIfc } from './ifc-availability'
 import { useTakeoffStore } from '../stores/takeoffStore'
 import { createLogger }    from './logger'
 import { parseValidatorMsg } from './worker-schemas'
@@ -34,6 +35,7 @@ export function disposeTakeoffWorker(): void {
 export async function computeTakeoff(modelId: string): Promise<void> {
   const { setModelStatus, setModelResult } = useTakeoffStore.getState()
 
+  if (refuseWithoutIfc(modelId)) return
   const buffer = modelRegistry.getBuffer(modelId)
   if (!buffer || buffer.byteLength === 0) {
     const err = new TakeoffError('TAKEOFF_FAILED', 'No IFC buffer available for this model')

@@ -9,6 +9,7 @@ import { useIdsStore } from '../stores/idsStore'
 import { useSceneStore } from '../stores/sceneStore'
 import { useValidationStore } from '../stores/validationStore'
 import { modelRegistry } from '../lib/model-registry'
+import { needsIfcText } from '../lib/ifc-availability'
 import { runIds, cancelActiveIdsRuns, IdsCheckError } from '../lib/ids/ids-runner'
 import { trackIdsCheckStarted, trackIdsCheckCompleted, trackIdsCheckCancelled } from '../lib/analytics'
 import { toast } from '../stores/toastStore'
@@ -31,7 +32,7 @@ export function useIdsRun(): {
     if (!s.doc || !modelId || s.status === 'running' || s.status === 'cancelling') return
     const buffer = modelRegistry.getBuffer(modelId)
     if (!buffer) {
-      s.setError('no-buffer', i18n.t('ids:errors.bufferUnavailable'))
+      s.setError('no-buffer', needsIfcText())
       return
     }
     // Memory guard (§8): a very large IFC re-parsed in the worker (web-ifc heap
