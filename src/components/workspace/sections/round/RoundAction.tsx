@@ -7,6 +7,7 @@ import { Quiet } from '../../ui'
 import type { Delivery, Project } from '../../../../lib/workspace/projects/model'
 import { roundIds } from '../../../../lib/workspace/round/store'
 import { openWorkspace } from '../MyChecklist'
+import { useAgain, useAgainEnded } from './again'
 import { session, useLines } from './session'
 import { roundPath } from './view'
 import { useR } from './strings'
@@ -17,7 +18,7 @@ const ask = (): Promise<ReadonlySet<string>> => (asked ??= roundIds().finally(()
 
 export default function RoundAction({ project, d, children, compare }: { project: Project; d: Delivery; children: ReactNode; compare: ReactNode }) {
   const r = useR(), [has, setHas] = useState<boolean | null>(null), lines = useLines()
-  const ended = lines.filter((l) => l.state === 'done').length, busy = lines.some((l) => l.state !== 'done' && l.state !== 'failed' && l.make === d.id)
+  const ended = lines.filter((l) => l.state === 'done').length + useAgainEnded(), again = useAgain(d.id) === 'working', busy = again || lines.some((l) => l.state !== 'done' && l.state !== 'failed' && l.make === d.id)
   useEffect(() => { let live = true; void ask().then((s) => { if (live) setHas(s.has(d.id)) }); return () => { live = false } }, [d.id, ended])
   if (has === null) return <>{children}</>
   return has

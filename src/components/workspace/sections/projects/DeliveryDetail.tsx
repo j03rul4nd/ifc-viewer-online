@@ -21,6 +21,7 @@ import { goToIssue } from '../issues/shared'
 import { IssueRows } from './Comparison'
 import { deliveryReportHtml } from './report'
 import { useJ } from './strings'
+import { useRoundOn } from '../round/on'
 import { dropRounds } from '../../../../lib/workspace/round/store'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 
@@ -37,7 +38,7 @@ export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
 }
 
 export default function DeliveryDetail({ project, d, onClose, onView, onCompare }: { project: Project; d: Delivery; onClose: () => void; onView: (f: CdeFile) => void; /** With rounds, the comparison of two versions is here and not in the list. */ onCompare?: () => void }) {
-  const tx = useTx(), j = useJ(), { t } = useTranslation('validation', { useSuspense: false })
+  const tx = useTx(), j = useJ(), round = useRoundOn(), { t } = useTranslation('validation', { useSuspense: false })
   const [issues, setIssues] = useState<StoredIssue[] | null>(null)
   const [file, setFile] = useState<CdeFile | null | 'loading'>('loading')
   const [note, setNote] = useState(d.note ?? '')
@@ -65,6 +66,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
     if (!sure) { setSure(true); return }
     if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) { setFailed(true); return }
     void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); onClose()
+    if (round) void import('../round/again').then((m) => m.versionGone(project, d)).catch(() => undefined)
   }
   // The note as it is on screen, saved or not.
   const report = (): void => {

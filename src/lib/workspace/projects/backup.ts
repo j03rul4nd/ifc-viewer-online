@@ -40,10 +40,17 @@ export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'is
   return { at: typeof v.at === 'string' ? v.at : '', projects, issues, rules: readRuleSets(v.rules), tracked: (Array.isArray(v.tracked) ? v.tracked : []).flatMap((i) => readIssue(i) ?? []).slice(0, MAX_ISSUES), pictures }
 }
 
-/** Joins two lists: the same project keeps every delivery of both and the settings changed last. */
+/**
+ * Joins two lists: the same project keeps every delivery of both and the
+ * settings changed last. A delivery moved to another project (../round/separate)
+ * is in one only: where it is here.
+ */
 export function mergeProjects(here: readonly Project[], there: readonly Project[]): Project[] {
-  const out = [...here]
-  for (const p of there) {
+  const out = [...here], held = new Set(here.flatMap((p) => p.deliveries.map((d) => d.id)))
+  for (const theirs of there) {
+    const mineToo = new Set(here.find((x) => x.id === theirs.id)?.deliveries.map((d) => d.id)), left = theirs.deliveries.filter((d) => mineToo.has(d.id) || !held.has(d.id))
+    if (!left.length && theirs.deliveries.length && !here.some((x) => x.id === theirs.id)) continue
+    const p = left.length === theirs.deliveries.length ? theirs : { ...theirs, deliveries: left }
     const i = out.findIndex((x) => x.id === p.id)
     if (i < 0) { if (out.length < MAX_PROJECTS) out.push(p); continue }
     const mine = out[i], have = new Set(mine.deliveries.map((d) => d.id))

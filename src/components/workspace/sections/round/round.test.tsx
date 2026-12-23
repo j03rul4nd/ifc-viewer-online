@@ -14,7 +14,7 @@ import { commentText, standText } from './IssuesBlock'
 import type { Guess, PlanFile } from '../../../../lib/workspace/round/plan'
 import { createSession, type Engine, type Goal } from './session'
 import { roundT } from './strings'
-import { changesIn, complete, firstState, groupsOf, isFirst, lookAtChange, lookAtItem, newest, noticeOf, preselect, roundFromPath, roundPath, screenFor, sortProposals } from './view'
+import { changesIn, complete, firstState, groupsOf, isFirst, labelsText, lookAtChange, lookAtItem, newest, noticeOf, preselect, roundFromPath, roundPath, screenFor, sortProposals } from './view'
 import { spentText } from './words'
 
 const item = (state: RoundState, o: Partial<RoundItem> = {}): RoundItem => ({ id: `${state}${Math.random()}`, state, rule: 'R1', severity: 'warning', el: { g: 'a', n: '', c: 'IfcWall' }, m: '', ...o })
@@ -234,9 +234,31 @@ describe('the rounds in Today', () => {
   })
   it('a first version is not news, and neither is a round with nothing to do', async () => {
     await putRound(round([item('new')], { fromId: null }))
-    expect((await roundLines([project], 'es', new Set())).lines).toEqual([])
+    expect((await roundLines([{ ...project, deliveries: project.deliveries.slice(1) }], 'es', new Set())).lines).toEqual([])
     await putRound(round([item('fixed')]))
     expect((await roundLines([project], 'es', new Set())).lines).toEqual([])
+  })
+})
+
+describe('a round of another comparison, or of another building, in Today', () => {
+  const g = globalThis as unknown as Record<string, unknown>, was = g.indexedDB
+  beforeEach(async () => { clearDbs(); const none = async (): Promise<void> => {}; await installBrowser({ validator: none, ids: none }) })
+  afterEach(() => { g.indexedDB = was })
+  const project = { id: 'p', name: 'Casa', discipline: 'Arquitectura', deliveries: [{ id: 'd1', label: 'v1', at: '1', fileName: 'a.ifc' }, { id: 'd2', label: 'v2', at: '2', fileName: 'b.ifc' }] } as unknown as Project
+  const ask: IssueProposal = { guid: 'a', n: 1, title: 't', assignee: '', suggest: 'ask', left: 0, of: 1, gone: 0, unknown: 1, now: [], before: [] }
+  it('says what it needs, never its numbers, and leaves its issues to the others', async () => {
+    const list = async () => { const x = await roundLines([project], 'es', new Set()); return [x.lines.map((l) => l.why), x.said] }
+    await putRound(round([item('new')], { fromId: 'gone', proposals: [ask] }))
+    expect(await list()).toEqual([['Hay que volver a compararla'], []])
+    const other = round([item('unknown', { why: 'other-model' })], { proposals: [ask] })
+    await putRound({ ...other, model: { ...other.model, failure: 'other-model' } })
+    expect(await list()).toEqual([['Una de sus versiones parece de otro edificio'], []])
+    // Once a person said that it is the same project, it is a round like any other.
+    await putRound({ ...other, model: { ...other.model, failure: 'other-model' }, sameProject: true })
+    expect(await list()).toEqual([['1 incidencia por decidir'], ['a']])
+  })
+  it('several versions are said by their labels, and many by the first and the last', () => {
+    expect([labelsText(['v5', 'v6'], 'es'), labelsText(['v5', 'v6', 'v7', 'v8'], 'es')]).toEqual(['v5 y v6', 'v5 – v8'])
   })
 })
 

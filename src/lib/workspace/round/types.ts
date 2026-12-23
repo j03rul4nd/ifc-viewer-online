@@ -209,6 +209,8 @@ export interface Round {
    * not say whether they were deleted or never could be read. Absent = none.
    */
   gone?: string[]
+  /** A person said that it is the same project, although it does not look like the same model: nobody asks again. */
+  sameProject?: true
   timings: RoundTimings
 }
 export const MAX_ITEMS = 20_000

@@ -61,6 +61,18 @@ export async function getRound(id: string): Promise<Round | null> {
   return isRound(value) ? value : null
 }
 
+/** The round of a version as it was before it changed project (./separate), next to the one it has now. */
+const wasKey = (id: string): string => `${id}#was`
+export async function getRoundBefore(id: string): Promise<Round | null> { return getRound(wasKey(id)) }
+export const putRoundBefore = async (r: Round): Promise<boolean> => (await run([ROUNDS], 'readwrite', (os) => { os(ROUNDS).put(r, wasKey(r.id)) })).ok
+export const dropRoundBefore = async (id: string): Promise<void> => { await run([ROUNDS], 'readwrite', (os) => { os(ROUNDS).delete(wasKey(id)) }) }
+/** The round alone: what the file was read into stays, to make it again. */
+export async function forgetRound(id: string): Promise<boolean> {
+  const { ok } = await run([ROUNDS], 'readwrite', (os) => { os(ROUNDS).delete(id) })
+  if (ok) changed(id, null)
+  return ok
+}
+
 /** The deliveries that have one, without reading them. */
 export async function roundIds(): Promise<ReadonlySet<string>> {
   const { value } = await run<IDBValidKey[]>([ROUNDS], 'readonly', (os, out) => { const r = os(ROUNDS).getAllKeys(); r.onsuccess = () => out(r.result) })
@@ -110,9 +122,10 @@ function subscribe(id: string | null | undefined, cb: () => void): () => void {
 
 // ── Snapshots ─────────────────────────────────────────────────────────────────
 
+const idsIn = (s: ModelSnapshot): string => s.elements.map((e) => (e.globalId?.length === ID ? e.globalId : '')).join('')
 export async function putSnapshot(deliveryId: string, s: ModelSnapshot): Promise<boolean> {
   try {
-    const blob = await gzipJson(s), ids = s.elements.map((e) => (e.globalId?.length === ID ? e.globalId : '')).join('')
+    const blob = await gzipJson(s), ids = idsIn(s)
     return (await run([SNAPS], 'readwrite', (os) => { os(SNAPS).put(blob, deliveryId); os(SNAPS).put(ids, idsKey(deliveryId)) })).ok
   } catch { return false }
 }
@@ -140,6 +153,12 @@ export async function getKnownIds(deliveryIds: readonly string[]): Promise<Map<s
   })
   return out
 }
+/** Again, for a version that is the last of its chain once more. */
+export async function keepKnownIds(deliveryId: string): Promise<void> {
+  if ((await getKnownIds([deliveryId])).size) return
+  const s = await getSnapshot(deliveryId)
+  if (s) await run([SNAPS], 'readwrite', (os) => { os(SNAPS).put(idsIn(s), idsKey(deliveryId)) })
+}
 /** Only the last version of a chain is looked for among dropped files. */
 export const dropKnownIds = async (deliveryId: string): Promise<void> => { await run([SNAPS], 'readwrite', (os) => { os(SNAPS).delete(idsKey(deliveryId)) }) }
 
@@ -163,7 +182,7 @@ export async function dropRounds(deliveryIds: readonly string[]): Promise<void> 
     for (const id of deliveryIds) {
       const r = os(ROUNDS).get(id)
       r.onsuccess = () => { if (isRound(r.result)) for (const p of r.result.proposals) for (const k of [p.shots?.before, p.shots?.after]) if (k) os(SHOTS).delete(k) }
-      os(ROUNDS).delete(id); os(SNAPS).delete(id); os(SNAPS).delete(idsKey(id))
+      os(ROUNDS).delete(id); os(ROUNDS).delete(wasKey(id)); os(SNAPS).delete(id); os(SNAPS).delete(idsKey(id))
     }
     const keys = os(SHOTS).getAllKeys()
     keys.onsuccess = () => { for (const k of keys.result) if (typeof k === 'string' && deliveryIds.some((id) => k.startsWith(id))) os(SHOTS).delete(k) }

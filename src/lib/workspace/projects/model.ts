@@ -52,6 +52,31 @@ export interface Delivery {
   trade?: string
   /** GlobalId of its IfcProject: how the next version of the same model is recognised. */
   gid?: string
+  /** The version before it is another one now (../round/separate) and the two were not compared yet: newIssues and fixedIssues say nothing. */
+  recount?: true
+}
+
+/** What moving versions to another project changed, to take them back and to finish it when it was cut short (../round/separate). */
+export interface Split {
+  /** Projects they left and went to. */
+  from: string
+  to: string
+  /** The project was made for them: taking them back takes it away. */
+  made?: true
+  at: string
+  /** The versions that moved, in order. */
+  ids: string[]
+  /** The deliveries each project had, in order, and when it was last changed. */
+  before: { from: string[]; to: string[] }
+  updated: { from: string; to: string }
+  /** Every version whose label, count or version before may have changed, as it was. */
+  was: Record<string, Pick<Delivery, 'label' | 'newIssues' | 'fixedIssues' | 'recount' | 'stream'>>
+  /** Names of the two projects then: their folders in Files. */
+  names: [string, string]
+  /** What goes with them and does not say of which version it is: issues, tasks and scenes. */
+  issues?: string[]; work?: number[]; scenes?: string[]
+  /** The versions are in their place and something else is not yet. */
+  todo?: true
 }
 
 /** What the project does with its issues when a delivery arrives (../issues/follow-up). */
@@ -87,6 +112,10 @@ export interface Project {
   onDelivery?: FollowUp
   /** What the person pays for each kind of element: for the cost of a version (../round/cost). */
   prices?: PriceList
+  /** The last versions that came here from another project. */
+  split?: Split
+  /** Versions that came back here, while the rest follows them. */
+  unsplit?: Split
   /** Options being tried and parts of the building, by their chain (./lines). */
   lines?: Line[]
   deliveries: Delivery[]
@@ -329,6 +358,14 @@ export function monthsOfCost(list: readonly Project[], max: number, now = new Da
 const str = (v: unknown): v is string => typeof v === 'string'
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
+const strs = (v: unknown): v is string[] => Array.isArray(v) && v.every(str)
+/** Half a record would take back half of a move: then there is none. */
+export function readSplit(v: unknown): Split | undefined {
+  const s = v as Split
+  if (!s || typeof s !== 'object' || ![s.from, s.to, s.at, s.updated?.from, s.updated?.to].every(str) || ![s.ids, s.before?.from, s.before?.to, s.names].every(strs) || !s.ids.length || s.names.length !== 2 || !s.was || typeof s.was !== 'object') return undefined
+  return Object.values(s.was).every((w) => !!w && str(w.label) && num(w.newIssues) && num(w.fixedIssues)) && [s.issues, s.scenes, s.work].every((l) => l === undefined || Array.isArray(l)) ? s : undefined
+}
+
 function readDelivery(v: unknown): Delivery | null {
   const d = v as Delivery
   if (!d || typeof d !== 'object' || ![d.id, d.label, d.at, d.fileName, d.sha256, d.checkKey].every(str)) return null
@@ -345,6 +382,6 @@ export function readProjects(v: unknown): Project[] {
     const p = x as Project
     if (!p || typeof p !== 'object' || ![p.id, p.name, p.client, p.discipline, p.created, p.updated].every(str) || !Array.isArray(p.deliveries)) return []
     const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? { kind: 'ids', name: p.check.name, xml: p.check.xml, ...(str(p.check.set?.id) && num(p.check.set?.version) ? { set: { id: p.check.set.id, version: p.check.set.version } } : {}) } : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
-    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, ...(p.prices === undefined ? {} : { prices: readPrices(p.prices) ?? undefined }), minScore: num(p.minScore) ? p.minScore : null, ...(p.lines === undefined ? {} : { lines: readLines(p.lines) }), deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
+    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, ...(p.prices === undefined ? {} : { prices: readPrices(p.prices) ?? undefined }), ...(p.split === undefined ? {} : { split: readSplit(p.split) }), ...(p.lines === undefined ? {} : { lines: readLines(p.lines) }), ...(p.unsplit === undefined ? {} : { unsplit: readSplit(p.unsplit) }), minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
   })
 }
