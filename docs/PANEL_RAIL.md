@@ -83,7 +83,10 @@ applicable:
 - **Icons only, with a tooltip and an accessible name.** A 44px rail cannot
   carry labels, and the tooltip is what makes it learnable.
 - **Panels that do not apply are not shown**, rather than shown disabled. A
-  point cloud panel with no scan loaded is noise.
+  Mesh panel with no 3D model loaded is noise. **Point cloud is always shown in
+  the app**: with no scan loaded its panel is the start screen (open a file, try
+  a sample). In an embed it still waits for a scan, so a host's rail does not
+  gain an icon by itself.
 
 ### The expanded form
 
