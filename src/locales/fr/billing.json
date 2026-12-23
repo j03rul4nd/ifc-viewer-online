@@ -12,7 +12,8 @@
   "manage": "Gérer la facturation",
   "price": {
     "month": "{{amount}} par mois, TVA incluse",
-    "year": "{{amount}} par an, TVA incluse"
+    "year": "{{amount}} par an, TVA incluse",
+    "once": "{{amount}}, paiement unique, TVA incluse"
   },
   "signedOut": {
     "title": "Connectez-vous pour voir votre offre",
@@ -26,7 +27,16 @@
     "doneBody": "Votre compte est sur Pro et tout est prêt. La facture arrive par e-mail.",
     "slowTitle": "Votre paiement est passé. L'activation prend un peu plus de temps",
     "slowBody": "Vous n'avez rien d'autre à faire : votre offre s'active toute seule d'ici une minute ou deux. Vous pouvez vérifier à nouveau maintenant, ou nous écrire si ce n'est pas le cas.",
-    "check": "Vérifier à nouveau"
+    "check": "Vérifier à nouveau",
+    "projectDoneTitle": "Votre entreprise est sur Projet",
+    "projectDoneBody": "Le plan est actif pour votre entreprise et son équipe. La facture arrive par e-mail.",
+    "apiDoneTitle": "Votre plan API est actif",
+    "apiDoneBody": "Votre clé et vos {{checks}} vérifications par mois sont prêtes. Créez la clé dans votre compte et gardez-la secrète.",
+    "apiKey": "Créer votre clé API",
+    "reportCheckingBody": "Le paiement est passé. Nous ajoutons les rapports à votre compte ; cela prend en général quelques secondes.",
+    "reportSlowBody": "Vous n'avez rien d'autre à faire : les rapports apparaissent d'eux-mêmes dans votre compte d'ici une ou deux minutes. Vous pouvez vérifier à nouveau, ou nous écrire sinon.",
+    "reportDoneTitle": "Vos rapports sont dans votre compte",
+    "reportDoneBody": "Utilisez-les sur toute maquette que vous livrez ; chacun est conservé {{months}} mois. La facture arrive par e-mail."
   },
   "canceled": {
     "title": "Aucun montant n'a été débité",
@@ -86,6 +96,55 @@
   "facts": {
     "plan": "Offre",
     "renewal": "Prochain renouvellement",
-    "end": "Se termine le"
+    "end": "Se termine le",
+    "reports": "Rapports disponibles",
+    "checks": "Vérifications ce mois-ci"
+  },
+  "buy": {
+    "metaTitle": "{{plan}} · IFC Viewer Online",
+    "title": "Acheter {{plan}}",
+    "intro": {
+      "pro": "Pour qui envoie des maquettes : chaque révision vérifiée et chaque rapport à votre nom.",
+      "project": "Pour l'entreprise qui reçoit des maquettes sur un projet : les fournisseurs vérifient vos exigences avant d'envoyer.",
+      "report": "Un rapport certifié pour une maquette que vous livrez, payé une fois. Sans abonnement.",
+      "api": "Vérifiez des fichiers IFC depuis votre propre logiciel avec l'API."
+    },
+    "interval": {
+      "label": "Facturation",
+      "year": "Annuel",
+      "month": "Mensuel"
+    },
+    "pack": {
+      "label": "Rapports",
+      "pack5": "Pack de {{n}}",
+      "single": "Un rapport"
+    },
+    "projects": "Projets actifs",
+    "seats": "{{n}} utilisateurs par projet inclus",
+    "saving": "Douze paiements mensuels feraient {{amount}}.",
+    "apiChecks": "{{n}} vérifications par mois incluses, puis {{c}} par vérification.",
+    "reportKept": "Chaque rapport est conservé {{n}} mois dans votre compte.",
+    "founder": {
+      "badge": "Offre fondateur",
+      "firstYear": "{{amount}} la première année, puis {{list}} par an. TVA incluse.",
+      "line": "−{{pct}} % la première année · {{left}} places sur {{total}} · jusqu'au {{date}}",
+      "monthlyHint": "Payez à l'année pour l'offre fondateur : −{{pct}} % la première année."
+    },
+    "company": "Nom de l'entreprise",
+    "companyHint": "Le plan et la facture vont à cette entreprise. Laissez vide pour utiliser votre entreprise actuelle.",
+    "conflict": {
+      "title": "Vous avez déjà {{plan}}",
+      "body": "Pour changer la période de facturation, le nombre de projets ou la carte, ouvrez le portail de facturation."
+    },
+    "rateLimited": "Trop de tentatives en peu de temps. Réessayez dans {{seconds}} s.",
+    "rateLimitedNoTime": "Trop de tentatives en peu de temps. Patientez un instant et réessayez.",
+    "companyRequired": "Projet s'achète au nom d'une entreprise : saisissez son nom ci-dessus.",
+    "forbidden": "Seul le propriétaire de l'entreprise peut lui acheter un plan.",
+    "continue": "Continuer vers le paiement",
+    "opening": "Ouverture de la page de paiement sécurisée…",
+    "signIn": "Se connecter pour continuer",
+    "secure": "Vous payez sur la page sécurisée de Stripe. Résiliable à tout moment depuis votre compte ; le plan reste actif jusqu'à la fin de la période payée.",
+    "secureOnce": "Vous payez une fois sur la page sécurisée de Stripe. La facture arrive par e-mail.",
+    "questions": "Des questions avant d'acheter ? Écrivez à"
   }
 }

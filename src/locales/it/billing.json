@@ -12,7 +12,8 @@
   "manage": "Gestisci la fatturazione",
   "price": {
     "month": "{{amount}} al mese, IVA inclusa",
-    "year": "{{amount}} all'anno, IVA inclusa"
+    "year": "{{amount}} all'anno, IVA inclusa",
+    "once": "{{amount}}, pagamento unico, IVA inclusa"
   },
   "signedOut": {
     "title": "Accedi per vedere il tuo piano",
@@ -26,7 +27,16 @@
     "doneBody": "Il tuo account è su Pro ed è tutto pronto. La fattura sta arrivando via email.",
     "slowTitle": "Il pagamento è andato a buon fine. L'attivazione richiede un po' più di tempo",
     "slowBody": "Non devi fare altro: il piano si attiva da solo in un paio di minuti. Puoi ricontrollare ora o scriverci se non succede.",
-    "check": "Ricontrolla"
+    "check": "Ricontrolla",
+    "projectDoneTitle": "La tua azienda è su Progetto",
+    "projectDoneBody": "Il piano è attivo per la tua azienda e il suo team. La fattura è in arrivo via email.",
+    "apiDoneTitle": "Il tuo piano API è attivo",
+    "apiDoneBody": "La tua chiave e le tue {{checks}} verifiche al mese sono pronte. Crea la chiave nel tuo account e tienila segreta.",
+    "apiKey": "Crea la tua chiave API",
+    "reportCheckingBody": "Il pagamento è andato a buon fine. Stiamo aggiungendo i report al tuo account; di solito servono pochi secondi.",
+    "reportSlowBody": "Non devi fare altro: i report compaiono da soli nel tuo account entro un paio di minuti. Puoi ricontrollare ora, o scriverci se non compaiono.",
+    "reportDoneTitle": "I tuoi report sono nel tuo account",
+    "reportDoneBody": "Usali su qualsiasi modello consegni; ognuno resta {{months}} mesi. La fattura è in arrivo via email."
   },
   "canceled": {
     "title": "Nessun addebito",
@@ -86,6 +96,55 @@
   "facts": {
     "plan": "Piano",
     "renewal": "Prossimo rinnovo",
-    "end": "Termina il"
+    "end": "Termina il",
+    "reports": "Report disponibili",
+    "checks": "Verifiche questo mese"
+  },
+  "buy": {
+    "metaTitle": "{{plan}} · IFC Viewer Online",
+    "title": "Acquista {{plan}}",
+    "intro": {
+      "pro": "Per chi invia modelli: ogni revisione verificata e ogni report con il tuo nome.",
+      "project": "Per l'azienda che riceve modelli in un progetto: i fornitori verificano i tuoi requisiti prima di inviare.",
+      "report": "Un report certificato per un modello che consegni, pagato una volta. Nessun abbonamento.",
+      "api": "Verifica file IFC dal tuo software tramite l'API."
+    },
+    "interval": {
+      "label": "Fatturazione",
+      "year": "Annuale",
+      "month": "Mensile"
+    },
+    "pack": {
+      "label": "Report",
+      "pack5": "Pacchetto da {{n}}",
+      "single": "Un report"
+    },
+    "projects": "Progetti attivi",
+    "seats": "{{n}} utenti per progetto inclusi",
+    "saving": "Dodici pagamenti mensili sarebbero {{amount}}.",
+    "apiChecks": "{{n}} verifiche al mese incluse, poi {{c}} per verifica.",
+    "reportKept": "Ogni report resta nel tuo account per {{n}} mesi.",
+    "founder": {
+      "badge": "Offerta fondatori",
+      "firstYear": "{{amount}} il primo anno, poi {{list}} all'anno. IVA inclusa.",
+      "line": "−{{pct}} % il primo anno · restano {{left}} posti su {{total}} · fino al {{date}}",
+      "monthlyHint": "Paga annualmente per avere l'offerta fondatori: −{{pct}} % il primo anno."
+    },
+    "company": "Nome dell'azienda",
+    "companyHint": "Il piano e la fattura vanno a questa azienda. Lascia vuoto per usare la tua azienda attuale.",
+    "conflict": {
+      "title": "Hai già {{plan}}",
+      "body": "Per cambiare periodo di fatturazione, numero di progetti o carta, apri il portale di fatturazione."
+    },
+    "rateLimited": "Troppi tentativi in poco tempo. Riprova tra {{seconds}} s.",
+    "rateLimitedNoTime": "Troppi tentativi in poco tempo. Attendi un momento e riprova.",
+    "companyRequired": "Progetto lo acquista un'azienda: scrivi il suo nome qui sopra.",
+    "forbidden": "Solo il titolare dell'azienda può acquistarle un piano.",
+    "continue": "Continua al pagamento",
+    "opening": "Apertura della pagina di pagamento sicura…",
+    "signIn": "Accedi per continuare",
+    "secure": "Paghi sulla pagina sicura di Stripe. Disdici quando vuoi dal tuo account; il piano resta attivo fino alla fine del periodo pagato.",
+    "secureOnce": "Paghi una volta sulla pagina sicura di Stripe. La fattura arriva via email.",
+    "questions": "Domande prima di acquistare? Scrivi a"
   }
 }

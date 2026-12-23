@@ -36,11 +36,12 @@ import { planDef } from '../../lib/plans/plans'
 import { planFromStored } from '../../lib/plans/entitlements'
 import { fmtEur } from '../../lib/pricing/checkout'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
-import { trackCheckoutStarted, trackDashboardCta } from '../../lib/analytics'
+import { trackDashboardCta } from '../../lib/analytics'
 import { toast } from '../../stores/toastStore'
 import { pageState, type DashboardState } from './dashboard-state'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
-import { startCheckout, openPortal } from '../../lib/billing/billing-actions'
+import { openPortal } from '../../lib/billing/billing-actions'
+import { billingBuyUrl } from '../../lib/billing/buy'
 import PastDueBanner from '../account/PastDueBanner'
 import { ProReserveBlock, WelcomeCard, useFirstWelcome } from '../account/ProReserve'
 import MyDeliverables from '../honey/MyDeliverables'
@@ -210,10 +211,9 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
     const toWaitlist = () => setBillingOff(true)
     const token = await getToken?.()
     if (!token || !cloud) { toWaitlist(); return }
-    setBusy('checkout'); trackCheckoutStarted({ interval: 'year' })
-    // Success leaves for Stripe; a failure opens /billing/return (error, or
-    // disabled with the waitlist) instead of a mute toast.
-    await startCheckout(token, { plan: 'pro', interval: 'year' }); setBusy(null)
+    // The buy page shows the exact price, the founder offer while it is open,
+    // and handles every answer (already on Pro, wait, payments off).
+    onNavigate(billingBuyUrl({ plan: 'pro', interval: 'year' }))
   }
   const handlePortal = async () => {
     cta('billing_portal')

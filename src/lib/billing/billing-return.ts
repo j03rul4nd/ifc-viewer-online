@@ -10,7 +10,8 @@
 // Pure helpers only (no React, no Clerk, no DOM except the two navigation
 // helpers at the bottom), so the logic is unit-tested.
 
-import type { EntitlementResponse, SubscriptionSummary } from '../cloud/account-client'
+import type { CreditBalances, EntitlementResponse, SubscriptionSummary } from '../cloud/account-client'
+import { isBuyPlan, type BuyPlan } from './billing-paths'
 import type { Result } from '../result'
 import type { ApiError } from '../cloud/api-client'
 
@@ -27,6 +28,8 @@ export interface ReturnParams {
   /** Company bought for (Project); the poll waits for that company's plan. */
   org: string | null
   from: BillingAction | null
+  /** What was bought (T-491 return URLs carry it); null on older returns. */
+  kind: BuyPlan | null
 }
 
 export const BILLING_RETURN_PATH = '/billing/return'
@@ -49,12 +52,17 @@ export function parseReturnParams(search: string): ReturnParams {
   const org = orgRaw && /^org_\w+$/.test(orgRaw) ? orgRaw : null
   const fromRaw = p.get('from')
   const from = fromRaw === 'checkout' || fromRaw === 'portal' ? fromRaw : null
-  return { status, sessionId, org, from }
+  const kindRaw = p.get('kind')
+  const kind = isBuyPlan(kindRaw) ? kindRaw : null
+  return { status, sessionId, org, from, kind }
 }
 
-export function billingReturnUrl(status: ReturnStatus, extra: { from?: BillingAction } = {}): string {
+export interface ReturnExtra { from?: BillingAction; kind?: BuyPlan }
+
+export function billingReturnUrl(status: ReturnStatus, extra: ReturnExtra = {}): string {
   const p = new URLSearchParams({ status })
   if (extra.from) p.set('from', extra.from)
+  if (extra.kind) p.set('kind', extra.kind)
   return `${BILLING_RETURN_PATH}?${p.toString()}`
 }
 
@@ -106,14 +114,18 @@ export type PollOutcome =
  */
 export async function waitForPaidPlan(
   deps: PollDeps,
-  opts: { org?: string | null; timeoutMs?: number; intervalMs?: number } = {},
+  opts: {
+    org?: string | null; timeoutMs?: number; intervalMs?: number
+    /** Which plan counts as "bought" (default: any paid plan, for that org when given). */
+    accept?: (e: EntitlementResponse) => boolean
+  } = {},
 ): Promise<PollOutcome> {
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
   const now = deps.now ?? Date.now
   const deadline = now() + (opts.timeoutMs ?? POLL_TIMEOUT_MS)
   const org = opts.org ?? null
   const paid = (e: EntitlementResponse) =>
-    e.plan !== 'free' && e.planStatus !== 'canceled' && (!org || e.orgId === org)
+    e.plan !== 'free' && e.planStatus !== 'canceled' && (!org || e.orgId === org) && (opts.accept?.(e) ?? true)
   // Check, then sleep, until the deadline: the check after the last sleep
   // still counts, so a webhook landing in the final seconds is not missed.
   for (;;) {
@@ -122,6 +134,67 @@ export async function waitForPaidPlan(
     if (!token) return { kind: 'signed_out' }
     const r = await deps.getEntitlement(token)
     if (r.ok && paid(r.value)) return { kind: 'active', entitlement: r.value }
+    if (now() >= deadline) return { kind: 'timeout' }
+    await sleep(opts.intervalMs ?? POLL_INTERVAL_MS)
+  }
+}
+
+/** The API plan as the Worker stores it ('developer' today; 'api' accepted too). */
+export const isApiPlan = (e: Pick<EntitlementResponse, 'plan'>): boolean =>
+  (e.plan as string) === 'api' || e.plan === 'developer'
+
+/** Project as the Worker stores it ('reception'; 'org' and 'team' are older names). */
+export const isProjectPlan = (e: Pick<EntitlementResponse, 'plan'>): boolean =>
+  e.plan === 'reception' || e.plan === 'org' || e.plan === 'team' || e.plan === 'enterprise'
+
+// ── success for one-off and metered buys: poll the credits ─────────────────
+
+/** Report credits as the Worker names them (T-491 may use either key). */
+export function reportCreditsOf(c: CreditBalances | null | undefined): number {
+  const b = c?.balances ?? {}
+  const n = Number(b.report ?? b.reports ?? 0)
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
+}
+
+export function apiChecksOf(c: CreditBalances | null | undefined): number {
+  const n = Number(c?.balances?.api ?? 0)
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0
+}
+
+export interface CreditPollDeps {
+  getToken: () => Promise<string | null>
+  getCredits: (token: string) => Promise<Result<CreditBalances, ApiError>>
+  sleep?: (ms: number) => Promise<void>
+  now?: () => number
+  cancelled?: () => boolean
+}
+
+export type CreditPollOutcome =
+  | { kind: 'active'; amount: number }
+  | { kind: 'timeout' }
+  | { kind: 'signed_out' }
+  | { kind: 'cancelled' }
+
+/**
+ * Poll GET /credits until `amountOf` reads more than zero (the webhook has
+ * credited the purchase), every 2 s for up to 30 s. Same loop as
+ * waitForPaidPlan: the check after the last sleep still counts.
+ */
+export async function waitForCredits(
+  deps: CreditPollDeps,
+  amountOf: (c: CreditBalances) => number,
+  opts: { timeoutMs?: number; intervalMs?: number } = {},
+): Promise<CreditPollOutcome> {
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)))
+  const now = deps.now ?? Date.now
+  const deadline = now() + (opts.timeoutMs ?? POLL_TIMEOUT_MS)
+  for (;;) {
+    if (deps.cancelled?.()) return { kind: 'cancelled' }
+    const token = await deps.getToken()
+    if (!token) return { kind: 'signed_out' }
+    const r = await deps.getCredits(token)
+    const amount = r.ok ? amountOf(r.value) : 0
+    if (amount > 0) return { kind: 'active', amount }
     if (now() >= deadline) return { kind: 'timeout' }
     await sleep(opts.intervalMs ?? POLL_INTERVAL_MS)
   }
@@ -212,7 +285,7 @@ export function describePortalReturn(
 
 // ── navigation (SPA: pushState + popstate, like the auth pages) ──────────────
 
-export function goToBillingReturn(status: ReturnStatus, extra: { from?: BillingAction } = {}): void {
+export function goToBillingReturn(status: ReturnStatus, extra: ReturnExtra = {}): void {
   history.pushState(null, '', billingReturnUrl(status, extra))
   window.dispatchEvent(new PopStateEvent('popstate'))
 }

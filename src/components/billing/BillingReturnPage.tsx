@@ -9,12 +9,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
-import { getEntitlement, getSubscription, type SubscriptionSummary } from '../../lib/cloud/account-client'
+import { getCredits, getEntitlement, getSubscription, type SubscriptionSummary } from '../../lib/cloud/account-client'
 import {
-  PORTAL_SNAPSHOT_KEY, describePortalReturn, parseReturnParams, readPortalSnapshot,
-  waitForPaidPlan, type PortalOutcome,
+  PORTAL_SNAPSHOT_KEY, apiChecksOf, describePortalReturn, isApiPlan, isProjectPlan, parseReturnParams,
+  readPortalSnapshot, reportCreditsOf, waitForCredits, waitForPaidPlan, type PortalOutcome,
 } from '../../lib/billing/billing-return'
-import { startCheckout, openPortal } from '../../lib/billing/billing-actions'
+import { openPortal } from '../../lib/billing/billing-actions'
+import { billingBuyUrl, isBillingBuyPath, type BuyPlan } from '../../lib/billing/buy'
+import { PRICES, formatNumber, planName } from '../../lib/pricing/plans'
+import BillingBuyPage from './BillingBuyPage'
 import { joinProWaitlist, PRO_WAITLIST_SOURCE } from '../../lib/cloud/pro-reserve'
 import { subscribeEmail } from '../../lib/subscribe'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
@@ -31,63 +34,7 @@ interface Props {
   onNavigate: (path: string) => void
 }
 
-// ── building blocks ───────────────────────────────────────────────────────────
-
-const btnBase = 'inline-flex items-center justify-center gap-1.5 h-[40px] px-4 rounded-[8px] text-[13.5px] font-medium whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]'
-const primaryCls = `${btnBase} bg-[var(--accent)] text-[var(--accent-contrast)] hover:brightness-90`
-const quietCls = `${btnBase} border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-2,var(--surface))]`
-
-type Tone = 'ok' | 'warn' | 'danger' | 'info' | 'busy'
-const TONE_COLOR: Record<Tone, string> = { ok: 'var(--ok)', warn: 'var(--warn)', danger: 'var(--danger)', info: 'var(--text-dim)', busy: 'var(--accent)' }
-
-function Mark({ tone }: { tone: Tone }) {
-  const color = TONE_COLOR[tone]
-  return (
-    <span aria-hidden className="inline-flex items-center justify-center w-10 h-10 rounded-full mb-5"
-      style={{ background: `color-mix(in srgb, ${color} 12%, transparent)`, border: `1px solid color-mix(in srgb, ${color} 35%, var(--border))` }}>
-      {tone === 'busy' ? (
-        <span className="w-4 h-4 rounded-full border-2 animate-spin" style={{ borderColor: `${color} transparent ${color} ${color}` }} />
-      ) : tone === 'ok' ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-      ) : tone === 'info' ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round"><path d="M12 11v6M12 7.5v.01" /></svg>
-      ) : (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round"><path d="M12 7v6M12 16.5v.01" /></svg>
-      )}
-    </span>
-  )
-}
-
-function Card({ tone, title, body, children, state }: { tone: Tone; title: string; body?: React.ReactNode; children?: React.ReactNode; state: string }) {
-  return (
-    <section data-billing-state={state} aria-live="polite"
-      className="w-full max-w-[480px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-6 sm:px-8 py-8">
-      <Mark tone={tone} />
-      <h1 className="text-[21px] sm:text-[23px] font-semibold tracking-[-0.015em] leading-tight">{title}</h1>
-      {body && <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-dim)]">{body}</p>}
-      {children}
-    </section>
-  )
-}
-
-function Actions({ children }: { children: React.ReactNode }) {
-  return <div className="mt-6 flex flex-wrap gap-2">{children}</div>
-}
-
-function Facts({ rows }: { rows: Array<[string, string] | null | false> }) {
-  const list = rows.filter(Boolean) as Array<[string, string]>
-  if (!list.length) return null
-  return (
-    <ul className="mt-5 rounded-[8px] border border-[var(--border)] divide-y divide-[var(--border)] text-[13.5px]">
-      {list.map(([k, v]) => (
-        <li key={k} className="flex items-center justify-between gap-4 px-4 py-2.5">
-          <span className="text-[var(--text-dim)]">{k}</span>
-          <span className="font-medium tabular-nums text-right">{v}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
+import { Actions, Card, Facts, primaryCls, quietCls, type Tone } from './billing-ui'
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -113,9 +60,45 @@ function priceLine(t: T, sub: SubscriptionSummary | null, money: (m: number | nu
   return amount ? t(`price.${sub.interval}`, { amount }) : null
 }
 
+/** The buy page for the plan a return was about (Pro when unknown). */
+function buyUrlFor(kind: BuyPlan | null): string {
+  switch (kind) {
+    case 'report': return billingBuyUrl({ plan: 'report', pack: 'pack5' })
+    case 'api': return billingBuyUrl({ plan: 'api', interval: 'month' })
+    case 'project': return billingBuyUrl({ plan: 'project', interval: 'year', projects: 1 })
+    default: return billingBuyUrl({ plan: 'pro', interval: 'year' })
+  }
+}
+
 // ── the page ─────────────────────────────────────────────────────────────────
 
-export default function BillingReturnPage({ onNavigateHome, onOpenViewer, onNavigate }: Props) {
+/**
+ * The lazy billing chunk: /billing/buy (choose and pay) and /billing/return
+ * (every way back). The path is followed, not read once: the buy page sends
+ * itself to /billing/return?status=error|disabled with pushState.
+ */
+export default function BillingPage(props: Props) {
+  const [path, setPath] = useState(() => (typeof window === 'undefined' ? '' : window.location.pathname))
+  useEffect(() => {
+    const onPop = () => setPath(window.location.pathname)
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  // Moves between the two pages stay inside this chunk (pushState + popstate,
+  // which both pages follow); anything else goes through the app's router.
+  const { onNavigate } = props
+  const navigate = useCallback((to: string) => {
+    if (to.startsWith('/billing/')) {
+      history.pushState(null, '', to)
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      window.scrollTo?.(0, 0)
+    } else onNavigate(to)
+  }, [onNavigate])
+  const p = { ...props, onNavigate: navigate }
+  return isBillingBuyPath(path) ? <BillingBuyPage {...p} /> : <BillingReturnPage {...p} />
+}
+
+function BillingReturnPage({ onNavigateHome, onOpenViewer, onNavigate }: Props) {
   const { t: tRaw, i18n } = useTranslation('billing')
   const t: T = useCallback((k, o) => tRaw(k as never, o as never) as unknown as string, [tRaw])
   const lang = i18n.language || 'en'
@@ -156,8 +139,8 @@ export default function BillingReturnPage({ onNavigateHome, onOpenViewer, onNavi
   const signInHref = `/sign-in?redirect_url=${encodeURIComponent(window.location.pathname + window.location.search)}`
 
   const body = (() => {
-    if (params.status === 'canceled') return <Canceled t={t} pricingHref={pricingHref} getToken={getToken} onNavigateHome={onNavigateHome} />
-    if (params.status === 'error') return <Failed t={t} from={params.from} getToken={getToken} onNavigate={onNavigate} pricingHref={pricingHref} />
+    if (params.status === 'canceled') return <Canceled t={t} pricingHref={pricingHref} kind={params.kind} onNavigate={onNavigate} onNavigateHome={onNavigateHome} />
+    if (params.status === 'error') return <Failed t={t} from={params.from} kind={params.kind} getToken={getToken} onNavigate={onNavigate} />
     if (params.status === 'disabled') return <Disabled t={t} email={email} lang={lang} from={params.from} onNavigateHome={onNavigateHome} />
     // success / portal need the session.
     if (status === 'loading') return <Card state="loading" tone="busy" title={params.status === 'success' ? t('success.checkingTitle') : t('portal.loading')} />
@@ -169,7 +152,8 @@ export default function BillingReturnPage({ onNavigateHome, onOpenViewer, onNavi
       )
     }
     if (params.status === 'success') {
-      return <Success t={t} org={params.org} getToken={getToken} fmt={fmt} setPlanCache={setPlanCache} onOpenViewer={onOpenViewer} onNavigate={onNavigate} />
+      if (params.kind === 'report') return <ReportSuccess t={t} lang={lang} getToken={getToken} onOpenViewer={onOpenViewer} onNavigate={onNavigate} />
+      return <Success t={t} lang={lang} kind={params.kind} org={params.org} getToken={getToken} fmt={fmt} setPlanCache={setPlanCache} onOpenViewer={onOpenViewer} onNavigate={onNavigate} />
     }
     return <Portal t={t} getToken={getToken} fmt={fmt} setPlanCache={setPlanCache} onOpenViewer={onOpenViewer} onNavigate={onNavigate} />
   })()
@@ -193,10 +177,11 @@ type Fmt = ReturnType<typeof useFormatters>
 type GetToken = () => Promise<string | null>
 type SetPlanCache = ReturnType<typeof useCloudAccountStore.getState>['setPlanCache']
 
-function Success({ t, org, getToken, fmt, setPlanCache, onOpenViewer, onNavigate }: {
-  t: T; org: string | null; getToken: GetToken; fmt: Fmt; setPlanCache: SetPlanCache
+function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer, onNavigate }: {
+  t: T; lang: string; kind: BuyPlan | null; org: string | null; getToken: GetToken; fmt: Fmt; setPlanCache: SetPlanCache
   onOpenViewer: () => void; onNavigate: (p: string) => void
 }) {
+  const [checks, setChecks] = useState<number | null>(null)
   const [phase, setPhase] = useState<'checking' | 'done' | 'slow'>('checking')
   const [sub, setSub] = useState<SubscriptionSummary | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -206,21 +191,26 @@ function Success({ t, org, getToken, fmt, setPlanCache, onOpenViewer, onNavigate
     let cancelled = false
     setPhase('checking')
     void (async () => {
-      const out = await waitForPaidPlan({ getToken, getEntitlement, cancelled: () => cancelled }, { org })
+      // Someone already on Pro who buys Project or the API waits for that
+      // plan, not for the one they already had.
+      const accept = kind === 'api' ? isApiPlan : kind === 'project' ? isProjectPlan : undefined
+      const out = await waitForPaidPlan({ getToken, getEntitlement, cancelled: () => cancelled }, { org, accept })
       if (cancelled) return
       if (out.kind === 'active') {
         setPlanCache({ plan: out.entitlement.plan, planStatus: out.entitlement.planStatus })
         if (!tracked.current) { tracked.current = true; trackCheckoutCompleted({ plan: out.entitlement.plan }) }
         setPhase('done')
         const token = await getToken()
-        const s = token ? await getSubscription(token) : null
-        if (!cancelled && s?.ok) setSub(s.value.subscription)
+        const [s, c] = token ? await Promise.all([getSubscription(token), kind === 'api' ? getCredits(token) : null]) : [null, null]
+        if (cancelled) return
+        if (s?.ok) setSub(s.value.subscription)
+        if (c?.ok && apiChecksOf(c.value) > 0) setChecks(apiChecksOf(c.value))
       } else {
         setPhase('slow')
       }
     })()
     return () => { cancelled = true }
-  }, [attempt, getToken, org, setPlanCache])
+  }, [attempt, getToken, kind, org, setPlanCache])
 
   if (phase === 'checking') return <Card state="success-checking" tone="busy" title={t('success.checkingTitle')} body={t('success.checkingBody')} />
   if (phase === 'slow') {
@@ -235,9 +225,69 @@ function Success({ t, org, getToken, fmt, setPlanCache, onOpenViewer, onNavigate
   }
   const price = priceLine(t, sub, fmt.money)
   const renews = sub?.currentPeriodEnd ? fmt.date(sub.currentPeriodEnd) : null
+  const plan = planName(kind === 'project' ? 'project' : kind === 'api' ? 'api' : 'pro', lang)
+  const done = kind === 'project'
+    ? { state: 'success-done-project', title: t('success.projectDoneTitle'), body: t('success.projectDoneBody') }
+    : kind === 'api'
+      ? { state: 'success-done-api', title: t('success.apiDoneTitle'), body: t('success.apiDoneBody', { checks: formatNumber(PRICES.api.includedChecks, lang) }) }
+      : { state: 'success-done', title: t('success.doneTitle'), body: t('success.doneBody') }
   return (
-    <Card state="success-done" tone="ok" title={t('success.doneTitle')} body={t('success.doneBody')}>
-      <Facts rows={[price ? [t('facts.plan'), `Pro · ${price}`] : false, renews ? [t('facts.renewal'), renews] : false]} />
+    <Card state={done.state} tone="ok" title={done.title} body={done.body}>
+      <Facts rows={[
+        price ? [t('facts.plan'), `${plan} · ${price}`] : false,
+        renews ? [t('facts.renewal'), renews] : false,
+        checks != null ? [t('facts.checks'), formatNumber(checks, lang)] : false,
+      ]} />
+      <Actions>
+        {kind === 'api' ? (
+          <button type="button" className={primaryCls} onClick={() => onNavigate('/dashboard')}>{t('success.apiKey')}</button>
+        ) : (
+          <button type="button" className={primaryCls} onClick={onOpenViewer}>{t('openViewer')}</button>
+        )}
+        {kind !== 'api' && <button type="button" className={quietCls} onClick={() => onNavigate('/dashboard')}>{t('account')}</button>}
+      </Actions>
+    </Card>
+  )
+}
+
+/** Certified reports, paid once: wait until the webhook has credited them. */
+function ReportSuccess({ t, lang, getToken, onOpenViewer, onNavigate }: {
+  t: T; lang: string; getToken: GetToken; onOpenViewer: () => void; onNavigate: (p: string) => void
+}) {
+  const [phase, setPhase] = useState<'checking' | 'done' | 'slow'>('checking')
+  const [count, setCount] = useState(0)
+  const [attempt, setAttempt] = useState(0)
+  const tracked = useRef(false)
+
+  useEffect(() => {
+    let cancelled = false
+    setPhase('checking')
+    void (async () => {
+      const out = await waitForCredits({ getToken, getCredits, cancelled: () => cancelled }, reportCreditsOf)
+      if (cancelled) return
+      if (out.kind === 'active') {
+        setCount(out.amount)
+        if (!tracked.current) { tracked.current = true; trackCheckoutCompleted({ plan: 'report' }) }
+        setPhase('done')
+      } else setPhase('slow')
+    })()
+    return () => { cancelled = true }
+  }, [attempt, getToken])
+
+  if (phase === 'checking') return <Card state="success-checking" tone="busy" title={t('success.checkingTitle')} body={t('success.reportCheckingBody')} />
+  if (phase === 'slow') {
+    return (
+      <Card state="success-slow" tone="info" title={t('success.slowTitle')} body={t('success.reportSlowBody')}>
+        <Actions>
+          <button type="button" className={primaryCls} onClick={() => setAttempt((n) => n + 1)}>{t('success.check')}</button>
+          <a className={quietCls} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        </Actions>
+      </Card>
+    )
+  }
+  return (
+    <Card state="success-done-report" tone="ok" title={t('success.reportDoneTitle', { count: formatNumber(count, lang) })} body={t('success.reportDoneBody', { months: formatNumber(PRICES.report.keptMonths, lang) })}>
+      <Facts rows={[[t('facts.reports'), formatNumber(count, lang)]]} />
       <Actions>
         <button type="button" className={primaryCls} onClick={onOpenViewer}>{t('openViewer')}</button>
         <button type="button" className={quietCls} onClick={() => onNavigate('/dashboard')}>{t('account')}</button>
@@ -323,34 +373,28 @@ function Portal({ t, getToken, fmt, setPlanCache, onOpenViewer, onNavigate }: {
   )
 }
 
-function Canceled({ t, pricingHref, getToken, onNavigateHome }: { t: T; pricingHref: string; getToken: GetToken | null; onNavigateHome: () => void }) {
-  const [busy, setBusy] = useState(false)
-  const retry = async () => {
-    const token = await getToken?.()
-    if (!token) { window.location.href = pricingHref; return }
-    setBusy(true); await startCheckout(token, { plan: 'pro', interval: 'month' }); setBusy(false)
-  }
+function Canceled({ t, pricingHref, kind, onNavigate, onNavigateHome }: { t: T; pricingHref: string; kind: BuyPlan | null; onNavigate: (p: string) => void; onNavigateHome: () => void }) {
+  // Back to the same choice (the buy page asks for sign-in if needed): never
+  // a new Stripe session straight from here, so one click cannot pay twice.
   return (
     <Card state="canceled" tone="info" title={t('canceled.title')} body={t('canceled.body')}>
       <Actions>
-        <a className={primaryCls} href={pricingHref}>{t('pricing')}</a>
-        <button type="button" className={quietCls} disabled={busy} onClick={() => void retry()}>{t('retry')}</button>
+        <button type="button" className={primaryCls} onClick={() => onNavigate(buyUrlFor(kind))}>{t('retry')}</button>
+        <a className={quietCls} href={pricingHref}>{t('pricing')}</a>
         <button type="button" className={quietCls} onClick={onNavigateHome}>{t('home')}</button>
       </Actions>
     </Card>
   )
 }
 
-function Failed({ t, from, getToken, onNavigate, pricingHref }: { t: T; from: 'checkout' | 'portal' | null; getToken: GetToken | null; onNavigate: (p: string) => void; pricingHref: string }) {
+function Failed({ t, from, kind, getToken, onNavigate }: { t: T; from: 'checkout' | 'portal' | null; kind: BuyPlan | null; getToken: GetToken | null; onNavigate: (p: string) => void }) {
   const [busy, setBusy] = useState(false)
   const portal = from === 'portal'
   const retry = async () => {
+    if (!portal) { onNavigate(buyUrlFor(kind)); return }
     const token = await getToken?.()
-    if (!token) { if (portal) onNavigate('/dashboard'); else window.location.href = pricingHref; return }
-    setBusy(true)
-    if (portal) await openPortal(token)
-    else await startCheckout(token, { plan: 'pro', interval: 'month' })
-    setBusy(false)
+    if (!token) { onNavigate('/dashboard'); return }
+    setBusy(true); await openPortal(token); setBusy(false)
   }
   return (
     <Card state="error" tone="danger" title={portal ? t('error.portalTitle') : t('error.title')} body={portal ? t('error.portalBody') : t('error.body')}>

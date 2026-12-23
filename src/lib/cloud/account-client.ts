@@ -33,8 +33,19 @@ const TIMEOUT_MS = 15_000
 const KNOWN_CODES = new Set([
   'invalid_payload', 'unknown_rule_id', 'not_found', 'rate_limited',
   'internal', 'unauthorized', 'quota_exceeded', 'service_disabled',
-  'upgrade_required',
+  'upgrade_required', 'conflict', 'forbidden', 'company_required',
 ])
+
+/**
+ * When the envelope is missing or names a code we do not know: what the status
+ * means. A bare 503 stays 'internal' (an outage is not "payments are off").
+ */
+function codeFromStatus(status: number): string {
+  if (status === 403) return 'forbidden'
+  if (status === 409) return 'conflict'
+  if (status === 429) return 'rate_limited'
+  return 'internal'
+}
 
 async function request<T>(
   token: string,
@@ -53,14 +64,17 @@ async function request<T>(
       signal: controller.signal,
     })
     if (res.ok) return { ok: true, value: (await res.json()) as T }
-    let code = 'internal'
+    let code = codeFromStatus(res.status)
     let message: string | undefined
     try {
       const body = (await res.json()) as { error?: { code?: string; message?: string } }
       if (body?.error?.code && KNOWN_CODES.has(body.error.code)) code = body.error.code
       message = body?.error?.message
     } catch { /* non-JSON error body */ }
-    return { ok: false, error: { code: code as ApiError['code'], message } }
+    const error: ApiError = { code: code as ApiError['code'], message }
+    const retryAfter = Number(res.headers.get('retry-after'))
+    if (code === 'rate_limited' && Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfterSeconds = retryAfter
+    return { ok: false, error }
   } catch {
     return { ok: false, error: { code: 'network' } }
   } finally {
@@ -80,13 +94,28 @@ export const createApiKey = (token: string) =>
 export const revokeApiKey = (token: string, id: string) =>
   request<{ revoked: boolean }>(token, `/keys/${encodeURIComponent(id)}`, { method: 'DELETE' })
 
+/**
+ * What POST /billing/checkout is asked for (T-491 contract). The server picks
+ * the Stripe price and applies the founder offer itself: the client never
+ * sends amounts, price ids or coupons.
+ */
 export type CheckoutOrder =
   | { plan: 'pro'; interval: 'month' | 'year' }
   /** Bought by a company: the active one, or a new one called `company`. */
   | { plan: 'project'; interval: 'month' | 'year'; projects: number; company?: string }
+  /** Certified reports, paid once: one, or a pack of five. */
+  | { plan: 'report'; pack: 'single' | 'pack5' }
+  /** Public API: monthly base with checks included, then metered. */
+  | { plan: 'api'; interval?: 'month' }
+
+export interface CheckoutSession {
+  url: string
+  /** True when the founder discount is already on the Stripe page. */
+  founderApplied?: boolean
+}
 
 export const createCheckout = (token: string, order: CheckoutOrder) =>
-  request<{ url: string }>(token, '/billing/checkout', {
+  request<CheckoutSession>(token, '/billing/checkout', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(order),
@@ -110,6 +139,53 @@ export interface SubscriptionSummary {
 
 export const getSubscription = (token: string) =>
   request<{ subscription: SubscriptionSummary | null }>(token, '/billing/subscription')
+
+/** Credit balances of the caller's workspace (report credits included once T-491 grants them). */
+export interface CreditBalances {
+  balances: Record<string, number>
+}
+
+export const getCredits = (token: string) =>
+  request<CreditBalances>(token, '/credits')
+
+/** The founder offer as Stripe counts it (public, cached 60 s by the Worker). */
+export interface FounderStatus {
+  open: boolean
+  remaining: number
+  closesOn: string
+}
+
+/** Validates the shape: anything odd reads as "closed", never as an offer. */
+export function parseFounderStatus(v: unknown): FounderStatus | null {
+  if (!v || typeof v !== 'object') return null
+  const o = v as Record<string, unknown>
+  if (typeof o.open !== 'boolean' || typeof o.remaining !== 'number' || !Number.isFinite(o.remaining)) return null
+  if (typeof o.closesOn !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(o.closesOn)) return null
+  return { open: o.open, remaining: Math.max(0, Math.floor(o.remaining)), closesOn: o.closesOn.slice(0, 10) }
+}
+
+let founderCache: { at: number; value: FounderStatus | null } | null = null
+const FOUNDER_CACHE_MS = 60_000
+
+/** GET /billing/founder, no session needed. Null when unknown (no API, network, bad shape). */
+export async function getFounderStatus(opts: { fetchImpl?: typeof fetch; now?: number; fresh?: boolean } = {}): Promise<FounderStatus | null> {
+  const now = opts.now ?? Date.now()
+  if (!opts.fresh && founderCache && now - founderCache.at < FOUNDER_CACHE_MS) return founderCache.value
+  const base = (import.meta.env.VITE_API_URL as string | undefined) ?? ''
+  if (!isCloudEnabled() || !base) return null
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  try {
+    const res = await (opts.fetchImpl ?? fetch)(`${base}/billing/founder`, { signal: controller.signal })
+    const value = res.ok ? parseFounderStatus(await res.json()) : null
+    founderCache = { at: now, value }
+    return value
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
 
 // ── Ruleset sync (F2 P6) ──────────────────────────────────────────────────────
 // One table, three kinds. `content` is opaque here — the caller serialises and

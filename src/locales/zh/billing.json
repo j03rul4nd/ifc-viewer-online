@@ -12,7 +12,8 @@
   "manage": "管理账单",
   "price": {
     "month": "每月 {{amount}}，含增值税",
-    "year": "每年 {{amount}}，含增值税"
+    "year": "每年 {{amount}}，含增值税",
+    "once": "{{amount}}，一次性付款，含增值税"
   },
   "signedOut": {
     "title": "登录以查看你的方案",
@@ -26,7 +27,16 @@
     "doneBody": "你的账户已是 Pro，一切就绪。发票将发送到你的邮箱。",
     "slowTitle": "付款已完成，激活需要稍长时间",
     "slowBody": "无需任何操作：你的方案将在一两分钟内自动激活。你可以现在再次检查，如果仍未激活请联系我们。",
-    "check": "再次检查"
+    "check": "再次检查",
+    "projectDoneTitle": "您的公司已开通 Project",
+    "projectDoneBody": "该计划已对您的公司及其团队生效。发票正在发送到您的邮箱。",
+    "apiDoneTitle": "您的 API 计划已生效",
+    "apiDoneBody": "您的密钥和每月 {{checks}} 次检查已就绪。请在账户中创建密钥并妥善保密。",
+    "apiKey": "创建 API 密钥",
+    "reportCheckingBody": "付款已完成。我们正在将报告添加到您的账户，通常只需几秒钟。",
+    "reportSlowBody": "您无需再做任何操作：报告会在一两分钟内自动出现在您的账户中。您可以现在再次检查，如仍未出现请联系我们。",
+    "reportDoneTitle": "您的报告已在账户中",
+    "reportDoneBody": "可用于您交付的任何模型；每份保存 {{months}} 个月。发票正在发送到您的邮箱。"
   },
   "canceled": {
     "title": "未产生任何扣款",
@@ -86,6 +96,55 @@
   "facts": {
     "plan": "方案",
     "renewal": "下次续订",
-    "end": "结束日期"
+    "end": "结束日期",
+    "reports": "可用报告",
+    "checks": "本月检查次数"
+  },
+  "buy": {
+    "metaTitle": "{{plan}} · IFC Viewer Online",
+    "title": "购买 {{plan}}",
+    "intro": {
+      "pro": "适合对外发送模型的人：每个版本都经过检查，每份报告都署上您的名字。",
+      "project": "适合在项目中接收模型的公司：供应商在发送前按您的要求自行检查。",
+      "report": "为您交付的一个模型出具认证报告，一次性付款，无需订阅。",
+      "api": "通过 API 从您自己的软件中检查 IFC 文件。"
+    },
+    "interval": {
+      "label": "计费方式",
+      "year": "按年",
+      "month": "按月"
+    },
+    "pack": {
+      "label": "报告",
+      "pack5": "{{n}} 份套餐",
+      "single": "一份报告"
+    },
+    "projects": "活跃项目",
+    "seats": "每个项目含 {{n}} 个席位",
+    "saving": "按月付十二个月为 {{amount}}。",
+    "apiChecks": "每月含 {{n}} 次检查，超出后每次 {{c}}。",
+    "reportKept": "每份报告在您的账户中保存 {{n}} 个月。",
+    "founder": {
+      "badge": "创始客户优惠",
+      "firstYear": "首年 {{amount}}，之后每年 {{list}}。含增值税。",
+      "line": "首年 −{{pct}} % · 剩余 {{left}}/{{total}} 个名额 · 截至 {{date}}",
+      "monthlyHint": "按年付费即可享受创始客户优惠：首年 −{{pct}} %。"
+    },
+    "company": "公司名称",
+    "companyHint": "计划和发票将归属于该公司。留空则使用您当前的公司。",
+    "conflict": {
+      "title": "您已拥有 {{plan}}",
+      "body": "如需更改计费周期、项目数量或银行卡，请打开账单门户。"
+    },
+    "rateLimited": "短时间内尝试次数过多。请在 {{seconds}} 秒后重试。",
+    "rateLimitedNoTime": "短时间内尝试次数过多。请稍候再试。",
+    "companyRequired": "Project 需以公司名义购买：请在上方填写公司名称。",
+    "forbidden": "只有公司所有者才能为公司购买计划。",
+    "continue": "前往付款",
+    "opening": "正在打开安全付款页面…",
+    "signIn": "登录后继续",
+    "secure": "您将在 Stripe 的安全页面付款。可随时在账户中取消；计划在已付费周期结束前保持有效。",
+    "secureOnce": "您将在 Stripe 的安全页面一次性付款。发票会发送到您的邮箱。",
+    "questions": "购买前有疑问？请写信至"
   }
 }

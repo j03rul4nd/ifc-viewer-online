@@ -12,7 +12,8 @@
   "manage": "Gestionar la facturació",
   "price": {
     "month": "{{amount}} al mes, IVA inclòs",
-    "year": "{{amount}} l'any, IVA inclòs"
+    "year": "{{amount}} l'any, IVA inclòs",
+    "once": "{{amount}}, pagament únic, IVA inclòs"
   },
   "signedOut": {
     "title": "Inicia sessió per veure el teu pla",
@@ -26,7 +27,16 @@
     "doneBody": "El teu compte ja és Pro i tot està a punt. La factura és de camí al teu correu.",
     "slowTitle": "El pagament s'ha fet. L'activació triga una mica més",
     "slowBody": "No has de fer res: el pla s'activa sol en un parell de minuts. Pots tornar-ho a comprovar ara o escriure'ns si no s'activa.",
-    "check": "Tornar a comprovar"
+    "check": "Tornar a comprovar",
+    "projectDoneTitle": "La teva empresa és a Projecte",
+    "projectDoneBody": "El pla és actiu per a la teva empresa i el seu equip. La factura és de camí al teu correu.",
+    "apiDoneTitle": "El teu pla API és actiu",
+    "apiDoneBody": "La teva clau i les teves {{checks}} comprovacions al mes són a punt. Crea la clau al teu compte i guarda-la en secret.",
+    "apiKey": "Crear la teva clau d'API",
+    "reportCheckingBody": "El pagament s'ha completat. Estem afegint els informes al teu compte; sol trigar uns segons.",
+    "reportSlowBody": "No has de fer res més: els informes apareixen sols al teu compte en un minut o dos. Pots tornar-ho a comprovar ara, o escriure'ns si no apareixen.",
+    "reportDoneTitle": "Els teus informes ja són al teu compte",
+    "reportDoneBody": "Fes-los servir en qualsevol model que lliuris; cadascun es guarda {{months}} mesos. La factura és de camí al teu correu."
   },
   "canceled": {
     "title": "No s'ha fet cap càrrec",
@@ -86,6 +96,55 @@
   "facts": {
     "plan": "Pla",
     "renewal": "Propera renovació",
-    "end": "S'acaba el"
+    "end": "S'acaba el",
+    "reports": "Informes disponibles",
+    "checks": "Comprovacions aquest mes"
+  },
+  "buy": {
+    "metaTitle": "{{plan}} · IFC Viewer Online",
+    "title": "Comprar {{plan}}",
+    "intro": {
+      "pro": "Per a qui envia models: cada revisió comprovada i cada informe amb el teu nom.",
+      "project": "Per a l'empresa que rep models en una obra: els proveïdors comproven contra els teus requisits abans d'enviar.",
+      "report": "Un informe certificat per a un model que lliures, en un sol pagament. Sense subscripció.",
+      "api": "Comprova fitxers IFC des del teu propi programari amb l'API."
+    },
+    "interval": {
+      "label": "Facturació",
+      "year": "Anual",
+      "month": "Mensual"
+    },
+    "pack": {
+      "label": "Informes",
+      "pack5": "Paquet de {{n}}",
+      "single": "Un informe"
+    },
+    "projects": "Projectes actius",
+    "seats": "{{n}} usuaris per projecte inclosos",
+    "saving": "Dotze pagaments mensuals serien {{amount}}.",
+    "apiChecks": "{{n}} comprovacions al mes incloses; després, {{c}} per comprovació.",
+    "reportKept": "Cada informe es guarda al teu compte durant {{n}} mesos.",
+    "founder": {
+      "badge": "Oferta de fundador",
+      "firstYear": "{{amount}} el primer any; després, {{list}} l'any. IVA inclòs.",
+      "line": "−{{pct}} % el primer any · queden {{left}} de {{total}} places · fins al {{date}}",
+      "monthlyHint": "Paga anualment per tenir l'oferta de fundador: −{{pct}} % el primer any."
+    },
+    "company": "Nom de l'empresa",
+    "companyHint": "El pla i la factura van a aquesta empresa. Deixa-ho buit per fer servir la teva empresa actual.",
+    "conflict": {
+      "title": "Ja tens {{plan}}",
+      "body": "Per canviar el període de pagament, el nombre de projectes o la targeta, obre el portal de facturació."
+    },
+    "rateLimited": "Massa intents en poc temps. Torna-ho a provar d'aquí a {{seconds}} s.",
+    "rateLimitedNoTime": "Massa intents en poc temps. Espera un moment i torna-ho a provar.",
+    "companyRequired": "Projecte el compra una empresa: escriu-ne el nom a dalt.",
+    "forbidden": "Només el propietari de l'empresa li pot comprar un pla.",
+    "continue": "Continuar al pagament",
+    "opening": "Obrint la pàgina de pagament segura…",
+    "signIn": "Inicia sessió per continuar",
+    "secure": "Pagues a la pàgina segura de Stripe. Cancel·la quan vulguis des del teu compte; el pla continua actiu fins al final del període pagat.",
+    "secureOnce": "Pagues una vegada a la pàgina segura de Stripe. La factura arriba al teu correu.",
+    "questions": "Dubtes abans de comprar? Escriu a"
   }
 }

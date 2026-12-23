@@ -124,13 +124,41 @@ function price(lang: PricingLang, plan: CardPlan): string {
     + `<p class="bill-note"><span class="pm">${esc(p.billedMonthly)}</span><span class="py">${esc(fill(p.billedYearly, { t: eur(lang, d.yearly) }))}</span></p>`
 }
 
+// ── Buying online (T-492) ────────────────────────────────────────────────────
+// Off by default: the pages say "tell me when it opens" (billing opens 2027-01).
+// Generated with PRICING_BUY_ONLINE=1 (on the day billing opens, together with
+// VITE_BILLING_ENABLED=true for the app), the paid cards link to the app's
+// /billing/buy page instead, which signs in, shows the founder offer and opens
+// Stripe Checkout. Its own switch, never read from .env files, so a local
+// .env cannot turn the committed pages into buy pages by accident.
+export const BUY_ONLINE = /^(1|true)$/i.test(String(process.env.PRICING_BUY_ONLINE ?? '').trim())
+const BUYABLE = new Set(['report', 'pro', 'project', 'api'])
+const BUY_COPY: Record<PricingLang, string> = {
+  en: 'Buy {name}', es: 'Comprar {name}', de: '{name} kaufen', fr: 'Acheter {name}', pt: 'Comprar {name}',
+  it: 'Acquista {name}', ca: 'Comprar {name}', zh: '购买 {name}', ja: '{name} を購入', th: 'ซื้อ {name}',
+}
+
+/** Pro and Project buy links follow the monthly/yearly switch (emitted only with BUY_ONLINE). */
+const BUY_SCRIPT = `(function(){function iv(){var y=document.getElementById('bill-y');return y&&y.checked?'year':'month'}
+function sync(){document.querySelectorAll('a[data-buy="pro"],a[data-buy="project"]').forEach(function(a){a.href='/billing/buy?plan='+a.dataset.buy+'&interval='+iv()})}
+document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',sync)});sync()})();`
+
+/** The buy page for a plan; Pro and Project carry the billing period (the script follows the switch). */
+export function buyHref(plan: string): string {
+  return plan === 'pro' || plan === 'project' ? `/billing/buy?plan=${plan}&amp;interval=month` : `/billing/buy?plan=${plan}`
+}
+
 function notifyLink(lang: PricingLang, plan: NotifyPlan, label: string, cls = 'btn btn-main'): string {
+  if (BUY_ONLINE && BUYABLE.has(plan)) {
+    const name = (COPY[lang].names as Record<string, string>)[plan] ?? plan
+    return `<a class="${cls.replace('btn-quiet', 'btn-main')}" href="${buyHref(plan)}" data-buy="${plan}" data-cta="buy_${plan}" rel="nofollow">${esc(fill(BUY_COPY[lang], { name }))}</a>`
+  }
   return `<a class="${cls}" href="?plan=${plan}#notify" data-notify="${plan}" hreflang="${lang}">${esc(label)}</a>`
 }
 
 function card(lang: PricingLang, plan: CardPlan): string {
   const c = COPY[lang], p = PAGE_COPY[lang], img = inLang(CAPTURES[plan], lang), free = plan === 'free'
-  const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
+  const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : BUY_ONLINE ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
   const cta = free
     ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
     : notifyLink(lang, plan, plan === 'project' ? c.cta.talk : p.notifyCta, 'btn btn-quiet')
@@ -201,7 +229,7 @@ function more(lang: PricingLang): string {
   const c = COPY[lang], m = c.more, p = PAGE_COPY[lang]
   const item = (plan: 'organization' | 'api' | 'enterprise', priceText: string, body: string, cta: string) => `
         <article class="mini" id="plan-${plan}">
-          <p class="badge early">${CLOCK}${esc(c.price.soon)}</p>
+          ${BUY_ONLINE && BUYABLE.has(plan) ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`}
           <h3>${esc(c.names[plan])}</h3>
           <p class="mini-price">${esc(priceText)}</p>
           <p class="body">${body}</p>
@@ -484,7 +512,7 @@ ${notify(lang)}
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>
-  <script>${FILM_SCRIPT}${SCRIPT.replace('__LANG__', lang)}</script>
+  <script>${FILM_SCRIPT}${SCRIPT.replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
 </body>
 </html>
 `).replace('data-sn-open', 'data-sn-open data-cta="header_open"')

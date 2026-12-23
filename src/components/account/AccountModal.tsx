@@ -23,13 +23,14 @@ import {
   type ApiKeySummary, type CreatedApiKey, type HistoryCertificate,
 } from '../../lib/cloud/account-client'
 import { isCloudEnabled } from '../../lib/cloud/api-client'
-import { trackCheckoutStarted } from '../../lib/analytics'
+
 import { toast } from '../../stores/toastStore'
 import { authAppearance } from './authAppearance'
 import { useTheme } from '../../theme'
 import { SheetGrip } from '../mobile/SheetGrip'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
-import { startCheckout, openPortal } from '../../lib/billing/billing-actions'
+import { openPortal } from '../../lib/billing/billing-actions'
+import { goToBillingBuy } from '../../lib/billing/buy'
 import PastDueBanner from './PastDueBanner'
 import { ProReserveBlock, WelcomeCard, useFirstWelcome } from './ProReserve'
 
@@ -207,12 +208,10 @@ export default function AccountModal({ onClose }: AccountModalProps) {
   const handleCheckout = async () => {
     const token = await getToken?.()
     if (!token) return
-    setBusy('checkout')
-    trackCheckoutStarted({ interval: 'month' })
-    // Success leaves for Stripe (full-page redirect, never embedded); a
-    // failure opens /billing/return (error, or disabled with the waitlist).
-    await startCheckout(token, { plan: 'pro', interval: 'month' })
-    setBusy(null)
+    // The buy page shows the exact price and the founder offer, and handles
+    // every answer (already on Pro, wait, payments off, errors).
+    onClose()
+    goToBillingBuy({ plan: 'pro', interval: 'month' })
   }
 
   const handlePortal = async () => {

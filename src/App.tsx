@@ -62,6 +62,7 @@ import DashboardView from './components/dashboard/DashboardView'
 import AdminView from './components/dashboard/AdminView'
 import { isAccountEnabled, openFeatureRequest, useCloudAccountStore } from './stores/cloudAccountStore'
 import { isBillingReturnPath } from './lib/billing/billing-return'
+import { isBillingBuyPath } from './lib/billing/billing-paths'
 import { feedbackAllowed, hasPendingDraft, takePendingDraft } from './lib/feedback-gate'
 
 // Client-side admin gate: a UX fast-path only — the REAL boundary is the
@@ -847,7 +848,7 @@ export default function App() {
       if (rel === '/sketch' || rel === '/sketch/') return 'sketch'
       if ((rel === '/workspace' || rel.startsWith('/workspace/')) && isPricingPreview()) return 'workspace'
       if (rel === '/unsubscribe' || rel === '/unsubscribe/') return 'unsubscribe'
-      if (isAccountEnabled() && isBillingReturnPath(rel)) return 'billingReturn'
+      if (isAccountEnabled() && (isBillingReturnPath(rel) || isBillingBuyPath(rel))) return 'billingReturn'
       if ((rel === '/deliver' || rel === '/deliver/') && import.meta.env.VITE_FEATURE_SUPPLIER_UPLOAD === 'true') return 'deliver'
       if ((rel === '/plans' || rel.startsWith('/plans/')) && isPricingPreview()) return 'plans'
       // Dedicated auth pages (F2) — only exist when accounts are enabled.
@@ -985,7 +986,7 @@ export default function App() {
       } else if (rel === '/ebook' || rel.startsWith('/ebook/')) {
         setRoute('ebook')
         setEbookRoute(/^\/ebook\/([^/]*)\/?$/.exec(rel)?.[1] ?? '')
-      } else if (isAccountEnabled() && isBillingReturnPath(rel)) {
+      } else if (isAccountEnabled() && (isBillingReturnPath(rel) || isBillingBuyPath(rel))) {
         setRoute('billingReturn')
       } else if (isAccountEnabled() && (rel === '/sign-in' || rel.startsWith('/sign-in/'))) {
         setRoute('signin')
@@ -3271,7 +3272,7 @@ export default function App() {
   const handleSpaNavigate = useCallback((path: string): void => {
     history.pushState(null, '', path)
     if (path.startsWith('/dashboard')) setRoute('dashboard')
-    else if (path.startsWith('/billing/return')) setRoute('billingReturn')
+    else if (path.startsWith('/billing/return') || path.startsWith('/billing/buy')) setRoute('billingReturn')
     else if (path.startsWith('/admin/feedback')) setRoute('feedbackAdmin')
     else if (path.startsWith('/call')) setRoute('call')
     else if (path.startsWith('/admin')) setRoute('admin')

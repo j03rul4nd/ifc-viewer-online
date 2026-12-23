@@ -12,7 +12,8 @@
   "manage": "Manage billing",
   "price": {
     "month": "{{amount}} a month, VAT included",
-    "year": "{{amount}} a year, VAT included"
+    "year": "{{amount}} a year, VAT included",
+    "once": "{{amount}}, paid once, VAT included"
   },
   "signedOut": {
     "title": "Sign in to see your plan",
@@ -26,7 +27,16 @@
     "doneBody": "Your account is on Pro and everything is ready. The invoice is on its way to your email.",
     "slowTitle": "Your payment went through. Activation is taking a little longer",
     "slowBody": "There is nothing else to do: your plan switches on by itself in a minute or two. You can check again now, or write to us if it does not.",
-    "check": "Check again"
+    "check": "Check again",
+    "projectDoneTitle": "Your company is on Project",
+    "projectDoneBody": "The plan is active for your company and its team. The invoice is on its way to your email.",
+    "apiDoneTitle": "Your API plan is active",
+    "apiDoneBody": "Your key and your {{checks}} checks a month are ready. Create the key in your account and keep it secret.",
+    "apiKey": "Create your API key",
+    "reportCheckingBody": "The payment went through. We are adding the reports to your account; this usually takes a few seconds.",
+    "reportSlowBody": "There is nothing else to do: the reports appear in your account by themselves in a minute or two. You can check again now, or write to us if they do not.",
+    "reportDoneTitle": "Your reports are in your account",
+    "reportDoneBody": "Use them on any model you deliver; each one is kept for {{months}} months. The invoice is on its way to your email."
   },
   "canceled": {
     "title": "No charge was made",
@@ -86,6 +96,55 @@
   "facts": {
     "plan": "Plan",
     "renewal": "Next renewal",
-    "end": "Ends on"
+    "end": "Ends on",
+    "reports": "Reports available",
+    "checks": "Checks this month"
+  },
+  "buy": {
+    "metaTitle": "{{plan}} · IFC Viewer Online",
+    "title": "Buy {{plan}}",
+    "intro": {
+      "pro": "For the person who sends models out: every revision checked and every report with your name on it.",
+      "project": "For a company receiving models on a project: suppliers check against your requirements before they send.",
+      "report": "A certified report for a model you deliver, paid once. No subscription.",
+      "api": "Check IFC files from your own software through the API."
+    },
+    "interval": {
+      "label": "Billing",
+      "year": "Yearly",
+      "month": "Monthly"
+    },
+    "pack": {
+      "label": "Reports",
+      "pack5": "Pack of {{n}}",
+      "single": "One report"
+    },
+    "projects": "Active projects",
+    "seats": "{{n}} seats per project included",
+    "saving": "Twelve monthly payments would be {{amount}}.",
+    "apiChecks": "{{n}} checks a month included, then {{c}} per check.",
+    "reportKept": "Each report is kept in your account for {{n}} months.",
+    "founder": {
+      "badge": "Founder offer",
+      "firstYear": "{{amount}} the first year, then {{list}} a year. VAT included.",
+      "line": "−{{pct}} % the first year · {{left}} of {{total}} places left · until {{date}}",
+      "monthlyHint": "Pay yearly to get the founder offer: −{{pct}} % the first year."
+    },
+    "company": "Company name",
+    "companyHint": "The plan and the invoice go to this company. Leave it empty to use your current company.",
+    "conflict": {
+      "title": "You already have {{plan}}",
+      "body": "To change the billing period, the number of projects or the card, open the billing portal."
+    },
+    "rateLimited": "Too many tries in a short time. Try again in {{seconds}} s.",
+    "rateLimitedNoTime": "Too many tries in a short time. Wait a moment and try again.",
+    "companyRequired": "Project is bought by a company: write its name above.",
+    "forbidden": "Only the owner of the company can buy a plan for it.",
+    "continue": "Continue to payment",
+    "opening": "Opening the secure payment page…",
+    "signIn": "Sign in to continue",
+    "secure": "You pay on Stripe's secure page. Cancel any time from your account; the plan stays on until the end of the period you paid for.",
+    "secureOnce": "You pay once on Stripe's secure page. The invoice goes to your email.",
+    "questions": "Questions before buying? Write to"
   }
 }
