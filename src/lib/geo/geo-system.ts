@@ -66,6 +66,8 @@ import { describeProfile, summariseProfiles } from './vertical-network'
 import {
   buildRoofPropLayer, groundFrameFor, seaDistanceFor,
 } from './osm-scene'
+import { runSliced } from './render-scheduler'
+import { clearOfOpenings, openingAt, sceneEarthworksSteps } from './street-earthworks'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
 import { placementOverGround, liftAboveGround, absoluteGroundM, localDatumAt } from './vertical-frame'
 import { demSourceFor, type DemSourceId } from './dem-sources'
@@ -2246,7 +2248,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // flood cell, and the whole map tree under geoRoot is thousands of objects.
       geoRoot.updateWorldMatrix(true, false)
       const local = geoRoot.worldToLocal(new THREE.Vector3(x, 0, z))
-      const zLocal = frame.groundZ(local.x, local.y)
+      // In an open cutting the ground one sees, and stands on, is its road.
+      const open = openingAt(lastLayerOpts, local.x, local.y)
+      const zLocal = open
+        ? frame.zAtElevationM(open.roadGroundM) + (open.roadM - open.roadGroundM) * frame.mToN
+        : frame.groundZ(local.x, local.y)
       if (!Number.isFinite(zLocal)) return null
       return geoRoot.localToWorld(new THREE.Vector3(local.x, local.y, zLocal)).y
     },
@@ -3020,6 +3026,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // A newer build took over mid-solve; the prelude stays unsolved.
       if (vertical === undefined) return false
       s.opts.vertical = vertical
+      // Where the ground is open or built up, for every layer that stands on it.
+      for (const kind of ['road', 'rail'] as const) {
+        if (await runSliced(sceneEarthworksSteps(s.features, s.opts, kind), { alive }) === undefined) return false
+      }
     } catch (err) {
       // Without the solve every way lies on the ground. Wrong at an
       // interchange, right almost everywhere else — and a standing scene is
@@ -3061,7 +3071,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     key: LayerKey, s: ScenePrelude, alive: () => boolean,
   ): Promise<LayerJobOutput | undefined> {
     const { features, opts } = s
-    const streetOpts = { ...opts, barcelona: s.inBarcelona, excludeAt: s.exclusion }
+    const streetOpts = { ...opts, barcelona: s.inBarcelona, excludeAt: clearOfOpenings(opts, s.exclusion) }
     switch (key) {
       case 'building': {
         let footprints: Array<{
@@ -3260,7 +3270,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
 
       case 'tree': {
-        const built = await buildTreeLayerSliced(features, { ...opts, excludeAt: modelExclusion(true) ?? s.exclusion, footprintAt: modelFootprint() }, { alive })
+        // A tree mapped in the median of a street in a cutting has no ground to
+        // stand on once the cutting is open.
+        const rooted = features.filter((f) => {
+          if (f.kind !== 'tree' || !f.point) return true
+          const n = latLonToNormalized(f.point.lat, f.point.lon)
+          return openingAt(opts, n.nx, n.ny) === null
+        })
+        const built = await buildTreeLayerSliced(rooted, { ...opts, excludeAt: clearOfOpenings(opts, modelExclusion(true) ?? s.exclusion), footprintAt: modelFootprint() }, { alive })
         if (built === undefined) return undefined
         seededTreePoints = built?.seeded ?? []
         return { objects: built ? [built.object] : [] }
@@ -3573,7 +3590,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (!(o as THREE.Mesh).isMesh) return
       // Decals (contact shadows) neither cast nor take the sun's shadow.
       const decal = !!o.userData.noShadow
-      o.castShadow = role.cast && !decal && !o.userData.receiveOnly
+      // Ground never casts; what is built on it to carry a road does.
+      o.castShadow = (role.cast || !!o.userData.standsUp) && !decal && !o.userData.receiveOnly
       o.receiveShadow = role.receive && !decal
     })
     geoRoot!.add(object)

@@ -1,0 +1,609 @@
+// ─── road-structures ──────────────────────────────────────────────────────────
+// THE CONCRETE: retaining walls, tunnel mouths, ramps, deck sides, parapets,
+// piers. Everything that holds a road up or keeps the ground off it.
+//
+// It is a mesh of its own, apart from the asphalt, for three reasons that could
+// all be seen on screen:
+//   • DEPTH. The road layer is a stack of coplanar sheets drawn in order without
+//     writing depth. A ramp wall in that stack was painted over whatever road
+//     stood in front of it: the saw teeth of every interchange. This mesh is
+//     opaque and writes depth.
+//   • MATERIAL. The asphalt shader lays its grain in plan, so on a vertical face
+//     it smeared into streaks.
+//   • LIGHT. A face that looks down gets nothing from a sky light and came out
+//     black. See `down` below.
+//
+// Sizes are the ordinary ones for each thing. None is surveyed: the mesh says so
+// in `userData.approximate`.
+
+import * as THREE from 'three'
+import { GrowableArray } from './growable-array'
+import type { EarthWay, Earthworks, P2, Portal, Region, RegionVertex } from './earthworks'
+import { BANK_SHOULDER_M, onMouth, TRENCH_SHOULDER_M } from './earthworks'
+import type { Steps } from './steps'
+
+export type RGB = readonly [number, number, number]
+
+const CONCRETE: RGB = [0.60, 0.59, 0.56]
+const COPING: RGB = [0.72, 0.71, 0.68]
+const RETAINING: RGB = [0.55, 0.54, 0.51]
+const ASPHALT: RGB = [0.24, 0.245, 0.26]
+const APRON_M = 14
+const FLOOR: RGB = [0.33, 0.33, 0.33]
+const VERGE: RGB = [0.44, 0.44, 0.42]
+const STEEL: RGB = [0.42, 0.44, 0.46]
+const LINING: RGB = [0.46, 0.45, 0.42]
+
+/** The coping stands this far over the street: higher than anything laid on it. */
+const COPING_H_M = 0.55
+const COPING_W_M = 0.4
+const HANDRAIL_M = 1.1
+/** A drop this deep gets a handrail on its coping, metres. */
+const RAIL_FROM_M = 1
+const BARRIER_H_M = 0.85
+const BARRIER_W_M = 0.28
+const HEADWALL_T_M = 0.6
+/** Masonry of the headwall either side of the opening, metres. */
+const JAMB_M = 1.5
+const POST_EVERY_M = 2
+/** What an underside gives back of the light that falls on its top. */
+const UNDERSIDE = 0.5
+
+export interface StructureFrame {
+  /** Metres to scene units. */
+  mToN: number
+  /** Scene z of a level, given the ground it is measured from. */
+  z(elevationM: number, groundM: number): number
+  /** Scene z of the ground as drawn, local metres in. */
+  groundZ(x: number, y: number): number
+  detailed: boolean
+}
+
+/** Opaque triangles with their own normals, in local metres (x, y) and scene z. */
+export class StructureSink {
+  readonly positions = new GrowableArray('f32')
+  readonly normals = new GrowableArray('f32')
+  readonly colors = new GrowableArray('f32')
+  constructor(readonly frame: StructureFrame) {}
+
+  get triangles(): number { return this.positions.length / 9 }
+
+  private put(p: P2, z: number, n: RGB, c: RGB, k: number): void {
+    const m = this.frame.mToN
+    this.positions.push(p.x * m, p.y * m, z)
+    this.normals.push(n[0], n[1], n[2])
+    this.colors.push(c[0] * k, c[1] * k, c[2] * k)
+  }
+
+  /**
+   * One quad, corners in either winding: it is turned to face `n`.
+   * `shade` darkens each corner.
+   */
+  quad(p: readonly [P2, P2, P2, P2], z: readonly [number, number, number, number], n: RGB, c: RGB,
+    shade: readonly [number, number, number, number] = [1, 1, 1, 1], lit: RGB = n): void {
+    this.tri([p[0], p[1], p[2]], [z[0], z[1], z[2]], n, c, [shade[0], shade[1], shade[2]], lit)
+    this.tri([p[0], p[2], p[3]], [z[0], z[2], z[3]], n, c, [shade[0], shade[2], shade[3]], lit)
+  }
+
+  tri(p: readonly [P2, P2, P2], z: readonly [number, number, number], n: RGB, c: RGB,
+    shade: readonly [number, number, number] = [1, 1, 1], lit: RGB = n): void {
+    const m = this.frame.mToN
+    const ux = p[1].x - p[0].x, uy = p[1].y - p[0].y, uz = (z[1] - z[0]) / m
+    const vx = p[2].x - p[0].x, vy = p[2].y - p[0].y, vz = (z[2] - z[0]) / m
+    const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx
+    if (cx * cx + cy * cy + cz * cz < 1e-10) return
+    const order = cx * n[0] + cy * n[1] + cz * n[2] >= 0 ? [0, 1, 2] : [0, 2, 1]
+    for (const i of order) this.put(p[i], z[i], lit, c, shade[i])
+  }
+
+  /** A vertical face from a to b. `n` is horizontal and points at the viewer. */
+  wall(a: P2, b: P2, z0a: number, z0b: number, z1a: number, z1b: number, n: P2, c: RGB, foot = 1, head = 1): void {
+    this.quad([a, b, b, a], [z0a, z0b, z1b, z1a], [n.x, n.y, 0], c, [foot, foot, head, head])
+  }
+
+  flat(p: readonly [P2, P2, P2, P2], z: readonly [number, number, number, number], c: RGB,
+    shade?: readonly [number, number, number, number]): void {
+    this.quad(p, z, UP, c, shade)
+  }
+
+  /**
+   * A face that looks down. It is lit as if it looked UP and then darkened: a
+   * soffit is seen by light off the ground, which no lamp in the scene stands
+   * for. This follows the hour of the day and is never black.
+   */
+  down(p: readonly [P2, P2, P2, P2], z: readonly [number, number, number, number], c: RGB): void {
+    this.quad(p, z, [0, 0, -1], c, [UNDERSIDE, UNDERSIDE, UNDERSIDE, UNDERSIDE], UP)
+  }
+
+  /** A long low prism on its base line: rail, coping, barrier. */
+  beam(a: P2, b: P2, z0a: number, z0b: number, heightM: number, widthM: number, c: RGB, inner = true): void {
+    const l = Math.hypot(b.x - a.x, b.y - a.y)
+    if (l < 0.02) return
+    const n = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l }, h = heightM * this.frame.mToN, w = widthM / 2
+    const off = (p: P2, k: number): P2 => ({ x: p.x + n.x * w * k, y: p.y + n.y * w * k })
+    this.wall(off(a, 1), off(b, 1), z0a, z0b, z0a + h, z0b + h, n, c)
+    if (inner) this.wall(off(a, -1), off(b, -1), z0a, z0b, z0a + h, z0b + h, { x: -n.x, y: -n.y }, c)
+    this.flat([off(a, -1), off(b, -1), off(b, 1), off(a, 1)], [z0a + h, z0b + h, z0b + h, z0a + h], c)
+  }
+
+  handrail(a: P2, b: P2, za: number, zb: number, heightM: number): void {
+    const m = this.frame.mToN, l = Math.hypot(b.x - a.x, b.y - a.y)
+    if (l < 0.05) return
+    this.beam(a, b, za + (heightM - 0.07) * m, zb + (heightM - 0.07) * m, 0.07, 0.07, STEEL)
+    if (!this.frame.detailed) return
+    this.beam(a, b, za + (heightM / 2) * m, zb + (heightM / 2) * m, 0.05, 0.05, STEEL)
+    const n = Math.max(1, Math.round(l / POST_EVERY_M))
+    const d = { x: (b.x - a.x) / l * 0.03, y: (b.y - a.y) / l * 0.03 }
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n, p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
+      this.beam({ x: p.x - d.x, y: p.y - d.y }, { x: p.x + d.x, y: p.y + d.y }, za + (zb - za) * t, za + (zb - za) * t, heightM - 0.05, 0.06, STEEL)
+    }
+  }
+}
+
+const UP: RGB = [0, 0, 1]
+
+/** Road level beside a wall, scene z. */
+const roadZ = (f: StructureFrame, v: RegionVertex): number => f.z(v.roadM, v.roadGroundM)
+
+/** Every edge of a region with the normal that points INTO it. */
+function* edges(r: Region): Generator<{ a: RegionVertex; b: RegionVertex; inward: P2 }> {
+  for (const [k, ring] of [r.outer, ...r.holes].entries()) {
+    let area = 0
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length]
+      area += a.x * b.y - b.x * a.y
+    }
+    // Interior to the left of an outer ring run anticlockwise, and of a hole
+    // run clockwise.
+    const s = (area > 0) === (k === 0) ? 1 : -1
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length]
+      const l = Math.hypot(b.x - a.x, b.y - a.y)
+      if (l < 0.02) continue
+      yield { a, b, inward: { x: (-(b.y - a.y) / l) * s, y: ((b.x - a.x) / l) * s } }
+    }
+  }
+}
+
+/** Mark the edges a barrier stands on; a length too short to be one is dropped. */
+function keepLong<E extends { a: P2; b: P2 }>(list: E[], want: (e: E) => boolean, minM = 7): Array<E & { keep: boolean }> {
+  const out = list.map((e) => ({ ...e, keep: want(e) }))
+  for (let i = 0; i < out.length;) {
+    if (!out[i].keep) { i++; continue }
+    let j = i, length = 0
+    while (j < out.length && out[j].keep) { length += Math.hypot(out[j].b.x - out[j].a.x, out[j].b.y - out[j].a.y); j++ }
+    // A run cut by the start of the ring is judged by both its halves.
+    if (length < minM && i > 0 && j < out.length) for (let k = i; k < j; k++) out[k].keep = false
+    i = j
+  }
+  return out
+}
+
+const shift = (p: P2, n: P2, d: number): P2 => ({ x: p.x + n.x * d, y: p.y + n.y * d })
+
+/** Stations of a way inside runs, with the unit normal at each. */
+function* along(w: EarthWay, runs: ReadonlyArray<readonly [number, number]>): Generator<{
+  p: P2; q: P2; np: P2; nq: P2; zp: [number, number]; zq: [number, number]
+}> {
+  const at = (s: number): { p: P2; e: number; g: number; n: P2 } => {
+    let i = 0
+    while (i < w.stationM.length - 2 && w.stationM[i + 1] < s) i++
+    const t = Math.max(0, Math.min(1, (s - w.stationM[i]) / (w.stationM[i + 1] - w.stationM[i] || 1)))
+    const a = w.points[i], b = w.points[i + 1]
+    const mix = (x: number, y: number): number => x + (y - x) * t
+    // At a vertex of the plan, the mean of both sides: no wedge at a bend.
+    const dir = (k: number): P2 => {
+      const c = w.points[Math.max(0, Math.min(w.points.length - 2, k))], d = w.points[Math.max(0, Math.min(w.points.length - 2, k)) + 1]
+      const l = Math.hypot(d.x - c.x, d.y - c.y) || 1
+      return { x: (d.x - c.x) / l, y: (d.y - c.y) / l }
+    }
+    const u = dir(i), v = t > 0.999 ? dir(i + 1) : t < 0.001 ? dir(i - 1) : u
+    const l = Math.hypot(u.x + v.x, u.y + v.y) || 1
+    return { p: { x: mix(a.x, b.x), y: mix(a.y, b.y) }, e: mix(w.elevationM[i], w.elevationM[i + 1]),
+      g: mix(w.groundM[i], w.groundM[i + 1]), n: { x: -(u.y + v.y) / l, y: (u.x + v.x) / l } }
+  }
+  for (const [s0, s1] of runs) {
+    const stops = [s0, ...w.stationM.filter((s) => s > s0 + 0.05 && s < s1 - 0.05), s1]
+    let last = at(stops[0])
+    for (let i = 1; i < stops.length; i++) {
+      const next = at(stops[i])
+      yield { p: last.p, q: next.p, np: last.n, nq: next.n, zp: [last.e, last.g], zq: [next.e, next.g] }
+      last = next
+    }
+  }
+}
+
+/** The bottom of a cut and the top of a bank: one strip per way, wide enough to meet the wall. */
+function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [number, number]>, half: (p: P2, side: number, e: number) => number, c: RGB, liftM: number): void {
+  const f = sink.frame
+  for (const s of along(w, runs)) {
+    const zp = f.z(s.zp[0] + liftM, s.zp[1]), zq = f.z(s.zq[0] + liftM, s.zq[1])
+    sink.flat([
+      shift(s.p, s.np, -half(shift(s.p, s.np, -w.halfWidthM), -1, s.zp[0])), shift(s.q, s.nq, -half(shift(s.q, s.nq, -w.halfWidthM), -1, s.zq[0])),
+      shift(s.q, s.nq, half(shift(s.q, s.nq, w.halfWidthM), 1, s.zq[0])), shift(s.p, s.np, half(shift(s.p, s.np, w.halfWidthM), 1, s.zp[0])),
+    ], [zp, zq, zq, zp], c)
+  }
+}
+
+/** Is a tunnel mouth drawn at this point of a cutting's end? */
+const atMouth = (works: Earthworks, x: number, y: number): boolean => works.portals.some((q) => onMouth(q, x, y, 2))
+
+function cuts(sink: StructureSink, works: Earthworks): void {
+  const f = sink.frame, m = f.mToN
+  for (const w of works.ways) {
+    const runs = works.openOn.get(w.id)
+    // Wider than the trench: what runs past the wall is underground.
+    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + TRENCH_SHOULDER_M + 1.4, FLOOR, 0.02)
+  }
+  // THE STREET JUST PAST THE TOP OF A RAMP, laid here too. The lid stands a
+  // hand over the ground, so from low down its far edge hides a strip of it.
+  for (const w of works.ways) for (const run of works.openOn.get(w.id) ?? []) for (const e of [0, 1] as const) {
+    const all = [...along(w, [run])], s = all[e === 0 ? 0 : all.length - 1]
+    if (!s) continue
+    const [p, n, z] = e === 0 ? [s.p, s.np, s.zp] : [s.q, s.nq, s.zq]
+    if (z[1] - z[0] > 0.35) continue
+    const d = e === 0 ? { x: -n.y, y: n.x } : { x: n.y, y: -n.x }
+    const back = (s.q.x - s.p.x) * d.x + (s.q.y - s.p.y) * d.y > 0 === (e === 0) ? { x: -d.x, y: -d.y } : d
+    const q = shift(p, back, APRON_M), h = w.halfWidthM + TRENCH_SHOULDER_M + COPING_W_M
+    const z0 = f.groundZ(p.x, p.y), z1 = f.groundZ(q.x, q.y)
+    sink.flat([shift(p, n, -h), shift(q, n, -h), shift(q, n, h), shift(p, n, h)], [z0, z1, z1, z0], ASPHALT)
+  }
+  // …and one sheet under all of it. The opening shows whatever is behind it,
+  // and between two ways that part there must not be sky.
+  for (const r of works.cuts) {
+    const v = [...r.outer, ...r.holes.flat()]
+    const to = (l: ReadonlyArray<P2>): THREE.Vector2[] => l.map((p) => new THREE.Vector2(p.x, p.y))
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(to(r.outer), r.holes.map(to))) {
+      const z = (q: RegionVertex): number => f.z(q.roadM - 0.25, q.roadGroundM)
+      sink.tri([v[i], v[j], v[k]], [z(v[i]), z(v[j]), z(v[k])], UP, FLOOR)
+    }
+  }
+  for (const r of works.cuts) for (const { a, b, inward } of edges(r)) {
+    // An end is a ramp's top or a tunnel's mouth. Where it is neither, the road
+    // stops at the edge of what was downloaded, and the hole has to be closed.
+    if (a.cap && (Math.max(a.roadGroundM - a.roadM, b.roadGroundM - b.roadM) < 0.35 || atMouth(works, (a.x + b.x) / 2, (a.y + b.y) / 2))) continue
+    const ga = f.groundZ(a.x, a.y), gb = f.groundZ(b.x, b.y)
+    const ta = ga + COPING_H_M * m, tb = gb + COPING_H_M * m
+    const ra = Math.min(ga, roadZ(f, a)) - 0.3 * m, rb = Math.min(gb, roadZ(f, b)) - 0.3 * m
+    // Darker at the foot: what the opening keeps from the sky.
+    sink.wall(a, b, ra, rb, ga, gb, inward, RETAINING, 0.72, 0.95)
+    sink.wall(a, b, ga, gb, ta, tb, inward, COPING)
+    const oa = shift(a, inward, -COPING_W_M), ob = shift(b, inward, -COPING_W_M)
+    sink.flat([a, b, ob, oa], [ta, tb, tb, ta], COPING)
+    sink.wall(oa, ob, ga - 0.3 * m, gb - 0.3 * m, ta, tb, { x: -inward.x, y: -inward.y }, COPING)
+    if (Math.max(a.groundM - a.roadM, b.groundM - b.roadM) > RAIL_FROM_M) {
+      sink.handrail(shift(a, inward, -COPING_W_M / 2), shift(b, inward, -COPING_W_M / 2), ta, tb, HANDRAIL_M - COPING_H_M)
+    }
+  }
+}
+
+function banks(sink: StructureSink, works: Earthworks): void {
+  const f = sink.frame, m = f.mToN
+  for (const w of works.ways) {
+    const runs = works.bankOn.get(w.id)
+    if (runs?.length) floor(sink, w, runs, (p, side, e) => {
+      void side
+      return w.halfWidthM + (works.besideM(p.x, p.y, e, w.id) ? 1.6 : BANK_SHOULDER_M)
+    }, VERGE, 0.1)
+  }
+  const guarded = (e: { a: RegionVertex; b: RegionVertex; inward: P2 }): boolean => {
+    const { a, b, inward } = e
+    if (a.cap || Math.min(a.roadM - a.groundM, b.roadM - b.groundM) < 0.9) return false
+    return !works.besideM((a.x + b.x) / 2 - inward.x * 1.4, (a.y + b.y) / 2 - inward.y * 1.4, (a.roadM + b.roadM) / 2, '')
+  }
+  const barrier = (a: RegionVertex, b: RegionVertex, inward: P2, ta: number, tb: number): void => {
+    const ia = shift(a, inward, BARRIER_W_M / 2), ib = shift(b, inward, BARRIER_W_M / 2)
+    if (a.walk) sink.handrail(ia, ib, ta, tb, HANDRAIL_M)
+    else sink.beam(ia, ib, ta, tb, BARRIER_H_M, BARRIER_W_M, COPING)
+  }
+  for (const r of works.banks) for (const { a, b, inward, keep } of keepLong([...edges(r)], guarded)) {
+    const out = { x: -inward.x, y: -inward.y }
+    const ta = roadZ(f, a) + 0.1 * m, tb = roadZ(f, b) + 0.1 * m
+    const ga = Math.min(ta, f.groundZ(a.x, a.y)) - 0.3 * m, gb = Math.min(tb, f.groundZ(b.x, b.y)) - 0.3 * m
+    sink.wall(a, b, ga, gb, ta, tb, out, CONCRETE, 0.78, 1)
+    if (keep) barrier(a, b, inward, ta, tb)
+  }
+  for (const r of works.spans) for (const { a, b, inward, keep } of keepLong([...edges(r)], guarded, 0)) {
+    if (a.cap) continue
+    const out = { x: -inward.x, y: -inward.y }, depth = 1 * m
+    const ta = roadZ(f, a) + 0.1 * m, tb = roadZ(f, b) + 0.1 * m
+    sink.wall(a, b, ta - depth, tb - depth, ta, tb, out, CONCRETE)
+    if (keep) barrier(a, b, inward, ta, tb)
+  }
+}
+
+/** Undersides of the ground a raised way is carried over another on. */
+function spanSoffits(sink: StructureSink, works: Earthworks, runs: ReadonlyMap<string, Array<[number, number]>>): void {
+  const f = sink.frame
+  for (const w of works.ways) for (const s of along(w, runs.get(w.id) ?? [])) {
+    const h = w.halfWidthM + BANK_SHOULDER_M
+    const zp = f.z(s.zp[0] - 0.9, s.zp[1]), zq = f.z(s.zq[0] - 0.9, s.zq[1])
+    sink.down([shift(s.p, s.np, -h), shift(s.q, s.nq, -h), shift(s.q, s.nq, h), shift(s.p, s.np, h)], [zp, zq, zq, zp], CONCRETE)
+  }
+}
+
+/** How light it still is this far inside, 0..1. */
+export const boreShade = (d: number, length: number): number =>
+  Math.max(0, 1 - d / length) ** 2.2 * 0.62 + 0.015
+
+function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): void {
+  const f = sink.frame, m = f.mToN
+  const side: P2 = { x: -p.into.y, y: p.into.x }
+  const bed = f.z(p.bedM, p.groundM), top = bed + p.heightM * m
+  // ── The bore, going dark ───────────────────────────────────────────────────
+  let run = 0
+  const length = p.bore.reduce((s, q, i) => s + (i ? Math.hypot(q.x - p.bore[i - 1].x, q.y - p.bore[i - 1].y) : 0), 0)
+  const normal = (i: number): P2 => {
+    const a = p.bore[Math.max(0, i - 1)], b = p.bore[Math.min(p.bore.length - 1, i + 1)]
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    return { x: -(b.y - a.y) / l, y: (b.x - a.x) / l }
+  }
+  const h = p.halfWidthM
+  /** A point `d` to the left of the mouth's middle, on the line it stands on. */
+  const onLine = (d: number): P2 => shift(shift(p.at, side, d), p.into, d * p.skew)
+  /** The skew fades inside, so that no wall of the bore folds back. */
+  const fade = 2 * Math.abs(p.skew) * h + 4
+  const shadeAt = (d: number): number => (p.through ? Math.max(0.3, boreShade(Math.min(d, length - d), 16)) : boreShade(d, length))
+  for (let i = 0; i + 1 < p.bore.length; i++) {
+    const a = p.bore[i], b = p.bore[i + 1], na = i === 0 ? side : normal(i), nb = normal(i + 1)
+    const d = Math.hypot(b.x - a.x, b.y - a.y)
+    const ka = shadeAt(run), kb = shadeAt(run + d)
+    const sa0 = p.skew * h * Math.max(0, 1 - run / fade), sb0 = p.skew * h * Math.max(0, 1 - (run + d) / fade)
+    run += d
+    const za = f.z(a.bedM, a.groundM), zb = f.z(b.bedM, b.groundM), H = p.heightM * m
+    const la = shift(shift(a, na, h), p.into, sa0), lb = shift(shift(b, nb, h), p.into, sb0)
+    const sa = shift(shift(a, na, -h), p.into, -sa0), sb = shift(shift(b, nb, -h), p.into, -sb0)
+    const s: [number, number, number, number] = [ka, kb, kb, ka]
+    sink.quad([sa, sb, lb, la], [za + 0.2 * m, zb + 0.2 * m, zb + 0.2 * m, za + 0.2 * m], UP, FLOOR, s)
+    sink.quad([la, lb, lb, la], [za, zb, zb + H, za + H], [-na.x, -na.y, 0], LINING, s)
+    sink.quad([sa, sb, sb, sa], [za, zb, zb + H, za + H], [na.x, na.y, 0], LINING, s)
+    sink.quad([sa, sb, lb, la], [za + H, zb + H, zb + H, za + H], [0, 0, -1], LINING, s.map((k) => k * 0.7) as typeof s, UP)
+  }
+  if (!p.through) {
+    const e = p.bore[p.bore.length - 1], n = normal(p.bore.length - 1), z = f.z(e.bedM, e.groundM), k = 0.02
+    sink.quad([shift(e, n, -h), shift(e, n, h), shift(e, n, h), shift(e, n, -h)], [z, z, z + p.heightM * m, z + p.heightM * m],
+      [-p.into.x, -p.into.y, 0], LINING, [k, k, k, k])
+  }
+  // The threshold: the bed goes on under the jambs, or the corners show through.
+  const sill = (d: number, back: number): P2 => shift(onLine(d), p.into, back)
+  sink.flat([sill(-h - JAMB_M, -0.8), sill(-h - JAMB_M, 0.4), sill(h + JAMB_M, 0.4), sill(h + JAMB_M, -0.8)],
+    [bed - 0.1 * m, bed - 0.1 * m, bed - 0.1 * m, bed - 0.1 * m], FLOOR)
+  // ── The headwall round the opening ─────────────────────────────────────────
+  const reach = (s: 1 | -1): number => {
+    let ext = JAMB_M
+    for (const o of others) {
+      if (o === p) continue
+      const dx = o.at.x - p.at.x, dy = o.at.y - p.at.y
+      const lat = (dx * side.x + dy * side.y) * s, fwd = Math.abs(dx * p.into.x + dy * p.into.y)
+      if (fwd < Math.max(6, lat * 1.3) && lat > 0 && o.into.x * p.into.x + o.into.y * p.into.y > 0.8) ext = Math.min(ext, Math.max(0, (lat - h - o.halfWidthM) / 2))
+    }
+    return ext
+  }
+  const tilt = Math.hypot(1, p.skew)
+  const front: P2 = { x: (-p.into.x + side.x * p.skew) / tilt, y: (-p.into.y + side.y * p.skew) / tilt }
+  const eL = h + reach(1), eR = h + reach(-1)
+  const L = onLine(eL), R = onLine(-eR), oL = onLine(h), oR = onLine(-h)
+  const crownAt = (q: P2): number => Math.max(top + 0.25 * m, f.groundZ(q.x, q.y)) + 0.95 * m
+  const cL = crownAt(L), cR = crownAt(R)
+  const foot = bed - 0.3 * m
+  if (eL > h + 0.02) sink.wall(oL, L, foot, foot, top, top, front, CONCRETE, 0.8, 1)
+  if (eR > h + 0.02) sink.wall(R, oR, foot, foot, top, top, front, CONCRETE, 0.8, 1)
+  const band = 0.32 * m
+  sink.wall(R, L, top, top, cR - band, cL - band, front, CONCRETE, 0.92, 1)
+  sink.wall(shift(R, front, 0.12), shift(L, front, 0.12), cR - band, cL - band, cR, cL, front, COPING)
+  // Thickness: soffit of the lintel, top and back of the parapet, both cheeks.
+  const back = (q: P2): P2 => shift(q, front, -HEADWALL_T_M)
+  sink.flat([shift(R, front, 0.12), shift(L, front, 0.12), back(L), back(R)], [cR, cL, cL, cR], COPING)
+  const gL = f.groundZ(back(L).x, back(L).y) - 0.3 * m, gR = f.groundZ(back(R).x, back(R).y) - 0.3 * m
+  sink.wall(back(R), back(L), gR, gL, cR, cL, { x: -front.x, y: -front.y }, CONCRETE)
+  sink.wall(shift(L, front, 0.12), back(L), gL, gL, cL, cL, side, CONCRETE)
+  sink.wall(shift(R, front, 0.12), back(R), gR, gR, cR, cR, { x: -side.x, y: -side.y }, CONCRETE)
+}
+
+/**
+ * One bay of a deck: sides, underside, and what keeps vehicles on it. `left` and
+ * `right` are the gap to the carriageway alongside, which is then the same deck
+ * and only wants closing, or null where the deck ends in the air.
+ */
+export function deckBay(
+  sink: StructureSink, q: { l0: P2; l1: P2; r1: P2; r0: P2 }, z: { l0: number; l1: number; r1: number; r0: number },
+  depthM: number, side: { left: number | null; right: number | null; barrier: boolean },
+): void {
+  const m = sink.frame.mToN, d = depthM * m
+  sink.down([q.l0, q.l1, q.r1, q.r0], [z.l0 - d, z.l1 - d, z.r1 - d, z.r0 - d], CONCRETE)
+  for (const [a, b, za, zb, on, other] of [
+    [q.l0, q.l1, z.l0, z.l1, side.left, q.r0], [q.r0, q.r1, z.r0, z.r1, side.right, q.l0],
+  ] as const) {
+    const l = Math.hypot(b.x - a.x, b.y - a.y)
+    if (l < 0.02) continue
+    let n = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l }
+    if ((other.x - a.x) * n.x + (other.y - a.y) * n.y > 0) n = { x: -n.x, y: -n.y }
+    if (on !== null) {
+      if (on < 0.05) continue
+      const c = shift(a, n, on + 0.15), e = shift(b, n, on + 0.15)
+      sink.flat([a, b, e, c], [za - 0.06 * m, zb - 0.06 * m, zb - 0.06 * m, za - 0.06 * m], VERGE)
+      sink.down([a, b, e, c], [za - d, zb - d, zb - d, za - d], CONCRETE)
+      continue
+    }
+    sink.wall(a, b, za - d, zb - d, za, zb, n, CONCRETE, 0.9, 1)
+    if (side.barrier) sink.beam(shift(a, n, -BARRIER_W_M / 2 + 0.06), shift(b, n, -BARRIER_W_M / 2 + 0.06), za - 0.02 * m, zb - 0.02 * m, BARRIER_H_M, BARRIER_W_M, COPING)
+  }
+}
+
+/** A station platform up on its line: how thick its slab is, metres. */
+const PLATFORM_SLAB_M = 1.2
+
+/**
+ * What holds up a platform beside a raised track: a slab and, under it, the
+ * same bank as the track where there is room, open where a street goes through.
+ * Beside a line on a viaduct (`onLegs`) it stands on shafts instead.
+ */
+export function platformBase(
+  sink: StructureSink, works: Earthworks, ring: ReadonlyArray<P2>, faces: ReadonlyArray<ReadonlyArray<number>>,
+  topZ: (p: P2) => number, elevationM: number, onLegs: boolean,
+): void {
+  const d = PLATFORM_SLAB_M * sink.frame.mToN
+  const sides = (r: ReadonlyArray<P2>, low: (p: P2) => number, high: (p: P2) => number, c: RGB): void => {
+    let area = 0
+    r.forEach((a, i) => { const b = r[(i + 1) % r.length]; area += a.x * b.y - b.x * a.y })
+    const s = area > 0 ? 1 : -1
+    r.forEach((a, i) => {
+      const b = r[(i + 1) % r.length], l = Math.hypot(b.x - a.x, b.y - a.y)
+      if (l < 0.02) return
+      const n = { x: (b.y - a.y) / l * s, y: -(b.x - a.x) / l * s }, parts = Math.max(1, Math.ceil(l / 6))
+      for (let k = 0; k < parts; k++) {
+        const p = { x: a.x + (b.x - a.x) * k / parts, y: a.y + (b.y - a.y) * k / parts }
+        const q = { x: a.x + (b.x - a.x) * (k + 1) / parts, y: a.y + (b.y - a.y) * (k + 1) / parts }
+        sink.wall(p, q, low(p), low(q), high(p), high(q), n, c, 0.88, 1)
+      }
+    })
+  }
+  const under = (p: P2): number => topZ(p) - d
+  sides(ring, under, topZ, CONCRETE)
+  for (const f of faces) {
+    const p = f.map((i) => ring[i]) as [P2, P2, P2]
+    sink.tri(p, [under(p[0]), under(p[1]), under(p[2])], [0, 0, -1], CONCRETE, [UNDERSIDE, UNDERSIDE, UNDERSIDE], UP)
+  }
+  const ground = (p: P2): number => sink.frame.groundZ(p.x, p.y) - 0.2 * sink.frame.mToN
+  if (!onLegs) {
+    for (const r of works.footing(ring, elevationM, 1)) sides(r, ground, under, RETAINING)
+    return
+  }
+  // Along the longest side, in the middle of the width.
+  let a = ring[0], b = ring[1]
+  ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; if (Math.hypot(q.x - p.x, q.y - p.y) > Math.hypot(b.x - a.x, b.y - a.y)) { a = p; b = q } })
+  const l = Math.hypot(b.x - a.x, b.y - a.y), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, n = { x: -u.y, y: u.x }
+  const across = ring.map((p) => (p.x - a.x) * n.x + (p.y - a.y) * n.y)
+  const mid = (Math.min(...across) + Math.max(...across)) / 2
+  for (let s = 5; s < l - 3; s += 13) {
+    const p = shift(shift(a, u, s), n, mid)
+    if (!works.under(p.x, p.y, elevationM, 0.8, '')) pier(sink, p, u, sink.frame.groundZ(p.x, p.y), under(p), 0.8, Math.abs(mid))
+  }
+}
+
+/** A shaft and, under a deck wide enough to need it, the beam across its head. */
+export function pier(sink: StructureSink, at: P2, dir: P2, baseZ: number, topZ: number, widthM: number, deckHalfM: number): void {
+  const m = sink.frame.mToN, wide = deckHalfM > widthM * 2 && (topZ - baseZ) / m > 4
+  const beam = 1.1 * m, n: P2 = { x: -dir.y, y: dir.x }
+  const zt = wide ? topZ - beam : topZ
+  const sides = 8, r = widthM / 2
+  const rim = Array.from({ length: sides }, (_, i) => {
+    const t = ((i + 0.5) / sides) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t)
+    return { p: { x: at.x + (dir.x * c + n.x * s) * r, y: at.y + (dir.y * c + n.y * s) * r } }
+  })
+  rim.forEach(({ p }, i) => {
+    const o = rim[(i + 1) % sides].p
+    const mx = (p.x + o.x) / 2 - at.x, my = (p.y + o.y) / 2 - at.y, l = Math.hypot(mx, my) || 1
+    sink.wall(p, o, baseZ - 0.3 * m, baseZ - 0.3 * m, zt, zt, { x: mx / l, y: my / l }, CONCRETE, 0.85, 0.95)
+  })
+  if (!wide) return
+  const reach = deckHalfM * 0.78, half = widthM * 0.55
+  const c = (u: number, v: number): P2 => ({ x: at.x + n.x * u + dir.x * v, y: at.y + n.y * u + dir.y * v })
+  const low = topZ - beam, tip = topZ - beam * 0.45
+  for (const s of [1, -1]) {
+    const d = { x: dir.x * s, y: dir.y * s }
+    sink.quad([c(-reach, half * s), c(-r, half * s), c(-r, half * s), c(-reach, half * s)], [tip, low, topZ, topZ], [d.x, d.y, 0], CONCRETE)
+    sink.quad([c(-r, half * s), c(r, half * s), c(r, half * s), c(-r, half * s)], [low, low, topZ, topZ], [d.x, d.y, 0], CONCRETE)
+    sink.quad([c(r, half * s), c(reach, half * s), c(reach, half * s), c(r, half * s)], [low, tip, topZ, topZ], [d.x, d.y, 0], CONCRETE)
+    const e = reach * s, i = r * s
+    sink.wall(c(e, -half), c(e, half), tip, tip, topZ, topZ, { x: n.x * s, y: n.y * s }, CONCRETE)
+    sink.down([c(i, -half), c(i, half), c(e, half), c(e, -half)], [low, low, tip, tip], CONCRETE)
+  }
+  sink.down([c(-r, -half), c(-r, half), c(r, half), c(r, -half)], [low, low, low, low], CONCRETE)
+}
+
+/** Two shafts and the beam between them: how a deck stands over a street as wide as itself. */
+export function frame(sink: StructureSink, a: P2, b: P2, baseA: number, baseB: number, topZ: number, widthM: number): void {
+  const l = Math.hypot(b.x - a.x, b.y - a.y) || 1, along: P2 = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
+  const low = topZ - 1.2 * sink.frame.mToN, n: P2 = { x: -along.y, y: along.x }, h = widthM / 2
+  pier(sink, a, along, baseA, low, widthM, 0)
+  pier(sink, b, along, baseB, low, widthM, 0)
+  const p = shift(a, along, -h), q = shift(b, along, h)
+  for (const s of [1, -1]) sink.wall(shift(p, n, h * s), shift(q, n, h * s), low, low, topZ, topZ, { x: n.x * s, y: n.y * s }, CONCRETE)
+  for (const [e, s] of [[p, -1], [q, 1]] as const) sink.wall(shift(e, n, -h), shift(e, n, h), low, low, topZ, topZ, { x: along.x * s, y: along.y * s }, CONCRETE)
+  sink.down([shift(p, n, -h), shift(q, n, -h), shift(q, n, h), shift(p, n, h)], [low, low, low, low], CONCRETE)
+  sink.flat([shift(p, n, -h), shift(q, n, -h), shift(q, n, h), shift(p, n, h)], [topZ, topZ, topZ, topZ], CONCRETE)
+}
+
+/** Everything the earthworks ask for. Pauses between kinds, for the main thread. */
+export function* appendEarthworks(sink: StructureSink, works: Earthworks): Steps<void> {
+  cuts(sink, works)
+  yield
+  banks(sink, works)
+  spanSoffits(sink, works, works.spanOn)
+  yield
+  for (const p of works.portals) { portal(sink, p, works.portals); yield }
+}
+
+/** Drawn before everything else, so the lid can close over what is inside. */
+export const INTERIOR_ORDER = -20
+export const LID_ORDER = -18
+
+export function structureMesh(sink: StructureSink, origin: P2): THREE.Mesh | null {
+  if (sink.triangles === 0) return null
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(sink.positions.toFloat32(), 3))
+  g.setAttribute('normal', new THREE.BufferAttribute(sink.normals.toFloat32(), 3))
+  g.setAttribute('color', new THREE.BufferAttribute(sink.colors.toFloat32(), 3))
+  if (!sink.frame.detailed) {
+    // Unlit: the shape of a wall comes from its shade, so bake one.
+    const n = g.getAttribute('normal'), c = g.getAttribute('color')
+    for (let i = 0; i < n.count; i++) {
+      const k = 0.8 + 0.2 * (n.getX(i) * 0.4 - n.getY(i) * 0.5 + n.getZ(i) * 0.77)
+      c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k)
+    }
+  }
+  g.computeBoundingSphere()
+  const mesh = new THREE.Mesh(g, sink.frame.detailed
+    ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 })
+    : new THREE.MeshBasicMaterial({ vertexColors: true }))
+  mesh.name = 'osm-road-structures'
+  mesh.position.set(origin.x, origin.y, 0)
+  mesh.renderOrder = INTERIOR_ORDER
+  mesh.userData.approximate = true
+  mesh.userData.standsUp = true
+  mesh.userData.confidence = 'estimated'
+  return mesh
+}
+
+/** Toward the eye, more than any ground layer moves (ground-depth-nudge). */
+const LID_NUDGE = 0.003
+/** Over the ground, above everything laid on it, metres. */
+export const LID_LIFT_M = 0.45
+
+/**
+ * THE GROUND IS OPENED WITH A LID THAT CANNOT BE SEEN.
+ *
+ * Relief, map tiles, paving, grass and kerbs are drawn by half a dozen builders
+ * and shaders, and each would need to learn about holes. Instead the inside of
+ * the trench is drawn first, and then this surface over the opening, writing
+ * depth and no colour: whatever belongs to the ground there fails its depth
+ * test and the trench stays. It works the same with the relief on or off.
+ *
+ * Front faces only: from under the ground there is no lid.
+ */
+export function lidMesh(positions: Float32Array, origin: P2): THREE.Mesh | null {
+  if (positions.length === 0) return null
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  g.computeBoundingSphere()
+  const material = new THREE.MeshBasicMaterial({
+    colorWrite: false, depthWrite: true, side: THREE.FrontSide,
+    // Twice the bias the ground sheets are drawn with (createSurfaceMaterial),
+    // which grows with the slope seen: from low down it outweighs the lift.
+    polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -24,
+  })
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>',
+      `#include <project_vertex>\ngl_Position = projectionMatrix * vec4( mvPosition.xyz * ${(1 - LID_NUDGE).toFixed(6)}, 1.0 );\n`)
+  }
+  material.customProgramCacheKey = () => 'ground-lid'
+  const mesh = new THREE.Mesh(g, material)
+  mesh.name = 'osm-ground-openings'
+  mesh.position.set(origin.x, origin.y, 0)
+  mesh.renderOrder = LID_ORDER
+  mesh.userData.noShadow = true
+  mesh.raycast = () => {}
+  return mesh
+}

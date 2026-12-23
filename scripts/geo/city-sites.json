@@ -42,6 +42,10 @@
     "metro-facana": { "box": "tokyo", "lat": 35.659367, "lon": 139.701766, "heading": 150, "dist": { "bird": 60, "mid": 18, "street": 11 }, "what": "Tokyo, Shibuya: station entrances inside buildings and on narrow pavements" },
     "metro-dentro": { "box": "espanya", "lat": 41.374845, "lon": 2.15009, "heading": 205, "dist": { "bird": 30, "mid": 9, "street": 8 }, "what": "Barcelona, Plaça d'Espanya: the same entrance from behind, down its steps" },
     "escalera-calle": { "box": "carmel", "lat": 41.41232, "lon": 2.15578, "heading": 331, "dist": { "bird": 80, "mid": 30, "street": 16 }, "what": "Barcelona, Carrer de Santa Elionor: 92 mapped steps between houses, seen from below" },
-    "escalera-parque": { "box": "carmel", "lat": 41.41535, "lon": 2.15451, "heading": 317, "dist": { "bird": 80, "mid": 30, "street": 14 }, "what": "Barcelona, El Coll: foot of the 307 steps, seen from below" }
+    "escalera-parque": { "box": "carmel", "lat": 41.41535, "lon": 2.15451, "heading": 317, "dist": { "bird": 80, "mid": 30, "street": 14 }, "what": "Barcelona, El Coll: foot of the 307 steps, seen from below" },
+    "trinchera-abierta": { "box": "glories", "lat": 41.40915, "lon": 2.19465, "heading": 45, "what": "Barcelona, Gran Via: main carriageways in an open cutting, side streets above" },
+    "boca-dalt": { "box": "carmel", "lat": 41.412411, "lon": 2.162576, "heading": 296, "dist": { "mid": 60 }, "what": "Barcelona, Travessera de Dalt: looking into the mouth of the bore" },
+    "boca-paris": { "box": "paris", "lat": 48.864489, "lon": 2.302697, "heading": 258, "dist": { "mid": 60 }, "what": "Paris, Alma: looking into the mouth of the quay underpass" },
+    "paso-terraplen": { "box": "tokyo", "lat": 35.6576, "lon": 139.70199, "heading": 246, "what": "Tokyo, Shibuya: street through the railway embankment" }
   }
 }
