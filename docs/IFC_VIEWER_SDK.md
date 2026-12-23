@@ -4,7 +4,7 @@ Embed the viewer in a **CDE, digital twin, or internal project tool** and load I
 data straight from your own app. Model processing stays in the visitor's browser —
 **no upload backend, nothing sent to our servers**.
 
-The SDK is a tiny (~6 KB) dependency-free ES module. Under the hood it mounts the
+The SDK is a tiny (~26 KB) dependency-free ES module. Under the hood it mounts the
 app in an `<iframe>` (embed mode) and streams your IFC bytes to it over
 `postMessage` with a transferable `ArrayBuffer`, so the heavy three.js / web-ifc /
 WASM weight is loaded by the iframe, not your bundle.
@@ -567,6 +567,13 @@ viewer.on("element-selected", (e) => {
 
 ### Changelog
 
+- **1.22.0** — `addFiles(files)` loads whatever the user picked (IFC, scans, 3D
+  models, GeoJSON, IDS), one result per file. `analytics: false`: no usage
+  events and no anonymous Health Score. `IfcCloud`: sign customers in and use
+  the models of their workspace (closed until `/.well-known/ifc-connect.json`
+  says `"open": true`). An embedded viewer no longer loads the login system.
+- **1.21.0** — security: only the embedding page drives the viewer, replies go
+  only to it, and addresses received by message are checked.
 - **1.20.0** — `grid: false` hides the ground grid; `finish: 'daylight' | 'clay'` changes the look. Same names as URL
   parameters and `<ifc-viewer>` attributes.
 
@@ -594,6 +601,14 @@ viewer.on("element-selected", (e) => {
 - **1.15.0** — the article kit (`lazy`, `poster`, `aspectRatio`, `turntable`, `bindSteps`…).
 - **1.14.0** — `ui: 'article'`, tight `frame()`.
 - Earlier: see the version notes at the top of `src/sdk/ifc-viewer-sdk.ts`.
+
+## The public documentation
+
+`node scripts/sdk/build-sdk-docs.mjs` writes `/sdk/` (five pages, ten languages),
+`sdk.md` and the search indexes. Signatures, types and time limits are read from
+the SDK; a new method needs an entry in `API_GROUPS`, an example in
+`scripts/sdk/docs/examples.mjs` (compiled by a test), its text in
+`scripts/sdk/docs/text.mjs` and its version in `scripts/sdk/docs/since.json`.
 
 ## How it relates to the iframe embed
 

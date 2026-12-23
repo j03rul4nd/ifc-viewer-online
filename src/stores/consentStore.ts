@@ -55,9 +55,12 @@ export function readAnalyticsOptOut(): boolean {
   return browserSignalsOptOut()
 }
 
+/** `?analytics=0`: the page that embeds the viewer asked it to send no usage data (SDK option `analytics: false`). */
+const hostSaidNo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('analytics') === '0'
+
 /** Convenience for the boot path: should analytics be initialised at all? */
 export function analyticsAllowed(): boolean {
-  return !readAnalyticsOptOut()
+  return !hostSaidNo && !readAnalyticsOptOut()
 }
 
 interface ConsentState {

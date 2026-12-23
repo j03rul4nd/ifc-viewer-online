@@ -1,18 +1,20 @@
-// Generates the localized IFC Viewer SDK docs/demo pages into public/sdk/.
-//   en  → public/sdk/index.html
-//   xx  → public/sdk/<xx>/index.html   (es, de, fr, pt, it, ca, zh, ja, th)
+// Generates the documentation of the SDK into public/sdk/, five pages in ten languages:
+//   /sdk/            overview, quick start, demo, what leaves the browser
+//   /sdk/accounts/   IfcCloud: sign customers in and use their models
+//   /sdk/guides/     kinds of data, concepts, recipes, troubleshooting
+//   /sdk/reference/  every method, option and event
+//   /sdk/versions/   pinning, integrity, changelog
+// (other languages: /sdk/<lang>/…), plus sdk.md for AI assistants and the search indexes.
 //
-// Best-in-class, dependency-free, single static page per locale. Everything
-// (tabs, copy buttons, scroll-spy, theme toggle) is hand-rolled vanilla JS and
-// syntax highlighting is done here at build time — so the page stays tiny,
-// crawlable, self-hostable, and dogfoods the real SDK in a live demo.
+// This file holds the content that is written by hand. What can be read from the
+// SDK is read from it (docs/surface.mjs): signatures, types, time limits. The
+// examples (docs/examples.mjs) are compiled by scripts/sdk-docs-examples.test.ts.
 //
 //   node scripts/sdk/build-sdk-docs.mjs   (also runs as part of `npm run build:sdk`)
 
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
-import { siteHeader } from '../site-header.mjs'
 import { SDK_DOCS_I18N } from './sdk-docs-i18n.mjs'
 import { SDK_DOCS_V111 } from './sdk-docs-v111.mjs'
 import { SDK_DOCS_V112 } from './sdk-docs-v112.mjs'
@@ -23,6 +25,8 @@ import { SDK_DOCS_V117 } from './sdk-docs-v117.mjs'
 import { SDK_DOCS_V118 } from './sdk-docs-v118.mjs'
 import { SDK_DOCS_V119 } from './sdk-docs-v119.mjs'
 import { SDK_DOCS_V120 } from './sdk-docs-v120.mjs'
+import { DOCS_TEXT } from './docs/text.mjs'
+import { renderDocs } from './docs/render.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = resolve(ROOT, 'public/sdk')
@@ -448,7 +452,7 @@ Object.assign(T.en, {
   ctaStart: 'Get started', ctaDemoBtn: 'See the live demo', heroPeek: 'Three lines to first render',
   // trust strip
   trustClient: '100% client-side', trustNoBackend: 'No upload backend', trustDeps: 'Zero runtime deps',
-  trustSize: '~6 KB wrapper', trustTs: 'TypeScript types', trustLangs: '10 languages', trustIds: 'IDS-validated engine',
+  trustSize: '~26 KB wrapper', trustTs: 'TypeScript types', trustLangs: '10 languages', trustIds: 'IDS-validated engine',
   // quick start (title/nav reuse the existing localized `quickStart` key)
   qsKicker: 'Setup',
   qsLede: 'Pick your stack. Copy, paste, render — no build step, no API key.',
@@ -463,14 +467,14 @@ Object.assign(T.en, {
   demoKicker: 'Proof', demoCall: 'Last call', demoErr: 'The sample host may be rate-limiting. Try again in a moment.',
   // how it works
   howKicker: 'Architecture', howTitle: 'How it works',
-  howLede: 'A tiny wrapper in your page, the full viewer in a sandboxed iframe, your bytes streamed across — and parsed where they already live.',
-  how1T: 'Your app', how1B: 'A ~6 KB ES module that creates an iframe and a typed JS API. None of the heavy 3D / parsing weight touches your bundle.',
+  howLede: 'A tiny wrapper in your page, the full viewer in a separate iframe, your bytes streamed across — and parsed where they already live.',
+  how1T: 'Your app', how1B: 'A ~26 KB ES module that creates an iframe and a typed JS API. None of the heavy 3D / parsing weight touches your bundle.',
   how2T: 'postMessage bridge', how2B: 'IFC bytes are transferred to the iframe as an ArrayBuffer (zero-copy). Commands and queries are correlated request/response messages.',
   how3T: 'The viewer', how3B: 'three.js + web-ifc compiled to WebAssembly parse and render the model inside the iframe — on the visitor’s machine.',
   howWhyPrivT: 'Why it’s private', howWhyPrivB: 'Models never reach a server. No upload pipeline to secure, no data-residency question, no file-size queue.',
   howWhyScaleT: 'Why it scales', howWhyScaleB: 'Compute runs on each visitor’s device. Serving a 200 MB model costs the same as a 2 MB one — it’s a static file.',
-  howDiagAlt: 'Your app hands IFC bytes to the SDK, which streams them over postMessage to a sandboxed iframe where three.js and web-ifc (WebAssembly) parse and render the model in the visitor’s browser. Nothing is uploaded.',
-  dgApp: 'Your app', dgSdk: 'SDK · ~6 KB', dgIframe: 'Sandboxed iframe', dgEngine: 'three.js · web-ifc · WASM',
+  howDiagAlt: 'Your app hands IFC bytes to the SDK, which streams them over postMessage to a separate iframe where three.js and web-ifc (WebAssembly) parse and render the model in the visitor’s browser. Nothing is uploaded.',
+  dgApp: 'Your app', dgSdk: 'SDK · ~26 KB', dgIframe: 'Separate iframe', dgEngine: 'three.js · web-ifc · WASM',
   dgBytes: 'IFC bytes', dgPost: 'postMessage', dgBrowser: "Visitor's browser — nothing uploaded",
   // concepts
   conKicker: 'Concepts', conTitle: 'Core concepts', conLede: 'Four things to know before you build.',
@@ -551,11 +555,10 @@ for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V115[l])
 for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V117[l])
 for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V118[l])
 for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V119[l])
-for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V120[l])
+for (const l of LANGS) Object.assign(T[l], SDK_DOCS_V120[l], DOCS_TEXT[l])
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-const slug = (s) => String(s).replace(/[^a-zA-Z0-9]+/g, '-').replace(/(^-|-$)/g, '').toLowerCase()
 
 // Build-time syntax highlighting (display only). Two modes: js, html (with
 // JS-aware <script> bodies). Operates on raw source, escapes per token.
@@ -601,17 +604,6 @@ function hlMarkup(raw) {
   return out + hlMarkupSeg(raw.slice(last))
 }
 
-function code(raw, mode, label) {
-  const hl = mode === 'html' ? hlMarkup(raw) : hlJs(raw)
-  const lang = label || (mode === 'html' ? 'HTML' : 'JavaScript')
-  return (
-    '<figure class="code">' +
-    '<figcaption class="code-bar"><span class="code-lang">' + esc(lang) + '</span>' +
-    '<button class="copy" type="button" data-copy data-copied="' + esc(T.en.copied) + '" aria-label="' + esc(T.en.copy) + '">' + esc(T.en.copy) + '</button>' +
-    '</figcaption><pre><code>' + hl + '</code></pre></figure>'
-  )
-}
-
 // ── API model ─────────────────────────────────────────────────────────────────
 const API_GROUPS = [
   ['construct', 'grpConstruct', [
@@ -621,6 +613,7 @@ const API_GROUPS = [
   ['loading', 'grpLoading', [
     ['add(name, bytes)', 'Promise<ModelLoadedEvent>', 'add'],
     ['addFromUrl(url, name?)', 'Promise<ModelLoadedEvent>', 'addFromUrl'],
+    ['addFiles(files)', 'Promise<AddedFile[]>', 'dAddFiles'],
     ['removeModel(modelId)', 'void', 'removeModel'],
     ['clear()', 'void', 'clear'],
   ]],
@@ -725,12 +718,14 @@ const API_GROUPS = [
     ['getModels()', 'Promise<ModelSummary[]>', 'getModels'],
     ['findElements({ ifcClass?, globalId?, name?, modelId?, limit? })', 'Promise<ElementSummary[]>', 'findEl'],
     ['getElement(expressId | globalId, modelId?)', 'Promise<IfcElementData | null>', 'getElement'],
+    ['getProductData(query?)', 'Promise<ProductData>', 'dProduct'],
     ['validate(modelId?, { force? })', 'Promise<ValidationRunResult>', 'valRun'],
     ['getValidation()', 'Promise<ValidationSummary | null>', 'getValidation'],
     ['getValidationStatus()', 'Promise<ValidationStatus>', 'valStatus'],
     ['getStats()', 'Promise<StatsResult>', 'getStats'],
     ['getIssues({ severity?, limit?, modelId? })', 'Promise<IssuesResult>', 'getIssues'],
     ['screenshot()', 'Promise<string>', 'screenshot'],
+    ['exportModel(options?)', 'Promise<ModelFile>', 'dExport'],
     ['compare({ base, head, baseLabel?, headLabel? })', 'Promise<{ changes }>', 'cmpRun'],
   ]],
   ['panels', 'grpPanels', [
@@ -811,6 +806,7 @@ const OPTIONS = [
   ['pauseOffscreen', 'boolean', "ui === 'article'", 'optPause'],
   ['fullscreenButton', 'boolean', 'false', 'optFullscreen'],
   ['height · width', 'number | string', "'100%'", 'optSize'],
+  ['analytics', 'boolean', 'auto', 'optAnalytics'],
   ['baseUrl', 'string', 'auto', 'optBaseUrl'],
   ['loadTimeout', 'number', '120000', 'optTimeout'],
   ['className · title', 'string', '—', 'optMisc'],
@@ -837,26 +833,7 @@ const EVENTS = [
   ['alert', '{ kind, from, id, name, rule, count, sample }', 'evAlert'],
 ]
 
-// Section nav model (id, translation key); reuses existing localized keys.
-const NAV = [
-  ['quickstart', 'quickStart'],
-  ['demo', 'demo'],
-  ['how', 'howTitle'],
-  ['concepts', 'conTitle'],
-  ['api', 'apiTitle'],
-  ['recipes', 'recTitle'],
-  ['validation', 'valTitle'],
-  ['versions', 'verTitle'],
-  ['faq', 'faqTitle'],
-]
-
 // ── Code samples ──────────────────────────────────────────────────────────────
-const HERO_SNIPPET =
-`const viewer = new IfcViewer("#viewer");
-
-await viewer.add("project.ifc", ifcBytes);
-// → rendered, validated, all on the client`
-
 const QS_JS =
 `<div id="viewer" style="height:520px"></div>
 <script type="module">
@@ -1110,606 +1087,10 @@ el.addEventListener("ifcviewer:validation-completed", (e) => {
 });
 const stats = await el.getStats();`
 
-// ── architecture diagram (themed via CSS classes) ─────────────────────────────
-function diagram(tr) {
-  const box = (x, w, title, sub) =>
-    '<rect class="dg-box" x="' + x + '" y="46" width="' + w + '" height="78" rx="12"/>' +
-    '<text class="dg-t" x="' + (x + w / 2) + '" y="80">' + esc(title) + '</text>' +
-    (sub ? '<text class="dg-s" x="' + (x + w / 2) + '" y="100">' + esc(sub) + '</text>' : '')
-  return (
-    '<svg class="diagram" viewBox="0 0 720 180" role="img" aria-label="' + esc(tr('howDiagAlt')) + '" xmlns="http://www.w3.org/2000/svg">' +
-    '<rect class="dg-frame" x="300" y="28" width="408" height="124" rx="16"/>' +
-    '<text class="dg-frame-l" x="504" y="146">' + esc(tr('dgBrowser')) + '</text>' +
-    box(12, 150, tr('dgApp'), '') +
-    box(318, 150, tr('dgSdk'), '') +
-    box(540, 156, tr('dgIframe'), tr('dgEngine')) +
-    '<g class="dg-arrow"><line x1="164" y1="85" x2="316" y2="85"/><polygon points="316,85 306,80 306,90"/>' +
-    '<text class="dg-l" x="240" y="76">' + esc(tr('dgBytes')) + '</text></g>' +
-    '<g class="dg-arrow"><line x1="470" y1="85" x2="538" y2="85"/><polygon points="538,85 528,80 528,90"/>' +
-    '<text class="dg-l" x="504" y="76">' + esc(tr('dgPost')) + '</text></g>' +
-    '</svg>'
-  )
-}
-
-// ── render ────────────────────────────────────────────────────────────────────
-// Canonical + reciprocal hreflang: every localized /sdk/ page names itself and
-// all its siblings, with English as x-default.
-const SITE_URL = 'https://www.ifcvieweronline.eu'
-const pageUrl = (l) => `${SITE_URL}/sdk/${l === 'en' ? '' : l + '/'}`
-function headLinks(lang) {
-  return [`<link rel="canonical" href="${pageUrl(lang)}" />`,
-    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${pageUrl(l)}" />`),
-    `<link rel="alternate" hreflang="x-default" href="${pageUrl('en')}" />`].join('\n  ')
-}
-
-function page(lang) {
-  const t = T[lang]
-  const tr = (k) => (t[k] != null ? t[k] : (T.en[k] != null ? T.en[k] : ''))
-  const sdkPath = lang === 'en' ? './ifc-viewer.es.js' : '../ifc-viewer.es.js'
-  const appUrl = lang === 'en' ? '../' : '../../'
-
-  const eyebrow = (s) => '<p class="eyebrow">' + esc(s) + '</p>'
-  // The <section> owns the id; the heading just links to it (no duplicate id).
-  const h2 = (id, s) => '<h2><a class="anchor" href="#' + id + '" tabindex="-1" aria-hidden="true">#</a>' + esc(s) + '</h2>'
-
-  // hero + trust
-  const trust = [
-    ['trustClient', '◆'], ['trustNoBackend', '↑'], ['trustDeps', '∅'], ['trustSize', '⌀'],
-    ['trustTs', 'TS'], ['trustLangs', '文'], ['trustIds', '✓'],
-  ].map(([k, ic]) => '<li><span class="t-ic" aria-hidden="true">' + ic + '</span>' + esc(tr(k)) + '</li>').join('')
-
-  const hero =
-    '<section class="hero">' +
-    '<div class="hero-main">' +
-    eyebrow(tr('heroEyebrow') + ' · v' + VERSION) +
-    '<h1>' + esc(tr('h1')) + '</h1>' +
-    '<p class="lede">' + esc(tr('lede')) + '</p>' +
-    '<div class="cta"><a class="btn primary" href="#quickstart">' + esc(tr('ctaStart')) + '</a>' +
-    '<a class="btn" href="#demo">' + esc(tr('ctaDemoBtn')) + '</a></div>' +
-    '</div>' +
-    '<div class="hero-peek"><p class="peek-l">' + esc(tr('heroPeek')) + '</p>' + code(HERO_SNIPPET, 'js', 'JavaScript') + '</div>' +
-    '</section>' +
-    '<ul class="trust" aria-label="' + esc(tr('heroEyebrow')) + '">' + trust + '</ul>'
-
-  // quick start
-  const tabs = (id, items, persist) => {
-    const btns = items.map((it, i) =>
-      '<button class="tab" role="tab" id="' + id + '-t' + i + '" aria-controls="' + id + '-p' + i + '" aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '">' + esc(it[0]) + '</button>'
-    ).join('')
-    const panels = items.map((it, i) =>
-      '<div class="tabpanel" role="tabpanel" id="' + id + '-p' + i + '" aria-labelledby="' + id + '-t' + i + '"' + (i === 0 ? '' : ' hidden') + '>' + it[1] + '</div>'
-    ).join('')
-    return '<div class="tabs"' + (persist ? ' data-persist="' + persist + '"' : '') + '><div class="tablist" role="tablist" aria-label="' + esc(tr('quickStart')) + '">' + btns + '</div>' + panels + '</div>'
-  }
-  const callout = (title, body) => '<div class="callout" role="note"><p class="callout-t">' + esc(title) + '</p><p>' + esc(body) + '</p></div>'
-
-  const quickstart =
-    '<section id="quickstart" class="sec">' + eyebrow(tr('qsKicker')) + h2('quickstart', tr('quickStart')) +
-    '<p class="lede">' + esc(tr('qsLede')) + '</p>' +
-    tabs('qs', [
-      [tr('tabJs'), code(QS_JS, 'html', 'HTML')],
-      [tr('tabWc'), '<p class="muted">' + esc(tr('qsWcNote')) + '</p>' + code(QS_WC, 'html', 'HTML')],
-      [tr('tabReact'), '<p class="muted">' + esc(tr('qsReactNote')) + '</p>' + code(QS_REACT, 'js', 'React')],
-      [tr('tabVue'), '<p class="muted">' + esc(tr('qsVueNote')) + '</p>' + code(QS_VUE, 'html', 'Vue')],
-    ], 'fw') +
-    callout(tr('qsSelfHostT'), tr('qsSelfHost')) +
-    '<p class="muted small">' + esc(tr('qsNpmNote')) + '</p>' +
-    '</section>'
-
-  // demo
-  const demoBtn = (id, label, primary) => '<button class="demo' + (primary ? ' primary' : '') + '" id="' + id + '"' + (primary ? '' : ' disabled') + '>' + esc(label) + '</button>'
-  const demo =
-    '<section id="demo" class="sec">' + eyebrow(tr('demoKicker')) + h2('demo', tr('demo')) +
-    '<p class="lede">' + esc(tr('demoNote')) + '</p>' +
-    '<div class="demo-wrap">' +
-    '<div class="row">' +
-    demoBtn('load', tr('btnLoad'), true) +
-    demoBtn('isolate', tr('btnIsolate')) +
-    demoBtn('top', tr('btnTop')) +
-    demoBtn('fit', tr('btnFit')) +
-    demoBtn('reset', tr('btnReset')) +
-    '<button class="demo" id="shot" aria-label="Screenshot" disabled>📷</button>' +
-    demoBtn('clear', tr('btnClear')) +
-    '<span class="status" id="status" role="status" aria-live="polite">' + esc(tr('stIdle')) + '</span>' +
-    '</div>' +
-    '<div class="demo-meta"><span class="demo-call-l">' + esc(tr('demoCall')) + '</span> <code class="demo-call" id="democall">—</code></div>' +
-    '<div class="bar-track"><div id="bar" class="bar-fill"></div></div>' +
-    '<div class="viewer-shell"><div id="viewer" style="height:100%"></div></div>' +
-    '<p class="demo-hint" id="demohint" role="alert" hidden>⚠ ' + esc(tr('demoErr')) + '</p>' +
-    '</div></section>'
-
-  // how it works
-  const howCard = (tk, bk) => '<div class="card"><p class="card-t">' + esc(tr(tk)) + '</p><p>' + esc(tr(bk)) + '</p></div>'
-  const how =
-    '<section id="how" class="sec">' + eyebrow(tr('howKicker')) + h2('how', tr('howTitle')) +
-    '<p class="lede">' + esc(tr('howLede')) + '</p>' +
-    '<div class="diagram-wrap">' + diagram(tr) + '</div>' +
-    '<div class="cards-3">' + howCard('how1T', 'how1B') + howCard('how2T', 'how2B') + howCard('how3T', 'how3B') + '</div>' +
-    '<div class="cards-2">' + howCard('howWhyPrivT', 'howWhyPrivB') + howCard('howWhyScaleT', 'howWhyScaleB') + '</div>' +
-    '</section>'
-
-  // concepts
-  const conRow = (tk, bk, snippet, mode, label) =>
-    '<div class="concept"><div class="concept-txt"><p class="card-t">' + esc(tr(tk)) + '</p><p>' + esc(tr(bk)) + '</p></div>' +
-    '<div class="concept-code">' + code(snippet, mode, label) + '</div></div>'
-  const concepts =
-    '<section id="concepts" class="sec">' + eyebrow(tr('conKicker')) + h2('concepts', tr('conTitle')) +
-    '<p class="lede">' + esc(tr('conLede')) + '</p>' +
-    conRow('con1T', 'con1B', CON_READY, 'js', 'JavaScript') +
-    conRow('con2T', 'con2B', CON_BYTES, 'js', 'JavaScript') +
-    conRow('con3T', 'con3B', CON_EVENTS, 'js', 'JavaScript') +
-    conRow('con4T', 'con4B', CON_QUERIES, 'js', 'JavaScript') +
-    '</section>'
-
-  // api reference — an overload (frame(options) / frame(elementId)) gets its
-  // own anchor: m-frame, m-frame-2
-  const anchorUses = new Map()
-  const methodAnchor = (sig) => {
-    const base = 'm-' + slug(sig.split(/[ (·]/)[0])
-    const n = (anchorUses.get(base) ?? 0) + 1
-    anchorUses.set(base, n)
-    return n === 1 ? base : base + '-' + n
-  }
-  const apiRow = (sig, ret, key) =>
-    '<div class="api-m" id="' + methodAnchor(sig) + '">' +
-    '<div class="api-head"><code class="api-sig">' + esc(sig) + '</code><span class="api-ret">' + esc(ret) + '</span></div>' +
-    '<p class="api-desc">' + esc(tr(key)) + '</p></div>'
-  const apiGroups = API_GROUPS.map(([gid, gk, methods]) =>
-    '<div class="api-group" id="grp-' + gid + '"><h3>' + esc(tr(gk)) + '</h3>' + methods.map((m) => apiRow(m[0], m[1], m[2])).join('') + '</div>'
-  ).join('')
-  const optRows = OPTIONS.map(([name, type, def, key]) =>
-    '<tr><td><code>' + esc(name) + '</code></td><td><code class="muted-code">' + esc(type) + '</code></td><td><code class="muted-code">' + esc(def) + '</code></td><td>' + esc(tr(key)) + '</td></tr>'
-  ).join('')
-  const evRows = EVENTS.map(([name, payload, key]) =>
-    '<tr><td><code>' + esc(name) + '</code></td><td><code class="muted-code">' + esc(payload) + '</code></td><td>' + esc(tr(key)) + '</td></tr>'
-  ).join('')
-  const wcChips = ['model', 'ui', 'lang', 'accent', 'validate', 'panel', 'base-url', 'toolbar', 'tools', 'auto-frame'].map((a) => '<code class="chip">' + a + '</code>').join('')
-  const api =
-    '<section id="api" class="sec">' + eyebrow(tr('apiKicker')) + h2('api', tr('apiTitle')) +
-    '<p class="lede">' + esc(tr('apiLede')) + '</p>' +
-    '<div class="api-groups">' + apiGroups + '</div>' +
-    '<p class="muted small">' + esc(tr('serializedNote')) + '</p>' +
-    '<h3 id="grp-options">' + esc(tr('grpOptions')) + '</h3>' +
-    '<div class="table-wrap"><table class="dt"><thead><tr><th>' + esc(tr('colOption')) + '</th><th>' + esc(tr('colType')) + '</th><th>' + esc(tr('colDefault')) + '</th><th>' + esc(tr('colDesc')) + '</th></tr></thead><tbody>' + optRows + '</tbody></table></div>' +
-    '<h3 id="grp-events">' + esc(tr('events')) + '</h3>' +
-    '<div class="table-wrap"><table class="dt"><thead><tr><th>' + esc(tr('colEvent')) + '</th><th>' + esc(tr('colPayload')) + '</th><th>' + esc(tr('colDesc')) + '</th></tr></thead><tbody>' + evRows + '</tbody></table></div>' +
-    callout(tr('staticsT'), tr('staticsB')) +
-    '<h3 id="grp-wc">' + esc(tr('grpWc')) + '</h3>' +
-    '<p>' + esc(tr('qsWcNote')) + '</p>' +
-    '<p class="muted small"><b>' + esc(tr('wcAttrsT')) + ':</b> ' + wcChips + '</p>' +
-    '<p>' + esc(tr('wcEventsB')) + '</p>' +
-    code(WC_EXAMPLE, 'js', 'JavaScript') +
-    '</section>'
-
-  // recipes
-  const recipe = (tk, bk, snippet) =>
-    '<div class="recipe"><p class="card-t">' + esc(tr(tk)) + '</p><p class="muted">' + esc(tr(bk)) + '</p>' + code(snippet, 'js', 'JavaScript') + '</div>'
-  const recipes =
-    '<section id="recipes" class="sec">' + eyebrow(tr('recKicker')) + h2('recipes', tr('recTitle')) +
-    '<p class="lede">' + esc(tr('recLede')) + '</p>' +
-    recipe('rec1T', 'rec1B', REC_INSPECTOR) +
-    recipe('rec2T', 'rec2B', REC_HEALTH) +
-    recipe('rec3T', 'rec3B', REC_IDS) +
-    recipe('rec6T', 'rec6B', REC_EIR) +
-    recipe('rec7T', 'rec7B', REC_BLOG) +
-    recipe('rec8T', 'rec8B', REC_PLAN) +
-    recipe('rec9T', 'rec9B', REC_TOUR) +
-    recipe('rec10T', 'rec10B', REC_VIDEO) +
-    recipe('rec11T', 'rec11B', REC_COVER) +
-    recipe('rec12T', 'rec12B', REC_ARTICLE) +
-    recipe('rec13T', 'rec13B', REC_STORY) +
-    recipe('rec14T', 'rec14B', REC_CITY) +
-    recipe('rec15T', 'rec15B', REC_PRODUCT) +
-    recipe('rec4T', 'rec4B', REC_THEME) +
-    recipe('rec5T', 'rec5B', REC_LANG) +
-    '</section>'
-
-  // validation lifecycle (v1.18)
-  const valRows = [
-    ['valBefore', 'valBeforeR'], ['valFirst', 'valFirstR'], ['valAfter', 'valAfterR'],
-    ['valRerun', 'valRerunR'], ['valFailed', 'valFailedR'],
-  ].map(([w, r]) => '<tr><td>' + esc(tr(w)) + '</td><td>' + esc(tr(r)) + '</td></tr>').join('')
-  const validation =
-    '<section id="validation" class="sec">' + eyebrow(tr('valKicker')) + h2('validation', tr('valTitle')) +
-    '<p class="lede">' + esc(tr('valLede')) + '</p>' +
-    '<div class="table-wrap"><table class="dt"><thead><tr><th>' + esc(tr('valColWhen')) + '</th><th>' + esc(tr('valColReturns')) + '</th></tr></thead><tbody>' + valRows + '</tbody></table></div>' +
-    '</section>'
-
-  // versions: pin, caching, compatibility, changelog (v1.18)
-  const verRows = [
-    ['/sdk/ifc-viewer.es.js', 'verMovingCache', 'verMovingUse'],
-    ['/sdk/' + VERSION + '/ifc-viewer.es.js', 'verPinnedCache', 'verPinnedUse'],
-  ].map(([path, c, u]) => '<tr><td><code>' + esc(path) + '</code></td><td>' + esc(tr(c)) + '</td><td>' + esc(tr(u)) + '</td></tr>').join('')
-  const sriSnippet = PINNED_SRI
-    ? '<script type="module" src="' + HOSTED_PINNED + '"\n        integrity="' + PINNED_SRI + '" crossorigin="anonymous"></' + 'script>'
-    : null
-  const versions =
-    '<section id="versions" class="sec">' + eyebrow(tr('verKicker')) + h2('versions', tr('verTitle')) +
-    '<p class="lede">' + esc(tr('verLede')) + '</p>' +
-    code(VER_PIN, 'html', 'HTML') +
-    '<div class="table-wrap"><table class="dt"><thead><tr><th>' + esc(tr('verColPath')) + '</th><th>' + esc(tr('verColCache')) + '</th><th>' + esc(tr('verColUse')) + '</th></tr></thead><tbody>' + verRows + '</tbody></table></div>' +
-    callout(tr('verCompatT'), tr('verCompatB')) +
-    (sriSnippet ? '<p class="card-t">' + esc(tr('verSriT')) + '</p><p class="muted">' + esc(tr('verSriB')) + '</p>' + code(sriSnippet, 'html', 'HTML') : '') +
-    '<h3 id="changelog">' + esc(tr('chgTitle')) + '</h3>' +
-    '<p>' + esc(tr('chg120')) + '</p>' +
-    '<p>' + esc(tr('chg119')) + '</p>' +
-    '<p>' + esc(tr('chg118') + ' ' + tr('chgEn14351')) + '</p>' +
-    '</section>'
-
-  // troubleshooting
-  const faqItem = (qk, ak) => '<details class="faq"><summary>' + esc(tr(qk)) + '</summary><div class="faq-body"><p>' + esc(tr(ak)) + '</p></div></details>'
-  const faq =
-    '<section id="faq" class="sec">' + eyebrow(tr('faqKicker')) + h2('faq', tr('faqTitle')) +
-    '<p class="lede">' + esc(tr('faqLede')) + '</p>' +
-    faqItem('faqNothingQ', 'faqNothingA') +
-    faqItem('faqCorsQ', 'faqCorsA') +
-    faqItem('faqFrameQ', 'faqFrameA') +
-    faqItem('faqDetachQ', 'faqDetachA') +
-    faqItem('faqTimeoutQ', 'faqTimeoutA') +
-    faqItem('faqBrowserQ', 'faqBrowserA') +
-    faqItem('faqDevQ', 'faqDevA') +
-    '</section>'
-
-  // rail
-  const chrome = siteHeader(lang, { path: lang === 'en' ? '/sdk/' : '/sdk/' + lang + '/' })
-  const railItems = NAV.map(([id, k]) => '<li><a href="#' + id + '" data-spy="' + id + '">' + esc(tr(k)) + '</a></li>').join('')
-  const rail = '<aside class="rail"><p class="rail-v">IFC Viewer SDK<span>v' + VERSION + '</span></p><nav aria-label="' + esc(tr('onThisPage')) + '"><p class="rail-h">' + esc(tr('onThisPage')) + '</p><ul>' + railItems + '</ul></nav></aside>'
-
-  const footer =
-    '<footer class="footer"><div class="shell footer-in">' +
-    '<p class="foot-tag">' + esc(tr('footTagline')) + '</p>' +
-    '<p class="muted small">' + esc(tr('privacy')) + '</p>' +
-    '<p class="foot-links"><a href="' + appUrl + '">' + esc(tr('openApp')) + '</a><span>·</span>' +
-    '<a href="mailto:joelbenitezdonari@gmail.com">' + esc(tr('footContact')) + '</a><span>·</span>' +
-    '<span class="muted">' + esc(tr('footStable')) + ' · v' + VERSION + '</span></p>' +
-    '</div></footer>'
-
-  const demoI18n = JSON.stringify({ ready: t.stReady, fetching: t.stFetching, handing: t.stHanding, cleared: t.stCleared })
-
-  return `<!doctype html>
-<html lang="${lang}">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="index,follow" />
-  ${headLinks(lang)}
-  <meta name="color-scheme" content="dark light" />
-  <title>${esc(t.title)}</title>
-  <meta name="description" content="${esc(t.desc)}" />
-  <script>try{var th=localStorage.getItem('lp-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',th);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
-  <link rel="stylesheet" href="/fonts.css" />
-  <style>${CSS}</style>
-  <style>${chrome.css}</style>
-</head>
-<body>
-  <a class="skip" href="#main">${esc(tr('skip'))}</a>
-  ${chrome.header}
-
-  <div class="shell layout">
-    ${rail}
-    <main id="main" tabindex="-1">
-      ${hero}
-      ${quickstart}
-      ${demo}
-      ${how}
-      ${concepts}
-      ${api}
-      ${recipes}
-      ${validation}
-      ${versions}
-      ${faq}
-    </main>
-  </div>
-  ${footer}
-
-  ${chrome.script}
-  <script>${UI_JS}</script>
-  <script type="module">
-    import { IfcViewer } from "${sdkPath}";
-    const SAMPLE = "https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc";
-    const I18N = ${demoI18n};
-    const $ = function (id) { return document.getElementById(id); };
-    const statusEl = $("status"), barEl = $("bar"), callEl = $("democall");
-    const setStatus = function (s) { statusEl.textContent = s; };
-    const setBar = function (p) { barEl.style.width = (p || 0) + "%"; };
-    const setCall = function (c) { if (callEl) callEl.textContent = c; };
-    const hint = function (on) { var h = $("demohint"); if (h) h.hidden = !on; };
-    const controls = ["isolate", "top", "fit", "reset", "shot", "clear"];
-    const setEnabled = function (on) { controls.forEach(function (id) { var b = $(id); if (b) b.disabled = !on; }); };
-
-    const viewer = new IfcViewer("#viewer", { ui: "minimal" });
-    viewer.on("ready", function () { setStatus(I18N.ready); $("load").disabled = false; });
-    viewer.on("model-progress", function (p) { setBar(p.percent); setStatus(p.phase + "… " + Math.round(p.percent) + "%"); });
-    viewer.on("model-loaded", function (m) { setBar(100); setEnabled(true); setStatus("✓ " + m.fileName + " · " + m.elementCount); });
-    viewer.on("validation-completed", function (v) { if (v.qualityScore != null) setStatus("Health Score: " + v.qualityScore + " / 100"); });
-    viewer.on("model-error", function (e) { setStatus("⚠ " + e.message); hint(true); });
-    viewer.on("element-selected", function (e) { setStatus(e.ifcType + " #" + e.expressId); });
-
-    $("load").addEventListener("click", async function () {
-      setStatus(I18N.fetching); setBar(0); hint(false); setCall('await viewer.add("Ifc4_SampleHouse.ifc", bytes)');
-      try {
-        const bytes = await fetch(SAMPLE).then(function (r) { return r.arrayBuffer(); });
-        setStatus(I18N.handing);
-        await viewer.add("Ifc4_SampleHouse.ifc", bytes);
-      } catch (err) { setStatus("⚠ " + (err && err.message || err)); hint(true); }
-    });
-    $("isolate").addEventListener("click", function () { setCall('viewer.isolate("IfcWall")'); viewer.isolate("IfcWall"); });
-    $("top").addEventListener("click", function () { setCall('viewer.setView("top")'); viewer.setView("top"); });
-    $("fit").addEventListener("click", function () { setCall('viewer.fit()'); viewer.fit(); });
-    $("reset").addEventListener("click", function () { setCall('viewer.reset()'); viewer.reset(); });
-    $("clear").addEventListener("click", function () { setCall('viewer.clear()'); viewer.clear(); setBar(0); setEnabled(false); setStatus(I18N.cleared); });
-    $("shot").addEventListener("click", async function () { setCall('await viewer.screenshot()'); try { const url = await viewer.screenshot(); if (url) window.open(url, "_blank"); } catch (e) { setStatus("⚠ " + (e && e.message || e)); } });
-  </script>
-</body>
-</html>
-`
-}
-
-// ── stylesheet ────────────────────────────────────────────────────────────────
-const CSS = `
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-:root{
-  --maxw:1180px; --rail:212px; --bar-h:64px;
-  --bg:#100f0c; --bg2:#0e0e13; --surface:#15151b; --raised:#1b1b23;
-  --border:#262630; --border2:#33333f; --chip:#1a1a21;
-  --text:#ECECF1; --dim:#B7B7C4; --faint:#8E8E9E;
-  --accent:#55CAC3; --accent-strong:#55cac3; --accent-ink:#0b0b13;
-  --accent-tint:rgba(85,202,195,.14); --accent-line:rgba(85,202,195,.40);
-  --code-bg:#0a0a10; --code-bd:#1d1d27; --shadow:0 1px 0 rgba(255,255,255,.02);
-}
-:root[data-theme="light"]{
-  --bg:#f4f3f0; --bg2:#fff; --surface:#fff; --raised:#fff;
-  --border:#E7E7EE; --border2:#DADAE3; --chip:#F1F1F5;
-  --text:#16161D; --dim:#54545F; --faint:#74747F;
-  --accent:#00696A; --accent-strong:#00696A; --accent-ink:#fff;
-  --accent-tint:rgba(0,105,106,.08); --accent-line:rgba(0,105,106,.30);
-  --code-bg:#0d0d14; --code-bd:#21212c; --shadow:0 1px 2px rgba(20,20,40,.05);
-}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 'Geist',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.shell{max-width:var(--maxw);margin:0 auto;padding:0 24px}
-.grow{flex:1}
-.muted{color:var(--dim)}
-.small{font-size:13px}
-.skip{position:absolute;left:-9999px;top:0;z-index:100;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px}
-.skip:focus{left:14px;top:10px}
-.rail-v{margin:0 0 18px;color:var(--text);font-size:14px;font-weight:650;letter-spacing:-.01em}.rail-v span{margin-left:6px;color:var(--faint);font-weight:500}
-/* layout */
-.layout{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:48px;align-items:start;padding-top:8px}
-.rail{position:sticky;top:calc(var(--bar-h) + 18px);align-self:start;max-height:calc(100vh - var(--bar-h) - 36px);overflow:auto}
-.rail-h{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px}
-.rail ul{list-style:none;margin:0;padding:0;border-left:1px solid var(--border)}
-.rail a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--faint);font-size:13.5px}
-.rail a:hover{color:var(--dim);text-decoration:none}
-.rail a.on{color:var(--text);border-left-color:var(--accent);font-weight:550}
-main{min-width:0;padding-bottom:80px}
-main>section,.hero{scroll-margin-top:calc(var(--bar-h) + 20px)}
-/* typography */
-.eyebrow{font:650 12px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:0 0 12px}
-h1{font-size:clamp(30px,4.4vw,42px);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px;font-weight:700}
-h2{font-size:25px;letter-spacing:-.02em;margin:0 0 8px;font-weight:680;position:relative}
-h3{font-size:16px;letter-spacing:-.01em;margin:30px 0 12px;font-weight:650;color:var(--text)}
-.anchor{position:absolute;left:-20px;color:var(--faint);opacity:0;text-decoration:none;font-weight:400}
-h2:hover .anchor{opacity:1}
-.lede{color:var(--dim);font-size:16.5px;line-height:1.6;max-width:66ch;margin:0 0 4px}
-.sec{padding:44px 0;border-top:1px solid var(--border)}
-.sec p{max-width:68ch}
-/* hero */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:40px 0 30px}
-.hero .lede{margin-bottom:22px}
-.cta{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border2);color:var(--text);background:var(--surface)}
-.btn:hover{border-color:var(--accent);text-decoration:none}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
-.peek-l{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:0 0 10px}
-/* trust */
-.trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:18px 0;border-top:1px solid var(--border)}
-.trust li{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:7px 12px;font-size:13px;color:var(--dim);box-shadow:var(--shadow)}
-.t-ic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;background:var(--accent-tint);color:var(--accent-strong);font:600 10px/1 ui-monospace,monospace}
-/* code */
-.code{margin:16px 0;border:1px solid var(--code-bd);border-radius:12px;overflow:hidden;background:var(--code-bg)}
-.code-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--code-bd);background:rgba(255,255,255,.02)}
-.code-lang{font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em;color:#8b8ba0}
-.copy{cursor:pointer;font:600 11.5px/1 ui-monospace,monospace;color:#a9b0d6;background:transparent;border:1px solid var(--code-bd);border-radius:7px;padding:5px 9px}
-.copy:hover{color:#fff;border-color:#3a3a4a}
-.copy.ok{color:#9ece6a;border-color:#3a4a32}
-.code pre{margin:0;padding:15px 16px;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#cdd2e6}
-.code code{font:inherit}
-.t-com{color:#6b7394;font-style:italic}
-.t-str{color:#9ece6a}
-.t-kw{color:#bb9af7}
-.t-const{color:#ff9e64}
-.t-num{color:#ff9e64}
-.t-tag{color:#7aa2f7}
-.t-attr{color:#7dcfff}
-:where(p,li,.lede,td,summary,.api-desc) code{font:12.5px/1 ui-monospace,monospace;background:var(--chip);border:1px solid var(--border);border-radius:5px;padding:2px 5px;color:var(--text)}
-.muted-code{color:var(--dim)!important;background:transparent!important;border:0!important;padding:0!important}
-/* tabs */
-.tabs{margin:18px 0}
-.tablist{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:2px}
-.tab{cursor:pointer;font:600 13px/1 inherit;color:var(--faint);background:transparent;border:0;border-bottom:2px solid transparent;padding:10px 13px;margin-bottom:-1px;border-radius:7px 7px 0 0}
-.tab:hover{color:var(--dim)}
-.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
-.callout{display:flex;flex-direction:column;gap:3px;border:1px solid var(--border);border-left:3px solid var(--accent);background:var(--surface);border-radius:10px;padding:13px 16px;margin:18px 0}
-.callout-t{font-weight:650;margin:0;font-size:14px}
-.callout p{margin:0;color:var(--dim);font-size:14px;max-width:none}
-/* demo */
-.demo-wrap{margin-top:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
-button.demo{cursor:pointer;font:600 13px/1 inherit;color:var(--text);background:var(--surface);border:1px solid var(--border2);padding:10px 13px;border-radius:9px;min-height:38px}
-button.demo:hover:not(:disabled){border-color:var(--accent)}
-button.demo:disabled{opacity:.45;cursor:not-allowed}
-button.demo.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.status{font:12px/1 ui-monospace,monospace;color:var(--faint);align-self:center;margin-left:auto}
-.demo-meta{display:flex;align-items:center;gap:8px;font-size:12px;margin:0 0 8px;color:var(--faint)}
-.demo-call-l{font:600 10px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
-.demo-call{font:12.5px/1 ui-monospace,monospace;color:var(--accent-strong)}
-.bar-track{height:3px;border-radius:999px;background:var(--border);overflow:hidden;margin:0 0 10px}
-.bar-fill{height:100%;width:0;background:var(--accent);transition:width .2s ease}
-.viewer-shell{position:relative;height:520px;border-radius:14px;overflow:hidden;border:1px solid var(--accent-line);background:var(--bg2)}
-.demo-hint{margin:10px 0 0;font-size:13px;color:#e0a85a}
-/* cards / how */
-.diagram-wrap{margin:18px 0 24px;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:18px}
-.diagram{width:100%;height:auto}
-.dg-box{fill:var(--raised);stroke:var(--border2)}
-.dg-frame{fill:var(--accent-tint);stroke:var(--accent-line);stroke-dasharray:4 4}
-.dg-t{fill:var(--text);font:600 13px ui-monospace,monospace;text-anchor:middle}
-.dg-s{fill:var(--faint);font:10px ui-monospace,monospace;text-anchor:middle}
-.dg-l{fill:var(--dim);font:600 10px ui-monospace,monospace;text-anchor:middle}
-.dg-frame-l{fill:var(--accent-strong);font:600 10px ui-monospace,monospace;text-anchor:middle}
-.dg-arrow line{stroke:var(--accent);stroke-width:1.5}
-.dg-arrow polygon{fill:var(--accent)}
-.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
-.cards-2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0 0}
-.card{border:1px solid var(--border);background:var(--surface);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow)}
-.card-t{font-weight:650;margin:0 0 6px;font-size:14.5px}
-.card p{margin:0;color:var(--dim);font-size:13.5px;max-width:none}
-/* concepts */
-.concept{display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;align-items:center;padding:22px 0;border-top:1px solid var(--border)}
-.concept:first-of-type{border-top:0}
-.concept-txt .card-t{font-size:16px}
-.concept-txt p{color:var(--dim);margin:0;max-width:46ch}
-.concept-code{min-width:0}
-.concept-code .code{margin:0}
-/* api */
-.api-groups{margin-top:12px}
-.api-group{margin:0 0 8px;padding:18px 0 6px;border-top:1px solid var(--border)}
-.api-group:first-child{border-top:0;padding-top:6px}
-.api-group h3{margin:0 0 10px}
-.api-m{padding:11px 0;border-bottom:1px solid var(--border)}
-.api-m:last-child{border-bottom:0}
-.api-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.api-sig{font:13px/1.5 ui-monospace,monospace;color:var(--text);background:transparent;border:0;padding:0}
-.api-ret{font:12px/1.5 ui-monospace,monospace;color:var(--accent-strong)}
-.api-desc{overflow-wrap:anywhere;margin:5px 0 0;color:var(--dim);font-size:14px}
-.table-wrap{overflow-x:auto;margin:10px 0 6px;border:1px solid var(--border);border-radius:12px}
-table.dt{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
-table.dt th{text-align:left;padding:10px 14px;color:var(--faint);font:600 11px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);background:var(--surface)}
-table.dt td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top;color:var(--dim)}
-table.dt tr:last-child td{border-bottom:0}
-table.dt td code{white-space:nowrap}
-.chip{display:inline-block;font:12px/1 ui-monospace,monospace;background:var(--chip);border:1px solid var(--border);border-radius:6px;padding:3px 7px;margin:0 4px 4px 0;color:var(--text)}
-/* recipes */
-.recipe{padding:20px 0;border-top:1px solid var(--border)}
-.recipe:first-of-type{border-top:0}
-.recipe .card-t{font-size:15.5px;margin-bottom:3px}
-.recipe>p.muted{margin:0;max-width:60ch}
-/* faq */
-.faq{border:1px solid var(--border);border-radius:11px;margin:8px 0;background:var(--surface);overflow:hidden}
-.faq>summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:10px}
-.faq>summary::-webkit-details-marker{display:none}
-.faq>summary::before{content:"+";color:var(--accent);font:700 16px/1 ui-monospace,monospace;width:14px}
-.faq[open]>summary::before{content:"–"}
-.faq-body{padding:0 16px 15px 40px}
-.faq-body p{margin:0;color:var(--dim);font-size:14px}
-/* footer */
-.footer{border-top:1px solid var(--border);background:var(--bg2);margin-top:20px}
-.footer-in{padding:30px 24px 44px}
-.foot-tag{font-weight:600;margin:0 0 6px}
-.foot-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 0;font-size:13.5px}
-.foot-links span{color:var(--faint)}
-/* responsive */
-@media (max-width:1119px){:root{--bar-h:56px}}
-@media (max-width:1024px){
-  .layout{grid-template-columns:minmax(0,1fr);gap:0}
-  .rail{display:none}
-  .hero{grid-template-columns:minmax(0,1fr);gap:24px}
-  .cards-3{grid-template-columns:minmax(0,1fr)}
-  .cards-2{grid-template-columns:minmax(0,1fr)}
-  .concept{grid-template-columns:minmax(0,1fr);gap:14px}
-}
-@media (max-width:560px){
-  .shell{padding:0 16px}
-  .viewer-shell{height:62vh;min-height:360px}
-  .status{margin-left:0;width:100%}
-  h2{font-size:22px}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none!important;animation:none!important}
-}
-`
-
-// ── runtime UI (theme, tabs, copy, scroll-spy) ────────────────────────────────
-const UI_JS = `
-(function () {
-  var d = document, root = d.documentElement;
-  d.addEventListener('click', function (ev) {
-    var b = ev.target.closest ? ev.target.closest('[data-copy]') : null;
-    if (!b) return;
-    var fig = b.closest('.code'); if (!fig) return;
-    var c = fig.querySelector('code'); if (!c) return;
-    var txt = c.textContent, orig = b.textContent;
-    var done = function () {
-      b.textContent = b.getAttribute('data-copied') || 'Copied';
-      b.classList.add('ok');
-      setTimeout(function () { b.textContent = orig; b.classList.remove('ok'); }, 1500);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
-    else { try { var ta = d.createElement('textarea'); ta.value = txt; d.body.appendChild(ta); ta.select(); d.execCommand('copy'); d.body.removeChild(ta); done(); } catch (e) {} }
-  });
-
-  // close the language menu on outside click
-  d.addEventListener('click', function (ev) {
-    d.querySelectorAll('details.lang[open]').forEach(function (el) {
-      if (!el.contains(ev.target)) el.removeAttribute('open');
-    });
-  });
-
-  Array.prototype.forEach.call(d.querySelectorAll('[role=tablist]'), function (tl) {
-    var tabs = Array.prototype.slice.call(tl.querySelectorAll('[role=tab]'));
-    var wrap = tl.closest('.tabs');
-    var persist = wrap ? wrap.getAttribute('data-persist') : null;
-    function activate(i, focus) {
-      tabs.forEach(function (t, j) {
-        var sel = j === i;
-        t.setAttribute('aria-selected', sel ? 'true' : 'false');
-        t.tabIndex = sel ? 0 : -1;
-        var p = d.getElementById(t.getAttribute('aria-controls'));
-        if (p) { if (sel) p.removeAttribute('hidden'); else p.setAttribute('hidden', ''); }
-        if (sel && focus) t.focus();
-      });
-      if (persist) { try { localStorage.setItem('ifcsdk-tab-' + persist, String(i)); } catch (e) {} }
-    }
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { activate(i); });
-      t.addEventListener('keydown', function (e) {
-        var n;
-        if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
-        else if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
-        else if (e.key === 'Home') n = 0;
-        else if (e.key === 'End') n = tabs.length - 1;
-        else return;
-        e.preventDefault(); activate(n, true);
-      });
-    });
-    if (persist) { try { var s = localStorage.getItem('ifcsdk-tab-' + persist); if (s != null) { var idx = parseInt(s, 10); if (idx >= 0 && idx < tabs.length) activate(idx); } } catch (e) {} }
-  });
-
-  var spies = d.querySelectorAll('[data-spy]');
-  if (spies.length && 'IntersectionObserver' in window) {
-    var map = {};
-    Array.prototype.forEach.call(spies, function (a) { map[a.getAttribute('data-spy')] = a; });
-    var obs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        Array.prototype.forEach.call(spies, function (a) { a.removeAttribute('aria-current'); a.classList.remove('on'); });
-        var a = map[en.target.id];
-        if (a) { a.setAttribute('aria-current', 'true'); a.classList.add('on'); }
-      });
-    }, { rootMargin: '-42% 0px -50% 0px' });
-    Array.prototype.forEach.call(d.querySelectorAll('main section[id]'), function (s) { obs.observe(s); });
-  }
-})();
-`
-
-for (const lang of LANGS) {
-  const dir = lang === 'en' ? OUT : resolve(OUT, lang)
-  mkdirSync(dir, { recursive: true })
-  writeFileSync(resolve(dir, 'index.html'), page(lang), 'utf8')
-}
-console.log(`  ✓ SDK docs: ${LANGS.length} localized pages → public/sdk/{,<lang>/}index.html (v${VERSION})`)
+renderDocs({
+  ROOT, OUT, LANGS, T, VERSION, PINNED_SRI, HOSTED, HOSTED_PINNED, API_GROUPS, OPTIONS, EVENTS, hlJs, hlMarkup,
+  QUICK: [['tabJs', '', QS_JS, 'html'], ['tabWc', 'qsWcNote', QS_WC, 'html'], ['tabReact', 'qsReactNote', QS_REACT, 'js'], ['tabVue', 'qsVueNote', QS_VUE, 'html']],
+  CONCEPTS: [['con1', CON_READY], ['con2', CON_BYTES], ['con3', CON_EVENTS], ['con4', CON_QUERIES]],
+  RECIPES: [['rec1', REC_INSPECTOR], ['rec2', REC_HEALTH], ['rec3', REC_IDS], ['rec6', REC_EIR], ['rec15', REC_PRODUCT], ['rec8', REC_PLAN], ['rec7', REC_BLOG], ['rec12', REC_ARTICLE], ['rec13', REC_STORY], ['rec9', REC_TOUR], ['rec10', REC_VIDEO], ['rec11', REC_COVER], ['rec14', REC_CITY], ['rec4', REC_THEME], ['rec5', REC_LANG]],
+  VER_PIN, WC_EXAMPLE,
+})

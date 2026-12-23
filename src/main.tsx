@@ -9,6 +9,7 @@ import { initAnalytics } from './lib/analytics'
 import { analyticsAllowed } from './stores/consentStore'
 import { captureAttribution, captureEntryReferrer } from './lib/attribution'
 import { parseAppUrlParams, parseInvitePath } from './lib/url-params'
+import { isAccountEnabled } from './stores/cloudAccountStore'
 import { useValidationStore } from './stores/validationStore'
 import './index.css'
 import { installKeyboardInset } from './lib/keyboard-inset'
@@ -72,7 +73,7 @@ const spaNavigate = (replace: boolean) => (to: string): void => {
   if (!samePage) window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
-const LazyClerkProvider = clerkPubKey
+const LazyClerkProvider = clerkPubKey && isAccountEnabled()
   ? React.lazy(async () => {
       // The bridge ships in the same lazy chunk: it mirrors the Clerk session
       // into cloudAccountStore so the rest of the app never imports @clerk/*.

@@ -873,6 +873,16 @@ export function consentFromEventPage(): boolean {
   }
 }
 
+/**
+ * True when this window is a viewer inside someone's page (the SDK, a plugin, an
+ * `embed=1` iframe). Such a viewer has no accounts: the login system would only
+ * cost its host's visitors requests, cookies and probes they never asked for.
+ */
+export function isViewerFrame(): boolean {
+  if (!isEmbedded()) return false
+  return isEmbeddedByOtherSite() || new URLSearchParams(window.location.search).has('embed')
+}
+
 /** True when the app is running inside an iframe. */
 export function isEmbedded(): boolean {
   if (typeof window === 'undefined') return false

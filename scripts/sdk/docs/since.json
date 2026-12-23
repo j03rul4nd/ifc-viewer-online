@@ -1,0 +1,23 @@
+{
+  "methods": {
+    "1.7": ["checkEir"],
+    "1.8": ["addPointCloud", "addPointCloudFromUrl", "listPointClouds", "removePointCloud", "clearPointClouds", "setPointCloudVisible", "fitPointCloud", "setPointCloudDisplay", "inspectPointCloud"],
+    "1.9": ["setPointCloudPlacement", "setPointCloudUpAxis"],
+    "1.10": ["addMesh", "addMeshFromUrl", "listMeshes", "removeMesh", "clearMeshes", "setMeshVisible", "fitMesh", "setMeshPlacement", "setMeshUpAxis", "setMeshUnit", "openPanel", "closePanel", "getPanels", "setPanels"],
+    "1.11": ["setBackground", "getBackground", "setAccent", "setClientMode", "setRenderQuality", "getCamera", "lookAt", "setWalkMode", "getWalkState", "setSolar", "getSolar", "setSiteContext", "getSiteContext", "addSection", "updateSection", "removeSection", "setSectionBox", "getSections", "setMeasureTool", "getMeasurements", "clearMeasurements", "setModelVisible", "setModelOpacity", "isolateModel"],
+    "1.12": ["startTour", "playTour", "goToTourStep", "nextTourStep", "prevTourStep", "setTourAutoplay", "stopTour", "getTour", "getPresentationRecipes", "createPresentation", "exportPresentation", "closePresentation"],
+    "1.13": ["getCoverOptions", "createCover", "getCover", "exportCover", "closeCover", "getGroups", "createGroup", "renameGroup", "deleteGroup", "assignToGroup", "setGroupVisible", "isolateGroup", "frameGroup", "compare"],
+    "1.14": ["frame"],
+    "1.15": ["activate", "toggleFullscreen", "setTurntable", "setPaused", "bindSteps"],
+    "1.17": ["openScene", "exportScene", "packScene", "getLayerPresets", "addLayer", "getLayers", "setLayerVisible", "frameLayer", "removeLayer", "getTwin"],
+    "1.18": ["validate", "getValidationStatus", "findElements"],
+    "1.19": ["exportModel", "getProductData"],
+    "1.22": ["addFiles"]
+  },
+  "options": {
+    "1.10": ["panels"], "1.11": ["background", "map", "solar · moon", "scans"], "1.14": ["view · fill", "wheel"],
+    "1.15": ["lazy", "poster · posterTitle · posterText · launchLabel", "aspectRatio", "turntable", "pauseOffscreen", "fullscreenButton"],
+    "1.16": ["layers"], "1.17": ["scene"], "1.18": ["toolbar", "tools", "autoFrame"], "1.19": ["rule", "flood", "analysis", "site", "explore", "drawings"],
+    "1.20": ["grid", "finish"], "1.22": ["analytics"]
+  }
+}
