@@ -12,7 +12,7 @@ import { build } from 'esbuild'
 import { COPY as A } from './track-copy.mjs'
 import { COPY as B } from './track-copy-2.mjs'
 import { EMAIL } from './track-copy-email.mjs'
-import { siteHeader } from '../site-header.mjs'
+import { siteFooter, siteHeader } from '../site-header.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -50,6 +50,7 @@ function page(l) {
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [app, faqLd] }).replace(/</g, '\\u003c')
   const blog = `${l === 'en' ? '' : `/${l}`}/blog/${BLOG}/`
   const chrome = siteHeader(l, { path: new URL(urlFor(l)).pathname, theme: false })
+  const foot = siteFooter(l, { langs: LANGS.map((x) => ({ code: x, href: new URL(urlFor(x)).pathname })) })
   return `<!doctype html>
 <html lang="${l}" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(c.title)}</title><meta name="description" content="${esc(c.desc)}">
@@ -79,8 +80,7 @@ ol{margin:0 0 10px;padding-inline-start:20px;font-size:13px}li{margin-bottom:5px
 button.cp,.btn{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-radius:6px;background:var(--l);color:var(--t)}button.cp{position:absolute;right:6px;bottom:6px}.btn{display:inline-block;margin-top:4px;padding:7px 12px}.cp:hover,.btn:hover{background:#45433d}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--l);vertical-align:top}th{color:var(--m);font-weight:500;font-size:12px}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.why p,details p{color:var(--m);margin:0;font-size:14px}.why h3{font-size:15px}details{border-bottom:1px solid var(--l);padding:10px 0}summary{cursor:pointer;font-weight:500}details p{margin-top:6px}
-footer{border-top:1px solid var(--l);padding:18px 16px;text-align:center;color:var(--m);font-size:13px}
-</style><style>${chrome.css}</style></head><body>
+</style><style>${chrome.css}${foot.css}</style></head><body>
 ${chrome.header}
 <main><h1>${esc(c.h1)}</h1><p class="lede">${esc(c.lede)}</p>
 <div class="grid"><div class="side">
@@ -143,7 +143,7 @@ ${snip('emailHtml', c, c.oHtml)}
 <h2>${esc(c.sWhy)}</h2><div class="why">${c.why.map(([h, t]) => `<div class="card"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('')}</div>
 <h2>${esc(c.sFaq)}</h2>${[...c.faq, ...c.emailFaq].map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
 <p style="margin-top:24px"><a href="${blog}">${esc(c.article)}</a> · <a href="https://github.com/j03rul4nd/ifc-viewer-online/blob/main/docs/TRACKING_GLOBE.md">${esc(c.guide)}</a></p>
-</main><footer>IFC Viewer Online · <a href="/privacy/">Privacy</a></footer>
+</main>${foot.footer}
 <script src="/track/v1/tracker.js"></script><script src="/track/v1/configurator.js"></script>
 ${chrome.script}</body></html>
 `.replace(/\$\{p\}/g, p)

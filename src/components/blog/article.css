@@ -1,0 +1,106 @@
+/* ─── The article page: reading type, tools and print ─────────────────────────
+   Sizes in rem, so the reader's own text size in the browser is respected. */
+
+.post-body { font-size: 1.0625rem; line-height: 1.7; color: var(--text); overflow-wrap: break-word; }
+.post-body :is(p, li, dd, blockquote) { text-wrap: pretty; }
+.post-body > :is(p, ul, ol) { margin: 0 0 1.35em; }
+.post-body > h2 { margin: 2.1em 0 .6em; font-size: 1.5rem; font-weight: 650; line-height: 1.22; letter-spacing: -.022em; text-wrap: balance; }
+.post-body > h3 { margin: 1.8em 0 .45em; font-size: 1.1875rem; font-weight: 650; line-height: 1.3; letter-spacing: -.012em; text-wrap: balance; }
+.post-body > :is(h2, h3) { scroll-margin-top: 88px; }
+.post-body .post-list { padding-left: 1.35em; }
+.post-body ul.post-list { list-style: disc; }
+.post-body ol.post-list { list-style: decimal; }
+.post-body .post-list > li { padding-left: .25em; }
+.post-body .post-list > li + li { margin-top: .55em; }
+.post-body .post-list > li::marker { color: var(--accent-2); font-variant-numeric: tabular-nums; font-weight: 600; }
+.post-title { font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem); font-weight: 650; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; color: var(--text); }
+.post-lead { margin-top: 1rem; font-size: clamp(1.125rem, 1.05rem + .35vw, 1.3125rem); line-height: 1.5; color: var(--text-dim); text-wrap: pretty; }
+.post-facts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 1.1rem; font-size: .875rem; line-height: 1.5; color: var(--text-dim); }
+@media (min-width: 640px) {
+  .post-body { font-size: 1.125rem; }
+  .post-body > h2 { font-size: 1.75rem; }
+  .post-body > h3 { font-size: 1.3125rem; }
+}
+:is(.post-body, .post-title):is(:lang(ja), :lang(zh), :lang(th)) { line-height: 1.85; letter-spacing: 0; }
+.post-title:is(:lang(ja), :lang(zh), :lang(th)) { line-height: 1.35; }
+:is(.post-title, .post-body > h2):lang(ja) { word-break: auto-phrase; }
+
+/* Never cropped: most are captures, and half an interface cannot be read. */
+.post-hero { margin: 0 0 2rem; }
+.post-hero img { display: block; width: 100%; height: auto; border-radius: 10px; }
+
+/* Questions: open text, no accordion. Reader modes and search in the page find it. */
+.post-faq { margin-top: 3.2em; }
+.post-faq > h2 { margin: 0 0 .4em; font-size: 1.5rem; font-weight: 650; line-height: 1.22; letter-spacing: -.022em; }
+.post-faq h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
+.post-faq p { margin: .35em 0 0; color: var(--text-dim); font-size: 1.0625rem; line-height: 1.65; }
+.post-faq > div { padding: 1.05em 0; border-top: 1px solid var(--border); }
+
+/* ── Tools ─────────────────────────────────────────────────────────────────── */
+.at { font-size: .9375rem; line-height: 1.5; color: var(--text); }
+.at[data-place='top'] { margin: 1.5rem 0 2rem; border-block: 1px solid var(--border); }
+.at[data-place='end'] { margin: 3rem 0 0; padding: 1.5rem 0 0; border-top: 2px solid var(--text); }
+.at-why { max-width: 56ch; margin-bottom: .75rem; color: var(--text-dim); }
+.at-title { font-size: 1.3125rem; font-weight: 650; line-height: 1.25; letter-spacing: -.02em; color: var(--text); margin-bottom: .3rem; }
+.at-tabs { display: flex; flex-wrap: wrap; gap: 0 4px; margin: 0 -10px; }
+.at-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 10px; color: var(--text-dim); font-weight: 500; cursor: pointer; }
+.at-tab[aria-expanded='true'] { color: var(--text); }
+.at-tab[aria-expanded='true']::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: var(--accent-2); }
+.at-panel { padding: 14px 0 18px; border-top: 1px solid var(--border); }
+.at-panel[hidden] { display: none; }
+.at-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.at-act { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 8px; color: var(--text); font-weight: 500; text-decoration: none; cursor: pointer; }
+.at-act.at-main { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+.at-hint { margin: 0 0 12px; color: var(--text-dim); font-size: .875rem; }
+.at-panel > .at-hint[role='alert'] { margin: 12px 0 0; color: var(--danger); }
+.at-styles { display: flex; gap: 18px; margin-bottom: 10px; }
+.at-styles button { min-height: 36px; color: var(--text-dim); font-size: .875rem; font-weight: 500; cursor: pointer; }
+.at-styles button[aria-pressed='true'] { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent-2); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.at-ref { margin: 0 0 14px; padding-left: 14px; border-left: 2px solid var(--border-strong); overflow-wrap: anywhere; user-select: all; }
+.at-ref[data-style='bibtex'] { font: 400 .8125rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; }
+.at :is(button, a):focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; border-radius: 6px; }
+@media (hover: hover) {
+  .at-tab:hover, .at-styles button:hover { color: var(--text); }
+  .at-act:hover { border-color: var(--text-dim); }
+  .at-act.at-main:hover { border-color: transparent; filter: brightness(.92); }
+}
+@media (max-width: 559px) {
+  .at-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .at-tab { flex-direction: column; justify-content: flex-start; gap: 5px; min-height: 64px; padding: 11px 2px 9px; font-size: .8125rem; line-height: 1.2; text-align: center; }
+  .at-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .at-act { padding: 6px 10px; text-align: center; line-height: 1.25; }
+}
+
+/* Printed address and date: only on paper. */
+.post-print { display: none; }
+
+/* ── Paper ─────────────────────────────────────────────────────────────────────
+   The app scrolls inside a fixed box, which prints one page. On paper every box
+   opens, the light tokens apply, and what only works on a screen goes away. */
+@media print {
+  @page { margin: 18mm 17mm 20mm; }
+  html, body, #root, #root > *, #root *:has(.post-page) { position: static !important; display: block !important; height: auto !important; width: auto !important; max-width: none !important; min-height: 0 !important; overflow: visible !important; transform: none !important; opacity: 1 !important; }
+  html, body, .post-page { background: #fff !important; }
+  .post-page {
+    --bg: #fff; --surface: #fff; --surface-2: #f5f4f1; --border: #d5d4d0; --border-strong: #bcbbb5;
+    --text: #1c1b16; --text-dim: #3c3b37; --text-faint: #65635e; --accent: #00696a; --accent-2: #00595a; --accent-text: #00696a;
+    color: #1c1b16; color-scheme: light; transform: none !important; opacity: 1 !important;
+  }
+  .post-page [data-noprint], .post-page aside, .post-page [data-cta], .post-page input, .post-page figure:has(video), .post-page video, .post-page iframe, .post-page canvas, .post-page button:not(.ed-cite):not(.ed-term):not(:has(img, table)),
+  body > :not(#root):not(#article-static) { display: none !important; }
+  .post-print { display: block; margin: 0 0 14pt; padding-bottom: 6pt; border-bottom: .5pt solid #bcbbb5; font-size: 9pt; color: #3c3b37; }
+  .post-page article { width: auto !important; max-width: none !important; }
+  .post-title { font-size: 24pt; }
+  .post-lead { font-size: 13pt; }
+  .post-body, .post-faq p, .post-faq h3 { font-size: 10.5pt; line-height: 1.55; }
+  .post-body > h2, .post-faq > h2 { font-size: 15pt; }
+  .post-body > h3 { font-size: 12pt; }
+  .post-page :is(h1, h2, h3) { break-after: avoid; }
+  .post-page :is(figure, section, tr, blockquote, pre, li, aside) { break-inside: avoid; }
+  .post-page p { orphans: 3; widows: 3; }
+  .post-page button svg { display: none; }
+  .post-page img { max-height: 105mm; width: auto !important; max-width: 100% !important; margin-inline: auto; object-fit: contain; }
+  .post-page details::details-content { content-visibility: visible !important; height: auto !important; }
+  .post-page .ed-scroll { max-height: none !important; overflow: visible !important; }
+  .post-body a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 8.5pt; color: #65635e; overflow-wrap: anywhere; }
+}

@@ -199,7 +199,28 @@ export function decide(m: Outgoing, verdict: 'approve' | 'reject', by: string, n
 
 // ── Sending: one adapter, nothing real while dark ────────────────────────────
 
-export interface Envelope { from: string; replyTo: string; to: string; subject: string; html: string; text: string; headers: Record<string, string> }
+/** A file sent with the mail, base64 as Resend's `attachments` expects. */
+export interface MailAttachment { filename: string; content: string; contentType?: string }
+export interface Envelope { from: string; replyTo: string; to: string; subject: string; html: string; text: string; headers: Record<string, string>; attachments?: MailAttachment[] }
+
+/** UTF-8 text → base64, without Node's Buffer (runs in the browser and the Worker). */
+export function toBase64(s: string): string {
+  let bin = ''
+  for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b)
+  return btoa(bin)
+}
+
+/** The rendered files of an issue (.ics…) as envelope attachments. */
+export const attachmentsOf = (r: { attachments?: { filename: string; content: string; contentType: string }[] }): MailAttachment[] | undefined =>
+  r.attachments?.length ? r.attachments.map((a) => ({ filename: a.filename, content: toBase64(a.content), contentType: a.contentType })) : undefined
+
+/** Body for POST https://api.resend.com/emails, built from an envelope. The Worker sends it. */
+export function resendBody(e: Envelope) {
+  return {
+    from: e.from, to: [e.to], reply_to: e.replyTo, subject: e.subject, html: e.html, text: e.text, headers: e.headers,
+    ...(e.attachments?.length ? { attachments: e.attachments.map((a) => ({ filename: a.filename, content: a.content, ...(a.contentType ? { content_type: a.contentType } : {}) })) } : {}),
+  }
+}
 
 export interface MailAdapter { id: 'dry-run' | 'resend' | 'smtp' | 'outbox'; send(e: Envelope): Promise<{ id: string }> }
 
@@ -300,7 +321,7 @@ export interface RenderInput {
  * (./editorial). Older block templates map onto its blocks so every message
  * the section sends shares one design. No tracking pixel, ever.
  */
-export function renderEmail(i: RenderInput): { subject: string; html: string; text: string } {
+export function renderEmail(i: RenderInput): { subject: string; html: string; text: string; attachments?: MailAttachment[] } {
   const { project: p, mx, brand } = i
   const vars = { client: i.contact.name.split(' ')[0], project: p.name, company: brand.company }
   const subject = fillVars(i.template.subject, vars)
@@ -362,7 +383,7 @@ export function renderEmail(i: RenderInput): { subject: string; html: string; te
     lang: i.contact.lang, scheme: i.theme, unsubscribeUrl: i.unsubscribeUrl,
     footer: { why: mx('Reply to this email to answer the team.'), unsubscribe: mx('Stop these updates'), signature: i.dept.signature },
   })
-  return { subject, html: r.html, text: r.text }
+  return { subject, html: r.html, text: r.text, attachments: attachmentsOf(r) }
 }
 
 export function envelopeFor(i: RenderInput, to: string): Envelope {
@@ -370,6 +391,7 @@ export function envelopeFor(i: RenderInput, to: string): Envelope {
   return {
     from: `${i.dept.senderName} <${i.dept.from}>`, replyTo: i.dept.replyTo, to, subject: r.subject, html: r.html, text: r.text,
     headers: { 'List-Unsubscribe': `<${i.unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+    ...(r.attachments ? { attachments: r.attachments } : {}),
   }
 }
 

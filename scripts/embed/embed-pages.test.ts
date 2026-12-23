@@ -31,10 +31,13 @@ describe('embed builder pages', () => {
       expect(doc.querySelectorAll('link[hreflang]')).toHaveLength(LANGS.length + 1)
       for (const s of doc.querySelectorAll('script[type="application/ld+json"]')) JSON.parse(s.textContent!)
       for (const a of doc.querySelectorAll('main a[href^="/"], footer a[href^="/"]')) {
-        const href = a.getAttribute('href')!
-        // Built into dist/ from the posts, not in public/; the home is React's.
-        if (href.includes('/blog/') || href === '/') continue
-        expect(existsSync(path.join(PUBLIC, href, 'index.html')), href).toBe(true)
+        const [href, query] = a.getAttribute('href')!.split('?')
+        // The footer's demo models open in the app: the model itself must exist.
+        const model = new URLSearchParams(query).get('model')
+        if (model) for (const m of model.split(',')) if (m.startsWith('/')) expect(existsSync(path.join(PUBLIC, m)), m).toBe(true)
+        // Built into dist/ (posts, fix guides, handbook), not in public/; the homes and the legal pages are React's.
+        if (/\/(blog|fix|ebook)\//.test(href) || /^\/(?:[a-z]{2}\/|privacy\/|terms\/)?$/.test(href)) continue
+        expect(existsSync(path.join(PUBLIC, href, /\.\w+$/.test(href) ? '' : 'index.html')), href).toBe(true)
       }
       for (const img of doc.querySelectorAll('main img')) expect(existsSync(path.join(PUBLIC, img.getAttribute('src')!))).toBe(true)
     })

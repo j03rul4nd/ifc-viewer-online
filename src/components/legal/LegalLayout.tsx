@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import SiteHeader from '../site-header/SiteHeader'
+import SiteFooter from '../site-header/SiteFooter'
 import SideRays from '../reactbits/SideRays'
 
 interface LegalLayoutProps {
@@ -52,17 +53,7 @@ export default function LegalLayout({ pageTitle, lastUpdated, onNavigateToLandin
       </main>
 
       {/* ── Footer ── */}
-      <footer className="border-t border-[var(--border)] px-4 sm:px-7 py-5 text-[11px] text-[var(--text-faint)]">
-        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-          <span>© 2026 IFC Viewer Online</span>
-          <button
-            onClick={onNavigateToLanding}
-            className="text-[11px] text-[var(--text-faint)] hover:text-[var(--text)] transition-colors bg-transparent border-0 p-0 cursor-pointer text-left"
-          >
-            ← Back to home
-          </button>
-        </div>
-      </footer>
+      <SiteFooter onLink={(path) => { if (path !== '/') return false; onNavigateToLanding(); return true }} />
     </div>
   )
 }

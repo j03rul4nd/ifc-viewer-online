@@ -18,6 +18,7 @@ import { GIS_SEARCH_POSTS_JA } from './gis-search-ja'
 import './scenes-ja'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_JA } from './reality-capture-ja'
+import { PERFORMANCE_POSTS_JA } from './performance-ja'
 
 export const BLOG_POSTS_JA: BlogPost[] = [
   {
@@ -15398,6 +15399,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      {
+        type: "related",
+        to: "fast-ifc-viewer-browser-performance",
+        why: "ファイルは開くのに動作が重いときに。ビューアーで試すべき点を、私たちの測定値とともに紹介します。",
+      },
     ],
     lang: "ja",
     translationKey: "large-ifc-file-browser-crash",
@@ -23404,4 +23410,5 @@ export const BLOG_POSTS_JA: BlogPost[] = [
   ...WORKSPACE_POSTS_JA,
   ...GIS_SEARCH_POSTS_JA,
   ...REALITY_POSTS_JA,
+  ...PERFORMANCE_POSTS_JA,
 ]

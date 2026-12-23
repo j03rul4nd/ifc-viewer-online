@@ -62,7 +62,7 @@ function useActiveHeading(ids: string[]): string {
 
 interface Props {
   headings: Heading[]
-  /** Visible heading, in the article's language (shown in capitals). */
+  /** Visible heading, in the article's language . */
   label?: string
   /** Accessible name of the landmark. */
   ariaLabel?: string
@@ -76,7 +76,7 @@ export default function TableOfContents({ headings, label = 'On this page', aria
   if (headings.length < 2) return null
 
   const scrollTo = (id: string): void => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
     setOpen(false)
   }
 
@@ -84,14 +84,21 @@ export default function TableOfContents({ headings, label = 'On this page', aria
     <ul className="space-y-0.5">
       {headings.map(h => (
         <li key={h.id}>
-          <button
-            onClick={() => scrollTo(h.id)}
+          <a
+            href={`#${h.id}`}
+            aria-current={h.id === activeId ? 'location' : undefined}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+              e.preventDefault()
+              history.replaceState(history.state, '', `#${h.id}`)
+              scrollTo(h.id)
+            }}
             className={[
-              'w-full text-left px-2 py-2 sm:py-1.5 rounded-lg text-[13px] sm:text-[12.5px] leading-[1.4] transition-all duration-150 min-h-[40px] sm:min-h-0',
+              'block w-full text-left px-2 py-2.5 xl:py-1.5 rounded-lg text-[15px] xl:text-[14px] leading-[1.4] transition-all duration-150 min-h-[44px] xl:min-h-0',
               h.depth === 3 ? 'pl-5' : '',
               h.id === activeId
                 ? 'text-[var(--text)] bg-[rgba(10,132,129,0.1)] font-medium'
-                : 'text-[var(--text-faint)] hover:text-[var(--text-dim)] hover:bg-[rgba(255,255,255,0.04)]',
+                : 'text-[var(--text-dim)] hover:text-[var(--text)]',
             ].join(' ')}
           >
             {h.depth === 2 && (
@@ -101,7 +108,7 @@ export default function TableOfContents({ headings, label = 'On this page', aria
               />
             )}
             {h.text}
-          </button>
+          </a>
         </li>
       ))}
     </ul>
@@ -115,8 +122,8 @@ export default function TableOfContents({ headings, label = 'On this page', aria
         className="hidden xl:block w-[220px] shrink-0 self-start sticky top-[88px]"
       >
         <div className="border border-[var(--border)] rounded-xl p-3 bg-[var(--surface)]">
-          <p className="text-[10px] font-mono font-bold tracking-[0.12em] text-[var(--text-faint)] px-2 mb-3">
-            {label.toUpperCase()}
+          <p className="text-[13px] font-semibold text-[var(--text)] px-2 mb-3">
+            {label}
           </p>
           <List />
         </div>
@@ -125,11 +132,13 @@ export default function TableOfContents({ headings, label = 'On this page', aria
       {/* ── Mobile collapsible ── */}
       <div className="xl:hidden mb-6 border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--surface)]">
         <button
+          type="button"
+          aria-expanded={open}
           onClick={() => setOpen(v => !v)}
           className="w-full flex items-center justify-between px-4 py-3.5 text-[13px] font-medium text-[var(--text-dim)] hover:text-[var(--text)] transition-colors min-h-[48px]"
         >
-          <span className="flex items-center gap-2 text-[11px] font-mono font-bold tracking-widest text-[var(--text-faint)]">
-            {label.toUpperCase()}
+          <span className="flex items-center gap-2 text-[15px] font-semibold text-[var(--text)]">
+            {label}
           </span>
           <svg
             width="12" height="12" viewBox="0 0 12 12" fill="none"

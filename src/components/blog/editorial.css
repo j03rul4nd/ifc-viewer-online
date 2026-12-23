@@ -194,7 +194,7 @@
   padding: 0 4px;
   border-radius: 5px;
   vertical-align: super;
-  font: 700 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--accent-2);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   position: relative;
@@ -211,7 +211,7 @@ button.ed-cite[aria-expanded='true'] { background: var(--accent); color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { .ed-flash { animation: none; outline: 2px solid var(--accent-2); } }
 @media (max-width: 639px) {
-  .ed-hotspot { width: 20px; height: 20px; font-size: 10.5px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 3px 10px rgba(0, 0, 0, 0.45); }
+  .ed-hotspot { width: 22px; height: 22px; font-size: 12px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 3px 10px rgba(0, 0, 0, 0.45); }
 }
 
 /* ── Category pills ──────────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import React from 'react'
+import { flushSync } from 'react-dom'
 import * as Icons from '../Icons'
 import { analyzeTable, compareCells, filterRows, parseCell, toneLabel } from '../../lib/blog-table'
 import { editorialCopy, type EditorialCopy } from '../../lib/blog-editorial-copy'
@@ -75,6 +76,19 @@ function SortIcon({ dir }: { dir: 'asc' | 'desc' | null }) {
   )
 }
 
+/** True while the page is being printed. The browser measures right after the event, so it renders at once. */
+function usePrinting(): boolean {
+  const [on, setOn] = React.useState(false)
+  React.useEffect(() => {
+    const set = (v: boolean) => () => flushSync(() => setOn(v))
+    const before = set(true), after = set(false)
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after) }
+  }, [])
+  return on
+}
+
 export default function SmartTable({ headers, rows, caption, rowHeaders = true, layout = 'auto', lang = 'en' }: SmartTableProps) {
   const copy = editorialCopy(lang)
   const shape = React.useMemo(() => analyzeTable(headers, rows, rowHeaders), [headers, rows, rowHeaders])
@@ -88,8 +102,10 @@ export default function SmartTable({ headers, rows, caption, rowHeaders = true, 
 
   const narrow = width !== null && width < NARROW_PX
   const overflows = width !== null && width < shape.minWidth
+  const printing = usePrinting()
   let mode: 'table' | 'scroll' | 'cards' | 'focus'
-  if (layout === 'cards') mode = 'cards'
+  if (printing) mode = 'table' // paper is wide enough, and a table is what gets quoted
+  else if (layout === 'cards') mode = 'cards'
   else if (layout === 'scroll') mode = overflows ? 'scroll' : 'table'
   else if (narrow && shape.kind === 'matrix') mode = focusCol < 0 ? 'scroll' : 'focus'
   else if (narrow) mode = 'cards'
@@ -127,14 +143,14 @@ export default function SmartTable({ headers, rows, caption, rowHeaders = true, 
                   className="w-full h-10 pl-9 pr-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[13.5px] text-[var(--text)] placeholder:text-[var(--text-faint)] focus:outline-none focus:border-[var(--accent-2)]"
                 />
               </label>
-              <output id={countId} aria-live="polite" className="text-[12px] tabular-nums text-[var(--text-faint)]">
+              <output id={countId} aria-live="polite" className="text-[13px] tabular-nums text-[var(--text-faint)]">
                 {copy.rowsShown(visibleRows.length, rows.length)}
               </output>
             </div>
           )}
           {showFocusChips && (
             <div className="flex items-center gap-2 min-w-0">
-              <span className="shrink-0 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-faint)]">
+              <span className="shrink-0 text-[13px] font-medium text-[var(--text-faint)]">
                 {copy.focusColumn}
               </span>
               <div className="ed-chips min-w-0" role="group" aria-label={copy.focusColumn}>
@@ -177,7 +193,7 @@ export default function SmartTable({ headers, rows, caption, rowHeaders = true, 
       )}
 
       {caption && (
-        <figcaption id={captionId} className="mt-2.5 px-1 text-[12px] leading-[1.6] text-[var(--text-faint)]">
+        <figcaption id={captionId} className="mt-2.5 px-1 text-[13px] leading-[1.6] text-[var(--text-faint)]">
           {caption}
         </figcaption>
       )}
@@ -240,7 +256,7 @@ function GridTable({ headers, rows, rowHeaders, columns, sortable, sort, onSort,
           role={overflowing ? 'region' : undefined}
           aria-label={overflowing ? copy.tableRegion(caption ?? headers.join(', ')) : undefined}
         >
-          <table className={`ed-table w-full border-separate border-spacing-0 ${wide ? 'text-[12.5px]' : 'text-[13.5px]'}`}>
+          <table className={`ed-table w-full border-separate border-spacing-0 ${wide ? 'text-[13px]' : 'text-[13.5px]'}`}>
             <thead>
               <tr>
                 {columns.map((ci) => {
@@ -251,13 +267,13 @@ function GridTable({ headers, rows, rowHeaders, columns, sortable, sort, onSort,
                       key={ci}
                       scope="col"
                       aria-sort={sortable ? (dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none') : undefined}
-                      className={`${sticky ? 'ed-sticky' : ''} px-3.5 py-2.5 text-left align-bottom text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[var(--text-dim)] border-b border-[var(--border)]`}
+                      className={`${sticky ? 'ed-sticky' : ''} px-3.5 py-2.5 text-left align-bottom text-[13px] font-semibold text-[var(--text-dim)] border-b border-[var(--border)]`}
                     >
                       {sortable ? (
                         <button
                           type="button"
                           onClick={() => onSort(ci)}
-                          className="-mx-1 -my-1 inline-flex items-center gap-1.5 rounded px-1 py-1 text-left uppercase tracking-[0.07em] hover:text-[var(--text)]"
+                          className="-mx-1 -my-1 inline-flex items-center gap-1.5 rounded px-1 py-1 text-left hover:text-[var(--text)]"
                         >
                           <span>{headers[ci]}</span>
                           <SortIcon dir={dir} />
@@ -298,7 +314,7 @@ function GridTable({ headers, rows, rowHeaders, columns, sortable, sort, onSort,
         </div>
       </div>
       {overflowing && (
-        <p className="flex items-center gap-1.5 border-t border-[var(--border)] px-3.5 py-2 text-[11px] text-[var(--text-faint)]" aria-hidden="true">
+        <p className="flex items-center gap-1.5 border-t border-[var(--border)] px-3.5 py-2 text-[13px] text-[var(--text-faint)]" aria-hidden="true">
           <Icons.ArrowRight size={12} />
           {copy.scrollHint}
         </p>
@@ -331,7 +347,7 @@ function TableCards({ headers, rows, rowHeaders, fold, copy }: {
             <FieldList fields={shown} className={rowHeaders ? 'mt-2.5' : ''} />
             {folded.length > 0 && (
               <details className="ed-details mt-2.5 border-t border-[var(--border)] pt-2">
-                <summary className="flex min-h-[40px] items-center gap-1.5 text-[12.5px] font-medium text-[var(--accent-2)]">
+                <summary className="flex min-h-[40px] items-center gap-1.5 text-[13px] font-medium text-[var(--accent-2)]">
                   <Icons.Chevron size={13} className="ed-caret" aria-hidden="true" />
                   {copy.moreDetails(folded.length)}
                 </summary>
@@ -350,7 +366,7 @@ function FieldList({ fields, className = '' }: { fields: Array<{ h: string; v: s
     <dl className={`grid gap-2.5 ${className}`}>
       {fields.map(({ h, v, ci }) => (
         <div key={ci}>
-          <dt className="text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[var(--text-faint)]">{h}</dt>
+          <dt className="text-[13px] font-semibold text-[var(--text-faint)]">{h}</dt>
           <dd className="mt-0.5 text-[14px] leading-[1.6] text-[var(--text-dim)]"><Cell value={v} /></dd>
         </div>
       ))}

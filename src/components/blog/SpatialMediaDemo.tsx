@@ -200,7 +200,7 @@ export default function SpatialMediaDemo({
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#09090d] via-[rgba(9,9,13,0.38)] to-[rgba(9,9,13,0.12)]" />
             <div className="relative z-10 flex min-h-[390px] flex-col items-start justify-end p-5 sm:p-7">
-              <span className="mb-3 rounded-full border border-[rgba(103,232,249,0.35)] bg-[rgba(6,182,212,0.12)] px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest text-[#67e8f9]">{ui.live}</span>
+              <span className="mb-3 rounded-full border border-[rgba(103,232,249,0.35)] bg-[rgba(6,182,212,0.12)] px-2.5 py-1 font-mono text-[13px] font-bold tracking-widest text-[#67e8f9]">{ui.live}</span>
               <h3 className="mb-2 text-[20px] font-semibold tracking-tight text-white sm:text-[24px]">{title}</h3>
               <p className="mb-5 max-w-2xl text-[13px] leading-6 text-slate-200 sm:text-[14px]">{description}</p>
               <button type="button" onClick={start} className="rounded-lg bg-[#0a8481] px-4 py-2.5 text-[13px] font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#67e8f9]">
@@ -219,7 +219,7 @@ export default function SpatialMediaDemo({
               className="absolute inset-0 h-full w-full border-0"
             />
             {phase !== 'ready' && (
-              <div className="absolute inset-x-0 top-0 z-10 flex items-center gap-2 bg-[rgba(9,9,13,0.82)] px-4 py-2.5 text-[11px] text-slate-200 backdrop-blur" role="status" aria-live="polite">
+              <div className="absolute inset-x-0 top-0 z-10 flex items-center gap-2 bg-[rgba(9,9,13,0.82)] px-4 py-2.5 text-[13px] text-slate-200 backdrop-blur" role="status" aria-live="polite">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#67e8f9]" />
                 {status}
               </div>
@@ -227,13 +227,13 @@ export default function SpatialMediaDemo({
             {phase === 'error' && (
               <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[rgba(9,9,13,0.9)] p-6 text-center">
                 <p className="max-w-lg text-[13px] leading-6 text-slate-200">{error}</p>
-                <button type="button" onClick={start} className="rounded-lg border border-slate-600 px-4 py-2 text-[12px] font-semibold text-white hover:bg-slate-800">{ui.retry}</button>
+                <button type="button" onClick={start} className="rounded-lg border border-slate-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-slate-800">{ui.retry}</button>
               </div>
             )}
           </>
         )}
       </div>
-      <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-faint)]">
+      <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--text-faint)]">
         <span>{description}</span>
         <a href={viewerUrl} target="_blank" rel="noopener noreferrer" className="text-[var(--accent-2)] hover:underline">{ui.openFull}</a>
       </figcaption>

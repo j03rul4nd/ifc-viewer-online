@@ -82,7 +82,7 @@ export default function BlogFounder(props: { slug: string; category: string; lan
               {t('founder.submit')}
             </button>
           </div>
-          <p className="text-[12.5px] leading-snug text-[var(--text-dim)]">
+          <p className="text-[13px] leading-snug text-[var(--text-dim)]">
             {t('founder.consent')}{' '}
             <a href={`${BASE}privacy`.replace('//', '/')} className="underline underline-offset-2 hover:text-[var(--text)]">{t('lead.privacyLink')}</a>
           </p>

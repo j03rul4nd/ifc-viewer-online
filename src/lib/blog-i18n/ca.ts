@@ -18,6 +18,7 @@ import { GIS_SEARCH_POSTS_CA } from './gis-search-ca'
 import './scenes-ca'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_CA } from './reality-capture-ca'
+import { PERFORMANCE_POSTS_CA } from './performance-ca'
 
 export const BLOG_POSTS_CA: BlogPost[] = [
   {
@@ -17042,6 +17043,11 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      {
+        type: "related",
+        to: "fast-ifc-viewer-browser-performance",
+        why: "Si el fitxer s’obre però va lent: què cal provar en un visor, amb els nostres mesuraments.",
+      },
     ],
     lang: "ca",
     translationKey: "large-ifc-file-browser-crash",
@@ -25729,4 +25735,5 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   ...WORKSPACE_POSTS_CA,
   ...GIS_SEARCH_POSTS_CA,
   ...REALITY_POSTS_CA,
+  ...PERFORMANCE_POSTS_CA,
 ]

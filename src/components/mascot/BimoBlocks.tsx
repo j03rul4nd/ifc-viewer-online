@@ -80,15 +80,15 @@ export function BimoTip({ emotion = 'happy', title, children, lang = 'en' }: Wit
   const [mood, setMood] = React.useState<BimoEmotion>(emotion)
   React.useEffect(() => setMood(emotion), [emotion])
   return (
-    <aside role="note" aria-label={title ?? copy.says} className="my-7 flex items-start gap-3 sm:gap-4">
+    <div role="note" aria-label={title ?? copy.says} className="my-7 flex items-start gap-3 sm:gap-4">
       <Bimo emotion={mood} size={64} interactive label={copy.boop} onBoop={() => setMood('love')} />
       <div className="bimo-bubble min-w-0 flex-1 px-4 py-3.5 sm:px-5">
-        <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--accent-2)]">
+        <p className="mb-1 text-[13px] font-semibold text-[var(--accent-2)]">
           {title ?? copy.says}
         </p>
-        <div className="text-[14.5px] leading-[1.72] text-[var(--text-dim)]">{children}</div>
+        <div className="text-[1rem] leading-[1.72] text-[var(--text-dim)]">{children}</div>
       </div>
-    </aside>
+    </div>
   )
 }
 
@@ -153,13 +153,13 @@ export function BimoQuiz({ title, questions, lang = 'en' }: WithLang & { title?:
       <div className="flex items-start gap-4">
         <Bimo emotion={emotion} size={60} interactive label={copy.boop} />
         <div className="min-w-0 flex-1">
-          <h2 id={headingId} className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-2)]">
+          <h2 id={headingId} className="text-[13px] font-semibold text-[var(--accent-2)]">
             {title ?? copy.quiz}
           </h2>
           {!finished && (
             <>
               <div className="mt-2 flex items-center gap-2">
-                <span className="text-[11.5px] font-mono text-[var(--text-faint,var(--text-dim))]">{copy.question(idx + 1, total)}</span>
+                <span className="text-[13px] font-mono text-[var(--text-faint,var(--text-dim))]">{copy.question(idx + 1, total)}</span>
                 <span className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden="true">
                   <span
                     className="block h-full rounded-full bg-[var(--accent)] transition-[width] duration-500"
@@ -167,7 +167,7 @@ export function BimoQuiz({ title, questions, lang = 'en' }: WithLang & { title?:
                   />
                 </span>
               </div>
-              <p className="mt-2.5 text-[15.5px] font-medium leading-[1.5] text-[var(--text)]">{q.q}</p>
+              <p className="mt-2.5 text-[1.125rem] font-medium leading-[1.5] text-[var(--text)]">{q.q}</p>
             </>
           )}
         </div>
@@ -187,7 +187,7 @@ export function BimoQuiz({ title, questions, lang = 'en' }: WithLang & { title?:
                   aria-checked={picked === i}
                   disabled={answered}
                   onClick={() => choose(i)}
-                  className={`bimo-choice flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-[14.5px] leading-[1.5] ${state === 'wrong' ? 'bimo-shake-x' : ''} ${state === 'right' ? 'bimo-check-pop' : ''}`}
+                  className={`bimo-choice flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left text-[1rem] leading-[1.5] ${state === 'wrong' ? 'bimo-shake-x' : ''} ${state === 'right' ? 'bimo-check-pop' : ''}`}
                   style={{
                     borderColor: color ? `color-mix(in srgb, ${color} 55%, var(--border))` : 'var(--border)',
                     background: color ? `color-mix(in srgb, ${color} 9%, var(--surface))` : 'var(--surface-2, var(--surface))',
@@ -196,7 +196,7 @@ export function BimoQuiz({ title, questions, lang = 'en' }: WithLang & { title?:
                   }}
                 >
                   <span
-                    className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border text-[11px] font-bold font-mono"
+                    className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border text-[13px] font-bold font-mono"
                     style={{ borderColor: color ?? 'var(--border-strong, var(--border))', color: color ?? 'var(--text-dim)' }}
                     aria-hidden="true"
                   >
@@ -209,7 +209,7 @@ export function BimoQuiz({ title, questions, lang = 'en' }: WithLang & { title?:
           </div>
           <div aria-live="polite" className="min-h-0">
             {answered && (
-              <div className="bimo-bubble bimo-bubble-notail mt-4 px-4 py-3 text-[14px] leading-[1.65] text-[var(--text-dim)]" style={{ borderRadius: 12 }}>
+              <div className="bimo-bubble bimo-bubble-notail mt-4 px-4 py-3 text-[0.9375rem] leading-[1.65] text-[var(--text-dim)]" style={{ borderRadius: 12 }}>
                 <strong style={{ color: isRight ? 'var(--ok)' : 'var(--warn)' }}>{isRight ? copy.correct : copy.notQuite}</strong>
                 {q.why && <> {q.why}</>}
               </div>
@@ -231,7 +231,7 @@ export function BimoQuiz({ title, questions, lang = 'en' }: WithLang & { title?:
       ) : (
         <div aria-live="polite" className="mt-4 text-center">
           <p className="text-[28px] font-bold tracking-tight text-[var(--text)] bimo-check-pop">{copy.score(right, total)}</p>
-          <p className="mt-1 text-[14.5px] text-[var(--text-dim)]">{copy.verdict[quizVerdict(right, total)]}</p>
+          <p className="mt-1 text-[1rem] text-[var(--text-dim)]">{copy.verdict[quizVerdict(right, total)]}</p>
           <button
             type="button"
             onClick={retry}
@@ -293,7 +293,7 @@ export function BimoChecklist({ id, title, items, lang = 'en', compact = false }
       <div className="flex items-center gap-3">
         <Bimo emotion={checklistEmotion(count, total)} size={compact ? 44 : 56} interactive label={copy.boop} />
         <div className="min-w-0 flex-1">
-          <h2 id={headingId} className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-2)]">
+          <h2 id={headingId} className="text-[13px] font-semibold text-[var(--accent-2)]">
             {title ?? copy.checklist}
           </h2>
           <p className="mt-0.5 text-[13px] text-[var(--text-dim)]" aria-live="polite">
@@ -339,7 +339,7 @@ export function BimoChecklist({ id, title, items, lang = 'en', compact = false }
               </span>
               <span className="min-w-0">
                 <span
-                  className="text-[14.5px] leading-[1.55] transition-colors"
+                  className="text-[1rem] leading-[1.55] transition-colors"
                   style={{
                     color: done[i] ? 'var(--text-dim)' : 'var(--text)',
                     textDecorationLine: done[i] ? 'line-through' : 'none',
@@ -355,7 +355,7 @@ export function BimoChecklist({ id, title, items, lang = 'en', compact = false }
         ))}
       </ul>
 
-      <div className="mt-3 flex items-center justify-between gap-3 text-[11.5px] text-[var(--text-dim)]">
+      <div className="mt-3 flex items-center justify-between gap-3 text-[13px] text-[var(--text-dim)]">
         <span>{copy.savedLocally}</span>
         {count > 0 && (
           <button type="button" onClick={reset} className="rounded px-1.5 py-0.5 hover:text-[var(--text)]">
@@ -403,7 +403,7 @@ export function BimoFeedback({ id, lang = 'en', onVote }: WithLang & {
       <div className="min-w-0 flex-1" aria-live="polite">
         {!vote ? (
           <>
-            <p className="text-[15px] font-semibold text-[var(--text)]">{copy.helpful}</p>
+            <p className="text-[1.0625rem] font-semibold text-[var(--text)]">{copy.helpful}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start" role="group" aria-label={copy.helpful}>
               {options.map((o) => (
                 <button
@@ -424,11 +424,11 @@ export function BimoFeedback({ id, lang = 'en', onVote }: WithLang & {
           </>
         ) : (
           <div className="bimo-check-pop">
-            <p className="text-[15px] font-semibold text-[var(--text)]">{copy.thanks[vote]}</p>
+            <p className="text-[1.0625rem] font-semibold text-[var(--text)]">{copy.thanks[vote]}</p>
             <button
               type="button"
               onClick={() => { setVote(null); writeJSON(storageKey, null) }}
-              className="mt-1.5 text-[12.5px] text-[var(--text-dim)] underline-offset-2 hover:text-[var(--text)] hover:underline"
+              className="mt-1.5 text-[13px] text-[var(--text-dim)] underline-offset-2 hover:text-[var(--text)] hover:underline"
             >
               {copy.undo}
             </button>

@@ -72,7 +72,10 @@ export default function ClientPresentationLayout({ viewerApiRef, canExit = true 
     const previous = useUIStore.getState().renderQuality
     useUIStore.getState().setRenderQuality('quality')
     viewer?.setRenderQuality('quality')
+    // Photo look (T-408): the viewer declines it on touch / low-memory devices.
+    void viewer?.setPhotoLook?.(true).catch((e: unknown) => log.warn('photo look unavailable:', e))
     return () => {
+      void viewerApiRef.current?.setPhotoLook?.(false).catch(() => {})
       useUIStore.getState().setRenderQuality(previous)
       viewerApiRef.current?.setRenderQuality(previous)
     }
