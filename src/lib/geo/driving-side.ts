@@ -17,6 +17,7 @@ type Box = readonly [number, number, number, number]
 
 const LEFT: readonly Box[] = [
   [49.8, -8.7, 61, 1.9], // Great Britain, Ireland
+  [49.1, -2.75, 49.75, -2], // Channel Islands
   [35.7, 14.1, 36.1, 14.6], // Malta
   [34.5, 32.2, 35.75, 34.65], // Cyprus
   [24, 122.9, 45.6, 146], // Japan
