@@ -5,7 +5,7 @@
 // cells drew buildings standing on the flat picture of a map. Here the same
 // vector tile that gives a cell its buildings gives it its streets too, with
 // the district's own rules for what a way is (omtTags + resolveFeatureStyle),
-// how wide (roadWidth, sidewalkWidthM) and how high (vertical-network), so the
+// how wide (roadWidth, sidewalkSides) and how high (vertical-network), so the
 // two meet with the same width, tone and level.
 //
 //   mid — pavements, carriageways by class, paths, rail, line paint on the
@@ -27,7 +27,7 @@ import ClipperLib from 'clipper-lib'
 import type { IntPoint, Path, Paths, PolyNode } from 'clipper-lib'
 import { omtTags } from './omt-fallback'
 import { railWidth, resolveFeatureStyle, roadWidth, functionalType, ROAD_CLASS_ROUGHNESS, type RoadClass } from './osm-features'
-import { sidewalkWidthM, SIDEWALK_TONE } from './sidewalks'
+import { ASPHALT_TONE, sidewalkSides, SIDEWALK_TONE } from './sidewalks'
 import { readVerticalTags, type VerticalTags, type FunctionalType } from './vertical'
 import { groupRings, ringArea2, type Pt } from './city-cells'
 
@@ -139,7 +139,8 @@ export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown
     if (vertical.structure === 'tunnel') continue
     const kind = tags.railway ? 'rail' as const : 'road' as const
     const style = resolveFeatureStyle(kind, tags)
-    const tone = style.tone ?? [0.41, 0.41, 0.43]
+    const tone = kind === 'road' && style.roadClass === 'vehicular' && (!style.surface || style.surface === 'asphalt')
+      ? ASPHALT_TONE : style.tone ?? [0.41, 0.41, 0.43]
     if (f.type === 3) {
       if (vertical.structure !== 'ground') continue
       for (const g of groupRings(f.loadGeometry())) out.areas.push({ ...g, tone, rough: PAVED_ROUGH })
@@ -149,7 +150,7 @@ export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown
     const base = (tags.highway ?? '').replace(/_link$/, '')
     const rank = kind === 'rail' ? RAIL_RANK : cls === 'vehicular' ? RANK[base] ?? 12 : cls === 'track' ? 2 : 1
     // Tiles never state a pavement: it is the usual one of the class.
-    const paveM = kind === 'road' && cls === 'vehicular' && vertical.structure === 'ground' ? sidewalkWidthM(tags, true) ?? 0 : 0
+    const paveM = kind === 'road' && cls === 'vehicular' && vertical.structure === 'ground' ? sidewalkSides(tags)?.left ?? 0 : 0
     f.loadGeometry().forEach((part, k) => {
       const pts = part.filter((p, j) => j === 0 || p.x !== part[j - 1].x || p.y !== part[j - 1].y).map((p) => ({ x: p.x, y: p.y }))
       if (pts.length < 2) return

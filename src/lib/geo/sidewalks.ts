@@ -21,24 +21,41 @@ function metres(v: string | undefined): number | null {
   return Number.isFinite(n) && n > 0 && n < 30 ? n : null
 }
 
+/** The pavement either side, metres, left and right of the way as drawn. */
+export interface SidewalkSides {
+  left: number
+  right: number
+  /** True when tags say so. Otherwise it is what such a street has IN A TOWN. */
+  stated: boolean
+}
+
 /**
- * Width of the pavement on EACH side, metres, or null for none. Tags first:
- * `sidewalk=no|none` says none; `sidewalk:width` / `sidewalk:both:width` give
- * the width. Otherwise the class default, and only when `urbanDefaults`.
+ * The pavement beside a street, or null for a class that has none. Tags first,
+ * side by side: `no` is none, `separate` means it is mapped as its own way and
+ * the class width bridges the gap to it, a width is a width.
  */
-export function sidewalkWidthM(tags: Record<string, string> | undefined, urbanDefaults: boolean): number | null {
+export function sidewalkSides(tags: Record<string, string> | undefined): SidewalkSides | null {
   const t = tags ?? {}
   const highway = (t['highway'] ?? '').replace(/_link$/, '')
   if (!(highway in DEFAULT_SIDEWALK_M)) return null
-  const side = t['sidewalk'] ?? t['sidewalk:both']
-  if (side === 'no' || side === 'none') return null
-  const tagged = metres(t['sidewalk:both:width']) ?? metres(t['sidewalk:width'])
-  if (tagged !== null) return tagged
-  if (side === 'both' || side === 'left' || side === 'right' || side === 'separate' || side === 'yes') {
-    return DEFAULT_SIDEWALK_M[highway]
+  const def = DEFAULT_SIDEWALK_M[highway]
+  const both = t['sidewalk:both'] ?? t['sidewalk']
+  const allM = metres(t['sidewalk:both:width']) ?? metres(t['sidewalk:width'])
+  let stated = false
+  const side = (name: 'left' | 'right'): number => {
+    const own = t[`sidewalk:${name}`]
+    const m = metres(t[`sidewalk:${name}:width`]) ?? allM
+    const says = own ?? (both === 'left' || both === 'right' ? (both === name ? 'yes' : 'no') : both)
+    if (says !== undefined || m !== null) stated = true
+    if (says === 'no' || says === 'none') return 0
+    return m ?? def
   }
-  return urbanDefaults ? DEFAULT_SIDEWALK_M[highway] : null
+  const left = side('left'), right = side('right')
+  return { left, right, stated }
 }
 
 /** Pavement tone: Barcelona's grey panot, a little lighter than the tarmac. */
 export const SIDEWALK_TONE: [number, number, number] = [0.6, 0.58, 0.55]
+
+/** Tarmac, near and far alike: the district and the cells beyond it have to meet unseen. */
+export const ASPHALT_TONE: [number, number, number] = [0.205, 0.21, 0.228]

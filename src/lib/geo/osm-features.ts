@@ -54,8 +54,8 @@ import { outsetRing } from './plaza-paving'
 const OUTLINE_INSET_M = 0.25
 import { shanghaiBridgeWidth } from './shanghai-bridges'
 import { riverfrontPromenades, waterfrontEdge } from './riverfront-promenade'
-import { sidewalkWidthM, SIDEWALK_TONE } from './sidewalks'
-import { isBarcelona } from './barcelona-barris'
+import { sidewalkSides, type SidewalkSides } from './sidewalks'
+import { pickLaneTags } from './lane-tags'
 import { hydrologyQueryParts } from './osm-hydro'
 import {
   buildHydroNetwork, joinPatches, structureOf, waterRegimeOf,
@@ -219,6 +219,13 @@ export interface FeatureStyle {
   pedestrianSignal?: boolean
   /** A vehicle signal that also carries the crossing's pedestrian heads. */
   crossingSignal?: boolean
+  /**
+   * A crossing mapped as a NODE on the road (`highway=crossing`), and how it is
+   * painted. Its line is not mapped: it goes straight across the road there.
+   */
+  crossingNode?: CrossingMarkings
+  /** A stop or give-way line mapped as a node on the road. */
+  hold?: 'stop' | 'yield'
   /** Preserve vertical pedestrian access semantics through parsing. */
   accessKind?: 'stairs' | 'escalator' | 'elevator'
   stepCount?: number
@@ -356,6 +363,18 @@ export interface FeatureStyle {
    * has to be surfaced or the basemap shows through it.
    */
   roundabout?: boolean
+  /** The pavement either side of a street — see `sidewalks`. */
+  sidewalk?: SidewalkSides
+  /** The way IS a pavement (`footway=sidewalk`) or the refuge in the middle of a street. */
+  sidewalkWay?: boolean
+  /** The road class, without `_link`: what decides edge lines, gores and kerbs. */
+  highway?: string
+  /** A slip road (`*_link`). */
+  link?: boolean
+  /** Raw `turn:lanes:backward`: the turns of traffic going against the way. */
+  turnLanesBackward?: string
+  /** Bus and cycle lane tags, read by `lane-tags` once the driving side is known. */
+  laneTags?: Record<string, string>
   /**
    * A figure laid into a paved floor. `compass` is a wind rose — the commonest
    * floor mosaic there is, and the heart of Plaça de Catalunya.
@@ -1014,6 +1033,16 @@ export function isCrossing(tags: Record<string, string> | undefined): boolean {
   return false
 }
 
+/** `isCrossing`, minus the ones whose paint is stated to be missing. */
+function isMarkedCrossing(t: Record<string, string>): boolean {
+  return t['crossing:markings'] !== 'no' && t['crossing'] !== 'unmarked' && t['crossing'] !== 'no'
+}
+
+function crossingNodeOf(t: Record<string, string>): CrossingMarkings | undefined {
+  const crosses = t['highway'] === 'crossing' || (t['highway'] === 'traffic_signals' && t['crossing'] === 'traffic_signals')
+  return crosses && isMarkedCrossing(t) ? parseCrossingMarkings(t['crossing:markings']) : undefined
+}
+
 export function roadTone(tags: Record<string, string> | undefined): [number, number, number] {
   // The material beats the guess. `highway` only ever stood in for what a way
   // is paved in; when the survey says so outright, it wins.
@@ -1268,6 +1297,9 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
   // A signalised crossing NODE: the lights pedestrians wait at, one per kerb.
   if (t['crossing'] === 'traffic_signals' && t['highway'] === 'crossing') return 'signal'
   if (t['highway'] === 'elevator') return 'road'
+  // Paint on the road at a node: a crossing, a stop line, a give-way line.
+  if (t['highway'] === 'stop' || t['highway'] === 'give_way') return 'road'
+  if (t['highway'] === 'crossing' && isMarkedCrossing(t)) return 'road'
   if (furnitureKindOf(t)) return 'furniture'
   if (BARRIER_VALUES.has(t['barrier'] ?? '')) return 'barrier'
   // A row of street trees mapped as ONE line — 32 of them in the Eixample box.
@@ -1453,6 +1485,7 @@ export function resolveFeatureStyle(
       signalDirection: d === 'forward' || d === 'backward' || d === 'both' ? d : undefined,
       pedestrianSignal: t['highway'] !== 'traffic_signals',
       crossingSignal: t['highway'] === 'traffic_signals' && t['crossing'] === 'traffic_signals',
+      crossingNode: crossingNodeOf(t),
     }
   }
   if (kind === 'water') {
@@ -1504,6 +1537,16 @@ export function resolveFeatureStyle(
   }
 
   if (kind === 'road') {
+    if (t['highway'] === 'stop' || t['highway'] === 'give_way') {
+      const d = (t['direction'] ?? '').toLowerCase()
+      return {
+        roofShape: 'flat', roofHeightM: 0, hold: t['highway'] === 'stop' ? 'stop' : 'yield',
+        signalDirection: d === 'forward' || d === 'backward' || d === 'both' ? d : undefined,
+      }
+    }
+    if (t['highway'] === 'crossing') {
+      return { roofShape: 'flat', roofHeightM: 0, crossingNode: crossingNodeOf(t), tone: CROSSING_TONE }
+    }
     if (isCrossing(t)) {
       return {
         roofShape: 'flat', roofHeightM: 0, crossing: true, tone: CROSSING_TONE,
@@ -1542,6 +1585,12 @@ export function resolveFeatureStyle(
       // `:forward` is the one-way case restated; we only draw on one-way ways.
       turnLanes: t['turn:lanes'] ?? t['turn:lanes:forward'] ?? undefined,
       roundabout: t['junction'] === 'roundabout' || t['junction'] === 'circular',
+      sidewalk: sidewalkSides(t) ?? undefined,
+      sidewalkWay: t['footway'] === 'sidewalk' || t['footway'] === 'traffic_island' || undefined,
+      highway: t['highway']?.replace(/_link$/, ''),
+      link: t['highway']?.endsWith('_link') || undefined,
+      turnLanesBackward: t['turn:lanes:backward'],
+      laneTags: pickLaneTags(t),
     }
   }
 
@@ -1964,6 +2013,13 @@ export function parseOsmFeatures(
       continue
     }
 
+    if (kind === 'road' && el.type === 'node' && (style.crossingNode || style.hold)) {
+      if (Number.isFinite(el.lat) && Number.isFinite(el.lon)) {
+        out.push({ id: `n${el.id}`, kind, point: { lat: el.lat!, lon: el.lon! }, height, style })
+      }
+      continue
+    }
+
     if (kind === 'water' && style.waterKind === 'fountain' && el.type === 'node') {
       if (Number.isFinite(el.lat) && Number.isFinite(el.lon)) {
         out.push({ id: `n${el.id}`, kind, point: { lat: el.lat!, lon: el.lon! },
@@ -2135,17 +2191,6 @@ export function parseOsmFeatures(
           // metro tunnel is often named only by its line's ref.
           name: el.tags?.['name'] ?? el.tags?.['ref'],
         })
-        // The pavement either side, as a floor under the carriageway (sidewalks).
-        const vertical = readVerticalTags(el.tags)
-        const pavementM = kind === 'road' && style.roadClass !== 'pedestrian' && vertical.structure === 'ground'
-          ? sidewalkWidthM(el.tags, isBarcelona(pts[0].lat, pts[0].lon)) : null
-        const pavement = pavementM ? bufferWaterway(pts, roadWidth(el.tags) + 2 * pavementM) : null
-        if (pavement) {
-          out.push({
-            id: `w${el.id}-sidewalk`, kind, ring: pavement, height,
-            style: { ...style, roadClass: 'pedestrian', surface: 'paving_stones', tone: SIDEWALK_TONE, crossing: undefined },
-          })
-        }
         continue
       }
 
@@ -2628,8 +2673,10 @@ export function buildFeaturesQuery(
     // Nodes are cheap — one coordinate each — so they are not taken from the
     // geometry budget that the ways are competing over.
     [`node["natural"="tree"](${b});`, Math.round(maxElements * 0.35)],
-    [`node["highway"="traffic_signals"](${b});node["crossing"="traffic_signals"](${b});`,
-      Math.round(maxElements * 0.08)],
+    // What is painted or stands ON the road at a node: signals, crossings, stop
+    // and give-way lines. Most crossings in a city are only mapped this way.
+    [`node["highway"~"^(traffic_signals|crossing|stop|give_way)$"](${b});node["crossing"="traffic_signals"](${b});`,
+      Math.round(maxElements * 0.14)],
     // MAPPED street furniture and the barriers that fence parks and gardens.
     // Nodes, and short ways: cheap next to the building budget, and in a city
     // that surveys them — Barcelona does — they are what a street is made of.

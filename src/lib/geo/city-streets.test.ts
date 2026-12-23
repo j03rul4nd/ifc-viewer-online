@@ -95,7 +95,7 @@ describe('city-streets: surfaces', () => {
     const tunnels = (trinitat as Fixture).features.filter((f) => f.p.brunnel === 'tunnel')
     expect(tunnels.length).toBeGreaterThan(0)
     const only: Fixture = { ...(trinitat as Fixture), features: tunnels }
-    expect(decodeStreets(layerOf(only), 't', true).lines).toEqual([])
+    expect(decodeStreets(layerOf(only), 't', () => true).lines).toEqual([])
   })
 
   it('takes the district widths, and draws the main roads alone for a small device', () => {

@@ -452,7 +452,8 @@ describe('roads carried on structures, through buildLinearLayer', () => {
     // Carried, the deck is a full clearance above the road it crosses…
     expect((liftedSpan.hi - liftedSpan.lo) / frame.mToN).toBeGreaterThanOrEqual(5)
     // …and the road underneath has NOT been dragged up with it.
-    expect(liftedSpan.lo).toBeCloseTo(flatSpan.lo, 9)
+    // (The deck's own edge reaches a little under the asphalt beside it.)
+    expect(Math.abs(liftedSpan.lo - flatSpan.lo) / frame.mToN).toBeLessThan(0.2)
   })
 
   // The approach is tagged as an ordinary road, and the solver lifts it at
