@@ -56,6 +56,7 @@ import { IfcImporter } from '@thatopen/fragments'
 import { addImporterClasses } from '../lib/ifc-importer-classes'
 import { validateIfcBuffer } from '../lib/ifc-guards'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
+import { defaultUnresolvedAxes } from '../lib/ifc-placement-axes'
 import type { LoadErrorCode } from '../lib/loading/types'
 
 // Emscripten's pthread implementation uses self.location.href as the URL for
@@ -278,6 +279,11 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     // back (modelCoordination), so real coordinates survive the move.
     const bytes = new Uint8Array(buffer)
     const far = hasFarCoordinates(bytes)
+
+    // An axis the file never defines makes web-ifc turn and move the elements.
+    // These bytes are this worker's own copy; nobody saves them.
+    const axes = defaultUnresolvedAxes(bytes)
+    if (axes > 0) console.warn(`[ifc-parser] ${axes} placement axis reference(s) point at nothing in "${fileName}"; using the default axis`)
 
     post({ type: 'stage', id, stage: 'converting' })
 

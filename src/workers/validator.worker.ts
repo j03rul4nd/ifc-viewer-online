@@ -13,6 +13,7 @@
 import { IfcAPI } from 'web-ifc'
 import type { ValidationIssue, ValidationResult, SpatialNode, SpatialElement, RulesConfig } from '../types'
 import { validateIfcBuffer, assertModelId } from '../lib/ifc-guards'
+import { defaultUnresolvedAxes } from '../lib/ifc-placement-axes'
 import { collectPortedElements } from '../lib/ifc-ports'
 import { ifcClassNameFromCode } from '../lib/ifc-type-names'
 import { createLogger } from '../lib/logger'
@@ -3110,6 +3111,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     }
 
     const data = new Uint8Array(buffer)
+    defaultUnresolvedAxes(data) // the geometry rules read positions
 
     try {
       modelId = api.OpenModel(data)
