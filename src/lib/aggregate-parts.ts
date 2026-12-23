@@ -21,7 +21,8 @@ export interface AggregateSource {
 
 export interface AggregateExpander {
   /** Renderable IDs for `ids`: each one with geometry as is, each one without
-   *  replaced by its geometric descendants (recursively). Unknown IDs drop out. */
+   *  replaced by its geometric descendants (recursively). If that finds
+   *  nothing, the input IDs come back unchanged. */
   expand(modelId: string, ids: readonly number[]): Promise<number[]>
   forget(modelId: string): void
 }
@@ -41,7 +42,7 @@ export function createAggregateExpander(getSource: (modelId: string) => Aggregat
     let c = caches.get(modelId)
     if (!c) {
       c = {
-        geometry: src.idsWithGeometry().then((ids) => new Set(ids), () => new Set<number>()),
+        geometry: src.idsWithGeometry().then((ids) => new Set(ids)),
         children: new Map(),
       }
       caches.set(modelId, c)
@@ -55,7 +56,13 @@ export function createAggregateExpander(getSource: (modelId: string) => Aggregat
       const src = getSource(modelId)
       if (!src) return [...ids]
       const cache = cacheFor(modelId, src)
-      const geometry = await cache.geometry
+      let geometry: Set<number>
+      try { geometry = await cache.geometry } catch { geometry = new Set() }
+      // A failed read, or a model still loading, must not stick for the session.
+      if (geometry.size === 0) {
+        if (caches.get(modelId) === cache) caches.delete(modelId)
+        return [...ids]
+      }
       // Fast path: everything draws itself — exactly the old behaviour.
       if (ids.every((id) => geometry.has(id))) return [...ids]
 
@@ -87,7 +94,9 @@ export function createAggregateExpander(getSource: (modelId: string) => Aggregat
         }
         frontier = next
       }
-      return [...out]
+      // Nothing renderable found (another model's id, unknown id): hand the
+      // IDs back as they were, which is what the renderer got before.
+      return out.size ? [...out] : [...ids]
     },
     forget(modelId) {
       caches.delete(modelId)

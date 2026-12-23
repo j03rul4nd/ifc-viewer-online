@@ -2766,12 +2766,16 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // viewer just feeds it intent and asks it what colour an element should restore
   // to under a transient hover/selection highlight.
   const overlayQueue = new Map<string, Promise<void>>()
+  // Latest isolate / filter request wins: an older async expansion must not paint over it.
+  let isolateGen = 0
+  let filterGen = 0
   const overlay = createOverlayController<FRAGS.MaterialDefinition>({
     getTarget: (modelId) => {
       const model = modelObjects.get(modelId)
       if (!model) return undefined
       const run = (op: () => Promise<void>): Promise<void> => {
-        const next = (overlayQueue.get(modelId) ?? Promise.resolve()).catch(() => undefined).then(op)
+        const next = (overlayQueue.get(modelId) ?? Promise.resolve()).catch(() => undefined)
+          .then(() => (modelObjects.get(modelId) === model ? op() : undefined))
         overlayQueue.set(modelId, next)
         return next
       }
@@ -4163,6 +4167,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       pivotTransforms.delete(modelId)
       modelObjects.delete(modelId)
       aggregates.forget(modelId)
+      overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
       crsPlaced.delete(modelId)
       releaseDatumIfUnused()
@@ -4214,6 +4219,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       await model.dispose()
     }
     for (const id of modelObjects.keys()) aggregates.forget(id)
+    overlayQueue.clear()
     modelObjects.clear()
     modelCoordination.clear()
     crsPlaced.clear()
@@ -4754,6 +4760,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     isolateElements(targets, enabled) {
       if (modelObjects.size === 0) return
       if (!enabled) {
+        ++isolateGen
         // Re-show everything (model-level hidden state is respected by the guard below).
         for (const [modelId, model] of modelObjects) {
           if (modelHidden.has(modelId) || !model.object.visible) continue
@@ -4774,8 +4781,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         wantedByModel.get(mid)!.add(t.expressId)
       }
 
+      const gen = ++isolateGen
       void (async () => {
       for (const [mid, set] of wantedByModel) wantedByModel.set(mid, new Set(await renderIds(mid, [...set])))
+      if (gen !== isolateGen) return
       for (const [modelId, model] of modelObjects) {
         if (modelHidden.has(modelId) || !model.object.visible) continue
         const typeMap = typeMapByModel.get(modelId) ?? new Map<number, string>()
@@ -4795,6 +4804,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     applyFilters(hidden, isolated, hiddenElements, isolatedElement, isolatedModelId) {
       if (modelObjects.size === 0) return
+      const gen = ++filterGen
       const isoModelId = isolatedModelId ?? currentModelId
       if (isolatedElement != null && isoModelId) {
         void renderIds(isoModelId, [isolatedElement]).then((ids) => paintFilters(new Set(ids)))
@@ -4802,6 +4812,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         paintFilters(isolatedElement != null ? new Set([isolatedElement]) : null)
       }
       function paintFilters(isoSet: Set<number> | null): void {
+      if (gen !== filterGen) return
       for (const [modelId, model] of modelObjects) {
         // Skip models hidden at the model level — element-level calls must not
         // re-show a model that the user explicitly hid via ScenePanel.
@@ -5438,6 +5449,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
       modelObjects.delete(modelId)
       aggregates.forget(modelId)
+      overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
       crsPlaced.delete(modelId)
       releaseDatumIfUnused()

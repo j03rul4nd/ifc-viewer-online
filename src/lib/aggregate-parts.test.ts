@@ -31,11 +31,28 @@ describe('createAggregateExpander', () => {
     expect((await x.expand('m', [1])).sort()).toEqual([4, 5, 6])
   })
 
-  it('drops unknown ids and survives cycles', async () => {
-    const src = source([], { 7: { IsDecomposedBy: [8] }, 8: { IsDecomposedBy: [7] } })
+  it('returns unknown / other-model ids unchanged and survives cycles', async () => {
+    const src = source([1], { 7: { IsDecomposedBy: [8] }, 8: { IsDecomposedBy: [7] } })
     const x = createAggregateExpander(() => src)
-    expect(await x.expand('m', [999])).toEqual([])
-    expect(await x.expand('m', [7])).toEqual([])
+    expect(await x.expand('m', [999])).toEqual([999])
+    expect(await x.expand('m', [7])).toEqual([7])
+  })
+
+  it('passes ids through when the geometry read fails, and retries next time', async () => {
+    const src = source([2], { 1: { IsDecomposedBy: [2] } })
+    src.idsWithGeometry.mockRejectedValueOnce(new Error('loading'))
+    const x = createAggregateExpander(() => src)
+    expect(await x.expand('m', [1])).toEqual([1])
+    expect(await x.expand('m', [1])).toEqual([2])
+    expect(src.idsWithGeometry).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not cache an empty geometry set (model not loaded yet)', async () => {
+    const src = source([], {})
+    const x = createAggregateExpander(() => src)
+    expect(await x.expand('m', [4])).toEqual([4])
+    await x.expand('m', [4])
+    expect(src.idsWithGeometry).toHaveBeenCalledTimes(2)
   })
 
   it('caches per model and keys by modelId', async () => {
