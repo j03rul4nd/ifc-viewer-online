@@ -3174,7 +3174,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         const r = await renderIds(model, ids)
         const box = await model.getMergedBox(r)
         let obb: UprightObb | null = null
-        if (!box.isEmpty()) {
+        // Big selections (storeys, categories) would pull all their geometry onto the main thread: keep the AABB.
+        if (!box.isEmpty() && r.length <= 400) {
           try { obb = obbFromPoints(await selectionPoints(model, r), box) } catch { obb = null }
         }
         if (seq !== selectionBoxSeq) return
