@@ -61,7 +61,7 @@ export default function MapCompass({ viewerApiRef }: { viewerApiRef: MutableRefO
         onClick={(e) => { viewerApiRef.current?.turnMapNorth(); letGo(e) }}>
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
           <g ref={drawn}>
-            <path d="M12 2.5 15.6 12H8.4Z" fill="#D9483B" />
+            <path d="M12 2.5 15.6 12H8.4Z" fill="var(--danger)" />
             <path d="M12 21.5 8.4 12h7.2Z" fill="currentColor" opacity="0.45" />
           </g>
         </svg>
