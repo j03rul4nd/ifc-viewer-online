@@ -47,7 +47,7 @@ export interface UseIfcLoaderResult {
   /** Queue remote models (one batch when several); resolves when all settle. */
   loadUrls:        (items: IfcUrlItem[], opts: { origin: JobOrigin; requestId?: string; batchName?: string | null }) => Promise<JobOutcome[]>
   /** Queue raw IFC bytes from a host app; resolves when it settles. */
-  loadBytes:       (fileName: string, bytes: Uint8Array | ArrayBuffer, opts?: { requestId?: string }) => Promise<JobOutcome>
+  loadBytes:       (fileName: string, bytes: Uint8Array | ArrayBuffer, opts?: { requestId?: string; frame?: false }) => Promise<JobOutcome>
   memoryStats:     MemoryStats
   cacheEntries:    CacheEntry[]
   deleteFromCache: (key: string) => Promise<void>
@@ -127,7 +127,7 @@ export function useIfcLoader(opts: UseIfcLoaderOptions): UseIfcLoaderResult {
   const loadBytes = useCallback((
     fileName: string,
     bytes: Uint8Array | ArrayBuffer,
-    o: { requestId?: string } = {},
+    o: { requestId?: string; frame?: false } = {},
   ): Promise<JobOutcome> => submitIfcBytes(fileName, bytes, o).settled, [])
 
   const deleteFromCache = useCallback(async (key: string): Promise<void> => {

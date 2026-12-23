@@ -1,0 +1,27 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { LANGS } from '../../projects/strings'
+import { DICT, viewerT } from './strings'
+
+describe('words of the before / after viewer', () => {
+  const used = new Set<string>()
+  for (const f of readdirSync(__dirname).filter((x) => x.endsWith('.tsx'))) {
+    const code = readFileSync(resolve(__dirname, f), 'utf8')
+    for (const call of code.matchAll(/\bv\(([^()]*)\)/g)) for (const m of call[1].matchAll(/'([^']+)'/g)) if (m[1] !== 'before') used.add(m[1])
+  }
+  it('every text has nine translations with the same values in it, and none is left over', () => {
+    const params = (s: string): string => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join()
+    for (const [en, row] of Object.entries(DICT)) {
+      expect(row, en).toHaveLength(LANGS.length)
+      for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(params(t), en).toBe(params(en)) }
+    }
+    expect(used.size).toBeGreaterThan(5)
+    expect([...used].filter((k) => !DICT[k])).toEqual([])
+    expect(Object.keys(DICT).filter((k) => !used.has(k))).toEqual([])
+  })
+  it('follows the language', () => {
+    expect(viewerT('es-ES', 'Before')).toBe('Antes'); expect(viewerT('es', 'After')).toBe('Después')
+    expect(viewerT('en', 'Opening {{name}}…', { name: 'v3' })).toBe('Opening v3…')
+  })
+})
