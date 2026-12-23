@@ -119,7 +119,10 @@ async function paint(req: PaintRequest): Promise<void> {
       return tile ? [{ tile, left: f.left, top: f.top, right: f.right, bottom: f.bottom }] : []
     })
     const canvas = new OffscreenCanvas(req.width, req.height)
-    const ctx = canvas.getContext('2d')
+    // Drawn in memory by this worker. By default the browser hands the paths to
+    // its GPU process, which draws the page and the 3D view as well: a dense tile
+    // kept that one thread busy for 0.4 to 1.2 s, and the camera stood still.
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw new Error('2d context unavailable in worker')
     let points: PaintedPoint[] = []
     paintTile(ctx as unknown as CanvasRenderingContext2D, getMapStyle(req.styleId), frames, {
