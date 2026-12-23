@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import worker, { deps, resetCaches, cleanup, sendMail, unsubToken } from './worker.js'
-import { readyEmail, lifecycleEmail, STRINGS, EXPIRY_STRINGS, LOCALES, pickLang } from './emails.js'
+import { readyEmail, lifecycleEmail, STRINGS, EXPIRY_STRINGS, MODEL_READY_STRINGS, LOCALES, pickLang } from './emails.js'
 
 const DAY = 86_400_000
 function fakeD1() {
@@ -172,4 +172,25 @@ test('unsubscribe link: bad token rejected, valid token stops trial mails', asyn
 test('sendMail without key does not call Resend', async () => {
   assert.equal(await sendMail({ ...env, RESEND_API_KEY: '' }, 'a@x.com', 's', 't'), false)
   assert.equal(calls.length, 0)
+})
+
+test('a converted model is named in the subject and body, in every locale', () => {
+  const base = { shareUrl: 'https://jobs.test/s/x', expiresAt: now + 7 * DAY, summary: null, unsubUrl: 'https://jobs.test/u' }
+  for (const lang of LOCALES) {
+    assert.equal(MODEL_READY_STRINGS[lang].length, 2)
+    const m = readyEmail({ ...base, lang, modelName: 'Hospital Título nº1.ifc' })
+    assert.ok(m.subject.includes('Hospital Título nº1') && !m.subject.includes('.ifc'), lang)
+    assert.ok(m.text.includes('Hospital Título nº1'), lang)
+  }
+  const odd = readyEmail({ ...base, lang: 'en', modelName: '<b>$&\r\nBcc: x.frag' })
+  assert.ok(!/[\r\n]/.test(odd.subject) && odd.subject.includes('$&'))
+  assert.ok(!odd.html.includes('<b>'))
+  assert.equal(readyEmail({ ...base, lang: 'en', modelName: null }).subject, STRINGS.en.readySubject)
+})
+
+test('the cron retry names a converted model and leaves other kinds generic', async () => {
+  addDone('cmp'); addDone('big')
+  env.DB.raw.prepare("UPDATE jobs SET kind='large_frag', files=? WHERE id='big'").run(JSON.stringify([{ role: 'frag', name: 'Torre.frag', key: 'out/big/model.frag' }]))
+  await cleanup(env)
+  assert.deepEqual(calls.map((c) => c.body.subject).sort(), [STRINGS.en.readySubject, '“Torre” is ready to open'].sort())
 })

@@ -2,6 +2,7 @@
   "sendReport": "Envoyer le rapport à mon équipe",
   "sendFix": "Envoyer l'IFC corrigé à mon équipe",
   "sending": "Envoi…",
+  "uploadNote": "L'envoi charge ces fichiers sur notre serveur. Toute personne ayant le lien peut les télécharger jusqu'à son expiration.",
   "result": {
     "sent": "Envoyé. Votre équipe reçoit un lien par e-mail.",
     "signIn": "Connectez-vous pour l'envoyer à votre équipe.",
@@ -58,6 +59,7 @@
     "offer": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Connectez-vous et nous le convertissons sur notre serveur (fichiers jusqu'à 150 Mo). Vous recevez un e-mail quand c'est prêt.",
     "offerSignedIn": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Nous pouvons le convertir sur notre serveur (fichiers jusqu'à 150 Mo). Vous recevez un e-mail quand c'est prêt.",
     "convert": "Le convertir pour moi",
+    "uploadNote": "Le fichier est envoyé sur notre serveur. Nous supprimons votre IFC après la conversion, et la copie convertie à l'expiration du lien. Toute personne ayant le lien peut l'ouvrir.",
     "uploading": "Envoi…",
     "queued": "En file d'attente.",
     "running": "Conversion…",
