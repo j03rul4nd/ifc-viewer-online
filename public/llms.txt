@@ -163,7 +163,7 @@ Available in English, Spanish (Español), German (Deutsch), and French (Françai
 - [What Is a BIM Health Check? The IFC Health Score Explained](https://www.ifcvieweronline.eu/blog/ifc-health-score-guide/) — How the 0–100 IFC Health Score is calculated, what each threshold means, and how to add it to a project BEP. Best Practices, 7 min.
 - [Duplicate GUIDs in IFC: The Silent Error That Breaks Everything](https://www.ifcvieweronline.eu/blog/duplicate-guids-ifc/) — Why duplicate GlobalIds break BCF workflows, CDE asset registers and Revit link tracking, and how to fix them. Validation, 8 min.
 - [IFC, RVT, NWD, DWG: Which BIM File Format Should You Deliver?](https://www.ifcvieweronline.eu/blog/ifc-vs-rvt-vs-nwd/) — Comparison of open vs proprietary BIM file formats and when to use each for project deliveries. IFC Tips, 9 min.
-- [The 7 Most Common IFC Validation Errors (and How to Fix Them)](https://www.ifcvieweronline.eu/blog/common-ifc-validation-errors/) — Duplicate GUIDs, orphan elements, broken aggregates, spatial hierarchy violations — the errors behind 80% of CDE rejections. Validation, 8 min.
+- [The 7 Most Common IFC Validation Errors (and How to Fix Them)](https://www.ifcvieweronline.eu/blog/common-ifc-validation-errors/) — Duplicate GUIDs, orphan elements, broken aggregates, spatial hierarchy violations — errors that can get a delivery rejected at the CDE. Validation, 8 min.
 - [IFC Health Score: The Single Number Your BIM Team Needs](https://www.ifcvieweronline.eu/blog/ifc-health-score-explained/) — Why a single model quality score matters more than a detailed issue list for project governance. Best Practices, 5 min.
 - [How to Export Clean IFC Files from Revit](https://www.ifcvieweronline.eu/blog/clean-ifc-export-revit/) — Exact Revit IFC export settings that eliminate the most common validation failures before CDE upload. Tool Guides, 7 min.
 - [IFC2x3 vs IFC4: Should You Upgrade Your Export Schema?](https://www.ifcvieweronline.eu/blog/ifc2x3-vs-ifc4/) — What changed in IFC4, which projects should upgrade, and how to avoid breaking existing downstream tools. IFC Tips, 6 min.
@@ -188,7 +188,7 @@ Available in English, Spanish (Español), German (Deutsch), and French (Françai
 
 - [Cómo exportar IFC desde Revit sin errores](https://www.ifcvieweronline.eu/es/blog/como-exportar-ifc-desde-revit/) — Ajustes exactos de Revit para eliminar los errores de validación más comunes antes de subir al CDE. Tool Guides, 7 min.
 - [Health Score IFC: qué es y para qué sirve](https://www.ifcvieweronline.eu/es/blog/health-score-ifc-que-es/) — Cómo se calcula el Health Score 0–100 y por qué tu BEP debería especificar un umbral mínimo de entrega. Best Practices, 6 min.
-- [Los 7 errores IFC más comunes (y cómo corregirlos)](https://www.ifcvieweronline.eu/es/blog/errores-ifc-mas-comunes/) — GUIDs duplicados, elementos huérfanos, jerarquía espacial rota — los errores detrás del 80% de rechazos en CDE. Validation, 8 min.
+- [Los 7 errores IFC más comunes (y cómo corregirlos)](https://www.ifcvieweronline.eu/es/blog/errores-ifc-mas-comunes/) — GUIDs duplicados, elementos huérfanos, jerarquía espacial rota — errores que pueden hacer que el CDE rechace una entrega. Validation, 8 min.
 - [IFC, RVT, NWD: qué formato entregar en cada fase](https://www.ifcvieweronline.eu/es/blog/ifc-vs-rvt-que-entregar/) — Comparativa de formatos BIM abiertos y propietarios y cuándo usar cada uno en entregas de proyecto. IFC Tips, 9 min.
 
 ### German articles (Deutsch)
