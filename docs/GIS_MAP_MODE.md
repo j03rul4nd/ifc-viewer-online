@@ -272,9 +272,8 @@ paints them in the basemap's paint worker from the **z14 vector tiles the
 basemap already fetched** (OpenFreeMap serves them `max-age` ten years, so the
 second read is the browser cache) and the relief's material mixes them over
 the big texture. 22–46 ms per square off the main thread; three squares ≈ 67 MB
-of GPU memory, given back 8 s after the view leaves. Street names are painted
-into the innermost square only — a name in a coarser square would be twice the
-size and cut by the square inside it. Vector providers only: for a raster
+of GPU memory, given back 8 s after the view leaves. No names are
+painted into the squares (see "Screen-space place names"). Vector providers only: for a raster
 provider sharper squares would mean more image tiles from someone else's
 server, so those keep the single texture.
 
@@ -674,7 +673,12 @@ labels — places, water names, POIs, house numbers — are no longer baked into
 the ground: the painter hands them (per-layer budgeted) to a label layer that
 draws them as sprites (`sizeAttenuation:false`, no fog, no tone mapping):
 upright, constant CSS size, collision-resolved over the WHOLE screen, fading
-in/out. Street names stay painted along their streets. Sprites, not an HTML
+in/out. Street names are sprites too since December 2026, turned along their
+street: painted on the ground they lay under the 3D roads, trees and buildings,
+which left pieces of them. No name is depth-tested. One dot per name asks the GPU
+(an occlusion query, `basemap/label-spots.ts`) whether its spot is in view, and
+the whole name shows or stays away. Names keep clear of the edges of the view and
+of the panels over it (`basemap/screen-covers.ts`). Sprites, not an HTML
 overlay, so the names appear in every capture (PNG, GIF, video).
 
 - Only regions the engine is DISPLAYING contribute. GeneratedSurfacePlugin
@@ -704,8 +708,7 @@ p90 674 ms / worst 1.6 s: `closePath()` is linear in the current path's length
 in Chrome (749 ms of an 831 ms tile), and one `fill()` over 20k footprints is
 ~18× slower than chunks of 256. Both are documented at the call sites.
 
-**Known limits / next steps.** Street names are still ground-baked (by design,
-they follow the street); place names moved to screen space (see below). Painting runs on the main thread (cheap now);
+**Known limits / next steps.** Place and street names are drawn in screen space (see below). Painting runs on the main thread (cheap now);
 moving it to an `OffscreenCanvas` worker is the scale-out. The 2D placement
 minimap now uses the vector painter too (see below).
 
@@ -1375,5 +1378,5 @@ The flat map in `balanced` averages 0.44 px/texel, below the 1.5 threshold, so t
 - **Horizon.** A name further from the eye than `HORIZON_FACTOR` (3) × the eye–focus distance is not placed (focus = where the view's centre ray meets the map, ray at least 3° below the horizontal). Measured at Catalunya with no limit the far names were Vic 61 km, Igualada 51 km, Terrassa 24 km (view `baja`). Farthest name kept per factor, `baja`: 6 → 4.0 km, 4 and 3 → 2.7 km, 2 → 1.6 km (drops Gràcia and Sagrada Família). 3 chosen: same names as 4 in `baja`, district names to 5.2 km in `amplia`.
 - **Model gap.** The keep-out is the convex hull of the model box's 8 projected corners, not its rectangle (`screenHullOf`, `boxHitsHull`). 40 random views (20 per site, 80–1 480 m, 15–75° pitch): 0 names overlapping the outline, checked by an independent point-in-polygon test.
 - **Hysteresis.** Names placed the frame before rank `KEEP_BONUS` (120) higher. 10 stops per site, names in the first still frame vs 1 s later: with hysteresis no name was removed in any of the 20 stops; without it, 3 removals at Catalunya stop 4. The share changed is still above 20 % in 2/10 Catalunya stops (12→19, 14→19): those are names ADDED as tiles finish loading after the stop, not swaps. El Carmel: 0 % in all stops.
-- **Street names on the ground.** The innermost detail square is painted without street names when the ground at the focus is seen at under 20° (`MIN_STREET_NAME_ANGLE_RAD`; the angle comes from `geo-system.ts` `updateViewDetail`). Quads per street (upright textured names) were NOT built: close to the ground the bench measures 2–3 fps panning and the cost is drawing (WP0), and a quad per street name adds a draw call and a texture each; the angle rule removes the unreadable case at no cost.
+- **Street names on the ground.** Not painted there any more (see "Screen-space place names"): the rule that left them out below 20° went with them. At most ten are on screen, one draw call each.
 - Not fixed: El Carmel `calle` (25 m on the hillside) still shows 8 names, because `STREET_LEVEL_M` is measured from the flat map plane, not from the ground.

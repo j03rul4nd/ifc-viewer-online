@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
-import { clearance, createScreenLabelLayer, labelInk, labelKey, settleAnswer, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
+import { clearance, createScreenLabelLayer, labelInk, labelKey, readableAngle, settleAnswer, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
 import type { LabelLayer } from './map-styles'
 
 // The layer needs a canvas to write on; only its measurements matter here.
@@ -225,5 +225,40 @@ describe('names while the view turns slowly', () => {
       draw(layer, camera, true)
       expect(shown(layer)).toHaveLength(1)
     }
+  })
+})
+
+describe('street names', () => {
+  /** A street through (x, y), `half` metres to each side, running `deg` north of east. */
+  const street = (text: string, x: number, y: number, half: number, deg = 0): ScreenLabelCandidate => ({
+    ...name('road-name', text, x, y),
+    along: { nx: half * Math.cos(deg * Math.PI / 180), ny: half * Math.sin(deg * Math.PI / 180) },
+  })
+
+  it('lie along the street, whole, and never upside down', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [street('Gran Via', 0, 0, 100, 30)])
+    const camera = new THREE.PerspectiveCamera(60, VIEW.width / VIEW.height, 0.1, 10_000)
+    camera.position.set(0, 300, 0.001)
+    camera.lookAt(0, 0, 0)
+    camera.updateMatrixWorld()
+    run(layer, camera, SETTLED)
+    expect(shown(layer)[0].material.rotation).toBeCloseTo(Math.PI / 6, 2)
+    expect(shown(layer)[0].material.depthTest).toBe(false)
+    expect(readableAngle(Math.PI, 0)).toBeCloseTo(0, 9)
+    expect(readableAngle(-Math.PI * 0.75, 0)).toBeCloseTo(Math.PI / 4, 9)
+  })
+
+  it('do not turn over and back near the vertical', () => {
+    const up = Math.PI / 2
+    expect(readableAngle(up + 0.05, up - 0.05)).toBeCloseTo(up + 0.05, 9)
+    expect(readableAngle(up + 0.4, up)).toBeCloseTo(0.4 - up, 9)
+  })
+
+  it('are left out where the street is shorter than its name', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [street('Carrer de la Marina', 0, 0, 10)])
+    run(layer, lookingDown45(), SETTLED)
+    expect(shown(layer)).toHaveLength(0)
   })
 })

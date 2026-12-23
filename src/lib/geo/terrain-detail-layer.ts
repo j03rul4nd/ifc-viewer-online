@@ -141,8 +141,6 @@ export interface TerrainDetailView {
   texelN: number
   /** Device pixels per CSS pixel the squares are styled for (≤ 2). */
   dpr: number
-  /** Angle of the view ray above the ground at the focus, radians. */
-  viewAngleRad?: number
 }
 
 export interface TerrainDetailLayer {
@@ -232,7 +230,7 @@ export function createTerrainDetailLayer(opts: {
   // Wanted still? A square for a zoom the view has left is dropped; one for the
   // same zoom a step away is kept — it is nearer than what it replaces, and the
   // right one is already on its way.
-  const stillWanted = (level: DetailLevel): boolean => wanted.some((w) => w.z === level.z && w.labels === level.labels)
+  const stillWanted = (level: DetailLevel): boolean => wanted.some((w) => w.z === level.z)
 
   function request(level: DetailLevel, nowMs: number): void {
     if (!source) return
@@ -267,10 +265,10 @@ export function createTerrainDetailLayer(opts: {
         language: src.language,
         frames: detailFrames(level, budget.size),
         rasters,
-        // Point names belong to the screen-space layer; they are handed back
-        // and dropped here, never baked.
+        // Names belong to the screen-space layer (the map tiles hand them over);
+        // here they are dropped, never baked.
         collect: true,
-        groundLabels: level.labels,
+        groundLabels: false,
         fontBase: new URL(`${import.meta.env.BASE_URL}fonts/`, location.href).href,
       }, abort.signal)
       } catch (err) { return closeRasters(err) }
@@ -376,7 +374,7 @@ ${Array.from({ length: SLOTS }, (_, i) => `	sampledDiffuseColor.rgb = mixDetail(
         ? planDetailLevels({
           focus: { nx: view.focusNx, ny: view.focusNy }, texelN: view.texelN,
           patch: opts.patch, baseTexelN: opts.baseTexelN(),
-          size: budget.size, maxLevels: budget.maxLevels, viewAngleRad: view.viewAngleRad,
+          size: budget.size, maxLevels: budget.maxLevels,
         })
         : []
       for (let i = uploads.length - 1; i >= 0; i--) if (!stillWanted(uploads[i].level)) uploads.splice(i, 1)[0].drop()

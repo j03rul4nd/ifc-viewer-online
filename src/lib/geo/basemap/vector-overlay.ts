@@ -170,6 +170,7 @@ export function createVectorOverlay(opts: VectorOverlayOptions): object {
               const ny = ry1 - (c.y / H) * (ry1 - ry0)
               list.push({
                 key: labelKey(layer.id, c.text, nx, ny), text: c.text, nx, ny,
+                along: c.along && { nx: (c.along.x / W) * (rx1 - rx0), ny: -(c.along.y / H) * (ry1 - ry0) },
                 priority: c.priority, cssSize: c.cssSize, layer, props: c.props,
               })
             }
@@ -288,6 +289,7 @@ export function createVectorOverlay(opts: VectorOverlayOptions): object {
             const ny = ry1 - (c.y / H) * (ry1 - ry0)
             list.push({
               key: labelKey(c.layer.id, c.text, nx, ny), text: c.text, nx, ny,
+              along: c.along && { nx: (c.along.x / W) * (rx1 - rx0), ny: -(c.along.y / H) * (ry1 - ry0) },
               priority: c.priority, cssSize: c.cssSize ?? 12, layer: c.layer, props: c.props,
             })
           }

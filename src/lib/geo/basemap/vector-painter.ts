@@ -46,16 +46,16 @@ export interface PaintOptions {
   /** Raster sources mixed in: `under` after the background, `over` before labels. */
   rasters?: RasterDraw[]
   /**
-   * When set, POINT labels (places, water, POIs, house numbers) are not baked
-   * into the tile: they are handed here — budgeted per layer, best first — for
-   * the screen-space label layer. Line labels (streets) stay on the ground.
+   * When set, no label is baked into the tile: they are handed here — budgeted
+   * per layer, best first — for the screen-space label layer. Point labels leave
+   * their collisions to the screen; line labels (streets) come already placed,
+   * with the piece of street they fit on (`along`).
    */
   collectPoints?: (cands: LabelCandidate[]) => void
   /**
-   * Bake line labels (street names) into the tile. Default true. The relief
-   * drape turns it off: it is painted at ~2 m per pixel, so a 12 px street
-   * name lies on the ground 20 m tall, a smear across a street near the
-   * camera (Chuo-dori across Tochōmae), and no smaller size would be legible.
+   * Use line labels (street names) at all. Default true. Off for the pictures
+   * laid over the relief: the tiles under them already hand the names over, and
+   * a name painted there would lie under the 3D roads and buildings, in pieces.
    */
   groundLabels?: boolean
 }
@@ -281,6 +281,8 @@ export interface LabelCandidate {
   budget?: number
   /** Authored size in CSS px, before the texel scale (for screen labels). */
   cssSize?: number
+  /** Line labels: from the anchor to the end of its straight piece, canvas px. */
+  along?: { x: number; y: number }
 }
 
 export function boxesOverlap(a: Box, b: Box): boolean {
@@ -380,7 +382,8 @@ function collectLabels(
         const ex = hw * cos + hh * sin, ey = hw * sin + hh * cos
         const c: LabelCandidate = {
           text, priority: layer.priority(f.props, o.zoom), layer, props: f.props,
-          x: bx, y: by, angle: bAngle, fontSize: size,
+          x: bx, y: by, angle: bAngle, fontSize: size, cssSize: sizeCss,
+          along: { x: (Math.cos(bAngle) * best) / 2, y: (Math.sin(bAngle) * best) / 2 },
           box: { x0: bx - ex, y0: by - ey, x1: bx + ex, y1: by + ey },
           budget,
         }
@@ -454,9 +457,9 @@ export function paintTile(ctx: CanvasRenderingContext2D, style: MapStyle, frames
 
   const cands: LabelCandidate[] = []
   for (const l of labelLayers) cands.push(...collectLabels(ctx, l, frames, o, family))
-  let onGround = cands
+  const lines = o.collectPoints ? cands.filter((c) => c.layer.placement !== 'point') : cands
+  const kept = o.groundLabels === false ? [] : placeLabels(lines, o.width, o.height, 2, o.pixelScale)
   if (o.collectPoints) {
-    onGround = cands.filter((c) => c.layer.placement !== 'point')
     // Per-layer budget, best first — the density rule still holds; the
     // collisions are left to the screen, which sees every tile at once.
     const byLayer = new Map<string, LabelCandidate[]>()
@@ -466,14 +469,14 @@ export function paintTile(ctx: CanvasRenderingContext2D, style: MapStyle, frames
       list.push(c)
       byLayer.set(c.layer.id, list)
     }
-    const out: LabelCandidate[] = []
+    const out: LabelCandidate[] = [...kept]
     for (const list of byLayer.values()) {
       list.sort((a, b) => b.priority - a.priority)
       const n = list[0]?.budget ?? list.length
       out.push(...list.slice(0, n))
     }
     o.collectPoints(out)
+    return
   }
-  const kept = o.groundLabels === false ? [] : placeLabels(onGround, o.width, o.height, 2, o.pixelScale)
   for (const c of kept) drawLabel(ctx, c, o, family)
 }

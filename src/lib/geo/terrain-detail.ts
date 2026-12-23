@@ -46,14 +46,6 @@ const SNAP_FRACTION = 4
  * zoom level = a texel of at most 1.23 device px where the camera looks.
  */
 const ZOOM_SLACK = 0.3
-/**
- * Street names are painted into the ground, so they lie in perspective. Seen
- * at less than this angle above the ground they are smeared slivers that
- * read as noise, not names: below it the innermost square is painted without
- * them (WP5, docs/GIS_MAP_MODE.md "Names, second pass").
- */
-export const MIN_STREET_NAME_ANGLE_RAD = (20 * Math.PI) / 180
-
 /** Normalized mercator units (world = 1) per texel at a style zoom. */
 export function detailTexelN(z: number): number {
   return 1 / (STYLE_TILE_PX * 2 ** z)
@@ -67,9 +59,7 @@ export interface DetailLevel {
   cy: number
   /** Half of its side, same units. */
   half: number
-  /** Whether street names are painted into it (innermost square only). */
-  labels: boolean
-  /** Identity: same zoom, same cell, same labels = same pixels. */
+  /** Identity: same zoom, same cell = same pixels. */
   key: string
 }
 
@@ -86,8 +76,6 @@ export interface DetailPlanInput {
   size: number
   /** Most squares alive at once. */
   maxLevels: number
-  /** Angle between the view ray at the focus and the ground, radians. Unknown = names on. */
-  viewAngleRad?: number
 }
 
 /**
@@ -110,15 +98,9 @@ export function planDetailLevels(i: DetailPlanInput): DetailLevel[] {
     const step = (half * 2) / SNAP_FRACTION
     const ix = Math.round(focus.nx / step)
     const iy = Math.round(focus.ny / step)
-    const labels = z === z0 && streetNamesReadable(i.viewAngleRad)
-    out.push({ z, cx: ix * step, cy: iy * step, half, labels, key: `${z}/${ix}/${iy}${labels ? '/n' : ''}` })
+    out.push({ z, cx: ix * step, cy: iy * step, half, key: `${z}/${ix}/${iy}` })
   }
   return out
-}
-
-/** Whether street names painted on the ground read at this view angle. */
-export function streetNamesReadable(viewAngleRad: number | undefined): boolean {
-  return viewAngleRad === undefined || !(viewAngleRad < MIN_STREET_NAME_ANGLE_RAD)
 }
 
 export interface DetailFrame {

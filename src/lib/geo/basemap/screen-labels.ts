@@ -2,19 +2,21 @@
 // Place names drawn the way Mapbox draws them: upright, at a constant size on
 // screen, collision-resolved across the WHOLE view, fading in and out.
 //
-// Until now every label was painted into the ground textures. That is right
-// for street names (they belong along the street), but for a city, a
-// neighbourhood or a POI it meant text lying flat in perspective, shrinking
+// Labels used to be painted into the ground textures. For a city, a
+// neighbourhood or a POI that meant text lying flat in perspective, shrinking
 // with distance and breathing ×0.7–×1.4 every time a tile swapped for its
-// children — and two tiles could each place the same name.
+// children — and two tiles could each place the same name. For a street it
+// meant a name under the 3D roads, trees and buildings that stand on that
+// ground: "siol" was all that was left of one in Helsinki. Street
+// names are drawn here too, turned along their street.
 //
 // Why sprites in the 3D scene and not an HTML overlay: an overlay is invisible
 // to every capture path (PNG, GIF, captureStream video). Sprites with
 // sizeAttenuation:false are rendered by the same renderer, so the names are in
 // the screenshot, the clip and the social export.
 //
-// Data flow: the vector painter hands this layer the point-label candidates of
-// each region it paints (in normalized mercator coords); the layer keeps them
+// Data flow: the vector painter hands this layer the label candidates of each
+// region it paints (in normalized mercator coords); the layer keeps them
 // per region and, each frame, uses only the regions the tile engine is
 // currently DISPLAYING — so a name from a cached tile of another zoom never
 // shows up.
@@ -33,7 +35,7 @@ export const SCREEN_LABEL_HIDE = new Set<string>()
 if (import.meta.env?.DEV) (globalThis as Record<string, unknown>).__screenLabelHide = SCREEN_LABEL_HIDE
 
 /**
- * Names of one spot (POIs, house numbers) stay away while a building, a tree or
+ * Names of one spot (POIs, house numbers, streets) stay away while a building, a tree or
  * a ridge hides that spot, instead of floating over it (T-364). Place names
  * always show: they name an area, not a spot behind a tree.
  *
@@ -41,7 +43,7 @@ if (import.meta.env?.DEV) (globalThis as Record<string, unknown>).__screenLabelH
  * depth-tested itself: it stands upright on the ground, so the ground in front
  * of it is nearer than the name and cut off its lower half.
  */
-const SPOT_LAYERS = new Set(['poi', 'housenumber'])
+const SPOT_LAYERS = new Set(['poi', 'housenumber', 'road-name', 'waterway-name'])
 /**
  * The spot is looked for this high above the ground, metres: over a quay, a
  * kerb or a hedge, under a roof or a tree.
@@ -65,6 +67,12 @@ export interface ScreenLabelCandidate {
   cssSize: number
   layer: LabelLayer
   props: Props
+  /**
+   * Street names: from the anchor to the end of the straight piece of street
+   * they were placed on. The name lies along it on screen, and only where the
+   * street is long enough to carry it.
+   */
+  along?: { nx: number; ny: number }
 }
 
 export interface ScreenLabelLayer {
@@ -124,7 +132,7 @@ const MAX_VISIBLE = 90
  * 32 names, mostly bus stops. A map names a few places well.
  */
 const SCREEN_QUOTA: Readonly<Record<string, number>> = {
-  place: 18, poi: 12, 'water-name': 6, housenumber: 24,
+  place: 18, poi: 12, 'water-name': 6, housenumber: 24, 'road-name': 10, 'waterway-name': 3,
 }
 /** Priority added to a POI at the bottom of the screen (nearest the viewer). */
 const NEAR_BONUS = 40
@@ -218,6 +226,8 @@ interface Entry {
   h: number
   /** Where along its width the place is, CSS px. */
   anchorX: number
+  /** Turn on screen, radians counterclockwise (street names). */
+  angle: number
   opacity: number
   target: number
   /** Whether its spot is in view; null until the first answer from this view. */
@@ -274,42 +284,55 @@ export function labelInk(
   }
 }
 
-function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string): { tex: THREE.CanvasTexture; w: number; h: number; anchorX: number } | null {
-  if (typeof document === 'undefined') return null
+const DOT_R = 3.5
+const DOT_GAP = 5
+
+const textOf = (c: ScreenLabelCandidate): string => (c.layer.uppercase ? c.text.toLocaleUpperCase() : c.text)
+
+function setFont(g: CanvasRenderingContext2D, c: ScreenLabelCandidate, family: string): void {
   const l = c.layer
-  const size = c.cssSize
-  const text = l.uppercase ? c.text.toLocaleUpperCase() : c.text
-  const font = `${l.italic ? 'italic ' : ''}${l.weight} ${size}px ${family}`
+  g.font = `${l.italic ? 'italic ' : ''}${l.weight} ${c.cssSize}px ${family}`
+  g.textBaseline = 'middle'
+  try { (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${l.letterSpacing ?? 0}px` } catch { /* older engines */ }
+}
+
+interface LabelSize { w: number; h: number; anchorX: number; inkLeft: number }
+
+/** The size of a name on screen, before any picture of it exists. */
+function measureLabel(g: CanvasRenderingContext2D, c: ScreenLabelCandidate, family: string): LabelSize {
+  setFont(g, c, family)
+  const ink = labelInk(g.measureText(textOf(c)), c.cssSize)
+  const halo = c.layer.haloWidth
+  const dot = !!c.layer.dot?.(c.props)
+  const w = Math.ceil(ink.left + ink.right + halo * 2 + (dot ? DOT_R * 2 + DOT_GAP : 0) + 2)
+  // A dot marks the place itself; a name without one is centred on it.
+  return { w, h: Math.ceil(ink.height + halo * 2), anchorX: dot ? halo + 1 + DOT_R : w / 2, inkLeft: ink.left }
+}
+
+function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string): (LabelSize & { tex: THREE.CanvasTexture }) | null {
+  if (typeof document === 'undefined') return null
   const canvas = document.createElement('canvas')
   const g = canvas.getContext('2d')
   if (!g) return null
-  const spacing = l.letterSpacing ?? 0
-  const setFont = (): void => {
-    g.font = font
-    g.textBaseline = 'middle'
-    try { (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${spacing}px` } catch { /* older engines */ }
-  }
-  setFont()
-  const ink = labelInk(g.measureText(text), size)
+  const l = c.layer
+  const text = textOf(c)
+  const size = measureLabel(g, c, family)
+  const { w: wCss, h: hCss } = size
   const dot = l.dot ? l.dot(c.props) : null
-  const dotR = dot ? 3.5 : 0
   const halo = l.haloWidth
-  const dotW = dot ? dotR * 2 + 5 : 0
-  const wCss = Math.ceil(ink.left + ink.right + halo * 2 + dotW + 2)
-  const hCss = Math.ceil(ink.height + halo * 2)
   canvas.width = Math.max(1, Math.round(wCss * dpr))
   canvas.height = Math.max(1, Math.round(hCss * dpr))
   g.scale(dpr, dpr)
-  setFont() // sizing the canvas forgot it
+  setFont(g, c, family) // sizing the canvas forgot it
   g.lineJoin = 'round'
   let x = halo + 1
   if (dot) {
-    g.beginPath(); g.arc(x + dotR, hCss / 2, dotR, 0, Math.PI * 2)
+    g.beginPath(); g.arc(x + DOT_R, hCss / 2, DOT_R, 0, Math.PI * 2)
     g.fillStyle = dot; g.fill()
     g.lineWidth = 1; g.strokeStyle = l.halo; g.stroke()
-    x += dotW
+    x += DOT_R * 2 + DOT_GAP
   }
-  x += ink.left
+  x += size.inkLeft
   g.textAlign = 'left'
   g.lineWidth = halo * 2
   g.strokeStyle = l.halo
@@ -320,8 +343,7 @@ function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string):
   tex.colorSpace = THREE.SRGBColorSpace
   tex.minFilter = THREE.LinearFilter
   tex.generateMipmaps = false
-  // A dot marks the place itself; a name without one is centred on it.
-  return { tex, w: wCss, h: hCss, anchorX: dot ? halo + 1 + dotR : wCss / 2 }
+  return { ...size, tex }
 }
 
 export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, sans-serif"): ScreenLabelLayer {
@@ -387,6 +409,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     e.w = drawn.w
     e.h = drawn.h
     e.anchorX = drawn.anchorX
+    s.material.rotation = e.angle
     s.center.set(drawn.anchorX / drawn.w, 0.5)
     group.add(s)
   }
@@ -397,6 +420,39 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     e.sprite.material.map?.dispose()
     e.sprite.material.dispose()
     e.sprite = null
+  }
+
+  let ruler: CanvasRenderingContext2D | null = null
+  /** Its size, measured once; false where there is nothing to measure with. */
+  function ensureSize(e: Entry): boolean {
+    if (e.w > 0) return true
+    if (typeof document === 'undefined') return false
+    ruler ??= document.createElement('canvas').getContext('2d')
+    if (!ruler) return false
+    const m = measureLabel(ruler, e.cand, fontFamily)
+    e.w = m.w; e.h = m.h; e.anchorX = m.anchorX
+    return true
+  }
+
+  /**
+   * Turn a street name along its street as the view shows it. False when the
+   * street, seen from here, is shorter than its name.
+   */
+  function layAlong(e: Entry, tileFrame: THREE.Matrix4, camera: THREE.Camera, viewport: { width: number; height: number }): boolean {
+    const a = e.cand.along
+    if (!a) return true
+    const ends = [1, -1].map((side) => {
+      corner.set(e.cand.nx - 0.5 + side * a.nx, e.cand.ny - 0.5 + side * a.ny, 0).applyMatrix4(tileFrame)
+      corner.y = e.world.y
+      corner.project(camera)
+      return { x: (corner.x * viewport.width) / 2, y: (corner.y * viewport.height) / 2, ok: corner.z > -1 && corner.z < 1 }
+    })
+    if (!ends[0].ok || !ends[1].ok) return false
+    const dx = ends[0].x - ends[1].x, dy = ends[0].y - ends[1].y
+    if (Math.hypot(dx, dy) < e.w) return false
+    e.angle = readableAngle(Math.atan2(dy, dx), e.angle)
+    if (e.sprite) e.sprite.material.rotation = e.angle
+    return true
   }
 
   function onAnswer(key: string, inView: boolean): void {
@@ -497,7 +553,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       }
       for (const [k, c] of live) {
         if (!entries.has(k)) entries.set(k, {
-          cand: c, sprite: null, world: new THREE.Vector3(), groundAt: -Infinity, w: 0, h: 0, anchorX: 0, opacity: 0, target: 0,
+          cand: c, sprite: null, world: new THREE.Vector3(), groundAt: -Infinity, w: 0, h: 0, anchorX: 0, angle: 0, opacity: 0, target: 0,
           inView: null, against: 0, asking: false, askedAt: -Infinity, askedView: -1,
         })
       }
@@ -545,13 +601,12 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         v.project(camera)
         if (v.z > 1 || v.z < -1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) continue
         if (SCREEN_LABEL_HIDE.has(e.cand.layer.id)) { if (e.sprite) e.sprite.visible = false; continue }
-        // Only now, for a name that is actually on screen, rasterise it - unless
-        // its spot is hidden or still to be asked about.
+        // Only now, for a name that is actually on screen, measure it - unless its
+        // spot is hidden or still to be asked about.
         if (!SPOT_LAYERS.has(e.cand.layer.id) || e.inView) {
-          ensureSprite(e, dpr)
-          if (!e.sprite) continue
-          e.sprite.position.copy(e.world)
+          if (!ensureSize(e)) continue
         }
+        if (e.w > 0 && !layAlong(e, tileFrame, camera, viewport)) continue
         const sy = ((1 - v.y) / 2) * viewport.height
         // In a pitched view the bottom of the screen is near the viewer: among
         // POIs and house numbers, nearer wins (places keep their pure rank —
@@ -559,8 +614,8 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         const near = e.cand.layer.id === 'poi' || e.cand.layer.id === 'housenumber'
           ? NEAR_BONUS * (sy / Math.max(1, viewport.height)) : 0
         onScreen.push({
-          key: e.cand.key, layerId: e.cand.layer.id, text: e.cand.text, priority: e.cand.priority + near, w: e.w, h: e.h,
-          sx: ((v.x + 1) / 2) * viewport.width + e.w / 2 - e.anchorX, sy,
+          key: e.cand.key, layerId: e.cand.layer.id, text: e.cand.text, priority: e.cand.priority + near,
+          ...boxAt(e, ((v.x + 1) / 2) * viewport.width, sy),
         })
       }
       const wasPlaced = new Set(placedKeys)
@@ -601,6 +656,10 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         distOf.clear()
         for (const key of placedKeys) {
           const e = entries.get(key)!
+          // The picture of a name is drawn once it has a place.
+          ensureSprite(e, dpr)
+          if (!e.sprite) continue
+          e.sprite.position.copy(e.world)
           e.target = 1
         }
       }
@@ -619,9 +678,9 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
             // take them out before the edge or a panel cuts them.
             e.sprite.scale.set(e.w * perPx, e.h * perPx, 1)
             v.copy(e.sprite.position).project(camera)
-            opacity *= Math.min(1, Math.max(0, clearance(boxOf({
-              sx: ((v.x + 1) / 2) * viewport.width + e.w / 2 - e.anchorX, sy: ((1 - v.y) / 2) * viewport.height, w: e.w, h: e.h,
-            }), viewport, covers) / CLEAR_PX))
+            opacity *= Math.min(1, Math.max(0, clearance(
+              boxOf(boxAt(e, ((v.x + 1) / 2) * viewport.width, ((1 - v.y) / 2) * viewport.height)), viewport, covers,
+            ) / CLEAR_PX))
           }
           e.sprite.material.opacity = opacity
           e.sprite.visible = opacity > 0.01
@@ -681,6 +740,24 @@ export function labelHorizonM(heightM: number, dirY: number, factor = HORIZON_FA
 export type ScreenBox = [number, number, number, number]
 /** A point on screen, CSS px. */
 export type ScreenPoint = [number, number]
+
+/**
+ * The angle a line of text is written at so that it is never upside down. Near
+ * the vertical it keeps the way it already reads (`was`) for a few degrees more,
+ * or a name along a street seen end on would turn over and back.
+ */
+export function readableAngle(angle: number, was: number): number {
+  const turn = (a: number) => a - Math.PI * Math.round(a / Math.PI) // to (-90, 90]
+  const a = turn(angle)
+  const other = a > 0 ? a - Math.PI : a + Math.PI
+  return Math.abs(other) < Math.PI / 2 + 0.15 && Math.abs(other - was) < 0.3 ? other : a
+}
+
+/** The upright rectangle a name fills on screen with its place at (px, py). */
+function boxAt(e: { w: number; h: number; anchorX: number; angle: number }, px: number, py: number): { sx: number; sy: number; w: number; h: number } {
+  const cos = Math.abs(Math.cos(e.angle)), sin = Math.abs(Math.sin(e.angle))
+  return { sx: px + e.w / 2 - e.anchorX, sy: py, w: e.w * cos + e.h * sin, h: e.w * sin + e.h * cos }
+}
 
 /** The rectangle of a name centred at (sx, sy). */
 export function boxOf(it: { sx: number; sy: number; w: number; h: number }): ScreenBox {

@@ -36,9 +36,9 @@ export interface PaintRequest {
   language: string
   frames: PaintFrameSpec[]
   rasters: RasterDraw[]
-  /** Hand point labels back instead of baking them (screen-space layer on). */
+  /** Hand labels back instead of baking them (screen-space layer on). */
   collect: boolean
-  /** Bake street names into the picture (default true). */
+  /** Street names, baked or handed back (default true). */
   groundLabels?: boolean
   /** Where the product's fonts are served (`${BASE_URL}fonts/`). */
   fontBase: string
@@ -52,6 +52,8 @@ export interface PaintedPoint {
   cssSize: number
   x: number
   y: number
+  /** Street names: from there to the end of the straight piece, canvas px. */
+  along?: { x: number; y: number }
   layerId: string
   props: Record<string, unknown>
 }
@@ -133,7 +135,7 @@ async function paint(req: PaintRequest): Promise<void> {
         ? (cands) => {
           points = cands.map((c) => ({
             text: c.text, priority: c.priority, cssSize: c.cssSize ?? 12,
-            x: c.x, y: c.y, layerId: c.layer.id, props: { ...c.props },
+            x: c.x, y: c.y, along: c.along, layerId: c.layer.id, props: { ...c.props },
           }))
         }
         : undefined,
