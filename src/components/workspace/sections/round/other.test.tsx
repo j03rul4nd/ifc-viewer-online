@@ -1,0 +1,94 @@
+// The round page when its round cannot be believed as it is: of another
+// comparison, or of another building. And a version deleted, with rounds and without.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, createElement, type ReactNode } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { ThemeProvider } from '../../../../theme'
+import { emptyModel } from '../../../../lib/workspace/round/elements'
+import { changeProjects, loadProjects } from '../../../../lib/workspace/projects/store'
+import { getRound, putRound } from '../../../../lib/workspace/round/store'
+import { clearDbs, installBrowser } from '../../../../lib/workspace/round/test-kit'
+import type { Delivery, Project } from '../../../../lib/workspace/projects/model'
+import type { CompareFailure, Round } from '../../../../lib/workspace/round/types'
+import DeliveryDetail from '../projects/DeliveryDetail'
+import { RoundContext } from './on'
+import RoundPage from './RoundPage'
+
+const made = vi.hoisted(() => ({ calls: [] as string[] }))
+vi.mock('../../../../lib/workspace/round/prepare', async (orig) => ({ ...await orig<object>(), makeRound: async (p: string, d: string) => { made.calls.push(`${p}/${d}`); return null } }))
+vi.mock('react-i18next', async (orig) => ({ ...await orig<object>(), useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'es' } }) }))
+
+const d = (n: number): Delivery => ({ id: `d${n}`, label: `v${n}`, at: `2026-01-0${n}T00:00:00.000Z`, fileName: `casa-P0${n}.ifc`, sha256: `${n}`, size: 1, score: 50, total: 7, errors: 7, warnings: 0, byRule: { R1: 7 }, newIssues: 0, fixedIssues: 3, checkKey: 'profile:quality' })
+const project: Project = { id: 'p', name: 'Casa', client: '', discipline: '', check: { kind: 'profile', id: 'quality' }, minScore: null, created: '', updated: '', deliveries: [d(1), d(2), d(3)] }
+const round = (id: string, fromId: string | null, failure: CompareFailure = null): Round => ({ v: 1, id, projectId: 'p', fromId, stream: '', at: '', items: [], counts: { new: 0, same: 4, fixed: 3, gone: 0, unknown: 0 }, proposals: [], quantities: null, timings: { total: 1 }, model: emptyModel(failure) })
+let root: Root, box: HTMLDivElement
+const show = async (x: ReactNode, on = true): Promise<string> => { await act(async () => { root.render(createElement(ThemeProvider, null, createElement(RoundContext.Provider, { value: on }, x))); await new Promise((r) => setTimeout(r, 60)) }); return document.body.textContent ?? '' }
+const press = async (name: string | RegExp): Promise<void> => { const b = [...document.querySelectorAll('button')].find((x) => (typeof name === 'string' ? x.textContent === name : name.test(x.textContent ?? '')))!; await act(async () => { b.click(); await new Promise((r) => setTimeout(r, 80)) }) }
+const g = globalThis as unknown as Record<string, unknown>, was = g.indexedDB
+/** Waits for what comes from the disk and from the parts loaded when they are needed. */
+const until = (f: () => void): Promise<void> => act(async () => { await vi.waitFor(f, { timeout: 10_000, interval: 20 }) })
+beforeEach(async () => {
+  vi.stubGlobal('matchMedia', (media: string) => ({ matches: false, media, addEventListener: () => undefined, removeEventListener: () => undefined }))
+  clearDbs(); localStorage.clear(); made.calls = []
+  const none = async (): Promise<void> => {}
+  await installBrowser({ validator: none, ids: none })
+  g.IS_REACT_ACT_ENVIRONMENT = true
+  changeProjects(() => [project])
+  box = document.body.appendChild(document.createElement('div')); root = createRoot(box)
+})
+afterEach(async () => { await act(async () => root.unmount()); document.body.innerHTML = ''; g.indexedDB = was; history.replaceState(null, '', '/') })
+
+describe('a round of another comparison', () => {
+  it('shows no numbers, offers to compare again, and cannot be sent', async () => {
+    await putRound(round('d2', 'gone'))
+    for (const path of ['', '/send']) {
+      history.replaceState(null, '', `/workspace/projects/p/round/d2${path}`)
+      await show(createElement(RoundPage, { key: path, project, deliveryId: 'd2' }))
+      await until(() => expect([...document.querySelectorAll('button')].map((b) => b.textContent)).toContain('Volver a comparar'))
+      const said = document.body.textContent ?? ''
+      expect(said).toContain('Hay que volver a compararla')
+      expect(said).not.toMatch(/comparada con|Arreglados|Enviar|Acta/)
+    }
+    // By itself, and only once.
+    expect(made.calls).toEqual(['p/d2'])
+  })
+  it('one of the version it says is shown as always', async () => {
+    await putRound(round('d2', 'd1'))
+    const said = await show(createElement(RoundPage, { project, deliveryId: 'd2' }))
+    expect(said).toContain('v2 comparada con v1')
+    expect(said).toContain('Enviar ronda')
+  })
+})
+
+describe('a round of another building', () => {
+  it('says it in one sentence, without a list of what was not compared, until somebody says it is the same project', async () => {
+    await putRound({ ...round('d3', 'd2', 'other-model'), counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 90 } })
+    await show(createElement(RoundPage, { project, deliveryId: 'd3' }))
+    await until(() => { expect(document.body.textContent).toContain('v3 parece de otro edificio'); expect(document.body.textContent).toContain('Problemas encontrados') })
+    const said = document.body.textContent ?? ''
+    expect(said).toContain('Pasarla a su propio proyecto')
+    expect(said).not.toMatch(/no se pudieron comparar|sin comparar|Arreglados|Enviar ronda/)
+    await press('Es el mismo proyecto')
+    await until(() => expect(document.body.textContent).not.toContain('Es el mismo proyecto'))
+    expect((await getRound('d3'))?.sameProject).toBe(true)
+    expect(document.body.textContent).not.toContain('parece de otro edificio')
+    expect(document.body.textContent).toContain('no hay nada que comparar')
+  })
+})
+
+describe('a version deleted from its details', () => {
+  const remove = async (on: boolean): Promise<Project> => {
+    await show(createElement(DeliveryDetail, { project, d: d(2), onClose: () => undefined, onView: () => undefined }), on)
+    await press(/^(Eliminar|Quitar|Borrar)/); await press(/Eliminar|Quitar|Borrar|Pulsa/)
+    return loadProjects()[0]
+  }
+  it('with rounds, the next one says nothing until it is compared again', async () => {
+    const p = await remove(true).then(async () => { await until(() => expect(made.calls).toEqual(['p/d3'])); return loadProjects()[0] })
+    expect(p.deliveries.map((x) => [x.id, x.newIssues, x.fixedIssues, x.recount])).toEqual([['d1', 0, 3, undefined], ['d3', 0, 0, true]])
+  })
+  it('without them, nothing else changes', async () => {
+    const p = await remove(false)
+    expect(p.deliveries).toEqual([d(1), d(3)])
+    expect(made.calls).toEqual([])
+  })
+})

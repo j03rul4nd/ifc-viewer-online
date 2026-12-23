@@ -37,14 +37,19 @@ import { dropRounds } from '../../../../lib/workspace/round/store'
 import SectionLinks, { ProjectLinks } from '../round/SectionLinks'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { useRoundOn } from '../round/on'
+import type { Marks } from '../round/RoundMarks'
 
 const NewVersion = lazy(() => import('../round/NewVersion'))
 const RoundAction = lazy(() => import('../round/RoundAction'))
+const RoundMarks = lazy(() => import('../round/RoundMarks'))
+const OtherMark = lazy(() => import('../round/RoundMarks').then((m) => ({ default: m.OtherMark })))
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
 
+const NO_MARKS: Marks = new Map()
+
 /** Nothing new and nothing fixed with another total is not "no change": the two could not be compared. */
-const compared = (p: Project, d: Delivery): boolean => { const b = previous(p, d.id); return !!b && (d.newIssues > 0 || d.fixedIssues > 0 || d.total === b.total) }
+const compared = (p: Project, d: Delivery): boolean => { const b = previous(p, d.id); return !!b && !d.recount && (d.newIssues > 0 || d.fixedIssues > 0 || d.total === b.total) }
 
 export function NewProject({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const tx = useTx(), j = useJ()
@@ -204,6 +209,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
     {tracked > 0 && <p className="mt-1 text-[13px]"><a href={issueUrl(null, project.id)} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, '', issueUrl(null, project.id)); dispatchEvent(new PopStateEvent('popstate')) }} className="text-[var(--accent-text)] hover:underline">{j('Open issues of this project: {{n}}', { n: tracked })}</a></p>}
     {lateTasks > 0 && <p className="mt-1 text-[13px]"><button type="button" onClick={() => openTab('tasks')} className="text-[var(--danger)] hover:underline">{j('Overdue tasks: {{n}}', { n: lateTasks })}</button></p>}
   </>
+  const [marks, setMarks] = useState<Marks>(NO_MARKS)
   const newer = newerRules(project.check, useRuleSets())
   const shown = project.deliveries.find((d) => d.id === look)
 
@@ -242,7 +248,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
             {links}
             {pub && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{pub.d.label} · {j('Published by {{who}} on {{date}}.', { who: pub.e.by, date: day(pub.e.at) })}{pub.d.id !== last.id && ` ${j('The latest delivery, {{label}}, is not published.', { label: last.label })}`}</p>}
           </div>
-          {drop > 0 && prev && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}
+          {drop > 0 && prev && !marks.has(last.id) && <Banner tone="warn" title={j('Points lost since {{label}}: {{n}}', { label: prev.label, n: drop })} action={<Quiet onClick={() => setCompare({ from: prev.id, to: last.id })}>{j('See what changed')}</Quiet>} />}
         </>
       )}
       <Tabs label={tx('Project')} tabs={[{ id: 'deliveries' as const, label: tx('Deliveries'), count: project.deliveries.length }, { id: 'tasks' as const, label: tx('Tasks'), count: tasksOf(work.items, project.id).filter(openTask).length || undefined }, { id: 'activity' as const, label: tx('Activity') }, { id: 'settings' as const, label: tx('Settings') }]} value={tab} onChange={openTab} />
@@ -250,17 +256,18 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
       {tab === 'deliveries' && (
         <>
           {!project.archived && <AddDelivery project={project} onAdded={() => undefined} />}
+          {round && <Suspense fallback={null}><RoundMarks project={project} onMarks={setMarks} /></Suspense>}
           {project.deliveries.length > 2 && (
             <Panel tour="score-history" className="p-4 sm:p-5 mb-4"><p className="text-[12px] text-[var(--text-dim)] mb-2">{tx('Health Score per delivery')}</p>
               <Sparkline values={project.deliveries.map((d) => d.score)} width={560} height={90} className="w-full h-[90px]" /></Panel>
           )}
           {rows.length > 0 && <DataList rows={rows} rowKey={(d) => d.id} primaryHeader={tx('Delivery')}
-            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button>{pub?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}</>}
+            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{d.label}</button>{pub?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}{marks.get(d.id) === 'other' && <Suspense fallback={null}><OtherMark project={project} deliveryId={d.id} label={d.label} /></Suspense>}</>}
             columns={[
               { key: 'score', header: tx('Score'), cell: (d: Delivery) => <span className="font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
               { key: 'open', header: j('Problems found'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
-              { key: 'new', header: j('New ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{compared(project, d) ? (d.newIssues ? `+${fmtInt(d.newIssues)}` : '0') : '—'}</span> },
-              { key: 'fixed', header: j('Fixed ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{compared(project, d) ? (d.fixedIssues ? `−${fmtInt(d.fixedIssues)}` : '0') : '—'}</span> },
+              { key: 'new', header: j('New ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{compared(project, d) && !marks.has(d.id) ? (d.newIssues ? `+${fmtInt(d.newIssues)}` : '0') : '—'}</span> },
+              { key: 'fixed', header: j('Fixed ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{compared(project, d) && !marks.has(d.id) ? (d.fixedIssues ? `−${fmtInt(d.fixedIssues)}` : '0') : '—'}</span> },
             ]}
             actions={(d) => {
               const b = previous(project, d.id), details = <Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>, compared = b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>

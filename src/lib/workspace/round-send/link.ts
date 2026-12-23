@@ -7,6 +7,7 @@
 import type { Issue } from '../issues/model'
 import type { Delivery, Project } from '../projects/model'
 import type { Round } from '../round/types'
+import { mustBeCurrent } from '../round/stale'
 import { MAX, line, lines, pipe } from './link-open'
 import { asSent } from './send'
 import { MAX_LINK, type LinkSheet, type Parcel } from './types'
@@ -18,6 +19,7 @@ export const MAX_PACKED = MAX_LINK - 100
 
 /** Everything of the parcel, still without a limit. `round` gives the storeys, and the identifiers the elements have now. */
 export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Delivery; by: string; round?: Round | null }): LinkSheet {
+  mustBeCurrent(o.project, o.round)
   const storey = new Map((o.round?.items ?? []).flatMap((x) => (x.el?.g && x.el.storey ? [[x.el.g, x.el.storey] as const] : [])))
   return {
     v: 1, project: line(o.project.name, MAX.name), version: line(o.delivery.label, MAX.name), date: o.delivery.at.slice(0, 10), from: line(o.by, MAX.name), who: line(parcel.who, MAX.name),

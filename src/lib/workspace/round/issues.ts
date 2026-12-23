@@ -91,7 +91,7 @@ export const markDone = (r: Round, guids: Iterable<string>, what: 'resolved' | '
 export function carryDecisions(old: Round | null, next: Round): Round {
   if (!old) return next
   if (old.sameProject && old.fromId === next.fromId) next = { ...next, sameProject: true }
-  const before = new Map(old.proposals.filter((p) => p.done || p.shots).map((p) => [p.guid, p])), have = new Set(next.proposals.map((p) => p.guid))
-  const kept = next.proposals.map((p) => { const b = before.get(p.guid); return b ? { ...p, ...(b.done ? { done: b.done } : {}), ...(b.shots ? { shots: b.shots } : {}) } : p })
+  const same = old.fromId === next.fromId, before = new Map(old.proposals.filter((p) => p.done || p.shots).map((p) => [p.guid, p])), have = new Set(next.proposals.map((p) => p.guid))
+  const kept = next.proposals.map((p) => { const b = before.get(p.guid); return b ? { ...p, ...(b.done ? { done: b.done } : {}), ...(b.shots && same ? { shots: b.shots } : {}) } : p })
   return { ...next, proposals: [...kept, ...[...before.values()].filter((p) => p.done && !have.has(p.guid))] }
 }

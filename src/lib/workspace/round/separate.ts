@@ -19,40 +19,26 @@ import { moveEvents } from '../projects/gate'
 import { createProject, inStream, latestIn, MAX_DELIVERIES, previous, sameFile, streamOf, type Delivery, type Project, type Split } from '../projects/model'
 import { changeProjects, getFindings, keptFile, loadProjects } from '../projects/store'
 import { isRealName, readFacts } from './facts'
-import { nameLikeness, suggestName } from './intake'
+import { outOfPlace, soundsMoreLike } from './buildings'
+import { suggestName } from './intake'
 import { makeRound, type Step } from './prepare'
+import { isOtherModel, withCounts } from './stale'
 import { changeRound, dropRoundBefore, forgetRound, getRound, getRoundBefore, getSnapshot, keepKnownIds, putRound, putRoundBefore } from './store'
 import type { FileFacts, Round } from './types'
 
 // ── Which ones go together ────────────────────────────────────────────────────
 
-/** Its round says that it is another building, and nobody has said it is not. */
-export const isOtherModel = (r: Pick<Round, 'model' | 'sameProject'> | null): boolean => r?.model.failure === 'other-model' && !r.sameProject
-
-/** A delivery and the ones after it in its chain, up to the next that is another model again. */
-export function buildingFrom(project: Project, deliveryId: string, isOther: (d: Delivery) => boolean): Delivery[] {
-  const d = project.deliveries.find((x) => x.id === deliveryId)
-  if (!d) return []
-  const chain = inStream(project, streamOf(d)), at = chain.indexOf(d), end = chain.findIndex((x, i) => i > at && isOther(x))
-  return chain.slice(at, end < 0 ? undefined : end)
-}
-
-/** For one that was not compared: does it sound more like the versions that stay than like the ones that go? */
-function soundsLike(d: Delivery, stay: readonly Delivery[], go: readonly Delivery[]): boolean {
-  const best = (l: readonly Delivery[]): number => Math.max(0, ...l.map((x) => nameLikeness(d.fileName, x.fileName) + (d.gid && d.gid === x.gid ? 1 : 0)))
-  return best(stay) > best(go)
-}
-
-/** The versions that would move with this one, from the rounds as they are kept. */
-export async function versionsTogether(project: Project, deliveryId: string): Promise<Delivery[]> {
-  const chain = buildingFrom(project, deliveryId, () => false), all = chain.length ? inStream(project, streamOf(chain[0])) : [], stay = all.slice(0, all.length - chain.length)
-  const others = new Set<string>()
+/** What the rounds say, as they are kept. One that was not compared is told by its name. */
+async function strangers(project: Project, deliveryId: string): Promise<(d: Delivery) => boolean> {
+  const d = project.deliveries.find((x) => x.id === deliveryId), chain = d ? inStream(project, streamOf(d)) : [], at = d ? chain.indexOf(d) : 0, others = new Set<string>()
   for (let i = 1; i < chain.length; i++) {
     const r = await getRound(chain[i].id), known = r?.fromId === chain[i - 1].id && (!r.model.failure || r.model.failure === 'other-model')
-    if (known ? isOtherModel(r) : soundsLike(chain[i], stay, chain.slice(0, i))) { others.add(chain[i].id); break }
+    if (known ? isOtherModel(r) : i > at && soundsMoreLike(chain[i], chain.slice(0, at), chain.slice(at, i))) others.add(chain[i].id)
   }
-  return buildingFrom(project, deliveryId, (d) => others.has(d.id))
+  return (x) => others.has(x.id)
 }
+/** The versions that would move, asked from the page of this one: it and the ones after it, or the ones before it when it is the first building again. */
+export const versionsTogether = async (project: Project, deliveryId: string): Promise<Delivery[]> => outOfPlace(project, deliveryId, await strangers(project, deliveryId))
 
 // ── The project list, before and after (pure) ─────────────────────────────────
 
@@ -60,16 +46,6 @@ const number = (d: Delivery): number => Number(/^v(\d+)$/.exec(d.label)?.[1] ?? 
 
 /** Only the labels the app gave change: v1, v2… with no holes from the ones that left. */
 const closeUp = (d: Delivery, gone: readonly Delivery[]): string => (number(d) ? `v${number(d) - gone.filter((x) => number(x) && number(x) < number(d)).length}` : d.label)
-
-function withCounts(before: Project, after: Project): Project {
-  return { ...after, deliveries: after.deliveries.map((d) => {
-    const was = before.deliveries.some((x) => x.id === d.id) ? previous(before, d.id)?.id : null, now = previous(after, d.id)?.id
-    if (was === now) return d
-    const { recount: _, ...rest } = d
-    // A first version has everything new. For the rest nothing is said until the two are compared.
-    return now ? { ...rest, newIssues: 0, fixedIssues: 0, recount: true as const } : { ...rest, newIssues: d.total, fixedIssues: 0 }
-  }) }
-}
 
 export interface Plan { from: string; ids: readonly string[]; to: { projectId: string } | { name: string }; at: string; belongs?: Pick<Split, 'issues' | 'work' | 'scenes'> }
 export type Refused = 'gone' | 'alone' | 'twin' | 'no-room'
@@ -97,7 +73,7 @@ export function splitProjects(list: readonly Project[], o: Plan): { list: Projec
   }
 
   const chain = inStream(from, stream), after = chain.slice(chain.indexOf(moved[0])).filter((d) => !ids.has(d.id)), shifted = new Set(after.map((d) => d.id))
-  const left = withCounts(from, { ...from, updated: o.at, deliveries: from.deliveries.filter((d) => !ids.has(d.id)).map((d) => (shifted.has(d.id) ? { ...d, label: closeUp(d, moved) } : d)) })
+  const left = withCounts([from], { ...from, updated: o.at, deliveries: from.deliveries.filter((d) => !ids.has(d.id)).map((d) => (shifted.has(d.id) ? { ...d, label: closeUp(d, moved) } : d)) })
 
   // By date among the ones already there: an old version never becomes the newest.
   const joined = [...to.deliveries]
@@ -105,7 +81,7 @@ export function splitProjects(list: readonly Project[], o: Plan): { list: Projec
   const line = joined.filter((d) => streamOf(d) === stream), first = line.findIndex((d) => ids.has(d.id)), label = new Map<string, string>()
   let n = Math.max(0, ...line.slice(0, first).map(number))
   for (const d of line.slice(first)) label.set(d.id, number(d) ? `v${++n}` : d.label)
-  const right = withCounts(to, { ...to, updated: o.at, deliveries: joined.map((d) => (label.has(d.id) ? { ...d, label: label.get(d.id)! } : d)) })
+  const right = withCounts([from, to], { ...to, updated: o.at, deliveries: joined.map((d) => (label.has(d.id) ? { ...d, label: label.get(d.id)! } : d)) })
 
   const was: Split['was'] = {}
   for (const d of [...from.deliveries, ...to.deliveries]) if (ids.has(d.id) || shifted.has(d.id) || label.has(d.id)) was[d.id] = { label: d.label, newIssues: d.newIssues, fixedIssues: d.fixedIssues, ...(d.recount ? { recount: true } : {}) }
@@ -148,6 +124,8 @@ export function joinProjects(list: readonly Project[], projectId: string): Proje
 interface Home { p: Project; d: Delivery }
 const homeOf = (id: string): Home | null => { for (const p of loadProjects()) { const d = p.deliveries.find((x) => x.id === id); if (d) return { p, d } } return null }
 const exists = (id: string): boolean => loadProjects().some((p) => p.id === id)
+/** Where they are now, by the first that is still somewhere. */
+const placeOf = (s: Split): string => s.ids.map((id) => homeOf(id)?.p.id).find(Boolean) ?? (exists(s.to) ? s.to : s.from)
 /** The new project was taken away: what was made in it meanwhile goes back too. */
 const undone = (s: Split): boolean => !!s.made && !exists(s.to)
 
@@ -156,7 +134,7 @@ async function settleIssues(s: Split): Promise<boolean> {
   const place = (i: Issue): Issue => {
     if (i.projectId !== s.from && i.projectId !== s.to) return i
     const o = i.origin, at = o && s.was[o.deliveryId] ? homeOf(o.deliveryId) : null
-    const to = (o && ids.has(o.deliveryId) ? at : listed.has(i.guid) ? homeOf(s.ids[0]) : null)?.p.id ?? (undone(s) ? s.from : i.projectId)
+    const to = (o && ids.has(o.deliveryId) ? at : listed.has(i.guid) ? { p: { id: placeOf(s) } } : null)?.p.id ?? (undone(s) ? s.from : i.projectId)
     const label = at?.d.label ?? o?.label
     // Not `updated`: nothing was said about the issue, and in a copy the last word is still a person's.
     return to === i.projectId && label === o?.label ? i : { ...i, projectId: to, ...(o ? { origin: { ...o, label: label! } } : {}) }
@@ -167,7 +145,7 @@ async function settleIssues(s: Split): Promise<boolean> {
 
 /** `again`: rounds that have to be made with another version before. */
 async function settleRounds(s: Split, again: Array<[string, string]>): Promise<boolean> {
-  const issues = new Map((await allIssues()).map((i) => [i.guid, i.projectId])), back = homeOf(s.ids[0])?.p.id !== s.to
+  const issues = new Map((await allIssues()).map((i) => [i.guid, i.projectId])), back = placeOf(s) !== s.to
   let ok = true
   for (const [id, was] of Object.entries(s.was)) {
     const at = homeOf(id)
@@ -184,14 +162,15 @@ async function settleRounds(s: Split, again: Array<[string, string]>): Promise<b
     } else if (prev && !r && !d.recount) continue
     else {
       await aside()
-      if (r && !(await forgetRound(id))) { ok = false; continue }
+      // What it said stays, out of date (./stale), until the two are compared: what was decided in it is not lost.
+      if (prev) again.push([p.id, id])
       // A first version needs no file: what was found in it is kept.
-      if (!prev) { if (!(await makeRound(p.id, id, { keptOnly: true }).catch(() => null))) ok = false } else again.push([p.id, id])
+      else if ((r && !(await forgetRound(id))) || !(await makeRound(p.id, id, { keptOnly: true }).catch(() => null))) ok = false
     }
     if (back) await dropRoundBefore(id)
   }
   // The last of each chain is the one a dropped file is recognised by.
-  const stream = streamOf(homeOf(s.ids[0])?.d ?? {})
+  const stream = streamOf(s.ids.map((id) => homeOf(id)?.d).find(Boolean) ?? {})
   for (const p of loadProjects()) if (p.id === s.from || p.id === s.to) { const last = latestIn(p, stream); if (last) await keepKnownIds(last.id) }
   return ok
 }
@@ -234,8 +213,8 @@ function relist(key: string, event: string, f: (x: Row) => Row): boolean {
   return true
 }
 function settleLists(s: Split): boolean {
-  const here = homeOf(s.ids[0])?.p.id, gone = undone(s)
-  const to = (x: Row, listed: boolean): Row => { const at = x.projectId !== s.from && x.projectId !== s.to ? x.projectId : listed && here ? here : gone ? s.from : x.projectId; return at === x.projectId ? x : { ...x, projectId: at } }
+  const here = placeOf(s), gone = undone(s)
+  const to = (x: Row, listed: boolean): Row => { const at = x.projectId !== s.from && x.projectId !== s.to ? x.projectId : listed ? here : gone ? s.from : x.projectId; return at === x.projectId ? x : { ...x, projectId: at } }
   const work = relist('ifc:workspace-work:v1', 'ifc:workspace-work', (x) => to(x, !!s.work?.includes(x.n as number)))
   const scenes = relist('ifc:workspace-file-scenes:v1', 'ifc:workspace-scenes', (x) => to(x, !!s.scenes?.includes(x.id as string)))
   // The page of a client shows the project somebody chose for it. It only changes when that one is taken away.
@@ -297,14 +276,14 @@ export interface SeparateOptions {
 }
 export type Separated =
   /** `done`: false when some of it could not be saved yet. Nothing is lost, and finishSeparation() ends it. */
-  | { ok: true; projectId: string; deliveryId: string; label: string; ids: string[]; done: boolean }
+  | { ok: true; projectId: string; /** The one asked about, or the first that moved when that one was in its place. */ deliveryId: string; label: string; ids: string[]; /** Where the one asked about is now. */ home: string; done: boolean }
   | { ok: false; why: Refused | 'stopped' }
 
 const remakeAll = async (again: ReadonlyArray<[string, string]>, o: Pick<SeparateOptions, 'remake' | 'onStep'>): Promise<void> => {
   // One that cannot be made stays without a round, and its page offers to prepare it.
   for (const [p, d] of again) try { await (o.remake ? o.remake(p, d) : makeRound(p, d, { onStep: o.onStep })) } catch { /* said on its page */ }
 }
-const answer = (s: Split, id: string, done: boolean): Separated => ({ ok: true, projectId: s.to, deliveryId: id, label: homeOf(id)?.d.label ?? '', ids: s.ids, done })
+const answer = (s: Split, asked: string, done: boolean): Separated => { const id = s.ids.includes(asked) ? asked : s.ids[0]; return { ok: true, projectId: s.to, deliveryId: id, label: homeOf(id)?.d.label ?? '', ids: s.ids, home: homeOf(asked)?.p.id ?? s.to, done } }
 
 /** What a file says of itself, from the first of these that is still kept. */
 async function factsOf(moved: readonly Delivery[]): Promise<Pick<FileFacts, 'fileName' | 'projectName'>> {
@@ -353,7 +332,8 @@ async function belongings(from: Project, moved: readonly Delivery[]): Promise<Pi
 
 /**
  * Takes a version, and the ones after it that are of the same building, to a
- * project of their own. Asked again for one that is already out, it finishes
+ * project of their own. Asked about the first building when it came back after
+ * another one, it takes that other one. Asked again for one that is already out, it finishes
  * what was left. Never throws for what cannot be saved: it says so.
  */
 export async function separate(projectId: string, deliveryId: string, o: SeparateOptions = {}): Promise<Separated> {

@@ -347,15 +347,16 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
       const at = new Date().toISOString()
       if (await changeIssues((l) => { const r = c.propose(l), b = autoReopen(l, r, d.label, at); next = markDone(r, b.reopened, 'reopened', d.label, at); return { issues: b.issues } })) round = next
     }
-    round = { ...carryDecisions(await getRound(d.id), round), timings: { ...timings, total: Math.round(performance.now() - t) } }
+    const had = await getRound(d.id)
+    round = { ...carryDecisions(had, round), timings: { ...timings, total: Math.round(performance.now() - t) } }
     onStep?.('compare', 100)
     // The delivery may have been deleted while this was being read.
     const now = find(projectId)
     if (!now?.deliveries.some((x) => x.id === deliveryId)) return null
-    // Or moved, and then this is not the version before it any more.
-    if (previous(now, deliveryId)?.id !== old?.id) return null
+    // Or the one before it, and then this compares with nothing.
+    if (previous(now, deliveryId)?.id !== old?.id) return await makeRound(projectId, deliveryId, o)
     await putRound(round)
-    if (d.recount && !round.model.failure) recount(projectId, deliveryId, round.fromId, c)
+    if (d.recount || (had && had.fromId !== round.fromId)) recount(projectId, deliveryId, round, c)
     return round
   } catch (e) {
     if (signal?.aborted) return null
@@ -363,8 +364,12 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
   }
 }
 
-/** The counts of a version whose version before changed, once the two were compared. Of the rules, and only of what is certain. */
-function recount(projectId: string, deliveryId: string, fromId: string | null, c: Comparison): void {
-  const n = (s: 'new' | 'fixed'): number => c.count(s, (r) => !isRequirement(r))
-  changeProjects((l) => l.map((p) => (p.id !== projectId || (previous(p, deliveryId)?.id ?? null) !== fromId ? p : { ...p, deliveries: p.deliveries.map((d) => { if (d.id !== deliveryId || !d.recount) return d; const { recount: _, ...rest } = d; return { ...rest, newIssues: n('new'), fixedIssues: n('fixed') } }) })))
+/** The counts of a version whose version before changed. Of the rules, and only of what is certain: when they could not be compared, nothing is said. */
+function recount(projectId: string, deliveryId: string, round: Round, c: Comparison): void {
+  const n = (s: 'new' | 'fixed'): number => c.count(s, (r) => !isRequirement(r)), { failure } = round.model
+  changeProjects((l) => l.map((p) => (p.id !== projectId || (previous(p, deliveryId)?.id ?? null) !== round.fromId ? p : { ...p, deliveries: p.deliveries.map((d): Delivery => {
+    if (d.id !== deliveryId) return d
+    const { recount: _, ...rest } = d
+    return failure === 'first' ? { ...rest, newIssues: d.total, fixedIssues: 0 } : failure ? { ...rest, newIssues: 0, fixedIssues: 0, recount: true } : { ...rest, newIssues: n('new'), fixedIssues: n('fixed') }
+  }) })))
 }

@@ -4,22 +4,26 @@
 
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
-import { Banner, Danger, Primary, Quiet, Skeleton, Tabs, fmtInt, inputClass } from '../../ui'
+import { Banner, Primary, Quiet, Skeleton, Tabs, fmtInt, inputClass } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { inStream, removeDelivery, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
-import { changeProjects, dropIssues, keepFile, keptFile } from '../../../../lib/workspace/projects/store'
+import { changeProjects, dropIssues, keepFile, keptFile, useProjects } from '../../../../lib/workspace/projects/store'
 import { changeRound, dropRounds, putShot, useRound } from '../../../../lib/workspace/round/store'
+import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
 import type { Round, RoundState } from '../../../../lib/workspace/round/types'
 import { ME } from '../team/sample'
-import { openWorkspace } from '../MyChecklist'
+import { openWorkspace, replaceWorkspace } from '../MyChecklist'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
+import { versionGone } from './again'
 import { attach, shotKey } from './decisions'
 import IssuesBlock from './IssuesBlock'
 import { Changes, Numbers, Problems } from './Lists'
+import { MovedLine, OtherFoot, OtherNotice, useOwn } from './OtherBuilding'
 import { useClashRun } from './clash/session'
 import { session, useLines } from './session'
 import Stage from './Stage'
+import StaleRound from './StaleRound'
 import type { RoundViewerHandle } from './viewer/RoundViewer'
 import { changesIn, firstState, groupsOf, isFirst, lookAtChange, lookAtIssue, lookAtItem, noticeOf, roundPath, type Look } from './view'
 import { chainText, dayText, spentText, stepText, whyText } from './words'
@@ -56,10 +60,10 @@ function useKept(d: Delivery | undefined): CdeFile | null | undefined {
   return f?.id === id ? f.file : undefined
 }
 
-function Frame({ project, d, title, children }: { project?: Project; d?: Delivery; title: string; children: ReactNode }) {
+function Frame({ project, d, title, children, compared = true }: { project?: Project; d?: Delivery; title: string; children: ReactNode; /** False while there is no comparison with the version before. */ compared?: boolean }) {
   const tx = useTx(), r = useR(), h = useRef<HTMLHeadingElement>(null)
   // Arriving here by itself or by a link: a screen reader starts at the title.
-  useEffect(() => { if (!document.activeElement || document.activeElement === document.body) h.current?.focus({ preventScroll: true }) }, [d?.id])
+  useEffect(() => { if (!document.activeElement || document.activeElement === document.body) h.current?.focus({ preventScroll: true }) }, [d?.id, project?.id])
   const before = project && d ? inStream(project, streamOf(d)) : [], prev = d && before[before.indexOf(d) - 1], many = project && project.deliveries.length > 1
   return (
     <div data-testid="round-page">
@@ -67,7 +71,7 @@ function Frame({ project, d, title, children }: { project?: Project; d?: Deliver
       <div className="mb-5 flex flex-col sm:flex-row sm:items-end gap-3">
         <div className="flex-1 min-w-0">
           <h1 ref={h} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.015em] outline-none [overflow-wrap:anywhere]">{title}</h1>
-          {project && d && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{[chainText(r, project, d), prev ? r('{{label}} compared with {{before}}', { label: d.label, before: prev.label }) : r('First version'), dayText(d.at)].filter(Boolean).join(' · ')}</p>}
+          {project && d && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{[chainText(r, project, d), !prev ? r('First version') : compared ? r('{{label}} compared with {{before}}', { label: d.label, before: prev.label }) : d.label, dayText(d.at)].filter(Boolean).join(' · ')}</p>}
         </div>
         {many && d && (
           <select aria-label={r('See another version')} className={`${inputClass} !h-[44px] sm:!h-[34px] sm:!w-auto sm:max-w-[260px]`} value={d.id} onChange={(e) => openWorkspace(roundPath(project.id, e.target.value))}>
@@ -82,7 +86,7 @@ function Frame({ project, d, title, children }: { project?: Project; d?: Deliver
 
 /** Why there is no full answer, and the one thing to do about it. */
 function Notice({ round, project, d, onSee }: { round: Round; project: Project; d: Delivery; onSee: () => void }) {
-  const r = useR(), input = useRef<HTMLInputElement>(null), [wrong, setWrong] = useState(''), [sure, setSure] = useState(false)
+  const r = useR(), input = useRef<HTMLInputElement>(null), [wrong, setWrong] = useState('')
   const n = noticeOf(round), prev = project.deliveries.find((x) => x.id === round.fromId), before = prev?.label ?? ''
   if (!n) return null
   const again = (): void => session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`)
@@ -104,10 +108,6 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
     if (!id || !changeProjects((l) => l.map((p) => (p.id === project.id ? { ...p, deliveries: p.deliveries.map((x) => (x.id === prev.id ? { ...x, fileId: id } : x)) } : p)))) { setWrong(r('Not saved: this browser has no space left.')); return }
     again()
   }
-  const drop = (): void => {
-    if (!sure) { setSure(true); return }
-    if (changeProjects((l) => removeDelivery(l, project.id, d.id))) { void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); openWorkspace(`projects/${project.id}`) }
-  }
   const retry = <Quiet className="!h-[44px] sm:!h-[32px]" onClick={again}>{r('Try again')}</Quiet>
   switch (n.failure) {
     case 'no-file': return (
@@ -116,11 +116,8 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
         {wrong ? <span role="alert" className="text-[var(--danger)]">{wrong} {prev?.fileName}</span> : <>{r('Without it, we cannot see what changed in the model.')} {prev?.fileName}</>}
       </Banner>
     )
-    case 'other-model': return (
-      <Banner tone="warn" title={r('It does not look like the same model')} action={<Danger className="!h-[44px] sm:!h-[32px]" onClick={drop}>{sure ? r('Press again to remove it') : r('Remove this version')}</Danger>}>
-        {r('Almost none of its elements are in {{label}}. If it went to the wrong project, remove it and drop it again.', { label: before })}
-      </Banner>
-    )
+    // Said to be the same project: why there are no numbers, and nothing to press.
+    case 'other-model': return round.sameProject ? <p className="mb-4 text-[13px] text-[var(--text-dim)]">{r('Almost none of its elements are in {{label}}, so there is nothing to compare.', { label: before })}</p> : <OtherNotice round={round} project={project} d={d} />
     case 'too-big': return <Banner tone="warn" title={r('This computer ran out of memory comparing the models')} action={retry}>{r('Close other tabs and try again. What was checked is saved.')}</Banner>
     case 'skipped': return <Banner tone="warn" title={r('The two models were not compared')} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={again}>{r('Compare them now')}</Quiet>} />
     default: return <Banner tone="warn" title={r('The two models could not be compared')} action={retry}>{round.model.detail}</Banner>
@@ -130,7 +127,20 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
 /** Bigger than this, the 3D is not loaded without asking. */
 const SELF_3D = 40 * 1024 * 1024
 
+function remove(project: Project, d: Delivery): boolean {
+  if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) return false
+  void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); void versionGone(project, d)
+  openWorkspace(`projects/${project.id}`)
+  return true
+}
+
+/** Of another building there is nothing to compare: what is shown is its own. */
 function Ready({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
+  const own = useOwn(round, project, d)
+  return own ? <Answer round={own} kept={round} project={project} d={d} /> : <><Notice round={round} project={project} d={d} onSee={() => undefined} /><Skeleton rows={4} /></>
+}
+
+function Answer({ round, kept, project, d }: { round: Round; /** As it is saved. */ kept: Round; project: Project; d: Delivery }) {
   const r = useR(), { s } = useS(), wide = useWide(), first = isFirst(round), prev = project.deliveries.find((x) => x.id === round.fromId)
   const [view, setView] = useState<View>(() => { const v = param('view'); return v === 'clashes' ? v : first ? 'problems' : v === 'model' || (v === 'amounts' && round.quantities) ? v : 'problems' })
   const [state, setState] = useState<RoundState>(() => STATES.find((s) => s === param('show') && round.counts[s] > 0) ?? firstState(round))
@@ -187,8 +197,9 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
   const found = after !== undefined && (before !== undefined || !prev), empty = found && !can3d
   return (
     <>
-      <Notice round={round} project={project} d={d} onSee={() => { pickView('problems'); pickState('unknown') }} />
-      <SendBar round={round} project={project} d={d} quiet={view === 'clashes'} />
+      <MovedLine project={project} d={d} />
+      <Notice round={kept} project={project} d={d} onSee={() => { pickView('problems'); pickState('unknown') }} />
+      {!isOtherModel(kept) && <SendBar round={kept} project={project} d={d} quiet={view === 'clashes'} />}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <div className="min-w-0">
           <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
@@ -197,6 +208,7 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}
           {view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : view === 'amounts' ? <Amounts round={round} project={project} /> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
           {view !== 'clashes' && round.timings.total > 0 && <p className="mt-4 text-[12.5px] text-[var(--text-faint)]">{r('Ready in {{time}}', { time: spentText(round.timings.total) })}</p>}
+          {kept.model.failure === 'other-model' && <OtherFoot round={kept} project={project} d={d} onRemove={() => remove(project, d)} />}
         </div>
         <div className="min-w-0">
           {view === 'clashes' ? <div ref={setSlot} className="contents" /> : (
@@ -229,14 +241,22 @@ function Missing({ project, d }: { project: Project; d: Delivery }) {
 }
 
 export default function RoundPage({ project, deliveryId }: { project: Project | undefined; deliveryId: string }) {
-  const r = useR(), round = useRound(deliveryId), d = project?.deliveries.find((x) => x.id === deliveryId)
+  const r = useR(), round = useRound(deliveryId), d = project?.deliveries.find((x) => x.id === deliveryId), home = useProjects().find((p) => p.deliveries.some((x) => x.id === deliveryId))
+  // It went to another project, or came back: an old link still finds it.
+  const to = d || !home ? '' : roundPath(home.id, deliveryId)
+  useEffect(() => { if (to) replaceWorkspace(to) }, [to])
+  if (to) return <Skeleton rows={4} />
   if (!project) return <Frame title={r('This round is not in this browser')}><p className="max-w-[60ch] text-[14px] text-[var(--text-dim)]">{r('Rounds are kept in the browser where they were made. Open it there, or drop the version here.')}</p></Frame>
   if (!d) return <Frame project={project} title={r('This version is not here')}><p className="max-w-[60ch] text-[14px] text-[var(--text-dim)]">{r('It was deleted, or it was added in another browser.')}</p></Frame>
+  // The numbers of another comparison are not shown, and not sent.
+  if (round && round !== 'loading' && isStale(project, round)) return <Frame project={project} d={d} title={project.name} compared={false}><StaleRound project={project} d={d} /></Frame>
   // Its own page, so it can be reloaded and the way back is the browser's.
   if (round && round !== 'loading' && isSendPath(location.pathname)) return <Suspense fallback={<Skeleton rows={4} />}><SendPage round={round} project={project} d={d} /></Suspense>
+  // Left without a round halfway: it is made by itself too.
+  if (!round && d.recount) return <Frame project={project} d={d} title={project.name} compared={false}><StaleRound project={project} d={d} /></Frame>
   return (
-    <Frame project={project} d={d} title={project.name}>
-      {round === 'loading' ? <Skeleton rows={4} /> : round ? <Ready key={round.id} round={round} project={project} d={d} /> : <Missing project={project} d={d} />}
+    <Frame project={project} d={d} title={project.name} compared={!!round && (round === 'loading' || round.model.failure !== 'other-model')}>
+      {round === 'loading' ? <Skeleton rows={4} /> : round ? <Ready key={`${project.id}|${round.fromId}`} round={round} project={project} d={d} /> : <Missing project={project} d={d} />}
     </Frame>
   )
 }

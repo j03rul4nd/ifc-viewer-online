@@ -53,6 +53,10 @@ export function createClashes(engine: () => Promise<ClashEngine>) {
       asked.add(id)
       void engine().then((e) => e.load(id)).catch(() => null).then((r) => { if (runs[id] === undefined) setRun(id, r) })
     },
+    /** They changed under it: read again the ones that were on show. */
+    again(ids: readonly string[]): void {
+      for (const id of ids) if (asked.has(id) && !stops.has(id)) void engine().then((e) => e.load(id)).catch(() => null).then((r) => { if (!stops.has(id)) setRun(id, r) })
+    },
     start(project: Project, id: string): void {
       if (stops.has(id)) return
       const ctl = new AbortController()

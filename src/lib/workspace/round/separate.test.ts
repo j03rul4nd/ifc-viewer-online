@@ -17,11 +17,11 @@ vi.mock('web-ifc', async (orig) => {
   return { ...m, IfcAPI }
 })
 
-type Mods = typeof import('./separate') & typeof import('./prepare') & typeof import('./store') & typeof import('../projects/store') & typeof import('../projects/model') & typeof import('../issues/store') & Pick<typeof import('../issues/model'), 'fromRule' | 'newIssue' | 'patchIssue'> & typeof import('../round-clash/store') & typeof import('../projects/gate') & Pick<typeof import('../projects/backup'), 'mergeProjects'> & typeof import('../cde/store')
+type Mods = typeof import('./separate') & typeof import('./prepare') & typeof import('./stale') & typeof import('./buildings') & typeof import('./store') & typeof import('../projects/store') & typeof import('../projects/model') & typeof import('../issues/store') & Pick<typeof import('../issues/model'), 'fromRule' | 'newIssue' | 'patchIssue'> & typeof import('../round-clash/store') & typeof import('../projects/gate') & Pick<typeof import('../projects/backup'), 'mergeProjects'> & typeof import('../cde/store')
 let m: Mods
 beforeAll(async () => {
   await installBrowser({ validator: () => import('../../../workers/validator.worker'), ids: () => import('../../../workers/ids.worker') })
-  m = { ...await import('./separate'), ...await import('./prepare'), ...await import('./store'), ...await import('../projects/model'), ...await import('../projects/store'), ...await import('../issues/model'), ...await import('../issues/store'), ...await import('../round-clash/store'), ...await import('../projects/gate'), ...await import('../projects/backup'), ...await import('../cde/store') }
+  m = { ...await import('./separate'), ...await import('./prepare'), ...await import('./stale'), ...await import('./buildings'), ...await import('./store'), ...await import('../projects/model'), ...await import('../projects/store'), ...await import('../issues/model'), ...await import('../issues/store'), ...await import('../round-clash/store'), ...await import('../projects/gate'), ...await import('../projects/backup'), ...await import('../cde/store') }
 }, 60_000)
 beforeEach(async () => { clearDbs(); storage.clear(); m.changeProjects(() => []); await m.changeIssues(() => ({ issues: [] })); clearDbs(); storage.clear(); engines.started = []; engines.fail = {} })
 
@@ -63,6 +63,12 @@ describe('which versions go together', () => {
     expect(m.buildingFrom(x, 'd3', (d) => d.id === 'd6' || d.id === 'd3').map((d) => d.id)).toEqual(['d3', 'd4'])
     expect(m.buildingFrom(x, 'nope', () => false)).toEqual([])
   })
+  it('the first building again is in its place: the one between is not', () => {
+    const x = p([house(1), house(2), other(1), other(2), house(3), other(3)]), breaks = (d: Delivery): boolean => ['d3', 'd5', 'd6'].includes(d.id), from = (id: string): string[] => m.outOfPlace(x, id, breaks).map((d) => d.id)
+    expect([from('d3'), from('d5'), from('d6')]).toEqual([['d3', 'd4'], ['d3', 'd4'], ['d6']])
+    // Names that say nothing: only the one asked about, never one that nobody is looking at.
+    expect(m.outOfPlace(p(['a.ifc', 'b.ifc', 'c.ifc']), 'd3', (d) => d.id !== 'd1').map((d) => d.id)).toEqual(['d3'])
+  })
   it('one without a round is told by its name', async () => {
     const x = p([house(1), other(1), other(2), house(2), other(3)])
     expect((await m.versionsTogether(x, 'd2')).map((d) => d.id)).toEqual(['d2', 'd3'])
@@ -96,7 +102,7 @@ describe('the house and the hospital', () => {
   it('v3 and v4 go to their own project, and each one is a version of its building again', async () => {
     const { id, ids } = await mixed()
     expect((await round(ids[2])).model.failure).toBe('other-model')
-    const r = await moved(await m.separate(id, ids[2]))
+    const second = now(id).deliveries[3], r = await moved(await m.separate(id, ids[2]))
     const a = now(id), b = now(r.projectId)
     expect([r.ids, r.label, r.done]).toEqual([[ids[2], ids[3]], 'v1', true])
     expect([labels(a), labels(b)]).toEqual([['v1 CASAP01', 'v2 CASAP02'], ['v1 HOSPP01', 'v2 HOSPP02']])
@@ -107,6 +113,9 @@ describe('the house and the hospital', () => {
     expect(x.counts.new).toBe(x.items.length)
     expect(y).toMatchObject({ projectId: b.id, fromId: ids[2], model: { failure: null } })
     expect(b.deliveries[0]).toMatchObject({ newIssues: b.deliveries[0].total, fixedIssues: 0 })
+    // The second one still follows the first: what was said of it stays.
+    expect(b.deliveries[1]).toEqual({ ...second, label: 'v2' })
+    expect(second.newIssues + second.fixedIssues).toBeGreaterThan(0)
     expect([b.split?.todo, a.unsplit]).toEqual([undefined, undefined])
     // No file was opened for it.
     expect(engines.started.filter((k) => k === 'snapshot')).toHaveLength(4)
@@ -123,10 +132,18 @@ describe('the house and the hospital', () => {
     expect((await round(ids[4])).model.failure).toBe('other-model')
     const r = await moved(await m.separate(id, ids[2]))
     expect([labels(now(id)), labels(now(r.projectId))]).toEqual([['v1 CASAP01', 'v2 CASAP02', 'v3 CASAP03'], ['v1 HOSPP01', 'v2 HOSPP02']])
+    expect([r.home, r.deliveryId]).toEqual([r.projectId, ids[2]])
     const x = await round(ids[4]), d = now(id).deliveries[2]
     expect(x).toMatchObject({ projectId: id, fromId: ids[1], model: { failure: null } })
     expect(d.newIssues * d.fixedIssues).toBeGreaterThan(0)
     expect([d.recount, d.newIssues, d.fixedIssues]).toEqual([undefined, x.items.filter((i) => i.state === 'new' && !i.rule.startsWith('ids:')).length, x.items.filter((i) => i.state === 'fixed').length])
+  })
+
+  it('asked from the house that came back, the hospital is the one that goes', async () => {
+    const { id, ids } = await mixed(true), r = await moved(await m.separate(id, ids[4]))
+    expect([r.ids, r.deliveryId, r.home]).toEqual([[ids[2], ids[3]], ids[2], id])
+    expect(labels(now(id))).toEqual(['v1 CASAP01', 'v2 CASAP02', 'v3 CASAP03'])
+    expect(await m.separate(id, ids[2])).toMatchObject({ ok: true, projectId: r.projectId, done: true })
   })
 
   it('undone, the list of projects is byte for byte the one of before, and so are the rounds, the issues and the files', async () => {

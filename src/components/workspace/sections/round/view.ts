@@ -2,6 +2,7 @@
 
 import type { ChangeKind } from '../../../../lib/compare/revision-types'
 import { latestIn, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { and } from '../../../../lib/workspace/round-send/strings'
 import type { CompareFailure, IntakeProposal, IssueProposal, Round, RoundChange, RoundItem, RoundState, UnknownWhy } from '../../../../lib/workspace/round/types'
 
 // ── The address ───────────────────────────────────────────────────────────────
@@ -80,6 +81,9 @@ export function noticeOf(r: Round): Notice {
   const lost = r.model.notCompared.unreadable
   return lost ? { kind: 'unread', n: lost } : null
 }
+
+/** The labels of several versions, or the first and the last when there are many. */
+export const labelsText = (list: readonly string[], lang: string): string => (list.length > 3 ? `${list[0]} – ${list[list.length - 1]}` : and(list, lang))
 
 // ── Issues ────────────────────────────────────────────────────────────────────
 
