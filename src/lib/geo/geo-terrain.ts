@@ -39,6 +39,7 @@ import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-deta
 import { naturalGroundColor, natureLines } from './natural-ground'
 import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
 import { isMontane } from './feature-variation'
+import { WATER_BED_DEPTH_M } from './water-bed'
 import { attachLevelWater, createLevelWaterUniforms, setLevelWater } from './map-water'
 
 /** Multiplier for a city drape in Presentation: light warm stone, not snow. */
@@ -211,6 +212,12 @@ export interface TerrainPatch {
    * the corrected one.
    */
   setGroundOverride(fn: ((nx: number, ny: number, measuredM: number) => number) | null): void
+  /**
+   * Hold the drawn mesh under the mapped water (water-bed). `level` answers with
+   * the water's level in metres, or null on land. The mesh only: sampleGroundM
+   * and the shading still describe the ground as it was measured.
+   */
+  setWaterLevel(level: ((nx: number, ny: number) => number | null) | null): void
   /**
    * The MEASURED ground at a normalized position, metres: what `sampleGroundM`
    * would answer with no override and no rim. A correction is always worked
@@ -515,11 +522,19 @@ function assemblePatch(
    * the flat map is displaced by that same surface, so the two meet), else the single level of the edge.
    */
   const rimTarget = new Float32Array(verts * verts).fill(rimDatumM)
+  /** Highest the mesh may stand at each vertex, metres; null = no open water. */
+  let waterBedM: Float32Array | null = null
   if (coarse) {
     const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
     for (let idx = 0; idx < verts * verts; idx++) {
       rimTarget[idx] = latticeSurfaceN(coarse, x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step)
     }
+  }
+
+  /** Where a vertex of ground height `h` is drawn: under the water, and under the tiles at the rim. */
+  function drawnZ(idx: number, h: number): number {
+    const m = waterBedM ? Math.min(h, waterBedM[idx]) : h
+    return (m - anchorElevation) * metresToNormalized - rimDipN[idx]
   }
 
   /**
@@ -548,7 +563,7 @@ function assemblePatch(
       if (h > maxH) maxH = h
       // The dip is the mesh's alone: `effective` (and so sampleGroundM) stays
       // at the datum, which is where anything standing out there belongs.
-      pos.setZ(idx, (h - anchorElevation) * metresToNormalized - rimDipN[idx])
+      pos.setZ(idx, drawnZ(idx, h))
     }
     pos.needsUpdate = true
     heightRange = Math.max(1, maxH - minH) // guard: dead-flat patches
@@ -898,6 +913,29 @@ function assemblePatch(
       groundOverride = fn
       applyHeights()
       recolor()
+    },
+
+    setWaterLevel(level) {
+      if (disposed || (!level && !waterBedM)) return
+      waterBedM = null
+      if (level) {
+        const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
+        const wet = new Float32Array(verts * verts).fill(Infinity)
+        for (let idx = 0; idx < wet.length; idx++) {
+          const l = level(x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step)
+          if (l !== null) wet[idx] = l - WATER_BED_DEPTH_M
+        }
+        // Not the vertices next to a shore: the cell between would tilt the bank.
+        const bed = new Float32Array(wet.length).fill(Infinity)
+        for (let j = 1; j < grid; j++) for (let i = 1; i < grid; i++) {
+          const k = j * verts + i
+          if (wet[k] < Infinity && wet[k - 1] < Infinity && wet[k + 1] < Infinity
+            && wet[k - verts] < Infinity && wet[k + verts] < Infinity) bed[k] = wet[k]
+        }
+        waterBedM = bed
+      }
+      for (let idx = 0; idx < effective.length; idx++) pos.setZ(idx, drawnZ(idx, effective[idx]))
+      pos.needsUpdate = true
     },
 
     setDetailView(view) {

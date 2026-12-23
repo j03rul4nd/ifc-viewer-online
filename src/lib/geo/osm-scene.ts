@@ -82,7 +82,8 @@ import { deckProfile, PARAPET_T_M } from './deck-profile'
 import { appendBridgeRailing } from './bridge-railing'
 import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPoint, connectedDeck, railingOutsideElevators } from './bridge-access'
 import { placePiers, type ProfilePoint } from './deck-supports'
-import { createGroundFrame, type GroundFrame } from './ground-frame'
+import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
+import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
 import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type LL } from './hydro-network'
 import { levelAlongFn } from './level-along'
 import {
@@ -362,6 +363,24 @@ function surfaceLayerSteps(
     : buildSimpleSurface(features, layer, opts)
 }
 
+/**
+ * A park or a beach mapped out over the water it borders stays under it: the
+ * drawn ground does (water-bed), and the layer lying on it has to as well, or it
+ * comes out of the river in rows of specks.
+ */
+function underWater(
+  features: ReadonlyArray<OsmFeature>, layer: SurfaceLayerKind, frame: GroundFrame,
+): (nx: number, ny: number, z: number) => number {
+  const level = layer !== 'water' && frame.hasTerrain
+    ? waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea)) : null
+  if (!level) return (_nx, _ny, z) => z
+  const open = openWaterLevelAt(level, frame, DEFAULT_GROUND_STEP_M)
+  return (nx, ny, z) => {
+    const l = open(nx, ny)
+    return l === null ? z : Math.min(z, frame.zAtElevationM(l - WATER_BED_DEPTH_M / 2))
+  }
+}
+
 const montaneTone = new THREE.Color()
 
 /** Linear RGB for a mapped green polygon's vertex on a montane site. */
@@ -389,6 +408,7 @@ function* buildSimpleSurface(
   const mToN = frame.mToN
   const lift = LIFT_M[layer]
   const montane = frame.hasTerrain && isMontane(opts.anchorLat, opts.anchorElevationM)
+  const sink = underWater(features, layer, frame)
   const natureLinesHere = montane ? natureLines(opts.anchorLat) : null
 
   // Typed, growing sinks — see growable-array. Plain arrays here were most of
@@ -453,7 +473,7 @@ function* buildSimpleSurface(
         for (const p of tri) {
           const z = layer === 'water'
             ? (course ? frame.zAtElevationM(course(p.x, p.y) + lift) : flatZ)
-            : frame.groundZ(p.x, p.y) + (montaneCover ? Math.max(lift, 1.2) : lift) * mToN
+            : sink(p.x, p.y, frame.groundZ(p.x, p.y) + (montaneCover ? Math.max(lift, 1.2) : lift) * mToN)
           positions.push(p.x, p.y, z)
           if (montaneCover) {
             const c = montaneGreenAt(frame, p.x, p.y, montaneCover, natureLinesHere!)
@@ -861,6 +881,7 @@ function* buildDetailedSurface(
   const sample = opts.sampleGroundM
   const lift = LIFT_M[layer]
   const isWater = layer === 'water'
+  const sink = underWater(features, layer, frame)
 
   const wanted = features.filter((f) => f.kind === layer && f.ring && f.ring.length >= 3)
   if (wanted.length === 0) return null
@@ -978,7 +999,7 @@ function* buildDetailedSurface(
       const ny = originY + p.y * mToN
       const z = isWater
         ? (course ? frame.zAtElevationM(course(nx, ny) + lift) : flatZ)
-        : frame.groundZ(originX + p.x * mToN, originY + p.y * mToN) + lift * mToN
+        : sink(nx, ny, frame.groundZ(nx, ny) + lift * mToN)
       positions.push(nx, ny, z)
 
       // Normals from the SLOPE OF THE GROUND, not from the triangles. Face

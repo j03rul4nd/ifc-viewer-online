@@ -99,6 +99,7 @@ import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
 import { paintMapWater } from './map-water'
+import { waterLevelAt } from './water-bed'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
   budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
@@ -2950,6 +2951,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           log.warn('Shanghai park assets failed to load:', errorMessage(err))
         })
       }
+    }
+
+    // The drawn ground lies under the water (water-bed).
+    if (typeof ground?.setWaterLevel === 'function') {
+      const frame = groundFrameFor(opts)
+      ground.setWaterLevel(waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea)))
     }
 
     // The water mask goes in first: over a harbour the raster is measuring
