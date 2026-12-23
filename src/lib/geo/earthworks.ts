@@ -341,6 +341,31 @@ const inRing = (x: number, y: number, ring: ReadonlyArray<P2>): boolean => {
   return inside
 }
 
+type Ringed = { outer: P2[]; holes: P2[][] }
+
+/** Flat pieces less what lies over an opening: nothing hangs in the air there. */
+export function* outsideCutsSteps(pieces: ReadonlyArray<Ringed>, regions: ReadonlyArray<Region>): Steps<Ringed[]> {
+  if (!regions.length) return [...pieces]
+  const C = ClipperLib, odd = C.PolyFillType.pftEvenOdd
+  const near = regions.map((r) => ({ r, box: boxOf(r.outer, 0) })), out: Ringed[] = []
+  const back = (path: ReadonlyArray<{ X: number; Y: number }>): P2[] => path.map((p) => ({ x: p.X / UNIT, y: p.Y / UNIT }))
+  for (const p of pieces) {
+    const box = boxOf(p.outer, 0), hit = near.filter((n) => meet(n.box, box))
+    if (!hit.length) { out.push(p); continue }
+    yield
+    const c = new C.Clipper(), tree = new C.PolyTree()
+    c.AddPaths([p.outer, ...p.holes].map(toPath), C.PolyType.ptSubject, true)
+    c.AddPaths(hit.flatMap(({ r }) => [r.outer, ...r.holes].map(toPath)), C.PolyType.ptClip, true)
+    c.Execute(C.ClipType.ctDifference, tree, odd, odd)
+    const visit = (n: ReturnType<typeof tree.Childs>[number]): void => {
+      if (!n.IsHole() && Math.abs(C.Clipper.Area(n.Contour())) > 0.05 * UNIT * UNIT) out.push({ outer: back(n.Contour()), holes: n.Childs().map((h) => back(h.Contour())) })
+      for (const k of n.Childs()) visit(k)
+    }
+    for (const n of tree.Childs()) visit(n)
+  }
+  return out
+}
+
 /** The strips of ways as polygons, square at their ends. */
 function buffered(ways: ReadonlyArray<EarthWay>, list: ReadonlyArray<Strip>): Paths {
   const C = ClipperLib, all: Paths = []

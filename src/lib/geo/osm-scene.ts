@@ -85,7 +85,7 @@ import { crossingPlacer, sameCrossing } from './crossing-nodes'
 import { findGores, type Gore } from './gore-areas'
 import { runToEnd, type Steps } from './steps'
 import { sceneEarthworksSteps, type SceneEarthworks } from './street-earthworks'
-import { CUT_FROM_M, CUT_WORTH_M } from './earthworks'
+import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
 import {
   appendEarthworks, deckBay, frame as appendFrame, isRampTop, lidMesh, LID_TOP_LIFT_M, pier as appendPier, platformBase, structureMesh,
   INTERIOR_ORDER, LID_LIFT_M, StructureSink,
@@ -2842,6 +2842,10 @@ export function* linearLayerSteps(
   /** Close enough to see every fold of the drawn ground, metres. */
   const groundSampleM = Math.max(1.5, frame.stepN / mToN / 3)
 
+  /** Every opening of the ground, the railway's too (worked out once, kept for its layer). */
+  const openings = kind === 'road' && works
+    ? [...works.cuts, ...((yield* sceneEarthworksSteps(features, opts, 'rail'))?.cuts ?? [])] : []
+
   /** Lay flat pieces on the ground, `liftM` above it, in one tone. */
   const pushSurface = function* (
     polygons: ReadonlyArray<SurfacePolygon>, tone: [number, number, number], liftM: number, rough: number,
@@ -2849,7 +2853,8 @@ export function* linearLayerSteps(
     const start = positions.length / 3
     const z0 = liftM * mToN
     let work = 0
-    for (const polygon of polygons) {
+    // The lid hides what hangs over a cutting from above, not from inside it.
+    for (const polygon of yield* outsideCutsSteps(polygons, openings)) {
       const tri = triangulateSurface(polygon)
       if (!tri) { dropped++; continue }
       const draped = frame.hasTerrain
@@ -3053,9 +3058,12 @@ export function* linearLayerSteps(
         }
       }
     }
+    // A kerb over a cutting is nobody's: the wall's coping stands there.
+    const hangs = (a: P2, b: P2): boolean => !!works?.cuts.length && works.cutAt((a.x + b.x) / 2, (a.y + b.y) / 2) !== null
     for (const r of runs) {
       yield
       for (let i = 0; i < r.edge.length - 1; i++) {
+        if (hangs(r.edge[i], r.edge[i + 1])) continue
         strip(r.edge[i], r.edge[i + 1], r.edge[i + 1], r.edge[i], 0, 0, r.height[i + 1], r.height[i], face)
       }
     }
@@ -3065,6 +3073,7 @@ export function* linearLayerSteps(
     for (const r of runs) {
       yield
       for (let i = 0; i < r.edge.length - 1; i++) {
+        if (hangs(r.edge[i], r.edge[i + 1])) continue
         const low = Math.min(r.height[i], r.height[i + 1]) < KERB_HEIGHT_M - 1e-6
         if (low) strip(r.edge[i], r.edge[i + 1], r.ramp[i + 1], r.ramp[i], r.height[i], r.height[i + 1], KERB_HEIGHT_M, KERB_HEIGHT_M, DROPPED_KERB_TONE)
         strip(r.edge[i], r.edge[i + 1], r.back[i + 1], r.back[i], r.height[i], r.height[i + 1], r.height[i + 1], r.height[i], KERB_TONE)

@@ -182,6 +182,38 @@ describe('a tunnel mouth', () => {
   })
 })
 
+describe('over an open cutting', () => {
+  it('no street or pavement hangs in the air', () => {
+    for (const name of ['tunnel mouth', 'interchange']) {
+      const s = site(name), works = sceneEarthworks(s.features, s.opts, 'road')!
+      const m = groundFrameFor(s.opts).mToN, bad: string[] = []
+      expect(works.cuts.length).toBeGreaterThan(0)
+      buildLinearLayer(s.features, 'road', s.opts)!.object.traverse((o) => {
+        const mesh = o as THREE.Mesh
+        if (!mesh.isMesh || mesh.name !== 'osm-road') return
+        const p = mesh.geometry.getAttribute('position'), ix = mesh.geometry.getIndex()!
+        // Group 0 is what lies on the ground.
+        const { start, count } = mesh.geometry.groups[0]
+        for (let i = start; i < start + count; i += 3) {
+          const v = [0, 1, 2].map((k) => ix.getX(i + k))
+          const x = v.reduce((t, k) => t + p.getX(k), 0) / 3 / m, y = v.reduce((t, k) => t + p.getY(k), 0) / 3 / m
+          const area = Math.abs((p.getX(v[1]) - p.getX(v[0])) * (p.getY(v[2]) - p.getY(v[0])) - (p.getY(v[1]) - p.getY(v[0])) * (p.getX(v[2]) - p.getX(v[0]))) / 2 / m / m
+          // Paint on a bridge that passes over the cutting is where it belongs.
+          if (v.every((k) => p.getZ(k) / m > 1)) continue
+          if (area > 0.2 && works.cuts.some((r) => within(x, y, r.outer) && !r.holes.some((h) => within(x, y, h)))) bad.push(`${x.toFixed(0)},${y.toFixed(0)} ${area.toFixed(1)} m2`)
+        }
+      })
+      expect(bad, name).toEqual([])
+    }
+  })
+})
+
+function within(x: number, y: number, ring: ReadonlyArray<{ x: number; y: number }>): boolean {
+  let hit = false
+  ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) hit = !hit })
+  return hit
+}
+
 describe('the street past the top of a ramp', () => {
   it('meets the lid at street level, and only there', () => {
     // Over the street, the lid's edge let a strip of bare ground be seen under it.
