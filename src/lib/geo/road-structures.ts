@@ -19,7 +19,7 @@
 import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import type { EarthWay, Earthworks, P2, Portal, Region, RegionVertex } from './earthworks'
-import { BANK_SHOULDER_M, onMouth, TRENCH_SHOULDER_M } from './earthworks'
+import { BANK_SHOULDER_M, betweenWays, onMouth, TRENCH_SHOULDER_M } from './earthworks'
 import type { Steps } from './steps'
 
 export type RGB = readonly [number, number, number]
@@ -29,6 +29,7 @@ const COPING: RGB = [0.72, 0.71, 0.68]
 const RETAINING: RGB = [0.55, 0.54, 0.51]
 const ASPHALT: RGB = [0.24, 0.245, 0.26]
 const APRON_M = 14
+const APRON_PARTS = 5
 const FLOOR: RGB = [0.33, 0.33, 0.33]
 const VERGE: RGB = [0.44, 0.44, 0.42]
 const STEEL: RGB = [0.42, 0.44, 0.46]
@@ -42,6 +43,10 @@ const HANDRAIL_M = 1.1
 const RAIL_FROM_M = 1
 const BARRIER_H_M = 0.85
 const BARRIER_W_M = 0.28
+/** From the edge of a bank to the middle of its barrier: over the kerb, as on a deck. */
+const BANK_BARRIER_IN_M = BANK_SHOULDER_M + BARRIER_W_M / 2 - 0.06
+/** Asphalt over the top of the bank under it, metres. */
+const DECK_OVER_BANK_M = 0.13
 const HEADWALL_T_M = 0.6
 /** Masonry of the headwall either side of the opening, metres. */
 const JAMB_M = 1.5
@@ -226,15 +231,22 @@ function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [n
   }
 }
 
+/** How far a road's floor in a cutting goes past its edge. */
+const FLOOR_SIDE_M = TRENCH_SHOULDER_M + 1.4
+
 /** Is a tunnel mouth drawn at this point of a cutting's end? */
 const atMouth = (works: Earthworks, x: number, y: number): boolean => works.portals.some((q) => onMouth(q, x, y, 2))
 
-function cuts(sink: StructureSink, works: Earthworks): void {
+/** The end of a cutting where the road has come up to the street. */
+export const isRampTop = (a: RegionVertex, b: RegionVertex): boolean =>
+  a.cap && Math.max(a.roadGroundM - a.roadM, b.roadGroundM - b.roadM) < 0.35
+
+function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
   const f = sink.frame, m = f.mToN
   for (const w of works.ways) {
     const runs = works.openOn.get(w.id)
     // Wider than the trench: what runs past the wall is underground.
-    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + TRENCH_SHOULDER_M + 1.4, FLOOR, 0.02)
+    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + FLOOR_SIDE_M, FLOOR, 0.1)
   }
   // THE STREET JUST PAST THE TOP OF A RAMP, laid here too. The lid stands a
   // hand over the ground, so from low down its far edge hides a strip of it.
@@ -245,24 +257,46 @@ function cuts(sink: StructureSink, works: Earthworks): void {
     if (z[1] - z[0] > 0.35) continue
     const d = e === 0 ? { x: -n.y, y: n.x } : { x: n.y, y: -n.x }
     const back = (s.q.x - s.p.x) * d.x + (s.q.y - s.p.y) * d.y > 0 === (e === 0) ? { x: -d.x, y: -d.y } : d
-    const q = shift(p, back, APRON_M), h = w.halfWidthM + TRENCH_SHOULDER_M + COPING_W_M
-    const z0 = f.groundZ(p.x, p.y), z1 = f.groundZ(q.x, q.y)
-    sink.flat([shift(p, n, -h), shift(q, n, -h), shift(q, n, h), shift(p, n, h)], [z0, z1, z1, z0], ASPHALT)
-  }
-  // …and one sheet under all of it. The opening shows whatever is behind it,
-  // and between two ways that part there must not be sky.
-  for (const r of works.cuts) {
-    const v = [...r.outer, ...r.holes.flat()]
-    const to = (l: ReadonlyArray<P2>): THREE.Vector2[] => l.map((p) => new THREE.Vector2(p.x, p.y))
-    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(to(r.outer), r.holes.map(to))) {
-      const z = (q: RegionVertex): number => f.z(q.roadM - 0.25, q.roadGroundM)
-      sink.tri([v[i], v[j], v[k]], [z(v[i]), z(v[j]), z(v[k])], UP, FLOOR)
+    const h = w.halfWidthM + TRENCH_SHOULDER_M + COPING_W_M
+    // From a step inside the opening, where the road still is the lower one, and
+    // then on the ground as it lies: a flat sheet came up through the asphalt
+    // wherever the street slopes across.
+    const row = (d: number): { l: P2; r: P2; zl: number; zr: number } => {
+      const at = shift(p, back, d), l = shift(at, n, -h), r = shift(at, n, h)
+      const lay = (c: P2): number => Math.min(f.groundZ(c.x, c.y), d < 0 ? f.z(z[0], z[1]) : Infinity) - 0.03 * m
+      return { l, r, zl: lay(l), zr: lay(r) }
+    }
+    let last = row(-0.8)
+    for (let k = 0; k <= APRON_PARTS; k++) {
+      const next = row(APRON_M * k / APRON_PARTS)
+      sink.flat([last.l, next.l, next.r, last.r], [last.zl, next.zl, next.zr, last.zr], ASPHALT)
+      last = next
     }
   }
+  yield
+  // …and a sheet between them. The opening shows whatever is behind it, and
+  // where two ways part there must not be sky. Only there: one sheet under the
+  // whole opening came up through the asphalt wherever a road dips.
+  for (const r of works.cuts) {
+    yield
+    const rim = [...r.outer, ...r.holes.flat()]
+    const near = (p: P2): RegionVertex => works.cutAt(p.x, p.y)
+      ?? rim.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a))
+    // A hand under the floors' edges, so that no crack is left.
+    for (const piece of betweenWays(works, r, FLOOR_SIDE_M - 0.3)) {
+      const v = [...piece.outer, ...piece.holes.flat()]
+      const z = v.map((p) => { const q = near(p); return f.z(q.roadM - 0.05, q.roadGroundM) })
+      const to = (l: ReadonlyArray<P2>): THREE.Vector2[] => l.map((p) => new THREE.Vector2(p.x, p.y))
+      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(to(piece.outer), piece.holes.map(to))) {
+        sink.tri([v[i], v[j], v[k]], [z[i], z[j], z[k]], UP, FLOOR)
+      }
+    }
+  }
+  yield
   for (const r of works.cuts) for (const { a, b, inward } of edges(r)) {
     // An end is a ramp's top or a tunnel's mouth. Where it is neither, the road
     // stops at the edge of what was downloaded, and the hole has to be closed.
-    if (a.cap && (Math.max(a.roadGroundM - a.roadM, b.roadGroundM - b.roadM) < 0.35 || atMouth(works, (a.x + b.x) / 2, (a.y + b.y) / 2))) continue
+    if (isRampTop(a, b) || (a.cap && atMouth(works, (a.x + b.x) / 2, (a.y + b.y) / 2))) continue
     const ga = f.groundZ(a.x, a.y), gb = f.groundZ(b.x, b.y)
     const ta = ga + COPING_H_M * m, tb = gb + COPING_H_M * m
     const ra = Math.min(ga, roadZ(f, a)) - 0.3 * m, rb = Math.min(gb, roadZ(f, b)) - 0.3 * m
@@ -278,7 +312,7 @@ function cuts(sink: StructureSink, works: Earthworks): void {
   }
 }
 
-function banks(sink: StructureSink, works: Earthworks): void {
+function* banks(sink: StructureSink, works: Earthworks): Steps<void> {
   const f = sink.frame, m = f.mToN
   for (const w of works.ways) {
     const runs = works.bankOn.get(w.id)
@@ -287,15 +321,20 @@ function banks(sink: StructureSink, works: Earthworks): void {
       return w.halfWidthM + (works.besideM(p.x, p.y, e, w.id) ? 1.6 : BANK_SHOULDER_M)
     }, VERGE, 0.1)
   }
+  yield
   const guarded = (e: { a: RegionVertex; b: RegionVertex; inward: P2 }): boolean => {
     const { a, b, inward } = e
     if (a.cap || Math.min(a.roadM - a.groundM, b.roadM - b.groundM) < 0.9) return false
     return !works.besideM((a.x + b.x) / 2 - inward.x * 1.4, (a.y + b.y) / 2 - inward.y * 1.4, (a.roadM + b.roadM) / 2, '')
   }
   const barrier = (a: RegionVertex, b: RegionVertex, inward: P2, ta: number, tb: number): void => {
-    const ia = shift(a, inward, BARRIER_W_M / 2), ib = shift(b, inward, BARRIER_W_M / 2)
-    if (a.walk) sink.handrail(ia, ib, ta, tb, HANDRAIL_M)
-    else sink.beam(ia, ib, ta, tb, BARRIER_H_M, BARRIER_W_M, COPING)
+    if (a.walk) {
+      sink.handrail(shift(a, inward, BARRIER_W_M / 2), shift(b, inward, BARRIER_W_M / 2), ta, tb, HANDRAIL_M)
+      return
+    }
+    // In line with the one on the bridge this ramp leads to (deckBay), and as high.
+    const ia = shift(a, inward, BANK_BARRIER_IN_M), ib = shift(b, inward, BANK_BARRIER_IN_M)
+    sink.beam(ia, ib, ta, tb, BARRIER_H_M + DECK_OVER_BANK_M, BARRIER_W_M, COPING)
   }
   for (const r of works.banks) for (const { a, b, inward, keep } of keepLong([...edges(r)], guarded)) {
     const out = { x: -inward.x, y: -inward.y }
@@ -304,6 +343,7 @@ function banks(sink: StructureSink, works: Earthworks): void {
     sink.wall(a, b, ga, gb, ta, tb, out, CONCRETE, 0.78, 1)
     if (keep) barrier(a, b, inward, ta, tb)
   }
+  yield
   for (const r of works.spans) for (const { a, b, inward, keep } of keepLong([...edges(r)], guarded, 0)) {
     if (a.cap) continue
     const out = { x: -inward.x, y: -inward.y }, depth = 1 * m
@@ -326,6 +366,12 @@ function spanSoffits(sink: StructureSink, works: Earthworks, runs: ReadonlyMap<s
 /** How light it still is this far inside, 0..1. */
 export const boreShade = (d: number, length: number): number =>
   Math.max(0, 1 - d / length) ** 2.2 * 0.62 + 0.015
+
+/**
+ * Lit as if it faced the ground: the sun never gets into a bore, and leaving it
+ * to a shadow map a metre a texel drew bands of light on its floor and walls.
+ */
+const NO_SUN: readonly [number, number, number] = [0, 0, -1]
 
 function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): void {
   const f = sink.frame, m = f.mToN
@@ -355,15 +401,21 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): 
     const la = shift(shift(a, na, h), p.into, sa0), lb = shift(shift(b, nb, h), p.into, sb0)
     const sa = shift(shift(a, na, -h), p.into, -sa0), sb = shift(shift(b, nb, -h), p.into, -sb0)
     const s: [number, number, number, number] = [ka, kb, kb, ka]
-    sink.quad([sa, sb, lb, la], [za + 0.2 * m, zb + 0.2 * m, zb + 0.2 * m, za + 0.2 * m], UP, FLOOR, s)
-    sink.quad([la, lb, lb, la], [za, zb, zb + H, za + H], [-na.x, -na.y, 0], LINING, s)
-    sink.quad([sa, sb, sb, sa], [za, zb, zb + H, za + H], [na.x, na.y, 0], LINING, s)
+    sink.quad([sa, sb, lb, la], [za + 0.2 * m, zb + 0.2 * m, zb + 0.2 * m, za + 0.2 * m], UP, FLOOR, s, NO_SUN)
+    sink.quad([la, lb, lb, la], [za, zb, zb + H, za + H], [-na.x, -na.y, 0], LINING, s, NO_SUN)
+    sink.quad([sa, sb, sb, sa], [za, zb, zb + H, za + H], [na.x, na.y, 0], LINING, s, NO_SUN)
     sink.quad([sa, sb, lb, la], [za + H, zb + H, zb + H, za + H], [0, 0, -1], LINING, s.map((k) => k * 0.7) as typeof s, UP)
   }
   if (!p.through) {
     const e = p.bore[p.bore.length - 1], n = normal(p.bore.length - 1), z = f.z(e.bedM, e.groundM), k = 0.02
     sink.quad([shift(e, n, -h), shift(e, n, h), shift(e, n, h), shift(e, n, -h)], [z, z, z + p.heightM * m, z + p.heightM * m],
       [-p.into.x, -p.into.y, 0], LINING, [k, k, k, k])
+  }
+  // The floor of the bore stands a hand over the bed outside: closed, or a sliver
+  // of sky shows under it at the kerb.
+  {
+    const l = onLine(h), r = onLine(-h)
+    sink.wall(r, l, bed - 0.1 * m, bed - 0.1 * m, bed + 0.2 * m, bed + 0.2 * m, { x: -p.into.x, y: -p.into.y }, FLOOR, 0.6, 0.6)
   }
   // The threshold: the bed goes on under the jambs, or the corners show through.
   const sill = (d: number, back: number): P2 => shift(onLine(d), p.into, back)
@@ -528,9 +580,9 @@ export function frame(sink: StructureSink, a: P2, b: P2, baseA: number, baseB: n
 
 /** Everything the earthworks ask for. Pauses between kinds, for the main thread. */
 export function* appendEarthworks(sink: StructureSink, works: Earthworks): Steps<void> {
-  cuts(sink, works)
+  yield* cuts(sink, works)
   yield
-  banks(sink, works)
+  yield* banks(sink, works)
   spanSoffits(sink, works, works.spanOn)
   yield
   for (const p of works.portals) { portal(sink, p, works.portals); yield }
@@ -539,6 +591,19 @@ export function* appendEarthworks(sink: StructureSink, works: Earthworks): Steps
 /** Drawn before everything else, so the lid can close over what is inside. */
 export const INTERIOR_ORDER = -20
 export const LID_ORDER = -18
+/** The lid's name, for whoever has to close the ground again. */
+export const GROUND_LID = 'osm-ground-openings'
+
+/**
+ * A deck is a slab about a metre thick, and a texel of a district's shadow map
+ * is about as wide: in slanting sun its underside shaded its own asphalt in
+ * stripes. The slope of what casts, times the texel and a half a shadow reads, is
+ * what has to be taken off; with more, light came through low bridges in
+ * stripes. One for all: it holds no state of its own.
+ */
+export const CAST_DEPTH = new THREE.MeshDepthMaterial({
+  depthPacking: THREE.RGBADepthPacking, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4,
+})
 
 export function structureMesh(sink: StructureSink, origin: P2): THREE.Mesh | null {
   if (sink.triangles === 0) return null
@@ -563,6 +628,7 @@ export function structureMesh(sink: StructureSink, origin: P2): THREE.Mesh | nul
   mesh.renderOrder = INTERIOR_ORDER
   mesh.userData.approximate = true
   mesh.userData.standsUp = true
+  mesh.customDepthMaterial = CAST_DEPTH
   mesh.userData.confidence = 'estimated'
   return mesh
 }
@@ -571,6 +637,8 @@ export function structureMesh(sink: StructureSink, origin: P2): THREE.Mesh | nul
 const LID_NUDGE = 0.003
 /** Over the ground, above everything laid on it, metres. */
 export const LID_LIFT_M = 0.45
+/** The same at the top of a ramp, where the street begins again. */
+export const LID_TOP_LIFT_M = 0.08
 
 /**
  * THE GROUND IS OPENED WITH A LID THAT CANNOT BE SEEN.
@@ -600,7 +668,7 @@ export function lidMesh(positions: Float32Array, origin: P2): THREE.Mesh | null 
   }
   material.customProgramCacheKey = () => 'ground-lid'
   const mesh = new THREE.Mesh(g, material)
-  mesh.name = 'osm-ground-openings'
+  mesh.name = GROUND_LID
   mesh.position.set(origin.x, origin.y, 0)
   mesh.renderOrder = LID_ORDER
   mesh.userData.noShadow = true

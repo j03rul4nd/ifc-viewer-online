@@ -408,6 +408,12 @@ describe('adversarial geometry', () => {
 // 113 700 (42x). Both looked correct and neither was visible in any other test.
 
 describe('geometry density stays proportional to the shape', () => {
+  /**
+   * Two whole layers of 90 ways 2.4 km long. Joining their streets into one
+   * surface (street-surface) takes 2-4 s each here, against 0.1 s for the loose
+   * ribbons before it: the default 5 s is not enough on a busy machine.
+   */
+  const GRID_CITY_MS = 60_000
   function gridCity(): OsmFeature[] {
     const out: OsmFeature[] = []
     for (let i = 0; i < 30; i++) {
@@ -468,7 +474,7 @@ describe('geometry density stays proportional to the shape', () => {
     // stations; the other 60 are dead straight and must cost nothing. Anything
     // approaching the old numbers is uniform subdivision creeping back in.
     expect(ratio).toBeLessThan(3)
-  })
+  }, GRID_CITY_MS)
 
   it('adds almost nothing on terrain, where the DEM already pays for stations', () => {
     const features = gridCity()
@@ -483,7 +489,7 @@ describe('geometry density stays proportional to the shape', () => {
     // profile's stations are a larger share of a smaller mesh. Still nowhere
     // near uniform subdivision, which is what this guards against.
     expect(vertexCount(carried.object) / vertexCount(plain.object)).toBeLessThan(1.5)
-  })
+  }, GRID_CITY_MS)
 })
 
 // ── Piers and quays: the datum is the sea ─────────────────────────────────────

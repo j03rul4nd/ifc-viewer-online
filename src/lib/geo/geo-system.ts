@@ -68,6 +68,7 @@ import {
 } from './osm-scene'
 import { runSliced } from './render-scheduler'
 import { clearOfOpenings, openingAt, sceneEarthworksSteps } from './street-earthworks'
+import { GROUND_LID } from './road-structures'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
 import { placementOverGround, liftAboveGround, absoluteGroundM, localDatumAt } from './vertical-frame'
 import { demSourceFor, type DemSourceId } from './dem-sources'
@@ -701,9 +702,21 @@ export interface GeoSystemAPI {
   /**
    * Scene Y of the ground (the terrain, or the flat map) under scene (x, z),
    * through the same GroundFrame every map layer stands on. Null when the map
-   * is off or not built yet. For the solar analysis' site grid.
+   * is off or not built yet. For analyses: the relief as measured, never the
+   * cuttings opened for sunk roads, whose depth is an estimate of ours.
    */
   groundHeightAt(x: number, z: number): number | null
+  /**
+   * What one stands on: groundAtWorld, or in an open cutting the road at its
+   * bottom. For the camera, which would otherwise be held up by nothing.
+   */
+  walkHeightAt(x: number, z: number): number | null
+  /**
+   * Show the ground open over sunk roads (it is by default), or closed. Closed
+   * while something is drawn ON the relief everywhere, like flood water, which
+   * has no way of knowing about our estimated cuttings.
+   */
+  setGroundOpenings(shown: boolean): void
   /**
    * The same ground WITHOUT the relief exaggeration: real heights in scene Y,
    * for analyses that run physics on the terrain (the flood simulation). Equal
@@ -894,6 +907,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     bareGround = { terrain: t, exaggeration: terrainExaggeration, lat: placement.lat, frame }
     return frame
   }
+  /** Is the ground drawn open over sunk roads? See setGroundOpenings. */
+  let openingsShown = true
   let buildings: THREE.Mesh | null = null
   /** Bumped on teardown — invalidates building fetches still in flight. */
   let buildingsToken = 0
@@ -2056,6 +2071,27 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const world = geoRoot.localToWorld(new THREE.Vector3(local.x, local.y, frame.groundZ(local.x, local.y)))
       return Number.isFinite(world.y) ? world.y : null
     },
+
+    walkHeightAt(x, z) {
+      if (openingsShown && lastLayerOpts && geoRoot) {
+        const local = geoRoot.worldToLocal(new THREE.Vector3(x, 0, z))
+        const open = openingAt(lastLayerOpts, local.x, local.y)
+        if (open) {
+          const frame = groundFrameFor(lastLayerOpts)
+          const y = geoRoot.localToWorld(new THREE.Vector3(local.x, local.y,
+            frame.zAtElevationM(open.roadGroundM) + (open.roadM - open.roadGroundM) * frame.mToN)).y
+          if (Number.isFinite(y)) return y
+        }
+      }
+      return api.groundAtWorld(x, z)
+    },
+
+    setGroundOpenings(shown) {
+      if (shown === openingsShown) return
+      openingsShown = shown
+      geoRoot?.traverse((o) => { if (o.name === GROUND_LID) o.visible = shown })
+    },
+
     getNorthDirection() {
       // mapYawRad, not rotationDeg: this arrow has to agree with the basemap it
       // is drawn over, and the two differ by a sign.
@@ -2248,11 +2284,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // flood cell, and the whole map tree under geoRoot is thousands of objects.
       geoRoot.updateWorldMatrix(true, false)
       const local = geoRoot.worldToLocal(new THREE.Vector3(x, 0, z))
-      // In an open cutting the ground one sees, and stands on, is its road.
-      const open = openingAt(lastLayerOpts, local.x, local.y)
-      const zLocal = open
-        ? frame.zAtElevationM(open.roadGroundM) + (open.roadM - open.roadGroundM) * frame.mToN
-        : frame.groundZ(local.x, local.y)
+      const zLocal = frame.groundZ(local.x, local.y)
       if (!Number.isFinite(zLocal)) return null
       return geoRoot.localToWorld(new THREE.Vector3(local.x, local.y, zLocal)).y
     },
@@ -3588,6 +3620,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const role = SHADOW_ROLES[kind]
     object.traverse((o) => {
       if (!(o as THREE.Mesh).isMesh) return
+      if (o.name === GROUND_LID) o.visible = openingsShown
       // Decals (contact shadows) neither cast nor take the sun's shadow.
       const decal = !!o.userData.noShadow
       // Ground never casts; what is built on it to carry a road does.
@@ -4733,7 +4766,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const distance = ctx.controls.getPosition(scratchCam)
       .distanceTo(ctx.controls.getTarget(scratchTarget))
     const eye = ctx.getActiveCamera().position
-    const ground = subsurfaceMode === 'surface' ? api.groundAtWorld(eye.x, eye.z) : null
+    const ground = subsurfaceMode === 'surface' ? api.walkHeightAt(eye.x, eye.z) : null
     const above = ground !== null && eye.y > ground ? eye.y - ground : Infinity
     const next = depthRangeFor(distance, MAP_FAR_M, above)
     if (!depthRangeChanged(depthRange, next)) return

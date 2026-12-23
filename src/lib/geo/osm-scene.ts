@@ -85,9 +85,9 @@ import { crossingPlacer, sameCrossing } from './crossing-nodes'
 import { findGores, type Gore } from './gore-areas'
 import { runToEnd, type Steps } from './steps'
 import { sceneEarthworksSteps, type SceneEarthworks } from './street-earthworks'
-import { CUT_FROM_M, CUT_WORTH_M } from './earthworks'
+import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
 import {
-  appendEarthworks, deckBay, frame as appendFrame, lidMesh, pier as appendPier, platformBase, structureMesh,
+  appendEarthworks, CAST_DEPTH, deckBay, frame as appendFrame, isRampTop, lidMesh, LID_TOP_LIFT_M, pier as appendPier, platformBase, structureMesh,
   INTERIOR_ORDER, LID_LIFT_M, StructureSink,
 } from './road-structures'
 import { isSeaCut } from './coastline'
@@ -1407,6 +1407,8 @@ export function buildBridgeLayer(
     // must write depth or its own underside shows through the top.
     deck.material.depthWrite = true
     deck.material.transparent = false
+    // As thin as the solver's own decks: its underside must not stripe its top.
+    deck.customDepthMaterial = CAST_DEPTH
     return { object: deck, count }
   }
 
@@ -2257,7 +2259,10 @@ export function* linearLayerSteps(
     // Edge faces down both sides. On the ground this is a kerb; held clear of
     // it, the same faces are the deck's fascia — see `deck-profile`.
     // The walls of a ramp up to a bridge are not here: see road-structures.
-    for (const [e0, e1] of [[l0, l1], [r1, r0]] as const) {
+    // Nor has the road of an open cut any: the bed goes on beside it.
+    const mx = (l0.x + l1.x + r0.x + r1.x) / 4, my = (l0.y + l1.y + r0.y + r1.y) / 4
+    const faces = positions.length / 3
+    if (!works || zoneAt(mx, my) !== 'open') for (const [e0, e1] of [[l0, l1], [r1, r0]] as const) {
       const z0 = structuralZ(e0.x, e0.y) + lift
       const z1 = structuralZ(e1.x, e1.y) + lift
       const b0 = z0 - drop
@@ -2272,6 +2277,8 @@ export function* linearLayerSteps(
         colors.push(c[0], c[1], c[2])
       }
     }
+    // With the asphalt they belong to.
+    routeFrom(faces, quad)
 
     if (deck.soffit) {
       // The underside, wound the opposite way so it faces down. Without it a
@@ -2847,6 +2854,10 @@ export function* linearLayerSteps(
   /** Close enough to see every fold of the drawn ground, metres. */
   const groundSampleM = Math.max(1.5, frame.stepN / mToN / 3)
 
+  /** Every opening of the ground, the railway's too (worked out once, kept for its layer). */
+  const openings = kind === 'road' && works
+    ? [...works.cuts, ...((yield* sceneEarthworksSteps(features, opts, 'rail'))?.cuts ?? [])] : []
+
   /** Lay flat pieces on the ground, `liftM` above it, in one tone. */
   const pushSurface = function* (
     polygons: ReadonlyArray<SurfacePolygon>, tone: [number, number, number], liftM: number, rough: number,
@@ -2854,7 +2865,8 @@ export function* linearLayerSteps(
     const start = positions.length / 3
     const z0 = liftM * mToN
     let work = 0
-    for (const polygon of polygons) {
+    // The lid hides what hangs over a cutting from above, not from inside it.
+    for (const polygon of yield* outsideCutsSteps(polygons, openings)) {
       const tri = triangulateSurface(polygon)
       if (!tri) { dropped++; continue }
       const draped = frame.hasTerrain
@@ -3127,9 +3139,12 @@ export function* linearLayerSteps(
         }
       }
     }
+    // A kerb over a cutting is nobody's: the wall's coping stands there.
+    const hangs = (a: P2, b: P2): boolean => !!works?.cuts.length && works.cutAt((a.x + b.x) / 2, (a.y + b.y) / 2) !== null
     for (const r of runs) {
       yield
       for (let i = 0; i < r.edge.length - 1; i++) {
+        if (hangs(r.edge[i], r.edge[i + 1])) continue
         strip(r.edge[i], r.edge[i + 1], r.edge[i + 1], r.edge[i], 0, 0, r.height[i + 1], r.height[i], face)
       }
     }
@@ -3139,6 +3154,7 @@ export function* linearLayerSteps(
     for (const r of runs) {
       yield
       for (let i = 0; i < r.edge.length - 1; i++) {
+        if (hangs(r.edge[i], r.edge[i + 1])) continue
         const low = Math.min(r.height[i], r.height[i + 1]) < KERB_HEIGHT_M - 1e-6
         if (low) strip(r.edge[i], r.edge[i + 1], r.ramp[i + 1], r.ramp[i], r.height[i], r.height[i + 1], KERB_HEIGHT_M, KERB_HEIGHT_M, DROPPED_KERB_TONE)
         strip(r.edge[i], r.edge[i + 1], r.back[i + 1], r.back[i], r.height[i], r.height[i + 1], r.height[i + 1], r.height[i], KERB_TONE)
@@ -3765,9 +3781,16 @@ function* lidSteps(
   works: SceneEarthworks, opts: LayerMeshOptions, frame: GroundFrame, origin: { nx: number; ny: number },
 ): Steps<Float32Array> {
   const mToN = frame.mToN, out: number[] = []
-  const lift = LID_LIFT_M * mToN
   for (const r of works.cuts) {
     yield
+    // At the top of a ramp the lid comes down to the street: standing over it, it
+    // let the ground be seen under its edge, a pale line across every carriageway.
+    const tops = [r.outer, ...r.holes].flatMap((ring) => ring.flatMap((a, i) => {
+      const b = ring[(i + 1) % ring.length]
+      return isRampTop(a, b) ? [a, b] : []
+    }))
+    const lift = (p: { x: number; y: number }): number =>
+      (tops.some((t) => Math.abs(t.x - p.x) < 0.02 && Math.abs(t.y - p.y) < 0.02) ? LID_TOP_LIFT_M : LID_LIFT_M) * mToN
     const v2 = (p: { x: number; y: number }): THREE.Vector2 => new THREE.Vector2(p.x, p.y)
     const outer = r.outer.map(v2), holes = r.holes.map((h) => h.map(v2))
     let faces: number[][]
@@ -3780,7 +3803,7 @@ function* lidSteps(
     }
     const z = points.map((p) => {
       const nx = origin.nx + p.x * mToN, ny = origin.ny + p.y * mToN
-      return (frame.hasTerrain && opts.groundGrid ? frame.zAtElevationM(drawnGroundM(opts.groundGrid, nx, ny)) : frame.groundZ(nx, ny)) + lift
+      return (frame.hasTerrain && opts.groundGrid ? frame.zAtElevationM(drawnGroundM(opts.groundGrid, nx, ny)) : frame.groundZ(nx, ny)) + lift(p)
     })
     for (const [i, j, k] of tris) {
       const a = points[i], b = points[j], c = points[k]

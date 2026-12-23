@@ -140,6 +140,8 @@ export interface Earthworks {
   under(x: number, y: number, elevationM: number, marginM: number, exceptId: string): boolean
 }
 
+/** Ways looked at between two pauses for the main thread. */
+const WAYS_PER_STEP = 200
 const UNIT = 1000
 const toPath = (ring: ReadonlyArray<P2>): Array<{ X: number; Y: number }> =>
   ring.map((p) => ({ X: Math.round(p.x * UNIT), Y: Math.round(p.y * UNIT) }))
@@ -339,6 +341,31 @@ const inRing = (x: number, y: number, ring: ReadonlyArray<P2>): boolean => {
   return inside
 }
 
+type Ringed = { outer: P2[]; holes: P2[][] }
+
+/** Flat pieces less what lies over an opening: nothing hangs in the air there. */
+export function* outsideCutsSteps(pieces: ReadonlyArray<Ringed>, regions: ReadonlyArray<Region>): Steps<Ringed[]> {
+  if (!regions.length) return [...pieces]
+  const C = ClipperLib, odd = C.PolyFillType.pftEvenOdd
+  const near = regions.map((r) => ({ r, box: boxOf(r.outer, 0) })), out: Ringed[] = []
+  const back = (path: ReadonlyArray<{ X: number; Y: number }>): P2[] => path.map((p) => ({ x: p.X / UNIT, y: p.Y / UNIT }))
+  for (const p of pieces) {
+    const box = boxOf(p.outer, 0), hit = near.filter((n) => meet(n.box, box))
+    if (!hit.length) { out.push(p); continue }
+    yield
+    const c = new C.Clipper(), tree = new C.PolyTree()
+    c.AddPaths([p.outer, ...p.holes].map(toPath), C.PolyType.ptSubject, true)
+    c.AddPaths(hit.flatMap(({ r }) => [r.outer, ...r.holes].map(toPath)), C.PolyType.ptClip, true)
+    c.Execute(C.ClipType.ctDifference, tree, odd, odd)
+    const visit = (n: ReturnType<typeof tree.Childs>[number]): void => {
+      if (!n.IsHole() && Math.abs(C.Clipper.Area(n.Contour())) > 0.05 * UNIT * UNIT) out.push({ outer: back(n.Contour()), holes: n.Childs().map((h) => back(h.Contour())) })
+      for (const k of n.Childs()) visit(k)
+    }
+    for (const n of tree.Childs()) visit(n)
+  }
+  return out
+}
+
 /** The strips of ways as polygons, square at their ends. */
 function buffered(ways: ReadonlyArray<EarthWay>, list: ReadonlyArray<Strip>): Paths {
   const C = ClipperLib, all: Paths = []
@@ -351,6 +378,33 @@ function buffered(ways: ReadonlyArray<EarthWay>, list: ReadonlyArray<Strip>): Pa
     all.push(...out)
   }
   return all
+}
+
+/**
+ * What of the openings no way has a floor of its own on (`sideM` past its
+ * edges): the ground between two roads that part.
+ */
+export function betweenWays(works: Pick<Earthworks, 'ways' | 'openOn'>, region: Region, sideM: number): Ringed[] {
+  const box = boxOf(region.outer, 0), strips: Strip[] = []
+  works.ways.forEach((w, k) => {
+    const half = w.halfWidthM + sideM
+    if (!meet(boxOf(w.points, half), box)) return
+    for (const [s0, s1] of works.openOn.get(w.id) ?? []) strips.push({ w: k, s0, s1, half })
+  })
+  const C = ClipperLib, c = new C.Clipper(), tree = new C.PolyTree(), out: Ringed[] = [], fill = C.PolyFillType.pftNonZero
+  const back = (path: ReadonlyArray<{ X: number; Y: number }>): P2[] => path.map((p) => ({ x: p.X / UNIT, y: p.Y / UNIT }))
+  const own = new C.Clipper(), subject: Paths = []
+  own.AddPaths([region.outer, ...region.holes].map(toPath), C.PolyType.ptSubject, true)
+  own.Execute(C.ClipType.ctUnion, subject, C.PolyFillType.pftEvenOdd, C.PolyFillType.pftEvenOdd)
+  c.AddPaths(subject, C.PolyType.ptSubject, true)
+  c.AddPaths(buffered(works.ways, strips), C.PolyType.ptClip, true)
+  c.Execute(C.ClipType.ctDifference, tree, fill, fill)
+  const visit = (n: ReturnType<typeof tree.Childs>[number]): void => {
+    if (!n.IsHole() && Math.abs(C.Clipper.Area(n.Contour())) > 0.02 * UNIT * UNIT) out.push({ outer: back(n.Contour()), holes: n.Childs().map((h) => back(h.Contour())) })
+    for (const k of n.Childs()) visit(k)
+  }
+  for (const n of tree.Childs()) visit(n)
+  return out
 }
 
 /** What is left of a ring once some strips are taken out of it. */
@@ -434,7 +488,7 @@ function outline(ways: ReadonlyArray<EarthWay>, strips: ReadonlyArray<Strip>, cl
 function deepRuns(ways: ReadonlyArray<EarthWay>): Map<number, Array<[number, number]>> {
   const runs: Array<{ k: number; run: [number, number]; ends: string[]; deep: boolean }> = []
   ways.forEach((w, k) => {
-    if (!w.sunk || w.points.length < 2 || (w.structure !== 'ground' && w.structure !== 'trench')) return
+    if (!w.sunk || w.points.length < 2 || !opens(w.structure)) return
     const down = w.elevationM.map((e, i) => w.groundM[i] - e), end = w.stationM[w.stationM.length - 1]
     for (const run of positiveRuns(w.stationM, down.map((d) => d - CUT_FROM_M))) {
       const ends: string[] = []
@@ -452,6 +506,13 @@ function deepRuns(ways: ReadonlyArray<EarthWay>): Map<number, Array<[number, num
   for (const r of runs) if (r.deep) { const l = out.get(r.k); if (l) l.push(r.run); else out.set(r.k, [r.run]) }
   return out
 }
+
+/**
+ * May a sunk way open the ground? A covered one too: a ramp does not stop being
+ * open where a viaduct passes over it, and leaving those metres closed put a
+ * wall across every track, each at its own place, a flight of saw teeth.
+ */
+const opens = (s: StructureType): boolean => s === 'ground' || s === 'trench' || s === 'covered'
 
 const endKey = (p: P2): string => `${Math.round(p.x * 2)}:${Math.round(p.y * 2)}`
 
@@ -505,8 +566,9 @@ export function* planEarthworksSteps(
 
   const cutRuns = deepRuns(ways)
 
-  ways.forEach((w, k) => {
-    if (w.points.length < 2 || !w.drawn) return
+  for (const [k, w] of ways.entries()) {
+    if (k % WAYS_PER_STEP === 0) yield
+    if (w.points.length < 2 || !w.drawn) continue
     const vehicle = w.functional === 'road' || w.functional === 'railway'
     const rise = w.elevationM.map((e, i) => e - w.groundM[i])
     // ── Built up ─────────────────────────────────────────────────────────────
@@ -532,9 +594,9 @@ export function* planEarthworksSteps(
       }
     }
     // ── Cut open ─────────────────────────────────────────────────────────────
-    if (!vehicle || !w.sunk || (w.structure !== 'ground' && w.structure !== 'trench')) return
+    if (!vehicle || !w.sunk || !opens(w.structure)) continue
     const runs = cutRuns.get(k)
-    if (!runs) return
+    if (!runs) continue
     const lids: Array<[number, number]> = []
     for (const [a, b] of runs) for (const c of crossings(k, a, b)) {
       // Only what is laid on the street itself: a bridge clears the trench on
@@ -553,7 +615,7 @@ export function* planEarthworksSteps(
       mouth(w, inside, through)
       mouth(w, [...inside].reverse(), through)
     }
-  })
+  }
 
   function mouth(w: EarthWay, path: Portal['bore'], through: boolean): void {
     const [p, q] = [path[0], path.find((c) => Math.hypot(c.x - path[0].x, c.y - path[0].y) > 0.5)]
@@ -677,6 +739,7 @@ export function* planEarthworksSteps(
     for (const g of clusters(ways, strips, level)) {
       yield
       for (const r of outline(ways, g.strips, closeM, g.level, skewed.filter((q) => g.strips.some((s) => endsAt(s, q.at))))) {
+        yield
         out.push({ outer: dense(r.outer), holes: r.holes.map((h) => dense(h)) })
       }
     }
@@ -689,6 +752,13 @@ export function* planEarthworksSteps(
     const rise = w.elevationM.map((e, i) => CUT_FROM_M - Math.abs(e - w.groundM[i]))
     for (const [a, b] of positiveRuns(w.stationM, rise)) level.push({ w: k, s0: a, s1: b, half: w.halfWidthM })
   })
+
+  /** Is this the next piece of the same road, met round the node they share? */
+  const goesOn = (w: number, s: number, id: string): boolean => {
+    const way = ways[w], first = s < way.halfWidthM
+    if (!first && s < total(way) - way.halfWidthM) return false
+    return (ends.get(endKey(way.points[first ? 0 : way.points.length - 1])) ?? []).some((o) => ways[o.w].id === id)
+  }
 
   yield
   const cuts = yield* regions(cutStrips, CLOSE_GAP_M.cut, TRENCH_SHOULDER_M, portals.filter((q) => q.skew !== 0))
@@ -711,7 +781,7 @@ export function* planEarthworksSteps(
     },
     besideM(x, y, elevationM, exceptId) {
       return lanes.near(x, y).some((n) => ways[n.w].id !== exceptId && n.d < ways[n.w].halfWidthM + 0.25
-        && n.e - n.g > BANK_FROM_M && Math.abs(n.e - elevationM) < 0.9)
+        && n.e - n.g > BANK_FROM_M && Math.abs(n.e - elevationM) < 0.9 && !goesOn(n.w, n.s, exceptId))
     },
     gapM(x, y, n, elevationM, exceptId, withinM) {
       for (let d = 0; d <= withinM; d += 0.3) if (this.besideM(x + n.x * d, y + n.y * d, elevationM, exceptId)) return d
