@@ -100,6 +100,9 @@ void main() {
   // three above the water — no longer wins the depth test; a building in
   // front is tens of metres closer and still hides it.
   float dist = length(mv.xyz);
+  // From high up a speck is a pixel and a coast has thousands: they stop
+  // telling a current and become white noise on the water. Gone by a kilometre.
+  vFade *= 1.0 - smoothstep(400.0, 1000.0, dist);
   mv.xyz *= max(0.0, dist - uPull) / max(dist, 1e-6);
   gl_Position = projectionMatrix * mv;
   // A speck of foam about uWorldSize across, in pixels at its distance —
