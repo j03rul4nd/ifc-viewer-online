@@ -182,6 +182,8 @@ export function setLabelKeepBonus(n: number): void { keepBonus = n >= 0 ? n : KE
 const MOVE_PAN_PER_S = 0.12
 /** Or this many radians per second of turning. A slow presentation orbit stays under both. */
 const MOVE_TURN_PER_S = 0.1
+/** The speed is an average over this long, ms. */
+const SPEED_OVER_MS = 80
 /** The view must hold still this long before names are placed again. */
 const SETTLE_MS = 220
 /**
@@ -349,6 +351,11 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
   const dir = new THREE.Vector3()
   const lastDir = new THREE.Vector3()
   let lastZoom = 1
+  /** The view the speed is measured from, and when it was. */
+  const speedEye = new THREE.Vector3()
+  const speedDir = new THREE.Vector3()
+  let speedZoom = 1
+  let speedAt = 0
   let seen = false
   let movedAt = -Infinity
   /** Last time a tile brought or took names. */
@@ -433,8 +440,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
 
     update(camera, viewport, visibleRegions, dpr, tileFrame, keepOut, groundY, clip, groundAt, covers = []) {
       const now = performance.now()
-      const rawDt = (now - lastT) / 1000
-      const dt = Math.min(0.1, rawDt)
+      const dt = Math.min(0.1, (now - lastT) / 1000)
       lastT = now
 
       // Is the camera moving? Speeds, not per-frame steps, so the answer does
@@ -444,12 +450,18 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       const zoom = (camera as THREE.OrthographicCamera).zoom || 1
       v.set(0, 0, 0).applyMatrix4(tileFrame)
       const heightM = eye.y - (groundY != null && Number.isFinite(groundY) ? groundY : v.y)
-      if (seen && rawDt > 0) {
-        const span = Math.max(10, Math.abs(heightM))
-        const pan = eye.distanceTo(lastEye) / span / rawDt
-        const turn = dir.angleTo(lastDir) / rawDt
-        const zoomed = Math.abs(Math.log(zoom / lastZoom)) / rawDt
+      // Measured over SPEED_OVER_MS, not from frame to frame: frames come
+      // unevenly, and one short frame after a long one read as a jump, which
+      // took every name away for a moment in a slow, steady turn.
+      const span = (now - speedAt) / 1000
+      if (!seen) {
+        speedEye.copy(eye); speedDir.copy(dir); speedZoom = zoom; speedAt = now
+      } else if (span * 1000 >= SPEED_OVER_MS) {
+        const pan = eye.distanceTo(speedEye) / Math.max(10, Math.abs(heightM)) / span
+        const turn = dir.angleTo(speedDir) / span
+        const zoomed = Math.abs(Math.log(zoom / speedZoom)) / span
         if (pan > MOVE_PAN_PER_S || turn > MOVE_TURN_PER_S || zoomed > MOVE_PAN_PER_S) movedAt = now
+        speedEye.copy(eye); speedDir.copy(dir); speedZoom = zoom; speedAt = now
       }
       if (!eye.equals(lastEye) || !dir.equals(lastDir) || zoom !== lastZoom) view++
       seen = true

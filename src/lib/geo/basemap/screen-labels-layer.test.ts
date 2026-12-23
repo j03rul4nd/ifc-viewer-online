@@ -209,3 +209,21 @@ describe('the picture of a name', () => {
     expect(bar.box[0]).toBeLessThan(VIEW.width / 2)
   })
 })
+
+describe('names while the view turns slowly', () => {
+  it('stay when the frames come unevenly', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [name('poi', 'Bar', 0, 0)])
+    const camera = lookingDown45()
+    run(layer, camera, SETTLED)
+    // 0.06 rad/s, drawn as a long frame and then a short one that catches up.
+    for (let i = 0; i < 100; i++) {
+      now += i % 2 ? 4 : 36
+      if (i % 2) camera.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), 0.06 * 0.04)
+      camera.updateMatrixWorld()
+      layer.update(camera, VIEW, new Set(['r']), 1, FRAME)
+      draw(layer, camera, true)
+      expect(shown(layer)).toHaveLength(1)
+    }
+  })
+})
