@@ -80,6 +80,16 @@ describe('the runner', () => {
     expect(await withWorker((w, { id }) => w.onmessage?.({ data: { id } }))).toEqual(numbers(layer!.object))
   }, 30_000)
 
+  it('opens no worker for a handful of streets', async () => {
+    const opened = vi.fn()
+    vi.stubGlobal('Worker', opened)
+    const { streetSurfacesElsewhere } = await import('./street-surface-runner')
+    const few = { ...asked[0].input, spans: asked[0].input.spans.slice(0, 5), pavement: [], walks: [] }
+    const got = await runSliced(streetSurfacesElsewhere(few))
+    expect(opened).not.toHaveBeenCalled()
+    expect(got!.carriageway).toEqual(runToEnd(streetSurfaceSteps(few)).carriageway)
+  })
+
   it('waits for a step that yields a promise, and stops if nobody wants it any more', async () => {
     let settle = (): void => { /* set below */ }
     let after = false

@@ -14,6 +14,9 @@ import type { Steps } from './steps'
 /** The worker leaves its memory back after this long with nothing to join. */
 const IDLE_MS = 20_000
 
+/** Fewer pieces than this are joined sooner than a worker opens. */
+const WORTH_IT = 30
+
 type Reply = { id: number; surfaces?: Packed }
 
 let worker: Worker | null = null
@@ -49,7 +52,8 @@ function open(): Worker | null {
 
 /** `streetSurfaceSteps`, off the main thread. For builds that can wait (`runSliced`). */
 export function* streetSurfacesElsewhere(input: StreetSurfaceInput): Steps<StreetSurfaces> {
-  const w = open()
+  const pieces = input.spans.length + input.walks.length + input.pavement.length
+  const w = pieces < WORTH_IT ? null : open()
   if (!w) return yield* streetSurfaceSteps(input)
   const packed = yield* packInput(input)
   let answer: Packed | null = null
