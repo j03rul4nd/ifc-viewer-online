@@ -111,7 +111,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'solibri-alternative': [['ad-health', [2, 1]], ['ad-clash', [4, 0]]],
   'ifc-editor-online': [['film-repair', [4, 1]]],
   'bim-execution-plan-ifc-quality-clauses': [['ad-ids', [0, 2]]],
-  'check-clearances-ifc-model': [['ad-clash', [2, 1]]],
+  'check-clearances-ifc-model': [['ad-clash', [6, 1]]],
   'ifc-acceptance-criteria': [['ad-ids', [2, 2]], ['ifc-structural-error-storey', [4, 1]]],
   'ifc-model-handover-documentation': [['ad-bcf', [3, 2]], ['ad-files', [0, 1]]],
   'opencde-bcf-api-documents-api': [['ad-bcf', [2, 1]]],

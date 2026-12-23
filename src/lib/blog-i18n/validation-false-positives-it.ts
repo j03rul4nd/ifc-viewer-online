@@ -93,8 +93,6 @@ const T: FalsePositivesText = {
   relErrors: 'Gli errori di validazione che sono reali, e come correggerli uno per uno.',
   relIds: 'IDS, per verificare i requisiti del tuo progetto oltre allo schema.',
   toolWhy: 'Valida un modello IFC 4.3 o infrastrutturale nel browser, senza caricarlo.',
-  fig1Alt: "L'esempio IFC 4.3 Infra-Bridge di buildingSMART nel browser, con siti, ponti (IfcBridge) e parti di ponte (IfcBridgePart) nell'albero spaziale al posto di edifici e piani",
-  fig1Caption: "Le opere come struttura spaziale: nell'esempio di ponte di buildingSMART, IfcBridge e IfcBridgePart stanno sotto i siti, senza IfcBuilding per i ponti.",
   fig2Alt: "Validazione dell'esempio di ponte IFC4X3 nel browser: punteggio 96, nessun errore, 17 avvisi per nomi duplicati, contesto rilevato Ponte e schema IFC4X3",
   fig2Caption: "Letto su un vero ponte IFC 4.3: nessun errore, punteggio 96. Restano 17 nomi duplicati come avvisi e 3 note sui contenitori come informazione.",
 }

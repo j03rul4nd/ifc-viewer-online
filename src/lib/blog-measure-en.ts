@@ -70,6 +70,17 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
 
       { type: 'h2', text: 'The double-counting trap' },
       { type: 'p', text: 'A wall with NetSideArea 10 m² and GrossSideArea 12 m² is one wall with 10 m² of finish, not 22 m². Yet "sum every quantity of type Area" — what a quick script or a generic property export does — gives 22. On a floor of partitions the total is roughly doubled, and the error is invisible because each individual number is right.' },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-wall-net-gross-area.jpg',
+        alt: "One wall in green pulled out of a building: net side area 28.02 m², gross side area 52.07 m²",
+        caption: "Both values are in the file for the same wall. Net and gross are two readings of one wall: adding them gives 80.09 m² of wall that does not exist.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-wall-net-gross-area-800.webp', width: 800 }, { src: 'blog/images/ifc-wall-net-gross-area.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
+      },
       { type: 'p', text: 'The rule the takeoff follows is simple and stated in the table: each element contributes one value per kind (count, length, area, volume, weight), taken from a priority list that puts net before gross. Hover a total to see which quantity names it came from; when an estimator prices gross, the CSV says so per row.' },
       { type: 'callout', variant: 'tip', text: 'Units are not mixed either. If one element reports its volume in m³ and another in a different unit, the cell says "mixed units" instead of adding them — that model needs fixing before its numbers go anywhere.' },
 
@@ -82,26 +93,10 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
         'No quantities at all — re-export with base quantities on, or measure those elements by hand with the area and distance tools.',
       ] },
 
-      {
-        type: 'image',
-        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
-        alt: "Quantity takeoff of 821 selected structural elements of an IFC, grouped by class: columns, walls and slabs with length and area, and a note that 19 elements carry no quantities",
-        caption: "Takeoff of the whole structural model of the sample hotel. The note under the table is the coverage: 19 of 821 elements have no IFC quantities and are not in the sums.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'Grouping: class, type or storey' },
       { type: 'p', text: 'The same selection reads differently depending on the question. By IFC class answers "how much wall, slab and beam?"; by type answers "how many metres of W-200 versus W-100?", which is what a bill of quantities is priced on; by storey answers "what is on level 2?", which is how a site sequences work. Switch the grouping and the table and the CSV follow.' },
       { type: 'p', text: ['Selecting the right elements is half the job. Pick by type or storey from the model tree, or by class from a search. When the classes themselves are wrong — walls exported as IfcBuildingElementProxy — the grouping exposes it immediately; ', { text: 'common IFC model errors', to: 'common-ifc-model-errors' }, ' explains why that happens and how to fix it in the export.'] },
 
-      {
-        type: 'image',
-        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
-        alt: "The same quantity takeoff grouped by storey, from basement B02 to Level 06, with count, length and area per storey and an asterisk where not every element has the quantity",
-        caption: "The same selection by storey. An asterisk marks a total where not every element carries that quantity.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'From the table to the estimate' },
       { type: 'ol', items: [
         'Validate first. A model with wrong units or proxies everywhere gives a precise-looking, wrong table.',
@@ -205,11 +200,13 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/check-clearances-ifc-model-2.jpg',
-        alt: "Clearance results on the Hotel Vela sample: eight supply risers closer than 100 mm to the slabs they pass, one opened to show the test name, a 1 mm gap and its storey",
-        caption: "Run on the sample hotel: eight risers sit within 100 mm of the slab they pass through, each listed with the gap it actually has.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ifc-clearance-tight-spots.jpg',
+        alt: "Hotel structure with eight riser segments in red: four at Ground and four at Level 26",
+        caption: "Hotel Vela sample, ducts against structure with a 100 mm clearance test: 8 results in the whole tower. All eight are riser ends that touch a slab, so the measured gap is 0 mm. Clash detection is a Pro preview.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-clearance-tight-spots-800.webp', width: 800 }, { src: 'blog/images/ifc-clearance-tight-spots.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: 'h2', text: 'Sending the result' },
       { type: 'p', text: ['Checks are only useful once somebody else sees them. The pass/fail marks are painted into screenshots and into the snapshot of a BCF topic, so an issue about a narrow corridor carries the evidence in its image. The CSV adds Requirement, Check and Note columns next to the values, ready for a review log. For the issue round-trip, see ', { text: 'BCF 2.1 vs 3.0', to: 'bcf-2-1-vs-3-0-viewpoints' }, '.'] },

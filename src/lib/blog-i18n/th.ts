@@ -151,11 +151,13 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
-        alt: "ตารางถอดปริมาณเหล็กของโรงงานเหล็ก IFC: จำนวน ความยาว และน้ำหนักต่อหน้าตัด ตั้งแต่คาน IPE400 ถึงสลัก M20 รวม 239 ชิ้น 864.56 ม. และ 32,763.8 กก.",
-        caption: "การถอดปริมาณเหล็กฟรีบนโรงงานตัวอย่าง: หนึ่งแถวต่อหน้าตัด พร้อมจำนวน ความยาว และน้ำหนัก คำเตือนบอกว่า 81 ชิ้น คือสลักและชุดประกอบ ไม่มีน้ำหนักในไฟล์",
-        width: 1122, height: 516,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/steel-tonnage-by-profile.jpg',
+        alt: "อาคารโครงเหล็กแยกสีตามหน้าตัด พร้อมจำนวนชิ้นและน้ำหนักเป็นตันของ IPE400, HEA300, IPE160 และ UPE160",
+        caption: "อาคารโครงเหล็กสาธิตของเรา หน้าตัดทั้งสี่ที่ระบุรวมกันได้ 31.7 t ส่วนที่เหลือของ 32.8 t คือค้ำยัน L80x8 และแผ่นฐาน อีก 81 ชิ้น (สลักเกลียว 72 ตัว และชุดประกอบ 9 ชุด) ไม่มีน้ำหนักในไฟล์จึงไม่ได้นับรวม",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/steel-tonnage-by-profile-800.webp', width: 800 }, { src: 'blog/images/steel-tonnage-by-profile.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "ตรวจตัวเลขก่อนเสนอราคา" },
       { type: "p", text: "น้ำหนักรวมดีได้เท่ากับแถวที่อ่อนที่สุด การตรวจสามข้อนี้จับปัญหาส่วนใหญ่ได้" },
@@ -4373,6 +4375,16 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/hard-clash-or-clearance.jpg',
+        alt: "ท่อลมทะลุผ่านเสาสีแดง และวิ่งต่ำกว่าคานสีเขียวอมฟ้า 300 mm",
+        caption: "โมเดลอ้างอิง Poblenou ชั้นล่าง: ท่อจ่ายลมทะลุเสา D3 เต็มความสูงท่อ 350 mm ถือเป็นการชนจริง และยังวิ่งต่ำกว่าคาน D3-E3 อยู่ 300 mm การทดสอบระยะห่างที่กำหนด 400 mm จะแจ้งจุดนี้ แต่ถ้ากำหนด 100 mm จะไม่แจ้ง การตรวจหาการชนเป็นฟีเจอร์ตัวอย่างของ Pro",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/hard-clash-or-clearance-800.webp', width: 800 }, { src: 'blog/images/hard-clash-or-clearance.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: "p",
         text: "การทดสอบจัดเป็นเมทริกซ์: โมเดลหรือสาขางานใดกับสาขาใด คลาส IFC และระบบใด ด้วยค่าความคลาดเคลื่อนเท่าไร เมทริกซ์บันทึกไว้ใช้ซ้ำในโครงการถัดไปได้ และมีเทมเพลตตามประเภทอาคาร (ที่อยู่อาศัย สำนักงาน โรงพยาบาล อุตสาหกรรม โครงสร้างพื้นฐาน) ที่สร้างเฉพาะการทดสอบสำหรับสาขางานที่คุณโหลดไว้",
       },
@@ -4393,7 +4405,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "บนโมเดลรวม (federated model) ตัวอย่าง (Hotel Vela: สถาปัตยกรรม โครงสร้าง และงานระบบ องค์ประกอบ 1,987 ชิ้น) เมทริกซ์ค่าเริ่มต้นพบจุดชน 109 จุดภายใน 2 วินาที: หลังคาชนกับเครื่องส่งลมเย็น ผนังม่านชนกับแผ่นพื้น ท่อจ่ายแนวดิ่งห่างจากแผ่นพื้น 1 mm ซึ่งเป็นสิ่งที่คุณคาดว่าจะเจอ",
+        text: "บนโมเดลรวม (federated model) ตัวอย่าง (Hotel Vela: สถาปัตยกรรม โครงสร้าง และงานระบบ องค์ประกอบ 1,987 ชิ้น) เมทริกซ์ค่าเริ่มต้นพบจุดชน 109 จุดภายใน 2 วินาที: หลังคาชนกับเครื่องส่งลมเย็น ผนังม่านชนกับแผ่นพื้น ท่อจ่ายแนวดิ่งสัมผัสกับแผ่นพื้น ซึ่งเป็นสิ่งที่คุณคาดว่าจะเจอ",
       },
       { type: "h2", text: "ตัดสิ่งรบกวนด้วยกฎการละเว้น" },
       {
@@ -4492,14 +4504,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           "ไม่แน่ใจว่าจะใช้ BCF 2.1 หรือ 3.0 ดี เรามี ",
           { text: "บทเปรียบเทียบวิธีที่แต่ละเวอร์ชันเก็บกล้อง", to: "bcf-2-1-vs-3-0-viewpoints" },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
-        alt: "การชนที่เลือก ระหว่างชิ้นโครงเฉียงของผนังภายนอกกับพื้น Level 05: ทะลุ 340 มม. ค่าแก้งานโดยประมาณ และทั้งสององค์ประกอบพร้อมคลาส IFC, GlobalId และไฟล์ต้นทาง",
-        caption: "เปิดดูการชนหนึ่งรายการ: ทั้งสององค์ประกอบพร้อมคลาส GlobalId และไฟล์ ความลึกที่ทะลุ และค่าแก้งานโดยประมาณ พร้อมส่งต่อให้ผู้รับผิดชอบ",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "รายงานที่นำไปแสดงได้" },
       {
@@ -4650,14 +4654,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         ],
       },
       { type: 'p', text: "คุณรันการทดสอบการชนกับไฟล์ของคุณเองได้แล้ววันนี้ ตัวเลขทั้งหมดครบถ้วน ทั้งจำนวนการชน กลุ่ม องค์ประกอบ และค่าแก้งานโดยประมาณ และแสดงรายการ 20 กลุ่มแรกพร้อมองค์ประกอบ ส่วนรายการทั้งหมด การติดตามสถานะ และการส่งออก BCF, CSV และรายงาน คือสิ่งที่ Pro เพิ่มเข้ามา" },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
-        alt: "ตรวจการชนของโมเดล IFC สามโมเดลของ Hotel Vela ที่รวมกันในเบราว์เซอร์: 109 การชนใน 93 กลุ่มจาก 1,987 องค์ประกอบ โดยตัวอย่างฟรีแสดง 20 กลุ่มแรก",
-        caption: "ตัวอย่างฟรีบนโรงแรมตัวอย่าง (สถาปัตย์ โครงสร้าง งานระบบ): ตัวเลขครบทุกค่า และแสดง 20 กลุ่มแรกจาก 93 กลุ่ม รายการทั้งหมดและการส่งออกเป็นของ Pro",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "อยากได้เวอร์ชันเต็มเมื่อ Pro เปิดตัวไหม" },
       {
         type: "p",
@@ -7698,6 +7694,17 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         text: "ผนังที่มี NetSideArea 10 m² และ GrossSideArea 12 m² คือผนังหนึ่งชิ้นที่มีผิวงานตกแต่ง 10 m² ไม่ใช่ 22 m² แต่การ \"รวมทุกปริมาณประเภท Area\" ซึ่งเป็นสิ่งที่สคริปต์แบบเร็ว ๆ หรือการส่งออกคุณสมบัติแบบทั่วไปทำ จะได้ 22 บนชั้นที่เต็มไปด้วยผนังกั้นห้อง ยอดรวมจะเพิ่มขึ้นราวสองเท่า และมองไม่เห็นความผิดพลาด เพราะตัวเลขแต่ละตัวถูกต้อง",
       },
       {
+        type: 'image',
+        src: 'blog/images/ifc-wall-net-gross-area.jpg',
+        alt: "ผนังสีเขียวหนึ่งผืนที่ดึงออกจากอาคาร: พื้นที่ด้านข้างสุทธิ 28.02 m² พื้นที่รวม 52.07 m²",
+        caption: "ทั้งสองค่าอยู่ในไฟล์สำหรับผนังผืนเดียวกัน ค่าสุทธิและค่ารวมคือการอ่านผนังผืนเดียวสองแบบ หากนำมาบวกกันจะได้ 80.09 m² ซึ่งไม่มีอยู่จริง",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-wall-net-gross-area-800.webp', width: 800 }, { src: 'blog/images/ifc-wall-net-gross-area.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
+      },
+      {
         type: "p",
         text: "กฎที่การถอดปริมาณใช้นั้นเรียบง่ายและระบุไว้ในตาราง: แต่ละองค์ประกอบให้ค่าเดียวต่อชนิดปริมาณ (จำนวน ความยาว พื้นที่ ปริมาตร น้ำหนัก) โดยเลือกจากลำดับความสำคัญที่ให้ค่าสุทธิมาก่อนค่ารวม วางเมาส์เหนือยอดรวมเพื่อดูว่ามาจากปริมาณชื่อใด และเมื่อผู้ประมาณราคาตีราคาจากค่ารวม ไฟล์ CSV จะระบุไว้ในแต่ละแถว",
       },
@@ -7723,14 +7730,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           "ไม่มีข้อมูลปริมาณเลย — ส่งออกใหม่โดยเปิด base quantities หรือวัดองค์ประกอบเหล่านั้นด้วยมือด้วยเครื่องมือวัดพื้นที่และระยะ",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
-        alt: "ถอดปริมาณองค์ประกอบโครงสร้าง 821 รายการที่เลือกใน IFC จัดกลุ่มตามคลาส: เสา ผนัง และพื้น พร้อมความยาวและพื้นที่ และหมายเหตุว่า 19 องค์ประกอบไม่มีปริมาณ",
-        caption: "ถอดปริมาณทั้งโมเดลโครงสร้างของโรงแรมตัวอย่าง หมายเหตุใต้ตารางคือความครอบคลุม: 19 จาก 821 องค์ประกอบไม่มีปริมาณ IFC และไม่อยู่ในผลรวม",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "การจัดกลุ่ม: คลาส Type หรือชั้น" },
       {
         type: "p",
@@ -7743,14 +7742,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           { text: "ข้อผิดพลาดที่พบบ่อยในโมเดล IFC", to: "common-ifc-model-errors" },
           " อธิบายสาเหตุและวิธีแก้ในขั้นตอนการส่งออก",
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
-        alt: "การถอดปริมาณเดียวกันจัดกลุ่มตามชั้น ตั้งแต่ชั้นใต้ดิน B02 ถึง Level 06 พร้อมจำนวน ความยาว และพื้นที่ต่อชั้น และเครื่องหมายดอกจันเมื่อไม่ใช่ทุกองค์ประกอบมีปริมาณ",
-        caption: "การเลือกเดียวกันแยกตามชั้น เครื่องหมายดอกจันแสดงผลรวมที่ไม่ใช่ทุกองค์ประกอบมีปริมาณนั้น",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "จากตารางสู่การประมาณราคา" },
       {
@@ -7970,11 +7961,13 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/check-clearances-ifc-model-2.jpg',
-        alt: "ผลระยะห่างบนตัวอย่าง Hotel Vela: ท่อจ่ายลมแนวดิ่งแปดท่อที่ห่างพื้นที่ทะลุผ่านไม่ถึง 100 มม. เปิดหนึ่งรายการเพื่อแสดงชื่อการทดสอบ ระยะ 1 มม. และชั้น",
-        caption: "รันบนโรงแรมตัวอย่าง: ท่อแนวดิ่งแปดท่ออยู่ห่างพื้นที่ทะลุผ่านไม่ถึง 100 มม. แต่ละรายการแสดงระยะจริง",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ifc-clearance-tight-spots.jpg',
+        alt: "โครงสร้างโรงแรมที่มีท่อลมแนวตั้งสีแดงแปดท่อน: สี่ท่อนที่ Ground และสี่ท่อนที่ Level 26",
+        caption: "โมเดลตัวอย่าง Hotel Vela ทดสอบระยะห่าง 100 mm ระหว่างท่อลมกับโครงสร้าง: พบ 8 จุดทั้งอาคาร ทั้งแปดจุดคือปลายท่อแนวตั้งที่แตะแผ่นพื้น ระยะที่วัดได้จึงเป็น 0 mm การตรวจหาการชนเป็นฟีเจอร์ตัวอย่างของ Pro",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-clearance-tight-spots-800.webp', width: 800 }, { src: 'blog/images/ifc-clearance-tight-spots.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "การส่งต่อผลลัพธ์" },
       {
@@ -12634,19 +12627,22 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/ifc-bridge-parts-not-storeys.jpg',
+        alt: "สะพานถนนแยกออกเป็น IfcBridgePart: พื้นสะพาน โครงสร้างส่วนบน ทางเข้าสะพาน และตอม่อ",
+        caption: "สะพานถนนในตัวอย่าง IFC4X3 ของ buildingSMART มี IfcBridgePart 10 ส่วน ได้แก่ พื้นสะพาน โครงสร้างส่วนบน โครงสร้างส่วนล่างที่มีตอม่อสามตัว และทางเข้าสองฝั่งที่มีตอม่อริมฝั่งละหนึ่งตัว ทุกองค์ประกอบสังกัดส่วนของสะพาน ไม่ใช่ชั้น ภาพนี้แยกส่วนออกจากกันเพื่อให้เห็นชัด",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-bridge-parts-not-storeys-800.webp', width: 800 }, { src: 'blog/images/ifc-bridge-parts-not-storeys.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: Infra-Bridge.ifc, © buildingSMART International Ltd., github.com/buildingSMART/Sample-Test-Files (CC BY 4.0)",
+      },
+      {
         type: "p",
         text: [
           "แนวคิดหลัก — การรวมสำหรับโครงสร้างเชิงพื้นที่ การบรรจุสำหรับองค์ประกอบ — เหมือนกับงานอาคาร อธิบายพร้อมแผนภาพไว้ใน",
           { text: "อธิบายโครงสร้างเชิงพื้นที่ของ IFC", to: "ifc-spatial-structure-explained" },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
-        alt: "ตัวอย่าง IFC 4.3 Infra-Bridge ของ buildingSMART ในเบราว์เซอร์ ผังโครงสร้างพื้นที่มีไซต์ สะพาน (IfcBridge) และส่วนของสะพาน (IfcBridgePart) แทนอาคารและชั้น",
-        caption: "ไฟล์ IFC 4.3 ในตัวดูฟรี: ผังเป็น ไซต์ → สะพาน → ส่วนของสะพาน ไม่ใช่ อาคาร → ชั้น ตัวอย่าง: buildingSMART Infra-Bridge",
-        width: 1200, height: 683,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "แนวเส้นทางและการวางตำแหน่งเชิงเส้น" },
       {
@@ -12668,14 +12664,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           "ส่วนหัว สคีมา และชื่อเอนทิตีประกอบกันอย่างไรในไฟล์ แสดงไว้ใน",
           { text: "ข้างในไฟล์ IFC มีอะไร", to: "ifc-file-format-explained" },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
-        alt: "การตรวจสอบตัวอย่างสะพาน IFC4X3 ในเบราว์เซอร์: คะแนน 96 ไม่มีข้อผิดพลาด คำเตือน 17 รายการเรื่องชื่อซ้ำ บริบทที่ตรวจพบคือสะพาน และสคีมา IFC4X3",
-        caption: "ไฟล์เดียวกันเมื่อตรวจสอบ: อ่านสคีมาเป็น IFC4X3 ตรวจพบบริบทเป็นสะพาน คะแนน 96 สิ่งที่เหลือคือชื่อองค์ประกอบซ้ำ ไม่ใช่ชั้นที่ขาดหาย",
-        width: 1200, height: 713,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "ตรวจไฟล์ IFC4X3 ไฟล์แรกที่คุณได้รับ" },
       {
@@ -14603,14 +14591,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
-      {
-        type: 'image',
-        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
-        alt: "หัวข้อ BCF ที่เปิดในเบราว์เซอร์: ชื่อเรื่อง สถานะ ประเภท ลำดับความสำคัญ ผู้รับผิดชอบ คำอธิบาย และมุมมองที่บันทึก",
-        caption: "สิ่งที่อยู่ในหัวข้อ BCF: มาร์กอัป (ชื่อเรื่อง สถานะ ประเภท ลำดับความสำคัญ ผู้รับผิดชอบ คำอธิบาย ความคิดเห็น) และมุมมองที่มีกล้องกับภาพสแนปช็อต",
-        width: 1122, height: 540,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "2.1 กับ 3.0: ความต่างที่ทำให้การนำเข้าพัง" },
       {
         type: "image",
@@ -14682,6 +14662,16 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/bcf-viewpoint-axes-converted.jpg',
+        alt: "มุมมองเดียวกันสองครั้ง: เมื่อแปลงแกนแล้วอาคารตั้งตรง เมื่อไม่แปลงอาคารจะตะแคง",
+        caption: "ครึ่งขวาจำลองข้อผิดพลาดในการส่งออก: กล้องตัวเดียวกันถูกเขียนโดยให้แกน Y ชี้ขึ้น แต่ถูกอ่านโดยให้แกน Z ชี้ขึ้น ตัวส่งออกของเราเขียนกล้องตามแกนของ IFC",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/bcf-viewpoint-axes-converted-800.webp', width: 800 }, { src: 'blog/images/bcf-viewpoint-axes-converted.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: "p",
         text: [
           "ปัญหาการเลื่อนจะยิ่งแย่ลงเมื่อการอ้างอิงภูมิศาสตร์ของคุณดีขึ้น เพราะพิกัดจริงเป็นตัวเลขขนาดใหญ่ ข้อมูลพื้นฐานอยู่ใน ",
@@ -14713,14 +14703,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "p",
         text: "ตัว export BCF ของเราถูกเขียนใหม่หลังการทดสอบนี้เอง ตอนนี้ viewpoint ถูกเขียนตามแกนโลกของ IFC โดยถอดค่าการเลื่อนเพื่อแสดงผลออก ระนาบตัดเดินทางไปพร้อม viewpoint ป้ายกำกับ 2.1 ถูกเขียนเป็นองค์ประกอบซ้ำ และความคิดเห็นที่นำเข้าถูกอ่านครบถ้วนพร้อมถอดรหัส XML entity เครื่องมือเขียนได้ทั้ง 2.1 และ 3.0 เพื่อให้คุณเลือกตามผู้รับ",
-      },
-      {
-        type: 'image',
-        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
-        alt: "รายการหัวข้อ BCF ในตัวดูฟรี มีสองประเด็นที่เปิดอยู่บนโมเดล Hotel Vela แต่ละรายการมีผู้รับผิดชอบและภาพย่อของมุมมองที่บันทึก",
-        caption: "แต่ละหัวข้อเก็บภาพสแนปช็อตและกล้องไว้ ส่งออกรายการเป็น BCF 2.1 หรือ 3.0 ให้ตรงกับเครื่องมือที่รับ",
-        width: 1122, height: 786,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "ข้อตกลงที่ทำให้ประเด็น BCF ถูกจัดการจริง" },
       {
@@ -16474,14 +16456,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         schema: "IFC2x3",
         size: "2.4 MB",
       },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-validate-ifc-file-1.jpg',
-        alt: "ผลการตรวจสอบ IFC ของโมเดลสถาปัตย์จริง: Health Score 93 คำเตือน 35 รายการ และกฎสองข้อที่ควรแก้ก่อน",
-        caption: "การตรวจจริง: คะแนน 93 คำเตือน 35 รายการ และกฎเรียงตามคะแนนที่ได้คืนเมื่อแก้ไข",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "แต่ละเครื่องมือตรวจพบอะไรได้จริง" },
       {
         type: "p",
@@ -16594,14 +16568,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         type: "callout",
         variant: "warning",
         text: "อย่าแก้ประเด็นที่พบจากการตรวจสอบด้วยการแก้ไขข้อความในไฟล์ IFC ให้แก้ที่สาเหตุในซอฟต์แวร์สร้างโมเดลแล้วส่งออกใหม่ เพราะการแก้ด้วยมือมักทำให้ GUID และการอ้างอิงเสียหายในแบบที่ตามหายากกว่าปัญหาเดิมมาก",
-      },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-validate-ifc-file-2.jpg',
-        alt: "IFC Health Score 36 มีข้อผิดพลาด 84 รายการ: GUID ซ้ำ 41 รายการ องค์ประกอบกำพร้า 42 รายการ และไม่มี IfcProject พร้อมคะแนนที่ได้คืนจากการแก้แต่ละข้อ",
-        caption: "คะแนนต่ำจากไฟล์ทดสอบที่ตั้งใจทำให้เสีย พร้อมลำดับการแก้: GUID ซ้ำก่อน (ประมาณ +24)",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "เปลี่ยนการตรวจให้เป็นกฎ" },
       {
@@ -19372,22 +19338,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         why: "มิติทั้ง 11 ที่การตรวจสอบคุณภาพใช้ให้คะแนน อธิบายทีละมิติ",
       },
       {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-2.jpg',
-        alt: "รายการปัญหาการตรวจ IFC แบบขยาย: กฎ Space ไม่มีพื้นที่ วิธีแก้ในแต่ละโปรแกรม และ IfcSpace ที่ไม่ผ่านพร้อมชั้น",
-        caption: "แต่ละปัญหาระบุองค์ประกอบ ชั้น และการตั้งค่าการส่งออกที่แก้ได้ใน Revit, ArchiCAD, Tekla, Allplan หรือ Civil 3D",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-1.jpg',
-        alt: "ผลการตรวจสอบ IFC ของโมเดลสถาปัตย์จริง: Health Score 93 คำเตือน 35 รายการ และกฎสองข้อที่ควรแก้ก่อน",
-        caption: "การตรวจจริง: คะแนน 93 คำเตือน 35 รายการ และกฎเรียงตามคะแนนที่ได้คืนเมื่อแก้ไข",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
-      {
         type: "h2",
         text: "ระดับ 3: การตรวจสอบด้วย IDS — ข้อกำหนดการแลกเปลี่ยนข้อมูลในรูปโค้ดที่เครื่องอ่านได้",
       },
@@ -19444,14 +19394,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         type: "tool",
         id: "validator",
         why: "รันการตรวจครบทั้งสามระดับ ทั้งความสมบูรณ์ของไฟล์ กฎคุณภาพ และ IDS ในเบราว์เซอร์",
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-3.jpg',
-        alt: "ผลตรวจ IDS บนเบราว์เซอร์: ข้อกำหนดห้าข้อกับโมเดล IFC ผ่าน 2 ไม่ผ่าน 3 ล้มเหลว 331 จุดใน 259 องค์ประกอบ",
-        caption: "ระดับ 3 บนโมเดลจริง: IDS ห้าข้อกำหนดได้ผ่าน 2 ไม่ผ่าน 3 มี 259 องค์ประกอบต้องแก้",
-        width: 640, height: 455,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "ทั้งสามระดับทำงานร่วมกันอย่างไร — ไปป์ไลน์การตรวจสอบ" },
       {
@@ -20193,14 +20135,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         size: "14 MB",
         variant: "inline",
       },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-health-score-2.jpg',
-        alt: "ผลการตรวจสอบ IFC ของโมเดลสถาปัตย์จริง: Health Score 93 คำเตือน 35 รายการ และกฎสองข้อที่ควรแก้ก่อน",
-        caption: "การตรวจจริง: คะแนน 93 คำเตือน 35 รายการ และกฎเรียงตามคะแนนที่ได้คืนเมื่อแก้ไข",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "การแก้ปัญหา: เมื่อคะแนนไม่ดีขึ้น" },
       { type: "h3", text: "แก้ปัญหาใน Revit แล้วแต่คะแนนไม่เปลี่ยน" },
       {
@@ -20383,6 +20317,16 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         text: "ความแตกต่างนี้ไม่ใช่รายละเอียดของผลิตภัณฑ์ แต่เป็นคำถามว่าการประมวลผลเกิดขึ้นที่ใด และสิ่งนั้นเป็นตัวกำหนดทุกอย่างที่ตามมา",
       },
       {
+        type: 'image',
+        src: 'blog/images/cloud-or-browser-ifc-check.jpg',
+        alt: "ด้านบน อาคารถูกคัดลอกจากคอมพิวเตอร์ไปยังเซิร์ฟเวอร์ ด้านล่าง อาคารเดียวกันอยู่ในกรอบของตัวเอง",
+        caption: "การตรวจบนคลาวด์ต้องอัปโหลดไฟล์ไปยังเซิร์ฟเวอร์ก่อน ส่วนการตรวจในเบราว์เซอร์อ่านไฟล์บนคอมพิวเตอร์ของคุณเอง",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/cloud-or-browser-ifc-check-800.webp', width: 800 }, { src: 'blog/images/cloud-or-browser-ifc-check.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: "code",
         lang: "text",
         text: "ARCHITECTURE A — Cloud Validation\n══════════════════════════════════\n\n  Your Machine              Internet              Cloud Server\n  ────────────              ────────              ────────────\n  ① Open IFC file\n       │\n       │ ② UPLOAD ──────────────────────────────► Server receives file\n       │   50 MB   → ~40 s at 10 Mbps                   │\n       │   250 MB  → ~3 min at 10 Mbps            ③ Server parses IFC\n       │   1 GB    → ~13 min at 10 Mbps                  │\n       │                                           ④ Validation runs\n       │                                                  │\n       │ ⑤ RESULTS ◄───────────────────────────────────────┘\n       │\n  ⑥ View report\n\n  Data custody: Your machine → Transit (TLS) → Third-party server",
@@ -20524,14 +20468,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         variant: "info",
         text: "OPFS ไม่ใช่ localStorage หรือ IndexedDB แต่มี API ที่ทำงานเหมือนระบบไฟล์จริง เข้าถึงแบบซิงโครนัสได้จากเธรด Worker รองรับไฟล์ขนาดใหญ่ และมีโควตาพื้นที่จัดเก็บสูงกว่า API จัดเก็บข้อมูลเว็บทั่วไป บนเครื่องที่มีพื้นที่ดิสก์ว่าง 100 GB นั้น OPFS สามารถแคชเรขาคณิต IFC ที่แยกวิเคราะห์แล้วได้หลายร้อยกิกะไบต์ ผู้ใช้จัดการโควตาได้ผ่านการตั้งค่าพื้นที่จัดเก็บของเบราว์เซอร์",
       },
-      {
-        type: 'image',
-        src: 'blog/images/browser-vs-cloud-ifc-validation-1.jpg',
-        alt: "โมเดล IFC4 ขนาด 5 MB ถูกอ่านด้วย WebAssembly ในแท็บเบราว์เซอร์ พร้อมต้นไม้เชิงพื้นที่และคุณสมบัติ โดยไม่ต้องอัปโหลด",
-        caption: "ทั้งโมเดลอ่านในแท็บ: ต้นไม้ รูปทรง และคุณสมบัติมาจากไฟล์บนดิสก์ของคุณ",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "คอขวดของการอัปโหลด: ตัวเลขจริง" },
       {
         type: "p",
@@ -20540,7 +20476,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "table",
         headers: ["ขนาดไฟล์ IFC", "สำนักงาน (อัปโหลด 10 Mbps)", "มือถือ 4G (3 Mbps)", "หน้างาน (1 Mbps)"],
-        caption: "เฉพาะเวลาอัปโหลด ยังต้องบวกเวลาประมวลผลบนเซิร์ฟเวอร์เพิ่มอีก ได้แก่ 50 MB +5–15 วินาที · 250 MB +30–90 วินาที · 1 GB +2–6 นาที · 2 GB +5–15 นาที ส่วนการตรวจสอบบนเบราว์เซอร์ใช้เวลาอัปโหลด 0 วินาทีในทุกกรณี",
+        caption: "เฉพาะเวลาอัปโหลด ยังต้องบวกเวลาประมวลผลบนเซิร์ฟเวอร์เพิ่มอีก ได้แก่ 50 MB +5–15 วินาที · 250 MB +30–90 วินาที · 1 GB +2–6 นาที · 2 GB +5–15 นาที ส่วนการตรวจสอบบนเบราว์เซอร์ใช้เวลาอัปโหลด 0 วินาที สำหรับไฟล์ไม่เกินขีดจำกัด 1.5 GB",
         rows: [
           ["50 MB", "~40 วินาที", "~2 นาที 15 วินาที", "~7 นาที"],
           ["250 MB", "~3 นาที 20 วินาที", "~11 นาที", "~33 นาที"],
@@ -20568,7 +20504,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "callout",
         variant: "info",
-        text: "การประมวลผลในเครื่องบนเบราว์เซอร์ (WebAssembly บนเวิร์กสเตชันรุ่นใหม่ แยกวิเคราะห์ครั้งแรก): 50 MB ~5–10 วินาที · 250 MB ~20–40 วินาที · 1 GB ~90–180 วินาที ส่วนการโหลดซ้ำจาก OPFS (ไม่ต้องแยกวิเคราะห์ใหม่): ~2–5 วินาทีไม่ว่าไฟล์จะมีขนาดเท่าใด",
+        text: "การประมวลผลในเครื่องบนเบราว์เซอร์ (WebAssembly บนเวิร์กสเตชันรุ่นใหม่ แยกวิเคราะห์ครั้งแรก): 50 MB ~5–10 วินาที · 250 MB ~20–40 วินาที · 1 GB ~90–180 วินาที ส่วนการโหลดซ้ำจาก OPFS (ไม่ต้องแยกวิเคราะห์ใหม่): ~2–5 วินาที สำหรับไฟล์ไม่เกินขีดจำกัด 1.5 GB",
       },
       {
         type: "p",
@@ -20761,14 +20697,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
             body: "แก้ไขชื่อองค์ประกอบ ค่าในชุดคุณสมบัติ และ GlobalId ในไฟล์ IFC ที่ได้รับมาได้ โดยไม่ต้องย้อนกลับไปแก้ในซอฟต์แวร์สร้างโมเดล และไม่ต้องอัปโหลดขึ้นเซิร์ฟเวอร์ใด ๆ",
           },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/browser-vs-cloud-ifc-validation-2.jpg',
-        alt: "ผลการตรวจสอบ IFC ของโมเดลสถาปัตย์จริง: Health Score 93 คำเตือน 35 รายการ และกฎสองข้อที่ควรแก้ก่อน",
-        caption: "การตรวจจริง: คะแนน 93 คำเตือน 35 รายการ และกฎเรียงตามคะแนนที่ได้คืนเมื่อแก้ไข",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "คำแนะนำจากผู้เชี่ยวชาญ: การเลือกสถาปัตยกรรมที่เหมาะสม" },
       {
@@ -21247,14 +21175,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           },
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/best-free-ifc-viewer-1.jpg',
-        alt: "ไฟล์ IFC สามไฟล์ของโรงแรมเดียวกัน สถาปัตย์ โครงสร้าง และระบบ เปิดพร้อมกันในโปรแกรมดู IFC ฟรีบนเบราว์เซอร์",
-        caption: "การรวมโมเดลในโปรแกรมดูฟรี: IFC สามสาขาของตัวอย่าง Hotel Vela โหลดในเบราว์เซอร์ ไม่ต้องอัปโหลด ไม่ต้องมีบัญชี ภาพจริง (หน้าจอภาษาอังกฤษ)",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "โปรแกรมดูในเบราว์เซอร์ที่เก็บไฟล์ไว้บนคอมพิวเตอร์ของคุณ" },
       {
         type: "p",
@@ -21296,14 +21216,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           "Flinker Community ฟรี “ตลอดไป” ไม่ต้องมีบัญชี อ่าน IFC 2x3, 4 และ 4x3 และตรวจ IDS 1.0 ได้ ยังทำงานภายใน SharePoint, Teams, Power BI และ Excel ได้ ซึ่งไม่มีโปรแกรมดูตัวอื่นในบทความนี้ทำได้ ",
           { cite: "flinker" },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/best-free-ifc-viewer-2.jpg',
-        alt: "โปรแกรมดู IFC บนเบราว์เซอร์ แสดงต้นไม้ชั้นอาคารด้านซ้าย และคุณสมบัติของผนังกระจกที่เลือกด้านขวา: ชื่อ ชั้น GlobalId และประเภท",
-        caption: "คลิกองค์ประกอบใดก็ได้เพื่ออ่านแอตทริบิวต์ IFC: ชั้น หมวดหมู่ GlobalId และประเภท อ่านในเครื่องจากไฟล์ IFC4 ขนาด 5 MB",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "โปรแกรมดูแบบเดสก์ท็อป" },
       {
@@ -21372,6 +21284,16 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           { text: "เครื่องมือตรวจสอบโมเดล IFC", to: "ifc-model-checker" },
           "แสดงการตรวจสอบทีละขั้นตอน",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-walls-missing-fire-rating.jpg',
+        alt: "อาคารโรงแรมที่แสดงผนัง 274 ผืนเป็นสีแดง ไม่มีผืนใดมีค่า FireRating",
+        caption: "ไฟล์ IFC งานสถาปัตยกรรมของโมเดลตัวอย่าง Hotel Vela มีผนัง 274 ผืน แต่ไม่มี FireRating ทั้งในชุดคุณสมบัติของผนังเองและของชนิดผนัง โปรแกรมดูแสดงผนังให้เห็น ส่วนการตรวจสอบจะพบข้อมูลที่ขาด",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-walls-missing-fire-rating-800.webp', width: 800 }, { src: 'blog/images/ifc-walls-missing-fire-rating.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "tool", id: "viewer" },
       {
@@ -23309,14 +23231,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         section: "ภาพรวม: ข้อผิดพลาด IFC ที่พบบ่อยที่สุด 10 อย่าง",
         why: "สิ่งที่การตรวจคุณภาพมักพบ และวิธีแก้ไขแต่ละข้อ",
       },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-1.jpg',
-        alt: "ผลการตรวจสอบ IFC ของโมเดลสถาปัตย์จริง: Health Score 93 คำเตือน 35 รายการ และกฎสองข้อที่ควรแก้ก่อน",
-        caption: "การตรวจจริง: คะแนน 93 คำเตือน 35 รายการ และกฎเรียงตามคะแนนที่ได้คืนเมื่อแก้ไข",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "ขั้นที่ 4: การตรวจสอบด้วย IDS ระดับ L3" },
       {
         type: "p",
@@ -23338,11 +23252,13 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-2.jpg',
-        alt: "ผลตรวจ IDS บนเบราว์เซอร์: ข้อกำหนดห้าข้อกับโมเดล IFC ผ่าน 2 ไม่ผ่าน 3 ล้มเหลว 331 จุดใน 259 องค์ประกอบ",
-        caption: "ระดับ 3 บนโมเดลจริง: IDS ห้าข้อกำหนดได้ผ่าน 2 ไม่ผ่าน 3 มี 259 องค์ประกอบต้องแก้",
-        width: 640, height: 455,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ids-check-walls-pass-fail.jpg',
+        alt: "อาคารสำนักงานหลังตรวจด้วย IDS: ผนังแกนอาคาร 12 ผืนเป็นสีเขียว และผนังกันตกบนหลังคา 4 ผืนเป็นสีแดง",
+        caption: "โมเดลอ้างอิง Poblenou ตรวจด้วย IDS ตัวอย่าง “ผนังทุกผืนต้องระบุ FireRating”: ผ่าน 12 จาก 16 ผืนด้วยค่า EI 60 ส่วนผนังกันตกบนหลังคาสี่ผืนไม่มีค่า",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ids-check-walls-pass-fail-800.webp', width: 800 }, { src: 'blog/images/ids-check-walls-pass-fail.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "การจัดเก็บรายงานผลการตรวจ" },
       {
@@ -23592,14 +23508,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         caption: "ข้อผิดพลาด IFC ที่พบบ่อยที่สุด 10 อย่าง ระดับความรุนแรง และผลกระทบต่อกระบวนการถัดไป",
       },
       { type: "tool", id: "fix-guides" },
-      {
-        type: 'image',
-        src: 'blog/images/common-ifc-model-errors-1.jpg',
-        alt: "IFC Health Score 36 มีข้อผิดพลาด 84 รายการ: GUID ซ้ำ 41 รายการ องค์ประกอบกำพร้า 42 รายการ และไม่มี IfcProject พร้อมคะแนนที่ได้คืนจากการแก้แต่ละข้อ",
-        caption: "คะแนนต่ำจากไฟล์ทดสอบที่ตั้งใจทำให้เสีย พร้อมลำดับการแก้: GUID ซ้ำก่อน (ประมาณ +24)",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "1. GUID ซ้ำ" },
       {
         type: "p",
@@ -23730,14 +23638,6 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           ],
         },
       },
-      {
-        type: 'image',
-        src: 'blog/images/common-ifc-model-errors-2.jpg',
-        alt: "รายการปัญหาการตรวจ IFC แบบขยาย: กฎ Space ไม่มีพื้นที่ วิธีแก้ในแต่ละโปรแกรม และ IfcSpace ที่ไม่ผ่านพร้อมชั้น",
-        caption: "แต่ละปัญหาระบุองค์ประกอบ ชั้น และการตั้งค่าการส่งออกที่แก้ได้ใน Revit, ArchiCAD, Tekla, Allplan หรือ Civil 3D",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "5. รหัสจำแนกประเภทผิดหรือไม่มี" },
       {
         type: "p",
@@ -23830,6 +23730,17 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "p",
         text: "โครงการ BIM จะกำหนดข้อกำหนดการตั้งชื่อ (naming convention) สำหรับประเภทองค์ประกอบ เลเยอร์ มุมมอง และชื่อออบเจ็กต์ เมื่อองค์ประกอบ IFC มีชื่อทั่วไป (“Wall”, “Floor 1”, “Beam”) หรือตั้งชื่อไม่สอดคล้องกันระหว่างสาขางาน เครื่องมือประสานงานจะใช้ตัวกรองตามสาขางานได้ไม่ถูกต้อง และทีม QS จะถอดปริมาณอัตโนมัติไม่ได้หากไม่ตั้งกฎด้วยมือ",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-walls-same-name.jpg',
+        alt: "อาคารพักอาศัยที่มีผนังสีส้ม 65 ผืน ทุกผืนชื่อ Wand-003",
+        caption: "อาคารพักอาศัยในเวียนนา จาก TU Wien: ผนัง 65 จาก 298 ผืนใช้ชื่อ Wand-003 ไฟล์นี้ถูกต้อง แต่รายการหรือตัวกรองตามชื่อแยกผนังเหล่านี้ออกจากกันไม่ได้",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-walls-same-name-800.webp', width: 800 }, { src: 'blog/images/ifc-walls-same-name.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
       {
         type: "comparison",

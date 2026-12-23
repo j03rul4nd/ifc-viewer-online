@@ -153,11 +153,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
-        alt: "Tableau de métré acier d'une halle IFC : nombre, longueur et poids par profilé, des poutres IPE400 aux boulons M20, soit 239 pièces, 864,56 m et 32 763,8 kg",
-        caption: "Le métré acier gratuit sur la halle de démonstration : une ligne par profilé avec nombre, longueur et poids. L'avertissement signale que 81 pièces, les boulons et les assemblages, n'ont pas de poids dans le fichier.",
-        width: 1122, height: 516,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/steel-tonnage-by-profile.jpg',
+        alt: "Halle en acier colorée par profilé, avec pièces et tonnes pour IPE400, HEA300, IPE160 et UPE160",
+        caption: "Notre halle de démonstration. Les quatre profilés indiqués totalisent 31,7 t ; le reste des 32,8 t correspond aux contreventements L80x8 et aux platines. 81 pièces (72 boulons et 9 assemblages) n’ont pas de poids dans le fichier et ne sont pas comptées.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/steel-tonnage-by-profile-800.webp', width: 800 }, { src: 'blog/images/steel-tonnage-by-profile.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "Vérifier les chiffres avant de chiffrer" },
       {
@@ -4544,6 +4546,16 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/hard-clash-or-clearance.jpg',
+        alt: "Une gaine traverse un poteau rouge et passe 300 mm sous une poutre bleu-vert",
+        caption: "Modèle de référence Poblenou, rez-de-chaussée : la gaine de soufflage traverse le poteau D3 sur toute sa hauteur de 350 mm, un clash dur. Elle passe aussi 300 mm sous la poutre D3-E3 : un test de dégagement à 400 mm la signale, un test à 100 mm non. La détection de clashs est un aperçu Pro.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/hard-clash-or-clearance-800.webp', width: 800 }, { src: 'blog/images/hard-clash-or-clearance.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: "p",
         text: "Les tests sont rangés dans une matrice : quelle maquette ou quelle discipline contre quelle autre, quelles classes IFC et quels systèmes, avec quelle tolérance. La matrice s'enregistre et se réutilise sur le projet suivant, et il existe des modèles par type de bâtiment (logement, bureaux, hôpital, industriel, infrastructure) qui ne créent que les tests des disciplines que vous avez chargées.",
       },
@@ -4564,7 +4576,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Sur la maquette fédérée d'exemple (Hotel Vela : architecture, structure et MEP, 1 987 éléments), la matrice par défaut trouve 109 conflits en 2 secondes : la toiture contre la centrale de traitement d'air, le mur-rideau contre la dalle, des colonnes montantes d'air soufflé à 1 mm de la dalle. Ce qu'on s'attend à trouver.",
+        text: "Sur la maquette fédérée d'exemple (Hotel Vela : architecture, structure et MEP, 1 987 éléments), la matrice par défaut trouve 109 conflits en 2 secondes : la toiture contre la centrale de traitement d'air, le mur-rideau contre la dalle, des colonnes montantes d'air soufflé qui touchent la dalle. Ce qu'on s'attend à trouver.",
       },
       { type: "h2", text: "Retirer le bruit avec des règles d'exclusion" },
       {
@@ -4664,14 +4676,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { text: "comparaison de la façon dont chacun stocke la caméra", to: "bcf-2-1-vs-3-0-viewpoints" },
           ".",
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
-        alt: "Un clash sélectionné entre une barre inclinée du cadre de façade et la dalle du niveau 05 : pénétration de 340 mm, estimation de reprise et les deux éléments avec classe IFC, GlobalId et fichier source",
-        caption: "Un clash ouvert : les deux éléments avec classe, GlobalId et fichier, la profondeur de pénétration et un coût de reprise estimé, prêt à transmettre au responsable.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Un rapport que vous pouvez montrer" },
       {
@@ -4829,14 +4833,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         ],
       },
       { type: 'p', text: "Vous pouvez déjà lancer les tests de clash sur vos propres fichiers. Tous les comptages sont complets — clashs, groupes, éléments et reprise estimée — et les 20 premiers groupes d'anomalies sont listés avec leurs éléments. La liste complète, le suivi des statuts et les exports BCF, CSV et rapport sont ce qu'ajoute Pro." },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
-        alt: "Détection de clashs sur trois maquettes IFC fédérées de l'Hotel Vela dans le navigateur : 109 clashs en 93 groupes sur 1 987 éléments, l'aperçu gratuit liste les 20 premiers groupes",
-        caption: "L'aperçu gratuit sur l'hôtel d'exemple (architecture, structure, CVC) : tous les comptages sont complets et les 20 premiers des 93 groupes sont listés. La liste complète et les exports sont Pro.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Envie de la version complète à l'ouverture de Pro ?" },
       {
         type: "p",
@@ -7977,6 +7973,17 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         text: "Un mur avec NetSideArea de 10 m² et GrossSideArea de 12 m² est un seul mur avec 10 m² de finition, pas 22 m². Pourtant « additionner toutes les quantités de type surface », ce que font un script rapide ou un export générique de propriétés, donne 22. Sur un plateau de cloisons, le total est à peu près doublé, et l'erreur est invisible parce que chaque valeur prise isolément est juste.",
       },
       {
+        type: 'image',
+        src: 'blog/images/ifc-wall-net-gross-area.jpg',
+        alt: "Un mur en vert sorti du bâtiment : surface latérale nette 28,02 m², brute 52,07 m²",
+        caption: "Les deux valeurs sont dans le fichier pour le même mur. Net et brut sont deux lectures d’un seul mur : les additionner donne 80,09 m² qui n’existent pas.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-wall-net-gross-area-800.webp', width: 800 }, { src: 'blog/images/ifc-wall-net-gross-area.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
+      },
+      {
         type: "p",
         text: "La règle que suit le métré est simple et énoncée dans le tableau : chaque élément apporte une valeur par nature (nombre, longueur, surface, volume, poids), prise dans une liste de priorité qui place le net avant le brut. Survolez un total pour voir de quelles quantités il provient ; lorsqu'un économiste chiffre au brut, le CSV l'indique ligne par ligne.",
       },
@@ -8002,14 +8009,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Aucune quantité : réexportez avec les quantités de base activées, ou mesurez ces éléments à la main avec les outils de surface et de distance.",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
-        alt: "Métré de 821 éléments de structure sélectionnés dans un IFC, groupés par classe : poteaux, murs et dalles avec longueur et surface, et une note indiquant que 19 éléments n'ont pas de quantités",
-        caption: "Métré de toute la maquette structure de l'hôtel d'exemple. La note sous le tableau, c'est la couverture : 19 éléments sur 821 n'ont pas de quantités IFC et ne sont pas dans les sommes.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Regroupement : classe, type ou niveau" },
       {
         type: "p",
@@ -8022,14 +8021,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { text: "les erreurs courantes des maquettes IFC", to: "common-ifc-model-errors" },
           " expliquent pourquoi cela arrive et comment le corriger à l'export.",
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
-        alt: "Le même métré groupé par niveau, du sous-sol B02 au niveau 06, avec nombre, longueur et surface par niveau et un astérisque là où tous les éléments n'ont pas la quantité",
-        caption: "La même sélection par niveau. Un astérisque signale un total où tous les éléments n'ont pas cette quantité.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Du tableau à l'estimation" },
       {
@@ -8249,11 +8240,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/check-clearances-ifc-model-2.jpg',
-        alt: "Résultats de dégagement sur l'exemple Hotel Vela : huit colonnes de soufflage à moins de 100 mm des dalles qu'elles traversent, l'une ouverte avec le nom du test, un écart de 1 mm et son niveau",
-        caption: "Lancé sur l'hôtel d'exemple : huit colonnes sont à moins de 100 mm de la dalle qu'elles traversent, chacune avec son écart réel.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ifc-clearance-tight-spots.jpg',
+        alt: "Structure d’hôtel avec huit tronçons de colonne en rouge : quatre à Ground et quatre à Level 26",
+        caption: "Modèle d’exemple Hotel Vela, gaines contre structure avec un test de dégagement de 100 mm : 8 résultats dans toute la tour. Les huit sont des extrémités de colonne qui touchent une dalle, l’écart mesuré est donc de 0 mm. La détection de clashs est un aperçu Pro.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-clearance-tight-spots-800.webp', width: 800 }, { src: 'blog/images/ifc-clearance-tight-spots.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "Transmettre le résultat" },
       {
@@ -13049,20 +13042,23 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/ifc-bridge-parts-not-storeys.jpg',
+        alt: "Pont routier décomposé en ses IfcBridgePart : tablier, superstructure, accès et piles",
+        caption: "Le pont routier de l’exemple IFC4X3 de buildingSMART compte 10 IfcBridgePart : un tablier, une superstructure, une infrastructure avec trois piles et deux accès avec une culée chacun. Chaque élément dépend d’une partie, pas d’un étage. Les parties sont écartées pour l’image.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-bridge-parts-not-storeys-800.webp', width: 800 }, { src: 'blog/images/ifc-bridge-parts-not-storeys.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: Infra-Bridge.ifc, © buildingSMART International Ltd., github.com/buildingSMART/Sample-Test-Files (CC BY 4.0)",
+      },
+      {
         type: "p",
         text: [
           "L'idée générale — agrégation pour l'arborescence spatiale, contenance pour les éléments — est la même que pour le bâtiment ; elle est expliquée avec des schémas dans ",
           { text: "la structure spatiale IFC expliquée", to: "ifc-spatial-structure-explained" },
           ".",
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
-        alt: "L'exemple IFC 4.3 Infra-Bridge de buildingSMART dans le navigateur, avec sites, ponts (IfcBridge) et parties de pont (IfcBridgePart) dans l'arborescence spatiale au lieu de bâtiments et de niveaux",
-        caption: "Un fichier IFC 4.3 dans la visionneuse gratuite : l'arborescence va site → pont → partie de pont, pas bâtiment → niveau. Exemple : Infra-Bridge de buildingSMART.",
-        width: 1200, height: 683,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Alignements et positionnement linéaire" },
       {
@@ -13085,14 +13081,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { text: "ce que contient un fichier IFC", to: "ifc-file-format-explained" },
           ".",
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
-        alt: "Validation de l'exemple de pont IFC4X3 dans le navigateur : score 96, aucune erreur, 17 avertissements pour noms en double, contexte détecté Pont et schéma IFC4X3",
-        caption: "Le même fichier validé : schéma lu comme IFC4X3, contexte détecté comme pont, score 96. Il reste des noms d'éléments en double, pas des niveaux manquants.",
-        width: 1200, height: 713,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Contrôler le premier fichier IFC4X3 que vous recevez" },
       {
@@ -15094,14 +15082,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
-      {
-        type: 'image',
-        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
-        alt: "Un sujet BCF ouvert dans le navigateur : titre, statut, type, priorité, responsable, description et son point de vue enregistré",
-        caption: "Ce que transporte un sujet BCF : le markup (titre, statut, type, priorité, responsable, description, commentaires) et un point de vue avec la caméra et une capture.",
-        width: 1122, height: 540,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "2.1 contre 3.0 : les différences qui cassent les imports" },
       {
         type: "image",
@@ -15181,6 +15161,16 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/bcf-viewpoint-axes-converted.jpg',
+        alt: "Le même point de vue deux fois : avec les axes convertis, le bâtiment est debout ; sans conversion, il apparaît couché",
+        caption: "La moitié droite simule l’erreur d’export : la même caméra, écrite avec Y vers le haut et lue avec Z vers le haut. Notre export écrit la caméra dans les axes IFC.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/bcf-viewpoint-axes-converted-800.webp', width: 800 }, { src: 'blog/images/bcf-viewpoint-axes-converted.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: "p",
         text: [
           "Le problème de décalage s'aggrave à mesure que votre géoréférencement s'améliore, car les coordonnées réelles sont de grands nombres. Le contexte est dans ",
@@ -15213,14 +15203,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: "Notre propre exportateur BCF a été réécrit après exactement ce test : les points de vue sont désormais écrits dans les axes monde de l'IFC, sans le décalage d'affichage, les plans de coupe voyagent avec le point de vue, les étiquettes 2.1 sont écrites comme éléments répétés et les commentaires importés sont lus en entier, entités XML décodées. Il écrit en 2.1 comme en 3.0, pour s'adapter au destinataire.",
-      },
-      {
-        type: 'image',
-        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
-        alt: "Liste de sujets BCF dans la visionneuse gratuite avec deux anomalies ouvertes sur la maquette Hotel Vela, chacune avec son responsable et une vignette du point de vue enregistré",
-        caption: "Chaque sujet garde sa capture et sa caméra. Exportez la liste en BCF 2.1 ou 3.0 selon l'outil qui la reçoit.",
-        width: 1122, height: 786,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Les conventions qui font traiter les BCF" },
       {
@@ -16906,14 +16888,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         schema: "IFC2x3",
         size: "2.4 MB",
       },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-validate-ifc-file-1.jpg',
-        alt: "Validation IFC dans le navigateur d'une maquette d'architecture réelle : Health Score 93, 35 avertissements et les deux règles à corriger en premier",
-        caption: "Option 3 sur une maquette IFC4 réelle de 5 Mo : un score, les avertissements et quoi corriger d'abord. Le fichier ne quitte pas le navigateur.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Ce que chaque outil détecte réellement" },
       {
         type: "p",
@@ -17039,14 +17013,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "callout",
         variant: "warning",
         text: "Ne corrigez jamais un problème de validation en modifiant le texte du fichier IFC. Changez la cause dans le logiciel de modélisation et réexportez — les modifications manuelles cassent régulièrement des GUID et des références, d'une manière bien plus difficile à repérer que le problème d'origine.",
-      },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-validate-ifc-file-2.jpg',
-        alt: "Health Score IFC faible de 36 avec 84 erreurs, réparties en GUID dupliqués, éléments orphelins et projet manquant, classées selon les points que rapporte chaque correction",
-        caption: "Un score faible est une liste de tâches : corrigez d'abord la règle du haut. Ici, les GUID dupliqués valent à eux seuls environ 24 points.",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Transformer le contrôle en règle" },
       {
@@ -19888,22 +19854,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         why: "Les onze dimensions notées par un contrôle qualité, une par une.",
       },
       {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-2.jpg',
-        alt: "Liste des anomalies de validation IFC dépliée : la règle Espace sans surface avec les étapes de correction pour Revit, ArchiCAD, Tekla, Allplan et Civil 3D, et chaque IfcSpace concerné avec son chemin de niveau",
-        caption: "Chaque anomalie nomme l'élément, son chemin de niveau et le réglage d'export qui la corrige dans le logiciel auteur, pas seulement la règle en échec.",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-1.jpg',
-        alt: "Résultat du vérificateur de maquettes IFC sur une maquette d'architecture : Health Score 93, 35 avertissements et les deux règles à corriger d'abord, espace sans surface et LongName vide",
-        caption: "Un contrôle de niveau 2 sur un IFC d'architecture réel : score 93, 35 avertissements et les règles classées selon les points que leur correction fait gagner.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
-      {
         type: "h2",
         text: "Niveau 3 : validation IDS — les exigences d'échange sous forme de code lisible par machine",
       },
@@ -19960,14 +19910,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "tool",
         id: "validator",
         why: "Exécute les trois niveaux — intégrité, règles de qualité et IDS — dans le navigateur.",
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-3.jpg',
-        alt: "Résultat d'un contrôle IDS dans le navigateur : une Information Delivery Specification de cinq spécifications lancée sur une maquette IFC, 2 conformes et 3 non conformes, 1185 vérifications dont 331 échecs sur 259 éléments",
-        caption: "Le niveau 3 sur une maquette réelle : un IDS de cinq spécifications donne 2 conformes et 3 non conformes, avec 259 éléments à corriger. Chaque échec mène à l'élément et à l'exigence manquée.",
-        width: 640, height: 455,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Comment les trois niveaux fonctionnent ensemble — le pipeline de validation" },
       {
@@ -20723,14 +20665,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         size: "14 MB",
         variant: "inline",
       },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-health-score-2.jpg',
-        alt: "Health Score IFC de 93, jugé Excellent, sur une maquette d'architecture réelle, avec 35 avertissements et des contrôles par catégorie IFC, spatial, qualité et CVC",
-        caption: "Le même score sur une livraison propre : 93, Excellent, avertissements seulement. Les pastilles indiquent les familles de contrôles exécutées et réussies.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Dépannage : quand votre score ne s'améliore pas" },
       { type: "h3", text: "Vous avez corrigé les problèmes dans Revit mais le score n'a pas changé" },
       {
@@ -20919,6 +20853,16 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         text: "Cette distinction n'est pas un détail de produit. C'est une question de lieu où s'exécute le calcul — et cela détermine tout le reste.",
       },
       {
+        type: 'image',
+        src: 'blog/images/cloud-or-browser-ifc-check.jpg',
+        alt: "En haut, un bâtiment est copié d’un ordinateur vers un serveur ; en bas, le même bâtiment reste dans son contour",
+        caption: "Un contrôle dans le cloud exige d’abord d’envoyer le fichier sur un serveur. Un contrôle dans le navigateur lit le fichier sur votre propre ordinateur.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/cloud-or-browser-ifc-check-800.webp', width: 800 }, { src: 'blog/images/cloud-or-browser-ifc-check.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: "code",
         lang: "text",
         text: "ARCHITECTURE A — Cloud Validation\n══════════════════════════════════\n\n  Your Machine              Internet              Cloud Server\n  ────────────              ────────              ────────────\n  ① Open IFC file\n       │\n       │ ② UPLOAD ──────────────────────────────► Server receives file\n       │   50 MB   → ~40 s at 10 Mbps                   │\n       │   250 MB  → ~3 min at 10 Mbps            ③ Server parses IFC\n       │   1 GB    → ~13 min at 10 Mbps                  │\n       │                                           ④ Validation runs\n       │                                                  │\n       │ ⑤ RESULTS ◄───────────────────────────────────────┘\n       │\n  ⑥ View report\n\n  Data custody: Your machine → Transit (TLS) → Third-party server",
@@ -21060,14 +21004,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         variant: "info",
         text: "L'OPFS n'est ni localStorage ni IndexedDB. Il propose une véritable API de type système de fichiers, avec un accès synchrone depuis les threads Worker, la prise en charge de fichiers volumineux et des quotas de stockage supérieurs aux autres API web. Sur une machine disposant de 100 Go d'espace disque libre, l'OPFS peut mettre en cache plusieurs centaines de gigaoctets de géométrie IFC analysée. La gestion des quotas est exposée à l'utilisateur via les paramètres de stockage du navigateur.",
       },
-      {
-        type: 'image',
-        src: 'blog/images/browser-vs-cloud-ifc-validation-1.jpg',
-        alt: "Une maquette IFC4 d'hôtel de 5 Mo analysée par WebAssembly dans l'onglet du navigateur, avec l'arborescence spatiale et les propriétés d'un élément sélectionné, sans envoi",
-        caption: "Toute la maquette est lue dans l'onglet par WebAssembly : arborescence, géométrie et propriétés viennent du fichier sur votre disque. Rien n'est envoyé pour la lire.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Le goulot d'étranglement de l'envoi — des chiffres réels" },
       {
         type: "p",
@@ -21076,7 +21012,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "table",
         headers: ["Taille du fichier IFC", "Bureau (envoi 10 Mbit/s)", "4G mobile (3 Mbit/s)", "Chantier (1 Mbit/s)"],
-        caption: "Temps d'envoi seul — ajoutez le traitement serveur par-dessus : 50 Mo +5–15 s · 250 Mo +30–90 s · 1 Go +2–6 min · 2 Go +5–15 min. Validation navigateur : 0 s d'envoi dans tous les cas.",
+        caption: "Temps d'envoi seul — ajoutez le traitement serveur par-dessus : 50 Mo +5–15 s · 250 Mo +30–90 s · 1 Go +2–6 min · 2 Go +5–15 min. Validation navigateur : 0 s d'envoi, pour des fichiers jusqu'à sa limite de 1,5 Go.",
         rows: [
           ["50 Mo", "~40 secondes", "~2 min 15 s", "~7 minutes"],
           ["250 Mo", "~3 min 20 s", "~11 minutes", "~33 minutes"],
@@ -21104,7 +21040,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "callout",
         variant: "info",
-        text: "Traitement local dans le navigateur (WebAssembly, poste récent, première analyse) : 50 Mo ~5–10 s · 250 Mo ~20–40 s · 1 Go ~90–180 s. Rechargement OPFS (sans ré-analyse) : ~2–5 secondes, quelle que soit la taille du fichier.",
+        text: "Traitement local dans le navigateur (WebAssembly, poste récent, première analyse) : 50 Mo ~5–10 s · 250 Mo ~20–40 s · 1 Go ~90–180 s. Rechargement OPFS (sans ré-analyse) : ~2–5 secondes, pour des fichiers jusqu'à la limite de 1,5 Go.",
       },
       {
         type: "p",
@@ -21300,14 +21236,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
             body: "Les noms d'éléments, les valeurs des jeux de propriétés et les GlobalId peuvent être modifiés sur un fichier IFC reçu sans passer par un aller-retour dans le logiciel de modélisation — et sans envoi vers un quelconque serveur.",
           },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/browser-vs-cloud-ifc-validation-2.jpg',
-        alt: "Résultat de validation IFC dans le navigateur avec Health Score 93 et 35 avertissements, calculé localement sur l'appareil qui a ouvert le fichier",
-        caption: "La validation tourne sur l'appareil qui a ouvert le fichier. Score, avertissements et règles à corriger d'abord, sans aller-retour serveur.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Recommandations d'expert : choisir la bonne architecture" },
       {
@@ -21798,14 +21726,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           },
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/best-free-ifc-viewer-1.jpg',
-        alt: "Trois fichiers IFC du même hôtel, architecture, structure et CVC, ouverts ensemble dans un visualiseur IFC gratuit dans le navigateur, avec une arborescence spatiale par maquette",
-        caption: "Fédération dans un visualiseur gratuit : les trois IFC par discipline de l'exemple Hotel Vela chargés ensemble dans le navigateur, sans envoi ni compte. Capture réelle (interface en anglais).",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Les visionneuses dans le navigateur qui gardent le fichier sur votre ordinateur" },
       {
         type: "p",
@@ -21847,14 +21767,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Flinker Community est gratuit « pour toujours », ne demande pas de compte, lit IFC 2x3, 4 et 4x3 et contrôle l’IDS 1.0. Il fonctionne aussi dans SharePoint, Teams, Power BI et Excel, ce qu’aucune autre visionneuse de ce comparatif ne fait. ",
           { cite: "flinker" },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/best-free-ifc-viewer-2.jpg',
-        alt: "Visualiseur IFC dans le navigateur avec l'arborescence des niveaux dépliée à gauche et les propriétés d'un mur-rideau sélectionné à droite : nom, niveau, GlobalId et type",
-        caption: "Cliquez sur un élément pour lire ses attributs IFC. Ici un mur-rideau du niveau 04 : niveau, catégorie, GlobalId et type, lus localement dans un fichier IFC4 de 5 Mo.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Visionneuses de poste de travail" },
       {
@@ -21924,6 +21836,16 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { text: "model checker IFC", to: "ifc-model-checker" },
           " montre un contrôle étape par étape.",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-walls-missing-fire-rating.jpg',
+        alt: "Tour d’hôtel avec ses 274 murs en rouge : aucun n’a de FireRating",
+        caption: "IFC d’architecture de notre modèle d’exemple Hotel Vela : 274 murs et aucun FireRating, ni dans leurs jeux de propriétés ni dans ceux de leurs types. Une visionneuse montre les murs ; un contrôle trouve le manque.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-walls-missing-fire-rating-800.webp', width: 800 }, { src: 'blog/images/ifc-walls-missing-fire-rating.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "tool", id: "viewer" },
       {
@@ -23893,14 +23815,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         section: "Vue d'ensemble : les 10 erreurs IFC les plus courantes",
         why: "Ce que le contrôle qualité trouve généralement, et la correction pour chaque cas.",
       },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-1.jpg',
-        alt: "Étape 3 du contrôle IFC avant livraison : la maquette chargée dans le navigateur avec un Health Score de 93, 35 avertissements et les règles à corriger avant l'envoi",
-        caption: "Étape 3 sur une maquette réelle : le score et la courte liste des règles à corriger avant l'envoi du fichier.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Étape 4 : validation L3 IDS" },
       {
         type: "p",
@@ -23922,11 +23836,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-2.jpg',
-        alt: "Résultat d'un contrôle IDS dans le navigateur : une Information Delivery Specification de cinq spécifications lancée sur une maquette IFC, 2 conformes et 3 non conformes, 1185 vérifications dont 331 échecs sur 259 éléments",
-        caption: "Le niveau 3 sur une maquette réelle : un IDS de cinq spécifications donne 2 conformes et 3 non conformes, avec 259 éléments à corriger. Chaque échec mène à l'élément et à l'exigence manquée.",
-        width: 640, height: 455,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ids-check-walls-pass-fail.jpg',
+        alt: "Immeuble de bureaux avec 12 murs du noyau en vert et 4 acrotères en rouge après un contrôle IDS",
+        caption: "Modèle de référence Poblenou, contrôlé avec l’IDS d’exemple « chaque mur déclare un FireRating » : 12 murs sur 16 sont conformes avec EI 60 ; les quatre acrotères n’ont pas de valeur.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ids-check-walls-pass-fail-800.webp', width: 800 }, { src: 'blog/images/ids-check-walls-pass-fail.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "Archiver le rapport de vérification" },
       {
@@ -24176,14 +24092,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         caption: "Les 10 erreurs IFC les plus courantes, leur gravité et leur impact en aval.",
       },
       { type: "tool", id: "fix-guides" },
-      {
-        type: 'image',
-        src: 'blog/images/common-ifc-model-errors-1.jpg',
-        alt: "Rapport du validateur IFC listant 84 erreurs dans une maquette de test : 41 GUID dupliqués, 42 éléments orphelins sans niveau et un IfcProject manquant",
-        caption: "Trois des erreurs ci-dessous dans un vrai rapport : GUID dupliqués, éléments orphelins et projet manquant, avec les points que chaque correction rapporte.",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "1. GUID en double" },
       {
         type: "p",
@@ -24314,14 +24222,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ],
         },
       },
-      {
-        type: 'image',
-        src: 'blog/images/common-ifc-model-errors-2.jpg',
-        alt: "Anomalie de validation IFC pour des espaces sans NetFloorArea : 30 IfcSpace listés avec leur niveau et le réglage d'export des quantités de base qui corrige le problème dans Revit",
-        caption: "Des données manquantes en pratique : 30 pièces exportées sans quantités de surface. La correction tient en un réglage d'export, indiqué par logiciel.",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "5. Codes de classification erronés ou absents" },
       {
         type: "p",
@@ -24414,6 +24314,17 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: "Les projets BIM définissent des conventions de nommage pour les types d'éléments, les calques, les vues et les noms d'objets. Lorsque les éléments IFC portent des noms génériques (« Wall », « Floor 1 », « Beam ») ou des noms incohérents d'un lot à l'autre, les outils de coordination ne peuvent pas appliquer correctement les filtres par lot, et les métreurs ne peuvent pas lancer de métré automatisé sans configuration manuelle des règles.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-walls-same-name.jpg',
+        alt: "Immeuble avec 65 murs en orange, tous nommés Wand-003",
+        caption: "Immeuble viennois, TU Wien : 65 de ses 298 murs s’appellent Wand-003. Le fichier est valide, mais une liste ou un filtre par nom ne peut pas les distinguer.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-walls-same-name-800.webp', width: 800 }, { src: 'blog/images/ifc-walls-same-name.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
       {
         type: "comparison",
