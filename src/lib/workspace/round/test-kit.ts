@@ -84,7 +84,7 @@ export async function snapshotOf(bytes: Uint8Array, name = 'a.ifc', meta: Partia
 }
 
 /** How many times each engine started, and a way to break or hold one. */
-export const engines = { started: [] as string[], fail: {} as Record<string, string | undefined>, hold: null as Promise<unknown> | null }
+export const engines = { started: [] as string[], fail: {} as Record<string, string | undefined>, hold: null as Promise<unknown> | null, /** Changes what the validator answers: to see a rule that failed. */ edit: null as ((m: unknown) => unknown) | null }
 
 type Handler = (e: { data: unknown }) => void
 const handlers = new Map<string, Handler>(), waiting = new Map<string, (m: unknown) => void>()
@@ -115,7 +115,7 @@ export async function installBrowser(load: { validator: () => Promise<unknown>; 
         const broken = engines.fail[this.kind]
         if (broken) return this.say({ type: 'error', id: m.id, message: broken })
         if (this.kind === 'snapshot') return this.say({ type: 'result', id: m.id, snapshot: await snapshotOf(new Uint8Array(m.buffer), m.meta!.fileName, m.meta) })
-        waiting.set(m.id, (x) => this.say(x))
+        waiting.set(m.id, (x) => this.say(this.kind === 'validator' && engines.edit ? engines.edit(x) : x))
         handlers.get(this.kind)!({ data: m })
       })().catch((e: unknown) => this.say({ type: 'error', id: m.id, message: String(e) }))
     }
