@@ -428,6 +428,57 @@ export function deckBay(
   }
 }
 
+/** A station platform up on its line: how thick its slab is, metres. */
+const PLATFORM_SLAB_M = 1.2
+
+/**
+ * What holds up a platform beside a raised track: a slab and, under it, the
+ * same bank as the track where there is room, open where a street goes through.
+ * Beside a line on a viaduct (`onLegs`) it stands on shafts instead.
+ */
+export function platformBase(
+  sink: StructureSink, works: Earthworks, ring: ReadonlyArray<P2>, faces: ReadonlyArray<readonly [number, number, number]>,
+  topZ: (p: P2) => number, elevationM: number, onLegs: boolean,
+): void {
+  const d = PLATFORM_SLAB_M * sink.frame.mToN
+  const sides = (r: ReadonlyArray<P2>, low: (p: P2) => number, high: (p: P2) => number, c: RGB): void => {
+    let area = 0
+    r.forEach((a, i) => { const b = r[(i + 1) % r.length]; area += a.x * b.y - b.x * a.y })
+    const s = area > 0 ? 1 : -1
+    r.forEach((a, i) => {
+      const b = r[(i + 1) % r.length], l = Math.hypot(b.x - a.x, b.y - a.y)
+      if (l < 0.02) return
+      const n = { x: (b.y - a.y) / l * s, y: -(b.x - a.x) / l * s }, parts = Math.max(1, Math.ceil(l / 6))
+      for (let k = 0; k < parts; k++) {
+        const p = { x: a.x + (b.x - a.x) * k / parts, y: a.y + (b.y - a.y) * k / parts }
+        const q = { x: a.x + (b.x - a.x) * (k + 1) / parts, y: a.y + (b.y - a.y) * (k + 1) / parts }
+        sink.wall(p, q, low(p), low(q), high(p), high(q), n, c, 0.88, 1)
+      }
+    })
+  }
+  const under = (p: P2): number => topZ(p) - d
+  sides(ring, under, topZ, CONCRETE)
+  for (const f of faces) {
+    const p = f.map((i) => ring[i]) as [P2, P2, P2]
+    sink.tri(p, [under(p[0]), under(p[1]), under(p[2])], [0, 0, -1], CONCRETE, [UNDERSIDE, UNDERSIDE, UNDERSIDE], UP)
+  }
+  const ground = (p: P2): number => sink.frame.groundZ(p.x, p.y) - 0.2 * sink.frame.mToN
+  if (!onLegs) {
+    for (const r of works.footing(ring, elevationM, 1)) sides(r, ground, under, RETAINING)
+    return
+  }
+  // Along the longest side, in the middle of the width.
+  let a = ring[0], b = ring[1]
+  ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length]; if (Math.hypot(q.x - p.x, q.y - p.y) > Math.hypot(b.x - a.x, b.y - a.y)) { a = p; b = q } })
+  const l = Math.hypot(b.x - a.x, b.y - a.y), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, n = { x: -u.y, y: u.x }
+  const across = ring.map((p) => (p.x - a.x) * n.x + (p.y - a.y) * n.y)
+  const mid = (Math.min(...across) + Math.max(...across)) / 2
+  for (let s = 5; s < l - 3; s += 13) {
+    const p = shift(shift(a, u, s), n, mid)
+    if (!works.under(p.x, p.y, elevationM, 0.8, '')) pier(sink, p, u, sink.frame.groundZ(p.x, p.y), under(p), 0.8, Math.abs(mid))
+  }
+}
+
 /** A shaft and, under a deck wide enough to need it, the beam across its head. */
 export function pier(sink: StructureSink, at: P2, dir: P2, baseZ: number, topZ: number, widthM: number, deckHalfM: number): void {
   const m = sink.frame.mToN, wide = deckHalfM > widthM * 2 && (topZ - baseZ) / m > 4

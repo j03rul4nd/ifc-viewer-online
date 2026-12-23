@@ -3241,7 +3241,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
 
       case 'tree': {
-        const built = await buildTreeLayerSliced(features, { ...opts, excludeAt: clearOfOpenings(opts, modelExclusion(true) ?? s.exclusion), footprintAt: modelFootprint() }, { alive })
+        // A tree mapped in the median of a street in a cutting has no ground to
+        // stand on once the cutting is open.
+        const rooted = features.filter((f) => {
+          if (f.kind !== 'tree' || !f.point) return true
+          const n = latLonToNormalized(f.point.lat, f.point.lon)
+          return openingAt(opts, n.nx, n.ny) === null
+        })
+        const built = await buildTreeLayerSliced(rooted, { ...opts, excludeAt: clearOfOpenings(opts, modelExclusion(true) ?? s.exclusion), footprintAt: modelFootprint() }, { alive })
         if (built === undefined) return undefined
         seededTreePoints = built?.seeded ?? []
         return { objects: built ? [built.object] : [] }

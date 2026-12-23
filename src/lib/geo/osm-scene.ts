@@ -75,7 +75,7 @@ import { runToEnd, type Steps } from './steps'
 import { sceneEarthworksSteps, type SceneEarthworks } from './street-earthworks'
 import { CUT_FROM_M, CUT_WORTH_M } from './earthworks'
 import {
-  appendEarthworks, deckBay, frame as appendFrame, lidMesh, pier as appendPier, structureMesh,
+  appendEarthworks, deckBay, frame as appendFrame, lidMesh, pier as appendPier, platformBase, structureMesh,
   INTERIOR_ORDER, LID_LIFT_M, StructureSink,
 } from './road-structures'
 import { isSeaCut } from './coastline'
@@ -1213,6 +1213,34 @@ function outlineDeckM(
   return { elevationM: elevSum / n, groundM: groundSum / n }
 }
 
+/** How far under the ways it carries a bridge outline is drawn, metres. */
+const OUTLINE_BELOW_M = 0.2
+
+/** The height of a carried outline at a point: under the nearest deck on it. */
+function outlineFollows(
+  poly: ReadonlyArray<THREE.Vector2>, vertical: ReadonlyMap<string, SolvedProfile>, frame: GroundFrame, fallbackZ: number,
+): (p: THREE.Vector2) => number {
+  const pad = 15 * frame.mToN
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (const q of poly) { x0 = Math.min(x0, q.x - pad); x1 = Math.max(x1, q.x + pad); y0 = Math.min(y0, q.y - pad); y1 = Math.max(y1, q.y + pad) }
+  const near: Array<{ x: number; y: number; z: number }> = []
+  for (const profile of vertical.values()) {
+    if (profile.structure !== 'bridge') continue
+    profile.points.forEach((q, i) => {
+      if (q.x < x0 || q.x > x1 || q.y < y0 || q.y > y1) return
+      near.push({ x: q.x, y: q.y, z: frame.zAtElevationM(profile.groundM[i]) + (profile.elevationM[i] - profile.groundM[i] - OUTLINE_BELOW_M) * frame.mToN })
+    })
+  }
+  return (p) => {
+    // The lowest of what is about as near as the nearest: never through a deck.
+    let best = Infinity
+    for (const q of near) best = Math.min(best, Math.hypot(q.x - p.x, q.y - p.y))
+    let z = Infinity
+    for (const q of near) if (Math.hypot(q.x - p.x, q.y - p.y) <= best + 3 * frame.mToN) z = Math.min(z, q.z)
+    return Number.isFinite(z) ? z : fallbackZ
+  }
+}
+
 /** Ray-cast point-in-polygon on the normalized planar frame. */
 function pointInRing(x: number, y: number, poly: ReadonlyArray<THREE.Vector2>): boolean {
   let inside = false
@@ -1239,14 +1267,17 @@ export function buildBridgeLayer(
   const shade = (k: number, verts: number): void => { for (let i = 0; i < verts; i++) shades.push(k) }
   let count = 0
 
-  const pushDeck = (poly: THREE.Vector2[], topZ: number, bottomZ: number, holes: THREE.Vector2[][] = []): void => {
+  /** Vertex runs of undersides, lit as in road-structures: never black. */
+  const soffits: Array<[number, number]> = []
+  const depthN = DECK_THICKNESS_M * mToN
+  const pushDeck = (poly: THREE.Vector2[], topAt: (p: THREE.Vector2) => number, holes: THREE.Vector2[][] = []): void => {
     // An outline with holes is a ring of deck — the Lujiazui circular footbridge
     // — and triangulating its outer ring alone lidded the whole roundabout.
     const ring = holes.length > 0 ? [...poly, ...holes.flat()] : poly
     const faces = holes.length > 0 ? triangulateWithHoles(poly, holes, mToN) : triangulate(poly, mToN)
     if (!faces) return
     for (const [a, b, c] of faces) {
-      for (const idx of [a, b, c]) positions.push(ring[idx].x, ring[idx].y, topZ)
+      for (const idx of [a, b, c]) positions.push(ring[idx].x, ring[idx].y, topAt(ring[idx]))
       shade(DECK_FACE_SHADE.top, 3)
     }
     // Soffit. `triangulate` leaves the ring CCW, so the top faces +z and the
@@ -1254,17 +1285,20 @@ export function buildBridgeLayer(
     // MeshBasicMaterial is FrontSide by default — is transparent from below,
     // and looking up at a bridge from the quay under it is exactly the view
     // that makes a bridge read as a bridge.
+    const under = positions.length / 3
     for (const [a, b, c] of faces) {
-      for (const idx of [c, b, a]) positions.push(ring[idx].x, ring[idx].y, bottomZ)
+      for (const idx of [c, b, a]) positions.push(ring[idx].x, ring[idx].y, topAt(ring[idx]) - depthN)
       shade(DECK_FACE_SHADE.soffit, 3)
     }
+    soffits.push([under, positions.length / 3])
     // Sides, so the deck has visible thickness rather than being a decal.
     for (const edge of [poly, ...holes]) {
       for (let i = 0; i < edge.length; i++) {
         const p0 = edge[i]
         const p1 = edge[(i + 1) % edge.length]
-        positions.push(p0.x, p0.y, bottomZ, p1.x, p1.y, bottomZ, p1.x, p1.y, topZ)
-        positions.push(p0.x, p0.y, bottomZ, p1.x, p1.y, topZ, p0.x, p0.y, topZ)
+        const z0 = topAt(p0), z1 = topAt(p1)
+        positions.push(p0.x, p0.y, z0 - depthN, p1.x, p1.y, z1 - depthN, p1.x, p1.y, z1)
+        positions.push(p0.x, p0.y, z0 - depthN, p1.x, p1.y, z1, p0.x, p0.y, z0)
         shade(DECK_FACE_SHADE.side, 6)
       }
     }
@@ -1305,15 +1339,19 @@ export function buildBridgeLayer(
     const topZ = carried
       ? frame.zAtElevationM(carried.groundM) + (carried.elevationM - carried.groundM) * mToN
       : frame.zAtElevationM(groundMaxM) + taggedClearanceM * mToN
-    const bottomZ = topZ - DECK_THICKNESS_M * mToN
+    // Carried: the outline is only what fills the gaps between the ways on it,
+    // so it follows them a hand lower. Level at their mean height it came up
+    // through one end of a sloping deck and covered its lanes and its kerbs.
+    const topAt = carried ? outlineFollows(line, opts.vertical!, frame, topZ) : () => topZ
 
     if (f.widthM !== undefined) {
       // Linear way → buffer into quads.
       const half = (f.widthM / 2) * mToN
-      for (const quad of bufferCentreline(line, half)) pushDeck(quad, topZ, bottomZ)
+      for (const quad of bufferCentreline(line, half)) pushDeck(quad, topAt)
       count++
     } else {
-      pushDeck(line, topZ, bottomZ, (f.holes ?? []).filter((h) => h.length >= 3).map(projectRing))
+      const fine = (ring: THREE.Vector2[]): THREE.Vector2[] => carried ? frame.densify([...ring, ring[0]]).slice(0, -1) : ring
+      pushDeck(fine(line), topAt, (f.holes ?? []).filter((h) => h.length >= 3).map((h) => fine(projectRing(h))))
       count++
     }
   }
@@ -1346,6 +1384,8 @@ export function buildBridgeLayer(
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   geometry.computeVertexNormals()
+  const normal = geometry.getAttribute('normal')
+  for (const [a, b] of soffits) for (let i = a; i < b; i++) normal.setXYZ(i, 0, 0, 1)
   geometry.computeBoundingSphere()
 
   if (opts.quality === 'detailed') {
@@ -2612,7 +2652,15 @@ function* linearLayerSteps(
       if (!faces) { dropped++; continue }
       // A platform belongs to its track: beside a line on an embankment it is
       // up there with it.
-      const platformLift = (f.style.platformHeightM ?? .55) * mToN + trackRiseN(line)
+      const rise = trackRiseN(line)
+      const platformLift = (f.style.platformHeightM ?? .55) * mToN + rise
+      const raisedM = rise / mToN
+      if (structures && works && raisedM > 1) {
+        const ring = line.map(toLocal), z = structures.frame.groundZ
+        const mean = ring.reduce((s, p) => s + frame.groundM(linearOrigin.nx + p.x * mToN, linearOrigin.ny + p.y * mToN), 0) / ring.length
+        platformBase(structures, works, ring, faces, (p) => z(p.x, p.y) + lift + platformLift, mean + platformLift / mToN,
+          ring.some((p) => works.bridgedBeside(p.x, p.y, 4)) && ring.every((p) => works.bridgedBeside(p.x, p.y, 4) || works.riseBesideM(p.x, p.y, 4) === 0))
+      }
       const platformStart = positions.length / 3
       for (const [i0, i1, i2] of faces) {
         for (const idx of [i0, i1, i2]) {
@@ -2624,7 +2672,7 @@ function* linearLayerSteps(
       // The painted edge line. Nothing else says "platform" as immediately —
       // it is the one marking every station on earth has.
       const closed = [...line, line[0]]
-      for (let i=1;i<closed.length;i++) {
+      if (!structures || raisedM <= 1) for (let i=1;i<closed.length;i++) {
         const a=closed[i-1], b=closed[i]
         const za=structuralZ(a.x,a.y)+lift, zb=structuralZ(b.x,b.y)+lift
         const vertices=[[a.x,a.y,za],[b.x,b.y,zb],[b.x,b.y,zb+platformLift],[a.x,a.y,za+platformLift]]

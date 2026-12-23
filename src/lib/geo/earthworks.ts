@@ -122,6 +122,13 @@ export interface Earthworks {
   gapM(x: number, y: number, n: P2, elevationM: number, exceptId: string, withinM: number): number | null
   /** How far the highest track near a point stands over its ground, metres. */
   riseBesideM(x: number, y: number, withinM: number): number
+  /** Is that track carried on a bridge there, rather than on a bank? */
+  bridgedBeside(x: number, y: number, withinM: number): boolean
+  /**
+   * A ring at a level, less the streets and tracks that run under it: where it
+   * can come down to the ground.
+   */
+  footing(ring: ReadonlyArray<P2>, elevationM: number, marginM: number): P2[][]
   /** Does a street or a track run under a point, at least `belowM` below a level. */
   under(x: number, y: number, elevationM: number, marginM: number, exceptId: string): boolean
 }
@@ -274,21 +281,49 @@ function clusters(ways: ReadonlyArray<EarthWay>, strips: ReadonlyArray<Strip>, l
 }
 
 /** One outline round many strips, narrow gaps closed. */
+const inRing = (x: number, y: number, ring: ReadonlyArray<P2>): boolean => {
+  let inside = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j]
+    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside
+  }
+  return inside
+}
+
+/** The strips of ways as polygons, square at their ends. */
+function buffered(ways: ReadonlyArray<EarthWay>, list: ReadonlyArray<Strip>): Paths {
+  const C = ClipperLib, all: Paths = []
+  for (const s of list) {
+    const path = toPath(part(ways[s.w], s.s0, s.s1)).filter((p, i, l) => i === 0 || Math.hypot(p.X - l[i - 1].X, p.Y - l[i - 1].Y) > 20)
+    if (path.length < 2) continue
+    const co = new C.ClipperOffset(2.5, 50), out: Paths = []
+    co.AddPaths([path], C.JoinType.jtMiter, C.EndType.etOpenButt)
+    co.Execute(out, s.half * UNIT)
+    all.push(...out)
+  }
+  return all
+}
+
+/** What is left of a ring once some strips are taken out of it. */
+function ringLess(ways: ReadonlyArray<EarthWay>, ring: ReadonlyArray<P2>, strips: ReadonlyArray<Strip>): P2[][] {
+  if (!strips.length) return [[...ring]]
+  const C = ClipperLib, c = new C.Clipper(), out: Paths = []
+  c.AddPaths([toPath(ring)], C.PolyType.ptSubject, true)
+  c.AddPaths(buffered(ways, strips), C.PolyType.ptClip, true)
+  c.Execute(C.ClipType.ctDifference, out, C.PolyFillType.pftNonZero, C.PolyFillType.pftNonZero)
+  // Closed in and out again: a spike between two streets is not a wall.
+  const move = (paths: Paths, d: number): Paths => {
+    const co = new C.ClipperOffset(2.5, 50), o: Paths = []
+    co.AddPaths(paths, C.JoinType.jtMiter, C.EndType.etClosedPolygon)
+    co.Execute(o, d * UNIT)
+    return o
+  }
+  return move(move(C.Clipper.CleanPolygons(out, 60), -0.6), 0.6).filter((p) => Math.abs(C.Clipper.Area(p)) > 4 * UNIT * UNIT).map((p) => p.map((q) => ({ x: q.X / UNIT, y: q.Y / UNIT })))
+}
+
 function outline(ways: ReadonlyArray<EarthWay>, strips: ReadonlyArray<Strip>, closeM: number, level: ReadonlyArray<Strip>): Array<{ outer: P2[]; holes: P2[][] }> {
   if (strips.length === 0) return []
   const C = ClipperLib
-  const buffered = (list: ReadonlyArray<Strip>): Paths => {
-    const all: Paths = []
-    for (const s of list) {
-      const path = toPath(part(ways[s.w], s.s0, s.s1)).filter((p, i, l) => i === 0 || Math.hypot(p.X - l[i - 1].X, p.Y - l[i - 1].Y) > 20)
-      if (path.length < 2) continue
-      const co = new C.ClipperOffset(2.5, 50), out: Paths = []
-      co.AddPaths([path], C.JoinType.jtMiter, C.EndType.etOpenButt)
-      co.Execute(out, s.half * UNIT)
-      all.push(...out)
-    }
-    return all
-  }
   const union = (paths: Paths): Paths => {
     const c = new C.Clipper(), out: Paths = []
     c.AddPaths(paths, C.PolyType.ptSubject, true)
@@ -301,10 +336,10 @@ function outline(ways: ReadonlyArray<EarthWay>, strips: ReadonlyArray<Strip>, cl
     co.Execute(out, d * UNIT)
     return out
   }
-  let closed = offset(offset(union(buffered(strips)), closeM), -closeM)
+  let closed = offset(offset(union(buffered(ways, strips)), closeM), -closeM)
   // A street at grade alongside keeps all of its asphalt: the wall stands at
   // its edge, not across its lanes.
-  const beside = level.length ? buffered(level) : []
+  const beside = level.length ? buffered(ways, level) : []
   if (beside.length) {
     const c = new C.Clipper(), out: Paths = []
     c.AddPaths(closed, C.PolyType.ptSubject, true)
@@ -593,11 +628,14 @@ export function* planEarthworksSteps(
     ways, cuts, banks, spans,
     portals, openOn, bankOn, spanOn,
     cutAt(x, y) {
-      let best: { d: number; e: number; g: number } | null = null
+      let best: { d: number; e: number; g: number; between: boolean } | null = null
       for (const n of lanes.near(x, y)) {
-        if (n.d > ways[n.w].halfWidthM + TRENCH_SHOULDER_M || !cutOwns(n.w, n.s)) continue
-        if (!best || n.d < best.d) best = { d: n.d, e: n.e, g: n.g }
+        const past = n.d - ways[n.w].halfWidthM - TRENCH_SHOULDER_M
+        if (past > 2 * CLOSE_GAP_M.cut || !cutOwns(n.w, n.s)) continue
+        if (!best || n.d < best.d) best = { d: n.d, e: n.e, g: n.g, between: past > 0 }
       }
+      // Between two carriageways of one trench the ground is open as well.
+      if (best?.between && !cuts.some((r) => inRing(x, y, r.outer) && !r.holes.some((h) => inRing(x, y, h)))) return null
       return best && { x, y, roadM: best.e, roadGroundM: best.g, groundM: groundAt(x, y), cap: false, walk: false }
     },
     besideM(x, y, elevationM, exceptId) {
@@ -614,6 +652,29 @@ export function* planEarthworksSteps(
         if (ways[n.w].functional === 'railway' && n.d < ways[n.w].halfWidthM + withinM) rise = Math.max(rise, n.e - n.g)
       }
       return rise
+    },
+    bridgedBeside(x, y, withinM) {
+      const beside = lanes.near(x, y).filter((n) => ways[n.w].functional === 'railway'
+        && n.d < ways[n.w].halfWidthM + withinM && n.e - n.g > BANK_FROM_M)
+      return beside.length > 0 && beside.every((n) => ways[n.w].structure === 'bridge')
+    },
+    footing(ring, elevationM, marginM) {
+      const xs = ring.map((p) => p.x), ys = ring.map((p) => p.y)
+      const x0 = Math.min(...xs) - 20, x1 = Math.max(...xs) + 20, y0 = Math.min(...ys) - 20, y1 = Math.max(...ys) + 20
+      const strips: Strip[] = []
+      ways.forEach((w, k) => {
+        if (w.structure === 'tunnel' || w.functional === 'pedestrian') return
+        for (let i = 1; i < w.points.length; i++) {
+          const a = w.points[i - 1], b = w.points[i]
+          if (Math.max(a.x, b.x) < x0 || Math.min(a.x, b.x) > x1 || Math.max(a.y, b.y) < y0 || Math.min(a.y, b.y) > y1) continue
+          if (elevationM - Math.max(w.elevationM[i - 1], w.elevationM[i]) < 2.5) continue
+          // One strip for the whole passage: piece by piece it gapes at bends.
+          const last = strips[strips.length - 1]
+          if (last?.w === k && last.s1 === w.stationM[i - 1]) last.s1 = w.stationM[i]
+          else strips.push({ w: k, s0: w.stationM[i - 1], s1: w.stationM[i], half: w.halfWidthM + marginM })
+        }
+      })
+      return ringLess(ways, ring, strips)
     },
     under(x, y, elevationM, marginM, exceptId) {
       return lanes.near(x, y).some((n) => ways[n.w].id !== exceptId && ways[n.w].structure !== 'tunnel'
