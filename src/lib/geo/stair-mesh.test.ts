@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import carmel from './__fixtures__/city/stairs-carmel.json'
+import toStreet from './__fixtures__/city/stairs-to-street.json'
 import { latLonToNormalized } from './geo-math'
 import { parseOsmFeatures } from './osm-features'
 import { buildLinearLayer } from './osm-scene'
-import { appendStair, flightFor, type StairFrame, type StairRun } from './stair-mesh'
+import { appendStair, clearOfRoad, flightFor, type StairFrame, type StairRun } from './stair-mesh'
 import { Solids } from './street-solids'
 
 const { lat, lon } = carmel.centre
@@ -124,5 +125,51 @@ describe('real data: Carrer de Santa Elionor, Barcelona, 92 mapped steps', () =>
   it('stays one striped ribbon without relief or without detail', () => {
     expect(stairs(build({ sampleGroundM: null }).object)).toBeUndefined()
     expect(stairs(build({ quality: 'simple' }).object)).toBeUndefined()
+  })
+})
+
+describe('where a stair comes out on a street', () => {
+  it('stops at the kerb, at either end, and vanishes when it is all road', () => {
+    const f = frame((x) => 0.4 * x)
+    const xs = (r: StairRun) => r.centre.map((p) => (p.x - origin.nx) / mToN)
+    const cut = clearOfRoad(run(), f, (p) => p.x < 3 || p.x > 18)!
+    expect(xs(cut)[0]).toBeCloseTo(3, 0)
+    expect(xs(cut).at(-1)).toBeCloseTo(18, 0)
+    expect(cut.left[0].distanceTo(cut.right[0]) / mToN).toBeCloseTo(3, 3)
+    expect(clearOfRoad(run(), f, () => false)).toMatchObject({ lift: 0.31 * mToN })
+    // A drive across the middle is the drive's business.
+    expect(xs(clearOfRoad(run(), f, (p) => p.x > 8 && p.x < 11)!)).toHaveLength(2)
+    expect(clearOfRoad(run(), f, () => true)).toBeNull()
+  })
+
+  it('real data: no step or handrail stands in the carriageway it was mapped to', () => {
+    const at = toStreet.centre
+    const o = latLonToNormalized(at.lat, at.lon)
+    const features = parseOsmFeatures(toStreet)
+    const layer = buildLinearLayer(features, 'road', {
+      anchorLat: at.lat, anchorLon: at.lon, anchorElevationM: 50, quality: 'detailed',
+      sampleGroundM: (nx: number) => 50 + ((nx - o.nx) / mToN) * 0.3,
+    })!
+    const steps: THREE.Mesh[] = []
+    layer.object.traverse((m) => { if (m.name === 'osm-stairs-steps') steps.push(m as THREE.Mesh) })
+    expect(steps.length).toBeGreaterThan(0)
+    const local = (p: { lat: number; lon: number }) => {
+      const n = latLonToNormalized(p.lat, p.lon)
+      return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
+    }
+    const roads = features.filter((f) => f.kind === 'road' && f.style.roadClass === 'vehicular')
+    expect(roads.length).toBeGreaterThan(0)
+    for (const m of steps) {
+      const v = m.geometry.getAttribute('position')
+      for (const r of roads) {
+        const line = r.ring!.map(local)
+        for (let i = 0; i < v.count; i++) for (let k = 1; k < line.length; k++) {
+          const a = line[k - 1], b = line[k], dx = b.x - a.x, dy = b.y - a.y
+          const t = Math.max(0, Math.min(1, ((v.getX(i) - a.x) * dx + (v.getY(i) - a.y) * dy) / (dx * dx + dy * dy)))
+          // Grace: the cheek outside the steps, and a kerb drawn on a smoothed line.
+          expect(Math.hypot(v.getX(i) - a.x - dx * t, v.getY(i) - a.y - dy * t)).toBeGreaterThan(r.widthM! / 2 - 0.65)
+        }
+      }
+    }
   })
 })

@@ -95,7 +95,7 @@ import { runSliced, type SliceOptions } from './render-scheduler'
 import { deckProfile, PARAPET_T_M } from './deck-profile'
 import { appendBridgeRailing } from './bridge-railing'
 import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPoint, connectedDeck, railingOutsideElevators } from './bridge-access'
-import { flightFor, stairLayerSteps, type StairFrame, type StairRun } from './stair-mesh'
+import { clearOfRoad, flightFor, stairLayerSteps, type StairFrame, type StairRun } from './stair-mesh'
 import { placePiers, MIN_SUPPORTED_CLEARANCE_M, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
@@ -3239,29 +3239,32 @@ export function* linearLayerSteps(
       // own: stair-mesh.
       const hillStair = access && !stair ? featureById.get(ribbon.sourceId)!.style : null
       if (hillStair) {
-        const run: StairRun = {
+        const whole: StairRun = {
           centre: ribbon.centre, left: ribbon.left, right: ribbon.right, lift, tone: ribbon.tone,
           escalator: access === 'escalator', handrail: hillStair.handrail, rampM: hillStair.stairRampM,
           // A way cut at its shared nodes shares out its count by length.
           stepCount: hillStair.stepCount && Math.round(hillStair.stepCount * shareOfWay(ribbon, featureById.get(ribbon.sourceId)!)),
         }
+        const roads = streets
+        const run = roads ? clearOfRoad(whole, stairFrame, (p) => roads.onCarriageway(p.x, p.y)) : whole
+        if (!run) continue
         if (opts.quality === 'detailed' && flightFor(run, stairFrame)) { stairRuns.push(run); continue }
         // No climb to be seen (a flat map, a relief that misses it) or no detail
         // wanted: the lines of its steps, as on a plan, still say what it is.
         const band = STAIR_BAND_M * mToN
         let along = 0
-        for (let i = 0; i < ribbon.centre.length - 1; i++) {
-          const len = ribbon.centre[i].distanceTo(ribbon.centre[i + 1])
+        for (let i = 0; i < run.centre.length - 1; i++) {
+          const len = run.centre[i].distanceTo(run.centre[i + 1])
           if (len < 1e-15) continue
-          const cuts = new Set([0, 1, ...cutsFor(ribbon.centre[i], ribbon.centre[i + 1])])
+          const cuts = new Set([0, 1, ...cutsFor(run.centre[i], run.centre[i + 1])])
           for (let d = band - (along % band); d < len; d += band) cuts.add(d / len)
           const t = [...cuts].sort((a, b) => a - b)
           for (let q = 1; q < t.length; q++) {
             const dark = Math.floor((along + ((t[q - 1] + t[q]) / 2) * len) / band) % 2 === 1
             const tone = gain(ribbon.tone, dark ? 0.74 : 1.14)
             pushShaded([
-              ribbon.left[i].clone().lerp(ribbon.left[i + 1], t[q - 1]), ribbon.left[i].clone().lerp(ribbon.left[i + 1], t[q]),
-              ribbon.right[i].clone().lerp(ribbon.right[i + 1], t[q]), ribbon.right[i].clone().lerp(ribbon.right[i + 1], t[q - 1]),
+              run.left[i].clone().lerp(run.left[i + 1], t[q - 1]), run.left[i].clone().lerp(run.left[i + 1], t[q]),
+              run.right[i].clone().lerp(run.right[i + 1], t[q]), run.right[i].clone().lerp(run.right[i + 1], t[q - 1]),
             ], [tone, tone, tone, tone])
           }
           along += len
