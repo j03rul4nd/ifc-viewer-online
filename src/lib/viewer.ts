@@ -43,6 +43,7 @@ import {
   type IFCItemData, type IFCElementSummary, type ProjectUnits,
 } from './ifc-item-data'
 import { fileNameOfModelId, mintModelId } from './loading/model-id'
+import { IFC_PALETTE, IFC_DISPLAY_NAMES, DEFAULT_HIDDEN_TYPES } from './ifc-classes'
 import type { RouteService } from './route/route-service'
 import { setSceneDatumProvider, currentDatumProvider } from './bcf-viewpoint'
 import { resolveDatum, withinDatum, isShifted, crsPlacement, ZERO as DATUM_ZERO, DATUM_JOIN_RADIUS_M, type MapConversionLike, type Vec3 as DatumVec3 } from './coordination-datum'
@@ -116,33 +117,6 @@ export interface CameraPresetOptions {
 
 // ─── Palette & label tables ──────────────────────────────────────────────────
 
-export const IFC_PALETTE: Record<string, { color: number; opacity?: number }> = {
-  IFCWALL:               { color: 0xCDD0DC },
-  IFCWALLSTANDARDCASE:   { color: 0xCDD0DC },
-  IFCSLAB:               { color: 0xA2A6B8 },
-  IFCSLABSTANDARDCASE:   { color: 0xA2A6B8 },
-  IFCBEAM:               { color: 0xC6B48A },
-  IFCBEAMSTANDARDCASE:   { color: 0xC6B48A },
-  IFCCOLUMN:             { color: 0xC6B48A },
-  IFCCOLUMNSTANDARDCASE: { color: 0xC6B48A },
-  IFCDOOR:               { color: 0x8B93E8 },
-  IFCWINDOW:             { color: 0x6FB8D9, opacity: 0.45 },
-  IFCROOF:               { color: 0x8A5A44 },
-  IFCROOFING:            { color: 0x8A5A44 },
-  IFCSTAIR:              { color: 0x9B8CC4 },
-  IFCSTAIRFLIGHT:        { color: 0x9B8CC4 },
-  IFCRAILING:            { color: 0xD4A373 },
-  IFCSPACE:              { color: 0x30A46C, opacity: 0.12 },
-  IFCFURNISHINGELEMENT:  { color: 0x6B8E7F },
-  IFCFLOWSEGMENT:        { color: 0xF5A623 },
-  IFCPIPESEGMENT:        { color: 0xF5A623 },
-  IFCDUCTSEGMENT:        { color: 0xF5A623 },
-  IFCMEMBER:             { color: 0xC6B48A },
-  IFCPLATE:              { color: 0xA2A6B8 },
-  IFCCOVERING:           { color: 0xCDD0DC },
-  IFCFOOTING:            { color: 0x888888 },
-  IFCPILE:               { color: 0x888888 },
-}
 
 /**
  * Categories hidden the first time a model is shown, as canonical IFC types.
@@ -176,55 +150,7 @@ export type SatelliteResolver = () => Array<{
   georefKey?: string | null
 }> | null
 
-export const DEFAULT_HIDDEN_TYPES: readonly string[] = ['IFCSPACE']
-
-export const IFC_DISPLAY_NAMES: Record<string, string> = {
-  IFCWALL:               'Walls',
-  IFCWALLSTANDARDCASE:   'Walls',
-  IFCSLAB:               'Slabs',
-  IFCSLABSTANDARDCASE:   'Slabs',
-  IFCBEAM:               'Beams',
-  IFCBEAMSTANDARDCASE:   'Beams',
-  IFCCOLUMN:             'Columns',
-  IFCCOLUMNSTANDARDCASE: 'Columns',
-  IFCDOOR:               'Doors',
-  IFCWINDOW:             'Windows',
-  IFCROOF:               'Roofs',
-  IFCROOFING:            'Roofs',
-  IFCSTAIR:              'Stairs',
-  IFCSTAIRFLIGHT:        'Stairs',
-  IFCRAILING:            'Railings',
-  IFCSPACE:              'Spaces',
-  IFCFURNISHINGELEMENT:  'Furniture',
-  IFCFLOWSEGMENT:        'MEP',
-  IFCPIPESEGMENT:        'Pipes',
-  IFCDUCTSEGMENT:        'Ducts',
-  IFCMEMBER:             'Members',
-  IFCPLATE:              'Plates',
-  IFCCOVERING:           'Coverings',
-  IFCPIPEFITTING:        'Pipe fittings',
-  IFCDUCTFITTING:        'Duct fittings',
-  IFCFLOWFITTING:        'Fittings',
-  IFCFLOWTERMINAL:       'Terminals',
-  IFCDISTRIBUTIONCHAMBERELEMENT: 'Chambers',
-  IFCCABLESEGMENT:       'Cables',
-  IFCCABLECARRIERSEGMENT: 'Cable trays',
-  IFCFOOTING:            'Footings',
-  IFCPILE:               'Piles',
-  IFCBUILDINGELEMENTPROXY: 'Proxies',
-  IFCCOURSE:             'Courses',
-  IFCPAVEMENT:           'Pavements',
-  IFCKERB:               'Kerbs',
-  IFCEARTHWORKSFILL:     'Earthworks fill',
-  IFCEARTHWORKSCUT:      'Earthworks cut',
-  IFCRAIL:               'Rails',
-  IFCTRACKELEMENT:       'Track elements',
-  IFCSIGN:               'Signs',
-  IFCSIGNAL:             'Signals',
-  IFCBEARING:            'Bearings',
-  IFCGEOGRAPHICELEMENT:  'Geographic elements',
-  IFCCIVILELEMENT:       'Civil elements',
-}
+export { IFC_PALETTE, IFC_DISPLAY_NAMES, DEFAULT_HIDDEN_TYPES }
 
 // ─── Tipos IFC contenedores espaciales — se omiten en el raycast ─────────────
 const SPATIAL_CONTAINER_TYPES = new Set([

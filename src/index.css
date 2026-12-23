@@ -932,3 +932,20 @@ html[data-dual] .cover-stage {
   flex: none !important;
   height: calc(var(--dual-h) * 0.5) !important;
 }
+
+/* Shown only if the 3D engine takes more than a moment (useViewerRoute). */
+.viewer-opening {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  animation: viewer-opening 160ms ease-out 300ms both;
+}
+@keyframes viewer-opening { from { opacity: 0 } }

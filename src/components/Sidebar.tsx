@@ -26,7 +26,7 @@ import { countsAsObserved, type ProvenanceClass, type ResolvedProvenance } from 
 import { computeTakeoff } from '../lib/takeoff'
 import { buildRenameCommand, buildSetPropertyCommand, exportElementToJson, exportElementToCsv, downloadBlob } from '../lib/diffStore'
 import type { Category, SceneModel, SelectedInfo, SpatialNode, SpatialElement, ValidationIssue, TakeoffGroup, EditDiff } from '../types'
-import { IFC_DISPLAY_NAMES, IFC_PALETTE } from '../lib/viewer'
+import { IFC_DISPLAY_NAMES, IFC_PALETTE } from '../lib/ifc-classes'
 import { SitePsetOverlay } from './geo/SitePsetOverlay'
 import type { IFCItemData, IFCPropertySet, IFCQuantitySet, ViewerAPI } from '../lib/viewer'
 

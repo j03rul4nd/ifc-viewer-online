@@ -23,10 +23,11 @@
 // Invoked from vite.config.ts (closeBundle) after generateRuleFixPages().
 
 import { BLOG_TOOLS, toolById, toolCopy, toolHref } from '../../src/lib/blog-tools'
-import { foundationalPosts, lastTouched, topicsFor, type Topic } from '../../src/lib/blog-topics'
+import { foundationalPosts, lastTouched, topicsFor, whatsNew, type Topic } from '../../src/lib/blog-topics'
 import { slugify as slugifyHeading } from '../../src/lib/blog-related'
 import { articleToolsCopy } from '../../src/lib/article-tools-copy'
 import { markdownPath, markdownUrl, postMarkdown } from '../../src/lib/blog-markdown'
+import { cardImage, tileTerm } from '../../src/lib/blog-landing'
 import { STATIC_ID } from '../../src/lib/static-article'
 import { readerAssets, withAssets } from './reader-assets'
 import { validatorLabel, validatorPath } from '../../src/lib/localized-landings'
@@ -706,56 +707,110 @@ function citations(post: BlogPost, prefix: string): Array<Record<string, unknown
   }))
 }
 
+/** What the list pages add to STATIC_CSS; their looks come from Blog.tsx's own classes. */
+const LIST_CSS = `
+#${STATIC_ID} .sl-body{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
+#${STATIC_ID} .sl-body article{max-width:none;margin:0;padding:0}
+#${STATIC_ID} .sl-body section{margin-top:3.5rem}
+#${STATIC_ID} .sl-body h2{margin-bottom:1rem;font-size:1.375rem;font-weight:600;letter-spacing:-.02em}
+#${STATIC_ID} .sl-lede{max-width:44em;margin-top:.75rem;line-height:1.6;color:var(--text-dim)}
+#${STATIC_ID} .sl-note{margin:-.5rem 0 1.25rem;color:var(--text-dim)}
+#${STATIC_ID} .sl-links{display:grid;gap:14px 28px}
+#${STATIC_ID} .sl-links a{font-weight:600;color:var(--accent-2)}
+#${STATIC_ID} .sl-cards{display:grid;gap:28px 24px}
+#${STATIC_ID} :is(.sl-links,.sl-cards) p{margin-top:.25rem;font-size:.9375rem;line-height:1.5;color:var(--text-dim)}
+#${STATIC_ID} summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}
+@media(min-width:640px){#${STATIC_ID} .sl-body{padding:32px 28px 80px}#${STATIC_ID} :is(.sl-links,.sl-cards){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){#${STATIC_ID} .sl-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}`
+
+/** The picture of a post in a list, as PostThumb in Blog.tsx draws it. */
+function listThumb(post: BlogPost, className: string, sizes: string, first = false): string {
+  const image = cardImage(post)
+  if (!image) return `<span class="ed-tile cat-pill cat-${esc(post.categorySlug)} ${className}" aria-hidden="true">${tileTerm(post) ? `<span class="ed-tile-term">${esc(tileTerm(post)!)}</span>` : ''}</span>`
+  const srcSet = image.srcSet?.map((s) => `${mediaPath(s.src)} ${s.width}w`).join(', ')
+  return `<span class="ed-thumb ${className}"><img src="${esc(mediaPath(image.src))}"${srcSet ? ` srcset="${esc(srcSet)}" sizes="${sizes}"` : ''} alt="" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" /></span>`
+}
+const mediaPath = (src: string): string => /^https?:/.test(src) ? src : `/${src.replace(/^\//, '')}`
+
+const listFacts = (post: BlogPost, lang: string, lead = false): string =>
+  `<span class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-[var(--text-faint)]">${lead ? `<span class="text-[var(--text-dim)]">${esc(post.category)}</span>` : ''}<span>${post.readTimeMin} min</span><time datetime="${lastTouched(post)}"${lead ? '' : ' class="hidden sm:inline"'}>${esc(longDate(lastTouched(post), lang))}</time></span>`
+
+const listLead = (post: BlogPost, lang: string, prefix: string, wide = false): string =>
+  `<article><a href="/${prefix}blog/${post.slug}/" class="ed-focus group block ${wide ? 'lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-9' : ''}">${listThumb(post, 'aspect-[16/9] w-full rounded-2xl', '(min-width: 1024px) 640px, 100vw', true)}<span class="block mt-4 ${wide ? 'lg:mt-0' : ''}"><h3 class="block max-w-[26em] text-[22px] sm:text-[27px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--text)] text-balance">${esc(post.title)}</h3>${wide ? `<span class="mt-3 hidden lg:block text-[15.5px] leading-[1.6] text-[var(--text-dim)] line-clamp-3">${esc(post.excerpt)}</span>` : ''}<span class="mt-2.5 block">${listFacts(post, lang, true)}</span></span></a></article>`
+
+const listRow = (post: BlogPost, lang: string, prefix: string): string =>
+  `<li><a href="/${prefix}blog/${post.slug}/" class="ed-row ed-focus group">${listThumb(post, 'ed-row-thumb', '112px')}<span class="block min-w-0"><h3 class="block text-[15.5px] sm:text-[16px] font-semibold leading-[1.35] tracking-[-0.01em] text-[var(--text)] line-clamp-3 sm:line-clamp-2">${esc(post.title)}</h3><span class="mt-1 block">${listFacts(post, lang)}</span></span></a></li>`
+
+const listLinks = (posts: BlogPost[], prefix: string): string =>
+  `<div class="sl-cards">${posts.map((post) => `<article><a href="/${prefix}blog/${post.slug}/" class="ed-card ed-focus group">${listThumb(post, 'ed-card-thumb', '(min-width: 1024px) 350px, (min-width: 640px) 45vw, 112px')}<span class="block min-w-0"><h3 class="block text-[16px] sm:text-[17px] font-semibold leading-[1.35] tracking-[-0.012em] text-[var(--text)] line-clamp-3">${esc(post.title)}</h3></span></a><p>${esc(post.excerpt)}</p></article>`).join('\n          ')}</div>`
+
+/**
+ * A list page as HTML that shows before the app starts (src/lib/static-article.ts), laid
+ * out like Blog.tsx's so nothing moves when it takes over. Until December 2026 it was in
+ * <noscript>, and a phone showed an empty page for seconds.
+ */
+const listPage = (lang: string, prefix: string, head: string, body: string): string =>
+  `<style id="article-static-css">${STATIC_CSS}${LIST_CSS}</style>
+    <div id="${STATIC_ID}" lang="${esc(lang)}">
+      <nav class="sa-top"><a href="/${prefix}">IFC Viewer Online</a><a href="/${prefix}blog/">Blog</a></nav>
+      ${head}
+      <main class="sl-body">
+        ${body}
+      </main>
+    </div>
+    <script>if(document.documentElement.getAttribute('data-theme')==='light')document.getElementById('${STATIC_ID}').classList.add('lp-light')</script>`
+
+const MASTHEAD = 'max-w-[1120px] mx-auto px-4 sm:px-7 pt-6 sm:pt-9 grid gap-4 lg:grid-cols-[minmax(0,1fr)_460px] lg:items-end lg:gap-10'
+const MASTHEAD_TITLE = 'text-[26px] sm:text-[34px] font-semibold leading-[1.12] tracking-[-0.032em] text-[var(--text)] text-balance'
+
 function blogIndexBodyFallback(posts: BlogPost[], lang: string, prefix: string): string {
   const copy = getBlogHubCopy(lang)
-  const sortedPosts = sortBlogPosts(posts, 'newest')
+  const [lead, ...latest] = whatsNew(posts, 5) // LATEST in Blog.tsx
+  const above = new Set([lead, ...latest].map((p) => p?.slug))
   const topics = topicsFor(posts, lang)
-    .map((topic) => `<article><h3><a href="${SITE}/${prefix}blog/topic/${topic.slug}/">${esc(topic.copy.title)}</a></h3><p>${esc(topic.copy.intro)}</p></article>`)
-    .join('\n          ')
-
-  return `<noscript>
-      <main id="blog-static-fallback" lang="${esc(lang)}">
-        <header><h1>${esc(`${copy.heroLead} ${copy.heroAccent}`)}</h1><p>${esc(copy.heroDescription)}</p></header>
-        ${topics ? `<section aria-labelledby="static-blog-topics">
-          <h2 id="static-blog-topics">${esc(copy.topicsTitle)}</h2>
-          <p>${esc(copy.topicsDescription)}</p>
-          ${topics}
+  return listPage(lang, prefix, `<header class="${MASTHEAD}" style="margin-bottom:0">
+        <h1 class="${MASTHEAD_TITLE}">${esc(copy.heroLead)} <span class="text-[var(--accent-2)]">${esc(copy.heroAccent)}</span></h1>
+        <div class="h-12" aria-hidden="true"></div>
+      </header>`, `${lead ? `<div class="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
+          ${listLead(lead, lang, prefix)}
+          <ul class="space-y-1 lg:-mt-2.5">${latest.map((post) => listRow(post, lang, prefix)).join('\n          ')}</ul>
+        </div>` : ''}
+        <p class="sl-lede">${esc(copy.heroDescription)}</p>
+        ${topics.length ? `<section>
+          <h2>${esc(copy.topicsTitle)}</h2>
+          <p class="sl-note">${esc(copy.topicsDescription)}</p>
+          <div class="sl-links">${topics.map((topic) => `<article><h3><a href="/${prefix}blog/topic/${topic.slug}/">${esc(topic.copy.title)}</a></h3><p>${esc(topic.copy.intro)}</p></article>`).join('\n          ')}</div>
         </section>` : ''}
-        <section aria-labelledby="static-blog-library">
-          <h2 id="static-blog-library">${esc(copy.allGuidesTitle)}</h2>
-          <p>${esc(copy.allGuidesDescription)}</p>
-          ${sortedPosts.map((post) => `<article><a href="${SITE}/${prefix}blog/${post.slug}/"><img src="${mediaUrl(postCard(post))}" alt="" loading="lazy" decoding="async" /><h3>${esc(post.title)}</h3></a><p>${esc(post.excerpt)}</p></article>`).join('\n          ')}
+        <section>
+          <h2>${esc(copy.allGuidesTitle)}</h2>
+          <p class="sl-note">${esc(copy.allGuidesDescription)}</p>
+          ${listLinks(sortBlogPosts(posts, 'newest').filter((p) => !above.has(p.slug)), prefix)}
         </section>
-        <section aria-labelledby="static-blog-faq">
-          <h2 id="static-blog-faq">${esc(copy.faqTitle)}</h2>
-          <p>${esc(copy.faqDescription)}</p>
+        <section>
+          <h2>${esc(copy.faqTitle)}</h2>
           ${copy.faqs.map((faq) => `<details><summary>${esc(faq.q)}</summary><p>${esc(faq.a)}</p></details>`).join('\n          ')}
-        </section>
-      </main>
-    </noscript>`
+        </section>`)
 }
 
-/** A topic hub as crawlable HTML: intro, where to start, every guide, the tools. */
+/** A topic hub as HTML: intro, where to start, every guide, the tools. */
 function topicBodyFallback(topic: Topic, posts: BlogPost[], lang: string, prefix: string): string {
   const copy = getBlogHubCopy(lang)
   const ordered = orderTopicPosts(topic, posts)
   const hay = [topic.copy.title, topic.copy.intro, ...topic.posts.flatMap((p) => [p.title, ...(p.keywords ?? [])])].join(' ').toLowerCase()
   const tools = BLOG_TOOLS.filter((t) => t.terms.some((term) => hay.includes(term))).slice(0, 3)
-  return `<noscript>
-      <main id="blog-static-fallback" lang="${esc(lang)}">
-        <nav aria-label="Breadcrumb"><a href="${SITE}/${prefix}blog/">Blog</a> / ${esc(topic.label)}</nav>
-        <header><h1>${esc(topic.copy.title)}</h1><p>${esc(topic.copy.intro)}</p></header>
+  const [first, ...rest] = ordered
+  return listPage(lang, prefix, '', `<nav aria-label="Breadcrumb" class="text-[13px] text-[var(--text-faint)]"><a href="/${prefix}blog/">Blog</a> / <span class="text-[var(--text-dim)]">${esc(topic.label)}</span></nav>
+        <header class="mt-4 max-w-[760px]" style="margin-bottom:0">
+          <p class="text-[13px] font-semibold text-[var(--accent-2)]">${esc(copy.topicEyebrow)} · ${esc(copy.topicGuides(topic.posts.length))}</p>
+          <h1 class="mt-2 font-semibold tracking-[-0.03em] leading-[1.15] text-[var(--text)]" style="font-size:clamp(26px,6vw,44px)">${esc(topic.copy.title)}</h1>
+          <p class="mt-3 text-[15px] sm:text-[16.5px] leading-[1.65] text-[var(--text-dim)]">${esc(topic.copy.intro)}</p>
+        </header>
+        ${first ? `<div class="mt-8 sm:mt-10"><p class="mb-3 text-[13px] font-semibold text-[var(--text-faint)]">${esc(copy.startWith)}</p>${listLead(first, lang, prefix, true)}</div>` : ''}
         <section>
           <h2>${esc(copy.topicAllGuides(topic.posts.length))}</h2>
-          ${ordered.map((post) => {
-            const image = postImages(post)[0]
-            const picture = image ? `<img src="${esc(image.url)}" alt="${esc(image.caption)}"${image.width && image.height ? ` width="${image.width}" height="${image.height}"` : ''} loading="lazy" decoding="async" />` : ''
-            return `<article><a href="${SITE}/${prefix}blog/${post.slug}/">${picture}</a><h3><a href="${SITE}/${prefix}blog/${post.slug}/">${esc(post.title)}</a></h3><p>${esc(post.excerpt)}</p></article>`
-          }).join('\n          ')}
+          ${listLinks(rest, prefix)}
         </section>
-        ${tools.length ? `<section><h2>${esc(copy.topicTools)}</h2><ul>${tools.map((tool) => `<li><a href="${esc(toolHref(tool, lang))}">${esc(toolCopy(tool, lang).name)}</a> — ${esc(toolCopy(tool, lang).blurb)}</li>`).join('')}</ul></section>` : ''}
-      </main>
-    </noscript>`
+        ${tools.length ? `<section><h2>${esc(copy.topicTools)}</h2><div class="sl-links">${tools.map((tool) => `<article><h3><a href="${esc(toolHref(tool, lang))}">${esc(toolCopy(tool, lang).name)}</a></h3><p>${esc(toolCopy(tool, lang).blurb)}</p></article>`).join('')}</div></section>` : ''}`)
 }
 
 /** The pillar (most referenced) first, then the rest by last update — as the SPA shows them. */

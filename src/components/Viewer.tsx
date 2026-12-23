@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useImperativeHandle, forwardRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createViewer, type ViewerAPI } from '../lib/viewer'
+import type { ViewerAPI } from '../lib/viewer'
+import { loadViewerEngine, viewerEngine } from '../lib/viewer-engine'
 import { useSceneStore } from '../stores/sceneStore'
 import type { SelectedInfo, ViewerHandle, ViewerStyle } from '../types'
 
@@ -54,19 +55,37 @@ const Viewer = forwardRef<ViewerHandle, ViewerProps>(function Viewer(props, ref)
     const mount = mountRef.current
     if (!mount) return
 
-    const api = createViewer(mount)
-    apiRef.current = api
-    if (props.viewerApiRef) props.viewerApiRef.current = api
-    // DEV: the live viewer for QA from the console (bounds, transforms, camera).
-    if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcViewer = api
+    // App opens this view once the engine is here, so this is synchronous. The other
+    // branch is a safety net for a way in that did not wait.
+    let api: ViewerAPI | null = null
+    let gone = false
+    const start = (createViewer: (el: HTMLDivElement) => ViewerAPI): void => {
+      const made = createViewer(mount)
+      api = made
+      apiRef.current = made
+      if (props.viewerApiRef) props.viewerApiRef.current = made
+      // DEV: the live viewer for QA from the console (bounds, transforms, camera).
+      if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcViewer = made
 
-    api.setSelectCallback((info) => propsRef.current.onSelect(info))
-    api.setContextMenuCallback((payload) => propsRef.current.onContextMenu?.(payload))
+      made.setSelectCallback((info) => propsRef.current.onSelect(info))
+      made.setContextMenuCallback((payload) => propsRef.current.onContextMenu?.(payload))
+    }
+    const engine = viewerEngine()
+    if (engine) start(engine.createViewer)
+    else void loadViewerEngine().then((m) => {
+      if (gone) return
+      start(m.createViewer)
+      const p = propsRef.current
+      apiRef.current?.applyFilters(p.hiddenCategories, p.isolatedCategory, p.hiddenElementIds, p.isolatedElementId, p.isolatedElementModelId)
+      apiRef.current?.applyStyle(p.viewerStyle)
+      apiRef.current?.setBackground(useSceneStore.getState().background)
+    }, (e: unknown) => console.error('[Viewer] the 3D engine did not load', e))
 
     return () => {
-      api.dispose()
+      gone = true
+      api?.dispose()
       apiRef.current = null
-      if (props.viewerApiRef?.current === api) {
+      if (props.viewerApiRef && props.viewerApiRef.current === api) {
         props.viewerApiRef.current = null
       }
     }

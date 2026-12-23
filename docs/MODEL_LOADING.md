@@ -661,3 +661,12 @@ After a drop, `followUp` opens the single kind's panel or shows one "Adding to
 the scene" toast with Show, only in the interactive full chrome. A route-level
 overlay shows the format legend while files are dragged. Details and tables:
 `ADD_DATA.md`.
+
+## The engine loads apart from the app
+
+`lib/viewer.ts` and the IFC engine are not in the app's start. `lib/viewer-engine.ts` loads them:
+
+- **Any address but the plain home page** (`lib/plain-home.ts`): before the first render, so model links, embeds and scenes run as they always did. `index.html` asks for the files at once (`announceViewerEngine` in `vite.config.ts`).
+- **The home page:** fetched when the page is quiet, not run. `useViewerRoute` turns the route to `viewer` only when the engine is ready; loads started meanwhile wait for the viewer, as they do for any mount.
+
+Import only types from `lib/viewer.ts` in code that starts with the app; `scripts/viewer-engine.test.ts` fails otherwise. Names and colours of IFC classes are in `lib/ifc-classes.ts`.
