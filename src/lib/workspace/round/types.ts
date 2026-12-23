@@ -221,6 +221,8 @@ export interface IntakeCandidate {
   /** The chain it would join, or a new one in that project. */
   stream: string
   newStream: boolean
+  /** When the question is what the file is, and not only where it goes (../projects/lines). */
+  as?: 'option' | 'next' | 'part'
   /** v3… */
   label: string
   /** The delivery it would be compared with, or null. */

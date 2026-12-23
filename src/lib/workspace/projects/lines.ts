@@ -74,6 +74,14 @@ export const putLine = (list: readonly Project[], id: string, line: Line): Proje
   return { ...p, lines: [...(p.lines ?? []).filter((x) => x.id !== l.id), l] }
 })
 
+/** The chain a file starts, written down before its first version: an option remembers what it was made from. */
+export function startLine(list: readonly Project[], id: string, stream: string, o: { who?: string; name?: string; at: string }): Project[] {
+  const p = list.find((x) => x.id === id), l = lineParts(stream)
+  if (!p || !l || lineOf(p, stream) || latestIn(p, stream)) return [...list]
+  const from = l.kind === 'option' ? latestIn(p, l.base)?.id : undefined
+  return putLine(list, id, { id: stream, at: o.at, ...(from ? { from } : {}), ...(o.who ? { who: o.who } : {}), ...(o.name ? { name: o.name } : {}) })
+}
+
 /** Versions the current line got after the option was started: what it may be missing. Null when where it came from is not known. */
 export function movedOn(p: Project, option: string): Delivery[] | null {
   const from = lineOf(p, option)?.from, chain = p.deliveries.filter((d) => streamOf(d) === officialOf(option)), i = chain.findIndex((d) => d.id === from)

@@ -10,7 +10,8 @@
 import { detectDiscipline } from '../../federation'
 import { normalizeFileName } from '../../compare/pairing'
 import { fileStem, isRevision, isStatusLike, ISO_TYPE_CODES } from '../../requirements/iso-naming'
-import { checkKey, inStream, latestIn, nextLabel, streamOf, type Delivery, type Project } from '../projects/model'
+import { beforeNext, checkKey, inStream, latest, latestIn, nextLabel, streamOf, type Delivery, type Project } from '../projects/model'
+import { lineParts, nameHint, newOption, newPart, officialOf, officialStreams, openOptions, tradeOf } from '../projects/lines'
 import type { FileFacts, IntakeCandidate, IntakeProposal, IntakeReason } from './types'
 
 /** Share of the sampled elements that must be in the version before to call it the same model. */
@@ -110,7 +111,8 @@ export function chainFor(p: Project, d: string): { stream: string; isNew: boolea
   if (own && of === d) return { stream: '', isNew: false }
   if (d !== 'X' && inStream(p, d).length) return { stream: d, isNew: false }
   if (own && (of === 'X' || d === 'X')) return { stream: '', isNew: false }
-  if (d === 'X') return { stream: streamOf(p.deliveries[p.deliveries.length - 1]), isNew: false }
+  const last = latest(p)
+  if (d === 'X') return { stream: last ? streamOf(last) : '', isNew: false }
   return { stream: d, isNew: true }
 }
 
@@ -122,7 +124,41 @@ const CLEAR = 20
 
 interface Found { c: IntakeCandidate; strong: boolean }
 
+/**
+ * Where it goes and, when its name or the project gives a reason to doubt, what
+ * it is: the next version, another option, or another part. An option shares
+ * its elements with the current version just as a next version does, so without
+ * a sign it cannot be told apart, and nobody is asked for nothing.
+ */
 export function proposeIntake(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<string, ReadonlySet<string>>): IntakeProposal {
+  const r = place(projects, f, known), c = r.kind === 'sure' ? r.pick : r.kind === 'ask' ? r.candidates[0] : null, p = c && projects.find((x) => x.id === c.projectId)
+  if (r.kind === 'twin' || r.kind === 'new' || !c || !p || c.newStream) return r
+  const base = officialOf(c.stream), last = latestIn(p, base), hint = nameHint(f.fileName)
+  if (!last) return r
+  const at = (stream: string, isNew: boolean, as: NonNullable<IntakeCandidate['as']>): IntakeCandidate => ({ projectId: p.id, stream, newStream: isNew, as, label: nextLabel(p, stream), afterId: beforeNext(p, stream)?.id ?? null, score: c.score, reasons: c.reasons })
+  const others = r.kind === 'sure' ? r.others : r.candidates.slice(1), rest = others.filter((x) => x.projectId !== p.id)
+  const sure = (stream: string): IntakeProposal => ({ kind: 'sure', pick: at(stream, false, 'next'), discipline: r.discipline, others })
+  const ask = (list: IntakeCandidate[]): IntakeProposal => ({ kind: 'ask', candidates: [...list, ...rest].slice(0, MAX_CANDIDATES), discipline: r.discipline, newName: suggestName(f) })
+  const saysSame = (d: Delivery | undefined): boolean => { const h = d && nameHint(d.fileName); return h ? !!hint && h.kind === hint.kind && h.tag === hint.tag : !hint }
+  const open = openOptions(p, base), next = at(base, false, 'next'), option = (): IntakeCandidate => at(newOption(p, base, hint?.kind === 'option' ? hint.tag : undefined), true, 'option'), part = (): IntakeCandidate => at(newPart(p, base), true, 'part')
+  if (hint?.kind === 'option') {
+    const mine = open.filter((s) => lineParts(s)!.tag === hint.tag || saysSame(latestIn(p, s)))
+    if (mine.length === 1) return sure(mine[0])
+    if (saysSame(last)) return r.kind === 'sure' ? sure(base) : r
+    return ask([option(), ...open.map((s) => at(s, false, 'next')), next, part()])
+  }
+  if (hint?.kind === 'part' && !saysSame(last)) {
+    const mine = officialStreams(p).filter((s) => tradeOf(s) === tradeOf(base) && saysSame(latestIn(p, s)))
+    if (mine.length === 1) return sure(mine[0])
+    // The same elements under another name: it is that model, renamed.
+    if (!c.reasons.includes('same-elements')) return ask([part(), next, option()])
+  }
+  // An option is being tried, and no name tells the two apart.
+  if (open.some((s) => saysSame(latestIn(p, s)))) return ask([next, ...open.map((s) => at(s, false, 'next')), option()])
+  return c.stream === base ? r : r.kind === 'sure' ? sure(base) : r
+}
+
+function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<string, ReadonlySet<string>>): IntakeProposal {
   const active = projects.filter((p) => !p.archived), discipline = disciplineOf(f)
 
   // The same bytes: nothing to compare. Checked against what the project asks for now, as sameFile does.
@@ -140,16 +176,16 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
       projectId: p.id, stream, newStream: isNew, label: nextLabel(p, stream), afterId: latestIn(p, stream)?.id ?? null,
       score: Math.round(reasons.reduce((n, r) => n + WEIGHT[r] * (r === 'similar-name' ? factor : 1), 0)), reasons,
     })
-    const place = chainFor(p, discipline), gidIn = !!f.projectGid && p.deliveries.some((d) => d.gid === f.projectGid)
+    const at = chainFor(p, discipline), gidIn = !!f.projectGid && p.deliveries.some((d) => d.gid === f.projectGid)
     const mine: Found[] = []
-    for (const stream of new Set(p.deliveries.map(streamOf))) {
+    for (const stream of officialStreams(p)) {
       const chain = inStream(p, stream), last = chain[chain.length - 1]
       const s = share(last), same = chain.some((d) => d.sha256 === f.sha256) || (s !== null && s >= SAME_ELEMENTS)
       const codes = chain.flatMap((d) => containerCode(d.fileName) ?? []), sameCode = !!code && codes.includes(code)
       // Another container of the same discipline (…-0002) is another model: this chain is not its place.
       const otherCode = !!code && codes.length > 0 && !sameCode
       const alike = Math.max(...chain.map((d) => nameLikeness(f.fileName, d.fileName)))
-      const here = place.stream === stream && !place.isNew, gid = gidIn && here && (chain.some((d) => d.gid === f.projectGid) || chain.every((d) => !d.gid))
+      const here = at.stream === stream && !at.isNew, gid = gidIn && here && (chain.some((d) => d.gid === f.projectGid) || chain.every((d) => !d.gid))
       const reasons: IntakeReason[] = []
       if (gid) reasons.push('same-project-id')
       if (same) reasons.push('same-elements')
@@ -163,14 +199,14 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
       mine.push({ c, strong: same || sameCode || gidHolds })
     }
     // The same building, a discipline it did not have yet.
-    if (place.isNew && !mine.some((m) => m.strong)) {
+    if (at.isNew && !mine.some((m) => m.strong)) {
       const alike = Math.max(0, ...p.deliveries.map((d) => nameLikeness(f.fileName, d.fileName)), withoutTrade(nameParts(f.fileName).words) === withoutTrade(nameParts(p.name).words) && withoutTrade(nameParts(p.name).words).length > 2 ? 0.4 : 0)
       const reasons: IntakeReason[] = [...(gidIn ? ['same-project-id' as const] : []), ...(alike >= 0.4 ? ['similar-name' as const] : [])]
       // The name itself must say the discipline: what the file is made of is a hint, not a new chain.
-      if (reasons.length) mine.push({ c: make(place.stream, true, reasons, alike), strong: gidIn && alike >= 0.4 && declared(f.fileName) !== 'X' })
+      if (reasons.length) mine.push({ c: make(at.stream, true, reasons, alike), strong: gidIn && alike >= 0.4 && declared(f.fileName) !== 'X' })
     }
     // Nobody knows what the ones that are there are of, and this one says it: it may be the next version, or the first of another discipline. Said, not guessed.
-    if (!place.isNew && place.stream === '' && discipline !== 'X' && inStream(p, '').length > 0 && chainDiscipline(p) === 'X' && !mine.some((m) => m.strong && m.c.reasons.some((r) => r === 'same-elements' || r === 'same-code'))) {
+    if (!at.isNew && at.stream === '' && discipline !== 'X' && inStream(p, '').length > 0 && chainDiscipline(p) === 'X' && !mine.some((m) => m.strong && m.c.reasons.some((r) => r === 'same-elements' || r === 'same-code'))) {
       const alike = Math.max(0, ...p.deliveries.map((d) => nameLikeness(f.fileName, d.fileName))), reasons: IntakeReason[] = gidIn ? ['same-project-id'] : alike >= 0.4 ? ['similar-name'] : []
       if (reasons.length || active.length === 1) {
         for (const m of mine) m.strong = false
@@ -182,7 +218,7 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
     }
     // Named like the project itself, which has nothing yet.
     if (!p.deliveries.length && nameLikeness(f.fileName, p.name) >= 0.4) mine.push({ c: make('', false, ['similar-name']), strong: false })
-    if (!mine.length && active.length === 1 && !otherProject(f.fileName, p)) mine.push({ c: make(place.stream, place.isNew, ['only-project']), strong: false })
+    if (!mine.length && active.length === 1 && !otherProject(f.fileName, p)) mine.push({ c: make(at.stream, at.isNew, ['only-project']), strong: false })
     found.push(...mine)
   }
 

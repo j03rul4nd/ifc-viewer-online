@@ -1,7 +1,8 @@
 // What the round screen shows, worked out apart from how it looks.
 
 import type { ChangeKind } from '../../../../lib/compare/revision-types'
-import { latestIn, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { officialStreams } from '../../../../lib/workspace/projects/lines'
+import { latestIn, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import type { CompareFailure, IntakeProposal, IssueProposal, Round, RoundChange, RoundItem, RoundState, UnknownWhy } from '../../../../lib/workspace/round/types'
 
 // ── The address ───────────────────────────────────────────────────────────────
@@ -92,9 +93,9 @@ export const undecided = (r: Round): number => r.proposals.filter((p) => !p.done
 
 // ── Deliveries and their rounds ───────────────────────────────────────────────
 
-/** The newest delivery of each chain: the only ones whose round still asks for something. */
+/** The current version of each discipline and part, never an option: the only ones whose round still asks for something. */
 export function newest(p: Project): Delivery[] {
-  return [...new Set(p.deliveries.map(streamOf))].flatMap((s) => latestIn(p, s) ?? [])
+  return officialStreams(p).flatMap((s) => latestIn(p, s) ?? [])
 }
 
 // ── The question on the way in ────────────────────────────────────────────────
@@ -105,6 +106,8 @@ export const screenFor = (p: IntakeProposal): Screen => (p.kind === 'twin' ? 'tw
 /** Chosen beforehand only when something points to it; that it is the only project is not evidence. */
 export function preselect(p: IntakeProposal, here?: string): number | null {
   if (p.kind !== 'ask') return p.kind === 'sure' ? 0 : null
+  // What it is was asked because something says so.
+  if (p.candidates[0]?.as) return 0
   const said = p.candidates.findIndex((c) => c.reasons.some((r) => r !== 'only-project'))
   if (said === 0 && (p.candidates[1]?.score ?? -1) < p.candidates[0].score) return 0
   const open = p.candidates.findIndex((c) => c.projectId === here)

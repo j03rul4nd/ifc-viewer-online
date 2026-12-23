@@ -7,6 +7,7 @@
 import type { ChangeKind } from '../../compare/revision-types'
 import { ifcClassLabel } from '../../scene-explore/ifc-class-label'
 import { isOverdue, localDay, type Issue } from '../issues/model'
+import { tradeOf } from '../projects/lines'
 import { ruleName, streamOf, type Delivery, type Project } from '../projects/model'
 import { costOf, lineChanged, moneyText, priceKey, roundCost } from '../round/cost'
 import type { Cost, CostLine, NoCost } from '../round/cost-types'
@@ -51,7 +52,7 @@ export interface MinutesData {
 
 export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; issues: readonly Issue[]; clashes: ClashRun | null; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; today?: string }): MinutesData {
   const { project: p, delivery: d, round: r } = o, today = o.today ?? localDay(), next = until(p, d), stream = streamOf(d), mine = ofChain(o.issues, p, stream)
-  const own = chainDiscipline(p), code = (s: string): string => { const c = s || own; return c === 'X' ? '' : c }
+  const own = chainDiscipline(p), code = (s: string): string => { const c = tradeOf(s) || own; return c === 'X' ? '' : c }
   const rules = (s: RoundState): RuleCount[] => { const n = new Map<string, number>(); for (const x of r.items) if (x.state === s) n.set(x.rule, (n.get(x.rule) ?? 0) + 1); return [...n].map(([rule, k]) => ({ rule, n: k })).sort((a, b) => b.n - a.n || (a.rule < b.rule ? -1 : 1)) }
   const said = (i: Issue): MinutesIssue => ({ title: i.title, due: i.due, late: isOverdue(i, today) })
   // Closed between this version and the next one, whoever did it.

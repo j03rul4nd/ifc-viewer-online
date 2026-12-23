@@ -5,20 +5,28 @@ import { useEffect, useState } from 'react'
 import { Dialog, Primary, Quiet, inputClass } from '../../ui'
 import { useTx } from '../../i18n'
 import { useProjects } from '../../../../lib/workspace/projects/store'
-import { nextLabel, type Project } from '../../../../lib/workspace/projects/model'
+import { lineParts, tradeOf } from '../../../../lib/workspace/projects/lines'
+import { latestIn, nextLabel, type Project } from '../../../../lib/workspace/projects/model'
 import { chainFor, suggestName } from '../../../../lib/workspace/round/intake'
 import type { IntakeCandidate, IntakeProposal } from '../../../../lib/workspace/round/types'
 import { blankForm } from '../projects/ProjectForm'
 import { openWorkspace } from '../MyChecklist'
 import type { Answer, Line } from './session'
 import { preselect, roundPath, screenFor, type Screen } from './view'
-import { disciplineText, reasonText } from './words'
+import { disciplineText, linesText, reasonText } from './words'
 import { useR } from './strings'
 
 /** "CASA · Arquitectura · v3, después de v2" */
 function Place({ c, p, discipline }: { c: IntakeCandidate; p: Project | undefined; discipline: string }) {
-  const r = useR(), after = p?.deliveries.find((d) => d.id === c.afterId)?.label
-  const what = [disciplineText(r, c.stream || discipline), after ? r('{{label}}, after {{before}}', { label: c.label, before: after }) : r('{{label}}, the first one', { label: c.label })].filter(Boolean).join(' · ')
+  const r = useR(), after = p?.deliveries.find((d) => d.id === c.afterId)?.label, line = lineParts(c.stream)
+  // The question is what it is: that goes first, and then what happens to the ones that are there.
+  if (c.as) {
+    const title = c.as === 'option' ? r('Another option') : c.as === 'part' ? r('Another part: a building, a zone or a storey') : line?.kind === 'option' ? r('The next one of {{what}}', { what: linesText(r, p, c.stream).slice(-1)[0] }) : r('The next version')
+    const now = line?.kind === 'option' && p ? latestIn(p, line.base)?.label : undefined
+    const what = now ? r('{{label}}. {{current}} is still the current version.', { label: c.label, current: now }) : after ? r('{{label}}, after {{before}}', { label: c.label, before: after }) : r('{{label}}, the first one', { label: c.label })
+    return <><span className="font-medium">{title}</span><span className="block text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[p?.name, disciplineText(r, tradeOf(c.stream) || discipline), what].filter(Boolean).join(' · ')}</span></>
+  }
+  const what = [disciplineText(r, tradeOf(c.stream) || discipline), ...linesText(r, p, c.stream), after ? r('{{label}}, after {{before}}', { label: c.label, before: after }) : r('{{label}}, the first one', { label: c.label })].filter(Boolean).join(' · ')
   return <><span className="font-medium [overflow-wrap:anywhere]">{p?.name}</span><span className="block text-[13px] text-[var(--text-dim)]">{what}</span></>
 }
 
@@ -84,13 +92,14 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
     </Dialog>
   )
 
+  const asks = candidates[0]?.as ? r('What is this file?') : r('Which model is it a version of?')
   const row = 'flex items-start gap-3 min-h-[44px] py-2.5 cursor-pointer'
   const radio = (value: string) => <input type="radio" name="round-where" value={value} checked={pick === value} onChange={() => setPick(value)} className="mt-[3px] w-4 h-4 shrink-0 accent-[var(--accent)]" />
   return (
-    <Dialog title={r('Which model is it a version of?')} onClose={() => onAnswer(null)} footer={<><Quiet className={quiet} onClick={() => onAnswer(null)}>{tx('Cancel')}</Quiet>{ready}</>}>
+    <Dialog title={asks} onClose={() => onAnswer(null)} footer={<><Quiet className={quiet} onClick={() => onAnswer(null)}>{tx('Cancel')}</Quiet>{ready}</>}>
       {file}
       <fieldset className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
-        <legend className="sr-only">{r('Which model is it a version of?')}</legend>
+        <legend className="sr-only">{asks}</legend>
         {candidates.map((c, i) => <label key={`${c.projectId}|${c.stream}`} className={row}>{radio(String(i))}<span className="min-w-0 flex-1 text-[14px]"><Place c={c} p={find(c.projectId)} discipline={discipline} /></span></label>)}
         {rest.length > 0 && (
           <div>

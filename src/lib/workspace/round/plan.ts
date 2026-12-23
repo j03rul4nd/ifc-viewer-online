@@ -7,7 +7,8 @@
 // rules as one alone (./intake), against the projects as they would be.
 
 import { fileStem } from '../../requirements/iso-naming'
-import { checkKey, inStream, nextLabel, type Delivery, type Project, type ProjectCheck } from '../projects/model'
+import { latestIn, checkKey, inStream, nextLabel, type Delivery, type Project, type ProjectCheck } from '../projects/model'
+import { isOption, nameHint, newOption, newPart, officialOf } from '../projects/lines'
 import { chainFor, containerCode, disciplineOf, proposeIntake, suggestName } from './intake'
 import type { FileFacts, IntakeReason } from './types'
 
@@ -88,7 +89,8 @@ export function guessPlan(projects: readonly Project[], files: readonly PlanFile
     // Another project's code: its place may be another one, or a new one.
     if (home && p.kind === 'new' && p.foreign) p = proposeIntake(world, f.facts, ids)
     else if (home && p.kind !== 'twin') {
-      const stream = p.kind === 'sure' ? p.pick.stream : p.kind === 'ask' && p.candidates[0].reasons.some((r) => r !== 'only-project') ? p.candidates[0].stream : chainFor(home, disciplineOf(f.facts)).stream
+      const stream = p.kind === 'sure' ? p.pick.stream : p.kind === 'ask' && (p.candidates[0].as || p.candidates[0].reasons.some((r) => r !== 'only-project')) ? p.candidates[0].stream : chainFor(home, disciplineOf(f.facts)).stream
+      if (p.kind === 'ask' && p.candidates[0].as) { doubts.set(f.key, p.candidates[0].reasons); clear = false }
       put(f, home.id, stream); continue
     }
     if (p.kind === 'twin') { aside.push({ key: f.key, why: 'twin', of: p.label, projectId: p.projectId }); continue }
@@ -122,6 +124,17 @@ export function freeName(taken: readonly Pick<Project, 'name'>[], f: Pick<FileFa
   return `${names[1]} ${n}`
 }
 
+/** The chain of a file that a person says is another option, another part or just the next version, with the others where they are. */
+export function retarget(projects: readonly Project[], made: readonly PlanProject[], files: readonly PlanFile[], choice: Choice, found: Guess['streams'], key: number, as: 'option' | 'part' | 'next'): string {
+  const id = choice.get(key)!, others = arrange(projects, made, files, new Map([...choice].filter(([k]) => k !== key)), found).filter((x) => x.to === id)
+  let p = projects.find((x) => x.id === id) ?? blank(id, '')
+  for (const o of others) p = add([p], id, files.find((f) => f.key === o.key)!, o.stream)[0]
+  const f = files.find((x) => x.key === key)!, at = found.get(key), base = officialOf(at?.[0] === id ? at[1] : chainFor(p, disciplineOf(f.facts)).stream)
+  if (!latestIn(p, base)) return base
+  const hint = nameHint(f.facts.fileName)
+  return as === 'option' ? newOption(p, base, hint?.kind === 'option' ? hint.tag : undefined) : as === 'part' ? newPart(p, base) : base
+}
+
 /** The rows for a choice, in the order they will be done: project by project, each model from its oldest version. */
 export function arrange(projects: readonly Project[], made: readonly PlanProject[], files: readonly PlanFile[], choice: Choice, found?: Guess['streams']): PlanRow[] {
   const out: PlanRow[] = [], order = [...new Set([...choice.values()].filter((x): x is string => !!x))]
@@ -133,7 +146,7 @@ export function arrange(projects: readonly Project[], made: readonly PlanProject
     // Which chain each one is of, with the oldest deciding which is the project's own.
     for (const f of inOrder(mine)) { const at = found?.get(f.key), s = at?.[0] === id ? at[1] : chainFor(p, disciplineOf(f.facts)).stream; by.set(s, [...(by.get(s) ?? []), f]); p = add([p], id, f, s)[0] }
     let q = real ?? blank(id, m!.name)
-    for (const [stream, list] of by) for (const f of inOrder(list)) {
+    for (const [stream, list] of [...by].sort(([a], [b]) => Number(isOption(a)) - Number(isOption(b)))) for (const f of inOrder(list)) {
       const label = nextLabel(q, stream), older = real ? olderThan(real, stream, f.facts.fileName) : null
       out.push({ key: f.key, to: id, stream, discipline: disciplineOf(f.facts), label, ...(older ? { older: older.label } : {}) })
       q = { ...q, deliveries: [...q.deliveries, { ...draft(f, stream, q.check), label }] }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDelivery, checkKey, createProject, type CheckedFile, type Project } from '../projects/model'
 import { allIds } from './facts'
-import { arrange, freeName, guessPlan, inOrder, olderThan, revisionOf, type Guess, type PlanFile } from './plan'
+import { arrange, freeName, guessPlan, inOrder, olderThan, revisionOf, type Guess, type PlanFile, retarget } from './plan'
 import type { FileFacts } from './types'
 
 const CHECK = { kind: 'profile' as const, id: 'quality' }
@@ -73,6 +73,21 @@ describe('what is already there', () => {
     const fs = [file('a.ifc', 'a'), file('b.ifc', 'b')], g = guessPlan([], fs, none), one = [...g.choice.values()][0]
     expect(arrange([], g.projects, fs, new Map(fs.map((f) => [f.key, one])), g.streams).map((r) => r.label)).toEqual(['v1', 'v2'])
     expect(arrange([], g.projects, fs, new Map([[fs[0].key, null], [fs[1].key, one]]), g.streams)).toHaveLength(1)
+  })
+})
+
+describe('two solutions in one folder', () => {
+  it('the first is the project\'s, the second an option, and it is said before anything is added', () => {
+    const fs = [file('Casa_ARQ_v4_opcionA.ifc', 'c'), file('Casa_ARQ_v4_opcionB.ifc', 'c')], g = guessPlan([], fs, none)
+    expect(g.clear).toBe(false)
+    expect(arrange([], g.projects, fs, g.choice, g.streams).map((x) => [x.stream, x.label])).toEqual([['', 'v1'], ['~oB', 'B1']])
+    const next = retarget([], g.projects, fs, g.choice, g.streams, fs[1].key, 'next'), part = retarget([], g.projects, fs, g.choice, g.streams, fs[1].key, 'part')
+    expect([next, part, retarget([], g.projects, fs, g.choice, g.streams, fs[1].key, 'option')]).toEqual(['', '~p2', '~oB'])
+  })
+  it('dropped on a project, a second building does not join the first one', () => {
+    const p = make('Casa', [['Casa_EST_edificio1.ifc']]), fs = [file('Casa_EST_edificio2.ifc', 'z'), file('Casa_EST_edificio3.ifc', 'y')], g = guessPlan([p], fs, none, p.id)
+    expect(g.clear).toBe(false)
+    expect(arrange([p], g.projects, fs, g.choice, g.streams).map((x) => [x.stream, x.label])).toEqual([['~p2', 'v1'], ['~p3', 'v1']])
   })
 })
 

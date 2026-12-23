@@ -6,7 +6,8 @@
 import { useRef, useState } from 'react'
 import { Panel, scoreColor } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
-import { inStream, previous, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { officialStreams } from '../../../../lib/workspace/projects/lines'
+import { inStream, previous, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { useJ } from './strings'
 
 /** With more than these, only the first, the last and the one looked at have a mark. */
@@ -67,7 +68,7 @@ function Line({ project, list, name, onOpen }: { project: Project; list: Deliver
 
 /** `nameOf`: how a discipline is called; asked only when there are several. */
 export default function ScoreHistory({ project, onOpen, nameOf }: { project: Project; onOpen: (id: string) => void; nameOf?: (stream: string) => string }) {
-  const tx = useTx(), chains = [...new Set(project.deliveries.map(streamOf))], lines = chains.map((s) => [s, inStream(project, s)] as const).filter(([, l]) => l.length > 1)
+  const tx = useTx(), chains = officialStreams(project), lines = chains.map((s) => [s, inStream(project, s)] as const).filter(([, l]) => l.length > 1)
   if (!lines.length) return null
   return (
     <Panel tour="score-history" className="p-4 sm:p-5 mb-4">

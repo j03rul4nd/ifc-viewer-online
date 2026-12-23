@@ -7,7 +7,7 @@
 import { getRuleLabel, type ValidationIssue } from '../../../types'
 import { readPrices } from '../round/cost'
 import type { PriceList } from '../round/cost-types'
-import { isOption, lineOf, lineParts, readLines, type Line } from './lines'
+import { isOption, lineOf, lineParts, officialOf, readLines, type Line } from './lines'
 
 /** What every delivery of a project is checked against. */
 export type ProjectCheck =
@@ -232,6 +232,8 @@ export const latest = (p: Project): Delivery | undefined => p.deliveries.filter(
 export const streamOf = (d: Pick<Delivery, 'stream'>): string => d.stream ?? ''
 export const inStream = (p: Project, stream: string): Delivery[] => p.deliveries.filter((d) => streamOf(d) === stream)
 export const latestIn = (p: Project, stream: string): Delivery | undefined => inStream(p, stream).slice(-1)[0]
+/** What the next version of a chain is compared with: its last one; for an option that starts, the current version. */
+export const beforeNext = (p: Project, stream: string): Delivery | undefined => latestIn(p, stream) ?? (isOption(stream) ? latestIn(p, officialOf(stream)) : undefined)
 /** The version before it, in its own chain: a structure is never compared with a façade. The first of an option is measured against the version it was made from. */
 export function previous(p: Project, id: string): Delivery | undefined {
   const d = p.deliveries.find((x) => x.id === id)

@@ -178,11 +178,11 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
   function place(e: Engine, l: Line, opened: Opened): Promise<Answer | null> {
     const p = l.into ? e.within(opened, l.into) : opened.proposal
     if (p.kind !== 'twin') {
-      const c = p.kind === 'sure' ? p.pick : l.into && p.kind === 'ask' ? p.candidates[0] : null, older = c && e.older(c.projectId, c.stream, l.name)
+      const doubt = p.kind === 'ask' && !!p.candidates[0].as, c = p.kind === 'sure' ? p.pick : l.into && p.kind === 'ask' && !doubt ? p.candidates[0] : null, older = c && e.older(c.projectId, c.stream, l.name)
       if (c && !older) return Promise.resolve({ to: { projectId: c.projectId, stream: c.stream, discipline: p.discipline }, where: e.place(c.projectId, c.label), auto: !l.into })
       if (older) change(l.id, { older })
-      // Dropped on a project whose files carry another code: worth the one question.
-      if (l.into && !older && !(p.kind === 'new' && p.foreign)) return Promise.resolve({ to: { projectId: l.into, stream: '', discipline: p.discipline }, where: e.place(l.into, '') })
+      // Dropped on a project whose files carry another code, or saying it is another option: worth the one question.
+      if (l.into && !older && !doubt && !(p.kind === 'new' && p.foreign)) return Promise.resolve({ to: { projectId: l.into, stream: '', discipline: p.discipline }, where: e.place(l.into, '') })
     }
     return new Promise((res) => { answers.set(l.id, res); change(l.id, { state: 'asking', opened: { ...opened, proposal: p } }) })
   }
