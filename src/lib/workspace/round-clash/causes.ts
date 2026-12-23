@@ -115,11 +115,16 @@ export function causesOf(clashes: readonly RoundClash[], sides: readonly ClashSi
   // 4. The same two types, storey after storey. Only with types: "a pipe and a beam" is not a detail that repeats.
   for (const [, items] of by(left('hard'), (x) => (x.c.a.t && x.c.b.t ? `${x.sides}|${x.c.a.c}|${x.c.a.t}|${x.c.b.c}|${x.c.b.t}` : null))) {
     const types = { typeA: items[0].c.a.t!, typeB: items[0].c.b.t! }, levels = (l: readonly Item[]): number => new Set(l.map((x) => x.level)).size
-    const height = (x: Item): number => (x.c.mid ?? x.c.at[2]) - (x.c.a.z ?? x.c.b.z)!
-    const high = items.filter((x) => (x.c.a.z ?? x.c.b.z) !== undefined)
-    for (const l of bands(high, height, SAME_HEIGHT)) if (l.length >= REPEAT_LEAST && levels(l) >= REPEAT_STOREYS) {
-      add('repeated', l, { ...types, where: 'height', height: Math.round((height(l[0]) + height(l[l.length - 1])) * 50) / 100, storeys: levels(l) })
+    // The height over the storey of one or of the other: a frame that meets the slab at its foot
+    // and at its head is at one height for the slabs and at two for the frames. The one that says it in fewer.
+    const over = (own: (x: Item) => number | undefined): { l: Item[]; height: number }[] => {
+      const height = (x: Item): number => (x.c.mid ?? x.c.at[2]) - own(x)!
+      return bands(items.filter((x) => own(x) !== undefined), height, SAME_HEIGHT).filter((l) => l.length >= REPEAT_LEAST && levels(l) >= REPEAT_STOREYS)
+        .map((l) => ({ l, height: Math.round((height(l[0]) + height(l[l.length - 1])) * 50) / 100 }))
     }
+    const ways = [over((x) => x.c.a.z), over((x) => x.c.b.z)], covered = (w: typeof ways[number]): number => w.reduce((n, g) => n + g.l.length, 0)
+    const way = covered(ways[1]) > covered(ways[0]) || (covered(ways[1]) === covered(ways[0]) && ways[1].length < ways[0].length) ? ways[1] : ways[0]
+    for (const { l, height } of way) add('repeated', l, { ...types, where: 'height', height, storeys: levels(l) })
     for (const col of bands(items.filter((x) => !done.has(x.i)), (x) => x.c.at[0], SAME_PLACE)) for (const l of bands(col, (x) => x.c.at[1], SAME_PLACE)) {
       if (l.length >= REPEAT_LEAST && levels(l) >= RISER_STOREYS) add('repeated', l, { ...types, where: 'plan', storeys: levels(l) })
     }

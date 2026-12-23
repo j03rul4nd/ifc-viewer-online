@@ -54,6 +54,11 @@ describe('causes of the clashes', () => {
     expect(rest).toEqual([])
     expect(c).toMatchObject({ kind: 'repeated', storeys: ['P1', 'P2', 'P3'], params: { n: 3, storeys: 3, where: 'height', height: 2.5, typeA: 'HEB', typeB: 'D200' } })
   })
+  it('at the foot and at the head of each frame: one height for the slabs, one decision', () => {
+    const slab = (n: number): ClashElement => el(2, `s${n}`, 'IFCSLAB', { s: `L${n}`, z: n * 3.2, t: 'SLB' }), frame = (n: number): ClashElement => beam(`f${n}`, { s: `P${n}`, z: n * 3.2 })
+    const l = [1, 2, 3, 4].flatMap((n) => [n, n + 1].map((k) => hit(frame(n), slab(k), { at: [n * 20, 0, k * 3.2 - 0.1] }))), causes = causesOf(l, SIDES)
+    expect(causes).toHaveLength(1); expect(causes[0]).toMatchObject({ kind: 'repeated', params: { n: 8, height: -0.1 } }); whole(l, causes)
+  })
   it('at the same place in plan when the height changes: a riser', () => {
     const [c] = causesOf([1, 2, 3].map((s) => column(s, { at: [10 + s * 0.1, 5, s * 3 + s * 0.6] })), SIDES)
     expect(c).toMatchObject({ kind: 'repeated', params: { where: 'plan', storeys: 3 } })
