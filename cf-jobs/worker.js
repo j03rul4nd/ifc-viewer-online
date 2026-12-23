@@ -189,7 +189,8 @@ async function mailReady(env, job, base) {
   const u = await unsubUrl(env, base, job.email)
   if (!u) return false // never send without an unsubscribe link
   if (await isUnsubscribed(env, job.email)) return false
-  const m = readyEmail({ lang: job.locale, shareUrl: `${base}/s/${job.share_id}`, expiresAt: job.expires_at, summary: parseSummary(job.summary), unsubUrl: u })
+  const m = readyEmail({ lang: job.locale, shareUrl: `${base}/s/${job.share_id}`, expiresAt: job.expires_at, summary: parseSummary(job.summary), unsubUrl: u,
+    modelName: job.kind === 'large_frag' ? parseFiles(job)[0]?.name : null })
   const ok = await deps.sendMail(env, job.email, m.subject, m.text, { html: m.html, unsubUrl: u })
   if (ok) await env.DB.prepare('UPDATE jobs SET email_sent_at=? WHERE id=?').bind(deps.now(), job.id).run()
   return ok

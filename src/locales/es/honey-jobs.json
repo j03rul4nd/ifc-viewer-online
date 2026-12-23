@@ -2,6 +2,7 @@
   "sendReport": "Enviar informe a mi equipo",
   "sendFix": "Enviar IFC corregido a mi equipo",
   "sending": "Enviando…",
+  "uploadNote": "Al enviar, estos archivos se suben a nuestro servidor. Quien tenga el enlace puede descargarlos hasta que caduque.",
   "result": {
     "sent": "Enviado. Tu equipo recibe un enlace por correo.",
     "signIn": "Inicia sesión para enviarlo a tu equipo.",
@@ -58,6 +59,7 @@
     "offer": "«{{name}}» ({{size}} MB) puede ser demasiado grande para este dispositivo. Inicia sesión y lo convertimos en nuestro servidor (archivos de hasta 150 MB). Te avisamos por correo cuando esté listo.",
     "offerSignedIn": "«{{name}}» ({{size}} MB) puede ser demasiado grande para este dispositivo. Podemos convertirlo en nuestro servidor (archivos de hasta 150 MB). Te avisamos por correo cuando esté listo.",
     "convert": "Convertirlo por mí",
+    "uploadNote": "Esto sube el archivo a nuestro servidor. Borramos tu IFC después de convertirlo, y la copia convertida cuando caduca su enlace. Quien tenga el enlace puede abrirla.",
     "uploading": "Subiendo…",
     "queued": "En cola.",
     "running": "Convirtiendo…",
