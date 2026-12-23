@@ -116,7 +116,7 @@ const T: GisSearchText = {
       'Usa un fondo liso cuando el mensaje son los datos. Las zonas de color compiten con una foto llena de detalle.',
     ],
     shot: {
-      alt: 'El panel de mapa abierto en la pestaña Mapa base, con botones de mapas oficiales como NRW Luftbild, PDOK e IGN',
+      alt: 'El panel de mapa abierto en la pestaña Mapa base, con botones de mapas oficiales como ICGC, PNOA e IGN',
       caption: 'El panel Mapa en modo avanzado. Primero salen los mapas oficiales cercanos al modelo; Todos los países abre el resto.',
     },
     ownH: 'Añade tu propio mapa',
@@ -138,7 +138,7 @@ const T: GisSearchText = {
     seoTitle: 'Pídele las cosas a tu visor BIM con tus palabras',
     seoDescription: 'Pulsa Ctrl+K y escribe lo que quieres: oculta las puertas de la planta 2, sol a las 18:00, nombres duplicados. Un buscador para tu modelo IFC.',
     excerpt: 'Un visor BIM tiene decenas de herramientas y tú necesitas una. Pulsa Ctrl+K, escribe con tus palabras qué quieres hacer y el visor encuentra la herramienta, el elemento o el arreglo. Funciona en diez idiomas y nada de lo que escribes sale de tu ordenador.',
-    heroAlt: 'El buscador del visor con el texto «oculta las ventanas» y el resultado «Ocultar: Ventanas», 501 elementos',
+    heroAlt: 'El buscador del visor con el texto «oculta las ventanas» y el resultado «Ocultar: Ventanas», 36 elementos',
     keywords: ['buscar elementos IFC', 'buscador en visor BIM', 'encontrar herramienta visor IFC', 'BIM en lenguaje natural', 'ocultar elementos IFC por planta', 'arreglar errores IFC online', 'Claude MCP IFC', 'search IFC elements', 'BIM viewer command palette'],
     faqs: [
       { q: '¿Es un chat con IA?', a: 'No. Es un buscador con reglas que entiende palabras corrientes, faltas de ortografía y frases sencillas. Responde al momento y no envía nada.' },
@@ -170,8 +170,8 @@ const T: GisSearchText = {
       caption: 'Las mismas frases funcionan en los diez idiomas del visor.',
     },
     shot: {
-      alt: 'El buscador con el texto «oculta las ventanas». El primer resultado dice «Ocultar: Ventanas», 501 elementos',
-      caption: 'El resultado dice a cuántos elementos va a afectar antes de que pulses Intro. Captura en inglés.',
+      alt: 'El buscador con el texto «oculta las ventanas». El primer resultado dice «Ocultar: Ventanas», 36 elementos',
+      caption: 'El resultado dice a cuántos elementos va a afectar antes de que pulses Intro. Modelo: edificio de viviendas de la TU Wien, CC BY 4.0.',
     },
     clip: {
       title: 'Oculta las ventanas de un modelo IFC con solo pedirlo',

@@ -221,21 +221,26 @@ async function federated(page, x, y) {
   await page.mouse.click(x, y); await sleep(page, 2500); await page.mouse.move(700, 3)
 }
 
-const AACHEN = `/?lang=en&validate=0&scene=${encodeURIComponent('/scenes/aachen-campus.scene.json')}`
+// Models we may show: the TU Wien apartment building (CC BY 4.0, public/models/tuwien-vienna) and our Hotel Vela.
+const VIENNA = '/?lang=en&validate=0&model=/models/tuwien-vienna/vienna-apartment-building.ifc'
+const VELA_MAP = `/?lang=en&validate=0&model=${VELA}-A-0002.ifc,${VELA}-S-0002.ifc`
 // As the alt text of each version of the article quotes it.
 const HIDE_WINDOWS = { en: 'hide the windows', es: 'oculta las ventanas', de: 'Fenster ausblenden', fr: 'masquer les fenêtres', pt: 'ocultar as janelas', it: 'nascondi le finestre', ca: 'amaga les finestres', zh: '隐藏窗户', ja: '窓を非表示', th: 'ซ่อนหน้าต่าง' }
-async function aachenReady(page) {
-  await page.waitForFunction(() => document.querySelectorAll('[data-testid="model-thumb"]').length >= 3, null, { timeout: 240000 }); await sleep(page, 25000)
+const modelsReady = (n) => async (page) => {
+  await page.waitForFunction((k) => document.querySelectorAll('[data-testid="model-thumb"]').length >= k, n, { timeout: 240000 }); await sleep(page, 15000)
 }
-/** The Map panel in advanced mode with the official aerial photo, and only the buildings and trees of the data on it. */
+/** The Map panel in advanced mode, on the official Catalan aerial photo under the Barcelona hotel. */
 async function mapPanel(page) {
-  await page.getByRole('button', { name: 'Data layers', exact: true }).first().click(); await sleep(page, 1500)
-  for (const name of ['City districts', 'Land use']) {
-    await page.getByText(name, { exact: true }).last().locator('xpath=ancestor::*[count(.//button)>=3][1]').locator('button').filter({ hasText: '◉' }).first().click(); await sleep(page, 700)
-  }
   await page.getByTestId('toolbar-map').click(); await sleep(page, 1500)
   await page.getByText('Advanced', { exact: true }).first().click(); await sleep(page, 1200)
-  await page.getByRole('button', { name: /Luftbild/ }).first().click(); await sleep(page, 15000)
+  await page.getByRole('button', { name: 'Show on map', exact: true }).first().click(); await sleep(page, 12000)
+  // The offer of the official LiDAR tile, closed: the picture is about the basemaps.
+  await page.evaluate(() => {
+    let el = [...document.querySelectorAll('*')].find((e) => e.childElementCount === 0 && e.textContent.trim() === 'Official LiDAR of this area')
+    for (let i = 0; el && i < 6; i++, el = el.parentElement) { const x = [...el.querySelectorAll('button')].find((b) => b.textContent.trim() === '×'); if (x) { x.click(); break } }
+  }); await sleep(page, 800)
+  await foldDrawer(page); await sleep(page, 1500)
+  await page.getByRole('button', { name: /ICGC · ortofoto/ }).first().click(); await sleep(page, 15000)
   await page.mouse.move(700, 3)
 }
 
@@ -447,7 +452,8 @@ const JOBS = {
   'ifc-model-checker-open-ifc-file-health-score': { ...CHECKER, run: checked },
   'ifc-model-checker-health-score-issue-in-3d': { ...CHECKER, run: (page) => showIssue(page, 0, 3) },
   'ifc-model-checker-spaces-missing-floor-area': { ...CHECKER, run: (page) => showIssue(page, 0, 2) },
-  'ifc-model-checker-missing-material-selected': { ...CHECKER, run: (page) => showIssue(page, 2, 2) },
+  // Hotel Vela has no element without a material: the TU Wien apartment building (CC BY 4.0) has, ranked second.
+  'ifc-model-checker-missing-material-selected': { ...CHECKER, url: '/?lang=en&view=iso&model=/models/tuwien-vienna/vienna-apartment-building.ifc', run: (page) => showIssue(page, 1, 2) },
   // Figures of the MCP article: what the links of the server open.
   'ifc-mcp-server-3d-viewer-health-score': { ...CHECKER, run: checked },
   'ifc-mcp-server-drawings-floor-plan': { ...CHECKER, url: `${CHECKER.url}&drawings=plan`, run: async (page) => {
@@ -456,10 +462,11 @@ const JOBS = {
   // The drawings articles: each language opens the scene afresh, because sheets keep the name they were made with.
   'drawings-plan-beside-ifc-model': drawingsJob(DRAWINGS_DEMO, async (page, w) => { await w.tab('create') }),
   'ifc-point-cloud-plan-one-scene': drawingsJob(DRAWINGS_DEMO, async () => {} /* opens on the Scene tab */),
-  'scan-slice-against-ifc-plan': drawingsJob('validate=0&model=/models/cras/model.ifc&scan=/models/cras/pointcloud-web.ply&drawings=plan', async (page, w) => {
+  // Our Poblenou site scan, whose frame points are sampled on the structural model it is checked against.
+  'scan-slice-against-ifc-plan': drawingsJob('validate=0&model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&scan=/models/poblenou/poblenou-site-scan.las&drawings=plan', async (page, w) => {
     await w.tab('create')
     await page.getByText(w.t.create.scan.title, { exact: true }).first().click(); await sleep(page, 800)
-    for (const [label, v] of [[w.t.generate.height, '2.4'], [w.t.create.scan.thickness, '0.3'], [w.t.create.scan.cell, '0.05'], [w.t.create.scan.tolerance, '0.03']]) {
+    for (const [label, v] of [[w.t.generate.height, '1.2'], [w.t.create.scan.thickness, '0.3'], [w.t.create.scan.cell, '0.05'], [w.t.create.scan.tolerance, '0.03']]) {
       const f = w.dock.getByRole('spinbutton', { name: label, exact: true }).or(w.dock.getByRole('textbox', { name: label, exact: true })).first()
       await f.fill(v); await f.press('Enter'); await sleep(page, 300)
     }
@@ -467,14 +474,14 @@ const JOBS = {
     await page.waitForFunction((x) => document.body.innerText.includes(x), w.t.create.scanName.split('{{')[0].trim(), { timeout: 240000 }); await sleep(page, 6000)
     await w.dock.getByRole('button', { name: w.t.fit, exact: true }).first().click(); await sleep(page, 2500)
   }),
-  // The search box over the Aachen scene (501 windows in three IFC offices), asked in the reader's language.
-  'ifc-viewer-smart-search-hide-windows': { ...CHECKER, width: 1600, height: 900, mapConsent: true, url: AACHEN, run: aachenReady, each: async (page, { lang }) => {
+  // The search box over the TU Wien apartment building (its windows), asked in the reader's language.
+  'ifc-viewer-smart-search-hide-windows': { ...CHECKER, width: 1600, height: 900, url: VIENNA, run: modelsReady(1), each: async (page, { lang }) => {
     await page.keyboard.press('Escape'); await sleep(page, 500)
     await page.keyboard.press('Control+k'); await sleep(page, 900)
     await page.keyboard.type(HIDE_WINDOWS[lang], { delay: 25 }); await sleep(page, 1800)
     return page
   } },
-  'ifc-viewer-official-map-providers': { ...CHECKER, width: 1600, height: 900, mapConsent: true, url: AACHEN, run: async (page) => { await aachenReady(page); await mapPanel(page) } },
+  'ifc-viewer-official-map-providers': { ...CHECKER, width: 1600, height: 900, mapConsent: true, url: VELA_MAP, run: async (page) => { await modelsReady(2)(page); await mapPanel(page) } },
   'ifc-validation-errors-by-rule': { ...CHECKER, out: 'public/images/fix', run: (page) => issueList(page) },
   'ifc-validation-errors-how-to-fix-per-tool': { ...CHECKER, run: (page) => issueList(page, 'MISSING TYPE') },
   'ifc-validation-errors-list-fix-guide': { ...CHECKER, run: (page) => issueList(page, 'SPACE MISSING FLOOR AREA') },

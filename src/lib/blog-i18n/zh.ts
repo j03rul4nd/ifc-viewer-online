@@ -5151,7 +5151,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
         alt: "IFC 平面图上的点云切片,以及厚度、网格单元和容差面板",
-        caption: "开放数据集 CRAS Labs(Abreu 等,CC BY 4.0):真实的竣工模型和激光扫描,未经手动对齐直接加载。绿色和黄色沿着墙体;红色是模型中没有或偏离的部分。",
+        caption: "我们的 Poblenou 演示：现场扫描中的混凝土框架取样自这个结构模型，因此无需手动对齐即可就位。柱子在平面上显示为绿色；模型中没有的相邻建筑立面显示为红色。",
       },
       { type: "h2", text: "如何进行核对" },
       {
