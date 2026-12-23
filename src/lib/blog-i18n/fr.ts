@@ -151,6 +151,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           " ouvre un hangar métallique généré, avec le panneau déjà calculé et une courte visite guidée.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
+        alt: "Tableau de métré acier d'une halle IFC : nombre, longueur et poids par profilé, des poutres IPE400 aux boulons M20, soit 239 pièces, 864,56 m et 32 763,8 kg",
+        caption: "Le métré acier gratuit sur la halle de démonstration : une ligne par profilé avec nombre, longueur et poids. L'avertissement signale que 81 pièces, les boulons et les assemblages, n'ont pas de poids dans le fichier.",
+        width: 1122, height: 516,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Vérifier les chiffres avant de chiffrer" },
       {
         type: "p",
@@ -171,6 +179,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { text: "métré à partir d'un IFC en ligne", to: "ifc-quantity-takeoff-online" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
+        alt: "Les 18 poteaux HEA300 de la halle isolés en 3D après un clic sur leur ligne du tableau de métré",
+        caption: "Cliquez sur une ligne et seules ces pièces restent en 3D : ici les 18 poteaux HEA300. Le moyen le plus rapide de vérifier qu'un profilé est bien ce que dit son nom.",
+        width: 1122, height: 656,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Où une offre payante interviendrait" },
       {
@@ -3777,6 +3793,22 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-1.jpg',
+        alt: "Liste de sujets BCF dans la visionneuse gratuite avec deux anomalies ouvertes sur la maquette Hotel Vela, chacune avec son responsable et une vignette du point de vue enregistré",
+        caption: "Deux sujets d'exemple créés sur l'hôtel d'exemple dans le panneau BCF gratuit : statut, responsable et la vue enregistrée de chacun.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-2.jpg',
+        alt: "Un sujet BCF ouvert dans le navigateur : titre, statut, type, priorité, responsable, description et son point de vue enregistré",
+        caption: "Un sujet ouvert : statut, type, priorité, responsable, description, le point de vue qui ramène la caméra et les commentaires. Export en .bcfzip, en BCF 2.1 ou 3.0.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Votre équipe partage-t-elle ses problèmes par e-mail aujourd'hui ?" },
       {
         type: "p",
@@ -4633,6 +4665,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
+        alt: "Un clash sélectionné entre une barre inclinée du cadre de façade et la dalle du niveau 05 : pénétration de 340 mm, estimation de reprise et les deux éléments avec classe IFC, GlobalId et fichier source",
+        caption: "Un clash ouvert : les deux éléments avec classe, GlobalId et fichier, la profondeur de pénétration et un coût de reprise estimé, prêt à transmettre au responsable.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Un rapport que vous pouvez montrer" },
       {
         type: "p",
@@ -4787,6 +4827,15 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { text: "alternative à Solibri", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           ".",
         ],
+      },
+      { type: 'p', text: "Vous pouvez déjà lancer les tests de clash sur vos propres fichiers. Tous les comptages sont complets — clashs, groupes, éléments et reprise estimée — et les 20 premiers groupes d'anomalies sont listés avec leurs éléments. La liste complète, le suivi des statuts et les exports BCF, CSV et rapport sont ce qu'ajoute Pro." },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
+        alt: "Détection de clashs sur trois maquettes IFC fédérées de l'Hotel Vela dans le navigateur : 109 clashs en 93 groupes sur 1 987 éléments, l'aperçu gratuit liste les 20 premiers groupes",
+        caption: "L'aperçu gratuit sur l'hôtel d'exemple (architecture, structure, CVC) : tous les comptages sont complets et les 20 premiers des 93 groupes sont listés. La liste complète et les exports sont Pro.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Envie de l'essayer à son ouverture ?" },
       {
@@ -7953,6 +8002,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Aucune quantité : réexportez avec les quantités de base activées, ou mesurez ces éléments à la main avec les outils de surface et de distance.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
+        alt: "Métré de 821 éléments de structure sélectionnés dans un IFC, groupés par classe : poteaux, murs et dalles avec longueur et surface, et une note indiquant que 19 éléments n'ont pas de quantités",
+        caption: "Métré de toute la maquette structure de l'hôtel d'exemple. La note sous le tableau, c'est la couverture : 19 éléments sur 821 n'ont pas de quantités IFC et ne sont pas dans les sommes.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Regroupement : classe, type ou niveau" },
       {
         type: "p",
@@ -7965,6 +8022,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { text: "les erreurs courantes des maquettes IFC", to: "common-ifc-model-errors" },
           " expliquent pourquoi cela arrive et comment le corriger à l'export.",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
+        alt: "Le même métré groupé par niveau, du sous-sol B02 au niveau 06, avec nombre, longueur et surface par niveau et un astérisque là où tous les éléments n'ont pas la quantité",
+        caption: "La même sélection par niveau. Un astérisque signale un total où tous les éléments n'ont pas cette quantité.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Du tableau à l'estimation" },
       {
@@ -8171,6 +8236,24 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "En bas du panneau, un compteur : « Exigences respectées 7 / 9 ».",
           "Si une exigence ne s'applique pas à la mesure (une pente sur un angle), il le dit au lieu de passer en silence.",
         ],
+      },
+      { type: 'h2', text: "Dégagements sur toute la maquette (aperçu Pro)" },
+      { type: 'p', text: "Mesurer un couloir à la fois répond à une question. Quand la question est « où une gaine passe-t-elle à moins de 100 mm de la structure », l'outil de clash vérifie toutes les paires d'un coup. Un test de dégagement prend deux ensembles — par exemple les tronçons de gaine de la maquette CVC, et les poutres, poteaux et dalles de la maquette structure — et une distance en millimètres. Chaque paire plus proche est listée avec l'écart réel, son niveau et les deux éléments. Le modèle Hôpital démarre avec deux tests de ce type : gaines-structure à 100 mm et chemins de câbles-tuyauteries à 150 mm. La détection de clashs fait partie de Pro ; dans l'aperçu gratuit, tous les comptages sont complets et les 20 premiers groupes sont listés." },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-1.jpg',
+        alt: "Matrice de tests avec des tests de dégagement du modèle Hôpital : gaines-structure à 100 mm et chemins de câbles-tuyauteries à 150 mm, chacun avec ses ensembles de maquettes et de classes IFC",
+        caption: "Un test de dégagement, ce sont deux ensembles et une distance. Ici : les gaines de la maquette CVC contre les poutres, poteaux et dalles de la structure, à 100 mm.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-2.jpg',
+        alt: "Résultats de dégagement sur l'exemple Hotel Vela : huit colonnes de soufflage à moins de 100 mm des dalles qu'elles traversent, l'une ouverte avec le nom du test, un écart de 1 mm et son niveau",
+        caption: "Lancé sur l'hôtel d'exemple : huit colonnes sont à moins de 100 mm de la dalle qu'elles traversent, chacune avec son écart réel.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Transmettre le résultat" },
       {
@@ -12951,6 +13034,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
+        alt: "L'exemple IFC 4.3 Infra-Bridge de buildingSMART dans le navigateur, avec sites, ponts (IfcBridge) et parties de pont (IfcBridgePart) dans l'arborescence spatiale au lieu de bâtiments et de niveaux",
+        caption: "Un fichier IFC 4.3 dans la visionneuse gratuite : l'arborescence va site → pont → partie de pont, pas bâtiment → niveau. Exemple : Infra-Bridge de buildingSMART.",
+        width: 1200, height: 683,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Alignements et positionnement linéaire" },
       {
         type: "p",
@@ -12972,6 +13063,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { text: "ce que contient un fichier IFC", to: "ifc-file-format-explained" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
+        alt: "Validation de l'exemple de pont IFC4X3 dans le navigateur : score 96, aucune erreur, 17 avertissements pour noms en double, contexte détecté Pont et schéma IFC4X3",
+        caption: "Le même fichier validé : schéma lu comme IFC4X3, contexte détecté comme pont, score 96. Il reste des noms d'éléments en double, pas des niveaux manquants.",
+        width: 1200, height: 713,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Contrôler le premier fichier IFC4X3 que vous recevez" },
       {
@@ -14973,6 +15072,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
+        alt: "Un sujet BCF ouvert dans le navigateur : titre, statut, type, priorité, responsable, description et son point de vue enregistré",
+        caption: "Ce que transporte un sujet BCF : le markup (titre, statut, type, priorité, responsable, description, commentaires) et un point de vue avec la caméra et une capture.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "2.1 contre 3.0 : les différences qui cassent les imports" },
       {
         type: "image",
@@ -15084,6 +15191,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: "Notre propre exportateur BCF a été réécrit après exactement ce test : les points de vue sont désormais écrits dans les axes monde de l'IFC, sans le décalage d'affichage, les plans de coupe voyagent avec le point de vue, les étiquettes 2.1 sont écrites comme éléments répétés et les commentaires importés sont lus en entier, entités XML décodées. Il écrit en 2.1 comme en 3.0, pour s'adapter au destinataire.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
+        alt: "Liste de sujets BCF dans la visionneuse gratuite avec deux anomalies ouvertes sur la maquette Hotel Vela, chacune avec son responsable et une vignette du point de vue enregistré",
+        caption: "Chaque sujet garde sa capture et sa caméra. Exportez la liste en BCF 2.1 ou 3.0 selon l'outil qui la reçoit.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Les conventions qui font traiter les BCF" },
       {

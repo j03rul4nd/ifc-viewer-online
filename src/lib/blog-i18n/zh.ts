@@ -127,6 +127,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "会打开一个自动生成的钢结构厂房，面板已经算好，并附有简短的引导教程。",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
+        alt: "钢结构厂房 IFC 的钢材算量表：按型材统计数量、长度和重量，从 IPE400 梁到 M20 螺栓，合计 239 件、864.56 m、32,763.8 kg",
+        caption: "演示厂房上的免费钢材算量：每种型材一行，含数量、长度和重量。提示说明有 81 件（螺栓和组件）在文件中没有重量。",
+        width: 1122, height: 516,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "报价前先核对数字" },
       { type: "p", text: "吨位的可靠程度取决于最弱的那一行。三项检查能发现大部分问题：" },
       {
@@ -140,6 +148,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: ["混凝土、墙和楼板的工程量，请参阅通用指南", { text: "在线从 IFC 统计工程量", to: "ifc-quantity-takeoff-online" }, "。"],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
+        alt: "点击钢材算量表中对应行后，厂房的 18 根 HEA300 柱在 3D 中被单独显示",
+        caption: "点击一行，3D 中只保留这些构件：这里是 18 根 HEA300 柱。这是核对型材是否名副其实的最快方法。",
+        width: 1122, height: 656,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "付费套餐可能的用武之地" },
       {
@@ -3149,6 +3165,22 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "。",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-1.jpg',
+        alt: "免费查看器中的 BCF 主题列表：Hotel Vela 模型上两个未关闭问题，各带负责人和已保存视点的缩略图",
+        caption: "在免费 BCF 面板中为示例酒店创建的两个示例主题：状态、负责人和各自保存的视图。",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-2.jpg',
+        alt: "在浏览器中打开的 BCF 主题：标题、状态、类型、优先级、负责人、说明及已保存视点",
+        caption: "打开的主题：状态、类型、优先级、负责人、说明、可还原相机的视点以及评论。可导出为 BCF 2.1 或 3.0 的 .bcfzip。",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "你的团队现在还是用电子邮件共享问题吗？" },
       {
         type: "p",
@@ -3919,6 +3951,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: ["不确定该用 BCF 2.1 还是 3.0？我们写过一篇", { text: "两者如何存储相机视点的对比", to: "bcf-2-1-vs-3-0-viewpoints" }, "。"],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
+        alt: "选中的一处碰撞：倾斜立面框架构件与 Level 05 楼板，穿透 340 mm，附返工估算，以及两个构件的 IFC 类、GlobalId 和来源文件",
+        caption: "打开一处碰撞：两个构件的类、GlobalId 和文件，穿透深度和估算返工成本，可直接交给负责人。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "一份拿得出手的报告" },
       { type: "p", text: "协调报告包含成本最高的 10 个碰撞及其截图、趋势、估算总额，以及按检测项、楼层和责任人的分类统计。它是可打印的 HTML：另存为 PDF，附在会议纪要后即可。" },
       {
@@ -4033,6 +4073,15 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { text: "Solibri 替代方案", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           "页面。",
         ],
+      },
+      { type: 'p', text: "现在就可以用你自己的文件运行碰撞测试。所有计数都是完整的——碰撞、分组、构件和估算返工——并列出前 20 个问题分组及其构件。完整列表、状态流程以及 BCF、CSV 和报告导出属于 Pro 功能。" },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
+        alt: "在浏览器中对 Hotel Vela 的三个联合 IFC 模型做碰撞检测：1,987 个构件中 93 组共 109 处碰撞，免费预览列出前 20 组",
+        caption: "示例酒店（建筑、结构、机电）上的免费预览：所有计数完整，列出 93 组中的前 20 组。完整列表和导出属于 Pro。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "想在开放时试用吗？" },
       {
@@ -6721,6 +6770,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "完全没有工程量：开启基本工程量重新导出，或用面积和距离工具手动测量这些构件。",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
+        alt: "对 IFC 中选中的 821 个结构构件按类做工程量统计：柱、墙和楼板的长度与面积，并注明 19 个构件没有工程量",
+        caption: "示例酒店整个结构模型的算量。表格下方的说明就是覆盖率：821 个构件中有 19 个没有 IFC 工程量，未计入合计。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "分组：按 IFC 类、类型或楼层" },
       {
         type: "p",
@@ -6733,6 +6790,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { text: "常见的 IFC 模型错误", to: "common-ifc-model-errors" },
           "一文解释了原因，以及如何在导出时修正。",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
+        alt: "同一算量按楼层分组，从地下 B02 到 Level 06，列出各层数量、长度和面积，并在并非所有构件都有该工程量处加星号",
+        caption: "同一选择按楼层显示。星号表示该合计中并非每个构件都带有此工程量。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "从表格到造价" },
       {
@@ -6936,6 +7001,24 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "面板底部有统计：“满足要求 7 / 9”。",
           "如果要求不适用于该测量（例如对角度检查坡度），会明确说明，而不是默默判定合格。",
         ],
+      },
+      { type: 'h2', text: "全模型净距检查（Pro 预览）" },
+      { type: 'p', text: "一次量一条走廊，只能回答一个问题。当问题是“哪里有风管离结构不到 100 mm”时，碰撞工具会一次检查所有构件对。净距测试由两个集合（例如机电模型中的风管段，与结构模型中的梁、柱和楼板）和一个毫米距离组成。所有比该距离更近的构件对都会列出实际间隙、楼层和两个构件。医院模板自带两项此类测试：风管与结构 100 mm、电缆桥架与管道 150 mm。碰撞检测属于 Pro；在免费预览中，所有计数完整，并列出前 20 组。" },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-1.jpg',
+        alt: "含医院模板净距测试的测试矩阵：风管与结构 100 mm、电缆桥架与管道 150 mm，各自带有模型和 IFC 类集合",
+        caption: "净距测试就是两个集合加一个距离。此处：机电模型的风管段对结构模型的梁、柱和楼板，100 mm。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-2.jpg',
+        alt: "Hotel Vela 示例的净距结果：八根送风立管距其穿过的楼板不到 100 mm，展开其中一条显示测试名称、1 mm 间隙及楼层",
+        caption: "在示例酒店上运行：八根立管距其穿过的楼板在 100 mm 以内，每条都列出实际间隙。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "发送结果" },
       {
@@ -11023,6 +11106,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "。",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
+        alt: "在浏览器中打开 buildingSMART 的 IFC 4.3 示例 Infra-Bridge：空间树中是场地、桥梁（IfcBridge）和桥梁部件（IfcBridgePart），而不是建筑和楼层",
+        caption: "免费查看器中的 IFC 4.3 文件：树结构是场地 → 桥梁 → 桥梁部件，而不是建筑 → 楼层。示例：buildingSMART Infra-Bridge。",
+        width: 1200, height: 683,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "线形与线性定位" },
       {
         type: "p",
@@ -11040,6 +11131,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: ["文件头、模式和实体名称在文件中如何组合，见", { text: "IFC 文件里有什么", to: "ifc-file-format-explained" }, "。"],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
+        alt: "在浏览器中验证 IFC4X3 桥梁示例：得分 96，无错误，17 条重名警告，检测到的场景为桥梁，模式为 IFC4X3",
+        caption: "同一文件的验证结果：模式识别为 IFC4X3，场景识别为桥梁，得分 96。剩下的是构件重名，而不是缺少楼层。",
+        width: 1200, height: 713,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "检查你收到的第一个 IFC4X3 文件" },
       {
@@ -12716,6 +12815,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
+        alt: "在浏览器中打开的 BCF 主题：标题、状态、类型、优先级、负责人、说明及已保存视点",
+        caption: "BCF 主题中携带的内容：标记信息（标题、状态、类型、优先级、负责人、说明、评论）以及带相机和快照的视点。",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "2.1 与 3.0：导致导入失败的区别" },
       {
         type: "image",
@@ -12803,6 +12910,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: "我们自己的 BCF 导出器正是在这个测试之后重写的：视点现在以 IFC 世界坐标轴写出，并去掉了显示偏移；剖切面随视点一起传递；2.1 标签写成重复元素；导入的评论会完整读取，并解码 XML 实体。它同时支持写出 2.1 和 3.0，方便你匹配接收方。",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
+        alt: "免费查看器中的 BCF 主题列表：Hotel Vela 模型上两个未关闭问题，各带负责人和已保存视点的缩略图",
+        caption: "每个主题都保留快照和相机。按接收工具的需要，将列表导出为 BCF 2.1 或 3.0。",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "让 BCF 问题真正被处理的约定" },
       {

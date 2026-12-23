@@ -149,6 +149,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           " apre un capannone in acciaio generato, con il pannello già calcolato e un breve tour guidato.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
+        alt: "Tabella del computo acciaio di un capannone IFC: numero, lunghezza e peso per profilo, dalle travi IPE400 ai bulloni M20, per un totale di 239 pezzi, 864,56 m e 32.763,8 kg",
+        caption: "Il computo acciaio gratuito sul capannone dimostrativo: una riga per profilo con numero, lunghezza e peso. L'avviso dice che 81 pezzi, bulloni e assiemi, non hanno peso nel file.",
+        width: 1122, height: 516,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Controlla i numeri prima di preventivare" },
       {
         type: "p",
@@ -169,6 +177,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           { text: "computo delle quantità da un IFC online", to: "ifc-quantity-takeoff-online" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
+        alt: "I 18 pilastri HEA300 del capannone isolati in 3D dopo aver cliccato la loro riga nella tabella del computo",
+        caption: "Clicca una riga e in 3D restano solo quei pezzi: qui i 18 pilastri HEA300. Il modo più rapido per verificare che un profilo sia ciò che dice il nome.",
+        width: 1122, height: 656,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Dove entrerebbe un piano a pagamento" },
       {
@@ -3741,6 +3757,22 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-1.jpg',
+        alt: "Elenco di topic BCF nel visualizzatore gratuito con due problemi aperti sul modello Hotel Vela, ognuno con l'assegnatario e una miniatura del punto di vista salvato",
+        caption: "Due topic di esempio creati sull'hotel di esempio nel pannello BCF gratuito: stato, assegnatario e la vista salvata di ciascuno.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-2.jpg',
+        alt: "Un topic BCF aperto nel browser: titolo, stato, tipo, priorità, assegnatario, descrizione e il punto di vista salvato",
+        caption: "Un topic aperto: stato, tipo, priorità, assegnatario, descrizione, il punto di vista che riporta la camera e i commenti. Si esporta come .bcfzip in BCF 2.1 o 3.0.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Il tuo team oggi si scambia le segnalazioni per email?" },
       {
         type: "p",
@@ -4588,6 +4620,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
+        alt: "Un'interferenza selezionata tra un elemento inclinato del telaio di facciata e il solaio del livello 05: compenetrazione di 340 mm, una stima di rilavorazione ed entrambi gli elementi con classe IFC, GlobalId e file di origine",
+        caption: "Un'interferenza aperta: entrambi gli elementi con classe, GlobalId e file, la profondità di compenetrazione e un costo di rilavorazione stimato, pronta per chi deve risolverla.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Un report da mostrare" },
       {
         type: "p",
@@ -4742,6 +4782,15 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           { text: "alternativa a Solibri", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           ".",
         ],
+      },
+      { type: 'p', text: "Puoi già eseguire i test di interferenza sui tuoi file. Tutti i conteggi sono completi — interferenze, gruppi, elementi e rilavorazione stimata — e i primi 20 gruppi di problemi sono elencati con i loro elementi. L'elenco completo, il flusso degli stati e le esportazioni BCF, CSV e report sono ciò che aggiunge Pro." },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
+        alt: "Rilevamento interferenze su tre modelli IFC federati dell'Hotel Vela nel browser: 109 interferenze in 93 gruppi su 1.987 elementi, con l'anteprima gratuita che elenca i primi 20 gruppi",
+        caption: "L'anteprima gratuita sull'hotel di esempio (architettura, strutture, impianti): tutti i conteggi sono completi e sono elencati i primi 20 di 93 gruppi. Elenco completo ed esportazioni sono Pro.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Vuoi provarla quando aprirà?" },
       {
@@ -7876,6 +7925,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           "Nessuna quantità: riesporta con le quantità base attivate, oppure misura quegli elementi a mano con gli strumenti di area e distanza.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
+        alt: "Computo di 821 elementi strutturali selezionati di un IFC, raggruppati per classe: pilastri, muri e solai con lunghezza e area, e una nota che 19 elementi non hanno quantità",
+        caption: "Computo dell'intero modello strutturale dell'hotel di esempio. La nota sotto la tabella è la copertura: 19 elementi su 821 non hanno quantità IFC e non sono nelle somme.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Raggruppamento: classe, tipo o piano" },
       {
         type: "p",
@@ -7888,6 +7945,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           { text: "gli errori più comuni nei modelli IFC", to: "common-ifc-model-errors" },
           " spiega perché succede e come correggerlo in esportazione.",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
+        alt: "Lo stesso computo raggruppato per piano, dall'interrato B02 al livello 06, con numero, lunghezza e area per piano e un asterisco dove non tutti gli elementi hanno la quantità",
+        caption: "La stessa selezione per piano. Un asterisco segna un totale in cui non tutti gli elementi hanno quella quantità.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Dalla tabella alla stima" },
       {
@@ -8094,6 +8159,24 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           "In fondo al pannello, un conteggio: «Requisiti rispettati 7 / 9».",
           "Se un requisito non si applica alla misura (una pendenza su un angolo), lo dice invece di risultare conforme in silenzio.",
         ],
+      },
+      { type: 'h2', text: "Distanze libere in tutto il modello (anteprima Pro)" },
+      { type: 'p', text: "Misurare un corridoio alla volta risponde a una domanda. Quando la domanda è \"dove un canale passa a meno di 100 mm dalla struttura\", lo strumento interferenze controlla tutte le coppie in una volta. Un test di distanza prende due insiemi — per esempio i tratti di canale del modello impianti e travi, pilastri e solai di quello strutturale — e una distanza in millimetri. Ogni coppia più vicina viene elencata con la distanza reale, il piano ed entrambi gli elementi. Il modello Ospedale parte con due test di questo tipo: canali-struttura a 100 mm e passerelle portacavi-tubazioni a 150 mm. Il rilevamento interferenze fa parte di Pro; nell'anteprima gratuita tutti i conteggi sono completi e sono elencati i primi 20 gruppi." },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-1.jpg',
+        alt: "Matrice dei test con test di distanza del modello Ospedale: canali-struttura a 100 mm e passerelle portacavi-tubazioni a 150 mm, ognuno con i propri insiemi di modelli e classi IFC",
+        caption: "Un test di distanza è fatto di due insiemi e una distanza. Qui: tratti di canale del modello impianti contro travi, pilastri e solai di quello strutturale, a 100 mm.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-2.jpg',
+        alt: "Risultati di distanza sull'esempio Hotel Vela: otto montanti di mandata a meno di 100 mm dai solai che attraversano, uno aperto con il nome del test, una distanza di 1 mm e il piano",
+        caption: "Eseguito sull'hotel di esempio: otto montanti stanno entro 100 mm dal solaio che attraversano, ognuno con la distanza reale.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Inviare il risultato" },
       {
@@ -12869,6 +12952,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
+        alt: "L'esempio IFC 4.3 Infra-Bridge di buildingSMART nel browser, con siti, ponti (IfcBridge) e parti di ponte (IfcBridgePart) nell'albero spaziale al posto di edifici e piani",
+        caption: "Un file IFC 4.3 nel visualizzatore gratuito: l'albero va sito → ponte → parte di ponte, non edificio → piano. Esempio: Infra-Bridge di buildingSMART.",
+        width: 1200, height: 683,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Tracciati e posizionamento lineare" },
       {
         type: "p",
@@ -12890,6 +12981,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           { text: "cosa c'è dentro un file IFC", to: "ifc-file-format-explained" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
+        alt: "Validazione dell'esempio di ponte IFC4X3 nel browser: punteggio 96, nessun errore, 17 avvisi per nomi duplicati, contesto rilevato Ponte e schema IFC4X3",
+        caption: "Lo stesso file validato: schema letto come IFC4X3, contesto rilevato come ponte, punteggio 96. Restano nomi di elementi duplicati, non piani mancanti.",
+        width: 1200, height: 713,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Verificare il primo file IFC4X3 che ricevi" },
       {
@@ -14879,6 +14978,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
+        alt: "Un topic BCF aperto nel browser: titolo, stato, tipo, priorità, assegnatario, descrizione e il punto di vista salvato",
+        caption: "Cosa viaggia in un topic BCF: il markup (titolo, stato, tipo, priorità, assegnatario, descrizione, commenti) e un punto di vista con la camera e un'istantanea.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "2.1 contro 3.0: le differenze che rompono le importazioni" },
       {
         type: "image",
@@ -14990,6 +15097,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "p",
         text: "Il nostro esportatore BCF è stato riscritto proprio dopo questo test: i viewpoint ora vengono scritti negli assi mondo IFC senza lo spostamento di visualizzazione, i piani di sezione viaggiano con il viewpoint, le etichette 2.1 sono scritte come elementi ripetuti e i commenti importati vengono letti per intero, con le entità XML decodificate. Scrive sia 2.1 sia 3.0, così puoi adattarti al destinatario.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
+        alt: "Elenco di topic BCF nel visualizzatore gratuito con due problemi aperti sul modello Hotel Vela, ognuno con l'assegnatario e una miniatura del punto di vista salvato",
+        caption: "Ogni topic conserva istantanea e camera. Esporta l'elenco in BCF 2.1 o 3.0 in base allo strumento che lo riceve.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Convenzioni perché i BCF vengano gestiti" },
       {
