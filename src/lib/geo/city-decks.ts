@@ -14,7 +14,7 @@
 import * as THREE from 'three'
 import { solveVerticalNetwork, sampleProfile } from './vertical-network'
 import { DECK_DEPTH_M } from './deck-profile'
-import { cutLine, lengthM, type OwnedWay, type Piece, type StreetLine } from './city-streets'
+import { cutLine, lengthM, wayKind, type OwnedWay, type Piece, type StreetLine } from './city-streets'
 import type { Pt } from './city-cells'
 
 /** Height over the ground of a line, metres, `at` metres along it. */
@@ -50,7 +50,7 @@ const pin = (p: Pt, layer: number, on: Set<string> | null, shift: number): Pin =
 /** The lines joined to one that passes `p`, as far as `reach`: a ramp there lifts all of them. */
 function joinedAt(p: Pt, lines: readonly Line[], reach: number): Set<string> {
   const on = new Set<string>(), queue: Pt[] = [p]
-  const near = lines.filter((l) => l.line.cls === 'vehicular' && l.pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < reach))
+  const near = lines.filter((l) => l.pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < reach))
   while (queue.length > 0) {
     const at = queue.pop()!
     for (const l of near) {
@@ -103,12 +103,14 @@ export function solveHeights(lines: ReadonlyArray<Line>, groundM: (p: Pt) => num
   // Where a district way stops, its level is what the streets it meets start at.
   for (const w of owned) for (const [p, above] of [[w.pts[0], w.aboveM[0]], [w.pts[w.pts.length - 1], w.aboveM[1]]] as Array<[Pt, number]>) {
     if (!inTile(p)) continue
-    const on = lines.filter((l) => l.line.cls === 'vehicular' && stationOf(l.pts, p) !== null)
+    // Like with like: the end of a metro viaduct does not lift the street under it.
+    const alike = lines.filter((l) => wayKind(l.line.kind, l.line.cls) === w.kind)
+    const on = alike.filter((l) => stationOf(l.pts, p) !== null)
     const own = on.map((l) => free.get(l.line.id)).find((f) => f)
     const shift = above - (own ? own.at(stationOf(own.line.pts, p)!) : 0)
     if (on.length === 0 || Math.abs(shift) < RAISED_M) continue
     const q = pin(p, -1, null, shift)
-    pins.push({ ...q, on: joinedAt(p, lines, q.reach) })
+    pins.push({ ...q, on: joinedAt(p, alike, q.reach) })
   }
 
   // An end that nothing joins comes out of a tunnel, or just stops: it is on the ground.

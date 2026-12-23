@@ -4,6 +4,7 @@
 // where they stop, at their width and height (city-streets).
 
 import { latLonToNormalized } from './geo-math'
+import { wayKind } from './city-streets'
 import { sampleProfile, type SolvedProfile } from './vertical-network'
 import type { OsmFeature } from './osm-features'
 import type { ExcludeBox, OwnedStreet } from '../../workers/city-cells.worker'
@@ -29,7 +30,7 @@ export function ownedStreets(
       const v = sampleProfile(profile).sample(pts[i], pts[i + 1])
       return Math.max(0, v.elevationM - v.groundM)
     }
-    out.push({ pts, halfM: f.widthM / 2, aboveM: [above(0), above(pts.length - 2)] })
+    out.push({ kind: wayKind(f.kind, f.style.roadClass ?? 'vehicular'), pts, halfM: f.widthM / 2, aboveM: [above(0), above(pts.length - 2)] })
   }
   return out
 }

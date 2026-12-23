@@ -171,8 +171,14 @@ export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown
 
 // ── Who draws what ────────────────────────────────────────────────────────────
 
+export type WayKind = 'rail' | 'carriageway' | 'path'
+export const wayKind = (kind: 'road' | 'rail', cls: RoadClass): WayKind =>
+  kind === 'rail' ? 'rail' : cls === 'vehicular' ? 'carriageway' : 'path'
+
 /** A way the district draws past its own box, in the cell's metres. */
 export interface OwnedWay {
+  /** Rails share the axis of the street they run in: only like replaces like. */
+  kind: WayKind
   pts: Pt[]
   halfM: number
   /** Height of its two ends over the ground, metres. */
@@ -255,7 +261,9 @@ export function ownPieces(line: StreetLine, pts: Pt[], boxes: readonly Box[], ow
   const near = boxes.filter((b) => x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0)
   const segs: Array<{ a: Pt; b: Pt; dx: number; dy: number }> = []
   const ends: Array<{ p: Pt; halfM: number }> = []
+  const kind = wayKind(line.kind, line.cls)
   for (const w of owned) {
+    if (w.kind !== kind) continue
     for (let i = 1; i < w.pts.length; i++) {
       const a = w.pts[i - 1], b = w.pts[i], l = Math.hypot(b.x - a.x, b.y - a.y)
       if (l < 1e-6 || Math.min(a.x, b.x) > x1 + 3 || Math.max(a.x, b.x) < x0 - 3 || Math.min(a.y, b.y) > y1 + 3 || Math.max(a.y, b.y) < y0 - 3) continue

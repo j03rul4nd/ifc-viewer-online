@@ -28,7 +28,7 @@ import { groundSamplesZ, type GroundSamples } from '../lib/geo/ground-samples'
 import { HULL, writeHull } from '../lib/geo/building-hulls'
 import { decodeStreets, buildStreetMesh, type StreetMeshData } from '../lib/geo/city-streets-mesh'
 import { streetFrame, type StreetFrame } from '../lib/geo/city-streets-frame'
-import { builtUp, type StreetDetail, type TileStreets, type VTLayer } from '../lib/geo/city-streets'
+import { builtUp, type StreetDetail, type TileStreets, type VTLayer, type WayKind } from '../lib/geo/city-streets'
 import { isBarcelona } from '../lib/geo/barcelona-barris'
 import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
@@ -61,6 +61,7 @@ export interface CellRequest {
 
 /** A district way, for the cells to go round and go on from. */
 export interface OwnedStreet {
+  kind: WayKind
   /** x, y pairs, centred-normalized mercator. */
   pts: number[]
   halfM: number
@@ -391,7 +392,7 @@ function packStreets(
       return { x0: a.x, y0: a.y, x1: c.x, y1: c.y }
     }),
     owned: (req.owned ?? []).map((o) => ({
-      halfM: o.halfM, aboveM: o.aboveM,
+      kind: o.kind, halfM: o.halfM, aboveM: o.aboveM,
       pts: Array.from({ length: o.pts.length / 2 }, (_, i) => ({ x: (o.pts[i * 2] - f.origin.x) / f.mToN, y: (o.pts[i * 2 + 1] - f.origin.y) / f.mToN })),
     })),
   })

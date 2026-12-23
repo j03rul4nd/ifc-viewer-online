@@ -3799,7 +3799,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * what budget (city-cells). It is part of the Buildings layer — off with it —
    * and it leaves the district's own box to the district.
    */
-  let ownedFrom: { prelude: ScenePrelude | null; boxes: number } = { prelude: null, boxes: 0 }
+  let ownedFrom: { prelude: ScenePrelude | null; boxes: string } = { prelude: null, boxes: '' }
   function updateCity(focusNx: number, focusNy: number, distanceM: number): void {
     if (!cityLod || !geoRoot || !placement) return
     const on = autoDetail && buildingsEnabled && layerVisibility.building
@@ -3841,8 +3841,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     cityLod.setExclude(boxes.length > 0 ? boxes : null)
     // The ways the district draws past those boxes, and the height each stops at.
-    if (lastPrelude !== ownedFrom.prelude || boxes.length !== ownedFrom.boxes) {
-      ownedFrom = { prelude: lastPrelude, boxes: boxes.length }
+    // Which blocks, not how many: one can take another's place.
+    const boxesKey = boxes.map((b) => `${b.minNx},${b.minNy}`).join()
+    if (lastPrelude !== ownedFrom.prelude || boxesKey !== ownedFrom.boxes) {
+      ownedFrom = { prelude: lastPrelude, boxes: boxesKey }
       cityLod.setOwnedStreets(lastPrelude && districtHere ? ownedStreets(lastPrelude.features, lastPrelude.opts.vertical ?? null, boxes) : [])
     }
     const frame = bareGroundFrame()

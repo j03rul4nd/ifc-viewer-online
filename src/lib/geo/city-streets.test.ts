@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import eixample from './__fixtures__/city/tiles-eixample.json'
 import trinitat from './__fixtures__/city/tiles-trinitat.json'
+import zurich from './__fixtures__/city/tiles-zurich.json'
 import tokyo from './__fixtures__/city/tiles-tokyo.json'
 import { builtUp, cutLine, decodeStreets, flatStreets, junctionNodes, lengthM, ownPieces, type Box, type OwnedWay, type Poly, type StreetLine, type TileStreets, type VTLayer } from './city-streets'
 import { deckGroups, deckSampler, solveHeights, splitRaised, RAISED_M } from './city-decks'
 import { buildStreetMesh, followSurface, triangulatePoly, type StreetMeshData } from './city-streets-mesh'
 import { streetFrame } from './city-streets-frame'
 import { roadWidth } from './osm-features'
+import { latLonToNormalized } from './geo-math'
 import type { Pt } from './city-cells'
 
 interface Fixture { extent: number; window: number[]; features: Array<{ t: number; p: Record<string, unknown>; g: number[][] }> }
@@ -21,9 +23,12 @@ const layerOf = (f: Fixture): VTLayer => ({
 const SITES = {
   eixample: { f: eixample as Fixture, tile: { z: 14, x: 8290, y: 6119 }, lat: 41.39, urban: true },
   trinitat: { f: trinitat as Fixture, tile: { z: 14, x: 8291, y: 6115 }, lat: 41.45, urban: true },
+  zurich: { f: zurich as Fixture, tile: { z: 14, x: 8579, y: 5736 }, lat: 47.38, urban: true },
   tokyo: { f: tokyo as Fixture, tile: { z: 14, x: 14550, y: 6452 }, lat: 35.66, urban: false },
 }
 type Site = keyof typeof SITES
+/** Zürich is one corner, for the tram that shares a street. */
+const WHOLE: Site[] = ['eixample', 'trinitat', 'tokyo']
 const decode = (s: Site): TileStreets => decodeStreets(layerOf(SITES[s].f), s, () => SITES[s].urban)
 /** Around the window's own centre, for every box of it: one frame to compare in. */
 const frameOf = (s: Site) => {
@@ -55,7 +60,7 @@ const straight = (from: number, to: number): { line: StreetLine; pts: Pt[] } => 
 }
 
 describe('city-streets: surfaces', () => {
-  it.each(Object.keys(SITES) as Site[])('%s: no overlap, no hole and no inverted triangle inside a tone', (s) => {
+  it.each(WHOLE)('%s: no overlap, no hole and no inverted triangle inside a tone', (s) => {
     const { surfaces } = surfacesOf(s)
     expect(surfaces.length).toBeGreaterThan(2)
     for (const surface of surfaces) for (const poly of surface.polys) {
@@ -75,7 +80,7 @@ describe('city-streets: surfaces', () => {
     for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].y > p.y) !== (r[j].y > p.y) && p.x < ((r[j].x - r[i].x) * (p.y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) c = !c
     return c
   }
-  it.each(Object.keys(SITES) as Site[])('%s: streets of a class that meet are one surface there', (s) => {
+  it.each(WHOLE)('%s: streets of a class that meet are one surface there', (s) => {
     const { surfaces, lines, square, decks } = surfacesOf(s)
     const onDeck = new Set(decks.map((d) => d.line.id))
     const at = new Map<string, { p: Pt; n: number; tone: string }>()
@@ -126,7 +131,7 @@ describe('city-streets: borders', () => {
     return out
   }
 
-  it.each(Object.keys(SITES) as Site[])('%s: two cells meet along their border with nothing missing', (s) => {
+  it.each(WHOLE)('%s: two cells meet along their border with nothing missing', (s) => {
     const q = quarter(s), midX = (q.x0 + q.x1) / 2
     const west = mesh(s, { ...q, x1: midX }), east = mesh(s, { ...q, x0: midX })
     const a = onLine(west, 0), b = onLine(east, 0)
@@ -140,12 +145,26 @@ describe('city-streets: borders', () => {
     const box = { x0: -200, y0: -200, x1: 0, y1: 200 }
     const [alone] = ownPieces(line, pts, [box], [])
     expect(alone.pts[0].x).toBeCloseTo(0, 1)
-    const way: OwnedWay = { pts: [{ x: -50, y: 0.4 }, { x: 40, y: 0.4 }], halfM: 8, aboveM: [0, 0] }
+    const way: OwnedWay = { kind: 'carriageway', pts: [{ x: -50, y: 0.4 }, { x: 40, y: 0.4 }], halfM: 8, aboveM: [0, 0] }
     const [rest, ...more] = ownPieces(line, pts, [box], [way])
     expect(more).toEqual([])
     expect(rest.pts[0].x).toBeCloseTo(40, 0)
     expect(rest.joinA).toBe(8)
     expect(rest.joinB).toBeUndefined()
+  })
+
+  it('keeps the street a district tram runs in', () => {
+    const f = frameOf('zurich')
+    const trams = zurich.osmTrams.map((w): OwnedWay => ({
+      kind: 'rail', halfM: 1.3, aboveM: [0, 0],
+      pts: w.map(([lat, lon]) => { const n = latLonToNormalized(lat, lon); return { x: (n.nx - f.origin.x) / f.mToN, y: (n.ny - f.origin.y) / f.mToN } }),
+    }))
+    const lines = decode('zurich').lines.map((line) => ({ line, pts: line.pts.map(f.toM) }))
+    const left = (rail: boolean, owned: OwnedWay[]): number => lines.filter((l) => (l.line.kind === 'rail') === rail && (rail || l.line.cls === 'vehicular'))
+      .flatMap((l) => ownPieces(l.line, l.pts, [], owned)).reduce((s, p) => s + lengthM(p.pts), 0)
+    expect(left(false, [])).toBeGreaterThan(300)
+    expect(left(false, trams)).toBeCloseTo(left(false, []), 3)
+    expect(left(true, trams)).toBeLessThan(left(true, []) / 2)
   })
 
   it('starts at the width of the district street it goes on from', () => {
@@ -223,6 +242,15 @@ describe('city-decks', () => {
     expect(h(0, pts[0])).toBeLessThan(0.1)
     expect(h(200, { x: 200, y: 0 })).toBeGreaterThan(4.9)
     expect(h(400, pts[1])).toBeCloseTo(5.5, 1)
+  })
+
+  it('the end of a metro viaduct does not lift the street under it', () => {
+    const line: StreetLine = { ...straight(0, 1).line, id: 's' }
+    const pts = [{ x: 0, y: 0 }, { x: 300, y: 0 }]
+    const end = (kind: OwnedWay['kind']): OwnedWay => ({ kind, pts: [{ x: 0, y: 200 }, { x: 150, y: 0.5 }], halfM: 3, aboveM: [9, 9] })
+    const solve = (w: OwnedWay) => solveHeights([{ line, pts }], () => 0, { x0: -50, y0: -50, x1: 350, y1: 50 }, [w])
+    expect(solve(end('rail')).size).toBe(0)
+    expect(solve(end('carriageway')).get('s')!(150, { x: 150, y: 0 })).toBeCloseTo(9, 1)
   })
 
   it('a deck is drawn with its sides, over the ground everywhere', () => {
