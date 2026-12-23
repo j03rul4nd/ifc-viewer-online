@@ -98,10 +98,13 @@ export default function BimoMascot({
     let cancelled = false
     let started = false
     let slot: ReturnType<typeof claimSlot> = null
+    // On an article the drawn Bimo is enough until somebody goes to him: the 3D one
+    // brings the whole engine (three, a GLB, a render loop) to a page of text.
+    let wanted = !blog
     const io = new IntersectionObserver(async ([e]) => {
       if (bimo.current) bimo.current.setPaused(!e.isIntersecting || document.hidden)
       if (slot) markSlot(slot, e.isIntersecting)
-      if (!e.isIntersecting || started) return
+      if (!e.isIntersecting || started || !wanted) return
       started = true
       try {
         await whenIdle()
@@ -123,11 +126,15 @@ export default function BimoMascot({
       }
     }, { rootMargin: '120px' })
     io.observe(el)
+    // Asking the observer again makes it report, and mount, straight away.
+    const want = () => { if (wanted) return; wanted = true; io.unobserve(el); io.observe(el) }
+    if (blog) { el.addEventListener('pointerenter', want, { once: true }); el.addEventListener('focusin', want, { once: true }) }
     const onVis = () => bimo.current?.setPaused(document.hidden)
     document.addEventListener('visibilitychange', onVis)
     return () => {
       cancelled = true
       io.disconnect()
+      el.removeEventListener('pointerenter', want); el.removeEventListener('focusin', want)
       document.removeEventListener('visibilitychange', onVis)
       releaseSlot(slot)
       bimo.current?.dispose(); bimo.current = null
@@ -285,7 +292,7 @@ export default function BimoMascot({
           {bubble}
         </div>
       )}
-      {blog && ready && (
+      {blog && (
         <button
           type="button"
           onClick={hide}

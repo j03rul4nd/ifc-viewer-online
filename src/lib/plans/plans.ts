@@ -58,7 +58,7 @@ export const ADDONS: AddOnDef[] = [
   { id: 'public_links', name: 'Public web links', description: 'Embeddable public links on your website. Bandwidth grows with your traffic, so it is priced apart.', priceEur: 15, per: '10,000 views / month', on: ['reception'], status: 'planned' },
   { id: 'sales', name: 'Sales', description: 'Tracked model links, CRM sync (HubSpot, Salesforce, Mailchimp) and enquiry forms on elements.', priceEur: 29, per: 'seller / month', on: ['pro', 'reception'], status: 'planned' },
   { id: 'ai_pack', name: 'AI credits pack', description: '500 extra AI credits, valid 12 months. Only for optional AI helpers.', priceEur: 9, per: 'pack', on: ['pro', 'reception'], status: 'planned' },
-  { id: 'api_credits', name: 'API credits', description: 'Over the included amount, each API credit costs €0.01.', priceEur: 0.01, per: 'credit', on: ['pro', 'reception', 'developer'], status: 'planned' },
+  { id: 'api_credits', name: 'API credits', description: 'Over the included amount, each API credit costs €0.01.', priceEur: 0.01, per: 'credit', on: ['pro', 'reception'], status: 'planned' },
 ]
 
 /** Founder offer (D-437): 30% off the first year, yearly billing only, on Pro and Project. */

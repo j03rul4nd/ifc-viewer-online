@@ -7,6 +7,7 @@ const base = { search: '', active: null, personalPlan: 'free' as const, companie
 describe('companyToOpen', () => {
   it('opens the company just bought, even before the membership is cached', () => {
     expect(companyToOpen({ ...base, search: '?billing=success&org=org_new', active: 'org_a' })).toBe('org_new')
+    expect(companyToOpen({ ...base, search: '?status=success&org=org_new', active: 'org_a' })).toBe('org_new')
     expect(companyToOpen({ ...base, search: '?billing=success&org=org_a', active: 'org_a' })).toBeNull()
   })
   it('ignores an org in any other link, and a malformed one', () => {

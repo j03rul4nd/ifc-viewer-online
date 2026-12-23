@@ -4774,7 +4774,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "3D 查看器中的 Duplex IFC 模型，带 Health Score 徽章和按规则列出问题的校验面板",
+        alt: "3D 查看器中的 Hotel Vela IFC 模型，带健康分徽章和按规则列出问题的验证面板",
         caption: "validate_ifc 或 open_in_3d_viewer 生成的链接：浏览器中是同一个模型、同样的评分和问题。",
       },
       { type: "h2", text: "它能按 IDS 要求检查模型吗？" },
@@ -10607,6 +10607,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     seoTitle: "ISO 19650 文件命名规则详解",
     seoDescription: "逐字段讲解 ISO 19650 命名：项目、发起方、区域、楼层、类型、角色和编号，附角色代码、示例与常见错误。",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "交付与 ISO 19650",
     categorySlug: "delivery",
@@ -10700,6 +10701,27 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ 和 XX 是所有人都会忘记的两个代码：ZZ 表示「多个」（覆盖所有楼层的模型），XX 表示「不适用」。整栋建筑的整合模型通常在区域和楼层上都写 ZZ。",
+      },
+      { type: "h2", text: "2021 年英国附录：仍是七个字段，名称和代码有变化" },
+      {
+        type: "p",
+        text: "这套结构来自 ISO 19650-2 的英国国家附录，该附录于 2021 年 2 月修订。字段仍是七个，用连字符分隔，但其中四个改了名称，类型代码也从两个字符变为一个字符。两个版本目前都有人使用，所以命名之前，请先确认项目采用哪一版。",
+      },
+      {
+        type: "table",
+        headers: ["2018 年附录", "2021 年修订版", "文件名中的变化"],
+        rows: [
+          ["区域 / 系统", "Functional breakdown", "字段名称；代码由各项目约定"],
+          ["楼层 / 位置", "Spatial breakdown", "字段名称；代码由各项目约定"],
+          ["类型（M3、DR、SP…）", "Form", "由两个字符改为一个，例如 D 表示图纸"],
+          ["角色", "Discipline", "仍为一个字母，但部分字母的含义有变化"],
+        ],
+        caption: "项目、发起方和编号的名称不变。完整的代码表见 BSI 出版的附录。",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "在一个版本中正确的名称，在另一个版本中就是错的。TWR-ARQ-Z1-03-M3-A-0001 采用 2018 年的代码：M3 是两个字符的类型。把所用版本写进项目的信息标准，大家就不用猜了。",
       },
       { type: "h2", text: "状态和修订：不要写进文件名" },
       {
@@ -19604,8 +19626,8 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "打开文件后的 IFC 模型检查工具：Health Score 79，0 个错误，162 个警告，以及应优先修复的三个问题，旁边是 3D 模型",
-        caption: "刚打开的 buildingSMART duplex 示例：79 分，以及扣分最多的三条规则。",
+        alt: "打开文件后的 IFC 模型检查器：健康分 93，无错误，35 个警告，以及应优先修复的问题，旁边是 3D 模型",
+        caption: "刚打开的 Hotel Vela 示例：得分 93，以及扣分最多的两条规则。",
         width: 1600,
         height: 900,
         srcSet: [
@@ -19624,8 +19646,8 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "IFC 模型检查工具在 3D 中选中一面缺少类型的墙，属性面板显示其 IFC 属性和楼层",
-        caption: "缺少类型的第 3 个构件（共 119 个）：Level 1 上的一面外墙，已在模型中选中。",
+        alt: "IFC 模型检查器在 3D 中选中一个缺少面积的空间，属性面板显示其 IFC 属性和楼层",
+        caption: "30 个缺少面积的空间中的第 3 个：Level 01 的 Restaurant Rear Wing，已在模型中选中。",
         width: 1600,
         height: 900,
         srcSet: [

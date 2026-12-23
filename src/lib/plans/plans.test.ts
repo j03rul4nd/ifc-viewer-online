@@ -98,3 +98,12 @@ describe('API cost', () => {
     expect(quoteApi({ files: 100, avgMb: 20, storedGb: 0 }).overageEur).toBe(0)
   })
 })
+
+describe('API plan quote (as /pricing sells it)', async () => {
+  const { quoteApiChecks } = await import('./api-cost')
+  const { PRICES } = await import('../pricing/plans')
+  it('includes PRICES.api.includedChecks a month, then PRICES.api.perCheck each, one check per file', () => {
+    expect(quoteApiChecks(800)).toMatchObject({ checks: 800, included: 1000, overage: 0, totalEur: PRICES.api.monthly })
+    expect(quoteApiChecks(1500)).toMatchObject({ overage: 500, overageEur: 25, totalEur: PRICES.api.monthly + 25 })
+  })
+})

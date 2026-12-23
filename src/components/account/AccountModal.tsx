@@ -17,18 +17,21 @@ import { SignIn, useClerk } from '@clerk/react'
 import { useCloudAccountStore, openFeatureRequest } from '../../stores/cloudAccountStore'
 import { useEntitlement } from '../../hooks/useEntitlement'
 import {
-  createApiKey, createCheckout, createPortal as createBillingPortal,
+  createApiKey, getEntitlement,
   listApiKeys, revokeApiKey, listCertificates,
   getBranding, putBranding, deleteBranding, MAX_LOGO_BYTES,
   type ApiKeySummary, type CreatedApiKey, type HistoryCertificate,
 } from '../../lib/cloud/account-client'
 import { isCloudEnabled } from '../../lib/cloud/api-client'
-import { trackCheckoutStarted } from '../../lib/analytics'
+
 import { toast } from '../../stores/toastStore'
 import { authAppearance } from './authAppearance'
 import { useTheme } from '../../theme'
 import { SheetGrip } from '../mobile/SheetGrip'
-import { isBillingEnabled, isBillingOffCode, handleBillingOffCheckout } from '../../lib/cloud/pro-reserve'
+import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
+import { openPortal } from '../../lib/billing/billing-actions'
+import { goToBillingBuy } from '../../lib/billing/buy'
+import PastDueBanner from './PastDueBanner'
 import { ProReserveBlock, WelcomeCard, useFirstWelcome } from './ProReserve'
 
 interface AccountModalProps {
@@ -87,7 +90,7 @@ export default function AccountModal({ onClose }: AccountModalProps) {
   const [history, setHistory] = useState<HistoryState>({ phase: 'loading' })
   const [branding, setBranding] = useState<BrandingState>({ phase: 'loading' })
   // Billing off (flag unset, or the Worker said so): reserve Pro, never a toast.
-  const [billingOff, setBillingOff] = useState(() => !isBillingEnabled())
+  const [billingOff] = useState(() => !isBillingEnabled())
   const firstWelcome = useFirstWelcome()
   const [welcomeDismissed, setWelcomeDismissed] = useState(false)
   const showWelcome = firstWelcome && !welcomeDismissed
@@ -205,32 +208,30 @@ export default function AccountModal({ onClose }: AccountModalProps) {
   const handleCheckout = async () => {
     const token = await getToken?.()
     if (!token) return
-    setBusy('checkout')
-    trackCheckoutStarted({ interval: 'month' })
-    const r = await createCheckout(token, { plan: 'pro', interval: 'month' })
-    setBusy(null)
-    if (r.ok) {
-      window.location.href = r.value.url // full-page redirect to Stripe — never embedded
-    } else if (isBillingOffCode(r.error.code)) {
-      setBillingOff(true)
-      // Payments not open: the Clerk email joins the Pro waitlist (T-370).
-      setBusy('checkout')
-      await handleBillingOffCheckout(email, (i18n.language || 'en').slice(0, 2), { toast, t })
-      setBusy(null)
-    } else {
-      toast(t('errors.generic'), 'error')
-    }
+    // The buy page shows the exact price and the founder offer, and handles
+    // every answer (already on Pro, wait, payments off, errors).
+    onClose()
+    goToBillingBuy({ plan: 'pro', interval: 'month' })
   }
 
   const handlePortal = async () => {
     const token = await getToken?.()
     if (!token) return
     setBusy('portal')
-    const r = await createBillingPortal(token)
+    await openPortal(token)
     setBusy(null)
-    if (r.ok) window.location.href = r.value.url
-    else toast(r.error.code === 'service_disabled' ? t('billing.notYet') : t('errors.generic'), 'error')
   }
+
+  // Payment failed: the banner names the last day of grace (Worker truth).
+  const [graceUntil, setGraceUntil] = useState<string | null>(null)
+  useEffect(() => {
+    if (entitlement.status !== 'past_due' || !getToken) return
+    let cancelled = false
+    void getToken().then((token) => (token ? getEntitlement(token) : null)).then((r) => {
+      if (!cancelled && r?.ok) setGraceUntil(r.value.graceUntil)
+    })
+    return () => { cancelled = true }
+  }, [entitlement.status, getToken])
 
   const copyKey = async (value: string) => {
     try {
@@ -353,9 +354,7 @@ export default function AccountModal({ onClose }: AccountModalProps) {
                 </div>
 
                 {entitlement.status === 'past_due' && (
-                  <p className="text-[11px] leading-snug rounded-lg px-2 py-1.5" style={{ background: 'color-mix(in srgb, var(--warning) 10%, transparent)', color: 'var(--warning)' }}>
-                    ! {t('plan.pastDue')}
-                  </p>
+                  <PastDueBanner compact graceUntil={graceUntil} busy={busy === 'portal'} onUpdateCard={() => void handlePortal()} />
                 )}
 
                 {entitlement.plan === 'free' ? (

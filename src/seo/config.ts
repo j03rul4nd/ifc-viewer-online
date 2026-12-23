@@ -34,7 +34,7 @@ export interface LocaleMeta {
  */
 export const LOCALE_META: Record<string, LocaleMeta> = {
   en: {
-    title:       'Free IFC Viewer Online — IFC File & BIM Model Viewer',
+    title:       'IFC Viewer Online — Free BIM Viewer, Validator & Editor',
     description: 'Free online IFC file viewer and BIM model viewer. Open IFC files in your browser, no install or upload. View, measure, edit and check them in 30 seconds.',
     ogLocale:    'en_US',
     twitterDescription: 'Browser-only IFC viewer with validation, GUID auto-fix, property editing and IFC/GLB export. No login, no upload. Runs via WebAssembly.',
