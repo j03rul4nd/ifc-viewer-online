@@ -220,7 +220,7 @@ function* along(w: EarthWay, runs: ReadonlyArray<readonly [number, number]>): Ge
 }
 
 /** The bottom of a cut and the top of a bank: one strip per way, wide enough to meet the wall. */
-function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [number, number]>, half: (p: P2, side: number, e: number) => number, c: RGB, liftM: number, skirtM = 0): void {
+function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [number, number]>, half: (p: P2, side: number, e: number) => number, c: RGB, liftM: number, stepAt?: (p: P2) => boolean): void {
   const f = sink.frame
   for (const s of along(w, runs)) {
     const zp = f.z(s.zp[0] + liftM, s.zp[1]), zq = f.z(s.zq[0] + liftM, s.zq[1])
@@ -231,12 +231,23 @@ function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [n
     sink.flat([pr, qr, ql, pl], [zp, zq, zq, zp], c)
     // Two roads of one trench at two depths: the step between their floors has
     // a face, or the sky shows under the higher one.
-    if (skirtM > 0) {
-      const d = skirtM * f.mToN
-      sink.wall(qr, pr, zq - d, zp - d, zq, zp, { x: -s.np.x, y: -s.np.y }, c)
-      sink.wall(pl, ql, zp - d, zq - d, zp, zq, s.np, c)
-    }
+    const d = FLOOR_STEP_M * f.mToN
+    if (stepAt?.(mid(pr, qr))) sink.wall(qr, pr, zq - d, zp - d, zq, zp, { x: -s.np.x, y: -s.np.y }, c)
+    if (stepAt?.(mid(pl, ql))) sink.wall(pl, ql, zp - d, zq - d, zp, zq, s.np, c)
   }
+}
+
+const mid = (a: P2, b: P2): P2 => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+
+/** Is `p` within `d` metres of the line? */
+function nearLine(line: ReadonlyArray<P2>, p: P2, d: number): boolean {
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], dx = b.x - a.x, dy = b.y - a.y
+    if (Math.min(a.x, b.x) - d > p.x || Math.max(a.x, b.x) + d < p.x || Math.min(a.y, b.y) - d > p.y || Math.max(a.y, b.y) + d < p.y) continue
+    const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
+    if (Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy) < d) return true
+  }
+  return false
 }
 
 /** How far a road's floor in a cutting goes past its edge. */
@@ -253,10 +264,12 @@ export const isRampTop = (a: RegionVertex, b: RegionVertex): boolean =>
 
 function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
   const f = sink.frame, m = f.mToN
+  const open = works.ways.filter((w) => works.openOn.get(w.id)?.length)
   for (const w of works.ways) {
     const runs = works.openOn.get(w.id)
     // Wider than the trench: what runs past the wall is underground.
-    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + FLOOR_SIDE_M, FLOOR, 0.1, FLOOR_STEP_M)
+    const beside = (p: P2): boolean => open.some((o) => o !== w && nearLine(o.points, p, o.halfWidthM + FLOOR_SIDE_M))
+    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + FLOOR_SIDE_M, FLOOR, 0.1, beside)
   }
   // THE STREET JUST PAST THE TOP OF A RAMP, laid here too. The lid stands a
   // hand over the ground, so from low down its far edge hides a strip of it.
