@@ -342,7 +342,7 @@ export async function arrivalViewOf(handle: Pick<SplatLayerHandle, 'object' | 'c
       const r = crop.radius * obj.matrixWorld.getMaxScaleOnAxis()
       const T = await import('three')
       const dir = new T.Vector3(1, 0.7, 1.2).normalize()
-      return { position: target.clone().addScaledVector(dir, r * 1.6), target }
+      return { position: target.clone().addScaledVector(dir, r * 1.85), target }
     }
     if (!obj.forEachSplat) return null
     const stride = Math.max(1, Math.floor((handle.count || 1) / FRAME_SAMPLE))

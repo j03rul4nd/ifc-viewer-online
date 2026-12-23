@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { looseSplatFrame, symmetricEigen3 } from './splat-level'
+import { looseSplatFrame, seatLooseSplat, symmetricEigen3 } from './splat-level'
 
 /** A flat ground 100×100 with a few towers rising along `up`, in a tilted frame. */
 function site(up: THREE.Vector3): Float32Array {
@@ -42,5 +42,36 @@ describe('looseSplatFrame', () => {
   it('symmetricEigen3 recovers a diagonal', () => {
     const { values } = symmetricEigen3([[3, 0, 0], [0, 1, 0], [0, 0, 2]])
     expect([...values].sort()).toEqual([1, 2, 3])
+  })
+})
+
+describe('seatLooseSplat', () => {
+  // The site hangs 40 below its first camera, as aerial captures do.
+  const cases: Array<[string, THREE.Vector3, number]> = [
+    ['upside-down and tilted', new THREE.Vector3(0.3, -1, 0.2).normalize(), 1],
+    ['scaled', new THREE.Vector3(0.3, -1, 0.2).normalize(), 2.5],
+  ]
+  it('does not move a splat that arrives level: its frame may be the IFC\'s', () => {
+    const pts = site(new THREE.Vector3(0, 1, 0))
+    for (let i = 1; i < pts.length; i += 3) pts[i] -= 3.5
+    const o = new THREE.Object3D()
+    seatLooseSplat(o, looseSplatFrame(pts)!)
+    expect(o.position.toArray()).toEqual([0, 0, 0])
+    expect(o.quaternion.equals(new THREE.Quaternion())).toBe(true)
+  })
+
+  it.each(cases)('stands a %s site on the floor', (_n, up, scale) => {
+    const pts = site(up)
+    for (let i = 0; i < pts.length; i += 3) { pts[i] -= up.x * 40; pts[i + 1] -= up.y * 40; pts[i + 2] -= up.z * 40 }
+    const o = new THREE.Object3D()
+    o.scale.setScalar(scale)
+    seatLooseSplat(o, looseSplatFrame(pts)!)
+    const ys: number[] = []
+    for (let i = 0; i < pts.length; i += 3) ys.push(new THREE.Vector3(pts[i], pts[i + 1], pts[i + 2]).applyMatrix4(o.matrixWorld).y)
+    ys.sort((a, b) => a - b)
+    // The levelling leaves a slight tilt: within 4% of the 100-wide site, against 40 unseated.
+    expect(Math.abs(ys[Math.floor(ys.length / 2)])).toBeLessThan(4 * scale)
+    expect(ys[0]).toBeGreaterThan(-4 * scale)
+    expect(ys[ys.length - 1]).toBeGreaterThan(20 * scale)
   })
 })

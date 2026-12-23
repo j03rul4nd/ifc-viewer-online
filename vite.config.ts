@@ -47,7 +47,8 @@ function announceViewerEngine(): import('vite').Plugin {
     transformIndexHtml: {
       order: 'post',
       handler: (html, ctx) => {
-        if (!ctx.bundle || !ctx.filename.endsWith(`${path.sep}index.html`)) return html
+        // Vite hands over forward slashes on Windows too: path.sep never matched there.
+        if (!ctx.bundle || !/[\\/]index\.html$/.test(ctx.filename)) return html
         const chunks = Object.values(ctx.bundle).filter((c) => c.type === 'chunk')
         const find = (test: (id: string) => boolean) => chunks.find((c) => c.moduleIds.some(test))
         const engine = find((id) => id.endsWith('/src/lib/viewer.ts'))

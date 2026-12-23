@@ -15,7 +15,12 @@ export interface LooseSplatFrame {
   quaternion: THREE.Quaternion
   /** Crop in the splat's own frame (same shape as splat-align's). */
   crop: { center: THREE.Vector3; radius: number; up: THREE.Vector3; top: number; maxSize: number }
+  /** Height of the site's ground above `crop.center`, along `crop.up` (usually negative). */
+  ground: number
 }
+
+/** Share of the subject's splats taken to lie under its ground (stray splats below it). */
+const GROUND_QUANTILE = 0.05
 
 /** Smallest spread / middle spread below which a cloud counts as a flat site. */
 export const FLAT_RATIO = 0.25
@@ -100,7 +105,24 @@ export function looseSplatFrame(centres: ArrayLike<number>): LooseSplatFrame | n
   return {
     quaternion,
     crop: { center: c, radius: core * 1.5, up, top: top + core * 0.08, maxSize: core * 0.04 },
+    ground: quantile(sorted, GROUND_QUANTILE),
   }
+}
+
+/**
+ * Level a loose splat and stand its ground on the scene floor (y = 0). Its
+ * height was wherever the first camera happened to be, which left aerial
+ * captures hanging metres under the grid. A splat that arrives level is not
+ * moved: its author chose its frame, and it may share it with an IFC or a
+ * neighbouring tile.
+ */
+export function seatLooseSplat(object: THREE.Object3D, f: LooseSplatFrame): void {
+  if (f.quaternion.equals(new THREE.Quaternion())) return
+  object.quaternion.premultiply(f.quaternion)
+  object.updateMatrixWorld(true)
+  const ground = f.crop.center.clone().addScaledVector(f.crop.up, f.ground).applyMatrix4(object.matrixWorld)
+  object.position.y -= ground.y
+  object.updateMatrixWorld(true)
 }
 
 /** Up to `max` centres of a Spark mesh (opaque enough to count). */
