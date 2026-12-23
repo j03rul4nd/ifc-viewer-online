@@ -1,0 +1,28 @@
+{
+  "boxes": {
+    "glories": { "lat": 41.4036, "lon": 2.187 },
+    "espanya": { "lat": 41.3751, "lon": 2.1491 },
+    "trinitat": { "lat": 41.4497, "lon": 2.194 },
+    "montjuic": { "lat": 41.369, "lon": 2.16 },
+    "carmel": { "lat": 41.4172, "lon": 2.1556 },
+    "gracia": { "lat": 41.3895, "lon": 2.168 },
+    "paris": { "lat": 48.8645, "lon": 2.301 },
+    "tokyo": { "lat": 35.6585, "lon": 139.7015 },
+    "zurich": { "lat": 47.377, "lon": 8.542 }
+  },
+  "sites": {
+    "rotonda-grande": { "box": "espanya", "lat": 41.37498, "lon": 2.14905, "heading": 215, "what": "Barcelona, Plaça d'Espanya: ring split in many ways, several lanes" },
+    "rotonda-pequena": { "box": "montjuic", "lat": 41.37076, "lon": 2.16743, "heading": 20, "what": "Barcelona, Montjuïc: small ring in three pieces" },
+    "nudo-autopista": { "box": "trinitat", "lat": 41.449885, "lon": 2.1978, "heading": 20, "what": "Barcelona, Nus de la Trinitat: three stacked levels" },
+    "ramales": { "box": "trinitat", "lat": 41.44616, "lon": 2.19778, "heading": 0, "what": "Barcelona, Trinitat: links that leave almost parallel" },
+    "doble-calzada": { "box": "gracia", "lat": 41.39165, "lon": 2.1651, "heading": 320, "what": "Barcelona, Passeig de Gràcia with Aragó: side lanes and central carriageway" },
+    "ronda-trinchera": { "box": "carmel", "lat": 41.41235, "lon": 2.1613, "heading": 250, "what": "Barcelona, Travessera de Dalt: ring road in a cutting, with bores" },
+    "boca-tunel": { "box": "glories", "lat": 41.401583, "lon": 2.184583, "heading": 45, "what": "Barcelona, Gran Via: mouth of the Glòries tunnel" },
+    "calle-curvas": { "box": "carmel", "lat": 41.417124, "lon": 2.15792, "heading": 30, "what": "Barcelona, El Carmel: narrow street, 50 vertices, hairpins" },
+    "escaleras": { "box": "carmel", "lat": 41.415941, "lon": 2.153791, "heading": 60, "what": "Barcelona, El Coll: 307 mapped steps up a slope" },
+    "metro-plaza": { "box": "espanya", "lat": 41.375182, "lon": 2.150283, "heading": 300, "what": "Barcelona, Plaça d'Espanya: metro entrances on every side" },
+    "puente-agua": { "box": "paris", "lat": 48.86345, "lon": 2.30155, "heading": 20, "what": "Paris, Pont de l'Alma: bridge over the Seine, quays and underpass" },
+    "tranvia": { "box": "zurich", "lat": 47.37685, "lon": 8.5438, "heading": 20, "what": "Zürich, Central: tram tracks through a junction, river beside it" },
+    "tokio-elevada": { "box": "tokyo", "lat": 35.65775, "lon": 139.7022, "heading": 60, "what": "Tokyo, Shibuya: elevated expressway over a street, left-hand traffic" }
+  }
+}

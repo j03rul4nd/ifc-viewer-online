@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+/**
+ * Before/after pictures of hard streets, with SAVED OpenStreetMap data.
+ *
+ *   node scripts/geo/city-shots.mjs --url http://localhost:3397 --osm <dir> --out <dir> --tag before
+ *     [--sites glories,espanya] [--views bird,mid,street] [--detail simple|detailed|showcase]
+ *     [--look daylight] [--terrain on|off] [--headed]
+ *
+ * Every Overpass request is answered from `<osm>/<box>.json` (one download per
+ * box, see docs/CITY_STREETS.md), so two versions of the code draw the same data
+ * from the same camera and the public service is never asked. Anything outside
+ * the saved boxes answers 429, which is what a busy service says. Headless with
+ * the real GPU: fine for pictures, never for frame rates (use bench:map).
+ */
+import { mkdirSync, readFileSync, existsSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
+
+const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
+  if (a.startsWith('--')) acc.push([a.slice(2), all[i + 1] && !all[i + 1].startsWith('--') ? all[i + 1] : true])
+  return acc
+}, []))
+const BASE = String(args.url ?? 'http://localhost:3397').replace(/\/$/, '')
+const OUT = String(args.out ?? '.'); mkdirSync(OUT, { recursive: true })
+const OSM = String(args.osm ?? '.')
+const TAG = String(args.tag ?? 'shot')
+const DETAIL = String(args.detail ?? 'detailed')
+const { boxes, sites } = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'city-sites.json'), 'utf8'))
+const wanted = args.sites ? String(args.sites).split(',') : Object.keys(sites)
+const views = args.views ? String(args.views).split(',') : ['bird', 'mid', 'street']
+const W = 1280, H = 720
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+const bodies = new Map()
+function answerFor(lat, lon) {
+  for (const [name, b] of Object.entries(boxes)) {
+    if (Math.abs(b.lat - lat) > 0.0004 || Math.abs(b.lon - lon) > 0.0006) continue
+    const f = join(OSM, `${name}.json`)
+    if (!existsSync(f)) return null
+    if (!bodies.has(name)) bodies.set(name, readFileSync(f, 'utf8'))
+    return bodies.get(name)
+  }
+  return null
+}
+async function serveSaved(ctx) {
+  await ctx.route(/overpass|api\.openstreetmap\.org\/api\/0\.6\/map/, async (route) => {
+    const q = decodeURIComponent(route.request().postData() ?? route.request().url()).replace(/\+/g, ' ')
+    const m = q.match(/\((-?[\d.]+),(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)\)/)
+    const body = m && answerFor((+m[1] + +m[3]) / 2, (+m[2] + +m[4]) / 2)
+    const headers = { 'access-control-allow-origin': '*' }
+    if (body) await route.fulfill({ status: 200, contentType: 'application/json', headers, body })
+    else await route.fulfill({ status: 429, headers, body: '' })
+  })
+}
+/** Built, committed and unchanged for 1.2 s: status flags alone flip before the last layer lands. */
+async function stable(page, ms = 45_000) {
+  const t0 = Date.now(); let last = '', since = Date.now()
+  for (;;) {
+    const now = await page.evaluate(async () => {
+      const g = globalThis.__geoSystem
+      await g.settled?.()
+      let n = 0, v = 0
+      g.getContextRoot()?.traverse((o) => { if (o.geometry?.attributes?.position && o.visible) { n++; v += o.geometry.attributes.position.count } })
+      return `${n}/${v}/${g.getCityStats?.()?.inFlight ?? 0}`
+    })
+    if (now !== last) { last = now; since = Date.now() }
+    if (Date.now() - since > 1200 && now.endsWith('/0')) return now
+    if (Date.now() - t0 > ms) { console.log('not stable', now); return now }
+    await sleep(300)
+  }
+}
+async function ready(page, ms = 70_000) {
+  const t0 = Date.now()
+  for (;;) {
+    const s = await page.evaluate(() => {
+      const s = globalThis.__geoStore?.getState()
+      return s ? { b: s.buildingsStatus, t: s.terrainStatus, ok: !!globalThis.__geoSystem } : null
+    }).catch(() => null)
+    if (s?.ok && s.b === 'ready' && (s.t === 'ready' || args.terrain === 'off')) return
+    if (Date.now() - t0 > ms) throw new Error(`map not ready ${JSON.stringify(s)}`)
+    await sleep(300)
+  }
+}
+const browser = await chromium.launch({
+  headless: !args.headed, channel: 'chrome',
+  args: ['--enable-gpu', '--ignore-gpu-blocklist', `--use-angle=${args.angle ?? 'vulkan'}`, '--enable-features=Vulkan', `--window-size=${W},${H}`],
+})
+let failed = 0
+try {
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })
+  await serveSaved(ctx)
+  await ctx.addInitScript((d) => { try { localStorage.setItem('ifc-geo-detail:v1', d); localStorage.setItem('ifc-geo-adaptive-quality:v1', '0') } catch {} }, DETAIL)
+  const page = await ctx.newPage()
+  // Only the canvas: the panels would cover the corners being compared.
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+    const st = document.createElement('style'); st.id = 'shots'; st.textContent = 'body.shots *:not(canvas):not(:has(canvas)){visibility:hidden!important}'
+    document.head.append(st)
+  }))
+  if (args.verbose) page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)) })
+  page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 300)))
+  const map = args.terrain === 'off' ? 'buildings' : 'terrain,buildings'
+  await page.goto(`${BASE}/?model=/models/barcelona-catalunya/fonts-bessones.ifc&map=${map}&validate=0&ui=client`, { waitUntil: 'domcontentloaded', timeout: 45_000 })
+  await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 45_000 })
+  await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 45_000 })
+  console.log('gpu', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' }))
+  await page.evaluate(() => { document.body.classList.add('shots'); const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) })
+  if (args.look) await page.evaluate((l) => globalThis.__geoSystem.setMapLook(l), String(args.look))
+  let box = null
+  for (const name of wanted.slice().sort((a, b) => sites[a].box.localeCompare(sites[b].box))) {
+    const site = sites[name]
+    try {
+      if (site.box !== box) {
+        await page.evaluate(({ lat, lon }) => globalThis.__geoRelocate(lat, lon), boxes[site.box])
+        await ready(page); box = site.box
+        console.log(site.box, await stable(page), await page.evaluate(() => globalThis.__geoStore.getState().contextDetail))
+      }
+      const s = await page.evaluate(({ lat, lon }) => {
+        const geo = globalThis.__geoSystem, p = geo.sceneOfLatLon(lat, lon)
+        return { x: p.x, z: p.z, g: geo.groundHeightAt(p.x, p.z) ?? p.y }
+      }, site)
+      for (const v of views) {
+        const c = { bird: { d: 330, up: 0.95 }, mid: { d: 95, up: 0.5 }, street: { d: 26, up: 0 } }[v]
+        // `heading`: compass degrees the camera looks towards. Scene +x east, −z north.
+        const h = ((site.heading ?? 30) * Math.PI) / 180
+        const dist = site.dist?.[v] ?? c.d
+        const px = s.x - Math.sin(h) * dist, pz = s.z + Math.cos(h) * dist
+        await page.evaluate(({ px, pz, s, up, dist, street }) => {
+          const geo = globalThis.__geoSystem
+          const g = geo.groundHeightAt(px, pz) ?? s.g
+          const y = street ? g + 1.75 : s.g + dist * up
+          globalThis.__ifcViewer.setCameraLookAt({ x: px, y, z: pz }, { x: s.x, y: street ? s.g + 1.2 : s.g, z: s.z }, false)
+        }, { px, pz, s, up: c.up, dist, street: v === 'street' })
+        await sleep(1500); await stable(page, 12_000); await sleep(700)
+        if (args.debug) console.log(JSON.stringify(await page.evaluate(() => { const t = globalThis.__geoTerrain?.(); const d = t?.detailDebug?.(); return { zoom: t?.zoom, slots: d?.slots, painted: d?.painted, wanted: d?.wanted, err: d?.lastError, vis: document.visibilityState } })))
+        if (args.wait) await sleep(+args.wait)
+        if (args.who) console.log(JSON.stringify(await page.evaluate(async (s) => {
+          const root = globalThis.__geoSystem.getContextRoot(); let top = root; while (top.parent) top = top.parent
+          const out = []
+          top.traverseVisible((o) => { if (!o.isMesh || !o.geometry?.attributes?.position) return
+            if (!o.geometry.boundingBox && !o.geometry.attributes.position.array) { out.push([o.name, "no array", o.renderOrder]); return } if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)
+            if (b.min.x > s.x + 60 || b.max.x < s.x - 60 || b.min.z > s.z + 60 || b.max.z < s.z - 60 || b.max.x - b.min.x > 60000) return
+            const m = Array.isArray(o.material) ? o.material[0] : o.material
+            out.push([o.name || o.parent?.name || o.type, o.renderOrder, Math.round(b.max.x - b.min.x), +b.min.y.toFixed(1), +b.max.y.toFixed(1), m.type, m.color?.getHexString?.(), m.transparent, m.depthWrite, !!m.map]) })
+          return { bg: top.background?.type ?? String(top.background), g: s.g, out } }, s)).replaceAll('],[', '],\n['))
+        const file = join(OUT, `${TAG}-${name}-${v}.jpg`)
+        await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
+        console.log(file)
+      }
+    } catch (e) { failed++; console.error('FAILED', name, e.message.slice(0, 300)); box = null }
+  }
+} finally { await browser.close() }
+process.exit(failed ? 1 : 0)
