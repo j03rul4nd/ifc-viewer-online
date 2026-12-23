@@ -42,6 +42,10 @@ const HANDRAIL_M = 1.1
 const RAIL_FROM_M = 1
 const BARRIER_H_M = 0.85
 const BARRIER_W_M = 0.28
+/** From the edge of a bank to the middle of its barrier: over the kerb, as on a deck. */
+const BANK_BARRIER_IN_M = BANK_SHOULDER_M + BARRIER_W_M / 2 - 0.06
+/** Asphalt over the top of the bank under it, metres. */
+const DECK_OVER_BANK_M = 0.13
 const HEADWALL_T_M = 0.6
 /** Masonry of the headwall either side of the opening, metres. */
 const JAMB_M = 1.5
@@ -229,7 +233,7 @@ function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [n
 /** Is a tunnel mouth drawn at this point of a cutting's end? */
 const atMouth = (works: Earthworks, x: number, y: number): boolean => works.portals.some((q) => onMouth(q, x, y, 2))
 
-function cuts(sink: StructureSink, works: Earthworks): void {
+function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
   const f = sink.frame, m = f.mToN
   for (const w of works.ways) {
     const runs = works.openOn.get(w.id)
@@ -249,6 +253,7 @@ function cuts(sink: StructureSink, works: Earthworks): void {
     const z0 = f.groundZ(p.x, p.y), z1 = f.groundZ(q.x, q.y)
     sink.flat([shift(p, n, -h), shift(q, n, -h), shift(q, n, h), shift(p, n, h)], [z0, z1, z1, z0], ASPHALT)
   }
+  yield
   // …and one sheet under all of it. The opening shows whatever is behind it,
   // and between two ways that part there must not be sky.
   for (const r of works.cuts) {
@@ -259,6 +264,7 @@ function cuts(sink: StructureSink, works: Earthworks): void {
       sink.tri([v[i], v[j], v[k]], [z(v[i]), z(v[j]), z(v[k])], UP, FLOOR)
     }
   }
+  yield
   for (const r of works.cuts) for (const { a, b, inward } of edges(r)) {
     // An end is a ramp's top or a tunnel's mouth. Where it is neither, the road
     // stops at the edge of what was downloaded, and the hole has to be closed.
@@ -278,7 +284,7 @@ function cuts(sink: StructureSink, works: Earthworks): void {
   }
 }
 
-function banks(sink: StructureSink, works: Earthworks): void {
+function* banks(sink: StructureSink, works: Earthworks): Steps<void> {
   const f = sink.frame, m = f.mToN
   for (const w of works.ways) {
     const runs = works.bankOn.get(w.id)
@@ -287,15 +293,20 @@ function banks(sink: StructureSink, works: Earthworks): void {
       return w.halfWidthM + (works.besideM(p.x, p.y, e, w.id) ? 1.6 : BANK_SHOULDER_M)
     }, VERGE, 0.1)
   }
+  yield
   const guarded = (e: { a: RegionVertex; b: RegionVertex; inward: P2 }): boolean => {
     const { a, b, inward } = e
     if (a.cap || Math.min(a.roadM - a.groundM, b.roadM - b.groundM) < 0.9) return false
     return !works.besideM((a.x + b.x) / 2 - inward.x * 1.4, (a.y + b.y) / 2 - inward.y * 1.4, (a.roadM + b.roadM) / 2, '')
   }
   const barrier = (a: RegionVertex, b: RegionVertex, inward: P2, ta: number, tb: number): void => {
-    const ia = shift(a, inward, BARRIER_W_M / 2), ib = shift(b, inward, BARRIER_W_M / 2)
-    if (a.walk) sink.handrail(ia, ib, ta, tb, HANDRAIL_M)
-    else sink.beam(ia, ib, ta, tb, BARRIER_H_M, BARRIER_W_M, COPING)
+    if (a.walk) {
+      sink.handrail(shift(a, inward, BARRIER_W_M / 2), shift(b, inward, BARRIER_W_M / 2), ta, tb, HANDRAIL_M)
+      return
+    }
+    // In line with the one on the bridge this ramp leads to (deckBay), and as high.
+    const ia = shift(a, inward, BANK_BARRIER_IN_M), ib = shift(b, inward, BANK_BARRIER_IN_M)
+    sink.beam(ia, ib, ta, tb, BARRIER_H_M + DECK_OVER_BANK_M, BARRIER_W_M, COPING)
   }
   for (const r of works.banks) for (const { a, b, inward, keep } of keepLong([...edges(r)], guarded)) {
     const out = { x: -inward.x, y: -inward.y }
@@ -304,6 +315,7 @@ function banks(sink: StructureSink, works: Earthworks): void {
     sink.wall(a, b, ga, gb, ta, tb, out, CONCRETE, 0.78, 1)
     if (keep) barrier(a, b, inward, ta, tb)
   }
+  yield
   for (const r of works.spans) for (const { a, b, inward, keep } of keepLong([...edges(r)], guarded, 0)) {
     if (a.cap) continue
     const out = { x: -inward.x, y: -inward.y }, depth = 1 * m
@@ -528,9 +540,9 @@ export function frame(sink: StructureSink, a: P2, b: P2, baseA: number, baseB: n
 
 /** Everything the earthworks ask for. Pauses between kinds, for the main thread. */
 export function* appendEarthworks(sink: StructureSink, works: Earthworks): Steps<void> {
-  cuts(sink, works)
+  yield* cuts(sink, works)
   yield
-  banks(sink, works)
+  yield* banks(sink, works)
   spanSoffits(sink, works, works.spanOn)
   yield
   for (const p of works.portals) { portal(sink, p, works.portals); yield }

@@ -10,6 +10,7 @@ import { latLonToNormalized } from './geo-math'
 import * as THREE from 'three'
 import interchange from './__fixtures__/city/levels-interchange.json'
 import mouth from './__fixtures__/city/levels-tunnel-mouth.json'
+import tracks from './__fixtures__/city/levels-tracks.json'
 import embankment from './__fixtures__/city/levels-embankment.json'
 
 interface Scene {
@@ -37,6 +38,7 @@ function scene(json: unknown, lat: number, lon: number, relief?: (nx: number, ny
 const SITES: Array<[string, Scene]> = [
   ['interchange', scene(interchange, 41.449885, 2.1978)],
   ['tunnel mouth', scene(mouth, 41.401583, 2.184583)],
+  ['tracks under viaducts', scene(tracks, 41.449885, 2.1978)],
   ['embankment', scene(embankment, 35.65775, 139.7022)],
 ]
 const site = (name: string): Scene => SITES.find(([n]) => n === name)![1]
@@ -96,6 +98,57 @@ describe.each(SITES)('levels: %s', (_name, s) => {
     })
   })
 })
+
+describe.each(SITES)('what the earthworks join: %s', (_name, s) => {
+  const both = (['road', 'rail'] as const).map((k) => sceneEarthworks(s.features, s.opts, k)!)
+
+  it('a cutting goes on as long as the way in it is sunk, whatever passes over', () => {
+    const cut: string[] = []
+    for (const works of both) {
+      const at = new Map<string, Array<{ w: (typeof works.ways)[number]; s: number; down: number }>>()
+      for (const w of works.ways) for (const i of [0, w.points.length - 1]) {
+        const p = w.points[i], k = `${w.functional}:${p.x.toFixed(1)}:${p.y.toFixed(1)}`
+        const list = at.get(k) ?? []
+        list.push({ w, s: w.stationM[i], down: w.groundM[i] - w.elevationM[i] }); at.set(k, list)
+      }
+      const isOpen = (e: { w: { id: string }; s: number }): boolean =>
+        (works.openOn.get(e.w.id) ?? []).some(([a, b]) => e.s >= a - 0.6 && e.s <= b + 0.6)
+      for (const list of at.values()) if (list.some(isOpen)) for (const e of list) {
+        if (e.w.structure !== 'tunnel' && e.w.drawn && e.down > 0.35 && !isOpen(e)) cut.push(`${e.w.id} ${e.down.toFixed(1)} m down`)
+      }
+    }
+    expect(cut).toEqual([])
+  })
+
+  it('the next piece of a road is not a second road beside it', () => {
+    for (const works of both) for (const w of works.ways) {
+      if (!works.bankOn.has(w.id)) continue
+      for (const i of [0, w.points.length - 1]) {
+        const p = w.points[i], q = w.points[i === 0 ? 1 : i - 1], l = Math.hypot(q.x - p.x, q.y - p.y) || 1
+        const next = works.ways.filter((o) => o !== w && [o.points[0], o.points[o.points.length - 1]].some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 0.1))
+        // Alone with its continuation: nothing else within reach of its edge.
+        for (const side of [-1, 1]) {
+          const x = p.x - (q.y - p.y) / l * w.halfWidthM * side, y = p.y + (q.x - p.x) / l * w.halfWidthM * side
+          const others = works.ways.some((o) => o !== w && !next.includes(o) && o.points.some((_, k) => k > 0
+            && near(x, y, o.points[k - 1], o.points[k]) < o.halfWidthM + 0.3))
+          const straight = next.every((o) => {
+            const e = Math.hypot(o.points[0].x - p.x, o.points[0].y - p.y) < 0.1 ? [o.points[0], o.points[1]] : [o.points[o.points.length - 1], o.points[o.points.length - 2]]
+            const m = Math.hypot(e[1].x - e[0].x, e[1].y - e[0].y) || 1
+            return ((e[1].x - e[0].x) * (q.x - p.x) + (e[1].y - e[0].y) * (q.y - p.y)) / (l * m) < -0.999
+          })
+          if (!others && straight && next.length === 1) expect(works.besideM(x, y, w.elevationM[i], w.id), w.id).toBe(false)
+        }
+      }
+    }
+  })
+})
+
+/** Distance from a point to a segment. */
+function near(x: number, y: number, a: { x: number; y: number }, b: { x: number; y: number }): number {
+  const dx = b.x - a.x, dy = b.y - a.y
+  const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)))
+  return Math.hypot(x - a.x - dx * t, y - a.y - dy * t)
+}
 
 describe('a tunnel mouth', () => {
   const s = site('tunnel mouth')
