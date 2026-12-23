@@ -1670,11 +1670,6 @@ const ISLAND_TONE: [number, number, number] = [0.52, 0.51, 0.49]
 /** Sauló, Barcelona's park-path sand. */
 const SAULO_TONE: [number, number, number] = [0.76, 0.66, 0.49]
 
-/** A ground way this far above the terrain is a ramp, and gets walls. */
-const RAMP_WALL_MIN_M = 0.45
-/** Ramp walls are rendered concrete: lighter than the asphalt edge they replace. */
-const RAMP_WALL_SHADE = 1.45
-
 /** The painted safety line along a platform edge. */
 const PLATFORM_EDGE: [number, number, number] = [0.86, 0.72, 0.25]
 /** Width of that line, metres — generous so it survives at map scale. */
@@ -2217,7 +2212,7 @@ function* linearLayerSteps(
    */
   const pushSurfaceQuad = (
     quad: THREE.Vector2[], tone: [number, number, number], drop: number,
-    deck: { soffit: boolean; parapet: number; thickness: number; rampWalls?: boolean } =
+    deck: { soffit: boolean; parapet: number; thickness: number } =
       { soffit: false, parapet: 0, thickness: 0 },
   ): void => {
     if (buriedHere(quad)) return
@@ -2260,20 +2255,13 @@ function* linearLayerSteps(
 
     // Edge faces down both sides. On the ground this is a kerb; held clear of
     // it, the same faces are the deck's fascia — see `deck-profile`.
-    // A way ON THE GROUND that has climbed off it — the approach ramp of a
-    // bridge, which the solver lifts at the legal grade — is a solid ramp in
-    // reality: walls down to the ground either side. With a kerb's 5 cm lip it
-    // was a ribbon hanging in the air, black from underneath (measured on the
-    // footbridge approaches in the Ciutadella, 3.8 m up on a `footway`).
-    const bottom = (v: THREE.Vector2, z: number): number =>
-      deck.rampWalls ? Math.min(z - drop, frame.groundZ(v.x, v.y) + lift - drop) : z - drop
-    const wall = deck.rampWalls ? gain(tone, RAMP_WALL_SHADE) : side
+    // The walls of a ramp up to a bridge are not here: see road-structures.
     for (const [e0, e1] of [[l0, l1], [r1, r0]] as const) {
       const z0 = structuralZ(e0.x, e0.y) + lift
       const z1 = structuralZ(e1.x, e1.y) + lift
-      const b0 = bottom(e0, z0)
-      const b1 = bottom(e1, z1)
-      const c = (b0 < z0 - drop - 1e-12 || b1 < z1 - drop - 1e-12) ? wall : side
+      const b0 = z0 - drop
+      const b1 = z1 - drop
+      const c = side
       for (const [v, z] of [[e0, z0], [e1, z1], [e1, b1]] as const) {
         positions.push(v.x, v.y, z)
         colors.push(c[0], c[1], c[2])
@@ -2880,10 +2868,6 @@ function* linearLayerSteps(
         soffit: profile.soffit,
         parapet: profile.parapetM * mToN,
         thickness: PARAPET_T_M * mToN,
-        // Ground-tagged, but lifted somewhere along its length by a structure
-        // it leads onto: build it as a ramp, walled down to the terrain.
-        rampWalls: !structures && !profile.soffit && solved !== undefined
-          && solved.elevationM.some((e, k) => e - solved.groundM[k] > RAMP_WALL_MIN_M),
       }
       const ribbonRough = surfaceOf.get(ribbon.sourceId)
       const ribbonStart = ribbonRough === undefined ? -1 : positions.length / 3

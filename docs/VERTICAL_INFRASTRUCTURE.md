@@ -115,7 +115,7 @@ Two consequences worth naming:
 * `tunnel=building_passage` and `covered=yes` resolve to **at grade**. They are arcades and
   gateways — the ground floor of the street. A blanket "tunnel means delete" removed 114 of
   the 226 tunnel-tagged ways in the benchmark district, 95 of which carry no other signal.
-* `layer < 0` with no tunnel tag resolves to an **open trench**. That is the only thing
+* `layer < 0` with no tunnel tag, or `cutting=yes`, resolves to an **open trench**. That is the only thing
   identifying a ring road in a cutting; draped on the surface it runs through the district
   it is supposed to pass beneath.
 
@@ -197,14 +197,40 @@ Two responses, and they are not the same job:
   water overrides the raster outright, because a harbour of artefacts has no ground in the
   window to find.
 * **Deforming the terrain to accommodate infrastructure is not done.** Bridges live above
-  the ground and tunnels below it. The surface is not cut to reveal a trench or flattened
-  to seat a deck.
+  the ground and tunnels below it. The height grid is never carved; where the ground has to
+  be open, it is opened when it is drawn (next section).
 
-A carriageway that ends up below the resolved ground is simply **not drawn**. That places
-the portal exactly where the alignment crosses the surface — no portal geometry, no
-marker, no special case — and the ramps descending into it still read as *entering*
-something rather than stopping. Drawn instead, it would z-fight through the hillside or be
-occluded anyway.
+### Cuttings, tunnel mouths, banks
+
+`sunk-ways.ts` gives every way that goes below the street a depth: tunnels their headroom
+plus a roof, trenches 4.5 m (less where the relief already shows the cut), and the street
+that leads to them a ramp. `earthworks.ts` turns those levels into regions: **cuts**
+(ground open), **banks** (raised on earth), **spans** (a bank with something passing
+through it) and **portals**. `road-structures.ts` builds the concrete: retaining walls with
+coping and handrail, headwalls and bores that go dark over 24 m, deck sides, soffits,
+barriers, piers. Neighbouring strips are merged first, so there is no wall between two
+carriageways of one trench or one deck. A dip that nowhere reaches 1 m is not dug.
+
+**How the ground is opened.** Terrain, map tiles, paving, grass and kerbs come from half a
+dozen builders and shaders. None of them learns about holes. The inside of the trench is
+drawn first (`renderOrder` -20), then an invisible lid over the opening (-18: depth, no
+colour), so whatever belongs to the ground fails its depth test there. It is the same with
+the relief on or off. `groundHeightAt` answers with the level of the road inside an opening,
+and street furniture and trees keep out of it (`openingAt`, `clearOfOpenings`).
+
+Raised and sunk parts write depth and are not part of the coplanar asphalt stack: a ramp
+wall in that stack was painted over the road in front of it.
+
+**All of this is estimated.** OSM says that a road is in a tunnel, not how deep. The meshes
+carry `userData.approximate` and `confidence: 'estimated'`.
+
+A few readings of the tags that matter:
+
+* A short tunnel (up to 60 m, no layer) with only bridges above it is the shadow of a
+  viaduct: `covered`, at grade, drawn.
+* A street mapped as a tunnel under a line on an `embankment` stays at grade and the line is
+  raised.
+* A row of mouths side by side stands in one oblique headwall (`Portal.skew`).
 
 ---
 
@@ -366,6 +392,7 @@ rather than only *that* it is wrong.
 | `vertical.test.ts` | Tag semantics, the resolution hierarchy, the slope solver |
 | `vertical-network.test.ts` | The six synthetic scenarios, crossings, adversarial cases, fast-path equivalence against an exhaustive reference |
 | `vertical-mesh.test.ts` | **Solver output vs rendered geometry** — the regression for the one-quad bridge, portals, C0 continuity, terrain ON/OFF parity, geometry density |
+| `earthworks.test.ts`, `city-levels.test.ts` | Openings, mouths, platforms over streets; an interchange, a tunnel mouth and an embankment from real OSM data |
 | `terrain-integration.test.ts` | Every layer against one shared surface, under exaggeration |
 | `coastline.test.ts` | The sea, from a directed shore: which side is water, bays, split ways, dangling shorelines |
 | `hotel-vela-ifc.test.ts` | The landmark: a form the extruder could not have produced |

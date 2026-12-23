@@ -20,7 +20,7 @@ import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import type { EarthWay, Earthworks, P2, Portal, Region, RegionVertex } from './earthworks'
 import { BANK_SHOULDER_M, onMouth, TRENCH_SHOULDER_M } from './earthworks'
-import { runToEnd, type Steps } from './steps'
+import type { Steps } from './steps'
 
 export type RGB = readonly [number, number, number]
 
@@ -440,7 +440,7 @@ const PLATFORM_SLAB_M = 1.2
  * Beside a line on a viaduct (`onLegs`) it stands on shafts instead.
  */
 export function platformBase(
-  sink: StructureSink, works: Earthworks, ring: ReadonlyArray<P2>, faces: ReadonlyArray<readonly [number, number, number]>,
+  sink: StructureSink, works: Earthworks, ring: ReadonlyArray<P2>, faces: ReadonlyArray<ReadonlyArray<number>>,
   topZ: (p: P2) => number, elevationM: number, onLegs: boolean,
 ): void {
   const d = PLATFORM_SLAB_M * sink.frame.mToN
@@ -535,8 +535,6 @@ export function* appendEarthworks(sink: StructureSink, works: Earthworks): Steps
   yield
   for (const p of works.portals) { portal(sink, p, works.portals); yield }
 }
-
-export const appendEarthworksNow = (sink: StructureSink, works: Earthworks): void => runToEnd(appendEarthworks(sink, works))
 
 /** Drawn before everything else, so the lid can close over what is inside. */
 export const INTERIOR_ORDER = -20
