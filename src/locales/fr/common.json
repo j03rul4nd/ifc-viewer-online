@@ -126,7 +126,7 @@
   "upload": {
     "idle": {
       "title": "Ouvrir un fichier IFC",
-      "subtitle": "Traitement local — rien ne quitte votre navigateur",
+      "subtitle": "Traité sur votre appareil — rien n'est envoyé sans votre demande",
       "browse": "Parcourir",
       "dropHint": "Déposez votre fichier .ifc ici",
       "releaseToOpen": "Relâcher pour ouvrir",

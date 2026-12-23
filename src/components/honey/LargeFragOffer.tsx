@@ -87,6 +87,7 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
       {state.phase === 'idle' && (
         <>
           <p>{t(signedIn ? 'large.offerSignedIn' : 'large.offer', { name: file.name, size: sizeMb })}</p>
+          <p className="text-[11px] text-[var(--text-faint)]" data-testid="large-upload-note">{t('large.uploadNote')}</p>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void send()} className={`${btn} border-[var(--accent)] text-[var(--accent)]`}>{t('large.convert')}</button>
             <SendQuota kind="large_frag" />

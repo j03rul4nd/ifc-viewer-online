@@ -96,35 +96,35 @@ function tweakHtml(template: string, meta: PageMeta): string {
 const PRIVACY_FAQ = [
   {
     q: 'Does IFC Viewer Online upload my IFC model files to any server?',
-    a: 'No. All IFC parsing, 3D rendering, and validation run inside your browser via WebAssembly. The file content never leaves your device. You can verify this in your browser\'s DevTools Network tab — you will see zero outbound requests carrying IFC data.',
+    a: 'No, not unless you ask it to. Opening, viewing and validating an IFC run inside your browser via WebAssembly, and the file stays on your device. Two optional features upload files, only when you are signed in and press their button: sending a deliverable to your team, and converting a large model on our server where that is offered.',
   },
   {
     q: 'Is IFC Viewer Online safe to use with confidential project data and NDA-governed models?',
-    a: 'Yes. Because model data never reaches any server, there is no data transfer event that would implicate an NDA or client confidentiality obligation. The tool processes files locally — your browser is the analysis environment, not a cloud service.',
+    a: 'The viewer and the validator process files locally, so opening a model does not transfer it to anyone. The optional send and convert features do upload files to our server, and anyone with the resulting link can download them, so do not use them for a project whose NDA forbids it.',
   },
   {
     q: 'Is IFC Viewer Online GDPR compliant?',
-    a: 'Yes. Model files are processed client-side only — they never reach any server and therefore fall outside GDPR\'s data processing scope for model content. Analytics use PostHog in memory-only mode (no tracking cookies). Email is collected only with explicit consent. A full Privacy Policy is published at /privacy.',
+    a: 'Models opened in the viewer are processed on your device and do not reach us. If you use an optional upload feature, files are stored in Western Europe, the link expires after 7 days (up to 90 days on paid plans) and the files are then deleted. Analytics use PostHog in memory-only mode (no tracking cookies). The full Privacy Policy is published at /privacy.',
   },
   {
     q: 'What data does IFC Viewer Online collect?',
-    a: 'Anonymous usage events (e.g. "file opened", "validation ran") via PostHog — no model content, no filenames, no property values. Email addresses only if voluntarily submitted. Validation issue summaries only if the user explicitly clicks Share Report.',
+    a: 'Anonymous usage events (e.g. "file opened", "validation ran") via PostHog, with no model content, filenames or property values. Email addresses if you submit them or create an account. Validation issue summaries only if you click Share Report. Files, their names and your account email only if you use the optional send or convert features.',
   },
   {
     q: 'Do I need a Data Processing Agreement (DPA) to use IFC Viewer Online?',
-    a: 'No DPA is required for model data, because IFC files never reach our servers — there is no data processor relationship under GDPR Article 28 for model content. If you subscribe to email updates, email processing via Resend is covered by the Privacy Policy.',
+    a: 'Not for opening or validating models in the browser, because those files do not reach us. If your organisation wants to use the optional send or convert features with files that contain personal data, contact us first about a data processing agreement.',
   },
   {
     q: 'Where are IFC Viewer Online\'s servers located?',
-    a: 'The application is a static site hosted on Vercel (no model processing server). Analytics run on PostHog (US-hosted). Shared reports run on Cloudflare Workers (global edge). None of these receive IFC model data.',
+    a: 'The site is served by Cloudflare. Analytics run on PostHog in the European Union. Files you choose to upload are stored with Cloudflare in Western Europe, and large models are converted on a server we run ourselves. Models you only open in the browser are not sent to any of them.',
   },
   {
     q: 'Can we use IFC Viewer Online in a public sector or defence project?',
-    a: 'For standard commercial confidentiality and NDA-governed projects, yes — model data never leaves the device. For projects with classified data handling requirements, assess whether the browser environment meets your classification requirements as you would for any browser-based tool.',
+    a: 'For standard commercial confidentiality, the viewer and validator keep the model on your device; leave the optional send and convert features unused if files must not be uploaded. For projects with classified data handling requirements, assess whether the browser environment meets your classification requirements as you would for any browser-based tool.',
   },
   {
     q: 'Is the IFC Viewer Online source code auditable?',
-    a: 'Yes. The full source code is MIT-licensed and publicly available on GitHub (github.com/j03rul4nd/ifc-viewer-online). Your security team can audit the codebase and confirm the absence of data exfiltration code.',
+    a: 'Yes. The full source code is MIT-licensed and publicly available on GitHub (github.com/j03rul4nd/ifc-viewer-online). Your security team can audit the codebase and check exactly when a file is uploaded.',
   },
 ]
 
@@ -139,14 +139,14 @@ export const LEGAL_PAGES: PageMeta[] = [
     // Nobody clicks a privacy policy from a search result, but a title Google
     // chops mid-word still looks careless on the page it does rank for. Kept to
     // the same budget as everything else. See scripts/seo/serp-budget.test.ts.
-    title: 'Privacy Policy — IFC Viewer Online | No Uploads, No Cookies',
+    title: 'Privacy Policy — IFC Viewer Online | Local by Default',
     description:
-      'IFC Viewer Online Privacy Policy. Model files are processed entirely in your browser — zero uploads, zero tracking cookies, GDPR-compliant analytics.',
+      'IFC Viewer Online Privacy Policy. Models open in your browser and are uploaded only if you ask to send or convert a file. No tracking cookies.',
     keywords:
       'IFC viewer privacy policy, BIM tool GDPR compliance, IFC file security, online IFC viewer NDA safe, BIM data privacy, IFC viewer no upload, GDPR BIM tool, IFC viewer data handling',
     canonical: `${SITE}/privacy/`,
     ogImageAlt:
-      'IFC Viewer Online Privacy Policy — browser-native IFC processing, zero uploads, GDPR compliant',
+      'IFC Viewer Online Privacy Policy — browser-native IFC processing, uploads only when you ask',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
@@ -166,7 +166,7 @@ export const LEGAL_PAGES: PageMeta[] = [
     slug: 'terms',
     title: 'Terms of Use — IFC Viewer Online | Free IFC Viewer',
     description:
-      'Terms of Use for IFC Viewer Online. Free, browser-native IFC viewer and validator — files never leave your device. Results are informational only.',
+      'Terms of Use for IFC Viewer Online. Free browser-based IFC viewer. Files stay on your device unless you upload them. Results are informational only.',
     keywords:
       'IFC viewer terms of use, BIM tool terms of service, online IFC viewer legal, free IFC viewer terms, IFC validator disclaimer',
     canonical: `${SITE}/terms/`,
@@ -177,7 +177,7 @@ export const LEGAL_PAGES: PageMeta[] = [
       '@type': 'WebPage',
       name: 'Terms of Use — IFC Viewer Online',
       description:
-        'Terms of Use for IFC Viewer Online — a free, browser-native IFC viewer and validator. Files never leave the user\'s device. Validation results are informational only.',
+        'Terms of Use for IFC Viewer Online — a free, browser-native IFC viewer and validator. Files stay on the user\'s device unless they choose to upload them. Validation results are informational only.',
       url: `${SITE}/terms/`,
       inLanguage: 'en',
       publisher: { '@type': 'Organization', name: 'IFC Viewer Online', url: SITE },

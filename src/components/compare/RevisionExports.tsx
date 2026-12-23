@@ -123,6 +123,7 @@ export default function RevisionExports({ viewerApiRef, rows, reviews, onDone }:
       {jobsEnabled() && <SendQuota kind="honey_compare" refreshKey={quotaKey} />}
       {busy && <span className="text-[10.5px] text-[var(--text-faint)] tabular-nums whitespace-nowrap">{progress}</span>}
     </div>
+    {jobsEnabled() && !sent && rows.length > 0 && <p className="mt-1 max-w-[360px] text-right text-[10.5px] text-[var(--text-faint)]" data-testid="rc-upload-note">{tj('uploadNote')}</p>}
     {sent && (
       <div className="w-full max-w-[360px]">
         <JobResultPanel result={sent} kind="honey_compare" onRetry={() => { setSent(null); void run('send') }} onClose={() => setSent(null)} />
