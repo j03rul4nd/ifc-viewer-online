@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} passos",
   "{{count}} steps_one": "{{count}} pas",
   "{{count}} waiting for you": "{{count}} esperant la teva resposta",
-  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} crèdits → {{total}} al mes a API ({{perFile}} per fitxer).",
+  "{{checks}} checks → {{total}} a month on the API plan ({{perFile}} per file).": "{{checks}} comprovacions → {{total}} al mes a l'API ({{perFile}} per fitxer).",
   "{{done}} of {{total}}": "{{done}} de {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · afegeix una altra adreça per al teu equip de comptabilitat",
   "{{job}} failed on {{file}}": "{{job}} ha fallat a {{file}}",
@@ -210,7 +210,6 @@
   "Automation firings": "Execucions d’automatitzacions",
   "Automations": "Automatitzacions",
   "Available": "Disponible",
-  "Average size (MB)": "Mida mitjana (MB)",
   "Back": "Enrere",
   "Bad deliveries stopped before reaching the team": "Entregues dolentes aturades abans d’arribar a l’equip",
   "Badge": "Distintiu",
@@ -1163,7 +1162,6 @@
   "Stop": "Atura",
   "Stop bad supplier models at the door": "Aturar a la porta els models dolents de proveïdors",
   "Stopped": "Aturat",
-  "Stored (GB)": "Emmagatzemat (GB)",
   "Stored once, encrypted": "Es desa una vegada, xifrat",
   "Stuck? <0>Ask us</0> — a person answers within one working day.": "Encallat? <0>Pregunta'ns</0>: una persona respon en un dia feiner.",
   "Studio": "Studio",
@@ -2436,8 +2434,9 @@
   "Image caption": "Peu d’imatge",
   "Federated model · v4 · 14 Oct 2026": "Model federat · v4 · 14 oct. 2026",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "Fes servir una imatge JPG, PNG o WebP d’1 MB o menys.",
-  "Without an image, the page uses the first saved view of the model.": "Sense imatge, la pàgina fa servir la primera vista desada del model.",
+  "Without an image, the page uses the first saved view of the model.": "Sense imatge, la pàgina fa servir la primera vista desada del model.",
   "P03": "P03",
   "P04": "P04",
-  "P05": "P05"
+  "P05": "P05",
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "El pla API inclou {{included}} comprovacions al mes i després {{perCheck}} per comprovació. Un fitxer és una comprovació, sigui quina sigui la mida."
 }

@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} ステップ",
   "{{count}} steps_one": "{{count}} ステップ",
   "{{count}} waiting for you": "{{count}} 件があなたの返信待ち",
-  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} クレジット → API で月 {{total}}（1 ファイルあたり {{perFile}}）。",
+  "{{checks}} checks → {{total}} a month on the API plan ({{perFile}} per file).": "{{checks}} 件のチェック → API プランで月 {{total}}（1 ファイルあたり {{perFile}}）。",
   "{{done}} of {{total}}": "{{total}} 件中 {{done}} 件",
   "{{email}} · add a second address for your accounts team": "{{email}} · 経理担当用に 2 つ目のアドレスを追加",
   "{{job}} failed on {{file}}": "{{job}} が {{file}} で失敗しました",
@@ -210,7 +210,6 @@
   "Automation firings": "自動化の実行回数",
   "Automations": "自動化",
   "Available": "利用可能",
-  "Average size (MB)": "平均サイズ（MB）",
   "Back": "戻る",
   "Bad deliveries stopped before reaching the team": "チームに届く前に止めた不良納品",
   "Badge": "バッジ",
@@ -1163,7 +1162,6 @@
   "Stop": "停止",
   "Stop bad supplier models at the door": "不良なサプライヤーモデルを入口で止める",
   "Stopped": "停止中",
-  "Stored (GB)": "保存量（GB）",
   "Stored once, encrypted": "一度だけ暗号化して保存",
   "Stuck? <0>Ask us</0> — a person answers within one working day.": "困っていますか？<0>お問い合わせ</0>ください。担当者が 1 営業日以内に返信します。",
   "Studio": "Studio",
@@ -2436,8 +2434,9 @@
   "Image caption": "画像のキャプション",
   "Federated model · v4 · 14 Oct 2026": "統合モデル · v4 · 2026年10月14日",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "1 MB以下のJPG、PNG、WebP画像を使ってください。",
-  "Without an image, the page uses the first saved view of the model.": "画像がない場合は、モデルの最初の保存ビューを使います。",
+  "Without an image, the page uses the first saved view of the model.": "画像がない場合は、モデルの最初の保存ビューを使います。",
   "P03": "P03",
   "P04": "P04",
-  "P05": "P05"
+  "P05": "P05",
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "API プランには月 {{included}} 件のチェックが含まれ、超過分は 1 件 {{perCheck}} です。ファイルはサイズに関係なく 1 件のチェックです。"
 }

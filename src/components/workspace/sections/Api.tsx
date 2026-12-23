@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { SectionProps } from '../registry'
-import { quoteApi } from '../../../lib/plans/api-cost'
+import { quoteApiChecks } from '../../../lib/plans/api-cost'
+import { PRICES } from '../../../lib/pricing/plans'
 import { fmtEur } from '../../../lib/pricing/checkout'
 import { Banner, Head, Panel, Field, inputClass, CopyField, fmtInt, SectionLabel } from '../ui'
 import { SoonBanner } from '../Soon'
@@ -26,7 +27,13 @@ export default function Api(_: SectionProps) {
       <Head title={tx('API')} sub={tx('The client SDK is free and has no limits. Hosted calls — validating on our servers, storing, comparing — use credits.')} />
       {!live && <SoonBanner section="api" />}
       {credits.error && <Banner tone="warn" title={tx('Not connected')}>{credits.error.code === 'plan_required' ? tx('Your workspace plan does not include this yet.') : credits.error.message ?? credits.error.code}</Banner>}
-      {(!live || credits.source === 'live') && (
+      {live && plan === 'developer' && (
+        // The API plan is billed per check on Stripe's meter, never in credits.
+        <Panel className="p-5 mb-8">
+          <p className="text-[13.5px]">{tx('The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.', { included: fmtInt(PRICES.api.includedChecks), perCheck: fmtEur(PRICES.api.perCheck) })}</p>
+        </Panel>
+      )}
+      {(!live || credits.source === 'live') && !(live && plan === 'developer') && (
         <Panel className="p-5 mb-8">
           <p className="text-[12px] text-[var(--text-faint)]">{tx('This month')}</p>
           <p className="text-[22px] font-semibold tabular-nums mt-1">{fmtInt(used)} <span className="text-[13px] font-normal text-[var(--text-dim)]">/ {fmtInt(included)} {tx('credits')}</span></p>
@@ -50,20 +57,16 @@ export default function Api(_: SectionProps) {
 function CostEstimate() {
   const tx = useTx()
   const [files, setFiles] = useState(1200)
-  const [avgMb, setAvgMb] = useState(60)
-  const [storedGb, setStoredGb] = useState(20)
-  const q = quoteApi({ files, avgMb, storedGb })
+  const q = quoteApiChecks(files)
   return (
     <>
       <SectionLabel>{tx('Estimate your cost')}</SectionLabel>
       <Panel className="p-5">
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label={tx('Files a month')}><input type="number" min={0} value={files} onChange={(e) => setFiles(Number(e.target.value))} className={inputClass} /></Field>
-          <Field label={tx('Average size (MB)')}><input type="number" min={1} value={avgMb} onChange={(e) => setAvgMb(Number(e.target.value))} className={inputClass} /></Field>
-          <Field label={tx('Stored (GB)')}><input type="number" min={0} value={storedGb} onChange={(e) => setStoredGb(Number(e.target.value))} className={inputClass} /></Field>
         </div>
         <p className="mt-4 text-[13.5px]" aria-live="polite">
-          {tx('{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).', { credits: fmtInt(q.credits), total: fmtEur(q.totalEur), perFile: fmtEur(q.perFileEur) })}
+          {tx('{{checks}} checks → {{total}} a month on the API plan ({{perFile}} per file).', { checks: fmtInt(q.checks), total: fmtEur(q.totalEur), perFile: fmtEur(q.perFileEur) })}
         </p>
       </Panel>
     </>

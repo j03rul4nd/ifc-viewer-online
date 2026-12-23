@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} Schritte",
   "{{count}} steps_one": "{{count}} Schritt",
   "{{count}} waiting for you": "{{count}} warten auf Ihre Antwort",
-  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} Credits → {{total}} pro Monat mit API ({{perFile}} pro Datei).",
+  "{{checks}} checks → {{total}} a month on the API plan ({{perFile}} per file).": "{{checks}} Prüfungen → {{total}} im Monat im API-Tarif ({{perFile}} pro Datei).",
   "{{done}} of {{total}}": "{{done}} von {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · fügen Sie eine zweite Adresse für Ihre Buchhaltung hinzu",
   "{{job}} failed on {{file}}": "{{job}} ist bei {{file}} fehlgeschlagen",
@@ -210,7 +210,6 @@
   "Automation firings": "Automatisierungsläufe",
   "Automations": "Automatisierungen",
   "Available": "Verfügbar",
-  "Average size (MB)": "Ø Größe (MB)",
   "Back": "Zurück",
   "Bad deliveries stopped before reaching the team": "Schlechte Lieferungen gestoppt, bevor sie das Team erreichen",
   "Badge": "Badge",
@@ -1163,7 +1162,6 @@
   "Stop": "Stoppen",
   "Stop bad supplier models at the door": "Schlechte Lieferantenmodelle an der Tür stoppen",
   "Stopped": "Gestoppt",
-  "Stored (GB)": "Gespeichert (GB)",
   "Stored once, encrypted": "Einmal gespeichert, verschlüsselt",
   "Stuck? <0>Ask us</0> — a person answers within one working day.": "Festgefahren? <0>Fragen Sie uns</0> — ein Mensch antwortet innerhalb eines Werktags.",
   "Studio": "Studio",
@@ -2436,8 +2434,9 @@
   "Image caption": "Bildunterschrift",
   "Federated model · v4 · 14 Oct 2026": "Föderiertes Modell · v4 · 14. Okt. 2026",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "Verwenden Sie ein JPG-, PNG- oder WebP-Bild bis 1 MB.",
-  "Without an image, the page uses the first saved view of the model.": "Ohne Bild zeigt die Seite die erste gespeicherte Ansicht des Modells.",
+  "Without an image, the page uses the first saved view of the model.": "Ohne Bild zeigt die Seite die erste gespeicherte Ansicht des Modells.",
   "P03": "P03",
   "P04": "P04",
-  "P05": "P05"
+  "P05": "P05",
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "Der API-Tarif enthält {{included}} Prüfungen im Monat, danach {{perCheck}} pro Prüfung. Eine Datei ist eine Prüfung, egal wie groß."
 }

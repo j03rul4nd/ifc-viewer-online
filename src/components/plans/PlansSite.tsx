@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, Clock, ArrowRight } from 'lucide-react'
 import { PLAN_DEFS, ADDONS, FOUNDER_OFFER, RECEPTION_UNLIMITED_EUR, planDef } from '../../lib/plans/plans'
 import { PAID_FEATURE_DEFS, INTEGRATIONS, featuresForPlan } from '../../lib/plans/features'
-import { quoteApi, validationCredits, API_CREDIT_EUR, MB_PER_CREDIT, CREDITS_PER_GB_MONTH } from '../../lib/plans/api-cost'
+import { quoteApiChecks } from '../../lib/plans/api-cost'
 import { AI_ACTIONS, AI_CREDIT_EUR, AI_DISCLAIMER, MIN_AI_MARGIN, estimateAi } from '../../lib/plans/ai-credits'
 import type { FeatureStatus, PaidFeatureDef, PlanDef, PlanKey } from '../../lib/plans/types'
 import { trackPricingIntent } from '../../lib/analytics'
@@ -236,35 +236,30 @@ function ReceptionPage() {
 
 function ApiPage() {
   const [files, setFiles] = useState(1500)
-  const [avgMb, setAvgMb] = useState(60)
-  const [storedGb, setStoredGb] = useState(50)
-  const q = quoteApi({ files, avgMb, storedGb })
+  const q = quoteApiChecks(files)
+  const included = PRICES.api.includedChecks.toLocaleString('en')
   const field = 'w-full h-[36px] rounded-[8px] border border-[var(--border-control)] bg-[var(--surface-2)] px-2.5 text-[13px]'
   return (
     <>
       <Hero kicker="Developer API" title="Validate IFC from your platform. Guided pilot, pay only for what you use."
         body="The client SDK runs in your users' browsers with no request limits and stays free. The hosted API validates, stores and compares on EU servers for platforms, CDEs and AI agents.">
         <Cta plan="developer" label="Get an API key" />
-        <span className="text-[13px] text-[var(--text-dim)]">{EUR(planDef('developer').monthlyEur ?? 0)} a month, 5,000 credits included</span>
+        <span className="text-[13px] text-[var(--text-dim)]">{EUR(PRICES.api.monthly)} a month, {included} checks included, then {EUR(PRICES.api.perCheck)} per check</span>
       </Hero>
-      <h2 className="text-[18px] font-semibold mb-3">What a credit buys</h2>
+      <h2 className="text-[18px] font-semibold mb-3">What a check is</h2>
       <table className="w-full text-[13px] rounded-[12px] border border-[var(--border)] overflow-hidden mb-10">
         <tbody className="divide-y divide-[var(--border)]">
-          <tr><td className="px-4 py-2.5">Validate a file up to {MB_PER_CREDIT} MB</td><td className="px-4 py-2.5 text-right">1 credit</td></tr>
-          <tr><td className="px-4 py-2.5">Each further {MB_PER_CREDIT} MB started</td><td className="px-4 py-2.5 text-right">+1 credit (400 MB = {validationCredits(400)})</td></tr>
-          <tr><td className="px-4 py-2.5">Store 1 GB for a month (coming)</td><td className="px-4 py-2.5 text-right">{CREDITS_PER_GB_MONTH} credits</td></tr>
-          <tr><td className="px-4 py-2.5">Over the included credits</td><td className="px-4 py-2.5 text-right">{EUR(API_CREDIT_EUR)} each</td></tr>
-          <tr><td className="px-4 py-2.5">Job failed on our side</td><td className="px-4 py-2.5 text-right">Credits returned</td></tr>
+          <tr><td className="px-4 py-2.5">Validate one file, whatever its size</td><td className="px-4 py-2.5 text-right">1 check</td></tr>
+          <tr><td className="px-4 py-2.5">Included every month</td><td className="px-4 py-2.5 text-right">{included} checks</td></tr>
+          <tr><td className="px-4 py-2.5">Over the included checks</td><td className="px-4 py-2.5 text-right">{EUR(PRICES.api.perCheck)} each</td></tr>
         </tbody>
       </table>
       <h2 className="text-[18px] font-semibold mb-3">Estimate your bill</h2>
       <div className="rounded-[12px] border border-[var(--border)] p-5">
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="text-[12.5px]">Files a month<input type="number" min={0} value={files} onChange={(e) => setFiles(Number(e.target.value))} className={`${field} mt-1`} /></label>
-          <label className="text-[12.5px]">Average size (MB)<input type="number" min={1} value={avgMb} onChange={(e) => setAvgMb(Number(e.target.value))} className={`${field} mt-1`} /></label>
-          <label className="text-[12.5px]">Stored (GB)<input type="number" min={0} value={storedGb} onChange={(e) => setStoredGb(Number(e.target.value))} className={`${field} mt-1`} /></label>
         </div>
-        <p className="text-[15px] mt-4 tabular-nums" aria-live="polite"><strong>{EUR(q.totalEur)}</strong> a month · {q.credits.toLocaleString('en')} credits ({q.overage.toLocaleString('en')} over the included 5,000) · {EUR(q.perFileEur)} per file</p>
+        <p className="text-[15px] mt-4 tabular-nums" aria-live="polite"><strong>{EUR(q.totalEur)}</strong> a month · {q.checks.toLocaleString('en')} checks ({q.overage.toLocaleString('en')} over the included {included}) · {EUR(q.perFileEur)} per file</p>
       </div>
       <h2 className="text-[18px] font-semibold mt-12 mb-3">Endpoints</h2>
       <pre className="text-[12.5px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] p-4 overflow-x-auto">{`POST /v1/validate        IFC + IDS/EIR profile → run id
