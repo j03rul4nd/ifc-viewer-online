@@ -16,11 +16,14 @@ const RING_C = 2 * Math.PI * RING_R
 
 export default function ClientHealthBadge() {
   const { t } = useTranslation('client')
-  const { run, canRun, isRunning, progress, result } = useValidationRunner()
+  const { run, canRun, needsIfc, isRunning, progress, result } = useValidationRunner()
 
   const score = result?.qualityScore ?? null
   const tier = score !== null ? clientScoreTier(score) : null
   const color = tier ? clientScoreColor(tier) : 'var(--accent)'
+
+  // Nothing to verify without the original IFC, and no score to show.
+  if (needsIfc && result === null) return null
 
   return (
     <motion.div

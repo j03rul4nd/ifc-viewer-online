@@ -48,6 +48,7 @@ import { predictScoreAfter } from '../lib/fix/score-delta'
 import { runFixChecks, summarizeFixBatch } from '../lib/fix/fix-run'
 import { benchmarkCandidates, defaultBenchmarkDeps } from '../lib/benchmark-guard'
 import { modelRegistry } from '../lib/model-registry'
+import { lacksIfc, needsIfcText } from '../lib/ifc-availability'
 import { detectAuthoringToolFromBuffer } from '../lib/ifc-authoring-tool'
 import { resolveAdviceModelId } from '../lib/autofix/diagnosis-stats'
 import { DEMO_FILENAMES } from '../demo-models/models'
@@ -745,7 +746,7 @@ function EmptyStateNoModel() {
   )
 }
 
-function EmptyStateNotValidated() {
+function EmptyStateNotValidated({ needsIfc }: { needsIfc: boolean }) {
   const { t } = useTranslation('validation')
   return (
     <div className="flex flex-col items-center justify-center h-full gap-3 text-center px-6 py-4">
@@ -756,9 +757,9 @@ function EmptyStateNotValidated() {
         <path d="M24 21v4M24 27h.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
       <div className="space-y-1">
-        <p className="text-[12px] font-medium text-[var(--text-dim)]">{t('empty.modelReady')}</p>
-        <p className="text-[10px] text-[var(--text-faint)] max-w-[200px] leading-relaxed">
-          {t('empty.modelReadyDesc')}
+        {!needsIfc && <p className="text-[12px] font-medium text-[var(--text-dim)]">{t('empty.modelReady')}</p>}
+        <p className="text-[11px] text-[var(--text-dim)] max-w-[240px] leading-relaxed">
+          {needsIfc ? needsIfcText() : t('empty.modelReadyDesc')}
         </p>
       </div>
     </div>
@@ -1928,6 +1929,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
   }, [result, partialIssues, verifiedResolved])
   // A model validated without 3D (its geometry did not fit) has a result but no scene model.
   const hasModel = sceneModels.length > 0 || !!ifcBuffer || !!result
+  const needsIfc = sceneModels.length > 0 && sceneModels.every((m) => lacksIfc(m.id))
 
   // ── Waivers (Phase 3) ─────────────────────────────────────────────────────
   // Muted issues are hidden from the list AND excluded from the shown score/counts.
@@ -2721,7 +2723,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
             result, stats, displayScore, coverage, coverageIncomplete, contributions, bench,
             issues, orderedGroups, filtered, filters, setFilters, search, setSearch,
             modelFilter, setModelFilter, sceneModels, isRunning, progress, validationStatus, validationError,
-            hasModel, autoFixableCount, pendingFixIds: pendingIndex, mutedCount, unmuteAll, runDiff,
+            hasModel, needsIfc, autoFixableCount, pendingFixIds: pendingIndex, mutedCount, unmuteAll, runDiff,
             activePanel, setActivePanel, bcfTopicCount, viewer,
             activeProfileId, customProfiles, setActiveProfile,
             exportModels, rules,
@@ -3083,7 +3085,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
         <RunButton
           status={validationStatus}
           progress={progress}
-          disabled={!hasModel}
+          disabled={!hasModel || needsIfc}
           onClick={handleRunValidation}
           note={diffs.length > 0 ? t('batchFix.revalidateNote') : undefined}
         />
@@ -3419,7 +3421,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                 : validationStatus === 'error'
                   ? <EmptyStateError error={validationError} />
                   : result === null
-                    ? <EmptyStateNotValidated />
+                    ? <EmptyStateNotValidated needsIfc={needsIfc} />
                     : <EmptyStateClean />
             )}
 

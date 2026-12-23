@@ -21,6 +21,7 @@ const btn = 'h-7 px-2.5 rounded-md border text-[11px] font-medium inline-flex it
 export default function LargeFragOffer({ file, source }: { file: File; source: LargeOfferSource }) {
   const { t, i18n } = useTranslation('honey-jobs')
   const getToken = useCloudAccountStore((s) => s.getToken)
+  const signedIn = useCloudAccountStore((s) => s.status === 'signed-in')
   const email = useCloudAccountStore((s) => (s.status === 'signed-in' ? s.email : null))
   const [state, setState] = useState<LargeState>(LARGE_IDLE)
   const [result, setResult] = useState<JobResult | null>(null)
@@ -85,7 +86,7 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
     <div data-testid="large-frag-offer" data-state={state.phase} className="flex flex-col gap-2 text-[12px] text-[var(--text-dim)]">
       {state.phase === 'idle' && (
         <>
-          <p>{t('large.offer', { name: file.name, size: sizeMb })}</p>
+          <p>{t(signedIn ? 'large.offerSignedIn' : 'large.offer', { name: file.name, size: sizeMb })}</p>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => void send()} className={`${btn} border-[var(--accent)] text-[var(--accent)]`}>{t('large.convert')}</button>
             <SendQuota kind="large_frag" />

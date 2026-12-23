@@ -116,7 +116,7 @@ const T: GisSearchText = {
       'Tria un fons neutre quan el missatge són les dades. Les zones de colors competeixen amb una foto carregada.',
     ],
     shot: {
-      alt: 'El panell del mapa obert per la pestanya Basemap, amb botons de mapes oficials com NRW Luftbild, PDOK i IGN',
+      alt: 'El panell del mapa obert per la pestanya Basemap, amb botons de mapes oficials com ICGC, PNOA i IGN',
       caption: 'El panell del mapa en mode avançat. Primer surten els mapes oficials propers al model; Tots els països obre la resta.',
     },
     ownH: 'Afegeix un mapa propi',
@@ -138,7 +138,7 @@ const T: GisSearchText = {
     seoTitle: 'Demana-ho al visor BIM amb les teves paraules',
     seoDescription: 'Prem Ctrl+K i escriu què vols: amaga les portes de la planta 2, sol a les 18:00, noms duplicats. Un cercador d’eines, elements i correccions del teu IFC.',
     excerpt: 'Un visor BIM té desenes d’eines i tu en necessites una. Prem Ctrl+K, escriu què vols fer amb les teves paraules i el visor troba l’eina, l’element o la correcció. Funciona en deu idiomes i res del que escrius surt del teu ordinador.',
-    heroAlt: 'El quadre de cerca del visor amb el text «amaga les finestres» i el resultat «Amaga: Finestres», 501 elements',
+    heroAlt: 'El quadre de cerca del visor amb el text «amaga les finestres» i el resultat «Amaga: Finestres», 36 elements',
     keywords: ['cercar elements IFC', 'cercador d’eines visor BIM', 'trobar una eina al visor IFC', 'BIM en llenguatge natural', 'amagar elements IFC per planta', 'arreglar errors IFC en línia', 'Claude MCP IFC', 'search IFC elements', 'BIM viewer command palette'],
     faqs: [
       { q: 'És un xat d’IA?', a: 'No. És un cercador amb regles que entén paraules corrents, faltes d’ortografia i frases senzilles. Respon a l’instant i no envia res.' },
@@ -170,8 +170,8 @@ const T: GisSearchText = {
       caption: 'Les mateixes frases funcionen en els deu idiomes del visor.',
     },
     shot: {
-      alt: 'Quadre de cerca amb el text «amaga les finestres». El primer resultat diu «Amaga: Finestres», 501 elements',
-      caption: 'El resultat diu quants elements tocarà abans que premis Retorn.',
+      alt: 'Quadre de cerca amb el text «amaga les finestres». El primer resultat diu «Amaga: Finestres», 36 elements',
+      caption: 'El resultat diu quants elements tocarà abans que premis Retorn. Model: edifici d’habitatges de la TU Wien, CC BY 4.0.',
     },
     clip: {
       title: 'Amaga les finestres d’un model IFC només demanant-ho',

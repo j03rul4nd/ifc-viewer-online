@@ -3,7 +3,7 @@ import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
-import worker, { deps, resetCaches, cleanup, validateFiles } from './worker.js'
+import worker, { deps, resetCaches, cleanup, validateFiles, fragName, attachment } from './worker.js'
 import { presign } from './presign.js'
 
 // ---- fakes ------------------------------------------------------------------
@@ -247,4 +247,22 @@ test('trial guards: max trials per day and storage cap answer 503 capacity befor
   assert.equal((await create('user_m')).res.status, 503)
   env.MAX_ACTIVE_TRIALS = '30'; env.STORAGE_CAP_BYTES = '5'
   assert.equal((await create('user_n')).body.reason, 'capacity')
+})
+
+test('a converted model keeps its file name, readable by the web app', async () => {
+  assert.equal(fragName('Hospital.IFC'), 'Hospital.frag')
+  assert.equal(fragName('.ifc'), 'model.frag')
+  assert.equal(fragName(undefined), 'model.frag')
+  assert.doesNotThrow(() => new Headers({ 'Content-Disposition': attachment('a"\r\nX: 1\ud800.frag') }))
+
+  const name = 'Edificio Nº1 (上海).ifc'
+  await deliver('user_n', 'large_frag', [{ role: 'ifc_in', name, bytes: 4, type: 'application/octet-stream' }])
+  const claim = await (await call('POST', '/v1/runner/claim', { token: RUNNER })).json()
+  env.BUCKET.objects.set(`out/${claim.jobId}/model.frag`, 'frag-bytes')
+  const { shareId } = await (await call('POST', `/v1/runner/${claim.jobId}/done`, { token: RUNNER })).json()
+  const res = await worker.fetch(new Request(`https://jobs.x/s/${shareId}/frag`, { headers: { Origin: 'https://www.ifcvieweronline.eu' } }), env, {})
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('Access-Control-Expose-Headers'), 'Content-Disposition')
+  const cd = res.headers.get('Content-Disposition')
+  assert.equal(decodeURIComponent(/filename\*=UTF-8''(\S+)$/.exec(cd)[1]), 'Edificio Nº1 (上海).frag')
 })

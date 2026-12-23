@@ -329,7 +329,7 @@ export const GIS_SEARCH_TEXT_EN: GisSearchText = {
       'Take a plain background when the data is the message. Coloured zones compete with a busy photo.',
     ],
     shot: {
-      alt: 'The map panel open on the Basemap tab, with buttons for official maps such as NRW Luftbild, PDOK and IGN',
+      alt: 'The map panel open on the Basemap tab, with buttons for official maps such as ICGC, PNOA and IGN',
       caption: 'The Map panel in advanced mode. The official maps near the model come first; All countries opens the rest.',
     },
     ownH: 'Add a map of your own',
@@ -351,7 +351,7 @@ export const GIS_SEARCH_TEXT_EN: GisSearchText = {
     seoTitle: 'Ask your BIM viewer in plain words',
     seoDescription: 'Press Ctrl+K and type what you want: hide the doors on level 2, sun at 18:00, fix duplicate names. A search box for tools, elements and fixes in your IFC.',
     excerpt: 'A BIM viewer has dozens of tools and you need one of them. Press Ctrl+K, type what you want to do in your own words, and the viewer finds the tool, the element or the fix. It works in ten languages and nothing you type leaves your computer.',
-    heroAlt: 'The search box of the viewer with the words hide the windows and the result Hide: Windows, 501 elements',
+    heroAlt: 'The search box of the viewer with the words hide the windows and the result Hide: Windows, 36 elements',
     keywords: ['search IFC elements', 'BIM viewer command palette', 'find tool in IFC viewer', 'natural language BIM', 'hide IFC elements by storey', 'fix IFC errors online', 'Claude MCP IFC'],
     faqs: [
       { q: 'Is it an AI chat?', a: 'No. It is a search with rules that understand common words, spelling mistakes and simple sentences. It answers at once and sends nothing.' },
@@ -383,8 +383,8 @@ export const GIS_SEARCH_TEXT_EN: GisSearchText = {
       caption: 'The same sentences work in the ten languages of the viewer.',
     },
     shot: {
-      alt: 'Search box with hide the windows typed. The first result says Hide: Windows, 501 elements',
-      caption: 'The result says how many elements it will touch before you press Enter.',
+      alt: 'Search box with hide the windows typed. The first result says Hide: Windows, 36 elements',
+      caption: 'The result says how many elements it will touch before you press Enter. Model: TU Wien apartment building, CC BY 4.0.',
     },
     clip: {
       title: 'Hide the windows of an IFC model by asking for it',

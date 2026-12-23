@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { appBus }   from '../lib/event-bus'
+import { refuseWithoutIfc } from '../lib/ifc-availability'
 import type { EditDiff, EditorCommand } from '../types'
 import { diffTargetId } from '../lib/edit-diff'
 
@@ -69,6 +70,9 @@ export const useEditorStore = create<EditorStore>()(
       canRedo:      false,
 
       addCommand: (cmd) => {
+        // An edit only leaves this browser inside the exported IFC. Without the
+        // original there is nothing to write it into: refuse, and say why.
+        if (refuseWithoutIfc(cmd.modelId)) return
         set(
           (s) => {
             const truncated    = s.history.slice(0, s.historyIndex + 1)

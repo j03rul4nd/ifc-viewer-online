@@ -1,5 +1,5 @@
 // ─── Add sheet (mobile) ──────────────────────────────────────────────────────
-// One "Add" button → an iOS-style sheet with detents listing what can be
+// Opened from "+ Add data" (AddDataHub): an iOS-style sheet listing what can be
 // added. Every row works on an empty scene: the files go through the app's
 // normal drop routing (addMediaStore → App.routeDroppedFiles), so a photo,
 // a video, a scan or a splat opens exactly as if it had been dropped.
@@ -39,25 +39,6 @@ function KindIcon({ kind }: { kind: AddKind }) {
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={ICONS[kind]} />
     </svg>
-  )
-}
-
-/** The floating Add button (mobile). Sits above the bottom nav and the home indicator. */
-export function AddButton({ raised }: { raised: boolean }) {
-  const { t } = useTranslation('addmedia')
-  const open = useAddMediaStore((s) => s.setSheetOpen)
-  return (
-    <button
-      type="button"
-      data-testid="add-button"
-      onClick={() => { haptic('light'); open(true) }}
-      aria-label={t('addTitle')}
-      className="md:hidden fixed z-[45] right-4 flex items-center gap-1.5 rounded-full px-4 min-h-[48px] bg-[var(--accent)] text-[var(--accent-contrast)] font-semibold text-[15px] shadow-lg active:scale-[0.96] transition-transform motion-reduce:transition-none"
-      style={{ bottom: `calc(env(safe-area-inset-bottom, 0px) + ${raised ? 84 : 20}px)` }}
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-      {t('add')}
-    </button>
   )
 }
 
