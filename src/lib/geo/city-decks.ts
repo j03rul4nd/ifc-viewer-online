@@ -228,6 +228,9 @@ export interface DeckPoint {
   /** The point of the axis it hangs from. */
   axis: Pt
   above: number
+  /** Where on the run that is: from its point `from`, this far to the next. */
+  from: number
+  t: number
   /** It lies past the end of the run: the round of a cap, not a side. */
   past: boolean
 }
@@ -261,7 +264,7 @@ export function deckSampler(group: readonly DeckRun[]): (p: Pt) => DeckPoint {
     const run = group[r], a = run.pts[i - 1], b = run.pts[i], len = Math.hypot(b.x - a.x, b.y - a.y)
     return {
       run, axis: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t },
-      above: run.above[i - 1] + (run.above[i] - run.above[i - 1]) * t,
+      above: run.above[i - 1] + (run.above[i] - run.above[i - 1]) * t, from: i - 1, t,
       past: (i === 1 && raw * len < -0.05) || (i === run.pts.length - 1 && (raw - 1) * len > 0.05),
     }
   }

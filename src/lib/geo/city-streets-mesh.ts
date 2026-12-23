@@ -235,10 +235,11 @@ function besideWay(quad: readonly Pt[], w: OwnedWay): boolean {
   return false
 }
 
-/** Height of a structure's surface over the plan. */
+/** Height of a structure's surface over the plan: straight from station to station, whatever the ground under it does. */
 function deckLevel(group: ReturnType<typeof deckGroups>[number], z: (p: Pt) => number): (p: Pt) => number {
   const at = deckSampler(group)
-  return (p) => { const d = at(p); return z(d.axis) + d.above + LIFT_M }
+  const heights = new Map(group.map((run) => [run, run.pts.map((p, i) => z(p) + run.above[i])]))
+  return (p) => { const d = at(p), h = heights.get(d.run)!; return h[d.from] + (h[d.from + 1] - h[d.from]) * d.t + LIFT_M }
 }
 
 /** One structure: its deck, the walls down to the ground or the deck's underside, and its piers. */
