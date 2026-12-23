@@ -217,7 +217,7 @@ export const latest = (p: Project): Delivery | undefined => p.deliveries[p.deliv
 /** The chain of versions a delivery is in; '' is the project's own. */
 export const streamOf = (d: Pick<Delivery, 'stream'>): string => d.stream ?? ''
 export const inStream = (p: Project, stream: string): Delivery[] => p.deliveries.filter((d) => streamOf(d) === stream)
-export const latestIn = (p: Project, stream: string): Delivery | undefined => inStream(p, stream).at(-1)
+export const latestIn = (p: Project, stream: string): Delivery | undefined => inStream(p, stream).slice(-1)[0]
 /** The version before it, in its own chain: a structure is never compared with a façade. */
 export function previous(p: Project, id: string): Delivery | undefined {
   const d = p.deliveries.find((x) => x.id === id)
