@@ -42,6 +42,19 @@ export const EXTRA_IMPORTER_CLASSES: Readonly<Record<string, number>> = {
   IFCDOORLININGPROPERTIES:    2963535650,
   IFCDOORPANELPROPERTIES:     1714330368,
   IFCPERMEABLECOVERINGPROPERTIES: 3566463478,
+  // IFC 4.3 spatial structure. The defaults keep IfcProject/Site/Building/
+  // Storey and, among the elements, IfcRoad and IfcBridgePart, but not the
+  // rest of the facility tree: an IfcBridge had no name, no class and no psets
+  // in the panel, and the spatial tree skipped it.
+  IFCFACILITY:                24185140,
+  IFCFACILITYPART:            1310830890,
+  IFCFACILITYPARTCOMMON:      4228831410,
+  IFCBRIDGE:                  644574406,
+  IFCROADPART:                550521510,
+  IFCRAILWAY:                 3992365140,
+  IFCRAILWAYPART:             1891881377,
+  IFCMARINEFACILITY:          525669439,
+  IFCMARINEPART:              976884017,
 }
 
 /**
@@ -51,8 +64,9 @@ export const EXTRA_IMPORTER_CLASSES: Readonly<Record<string, number>> = {
  *
  * 2 — EXTRA_IMPORTER_CLASSES (IFC2x3 window/door styles, non-single
  *     properties, unit parts, window/door lining and panel properties).
+ * 3 — IFC 4.3 facilities and facility parts (IfcBridge, IfcRailway, …).
  */
-export const CONVERTER_REVISION = 2
+export const CONVERTER_REVISION = 3
 
 /** Add EXTRA_IMPORTER_CLASSES to an IfcImporter (its `classes.abstract` set). */
 export function addImporterClasses(importer: { classes: { abstract: { add(code: number): unknown } } }): void {
