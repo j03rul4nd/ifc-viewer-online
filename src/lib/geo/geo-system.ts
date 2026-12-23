@@ -38,7 +38,7 @@ import {
   type FacilityKind, type SuppressionPolicy,
 } from './context-suppression'
 import { createModelStaging, type ModelStaging } from './model-staging'
-import { createFacadeMaterial, createUnlitFacadeMaterial, currentLightTint, setFacadeGround, setFacadeLook } from './facade-shader'
+import { createFacadeMaterial, createUnlitFacadeMaterial, currentLightTint, setFacadeGround, setFacadeLook, setFacadeSun } from './facade-shader'
 import {
   BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, clampLookTuning, easeInOut, lerpLightPreset, resolveLook,
   tunedLight, type LightPreset, type LookTuning, type MapLook,
@@ -48,6 +48,7 @@ import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLa
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
 import { landmarksIn, landmarksByPosition, loadLandmark, buildLandmarkLayer, replacedFeatureIds, type Landmark } from './landmarks'
+import { buildBuildingContactSliced, createContactMaterial } from './building-contact'
 import { barcelonaFabricSliced, barcelonaFacadeAt } from './barcelona-fabric'
 import { capSquareKiosks, capParkPavilions } from './plaza-paving'
 import { buildPigeonLayer } from './pigeons'
@@ -107,7 +108,7 @@ import {
   type BudgetGate, type DeviceTier, type FrameVerdict, type LayerKey, type SceneLayerStat, type SceneReport,
 } from './scene-budget'
 import { buildSkyEnvironment, isSkyWarm, releaseSkyShaders, warmSkyShaders } from './sky-environment'
-import { buildSkyDomePixels, hazeRangeFor, hazeRangeChanged, type HazeRange } from './atmosphere'
+import { buildSkyDomePixels, sunDirection, hazeRangeFor, hazeRangeChanged, type HazeRange } from './atmosphere'
 import { createStreetGrading } from './terrain-grading'
 import { clipLineToBox } from './way-clip'
 import {
@@ -3105,6 +3106,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           mesh.renderOrder = 5
           objects.push(mesh)
         }
+        // The soft shade on the ground at the foot of the walls (building-contact).
+        if (litFacades) {
+          const contact = await buildBuildingContactSliced(footprints, {
+            anchorLat: opts.anchorLat, anchorLon: opts.anchorLon!, anchorElevationM: opts.anchorElevationM,
+            sampleGroundM: opts.sampleGroundM, exaggeration: opts.exaggeration,
+          }, { alive })
+          if (contact === undefined) return undefined
+          if (contact) {
+            const shade = new THREE.Mesh(contact.geometry, createContactMaterial())
+            shade.name = 'building-contact'
+            shade.position.set(contact.origin.x, contact.origin.y, 0)
+            // Over the streets (4) and their inlays (4.5), under what stands on them.
+            shade.renderOrder = 4.6
+            shade.userData.noShadow = true
+            objects.push(shade)
+          }
+        }
         // Rooftop kit rides the SAME layer switch as the buildings, because it
         // is part of them: hiding the blocks and leaving their chimneys hanging
         // in the air is the one outcome nobody would call a feature. Showcase
@@ -3582,6 +3600,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * further would silently change what the shadow map covers.
    */
   function aimKeyLight(): void {
+    const s = sunDirection(sunNow().az, sunNow().alt)
+    setFacadeSun(s.x, s.y, s.z)
     const key = ctx.keyLight
     // Sun Study is a real solar position for a real date. It wins.
     if (!key || ctx.isSolarActive?.()) return
