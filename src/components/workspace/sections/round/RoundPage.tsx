@@ -172,7 +172,7 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
       <Notice round={round} project={project} d={d} onSee={() => { pickView('problems'); pickState('unknown') }} />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <div className="min-w-0">
-          <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} can3d={!!after && !!before} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) setMounted(true) }} />
+          <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) setMounted(true) }} />
           {first ? (
             <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>
           ) : (

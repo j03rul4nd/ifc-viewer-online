@@ -29,16 +29,16 @@ export const commentText = (r: Rt, p: IssueProposal, label: string): string =>
 const link = 'min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
 function Shots({ p, urls, taking }: { p: IssueProposal; urls: Readonly<Record<string, string>>; taking: boolean }) {
-  const r = useR()
+  const r = useR(), have = (['before', 'after'] as const).flatMap((s) => { const url = p.shots?.[s] && urls[p.shots[s]!]; return url ? [{ s, url }] : [] })
+  // Only what there is: one side may be missing, or both. The picture has the shape of the 3D it was taken in, so it is cropped.
+  if (!have.length) return p.shots ? null : <p className="mt-1 text-[12px] text-[var(--text-dim)]">{taking ? r('Taking the picture…') : r('No picture')}</p>
   return (
     <div className="mt-2 grid grid-cols-2 gap-2">
-      {(['before', 'after'] as const).map((s) => {
-        const url = p.shots?.[s] ? urls[p.shots[s]!] : undefined, name = s === 'before' ? r('Before') : r('After')
+      {have.map(({ s, url }) => {
+        const name = s === 'before' ? r('Before') : r('After')
         return (
           <figure key={s} className="m-0 min-w-0">
-            <div className="aspect-[16/10] rounded-[7px] overflow-hidden border border-[var(--border)] bg-[var(--surface-2)] grid place-items-center">
-              {url ? <img src={url} alt={`${name}: #${p.n} ${p.title}`} className="w-full h-full object-cover" /> : <span className="px-2 text-center text-[12px] text-[var(--text-dim)]">{taking ? r('Taking the picture…') : r('No picture')}</span>}
-            </div>
+            <img src={url} alt={`${name}: #${p.n} ${p.title}`} className="block w-full aspect-[16/10] object-cover rounded-[7px] border border-[var(--border)]" />
             <figcaption className="mt-1 text-[12px] text-[var(--text-dim)]">{name}</figcaption>
           </figure>
         )
