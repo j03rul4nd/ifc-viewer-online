@@ -380,6 +380,33 @@ function buffered(ways: ReadonlyArray<EarthWay>, list: ReadonlyArray<Strip>): Pa
   return all
 }
 
+/**
+ * What of the openings no way has a floor of its own on (`sideM` past its
+ * edges): the ground between two roads that part.
+ */
+export function betweenWays(works: Pick<Earthworks, 'ways' | 'openOn'>, region: Region, sideM: number): Ringed[] {
+  const box = boxOf(region.outer, 0), strips: Strip[] = []
+  works.ways.forEach((w, k) => {
+    const half = w.halfWidthM + sideM
+    if (!meet(boxOf(w.points, half), box)) return
+    for (const [s0, s1] of works.openOn.get(w.id) ?? []) strips.push({ w: k, s0, s1, half })
+  })
+  const C = ClipperLib, c = new C.Clipper(), tree = new C.PolyTree(), out: Ringed[] = [], fill = C.PolyFillType.pftNonZero
+  const back = (path: ReadonlyArray<{ X: number; Y: number }>): P2[] => path.map((p) => ({ x: p.X / UNIT, y: p.Y / UNIT }))
+  const own = new C.Clipper(), subject: Paths = []
+  own.AddPaths([region.outer, ...region.holes].map(toPath), C.PolyType.ptSubject, true)
+  own.Execute(C.ClipType.ctUnion, subject, C.PolyFillType.pftEvenOdd, C.PolyFillType.pftEvenOdd)
+  c.AddPaths(subject, C.PolyType.ptSubject, true)
+  c.AddPaths(buffered(works.ways, strips), C.PolyType.ptClip, true)
+  c.Execute(C.ClipType.ctDifference, tree, fill, fill)
+  const visit = (n: ReturnType<typeof tree.Childs>[number]): void => {
+    if (!n.IsHole() && Math.abs(C.Clipper.Area(n.Contour())) > 0.02 * UNIT * UNIT) out.push({ outer: back(n.Contour()), holes: n.Childs().map((h) => back(h.Contour())) })
+    for (const k of n.Childs()) visit(k)
+  }
+  for (const n of tree.Childs()) visit(n)
+  return out
+}
+
 /** What is left of a ring once some strips are taken out of it. */
 function ringLess(ways: ReadonlyArray<EarthWay>, ring: ReadonlyArray<P2>, strips: ReadonlyArray<Strip>): P2[][] {
   if (!strips.length) return [[...ring]]

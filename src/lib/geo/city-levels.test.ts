@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { parseOsmFeatures, type OsmFeature } from './osm-features'
 import { buildLinearLayer, groundFrameFor, solveSceneVertical, type LayerMeshOptions } from './osm-scene'
 import { GROUND_LID, isRampTop } from './road-structures'
+import { betweenWays } from './earthworks'
 import { sceneEarthworks, openingAt } from './street-earthworks'
 import { findLevelCrossings, sampleProfile, type SolvedProfile, type VerticalWay } from './vertical-network'
 import { latLonToNormalized } from './geo-math'
@@ -199,6 +200,24 @@ describe('the shadow of a deck', () => {
 })
 
 describe('over an open cutting', () => {
+  it('the sheet between two roads never lies under a road, where it could come up through it', () => {
+    // One sheet under the whole opening stood up to 1.4 m over the asphalt of a
+    // road that dips: a grey patch on a bus lane of Gran Via.
+    let roads = 0
+    for (const name of ['tunnel mouth', 'interchange']) {
+      const s = site(name), works = sceneEarthworks(s.features, s.opts, 'road')!
+      const pieces = works.cuts.flatMap((r) => betweenWays(works, r, 1))
+      for (const w of works.ways) for (const [from, to] of works.openOn.get(w.id) ?? []) {
+        w.points.forEach((p, i) => {
+          if (w.stationM[i] <= from || w.stationM[i] >= to) return
+          roads++
+          expect(pieces.some((r) => within(p.x, p.y, r.outer) && !r.holes.some((h) => within(p.x, p.y, h))), `${name} ${w.id}`).toBe(false)
+        })
+      }
+    }
+    expect(roads).toBeGreaterThan(5)
+  })
+
   it('no street or pavement hangs in the air', () => {
     for (const name of ['tunnel mouth', 'interchange']) {
       const s = site(name), works = sceneEarthworks(s.features, s.opts, 'road')!

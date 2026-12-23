@@ -19,7 +19,7 @@
 import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import type { EarthWay, Earthworks, P2, Portal, Region, RegionVertex } from './earthworks'
-import { BANK_SHOULDER_M, onMouth, TRENCH_SHOULDER_M } from './earthworks'
+import { BANK_SHOULDER_M, betweenWays, onMouth, TRENCH_SHOULDER_M } from './earthworks'
 import type { Steps } from './steps'
 
 export type RGB = readonly [number, number, number]
@@ -231,6 +231,9 @@ function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [n
   }
 }
 
+/** How far a road's floor in a cutting goes past its edge. */
+const FLOOR_SIDE_M = TRENCH_SHOULDER_M + 1.4
+
 /** Is a tunnel mouth drawn at this point of a cutting's end? */
 const atMouth = (works: Earthworks, x: number, y: number): boolean => works.portals.some((q) => onMouth(q, x, y, 2))
 
@@ -243,7 +246,7 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
   for (const w of works.ways) {
     const runs = works.openOn.get(w.id)
     // Wider than the trench: what runs past the wall is underground.
-    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + TRENCH_SHOULDER_M + 1.4, FLOOR, 0.1)
+    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + FLOOR_SIDE_M, FLOOR, 0.1)
   }
   // THE STREET JUST PAST THE TOP OF A RAMP, laid here too. The lid stands a
   // hand over the ground, so from low down its far edge hides a strip of it.
@@ -271,14 +274,22 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
     }
   }
   yield
-  // …and one sheet under all of it. The opening shows whatever is behind it,
-  // and between two ways that part there must not be sky.
+  // …and a sheet between them. The opening shows whatever is behind it, and
+  // where two ways part there must not be sky. Only there: one sheet under the
+  // whole opening came up through the asphalt wherever a road dips.
   for (const r of works.cuts) {
-    const v = [...r.outer, ...r.holes.flat()]
-    const to = (l: ReadonlyArray<P2>): THREE.Vector2[] => l.map((p) => new THREE.Vector2(p.x, p.y))
-    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(to(r.outer), r.holes.map(to))) {
-      const z = (q: RegionVertex): number => f.z(q.roadM - 0.25, q.roadGroundM)
-      sink.tri([v[i], v[j], v[k]], [z(v[i]), z(v[j]), z(v[k])], UP, FLOOR)
+    yield
+    const rim = [...r.outer, ...r.holes.flat()]
+    const near = (p: P2): RegionVertex => works.cutAt(p.x, p.y)
+      ?? rim.reduce((a, b) => (Math.hypot(b.x - p.x, b.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? b : a))
+    // A hand under the floors' edges, so that no crack is left.
+    for (const piece of betweenWays(works, r, FLOOR_SIDE_M - 0.3)) {
+      const v = [...piece.outer, ...piece.holes.flat()]
+      const z = v.map((p) => { const q = near(p); return f.z(q.roadM - 0.05, q.roadGroundM) })
+      const to = (l: ReadonlyArray<P2>): THREE.Vector2[] => l.map((p) => new THREE.Vector2(p.x, p.y))
+      for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(to(piece.outer), piece.holes.map(to))) {
+        sink.tri([v[i], v[j], v[k]], [z[i], z[j], z[k]], UP, FLOOR)
+      }
     }
   }
   yield
