@@ -53,7 +53,7 @@ import { outsetRing } from './plaza-paving'
 const OUTLINE_INSET_M = 0.25
 import { shanghaiBridgeWidth } from './shanghai-bridges'
 import { riverfrontPromenades, waterfrontEdge } from './riverfront-promenade'
-import { sidewalkWidthM, SIDEWALK_TONE } from './sidewalks'
+import { sidewalkSides, type SidewalkSides } from './sidewalks'
 import { isBarcelona } from './barcelona-barris'
 import { hydrologyQueryParts } from './osm-hydro'
 import {
@@ -341,6 +341,12 @@ export interface FeatureStyle {
    * has to be surfaced or the basemap shows through it.
    */
   roundabout?: boolean
+  /** The pavement either side of a street — see `sidewalks`. */
+  sidewalk?: SidewalkSides
+  /** The way IS a pavement (`footway=sidewalk`) or the refuge in the middle of a street. */
+  sidewalkWay?: boolean
+  /** The road class, without `_link`: what decides edge lines, gores and kerbs. */
+  highway?: string
   /**
    * A figure laid into a paved floor. `compass` is a wind rose — the commonest
    * floor mosaic there is, and the heart of Plaça de Catalunya.
@@ -1510,6 +1516,9 @@ export function resolveFeatureStyle(
       // `:forward` is the one-way case restated; we only draw on one-way ways.
       turnLanes: t['turn:lanes'] ?? t['turn:lanes:forward'] ?? undefined,
       roundabout: t['junction'] === 'roundabout' || t['junction'] === 'circular',
+      sidewalk: sidewalkSides(t) ?? undefined,
+      sidewalkWay: t['footway'] === 'sidewalk' || t['footway'] === 'traffic_island' || undefined,
+      highway: t['highway']?.replace(/_link$/, ''),
     }
   }
 
@@ -2083,17 +2092,6 @@ export function parseOsmFeatures(
           // metro tunnel is often named only by its line's ref.
           name: el.tags?.['name'] ?? el.tags?.['ref'],
         })
-        // The pavement either side, as a floor under the carriageway (sidewalks).
-        const vertical = readVerticalTags(el.tags)
-        const pavementM = kind === 'road' && style.roadClass !== 'pedestrian' && vertical.structure === 'ground'
-          ? sidewalkWidthM(el.tags, isBarcelona(pts[0].lat, pts[0].lon)) : null
-        const pavement = pavementM ? bufferWaterway(pts, roadWidth(el.tags) + 2 * pavementM) : null
-        if (pavement) {
-          out.push({
-            id: `w${el.id}-sidewalk`, kind, ring: pavement, height,
-            style: { ...style, roadClass: 'pedestrian', surface: 'paving_stones', tone: SIDEWALK_TONE, crossing: undefined },
-          })
-        }
         continue
       }
 
