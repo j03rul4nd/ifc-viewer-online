@@ -1,0 +1,35 @@
+{
+ "kind": "scan-model",
+ "version": 1,
+ "frame": "colmap",
+ "units": "scan",
+ "toScan": [
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1,
+  0,
+  0,
+  0,
+  0,
+  1
+ ],
+ "rms": 0.0857,
+ "rmsRelative": 0.0167,
+ "median": 0.055,
+ "parts": [
+  "walls",
+  "roof",
+  "tower",
+  "spire",
+  "slab"
+ ],
+ "method": "Ground removed (RANSAC plane), nave footprint from the roof-level points (principal axes), walls extruded to the eave, gable roof from the measured eave and ridge, tower and spire from the points above the ridge."
+}

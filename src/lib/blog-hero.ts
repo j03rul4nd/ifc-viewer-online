@@ -47,5 +47,5 @@ export function postCard(post: { slug: string; heroImage?: string; lang?: string
   return hasHeroPicture(post) ? postHero(post)! : `blog/covers/${lang}/${post.slug}.jpg`
 }
 
-/** The hero spans the page width at every breakpoint. */
-export const HERO_SIZES = '100vw'
+/** The hero sits in the reading column: 660 px, or the phone's width. */
+export const HERO_SIZES = '(min-width: 700px) 660px, 100vw'

@@ -65,9 +65,9 @@ export function BlogVideo({ block, lang }: { block: VideoBlock; lang: string }) 
           </video>
         )}
       </div>
-      <figcaption className="mt-2.5 text-center text-[12px] text-[var(--text-faint)]">
+      <figcaption className="mt-2.5 text-center text-[13px] text-[var(--text-faint)]">
         {block.caption ?? block.description}
-        {block.credit && <span className="block mt-0.5 text-[11px] opacity-80" data-testid="blog-video-credit">{block.credit}</span>}
+        {block.credit && <span className="block mt-0.5 text-[13px] opacity-80" data-testid="blog-video-credit">{block.credit}</span>}
       </figcaption>
     </figure>
   )

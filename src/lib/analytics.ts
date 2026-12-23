@@ -403,7 +403,7 @@ export function trackInviteFeedbackDismissed(props: {
  */
 export function trackRouteChanged(props: {
   to:   'viewer' | 'report'
-  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'unsubscribe' | 'delivery' | 'billingReturn'
+  from: 'landing' | 'viewer' | 'report' | 'blog' | 'privacy' | 'terms' | 'verify' | 'welcome' | 'ebook' | 'msp' | 'twin' | 'sketch' | 'signin' | 'signup' | 'connect' | 'account' | 'dashboard' | 'admin' | 'feedbackAdmin' | 'call' | 'workspace' | 'plans' | 'deliver' | 'unsubscribe' | 'delivery' | 'billingReturn'
 }): void {
   track('route_changed', props)
 }
@@ -1286,6 +1286,11 @@ export function trackBlogSearch(props: { query_length: number; results: number; 
 }
 
 /** Reader's answer to "was this article useful?" (BimoFeedback). Same opt-out gate as every event. */
+/** Share, cite, print or AI from an article: `tool` is the button, never what was copied. */
+export function trackBlogArticleTool(props: { tool: string; place: 'top' | 'end'; slug: string; lang: string }): void {
+  track('blog_article_tool', props)
+}
+
 export function trackBlogFeedback(props: { slug: string; lang: string; vote: 'yes' | 'meh' | 'no' }): void {
   track('blog_feedback', props)
 }

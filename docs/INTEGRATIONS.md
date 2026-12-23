@@ -51,7 +51,7 @@ below. Concretely:
 built to `public/sdk/`. URL parsing: [`src/lib/url-params.ts`](../src/lib/url-params.ts).
 Reference: [`docs/EMBED_URL_PARAMS.md`](./EMBED_URL_PARAMS.md).
 
-The SDK is a ~6 KB dependency-free class (`IfcViewer`) plus an `<ifc-viewer>` custom
+The SDK is a ~26 KB dependency-free class (`IfcViewer`) plus an `<ifc-viewer>` custom
 element. It mounts the app in an `<iframe>` and drives it two-way over `postMessage`.
 Because the host app passes **bytes** (`viewer.add(name, ArrayBuffer)`), there is no
 SSRF surface: the SDK never asks a server to fetch a URL. `addFromUrl()` exists only for

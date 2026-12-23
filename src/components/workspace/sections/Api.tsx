@@ -12,6 +12,8 @@ import { useTx } from '../i18n'
 import ApiChecks from './ApiChecks'
 import ApiConnect from './ApiConnect'
 import ApiKeys from './ApiKeys'
+import ConnectedApps from './ConnectedApps'
+import { isConnectOpen } from '../../../stores/cloudAccountStore'
 
 /** Pro and up: the customer's own systems validate files on our servers. */
 export default function Api(_: SectionProps) {
@@ -42,7 +44,7 @@ export default function Api(_: SectionProps) {
         </Panel>
       )}
       {live
-        ? <><ApiKeys /><ApiConnect first="api" /><ApiChecks /></>
+        ? <><ApiKeys />{isConnectOpen() && <ConnectedApps />}<ApiConnect first="api" /><ApiChecks /></>
         : (
           <Panel className="p-5 space-y-3 mb-8">
             <CopyField label={tx('Live key')} value="ifck_3f9a…c21e" secret />

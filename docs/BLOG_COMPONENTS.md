@@ -10,7 +10,7 @@ type must be added to all three places:
 | Where | Why |
 |---|---|
 | `src/components/Blog.tsx` → `RenderBlock` | the interactive page |
-| `src/components/blog/CopyForAI.tsx` → `blockToMarkdown` | "Copy for AI" Markdown |
+| `src/lib/blog-markdown.ts` → `blockMarkdown` | the article as Markdown: the "Copy as Markdown" button and `/blog/<slug>.md` |
 | `scripts/seo/generate-blog-pages.ts` → `renderFallbackBlock` | `<noscript>` HTML for crawlers |
 
 TypeScript makes the last one exhaustive, so a missing case fails the build.
@@ -350,3 +350,39 @@ Shared CSS lives in `src/components/blog/editorial.css`; control copy in
 | New TOC / reading progress | Already exist (`TableOfContents`, `ReadingProgress`). |
 | Claps / likes / view counters | Vanity signals with no reader benefit and they need a backend. |
 | Callout `key` variant | Overlapped with `info`; dropped during review. |
+
+## The article page: reading, sharing, citing, printing, AIs
+
+- **Type** lives in `src/components/blog/article.css`: 17 px on a phone, 18 px from 640 px, a 660 px column
+  (about 75 characters). Do not set body sizes on blocks; labels are 13 px or more, in sentence case.
+- **Tools** (`ArticleTools.tsx`, words in `src/lib/article-tools-copy.ts`): share, cite (ISO 690, APA 7, BibTeX in
+  `src/lib/blog-cite.ts`), PDF (the browser's print) and AI. Event: `blog_article_tool` (`tool`, `place`, `slug`, `lang`).
+- **`<aside>` means "not part of the article"**: reader modes delete it and paper hides it. A warning or a tip is
+  `<div role="note">`; a call to action or a related link is an `<aside>`.
+- **Paper**: the `@media print` block in `article.css`. `data-noprint` hides anything else. Tables print as tables.
+- **Before the app**: `generate-blog-pages.ts` serves the whole article in `<div id="article-static">`, outside
+  `<noscript>`, so reader modes and AI assistants find it. `src/lib/static-article.ts` removes it when `PostView` has
+  mounted, keeping the reader at the same paragraph. It reads `article.css` at build time: keep its section comments.
+- **Markdown**: every article is also `/[lang/]blog/<slug>.md`, announced with `<link rel="alternate" type="text/markdown">`,
+  in the structured data and in `llms.txt`. `cf-pages/prepare.mjs` gives those files their type and canonical header.
+
+## The blog's own bundle
+
+A `/blog/` page does not run the application. Its entry is `src/reader-main.tsx`: the same
+`Blog` component, header, footer, theme, analytics and session, without `App.tsx`,
+three.js or web-ifc. Vite builds it from `reader.html`; `scripts/seo/generate-blog-pages.ts`
+puts those files in every blog page and deletes `reader.html`. The dev server swaps the
+entry too (`readerInDev` in `vite.config.ts`).
+
+- **Anything heavy in an article is fetched with `import()`** when the reader gets near
+  it, as `EmbedViewer` does with `src/lib/embed-engine.ts`.
+- `scripts/reader-entry.test.ts` fails, with the chain of imports, when something in the
+  blog reaches the app or the 3D engine, or brings a package that is not in
+  `scripts/seo/reader-vendor.ts`. The build fails if the finished files do, or if they
+  pass `READER_MAX_BYTES`.
+- Texts: `src/i18n/reader.ts` bundles five English namespaces. Another one works, but is
+  downloaded when first used; add it there if every article shows it.
+- Leaving the blog is a normal page load. An address under `/blog/` that asks for the
+  viewer (`?model=`, `?scene=`, `#report=`) is sent to the app (`reader-handoff.ts`).
+- What is left is mostly the English articles, all in one file (`blog-posts.ts`): related
+  guides and topics read the text of every post.

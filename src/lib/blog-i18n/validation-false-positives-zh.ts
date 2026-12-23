@@ -93,6 +93,10 @@ const T: FalsePositivesText = {
   relErrors: '真正的验证错误，以及每一种的修复方法。',
   relIds: 'IDS，用于在模式之外检查你自己的项目要求。',
   toolWhy: '在浏览器中验证 IFC 4.3 或土木模型，无需上传。',
+  fig1Alt: "在浏览器中打开 buildingSMART 的 IFC 4.3 示例 Infra-Bridge：空间树中是场地、桥梁（IfcBridge）和桥梁部件（IfcBridgePart），而不是建筑和楼层",
+  fig1Caption: "设施作为空间结构：在 buildingSMART 桥梁示例中，IfcBridge 和 IfcBridgePart 位于场地之下，桥梁没有 IfcBuilding。",
+  fig2Alt: "在浏览器中验证 IFC4X3 桥梁示例：得分 96，无错误，17 条重名警告，检测到的场景为桥梁，模式为 IFC4X3",
+  fig2Caption: "在真实的 IFC 4.3 桥梁上解读：无错误，得分 96。剩下的是 17 个重名警告和 3 条关于容器的信息提示。",
 }
 
 export const FALSE_POSITIVES_POSTS_ZH: BlogPost[] = buildFalsePositivesPosts(T)

@@ -77,7 +77,7 @@ export default function FeatureDemo(props: FeatureDemoProps) {
       data-feature-demo={step}
     >
       <div className="px-4 pt-4 sm:px-5 sm:pt-5">
-        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--text-faint)]">{c.kicker}</span>
+        <span className="block text-[13px] font-semibold text-[var(--text-faint)]">{c.kicker}</span>
         <h3 className="mt-1 text-[16px] font-semibold tracking-tight text-[var(--text)]">{c.steps[step]}</h3>
         <p className="mt-1 text-[13.5px] leading-[1.6] text-[var(--text-dim)]">{c.body}</p>
       </div>
@@ -92,7 +92,7 @@ export default function FeatureDemo(props: FeatureDemoProps) {
             >
               {small ? c.openFull : c.start}
             </button>
-            {small && <span className="text-[12.5px] text-[var(--text-faint)]">{c.mobileNote}</span>}
+            {small && <span className="text-[13px] text-[var(--text-faint)]">{c.mobileNote}</span>}
           </div>
         ) : (
           <>
@@ -109,7 +109,7 @@ export default function FeatureDemo(props: FeatureDemoProps) {
           </>
         )}
       </div>
-      <p className="mx-4 mt-2 text-[12px] text-[var(--text-faint)] sm:mx-5">
+      <p className="mx-4 mt-2 text-[13px] text-[var(--text-faint)] sm:mx-5">
         {c.sample}
         {live !== 'idle' && !small && (
           <> · <a className="ed-focus underline" href={links.demo} target="_blank" rel="noopener" onClick={() => track('full')}>{c.openFull}</a></>
@@ -118,15 +118,15 @@ export default function FeatureDemo(props: FeatureDemoProps) {
 
       <ol className="mt-4 grid gap-px border-t border-[var(--border)] bg-[var(--border)] sm:grid-cols-3">
         <li className="bg-[var(--surface)] p-4">
-          <span className="block text-[11px] font-semibold text-[var(--text-faint)]">1 · {c.ladder.freeNote}</span>
+          <span className="block text-[13px] font-semibold text-[var(--text-faint)]">1 · {c.ladder.freeNote}</span>
           <a className="ed-focus mt-1 block text-[14px] font-semibold text-[var(--accent-2)]" href={links.free} onClick={() => track('free')}>{c.ladder.free} →</a>
         </li>
         <li className="bg-[var(--surface)] p-4">
-          <span className="block text-[11px] font-semibold text-[var(--text-faint)]">2 · {c.ladder.demoNote}</span>
+          <span className="block text-[13px] font-semibold text-[var(--text-faint)]">2 · {c.ladder.demoNote}</span>
           <a className="ed-focus mt-1 block text-[14px] font-semibold text-[var(--accent-2)]" href={links.demoStart} onClick={() => track('tour')}>{c.ladder.demo} →</a>
         </li>
         <li className="bg-[var(--surface)] p-4">
-          <span className="block text-[11px] font-semibold text-[var(--text-faint)]">3 · {c.ladder.laterNote}</span>
+          <span className="block text-[13px] font-semibold text-[var(--text-faint)]">3 · {c.ladder.laterNote}</span>
           <a className="ed-focus mt-1 block text-[14px] font-semibold text-[var(--accent-2)]" href={links.waitlist} onClick={() => track('waitlist')}>{c.ladder.waitlist} →</a>
           <a className="ed-focus mt-1 block text-[13px] text-[var(--text-dim)] underline" href={links.talk} onClick={() => track('talk')}>{c.ladder.talk}</a>
         </li>

@@ -9,12 +9,14 @@ import { useTranslation } from 'react-i18next'
 import { subscribeEmail } from '../lib/subscribe'
 import { trackEmailCaptured, trackProEntryClick } from '../lib/analytics'
 import SiteHeader from './site-header/SiteHeader'
+import SiteFooter from './site-header/SiteFooter'
 import { useLocale } from '../i18n/hooks/useLocale'
 import type { SupportedLocale } from '../i18n/registry'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import * as Icons from './Icons'
 import IntegrationsHub from './landing/IntegrationsHub'
 import { INTEGRATIONS_COPY } from './landing/home-integrations'
+import { HOME_LANGS, homePath } from './landing/home-guide'
 import { MORE_FAQ, HOME_COPY, PRIMARY_FEATURES, homeLang, DELIVERY_LINE } from './landing/home-copy'
 import { LocaleSuggestion } from './LocaleSuggestion'
 import { HeroFigure, CompareSection } from './landing/HomeShowcase'
@@ -22,7 +24,7 @@ import { ProofSection, CitySection, FounderListSection, HowSection, JobsSection,
 import { FilmSection, ShowSection } from './landing/HomeFilm'
 import { STORY, STORY_ORDER } from './landing/home-story'
 import { observeSections, SECTION_ATTR } from './landing/section-views'
-import { HomeGuideSection, HomeLanguages } from './landing/HomeGuide'
+import { HomeGuideSection } from './landing/HomeGuide'
 import { DELIVERY_SLUG, examplesPath } from './landing/home-showcase'
 import BimoMascot, { type BimoMood } from './mascot/BimoMascot'
 
@@ -86,7 +88,7 @@ const FIX_CATEGORIES = ['schema', 'spatial', 'quality', 'lod', 'iso19650', 'clas
 
 // Languages that ship localized fix pages under a /<lang>/ prefix. EN lives at
 // the site root. Mirrors LANG_PATH in scripts/seo/generate-fix-pages.ts.
-import { validatorPath, solibriPath, toolLandings } from '../lib/localized-landings'
+import { validatorPath, solibriPath } from '../lib/localized-landings'
 import { pricingPath } from '../lib/pricing/pricing-paths'
 
 const FIX_LANG_PREFIXES = ['es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
@@ -532,96 +534,18 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
           </div>
         </section>
 
-        {/* ── Footer ── */}
-        <footer className="border-t border-[var(--border)] py-5 sm:py-[26px] px-4 sm:px-7 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-0 text-[13px] text-[var(--text-faint)] max-w-[1200px] mx-auto">
-          <div className="flex items-center gap-2">
-            <Icons.Logo size={16} aria-hidden="true" />
-            <span>
-              {t('footer.copyright')} —{' '}
-              <a
-                href="https://github.com/j03rul4nd"
-                target="_blank" rel="noopener noreferrer"
-                className="hover:text-[var(--text)] transition-colors no-underline"
-              >
-                Joel Benitez
-              </a>
-            </span>
-          </div>
-          <div className="flex gap-4 sm:gap-5 items-center flex-wrap">
-            <a
-              href={fixBase}
-              className="hover:text-[var(--text)] transition-colors no-underline"
-            >
-              {t('footer.fixGuide')}
-            </a>
-            <a
-              href={validatorHref}
-              className="hover:text-[var(--text)] transition-colors no-underline"
-            >
-              {t('footer.validator', 'IFC Validator')}
-            </a>
-            <a
-              href={solibriHref}
-              className="hover:text-[var(--text)] transition-colors no-underline"
-            >
-              {t('footer.solibri', 'Solibri alternative')}
-            </a>
-            {/* Editor / classification / health-check landings: without a link
-                from the home, static landings stay "crawled, not indexed". */}
-            {toolLandings(langShort).map((l) => (
-              <a
-                key={l.key}
-                href={`${import.meta.env.BASE_URL}${l.path}`}
-                className="hover:text-[var(--text)] transition-colors no-underline"
-              >
-                {l.label}
-              </a>
-            ))}
-            <a
-              href={blogBase}
-              onClick={(e) => { e.preventDefault(); onNavigateToBlog(langShort) }}
-              className="bg-transparent border-0 p-0 text-[var(--text-faint)] text-[13px] cursor-pointer hover:text-[var(--text)] transition-colors"
-            >
-              Blog
-            </a>
-            {/* The handbook is English-only, so it is only offered on the EN landing. */}
-            {langShort === 'en' && (
-              <a
-                href="/ebook/"
-                className="hover:text-[var(--text)] transition-colors no-underline"
-              >
-                Free handbook
-              </a>
-            )}
-            <a
-              href={GITHUB_URL}
-              target="_blank" rel="noopener noreferrer"
-              className="hover:text-[var(--text)] transition-colors no-underline"
-              aria-label="GitHub repository"
-            >
-              {t('nav.github')}
-            </a>
-            <button
-              onClick={onNavigateToPrivacy}
-              className="bg-transparent border-0 p-0 text-[var(--text-faint)] text-[13px] cursor-pointer hover:text-[var(--text)] transition-colors"
-            >
-              Privacy
-            </button>
-            <button
-              onClick={onNavigateToTerms}
-              className="bg-transparent border-0 p-0 text-[var(--text-faint)] text-[13px] cursor-pointer hover:text-[var(--text)] transition-colors"
-            >
-              Terms
-            </button>
-            <span className="text-[var(--text-faint)]">{t('footer.builtWith')}</span>
-          </div>
-        </footer>
-
-        {/* The other nine homes, as links a crawler can follow. */}
-        <HomeLanguages lang={langShort} />
-
-        {/* ── Bottom safe-area spacer (iOS home indicator) ── */}
-        <div style={{ height: 'env(safe-area-inset-bottom, 0px)' }} />
+        {/* ── Footer, with the other nine homes as links a crawler can follow ── */}
+        <SiteFooter
+          lang={langShort}
+          langs={HOME_LANGS.map((code) => ({ code, href: `/${homePath(code)}` }))}
+          onLink={(path) => {
+            if (path === '/privacy/') onNavigateToPrivacy()
+            else if (path === '/terms/') onNavigateToTerms()
+            else if (path === blogBase) onNavigateToBlog(langShort)
+            else return false
+            return true
+          }}
+        />
 
       </div>
     </Tooltip.Provider>

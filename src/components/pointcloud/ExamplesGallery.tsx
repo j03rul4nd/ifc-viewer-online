@@ -131,6 +131,20 @@ export function CoverMaker({ viewerApiRef }: { viewerApiRef: React.MutableRefObj
   return null
 }
 
+const GROUP_ORDER: CaptureType[] = ['lidar', 'photogrammetry', 'splat', 'colmap']
+
+/** Examples grouped by plain-language type (LiDAR, splats…), manifest order kept inside a group. */
+export function groupExamples(list: readonly RealityExample[]): Array<[CaptureType, RealityExample[]]> {
+  const groups = new Map<CaptureType, RealityExample[]>()
+  for (const ex of list) {
+    const type = captureTypeOf(ex.format, ex.kind) ?? 'lidar'
+    const g = groups.get(type) ?? []
+    g.push(ex)
+    groups.set(type, g)
+  }
+  return GROUP_ORDER.filter((k) => groups.has(k)).map((k) => [k, groups.get(k)!])
+}
+
 export function ExamplesGallery() {
   const { t, i18n } = useTranslation('addmedia')
   const [examples, setExamples] = useState<RealityExample[] | null>(null)
@@ -153,7 +167,21 @@ export function ExamplesGallery() {
       const blob = await res.blob()
       const name = exampleFileName(ex, variant)
       noteExample(name, ex.id)
-      request([new File([blob], name, { type: 'application/octet-stream' })])
+      const files = [new File([blob], name, { type: 'application/octet-stream' })]
+      // The fitted model (model.glb + model.json) rides along: the drop routing
+      // pairs it by stem and hangs it under the capture. Optional, never fatal.
+      if (ex.model) {
+        try {
+          const [g, j] = await Promise.all([fetch(ex.model.glb), fetch(ex.model.json)])
+          if (g.ok && j.ok) {
+            files.push(
+              new File([await g.blob()], `${ex.id}-model.glb`, { type: 'model/gltf-binary' }),
+              new File([await j.blob()], `${ex.id}-model.json`, { type: 'application/json' }),
+            )
+          }
+        } catch { /* the capture still opens on its own */ }
+      }
+      request(files)
       haptic('success')
     } catch {
       setFailed(ex.id)
@@ -168,12 +196,19 @@ export function ExamplesGallery() {
         <div className="text-[13px] font-semibold text-[var(--text)]">{t('examples.title')}</div>
         <div className="text-[12px] text-[var(--text-dim)]">{t('examples.hint')}</div>
       </div>
-      <ul className="grid grid-cols-1 gap-2">
-        {examples.map((ex) => (
-          <ExampleCard key={ex.id} ex={ex} lang={i18n.language} busy={busy === ex.id} disabled={busy !== null}
-            failed={failed === ex.id} lowMemory={lowMemory} onOpen={() => void open(ex)} />
+      <div className="max-h-[min(60vh,560px)] overflow-y-auto overscroll-contain -mx-1 px-1 flex flex-col gap-3" data-testid="examples-scroll">
+        {groupExamples(examples).map(([type, list]) => (
+          <div key={type} className="flex flex-col gap-1.5" data-testid={`examples-group-${type}`}>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">{t(`types.${type}`)}</div>
+            <ul className="grid grid-cols-1 gap-2">
+              {list.map((ex) => (
+                <ExampleCard key={ex.id} ex={ex} lang={i18n.language} busy={busy === ex.id} disabled={busy !== null}
+                  failed={failed === ex.id} lowMemory={lowMemory} onOpen={() => void open(ex)} />
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   )
 }

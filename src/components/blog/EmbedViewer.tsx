@@ -20,8 +20,7 @@
 //  />
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { createViewer, type ViewerAPI } from '../../lib/viewer'
-import { loadIfcForEmbed } from '../../lib/embed-loader'
+import type { ViewerAPI } from '../../lib/viewer'
 import { DEMO_MODELS } from '../../demo-models/models'
 import EmbedModal from '../EmbedModal'
 import { embedCopy, type EmbedCopy } from '../../lib/blog-embed-copy'
@@ -109,7 +108,7 @@ function OrbitHint({ text }: { text: string }) {
       aria-hidden="true"
     >
       <div className="px-3 py-1.5 rounded-full bg-[rgba(0,0,0,0.65)] backdrop-blur-sm border border-[rgba(255,255,255,0.12)]">
-        <span className="text-[10.5px] font-mono text-white tracking-wide">
+        <span className="text-[13px] font-mono text-white tracking-wide">
           {text}
         </span>
       </div>
@@ -158,7 +157,7 @@ export default function EmbedViewer({
   const viewerHeight  = height ?? defaultHeight
 
   // ── Viewer init — lazy, only when visible ─────────────────────────────────
-  const initViewer = useCallback((): ViewerAPI | null => {
+  const initViewer = useCallback((createViewer: typeof import('../../lib/viewer').createViewer): ViewerAPI | null => {
     if (apiRef.current) return apiRef.current
     const mount = mountRef.current
     if (!mount) return null
@@ -173,17 +172,21 @@ export default function EmbedViewer({
     if (!resolvedUrl || loadStarted.current) return
     loadStarted.current = true
 
-    const api = initViewer()
-    if (!api) return
-
-    setPhase('loading')
-    setPct(0)
-    setErrorMsg('')
-
     const abort = new AbortController()
     abortRef.current = abort
 
+    setPhase('loading')
+    setPct(0)
+    setPhaseLabel(ui.downloading)
+    setErrorMsg('')
+
     try {
+      const { createViewer, loadIfcForEmbed } = await import('../../lib/embed-engine')
+      // The figure may be gone by now: a viewer made here would never be disposed.
+      if (abort.signal.aborted) return
+      const api = initViewer(createViewer)
+      if (!api) { loadStarted.current = false; setPhase('idle'); return }
+
       const result = await loadIfcForEmbed(
         resolvedUrl,
         resolvedName,
@@ -339,7 +342,7 @@ export default function EmbedViewer({
           <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-2 pointer-events-none">
             {title && (
               <div className="px-2.5 py-1 rounded-lg bg-[rgba(0,0,0,0.6)] backdrop-blur-md border border-[rgba(255,255,255,0.08)] max-w-[55%] truncate pointer-events-none">
-                <span className="text-[11.5px] font-semibold text-white">{title}</span>
+                <span className="text-[13px] font-semibold text-white">{title}</span>
               </div>
             )}
 
@@ -347,7 +350,7 @@ export default function EmbedViewer({
               {/* INTERACTIVE badge */}
               <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 rounded-full bg-[rgba(16,185,129,0.12)] border border-[rgba(52,211,153,0.25)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#34d399] animate-pulse" />
-                <span className="text-[9px] font-mono text-[#34d399] tracking-wide">{ui.interactive}</span>
+                <span className="text-[13px] font-mono text-[#34d399] tracking-wide">{ui.interactive}</span>
               </div>
 
               {/* Reset camera */}
@@ -402,7 +405,7 @@ export default function EmbedViewer({
                   <button
                     key={cat.id}
                     onClick={() => toggleCat(cat.id)}
-                    className={`h-[22px] px-2 rounded-full text-[10px] font-mono backdrop-blur-sm border transition-all ${
+                    className={`h-[22px] px-2 rounded-full text-[13px] font-mono backdrop-blur-sm border transition-all ${
                       hidden
                         ? 'bg-[rgba(0,0,0,0.35)] border-[rgba(255,255,255,0.08)] text-[rgba(255,255,255,0.28)] line-through'
                         : 'bg-[rgba(0,0,0,0.55)] border-[rgba(255,255,255,0.18)] text-[rgba(255,255,255,0.78)] hover:border-[rgba(255,255,255,0.35)]'
@@ -478,7 +481,7 @@ function IdleState({ ui, title, description }: { ui: EmbedCopy; title?: string; 
         </svg>
       </div>
 
-      <p className="text-[11px] text-[rgba(255,255,255,0.62)] font-mono">
+      <p className="text-[13px] text-[rgba(255,255,255,0.62)] font-mono">
         {ui.interactiveModel} · {ui.scrollToLoad}
       </p>
     </div>
@@ -496,7 +499,7 @@ function LoadingState({
             <h3 className="text-white font-semibold text-[16px] mb-1 tracking-tight">{title}</h3>
           )}
           {description && (
-            <p className="text-[rgba(255,255,255,0.5)] text-[12.5px] max-w-sm">{description}</p>
+            <p className="text-[rgba(255,255,255,0.5)] text-[13px] max-w-sm">{description}</p>
           )}
         </div>
       )}
@@ -504,8 +507,8 @@ function LoadingState({
       {/* Progress */}
       <div className="w-full max-w-[260px] flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <span className="text-[10.5px] font-mono text-[rgba(255,255,255,0.6)]">{label}</span>
-          <span className="text-[10.5px] font-mono text-[rgba(255,255,255,0.4)]">{Math.round(pct)}%</span>
+          <span className="text-[13px] font-mono text-[rgba(255,255,255,0.6)]">{label}</span>
+          <span className="text-[13px] font-mono text-[rgba(255,255,255,0.4)]">{Math.round(pct)}%</span>
         </div>
         <div className="h-[3px] rounded-full bg-[rgba(255,255,255,0.08)] overflow-hidden">
           <div
@@ -513,7 +516,7 @@ function LoadingState({
             style={{ width: `${pct}%` }}
           />
         </div>
-        <p className="text-[10px] text-[rgba(255,255,255,0.3)] font-mono text-center">
+        <p className="text-[13px] text-[rgba(255,255,255,0.3)] font-mono text-center">
           {ui.parsedLocally}
         </p>
       </div>
@@ -536,7 +539,7 @@ function ErrorState({ ui, message, onRetry }: { ui: EmbedCopy; message: string; 
       </p>
       <button
         onClick={onRetry}
-        className="text-[12px] text-[var(--accent-2)] underline underline-offset-2 hover:no-underline transition-all"
+        className="text-[13px] text-[var(--accent-2)] underline underline-offset-2 hover:no-underline transition-all"
       >
         {ui.tryAgain}
       </button>
@@ -558,22 +561,22 @@ function InspectorPanel({ ui, selected, onClose }: { ui: EmbedCopy; selected: Se
       <button
         onClick={onClose}
         aria-label={ui.closeInspector}
-        className="absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded text-[rgba(255,255,255,0.35)] hover:text-[rgba(255,255,255,0.7)] text-[11px] transition-colors"
+        className="absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded text-[rgba(255,255,255,0.35)] hover:text-[rgba(255,255,255,0.7)] text-[13px] transition-colors"
       >
         ✕
       </button>
 
-      <p className="text-[9.5px] font-mono uppercase tracking-widest text-[rgba(255,255,255,0.35)] mb-1">
+      <p className="text-[13px] text-[rgba(255,255,255,0.35)] mb-1">
         {ui.selectedElement}
       </p>
       <p className="text-[13px] font-semibold text-white leading-snug break-words pr-5 mb-1.5">
         {selected.name || ui.unnamed}
       </p>
-      <span className="inline-block px-1.5 py-0.5 rounded-md bg-[rgba(10,132,129,0.2)] border border-[rgba(10,132,129,0.3)] text-[10.5px] font-mono text-[rgba(85,202,195,0.9)]">
+      <span className="inline-block px-1.5 py-0.5 rounded-md bg-[rgba(10,132,129,0.2)] border border-[rgba(10,132,129,0.3)] text-[13px] font-mono text-[rgba(85,202,195,0.9)]">
         {prettyType}
       </span>
       {selected.storey && (
-        <p className="mt-1.5 text-[10.5px] text-[rgba(255,255,255,0.38)]">
+        <p className="mt-1.5 text-[13px] text-[rgba(255,255,255,0.38)]">
           {selected.storey}
         </p>
       )}
@@ -609,7 +612,7 @@ function LabelledViewer({
   return (
     <div className="relative">
       <div
-        className="absolute top-3 left-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold tracking-wide text-white border pointer-events-none"
+        className="absolute top-3 left-3 z-10 px-2 py-0.5 rounded-full text-[13px] font-mono font-bold tracking-wide text-white border pointer-events-none"
         style={{
           background: 'rgba(0,0,0,0.7)',
           borderColor: accent.replace('0.8', '0.35'),

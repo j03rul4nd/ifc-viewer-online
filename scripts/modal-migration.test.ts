@@ -56,7 +56,6 @@ const NOT_YET_MIGRATED = new Set([
   'UploadOverlay.tsx',
   // The presenter's black screen: one button, no content.
   'meeting/StageOverlays.tsx',
-  'blog/CopyForAI.tsx',
   'dashboard/AdminView.tsx',
   'mobile/IdsFailurePager.tsx',
   'mobile/MobileActionSheet.tsx',

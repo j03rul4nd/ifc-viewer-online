@@ -1,12 +1,13 @@
 // Pins the home page's look and its per-language SEO: plain token surfaces, no
 // animated effect components, nothing under 13 px, one h1 that carries the
 // searched term, both themes readable, and a full hreflang cluster per home.
+import { siteFooterHtml } from '../../lib/site-nav/site-footer'
 import { describe, expect, it } from 'vitest'
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'fs'
 import { tmpdir } from 'os'
 import path from 'path'
 import { HOME_COPY, HOME_LANGS } from './home-copy'
-import { HOME_GUIDE, HOME_LANGUAGE_NAMES, guideHref } from './home-guide'
+import { HOME_GUIDE, HOME_LANGUAGE_NAMES, guideHref, homePath } from './home-guide'
 import { SHOWCASE_COPY } from './home-showcase'
 import { TOOL_LANDINGS, validatorPath } from '../../lib/localized-landings'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
@@ -226,10 +227,9 @@ describe('localized home shells', () => {
 
     it('the page renders them as plain links in its footer', () => {
       const src = read('src/components/Landing.tsx')
-      expect(src.indexOf('<HomeLanguages')).toBeGreaterThan(src.indexOf('</footer>'))
-      const comp = read('src/components/landing/HomeGuide.tsx')
-      expect(comp).toMatch(/HOME_LANGS\.map\(\(l\) => \([\s\S]*?<a\s+href=\{/)
-      expect(comp).toContain('hrefLang={l}')
+      expect(src).toMatch(/<SiteFooter[\s\S]*?langs=\{HOME_LANGS\.map\(/)
+      const footer = siteFooterHtml('es', { langs: HOME_LANGS.map((code) => ({ code, href: `/${homePath(code)}` })) })
+      for (const l of HOME_LANGS.filter((x) => x !== 'es')) expect(footer).toContain(`<a href="/${homePath(l)}" hreflang="${l}" lang="${l}">`)
     })
 
     it('the sitemap lists the whole cluster on the two hand-kept home entries', () => {
