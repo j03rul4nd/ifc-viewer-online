@@ -544,5 +544,16 @@
     "split": "Vista dividida",
     "menu": "Pantalla dividida",
     "noModel": "Carga un modelo para recorrer aquí su estructura espacial."
+  },
+  "look": {
+    "enter": "Mirar alrededor",
+    "exit": "Dejar de mirar alrededor",
+    "behind": "Mirar atrás",
+    "hint": "Arrastra para mirar sin moverte"
+  },
+  "navStyle": {
+    "label": "Ratón como en",
+    "default": "IFC Viewer",
+    "hint": "Los botones central y derecho funcionan como en el programa que elijas"
   }
 }

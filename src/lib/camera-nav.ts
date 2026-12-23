@@ -19,6 +19,8 @@
  */
 
 import type { DragKind, MapDrag } from './camera-map'
+import type { LookAround } from './camera-look'
+import { navJob, type NavStyle } from './nav-style'
 import { wheelNotches, type Traveller } from './camera-travel'
 
 /** The slice of camera-controls this module touches. */
@@ -68,6 +70,12 @@ export interface NavOptions<A> {
   traveller?: Traveller
   /** Pans, and seats the orbit's pivot, while the map is on (camera-map). */
   mapDrag?: MapDrag
+  /** Turns the view about the eye: Ctrl + left-drag, or any drag in its mode. */
+  look?: LookAround
+  /** Which program's mouse buttons to follow; read at every press. */
+  style?: () => NavStyle
+  /** camera-controls' ACTION.DOLLY, for the styles that zoom with a drag. */
+  zoomAction?: A
   /** camera-controls' ACTION.NONE: a button whose drag `mapDrag` moves. */
   noneAction?: A
   /** camera-controls' ACTION.ROTATE; the left button's own when left out. */
@@ -157,6 +165,9 @@ export function bindNavigation<A>(
     wheelTarget,
     traveller,
     mapDrag,
+    look,
+    style = () => 'default',
+    zoomAction,
     noneAction,
     rotateAction = controls.mouseButtons.left,
     smoothTime = 0.12,
@@ -221,11 +232,19 @@ export function bindNavigation<A>(
   let pressed: 'left' | 'middle' | 'right' | null = null
   let pressedId: number | undefined
   let muted: A | null = null
+  /** The press turns the head instead of moving anything. */
+  let looking = false
+  const startLook = (e: PointerEvent): void => {
+    pressedId = e.pointerId
+    looking = true
+    look?.press(e.clientX, e.clientY)
+  }
   /** `at`: when the button came up, for a map that was let go while moving. */
   const endDrag = (at?: number): void => {
     if (pressed && muted !== null) controls.mouseButtons[pressed] = muted
     pressed = null
     muted = null
+    if (looking) { looking = false; look?.release() }
     mapDrag?.release(at)
   }
   // Over the map the fingers are ours, as the buttons are: one holds the map, two
@@ -279,11 +298,25 @@ export function bindNavigation<A>(
   }
   /** A press anywhere, a wheel or a key: the hand takes the camera back. */
   const stopMoving = (): void => mapDrag?.stop()
+  const onPressAnywhere = (): void => { stopMoving(); look?.stop() }
   const startDrag = (event: Event): void => {
     const e = event as PointerEvent
     endDrag()
-    if (!mapDrag || controls.enabled === false || e.button === undefined) return
-    if (e.shiftKey) engage()
+    if (controls.enabled === false || e.button === undefined) return
+    if (e.pointerType === 'touch' && look?.isOn() && look.free() && controls.touches && noneAction !== undefined) {
+      if (touches.size === 1) {
+        muteFingers()
+        pressed = 'left'
+        startLook(e)
+        return
+      }
+      // A second finger is a pinch as always; the one left after it does nothing.
+      if (fingerActions && !mapDrag?.free()) {
+        Object.assign(controls.touches, { two: fingerActions.two, three: fingerActions.three })
+        return
+      }
+    }
+    if (e.shiftKey && mapDrag) engage()
     if (e.pointerType === 'touch' && fingersChanged(e)) return
     // Without the map, a second finger is camera-controls' pinch, and moving the
     // pivot under it throws the camera sideways. Nothing until all have been up.
@@ -293,13 +326,31 @@ export function bindNavigation<A>(
     const action = controls.mouseButtons[button]
     // Walking, the left button looks around and is not ours.
     if (action === noneAction) return
+    const mouse = e.pointerType !== 'touch'
+    const job = mouse ? navJob(style(), button, e) : null
+    if (mouse && noneAction !== undefined && look?.free() && (job === 'look'
+      || (button === 'left' && !e.shiftKey && (e.ctrlKey || e.metaKey || look.isOn())))) {
+      pressed = button
+      muted = action
+      controls.mouseButtons[button] = noneAction
+      startLook(e)
+      return
+    }
+    const styled = job === 'orbit' ? rotateAction : job === 'pan' ? truckAction : job === 'zoom' ? zoomAction : undefined
+    if (!mapDrag && styled === undefined) return
     pressed = button
     pressedId = e.pointerId
-    const pans = action === truckAction && e.pointerType !== 'touch'
+    if (styled !== undefined) {
+      muted = action
+      controls.mouseButtons[button] = styled
+      if (job === 'zoom' || !mapDrag) return
+    }
+    if (!mapDrag) return
+    const pans = (styled ?? action) === truckAction && mouse
     // Over the map the left button moves it and the others turn, as in Google
     // Earth. Without a map, or with a tool in hand, the buttons keep their jobs.
     let kind: DragKind = pans ? 'pan' : 'orbit'
-    if (e.pointerType !== 'touch' && !(button === 'left' && pans) && mapDrag.free()) {
+    if (mouse && !(pans && (button === 'left' || job)) && mapDrag.free()) {
       kind = button === 'left' && !e.ctrlKey ? 'grab' : 'turn'
     }
     const orbit = (): void => { controls.mouseButtons[button] = rotateAction }
@@ -323,6 +374,7 @@ export function bindNavigation<A>(
     // A release over another window is never seen, and a gizmo pressed under
     // the cursor takes the pointer after us.
     if (e.buttons === 0 || controls.enabled === false) endDrag()
+    else if (looking) look?.move(e.clientX, e.clientY)
     else mapDrag?.move(e.clientX, e.clientY, e.timeStamp)
   }
 
@@ -547,7 +599,7 @@ export function bindNavigation<A>(
   keyTarget.addEventListener('pointermove', onDragMove, true)
   keyTarget.addEventListener('pointerup', onDragUp, true)
   keyTarget.addEventListener('pointercancel', onDragCancel, true)
-  keyTarget.addEventListener('pointerdown', stopMoving, true)
+  keyTarget.addEventListener('pointerdown', onPressAnywhere, true)
   keyTarget.addEventListener('pointerdown', onRightDown)
   keyTarget.addEventListener('pointermove', onRightMove)
   keyTarget.addEventListener('pointerup', onRightUp)
@@ -564,10 +616,10 @@ export function bindNavigation<A>(
     keyTarget.removeEventListener('pointermove', onDragMove, true)
     keyTarget.removeEventListener('pointerup', onDragUp, true)
     keyTarget.removeEventListener('pointercancel', onDragCancel, true)
-    keyTarget.removeEventListener('pointerdown', stopMoving, true)
+    keyTarget.removeEventListener('pointerdown', onPressAnywhere, true)
     endDrag()
     freeFingers()
-    stopMoving()
+    onPressAnywhere()
     keyTarget.removeEventListener('pointerdown', onRightDown)
     keyTarget.removeEventListener('pointermove', onRightMove)
     keyTarget.removeEventListener('pointerup', onRightUp)

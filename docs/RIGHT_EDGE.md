@@ -121,8 +121,9 @@ The test is one question: **is it a persistent view of something in the scene?**
   why the rail is worth 40px.
 - No → it is a topbar command or a `Cmd-K` action, and it does not get an icon.
 
-The rail is bounded at the viewer height − 124px (10 icons at 1440x900 with the
-drawer open, 6 at 1366x643) and scrolls beyond that. Past that, the answer is
+The rail ends above whatever stands under it on this edge (the camera button, the
+eye, and on the map the compass: `useRailReserve`), at the viewer height − 144px
+without the map and − 218px with it, and scrolls beyond that. Past that, the answer is
 Blender's: **group by kind**, with a
 separator, before anyone reaches for a scroll or a customisation UI. We are at
 nine.

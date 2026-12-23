@@ -113,7 +113,13 @@
       "moveAlways": "移动相机（随时）",
       "moveAlwaysHeight": "上升／下降",
       "moveArrows": "移动相机（场景处于焦点时）",
-      "mapTurn": "旋转和倾斜地图"
+      "mapTurn": "旋转和倾斜地图",
+      "lookHere": "原地环顾",
+      "lookMode": "开启 / 关闭环顾模式",
+      "lookBehind": "向后看",
+      "oppositeView": "对面",
+      "orbitSteps": "逐步环绕",
+      "frameAll": "查看全部"
     },
     "search": "搜索工具、构件和操作"
   },

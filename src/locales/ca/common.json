@@ -113,7 +113,13 @@
       "moveAlways": "Moure la càmera (sempre)",
       "moveAlwaysHeight": "Pujar / baixar",
       "moveArrows": "Moure la càmera (amb l'escena activa)",
-      "mapTurn": "Girar i inclinar el mapa"
+      "mapTurn": "Girar i inclinar el mapa",
+      "lookHere": "Mirar al voltant sense moure't",
+      "lookMode": "Activar / treure mirar al voltant",
+      "lookBehind": "Mirar enrere",
+      "oppositeView": "Costat oposat",
+      "orbitSteps": "Orbitar per passos",
+      "frameAll": "Veure-ho tot"
     },
     "search": "Cercar eines, elements i accions"
   },

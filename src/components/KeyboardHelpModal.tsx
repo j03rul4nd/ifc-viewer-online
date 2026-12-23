@@ -2,10 +2,12 @@
 // Overlay showing all keyboard shortcuts. Toggle with `?` key (when no input
 // is focused). Also opened via the `?` button in the Toolbar.
 
-import React, { useEffect, useCallback } from 'react'
+import React, { useEffect, useCallback, useState } from 'react'
 import { Modal } from './Modal'
 import { isAccountEnabled, openFeatureRequest } from '../stores/cloudAccountStore'
 import { useTranslation } from 'react-i18next'
+import { getNavStyle, NAV_RULES } from '../lib/nav-style'
+import NavStyleSelect from './NavStyleSelect'
 
 // ── Key chip ──────────────────────────────────────────────────────────────────
 
@@ -73,6 +75,9 @@ export default function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalPr
   const { t: tPro } = useTranslation('pro')
   const tm = tMeasureRaw as (key: string) => string
 
+  const [style, setStyle] = useState(getNavStyle)
+  useEffect(() => { if (open) setStyle(getNavStyle()) }, [open])
+
   // '?' also closes — the same key that opens it. Escape, focus and the rest
   // belong to Modal.
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
@@ -81,8 +86,10 @@ export default function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalPr
 
   useEffect(() => {
     if (!open) return
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    // From the next press on: the one that opened it is still on its way up to
+    // the window, and closed it again before it was ever drawn.
+    const timer = setTimeout(() => window.addEventListener('keydown', handleKeyDown), 0)
+    return () => { clearTimeout(timer); window.removeEventListener('keydown', handleKeyDown) }
   }, [open, handleKeyDown])
 
   const g = (key: string) => t(`shortcuts.groups.${key}`)
@@ -110,6 +117,51 @@ export default function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalPr
         {/* Content — 2-column grid on sm+ */}
         <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-y-auto">
 
+          {/* Mouse, which is where the actual navigation lives and where none of
+              it was written down. Panning in particular is unguessable: the
+              usual right-drag is taken by the context menu here. */}
+          <Section title={g('mouse')}>
+            <div className="py-1.5 border-b border-[var(--border-subtle)]"><NavStyleSelect onChange={setStyle} /></div>
+            <Row label={k('orbit')}        keys={['Drag']} />
+            {/* The eye stays and the head turns: the one people miss when the
+                only drag they find goes around the model. */}
+            <Row label={k('lookHere')}     keys={[Mod, 'Drag']} />
+            <Row label={k('lookMode')}     keys={['L']} />
+            <Row label={k('lookBehind')}   keys={['B']} />
+            {NAV_RULES[style].map((r) => (
+              <Row key={r.job}
+                label={k(r.job === 'look' ? 'lookHere' : r.job)}
+                keys={[...r.mods.map((m) => (m === 'Ctrl' ? Mod : m)), r.button === 'middle' ? 'Middle drag' : 'Right drag']} />
+            ))}
+            {/* Right-drag is the pan people reach for and it now works, so it
+                is listed first. The other two still pan. */}
+            {!NAV_RULES[style].some((r) => r.button === 'right') && <Row label={k('pan')} keys={['Right drag']} />}
+            {!NAV_RULES[style].some((r) => r.button === 'middle') && <Row label={k('panMiddle')} keys={['Middle drag']} />}
+            <Row label={k('panShift')}     keys={['Shift', 'Drag']} />
+            <Row label={k('zoom')}         keys={['Wheel']} />
+            <Row label={k('recentre')}     keys={['Double-click']} />
+            <Row label={k('contextMenu')}  keys={['Right-click']} />
+          </Section>
+
+          {/* Walk mode. Orbiting is the default and the presets above jump
+              around the outside; this is the only way to get inside a corridor,
+              and none of its keys are guessable from the button that starts it. */}
+          <Section title={g('walk')}>
+            {/* First, because it is the one that needs no mode and the one
+                everybody tries: the keys drive the camera whether or not walk
+                mode is on. */}
+            <Row label={k('moveAlways')}       keys={['W', 'A', 'S', 'D']} />
+            <Row label={k('moveAlwaysHeight')} keys={['Q', 'E']} />
+            <Row label={k('moveArrows')}      keys={['←', '↑', '↓', '→']} />
+            <Row label={k('mapTurn')}         keys={['Shift', '← ↑ ↓ →']} />
+            <Row label={k('walkToggle')}  keys={['G']} />
+            <Row label={k('walkLook')}    keys={['Drag']} />
+            <Row label={k('walkRun')}     keys={['Shift', 'Alt']} />
+            <Row label={k('walkSpeed')}   keys={['Wheel']} />
+            <Row label={k('walkGo')}      keys={['Double-click']} />
+            <Row label={k('walkExit')}    keys={['Esc']} />
+          </Section>
+
           <Section title={g('validation')}>
             <Row label={k('search')}    keys={[Mod, 'K']} />
             <Row label={k('validate')}  keys={[Mod, 'Shift', 'V']} />
@@ -117,6 +169,7 @@ export default function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalPr
 
           <Section title={g('element')}>
             <Row label={k('frameElement')}    keys={['F']} />
+            <Row label={k('frameElement')}    keys={['Num .']} />
             <Row label={k('isolateElement')}  keys={['I']} />
             <Row label={k('hideElement')}     keys={['H']} />
             <Row label={k('showAllHidden')}   keys={['Shift', 'H']} />
@@ -149,40 +202,10 @@ export default function KeyboardHelpModal({ open, onClose }: KeyboardHelpModalPr
             <Row label={k('topView')}    keys={['Num7']} />
             <Row label={k('frontView')}  keys={['Num1']} />
             <Row label={k('rightView')}  keys={['Num3']} />
-          </Section>
-
-          {/* Walk mode. Orbiting is the default and the presets above jump
-              around the outside; this is the only way to get inside a corridor,
-              and none of its keys are guessable from the button that starts it. */}
-          <Section title={g('walk')}>
-            {/* First, because it is the one that needs no mode and the one
-                everybody tries: the keys drive the camera whether or not walk
-                mode is on. */}
-            <Row label={k('moveAlways')}       keys={['W', 'A', 'S', 'D']} />
-            <Row label={k('moveAlwaysHeight')} keys={['Q', 'E']} />
-            <Row label={k('moveArrows')}      keys={['←', '↑', '↓', '→']} />
-            <Row label={k('mapTurn')}         keys={['Shift', '← ↑ ↓ →']} />
-            <Row label={k('walkToggle')}  keys={['G']} />
-            <Row label={k('walkLook')}    keys={['Drag']} />
-            <Row label={k('walkRun')}     keys={['Shift', 'Alt']} />
-            <Row label={k('walkSpeed')}   keys={['Wheel']} />
-            <Row label={k('walkGo')}      keys={['Double-click']} />
-            <Row label={k('walkExit')}    keys={['Esc']} />
-          </Section>
-
-          {/* Mouse, which is where the actual navigation lives and where none of
-              it was written down. Panning in particular is unguessable: the
-              usual right-drag is taken by the context menu here. */}
-          <Section title={g('mouse')}>
-            <Row label={k('orbit')}        keys={['Drag']} />
-            {/* Right-drag is the pan people reach for and it now works, so it
-                is listed first. The other two still pan. */}
-            <Row label={k('pan')}          keys={['Right drag']} />
-            <Row label={k('panMiddle')}    keys={['Middle drag']} />
-            <Row label={k('panShift')}     keys={['Shift', 'Drag']} />
-            <Row label={k('zoom')}         keys={['Wheel']} />
-            <Row label={k('recentre')}     keys={['Double-click']} />
-            <Row label={k('contextMenu')}  keys={['Right-click']} />
+            <Row label={k('oppositeView')} keys={['Num9']} />
+            <Row label={k('orbitSteps')}   keys={['Num4 6 8 2']} />
+            <Row label={k('frameAll')}     keys={['Home']} />
+            <Row label={k('frameAll')}     keys={['Shift', 'Z']} />
           </Section>
 
           <Section title={g('navigation')}>

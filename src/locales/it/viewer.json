@@ -544,5 +544,16 @@
     "split": "Vista divisa",
     "menu": "Schermo diviso",
     "noModel": "Carica un modello per esplorarne qui la struttura spaziale."
+  },
+  "look": {
+    "enter": "Guardati intorno",
+    "exit": "Smetti di guardarti intorno",
+    "behind": "Guarda dietro",
+    "hint": "Trascina per guardare senza muoverti"
+  },
+  "navStyle": {
+    "label": "Mouse come in",
+    "default": "IFC Viewer",
+    "hint": "I pulsanti centrale e destro funzionano come nel programma scelto"
   }
 }

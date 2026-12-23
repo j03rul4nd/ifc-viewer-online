@@ -544,5 +544,16 @@
     "split": "Vista dividida",
     "menu": "Pantalla dividida",
     "noModel": "Carrega un model per recórrer aquí la seva estructura espacial."
+  },
+  "look": {
+    "enter": "Mira al voltant",
+    "exit": "Deixa de mirar al voltant",
+    "behind": "Mira enrere",
+    "hint": "Arrossega per mirar sense moure't"
+  },
+  "navStyle": {
+    "label": "Ratolí com a",
+    "default": "IFC Viewer",
+    "hint": "Els botons central i dret funcionen com al programa que triïs"
   }
 }

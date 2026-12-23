@@ -113,7 +113,13 @@
       "moveAlways": "Mover a câmera (sempre)",
       "moveAlwaysHeight": "Subir / descer",
       "moveArrows": "Mover a câmera (com a cena ativa)",
-      "mapTurn": "Girar e inclinar o mapa"
+      "mapTurn": "Girar e inclinar o mapa",
+      "lookHere": "Olhar em volta sem se mover",
+      "lookMode": "Ativar / desativar olhar em volta",
+      "lookBehind": "Olhar para trás",
+      "oppositeView": "Lado oposto",
+      "orbitSteps": "Orbitar por passos",
+      "frameAll": "Ver tudo"
     },
     "search": "Buscar ferramentas, elementos e ações"
   },

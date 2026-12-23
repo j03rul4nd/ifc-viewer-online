@@ -544,5 +544,16 @@
     "split": "Geteilte Ansicht",
     "menu": "Geteilter Bildschirm",
     "noModel": "Lade ein Modell, um hier seine räumliche Struktur zu durchsuchen."
+  },
+  "look": {
+    "enter": "Umsehen",
+    "exit": "Umsehen beenden",
+    "behind": "Nach hinten sehen",
+    "hint": "Ziehen, um sich umzusehen, ohne sich zu bewegen"
+  },
+  "navStyle": {
+    "label": "Maus wie in",
+    "default": "IFC Viewer",
+    "hint": "Mittlere und rechte Maustaste funktionieren wie im gewählten Programm"
   }
 }

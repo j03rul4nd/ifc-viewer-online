@@ -19,6 +19,9 @@ import { useModelGroups } from '../hooks/useModelGroups'
 import { usePointCloudStore } from '../stores/pointCloudStore'
 import { useSceneStore } from '../stores/sceneStore'
 import type { CameraPreset } from '../types'
+import NavStyleSelect from './NavStyleSelect'
+import { useRailReserve } from '../hooks/useRailReserve'
+import { useLaneStore, selectOverlayReservePx } from '../stores/laneStore'
 
 const SCOPES: FramingScope[] = ['auto', 'active', 'group', 'all']
 const LS_SCOPE = 'ifcv.camera.scope'
@@ -103,6 +106,18 @@ const Icon = {
       <path d="M9 5.2 7 7.4v3l1.6 1.4.9 3M7 7.4 5 9.2M9 5.2l2 1.6.8 2.4M8.6 11.8 6.4 14" />
     </svg>
   ),
+  Eye: () => (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8Z" />
+      <circle cx="8" cy="8" r="1.9" />
+    </svg>
+  ),
+  Behind: () => (
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 10.5a5 5 0 1 1 10 0" />
+      <path d="M1 8.5l2 2.3 2.3-2" />
+    </svg>
+  ),
   Camera: () => (
     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M2 5h2l1-2h6l1 2h2v8H2V5Z" />
@@ -138,6 +153,25 @@ export default function CameraControls({ viewerApiRef, visible, onToggle }: Came
     // choosing.
     if (active && visible) onToggle()
   }, [viewerApiRef, visible, onToggle])
+
+  // Looking around in place: a mode for hands that cannot hold Ctrl.
+  const [looking, setLooking] = useState(false)
+  useEffect(() => {
+    const look = viewerApiRef.current?.getLookAround()
+    if (!look) return
+    setLooking(look.isOn())
+    return look.onChange(setLooking)
+  }, [viewerApiRef])
+  useRailReserve('eye', visible || walking ? null : 88)
+  // Centred in the width an open panel leaves free, like the time bar.
+  const reserve = useLaneStore(selectOverlayReservePx)
+  const toggleLook = useCallback(() => {
+    const look = viewerApiRef.current?.getLookAround()
+    if (!look) return
+    look.setOn(!look.isOn())
+    if (look.isOn() && visible) onToggle()
+  }, [viewerApiRef, visible, onToggle])
+  const lookBehind = useCallback(() => { viewerApiRef.current?.getLookAround().turnAround() }, [viewerApiRef])
 
   // The mode can also be left from the HUD's own exit button, so this button's
   // lit state follows the viewer rather than its own last click.
@@ -214,14 +248,34 @@ export default function CameraControls({ viewerApiRef, visible, onToggle }: Came
   // Numpad keyboard shortcuts (non-intrusive — only fire when not typing in an input)
   useEffect(() => {
     const handler = (e: KeyboardEvent): void => {
-      if ((e.target as HTMLElement).tagName === 'INPUT' ||
-          (e.target as HTMLElement).tagName === 'TEXTAREA') return
+      const el = e.target as HTMLElement
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable) return
+      const api = viewerApiRef.current
       const map: Record<string, CameraPreset> = {
         Numpad5: 'iso', Numpad7: 'top', Numpad1: 'front', Numpad3: 'right',
-        Numpad9: 'bottom', Digit5: 'iso',
+        Digit5: 'iso',
       }
       const preset = map[e.code]
       if (preset) { e.preventDefault(); go(preset) }
+
+      // Blender's numpad: 4 8 6 2 step around, 9 goes to the other side.
+      const steps: Record<string, [number, number]> = {
+        Numpad4: [-15, 0], Numpad6: [15, 0], Numpad8: [0, 15], Numpad2: [0, -15], Numpad9: [180, 0],
+      }
+      const plain = !e.ctrlKey && !e.metaKey && !e.altKey
+      const inDialog = document.querySelector('[role="dialog"][aria-modal="true"]') !== null
+      if (api && plain && !inDialog) {
+        const look = api.getLookAround()
+        if (steps[e.code]) { e.preventDefault(); api.orbitStep(...steps[e.code]) }
+        // Everything in view: Blender's Home, SketchUp's Shift + Z.
+        else if (e.code === 'Home' || (e.shiftKey && e.key.toLowerCase() === 'z')) { e.preventDefault(); api.frameAllFromHere() }
+        else if (e.repeat) { /* the rest are switches */ }
+        else if (!e.shiftKey && e.key.toLowerCase() === 'l') { e.preventDefault(); look.setOn(!look.isOn()) }
+        else if (!e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); look.turnAround() }
+        // Blender's way into its walk navigation.
+        else if (e.shiftKey && e.code === 'Backquote') { e.preventDefault(); setWalking(api.toggleWalkMode()) }
+        else if (e.key === 'Escape' && look.isOn()) look.setOn(false)
+      }
 
       // G walks in and out. Escape is the way out that needs no learning —
       // and only when walking, so it does not steal Escape from every panel.
@@ -242,6 +296,7 @@ export default function CameraControls({ viewerApiRef, visible, onToggle }: Came
   }, [go, viewerApiRef])
 
   return (
+    <>
     <div
       ref={rootRef}
       // At rest this is a 32px button and must not fight anything, so it sits
@@ -285,6 +340,32 @@ export default function CameraControls({ viewerApiRef, visible, onToggle }: Came
             <span>{walking ? t('walk.exit') : t('walk.enter')}</span>
             <span className="text-[9px] text-[var(--text-muted)] opacity-60 ml-auto">G</span>
           </button>
+
+          <div className="flex gap-1 w-full">
+            <button
+              onClick={toggleLook}
+              title={`${t('look.enter')} (L)`}
+              aria-pressed={looking}
+              className={`flex flex-1 items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
+                looking
+                  ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)]'
+                  : 'bg-[color-mix(in_srgb,var(--bg-app)_88%,transparent)] backdrop-blur-[14px] border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'
+              }`}
+            >
+              <span className="opacity-80"><Icon.Eye /></span>
+              <span>{t('look.enter')}</span>
+              <span className="text-[9px] text-[var(--text-muted)] opacity-60 ml-auto">L</span>
+            </button>
+            <button
+              onClick={lookBehind}
+              title={`${t('look.behind')} (B)`}
+              aria-label={t('look.behind')}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg-app)_88%,transparent)] backdrop-blur-[14px] text-[var(--text-dim)] hover:text-[var(--text)] transition-colors"
+            >
+              <Icon.Behind />
+              <span className="text-[9px] text-[var(--text-muted)] opacity-60">B</span>
+            </button>
+          </div>
 
           {/* Scope — only worth showing when there is more than one thing to frame */}
           {multi && (
@@ -347,6 +428,10 @@ export default function CameraControls({ viewerApiRef, visible, onToggle }: Came
               </button>
             ))}
           </div>
+
+          <div className="w-full px-2.5 py-1.5 rounded-lg bg-[color-mix(in_srgb,var(--bg-app)_88%,transparent)] backdrop-blur-[14px] border border-[var(--border)]">
+            <NavStyleSelect />
+          </div>
         </div>
       ) : (
         /* Collapsed: just a small camera icon button */
@@ -362,5 +447,40 @@ export default function CameraControls({ viewerApiRef, visible, onToggle }: Came
         </button>
       )}
     </div>
+    {/* The eye stands on the camera button, in the strip no panel covers. It is
+        out here and not only in the popover because it is a mode: its lit state
+        is the way back out of it. */}
+    {!visible && !walking && (
+      <button
+        data-testid="look-around"
+        onClick={(e) => { toggleLook(); if (e.detail > 0) e.currentTarget.blur() }}
+        title={`${t(looking ? 'look.exit' : 'look.enter')} (L)`}
+        aria-label={t('look.enter')}
+        aria-pressed={looking}
+        className={`absolute bottom-[142px] sm:bottom-[52px] right-4 z-[8] flex items-center justify-center w-8 h-8 max-md:w-10 max-md:h-10 rounded-lg backdrop-blur-[14px] border transition-colors pointer-events-auto ${
+          looking
+            ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)]'
+            : 'bg-[color-mix(in_srgb,var(--bg-app)_82%,transparent)] border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'
+        }`}
+      >
+        <Icon.Eye />
+      </button>
+    )}
+    {looking && (
+      <div style={{ left: `calc((100% - ${reserve}px) / 2)` }} className="absolute -translate-x-1/2 bottom-[190px] sm:bottom-[60px] z-[22] flex items-center gap-2 pointer-events-none whitespace-nowrap text-[11px] text-[var(--text-dim)]">
+        <span className="px-3 py-1.5 rounded-lg bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] backdrop-blur-[14px] border border-[var(--border)]">{t('look.hint')}</span>
+        {([[lookBehind, 'look.behind'], [toggleLook, 'look.exit']] as const).map(([act, label]) => (
+          <button
+            key={label}
+            onClick={(e) => { act(); if (e.detail > 0) e.currentTarget.blur() }}
+            title={t(label)} aria-label={t(label)}
+            className="flex items-center justify-center w-8 h-8 max-md:w-10 max-md:h-10 rounded-lg bg-[color-mix(in_srgb,var(--bg-surface)_88%,transparent)] backdrop-blur-[14px] border border-[var(--border)] hover:text-[var(--text)] transition-colors pointer-events-auto"
+          >
+            {label === 'look.behind' ? <Icon.Behind /> : <span aria-hidden>✕</span>}
+          </button>
+        ))}
+      </div>
+    )}
+    </>
   )
 }
