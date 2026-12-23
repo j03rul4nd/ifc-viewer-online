@@ -1336,8 +1336,9 @@ export default function App() {
   const railFloodRunning = useFloodStore((s) => s.status === 'running')
   const runtimePanels = useUIStore((s) => s.runtimePanels)
 
-  // Content gates: these two act ON something loaded, so the tool only earns
-  // its place once there is something for it to act on.
+  // Content gates: these act ON something loaded, so the tool only earns its
+  // place once there is something for it to act on. Point clouds are the
+  // exception in the app: their panel is also where a scan is opened.
   const pointCloudCount = usePointCloudStore((s) => s.clouds.length)
   const meshCount = useMeshStore((s) => s.meshes.length)
   const layerCount = useVectorLayerStore((s) => s.layers.length)
@@ -1435,7 +1436,10 @@ export default function App() {
     solar:       isSolarEnabled() && railModelCount > 0,
     // Same condition as the panel below.
     flood:       isFloodEnabled() && !clientMode && railModelCount > 0,
-    pointcloud:  isPointCloudEnabled() && !clientMode && pointCloudCount > 0,
+    // Always offered in the app: with no scan loaded its panel is the start
+    // screen (open a file, try a sample). An embed keeps it for loaded scans,
+    // so a host's rail does not gain an icon it never asked for.
+    pointcloud:  isPointCloudEnabled() && !clientMode && (!embedChrome.embed || pointCloudCount > 0),
     mesh:        isMeshEnabled() && !clientMode && meshCount > 0,
     // Same condition as the panel below (it mounts on open, or once a source exists).
     devices:     !clientMode,
@@ -1443,7 +1447,7 @@ export default function App() {
     layers:      !clientMode && layerCount > 0,
     video:       isVideoEnabled() && !clientMode && videoCount > 0,
     drawings:    !clientMode && !embedChrome.embed,
-  }), [effectiveChrome.showSidebar, clientMode, clientAdvancedTools, pointCloudCount, meshCount, railModelCount, layerCount, videoCount])
+  }), [effectiveChrome.showSidebar, embedChrome.embed, clientMode, clientAdvancedTools, pointCloudCount, meshCount, railModelCount, layerCount, videoCount])
 
   // A parked tool can still be doing something; the rail and the mobile grid
   // both show it. The old mobile grid carried these and the rail did not.

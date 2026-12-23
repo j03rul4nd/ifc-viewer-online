@@ -145,7 +145,7 @@ So the chrome carries a list:
 
 Three properties worth keeping when this is extended:
 
-- **It filters, it never adds.** Naming `pointcloud` with no scan loaded does
+- **It filters, it never adds.** Naming `mesh` with no 3D model loaded does
   not produce the panel, and naming `properties` does not re-enable a column the
   chrome switched off. Availability is still the app's answer; the list only
   narrows it.
