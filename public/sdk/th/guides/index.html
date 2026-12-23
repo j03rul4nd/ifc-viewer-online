@@ -348,7 +348,7 @@ table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,t
 <main id="main" tabindex="-1">
 <h1>คู่มือ</h1><p class="lede">แนวคิดของ SDK และโค้ดที่ใช้งานได้จริงสำหรับสิ่งที่ทีมต่าง ๆ สร้าง</p>
 <h2 id="files"><a href="#files">โหลดข้อมูลหลายประเภท</a></h2><p><code>addFiles()</code> รับไฟล์จากช่องเลือกไฟล์หรือการลากวางได้ทันที แยกประเภทและส่งไปยังที่ที่ถูกต้อง ใช้เมธอดในคอลัมน์สุดท้ายเมื่อคุณรู้อยู่แล้วว่ามีข้อมูลอะไร</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="คัดลอกแล้ว!">คัดลอก</button></figcaption><pre tabindex="0"><code>input.addEventListener(<span class="t-str">"change"</span>, <span class="t-kw">async</span> () =&gt; {
-  <span class="t-kw">const</span> results = <span class="t-kw">await</span> viewer.addFiles(input.files!);
+  <span class="t-kw">const</span> results = <span class="t-kw">await</span> viewer.addFiles(input.files);
   <span class="t-kw">for</span> (<span class="t-kw">const</span> r <span class="t-kw">of</span> results) {
     <span class="t-kw">if</span> (!r.ok) showError(r.name, r.error.message);
   }

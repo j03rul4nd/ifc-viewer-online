@@ -709,7 +709,7 @@ interface IdsSpecResult {
   unsupported: string[];
 }</code></pre></details></div>
 <figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code>input.addEventListener(<span class="t-str">"change"</span>, <span class="t-kw">async</span> () =&gt; {
-  <span class="t-kw">const</span> results = <span class="t-kw">await</span> viewer.addFiles(input.files!);
+  <span class="t-kw">const</span> results = <span class="t-kw">await</span> viewer.addFiles(input.files);
   <span class="t-kw">for</span> (<span class="t-kw">const</span> r <span class="t-kw">of</span> results) {
     <span class="t-kw">if</span> (!r.ok) showError(r.name, r.error.message);
   }

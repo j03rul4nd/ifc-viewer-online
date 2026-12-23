@@ -285,7 +285,7 @@ listModels(
 The newest version of each model, by name. Pass next back as after for the following page. Since 1.22.
 
 ```js
-let after: string | undefined;
+let after;
 do {
   const page = await cloud.listModels({ search: "house", limit: 50, after });
   page.models.forEach((m) => addRow(m.name, m.version));
@@ -731,7 +731,7 @@ Load whatever the user picked or dropped: IFC, point clouds, 3D models with thei
 
 ```js
 input.addEventListener("change", async () => {
-  const results = await viewer.addFiles(input.files!);
+  const results = await viewer.addFiles(input.files);
   for (const r of results) {
     if (!r.ok) showError(r.name, r.error.message);
   }

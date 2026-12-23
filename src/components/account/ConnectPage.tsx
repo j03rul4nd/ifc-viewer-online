@@ -76,7 +76,7 @@ export default function ConnectPage({ theme }: { theme: 'dark' | 'light' }) {
           <>
             <h1 className="text-[26px] leading-[1.2] font-semibold tracking-[-0.015em]">{c.signIn}</h1>
             <p className="mt-3 text-[15px] text-[var(--text-dim)]">{c.signInText}</p>
-            <a className={`${button} mt-6 inline-flex items-center justify-center bg-[var(--accent)] text-[var(--on-accent,#fff)]`} href={`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname + window.location.search)}`}>{c.signIn}</a>
+            <a className={`${button} mt-6 inline-flex items-center justify-center bg-[var(--accent)] text-[var(--accent-contrast)]`} href={`/sign-in?redirect_url=${encodeURIComponent(window.location.pathname + window.location.search)}`}>{c.signIn}</a>
           </>
         )) : state.at === 'error' ? (
           <div role="alert">
@@ -99,7 +99,7 @@ export default function ConnectPage({ theme }: { theme: 'dark' | 'light' }) {
             {state.info.approval === 'blocked' && <p role="alert" className="mt-4 text-[15px] font-medium">{c.errors.approval_required}</p>}
             <div className="mt-6 flex gap-3">
               <button className={`${button} border border-[var(--border)]`} onClick={cancel}>{c.cancel}</button>
-              {state.info.approval !== 'blocked' && <button className={`${button} bg-[var(--accent)] text-[var(--on-accent,#fff)]`} onClick={() => void allow()}>{c.allow}</button>}
+              {state.info.approval !== 'blocked' && <button className={`${button} bg-[var(--accent)] text-[var(--accent-contrast)]`} onClick={() => void allow()}>{c.allow}</button>}
             </div>
             <p className="mt-4 text-[13px] leading-relaxed text-[var(--text-muted)]">{c.undo}</p>
           </>

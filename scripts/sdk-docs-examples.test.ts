@@ -14,7 +14,7 @@ const AMBIENT = `
 type V = import("sdk").IfcViewer
 declare const viewer: V, cloud: import("sdk").IfcCloud, model: any, file: File, bytes: ArrayBuffer, gltf: ArrayBuffer, bin: ArrayBuffer
 declare const modelId: string, groupId: string, cloudId: string, meshId: string, layer: { id: string }, cut: { id: string }, scene: import("sdk").SceneDocument
-declare const input: HTMLInputElement, bar: HTMLProgressElement, image: HTMLImageElement, player: HTMLVideoElement
+declare const input: HTMLInputElement & { files: FileList }, bar: HTMLProgressElement, image: HTMLImageElement, player: HTMLVideoElement
 declare const next: HTMLElement, back: HTMLElement, start: HTMLElement, expand: HTMLElement, button: HTMLElement, phoneButton: HTMLElement, signInButton: HTMLElement
 declare const listener: (e: import("sdk").ElementSelectedEvent) => void
 declare function addRow(...a: unknown[]): void; declare function showError(...a: unknown[]): void; declare function showCredits(a: unknown): void
@@ -42,4 +42,13 @@ describe('examples of the SDK reference', () => {
     expect(problems).toEqual([])
     expect(files.size).toBeGreaterThan(100)
   }, 60_000)
+  it('are plain JavaScript, so a paste into a page runs', () => {
+    const files = new Map(Object.entries(all).map(([name, code]) => [`/x/${name}.js`, `${code}\nexport {}`]))
+    const options: ts.CompilerOptions = { allowJs: true, noEmit: true, noLib: true, noResolve: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, types: [] }
+    const host = ts.createCompilerHost(options)
+    host.getSourceFile = (f, l) => (files.has(f) ? ts.createSourceFile(f, files.get(f)!, l) : undefined)
+    host.fileExists = (f) => files.has(f)
+    const problems = ts.createProgram([...files.keys()], options, host).getSyntacticDiagnostics().map((d) => `${d.file?.fileName}: ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`)
+    expect(problems).toEqual([])
+  })
 })

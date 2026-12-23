@@ -348,7 +348,7 @@ table.stack thead{position:absolute;clip-path:inset(50%)}table.stack :is(tbody,t
 <main id="main" tabindex="-1">
 <h1>Guias</h1><p class="lede">Como o SDK funciona, e código que funciona para o que as equipas constroem com ele.</p>
 <h2 id="files"><a href="#files">Carregar dados de muitos tipos</a></h2><p><code>addFiles()</code> aceita um seletor de ficheiros ou um arrasto tal como vem, separa os ficheiros e envia cada um para o sítio certo. Use os métodos da última coluna quando já sabe o que tem.</p><figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiado!">Copiar</button></figcaption><pre tabindex="0"><code>input.addEventListener(<span class="t-str">"change"</span>, <span class="t-kw">async</span> () =&gt; {
-  <span class="t-kw">const</span> results = <span class="t-kw">await</span> viewer.addFiles(input.files!);
+  <span class="t-kw">const</span> results = <span class="t-kw">await</span> viewer.addFiles(input.files);
   <span class="t-kw">for</span> (<span class="t-kw">const</span> r <span class="t-kw">of</span> results) {
     <span class="t-kw">if</span> (!r.ok) showError(r.name, r.error.message);
   }

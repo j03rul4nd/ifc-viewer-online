@@ -14,7 +14,7 @@ const model = await viewer.add(file.name, bytes);
 console.log(model.modelId, model.elementCount);`,
   addFromUrl: `const model = await viewer.addFromUrl("https://example.com/house.ifc");`,
   addFiles: `input.addEventListener("change", async () => {
-  const results = await viewer.addFiles(input.files!);
+  const results = await viewer.addFiles(input.files);
   for (const r of results) {
     if (!r.ok) showError(r.name, r.error.message);
   }
@@ -227,7 +227,7 @@ phoneButton.onclick = () => cloud.signIn({ mode: "redirect" });`,
   signOut: `await cloud.signOut();`,
   getAccount: `const { plan, workspace, storage } = await cloud.getAccount();
 const free = storage.limitBytes - storage.usedBytes;`,
-  listModels: `let after: string | undefined;
+  listModels: `let after;
 do {
   const page = await cloud.listModels({ search: "house", limit: 50, after });
   page.models.forEach((m) => addRow(m.name, m.version));

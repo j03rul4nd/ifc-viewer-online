@@ -52,7 +52,7 @@ export const SDK_DOCS_I18N = {
     dgBytes: "Bytes IFC", dgPost: "postMessage", dgBrowser: "Navegador del visitante — no se sube nada",
     // concepts
     conKicker: "Conceptos", conTitle: "Conceptos clave", conLede: "Cuatro cosas que conviene saber antes de construir.",
-    con1T: "Montaje y readiness", con1B: "new IfcViewer(target) monta de inmediato y encola los comandos hasta que el visor está listo. await IfcViewer.create(target) (o whenReady()) te da una instancia que puedes usar directamente.",
+    con1T: "Montaje y cuándo está listo", con1B: "new IfcViewer(target) monta de inmediato y encola los comandos hasta que el visor está listo. await IfcViewer.create(target) (o whenReady()) te da una instancia que puedes usar directamente.",
     con2T: "Bytes o URL", con2B: "add(name, bytes) transmite bytes que ya tienes — sin CORS y sin subir nada; el buffer se transfiere (queda detached), así que pasa una copia si aún lo necesitas. addFromUrl(url) descarga una URL pública con CORS habilitado.",
     con3T: "Eventos", con3B: "Suscríbete con on(event, cb), que devuelve una función para cancelar la suscripción. Dispones de ready, model-progress, model-loaded, validation-completed, model-error y element-selected.",
     con4T: "Consultas", con4B: "Extrae datos bajo demanda: getModels, getElement, getValidation, getStats, getIssues, checkIds, checkEir, screenshot. Cada una es petición/respuesta y se rechaza tras un timeout (30 s; IDS / EIR hasta 120 s).",

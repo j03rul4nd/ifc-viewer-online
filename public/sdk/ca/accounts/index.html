@@ -479,7 +479,7 @@ interface CloudModel {
   score: number | <span class="t-const">null</span>;
   createdAt: Date;
 }</code></pre></details></div>
-<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiat!">Copia</button></figcaption><pre tabindex="0"><code><span class="t-kw">let</span> after: string | <span class="t-const">undefined</span>;
+<figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="Copiat!">Copia</button></figcaption><pre tabindex="0"><code><span class="t-kw">let</span> after;
 <span class="t-kw">do</span> {
   <span class="t-kw">const</span> page = <span class="t-kw">await</span> cloud.listModels({ search: <span class="t-str">"house"</span>, limit: <span class="t-num">50</span>, after });
   page.models.forEach((m) =&gt; addRow(m.name, m.version));
