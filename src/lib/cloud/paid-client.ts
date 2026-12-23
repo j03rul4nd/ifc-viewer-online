@@ -14,7 +14,7 @@ import type { Result } from '../result'
 export type PaidErrorCode =
   | 'network' | 'cloud_disabled' | 'unauthorized' | 'forbidden' | 'plan_required' | 'not_found'
   | 'invalid_payload' | 'service_disabled' | 'gate_blocked' | 'bad_transition' | 'no_seat' | 'last_owner'
-  | 'overage_confirmation' | 'already_requested' | 'consent_required' | 'not_allowed_for_role' | 'suspended' | 'own_version' | 'not_shared' | 'not_a_member' | 'org_unavailable' | 'quota_exceeded' | 'internal' | 'unsubscribed' | 'upgrade_required' | 'conflict' | 'gone' | 'password_required' | 'wrong_password' | 'file_too_large' | 'naming' | 'rate_limited' | 'confirmation_required'
+  | 'overage_confirmation' | 'already_requested' | 'consent_required' | 'not_allowed_for_role' | 'suspended' | 'own_version' | 'not_shared' | 'not_a_member' | 'org_unavailable' | 'quota_exceeded' | 'internal' | 'unsubscribed' | 'upgrade_required' | 'conflict' | 'gone' | 'password_required' | 'wrong_password' | 'file_too_large' | 'naming' | 'rate_limited' | 'confirmation_required' | 'unknown_app' | 'bad_redirect' | 'invalid_scope' | 'approval_required'
 
 export interface PaidError { code: PaidErrorCode; message?: string; reasons?: string[]; /** On a 409 edit conflict: the row as it is now on the server. */ current?: Record<string, unknown> }
 export type PaidResult<T> = Result<T, PaidError>
@@ -211,6 +211,14 @@ export interface ApiAutomationRun { id: string; automation_id: string; subject: 
 export interface ApiAutomation { id: string; name: string; enabled: boolean; trigger: 'version.validated' | 'delivery.validated' | 'issue.overdue'; conditions: Record<string, unknown>; actions: Record<string, unknown>[]; minutes_saved: number; runs_30d?: number }
 export interface ApiBacktest { events: number; would_fire: number; minutes: number; examples: { name: string; score: number }[] }
 export interface ApiValue { months: number; assumptions: { hourly_eur: number; monthly_cost_eur: number; rejected_minutes: number }; hours_saved: number; value_eur: number; cost_eur: number; net_eur: number; multiple: number | null; measured: { automation_runs: number; deliveries_stopped: number; publishes_blocked: number }; deliveries: number; issues_closed: number; median_days_to_close: number | null }
+/** What an app sent its user to /connect with (ifc-cloud-api docs/CONNECT.md). */
+export interface ConnectRequest { client_id: string; redirect_uri: string; scope: string; state: string; code_challenge: string; code_challenge_method: string }
+export interface ApiAuthorize {
+  app: { name: string; origin: string; own: boolean }; scopes: string[]; workspace: { name: string; scope: 'personal' | 'org' }; role: string
+  approval: 'ok' | 'approves' | 'blocked'
+}
+export interface ApiSdkApp { id: string; client_id: string; name: string; redirect_uris: string[]; origins: string[]; created_at: string }
+export interface ApiConnection { app_id: string; name: string; origins: string[]; scopes: string[]; people: number; connected_at: string; last_used_at: string | null }
 export interface ApiKeyRow { id: string; prefix: string; created_at: string; last_used_at: string | null }
 /** One file checked on the server (GET /v1/validations, ifc-cloud-api docs/API.md). */
 export interface ApiValidation {
@@ -259,6 +267,14 @@ export const paidApi = {
   keys: () => get<{ keys: ApiKeyRow[] }>('/keys'),
   createKey: () => send<{ id: string; key: string; prefix: string; created_at: string }>('POST', '/keys'),
   revokeKey: (id: string) => send<unknown>('DELETE', `/keys/${id}`),
+  connectInfo: (q: ConnectRequest) => get<ApiAuthorize>(`/sdk/authorize?${new URLSearchParams({ client_id: q.client_id, redirect_uri: q.redirect_uri, scope: q.scope })}`),
+  connectAllow: (q: ConnectRequest) => send<{ redirect_to: string }>('POST', '/sdk/authorize', q),
+  sdkApps: () => get<{ apps: ApiSdkApp[] }>('/sdk/apps'),
+  createSdkApp: (a: { name: string; redirect_uris: string[] }) => send<unknown>('POST', '/sdk/apps', a),
+  updateSdkApp: (id: string, a: { name: string; redirect_uris: string[] }) => send<unknown>('PATCH', `/sdk/apps/${id}`, a),
+  deleteSdkApp: (id: string) => send<unknown>('DELETE', `/sdk/apps/${id}`),
+  connections: () => get<{ connections: ApiConnection[] }>('/sdk/connections'),
+  disconnect: (appId: string) => send<unknown>('DELETE', `/sdk/connections/${appId}`),
   validations: (limit = 50) => get<{ validations: ApiValidation[] }>(`/v1/validations?limit=${limit}`),
   patchAutomation: (id: string, patch: { enabled?: boolean }) => send<unknown>('PATCH', `/automations/${id}`, patch),
   backtest: (trigger: 'version.validated' | 'delivery.validated', conditions: Record<string, unknown>, minutes_saved: number) => send<ApiBacktest>('POST', '/automations/backtest', { trigger, conditions, minutes_saved }),

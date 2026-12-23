@@ -82,10 +82,26 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
         'No quantities at all — re-export with base quantities on, or measure those elements by hand with the area and distance tools.',
       ] },
 
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
+        alt: "Quantity takeoff of 821 selected structural elements of an IFC, grouped by class: columns, walls and slabs with length and area, and a note that 19 elements carry no quantities",
+        caption: "Takeoff of the whole structural model of the sample hotel. The note under the table is the coverage: 19 of 821 elements have no IFC quantities and are not in the sums.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: 'h2', text: 'Grouping: class, type or storey' },
       { type: 'p', text: 'The same selection reads differently depending on the question. By IFC class answers "how much wall, slab and beam?"; by type answers "how many metres of W-200 versus W-100?", which is what a bill of quantities is priced on; by storey answers "what is on level 2?", which is how a site sequences work. Switch the grouping and the table and the CSV follow.' },
       { type: 'p', text: ['Selecting the right elements is half the job. Pick by type or storey from the model tree, or by class from a search. When the classes themselves are wrong — walls exported as IfcBuildingElementProxy — the grouping exposes it immediately; ', { text: 'common IFC model errors', to: 'common-ifc-model-errors' }, ' explains why that happens and how to fix it in the export.'] },
 
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
+        alt: "The same quantity takeoff grouped by storey, from basement B02 to Level 06, with count, length and area per storey and an asterisk where not every element has the quantity",
+        caption: "The same selection by storey. An asterisk marks a total where not every element carries that quantity.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: 'h2', text: 'From the table to the estimate' },
       { type: 'ol', items: [
         'Validate first. A model with wrong units or proxies everywhere gives a precise-looking, wrong table.',
@@ -177,6 +193,24 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
         'If a requirement does not apply to the measurement — a slope on an angle — it says so instead of passing silently.',
       ] },
 
+      { type: 'h2', text: "Clearances across the whole model (Pro preview)" },
+      { type: 'p', text: "Measuring one corridor at a time answers one question. When the question is \"where does any duct come within 100 mm of the structure\", the clash tool checks every pair at once. A clearance test takes two sets — for example duct segments from the MEP model, and beams, columns and slabs from the structural one — and a distance in millimetres. Every pair closer than that is listed with the gap it actually has, its storey and both elements. The hospital template starts with two such tests: ducts to structure at 100 mm and cable trays to pipes at 150 mm. Clash detection is part of Pro; in the free preview every count is complete and the first 20 groups are listed." },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-1.jpg',
+        alt: "Clash test matrix with clearance tests from the hospital template: ducts to structure at 100 mm and cable trays to pipes at 150 mm, each with its own sets of models and IFC classes",
+        caption: "A clearance test is two sets and a distance. Here: duct segments from the MEP model against beams, columns and slabs from the structural model, at 100 mm.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-2.jpg',
+        alt: "Clearance results on the Hotel Vela sample: eight supply risers closer than 100 mm to the slabs they pass, one opened to show the test name, a 1 mm gap and its storey",
+        caption: "Run on the sample hotel: eight risers sit within 100 mm of the slab they pass through, each listed with the gap it actually has.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: 'h2', text: 'Sending the result' },
       { type: 'p', text: ['Checks are only useful once somebody else sees them. The pass/fail marks are painted into screenshots and into the snapshot of a BCF topic, so an issue about a narrow corridor carries the evidence in its image. The CSV adds Requirement, Check and Note columns next to the values, ready for a review log. For the issue round-trip, see ', { text: 'BCF 2.1 vs 3.0', to: 'bcf-2-1-vs-3-0-viewpoints' }, '.'] },
       { type: 'callout', variant: 'info', text: 'A manual check is a sample, not a proof. It is the right tool for a design review, a site query or an accessibility walk-through of the critical routes. For rules that must hold on every element — every door, every stair — write them as IDS requirements and validate the whole model.' },

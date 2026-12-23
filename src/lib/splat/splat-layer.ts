@@ -332,6 +332,18 @@ export async function arrivalViewOf(handle: Pick<SplatLayerHandle, 'object' | 'c
     const obj = handle.object as THREE.Object3D & { forEachSplat?: Centres; initialized?: Promise<unknown> }
     // The splats are decoded after the mesh exists: measure once they are in.
     if (obj.initialized) await obj.initialized
+    // A levelled photo capture carries its floater crop (splat-level): the
+    // subject sits inside it, while the bulk of the splats is the wide ground
+    // around an orbit, which framed the subject as a speck.
+    const crop = obj.userData?.realityCrop as { center?: THREE.Vector3; radius?: number } | undefined
+    if (crop?.center && typeof crop.radius === 'number' && crop.radius > 0) {
+      obj.updateMatrixWorld(true)
+      const target = crop.center.clone().applyMatrix4(obj.matrixWorld)
+      const r = crop.radius * obj.matrixWorld.getMaxScaleOnAxis()
+      const T = await import('three')
+      const dir = new T.Vector3(1, 0.7, 1.2).normalize()
+      return { position: target.clone().addScaledVector(dir, r * 1.6), target }
+    }
     if (!obj.forEachSplat) return null
     const stride = Math.max(1, Math.floor((handle.count || 1) / FRAME_SAMPLE))
     const xs: number[] = [], ys: number[] = [], zs: number[] = []

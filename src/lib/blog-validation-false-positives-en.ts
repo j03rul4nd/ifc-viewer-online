@@ -98,6 +98,11 @@ export type FalsePositivesText = {
   relErrors: string
   relIds: string
   toolWhy: string
+  /** Real viewer captures (T-396): the bridge sample's tree, then its validation. */
+  fig1Alt: string
+  fig1Caption: string
+  fig2Alt: string
+  fig2Caption: string
 }
 
 /** The post in the language of `t`. */
@@ -138,6 +143,7 @@ export function buildFalsePositivesPosts(t: FalsePositivesText): BlogPost[] {
         { type: 'p', text: t.facility1 },
         { type: 'code', lang: 'text', text: FACILITY_SNIPPET },
         { type: 'p', text: t.facility2 },
+        { type: 'image', src: 'blog/images/ifc-4-3-validation-false-positives-1.jpg', alt: t.fig1Alt, caption: t.fig1Caption, width: 1200, height: 683, credit: 'IFC Viewer Online' },
         { type: 'h2', text: t.headerH },
         { type: 'p', text: t.header1 },
         { type: 'code', lang: 'text', text: HEADER_SNIPPET },
@@ -159,6 +165,7 @@ export function buildFalsePositivesPosts(t: FalsePositivesText): BlogPost[] {
         { type: 'table', headers: t.summary.headers, rows: t.summary.rows, caption: t.summary.caption },
         { type: 'h2', text: t.checklistH },
         { type: 'steps', items: t.checklist },
+        { type: 'image', src: 'blog/images/ifc-4-3-validation-false-positives-2.jpg', alt: t.fig2Alt, caption: t.fig2Caption, width: 1200, height: 713, credit: 'IFC Viewer Online' },
         { type: 'callout', variant: 'info', title: t.issueTitle, text: [t.issueBefore, { text: t.issueLink, href: ISSUE }, t.issueAfter] },
         { type: 'h2', text: t.ctaH },
         { type: 'p', text: t.cta1 },
@@ -259,6 +266,10 @@ const EN: FalsePositivesText = {
   relErrors: 'The validation errors that are real, and how to fix each one.',
   relIds: 'IDS, to check your own project requirements on top of the schema.',
   toolWhy: 'Validate an IFC 4.3 or civil model in the browser, without uploading it.',
+  fig1Alt: "The buildingSMART Infra-Bridge IFC 4.3 sample in the browser, with sites, bridges (IfcBridge) and bridge parts (IfcBridgePart) in the spatial tree instead of buildings and storeys",
+  fig1Caption: "Facilities as spatial structure: in the buildingSMART bridge sample, IfcBridge and IfcBridgePart sit under the sites, with no IfcBuilding for the bridges.",
+  fig2Alt: "Validation of the IFC4X3 bridge sample in the browser: score 96, no errors, 17 warnings for duplicate names, detected context Bridge and schema IFC4X3",
+  fig2Caption: "Read on a real IFC 4.3 bridge: no errors, score 96. What remains is 17 duplicate names as warnings and 3 notes on containers as information.",
 }
 
 export const FALSE_POSITIVES_POSTS_EN: BlogPost[] = buildFalsePositivesPosts(EN)

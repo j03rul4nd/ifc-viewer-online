@@ -20,8 +20,7 @@
 //  />
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { createViewer, type ViewerAPI } from '../../lib/viewer'
-import { loadIfcForEmbed } from '../../lib/embed-loader'
+import type { ViewerAPI } from '../../lib/viewer'
 import { DEMO_MODELS } from '../../demo-models/models'
 import EmbedModal from '../EmbedModal'
 import { embedCopy, type EmbedCopy } from '../../lib/blog-embed-copy'
@@ -158,7 +157,7 @@ export default function EmbedViewer({
   const viewerHeight  = height ?? defaultHeight
 
   // ── Viewer init — lazy, only when visible ─────────────────────────────────
-  const initViewer = useCallback((): ViewerAPI | null => {
+  const initViewer = useCallback((createViewer: typeof import('../../lib/viewer').createViewer): ViewerAPI | null => {
     if (apiRef.current) return apiRef.current
     const mount = mountRef.current
     if (!mount) return null
@@ -173,17 +172,21 @@ export default function EmbedViewer({
     if (!resolvedUrl || loadStarted.current) return
     loadStarted.current = true
 
-    const api = initViewer()
-    if (!api) return
-
-    setPhase('loading')
-    setPct(0)
-    setErrorMsg('')
-
     const abort = new AbortController()
     abortRef.current = abort
 
+    setPhase('loading')
+    setPct(0)
+    setPhaseLabel(ui.downloading)
+    setErrorMsg('')
+
     try {
+      const { createViewer, loadIfcForEmbed } = await import('../../lib/embed-engine')
+      // The figure may be gone by now: a viewer made here would never be disposed.
+      if (abort.signal.aborted) return
+      const api = initViewer(createViewer)
+      if (!api) { loadStarted.current = false; setPhase('idle'); return }
+
       const result = await loadIfcForEmbed(
         resolvedUrl,
         resolvedName,

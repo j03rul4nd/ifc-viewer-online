@@ -16,6 +16,8 @@ export interface GroundGap {
   patches: number
   /** Patches with enough scan points (with or without terrain under them). */
   cells?: number
+  /** Highest minus lowest terrain height read under the patches (0 = a flat plane). */
+  terrainSpread?: number
 }
 
 /**
@@ -52,19 +54,37 @@ export function measureGroundGap(
   }
   const gaps: number[] = []
   let dense = 0
+  let gLo = Infinity, gHi = -Infinity
   for (const [k, c] of cells) {
     if (c.n < minPerPatch) continue
     dense++
     const cx = Math.floor(k / grid), cz = k % grid
     const g = groundAt(x0 + (cx + 0.5) * sx, z0 + (cz + 0.5) * sz)
     if (g === null || !Number.isFinite(g)) continue
+    if (g < gLo) gLo = g
+    if (g > gHi) gHi = g
     gaps.push(c.lo2 - g)
   }
   if (gaps.length < 3) return null
   gaps.sort((a, b) => a - b)
   const m = gaps.length >> 1
   const median = gaps.length % 2 ? gaps[m] : (gaps[m - 1] + gaps[m]) / 2
-  return { median, patches: gaps.length, cells: dense }
+  return { median, patches: gaps.length, cells: dense, terrainSpread: gHi - gLo }
+}
+
+/** Below this spread the terrain under a scan is still the flat placeholder the relief replaces. */
+export const PLACEHOLDER_SPREAD_M = 0.05
+
+/**
+ * Whether a reading can be fitted to: the relief is off (the flat map is the
+ * real ground), or the terrain under the scan already has some relief. A
+ * reading taken on the flat placeholder plane, before the elevation tiles
+ * arrive, is stable too, and fitting to it buried scans by metres.
+ */
+export function isFittableGround(gap: GroundGap | null, reliefOn: boolean): boolean {
+  if (!gap) return false
+  if (!reliefOn) return true
+  return (gap.terrainSpread ?? Infinity) > PLACEHOLDER_SPREAD_M
 }
 
 /** Below this the scan is "on the ground" (DEM noise, kerbs, grass). */
