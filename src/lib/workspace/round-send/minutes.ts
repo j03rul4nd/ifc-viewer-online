@@ -155,8 +155,19 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
     if (sides.length - missing.length < 2) line(tr('There are not two models to compare.'))
     else {
       const seen = sides.filter((s) => !missing.some((x) => x.discipline === s.discipline && x.label === s.label))
-      line(`${run.total ? n2('1 clash was found.', '{{n}} clashes were found.', run.total) : tr('No clashes were found.')} ${tr('Compared: {{list}}.', { list: and(seen.map(called), lang) })}`)
-      if (causeText && run.causes.length) { note(n2('It comes from 1 cause.', 'They come from {{n}} causes.', run.causes.length)); list([...run.causes].sort((a, b) => b.clashes.length - a.clashes.length).map((x) => causeText(x, run)), MAX_CAUSES) }
+      const gone = new Set(sides.flatMap((s, i) => (missing.some((x) => x.discipline === s.discipline && x.label === s.label) ? [i] : []))), apart = (run.apart ?? []).filter(([a, b]) => !gone.has(a) && !gone.has(b))
+      const missed = apart.map(([a, b]) => tr('{{a}} and {{b}} do not meet in space: nothing could be checked between them. One of the two may be out of place.', { a: called(sides[a]), b: called(sides[b]) }))
+      // When no two of them meet, "no clashes" would be a lie.
+      if (!run.total && apart.length === (seen.length * (seen.length - 1)) / 2) missed.forEach(line)
+      else {
+        line(`${run.total ? n2('1 clash was found.', '{{n}} clashes were found.', run.total) : tr('No clashes were found.')} ${tr('Compared: {{list}}.', { list: and(seen.map(called), lang) })}`)
+        missed.forEach(note)
+        // By the names these minutes use for each model: a client does not see the names of the files.
+        const named: ClashRun = { ...run, sides: run.sides.map((s, i) => ({ ...s, stream: sides[i].discipline, fileName: called(sides[i]) })) }
+        if (causeText && run.causes.length) { note(n2('It comes from 1 cause.', 'They come from {{n}} causes.', run.causes.length)); list([...run.causes].sort((a, b) => b.clashes.length - a.clashes.length).map((x) => causeText(x, named)), MAX_CAUSES) }
+        const meant = Object.values(run.byDesign ?? {}).reduce((n, x) => n + x, 0)
+        if (meant) note(n2('1 crossing is drawn that way on purpose and is not counted.', '{{n}} crossings are drawn that way on purpose and are not counted.', meant))
+      }
     }
     if (missing.length) note(tr('Not checked: {{list}}.', { list: and(missing.map(called), lang) }))
     if (run.noShape) note(n2('1 element has no shape and was not checked.', '{{n}} elements have no shape and were not checked.', run.noShape))

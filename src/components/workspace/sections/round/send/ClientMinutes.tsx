@@ -1,7 +1,7 @@
 // The minutes for the client: what it will look like, and how to take it. Names
 // and money stay out until the person says otherwise.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Quiet, Toggle } from '../../../ui'
 import { downloadText, printHtml } from '../../../../delivery/download'
 import { loadCompanyBrand } from '../../../../../lib/brand/company-brand'
@@ -10,7 +10,10 @@ import type { Delivery, Project } from '../../../../../lib/workspace/projects/mo
 import type { Round } from '../../../../../lib/workspace/round/types'
 import { roundCost } from '../../../../../lib/workspace/round/cost'
 import { minutesData, minutesText } from '../../../../../lib/workspace/round-send/minutes'
+import type { ClashCause, ClashRun } from '../../../../../lib/workspace/round-clash/types'
+import { loadClashRun } from '../../../../../lib/workspace/round-clash/store'
 import { minutesHtml } from '../minutes'
+import { causeText, useClashT } from '../viewer/clash-strings'
 import { useS } from './strings'
 
 const tap = '!h-[44px] sm:!h-[34px]'
@@ -18,12 +21,14 @@ const tap = '!h-[44px] sm:!h-[34px]'
 export interface Paper { html: string; text: string }
 
 export default function ClientMinutes({ project, d, round, issues, name, onPaper }: { project: Project; d: Delivery; round: Round; issues: readonly Issue[]; /** Of the file, without its end. */ name: string; onPaper: (make: () => Paper) => void }) {
-  const { s, tr, lang } = useS(), [people, setPeople] = useState(false), [money, setMoney] = useState(false), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
+  const { s, tr, lang } = useS(), ct = useClashT(), [clashes, setClashes] = useState<ClashRun | null>(null), [people, setPeople] = useState(false), [money, setMoney] = useState(false), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
   const from = project.deliveries.find((x) => x.id === round.fromId) ?? null, priced = !!project.prices && roundCost(round, project.prices).cost?.total != null
+  // Only what was measured already: nothing is worked out for the minutes.
+  useEffect(() => { let live = true; setClashes(null); void loadClashRun(d.id).then((r) => { if (live) setClashes(r) }).catch(() => { /* without them */ }); return () => { live = false } }, [d.id])
   const paper = useMemo((): Paper => {
-    const data = minutesData({ project, delivery: d, from, round, issues, clashes: null, withPeople: people, withCost: money && priced }), own = loadCompanyBrand()
-    return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang), text: minutesText(data, tr, lang) }
-  }, [project, d, from, round, issues, people, money, priced, tr, lang])
+    const data = minutesData({ project, delivery: d, from, round, issues, clashes, withPeople: people, withCost: money && priced }), own = loadCompanyBrand(), cause = (c: ClashCause, run: ClashRun): string => causeText(c, run, ct).title
+    return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang, cause), text: minutesText(data, tr, lang, cause) }
+  }, [project, d, from, round, issues, people, money, priced, clashes, tr, ct, lang])
   onPaper(() => paper)
   const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText(paper.text); setWrong(false); setSaid(s('Copied')) } catch { setSaid(''); setWrong(true) } }
   const row = 'flex items-start gap-3 py-[11px] sm:py-2 cursor-pointer', on = (set: (v: boolean) => void) => (v: boolean): void => { set(v); setSaid('') }

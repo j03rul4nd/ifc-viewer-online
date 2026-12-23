@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { strFromU8, unzipSync } from 'fflate'
 import { minutesHtml } from '../../../components/workspace/sections/round/minutes'
+import { causeText, clashT } from '../../../components/workspace/sections/round/viewer/clash-strings'
 import { newIssue, patchIssue, type Issue } from '../issues/model'
 import { createProject, setPrices, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import { costOf } from '../round/cost'
@@ -232,6 +233,21 @@ describe('the minutes', () => {
     expect(t(run({ noShape: 4 }))).toContain('4 elementos no tienen forma y no se han comprobado.')
     const cause = { id: 'c', kind: 'single' as const, clashes: [0], classes: ['IfcWall', 'IfcBeam'] as [string, string], storeys: [], params: {}, show: 0 }
     expect(minutesText(data({ clashes: run({ total: 1, causes: [cause] }) }), tr, 'es', () => 'Una viga cruza un muro')).toContain('Se ha encontrado 1 choque. Modelos comparados: v2 y Estructura v1.\nViene de 1 causa.\n- Una viga cruza un muro')
+  })
+  it('two models that do not meet are not "no clashes"', () => {
+    const t = (r: ClashRun): string => minutesText(data({ clashes: r }), tr, 'es'), m = run().sides[1], three = [...run().sides, { ...m, stream: 'M', deliveryId: 'm' }]
+    const lost = 'v2 y Estructura v1 no coinciden en el espacio'
+    expect(t(run({ apart: [[0, 1]] }))).toContain(lost)
+    expect(t(run({ apart: [[0, 1]] }))).not.toContain('No se han encontrado choques')
+    // With a third one that does meet, both things are true.
+    expect(t(run({ sides: three, apart: [[0, 1]] }))).toMatch(new RegExp(`No se han encontrado choques[^\\n]*\\n${lost}`))
+    expect(t(run({ byDesign: { twice: 3, embedded: 2 } }))).toContain('5 cruces están dibujados así a propósito y no se cuentan.')
+  })
+  it('says the causes with the words of the clash viewer and without the name of a file', () => {
+    const e = { d: 0, g: 'g', n: 'Muro 1', c: 'IFCWALL' }, cause = { id: 'c', kind: 'moved-model' as const, clashes: [0], classes: ['IFCWALL', 'IFCBEAM'] as [string, string], storeys: [], params: { sideA: 1, sideB: 0, by: 0.5, twins: 12 }, show: 0 }
+    const t = minutesText(data({ clashes: run({ total: 1, clashes: [{ a: e, b: { ...e, d: 1 }, kind: 'hard', at: [0, 0, 0] }], causes: [cause] }) }), tr, 'es', (c, r) => causeText(c, r, clashT('es')).title)
+    expect(t).toContain('- El modelo de v2 está desplazado 0,50 m respecto a Estructura')
+    expect(t).not.toContain('secret')
   })
   it('a first version, one that was not compared and one with nothing', () => {
     const first = minutesText(data({ delivery: v1, from: null, round: roundOf(v1, null, [item(gid(1), 'new')]), issues: [] }), tr, 'es')
