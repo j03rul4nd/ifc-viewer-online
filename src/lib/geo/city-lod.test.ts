@@ -40,7 +40,7 @@ function withStreets(id: number): CellResponse {
     ...a, triangles: 4,
     streets: {
       attributes: [{ name: 'position', array: new Int16Array(27), itemSize: 3, normalized: true }],
-      index: Uint16Array.from([0, 1, 2, 3, 4, 5, 6, 7, 8]), flat: 6, at: [0, 0, 0], scale: 1, sphere: [0, 0, 0, 2], triangles: 3,
+      index: Uint16Array.from([0, 1, 2, 3, 4, 5, 6, 7, 8, 0, 1, 2]), flat: 6, over: 9, at: [0, 0, 0], scale: 1, sphere: [0, 0, 0, 2], triangles: 3,
     },
   }
 }
@@ -147,6 +147,12 @@ describe('city-lod: cells arriving', () => {
     const [street] = streets()
     expect(street.geometry.groups.map((g) => [g.start, g.count])).toEqual([[0, 6], [6, 3]])
     expect(city.stats().streetTriangles).toBe(3)
+    // What goes over the district's pavement is a mesh of its own, in the same buffers.
+    const [top] = street.children as THREE.Mesh[]
+    expect(top.geometry.groups.map((g) => [g.start, g.count])).toEqual([[9, 3]])
+    expect(top.geometry.index).toBe(street.geometry.index)
+    expect(top.renderOrder).toBeGreaterThan(4)
+    expect(top.material).toBe(street.material)
     const [flat, solid] = street.material as THREE.Material[]
     expect(flat.opacity).toBeLessThan(0.5)
     for (let i = 0; i < 60; i++) frame()
@@ -155,10 +161,12 @@ describe('city-lod: cells arriving', () => {
     // The ground part never writes depth; what stands does, and is opaque at the end.
     expect([flat, solid, flatEnd, solidEnd].map((m) => m.depthWrite)).toEqual([false, true, false, true])
     expect(solidEnd.transparent).toBe(false)
-    const gone = vi.spyOn(street.geometry, 'dispose')
+    expect(top.material).toBe(street.material)
+    const gone = vi.spyOn(street.geometry, 'dispose'), topGone = vi.spyOn(top.geometry, 'dispose')
     showStreets('none')
     expect(streets()).toHaveLength(0)
     expect(gone).toHaveBeenCalled()
+    expect(topGone).toHaveBeenCalled()
   })
 
   it('hiding the roads hides the streets and asks for nothing', () => {
@@ -175,7 +183,7 @@ describe('city-lod: cells arriving', () => {
     showStreets('full')
     settle()
     const { cells } = city.stats(), asked = sent.length
-    const way = { pts: [2e-6, 2e-6, 4e-6, 4e-6], halfM: 5, aboveM: [0, 6] as [number, number] }
+    const way = { kind: 'carriageway' as const, pts: [2e-6, 2e-6, 4e-6, 4e-6], halfM: 5, aboveM: [0, 6] as [number, number] }
     city.setOwnedStreets([way])
     settle()
     const again = sent.slice(asked)

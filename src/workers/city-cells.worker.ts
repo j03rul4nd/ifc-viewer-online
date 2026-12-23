@@ -28,8 +28,7 @@ import { groundSamplesZ, type GroundSamples } from '../lib/geo/ground-samples'
 import { HULL, writeHull } from '../lib/geo/building-hulls'
 import { decodeStreets, buildStreetMesh, type StreetMeshData } from '../lib/geo/city-streets-mesh'
 import { streetFrame, type StreetFrame } from '../lib/geo/city-streets-frame'
-import { builtUp, type StreetDetail, type TileStreets, type VTLayer } from '../lib/geo/city-streets'
-import { isBarcelona } from '../lib/geo/barcelona-barris'
+import { builtUp, type StreetDetail, type TileStreets, type VTLayer, type WayKind } from '../lib/geo/city-streets'
 import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
 export interface CellRequest {
@@ -61,6 +60,7 @@ export interface CellRequest {
 
 /** A district way, for the cells to go round and go on from. */
 export interface OwnedStreet {
+  kind: WayKind
   /** x, y pairs, centred-normalized mercator. */
   pts: number[]
   halfM: number
@@ -94,8 +94,9 @@ export type CellResponse =
 export interface CellStreets {
   attributes: CellAttribute[]
   index: Uint32Array | Uint16Array
-  /** Indices of what lies on the ground; the rest stands on it. */
+  /** Indices of what lies on the ground; up to `over`, what stands on it; then what covers the district's pavement. */
   flat: number
+  over: number
   /** Normalized position and scale, as CellPlace. */
   at: [number, number, number]
   scale: number
@@ -181,7 +182,7 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
       const extent = roads?.extent ?? 4096
       const c = tilePointToLatLon(extent / 2, extent / 2, extent, z, x, y)
       const metres = (40_075_017 * Math.cos((c.lat * Math.PI) / 180)) / 2 ** z / extent
-      return decoded ??= decodeStreets(roads, `${x}/${y}`, isBarcelona(c.lat, c.lon) ? () => true : builtUp(buildings, 25 / metres))
+      return decoded ??= decodeStreets(roads, `${x}/${y}`, builtUp(buildings, 25 / metres))
     }
     if (!layer) return { extent: 4096, buildings, green, streets, prior: null }
     const extent = layer.extent
@@ -385,13 +386,13 @@ function packStreets(
   if (!streets || (streets.lines.length === 0 && streets.areas.length === 0)) return null
   const f = streetFrame(t, tile.extent, { x: (quarter.x0 + quarter.x1) / 2, y: (quarter.y0 + quarter.y1) / 2 }, req.anchorLat, under)
   const data = buildStreetMesh(streets, f, {
-    detail, quarter,
+    detail, quarter, far: req.lod === 'far',
     boxes: boxes.map((b) => {
       const a = f.toM({ x: b.x0, y: b.y1 }), c = f.toM({ x: b.x1, y: b.y0 })
       return { x0: a.x, y0: a.y, x1: c.x, y1: c.y }
     }),
     owned: (req.owned ?? []).map((o) => ({
-      halfM: o.halfM, aboveM: o.aboveM,
+      kind: o.kind, halfM: o.halfM, aboveM: o.aboveM,
       pts: Array.from({ length: o.pts.length / 2 }, (_, i) => ({ x: (o.pts[i * 2] - f.origin.x) / f.mToN, y: (o.pts[i * 2 + 1] - f.origin.y) / f.mToN })),
     })),
   })
@@ -413,7 +414,7 @@ function packStreetMesh(data: StreetMeshData, f: StreetFrame): CellStreets {
       { name: 'aRough', array: rough, itemSize: 1, normalized: true },
     ],
     index: vertices < 65_536 ? Uint16Array.from(data.index) : data.index,
-    flat: data.flat,
+    flat: data.flat, over: data.over,
     at: [f.origin.x + centre[0] * f.mToN, f.origin.y + centre[1] * f.mToN, centre[2] * f.mToN],
     scale: scale * f.mToN,
     sphere: [0, 0, 0, Math.sqrt(r2) / 32767],

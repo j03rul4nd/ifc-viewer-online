@@ -14,7 +14,7 @@
 import * as THREE from 'three'
 import { solveVerticalNetwork, sampleProfile } from './vertical-network'
 import { DECK_DEPTH_M } from './deck-profile'
-import { cutLine, lengthM, type OwnedWay, type Piece, type StreetLine } from './city-streets'
+import { cutLine, lengthM, wayKind, type OwnedWay, type Piece, type StreetLine } from './city-streets'
 import type { Pt } from './city-cells'
 
 /** Height over the ground of a line, metres, `at` metres along it. */
@@ -50,7 +50,7 @@ const pin = (p: Pt, layer: number, on: Set<string> | null, shift: number): Pin =
 /** The lines joined to one that passes `p`, as far as `reach`: a ramp there lifts all of them. */
 function joinedAt(p: Pt, lines: readonly Line[], reach: number): Set<string> {
   const on = new Set<string>(), queue: Pt[] = [p]
-  const near = lines.filter((l) => l.line.cls === 'vehicular' && l.pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < reach))
+  const near = lines.filter((l) => l.pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < reach))
   while (queue.length > 0) {
     const at = queue.pop()!
     for (const l of near) {
@@ -103,12 +103,14 @@ export function solveHeights(lines: ReadonlyArray<Line>, groundM: (p: Pt) => num
   // Where a district way stops, its level is what the streets it meets start at.
   for (const w of owned) for (const [p, above] of [[w.pts[0], w.aboveM[0]], [w.pts[w.pts.length - 1], w.aboveM[1]]] as Array<[Pt, number]>) {
     if (!inTile(p)) continue
-    const on = lines.filter((l) => l.line.cls === 'vehicular' && stationOf(l.pts, p) !== null)
+    // Like with like: the end of a metro viaduct does not lift the street under it.
+    const alike = lines.filter((l) => wayKind(l.line.kind, l.line.cls) === w.kind)
+    const on = alike.filter((l) => stationOf(l.pts, p) !== null)
     const own = on.map((l) => free.get(l.line.id)).find((f) => f)
     const shift = above - (own ? own.at(stationOf(own.line.pts, p)!) : 0)
     if (on.length === 0 || Math.abs(shift) < RAISED_M) continue
     const q = pin(p, -1, null, shift)
-    pins.push({ ...q, on: joinedAt(p, lines, q.reach) })
+    pins.push({ ...q, on: joinedAt(p, alike, q.reach) })
   }
 
   // An end that nothing joins comes out of a tunnel, or just stops: it is on the ground.
@@ -226,14 +228,17 @@ export interface DeckPoint {
   /** The point of the axis it hangs from. */
   axis: Pt
   above: number
+  /** Where on the run that is: from its point `from`, this far to the next. */
+  from: number
+  t: number
   /** It lies past the end of the run: the round of a cap, not a side. */
   past: boolean
 }
 
 /** Finds the axis point a structure hangs from: a deck is level across. */
-export function deckSampler(group: readonly DeckRun[]): (p: Pt) => DeckPoint {
-  // Binned on 30 m squares: a point is never further than half a carriageway from its axis.
-  const cell = 30, bins = new Map<number, Array<[number, number]>>()
+export function deckSampler(group: readonly DeckRun[], cell = 30): (p: Pt) => DeckPoint {
+  // Binned on squares of `cell`, which is how far it sees: 30 m is more than half of any carriageway.
+  const bins = new Map<number, Array<[number, number]>>()
   const key = (x: number, y: number): number => (Math.floor(x / cell) + 4096) * 8192 + Math.floor(y / cell) + 4096
   group.forEach((run, r) => {
     for (let i = 1; i < run.pts.length; i++) {
@@ -259,8 +264,44 @@ export function deckSampler(group: readonly DeckRun[]): (p: Pt) => DeckPoint {
     const run = group[r], a = run.pts[i - 1], b = run.pts[i], len = Math.hypot(b.x - a.x, b.y - a.y)
     return {
       run, axis: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t },
-      above: run.above[i - 1] + (run.above[i] - run.above[i - 1]) * t,
+      above: run.above[i - 1] + (run.above[i] - run.above[i - 1]) * t, from: i - 1, t,
       past: (i === 1 && raw * len < -0.05) || (i === run.pts.length - 1 && (raw - 1) * len > 0.05),
     }
   }
+}
+
+/** A bridge as wide as it is mapped: its outline, and the runs that give it its height. */
+export interface Slab { shape: { outer: Pt[]; holes: Pt[][] }; leads: DeckRun[] }
+
+const inRing = (p: Pt, r: readonly Pt[]): boolean => {
+  let c = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    if ((r[i].y > p.y) !== (r[j].y > p.y) && p.x < ((r[j].x - r[i].x) * (p.y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) c = !c
+  }
+  return c
+}
+
+/** No point of a slab is further than this from an axis: past it nobody knows its height. */
+export const SLAB_REACH_M = 40
+
+/**
+ * Bridges with a mapped outline: one slab under the carriageway, and the
+ * footways on it are its pavement. Without it a wide bridge comes out as three
+ * narrow ones side by side. What the district draws (`owned`) is left to it.
+ */
+export function bridgeSlabs(
+  outlines: ReadonlyArray<{ outer: Pt[]; holes: Pt[][]; layer: number }>, decks: readonly DeckRun[], owned: readonly OwnedWay[],
+): { slabs: Slab[]; decks: DeckRun[] } {
+  const slabs: Slab[] = [], under = new Set<DeckRun>()
+  for (const o of outlines) {
+    const on = decks.filter((d) => d.bridge && Math.max(1, d.line.vertical.layer) === o.layer
+      && d.pts.filter((p) => inRing(p, o.outer)).length > d.pts.length * 0.6)
+    const leads = on.filter((d) => d.line.kind === 'road' && d.line.cls === 'vehicular')
+    if (leads.length === 0 || owned.some((w) => w.pts.some((p) => inRing(p, o.outer)))) continue
+    const at = deckSampler(leads, SLAB_REACH_M)
+    if (o.outer.some((p) => { const d = at(p); return Math.hypot(d.axis.x - p.x, d.axis.y - p.y) > SLAB_REACH_M })) continue
+    slabs.push({ shape: o, leads })
+    for (const d of on) if (d.line.kind === 'road' && d.line.cls !== 'vehicular') under.add(d)
+  }
+  return { slabs, decks: decks.filter((d) => !under.has(d)) }
 }

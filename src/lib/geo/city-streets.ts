@@ -51,6 +51,8 @@ export interface StreetLine {
   tone: Tone
   rough: number
   oneway: boolean
+  /** A tramway: it may run in a street. */
+  tram: boolean
   vertical: VerticalTags
   functional: FunctionalType
   x0: number; y0: number; x1: number; y1: number
@@ -61,6 +63,8 @@ export interface TileStreets {
   lines: StreetLine[]
   /** Squares and pedestrian areas. */
   areas: Array<{ outer: Pt[]; holes: Pt[][]; tone: Tone; rough: number }>
+  /** Mapped outlines of bridges, with their layer. */
+  bridges: Array<Poly & { layer: number }>
 }
 
 const RANK: Readonly<Record<string, number>> = {
@@ -128,11 +132,16 @@ export function builtUp(buildings: ReadonlyArray<{ outer: readonly Pt[] }>, cell
 
 /** `inTown`: does a street have a pavement nobody has to state? (sidewalks.ts) */
 export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown: (pts: readonly Pt[]) => boolean): TileStreets {
-  const out: TileStreets = { extent: layer?.extent ?? 4096, lines: [], areas: [] }
+  const out: TileStreets = { extent: layer?.extent ?? 4096, lines: [], areas: [], bridges: [] }
   if (!layer) return out
   for (let i = 0; i < layer.length; i++) {
     const f = layer.feature(i)
     if (f.type !== 2 && f.type !== 3) continue
+    if (f.type === 3 && f.properties.class === 'bridge') {
+      const level = Number(f.properties.layer)
+      if (level > 0) for (const g of groupRings(f.loadGeometry())) out.bridges.push({ ...g, layer: level })
+      continue
+    }
     const tags = streetTags(f)
     if (!tags || tags.man_made) continue
     const vertical = readVerticalTags(tags)
@@ -161,7 +170,7 @@ export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown
         halfM: (kind === 'rail' ? railWidth(tags) : roadWidth(tags)) / 2,
         paveM: paveM > 0 && inTown(pts) ? paveM + TO_FACADE_M : 0,
         tone, rough: kind === 'rail' ? 0.85 : ROAD_CLASS_ROUGHNESS[cls],
-        oneway: style.oneway === true, vertical, functional: functionalType(kind, cls),
+        oneway: style.oneway === true, tram: tags.railway === 'tram', vertical, functional: functionalType(kind, cls),
         x0, y0, x1, y1,
       })
     })
@@ -171,8 +180,14 @@ export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown
 
 // ── Who draws what ────────────────────────────────────────────────────────────
 
+export type WayKind = 'rail' | 'carriageway' | 'path'
+export const wayKind = (kind: 'road' | 'rail', cls: RoadClass): WayKind =>
+  kind === 'rail' ? 'rail' : cls === 'vehicular' ? 'carriageway' : 'path'
+
 /** A way the district draws past its own box, in the cell's metres. */
 export interface OwnedWay {
+  /** Rails share the axis of the street they run in: only like replaces like. */
+  kind: WayKind
   pts: Pt[]
   halfM: number
   /** Height of its two ends over the ground, metres. */
@@ -255,7 +270,9 @@ export function ownPieces(line: StreetLine, pts: Pt[], boxes: readonly Box[], ow
   const near = boxes.filter((b) => x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0)
   const segs: Array<{ a: Pt; b: Pt; dx: number; dy: number }> = []
   const ends: Array<{ p: Pt; halfM: number }> = []
+  const kind = wayKind(line.kind, line.cls)
   for (const w of owned) {
+    if (w.kind !== kind) continue
     for (let i = 1; i < w.pts.length; i++) {
       const a = w.pts[i - 1], b = w.pts[i], l = Math.hypot(b.x - a.x, b.y - a.y)
       if (l < 1e-6 || Math.min(a.x, b.x) > x1 + 3 || Math.max(a.x, b.x) < x0 - 3 || Math.min(a.y, b.y) > y1 + 3 || Math.max(a.y, b.y) < y0 - 3) continue
@@ -278,6 +295,28 @@ export function ownPieces(line: StreetLine, pts: Pt[], boxes: readonly Box[], ow
       joinA: line.cls === 'vehicular' ? join(r.pts[0], r.at) : undefined,
       joinB: line.cls === 'vehicular' ? join(r.pts[r.pts.length - 1], r.at + lengthM(r.pts)) : undefined,
     }))
+}
+
+/**
+ * A tram's bed, only where it has one of its own. In a street the rails lie in
+ * the tarmac: a band of ballast there is a street that nobody can drive.
+ */
+export function outOfStreets(pieces: readonly Piece[]): Piece[] {
+  if (!pieces.some((p) => p.line.tram)) return pieces.slice()
+  const box = (pts: readonly Pt[]) => ({
+    x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), y1: Math.max(...pts.map((p) => p.y)),
+  })
+  const streets = pieces.filter((p) => p.line.kind === 'road' && p.line.cls === 'vehicular').map((p) => ({ ...p, box: box(p.pts) }))
+  return pieces.flatMap((tram): Piece[] => {
+    if (!tram.line.tram) return [tram]
+    const b = box(tram.pts), near = streets.filter((s) => {
+      const h = s.line.halfM
+      return s.line.vertical.structure === tram.line.vertical.structure && s.box.x0 - h < b.x1 && s.box.x1 + h > b.x0 && s.box.y0 - h < b.y1 && s.box.y1 + h > b.y0
+    })
+    if (near.length === 0) return [tram]
+    const inStreet = (p: Pt): boolean => near.some(({ pts, line }) => pts.some((q, i) => i > 0 && nearSegment(p, pts[i - 1], q) < line.halfM))
+    return cutLine(tram.pts, (p) => !inStreet(p)).filter((r) => lengthM(r.pts) > 4).map((r) => ({ line: tram.line, pts: r.pts, at: tram.at + r.at }))
+  })
 }
 
 export function lengthM(pts: readonly Pt[]): number {
@@ -413,7 +452,7 @@ function toPolys(paths: Paths, square: Paths): Poly[] {
 }
 
 /** One tone's surface; the list is in painting order. */
-export interface StreetSurface { polys: Poly[]; tone: Tone; rough: number }
+export interface StreetSurface { polys: Poly[]; tone: Tone; rough: number; /** A carriageway. */ road?: boolean }
 
 export interface FlatStreets {
   surfaces: StreetSurface[]
@@ -438,7 +477,7 @@ export function flatStreets(
   const cut = [boxPath(square)]
   const coarse = detail === 'majors'
   const surfaces: StreetSurface[] = []
-  const add = (polys: Poly[], tone: Tone, rough: number): void => { if (polys.length > 0) surfaces.push({ polys, tone, rough }) }
+  const add = (polys: Poly[], tone: Tone, rough: number, road = false): void => { if (polys.length > 0) surfaces.push({ polys, tone, rough, road }) }
   if (!coarse) {
     const byTone = new Map<string, { tone: Tone; rough: number; paths: Paths }>()
     for (const a of areas) {
@@ -465,7 +504,7 @@ export function flatStreets(
     for (const same of [...groups.values()].filter((g) => g[0].line.rank < RANK.service === walk).sort((x, y) => x[0].line.rank - y[0].line.rank)) {
       const l = same[0].line
       const shape = outline(same, () => 0, walk || coarse || l.kind === 'rail' ? 0 : KERB_RADIUS_M, coarse || walk)
-      add(toPolys(shape, cut), l.tone, l.rough)
+      add(toPolys(shape, cut), l.tone, l.rough, !walk && l.kind === 'road')
     }
   }
   // Paths go under the pavement: a footway mapped along a street IS its pavement.
@@ -475,6 +514,40 @@ export function flatStreets(
   return { surfaces, paint: coarse ? [] : paintLines(pieces, nodes, square) }
 }
 
+/** How far from its kerb a district street may lay pavement: up to the walls (street-pavement). */
+const DISTRICT_PAVEMENT_M = 14
+/** ...and from the edge of a footway mapped as a street's pavement. */
+const FOOTWAY_PAVEMENT_M = 6
+
+/**
+ * The carriageways again, where a district way comes by. The district lays its
+ * pavement without knowing the streets it has no data for, and so across their
+ * mouths. This part is drawn over it, as far as the district's own tarmac.
+ */
+export function overDistrict(surfaces: readonly StreetSurface[], owned: readonly OwnedWay[], square: Box): StreetSurface[] {
+  const near = owned.filter((w) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+    for (const p of w.pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
+    const r = w.halfM + DISTRICT_PAVEMENT_M
+    return x0 - r < square.x1 && x1 + r > square.x0 && y0 - r < square.y1 && y1 + r > square.y0
+  })
+  if (near.length === 0) return []
+  const band = (ways: readonly OwnedWay[], extraM: (w: OwnedWay) => number): Paths => ways.flatMap((w) => {
+    const off = new ClipperOffset(2, 0.6 * CM), out: Paths = []
+    off.AddPaths([w.pts.map(int)], JoinType.jtRound, EndType.etOpenRound)
+    off.Execute(out, (w.halfM + extraM(w)) * CM)
+    return out
+  })
+  const reach = band(near.filter((w) => w.kind !== 'rail'), (w) => (w.kind === 'carriageway' ? DISTRICT_PAVEMENT_M : FOOTWAY_PAVEMENT_M))
+  // Nor over its tarmac, which carries its paint, nor over its rails.
+  const keep = band(near.filter((w) => w.kind !== 'path'), () => 0)
+  const cut = [boxPath(square)]
+  return surfaces.filter((s) => s.road).map((s) => {
+    const tar = s.polys.flatMap((p) => [p.outer, ...p.holes]).map((r) => r.map(int))
+    return { ...s, polys: toPolys(combine(ClipType.ctDifference, combine(ClipType.ctIntersection, tar, reach), keep), cut) }
+  }).filter((s) => s.polys.length > 0)
+}
+
 /** A gap between twin decks smaller than this is their joint, not a hole. */
 const JOINT_M2 = 25
 
@@ -482,6 +555,12 @@ const JOINT_M2 = 25
 export function ribbonOutline(pieces: readonly Piece[], square: Box): Poly[] {
   return toPolys(outline(pieces, () => 0, KERB_RADIUS_M), [boxPath(square)])
     .map((p) => ({ ...p, holes: p.holes.filter((h) => Math.abs(ringArea2(h)) > 2 * JOINT_M2) }))
+}
+
+/** A mapped shape, cut to the cell and without what the district draws. */
+export function cutShape(shape: Poly, square: Box, boxes: readonly Box[]): Poly[] {
+  const rings = [shape.outer, ...shape.holes].map((r, i) => { const p = r.map(int); return Clipper.Orientation(p) === (i === 0) ? p : p.reverse() })
+  return toPolys(combine(ClipType.ctDifference, rings, boxes.map(boxPath)), [boxPath(square)])
 }
 
 // ── Paint ─────────────────────────────────────────────────────────────────────

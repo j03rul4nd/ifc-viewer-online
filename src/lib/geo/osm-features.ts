@@ -1043,10 +1043,19 @@ function crossingNodeOf(t: Record<string, string>): CrossingMarkings | undefined
   return crosses && isMarkedCrossing(t) ? parseCrossingMarkings(t['crossing:markings']) : undefined
 }
 
+/**
+ * What a road is paved in, when somebody says. `paved` only says that it is: on
+ * a carriageway that is tarmac, not the pale concrete it means on a square.
+ */
+function roadSurface(tags: Record<string, string> | undefined): SurfaceMaterial | undefined {
+  const raw = tags?.['surface']
+  return raw === 'paved' && tags?.['highway'] && roadClass(tags) === 'vehicular' ? undefined : normalizeSurface(raw)
+}
+
 export function roadTone(tags: Record<string, string> | undefined): [number, number, number] {
   // The material beats the guess. `highway` only ever stood in for what a way
   // is paved in; when the survey says so outright, it wins.
-  const surface = normalizeSurface(tags?.['surface'])
+  const surface = roadSurface(tags)
   const fromSurface = surface ? SURFACE_TONES[surface] : undefined
   if (fromSurface) return fromSurface
   const cls = (tags?.['highway'] ?? tags?.['area:highway'] ?? '').replace(/_link$/, '').replace(/^sidewalk$/, 'footway')
@@ -1571,7 +1580,7 @@ export function resolveFeatureStyle(
       handrail: t['highway'] === 'steps' ? handrailSides(t) : undefined,
       stairRampM: t['highway'] === 'steps' ? stairRampM(t) || undefined : undefined,
       // A floor mosaic is laid stone even when nobody tagged its surface.
-      surface: normalizeSurface(t['surface']) ?? (isPavedArtwork(t) ? 'paving_stones' : undefined),
+      surface: roadSurface(t) ?? (isPavedArtwork(t) ? 'paving_stones' : undefined),
       roadClass: roadClass(t),
       parking: isSurfaceParking(t) || undefined,
       court: isHardPitch(t) || t['leisure'] === 'playground' || undefined,

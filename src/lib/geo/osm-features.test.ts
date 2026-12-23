@@ -1289,3 +1289,14 @@ describe('treeTaxon (T-354k)', () => {
     expect(treeTaxon({ natural: 'tree' })).toBeUndefined()
   })
 })
+
+describe('surface=paved', () => {
+  it('is tarmac on a carriageway, and says nothing of a material there', () => {
+    // A quarter of the carriageways of the Tokyo box are mapped so.
+    const road = { highway: 'primary', oneway: 'yes', surface: 'paved' }
+    expect(resolveFeatureStyle('road', road).surface).toBeUndefined()
+    expect(roadTone(road)).toEqual(roadTone({ highway: 'primary' }))
+    expect(roadTone({ highway: 'primary', surface: 'concrete' })).not.toEqual(roadTone(road))
+    expect(resolveFeatureStyle('road', { highway: 'pedestrian', surface: 'paved' }).surface).toBe('concrete')
+  })
+})
