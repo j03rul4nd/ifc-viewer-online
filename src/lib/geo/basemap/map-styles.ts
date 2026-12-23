@@ -685,17 +685,33 @@ const DEFS: Readonly<Record<MapStyleId, { palette: Palette; knobs: StyleKnobs; d
  * it, so #b4b4b8 here is what comes out next to the 3D carriageway by day.
  */
 const ASPHALT_DAY: Partial<Palette> = {
-  motorway: '#adadb2', motorwayCase: '#cfcdc9', primary: '#b1b1b5', primaryCase: '#cfcdc9',
-  secondary: '#b4b4b8', secondaryCase: '#d1cfcb', minor: '#b8b8bb', minorCase: '#d4d2cd',
-  path: '#d6d2ca', rail: '#c2beb8',
+  motorway: '#7e7e84', motorwayCase: '#aeaba5', primary: '#808086', primaryCase: '#aeaba5',
+  secondary: '#838388', secondaryCase: '#b0ada7', minor: '#86868b', minorCase: '#b2afa8',
+  path: '#b3aea4', rail: '#99958f',
 }
 const ASPHALT_NIGHT: Partial<Palette> = {
   motorway: '#4a4237', motorwayCase: '#2b2822', primary: '#453e34', primaryCase: '#292621',
   secondary: '#403a31', secondaryCase: '#26241f', minor: '#39342d', minorCase: '#23211d',
   path: '#35322d', rail: '#33343a',
 }
+/**
+ * And the land under the scene is a step darker than on the flat map. There it
+ * is paper; here it is the ground buildings stand on, and as paper it was the
+ * lightest thing in the view, one tone with the roofs. The hues stay.
+ */
+const LAND_DAY: Partial<Palette> = {
+  background: '#c3c2be', residential: '#bdbab3', commercial: '#c2bab5', industrial: '#bab8bd', institutional: '#c0bbaf',
+  aeroway: '#b9b9be', building: '#b9b5ad', buildingOutline: '#a59f95',
+  wood: '#98b687', grass: '#aec59a', park: '#a4c190', cemetery: '#acbd9f', pitch: '#98bd88', sand: '#d2c5a4',
+}
+/** The pale style stays the paler and greyer of the two. */
+const LAND_LIGHT: Partial<Palette> = {
+  background: '#cfcfcc', residential: '#cac8c3', commercial: '#ccc8c5', industrial: '#c8c7ca', institutional: '#cbc8bf',
+  aeroway: '#c5c5c8', building: '#c4c1bb', buildingOutline: '#b3afa8',
+  wood: '#b6c4aa', grass: '#c2cdb6', park: '#bbc9af', cemetery: '#c0cab7', pitch: '#b5c6a9', sand: '#d8d0bb',
+}
 const UNDER_SCENE_ROADS: Readonly<Partial<Record<MapStyleId, Partial<Palette>>>> = {
-  standard: ASPHALT_DAY, light: ASPHALT_DAY, minimal: ASPHALT_DAY, bim: ASPHALT_DAY, dark: ASPHALT_NIGHT,
+  standard: { ...LAND_DAY, ...ASPHALT_DAY }, light: { ...LAND_LIGHT, ...ASPHALT_DAY }, minimal: ASPHALT_DAY, bim: ASPHALT_DAY, dark: ASPHALT_NIGHT,
 }
 
 const cache = new Map<MapStyleId, MapStyle>()

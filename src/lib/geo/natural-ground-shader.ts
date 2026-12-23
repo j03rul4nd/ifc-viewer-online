@@ -10,7 +10,7 @@
 
 import * as THREE from 'three'
 import type { MapStyleId } from './basemap/map-styles'
-import { getMapStyle } from './basemap/map-styles'
+import { getSceneMapStyle } from './basemap/map-styles'
 
 /** Styles whose empty land is "unknown ground" rather than a drawing sheet. */
 const NATURAL_STYLES: ReadonlySet<MapStyleId> = new Set(['standard', 'light'])
@@ -71,7 +71,7 @@ export function setNatureStyle(u: NatureUniforms, styleId: MapStyleId | null | u
   g.style = natureEnabledFor(styleId)
   u.uNatureOn.value = g.style && g.montane ? 1 : 0
   if (!g.style) return
-  const pal = getMapStyle(styleId!).palette
+  const pal = getSceneMapStyle(styleId!).palette
   // THREE.Color.set takes sRGB hex and stores linear — the space the drape
   // texture is sampled in.
   u.uNatureBg.value.set(pal.background)

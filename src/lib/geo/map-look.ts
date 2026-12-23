@@ -121,11 +121,14 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
   },
   day: {
     id: 'day', sunAzimuth: 215, sunAltitude: 48,
-    keyColor: '#fff0dc', keyIntensity: 3.8,
-    // A pale sky and a lit ground: the pavement throws a good fifth of the sun
-    // back up, and without it shaded walls and bridge soffits went slate black.
-    sky: { zenith: '#4a7fc0', horizon: '#c2d4e6', ground: '#8a847a', sunHigh: '#fff6e0', sunLow: '#ffa060', intensity: 1.15 },
-    fog: '#d0dce8', exposure: 1.04, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#ffffff', floodlight: 0, streetTint: '#ffffff', mapTint: '#ffffff', ambient: 1,
+    keyColor: '#fff0da', keyIntensity: 4.5,
+    // Strong warm sun, thinner and bluer fill: the difference between them is
+    // what tells a roof from the street below it. A pale lit ground keeps the
+    // shaded walls and the bridge soffits off black.
+    sky: { zenith: '#4a86d8', horizon: '#c2d8f0', ground: '#8a847a', sunHigh: '#fff6e0', sunLow: '#ffa060', intensity: 1 },
+    // The tints take back what the exposure adds: maps, photographs, water and
+    // simple detail are unlit, and came out bleached.
+    fog: '#c3d3e4', exposure: 1.32, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#e5e5e5', floodlight: 0, streetTint: '#e5e5e5', mapTint: '#e5e5e5', ambient: 0.75,
   },
   dusk: {
     // Golden hour, not sunset: the sun still high enough to rake the slopes
@@ -133,9 +136,9 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
     // warm haze that pushes the far ridges back (aerial perspective). The
     // purple-pink sunset of the first cut flattened every mountain site.
     id: 'dusk', sunAzimuth: 265, sunAltitude: 16,
-    keyColor: '#ffcf8f', keyIntensity: 2.2,
-    sky: { zenith: '#4f8fcf', horizon: '#f2dcae', ground: '#6e5d4c', sunHigh: '#ffe6bd', sunLow: '#ffb060', intensity: 0.9 },
-    fog: '#e6caa4', exposure: 1.05, windowGlow: 0.3, glowColor: '#ffc27a', groundTint: '#fbe9d2', floodlight: 0.5, streetTint: '#f7e2c6', mapTint: '#fbe9d2', ambient: 0.78,
+    keyColor: '#ffc988', keyIntensity: 4,
+    sky: { zenith: '#4f8fcf', horizon: '#f2dcae', ground: '#6e5d4c', sunHigh: '#ffe6bd', sunLow: '#ffb060', intensity: 0.75 },
+    fog: '#e6caa4', exposure: 1.2, windowGlow: 0.3, glowColor: '#ffc27a', groundTint: '#ecdbc6', floodlight: 0.5, streetTint: '#e8d4ba', mapTint: '#ecdbc6', ambient: 0.55,
   },
   night: {
     // The moon as key light: high, cold and weak. The scene is carried by the
@@ -143,9 +146,24 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
     id: 'night', sunAzimuth: 160, sunAltitude: 38,
     keyColor: '#8fa6d9', keyIntensity: 0.35,
     sky: { zenith: '#05070f', horizon: '#1a2240', ground: '#07080c', sunHigh: '#c8d6ff', sunLow: '#8a9cd0', intensity: 0.35 },
-    fog: '#121829', exposure: 1.0, windowGlow: 1, glowColor: '#ffc46b', groundTint: '#3f4866', floodlight: 1.6, streetTint: '#5a4630', mapTint: '#aab2cc', ambient: 0.3,
+    fog: '#121829', exposure: 1.0, windowGlow: 1, glowColor: '#ffc46b', groundTint: '#3a3f4e', floodlight: 1.6, streetTint: '#453d36', mapTint: '#aab2cc', ambient: 0.3,
   },
 }
+
+/**
+ * The key light for the sun as it stands. A preset is set by eye under its own
+ * sun; the site's real one can be half as high (Barcelona at Christmas), and at
+ * the same strength level ground then gets half the light and the whole city goes
+ * dull. A camera opens up for that, and so does this. Only a quarter: a low sun
+ * meets the walls head on, and any more burns them white.
+ */
+export function keyIntensityFor(light: LightPreset, sunAltitudeDeg: number): number {
+  const sin = (deg: number) => Math.sin((Math.max(1, deg) * Math.PI) / 180)
+  return light.keyIntensity * Math.min(1.25, Math.max(0.85, sin(light.sunAltitude) / sin(sunAltitudeDeg)))
+}
+
+/** What `ambient` multiplies: the hemisphere light these presets were set against. */
+export const LOOK_HEMISPHERE = 0.6
 
 // ── Building finishes ──────────────────────────────────────────────────────────
 

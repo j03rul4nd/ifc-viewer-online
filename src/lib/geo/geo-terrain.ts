@@ -42,7 +42,10 @@ import { isMontane } from './feature-variation'
 import { WATER_BED_DEPTH_M, WATER_EDGE_DEPTH_M } from './water-bed'
 import { attachLevelWater, createLevelWaterUniforms, isPhotoMap, setLevelWater } from './map-water'
 
-/** Multiplier for a city drape in Presentation: light warm stone, not snow. */
+/**
+ * Multiplier for a city drape in Presentation: light warm stone, not snow. For
+ * the ready-made raster maps; our own style is painted in that stone already.
+ */
 const PAVEMENT_TINT = 0xb9b2a6
 import { isMemoryConstrained } from '../loading/device-profile'
 import { loadTileJson } from './basemap/tilejson'
@@ -464,6 +467,8 @@ function assemblePatch(
   // ── Visual state (style / exaggeration / drape — all swappable live) ──────────
   let disposed = false
   let drapeToken = 0
+  /** The drape is one of our own vector styles. */
+  let drawn = !!vector
   let texture: THREE.Texture | null = null
   let bitmap: ImageBitmap | null = null
   let style: TerrainStyle = 'imagery'
@@ -744,7 +749,7 @@ function assemblePatch(
     mesh.material = material
     if (style === 'imagery' && texture) {
       material.map = texture
-      material.color.set(pavement && !photo && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff).multiply(tint)
+      material.color.set(pavement && !photo && !drawn && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff).multiply(tint)
     } else {
       material.map = null
       material.color.set(
@@ -858,6 +863,7 @@ function assemblePatch(
         return
       }
       photo = isPhotoMap(provider)
+      drawn = !!nextVector
       applyDrape(result.imagery)
       // The squares are the old map until this moment; from here, the new one.
       detailLayer.setSource(nextVector)

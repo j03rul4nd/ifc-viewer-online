@@ -853,8 +853,10 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
         await toggleBuildings(true)
       }
     }
-    return () => { delete g.__geoRelocate; delete g.__geoStore }
-  }, [finishEditPlacement, toggleBuildings])
+    // The store only remembers the look; this is what the look buttons call.
+    g.__geoLook = applyMapLook
+    return () => { delete g.__geoRelocate; delete g.__geoStore; delete g.__geoLook }
+  }, [finishEditPlacement, toggleBuildings, applyMapLook])
 
   const setFidelityProfile = useCallback((id: FidelityProfileId): void => {
     const st = useGeoStore.getState()

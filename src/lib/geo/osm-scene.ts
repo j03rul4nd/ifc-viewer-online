@@ -2227,9 +2227,10 @@ export function* linearLayerSteps(
     const gutter = gain(tone, GUTTER_GAIN)
     const side = gain(tone, SIDE_SHADE)
 
-    // Two half-ribbons meeting at the crown.
-    pushShaded([l0, l1, c1, c0], [gutter, gutter, crown, crown])
-    pushShaded([c0, c1, r1, r0], [crown, crown, gutter, gutter])
+    // Two half-ribbons meeting at the crown, wound to face up: the shadow lookup
+    // steps off along the normal, and a deck facing down stepped into its own.
+    pushShaded([c0, c1, l1, l0], [crown, crown, gutter, gutter])
+    pushShaded([r0, r1, c1, c0], [gutter, gutter, crown, crown])
 
     if (deck.soffit && structures && works) {
       const id = samplerId.get(activeProfile!) ?? ''
@@ -2287,7 +2288,7 @@ export function* linearLayerSteps(
       // walkway from the street is most of how one is ever seen.
       const under = gain(tone, SIDE_SHADE * 0.85)
       const z = (v: THREE.Vector2): number => structuralZ(v.x, v.y) + lift - drop
-      for (const tri of [[l0, r0, r1], [l0, r1, l1]] as const) {
+      for (const tri of [[l0, r1, r0], [l0, l1, r1]] as const) {
         for (const v of tri) {
           positions.push(v.x, v.y, z(v))
           colors.push(under[0], under[1], under[2])

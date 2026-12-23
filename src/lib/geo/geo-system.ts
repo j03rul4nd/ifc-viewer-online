@@ -41,7 +41,7 @@ import {
 import { createModelStaging, type ModelStaging } from './model-staging'
 import { createFacadeMaterial, createUnlitFacadeMaterial, currentLightTint, setFacadeGround, setFacadeLook, setFacadeSun } from './facade-shader'
 import {
-  BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, clampLookTuning, easeInOut, lerpLightPreset, resolveLook,
+  BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, LOOK_HEMISPHERE, clampLookTuning, easeInOut, keyIntensityFor, lerpLightPreset, resolveLook,
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
@@ -101,7 +101,7 @@ import { createSceneHold } from './scene-hold'
 import { catastroCovers } from './catastro-buildings'
 import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
-import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
+import { applyStreetGlow, setStreetGlow, setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
 import { paintMapWater, settleMapWater } from './map-water'
@@ -1406,6 +1406,20 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (lightOverride) return tunedLight(lightOverride, lookTuning)
     return mapLook ? tunedLight(LIGHT_PRESETS[mapLook.light], lookTuning) : null
   }
+  /** The map the relief shows: the provider, once its drape has been painted. */
+  let draped: MapProvider | null = null
+  /**
+   * The look's light on a map. A night map is dark paint already and takes a
+   * gentle tint; any other map is a noon picture and takes the whole night, or it
+   * lies like snow between the houses (kept on purpose, or until the dark one
+   * arrives).
+   */
+  function mapTintOn(p: MapProvider | null): string {
+    const light = currentLight()
+    if (!light) return '#ffffff'
+    const style = p?.vector ? getMapStyle(p.vector.styleId) : null
+    return style?.dark && !style.knobs.imagery ? light.mapTint : light.groundTint
+  }
   /** Where the sun is: the transition's, else the one the relief uses. */
   function sunNow(): { az: number; alt: number } {
     return lightOverride
@@ -1753,13 +1767,19 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       provider = p
       basemapQuality.reset()
       engine?.setQuality('balanced')
+      engine?.setTint(mapTintOn(p))
       engine?.setProvider(p)
       repaintWater()
       // BUG-1 fix: the terrain drape follows the basemap provider. Heights are
       // untouched — redrape() only swaps the imagery texture.
       if (terrain) {
         const t = terrain
-        t.redrape(p).then(() => { if (terrain === t) repaintWater() }).catch((err: unknown) => {
+        t.redrape(p).then(() => {
+          if (terrain !== t) return
+          draped = provider
+          t.setTint(mapTintOn(draped))
+          repaintWater()
+        }).catch((err: unknown) => {
           log.warn('terrain redrape failed:', err instanceof Error ? err.message : err)
         })
       }
@@ -1797,7 +1817,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
       terrain = patch
       patch.setPavement(contextDetail === 'showcase')
-      patch.setTint(currentLight()?.mapTint ?? '#ffffff')
+      draped = provider
+      patch.setTint(mapTintOn(draped))
       geoRoot.add(patch.group)
       applyMapLevel()
       // The ground under the anchor is now measured: stand the model on it.
@@ -3595,15 +3616,16 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       for (const m of materials) {
         const basic = m as THREE.MeshBasicMaterial
-        if (basic.name === 'surface-water') settleMapWater(basic.userData.uniforms, provider, currentLight()?.mapTint, mapUnder)
+        if (basic.name === 'surface-water') settleMapWater(basic.userData.uniforms, provider, mapTintOn(provider), mapUnder)
         if (!basic.isMeshBasicMaterial || basic.name === 'facade-unlit') continue
         // Water is the map's own water, in the map's own light (map-water).
         if (basic.userData.mapWater) {
-          paintMapWater(basic, provider, currentLight()?.mapTint, mapUnder)
+          paintMapWater(basic, provider, mapTintOn(provider), mapUnder)
           continue
         }
         const base = (basic.userData.lookBase as THREE.Color | undefined) ?? basic.color.clone()
         basic.userData.lookBase = base
+        if (tint === streetTint) applyStreetGlow(basic)
         basic.color.copy(base).multiply(tint)
       }
     })
@@ -3676,6 +3698,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const az = (sunNow().az * Math.PI) / 180
     const alt = (sunNow().alt * Math.PI) / 180
     const distance = key.position.length() || 100
+    const lit = mapLook && currentLight()
+    if (lit) key.intensity = keyIntensityFor(lit, sunNow().alt)
     key.position.set(
       Math.cos(alt) * Math.sin(az),
       Math.sin(alt),
@@ -3704,8 +3728,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const light = currentLight()!
     aimNatureLight()
     setFacadeLook(BUILDING_FINISHES[mapLook.finish], light)
-    engine.setTint(light.mapTint)
-    terrain?.setTint(light.mapTint)
+    setStreetGlow(light.glowColor, light.windowGlow)
+    engine.setTint(mapTintOn(provider))
+    terrain?.setTint(mapTintOn(draped))
     ctx.renderer.toneMappingExposure = light.exposure
     const fog = ctx.scene.fog
     const fogColor = new THREE.Color(light.fog)
@@ -3725,7 +3750,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // Sun Study owns the key light when it is on; a real date beats a mood.
     if (ctx.keyLight && !ctx.isSolarActive?.()) {
       ctx.keyLight.color.set(light.keyColor)
-      ctx.keyLight.intensity = light.keyIntensity
+      ctx.keyLight.intensity = keyIntensityFor(light, sunNow().alt)
     }
     scheduleSky()
   }
@@ -4919,7 +4944,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         || (l as THREE.DirectionalLight).isDirectionalLight
       if (!fill) continue
       if (!fillLights.has(l)) fillLights.set(l, l.intensity)
-      l.intensity = fillLights.get(l)! * k
+      // The viewer's own fill follows the UI theme (nearly double in the light
+      // one). A day over the city is the same day whatever the panels wear.
+      l.intensity = ((l as THREE.HemisphereLight).isHemisphereLight ? LOOK_HEMISPHERE : fillLights.get(l)!) * k
     }
   }
 

@@ -37,12 +37,15 @@ function settle(c: Readonly<Rgb>, centre: number, spread: number, chroma: number
 
 /** A generated wall tone, brought into the family. */
 export function settleWall(c: Readonly<Rgb>): Rgb {
-  return settle(c, 0.80, 0.5, 0.45)
+  return settle(c, 0.70, 0.55, 0.6)
 }
 
-/** A generated roof: a shade under the walls, so the streets stay the light part. */
+/**
+ * A generated roof. From above roofs ARE the city, so they are its light part,
+ * over grey paving and dark tarmac. Tiles stay tiles: more of the hue is kept.
+ */
 export function settleRoof(c: Readonly<Rgb>): Rgb {
-  return settle(c, 0.74, 0.42, 0.36)
+  return settle(c, 0.92, 0.5, 0.5)
 }
 
 /** Most chroma (max − min) a surveyed colour keeps. */

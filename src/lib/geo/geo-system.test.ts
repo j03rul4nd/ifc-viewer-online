@@ -10,6 +10,9 @@ import { createGeoSystem, type GeoSystemContext } from './geo-system'
 import { composeGeoRootTransform, WEB_MERCATOR_WORLD_M, cosLatScale, latLonToTile } from './geo-math'
 import type { GeoPlacement, MapProvider } from './geo-types'
 import { hazeRangeFor } from './atmosphere'
+import { LIGHT_PRESETS } from './map-look'
+import type { MapStyleId } from './basemap/map-styles'
+import { SCENE_THEMES } from '../../theme/sceneTheme'
 import type { SceneReport } from './scene-budget'
 import type { FeatureLayerVisibility } from './geo-system'
 
@@ -244,6 +247,50 @@ describe('geo-system · how often the map is drawn', () => {
     expect(own).toHaveLength(2)
     expect(redrawInterval(own, () => false)).toBe(QUIET_REDRAW_MS)
     geo.disable()
+  })
+})
+
+describe("geo-system · a look's light", () => {
+  const night = LIGHT_PRESETS.night
+  const vector = (styleId: MapStyleId): MapProvider => ({ ...PROVIDER, id: `vt-${styleId}`, vector: { tileJsonUrl: 'x', styleId } })
+  const last = (f: { mock: { calls: unknown[][] } }) => f.mock.calls[f.mock.calls.length - 1][0]
+
+  it('puts a map made for the day under the whole night, and a night map under a gentle one', async () => {
+    const f = makeFixture()
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, vector('standard'))
+    await geo.setTerrain(true)
+    const patch = fakePatches()[0]
+    geo.setMapLook('night')
+    // The buttons change the look first and the map after it: until the dark
+    // drape is painted the relief still shows the bright one.
+    expect(last(fakeEngine.setTint)).toBe(night.groundTint)
+    expect(last(patch.setTint)).toBe(night.groundTint)
+    let painted = (): void => {}
+    patch.redrape.mockImplementationOnce(() => new Promise<void>((r) => { painted = r }))
+    geo.setProvider(vector('dark'))
+    expect(last(fakeEngine.setTint)).toBe(night.mapTint)
+    expect(last(patch.setTint)).toBe(night.groundTint)
+    painted(); await Promise.resolve(); await Promise.resolve()
+    expect(last(patch.setTint)).toBe(night.mapTint)
+    geo.dispose()
+  })
+
+  it('lights the city the same under the light and the dark UI, and gives the fill back', async () => {
+    const seen: number[] = []
+    for (const theme of ['light', 'dark'] as const) {
+      const f = makeFixture()
+      const own = SCENE_THEMES[theme].ambientIntensity
+      const hemi = new THREE.HemisphereLight(0xffffff, 0, own)
+      f.scene.add(hemi)
+      const geo = createGeoSystem(f.ctx)
+      await geo.enable(PLACEMENT, PROVIDER)
+      geo.setMapLook('daylight')
+      seen.push(hemi.intensity)
+      geo.disable()
+      expect(hemi.intensity).toBe(own)
+    }
+    expect(seen[0]).toBe(seen[1])
   })
 })
 

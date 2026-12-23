@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import espanya from './__fixtures__/city/monuments-espanya.json'
-import { estimatedMonumentHeightM, inscribed, monumentGeometry, monumentShape, type MonumentShape } from './monument-shapes'
+import { estimatedMonumentHeightM, inscribed, monumentGeometry, monumentShape, standsAsMonument, type MonumentShape } from './monument-shapes'
 import { buildBuildingsGeometry } from './building-mesh'
 import { parseOsmFeatures } from './osm-features'
 
@@ -24,6 +24,24 @@ describe('monumentShape', () => {
     expect(monumentShape({ building: 'apartments' })).toBeUndefined()
     // A diving tower or a masts' hut states no silhouette we know.
     expect(monumentShape({ man_made: 'tower', building: 'tower', 'tower:type': 'diving' })).toBeUndefined()
+  })
+})
+
+describe('a listed palace tagged historic=monument', () => {
+  const box = (w: number, d: number) => [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]] as const
+  it('is told from a monument by its outline', () => {
+    expect(standsAsMonument(box(8, 8))).toBe(true)
+    expect(standsAsMonument(box(60, 40))).toBe(false)
+  })
+  it('keeps its walls and windows', () => {
+    const at = (w: number) => {
+      const lat = 41.375, lon = 2.149, y = w / 2 / 111320, x = y / Math.cos((lat * Math.PI) / 180)
+      const ring = [[-x, -y], [x, -y], [x, y], [-x, y]].map(([a, b]) => ({ lat: lat + b, lon: lon + a }))
+      return buildBuildingsGeometry([{ id: 'way/1', ring, height: { heightM: 14, estimated: true, basis: 'guess' }, style: { monument: 'monument' } }] as never,
+        { anchorLat: lat, anchorLon: lon, detail: 'detailed', lit: true, genericFacades: true, localOrigin: true })!.geometry
+    }
+    expect(at(50).getAttribute('aFacB')).toBeDefined()
+    expect(at(8).getAttribute('aFacB')).toBeUndefined()
   })
 })
 

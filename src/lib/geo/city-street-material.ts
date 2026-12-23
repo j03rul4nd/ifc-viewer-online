@@ -8,7 +8,7 @@
 // opacity: they are in the transparent pass already.
 
 import * as THREE from 'three'
-import { createSurfaceMaterial } from './surface-shaders'
+import { applyStreetGlow, createSurfaceMaterial } from './surface-shaders'
 import { applyGroundDepthNudge } from './ground-depth-nudge'
 import { FADE_LEVELS } from './city-cells'
 
@@ -39,7 +39,7 @@ function plainMaterial(solid: boolean, opacity: number, tint: THREE.Color): THRE
   const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, opacity, transparent: true, depthWrite: false })
   // Shared: a look change reaches every street in the next frame.
   m.color = tint
-  return finish(m, solid, opacity)
+  return applyStreetGlow(finish(m, solid, opacity))
 }
 
 function finish<M extends THREE.Material>(m: M, solid: boolean, opacity: number): M {

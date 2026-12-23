@@ -488,6 +488,43 @@ function replaceChunk(source: string, chunk: string, replacement: string): strin
   return source.replace(token, replacement)
 }
 
+// ── Street light ──────────────────────────────────────────────────────────────
+//
+// After dark a street is lit by its own lamps, not by the moon. Under the moon
+// alone tarmac came out black and the city was windows floating over a hole.
+// No lamp is placed: OSM maps few of them, so the light is even along the street.
+// One uniform for every street, near and far, lit or plain; zero by day.
+
+const STREET_GLOW = { value: new THREE.Color(0, 0, 0) }
+const LAMP = new THREE.Color()
+/** Lamplight that does not depend on the surface: tarmac is not lost beside paving. */
+const STREET_GLOW_GLSL = 'uStreetGlow * (0.23 + ALBEDO)'
+
+/** `amount`: a look's window glow, 0 by day and 1 at night. Squared: lamps come on late. */
+export function setStreetGlow(color: string, amount: number): void {
+  // Paler than the windows: whole, the lamp's amber painted every street brown.
+  const c = STREET_GLOW.value.set(color)
+  const grey = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+  c.lerp(LAMP.setRGB(grey, grey, grey), 0.55).multiplyScalar(0.11 * amount * amount)
+}
+
+/** The same light on a plain (simple detail) street. Call before it is first drawn. */
+export function applyStreetGlow<M extends THREE.MeshBasicMaterial>(material: M): M {
+  if (material.userData.streetGlow || !material.vertexColors) return material
+  material.userData.streetGlow = true
+  const prev = material.onBeforeCompile
+  const prevKey = material.customProgramCacheKey()
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer)
+    shader.uniforms.uStreetGlow = STREET_GLOW
+    shader.fragmentShader = replaceChunk(
+      shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uStreetGlow;'),
+      'opaque_fragment', `outgoingLight += ${STREET_GLOW_GLSL.replace('ALBEDO', 'vColor.rgb')};\n#include <opaque_fragment>`)
+  }
+  material.customProgramCacheKey = () => `${prevKey}+street-glow`
+  return material
+}
+
 // ── OSM ground layers ──────────────────────────────────────────────────────────
 
 const SURFACE_FN: Record<Exclude<SurfaceKind, 'water'>, string> = {
@@ -617,6 +654,7 @@ export function createSurfaceMaterial(
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.uniforms.uDetail = { value: detail }
+    if (kind === 'asphalt') shader.uniforms.uStreetGlow = STREET_GLOW
     // Greenery carries a second map: scrub and heath are bushes, not long grass.
     shader.uniforms.uShrub = { value: surfaceTexture(kind === 'grass' ? 'shrub' : 'grass') }
     const v = vertexInjection(water)
@@ -630,6 +668,7 @@ export function createSurfaceMaterial(
       uniform vec3 uShallowColor;
       uniform float uFoamM;
       uniform float uShallowM;
+      ${kind === 'asphalt' ? 'uniform vec3 uStreetGlow;' : ''}
       ${water ? 'uniform vec3 uMapWater;\n      uniform float uMapWaterMode;' : ''}
       varying vec2 vSurf;
       varying float vRough;
@@ -670,6 +709,21 @@ export function createSurfaceMaterial(
         float fres = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 5.0);
         diffuseColor.a = mix(uOpacity, 1.0, max(fres, w.foam));
       `)
+      // Waves bend the mirror, not the light coming back up out of the water: lit
+      // by the wave normal, a low sun turned the river into a woven cloth.
+      f = replaceChunk(f, 'lights_fragment_end', /* glsl */ `
+        #include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0
+          float onWaves = 1.0e-4, onLevel = 1.0e-4;
+          #pragma unroll_loop_start
+          for (int i = 0; i < NUM_DIR_LIGHTS; i++) {
+            onWaves += directionalLights[i].color.g * clamp(dot(normal, directionalLights[i].direction), 0.0, 1.0);
+            onLevel += directionalLights[i].color.g * clamp(dot(nonPerturbedNormal, directionalLights[i].direction), 0.0, 1.0);
+          }
+          #pragma unroll_loop_end
+          reflectedLight.directDiffuse *= clamp(mix(1.0, onLevel / onWaves, 0.75), 0.4, 2.5);
+        #endif
+      `)
       // Far off it is the map's own water (map-water): mixed in as light that
       // leaves the surface, so neither sun nor sky tints it away from the paint.
       f = replaceChunk(f, 'opaque_fragment', /* glsl */ `
@@ -699,6 +753,11 @@ export function createSurfaceMaterial(
         'float roughnessFactor = clamp(surf.roughness, 0.05, 1.0);')
       f = replaceChunk(f, 'normal_fragment_maps',
         'normal = normalize(normal - surf.grad.x * vTanX - surf.grad.y * vTanY);')
+      // On what faces up only: the underside of a deck has no lamp over it.
+      if (kind === 'asphalt') f = replaceChunk(f, 'emissivemap_fragment', /* glsl */ `
+        #include <emissivemap_fragment>
+        totalEmissiveRadiance += ${STREET_GLOW_GLSL.replace('ALBEDO', 'surf.albedo')} * clamp(dot(normal, cross(vTanX, vTanY)), 0.0, 1.0);
+      `)
     }
 
     shader.fragmentShader = f
@@ -773,7 +832,7 @@ export function createFoliageMaterial(opts: FoliageOptions): THREE.MeshStandardM
         // "crown widths" rather than metres. Soft, painterly masses: few
         // octaves, wide contrast, no speckle.
         float masses = fbm(vObj.xy * 4.0 + vObj.z * 2.3, 2);
-        float shade = 0.82 + 0.34 * masses;
+        float shade = 0.64 + 0.32 * masses;
         float up = clamp(vObj.z, 0.0, 1.0);
         // Sunlit tops warm toward yellow-green, the skirt cools toward teal:
         // the colour, not only the value, turns with the form.

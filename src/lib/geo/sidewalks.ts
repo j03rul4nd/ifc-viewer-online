@@ -55,7 +55,7 @@ export function sidewalkSides(tags: Record<string, string> | undefined): Sidewal
 }
 
 /** Pavement tone: Barcelona's grey panot, a little lighter than the tarmac. */
-export const SIDEWALK_TONE: [number, number, number] = [0.6, 0.58, 0.55]
+export const SIDEWALK_TONE: [number, number, number] = [0.40, 0.39, 0.365]
 
 /** Tarmac, near and far alike: the district and the cells beyond it have to meet unseen. */
-export const ASPHALT_TONE: [number, number, number] = [0.205, 0.21, 0.228]
+export const ASPHALT_TONE: [number, number, number] = [0.108, 0.112, 0.122]

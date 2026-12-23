@@ -71,6 +71,18 @@ export function monumentShape(tags: Record<string, string> | undefined): Monumen
   return undefined
 }
 
+/** Half the width past which a "monument" is a building: a shaft is never 18 m across. */
+const MONUMENT_MAX_HALF_M = 9
+
+/**
+ * `historic=monument` says a work built to remember something, and in several
+ * countries it is also put on any listed palace or hall, often with
+ * `building=yes` and no storeys. The outline tells them apart.
+ */
+export function standsAsMonument(ring: ReadonlyArray<P>): boolean {
+  return inscribed(ring).r <= MONUMENT_MAX_HALF_M
+}
+
 /**
  * Height of a monument nobody measured, from the only thing the data has: how
  * wide it stands. Ratios are the ordinary proportions of each type — a column
