@@ -145,6 +145,8 @@ export interface BasemapEngine {
   setLabelKeepOut(boxes: (() => readonly THREE.Box3[]) | null): void
   /** World Y of the ground the names stand on (null where there is no relief). */
   setLabelGround(groundAt: ((x: number, z: number) => number | null) | null): void
+  /** Tell the names when a frame is for a clip or a picture: panels over the page do not count then. */
+  setCapturing(is: () => boolean): void
   /** Fired when the tile failure ratio crosses/clears the degraded threshold. */
   onDegraded: ((degraded: boolean) => void) | null
   dispose(): void
@@ -205,6 +207,7 @@ export function createBasemapEngine(): BasemapEngine {
   let labelGround: ((x: number, z: number) => number | null) | null = null
   /** What of the canvas is under the interface; names keep off it. */
   let covers: (() => readonly Cover[]) | null = null
+  let capturing = (): boolean => false
   const viewportCss = new THREE.Vector2()
   const tint = new THREE.Color(1, 1, 1)
   /** Last resolution handed to the tiles — re-sent only when it changes. */
@@ -278,6 +281,8 @@ export function createBasemapEngine(): BasemapEngine {
     isChanging() { return !!labels?.fading || performance.now() - changedAt < CHANGE_MS },
 
     setLabelKeepOut(boxes) { labelKeepOut = boxes },
+
+    setCapturing(is) { capturing = is },
 
     setLabelGround(groundAt) { labelGround = groundAt },
 
@@ -473,7 +478,9 @@ export function createBasemapEngine(): BasemapEngine {
     tiles.group.updateMatrixWorld()
     labels.update(camera, { width: viewportCss.x, height: viewportCss.y }, keys,
       Math.min(2, pixelRatio()), tiles.group.matrixWorld, labelKeepOut?.(),
-      groundYUnderCamera(camera, tiles.group.matrixWorld), renderer.clippingPlanes, labelGround, covers?.())
+      groundYUnderCamera(camera, tiles.group.matrixWorld), renderer.clippingPlanes, labelGround,
+      // Panels are over the page, not in the picture, and a clip has its own size.
+      capturing() ? undefined : covers?.())
   }
 
   const groundTmp = new THREE.Vector3()

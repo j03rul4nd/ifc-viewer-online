@@ -6223,6 +6223,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Read through the lazy instance rather than importing the solar
           // module: map mode must not drag the sun-study chunk in with it.
           isSolarActive: () => solarSystemInstance?.isActive() ?? false,
+          // Not `recording`: the replay buffer holds that one all the time, and
+          // the person at the page would see names cut by every panel.
+          isCapturing: () => shotSession !== null,
           getActiveModelId: () => currentModelId ?? null,
           getActiveModelBounds: () => self.getModelBounds(),
           getActiveModelFootprint: () => self.getModelFootprint(),

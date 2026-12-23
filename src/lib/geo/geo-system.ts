@@ -341,6 +341,8 @@ export interface GeoSystemContext {
    * real solar position beats a cartographic one, and the user asked for it.
    */
   isSolarActive?: () => boolean
+  /** True while frames are drawn for a clip or a report picture, at a size of their own. */
+  isCapturing?: () => boolean
   /** Id of the active model: the one a manual placement belongs to. */
   getActiveModelId?(): string | null
   /** World-space bounds of the active model (viewer.getModelBounds shape). */
@@ -1560,6 +1562,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       engine = createBasemapEngine()
       engine.onDegraded = degradedCallback
       engine.setLabelKeepOut(modelBoxes)
+      engine.setCapturing(() => ctx.isCapturing?.() ?? false)
       engine.setLabelGround((x, z) => (terrain ? api.groundAtWorld(x, z) : null))
       cityLod = createCityLod()
       geoRoot.add(cityLod.group)

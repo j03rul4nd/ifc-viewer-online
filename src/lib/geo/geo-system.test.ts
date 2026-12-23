@@ -28,6 +28,7 @@ const fakeEngine = {
   setQuality: vi.fn(),
   getQuality: vi.fn(() => 'balanced'),
   setLabelKeepOut: vi.fn(),
+  setCapturing: vi.fn(),
   setLabelGround: vi.fn(),
   setTint: vi.fn(),
   getAttributions: vi.fn(() => ['© Test']),
