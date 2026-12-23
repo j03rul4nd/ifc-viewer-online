@@ -26,7 +26,7 @@ import { subdivideMesh } from './surface-tessellation'
 import { genericFacadeTypology, towerFacadeTypology, TOWER_MIN_M } from './facade-typologies'
 import { GrowableArray, type NumberSink } from './growable-array'
 import { settleRoof, settleTagged, settleWall } from './city-palette'
-import { estimatedMonumentHeightM, monumentGeometry, MONUMENT_TONES } from './monument-shapes'
+import { estimatedMonumentHeightM, monumentGeometry, MONUMENT_TONES, standsAsMonument } from './monument-shapes'
 import { runToEnd, type Steps } from './steps'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
@@ -375,7 +375,10 @@ function* buildingsGeometrySteps(
     }
 
     // ── Monuments whose form the outline cannot carry ─────────────────────────
-    const monument = b.style?.monument
+    const monumentRing = b.style?.monument ? ring2d.map((p) => [
+      (p.x - centroid.x) / metresToNormalized, (p.y - centroid.y) / metresToNormalized,
+    ] as const) : []
+    const monument = b.style?.monument === 'monument' && !standsAsMonument(monumentRing) ? undefined : b.style?.monument
     if (monument) {
       const key = b.id ?? `${b.ring[0].lat},${b.ring[0].lon}`
       const tagged = b.style?.wallColor ? hexToRgb(b.style.wallColor) : null
@@ -389,15 +392,12 @@ function* buildingsGeometrySteps(
           groundZ, b.height.heightM, lit, stone,
         )
       } else {
-        const local = ring2d.map((p) => [
-          (p.x - centroid.x) / metresToNormalized, (p.y - centroid.y) / metresToNormalized,
-        ] as const)
         // A default storey count is not a column's height: with nothing measured
         // the footprint says more (monument-shapes). A counted level still wins.
         const heightM = b.height.basis === 'guess'
-          ? estimatedMonumentHeightM(monument, local) : b.height.heightM
+          ? estimatedMonumentHeightM(monument, monumentRing) : b.height.heightM
         pendingTop = heightM
-        const soup = monumentGeometry(monument, local, heightM)
+        const soup = monumentGeometry(monument, monumentRing, heightM)
         for (let i = 0; i < soup.shades.length; i++) {
           const x = soup.normals[i * 3], y = soup.normals[i * 3 + 1], z = soup.normals[i * 3 + 2]
           positions.push(
