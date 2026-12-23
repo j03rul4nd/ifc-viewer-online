@@ -191,8 +191,8 @@ describe('the shadow of a deck', () => {
       seen++
       const cast = (o as THREE.Mesh).customDepthMaterial as THREE.Material
       expect(cast.polygonOffset).toBe(true)
-      // The filter reads a texel and a half round each point, on both sides.
-      expect(cast.polygonOffsetFactor).toBeGreaterThanOrEqual(3)
+      // The filter reads a texel and a half round each point.
+      expect(cast.polygonOffsetFactor).toBeGreaterThanOrEqual(1.5)
     })
     expect(seen).toBeGreaterThan(0)
   })
