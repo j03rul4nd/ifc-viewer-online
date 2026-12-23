@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "title": "Faturação · IFC Viewer Online"
+  },
+  "brand": "IFC Viewer Online",
+  "contact": "Dúvidas sobre um pagamento? Escreva-nos para {{email}}.",
+  "home": "Voltar à página inicial",
+  "account": "Ir para a sua conta",
+  "openViewer": "Abrir o visualizador",
+  "pricing": "Ver planos e preços",
+  "retry": "Tentar novamente",
+  "manage": "Gerir a faturação",
+  "price": {
+    "month": "{{amount}} por mês, IVA incluído",
+    "year": "{{amount}} por ano, IVA incluído",
+    "once": "{{amount}}, pagamento único, IVA incluído"
+  },
+  "signedOut": {
+    "title": "Inicie sessão para ver o seu plano",
+    "body": "O seu pagamento está seguro. Inicie sessão com a conta com que pagou para concluir.",
+    "cta": "Iniciar sessão"
+  },
+  "success": {
+    "checkingTitle": "A confirmar o pagamento…",
+    "checkingBody": "O pagamento foi efetuado. Estamos a passar a sua conta para {{plan}}; normalmente demora alguns segundos.",
+    "doneTitle": "Bem-vindo ao Pro",
+    "doneBody": "A sua conta já está no Pro e está tudo pronto. A fatura vai a caminho do seu e-mail.",
+    "slowTitle": "O pagamento foi efetuado. A ativação está a demorar um pouco mais",
+    "slowBody": "Não tem de fazer mais nada: o plano ativa-se sozinho dentro de um ou dois minutos. Pode verificar de novo agora, ou escrever-nos se não acontecer.",
+    "check": "Verificar de novo",
+    "projectDoneTitle": "A sua empresa está no Projeto",
+    "projectDoneBody": "O plano está ativo para a sua empresa e a sua equipa. A fatura está a caminho do seu email.",
+    "apiDoneTitle": "O seu plano API está ativo",
+    "apiDoneBody": "A sua chave e as suas {{checks}} verificações por mês estão prontas. Crie a chave na sua conta e mantenha-a secreta.",
+    "apiKey": "Criar a sua chave de API",
+    "reportCheckingBody": "O pagamento foi concluído. Estamos a adicionar os relatórios à sua conta; costuma demorar alguns segundos.",
+    "reportSlowBody": "Não tem de fazer mais nada: os relatórios aparecem sozinhos na sua conta dentro de um ou dois minutos. Pode verificar de novo agora, ou escrever-nos se não aparecerem.",
+    "reportDoneTitle": "Os seus relatórios já estão na sua conta",
+    "reportDoneBody": "Use-os em qualquer modelo que entregue; cada um fica guardado {{months}} meses. A fatura está a caminho do seu email."
+  },
+  "canceled": {
+    "title": "Não foi feita nenhuma cobrança",
+    "body": "Saiu da página de pagamento antes de pagar. O cartão não foi cobrado e o seu plano não mudou."
+  },
+  "portal": {
+    "loading": "A ler o seu plano…",
+    "active": {
+      "title": "O seu plano Pro está ativo",
+      "body": "Nada mudou. O cartão, o plano e as faturas estão em dia."
+    },
+    "renewed": {
+      "title": "O seu plano Pro continua",
+      "body": "O cancelamento foi anulado. O plano renova-se normalmente."
+    },
+    "cancelScheduled": {
+      "title": "O seu plano vai terminar",
+      "body": "Mantém o Pro até ao fim do período pago e não volta a ser cobrado. Pode retomá-lo a qualquer momento antes dessa data."
+    },
+    "changed": {
+      "title": "O seu plano mudou",
+      "month": "Agora paga mensalmente.",
+      "year": "Agora paga anualmente."
+    },
+    "pastDue": {
+      "title": "O seu último pagamento falhou",
+      "body": "O Pro continua ativo enquanto atualiza o cartão."
+    },
+    "ended": {
+      "title": "O seu plano Pro terminou",
+      "body": "A sua conta está no Free. Tudo o que era gratuito continua gratuito."
+    },
+    "none": {
+      "title": "Esta conta não tem subscrição",
+      "body": "Esta conta ainda não tem nenhum plano pago."
+    },
+    "updated": {
+      "title": "De volta do portal de faturação",
+      "body": "Qualquer alteração que tenha feito lá está guardada e aplica-se sozinha. O seu plano continua a ser Pro."
+    }
+  },
+  "error": {
+    "title": "Não foi possível abrir a página de pagamento",
+    "body": "Algo falhou do nosso lado ou na ligação. Nada foi cobrado. Tente novamente dentro de momentos.",
+    "portalTitle": "Não foi possível abrir o portal de faturação",
+    "portalBody": "Algo falhou do nosso lado ou na ligação. O seu plano não mudou. Tente novamente dentro de momentos."
+  },
+  "disabled": {
+    "title": "Os pagamentos ainda não estão abertos",
+    "body": "O {{plan}} abre em breve. Deixe o seu e-mail e escrevemos-lhe no dia em que os pagamentos abrirem. Sem cartão, sem compromisso.",
+    "email": "E-mail",
+    "submit": "Avisar-me",
+    "sending": "A guardar…",
+    "done": "Está na lista. Vamos escrever para {{email}} quando os pagamentos abrirem.",
+    "failed": "Não foi possível guardar agora. Tente novamente dentro de momentos."
+  },
+  "facts": {
+    "plan": "Plano",
+    "renewal": "Próxima renovação",
+    "end": "Termina a",
+    "reports": "Relatórios disponíveis",
+    "checks": "Verificações incluídas por mês"
+  },
+  "buy": {
+    "metaTitle": "{{plan}} · IFC Viewer Online",
+    "title": "Comprar {{plan}}",
+    "intro": {
+      "pro": "Para quem envia modelos: cada revisão verificada e cada relatório com o seu nome.",
+      "project": "Para a empresa que recebe modelos numa obra: os fornecedores verificam contra os seus requisitos antes de enviar.",
+      "report": "Um relatório certificado para um modelo que entrega, num só pagamento. Sem subscrição.",
+      "api": "Verifique ficheiros IFC a partir do seu próprio software com a API."
+    },
+    "interval": {
+      "label": "Faturação",
+      "year": "Anual",
+      "month": "Mensal"
+    },
+    "pack": {
+      "label": "Relatórios",
+      "pack5": "Pack de {{n}}",
+      "single": "Um relatório"
+    },
+    "projects": "Projetos ativos",
+    "seats": "{{n}} utilizadores por projeto incluídos",
+    "saving": "Doze pagamentos mensais seriam {{amount}}.",
+    "apiChecks": "{{n}} verificações por mês incluídas; depois, {{c}} por verificação.",
+    "reportKept": "Cada relatório fica guardado na sua conta durante {{n}} meses.",
+    "founder": {
+      "badge": "Oferta de fundador",
+      "firstYear": "{{amount}} no primeiro ano; depois, {{list}} por ano. IVA incluído.",
+      "line": "−{{pct}} % no primeiro ano · restam {{left}} de {{total}} lugares · até {{date}}",
+      "monthlyHint": "Pague anualmente para ter a oferta de fundador: −{{pct}} % no primeiro ano."
+    },
+    "company": "Nome da empresa",
+    "companyHint": "O plano e a fatura vão para esta empresa. Deixe vazio para usar a sua empresa atual.",
+    "conflict": {
+      "title": "Já tem {{plan}}",
+      "body": "Para mudar o período de faturação, o número de projetos ou o cartão, abra o portal de faturação."
+    },
+    "rateLimited": "Demasiadas tentativas em pouco tempo. Tente de novo dentro de {{seconds}} s.",
+    "rateLimitedNoTime": "Demasiadas tentativas em pouco tempo. Aguarde um momento e tente de novo.",
+    "companyRequired": "Projeto é comprado por uma empresa: escreva o nome dela acima.",
+    "orgsUnavailable": "A compra para empresas ainda não está aberta. Escreva-nos e tratamos disso por si.",
+    "forbidden": "Só o proprietário da empresa pode comprar-lhe um plano.",
+    "continue": "Continuar para o pagamento",
+    "opening": "A abrir a página de pagamento segura…",
+    "signIn": "Inicie sessão para continuar",
+    "secure": "Paga na página segura da Stripe. Cancele quando quiser a partir da sua conta; o plano mantém-se ativo até ao fim do período pago.",
+    "secureOnce": "Paga uma vez na página segura da Stripe. A fatura chega ao seu email.",
+    "questions": "Dúvidas antes de comprar? Escreva para"
+  }
+}

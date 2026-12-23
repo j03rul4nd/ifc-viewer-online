@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} etapas",
   "{{count}} steps_one": "{{count}} etapa",
   "{{count}} waiting for you": "{{count}} aguardando sua resposta",
-  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} créditos → {{total}} por mês no API ({{perFile}} por arquivo).",
+  "{{checks}} checks → {{total}} a month on the API plan ({{perFile}} per file).": "{{checks}} verificações → {{total}} por mês no plano API ({{perFile}} por ficheiro).",
   "{{done}} of {{total}}": "{{done}} de {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · adicione um segundo endereço para a contabilidade",
   "{{job}} failed on {{file}}": "{{job}} falhou em {{file}}",
@@ -212,7 +212,6 @@
   "Automation firings": "Execuções de automações",
   "Automations": "Automações",
   "Available": "Disponível",
-  "Average size (MB)": "Tamanho médio (MB)",
   "Back": "Voltar",
   "Bad deliveries stopped before reaching the team": "Más entregas travadas antes de chegar à equipe",
   "Badge": "Selo",
@@ -1174,7 +1173,6 @@
   "Stop": "Parar",
   "Stop bad supplier models at the door": "Travar à porta os maus modelos de fornecedores",
   "Stopped": "Parado",
-  "Stored (GB)": "Armazenado (GB)",
   "Stored once, encrypted": "Salvo uma vez, criptografado",
   "Stuck? <0>Ask us</0> — a person answers within one working day.": "Travou? <0>Pergunte para nós</0> — uma pessoa responde em um dia útil.",
   "Studio": "Studio",
@@ -2454,8 +2452,9 @@
   "Image caption": "Legenda",
   "Federated model · v4 · 14 Oct 2026": "Modelo federado · v4 · 14 out 2026",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "Use uma imagem JPG, PNG ou WebP de até 1 MB.",
-  "Without an image, the page uses the first saved view of the model.": "Sem imagem, a página usa a primeira vista guardada do modelo.",
+  "Without an image, the page uses the first saved view of the model.": "Sem imagem, a página usa a primeira vista guardada do modelo.",
   "P03": "P03",
   "P04": "P04",
-  "P05": "P05"
+  "P05": "P05",
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "O plano API inclui {{included}} verificações por mês e depois {{perCheck}} por verificação. Um ficheiro é uma verificação, seja qual for o tamanho."
 }

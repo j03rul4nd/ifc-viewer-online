@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} ขั้นตอน",
   "{{count}} steps_one": "{{count}} ขั้นตอน",
   "{{count}} waiting for you": "{{count}} รายการรอคุณตอบ",
-  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} เครดิต → {{total}} ต่อเดือนบน API ({{perFile}} ต่อไฟล์)",
+  "{{checks}} checks → {{total}} a month on the API plan ({{perFile}} per file).": "ตรวจ {{checks}} ครั้ง → {{total}} ต่อเดือนในแผน API ({{perFile}} ต่อไฟล์)",
   "{{done}} of {{total}}": "{{done}} จาก {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · เพิ่มที่อยู่ที่สองสำหรับฝ่ายบัญชี",
   "{{job}} failed on {{file}}": "{{job}} ล้มเหลวที่ {{file}}",
@@ -212,7 +212,6 @@
   "Automation firings": "จำนวนครั้งที่ระบบอัตโนมัติทำงาน",
   "Automations": "ระบบอัตโนมัติ",
   "Available": "พร้อมใช้งาน",
-  "Average size (MB)": "ขนาดเฉลี่ย (MB)",
   "Back": "ย้อนกลับ",
   "Bad deliveries stopped before reaching the team": "การส่งมอบที่ไม่ดีซึ่งถูกหยุดก่อนถึงทีม",
   "Badge": "ป้าย",
@@ -1174,7 +1173,6 @@
   "Stop": "หยุด",
   "Stop bad supplier models at the door": "หยุดโมเดลที่ไม่ดีของผู้จัดหาตั้งแต่ต้นทาง",
   "Stopped": "หยุดแล้ว",
-  "Stored (GB)": "พื้นที่ที่ใช้ (GB)",
   "Stored once, encrypted": "บันทึกครั้งเดียว เข้ารหัส",
   "Stuck? <0>Ask us</0> — a person answers within one working day.": "ติดขัดอยู่ไหม <0>ถามเรา</0> — คนจริงตอบภายในหนึ่งวันทำการ",
   "Studio": "Studio",
@@ -2454,8 +2452,9 @@
   "Image caption": "คำบรรยายภาพ",
   "Federated model · v4 · 14 Oct 2026": "โมเดลรวม · v4 · 14 ต.ค. 2026",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "ใช้ภาพ JPG, PNG หรือ WebP ขนาดไม่เกิน 1 MB",
-  "Without an image, the page uses the first saved view of the model.": "หากไม่มีภาพ หน้าจะใช้มุมมองแรกที่บันทึกไว้ของโมเดล",
+  "Without an image, the page uses the first saved view of the model.": "หากไม่มีภาพ หน้าจะใช้มุมมองแรกที่บันทึกไว้ของโมเดล",
   "P03": "P03",
   "P04": "P04",
-  "P05": "P05"
+  "P05": "P05",
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "แผน API รวมการตรวจ {{included}} ครั้งต่อเดือน จากนั้นครั้งละ {{perCheck}} ไฟล์หนึ่งไฟล์นับเป็นการตรวจหนึ่งครั้ง ไม่ว่าจะมีขนาดเท่าใด"
 }

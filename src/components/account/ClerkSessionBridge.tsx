@@ -4,19 +4,16 @@
 // of cloudAccountStore: the rest of the app reads the store and never imports
 // @clerk/*.
 //
-// Also owns the return-from-checkout flow (docs-planning/01 §7): on
-// ?billing=success it polls GET /entitlement every 2 s for up to 30 s until
-// the Stripe webhook lands, then toasts and lets every <RequirePlan> re-render.
+// The return-from-checkout flow lives on /billing/return (T-490); this bridge
+// only forwards the legacy /?billing=… returns there.
 
 import { useEffect, useRef } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useClerk, useSession, useUser } from '@clerk/react'
 import { useCloudAccountStore, type PlanCache } from '../../stores/cloudAccountStore'
 import { getEntitlement } from '../../lib/cloud/account-client'
 import { STORED_PLANS } from '../../lib/plans/entitlements'
 import { companyToOpen } from '../../lib/cloud/active-company'
-import { toast } from '../../stores/toastStore'
-import { trackCheckoutCompleted } from '../../lib/analytics'
+import { legacyBillingReturn } from '../../lib/billing/billing-return'
 import LegacyAccountNotice from './LegacyAccountNotice'
 
 function planFromMetadata(meta: unknown): PlanCache | null {
@@ -33,8 +30,7 @@ export default function ClerkSessionBridge() {
   const clerk = useClerk()
   const setSession = useCloudAccountStore((s) => s.setSession)
   const setPlanCache = useCloudAccountStore((s) => s.setPlanCache)
-  const { t } = useTranslation('pro')
-  // Read once, before the billing effect strips it from the URL.
+  // Read once, on arrival (before the legacy ?billing= redirect rewrites it).
   const boughtFor = useRef(window.location.search)
 
   // ── Sync Clerk state → store ────────────────────────────────────────────
@@ -82,43 +78,18 @@ export default function ClerkSessionBridge() {
     return () => { cancelled = true }
   }, [session, orgId, setPlanCache])
 
-  // ── ?billing=success → poll the truth until the webhook lands ───────────
-  const polled = useRef(false)
+  // ── Legacy ?billing= returns → the dedicated page ───────────────────────
+  // Stripe sessions created before T-490 still come back to /?billing=…; the
+  // polling and the wording now live on /billing/return (lazy chunk).
+  const redirected = useRef(false)
   useEffect(() => {
-    if (polled.current || !isLoaded || !session) return
-    const params = new URLSearchParams(window.location.search)
-    const billing = params.get('billing')
-    if (!billing) return
-    polled.current = true
-
-    // Strip the param either way so reloads don't re-trigger.
-    params.delete('billing')
-    const boughtCompany = params.get('org')
-    params.delete('org')
-    const query = params.toString()
-    history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash)
-
-    if (billing !== 'success') return
-    let cancelled = false
-    void (async () => {
-      const deadline = Date.now() + 30_000
-      while (!cancelled && Date.now() < deadline) {
-        const token = await session.getToken()
-        if (!token) break
-        const r = await getEntitlement(token)
-        // Someone already on Pro who buys Project waits for the company's plan, not theirs.
-        if (r.ok && r.value.plan !== 'free' && (!boughtCompany || r.value.orgId === boughtCompany)) {
-          setPlanCache({ plan: r.value.plan, planStatus: r.value.planStatus })
-          trackCheckoutCompleted({ plan: r.value.plan })
-          toast(t('checkoutWelcome'), 'success', { duration: 8000 })
-          return
-        }
-        await new Promise((resolve) => setTimeout(resolve, 2000))
-      }
-      if (!cancelled) toast(t('checkoutPending'), 'info', { duration: 10000 })
-    })()
-    return () => { cancelled = true }
-  }, [isLoaded, session, setPlanCache, t])
+    if (redirected.current) return
+    const next = legacyBillingReturn(window.location.search)
+    if (!next) return
+    redirected.current = true
+    history.replaceState(null, '', next)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, [])
 
   // Accounts carried over from the development instance get a one-time notice.
   return <LegacyAccountNotice />

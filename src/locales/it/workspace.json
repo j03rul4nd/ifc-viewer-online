@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} passaggi",
   "{{count}} steps_one": "{{count}} passaggio",
   "{{count}} waiting for you": "{{count}} in attesa di tua risposta",
-  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} crediti → {{total}} al mese con API ({{perFile}} per file).",
+  "{{checks}} checks → {{total}} a month on the API plan ({{perFile}} per file).": "{{checks}} controlli → {{total}} al mese con l'API ({{perFile}} per file).",
   "{{done}} of {{total}}": "{{done}} di {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · aggiungi un secondo indirizzo per la contabilità",
   "{{job}} failed on {{file}}": "{{job}} non è riuscito su {{file}}",
@@ -212,7 +212,6 @@
   "Automation firings": "Esecuzioni di automazioni",
   "Automations": "Automazioni",
   "Available": "Disponibile",
-  "Average size (MB)": "Dimensione media (MB)",
   "Back": "Indietro",
   "Bad deliveries stopped before reaching the team": "Consegne scadenti fermate prima di arrivare al team",
   "Badge": "Badge",
@@ -1174,7 +1173,6 @@
   "Stop": "Ferma",
   "Stop bad supplier models at the door": "Fermare alla porta i modelli scadenti dei fornitori",
   "Stopped": "Fermato",
-  "Stored (GB)": "Archiviato (GB)",
   "Stored once, encrypted": "Salvata una volta, cifrata",
   "Stuck? <0>Ask us</0> — a person answers within one working day.": "Bloccato? <0>Chiedici</0>: una persona risponde entro un giorno lavorativo.",
   "Studio": "Studio",
@@ -2454,8 +2452,9 @@
   "Image caption": "Didascalia",
   "Federated model · v4 · 14 Oct 2026": "Modello federato · v4 · 14 ott 2026",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "Usa un’immagine JPG, PNG o WebP di massimo 1 MB.",
-  "Without an image, the page uses the first saved view of the model.": "Senza immagine, la pagina usa la prima vista salvata del modello.",
+  "Without an image, the page uses the first saved view of the model.": "Senza immagine, la pagina usa la prima vista salvata del modello.",
   "P03": "P03",
   "P04": "P04",
-  "P05": "P05"
+  "P05": "P05",
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "Il piano API include {{included}} controlli al mese, poi {{perCheck}} per controllo. Un file è un controllo, qualunque sia la sua dimensione."
 }

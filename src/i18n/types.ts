@@ -40,6 +40,7 @@ import type enAutofixQto from '../locales/en/autofix-qto.json';
 import type enContextWhy from '../locales/en/context-why.json';
 import type enProject from '../locales/en/project.json';
 import type enSearch from '../locales/en/search.json';
+import type enBilling from '../locales/en/billing.json';
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -90,6 +91,8 @@ declare module 'i18next' {
       project: typeof enProject;
       // Lazy: loaded with the search box, the first time it opens.
       search: typeof enSearch;
+      // Lazy (T-490): loaded with /billing/return.
+      billing: typeof enBilling;
     };
   }
 }

@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} 步",
   "{{count}} steps_one": "{{count}} 步",
   "{{count}} waiting for you": "{{count}} 个等待你回复",
-  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} 积分 → API 每月 {{total}}（每个文件 {{perFile}}）。",
+  "{{checks}} checks → {{total}} a month on the API plan ({{perFile}} per file).": "{{checks}} 次检查 → API 方案每月 {{total}}（每个文件 {{perFile}}）。",
   "{{done}} of {{total}}": "{{done}} / {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · 为财务团队添加第二个地址",
   "{{job}} failed on {{file}}": "{{job}} 在 {{file}} 上失败",
@@ -212,7 +212,6 @@
   "Automation firings": "自动化执行次数",
   "Automations": "自动化",
   "Available": "可用",
-  "Average size (MB)": "平均大小（MB）",
   "Back": "返回",
   "Bad deliveries stopped before reaching the team": "在到达团队前拦下的不良交付",
   "Badge": "徽章",
@@ -1174,7 +1173,6 @@
   "Stop": "停止",
   "Stop bad supplier models at the door": "在入口拦下不良供应商模型",
   "Stopped": "已停止",
-  "Stored (GB)": "已存储（GB）",
   "Stored once, encrypted": "一次保存，加密存储",
   "Stuck? <0>Ask us</0> — a person answers within one working day.": "遇到困难？<0>联系我们</0>——真人会在一个工作日内回复。",
   "Studio": "Studio",
@@ -2454,8 +2452,9 @@
   "Image caption": "图片说明",
   "Federated model · v4 · 14 Oct 2026": "联合模型 · v4 · 2026年10月14日",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "请使用 1 MB 以内的 JPG、PNG 或 WebP 图片。",
-  "Without an image, the page uses the first saved view of the model.": "没有图片时，页面使用模型的第一个已保存视图。",
+  "Without an image, the page uses the first saved view of the model.": "没有图片时，页面使用模型的第一个已保存视图。",
   "P03": "P03",
   "P04": "P04",
-  "P05": "P05"
+  "P05": "P05",
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "API 方案每月包含 {{included}} 次检查，超出后每次检查 {{perCheck}}。每个文件无论大小都算一次检查。"
 }
