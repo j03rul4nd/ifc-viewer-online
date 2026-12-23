@@ -182,6 +182,22 @@ describe('a tunnel mouth', () => {
   })
 })
 
+describe('the shadow of a deck', () => {
+  it('is cast from below the slab, never on its own asphalt', () => {
+    // At a metre a texel the underside striped the road it carries (Shibuya).
+    const s = site('interchange'); let seen = 0
+    buildLinearLayer(s.features, 'road', s.opts)!.object.traverse((o) => {
+      if (!o.userData.standsUp) return
+      seen++
+      const cast = (o as THREE.Mesh).customDepthMaterial as THREE.Material
+      expect(cast.polygonOffset).toBe(true)
+      // The filter reads a texel and a half round each point, on both sides.
+      expect(cast.polygonOffsetFactor).toBeGreaterThanOrEqual(3)
+    })
+    expect(seen).toBeGreaterThan(0)
+  })
+})
+
 describe('over an open cutting', () => {
   it('no street or pavement hangs in the air', () => {
     for (const name of ['tunnel mouth', 'interchange']) {

@@ -577,6 +577,16 @@ export const LID_ORDER = -18
 /** The lid's name, for whoever has to close the ground again. */
 export const GROUND_LID = 'osm-ground-openings'
 
+/**
+ * A deck is a slab about a metre thick, and a texel of a district's shadow map
+ * is about as wide: in slanting sun its underside shaded its own asphalt in
+ * stripes. The slope of what casts, times the few texels a shadow reads, is
+ * exactly what has to be taken off. One for all: it holds no state of its own.
+ */
+const CAST_DEPTH = new THREE.MeshDepthMaterial({
+  depthPacking: THREE.RGBADepthPacking, polygonOffset: true, polygonOffsetFactor: 3, polygonOffsetUnits: 4,
+})
+
 export function structureMesh(sink: StructureSink, origin: P2): THREE.Mesh | null {
   if (sink.triangles === 0) return null
   const g = new THREE.BufferGeometry()
@@ -600,6 +610,7 @@ export function structureMesh(sink: StructureSink, origin: P2): THREE.Mesh | nul
   mesh.renderOrder = INTERIOR_ORDER
   mesh.userData.approximate = true
   mesh.userData.standsUp = true
+  mesh.customDepthMaterial = CAST_DEPTH
   mesh.userData.confidence = 'estimated'
   return mesh
 }
