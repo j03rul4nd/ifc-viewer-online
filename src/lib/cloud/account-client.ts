@@ -33,7 +33,7 @@ const TIMEOUT_MS = 15_000
 const KNOWN_CODES = new Set([
   'invalid_payload', 'unknown_rule_id', 'not_found', 'rate_limited',
   'internal', 'unauthorized', 'quota_exceeded', 'service_disabled',
-  'upgrade_required', 'conflict', 'forbidden', 'company_required',
+  'upgrade_required', 'conflict', 'forbidden', 'company_required', 'orgs_unavailable',
 ])
 
 /**

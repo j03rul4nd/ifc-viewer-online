@@ -89,6 +89,18 @@ describe('account-client billing (T-492)', () => {
     expect(!e.ok && e.error.code).toBe('company_required')
   })
 
+  it('companies off in Clerk (503 orgs_unavailable) keep their code, so the buy page can say it', async () => {
+    fetchSpy.mockResolvedValueOnce(jsonResponse(503, { error: { code: 'orgs_unavailable', message: 'x' } }))
+    const r = await createCheckout('tok', { plan: 'project', interval: 'year', projects: 1, company: 'Acme' })
+    expect(!r.ok && r.error.code).toBe('orgs_unavailable')
+    const { startCheckout, resetCheckoutLock } = await import('../billing/billing-actions')
+    resetCheckoutLock()
+    fetchSpy.mockResolvedValueOnce(jsonResponse(503, { error: { code: 'orgs_unavailable', message: 'x' } }))
+    const nav = { redirect: vi.fn(), toReturn: vi.fn() }
+    expect(await startCheckout('tok', { plan: 'project', interval: 'year', projects: 1, company: 'Acme' }, { nav: nav as never })).toEqual({ kind: 'orgs_unavailable' })
+    expect(nav.toReturn).not.toHaveBeenCalled()
+  })
+
   it('sends the order exactly as the contract says (no prices, no price ids)', async () => {
     fetchSpy.mockResolvedValueOnce(jsonResponse(200, { url: 'https://checkout.stripe.com/x', founderApplied: true }))
     const r = await createCheckout('tok', { plan: 'report', pack: 'single' })
