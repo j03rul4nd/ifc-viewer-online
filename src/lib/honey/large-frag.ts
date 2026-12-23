@@ -115,6 +115,15 @@ export function fragDownloadUrl(shareId: string, base: string | null = jobsBaseU
 /** In-app link that opens the converted model. */
 export const fragOpenHref = (shareId: string): string => `/?frag=${encodeURIComponent(shareId)}`
 
+/** The model's name from Content-Disposition: the UTF-8 form first, then the ASCII one. */
+export function fragFileName(header: string | null): string {
+  const utf8 = /filename\*=UTF-8''([^;\s]+)/i.exec(header ?? '')?.[1]
+  if (utf8) {
+    try { return decodeURIComponent(utf8) } catch { /* malformed: use the ASCII name */ }
+  }
+  return /filename="([^"]+)"/.exec(header ?? '')?.[1] ?? 'model.frag'
+}
+
 export type FragFetchResult = { ok: true; buffer: ArrayBuffer; fileName: string } | { ok: false; reason: 'disabled' | 'not_found' | 'network' }
 
 /** Fetch the converted .frag from the share URL. */
@@ -125,9 +134,7 @@ export async function fetchSharedFrag(shareId: string, opts: { baseUrl?: string 
     const res = await (opts.fetchImpl ?? fetch)(url)
     if (res.status === 404) return { ok: false, reason: 'not_found' }
     if (!res.ok) return { ok: false, reason: 'network' }
-    const cd = res.headers.get('Content-Disposition') ?? ''
-    const m = /filename="([^"]+)"/.exec(cd)
-    return { ok: true, buffer: await res.arrayBuffer(), fileName: m?.[1] ?? 'model.frag' }
+    return { ok: true, buffer: await res.arrayBuffer(), fileName: fragFileName(res.headers.get('Content-Disposition')) }
   } catch {
     return { ok: false, reason: 'network' }
   }

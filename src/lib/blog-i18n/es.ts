@@ -6038,7 +6038,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Corte de la nube sobre la planta IFC, con el panel de grosor, celda de malla y tolerancia",
-        caption: "El conjunto abierto CRAS Labs (Abreu et al., CC BY 4.0): un modelo as-built y un escaneo reales, cargados sin alineación manual. Verde y amarillo siguen los muros; rojo es lo que el modelo no contiene o queda fuera de línea.",
+        caption: "Nuestra demo de Poblenou: un levantamiento cuya estructura de hormigón se muestreó de este modelo estructural, así que encaja sin alineación manual. Los pilares salen en verde sobre la planta; las fachadas vecinas, que el modelo no contiene, en rojo.",
       },
       { type: "h2", text: "Cómo hacer la comprobación" },
       {

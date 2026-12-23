@@ -116,7 +116,7 @@ const T: GisSearchText = {
       'Scegli uno sfondo neutro quando il messaggio sono i dati. Le zone colorate si leggono male su una foto ricca di dettagli.',
     ],
     shot: {
-      alt: 'Il pannello della mappa aperto sulla scheda Basemap, con pulsanti per mappe ufficiali come NRW Luftbild, PDOK e IGN',
+      alt: 'Il pannello della mappa aperto sulla scheda Basemap, con pulsanti per mappe ufficiali come ICGC, PNOA e IGN',
       caption: 'Il pannello della mappa in modalità avanzata. Prima vengono le mappe ufficiali vicine al modello; Tutti i paesi apre le altre.',
     },
     ownH: 'Aggiungi una mappa tua',
@@ -138,7 +138,7 @@ const T: GisSearchText = {
     seoTitle: 'Chiedi al visualizzatore BIM con parole tue',
     seoDescription: 'Premi Ctrl+K e scrivi cosa vuoi: nascondi le porte del piano 2, sole alle 18:00, nomi duplicati. Cerca strumenti, elementi e correzioni per il tuo IFC.',
     excerpt: 'Un visualizzatore BIM ha decine di strumenti e a te ne serve uno. Premi Ctrl+K, scrivi con parole tue che cosa vuoi fare e il visualizzatore trova lo strumento, l’elemento o la correzione. Funziona in dieci lingue e nulla di ciò che scrivi lascia il tuo computer.',
-    heroAlt: 'La casella di ricerca del visualizzatore con il testo «nascondi le finestre» e il risultato «Nascondi: Finestre», 501 elementi',
+    heroAlt: 'La casella di ricerca del visualizzatore con il testo «nascondi le finestre» e il risultato «Nascondi: Finestre», 36 elementi',
     keywords: ['cercare elementi IFC', 'ricerca comandi visualizzatore BIM', 'trovare uno strumento nel visualizzatore IFC', 'BIM in linguaggio naturale', 'nascondere elementi IFC per piano', 'correggere errori IFC online', 'Claude MCP IFC', 'search IFC elements', 'BIM viewer command palette'],
     faqs: [
       { q: 'È una chat con l’IA?', a: 'No. È una ricerca basata su regole che capisce parole comuni, errori di ortografia e frasi semplici. Risponde subito e non invia nulla.' },
@@ -170,8 +170,8 @@ const T: GisSearchText = {
       caption: 'Le stesse frasi funzionano nelle dieci lingue del visualizzatore.',
     },
     shot: {
-      alt: 'Casella di ricerca con il testo «nascondi le finestre». Il primo risultato dice «Nascondi: Finestre», 501 elementi',
-      caption: 'Il risultato dice quanti elementi saranno interessati prima che tu prema Invio.',
+      alt: 'Casella di ricerca con il testo «nascondi le finestre». Il primo risultato dice «Nascondi: Finestre», 36 elementi',
+      caption: 'Il risultato dice quanti elementi saranno interessati prima che tu prema Invio. Modello: edificio residenziale della TU Wien, CC BY 4.0.',
     },
     clip: {
       title: 'Nascondi le finestre di un modello IFC semplicemente chiedendolo',

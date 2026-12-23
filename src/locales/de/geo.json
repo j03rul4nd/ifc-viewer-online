@@ -87,7 +87,7 @@
       "unknownCrs": "Das Koordinatenreferenzsystem konnte nicht erkannt werden."
     },
     "extract": {
-      "noSourceBuffer": "Die Original-IFC-Daten sind nicht verfügbar (aus dem Cache geladen). Laden Sie die Datei neu, um die Georeferenzierung zu analysieren.",
+      "noSourceBuffer": "Die Georeferenzierung wird aus der Original-IFC gelesen, die hier fehlt. Öffnen Sie die .ifc-Datei, um sie zu analysieren.",
       "failed": "Die Georeferenzierung konnte nicht ausgelesen werden."
     }
   },

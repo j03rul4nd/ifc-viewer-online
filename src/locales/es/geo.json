@@ -87,7 +87,7 @@
       "unknownCrs": "No se pudo identificar el sistema de referencia de coordenadas."
     },
     "extract": {
-      "noSourceBuffer": "Los bytes IFC originales no están disponibles (cargado desde caché). Vuelve a cargar el archivo para analizar la georreferenciación.",
+      "noSourceBuffer": "La georreferenciación se lee del IFC original, que no está aquí. Abre el archivo .ifc para analizarla.",
       "failed": "La extracción de georreferenciación falló."
     }
   },

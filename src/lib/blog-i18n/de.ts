@@ -6085,7 +6085,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Scan-Schnitt über dem IFC-Grundriss, mit dem Bereich für Dicke, Rasterzelle und Toleranz",
-        caption: "Der offene Datensatz CRAS Labs (Abreu et al., CC BY 4.0): ein echtes As-built-Modell und ein Scan, ohne manuelle Ausrichtung geladen. Grün und Gelb folgen den Wänden; Rot ist, was das Modell nicht enthält oder was abweicht.",
+        caption: "Unsere Poblenou-Demo: eine Bestandsaufnahme, deren Betonskelett aus diesem Tragwerksmodell abgetastet wurde, daher passt sie ohne manuelle Ausrichtung. Die Stützen erscheinen im Grundriss grün; die Nachbarfassaden, die das Modell nicht enthält, rot.",
       },
       { type: "h2", text: "So führen Sie die Prüfung durch" },
       {

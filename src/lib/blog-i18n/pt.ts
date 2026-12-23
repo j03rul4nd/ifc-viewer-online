@@ -6062,7 +6062,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Corte da nuvem sobre a planta IFC, com o painel de espessura, célula e tolerância",
-        caption: "O conjunto aberto CRAS Labs (Abreu et al., CC BY 4.0): um modelo as-built e uma varredura reais, carregados sem alinhamento manual. Verde e amarelo seguem as paredes; vermelho é o que o modelo não contém ou está fora de linha.",
+        caption: "Nossa demo do Poblenou: um levantamento cuja estrutura de concreto foi amostrada deste modelo estrutural, por isso encaixa sem alinhamento manual. Os pilares ficam em verde na planta; as fachadas vizinhas, que o modelo não contém, em vermelho.",
       },
       { type: "h2", text: "Como fazer a verificação" },
       {

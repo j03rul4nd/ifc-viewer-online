@@ -40,6 +40,8 @@ import type {
   JobHandle, JobOrigin, LoadBatchView, LoadError, LoadEvent, LoadJobView, LoadSource, Priority, SourceKind, SubmitOptions,
 } from './types'
 import { ACTIVE_STATUSES } from './types'
+import type { TreeFragmentsLike } from './fragments-tree'
+import { lacksIfc } from '../ifc-availability'
 import { useLoadingStore } from '../../stores/loadingStore'
 import { useModelStore } from '../../stores/modelStore'
 import { modelRegistry } from '../model-registry'
@@ -173,6 +175,21 @@ export function getLoadManager(): LoadManager {
     }),
     commit: commitIfcModel,
     buildIndex: async (modelId) => {
+      // No IFC to parse (a converted model): the fragments carry the structure.
+      if (lacksIfc(modelId)) {
+        const viewer = resolveViewer()
+        // hasModel first: getFragmentsModel falls back to the active model.
+        const model = viewer?.hasModel(modelId) ? viewer.getFragmentsModel(modelId) : null
+        if (!model) return
+        try {
+          const { treeFromFragments } = await import('./fragments-tree')
+          const { tree, decomp } = await treeFromFragments(model as TreeFragmentsLike)
+          applySpatialTree(modelId, tree, decomp)
+        } catch (err) {
+          log.warn('spatial tree from fragments failed:', err)
+        }
+        return
+      }
       // A file we ship comes with its tree: no second web-ifc parse of it.
       const fp = fingerprintByModel.get(modelId) ?? null
       if (fp) {
@@ -766,6 +783,14 @@ export function submitIfcBytes(fileName: string, bytes: Uint8Array | ArrayBuffer
     origin: 'sdk',
     requestId: opts.requestId,
   })[0]
+}
+
+/**
+ * A model converted elsewhere (`/?frag=`): fragments, without their IFC. It is
+ * registered like any other model; what needs the IFC says so (ifc-availability).
+ */
+export function submitFragments(fileName: string, bytes: Uint8Array | ArrayBuffer): JobHandle {
+  return submitSources([{ source: { type: 'bytes', bytes, fileName, format: 'frag' }, fileName }], { origin: 'url' })[0]
 }
 
 // ── Point clouds and meshes ───────────────────────────────────────────────────

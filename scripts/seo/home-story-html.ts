@@ -4,7 +4,7 @@
 // is the only copy. Used by generate-lang-shells.ts (nine languages) and by
 // injectLandingContent() in vite.config.ts (English).
 
-import { PROOF_RESULT, STORY } from '../../src/components/landing/home-story'
+import { STORY } from '../../src/components/landing/home-story'
 import { WORKSPACE_COPY, clipFor, filmLabel, seeAll } from '../../src/components/landing/home-workspace'
 import { FILM_COPY, SHOW_ORDER, film, watchLabel } from '../../src/components/landing/home-film'
 import { homeLang } from '../../src/components/landing/home-copy'
@@ -37,7 +37,7 @@ export function storySectionsHtml(lang: string): string {
   const delivery = `${SITE}/${DELIVERY_SLUG[l]}/`
   const a = (href: string, text: string) => `<a href="${href}">${esc(text)}</a>`
   return [
-    `<section><h2>${esc(c.proof.title)}</h2><p>${esc(c.proof.body)}</p><ul>${[[c.proof.names, PROOF_RESULT.names], [c.proof.materials, PROOF_RESULT.materials], [c.proof.empty, PROOF_RESULT.empty]].map(([t, n]) => `<li>${esc(String(t))}: ${n}</li>`).join('')}</ul></section>`,
+    `<section><h2>${esc(c.proof.title)}</h2><p>${esc(c.proof.body)}</p></section>`,
     cityHtml(lang),
     showHtml(lang),
     `<section><h2>${esc(c.how.title)}</h2><ol>${c.how.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('')}</ol></section>`,

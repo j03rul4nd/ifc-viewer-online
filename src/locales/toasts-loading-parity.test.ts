@@ -12,8 +12,8 @@ const OTHER_ONLY = new Set(['ja', 'th', 'zh'])
 
 const files = import.meta.glob('./*/toasts.json', { eager: true, import: 'default' }) as Record<string, { model: Record<string, string> }>
 
-const KEYS = ['loadFailedNamed', 'batchLoaded', 'batchPartial', 'dropUnsupported', 'dropBcfHint', 'dropWeatherNoModel'] as const
-const PLURAL = new Set(['batchLoaded', 'dropUnsupported'])
+const KEYS = ['loadFailedNamed', 'batchLoaded', 'batchPartial', 'dropUnsupported', 'dropBcfHint', 'dropWeatherNoModel', 'openedWithoutIfc', 'needsIfc', 'someNeedIfc'] as const
+const PLURAL = new Set(['batchLoaded', 'dropUnsupported', 'someNeedIfc'])
 
 function params(s: string): string[] {
   return [...s.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)].map((m) => m[1]).sort()
