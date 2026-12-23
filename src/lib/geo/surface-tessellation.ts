@@ -127,6 +127,8 @@ export function pointSegmentDistance(
  */
 export function distanceToRing(
   points: ReadonlyArray<Vec2>, ring: ReadonlyArray<Vec2>,
+  /** Edges that are not a boundary at all, by their extent (a sea's cut). */
+  ignore?: (dx: number, dy: number) => boolean,
 ): Float32Array {
   const out = new Float32Array(points.length)
   if (ring.length < 2) return out
@@ -136,6 +138,7 @@ export function distanceToRing(
     for (let e = 0; e < ring.length; e++) {
       const a = ring[e]
       const b = ring[(e + 1) % ring.length]
+      if (ignore?.(b.x - a.x, b.y - a.y)) continue
       const d = pointSegmentDistance(p.x, p.y, a.x, a.y, b.x, b.y)
       if (d < best) best = d
     }

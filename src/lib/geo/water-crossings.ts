@@ -45,7 +45,7 @@ export interface WaterCrossing {
 
 export interface FerryLine { id: string; line: LatLonPoint[]; name?: string }
 
-interface Body { id: string; name?: string; ring: LatLonPoint[]; minLat: number; maxLat: number; minLon: number; maxLon: number }
+interface Body { id: string; name?: string; ring: LatLonPoint[]; islands: LatLonPoint[][]; minLat: number; maxLat: number; minLon: number; maxLon: number }
 
 const PATH_CLASSES = new Set(['footway', 'path', 'cycleway', 'pedestrian', 'steps', 'bridleway'])
 /** Shorter than this over water is a culvert or a quay edge, not a crossing. */
@@ -72,7 +72,7 @@ function bodiesOf(features: ReadonlyArray<OsmFeature>): Body[] {
       minLat = Math.min(minLat, p.lat); maxLat = Math.max(maxLat, p.lat)
       minLon = Math.min(minLon, p.lon); maxLon = Math.max(maxLon, p.lon)
     }
-    out.push({ id: f.id, name: f.name ?? (f.isSea ? 'Sea' : undefined), ring: f.ring, minLat, maxLat, minLon, maxLon })
+    out.push({ id: f.id, name: f.name ?? (f.isSea ? 'Sea' : undefined), ring: f.ring, islands: f.holes ?? [], minLat, maxLat, minLon, maxLon })
   }
   // A river's area polygon is often unnamed — the Huangpu's is — while its
   // centre line (waterway=river) carries the name. An unnamed body takes the
@@ -98,7 +98,7 @@ function bodiesOf(features: ReadonlyArray<OsmFeature>): Body[] {
 function bodyAt(p: LatLonPoint, bodies: ReadonlyArray<Body>): Body | null {
   for (const b of bodies) {
     if (p.lat < b.minLat || p.lat > b.maxLat || p.lon < b.minLon || p.lon > b.maxLon) continue
-    if (inRing(p, b.ring)) return b
+    if (inRing(p, b.ring) && !b.islands.some((h) => inRing(p, h))) return b
   }
   return null
 }

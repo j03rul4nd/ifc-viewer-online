@@ -111,7 +111,9 @@
       "walkGo": "Zu einer Fläche gehen",
       "walkExit": "Begehung beenden",
       "moveAlways": "Kamera bewegen (jederzeit)",
-      "moveAlwaysHeight": "Hoch / runter"
+      "moveAlwaysHeight": "Hoch / runter",
+      "moveArrows": "Kamera bewegen (Szene aktiv)",
+      "mapTurn": "Karte drehen und neigen"
     },
     "search": "Werkzeuge, Elemente und Aktionen suchen"
   },

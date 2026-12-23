@@ -54,9 +54,9 @@ export const ALL_PANEL_IDS: readonly PanelId[] = [
   // Properties leads: it is the most-used panel, and the one that used to have
   // a surface of its own on this edge. See docs/RIGHT_EDGE.md.
   'properties', 'scene', 'measurement', 'section', 'plans',
-  // Live devices (operational twin) is always offered, so it sits before the
-  // tools that only appear once a scan or a mesh is loaded: those arrive at the
-  // end and never push an icon that was already there.
+  // Live devices (operational twin) and, in the app, point clouds are always
+  // offered, so they sit before the tools that only appear once their content
+  // is loaded: those arrive at the end and never push an icon already there.
   'map', 'solar', 'flood', 'devices', 'pointcloud', 'mesh',
 ]
 

@@ -7,7 +7,8 @@
 //
 // IN  { type:'build-cell', id, template, x, y, tile, lod, anchorLat, anchorLon,
 //       contextTone, exclude }
-// OUT { type:'cell', id, attributes, index, origin, ranges, triangles, buildings, quarters }
+//     { type:'ground', samples } before the first cell that stands on it
+// OUT { type:'cell', id, attributes, index, place, triangles, buildings, quarters }
 //     | { type:'error', id, message }
 
 import * as THREE from 'three'
@@ -20,6 +21,10 @@ import {
 import {
   cellLook, tileHeightPrior, seedTrees, LANDMARK_HEIGHT_M, LANDMARK_FULL_RING_M,
 } from '../lib/geo/city-cells-look'
+import { quantizePositions } from '../lib/geo/city-cells'
+import { seatBuilding } from '../lib/geo/city-cells-look'
+import { groundSamplesZ, type GroundSamples } from '../lib/geo/ground-samples'
+import { HULL, writeHull } from '../lib/geo/building-hulls'
 import { gatedFetch, setNetOffline } from '../lib/geo/net-gate'
 
 export interface CellRequest {
@@ -47,23 +52,36 @@ export interface CellRequest {
 
 export interface ExcludeBox { minNx: number; maxNx: number; minNy: number; maxNy: number }
 
-export interface CellAttribute { name: string; array: Float32Array | Uint8Array | Int8Array | Uint16Array; itemSize: number; normalized: boolean }
+/** The ground the cells asked for from now on stand on; null = the flat map. */
+export interface CellGround { type: 'ground'; samples: GroundSamples | null }
+
+export interface CellAttribute { name: string; array: Float32Array | Uint8Array | Int8Array | Uint16Array | Int16Array; itemSize: number; normalized: boolean }
 
 export type CellResponse =
   | {
     type: 'cell'; id: number
     attributes: CellAttribute[]
     index: Uint32Array | Uint16Array | null
-    /** Mesh position, scene units (the geometry is local to it). */
-    origin: { x: number; y: number }
-    /** [first vertex, end vertex) per building, flattened. */
-    ranges: Uint32Array
+    /** Where the mesh goes, everything seated on the ground; null when empty. */
+    place: CellPlace | null
     triangles: number
     buildings: number
     /** With `tile`: triangles of each of its four cells, in tileCells order. */
     quarters: number[] | null
   }
   | { type: 'error'; id: number; message: string }
+
+export interface CellPlace {
+  /** Normalized units: the hulls are local to it. */
+  origin: { x: number; y: number }
+  /** Mesh position from `origin`, and its scale: positions are packed to 16 bits. */
+  centre: [number, number, number]
+  scale: number
+  /** Bounding sphere in the packed space: x, y, z, radius. */
+  sphere: [number, number, number, number]
+  /** One hull per building (building-hulls). */
+  hulls: Float32Array
+}
 
 interface TileBuilding {
   outer: Pt[]
@@ -159,12 +177,15 @@ function dataTile(template: string, z: number, x: number, y: number): Promise<De
   return p
 }
 
-self.onmessage = (e: MessageEvent<CellRequest>): void => {
+let ground: GroundSamples | null = null
+
+self.onmessage = (e: MessageEvent<CellRequest | CellGround>): void => {
+  if (e.data?.type === 'ground') { ground = e.data.samples; return }
   setNetOffline((e.data as { offline?: boolean } | undefined)?.offline === true)
-  if (e.data?.type === 'build-cell') void build(e.data)
+  if (e.data?.type === 'build-cell') void build(e.data, ground)
 }
 
-async function build(req: CellRequest): Promise<void> {
+async function build(req: CellRequest, under: GroundSamples | null): Promise<void> {
   try {
     const t = req.tile ? { z: CELL_DATA_Z, x: req.x, y: req.y } : cellDataTile(req)
     const tile = await dataTile(req.template, t.z, t.x, t.y)
@@ -259,8 +280,8 @@ async function build(req: CellRequest): Promise<void> {
       : null
     if (!built) {
       post({
-        type: 'cell', id: req.id, attributes: [], index: null, origin: { x: 0, y: 0 },
-        ranges: new Uint32Array(0), triangles: 0, buildings: 0, quarters: req.tile ? new Array<number>(k * k).fill(0) : null,
+        type: 'cell', id: req.id, attributes: [], index: null, place: null,
+        triangles: 0, buildings: 0, quarters: req.tile ? new Array<number>(k * k).fill(0) : null,
       }, [])
       return
     }
@@ -274,19 +295,20 @@ async function build(req: CellRequest): Promise<void> {
         for (let v = r.start; v < r.end; v++) { n[v * 3] = 0; n[v * 3 + 1] = 0; n[v * 3 + 2] = 1 }
       }
     }
+    const origin = { x: built.origin?.x ?? 0, y: built.origin?.y ?? 0 }
+    const place = seat(g, built.ranges, origin, under)
     const attributes: CellAttribute[] = []
-    const transfer: Transferable[] = []
+    const transfer: Transferable[] = [place.hulls.buffer]
     for (const [name, attr] of Object.entries(g.attributes)) {
       const a = attr as THREE.BufferAttribute
-      const packed = pack(name, a.array as Float32Array)
+      const packed = name === 'position'
+        ? { array: a.array as Int16Array, normalized: true }
+        : pack(name, a.array as Float32Array)
       attributes.push({ name, array: packed.array, itemSize: a.itemSize, normalized: packed.normalized })
       transfer.push(packed.array.buffer)
     }
     const index = g.index ? (g.index.array as Uint32Array | Uint16Array) : null
     if (index) transfer.push(index.buffer)
-    const ranges = new Uint32Array(built.ranges.length * 2)
-    built.ranges.forEach((r, j) => { ranges[j * 2] = r.start; ranges[j * 2 + 1] = r.end })
-    transfer.push(ranges.buffer)
     const vertices = g.attributes.position.count
     const triangles = Math.round((index ? index.length : vertices) / 3)
     let quarters: number[] | null = null
@@ -296,9 +318,7 @@ async function build(req: CellRequest): Promise<void> {
       else for (const r of built.ranges) quarters[quarterById.get(r.id) ?? 0] += (r.end - r.start) / 3
     }
     post({
-      type: 'cell', id: req.id, attributes, index,
-      origin: { x: built.origin?.x ?? 0, y: built.origin?.y ?? 0 },
-      ranges, triangles, buildings: built.count - trees, quarters,
+      type: 'cell', id: req.id, attributes, index, place, triangles, buildings: built.count - trees, quarters,
     }, transfer)
   } catch (err) {
     post({ type: 'error', id: req.id, message: err instanceof Error ? err.message : String(err) }, [])
@@ -306,13 +326,36 @@ async function build(req: CellRequest): Promise<void> {
 }
 
 /**
+ * Seat each building on the ground under its footprint (body on the highest
+ * ground, skirt down to the lowest: city-cells-look seatBuilding), then pack the
+ * positions. The page used to do it, up to 300 ms a cell, while the camera that
+ * had asked for the cell was moving.
+ */
+function seat(
+  g: THREE.BufferGeometry, ranges: ReadonlyArray<{ start: number; end: number }>,
+  origin: { x: number; y: number }, under: GroundSamples | null,
+): CellPlace {
+  const pos = g.attributes.position.array as Float32Array
+  const hulls = new Float32Array(ranges.length * HULL)
+  const z = under && ((nx: number, ny: number): number => groundSamplesZ(under, nx, ny))
+  ranges.forEach((r, i) => {
+    if (z) seatBuilding(pos, r.start, r.end, origin, z)
+    writeHull(pos, r.start, r.end, hulls, i * HULL)
+  })
+  const { array, centre, scale } = quantizePositions(pos)
+  g.setAttribute('position', new THREE.BufferAttribute(array, 3, true))
+  g.computeBoundingSphere()
+  const { center: c, radius } = g.boundingSphere!
+  return { origin, centre, scale, sphere: [c.x, c.y, c.z, radius], hulls }
+}
+
+/**
  * A whole city of cells is held at once, so every byte per vertex counts —
  * measured: 277 cells were 266 MB as the builder emits them (40 bytes a
  * vertex). Colours and normals do not need 32-bit floats: a byte each is more
  * than a facade seen from a kilometre can show, and a building's top height
- * in whole metres is all the night wash reads. Positions stay floats here: the
- * main thread seats each building on the ground and then packs them to 16
- * bits (city-cells quantizePositions). 14 bytes a vertex on the GPU.
+ * in whole metres is all the night wash reads. Positions are packed to 16 bits
+ * once seated (`seat`). 14 bytes a vertex on the GPU.
  */
 function pack(name: string, src: Float32Array): { array: CellAttribute['array']; normalized: boolean } {
   if (name === 'color') {

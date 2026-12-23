@@ -380,6 +380,23 @@ export function expandPolygon(
   })
 }
 
+/** A ring's box once projected, from its two corners: north stays up in every projection used here. */
+function boxOf(
+  ring: ReadonlyArray<LatLonPoint>, project: (p: LatLonPoint) => { x: number; y: number },
+): { minX: number; minY: number; maxX: number; maxY: number } {
+  let south = Infinity; let west = Infinity
+  let north = -Infinity; let east = -Infinity
+  for (const p of ring) {
+    if (p.lat < south) south = p.lat
+    if (p.lat > north) north = p.lat
+    if (p.lon < west) west = p.lon
+    if (p.lon > east) east = p.lon
+  }
+  const a = project({ lat: south, lon: west })
+  const b = project({ lat: north, lon: east })
+  return { minX: Math.min(a.x, b.x), minY: Math.min(a.y, b.y), maxX: Math.max(a.x, b.x), maxY: Math.max(a.y, b.y) }
+}
+
 /**
  * Build the test used by every layer builder.
  *
@@ -421,6 +438,10 @@ export function createSuppressor(
   })
 
   return (feature: OsmFeature): boolean => {
+    // Projected once, and only when it comes near a model: a district has a
+    // hundred thousand ring vertices and a model can bring many outlines.
+    let box: ReturnType<typeof boxOf> | null = null
+    let ringN: Array<{ x: number; y: number }> | null = null
     for (const f of prepared) {
       if (!f.policy[feature.kind]) continue
 
@@ -433,7 +454,10 @@ export function createSuppressor(
 
       const ring = feature.ring
       if (!ring || ring.length === 0) continue
-      const projected = ring.map(project)
+      // Every test below needs the two to share some ground.
+      box ??= boxOf(ring, project)
+      if (box.maxX < f.minX || box.minX > f.maxX || box.maxY < f.minY || box.minY > f.maxY) continue
+      const projected = ringN ??= ring.map(project)
 
       // Direction one: the mapped feature sits inside the model's plan. The
       // ring's own bounds fall out of the same walk and pay for the cheap

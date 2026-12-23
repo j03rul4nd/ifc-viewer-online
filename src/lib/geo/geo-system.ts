@@ -16,6 +16,7 @@ import { variate } from './feature-variation'
 import * as THREE from 'three'
 import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
 import { createQualityGovernor, lodResolution } from './basemap/tile-quality'
+import { castTriangles, enterHull, HULL, writeHull, type Ray6 } from './building-hulls'
 import { createCityLod, type CityLod, type CityLodStats } from './city-lod'
 import { cityTriangleBudget, cityByteBudget, cityAdmitTriangles } from './city-cells'
 import { loadTileJson } from './basemap/tilejson'
@@ -95,7 +96,11 @@ import { catastroCovers } from './catastro-buildings'
 import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
+import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
+import { paintMapWater, settleMapWater } from './map-water'
+import { seaDatumM, waterLevelAt } from './water-bed'
+import { tileGround, type TileGround } from './basemap/tile-ground'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
   budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
@@ -215,6 +220,8 @@ const SLIDER_REBUILD_MS = 220
 const REBUILD_GRACE_MS = 2500
 /** Progress reports while building are throttled to this interval. */
 const PROGRESS_REPORT_MS = 100
+/** Camera lower than this over the ground: moving water and trees keep the full frame rate. */
+const NEAR_MOTION_M = 60
 
 /**
  * THE CASCADE ORDER. Each phase is built, precompiled and committed before the
@@ -307,6 +314,14 @@ export interface GeoSystemContext {
   orthoCamera: THREE.OrthographicCamera
   getActiveCamera(): THREE.Camera
   renderer: THREE.WebGLRenderer
+  /**
+   * The pixel ratio of the picture at rest. The renderer's own drops while the
+   * camera moves on a slow GPU, and following it threw away every place name
+   * and sharp ground square at each step, to paint them again on stopping.
+   */
+  getRestPixelRatio?(): number
+  /** The camera as seen, any hidden orbit offset included (viewer's readPose). */
+  getCameraPose?(): { position: THREE.Vector3; target: THREE.Vector3 }
   controls: GeoControlsLike
   /** Subscribe to ortho/persp swaps. Returns an unsubscribe function. */
   onProjectionChanged(cb: (camera: THREE.Camera) => void): () => void
@@ -327,6 +342,8 @@ export interface GeoSystemContext {
    * real solar position beats a cartographic one, and the user asked for it.
    */
   isSolarActive?: () => boolean
+  /** True while frames are drawn for a clip or a report picture, at a size of their own. */
+  isCapturing?: () => boolean
   /** Id of the active model: the one a manual placement belongs to. */
   getActiveModelId?(): string | null
   /** World-space bounds of the active model (viewer.getModelBounds shape). */
@@ -553,6 +570,8 @@ export interface GeoSystemAPI {
    * Data layers drape on it so a route sits on the street, not under a hill.
    */
   groundAtWorld(x: number, z: number): number | null
+  /** The building of the map under a client-space point, near or far. */
+  buildingPointAt(clientX: number, clientY: number): THREE.Vector3 | null
   // ── Measuring on the map (lib/measure) ───────────────────────────────────
   /** What the measurement tools may land on: the OSM buildings and the relief. */
   measureTargets(): THREE.Object3D[]
@@ -820,6 +839,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let unsubscribeProjection: (() => void) | null = null
   let disposed = false
   let terrain: TerrainPatch | null = null
+  /** What the scene lays on the ground, for the tiles beyond the patch (tile-ground). */
+  let laidGround: TileGround | null = null
   /** Bumped on teardown — invalidates terrain builds still in flight. */
   let terrainToken = 0
   /** Debounce for placement-driven terrain rebuilds (editor nudges). */
@@ -938,6 +959,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   const releaseScene = (): void => sceneHold.release()
   /** The chosen fidelity profile (T-359a); null = device default. */
   let fidelity: FidelityProfileId | null = null
+
+  const restPixelRatio = (): number => ctx.getRestPixelRatio?.() ?? ctx.renderer.getPixelRatio()
 
   function fidelityPlan(opts: { terrainOn?: boolean } = {}): FidelityPlan {
     const box = placement ? boxAround(placement.lat, placement.lon, BUILDINGS_HALF_SIZE_M) : null
@@ -1383,6 +1406,26 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** A sky is waiting for its shaders (`skyShadersReady`). */
   let skyWarmPending = false
 
+  /** The district's hulls, one per range; made on the first press after it changes. */
+  let districtHulls: { position: THREE.BufferAttribute; version: number; ranges: BuildingRange[]; hulls: Float32Array } | null = null
+  /** How far along `r`, in the mesh's own space, the district is met. */
+  function castDistrict(mesh: THREE.Mesh, r: Ray6): number {
+    const position = mesh.geometry.getAttribute('position') as THREE.BufferAttribute | undefined
+    if (!position?.array) return Infinity
+    const pos = position.array
+    const index = mesh.geometry.index?.array ?? null
+    let d = districtHulls
+    if (!d || d.position !== position || d.version !== position.version || d.ranges !== buildingRanges) {
+      const hulls = new Float32Array(buildingRanges.length * HULL)
+      buildingRanges.forEach((b, i) => writeHull(pos, b.start, b.end, hulls, i * HULL, index))
+      d = districtHulls = { position, version: position.version, ranges: buildingRanges, hulls }
+    }
+    let best = Infinity
+    buildingRanges.forEach((b, i) => {
+      if (enterHull(d.hulls, i * HULL, r) < best) best = Math.min(best, castTriangles(pos, b.start, b.end, r, best, index))
+    })
+    return best
+  }
   const raycaster = new THREE.Raycaster()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
 
@@ -1402,6 +1445,27 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         out.push(o)
       })
       return out
+    },
+
+    buildingPointAt(clientX, clientY) {
+      const rect = ctx.renderer.domElement.getBoundingClientRect()
+      if (!geoRoot || rect.width === 0 || rect.height === 0) return null
+      raycaster.setFromCamera(new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1, 1 - ((clientY - rect.top) / rect.height) * 2,
+      ), ctx.getActiveCamera() as THREE.PerspectiveCamera)
+      const { origin, direction } = raycaster.ray
+      // The same metres in every space: a direction carried along unscaled.
+      const within = (o: THREE.Object3D): Ray6 => {
+        o.updateWorldMatrix(true, false)
+        const inverse = o.matrixWorld.clone().invert()
+        const a = origin.clone().applyMatrix4(inverse)
+        const b = origin.clone().add(direction).applyMatrix4(inverse).sub(a)
+        return { x: a.x, y: a.y, z: a.z, dx: b.x, dy: b.y, dz: b.z }
+      }
+      const near = buildingsMesh?.visible ? castDistrict(buildingsMesh, within(buildingsMesh)) : Infinity
+      const far = cityLod?.group.visible ? cityLod.cast(within(cityLod.group)) : Infinity
+      const t = Math.min(near, far)
+      return Number.isFinite(t) ? direction.clone().multiplyScalar(t).add(origin) : null
     },
 
     describeMapHit(object, faceIndex) {
@@ -1495,11 +1559,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // 3 — geoRoot + engine
       geoRoot = new THREE.Group()
       geoRoot.name = 'geo-root'
+      geoRoot.userData.redrawEveryMs = redrawEveryMs
       ctx.scene.add(geoRoot)
 
       engine = createBasemapEngine()
       engine.onDegraded = degradedCallback
       engine.setLabelKeepOut(modelBoxes)
+      engine.setCapturing(() => ctx.isCapturing?.() ?? false)
+      engine.setLabelGround((x, z) => (terrain ? api.groundAtWorld(x, z) : null))
       cityLod = createCityLod()
       geoRoot.add(cityLod.group)
       {
@@ -1513,7 +1580,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       geoRoot.add(engine.group)
       engine.setProvider(provider)
       engine.setCamera(ctx.getActiveCamera())
-      engine.setResolution(ctx.getActiveCamera(), ctx.renderer)
+      engine.setResolution(ctx.getActiveCamera(), ctx.renderer, restPixelRatio)
 
       staging = createModelStaging(ctx.scene)
       applyPlacement(p)
@@ -1523,7 +1590,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // 4 — projection swaps must re-register the camera or LOD freezes (T9)
       unsubscribeProjection = ctx.onProjectionChanged((camera) => {
         engine?.setCamera(camera)
-        engine?.setResolution(camera, ctx.renderer)
+        engine?.setResolution(camera, ctx.renderer, restPixelRatio)
       })
 
       // 5 — geo-owned RAF driving tile LOD/streaming (see T0 decision block)
@@ -1606,6 +1673,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       hoverCallback = null
       hoverKey = null
       buildingRanges = []
+      districtHulls = null
       buildingsMesh = null
       osmFeatures = null
       buildingsEnabled = false
@@ -1661,11 +1729,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       basemapQuality.reset()
       engine?.setQuality('balanced')
       engine?.setProvider(p)
+      repaintWater()
       // BUG-1 fix: the terrain drape follows the basemap provider. Heights are
       // untouched — redrape() only swaps the imagery texture.
       if (terrain) {
         const t = terrain
-        t.redrape(p).catch((err: unknown) => {
+        t.redrape(p).then(() => { if (terrain === t) repaintWater() }).catch((err: unknown) => {
           log.warn('terrain redrape failed:', err instanceof Error ? err.message : err)
         })
       }
@@ -1703,12 +1772,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
       terrain = patch
       patch.setPavement(contextDetail === 'showcase')
+      patch.setTint(currentLight()?.mapTint ?? '#ffffff')
       geoRoot.add(patch.group)
       applyMapLevel()
       // The ground under the anchor is now measured: stand the model on it.
       if (placement) applyPlacement(placement)
       // Re-apply sticky visuals (style/exaggeration survive rebuilds).
       if (terrainStyle !== 'imagery') patch.setStyle(terrainStyle)
+      repaintWater()
       if (terrainExaggeration !== 1) patch.setExaggeration(terrainExaggeration)
       // Detailed relief once its maps are baked — see setContextDetail.
       if (contextDetail !== 'simple') {
@@ -1729,6 +1800,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     setTerrainStyle(style) {
       terrainStyle = style
       terrain?.setStyle(style)
+      repaintWater()
     },
 
     setSubsurfaceMode(mode) {
@@ -2122,6 +2194,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // on the picked id: a raycast against a merged neighbourhood is cheap,
         // re-rendering React on every pixel of mouse travel is not.
         hoverAttached = (e: PointerEvent): void => {
+          // A held button is a drag: nobody reads a label then, and the ray is
+          // tested against every triangle of the district.
+          if (e.buttons !== 0) {
+            if (hoverKey !== null) { hoverKey = null; hoverCallback?.(null) }
+            return
+          }
           const hit = pickBuilding(e.clientX, e.clientY)
           const key = hit ? `${hit.name ?? ''}|${hit.label ?? ''}` : null
           if (key === null && hoverKey === null) return
@@ -2848,6 +2926,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // Sit everything on the terrain when it exists; on the flat map the
       // ground plane is the honest answer.
       sampleGroundM: ground ? (nx: number, ny: number) => ground.sampleGroundM(nx, ny) : null,
+      groundGrid: ground?.groundSamples?.() ?? null,
       anchorElevationM: ground?.anchorElevation ?? 0,
       // The terrain shows its relief multiplied by this, so everything standing
       // on the terrain has to be placed against the SAME surface. Leaving it out
@@ -2882,6 +2961,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           log.warn('Shanghai park assets failed to load:', errorMessage(err))
         })
       }
+    }
+
+    // The sea is level with the elevation's own zero, and the drawn ground lies
+    // under the water (water-bed): before anything is placed against either.
+    opts.seaLevelM = seaDatumM(features, groundFrameFor(opts))
+    if (typeof ground?.setWaterLevel === 'function') {
+      const frame = groundFrameFor(opts)
+      const water = waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea))
+      laidGround = tileGround(water, features)
+      ground.setWaterLevel(water)
+      applyMapLevel() // the tiles beyond the patch go under the water too
     }
 
     // The water mask goes in first: over a harbour the raster is measuring
@@ -3174,6 +3264,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (key === 'building') {
       buildingsMesh = null
       buildingRanges = []
+      districtHulls = null
     }
   }
 
@@ -3405,7 +3496,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   const STREET_KINDS: ReadonlySet<string> = new Set(['road', 'bridge'])
   const streetTint = new THREE.Color(1, 1, 1)
 
+  /** Water follows what lies under it, so it is painted again when that changes. */
+  function repaintWater(): void {
+    for (const obj of layerObjects.get('water') ?? []) tintUnlit(obj, 'water')
+  }
+
   function tintUnlit(object: THREE.Object3D, kind?: string): void {
+    // Without relief the flat map is under everything.
+    const mapUnder = terrain?.showsMap ?? true
     const tint = kind && STREET_KINDS.has(kind) ? streetTint : currentLightTint()
     object.traverse((o) => {
       const mesh = o as THREE.Mesh
@@ -3413,7 +3511,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       for (const m of materials) {
         const basic = m as THREE.MeshBasicMaterial
+        if (basic.name === 'surface-water') settleMapWater(basic.userData.uniforms, provider, currentLight()?.mapTint, mapUnder)
         if (!basic.isMeshBasicMaterial || basic.name === 'facade-unlit') continue
+        // Water is the map's own water, in the map's own light (map-water).
+        if (basic.userData.mapWater) {
+          paintMapWater(basic, provider, currentLight()?.mapTint, mapUnder)
+          continue
+        }
         const base = (basic.userData.lookBase as THREE.Color | undefined) ?? basic.color.clone()
         basic.userData.lookBase = base
         basic.color.copy(base).multiply(tint)
@@ -3513,6 +3617,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     aimNatureLight()
     setFacadeLook(BUILDING_FINISHES[mapLook.finish], light)
     engine.setTint(light.mapTint)
+    terrain?.setTint(light.mapTint)
     ctx.renderer.toneMappingExposure = light.exposure
     const fog = ctx.scene.fog
     const fogColor = new THREE.Color(light.fog)
@@ -3573,6 +3678,21 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * depends on how far away the subject is, and that changes with every zoom.
    * Pushed to the fog only when it has moved by more than the eye can see.
    */
+  /** Height of the camera over the ground, from updateViewDetail. */
+  let eyeHeightM = 0
+
+  /**
+   * How often the map must be drawn (render-governor RedrawEvery). Tiles, names,
+   * buildings and the sun moving across want every frame. What moves by itself
+   * (water, trees, birds) is slow from high up and gets half of them; close by
+   * it keeps the full rate. Anything else shows within QUIET_REDRAW_MS.
+   */
+  function redrawEveryMs(): number {
+    if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || lookAnim) return 0
+    if (!animatedLayers.some((o) => o.visible)) return QUIET_REDRAW_MS
+    return eyeHeightM < NEAR_MOTION_M ? 0 : AMBIENT_REDRAW_MS
+  }
+
   const detailEye = new THREE.Vector3()
   const detailDir = new THREE.Vector3()
   const detailHit = new THREE.Vector3()
@@ -3591,6 +3711,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     cam.getWorldDirection(detailDir)
     const under = api.groundHeightAt(detailEye.x, detailEye.z) ?? geoRoot.position.y
     const height = Math.max(1, detailEye.y - under)
+    eyeHeightM = height
     // Where the middle of the view meets the ground — but never further ahead
     // than three times the camera's height: looking at the horizon, what needs
     // to be sharp is the ground in front of the viewer, not the skyline.
@@ -3602,7 +3723,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     detailHit.y = ground
     const distance = Math.max(1, detailEye.distanceTo(detailHit))
     ctx.renderer.getSize(detailSize)
-    const lod = lodResolution(detailSize.x, detailSize.y, ctx.renderer.getPixelRatio())
+    const lod = lodResolution(detailSize.x, detailSize.y, restPixelRatio())
     const pixelM = cam.isPerspectiveCamera
       ? (distance * 2 * Math.tan((cam.fov * Math.PI) / 360)) / lod.height
       : (cam.top - cam.bottom) / (cam.zoom || 1) / lod.height
@@ -3613,11 +3734,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // geoRoot's scale is metres per normalized unit at this latitude.
       texelN: pixelM / geoRoot.scale.x,
       dpr: Math.min(2, Math.max(1, Math.round(lod.effectiveDpr * 4) / 4)),
-      // How steeply the ground is seen: street names painted on it are left
-      // out below 20° (terrain-detail, streetNamesReadable).
-      // The camera's own pitch, not the (capped) focus point: on a slope
-      // the capped point would read steeper than the view really is.
-      viewAngleRad: Math.asin(Math.max(0, Math.min(1, -detailDir.y))),
     })
     updateCity(local.x, local.y, distance)
   }
@@ -3666,7 +3782,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const frame = bareGroundFrame()
     cityLod.update(
       on ? { focusNx, focusNy, distanceM, metresPerUnit: geoRoot.scale.x } : null,
-      frame ? { key: frame, z: (nx, ny) => frame.groundZ(nx, ny) } : null,
+      frame ? {
+        key: frame,
+        samples: () => terrain && {
+          ...terrain.groundSamples(),
+          anchorElevationM: frame.anchorElevationM, mToN: frame.mToN, exaggeration: frame.exaggeration,
+        },
+      } : null,
       { lat: placement.lat, lon: placement.lon },
     )
   }
@@ -4102,6 +4224,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!terrain) return undefined
     terrain.dispose()
     terrain = null
+    laidGround = null
+    repaintWater()
     applyMapLevel()
     engine?.setHole(null) // restore the full flat basemap
     // The pit walls stood on the relief that just went away.
@@ -4308,6 +4432,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       engine.setRelief({
         dem: t.coarse, anchorM: t.anchorElevation, metresToN: metresToNormalized(placement.lat),
         lodDatumM: Number.isFinite(t.rimDatumM) ? t.rimDatumM : t.anchorElevation,
+        ground: laidGround,
       })
       return
     }
@@ -4446,6 +4571,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   function takeSnapshot(): EnvSnapshot {
     const fog = ctx.scene.fog instanceof THREE.Fog ? ctx.scene.fog : null
+    const pose = ctx.getCameraPose?.()
     return {
       perspNear: ctx.perspCamera.near,
       perspFar: ctx.perspCamera.far,
@@ -4464,8 +4590,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
             return { left: c.left, right: c.right, top: c.top, bottom: c.bottom, far: c.far }
           })()
         : null,
-      cameraPos: ctx.controls.getPosition(new THREE.Vector3()),
-      cameraTarget: ctx.controls.getTarget(new THREE.Vector3()),
+      cameraPos: pose?.position ?? ctx.controls.getPosition(new THREE.Vector3()),
+      cameraTarget: pose?.target ?? ctx.controls.getTarget(new THREE.Vector3()),
       keyColor: ctx.keyLight ? ctx.keyLight.color.clone() : null,
       keyIntensity: ctx.keyLight?.intensity ?? 0,
       exposure: ctx.renderer.toneMappingExposure,
@@ -4536,7 +4662,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function retuneDepthRange(): void {
     const distance = ctx.controls.getPosition(scratchCam)
       .distanceTo(ctx.controls.getTarget(scratchTarget))
-    const next = depthRangeFor(distance, MAP_FAR_M)
+    const eye = ctx.getActiveCamera().position
+    const ground = subsurfaceMode === 'surface' ? api.groundAtWorld(eye.x, eye.z) : null
+    const above = ground !== null && eye.y > ground ? eye.y - ground : Infinity
+    const next = depthRangeFor(distance, MAP_FAR_M, above)
     if (!depthRangeChanged(depthRange, next)) return
     depthRange = next
     applyCameraPlanes(next.nearM, next.farM)
@@ -4914,12 +5043,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       && !f.isSea && !f.waterCourse && !f.waterJoin)
     if (ponds.length === 0) return null
     const o = latLonToNormalized(ponds[0].ring![0].lat, ponds[0].ring![0].lon)
-    const rings = ponds.map((f) => f.ring!.map((q) => {
+    const local = (q: { lat: number; lon: number }) => {
       const n = latLonToNormalized(q.lat, q.lon)
       return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
-    }))
+    }
+    const rings = ponds.map((f) => f.ring!.map(local))
+    const islands = ponds.map((f) => (f.holes ?? []).filter((h) => h.length >= 3).map((h) => h.map(local)))
     const groundM = (x: number, y: number) => measured(o.nx + x * mToN, o.ny + y * mToN)
-    const carve = carvePonds(rings, rings.map((r) => pondLevelM(r, groundM)))
+    const carve = carvePonds(rings, rings.map((r) => pondLevelM(r, groundM)), islands)
     return (nx, ny, h) => carve((nx - o.nx) / mToN, (ny - o.ny) / mToN, h)
   }
 

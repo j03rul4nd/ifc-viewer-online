@@ -43,7 +43,7 @@ import {
 import {
   readVerticalTags, type VerticalTags, type FunctionalType,
 } from './vertical'
-import { buildSeaPolygons, type CoastlineBbox } from './coastline'
+import { buildSea, type CoastlineBbox } from './coastline'
 import { pointInPolygon } from './context-suppression'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { partitionBuildingPartsByOverlap } from './building-parts'
@@ -2180,12 +2180,17 @@ export function parseOsmFeatures(
   // no new path and no new contract. The only thing special about the sea is
   // that nobody mapped it as a polygon, and that is this function's problem.
   if (opts?.bbox && coastline.length > 0) {
-    const rings = buildSeaPolygons(coastline, opts.bbox)
-    rings.forEach((ring, i) => {
+    const sea = buildSea(coastline, opts.bbox)
+    // The box is in the id: every fetched box builds its own sea, and a block
+    // numbering its pieces from 0 lost them to the anchor's (district-blocks
+    // keeps the first of two equal ids).
+    const box = `${opts.bbox.south.toFixed(4)},${opts.bbox.west.toFixed(4)}`
+    sea.rings.forEach((ring, i) => {
       out.push({
-        id: `sea-${i}`,
+        id: `sea-${box}-${i}`,
         kind: 'water',
         ring,
+        ...(sea.holes[i].length > 0 ? { holes: sea.holes[i] } : {}),
         height: { heightM: 0, minHeightM: 0, estimated: true },
         style: resolveFeatureStyle('water', { natural: 'water' }),
         label: 'Sea',

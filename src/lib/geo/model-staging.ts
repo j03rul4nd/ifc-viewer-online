@@ -18,6 +18,7 @@
 // light, never on the model's own albedo.
 
 import * as THREE from 'three'
+import { QUIET_REDRAW_MS } from '../perf/render-governor'
 
 export interface StagingBounds {
   center: { x: number; y: number; z: number }
@@ -71,6 +72,8 @@ export interface ModelStaging {
 export function createModelStaging(scene: THREE.Scene): ModelStaging {
   const group = new THREE.Group()
   group.name = 'geo-model-staging'
+  // It never moves by itself; the map's own pace covers its changes.
+  group.userData.redrawEveryMs = () => QUIET_REDRAW_MS
   scene.add(group)
 
   let shadow: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial> | null = null

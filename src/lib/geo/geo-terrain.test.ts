@@ -2,6 +2,7 @@
 
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import type * as THREE from 'three'
+import { BUILTIN_PROVIDERS } from './providers'
 import { tileNormalizedCenter, buildTerrainPatch, type TerrainPatch } from './geo-terrain'
 import { latLonToTile, normalizedToLatLon } from './geo-math'
 import { computeNormals, vertexSpacingM, DEFAULT_TERRAIN_LOOK } from './terrain-sampling'
@@ -67,7 +68,36 @@ describe('terrain drape orientation', () => {
     const map = ((p.group.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).map
     expect(map).toBeTruthy()
     expect(map!.flipY).toBe(false)
+
+    // Level ground is as bright as the flat tiles that go on beyond the patch,
+    // whatever the height of the sun, and takes the look's tint like them.
+    const mesh = p.group.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
+    const shade = () => {
+      const c = mesh.geometry.getAttribute('color')
+      return c.getX(Math.floor(c.count / 2))
+    }
+    p.setLook({ ...DEFAULT_TERRAIN_LOOK, sunAltitude: 48, occlusion: 0 })
+    expect(shade()).toBeCloseTo(1, 5)
+    p.setLook({ ...DEFAULT_TERRAIN_LOOK, sunAltitude: 16, occlusion: 0 })
+    expect(shade()).toBeCloseTo(1, 5)
+    p.setTint('#aab2cc')
+    expect(mesh.material.color.getHexString()).toBe('aab2cc')
+    expect(p.showsMap).toBe(true)
+    p.setStyle('hypsometric')
+    expect(p.showsMap).toBe(false)
     p.dispose()
+
+    // The paving tint is for a painted map. Over a photograph it drew the edge
+    // of the patch as a line across the sea.
+    const paved = async (id: string) => {
+      const q = await buildTerrainPatch({ lat: 41.37, lon: 2.19 } as GeoPlacement, BUILTIN_PROVIDERS.find((b) => b.kind === id)!, {})
+      q.setPavement(true)
+      const hex = ((q.group.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.getHexString()
+      q.dispose()
+      return hex
+    }
+    expect(await paved('satellite')).toBe('ffffff')
+    expect(await paved('streets')).not.toBe('ffffff')
   })
 })
 

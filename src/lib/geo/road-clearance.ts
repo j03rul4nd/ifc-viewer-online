@@ -112,6 +112,14 @@ function rayHit(o: P, dir: P, polys: ReadonlyArray<Poly>): number {
   return best
 }
 
+/** The footprints whose box comes within `reach` of the given box. */
+function within(polys: ReadonlyArray<Poly>, minX: number, minY: number, maxX: number, maxY: number, reach: number): Poly[] {
+  return polys.filter((p) => p.maxX >= minX - reach && p.minX <= maxX + reach && p.maxY >= minY - reach && p.minY <= maxY + reach)
+}
+
+/** Slack on a reach, so that rounding never drops a footprint exactly on it. */
+const REACH_SLACK = 1.01
+
 export interface ClearanceOptions {
   /** Air left between asphalt and façade. */
   margin: number
@@ -165,27 +173,32 @@ export function clearRibbon(
     const c = centre[i]
     const h = halves[i]
     const d = centre[Math.min(m - 1, i + 1)].clone().sub(centre[Math.max(0, i - 1)])
-    const inside = near.some((p) => pointInRing(c, p.pts))
+    // A façade further off than the road is wide takes nothing from it: a long
+    // way passes hundreds of buildings, and each sample only meets a few.
+    const beside = within(near, c.x, c.y, c.x, c.y, (h + o.margin) * REACH_SLACK)
+    const inside = beside.some((p) => pointInRing(c, p.pts))
     passage.push(inside)
     if (d.lengthSq() === 0 || inside) { normals.push(null); pos.push(h); neg.push(h); continue }
     d.normalize()
     const n = { x: -d.y, y: d.x }
     normals.push(n)
-    pos.push(Math.min(h, rayHit(c, n, near) - o.margin))
-    neg.push(Math.min(h, rayHit(c, { x: -n.x, y: -n.y }, near) - o.margin))
+    pos.push(Math.min(h, rayHit(c, n, beside) - o.margin))
+    neg.push(Math.min(h, rayHit(c, { x: -n.x, y: -n.y }, beside) - o.margin))
   }
-  for (const poly of near) {
-    for (const q of poly.pts) {
-      for (let i = 0; i < m - 1; i++) {
-        const a = centre[i], b = centre[i + 1]
-        const ex = b.x - a.x, ey = b.y - a.y
-        const l2 = ex * ex + ey * ey
-        if (l2 === 0) continue
+  for (let i = 0; i < m - 1; i++) {
+    const a = centre[i], b = centre[i + 1]
+    const ex = b.x - a.x, ey = b.y - a.y
+    const l2 = ex * ex + ey * ey
+    if (l2 === 0) continue
+    const l = Math.sqrt(l2)
+    const reach = Math.max(halves[i], halves[i + 1]) + o.margin
+    const beside = within(near, Math.min(a.x, b.x), Math.min(a.y, b.y), Math.max(a.x, b.x), Math.max(a.y, b.y), reach * REACH_SLACK)
+    for (const poly of beside) {
+      for (const q of poly.pts) {
         const t = ((q.x - a.x) * ex + (q.y - a.y) * ey) / l2
         if (t < 0 || t > 1) continue
-        const l = Math.sqrt(l2)
         const side = (ex * (q.y - a.y) - ey * (q.x - a.x)) / l
-        if (Math.abs(side) > Math.max(halves[i], halves[i + 1]) + o.margin) continue
+        if (Math.abs(side) > reach) continue
         for (const k of [i, i + 1]) {
           if (!normals[k]) continue
           const room = Math.abs(side) - o.margin

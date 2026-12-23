@@ -50,9 +50,10 @@
  * control that is not there. So the keys always drive the camera; walk mode
  * adds the mouse-look, the captured cursor, the wider lens and the HUD on top.
  *
- * Ambient movement is deliberately narrower than the mode: WASD and Q/E only.
- * The arrows and Space stay with the panels and the page, which is where a
- * person not in walk mode still expects them.
+ * Ambient movement is deliberately narrower than the mode: WASD and Q/E, plus the
+ * arrows while the scene has the focus (with Shift, over the map, they turn it).
+ * Everywhere else the arrows and Space stay with the panels and the page, which
+ * is where a person not in walk mode still expects them.
  *
  * Deliberately NOT here: collision and gravity. In a BIM review walking through
  * a wall is a feature — you are inspecting the wall — and a capsule collider
@@ -139,6 +140,21 @@ export interface WalkOptions<A> {
    * see, so "forward" there means up the screen instead.
    */
   isOrthographic?: () => boolean
+  /** Multiplies the speed outside walk mode, for a host that can be high above
+   * its scene. In the mode the speed is the one on screen. */
+  speedScale?: () => number
+  /**
+   * Shift + arrows outside walk mode, where the host can turn its view (over the
+   * map): radians to turn and tilt by in this frame, `start` on the first one.
+   * Without it, or while it is not free, they move like the arrows alone.
+   */
+  turn?: { free(): boolean; by(azimuth: number, polar: number, start: boolean): void }
+  /**
+   * Called before the left button is taken over and before it is handed back:
+   * a drag or a Shift that has it muted at that moment must return it first, or
+   * the muted value is what gets remembered.
+   */
+  settleButtons?: () => void
   /** Reports whether the pointer is currently captured, for hosts with a DOM. */
   isPointerLocked?: () => boolean
   exitPointerLock?: () => void
@@ -211,6 +227,10 @@ const AMBIENT_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE'])
  *  no panel for them to scroll. */
 const AMBIENT_ARROW_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'])
 
+/** Shift + arrows, radians a second: a quarter turn in a second and a half. */
+const TURN_SPEED = 1.05
+const TILT_SPEED = 0.6
+
 function isSceneFocus(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null
   if (!el || typeof el.tagName !== 'string') return false
@@ -258,6 +278,9 @@ export function bindWalkNavigation<A>(
     onMove,
     onStateChange,
     isOrthographic = () => false,
+    speedScale = () => 1,
+    turn,
+    settleButtons,
     isPointerLocked = () => (typeof document !== 'undefined' && document.pointerLockElement != null),
     exitPointerLock = () => { if (typeof document !== 'undefined') document.exitPointerLock?.() },
   }: WalkOptions<A>,
@@ -287,6 +310,10 @@ export function bindWalkNavigation<A>(
   /** Smoothed world-space velocity, m/s. */
   const velocity = { x: 0, y: 0, z: 0 }
 
+  /** Turning on Shift + arrows, rad/s; eased like the movement. */
+  const spin = { azimuth: 0, polar: 0 }
+  let spinning = false
+
   /** Where a teleport is taking us, or null. Any key cancels it. */
   let glideTo: WalkVec | null = null
 
@@ -310,6 +337,8 @@ export function bindWalkNavigation<A>(
     pendingPitch = 0
     analog.forward = 0; analog.right = 0; analog.up = 0
     velocity.x = 0; velocity.y = 0; velocity.z = 0
+    spin.azimuth = 0; spin.polar = 0
+    spinning = false
     glideTo = null
     looking = false
     lastPointer = null
@@ -347,12 +376,35 @@ export function bindWalkNavigation<A>(
     )
   }
 
+  /** The arrows turn the view instead of moving it. */
+  const arrowsTurn = (): boolean => sprint && !active && turn?.free() === true
+
+  /** Shift + arrows: right turns to the right, up looks up. */
+  function turnView(step: number): void {
+    const on = arrowsTurn()
+    const axis = (plus: string, minus: string): number => (on ? Number(held.has(plus)) - Number(held.has(minus)) : 0)
+    const k = accelTime > 0 ? 1 - Math.exp(-step / accelTime) : 1
+    spin.azimuth += (axis('ArrowLeft', 'ArrowRight') * TURN_SPEED - spin.azimuth) * k
+    spin.polar += (axis('ArrowUp', 'ArrowDown') * TILT_SPEED - spin.polar) * k
+    if (Math.hypot(spin.azimuth, spin.polar) < 1e-3) {
+      spin.azimuth = 0; spin.polar = 0
+      spinning = false
+      return
+    }
+    turn?.by(spin.azimuth * step, spin.polar * step, !spinning)
+    spinning = true
+    onMove?.()
+  }
+
   // ── The frame ───────────────────────────────────────────────────────────────
   function tick(dt: number): void {
     if (!movementLive()) return
     const step = clamp(dt, 0, MAX_STEP)
     if (step <= 0) return
 
+    // Before the pose is read, so that moving and turning add up.
+    turnView(step)
+    const arrowsAway = arrowsTurn()
     const { pos, dir, distance } = readPose()
     let turned = false
 
@@ -421,6 +473,7 @@ export function bindWalkNavigation<A>(
     let rightAxis   = analog.right
     let upAxis      = analog.up
     for (const code of held) {
+      if (arrowsAway && AMBIENT_ARROW_KEYS.has(code)) continue
       if (FORWARD_KEYS.has(code)) forwardAxis += 1
       else if (BACK_KEYS.has(code)) forwardAxis -= 1
       else if (RIGHT_KEYS.has(code)) rightAxis += 1
@@ -445,6 +498,7 @@ export function bindWalkNavigation<A>(
       // sprint, which is the whole point of having a stick.
       const throttle = Math.min(1, mag) / mag
       const s = walkSpeed * (sprint ? sprintMultiplier : 1) * (creep ? creepMultiplier : 1) * throttle
+        * (active ? 1 : speedScale())
       desiredX = ax * s; desiredY = ay * s; desiredZ = az * s
       glideTo = null   // any input cancels a teleport still in flight
     }
@@ -492,7 +546,7 @@ export function bindWalkNavigation<A>(
    *  moving, so the loop shuts itself down between key presses instead of
    *  costing a callback for the whole session. */
   const stillMoving = (): boolean =>
-    held.size > 0 || glideTo !== null ||
+    held.size > 0 || glideTo !== null || spinning ||
     Math.hypot(velocity.x, velocity.y, velocity.z) > 1e-4
 
   const loop = (): void => {
@@ -624,6 +678,7 @@ export function bindWalkNavigation<A>(
 
   function start(): void {
     if (active) return
+    settleButtons?.()
     active = true
     clearInput()
     // Left-drag is the look, so camera-controls must stop orbiting on it. Pan
@@ -645,6 +700,7 @@ export function bindWalkNavigation<A>(
 
   function stop(): void {
     if (!active) return
+    settleButtons?.()
     active = false
     caf(frame)
     frame = 0
@@ -701,6 +757,8 @@ export function bindWalkNavigation<A>(
       ambient = on
       if (!on && !active) {
         held.clear()
+        spin.azimuth = 0; spin.polar = 0
+        spinning = false
         velocity.x = 0; velocity.y = 0; velocity.z = 0
         if (frame !== 0) { caf(frame); frame = 0 }
       }

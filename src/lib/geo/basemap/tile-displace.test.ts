@@ -4,7 +4,8 @@ import { COARSE_DEM_PX, coarseBoundsN, coarseTexelN, latticeSurfaceN, sampleCoar
 import { GeneratedSurfacePlugin } from '3d-tiles-renderer/plugins'
 // @ts-expect-error -- the plugin's internal tile keys ship without types
 import { TILE_LEVEL, TILE_X, TILE_Y } from '3d-tiles-renderer/src/three/plugins/images/ImageFormatPlugin.js'
-import { createReliefBoundsPlugin, displaceTileScene, reliefHalfHeightN, tileGridSegments, tileSurfaceN } from './tile-displace'
+import { WATER_BED_DEPTH_M, WATER_EDGE_DEPTH_M } from '../water-bed'
+import { createReliefBoundsPlugin, displaceTileScene, reliefHalfHeightN, tileGridSegments, tileSurfaceN, WIDE_TILE_SINK_M } from './tile-displace'
 
 function rampDem(): CoarseDem {
   // Height grows west → east by 1 m per sample column.
@@ -225,5 +226,83 @@ describe('tileSurfaceN', () => {
     const px = b.minNx + (mid + 0.5) / COARSE_DEM_PX * w, py = b.maxNy - (mid + 0.5) / COARSE_DEM_PX * w
     expect(sampleCoarseN(dem, px, py)).toBeGreaterThan(50)
     expect(tileSurfaceN(relief, cx, cy, w, w, 3, px, py)).toBe(0)
+  })
+})
+
+describe('tiles over water', () => {
+  const mToN = 1 / 30_000_000
+  // 5 m of ships everywhere; a river 12 samples wide, level 0, runs north.
+  const dem = { ...rampDem(), heights: new Float32Array(COARSE_DEM_PX ** 2).fill(5), maxM: 5 }
+  const t = coarseTexelN(dem), b = coarseBoundsN(dem)
+  const cx = b.minNx + 160 * t, cy = b.maxNy - 160 * t
+  const near = (key: string) => ({ key, levelAt: (nx: number) => (Math.abs(nx - cx) < 6 * t ? 0 : null) })
+  const groundOf = (key: string) => ({
+    near: (x0: number, _y0: number, x1: number) => (x1 > cx - 6 * t && x0 < cx + 6 * t ? near(key) : null),
+    touches: () => true,
+    covered: (x0: number) => x0 > cx + 40 * t,
+  })
+  const ground = groundOf('river:1')
+  const tile = (dx: number) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(32 * t, 32 * t), new THREE.MeshBasicMaterial())
+    m.position.set(cx + dx * t, cy, 0)
+    return m
+  }
+
+  it('go under the river and leave its banks, on the grid of a tile that has water', () => {
+    const wet = tile(0), dry = tile(32)
+    for (const m of [wet, dry]) displaceTileScene(m, { dem, anchorM: 0, metresToN: mToN, ground })
+    const pos = wet.geometry.getAttribute('position')
+    for (let i = 0; i < pos.count; i++) {
+      const off = Math.abs(pos.getX(i)) / t, h = pos.getZ(i) / mToN
+      if (off < 5.9) expect(h).toBeLessThan(0) // to the last vertex on the water
+      if (off > 5.7 && off < 5.9) expect(h).toBeCloseTo(-WATER_EDGE_DEPTH_M, 3) // which only just goes under
+      if (off < 5.4) expect(h).toBeCloseTo(-WATER_BED_DEPTH_M, 3)
+      if (off >= 6) expect(h).toBeCloseTo(5, 3)
+    }
+    expect((dry.geometry as THREE.PlaneGeometry).parameters.widthSegments).toBe(32)
+  })
+
+  it('has the ground colours of the plain tile at the corners they share', () => {
+    const bumpy = { ...dem, heights: dem.heights.map((_, i) => 5 + 40 * Math.sin(i * 0.31)) }
+    const plain = tile(0), wet = tile(0)
+    displaceTileScene(plain, { dem: bumpy, anchorM: 0, metresToN: mToN })
+    displaceTileScene(wet, { dem: bumpy, anchorM: 0, metresToN: mToN, ground })
+    const a = plain.geometry.getAttribute('aNature'), b = wet.geometry.getAttribute('aNature')
+    for (const [i, j] of [[0, 0], [7, 3], [16, 16], [32, 32]]) for (const c of [0, 1, 2]) {
+      expect(b.getComponent(j * 2 * 65 + i * 2, c)).toBeCloseTo(a.getComponent(j * 33 + i, c), 5)
+    }
+  })
+
+  it('a wide tile draws the true relief under a park, and only there', () => {
+    const wide = (dx: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(64 * t, 64 * t), new THREE.MeshBasicMaterial())
+      m.position.set(cx + dx * t, cy, 0)
+      displaceTileScene(m, { dem, anchorM: 0, metresToN: mToN, ground })
+      return (m.geometry as THREE.PlaneGeometry).parameters.widthSegments
+    }
+    expect(wide(80)).toBe(64)
+    expect(wide(-64)).toBe(8)
+  })
+
+  it('a tile too coarse to follow the ground keeps below what is laid on it', () => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(256 * t, 256 * t), new THREE.MeshBasicMaterial())
+    m.position.set(cx + 200 * t, cy, 0)
+    displaceTileScene(m, { dem, anchorM: 0, metresToN: mToN, ground })
+    expect(m.geometry.getAttribute('position').getZ(0) / mToN).toBeCloseTo(5 - WIDE_TILE_SINK_M, 3)
+  })
+
+  it('stay as they are when a new block brings the same water, and follow it when it changes', () => {
+    const dry = tile(32), wet = tile(0)
+    const lift = (g: ReturnType<typeof groundOf>) => {
+      for (const m of [dry, wet]) displaceTileScene(m, { dem, anchorM: 0, metresToN: mToN, ground: g })
+      return [dry, wet].map((m) => (m.geometry.getAttribute('position') as THREE.BufferAttribute).version)
+    }
+    const first = lift(groundOf('river:1'))
+    expect(lift(groundOf('river:1'))).toEqual(first)
+    const [d, w] = lift(groundOf('river:2'))
+    expect(d).toBe(first[0])
+    expect(w).toBeGreaterThan(first[1])
+    displaceTileScene(dry, null)
+    expect((dry.geometry as THREE.PlaneGeometry).parameters.widthSegments).toBe(1)
   })
 })

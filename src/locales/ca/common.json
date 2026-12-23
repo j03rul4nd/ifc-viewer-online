@@ -111,7 +111,9 @@
       "walkGo": "Anar a una superfície",
       "walkExit": "Sortir del recorregut",
       "moveAlways": "Moure la càmera (sempre)",
-      "moveAlwaysHeight": "Pujar / baixar"
+      "moveAlwaysHeight": "Pujar / baixar",
+      "moveArrows": "Moure la càmera (amb l'escena activa)",
+      "mapTurn": "Girar i inclinar el mapa"
     },
     "search": "Cercar eines, elements i accions"
   },

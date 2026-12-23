@@ -286,7 +286,7 @@ const workerIO: ElevIO = {
     const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
     try {
       const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-      const ctx = canvas.getContext('2d')
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
       if (!ctx) throw new Error('2d context unavailable in worker')
       ctx.drawImage(bitmap, 0, 0)
       return { data: ctx.getImageData(0, 0, bitmap.width, bitmap.height).data, width: bitmap.width, height: bitmap.height }
@@ -677,7 +677,7 @@ async function fetchTilePixels(url: string): Promise<Uint8ClampedArray> {
   const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
   try {
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-    const ctx = canvas.getContext('2d')
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw new Error('2d context unavailable in worker')
     ctx.drawImage(bitmap, 0, 0)
     return pickTilePixels(ctx.getImageData(0, 0, bitmap.width, bitmap.height).data, bitmap.width, TERRAIN_TILE_DIM)
@@ -704,7 +704,7 @@ async function compositeImagery(
   const { startX, startY, count } = imageryTileRange(cx, cy, zoom, imageryZoom)
   const px = count * TERRAIN_TILE_DIM // ≤ 12·256 = 3072 (Δz capped at 2)
   const canvas = new OffscreenCanvas(px, px)
-  const ctx = canvas.getContext('2d')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) throw new Error('2d context unavailable in worker')
   ctx.fillStyle = FILL_COLOR
   ctx.fillRect(0, 0, px, px)
@@ -777,7 +777,8 @@ async function paintVectorSlot(
   const tile = await vectorTile(v.template, f.cz, f.cx, f.cy)
   const D = TERRAIN_TILE_DIM
   const slot = new OffscreenCanvas(D, D)
-  const ctx = slot.getContext('2d')
+  // In memory, not on the GPU: see basemap-paint.worker.
+  const ctx = slot.getContext('2d', { willReadFrequently: true })
   if (!ctx) return
   paintTile(ctx as unknown as CanvasRenderingContext2D, getMapStyle(v.styleId), tile ? [{
     tile, left: Math.round(f.ox * D), top: Math.round(f.oy * D),

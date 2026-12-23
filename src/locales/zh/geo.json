@@ -1,4 +1,10 @@
 {
+  "compass": {
+    "label": "指南针",
+    "north": "将正北转到上方",
+    "fromAbove": "从上方查看",
+    "tilted": "以 3D 查看"
+  },
   "panel": {
     "title": "地图",
     "close": "关闭面板",

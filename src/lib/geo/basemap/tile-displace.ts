@@ -17,10 +17,11 @@
 // relief arrives, and keeps the level of detail measured from the old plane.
 
 import * as THREE from 'three'
-import { coarseTexelN, sampleCoarseN, type CoarseDem } from '../coarse-dem'
+import { coarseTexelN, latticeSurfaceN, sampleCoarseN, type CoarseDem } from '../coarse-dem'
 import { WEB_MERCATOR_WORLD_M } from '../geo-math'
 import { isMontane } from '../feature-variation'
 import { naturalGroundColor, natureLines } from '../natural-ground'
+import { tileBedM, type TileGround } from './tile-ground'
 import { TILE_NATURE, attachNature, natureOffset, setNatureMontane } from '../natural-ground-shader'
 
 export interface TileRelief {
@@ -35,6 +36,8 @@ export interface TileRelief {
    * stood before WP2, the patch rim's datum. Without it, the relief itself.
    */
   lodDatumM?: number
+  /** What the scene lays on the tiles, and the water they are held under (tile-ground). */
+  ground?: TileGround | null
 }
 
 /**
@@ -53,6 +56,24 @@ export const TILE_GRID_MIN = 1
  * 65² still ≈4 fps there with the city cells on: hills seen from kilometres away.
  */
 export const TILE_GRID_FAR = 8
+/**
+ * Segments of a tile with water in it, up to four per DEM sample: fine enough for
+ * the ground to go down close to the bank. Still on the same surface.
+ */
+export const TILE_GRID_WATER = 64
+/**
+ * Segments of a z14 tile with something laid on it: one per sample. Only the few
+ * such tiles, not the horizon's (see TILE_GRID_FAR).
+ */
+export const TILE_GRID_COVERED = 64
+/**
+ * How far a tile wider than that is lowered under a covered or wet place, metres. It is
+ * on screen near the camera only while the sharp ones load, and too coarse to
+ * follow the ground: it hid half a park for those seconds.
+ */
+export const WIDE_TILE_SINK_M = 8
+/** Samples across the widest tile that is (z10): beyond, the near ground is a speck of it. */
+const WIDE_TILE_TEXELS = 1024
 
 /** Grid segments per side for a tile `sizeN` normalized units wide. */
 export function tileGridSegments(sizeN: number, dem: CoarseDem): number {
@@ -75,7 +96,9 @@ interface FlatTile {
 }
 
 const FLAT = Symbol('flatTile')
-type TileMesh = THREE.Mesh & { [FLAT]?: FlatTile & { segments: number } }
+/** What a tile was last lifted onto: the same again needs no work. */
+interface Lifted { dem: CoarseDem; anchorM: number; metresToN: number; cz: number; key: string }
+type TileMesh = THREE.Mesh & { [FLAT]?: FlatTile & { segments: number; lifted: Lifted | null } }
 
 function readFlat(mesh: TileMesh): FlatTile | null {
   if (mesh[FLAT]) return mesh[FLAT]
@@ -121,10 +144,15 @@ function bakeTileNature(geometry: THREE.BufferGeometry, relief: TileRelief | nul
     geometry.setAttribute('aNature', attr)
   }
   if (!relief) return
+  // The colours are worked out on the grid the tile has without water: a finer
+  // one says nothing more about the ground, and only reads between them.
+  const { width: w, height: h0 } = (geometry as THREE.PlaneGeometry).parameters
+  const own = Math.min(segments, tileGridSegments(w, relief.dem)), verts = own + 1
+  const tone = own === segments ? attr.array as Float32Array : new Float32Array(verts * verts * 3)
   const lines = natureLines(reliefLatDeg(relief))
   const metresN = 1 / relief.metresToN
-  for (let i = 0; i < pos.count; i++) {
-    const x = cx + pos.getX(i), y = cy + pos.getY(i)
+  for (let i = 0; i < verts * verts; i++) {
+    const x = cx + ((i % verts) / own - 0.5) * w, y = cy + (0.5 - Math.floor(i / verts) / own) * h0
     const h = sampleCoarseN(relief.dem, x, y)
     // Slope from the DEM itself, one texel either side.
     const d = coarseTexelN(relief.dem)
@@ -138,7 +166,18 @@ function bakeTileNature(geometry: THREE.BufferGeometry, relief: TileRelief | nul
     const lambert = (-gx * SUN[0] - gy * SUN[1] + SUN[2]) / len
     const shade = 0.72 + 0.34 * Math.max(0, lambert)
     natureTone.setRGB(c.r * shade, c.g * shade, c.b * shade, THREE.SRGBColorSpace)
-    attr.setXYZ(i, natureTone.r, natureTone.g, natureTone.b)
+    tone[i * 3] = natureTone.r; tone[i * 3 + 1] = natureTone.g; tone[i * 3 + 2] = natureTone.b
+  }
+  if (own !== segments) {
+    const side = segments + 1, out = attr.array as Float32Array
+    for (let k = 0; k < side * side; k++) {
+      const u = ((k % side) / segments) * own, v = (Math.floor(k / side) / segments) * own
+      const i = Math.min(own - 1, Math.floor(u)), j = Math.min(own - 1, Math.floor(v)), s = u - i, t = v - j
+      const a = (j * verts + i) * 3, b = a + verts * 3
+      for (let c = 0; c < 3; c++) {
+        out[k * 3 + c] = (tone[a + c] * (1 - s) + tone[a + 3 + c] * s) * (1 - t) + (tone[b + c] * (1 - s) + tone[b + 3 + c] * s) * t
+      }
+    }
   }
   attr.needsUpdate = true
 }
@@ -151,7 +190,27 @@ export function displaceTileScene(scene: THREE.Object3D, relief: TileRelief | nu
     if (!(mesh as THREE.Mesh).isMesh) return
     const flat = readFlat(mesh)
     if (!flat) return
-    const segments = relief ? tileGridSegments(flat.w, relief.dem) : 1
+    // The plugin stands the mesh at its box's centre z, which the bounds plugin
+    // below moves to the tile's own relief: vertices are relative to it.
+    const cx = mesh.position.x, cy = mesh.position.y, cz = mesh.position.z
+    const texels = relief ? Math.round(flat.w / coarseTexelN(relief.dem)) : 0
+    const ground = texels > 0 && texels <= WIDE_TILE_TEXELS ? relief?.ground ?? null : null
+    const rect = [cx - flat.w / 2, cy - flat.h / 2, cx + flat.w / 2, cy + flat.h / 2] as const
+    const near = ground?.near(...rect) ?? null
+    const covered = !!ground && texels > TILE_GRID_MAX && ground.covered(...rect)
+    const key = `${covered}|${near?.key ?? ''}`
+    const last = mesh[FLAT]?.lifted
+    // A new block of the district asks for every tile again; the ones with the
+    // same water and nothing new on them are as they were.
+    if (relief && last && last.dem === relief.dem && last.anchorM === relief.anchorM
+      && last.metresToN === relief.metresToN && last.cz === cz && last.key === key) return
+    const wet = !!near && ground!.touches(...rect, near)
+    let segments = relief ? tileGridSegments(flat.w, relief.dem) : 1
+    let sinkM = 0
+    if (texels > TILE_GRID_COVERED) sinkM = wet || covered ? WIDE_TILE_SINK_M : 0
+    else if (texels > TILE_GRID_MAX) segments = wet || covered ? Math.min(TILE_GRID_COVERED, texels) : segments
+    else if (wet) segments = Math.min(TILE_GRID_WATER, texels * 4)
+    const levelAt = wet && texels <= TILE_GRID_COVERED ? near!.levelAt : null
     let geometry = mesh.geometry as THREE.PlaneGeometry
     if (!mesh[FLAT] || mesh[FLAT].segments !== segments) {
       const next = new THREE.PlaneGeometry(flat.w, flat.h, segments, segments)
@@ -164,21 +223,25 @@ export function displaceTileScene(scene: THREE.Object3D, relief: TileRelief | nu
       geometry.dispose()
       mesh.geometry = next
       geometry = next
-      mesh[FLAT] = { ...flat, segments }
+      mesh[FLAT] = { ...flat, segments, lifted: null }
     }
+    mesh[FLAT].lifted = relief && { dem: relief.dem, anchorM: relief.anchorM, metresToN: relief.metresToN, cz, key }
     const pos = geometry.getAttribute('position') as THREE.BufferAttribute
-    // The plugin stands the mesh at its box's centre z, which the bounds plugin
-    // below moves to the tile's own relief: vertices are relative to it.
-    const cx = mesh.position.x, cy = mesh.position.y, cz = mesh.position.z
+    const bed = levelAt && tileBedM(levelAt, segments,
+      (i) => cx + (i / segments - 0.5) * flat.w, (j) => cy + (0.5 - j / segments) * flat.h)
     for (let i = 0; i < pos.count; i++) {
-      pos.setZ(i, (relief
-        ? (sampleCoarseN(relief.dem, cx + pos.getX(i), cy + pos.getY(i)) - relief.anchorM) * relief.metresToN
-        : 0) - cz)
+      const x = cx + pos.getX(i), y = cy + pos.getY(i)
+      // Between two samples the lattice's own surface, so the bank meets its neighbours.
+      const h = !relief ? 0 : bed ? Math.min(bed[i], latticeSurfaceN(relief.dem, x, y)) : sampleCoarseN(relief.dem, x, y)
+      pos.setZ(i, (relief ? (h - sinkM - relief.anchorM) * relief.metresToN : 0) - cz)
     }
     pos.needsUpdate = true
     geometry.computeBoundingBox()
     geometry.computeBoundingSphere()
-    bakeTileNature(geometry, relief, segments, cx, cy)
+    // Its colours are the ground's own: water alone does not change them.
+    if (last?.dem !== relief?.dem || last?.metresToN !== relief?.metresToN || !geometry.getAttribute('aNature')) {
+      bakeTileNature(geometry, relief, segments, cx, cy)
+    }
     const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
     for (const m of materials) {
       if ((m as THREE.MeshBasicMaterial).isMeshBasicMaterial) {

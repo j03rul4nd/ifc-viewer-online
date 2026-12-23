@@ -18,6 +18,7 @@
  * as "I cannot get away from the one I focused", because you could not.
  */
 
+import type { DragKind, MapDrag } from './camera-map'
 import { wheelNotches, type Traveller } from './camera-travel'
 
 /** The slice of camera-controls this module touches. */
@@ -30,6 +31,8 @@ export interface NavigableControls<A> {
   restThreshold: number
   infinityDolly: boolean
   mouseButtons: { left: A; middle: A; right: A }
+  /** What one, two and three fingers do. */
+  touches?: { one: unknown; two: unknown; three: unknown }
   /** Off while a gizmo, a grip or a touch aim owns the pointer. */
   enabled?: boolean
 }
@@ -63,6 +66,12 @@ export interface NavOptions<A> {
   /** Turns the wheel into travel (camera-travel). Without it, or where it
    * declines (plans, elevations), the wheel is camera-controls' zoom. */
   traveller?: Traveller
+  /** Pans, and seats the orbit's pivot, while the map is on (camera-map). */
+  mapDrag?: MapDrag
+  /** camera-controls' ACTION.NONE: a button whose drag `mapDrag` moves. */
+  noneAction?: A
+  /** camera-controls' ACTION.ROTATE; the left button's own when left out. */
+  rotateAction?: A
   /** Shorter values make camera motion settle sooner. */
   smoothTime?: number
   draggingSmoothTime?: number
@@ -81,6 +90,8 @@ export interface NavOptions<A> {
 }
 
 const WHEEL_BURST_WINDOW_MS = 160
+/** A touchpad swipe keeps its axis until the wheel has been quiet this long. */
+const WHEEL_AXIS_MS = 250
 /**
  * How fast a sustained gesture reaches full speed. Raised from 0.22: crossing a
  * site meant a dozen unhurried wheel clicks before the ramp bit, which is the
@@ -118,6 +129,17 @@ export function classifyWheel(e: { deltaY: number; deltaMode: number; ctrlKey: b
   return { kind: 'pinch', deltaY: e.deltaMode === 0 ? e.deltaY * PINCH_DELTA_SCALE : e.deltaY }
 }
 
+/** Call it to unbind. */
+export interface NavBinding {
+  (): void
+  /**
+   * Let go of whatever is held or moving, and put every button and finger back
+   * to its own job. For whoever is about to take the buttons over: what a drag
+   * lends them in the meantime is not theirs to remember.
+   */
+  cancel(): void
+}
+
 /**
  * Wire up panning, cursor-directed zoom and the Shift override.
  *
@@ -134,13 +156,16 @@ export function bindNavigation<A>(
     burstDollySpeed = 5,
     wheelTarget,
     traveller,
+    mapDrag,
+    noneAction,
+    rotateAction = controls.mouseButtons.left,
     smoothTime = 0.12,
     draggingSmoothTime = 0.065,
     restThreshold = 0.01,
     truckSpeed = 2,
     rightDragThresholdPx = 4,
   }: NavOptions<A>,
-): () => void {
+): NavBinding {
   controls.dollyToCursor = true
   controls.dollySpeed = dollySpeed
   controls.truckSpeed = truckSpeed
@@ -187,19 +212,137 @@ export function bindNavigation<A>(
   // permanently panning on left-drag with no way back.
   let restore: A | null = null
 
+  /** Fingers on the canvas, and where they are. */
+  const touches = new Map<number, Readonly<{ x: number; y: number }>>()
+
+  // On the map a pan takes hold of the ground itself. camera-controls still
+  // sees the press (the render governor lives off its events), with an action
+  // that moves nothing.
+  let pressed: 'left' | 'middle' | 'right' | null = null
+  let pressedId: number | undefined
+  let muted: A | null = null
+  /** `at`: when the button came up, for a map that was let go while moving. */
+  const endDrag = (at?: number): void => {
+    if (pressed && muted !== null) controls.mouseButtons[pressed] = muted
+    pressed = null
+    muted = null
+    mapDrag?.release(at)
+  }
+  // Over the map the fingers are ours, as the buttons are: one holds the map, two
+  // pinch, twist and tilt. camera-controls gets them back once all are up.
+  let fingerActions: { one: unknown; two: unknown; three: unknown } | null = null
+  const muteFingers = (): void => {
+    if (fingerActions || !controls.touches || noneAction === undefined) return
+    fingerActions = { ...controls.touches }
+    Object.assign(controls.touches, { one: noneAction, two: noneAction, three: noneAction })
+  }
+  const freeFingers = (): void => {
+    if (fingerActions && controls.touches) Object.assign(controls.touches, fingerActions)
+    fingerActions = null
+  }
+  let pinching = false
+  /** A finger more or less over the map. False: it is not ours. */
+  const fingersChanged = (e: PointerEvent): boolean => {
+    if (!mapDrag || !controls.touches || (!fingerActions && !mapDrag.free())) return false
+    const down = [...touches]
+    // Two that become one: it goes on holding whatever it is on.
+    const after = pinching
+    endDrag()
+    pinching = false
+    if (down.length === 1) {
+      const [[id, p]] = down
+      pressed = 'left'
+      pressedId = id
+      const orbit = (): void => { if (fingerActions) Object.assign(controls.touches!, { one: fingerActions.one }) }
+      if (mapDrag.press(after ? 'pan' : 'grab', p.x, p.y, orbit)) muteFingers()
+    } else {
+      muteFingers()
+      if (controls.touches) controls.touches.one = noneAction
+      pinching = down.length === 2
+      if (pinching) mapDrag.pinch(down[0][1], down[1][1])
+    }
+    return e.pointerType === 'touch'
+  }
+  const onDragUp = (event: Event): void => {
+    const e = event as PointerEvent
+    if (e.pointerType !== 'touch') { endDrag(e.timeStamp); return }
+    if (!touches.delete(e.pointerId)) return
+    if (touches.size > 0 && fingerActions) fingersChanged(e)
+    else if (touches.size === 0 || e.pointerId === pressedId) endDrag(pinching ? undefined : e.timeStamp)
+    if (touches.size === 0) { pinching = false; freeFingers() }
+  }
+  const onDragCancel = (event: Event): void => {
+    touches.delete((event as PointerEvent).pointerId)
+    endDrag()
+    pinching = false
+    if (touches.size === 0) freeFingers()
+  }
+  /** A press anywhere, a wheel or a key: the hand takes the camera back. */
+  const stopMoving = (): void => mapDrag?.stop()
+  const startDrag = (event: Event): void => {
+    const e = event as PointerEvent
+    endDrag()
+    if (!mapDrag || controls.enabled === false || e.button === undefined) return
+    if (e.shiftKey) engage()
+    if (e.pointerType === 'touch' && fingersChanged(e)) return
+    // Without the map, a second finger is camera-controls' pinch, and moving the
+    // pivot under it throws the camera sideways. Nothing until all have been up.
+    if (e.pointerType === 'touch' && [...touches.keys()].some((id) => id !== e.pointerId)) return
+    const button = e.pointerType === 'touch' ? 'left' : (['left', 'middle', 'right'] as const)[e.button]
+    if (!button) return
+    const action = controls.mouseButtons[button]
+    // Walking, the left button looks around and is not ours.
+    if (action === noneAction) return
+    pressed = button
+    pressedId = e.pointerId
+    const pans = action === truckAction && e.pointerType !== 'touch'
+    // Over the map the left button moves it and the others turn, as in Google
+    // Earth. Without a map, or with a tool in hand, the buttons keep their jobs.
+    let kind: DragKind = pans ? 'pan' : 'orbit'
+    if (e.pointerType !== 'touch' && !(button === 'left' && pans) && mapDrag.free()) {
+      kind = button === 'left' && !e.ctrlKey ? 'grab' : 'turn'
+    }
+    const orbit = (): void => { controls.mouseButtons[button] = rotateAction }
+    if (mapDrag.press(kind, e.clientX, e.clientY, orbit) && noneAction !== undefined) {
+      muted = action
+      controls.mouseButtons[button] = noneAction
+    }
+  }
+  const onDragMove = (event: Event): void => {
+    const e = event as PointerEvent
+    const finger = touches.has(e.pointerId)
+    if (finger) touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (finger && pinching) {
+      if (controls.enabled === false) { endDrag(); pinching = false; return }
+      const [a, b] = [...touches.values()]
+      mapDrag?.pinchMove(a, b)
+      return
+    }
+    // Another finger may be moving over a panel.
+    if (!pressed || e.pointerId !== pressedId) return
+    // A release over another window is never seen, and a gizmo pressed under
+    // the cursor takes the pointer after us.
+    if (e.buttons === 0 || controls.enabled === false) endDrag()
+    else mapDrag?.move(e.clientX, e.clientY, e.timeStamp)
+  }
+
   const engage = (): void => {
-    if (restore !== null) return
+    // In mid-drag the button is muted, and that is not what to restore: the key
+    // repeats, and takes effect at the next press.
+    if (restore !== null || (pressed === 'left' && muted !== null)) return
     restore = controls.mouseButtons.left
     controls.mouseButtons.left = truckAction
   }
 
   const release = (): void => {
     if (restore === null) return
+    if (pressed === 'left') endDrag()
     controls.mouseButtons.left = restore
     restore = null
   }
 
   const onKey = (event: Event): void => {
+    if (event.type === 'keydown') stopMoving()
     if ((event as KeyboardEvent).key !== 'Shift') return
     if (event.type === 'keydown') engage()
     else release()
@@ -207,7 +350,8 @@ export function bindNavigation<A>(
 
   // A window that loses focus mid-drag never sees the keyup — alt-tab away
   // while panning and the left button would stay stuck on pan forever.
-  const onBlur = (): void => { release() }
+  const onBlur = (): void => { release(); endDrag(); pinching = false; freeFingers() }
+  const cancel = (): void => { onBlur(); stopMoving() }
 
   // camera-controls uses a multiplicative dolly. That is ideal across scans of
   // wildly different scale, but a low constant speed makes backing out from a
@@ -216,8 +360,10 @@ export function bindNavigation<A>(
   // normalisation and dolly-to-cursor implementation.
   let lastWheelAt = Number.NEGATIVE_INFINITY
   let lastWheelDirection = 0
+  let lastWheelAxis: 'forward' | 'side' | undefined
   let burst = 0
   const onWheel = (event: Event): void => {
+    stopMoving()
     const wheel = event as WheelEvent
     const kind = classifyWheel(wheel)
     if (kind.kind === 'pinch' && typeof WheelEvent !== 'undefined' && event.target) {
@@ -235,11 +381,12 @@ export function bindNavigation<A>(
       event.target.dispatchEvent(again)
       return
     }
-    const notches = wheelNotches(wheel)
+    const now = Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now()
+    const notches = wheelNotches(wheel, now - lastWheelAt <= WHEEL_AXIS_MS ? lastWheelAxis : undefined)
     const direction = Math.sign(notches.side || -notches.forward)
     if (direction === 0) return
+    lastWheelAxis = notches.side ? 'side' : 'forward'
 
-    const now = Number.isFinite(event.timeStamp) ? event.timeStamp : performance.now()
     if (direction === lastWheelDirection && now - lastWheelAt <= WHEEL_BURST_WINDOW_MS) {
       // By notches, not events: a touchpad sends dozens of tiny ones.
       burst = Math.min(1, burst + WHEEL_BURST_STEP * Math.min(1, Math.abs(notches.side || notches.forward)))
@@ -249,7 +396,7 @@ export function bindNavigation<A>(
     lastWheelAt = now
     lastWheelDirection = direction
 
-    if (controls.enabled !== false && traveller?.wheel(wheel, burst)) {
+    if (controls.enabled !== false && traveller?.wheel(wheel, burst, notches)) {
       event.preventDefault()
       event.stopImmediatePropagation()
       return
@@ -267,7 +414,14 @@ export function bindNavigation<A>(
 
   // A pinch gesture does not emit wheel events on every platform. Do not let a
   // previous accelerated wheel-out speed leak into the next touch gesture.
-  const onPointerDown = (): void => {
+  const onPointerDown = (event: Event): void => {
+    const e = event as PointerEvent
+    if (e.pointerType === 'touch') {
+      // The first finger down is alone: one whose release was never seen is not there.
+      if (e.isPrimary) touches.clear()
+      touches.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    }
+    startDrag(event)
     controls.dollySpeed = dollySpeed
     // A pinch may dolly in; leave the inward behaviour armed for it.
     controls.infinityDolly = true
@@ -345,14 +499,12 @@ export function bindNavigation<A>(
   // does, so the viewer needs no second path. A second finger (pinch) or any
   // travel past the drag threshold cancels it: that is an orbit, not a press.
   const LONG_PRESS_MS = 520
-  const touches = new Set<number>()
   let press: { id: number; x: number; y: number; target: EventTarget | null; timer: ReturnType<typeof setTimeout> } | null = null
   const cancelPress = (): void => { if (press) { clearTimeout(press.timer); press = null } }
 
   const onTouchDown = (event: Event): void => {
     const e = event as PointerEvent
     if (e.pointerType !== 'touch') return
-    touches.add(e.pointerId)
     cancelPress()
     if (touches.size !== 1) return
     const target = e.target
@@ -380,7 +532,6 @@ export function bindNavigation<A>(
   }
   const onTouchEnd = (event: Event): void => {
     const e = event as PointerEvent
-    touches.delete(e.pointerId)
     if (press && e.pointerId === press.id) cancelPress()
   }
 
@@ -392,6 +543,11 @@ export function bindNavigation<A>(
   keyTarget.addEventListener('keydown', onKey)
   keyTarget.addEventListener('keyup', onKey)
   keyTarget.addEventListener('blur', onBlur)
+  // Capture: the pivot is seated before camera-controls turns around it.
+  keyTarget.addEventListener('pointermove', onDragMove, true)
+  keyTarget.addEventListener('pointerup', onDragUp, true)
+  keyTarget.addEventListener('pointercancel', onDragCancel, true)
+  keyTarget.addEventListener('pointerdown', stopMoving, true)
   keyTarget.addEventListener('pointerdown', onRightDown)
   keyTarget.addEventListener('pointermove', onRightMove)
   keyTarget.addEventListener('pointerup', onRightUp)
@@ -401,10 +557,17 @@ export function bindNavigation<A>(
   wheelTarget?.addEventListener('wheel', onWheel, true)
   wheelTarget?.addEventListener('pointerdown', onPointerDown, true)
 
-  return () => {
+  const unbind = (): void => {
     keyTarget.removeEventListener('keydown', onKey)
     keyTarget.removeEventListener('keyup', onKey)
     keyTarget.removeEventListener('blur', onBlur)
+    keyTarget.removeEventListener('pointermove', onDragMove, true)
+    keyTarget.removeEventListener('pointerup', onDragUp, true)
+    keyTarget.removeEventListener('pointercancel', onDragCancel, true)
+    keyTarget.removeEventListener('pointerdown', stopMoving, true)
+    endDrag()
+    freeFingers()
+    stopMoving()
     keyTarget.removeEventListener('pointerdown', onRightDown)
     keyTarget.removeEventListener('pointermove', onRightMove)
     keyTarget.removeEventListener('pointerup', onRightUp)
@@ -419,4 +582,5 @@ export function bindNavigation<A>(
     traveller?.dispose()
     release()
   }
+  return Object.assign(unbind, { cancel })
 }

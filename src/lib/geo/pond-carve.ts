@@ -38,12 +38,13 @@ const BANDED_MIN_VERTICES = 32
  */
 export function ringTester(ring: ReadonlyArray<P>): (x: number, y: number) => boolean {
   const n = ring.length
-  if (n < BANDED_MIN_VERTICES) return (x, y) => inRing({ x, y }, ring)
-  let y0 = Infinity, y1 = -Infinity
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
   for (const p of ring) {
     if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) return (x, y) => inRing({ x, y }, ring)
-    y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y)
+    x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y)
   }
+  // Outside the ring's box first: a lagoon asks each of its islands about every point.
+  if (n < BANDED_MIN_VERTICES) return (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && inRing({ x, y }, ring)
   const bands = Math.max(1, Math.min(4096, n >> 1))
   const h = (y1 - y0) / bands
   if (!(h > 0)) return (x, y) => inRing({ x, y }, ring)
@@ -56,7 +57,7 @@ export function ringTester(ring: ReadonlyArray<P>): (x: number, y: number) => bo
     for (let b = b0; b <= b1; b++) lists[b].push(i)
   }
   return (x, y) => {
-    if (!(y >= y0 && y <= y1)) return false
+    if (!(y >= y0 && y <= y1 && x >= x0 && x <= x1)) return false
     let inside = false
     for (const i of lists[bandOf(y)]) {
       const a = ring[i], b = ring[i === 0 ? n - 1 : i - 1]
@@ -81,6 +82,8 @@ export function pondLevelM(ring: ReadonlyArray<P>, groundM: (x: number, y: numbe
  */
 export function carvePonds(
   rings: ReadonlyArray<ReadonlyArray<P>>, levelsM: ReadonlyArray<number>,
+  /** The islands of each pond, parallel: their ground is not a bed. */
+  islands: ReadonlyArray<ReadonlyArray<ReadonlyArray<P>>> = [],
 ): (x: number, y: number, measuredM: number) => number {
   if (rings.length === 0) return (_x, _y, h) => h
   const boxes = rings.map((r) => {
@@ -89,11 +92,12 @@ export function carvePonds(
     return { x0, x1, y0, y1 }
   })
   const tests = rings.map(ringTester)
+  const isles = rings.map((_, k) => (islands[k] ?? []).map(ringTester))
   return (x, y, h) => {
     for (let k = 0; k < rings.length; k++) {
       const b = boxes[k]
       if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) continue
-      if (tests[k](x, y)) return Math.min(h, levelsM[k] - POND_BED_DEPTH_M)
+      if (tests[k](x, y) && !isles[k].some((on) => on(x, y))) return Math.min(h, levelsM[k] - POND_BED_DEPTH_M)
     }
     return h
   }

@@ -111,7 +111,9 @@
       "walkGo": "Ir a una superficie",
       "walkExit": "Salir del recorrido",
       "moveAlways": "Mover la cámara (siempre)",
-      "moveAlwaysHeight": "Subir / bajar"
+      "moveAlwaysHeight": "Subir / bajar",
+      "moveArrows": "Mover la cámara (con la escena activa)",
+      "mapTurn": "Girar e inclinar el mapa"
     },
     "search": "Buscar herramientas, elementos y acciones"
   },

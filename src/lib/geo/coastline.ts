@@ -235,6 +235,8 @@ export type SeaQuality = 'exact' | 'partial' | 'approximate' | 'none'
 
 export interface SeaBuild {
   rings: LatLon[][]
+  /** The islands standing in each ring, parallel to `rings`. */
+  holes: LatLon[][][]
   quality: SeaQuality
   /** Why each rejected ring was rejected, for the report. */
   rejected: string[]
@@ -285,7 +287,15 @@ export function buildSea(
   ways: ReadonlyArray<ReadonlyArray<LatLon>>,
   bbox: CoastlineBbox,
 ): SeaBuild {
-  const raw = walkSeaRings(ways, bbox)
+  const { shores, islands, lagoons } = sortChains(joinChains(ways), bbox)
+  const raw = [...walkSeaRings(shores, bbox), ...lagoons]
+  // Islands and no other shore in the box: everything round them is sea.
+  if (raw.length === 0 && islands.length > 0 && !shores.some((c) => reaches(c, bbox))) {
+    raw.push([
+      { lat: bbox.south, lon: bbox.west }, { lat: bbox.south, lon: bbox.east },
+      { lat: bbox.north, lon: bbox.east }, { lat: bbox.north, lon: bbox.west },
+    ])
+  }
   const rings: LatLon[][] = []
   const rejected: string[] = []
 
@@ -301,12 +311,86 @@ export function buildSea(
   }
 
   if (rings.length > 0) {
-    return { rings, quality: rejected.length === 0 ? 'exact' : 'partial', rejected }
+    return { rings, holes: islandsIn(rings, islands), quality: rejected.length === 0 ? 'exact' : 'partial', rejected }
   }
 
   const approx = approximateSea(ways, bbox)
-  if (approx) return { rings: [approx], quality: 'approximate', rejected }
-  return { rings: [], quality: 'none', rejected }
+  if (approx) return { rings: [approx], holes: islandsIn([approx], islands), quality: 'approximate', rejected }
+  return { rings: [], holes: [], quality: 'none', rejected }
+}
+
+/**
+ * Tell the shores that cross the box from the loops that do not.
+ *
+ * A closed chain — an island, or a peninsula mapped as one — has no beginning,
+ * but the clip needs one: started at a vertex INSIDE the box, its first and last
+ * runs both hang from that vertex instead of from the edge, both were dropped,
+ * and the sea closed straight over the land. All of Katajanokka, in Helsinki,
+ * lay under water. So a loop that leaves the box starts outside it.
+ *
+ * One that never leaves crosses nothing, and is a hole in the sea round it — or,
+ * drawn the other way round (water on the right is then the inside), a lagoon.
+ */
+function sortChains(
+  chains: ReadonlyArray<LatLon[]>, bbox: CoastlineBbox,
+): { shores: LatLon[][]; islands: LatLon[][]; lagoons: LatLon[][] } {
+  const shores: LatLon[][] = []
+  const islands: LatLon[][] = []
+  const lagoons: LatLon[][] = []
+  for (const chain of chains) {
+    if (chain.length < 4 || !same(chain[0], chain[chain.length - 1])) { shores.push(chain); continue }
+    const loop = chain.slice(0, -1)
+    const out = loop.findIndex((q) => !inside(q, bbox))
+    if (out >= 0) {
+      shores.push([...loop.slice(out), ...loop.slice(0, out), loop[out]])
+      continue
+    }
+    if (ringProblems(loop, 1).length > 0) continue
+    let twice = 0
+    for (let i = 0, j = loop.length - 1; i < loop.length; j = i++) {
+      twice += (loop[j].lon - loop[0].lon) * (loop[i].lat - loop[0].lat)
+        - (loop[i].lon - loop[0].lon) * (loop[j].lat - loop[0].lat)
+    }
+    // Anticlockwise keeps the land, on the left, inside.
+    ;(twice > 0 ? islands : lagoons).push(loop)
+  }
+  return { shores, islands, lagoons }
+}
+
+/** Whether any of a chain lies in the box. */
+function reaches(chain: ReadonlyArray<LatLon>, bbox: CoastlineBbox): boolean {
+  for (let i = 1; i < chain.length; i++) if (clipSegment(chain[i - 1], chain[i], bbox)) return true
+  return false
+}
+
+function contains(ring: ReadonlyArray<LatLon>, q: LatLon): boolean {
+  let hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j]
+    if ((a.lat > q.lat) !== (b.lat > q.lat)
+      && q.lon < ((b.lon - a.lon) * (q.lat - a.lat)) / (b.lat - a.lat) + a.lon) hit = !hit
+  }
+  return hit
+}
+
+/** Each island under the ring it stands in; one that stands in none is dropped. */
+function islandsIn(rings: ReadonlyArray<LatLon[]>, islands: ReadonlyArray<LatLon[]>): LatLon[][][] {
+  const out: LatLon[][][] = rings.map(() => [])
+  for (const isle of islands) {
+    const i = rings.findIndex((r) => contains(r, isle[0]))
+    if (i >= 0) out[i].push(isle)
+  }
+  return out
+}
+
+/**
+ * Whether an edge of a sea ring is where the sea was CUT rather than a shore:
+ * the box edges run exactly along a meridian or a parallel, and a surveyed coast
+ * does not for any length. Given as the edge's extent in metres.
+ */
+export function isSeaCut(dxM: number, dyM: number): boolean {
+  const x = Math.abs(dxM), y = Math.abs(dyM)
+  return Math.min(x, y) < 1e-3 && Math.max(x, y) > 20
 }
 
 /** Drop a vertex that repeats the one before it. Closing repeats are untouched. */
@@ -433,14 +517,13 @@ export function approximateSea(
   return ringMetrics(out).areaM2 > 0 ? out : null
 }
 
-/** The exact answer: the boundary walk, unvalidated. */
+/** The exact answer: the boundary walk over joined chains, unvalidated. */
 function walkSeaRings(
-  ways: ReadonlyArray<ReadonlyArray<LatLon>>,
+  chains: ReadonlyArray<ReadonlyArray<LatLon>>,
   bbox: CoastlineBbox,
 ): LatLon[][] {
-  if (ways.length === 0) return []
   const paths: ClippedPath[] = []
-  for (const chain of joinChains(ways)) paths.push(...clipChain(chain, bbox))
+  for (const chain of chains) paths.push(...clipChain(chain, bbox))
   if (paths.length === 0) return []
 
   const used = new Array<boolean>(paths.length).fill(false)

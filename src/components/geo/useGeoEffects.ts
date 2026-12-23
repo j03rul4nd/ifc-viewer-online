@@ -19,6 +19,7 @@ import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
 import { resolvePlacement } from '../../lib/geo/placement'
 import { lowerDetail } from '../../lib/geo/scene-budget'
 import { FEATURE_KINDS, type FeatureKind } from '../../lib/geo/osm-features'
+import { TOUCH_SLOP_PX } from '../../lib/measure/touch-gesture'
 import type { ViewerAPI } from '../../lib/viewer'
 import type { GeoSystemAPI } from '../../lib/geo/geo-system'
 import { resolveFeatureProvenance, type ProvenanceSource } from '../../lib/geo/provenance'
@@ -299,7 +300,15 @@ export function useGeoEffects(
     let geo: GeoSystemAPI | null = null
     void getGeo()?.then((g) => { if (!cancelled) geo = g })
 
+    // A drag also ends in a click: orbiting must not inspect what it stops on.
+    // A finger gets the slack the viewer's own selection gives it (viewer.ts
+    // onPointerUp); held longer it was the menu. A mouse may take its time.
+    let press: { x: number; y: number; at: number; touch: boolean } | null = null
+    const onDown = (e: PointerEvent): void => { press = { x: e.clientX, y: e.clientY, at: e.timeStamp, touch: e.pointerType === 'touch' } }
+
     const onClick = (e: MouseEvent): void => {
+      if (press && (Math.hypot(e.clientX - press.x, e.clientY - press.y) > (press.touch ? TOUCH_SLOP_PX : 5)
+        || (press.touch && e.timeStamp - press.at > 500))) return
       // SYNCHRONOUS on purpose: picking inside a promise meant stopPropagation
       // no longer stopped anything, so the same click also deselected the
       // model standing behind the building.
@@ -348,9 +357,11 @@ export function useGeoEffects(
         provenance,
       })
     }
+    canvas.addEventListener('pointerdown', onDown, true)
     canvas.addEventListener('click', onClick, true)
     return () => {
       cancelled = true
+      canvas.removeEventListener('pointerdown', onDown, true)
       canvas.removeEventListener('click', onClick, true)
     }
   }, [mapMode, buildingsEnabled, viewerApiRef, getGeo])

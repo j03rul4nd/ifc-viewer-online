@@ -9,11 +9,12 @@ import { createSceneGizmo, type SceneGizmo, type GizmoOptions } from './scene-gi
 import { safeVoid } from './errors'
 import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
-import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
-import { createTraveller, rayToGround } from './camera-travel'
+import { bindNavigation, PINCH_DOLLY_MARK, type NavBinding } from './camera-nav'
+import { createTraveller, rayToGround, type Vec } from './camera-travel'
+import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, LOOK_AROUND_M, NEAR_PIVOT_M, tether } from './camera-map'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
-import { FrameGate, ResolutionGovernor } from './perf/render-governor'
+import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
 import { ContextLossPolicy } from './perf/context-loss'
 import { rebuildModel } from './perf/model-rebuild'
@@ -585,6 +586,18 @@ export interface ViewerAPI {
    * the ids has geometry.
    */
   frameItems(ids: ReadonlyArray<string>, opts?: CameraPresetOptions): boolean
+  /**
+   * Which way the view looks over the map, in radians clockwise from true north,
+   * and whether from straight above. Null without a map to turn: off, on a plan
+   * or elevation, underground, or walking.
+   */
+  getMapHeading(): { heading: number; fromAbove: boolean } | null
+  /** Called whenever that may have changed, up to once a frame. Returns unsubscribe. */
+  onMapHeadingChange(cb: () => void): () => void
+  /** Turn the map until north is up, around the middle of the view. */
+  turnMapNorth(): void
+  /** See the map from straight above, or at an angle again. */
+  tiltMap(fromAbove: boolean): void
   /**
    * First-person walk mode: WASD to move, left-drag to look, Q/E for height.
    *
@@ -1367,8 +1380,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   if (startedAfterLoadCrash()) { baseDensity = Math.min(baseDensity, 1.25); wr.setPixelRatio(baseDensity) }
   // A 1x screen shows every missing pixel; a dense one hides half of them.
   let resolution = new ResolutionGovernor(baseDensity >= 1.5 ? 0.5 : 0.7)
+  let gesture = new GestureScale(resolution)
+  /** Decided when a gesture starts (fewerPixelsCanHelp). */
+  let mayBlur = false
   let cameraMoving = false
   let lastMoveFrame = 0
+  /** Last camera input while a scan draws fewer points for it; 0 = it draws them all. */
+  let scanBusyAt = 0
   let effectsHeld = false
   /** Set once the engine is up: its slow refresh must not outlive the viewer. */
   let stopEngineRefresh: (() => void) | null = null
@@ -1377,8 +1395,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   /** components.init() draws at once, before the rest of this function has run. */
   let governorReady = false
   let wakes = 0
-  /** A still camera gets its full resolution back after this. */
+  let drawn = 0
+  /** The scene says itself how often it needs drawing (the map): a hover alone changes nothing. */
+  let selfPaced = false
+  /** The camera counts as still after this: the engine is told where it stopped. */
   const SETTLE_MS = 140
+  /**
+   * A still camera gets its full resolution back after this. Longer than the gap
+   * between two wheel notches: each change resizes the canvas, which can stop
+   * the page for a moment.
+   */
+  const RESTORE_MS = 500
   /** `?governor=0`: the engine's own behaviour, to compare or to rule this out. */
   const GOVERNOR_OFF = (() => { try { return new URLSearchParams(window.location.search).get('governor') === '0' } catch { return false } })()
   /** Nothing has changed for this long: the engine may refresh slowly too. */
@@ -1405,11 +1432,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const settleRenderer = (): void => {
     if (!governorReady) return
     cameraMoving = false
-    resolution.pause()
+    gesture.pause()
     // A capture owns the buffer and its size while it runs.
     if (shotSession) return
     setDensity(baseDensity)
     holdEffects(false)
+    wakeRenderer()
+  }
+  /** The camera stopped: the picture sharpens a little later (RESTORE_MS). */
+  const cameraStopped = (): void => {
+    if (!governorReady) return
+    cameraMoving = false
+    gesture.pause()
     wakeRenderer()
   }
   {
@@ -1429,26 +1463,45 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     }
     const seenCam = new THREE.Matrix4()
     const seenProj = new THREE.Matrix4()
-    // What a plain model scene holds. Anything else at the root (the map, water,
-    // particles, splats, a scan arriving) may animate by itself: draw every tick.
+    const cssSize = new THREE.Vector2()
+    // What a plain model scene holds. The map says how often it needs drawing
+    // (redrawInterval). Anything else at the root (particles, splats, a scan
+    // arriving) may animate by itself: draw every tick.
     const still = (o: THREE.Object3D): boolean => !o.visible || (o as THREE.Light).isLight === true || o === grid.three
       || o === selectionBox || o.name === 'measure-overlay' || o.name === 'section-gizmos' || o.name.startsWith('ifc-model-pivot-')
     renderer.update = (): void => {
       if (!renderer.enabled || !renderer.currentWorld) return
-      if (!governorReady) { draw(); return }
       const now = performance.now()
+      // 'rest' does not always come: a map pan sets the pose without a glide,
+      // and a press that moves nothing never rests.
+      if (scanBusyAt && now - Math.max(scanBusyAt, lastMoveFrame) > SETTLE_MS) {
+        scanBusyAt = 0
+        pointCloudInstance?.setInteractionActive(false)
+      }
+      if (!governorReady) { draw(); return }
       const cam = world.camera.three
+      // Relief that arrives late may rise under a camera at rest.
+      keepAboveGround()
       const moved = !seenCam.equals(cam.matrixWorld) || !seenProj.equals(cam.projectionMatrix)
-      const changed = moved || renderer.needsUpdate || !world.scene.three.children.every(still)
-      if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { settleRenderer(); fragmentUpdates.request() }
-      if (!frameGate.shouldRender(now, changed)) return
+      const every = redrawInterval(world.scene.three.children, still)
+      selfPaced = every > 0 && every < Infinity
+      const changed = moved || renderer.needsUpdate || every <= 0
+      if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { cameraStopped(); fragmentUpdates.request() }
+      if (!moved && !cameraMoving && now - lastMoveFrame > RESTORE_MS
+        && (effectsHeld || Math.abs(wr.getPixelRatio() - baseDensity) > 1e-3) && !shotSession) settleRenderer()
+      if (!frameGate.shouldRender(now, changed, every)) return
+      if (import.meta.env.DEV) drawn++
       if (moved && !shotSession) {
         // Judged by the camera, not by input events: walking and turntables count.
-        if (cameraMoving) {
-          const scale = resolution.frame(now, now - lastMoveFrame)
-          holdEffects(scale < 1)
-          setDensity(baseDensity * scale)
+        if (!cameraMoving) {
+          const size = wr.getSize(cssSize)
+          let effects = effectsHeld
+          try { effects ||= postproductionReady && renderer.postproduction.enabled } catch { /* not initialised */ }
+          mayBlur = fewerPixelsCanHelp(size.x * size.y * baseDensity ** 2, baseDensity, effects)
         }
+        const scale = !mayBlur ? 1 : cameraMoving ? gesture.frame(now, now - lastMoveFrame) : gesture.start(now)
+        holdEffects(scale < 1)
+        setDensity(baseDensity * scale)
         cameraMoving = true
         lastMoveFrame = now
         fragmentUpdates.request()
@@ -1460,11 +1513,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     renderer.onResize.add(wakeRenderer)
   }
   // Any press, key or wheel, in the scene or in a panel, may change the picture;
-  // so may a pointer over the canvas (hover highlight).
+  // so may a pointer over the canvas (hover highlight). Over the map a full
+  // drawing is dear and comes soon anyway, and the highlight announces itself:
+  // only a drag or a tool that follows the pointer asks for every frame there.
   const wakeEvents = ['pointerdown', 'pointerup', 'keydown', 'wheel', 'input', 'change', 'drop'] as const
   for (const e of wakeEvents) document.addEventListener(e, wakeRenderer, { capture: true, passive: true })
   document.addEventListener('visibilitychange', wakeRenderer)
-  container.addEventListener('pointermove', wakeRenderer, { passive: true })
+  const onPointerOver = (e: PointerEvent): void => {
+    const follows = !selfPaced || e.buttons !== 0
+      || measureSystem.isActive() || sectionSystem.isPlacing() || sectionSystem.isOverHandle()
+    if (follows) wakeRenderer(); else frameGate.notice(performance.now())
+  }
+  container.addEventListener('pointermove', onPointerOver, { passive: true })
   wr.shadowMap.enabled   = true
   wr.shadowMap.type      = THREE.PCFShadowMap   // PCFSoftShadowMap deprecated in Three.js r175+
 
@@ -1498,6 +1558,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const reloadFromFiles = async (ids: string[]): Promise<void> => {
       const [{ loadingController }, { appBus }] = await Promise.all([import('./loading/controller'), import('./event-bus')])
       const controls = world.camera.controls
+      foldOrbitOffset()
       const position = controls.getPosition(new THREE.Vector3())
       const target = controls.getTarget(new THREE.Vector3())
       offReload?.()
@@ -1919,6 +1980,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // itself; one update per animation frame is both fresher and cheaper.
   const fragmentUpdates = createFrameCoalescer(() => { void fragmentsManager.core.update() })
   const onCameraControl = (): void => {
+    scanBusyAt = performance.now()
     pointCloudInstance?.setInteractionActive(true)
     fragmentUpdates.request()
     // The measurement HUD sits on a projected point: keep it on it. (The system
@@ -1927,7 +1989,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
   }
   const onCameraRest = (): void => {
-    settleRenderer()
+    // Not the end of the gesture: a slow orbit rests between two moves of the
+    // hand. renderer.update sees when the camera has really stopped.
+    wakeRenderer()
+    scanBusyAt = 0
     pointCloudInstance?.setInteractionActive(false)
     fragmentUpdates.request()
     try { measureSystem.cameraChanged() } catch { /* not created yet */ }
@@ -1983,29 +2048,72 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const travelGroundAt = (x: number, z: number): number | null =>
     (geoSystemInstance?.isActive() && world.camera.controls.maxPolarAngle <= Math.PI / 2
       ? geoSystemInstance.groundAtWorld(x, z) : null)
+  const navRay = new THREE.Raycaster()
+  const navNdc = new THREE.Vector2()
+  function aimNavRay(x: number, y: number): THREE.Ray {
+    const r = wr.domElement.getBoundingClientRect()
+    navNdc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2)
+    navRay.setFromCamera(navNdc, world.camera.three)
+    return navRay.ray
+  }
+  const pickForTravel = async (x: number, y: number): Promise<{ point: THREE.Vector3; model: boolean } | null> => {
+    const p = await travelPicker.pick(x, y, { snaps: null })
+    return p && { point: p.surfacePoint, model: p.map === null }
+  }
+  type DragHit = { point: THREE.Vector3; model: boolean }
+  /** The map under the cursor, ground or building, without waiting for anyone. */
+  const mapUnder = (x: number, y: number): DragHit | null => {
+    const { origin, direction } = aimNavRay(x, y)
+    const eye = origin.clone()
+    const g = rayToGround(eye, direction, 30_000, travelGroundAt)
+    const ground = g && new THREE.Vector3(g.x, g.y, g.z)
+    const wall = geoSystemInstance?.buildingPointAt(x, y) ?? null
+    const point = wall && (!ground || wall.distanceTo(eye) < ground.distanceTo(eye)) ? wall : ground
+    return point && { point, model: false }
+  }
+  /** What a hand takes hold of: whatever the picture shows, map buildings included. */
+  const pickForDrag = async (x: number, y: number): Promise<DragHit | null> => {
+    const map = mapUnder(x, y)
+    // Asking the models takes a worker's round trip, and most drags start far
+    // from them: the map answers at once.
+    const models = combinedModelsBox().expandByScalar(2)
+    const { origin } = aimNavRay(x, y)
+    if (modelObjects.size > 0 && models.isEmpty()) return await pickForTravel(x, y) ?? map
+    if (looseMeshes().length === 0 && !navRay.ray.intersectsBox(models)) return map
+    const eye = origin.clone()
+    // The map's own copy of the building, not taken away yet, is not in front of it.
+    const twin = map !== null && models.containsPoint(map.point)
+      && map.point.y > (travelGroundAt(map.point.x, map.point.z) ?? Infinity) + 2
+    const limit = map && !twin ? map.point.distanceTo(eye) : Infinity
+    const seen = await pickForTravel(x, y)
+    // A basement is hit through the ground that hides it.
+    return seen?.model && seen.point.distanceTo(eye) < limit + 2 ? seen : map
+  }
+  /** Moves by hand stay this near to the project, or to the map's own place without one. */
+  function mapLeash(): { centre: Vec; max: number } | null {
+    const site = geoSystemInstance?.getAnchor()
+    if (sceneExtent.isEmpty() && !site) return null
+    const centre = sceneExtent.isEmpty() ? { x: site!.scene.x, y: site!.floorY, z: site!.scene.z } : sceneExtent.getCenter(new THREE.Vector3())
+    return { centre, max: world.camera.controls.maxDistance }
+  }
   function createWheelTravel(): ReturnType<typeof createTraveller> {
     const ctrls = world.camera.controls
-    const ray = new THREE.Raycaster()
-    const ndc = new THREE.Vector2()
+    const ray = navRay
     const hit = new THREE.Vector3()
     const size = (): number => (sceneExtent.isEmpty() ? 20 : sceneExtent.getSize(new THREE.Vector3()).length())
     return createTraveller({
       canTravel: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true,
-      getPose: () => ({
-        position: ctrls.getPosition(new THREE.Vector3(), true),
-        target: ctrls.getTarget(new THREE.Vector3(), true),
-      }),
-      rayDirection: (x, y) => {
-        const r = wr.domElement.getBoundingClientRect()
-        ndc.set(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2)
-        ray.setFromCamera(ndc, world.camera.three)
-        return ray.ray.direction.clone()
+      getPose: () => {
+        foldOrbitOffset()
+        return {
+          position: ctrls.getPosition(new THREE.Vector3(), true),
+          target: ctrls.getTarget(new THREE.Vector3(), true),
+        }
       },
-      pick: async (x, y) => {
-        const p = await travelPicker.pick(x, y, { snaps: null })
-        return p && { point: p.surfacePoint, model: p.map === null }
-      },
+      rayDirection: (x, y) => aimNavRay(x, y).direction.clone(),
+      pick: pickForTravel,
       groundAt: travelGroundAt,
+      insideModel: (p) => sceneExtent.containsPoint(p as THREE.Vector3),
       openDepth: (position, direction) => {
         if (sceneExtent.isEmpty()) return size()
         ray.ray.origin.set(position.x, position.y, position.z)
@@ -2028,7 +2136,164 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       },
     })
   }
-  let unbindNavigation: (() => void) | null = null
+  /** The camera as drawn, and a target straight ahead of it at the pivot's distance. */
+  function drawnPose(): { position: THREE.Vector3; target: THREE.Vector3 } {
+    const ctrls = world.camera.controls
+    const cam = world.camera.three
+    const distance = ctrls.getPosition(new THREE.Vector3(), false).distanceTo(ctrls.getTarget(new THREE.Vector3(), false))
+    const position = cam.position.clone()
+    return { position, target: cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(distance).add(position) }
+  }
+
+  /**
+   * The pose for whoever only asks: panels poll it several times a second, and
+   * a reader that folded the offset away took the pivot from under the next drag.
+   */
+  function readPose(): { position: THREE.Vector3; target: THREE.Vector3 } {
+    const ctrls = world.camera.controls
+    if (ctrls.getFocalOffset(focalOffset).lengthSq() > 1e-12) return drawnPose()
+    return { position: ctrls.getPosition(new THREE.Vector3()), target: ctrls.getTarget(new THREE.Vector3()) }
+  }
+
+  // Double-clicking a model moves the pivot off the middle of the view, which
+  // camera-controls does with a hidden sideways offset in metres. Only an orbit
+  // wants it: whatever is about to move the camera must first turn it into an
+  // ordinary pose (the picture does not change) or it works from a camera that
+  // is somewhere else. To read the pose, use readPose.
+  const focalOffset = new THREE.Vector3()
+  function foldOrbitOffset(): void {
+    const ctrls = world.camera.controls
+    if (ctrls.getFocalOffset(focalOffset, false).lengthSq() < 1e-12) return
+    const { position: p, target: t } = drawnPose()
+    void ctrls.setFocalOffset(0, 0, 0, false)
+    void ctrls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false)
+  }
+  {
+    // A view command says where the camera goes: not that, plus the offset.
+    const ctrls = world.camera.controls
+    const setLookAt = ctrls.setLookAt.bind(ctrls)
+    ctrls.setLookAt = (px, py, pz, tx, ty, tz, smooth) => {
+      if (ctrls.getFocalOffset(focalOffset).lengthSq() > 1e-12) void ctrls.setFocalOffset(0, 0, 0, smooth)
+      return setLookAt(px, py, pz, tx, ty, tz, smooth)
+    }
+  }
+
+  /** Over the map, above its ground and in perspective: where the hands move the map. */
+  const overMap = (): boolean => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true
+    && travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null
+
+  /** Pans that hold the ground, and orbits around what is in view, on the map. */
+  function createMapDragging(): ReturnType<typeof createMapDrag> {
+    const ctrls = world.camera.controls
+    const box = new THREE.Vector3()
+    return createMapDrag({
+      active: overMap,
+      free: () => !walkNav?.isActive() && !measureSystem.isActive() && !sectionSystem.isPlacing() && !sectionSystem.isOverHandle()
+        && !geoPointerSuppressed && !floodPointerSuppressed && !sceneGizmo?.isHot(),
+      getPose: drawnPose,
+      heldAt: () => ctrls.getPosition(new THREE.Vector3(), false),
+      gliding: () => ctrls.getPosition(new THREE.Vector3(), false).distanceTo(ctrls.getPosition(new THREE.Vector3(), true)),
+      rayDirection: (x, y) => aimNavRay(x, y).direction.clone(),
+      pick: pickForDrag,
+      middle: () => {
+        const cam = world.camera.three
+        const r = wr.domElement.getBoundingClientRect()
+        const p = cam.getWorldDirection(new THREE.Vector3()).add(cam.position).project(cam)
+        return { x: r.left + ((p.x + 1) / 2) * r.width, y: r.top + ((1 - p.y) / 2) * r.height }
+      },
+      leash: mapLeash,
+      ground: mapUnder,
+      overModel: () => hoveredLocalId !== null,
+      groundAt: travelGroundAt,
+      model: (position, view) => {
+        navRay.ray.origin.copy(position as THREE.Vector3)
+        navRay.ray.direction.copy(view as THREE.Vector3)
+        if (sceneExtent.isEmpty() || !navRay.ray.intersectBox(sceneExtent, box)) return null
+        const entry = box.distanceTo(navRay.ray.origin)
+        const middle = sceneExtent.getCenter(box).sub(navRay.ray.origin).dot(navRay.ray.direction)
+        return { entry, middle: Math.max(entry, middle) }
+      },
+      // Indoors a drag looks around, and a pivot on the model is there on purpose.
+      keepsPivot: (position, target) =>
+        sceneExtent.containsPoint(position as THREE.Vector3) || sceneExtent.containsPoint(target as THREE.Vector3),
+      setPose: (p, t) => { void ctrls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false) },
+      orbitBy: (dx, dy) => {
+        // As camera-controls measures it: the height of the canvas is a full turn.
+        const turn = (2 * Math.PI) / Math.max(1, wr.domElement.clientHeight)
+        void ctrls.rotate(-dx * turn * ctrls.azimuthRotateSpeed, -dy * turn * ctrls.polarRotateSpeed, true)
+        ctrls.dispatchEvent({ type: 'control' })
+      },
+      moving: () => { ctrls.dispatchEvent({ type: 'control' }) },
+      reducedMotion,
+      // Never quite from above: there a view has no heading to keep.
+      polarLimits: () => ({ min: Math.max(0.01, ctrls.minPolarAngle), max: ctrls.maxPolarAngle }),
+      requestFrame: (cb) => requestAnimationFrame(cb),
+      cancelFrame: (id) => cancelAnimationFrame(id),
+    })
+  }
+
+  // ── The map's floor ────────────────────────────────────────────────────────
+  // Every way of moving ends here, on the frame it happens and before it is
+  // drawn: drags, keys, inertia and flights over a hill. Only the inside of a
+  // model may be under the ground, and not by dragging the camera down into it.
+  let underground = false
+  const keepAboveGround = (): void => {
+    const cam = world.camera.three
+    if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera !== true) return
+    const ground = travelGroundAt(cam.position.x, cam.position.z)
+    if (ground === null) return
+    const short = ground + FLOOR_M - cam.position.y
+    if (short < 0.005) { underground = false; return }
+    const ctrls = world.camera.controls
+    const ACTION = (ctrls.constructor as unknown as { ACTION: Record<string, number> }).ACTION
+    const action = ctrls.currentAction as number
+    if (inModelFootprint(cam.position) && (underground || action === ACTION.NONE)) { underground = true; return }
+
+    const target = ctrls.getTarget(new THREE.Vector3(), false)
+    if (action & (ACTION.ROTATE | ACTION.TOUCH_ROTATE | ACTION.TOUCH_DOLLY_ROTATE | ACTION.TOUCH_ZOOM_ROTATE)) {
+      // An orbit stops at the ground, or rides up over the hill, and comes
+      // back the way it went.
+      const from = ctrls.getPosition(new THREE.Vector3(), false)
+      const polar = clearPolar(target, from.distanceTo(target), ctrls.azimuthAngle, ctrls.polarAngle, travelGroundAt)
+      if (polar !== null) {
+        const radius = from.distanceTo(target)
+        if (radius < AT_YOUR_FEET_M && ctrls.polarAngle > polar) {
+          // Down in the street, looking at the paving: there is no lower to go,
+          // so the same drag raises the eyes instead of doing nothing.
+          const wanted = ctrls.getSpherical(new THREE.Spherical(), true)
+          const eye = new THREE.Vector3().setFromSphericalCoords(radius, polar, wanted.theta).add(target)
+          const ahead = new THREE.Vector3().setFromSphericalCoords(radius, wanted.phi, wanted.theta).negate().add(eye)
+          void ctrls.setLookAt(eye.x, eye.y, eye.z, ahead.x, ahead.y, ahead.z, false)
+          cam.position.copy(eye)
+          cam.lookAt(ahead)
+          return
+        }
+        ctrls.polarAngle = polar
+        cam.position.copy(ctrls.getPosition(from, false))
+        cam.lookAt(target)
+        return
+      }
+    }
+    // Lift the frame being drawn, and where the movement will end only as far
+    // as that needs: a flight over a hill still lands where it was sent.
+    const end = ctrls.getTarget(new THREE.Vector3(), true)
+    const landing = ctrls.getPosition(new THREE.Vector3(), true)
+    const under = travelGroundAt(landing.x, landing.z)
+    if (under !== null && !inModelFootprint(landing)) end.y += Math.max(0, under + FLOOR_M - landing.y)
+    void ctrls.moveTo(target.x, target.y + short, target.z, false)
+    void ctrls.moveTo(end.x, end.y, end.z, true)
+    cam.position.y += short
+  }
+  const inModelFootprint = (p: THREE.Vector3): boolean =>
+    p.x > sceneExtent.min.x && p.x < sceneExtent.max.x && p.z > sceneExtent.min.z && p.z < sceneExtent.max.z
+  world.camera.controls.addEventListener('update', keepAboveGround)
+
+  const mapDrag = createMapDragging()
+  /** Nearer to the vertical than this counts as seen from above. */
+  const FROM_ABOVE_POLAR = 0.12
+  /** The angle the compass goes back to from there: a calm view of the streets. */
+  const TILTED_POLAR = 0.95
+  let unbindNavigation: NavBinding | null = null
   try {
     const ctrls = world.camera.controls
     // camera-controls narrows each button to the actions it accepts, and ACTION
@@ -2041,6 +2306,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         truckAction: ACTION.TRUCK,
         wheelTarget: wr.domElement,
         traveller: createWheelTravel(),
+        mapDrag,
+        noneAction: ACTION.NONE,
+        rotateAction: ACTION.ROTATE,
       })
     }
   } catch (err) {
@@ -2089,7 +2357,28 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     type ButtonAction = typeof ctrls.mouseButtons.left
     const ACTION = (ctrls.constructor as unknown as { ACTION?: Record<string, ButtonAction> }).ACTION
     if (ACTION?.NONE !== undefined) {
-      walkNav = bindWalkNavigation(ctrls, window, {
+      walkNav = bindWalkNavigation({
+        getPosition: (out) => { foldOrbitOffset(); return ctrls.getPosition(out as THREE.Vector3) },
+        getTarget: (out) => ctrls.getTarget(out as THREE.Vector3),
+        setLookAt: (px, py, pz, tx, ty, tz, smooth) => {
+          // The keys do not fly off the map either.
+          const leash = travelGroundAt(px, pz) === null ? null : mapLeash()
+          const to = { x: px, y: py, z: pz }
+          const kept = leash ? tether(ctrls.getPosition(new THREE.Vector3(), false), to, leash.centre, leash.max) : to
+          const dx = kept.x - px
+          const dz = kept.z - pz
+          return ctrls.setLookAt(px + dx, py, pz + dz, tx + dx, ty, tz + dz, smooth)
+        },
+        mouseButtons: ctrls.mouseButtons,
+      }, window, {
+        // Keys at walking pace look dead from high over the map.
+        speedScale: () => {
+          const { x, y, z } = world.camera.three.position
+          const ground = travelGroundAt(x, z)
+          return ground === null || sceneExtent.containsPoint(world.camera.three.position) ? 1 : Math.max(1, (y - ground) / 10)
+        },
+        turn: { free: () => mapDrag.free(), by: (azimuth, polar, start) => mapDrag.turnBy(azimuth, polar, start) },
+        settleButtons: () => unbindNavigation?.cancel(),
         noneAction: ACTION.NONE,
         pointerTarget: wr.domElement,
         // Fragments stream geometry on camera movement, and walking never fires
@@ -2985,6 +3274,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (measureSystem.isActive()) { measureSystem.pointerMove(e); return }
     if (sectionSystem.isPlacing() || sectionSystem.isOverHandle()) return
     if (modelObjects.size === 0) return
+    // Orbiting or panning: the engine is busy enough without a pick per move.
+    if (e.buttons !== 0) return
 
     const now = performance.now()
     if (now - lastRaycastTime < RAYCAST_THROTTLE_MS) return
@@ -3093,6 +3384,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
   // Double-click: while measuring it finishes a path or an area.
   const onDoubleClick = (e: MouseEvent): void => {
+    if (geoPointerSuppressed || floodPointerSuppressed) return // two quick probes are not a double-click
     if (measureSystem.doubleClick(e)) return
     if (sectionSystem.isPlacing()) return
     // ── Walking: double-click is "go there" ───────────────────────────────────
@@ -3104,8 +3396,37 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (modelObjects.size === 0) return
       aimAt(e)
       void (async () => {
-        const point = await pickWorldPoint()
+        const point = await pickWorldPoint() ?? (await pickForTravel(e.clientX, e.clientY))?.point
         if (point) walkNav?.walkTo(point)
+      })()
+      return
+    }
+
+    // On the map: fly towards the ground or the building that was double-clicked,
+    // or turn to the model, so that it is in the middle of the view and the next
+    // drag goes around it.
+    if (travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null) {
+      // Inside a 360 photo there is nowhere to go: the map is behind the picture.
+      if (world.camera.controls.distance < LOOK_AROUND_M) return
+      void (async () => {
+        const hit = mapDrag.free() ? await mapDrag.fly(e.clientX, e.clientY) : await pickForTravel(e.clientX, e.clientY)
+        if (!hit) return
+        const ctrls = world.camera.controls
+        const { position: p, target: ahead } = drawnPose()
+        const to = new THREE.Vector3(hit.point.x, hit.point.y, hit.point.z).sub(p)
+        // No higher than the map lets an orbit look up, or the next one jumps.
+        to.y = Math.min(to.y, -Math.hypot(to.x, to.z) / Math.tan(ctrls.maxPolarAngle))
+        if (to.length() < NEAR_PIVOT_M) to.setLength(NEAR_PIVOT_M)
+        // The pivot goes to its new distance first, unseen, so that the camera
+        // stays where it is while the view turns.
+        ahead.sub(p).setLength(to.length()).add(p)
+        void ctrls.setLookAt(p.x, p.y, p.z, ahead.x, ahead.y, ahead.z, false)
+        const from = ctrls.azimuthAngle
+        const turn = Math.atan2(-to.x, -to.z) - from
+        const polar = Math.acos(-to.y / to.length())
+        void ctrls.moveTo(p.x + to.x, p.y + to.y, p.z + to.z, true)
+        // The short way round.
+        void ctrls.rotateTo(from + Math.atan2(Math.sin(turn), Math.cos(turn)), polar, true)
       })()
       return
     }
@@ -3201,13 +3522,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // The wheel's picker asks many times a second, so of the map it takes the
   // ground height alone: raycasting a loaded city takes half a second.
   const travelRay = new THREE.Raycaster()
+  /** Imported meshes and clouds: whatever is loaded that is not an IFC model. */
+  function looseMeshes(): THREE.Object3D[] {
+    const roots = new Set<THREE.Object3D>()
+    for (const m of modelObjects.values()) roots.add(m.object)
+    return [...world.meshes].filter((o) => !roots.has(o)) as THREE.Object3D[]
+  }
   const travelPicker = createScenePicker({
     ...pickerDeps,
-    getExtraTargets: () => {
-      const roots = new Set<THREE.Object3D>()
-      for (const m of modelObjects.values()) roots.add(m.object)
-      return [...world.meshes].filter((o) => !roots.has(o)) as THREE.Object3D[]
-    },
+    getExtraTargets: looseMeshes,
     mapGroundAt: (x, y) => {
       const r = canvas.getBoundingClientRect()
       travelRay.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), world.camera.three)
@@ -3425,8 +3748,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // measurement and section state (and drive the picker) without pixels.
   if (import.meta.env.DEV) {
     ;(globalThis as Record<string, unknown>).__measure = {
-      measure: measureSystem, sections: sectionSystem, picker, travelPicker, travelGroundAt,
+      measure: measureSystem, sections: sectionSystem, picker, travelPicker, travelGroundAt, pickForDrag,
       camera: () => world.camera.three,
+      scene: () => world.scene.three,
+      geo: () => geoLoadPromise,
       frame: () => { const b = combinedModelsBox(); if (!b.isEmpty()) void world.camera.controls.fitToBox(b, false) },
       controls: () => world.camera.controls,
       recordingCanvas: () => recording?.canvas ?? null,
@@ -4101,6 +4426,32 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     resetCamera() {
       walkNav?.stop()
       void world.camera.controls.setLookAt(30, 24, 36, 0, 2, 0, true)
+    },
+
+    getMapHeading() {
+      if (!geoSystemInstance || walkNav?.isActive() || !overMap()) return null
+      const { azimuthAngle, polarAngle } = world.camera.controls
+      return { heading: headingOf(azimuthAngle, geoSystemInstance.getNorthDirection()), fromAbove: polarAngle < FROM_ABOVE_POLAR }
+    },
+
+    onMapHeadingChange(cb) {
+      const controls = world.camera.controls
+      controls.addEventListener('update', cb)
+      world.camera.projection.onChanged.add(cb)
+      walkStateSubscribers.add(cb)
+      return () => {
+        controls.removeEventListener('update', cb)
+        world.camera.projection.onChanged.remove(cb)
+        walkStateSubscribers.delete(cb)
+      }
+    },
+
+    turnMapNorth() {
+      if (geoSystemInstance) mapDrag.turnTo(azimuthOfNorth(geoSystemInstance.getNorthDirection()), null)
+    },
+
+    tiltMap(fromAbove: boolean) {
+      mapDrag.turnTo(null, fromAbove ? 0.01 : TILTED_POLAR)
     },
 
     setWalkMode(on: boolean): boolean {
@@ -5043,6 +5394,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const box = new THREE.Box3().setFromObject(model.object)
       if (box.isEmpty()) return null
       const controls = world.camera.controls
+      foldOrbitOffset()
       const pos = controls.getPosition(new THREE.Vector3())
       const tgt = controls.getTarget(new THREE.Vector3())
       const others: THREE.Object3D[] = []
@@ -5124,9 +5476,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     getCameraViewpoint(): CameraViewpoint | null {
       try {
-        const controls = world.camera.controls
-        const pos = controls.getPosition(new THREE.Vector3())
-        const tgt = controls.getTarget(new THREE.Vector3())
+        const { position: pos, target: tgt } = readPose()
         const dir = tgt.clone().sub(pos)
         if (dir.lengthSq() === 0) dir.set(0, 0, -1)
         dir.normalize()
@@ -5466,6 +5816,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const controls = world.camera.controls
       const pos = new THREE.Vector3()
       const tgt = new THREE.Vector3()
+      foldOrbitOffset()
       controls.getPosition(pos)
       controls.getTarget(tgt)
       settleRenderer()
@@ -5574,6 +5925,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (coarsePointer) baseDensity = densityFor(quality)
       // Another cost per pixel: what was learnt about this GPU starts over.
       resolution = new ResolutionGovernor(baseDensity >= 1.5 ? 0.5 : 0.7)
+      gesture = new GestureScale(resolution)
       settleRenderer()
       if (!postproductionReady) return
       try {
@@ -5650,7 +6002,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!world.renderer) return null
       const r = world.renderer
       return { scene: world.scene.three, renderer: r.three, camera: () => world.camera.three, canvas: r.three.domElement, requestRender: () => { r.needsUpdate = true },
-        getView: () => ({ position: world.camera.controls.getPosition(new THREE.Vector3()), target: world.camera.controls.getTarget(new THREE.Vector3()) }),
+        getView: readPose,
         setView: (p, t, smooth) => {
           const c = world.camera.controls
           // smooth = an arrival (a capture or splat just landed): the same soft
@@ -5758,9 +6110,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     drawingCamera() {
       try {
-        const controls = world.camera.controls
-        const pos = controls.getPosition(new THREE.Vector3())
-        const tgt = controls.getTarget(new THREE.Vector3())
+        const { position: pos, target: tgt } = readPose()
         return { x: pos.x, y: -pos.z, dx: tgt.x - pos.x, dy: -(tgt.z - pos.z) }
       } catch { return null }
     },
@@ -5858,6 +6208,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           orthoCamera: world.camera.threeOrtho,
           getActiveCamera: () => world.camera.three,
           renderer: world.renderer!.three,
+          getRestPixelRatio: () => baseDensity,
+          getCameraPose: readPose,
           controls: world.camera.controls,
           onProjectionChanged: (cb) => {
             world.camera.projection.onChanged.add(cb)
@@ -5871,6 +6223,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Read through the lazy instance rather than importing the solar
           // module: map mode must not drag the sun-study chunk in with it.
           isSolarActive: () => solarSystemInstance?.isActive() ?? false,
+          // Not `recording`: the replay buffer holds that one all the time, and
+          // the person at the page would see names cut by every panel.
+          isCapturing: () => shotSession !== null,
           getActiveModelId: () => currentModelId ?? null,
           getActiveModelBounds: () => self.getModelBounds(),
           getActiveModelFootprint: () => self.getModelFootprint(),
@@ -6306,8 +6661,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       stopEngineRefresh?.()
       for (const e of wakeEvents) document.removeEventListener(e, wakeRenderer, { capture: true })
       document.removeEventListener('visibilitychange', wakeRenderer)
-      container.removeEventListener('pointermove', wakeRenderer)
+      container.removeEventListener('pointermove', onPointerOver)
       world.camera.controls.removeEventListener('control', onCameraControl)
+      world.camera.controls.removeEventListener('update', keepAboveGround)
       world.camera.controls.removeEventListener('rest', onCameraRest)
       fragmentUpdates.dispose()
       if (recording) {
@@ -6323,7 +6679,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
   }
   selfApi = viewerApi
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ wakes, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ wakes, drawn, selfPaced, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
   governorReady = !GOVERNOR_OFF
   return viewerApi
 }

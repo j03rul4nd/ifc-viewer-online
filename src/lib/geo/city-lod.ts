@@ -4,9 +4,10 @@
 // them go when the view has moved on or the budget is spent.
 // See city-cells.ts for the rules and where the data comes from.
 //
-// Memory (WP1): a mesh keeps NOTHING on the CPU once it is on the GPU — every
-// attribute array is dropped on upload, positions included, after each
-// building has been seated on the ground and the positions packed to 16 bits.
+// Memory (WP1): a mesh keeps no geometry on the CPU once it is on the GPU (forty
+// bytes a building stay, to know what the cursor is on: building-hulls) — every
+// attribute array is dropped on upload, positions included; the worker has
+// seated each building on the ground and packed the positions to 16 bits.
 // So a new ground (the relief arrived, the exaggeration changed) rebuilds the
 // meshes instead of moving their vertices, the old ones staying until the new
 // ones replace them; and a restored WebGL context rebuilds everything
@@ -15,16 +16,19 @@
 import * as THREE from 'three'
 import { createUnlitFacadeMaterial } from './facade-shader'
 import {
-  cellsInRange, admitCells, planUnits, quantizePositions, fadeLevel, FADE_LEVELS,
+  cellsInRange, admitCells, planUnits, fadeLevel, FADE_LEVELS, CELL_Z, CELL_DATA_Z,
   type CellLod, type CityUnit, type CityView,
 } from './city-cells'
-import { seatBuilding } from './city-cells-look'
 import type { ContextTone } from './building-mesh'
-import type { CellRequest, CellResponse } from '../../workers/city-cells.worker'
+import type { CellGround, CellRequest, CellResponse, ExcludeBox } from '../../workers/city-cells.worker'
+import { castHulls, enterHull, wrapHulls, type Ray6 } from './building-hulls'
+import type { GroundSamples } from './ground-samples'
 import { isNetOffline } from './net-gate'
 
 /** Cells being built at once. One worker: more would only queue behind it. */
 const MAX_IN_FLIGHT = 2
+/** Built cells that may wait to be put on screen before more are asked for. */
+const MAX_WAITING = 2
 /** The plan is re-read this often; a camera does not cross a cell in less. */
 const PLAN_EVERY_MS = 200
 /** A cell out of the plan this long is unloaded. */
@@ -52,8 +56,8 @@ export interface CityLodStats {
 export interface CityLodGround {
   /** Identity of the ground: a new object means every cell is rebuilt. */
   key: unknown
-  /** Scene z of the ground at a centred-normalized position. */
-  z(nx: number, ny: number): number
+  /** The relief as data, for the worker; null = the flat map. */
+  samples(): GroundSamples | null
 }
 
 export interface CityLod {
@@ -61,13 +65,26 @@ export interface CityLod {
   readonly group: THREE.Group
   /** OpenMapTiles URL template, or null to draw nothing. */
   setSource(template: string | null): void
-  /** The full-detail district's box(es); their buildings are left out of the cells. */
+  /**
+   * The full-detail district's box(es); their buildings are left out of the
+   * cells. Only the cells a changed box touches are built again, and each stays
+   * up until then.
+   */
   setExclude(box: CellRequest['exclude']): void
   setTone(tone: ContextTone): void
+  /**
+   * Where a ray, in the group's own space, meets a building: how many times
+   * `d` along it, or Infinity. Against each building's hull (building-hulls).
+   */
+  cast(ray: Ray6): number
   /** Triangles the planner may spend (city-cells cityAdmitTriangles). */
   setBudget(triangles: number): void
-  /** Per frame (cheap: it re-plans a few times a second). null = draw nothing. */
+  /**
+   * Per frame (cheap: it re-plans a few times a second). null = draw nothing.
+   */
   update(view: CityView | null, ground: CityLodGround | null, anchor: { lat: number; lon: number }): void
+  /** Buildings are appearing: draw every frame. */
+  changing(): boolean
   /** The WebGL context came back: three has no arrays to re-upload, rebuild. */
   contextRestored(): void
   stats(): CityLodStats
@@ -82,11 +99,17 @@ interface Unit {
   cells: string[]
   /** null = built, and there is nothing there (sea, a park). */
   mesh: THREE.Mesh | null
+  /** Its buildings' hulls, local to `origin`, and the one around them all. */
+  hulls: Float32Array
+  around: Float32Array
+  origin: { x: number; y: number }
   triangles: number
   buildings: number
   bytes: number
   /** The ground it was seated on. */
   groundKey: unknown
+  /** The district's boxes it was built around. */
+  cut: string
   /** When its mesh appeared, for the fade-in; null = not fading. */
   bornAt: number | null
   lastWanted: number
@@ -139,10 +162,15 @@ export function createCityLod(): CityLod {
   const known = new Map<string, number>()
   let worker: Worker | null = null
   let nextId = 1
-  const pending = new Map<number, { unit: CityUnit; generation: number; groundKey: unknown }>()
+  interface Asked { unit: CityUnit; generation: number; groundKey: unknown; cut: string }
+  const pending = new Map<number, Asked>()
+  /** Cells back from the worker, not on screen yet: one goes up per frame. */
+  const arrived: Array<{ msg: CellResponse; asked: Asked }> = []
 
   let template: string | null = null
-  let exclude: CellRequest['exclude'] = null
+  let exclude: ExcludeBox[] = []
+  /** Per unit key, which boxes touch it; emptied when they change. */
+  const cuts = new Map<string, string>()
   let tone: ContextTone = 'natural'
   let budget = 0
   let generation = 0
@@ -151,6 +179,8 @@ export function createCityLod(): CityLod {
   let plan = new Map<string, CityUnit>()
   let lastError: string | null = null
   let ground: CityLodGround | null = null
+  /** What the worker has been told to stand the cells on. */
+  let told: { key: unknown; version: number } | null = null
   let anchor = { lat: 0, lon: 0 }
   let disposed = false
 
@@ -175,26 +205,25 @@ export function createCityLod(): CityLod {
     for (const unit of [...units.values()]) disposeUnit(unit)
     inFlight.clear()
     pending.clear()
+    arrived.length = 0
     failedUntil.clear()
     plan = new Map()
     lastPlan = -Infinity
   }
 
-  /**
-   * Seat each building on the ground under its footprint (body on the highest
-   * ground, skirt down to the lowest — city-cells-look seatBuilding), then pack
-   * the positions. `pos` is local to `origin` (normalized units, z in scene units).
-   */
-  function seatAndPack(
-    geometry: THREE.BufferGeometry, pos: Float32Array, ranges: Uint32Array, origin: { x: number; y: number },
-  ): { centre: [number, number, number]; scale: number } {
-    if (ground) {
-      const z = (nx: number, ny: number): number => ground!.z(nx, ny)
-      for (let j = 0; j < ranges.length; j += 2) seatBuilding(pos, ranges[j], ranges[j + 1], origin, z)
+  /** The district's boxes that reach a unit's buildings, as a key to compare. */
+  function cutOf(u: CityUnit): string {
+    let cut = cuts.get(u.key)
+    if (cut === undefined) {
+      const size = 1 / 2 ** (u.tile ? CELL_DATA_Z : CELL_Z)
+      // Buildings hang over the edge of the cell their middle is in.
+      const pad = 0.25 / 2 ** CELL_Z
+      const x0 = u.x * size - 0.5 - pad, x1 = x0 + size + 2 * pad
+      const y1 = 0.5 - u.y * size + pad, y0 = y1 - size - 2 * pad
+      cut = JSON.stringify(exclude.filter((b) => b.minNx < x1 && b.maxNx > x0 && b.minNy < y1 && b.maxNy > y0))
+      cuts.set(u.key, cut)
     }
-    const q = quantizePositions(pos)
-    geometry.setAttribute('position', new THREE.BufferAttribute(q.array, 3, true))
-    return { centre: q.centre, scale: q.scale }
+    return cut
   }
 
   function overlaps(a: readonly string[], b: readonly string[]): boolean {
@@ -226,12 +255,15 @@ export function createCityLod(): CityLod {
   }
 
   function onReply(msg: CellResponse): void {
-    const p = pending.get(msg.id)
+    const asked = pending.get(msg.id)
     pending.delete(msg.id)
-    if (!p || disposed) return
+    if (asked && !disposed && asked.generation === generation) arrived.push({ msg, asked })
+  }
+
+  /** One reply as a mesh. */
+  function place(msg: CellResponse, p: Asked): void {
     const key = p.unit.key
     if (inFlight.get(key)?.id === msg.id) inFlight.delete(key)
-    if (p.generation !== generation) return
     if (msg.type === 'error') {
       lastError = msg.message
       failedUntil.set(key, performance.now() + RETRY_AFTER_MS)
@@ -242,37 +274,33 @@ export function createCityLod(): CityLod {
     } else {
       known.set(`${key}|${p.unit.lod}`, msg.triangles)
     }
-    const prev = units.get(key)
     const unit: Unit = {
       key, lod: p.unit.lod, tile: p.unit.tile, cells: p.unit.cells, mesh: null,
-      triangles: msg.triangles, buildings: msg.buildings, bytes: 0, groundKey: p.groundKey,
-      bornAt: null, lastWanted: prev?.lastWanted ?? performance.now(),
+      hulls: new Float32Array(0), around: new Float32Array(0), origin: { x: 0, y: 0 },
+      triangles: msg.triangles, buildings: msg.buildings, bytes: 0, groundKey: p.groundKey, cut: p.cut,
+      bornAt: null, lastWanted: performance.now(),
     }
-    if (msg.triangles > 0) {
+    if (msg.place) {
+      const { origin, centre, scale, sphere, hulls } = msg.place
       const geometry = new THREE.BufferGeometry()
-      let positions: Float32Array | null = null
       for (const a of msg.attributes) {
-        if (a.name === 'position') { positions = a.array as Float32Array; continue }
-        geometry.setAttribute(a.name, new THREE.BufferAttribute(a.array, a.itemSize, a.normalized))
-      }
-      if (msg.index) geometry.setIndex(new THREE.BufferAttribute(msg.index, 1))
-      if (!positions) { lastError = 'cell without positions'; return }
-      const packed = seatAndPack(geometry, positions, msg.ranges, msg.origin)
-      geometry.computeBoundingSphere()
-      for (const attr of Object.values(geometry.attributes)) {
-        const a = attr as THREE.BufferAttribute
+        const attr = new THREE.BufferAttribute(a.array, a.itemSize, a.normalized)
         unit.bytes += a.array.byteLength
-        a.onUpload(dropOnUpload)
+        attr.onUpload(dropOnUpload)
+        geometry.setAttribute(a.name, attr)
       }
-      if (geometry.index) {
-        unit.bytes += geometry.index.array.byteLength
-        geometry.index.onUpload(dropOnUpload)
+      if (msg.index) {
+        unit.bytes += msg.index.byteLength
+        geometry.setIndex(new THREE.BufferAttribute(msg.index, 1).onUpload(dropOnUpload))
       }
-      // Nothing else to read from them: positions are packed, every building seated.
+      geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(sphere[0], sphere[1], sphere[2]), sphere[3])
+      unit.hulls = hulls
+      unit.around = wrapHulls(hulls)
+      unit.origin = origin
       const mesh = new THREE.Mesh(geometry, material)
       mesh.name = `city-cell ${key} ${p.unit.lod}`
-      mesh.position.set(msg.origin.x + packed.centre[0], msg.origin.y + packed.centre[1], packed.centre[2])
-      mesh.scale.setScalar(packed.scale)
+      mesh.position.set(origin.x + centre[0], origin.y + centre[1], centre[2])
+      mesh.scale.setScalar(scale)
       // With the district's buildings: above the tiles and the ground layers.
       mesh.renderOrder = 5
       // Not a pick target: these are scenery, and the CPU copy is gone anyway.
@@ -280,26 +308,37 @@ export function createCityLod(): CityLod {
       unit.mesh = mesh
       // A first appearance dissolves in; a replacement (new level, new ground)
       // takes its predecessor's place at once.
-      const replacing = !!prev?.mesh || [...units.values()].some((o) => o.mesh && overlaps(o.cells, unit.cells))
+      const replacing = !!units.get(key)?.mesh || [...units.values()].some((o) => o.mesh && overlaps(o.cells, unit.cells))
       if (!replacing) {
         unit.bornAt = performance.now()
         mesh.material = fadeMaterials[0]
       }
       group.add(mesh)
     }
-    if (prev) disposeUnit(prev)
+    const prev = units.get(key)
+    if (prev) { unit.lastWanted = prev.lastWanted; disposeUnit(prev) }
     units.set(key, unit)
     retireUnder(unit)
+  }
+
+  /** Before a cell is asked for: the ground it stands on, when the worker has another. */
+  function tellGround(): void {
+    const samples = ground?.samples() ?? null
+    const now = { key: ground?.key ?? null, version: samples?.version ?? 0 }
+    if (told && told.key === now.key && told.version === now.version) return
+    told = now
+    ensureWorker().postMessage({ type: 'ground', samples } satisfies CellGround)
   }
 
   function request(u: CityUnit): void {
     if (!template) return
     const id = nextId++
     inFlight.set(u.key, { id, lod: u.lod })
-    pending.set(id, { unit: u, generation, groundKey: ground?.key ?? null })
+    pending.set(id, { unit: u, generation, groundKey: ground?.key ?? null, cut: cutOf(u) })
+    tellGround()
     const msg: CellRequest = {
       type: 'build-cell', id, template, x: u.x, y: u.y, tile: u.tile, lod: u.lod,
-      anchorLat: anchor.lat, anchorLon: anchor.lon, contextTone: tone, exclude,
+      anchorLat: anchor.lat, anchorLon: anchor.lon, contextTone: tone, exclude: exclude.length > 0 ? exclude : null,
     }
     ensureWorker().postMessage({ ...msg, offline: isNetOffline() })
   }
@@ -329,9 +368,11 @@ export function createCityLod(): CityLod {
 
     setExclude(box) {
       // Compared by value: the caller builds fresh boxes every frame.
-      if (JSON.stringify(box) === JSON.stringify(exclude)) return
-      exclude = box
-      reset()
+      const next = box ? [box].flat() : []
+      if (JSON.stringify(next) === JSON.stringify(exclude)) return
+      exclude = next
+      cuts.clear()
+      lastPlan = -Infinity
     },
 
     setTone(next) {
@@ -341,6 +382,16 @@ export function createCityLod(): CityLod {
     },
 
     setBudget(triangles) { budget = triangles },
+
+    cast(ray) {
+      let best = Infinity
+      for (const u of units.values()) {
+        if (!u.mesh) continue
+        const r = { ...ray, x: ray.x - u.origin.x, y: ray.y - u.origin.y }
+        if (enterHull(u.around, 0, r) < best) best = Math.min(best, castHulls(u.hulls, r, best))
+      }
+      return best
+    },
 
     update(view, nextGround, nextAnchor) {
       if (disposed) return
@@ -352,6 +403,8 @@ export function createCityLod(): CityLod {
       ground = nextGround
       const now = performance.now()
       fade(now)
+      const next = arrived.shift()
+      if (next) place(next.msg, next.asked)
       if (now - lastPlan < PLAN_EVERY_MS) return
       lastPlan = now
 
@@ -366,10 +419,10 @@ export function createCityLod(): CityLod {
       for (const w of wanted) {
         const unit = units.get(w.key)
         if (unit) unit.lastWanted = now
-        if (unit && unit.lod === w.lod && unit.groundKey === groundKey) continue
+        if (unit && unit.lod === w.lod && unit.groundKey === groundKey && unit.cut === cutOf(w)) continue
         const flying = inFlight.get(w.key)
         if (flying && flying.lod === w.lod) continue
-        if (inFlight.size >= MAX_IN_FLIGHT) continue
+        if (pending.size >= MAX_IN_FLIGHT || inFlight.size >= MAX_IN_FLIGHT + MAX_WAITING) continue
         if ((failedUntil.get(w.key) ?? 0) > now) continue
         request(w)
       }
@@ -381,6 +434,12 @@ export function createCityLod(): CityLod {
         if (unit.mesh && unit.cells.some((c) => planDrawsCell(c) && !drawnElsewhere(c, unit))) continue
         disposeUnit(unit)
       }
+    },
+
+    changing() {
+      if (arrived.length > 0) return true
+      for (const u of units.values()) if (u.bornAt !== null) return true
+      return false
     },
 
     contextRestored() { reset() },

@@ -107,8 +107,12 @@ export function depthResolutionM(nearM: number, atM: number): number {
  * the part of this that is unintuitive and the reason the first version of this
  * module chased the far/near RATIO and got the wrong answer. The ratio is a
  * symptom. The near plane is the whole cause.
+ *
+ * `clearanceM` is the height over the ground: low on a hillside, looking at
+ * something 300 m away, a near plane at 5% of that cut the slope at the
+ * camera's feet away and the view went through the hill.
  */
-export function depthRangeFor(distanceM: number, farM: number): DepthRange {
+export function depthRangeFor(distanceM: number, farM: number, clearanceM = Infinity): DepthRange {
   const distance = Number.isFinite(distanceM) && distanceM > 0 ? distanceM : MIN_NEAR_M
 
   // Invert the precision formula: the near plane that resolves the target
@@ -120,7 +124,7 @@ export function depthRangeFor(distanceM: number, farM: number): DepthRange {
   // the camera is pressed against. Where they cross — very close range — the
   // FLOOR wins, because at 1 m from a surface there is nothing behind it whose
   // precision is worth losing that surface for.
-  const cap = Math.max(MIN_NEAR_M, distance * MAX_NEAR_FRACTION)
+  const cap = Math.max(MIN_NEAR_M, Math.min(distance * MAX_NEAR_FRACTION, clearanceM / 2))
   const nearM = Math.max(MIN_NEAR_M, Math.min(wanted, cap))
   // A near plane past the far plane inverts the projection matrix and produces
   // a black screen with no error. Cheap to rule out, miserable to diagnose.

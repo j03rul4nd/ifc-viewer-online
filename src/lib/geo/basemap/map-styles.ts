@@ -44,6 +44,8 @@ interface BaseLayer {
 
 export interface FillLayer extends BaseLayer {
   type: 'fill'
+  /** Painted before the style's own imagery, which covers it wherever it exists. */
+  beneath?: boolean
   color: string | ((p: Props) => string | null)
   opacity?: Stops
   outline?: { color: string; width: Stops; minzoom: number }
@@ -347,9 +349,15 @@ export function buildLayers(pal: Palette, k: StyleKnobs): StyleLayer[] {
   if (!k.imagery) layers.push({
     id: 'park', type: 'fill', source: 'park', color: pal.park, opacity: [[6, 0.5], [11, 1]],
   })
-  if (!k.imagery) layers.push({ id: 'water', type: 'fill', source: 'water', color: pal.water })
+  // Over a photograph the photographed sea is the sea; the fill only shows where
+  // the photograph is missing — out of its coverage, or a tile that failed —
+  // which used to be bare ground.
+  layers.push({ id: 'water', type: 'fill', source: 'water', color: pal.water, ...(k.imagery ? { beneath: true } : {}) })
   layers.push({
-    id: 'waterway', type: 'line', source: 'waterway', minzoom: 8, color: pal.waterLine,
+    id: 'waterway', type: 'line', source: 'waterway', minzoom: 8,
+    // A river is as wide as its water polygon: its centreline must not show as
+    // a stripe down the middle of it.
+    color: (p) => (p.class === 'river' || p.class === 'canal' ? pal.water : pal.waterLine),
     width: (p, z) => zoomValue(p.class === 'river' ? [[8, 0.6], [12, 1.6], [16, 6], [20, 24]] : [[12, 0.4], [16, 1.6], [20, 5]], z),
     cap: 'round',
   })
@@ -517,7 +525,7 @@ const POI_STANDARD = {
 }
 
 const STANDARD: Palette = {
-  background: '#f1f0ec', water: '#a8cbe0', waterLine: '#93bcd6',
+  background: '#f1f0ec', water: '#86b5d3', waterLine: '#76a8c9',
   wood: '#c9dcbd', grass: '#dbe7cf', park: '#d3e6c5', sand: '#eee5cd', ice: '#f5f8fa', wetland: '#d5e3d8',
   residential: '#eae8e3', commercial: '#efe4e1', industrial: '#e6e3eb', institutional: '#ede6d8',
   cemetery: '#d8e2cf', pitch: '#cde3c2', aeroway: '#e1e1e8',
@@ -611,7 +619,7 @@ const BASE_KNOBS: StyleKnobs = {
 // carry a dark halo, which survives any photograph.
 const HYBRID: Palette = {
   ...DARK,
-  background: '#3d4238',
+  background: '#3d4238', water: '#35566a',
   motorway: 'rgba(255,214,140,0.85)', motorwayCase: 'rgba(20,20,20,0.55)',
   primary: 'rgba(255,240,200,0.8)', primaryCase: 'rgba(20,20,20,0.5)',
   secondary: 'rgba(255,255,255,0.7)', secondaryCase: 'rgba(20,20,20,0.45)',
