@@ -128,14 +128,14 @@ export async function openSplatDrop(split: SplatDropSplit, host: () => SplatHost
           aligned = alignSplatToCapture(handle, layers) !== null
           if (aligned) h.requestRender()
         }
-        // On its own: level a tilted site capture and crop its smeared sky.
+        // On its own: level a tilted site capture, stand it on the floor and
+        // crop its smeared sky.
         if (!aligned) {
-          const { looseSplatFrame, sampleSplatCentres } = await import('./splat-level')
+          const { looseSplatFrame, sampleSplatCentres, seatLooseSplat } = await import('./splat-level')
           const centres = sampleSplatCentres(handle.object)
           const f = centres ? looseSplatFrame(centres) : null
           if (f) {
-            handle.object.quaternion.premultiply(f.quaternion)
-            handle.object.updateMatrixWorld(true)
+            seatLooseSplat(handle.object, f)
             handle.object.userData.realityCrop = f.crop
             handle.setCrop?.(f.crop)
             h.requestRender()
