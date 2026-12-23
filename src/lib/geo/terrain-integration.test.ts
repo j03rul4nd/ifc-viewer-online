@@ -432,6 +432,36 @@ describe('roads carried on structures, through buildLinearLayer', () => {
     road('app-n', northSouth(45, 220), { highway: 'trunk' }),
   ]
 
+  /**
+   * What one named mesh of a built layer really DRAWS: its triangles through the
+   * index, in metres round the anchor, heights over the ground. The position
+   * buffer is shared between the meshes, so vertices alone say nothing.
+   */
+  const drawn = (root: THREE.Object3D, name: string): THREE.Vector3[][] => {
+    const frame = createGroundFrame(FLAT), o = latLonToNormalized(LAT, LON), out: THREE.Vector3[][] = []
+    root.updateMatrixWorld(true)
+    root.traverse((obj) => {
+      const mesh = obj as THREE.Mesh
+      if (!mesh.isMesh || mesh.name !== name) return
+      const pos = mesh.geometry.getAttribute('position'), index = mesh.geometry.getIndex()
+      const n = index ? index.count : pos.count
+      for (let i = 0; i < n; i += 3) out.push([0, 1, 2].map((k) => {
+        const v = new THREE.Vector3().fromBufferAttribute(pos, index ? index.getX(i + k) : i + k).applyMatrix4(mesh.matrixWorld)
+        return new THREE.Vector3((v.x - o.nx) / frame.mToN, (v.y - o.ny) / frame.mToN, (v.z - frame.groundZ(o.nx, o.ny)) / frame.mToN)
+      }))
+    })
+    return out
+  }
+  /** Heights where triangles cut the vertical line at (x, y) on the plane `y`. */
+  const sliceY = (tris: THREE.Vector3[][], y: number): Array<[THREE.Vector3, THREE.Vector3]> => tris.flatMap((t) => {
+    const hits: THREE.Vector3[] = []
+    for (let i = 0; i < 3; i++) {
+      const a = t[i], b = t[(i + 1) % 3]
+      if ((a.y > y) !== (b.y > y)) hits.push(a.clone().lerp(b, (y - a.y) / (b.y - a.y)))
+    }
+    return hits.length === 2 ? [[hits[0], hits[1]] as [THREE.Vector3, THREE.Vector3]] : []
+  })
+
   // FLAT ground, so every metre of height in the mesh came from the structure
   // model and not from the terrain.
   const FLAT = { anchorLat: LAT, anchorElevationM: ANCHOR_M, exaggeration: 1 }
@@ -451,9 +481,17 @@ describe('roads carried on structures, through buildLinearLayer', () => {
     expect((flatSpan.hi - flatSpan.lo) / frame.mToN).toBeLessThan(1)
     // Carried, the deck is a full clearance above the road it crosses…
     expect((liftedSpan.hi - liftedSpan.lo) / frame.mToN).toBeGreaterThanOrEqual(5)
-    // …and the road underneath has NOT been dragged up with it.
-    // (The deck's own edge reaches a little under the asphalt beside it.)
-    expect(Math.abs(liftedSpan.lo - flatSpan.lo) / frame.mToN).toBeLessThan(0.2)
+    // …and the road underneath has NOT been dragged up, or down, with it: only
+    // the feet of the walls go into the ground, and by no more than a footing.
+    const heights = (root: THREE.Object3D, name: string): number[] => drawn(root, name).flat().map((v) => v.z)
+    expect(Math.min(...heights(carried.object, 'osm-road'))).toBeGreaterThan(0)
+    const feet = Math.min(...heights(carried.object, 'osm-road-structures'))
+    expect(feet).toBeLessThan(0)
+    expect(feet).toBeGreaterThan(-0.5)
+    // The way below is still there, at grade, straight under the deck.
+    const under = drawn(carried.object, 'osm-road').flat().filter((v) => Math.abs(v.x) > 8 && Math.abs(v.x) < 140 && Math.abs(v.y) < 4)
+    expect(under.length).toBeGreaterThan(0)
+    expect(Math.max(...under.map((v) => v.z))).toBeLessThan(0.6)
   })
 
   // The approach is tagged as an ordinary road, and the solver lifts it at
@@ -464,33 +502,31 @@ describe('roads carried on structures, through buildLinearLayer', () => {
     const carried = buildLinearLayer(
       features, 'road', { ...FLAT, vertical: solveSceneVertical(features, FLAT) },
     )!
-    const frame = createGroundFrame(FLAT)
-    const draped = zRange(buildLinearLayer(features, 'road', FLAT)!.object)
-    // Every vertex on the approach's east edge (4 m off its centreline), by
-    // station: somewhere the ramp is well up, and the SAME station must also
-    // carry a vertex at the foot of its wall.
-    const o = latLonToNormalized(LAT, LON)
-    const byStation = new Map<number, number[]>()
-    carried.object.updateMatrixWorld(true)
-    const v = new THREE.Vector3()
-    carried.object.traverse((obj) => {
-      const mesh = obj as THREE.Mesh
-      const pos = mesh.isMesh ? mesh.geometry.getAttribute('position') : null
-      if (!pos) return
-      for (let i = 0; i < pos.count; i++) {
-        v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld)
-        const xM = (v.x - o.nx) / frame.mToN, yM = (v.y - o.ny) / frame.mToN
-        if (Math.abs(xM - 4) > 0.3 || yM > -44 || yM < -215) continue
-        const k = Math.round(yM)
-        const list = byStation.get(k)
-        const h = (v.z - draped.lo) / frame.mToN
-        if (list) list.push(h); else byStation.set(k, [h])
+    const walls = drawn(carried.object, 'osm-road-structures')
+    const profile = solveSceneVertical(features, FLAT).get('app-s')!
+    const roadAt = (y: number): number => {
+      const s = y + 220
+      const i = Math.max(1, profile.stationM.findIndex((v) => v >= s))
+      const t = (s - profile.stationM[i - 1]) / (profile.stationM[i] - profile.stationM[i - 1])
+      return profile.elevationM[i - 1] + (profile.elevationM[i] - profile.elevationM[i - 1]) * t - ANCHOR_M
+    }
+    let lifted = 0
+    // Every metre of the ramp, and not only where a vertex happens to be.
+    for (let y = -219.5; y < -46; y += 1) {
+      const up = roadAt(y)
+      if (up < 0.6) continue
+      lifted++
+      for (const side of [-1, 1]) {
+        // Standing pieces just outside the 4 m of carriageway, on this side.
+        const pieces = sliceY(walls, y).filter(([p, q]) => Math.abs(p.x - q.x) < 0.05 && p.x * side > 3.9 && p.x * side < 4.6)
+          .map(([p, q]) => [Math.min(p.z, q.z), Math.max(p.z, q.z)]).sort((m, n) => m[0] - n[0])
+        // Joined end to end from under the ground to the road: no gap between.
+        let top = -Infinity
+        for (const [lo, hi] of pieces) if (top === -Infinity ? lo < 0 : lo <= top + 0.01) top = Math.max(top, hi)
+        expect(top, `side ${side} at ${y} m, road at ${up.toFixed(2)}`).toBeGreaterThanOrEqual(up - 0.05)
       }
-    })
-    const walled = [...byStation.values()].filter((hs) => Math.max(...hs) > 1.5 && Math.min(...hs) < 0.3)
-    const lifted = [...byStation.values()].filter((hs) => Math.max(...hs) > 1.5)
-    expect(lifted.length).toBeGreaterThan(0)            // the ramp really is up
-    expect(walled.length).toBe(lifted.length)           // and walled wherever it is
+    }
+    expect(lifted).toBeGreaterThan(20)
   })
 
   it('keeps the deck at a TRUE-METRE clearance under exaggeration', () => {
@@ -508,28 +544,39 @@ describe('roads carried on structures, through buildLinearLayer', () => {
     expect(heights[0]).toBeCloseTo(heights[1], 3)
   })
 
-  it('sends a tunnelled carriageway down, and stops drawing it at the portal', () => {
+  it('sends a tunnelled carriageway down an open ramp, and shows only a short dark run past the mouth', () => {
     const features = scene()
     features[2] = road('span', northSouth(-45, 45), {
       highway: 'trunk', tunnel: 'yes', layer: '-1',
     })
     const vertical = solveSceneVertical(features, FLAT)
     const built = buildLinearLayer(features, 'road', { ...FLAT, vertical })!
-    const frame = createGroundFrame(FLAT)
-    const { lo } = zRange(built.object)
-    const belowM = (frame.groundZ(0, 0) - lo) / frame.mToN
 
     // The solver really does put the bore metres down…
     // Elevations are absolute, in the DEM's own datum — this site's anchor is
     // 400 m, so a 7 m bore is 393, not −7.
-    const bore = Math.min(...vertical.get('span')!.elevationM)
-    expect(bore).toBeLessThan(ANCHOR_M - 5)
-    // …the mesh shows the descent into it…
-    expect(belowM).toBeGreaterThan(0.2)
-    // …and then stops, because a carriageway drawn under the ground either
-    // z-fights through the hillside or is occluded by it. Where it stops IS
-    // the portal.
-    expect(belowM).toBeLessThan(2)
+    expect(Math.min(...vertical.get('span')!.elevationM)).toBeLessThan(ANCHOR_M - 5)
+
+    // …what is laid on the ground is all on the ground…
+    expect(Math.min(...drawn(built.object, 'osm-road').flat().map((v) => v.z))).toBeGreaterThan(-0.2)
+    // …the descent is drawn in the mesh that goes before the ground, all the way
+    // to the mouth and never past it: nobody sees asphalt under a hillside…
+    const ramp = drawn(built.object, 'osm-road-below').flat()
+    expect(Math.min(...ramp.map((v) => v.z))).toBeLessThan(-5)
+    expect(Math.min(...ramp.map((v) => Math.abs(v.y)))).toBeGreaterThan(44)
+    expect(Math.min(...ramp.map((v) => Math.abs(v.y)))).toBeLessThan(46)
+    // …and the bore is a run of a couple of dozen metres that ends in the dark.
+    let concrete: THREE.Mesh | null = null
+    built.object.traverse((o) => { if (o.name === 'osm-road-structures') concrete = o as THREE.Mesh })
+    const inside = drawn(built.object, 'osm-road-structures').flat().map((v, i) => ({ v, i })).filter(({ v }) => Math.abs(v.y) < 40)
+    expect(inside.length).toBeGreaterThan(0)
+    const farthest = Math.min(...inside.map(({ v }) => Math.abs(v.y)))
+    expect(farthest).toBeGreaterThan(45 - 24 - 4.5)
+    const tone = concrete!.geometry.getAttribute('color')
+    for (const { v, i } of inside) {
+      expect(v.z).toBeLessThan(0)
+      if (Math.abs(v.y) < farthest + 0.5) expect(tone.getX(i)).toBeLessThan(0.02)
+    }
   })
 
   it('is inert when no vertical field is supplied', () => {
