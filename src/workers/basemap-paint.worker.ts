@@ -13,7 +13,7 @@
 //       language, frames, rasters, collect, fontBase }
 // OUT { type:'painted', id, bitmap, points } | { type:'error', id, message }
 
-import { getMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
+import { getSceneMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
 import { paintTile, toPaintTile, type PaintTile, type RasterDraw } from '../lib/geo/basemap/vector-painter'
 import { gatedFetch, OfflineCacheMiss, setNetOffline } from '../lib/geo/net-gate'
 
@@ -127,7 +127,7 @@ async function paint(req: PaintRequest): Promise<void> {
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw new Error('2d context unavailable in worker')
     let points: PaintedPoint[] = []
-    paintTile(ctx as unknown as CanvasRenderingContext2D, getMapStyle(req.styleId), frames, {
+    paintTile(ctx as unknown as CanvasRenderingContext2D, getSceneMapStyle(req.styleId), frames, {
       width: req.width, height: req.height, zoom: req.zoom,
       pixelScale: req.pixelScale, language: req.language, rasters: req.rasters,
       groundLabels: req.groundLabels,
