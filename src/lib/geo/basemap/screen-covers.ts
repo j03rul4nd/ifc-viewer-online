@@ -57,7 +57,12 @@ export function createCovers(canvas: HTMLElement): () => readonly Cover[] {
   let covers: Cover[] = []
   return () => {
     const now = performance.now()
-    if (now - at >= COVERS_MS) { at = now; covers = findCovers(canvas) }
+    if (now - at >= COVERS_MS) {
+      at = now
+      const next = findCovers(canvas)
+      // The same array while nothing moved, so whoever asks can tell.
+      if (String(next) !== String(covers)) covers = next
+    }
     return covers
   }
 }

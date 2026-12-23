@@ -49,6 +49,9 @@ const SPOT_LAYERS = new Set(['poi', 'housenumber', 'road-name', 'waterway-name']
  * kerb or a hedge, under a roof or a tree.
  */
 const SPOT_HEIGHT_M = 4
+const NO_COVERS: readonly ScreenBox[] = []
+/** A still view is looked over again this often: models and the ground may change. */
+const PLACE_AGAIN_MS = 250
 /** How long a reading of the ground under a name holds: relief may arrive late. */
 const GROUND_MS = 2000
 /** An answer is asked for again when the view has changed since, or things may have loaded. */
@@ -361,6 +364,11 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
   /** Counts the changes of view, however small. */
   let view = 0
   const spot = new THREE.Vector3()
+  /** What the last placement was made for; the same again needs no new one. */
+  let placedView = -1
+  let placedRegionsAt = -Infinity
+  let placedFor = { width: 0, height: 0, regions: 0, covers: [] as readonly ScreenBox[], dpr: 0 }
+  let answered = false
   /** The tiles' matrix the names were placed with. */
   const frameSeen = new THREE.Matrix4()
   const regions = new Map<string, ScreenLabelCandidate[]>()
@@ -459,6 +467,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     const e = entries.get(key)
     if (!e) return
     e.asking = false
+    answered = true
     const next = settleAnswer(e.inView, e.against, inView)
     e.inView = next.inView
     e.against = next.against
@@ -494,7 +503,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     setRegion(key, cands) { regions.set(key, cands); if (cands.length) regionsAt = performance.now() },
     removeRegion(key) { if (regions.delete(key)) regionsAt = performance.now() },
 
-    update(camera, viewport, visibleRegions, dpr, tileFrame, keepOut, groundY, clip, groundAt, covers = []) {
+    update(camera, viewport, visibleRegions, dpr, tileFrame, keepOut, groundY, clip, groundAt, covers = NO_COVERS) {
       const now = performance.now()
       const dt = Math.min(0.1, (now - lastT) / 1000)
       lastT = now
@@ -541,9 +550,16 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         builtDpr = dpr
       }
 
+      // Nothing to decide again: the same view of the same names, a moment ago.
+      // Only the fades go on.
+      const settled = !moving && placedView === view && placedRegionsAt === regionsAt && !answered && firstAsks === 0
+        && now - placedAt < PLACE_AGAIN_MS && placedFor.width === viewport.width && placedFor.height === viewport.height
+        && placedFor.regions === visibleRegions.size && placedFor.covers === covers && placedFor.dpr === dpr
+      answered = false
+
       // 1. The candidates of what is on screen, deduplicated by place.
       const live = new Map<string, ScreenLabelCandidate>()
-      for (const key of visibleRegions) {
+      if (!settled) for (const key of visibleRegions) {
         const list = regions.get(key)
         if (!list) continue
         for (const c of list) {
@@ -581,10 +597,11 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
             ? MOVING_OPACITY[e.cand.layer.id] ?? 0 : 0
         }
       }
-      for (const e of moving ? [] : entries.values()) {
+      const sameFrame = frameSeen.equals(tileFrame)
+      for (const e of moving || settled ? [] : entries.values()) {
         e.target = 0
         if (!wanted || !live.has(e.cand.key)) continue
-        if (now - e.groundAt > GROUND_MS || !frameSeen.equals(tileFrame)) {
+        if (now - e.groundAt > GROUND_MS || !sameFrame) {
           e.groundAt = now
           // Normalized planar (centred) → world, through the tiles' own matrix.
           e.world.set(e.cand.nx - 0.5, e.cand.ny - 0.5, 0).applyMatrix4(tileFrame)
@@ -621,7 +638,10 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       const wasPlaced = new Set(placedKeys)
       const clear = (it: ScreenItem): boolean =>
         clearance(boxOf(it), viewport, covers) >= (wasPlaced.has(it.key) ? CLEAR_PX : CLEAR_NEW_PX)
-      if (!moving) {
+      if (!moving && !settled) {
+        placedView = view
+        placedRegionsAt = regionsAt
+        placedFor = { width: viewport.width, height: viewport.height, regions: visibleRegions.size, covers, dpr }
         frameSeen.copy(tileFrame)
         // The models are what the map is there for: no name over them.
         // Their outline, not their rectangle: a box seen at 45° is a
@@ -685,7 +705,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
           e.sprite.material.opacity = opacity
           e.sprite.visible = opacity > 0.01
         }
-        if (e.opacity <= 0 && !live.has(k)) { dropSprite(e); entries.delete(k) }
+        if (!settled && e.opacity <= 0 && !live.has(k)) { dropSprite(e); entries.delete(k) }
       }
     },
 
