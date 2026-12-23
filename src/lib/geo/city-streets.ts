@@ -51,6 +51,8 @@ export interface StreetLine {
   tone: Tone
   rough: number
   oneway: boolean
+  /** A tramway: it may run in a street. */
+  tram: boolean
   vertical: VerticalTags
   functional: FunctionalType
   x0: number; y0: number; x1: number; y1: number
@@ -161,7 +163,7 @@ export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown
         halfM: (kind === 'rail' ? railWidth(tags) : roadWidth(tags)) / 2,
         paveM: paveM > 0 && inTown(pts) ? paveM + TO_FACADE_M : 0,
         tone, rough: kind === 'rail' ? 0.85 : ROAD_CLASS_ROUGHNESS[cls],
-        oneway: style.oneway === true, vertical, functional: functionalType(kind, cls),
+        oneway: style.oneway === true, tram: tags.railway === 'tram', vertical, functional: functionalType(kind, cls),
         x0, y0, x1, y1,
       })
     })
@@ -286,6 +288,28 @@ export function ownPieces(line: StreetLine, pts: Pt[], boxes: readonly Box[], ow
       joinA: line.cls === 'vehicular' ? join(r.pts[0], r.at) : undefined,
       joinB: line.cls === 'vehicular' ? join(r.pts[r.pts.length - 1], r.at + lengthM(r.pts)) : undefined,
     }))
+}
+
+/**
+ * A tram's bed, only where it has one of its own. In a street the rails lie in
+ * the tarmac: a band of ballast there is a street that nobody can drive.
+ */
+export function outOfStreets(pieces: readonly Piece[]): Piece[] {
+  if (!pieces.some((p) => p.line.tram)) return pieces.slice()
+  const box = (pts: readonly Pt[]) => ({
+    x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), y1: Math.max(...pts.map((p) => p.y)),
+  })
+  const streets = pieces.filter((p) => p.line.kind === 'road' && p.line.cls === 'vehicular').map((p) => ({ ...p, box: box(p.pts) }))
+  return pieces.flatMap((tram): Piece[] => {
+    if (!tram.line.tram) return [tram]
+    const b = box(tram.pts), near = streets.filter((s) => {
+      const h = s.line.halfM
+      return s.line.vertical.structure === tram.line.vertical.structure && s.box.x0 - h < b.x1 && s.box.x1 + h > b.x0 && s.box.y0 - h < b.y1 && s.box.y1 + h > b.y0
+    })
+    if (near.length === 0) return [tram]
+    const inStreet = (p: Pt): boolean => near.some(({ pts, line }) => pts.some((q, i) => i > 0 && nearSegment(p, pts[i - 1], q) < line.halfM))
+    return cutLine(tram.pts, (p) => !inStreet(p)).filter((r) => lengthM(r.pts) > 4).map((r) => ({ line: tram.line, pts: r.pts, at: tram.at + r.at }))
+  })
 }
 
 export function lengthM(pts: readonly Pt[]): number {
@@ -421,7 +445,7 @@ function toPolys(paths: Paths, square: Paths): Poly[] {
 }
 
 /** One tone's surface; the list is in painting order. */
-export interface StreetSurface { polys: Poly[]; tone: Tone; rough: number }
+export interface StreetSurface { polys: Poly[]; tone: Tone; rough: number; /** A carriageway. */ road?: boolean }
 
 export interface FlatStreets {
   surfaces: StreetSurface[]
@@ -446,7 +470,7 @@ export function flatStreets(
   const cut = [boxPath(square)]
   const coarse = detail === 'majors'
   const surfaces: StreetSurface[] = []
-  const add = (polys: Poly[], tone: Tone, rough: number): void => { if (polys.length > 0) surfaces.push({ polys, tone, rough }) }
+  const add = (polys: Poly[], tone: Tone, rough: number, road = false): void => { if (polys.length > 0) surfaces.push({ polys, tone, rough, road }) }
   if (!coarse) {
     const byTone = new Map<string, { tone: Tone; rough: number; paths: Paths }>()
     for (const a of areas) {
@@ -473,7 +497,7 @@ export function flatStreets(
     for (const same of [...groups.values()].filter((g) => g[0].line.rank < RANK.service === walk).sort((x, y) => x[0].line.rank - y[0].line.rank)) {
       const l = same[0].line
       const shape = outline(same, () => 0, walk || coarse || l.kind === 'rail' ? 0 : KERB_RADIUS_M, coarse || walk)
-      add(toPolys(shape, cut), l.tone, l.rough)
+      add(toPolys(shape, cut), l.tone, l.rough, !walk && l.kind === 'road')
     }
   }
   // Paths go under the pavement: a footway mapped along a street IS its pavement.
@@ -481,6 +505,38 @@ export function flatStreets(
   if (!coarse) add(toPolys(outline(pieces.filter((p) => p.line.paveM > 0), (l) => l.paveM, KERB_RADIUS_M * 2), cut), SIDEWALK_TONE, PAVED_ROUGH)
   lay(false)
   return { surfaces, paint: coarse ? [] : paintLines(pieces, nodes, square) }
+}
+
+/** How far from its kerb a district street may lay pavement: up to the walls (street-pavement). */
+const DISTRICT_PAVEMENT_M = 14
+
+/**
+ * The carriageways again, where a district way comes by. The district lays its
+ * pavement without knowing the streets it has no data for, and so across their
+ * mouths. This part is drawn over it, as far as the district's own tarmac.
+ */
+export function overDistrict(surfaces: readonly StreetSurface[], owned: readonly OwnedWay[], square: Box): StreetSurface[] {
+  const near = owned.filter((w) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+    for (const p of w.pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
+    const r = w.halfM + DISTRICT_PAVEMENT_M
+    return x0 - r < square.x1 && x1 + r > square.x0 && y0 - r < square.y1 && y1 + r > square.y0
+  })
+  if (near.length === 0) return []
+  const band = (ways: readonly OwnedWay[], extraM: (w: OwnedWay) => number): Paths => ways.flatMap((w) => {
+    const off = new ClipperOffset(2, 0.6 * CM), out: Paths = []
+    off.AddPaths([w.pts.map(int)], JoinType.jtRound, EndType.etOpenRound)
+    off.Execute(out, (w.halfM + extraM(w)) * CM)
+    return out
+  })
+  const reach = band(near.filter((w) => w.kind !== 'rail'), (w) => (w.kind === 'carriageway' ? DISTRICT_PAVEMENT_M : 0.5))
+  // Nor over its tarmac, which carries its paint, nor over its rails.
+  const keep = band(near.filter((w) => w.kind !== 'path'), () => 0)
+  const cut = [boxPath(square)]
+  return surfaces.filter((s) => s.road).map((s) => {
+    const tar = s.polys.flatMap((p) => [p.outer, ...p.holes]).map((r) => r.map(int))
+    return { ...s, polys: toPolys(combine(ClipType.ctDifference, combine(ClipType.ctIntersection, tar, reach), keep), cut) }
+  }).filter((s) => s.polys.length > 0)
 }
 
 /** A gap between twin decks smaller than this is their joint, not a hole. */

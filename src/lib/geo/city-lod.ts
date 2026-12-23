@@ -235,6 +235,12 @@ export function createCityLod(): CityLod {
     return worker
   }
 
+  /** The streets' materials at a step of the fade, on the mesh and on what it lays over the district. */
+  function paintStreets(streets: THREE.Mesh, level: number | null): void {
+    const materials = palette.get(streetsLit, level)
+    streets.traverse((o) => { (o as THREE.Mesh).material = materials })
+  }
+
   function disposeUnit(unit: Unit): void {
     if (unit.mesh) {
       group.remove(unit.mesh)
@@ -242,7 +248,7 @@ export function createCityLod(): CityLod {
     }
     if (unit.streets) {
       streetGroup.remove(unit.streets)
-      unit.streets.geometry.dispose()
+      unit.streets.traverse((o) => (o as THREE.Mesh).geometry.dispose())
     }
     units.delete(unit.key)
   }
@@ -350,11 +356,11 @@ export function createCityLod(): CityLod {
       group.add(mesh)
     }
     if (msg.streets) {
-      const { attributes, index, flat, at, scale, sphere } = msg.streets
+      const { attributes, index, flat, over, at, scale, sphere } = msg.streets
       const { geometry, bytes } = geometryOf(attributes, index, sphere)
       unit.bytes += bytes
       geometry.addGroup(0, flat, 0)
-      if (index.length > flat) geometry.addGroup(flat, index.length - flat, 1)
+      if (over > flat) geometry.addGroup(flat, over - flat, 1)
       const mesh = new THREE.Mesh(geometry, palette.get(streetsLit, null))
       mesh.name = `city-streets ${key} ${p.unit.lod}`
       mesh.position.set(at[0], at[1], at[2])
@@ -362,6 +368,19 @@ export function createCityLod(): CityLod {
       // Over the relief, the greens and the water, under the district's own roads (4).
       mesh.renderOrder = 3.9
       mesh.raycast = () => {}
+      if (index.length > over) {
+        // The same buffers again, for the part that goes over the district's roads.
+        const g = new THREE.BufferGeometry()
+        for (const [name, a] of Object.entries(geometry.attributes)) g.setAttribute(name, a)
+        g.setIndex(geometry.index)
+        g.addGroup(over, index.length - over, 0)
+        g.boundingSphere = geometry.boundingSphere
+        const top = new THREE.Mesh(g, mesh.material)
+        top.name = `city-streets-over ${key}`
+        top.renderOrder = 4.02
+        top.raycast = () => {}
+        mesh.add(top)
+      }
       unit.streets = mesh
       streetGroup.add(mesh)
     }
@@ -371,7 +390,7 @@ export function createCityLod(): CityLod {
     if (!replacing && (unit.mesh || unit.streets)) {
       unit.bornAt = performance.now()
       if (unit.mesh) unit.mesh.material = fadeMaterials[0]
-      if (unit.streets) unit.streets.material = palette.get(streetsLit, 0)
+      if (unit.streets) paintStreets(unit.streets, 0)
     }
     const prev = units.get(key)
     if (prev) { unit.lastWanted = prev.lastWanted; disposeUnit(prev) }
@@ -409,7 +428,7 @@ export function createCityLod(): CityLod {
       if (unit.bornAt === null) continue
       const level = fadeLevel(now - unit.bornAt)
       if (unit.mesh) unit.mesh.material = level === null ? material : fadeMaterials[level]
-      if (unit.streets) unit.streets.material = palette.get(streetsLit, level)
+      if (unit.streets) paintStreets(unit.streets, level)
       if (level === null) unit.bornAt = null
     }
   }
@@ -442,7 +461,7 @@ export function createCityLod(): CityLod {
       streetGroup.visible = visible
       if (lit !== streetsLit) {
         streetsLit = lit
-        for (const u of units.values()) if (u.streets && u.bornAt === null) u.streets.material = palette.get(lit, null)
+        for (const u of units.values()) if (u.streets && u.bornAt === null) paintStreets(u.streets, null)
       }
       if (detail === streetDetail) return
       streetDetail = detail

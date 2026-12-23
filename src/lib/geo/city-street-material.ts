@@ -43,6 +43,8 @@ function plainMaterial(solid: boolean, opacity: number, tint: THREE.Color): THRE
 }
 
 function finish<M extends THREE.Material>(m: M, solid: boolean, opacity: number): M {
+  // Every face looks up: the second pass three gives a see-through two-sided mesh would draw nothing.
+  m.forceSinglePass = true
   if (!solid) return applyGroundDepthNudge(m)
   m.transparent = opacity < 1
   m.depthWrite = true

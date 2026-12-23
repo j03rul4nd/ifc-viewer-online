@@ -3,10 +3,10 @@ import eixample from './__fixtures__/city/tiles-eixample.json'
 import trinitat from './__fixtures__/city/tiles-trinitat.json'
 import zurich from './__fixtures__/city/tiles-zurich.json'
 import tokyo from './__fixtures__/city/tiles-tokyo.json'
-import { builtUp, cutLine, decodeStreets, flatStreets, junctionNodes, lengthM, ownPieces, type Box, type OwnedWay, type Poly, type StreetLine, type TileStreets, type VTLayer } from './city-streets'
+import { builtUp, cutLine, decodeStreets, flatStreets, junctionNodes, lengthM, nearSegment, outOfStreets, ownPieces, type Box, type OwnedWay, type Poly, type StreetLine, type TileStreets, type VTLayer } from './city-streets'
 import { deckGroups, deckSampler, solveHeights, splitRaised, RAISED_M } from './city-decks'
 import { buildStreetMesh, followSurface, triangulatePoly, type StreetMeshData } from './city-streets-mesh'
-import { streetFrame } from './city-streets-frame'
+import { cellGroundZ, streetFrame } from './city-streets-frame'
 import { roadWidth } from './osm-features'
 import { latLonToNormalized } from './geo-math'
 import type { Pt } from './city-cells'
@@ -167,6 +167,30 @@ describe('city-streets: borders', () => {
     expect(left(true, trams)).toBeLessThan(left(true, []) / 2)
   })
 
+  it('a tram in a street has no bed of its own', () => {
+    const f = frameOf('zurich'), all = decode('zurich').lines.map((line) => ({ line, pts: line.pts.map(f.toM), at: 0 }))
+    const beds = (p: typeof all): number => p.filter((x) => x.line.tram).reduce((s, x) => s + lengthM(x.pts), 0)
+    expect(beds(all)).toBeGreaterThan(300)
+    expect(beds(outOfStreets(all) as typeof all)).toBeLessThan(beds(all) * 0.75)
+    expect(beds(outOfStreets(all.filter((x) => x.line.kind === 'rail')) as typeof all)).toBeCloseTo(beds(all), 3)
+  })
+
+  it('opens the mouth of a street through the pavement of a district one, and keeps off its tarmac', () => {
+    const f = frameOf('eixample')
+    // The widest street of the window is the district's: the ones it meets are not.
+    const main = decode('eixample').lines.filter((l) => l.cls === 'vehicular').reduce((a, b) => (b.halfM > a.halfM ? b : a))
+    const way: OwnedWay = { kind: 'carriageway', pts: main.pts.map(f.toM), halfM: main.halfM, aboveM: [0, 0] }
+    const m = mesh('eixample', quarter('eixample'), [way])
+    expect(m.over).toBeLessThan(m.index.length)
+    const from = (i: number): number => { const t = tri(m, i), c = { x: (t[0].x + t[1].x + t[2].x) / 3, y: (t[0].y + t[1].y + t[2].y) / 3 }; return Math.min(...way.pts.slice(1).map((b, k) => nearSegment(c, way.pts[k], b))) }
+    const at = Array.from({ length: (m.index.length - m.over) / 3 }, (_, i) => m.over + i * 3).filter((i) => m.color[m.index[i] * 3] < 0.5).map(from)
+    expect(Math.min(...at)).toBeGreaterThan(way.halfM - 0.1)
+    expect(Math.min(...at)).toBeLessThan(way.halfM + 5)
+    expect(Math.max(...at)).toBeLessThan(way.halfM + 14.1)
+    // Nothing to open where no way of the district comes by.
+    expect(mesh('eixample').over).toBe(mesh('eixample').index.length)
+  })
+
   it('starts at the width of the district street it goes on from', () => {
     const { line, pts } = straight(0, 200)
     const square = { x0: -10, y0: -50, x1: 210, y1: 50 }
@@ -275,6 +299,23 @@ describe('builtUp', () => {
 })
 
 describe('followSurface', () => {
+  it('the main roads of a small device lie on the ground near by', () => {
+    const grid = 64, heights = Float32Array.from({ length: (grid + 1) ** 2 }, (_, i) => 100 + 25 * Math.sin((i % (grid + 1)) / 3) * Math.cos(Math.floor(i / (grid + 1)) / 4))
+    const flat = frameOf('eixample')
+    const under = { centre: { nx: flat.origin.x, ny: flat.origin.y }, sizeN: 2400 * flat.mToN, grid, heights, coarse: null, version: 1, anchorElevationM: 0, mToN: flat.mToN, exaggeration: 1 }
+    const f = { ...flat, under }
+    const off = (far: boolean): number => {
+      const m = buildStreetMesh(decode('eixample'), f, { detail: 'majors', far, quarter: quarter('eixample'), boxes: [], owned: [] })!
+      let worst = 0
+      for (let i = 0; i < m.index.length; i += 3) {
+        const v = [0, 1, 2].map((k) => m.index[i + k]), c = [0, 1, 2].map((a) => v.reduce((s, k) => s + m.position[k * 3 + a], 0) / 3)
+        worst = Math.max(worst, cellGroundZ(f, { x: c[0], y: c[1] }) - c[2])
+      }
+      return worst
+    }
+    expect(off(false)).toBeLessThan(0.45)
+    expect(off(true)).toBeGreaterThan(off(false))
+  })
   const hill = (p: Pt): number => 12 * Math.sin(p.x / 40) * Math.cos(p.y / 55)
   it('follows a hill, and its triangles still share every edge', () => {
     const square = [{ x: -150, y: -10 }, { x: 150, y: -10 }, { x: 150, y: 10 }, { x: -150, y: 10 }]

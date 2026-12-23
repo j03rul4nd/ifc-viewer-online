@@ -40,7 +40,7 @@ function withStreets(id: number): CellResponse {
     ...a, triangles: 4,
     streets: {
       attributes: [{ name: 'position', array: new Int16Array(27), itemSize: 3, normalized: true }],
-      index: Uint16Array.from([0, 1, 2, 3, 4, 5, 6, 7, 8]), flat: 6, at: [0, 0, 0], scale: 1, sphere: [0, 0, 0, 2], triangles: 3,
+      index: Uint16Array.from([0, 1, 2, 3, 4, 5, 6, 7, 8]), flat: 6, over: 9, at: [0, 0, 0], scale: 1, sphere: [0, 0, 0, 2], triangles: 3,
     },
   }
 }

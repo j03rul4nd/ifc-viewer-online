@@ -95,8 +95,9 @@ export type CellResponse =
 export interface CellStreets {
   attributes: CellAttribute[]
   index: Uint32Array | Uint16Array
-  /** Indices of what lies on the ground; the rest stands on it. */
+  /** Indices of what lies on the ground; up to `over`, what stands on it; then what covers the district's pavement. */
   flat: number
+  over: number
   /** Normalized position and scale, as CellPlace. */
   at: [number, number, number]
   scale: number
@@ -386,7 +387,7 @@ function packStreets(
   if (!streets || (streets.lines.length === 0 && streets.areas.length === 0)) return null
   const f = streetFrame(t, tile.extent, { x: (quarter.x0 + quarter.x1) / 2, y: (quarter.y0 + quarter.y1) / 2 }, req.anchorLat, under)
   const data = buildStreetMesh(streets, f, {
-    detail, quarter,
+    detail, quarter, far: req.lod === 'far',
     boxes: boxes.map((b) => {
       const a = f.toM({ x: b.x0, y: b.y1 }), c = f.toM({ x: b.x1, y: b.y0 })
       return { x0: a.x, y0: a.y, x1: c.x, y1: c.y }
@@ -414,7 +415,7 @@ function packStreetMesh(data: StreetMeshData, f: StreetFrame): CellStreets {
       { name: 'aRough', array: rough, itemSize: 1, normalized: true },
     ],
     index: vertices < 65_536 ? Uint16Array.from(data.index) : data.index,
-    flat: data.flat,
+    flat: data.flat, over: data.over,
     at: [f.origin.x + centre[0] * f.mToN, f.origin.y + centre[1] * f.mToN, centre[2] * f.mToN],
     scale: scale * f.mToN,
     sphere: [0, 0, 0, Math.sqrt(r2) / 32767],
