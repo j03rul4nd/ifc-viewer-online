@@ -254,7 +254,7 @@ let unsubscribeLedger: (() => void) | null = null
  * without even flagging it truncated.
  */
 const DECLARED_COUNT_IS_A_LIMIT: Record<PointCloudFormat, boolean> = {
-  las: true, laz: true, copc: true, ply: true, pcd: true, xyz: false,
+  las: true, laz: true, copc: true, ply: true, pcd: true, e57: true, xyz: false,
 }
 
 /**

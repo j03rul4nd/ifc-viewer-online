@@ -801,7 +801,7 @@ export function trackDataAdded(props: { kind: DataKindEvent; via: DataVia; files
 }
 
 export function trackDataRefused(props: {
-  reason: 'e57' | 'proprietary' | 'unsupported' | 'flag_off'
+  reason: 'proprietary' | 'unsupported' | 'flag_off'
   via: DataVia
 }): void {
   track('data_refused', { reason: props.reason, via: props.via })

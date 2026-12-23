@@ -3730,7 +3730,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     categorySlug: "tools",
     readTimeMin: 8,
     heroImage: "blog/images/live-clash-hotel-vela-groups.jpg",
-    heroAlt: "在浏览器中对 Hotel Vela 的三个 IFC 模型进行碰撞检查：109 处碰撞分为 50 组，列在 3D 模型旁边",
+    heroAlt: "在浏览器中对 Hotel Vela 的三个 IFC 模型进行碰撞检查：109 处碰撞，列在 3D 模型旁边",
     heroCredit: "IFC Viewer Online",
     keywords: [
       "IFC 碰撞检查",
@@ -3769,7 +3769,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
     ],
     faqs: [
-      { q: "现在就能对 IFC 文件做碰撞检查吗？", a: "还不能。碰撞检查已经开发完成并经过实测，但目前是预览版，尚未开放。整合多个 IFC 模型、按专业着色和导出 BCF 现在都是免费的。" },
+      { q: "现在就能对 IFC 文件做碰撞检查吗？", a: "可以，目前以预览版提供。打开两个或更多 IFC 模型，在浏览器中运行测试即可。所有计数都是完整的，并列出前 20 个问题分组。完整列表、状态和导出属于 Pro 功能。" },
       { q: "运行碰撞检查需要上传模型吗？", a: "不需要。几何在你的浏览器中读取和检测，模型始终留在你的电脑上。" },
       { q: "它能找出哪些类型的碰撞？", a: "硬碰撞，即两个构件相互穿插（逐个三角面检测，而不只是比较包围盒）；以及净距碰撞，即两个构件之间的距离小于设定值。" },
       {
@@ -3784,7 +3784,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         variant: "info",
         title: "预览版",
         text: [
-          "碰撞检查已经开发完成并经过实测，但尚未开放。截图使用的是示例模型。如果你想在开放时试用，请",
+          "现在就可以用你自己的文件运行碰撞检查。计数是完整的，并列出前 20 个问题分组；完整列表和导出属于 Pro 功能。截图使用的是示例模型。如果你想知道 Pro 何时开放，请",
           { text: "加入候补名单", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
           "。",
         ],
@@ -3860,7 +3860,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "在整合示例模型（Hotel Vela：建筑、结构和机电，1,987 个构件）上，默认矩阵在 2 秒内找到 109 个碰撞，分为 50 组：屋面与空调机组、幕墙与楼板、送风立管距楼板 1 mm。都是你预料中会找到的问题。",
+        text: "在整合示例模型（Hotel Vela：建筑、结构和机电，1,987 个构件）上，默认矩阵在 2 秒内找到 109 个碰撞：屋面与空调机组、幕墙与楼板、送风立管距楼板 1 mm。都是你预料中会找到的问题。",
       },
       { type: "h2", text: "用忽略规则去除噪音" },
       {
@@ -4069,7 +4069,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { text: "打开并整合多个 IFC 文件", href: "https://www.ifcvieweronline.eu/" },
           "、按专业着色、导入导出 BCF、版本对比，以及",
           { text: "用 Health Score（健康评分）检查每个模型", to: "ifc-model-checker" },
-          "。碰撞检查是一项新工具，将会收费。如需与 Solibri 做更全面的对比，请看 ",
+          "。碰撞检查是一项新工具：预览版免费，完整版将会收费。如需与 Solibri 做更全面的对比，请看 ",
           { text: "Solibri 替代方案", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           "页面。",
         ],
@@ -4083,13 +4083,13 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         width: 1122, height: 820,
         credit: 'IFC Viewer Online',
       },
-      { type: "h2", text: "想在开放时试用吗？" },
+      { type: "h2", text: "想在 Pro 开放时使用完整版吗？" },
       {
         type: "p",
         text: [
-          "碰撞检查目前是预览版。如果你负责协调模型，想抢先用自己的 IFC 文件试一试，请",
+          "碰撞检查目前是预览版。如果你负责协调模型，需要完整列表、状态和导出，请",
           { text: "加入候补名单", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          "，开放时我们会通知你。如果你的团队要协调多个项目，更希望在通话中看演示，欢迎",
+          "，Pro 开放时我们会通知你。如果你的团队要协调多个项目，更希望在通话中看演示，欢迎",
           { text: "联系我们", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           "。",
         ],
@@ -5024,7 +5024,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     faqs: [
       {
         q: "哪些格式可以共用一个场景?",
-        a: "IFC 模型,LAS、LAZ、COPC、PLY、PCD 和 XYZ 点云,DXF 和 PDF 图纸,以及绑定到 IFC 构件的实时设备。E57 和扫描仪专有格式暂不支持。",
+        a: "IFC 模型,LAS、LAZ、COPC、E57、PLY、PCD 和 XYZ 点云,DXF 和 PDF 图纸,以及绑定到 IFC 构件的实时设备。RCP、FLS 等扫描仪专有格式不支持,请先导出为 E57 或 LAS。",
       },
       { q: "能容纳多少内容?", a: "取决于你的设备,因为一切都在设备上运行。COPC 点云按视图流式加载,查看器会在显卡上控制点数预算。我们没有公布固定上限。" },
       { q: "点云和模型会自动对齐吗?", a: "只有坐标一致时才会。否则请在点云面板中手动对齐。从场景剖切的图纸已经与模型重合。" },
@@ -5051,7 +5051,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         headers: ["来源", "回答", "读取自"],
         rows: [
           ["IFC 模型", "设计了什么,以及属性", "IFC 2x3, 4, 4.3"],
-          ["点云", "现场实际有什么", "LAS, LAZ, COPC, PLY, PCD, XYZ"],
+          ["点云", "现场实际有什么", "E57, LAS, LAZ, COPC, PLY, PCD, XYZ"],
           ["图纸", "图纸上怎么说", "DXF、PDF 或从 IFC 剖切"],
           ["实时设备", "现在正在发生什么", "绑定到构件的实时来源"],
         ],
@@ -13481,7 +13481,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Revit 重新导出：默认情况下，某些 Revit 导出配置会在每次导出时重新生成 GUID。同一模型的两次导出会得到不同的 GUID；如果第三次导出又从旧文件中复制了某个构件，就会发生冲突。",
+          "复制的 Revit 项目：另存为新名称的 RVT 会保留用来推导 GlobalId 的构件内部 ID。两个文件都导出后，共有的构件会带有相同的 GlobalId，一旦合并这两个 IFC 就会发生冲突。",
           "建模软件中的复制粘贴：复制族实例时没有触发 GUID 刷新（这在 ArchiCAD 和 Vectorworks 中很常见），就会产生两个 GlobalId 完全相同的构件。",
           "模型合并：合并两个 IFC 文件时不检查二者之间的 GUID 冲突，必然会引入重复，尤其是当两个文件都导出自同一个源模型时。",
           "脚本生成的 GUID：自定义导出脚本用普通 UUID（32 个十六进制字符）生成 GUID，再不经正确的 base-64 编码就截断为 22 个字符，结果生成的字符串不唯一，或者格式无效。",
@@ -13491,7 +13491,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "related",
         to: "ifc-guids-changing-every-export",
         section: "Revit 为什么会重新生成 GUID",
-        why: "相关问题：每次导出都会变化的 GUID，以及背后的 Revit 设置。",
+        why: "相关问题：在不同导出之间变化的 GUID，以及如何在 Revit 中保持稳定。",
       },
       { type: "h2", text: "重复 GUID 会破坏什么" },
       {
@@ -13541,12 +13541,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "方法 2：在 Revit 中修复" },
       {
         type: "p",
-        text: "在使用开源 IFC 导出器的 Revit 中：File → Export → IFC → Modify Setup → Advanced 选项卡 → 将“Export IFC GUIDs”设为“Keep Existing”。这样会保留 Revit 在内部分配的稳定 GlobalId，而不是每次导出时重新生成。",
+        text: "在 Revit 中：选中共用同一 GlobalId 的构件，查看其 IfcGUID 参数。如果该值是从其他构件复制来的，请清除后重新导出，导出器会根据构件本身推导 GlobalId。若要把 GlobalId 保存在模型中，请在 File → Export → IFC → Modify Setup → Advanced 中启用“Store the IFC GUID in an element parameter after export”。",
       },
       { type: "h3", text: "方法 3：在 ArchiCAD 中修复" },
       {
         type: "p",
-        text: "在 ArchiCAD 中：File → Save As → IFC 2x3 → Settings → IFC Translation Settings → 启用“Write stable GlobalIDs (from AC internal IDs)”。如果不启用此项，ArchiCAD 每次导出都会生成新的 GUID。",
+        text: "在 ArchiCAD 中：在用于导出的 IFC 转换器里，把 GlobalId 设为“Keep ARCHICAD IFC ID”。如果选择“Generate new values”，每次导出时所有构件都会得到新的 GlobalId。",
       },
       {
         type: "callout",
@@ -13689,9 +13689,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   {
     slug: "common-ifc-validation-errors",
     title: "最常见的 7 种 IFC 验证错误（及修复方法）",
-    excerpt: "重复 GUID、孤立构件和空间层级断裂，占 IFC 交付被退回原因的 80% 以上。本文介绍如何在模型进入 CDE 之前，发现并修复每一种错误。",
+    excerpt: "重复 GUID、孤立构件和空间层级断裂，都可能导致 IFC 交付被退回。本文介绍如何在模型进入 CDE 之前，发现并修复每一种错误。",
     seoTitle: "IFC 验证错误：最常见的 7 种及修复方法",
-    seoDescription: "重复 GUID、孤立构件和空间层级断裂，造成了 80% 以上的 IFC 交付退回。本文教你在提交 CDE 之前发现并修复每一种 IFC 验证错误。",
+    seoDescription: "重复 GUID、孤立构件和空间层级断裂，都可能导致 IFC 交付被退回。本文教你在提交 CDE 之前发现并修复每一种 IFC 验证错误。",
     date: "2026-05-05",
     readTimeMin: 8,
     category: "验证",
@@ -13700,13 +13700,13 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "每位 BIM 协调员都经历过这种情况：导出 IFC 文件，发送到公共数据环境（CDE），结果因为一些你根本不知道存在的结构性错误而被退回。在对数千个 IFC 文件运行验证之后，我们发现，绝大多数交付失败都源于同样的七种错误。",
+        text: "每位 BIM 协调员都经历过这种情况：导出 IFC 文件，发送到公共数据环境（CDE），结果因为一些你根本不知道存在的结构性错误而被退回。下面这七种错误值得最先检查，因为它们都能在交付之前找到并修复。",
       },
       {
         type: "stat-row",
         stats: [
           { value: 44, suffix: "", label: "检查的规则数" },
-          { value: 7, suffix: "", label: "种错误造成 80% 的退回" },
+          { value: 7, suffix: "", label: "种错误，本指南逐一讲解" },
           { value: 30, suffix: " s", label: "即可验证任意模型" },
           { value: 100, suffix: "%", label: "在你的浏览器中运行" },
         ],
@@ -13719,7 +13719,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "在 Revit 中：File → Export → IFC → Modify Setup → Advanced → 将“Export IFC GUIDs”设为“Keep Existing”。这样可以保留稳定的 GlobalId，而不是每次导出时重新生成。",
+        text: "在 Revit 中：File → Export → IFC → Modify Setup → Advanced → 启用“Store the IFC GUID in an element parameter after export”。GlobalId 会保存在构件中，之后的导出会继续使用它。",
       },
       { type: "related", to: "duplicate-guids-ifc", section: "如何修复重复 GUID", why: "这一最常见错误的完整修复方法，按建模软件分别说明。" },
       { type: "explainer", scene: "ids-heatmap" },
@@ -13861,7 +13861,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         id: "clean-ifc-export-revit:settings",
         title: "Revit IFC 导出设置",
         items: [
-          { label: "\"Export GUIDs\": Keep Existing", hint: "切勿选择“Generate New”——每次重新导出都会破坏 BCF 交叉引用。" },
+          { label: "\"Store the IFC GUID in an element parameter after export\": On", hint: "之后的导出会复用已保存的 GlobalId，BCF 引用始终指向同一个构件。" },
           { label: "\"Site Placement\": Shared Coordinates", hint: "防止构件被放置在距 WCS 原点 10 公里之外。" },
           { label: "\"Include Steel Connections\": Off", hint: "除非交付的是钢结构模型。" },
           { label: "\"Export Base Quantities\": On", hint: "LOD 200 及以上交付需要。" },
@@ -13894,10 +13894,10 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         title: "快速自测",
         questions: [
           {
-            q: "哪个“Export GUIDs”选项能让 BCF 议题在重新导出后保持关联？",
-            options: ["Generate New", "Keep Existing", "没有区别"],
+            q: "哪个选项会把每个 GlobalId 保存在模型中，供之后的导出复用？",
+            options: ["Export Base Quantities", "Store the IFC GUID in an element parameter after export", "Split Walls and Columns by Level"],
             answer: 1,
-            why: "每次导出都生成新 GUID，意味着每个 BCF 议题都指向已不存在的构件。",
+            why: "导出器会先读取已保存的值，因此 BCF 议题始终指向相同的构件。",
           },
           {
             q: "导出后构件出现在距原点约 10 公里处。你首先检查哪个设置？",
@@ -14103,13 +14103,13 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "过去，Revit 中的 IFC GUID 参数是只读的，这意味着即使团队想把它固定下来也做不到。较新版本的导出器把它改成了可读写，这样就可以存储并重复使用该值。但你仍然需要打开正确的设置，因为在某些配置下，默认行为是重新生成。",
+        text: "过去，Revit 中的 IFC GUID 参数是只读的，这意味着即使团队想把它固定下来也做不到。较新版本的导出器把它改成了可读写，这样就可以存储并重复使用该值。该值有效时，导出器会直接使用；否则会根据 Revit 的构件内部 ID 推导 GlobalId。",
       },
       {
         type: "ul",
         items: [
           "子构件拆分：一个主体构件导出为多个 IFC 实体（栏杆扶手、楼梯、幕墙、带封檐板的屋顶），是 GUID 漂移的典型来源。",
-          "以“生成新 GUID”的方式重新导出：有些导出配置每次都会重新创建 GUID，而不是复用已存储的值。",
+          "删除后重新建模的构件：替换后的构件有新的内部 ID，因此即使外观完全相同，导出时也会得到新的 GlobalId。",
           "在建模软件中复制/粘贴或编辑组，可能会重置用来推导 GUID 的内部 ID。",
           "经过不保留 GlobalId 的工具往返（在查看器或转换器中打开后重新保存），会改写 GlobalId。",
         ],
@@ -14152,12 +14152,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "Revit" },
       {
         type: "p",
-        text: "使用开源的 IFC 导出器，在 File → Export → IFC → Modify Setup → Advanced 中，把“Export IFC GUIDs”设为“Keep Existing”（切勿选“Generate New”）。这样会复用 Revit 为每个构件存储的稳定 GlobalId，而不是每次导出都生成新的。对于会拆分成多个 IFC 实体的构件，要接受其子实体可能无法做到完全稳定，把协调工作锚定在主体构件的 ID 上。",
+        text: "在 File → Export → IFC → Modify Setup → Advanced 中，启用“Store the IFC GUID in an element parameter after export”。Revit 会把每个 GlobalId 写入构件的 IfcGUID 参数，并在之后的导出中复用。不要清除或覆盖该参数；需要修改时请编辑构件，而不是删除后重画。对于会拆分成多个 IFC 实体的构件，要接受其子实体可能无法做到完全稳定，把协调工作锚定在主体构件的 ID 上。",
       },
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "在 IFC Translator 设置中，启用“Write stable GlobalIDs (from AC internal IDs)”。如果不启用，ArchiCAD 推导 GlobalId 的方式可能导致它在不同导出之间发生变化。",
+        text: "在用于导出的 IFC 转换器里，把 GlobalId 设为“Keep ARCHICAD IFC ID”。另一个选项“Generate new values”会在每次导出时给每个构件分配新的 GlobalId。",
       },
       { type: "h3", text: "修复已经漂移的 GUID" },
       {
@@ -14167,7 +14167,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "把它写进 BIM 执行计划（BEP）：“IFC 交付必须在各版本之间使用稳定的 GlobalId（Keep Existing）。GlobalId 超出范围或重复的文件，将在公共数据环境（CDE）中被拒收。”一句话，就能杜绝一整类协调问题。",
+        text: "把它写进 BIM 执行计划（BEP）：“IFC 交付必须在各版本之间使用稳定的 GlobalId。GlobalId 超出范围或重复的文件，将在公共数据环境（CDE）中被拒收。”一句话，就能杜绝一整类协调问题。",
       },
       {
         type: "p",
@@ -14183,10 +14183,10 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "bimo-quiz",
         questions: [
           {
-            q: "哪个设置能阻止 Revit 在每次导出时生成新的 GlobalId？",
-            options: ["“Export IFC GUIDs”：Keep Existing", "“Export IFC GUIDs”：Generate New", "导出为 IFC4 而不是 IFC2x3"],
+            q: "Revit 的哪个设置会把 GlobalId 保存在构件中，供之后的导出复用？",
+            options: ["Store the IFC GUID in an element parameter after export", "Export Base Quantities", "导出为 IFC4 而不是 IFC2x3"],
             answer: 0,
-            why: "Keep Existing 会复用 Revit 为每个构件存储的 GlobalId，而不是每次都新建一个。",
+            why: "导出器把 GlobalId 写入构件参数，只要该值有效，下次导出时就会重新读取。",
           },
           {
             q: "某个 GlobalId 以字符“Z”开头，这说明什么？",
@@ -15011,7 +15011,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "一次性配置好导出设置（Keep Existing GUIDs、Shared Coordinates、标准 Pset、Building Story 标记）。",
+          "一次性配置好导出设置（保存在构件中的 GUID、Shared Coordinates、标准 Pset、Building Story 标记）。",
           "导出到本地文件夹，绝不要直接导出到 CDE。",
           "在验证工具中打开文件，通读覆盖全部六类的报告。",
           "在建模软件中从源头修复，然后重新导出，而不是去编辑 IFC 文本。",
@@ -17683,7 +17683,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "场景 2：机电 IFC，得分 68" },
       {
         type: "p",
-        text: "一个完整的暖通与电气机电模型，LOD 250，由 Revit 2025 MEP 导出。得分：68。规则明细按优先级列出了原因：214 个重复 GlobalId（高严重程度：Revit 导出配置重新生成了 GUID，与从一个旧链接模型中复制过来的构件发生冲突）；89 个构件直接放在 IfcBuilding 下，而不是某个楼层中（空间包含关系错误：跨越多个楼层的暖通立管被放在了建筑层级，而没有锚定到地下室楼层）；44 个 IfcFlowTerminal 构件没有分类（EIR 要求使用 Uniclass）；以及配电箱上的 312 条命名警告。空间包含错误和重复 GUID 属于模式层面的问题：它们会破坏 BCF 引用，并导致运维（FM）导出失败。这个模型不应交付。修复 GUID（可自动修复），修正立管的楼层归属，补充分类，然后重新验证。整改后的预期得分：≥ 83。",
+        text: "一个完整的暖通与电气机电模型，LOD 250，由 Revit 2025 MEP 导出。得分：68。规则明细按优先级列出了原因：214 个重复 GlobalId（高严重程度：从一个旧链接模型中复制过来的构件保留了原来的 IfcGUID 值）；89 个构件直接放在 IfcBuilding 下，而不是某个楼层中（空间包含关系错误：跨越多个楼层的暖通立管被放在了建筑层级，而没有锚定到地下室楼层）；44 个 IfcFlowTerminal 构件没有分类（EIR 要求使用 Uniclass）；以及配电箱上的 312 条命名警告。空间包含错误和重复 GUID 属于模式层面的问题：它们会破坏 BCF 引用，并导致运维（FM）导出失败。这个模型不应交付。修复 GUID（可自动修复），修正立管的楼层归属，补充分类，然后重新验证。整改后的预期得分：≥ 83。",
       },
       { type: "h3", text: "场景 3：基础设施 IFC，得分 82" },
       {
@@ -17886,7 +17886,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "两次导出之间，分数从 81 骤降到 47" },
       {
         type: "p",
-        text: "修订版之间分数下降超过 20 分，几乎总是意味着导出配置变了；具体来说，是 GUID 生成设置从“Keep Existing”改成了“Generate New”。这会产生成千上万个新的 GlobalId，验证工具会认为它们超出范围，或与之前的某个链接文件重复。检查 IFC 导出器设置，恢复稳定的 GUID 输出。",
+        text: "修订版之间分数下降超过 20 分，通常是因为导出配置变了，或者合并过文件：例如属性集不再导出，或合并造成 GlobalId 重复。逐条规则对比两份报告，看哪一项增加了，然后检查 IFC 导出器设置。",
       },
       { type: "h3", text: "分数是 76，但信息经理要求 80" },
       {
@@ -19012,7 +19012,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "Solibri 能做哪些 IFC Viewer Online 做不到的事？",
-        a: "针对组织特定的 BIM 要求编写自定义规则、带碰撞矩阵的跨专业碰撞检查、带 CDE 集成的 BCF 问题管理、工程量与信息提取、原生 Revit 模型整合，以及面向受限网络的完全离线方案（solibri.com/pricing，查阅于 2026-11-10）。",
+        a: "针对组织特定的 BIM 要求编写自定义规则、基于规则的碰撞检查、带 CDE 集成的 BCF 问题管理、工程量与信息提取、原生 Revit 模型整合，以及面向受限网络的完全离线方案（solibri.com/pricing，查阅于 2026-11-10）。",
       },
       {
         q: "Solibri 有免费版吗？",
@@ -19128,7 +19128,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "💥",
             title: "整合模型中的几何碰撞检查",
-            body: "对于结构、机电（MEP）和建筑模型必须进行空间协调的复杂建筑或基础设施项目，Solibri 的碰撞检查（Essential 提供硬碰撞和软碰撞，Advanced 提供带容差的碰撞矩阵）能够发现本工具不会去查找的冲突。IFC Viewer Online 只在单个模型内部比较包围盒。",
+            body: "对于结构、机电（MEP）和建筑模型必须进行空间协调的复杂建筑或基础设施项目，Solibri 的碰撞检查（Essential 提供硬碰撞和软碰撞，Advanced 提供带容差的碰撞矩阵）可以与你自己的规则和问题管理配合使用。IFC Viewer Online 也能在模型之间检查硬碰撞和净距不足，目前是 Pro 预览版：所有计数都是完整的，并列出前 20 个问题分组。",
           },
           {
             icon: "✅",
@@ -20869,7 +20869,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           label: "修复与预防",
           color: "accent",
           items: [
-            "在 Revit 中：启用 IFC 导出器中“导出时重新生成 GUID”的选项",
+            "在 Revit 中：清除复制构件上重复的 IfcGUID 值，然后重新导出",
             "在 ArchiCAD 中：导出前使用 GUID 管理工具",
             "预防：切勿在项目之间直接复制粘贴，应改用链接",
             "预防：每次重大的模型合并之后都检查重复项",

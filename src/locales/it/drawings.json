@@ -129,7 +129,7 @@
   "scene": {
     "title": "In questa scena",
     "frame": "Inquadra tutto",
-    "empty": "Ancora niente. Trascina nel visualizzatore un IFC, una nuvola (LAS, LAZ, PLY…) o un DXF: condividono una scena e un solo sistema di coordinate.",
+    "empty": "Ancora niente. Trascina nel visualizzatore un IFC, una nuvola (E57, LAS, LAZ…) o un DXF: condividono una scena e un solo sistema di coordinate.",
     "models": "Modelli IFC ({{count}})",
     "scans": "Nuvole di punti ({{count}})",
     "show": "Mostra {{name}}",

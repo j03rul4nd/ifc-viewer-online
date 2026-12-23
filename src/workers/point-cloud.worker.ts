@@ -327,7 +327,7 @@ async function run(req: PointCloudParseRequest): Promise<void> {
     if (stop()) return
     chunker.flush()
   } catch (e) {
-    post({ type: 'error', id: req.id, errorKey: 'error.parseFailed', detail: detailOf(e) })
+    post({ type: 'error', id: req.id, errorKey: e57ErrorKey(e) ?? 'error.parseFailed', detail: detailOf(e) })
     return
   }
 
@@ -351,15 +351,38 @@ async function run(req: PointCloudParseRequest): Promise<void> {
 
   // "Truncated" means points were left on the floor, not merely that the budget
   // was reached exactly — a file with precisely maxPoints points is complete.
-  const truncated = pointCount >= maxPoints &&
-    (header.declaredCount === null || header.declaredCount > maxPoints)
+  // A thinned read can end below the budget: invalid records are dropped after
+  // the draw.
+  const truncated = reader.thinned === true || (pointCount >= maxPoints &&
+    (header.declaredCount === null || header.declaredCount > maxPoints))
 
   post({ type: 'done', id: req.id, pointCount, truncated, frame })
   currentId = null
 }
 
+/**
+ * E57 failures, or null for any other. Apart because they surface while reading
+ * too: a bad page in the middle of the file is only met there, and "damaged,
+ * copy it again" is worth more to the user than "could not be parsed".
+ */
+function e57ErrorKey(e: unknown): string | null {
+  switch (e instanceof Error ? e.message : '') {
+    case 'notE57':         return 'error.notE57'
+    case 'e57Truncated':   return 'error.e57Truncated'
+    case 'e57Checksum':    return 'error.e57Checksum'
+    case 'e57Xml':
+    case 'e57Malformed':   return 'error.e57Malformed'
+    case 'e57Unsupported': return 'error.e57Unsupported'
+    case 'e57NoXyz':       return 'error.e57NoXyz'
+    case 'e57NoPoints':    return 'error.noPoints'
+    default:               return null
+  }
+}
+
 /** Map reader exceptions onto specific i18n keys — see pointcloud.json. */
 function headerErrorKey(e: unknown): string {
+  const e57 = e57ErrorKey(e)
+  if (e57) return e57
   const m = e instanceof Error ? e.message : ''
   switch (m) {
     case 'lazCompressed':        return 'error.lazDecode'

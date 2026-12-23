@@ -207,8 +207,8 @@ describe('classifyFiles — video, scene and deferred buckets', () => {
   })
 
   it('puts scanner formats it cannot decode in deferred — never pointcloud or other, never counted', () => {
-    const r = classifyFiles(['a.e57', 'b.rcp', 'c.rcs', 'd.fls', 'e.zfs'].map(file))
-    expect(names(r.deferred)).toEqual(['a.e57', 'b.rcp', 'c.rcs', 'd.fls', 'e.zfs'])
+    const r = classifyFiles(['b.rcp', 'c.rcs', 'd.fls', 'e.zfs'].map(file))
+    expect(names(r.deferred)).toEqual(['b.rcp', 'c.rcs', 'd.fls', 'e.zfs'])
     expect(r.pointcloud).toEqual([])
     expect(r.other).toEqual([])
     expect(routedCount(r)).toBe(0)

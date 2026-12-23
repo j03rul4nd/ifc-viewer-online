@@ -169,10 +169,10 @@ describe('scene-layer mapping', () => {
 
   it('gives each scene file a role', () => {
     expect(sceneRole(s.nodes[ids['b.ifc']] as never)?.role).toBe('model')
-    expect(sceneRole(s.nodes[ids['site.e57']] as never)).toEqual({ role: 'reference', reason: 'e57' })
+    expect(sceneRole(s.nodes[ids['site.e57']] as never)).toEqual({ role: 'cloud' })
     expect(sceneRole(s.nodes[ids.wms] as never)).toEqual({ role: 'reference', reason: 'raster-service' })
     expect(sceneRole(s.nodes[ids['notes.pdf']] as never)).toBeNull()
-    expect(sceneCandidates(s).map((f) => f.name)).toEqual(['b.ifc', 'scan.laz', 'paths.gpx', 'Parcels', 'dem.tif', 'Ortho', 'site.e57'])
+    expect(sceneCandidates(s).map((f) => f.name)).toEqual(['b.ifc', 'scan.laz', 'site.e57', 'paths.gpx', 'Parcels', 'dem.tif', 'Ortho'])
   })
 
   it('orders steps: models, clouds, map, layers; keeps the rest as reference', () => {
@@ -180,10 +180,10 @@ describe('scene-layer mapping', () => {
     const sc = newFileScene('Site', all, s)
     expect(sc).toMatchObject({ map: true, terrain: true })
     const p = planScene({ ...sc, fileIds: [...all, 'gone'] }, s)
-    expect(p.steps.map((x) => x.op)).toEqual(['model', 'cloud', 'site', 'vector', 'wfs'])
-    expect(p.steps[3]).toMatchObject({ name: 'paths' })
-    expect(p.steps[4]).toMatchObject({ url: 'https://a.org/wfs', typeName: 'cp:Parcel' })
-    expect(p.reference.map((r) => r.reason).sort()).toEqual(['dem', 'e57', 'raster-service'])
+    expect(p.steps.map((x) => x.op)).toEqual(['model', 'cloud', 'cloud', 'site', 'vector', 'wfs'])
+    expect(p.steps[4]).toMatchObject({ name: 'paths' })
+    expect(p.steps[5]).toMatchObject({ url: 'https://a.org/wfs', typeName: 'cp:Parcel' })
+    expect(p.reference.map((r) => r.reason).sort()).toEqual(['dem', 'raster-service'])
     expect(p.missing).toEqual(['gone'])
     expect(p.mapNeedsModel).toBe(false)
   })

@@ -51,6 +51,11 @@ export interface ReadOptions {
 
 export interface PointReader {
   readonly format: PointCloudFormat
+  /**
+   * True after a read that kept an even sample because the file is over
+   * maxPoints. Readers that stop at the limit instead leave it unset.
+   */
+  readonly thinned?: boolean
   /** Parse the header (and sample the file when the format has no bbox). */
   open(): Promise<ReaderHeader>
   /** Stream every point into `consumer`. Returns how many were pushed. */
