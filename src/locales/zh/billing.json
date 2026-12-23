@@ -98,7 +98,7 @@
     "renewal": "下次续订",
     "end": "结束日期",
     "reports": "可用报告",
-    "checks": "本月检查次数"
+    "checks": "每月包含的检查次数"
   },
   "buy": {
     "metaTitle": "{{plan}} · IFC Viewer Online",

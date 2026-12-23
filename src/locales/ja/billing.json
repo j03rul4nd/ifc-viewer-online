@@ -98,7 +98,7 @@
     "renewal": "次回更新日",
     "end": "終了日",
     "reports": "利用可能なレポート",
-    "checks": "今月のチェック"
+    "checks": "月間の含まれるチェック数"
   },
   "buy": {
     "metaTitle": "{{plan}} · IFC Viewer Online",

@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 import { getCredits, getEntitlement, getSubscription, type SubscriptionSummary } from '../../lib/cloud/account-client'
 import {
-  PORTAL_SNAPSHOT_KEY, apiChecksOf, describePortalReturn, isApiPlan, isProjectPlan, parseReturnParams,
+  PORTAL_SNAPSHOT_KEY, describePortalReturn, isApiPlan, isProjectPlan, parseReturnParams,
   readPortalSnapshot, reportCreditsOf, waitForCredits, waitForPaidPlan, type PortalOutcome,
 } from '../../lib/billing/billing-return'
 import { openPortal } from '../../lib/billing/billing-actions'
@@ -181,7 +181,6 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
   t: T; lang: string; kind: BuyPlan | null; org: string | null; getToken: GetToken; fmt: Fmt; setPlanCache: SetPlanCache
   onOpenViewer: () => void; onNavigate: (p: string) => void
 }) {
-  const [checks, setChecks] = useState<number | null>(null)
   const [phase, setPhase] = useState<'checking' | 'done' | 'slow'>('checking')
   const [sub, setSub] = useState<SubscriptionSummary | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -201,10 +200,9 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
         if (!tracked.current) { tracked.current = true; trackCheckoutCompleted({ plan: out.entitlement.plan }) }
         setPhase('done')
         const token = await getToken()
-        const [s, c] = token ? await Promise.all([getSubscription(token), kind === 'api' ? getCredits(token) : null]) : [null, null]
+        const s = token ? await getSubscription(token) : null
         if (cancelled) return
         if (s?.ok) setSub(s.value.subscription)
-        if (c?.ok && apiChecksOf(c.value) > 0) setChecks(apiChecksOf(c.value))
       } else {
         setPhase('slow')
       }
@@ -236,7 +234,8 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
       <Facts rows={[
         price ? [t('facts.plan'), `${plan} · ${price}`] : false,
         renews ? [t('facts.renewal'), renews] : false,
-        checks != null ? [t('facts.checks'), formatNumber(checks, lang)] : false,
+        // The API plan is billed per check on Stripe's meter: what is included, never a credit balance.
+        kind === 'api' ? [t('facts.checks'), formatNumber(PRICES.api.includedChecks, lang)] : false,
       ]} />
       <Actions>
         {kind === 'api' ? (
