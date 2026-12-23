@@ -81,6 +81,7 @@ import {
 import { deckProfile, PARAPET_T_M } from './deck-profile'
 import { appendBridgeRailing } from './bridge-railing'
 import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPoint, connectedDeck, railingOutsideElevators } from './bridge-access'
+import { flightFor, stairLayerSteps, type StairFrame, type StairRun } from './stair-mesh'
 import { placePiers, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
@@ -1898,6 +1899,12 @@ function* linearLayerSteps(
   /** Where to stand an overhead line mast, for electrified track. */
   const masts: Mast[] = []
   let count = 0
+  /** Stairs that climb the relief, built after the ribbons — see stair-mesh. */
+  const stairRuns: StairRun[] = []
+  const stairFrame: StairFrame = {
+    origin: latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0), mToN,
+    groundZ: (x, y) => frame.hasTerrain && opts.groundGrid ? frame.zAtElevationM(drawnGroundM(opts.groundGrid, x, y)) : frame.groundZ(x, y),
+  }
 
   /**
    * THE ONE VERTICAL SEAM for everything this builder draws.
@@ -2718,6 +2725,38 @@ function* linearLayerSteps(
       const ribbonStart = ribbonRough === undefined ? -1 : positions.length / 3
       const access = featureById.get(ribbon.sourceId)?.style.accessKind
       const stair = (access === 'stairs' || access === 'escalator') && activeProfile
+      // A stair with no deck to reach climbs the relief itself, in meshes of its
+      // own: stair-mesh.
+      const hillStair = access && !stair ? featureById.get(ribbon.sourceId)!.style : null
+      if (hillStair) {
+        const run: StairRun = {
+          centre: ribbon.centre, left: ribbon.left, right: ribbon.right, lift, tone: ribbon.tone,
+          escalator: access === 'escalator', handrail: hillStair.handrail, rampM: hillStair.stairRampM,
+          // A way cut at its shared nodes shares out its count by length.
+          stepCount: hillStair.stepCount && Math.round(hillStair.stepCount * shareOfWay(ribbon, featureById.get(ribbon.sourceId)!)),
+        }
+        if (opts.quality === 'detailed' && flightFor(run, stairFrame)) { stairRuns.push(run); continue }
+        // No climb to be seen (a flat map, a relief that misses it) or no detail
+        // wanted: the lines of its steps, as on a plan, still say what it is.
+        const band = STAIR_BAND_M * mToN
+        let along = 0
+        for (let i = 0; i < ribbon.centre.length - 1; i++) {
+          const len = ribbon.centre[i].distanceTo(ribbon.centre[i + 1])
+          if (len < 1e-15) continue
+          const cuts = new Set([0, 1, ...cutsFor(ribbon.centre[i], ribbon.centre[i + 1])])
+          for (let d = band - (along % band); d < len; d += band) cuts.add(d / len)
+          const t = [...cuts].sort((a, b) => a - b)
+          for (let q = 1; q < t.length; q++) {
+            const dark = Math.floor((along + ((t[q - 1] + t[q]) / 2) * len) / band) % 2 === 1
+            const tone = gain(ribbon.tone, dark ? 0.74 : 1.14)
+            pushShaded([
+              ribbon.left[i].clone().lerp(ribbon.left[i + 1], t[q - 1]), ribbon.left[i].clone().lerp(ribbon.left[i + 1], t[q]),
+              ribbon.right[i].clone().lerp(ribbon.right[i + 1], t[q]), ribbon.right[i].clone().lerp(ribbon.right[i + 1], t[q - 1]),
+            ], [tone, tone, tone, tone])
+          }
+          along += len
+        }
+      }
       if (stair) {
         const mappedSteps=featureById.get(ribbon.sourceId)?.style.stepCount
         const elevations=solved?.elevationM??[]
@@ -2752,7 +2791,7 @@ function* linearLayerSteps(
       // straight chord through the slope: the road either buries itself in the
       // hill or flies over the valley between its own endpoints.
       for (let i = 0; i < ribbon.centre.length - 1; i++) {
-        if (stair) break
+        if (stair || hillStair) break
         const fences = [0, ...cutsFor(ribbon.centre[i], ribbon.centre[i + 1]), 1]
         for (let s = 0; s < fences.length - 1; s++) {
           const t0 = fences[s]
@@ -2786,7 +2825,7 @@ function* linearLayerSteps(
 
       // Whatever the miter had to give up on a sharp turn.
       for (const tri of ribbon.joins) {
-        if(stair)continue
+        if(stair || hillStair)continue
         pushShaded([tri[0], tri[1], tri[2], tri[0]],
           [ribbon.tone, ribbon.tone, ribbon.tone, ribbon.tone])
       }
@@ -3033,6 +3072,7 @@ function* linearLayerSteps(
 
   if (count === 0) return null
   yield
+  const stairs = stairRuns.length > 0 ? yield* stairLayerSteps(stairRuns, stairFrame) : null
 
   // At Shanghai's longitude Float32 Mercator loses ~1 m. Rebase BEFORE casting
   // so centimetre railings and curved fascia survive into the GPU buffer.
@@ -3096,10 +3136,10 @@ function* linearLayerSteps(
     paved.name = `osm-${kind}`
     paved.position.set(linearOrigin.nx, linearOrigin.ny, 0)
     paved.renderOrder = 4
-    return withInlays(
+    return withInlays(withInlays(
       finishLinear(paved, masts, kind, mToN, structuralZ, lift, count, opts.assets, dropped),
       buildInlayMesh(inlayPositions, inlayColors, linearOrigin, mToN, true),
-    )
+    ), stairs?.object ?? null)
   }
 
   const surface = new THREE.Mesh(geometry, applyGroundDepthNudge(new THREE.MeshBasicMaterial({
@@ -3205,7 +3245,7 @@ function buildInlayMesh(
 }
 
 /** Hang the inlay mesh off a built linear layer, keeping its contract. */
-function withInlays(layer: LayerMesh<THREE.Object3D>, inlays: THREE.Mesh | null): LayerMesh<THREE.Object3D> {
+function withInlays(layer: LayerMesh<THREE.Object3D>, inlays: THREE.Object3D | null): LayerMesh<THREE.Object3D> {
   if (!inlays) return layer
   if (layer.object instanceof THREE.Group) { layer.object.add(inlays); return layer }
   const group = new THREE.Group()
@@ -3280,6 +3320,17 @@ const CLASS_LIFT_M: Record<RoadClass, number> = {
  * so no carriageway moves.
  */
 const PAVED_AREA_LIFT_M = -0.03
+
+/** One stripe per tread where a stair is drawn flat, metres. */
+const STAIR_BAND_M = 0.32
+
+/** How much of its way a ribbon is, by length: 1 for a way nothing cuts. */
+function shareOfWay(ribbon: RoadRibbon, f: OsmFeature): number {
+  const total = lengthOf(f.ring!.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return new THREE.Vector2(n.nx, n.ny) }))
+  return total > 0 ? Math.min(1, ribbon.startNode.distanceTo(ribbon.endNode) > 0 ? (lengthOf(ribbon.centre)
+    + ribbon.centre[0].distanceTo(ribbon.startNode) + ribbon.centre[ribbon.centre.length - 1].distanceTo(ribbon.endNode)) / total : 1) : 1
+}
+const lengthOf = (pts: ReadonlyArray<THREE.Vector2>): number => pts.reduce((n, p, i) => (i ? n + p.distanceTo(pts[i - 1]) : 0), 0)
 
 /**
  * How far a paved area is grown over relief so neighbouring floors overlap,
