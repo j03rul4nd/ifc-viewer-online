@@ -23,8 +23,10 @@ import {
 } from './feature-variation'
 import { createGroundFrame } from './ground-frame'
 import { subdivideMesh } from './surface-tessellation'
-import { genericFacadeTypology } from './facade-typologies'
+import { genericFacadeTypology, towerFacadeTypology, TOWER_MIN_M } from './facade-typologies'
 import { GrowableArray, type NumberSink } from './growable-array'
+import { settleRoof, settleTagged, settleWall } from './city-palette'
+import { estimatedMonumentHeightM, monumentGeometry, MONUMENT_TONES } from './monument-shapes'
 import { runToEnd, type Steps } from './steps'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
@@ -77,6 +79,8 @@ export interface FacadeTypology {
   shutterTone: readonly [number, number, number]
   /** Share of facades whose upper openings are balconies with iron railings. */
   balconyProbability: number
+  /** Ribbon glazing between spandrels instead of single windows — towers, offices. */
+  curtain?: boolean
 }
 
 /** Parapet upstand on a flat roof, metres. */
@@ -371,16 +375,41 @@ function* buildingsGeometrySteps(
     }
 
     // ── Monuments whose form the outline cannot carry ─────────────────────────
-    if (b.style?.monument === 'arch') {
-      const arcTint = b.style.wallColor && !neutral
-        ? hexToRgb(b.style.wallColor)
-        : facadeColor(b.id ?? `${b.ring[0].lat},${b.ring[0].lon}`, {
-          use: b.style.use, region, tone: contextTone,
-        })
-      pushArch(
-        positions, normals, colors, ring2d, metresToNormalized,
-        groundZ, b.height.heightM, lit, arcTint,
-      )
+    const monument = b.style?.monument
+    if (monument) {
+      const key = b.id ?? `${b.ring[0].lat},${b.ring[0].lon}`
+      const tagged = b.style?.wallColor ? hexToRgb(b.style.wallColor) : null
+      const stone = neutral
+        ? facadeColor(key, { use: b.style?.use, region, tone: contextTone })
+        : tagged ? settleTagged(tagged)
+          : materialTone(b.style?.wallMaterial) ?? jitterTone([...MONUMENT_TONES[monument]], key)
+      if (monument === 'arch') {
+        pushArch(
+          positions, normals, colors, ring2d, metresToNormalized,
+          groundZ, b.height.heightM, lit, stone,
+        )
+      } else {
+        const local = ring2d.map((p) => [
+          (p.x - centroid.x) / metresToNormalized, (p.y - centroid.y) / metresToNormalized,
+        ] as const)
+        // A default storey count is not a column's height: with nothing measured
+        // the footprint says more (monument-shapes). A counted level still wins.
+        const heightM = b.height.basis === 'guess'
+          ? estimatedMonumentHeightM(monument, local) : b.height.heightM
+        pendingTop = heightM
+        const soup = monumentGeometry(monument, local, heightM)
+        for (let i = 0; i < soup.shades.length; i++) {
+          const x = soup.normals[i * 3], y = soup.normals[i * 3 + 1], z = soup.normals[i * 3 + 2]
+          positions.push(
+            centroid.x + soup.positions[i * 3] * metresToNormalized,
+            centroid.y + soup.positions[i * 3 + 1] * metresToNormalized,
+            groundZ + soup.positions[i * 3 + 2] * metresToNormalized,
+          )
+          normals.push(x, y, z)
+          const s = soup.shades[i] * (lit ? 1 : Math.abs(z) < 0.5 ? wallShade(x, y) : 0.86)
+          colors.push(clamp1(stone[0] * s), clamp1(stone[1] * s), clamp1(stone[2] * s))
+        }
+      }
       if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
       count++
       if (b.height.estimated) estimatedCount++
@@ -396,7 +425,10 @@ function* buildingsGeometrySteps(
     // wins outright; `roofTagged` is what lets the two be told apart.
     const facade: FacadeContext = { use: b.style?.use, region, tone: contextTone }
     const typ = party && !neutral && !b.pavilion
-      ? (opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon)
+      // A tower is not its quarter's street building, whatever the quarter is.
+      ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
+        ?? opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon)
+        ?? (opts.genericFacades ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
         ?? (opts.genericFacades ? genericFacadeTypology(b.style?.use, b.height.heightM, region) : null))
       : null
     // Only a building nobody has said anything about gets a shape invented for
@@ -439,14 +471,17 @@ function* buildingsGeometrySteps(
     const typRoof = typ ? pickTone(b.interior ? INTERIOR_ROOF_TONES : typ.roofTones, seed, 11) : null
     const typWall = typ ? jitterTone(pickTone(typ.palette, seed, 12)!, seed)
       : b.pavilion ? jitterTone(pickTone(PAVILION_WALL_TONES, seed, 12)!, seed) : null
+    // The last word on every tone is the city's own palette (city-palette).
+    const tagged = (hex: string) => { const c = hexToRgb(hex); return c && settleTagged(c) }
+    const settledRoof = materialTone(b.style?.roofMaterial) ?? typRoof ?? roofColorFor(facade)
     const roofTint = b.style?.roofColor
-      ? hexToRgb(b.style.roofColor)
-      : materialTone(b.style?.roofMaterial) ?? typRoof ?? roofColorFor(facade)
+      ? tagged(b.style.roofColor)
+      : settledRoof && settleRoof(b.interior && isPlanted(settledRoof) ? PLANTED_ROOF : settledRoof)
     const wallTint = neutral
       ? facadeColor(seed, facade)
       : b.style?.wallColor
-        ? hexToRgb(b.style.wallColor)
-        : materialTone(b.style?.wallMaterial) ?? typWall ?? facadeColor(seed, facade)
+        ? tagged(b.style.wallColor)
+        : settleWall(materialTone(b.style?.wallMaterial) ?? typWall ?? facadeColor(seed, facade))
     // Lit: the shader does the light, so these are albedo only.
     const roofBase = lit ? 0.88 : roofShade(b.height.heightM)
 
@@ -468,6 +503,19 @@ function* buildingsGeometrySteps(
           // Roof deck reads darker than the parapet coping that surrounds it.
           tinted(roofBase * (detailed ? 0.9 : 1), roofTint),
         )
+      }
+      // The inside of the parapet. The walls are single-sided, so from above the
+      // far upstand was not there and the deck ran off the edge of the building.
+      if (lit && parapet > 0 && nearFacade && !b.interior) {
+        for (const ring of [ring2d, ...holes2d]) for (let i = 0; i < ring.length; i++) {
+          const p0 = ring[i], p1 = ring[(i + 1) % ring.length]
+          const len = Math.hypot(p1.x - p0.x, p1.y - p0.y)
+          if (len < 1.5 * metresToNormalized) continue
+          const inX = -(p1.y - p0.y) / len, inY = (p1.x - p0.x) / len
+          const c = tinted(roofBase * 0.96, wallTint)
+          pushTriangle(positions, normals, colors, p1, p0, p0, capZ, capZ, topZ, inX, inY, 0, c)
+          pushTriangle(positions, normals, colors, p1, p0, p1, capZ, topZ, topZ, inX, inY, 0, c)
+        }
       }
     } else if (roofShape === 'mansard') {
       // Mapped mansard envelope: steep skirt and a raised, level upper cap.
@@ -717,21 +765,24 @@ function* buildingsGeometrySteps(
         const lenM = len / metresToNormalized
         const shared = ri === 0 && party!.isParty(bi, p0, p1)
         const plain = shared || b.interior === true || lenM < 2.2
-        const start = positions.length / 3
         padFacade()
         pushTriangle(positions, normals, colors, p0, p1, p1, baseZ, baseZ, wallTopZ, nx, ny, 0,
           tintedTriple([face, face, face], wallTint))
         pushTriangle(positions, normals, colors, p0, p1, p0, baseZ, wallTopZ, wallTopZ, nx, ny, 0,
           tintedTriple([face, face, face], wallTint))
         const topAbove = (wallTopZ - groundZ) / metresToNormalized
+        // The bay is fitted to the wall HERE, once, not per pixel.
+        const bay = plain || typ.bayM <= 0 ? 0 : lenM / Math.max(1, Math.floor(lenM / typ.bayM + 0.35))
+        // Kind and seed as kind + (n + 0.5) / 256: the shader reads both back as
+        // integers, so interpolation cannot disturb them (see facade-shader).
+        const kindSeed = (typ.curtain ? 2 : balcony ? 1 : 0) + (Math.floor(facadeSeed * 256) + 0.5) / 256
         const along = [0, lenM, lenM, 0, lenM, 0]
         const zs = [baseZ, baseZ, wallTopZ, baseZ, wallTopZ, wallTopZ]
         for (let k = 0; k < 6; k++) {
           facA.push(along[k], (zs[k] - groundZ) / metresToNormalized, lenM, topAbove)
-          facB.push(typ.groundFloorM, fittedStorey, plain ? 0 : typ.bayM, typ.windowWidthM)
-          facC.push(typ.shutterTone[0], typ.shutterTone[1], typ.shutterTone[2], (balcony ? 1 : 0) + facadeSeed * 0.999)
+          facB.push(typ.groundFloorM, fittedStorey, bay, typ.windowWidthM)
+          facC.push(typ.shutterTone[0], typ.shutterTone[1], typ.shutterTone[2], kindSeed)
         }
-        void start
         continue
       }
 
@@ -866,6 +917,10 @@ const INTERIOR_ROOF_TONES: ReadonlyArray<readonly [number, number, number]> = [
   [0.60, 0.58, 0.54],                                           // gravel
   [0.82, 0.81, 0.78],                                           // membrane
 ]
+
+/** A roof garden keeps a green the city palette would grey out. */
+const PLANTED_ROOF: [number, number, number] = [0.36, 0.50, 0.24]
+const isPlanted = (c: readonly [number, number, number]): boolean => c[1] > c[0] * 1.15 && c[1] > c[2] * 1.3
 
 function pickTone(
   tones: ReadonlyArray<readonly [number, number, number]>, seed: string, channel: number,
@@ -1523,6 +1578,15 @@ function pushTriangle(
    */
   shade: number | ShadedVertices,
 ): void {
+  // "Up" is what the roof builders say for any roof; a pitched plane has a real
+  // normal, and without it both slopes of every ridge took the same light.
+  if (nz === 1 && (az !== bz || bz !== cz)) {
+    const ux = b.x - a.x, uy = b.y - a.y, uz = bz - az, vx = c.x - a.x, vy = c.y - a.y, vz = cz - az
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx
+    const l = Math.hypot(x, y, z) * (z < 0 ? -1 : 1)
+    // An upright gable end keeps "up": it has no side of the sky of its own.
+    if (l !== 0 && Math.abs(z / l) > 0.05) { nx = x / l; ny = y / l; nz = z / l }
+  }
   positions.push(a.x, a.y, az, b.x, b.y, bz, c.x, c.y, cz)
   normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz)
   if (typeof shade === 'number') {

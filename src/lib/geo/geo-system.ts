@@ -38,7 +38,7 @@ import {
   type FacilityKind, type SuppressionPolicy,
 } from './context-suppression'
 import { createModelStaging, type ModelStaging } from './model-staging'
-import { createFacadeMaterial, createUnlitFacadeMaterial, currentLightTint, setFacadeGround, setFacadeLook } from './facade-shader'
+import { createFacadeMaterial, createUnlitFacadeMaterial, currentLightTint, setFacadeGround, setFacadeLook, setFacadeSun } from './facade-shader'
 import {
   BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, clampLookTuning, easeInOut, lerpLightPreset, resolveLook,
   tunedLight, type LightPreset, type LookTuning, type MapLook,
@@ -48,6 +48,7 @@ import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLa
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
 import { landmarksIn, landmarksByPosition, loadLandmark, buildLandmarkLayer, replacedFeatureIds, type Landmark } from './landmarks'
+import { buildBuildingContactSliced, createContactMaterial } from './building-contact'
 import { barcelonaFabricSliced, barcelonaFacadeAt } from './barcelona-fabric'
 import { capSquareKiosks, capParkPavilions } from './plaza-paving'
 import { buildPigeonLayer } from './pigeons'
@@ -107,7 +108,7 @@ import {
   type BudgetGate, type DeviceTier, type FrameVerdict, type LayerKey, type SceneLayerStat, type SceneReport,
 } from './scene-budget'
 import { buildSkyEnvironment, isSkyWarm, releaseSkyShaders, warmSkyShaders } from './sky-environment'
-import { buildSkyDomePixels, hazeRangeFor, hazeRangeChanged, type HazeRange } from './atmosphere'
+import { buildSkyDomePixels, sunDirection, hazeRangeFor, hazeRangeChanged, type HazeRange } from './atmosphere'
 import { createStreetGrading } from './terrain-grading'
 import { clipLineToBox } from './way-clip'
 import {
@@ -489,7 +490,8 @@ export interface GeoSystemAPI {
   /**
    * Mark what is under the ground ON the ground — a buried model's outline and
    * the OSM metro/tunnel traces — in every mode, the surface map included.
-   * "Show from above"; the x-ray/cut modes are "show from below". Default on.
+   * "Show from above"; the x-ray/cut modes are "show from below". Default on,
+   * but on a surface map with no buried model the traces wait to be asked for.
    */
   setSubsurfaceMarkers(on: boolean): void
   setUndergroundCallback(cb: ((counts: Record<UndergroundSystem, number> | null) => void) | null): void
@@ -780,7 +782,7 @@ interface EnvSnapshot {
    * would quietly coarsen every shadow in ordinary model view, and nothing in
    * that view would explain why.
    */
-  shadowFrustum: { left: number; right: number; top: number; bottom: number; far: number } | null
+  shadowFrustum: { left: number; right: number; top: number; bottom: number; far: number; normalBias: number; radius: number } | null
   /** What a map look repaints: key light colour/intensity, exposure, fog, sky. */
   keyColor: THREE.Color | null
   keyIntensity: number
@@ -861,6 +863,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let undergroundLayer: THREE.Object3D | null = null
   let undergroundFor: OsmFeature[] | null = null
   let markersEnabled = true
+  // The metro and tunnel traces on an ordinary surface map: only once somebody
+  // turns the marks on by hand. By default they crossed every square as coloured
+  // threads that were nothing you could see there.
+  let tracesAsked = false
   let markerObjs: THREE.Object3D[] = []
   let markersFor: OsmFeature[] | null | undefined
   let undergroundCb: ((counts: Record<UndergroundSystem, number> | null) => void) | null = null
@@ -1816,6 +1822,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     setSubsurfaceMarkers(on) {
       if (on === markersEnabled) return
       markersEnabled = on
+      tracesAsked = on
       if (engine) buildMarkers()
     },
 
@@ -3105,6 +3112,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           mesh.renderOrder = 5
           objects.push(mesh)
         }
+        // The soft shade on the ground at the foot of the walls (building-contact).
+        if (litFacades) {
+          const contact = await buildBuildingContactSliced(footprints, {
+            anchorLat: opts.anchorLat, anchorLon: opts.anchorLon!, anchorElevationM: opts.anchorElevationM,
+            sampleGroundM: opts.sampleGroundM, exaggeration: opts.exaggeration,
+          }, { alive })
+          if (contact === undefined) return undefined
+          if (contact) {
+            const shade = new THREE.Mesh(contact.geometry, createContactMaterial())
+            shade.name = 'building-contact'
+            shade.position.set(contact.origin.x, contact.origin.y, 0)
+            // Over the streets (4) and their inlays (4.5), under what stands on them.
+            shade.renderOrder = 4.6
+            shade.userData.noShadow = true
+            objects.push(shade)
+          }
+        }
         // Rooftop kit rides the SAME layer switch as the buildings, because it
         // is part of them: hiding the blocks and leaving their chimneys hanging
         // in the air is the one outcome nobody would call a feature. Showcase
@@ -3469,6 +3493,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     cam.bottom = -plan.halfExtent
     cam.far = plan.far
     cam.updateProjectionMatrix()
+    // Compare from just off the surface, by about a texel: at a metre per texel
+    // every wall in raking light shadowed itself in rows of dots.
+    key.shadow.normalBias = Math.min(1.2, plan.texelSize * 0.8)
+    // The radius is in texels: the viewer's 4 is a soft edge round a model, and
+    // over a district a four-metre band of dither along every shadow.
+    key.shadow.radius = Math.min(key.shadow.radius, 1.5)
 
     if (plan.degraded) {
       // Honest rather than silent: at this frustum the map size cannot hold a
@@ -3582,6 +3612,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * further would silently change what the shadow map covers.
    */
   function aimKeyLight(): void {
+    const s = sunDirection(sunNow().az, sunNow().alt)
+    setFacadeSun(s.x, s.y, s.z)
     const key = ctx.keyLight
     // Sun Study is a real solar position for a real date. It wins.
     if (!key || ctx.isSolarActive?.()) return
@@ -4350,6 +4382,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const outline = buildSurfaceOutline(rings, (x, z) => api.groundHeightAt(x, z), geoRoot.position.y)
       if (outline) { ctx.scene.add(outline); markerObjs.push(outline) }
     }
+    // Below ground, or with a buried model, what runs beside it is the point.
+    if (subsurfaceMode === 'surface' && !burial?.buried && !tracesAsked) return
     const frame = lastLayerOpts ? groundFrameFor(lastLayerOpts) : bareGroundFrame()
     if (osmFeatures && frame) {
       const rect = b ? cutRect(b, footprints) : null
@@ -4587,7 +4621,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       shadowFrustum: ctx.keyLight
         ? (() => {
             const c = ctx.keyLight.shadow.camera
-            return { left: c.left, right: c.right, top: c.top, bottom: c.bottom, far: c.far }
+            return { left: c.left, right: c.right, top: c.top, bottom: c.bottom, far: c.far, normalBias: ctx.keyLight.shadow.normalBias, radius: ctx.keyLight.shadow.radius }
           })()
         : null,
       cameraPos: pose?.position ?? ctx.controls.getPosition(new THREE.Vector3()),
@@ -4632,6 +4666,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const c = ctx.keyLight.shadow.camera
       const s = snapshot.shadowFrustum
       c.left = s.left; c.right = s.right; c.top = s.top; c.bottom = s.bottom; c.far = s.far
+      ctx.keyLight.shadow.normalBias = s.normalBias
+      ctx.keyLight.shadow.radius = s.radius
       c.updateProjectionMatrix()
     }
     void ctx.controls.setLookAt(

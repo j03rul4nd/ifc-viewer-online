@@ -116,14 +116,16 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
   dawn: {
     id: 'dawn', sunAzimuth: 95, sunAltitude: 9,
     keyColor: '#ffc9a3', keyIntensity: 1.6,
-    sky: { zenith: '#5d7fb8', horizon: '#f2c7a8', ground: '#2d2a2a', sunHigh: '#fff1dc', sunLow: '#ff9b62', intensity: 0.9 },
+    sky: { zenith: '#5d7fb8', horizon: '#f2c7a8', ground: '#6b5f5a', sunHigh: '#fff1dc', sunLow: '#ff9b62', intensity: 0.9 },
     fog: '#e7cdbb', exposure: 1.0, windowGlow: 0.25, glowColor: '#ffcf8a', groundTint: '#f6e6dc', floodlight: 0.4, streetTint: '#f6e6dc', mapTint: '#f6e6dc', ambient: 0.75,
   },
   day: {
     id: 'day', sunAzimuth: 215, sunAltitude: 48,
-    keyColor: '#fff6ea', keyIntensity: 2.6,
-    sky: { zenith: '#29509e', horizon: '#9eb8d9', ground: '#292624', sunHigh: '#fff6e0', sunLow: '#ffa060', intensity: 1 },
-    fog: '#c9d6e4', exposure: 1.0, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#ffffff', floodlight: 0, streetTint: '#ffffff', mapTint: '#ffffff', ambient: 1,
+    keyColor: '#fff0dc', keyIntensity: 3.8,
+    // A pale sky and a lit ground: the pavement throws a good fifth of the sun
+    // back up, and without it shaded walls and bridge soffits went slate black.
+    sky: { zenith: '#4a7fc0', horizon: '#c2d4e6', ground: '#8a847a', sunHigh: '#fff6e0', sunLow: '#ffa060', intensity: 1.15 },
+    fog: '#d0dce8', exposure: 1.04, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#ffffff', floodlight: 0, streetTint: '#ffffff', mapTint: '#ffffff', ambient: 1,
   },
   dusk: {
     // Golden hour, not sunset: the sun still high enough to rake the slopes
@@ -132,7 +134,7 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
     // purple-pink sunset of the first cut flattened every mountain site.
     id: 'dusk', sunAzimuth: 265, sunAltitude: 16,
     keyColor: '#ffcf8f', keyIntensity: 2.2,
-    sky: { zenith: '#4f8fcf', horizon: '#f2dcae', ground: '#2a2420', sunHigh: '#ffe6bd', sunLow: '#ffb060', intensity: 0.9 },
+    sky: { zenith: '#4f8fcf', horizon: '#f2dcae', ground: '#6e5d4c', sunHigh: '#ffe6bd', sunLow: '#ffb060', intensity: 0.9 },
     fog: '#e6caa4', exposure: 1.05, windowGlow: 0.3, glowColor: '#ffc27a', groundTint: '#fbe9d2', floodlight: 0.5, streetTint: '#f7e2c6', mapTint: '#fbe9d2', ambient: 0.78,
   },
   night: {

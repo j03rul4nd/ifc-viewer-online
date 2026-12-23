@@ -45,6 +45,7 @@ import {
 } from './vertical'
 import { buildSea, type CoastlineBbox } from './coastline'
 import { pointInPolygon } from './context-suppression'
+import { monumentShape, type MonumentShape } from './monument-shapes'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
@@ -240,7 +241,7 @@ export interface FeatureStyle {
    * A monument whose form is stated by its tag and cannot be extruded from the
    * outline — see `monumentShape`. Overrides walls and roof entirely.
    */
-  monument?: 'arch'
+  monument?: MonumentShape
   /**
    * True when `roof:shape` was actually present. Without this, "the mapper says
    * flat" and "nobody said anything" are the same value, and the renderer has
@@ -1207,6 +1208,9 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
   // A free-standing arch is masonry with a footprint and a height, so it is
   // built by the building path even when nobody tagged `building=*` on it.
   if (t['man_made'] === 'arch') return 'building'
+  // So are the columns, obelisks, chimneys and towers a survey left untagged as
+  // buildings; monument-shapes gives each its form.
+  if (monumentShape(t) && (t['amenity'] !== 'fountain')) return 'building'
 
   // PORT STRUCTURES, before water: a quay is the edge of the harbour and a pier
   // stands IN it, so a `man_made=pier` that also carries `water=*` context must
@@ -1562,26 +1566,8 @@ export function resolveFeatureStyle(
   }
 }
 
-/**
- * Monuments whose whole point is a shape a solid extrusion cannot express.
- *
- * A triumphal arch IS its opening. OSM traces the outline of the masonry and
- * tags the height, and extruding that gives a 29 m brick cube where the Arc de
- * Triomf should be — the one building on the site everybody recognises, drawn
- * as the one thing it is not. There is no `building:part` data to fall back on
- * for it (nor for most of them), so the shape has to come from the type.
- *
- * Deliberately a SHORT list of documented values. This is the seam where "we
- * model named landmarks" would start, and that is a different product: what
- * belongs here is only the handful of tags that state a form outright.
- */
-export function monumentShape(
-  tags: Record<string, string> | undefined,
-): 'arch' | undefined {
-  const t = tags ?? {}
-  if (t['building'] === 'triumphal_arch' || t['man_made'] === 'arch') return 'arch'
-  return undefined
-}
+// Which tags state a form (arch, column, chimney, monument…): monument-shapes.
+export { monumentShape }
 
 // ── Overpass parsing ───────────────────────────────────────────────────────────
 
@@ -2097,7 +2083,8 @@ export function parseOsmFeatures(
         continue
       }
 
-      const ring = closeRing(pts, kind)
+      // A column or a chimney is two metres across and is not a sliver.
+      const ring = closeRing(pts, kind, style.monument ? MONUMENT_MIN_AREA_M2 : undefined)
       if (ring) {
         out.push({
           id: `w${el.id}`, kind, ring, height, style,
@@ -2427,11 +2414,13 @@ export function pointInLatLonRing(p: LatLonPoint, ring: ReadonlyArray<LatLonPoin
   return hit
 }
 
-function closeRing(pts: OverpassGeom[], kind: FeatureKind): LatLonPoint[] | null {
+const MONUMENT_MIN_AREA_M2 = 0.8
+
+function closeRing(pts: OverpassGeom[], kind: FeatureKind, minAreaM2?: number): LatLonPoint[] | null {
   if (pts.length < 3) return null
   const ring = isClosed(pts) ? pts.slice(0, -1) : pts
   if (ring.length < 3) return null
-  const min = kind === 'tree' || kind === 'signal' || kind === 'furniture' || kind === 'barrier'
+  const min = minAreaM2 !== undefined ? minAreaM2 : kind === 'tree' || kind === 'signal' || kind === 'furniture' || kind === 'barrier'
     ? 0 : MIN_AREA_M2[kind]
   if (approximateAreaM2(ring) < min) return null
   return ring
@@ -2525,7 +2514,12 @@ export function buildFeaturesQuery(
     // `bridge=yes` highway is a highway and already arrives in the group above,
     // which is why this share could be cut to pay for the waterfront.
     [area('["man_made"="bridge"]'), Math.round(maxElements * 0.02)],
-    [area('["building"]') + area('["man_made"="arch"]'), Math.round(maxElements * 0.45)],
+    [
+      area('["building"]')
+      + area('["man_made"~"^(arch|column|obelisk|chimney|campanile|lighthouse|water_tower|tower)$"]')
+      + area('["historic"="monument"]'),
+      Math.round(maxElements * 0.45),
+    ],
     // Ground cover: few polygons, huge area. A tight cap costs nothing visible.
     [
       area('["natural"="water"]')

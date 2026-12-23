@@ -992,7 +992,8 @@ describe('monuments whose form their outline cannot carry', () => {
   it('reads a triumphal arch from either tag', () => {
     expect(monumentShape({ building: 'triumphal_arch' })).toBe('arch')
     expect(monumentShape({ man_made: 'arch' })).toBe('arch')
-    expect(monumentShape({ building: 'yes', historic: 'monument' })).toBeUndefined()
+    expect(monumentShape({ building: 'yes', historic: 'monument' })).toBe('monument')
+    expect(monumentShape({ building: 'museum', historic: 'monument' })).toBeUndefined()
     expect(monumentShape({})).toBeUndefined()
   })
 
@@ -1005,7 +1006,8 @@ describe('monuments whose form their outline cannot carry', () => {
 
   it('asks Overpass for the ones that are not tagged as buildings', () => {
     const q = buildFeaturesQuery({ south: 41.38, west: 2.17, north: 41.39, east: 2.19 })
-    expect(q).toContain('["man_made"="arch"]')
+    expect(q).toMatch(/\["man_made"~"\^\(arch\|column\|obelisk/)
+    expect(q).toContain('["historic"="monument"]')
   })
 })
 
