@@ -113,6 +113,264 @@
         "16x9": "drone-hospital/cover-16x9.webp",
         "1x1": "drone-hospital/cover-1x1.webp"
       }
+    },
+    {
+      "id": "ign-pont-du-gard",
+      "kind": "pointcloud",
+      "format": "copc",
+      "title": {
+        "en": "Pont du Gard, France (aerial LiDAR)",
+        "es": "Pont du Gard, Francia (LiDAR aéreo)"
+      },
+      "description": {
+        "en": "300 x 300 m of airborne LiDAR around the Roman aqueduct, classified, with orthophoto colour and a fitted aqueduct model.",
+        "es": "300 x 300 m de LiDAR aéreo alrededor del acueducto romano, clasificado, con color de ortofoto y un modelo ajustado del acueducto."
+      },
+      "source": "IGN LiDAR HD (acquired 2021-05), colour from BD ORTHO",
+      "source_url": "https://geoservices.ign.fr/lidarhd",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "attribution": "IGN – LiDAR HD, BD ORTHO · Licence Ouverte Etalab 2.0",
+      "center_lonlat": [
+        4.53537,
+        43.94757
+      ],
+      "crs": "EPSG:2154",
+      "vertical": {
+        "compound_epsg": "EPSG:5698",
+        "vertical_epsg": "EPSG:5720",
+        "datum": "NGF-IGN69"
+      },
+      "files": {
+        "desktop": {
+          "url": "ign-pont-du-gard/mobile.copc.laz",
+          "bytes": 5666497,
+          "points": 745109
+        }
+      },
+      "model": {
+        "glb": "ign-pont-du-gard/model.glb",
+        "json": "ign-pont-du-gard/model.json"
+      },
+      "cover": "ign-pont-du-gard/cover-1x1.webp",
+      "hosting": "repo",
+      "covers": {
+        "16x9": "ign-pont-du-gard/cover-16x9.webp",
+        "1x1": "ign-pont-du-gard/cover-1x1.webp"
+      }
+    },
+    {
+      "id": "ign-notre-dame-paris-2023",
+      "kind": "pointcloud",
+      "format": "copc",
+      "title": {
+        "en": "Notre-Dame de Paris under restoration, March 2023 (aerial LiDAR)",
+        "es": "Notre-Dame de París en restauración, marzo 2023 (LiDAR aéreo)"
+      },
+      "description": {
+        "en": "The cathedral and Île de la Cité in March 2023, during the restoration, airborne LiDAR with orthophoto colour.",
+        "es": "La catedral y la Île de la Cité en marzo de 2023, durante la restauración, LiDAR aéreo con color de ortofoto."
+      },
+      "source": "IGN LiDAR HD (acquired 2023-03-03), colour from BD ORTHO",
+      "source_url": "https://geoservices.ign.fr/lidarhd",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "attribution": "IGN – LiDAR HD, BD ORTHO · Licence Ouverte Etalab 2.0",
+      "center_lonlat": [
+        2.3499,
+        48.853
+      ],
+      "crs": "EPSG:2154",
+      "vertical": {
+        "compound_epsg": "EPSG:5698",
+        "vertical_epsg": "EPSG:5720",
+        "datum": "NGF-IGN69"
+      },
+      "files": {
+        "desktop": {
+          "url": "ign-notre-dame-paris-2023/mobile.copc.laz",
+          "bytes": 7152683,
+          "points": 749371
+        }
+      },
+      "cover": "ign-notre-dame-paris-2023/cover-1x1.webp",
+      "hosting": "repo",
+      "covers": {
+        "16x9": "ign-notre-dame-paris-2023/cover-16x9.webp",
+        "1x1": "ign-notre-dame-paris-2023/cover-1x1.webp"
+      }
+    },
+    {
+      "id": "ign-u4-uckange",
+      "kind": "pointcloud",
+      "format": "copc",
+      "title": {
+        "en": "U4 blast furnace, Uckange, France (aerial LiDAR)",
+        "es": "Alto horno U4, Uckange, Francia (LiDAR aéreo)"
+      },
+      "description": {
+        "en": "The preserved U4 blast furnace and its site, 320 m of airborne LiDAR with orthophoto colour.",
+        "es": "El alto horno U4 conservado y su entorno, 320 m de LiDAR aéreo con color de ortofoto."
+      },
+      "source": "IGN LiDAR HD (acquired 2024-04-13), colour from BD ORTHO",
+      "source_url": "https://geoservices.ign.fr/lidarhd",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "attribution": "IGN – LiDAR HD, BD ORTHO · Licence Ouverte Etalab 2.0",
+      "center_lonlat": [
+        6.1576,
+        49.3068
+      ],
+      "crs": "EPSG:2154",
+      "vertical": {
+        "compound_epsg": "EPSG:5698",
+        "vertical_epsg": "EPSG:5720",
+        "datum": "NGF-IGN69"
+      },
+      "files": {
+        "desktop": {
+          "url": "ign-u4-uckange/mobile.copc.laz",
+          "bytes": 7409693,
+          "points": 877806
+        }
+      },
+      "cover": "ign-u4-uckange/cover-1x1.webp",
+      "hosting": "repo",
+      "covers": {
+        "16x9": "ign-u4-uckange/cover-16x9.webp",
+        "1x1": "ign-u4-uckange/cover-1x1.webp"
+      }
+    },
+    {
+      "id": "ign-cite-radieuse-marseille",
+      "kind": "pointcloud",
+      "format": "copc",
+      "title": {
+        "en": "Cité Radieuse (Le Corbusier), Marseille (aerial LiDAR)",
+        "es": "Cité Radieuse (Le Corbusier), Marsella (LiDAR aéreo)"
+      },
+      "description": {
+        "en": "Le Corbusier's Unité d'habitation and its park, 300 m of airborne LiDAR with orthophoto colour.",
+        "es": "La Unité d'habitation de Le Corbusier y su parque, 300 m de LiDAR aéreo con color de ortofoto."
+      },
+      "source": "IGN LiDAR HD (acquired 2021-06/2021-10), colour from BD ORTHO",
+      "source_url": "https://geoservices.ign.fr/lidarhd",
+      "licence": "Licence Ouverte / Etalab 2.0",
+      "attribution": "IGN – LiDAR HD, BD ORTHO · Licence Ouverte Etalab 2.0",
+      "center_lonlat": [
+        5.3966,
+        43.2617
+      ],
+      "crs": "EPSG:2154",
+      "vertical": {
+        "compound_epsg": "EPSG:5698",
+        "vertical_epsg": "EPSG:5720",
+        "datum": "NGF-IGN69"
+      },
+      "files": {
+        "desktop": {
+          "url": "ign-cite-radieuse-marseille/mobile.copc.laz",
+          "bytes": 8423152,
+          "points": 909761
+        }
+      },
+      "cover": "ign-cite-radieuse-marseille/cover-1x1.webp",
+      "hosting": "repo",
+      "covers": {
+        "16x9": "ign-cite-radieuse-marseille/cover-16x9.webp",
+        "1x1": "ign-cite-radieuse-marseille/cover-1x1.webp"
+      }
+    },
+    {
+      "id": "pexels-church-orbit",
+      "kind": "splat",
+      "format": "sog",
+      "title": {
+        "en": "Village church, drone orbit (photos to splat)",
+        "es": "Iglesia de pueblo, órbita de dron (de fotos a splat)"
+      },
+      "description": {
+        "en": "158 frames of a drone orbit reconstructed with COLMAP and trained as a splat, with a fitted church model.",
+        "es": "158 fotogramas de una órbita de dron reconstruidos con COLMAP y entrenados como splat, con un modelo ajustado de la iglesia."
+      },
+      "source": "Pexels video 17049675; COLMAP + Brush",
+      "source_url": "https://www.pexels.com/video/orbit-curch-with-drone-17049675/",
+      "licence": "Pexels License",
+      "attribution": "Video: Pexels",
+      "center_lonlat": null,
+      "files": {
+        "desktop": {
+          "url": "pexels-church-orbit/splat-mobile.sog",
+          "bytes": 8034043
+        }
+      },
+      "model": {
+        "glb": "pexels-church-orbit/model.glb",
+        "json": "pexels-church-orbit/model.json"
+      },
+      "cover": "pexels-church-orbit/cover-1x1.webp",
+      "hosting": "repo",
+      "covers": {
+        "16x9": "pexels-church-orbit/cover-16x9.webp",
+        "1x1": "pexels-church-orbit/cover-1x1.webp"
+      }
+    },
+    {
+      "id": "pexels-ruins-orbit",
+      "kind": "splat",
+      "format": "sog",
+      "title": {
+        "en": "Abandoned buildings, drone orbit (photos to splat)",
+        "es": "Edificios abandonados, órbita de dron (de fotos a splat)"
+      },
+      "description": {
+        "en": "199 frames of a drone orbit over abandoned buildings, reconstructed with COLMAP and trained as a splat.",
+        "es": "199 fotogramas de una órbita de dron sobre edificios abandonados, reconstruidos con COLMAP y entrenados como splat."
+      },
+      "source": "Pexels video 19443617 by Dimitar; COLMAP + Brush",
+      "source_url": "https://www.pexels.com/video/orbit-over-an-old-abandoned-buildings-19443617/",
+      "licence": "Pexels License",
+      "attribution": "Video: Dimitar / Pexels",
+      "center_lonlat": null,
+      "files": {
+        "desktop": {
+          "url": "pexels-ruins-orbit/splat-mobile.sog",
+          "bytes": 9618021
+        }
+      },
+      "cover": "pexels-ruins-orbit/cover-1x1.webp",
+      "hosting": "repo",
+      "covers": {
+        "16x9": "pexels-ruins-orbit/cover-16x9.webp",
+        "1x1": "pexels-ruins-orbit/cover-1x1.webp"
+      }
+    },
+    {
+      "id": "odm-aukerman",
+      "kind": "splat",
+      "format": "sog",
+      "title": {
+        "en": "Aukerman Park, Ohio: drone survey (77 photos)",
+        "es": "Parque Aukerman, Ohio: vuelo de dron (77 fotos)"
+      },
+      "description": {
+        "en": "77 drone survey photos of a park reconstructed with COLMAP and trained as a splat.",
+        "es": "77 fotos de un vuelo de dron sobre un parque reconstruidas con COLMAP y entrenadas como splat."
+      },
+      "source": "OpenDroneMap odm_data_aukerman; COLMAP + Brush",
+      "source_url": "https://github.com/OpenDroneMap/odm_data_aukerman",
+      "licence": "CC0 1.0",
+      "attribution": "OpenDroneMap sample data · CC0 1.0",
+      "center_lonlat": null,
+      "files": {
+        "desktop": {
+          "url": "odm-aukerman/splat-mobile.sog",
+          "bytes": 19872380
+        }
+      },
+      "cover": "odm-aukerman/cover-1x1.webp",
+      "hosting": "repo",
+      "covers": {
+        "16x9": "odm-aukerman/cover-16x9.webp",
+        "1x1": "odm-aukerman/cover-1x1.webp"
+      }
     }
   ]
 }
