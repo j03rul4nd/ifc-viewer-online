@@ -82,6 +82,7 @@ import { reservedLanes } from './lane-tags'
 import { paintRoad, type PaintQuad } from './road-paint'
 import { paintPlan, type HoldPoint, type PaintPlan, type PlanSpan } from './paint-plan'
 import { crossingPlacer, sameCrossing } from './crossing-nodes'
+import { findGores, type Gore } from './gore-areas'
 import { runToEnd, type Steps } from './steps'
 import { isSeaCut } from './coastline'
 import { runSliced, type SliceOptions } from './render-scheduler'
@@ -1571,7 +1572,7 @@ const PAINT_LIFT_M = 0.02
 const CROSSING_NODE_M = 4
 const CROSSING_NODE_TONE: [number, number, number] = [0.82, 0.80, 0.72]
 /** The tint of a cycle lane painted on a carriageway. */
-const CYCLE_LANE_TONE: [number, number, number] = [0.36, 0.2, 0.17]
+const CYCLE_LANE_TONE: [number, number, number] = [0.32, 0.2, 0.18]
 /** Stripe and gap of a zebra, metres. */
 const ZEBRA_STRIPE_M = 0.55
 const ZEBRA_GAP_M = 0.45
@@ -2544,6 +2545,9 @@ export function* linearLayerSteps(
     if (kind === 'road') {
       const cls = f.style.roadClass ?? 'vehicular'
       toneOf.set(f.id, tone)
+      const surface = f.style.surface
+      // A deck wears the asphalt of the street it carries on.
+      const laid = cls === 'vehicular' && (surface === undefined || surface === 'asphalt') ? ASPHALT_TONE : tone
       networkWays[cls].push({
         id: f.id,
         sourceId: f.id,
@@ -2551,7 +2555,7 @@ export function* linearLayerSteps(
         elevations: activeProfile ? line.map(p=>activeProfile!.sample(p.x,p.y).elevationM*mToN) : undefined,
         smooth: !f.style.accessKind,
         halfWidth: half,
-        tone,
+        tone: laid,
         // Paint belongs to carriageways. A centre line down a footpath is the
         // clearest possible statement that nobody looked at what it is.
         centreLine: cls === 'vehicular' && f.widthM >= CENTRE_LINE_MIN_WIDTH_M,
@@ -2830,7 +2834,13 @@ export function* linearLayerSteps(
       yield
       for (const ring of pavementRings(m.centre, m.left, m.right, [walls, kerbs])) pavement.push({ ring, firm: m.firm })
     }
-    const surfaces = yield* streetSurfaceSteps({ spans, caps, pavement, walks, walkCaps, overPavement, soft })
+    gores = findGores((nets.vehicular?.spans ?? []).flatMap((span) => {
+      const st = featureById.get(span.sourceId)?.style
+      if (!st?.highway || (!st.link && !EDGE_LINED.has(st.highway)) || !tests.vehicular!.whole(span)) return []
+      return [{ ...toStrip(span), link: !!st.link }]
+    }))
+    yield
+    const surfaces = yield* streetSurfaceSteps({ spans, caps, patches: gores.map((g) => g.outline), pavement, walks, walkCaps, overPavement, soft })
     streetSoft = soft
     streetLooks = looks
     for (const c of surfaces.carriageway) {
@@ -2840,6 +2850,7 @@ export function* linearLayerSteps(
     return surfaces
   }
   let streetSoft: P2[][] = []
+  let gores: Gore[] = []
   let streetLooks = new Map<string, { tone: [number, number, number]; rough: number }>()
 
   /**
@@ -3013,6 +3024,10 @@ export function* linearLayerSteps(
     finished = true
     activeProfile = null
     for (const paint of paintLater.splice(0)) { yield; paint() }
+    for (const g of gores) {
+      yield
+      for (const quad of g.chevrons) pushPaint({ quad, tone: 'white' })
+    }
     if (streets) yield* pushKerbsAndPavement(streets)
   }
   for (const cls of ROAD_CLASSES) {
