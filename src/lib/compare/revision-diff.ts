@@ -472,5 +472,6 @@ export function diffRevisions(
     counts, byClass, byStorey, byCategory,
     version: 1, options: o, originShift, guidRegenerated, byKind, changes, noise,
     quantities: quantityDeltas(base, head),
+    ...(renamed.size ? { renamed: Object.fromEntries(renamed) } : {}),
   }
 }

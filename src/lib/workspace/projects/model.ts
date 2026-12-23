@@ -35,6 +35,16 @@ export interface Delivery {
   note?: string
   /** The file in Files (lib/workspace/cde), while it is kept on this device. */
   fileId?: string
+  /**
+   * Discipline of a project that has several ('S', 'M'…): each one is its own
+   * chain of versions. Absent in the project's own chain, which is every
+   * delivery saved before La Ronda (lib/workspace/round).
+   */
+  stream?: string
+  /** Rules that did not run to the end: no problems of theirs does not mean fixed. */
+  notRun?: string[]
+  /** GlobalId of its IfcProject: how the next version of the same model is recognised. */
+  gid?: string
 }
 
 /** What the project does with its issues when a delivery arrives (../issues/follow-up). */
@@ -204,11 +214,21 @@ export const setArchived = (list: readonly Project[], id: string, archived: bool
 export const removeProject = (list: readonly Project[], id: string): Project[] => list.filter((p) => p.id !== id)
 
 export const latest = (p: Project): Delivery | undefined => p.deliveries[p.deliveries.length - 1]
-export const previous = (p: Project, id: string): Delivery | undefined => p.deliveries[p.deliveries.findIndex((d) => d.id === id) - 1]
+/** The chain of versions a delivery is in; '' is the project's own. */
+export const streamOf = (d: Pick<Delivery, 'stream'>): string => d.stream ?? ''
+export const inStream = (p: Project, stream: string): Delivery[] => p.deliveries.filter((d) => streamOf(d) === stream)
+export const latestIn = (p: Project, stream: string): Delivery | undefined => inStream(p, stream).at(-1)
+/** The version before it, in its own chain: a structure is never compared with a façade. */
+export function previous(p: Project, id: string): Delivery | undefined {
+  const d = p.deliveries.find((x) => x.id === id)
+  if (!d) return undefined
+  const chain = inStream(p, streamOf(d))
+  return chain[chain.indexOf(d) - 1]
+}
 
 /** v1, v2… never reused: deleting v2 does not make the next one v2 again. */
-export function nextLabel(p: Project): string {
-  const n = p.deliveries.reduce((m, d) => Math.max(m, Number(/^v(\d+)$/.exec(d.label)?.[1] ?? 0)), 0)
+export function nextLabel(p: Project, stream = ''): string {
+  const n = inStream(p, stream).reduce((m, d) => Math.max(m, Number(/^v(\d+)$/.exec(d.label)?.[1] ?? 0)), 0)
   return `v${n + 1}`
 }
 
@@ -222,6 +242,7 @@ export interface CheckedFile {
   /** Key of the check that really ran, taken before it started. */
   checkKey: string
   fileId?: string; note?: string
+  stream?: string; gid?: string; notRun?: string[]
 }
 
 /** Adds a checked file as the next delivery. `diff` is against the delivery before it, when there is one. */
@@ -229,10 +250,11 @@ export function addDelivery(list: readonly Project[], id: string, f: CheckedFile
   const p = list.find((x) => x.id === id)
   if (!p || p.deliveries.length >= MAX_DELIVERIES) return [[...list], null]
   const d: Delivery = {
-    id: newId('d'), label: nextLabel(p), at, fileName: f.fileName, size: f.size, sha256: f.sha256,
+    id: newId('d'), label: nextLabel(p, f.stream), at, fileName: f.fileName, size: f.size, sha256: f.sha256,
     score: f.score, total: f.total, errors: f.errors, warnings: f.warnings, byRule: f.byRule,
     newIssues: diff ? diff.added.length : f.total, fixedIssues: diff ? diff.fixed.length : 0,
     checkKey: f.checkKey, ...(f.ids ? { ids: f.ids } : {}), ...(f.fileId ? { fileId: f.fileId } : {}), ...(f.note?.trim() ? { note: clean(f.note, 500) } : {}),
+    ...(f.stream ? { stream: f.stream } : {}), ...(f.gid ? { gid: f.gid } : {}), ...(f.notRun?.length ? { notRun: f.notRun } : {}),
   }
   return [patch(list, id, (x) => ({ ...x, updated: at, deliveries: [...x.deliveries, d] })), d]
 }

@@ -60,6 +60,12 @@ export interface RevisionDiff extends Omit<SetDiff, 'elements'> {
   noise?: number
   /** DIFF-1: count and volume per IFC class, before/after. Optional: older stored diffs lack it. */
   quantities?: QuantityRow[]
+  /**
+   * GlobalId before → GlobalId after, for every element recognised one to one
+   * without it (changed or not). `changes` leaves the unchanged ones out, and
+   * whoever keeps things by GlobalId needs them all. Absent when none.
+   */
+  renamed?: Record<string, string>
 }
 
 export interface RevisionOptions extends DiffOptions {

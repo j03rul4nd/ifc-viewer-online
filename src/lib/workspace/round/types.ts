@@ -1,0 +1,232 @@
+// ─── La Ronda: what happened between two versions of one model ───────────────
+// The contract every part of the feature shares (docs/VERSION_ROUND.md). A round
+// belongs to ONE delivery and compares it with the delivery before it in the
+// same discipline. It is derived data: it can always be made again from the two
+// files, so it lives apart from projects and issues (./store) and losing it
+// loses no work.
+//
+// The rule that decides every doubt: what could not be compared is said, and
+// never counts as fixed or as unchanged.
+
+import type { ChangeKind, GeoDelta, MatchMethod } from '../../compare/revision-types'
+import type { QuantityRow } from '../../compare/quantity-deltas'
+
+export const ROUND_VERSION = 1
+
+// ── What a delivery's problems turned into ────────────────────────────────────
+
+/**
+ * - `fixed`: it failed before, the element (or the file, or the property) is
+ *   still there, the same check ran again and it no longer fails.
+ * - `same`: it failed before and it still fails.
+ * - `new`: it fails now and it did not before.
+ * - `gone`: it failed before and its element is not in this version any more.
+ *   Nobody fixed it: it was deleted, or it moved to another file.
+ * - `unknown`: we cannot tell. `why` says the reason, always.
+ */
+export type RoundState = 'fixed' | 'same' | 'new' | 'gone' | 'unknown'
+export const ROUND_STATES: readonly RoundState[] = ['new', 'same', 'fixed', 'gone', 'unknown']
+
+export type UnknownWhy =
+  /** The two versions were checked against different requirements. */
+  | 'other-check'
+  /** The rule could not run to its end in one of the versions (validator coverage). */
+  | 'not-run'
+  /** One side has more problems of this rule than the ones kept. */
+  | 'list-cut'
+  /** The problems of the version before are not on this device any more. */
+  | 'no-findings'
+  /** The version before (or this one) could not be read element by element. */
+  | 'no-snapshot'
+  /** The identifiers were made again and this element could not be recognised. */
+  | 'not-recognised'
+  /** The same identifier is on several elements: which is which is not known. */
+  | 'repeated-id'
+
+/** An element as the round shows it. `g` is its GlobalId in the newest version it is in. */
+export interface RoundElement {
+  g: string
+  /** Its GlobalId in the version before, when the exporter changed it. */
+  was?: string
+  /** Its own name; '' when it has none. */
+  n: string
+  /** IFC class. */
+  c: string
+  storey?: string
+}
+
+/** One problem (a rule on an element, a property, or the file itself). */
+export interface RoundItem {
+  /** Stable inside a round. */
+  id: string
+  state: RoundState
+  /** Rule id, or `ids:<specification>`. */
+  rule: string
+  severity: 'error' | 'warning' | 'info'
+  /** Null when the problem is of the whole file. */
+  el: RoundElement | null
+  /** The validator's own message, for lib/issue-message. */
+  m: string
+  why?: UnknownWhy
+  /** A line that speaks for many elements: how many, in each version. */
+  count?: { before: number | null; after: number | null }
+  /** The element itself also changed in this version. */
+  changed?: ChangeKind
+}
+
+export interface RoundCounts extends Record<RoundState, number> {}
+
+// ── What changed in the model ─────────────────────────────────────────────────
+
+export interface RoundChange {
+  kind: Exclude<ChangeKind, 'unchanged'>
+  kinds: ChangeKind[]
+  el: RoundElement
+  /** How the two versions of the element were recognised, and how sure we are (0–1). */
+  match: { method: MatchMethod; confidence: number }
+  delta?: GeoDelta
+  /** Site sentence of the compare engine: key + params (compare.revision.* texts). */
+  summary: { key: string; params: Record<string, string | number> }
+}
+
+/** Why the two models could not be compared element by element. Null = they were. */
+export type CompareFailure =
+  | null
+  /** First version: there is nothing before it. */
+  | 'first'
+  /** The file of the version before is not on this device. */
+  | 'no-file'
+  /** A file could not be read by the geometry engine (`detail`). */
+  | 'unreadable'
+  /** The machine ran out of memory or time. */
+  | 'too-big'
+  /** Almost nothing in common: it does not look like the same model. */
+  | 'other-model'
+  /** The person skipped it. */
+  | 'skipped'
+
+export interface ModelComparison {
+  failure: CompareFailure
+  detail?: string
+  /** Changed elements, by weight. At most MAX_CHANGES are kept; `byKind` counts all. */
+  changes: RoundChange[]
+  byKind: Partial<Record<ChangeKind, number>>
+  elements: { before: number; after: number }
+  /** Share of the elements of the version before found in this one (0–1). */
+  overlap: number
+  guidRegenerated: boolean
+  /** Whole-model shift in metres, IFC axes, already discounted. */
+  originShift: [number, number, number] | null
+  /** What was not compared, in numbers. Shown whenever any is over 0. */
+  notCompared: {
+    /** Elements without a GlobalId, or whose GlobalId is repeated (either version). */
+    noIdentity: number
+    /** Lines the reader could not read (either version). */
+    unreadable: number
+    /** Elements whose shape could not be measured in one version or in both. */
+    noGeometry: number
+    /** Same size and volume but another mesh: something moved inside, or it was only exported again. */
+    meshOnly: number
+  }
+}
+export const MAX_CHANGES = 5000
+
+// ── Issues ────────────────────────────────────────────────────────────────────
+
+/**
+ * What the round suggests about an issue. Nothing here is applied by itself,
+ * with one exception: an issue that A ROUND resolved (Event.via === 'round')
+ * and whose problem is back is opened again at once.
+ */
+export interface IssueProposal {
+  guid: string
+  n: number
+  title: string
+  assignee: string
+  /**
+   * - `resolve`: every element it was about is still there and none fails.
+   * - `reopen`: it was resolved and at least one fails again.
+   * - `ask`: a person has to look: part of it was deleted or could not be compared.
+   */
+  suggest: 'resolve' | 'reopen' | 'ask'
+  left: number
+  of: number
+  gone: number
+  unknown: number
+  /** Elements to frame, GlobalIds in this version and in the one before. */
+  now: string[]
+  before: string[]
+  /** What was decided about it, and when. */
+  done?: { what: 'resolved' | 'reopened' | 'kept'; at: string; by: string }
+  /** Keys in the pictures store. */
+  shots?: { before?: string; after?: string }
+}
+
+// ── The round ─────────────────────────────────────────────────────────────────
+
+export interface RoundTimings {
+  /** Milliseconds from the drop (or from "prepare") to the round on screen. */
+  total: number
+  read?: number; check?: number; snapshot?: number; before?: number; compare?: number
+}
+
+export interface Round {
+  v: typeof ROUND_VERSION
+  /** Same as the delivery it is about. */
+  id: string
+  projectId: string
+  /** Null in the first version of a discipline. */
+  fromId: string | null
+  /** Discipline key of the chain ('' = the project's own). */
+  stream: string
+  at: string
+  items: RoundItem[]
+  counts: RoundCounts
+  /** `items` keeps at most MAX_ITEMS; `counts` counts all. */
+  cut?: boolean
+  model: ModelComparison
+  proposals: IssueProposal[]
+  quantities: QuantityRow[] | null
+  timings: RoundTimings
+}
+export const MAX_ITEMS = 20_000
+
+// ── Where a dropped file belongs ──────────────────────────────────────────────
+
+/** Evidence, strongest first. Shown to the person in plain words. */
+export type IntakeReason = 'same-project-id' | 'same-elements' | 'same-code' | 'similar-name' | 'only-project'
+
+export interface IntakeCandidate {
+  projectId: string
+  /** The chain it would join, or a new one in that project. */
+  stream: string
+  newStream: boolean
+  /** v3… */
+  label: string
+  /** The delivery it would be compared with, or null. */
+  afterId: string | null
+  score: number
+  reasons: IntakeReason[]
+}
+
+export type IntakeProposal =
+  /** The same bytes are already there. */
+  | { kind: 'twin'; projectId: string; deliveryId: string; label: string }
+  /** One clear answer. */
+  | { kind: 'sure'; pick: IntakeCandidate; discipline: string; others: IntakeCandidate[] }
+  /** One question: which of these, or a new project. */
+  | { kind: 'ask'; candidates: IntakeCandidate[]; discipline: string; newName: string }
+  /** There is nothing it could belong to. */
+  | { kind: 'new'; discipline: string; newName: string }
+
+/** Read from the text of the file in milliseconds, before any engine. */
+export interface FileFacts {
+  fileName: string
+  size: number
+  sha256: string
+  schema: string | null
+  projectGid: string | null
+  projectName: string
+  /** Some GlobalIds of its elements, spread over the file. */
+  sample: string[]
+}

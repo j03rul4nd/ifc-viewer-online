@@ -8,7 +8,7 @@ import { Danger, Dialog, Field, Primary, Quiet, inputClass, fmtInt, scoreColor }
 import { useTx, wsLocale } from '../../i18n'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
-import { failing, isRequirement, latest, removeDelivery, ruleName, setDeliveryNote, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { failing, isRequirement, latestIn, removeDelivery, ruleName, setDeliveryNote, streamOf, verdict, type Delivery, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { loadLog, publishedIn } from '../../../../lib/workspace/projects/gate'
 import { changeProjects, dropIssues, getFindings, keptFile } from '../../../../lib/workspace/projects/store'
 import { openPrintable } from '../pro/pro-reports'
@@ -42,7 +42,7 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
   const [failed, setFailed] = useState(false)
   const tracked = useIssues() ?? [], [making, setMaking] = useState<string | null>(null)
   // Work is about the newest file: an older delivery is a record.
-  const current = latest(project)?.id === d.id && !project.archived
+  const current = latestIn(project, streamOf(d))?.id === d.id && !project.archived
   useEffect(() => {
     let live = true
     void getFindings(d.id).then((x) => { if (live) setIssues(x) })

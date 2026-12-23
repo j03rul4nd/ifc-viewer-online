@@ -5,7 +5,7 @@
 // then says by itself whether they are fixed.
 
 import type { BcfTopic, BcfViewpoint } from '../../../types'
-import { emptyProperty, failCount, issueKey, latest, ownName, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import { emptyProperty, failCount, issueKey, latestIn, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 
 export type Status = 'open' | 'in_progress' | 'resolved' | 'closed'
 export type Priority = 'low' | 'normal' | 'high' | 'critical'
@@ -15,9 +15,13 @@ export const PRIORITIES: readonly Priority[] = ['low', 'normal', 'high', 'critic
 /** An element it is about: name and class when we know them, the GlobalId always. */
 export interface Element { g: string; n?: string; c?: string }
 export interface Comment { guid: string; at: string; by: string; text: string; viewpointGuid?: string }
-export interface Event { at: string; by: string; what: 'created' | 'imported' | 'status' | 'assignee' | 'due' | 'priority'; to?: string }
+export interface Event {
+  at: string; by: string; what: 'created' | 'imported' | 'status' | 'assignee' | 'due' | 'priority'; to?: string
+  /** Decided from the round of a delivery: only these are opened again without asking. */
+  via?: 'round'
+}
 /** The failing rule it was made from. `keys` tell apart problems of the file itself, which have no GlobalId. */
-export interface Origin { deliveryId: string; label: string; rule: string; checkKey: string; keys?: string[] }
+export interface Origin { deliveryId: string; label: string; rule: string; checkKey: string; keys?: string[]; /** Discipline of that delivery, in a project with several. */ stream?: string }
 
 export interface Issue {
   guid: string
@@ -72,13 +76,13 @@ export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOS
 export interface Patch { title?: string; description?: string; status?: Status; priority?: Priority; assignee?: string; due?: string | null; projectId?: string }
 
 /** Applies what really changes, and writes it in the history. The same issue back when nothing does. */
-export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISOString()): Issue {
+export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISOString(), via?: Event['via']): Issue {
   const next: Issue = { ...i }
   const events: Event[] = []
   if (p.title !== undefined) next.title = clean(p.title, 200) || i.title
   if (p.description !== undefined) next.description = text(p.description, 5000)
   if (p.projectId !== undefined) { if (p.projectId) next.projectId = p.projectId; else delete next.projectId }
-  if (p.status && p.status !== i.status) { next.status = p.status; events.push({ at, by, what: 'status', to: p.status }) }
+  if (p.status && p.status !== i.status) { next.status = p.status; events.push({ at, by, what: 'status', to: p.status, ...(via ? { via } : {}) }) }
   if (p.priority && p.priority !== i.priority) { next.priority = p.priority; events.push({ at, by, what: 'priority', to: p.priority }) }
   if (p.assignee !== undefined && clean(p.assignee, 120) !== i.assignee) { next.assignee = clean(p.assignee, 120); events.push({ at, by, what: 'assignee', to: next.assignee }) }
   if (p.due !== undefined && (p.due || null) !== i.due) { next.due = p.due || null; events.push({ at, by, what: 'due', to: next.due ?? '' }) }
@@ -108,13 +112,20 @@ export function fromRule(p: Project, d: Delivery, rule: string, stored: readonly
   const keys = [...new Set(mine.filter((i) => !i.g || emptyProperty(i)).map(issueKey))]
   return {
     projectId: p.id, elements: [...seen.values()], priority: mine.some((i) => i.s === 'error') ? 'high' : 'normal',
-    origin: { deliveryId: d.id, label: d.label, rule, checkKey: d.checkKey, ...(keys.length ? { keys } : {}) },
+    origin: { deliveryId: d.id, label: d.label, rule, checkKey: d.checkKey, ...(keys.length ? { keys } : {}), ...(d.stream ? { stream: d.stream } : {}) },
   }
 }
 
 /** The issue still open about this rule in this project, so nobody opens it twice. */
 export const openFor = (list: readonly Issue[], projectId: string, rule: string): Issue | undefined =>
   list.find((i) => i.projectId === projectId && i.origin?.rule === rule && i.status !== 'closed')
+
+/** The chain of versions an issue follows. Kept in the issue, because its delivery can be deleted. */
+export function originStream(o: Origin, p: Project | undefined): string {
+  if (o.stream) return o.stream
+  const d = p?.deliveries.find((x) => x.id === o.deliveryId)
+  return d ? streamOf(d) : ''
+}
 
 export type Check =
   | { state: 'fixed' | 'still'; label: string; left: number; of: number }
@@ -126,7 +137,7 @@ export type Check =
  * there is nothing newer to look at. Never says "fixed" on a partial list.
  */
 export function checkAgainst(i: Issue, p: Project | undefined, stored: readonly StoredIssue[] | null): Check | null {
-  const o = i.origin, d = p && latest(p)
+  const o = i.origin, d = o && p && latestIn(p, originStream(o, p))
   if (!o || !d || d.id === o.deliveryId) return null
   const label = d.label
   if (d.checkKey !== o.checkKey) return { state: 'other-check', label }
