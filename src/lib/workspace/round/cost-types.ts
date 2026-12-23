@@ -32,3 +32,14 @@ export interface Cost {
   /** Lines that changed and are not in the total. */
   left: number
 }
+
+/**
+ * Why nothing can be said of the money, whatever the prices. New identifiers, a
+ * moved origin or repeated ids do not matter here: adding up does not need to
+ * know which element is which.
+ */
+export type NoCost =
+  /** The two models were not measured (`Round.model.failure` says why). */
+  | 'no-model'
+  /** Some lines of a file could not be read: they count as built in one version and not in the other. */
+  | 'unreadable'
