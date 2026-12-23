@@ -24,7 +24,7 @@
 // no fetch.
 
 import ClipperLib from 'clipper-lib'
-import type { IntPoint, Path, Paths } from 'clipper-lib'
+import type { IntPoint, Path, Paths, PolyNode } from 'clipper-lib'
 import { omtTags } from './omt-fallback'
 import { railWidth, resolveFeatureStyle, roadWidth, functionalType, ROAD_CLASS_ROUGHNESS, type RoadClass } from './osm-features'
 import { sidewalkWidthM, SIDEWALK_TONE } from './sidewalks'
@@ -287,7 +287,7 @@ export function lengthM(pts: readonly Pt[]): number {
 
 // ── Polygons ──────────────────────────────────────────────────────────────────
 
-const { Clipper, ClipperOffset, PolyTree, ClipType, PolyType, PolyFillType, JoinType, EndType, JS } = ClipperLib
+const { Clipper, ClipperOffset, PolyTree, ClipType, PolyType, PolyFillType, JoinType, EndType } = ClipperLib
 /** Clipper works on integers: a centimetre. */
 const CM = 100
 const int = (p: Pt): IntPoint => ({ X: Math.round(p.x * CM), Y: Math.round(p.y * CM) })
@@ -398,9 +398,17 @@ function toPolys(paths: Paths, square: Paths): Poly[] {
   const tree = new PolyTree()
   c.Execute(ClipType.ctIntersection, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero)
   const back = (path: Path): Pt[] => path.map((q) => ({ x: q.X / CM, y: q.Y / CM }))
-  return JS.PolyTreeToExPolygons(tree)
-    .filter((e) => Math.abs(JS.AreaOfPolygon(e.outer, CM)) > 0.5)
-    .map((e) => ({ outer: back(e.outer), holes: e.holes.filter((h) => h.length > 2).map(back) }))
+  // Outlines sit at the even levels of the tree, the holes of each right under it.
+  const out: Poly[] = []
+  const walk = (outer: PolyNode): void => {
+    const holes = outer.Childs()
+    if (Math.abs(Clipper.Area(outer.Contour())) > 0.5 * CM * CM) {
+      out.push({ outer: back(outer.Contour()), holes: holes.map((h) => h.Contour()).filter((h) => h.length > 2).map(back) })
+    }
+    for (const h of holes) h.Childs().forEach(walk)
+  }
+  tree.Childs().forEach(walk)
+  return out
 }
 
 /** One tone's surface; the list is in painting order. */
