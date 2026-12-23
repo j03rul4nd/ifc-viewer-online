@@ -105,7 +105,7 @@ try {
   await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 45_000 })
   console.log('gpu', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' }))
   await page.evaluate(() => { document.body.classList.add('shots'); const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) })
-  if (args.look) await page.evaluate((l) => globalThis.__geoSystem.setMapLook(l), String(args.look))
+  if (args.look) await page.evaluate((l) => globalThis.__geoStore.getState().setMapLook(l), String(args.look))
   let box = null
   for (const name of wanted.slice().sort((a, b) => sites[a].box.localeCompare(sites[b].box))) {
     const site = sites[name]

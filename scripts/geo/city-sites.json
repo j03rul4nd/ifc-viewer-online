@@ -11,6 +11,17 @@
     "zurich": { "lat": 47.377, "lon": 8.542 }
   },
   "sites": {
+    "borde-eixample": { "box": "gracia", "lat": 41.3895, "lon": 2.15963, "heading": 270, "what": "Border of the district, Eixample grid: 700 m from the centre, looking out" },
+    "fuera-eixample": { "box": "gracia", "lat": 41.3895, "lon": 2.15722, "heading": 315, "what": "Beyond the district, Eixample grid: 900 m from the centre" },
+    "borde-autopista": { "box": "trinitat", "lat": 41.45599, "lon": 2.1905, "heading": 10, "what": "Border of the district, motorways leaving Trinitat to the north" },
+    "fuera-autopista": { "box": "trinitat", "lat": 41.4578, "lon": 2.1905, "heading": 30, "what": "Beyond the district, motorways and links north of Trinitat" },
+    "borde-paris": { "box": "paris", "lat": 48.8635, "lon": 2.31055, "heading": 80, "what": "Border of the district, Paris: the Seine, its quays and bridges" },
+    "fuera-paris": { "box": "paris", "lat": 48.8637, "lon": 2.3135, "heading": 100, "what": "Beyond the district, Paris: Pont Alexandre III and the quays" },
+    "borde-tokio": { "box": "tokyo", "lat": 35.6585, "lon": 139.7093, "heading": 80, "what": "Border of the district, Tokyo: expressway leaving Shibuya, left-hand traffic" },
+    "fuera-tokio": { "box": "tokyo", "lat": 35.6585, "lon": 139.7115, "heading": 60, "what": "Beyond the district, Tokyo: narrow streets and the expressway" },
+    "tmp-tokio": { "box": "tokyo", "lat": 35.6597, "lon": 139.7165, "heading": 80, "dist": { "bird": 250, "mid": 160 }, "what": "tmp" },
+    "alto-eixample": { "box": "gracia", "lat": 41.3895, "lon": 2.1590, "heading": 300, "dist": { "bird": 1100, "mid": 500 }, "what": "The border from high up: district, mid and far cells in one view" },
+    "alto-autopista": { "box": "trinitat", "lat": 41.45599, "lon": 2.1905, "heading": 20, "dist": { "bird": 1300, "mid": 600 }, "what": "The border from high up, motorways" },
     "rotonda-grande": { "box": "espanya", "lat": 41.37498, "lon": 2.14905, "heading": 215, "what": "Barcelona, Plaça d'Espanya: ring split in many ways, several lanes" },
     "rotonda-pequena": { "box": "montjuic", "lat": 41.37076, "lon": 2.16743, "heading": 20, "what": "Barcelona, Montjuïc: small ring in three pieces" },
     "nudo-autopista": { "box": "trinitat", "lat": 41.449885, "lon": 2.1978, "heading": 20, "what": "Barcelona, Nus de la Trinitat: three stacked levels" },
@@ -23,16 +34,6 @@
     "metro-plaza": { "box": "espanya", "lat": 41.375182, "lon": 2.150283, "heading": 300, "what": "Barcelona, Plaça d'Espanya: metro entrances on every side" },
     "puente-agua": { "box": "paris", "lat": 48.86345, "lon": 2.30155, "heading": 20, "what": "Paris, Pont de l'Alma: bridge over the Seine, quays and underpass" },
     "tranvia": { "box": "zurich", "lat": 47.37685, "lon": 8.5438, "heading": 20, "what": "Zürich, Central: tram tracks through a junction, river beside it" },
-    "tokio-elevada": { "box": "tokyo", "lat": 35.65775, "lon": 139.7022, "heading": 60, "what": "Tokyo, Shibuya: elevated expressway over a street, left-hand traffic" },
-    "borde-eixample": { "box": "gracia", "lat": 41.3895, "lon": 2.15963, "heading": 270, "what": "Border of the district, Eixample grid: 700 m from the centre, looking out" },
-    "fuera-eixample": { "box": "gracia", "lat": 41.3895, "lon": 2.15722, "heading": 315, "what": "Beyond the district, Eixample grid: 900 m from the centre" },
-    "borde-autopista": { "box": "trinitat", "lat": 41.45599, "lon": 2.1905, "heading": 10, "what": "Border of the district, motorways leaving Trinitat to the north" },
-    "fuera-autopista": { "box": "trinitat", "lat": 41.4578, "lon": 2.1905, "heading": 30, "what": "Beyond the district, motorways and links north of Trinitat" },
-    "borde-paris": { "box": "paris", "lat": 48.8635, "lon": 2.31055, "heading": 80, "what": "Border of the district, Paris: the Seine, its quays and bridges" },
-    "fuera-paris": { "box": "paris", "lat": 48.8637, "lon": 2.3135, "heading": 100, "what": "Beyond the district, Paris: Pont Alexandre III and the quays" },
-    "borde-tokio": { "box": "tokyo", "lat": 35.6585, "lon": 139.7093, "heading": 80, "what": "Border of the district, Tokyo: expressway leaving Shibuya, left-hand traffic" },
-    "fuera-tokio": { "box": "tokyo", "lat": 35.6585, "lon": 139.7115, "heading": 60, "what": "Beyond the district, Tokyo: narrow streets and the expressway" },
-    "alto-eixample": { "box": "gracia", "lat": 41.3895, "lon": 2.1590, "heading": 300, "dist": { "bird": 1100, "mid": 500 }, "what": "The border from high up: district, mid and far cells in one view" },
-    "alto-autopista": { "box": "trinitat", "lat": 41.45599, "lon": 2.1905, "heading": 20, "dist": { "bird": 1300, "mid": 600 }, "what": "The border from high up, motorways" }
+    "tokio-elevada": { "box": "tokyo", "lat": 35.65775, "lon": 139.7022, "heading": 60, "what": "Tokyo, Shibuya: elevated expressway over a street, left-hand traffic" }
   }
 }
