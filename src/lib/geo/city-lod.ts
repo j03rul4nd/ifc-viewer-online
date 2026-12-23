@@ -83,6 +83,8 @@ export interface CityLod {
    * Per frame (cheap: it re-plans a few times a second). null = draw nothing.
    */
   update(view: CityView | null, ground: CityLodGround | null, anchor: { lat: number; lon: number }): void
+  /** Buildings are appearing: draw every frame. */
+  changing(): boolean
   /** The WebGL context came back: three has no arrays to re-upload, rebuild. */
   contextRestored(): void
   stats(): CityLodStats
@@ -432,6 +434,12 @@ export function createCityLod(): CityLod {
         if (unit.mesh && unit.cells.some((c) => planDrawsCell(c) && !drawnElsewhere(c, unit))) continue
         disposeUnit(unit)
       }
+    },
+
+    changing() {
+      if (arrived.length > 0) return true
+      for (const u of units.values()) if (u.bornAt !== null) return true
+      return false
     },
 
     contextRestored() { reset() },

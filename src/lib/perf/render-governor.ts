@@ -21,6 +21,41 @@ export const HEARTBEAT_MS = 250
 export const LONG_HEARTBEAT_MS = 1000
 export const LONG_IDLE_MS = 5000
 
+/**
+ * How often a group at the root of the scene must be drawn when nothing is known
+ * to change. Kept in `userData.redrawEveryMs`, asked every tick: 0 = every tick.
+ * It is also the longest that a change the group did not announce stays unseen.
+ */
+export type RedrawEvery = () => number
+
+/** Water and trees seen from far move less than a pixel in this time. */
+export const AMBIENT_REDRAW_MS = 1000 / 30
+/**
+ * A map where nothing moves. Under the 50 ms the map calls slow (createFrameWatch):
+ * a device that needs longer still draws on every tick, so it is measured as before.
+ */
+export const QUIET_REDRAW_MS = 45
+/** A tick may come a little early; without this a 33 ms wait becomes 50. */
+const TICK_SLACK_MS = 6
+
+/**
+ * How long a scene may wait for its next drawing: the shortest wait any of its
+ * groups asks for, or 0 when one says nothing (it may animate by itself).
+ * `still` knows the ones that announce every change; Infinity when all do.
+ */
+export function redrawInterval<T extends { userData: Record<string, unknown> }>(
+  groups: readonly T[], still: (group: T) => boolean,
+): number {
+  let every = Infinity
+  for (const g of groups) {
+    if (still(g)) continue
+    const ask = g.userData.redrawEveryMs as RedrawEvery | undefined
+    if (!ask) return 0
+    every = Math.min(every, ask())
+  }
+  return every
+}
+
 export class FrameGate {
   private activeUntil: number
   private lastRender = -Infinity
@@ -37,13 +72,19 @@ export class FrameGate {
     this.lastChange = Math.max(this.lastChange, now)
   }
 
+  /** The user is here (a pointer passing over), and nothing has changed yet. */
+  notice(now: number): void { this.lastChange = Math.max(this.lastChange, now) }
+
   /** Time since anything last changed. */
   idleFor(now: number): number { return now - this.lastChange }
 
-  /** `changed`: the camera moved, a draw was requested, or the scene animates by itself. */
-  shouldRender(now: number, changed: boolean): boolean {
+  /**
+   * `changed`: the camera moved, a draw was requested, or the scene animates by itself.
+   * `everyMs`: the longest wait the scene allows (redrawInterval).
+   */
+  shouldRender(now: number, changed: boolean, everyMs = Infinity): boolean {
     if (changed) this.lastChange = now
-    const beat = now - this.lastChange > LONG_IDLE_MS ? LONG_HEARTBEAT_MS : HEARTBEAT_MS
+    const beat = Math.min(now - this.lastChange > LONG_IDLE_MS ? LONG_HEARTBEAT_MS : HEARTBEAT_MS, everyMs - TICK_SLACK_MS)
     if (!changed && now >= this.activeUntil && now - this.lastRender < beat) return false
     this.lastRender = now
     return true

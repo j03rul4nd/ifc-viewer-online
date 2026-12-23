@@ -14,7 +14,7 @@ import { createTraveller, rayToGround, type Vec } from './camera-travel'
 import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, LOOK_AROUND_M, NEAR_PIVOT_M, tether } from './camera-map'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
-import { fewerPixelsCanHelp, FrameGate, GestureScale, ResolutionGovernor } from './perf/render-governor'
+import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
 import { ContextLossPolicy } from './perf/context-loss'
 import { rebuildModel } from './perf/model-rebuild'
@@ -1395,6 +1395,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   /** components.init() draws at once, before the rest of this function has run. */
   let governorReady = false
   let wakes = 0
+  let drawn = 0
+  /** The scene says itself how often it needs drawing (the map): a hover alone changes nothing. */
+  let selfPaced = false
   /** The camera counts as still after this: the engine is told where it stopped. */
   const SETTLE_MS = 140
   /**
@@ -1461,8 +1464,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const seenCam = new THREE.Matrix4()
     const seenProj = new THREE.Matrix4()
     const cssSize = new THREE.Vector2()
-    // What a plain model scene holds. Anything else at the root (the map, water,
-    // particles, splats, a scan arriving) may animate by itself: draw every tick.
+    // What a plain model scene holds. The map says how often it needs drawing
+    // (redrawInterval). Anything else at the root (particles, splats, a scan
+    // arriving) may animate by itself: draw every tick.
     const still = (o: THREE.Object3D): boolean => !o.visible || (o as THREE.Light).isLight === true || o === grid.three
       || o === selectionBox || o.name === 'measure-overlay' || o.name === 'section-gizmos' || o.name.startsWith('ifc-model-pivot-')
     renderer.update = (): void => {
@@ -1479,11 +1483,14 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // Relief that arrives late may rise under a camera at rest.
       keepAboveGround()
       const moved = !seenCam.equals(cam.matrixWorld) || !seenProj.equals(cam.projectionMatrix)
-      const changed = moved || renderer.needsUpdate || !world.scene.three.children.every(still)
+      const every = redrawInterval(world.scene.three.children, still)
+      selfPaced = every > 0 && every < Infinity
+      const changed = moved || renderer.needsUpdate || every <= 0
       if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { cameraStopped(); fragmentUpdates.request() }
       if (!moved && !cameraMoving && now - lastMoveFrame > RESTORE_MS
         && (effectsHeld || Math.abs(wr.getPixelRatio() - baseDensity) > 1e-3) && !shotSession) settleRenderer()
-      if (!frameGate.shouldRender(now, changed)) return
+      if (!frameGate.shouldRender(now, changed, every)) return
+      if (import.meta.env.DEV) drawn++
       if (moved && !shotSession) {
         // Judged by the camera, not by input events: walking and turntables count.
         if (!cameraMoving) {
@@ -1506,11 +1513,18 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     renderer.onResize.add(wakeRenderer)
   }
   // Any press, key or wheel, in the scene or in a panel, may change the picture;
-  // so may a pointer over the canvas (hover highlight).
+  // so may a pointer over the canvas (hover highlight). Over the map a full
+  // drawing is dear and comes soon anyway, and the highlight announces itself:
+  // only a drag or a tool that follows the pointer asks for every frame there.
   const wakeEvents = ['pointerdown', 'pointerup', 'keydown', 'wheel', 'input', 'change', 'drop'] as const
   for (const e of wakeEvents) document.addEventListener(e, wakeRenderer, { capture: true, passive: true })
   document.addEventListener('visibilitychange', wakeRenderer)
-  container.addEventListener('pointermove', wakeRenderer, { passive: true })
+  const onPointerOver = (e: PointerEvent): void => {
+    const follows = !selfPaced || e.buttons !== 0
+      || measureSystem.isActive() || sectionSystem.isPlacing() || sectionSystem.isOverHandle()
+    if (follows) wakeRenderer(); else frameGate.notice(performance.now())
+  }
+  container.addEventListener('pointermove', onPointerOver, { passive: true })
   wr.shadowMap.enabled   = true
   wr.shadowMap.type      = THREE.PCFShadowMap   // PCFSoftShadowMap deprecated in Three.js r175+
 
@@ -6644,7 +6658,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       stopEngineRefresh?.()
       for (const e of wakeEvents) document.removeEventListener(e, wakeRenderer, { capture: true })
       document.removeEventListener('visibilitychange', wakeRenderer)
-      container.removeEventListener('pointermove', wakeRenderer)
+      container.removeEventListener('pointermove', onPointerOver)
       world.camera.controls.removeEventListener('control', onCameraControl)
       world.camera.controls.removeEventListener('update', keepAboveGround)
       world.camera.controls.removeEventListener('rest', onCameraRest)
@@ -6662,7 +6676,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
   }
   selfApi = viewerApi
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ wakes, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ wakes, drawn, selfPaced, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
   governorReady = !GOVERNOR_OFF
   return viewerApi
 }

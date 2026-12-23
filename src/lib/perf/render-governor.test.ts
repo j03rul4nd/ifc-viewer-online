@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ACTIVE_MS, fewerPixelsCanHelp, FrameGate, GestureScale, HEARTBEAT_MS, LONG_HEARTBEAT_MS, LONG_IDLE_MS, LONG_MOVE_MS, ResolutionGovernor, WINDOW_FRAMES,
+  ACTIVE_MS, AMBIENT_REDRAW_MS, fewerPixelsCanHelp, FrameGate, GestureScale, HEARTBEAT_MS, LONG_HEARTBEAT_MS, LONG_IDLE_MS, LONG_MOVE_MS, QUIET_REDRAW_MS, redrawInterval, ResolutionGovernor, WINDOW_FRAMES,
 } from './render-governor'
 
 /** Draws in [from, to) at 60 ticks a second. */
@@ -39,6 +39,35 @@ describe('FrameGate', () => {
     g.wake(20_001)
     expect(g.shouldRender(20_002, false)).toBe(true)
     expect(g.shouldRender(20_018, false)).toBe(true)
+  })
+})
+
+describe('a scene that says how often to draw it', () => {
+  const g = (every?: number) => ({ userData: every === undefined ? {} : { redrawEveryMs: () => every } })
+  it('takes the shortest wait, and draws every tick for a group it does not know', () => {
+    expect(redrawInterval([g(45), g(33)], () => false)).toBe(33)
+    expect(redrawInterval([g(45), g()], () => false)).toBe(0)
+    expect(redrawInterval([g()], () => true)).toBe(Infinity)
+  })
+  it('draws every second tick for distant water, at 60 and at 120 ticks a second', () => {
+    for (const hz of [60, 120]) {
+      const gate = new FrameGate(0)
+      let n = 0
+      // A real clock jitters by a millisecond or two.
+      for (let i = 0; i < hz * 10; i++) if (gate.shouldRender(10_000 + (i * 1000) / hz + (i % 3), false, AMBIENT_REDRAW_MS)) n++
+      expect(n / 10).toBeGreaterThan(28)
+      expect(n / 10).toBeLessThan(32)
+    }
+  })
+  it('keeps that pace after a long idle, and a pointer passing does not raise it', () => {
+    const gate = new FrameGate(0)
+    let n = 0
+    for (let t = 20_000; t < 30_000; t += 1000 / 60) { gate.notice(t); if (gate.shouldRender(t, false, AMBIENT_REDRAW_MS)) n++ }
+    expect(n / 10).toBeLessThan(32)
+    expect(gate.idleFor(30_000)).toBeLessThan(20)
+  })
+  it('waits less than a frame the map calls slow, so slow devices are still noticed', () => {
+    expect(QUIET_REDRAW_MS).toBeLessThan(50)
   })
 })
 

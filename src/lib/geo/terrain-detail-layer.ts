@@ -154,6 +154,8 @@ export interface TerrainDetailLayer {
   update(view: TerrainDetailView | null, nowMs: number): void
   /** Per drawn frame, before the relief: sends a painted square on, a strip at a time. */
   upload(renderer: Pick<THREE.WebGLRenderer, 'copyTextureToTexture'>): void
+  /** A square is on its way to the GPU or fading in: draw every frame. */
+  changing(nowMs: number): boolean
   dispose(): void
   /** Dev diagnosis. */
   debug(): { slots: Array<{ key: string; opacity: number; imageryLevel: number | null } | null>; inFlight: number; painted: number; lastPaintMs: number; wanted: string[]; source: boolean; lastError: string | null; imageryFetches: number; imageryCached: number; imagerySquares: number; imageryMaxPerSquare: number }
@@ -406,6 +408,10 @@ ${Array.from({ length: SLOTS }, (_, i) => `	sampledDiffuseColor.rgb = mixDetail(
       if (end < budget.size) return
       uploads.shift()
       u.done()
+    },
+
+    changing(nowMs) {
+      return uploads.length > 0 || slots.some((s) => s !== null && nowMs - s.bornAt < FADE_MS + 50)
     },
 
     dispose() {

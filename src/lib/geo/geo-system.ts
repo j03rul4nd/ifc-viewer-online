@@ -96,6 +96,7 @@ import { catastroCovers } from './catastro-buildings'
 import { orthoInfoForSite, orthoProvenanceSource, orthoRetryInMs } from './ortho-metadata'
 import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
+import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
@@ -216,6 +217,8 @@ const SLIDER_REBUILD_MS = 220
 const REBUILD_GRACE_MS = 2500
 /** Progress reports while building are throttled to this interval. */
 const PROGRESS_REPORT_MS = 100
+/** Camera lower than this over the ground: moving water and trees keep the full frame rate. */
+const NEAR_MOTION_M = 60
 
 /**
  * THE CASCADE ORDER. Each phase is built, precompiled and committed before the
@@ -1549,6 +1552,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // 3 — geoRoot + engine
       geoRoot = new THREE.Group()
       geoRoot.name = 'geo-root'
+      geoRoot.userData.redrawEveryMs = redrawEveryMs
       ctx.scene.add(geoRoot)
 
       engine = createBasemapEngine()
@@ -3635,6 +3639,21 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * depends on how far away the subject is, and that changes with every zoom.
    * Pushed to the fog only when it has moved by more than the eye can see.
    */
+  /** Height of the camera over the ground, from updateViewDetail. */
+  let eyeHeightM = 0
+
+  /**
+   * How often the map must be drawn (render-governor RedrawEvery). Tiles, names,
+   * buildings and the sun moving across want every frame. What moves by itself
+   * (water, trees, birds) is slow from high up and gets half of them; close by
+   * it keeps the full rate. Anything else shows within QUIET_REDRAW_MS.
+   */
+  function redrawEveryMs(): number {
+    if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || lookAnim) return 0
+    if (!animatedLayers.some((o) => o.visible)) return QUIET_REDRAW_MS
+    return eyeHeightM < NEAR_MOTION_M ? 0 : AMBIENT_REDRAW_MS
+  }
+
   const detailEye = new THREE.Vector3()
   const detailDir = new THREE.Vector3()
   const detailHit = new THREE.Vector3()
@@ -3653,6 +3672,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     cam.getWorldDirection(detailDir)
     const under = api.groundHeightAt(detailEye.x, detailEye.z) ?? geoRoot.position.y
     const height = Math.max(1, detailEye.y - under)
+    eyeHeightM = height
     // Where the middle of the view meets the ground — but never further ahead
     // than three times the camera's height: looking at the horizon, what needs
     // to be sharp is the ground in front of the viewer, not the skyline.

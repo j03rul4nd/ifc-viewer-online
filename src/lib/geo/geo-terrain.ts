@@ -241,6 +241,8 @@ export interface TerrainPatch {
    * (terrain-detail). null = the view is not on the relief.
    */
   setDetailView(view: TerrainDetailView | null): void
+  /** A sharp square is arriving or fading in: draw every frame. */
+  detailChanging(): boolean
   /** Dev diagnosis of the sharp close-up squares. */
   detailDebug(): unknown
   dispose(): void
@@ -881,6 +883,8 @@ function assemblePatch(
       const shown = style === 'imagery' && texture !== null && !isProcedural()
       detailLayer.update(shown ? view : null, performance.now())
     },
+
+    detailChanging() { return detailLayer.changing(performance.now()) },
 
     detailDebug() { return detailLayer.debug() },
 

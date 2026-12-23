@@ -5,6 +5,7 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import * as THREE from 'three'
+import { QUIET_REDRAW_MS, redrawInterval } from '../perf/render-governor'
 import { createGeoSystem, type GeoSystemContext } from './geo-system'
 import { composeGeoRootTransform, WEB_MERCATOR_WORLD_M, cosLatScale, latLonToTile } from './geo-math'
 import type { GeoPlacement, MapProvider } from './geo-types'
@@ -21,6 +22,7 @@ const fakeEngine = {
   setCamera: vi.fn(),
   setResolution: vi.fn(),
   update: vi.fn(),
+  isChanging: vi.fn(() => false),
   setHole: vi.fn(),
   setRelief: vi.fn(),
   setQuality: vi.fn(),
@@ -44,7 +46,7 @@ vi.mock('./city-lod', () => ({
   createCityLod: () => ({
     group: new THREE.Group(),
     setSource: vi.fn(), setExclude: vi.fn(), setTone: vi.fn(), setBudget: vi.fn(),
-    update: vi.fn(), dispose: vi.fn(), contextRestored: vi.fn(),
+    update: vi.fn(), dispose: vi.fn(), contextRestored: vi.fn(), changing: () => false,
     stats: () => ({ cells: 0, mid: 0, far: 0, farTiles: 0, triangles: 0, buildings: 0, inFlight: 0, bytes: 0, wanted: 0, lastError: null }),
   }),
 }))
@@ -65,6 +67,7 @@ interface FakePatch {
   setLook: ReturnType<typeof vi.fn>
   setPavement: ReturnType<typeof vi.fn>
   setDetailView: ReturnType<typeof vi.fn>
+  detailChanging: () => boolean
   dispose: ReturnType<typeof vi.fn>
 }
 
@@ -206,6 +209,7 @@ beforeEach(() => {
       setExaggeration: vi.fn(),
       setLook: vi.fn(),
       setDetailView: vi.fn(),
+      detailChanging: () => false,
       setPavement: vi.fn(),
       dispose: vi.fn(),
     }
@@ -219,6 +223,24 @@ afterEach(() => {
 })
 
 // ── Tests ───────────────────────────────────────────────────────────────────────
+
+describe('geo-system · how often the map is drawn', () => {
+  it('waits while nothing moves, and draws every frame while tiles arrive', async () => {
+    const f = makeFixture()
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, PROVIDER)
+    const every = f.scene.getObjectByName('geo-root')!.userData.redrawEveryMs as () => number
+    expect(every()).toBe(QUIET_REDRAW_MS)
+    fakeEngine.isChanging.mockReturnValueOnce(true)
+    expect(every()).toBe(0)
+    expect(every()).toBe(QUIET_REDRAW_MS)
+    // Nothing the map puts at the root of the scene makes it draw every tick.
+    const own = f.scene.children.filter((c) => c.name === 'geo-root' || c.name === 'geo-model-staging')
+    expect(own).toHaveLength(2)
+    expect(redrawInterval(own, () => false)).toBe(QUIET_REDRAW_MS)
+    geo.disable()
+  })
+})
 
 describe('geo-system · enable/disable lifecycle (INV-3)', () => {
   it('applies the scoped environment overrides on enable', async () => {

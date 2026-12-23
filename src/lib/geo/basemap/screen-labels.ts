@@ -20,6 +20,7 @@
 // shows up.
 
 import * as THREE from 'three'
+import { QUIET_REDRAW_MS } from '../../perf/render-governor'
 import type { LabelLayer, Props } from './map-styles'
 
 /**
@@ -58,6 +59,8 @@ export interface ScreenLabelLayer {
    * multiplies by its parent's scale, and the basemap's is the Earth in metres.
    */
   readonly group: THREE.Group
+  /** A name was fading in or out in the last update. */
+  readonly fading: boolean
   setRegion(regionKey: string, cands: ScreenLabelCandidate[]): void
   removeRegion(regionKey: string): void
   /**
@@ -226,6 +229,7 @@ function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string):
 export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, sans-serif"): ScreenLabelLayer {
   const group = new THREE.Group()
   group.name = 'screen-labels'
+  group.userData.redrawEveryMs = () => (fading ? 0 : QUIET_REDRAW_MS)
   const regions = new Map<string, ScreenLabelCandidate[]>()
   const entries = new Map<string, Entry>()
   let lastT = performance.now()
@@ -247,6 +251,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
   let lastHorizonM = Infinity
   let placedAt = 0
   let lastBeyond = 0
+  let fading = false
   let lastBlocked: ScreenPoint[][] = []
   let lastPlacedBoxes: Array<{ key: string; box: ScreenBox; distM: number }> = []
   const distOf = new Map<string, number>()
@@ -284,6 +289,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
 
   return {
     group,
+    get fading() { return fading },
 
     setRegion(key, cands) { regions.set(key, cands); if (cands.length) regionsAt = performance.now() },
     removeRegion(key) { if (regions.delete(key)) regionsAt = performance.now() },
@@ -414,7 +420,9 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       }
 
       // 3. Fade, and free what is fully gone and no longer a candidate.
+      fading = false
       for (const [k, e] of entries) {
+        if (e.sprite && e.opacity !== e.target) fading = true
         e.opacity = e.target > e.opacity
           ? Math.min(e.target, e.opacity + FADE_IN_PER_S * dt)
           : Math.max(e.target, e.opacity - FADE_OUT_PER_S * dt)

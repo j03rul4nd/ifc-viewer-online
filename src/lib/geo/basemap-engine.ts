@@ -77,6 +77,10 @@ const LRU_MAX_TILES = Math.min(BUDGET.maxTiles, tileLruMax())
 /** Tile LOD planned at DPR 1 on low-memory mobile. */
 const LOW_MEMORY = isLowMemoryDevice()
 const UNLOAD_DELAY_MS = 3_000
+/** What the tile renderer says when the picture changes ('needs-render': every step of a fade). */
+const CHANGE_EVENTS = ['load-model', 'dispose-model', 'tile-visibility-change', 'needs-render'] as const
+/** A tile shows a frame or two after it says so. */
+const CHANGE_MS = 120
 /** Rolling tile-outcome window for the degraded signal. */
 const FAIL_WINDOW = 20
 const FAIL_MIN_SAMPLES = 10
@@ -130,6 +134,8 @@ export interface BasemapEngine {
    */
   setTint(hex: string): void
   setQuality(q: BasemapQuality): void
+  /** Tiles or names arrived or are fading: draw every frame. */
+  isChanging(): boolean
   getQuality(): BasemapQuality
   /**
    * World boxes the place names must stay off (the loaded models). Asked every
@@ -186,6 +192,8 @@ export function createBasemapEngine(): BasemapEngine {
   let renderer: THREE.WebGLRenderer | null = null
   let pixelRatio = (): number => 1
   let disposed = false
+  /** When the tiles last said the picture changes. */
+  let changedAt = -Infinity
   let quality: BasemapQuality = 'balanced'
   /** Screen-space place names (vector providers only), and their overlay. */
   let labels: ScreenLabelLayer | null = null
@@ -259,6 +267,8 @@ export function createBasemapEngine(): BasemapEngine {
     },
 
     getQuality() { return quality },
+
+    isChanging() { return !!labels?.fading || performance.now() - changedAt < CHANGE_MS },
 
     setLabelKeepOut(boxes) { labelKeepOut = boxes },
 
@@ -385,6 +395,7 @@ export function createBasemapEngine(): BasemapEngine {
     t.addEventListener('load-model', onTileLoadedTuneTextures)
     t.addEventListener('load-model', onTileLoadedTint)
     t.addEventListener('load-error', onTileError)
+    for (const type of CHANGE_EVENTS) t.addEventListener(type as 'load-model', onTilesChanged)
 
     group.add(t.group)
     tiles = t
@@ -417,6 +428,7 @@ export function createBasemapEngine(): BasemapEngine {
       tiles.removeEventListener('load-model', onTileLoadedTuneTextures)
       tiles.removeEventListener('load-model', onTileLoadedTint)
       tiles.removeEventListener('load-error', onTileError)
+      for (const type of CHANGE_EVENTS) tiles.removeEventListener(type as 'load-model', onTilesChanged)
       group.remove(tiles.group)
       tiles.dispose()
       tiles = null
@@ -479,6 +491,8 @@ export function createBasemapEngine(): BasemapEngine {
     }
     return keys
   }
+
+  function onTilesChanged(): void { changedAt = performance.now() }
 
   function onTileSuccess(): void { pushOutcome(false) }
 
