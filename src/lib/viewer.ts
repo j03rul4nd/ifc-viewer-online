@@ -11,7 +11,9 @@ import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
 import { bindNavigation, PINCH_DOLLY_MARK, type NavBinding } from './camera-nav'
 import { createTraveller, rayToGround, type Vec } from './camera-travel'
-import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, LOOK_AROUND_M, NEAR_PIVOT_M, tether } from './camera-map'
+import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, LOOK_AROUND_M, NEAR_PIVOT_M, outwards, tether } from './camera-map'
+import { createLookAround, type LookAround } from './camera-look'
+import { getNavStyle } from './nav-style'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor } from './perf/render-governor'
@@ -524,6 +526,12 @@ export interface ViewerAPI {
   turnMapNorth(): void
   /** See the map from straight above, or at an angle again. */
   tiltMap(fromAbove: boolean): void
+  /** Turn the head and not the camera: its mode, and a half turn to look behind. */
+  getLookAround(): Pick<LookAround, 'isOn' | 'setOn' | 'onChange' | 'turnAround'>
+  /** Orbit by a step in degrees (numpad): right and up are positive. */
+  orbitStep(right: number, up: number): void
+  /** Bring everything into view from the angle the camera already has. */
+  frameAllFromHere(): void
   /**
    * First-person walk mode: WASD to move, left-drag to look, Q/E for height.
    *
@@ -2215,6 +2223,56 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   world.camera.controls.addEventListener('update', keepAboveGround)
 
   const mapDrag = createMapDragging()
+
+  /** The head turns and the eye stays (camera-look). */
+  const lookAround: LookAround = (() => {
+    const ctrls = world.camera.controls
+    const eye = new THREE.Vector3()
+    const seen = new THREE.Spherical()
+    return createLookAround({
+      free: () => (world.camera.three as THREE.PerspectiveCamera).isPerspectiveCamera === true && ctrls.enabled
+        && !walkNav?.isActive() && !sectionSystem.isPlacing() && !sectionSystem.isOverHandle()
+        && !geoPointerSuppressed && !floodPointerSuppressed && !sceneGizmo?.isHot(),
+      begin: () => {
+        foldOrbitOffset()
+        ctrls.getSpherical(seen, false)
+        return { azimuth: seen.theta, polar: seen.phi }
+      },
+      aim: (azimuth, polar) => {
+        ctrls.getPosition(eye, false)
+        const back = outwards(azimuth, polar)
+        const r = ctrls.getSpherical(seen, false).radius
+        void ctrls.setLookAt(eye.x, eye.y, eye.z, eye.x - back.x * r, eye.y - back.y * r, eye.z - back.z * r, false)
+        ctrls.dispatchEvent({ type: 'control' })
+      },
+      settle: () => { void seatPivotInView() },
+      engage: () => { walkNav?.stop() },
+      reducedMotion,
+      requestFrame: (cb) => requestAnimationFrame(cb),
+      cancelFrame: (id) => cancelAnimationFrame(id),
+    })
+  })()
+  /**
+   * After a look the old pivot is as far ahead as ever, in the middle of nothing:
+   * put it on what is in view, along the line of sight, so the picture stays.
+   * Indoors it is left alone: an orbit around the far wall goes through the near one.
+   */
+  async function seatPivotInView(): Promise<void> {
+    const ctrls = world.camera.controls
+    const before = readPose()
+    if (sceneExtent.containsPoint(before.position)) return
+    const r = wr.domElement.getBoundingClientRect()
+    // The camera is drawn on the next frame, and the ray goes through the picture.
+    await new Promise((done) => requestAnimationFrame(done))
+    const hit = await pickForDrag(r.left + r.width / 2, r.top + r.height / 2).catch(() => null)
+    const now = readPose()
+    if (!hit || !lookAround.free() || now.position.distanceTo(before.position) > 1e-3 || now.target.distanceTo(before.target) > 1e-3) return
+    const view = now.target.clone().sub(now.position).normalize()
+    const depth = hit.point.clone().sub(now.position).dot(view)
+    if (depth < NEAR_PIVOT_M) return
+    const t = view.multiplyScalar(depth).add(now.position)
+    void ctrls.setLookAt(now.position.x, now.position.y, now.position.z, t.x, t.y, t.z, false)
+  }
   /** Nearer to the vertical than this counts as seen from above. */
   const FROM_ABOVE_POLAR = 0.12
   /** The angle the compass goes back to from there: a calm view of the streets. */
@@ -2233,6 +2291,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         wheelTarget: wr.domElement,
         traveller: createWheelTravel(),
         mapDrag,
+        look: lookAround,
+        style: getNavStyle,
+        zoomAction: ACTION.DOLLY,
         noneAction: ACTION.NONE,
         rotateAction: ACTION.ROTATE,
       })
@@ -2317,6 +2378,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         isOrthographic: () => (world.camera.three as THREE.OrthographicCamera).isOrthographicCamera === true,
         onStateChange: (state) => {
           if (state.active !== walkTuningApplied) applyWalkOptics(state.active)
+          if (state.active) lookAround.setOn(false)
           for (const cb of walkStateSubscribers) {
             try { cb(state) } catch (err) { console.debug('[Viewer] walk subscriber:', err) }
           }
@@ -4378,6 +4440,29 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
     tiltMap(fromAbove: boolean) {
       mapDrag.turnTo(null, fromAbove ? 0.01 : TILTED_POLAR)
+    },
+
+    getLookAround() { return lookAround },
+
+    orbitStep(right: number, up: number) {
+      if (walkNav?.isActive()) return
+      const rad = Math.PI / 180
+      const ctrls = world.camera.controls
+      foldOrbitOffset()
+      if (mapDrag.free()) {
+        const s = ctrls.getSpherical(new THREE.Spherical(), false)
+        mapDrag.turnTo(right ? s.theta + right * rad : null, up ? s.phi - up * rad : null)
+        return
+      }
+      void ctrls.rotate(right * rad, -up * rad, true)
+      ctrls.dispatchEvent({ type: 'control' })
+    },
+
+    frameAllFromHere() {
+      if (walkNav?.isActive() || sceneExtent.isEmpty()) return
+      foldOrbitOffset()
+      void world.camera.controls.fitToSphere(sceneExtent.getBoundingSphere(new THREE.Sphere()), true)
+      world.camera.controls.dispatchEvent({ type: 'control' })
     },
 
     setWalkMode(on: boolean): boolean {

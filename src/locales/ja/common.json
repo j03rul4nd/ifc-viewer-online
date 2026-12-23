@@ -113,7 +113,13 @@
       "moveAlways": "カメラを移動（いつでも）",
       "moveAlwaysHeight": "上昇／下降",
       "moveArrows": "カメラを移動（シーン選択時）",
-      "mapTurn": "地図を回転・傾斜"
+      "mapTurn": "地図を回転・傾斜",
+      "lookHere": "移動せずに見回す",
+      "lookMode": "見回しモードの切り替え",
+      "lookBehind": "後ろを見る",
+      "oppositeView": "反対側",
+      "orbitSteps": "少しずつ回転",
+      "frameAll": "全体を表示"
     },
     "search": "ツール・要素・操作を検索"
   },

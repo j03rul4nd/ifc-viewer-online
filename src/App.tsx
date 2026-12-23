@@ -1778,8 +1778,8 @@ export default function App() {
       if (!inInput && !mod) {
         const key = e.key.toLowerCase()
 
-        // F — frame/zoom to the selected element
-        if (key === 'f' && selected) {
+        // F, or Blender's numpad point — frame/zoom to the selected element
+        if ((key === 'f' || e.code === 'NumpadDecimal') && selected) {
           e.preventDefault()
           viewerApiRef.current?.focusElement(parseInt(selected.id, 10), selected.modelId)
         }

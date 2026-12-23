@@ -113,7 +113,13 @@
       "moveAlways": "Move the camera (any time)",
       "moveAlwaysHeight": "Up / down",
       "moveArrows": "Move the camera (scene focused)",
-      "mapTurn": "Turn and tilt the map"
+      "mapTurn": "Turn and tilt the map",
+      "lookHere": "Look around without moving",
+      "lookMode": "Look-around mode on / off",
+      "lookBehind": "Look behind",
+      "oppositeView": "Opposite side",
+      "orbitSteps": "Orbit in steps",
+      "frameAll": "See everything"
     },
     "search": "Search tools, elements and actions"
   },

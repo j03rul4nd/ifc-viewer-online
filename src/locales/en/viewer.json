@@ -544,5 +544,16 @@
     "split": "Split view",
     "menu": "Split screen",
     "noModel": "Load a model to browse its spatial structure here."
+  },
+  "look": {
+    "enter": "Look around",
+    "exit": "Stop looking around",
+    "behind": "Look behind",
+    "hint": "Drag to look, without moving"
+  },
+  "navStyle": {
+    "label": "Mouse like",
+    "default": "IFC Viewer",
+    "hint": "The middle and right buttons work as in the program you choose"
   }
 }
