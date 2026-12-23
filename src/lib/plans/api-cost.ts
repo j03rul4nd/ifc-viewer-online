@@ -4,6 +4,7 @@
 // The client SDK runs in the browser and costs nothing — only hosted calls count.
 
 import { planDef } from './plans'
+import { PRICES } from '../pricing/plans'
 import type { PlanKey } from './types'
 
 export const API_CREDIT_EUR = 0.01
@@ -41,6 +42,31 @@ export function includedApiCredits(plan: PlanKey): number {
   const q = planDef(plan).quotas
   if (plan === 'developer') return q.cloudCreditsMonth ?? 0
   return q.apiCallsMonth ?? 0
+}
+
+export interface ApiChecksQuote {
+  checks: number
+  included: number
+  overage: number
+  baseEur: number
+  overageEur: number
+  totalEur: number
+  perFileEur: number
+}
+
+/**
+ * The API plan as /pricing sells it (PRICES.api): a monthly fee with
+ * `includedChecks` checks, then `perCheck` each. One file validated = one
+ * check, whatever its size; the plan spends no credits.
+ */
+export function quoteApiChecks(files: number): ApiChecksQuote {
+  const checks = Math.max(0, Math.floor(files))
+  const included = PRICES.api.includedChecks
+  const overage = Math.max(0, checks - included)
+  const baseEur = PRICES.api.monthly
+  const overageEur = Math.round(overage * PRICES.api.perCheck * 100) / 100
+  const totalEur = Math.round((baseEur + overageEur) * 100) / 100
+  return { checks, included, overage, baseEur, overageEur, totalEur, perFileEur: checks ? Math.round((totalEur / checks) * 1000) / 1000 : 0 }
 }
 
 export function quoteApi(usage: ApiUsage, plan: PlanKey = 'developer'): ApiQuote {

@@ -38,7 +38,7 @@
   "{{count}} steps": "{{count}} étapes",
   "{{count}} steps_one": "{{count}} étape",
   "{{count}} waiting for you": "{{count}} en attente de votre réponse",
-  "{{credits}} credits → {{total}} a month on the API plan ({{perFile}} per file).": "{{credits}} crédits → {{total}} par mois avec API ({{perFile}} par fichier).",
+  "{{checks}} checks → {{total}} a month on the API plan ({{perFile}} per file).": "{{checks}} contrôles → {{total}} par mois avec l'API ({{perFile}} par fichier).",
   "{{done}} of {{total}}": "{{done}} sur {{total}}",
   "{{email}} · add a second address for your accounts team": "{{email}} · ajoutez une deuxième adresse pour votre comptabilité",
   "{{job}} failed on {{file}}": "{{job}} a échoué sur {{file}}",
@@ -212,7 +212,6 @@
   "Automation firings": "Exécutions d’automatisations",
   "Automations": "Automatisations",
   "Available": "Disponible",
-  "Average size (MB)": "Taille moyenne (Mo)",
   "Back": "Retour",
   "Bad deliveries stopped before reaching the team": "Mauvaises livraisons arrêtées avant d’atteindre l’équipe",
   "Badge": "Badge",
@@ -1174,7 +1173,6 @@
   "Stop": "Arrêter",
   "Stop bad supplier models at the door": "Arrêter à la porte les mauvais modèles fournisseurs",
   "Stopped": "Arrêté",
-  "Stored (GB)": "Stocké (Go)",
   "Stored once, encrypted": "Enregistré une fois, chiffré",
   "Stuck? <0>Ask us</0> — a person answers within one working day.": "Bloqué ? <0>Demandez-nous</0> — une personne répond sous un jour ouvré.",
   "Studio": "Studio",
@@ -2454,8 +2452,9 @@
   "Image caption": "Légende",
   "Federated model · v4 · 14 Oct 2026": "Maquette fédérée · v4 · 14 oct. 2026",
   "Use a JPG, PNG or WebP image of 1 MB or less.": "Utilisez une image JPG, PNG ou WebP de 1 Mo maximum.",
-  "Without an image, the page uses the first saved view of the model.": "Sans image, la page utilise la première vue enregistrée de la maquette.",
+  "Without an image, the page uses the first saved view of the model.": "Sans image, la page utilise la première vue enregistrée de la maquette.",
   "P03": "P03",
   "P04": "P04",
-  "P05": "P05"
+  "P05": "P05",
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "Le plan API inclut {{included}} contrôles par mois, puis {{perCheck}} par contrôle. Un fichier compte pour un contrôle, quelle que soit sa taille."
 }

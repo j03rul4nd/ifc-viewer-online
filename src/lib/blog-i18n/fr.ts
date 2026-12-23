@@ -5644,7 +5644,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "Maquette IFC Duplex dans la visionneuse 3D avec le badge Health Score et le panneau de validation listant les anomalies par règle",
+        alt: "Modèle IFC Hotel Vela dans la visionneuse 3D avec le badge Health Score et le panneau de validation listant les problèmes par règle",
         caption: "Le lien de validate_ifc ou open_in_3d_viewer : la même maquette, la même note et les mêmes anomalies dans le navigateur.",
       },
       { type: "h2", text: "Peut-il contrôler une maquette avec des exigences IDS ?" },
@@ -12465,6 +12465,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     seoTitle: "Nommage des fichiers ISO 19650 expliqué",
     seoDescription: "Le nommage ISO 19650 champ par champ : projet, émetteur, volume, niveau, type, rôle et numéro, avec codes de rôle, exemples et erreurs courantes.",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "Livraison & ISO 19650",
     categorySlug: "delivery",
@@ -12561,6 +12562,27 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ et XX sont les deux codes que tout le monde oublie : ZZ signifie « plusieurs » (une maquette qui couvre tous les niveaux), XX signifie « sans objet ». Une maquette fédérée de tout le bâtiment porte généralement ZZ à la fois en volume et en niveau.",
+      },
+      { type: "h2", text: "L’annexe britannique de 2021 : les mêmes sept champs, d’autres noms et codes" },
+      {
+        type: "p",
+        text: "La structure vient de l’annexe nationale britannique à l’ISO 19650-2, révisée en février 2021. Il y a toujours sept champs séparés par des tirets. Quatre ont changé de nom, et le code de type est passé de deux caractères à un. Les deux versions sont utilisées : demandez laquelle suit votre projet avant de nommer quoi que ce soit.",
+      },
+      {
+        type: "table",
+        headers: ["Annexe de 2018", "Révision de 2021", "Ce qui change dans le nom"],
+        rows: [
+          ["Volume / système", "Functional breakdown", "Le nom du champ ; les codes sont convenus par projet"],
+          ["Niveau / emplacement", "Spatial breakdown", "Le nom du champ ; les codes sont convenus par projet"],
+          ["Type (M3, DR, SP…)", "Form", "Un caractère au lieu de deux, par exemple D pour un plan"],
+          ["Rôle", "Discipline", "Toujours une lettre, mais certaines ont changé de sens"],
+        ],
+        caption: "Projet, émetteur et numéro gardent leur nom. Les listes complètes de codes figurent dans l’annexe, publiée par le BSI.",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "Un nom juste dans une version est faux dans l’autre. TWR-ARQ-Z1-03-M3-A-0001 suit les codes de 2018 : M3 est un type à deux caractères. Écrivez la version dans la norme d’information du projet, et personne n’aura à deviner.",
       },
       { type: "h2", text: "Statut et révision : hors du nom" },
       {
@@ -22688,8 +22710,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "Model checker IFC après l’ouverture d’un fichier : Health Score 79, aucune erreur, 162 avertissements et les trois problèmes à corriger en premier, à côté de la maquette 3D",
-        caption: "La maquette d’exemple duplex de buildingSMART juste après l’ouverture : note de 79, et les trois règles qui lui coûtent le plus.",
+        alt: "Vérificateur de modèles IFC après l'ouverture d'un fichier : Health Score 93, aucune erreur, 35 avertissements et les problèmes à corriger en premier, à côté du modèle 3D",
+        caption: "L'exemple Hotel Vela juste après l'ouverture : score 93 et les deux règles qui lui coûtent le plus de points.",
         width: 1600,
         height: 900,
         srcSet: [
@@ -22708,8 +22730,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "Model checker IFC montrant en 3D un mur sélectionné dont le type est manquant, avec ses attributs IFC et son niveau dans le panneau des propriétés",
-        caption: "Élément 3 sur 119 sans type : un mur extérieur du niveau 1 (Level 1), sélectionné dans la maquette.",
+        alt: "Vérificateur de modèles IFC avec un espace sans surface sélectionné en 3D, ses attributs IFC et son niveau dans le panneau des propriétés",
+        caption: "Élément 3 sur 30 espaces sans surface : le Restaurant Rear Wing au Level 01, sélectionné dans le modèle.",
         width: 1600,
         height: 900,
         srcSet: [

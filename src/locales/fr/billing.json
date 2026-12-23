@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "title": "Facturation · IFC Viewer Online"
+  },
+  "brand": "IFC Viewer Online",
+  "contact": "Une question sur un paiement ? Écrivez-nous à {{email}}.",
+  "home": "Retour à l'accueil",
+  "account": "Aller à votre compte",
+  "openViewer": "Ouvrir la visionneuse",
+  "pricing": "Voir les offres et les prix",
+  "retry": "Réessayer",
+  "manage": "Gérer la facturation",
+  "price": {
+    "month": "{{amount}} par mois, TVA incluse",
+    "year": "{{amount}} par an, TVA incluse",
+    "once": "{{amount}}, paiement unique, TVA incluse"
+  },
+  "signedOut": {
+    "title": "Connectez-vous pour voir votre offre",
+    "body": "Votre paiement est en sécurité. Connectez-vous avec le compte utilisé pour payer afin de terminer.",
+    "cta": "Se connecter"
+  },
+  "success": {
+    "checkingTitle": "Confirmation de votre paiement…",
+    "checkingBody": "Le paiement est passé. Nous faisons passer votre compte à {{plan}} ; cela prend généralement quelques secondes.",
+    "doneTitle": "Bienvenue dans Pro",
+    "doneBody": "Votre compte est sur Pro et tout est prêt. La facture arrive par e-mail.",
+    "slowTitle": "Votre paiement est passé. L'activation prend un peu plus de temps",
+    "slowBody": "Vous n'avez rien d'autre à faire : votre offre s'active toute seule d'ici une minute ou deux. Vous pouvez vérifier à nouveau maintenant, ou nous écrire si ce n'est pas le cas.",
+    "check": "Vérifier à nouveau",
+    "projectDoneTitle": "Votre entreprise est sur Projet",
+    "projectDoneBody": "Le plan est actif pour votre entreprise et son équipe. La facture arrive par e-mail.",
+    "apiDoneTitle": "Votre plan API est actif",
+    "apiDoneBody": "Votre clé et vos {{checks}} vérifications par mois sont prêtes. Créez la clé dans votre compte et gardez-la secrète.",
+    "apiKey": "Créer votre clé API",
+    "reportCheckingBody": "Le paiement est passé. Nous ajoutons les rapports à votre compte ; cela prend en général quelques secondes.",
+    "reportSlowBody": "Vous n'avez rien d'autre à faire : les rapports apparaissent d'eux-mêmes dans votre compte d'ici une ou deux minutes. Vous pouvez vérifier à nouveau, ou nous écrire sinon.",
+    "reportDoneTitle": "Vos rapports sont dans votre compte",
+    "reportDoneBody": "Utilisez-les sur toute maquette que vous livrez ; chacun est conservé {{months}} mois. La facture arrive par e-mail."
+  },
+  "canceled": {
+    "title": "Aucun montant n'a été débité",
+    "body": "Vous avez quitté la page de paiement avant de payer. Votre carte n'a pas été débitée et votre offre n'a pas changé."
+  },
+  "portal": {
+    "loading": "Lecture de votre offre…",
+    "active": {
+      "title": "Votre offre Pro est active",
+      "body": "Rien n'a changé. Votre carte, votre offre et vos factures sont à jour."
+    },
+    "renewed": {
+      "title": "Votre offre Pro continue",
+      "body": "La résiliation est annulée. L'offre se renouvelle normalement."
+    },
+    "cancelScheduled": {
+      "title": "Votre offre va se terminer",
+      "body": "Vous gardez Pro jusqu'à la fin de la période payée et ne serez plus débité. Vous pouvez la reprendre à tout moment d'ici là."
+    },
+    "changed": {
+      "title": "Votre offre a changé",
+      "month": "Vous êtes désormais facturé au mois.",
+      "year": "Vous êtes désormais facturé à l'année."
+    },
+    "pastDue": {
+      "title": "Votre dernier paiement a échoué",
+      "body": "Pro reste actif le temps de mettre à jour votre carte."
+    },
+    "ended": {
+      "title": "Votre offre Pro est terminée",
+      "body": "Votre compte est sur Free. Tout ce qui était gratuit le reste."
+    },
+    "none": {
+      "title": "Aucun abonnement sur ce compte",
+      "body": "Ce compte n'a pas encore d'offre payante."
+    },
+    "updated": {
+      "title": "De retour du portail de facturation",
+      "body": "Toute modification faite là-bas est enregistrée et s'applique d'elle-même. Votre offre reste Pro."
+    }
+  },
+  "error": {
+    "title": "Impossible d'ouvrir la page de paiement",
+    "body": "Un problème est survenu de notre côté ou sur la connexion. Rien n'a été débité. Réessayez dans un instant.",
+    "portalTitle": "Impossible d'ouvrir le portail de facturation",
+    "portalBody": "Un problème est survenu de notre côté ou sur la connexion. Votre offre n'a pas changé. Réessayez dans un instant."
+  },
+  "disabled": {
+    "title": "Les paiements ne sont pas encore ouverts",
+    "body": "{{plan}} ouvre bientôt. Laissez votre e-mail et nous vous écrirons le jour de l'ouverture des paiements. Sans carte, sans engagement.",
+    "email": "E-mail",
+    "submit": "Me prévenir",
+    "sending": "Enregistrement…",
+    "done": "Vous êtes sur la liste. Nous écrirons à {{email}} à l'ouverture des paiements.",
+    "failed": "Impossible d'enregistrer pour l'instant. Réessayez dans un instant."
+  },
+  "facts": {
+    "plan": "Offre",
+    "renewal": "Prochain renouvellement",
+    "end": "Se termine le",
+    "reports": "Rapports disponibles",
+    "checks": "Vérifications incluses par mois"
+  },
+  "buy": {
+    "metaTitle": "{{plan}} · IFC Viewer Online",
+    "title": "Acheter {{plan}}",
+    "intro": {
+      "pro": "Pour qui envoie des maquettes : chaque révision vérifiée et chaque rapport à votre nom.",
+      "project": "Pour l'entreprise qui reçoit des maquettes sur un projet : les fournisseurs vérifient vos exigences avant d'envoyer.",
+      "report": "Un rapport certifié pour une maquette que vous livrez, payé une fois. Sans abonnement.",
+      "api": "Vérifiez des fichiers IFC depuis votre propre logiciel avec l'API."
+    },
+    "interval": {
+      "label": "Facturation",
+      "year": "Annuel",
+      "month": "Mensuel"
+    },
+    "pack": {
+      "label": "Rapports",
+      "pack5": "Pack de {{n}}",
+      "single": "Un rapport"
+    },
+    "projects": "Projets actifs",
+    "seats": "{{n}} utilisateurs par projet inclus",
+    "saving": "Douze paiements mensuels feraient {{amount}}.",
+    "apiChecks": "{{n}} vérifications par mois incluses, puis {{c}} par vérification.",
+    "reportKept": "Chaque rapport est conservé {{n}} mois dans votre compte.",
+    "founder": {
+      "badge": "Offre fondateur",
+      "firstYear": "{{amount}} la première année, puis {{list}} par an. TVA incluse.",
+      "line": "−{{pct}} % la première année · {{left}} places sur {{total}} · jusqu'au {{date}}",
+      "monthlyHint": "Payez à l'année pour l'offre fondateur : −{{pct}} % la première année."
+    },
+    "company": "Nom de l'entreprise",
+    "companyHint": "Le plan et la facture vont à cette entreprise. Laissez vide pour utiliser votre entreprise actuelle.",
+    "conflict": {
+      "title": "Vous avez déjà {{plan}}",
+      "body": "Pour changer la période de facturation, le nombre de projets ou la carte, ouvrez le portail de facturation."
+    },
+    "rateLimited": "Trop de tentatives en peu de temps. Réessayez dans {{seconds}} s.",
+    "rateLimitedNoTime": "Trop de tentatives en peu de temps. Patientez un instant et réessayez.",
+    "companyRequired": "Projet s'achète au nom d'une entreprise : saisissez son nom ci-dessus.",
+    "orgsUnavailable": "L'achat pour une entreprise n'est pas encore ouvert. Écrivez-nous et nous le préparerons pour vous.",
+    "forbidden": "Seul le propriétaire de l'entreprise peut lui acheter un plan.",
+    "continue": "Continuer vers le paiement",
+    "opening": "Ouverture de la page de paiement sécurisée…",
+    "signIn": "Se connecter pour continuer",
+    "secure": "Vous payez sur la page sécurisée de Stripe. Résiliable à tout moment depuis votre compte ; le plan reste actif jusqu'à la fin de la période payée.",
+    "secureOnce": "Vous payez une fois sur la page sécurisée de Stripe. La facture arrive par e-mail.",
+    "questions": "Des questions avant d'acheter ? Écrivez à"
+  }
+}

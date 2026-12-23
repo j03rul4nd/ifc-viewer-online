@@ -5644,7 +5644,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "Duplex-IFC-Modell im 3D-Viewer mit Health-Score-Plakette und Prüfpanel, das die Befunde nach Regel auflistet",
+        alt: "IFC-Modell Hotel Vela im 3D-Viewer mit Health-Score-Abzeichen und dem Validierungsbereich mit Problemen nach Regel",
         caption: "Der Link aus validate_ifc oder open_in_3d_viewer: dasselbe Modell, dieselbe Punktzahl und dieselben Befunde im Browser.",
       },
       { type: "h2", text: "Kann er ein Modell gegen IDS-Anforderungen prüfen?" },
@@ -12429,6 +12429,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     seoTitle: "ISO-19650-Dateibenennung erklärt",
     seoDescription: "Die ISO-19650-Benennung Feld für Feld: Projekt, Ersteller, Bereich, Ebene, Typ, Rolle und Nummer, mit Rollencodes, Beispielen und typischen Fehlern.",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "Übergabe & ISO 19650",
     categorySlug: "delivery",
@@ -12525,6 +12526,27 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ und XX sind die zwei Codes, die alle vergessen: ZZ heißt «mehrere» (ein Modell über alle Geschosse), XX heißt «nicht zutreffend». Ein föderiertes Modell des ganzen Gebäudes trägt meist ZZ sowohl bei Bereich als auch bei Ebene.",
+      },
+      { type: "h2", text: "Der britische Anhang von 2021: dieselben sieben Felder, neue Namen und Codes" },
+      {
+        type: "p",
+        text: "Der Aufbau stammt aus dem britischen Nationalen Anhang zur ISO 19650-2, und dieser Anhang wurde im Februar 2021 überarbeitet. Es bleiben sieben Felder, getrennt durch Bindestriche. Vier davon heißen jetzt anders, und der Typcode hat statt zwei Zeichen nur noch eines. Beide Fassungen sind im Einsatz. Klären Sie deshalb, welche Ihr Projekt verwendet, bevor Sie etwas benennen.",
+      },
+      {
+        type: "table",
+        headers: ["Anhang 2018", "Überarbeitung 2021", "Was sich im Namen ändert"],
+        rows: [
+          ["Volumen / System", "Functional breakdown", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
+          ["Ebene / Ort", "Spatial breakdown", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
+          ["Typ (M3, DR, SP…)", "Form", "Ein Zeichen statt zwei, zum Beispiel D für eine Zeichnung"],
+          ["Rolle", "Discipline", "Weiterhin ein Buchstabe, aber einige haben eine andere Bedeutung"],
+        ],
+        caption: "Projekt, Ersteller und Nummer behalten ihren Namen. Die vollständigen Codelisten stehen im Anhang, den die BSI herausgibt.",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "Ein Name, der in der einen Fassung stimmt, ist in der anderen falsch. TWR-ARQ-Z1-03-M3-A-0001 folgt den Codes von 2018: M3 ist ein Typ mit zwei Zeichen. Halten Sie die Fassung im Informationsstandard des Projekts fest, dann muss niemand raten.",
       },
       { type: "h2", text: "Status und Revision: raus aus dem Namen" },
       {
@@ -22505,8 +22527,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "IFC Model Checker nach dem Öffnen einer Datei: Health Score 79, kein Fehler, 162 Warnungen und die drei zuerst zu behebenden Probleme neben dem 3D-Modell",
-        caption: "Das buildingSMART-Duplex-Beispiel direkt nach dem Öffnen: Score 79 und die drei Regeln, die ihn am meisten kosten.",
+        alt: "IFC-Modellprüfung nach dem Öffnen einer Datei: Health Score 93, keine Fehler, 35 Warnungen und die zuerst zu behebenden Probleme neben dem 3D-Modell",
+        caption: "Das Beispiel Hotel Vela direkt nach dem Öffnen: Score 93 und die zwei Regeln, die die meisten Punkte kosten.",
         width: 1600,
         height: 900,
         srcSet: [
@@ -22525,8 +22547,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "IFC Model Checker mit einer in 3D ausgewählten Wand ohne Typ, daneben ihre IFC-Attribute und ihr Geschoss im Eigenschaftsbereich",
-        caption: "Element 3 von 119 ohne Typ: eine Außenwand im Erdgeschoss („Level 1“), im Modell ausgewählt.",
+        alt: "IFC-Modellprüfung mit einem Raum ohne Grundfläche, in 3D ausgewählt, mit IFC-Attributen und Geschoss im Eigenschaftenbereich",
+        caption: "Element 3 von 30 Räumen ohne Grundfläche: Restaurant Rear Wing auf Level 01, im Modell ausgewählt.",
         width: 1600,
         height: 900,
         srcSet: [

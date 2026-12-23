@@ -105,7 +105,7 @@ const EN_RESOURCES = {
 // EN_RESOURCES, so the backend is only asked for the ones named below.
 initI18n(EN_RESOURCES, (language, namespace) => {
   // The paid workspace namespace is never bundled, not even in EN: it loads with its route.
-  if (language === DEFAULT_LOCALE && namespace !== 'workspace' && namespace !== 'search' && namespace !== 'sketch' && namespace !== 'delivery' && namespace !== 'ski' && namespace !== 'reality' && namespace !== 'lidar' && namespace !== 'addmedia' && namespace !== 'context-why' && namespace !== 'project') return Promise.resolve({}) // already bundled; guard for Rollup
+  if (language === DEFAULT_LOCALE && namespace !== 'workspace' && namespace !== 'search' && namespace !== 'sketch' && namespace !== 'delivery' && namespace !== 'ski' && namespace !== 'reality' && namespace !== 'lidar' && namespace !== 'addmedia' && namespace !== 'context-why' && namespace !== 'project' && namespace !== 'billing') return Promise.resolve({}) // already bundled; guard for Rollup
   return loadLocaleNamespace(language, namespace)
 })
 

@@ -5035,7 +5035,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "3DビューアーのDuplex IFCモデル。Health Scoreバッジと、ルールごとの問題を一覧する検証パネル",
+        alt: "3D ビューアの Hotel Vela IFC モデル。Health Score バッジとルール別の問題を並べた検証パネル",
         caption: "validate_ifcまたはopen_in_3d_viewerのリンク：ブラウザで同じモデル、同じスコア、同じ問題が表示されます。",
       },
       { type: "h2", text: "IDS要件でモデルをチェックできますか？" },
@@ -11167,6 +11167,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     seoTitle: "ISO 19650 ファイル命名規則を解説",
     seoDescription: "ISO 19650 の命名をフィールドごとに解説：プロジェクト、作成者、区域、階、種類、役割、番号。役割コード、例、よくある誤り付き。",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "納品とISO 19650",
     categorySlug: "delivery",
@@ -11260,6 +11261,27 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ と XX は誰もが忘れる 2 つのコードです。ZZ は「複数」（全階を含むモデル）、XX は「該当なし」を意味します。建物全体の統合モデルは、通常、区域と階の両方が ZZ になります。",
+      },
+      { type: "h2", text: "2021 年の英国附属書：7 つのフィールドは同じ、名称とコードが変更" },
+      {
+        type: "p",
+        text: "この構成は ISO 19650-2 の英国国内附属書に基づくもので、附属書は 2021 年 2 月に改訂されました。ハイフンで区切る 7 つのフィールドという点は同じです。ただし 4 つのフィールドは名称が変わり、種類コードは 2 文字から 1 文字になりました。現在はどちらの版も使われているため、名前を付ける前に、プロジェクトがどちらに従うかを確認してください。",
+      },
+      {
+        type: "table",
+        headers: ["2018 年版", "2021 年改訂版", "ファイル名で変わる点"],
+        rows: [
+          ["区域 / システム", "Functional breakdown", "フィールドの名称。コードはプロジェクトごとに取り決め"],
+          ["レベル / 場所", "Spatial breakdown", "フィールドの名称。コードはプロジェクトごとに取り決め"],
+          ["種類（M3、DR、SP…）", "Form", "2 文字から 1 文字へ。例：図面は D"],
+          ["役割", "Discipline", "1 文字のままだが、意味が変わった文字がある"],
+        ],
+        caption: "プロジェクト、作成者、番号の名称は変わりません。コードの全一覧は、BSI が発行する附属書に掲載されています。",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "一方の版で正しい名前は、もう一方の版では誤りになります。TWR-ARQ-Z1-03-M3-A-0001 は 2018 年版のコードに従っており、M3 は 2 文字の種類コードです。どちらの版を使うかをプロジェクトの情報標準に明記しておけば、迷わずに済みます。",
       },
       { type: "h2", text: "ステータスと改訂は名前に入れない" },
       {
@@ -20652,8 +20674,8 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "ファイルを開いた直後のIFCモデルチェッカー：Health Score（ヘルススコア）79、エラー0件、警告162件、最初に直すべき3つの指摘事項が3Dモデルの横に表示されている",
-        caption: "buildingSMARTのduplexサンプルを開いた直後：スコア79と、最も大きく減点している3つのルール。",
+        alt: "ファイルを開いた直後の IFC モデルチェッカー：Health Score 93、エラー 0、警告 35、最初に直すべき問題と 3D モデル",
+        caption: "開いた直後の Hotel Vela サンプル：スコア 93 と、最も点を下げている 2 つのルール。",
         width: 1600,
         height: 900,
         srcSet: [
@@ -20672,8 +20694,8 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "タイプが欠落した壁を3Dで選択し、プロパティパネルにIFC属性と階を表示したIFCモデルチェッカー",
-        caption: "タイプが欠落した119要素のうち3番目：Level 1の外壁をモデル上で選択した状態。",
+        alt: "面積のないスペースを 3D で選択した IFC モデルチェッカー。プロパティパネルに IFC 属性と階を表示",
+        caption: "面積のないスペース 30 件中 3 件目：Level 01 の Restaurant Rear Wing をモデルで選択。",
         width: 1600,
         height: 900,
         srcSet: [

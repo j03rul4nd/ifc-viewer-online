@@ -5597,7 +5597,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "Model IFC Duplex al visor 3D amb el distintiu del Health Score i el tauler de validació amb les incidències per regla",
+        alt: "Model IFC Hotel Vela al visor 3D amb el distintiu del Health Score i el tauler de validació amb les incidències per regla",
         caption: "L'enllaç de validate_ifc o open_in_3d_viewer: el mateix model, la mateixa nota i les mateixes incidències al navegador.",
       },
       { type: "h2", text: "Pot comprovar un model amb requisits IDS?" },
@@ -12355,6 +12355,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     seoTitle: "La nomenclatura de fitxers ISO 19650 explicada",
     seoDescription: "La nomenclatura ISO 19650 camp a camp: projecte, originador, volum, nivell, tipus, rol i número, amb codis de rol, exemples i errors habituals.",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "Lliurament i ISO 19650",
     categorySlug: "delivery",
@@ -12451,6 +12452,27 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ i XX són els dos codis que tothom oblida: ZZ vol dir «diversos» (un model que cobreix totes les plantes) i XX vol dir «no aplicable». Un model federat de tot l'edifici sol portar ZZ tant al volum com al nivell.",
+      },
+      { type: "h2", text: "L’annex britànic del 2021: els mateixos set camps, altres noms i codis" },
+      {
+        type: "p",
+        text: "L’estructura ve de l’annex nacional del Regne Unit de la ISO 19650-2, i aquell annex es va revisar el febrer del 2021. Continuen sent set camps separats per guions. Quatre van canviar de nom i el codi de tipus va passar de dos caràcters a un. Es fan servir totes dues versions, així que pregunta quina segueix el teu projecte abans de posar cap nom.",
+      },
+      {
+        type: "table",
+        headers: ["Annex del 2018", "Revisió del 2021", "Què canvia al nom"],
+        rows: [
+          ["Volum / sistema", "Functional breakdown", "El nom del camp; els codis s’acorden a cada projecte"],
+          ["Nivell / ubicació", "Spatial breakdown", "El nom del camp; els codis s’acorden a cada projecte"],
+          ["Tipus (M3, DR, SP…)", "Form", "Un caràcter en comptes de dos, per exemple D per a un plànol"],
+          ["Rol", "Discipline", "Continua sent una lletra, però algunes van canviar de significat"],
+        ],
+        caption: "Projecte, originador i número mantenen el nom. Les llistes completes de codis són a l’annex, que publica BSI.",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "Un nom correcte en una versió no ho és en l’altra. TWR-ARQ-Z1-03-M3-A-0001 segueix els codis del 2018: M3 és un tipus de dos caràcters. Escriu la versió a l’estàndard d’informació del projecte i ningú no l’haurà d’endevinar.",
       },
       { type: "h2", text: "Estat i revisió: no van al nom" },
       {
@@ -22643,8 +22665,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "Verificador de models IFC després d'obrir un fitxer: Health Score 79, cap error, 162 advertències i les tres incidències que cal corregir primer, al costat del model 3D",
-        caption: "L'exemple del dúplex de buildingSMART just després d'obrir-lo: puntuació 79 i les tres regles que més punts li fan perdre.",
+        alt: "Verificador de models IFC després d'obrir un fitxer: Health Score 93, cap error, 35 advertències i les incidències que cal corregir primer, al costat del model 3D",
+        caption: "L'exemple Hotel Vela just després d'obrir-lo: puntuació 93 i les dues regles que més punts li fan perdre.",
         width: 1600,
         height: 900,
         srcSet: [
@@ -22663,8 +22685,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "Verificador de models IFC amb una paret sense tipus seleccionada en 3D, amb els seus atributs IFC i la planta al tauler de propietats",
-        caption: "Element 3 de 119 sense tipus: una paret exterior de la planta Level 1, seleccionada al model.",
+        alt: "Verificador de models IFC amb un espai sense superfície seleccionat en 3D, amb els seus atributs IFC i la planta al tauler de propietats",
+        caption: "Element 3 de 30 espais sense superfície: el Restaurant Rear Wing de Level 01, seleccionat al model.",
         width: 1600,
         height: 900,
         srcSet: [
