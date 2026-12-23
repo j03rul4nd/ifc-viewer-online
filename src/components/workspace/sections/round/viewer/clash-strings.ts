@@ -23,6 +23,7 @@ SLAB|slab/slabs|el forjado/forjados|el forjat/forjats|la dalle/dalles|die Decke/
 ROOF|roof/roofs|la cubierta/cubiertas|la coberta/cobertes|le toit/toits|das Dach/Dächer|la copertura/coperture|a cobertura/coberturas|屋根|屋面|หลังคา
 FOOTING|footing/footings|la zapata/zapatas|la sabata/sabates|la semelle/semelles|das Fundament/Fundamente|il plinto/plinti|a sapata/sapatas|基礎|基础|ฐานราก
 PILE|pile/piles|el pilote/pilotes|el piló/pilons|le pieu/pieux|der Pfahl/Pfähle|il palo/pali|a estaca/estacas|杭|桩|เสาเข็ม
+MECHANICALFASTENER|bolt/bolts|el tornillo/tornillos|el cargol/cargols|le boulon/boulons|die Schraube/Schrauben|il bullone/bulloni|o parafuso/parafusos|ボルト|螺栓|สลักเกลียว
 PLATE|panel/panels|el panel/paneles|el plafó/plafons|le panneau/panneaux|die Platte/Platten|il pannello/pannelli|o painel/painéis|パネル|面板|แผ่น
 CURTAINWALL|curtain wall/curtain walls|el muro cortina/muros cortina|el mur cortina/murs cortina|le mur-rideau/murs-rideaux|die Vorhangfassade/Vorhangfassaden|la facciata continua/facciate continue|a fachada-cortina/fachadas-cortina|カーテンウォール|幕墙|ผนังม่าน
 DOOR|door/doors|la puerta/puertas|la porta/portes|la porte/portes|die Tür/Türen|la porta/porte|a porta/portas|ドア|门|ประตู

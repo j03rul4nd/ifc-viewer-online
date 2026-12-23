@@ -88,10 +88,10 @@ export const labelsText = (list: readonly string[], lang: string): string => (li
 
 // ── Issues ────────────────────────────────────────────────────────────────────
 
-export interface Sorted { fixed: IssueProposal[]; back: IssueProposal[]; ask: IssueProposal[]; done: IssueProposal[] }
+export interface Sorted { fixed: IssueProposal[]; back: IssueProposal[]; ask: IssueProposal[]; /** Made from clashes, and nobody has looked for clashes with this version. */ unsearched: IssueProposal[]; done: IssueProposal[] }
 export function sortProposals(list: readonly IssueProposal[]): Sorted {
-  const open = list.filter((p) => !p.done)
-  return { fixed: open.filter((p) => p.suggest === 'resolve'), back: open.filter((p) => p.suggest === 'reopen'), ask: open.filter((p) => p.suggest === 'ask'), done: list.filter((p) => p.done) }
+  const open = list.filter((p) => !p.done), waits = (p: IssueProposal): boolean => !!p.clash?.why?.['not-searched']
+  return { fixed: open.filter((p) => p.suggest === 'resolve'), back: open.filter((p) => p.suggest === 'reopen'), ask: open.filter((p) => p.suggest === 'ask' && !waits(p)), unsearched: open.filter(waits), done: list.filter((p) => p.done) }
 }
 export const undecided = (r: Round): number => r.proposals.filter((p) => !p.done).length
 

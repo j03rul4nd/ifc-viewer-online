@@ -143,6 +143,35 @@ export const MAX_CHANGES = 5000
 
 // ── Issues ────────────────────────────────────────────────────────────────────
 
+/** Why nobody can say if a clash is still there. */
+export type ClashWhy =
+  /** Nobody has looked for clashes with this version. */
+  | 'not-searched'
+  /** One of its two disciplines has no version in the project. */
+  | 'no-version'
+  /** One of the two files is not on this device, is too big or could not be read. */
+  | 'no-file' | 'too-big' | 'unreadable'
+  /** The two models do not meet anywhere. */
+  | 'apart'
+  /** There were more clashes than the ones kept. */
+  | 'cut'
+  /** One of its elements has no shape in this version. */
+  | 'no-shape'
+  /** Its GlobalId is on several elements. */
+  | 'repeated-id'
+  /** One of its elements is not in the file with its id, and nothing says that it was deleted. */
+  | 'not-recognised'
+  /** They still cross, and now it is counted as a normal crossing (round-clash/design). */
+  | 'normal'
+
+/** What a search for clashes knows about an issue made from them. */
+export interface ClashStand {
+  /** The delivery of each of its disciplines it speaks of; '' = there was none. When another one is the last, this is out of date. */
+  with: Record<string, string>
+  /** Clashes nobody can tell about, by reason. */
+  why?: Partial<Record<ClashWhy, number>>
+}
+
 /**
  * What the round suggests about an issue. Nothing here is applied by itself,
  * with one exception: an issue that A ROUND resolved (Event.via === 'round')
@@ -170,6 +199,8 @@ export interface IssueProposal {
   done?: { what: 'resolved' | 'reopened' | 'kept'; at: string; by: string }
   /** Keys in the pictures store. */
   shots?: { before?: string; after?: string }
+  /** Only in an issue made from clashes. Then `left`, `of`, `gone` and `unknown` count clashes, and not elements. */
+  clash?: ClashStand
 }
 
 // ── The round ─────────────────────────────────────────────────────────────────
@@ -211,6 +242,8 @@ export interface Round {
   gone?: string[]
   /** A person said that it is the same project, although it does not look like the same model: nobody asks again. */
   sameProject?: true
+  /** The deliveries, by discipline, of the last search for clashes. Absent = none since this version arrived. */
+  searched?: Record<string, string>
   timings: RoundTimings
 }
 export const MAX_ITEMS = 20_000

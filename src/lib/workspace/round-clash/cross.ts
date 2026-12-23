@@ -16,6 +16,8 @@ export interface CrossSide { /** Index in `ClashRun.sides`. */ d: number; stream
 export interface Crossed {
   clashes: RoundClash[]
   byDesign: Partial<Record<DesignReason, number>>
+  /** The ones left out by design, as [side, GlobalId, side, GlobalId]. */
+  normal: Array<[number, string, number, string]>
   /** Pairs of sides whose models do not even meet: no clashes between them says nothing. */
   apart: Array<[number, number]>
   moved: MovedModel[]
@@ -81,7 +83,7 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
   const near = (a: ArrayLike<number>, b: ArrayLike<number>): boolean => [0, 1, 2].every((k) => a[k] <= b[k + 3] + TOUCH && b[k] <= a[k + 3] + TOUCH)
   const joint = (x: number, y: number): boolean => (twins.get(x) ?? []).some((t) => side[t] === side[y] && near(all[t].box, all[y].box))
 
-  const left: Partial<Record<DesignReason, number>> = {}, seen = new Set<string>(), clashes: RoundClash[] = []
+  const left: Partial<Record<DesignReason, number>> = {}, seen = new Set<string>(), clashes: RoundClash[] = [], normal: Crossed['normal'] = []
   for (const c of found) {
     const copy = c.test === DUPLICATE_TEST, [i, j] = all[c.a].d <= all[c.b].d ? [c.a, c.b] : [c.b, c.a], a = all[i], b = all[j]
     // Same assembly, or the same element twice in the list.
@@ -90,7 +92,7 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     if (seen.has(key)) continue
     seen.add(key)
     const why = copy ? null : byDesign(a, b) ?? (joint(i, j) || joint(j, i) ? 'twice' : null)
-    if (why) { left[why] = (left[why] ?? 0) + 1; continue }
+    if (why) { left[why] = (left[why] ?? 0) + 1; normal.push([a.d, a.g, b.d, b.g]); continue }
     // The engine gives the middle of two triangles that touch, and those of a slab are as big as
     // the slab: metres away from the pipe. What the two boxes share says where; that point, only
     // along the sides where they share much (a wall and a column, from floor to ceiling).
@@ -111,7 +113,7 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     const [x, y, z] = shift.by
     if (gone.length >= LEAST_GONE && gone.length >= mine.length * MOST_GONE) moved.push({ a: sides[a].d, b: sides[b].d, by: [round(x), round(-z), round(y)], twins: shift.twins, clashes: gone })
   }
-  return { clashes, byDesign: left, apart, moved }
+  return { clashes, byDesign: left, normal, apart, moved }
 }
 
 /** Whether the boxes around two whole sides touch. */

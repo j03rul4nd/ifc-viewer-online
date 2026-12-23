@@ -4,7 +4,8 @@
 // thing done alone is to open again what a round had closed too soon.
 
 import { isOpen, originStream, patchIssue, type Event, type Issue } from '../issues/model'
-import { streamOf, type Delivery, type Project } from '../projects/model'
+import { latestIn, streamOf, type Delivery, type Project } from '../projects/model'
+import { idsIn, streamsOf } from '../round-clash/pairs'
 import type { IssueProposal, Round, UnknownWhy } from './types'
 
 /** GlobalIds kept to frame an issue in each version: more than a camera can show apart. */
@@ -24,7 +25,7 @@ export interface Verdict {
   isHere(g: string): boolean
 }
 
-const lastStatus = (i: Issue): Event | undefined => i.events.filter((e) => e.what === 'status').pop()
+export const lastStatus = (i: Issue): Event | undefined => i.events.filter((e) => e.what === 'status').pop()
 /** Resolved from a round, and nobody touched its status since. */
 export const byRound = (i: Issue): boolean => { const e = lastStatus(i); return i.status === 'resolved' && e?.via === 'round' && e.to === 'resolved' }
 
@@ -37,7 +38,16 @@ export function proposeIssues(o: { project: Project; delivery: Delivery; issues:
   const newest = !project.deliveries.some((x, n) => n > at && streamOf(x) === stream)
   const proposals = o.issues.flatMap((i): IssueProposal[] => {
     const from = i.origin
-    if (i.projectId !== project.id || i.status === 'closed' || !from || originStream(from, project) !== stream) return []
+    if (i.projectId !== project.id || i.status === 'closed') return []
+    if (!from && i.clash) {
+      // Whether two models still clash is not in one file. Its elements are followed, and until somebody looks for clashes it is asked.
+      const { pairs, versions } = i.clash, mine = idsIn(pairs, stream), streams = streamsOf(pairs)
+      for (const g of mine) { const was = o.renamed[g] ?? g, now = v.follow(was) ?? was; if (now !== g) renamed[g] = now; if (isGone(was)) lost.add(was) }
+      if (!newest || !isOpen(i) || !streams.includes(stream) || (versions ? versions[stream] === d.id : i.created >= d.at)) return []
+      const others = Object.fromEntries(streams.filter((s) => s !== stream).map((s) => [s, latestIn(project, s)?.id ?? '']))
+      return [{ guid: i.guid, n: i.n, title: i.title, assignee: i.assignee, suggest: 'ask', left: 0, of: pairs.length, gone: 0, unknown: pairs.length, now: [], before: [], clash: { with: others, why: { 'not-searched': pairs.length } } }]
+    }
+    if (!from || originStream(from, project) !== stream) return []
     const ids = new Map(i.elements.map((e) => [e.g, o.renamed[e.g] ?? e.g]))
     for (const [g, was] of ids) { const now = v.follow(was) ?? was; if (now !== g) renamed[g] = now; if (isGone(was)) lost.add(was) }
     if (!newest || from.checkKey !== d.checkKey || from.deliveryId === d.id || (order.get(from.deliveryId) ?? -1) > at) return []
@@ -91,7 +101,9 @@ export const markDone = (r: Round, guids: Iterable<string>, what: 'resolved' | '
 export function carryDecisions(old: Round | null, next: Round): Round {
   if (!old) return next
   if (old.sameProject && old.fromId === next.fromId) next = { ...next, sameProject: true }
-  const same = old.fromId === next.fromId, before = new Map(old.proposals.filter((p) => p.done || p.shots).map((p) => [p.guid, p])), have = new Set(next.proposals.map((p) => p.guid))
-  const kept = next.proposals.map((p) => { const b = before.get(p.guid); return b ? { ...p, ...(b.done ? { done: b.done } : {}), ...(b.shots && same ? { shots: b.shots } : {}) } : p })
-  return { ...next, proposals: [...kept, ...[...before.values()].filter((p) => p.done && !have.has(p.guid))] }
+  // What a search for clashes said is still so: the two files are the same.
+  const same = old.fromId === next.fromId, { searched } = old, again = searched ? next.proposals.filter((p) => !p.clash) : next.proposals, stays = (p: IssueProposal): boolean => !!p.done || (!!searched && !!p.clash)
+  const before = new Map(old.proposals.filter((p) => stays(p) || p.shots).map((p) => [p.guid, p])), have = new Set(again.map((p) => p.guid))
+  const kept = again.map((p) => { const b = before.get(p.guid); return b ? { ...p, ...(b.done ? { done: b.done } : {}), ...(b.shots && same ? { shots: b.shots } : {}) } : p })
+  return { ...next, ...(searched ? { searched } : {}), proposals: [...kept, ...[...before.values()].filter((p) => stays(p) && !have.has(p.guid))] }
 }

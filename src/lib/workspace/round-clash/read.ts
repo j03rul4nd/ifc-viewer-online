@@ -8,7 +8,7 @@
 //
 // Pure of the worker around it: the tests call it from Node.
 
-import { IFCBUILDINGSTOREY, IFCPRODUCT, IFCRELAGGREGATES, IFCRELCONTAINEDINSPATIALSTRUCTURE, IFCRELDEFINESBYTYPE, type IfcAPI } from 'web-ifc'
+import { IFCBUILDINGSTOREY, IFCELEMENT, IFCPRODUCT, IFCRELAGGREGATES, IFCRELCONTAINEDINSPATIALSTRUCTURE, IFCRELDEFINESBYTYPE, type IfcAPI } from 'web-ifc'
 import { NEVER_TESTED } from '../../clash/model'
 import { MAX_FLOATS } from './basics'
 
@@ -33,14 +33,14 @@ export interface ReadFile {
   positions: Float32Array
   offsets: Uint32Array
   origins: Float64Array
-  /** Elements that should have a shape and do not. */
-  noShape: number
+  /** Elements that should have a shape and do not, each once: a whole is said by its parts. */
+  noShape: Array<{ g: string; c: string }>
 }
 export class TooBig extends Error { constructor() { super('too-big') } }
 
 const SPATIAL = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY|SPACE|ZONE|SPATIALZONE|FACILITY|FACILITYPART|ROAD|ROADPART|BRIDGE|BRIDGEPART|RAILWAY|RAILWAYPART|MARINEFACILITY|MARINEPART)$/
-/** Nothing of these is expected to have a shape of its own: it is in their parts, or they are not built. */
-const NO_SHAPE_OK = /^IFC(ELEMENTASSEMBLY|CURTAINWALL|STAIR|RAMP|ROOF|DISTRIBUTIONPORT|GRID|ANNOTATION|.*TYPE)$/
+/** Holes, cuts and the like: they are in the shape of the element that has them, or they are not built. */
+const NOT_BUILT = /^IFC(.*FEATURE|OPENING.*|PROJECTIONELEMENT|EARTHWORKSCUT|DISTRIBUTIONPORT|.*TYPE)$/
 
 type Line = Record<string, { value?: unknown } | Array<{ value?: unknown }> | null | undefined>
 const text = (v: unknown): string => String((v as { value?: unknown } | null | undefined)?.value ?? '')
@@ -154,9 +154,16 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
   })
   offsets[ids.length] = at
 
-  // Placed in the building, not drawn, and not a thing whose shape is in its parts.
-  const drawn = new Set(ids)
-  let noShape = 0
-  for (const id of r.within.keys()) { const c = r.classOf(id); if (!drawn.has(id) && !NEVER_TESTED.test(c) && !NO_SHAPE_OK.test(c)) noShape++ }
+  // Everything built, wherever it hangs from: a storey, a curtain wall, a stair, an assembly.
+  // A whole is measured in its parts, and a part in the shape of its whole when that has one:
+  // what is left without either could not be compared.
+  const drawn = new Set(ids), built: number[] = [], hasPart = new Set<number>(), all = api.GetLineIDsWithType(m, IFCELEMENT, true)
+  for (let i = 0; i < all.size(); i++) {
+    const id = all.get(i), c = r.classOf(id)
+    if (c && !NEVER_TESTED.test(c) && !NOT_BUILT.test(c) && !(c === 'IFCBUILDINGELEMENTPART' && r.parent.has(id))) built.push(id)
+  }
+  const wholes = (id: number): number[] => { const out: number[] = []; for (let p = r.parent.get(id); p !== undefined && out.length < 12; p = r.parent.get(p)) out.push(p); return out }
+  for (const id of built) for (const p of wholes(id)) hasPart.add(p)
+  const noShape = built.filter((id) => !drawn.has(id) && !hasPart.has(id) && !wholes(id).some((p) => drawn.has(p))).map((id) => ({ g: text(r.line(id).GlobalId), c: r.classOf(id) }))
   return { elements, positions, offsets, origins, noShape }
 }

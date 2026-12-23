@@ -1,6 +1,7 @@
 // What the clashes screen shows, worked out apart from how it looks.
 
-import type { ClashCause, ClashElement, ClashRun, ClashSide, RoundClash } from '../../../../../lib/workspace/round-clash/types'
+import { joined, endsOf, pairsOf } from '../../../../../lib/workspace/round-clash/pairs'
+import type { ClashCause, ClashRun, ClashSide } from '../../../../../lib/workspace/round-clash/types'
 import type { ClashOrigin, Element, Issue } from '../../../../../lib/workspace/issues/model'
 import { streamOf, type Delivery } from '../../../../../lib/workspace/projects/model'
 
@@ -40,14 +41,7 @@ export function staleOf(r: ClashRun, now: readonly ClashSide[]): Stale[] {
 
 // ── The issue of a cause ──────────────────────────────────────────────────────
 
-/** More than this says nothing new about which clashes they are. */
-const MAX_PAIRS = 2000
-const end = (r: ClashRun, e: ClashElement, c: RoundClash): string => `${r.sides[e.d]?.stream ?? ''}|${e.g || `${e.n}@${c.at.map((x) => x.toFixed(2)).join()}`}`
-/** By discipline and not by version, so the next version finds its issue. */
-export function pairsOf(r: ClashRun, cause: ClashCause): string[] {
-  return cause.clashes.slice(0, MAX_PAIRS).map((i) => { const c = r.clashes[i]; return [end(r, c.a, c), end(r, c.b, c)].sort().join('~') })
-}
-export const originOf = (r: ClashRun, cause: ClashCause): ClashOrigin => ({ cause: cause.id, pairs: pairsOf(r, cause) })
+export const originOf = (r: ClashRun, cause: ClashCause): ClashOrigin => ({ cause: cause.id, pairs: pairsOf(r, cause), versions: Object.fromEntries(r.sides.map((s) => [s.stream, s.deliveryId])) })
 
 /** Every element of both sides, once each. */
 export function elementsOf(r: ClashRun, cause: ClashCause): Element[] {
@@ -65,7 +59,9 @@ export function issuesOf(r: ClashRun, issues: readonly Issue[]): ReadonlyMap<str
   const mine = issues.filter((i) => i.projectId === r.projectId && i.clash).sort((a, b) => Number(a.status === 'closed') - Number(b.status === 'closed') || b.n - a.n)
   const out = new Map<string, Issue>()
   if (!mine.length) return out
-  const sets = mine.map((i) => new Set(i.clash!.pairs))
+  // With the ids of these versions, when they changed: without them the same clash would get a second issue.
+  const now = r.renamed, known = (pair: string): string => { const e = now && endsOf(pair); return e && e.every((x) => x.g) ? joined(`${e[0].stream}|${now[e[0].g] ?? e[0].g}`, `${e[1].stream}|${now[e[1].g] ?? e[1].g}`) : pair }
+  const sets = mine.map((i) => new Set(i.clash!.pairs.map(known)))
   for (const cause of r.causes) {
     const pairs = pairsOf(r, cause)
     const k = mine.findIndex((i, n) => i.clash!.cause === cause.id || pairs.filter((x) => sets[n].has(x)).length * 2 >= pairs.length)

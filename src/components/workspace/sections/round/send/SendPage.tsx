@@ -10,6 +10,7 @@ import { openWorkspace } from '../../MyChecklist'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
 import type { Round } from '../../../../../lib/workspace/round/types'
+import { upToDate } from '../../../../../lib/workspace/round-clash/follow'
 import { partNames, partsBcf } from '../../../../../lib/workspace/round-send/parts'
 import { parcels as parcelsOf, toAssign } from '../../../../../lib/workspace/round-send/send'
 import { newest, roundPath, sortProposals } from '../view'
@@ -23,7 +24,7 @@ export default function SendPage({ round, project, d }: { round: Round; project:
   const [out, setOut] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false)
   useEffect(() => { h.current?.focus({ preventScroll: true }); h.current?.scrollIntoView({ block: 'nearest' }) }, [])
   const list = useMemo(() => (issues ? parcelsOf({ project, round, issues }) : []), [issues, project, round]), left = useMemo(() => (issues ? toAssign({ project, round, issues }).filter((x) => !out.has(x.rule)).length : 0), [issues, project, round, out])
-  const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(round.proposals).fixed.length, old = !newest(project).some((x) => x.id === d.id)
+  const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(upToDate(round, project).proposals).fixed.length, old = !newest(project).some((x) => x.id === d.id)
   const base = partNames([{ who: s('Minutes'), issues: [], fresh: 0, back: 0, waiting: 0 }], { project, delivery: d, nobody: '' })[0].replace(/\.bcfzip$/, '')
 
   const all = async (): Promise<void> => {

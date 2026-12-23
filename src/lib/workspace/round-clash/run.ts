@@ -10,6 +10,8 @@ import { officialOf, officialStreams } from '../projects/lines'
 import { latestIn, streamOf, type Delivery, type Project } from '../projects/model'
 import { keptFile } from '../projects/store'
 import { MAX_FLOATS, TOLERANCE } from './basics'
+import type { Seen } from './follow'
+import { joined } from './pairs'
 import type { ReadFile } from './read'
 import { keepClashRun } from './store'
 import { CLASH_RUN_VERSION, type ClashRun, type ClashSide } from './types'
@@ -59,6 +61,8 @@ export function sidesOf(project: Project, deliveryId: string): Delivery[] {
 
 export async function runRoundClash(i: {
   project: Project; deliveryId: string; signal?: AbortSignal
+  /** What was in the files, to follow the issues made from clashes. Not kept with the run. */
+  onSeen?: (s: Seen) => void
   onProgress?: (p: { step: 'read' | 'cross' | 'group'; pct: number; name?: string }) => void
 }): Promise<ClashRun> {
   const from = Date.now(), say = i.onProgress ?? ((): void => {})
@@ -88,7 +92,8 @@ export async function runRoundClash(i: {
     at(0)
   }
 
-  const read = found.filter((f): f is typeof f & { file: ReadFile } => !!f.file), sides = read.map((f) => f.side), noShape = read.reduce((n, f) => n + f.file.noShape, 0)
+  const read = found.filter((f): f is typeof f & { file: ReadFile } => !!f.file), sides = read.map((f) => f.side), bare = read.flatMap((f) => f.file.noShape), noShapeOf: Record<string, number> = {}, normal = new Set<string>()
+  for (const x of bare) noShapeOf[x.c] = (noShapeOf[x.c] ?? 0) + 1
   let clashes: ClashRun['clashes'] = [], causes: ClashRun['causes'] = [], total = 0, byDesign: ClashRun['byDesign'], apart: ClashRun['apart']
   if (read.length) {
     say({ step: 'cross', pct: 0 })
@@ -97,12 +102,21 @@ export async function runRoundClash(i: {
       if (m.type === 'progress') say({ step: 'cross', pct: Math.round(m.f * 100) }); else if (m.type === 'grouping') say({ step: 'group', pct: 0 })
     })
     ;({ causes, total } = r); ({ clashes, byDesign, apart } = r.crossed)
+    for (const [a, g, b, h] of r.crossed.normal) if (g && h) normal.add(joined(`${sides[a].stream}|${g}`, `${sides[b].stream}|${h}`))
   }
   const run: ClashRun = {
     v: CLASH_RUN_VERSION, id: i.deliveryId, projectId: i.project.id, at: new Date().toISOString(), sides, clashes, total, ...(total > clashes.length ? { cut: true } : {}),
-    causes, notChecked, noShape, ...(byDesign && Object.keys(byDesign).length ? { byDesign } : {}), ...(apart?.length ? { apart } : {}), tolerance: TOLERANCE, ms: Date.now() - from,
+    causes, notChecked, noShape: bare.length, ...(bare.length ? { noShapeOf } : {}), ...(byDesign && Object.keys(byDesign).length ? { byDesign } : {}), ...(apart?.length ? { apart } : {}), tolerance: TOLERANCE, ms: Date.now() - from,
   }
   if (i.signal?.aborted) throw stopped()
+  i.onSeen?.({
+    files: new Map(read.map(({ side, file }) => {
+      const times = new Map<string, number>()
+      for (const e of [...file.elements, ...file.noShape]) if (e.g) times.set(e.g, (times.get(e.g) ?? 0) + 1)
+      return [side.stream, { times, noShape: new Set(file.noShape.map((e) => e.g)) }]
+    })),
+    normal,
+  })
   await keepClashRun(run)
   say({ step: 'group', pct: 100 })
   return run
