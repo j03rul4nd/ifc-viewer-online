@@ -2893,7 +2893,7 @@ export function* linearLayerSteps(
     levelFloors.push([start, positions.length / 3])
     for (const w of s.walks) {
       const look = streetLooks.get(w.key)
-      if (look) yield* pushSurface(w.polygons, look.tone, paveLift + 0.01, look.rough)
+      if (look) yield* pushSurface(w.polygons, look.tone, paveLift + (w.key.startsWith('pedestrian') ? 0.02 : 0.01), look.rough)
     }
   }
 
@@ -3006,7 +3006,17 @@ export function* linearLayerSteps(
   // Carriageways first, then the softer surfaces over them. The parts that lie
   // on the ground are already drawn (streetsOnGround); what is left here is
   // what a structure carries, and the paint.
+  /** The paint, then what stands on the edge of the asphalt: once, before the softer ways. */
+  let finished = false
+  const finishStreets = function* (): Steps<void> {
+    if (finished) return
+    finished = true
+    activeProfile = null
+    for (const paint of paintLater.splice(0)) { yield; paint() }
+    if (streets) yield* pushKerbsAndPavement(streets)
+  }
   for (const cls of ROAD_CLASSES) {
+    if (cls !== 'vehicular') { lift = baseLift + CLASS_LIFT_M.vehicular * mToN; yield* finishStreets() }
     const network = nets[cls]
     const test = tests[cls]
     if (!network || !test) continue
@@ -3226,13 +3236,8 @@ export function* linearLayerSteps(
     // band of vertices rather than as one number for every ribbon in the patch.
     roughBands.push({ start: bandStart, end: positions.length / 3, value: ROAD_CLASS_ROUGHNESS[cls] })
     count += network.count
-    if (cls === 'vehicular') {
-      activeProfile = null
-      for (const paint of paintLater.splice(0)) { yield; paint() }
-      if (streets) yield* pushKerbsAndPavement(streets)
-    }
   }
-  for (const paint of paintLater.splice(0)) { yield; paint() }
+  yield* finishStreets()
 
   if (kind === 'road' && opts.vertical) for (const f of features) {
     if (f.style.accessKind !== 'elevator' || !f.point) continue

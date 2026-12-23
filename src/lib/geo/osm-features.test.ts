@@ -336,8 +336,8 @@ describe('buildFeaturesQuery', () => {
     const caps = [...q.matchAll(/out geom (\d+);/g)].map((m) => Number(m[1]))
     // Ways compete for geometry payload; nodes are one coordinate each and are
     // budgeted separately, so the way groups are what has to stay in bounds.
-    // Node-only groups: trees, signals, furniture.
-    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 80 - 120
+    // Node-only groups: trees, what is painted on the road at a node, furniture.
+    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120
     expect(wayTotal).toBeLessThanOrEqual(1000 * 1.4)
   })
 
