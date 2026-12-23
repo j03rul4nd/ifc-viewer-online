@@ -23,10 +23,13 @@ export function messageText(d: MessageData, tr: Tr, lang: string): string {
   // Of one issue, "1 is new" would count what was just counted.
   const say = (it: string, one: string, several: string, n: number): string[] => (!n ? [] : [d.total === 1 ? tr(it) : many(tr, one, several, n, lang)])
   const facts = [...say('It is new.', '1 is new.', '{{n}} are new.', d.fresh), ...say('It failed again.', '1 failed again.', '{{n}} failed again.', d.back), ...say('It is past its date.', '1 is past its date.', '{{n}} are past their date.', d.late)]
-  return [
+  const text = [
     d.who ? tr('Hello, {{who}}:', { who: d.who }) : tr('Hello:'),
     [tr('Version {{version}} of {{project}} is checked.', { version: d.version, project: d.project }), d.who ? many(tr, 'You have 1 open issue.', 'You have {{n}} open issues.', d.total, lang) : many(tr, '1 open issue has nobody.', '{{n}} open issues have nobody.', d.total, lang), ...facts].join(' '),
     [...d.items.map((i) => `· #${i.n} ${i.title}${i.due ? ` (${tr('due {{date}}', { date: day(i.due, lang) })})` : ''}`), ...(d.more ? [`· ${tr('and {{n}} more', { n: d.more.toLocaleString(lang) })}`] : [])].join('\n'),
-    ...(d.link ? [`${tr('The whole list, without an account:')}\n${d.link}`] : []),
   ].filter(Boolean).join('\n\n')
+  return d.link ? withLink(text, d.link, tr) : text
 }
+
+/** The link goes last and apart: the person may have written the rest. */
+export const withLink = (text: string, url: string, tr: Tr): string => `${text.trimEnd()}\n\n${tr('The whole list, without an account:')}\n${url}`

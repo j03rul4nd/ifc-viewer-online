@@ -9,7 +9,7 @@ import type { ChangeKind } from '../../compare/revision-types'
 import { ifcClassLabel } from '../../scene-explore/ifc-class-label'
 import { isOverdue, localDay, type Issue } from '../issues/model'
 import { ruleName, streamOf, type Delivery, type Project } from '../projects/model'
-import { lineChanged, priceKey, roundCost } from '../round/cost'
+import { lineChanged, moneyText, priceKey, roundCost } from '../round/cost'
 import type { Cost, NoCost } from '../round/cost-types'
 import { chainDiscipline } from '../round/intake'
 import type { Round, RoundState, UnknownWhy } from '../round/types'
@@ -49,7 +49,7 @@ export interface MinutesData {
   unknown: Array<[UnknownWhy, number]>
 }
 
-export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; issues: readonly Issue[]; cost: Cost | null; clashes: ClashRun | null; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; today?: string }): MinutesData {
+export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; issues: readonly Issue[]; clashes: ClashRun | null; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; today?: string }): MinutesData {
   const { project: p, delivery: d, round: r } = o, today = o.today ?? localDay(), next = until(p, d), stream = streamOf(d), mine = ofChain(o.issues, p, stream)
   const own = chainDiscipline(p), code = (s: string): string => { const c = s || own; return c === 'X' ? '' : c }
   const rules = (s: RoundState): RuleCount[] => { const n = new Map<string, number>(); for (const x of r.items) if (x.state === s) n.set(x.rule, (n.get(x.rule) ?? 0) + 1); return [...n].map(([rule, k]) => ({ rule, n: k })).sort((a, b) => b.n - a.n || (a.rule < b.rule ? -1 : 1)) }
@@ -58,12 +58,12 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
   const closedHere = (i: Issue): boolean => { const e = i.events.filter((x) => x.what === 'status').pop(); return (i.status === 'resolved' || i.status === 'closed') && !!e && e.at >= d.at && (!next || e.at < next) }
   const open = mine.filter((i) => i.status === 'open' || i.status === 'in_progress'), why = new Map<UnknownWhy, number>()
   for (const x of r.items) if (x.state === 'unknown' && x.why) why.set(x.why, (why.get(x.why) ?? 0) + 1)
-  const none = roundCost(r, p.prices), side = (s: ClashSide): { discipline: string; label: string } => ({ discipline: code(s.stream), label: s.label })
+  const money = o.withCost && p.prices ? roundCost(r, p.prices) : null, side = (s: ClashSide): { discipline: string; label: string } => ({ discipline: code(s.stream), label: s.label })
   const byDue = (a: MinutesIssue, b: MinutesIssue): number => (a.due ?? '9999').localeCompare(b.due ?? '9999')
   return {
     project: p.name, client: p.client, discipline: code(stream), disciplineText: p.discipline, version: d.label, before: o.from?.label ?? null, date: d.at, counts: r.counts,
     rules: { fixed: rules('fixed'), same: rules('same'), new: rules('new') }, cut: !!r.cut, model: r.model,
-    quantities: (r.quantities ?? []).filter((q) => q.countBefore !== q.countAfter || Math.abs(q.volumeAfter - q.volumeBefore) >= 0.001), cost: none.why ? null : o.cost, noCost: none.why, retyped: none.retyped,
+    quantities: (r.quantities ?? []).filter((q) => q.countBefore !== q.countAfter || Math.abs(q.volumeAfter - q.volumeBefore) >= 0.001), cost: money?.cost ?? null, noCost: money?.why ?? null, retyped: money?.retyped ?? 0,
     clashes: o.clashes && { run: o.clashes, sides: o.clashes.sides.map(side), missing: o.clashes.notChecked.map((x) => side(x.side)) },
     closed: mine.filter(closedHere).map(said),
     open: !open.length ? [] : o.withPeople ? people(open).map((g) => ({ who: g.who, issues: g.list.map(said).sort(byDue) })).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who)) : [{ who: '', issues: open.map(said).sort(byDue) }],
@@ -95,7 +95,8 @@ const RULE: Record<string, string> = {
   RULE_MISSING_TYPE: 'Elements without an assigned type', RULE_MISSING_MATERIAL: 'Elements without a material', RULE_MISSING_CLASSIFICATION: 'Elements without a classification', RULE_EMPTY_PROPERTY_VALUE: 'Data left empty', RULE_MISSING_PROPERTY_SET: 'Elements without the data asked for',
   RULE_ORPHAN_ELEMENT: 'Elements without a storey', RULE_EMPTY_STOREY: 'Storeys with nothing in them', RULE_ELEMENT_CLASH: 'Elements that overlap', RULE_CLASH_MEP_STRUCTURAL: 'Services that run into the structure', RULE_INVALID_IFC_VERSION: 'Version of the file format',
 }
-const ruleText = (tr: Tr, rule: string, lang: string): string => (RULE[rule] ? tr(RULE[rule]) : ruleName(rule, lang))
+/** A rule in plain words: also the title of the issue made of it. */
+export const ruleText = (tr: Tr, rule: string, lang: string): string => (RULE[rule] ? tr(RULE[rule]) : ruleName(rule, lang))
 
 const KIND: Record<Exclude<ChangeKind, 'unchanged'>, [string, string]> = {
   added: ['1 new element', '{{n}} new elements'], removed: ['1 element removed', '{{n}} elements removed'], moved: ['1 element moved', '{{n}} elements moved'], reshaped: ['1 element with another shape or size', '{{n}} elements with another shape or size'], type_changed: ['1 element of another type', '{{n}} elements of another type'],
@@ -143,7 +144,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
     }
 
     if (d.quantities.length) {
-      head(tr('Quantities and cost'))
+      head(d.cost || d.noCost ? tr('Quantities and cost') : tr('Quantities'))
       money(d, tr, lang, out, num)
     }
   }
@@ -197,14 +198,13 @@ function failureText(tr: Tr, f: Exclude<Round['model']['failure'], null>): strin
 
 /** The quantities that changed and, when there are prices, what they come to. The unit prices are the person's own and are not written. */
 function money(d: MinutesData, tr: Tr, lang: string, out: Block[], num: (n: number, digits?: number) => string): void {
-  const { cost } = d, priced = !!cost && !!cost.currency, signed = (n: number, digits = 0): string => (n > 0 ? `+${num(n, digits)}` : num(n, digits).replace(/^-/, '−'))
-  const amount = (n: number): string => { try { return n.toLocaleString(lang, { style: 'currency', currency: cost!.currency, signDisplay: 'exceptZero' }).replace(/^-/, '−') } catch { return `${signed(n, 2)} ${cost!.currency}` } }
+  const { cost } = d, priced = !!cost && !!cost.currency, amount = (n: number): string => moneyText(n, cost!.currency, lang)
   const vol = (v: number, count: number, missing: number): string => (!count ? num(0) : missing >= count ? '—' : `${num(v, 2)}${missing ? ' *' : ''}`)
   // The lines of the cost, that are the quantities with the same walls together; only what changed.
   const lines = (cost?.lines ?? d.quantities.map((q) => ({ ifcClass: q.ifcClass, countBefore: q.countBefore, countAfter: q.countAfter, volumeBefore: q.volumeBefore, volumeAfter: q.volumeAfter, price: null, amount: null, missing: { before: q.countBefore - (q.measuredBefore ?? q.countBefore), after: q.countAfter - (q.measuredAfter ?? q.countAfter) } }))).filter(lineChanged), shown = lines.slice(0, MAX_ROWS)
   if (!shown.length) { out.push({ is: 'line', text: tr('The quantities are the same.') }); return }
   // With something left out it is not the cost of the change: it is said in the same line, not only below.
-  if (priced && cost!.total !== null) out.push({ is: 'strong', text: tr(lines.some((l) => l.amount === null) ? 'Estimate of a part of the change: {{amount}}' : 'Estimate of the change: {{amount}}', { amount: amount(cost!.total) }) })
+  if (priced && cost!.total !== null) out.push({ is: 'strong', text: tr(lines.some((l) => l.amount === null) ? 'Estimate of a part of the change: {{amount}}' : 'Estimate of the change: {{amount}}', { amount: cost!.total ? tr('about {{amount}}', { amount: amount(cost!.total) }) : amount(0) }) })
   out.push({
     is: 'table', head: [tr('Element'), tr('Before'), tr('Now'), tr('m³ before'), tr('m³ now'), ...(priced ? [tr('Estimate')] : [])],
     rows: shown.map((l) => [classText(tr, l.ifcClass), num(l.countBefore), num(l.countAfter), vol(l.volumeBefore, l.countBefore, l.missing.before), vol(l.volumeAfter, l.countAfter, l.missing.after), ...(priced ? [l.amount === null ? '—' : amount(l.amount)] : [])]),

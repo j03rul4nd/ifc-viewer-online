@@ -1,0 +1,46 @@
+// The minutes for the client: what it will look like, and how to take it. Names
+// and money stay out until the person says otherwise.
+
+import { useMemo, useState } from 'react'
+import { Quiet, Toggle } from '../../../ui'
+import { downloadText, printHtml } from '../../../../delivery/download'
+import { loadCompanyBrand } from '../../../../../lib/brand/company-brand'
+import type { Issue } from '../../../../../lib/workspace/issues/model'
+import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
+import type { Round } from '../../../../../lib/workspace/round/types'
+import { roundCost } from '../../../../../lib/workspace/round/cost'
+import { minutesData, minutesText } from '../../../../../lib/workspace/round-send/minutes'
+import { minutesHtml } from '../minutes'
+import { useS } from './strings'
+
+const tap = '!h-[44px] sm:!h-[34px]'
+
+export interface Paper { html: string; text: string }
+
+export default function ClientMinutes({ project, d, round, issues, name, onPaper }: { project: Project; d: Delivery; round: Round; issues: readonly Issue[]; /** Of the file, without its end. */ name: string; onPaper: (make: () => Paper) => void }) {
+  const { s, tr, lang } = useS(), [people, setPeople] = useState(false), [money, setMoney] = useState(false), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
+  const from = project.deliveries.find((x) => x.id === round.fromId) ?? null, priced = !!project.prices && roundCost(round, project.prices).cost?.total != null
+  const paper = useMemo((): Paper => {
+    const data = minutesData({ project, delivery: d, from, round, issues, clashes: null, withPeople: people, withCost: money && priced }), own = loadCompanyBrand()
+    return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang), text: minutesText(data, tr, lang) }
+  }, [project, d, from, round, issues, people, money, priced, tr, lang])
+  onPaper(() => paper)
+  const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText(paper.text); setWrong(false); setSaid(s('Copied')) } catch { setSaid(''); setWrong(true) } }
+  const row = 'flex items-start gap-3 py-2', on = (set: (v: boolean) => void) => (v: boolean): void => { set(v); setSaid('') }
+  return (
+    <section aria-labelledby="send-minutes" data-testid="send-minutes">
+      <h2 id="send-minutes" className="mb-1 text-[16px] font-semibold">{s('Minutes for the client')}</h2>
+      <div className={row}><Toggle checked={people} onChange={on(setPeople)} label={s('Include people’s names')} /><span aria-hidden className="text-[13.5px]">{s('Include people’s names')}</span></div>
+      {priced && <div className={row}><Toggle checked={money} onChange={on(setMoney)} label={s('Include the estimate of the cost')} /><span className="min-w-0"><span aria-hidden className="block text-[13.5px]">{s('Include the estimate of the cost')}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{s('It is made with your prices. The client will see the amounts, not the price of each unit.')}</span></span></div>}
+      <div className="mt-2 mb-3 flex flex-wrap items-center gap-2">
+        <Quiet className={tap} onClick={() => printHtml(paper.html)}>{s('Print or save as PDF')}</Quiet>
+        <Quiet className={tap} onClick={() => downloadText(paper.html, `${name}.html`, 'text/html')}>{s('Download')}</Quiet>
+        <Quiet className={tap} onClick={() => void copy()}>{s('Copy text')}</Quiet>
+        <span role="status" className="text-[13px] text-[var(--text-dim)]">{said}</span>
+      </div>
+      {wrong && <p role="alert" className="mb-3 text-[13px] text-[var(--danger)]">{s('It could not be copied. Select the text and copy it.')}</p>}
+      {/* theme-allow-color: a printed report is always on white paper */}
+      <iframe title={s('Minutes for the client')} sandbox="" srcDoc={paper.html} className="block w-full h-[560px] rounded-[10px] border border-[var(--border)] bg-white" />
+    </section>
+  )
+}

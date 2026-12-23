@@ -75,6 +75,17 @@ const decimals = (currency: string): number => { try { return new Intl.NumberFor
 /** Half away from zero, and never "-0". */
 const money = (n: number, digits: number): number => { const k = 10 ** digits; return (Math.sign(n) * Math.round(Math.abs(n) * k * (1 + Number.EPSILON))) / k || 0 }
 
+/** An estimate as it is said: three figures and no cents, so it does not look measured to the euro. The data keeps the number. */
+export function roughly(n: number): number {
+  const a = Math.abs(n), k = 10 ** Math.max(0, Math.floor(Math.log10(a || 1)) - 2)
+  return a < 1 ? money(n, 2) : (Math.sign(n) * Math.round(a / k) * k) || 0
+}
+/** "−1640 €", "+250 €". */
+export function moneyText(n: number, currency: string, lang: string): string {
+  const x = roughly(n), sign = x > 0 ? '+' : ''
+  try { return `${sign}${x.toLocaleString(lang, { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: Math.abs(x) < 1 ? 2 : 0 })}`.replace(/^-/, '−') } catch { return `${sign}${x.toLocaleString(lang)} ${currency}`.replace(/^-/, '−') }
+}
+
 // ── The cost ──────────────────────────────────────────────────────────────────
 
 /** Standard cases join their class before anything is added up. */
@@ -109,7 +120,7 @@ function lineOf(r: QuantityRow, price: Price | null, digits: number): CostLine {
 /** Something is different, or may be and was not seen. */
 export const lineChanged = (l: CostLine): boolean => l.countBefore !== l.countAfter || Math.abs(l.volumeAfter - l.volumeBefore) >= 0.001 || l.missing.before !== l.missing.after || (l.why === 'partly' && l.amount === null)
 
-/** `total` adds the amounts as they are shown, so a person who adds them up gets the same. */
+/** `total` adds the amounts to the cent; on screen both go through `moneyText`. */
 export function costOf(rows: readonly QuantityRow[], prices: PriceList | undefined): Cost {
   const list = readPrices(prices), digits = list ? decimals(list.currency) : 2
   const lines = joined(rows).map((r) => { const k = priceKey(r.ifcClass); return lineOf(r, list && Object.prototype.hasOwnProperty.call(list.prices, k) ? list.prices[k] : null, digits) })

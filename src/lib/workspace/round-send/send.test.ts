@@ -15,7 +15,8 @@ import { proposeIssues, type Verdict } from '../round/issues'
 import { clearDbs, installBrowser, storage } from '../round/test-kit'
 import type { Round, RoundItem } from '../round/types'
 import type { ClashRun } from '../round-clash/types'
-import { MAX_PACKED, openSheet, packSheet, sheetOf } from './link'
+import { MAX_PACKED, packSheet, sheetOf } from './link'
+import { openSheet } from './link-open'
 import { messageParts, messageText } from './message'
 import { minutesBlocks, minutesData, minutesText, classText } from './minutes'
 import { partNames, partsBcf } from './parts'
@@ -184,23 +185,23 @@ describe('the words', () => {
 
 describe('the minutes', () => {
   const run = (o: Partial<ClashRun> = {}): ClashRun => ({ v: 1, id: 'v2', projectId: 'p', at: T2, sides: [{ deliveryId: 'v2', stream: '', label: 'v2', fileName: 'secret_ARQ.ifc' }, { deliveryId: 's', stream: 'S', label: 'v1', fileName: 's.ifc' }], clashes: [], total: 0, causes: [], notChecked: [], noShape: 0, tolerance: 0.01, ms: 1, ...o })
-  const p = { ...project(v1, v2), discipline: 'Arquitectura' }, items = [item(gid(1), 'fixed'), item(gid(2), 'same'), item(gid(3), 'new'), item(gid(4), 'gone'), item(gid(5), 'unknown', NAME, { why: 'not-run' })]
+  const items = [item(gid(1), 'fixed'), item(gid(2), 'same'), item(gid(3), 'new'), item(gid(4), 'gone'), item(gid(5), 'unknown', NAME, { why: 'not-run' })]
   const model = { ...emptyModel(null), byKind: { moved: 1, added: 2 }, notCompared: { noIdentity: 0, unreadable: 0, noGeometry: 3, meshOnly: 0 } }
   const quantities = [{ ifcClass: 'IfcWall', countBefore: 2, countAfter: 3, volumeBefore: 4, volumeAfter: 6.5, volumeMeasured: 5, volumeTotal: 5, measuredBefore: 2, measuredAfter: 3 }, { ifcClass: 'IfcDoor', countBefore: 1, countAfter: 2, volumeBefore: 0, volumeAfter: 0, volumeMeasured: 0, volumeTotal: 3 }]
-  const round = roundOf(v2, v1, items, { model, quantities }), prices = { currency: 'EUR', prices: { IFCWALL: { unit: 'm3' as const, price: 100 } }, updated: '' }, tr = trFor('es')
+  const round = roundOf(v2, v1, items, { model, quantities }), prices = { currency: 'EUR', prices: { IFCWALL: { unit: 'm3' as const, price: 100 } }, updated: '' }, tr = trFor('es'), p = { ...project(v1, v2), discipline: 'Arquitectura', prices }
   const closed = patchIssue(issue({ title: 'Cerrada' }), { status: 'closed' }, 'Ana', '2026-12-21T00:00:00.000Z'), before = patchIssue(issue({ title: 'De antes' }), { status: 'closed' }, 'Ana', '2026-12-11T00:00:00.000Z')
   const issues = [closed, before, issue({ title: 'Abierta', assignee: 'Marta', due: '2026-12-15' }), issue({ title: 'De estructura', stream: 'S' })]
-  const data = (o: Partial<Parameters<typeof minutesData>[0]> = {}) => minutesData({ project: p, delivery: v2, from: v1, round, issues, cost: costOf(quantities, prices), clashes: null, today: '2026-12-22', ...o })
+  const data = (o: Partial<Parameters<typeof minutesData>[0]> = {}) => minutesData({ project: p, delivery: v2, from: v1, round, issues, withCost: true, clashes: null, today: '2026-12-22', ...o })
   it('says it all, in order, with what is not known', () => {
     const t = minutesText(data({ clashes: run({ notChecked: [] }) }), tr, 'es')
     expect(t).toContain('Problemas respecto a la v1: 1 arreglado, 1 pendiente, 1 nuevo, 1 que ya no está porque se ha quitado su elemento y 1 sin comparar.')
-    const at = ['Acta de la versión v2', 'PROBLEMAS', 'CAMBIOS EN EL MODELO', '2 elementos nuevos', 'CANTIDADES Y COSTE', 'Estimación de una parte del cambio: +250,00', 'Sin precio: Puertas.', 'CHOQUES ENTRE DISCIPLINAS', 'No se han encontrado choques. Modelos comparados: v2 y Estructura v1.', 'INCIDENCIAS', 'Cerrada', 'Abierta (era para el 15 de diciembre de 2026)', 'QUÉ NO SE HA COMPARADO', '3 elementos no tienen una forma que se pueda medir.'].map((x) => t.replace(/\u00a0/g, ' ').indexOf(x))
+    const at = ['Acta de la versión v2', 'PROBLEMAS', 'CAMBIOS EN EL MODELO', '2 elementos nuevos', 'CANTIDADES Y COSTE', 'Estimación de una parte del cambio: unos +250 €', 'Sin precio: Puertas.', 'CHOQUES ENTRE DISCIPLINAS', 'No se han encontrado choques. Modelos comparados: v2 y Estructura v1.', 'INCIDENCIAS', 'Cerrada', 'Abierta (era para el 15 de diciembre de 2026)', 'QUÉ NO SE HA COMPARADO', '3 elementos no tienen una forma que se pueda medir.'].map((x) => t.replace(/\u00a0/g, ' ').indexOf(x))
     expect(at.every((x) => x >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(t).not.toMatch(/De antes|De estructura|secret|undefined|NaN|\{\{|Ifc|RULE_/)
   })
   it('the whole change only when every line has its amount', () => {
-    expect(minutesText(data({ cost: costOf(quantities, { ...prices, prices: { ...prices.prices, IFCDOOR: { unit: 'unit', price: 10 } } }) }), tr, 'es').replace(/\u00a0/g, ' ')).toContain('Estimación del cambio: +260,00 €')
+    expect(minutesText(data({ project: { ...p, prices: { ...prices, prices: { ...prices.prices, IFCDOOR: { unit: 'unit', price: 1386.14 } } } } }), tr, 'es').replace(/\u00a0/g, ' ')).toContain('Estimación del cambio: unos +1640 €')
   })
   it('names people only when it is asked to', () => {
     expect(minutesText(data(), tr, 'es')).not.toMatch(/Marta|Sin asignar/)
@@ -208,9 +209,10 @@ describe('the minutes', () => {
     expect(minutesText(data({ withPeople: true }), tr, 'es')).toContain('Marta: 1')
   })
   it('without prices there is no money, and unread lines give none', () => {
-    const t = minutesText(data({ cost: null }), tr, 'es')
-    expect([/€|precio|Estimación/.test(t), t.includes('Muros: Antes 2 · Ahora 3 · m³ antes 4 · m³ ahora 6,5')]).toEqual([false, true])
+    const t = minutesText(data({ withCost: false }), tr, 'es')
+    expect([/€|precio|estima|coste/i.test(t), t.includes('Muros: Antes 2 · Ahora 3 · m³ antes 4 · m³ ahora 6,5')]).toEqual([false, true])
     const blind = { ...round, model: { ...model, notCompared: { ...model.notCompared, unreadable: 2 } } }, u = minutesText(data({ round: blind }), tr, 'es')
+    expect(minutesText(data({ round: blind, withCost: false }), tr, 'es')).not.toMatch(/coste|€/)
     expect([u.includes('El coste no se ha estimado: una parte de un archivo no se ha podido leer.'), u.includes('€')]).toEqual([true, false])
   })
   it('"no clashes" always says between what, and what was left out', () => {
@@ -221,10 +223,10 @@ describe('the minutes', () => {
     expect(minutesText(data({ clashes: run({ total: 1, causes: [cause] }) }), tr, 'es', () => 'Una viga cruza un muro')).toContain('Se ha encontrado 1 choque. Modelos comparados: v2 y Estructura v1.\nViene de 1 causa.\n- Una viga cruza un muro')
   })
   it('a first version, one that was not compared and one with nothing', () => {
-    const first = minutesText(data({ delivery: v1, from: null, round: roundOf(v1, null, [item(gid(1), 'new')]), cost: null, issues: [] }), tr, 'es')
+    const first = minutesText(data({ delivery: v1, from: null, round: roundOf(v1, null, [item(gid(1), 'new')]), issues: [] }), tr, 'es')
     expect(first).toContain('Es la primera versión. Tiene 1 problema.')
     expect(first).not.toMatch(/CAMBIOS|COMPARADO|Arreglados/)
-    expect(minutesText(data({ round: roundOf(v2, v1, [], { model: emptyModel('no-file') }), issues: [], cost: null }), tr, 'es')).toMatch(/ni en esta versión ni en la anterior[\s\S]*no se conserva el archivo de la versión anterior/)
+    expect(minutesText(data({ round: roundOf(v2, v1, [], { model: emptyModel('no-file') }), issues: [] }), tr, 'es')).toMatch(/ni en esta versión ni en la anterior[\s\S]*no se conserva el archivo de la versión anterior/)
   })
   it('nothing written by somebody runs in the page', () => {
     const x = '"><script>alert(1)</script><img src=x onerror=1>', h = minutesHtml(data({ project: { ...p, name: x, client: x, discipline: x }, delivery: { ...v2, label: x }, issues: [issue({ title: x, assignee: x })], withPeople: true }), tr, { studio: x, logo: 'javascript:alert(1)' }, 'es')
@@ -272,7 +274,7 @@ describe('from the drop to the minutes, with the real engines', () => {
     // The wall that grew half a metre, at the price of the person.
     const cost = costOf(two.round.quantities!, p.prices), wall = cost.lines.find((l) => /^IfcWall$/i.test(l.ifcClass))!
     expect([wall.amount! > 0, cost.total]).toEqual([true, wall.amount])
-    expect(minutesText(minutesData({ project: p, delivery: two.delivery, from: one.delivery, round: two.round, issues: await m.allIssues(), cost, clashes: null }), trFor('es'), 'es')).toContain('1 elemento con otra forma o medida')
+    expect(minutesText(minutesData({ project: p, delivery: two.delivery, from: one.delivery, round: two.round, issues: await m.allIssues(), withCost: true, clashes: null }), trFor('es'), 'es')).toContain('1 elemento con otra forma o medida')
     // Half done, and then done.
     const three = await drop(B.replace("'Tunnel Floor'", '$'), 'casa_ARQ_v3.ifc', to)
     expect(three.round.proposals).toEqual([])

@@ -1,0 +1,27 @@
+// The way out of a round: what is still to hand out, and the button that opens it.
+
+import { useMemo } from 'react'
+import { Primary, Quiet, fmtInt } from '../../../ui'
+import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
+import { useIssues } from '../../../../../lib/workspace/issues/store'
+import { toAssign } from '../../../../../lib/workspace/round-send/send'
+import type { Round } from '../../../../../lib/workspace/round/types'
+import { openWorkspace } from '../../MyChecklist'
+import { newest, roundPath, sortProposals } from '../view'
+import { useS } from './strings'
+
+export const sendPath = (projectId: string, deliveryId: string): string => `${roundPath(projectId, deliveryId)}/send`
+export const isSendPath = (pathname: string): boolean => /\/round\/[^/]+\/send\/?$/.test(pathname)
+
+export default function SendBar({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
+  const { s } = useS(), issues = useIssues()
+  const left = useMemo(() => (issues ? toAssign({ project, round, issues }).reduce((n, x) => n + x.items.length, 0) : 0), [issues, project, round])
+  // One main button in the screen: what looks fixed is decided first, and an old version is not what is sent.
+  const Button = sortProposals(round.proposals).fixed.length || !newest(project).some((x) => x.id === d.id) ? Quiet : Primary
+  return (
+    <div data-testid="round-send-bar" className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <Button className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(sendPath(project.id, d.id))}>{s('Send the round')}</Button>
+      {left > 0 && <p className="text-[13px] text-[var(--text-dim)]">{left === 1 ? s('1 new problem without an issue') : s('{{n}} new problems without an issue', { n: fmtInt(left) })}</p>}
+    </div>
+  )
+}

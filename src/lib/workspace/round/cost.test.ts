@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { quantityDeltas, type QuantityRow } from '../../compare/quantity-deltas'
 import type { ModelSnapshot } from '../../compare/types'
 import { createProject, readProjects, setPrices } from '../projects/model'
-import { costOf, isCurrency, parsePrice, readPrices, roundCost } from './cost'
+import { costOf, isCurrency, parsePrice, readPrices, roundCost, moneyText, roughly } from './cost'
 import type { PriceList } from './cost-types'
 import { emptyModel } from './elements'
 
@@ -80,5 +80,12 @@ describe('prices', () => {
     expect(again(priced)).toEqual(JSON.parse(JSON.stringify(priced)))
     expect(setPrices(priced, p!.id, null)[0].prices).toBeUndefined()
     expect(readProjects({ projects: [{ ...priced[0], prices: { currency: 'EUR', prices: 'x' } }] })[0]).toMatchObject({ name: 'Hall', prices: undefined })
+  })
+})
+
+describe('an estimate, as it is said', () => {
+  it('has three figures and no cents', () => {
+    expect([-1636.14, 250, 85.4, 4.37, 0.4, 0, -12345.6, 1e8].map(roughly)).toEqual([-1640, 250, 85, 4, 0.4, 0, -12300, 1e8])
+    expect([moneyText(-1636.14, 'EUR', 'es'), moneyText(250.4, 'EUR', 'es'), moneyText(0, 'EUR', 'es'), moneyText(-1234567, 'JPY', 'en')].map((x) => x.replace(/\u00a0/g, ' '))).toEqual(['−1640 €', '+250 €', '0 €', '−¥1,230,000'])
   })
 })
