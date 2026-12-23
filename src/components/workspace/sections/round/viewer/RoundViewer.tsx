@@ -213,6 +213,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
     else if (!got.drawn) found = v('It is in this version, but it has no 3D shape to show.')
     else if (got.found < got.of) found = v('Elements found in this version: {{found}} of {{of}}', { found: got.found, of: got.of })
   }
+  if (asked && state === 'ready' && seen.key !== key) found = v('Looking for the element…')
   // The scene stays in sight while the version before opens for a picture.
   const cover = wrong || (state !== 'ready' || busy ? wait : '')
 
