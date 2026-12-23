@@ -149,6 +149,12 @@ export interface WalkOptions<A> {
    * Without it, or while it is not free, they move like the arrows alone.
    */
   turn?: { free(): boolean; by(azimuth: number, polar: number, start: boolean): void }
+  /**
+   * Called before the left button is taken over and before it is handed back:
+   * a drag or a Shift that has it muted at that moment must return it first, or
+   * the muted value is what gets remembered.
+   */
+  settleButtons?: () => void
   /** Reports whether the pointer is currently captured, for hosts with a DOM. */
   isPointerLocked?: () => boolean
   exitPointerLock?: () => void
@@ -274,6 +280,7 @@ export function bindWalkNavigation<A>(
     isOrthographic = () => false,
     speedScale = () => 1,
     turn,
+    settleButtons,
     isPointerLocked = () => (typeof document !== 'undefined' && document.pointerLockElement != null),
     exitPointerLock = () => { if (typeof document !== 'undefined') document.exitPointerLock?.() },
   }: WalkOptions<A>,
@@ -671,6 +678,7 @@ export function bindWalkNavigation<A>(
 
   function start(): void {
     if (active) return
+    settleButtons?.()
     active = true
     clearInput()
     // Left-drag is the look, so camera-controls must stop orbiting on it. Pan
@@ -692,6 +700,7 @@ export function bindWalkNavigation<A>(
 
   function stop(): void {
     if (!active) return
+    settleButtons?.()
     active = false
     caf(frame)
     frame = 0

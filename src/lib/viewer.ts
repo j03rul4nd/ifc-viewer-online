@@ -9,9 +9,9 @@ import { createSceneGizmo, type SceneGizmo, type GizmoOptions } from './scene-gi
 import { safeVoid } from './errors'
 import { appBus } from './event-bus'
 import { cameraRangeForBounds, widenCameraRange } from './camera-range'
-import { bindNavigation, PINCH_DOLLY_MARK } from './camera-nav'
+import { bindNavigation, PINCH_DOLLY_MARK, type NavBinding } from './camera-nav'
 import { createTraveller, rayToGround, type Vec } from './camera-travel'
-import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, tether } from './camera-map'
+import { AT_YOUR_FEET_M, azimuthOfNorth, clearPolar, createMapDrag, FLOOR_M, headingOf, LOOK_AROUND_M, NEAR_PIVOT_M, tether } from './camera-map'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { fewerPixelsCanHelp, FrameGate, GestureScale, ResolutionGovernor } from './perf/render-governor'
@@ -2193,6 +2193,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       keepsPivot: (position, target) =>
         sceneExtent.containsPoint(position as THREE.Vector3) || sceneExtent.containsPoint(target as THREE.Vector3),
       setPose: (p, t) => { void ctrls.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false) },
+      orbitBy: (dx, dy) => {
+        // As camera-controls measures it: the height of the canvas is a full turn.
+        const turn = (2 * Math.PI) / Math.max(1, wr.domElement.clientHeight)
+        void ctrls.rotate(-dx * turn * ctrls.azimuthRotateSpeed, -dy * turn * ctrls.polarRotateSpeed, true)
+        ctrls.dispatchEvent({ type: 'control' })
+      },
       moving: () => { ctrls.dispatchEvent({ type: 'control' }) },
       reducedMotion,
       // Never quite from above: there a view has no heading to keep.
@@ -2263,7 +2269,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const FROM_ABOVE_POLAR = 0.12
   /** The angle the compass goes back to from there: a calm view of the streets. */
   const TILTED_POLAR = 0.95
-  let unbindNavigation: (() => void) | null = null
+  let unbindNavigation: NavBinding | null = null
   try {
     const ctrls = world.camera.controls
     // camera-controls narrows each button to the actions it accepts, and ACTION
@@ -2348,6 +2354,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           return ground === null || sceneExtent.containsPoint(world.camera.three.position) ? 1 : Math.max(1, (y - ground) / 10)
         },
         turn: { free: () => mapDrag.free(), by: (azimuth, polar, start) => mapDrag.turnBy(azimuth, polar, start) },
+        settleButtons: () => unbindNavigation?.cancel(),
         noneAction: ACTION.NONE,
         pointerTarget: wr.domElement,
         // Fragments stream geometry on camera movement, and walking never fires
@@ -3343,6 +3350,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // or turn to the model, so that it is in the middle of the view and the next
     // drag goes around it.
     if (travelGroundAt(world.camera.three.position.x, world.camera.three.position.z) !== null) {
+      // Inside a 360 photo there is nowhere to go: the map is behind the picture.
+      if (world.camera.controls.distance < LOOK_AROUND_M) return
       void (async () => {
         const hit = mapDrag.free() ? await mapDrag.fly(e.clientX, e.clientY) : await pickForTravel(e.clientX, e.clientY)
         if (!hit) return
@@ -3351,6 +3360,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         const to = new THREE.Vector3(hit.point.x, hit.point.y, hit.point.z).sub(p)
         // No higher than the map lets an orbit look up, or the next one jumps.
         to.y = Math.min(to.y, -Math.hypot(to.x, to.z) / Math.tan(ctrls.maxPolarAngle))
+        if (to.length() < NEAR_PIVOT_M) to.setLength(NEAR_PIVOT_M)
         // The pivot goes to its new distance first, unseen, so that the camera
         // stays where it is while the view turns.
         ahead.sub(p).setLength(to.length()).add(p)

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { azimuthOfNorth, clearPolar, createMapDrag, eyeForGrab, eyeForPinch, fingersAt, flickVelocity, glideReach, grabAt, groundReach, headingOf, orbitDistance, tether, turnDistance, turned, twoFingerMode, wrapAngle, type MapDrag } from './camera-map'
 import { rayToGround } from './camera-travel'
+import { bindWalkNavigation } from './camera-walk'
 import { bindNavigation, classifyWheel, PINCH_DELTA_SCALE, type NavigableControls, type NavKeyTarget } from './camera-nav'
 
 /** camera-controls' ACTION values are opaque numbers; only identity matters. */
@@ -165,6 +166,57 @@ describe('buttons over the map', () => {
     target.fire('pointerdown', undefined, { button: 0, buttons: 1 })
     target.fire('keydown', 'Shift')
     target.fire('pointerup', undefined, { button: 0 })
+    target.fire('keyup', 'Shift')
+    expect(controls.mouseButtons.left).toBe(ORBIT)
+  })
+})
+
+describe('walk mode in the middle of a drag', () => {
+  /** Both real modules over the same buttons. */
+  function both(orbits = false) {
+    const controls = makeControls()
+    const target = makeTarget()
+    const log: string[] = []
+    const mapDrag: MapDrag = {
+      free: () => true,
+      press: (kind, _x, _y, o) => { log.push(kind); if (orbits) queueMicrotask(() => o?.()); return true },
+      move: () => undefined, release: () => undefined, stop: () => { log.push('stop') }, fly: async () => null,
+      pinch: () => undefined, pinchMove: () => undefined, turnBy: () => undefined, turnTo: () => undefined,
+    }
+    const nav = bindNavigation(controls, target, { truckAction: TRUCK, noneAction: 0, rotateAction: ORBIT, wheelTarget: target, mapDrag })
+    const walk = bindWalkNavigation({
+      getPosition: () => ({ x: 0, y: 0, z: 0 }), getTarget: () => ({ x: 0, y: 0, z: -10 }), setLookAt: () => undefined,
+      mouseButtons: controls.mouseButtons,
+    }, target, { noneAction: 0, requestFrame: () => 1, cancelFrame: () => undefined, settleButtons: nav.cancel })
+    return { controls, target, walk, log }
+  }
+
+  it('leaves the left button to the walk, and to the map afterwards', async () => {
+    for (const orbits of [false, true]) {
+      const { controls, target, walk, log } = both(orbits)
+      target.fire('pointerdown', undefined, { button: 0, buttons: 1 })
+      await Promise.resolve()
+      walk.start()
+      expect(controls.mouseButtons.left).toBe(0)
+      target.fire('pointermove', undefined, { buttons: 1 })
+      target.fire('pointerup', undefined, { button: 0 })
+      expect(controls.mouseButtons.left).toBe(0)
+      walk.stop()
+      expect(controls.mouseButtons.left).toBe(ORBIT)
+      log.length = 0
+      target.fire('pointerdown', undefined, { button: 0, buttons: 1 })
+      expect(log).toContain('grab')
+    }
+  })
+
+  it('a Shift held on the way in or out is not remembered either', () => {
+    const { controls, target, walk } = both()
+    target.fire('keydown', 'Shift')
+    walk.start()
+    target.fire('keyup', 'Shift')
+    expect(controls.mouseButtons.left).toBe(0)
+    target.fire('keydown', 'Shift')
+    walk.stop()
     target.fire('keyup', 'Shift')
     expect(controls.mouseButtons.left).toBe(ORBIT)
   })
@@ -352,6 +404,8 @@ describe('a pan that something else interrupts', () => {
     const cam = { x: 0, y: 100, z: 0 }
     const view = { x: d, y: -d, z: 0 }
     let left = 0
+    let slow: Promise<void> | null = null
+    const turns: number[][] = []
     const ray = (x: number, y: number) => {
       const r = { x: d + y * 1e-3 * d, y: -d + y * 1e-3 * d, z: x * 1e-3 }
       const l = Math.hypot(r.x, r.y, r.z)
@@ -370,13 +424,14 @@ describe('a pan that something else interrupts', () => {
       heldAt: at,
       gliding: () => left,
       rayDirection: ray,
-      pick: async (x, y) => ({ point: rayToGround(cam, ray(x, y), 1e4, () => 0)!, model }),
-      ground: () => null,
-      overModel: () => false,
+      pick: async (x, y) => { await slow; return { point: rayToGround(cam, ray(x, y), 1e4, () => 0)!, model } },
+      ground: (x, y) => ({ point: rayToGround(cam, ray(x, y), 1e4, () => 0)!, model: false }),
+      overModel: () => model,
       groundAt: () => 0,
       model: () => null,
       keepsPivot: () => false,
       setPose: (p, t) => { Object.assign(cam, p); aim = t; poses++ },
+      orbitBy: (x, y) => { turns.push([x, y]) },
       moving: () => undefined,
       reducedMotion: () => calm,
       polarLimits: () => ({ min: 0.01, max: Math.PI / 2 }),
@@ -389,7 +444,7 @@ describe('a pan that something else interrupts', () => {
       for (; next && n < max; n++) { const cb = next; next = null; cb((clock += 16)) }
       return n
     }
-    return { cam, drag, run, tool, glide: (m: number) => { left = m }, poses: () => poses, target: () => aim }
+    return { cam, drag, run, tool, turns, view, late: () => { slow = new Promise(() => undefined) }, glide: (m: number) => { left = m }, poses: () => poses, target: () => aim }
   }
 
   it('goes on from where a wheel notch left the camera', async () => {
@@ -607,6 +662,120 @@ describe('a pan that something else interrupts', () => {
     expect(target()!.x).toBeCloseTo(100)
     expect(target()!.y).toBeCloseTo(0)
     expect(cam).toEqual({ x: 0, y: 100, z: 0 })
+  })
+
+  describe('a drag that is over before the pick answers', () => {
+    function flick(map: ReturnType<typeof flying>, kind: 'grab' | 'turn') {
+      map.late()
+      map.drag.press(kind, 0, 0)
+      for (let i = 1; i <= 5; i++) map.drag.move(i * 10, 0, i * 10)
+      expect(map.cam.z).toBe(0)
+      map.drag.release(55)
+    }
+    it('still moves the map, and lets it coast', () => {
+      const map = flying()
+      flick(map, 'grab')
+      const there = map.cam.z
+      expect(there).toBeLessThan(-5)
+      expect(map.run()).toBeGreaterThan(20)
+      expect(map.cam.z).toBeLessThan(there)
+    })
+    it('still turns the model, or the view', () => {
+      const model = flying(140, true)
+      flick(model, 'grab')
+      expect(model.turns).toEqual([[50, 0]])
+      const turn = flying()
+      flick(turn, 'turn')
+      expect(turn.turns).toEqual([[50, 0]])
+      expect(turn.cam).toEqual({ x: 0, y: 100, z: 0 })
+    })
+    it('does nothing for a click or a drag cut short', () => {
+      const map = flying()
+      map.late()
+      map.drag.press('grab', 0, 0)
+      map.drag.move(1, 1, 5)
+      map.drag.release(10)
+      map.drag.press('grab', 0, 0)
+      map.drag.move(30, 0, 5)
+      map.drag.release()
+      expect(map.poses()).toBe(0)
+      expect(map.turns).toEqual([])
+    })
+  })
+
+  describe('Shift + arrows with other keys', () => {
+    /** The real keys on the real map, 60 frames a second. */
+    function keys() {
+      const map = flying()
+      const target = makeTarget()
+      const nav = bindWalkNavigation({
+        getPosition: () => ({ ...map.cam }),
+        getTarget: () => map.target() ?? { x: 100, y: 0, z: 0 },
+        setLookAt: (x, y, z) => { Object.assign(map.cam, { x, y, z }); const t = map.target(); if (t) Object.assign(t, { x: x + aim.x, y: y + aim.y, z: z + aim.z }) },
+        mouseButtons: { left: ORBIT },
+      }, target, {
+        noneAction: 0, speed: 20, requestFrame: () => 1, cancelFrame: () => undefined,
+        turn: { free: () => true, by: (a, p, start) => { map.drag.turnBy(a, p, start); const t = map.target()!; Object.assign(aim, { x: t.x - map.cam.x, y: t.y - map.cam.y, z: t.z - map.cam.z }) } },
+      })
+      const aim = { x: 100, y: -100, z: 0 }
+      nav.setAmbientMovement(true)
+      const key = (type: string, code: string, shiftKey: boolean) => target.fire(type, undefined, { code, shiftKey, target: null, preventDefault: () => undefined })
+      const canvas = { tagName: 'CANVAS' }
+      const arrow = (type: string, shiftKey: boolean) => target.fire(type, undefined, { code: 'ArrowLeft', shiftKey, target: canvas, preventDefault: () => undefined })
+      const run = (n: number) => { for (let i = 0; i < n; i++) nav.tick(1 / 60) }
+      const pivot = () => { const t = map.target()!; return { x: t.x, z: t.z } }
+      return { map, key, arrow, run, pivot }
+    }
+    const gap = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z)
+
+    it('W goes on while the view turns', () => {
+      const { key, arrow, run, pivot } = keys()
+      key('keydown', 'KeyW', true)
+      arrow('keydown', true)
+      run(30)
+      const from = pivot()
+      run(60)
+      // 64 m/s along a path that turns by one radian.
+      expect(gap(pivot(), from)).toBeGreaterThan(50)
+    })
+
+    it('moves at once when Shift is let go before the arrow', () => {
+      const { arrow, run, pivot } = keys()
+      arrow('keydown', true)
+      run(60)
+      const from = pivot()
+      arrow('keydown', false)
+      run(18)
+      expect(gap(pivot(), from)).toBeGreaterThan(3)
+    })
+  })
+
+  it('lets a wheel notch arrive before it goes on turning', () => {
+    const { cam, drag, glide, target } = flying()
+    drag.turnBy(0.1, 0, true)
+    glide(40)
+    cam.x += 10
+    const there = { ...cam }
+    drag.turnBy(0.1, 0, false)
+    expect(cam).toEqual(there)
+    glide(0)
+    drag.turnBy(0, 0, false)
+    expect(cam.x).toBeCloseTo(there.x)
+    expect(target()!.y).toBeCloseTo(0)
+  })
+
+  it('inside a 360 photo leaves every drag to the controls', () => {
+    const map = flying(0.1)
+    expect(map.drag.free()).toBe(false)
+    for (const kind of ['grab', 'pan', 'turn'] as const) {
+      expect(map.drag.press(kind, 0, 0)).toBe(false)
+      map.drag.move(30, 0, 5)
+      map.drag.release(10)
+    }
+    expect(map.run()).toBe(0)
+    map.drag.turnTo(0, 0.01)
+    map.run()
+    expect(Math.hypot(map.cam.x, map.cam.y - 100, map.cam.z)).toBeLessThan(0.3)
   })
 
   it('leaves a pivot at arm\'s length for looking around', () => {

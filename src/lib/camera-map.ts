@@ -33,8 +33,11 @@ const ROOFS = 0.2
 const FROM_ABOVE = 0.5
 /** An orbit pivot this close to the right depth is left alone. */
 const PIVOT_SLACK = 1.6
-/** A pivot at arm's length is there to look around from (a 360 photo). */
-const LOOK_AROUND_M = 0.5
+/** A pivot nearer than this is there to look around from (a 360 photo has it at
+ * 10 cm), and the camera stays where it is. */
+export const LOOK_AROUND_M = 0.2
+/** So nothing else may leave the pivot nearer than this. */
+export const NEAR_PIVOT_M = 0.5
 /** Pointer travel that turns a press into a drag. */
 const DRAG_PX = 3
 /** A drag waits this long to learn what it took hold of. */
@@ -275,7 +278,7 @@ export function tether(from: Vec, to: Vec, centre: Vec, max: number): Vec {
 
 /** Furthest a turn's pivot may be: the reach of the hand, and never at your nose. */
 export const turnDistance = (seen: number | null, height: number): number =>
-  Math.min(seen ?? Infinity, Math.max(12, height * 8))
+  Math.max(NEAR_PIVOT_M, Math.min(seen ?? Infinity, Math.max(12, height * 8)))
 
 /**
  * How far ahead an orbit should turn: the ground at the middle of the view, or
@@ -350,6 +353,8 @@ export interface MapDragHost {
   keepsPivot(position: Vec, target: Vec): boolean
   /** Set the pose at once, ending any glide. */
   setPose(position: Vec, target: Vec): void
+  /** Turn the camera as an orbit would for this much of a drag, in pixels. */
+  orbitBy(dx: number, dy: number): void
   /** Tell the rest of the viewer the camera moves, when no pointer says so. */
   moving(): void
   reducedMotion(): boolean
@@ -367,7 +372,7 @@ export interface MapDragHost {
 export type DragKind = 'grab' | 'turn' | 'pan' | 'orbit'
 
 export interface MapDrag {
-  /** True where a plain drag belongs to the map: no walk, tool or gizmo has it. */
+  /** True where a plain drag belongs to the map: no walk, tool, gizmo or 360 photo has it. */
   free(): boolean
   /**
    * A press that may become a drag. True when the controls must keep still;
@@ -414,6 +419,10 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   /** The wheel took the camera away in mid-pan: hold on again when it arrives. */
   let waiting = false
   let samples: DragSample[] = []
+  /** Where the hand has been while the pick was still out. */
+  let early: { t: number; x: number; y: number }[] = []
+  /** What to take for granted when the pick is late. */
+  let guess: () => TravelHit | null = () => null
   /** The frame asked for by a camera that moves by itself. */
   let frame = 0
   /** Two fingers, from where they came down. `go` moves the camera, once it is clear what they do. */
@@ -428,6 +437,8 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     return { position, view: { x: d.x / distance, y: d.y / distance, z: d.z / distance }, distance }
   }
   const ahead = (p: Vec, view: Vec, d: number): Vec => ({ x: p.x + view.x * d, y: p.y + view.y * d, z: p.z + view.z * d })
+  /** Inside a 360 photo: the map behind it is not what the hand is on. */
+  const lookingAround = (): boolean => look().distance < LOOK_AROUND_M
   const heightAt = (p: Vec): number => Math.max(0, p.y - (host.groundAt(p.x, p.z) ?? p.y))
   const raisedAt = (h: TravelHit | null): number =>
     (!h || h.model ? 0 : h.point.y - (host.groundAt(h.point.x, h.point.z) ?? h.point.y))
@@ -546,7 +557,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
 
   /** How far ahead the middle of the view meets something, as far as a turn may reach. */
   function middleDistance(eye: Vec, view: Vec, distance: number): number {
-    if (host.keepsPivot(eye, eye)) return distance
+    if (distance < LOOK_AROUND_M || host.keepsPivot(eye, eye)) return distance
     const at = host.middle()
     const ground = host.ground(at.x, at.y)
     const model = host.model(eye, view)
@@ -555,23 +566,29 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     return turnDistance(seen !== null && seen > 0 ? seen : null, heightAt(eye))
   }
 
-  let turning: { pivot: Vec; radius: number; azimuth: number; polar: number; aboveGround: boolean } | null = null
+  let turning: { pivot: Vec; radius: number; azimuth: number; polar: number; aboveGround: boolean; at: Vec } | null = null
   function turnBy(azimuth: number, polar: number, start: boolean): void {
     if (!host.active()) return
+    // A wheel notch goes first: the turn takes over where it arrives.
+    if (host.gliding() > Math.max(0.02, heightAt(host.heldAt()) * 0.01)) { turning = null; return }
     if (start || !turning) {
       const s = stance()
       const radius = middleDistance(s.eye, s.view, s.distance)
       turning = {
         pivot: ahead(s.eye, s.view, radius), radius, azimuth: s.azimuth, polar: s.polar,
-        aboveGround: s.eye.y >= (host.groundAt(s.eye.x, s.eye.z) ?? s.eye.y),
+        aboveGround: s.eye.y >= (host.groundAt(s.eye.x, s.eye.z) ?? s.eye.y), at: s.eye,
       }
     }
     const t = turning
+    // The movement keys have carried the camera on: the pivot goes with it.
+    const gone = sub(host.heldAt(), t.at)
+    t.pivot = { x: t.pivot.x + gone.x, y: t.pivot.y + gone.y, z: t.pivot.z + gone.z }
     const { min, max } = host.polarLimits()
     t.azimuth += azimuth
     t.polar = Math.min(max, Math.max(min, t.polar + polar))
     const to = standAround(t.pivot, t.radius, t.azimuth, t.polar)
     place(to.eye, to.view, to.distance, t.aboveGround)
+    t.at = host.heldAt()
   }
 
   function turnTo(azimuth: number | null, polar: number | null): void {
@@ -581,7 +598,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     const pivot = ahead(s.eye, s.view, radius)
     const turn = azimuth === null ? 0 : wrapAngle(azimuth - s.azimuth)
     const tilt = polar === null ? 0 : polar - s.polar
-    const away = tilt < 0 ? Math.max(radius, ABOVE_M) : radius
+    const away = tilt < 0 && radius >= LOOK_AROUND_M ? Math.max(radius, ABOVE_M) : radius
     animate(TURN_MS, (ms) => {
       const k = ease(ms / TURN_MS)
       return standAround(pivot, radius + (away - radius) * k, s.azimuth + turn * k, s.polar + tilt * k)
@@ -630,7 +647,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       if (grab.kind === 'slide') eye.y = s.eye.y
       if (leash) eye.y = Math.min(eye.y, Math.max(s.eye.y, leash.centre.y + leash.max))
       const view = turned(s.view, turn)
-      place(eye, view, Math.max(LOOK_AROUND_M * 2, dot(sub(point, eye), view)), aboveGround)
+      place(eye, view, Math.max(NEAR_PIVOT_M, dot(sub(point, eye), view)), aboveGround)
     }
   }
 
@@ -682,10 +699,10 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     if (hit?.model || !hit || mine !== inputs) return mine === inputs ? hit : null
     const { position: from, view } = look()
     const to = sub(hit.point, from)
-    const depth = Math.max(LOOK_AROUND_M, dot(to, view))
+    const depth = dot(to, view)
     animate(FLY_MS, (ms) => {
       const k = FLY_SHARE * ease(ms / FLY_MS)
-      return { eye: ahead(from, to, k), view, distance: depth * (1 - k) }
+      return { eye: ahead(from, to, k), view, distance: Math.max(NEAR_PIVOT_M, depth * (1 - k)) }
     })
     return null
   }
@@ -717,7 +734,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     if (under !== null && Math.abs(target.y - under) < Math.max(3, distance * 0.15)
       && distance < Math.max(400, reachAt(height))) return
     const d = orbitDistance({ now: distance, ground: rayDepth(position, view), model: host.model(position, view), height })
-    if (d !== distance) host.setPose(position, ahead(position, view, d))
+    if (d !== distance) host.setPose(position, ahead(position, view, Math.max(NEAR_PIVOT_M, d)))
   }
 
   /** Put the pivot on what the middle of the view shows; indoors, leave it. */
@@ -746,9 +763,31 @@ export function createMapDrag(host: MapDragHost): MapDrag {
     return point && dot(sub(point, position), view)
   }
 
+  /**
+   * A short drag is over before the pick has answered. Go by the guess, and move
+   * as far as the hand did: a flick must not be lost on a slow device.
+   */
+  function settleLate(): void {
+    if (hit !== undefined || kind === null || kind === 'orbit' || last === start) return
+    hit = guess()
+    if (kind === 'pan' || (hit && !hit.model && kind === 'grab')) {
+      const moves = early
+      for (const m of moves) {
+        last = { x: m.x, y: m.y }
+        pan(start)
+        if (held && !waiting) samples.push({ ...m, eye: host.heldAt() })
+      }
+      return
+    }
+    if (kind === 'turn') seatTurn()
+    else seat()
+    host.orbitBy(last.x - start.x, last.y - start.y)
+  }
+
   function release(at?: number): void {
-    if (at !== undefined) coast(at)
+    if (at !== undefined) { settleLate(); coast(at) }
     samples = []
+    early = []
     pair = null
     kind = null
     handOver = undefined
@@ -760,11 +799,11 @@ export function createMapDrag(host: MapDragHost): MapDrag {
   }
 
   return {
-    free: () => host.active() && host.free(),
+    free: () => host.active() && host.free() && !lookingAround(),
     press(next, x, y, orbit) {
       stop()
       release()
-      if (!host.active()) return false
+      if (!host.active() || lookingAround()) return false
       kind = next
       handOver = orbit
       start = last = { x, y }
@@ -777,9 +816,10 @@ export function createMapDrag(host: MapDragHost): MapDrag {
         hit = h
         if (last !== start) begin(start)
       }
-      const guess = (): void => settle(kind === 'grab' && host.overModel() ? null : host.ground(at.x, at.y))
-      timer = setTimeout(guess, kind === 'grab' ? GRAB_WAIT_MS : PICK_WAIT_MS)
-      host.pick(at.x, at.y).then(settle, guess)
+      guess = () => (kind === 'grab' && host.overModel() ? null : host.ground(at.x, at.y))
+      const settleByGuess = (): void => { if (mine === press) settle(guess()) }
+      timer = setTimeout(settleByGuess, kind === 'grab' ? GRAB_WAIT_MS : PICK_WAIT_MS)
+      host.pick(at.x, at.y).then(settle, settleByGuess)
       return true
     },
     move(x, y, at = 0) {
@@ -787,6 +827,7 @@ export function createMapDrag(host: MapDragHost): MapDrag {
       if (last === start && Math.hypot(x - start.x, y - start.y) < DRAG_PX) return
       const from = last
       last = { x, y }
+      if (hit === undefined) early.push({ t: at, x, y })
       begin(from)
       if (held && !waiting) {
         samples = samples.filter((s) => at - s.t <= SLOW_FLICK_MS)

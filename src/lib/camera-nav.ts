@@ -129,6 +129,17 @@ export function classifyWheel(e: { deltaY: number; deltaMode: number; ctrlKey: b
   return { kind: 'pinch', deltaY: e.deltaMode === 0 ? e.deltaY * PINCH_DELTA_SCALE : e.deltaY }
 }
 
+/** Call it to unbind. */
+export interface NavBinding {
+  (): void
+  /**
+   * Let go of whatever is held or moving, and put every button and finger back
+   * to its own job. For whoever is about to take the buttons over: what a drag
+   * lends them in the meantime is not theirs to remember.
+   */
+  cancel(): void
+}
+
 /**
  * Wire up panning, cursor-directed zoom and the Shift override.
  *
@@ -154,7 +165,7 @@ export function bindNavigation<A>(
     truckSpeed = 2,
     rightDragThresholdPx = 4,
   }: NavOptions<A>,
-): () => void {
+): NavBinding {
   controls.dollyToCursor = true
   controls.dollySpeed = dollySpeed
   controls.truckSpeed = truckSpeed
@@ -340,6 +351,7 @@ export function bindNavigation<A>(
   // A window that loses focus mid-drag never sees the keyup — alt-tab away
   // while panning and the left button would stay stuck on pan forever.
   const onBlur = (): void => { release(); endDrag(); pinching = false; freeFingers() }
+  const cancel = (): void => { onBlur(); stopMoving() }
 
   // camera-controls uses a multiplicative dolly. That is ideal across scans of
   // wildly different scale, but a low constant speed makes backing out from a
@@ -545,7 +557,7 @@ export function bindNavigation<A>(
   wheelTarget?.addEventListener('wheel', onWheel, true)
   wheelTarget?.addEventListener('pointerdown', onPointerDown, true)
 
-  return () => {
+  const unbind = (): void => {
     keyTarget.removeEventListener('keydown', onKey)
     keyTarget.removeEventListener('keyup', onKey)
     keyTarget.removeEventListener('blur', onBlur)
@@ -570,4 +582,5 @@ export function bindNavigation<A>(
     traveller?.dispose()
     release()
   }
+  return Object.assign(unbind, { cancel })
 }
