@@ -11,6 +11,7 @@ import { readXmp } from './image-metadata'
 import { generateBlogPages, sourceTypeOf, type BlogPagesResult } from './generate-blog-pages'
 import { BLOG_POSTS, BLOG_POSTS_ES, BLOG_POSTS_DE, BLOG_POSTS_FR, type BlogPost } from '../../src/lib/blog-posts'
 import { TRANSLATED_POSTS } from '../../src/lib/blog-i18n'
+import { STATIC_ID } from '../../src/lib/static-article'
 import { topicsFor } from '../../src/lib/blog-topics'
 
 /** Posts that appear in lists, sitemap and llms.txt; unlisted ones only get a noindex page. */
@@ -162,10 +163,11 @@ describe('generateBlogPages — blog index (/blog/)', () => {
 
   it('exposes every article cover and link in the static fallback', () => {
     const html = readFileSync(file, 'utf-8')
-    for (const post of LISTED) {
-      expect(html).toContain(`/blog/covers/${post.slug}.png`)
-      expect(html).toContain(`/blog/${post.slug}/`)
-    }
+    for (const post of LISTED) expect(html).toContain(`href="/blog/${post.slug}/"`)
+    // Visible before any script, not in <noscript>, and with one main title.
+    expect(html).toContain(`<div id="${STATIC_ID}"`)
+    expect(html).not.toContain('<noscript')
+    expect(html.match(/<h1\b/g)).toHaveLength(1)
     expect(html).not.toContain('Free Browser-Based BIM Viewer</h1>')
   })
 
@@ -173,7 +175,7 @@ describe('generateBlogPages — blog index (/blog/)', () => {
     const html = readFileSync(file, 'utf-8')
     expect(html).toContain('Explore by topic')
     for (const topic of topicsFor(LISTED, 'en')) {
-      expect(html).toContain(`href="${SITE}/blog/topic/${topic.slug}/"`)
+      expect(html).toContain(`href="/blog/topic/${topic.slug}/"`)
     }
     expect(html).toContain('All IFC guides')
     expect(html).toContain('Newest articles appear first.')
@@ -562,7 +564,7 @@ describe('generateBlogPages — topic hubs', () => {
     expect(html).toContain(`<link rel="canonical" href="${SITE}/blog/topic/${topic.slug}/"`)
     expect(html).toContain('"@type":"CollectionPage"')
     expect(html).toContain('"@type":"BreadcrumbList"')
-    for (const post of topic.posts) expect(html).toContain(`href="${SITE}/blog/${post.slug}/"`)
+    for (const post of topic.posts) expect(html).toContain(`href="/blog/${post.slug}/"`)
   })
 
   it('adds the hubs to the sitemap', () => {
@@ -657,7 +659,7 @@ describe('generateBlogPages — images', () => {
     const hub = readFileSync(path.join(OUT, 'blog', 'topic', 'digital-twins', 'index.html'), 'utf-8')
     expect(hub).not.toContain('og-image.png"')
     expect(hub).toMatch(/"@type":"ListItem","position":1,"url":"[^"]+","name":"[^"]+","image":"https:\/\//)
-    expect(hub).toMatch(/<article><a href="[^"]+"><img src="https:\/\/[^"]+" alt="[^"]+"/)
+    expect(hub).toMatch(/<article><a href="[^"]+"[^>]*><span class="ed-thumb[^>]*><img src="\/[^"]+"/)
   })
 })
 

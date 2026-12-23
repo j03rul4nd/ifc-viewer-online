@@ -326,7 +326,8 @@ import { confirmExternalData, hostsIn, layersSetupHosts, useExternalDataPrompt }
 import { ExternalDataPrompt } from './components/ExternalDataPrompt'
 import { appBus, MAP_CONSENT_DECLINED } from './lib/event-bus'
 import type { ViewerAPI } from './lib/viewer'
-import { DEFAULT_HIDDEN_TYPES } from './lib/viewer'
+import { DEFAULT_HIDDEN_TYPES } from './lib/ifc-classes'
+import { useViewerRoute } from './hooks/useViewerRoute'
 import type { GeoPlacement } from './lib/geo/geo-types'
 import { useTwinDeviceStore, setTwinPersistence } from './stores/twinDeviceStore'
 import { bootedScene, sceneBootFailure } from './lib/scene-doc/scene-boot'
@@ -815,7 +816,7 @@ export default function App() {
     setFeedbackNudgeSpent(true)
   }, [])
 
-  const [route, setRoute] = useState<Route>(() => {
+  const { route, setRoute, opening } = useViewerRoute<Route>(() => {
     if (typeof window !== 'undefined') {
       if (decodeReportHash(window.location.hash)) return 'report'
       // A deep-linked model (or explicit embed) opens straight into the viewer.
@@ -857,7 +858,7 @@ export default function App() {
       }
     }
     return 'landing'
-  })
+  }, () => toast(i18n.t('loading:error.viewer-unavailable'), 'error'))
 
   // Locale-driven document meta. Disabled on routes that own their own title
   // and share metadata. This hook lives in the parent, so it would otherwise
@@ -6342,6 +6343,10 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      {/* The 3D engine is still on its way (a slow connection): the click was heard. */}
+      {opening && (
+        <div role="status" className="viewer-opening">{tCommon('status.loading')}</div>
+      )}
 
       {/* ── Export modal ── */}
       {showExportModal && (

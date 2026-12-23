@@ -1,3 +1,5 @@
+import { opensWithoutViewer } from './src/lib/plain-home'
+import { VIEWER_ENGINE_TAG } from './scripts/seo/reader-assets'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'path'
@@ -29,6 +31,44 @@ function readerInDev(): import('vite').Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler: (html, ctx) => /^\/(?:[a-z]{2}\/)?blog(?:\/|\?|$)/.test(ctx.originalUrl ?? '') ? html.replace('/src/main.tsx', '/src/reader-main.tsx') : html,
+    },
+  }
+}
+
+// ── The 3D engine, asked for by name ─────────────────────────────────────────
+// src/lib/viewer-engine.ts loads the viewer with import(), which the browser would only
+// find after running the app's main file. This writes its files into the page: fetched
+// at once on an address that needs the viewer, and when the home page is quiet otherwise.
+// Not in the blog's pages (reader-assets.ts takes the script out).
+function announceViewerEngine(): import('vite').Plugin {
+  return {
+    name: 'announce-viewer-engine',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html, ctx) => {
+        if (!ctx.bundle || !ctx.filename.endsWith(`${path.sep}index.html`)) return html
+        const chunks = Object.values(ctx.bundle).filter((c) => c.type === 'chunk')
+        const find = (test: (id: string) => boolean) => chunks.find((c) => c.moduleIds.some(test))
+        const engine = find((id) => id.endsWith('/src/lib/viewer.ts'))
+        if (!engine) throw new Error('[viewer-engine] the build has no chunk with src/lib/viewer.ts')
+        const at = new Map(chunks.map((c) => [c.fileName, c]))
+        const files = new Set<string>()
+        const add = (name: string): void => {
+          if (files.has(name) || html.includes(name) || !at.has(name)) return
+          files.add(name)
+          at.get(name)!.imports.forEach(add)
+        }
+        add(engine.fileName)
+        const base = process.env.BASE_PATH || '/'
+        const list = JSON.stringify([...files].map((f) => base + f))
+        return html.replace('</head>', () => `${VIEWER_ENGINE_TAG}(function(){var plain=(${opensWithoutViewer.toString()})(location),files=${list};
+function link(rel){files.forEach(function(f){var l=document.createElement('link');l.rel=rel;l.crossOrigin='';if(rel==='prefetch')l.as='script';l.href=f;document.head.appendChild(l)})}
+if(!plain){link('modulepreload');return}
+var c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;
+addEventListener('load',function(){setTimeout(function(){link(document.createElement('link').relList.supports('prefetch')?'prefetch':'modulepreload')},2500)})})()</script>
+  </head>`)
+      },
     },
   }
 }
@@ -328,7 +368,7 @@ export default defineConfig({
   // dist/index.html as its template, and injectLandingContent() appends an
   // ENGLISH <noscript> block to that file. Reversing the two would give every
   // localized shell the English copy on top of its own translated block.
-  plugins: [react(), readerInDev(), copyWebIfcWasm(), copyThreeDecoders(), generateLanguageShells(), injectLandingContent(), generateRuleFixPages(), generateBlogPageShells(), generateLegalPageShells(), generateEbookPageShell(), generateMspPageShell(), injectHomePictures()],
+  plugins: [react(), readerInDev(), announceViewerEngine(), copyWebIfcWasm(), copyThreeDecoders(), generateLanguageShells(), injectLandingContent(), generateRuleFixPages(), generateBlogPageShells(), generateLegalPageShells(), generateEbookPageShell(), generateMspPageShell(), injectHomePictures()],
   // Served from the domain root on Vercel (https://www.ifcvieweronline.eu/).
   // BASE_PATH is honoured if set, but defaults to '/' — the single deploy target.
   base: process.env.BASE_PATH || '/',

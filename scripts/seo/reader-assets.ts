@@ -8,6 +8,9 @@ import path from 'path'
 
 const TAG = /[ \t]*<(?:script\b[^>]*\btype="module"[^>]*\bsrc="[^"]*\/assets\/[^"]*"[^>]*><\/script>|link\b[^>]*\brel="(?:modulepreload|stylesheet)"[^>]*\bhref="[^"]*\/assets\/[^"]*"[^>]*>)\n?/g
 
+/** Opens the script of vite.config.ts that fetches the 3D engine; an article has no use for it. */
+export const VIEWER_ENGINE_TAG = '<script id="viewer-engine">'
+
 /** Never part of an article: fetched only by a 3D figure near the screen, or by the app. */
 const FORBIDDEN = /^(?:main|viewer|vendor-(?:three|ifc|ui|spark))-/
 /** Uncompressed JavaScript an article may load before it is readable by the app. */
@@ -20,7 +23,7 @@ export function assetTags(html: string): string[] {
 
 /** `html` with its own bundle replaced by `tags`. */
 export function withAssets(html: string, tags: string[]): string {
-  return html.replace(TAG, '').replace('</head>', () => `    ${tags.join('\n    ')}\n  </head>`)
+  return html.replace(/[ \t]*<script id="viewer-engine">[\s\S]*?<\/script>\n?/, '').replace(TAG, '').replace('</head>', () => `    ${tags.join('\n    ')}\n  </head>`)
 }
 
 /** Every script the page loads before running, following static imports. */

@@ -14,6 +14,8 @@ import { useValidationStore } from './stores/validationStore'
 import './index.css'
 import { installKeyboardInset } from './lib/keyboard-inset'
 import { bootScene, hasSceneInLocation } from './lib/scene-doc/scene-boot'
+import { loadViewerEngine } from './lib/viewer-engine'
+import { opensWithoutViewer } from './lib/plain-home'
 import { sceneLinkValue } from './lib/scene-doc/scene-link'
 
 // iOS lays the on-screen keyboard over the page instead of resizing it;
@@ -127,7 +129,13 @@ const render = (): void => {
 // `?scene=` / `#scene=`: the scene says which models, map and camera to open
 // with, so it is resolved before the app reads its parameters. Every other
 // visit renders at once — the check is a regex on the address.
-if (hasSceneInLocation()) void bootScene().finally(render)
+//
+// The 3D engine comes first on every address but the plain home page, so a model
+// link, an embed or a workspace starts exactly as when it was part of this file.
+// If it cannot load, the app still opens and the viewer says what is wrong.
+const engine = opensWithoutViewer(window.location) ? null : loadViewerEngine().catch(() => undefined)
+if (hasSceneInLocation()) void Promise.all([bootScene().catch(() => undefined), engine]).finally(render)
+else if (engine) void engine.finally(render)
 else render()
 
 // Another `#scene=` pasted into an open tab (or set by the SDK's openScene) is

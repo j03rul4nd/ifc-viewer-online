@@ -386,3 +386,7 @@ entry too (`readerInDev` in `vite.config.ts`).
   viewer (`?model=`, `?scene=`, `#report=`) is sent to the app (`reader-handoff.ts`).
 - What is left is mostly the English articles, all in one file (`blog-posts.ts`): related
   guides and topics read the text of every post.
+
+### Lists before the scripts
+
+`/blog/` and the topic hubs are served with their content visible (`listPage` in `scripts/seo/generate-blog-pages.ts`), like the articles: same `#article-static`, same hand-over (`src/lib/static-article.ts`). The markup repeats the classes of `LeadCard`, `PostRow` and `PostCard` in `Blog.tsx`; when those change, change both, or the page jumps when the app takes over.
