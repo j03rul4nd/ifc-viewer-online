@@ -17,7 +17,7 @@ describe.each(LANGS)('SDK documentation (%s)', (lang) => {
     const path = base + page, html = file(path)
     expect(html).toContain(`<html lang="${lang}">`)
     expect(html.match(/<h1/g)).toHaveLength(1)
-    expect(html).toContain(`<link rel="canonical" href="https://www.ifcvieweronline.eu${path}">`)
+    expect(html).toContain(`<link rel="canonical" href="https://www.ifcvieweronline.eu${path}" />`)
     const text = html.replace(/<(script|style|pre)[\s\S]*?<\/\1>/g, '')
     expect(text).not.toMatch(/undefined|NaN|\{kb\}|\{v\}|\[object/)
     const all = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
@@ -42,4 +42,10 @@ it('links to the old single page still have where to land', () => {
   for (const id of ['m-add', 'm-addfromurl', 'm-frame', 'm-frame-2', 'm-fit', 'grp-loading', 'grp-options', 'grp-events', 'grp-wc']) expect(ref).toContain(id)
   for (const id of ['concepts', 'recipes', 'validation', 'faq']) expect(guides).toContain(id)
   expect(idsOf('/sdk/versions/')).toContain('changelog')
+})
+
+it('the viewer isolates a class asked for by its exact IFC name', () => {
+  const app = readFileSync(resolve(__dirname, '../src/App.tsx'), 'utf8')
+  const handler = app.slice(app.indexOf("case 'ifcviewer:isolate': {")).slice(0, 700)
+  expect(handler).toContain('canonicalIfcType(msg.ifcType.toUpperCase())') // IfcWallStandardCase used to empty the scene
 })

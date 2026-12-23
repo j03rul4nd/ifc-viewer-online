@@ -21,7 +21,7 @@ const DATA_KINDS = [
 const CLOUD_ERRORS = [['service_disabled'], ['signed_out'], ['access_denied'], ['cancelled'], ['popup_blocked'], ['plan_required'], ['approval_required'], ['insufficient_scope · forbidden', 'scope'], ['storage_full · file_too_large', 'storage'], ['upload_missing · upload_mismatch · corrupt_download', 'transfer'], ['not_found'], ['rate_limited'], ['network · internal', 'network']]
 const SAMPLE_CALLS = [
   ['add', 'viewer.add("house.ifc", bytes)'], ['getStats', 'viewer.getStats()'], ['findElements', 'viewer.findElements({ ifcClass: "IfcDoor", limit: 3 })'],
-  ['isolate', 'viewer.isolate("IfcWallStandardCase")'], ['showAll', 'viewer.showAll()'], ['addSection', 'viewer.addSection({ axis: "y", offset: 4 })'], ['frame', 'viewer.frame({ view: "top" })'], ['validate', 'viewer.validate()'],
+  ['addSection', 'viewer.addSection({ level: "Level 1" })'], ['isolate', 'viewer.isolate("IfcWall")'], ['showAll', 'viewer.showAll()'], ['frame', 'viewer.frame({ view: "top" })'], ['validate', 'viewer.validate()'],
 ]
 
 export function renderDocs(c) {
@@ -164,17 +164,17 @@ ${h2('changelog', t('chgTitle'))}<ul class="log">${['chg122', 'chg121', 'chg120'
       const page = `<!doctype html>
 <html lang="${lang}">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(full)}</title>
-<meta name="description" content="${esc(short)}">
-<link rel="canonical" href="${SITE}${url(lang, path)}">
+<meta name="description" content="${esc(short)}" />
+<link rel="canonical" href="${SITE}${url(lang, path)}" />
 ${LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${url(l, path)}">`).join('\n')}
-<link rel="alternate" hreflang="x-default" href="${SITE}${url('en', path)}">
-<link rel="alternate" type="text/markdown" href="/sdk/sdk.md">
-<meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(short)}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${url(lang, path)}">
+<link rel="alternate" hreflang="x-default" href="${SITE}${url('en', path)}" />
+<link rel="alternate" type="text/markdown" href="/sdk/sdk.md" />
+<meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(short)}"><meta property="og:type" content="website"><meta property="og:url" content="${SITE}${url(lang, path)}" />
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('lp-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/fonts.css" />
 <style>${chrome.css}${foot.css}${CSS}</style>
 </head>
 <body data-page="${id}" data-base="${base}">

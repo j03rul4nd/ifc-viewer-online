@@ -115,7 +115,7 @@ describe('models', () => {
   it('opens one in the viewer, and never one that arrived damaged', async () => {
     session(); let hash = await sha(); answers['/v1/models/id-1/file'] = () => [200, { url: `${API}/files/x`, file_name: 'House.ifc', size_bytes: 3, file_hash: hash }]; answers['/files/x'] = () => [200, bytes]
     const add = vi.fn(async (name: string, b: ArrayBuffer) => `${name}:${b.byteLength}`), seen: number[] = []
-    expect(await make().open({ add }, 'id-1', { onProgress: (p) => seen.push(p.percent) })).toBe('House.ifc:3'); expect(seen.at(-1)).toBe(100)
+    expect(await make().open({ add }, 'id-1', { onProgress: (p) => seen.push(p.percent) })).toBe('House.ifc:3'); expect(seen[seen.length - 1]).toBe(100)
     expect(at('/files/x')[0].auth, 'the token never goes to storage').toBeNull()
     hash = '0'.repeat(64); await expect(make().open({ add }, 'id-1')).rejects.toMatchObject({ code: 'corrupt_download' }); expect(add).toHaveBeenCalledOnce()
   })

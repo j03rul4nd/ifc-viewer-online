@@ -116,9 +116,9 @@
     add: function () { return fetch('/Ifc2x3_Duplex_Architecture.ifc').then(function (r) { return r.arrayBuffer() }).then(function (b) { return viewer.add('house.ifc', b) }) },
     getStats: function () { return viewer.getStats() },
     findElements: function () { return viewer.findElements({ ifcClass: 'IfcDoor', limit: 3 }) },
-    isolate: function () { return viewer.isolate('IfcWallStandardCase') },
+    isolate: function () { return viewer.isolate('IfcWall') },
     showAll: function () { return viewer.showAll() },
-    addSection: function () { return viewer.addSection({ axis: 'y', offset: 4 }) },
+    addSection: function () { return viewer.addSection({ level: 'Level 1' }) },
     frame: function () { return viewer.frame({ view: 'top' }) },
     validate: function () { return viewer.validate() },
   }

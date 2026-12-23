@@ -89,6 +89,8 @@ const ADMIN_USER_IDS = new Set(['user_3LmQIZhfjNlCn5seaan6KVrLAnX', 'user_3GP6gq
 // Dedicated auth pages ride in the lazy vendor-auth chunk (they import
 // @clerk/*) — loaded only when /sign-in, /sign-up or /account is visited.
 const LazyConnectPage = React.lazy(() => import('./components/account/ConnectPage'))
+// The articles weigh more than the viewer's own code: only who goes to the blog from inside the app loads them.
+const LazyBlog = React.lazy(() => import('./components/Blog'))
 const LazyAuthPage = React.lazy(() => import('./components/account/AuthPage'))
 // "Request a feature" (signed-in users) and its founder read-back. Clerk-free.
 const LazyFeatureRequestModal = React.lazy(() => import('./components/account/FeatureRequestModal'))
@@ -136,7 +138,6 @@ import { useDualScreenStore } from './stores/dualScreenStore'
 import { useSplatStore } from './stores/splatStore'
 import { MobileSheet } from './components/mobile/MobileSheet'
 import OverlayHud from './components/OverlayHud'
-import Blog from './components/Blog'
 import PrivacyPolicy from './components/legal/PrivacyPolicy'
 import { ebookByRoute } from './lib/ebook'
 import TermsOfUse from './components/legal/TermsOfUse'
@@ -3603,7 +3604,8 @@ export default function App() {
           break
         }
         case 'ifcviewer:isolate': {
-          const type = typeof msg.ifcType === 'string' ? msg.ifcType.toUpperCase() : null
+          // IfcWallStandardCase is a wall here: asking for it by its real class must not empty the scene.
+          const type = typeof msg.ifcType === 'string' ? canonicalIfcType(msg.ifcType.toUpperCase()) : null
           handleSetIsolatedCategory(type)
           // frame: false (v1.15): a story step that sets its own shot next.
           if (type && msg.frame !== false) viewerRef.current?.frameCategory(type)
@@ -5668,15 +5670,17 @@ export default function App() {
             transition={{ duration: 0.25 }}
             data-route-scroller className="absolute inset-0 overflow-y-auto"
           >
-            <Blog
-              slug={blogSlug}
-              lang={blogLang}
-              onNavigateToPost={handleNavigateToBlogPost}
-              onNavigateToBlog={handleNavigateFromBlogToList}
-              onNavigateToLanding={handleNavigateToLanding}
-              landingTheme={landingTheme}
-              onToggleLandingTheme={handleToggleLandingTheme}
-            />
+            <React.Suspense fallback={null}>
+              <LazyBlog
+                slug={blogSlug}
+                lang={blogLang}
+                onNavigateToPost={handleNavigateToBlogPost}
+                onNavigateToBlog={handleNavigateFromBlogToList}
+                onNavigateToLanding={handleNavigateToLanding}
+                landingTheme={landingTheme}
+                onToggleLandingTheme={handleToggleLandingTheme}
+              />
+            </React.Suspense>
           </motion.div>
         )}
 

@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="zh">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>客户与他们的模型 — IFC Viewer SDK</title>
-<meta name="description" content="让已付费的 IFC Viewer Online 用户在您的工具中登录，打开其工作区中的模型并保存新模型。您永远看不到他们的密码，也不需要服务器。">
-<link rel="canonical" href="https://www.ifcvieweronline.eu/sdk/zh/accounts/">
+<meta name="description" content="让已付费的 IFC Viewer Online 用户在您的工具中登录，打开其工作区中的模型并保存新模型。您永远看不到他们的密码，也不需要服务器。" />
+<link rel="canonical" href="https://www.ifcvieweronline.eu/sdk/zh/accounts/" />
 <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/sdk/accounts/">
 <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/sdk/es/accounts/">
 <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/sdk/de/accounts/">
@@ -16,11 +16,11 @@
 <link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/sdk/zh/accounts/">
 <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/sdk/ja/accounts/">
 <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/sdk/th/accounts/">
-<link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/sdk/accounts/">
-<link rel="alternate" type="text/markdown" href="/sdk/sdk.md">
-<meta property="og:title" content="客户与他们的模型 — IFC Viewer SDK"><meta property="og:description" content="让已付费的 IFC Viewer Online 用户在您的工具中登录，打开其工作区中的模型并保存新模型。您永远看不到他们的密码，也不需要服务器。"><meta property="og:type" content="website"><meta property="og:url" content="https://www.ifcvieweronline.eu/sdk/zh/accounts/">
+<link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/sdk/accounts/" />
+<link rel="alternate" type="text/markdown" href="/sdk/sdk.md" />
+<meta property="og:title" content="客户与他们的模型 — IFC Viewer SDK"><meta property="og:description" content="让已付费的 IFC Viewer Online 用户在您的工具中登录，打开其工作区中的模型并保存新模型。您永远看不到他们的密码，也不需要服务器。"><meta property="og:type" content="website"><meta property="og:url" content="https://www.ifcvieweronline.eu/sdk/zh/accounts/" />
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('lp-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='light'}</script>
-<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/fonts.css" />
 <style>
 .lc-top.sn{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--r-ctl:8px;--sn-h:64px;--sn-hover:color-mix(in srgb,var(--lc-ink) 6%,transparent);--sn-in:cubic-bezier(.22,1,.36,1);--sn-sheet:cubic-bezier(.32,.72,0,1);color-scheme:dark;position:sticky;top:0;z-index:50;display:block;margin:0;padding:0;width:auto;max-width:none;text-align:left;background:var(--lc-canvas);border:0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:15px;line-height:1.3;letter-spacing:normal;-webkit-tap-highlight-color:transparent}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
@@ -773,9 +773,9 @@ document.querySelectorAll('.sn').forEach(function(h){mountSiteHeader(h)})})()</s
     add: function () { return fetch('/Ifc2x3_Duplex_Architecture.ifc').then(function (r) { return r.arrayBuffer() }).then(function (b) { return viewer.add('house.ifc', b) }) },
     getStats: function () { return viewer.getStats() },
     findElements: function () { return viewer.findElements({ ifcClass: 'IfcDoor', limit: 3 }) },
-    isolate: function () { return viewer.isolate('IfcWallStandardCase') },
+    isolate: function () { return viewer.isolate('IfcWall') },
     showAll: function () { return viewer.showAll() },
-    addSection: function () { return viewer.addSection({ axis: 'y', offset: 4 }) },
+    addSection: function () { return viewer.addSection({ level: 'Level 1' }) },
     frame: function () { return viewer.frame({ view: 'top' }) },
     validate: function () { return viewer.validate() },
   }
