@@ -875,6 +875,7 @@ function assemblePatch(
     setTint(hex) {
       if (disposed) return
       tint.set(hex)
+      levelWater.uMapLight.value.copy(tint)
       applyVisuals()
     },
 

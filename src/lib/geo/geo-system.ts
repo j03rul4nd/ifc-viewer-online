@@ -98,7 +98,7 @@ import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
-import { paintMapWater } from './map-water'
+import { paintMapWater, settleMapWater } from './map-water'
 import { seaDatumM, waterLevelAt } from './water-bed'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
@@ -3491,6 +3491,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       for (const m of materials) {
         const basic = m as THREE.MeshBasicMaterial
+        if (basic.name === 'surface-water') settleMapWater(basic.userData.uniforms, provider, currentLight()?.mapTint)
         if (!basic.isMeshBasicMaterial || basic.name === 'facade-unlit') continue
         // Water is the map's own water, in the map's own light (map-water).
         if (basic.userData.mapWater) {

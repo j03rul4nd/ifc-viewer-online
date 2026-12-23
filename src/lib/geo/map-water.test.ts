@@ -11,11 +11,13 @@ import shores from './__fixtures__/shorelines.json'
 import { getMapStyle, MAP_STYLE_IDS } from './basemap/map-styles'
 import { bboxAround } from './buildings'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
-import { attachLevelWater, createLevelWaterUniforms, mapWaterColor, paintMapWater, setLevelWater } from './map-water'
+import { attachLevelWater, createLevelWaterUniforms, mapWaterColor, paintMapWater, setLevelWater, settleMapWater } from './map-water'
 import { parseOsmFeatures } from './osm-features'
 import { buildSurfaceLayer, buildWaterMask, seaDistanceFor } from './osm-scene'
 import { createGroundFrame } from './ground-frame'
 import { waterExposureAt } from './water-exposure'
+import { BUILTIN_PROVIDERS } from './providers'
+import { createSurfaceMaterial } from './surface-shaders'
 
 const { anchor: [LAT, LON], halfM, ways } = shores.hotel
 const BOX = bboxAround(LAT, LON, halfM)
@@ -152,5 +154,26 @@ describe('the shore of a cut sea', () => {
     expect(mask(...at(50, 0))).toBe(true)
     // A house on the island is 20 m from the water, not in it.
     expect(waterExposureAt({ lat: LAT, lon: LON }, sea)!.distanceM).toBeGreaterThan(15)
+  })
+})
+
+describe('detailed water', () => {
+  const uniforms = () => createSurfaceMaterial('water', { sun: { azimuthDeg: 0, altitudeDeg: 45 } }).userData.uniforms
+
+  it('settles into the same colour the flat water takes, in the same light', () => {
+    const u = uniforms(), flat = new THREE.MeshBasicMaterial()
+    expect(u.uMapWaterMode.value).toBe(0)
+    for (const p of BUILTIN_PROVIDERS.filter((q) => mapWaterColor(q))) {
+      settleMapWater(u, p, '#8090a0')
+      paintMapWater(flat, p, '#8090a0')
+      expect(u.uMapWaterMode.value).toBe(1)
+      expect(u.uMapWater.value.getHex()).toBe(flat.color.getHex())
+    }
+  })
+
+  it('clears over a photograph', () => {
+    const u = uniforms()
+    settleMapWater(u, BUILTIN_PROVIDERS.find((p) => !mapWaterColor(p))!)
+    expect(u.uMapWaterMode.value).toBe(2)
   })
 })
