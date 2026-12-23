@@ -121,7 +121,7 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
     const place = chainFor(p, discipline), gidIn = !!f.projectGid && p.deliveries.some((d) => d.gid === f.projectGid)
     const mine: Found[] = []
     for (const stream of new Set(p.deliveries.map(streamOf))) {
-      const chain = inStream(p, stream), last = chain.at(-1)!
+      const chain = inStream(p, stream), last = chain[chain.length - 1]
       const s = share(last), same = chain.some((d) => d.sha256 === f.sha256) || (s !== null && s >= SAME_ELEMENTS)
       const codes = chain.flatMap((d) => containerCode(d.fileName) ?? []), sameCode = !!code && codes.includes(code)
       // Another container of the same discipline (…-0002) is another model: this chain is not its place.

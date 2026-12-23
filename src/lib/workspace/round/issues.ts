@@ -22,7 +22,7 @@ export interface Verdict {
   follow(g: string): string | null
 }
 
-const lastStatus = (i: Issue): Event | undefined => i.events.filter((e) => e.what === 'status').at(-1)
+const lastStatus = (i: Issue): Event | undefined => i.events.filter((e) => e.what === 'status').pop()
 /** Resolved from a round, and nobody touched its status since. */
 export const byRound = (i: Issue): boolean => { const e = lastStatus(i); return i.status === 'resolved' && e?.via === 'round' && e.to === 'resolved' }
 
@@ -40,7 +40,8 @@ export function proposeIssues(o: { project: Project; delivery: Delivery; issues:
 
     const keys = from.keys ?? [], states: string[] = keys.map((k) => v.key(from.rule, k))
     const now: string[] = [], before: string[] = [], late: string[] = []
-    for (const g of ids.values()) {
+    // Two exports later the same element can be twice in the issue, with its old id and the new one.
+    for (const g of new Set(ids.values())) {
       const x = v.element(from.rule, g)
       ;(x.state === 'left' ? now : late).push(...x.ids); before.push(g)
       // The elements of an empty property are examples: the property decides.
