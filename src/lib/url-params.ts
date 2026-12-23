@@ -76,6 +76,8 @@ export interface AppUrlParams {
   autoValidate: boolean
   /** `?expect=1`: the host is about to hand over a file (`ifcviewer:load-bytes`), so nobody is asked for one. */
   expect?: boolean
+  /** `?profile=quality`: the rules this page checks with, `none` for the ordinary ones, so its score is the one the host shows. */
+  profile?: string
   /** UI language code requested by the host (validated by the caller). */
   lang?: string
   /** Accent colour (validated `#rgb`/`#rrggbb`) to theme the viewer to a host. */
@@ -467,6 +469,7 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
     preset,
     autoValidate: parseBool(p.get('validate')) !== false,
     ...(parseBool(p.get('expect')) ? { expect: true } : {}),
+    ...(/^[a-z0-9-]{1,40}$/i.test(p.get('profile') ?? '') ? { profile: p.get('profile')! } : {}),
     lang,
     accent: accentHex,
     select: Number.isFinite(selectRaw) && selectRaw > 0 ? selectRaw : undefined,
