@@ -73,7 +73,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
     <Dialog title={r('New version')} onClose={() => onAnswer(null)} footer={<><Quiet className={quiet} onClick={() => { setPick(''); setScreen('choose') }}>{r('It is not this one')}</Quiet>{ready}</>}>
       {file}
       <p className="text-[16px]"><Place c={candidates[0]} p={find(candidates[0].projectId)} discipline={discipline} /></p>
-      <p className="mt-2 text-[13px] text-[var(--text-dim)]">{reasonText(r, candidates[0], find(candidates[0].projectId))}</p>
+      <p className="mt-2 text-[13px] text-[var(--text-dim)]">{line.older ? r('It is older than {{label}}, which you already have.', { label: line.older }) : reasonText(r, candidates[0], find(candidates[0].projectId))}</p>
     </Dialog>
   )
   if (screen === 'new') return (

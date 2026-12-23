@@ -5,13 +5,18 @@
 // for the other, and each is placed after the one before has been saved.
 
 import { useSyncExternalStore } from 'react'
-import type { IntakeProposal, IntakeReason, Round } from '../../../../lib/workspace/round/types'
+import type { IntakeProposal, Round } from '../../../../lib/workspace/round/types'
 import type { Opened, PrepareResult, Step } from '../../../../lib/workspace/round/prepare'
-import type { ProjectInput } from '../../../../lib/workspace/projects/model'
+import type { Project, ProjectInput } from '../../../../lib/workspace/projects/model'
+import type { Guess, PlanFile } from '../../../../lib/workspace/round/plan'
 
 export type Target = { projectId: string; stream: string; discipline?: string } | { newProject: ProjectInput; discipline?: string }
 /** What a person said about a file: where it goes, and how that is called on screen. */
-export interface Answer { to: Target; where: string }
+export interface Answer { to: Target; where: string; /** The app chose it, nobody said so: if it turns out to be another model, the app puts it right. */ auto?: boolean }
+/** One file of several: the ones for the same new project share its id until it exists. */
+export interface Goal extends Answer { shared?: string; stream: string; discipline: string }
+/** The files that came together, read and placed, waiting for one yes. */
+export interface Plan { batch: number; files: PlanFile[]; projects: readonly Project[]; guess: Guess }
 
 export type LineState = 'waiting' | 'opening' | 'asking' | 'working' | 'done' | 'failed'
 export type Trouble = 'not-ifc' | 'cut' | 'twin' | 'gone' | 'no-room' | 'failed'
@@ -24,11 +29,14 @@ export interface Line {
   at: number
   /** The project it was dropped on: nothing to ask. */
   into?: string
-  /** Came with others: what is clear for one is not asked again for the rest. */
-  batch?: boolean
+  /** Came with others: they are all read first, and placed in one go. */
+  batch?: number
+  goal?: Goal
   /** The delivery whose round is being made, when no file was dropped. */
   make?: string
   opened?: Opened
+  /** It looks older than this version. */
+  older?: string
   where?: string
   step?: Step
   pct: number
@@ -41,17 +49,24 @@ export interface Line {
 /** The work itself, so the queue can be tested without engines. */
 export interface Engine {
   open(file: File, signal: AbortSignal): Promise<Opened>
+  /** What it says of itself, without keeping the file in memory. */
+  look(file: File, signal: AbortSignal): Promise<Omit<PlanFile, 'key'>>
+  plan(files: PlanFile[], into?: string): Promise<Omit<Plan, 'batch' | 'files'>>
+  /** What each file does when nobody had to be asked. */
+  goals(p: Plan): Map<number, Goal>
+  /** The chain of a discipline, as the project is now. */
+  chain(projectId: string, discipline: string): string
+  /** The version it is older than, by their names. */
+  older(projectId: string, stream: string, fileName: string): string | null
   /** The same file, looking only at one project. */
   within(o: Opened, projectId: string): IntakeProposal
-  prepare(o: { opened: Opened; to: Target; droppedAt: number; signal: AbortSignal; onStep: (s: Step, pct: number) => void }): Promise<PrepareResult>
+  prepare(o: { opened: Opened; to: Target; auto?: boolean; droppedAt: number; signal: AbortSignal; onStep: (s: Step, pct: number) => void }): Promise<PrepareResult>
   make(projectId: string, deliveryId: string, o: { signal: AbortSignal; onStep: (s: Step, pct: number) => void }): Promise<Round | null>
   trouble(err: unknown): Trouble
   /** What the line says of a place nobody had to choose. */
   place(projectId: string, label: string): string
 }
 
-/** Strong enough to go on without a click when several files came together. */
-const SURE: readonly IntakeReason[] = ['same-elements', 'same-code', 'same-project-id']
 export const isIfcName = (name: string): boolean => /\.ifc$/i.test(name)
 
 /** How much of the wait each step is, more or less. */
@@ -61,7 +76,9 @@ interface Job { file?: File; make?: { projectId: string; deliveryId: string } }
 
 export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, idle: boolean) => void = () => undefined) {
   let lines: readonly Line[] = []
-  let seq = 0, busy = false, agreed = false
+  let seq = 0, batches = 0, busy = false, plan: Plan | null = null, planned: ((g: ReadonlyMap<number, Goal> | null) => void) | null = null
+  /** The new projects of a plan that exist already, and the plans where one could not be made as said. */
+  const homes = new Map<string, string>(), changed = new Set<number>()
   const jobs = new Map<number, Job>(), stops = new Map<number, AbortController>(), answers = new Map<number, (a: Answer | null) => void>()
   const subs = new Set<() => void>()
   const set = (next: readonly Line[]): void => { lines = next; subs.forEach((s) => s()) }
@@ -97,12 +114,13 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       change(id, { state: 'opening' })
       const opened = await e.open(job.file!, signal), line = find(id)
       if (signal.aborted || !line) return
-      const answer = await place(e, line, opened)
+      const goal = line.goal, answer = goal ? { ...goal, to: resolve(e, line.batch!, goal) } : await place(e, line, opened)
       if (signal.aborted) return
       if (!answer) { remove(id); return }
-      agreed = true
       change(id, { state: 'working', where: answer.where, opened: undefined, step: 'rules', pct: 0 })
-      const r = await e.prepare({ opened, to: answer.to, droppedAt: line.at, signal, onStep })
+      const r = await e.prepare({ opened, to: answer.to, auto: answer.auto, droppedAt: line.at, signal, onStep })
+      if (r.ok && goal?.shared) homes.set(`${line.batch}|${goal.shared}`, r.projectId)
+      else if (!r.ok && goal?.shared) changed.add(line.batch!)
       if (signal.aborted) return
       if (r.ok) finish(id, { projectId: r.projectId, deliveryId: r.delivery.id, kept: r.kept })
       else if (r.why === 'stopped') remove(id)
@@ -114,14 +132,56 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
     }
   }
 
-  /** Where it goes: said by the drop, clear after the first of several, or asked. */
+  /** A new project is made by the first of its files that gets there. */
+  function resolve(e: Engine, batch: number, g: Goal): Target {
+    const id = g.shared && homes.get(`${batch}|${g.shared}`)
+    if (!id) return g.to
+    // When one of them was stopped or failed, the chains are not the ones of the plan.
+    return { projectId: id, stream: changed.has(batch) ? e.chain(id, g.discipline) : g.stream, discipline: g.discipline }
+  }
+
+  /** Reads all the files that came together, places them, and asks once if there is something to ask. */
+  async function together(batch: number): Promise<void> {
+    const files: PlanFile[] = [], mine = (): Line[] => lines.filter((l) => l.batch === batch)
+    const e = await engine()
+    for (const { id } of mine().filter((l) => l.state === 'waiting')) {
+      const job = jobs.get(id)
+      if (!job) continue
+      const ctl = new AbortController()
+      stops.set(id, ctl); change(id, { state: 'opening' })
+      try {
+        const seen = await e.look(job.file!, ctl.signal)
+        if (find(id)) { files.push({ key: id, ...seen }); change(id, { state: 'waiting' }) }
+      } catch (err) { if (!ctl.signal.aborted) fail(id, e.trouble(err)) }
+    }
+    const left = files.filter((f) => find(f.key))
+    if (!left.length) return
+    const p: Plan = { batch, files: left, ...(await e.plan(left, find(left[0].key)?.into)) }
+    let goals: ReadonlyMap<number, Goal> | null = null
+    if (p.guess.clear) goals = e.goals(p)
+    else {
+      plan = p
+      set(lines.map((l) => (l.batch === batch && l.state === 'waiting' ? { ...l, state: 'asking' } : l)))
+      goals = await new Promise((res) => { planned = res })
+      plan = null; planned = null
+      // Everything else was said on that screen, the ones that could not be read too.
+      for (const l of mine()) if (!goals?.has(l.id)) remove(l.id)
+    }
+    for (const a of p.guess.aside) if (!goals?.has(a.key) && find(a.key)) fail(a.key, 'twin', { label: a.of })
+    if (!goals) return
+    const go = [...goals].flatMap(([id, goal]) => { const l = find(id); return l ? [{ ...l, state: 'waiting' as const, goal, where: goal.where }] : [] }), ids = new Set(go.map((l) => l.id)), at = lines.findIndex((l) => ids.has(l.id)), rest = lines.filter((l) => !ids.has(l.id))
+    set([...rest.slice(0, Math.max(0, at)), ...go, ...rest.slice(Math.max(0, at))])
+  }
+
+  /** Where it goes: said by the drop, clear by itself, or asked. */
   function place(e: Engine, l: Line, opened: Opened): Promise<Answer | null> {
     const p = l.into ? e.within(opened, l.into) : opened.proposal
     if (p.kind !== 'twin') {
-      const c = l.into ? (p.kind === 'sure' ? p.pick : p.kind === 'ask' ? p.candidates[0] : null) : p.kind === 'sure' && l.batch && agreed && p.pick.reasons.some((r) => SURE.includes(r)) ? p.pick : null
-      if (c) return Promise.resolve({ to: { projectId: c.projectId, stream: c.stream, discipline: p.discipline }, where: e.place(c.projectId, c.label) })
+      const c = p.kind === 'sure' ? p.pick : l.into && p.kind === 'ask' ? p.candidates[0] : null, older = c && e.older(c.projectId, c.stream, l.name)
+      if (c && !older) return Promise.resolve({ to: { projectId: c.projectId, stream: c.stream, discipline: p.discipline }, where: e.place(c.projectId, c.label), auto: !l.into })
+      if (older) change(l.id, { older })
       // Dropped on a project whose files carry another code: worth the one question.
-      if (l.into && !(p.kind === 'new' && p.foreign)) return Promise.resolve({ to: { projectId: l.into, stream: '', discipline: p.discipline }, where: e.place(l.into, '') })
+      if (l.into && !older && !(p.kind === 'new' && p.foreign)) return Promise.resolve({ to: { projectId: l.into, stream: '', discipline: p.discipline }, where: e.place(l.into, '') })
     }
     return new Promise((res) => { answers.set(l.id, res); change(l.id, { state: 'asking', opened: { ...opened, proposal: p } }) })
   }
@@ -134,21 +194,25 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
   function pump(): void {
     if (busy) return
     const next = lines.find((l) => l.state === 'waiting')
-    if (!next) { agreed = false; return }
+    if (!next) return
     busy = true
-    void run(next.id).finally(() => { busy = false; pump() })
+    void (next.batch !== undefined && !next.goal ? together(next.batch).catch(() => { for (const l of lines) if (l.batch === next.batch && !l.goal && l.state !== 'failed') fail(l.id, 'failed') }) : run(next.id)).finally(() => { busy = false; pump() })
   }
 
   return {
     get: (): readonly Line[] => lines,
+    /** The question about several files, while there is one. */
+    plan: (): Plan | null => plan,
+    /** Which files go where, in the order they will be done; null takes none. */
+    agree(goals: ReadonlyMap<number, Goal> | null): void { planned?.(goals) },
     subscribe: (cb: () => void) => { subs.add(cb); return () => { subs.delete(cb) } },
     /** Names in order (P01 before P02), whatever order the browser gives them in. */
     take(files: readonly File[], o: { into?: string } = {}): void {
-      const at = Date.now(), batch = files.filter((f) => isIfcName(f.name)).length > 1
+      const at = Date.now(), batch = files.filter((f) => isIfcName(f.name)).length > 1 ? ++batches : undefined
       const add = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map((file): Line => {
         const id = ++seq, ok = isIfcName(file.name)
         if (ok) jobs.set(id, { file })
-        return { id, name: file.name, at, pct: 0, ...(o.into ? { into: o.into } : {}), ...(batch ? { batch } : {}), ...(ok ? { state: 'waiting' as const } : { state: 'failed' as const, trouble: 'not-ifc' as const }) }
+        return { id, name: file.name, at, pct: 0, ...(o.into ? { into: o.into } : {}), ...(batch !== undefined ? { batch } : {}), ...(ok ? { state: 'waiting' as const } : { state: 'failed' as const, trouble: 'not-ifc' as const }) }
       })
       set([...lines, ...add]); pump()
     },

@@ -249,6 +249,8 @@ export interface FileFacts {
   projectName: string
   /** Some GlobalIds of its elements, spread over the file. */
   sample: string[]
+  /** When it was exported, by its own header. */
+  exported?: string
   /** Discipline its elements point to (lib/federation codes), when it is clear. The file name goes first. */
   discipline?: string
 }

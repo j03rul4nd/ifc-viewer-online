@@ -19,7 +19,7 @@ import { loadPerson } from '../projects/gate'
 import { addDelivery, checkKey, createProject, inStream, isRequirement, latestIn, previous, sameFile, streamOf, type Delivery, type Project, type ProjectInput, type StoredIssue } from '../projects/model'
 import { changeProjects, getFindings, keepFile, keptFile, loadProjects, putIssues } from '../projects/store'
 import { compareVersions, type Comparison, type RoundSide } from './compute'
-import { isCutShort, readFacts } from './facts'
+import { allIds, isCutShort, readFacts } from './facts'
 import { proposeIntake } from './intake'
 import { autoReopen, carryDecisions, decide, markDone } from './issues'
 import { dropKnownIds, getKnownIds, getRound, getSnapshot, putRound, putSnapshot } from './store'
@@ -53,6 +53,22 @@ const find = (id: string): Project | undefined => loadProjects().find((p) => p.i
 
 // ── The file, and where it goes ───────────────────────────────────────────────
 
+/** The elements of the last version of each model: the ones asked for first, then the newest. */
+export async function knownIds(projects: readonly Project[], first: readonly string[] = []): Promise<Map<string, ReadonlySet<string>>> {
+  const lasts = projects.filter((p) => !p.archived).flatMap((p) => [...new Set(p.deliveries.map(streamOf))].map((s) => latestIn(p, s)!)).sort((a, b) => b.at.localeCompare(a.at))
+  return getKnownIds([...new Set([...first, ...lasts.map((d) => d.id)])].slice(0, MAX_KNOWN))
+}
+
+/** What a file says of itself, for several that came together: its bytes are not kept. Throws as openFile. */
+export async function lookAt(file: File, signal?: AbortSignal): Promise<{ facts: FileFacts; ids: ReadonlySet<string> }> {
+  if (signal?.aborted) throw stopped()
+  const { bytes, sha256 } = await hashFile(file)
+  if (isCutShort(bytes)) throw new DamagedIfcError(file.name)
+  await breathe()
+  if (signal?.aborted) throw stopped()
+  return { facts: readFacts({ name: file.name, bytes, sha256 }), ids: allIds(bytes) }
+}
+
 /** Throws NotIfcError (DamagedIfcError when it is one cut short), or AbortError. */
 export async function openFile(file: File, signal?: AbortSignal): Promise<Opened> {
   const t = performance.now()
@@ -66,8 +82,7 @@ export async function openFile(file: File, signal?: AbortSignal): Promise<Opened
   let proposal = proposeIntake(projects, facts)
   if (proposal.kind !== 'twin') {
     const first = proposal.kind === 'sure' ? [proposal.pick, ...proposal.others] : proposal.kind === 'ask' ? proposal.candidates : []
-    const lasts = projects.filter((p) => !p.archived).flatMap((p) => [...new Set(p.deliveries.map(streamOf))].map((s) => latestIn(p, s)!)).sort((a, b) => b.at.localeCompare(a.at))
-    const known = await getKnownIds([...new Set([...first.flatMap((c) => c.afterId ?? []), ...lasts.map((d) => d.id)])].slice(0, MAX_KNOWN))
+    const known = await knownIds(projects, first.flatMap((c) => c.afterId ?? []))
     if (known.size) proposal = proposeIntake(projects, facts, known)
   }
   if (signal?.aborted) throw stopped()

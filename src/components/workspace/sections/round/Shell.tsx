@@ -8,6 +8,7 @@ import { Quiet } from '../../ui'
 import { useTx } from '../../i18n'
 import { openWorkspace } from '../MyChecklist'
 import IntakeDialog from './IntakeDialog'
+import PlanDialog from './PlanDialog'
 import { onLineDone, session, useLines, type Line } from './session'
 import { filesFrom, hasFiles } from './drop'
 import { roundPath } from './view'
@@ -63,7 +64,7 @@ function Row({ l }: { l: Line }) {
       <div className="flex items-center gap-3">
         <div className="flex-1 min-w-0">
           <p className="text-[13.5px] font-medium truncate" title={l.name}>{l.where || l.name}</p>
-          <p className={`text-[12.5px] ${l.state === 'failed' ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{says}</p>
+          <p className={`text-[12.5px] ${l.state === 'failed' && l.trouble !== 'twin' ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{says}</p>
         </div>
         {l.result && <Quiet className="shrink-0 !h-[44px] sm:!h-[32px]" onClick={() => { const { projectId, deliveryId } = l.result!; session.close(l.id); openWorkspace(roundPath(projectId, deliveryId)) }}>{r('See the round')}</Quiet>}
         {ended
@@ -84,8 +85,9 @@ const projectHere = (): string | undefined => /\/workspace\/projects\/([^/]+)/.e
 export default function RoundShell() {
   const r = useR(), over = useDropAnywhere(), lines = useLines()
   const asking = lines.find((l) => l.state === 'asking')
-  // The one with a question is in its dialog.
-  const bar = lines.filter((l) => l !== asking)
+  const plan = asking?.batch !== undefined && !asking.opened ? session.plan() : null
+  // What is being asked is in its dialog, with the files of the same drop that could not be read.
+  const bar = lines.filter((l) => (plan ? l.batch !== plan.batch || (l.state !== 'asking' && l.state !== 'failed') : l !== asking))
   const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || l.state === 'asking')
   // Where the person was when they said yes: the round opens by itself only if they are still there.
   const stayed = useRef(new Map<number, string>()), now = useRef(lines)
@@ -125,7 +127,8 @@ export default function RoundShell() {
         </div>
       )}
       {/* The name comes with the question: one at a time. */}
-      {asking && <IntakeDialog key={asking.id} line={asking} here={projectHere()} onAnswer={(a) => { if (a) note(asking.id); session.answer(asking.id, a) }} />}
+      {plan && <PlanDialog key={`plan${plan.batch}`} plan={plan} lines={lines.filter((l) => l.batch === plan.batch)} onAnswer={(g) => { for (const id of g?.keys() ?? []) note(id); session.agree(g) }} />}
+      {asking && !plan && <IntakeDialog key={asking.id} line={asking} here={projectHere()} onAnswer={(a) => { if (a) note(asking.id); session.answer(asking.id, a) }} />}
       <p className="sr-only" role="status" aria-live="polite">{said}</p>
       {bar.length > 0 && (
         <>
