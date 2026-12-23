@@ -1,0 +1,151 @@
+{
+  "meta": {
+    "title": "Abrechnung · IFC Viewer Online"
+  },
+  "brand": "IFC Viewer Online",
+  "contact": "Fragen zu einer Zahlung? Schreib uns an {{email}}.",
+  "home": "Zur Startseite",
+  "account": "Zu deinem Konto",
+  "openViewer": "Viewer öffnen",
+  "pricing": "Pläne und Preise ansehen",
+  "retry": "Erneut versuchen",
+  "manage": "Abrechnung verwalten",
+  "price": {
+    "month": "{{amount}} pro Monat, inkl. MwSt.",
+    "year": "{{amount}} pro Jahr, inkl. MwSt.",
+    "once": "{{amount}}, einmalig, inkl. MwSt."
+  },
+  "signedOut": {
+    "title": "Melde dich an, um deinen Plan zu sehen",
+    "body": "Deine Zahlung ist sicher. Melde dich mit dem Konto an, mit dem du bezahlt hast, um abzuschließen.",
+    "cta": "Anmelden"
+  },
+  "success": {
+    "checkingTitle": "Zahlung wird bestätigt…",
+    "checkingBody": "Die Zahlung ist eingegangen. Wir stellen dein Konto auf {{plan}} um; das dauert meist nur ein paar Sekunden.",
+    "doneTitle": "Willkommen bei Pro",
+    "doneBody": "Dein Konto ist jetzt Pro und alles ist bereit. Die Rechnung ist per E-Mail unterwegs.",
+    "slowTitle": "Deine Zahlung ist eingegangen. Die Aktivierung dauert etwas länger",
+    "slowBody": "Du musst nichts weiter tun: Dein Plan wird in ein, zwei Minuten von selbst aktiviert. Du kannst jetzt erneut prüfen oder uns schreiben, falls nicht.",
+    "check": "Erneut prüfen",
+    "projectDoneTitle": "Ihre Firma hat jetzt Projekt",
+    "projectDoneBody": "Der Plan ist für Ihre Firma und ihr Team aktiv. Die Rechnung ist per E-Mail unterwegs.",
+    "apiDoneTitle": "Ihr API-Plan ist aktiv",
+    "apiDoneBody": "Ihr Schlüssel und Ihre {{checks}} Prüfungen im Monat sind bereit. Erstellen Sie den Schlüssel in Ihrem Konto und halten Sie ihn geheim.",
+    "apiKey": "API-Schlüssel erstellen",
+    "reportCheckingBody": "Die Zahlung ist durch. Wir schreiben Ihrem Konto die Berichte gut; das dauert meist ein paar Sekunden.",
+    "reportSlowBody": "Sie müssen nichts weiter tun: Die Berichte erscheinen in ein, zwei Minuten von selbst in Ihrem Konto. Sie können jetzt erneut prüfen oder uns schreiben, falls nicht.",
+    "reportDoneTitle": "Ihre Berichte sind in Ihrem Konto",
+    "reportDoneBody": "Nutzen Sie sie für jedes Modell, das Sie liefern; jeder bleibt {{months}} Monate erhalten. Die Rechnung ist per E-Mail unterwegs."
+  },
+  "canceled": {
+    "title": "Es wurde nichts belastet",
+    "body": "Du hast die Zahlungsseite vor dem Bezahlen verlassen. Deine Karte wurde nicht belastet und dein Plan ist unverändert."
+  },
+  "portal": {
+    "loading": "Plan wird gelesen…",
+    "active": {
+      "title": "Dein Pro-Plan ist aktiv",
+      "body": "Nichts hat sich geändert. Karte, Plan und Rechnungen sind auf dem neuesten Stand."
+    },
+    "renewed": {
+      "title": "Dein Pro-Plan läuft weiter",
+      "body": "Die Kündigung ist zurückgenommen. Der Plan verlängert sich wie gewohnt."
+    },
+    "cancelScheduled": {
+      "title": "Dein Plan wird enden",
+      "body": "Du behältst Pro bis zum Ende des bezahlten Zeitraums und wirst nicht erneut belastet. Du kannst ihn bis dahin jederzeit fortsetzen."
+    },
+    "changed": {
+      "title": "Dein Plan wurde geändert",
+      "month": "Du zahlst jetzt monatlich.",
+      "year": "Du zahlst jetzt jährlich."
+    },
+    "pastDue": {
+      "title": "Deine letzte Zahlung ist fehlgeschlagen",
+      "body": "Pro bleibt aktiv, während du deine Karte aktualisierst."
+    },
+    "ended": {
+      "title": "Dein Pro-Plan ist beendet",
+      "body": "Dein Konto ist auf Free. Alles, was kostenlos war, bleibt kostenlos."
+    },
+    "none": {
+      "title": "Kein Abonnement für dieses Konto",
+      "body": "Dieses Konto hat noch keinen bezahlten Plan."
+    },
+    "updated": {
+      "title": "Zurück aus dem Abrechnungsportal",
+      "body": "Jede Änderung, die du dort vorgenommen hast, ist gespeichert und wird automatisch übernommen. Dein Plan bleibt Pro."
+    }
+  },
+  "error": {
+    "title": "Die Zahlungsseite konnte nicht geöffnet werden",
+    "body": "Bei uns oder bei der Verbindung ist etwas schiefgegangen. Es wurde nichts belastet. Versuche es gleich noch einmal.",
+    "portalTitle": "Das Abrechnungsportal konnte nicht geöffnet werden",
+    "portalBody": "Bei uns oder bei der Verbindung ist etwas schiefgegangen. Dein Plan ist unverändert. Versuche es gleich noch einmal."
+  },
+  "disabled": {
+    "title": "Zahlungen sind noch nicht geöffnet",
+    "body": "{{plan}} startet bald. Hinterlass deine E-Mail und wir schreiben dir, sobald Zahlungen möglich sind. Keine Karte, keine Verpflichtung.",
+    "email": "E-Mail",
+    "submit": "Benachrichtige mich",
+    "sending": "Wird gespeichert…",
+    "done": "Du stehst auf der Liste. Wir schreiben an {{email}}, sobald Zahlungen möglich sind.",
+    "failed": "Das konnte gerade nicht gespeichert werden. Versuche es gleich noch einmal."
+  },
+  "facts": {
+    "plan": "Plan",
+    "renewal": "Nächste Verlängerung",
+    "end": "Endet am",
+    "reports": "Verfügbare Berichte",
+    "checks": "Enthaltene Prüfungen im Monat"
+  },
+  "buy": {
+    "metaTitle": "{{plan}} · IFC Viewer Online",
+    "title": "{{plan}} kaufen",
+    "intro": {
+      "pro": "Für alle, die Modelle verschicken: jede Revision geprüft und jeder Bericht mit Ihrem Namen.",
+      "project": "Für Unternehmen, die auf einem Projekt Modelle empfangen: Zulieferer prüfen vor dem Senden gegen Ihre Anforderungen.",
+      "report": "Ein zertifizierter Bericht für ein Modell, das Sie liefern, einmal bezahlt. Kein Abo.",
+      "api": "Prüfen Sie IFC-Dateien aus Ihrer eigenen Software über die API."
+    },
+    "interval": {
+      "label": "Abrechnung",
+      "year": "Jährlich",
+      "month": "Monatlich"
+    },
+    "pack": {
+      "label": "Berichte",
+      "pack5": "{{n}}er-Paket",
+      "single": "Ein Bericht"
+    },
+    "projects": "Aktive Projekte",
+    "seats": "{{n}} Nutzer pro Projekt inklusive",
+    "saving": "Zwölf Monatszahlungen wären {{amount}}.",
+    "apiChecks": "{{n}} Prüfungen im Monat inklusive, danach {{c}} pro Prüfung.",
+    "reportKept": "Jeder Bericht bleibt {{n}} Monate in Ihrem Konto.",
+    "founder": {
+      "badge": "Gründerangebot",
+      "firstYear": "{{amount}} im ersten Jahr, danach {{list}} im Jahr. Inkl. MwSt.",
+      "line": "−{{pct}} % im ersten Jahr · noch {{left}} von {{total}} Plätzen · bis {{date}}",
+      "monthlyHint": "Jährlich zahlen und das Gründerangebot erhalten: −{{pct}} % im ersten Jahr."
+    },
+    "company": "Firmenname",
+    "companyHint": "Plan und Rechnung gehen an diese Firma. Leer lassen, um Ihre aktuelle Firma zu verwenden.",
+    "conflict": {
+      "title": "Sie haben bereits {{plan}}",
+      "body": "Um Abrechnungszeitraum, Projektanzahl oder Karte zu ändern, öffnen Sie das Abrechnungsportal."
+    },
+    "rateLimited": "Zu viele Versuche in kurzer Zeit. Versuchen Sie es in {{seconds}} s erneut.",
+    "rateLimitedNoTime": "Zu viele Versuche in kurzer Zeit. Warten Sie einen Moment und versuchen Sie es erneut.",
+    "companyRequired": "Projekt kauft ein Unternehmen: Geben Sie oben seinen Namen ein.",
+    "orgsUnavailable": "Der Kauf für Unternehmen ist noch nicht geöffnet. Schreiben Sie uns, wir richten es für Sie ein.",
+    "forbidden": "Nur der Inhaber der Firma kann einen Plan für sie kaufen.",
+    "continue": "Weiter zur Zahlung",
+    "opening": "Sichere Zahlungsseite wird geöffnet…",
+    "signIn": "Anmelden und fortfahren",
+    "secure": "Sie zahlen auf der sicheren Seite von Stripe. Jederzeit in Ihrem Konto kündbar; der Plan bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
+    "secureOnce": "Sie zahlen einmal auf der sicheren Seite von Stripe. Die Rechnung kommt per E-Mail.",
+    "questions": "Fragen vor dem Kauf? Schreiben Sie an"
+  }
+}

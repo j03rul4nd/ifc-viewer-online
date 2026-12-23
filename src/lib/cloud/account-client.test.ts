@@ -3,7 +3,7 @@
 // Result everywhere (D-12), bearer token attached, envelope codes mapped.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApiKey, createCheckout, getEntitlement, listApiKeys, revokeApiKey } from './account-client'
+import { createApiKey, createCheckout, getEntitlement, getFounderStatus, listApiKeys, parseFounderStatus, revokeApiKey } from './account-client'
 
 const API_URL = 'https://api.example.test'
 let fetchSpy: ReturnType<typeof vi.fn>
@@ -66,5 +66,66 @@ describe('account-client', () => {
     const r = await createCheckout('tok', { plan: 'pro', interval: 'year' })
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.error.code).toBe('network')
+  })
+})
+
+describe('account-client billing (T-492)', () => {
+  it('maps a bare 409 / 403 / 429 to conflict / forbidden / rate_limited, with Retry-After', async () => {
+    fetchSpy.mockResolvedValueOnce(new Response('nope', { status: 409 }))
+    const a = await createCheckout('tok', { plan: 'pro', interval: 'year' })
+    expect(!a.ok && a.error.code).toBe('conflict')
+    fetchSpy.mockResolvedValueOnce(new Response('{}', { status: 403 }))
+    const b = await createCheckout('tok', { plan: 'project', interval: 'year', projects: 1 })
+    expect(!b.ok && b.error.code).toBe('forbidden')
+    fetchSpy.mockResolvedValueOnce(new Response('{}', { status: 429, headers: { 'retry-after': '20' } }))
+    const c = await createCheckout('tok', { plan: 'report', pack: 'pack5' })
+    expect(!c.ok && c.error).toMatchObject({ code: 'rate_limited', retryAfterSeconds: 20 })
+    // A bare 503 is an outage, not "payments are off".
+    fetchSpy.mockResolvedValueOnce(new Response('down', { status: 503 }))
+    const d = await createCheckout('tok', { plan: 'api' })
+    expect(!d.ok && d.error.code).toBe('internal')
+    fetchSpy.mockResolvedValueOnce(jsonResponse(409, { error: { code: 'company_required', message: 'x' } }))
+    const e = await createCheckout('tok', { plan: 'project', interval: 'month', projects: 1 })
+    expect(!e.ok && e.error.code).toBe('company_required')
+  })
+
+  it('companies off in Clerk (503 orgs_unavailable) keep their code, so the buy page can say it', async () => {
+    fetchSpy.mockResolvedValueOnce(jsonResponse(503, { error: { code: 'orgs_unavailable', message: 'x' } }))
+    const r = await createCheckout('tok', { plan: 'project', interval: 'year', projects: 1, company: 'Acme' })
+    expect(!r.ok && r.error.code).toBe('orgs_unavailable')
+    const { startCheckout, resetCheckoutLock } = await import('../billing/billing-actions')
+    resetCheckoutLock()
+    fetchSpy.mockResolvedValueOnce(jsonResponse(503, { error: { code: 'orgs_unavailable', message: 'x' } }))
+    const nav = { redirect: vi.fn(), toReturn: vi.fn() }
+    expect(await startCheckout('tok', { plan: 'project', interval: 'year', projects: 1, company: 'Acme' }, { nav: nav as never })).toEqual({ kind: 'orgs_unavailable' })
+    expect(nav.toReturn).not.toHaveBeenCalled()
+  })
+
+  it('sends the order exactly as the contract says (no prices, no price ids)', async () => {
+    fetchSpy.mockResolvedValueOnce(jsonResponse(200, { url: 'https://checkout.stripe.com/x', founderApplied: true }))
+    const r = await createCheckout('tok', { plan: 'report', pack: 'single' })
+    expect(r.ok && r.value).toEqual({ url: 'https://checkout.stripe.com/x', founderApplied: true })
+    const [url, init] = fetchSpy.mock.calls[0]
+    expect(url).toBe(`${API_URL}/billing/checkout`)
+    expect(JSON.parse(init.body)).toEqual({ plan: 'report', pack: 'single' })
+  })
+
+  it('founder status: validated, cached 60 s, null on anything odd', async () => {
+    expect(parseFounderStatus({ open: true, remaining: 12.7, closesOn: '2027-01-31T22:59:59Z' })).toEqual({ open: true, remaining: 12, closesOn: '2027-01-31' })
+    expect(parseFounderStatus({ open: 'yes', remaining: 1, closesOn: '2027-01-31' })).toBeNull()
+    expect(parseFounderStatus({ open: true, remaining: Number.NaN, closesOn: '2027-01-31' })).toBeNull()
+    expect(parseFounderStatus({ open: true, remaining: 3, closesOn: 'soon' })).toBeNull()
+    expect(parseFounderStatus(null)).toBeNull()
+
+    const f = vi.fn(async () => jsonResponse(200, { open: true, remaining: 40, closesOn: '2027-01-31' }))
+    const first = await getFounderStatus({ fetchImpl: f as unknown as typeof fetch, now: 1_000_000, fresh: true })
+    expect(first).toEqual({ open: true, remaining: 40, closesOn: '2027-01-31' })
+    expect((f.mock.calls[0] as unknown[])[0]).toBe(`${API_URL}/billing/founder`)
+    // No Authorization header: the endpoint is public.
+    expect((f.mock.calls[0] as unknown[])[1]).not.toHaveProperty('headers')
+    await getFounderStatus({ fetchImpl: f as unknown as typeof fetch, now: 1_030_000 })
+    expect(f).toHaveBeenCalledTimes(1)
+    const down = vi.fn(async () => { throw new Error('offline') })
+    expect(await getFounderStatus({ fetchImpl: down as unknown as typeof fetch, now: 2_000_000, fresh: true })).toBeNull()
   })
 })
