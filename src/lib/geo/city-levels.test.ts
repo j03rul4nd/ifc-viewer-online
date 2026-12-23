@@ -337,3 +337,18 @@ describe('tracks under the ramps of an interchange', () => {
     expect(all).toBeGreaterThan(without)
   })
 })
+
+describe('a tunnel in the simple view', () => {
+  it('paints no trace over the street once its mouths are drawn', () => {
+    const s = site('tunnel mouth')
+    const simple: LayerMeshOptions = { ...s.opts, quality: 'simple' }
+    const under = s.features.filter((f) => f.kind === 'road' && f.vertical?.structure === 'tunnel')
+    expect(under.length).toBeGreaterThan(0)
+    let painted = 0
+    buildLinearLayer(under, 'road', simple)?.object.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (m.isMesh && m.name === 'osm-road') painted += m.geometry.getAttribute('position').count
+    })
+    expect(painted).toBe(0)
+  })
+})

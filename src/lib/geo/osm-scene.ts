@@ -3424,7 +3424,9 @@ export function* linearLayerSteps(
           const midC = ribbon.centre[i].clone().lerp(ribbon.centre[i + 1], (t0 + t1) / 2)
           if (test.at(ribbon, midC.x, midC.y)) continue
           if (buriedAt(midC.x, midC.y)) {
-            if (opts.quality !== 'detailed') pushTunnelTrace(
+            // Where the mouths are drawn the road is seen to go under: a trace
+            // across the streets above it would be a dark road that is not there.
+            if (opts.quality !== 'detailed' && !works) pushTunnelTrace(
               ribbon.centre[i].clone().lerp(ribbon.centre[i + 1], t0),
               ribbon.centre[i].clone().lerp(ribbon.centre[i + 1], t1),
               ribbon.halfWidths[i], ribbon.tone,
