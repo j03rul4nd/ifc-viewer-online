@@ -129,7 +129,7 @@
           "name": "Which IFC versions does it read?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC2x3, IFC4, IFC4x1 and IFC4x3, as .ifc files or inside .ifczip and .zip archives. Files of 2 GB or more are refused."
+            "text": "IFC2x3, IFC4, IFC4x1 and IFC4x3, as .ifc files or inside .ifczip and .zip archives. Files over 1.5 GB are refused."
           }
         },
         {
@@ -540,7 +540,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <a href="/" class="btn">Validate an IFC file</a>
           <a href="/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">or open the sample model</a>
         </div>
-        <p class="note">No account. IFC2x3, IFC4, IFC4x1 and IFC4x3, up to 2 GB per file.</p>
+        <p class="note">No account. IFC2x3, IFC4, IFC4x1 and IFC4x3, up to 1.5 GB per file.</p>
         </div>
         <figure class="shot">
           <a href="/images/landings/ifc-validation-health-score-failing-elements-3d.jpg"><picture>
@@ -664,7 +664,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="facts">
           <thead><tr><th scope="col"></th><th scope="col">Limit</th></tr></thead>
           <tbody>
-            <tr><th scope="row">File size</th><td data-h="Limit">2 GB per file is refused. A notice appears from 200 MB and a memory warning from 1 GB. On phones, tablets and computers with 4 GB of memory or less, the warning starts at 80 MB.</td></tr>
+            <tr><th scope="row">File size</th><td data-h="Limit">Files over 1.5 GB are refused. A notice appears from 200 MB and a memory warning from 1 GB. On phones, tablets and computers with 4 GB of memory or less, the warning starts at 80 MB.</td></tr>
             <tr><th scope="row">Formats</th><td data-h="Limit">IFC2x3, IFC4, IFC4x1 and IFC4x3, as .ifc or inside .ifczip and .zip.</td></tr>
             <tr><th scope="row">Rules</th><td data-h="Limit">44 in total, 25 on by default. Severity and thresholds can be changed per rule.</td></tr>
             <tr><th scope="row">IDS</th><td data-h="Limit">IDS 1.0 with its six facets. The restrictions totalDigits, fractionDigits and whiteSpace are not read. Up to 200 failing elements are listed per specification.</td></tr>
@@ -733,7 +733,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Questions</h2>
         <div class="faq">
           <div><h3>Is the IFC file uploaded to a server?</h3><p>No. The file is read by code running in your browser tab. Only anonymous usage statistics (file size and element count, never content) and the share links you create yourself leave the browser.</p></div>
-          <div><h3>Which IFC versions does it read?</h3><p>IFC2x3, IFC4, IFC4x1 and IFC4x3, as .ifc files or inside .ifczip and .zip archives. Files of 2 GB or more are refused.</p></div>
+          <div><h3>Which IFC versions does it read?</h3><p>IFC2x3, IFC4, IFC4x1 and IFC4x3, as .ifc files or inside .ifczip and .zip archives. Files over 1.5 GB are refused.</p></div>
           <div><h3>Does it replace a clash detection tool?</h3><p>No. The clash rules compare bounding boxes inside a single model and are off by default. They find obvious overlaps before you send a model on; coordination between disciplines needs a clash tool.</p></div>
           <div><h3>Can I check a model against my own requirements?</h3><p>Yes. Load an IDS 1.0 file, or start from one of seven ready-made requirement sets (ISO 19650 delivery, LOD 200 and LOD 400, COBie handover and others). You can also build a validation profile with your own naming patterns and required property sets.</p></div>
           <div><h3>Can I fix the errors and export the IFC again?</h3><p>GlobalIds and names can be fixed automatically; names, descriptions and property values can be edited by hand, with undo. The export writes the IFC again with those changes. Geometry and relationships cannot be edited.</p></div>

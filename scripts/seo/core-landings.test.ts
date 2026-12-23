@@ -309,13 +309,13 @@ describe('core landings: numbers about our own validator', () => {
   it('never promise what the app does not do', () => {
     each((f, l) => {
       const body = text(render(f, l))
-      // No offline mode, a 2 GB limit, no PDF export of the validation.
+      // No offline mode, a 1.5 GB limit, no PDF export of the validation.
       expect(body, `${f}/${l}`).not.toMatch(/works offline|no file[- ]size limit|unlimited file/i)
     })
     for (const f of FAMILIES) {
       const body = text(render(f, 'en'))
       // The register and workspace pages are about requirements and files, not file size.
-      if (!['onprem', 'tender', 'cde', 'workflows'].includes(f)) expect(body, f).toMatch(/2 GB/)
+      if (!['onprem', 'tender', 'cde', 'workflows'].includes(f)) expect(body, f).toMatch(/1\.5 GB/)
     }
   })
 })

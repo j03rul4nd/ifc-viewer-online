@@ -129,7 +129,7 @@
           "name": "Quelles versions d’IFC lit-il ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC2x3, IFC4, IFC4x1 et IFC4x3, en fichiers .ifc ou dans des archives .ifczip et .zip. Les fichiers de 2 Go ou plus sont refusés."
+            "text": "IFC2x3, IFC4, IFC4x1 et IFC4x3, en fichiers .ifc ou dans des archives .ifczip et .zip. Les fichiers de plus de 1,5 Go sont refusés."
           }
         },
         {
@@ -540,7 +540,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <a href="/fr/" class="btn">Valider un fichier IFC</a>
           <a href="/fr/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">ou ouvrir le modèle d’exemple</a>
         </div>
-        <p class="note">Sans compte. IFC2x3, IFC4, IFC4x1 et IFC4x3, jusqu’à 2 Go par fichier.</p>
+        <p class="note">Sans compte. IFC2x3, IFC4, IFC4x1 et IFC4x3, jusqu’à 1,5 Go par fichier.</p>
         </div>
         <figure class="shot">
           <a href="/images/landings/ifc-validation-health-score-failing-elements-3d-fr.jpg"><picture>
@@ -664,7 +664,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="facts">
           <thead><tr><th scope="col"></th><th scope="col">Limite</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Taille de fichier</th><td data-h="Limite">Un fichier de 2 Go est refusé. Un avis s’affiche à partir de 200 Mo et un avertissement de mémoire à partir de 1 Go. Sur les téléphones, les tablettes et les ordinateurs dotés de 4 Go de mémoire ou moins, l’avertissement commence à 80 Mo.</td></tr>
+            <tr><th scope="row">Taille de fichier</th><td data-h="Limite">Un fichier de plus de 1,5 Go est refusé. Un avis s’affiche à partir de 200 Mo et un avertissement de mémoire à partir de 1 Go. Sur les téléphones, les tablettes et les ordinateurs dotés de 4 Go de mémoire ou moins, l’avertissement commence à 80 Mo.</td></tr>
             <tr><th scope="row">Formats</th><td data-h="Limite">IFC2x3, IFC4, IFC4x1 et IFC4x3, en .ifc ou dans un .ifczip ou un .zip.</td></tr>
             <tr><th scope="row">Règles</th><td data-h="Limite">44 au total, 25 actives par défaut. La sévérité et les seuils se modifient règle par règle.</td></tr>
             <tr><th scope="row">IDS</th><td data-h="Limite">IDS 1.0 avec ses six facettes. Les restrictions totalDigits, fractionDigits et whiteSpace ne sont pas lues. Jusqu’à 200 éléments en défaut sont listés par spécification.</td></tr>
@@ -733,7 +733,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Questions</h2>
         <div class="faq">
           <div><h3>Le fichier IFC est-il téléversé sur un serveur ?</h3><p>Non. Le fichier est lu par du code qui s’exécute dans l’onglet de votre navigateur. Seules des statistiques d’utilisation anonymes (taille du fichier et nombre d’éléments, jamais le contenu) et les liens de partage que vous créez vous-même quittent le navigateur.</p></div>
-          <div><h3>Quelles versions d’IFC lit-il ?</h3><p>IFC2x3, IFC4, IFC4x1 et IFC4x3, en fichiers .ifc ou dans des archives .ifczip et .zip. Les fichiers de 2 Go ou plus sont refusés.</p></div>
+          <div><h3>Quelles versions d’IFC lit-il ?</h3><p>IFC2x3, IFC4, IFC4x1 et IFC4x3, en fichiers .ifc ou dans des archives .ifczip et .zip. Les fichiers de plus de 1,5 Go sont refusés.</p></div>
           <div><h3>Remplace-t-il un outil de détection de clashs ?</h3><p>Non. Les règles de clash comparent des boîtes englobantes à l’intérieur d’un seul modèle et sont désactivées par défaut. Elles repèrent les chevauchements évidents avant que vous ne transmettiez un modèle ; la coordination entre disciplines demande un outil de détection de clashs.</p></div>
           <div><h3>Puis-je contrôler un modèle par rapport à mes propres exigences ?</h3><p>Oui. Chargez un fichier IDS 1.0, ou partez de l’un des sept jeux d’exigences prêts à l’emploi (livraison ISO 19650, LOD 200 et LOD 400, remise COBie, entre autres). Vous pouvez aussi créer un profil de validation avec vos propres modèles de nommage et vos jeux de propriétés requis.</p></div>
           <div><h3>Puis-je corriger les erreurs et réexporter l’IFC ?</h3><p>Les GlobalId et les noms peuvent être corrigés automatiquement ; les noms, les descriptions et les valeurs de propriétés se modifient à la main, avec annulation possible. L’export réécrit l’IFC avec ces changements. La géométrie et les relations ne sont pas modifiables.</p></div>

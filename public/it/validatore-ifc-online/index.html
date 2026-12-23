@@ -129,7 +129,7 @@
           "name": "Quali versioni IFC legge?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC2x3, IFC4, IFC4x1 e IFC4x3, come file .ifc o dentro archivi .ifczip e .zip. I file da 2 GB in su vengono rifiutati."
+            "text": "IFC2x3, IFC4, IFC4x1 e IFC4x3, come file .ifc o dentro archivi .ifczip e .zip. I file oltre 1,5 GB vengono rifiutati."
           }
         },
         {
@@ -540,7 +540,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <a href="/it/" class="btn">Valida un file IFC</a>
           <a href="/it/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">oppure apri il modello di esempio</a>
         </div>
-        <p class="note">Senza account. IFC2x3, IFC4, IFC4x1 e IFC4x3, fino a 2 GB per file.</p>
+        <p class="note">Senza account. IFC2x3, IFC4, IFC4x1 e IFC4x3, fino a 1,5 GB per file.</p>
         </div>
         <figure class="shot">
           <a href="/images/landings/ifc-validation-health-score-failing-elements-3d-it.jpg"><picture>
@@ -664,7 +664,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="facts">
           <thead><tr><th scope="col"></th><th scope="col">Limite</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Dimensione del file</th><td data-h="Limite">Un file da 2 GB viene rifiutato. Compare un avviso da 200 MB e un avviso di memoria da 1 GB. Su telefoni, tablet e computer con 4 GB di memoria o meno, l’avviso parte da 80 MB.</td></tr>
+            <tr><th scope="row">Dimensione del file</th><td data-h="Limite">Un file oltre 1,5 GB viene rifiutato. Compare un avviso da 200 MB e un avviso di memoria da 1 GB. Su telefoni, tablet e computer con 4 GB di memoria o meno, l’avviso parte da 80 MB.</td></tr>
             <tr><th scope="row">Formati</th><td data-h="Limite">IFC2x3, IFC4, IFC4x1 e IFC4x3, come .ifc o dentro .ifczip e .zip.</td></tr>
             <tr><th scope="row">Regole</th><td data-h="Limite">44 in totale, 25 attive per impostazione predefinita. Gravità e soglie si possono cambiare regola per regola.</td></tr>
             <tr><th scope="row">IDS</th><td data-h="Limite">IDS 1.0 con i suoi sei facet. Le restrizioni totalDigits, fractionDigits e whiteSpace non vengono lette. Per ogni specifica vengono elencati fino a 200 elementi non conformi.</td></tr>
@@ -733,7 +733,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Domande</h2>
         <div class="faq">
           <div><h3>Il file IFC viene caricato su un server?</h3><p>No. Il file viene letto da codice che gira nella scheda del tuo browser. Dal browser escono solo le statistiche d’uso anonime (dimensione del file e numero di elementi, mai il contenuto) e i link di condivisione che crei tu.</p></div>
-          <div><h3>Quali versioni IFC legge?</h3><p>IFC2x3, IFC4, IFC4x1 e IFC4x3, come file .ifc o dentro archivi .ifczip e .zip. I file da 2 GB in su vengono rifiutati.</p></div>
+          <div><h3>Quali versioni IFC legge?</h3><p>IFC2x3, IFC4, IFC4x1 e IFC4x3, come file .ifc o dentro archivi .ifczip e .zip. I file oltre 1,5 GB vengono rifiutati.</p></div>
           <div><h3>Sostituisce uno strumento di clash detection?</h3><p>No. Le regole di clash confrontano i bounding box all’interno di un singolo modello e sono disattivate per impostazione predefinita. Trovano le sovrapposizioni evidenti prima di inoltrare un modello; il coordinamento tra discipline richiede uno strumento di clash detection.</p></div>
           <div><h3>Posso verificare un modello rispetto ai miei requisiti?</h3><p>Sì. Carica un file IDS 1.0, oppure parti da uno dei sette set di requisiti già pronti (consegna ISO 19650, LOD 200 e LOD 400, consegna COBie e altri). Puoi anche costruire un profilo di validazione con i tuoi schemi di denominazione e i property set obbligatori.</p></div>
           <div><h3>Posso correggere gli errori ed esportare di nuovo l’IFC?</h3><p>GlobalId e nomi si possono correggere automaticamente; nomi, descrizioni e valori di proprietà si possono modificare a mano, con annullamento. L’esportazione riscrive l’IFC con queste modifiche. Geometria e relazioni non si possono modificare.</p></div>

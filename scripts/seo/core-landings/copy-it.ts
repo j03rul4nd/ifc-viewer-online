@@ -34,7 +34,7 @@ export const copy: LangCopy = {
       lead: 'Trascina un file IFC e ottieni un Health Score da 0 a 100, l’elenco dei problemi raggruppati per regola e gli elementi non conformi evidenziati nel modello 3D. Il file viene letto nella scheda del tuo browser e non viene caricato.',
       cta: 'Valida un file IFC',
       cta2: 'oppure apri il modello di esempio',
-      note: 'Senza account. IFC2x3, IFC4, IFC4x1 e IFC4x3, fino a 2 GB per file.',
+      note: 'Senza account. IFC2x3, IFC4, IFC4x1 e IFC4x3, fino a 1,5 GB per file.',
       shots: [
         { alt: 'Validazione IFC di una casa a due piani nel browser: Health Score 79, nessun errore e 162 avvisi, le tre correzioni che recuperano più punti e la vista 3D che scorre i 119 elementi senza tipo', cap: 'Il modello di esempio pubblico Duplex (2,3 MB, 7.181 entità) ottiene 79. “Mostra in 3D” sulla prima correzione inquadra i 119 elementi senza tipo, con un contatore per scorrerli uno a uno.' },
         { alt: 'Elenco dei problemi di validazione IFC raggruppati per regola, con il numero di elementi che non rispettano ciascuna regola e la spiegazione di come correggerla', cap: 'Ogni regola si apre sui suoi elementi e sui passaggi per correggerla in Revit, Archicad o Tekla.' },
@@ -66,7 +66,7 @@ export const copy: LangCopy = {
           kind: 'table', label: 'Limiti', h2: 'I limiti, con i numeri',
           head: ['', 'Limite'],
           rows: [
-            ['Dimensione del file', 'Un file da 2 GB viene rifiutato. Compare un avviso da 200 MB e un avviso di memoria da 1 GB. Su telefoni, tablet e computer con 4 GB di memoria o meno, l’avviso parte da 80 MB.'],
+            ['Dimensione del file', 'Un file oltre 1,5 GB viene rifiutato. Compare un avviso da 200 MB e un avviso di memoria da 1 GB. Su telefoni, tablet e computer con 4 GB di memoria o meno, l’avviso parte da 80 MB.'],
             ['Formati', 'IFC2x3, IFC4, IFC4x1 e IFC4x3, come .ifc o dentro .ifczip e .zip.'],
             ['Regole', '44 in totale, 25 attive per impostazione predefinita. Gravità e soglie si possono cambiare regola per regola.'],
             ['IDS', 'IDS 1.0 con i suoi sei facet. Le restrizioni totalDigits, fractionDigits e whiteSpace non vengono lette. Per ogni specifica vengono elencati fino a 200 elementi non conformi.'],
@@ -103,7 +103,7 @@ export const copy: LangCopy = {
       ],
       faq: [
         ['Il file IFC viene caricato su un server?', 'No. Il file viene letto da codice che gira nella scheda del tuo browser. Dal browser escono solo le statistiche d’uso anonime (dimensione del file e numero di elementi, mai il contenuto) e i link di condivisione che crei tu.'],
-        ['Quali versioni IFC legge?', 'IFC2x3, IFC4, IFC4x1 e IFC4x3, come file .ifc o dentro archivi .ifczip e .zip. I file da 2 GB in su vengono rifiutati.'],
+        ['Quali versioni IFC legge?', 'IFC2x3, IFC4, IFC4x1 e IFC4x3, come file .ifc o dentro archivi .ifczip e .zip. I file oltre 1,5 GB vengono rifiutati.'],
         ['Sostituisce uno strumento di clash detection?', 'No. Le regole di clash confrontano i bounding box all’interno di un singolo modello e sono disattivate per impostazione predefinita. Trovano le sovrapposizioni evidenti prima di inoltrare un modello; il coordinamento tra discipline richiede uno strumento di clash detection.'],
         ['Posso verificare un modello rispetto ai miei requisiti?', 'Sì. Carica un file IDS 1.0, oppure parti da uno dei sette set di requisiti già pronti (consegna ISO 19650, LOD 200 e LOD 400, consegna COBie e altri). Puoi anche costruire un profilo di validazione con i tuoi schemi di denominazione e i property set obbligatori.'],
         ['Posso correggere gli errori ed esportare di nuovo l’IFC?', 'GlobalId e nomi si possono correggere automaticamente; nomi, descrizioni e valori di proprietà si possono modificare a mano, con annullamento. L’esportazione riscrive l’IFC con queste modifiche. Geometria e relazioni non si possono modificare.'],
@@ -115,14 +115,14 @@ export const copy: LangCopy = {
     // ─────────────────────────────────────────────────────────────────────────
     cloud: {
       title: 'Validatore IFC Cloud — Valida IFC online senza caricare',
-      desc: 'Verifica IFC da una pagina web senza caricare il modello: 44 regole, IDS 1.0 e Health Score calcolato nel browser. Gratis, senza account, file fino a 2 GB.',
+      desc: 'Verifica IFC da una pagina web senza caricare il modello: 44 regole, IDS 1.0 e Health Score calcolato nel browser. Gratis, senza account, file fino a 1,5 GB.',
       nav: 'Validatore IFC cloud',
       kicker: 'Online · Senza caricamento · 44 regole · IDS 1.0 · Gratis',
       h1: ['Validatore IFC cloud', 'senza il caricamento'],
       lead: 'Uno strumento cloud per la verifica IFC di solito comporta l’invio del modello al server di qualcun altro. Questo è una pagina web che fa il lavoro nel tuo browser: stessa comodità, e il file non lascia mai il tuo computer.',
       cta: 'Valida un file IFC',
       cta2: 'oppure apri il modello di esempio',
-      note: 'Senza account. Funziona in Chrome, Edge, Firefox e Safari. Fino a 2 GB per file.',
+      note: 'Senza account. Funziona in Chrome, Edge, Firefox e Safari. Fino a 1,5 GB per file.',
       shots: [
         { alt: 'Verifica IDS di un modello IFC nel browser: la specifica “Walls declare a FireRating in Pset_WallCommon” non è rispettata dai 57 muri di una casa a due piani mostrata in 3D', cap: 'Un IDS 1.0 di esempio verificato sul modello: nessuno dei 57 muri dichiara una resistenza al fuoco. Il modello e l’IDS vengono letti entrambi nella scheda del browser.' },
         { alt: 'Finestra di esportazione di una validazione IFC con i formati JSON, CSV, certificato, BCF, report di consegna e COBie', cap: 'I risultati escono come file che scarichi: BCF 2.1, CSV, JSON, un report di consegna HTML o un foglio di calcolo COBie.' },
@@ -135,7 +135,7 @@ export const copy: LangCopy = {
           rows: [
             ['Dove va il modello', 'Caricato sul servizio. I dati sono conservati nell’UE o negli Stati Uniti, a scelta al momento della configurazione del progetto', 'Da nessuna parte. Viene letto nella scheda del tuo browser'],
             ['Per quanto tempo restano i risultati', '30 giorni, poi vengono rimossi', 'Finché non chiudi la scheda. Ti resta ciò che esporti'],
-            ['Dimensione del file', 'Fino a 5 GB per file IFC', 'Meno di 2 GB per file, e meno ancora su un computer con poca memoria'],
+            ['Dimensione del file', 'Fino a 5 GB per file IFC', 'Fino a 1,5 GB per file, e meno ancora su un computer con poca memoria'],
             ['Account', 'Un Solibri ID e un piano Solibri Advanced o Premium', 'Nessuno'],
             ['Costo di una verifica', '50 token. Advanced include 1.750 token all’anno, Premium 17.500; un pacchetto da 5.000 token costa 250 €', 'Gratis'],
             ['Controlli', 'Il controllo Model Health di Solibri, oppure un set di regole personalizzato (.cset) preparato nell’applicazione desktop di Solibri', '44 regole fisse e i tuoi file IDS 1.0'],
@@ -166,7 +166,7 @@ export const copy: LangCopy = {
           kind: 'table', label: 'Limiti', h2: 'I limiti, con i numeri',
           head: ['', 'Limite'],
           rows: [
-            ['Dimensione del file', 'Un file da 2 GB viene rifiutato. Compare un avviso da 200 MB e un avviso di memoria da 1 GB; su telefoni, tablet e computer con 4 GB di memoria o meno parte da 80 MB.'],
+            ['Dimensione del file', 'Un file oltre 1,5 GB viene rifiutato. Compare un avviso da 200 MB e un avviso di memoria da 1 GB; su telefoni, tablet e computer con 4 GB di memoria o meno parte da 80 MB.'],
             ['Formati', 'IFC2x3, IFC4, IFC4x1 e IFC4x3, come .ifc o dentro .ifczip e .zip.'],
             ['IDS', 'IDS 1.0. Le restrizioni totalDigits, fractionDigits e whiteSpace non vengono lette. Per ogni specifica vengono elencati fino a 200 elementi non conformi.'],
             ['Condivisione', 'Un link di condivisione contiene il punteggio e i primi 50 problemi dentro l’URL, fino a 8.000 caratteri. Il modello non c’è.'],
@@ -193,7 +193,7 @@ export const copy: LangCopy = {
       faq: [
         ['È un servizio cloud?', 'Viene distribuito dal web come un servizio cloud, ma la verifica la fa il tuo browser. Non c’è caricamento, non c’è coda e da parte nostra non resta nessuna copia del modello.'],
         ['Come posso verificare che non venga caricato nulla?', 'Apri gli strumenti per sviluppatori del browser, vai alla scheda Rete (Network) e trascina un file IFC. Vedrai caricarsi i file della pagina e nessuna richiesta che trasporta il modello.'],
-        ['Quanto può essere grande un file?', 'I file da 2 GB in su vengono rifiutati, e il limite pratico dipende dalla memoria del computer: compare un avviso da 1 GB, oppure da 80 MB su telefoni e macchine con 4 GB di memoria o meno. Solibri WebChecker accetta fino a 5 GB per file (solibri.com/solutions/webchecker, letto il 2026-11-10).'],
+        ['Quanto può essere grande un file?', 'I file oltre 1,5 GB vengono rifiutati, e il limite pratico dipende dalla memoria del computer: compare un avviso da 1 GB, oppure da 80 MB su telefoni e macchine con 4 GB di memoria o meno. Solibri WebChecker accetta fino a 5 GB per file (solibri.com/solutions/webchecker, letto il 2026-11-10).'],
         ['Posso automatizzarlo?', 'Non da questa pagina: ogni file viene aperto da una persona. Esiste un server MCP (ifc-viewer-mcp) che esegue la stessa validazione sulla tua macchina da un assistente o da uno script; vedi il [codice sorgente su GitHub](github).'],
         ['Si può usare con modelli riservati?', 'Il modello resta sul tuo computer, che di solito è ciò che chiede un NDA. Controlla due cose rispetto alla tua policy: le statistiche d’uso anonime (si possono disattivare) e i link di condivisione (contengono nomi di file e di elementi).'],
       ],
@@ -283,7 +283,7 @@ export const copy: LangCopy = {
         ['Qualcosa esce dalla nostra rete?', 'No. Il container serve l’applicazione ai vostri browser e non apre nessuna connessione in uscita; questa build non contiene statistiche d’uso. I modelli vengono letti nel browser di ciascun utente e non vengono salvati sul server.'],
         ['Che cosa cambia rispetto all’app pubblica?', 'Il programma è lo stesso. Cambia da dove viene servito, il fatto che è una versione fissa, e che le funzioni che richiedono internet (il contesto di mappa e i modelli di esempio online) non sono disponibili.'],
         ['Possiamo ospitarlo in proprio senza di voi?', 'Sì. Il codice sorgente è pubblico con licenza MIT e include un Dockerfile e una configurazione nginx. Il pilota è per i team che lo vogliono configurato, spiegato e supportato.'],
-        ['Quanto possono essere grandi i modelli?', 'Come nell’app pubblica: meno di 2 GB per file, con il limite pratico dato dalla memoria di ciascuna postazione, perché la verifica gira nel browser.'],
+        ['Quanto possono essere grandi i modelli?', 'Come nell’app pubblica: fino a 1,5 GB per file, con il limite pratico dato dalla memoria di ciascuna postazione, perché la verifica gira nel browser.'],
         ['Quanto costa?', 'Il preventivo di un pilota arriva dopo la chiamata di definizione del perimetro, perché dipende dal numero di sedi e dal supporto che ti serve. Non c’è ancora un listino pubblico.'],
       ],
       bottom: ['La tua rete è connessa? Allora è già gratis', 'Il validatore pubblico legge il file nel tuo browser e non carica nulla.'],
@@ -398,7 +398,7 @@ export const copy: LangCopy = {
               'L’elenco completo dei clash e le sue esportazioni. L’anteprima conta tutti i clash tra modelli ed elenca i primi 20 gruppi di problemi.',
               'Un editor di regole, il code checking (accessibilità, antincendio, vie di esodo) o l’analisi degli spazi.',
               'Gestione delle issue con assegnazioni su un server. I file BCF si scambiano a mano.',
-              'File da 2 GB in su. Il limite dipende dalla memoria del tuo computer.',
+              'File oltre 1,5 GB. Il limite dipende dalla memoria del tuo computer.',
             ] },
           ],
         },
@@ -435,7 +435,7 @@ export const copy: LangCopy = {
       lead: 'Solibri WebChecker (Beta) esegue online il motore di verifica di Solibri: carichi un IFC, viene verificato sul servizio di Solibri, e scarichi un PDF o un BCF. È incluso nei piani Advanced e Premium. Se ti serve una verifica via web senza un piano, o senza caricare il modello, questa pagina la fa nel tuo browser, con meno controlli.',
       cta: 'Valida un file IFC',
       cta2: 'oppure apri il modello di esempio',
-      note: 'Senza account e senza token. Fino a 2 GB per file.',
+      note: 'Senza account e senza token. Fino a 1,5 GB per file.',
       heroSources: ['solibriWebchecker'],
       shots: [
         { alt: 'Verifica IFC via web: l’elenco dei problemi raggruppati per regola con il numero di elementi non conformi, nel pannello di validazione del visualizzatore nel browser', cap: 'I risultati di una verifica, raggruppati per regola. Per produrli non è stato caricato nulla.' },
@@ -451,12 +451,12 @@ export const copy: LangCopy = {
             ['Costo per verifica', '50 token. Advanced include 1.750 token all’anno (circa 35 verifiche), Premium 17.500 (circa 350). Token aggiuntivi: 5.000 per 250 €, 10.000 per 450 €, 25.000 per 750 €', 'Gratis, per qualsiasi numero di verifiche'],
             ['Dove va il modello', 'Caricato. Residenza dei dati nell’UE o negli Stati Uniti, scelta alla configurazione del progetto', 'Resta nella scheda del tuo browser'],
             ['Conservazione dei risultati', '30 giorni', 'Finché non chiudi la scheda; esporta ciò che ti serve'],
-            ['Dimensione del file', 'Fino a 5 GB per file IFC', 'Meno di 2 GB, e meno ancora su un computer con poca memoria'],
+            ['Dimensione del file', 'Fino a 5 GB per file IFC', 'Fino a 1,5 GB, e meno ancora su un computer con poca memoria'],
             ['Controlli', 'Controllo Model Health (struttura e classificazione, denominazione e identificatori, proprietà chiave tramite controlli basati su IDS, hard clash geometrici tra discipline), oppure un set di regole .cset personalizzato creato nell’applicazione desktop', '44 regole fisse e file IDS 1.0. Clash solo per bounding box all’interno di un modello'],
             ['Risultati', 'PDF e BCF (1.0, 2.0, 2.1 o 3.0); file SMC per gli utenti Premium', 'BCF 2.1, CSV, JSON, report HTML, foglio di calcolo COBie'],
           ],
           after: [
-            'WebChecker è lo strumento migliore quando il tuo team BIM mantiene già set di regole Solibri e vuole che i partecipanti al progetto eseguano esattamente quelli, quando i file superano i 2 GB, o quando nel report ti servono gli hard clash tra discipline.',
+            'WebChecker è lo strumento migliore quando il tuo team BIM mantiene già set di regole Solibri e vuole che i partecipanti al progetto eseguano esattamente quelli, quando i file superano 1,5 GB, o quando nel report ti servono gli hard clash tra discipline.',
             'Questa pagina è lo strumento migliore quando non hai un piano Advanced o Premium, quando il modello non può essere caricato, o quando verifichi spesso e non vuoi contare i token.',
           ],
           sources: ['solibriWebchecker', 'solibriPricing'],
@@ -472,7 +472,7 @@ export const copy: LangCopy = {
             { h: 'Non controlla', items: [
               'I set di regole di Solibri. Un file .cset qui non si può caricare.',
               'Hard clash tra discipline, regole di accessibilità o analisi degli spazi.',
-              'File da 2 GB in su.',
+              'File oltre 1,5 GB.',
             ] },
           ],
           sources: ['solibriWebchecker'],
@@ -514,7 +514,7 @@ export const copy: LangCopy = {
       lead: 'Non c’è un’app da scaricare: il visualizzatore è una pagina web. Aprila in Safari o Chrome su macOS, trascina un file IFC e ottieni il modello 3D, l’albero spaziale, le proprietà di ogni elemento, sezioni, misure e un report di validazione. Il file non viene caricato.',
       cta: 'Apri il visualizzatore',
       cta2: 'oppure apri il modello di esempio',
-      note: 'Senza account. IFC2x3, IFC4, IFC4x1 e IFC4x3, fino a 2 GB per file.',
+      note: 'Senza account. IFC2x3, IFC4, IFC4x1 e IFC4x3, fino a 1,5 GB per file.',
       shots: [
         { alt: 'Visualizzatore IFC in una finestra del browser da 1440 per 900, la dimensione dello schermo di un MacBook: una casa a due piani in 3D, l’albero spaziale a sinistra e gli attributi IFC e i property set di un muro selezionato a destra', cap: 'Il visualizzatore in una finestra da 1440 × 900, la dimensione predefinita dello schermo di un MacBook Air (cattura fatta in Chrome). A destra, gli attributi e i property set del muro selezionato.' },
         { alt: 'Piano di sezione che taglia un modello IFC di una casa nel visualizzatore nel browser, con gli arredi interni visibili, in una finestra da 1440 per 900', cap: 'Un piano di sezione attraverso lo stesso modello, spostato con il cursore o trascinandolo nella vista. Non serve nessun plug-in.' },
@@ -532,7 +532,7 @@ export const copy: LangCopy = {
             { h: 'Tieni presente', items: [
               'Non è un’applicazione macOS: niente icona nel Dock, niente anteprima Quick Look, e i file .ifc non si aprono con un doppio clic.',
               'La pagina deve essere caricata da internet. Non funziona offline.',
-              'Il limite di dimensione del file è 2 GB, e in pratica la memoria del Mac: compare un avviso da 1 GB, oppure da 80 MB sulle macchine con 4 GB di memoria o meno e su iPad e iPhone.',
+              'Il limite di dimensione del file è 1,5 GB, e in pratica la memoria del Mac: compare un avviso da 1 GB, oppure da 80 MB sulle macchine con 4 GB di memoria o meno e su iPad e iPhone.',
               'Le catture di questa pagina sono state fatte in Chrome. Se in Safari qualcosa non si vede bene, prova Chrome.',
             ] },
           ],

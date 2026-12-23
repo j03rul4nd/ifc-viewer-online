@@ -4443,7 +4443,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Qué tamaño de modelo admite?",
-        a: "Un IFC de 94 MB con 1,44 millones de triángulos se probó todos contra todos en unos 8 segundos en un portátil. Por encima de 1 a 2 GB el navegador se queda sin memoria y es mejor una herramienta de escritorio.",
+        a: "Un IFC de 94 MB con 1,44 millones de triángulos se probó todos contra todos en unos 8 segundos en un portátil. Por encima de 1 a 1,5 GB el navegador se queda sin memoria y es mejor una herramienta de escritorio.",
       },
       {
         q: "¿Cuánto costará?",
@@ -4772,7 +4772,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Modelos muy grandes: el navegador tiene un techo de memoria. Por encima de 1 a 2 GB, una herramienta de escritorio va mejor.",
+          "Modelos muy grandes: el navegador tiene un techo de memoria. Por encima de 1 a 1,5 GB, una herramienta de escritorio va mejor.",
           "Sin tolerancia de penetración por regla al estilo de Solibri.",
           "Sin zonas de mantenimiento (espacio libre para acceder a un equipo).",
           "La primera ejecución en frío es más lenta (unos 27 s en la torre) que las siguientes.",

@@ -4465,7 +4465,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Wie groß darf ein Modell sein?",
-        a: "Eine IFC-Datei mit 94 MB und 1,44 Millionen Dreiecken wurde auf einem Laptop in etwa 8 Sekunden jeder gegen jeden geprüft. Ab 1 bis 2 GB geht dem Browser der Speicher aus, dann ist ein Desktop-Werkzeug die bessere Wahl.",
+        a: "Eine IFC-Datei mit 94 MB und 1,44 Millionen Dreiecken wurde auf einem Laptop in etwa 8 Sekunden jeder gegen jeden geprüft. Ab 1 bis 1,5 GB geht dem Browser der Speicher aus, dann ist ein Desktop-Werkzeug die bessere Wahl.",
       },
       {
         q: "Was wird es kosten?",
@@ -4800,7 +4800,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Sehr große Modelle: Der Browser hat eine Speichergrenze. Ab 1 bis 2 GB funktioniert ein Desktop-Werkzeug besser.",
+          "Sehr große Modelle: Der Browser hat eine Speichergrenze. Ab 1 bis 1,5 GB funktioniert ein Desktop-Werkzeug besser.",
           "Keine Durchdringungstoleranz pro Regel nach Art von Solibri.",
           "Keine Wartungszonen (freier Raum, um an ein Gerät heranzukommen).",
           "Der erste Kaltstart ist langsamer (beim Hochhaus etwa 27 s) als die folgenden Läufe.",

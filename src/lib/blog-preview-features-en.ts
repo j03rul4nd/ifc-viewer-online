@@ -68,7 +68,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { q: 'Can I run clash detection on IFC files today?', a: 'Yes, as a preview. Open two or more IFC models and run the tests in your browser. Every count is complete and the first 20 issue groups are listed. The full list, the statuses and the exports are part of Pro.' },
       { q: 'Are my models uploaded to run the clash tests?', a: 'No. The geometry is read and tested in your browser, so the models stay on your computer.' },
       { q: 'What kinds of clash does it find?', a: 'Hard clashes, where two elements pass through each other (tested triangle against triangle, not only bounding boxes), and clearance clashes, where two elements are closer than a set distance.' },
-      { q: 'How big a model can it handle?', a: 'A 94 MB IFC with 1.44 million triangles was tested all against all in about 8 seconds on a laptop. Above 1 to 2 GB the browser runs out of memory and a desktop tool is the better choice.' },
+      { q: 'How big a model can it handle?', a: 'A 94 MB IFC with 1.44 million triangles was tested all against all in about 8 seconds on a laptop. Above 1 to 1.5 GB the browser runs out of memory and a desktop tool is the better choice.' },
       { q: 'How much will it cost?', a: 'Clash detection is planned for the Pro plan, and coordination (assigning, shared states, the report) for Project. The planned prices are on the pricing page.' },
     ],
     content: [
@@ -169,7 +169,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       {
         type: 'ul',
         items: [
-          'Very large models: the browser has a memory ceiling. Above 1 to 2 GB, a desktop tool works better.',
+          'Very large models: the browser has a memory ceiling. Above 1 to 1.5 GB, a desktop tool works better.',
           'No penetration tolerance per rule in the style of Solibri.',
           'No maintenance zones (free space to reach a piece of equipment).',
           'The first cold run is slower (about 27 s on the tower) than the following ones.',

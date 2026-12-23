@@ -34,7 +34,7 @@ export const copy: LangCopy = {
       lead: 'Deixa anar un fitxer IFC i obtens un Health Score de 0 a 100, la llista de problemes agrupats per regla i els elements que fallen ressaltats al model 3D. El fitxer es llegeix a la pestanya del teu navegador i no es puja.',
       cta: 'Valida un fitxer IFC',
       cta2: 'o obre el model d’exemple',
-      note: 'Sense compte. IFC2x3, IFC4, IFC4x1 i IFC4x3, fins a 2 GB per fitxer.',
+      note: 'Sense compte. IFC2x3, IFC4, IFC4x1 i IFC4x3, fins a 1,5 GB per fitxer.',
       shots: [
         { alt: 'Validació IFC d’una casa de dues plantes al navegador: Health Score 79, cap error i 162 avisos, les tres correccions que recuperen més punts, i la vista 3D recorrent els 119 elements sense tipus', cap: 'El model públic d’exemple Duplex (2,3 MB, 7.181 entitats) treu un 79. «Veure en 3D» a la primera correcció enquadra els 119 elements sense tipus, amb un comptador per recórrer-los d’un en un.' },
         { alt: 'Llista d’incidències de la validació IFC agrupades per regla, amb el nombre d’elements que incompleixen cada regla i l’explicació de com corregir-la', cap: 'Cada regla es desplega amb els seus elements i amb els passos per corregir-la a Revit, Archicad o Tekla.' },
@@ -66,7 +66,7 @@ export const copy: LangCopy = {
           kind: 'table', label: 'Límits', h2: 'Límits, amb xifres',
           head: ['', 'Límit'],
           rows: [
-            ['Mida del fitxer', 'Un fitxer de 2 GB es rebutja. Apareix un avís a partir de 200 MB i una advertència de memòria a partir d’1 GB. En mòbils, tauletes i ordinadors amb 4 GB de memòria o menys, l’advertència comença als 80 MB.'],
+            ['Mida del fitxer', 'Un fitxer de més d’1,5 GB es rebutja. Apareix un avís a partir de 200 MB i una advertència de memòria a partir d’1 GB. En mòbils, tauletes i ordinadors amb 4 GB de memòria o menys, l’advertència comença als 80 MB.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 i IFC4x3, com a .ifc o dins d’un .ifczip o un .zip.'],
             ['Regles', '44 en total, 25 activades per defecte. La severitat i els llindars es poden canviar regla per regla.'],
             ['IDS', 'IDS 1.0 amb les seves sis facetes. Les restriccions totalDigits, fractionDigits i whiteSpace no es llegeixen. Es llisten fins a 200 elements que fallen per especificació.'],
@@ -103,7 +103,7 @@ export const copy: LangCopy = {
       ],
       faq: [
         ['El fitxer IFC es puja a un servidor?', 'No. El fitxer el llegeix codi que s’executa a la pestanya del teu navegador. Del navegador només en surten estadístiques d’ús anònimes (mida del fitxer i nombre d’elements, mai el contingut) i els enllaços per compartir que creïs tu.'],
-        ['Quines versions d’IFC llegeix?', 'IFC2x3, IFC4, IFC4x1 i IFC4x3, com a fitxers .ifc o dins d’arxius .ifczip i .zip. Els fitxers de 2 GB o més es rebutgen.'],
+        ['Quines versions d’IFC llegeix?', 'IFC2x3, IFC4, IFC4x1 i IFC4x3, com a fitxers .ifc o dins d’arxius .ifczip i .zip. Els fitxers de més d’1,5 GB es rebutgen.'],
         ['Substitueix una eina de detecció de col·lisions?', 'No. Les regles de col·lisió comparen caixes contenidores dins d’un sol model i estan desactivades per defecte. Troben solapaments evidents abans que enviïs un model; la coordinació entre disciplines necessita una eina de col·lisions.'],
         ['Puc comprovar un model contra els meus propis requisits?', 'Sí. Carrega un fitxer IDS 1.0, o parteix d’un dels set conjunts de requisits ja preparats (lliurament ISO 19650, LOD 200 i LOD 400, traspàs COBie i d’altres). També pots muntar un perfil de validació amb els teus patrons de nomenclatura i els teus conjunts de propietats obligatoris.'],
         ['Puc corregir els errors i tornar a exportar l’IFC?', 'Els GlobalId i els noms es poden corregir automàticament; els noms, les descripcions i els valors de propietat es poden editar a mà, amb l’opció de desfer. L’exportació torna a escriure l’IFC amb aquests canvis. La geometria i les relacions no es poden editar.'],
@@ -115,14 +115,14 @@ export const copy: LangCopy = {
     // ─────────────────────────────────────────────────────────────────────────
     cloud: {
       title: 'Validador IFC al Núvol — Valida en línia sense pujar res',
-      desc: 'Comprovació d’IFC des d’una pàgina web sense pujar el model: 44 regles, IDS 1.0 i un Health Score calculat al navegador. Gratis, sense compte, fins a 2 GB.',
+      desc: 'Comprovació d’IFC des d’una pàgina web sense pujar el model: 44 regles, IDS 1.0 i un Health Score calculat al navegador. Gratis, sense compte, fins a 1,5 GB.',
       nav: 'Validador IFC al núvol',
       kicker: 'En línia · Sense pujada · 44 regles · IDS 1.0 · Gratis',
       h1: ['Validador IFC al núvol', 'sense la pujada'],
       lead: 'Una eina de comprovació d’IFC al núvol normalment vol dir enviar el model al servidor d’algú altre. Aquesta és una pàgina web que fa la feina al teu propi navegador: la mateixa comoditat, i el fitxer no surt mai del teu ordinador.',
       cta: 'Valida un fitxer IFC',
       cta2: 'o obre el model d’exemple',
-      note: 'Sense compte. Funciona a Chrome, Edge, Firefox i Safari. Fins a 2 GB per fitxer.',
+      note: 'Sense compte. Funciona a Chrome, Edge, Firefox i Safari. Fins a 1,5 GB per fitxer.',
       shots: [
         { alt: 'Comprovació IDS d’un model IFC al navegador: l’especificació «Walls declare a FireRating in Pset_WallCommon» falla per als 57 murs d’una casa de dues plantes mostrada en 3D', cap: 'Un IDS 1.0 d’exemple comprovat contra el model: cap dels 57 murs declara una resistència al foc. Tant el model com l’IDS es llegeixen a la pestanya del navegador.' },
         { alt: 'Diàleg d’exportació d’una validació IFC amb els formats JSON, CSV, certificat, BCF, informe de lliurament i COBie', cap: 'Els resultats surten com a fitxers que et descarregues: BCF 2.1, CSV, JSON, un informe de lliurament en HTML o un full de càlcul COBie.' },
@@ -135,7 +135,7 @@ export const copy: LangCopy = {
           rows: [
             ['On va el model', 'Es puja al servei. Les dades es desen a la UE o als EUA, cosa que es tria quan es configura el projecte', 'Enlloc. Es llegeix a la pestanya del teu navegador'],
             ['Quant de temps es conserven els resultats', '30 dies, i després s’eliminen', 'Fins que tanques la pestanya. Et quedes el que exportes'],
-            ['Mida del fitxer', 'Fins a 5 GB per fitxer IFC', 'Menys de 2 GB per fitxer, i menys en un ordinador amb poca memòria'],
+            ['Mida del fitxer', 'Fins a 5 GB per fitxer IFC', 'Fins a 1,5 GB per fitxer, i menys en un ordinador amb poca memòria'],
             ['Compte', 'Un Solibri ID i un pla Solibri Advanced o Premium', 'Cap'],
             ['Cost d’una comprovació', '50 tokens. Advanced inclou 1.750 tokens l’any, Premium 17.500; un paquet de 5.000 tokens costa 250 €', 'Gratis'],
             ['Comprovacions', 'La comprovació Model Health de Solibri, o un conjunt de regles propi (.cset) preparat a l’aplicació d’escriptori de Solibri', '44 regles fixes i els teus fitxers IDS 1.0'],
@@ -166,7 +166,7 @@ export const copy: LangCopy = {
           kind: 'table', label: 'Límits', h2: 'Límits, amb xifres',
           head: ['', 'Límit'],
           rows: [
-            ['Mida del fitxer', 'Un fitxer de 2 GB es rebutja. Apareix un avís a partir de 200 MB i una advertència de memòria a partir d’1 GB; en mòbils, tauletes i ordinadors amb 4 GB de memòria o menys comença als 80 MB.'],
+            ['Mida del fitxer', 'Un fitxer de més d’1,5 GB es rebutja. Apareix un avís a partir de 200 MB i una advertència de memòria a partir d’1 GB; en mòbils, tauletes i ordinadors amb 4 GB de memòria o menys comença als 80 MB.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 i IFC4x3, com a .ifc o dins d’un .ifczip o un .zip.'],
             ['IDS', 'IDS 1.0. Les restriccions totalDigits, fractionDigits i whiteSpace no es llegeixen. Es llisten fins a 200 elements que fallen per especificació.'],
             ['Compartir', 'Un enllaç per compartir porta la puntuació i les 50 primeres incidències dins de l’URL, fins a 8.000 caràcters. El model no hi és.'],
@@ -193,7 +193,7 @@ export const copy: LangCopy = {
       faq: [
         ['Això és un servei al núvol?', 'Arriba des del web com si ho fos, però la comprovació la fa el teu navegador. No hi ha pujada, ni cua, ni cap còpia del model desada per part nostra.'],
         ['Com puc verificar que no es puja res?', 'Obre les eines per a desenvolupadors del navegador, ves a la pestanya Xarxa i deixa-hi anar un fitxer IFC. Veuràs com es carreguen els fitxers de la pàgina mateixa i cap petició que porti el model.'],
-        ['Fins a quina mida de fitxer admet?', 'Els fitxers de 2 GB o més es rebutgen, i el límit pràctic depèn de la memòria de l’ordinador: apareix una advertència a partir d’1 GB, o a partir de 80 MB en mòbils i màquines amb 4 GB de memòria o menys. Solibri WebChecker accepta fins a 5 GB per fitxer (solibri.com/solutions/webchecker, consultat el 2026-11-10).'],
+        ['Fins a quina mida de fitxer admet?', 'Els fitxers de més d’1,5 GB es rebutgen, i el límit pràctic depèn de la memòria de l’ordinador: apareix una advertència a partir d’1 GB, o a partir de 80 MB en mòbils i màquines amb 4 GB de memòria o menys. Solibri WebChecker accepta fins a 5 GB per fitxer (solibri.com/solutions/webchecker, consultat el 2026-11-10).'],
         ['Ho puc automatitzar?', 'Des d’aquesta pàgina, no: cada fitxer l’obre una persona. Hi ha un servidor MCP (ifc-viewer-mcp) que executa la mateixa validació a la teva màquina des d’un assistent o un script; mira el [codi font a GitHub](github).'],
         ['Es pot fer servir amb models confidencials?', 'El model es queda al teu ordinador, que és el que acostuma a demanar un NDA. Comprova dues coses amb la teva pròpia política: les estadístiques d’ús anònimes (es poden desactivar) i els enllaços per compartir (contenen noms de fitxer i d’elements).'],
       ],
@@ -283,7 +283,7 @@ export const copy: LangCopy = {
         ['Surt res de la nostra xarxa?', 'No. El contenidor serveix l’aplicació als vostres navegadors i no fa cap connexió sortint; aquesta compilació no porta estadístiques d’ús. Els models es llegeixen al navegador de cada usuari i no es desen al servidor.'],
         ['En què es diferencia de l’aplicació pública?', 'El programa és el mateix. El que canvia és des d’on se serveix, que és una versió fixa, i que les funcions que necessiten internet (el context de mapa i els models d’exemple en línia) no estan disponibles.'],
         ['El podem allotjar nosaltres sense vosaltres?', 'Sí. El codi font és públic sota llicència MIT i inclou un Dockerfile i una configuració d’nginx. El pilot és per a equips que el volen configurat, explicat i amb suport.'],
-        ['Quina mida poden tenir els models?', 'La mateixa que a l’aplicació pública: menys de 2 GB per fitxer, amb el límit pràctic de la memòria de cada estació de treball, perquè la comprovació s’executa al navegador.'],
+        ['Quina mida poden tenir els models?', 'La mateixa que a l’aplicació pública: fins a 1,5 GB per fitxer, amb el límit pràctic de la memòria de cada estació de treball, perquè la comprovació s’executa al navegador.'],
         ['Què costa?', 'Un pilot es pressuposta després de la trucada per definir l’abast, perquè depèn del nombre de seus i del suport que necessitis. Encara no hi ha cap llista de preus pública.'],
       ],
       bottom: ['La teva xarxa té connexió? Aleshores ja és gratis', 'El validador públic llegeix el fitxer al teu navegador i no puja res.'],
@@ -398,7 +398,7 @@ export const copy: LangCopy = {
               'La llista completa de col·lisions i les seves exportacions. La vista prèvia compta totes les col·lisions entre models i llista els 20 primers grups d’incidències.',
               'Un editor de regles, comprovació de normativa (accessibilitat, incendis, recorreguts d’evacuació) ni anàlisi d’espais.',
               'Seguiment d’incidències amb assignacions en un servidor. Els fitxers BCF s’intercanvien a mà.',
-              'Fitxers de 2 GB o més. El límit depèn de la memòria del teu ordinador.',
+              'Fitxers de més d’1,5 GB. El límit depèn de la memòria del teu ordinador.',
             ] },
           ],
         },
@@ -435,7 +435,7 @@ export const copy: LangCopy = {
       lead: 'Solibri WebChecker (Beta) executa en línia el motor de comprovació de Solibri: puges un IFC, es comprova al servei de Solibri i et descarregues un PDF o un BCF. Ve amb els plans Advanced i Premium. Si necessites una comprovació web sense pla, o sense pujar el model, aquesta pàgina la fa al teu navegador, amb menys comprovacions.',
       cta: 'Valida un fitxer IFC',
       cta2: 'o obre el model d’exemple',
-      note: 'Sense compte i sense tokens. Fins a 2 GB per fitxer.',
+      note: 'Sense compte i sense tokens. Fins a 1,5 GB per fitxer.',
       heroSources: ['solibriWebchecker'],
       shots: [
         { alt: 'Comprovació d’IFC al web: la llista d’incidències agrupades per regla amb el nombre d’elements que fallen, al tauler de validació del visor al navegador', cap: 'Els resultats d’una comprovació, agrupats per regla. No s’ha pujat res per obtenir-los.' },
@@ -451,12 +451,12 @@ export const copy: LangCopy = {
             ['Cost per comprovació', '50 tokens. Advanced inclou 1.750 tokens l’any (unes 35 comprovacions), Premium 17.500 (unes 350). Tokens addicionals: 5.000 per 250 €, 10.000 per 450 €, 25.000 per 750 €', 'Gratis, tantes comprovacions com vulguis'],
             ['On va el model', 'Es puja. Residència de les dades a la UE o als EUA, que es tria en configurar el projecte', 'Es queda a la pestanya del teu navegador'],
             ['Conservació dels resultats', '30 dies', 'Fins que tanques la pestanya; exporta el que necessitis'],
-            ['Mida del fitxer', 'Fins a 5 GB per fitxer IFC', 'Menys de 2 GB, i menys en un ordinador amb poca memòria'],
+            ['Mida del fitxer', 'Fins a 5 GB per fitxer IFC', 'Fins a 1,5 GB, i menys en un ordinador amb poca memòria'],
             ['Comprovacions', 'Comprovació Model Health (estructura i classificació, nomenclatura i identificadors, propietats clau mitjançant comprovacions basades en IDS, col·lisions geomètriques dures entre disciplines), o un conjunt de regles propi .cset fet a l’aplicació d’escriptori', '44 regles fixes i fitxers IDS 1.0. Col·lisions només per caixa contenidora dins d’un sol model'],
             ['Resultats', 'PDF i BCF (1.0, 2.0, 2.1 o 3.0); fitxers SMC per als usuaris de Premium', 'BCF 2.1, CSV, JSON, informe HTML, full de càlcul COBie'],
           ],
           after: [
-            'WebChecker és la millor eina quan el teu equip BIM ja manté conjunts de regles de Solibri i vol que els participants del projecte executin exactament aquells, quan els fitxers passen de 2 GB, o quan necessites col·lisions dures entre disciplines a l’informe.',
+            'WebChecker és la millor eina quan el teu equip BIM ja manté conjunts de regles de Solibri i vol que els participants del projecte executin exactament aquells, quan els fitxers passen d’1,5 GB, o quan necessites col·lisions dures entre disciplines a l’informe.',
             'Aquesta pàgina és la millor eina quan no tens un pla Advanced o Premium, quan el model no es pot pujar, o quan comproves sovint i no vols comptar tokens.',
           ],
           sources: ['solibriWebchecker', 'solibriPricing'],
@@ -472,7 +472,7 @@ export const copy: LangCopy = {
             { h: 'No comprova', items: [
               'Conjunts de regles de Solibri. Aquí no es pot carregar un fitxer .cset.',
               'Col·lisions dures entre disciplines, regles d’accessibilitat ni anàlisi d’espais.',
-              'Fitxers de 2 GB o més.',
+              'Fitxers de més d’1,5 GB.',
             ] },
           ],
           sources: ['solibriWebchecker'],
@@ -514,7 +514,7 @@ export const copy: LangCopy = {
       lead: 'No hi ha cap aplicació per descarregar: el visor és una pàgina web. Obre-la amb Safari o Chrome a macOS, deixa-hi anar un fitxer IFC i tens el model 3D, l’arbre espacial, les propietats de cada element, seccions, mesures i un informe de validació. El fitxer no es puja.',
       cta: 'Obre el visor',
       cta2: 'o obre el model d’exemple',
-      note: 'Sense compte. IFC2x3, IFC4, IFC4x1 i IFC4x3, fins a 2 GB per fitxer.',
+      note: 'Sense compte. IFC2x3, IFC4, IFC4x1 i IFC4x3, fins a 1,5 GB per fitxer.',
       shots: [
         { alt: 'Visor IFC en una finestra de navegador de 1440 per 900, la mida de la pantalla d’un MacBook: una casa de dues plantes en 3D, l’arbre espacial a l’esquerra i, a la dreta, els atributs IFC i els conjunts de propietats d’un mur seleccionat', cap: 'El visor en una finestra de 1440 × 900, la mida per defecte de la pantalla d’un MacBook Air (capturat a Chrome). A la dreta, els atributs i els conjunts de propietats del mur seleccionat.' },
         { alt: 'Pla de secció que talla un model IFC d’una casa al visor del navegador, amb el mobiliari interior visible, en una finestra de 1440 per 900', cap: 'Un pla de secció a través del mateix model, que es mou amb el control lliscant o arrossegant-lo a la vista. No hi intervé cap connector.' },
@@ -532,7 +532,7 @@ export const copy: LangCopy = {
             { h: 'Tingues en compte', items: [
               'No és una aplicació de macOS: no hi ha icona al Dock ni previsualització amb Quick Look, i els fitxers .ifc no s’obren amb doble clic.',
               'La pàgina s’ha de carregar des d’internet. No funciona sense connexió.',
-              'El límit de mida de fitxer és de 2 GB, i a la pràctica és la memòria del Mac: apareix una advertència a partir d’1 GB, o a partir de 80 MB en màquines amb 4 GB de memòria o menys i en iPad i iPhone.',
+              'El límit de mida de fitxer és d’1,5 GB, i a la pràctica és la memòria del Mac: apareix una advertència a partir d’1 GB, o a partir de 80 MB en màquines amb 4 GB de memòria o menys i en iPad i iPhone.',
               'Les captures d’aquesta pàgina es van fer a Chrome. Si alguna cosa es veu malament a Safari, prova amb Chrome.',
             ] },
           ],

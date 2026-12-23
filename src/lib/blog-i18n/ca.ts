@@ -4450,7 +4450,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "De quina mida pot ser el model?",
-        a: "Es va provar un IFC de 94 MB amb 1,44 milions de triangles, tots contra tots, en uns 8 segons en un portàtil. A partir d'1 o 2 GB el navegador es queda sense memòria i convé més una eina d'escriptori.",
+        a: "Es va provar un IFC de 94 MB amb 1,44 milions de triangles, tots contra tots, en uns 8 segons en un portàtil. A partir d'1 o 1,5 GB el navegador es queda sense memòria i convé més una eina d'escriptori.",
       },
       {
         q: "Quant costarà?",
@@ -4776,7 +4776,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Models molt grans: el navegador té un límit de memòria. A partir d'1 o 2 GB, una eina d'escriptori va millor.",
+          "Models molt grans: el navegador té un límit de memòria. A partir d'1 o 1,5 GB, una eina d'escriptori va millor.",
           "Sense tolerància de penetració per regla a l'estil de Solibri.",
           "Sense zones de manteniment (espai lliure per accedir a un equip).",
           "La primera execució en fred és més lenta (uns 27 s a la torre) que les següents.",

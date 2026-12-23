@@ -4427,7 +4427,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "Che dimensioni di modello regge?",
-        a: "Un IFC da 94 MB con 1,44 milioni di triangoli è stato verificato tutti contro tutti in circa 8 secondi su un portatile. Oltre 1-2 GB il browser esaurisce la memoria ed è meglio uno strumento desktop.",
+        a: "Un IFC da 94 MB con 1,44 milioni di triangoli è stato verificato tutti contro tutti in circa 8 secondi su un portatile. Oltre 1-1,5 GB il browser esaurisce la memoria ed è meglio uno strumento desktop.",
       },
       {
         q: "Quanto costerà?",
@@ -4759,7 +4759,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Modelli molto grandi: il browser ha un limite di memoria. Oltre 1-2 GB funziona meglio uno strumento desktop.",
+          "Modelli molto grandi: il browser ha un limite di memoria. Oltre 1-1,5 GB funziona meglio uno strumento desktop.",
           "Nessuna tolleranza di penetrazione per regola, come in Solibri.",
           "Nessuna zona di manutenzione (spazio libero per raggiungere un'apparecchiatura).",
           "La prima esecuzione a freddo è più lenta (circa 27 s sulla torre) delle successive.",

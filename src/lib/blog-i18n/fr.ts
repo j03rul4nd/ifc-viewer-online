@@ -4472,7 +4472,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Quelle taille de maquette peut-elle gérer ?",
-        a: "Un IFC de 94 Mo avec 1,44 million de triangles a été testé tous contre tous en environ 8 secondes sur un portable. Au-delà de 1 à 2 Go, le navigateur manque de mémoire et un outil de bureau est le meilleur choix.",
+        a: "Un IFC de 94 Mo avec 1,44 million de triangles a été testé tous contre tous en environ 8 secondes sur un portable. Au-delà de 1 à 1,5 Go, le navigateur manque de mémoire et un outil de bureau est le meilleur choix.",
       },
       {
         q: "Combien cela coûtera-t-il ?",
@@ -4804,7 +4804,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Très grosses maquettes : le navigateur a un plafond de mémoire. Au-delà de 1 à 2 Go, un outil de bureau fonctionne mieux.",
+          "Très grosses maquettes : le navigateur a un plafond de mémoire. Au-delà de 1 à 1,5 Go, un outil de bureau fonctionne mieux.",
           "Pas de tolérance de pénétration par règle à la manière de Solibri.",
           "Pas de zones de maintenance (espace libre pour accéder à un équipement).",
           "La première exécution à froid est plus lente (environ 27 s sur la tour) que les suivantes.",

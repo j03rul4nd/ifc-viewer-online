@@ -4455,7 +4455,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "Que tamanho de modelo ela aguenta?",
-        a: "Um IFC de 94 MB com 1,44 milhão de triângulos foi testado todos contra todos em cerca de 8 segundos em um notebook. Acima de 1 a 2 GB o navegador fica sem memória e uma ferramenta de desktop é a melhor escolha.",
+        a: "Um IFC de 94 MB com 1,44 milhão de triângulos foi testado todos contra todos em cerca de 8 segundos em um notebook. Acima de 1 a 1,5 GB o navegador fica sem memória e uma ferramenta de desktop é a melhor escolha.",
       },
       {
         q: "Quanto vai custar?",
@@ -4787,7 +4787,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Modelos muito grandes: o navegador tem um teto de memória. Acima de 1 a 2 GB, uma ferramenta de desktop funciona melhor.",
+          "Modelos muito grandes: o navegador tem um teto de memória. Acima de 1 a 1,5 GB, uma ferramenta de desktop funciona melhor.",
           "Sem tolerância de penetração por regra ao estilo do Solibri.",
           "Sem zonas de manutenção (espaço livre para acessar um equipamento).",
           "A primeira execução a frio é mais lenta (cerca de 27 s na torre) do que as seguintes.",
