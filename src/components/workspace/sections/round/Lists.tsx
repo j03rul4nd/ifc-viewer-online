@@ -59,7 +59,7 @@ function changeText(r: Rt, text: Text, c: RoundChange): string {
 /** Name, class and storey of an element, as on site. */
 function Element({ el, text, was = '' }: { el: RoundElement; text: Text; was?: string }) {
   const r = useR(), rest = [text.className(el.c), el.storey].filter(Boolean).join(' · ')
-  if (!el.n && was) return <><span className="[overflow-wrap:anywhere]">{was} <span className="text-[12.5px] text-[var(--text-dim)]">{r('no name now')}</span></span>{rest && <span className="block text-[12.5px] text-[var(--text-dim)]">{rest}</span>}</>
+  if (!el.n && was) return <><span className="[overflow-wrap:anywhere]">{was} <span className="whitespace-nowrap text-[12.5px] text-[var(--text-dim)]">{r('no name now')}</span></span>{rest && <span className="block text-[12.5px] text-[var(--text-dim)]">{rest}</span>}</>
   // Without a name the class says more than "no name", and the end of the identifier tells two of them apart.
   return <><span className="[overflow-wrap:anywhere]">{el.n || <>{text.className(el.c) || r('Element')}{el.g && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
 }
