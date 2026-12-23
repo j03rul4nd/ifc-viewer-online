@@ -12,10 +12,11 @@
 // practice, not data, and the mesh says so in `userData.approximate`.
 
 import * as THREE from 'three'
-import { stairTreads, treadAt, type StairFlight } from './stair-flight'
+import { stairTreads, tauten, treadAt, type StairFlight } from './stair-flight'
 import { applyGroundDepthNudge } from './ground-depth-nudge'
 import { Solids, type P3, type RGB } from './street-solids'
 import type { Steps } from './steps'
+import { fitRun, roomBoxes, type P2 } from './stair-room'
 
 export interface StairRun {
   /** Centreline and mitred borders, normalized map units, same length. */
@@ -41,6 +42,11 @@ export interface StairFrame {
 /** Past this a riser is under a pixel and the striped ribbon says as much, metres. */
 export const STAIR_DETAIL_M = 150
 const CELL_M = 120
+/**
+ * Triangles spent on steps, nearest the site first. A district of stairs (El
+ * Carmel, 330 of them) takes 200 k; past this the rest keep their ribbon.
+ */
+const STEP_TRIANGLES = 260_000
 /** Stripe of the distant ribbon: several steps, or it would only shimmer. */
 const BAND_M = 0.9
 /** Ground samples along a stair, metres apart. */
@@ -49,6 +55,7 @@ const CHEEK_W = 0.2
 const CHEEK_UP = 0.1
 const RAIL_H = 0.95
 const LIP_M = 0.045
+const POST_M = 2
 /** Untagged stairs get a handrail from this climb: codes ask for one well below it. */
 const RAIL_FROM_M = 1.5
 
@@ -107,6 +114,9 @@ export function flightFor(run: StairRun, f: StairFrame): { way: Way; flight: Sta
     const ease = Math.min(1, Math.min(s[i], way.length - s[i]) / 1.2)
     z[i] = c + Math.max(0, ground(way.point(s[i], 0)) - c, ground(way.point(s[i], 1)) - c) * ease
   }
+  // The relief is a mesh of 5-10 m facets with a kink at every edge; what was
+  // built on it is straight for longer than that. A machine more than a stair.
+  tauten(z, run.escalator ? 260 : 25)
   const flight = stairTreads(s, z, run.stepCount)
   return flight && { way, flight }
 }
@@ -156,6 +166,14 @@ export function appendStair(out: Solids, run: StairRun, f: StairFrame, made = fl
     }
   })
 
+  // Its two ends go down to the ground: a path mapped a little short of the
+  // stair would leave the first tread hanging in the air.
+  for (const [s, z, dir] of [[0, treads[0].z, 1], [way.length, treads[treads.length - 1].z, -1]] as const) {
+    const a = way.point(s, dir > 0 ? 0 : 1), b = way.point(s, dir > 0 ? 1 : 0)
+    const low = Math.min(ground(a), ground(b)) - 0.15
+    out.quad(P(a, low), P(b, low), P(b, z + lift), P(a, z + lift), riser)
+  }
+
   // The line over the nosings that cheeks, handrails and the ramp follow. It
   // breaks only where the stair does: at bends and at the ends of landings.
   const crest = (s: number): number =>
@@ -167,7 +185,7 @@ export function appendStair(out: Solids, run: StairRun, f: StairFrame, made = fl
   for (let i = 1; i < ordered.length; i++) {
     const gap = ordered[i] - ordered[i - 1]
     if (gap < 0.05 && i < ordered.length - 1) continue
-    const pieces = Math.max(1, Math.round(gap / 1.7))
+    const pieces = Math.max(1, Math.ceil(gap / POST_M - 0.2))
     for (let j = 1; j <= pieces; j++) line.push(ordered[i - 1] + (gap * j) / pieces)
   }
   const top = line.map(crest)
@@ -207,15 +225,17 @@ export function appendStair(out: Solids, run: StairRun, f: StairFrame, made = fl
     const h = 0.024
     for (let i = 0; i < line.length; i++) {
       const p = way.point(line[i], u, off), z = top[i]
-      if (!run.escalator) out.box(p.x - 0.02, p.y - 0.02, z, p.x + 0.02, p.y + 0.02, z + RAIL_H, STEEL)
+      // Two crossed plates: a post is never more than a few pixels wide.
+      if (!run.escalator) for (const [ex, ey] of [[0.022, 0], [0, 0.022]]) {
+        out.quad([p.x - ex, p.y - ey, z], [p.x + ex, p.y + ey, z], [p.x + ex, p.y + ey, z + RAIL_H], [p.x - ex, p.y - ey, z + RAIL_H], STEEL)
+      }
       if (i === 0) continue
       const q = way.point(line[i - 1], u, off), y = top[i - 1]
       const len = Math.hypot(p.x - q.x, p.y - q.y) || 1
       const nx = (-(p.y - q.y) / len) * h, ny = ((p.x - q.x) / len) * h
       const lo = RAIL_H - 0.045, hi = RAIL_H
       out.quad([q.x - nx, q.y - ny, y + hi], [p.x - nx, p.y - ny, z + hi], [p.x + nx, p.y + ny, z + hi], [q.x + nx, q.y + ny, y + hi], STEEL)
-      out.quad([q.x - nx, q.y - ny, y + lo], [p.x - nx, p.y - ny, z + lo], [p.x - nx, p.y - ny, z + hi], [q.x - nx, q.y - ny, y + hi], STEEL)
-      out.quad([p.x + nx, p.y + ny, z + lo], [q.x + nx, q.y + ny, y + lo], [q.x + nx, q.y + ny, y + hi], [p.x + nx, p.y + ny, z + hi], STEEL)
+      out.quad([q.x, q.y, y + lo], [p.x, p.y, z + lo], [p.x, p.y, z + hi], [q.x, q.y, y + hi], STEEL)
     }
   }
   if (rails.left) rail(0, CHEEK_W / 2)
@@ -237,6 +257,25 @@ export function appendStair(out: Solids, run: StairRun, f: StairFrame, made = fl
   return treads.length
 }
 
+/** Cut the runs back to the space between walls and between each other. */
+function* inTheirRoom(
+  runs: ReadonlyArray<StairRun>, f: StairFrame, buildings: ReadonlyArray<ReadonlyArray<THREE.Vector2>>,
+): Steps<StairRun[]> {
+  const local = (v: THREE.Vector2): P2 => ({ x: (v.x - f.origin.nx) / f.mToN, y: (v.y - f.origin.ny) / f.mToN })
+  const back = (p: P2): THREE.Vector2 => new THREE.Vector2(f.origin.nx + p.x * f.mToN, f.origin.ny + p.y * f.mToN)
+  const lines = runs.map((r) => ({ line: r.centre.map(local), halfM: r.left[0].distanceTo(r.right[0]) / 2 / f.mToN }))
+  const walls = buildings.map((b) => b.map(local))
+  const boxes = roomBoxes(lines.map((l) => l.line)), wallBoxes = roomBoxes(walls)
+  const out: StairRun[] = []
+  for (let i = 0; i < runs.length; i++) {
+    yield
+    const fit = fitRun(i, lines, boxes, walls, wallBoxes)
+    const cut: StairRun = { ...runs[i], centre: fit.centre.map(back), left: fit.left.map(back), right: fit.right.map(back) }
+    out.push(cut.centre.length > 1 && flightFor(cut, f) ? cut : runs[i])
+  }
+  return out
+}
+
 /** The distant stand-in: a ribbon on the ground, striped across. */
 function appendBands(pos: number[], col: number[], run: StairRun, way: Way, f: StairFrame): void {
   const lift = run.lift / f.mToN
@@ -253,21 +292,31 @@ function appendBands(pos: number[], col: number[], run: StairRun, way: Way, f: S
 }
 
 /** All stairs of the scene: near steps by cell, and the far ribbon. */
-export function* stairLayerSteps(runs: ReadonlyArray<StairRun>, f: StairFrame): Steps<StairLayer | null> {
+export function* stairLayerSteps(
+  given: ReadonlyArray<StairRun>, f: StairFrame, buildings: ReadonlyArray<ReadonlyArray<THREE.Vector2>> = [],
+): Steps<StairLayer | null> {
+  const runs = yield* inTheirRoom(given, f, buildings)
   const cells = new Map<string, Solids>()
   const bandPos: number[] = [], bandCol: number[] = []
-  let stairs = 0, steps = 0
-  for (const run of runs) {
+  /** Stairs the budget left without steps: their ribbon stays close up too. */
+  const restPos: number[] = [], restCol: number[] = []
+  let stairs = 0, steps = 0, spent = 0
+  const fromSite = (r: StairRun): number => Math.hypot(r.centre[0].x - f.origin.nx, r.centre[0].y - f.origin.ny)
+  for (const run of runs.sort((a, b) => fromSite(a) - fromSite(b))) {
     yield
     const made = flightFor(run, f)
     if (!made) continue
+    stairs++
+    const whole = spent > STEP_TRIANGLES
+    appendBands(whole ? restPos : bandPos, whole ? restCol : bandCol, run, made.way, f)
+    if (whole) continue
     const mid = made.way.point(made.way.length / 2, 0.5)
     const key = `${Math.floor(mid.x / CELL_M)},${Math.floor(mid.y / CELL_M)}`
     let cell = cells.get(key)
     if (!cell) { cell = new Solids(); cells.set(key, cell) }
+    const before = cell.pos.length
     steps += appendStair(cell, run, f, made)
-    stairs++
-    appendBands(bandPos, bandCol, run, made.way, f)
+    spent += (cell.pos.length - before) / 9
   }
   if (stairs === 0) return null
   const group = new THREE.Group()
@@ -287,20 +336,24 @@ export function* stairLayerSteps(runs: ReadonlyArray<StairRun>, f: StairFrame): 
     triangles += mesh.geometry.index!.count / 3
     group.add(mesh)
   }
-  const far = new THREE.BufferGeometry()
-  far.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bandPos), 3))
-  far.setAttribute('color', new THREE.BufferAttribute(new Float32Array(bandCol), 3))
-  far.computeVertexNormals()
-  far.computeBoundingSphere()
-  const ribbon = new THREE.Mesh(far, splitByDistance(applyGroundDepthNudge(new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, transparent: true, depthWrite: false,
-  })), split, '<'))
-  ribbon.name = 'osm-stairs-far'
-  ribbon.renderOrder = 4
-  ribbon.userData.receiveOnly = true
-  ribbon.onBeforeRender = onlyWhenNear(split)
-  triangles += bandPos.length / 9
-  group.add(ribbon)
+  for (const [pos, col, near] of [[bandPos, bandCol, false], [restPos, restCol, true]] as const) {
+    if (pos.length === 0) continue
+    const far = new THREE.BufferGeometry()
+    far.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3))
+    far.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3))
+    far.computeVertexNormals()
+    far.computeBoundingSphere()
+    const paint = applyGroundDepthNudge(new THREE.MeshStandardMaterial({
+      vertexColors: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, transparent: true, depthWrite: false,
+    }))
+    const ribbon = new THREE.Mesh(far, near ? paint : splitByDistance(paint, split, '<'))
+    ribbon.name = near ? 'osm-stairs-flat' : 'osm-stairs-far'
+    ribbon.renderOrder = 4
+    ribbon.userData.receiveOnly = true
+    if (!near) ribbon.onBeforeRender = onlyWhenNear(split)
+    triangles += pos.length / 9
+    group.add(ribbon)
+  }
   group.userData.stats = { stairs, steps, triangles }
   return { object: group, triangles, stairs, steps }
 }

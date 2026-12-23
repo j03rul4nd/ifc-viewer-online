@@ -3072,7 +3072,11 @@ function* linearLayerSteps(
 
   if (count === 0) return null
   yield
-  const stairs = stairRuns.length > 0 ? yield* stairLayerSteps(stairRuns, stairFrame) : null
+  const stairs = stairRuns.length > 0 ? yield* stairLayerSteps(stairRuns, stairFrame,
+    features.filter((f) => f.kind === 'building' && f.ring && f.ring.length > 2 && !((f.height?.minHeightM ?? 0) > 2.5)).map((f) => [...f.ring!, f.ring![0]].map((p) => {
+      const n = latLonToNormalized(p.lat, p.lon)
+      return new THREE.Vector2(n.nx, n.ny)
+    }))) : null
 
   // At Shanghai's longitude Float32 Mercator loses ~1 m. Rebase BEFORE casting
   // so centimetre railings and curved fascia survive into the GPU buffer.

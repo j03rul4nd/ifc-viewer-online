@@ -88,6 +88,23 @@ export function stairTreads(
 }
 
 /**
+ * Pull a height profile straight, like a string over the ground: each pass
+ * smooths it, and it may rise over a hollow but never sink into a bump. The
+ * ends stay where they are; more passes, longer straights.
+ */
+export function tauten(z: Float64Array, passes: number): void {
+  const ground = z.slice()
+  for (let p = 0; p < passes; p++) {
+    let before = z[0]
+    for (let i = 1; i < z.length - 1; i++) {
+      const mid = (before + 2 * z[i] + z[i + 1]) / 4
+      before = z[i]
+      z[i] = Math.max(ground[i], mid)
+    }
+  }
+}
+
+/**
  * Gather long even runs of risers into flights with a landing between them.
  *
  * The steps of each flight close up towards its LOWER end and the room they

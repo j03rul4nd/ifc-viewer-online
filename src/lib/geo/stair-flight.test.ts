@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FLIGHT_RISERS, handrailSides, LANDING_M, RISER_M, stairRampM, stairTreads, treadAt } from './stair-flight'
+import { FLIGHT_RISERS, handrailSides, LANDING_M, RISER_M, stairRampM, stairTreads, tauten, treadAt } from './stair-flight'
 
 const profile = (length: number, height: (s: number) => number, ds = 0.5) => {
   const n = Math.round(length / ds) + 1
@@ -51,6 +51,17 @@ describe('steps on a slope', () => {
     const eased = profile(30, (x) => (x < 10 ? 0.4 * x : x < 16 ? 4 : 4 + 0.4 * (x - 16)))
     const flat = stairTreads(eased.s, eased.z)!.treads
     expect(Math.max(...flat.map((t) => t.s1 - t.s0))).toBeGreaterThan(5)
+  })
+
+  it('pulls the relief straight without ever going under it', () => {
+    const g = Float64Array.from({ length: 60 }, (_, i) => (i < 20 ? 0.02 * i : 0.4 + 0.25 * (i - 20)) + (i > 30 && i < 36 ? 0.3 : 0))
+    const z = g.slice()
+    tauten(z, 200)
+    const bend = (v: Float64Array) => Math.max(...Array.from(v).slice(1, -1).map((h, i) => Math.abs(v[i] - 2 * h + v[i + 2])))
+    expect(z[0]).toBe(g[0])
+    expect(z[59]).toBe(g[59])
+    z.forEach((h, i) => expect(h).toBeGreaterThanOrEqual(g[i]))
+    expect(bend(z)).toBeLessThan(bend(g) * 0.6)
   })
 
   it('invents no steps on flat ground', () => {

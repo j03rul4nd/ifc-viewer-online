@@ -662,7 +662,10 @@ export function roadWidth(tags: Record<string, string> | undefined): number {
   }
   // A stair with a street's name IS the street: it fills the gap between two
   // rows of houses. The default is the flight at the end of a garden path.
-  if (cls === 'steps' && t['name'] && !(t['conveying'] && t['conveying'] !== 'no')) return NAMED_STEPS_WIDTH_M
+  if (cls === 'steps') {
+    if (t['conveying'] && t['conveying'] !== 'no') return ESCALATOR_WIDTH_M
+    if (t['name']) return NAMED_STEPS_WIDTH_M
+  }
   const base = ROAD_DEFAULT_WIDTH[cls] ?? 6
   // A FOOTWAY ON A BRIDGE IS NOT A GARDEN PATH.
   //
@@ -688,6 +691,8 @@ export function roadWidth(tags: Record<string, string> | undefined): number {
 
 /** Estimated width of a stair that is a street of its own, metres. */
 const NAMED_STEPS_WIDTH_M = 3.2
+/** Between the balustrades of one escalator: two people abreast. */
+const ESCALATOR_WIDTH_M = 1.1
 
 /** True where the tags put a way clear of the ground on a structure. */
 function isElevated(t: Record<string, string>): boolean {
