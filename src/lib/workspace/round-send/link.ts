@@ -8,7 +8,7 @@ import type { Issue } from '../issues/model'
 import type { Delivery, Project } from '../projects/model'
 import type { Round } from '../round/types'
 import { MAX, line, lines, pipe } from './link-open'
-import { withNewIds } from './send'
+import { asSent } from './send'
 import { MAX_LINK, type LinkSheet, type Parcel } from './types'
 
 /** What is left of MAX_LINK for the sheet once the address of the page is written. */
@@ -23,7 +23,7 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
     v: 1, project: line(o.project.name, MAX.name), version: line(o.delivery.label, MAX.name), date: o.delivery.at.slice(0, 10), from: line(o.by, MAX.name), who: line(parcel.who, MAX.name),
     items: parcel.issues.map((i: Issue) => ({
       n: i.n, title: line(i.title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...(i.description.trim() ? { text: lines(i.description, MAX.text) } : {}),
-      els: withNewIds(i, o.round?.renamed).elements.map((e): [string, string, string, string] => [line(e.n ?? '', MAX.name), line(e.c ?? '', 60), line(storey.get(e.g) ?? '', MAX.name), e.g]),
+      els: asSent(i, o.round).elements.map((e): [string, string, string, string] => [line(e.n ?? '', MAX.name), line(e.c ?? '', 60), line(storey.get(e.g) ?? '', MAX.name), e.g]),
     })),
   }
 }

@@ -20,10 +20,10 @@ import { useS } from './strings'
 
 export default function SendPage({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
   const { s } = useS(), issues = useIssues(), h = useRef<HTMLHeadingElement>(null), paper = useRef<() => Paper>(() => ({ html: '', text: '' }))
-  const [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false)
+  const [out, setOut] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false)
   useEffect(() => { h.current?.focus({ preventScroll: true }); h.current?.scrollIntoView({ block: 'nearest' }) }, [])
-  const list = useMemo(() => (issues ? parcelsOf({ project, round, issues }) : []), [issues, project, round]), left = useMemo(() => (issues ? toAssign({ project, round, issues }).length : 0), [issues, project, round])
-  const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(round.proposals).fixed.length
+  const list = useMemo(() => (issues ? parcelsOf({ project, round, issues }) : []), [issues, project, round]), left = useMemo(() => (issues ? toAssign({ project, round, issues }).filter((x) => !out.has(x.rule)).length : 0), [issues, project, round, out])
+  const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(round.proposals).fixed.length, old = !newest(project).some((x) => x.id === d.id)
   const base = partNames([{ who: s('Minutes'), issues: [], fresh: 0, back: 0, waiting: 0 }], { project, delivery: d, nobody: '' })[0].replace(/\.bcfzip$/, '')
 
   const all = async (): Promise<void> => {
@@ -41,17 +41,17 @@ export default function SendPage({ round, project, d }: { round: Round; project:
       <button type="button" onClick={back} className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] mb-2 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><ChevronLeft aria-hidden size={15} />{s('Back to the round')}</button>
       <div className="mb-5 flex flex-col sm:flex-row sm:items-end gap-3">
         <div className="flex-1 min-w-0"><h1 ref={h} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.015em] outline-none [overflow-wrap:anywhere]">{s('Send {{label}}', { label: d.label })}</h1><p className="mt-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{project.name}</p></div>
-        {issues && <Quiet className="!h-[44px] sm:!h-[34px]" disabled={busy} onClick={() => void all()}>{s('Download everything')}</Quiet>}
+        {issues && !old && <Quiet className="!h-[44px] sm:!h-[34px]" disabled={busy} onClick={() => void all()}>{s('Download everything')}</Quiet>}
       </div>
       {wrong && <p role="alert" className="mb-4 text-[13.5px] text-[var(--danger)]">{s('The file could not be made.')}</p>}
-      {!newest(project).some((x) => x.id === d.id) && <Banner tone="info" title={s('There is a newer version of this model.')} />}
-      {waiting > 0 && <Banner tone="warn" title={waiting === 1 ? s('1 issue looks fixed and nobody has decided. It goes in the lists as open.') : s('{{n}} issues look fixed and nobody has decided. They go in the lists as open.', { n: waiting })} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={back}>{s('Decide first')}</Quiet>} />}
+      {old && <Banner tone="info" title={s('There is a newer version of this model. Problems and messages are handed out from it.')} />}
+      {waiting > 0 && !old && <Banner tone="warn" title={waiting === 1 ? s('1 issue looks fixed and nobody has decided. It goes in the lists as open.') : s('{{n}} issues look fixed and nobody has decided. They go in the lists as open.', { n: waiting })} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={back}>{s('Decide first')}</Quiet>} />}
       {!issues ? <Skeleton rows={4} /> : (
-        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-10">
-          <div className="min-w-0 max-w-[720px]">
-            <Assign project={project} d={d} round={round} issues={issues} onMade={() => document.getElementById('send-people')?.focus({ preventScroll: true })} />
+        <div className={old ? '' : 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-10'}>
+          {!old && <div className="min-w-0 max-w-[720px]">
+            <Assign project={project} d={d} round={round} issues={issues} out={out} onOut={setOut} onMade={() => document.getElementById('send-people')?.focus({ preventScroll: true })} />
             <People project={project} d={d} round={round} parcels={list} free={left === 0} />
-          </div>
+          </div>}
           <div className="min-w-0 max-w-[820px]"><ClientMinutes project={project} d={d} round={round} issues={issues} name={base} onPaper={(make) => { paper.current = make }} /></div>
         </div>
       )}

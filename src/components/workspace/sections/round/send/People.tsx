@@ -44,7 +44,10 @@ function Person({ parcel, name, sheet, text, main, copied, onCopied, project, d,
   const Copy = main ? Primary : Quiet
   return (
     <li data-person={parcel.who} className="py-4">
-      <h3 className="text-[14.5px] font-medium [overflow-wrap:anywhere]">{parcel.who || s('Without a person')} <span className="ml-1 text-[13px] font-normal text-[var(--text-dim)]">{facts}</span></h3>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h3 className="text-[14.5px] font-medium [overflow-wrap:anywhere]">{parcel.who || s('Without a person')} <span className="ml-1 text-[13px] font-normal text-[var(--text-dim)]">{facts}</span></h3>
+        {parcel.who && <span role="status" className="text-[13px] text-[var(--text-dim)]">{said || (copied ? s('Copied') : '')}</span>}
+      </div>
       {!parcel.who ? (
         <>
           <p className="mt-1 text-[13px] text-[var(--text-dim)]">{s('Nobody has them yet, so there is nobody to write to.')}</p>
@@ -64,7 +67,6 @@ function Person({ parcel, name, sheet, text, main, copied, onCopied, project, d,
             <Quiet className={tap} disabled={pack && !link} aria-label={`${s('Open in your mail')}: ${parcel.who}`} onClick={() => void mail()}>{s('Open in your mail')}</Quiet>
             <Quiet className={tap} aria-label={`${s('Download BCF')}: ${parcel.who}`} onClick={() => void bcf()}>{s('Download BCF')}</Quiet>
             <button type="button" aria-expanded={open} aria-controls={`${id}m`} onClick={() => setShown(!open)} className="min-h-[44px] sm:min-h-[34px] px-1.5 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{open ? s('Hide the message') : s('See the message')}</button>
-            <span role="status" className="text-[13px] text-[var(--text-dim)]">{said || (copied ? s('Copied') : '')}</span>
           </div>
         </>
       )}

@@ -4,7 +4,7 @@ import type { BcfExportVersion } from '../../../types'
 import { writeBcf } from '../issues/bcf-file'
 import type { Delivery, Project } from '../projects/model'
 import type { Round } from '../round/types'
-import { withNewIds } from './send'
+import { asSent } from './send'
 import type { Parcel } from './types'
 
 /** Without accents, slashes or anything a disk or a mail program refuses. Other scripts stay as they are. */
@@ -25,5 +25,5 @@ export function partNames(parcels: readonly Parcel[], o: { project: Project; del
 /** One file per person, with the elements by the identifier they have in this version. */
 export function partsBcf(parcels: readonly Parcel[], o: { project: Project; delivery: Delivery; nobody: string; round?: Round | null; version?: BcfExportVersion }): Promise<Array<{ who: string; name: string; blob: Blob }>> {
   const names = partNames(parcels, o)
-  return Promise.all(parcels.map(async (p, n) => ({ who: p.who, name: names[n], blob: await writeBcf(p.issues.map((i) => withNewIds(i, o.round?.renamed)), o.version ?? '2.1') })))
+  return Promise.all(parcels.map(async (p, n) => ({ who: p.who, name: names[n], blob: await writeBcf(p.issues.map((i) => asSent(i, o.round)), o.version ?? '2.1') })))
 }

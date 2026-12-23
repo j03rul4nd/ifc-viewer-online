@@ -99,6 +99,23 @@ export const withNewIds = (i: Issue, renamed: Readonly<Record<string, string>> |
   return { ...i, elements: i.elements.map((e) => ({ ...e, g: now(e.g) })).filter((e) => !seen.has(e.g) && !!seen.add(e.g)), viewpoints: i.viewpoints.map((v) => (v.componentGuids ? { ...v, componentGuids: [...new Set(v.componentGuids.map(now))] } : v)) }
 }
 
+/**
+ * What a person gets of an issue: with the identifiers of today and, when this
+ * round knows it for sure, only the elements that still fail. Nobody is asked
+ * again for the wall they already named.
+ */
+export function asSent(i: Issue, round: Round | null | undefined): Issue {
+  const now = withNewIds(i, round?.renamed), rule = i.origin?.rule
+  if (!round || !rule || round.cut) return now
+  const mine = round.items.filter((x) => x.rule === rule)
+  if (mine.some((x) => x.state === 'unknown')) return now
+  const fail = new Set(mine.flatMap((x) => ((x.state === 'new' || x.state === 'same') && x.el?.g ? [x.el.g] : []))), left = now.elements.filter((e) => fail.has(e.g))
+  // None of them: it is of the whole file, or it looks fixed and nobody has decided.
+  if (!left.length || left.length === now.elements.length) return now
+  const out = new Set(now.elements.filter((e) => !fail.has(e.g)).map((e) => e.g))
+  return { ...now, elements: left, viewpoints: now.viewpoints.map((v) => (v.componentGuids ? { ...v, componentGuids: v.componentGuids.filter((g) => !out.has(g)) } : v)) }
+}
+
 /** Issues of one chain, and the ones written by hand, which are of none. */
 export const ofChain = (issues: readonly Issue[], p: Project, stream: string): Issue[] => issues.filter((i) => i.projectId === p.id && (!i.origin || originStream(i.origin, p) === stream))
 /** When the version after this one arrived, or null when this is the newest. */

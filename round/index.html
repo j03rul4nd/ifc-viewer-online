@@ -24,8 +24,8 @@
     </script>
     <style>
       /* The colours are those of src/theme/site-tokens.ts. */
-      :root { color-scheme: dark; --bg: #100f0c; --panel: #181714; --line: #34332e; --text: #ecebe7; --dim: #b2b1ab; --accent: #0a8481; --on-accent: #ffffff; --accent-text: #55cac3; --danger: #f66e60; }
-      [data-theme='light'] { color-scheme: light; --bg: #f4f3f0; --panel: #fefdfc; --line: #d5d4d0; --text: #1c1b16; --dim: #4e4d48; --accent: #00696a; --on-accent: #ffffff; --accent-text: #00696a; --danger: #af2b25; }
+      :root { color-scheme: dark; --bg: #100f0c; --panel: #181714; --line: #34332e; --control: #94928d; --text: #ecebe7; --dim: #b2b1ab; --accent: #0a8481; --on-accent: #ffffff; --accent-text: #55cac3; --danger: #f66e60; }
+      [data-theme='light'] { color-scheme: light; --bg: #f4f3f0; --panel: #fefdfc; --line: #d5d4d0; --control: #65635e; --text: #1c1b16; --dim: #4e4d48; --accent: #00696a; --on-accent: #ffffff; --accent-text: #00696a; --danger: #af2b25; }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
       body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Geist, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
@@ -48,8 +48,9 @@
       .els { margin-top: 10px; }
       .els li { padding: 6px 0; font-size: 15px; outline: none; }
       .els span { display: block; font-size: 14px; }
+      .els .id { font-family: ui-monospace, monospace; font-size: 13px; user-select: all; }
       .rest { margin-top: 18px; font-size: 15px; }
-      button { min-height: 48px; padding: 0 18px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+      button { min-height: 48px; padding: 0 18px; border: 1px solid var(--control); border-radius: 10px; background: none; color: var(--text); font: inherit; cursor: pointer; }
       button:disabled { opacity: 0.5; cursor: default; }
       .main { border-color: transparent; background: var(--accent); color: var(--on-accent); font-weight: 600; }
       .link { min-height: 44px; padding: 0; border: 0; color: var(--accent-text); font-size: 15px; }
@@ -58,10 +59,10 @@
       .choices { display: flex; flex-wrap: wrap; gap: 8px; }
       .choices label { position: relative; flex: 1 1 auto; }
       .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-      .choices span { display: grid; place-items: center; min-height: 46px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; text-align: center; }
+      .choices span { display: grid; place-items: center; min-height: 46px; padding: 4px 12px; border: 1px solid var(--control); border-radius: 10px; font-size: 15px; text-align: center; }
       .choices input:checked + span { border-color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-text); font-weight: 600; }
       .choices input:focus-visible + span { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-      textarea { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; resize: vertical; }
+      textarea { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--control); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; resize: vertical; }
       textarea::placeholder { color: var(--dim); opacity: 1; }
       .bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); }
       .bar > div { padding-top: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }

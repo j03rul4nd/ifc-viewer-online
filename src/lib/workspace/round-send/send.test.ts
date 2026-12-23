@@ -20,7 +20,7 @@ import { openSheet } from './link-open'
 import { messageParts, messageText } from './message'
 import { minutesBlocks, minutesData, minutesText, classText } from './minutes'
 import { partNames, partsBcf } from './parts'
-import { assign, parcels, toAssign } from './send'
+import { asSent, assign, parcels, toAssign } from './send'
 import { DICT, LANGS, trFor } from './strings'
 import type { LinkSheet, Parcel } from './types'
 
@@ -43,6 +43,17 @@ let seq = 0
 const issue = (o: Partial<Issue> & { rule?: string; from?: string; stream?: string } = {}): Issue => { const { rule = NAME, from = 'v1', stream, ...i } = o, n = i.n ?? ++seq; return { ...newIssue({ title: `Issue ${n}`, projectId: 'p', origin: { deliveryId: from, label: from, rule, checkKey: KEY, ...(stream ? { stream } : {}) } }, n, 'me', i.created ?? T0)!, ...i } }
 const found = (g: string | null, r = NAME, o: Partial<StoredIssue> = {}): StoredIssue => ({ r, s: 'error', g, c: 'IfcWall', n: '(unnamed)', m: 'Element has no name', ...o })
 const v1 = del('v1', T1), v2 = del('v2', T2)
+
+describe('what a person gets of an issue', () => {
+  const p = [1, 2, 3].map((n) => gid(n)), i = issue({ elements: p.map((g) => ({ g })), assignee: 'Marta' }), els = (r: Round | null): string[] => asSent(i, r).elements.map((e) => e.g)
+  it('is only what still fails', () => {
+    expect(els(roundOf(v2, v1, [item(p[0], 'fixed'), item(p[1], 'same')]))).toEqual([p[1]])
+    expect(els({ ...roundOf(v2, v1, [item(gid(9), 'new')]), renamed: { [p[2]]: gid(9) } })).toEqual([gid(9)])
+  })
+  it('is all of it when the round is not sure', () => {
+    for (const r of [null, roundOf(v2, v1, [item(p[0], 'fixed')]), roundOf(v2, v1, [item(p[1], 'same', 'RULE_B')]), roundOf(v2, v1, [item(p[1], 'same')], { cut: true }), roundOf(v2, v1, [item(p[1], 'same'), item(null, 'unknown')])]) expect(els(r)).toEqual(p)
+  })
+})
 
 describe('what nobody has', () => {
   const p = project(v1, v2), round = roundOf(v2, v1, [item(gid(1), 'new'), item(gid(2), 'new'), item(gid(3), 'same'), item('x', 'new', 'RULE_B', { severity: 'warning' })])

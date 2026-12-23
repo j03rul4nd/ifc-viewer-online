@@ -75,6 +75,10 @@ describe('the page', () => {
     expect(document.activeElement!.textContent).toContain('Muro 5')
     expect([...root.querySelectorAll<HTMLElement>('p')].find((p) => p.textContent!.startsWith('9 elementos más'))!.hidden).toBe(false)
   })
+  it('gives the identifier of one without a name', () => {
+    showList(root, sheet({ items: [{ n: 1, title: 'x', priority: 'normal', els: [['', 'IFCWALL', 'Planta 1', '1Ab'], ['Muro A', 'IFCWALL', '', '2Cd']] }] }), 'es', '2026-12-23', nobody)
+    expect([...root.querySelectorAll('.els li')].map((l) => [...l.childNodes].map((x) => x.textContent))).toEqual([['Muro', 'Planta 1', '1Ab'], ['Muro A', 'Muro']])
+  })
   it('writes what comes in the link as text', () => {
     const evil = '<img src=x onerror=alert(1)><script>alert(1)</script>'
     showList(root, sheet({ project: evil, from: evil, who: evil, version: evil, items: [{ n: 1, title: evil, priority: evil, text: evil, els: [[evil, evil, evil, evil]] }] }), 'en', '2026-12-23', nobody)
@@ -126,7 +130,7 @@ describe('the document', () => {
     expect([...html.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1])).toEqual(['/favicon.svg', '/fonts.css', '/src/round-link-main.ts'])
   })
   it('has the colours of the site', () => {
-    const vars = { bg: 'canvas', panel: 'panel', line: 'line', text: 'text', dim: 'text-2', accent: 'accent', 'on-accent': 'on-accent', 'accent-text': 'accent-text', danger: 'danger' } as const
+    const vars = { bg: 'canvas', panel: 'panel', line: 'line', control: 'text-3', text: 'text', dim: 'text-2', accent: 'accent', 'on-accent': 'on-accent', 'accent-text': 'accent-text', danger: 'danger' } as const
     const lines = html.split('\n').filter((l) => l.includes('{ color-scheme: '))
     ;(['dark', 'light'] as const).forEach((t, i) => { for (const [v, k] of Object.entries(vars)) expect(lines[i], `${t} ${v}`).toContain(`--${v}: ${(SITE_THEMES[t] as Record<string, string>)[k]};`) })
   })

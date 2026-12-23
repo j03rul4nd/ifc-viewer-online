@@ -13,10 +13,10 @@ import { ruleText } from '../../../../../lib/workspace/round-send/minutes'
 import { assign, toAssign } from '../../../../../lib/workspace/round-send/send'
 import { useS } from './strings'
 
-export default function Assign({ project, d, round, issues, onMade }: { project: Project; d: Delivery; round: Round; issues: readonly Issue[]; onMade: () => void }) {
+export default function Assign({ project, d, round, issues, out, onOut, onMade }: { project: Project; d: Delivery; round: Round; issues: readonly Issue[]; /** Rules left for another day. */ out: ReadonlySet<string>; onOut: (out: ReadonlySet<string>) => void; onMade: () => void }) {
   const { s, tr, lang } = useS(), id = useId()
   const lines = useMemo(() => toAssign({ project, round, issues }), [project, round, issues])
-  const [out, setOut] = useState<ReadonlySet<string>>(new Set()), [who, setWho] = useState<Record<string, string>>({})
+  const [who, setWho] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false), [said, setSaid] = useState(''), [wrong, setWrong] = useState('')
   const chosen = lines.filter((x) => !out.has(x.rule)), names = people(issues, loadPerson())
 
@@ -53,7 +53,7 @@ export default function Assign({ project, d, round, issues, onMade }: { project:
             return (
               <li key={x.rule} data-rule={x.rule} className="py-3 flex flex-col sm:flex-row sm:items-start gap-x-4 gap-y-2">
                 <label className="flex-1 min-w-0 flex items-start gap-3 min-h-[44px] sm:min-h-0 py-1.5 cursor-pointer">
-                  <input type="checkbox" checked={on} onChange={() => setOut((o) => { const n = new Set(o); if (!n.delete(x.rule)) n.add(x.rule); return n })} className="mt-[2px] w-[18px] h-[18px] shrink-0 accent-[var(--accent)]" />
+                  <input type="checkbox" checked={on} onChange={() => { const n = new Set(out); if (!n.delete(x.rule)) n.add(x.rule); onOut(n) }} className="mt-[2px] w-[18px] h-[18px] shrink-0 accent-[var(--accent)]" />
                   <span className="min-w-0"><span className="block text-[14px] font-medium [overflow-wrap:anywhere]">{name} <span className="font-normal tabular-nums text-[var(--text-dim)]">{fmtInt(x.items.length)}</span></span>
                     {x.also && <span className="block text-[12.5px] text-[var(--text-dim)]">{x.also === 1 ? s('1 more that failed before goes in the same issue.') : s('{{n}} more that failed before go in the same issue.', { n: fmtInt(x.also) })}</span>}</span>
                 </label>
@@ -67,7 +67,7 @@ export default function Assign({ project, d, round, issues, onMade }: { project:
         </ul>
       )}
       <datalist id={`${id}p`}>{names.map((n) => <option key={n} value={n} />)}</datalist>
-      {lines.length > 0 && <Primary className="mt-3 !h-[44px] sm:!h-[36px]" disabled={busy || !chosen.length} onClick={() => void make()}>{chosen.length === 1 ? s('Create 1 issue') : s('Create {{n}} issues', { n: fmtInt(chosen.length) })}</Primary>}
+      {chosen.length > 0 && <Primary className="mt-3 !h-[44px] sm:!h-[36px]" disabled={busy} onClick={() => void make()}>{chosen.length === 1 ? s('Create 1 issue') : s('Create {{n}} issues', { n: fmtInt(chosen.length) })}</Primary>}
       <p role="status" className="text-[13.5px] text-[var(--text-dim)]">{said}</p>
       {wrong && <p role="alert" className="mt-2 text-[13.5px] text-[var(--danger)]">{wrong}</p>}
     </section>

@@ -15,9 +15,11 @@ export const isSendPath = (pathname: string): boolean => /\/round\/[^/]+\/send\/
 
 export default function SendBar({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
   const { s } = useS(), issues = useIssues()
-  const left = useMemo(() => (issues ? toAssign({ project, round, issues }).reduce((n, x) => n + x.items.length, 0) : 0), [issues, project, round])
-  // One main button in the screen: what looks fixed is decided first, and an old version is not what is sent.
-  const Button = sortProposals(round.proposals).fixed.length || !newest(project).some((x) => x.id === d.id) ? Quiet : Primary
+  // An old version is kept for its minutes: what it says of problems and issues is not of today.
+  const old = !newest(project).some((x) => x.id === d.id)
+  const left = useMemo(() => (issues && !old ? toAssign({ project, round, issues }).reduce((n, x) => n + x.items.length, 0) : 0), [issues, old, project, round])
+  // One main button in the screen: what looks fixed is decided first.
+  const Button = old || sortProposals(round.proposals).fixed.length ? Quiet : Primary
   return (
     <div data-testid="round-send-bar" className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
       <Button className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(sendPath(project.id, d.id))}>{s('Send the round')}</Button>

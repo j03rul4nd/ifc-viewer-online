@@ -30,9 +30,10 @@ function message(root: HTMLElement, title: string, body = ''): void {
 }
 
 function elementsOf(i: LinkSheet['items'][number], say: Say, lang: string): Kid[] {
-  const row = ([n, c, s]: [string, string, string, string]): HTMLElement => {
+  const row = ([n, c, s, g]: [string, string, string, string]): HTMLElement => {
     const kind = c && className(c, lang), rest = [n && kind, s].filter(Boolean).join(' · ')
-    return el('li', {}, n || kind || say('Element'), !!rest && el('span', { class: 'dim' }, rest))
+    // Without a name, its identifier is the only way to find it in their program.
+    return el('li', {}, n || kind || say('Element'), !!rest && el('span', { class: 'dim' }, rest), !n && !!g && el('span', { class: 'dim id' }, g))
   }
   const list = el('ul', { class: 'els' }, ...i.els.slice(0, FEW).map(row)), hidden = i.els.slice(FEW)
   const left = i.more ? el('p', { class: 'dim' }, i.more === 1 ? say('1 more element did not fit in the link.') : say('{{n}} more elements did not fit in the link.', { n: i.more.toLocaleString(lang) })) : null
