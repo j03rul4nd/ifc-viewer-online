@@ -17,7 +17,7 @@ import { goToIssue, statusText } from '../../issues/shared'
 import { useTeamTx } from '../../team/i18n'
 import Stage from '../Stage'
 import { form, useR } from '../strings'
-import { causeText, sideText, useClashT, type ClashT } from '../viewer/clash-strings'
+import { causeText, classText, sideText, useClashT, type ClashT } from '../viewer/clash-strings'
 import type { ClashViewerHandle } from '../viewer/ClashViewer'
 import CreateIssues from './CreateIssues'
 import { clashes, useClashRun, type Job } from './session'
@@ -71,7 +71,9 @@ function Limits({ run }: { run: ClashRun }) {
     ...(all ? [] : run.apart ?? []).map(([a, b]) => c('{{list}} do not meet anywhere. That there are no clashes between them says nothing.', { list: listText(tr.lang, [name(run.sides[a]), name(run.sides[b])]) })),
   ]
   const why = { twice: 'The same element drawn in two models: {{n}}', covering: 'A finish on what it covers: {{n}}', mounted: 'Something mounted in a wall, slab or beam: {{n}}', embedded: 'Steel inside concrete: {{n}}' } as const
-  const small = [run.cut && c('There are too many to list them all: the first {{n}} are grouped.', { n: fmtInt(run.clashes.length) }), run.noShape > 0 && c('Without a shape, not measured: {{n}}', { n: fmtInt(run.noShape) })].filter(Boolean)
+  /** Which ones, when they are of few kinds: a hundred panels are not a hundred bolts. */
+  const kinds = Object.entries(run.noShapeOf ?? {}).sort((a, b) => b[1] - a[1]).map(([k]) => classText(tr.lang, k, 2))
+  const small = [run.cut && c('There are too many to list them all: the first {{n}} are grouped.', { n: fmtInt(run.clashes.length) }), run.noShape > 0 && `${c('Without a shape, not measured: {{n}}', { n: fmtInt(run.noShape) })}${kinds.length && kinds.length <= 3 && !kinds.some((k) => k.startsWith('Ifc')) ? ` (${listText(tr.lang, kinds)})` : ''}`].filter(Boolean)
   const least = c('Less than {{d}} is not counted.', { d: `${(run.tolerance * 100).toLocaleString(wsLocale(), { maximumFractionDigits: 1 })} cm` })
   return (
     <div data-testid="clash-limits" className="mb-4">

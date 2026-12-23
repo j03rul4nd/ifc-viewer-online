@@ -4,9 +4,13 @@ import type { ClashCause, ClashElement, ClashRun, ClashSide } from '../../../../
 import { newIssue, patchIssue, readIssue, toTopic, type Issue } from '../../../../../lib/workspace/issues/model'
 import { followUp } from '../../../../../lib/workspace/issues/follow-up'
 import { proposeIssues } from '../../../../../lib/workspace/round/issues'
+import { checkedRun } from '../../../../../lib/workspace/round-clash/store'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
 import { LANGS } from '../../projects/strings'
-import { CLASH_TAB, listText } from './strings'
+import type { IssueProposal } from '../../../../../lib/workspace/round/types'
+import { sortProposals } from '../view'
+import { clashSaid } from './issue-words'
+import { CLASH_TAB, clashTabT, listText } from './strings'
 import { createClashes, type ClashEngine } from './session'
 import { canCreate, elementsOf, issuesOf, leftOut, originOf, staleOf, verdictOf } from './view'
 
@@ -51,6 +55,11 @@ describe('the issue of a cause', () => {
     const many = run({ clashes: pairs([['a', 'x'], ['k', 'l'], ['m', 'n']]), causes: [cause('big', [0, 1, 2])] })
     expect(issuesOf(many, [i]).size).toBe(0)
   })
+  it('is found again when a version has other ids', () => {
+    const i = about(run(), 0), next = run({ clashes: pairs([['a2', 'x'], ['a2', 'y']]), causes: [cause('other', [0, 1])] })
+    expect(issuesOf(next, [i]).size).toBe(0)
+    expect(issuesOf({ ...next, renamed: { a: 'a2' } }, [i]).get('other')?.n).toBe(12)
+  })
   it('a closed one lets another be made, and an open one goes first', () => {
     const r = run(), closed = about(r, 0, { status: 'closed', n: 20 }), open = about(r, 0, { n: 3 })
     expect(issuesOf(r, [closed, open]).get('c1')?.n).toBe(3)
@@ -60,9 +69,14 @@ describe('the issue of a cause', () => {
     const i = about(run(), 0)
     expect(readIssue(JSON.parse(JSON.stringify(i)))).toEqual(i)
     expect(readIssue({ ...i, clash: { cause: 4 } })).not.toHaveProperty('clash')
+    // One made before the versions were kept.
+    const { versions, ...old } = i.clash!
+    expect(versions).toEqual({ S: 'S-v1', M: 'M-v1' }); expect(readIssue(JSON.parse(JSON.stringify({ ...i, clash: old })))).toEqual({ ...i, clash: old })
     expect(toTopic(i).topicType).toBe('Clash')
+    // A run from before: without the classes of what has no shape, nor the ids that changed.
+    expect(checkedRun(JSON.parse(JSON.stringify(run({ noShape: 3 }))))).toEqual(run({ noShape: 3 }))
   })
-  it('no delivery closes it, opens it again or asks about it: a clash is not a rule', () => {
+  it('no delivery closes it or opens it again: a clash is not a rule, and until somebody looks for clashes it only waits', () => {
     const d = (label: string): Delivery => ({ id: `S-${label}`, label, at: '', fileName: 'S.ifc', size: 1, sha256: label, score: 100, total: 0, errors: 0, warnings: 0, byRule: {}, checkKey: 'k', stream: 'S' }) as unknown as Delivery
     const p = { id: 'p', name: 'P', deliveries: [d('v1'), d('v2')], onDelivery: { sync: true, open: 'all', assignee: '', days: null } } as unknown as Project
     const open = about(run(), 0), resolved = patchIssue(about(run(), 1), { status: 'resolved' }, 'me')
@@ -70,10 +84,27 @@ describe('the issue of a cause', () => {
     const r = followUp([open, resolved], p, p.deliveries[1], [], { next: () => 1, title: (x) => x, author: 'me' })
     expect(r.issues).toEqual([open, resolved])
     expect(r.done).toEqual({ opened: 0, resolved: 0, reopened: 0, grown: 0 })
-    // The round, with everything fixed: it speaks of the one made from a rule and never of the clash.
+    // The round, with everything fixed: of the clash it only says that nobody has looked.
     const verdict = { blind: () => null, count: () => 0, isProperty: () => false, element: (_: string, g: string) => ({ state: 'fixed' as const, ids: [g] }), key: () => 'fixed' as const, follow: (g: string) => g, isGone: () => false, isHere: () => true }
     const rule = newIssue({ title: 'r', projectId: 'p', elements: [{ g: 'a' }], origin: { deliveryId: 'S-v1', label: 'v1', rule: 'R1', checkKey: 'k', stream: 'S' } }, 5, 'me')!
-    expect(proposeIssues({ project: p, delivery: p.deliveries[1], issues: [open, resolved, rule], verdict, renamed: {} }).proposals.map((x) => x.n)).toEqual([5])
+    expect(proposeIssues({ project: p, delivery: p.deliveries[1], issues: [open, resolved, rule], verdict, renamed: {} }).proposals.map((x) => [x.n, x.suggest, x.clash])).toEqual([[12, 'ask', { with: { M: '' }, why: { 'not-searched': 2 } }], [5, 'resolve', undefined]])
+    // Its elements of this discipline are followed all the same, also in the resolved one: new ids, and the deleted ones.
+    const next = proposeIssues({ project: p, delivery: p.deliveries[1], issues: [open, resolved], verdict: { ...verdict, follow: (g: string) => (g === 'a' ? 'a2' : null), isGone: (g: string) => g === 'b' }, renamed: {} })
+    expect([next.renamed, next.gone]).toEqual([{ a: 'a2' }, ['b']])
+  })
+})
+
+describe('what the issue says after a search', () => {
+  const p = (o: Partial<IssueProposal>): IssueProposal => ({ guid: 'g', n: 4, title: 't', assignee: '', suggest: 'resolve', left: 0, of: 4, gone: 0, unknown: 0, now: [], before: [], clash: { with: {} }, ...o })
+  const c = (t: string, v?: Record<string, unknown>): string => clashTabT('es', t, v)
+  it('counts clashes, and says why somebody has to look', () => {
+    expect(clashSaid(c, p({}))).toBe('Ya no está ninguno de los 4 choques'); expect(clashSaid(c, p({ of: 1 }))).toBe('El choque ya no está')
+    expect(clashSaid(c, p({ suggest: 'reopen', left: 2 }))).toBe('Vuelven a estar 2 de 4 choques')
+    expect(clashSaid(c, p({ suggest: 'ask', gone: 1, unknown: 3, clash: { with: {}, why: { 'no-shape': 3 } } }))).toBe('En 1 de 4 choques se borró un elemento · No se sabe si 3 de 4 choques siguen ahí. Hay elementos suyos sin forma en esta versión y no se pueden medir')
+  })
+  it('the ones nobody has looked for wait apart, in one line', () => {
+    const s = sortProposals([p({ guid: '1', suggest: 'ask', clash: { with: {}, why: { 'not-searched': 4 } } }), p({ guid: '2', suggest: 'ask', clash: { with: {}, why: { 'no-file': 4 } } })])
+    expect([s.ask, s.unsearched].map((l) => l.map((x) => x.guid))).toEqual([['2'], ['1']])
   })
 })
 

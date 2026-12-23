@@ -81,6 +81,8 @@ export interface ClashRun {
   notChecked: Array<{ side: ClashSide; why: 'no-file' | 'too-big' | 'unreadable' }>
   /** Elements that should have been measured and have no shape. */
   noShape: number
+  /** The same ones by class. Absent in the runs made before it was kept. */
+  noShapeOf?: Record<string, number>
   /** Left out because they are drawn that way on purpose, counted by reason (./design). */
   byDesign?: Partial<Record<'twice' | 'covering' | 'mounted' | 'embedded', number>>
   /** Pairs of sides (indexes) that do not even meet in space: 0 clashes between them means nothing. */
@@ -88,5 +90,7 @@ export interface ClashRun {
   /** Crossings less deep than this were left out, in metres. */
   tolerance: number
   ms: number
+  /** Elements of the issues that have another GlobalId in these versions: the one in the issue → the one here. */
+  renamed?: Record<string, string>
 }
 export const MAX_CLASHES = 20_000

@@ -1,6 +1,7 @@
 // The rounds that still wait for somebody, one line each, for Today.
 
 import type { Project } from '../../../../lib/workspace/projects/model'
+import { upToDate } from '../../../../lib/workspace/round-clash/follow'
 import { getRound } from '../../../../lib/workspace/round/store'
 import { newest, isFirst, roundPath, undecided } from './view'
 import { chainText } from './words'
@@ -16,7 +17,7 @@ export async function roundLines(projects: readonly Project[], lang: string, gon
   const r: Rt = (t, v) => roundT(lang, t, v), out: RoundLine[] = [], said: string[] = []
   const last = projects.filter((p) => !p.archived).flatMap((p) => newest(p).map((d) => ({ p, d }))).sort((a, b) => b.d.at.localeCompare(a.d.at)).slice(0, LOOK)
   for (const { p, d } of last) {
-    const x = await getRound(d.id)
+    const kept = await getRound(d.id), x = kept && upToDate(kept, p)
     if (!x) continue
     said.push(...x.proposals.map((q) => q.guid))
     if (gone.has(d.id) || out.length === SHOW) continue

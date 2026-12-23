@@ -19,7 +19,7 @@ function file(boxes: Box[]): ReadFile {
     for (const f of F) for (const i of [f[0], f[1], f[2], f[0], f[2], f[3]]) positions.push(...p(i))
     offsets.push(positions.length); origins.push(...b.at)
   }
-  return { elements: boxes.map(({ at: _a, size: _s, ...e }, i) => ({ g: `g${i}`, n: `n${i}`, c: 'IFCBEAM', t: '', s: '', z: null, group: -1, ...e })), positions: Float32Array.from(positions), offsets: Uint32Array.from(offsets), origins: Float64Array.from(origins), noShape: 0 }
+  return { elements: boxes.map(({ at: _a, size: _s, ...e }, i) => ({ g: `g${i}`, n: `n${i}`, c: 'IFCBEAM', t: '', s: '', z: null, group: -1, ...e })), positions: Float32Array.from(positions), offsets: Uint32Array.from(offsets), origins: Float64Array.from(origins), noShape: [] }
 }
 const sides = (...f: ReadFile[]): CrossSide[] => f.map((x, d) => ({ d, stream: 'ASM'[d], file: x }))
 const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i)
@@ -93,9 +93,10 @@ describe('crossing the files', () => {
 
 describe('the real files of F8', () => {
   const dir = resolve(process.cwd(), 'tests/fixtures/revision/F8/b')
-  const read = async (stream: string, maxFloats?: number): Promise<ReadFile> => {
+  const text = (stream: string): string => readFileSync(resolve(dir, `BCN-IVO-ZZ-XX-M3-${stream}-0001.ifc`), 'latin1')
+  const read = async (stream: string, maxFloats?: number, change: (t: string) => string = (t) => t): Promise<ReadFile> => {
     const api = new IfcAPI(); await api.Init(undefined, true)
-    const bytes = new Uint8Array(readFileSync(resolve(dir, `BCN-IVO-ZZ-XX-M3-${stream}-0001.ifc`))), m = api.OpenModel(bytes)
+    const bytes = new Uint8Array(Buffer.from(change(text(stream)), 'latin1')), m = api.OpenModel(bytes)
     try { return readFile(api, m, lengthUnitScale(bytes), { maxFloats }) } finally { api.CloseModel(m) }
   }
   it('three disciplines: 299 crossings, 14 decisions', async () => {
@@ -107,6 +108,27 @@ describe('the real files of F8', () => {
     expect(causes.flatMap((c) => c.clashes).sort((p, q) => p - q)).toEqual(range(299))
     // The glass runs through the edge beams, on the three storeys.
     expect(causes[0]).toMatchObject({ kind: 'repeated', classes: ['IFCPLATE', 'IFCBEAM'], params: { n: 124, storeys: 3, where: 'height' } })
+  })
+  /** GlobalId, owner, name, description, type and place of an element: its shape comes next. */
+  const HEAD = `\\((?:(?:'[^']*'|[^,']*),){6}`
+  /** Without the shape of every element of some classes. */
+  const bare = (...classes: string[]) => (t: string): string => t.replace(new RegExp(`^(#\\d+ ?= ?(?:${classes.join('|')})${HEAD})#\\d+`, 'gm'), '$1$$')
+  const kinds = (f: ReadFile): Record<string, number> => f.noShape.reduce<Record<string, number>>((o, x) => ({ ...o, [x.c]: (o[x.c] ?? 0) + 1 }), {})
+  it('nothing is missing in a normal model: a stair and a curtain wall are measured in their parts, and an opening in its wall', async () => {
+    for (const s of ['A', 'M', 'S']) expect(kinds(await read(s)), s).toEqual({})
+  })
+  it('a panel without a shape is said, also inside a curtain wall, and the curtain wall is not said again', async () => {
+    const f = await read('A', undefined, bare('IFCPLATE'))
+    expect(kinds(f)).toEqual({ IFCPLATE: 102 }); expect(f.noShape.every((e) => /^[\w$]{22}$/.test(e.g))).toBe(true)
+    // Directly in a storey, and in a stair.
+    expect(kinds(await read('A', undefined, bare('IFCWALL', 'IFCSTAIRFLIGHT')))).toEqual({ IFCWALL: 17, IFCSTAIRFLIGHT: 3 })
+  })
+  it('a whole with no parts and no shape is said itself; one with a shape of its own speaks for its parts', async () => {
+    const loose = (t: string): string => [...t.matchAll(/^(#\d+) ?= ?IFCSTAIR\(/gm)].reduce((x, [, id]) => x.replace(new RegExp(`^#\\d+ ?= ?IFCRELAGGREGATES\\([^(]*,${id},\\(.*$`, 'gm'), ''), t)
+    expect(kinds(await read('A', undefined, (t) => bare('IFCSTAIRFLIGHT')(loose(t))))).toEqual({ IFCSTAIR: 3, IFCSTAIRFLIGHT: 3 })
+    // The shape of a flight, given to the stairs.
+    const shared = (t: string): string => { const shape = new RegExp(`IFCSTAIRFLIGHT${HEAD}(#\\d+)`).exec(t)![1]; return bare('IFCSTAIRFLIGHT')(t.replace(new RegExp(`^(#\\d+ ?= ?IFCSTAIR${HEAD})\\$`, 'gm'), `$1${shape}`)) }
+    expect(kinds(await read('A', undefined, shared))).toEqual({})
   })
   it('gives up on a file that does not fit, and says so', async () => { await expect(read('S', 5000)).rejects.toBeInstanceOf(TooBig) })
 })

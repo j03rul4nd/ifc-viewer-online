@@ -2,7 +2,7 @@
 // and what was fixed, with the issues that can be settled and the 3D beside it.
 // /workspace/projects/<project>/round/<delivery>
 
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { Banner, Danger, Primary, Quiet, Skeleton, Tabs, fmtInt, inputClass } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
@@ -13,11 +13,12 @@ import { changeRound, dropRounds, putShot, useRound } from '../../../../lib/work
 import type { Round, RoundState } from '../../../../lib/workspace/round/types'
 import { ME } from '../team/sample'
 import { openWorkspace } from '../MyChecklist'
+import { upToDate } from '../../../../lib/workspace/round-clash/follow'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { attach, shotKey } from './decisions'
 import IssuesBlock from './IssuesBlock'
 import { Changes, Numbers, Problems } from './Lists'
-import { useClashRun } from './clash/session'
+import { clashes, useClashRun } from './clash/session'
 import { session, useLines } from './session'
 import Stage from './Stage'
 import type { RoundViewerHandle } from './viewer/RoundViewer'
@@ -130,7 +131,8 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
 /** Bigger than this, the 3D is not loaded without asking. */
 const SELF_3D = 40 * 1024 * 1024
 
-function Ready({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
+function Ready({ round: kept, project, d }: { round: Round; project: Project; d: Delivery }) {
+  const round = useMemo(() => upToDate(kept, project), [kept, project])
   const r = useR(), { s } = useS(), wide = useWide(), first = isFirst(round), prev = project.deliveries.find((x) => x.id === round.fromId)
   const [view, setView] = useState<View>(() => { const v = param('view'); return v === 'clashes' ? v : first ? 'problems' : v === 'model' || (v === 'amounts' && round.quantities) ? v : 'problems' })
   const [state, setState] = useState<RoundState>(() => STATES.find((s) => s === param('show') && round.counts[s] > 0) ?? firstState(round))
@@ -191,7 +193,7 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
       <SendBar round={round} project={project} d={d} quiet={view === 'clashes'} />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <div className="min-w-0">
-          <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
+          <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} onClashes={() => { pickView('clashes'); clashes.start(project, d.id) }} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done && x.now.length + x.before.length > 0) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
           <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes in the model'), count: changesIn(round) || undefined }, ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
           {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}

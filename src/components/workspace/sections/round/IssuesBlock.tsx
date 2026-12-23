@@ -10,6 +10,9 @@ import type { IssueProposal, Round } from '../../../../lib/workspace/round/types
 import { goToIssue } from '../issues/shared'
 import { byItself, settle, undo } from './decisions'
 import { lookAtIssue, sortProposals, type Look } from './view'
+import { clashSaid, clashStand, clashWhy, onlyThisModel } from './clash/issue-words'
+import { useC } from './clash/strings'
+import Unsearched, { unsearchedText } from './clash/Unsearched'
 import { form, useR, type Rt } from './strings'
 
 /** How one stands, in one line. */
@@ -23,8 +26,8 @@ export function standText(r: Rt, p: IssueProposal): string {
   return parts.join(' · ')
 }
 /** What stays written in the issue. */
-export const commentText = (r: Rt, p: IssueProposal, label: string): string =>
-  (p.suggest === 'reopen' ? `${r('Opened again in {{label}}', { label })}: ${standText(r, p)}.` : p.suggest === 'resolve' ? `${r('Fixed in {{label}}', { label })}: ${standText(r, p)}.` : `${r('Taken as fixed in {{label}}', { label })}: ${standText(r, p)}.`)
+export const commentText = (r: Rt, p: IssueProposal, label: string, stand = standText(r, p)): string =>
+  (p.suggest === 'reopen' ? `${r('Opened again in {{label}}', { label })}: ${stand}.` : p.suggest === 'resolve' ? `${r('Fixed in {{label}}', { label })}: ${stand}.` : `${r('Taken as fixed in {{label}}', { label })}: ${stand}.`)
 
 const link = 'min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
@@ -47,12 +50,12 @@ function Shots({ p, urls, taking }: { p: IssueProposal; urls: Readonly<Record<st
   )
 }
 
-export default function IssuesBlock({ round, label, chosen, onLook, pictures, onPictures, can3d, taking }: {
-  round: Round; label: string; chosen: string | null; onLook: (l: Look) => void
+export default function IssuesBlock({ round, label, chosen, onLook, onClashes, pictures, onPictures, can3d, taking }: {
+  round: Round; label: string; chosen: string | null; onLook: (l: Look) => void; /** Look for clashes with this version. */ onClashes: () => void
   /** The pictures are on show, and being taken. */
   pictures: boolean; onPictures: (on: boolean) => void; can3d: boolean; taking: string | null
 }) {
-  const r = useR(), { fixed, back, ask, done } = sortProposals(round.proposals)
+  const r = useR(), c = useC(), { fixed, back, ask, unsearched, done } = sortProposals(round.proposals)
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false), [said, setSaid] = useState('')
   const [urls, setUrls] = useState<Record<string, string>>({})
   const top = useRef<HTMLHeadingElement>(null)
@@ -68,7 +71,7 @@ export default function IssuesBlock({ round, label, chosen, onLook, pictures, on
     if (ok && !document.activeElement?.closest('[data-testid="round-issues"]')) top.current?.focus()
   }
   const write = (list: IssueProposal[], what: 'resolved' | 'reopened' | 'kept'): void => void act(
-    () => settle(round, label, list, what, (p) => commentText(r, p, label)),
+    () => settle(round, label, list, what, (p) => commentText(r, p, label, p.clash && clashSaid(c, p))),
     what === 'kept' ? r('Left as it was.') : what === 'reopened' ? r('Opened again.') : list.length === 1 ? r('1 issue taken as fixed.') : r('{{n}} issues taken as fixed.', { n: list.length }),
   )
   const auto = done.filter((p) => p.suggest === 'reopen' && p.done!.what === 'reopened' && byItself(p, label)), rest = done.filter((p) => !auto.includes(p))
@@ -82,8 +85,10 @@ export default function IssuesBlock({ round, label, chosen, onLook, pictures, on
             <button type="button" onClick={() => goToIssue(p.n)} aria-label={r('Open issue #{{n}}', { n: p.n })} className={`${link} tabular-nums text-[var(--text-dim)]`}>#{p.n}</button>{' '}
             {ok ? <button type="button" onClick={() => onLook(look)} className={`${link} !text-[14px] text-left font-medium`}>{p.title}</button> : <span className="font-medium">{p.title}</span>}
           </p>
-          <p className="text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[standText(r, p), p.assignee].filter(Boolean).join(' · ')}</p>
+          <p className="text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[p.clash ? clashStand(c, p) : standText(r, p), p.assignee].filter(Boolean).join(' · ')}</p>
+          {p.clash && clashWhy(c, p) && <p className="text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{clashWhy(c, p)}</p>}
           {pictures && !p.done && ok && <Shots p={p} urls={urls} taking={taking !== null && !p.shots} />}
+          {pictures && !p.done && p.shots && p.clash && <p className="mt-1 text-[12px] text-[var(--text-dim)]">{onlyThisModel(c)}</p>}
           <div className="flex flex-wrap gap-x-4">{actions}</div>
         </div>
       </li>
@@ -91,7 +96,7 @@ export default function IssuesBlock({ round, label, chosen, onLook, pictures, on
   }
   const text = (label_: string, run: () => void, quiet = false) => <button type="button" disabled={busy} onClick={run} className={`${link} disabled:opacity-50 ${quiet ? 'text-[var(--text-dim)]' : 'text-[var(--accent-text)]'}`}>{label_}</button>
   const waiting = fixed.length + back.length + ask.length
-  const head = fixed.length ? (fixed.length === 1 ? r('1 issue looks fixed') : r('{{n}} issues look fixed', { n: fmtInt(fixed.length) })) : back.length ? (back.length === 1 ? r('1 issue fails again') : r('{{n}} issues fail again', { n: fmtInt(back.length) })) : ask.length ? (ask.length === 1 ? r('1 issue needs you to look') : r('{{n}} issues need you to look', { n: fmtInt(ask.length) })) : r('No issues left to decide')
+  const head = fixed.length ? (fixed.length === 1 ? r('1 issue looks fixed') : r('{{n}} issues look fixed', { n: fmtInt(fixed.length) })) : back.length ? (back.length === 1 ? r('1 issue fails again') : r('{{n}} issues fail again', { n: fmtInt(back.length) })) : ask.length ? (ask.length === 1 ? r('1 issue needs you to look') : r('{{n}} issues need you to look', { n: fmtInt(ask.length) })) : unsearched.length ? unsearchedText(c, unsearched.length) : r('No issues left to decide')
   const sub = 'mt-2 pt-2 border-t border-[var(--border)] text-[13.5px] font-medium'
   return (
     <section aria-labelledby="round-issues" data-testid="round-issues" className="mb-6 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
@@ -106,6 +111,7 @@ export default function IssuesBlock({ round, label, chosen, onLook, pictures, on
       {auto.map((p) => <div key={p.guid} className="mt-2 pt-2 border-t border-[var(--border)] flex flex-wrap items-baseline gap-x-4 text-[13.5px]"><p className="flex-1 basis-[220px] [overflow-wrap:anywhere]">{r('Issue #{{n}} was opened again: {{title}}. The problem is back in {{label}}.', { n: p.n, title: p.title, label })}</p>{text(r('Undo'), () => void act(() => undo(round, label, p), r('Left as it was.')))}</div>)}
       {back.length > 0 && <>{fixed.length > 0 && <p className={sub}>{back.length === 1 ? r('1 issue fails again') : r('{{n}} issues fail again', { n: fmtInt(back.length) })}</p>}<ul className="divide-y divide-[var(--border)]">{back.map((p) => row(p, <>{text(r('Open it again'), () => write([p], 'reopened'))}{text(r('Leave it as it is'), () => write([p], 'kept'), true)}</>))}</ul></>}
       {ask.length > 0 && <>{fixed.length + back.length > 0 && <p className={sub}>{ask.length === 1 ? r('1 issue needs you to look') : r('{{n}} issues need you to look', { n: fmtInt(ask.length) })}</p>}<ul className="divide-y divide-[var(--border)]">{ask.map((p) => row(p, <>{text(r('Take it as fixed'), () => write([p], 'resolved'))}{text(r('Leave it open'), () => write([p], 'kept'), true)}</>))}</ul></>}
+      {unsearched.length > 0 && <Unsearched list={unsearched} title={waiting > 0} onSearch={onClashes} />}
       {rest.length > 0 && (
         <details className="group mt-1">
           <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)]"><ChevronRight aria-hidden size={14} className="motion-safe:transition-transform group-open:rotate-90" />{r('Decided: {{n}}', { n: rest.length })}</summary>

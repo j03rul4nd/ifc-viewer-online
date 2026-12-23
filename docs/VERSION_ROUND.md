@@ -132,6 +132,14 @@ Projects live in this browser, so a normal address would open nothing for anybod
 
 With the switch on the menu is Today, Projects and Team. Every other section stays in the search, in "All tools" and, when it belongs to a project, inside the project. `round-menu.test.tsx` fails when a section cannot be reached. With the switch off the menu is the one before.
 
+# Issues made from clashes
+
+They carry `clash` and not `origin`: no version closes them by itself. Until somebody looks for clashes with the new version they wait, together, in one line of the round (`not-searched`). A search (`round-clash/run.ts`) then answers for the last version of every discipline (`follow.ts` decides, `settle.ts` writes): the proposals go to `Round.proposals`, where the others are, with the same buttons, the same undo and the same line in Today.
+
+- "Solve it" needs every clash gone in a search that could have found it, with both elements in their files and with a shape. A deleted element is said as deleted. A missing file or version, an element without a shape, an id that is not matched for sure, models that do not meet or a list that was cut: a person looks, with the reason (`ClashWhy`).
+- A later version of either discipline leaves the proposal out of date: `upToDate` hides it until the next search.
+- `noShape` counts every element built without a shape, wherever it hangs from. A whole is measured in its parts, and a part in the shape of its whole.
+
 # An issue asks only when there is something to decide
 
 While an element of an issue still fails, the issue is simply open. It proposes to close when all are fixed, and asks when none fails any more but some were deleted or could not be compared.

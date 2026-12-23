@@ -23,8 +23,11 @@ export interface Event {
 /** The failing rule it was made from. `keys` tell apart problems of the file itself, which have no GlobalId. */
 export interface Origin { deliveryId: string; label: string; rule: string; checkKey: string; keys?: string[]; /** Discipline of that delivery, in a project with several. */ stream?: string }
 
-/** The clashes it was made from. Not a rule: no delivery closes or opens it by itself. `pairs`: "discipline|element~discipline|element". */
-export interface ClashOrigin { cause: string; pairs: string[] }
+/**
+ * The clashes it was made from. Not a rule: only another search says whether they
+ * are still there (round-clash/follow). `pairs`: "discipline|element~discipline|element".
+ */
+export interface ClashOrigin { cause: string; pairs: string[]; /** The delivery of each discipline that was crossed. Absent in the ones made before it was kept. */ versions?: Record<string, string> }
 
 export interface Issue {
   guid: string
@@ -263,7 +266,7 @@ export function readIssue(v: unknown): Issue | null {
   if (!STATUSES.includes(i.status) || !PRIORITIES.includes(i.priority)) return null
   const { clash, ...rest } = i
   return {
-    ...rest, ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
+    ...rest, ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
     elements: arr<Element>(i.elements, (e) => str(e.g)), viewpoints: arr<BcfViewpoint>(i.viewpoints, (x) => str(x.guid)),
     comments: arr<Comment>(i.comments, (c) => [c.guid, c.at, c.by, c.text].every(str)), events: arr<Event>(i.events, (e) => [e.at, e.by, e.what].every(str)),
   }
