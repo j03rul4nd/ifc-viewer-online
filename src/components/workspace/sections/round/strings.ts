@@ -63,6 +63,7 @@ See another version|Ver otra versión|Veure una altra versió|Voir une autre ver
 What to look at|Qué mirar|Què mirar|Que regarder|Ansicht|Cosa guardare|O que ver|表示する内容|查看内容|สิ่งที่จะดู
 Problems|Problemas|Problemes|Problèmes|Probleme|Problemi|Problemas|問題|问题|ปัญหา
 Changes in the model|Cambios en el modelo|Canvis en el model|Changements dans la maquette|Änderungen im Modell|Modifiche nel modello|Mudanças no modelo|モデルの変更|模型变化|การเปลี่ยนแปลงในโมเดล
+Clashes|Choques|Xocs|Conflits|Kollisionen|Interferenze|Conflitos|干渉|碰撞|การชน
 Problems found: {{n}}|Problemas encontrados: {{n}}|Problemes trobats: {{n}}|Problèmes trouvés : {{n}}|Gefundene Probleme: {{n}}|Problemi trovati: {{n}}|Problemas encontrados: {{n}}|見つかった問題：{{n}}|发现的问题：{{n}}|ปัญหาที่พบ: {{n}}
 New|Nuevo/Nuevos|Nou/Nous|Nouveau/Nouveaux|Neu|Nuovo/Nuovi|Novo/Novos|新規|新增|ใหม่
 Still the same|Sigue igual/Siguen igual|Continua igual/Continuen igual|Inchangé/Inchangés|Unverändert|Come prima|Continua igual/Continuam iguais|変わらず|未变|เหมือนเดิม

@@ -23,6 +23,9 @@ export interface Event {
 /** The failing rule it was made from. `keys` tell apart problems of the file itself, which have no GlobalId. */
 export interface Origin { deliveryId: string; label: string; rule: string; checkKey: string; keys?: string[]; /** Discipline of that delivery, in a project with several. */ stream?: string }
 
+/** The clashes it was made from. Not a rule: no delivery closes or opens it by itself. `pairs`: "discipline|element~discipline|element". */
+export interface ClashOrigin { cause: string; pairs: string[] }
+
 export interface Issue {
   guid: string
   n: number
@@ -44,6 +47,7 @@ export interface Issue {
   comments: Comment[]
   events: Event[]
   origin?: Origin
+  clash?: ClashOrigin
   type?: string
   labels?: string[]
 }
@@ -59,7 +63,7 @@ export const localDay = (d = new Date()): string => `${d.getFullYear()}-${String
 
 export interface Draft {
   title: string; description?: string; priority?: Priority; assignee?: string; due?: string | null
-  projectId?: string; elements?: Element[]; origin?: Origin
+  projectId?: string; elements?: Element[]; origin?: Origin; clash?: ClashOrigin; type?: string
 }
 
 export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOString()): Issue | null {
@@ -69,7 +73,7 @@ export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOS
     guid: crypto.randomUUID(), n, title, description: text(d.description ?? '', 5000), status: 'open', priority: d.priority ?? 'normal',
     assignee: clean(d.assignee ?? '', 120), author: clean(by, 120), created: at, updated: at, due: d.due || null,
     ...(d.projectId ? { projectId: d.projectId } : {}), elements: d.elements ?? [], viewpoints: [], comments: [],
-    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}),
+    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}), ...(d.clash ? { clash: d.clash } : {}), ...(d.type ? { type: d.type } : {}),
   }
 }
 
@@ -257,8 +261,9 @@ export function readIssue(v: unknown): Issue | null {
   const i = v as Issue
   if (!i || typeof i !== 'object' || ![i.guid, i.title, i.created, i.updated].every(str) || !i.guid || !Number.isInteger(i.n)) return null
   if (!STATUSES.includes(i.status) || !PRIORITIES.includes(i.priority)) return null
+  const { clash, ...rest } = i
   return {
-    ...i, description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
+    ...rest, ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
     elements: arr<Element>(i.elements, (e) => str(e.g)), viewpoints: arr<BcfViewpoint>(i.viewpoints, (x) => str(x.guid)),
     comments: arr<Comment>(i.comments, (c) => [c.guid, c.at, c.by, c.text].every(str)), events: arr<Event>(i.events, (e) => [e.at, e.by, e.what].every(str)),
   }

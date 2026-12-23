@@ -13,18 +13,22 @@ import { changeRound, dropRounds, putShot, useRound } from '../../../../lib/work
 import type { Round, RoundState } from '../../../../lib/workspace/round/types'
 import { ME } from '../team/sample'
 import { openWorkspace } from '../MyChecklist'
+import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { attach, shotKey } from './decisions'
 import IssuesBlock from './IssuesBlock'
 import { Changes, Numbers, Problems } from './Lists'
+import { useClashRun } from './clash/session'
 import { session, useLines } from './session'
+import Stage from './Stage'
 import type { RoundViewerHandle } from './viewer/RoundViewer'
 import { changesIn, firstState, groupsOf, isFirst, lookAtChange, lookAtIssue, lookAtItem, noticeOf, roundPath, type Look } from './view'
 import { chainText, dayText, spentText, stepText, whyText } from './words'
 import { useR } from './strings'
 
 const RoundViewer = lazy(() => import('./viewer/RoundViewer'))
+const ClashTab = lazy(() => import('./clash/ClashTab'))
 
-type View = 'problems' | 'model'
+type View = 'problems' | 'model' | 'clashes'
 const STATES: readonly RoundState[] = ['new', 'same', 'fixed', 'gone', 'unknown']
 const param = (k: string): string | null => new URLSearchParams(location.search).get(k)
 /** In the address, so a reload or a link opens the same list. */
@@ -98,7 +102,7 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
   }
   const drop = (): void => {
     if (!sure) { setSure(true); return }
-    if (changeProjects((l) => removeDelivery(l, project.id, d.id))) { void dropIssues([d.id]); void dropRounds([d.id]); openWorkspace(`projects/${project.id}`) }
+    if (changeProjects((l) => removeDelivery(l, project.id, d.id))) { void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); openWorkspace(`projects/${project.id}`) }
   }
   const retry = <Quiet className="!h-[44px] sm:!h-[32px]" onClick={again}>{r('Try again')}</Quiet>
   switch (n.failure) {
@@ -124,33 +128,29 @@ const SELF_3D = 40 * 1024 * 1024
 
 function Ready({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
   const r = useR(), wide = useWide(), first = isFirst(round), prev = project.deliveries.find((x) => x.id === round.fromId)
-  const [view, setView] = useState<View>(() => (param('view') === 'model' && !first ? 'model' : 'problems'))
+  const [view, setView] = useState<View>(() => { const v = param('view'); return v === 'clashes' ? v : v === 'model' && !first ? v : 'problems' })
   const [state, setState] = useState<RoundState>(() => STATES.find((s) => s === param('show') && round.counts[s] > 0) ?? firstState(round))
   const [look, setLook] = useState<Look | null>(null), [side, setSide] = useState<'before' | 'after'>('after')
   const [mounted, setMounted] = useState(false), [full, setFull] = useState(false), [ready, setReady] = useState(false), [pictures, setPictures] = useState(false), [taking, setTaking] = useState<string | null>(null)
-  const handle = useRef<RoundViewerHandle>(null), opener = useRef<HTMLElement | null>(null), back = useRef<HTMLButtonElement>(null)
+  const handle = useRef<RoundViewerHandle>(null), opener = useRef<HTMLElement | null>(null)
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null), clashRun = useClashRun(d.id).run
   const after = useKept(d), before = useKept(prev), can3d = !!after || !!before
+  const tried = useRef(new Set<string>()), shooting = useRef(false), [turn, setTurn] = useState(0)
   const pickState = (s: RoundState): void => { setState(s); keep('show', s) }
-  const pickView = (v: View): void => { setView(v); keep('view', v === 'model' ? v : null) }
+  const pickView = (v: View): void => {
+    setView(v); keep('view', v === 'problems' ? null : v)
+    // The clashes bring their own 3D, and two at once is too much memory for a tab.
+    if (v === 'clashes') { setMounted(false); setFull(false); setReady(false); setPictures(false); setTaking(null); setLook(null); tried.current.clear() }
+  }
 
   const choose = useCallback((l: Look) => {
+    setView((v) => { if (v === 'clashes') keep('view', null); return v === 'clashes' ? 'problems' : v })
     opener.current = document.activeElement as HTMLElement | null
     setLook(l); setSide(l.side); setMounted(true); setFull(true)
   }, [])
   const close = useCallback(() => { setFull(false); opener.current?.focus() }, [])
-  // On a phone the 3D takes the screen: the focus goes with it, and Escape comes back.
-  const covers = full && mounted && !wide
-  useEffect(() => {
-    if (!covers) return
-    back.current?.focus()
-    const was = document.body.style.overflow; document.body.style.overflow = 'hidden'
-    const key = (e: KeyboardEvent): void => { if (e.key === 'Escape') close() }
-    addEventListener('keydown', key)
-    return () => { removeEventListener('keydown', key); document.body.style.overflow = was }
-  }, [covers, close])
 
   // Pictures of the issues, one after another, when somebody asks to see them or the 3D is open anyway.
-  const tried = useRef(new Set<string>()), shooting = useRef(false), [turn, setTurn] = useState(0)
   useEffect(() => {
     if (!ready || shooting.current) return
     const missing = round.proposals.filter((p) => !p.shots && !tried.current.has(p.guid) && p.done?.what !== 'kept' && p.now.length + p.before.length > 0), p = missing[0]
@@ -172,7 +172,7 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
   // On a big screen the first of the list is there without asking, once the page is quiet. A big file waits to be asked, with its size said.
   const size = Math.max(after?.size ?? 0, before?.size ?? 0), known = after !== undefined && (before !== undefined || !prev)
   useEffect(() => {
-    if (!wide || !known || !can3d || mounted || size > SELF_3D || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+    if (view === 'clashes' || !wide || !known || !can3d || mounted || size > SELF_3D || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
     const t = setTimeout(() => {
       const l = view === 'model' ? round.model.changes.filter((c) => c.el.g).map(lookAtChange)[0] : groupsOf(round, first ? 'all' : state).flatMap((g) => g.items).map(lookAtItem).find((x) => x !== null)
       if (l) { setLook((was) => was ?? l); setSide(l.side); setMounted(true) }
@@ -186,34 +186,26 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
       <Notice round={round} project={project} d={d} onSee={() => { pickView('problems'); pickState('unknown') }} />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <div className="min-w-0">
-          <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { const p = round.proposals.find((x) => !x.done) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
-          {first ? (
-            <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>
-          ) : (
-            <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, { id: 'model' as const, label: r('Changes in the model'), count: changesIn(round) || undefined }]} /></div>
-          )}
+          <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
+          <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes in the model'), count: changesIn(round) || undefined }]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
+          {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}
-          {view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : <Changes round={round} chosen={look?.key ?? null} onLook={choose} />}
-          {round.timings.total > 0 && <p className="mt-4 text-[12.5px] text-[var(--text-faint)]">{r('Ready in {{time}}', { time: spentText(round.timings.total) })}</p>}
+          {view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
+          {view !== 'clashes' && round.timings.total > 0 && <p className="mt-4 text-[12.5px] text-[var(--text-faint)]">{r('Ready in {{time}}', { time: spentText(round.timings.total) })}</p>}
         </div>
         <div className="min-w-0">
-          {/* Always the same place in the page: moving a frame loads it again. */}
-          <div data-testid="round-3d" {...(covers ? { role: 'dialog', 'aria-modal': true, 'aria-label': r('3D view') } : {})}
-            className={mounted ? `${full ? 'fixed inset-0 z-40 flex' : 'fixed left-[-200vw] top-0 w-[640px] h-[480px] flex'} flex-col bg-[var(--bg)] p-3 lg:sticky lg:inset-auto lg:left-auto lg:z-0 lg:top-[64px] lg:w-auto lg:h-[min(640px,calc(100dvh-88px))] lg:p-0` : 'hidden lg:grid lg:sticky lg:top-[64px] h-[min(640px,calc(100dvh-88px))] place-items-center rounded-[10px] border border-[var(--border)]'}
-            {...(mounted && !full && !wide ? { 'aria-hidden': true } : {})}>
-            {mounted ? (
-              <>
-                <button ref={back} type="button" onClick={close} tabIndex={covers ? 0 : -1} className="lg:hidden self-start inline-flex items-center gap-1 min-h-[44px] pr-3 text-[14px] text-[var(--text-dim)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] rounded-[6px]"><ChevronLeft aria-hidden size={17} />{r('Back to the list')}</button>
-                {found && !empty && (
-                  <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
-                    <RoundViewer ref={handle} className="flex-1" before={before && prev ? { file: before, label: prev.label } : null} after={after ? { file: after, label: d.label } : null}
-                      target={look ? { now: look.now, before: look.before } : null} side={side} onSide={setSide} shift={round.model.originShift} onReady={() => setReady(true)} />
-                  </Suspense>
-                )}
-              </>
-            ) : empty ? <p className="px-8 text-center text-[13.5px] text-[var(--text-dim)]">{r('The file of this version is not in this browser, so it cannot be seen in 3D.')}</p>
-              : <Quiet disabled={!found} onClick={() => { setMounted(true); setFull(true) }}>{r('See in 3D')}{size > SELF_3D && ` · ${fmtBytes(size, wsLocale())}`}</Quiet>}
-          </div>
+          {view === 'clashes' ? <div ref={setSlot} className="contents" /> : (
+            <Stage testId="round-3d" mounted={mounted} full={full} wide={wide} onClose={close}
+              idle={empty ? <p className="px-8 text-center text-[13.5px] text-[var(--text-dim)]">{r('The file of this version is not in this browser, so it cannot be seen in 3D.')}</p>
+                : <Quiet disabled={!found} onClick={() => { setMounted(true); setFull(true) }}>{r('See in 3D')}{size > SELF_3D && ` · ${fmtBytes(size, wsLocale())}`}</Quiet>}>
+              {found && !empty && (
+                <Suspense fallback={<div className="flex-1" aria-busy="true" />}>
+                  <RoundViewer ref={handle} className="flex-1" before={before && prev ? { file: before, label: prev.label } : null} after={after ? { file: after, label: d.label } : null}
+                    target={look ? { now: look.now, before: look.before } : null} side={side} onSide={setSide} shift={round.model.originShift} onReady={() => setReady(true)} />
+                </Suspense>
+              )}
+            </Stage>
+          )}
         </div>
       </div>
     </>

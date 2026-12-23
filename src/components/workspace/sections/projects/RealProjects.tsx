@@ -34,6 +34,7 @@ import { useWork } from '../../work/useWork'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { localDayOf } from '../../../../lib/site/local-date'
 import { dropRounds } from '../../../../lib/workspace/round/store'
+import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { useRoundOn } from '../round/on'
 
 const NewVersion = lazy(() => import('../round/NewVersion'))
@@ -208,7 +209,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   }
   const remove = (): void => {
     const ids = project.deliveries.map((d) => d.id)
-    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); onBack() }
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); onBack() }
   }
 
   return (

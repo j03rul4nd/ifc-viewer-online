@@ -21,6 +21,7 @@ import { IssueRows } from './Comparison'
 import { deliveryReportHtml } from './report'
 import { useJ } from './strings'
 import { dropRounds } from '../../../../lib/workspace/round/store'
+import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 
 export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
   const j = useJ()
@@ -62,7 +63,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
   const remove = (): void => {
     if (!sure) { setSure(true); return }
     if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) { setFailed(true); return }
-    void dropIssues([d.id]); void dropRounds([d.id]); onClose()
+    void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); onClose()
   }
   // The note as it is on screen, saved or not.
   const report = (): void => {
