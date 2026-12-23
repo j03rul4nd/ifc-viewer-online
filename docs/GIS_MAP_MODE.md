@@ -361,8 +361,8 @@ positions).
 `city-streets*.ts` and `city-decks.ts`, all in the cells worker, from the
 `transportation` layer of the tiles the cells already have: no request of its own.
 
-- **mid** cells draw paths, a pavement band, one merged carriageway per road class
-  with rounded corners, centre and lane lines, rail as ballast, and bridges as
+- **mid** cells draw paths, a pavement band, all tarmac merged into
+  one carriageway with rounded corners, centre and lane lines, rail as ballast, and bridges as
   decks with sides, an underside and piers. **far** cells draw the major roads
   only, simplified and flat. Constrained and low-tier devices get the major roads
   at both levels.
@@ -373,6 +373,12 @@ positions).
 - The district draws whole ways, past its box. `city-streets-owned.ts` tells the
   cells which ones and how wide and high each stops: a street goes on from that
   point and eases to its own width in 45 m and to its own height within a ramp.
+  Like replaces like (rail, carriageway, path): a tram way does not take the place
+  of the street it runs in.
+- The district lays pavement without knowing the streets that begin past its box, so
+  across their mouths. Beside a district way the far tarmac is laid a second time
+  over it (render order 4.02, `overDistrict`), never over the district's own tarmac.
+- A tram inside a carriageway has no ballast bed: its rails lie in the tarmac.
 - Heights are solved per tile. Where a bridge crosses a tile's edge both tiles are
   pinned to `layer` × 5.5 m there, so they meet without knowing each other. A deck
   that nothing joins on the ground (it leaves a tunnel) starts at ground level.
