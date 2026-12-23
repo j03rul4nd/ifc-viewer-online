@@ -12,8 +12,8 @@
 //         bigger roads, and bridges as decks (city-decks).
 //   far — the main roads only, simplified, flat, no paint.
 //
-// One polygon union per tone, painted in order (pavement, then the lesser
-// class, then the greater), so a junction is one surface and nothing overlaps
+// One polygon union per tone, painted in order (paths, pavement, then the
+// lesser class, then the greater), so a junction is one surface and nothing overlaps
 // inside a tone. Tunnels are not drawn.
 //
 // ESTIMATED: the tiles carry class, bridge, tunnel, layer and one-way, but no
@@ -205,6 +205,13 @@ export function nearSegment(p: Pt, a: Pt, b: Pt): number {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
 }
 
+/** Beside a stretch of a way, not past its end: the next street starts right there. */
+function alongside(p: Pt, s: { a: Pt; b: Pt; dx: number; dy: number }): boolean {
+  const t = (p.x - s.a.x) * s.dx + (p.y - s.a.y) * s.dy
+  const len = (s.b.x - s.a.x) * s.dx + (s.b.y - s.a.y) * s.dy
+  return t > -0.05 && t < len + 0.05 && Math.abs((p.y - s.a.y) * s.dx - (p.x - s.a.x) * s.dy) < SAME_WAY_M
+}
+
 /**
  * What is left of a line once the district has drawn its part: nothing inside
  * its boxes, and nothing along the ways it draws whole past them. Cut on the
@@ -233,7 +240,7 @@ export function ownPieces(line: StreetLine, pts: Pt[], boxes: readonly Box[], ow
     return ends.find((e) => Math.hypot(e.p.x - p.x, e.p.y - p.y) < 4)?.halfM
   }
   return cutLine(pts, (p, dir) => !near.some((b) => p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1)
-    && !segs.some((s) => Math.abs(s.dx * dir.x + s.dy * dir.y) > 0.94 && nearSegment(p, s.a, s.b) < SAME_WAY_M))
+    && !segs.some((s) => Math.abs(s.dx * dir.x + s.dy * dir.y) > 0.94 && alongside(p, s)))
     .filter((r) => lengthM(r.pts) > 0.5)
     .map((r) => ({
       line, pts: r.pts, at: r.at,
@@ -260,12 +267,12 @@ export interface Poly { outer: Pt[]; holes: Pt[][] }
 /** Concave corners closer than this are rounded off: the kerb of a street corner. */
 const KERB_RADIUS_M = 1.5
 /** Chord error of a rounded corner, metres. */
-const ARC_M = 0.12
+const ARC_M = 0.2
 /** Half width reached by a street that meets a district one of another width, metres from the join. */
 const TAPER_M = 45
 const TAPER_MIN_M = 0.2
 
-/** A ribbon whose half width runs from `h0` to `h1`: one quad a stretch and a disc at each bend. */
+/** A ribbon whose half width runs from `h0` to `h1`: one quad a stretch. */
 function taperPaths(pts: readonly Pt[], h0: number, h1: number): Paths {
   const total = lengthM(pts), out: Paths = []
   let s = 0
@@ -278,17 +285,21 @@ function taperPaths(pts: readonly Pt[], h0: number, h1: number): Paths {
       { x: a.x - nx * ha, y: a.y - ny * ha }, { x: b.x - nx * hb, y: b.y - ny * hb },
       { x: b.x + nx * hb, y: b.y + ny * hb }, { x: a.x + nx * ha, y: a.y + ny * ha },
     ].map(int))
-    if (i < pts.length - 1) out.push(Array.from({ length: 12 }, (_, k) => int({ x: b.x + hb * Math.cos((k * Math.PI) / 6), y: b.y + hb * Math.sin((k * Math.PI) / 6) })))
+    // A disc at each bend, and at both ends: like the round caps of the other ribbons.
+    for (const [c, h] of (i === 1 ? [[a, ha], [b, hb]] : [[b, hb]]) as Array<[Pt, number]>) {
+      out.push(Array.from({ length: 16 }, (_, k) => int({ x: c.x + h * Math.cos((k * Math.PI) / 8), y: c.y + h * Math.sin((k * Math.PI) / 8) })))
+    }
     s += len
   }
   for (const p of out) if (!Clipper.Orientation(p)) p.reverse()
   return out
 }
 
-/** Ribbons of a set of pieces, each its own width plus `extraM`, not merged yet. */
-function ribbons(pieces: readonly Piece[], extraM: (l: StreetLine) => number, coarse: boolean): Paths {
+/** Ribbons of a set of pieces, each its own width plus `extraM`: merged by width, `sets` of them. */
+function ribbons(pieces: readonly Piece[], extraM: (l: StreetLine) => number, coarse: boolean): { paths: Paths; sets: number } {
   const byHalf = new Map<number, Paths>()
   const out: Paths = []
+  let tapers = 0
   const add = (half: number, pts: readonly Pt[]): void => {
     const key = Math.round(half * CM)
     let list = byHalf.get(key)
@@ -306,7 +317,7 @@ function ribbons(pieces: readonly Piece[], extraM: (l: StreetLine) => number, co
       const from = end === 'A' ? pts : [...pts].reverse()
       const [head] = cutLine(from, (_q, _d, at) => at < reach)
       const [rest] = cutLine(from, (_q, _d, at) => at >= reach)
-      if (head) out.push(...taperPaths(head.pts, h + extra, half + extra))
+      if (head) { out.push(...taperPaths(head.pts, h + extra, half + extra)); tapers = 2 }
       pts = rest ? (end === 'A' ? rest.pts : [...rest.pts].reverse()) : []
       if (pts.length < 2) break
     }
@@ -319,15 +330,7 @@ function ribbons(pieces: readonly Piece[], extraM: (l: StreetLine) => number, co
     off.Execute(solution, half)
     for (const s of solution) out.push(s)
   }
-  return out
-}
-
-function grow(paths: Paths, m: number): Paths {
-  const off = new ClipperOffset(2, ARC_M * CM)
-  off.AddPaths(paths, JoinType.jtRound, EndType.etClosedPolygon)
-  const out: Paths = []
-  off.Execute(out, m * CM)
-  return out
+  return { paths: out, sets: byHalf.size + tapers }
 }
 
 function combine(op: number, subject: Paths, clip: Paths): Paths {
@@ -339,16 +342,26 @@ function combine(op: number, subject: Paths, clip: Paths): Paths {
   return out
 }
 
-/** Merge, round the inner corners, cut to the cell, and split into outlines with their holes. */
-function surface(paths: Paths, square: Paths, minus: Paths, radiusM: number): Poly[] {
-  if (paths.length === 0) return []
-  let merged = combine(ClipType.ctUnion, paths, [])
-  if (radiusM > 0) merged = grow(grow(merged, radiusM), -radiusM)
-  if (minus.length > 0) merged = combine(ClipType.ctDifference, merged, minus)
-  return toPolys(merged, square)
+/**
+ * Pieces as one merged outline, `extraM` wider, with its inner corners rounded
+ * to `radiusM`: laid out that much too wide, merged and brought back in.
+ */
+function outline(pieces: readonly Piece[], extraM: (l: StreetLine) => number, radiusM: number, coarse = false): Paths {
+  const { paths, sets } = ribbons(pieces, (l) => extraM(l) + radiusM, coarse)
+  // One width comes out merged already.
+  const merged = sets < 2 ? paths : combine(ClipType.ctUnion, paths, [])
+  if (merged.length === 0) return merged
+  if (radiusM === 0) return merged
+  const off = new ClipperOffset(2, ARC_M * CM)
+  off.AddPaths(merged, JoinType.jtRound, EndType.etClosedPolygon)
+  const out: Paths = []
+  off.Execute(out, -radiusM * CM)
+  return out
 }
 
+/** Cut to the cell and split into outlines with their holes. */
 function toPolys(paths: Paths, square: Paths): Poly[] {
+  if (paths.length === 0) return []
   const c = new Clipper()
   c.AddPaths(Clipper.CleanPolygons(paths, 0.02 * CM), PolyType.ptSubject, true)
   c.AddPaths(square, PolyType.ptClip, true)
@@ -378,7 +391,7 @@ const boxPath = (b: Box): Path => {
   return Clipper.Orientation(p) ? p : p.reverse()
 }
 
-/** Squares, pavements, paths, carriageways and rail, painted in that order. */
+/** Squares, paths, pavements, carriageways and rail, painted in that order. */
 export function flatStreets(
   pieces: readonly Piece[], areas: ReadonlyArray<Poly & { tone: Tone; rough: number }>,
   square: Box, boxes: readonly Box[], detail: StreetDetail, nodes: ReadonlyArray<JunctionNode>,
@@ -401,32 +414,30 @@ export function flatStreets(
     }
     // The district draws the part of a square inside its box.
     const district = boxes.map(boxPath)
-    for (const g of byTone.values()) add(surface(g.paths, cut, district, 0), g.tone, g.rough)
-    const paved = pieces.filter((p) => p.line.paveM > 0)
-    add(surface(ribbons(paved, (l) => l.paveM, false), cut, [], KERB_RADIUS_M * 2), SIDEWALK_TONE, PAVED_ROUGH)
+    for (const g of byTone.values()) add(toPolys(combine(ClipType.ctDifference, g.paths, district), cut), g.tone, g.rough)
   }
-  const groups = new Map<number, Piece[]>()
+  const groups = new Map<string, Piece[]>()
   for (const p of pieces) {
-    const list = groups.get(p.line.rank)
-    if (list) list.push(p); else groups.set(p.line.rank, [p])
+    const key = `${p.line.rank}|${p.line.tone.join()}`, list = groups.get(key)
+    if (list) list.push(p); else groups.set(key, [p])
   }
-  const paved = coarse ? [] : combine(ClipType.ctUnion, ribbons(pieces.filter((p) => p.line.paveM > 0), (l) => l.paveM, true), [])
-  for (const [rank, list] of [...groups].sort((a, b) => a[0] - b[0])) {
-    const byTone = new Map<string, Piece[]>()
-    for (const p of list) { const k = p.line.tone.join(); (byTone.get(k) ?? byTone.set(k, []).get(k)!).push(p) }
-    for (const same of byTone.values()) {
+  const lay = (walk: boolean): void => {
+    for (const same of [...groups.values()].filter((g) => g[0].line.rank < RANK.service === walk).sort((x, y) => x[0].line.rank - y[0].line.rank)) {
       const l = same[0].line
-      // A footway mapped along a street lies on its pavement: only what is off it is a path.
-      const walk = rank < RANK.service
-      add(surface(ribbons(same, () => 0, coarse || walk), cut, walk ? paved : [], walk || coarse || l.kind === 'rail' ? 0 : KERB_RADIUS_M), l.tone, l.rough)
+      const shape = outline(same, () => 0, walk || coarse || l.kind === 'rail' ? 0 : KERB_RADIUS_M, coarse || walk)
+      add(toPolys(shape, cut), l.tone, l.rough)
     }
   }
+  // Paths go under the pavement: a footway mapped along a street IS its pavement.
+  lay(true)
+  if (!coarse) add(toPolys(outline(pieces.filter((p) => p.line.paveM > 0), (l) => l.paveM, KERB_RADIUS_M * 2), cut), SIDEWALK_TONE, PAVED_ROUGH)
+  lay(false)
   return { surfaces, paint: coarse ? [] : paintLines(pieces, nodes, square) }
 }
 
 /** The outline of a set of ribbons of one width each, cut to the cell (city-decks). */
 export function ribbonOutline(pieces: readonly Piece[], square: Box): Poly[] {
-  return surface(ribbons(pieces, () => 0, false), [boxPath(square)], [], KERB_RADIUS_M)
+  return toPolys(outline(pieces, () => 0, KERB_RADIUS_M), [boxPath(square)])
 }
 
 // ── Paint ─────────────────────────────────────────────────────────────────────

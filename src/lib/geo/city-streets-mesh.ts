@@ -9,7 +9,7 @@ import {
   decodeStreets, flatStreets, junctionNodes, nearSegment, ownPieces, ribbonOutline, simplifyLine, PAINT_TONE,
   type Box, type OwnedWay, type Poly, type StreetDetail, type TileStreets,
 } from './city-streets'
-import { deckDepthM, deckGroups, deckPoint, solveHeights, splitRaised, type HeightAt } from './city-decks'
+import { deckDepthM, deckGroups, deckSampler, solveHeights, splitRaised, RAISED_M, type HeightAt } from './city-decks'
 import { placePiers } from './deck-supports'
 import type { Pt } from './city-cells'
 
@@ -20,7 +20,9 @@ type Tone = readonly [number, number, number]
 /** Height of a carriageway over the ground, metres: LINEAR_LIFT_M.road in osm-scene. */
 const LIFT_M = 0.25
 /** The ground may leave a street's plane by this much before it is split. */
-const GROUND_TOL_M = 0.12
+const GROUND_TOL_M = 0.25
+/** ...and at the far level, a kilometre and more away. */
+const FAR_TOL_M = 1.2
 const MAX_EDGE_M = 120
 /** Concrete of a deck's side, its underside and its piers. */
 const CONCRETE: Tone = [0.50, 0.49, 0.47]
@@ -133,6 +135,23 @@ const flip = (f: StreetFrame, b: Box): Box => {
   return { x0: a.x, y0: a.y, x1: c.x, y1: c.y }
 }
 
+/** A tile's heights, solved once for its four cells: per tile, the last ground and district asked for. */
+const solved = new WeakMap<TileStreets, { under: unknown; owned: string; frame: StreetFrame; heights: Map<string, HeightAt> }>()
+
+function tileHeights(tile: TileStreets, f: StreetFrame, req: StreetRequest): Map<string, HeightAt> {
+  // Ways by their ends, tile units: the same whichever cell asks.
+  const owned = req.owned.map((o) => [o.pts[0], o.pts[o.pts.length - 1]].map((p) => `${Math.round(f.origin.x / f.mToN + p.x)},${Math.round(f.origin.y / f.mToN + p.y)}`).join() + o.aboveM.join()).join(';')
+  let hit = solved.get(tile)
+  if (!hit || hit.under !== f.under || hit.owned !== owned) {
+    const heights = solveHeights(inMetres(tile, f, null, 'full'), (p) => cellGroundZ(f, p), flip(f, { x0: 0, y0: 0, x1: tile.extent, y1: tile.extent }), req.owned)
+    solved.set(tile, hit = { under: f.under, owned, frame: f, heights })
+  }
+  if (hit.frame === f) return hit.heights
+  // Solved around another cell's centre.
+  const from = hit.frame, dx = (f.origin.x - from.origin.x) / f.mToN, dy = (f.origin.y - from.origin.y) / f.mToN
+  return new Map([...hit.heights].map(([id, h]) => [id, (at: number, p: Pt) => h(at, { x: p.x + dx, y: p.y + dy })]))
+}
+
 /** null = nothing to draw there. */
 export function buildStreetMesh(tile: TileStreets, f: StreetFrame, req: StreetRequest): StreetMeshData | null {
   if (req.detail === 'none') return null
@@ -145,9 +164,8 @@ export function buildStreetMesh(tile: TileStreets, f: StreetFrame, req: StreetRe
   const pieces = near.flatMap(({ line, pts }) => ownPieces(line, full ? pts : simplifyLine(pts, 2), req.boxes, req.owned))
 
   let flat = pieces, groups: ReturnType<typeof deckGroups> = []
-  if (full && near.some((l) => l.line.vertical.structure === 'bridge')) {
-    const heights: Map<string, HeightAt> = solveHeights(inMetres(tile, f, null, 'full'), z, flip(f, { x0: 0, y0: 0, x1: tile.extent, y1: tile.extent }), req.owned)
-    const split = splitRaised(pieces, heights)
+  if (full && (near.some((l) => l.line.vertical.structure === 'bridge') || req.owned.some((o) => Math.max(...o.aboveM) > RAISED_M))) {
+    const split = splitRaised(pieces, tileHeights(tile, f, req))
     flat = split.flat
     groups = deckGroups(split.decks)
   }
@@ -164,7 +182,7 @@ export function buildStreetMesh(tile: TileStreets, f: StreetFrame, req: StreetRe
     return [-dx / l, -dy / l, 1 / l]
   }
   const lay = (pts: Pt[], faces: Array<[number, number, number]>, tone: Tone, rough: number, lift: number): void => {
-    const laid = f.under ? followSurface(pts, faces, z) : { pts, zs: pts.map(() => 0), faces }
+    const laid = f.under ? followSurface(pts, faces, z, full ? GROUND_TOL_M : FAR_TOL_M) : { pts, zs: pts.map(() => 0), faces }
     const base = mesh.pos.length / 3
     laid.pts.forEach((p, i) => mesh.vertex(p, laid.zs[i] + lift, tone, f.under ? slope(p) : [0, 0, 1], rough))
     for (const [a, b, c] of laid.faces) mesh.face(base + a, base + b, base + c)
@@ -189,7 +207,8 @@ function solid(
   near: ReadonlyArray<{ line: { id: string; halfM: number; cls: string }; pts: Pt[] }>,
 ): void {
   const top = group.reduce((a, b) => (b.line.rank > a.line.rank ? b : a)).line
-  const level = (p: Pt): number => { const d = deckPoint(group, p); return z(d.axis) + d.above + LIFT_M }
+  const deckPoint = deckSampler(group)
+  const level = (p: Pt): number => { const d = deckPoint(p); return z(d.axis) + d.above + LIFT_M }
   for (const poly of ribbonOutline(group, square)) {
     const t = triangulatePoly(poly)
     const laid = followSurface(t.pts, t.faces, level, 0.15, 40)
@@ -204,7 +223,7 @@ function solid(
       }
     }
     const under = laid.pts.map((p, i) => {
-      const d = deckPoint(group, p), ground = z(p)
+      const d = deckPoint(p), ground = z(p)
       return d.run.bridge ? Math.max(ground, laid.zs[i] - deckDepthM(d.run)) : ground
     })
     const onEdge = (p: Pt, q: Pt): boolean =>
@@ -213,7 +232,7 @@ function solid(
     for (const [i, j] of sides.values()) {
       const p = laid.pts[i], q = laid.pts[j]
       // The cell's edge is not a side, and neither is the end where the street goes on.
-      if (onEdge(p, q) || deckPoint(group, { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }).past) continue
+      if (onEdge(p, q) || deckPoint({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }).past) continue
       mesh.quad(p, laid.zs[i], q, laid.zs[j], under[i], under[j], CONCRETE, 0.3)
     }
     // The underside, where there is room to see it.

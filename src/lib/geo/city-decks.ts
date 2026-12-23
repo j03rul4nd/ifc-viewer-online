@@ -29,66 +29,100 @@ export const RAISED_M = 0.3
 /** Level of a deck where only its layer is known: clearance and deck, as the solver's default. */
 const LAYER_M = 5.5
 
-interface Pin { p: Pt; layer: number; above: number | null }
+/** Steepest slope an eased height adds. */
+const EASE_GRADE = 0.07
+
+type Line = { line: StreetLine; pts: Pt[] }
+type Box = { x0: number; y0: number; x1: number; y1: number }
+
+/** A level that must be met at a point, by the lines in `on` (null = every raised one of its layer). */
+interface Pin { p: Pt; layer: number; on: Set<string> | null; shift: number; reach: number }
+
+const boxOf = (pts: readonly Pt[]): Box => {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
+  return { x0, y0, x1, y1 }
+}
+
+const pin = (p: Pt, layer: number, on: Set<string> | null, shift: number): Pin =>
+  ({ p, layer, on, shift, reach: Math.max(EASE_M, (1.5 * Math.abs(shift)) / EASE_GRADE) })
+
+/** The lines joined to one that passes `p`, as far as `reach`: a ramp there lifts all of them. */
+function joinedAt(p: Pt, lines: readonly Line[], reach: number): Set<string> {
+  const on = new Set<string>(), queue: Pt[] = [p]
+  const near = lines.filter((l) => l.line.cls === 'vehicular' && l.pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < reach))
+  while (queue.length > 0) {
+    const at = queue.pop()!
+    for (const l of near) {
+      if (on.has(l.line.id) || stationOf(l.pts, at) === null) continue
+      on.add(l.line.id)
+      for (const q of [l.pts[0], l.pts[l.pts.length - 1]]) if (Math.hypot(q.x - p.x, q.y - p.y) < reach) queue.push(q)
+    }
+  }
+  return on
+}
 
 /**
  * Heights of the lines that leave the ground, by line id. `lines` is the whole
  * tile (every cell of it gets the same answer), `tile` its square in metres.
  */
-export function solveHeights(
-  lines: ReadonlyArray<{ line: StreetLine; pts: Pt[] }>, groundM: (p: Pt) => number,
-  tile: { x0: number; y0: number; x1: number; y1: number }, owned: readonly OwnedWay[],
-): Map<string, HeightAt> {
-  const out = new Map<string, HeightAt>()
-  const boxOf = (pts: readonly Pt[]) => {
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
-    for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
-    return { x0, y0, x1, y1 }
-  }
+export function solveHeights(lines: ReadonlyArray<Line>, groundM: (p: Pt) => number, tile: Box, owned: readonly OwnedWay[]): Map<string, HeightAt> {
   const bridges = lines.filter((l) => l.line.vertical.structure === 'bridge').map((l) => boxOf(l.pts))
-  if (bridges.length === 0) return out
-  const near = lines.filter((l) => {
-    const b = boxOf(l.pts)
-    return bridges.some((d) => b.x0 < d.x1 + REACH_M && b.x1 > d.x0 - REACH_M && b.y0 < d.y1 + REACH_M && b.y1 > d.y0 - REACH_M)
-  })
-  const byId = new Map(near.map((l) => [l.line.id, l]))
-  const solved = solveVerticalNetwork(
-    near.map(({ line, pts }) => ({
-      id: line.id, points: pts.map((p) => new THREE.Vector2(p.x, p.y)), functional: line.functional, tags: line.vertical,
-    })),
-    { mToN: 1, groundM: (x, y) => groundM({ x, y }), snapM: 0.3 },
-  )
-  const raised = solved.filter((s) => s.elevationM.some((e, i) => e - s.groundM[i] > RAISED_M))
-  const inTile = (p: Pt): boolean => p.x > tile.x0 && p.x < tile.x1 && p.y > tile.y0 && p.y < tile.y1
+  const free = new Map<string, { line: Line; layer: number; at: (s: number) => number }>()
+  if (bridges.length > 0) {
+    const near = lines.filter((l) => {
+      const b = boxOf(l.pts)
+      return bridges.some((d) => b.x0 < d.x1 + REACH_M && b.x1 > d.x0 - REACH_M && b.y0 < d.y1 + REACH_M && b.y1 > d.y0 - REACH_M)
+    })
+    const byId = new Map(near.map((l) => [l.line.id, l]))
+    for (const s of solveVerticalNetwork(
+      near.map(({ line, pts }) => ({
+        id: line.id, points: pts.map((p) => new THREE.Vector2(p.x, p.y)), functional: line.functional, tags: line.vertical,
+      })),
+      { mToN: 1, groundM: (x, y) => groundM({ x, y }), snapM: 0.3 },
+    )) {
+      if (!s.elevationM.some((e, i) => e - s.groundM[i] > RAISED_M)) continue
+      const line = byId.get(s.wayId)!, sampler = sampleProfile(s)
+      free.set(s.wayId, {
+        line, layer: line.line.vertical.structure === 'bridge' ? Math.max(1, line.line.vertical.layer) : 0,
+        at: (d) => { const v = sampler.atStation(d); return v.elevationM - v.groundM },
+      })
+    }
+  }
+
   const pins: Pin[] = []
-  const samplers = raised.map((s) => {
-    const { line, pts } = byId.get(s.wayId)!
-    const layer = line.vertical.structure === 'bridge' ? Math.max(1, line.vertical.layer) : 0
-    const sampler = sampleProfile(s)
-    const free = (at: number): number => { const v = sampler.atStation(at); return v.elevationM - v.groundM }
-    // Where it crosses the tile's edge, the next tile solves it on its own.
-    for (const run of cutLine(pts, inTile)) {
-      for (const [p, at] of [[run.pts[0], run.at], [run.pts[run.pts.length - 1], run.at + lengthM(run.pts)]] as Array<[Pt, number]>) {
-        if (Math.min(Math.abs(p.x - tile.x0), Math.abs(p.x - tile.x1), Math.abs(p.y - tile.y0), Math.abs(p.y - tile.y1)) < 0.5) {
-          pins.push({ p, layer, above: layer * LAYER_M - free(at) })
-        }
+  // Where a raised way crosses the tile's edge, the next tile solves it on its own.
+  const inTile = (p: Pt): boolean => p.x > tile.x0 && p.x < tile.x1 && p.y > tile.y0 && p.y < tile.y1
+  for (const { line, layer, at } of free.values()) {
+    for (const run of cutLine(line.pts, inTile)) {
+      for (const [p, s] of [[run.pts[0], run.at], [run.pts[run.pts.length - 1], run.at + lengthM(run.pts)]] as Array<[Pt, number]>) {
+        if (Math.min(Math.abs(p.x - tile.x0), Math.abs(p.x - tile.x1), Math.abs(p.y - tile.y0), Math.abs(p.y - tile.y1)) < 0.5) pins.push(pin(p, layer, null, layer * LAYER_M - at(s)))
       }
     }
-    for (const w of owned) for (const [p, above] of [[w.pts[0], w.aboveM[0]], [w.pts[w.pts.length - 1], w.aboveM[1]]] as Array<[Pt, number]>) {
-      const at = stationOf(pts, p)
-      if (at !== null) pins.push({ p, layer, above: above - free(at) })
-    }
-    return { id: s.wayId, layer, free }
-  })
-  for (const s of samplers) {
-    const mine = pins.filter((q) => q.layer === s.layer)
-    out.set(s.id, mine.length === 0 ? s.free : (at, p) => {
-      let best = EASE_M, shift = 0
+  }
+  // Where a district way stops, its level is what the streets it meets start at.
+  for (const w of owned) for (const [p, above] of [[w.pts[0], w.aboveM[0]], [w.pts[w.pts.length - 1], w.aboveM[1]]] as Array<[Pt, number]>) {
+    if (!inTile(p)) continue
+    const on = lines.filter((l) => l.line.cls === 'vehicular' && stationOf(l.pts, p) !== null)
+    const own = on.map((l) => free.get(l.line.id)).find((f) => f)
+    const shift = above - (own ? own.at(stationOf(own.line.pts, p)!) : 0)
+    if (on.length === 0 || Math.abs(shift) < RAISED_M) continue
+    const q = pin(p, -1, null, shift)
+    pins.push({ ...q, on: joinedAt(p, lines, q.reach) })
+  }
+
+  const out = new Map<string, HeightAt>()
+  const ids = new Set([...free.keys(), ...pins.flatMap((q) => [...(q.on ?? [])])])
+  for (const id of ids) {
+    const own = free.get(id), at = own?.at ?? ((): number => 0)
+    const mine = pins.filter((q) => (q.on ? q.on.has(id) : own !== undefined && q.layer === own.layer))
+    out.set(id, mine.length === 0 ? at : (s, p) => {
+      let best = 1, shift = 0
       for (const q of mine) {
-        const d = Math.hypot(q.p.x - p.x, q.p.y - p.y)
-        if (d < best) { best = d; const t = 1 - d / EASE_M; shift = (q.above ?? 0) * t * t * (3 - 2 * t) }
+        const d = Math.hypot(q.p.x - p.x, q.p.y - p.y) / q.reach
+        if (d < best) { best = d; const t = 1 - d; shift = q.shift * t * t * (3 - 2 * t) }
       }
-      return s.free(at) + shift
+      return Math.max(0, at(s) + shift)
     })
   }
   return out
@@ -164,25 +198,37 @@ export interface DeckPoint {
   past: boolean
 }
 
-/** The nearest axis point of a structure: a deck is level across. */
-export function deckPoint(group: readonly DeckRun[], p: Pt): DeckPoint {
-  let best = Infinity, out: DeckPoint = { run: group[0], axis: group[0].pts[0], above: 0, past: true }
-  for (const run of group) {
+/** Finds the axis point a structure hangs from: a deck is level across. */
+export function deckSampler(group: readonly DeckRun[]): (p: Pt) => DeckPoint {
+  // Binned on 30 m squares: a point is never further than half a carriageway from its axis.
+  const cell = 30, bins = new Map<number, Array<[number, number]>>()
+  const key = (x: number, y: number): number => (Math.floor(x / cell) + 4096) * 8192 + Math.floor(y / cell) + 4096
+  group.forEach((run, r) => {
     for (let i = 1; i < run.pts.length; i++) {
-      const a = run.pts[i - 1], b = run.pts[i], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
-      if (l2 === 0) continue
-      const raw = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2, t = Math.max(0, Math.min(1, raw))
-      const axis = { x: a.x + dx * t, y: a.y + dy * t }
-      // Measured in half widths, so a wide deck keeps its own edge beside a narrow one.
-      const d = Math.hypot(p.x - axis.x, p.y - axis.y) / run.line.halfM
-      if (d >= best - 1e-9) continue
-      best = d
-      const len = Math.sqrt(l2)
-      out = {
-        run, axis, above: run.above[i - 1] + (run.above[i] - run.above[i - 1]) * t,
-        past: (i === 1 && raw * len < -0.05) || (i === run.pts.length - 1 && (raw - 1) * len > 0.05),
+      const a = run.pts[i - 1], b = run.pts[i]
+      for (let x = Math.min(a.x, b.x) - cell; x < Math.max(a.x, b.x) + 2 * cell; x += cell) {
+        for (let y = Math.min(a.y, b.y) - cell; y < Math.max(a.y, b.y) + 2 * cell; y += cell) {
+          const k = key(x, y), list = bins.get(k)
+          if (list) list.push([r, i]); else bins.set(k, [[r, i]])
+        }
       }
     }
+  })
+  return (p) => {
+    let best = Infinity, r = 0, i = 1, t = 0, raw = 0
+    for (const [ri, si] of bins.get(key(p.x, p.y)) ?? []) {
+      const run = group[ri], a = run.pts[si - 1], b = run.pts[si], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
+      if (l2 === 0) continue
+      const u = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2, v = Math.max(0, Math.min(1, u))
+      // Measured in half widths, so a wide deck keeps its own edge beside a narrow one.
+      const d = Math.hypot(p.x - a.x - dx * v, p.y - a.y - dy * v) / run.line.halfM
+      if (d < best - 1e-9) { best = d; r = ri; i = si; t = v; raw = u }
+    }
+    const run = group[r], a = run.pts[i - 1], b = run.pts[i], len = Math.hypot(b.x - a.x, b.y - a.y)
+    return {
+      run, axis: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t },
+      above: run.above[i - 1] + (run.above[i] - run.above[i - 1]) * t,
+      past: (i === 1 && raw * len < -0.05) || (i === run.pts.length - 1 && (raw - 1) * len > 0.05),
+    }
   }
-  return out
 }
