@@ -3426,7 +3426,7 @@ export function* linearLayerSteps(
           if (buriedAt(midC.x, midC.y)) {
             // Where the mouths are drawn the road is seen to go under: a trace
             // across the streets above it would be a dark road that is not there.
-            if (opts.quality !== 'detailed' && !works) pushTunnelTrace(
+            if (opts.quality !== 'detailed' && !works?.portals.length) pushTunnelTrace(
               ribbon.centre[i].clone().lerp(ribbon.centre[i + 1], t0),
               ribbon.centre[i].clone().lerp(ribbon.centre[i + 1], t1),
               ribbon.halfWidths[i], ribbon.tone,
