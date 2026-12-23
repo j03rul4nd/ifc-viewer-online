@@ -11,7 +11,9 @@
     var name = raw.trim().replace(/\.[A-Za-z][A-Za-z0-9]{1,4}$/, ''), out = []
     if (/\s/.test(name)) out.push(t.space)
     var parts = name.split('-')
-    while (parts.length > 7 && STATUS.test(parts[parts.length - 1].trim())) out.push(fill(t.status, { v: parts.pop() }))
+    var extra = []
+    while (parts.length > 7 && STATUS.test(parts[parts.length - 1].trim())) extra.unshift(parts.pop())
+    if (extra.length) out.push(fill(t.status, { v: extra.join('-') }))
     if (parts.length !== 7) { out.push(fill(t.count, { n: parts.length })); return out }
     if (/[a-z]/.test(parts.join(''))) out.push(t.lower)
     parts.forEach(function (v, i) {

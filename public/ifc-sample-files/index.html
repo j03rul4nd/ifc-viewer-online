@@ -13,12 +13,12 @@
   <meta property="og:description" content="Download ten free IFC4 sample files: houses, steel, MEP, georeferenced and multi-discipline models. See each one in 3D first. No account." />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:image" content="https://www.ifcvieweronline.eu/demo-thumbs/torre-poblenou.jpg" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/demo-thumbs/sample-tower.jpg" />
   <meta property="og:image:alt" content="Residential tower sample IFC file open in IFC Viewer Online" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="IFC Sample Files: 10 Free IFC Models to Download" />
   <meta name="twitter:description" content="Download ten free IFC4 sample files: houses, steel, MEP, georeferenced and multi-discipline models. See each one in 3D first. No account." />
-  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/demo-thumbs/torre-poblenou.jpg" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/demo-thumbs/sample-tower.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/" />
   <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-beispieldateien/" />
@@ -275,6 +275,7 @@
     .iso li.bad { border-left-color: var(--lc-text); }
     .iso code, .bad-names code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; color: var(--lc-text); overflow-wrap: anywhere; }
     .iso li code { display: block; }
+    @media (min-width: 720px) { .bad-names table.facts th { width: auto; white-space: nowrap; } }
     .iso .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
     .iso .parts label { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
     .iso .made { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -550,7 +551,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="lead">Each file is small, made for one kind of test, and free to use in your own software, course or tutorial. Open it in the browser to see what is inside, then download it.</p>
         <div class="go"><a href="#files" class="btn">Go to the list</a></div>
         </div>
-        <figure class="shot"><img src="/demo-thumbs/torre-poblenou.jpg" width="640" height="400" alt="Residential tower sample IFC file open in IFC Viewer Online" fetchpriority="high" /><figcaption>The largest sample, a tower with 18 storeys.</figcaption></figure></div>
+        <figure class="shot"><img src="/demo-thumbs/sample-tower.jpg" width="640" height="400" alt="Residential tower sample IFC file open in IFC Viewer Online" fetchpriority="high" /><figcaption>The largest sample, a tower with 18 storeys.</figcaption></figure></div>
       </div>
     </section>
     <section class="section" id="files">
@@ -558,52 +559,52 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>The files</h2>
         <p class="sub">All of them are IFC4. For IFC2x3 and IFC 4.3, see the other collections below.</p>
         <ul class="files">
-          <li><img src="/demo-thumbs/hello-world.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Hello World, IFC" />
+          <li><img src="/demo-thumbs/sample-hello.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Hello World, IFC" />
             <div class="in"><h3>Hello World</h3><p>The smallest one. Read it in a text editor, or use it for the first test of a parser.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>10 KB</dd><dt>Storeys</dt><dd>1</dd><dt>Objects with geometry</dt><dd>4</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/hello-world.ifc" download="hello-world.ifc" data-cta="sample_download" aria-label="Download: Hello World">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&amp;name=hello-world.ifc" data-cta="sample_open" aria-label="Open in 3D: Hello World">Open in 3D</a></div></div>
           </li>
-          <li><img src="/demo-thumbs/japanese-temple.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Japanese temple, IFC" />
+          <li><img src="/demo-thumbs/sample-temple.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Japanese temple, IFC" />
             <div class="in"><h3>Japanese temple</h3><p>Classifications, materials and quantities in a small file. Good for testing property and takeoff tools.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>163 KB</dd><dt>Storeys</dt><dd>3</dd><dt>Objects with geometry</dt><dd>92</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/japanese-temple.ifc" download="japanese-temple.ifc" data-cta="sample_download" aria-label="Download: Japanese temple">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fjapanese-temple.ifc&amp;name=japanese-temple.ifc" data-cta="sample_open" aria-label="Open in 3D: Japanese temple">Open in 3D</a></div></div>
           </li>
-          <li>
+          <li><img src="/demo-thumbs/sample-steel-hall.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Steel hall, IFC" />
             <div class="in"><h3>Steel hall</h3><p>Assemblies, steel profiles, bolts and weights. For steel takeoff and structural tools.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>241 KB</dd><dt>Storeys</dt><dd>1</dd><dt>Objects with geometry</dt><dd>158</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/steel-hall.ifc" download="steel-hall.ifc" data-cta="sample_download" aria-label="Download: Steel hall">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc" data-cta="sample_open" aria-label="Open in 3D: Steel hall">Open in 3D</a></div></div>
           </li>
-          <li>
+          <li><img src="/demo-thumbs/sample-office-it.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Office with IT equipment, IFC" />
             <div class="in"><h3>Office with IT equipment</h3><p>Rooms, access points, server racks and sensors as IFC elements. For facility management and digital twins.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>91 KB</dd><dt>Storeys</dt><dd>2</dd><dt>Objects with geometry</dt><dd>77</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/office-it-equipment.ifc" download="office-it-equipment.ifc" data-cta="sample_download" aria-label="Download: Office with IT equipment">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Foffice-it-equipment.ifc&amp;name=office-it-equipment.ifc" data-cta="sample_open" aria-label="Open in 3D: Office with IT equipment">Open in 3D</a></div></div>
           </li>
-          <li><img src="/demo-thumbs/poblenou.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Pavilion: architecture, IFC" />
+          <li><img src="/demo-thumbs/sample-pavilion-a.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Pavilion: architecture, IFC" />
             <div class="in"><h3>Pavilion: architecture</h3><p>First of three files of one building. Load the three together to test federation.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>259 KB</dd><dt>Storeys</dt><dd>5</dd><dt>Objects with geometry</dt><dd>135</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" download="BCN-IVO-ZZ-XX-M3-A-0001.ifc" data-cta="sample_download" aria-label="Download: Pavilion: architecture">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2FBCN-IVO-ZZ-XX-M3-A-0001.ifc&amp;name=BCN-IVO-ZZ-XX-M3-A-0001.ifc" data-cta="sample_open" aria-label="Open in 3D: Pavilion: architecture">Open in 3D</a></div></div>
           </li>
-          <li>
+          <li><img src="/demo-thumbs/sample-pavilion-s.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Pavilion: structure, IFC" />
             <div class="in"><h3>Pavilion: structure</h3><p>The structure of the same pavilion, in the same coordinates.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>373 KB</dd><dt>Storeys</dt><dd>5</dd><dt>Objects with geometry</dt><dd>214</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/BCN-IVO-ZZ-XX-M3-S-0001.ifc" download="BCN-IVO-ZZ-XX-M3-S-0001.ifc" data-cta="sample_download" aria-label="Download: Pavilion: structure">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2FBCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;name=BCN-IVO-ZZ-XX-M3-S-0001.ifc" data-cta="sample_open" aria-label="Open in 3D: Pavilion: structure">Open in 3D</a></div></div>
           </li>
-          <li>
+          <li><img src="/demo-thumbs/sample-pavilion-m.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Pavilion: services (MEP), IFC" />
             <div class="in"><h3>Pavilion: services (MEP)</h3><p>The services of the same pavilion. Use it with the structure for clash tests.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>51 KB</dd><dt>Storeys</dt><dd>5</dd><dt>Objects with geometry</dt><dd>28</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/BCN-IVO-ZZ-XX-M3-M-0001.ifc" download="BCN-IVO-ZZ-XX-M3-M-0001.ifc" data-cta="sample_download" aria-label="Download: Pavilion: services (MEP)">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2FBCN-IVO-ZZ-XX-M3-M-0001.ifc&amp;name=BCN-IVO-ZZ-XX-M3-M-0001.ifc" data-cta="sample_open" aria-label="Open in 3D: Pavilion: services (MEP)">Open in 3D</a></div></div>
           </li>
-          <li>
+          <li><img src="/demo-thumbs/sample-pavilion-rev.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Pavilion: architecture, next revision, IFC" />
             <div class="in"><h3>Pavilion: architecture, next revision</h3><p>The architecture file with one wall moved and one added. Compare both to test a revision tool.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>260 KB</dd><dt>Storeys</dt><dd>5</dd><dt>Objects with geometry</dt><dd>135</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001-revised.ifc" download="BCN-IVO-ZZ-XX-M3-A-0001-revised.ifc" data-cta="sample_download" aria-label="Download: Pavilion: architecture, next revision">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2FBCN-IVO-ZZ-XX-M3-A-0001-revised.ifc&amp;name=BCN-IVO-ZZ-XX-M3-A-0001-revised.ifc" data-cta="sample_open" aria-label="Open in 3D: Pavilion: architecture, next revision">Open in 3D</a></div></div>
           </li>
-          <li><img src="/demo-thumbs/ciutadella-pavilion.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Georeferenced park pavilion, IFC" />
+          <li><img src="/demo-thumbs/sample-park.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Georeferenced park pavilion, IFC" />
             <div class="in"><h3>Georeferenced park pavilion</h3><p>Has IfcMapConversion and IfcProjectedCRS. For testing coordinates and maps.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>242 KB</dd><dt>Storeys</dt><dd>4</dd><dt>Objects with geometry</dt><dd>133</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/park-pavilion-georeferenced.ifc" download="park-pavilion-georeferenced.ifc" data-cta="sample_download" aria-label="Download: Georeferenced park pavilion">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fpark-pavilion-georeferenced.ifc&amp;name=park-pavilion-georeferenced.ifc" data-cta="sample_open" aria-label="Open in 3D: Georeferenced park pavilion">Open in 3D</a></div></div>
           </li>
-          <li><img src="/demo-thumbs/torre-poblenou.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Tower with 18 storeys, IFC" />
+          <li><img src="/demo-thumbs/sample-tower.jpg" width="640" height="400" loading="lazy" decoding="async" alt="Tower with 18 storeys, IFC" />
             <div class="in"><h3>Tower with 18 storeys</h3><p>The largest file here: frame, envelope and core. For testing speed, trees and filters by storey.</p>
             <dl><dt>Schema</dt><dd>IFC4</dd><dt>Size</dt><dd>3.4 MB</dd><dt>Storeys</dt><dd>18</dd><dt>Objects with geometry</dt><dd>1,866</dd></dl>
             <div class="acts"><a class="btn" href="/samples/ifc/residential-tower.ifc" download="residential-tower.ifc" data-cta="sample_download" aria-label="Download: Tower with 18 storeys">Download</a><a href="/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fresidential-tower.ifc&amp;name=residential-tower.ifc" data-cta="sample_open" aria-label="Open in 3D: Tower with 18 storeys">Open in 3D</a></div></div>

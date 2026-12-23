@@ -73,7 +73,7 @@ describe('ISO 19650 name checker', () => {
   })
   it('rejects every name the page lists as a mistake, for the reason given', () => {
     for (const l of ISO_LANGS) for (const [n] of ISO_COPY[l].mistakes) expect(check(n, '2018', ISO_COPY[l].js, ISO_COPY[l].fields18).length, n).toBeGreaterThan(0)
-    expect(at('TWR-ARQ-Z1-03-M3-A-0001-S2-P03')).toEqual([expect.stringContaining('P03'), expect.stringContaining('S2')])
+    expect(at('TWR-ARQ-Z1-03-M3-A-0001-S2-P03')).toEqual([expect.stringContaining('“S2-P03”')])
     expect(at('TWR-ARQ-Z1-3-M3-A-0001')).toEqual(['“3” in Level / location: 2 characters expected.'])
     expect(at('TWR_ARQ_Z1_03_M3_A_0001')[0]).toContain('Fields found: 1.')
     expect(at('twr-arq-z1-03-m3-a-0001')).toEqual([en.js.lower])

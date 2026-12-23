@@ -5,73 +5,73 @@
 export const PAGE_LANGS = ['en', 'es', 'de', 'fr'] as const
 export type PageLang = (typeof PAGE_LANGS)[number]
 type T = Record<PageLang, string>
-export interface Sample { file: string; thumb?: string; name: T; use: T }
+export interface Sample { file: string; thumb: string; name: T; use: T }
 
 export const SAMPLES: Sample[] = [
-  { file: 'hello-world.ifc', thumb: 'hello-world',
+  { file: 'hello-world.ifc', thumb: 'sample-hello',
     name: { en: 'Hello World', es: 'Hola mundo', de: 'Hallo Welt', fr: 'Hello World' },
     use: {
       en: 'The smallest one. Read it in a text editor, or use it for the first test of a parser.',
       es: 'El más pequeño. Ábrelo en un editor de texto para leerlo, o úsalo en la primera prueba de un parser.',
       de: 'Die kleinste Datei. Zum Lesen im Texteditor oder für den ersten Test eines Parsers.',
       fr: 'Le plus petit. À lire dans un éditeur de texte, ou pour le premier test d’un parseur.' } },
-  { file: 'japanese-temple.ifc', thumb: 'japanese-temple',
+  { file: 'japanese-temple.ifc', thumb: 'sample-temple',
     name: { en: 'Japanese temple', es: 'Templo japonés', de: 'Japanischer Tempel', fr: 'Temple japonais' },
     use: {
       en: 'Classifications, materials and quantities in a small file. Good for testing property and takeoff tools.',
       es: 'Clasificaciones, materiales y mediciones en un archivo pequeño. Sirve para probar propiedades y mediciones.',
       de: 'Klassifikationen, Materialien und Mengen in einer kleinen Datei. Gut zum Testen von Eigenschaften und Mengenermittlung.',
       fr: 'Classifications, matériaux et quantités dans un petit fichier. Utile pour tester les propriétés et les métrés.' } },
-  { file: 'steel-hall.ifc',
+  { file: 'steel-hall.ifc', thumb: 'sample-steel-hall',
     name: { en: 'Steel hall', es: 'Nave de acero', de: 'Stahlhalle', fr: 'Halle en acier' },
     use: {
       en: 'Assemblies, steel profiles, bolts and weights. For steel takeoff and structural tools.',
       es: 'Conjuntos, perfiles de acero, tornillos y pesos. Para mediciones de acero y herramientas de estructuras.',
       de: 'Baugruppen, Stahlprofile, Schrauben und Gewichte. Für Stahlauszüge und Tragwerkssoftware.',
       fr: 'Assemblages, profilés, boulons et poids. Pour les métrés d’acier et les outils de structure.' } },
-  { file: 'office-it-equipment.ifc',
+  { file: 'office-it-equipment.ifc', thumb: 'sample-office-it',
     name: { en: 'Office with IT equipment', es: 'Oficina con equipos informáticos', de: 'Büro mit IT-Ausstattung', fr: 'Bureau avec équipements informatiques' },
     use: {
       en: 'Rooms, access points, server racks and sensors as IFC elements. For facility management and digital twins.',
       es: 'Salas, puntos de acceso, racks y sensores como elementos IFC. Para mantenimiento y gemelos digitales.',
       de: 'Räume, Access Points, Serverschränke und Sensoren als IFC-Elemente. Für Facility Management und digitale Zwillinge.',
       fr: 'Pièces, points d’accès, baies et capteurs en éléments IFC. Pour l’exploitation et les jumeaux numériques.' } },
-  { file: 'BCN-IVO-ZZ-XX-M3-A-0001.ifc', thumb: 'poblenou',
+  { file: 'BCN-IVO-ZZ-XX-M3-A-0001.ifc', thumb: 'sample-pavilion-a',
     name: { en: 'Pavilion: architecture', es: 'Pabellón: arquitectura', de: 'Pavillon: Architektur', fr: 'Pavillon : architecture' },
     use: {
       en: 'First of three files of one building. Load the three together to test federation.',
       es: 'El primero de tres archivos del mismo edificio. Carga los tres juntos para probar la federación.',
       de: 'Die erste von drei Dateien eines Gebäudes. Laden Sie alle drei zusammen, um die Koordination zu testen.',
       fr: 'Le premier de trois fichiers d’un même bâtiment. Chargez les trois ensemble pour tester la fédération.' } },
-  { file: 'BCN-IVO-ZZ-XX-M3-S-0001.ifc',
+  { file: 'BCN-IVO-ZZ-XX-M3-S-0001.ifc', thumb: 'sample-pavilion-s',
     name: { en: 'Pavilion: structure', es: 'Pabellón: estructura', de: 'Pavillon: Tragwerk', fr: 'Pavillon : structure' },
     use: {
       en: 'The structure of the same pavilion, in the same coordinates.',
       es: 'La estructura del mismo pabellón, en las mismas coordenadas.',
       de: 'Das Tragwerk desselben Pavillons in denselben Koordinaten.',
       fr: 'La structure du même pavillon, dans les mêmes coordonnées.' } },
-  { file: 'BCN-IVO-ZZ-XX-M3-M-0001.ifc',
+  { file: 'BCN-IVO-ZZ-XX-M3-M-0001.ifc', thumb: 'sample-pavilion-m',
     name: { en: 'Pavilion: services (MEP)', es: 'Pabellón: instalaciones', de: 'Pavillon: Haustechnik', fr: 'Pavillon : réseaux (CVC)' },
     use: {
       en: 'The services of the same pavilion. Use it with the structure for clash tests.',
       es: 'Las instalaciones del mismo pabellón. Úsalo con la estructura para probar colisiones.',
       de: 'Die Haustechnik desselben Pavillons. Zusammen mit dem Tragwerk für Kollisionsprüfungen.',
       fr: 'Les réseaux du même pavillon. À charger avec la structure pour tester les conflits.' } },
-  { file: 'BCN-IVO-ZZ-XX-M3-A-0001-revised.ifc',
+  { file: 'BCN-IVO-ZZ-XX-M3-A-0001-revised.ifc', thumb: 'sample-pavilion-rev',
     name: { en: 'Pavilion: architecture, next revision', es: 'Pabellón: arquitectura, revisión siguiente', de: 'Pavillon: Architektur, nächster Stand', fr: 'Pavillon : architecture, révision suivante' },
     use: {
       en: 'The architecture file with one wall moved and one added. Compare both to test a revision tool.',
       es: 'El archivo de arquitectura con un muro movido y otro añadido. Compara los dos para probar un comparador de versiones.',
       de: 'Die Architekturdatei mit einer verschobenen und einer neuen Wand. Vergleichen Sie beide, um einen Versionsvergleich zu testen.',
       fr: 'Le fichier d’architecture avec un mur déplacé et un mur ajouté. Comparez les deux pour tester un outil de révision.' } },
-  { file: 'park-pavilion-georeferenced.ifc', thumb: 'ciutadella-pavilion',
+  { file: 'park-pavilion-georeferenced.ifc', thumb: 'sample-park',
     name: { en: 'Georeferenced park pavilion', es: 'Pabellón georreferenciado', de: 'Georeferenzierter Parkpavillon', fr: 'Pavillon géoréférencé' },
     use: {
       en: 'Has IfcMapConversion and IfcProjectedCRS. For testing coordinates and maps.',
       es: 'Lleva IfcMapConversion e IfcProjectedCRS. Para probar coordenadas y mapas.',
       de: 'Enthält IfcMapConversion und IfcProjectedCRS. Zum Testen von Koordinaten und Karten.',
       fr: 'Contient IfcMapConversion et IfcProjectedCRS. Pour tester coordonnées et cartes.' } },
-  { file: 'residential-tower.ifc', thumb: 'torre-poblenou',
+  { file: 'residential-tower.ifc', thumb: 'sample-tower',
     name: { en: 'Tower with 18 storeys', es: 'Torre de 18 niveles', de: 'Turm mit 18 Geschossen', fr: 'Tour de 18 niveaux' },
     use: {
       en: 'The largest file here: frame, envelope and core. For testing speed, trees and filters by storey.',

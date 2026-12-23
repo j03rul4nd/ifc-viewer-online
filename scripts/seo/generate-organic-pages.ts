@@ -25,7 +25,7 @@ const PUBLIC = join(ROOT, 'public')
 export const SITE = 'https://www.ifcvieweronline.eu'
 export const LASTMOD = '2026-12-23'
 export const SAMPLE_DIR = 'samples/ifc'
-const HERO = 'demo-thumbs/torre-poblenou.jpg'
+const HERO = 'demo-thumbs/sample-tower.jpg'
 const LOCALE: Record<PageLang, string> = { en: 'en_US', es: 'es_ES', de: 'de_DE', fr: 'fr_FR' }
 const EXAMPLES: Record<PageLang, string> = { en: 'ifc-viewer-examples', es: 'es/ejemplos-visor-ifc', de: 'de/ifc-viewer-beispiele', fr: 'fr/exemples-visionneuse-ifc' }
 
@@ -75,6 +75,7 @@ const CSS = `${CORE_CSS}
     .iso li.bad { border-left-color: var(--lc-text); }
     .iso code, .bad-names code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; color: var(--lc-text); overflow-wrap: anywhere; }
     .iso li code { display: block; }
+    @media (min-width: 720px) { .bad-names table.facts th { width: auto; white-space: nowrap; } }
     .iso .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
     .iso .parts label { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
     .iso .made { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -158,7 +159,7 @@ export function renderSamples(l: PageLang): string {
   const c = SAMPLE_COPY[l], url = `${SITE}/${SAMPLE_SLUG[l]}/`
   const facts = SAMPLES.map((s) => factsOf(s.file))
   const cards = SAMPLES.map((s, i) => `
-          <li>${s.thumb ? `<img src="/demo-thumbs/${s.thumb}.jpg" width="640" height="400" loading="lazy" decoding="async" alt="${esc(`${s.name[l]}, IFC`)}" />` : ''}
+          <li><img src="/demo-thumbs/${s.thumb}.jpg" width="640" height="400" loading="lazy" decoding="async" alt="${esc(`${s.name[l]}, IFC`)}" />
             <div class="in"><h3>${esc(s.name[l])}</h3><p>${esc(s.use[l])}</p>
             <dl><dt>${esc(c.schema)}</dt><dd>${facts[i].schema}</dd><dt>${esc(c.size)}</dt><dd>${sizeText(facts[i].bytes, l)}</dd><dt>${esc(c.storeys)}</dt><dd>${facts[i].storeys}</dd><dt>${esc(c.objects)}</dt><dd>${new Intl.NumberFormat(l).format(facts[i].objects)}</dd></dl>
             <div class="acts"><a class="btn" href="/${SAMPLE_DIR}/${s.file}" download="${s.file}" data-cta="sample_download" aria-label="${esc(`${c.download}: ${s.name[l]}`)}">${esc(c.download)}</a><a href="${esc(openHref(s.file, l))}" data-cta="sample_open" aria-label="${esc(`${c.open}: ${s.name[l]}`)}">${esc(c.open)}</a></div></div>
