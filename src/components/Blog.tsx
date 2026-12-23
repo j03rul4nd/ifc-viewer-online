@@ -1051,6 +1051,9 @@ function BlogList({ lang = 'en', onNavigateToPost, onNavigateToLanding, landingT
   // Read history is per-browser and only known after mount.
   React.useEffect(() => { setRead(readHistory()) }, [])
 
+  // The list as served in the page, if the visitor arrived on it, gives way here.
+  React.useLayoutEffect(() => takeOverStaticArticle(), [])
+
   // Topic hubs are real URLs: follow back/forward between them and the index.
   React.useEffect(() => {
     const onPop = () => setTopicSlug(topicFromPath())
