@@ -122,9 +122,10 @@ try {
       const px = gap(await project(held.p), to)
       const after = await pose()
       await page.mouse.up()
-      // From the street the ground past fifty metres fades instead of holding.
-      const fades = h < 5 && Math.hypot(held.p[0] - after.at[0], held.p[2] - after.at[2]) > 50
-      check(`${name}, ${k}: ${fades ? 'fades' : 'held'}`, px < (fades ? 40 : 3), `${px.toFixed(1)} px, ${held.up > 2 ? `building ${held.up.toFixed(0)} m up` : 'ground'}, moved ${Math.hypot(...before.at.map((v, i) => v - after.at[i])).toFixed(0)} m, height ${before.h.toFixed(1)} -> ${after.h.toFixed(1)}`)
+      // Seen too flat (under 2 degrees in the street, 6 from high up) the ground fades instead of holding.
+      const flattest = Math.min(...[before, after].map(({ at }) => (at[1] - held.p[1]) / Math.hypot(held.p[0] - at[0], held.p[2] - at[2])))
+      const fades = flattest > 0 && flattest < Math.min(0.1, Math.max(0.03, h / 1000))
+      check(`${name}, ${k}: ${fades ? 'fades' : 'held'}`, px < (fades ? 40 : 3), `${px.toFixed(1)} px, ${held.up > 2 ? `building ${held.up.toFixed(0)} m up` : 'ground'}, slope ${flattest.toFixed(2)}, moved ${Math.hypot(...before.at.map((v, i) => v - after.at[i])).toFixed(0)} m, height ${before.h.toFixed(1)} -> ${after.h.toFixed(1)}`)
     }
     await page.screenshot({ path: `${OUT}/${name.replace(/\W+/g, '-')}.png` })
   }
@@ -157,7 +158,7 @@ try {
     steps.push(Math.hypot(now[0] - prev[0], now[2] - prev[2])); prev = now
   }
   await page.mouse.up()
-  console.log('to the horizon, m per 22 px:', steps.map((s) => s.toFixed(0)).join(' '))
+  console.log('to the horizon, m per 13 px:', steps.map((s) => s.toFixed(0)).join(' '))
   check('the horizon is no jump', Math.max(...steps) < 700 && steps.at(-1) < 100, `max ${Math.max(...steps).toFixed(0)} m`)
   }
 
