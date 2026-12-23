@@ -78,6 +78,12 @@ describe('a name is whole or it is not there', () => {
     for (const s of shown(layer)) expect(s.material.depthTest).toBe(false)
   })
 
+  it('is painted after the scene: a see-through road in a later group covered letters', () => {
+    const layer = createScreenLabelLayer()
+    expect(layer.group.renderOrder).toBeGreaterThan(layer.spots.renderOrder)
+    expect(layer.spots.renderOrder).toBeGreaterThan(100)
+  })
+
   it('stays away while its spot is hidden, and a place name does not care', () => {
     const layer = createScreenLabelLayer()
     layer.setRegion('r', [name('poi', 'Bar', 0, 0), name('place', 'Town', 60, 40)])

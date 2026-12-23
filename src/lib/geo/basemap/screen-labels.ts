@@ -114,6 +114,8 @@ export interface ScreenLabelLayer {
   }
 }
 
+/** Names are drawn after the whole scene. */
+const RENDER_ORDER = 1000
 /** Most names on screen at once — a map, not a list. */
 const MAX_VISIBLE = 90
 /**
@@ -323,6 +325,9 @@ function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string):
 export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, sans-serif"): ScreenLabelLayer {
   const group = new THREE.Group()
   group.name = 'screen-labels'
+  // three.js orders whole groups before the objects in them: with 0 here, every
+  // see-through road and deck in a group of order 4 or 5 was painted over names.
+  group.renderOrder = RENDER_ORDER
   // A first answer is waited for by a name; asking again is not worth a frame.
   group.userData.redrawEveryMs = () => (fading || firstAsks > 0 ? 0 : QUIET_REDRAW_MS)
   const probes = createSpotProbes()
@@ -368,7 +373,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     const drawn = drawLabelTexture(e.cand, dpr, fontFamily)
     if (!drawn) return
     const s = new THREE.Sprite(labelMaterial(drawn.tex))
-    s.renderOrder = 1000
+    s.renderOrder = RENDER_ORDER
     s.raycast = () => {}
     s.frustumCulled = false
     e.sprite = s

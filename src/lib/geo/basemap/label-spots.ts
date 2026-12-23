@@ -16,6 +16,7 @@ import * as THREE from 'three'
 
 /** Dots drawn per frame, at most. */
 export const PROBES_PER_FRAME = 64
+const RENDER_ORDER = 999
 /** A question older than this is answered "in view". */
 const GIVE_UP_MS = 1000
 
@@ -44,6 +45,8 @@ export interface SpotProbes {
 export function createSpotProbes(): SpotProbes {
   const group = new THREE.Group()
   group.name = 'label-spots'
+  // After everything that writes depth, before the names. Groups are ordered first.
+  group.renderOrder = RENDER_ORDER
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3))
   const material = new THREE.PointsMaterial({
@@ -65,8 +68,7 @@ export function createSpotProbes(): SpotProbes {
     points.visible = false
     points.frustumCulled = false
     points.raycast = () => {}
-    // After everything that writes depth, before the names.
-    points.renderOrder = 999
+    points.renderOrder = RENDER_ORDER
     const p: Probe = { points, query: null, key: '', askedAt: 0, state: 'free' }
     points.onBeforeRender = (renderer, _scene, camera) => {
       if (p.state !== 'asked' || camera !== eye) return
