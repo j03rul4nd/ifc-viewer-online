@@ -95,6 +95,7 @@ import { runSliced, type SliceOptions } from './render-scheduler'
 import { deckProfile, PARAPET_T_M } from './deck-profile'
 import { appendBridgeRailing } from './bridge-railing'
 import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPoint, connectedDeck, railingOutsideElevators } from './bridge-access'
+import { ENTRANCE_DEFAULTS } from './metro-entrance'
 import { clearOfRoad, flightFor, stairLayerSteps, type StairFrame, type StairRun } from './stair-mesh'
 import { placePiers, MIN_SUPPORTED_CLEARANCE_M, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
@@ -3477,6 +3478,28 @@ export function* linearLayerSteps(
       groundZ+(deck.heightM-groundM)*mToN+baseLift+CLASS_LIFT_M.pedestrian*mToN,mToN)
     solidRanges.push([start,positions.length/3])
     count++
+  }
+
+  // The openings of a metro belong to the street furniture, which this quality
+  // leaves out, and their stairs are no ribbons any more: without a mark there
+  // would be a blank in the square. Its bands darken the way they go down.
+  if (kind === 'road' && opts.quality !== 'detailed') {
+    lift = baseLift + CLASS_LIFT_M.pedestrian * mToN
+    for (const f of features) {
+      const way = f.style.access
+      if (!way?.head || !way.foot || way.lift || way.evidence !== 'steps') continue
+      yield
+      const a = accessPoint(way.head), b = accessPoint(way.foot), len = a.distanceTo(b)
+      if (!(len > mToN)) continue
+      const half = ((way.widthM ?? (way.escalator ? ENTRANCE_DEFAULTS.minWidthM : ENTRANCE_DEFAULTS.widthM)) / 2) * mToN
+      const side = new THREE.Vector2(a.y - b.y, b.x - a.x).multiplyScalar(half / len)
+      const n = Math.max(2, Math.round(len / (STAIR_BAND_M * mToN)))
+      for (let i = 0; i < n; i++) {
+        const p = a.clone().lerp(b, i / n), q = a.clone().lerp(b, (i + 1) / n)
+        const tone = gain(SIDEWALK_TONE, (i % 2 ? 0.62 : 0.8) * (1 - (0.55 * i) / n))
+        pushShaded([p.clone().add(side), q.clone().add(side), q.clone().sub(side), p.clone().sub(side)], [tone, tone, tone, tone])
+      }
+    }
   }
 
   if (count === 0) return null

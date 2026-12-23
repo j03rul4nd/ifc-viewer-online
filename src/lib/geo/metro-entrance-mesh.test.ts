@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import espanya from './__fixtures__/city/metro-espanya.json'
 import { parseOsmFeatures } from './osm-features'
 import { buildEntranceLayer } from './metro-entrance-mesh'
+import { buildLinearLayer } from './osm-scene'
 
 const { lat, lon } = espanya.centre
 const features = parseOsmFeatures(espanya)
@@ -49,6 +50,20 @@ describe('entrances on the street', () => {
       expect(Math.max(...z)).toBeLessThan(opening)
       expect(Math.max(...z)).toBeGreaterThan(opening - 0.08)
     }
+  })
+
+  it('leaves a mark on the ground at the quality that draws no street furniture', () => {
+    const count = (quality: 'simple' | 'detailed', list = features) => {
+      let n = 0
+      buildLinearLayer(list, 'road', { anchorLat: lat, anchorLon: lon, quality })!.object
+        .traverse((o) => { n += (o as THREE.Mesh).geometry?.getAttribute('position').count ?? 0 })
+      return n
+    }
+    const without = features.filter((f) => !f.style.access)
+    const mark = count('simple') - count('simple', without)
+    expect(mark).toBeGreaterThan(0)
+    expect(mark / 3).toBeLessThan(200)
+    expect(count('detailed')).toBe(count('detailed', without))
   })
 
   it('has nothing to build without an entrance', () => {
