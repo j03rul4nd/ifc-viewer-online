@@ -438,8 +438,10 @@ export function paintTile(ctx: CanvasRenderingContext2D, style: MapStyle, frames
   for (const layer of style.layers) {
     if (layer.minzoom !== undefined && o.zoom < layer.minzoom) continue
     if (layer.maxzoom !== undefined && o.zoom > layer.maxzoom) continue
-    // Relief goes on the ground, under everything that is built on it.
-    if (!reliefDone && layer.type !== 'fill') { drawRasters(ctx, o, 'relief'); reliefDone = true }
+    // Relief goes on the ground, under everything that is built on it — and
+    // under the water, which is level whatever the elevation says: over a
+    // harbour it measured the ships.
+    if (!reliefDone && (layer.type !== 'fill' || layer.id === 'water')) { drawRasters(ctx, o, 'relief'); reliefDone = true }
     if (layer.type === 'fill') paintFill(ctx, layer, frames, o)
     else if (layer.type === 'line') paintLine(ctx, layer, frames, o)
     else labelLayers.push(layer)

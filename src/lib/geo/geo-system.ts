@@ -98,6 +98,7 @@ import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
+import { paintMapWater } from './map-water'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
   budgetGate, createFrameWatch, forcesFastFidelity, isLowMemoryDevice, TRIANGLE_BUDGET,
@@ -1720,6 +1721,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       basemapQuality.reset()
       engine?.setQuality('balanced')
       engine?.setProvider(p)
+      for (const obj of layerObjects.get('water') ?? []) tintUnlit(obj, 'water')
       // BUG-1 fix: the terrain drape follows the basemap provider. Heights are
       // untouched — redrape() only swaps the imagery texture.
       if (terrain) {
@@ -3480,6 +3482,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       for (const m of materials) {
         const basic = m as THREE.MeshBasicMaterial
         if (!basic.isMeshBasicMaterial || basic.name === 'facade-unlit') continue
+        // Water is the map's own water, in the map's own light (map-water).
+        if (basic.userData.mapWater) {
+          paintMapWater(basic, provider, currentLight()?.mapTint)
+          continue
+        }
         const base = (basic.userData.lookBase as THREE.Color | undefined) ?? basic.color.clone()
         basic.userData.lookBase = base
         basic.color.copy(base).multiply(tint)

@@ -39,6 +39,7 @@ import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-deta
 import { naturalGroundColor, natureLines } from './natural-ground'
 import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
 import { isMontane } from './feature-variation'
+import { attachLevelWater, createLevelWaterUniforms, setLevelWater } from './map-water'
 
 /** Multiplier for a city drape in Presentation: light warm stone, not snow. */
 const PAVEMENT_TINT = 0xb9b2a6
@@ -405,6 +406,9 @@ function assemblePatch(
   setNatureStyle(natureUniforms, vector?.styleId)
   setNatureMontane(natureUniforms, isMontane(anchorLat, anchorElevation))
   attachNature(material, natureUniforms, natureOffset(centre.nx, centre.ny))
+  const levelWater = createLevelWaterUniforms()
+  setLevelWater(levelWater, vector?.styleId)
+  attachLevelWater(material, levelWater)
   const natureLinesHere = natureLines(anchorLat)
   const natureColors = new Float32Array(pos.count * 3)
   const natureAttr = new THREE.BufferAttribute(natureColors, 3)
@@ -823,6 +827,7 @@ function assemblePatch(
       // The squares are the old map until this moment; from here, the new one.
       detailLayer.setSource(nextVector)
       setNatureStyle(natureUniforms, nextVector?.styleId)
+      setLevelWater(levelWater, nextVector?.styleId)
       log.debug(`redraped with "${provider?.id ?? 'none'}"`)
     },
 

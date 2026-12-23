@@ -58,6 +58,7 @@ import {
   subdivideMesh, distanceToRing, longestEdge, groundCuts, type Vec2, type Face,
 } from './surface-tessellation'
 import { applyGroundDepthNudge } from './ground-depth-nudge'
+import { getMapStyle } from './basemap/map-styles'
 import { compassRose, inlayCircle, splitTriangle, islandsInFloor, outsetRing, pavedAreaOrder, routingOverPaving } from './plaza-paving'
 import {
   createSurfaceMaterial, createFoliageMaterial, type SurfaceKind, type SurfaceSun,
@@ -176,15 +177,11 @@ const FALLBACK_SUN: SurfaceSun = { azimuthDeg: 315, altitudeDeg: 45 }
 
 /** Surface colours. Deliberately muted — this is context, not the subject. */
 /**
- * Open water, as seen ON ITS OWN.
- *
- * Lifted from the 0x2c5a7a this was, because that value was chosen to be seen
- * at 72 % over a pale basemap tile: the tile was doing about a quarter of the
- * lightening. With the layer opaque (see the material note in
- * `buildSimpleSurface`) the old value renders as near-black harbour. This is
- * the same hue, raised to land where the blend used to.
+ * Water until the scene is told which map it lies on. The real colour is the
+ * map style's own (map-water): geo-system sets it, because this mesh covers only
+ * the fetched square and the same sea goes on beyond it as paint.
  */
-const WATER_COLOR = new THREE.Color(0x3f6f8f)
+const WATER_COLOR = new THREE.Color(getMapStyle('standard').palette.water)
 const BRIDGE_COLOR = new THREE.Color(0x6b6b6e)
 const TRUNK_COLOR = new THREE.Color(0x5b4636)
 
@@ -516,6 +513,7 @@ function* buildSimpleSurface(
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -8,
   }))
+  if (isWaterLayer) material.userData.mapWater = true
   const mesh = new THREE.Mesh(geometry, material)
   mesh.name = `osm-${layer}`
   mesh.renderOrder = SURFACE_RENDER_ORDER[layer]

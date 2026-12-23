@@ -349,7 +349,10 @@ export function buildLayers(pal: Palette, k: StyleKnobs): StyleLayer[] {
   })
   if (!k.imagery) layers.push({ id: 'water', type: 'fill', source: 'water', color: pal.water })
   layers.push({
-    id: 'waterway', type: 'line', source: 'waterway', minzoom: 8, color: pal.waterLine,
+    id: 'waterway', type: 'line', source: 'waterway', minzoom: 8,
+    // A river is as wide as its water polygon: its centreline must not show as
+    // a stripe down the middle of it.
+    color: (p) => (p.class === 'river' || p.class === 'canal' ? pal.water : pal.waterLine),
     width: (p, z) => zoomValue(p.class === 'river' ? [[8, 0.6], [12, 1.6], [16, 6], [20, 24]] : [[12, 0.4], [16, 1.6], [20, 5]], z),
     cap: 'round',
   })
@@ -517,7 +520,7 @@ const POI_STANDARD = {
 }
 
 const STANDARD: Palette = {
-  background: '#f1f0ec', water: '#a8cbe0', waterLine: '#93bcd6',
+  background: '#f1f0ec', water: '#86b5d3', waterLine: '#76a8c9',
   wood: '#c9dcbd', grass: '#dbe7cf', park: '#d3e6c5', sand: '#eee5cd', ice: '#f5f8fa', wetland: '#d5e3d8',
   residential: '#eae8e3', commercial: '#efe4e1', industrial: '#e6e3eb', institutional: '#ede6d8',
   cemetery: '#d8e2cf', pitch: '#cde3c2', aeroway: '#e1e1e8',

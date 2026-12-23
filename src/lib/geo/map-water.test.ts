@@ -1,0 +1,120 @@
+// The pale triangles on the harbour, from the geometry that made them.
+//
+// Around the Hotel Vela the fetched square ends 700 m west of the model. The sea
+// is cut there; the basin beside it (Dàrsena de Sant Bertran, way 1554492941) is
+// a mapped polygon and is drawn whole, its east side running at a slant across
+// that same edge. Between the two lies a wedge of open water no 3D water covers.
+
+import { describe, expect, it } from 'vitest'
+import * as THREE from 'three'
+import shores from './__fixtures__/shorelines.json'
+import { getMapStyle, MAP_STYLE_IDS } from './basemap/map-styles'
+import { bboxAround } from './buildings'
+import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
+import { attachLevelWater, createLevelWaterUniforms, mapWaterColor, paintMapWater, setLevelWater } from './map-water'
+import { parseOsmFeatures } from './osm-features'
+import { buildSurfaceLayer } from './osm-scene'
+
+const { anchor: [LAT, LON], halfM, ways } = shores.hotel
+const BOX = bboxAround(LAT, LON, halfM)
+const features = parseOsmFeatures({ elements: ways.map((w) => ({
+  type: 'way', id: w.id, tags: { natural: w.natural },
+  geometry: w.pts.map(([lon, lat]) => ({ lat, lon })),
+})) }, { bbox: BOX })
+const water = buildSurfaceLayer(features, 'water', { anchorLat: LAT, quality: 'simple' })!
+const material = water.object.material as THREE.MeshBasicMaterial
+
+/** Whether the 3D water covers a point, metres east and north of the model. */
+function covered(x: number, y: number): boolean {
+  const o = latLonToNormalized(LAT, LON), k = metresToNormalized(LAT)
+  const px = o.nx + x * k, py = o.ny + y * k
+  const pos = water.object.geometry.getAttribute('position')
+  const side = (a: number, b: number) =>
+    (pos.getX(b) - pos.getX(a)) * (py - pos.getY(a)) - (pos.getY(b) - pos.getY(a)) * (px - pos.getX(a))
+  for (let i = 0; i < pos.count; i += 3) {
+    const s = [side(i, i + 1), side(i + 1, i + 2), side(i + 2, i)]
+    if (s.every((v) => v >= 0) || s.every((v) => v <= 0)) return true
+  }
+  return false
+}
+
+const vt = (styleId: (typeof MAP_STYLE_IDS)[number]) =>
+  ({ kind: 'streets' as const, vector: { tileJsonUrl: '', styleId } })
+
+describe('water where the fetched square ends', () => {
+  it('leaves the wedge between the sea and the basin that the pictures showed', () => {
+    // At 250 m south: basin, wedge, sea, from west to east.
+    expect(covered(-790, -250)).toBe(true)
+    expect(covered(-725, -250)).toBe(false)
+    expect(covered(-680, -250)).toBe(true)
+    // It closes to nothing where the basin's side crosses the edge.
+    expect(covered(-725, 120)).toBe(true)
+    // And it really is open water: neither edge there is a mapped shore.
+    const p = normalizedToLatLon(latLonToNormalized(LAT, LON).nx - 725 * metresToNormalized(LAT), latLonToNormalized(LAT, LON).ny)
+    expect(p.lon).toBeLessThan(BOX.west)
+  })
+
+  it('fills it with the same water in every map style, by day and in a tinted light', () => {
+    expect(material.userData.mapWater).toBe(true)
+    for (const id of MAP_STYLE_IDS) {
+      const style = getMapStyle(id)
+      if (style.knobs.imagery) continue
+      for (const tint of ['#ffffff', '#aab2cc']) {
+        paintMapWater(material, vt(id), tint)
+        // What a painted tile shows: its texel times the tile's tint.
+        const painted = new THREE.Color(style.palette.water).multiply(new THREE.Color(tint))
+        expect(material.color.getHexString(), id).toBe(painted.getHexString())
+      }
+    }
+  })
+
+  it('starts in the default map\'s water, before any map has spoken', () => {
+    const fresh = buildSurfaceLayer(features, 'water', { anchorLat: LAT, quality: 'simple' })!
+    expect((fresh.object.material as THREE.MeshBasicMaterial).color.getHexString())
+      .toBe(new THREE.Color(mapWaterColor(vt('standard'))).getHexString())
+  })
+
+  it('takes a deep, grey water over a photograph', () => {
+    expect(mapWaterColor(vt('hybrid'))).toBe(mapWaterColor({ kind: 'satellite' }))
+    expect(mapWaterColor(vt('hybrid'))).not.toBe(getMapStyle('hybrid').palette.water)
+  })
+})
+
+describe('painted water on the relief', () => {
+  it('is recognised in drawn styles only', () => {
+    const u = createLevelWaterUniforms()
+    setLevelWater(u, 'dark')
+    expect(u.uMapWaterOn.value).toBe(1)
+    expect(u.uMapWater.value.getHexString()).toBe(new THREE.Color(getMapStyle('dark').palette.water).getHexString())
+    setLevelWater(u, 'hybrid')
+    expect(u.uMapWaterOn.value).toBe(0)
+    setLevelWater(u, null)
+    expect(u.uMapWaterOn.value).toBe(0)
+  })
+
+  it('no style paints land in a colour close enough to be taken for water', () => {
+    const root = (hex: string) => {
+      const c = new THREE.Color(hex)
+      return new THREE.Vector3(Math.sqrt(c.r), Math.sqrt(c.g), Math.sqrt(c.b))
+    }
+    for (const id of MAP_STYLE_IDS) {
+      const { palette: p, knobs } = getMapStyle(id)
+      if (knobs.imagery) continue
+      for (const land of [p.background, p.park, p.wood, p.grass, p.sand, p.residential, p.industrial, p.building, p.motorway]) {
+        expect(root(p.water).distanceTo(root(land)), `${id} ${land}`).toBeGreaterThan(0.05)
+      }
+    }
+  })
+
+  it('keeps what the material was already doing to its shader', () => {
+    const m = new THREE.MeshBasicMaterial({ vertexColors: true })
+    let first = false
+    m.onBeforeCompile = () => { first = true }
+    attachLevelWater(m, createLevelWaterUniforms())
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>\n#include <color_fragment>' }
+    m.onBeforeCompile(shader as never, null as never)
+    expect(first).toBe(true)
+    expect(shader.fragmentShader).toContain('uMapWater')
+    expect(m.customProgramCacheKey()).toContain('level-water')
+  })
+})
