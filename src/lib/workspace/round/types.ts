@@ -55,6 +55,8 @@ export interface RoundElement {
   /** IFC class. */
   c: string
   storey?: string
+  /** Its Tag in the file: in an IFC from Revit, the number that finds it there. */
+  tag?: string
 }
 
 /** One problem (a rule on an element, a property, or the file itself). */

@@ -5,6 +5,7 @@
 // then says by itself whether they are fixed.
 
 import type { BcfTopic, BcfViewpoint } from '../../../types'
+import type { Said } from '../decide/types'
 import { emptyProperty, failCount, issueKey, latestIn, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 
 export type Status = 'open' | 'in_progress' | 'resolved' | 'closed'
@@ -48,6 +49,8 @@ export interface Issue {
   events: Event[]
   origin?: Origin
   clash?: ClashOrigin
+  /** What the person who has it answered (La Ronda). It changes no status by itself. */
+  said?: Said[]
   type?: string
   labels?: string[]
 }
@@ -261,20 +264,27 @@ export function readIssue(v: unknown): Issue | null {
   const i = v as Issue
   if (!i || typeof i !== 'object' || ![i.guid, i.title, i.created, i.updated].every(str) || !i.guid || !Number.isInteger(i.n)) return null
   if (!STATUSES.includes(i.status) || !PRIORITIES.includes(i.priority)) return null
-  const { clash, ...rest } = i
+  const { clash, said, ...rest } = i, answers = readSaid(said)
   return {
-    ...rest, ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
+    ...rest, ...(answers ? { said: answers } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
     elements: arr<Element>(i.elements, (e) => str(e.g)), viewpoints: arr<BcfViewpoint>(i.viewpoints, (x) => str(x.guid)),
     comments: arr<Comment>(i.comments, (c) => [c.guid, c.at, c.by, c.text].every(str)), events: arr<Event>(i.events, (e) => [e.at, e.by, e.what].every(str)),
   }
 }
 
-/** Joins a restored list: the same issue keeps the copy changed last; a number already taken gets a new one. */
+const readSaid = (v: unknown): Said[] | undefined => {
+  const l = arr<Said>(v, (x) => [x.id, x.at, x.by, x.label, x.deliveryId].every(str) && ['done', 'question', 'not-mine'].includes(x.what))
+  return l.length ? l : undefined
+}
+/** Answers of both copies, each once, the oldest first. */
+export const joinSaid = (a: readonly Said[] | undefined, b: readonly Said[] | undefined): Said[] => [...new Map([...(a ?? []), ...(b ?? [])].map((x) => [x.id, x])).values()].sort((x, y) => x.at.localeCompare(y.at))
+
+/** Joins a restored list: the same issue keeps the copy changed last and the answers of both; a number already taken gets a new one. */
 export function mergeIssues(here: readonly Issue[], there: readonly Issue[], next: () => number): Issue[] {
   const out = [...here], used = new Set(here.map((i) => i.n))
   for (const i of there) {
     const k = out.findIndex((x) => x.guid === i.guid)
-    if (k >= 0) { if (i.updated > out[k].updated) out[k] = { ...i, n: out[k].n }; continue }
+    if (k >= 0) { const said = joinSaid(out[k].said, i.said); out[k] = { ...(i.updated > out[k].updated ? { ...i, n: out[k].n } : out[k]), ...(said.length ? { said } : {}) }; continue }
     if (out.length >= MAX_ISSUES) break
     const n = used.has(i.n) ? next() : i.n
     used.add(n); out.push({ ...i, n })
