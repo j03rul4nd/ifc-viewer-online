@@ -4397,7 +4397,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     categorySlug: "tools",
     readTimeMin: 8,
     heroImage: "blog/images/live-clash-hotel-vela-groups.jpg",
-    heroAlt: "Detecció de col·lisions al navegador sobre els tres models IFC de Hotel Vela: 109 col·lisions en 50 grups, llistades al costat del model 3D",
+    heroAlt: "Detecció de col·lisions al navegador sobre els tres models IFC de Hotel Vela: 109 col·lisions, llistades al costat del model 3D",
     heroCredit: "IFC Viewer Online",
     keywords: [
       "detecció de col·lisions IFC",
@@ -4438,7 +4438,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     faqs: [
       {
         q: "Puc executar la detecció de col·lisions sobre fitxers IFC avui?",
-        a: "Encara no. La detecció de col·lisions està construïda i mesurada, però és en vista prèvia i no és oberta. Federar diversos models IFC, acolorir-los per disciplina i exportar BCF són gratuïts avui.",
+        a: "Sí, com a vista prèvia. Obre dos o més models IFC i executa les proves al navegador. Tots els recomptes són complets i es llisten els 20 primers grups d'incidències. La llista completa, els estats i les exportacions són de Pro.",
       },
       {
         q: "Es pugen els meus models per fer les proves de col·lisió?",
@@ -4463,7 +4463,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         variant: "info",
         title: "Vista prèvia",
         text: [
-          "La detecció de col·lisions està construïda i mesurada, però encara no és oberta. Les captures fan servir models d'exemple. Si vols provar-la quan s'obri, ",
+          "Ja pots executar la detecció de col·lisions amb els teus fitxers. Els recomptes són complets i es llisten els 20 primers grups d'incidències; la llista completa i les exportacions són de Pro. Les captures fan servir models d'exemple. Si vols saber quan s'obre Pro, ",
           { text: "apunta't a la llista d'espera", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
           ".",
         ],
@@ -4542,7 +4542,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Sobre el model federat d'exemple (Hotel Vela: arquitectura, estructura i instal·lacions, 1.987 elements) la matriu per defecte troba 109 col·lisions en 50 grups en 2 segons: la coberta contra la unitat de tractament d'aire, el mur cortina contra el forjat, muntants d'impulsió a 1 mm del forjat. Allò que et esperaries trobar.",
+        text: "Sobre el model federat d'exemple (Hotel Vela: arquitectura, estructura i instal·lacions, 1.987 elements) la matriu per defecte troba 109 col·lisions en 2 segons: la coberta contra la unitat de tractament d'aire, el mur cortina contra el forjat, muntants d'impulsió a 1 mm del forjat. Allò que et esperaries trobar.",
       },
       { type: "h2", text: "Treure el soroll amb regles d'ignorar" },
       {
@@ -4795,7 +4795,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { text: "obrir i federar diversos fitxers IFC", href: "https://www.ifcvieweronline.eu/" },
           ", acolorir per disciplina, importar i exportar BCF, comparar versions i ",
           { text: "revisar cada model amb el seu Health Score", to: "ifc-model-checker" },
-          ". La detecció de col·lisions és una eina nova i serà de pagament. Per a una comparativa més àmplia amb Solibri, mira la pàgina d'",
+          ". La detecció de col·lisions és una eina nova: la vista prèvia és gratuïta i la versió completa serà de pagament. Per a una comparativa més àmplia amb Solibri, mira la pàgina d'",
           { text: "alternativa a Solibri", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           ".",
         ],
@@ -4809,13 +4809,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         width: 1122, height: 820,
         credit: 'IFC Viewer Online',
       },
-      { type: "h2", text: "Vols provar-la quan s'obri?" },
+      { type: "h2", text: "Vols la versió completa quan s'obri Pro?" },
       {
         type: "p",
         text: [
-          "La detecció de col·lisions és en vista prèvia. Si coordines models i vols provar-la amb els teus propis fitxers IFC abans que ningú, ",
+          "La detecció de col·lisions és en vista prèvia. Si coordines models i vols la llista completa, els estats i les exportacions, ",
           { text: "apunta't a la llista d'espera", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          " i t'escriurem quan s'obri. Si el teu equip coordina diversos projectes i prefereixes veure-la en una trucada, ",
+          " i t'escriurem quan s'obri Pro. Si el teu equip coordina diversos projectes i prefereixes veure-la en una trucada, ",
           { text: "parla amb nosaltres", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -15740,7 +15740,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Reexportacions de Revit: per defecte, algunes configuracions d'exportació de Revit regeneren els GUID a cada exportació. Dues exportacions del mateix model produeixen GUID diferents — i si una tercera exportació copia un element d'un fitxer més antic, apareixen col·lisions.",
+          "Projectes de Revit copiats: un RVT desat amb un altre nom conserva els ID interns dels quals es deriven els GlobalId. Si exportes tots dos fitxers, els elements que comparteixen surten amb els mateixos GlobalId i col·lideixen quan es fusionen els dos IFC.",
           "Copiar i enganxar al programari d'autoria: duplicar una instància de família sense activar la renovació del GUID — habitual a ArchiCAD i Vectorworks — produeix dos elements amb GlobalId idèntics.",
           "Fusions de model: fusionar dos fitxers IFC sense comprovar col·lisions de GUID entre ells és una manera segura d'introduir duplicats, especialment si tots dos fitxers es van exportar del mateix model d'origen.",
           "GUID generats per script: scripts d'exportació personalitzats que generen GUID a partir d'un UUID pla (32 caràcters hexadecimals) i els trunquen a 22 caràcters sense la codificació base64 correcta — cosa que produeix cadenes no úniques o amb format no vàlid.",
@@ -15750,7 +15750,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "related",
         to: "ifc-guids-changing-every-export",
         section: "Per què Revit regenera els GUID",
-        why: "El problema relacionat: els GUID que canvien a cada exportació, i el paràmetre de Revit que hi ha darrere.",
+        why: "El problema relacionat: els GUID que canvien entre exportacions, i com mantenir-los estables a Revit.",
       },
       { type: "h2", text: "Què trenquen els GUID duplicats" },
       {
@@ -15800,12 +15800,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Opció 2: corregir a Revit" },
       {
         type: "p",
-        text: "A Revit, amb l'exportador IFC de codi obert: File → Export → IFC → Modify Setup → pestanya Advanced → fixa «Export IFC GUIDs» a «Keep Existing». Això conserva els GlobalId estables que Revit assigna internament, en lloc de regenerar-los a cada exportació.",
+        text: "A Revit: selecciona els elements que comparteixen GlobalId i mira'n el paràmetre IfcGUID. Si el valor s'ha copiat d'un altre element, esborra'l i torna a exportar: l'exportador derivarà el GlobalId del mateix element. Per desar els GlobalId al model, activa «Store the IFC GUID in an element parameter after export» a File → Export → IFC → Modify Setup → Advanced.",
       },
       { type: "h3", text: "Opció 3: corregir a ArchiCAD" },
       {
         type: "p",
-        text: "A ArchiCAD: File → Save As → IFC 2x3 → Settings → IFC Translation Settings → activa «Write stable GlobalIDs (from AC internal IDs)». Sense això activat, ArchiCAD genera GUID nous a cada exportació.",
+        text: "A ArchiCAD: al traductor IFC d'exportació, posa GlobalId a «Keep ARCHICAD IFC ID». Amb «Generate new values», cada exportació dona GlobalId nous a tots els elements.",
       },
       {
         type: "callout",
@@ -15956,9 +15956,9 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   {
     slug: "common-ifc-validation-errors",
     title: "Els 7 errors de validació IFC més habituals (i com corregir-los)",
-    excerpt: "Els GUID duplicats, els elements orfes i les jerarquies espacials trencades expliquen més del 80% dels rebuigs de lliuraments IFC. Així es detecta i es corregeix cadascun abans que el model arribi al CDE.",
+    excerpt: "Els GUID duplicats, els elements orfes i les jerarquies espacials trencades poden fer que et rebutgin un lliurament IFC. Així es detecta i es corregeix cadascun abans que el model arribi al CDE.",
     seoTitle: "Els 7 errors de validació IFC més habituals",
-    seoDescription: "Els GUID duplicats, els elements orfes i les jerarquies trencades causen el 80% dels rebuigs IFC. Com detectar i corregir cadascun abans que el CDE els vegi.",
+    seoDescription: "GUID duplicats, elements orfes i jerarquies trencades poden fer que et rebutgin un lliurament IFC. Com detectar i corregir cada error abans del CDE.",
     date: "2026-05-05",
     readTimeMin: 8,
     category: "Validació",
@@ -15967,13 +15967,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Tot coordinador BIM hi ha passat: exportes un fitxer IFC, l'envies a l'entorn comú de dades (CDE), i es rebutja per errors estructurals que no sabies que existien. Després d'executar validacions sobre milers de fitxers IFC, els mateixos set errors expliquen la gran majoria dels lliuraments fallits.",
+        text: "Tot coordinador BIM hi ha passat: exportes un fitxer IFC, l'envies a l'entorn comú de dades (CDE), i es rebutja per errors estructurals que no sabies que existien. Aquests set errors són els primers que convé revisar, perquè tots es poden trobar i corregir abans del lliurament.",
       },
       {
         type: "stat-row",
         stats: [
           { value: 44, suffix: "", label: "regles comprovades" },
-          { value: 7, suffix: "", label: "causen el 80% dels rebuigs" },
+          { value: 7, suffix: "", label: "errors en aquesta guia" },
           { value: 30, suffix: "s", label: "per validar qualsevol model" },
           { value: 100, suffix: "%", label: "s'executa al teu navegador" },
         ],
@@ -15986,7 +15986,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "A Revit: File → Export → IFC → Modify Setup → Advanced → configura «Export IFC GUIDs» a «Keep Existing». Això preserva els GlobalId estables en lloc de regenerar-los a cada exportació.",
+        text: "A Revit: File → Export → IFC → Modify Setup → Advanced → activa «Store the IFC GUID in an element parameter after export». El GlobalId queda desat a l'element i les exportacions següents el reutilitzen.",
       },
       {
         type: "related",
@@ -16144,8 +16144,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         title: "Configuració d’exportació IFC de Revit",
         items: [
           {
-            label: "\"Export GUIDs\": Keep Existing",
-            hint: "Mai “Generate New”: trenca les referències BCF a cada reexportació.",
+            label: "\"Store the IFC GUID in an element parameter after export\": On",
+            hint: "Les exportacions següents reutilitzen el GlobalId desat, i les referències BCF continuen apuntant al mateix element.",
           },
           {
             label: "\"Site Placement\": Shared Coordinates",
@@ -16197,10 +16197,10 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         title: "Comprovació ràpida",
         questions: [
           {
-            q: "Quina opció d’“Export GUIDs” manté els temes BCF enllaçats entre reexportacions?",
-            options: ["Generate New", "Keep Existing", "No hi ha diferència"],
+            q: "Quina opció desa cada GlobalId al model perquè les exportacions següents el reutilitzin?",
+            options: ["Export Base Quantities", "Store the IFC GUID in an element parameter after export", "Split Walls and Columns by Level"],
             answer: 1,
-            why: "GUID nous a cada exportació fan que cada tema BCF apunti a elements que ja no existeixen.",
+            why: "L'exportador llegeix primer el valor desat, de manera que els temes BCF continuen apuntant als mateixos elements.",
           },
           {
             q: "Després d’exportar, els elements apareixen a ~10 km de l’origen. Quina opció revises primer?",
@@ -16413,13 +16413,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Històricament, el paràmetre de GUID d'IFC a Revit era només de lectura, cosa que impedia als equips fixar-lo encara que volguessin. Les versions més noves de l'exportador el van fer de lectura i escriptura perquè el valor es pugui desar i reutilitzar — però encara cal activar el paràmetre correcte, perquè el comportament per defecte en algunes configuracions és regenerar-lo.",
+        text: "Històricament, el paràmetre de GUID d'IFC a Revit era només de lectura, cosa que impedia als equips fixar-lo encara que volguessin. Les versions més noves de l'exportador el van fer de lectura i escriptura perquè el valor es pugui desar i reutilitzar. L'exportador fa servir aquest valor si és vàlid; si no, deriva el GlobalId de l'ID intern de l'element a Revit.",
       },
       {
         type: "ul",
         items: [
           "Divisió en subelements: un element amfitrió que s'exporta a múltiples entitats IFC (baranes, escales, murs cortina, cobertes amb frontisses) és la font clàssica de deriva.",
-          "Reexportació amb el comportament «generar de nou»: algunes configuracions d'exportació recreen els GUID cada vegada en lloc de reutilitzar el valor desat.",
+          "Elements esborrats i tornats a modelar: el substitut té un ID intern nou, així que s'exporta amb un GlobalId nou encara que sembli idèntic.",
           "Copiar i enganxar, i les edicions de grup al programari d'autoria, poden reiniciar l'ID intern del qual es deriva el GUID.",
           "Fer una anada i tornada per una eina que no conserva els GlobalId (obrir i tornar a desar en un visor o conversor) els reescriu.",
         ],
@@ -16466,12 +16466,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Revit" },
       {
         type: "p",
-        text: "Usa l'exportador IFC de codi obert, i a File → Export → IFC → Modify Setup → Advanced, fixa «Export IFC GUIDs» a «Keep Existing» (mai «Generate New»). Això reutilitza el GlobalId estable que Revit desa per element, en lloc de generar-ne un de nou a cada exportació. Per als elements que es divideixen en múltiples entitats IFC, accepta que les subentitats potser no seran perfectament estables — ancora la teva coordinació a l'ID de l'element amfitrió.",
+        text: "A File → Export → IFC → Modify Setup → Advanced, activa «Store the IFC GUID in an element parameter after export». Revit escriu cada GlobalId al paràmetre IfcGUID de l'element i el reutilitza en les exportacions següents. No esborris ni sobreescriguis aquest paràmetre, i edita els elements en lloc d'esborrar-los i tornar-los a dibuixar. Per als elements que es divideixen en múltiples entitats IFC, accepta que les subentitats potser no seran perfectament estables — ancora la teva coordinació a l'ID de l'element amfitrió.",
       },
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "Als paràmetres de l'IFC Translator, activa «Write stable GlobalIDs (from AC internal IDs)». Sense això, ArchiCAD deriva els GlobalId d'una manera que pot variar entre exportacions.",
+        text: "Al traductor IFC d'exportació, posa GlobalId a «Keep ARCHICAD IFC ID». L'altra opció, «Generate new values», dona un GlobalId nou a cada element en cada exportació.",
       },
       { type: "h3", text: "Solucionar el que ja ha derivat" },
       {
@@ -16481,7 +16481,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "Posa-ho al BEP: «Els lliuraments IFC han d'usar GlobalId estables entre revisions (Keep Existing). Els fitxers amb GlobalId fora de rang o duplicats seran rebutjats al CDE». Una sola frase evita tota una classe de fallades de coordinació.",
+        text: "Posa-ho al BEP: «Els lliuraments IFC han d'usar GlobalId estables entre revisions. Els fitxers amb GlobalId fora de rang o duplicats seran rebutjats al CDE». Una sola frase evita tota una classe de fallades de coordinació.",
       },
       {
         type: "p",
@@ -16497,14 +16497,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "bimo-quiz",
         questions: [
           {
-            q: "Quin ajust evita que Revit generi GlobalIds nous a cada exportació?",
+            q: "Quin ajust de Revit desa el GlobalId a l'element perquè les exportacions següents el reutilitzin?",
             options: [
-              "\"Export IFC GUIDs\": Keep Existing",
-              "\"Export IFC GUIDs\": Generate New",
+              "Store the IFC GUID in an element parameter after export",
+              "Export Base Quantities",
               "Exportar a IFC4 en lloc d’IFC2x3",
             ],
             answer: 0,
-            why: "Keep Existing reutilitza el GlobalId que Revit desa per element en lloc de crear-ne un de nou cada vegada.",
+            why: "L'exportador escriu el GlobalId en un paràmetre de l'element i el torna a llegir la vegada següent, sempre que el valor sigui vàlid.",
           },
           {
             q: "Un GlobalId comença pel caràcter \"Z\". Què et diu?",
@@ -20499,7 +20499,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Escenari 2: IFC d'instal·lacions MEP — puntuació 68" },
       {
         type: "p",
-        text: "Un model complet d'instal·lacions mecàniques i elèctriques, LOD 250, exportat des de Revit 2025 MEP. Puntuació: 68. El desglossament per regles mostra les causes per ordre de prioritat: 214 GlobalId duplicats (gravetat alta: la configuració d'exportació de Revit va regenerar els GUID, que van col·lidir amb elements copiats d'un model vinculat més antic), 89 elements col·locats directament dins d'IfcBuilding en lloc d'una planta (fallada de contenció espacial: els muntants de climatització que travessen diverses plantes es van col·locar al nivell de l'edifici en lloc d'ancorar-se a la planta de soterrani), 44 elements IfcFlowTerminal sense classificació (l'EIR exigia Uniclass) i 312 avisos de nomenclatura en quadres de distribució. Les fallades de contenció espacial i els GUID duplicats són de nivell d'esquema: corrompran les referències BCF i trencaran l'exportació a FM. Aquest model no s'hauria de lliurar. Corregeix els GUID (autocorregible), corregeix la ubicació en planta dels muntants, afegeix la classificació i torna a validar. Puntuació esperada després de la correcció: ≥ 83.",
+        text: "Un model complet d'instal·lacions mecàniques i elèctriques, LOD 250, exportat des de Revit 2025 MEP. Puntuació: 68. El desglossament per regles mostra les causes per ordre de prioritat: 214 GlobalId duplicats (gravetat alta: els elements copiats d'un model vinculat més antic conservaven els seus valors IfcGUID), 89 elements col·locats directament dins d'IfcBuilding en lloc d'una planta (fallada de contenció espacial: els muntants de climatització que travessen diverses plantes es van col·locar al nivell de l'edifici en lloc d'ancorar-se a la planta de soterrani), 44 elements IfcFlowTerminal sense classificació (l'EIR exigia Uniclass) i 312 avisos de nomenclatura en quadres de distribució. Les fallades de contenció espacial i els GUID duplicats són de nivell d'esquema: corrompran les referències BCF i trencaran l'exportació a FM. Aquest model no s'hauria de lliurar. Corregeix els GUID (autocorregible), corregeix la ubicació en planta dels muntants, afegeix la classificació i torna a validar. Puntuació esperada després de la correcció: ≥ 83.",
       },
       { type: "h3", text: "Escenari 3: IFC d'infraestructura — puntuació 82" },
       {
@@ -20708,7 +20708,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "La puntuació ha caigut de 81 a 47 entre dues exportacions" },
       {
         type: "p",
-        text: "Una caiguda de més de 20 punts entre revisions gairebé sempre indica un canvi a la configuració d'exportació, en concret que l'opció de generació de GUID ha passat de «Keep Existing» a «Generate New». Això produeix milers de GlobalId nous que el validador veu com a fora de rang o duplicats respecte a un model vinculat anterior. Revisa la configuració de l'exportador d'IFC i torna a la generació de GUID estables.",
+        text: "Una caiguda de més de 20 punts entre revisions sol venir d'un canvi a la configuració d'exportació o d'una fusió de fitxers: per exemple, conjunts de propietats que ja no s'exporten o GlobalId duplicats per la fusió. Compara els dos informes regla per regla per veure quina ha crescut i després revisa la configuració de l'exportador d'IFC.",
       },
       { type: "h3", text: "La puntuació és 76 però l'Information Manager n'exigeix 80" },
       {
@@ -21947,7 +21947,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Què pot fer Solibri que IFC Viewer Online no pot?",
-        a: "L'autoria de regles personalitzades per a requisits BIM específics de l'organització, la detecció de col·lisions entre disciplines amb una matriu de col·lisions, la gestió d'incidències BCF amb integracions amb CDE, l'extracció de quantitats i d'informació, la federació de models natius de Revit i un pla totalment fora de línia per a xarxes restringides (solibri.com/pricing, consultat el 2026-11-10).",
+        a: "L'autoria de regles personalitzades per a requisits BIM específics de l'organització, la comprovació de col·lisions basada en regles, la gestió d'incidències BCF amb integracions amb CDE, l'extracció de quantitats i d'informació, la federació de models natius de Revit i un pla totalment fora de línia per a xarxes restringides (solibri.com/pricing, consultat el 2026-11-10).",
       },
       {
         q: "Hi ha una versió gratuïta de Solibri?",
@@ -22115,7 +22115,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             icon: "💥",
             title: "Detecció geomètrica de col·lisions en models federats",
-            body: "Per a edificis o infraestructures complexes on els models d'estructura, instal·lacions (MEP) i arquitectura s'han de coordinar espacialment, la detecció de col·lisions de Solibri (col·lisions dures i toves a Essential, una matriu de col·lisions amb toleràncies a Advanced) troba conflictes que aquesta eina no busca. IFC Viewer Online només compara caixes contenidores dins d'un sol model.",
+            body: "Per a edificis o infraestructures complexes on els models d'estructura, instal·lacions (MEP) i arquitectura s'han de coordinar espacialment, la detecció de col·lisions de Solibri (col·lisions dures i toves a Essential, una matriu de col·lisions amb toleràncies a Advanced) treballa al costat de les teves regles i de la gestió d'incidències. IFC Viewer Online també comprova uns models contra altres, amb col·lisions dures i de separació, en una vista prèvia de Pro: tots els recomptes són complets i es llisten els 20 primers grups d'incidències.",
           },
           {
             icon: "✅",
@@ -24150,7 +24150,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           label: "Solució i prevenció",
           color: "accent",
           items: [
-            "A Revit: usa l'opció de l'exportador IFC per regenerar els GUID en exportar",
+            "A Revit: esborra el valor IfcGUID repetit dels elements copiats i torna a exportar",
             "A ArchiCAD: usa l'eina de gestió de GUID abans d'exportar",
             "Prevenció: no copiïs i enganxis mai entre projectes; usa vincles",
             "Prevenció: comprova si hi ha duplicats després de cada fusió important de model",
