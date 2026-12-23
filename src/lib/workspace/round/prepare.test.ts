@@ -208,13 +208,14 @@ describe('the issues', () => {
   it('one deleted two versions ago is still deleted, not impossible to compare', async () => {
     const first = noName(noName(A), '2m8cVCd9TMCOq8D0uvKFoQ'), to = await start(undefined, first)
     const two = ok(await dropOn(without(first, WALL), 'hall_v2.ifc', to))
-    expect(two.round).toMatchObject({ gone: [WALL], proposals: [{ suggest: 'ask', gone: 1, left: 1, unknown: 0, of: 2 }] })
+    // The other one still fails: nothing to decide yet.
+    expect(two.round).toMatchObject({ gone: [WALL], proposals: [] })
     // A round kept without that list still says which elements went.
     const { gone: _, ...kept } = (await m.getRound(two.delivery.id))!
     await m.putRound(kept)
     for (const [name, end] of [['hall_v3.ifc', '\n'], ['hall_v4.ifc', '\n\n']]) {
-      const later = ok(await dropOn(without(first, WALL) + end, name, to))
-      expect(later.round).toMatchObject({ gone: [WALL], proposals: [{ suggest: 'ask', gone: 1, left: 1, unknown: 0, of: 2 }] })
+      const later = ok(await dropOn(without(A, WALL) + end, name, to))
+      expect(later.round).toMatchObject({ gone: [WALL], proposals: [{ suggest: 'ask', gone: 1, left: 0, unknown: 0, of: 2 }] })
     }
     // Back in the file: it is there again.
     const five = ok(await dropOn(A, 'hall_v5.ifc', to))

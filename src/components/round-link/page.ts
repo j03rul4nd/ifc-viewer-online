@@ -104,7 +104,7 @@ export function showList(root: HTMLElement, s: LinkSheet, lang: string, today: s
   const all = n + (s.more ?? 0)
   root.replaceChildren(
     el('main', {},
-      el('header', {}, el('h1', {}, s.project), el('p', {}, say('Version {{version}} · {{date}}', { version: s.version, date: dayText(s.date, lang) })), !!people && el('p', {}, people), el('p', { class: 'dim' }, say('This is the list from that day. It does not update by itself.'))),
+      el('header', {}, el('h1', {}, s.project), el('p', {}, say('Version {{version}} · {{date}}', { version: s.version, date: dayText(s.date, lang) })), !!people && el('p', {}, people), el('p', { class: 'dim' }, `${say('This is the list from that day. It does not update by itself.')} ${say('Whoever sent you the link wrote it. IFC Viewer Online has not checked it.')}`)),
       el('p', { class: 'total' }, !all ? say('There is nothing open.') : all === 1 ? say('1 open issue') : say('{{n}} open issues', { n: all.toLocaleString(lang) })),
       el('ol', {}, ...items),
       !!s.more && el('p', { class: 'dim rest' }, s.more === 1 ? say('1 more issue did not fit in the link. Ask for the full list.') : say('{{n}} more issues did not fit in the link. Ask for the full list.', { n: s.more.toLocaleString(lang) }))),
