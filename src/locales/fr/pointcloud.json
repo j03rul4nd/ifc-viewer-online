@@ -417,7 +417,7 @@
       "label": "Ne se charge pas",
       "hint": "Causes fréquentes"
     },
-    "brokenTips": "Formats lus : E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Les projets scanner (RCP, FLS, LSPROJ) doivent d'abord être exportés en LAS ou PLY. Certains LAZ utilisent une variante LASzip que les navigateurs ne décodent pas : réenregistrez-les en LAS ou COPC. Fichiers très lourds : recadrez-les ou décimez-les avant."
+    "brokenTips": "Formats lus : E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Les projets scanner (RCP, FLS, LSPROJ) doivent d'abord être exportés en E57 ou LAS. Certains LAZ utilisent une variante LASzip que les navigateurs ne décodent pas : réenregistrez-les en LAS ou COPC. Fichiers très lourds : recadrez-les ou décimez-les avant."
   },
   "analyze": {
     "recipes": {

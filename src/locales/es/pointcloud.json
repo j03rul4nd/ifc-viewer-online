@@ -417,7 +417,7 @@
       "label": "No carga",
       "hint": "Causas habituales"
     },
-    "brokenTips": "Aquí se leen E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Los proyectos de escáner (RCP, FLS, LSPROJ) hay que exportarlos antes a LAS o PLY. Algunos LAZ usan una variante de LASzip que el navegador no puede descomprimir: guárdalos como LAS o COPC. Archivos muy grandes: recórtalos o diézmalos antes."
+    "brokenTips": "Aquí se leen E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Los proyectos de escáner (RCP, FLS, LSPROJ) hay que exportarlos antes a E57 o LAS. Algunos LAZ usan una variante de LASzip que el navegador no puede descomprimir: guárdalos como LAS o COPC. Archivos muy grandes: recórtalos o diézmalos antes."
   },
   "analyze": {
     "recipes": {

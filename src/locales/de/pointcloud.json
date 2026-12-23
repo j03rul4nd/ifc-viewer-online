@@ -417,7 +417,7 @@
       "label": "Lädt nicht",
       "hint": "Häufige Ursachen"
     },
-    "brokenTips": "Gelesen werden E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Scannerprojekte (RCP, FLS, LSPROJ) zuerst als LAS oder PLY exportieren. Manche LAZ nutzen eine LASzip-Variante, die Browser nicht dekodieren – als LAS oder COPC neu speichern. Sehr große Dateien vorher zuschneiden oder ausdünnen."
+    "brokenTips": "Gelesen werden E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Scannerprojekte (RCP, FLS, LSPROJ) zuerst als E57 oder LAS exportieren. Manche LAZ nutzen eine LASzip-Variante, die Browser nicht dekodieren – als LAS oder COPC neu speichern. Sehr große Dateien vorher zuschneiden oder ausdünnen."
   },
   "analyze": {
     "recipes": {
