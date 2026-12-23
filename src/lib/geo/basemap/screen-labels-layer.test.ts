@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
-import { clearance, createScreenLabelLayer, labelInk, labelKey, readableAngle, settleAnswer, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
+import { clearance, createScreenLabelLayer, labelInk, labelKey, labelsWanted, readableAngle, settleAnswer, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
 import type { LabelLayer } from './map-styles'
 
 // The layer needs a canvas to write on; only its measurements matter here.
@@ -41,16 +41,18 @@ function lookingDown45(height = 200): THREE.PerspectiveCamera {
 }
 
 /** A renderer whose occlusion queries answer `inView`, for the dots that wait. */
-function draw(layer: ScreenLabelLayer, camera: THREE.Camera, inView: boolean): number {
+function draw(layer: ScreenLabelLayer, camera: THREE.Camera, seen: boolean | ((at: THREE.Vector3) => boolean)): number {
+  let inView = true
   const gl = {
     ANY_SAMPLES_PASSED: 1, QUERY_RESULT_AVAILABLE: 2, QUERY_RESULT: 3,
-    isContextLost: () => false, createQuery: () => ({}), beginQuery() {}, endQuery() {},
-    getQueryParameter: (_q: unknown, what: number) => (what === 2 ? true : inView),
+    isContextLost: () => false, createQuery: () => ({ seen: true }), beginQuery(_t: number, q: { seen: boolean }) { q.seen = inView }, endQuery() {},
+    getQueryParameter: (q: { seen: boolean }, what: number) => (what === 2 ? true : q.seen),
   }
   let n = 0
   for (const o of layer.spots.children as THREE.Points[]) {
     if (!o.visible) continue
     n++
+    inView = typeof seen === 'boolean' ? seen : seen(o.position)
     const r = { getContext: () => gl } as unknown as THREE.WebGLRenderer
     o.onBeforeRender(r, null as never, camera, null as never, null as never, null as never)
     o.onAfterRender(r, null as never, camera, null as never, null as never, null as never)
@@ -58,7 +60,7 @@ function draw(layer: ScreenLabelLayer, camera: THREE.Camera, inView: boolean): n
   return n
 }
 
-function run(layer: ScreenLabelLayer, camera: THREE.Camera, frames: number, inView = true, clip?: THREE.Plane[]): void {
+function run(layer: ScreenLabelLayer, camera: THREE.Camera, frames: number, inView: boolean | ((at: THREE.Vector3) => boolean) = true, clip?: THREE.Plane[]): void {
   for (let i = 0; i < frames; i++) {
     now += 16
     layer.update(camera, VIEW, new Set(['r']), 1, FRAME, [], null, clip)
@@ -253,6 +255,36 @@ describe('street names', () => {
     const up = Math.PI / 2
     expect(readableAngle(up + 0.05, up - 0.05)).toBeCloseTo(up + 0.05, 9)
     expect(readableAngle(up + 0.4, up)).toBeCloseTo(0.4 - up, 9)
+  })
+
+  it('stay away when a roof hides one end of them, though their middle is in view', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [street('Gran Via', 0, 0, 100)])
+    // The text is about 66 px, 13 m to each side of the middle.
+    run(layer, lookingDown45(), SETTLED, (at) => at.x < 8)
+    expect(shown(layer)).toHaveLength(0)
+    // A roof past the end of the text does not matter, though the street goes on under it.
+    run(layer, lookingDown45(), 6 * SETTLED, (at) => at.x < 40)
+    expect(shown(layer)).toHaveLength(1)
+  })
+
+  it('stay close to the ground while the view looks down on the street', () => {
+    const names = (height: number, aimAt: number) => {
+      const layer = createScreenLabelLayer()
+      layer.setRegion('r', [street('Gran Via', 0, 0, 100), name('place', 'Town', 0, 5), name('poi', 'Bar', 0, -5)])
+      const camera = new THREE.PerspectiveCamera(60, VIEW.width / VIEW.height, 0.1, 10_000)
+      camera.position.set(0, height, height)
+      camera.lookAt(0, aimAt, 0)
+      camera.updateMatrixWorld()
+      run(layer, camera, SETTLED)
+      return layer.debug().placed.map((k) => k.split('|')[0])
+    }
+    expect(names(30, 0)).toEqual(['road-name'])
+    expect(names(30, 30)).toEqual([])
+    expect(names(2, 2)).toEqual([])
+    expect(labelsWanted(30, 'road-name', -0.2)).toBe(false)
+    expect(labelsWanted(2, 'road-name', -1)).toBe(false)
+    expect(labelsWanted(30, 'place', -1)).toBe(false)
   })
 
   it('are left out where the street is shorter than its name', () => {

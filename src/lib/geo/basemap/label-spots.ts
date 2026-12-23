@@ -33,6 +33,8 @@ export interface SpotProbes {
   readonly group: THREE.Group
   /** Questions still without an answer. */
   readonly pending: number
+  /** How many more spots this frame can ask about. */
+  readonly room: number
   /** Ask about a spot. False when this frame has no room left. */
   ask(key: string, spot: THREE.Vector3, camera: THREE.Camera): boolean
   /** Hand over the answers that have arrived. */
@@ -94,6 +96,7 @@ export function createSpotProbes(): SpotProbes {
   return {
     group,
     get pending() { return pending },
+    get room() { return PROBES_PER_FRAME - pending },
 
     ask(key, spot, camera) {
       let p = probes.find((q) => q.state === 'free')

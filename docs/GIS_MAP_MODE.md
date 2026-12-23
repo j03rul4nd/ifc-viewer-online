@@ -677,8 +677,13 @@ in/out. Street names are sprites too since December 2026, turned along their
 street: painted on the ground they lay under the 3D roads, trees and buildings,
 which left pieces of them. No name is depth-tested. One dot per name asks the GPU
 (an occlusion query, `basemap/label-spots.ts`) whether its spot is in view, and
-the whole name shows or stays away. Names keep clear of the edges of the view and
-of the panels over it (`basemap/screen-covers.ts`). Sprites, not an HTML
+the whole name shows or stays away. A street name asks at both ends of its text
+too, so it is not written across the roofs beside its street, and it stays below
+the 40 m limit of the other names while the view looks down on it. Names keep
+clear of the edges of the view and of the panels over it
+(`basemap/screen-covers.ts`), except in the frames of a Clip Studio shot or a
+report picture: the panels are not in those. The replay buffer records what is on
+screen, so a name under a panel is missing there. Sprites, not an HTML
 overlay, so the names appear in every capture (PNG, GIF, video).
 
 - Only regions the engine is DISPLAYING contribute. GeneratedSurfacePlugin

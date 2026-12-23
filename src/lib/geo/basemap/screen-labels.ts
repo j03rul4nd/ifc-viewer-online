@@ -49,6 +49,9 @@ const SPOT_LAYERS = new Set(['poi', 'housenumber', 'road-name', 'waterway-name']
  * kerb or a hedge, under a roof or a tree.
  */
 const SPOT_HEIGHT_M = 4
+/** Where a name is looked for along its line: its middle, and for a street both ends of the text. */
+const MIDDLE_SPOT: readonly number[] = [0]
+const STREET_SPOTS: readonly number[] = [0, -1, 1]
 const NO_COVERS: readonly ScreenBox[] = []
 /** A still view is looked over again this often: models and the ground may change. */
 const PLACE_AGAIN_MS = 250
@@ -231,13 +234,17 @@ interface Entry {
   anchorX: number
   /** Turn on screen, radians counterclockwise (street names). */
   angle: number
+  /** How much of `along` the text covers to each side of the anchor (street names). */
+  reach: number
   opacity: number
   target: number
   /** Whether its spot is in view; null until the first answer from this view. */
   inView: boolean | null
   /** Answers in a row against `inView`. */
   against: number
-  asking: boolean
+  /** Questions about its spot still open, and whether every answer so far was yes. */
+  asking: number
+  allSeen: boolean
   /** When it was last asked, and from which view. */
   askedAt: number
   askedView: number
@@ -457,7 +464,9 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     })
     if (!ends[0].ok || !ends[1].ok) return false
     const dx = ends[0].x - ends[1].x, dy = ends[0].y - ends[1].y
-    if (Math.hypot(dx, dy) < e.w) return false
+    const length = Math.hypot(dx, dy)
+    if (length < e.w) return false
+    e.reach = e.w / length
     e.angle = readableAngle(Math.atan2(dy, dx), e.angle)
     if (e.sprite) e.sprite.material.rotation = e.angle
     return true
@@ -465,16 +474,21 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
 
   function onAnswer(key: string, inView: boolean): void {
     const e = entries.get(key)
-    if (!e) return
-    e.asking = false
+    if (!e || e.asking === 0) return
+    e.allSeen &&= inView
+    e.asking--
+    if (e.asking > 0) return
     answered = true
-    const next = settleAnswer(e.inView, e.against, inView)
+    const next = settleAnswer(e.inView, e.against, e.allSeen)
     e.inView = next.inView
     e.against = next.against
   }
 
   /** Ask about the spots on screen that need it, the most important first. */
-  function askSpots(items: readonly ScreenItem[], camera: THREE.Camera, now: number): void {
+  function askSpots(
+    items: readonly ScreenItem[], camera: THREE.Camera, now: number, tileFrame: THREE.Matrix4,
+    groundAt: ((x: number, z: number) => number | null) | null | undefined,
+  ): void {
     const due: Array<{ e: Entry; rank: number }> = []
     for (const it of items) {
       const e = entries.get(it.key)!
@@ -486,10 +500,23 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     }
     due.sort((a, b) => b.rank - a.rank)
     for (const { e } of due) {
-      spot.copy(e.world)
-      spot.y += SPOT_HEIGHT_M
-      if (!probes.ask(e.cand.key, spot, camera)) break
-      e.asking = true
+      // A street name is as long as the piece of street it covers: with only its
+      // middle in view it was written across the roofs on both sides.
+      const { along } = e.cand
+      const sides = along ? STREET_SPOTS : MIDDLE_SPOT
+      if (probes.room < sides.length) break
+      for (const side of sides) {
+        spot.copy(e.world)
+        if (along && side) {
+          spot.set(e.cand.nx - 0.5 + side * e.reach * along.nx, e.cand.ny - 0.5 + side * e.reach * along.ny, 0).applyMatrix4(tileFrame)
+          const y = groundAt?.(spot.x, spot.z)
+          spot.y = y != null && Number.isFinite(y) ? y : e.world.y
+        }
+        spot.y += SPOT_HEIGHT_M
+        probes.ask(e.cand.key, spot, camera)
+      }
+      e.asking = sides.length
+      e.allSeen = true
       e.askedAt = now
       e.askedView = view
     }
@@ -537,7 +564,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       if (viewMoving && !spotsForgotten) {
         // What was in view from there says nothing about the view from here.
         probes.clear()
-        for (const e of entries.values()) { e.inView = null; e.against = 0; e.asking = false }
+        for (const e of entries.values()) { e.inView = null; e.against = 0; e.asking = 0 }
         spotsForgotten = true
       }
       // Just stopped and tiles are still arriving: hold as if moving, once.
@@ -569,8 +596,8 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       }
       for (const [k, c] of live) {
         if (!entries.has(k)) entries.set(k, {
-          cand: c, sprite: null, world: new THREE.Vector3(), groundAt: -Infinity, w: 0, h: 0, anchorX: 0, angle: 0, opacity: 0, target: 0,
-          inView: null, against: 0, asking: false, askedAt: -Infinity, askedView: -1,
+          cand: c, sprite: null, world: new THREE.Vector3(), groundAt: -Infinity, w: 0, h: 0, anchorX: 0, angle: 0, reach: 0, opacity: 0, target: 0,
+          inView: null, against: 0, asking: 0, allSeen: true, askedAt: -Infinity, askedView: -1,
         })
       }
 
@@ -584,7 +611,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         : ((cam.top - cam.bottom) / (cam.zoom || 1)) / viewport.height
       const onScreen: ScreenItem[] = []
       // At eye level the names stand in the street (see labelsWanted).
-      const wanted = labelsWanted(heightM)
+      const wanted = (e: Entry): boolean => labelsWanted(heightM, e.cand.layer.id, dir.y)
       // Names beyond the horizon limit are not candidates (labelHorizonM).
       const horizonM = labelHorizonM(heightM, dir.y, horizonFactor)
       let beyond = 0
@@ -593,14 +620,14 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         // Nothing is placed or rasterised: what was there dims or leaves.
         const kept = new Set(placedKeys)
         for (const e of entries.values()) {
-          e.target = wanted && kept.has(e.cand.key) && live.has(e.cand.key)
+          e.target = wanted(e) && kept.has(e.cand.key) && live.has(e.cand.key)
             ? MOVING_OPACITY[e.cand.layer.id] ?? 0 : 0
         }
       }
       const sameFrame = frameSeen.equals(tileFrame)
       for (const e of moving || settled ? [] : entries.values()) {
         e.target = 0
-        if (!wanted || !live.has(e.cand.key)) continue
+        if (!wanted(e) || !live.has(e.cand.key)) continue
         if (now - e.groundAt > GROUND_MS || !sameFrame) {
           e.groundAt = now
           // Normalized planar (centred) → world, through the tiles' own matrix.
@@ -619,8 +646,9 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         if (v.z > 1 || v.z < -1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) continue
         if (SCREEN_LABEL_HIDE.has(e.cand.layer.id)) { if (e.sprite) e.sprite.visible = false; continue }
         // Only now, for a name that is actually on screen, measure it - unless its
-        // spot is hidden or still to be asked about.
-        if (!SPOT_LAYERS.has(e.cand.layer.id) || e.inView) {
+        // spot is hidden or still to be asked about. How much of its street a name
+        // covers is part of that question.
+        if (!SPOT_LAYERS.has(e.cand.layer.id) || e.inView || e.cand.along) {
           if (!ensureSize(e)) continue
         }
         if (e.w > 0 && !layAlong(e, tileFrame, camera, viewport)) continue
@@ -653,7 +681,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         }
         // Names already on screen keep their spot (KEEP_BONUS).
         spotsForgotten = false
-        askSpots(onScreen, camera, now)
+        askSpots(onScreen, camera, now, tileFrame, groundAt)
         firstAsks = 0
         const inView = onScreen.filter((it) => {
           const e = entries.get(it.key)!
@@ -740,9 +768,21 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
  */
 export const STREET_LEVEL_M = 40
 
-/** Whether place names belong on screen with the camera this high, metres. */
-export function labelsWanted(heightM: number): boolean {
-  return !(heightM < STREET_LEVEL_M)
+/**
+ * A street name lies along its street, so it stays while the view looks down on
+ * it: from above a person's height, and at least this steeply (sine of 20°).
+ */
+const STREET_NAME_MIN_M = 6
+const STREET_NAME_DOWN = Math.sin((20 * Math.PI) / 180)
+const ALONG_LAYERS = new Set(['road-name', 'waterway-name'])
+
+/**
+ * Whether the names of a layer belong on screen with the camera this high,
+ * metres. `dirY` is the view direction's vertical component (−1 straight down).
+ */
+export function labelsWanted(heightM: number, layerId = 'place', dirY = 0): boolean {
+  if (!(heightM < STREET_LEVEL_M)) return true
+  return ALONG_LAYERS.has(layerId) && heightM >= STREET_NAME_MIN_M && -dirY >= STREET_NAME_DOWN
 }
 
 /**
