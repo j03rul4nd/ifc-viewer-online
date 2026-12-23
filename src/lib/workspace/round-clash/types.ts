@@ -8,7 +8,13 @@ export const CLASH_RUN_VERSION = 1
 export interface ClashSide { deliveryId: string; stream: string; label: string; fileName: string }
 
 /** One element in one of the sides. `d`: index in `ClashRun.sides`. */
-export interface ClashElement { d: number; g: string; n: string; c: string; s?: string }
+export interface ClashElement {
+  d: number; g: string; n: string; c: string; s?: string
+  /** Name of its type. */
+  t?: string
+  /** Height of its storey, metres, in the file's own coordinates. The name of a storey changes between sides; its height does not. */
+  z?: number
+}
 
 export interface RoundClash {
   a: ClashElement
