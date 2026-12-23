@@ -190,7 +190,7 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
           {first ? (
             <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>
           ) : (
-            <Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, { id: 'model' as const, label: r('Changes in the model'), count: changesIn(round) || undefined }]} />
+            <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, { id: 'model' as const, label: r('Changes in the model'), count: changesIn(round) || undefined }]} /></div>
           )}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}
           {view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : <Changes round={round} chosen={look?.key ?? null} onLook={choose} />}
