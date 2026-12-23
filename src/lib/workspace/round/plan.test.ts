@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+import { addDelivery, checkKey, createProject, type CheckedFile, type Project } from '../projects/model'
+import { allIds } from './facts'
+import { arrange, freeName, guessPlan, inOrder, olderThan, revisionOf, type Guess, type PlanFile } from './plan'
+import type { FileFacts } from './types'
+
+const CHECK = { kind: 'profile' as const, id: 'quality' }
+let n = 0
+const make = (name: string, files: Array<[string, Partial<CheckedFile>?]> = []): Project => {
+  let [list, p] = createProject([], { name, check: CHECK })
+  for (const [fileName, o] of files) [list] = addDelivery(list, p!.id, { fileName, size: 1, sha256: `s${n++}`, score: 80, total: 0, errors: 0, warnings: 0, byRule: {}, checkKey: checkKey(CHECK), ...o }, null)
+  return list[0]
+}
+const els = (k: string): string[] => Array.from({ length: 40 }, (_, i) => `${k}${i}`)
+let key = 0
+/** `k`: whose elements it has. */
+const file = (fileName: string, k: string, o: Partial<FileFacts> = {}): PlanFile => ({ key: ++key, ids: new Set(els(k)), facts: { fileName, size: 1, sha256: `f${key}`, schema: 'IFC4', projectGid: null, projectName: '', sample: els(k), ...o } })
+const none = new Map<string, ReadonlySet<string>>()
+/** "Duplex: CASA-P01 v1, CASA-P02 v2 / …" */
+const told = (projects: Project[], files: PlanFile[], g: Guess): string[] => {
+  const rows = arrange(projects, g.projects, files, g.choice, g.streams)
+  return [...new Set(rows.map((r) => r.to))].map((id) => `${[...projects, ...g.projects].find((p) => p.id === id)!.name}: ${rows.filter((r) => r.to === id).map((r) => `${files.find((f) => f.key === r.key)!.facts.fileName.replace(/\.ifc$/, '')} ${r.stream}${r.label}`).join(', ')}`)
+}
+
+describe('a folder with several buildings', () => {
+  const HOUSE = 'CASA-IVO-ZZ-XX-M3-A-0001', CLINIC = 'HOSP-IVO-ZZ-XX-M3-A-0001'
+  it('the real one: a house and a hospital, never in one project', () => {
+    const fs = [
+      file(`${CLINIC}-P02.ifc`, 'h', { projectName: 'Clinic' }), file(`${HOUSE}-P03.ifc`, 'c', { projectName: 'Duplex' }), file(`${HOUSE}-P02.ifc`, 'c', { projectName: 'Duplex' }),
+      file(`${HOUSE}-P01.ifc`, 'c', { projectName: 'Duplex' }), file(`${CLINIC}-P01.ifc`, 'h', { projectName: 'Clinic' }),
+    ]
+    const g = guessPlan([], fs, none)
+    expect(told([], fs, g)).toEqual([`Duplex: ${HOUSE}-P01 v1, ${HOUSE}-P02 v2, ${HOUSE}-P03 v3`, `Clinic: ${CLINIC}-P01 v1, ${CLINIC}-P02 v2`])
+    expect([g.clear, g.doubts.size]).toEqual([false, 0])
+  })
+  it('names that say nothing: the elements put them together', () => {
+    const fs = [file('modelo final.ifc', 'c'), file('entregado al cliente.ifc', 'c'), file('nave.ifc', 'n')]
+    expect(told([], fs, guessPlan([], fs, none)).length).toBe(2)
+  })
+  it('two buildings of one template do not share a name', () => {
+    const fs = [file('Bloque Norte.ifc', 'a', { projectName: 'Plantilla' }), file('Escuela.ifc', 'b', { projectName: 'Plantilla' })]
+    expect(guessPlan([], fs, none).projects.map((p) => p.name)).toEqual(['Plantilla', 'Escuela'])
+    expect(freeName([{ name: 'escuela' }], { fileName: 'Escuela.ifc', projectName: '' })).toBe('Escuela 2')
+  })
+  it('three disciplines of one building are one project with three chains', () => {
+    const fs = ['A', 'S', 'M'].map((d) => file(`TORR-IVO-ZZ-XX-M3-${d}-0001-P01.ifc`, d, { projectName: 'Torre' })), g = guessPlan([], fs, none)
+    expect(told([], fs, g)).toHaveLength(1)
+    expect(arrange([], g.projects, fs, g.choice, g.streams).map((r) => r.label)).toEqual(['v1', 'v1', 'v1'])
+  })
+})
+
+describe('what is already there', () => {
+  it('next versions of what exists: nothing to ask', () => {
+    const p = make('Casa', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc']]), fs = [file('CASA-IVO-ZZ-XX-M3-A-0001-P03.ifc', 'c'), file('CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc', 'c')], g = guessPlan([p], fs, none)
+    expect([g.clear, told([p], fs, g)]).toEqual([true, ['Casa: CASA-IVO-ZZ-XX-M3-A-0001-P02 v2, CASA-IVO-ZZ-XX-M3-A-0001-P03 v3']])
+  })
+  it('an older one is said, not taken as the newest without a word', () => {
+    const p = make('Casa', [['CASA-IVO-ZZ-XX-M3-A-0001-P03.ifc']]), fs = [file('CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc', 'c')], g = guessPlan([p], fs, none)
+    expect(g.clear).toBe(false)
+    expect([g.choice.get(fs[0].key), g.aside]).toEqual([null, [{ key: fs[0].key, why: 'older', of: 'v1', projectId: p.id }]])
+    expect(arrange([p], g.projects, fs, new Map([[fs[0].key, p.id]]))[0]).toMatchObject({ label: 'v2', older: 'v1' })
+    expect(olderThan(p, '', 'OTRO-IVO-ZZ-XX-M3-A-0001-P01.ifc')).toBeNull()
+  })
+  it('the same bytes, here or twice in the folder, are left aside', () => {
+    const p = make('Casa', [['casa.ifc', { sha256: 'same' }]]), fs = [file('casa.ifc', 'c', { sha256: 'same' }), file('x.ifc', 'x', { sha256: 'two' }), file('x (1).ifc', 'x', { sha256: 'two' })], g = guessPlan([p], fs, none)
+    expect(g.aside.map((a) => [a.why, a.of])).toEqual([['twin', 'v1'], ['repeated', 'x.ifc']])
+  })
+  it('dropped on a project they go there, except the ones that say another code', () => {
+    const p = make('Casa', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc']]), fs = [file('CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc', 'c'), file('sin codigo.ifc', 'z'), file('HOSP-IVO-ZZ-XX-M3-A-0001-P01.ifc', 'h')], g = guessPlan([p], fs, none, p.id)
+    expect(fs.map((f) => g.choice.get(f.key))).toEqual([p.id, p.id, 'new:1'])
+  })
+  it('moved by the person: the versions are numbered again', () => {
+    const fs = [file('a.ifc', 'a'), file('b.ifc', 'b')], g = guessPlan([], fs, none), one = [...g.choice.values()][0]
+    expect(arrange([], g.projects, fs, new Map(fs.map((f) => [f.key, one])), g.streams).map((r) => r.label)).toEqual(['v1', 'v2'])
+    expect(arrange([], g.projects, fs, new Map([[fs[0].key, null], [fs[1].key, one]]), g.streams)).toHaveLength(1)
+  })
+})
+
+describe('which one is newer', () => {
+  const names = (l: string[], when: string[] = []): string[] => inOrder(l.map((x, i) => file(x, 'c', when[i] ? { exported: when[i] } : {}))).map((f) => f.facts.fileName.replace('.ifc', ''))
+  it('by revision, by date, by export, and by name when nothing tells', () => {
+    expect(names(['T-C01.ifc', 'T-P10.ifc', 'T-P02.ifc'])).toEqual(['T-P02', 'T-P10', 'T-C01'])
+    expect(names(['T 21-12-2026.ifc', 'T 2026-11-30.ifc'])).toEqual(['T 2026-11-30', 'T 21-12-2026'])
+    expect(names(['final.ifc', 'final bueno.ifc'], ['2026-12-01T10:00:00', '2026-12-05T10:00:00'])).toEqual(['final', 'final bueno'])
+    expect(names(['T-P02-otros.ifc', 'T-P02.ifc', 'T-P01.ifc'])).toEqual(['T-P01', 'T-P02', 'T-P02-otros'])
+    // One of them says nothing: the revision of the others is no measure for all.
+    expect(names(['T v2.ifc', 'T.ifc'], ['2026-02-01T00:00:00', '2026-01-01T00:00:00'])).toEqual(['T', 'T v2'])
+  })
+  it('reads a revision only where there is one', () => {
+    expect(['T-P02.ifc', 'T_v3.ifc', 'T rev03.ifc', 'Torre 2.ifc', 'casa.ifc'].map((x) => revisionOf(x)?.[1] ?? null)).toEqual([200, 300, 300, null, null])
+  })
+})
+
+it('reads every identifier of a file, and nothing that is not one', () => {
+  const g = '0123456789abcdefghijk_', b = new TextEncoder().encode(`#1=IFCWALL('${g}',#2,'It''s (''a'')',$);#2=IFCDOOR('${g.replace('0', 'Z')}',$);#3=IFCLABEL('too short');`)
+  expect([...allIds(b)]).toEqual([g, g.replace('0', 'Z')])
+})

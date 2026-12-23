@@ -136,16 +136,33 @@ export function readProjectGid(b: Uint8Array): string | null {
 }
 
 export function readFacts(file: { name: string; bytes: Uint8Array; sha256: string }): FileFacts {
-  const { bytes } = file, args = projectArgs(bytes), gid = str(args?.[0]), { ids, classes } = sampleRows(bytes), trade = tradeOf(classes)
+  const { bytes } = file, args = projectArgs(bytes), gid = str(args?.[0]), { ids, classes } = sampleRows(bytes), trade = tradeOf(classes), head = readIfcHeader(bytes), when = head?.name?.timestamp ?? ''
   return {
     fileName: file.name, size: bytes.byteLength, sha256: file.sha256,
-    schema: readIfcHeader(bytes)?.schema[0] || null,
+    schema: head?.schema[0] || null,
     projectGid: /^[0-9A-Za-z_$]{22}$/.test(gid) ? gid : null,
     // GlobalId, OwnerHistory, Name, Description, ObjectType, LongName, Phase…
     projectName: [str(args?.[5]), str(args?.[2])].find(isRealName)?.slice(0, 120) ?? '',
     sample: ids,
+    ...(/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(when) ? { exported: when.slice(0, 19) } : {}),
     ...(trade === 'X' ? {} : { discipline: trade }),
   }
+}
+
+/**
+ * Every GlobalId written in the file: `('` + 22 characters + `'`. For files that
+ * come together, which are not compared yet with anything. 80 MB is a fraction
+ * of a second, because it looks at bytes and makes a string only of what fits.
+ */
+export function allIds(b: Uint8Array): Set<string> {
+  const out = new Set<string>()
+  for (let i = b.indexOf(39); i >= 0 && i + 23 < b.length; i = b.indexOf(39, i + 1)) {
+    if (b[i + 23] !== 39 || b[i - 1] !== 40) continue
+    let k = i + 1
+    for (; k < i + 23; k++) { const c = b[k]; if (!((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36)) break }
+    if (k === i + 23) out.add(String.fromCharCode(...b.subarray(i + 1, i + 23)))
+  }
+  return out
 }
 
 // ── Is the whole file here? ───────────────────────────────────────────────────

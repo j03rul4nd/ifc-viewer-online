@@ -24,6 +24,14 @@ Which model is it a version of?|¿De qué modelo es esta versión?|De quin model
 Name of the project|Nombre del proyecto|Nom del projecte|Nom du projet|Name des Projekts|Nome del progetto|Nome do projeto|プロジェクト名|项目名称|ชื่อโครงการ
 A new project|Un proyecto nuevo|Un projecte nou|Un nouveau projet|Ein neues Projekt|Un progetto nuovo|Um projeto novo|新しいプロジェクト|一个新项目|โครงการใหม่
 Another project|Otro proyecto|Un altre projecte|Un autre projet|Ein anderes Projekt|Un altro progetto|Outro projeto|別のプロジェクト|其他项目|โครงการอื่น
+Where each file goes|Dónde va cada archivo|On va cada fitxer|Où va chaque fichier|Wohin jede Datei gehört|Dove va ogni file|Para onde vai cada arquivo|各ファイルの行き先|每个文件归到哪里|แต่ละไฟล์ไปอยู่ที่ไหน
+Where {{name}} goes|Dónde va {{name}}|On va {{name}}|Où va {{name}}|Wohin {{name}} gehört|Dove va {{name}}|Para onde vai {{name}}|{{name}} の行き先|{{name}} 归到哪里|{{name}} ไปอยู่ที่ไหน
+A project of its own|Un proyecto aparte|Un projecte a part|Un projet à part|Ein eigenes Projekt|Un progetto a parte|Um projeto à parte|別のプロジェクトにする|单独一个项目|แยกเป็นโครงการของตัวเอง
+Do not add it|No añadirlo|No l’afegeixis|Ne pas l’ajouter|Nicht hinzufügen|Non aggiungerlo|Não adicionar|追加しない|不添加|ไม่ต้องเพิ่ม
+Not added|No se añaden|No s’afegeixen|Non ajoutés|Nicht hinzugefügt|Non aggiunti|Não adicionados|追加しないもの|未添加|ไม่ได้เพิ่ม
+Prepare {{n}} rounds|Preparar {{n}} rondas|Preparar {{n}} rondes|Préparer {{n}} revues|{{n}} Prüfrunden starten|Prepara {{n}} giri|Preparar {{n}} rondas|{{n}} 件の比較を作成|生成 {{n}} 个对比|เตรียมผลเปรียบเทียบ {{n}} รายการ
+It is older than {{label}}, which you already have.|Es anterior a {{label}}, que ya tienes.|És anterior a {{label}}, que ja tens.|Il est antérieur à {{label}}, que vous avez déjà.|Sie ist älter als {{label}}, die Sie schon haben.|È precedente a {{label}}, che hai già.|É anterior a {{label}}, que você já tem.|すでにある {{label}} より古い版です。|它比你已有的 {{label}} 更早。|เก่ากว่า {{label}} ที่คุณมีอยู่แล้ว
+Change|Cambiar|Canvia|Modifier|Ändern|Cambia|Alterar|変更|更改|เปลี่ยน
 It is from another project|Es de otro proyecto|És d’un altre projecte|Il vient d’un autre projet|Gehört zu einem anderen Projekt|È di un altro progetto|É de outro projeto|別のプロジェクトのもの|属于其他项目|เป็นของโครงการอื่น
 Choose it|Elígelo|Tria’l|Choisissez-le|Auswählen|Sceglilo|Escolha|選択|请选择|เลือก
 You already have this version|Ya tienes esta versión|Ja tens aquesta versió|Vous avez déjà cette version|Diese Version haben Sie schon|Hai già questa versione|Você já tem esta versão|この版はすでにあります|你已有这个版本|คุณมีเวอร์ชันนี้แล้ว

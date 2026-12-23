@@ -11,7 +11,8 @@ import { putRound } from '../../../../lib/workspace/round/store'
 import { roundLines } from './alerts'
 import { pictureGuid } from './decisions'
 import { commentText, standText } from './IssuesBlock'
-import { createSession, type Engine } from './session'
+import type { Guess, PlanFile } from '../../../../lib/workspace/round/plan'
+import { createSession, type Engine, type Goal } from './session'
 import { roundT } from './strings'
 import { changesIn, complete, firstState, groupsOf, isFirst, lookAtChange, lookAtItem, newest, noticeOf, preselect, roundFromPath, roundPath, screenFor, sortProposals } from './view'
 import { spentText } from './words'
@@ -116,14 +117,18 @@ describe('the queue', () => {
   const engine = (propose: (f: File) => IntakeProposal, o: Partial<Engine> = {}): Engine => ({
     open: async (f) => opened(f, propose(f)), within: (x, id) => ({ kind: 'sure', pick: cand(id), discipline: 'A', others: [] }) as IntakeProposal,
     prepare: async ({ opened: x, to }) => { made.push(`${x.file.name}>${'projectId' in to ? to.projectId : 'new'}`); return { ok: true, projectId: 'p', delivery: { id: `d-${x.file.name}` }, round: {}, kept: true } as never },
-    make: async () => ({}) as Round, trouble: () => 'failed', place: (id, l) => `${id} · ${l}`, ...o,
+    make: async () => ({}) as Round, trouble: () => 'failed', place: (id, l) => `${id} · ${l}`, chain: () => '', older: () => null,
+    look: async (f) => ({ facts: { fileName: f.name } as never, ids: new Set() }), plan: async (files) => ({ projects: [], guess: guess(files, false) }), goals: (x) => goals(x.files.map((f) => f.key)), ...o,
   })
+  const guess = (files: readonly PlanFile[], clear: boolean, aside: Guess['aside'] = []): Guess => ({ projects: [], choice: new Map(files.map((f) => [f.key, 'p'])), streams: new Map(), aside, doubts: new Map(), clear })
+  const goals = (keys: number[]): Map<number, Goal> => new Map(keys.map((k) => [k, { to: { projectId: 'p', stream: '' }, where: `P · ${k}`, stream: '', discipline: 'A', auto: true }]))
   beforeEach(() => { made.length = 0 })
   const sure: IntakeProposal = { kind: 'sure', pick: cand('p'), discipline: 'A', others: [] }
   const yes = { to: { projectId: 'p', stream: '' }, where: 'P · v2' }
 
-  it('asks, prepares, and says where it ended', async () => {
-    const done = vi.fn(), s = createSession(async () => engine(() => sure), done)
+  const unsure: IntakeProposal = { kind: 'ask', candidates: [cand('p')], discipline: 'A', newName: 'P' }
+  it('asks when there is doubt, prepares, and says where it ended', async () => {
+    const done = vi.fn(), s = createSession(async () => engine(() => unsure), done)
     s.take([file('a.ifc')]); await flush()
     expect(s.get()[0].state).toBe('asking')
     expect(made).toEqual([])
@@ -131,19 +136,54 @@ describe('the queue', () => {
     expect(s.get()[0]).toMatchObject({ state: 'done', result: { projectId: 'p', deliveryId: 'd-a.ifc' } })
     expect(done).toHaveBeenCalledWith(expect.objectContaining({ state: 'done' }), true)
   })
-  it('several go in the order of their names, one after another, and what is clear is asked once', async () => {
-    const s = createSession(async () => engine(() => sure))
-    s.take([file('P10.ifc'), file('P2.ifc'), file('notes.pdf')]); await flush()
-    expect(s.get().map((l) => [l.name, l.state])).toEqual([['notes.pdf', 'failed'], ['P2.ifc', 'asking'], ['P10.ifc', 'waiting']])
-    s.answer(s.get()[1].id, yes); await flush()
-    expect(made).toEqual(['P2.ifc>p', 'P10.ifc>p'])
-    expect(s.get().map((l) => l.state)).toEqual(['failed', 'done', 'done'])
+  it('does not ask what is clear, and says that nobody chose it', async () => {
+    const autos: unknown[] = [], base = engine(() => sure), s = createSession(async () => ({ ...base, prepare: async (o) => { autos.push(o.auto); return base.prepare(o) } }))
+    s.take([file('a.ifc')]); await flush(); s.take([file('b.ifc')], { into: 'p' }); await flush()
+    expect([made, autos]).toEqual([['a.ifc>p', 'b.ifc>p'], [true, false]])
   })
-  it('one that is not clear is asked, also among several', async () => {
-    const s = createSession(async () => engine((f) => (f.name === 'b.ifc' ? { kind: 'ask', candidates: [cand('q')], discipline: 'X', newName: '' } : sure)))
+  it('one that looks older than what is there is asked, also dropped on its project', async () => {
+    const s = createSession(async () => engine(() => sure, { older: () => 'v3' }))
+    s.take([file('a.ifc')], { into: 'p' }); await flush()
+    expect([s.get()[0].state, s.get()[0].older, made]).toEqual(['asking', 'v3', []])
+  })
+
+  it('several are read first and asked once, in the order that was agreed', async () => {
+    const s = createSession(async () => engine(() => unsure))
+    s.take([file('P10.ifc'), file('P2.ifc'), file('notes.pdf')]); await flush()
+    expect(s.get().map((l) => [l.name, l.state])).toEqual([['notes.pdf', 'failed'], ['P2.ifc', 'asking'], ['P10.ifc', 'asking']])
+    const [, a, b] = s.get()
+    s.agree(goals([b.id, a.id])); await flush()
+    expect(made).toEqual(['P10.ifc>p', 'P2.ifc>p'])
+    // What could not be read was said on that screen.
+    expect(s.get().map((l) => l.state)).toEqual(['done', 'done'])
+    expect(s.plan()).toBeNull()
+  })
+  it('several with a clear place go on without a question; the repeated one is said', async () => {
+    const s = createSession(async () => engine(() => sure, { plan: async (files) => ({ projects: [], guess: guess(files, true, [{ key: files[0].key, why: 'twin', of: 'v1' }]) }), goals: (x) => goals([x.files[1].key]) }))
     s.take([file('a.ifc'), file('b.ifc')]); await flush()
-    s.answer(s.get()[0].id, yes); await flush()
-    expect(s.get()[1].state).toBe('asking')
+    expect(made).toEqual(['b.ifc>p'])
+    expect(s.get().map((l) => [l.name, l.state, l.label])).toEqual([['a.ifc', 'failed', 'v1'], ['b.ifc', 'done', undefined]])
+  })
+  it('saying no to the plan leaves nothing, and what was dropped after goes on', async () => {
+    const s = createSession(async () => engine(() => sure))
+    s.take([file('a.ifc'), file('b.ifc')]); s.take([file('c.ifc')]); await flush()
+    s.agree(null); await flush()
+    expect([made, s.get().map((l) => l.name)]).toEqual([['c.ifc>p'], ['c.ifc']])
+  })
+  it('a new project is made once, by the first of its files that gets there', async () => {
+    const to = { newProject: { name: 'Nave', check: { kind: 'profile' as const, id: 'quality' } } }, base = engine(() => sure), where: string[] = []
+    const e: Engine = { ...base, chain: () => 'own', prepare: async (o) => { where.push('projectId' in o.to ? `${o.to.projectId}/${o.to.stream}` : 'new'); return o.opened.file.name === 'a.ifc' ? { ok: false, why: 'no-room' } : base.prepare(o) } }
+    const s = createSession(async () => e)
+    s.take([file('a.ifc'), file('b.ifc'), file('c.ifc')]); await flush()
+    s.agree(new Map(s.get().map((l) => [l.id, { to, shared: 'new:1', where: 'Nave', stream: 'S', discipline: 'S' }]))); await flush()
+    // The first one failed: the second makes the project, and the third follows it as the project is now.
+    expect(where).toEqual(['new', 'new', 'p/own'])
+  })
+  it('one that cannot be read does not stop the others', async () => {
+    const s = createSession(async () => engine(() => sure, { look: async (f) => { if (f.name === 'a.ifc') throw new Error(); return { facts: {} as never, ids: new Set() } }, trouble: () => 'cut' }))
+    s.take([file('a.ifc'), file('b.ifc')]); await flush()
+    expect(s.get().map((l) => [l.state, l.trouble])).toEqual([['failed', 'cut'], ['asking', undefined]])
+    expect(s.plan()?.files).toHaveLength(1)
   })
   it('dropped on a project with another code, it is asked', async () => {
     const s = createSession(async () => engine(() => sure, { within: () => ({ kind: 'new', discipline: 'A', newName: 'Hospital', foreign: true }) }))
@@ -157,7 +197,7 @@ describe('the queue', () => {
   })
   it('stopping one leaves nothing of it and goes on with the next', async () => {
     let signal: AbortSignal | undefined
-    const s = createSession(async () => engine(() => sure, { prepare: (o) => new Promise((res) => { signal = o.signal; o.signal.addEventListener('abort', () => res({ ok: false, why: 'stopped' })) }) }))
+    const s = createSession(async () => engine(() => unsure, { prepare: (o) => new Promise((res) => { signal = o.signal; o.signal.addEventListener('abort', () => res({ ok: false, why: 'stopped' })) }) }))
     s.take([file('a.ifc')], { into: 'p' }); s.take([file('b.ifc')]); await flush()
     s.close(s.get()[0].id); await flush()
     expect(signal?.aborted).toBe(true)

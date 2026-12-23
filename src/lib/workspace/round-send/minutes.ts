@@ -105,6 +105,7 @@ const KIND: Record<Exclude<ChangeKind, 'unchanged'>, [string, string]> = {
 const WHY: Record<UnknownWhy, string> = {
   'other-check': 'The two versions were checked with different requirements.', 'not-run': 'A check could not finish in one of the versions.', 'list-cut': 'There are too many of one kind to follow them one by one.', 'no-findings': 'The list of problems of the version before was not kept.',
   'no-snapshot': 'The elements of one of the versions could not be read.', 'not-recognised': 'The elements could not be recognised from one version to the other.', 'repeated-id': 'Several elements share one identifier.',
+  'other-model': 'It does not look like the same model.',
 }
 const MAX_RULES = 8, MAX_ROWS = 20, MAX_CAUSES = 10, MAX_LISTED = 25
 
