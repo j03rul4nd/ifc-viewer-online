@@ -34,6 +34,7 @@ import { useWork } from '../../work/useWork'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { localDayOf } from '../../../../lib/site/local-date'
 import { dropRounds } from '../../../../lib/workspace/round/store'
+import SectionLinks, { ProjectLinks } from '../round/SectionLinks'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { useRoundOn } from '../round/on'
 
@@ -217,6 +218,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
       <button onClick={onBack} className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] mb-3 min-h-[32px]">{tx('← Projects')}</button>
       <Head title={project.name} sub={[project.client, project.discipline, `${tx('Checked against')}: ${checkName(project.check, j)}`].filter(Boolean).join(' · ')}
         action={project.deliveries.length > 0 ? <Quiet onClick={exportCsv}>{j('Export history (CSV)')}</Quiet> : undefined} />
+      <ProjectLinks project={project} issues={!tracked} />
       {project.archived && <Banner tone="info" title={j('Archived. It stays here, out of the list.')} action={<Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, false))}>{j('Bring back')}</Quiet>} />}
       {newer && !project.archived && (
         <Banner tone="info" title={j('Your rules have a newer version: v{{a}}. This project checks against v{{b}}.', { a: newer.version, b: newer.from })}
@@ -291,6 +293,7 @@ function Settings({ project, onDelete }: { project: Project; onDelete: () => voi
         <div className="p-4 sm:p-5"><ProjectForm value={f} onChange={(x) => { setF(x); setMsg(null) }} hint={j('Deliveries from now on use this. Earlier ones keep the score they had.')} /></div>
         <div className="px-4 sm:px-5 py-3 flex items-center justify-end gap-3"><span role="status" className="text-[12.5px] text-[var(--text-dim)]">{msg}</span><Primary disabled={f.name.trim().length < 2} onClick={save}>{tx('Save')}</Primary></div>
       </SettingGroup>
+      <SectionLinks className="-mt-2 mb-4" label={tx('Rules')} links={[{ id: 'rules', label: tx('Rules') }, { id: 'quality', label: tx('Quality gate') }]} />
       {!project.archived && <FollowUpSettings project={project} />}
       <SettingGroup title={tx('Archive or delete')} tone="danger">
         {!project.archived && <SettingRow title={tx('Archive')} detail={tx('Hidden from lists and alerts; nothing is deleted. Unarchive any time.')}><Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, true))}>{tx('Archive project')}</Quiet></SettingRow>}

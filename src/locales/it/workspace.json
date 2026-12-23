@@ -2456,5 +2456,7 @@
   "P03": "P03",
   "P04": "P04",
   "P05": "P05",
-  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "Il piano API include {{included}} controlli al mese, poi {{perCheck}} per controllo. Un file è un controllo, qualunque sia la sua dimensione."
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "Il piano API include {{included}} controlli al mese, poi {{perCheck}} per controllo. Un file è un controllo, qualunque sia la sua dimensione.",
+  "Today": "Oggi",
+  "All tools": "Tutti gli strumenti"
 }

@@ -2456,5 +2456,7 @@
   "P03": "P03",
   "P04": "P04",
   "P05": "P05",
-  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "El pla API inclou {{included}} comprovacions al mes i després {{perCheck}} per comprovació. Un fitxer és una comprovació, sigui quina sigui la mida."
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "El pla API inclou {{included}} comprovacions al mes i després {{perCheck}} per comprovació. Un fitxer és una comprovació, sigui quina sigui la mida.",
+  "Today": "Avui",
+  "All tools": "Totes les eines"
 }

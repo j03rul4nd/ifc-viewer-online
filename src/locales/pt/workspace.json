@@ -2456,5 +2456,7 @@
   "P03": "P03",
   "P04": "P04",
   "P05": "P05",
-  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "O plano API inclui {{included}} verificações por mês e depois {{perCheck}} por verificação. Um ficheiro é uma verificação, seja qual for o tamanho."
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "O plano API inclui {{included}} verificações por mês e depois {{perCheck}} por verificação. Um ficheiro é uma verificação, seja qual for o tamanho.",
+  "Today": "Hoje",
+  "All tools": "Todas as ferramentas"
 }

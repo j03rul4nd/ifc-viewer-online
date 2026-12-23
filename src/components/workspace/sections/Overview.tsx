@@ -125,12 +125,12 @@ function RecentActivity({ data }: { data: WorkspaceData }) {
 
 export default function Overview({ data, actions }: SectionProps) {
   const tx = useTx()
-  const { can } = useAccess(), round = useRoundOn() && can('version.upload')
+  const { can } = useAccess(), today = useRoundOn(), round = today && can('version.upload')
   const plan = data.account.plan === 'team' ? 'Project' : 'Pro'
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (
       <>
-        <Head title={tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={round ? <Suspense fallback={null}><NewVersion /></Suspense> : undefined} />
+        <Head title={today ? tx("Today") : tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={round ? <Suspense fallback={null}><NewVersion /></Suspense> : undefined} />
         {/* Tasks and lists come before any file: what is due shows from the first day. */}
         <NextSteps data={data} actions={actions} quiet />
         <SetupChecklist actions={actions} plan={data.account.plan} quiet={round} />
@@ -142,7 +142,7 @@ export default function Overview({ data, actions }: SectionProps) {
   const running = data.jobs.filter((j) => j.status === 'running')
   return (
     <>
-      <Head title={tx("Overview")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
+      <Head title={today ? tx("Today") : tx("Overview")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
         <Quiet onClick={actions.newJob}>{tx("Run a cloud job")}</Quiet>
         {round ? <><Quiet onClick={() => actions.go('files')}>{tx("Add files")}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={() => actions.go('files')}>{tx("Add files")}</Primary>}
       </> : undefined} />

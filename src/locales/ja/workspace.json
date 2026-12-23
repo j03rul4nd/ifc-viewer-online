@@ -2456,5 +2456,7 @@
   "P03": "P03",
   "P04": "P04",
   "P05": "P05",
-  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "API プランには月 {{included}} 件のチェックが含まれ、超過分は 1 件 {{perCheck}} です。ファイルはサイズに関係なく 1 件のチェックです。"
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "API プランには月 {{included}} 件のチェックが含まれ、超過分は 1 件 {{perCheck}} です。ファイルはサイズに関係なく 1 件のチェックです。",
+  "Today": "今日",
+  "All tools": "すべてのツール"
 }

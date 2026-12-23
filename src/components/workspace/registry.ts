@@ -64,6 +64,10 @@ export const MAIN_NAV: readonly SectionId[] = ['overview', 'projects', 'files', 
 /** Phone tab bar: the first four, then "More". */
 export const PHONE_TABS: readonly SectionId[] = ['overview', 'projects', 'files', 'work']
 
+/** With La Ronda on, the menu is what is opened every day. The rest is in "All tools",
+ *  in the search and where it is needed (sections/round/SectionLinks). */
+export const ROUND_NAV: readonly SectionId[] = ['overview', 'projects', 'team']
+
 /** Sidebar headings, in order. 'home' has no heading. */
 export type AreaId = 'home' | 'quality' | 'models' | 'team' | 'connect'
 export const AREAS: Array<{ id: AreaId; label: string }> = [
@@ -128,6 +132,19 @@ export const SECTIONS: SectionDef[] = [
   { id: 'privacy', label: 'Privacy & data', icon: ShieldCheck, requires: 'pro', secondary: true, group: 'account', Component: Privacy },
   { id: 'support', label: 'Help & support', short: 'Help', icon: LifeBuoy, requires: 'pro', secondary: true, group: 'account', Component: Support },
 ]
+
+/** Every section the person may see, in the one place of the menu it has. Together they are all of them. */
+export function menuOf(visible: readonly SectionDef[], round: boolean): { main: SectionDef[]; tabs: SectionDef[]; others: SectionDef[]; account: SectionDef[] } {
+  const nav = round ? ROUND_NAV : MAIN_NAV, pick = (ids: readonly SectionId[]): SectionDef[] => ids.flatMap((id) => visible.filter((s) => s.id === id))
+  return {
+    main: pick(nav), tabs: pick(round ? ROUND_NAV : PHONE_TABS),
+    // What the sidebar folds away, what is built before what is still coming.
+    others: AREAS.flatMap((a) => visible.filter((s) => s.group !== 'account' && !nav.includes(s.id) && (s.area ?? 'home') === a.id)).sort((a, b) => Number(!!a.soon) - Number(!!b.soon)),
+    account: visible.filter((s) => s.group === 'account'),
+  }
+}
+/** The first screen is a list of what to do today. */
+export const forRound = (s: SectionDef): SectionDef => (s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s)
 
 export function canUse(plan: PaidPlan, s: SectionDef): boolean {
   return PLAN_RANK[plan] >= PLAN_RANK[s.requires]

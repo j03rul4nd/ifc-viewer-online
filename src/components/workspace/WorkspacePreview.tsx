@@ -27,7 +27,7 @@ import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
 import DemoGuide from './demo/DemoGuide'
 import { readDemo } from './demo/flow'
-import { AREAS, MAIN_NAV, PHONE_TABS, SECTIONS, canUse, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
+import { AREAS, SECTIONS, canUse, forRound, menuOf, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
 import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
 import { Banner, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
@@ -189,14 +189,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // The guided demo is also embedded in blog posts, which never talk about AI:
   // the optional AI-credits section stays out of its navigation.
   const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
-  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai'))
-  const pick = (ids: readonly SectionId[]) => ids.flatMap((id) => visible.filter((s) => s.id === id))
-  const main = pick(MAIN_NAV)
-  const tabs = pick(PHONE_TABS)
-  // What the sidebar folds away, what is built before what is still coming.
-  const others = [...AREAS.flatMap((a) => visible.filter((s) => s.group !== 'account' && !MAIN_NAV.includes(s.id) && (s.area ?? 'home') === a.id))].sort((a, b) => Number(!!a.soon) - Number(!!b.soon))
-  const more = [...main.filter((s) => !PHONE_TABS.includes(s.id)), ...others, ...visible.filter((s) => s.group === 'account')]
-  const account = visible.filter((s) => s.group === 'account')
+  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai')).map((s) => (rounds ? forRound(s) : s))
+  const { main, tabs, others, account } = menuOf(visible, rounds)
+  const more = [...main.filter((s) => !tabs.includes(s)), ...others, ...account]
   const initials = data.own ? initialsOf(data.account.name) : data.account.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
   const moreActive = more.some((s) => s.id === section)
   const othersActive = others.some((s) => s.id === section)
@@ -322,13 +317,19 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
           </div>
           <div className="hidden lg:flex flex-col gap-0.5">
             {main.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
-            <QuickAccessNav quick={quick} runner={runner} allowed={allowed} />
+            <QuickAccessNav quick={quick} runner={runner} allowed={allowed} round={rounds} />
             <details className="mt-4 group" open={othersActive || undefined} data-testid="ws-more-sections">
               <summary className="list-none cursor-pointer flex items-center gap-1.5 h-[32px] px-2.5 rounded-[7px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)]">
-                <ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{tx('More sections')}
+                <ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{rounds ? tx('All tools') : tx('More sections')}
               </summary>
               <div className="mt-0.5 flex flex-col gap-0.5">
-                {others.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
+                {rounds
+                  ? AREAS.map((a) => { const own = others.filter((s) => (s.area ?? 'home') === a.id); return own.length > 0 && (
+                    <div key={a.id} role="group" aria-label={a.label ? tx(a.label) : undefined} className="flex flex-col gap-0.5">
+                      {a.label && <p aria-hidden className="mt-2.5 mb-0.5 px-2.5 text-[12px] font-medium text-[var(--text-faint)]">{tx(a.label)}</p>}
+                      {own.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
+                    </div>) })
+                  : others.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
               </div>
             </details>
           </div>

@@ -8,6 +8,7 @@ import { Avatars } from '../../work/People'
 import { Due, QuickAdd, reviewText } from '../../work/parts'
 import type { Work } from '../../work/useWork'
 import { openWorkspace } from '../MyChecklist'
+import { useRoundOn } from '../round/on'
 import { useJ } from './strings'
 
 export const tasksOf = (items: readonly WorkItem[], projectId: string): WorkItem[] =>
@@ -16,7 +17,7 @@ export const tasksOf = (items: readonly WorkItem[], projectId: string): WorkItem
 const DONE_SHOWN = 5
 
 export default function ProjectTasks({ work, projectId, closed }: { work: Work; projectId: string; closed?: boolean }) {
-  const tx = useTx(), j = useJ()
+  const tx = useTx(), j = useJ(), round = useRoundOn()
   const mine = tasksOf(work.items, projectId)
   const open = mine.filter(isOpen).sort((a, b) => (a.due ?? '9').localeCompare(b.due ?? '9') || b.n - a.n)
   const allDone = mine.filter((i) => !isOpen(i)).sort((a, b) => b.updated.localeCompare(a.updated))
@@ -41,7 +42,7 @@ export default function ProjectTasks({ work, projectId, closed }: { work: Work; 
           </ul>
         </Panel>
       )}
-      {mine.length > 0 && <div className="mt-3 flex flex-wrap items-center gap-3"><Quiet onClick={() => openWorkspace('work')}>{j('All tasks')}</Quiet>{hiddenDone > 0 && <span className="text-[12.5px] text-[var(--text-dim)]">{j('Done, not shown here: {{n}}', { n: hiddenDone })}</span>}</div>}
+      {(mine.length > 0 || round) && <div className="mt-3 flex flex-wrap items-center gap-3"><Quiet onClick={() => openWorkspace('work')}>{j('All tasks')}</Quiet>{hiddenDone > 0 && <span className="text-[12.5px] text-[var(--text-dim)]">{j('Done, not shown here: {{n}}', { n: hiddenDone })}</span>}</div>}
     </div>
   )
 }

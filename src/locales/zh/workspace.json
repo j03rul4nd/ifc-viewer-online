@@ -2456,5 +2456,7 @@
   "P03": "P03",
   "P04": "P04",
   "P05": "P05",
-  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "API 方案每月包含 {{included}} 次检查，超出后每次检查 {{perCheck}}。每个文件无论大小都算一次检查。"
+  "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "API 方案每月包含 {{included}} 次检查，超出后每次检查 {{perCheck}}。每个文件无论大小都算一次检查。",
+  "Today": "今天",
+  "All tools": "所有工具"
 }
