@@ -1,7 +1,7 @@
 // The one question on the way in, and only when there is one: which model is
 // this a version of. What is already known is said, not asked.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Dialog, Primary, Quiet, inputClass } from '../../ui'
 import { useTx } from '../../i18n'
 import { useProjects } from '../../../../lib/workspace/projects/store'
@@ -37,6 +37,13 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const find = (id: string): Project | undefined => projects.find((x) => x.id === id)
   // Every other project of theirs, for a file that says nothing about itself.
   const rest = projects.filter((x) => !x.archived && !candidates.some((c) => c.projectId === x.id))
+
+  // The keyboard starts on the answer, not on the way out; and again when the question changes.
+  useEffect(() => {
+    const box = [...document.querySelectorAll('[role="dialog"]')].pop(), all = (q: string): HTMLElement[] => [...(box?.querySelectorAll<HTMLElement>(q) ?? [])]
+    if (screen === 'confirm' || screen === 'twin') all('button').pop()?.focus()
+    else if (screen === 'choose') (all('input[type=radio]:checked')[0] ?? all('input[type=radio]')[0])?.focus()
+  }, [screen])
 
   const join = (c: Pick<IntakeCandidate, 'projectId' | 'stream' | 'label'>): Answer => ({ to: { projectId: c.projectId, stream: c.stream, discipline }, where: `${find(c.projectId)?.name ?? ''} · ${c.label}` })
   const create = (): Answer => ({ to: { newProject: { ...blankForm(), name: name.trim(), discipline: disciplineText(r, discipline), minScore: null }, discipline }, where: `${name.trim()} · v1` })

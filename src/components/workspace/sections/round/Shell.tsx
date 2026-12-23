@@ -84,6 +84,8 @@ const projectHere = (): string | undefined => /\/workspace\/projects\/([^/]+)/.e
 export default function RoundShell() {
   const r = useR(), over = useDropAnywhere(), lines = useLines()
   const asking = lines.find((l) => l.state === 'asking')
+  // The one with a question is in its dialog.
+  const bar = lines.filter((l) => l !== asking)
   const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || l.state === 'asking')
   // Where the person was when they said yes: the round opens by itself only if they are still there.
   const stayed = useRef(new Map<number, string>())
@@ -111,24 +113,24 @@ export default function RoundShell() {
   return (
     <>
       {over && (
-        <div className="fixed inset-0 z-[60] p-3 sm:p-5 pointer-events-none bg-[var(--overlay)]" data-testid="round-drop">
+        <div className="fixed inset-0 z-[60] p-3 sm:p-5 pointer-events-none bg-[color-mix(in_srgb,var(--bg)_90%,transparent)]" data-testid="round-drop">
           {/* A viewer inside a frame would take the file for itself. */}
           <style>{'iframe{pointer-events:none!important}'}</style>
           <div className="h-full grid place-items-center rounded-[14px] border-2 border-dashed border-[var(--accent)]">
-            <p className="rounded-[10px] bg-[var(--surface)] px-6 py-4 text-[18px] font-semibold">{r('Drop the version')}</p>
+            <p className="text-[22px] font-semibold">{r('Drop the version')}</p>
           </div>
         </div>
       )}
       {/* The name comes with the question: one at a time. */}
       {asking && <IntakeDialog key={asking.id} line={asking} here={projectHere()} onAnswer={(a) => { if (a) note(asking.id); session.answer(asking.id, a) }} />}
       <p className="sr-only" role="status" aria-live="polite">{said}</p>
-      {lines.length > 0 && (
+      {bar.length > 0 && (
         <>
           {/* Room at the end of the page for the bar. */}
-          <div aria-hidden style={{ height: Math.min(3, lines.length) * 66 + 16 }} />
+          <div aria-hidden style={{ height: Math.min(3, bar.length) * 66 + 16 }} />
           <section aria-label={r('Versions being prepared')} data-testid="round-dock"
             className="fixed z-20 inset-x-3 bottom-[calc(68px+env(safe-area-inset-bottom))] md:bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[560px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-xl">
-            <ul className="max-h-[40dvh] overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{lines.map((l) => <Row key={l.id} l={l} />)}</ul>
+            <ul className="max-h-[40dvh] overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{bar.map((l) => <Row key={l.id} l={l} />)}</ul>
           </section>
         </>
       )}
