@@ -15,6 +15,7 @@ import type { Family, Lang, PageCopy, Section } from './core-landings/types'
 import { readXmp } from './image-metadata'
 import { landingFiles, literalColours } from './landing-chrome'
 import { DEFAULT_RULES, RULE_COUNT } from '../../src/types'
+import { FREE_PREVIEW_ISSUES } from '../../src/lib/clash/quality'
 import { SOLIBRI_SLUG, VALIDATOR_SLUG, validatorLabel } from '../../src/lib/localized-landings'
 import { deliveryDemo, DELIVERY_LINK_LABEL } from './delivery-demo'
 import { DELIVERY_FAMILIES } from './generate-core-landings'
@@ -196,6 +197,47 @@ describe('core landings: pictures', () => {
       expect(xml.split(`<loc>${pageUrl(f, l)}</loc>`).length - 1, `${f}/${l}`).toBe(1)
     })
     for (const f of FAMILIES) for (const id of FAMILY_SHOTS[f]) for (const l of LANGS) expect(xml).toContain(`<image:loc>${imgUrl(inLang(SHOTS[id], l))}</image:loc>`)
+  })
+})
+
+describe('core landings: the Solibri page answers what the long comparison answered', () => {
+  it('has the decision matrix, with the jobs for Solibri first and every row naming one tool', () => {
+    for (const l of LANGS) {
+      const [comparison, matrix] = page('solibri', l).sections
+      if (comparison.kind !== 'table' || matrix.kind !== 'table') throw new Error(`${l}: comparison and matrix expected first`)
+      expect(comparison.rows, l).toHaveLength(9)
+      const tools = matrix.rows.map((r) => r[1])
+      expect(tools, l).toHaveLength(14)
+      expect(tools.slice(0, 7), l).toEqual(Array(7).fill('Solibri'))
+      for (const t of tools.slice(7)) expect(t, l).toMatch(/^IFC Viewer Online/)
+    }
+  })
+  it('plays its two clips in the page language, each once, with a caption', () => {
+    for (const l of LANGS) {
+      const html = render('solibri', l)
+      for (const id of ['ad-clash', 'ad-health']) {
+        expect(html.split(`data-clip="${id}"`).length - 1, `${l} ${id}`).toBe(1)
+        const figure = html.split(`data-clip="${id}"`)[1].split('</figure>')[0]
+        expect(figure, `${l} ${id}`).toContain(`/media/launch/${l}/${id}.mp4`)
+        expect(figure, `${l} ${id}`).toMatch(/<figcaption>[^<]{20,}<\/figcaption>/)
+        expect(existsSync(join(PUBLIC, 'media/launch', l, `${id}.mp4`)), `${l} ${id}`).toBe(true)
+      }
+    }
+  })
+  it('states the clash preview as it is in the product: between models, first issues listed', () => {
+    for (const l of LANGS) {
+      const p = page('solibri', l)
+      const clash = (p.sections[0] as { rows: string[][] }).rows[2][2]
+      expect(clash, l).toContain(String(FREE_PREVIEW_ISSUES))
+      expect(clash, l).toContain('Pro')
+    }
+    expect(text(render('solibri', 'en'))).not.toMatch(/no (geometric )?clash detection|clash detection between models, or/i)
+  })
+  it('repeats no heading and no question', () => {
+    for (const l of LANGS) {
+      const p = page('solibri', l), all = [...p.sections.map((s) => s.h2), ...p.faq.map((x) => x[0])]
+      expect(new Set(all).size, l).toBe(all.length)
+    }
   })
 })
 

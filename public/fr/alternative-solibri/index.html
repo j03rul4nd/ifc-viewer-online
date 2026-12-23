@@ -121,7 +121,7 @@
           "name": "IFC Viewer Online remplace-t-il Solibri ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Pour contrôler un IFC avant sa livraison (identifiants, structure spatiale, noms, propriétés, IDS), oui. Pour la détection de clashs entre disciplines, les règles personnalisées et la gouvernance sur plusieurs projets, non : c’est à cela que servent Solibri Essential et Advanced."
+            "text": "Pour contrôler un IFC avant sa livraison (identifiants, structure spatiale, noms, propriétés, IDS), oui. Pour les règles personnalisées et la gouvernance sur plusieurs projets, non : c’est à cela que servent Solibri Advanced et Premium (solibri.com/pricing, consulté le 2026-11-10). La détection de clashs entre modèles est ici un aperçu qui liste les 20 premiers groupes d’anomalies."
           }
         },
         {
@@ -153,7 +153,7 @@
           "name": "Que fait Solibri que cet outil ne fait pas ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "La détection de clashs sur la géométrie réelle et entre modèles, des règles écrites pour votre organisation, des règles de métré, les modèles Revit natifs, les serveurs BCF et les connexions aux CDE, et une offre entièrement hors ligne. Voir le tableau ci-dessus."
+            "text": "Des règles écrites pour votre organisation, des règles de métré, les modèles Revit natifs, les serveurs BCF et les connexions aux CDE, et une offre entièrement hors ligne. Voir le tableau ci-dessus."
           }
         },
         {
@@ -162,6 +162,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Oui, et cette répartition est courante : les auteurs et les clients contrôlent un fichier dans le navigateur avant son envoi, et l’équipe de coordination fait tourner Solibri sur le modèle fédéré."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Contrôle-t-il les IDS comme Solibri ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Les deux contrôlent les IDS. IFC Viewer Online valide les fichiers IDS 1.0 avec les six facettes, gratuitement et sans licence par poste. Solibri vérifie les propriétés requises par rapport aux définitions IDS dans Essential, et ajoute des workflows IDS, un éditeur IDS et un validateur IDS dans Advanced (solibri.com/pricing, consulté le 2026-11-10)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Lequel choisir pour un modèle qui ne doit pas sortir de l’entreprise ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "IFC Viewer Online lit le fichier dans le navigateur et ne le téléverse pas. Pour le vérifier, ouvrez les outils de développement (F12), allez dans l’onglet Réseau et chargez le modèle : aucune requête ne transporte le fichier. Avec Solibri, cela dépend du produit : WebChecker téléverse l’IFC et stocke les données dans l’UE ou aux États-Unis, tandis que Security+ est décrit comme isolé du réseau et entièrement hors ligne (solibri.com/solutions/webchecker et solibri.com/pricing, consultés le 2026-11-10)."
           }
         }
       ]
@@ -563,7 +579,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <tbody>
             <tr><th scope="row">Prix</th><td data-h="Solibri">Starter 99 €, Essential 1428 €, Advanced 2109 €, Premium 2772 € : prix de départ par licence et par an. Security+ sur demande</td><td data-h="IFC Viewer Online">Gratuit. Les offres payantes pour les fonctions serveur ne sont pas encore en vente</td></tr>
             <tr><th scope="row">Contrôle de modèles</th><td data-h="Solibri">À partir d’Essential. Starter sert à visualiser les modèles et à examiner les résultats : « Model checking is performed in Solibri Essential, Advanced, or Premium »</td><td data-h="IFC Viewer Online">Inclus : 44 règles fixes, 25 actives par défaut</td></tr>
-            <tr><th scope="row">Détection de clashs</th><td data-h="Solibri">Essential : contrôle des clashs par règles, clashs durs et clashs souples. Advanced : une matrice de clashs entre disciplines avec tolérances</td><td data-h="IFC Viewer Online">Boîtes englobantes uniquement, à l’intérieur d’un seul modèle, chevauchement de 5 cm, jusqu’à 800 éléments et 100 résultats. Désactivée par défaut</td></tr>
+            <tr><th scope="row">Détection de clashs</th><td data-h="Solibri">Essential : contrôle des clashs par règles, clashs durs et clashs souples. Advanced : une matrice de clashs entre disciplines avec tolérances</td><td data-h="IFC Viewer Online">Aperçu : clashs durs et distances minimales entre modèles, sur la géométrie réelle. Tous les comptages sont complets et les 20 premiers groupes d’anomalies sont listés ; la liste complète et les exports font partie de Pro</td></tr>
             <tr><th scope="row">Vos propres règles</th><td data-h="Solibri">Advanced et Premium : « Custom rule creation and modification »</td><td data-h="IFC Viewer Online">Pas d’éditeur de règles. Vous pouvez activer ou désactiver des règles, changer leur sévérité et définir des modèles de nommage et des jeux de propriétés requis ; tout le reste s’exprime en IDS</td></tr>
             <tr><th scope="row">IDS</th><td data-h="Solibri">Essential contrôle les propriétés requises par rapport à des définitions IDS. Advanced ajoute des workflows IDS, un éditeur IDS et un validateur IDS</td><td data-h="IFC Viewer Online">IDS 1.0 avec ses six facettes. Trois restrictions (totalDigits, fractionDigits, whiteSpace) ne sont pas lues</td></tr>
             <tr><th scope="row">BCF</th><td data-h="Solibri">À partir d’Essential : « BCF issue management and CDE integrations »</td><td data-h="IFC Viewer Online">Lit et écrit les fichiers BCF 2.1 et 3.0. Pas de connexion à un serveur BCF ni à un CDE</td></tr>
@@ -572,10 +588,76 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Sans internet</th><td data-h="Solibri">Security+ : « Fully offline operation (no telemetry) »</td><td data-h="IFC Viewer Online">La page se charge depuis internet ; le fichier n’est pas téléversé. Il existe une <a href="/fr/validateur-ifc-sur-site/">installation sur site</a></td></tr>
           </tbody>
         </table></div>
-        <p class="after">Choisissez Solibri quand vous coordonnez plusieurs disciplines et qu’il vous faut une vraie détection de clashs, quand votre organisation écrit ses propres règles, ou quand le contrôle doit être encadré sur de nombreux projets. Rien sur cette page ne fait cela.</p>
+        <p class="after">Choisissez Solibri quand vous coordonnez plusieurs disciplines et qu’il vous faut une vraie détection de clashs, quand votre organisation écrit ses propres règles, ou quand le contrôle doit être encadré sur de nombreux projets. L’aperçu des clashs proposé ici ne remplace pas ce travail.</p>
         <p class="after">Choisissez IFC Viewer Online quand vous voulez savoir aujourd’hui si un IFC est bon à envoyer : identifiants, structure, noms, propriétés, votre IDS. C’est aussi l’outil des personnes qui gravitent autour d’une équipe Solibri sans avoir de licence : l’architecte qui exporte le modèle, le client qui le reçoit.</p>
         <p class="after">Beaucoup d’équipes utiliseront les deux : un contrôle rapide dans le navigateur avant l’export, et Solibri pour la coordination.</p>
         <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/starter" rel="nofollow noopener">solibri.com/products/starter</a>, <a href="https://www.solibri.com/products/essential" rel="nofollow noopener">solibri.com/products/essential</a>, <a href="https://www.solibri.com/products/advanced" rel="nofollow noopener">solibri.com/products/advanced</a> · consulté le <time datetime="2026-11-10">2026-11-10</time></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Matrice de décision</p>
+        <h2>Quand Solibri est le meilleur choix, et quand le navigateur suffit</h2>
+        <p class="sub">Une tâche par ligne : d’abord celles qui relèvent de Solibri, puis celles qui ne demandent pas de licence.</p>
+        <div class="table-wrap"><table class="cmp">
+          <thead><tr><th scope="col"></th><th scope="col">Outil</th><th scope="col">Pourquoi</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Des règles sur mesure tirées de votre BEP ou de votre EIR</th><td data-h="Outil">Solibri</td><td data-h="Pourquoi">Il a un éditeur de règles, dans Advanced et Premium. Ici, les 44 règles sont fixes et vous ne pouvez ajouter que ce qu’un IDS sait exprimer.</td></tr>
+            <tr><th scope="row">La détection de clashs entre disciplines au quotidien</th><td data-h="Outil">Solibri</td><td data-h="Pourquoi">Clashs durs et souples à partir d’Essential et matrice de clashs avec tolérances dans Advanced, à côté de vos règles et de vos anomalies. Ici, c’est un aperçu.</td></tr>
+            <tr><th scope="row">L’extraction de quantités et d’informations selon vos propres règles</th><td data-h="Outil">Solibri</td><td data-h="Pourquoi">QTO / ITO fait partie d’Advanced. Ici, seules les quantités déjà présentes dans le fichier sont additionnées.</td></tr>
+            <tr><th scope="row">Des anomalies BCF suivies jusqu’à leur clôture</th><td data-h="Outil">Solibri</td><td data-h="Pourquoi">Gestion des anomalies BCF avec intégrations CDE, à partir d’Essential. Ici, il n’y a pas de serveur derrière les fichiers BCF.</td></tr>
+            <tr><th scope="row">Les mêmes contrôles sur de nombreux projets et équipes</th><td data-h="Outil">Solibri</td><td data-h="Pourquoi">Standards de validation reproductibles et cadres centralisés, dans Advanced et Premium.</td></tr>
+            <tr><th scope="row">Un réseau sans accès à internet</th><td data-h="Outil">Solibri</td><td data-h="Pourquoi">L’offre Security+ fonctionne entièrement hors ligne. Si des règles fixes et l’IDS suffisent, ce validateur existe aussi en <a href="/fr/validateur-ifc-sur-site/">installation sur site</a>.</td></tr>
+            <tr><th scope="row">Un contrat qui exige Solibri nommément</th><td data-h="Outil">Solibri</td><td data-h="Pourquoi">Si le client n’accepte que son résultat comme preuve, aucun autre outil ne le remplace pour cette livraison.</td></tr>
+            <tr><th scope="row">Un contrôle rapide d’un modèle avant livraison</th><td data-h="Outil">IFC Viewer Online</td><td data-h="Pourquoi">Rien à installer, et le Health Score montre d’un coup d’œil l’état du fichier.</td></tr>
+            <tr><th scope="row">Un contrôle IDS 1.0</th><td data-h="Outil">IFC Viewer Online</td><td data-h="Pourquoi">Les six facettes, testées sur les cas de test officiels de buildingSMART, sans licence par poste.</td></tr>
+            <tr><th scope="row">Un modèle qui ne doit pas être téléversé</th><td data-h="Outil">IFC Viewer Online</td><td data-h="Pourquoi">Le fichier est lu sur votre propre appareil, et vous pouvez le vérifier dans le navigateur.</td></tr>
+            <tr><th scope="row">Des GUID cassés ou des valeurs de propriétés fausses</th><td data-h="Outil">IFC Viewer Online</td><td data-h="Pourquoi">Vous les corrigez sans repasser par le logiciel de modélisation et vous exportez l’IFC corrigé.</td></tr>
+            <tr><th scope="row">Un consultant qui relit le modèle d’un client</th><td data-h="Outil">IFC Viewer Online</td><td data-h="Pourquoi">Il s’ouvre dans n’importe quel navigateur, sans logiciel à installer ni licence à attribuer.</td></tr>
+            <tr><th scope="row">Des contrôles IFC dans votre propre portail</th><td data-h="Outil">IFC Viewer Online (SDK)</td><td data-h="Pourquoi">Un SDK public avec une API JavaScript, gratuit à intégrer.</td></tr>
+            <tr><th scope="row">Enseigner l’IFC à des étudiants ou à de nouveaux coordinateurs</th><td data-h="Outil">IFC Viewer Online</td><td data-h="Pourquoi">Gratuit, rien à installer, et le résultat est immédiat.</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="shot clip" data-clip="ad-clash">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/fr/ad-clash.jpg" aria-label="Détection de clashs entre modèles" style="display:block;width:100%;height:auto">
+            <source src="/media/launch/fr/ad-clash.mp4" type="video/mp4" />
+          </video>
+          <figcaption>L’aperçu des clashs : conflits entre disciplines, regroupés par anomalie. Tous les comptages sont complets et les 20 premiers groupes sont listés.</figcaption>
+        </figure>
+        <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/essential" rel="nofollow noopener">solibri.com/products/essential</a>, <a href="https://www.solibri.com/products/advanced" rel="nofollow noopener">solibri.com/products/advanced</a> · consulté le <time datetime="2026-11-10">2026-11-10</time></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Dans un projet</p>
+        <h2>Comment les deux se complètent</h2>
+        <p class="sub">Trois répartitions courantes. Le navigateur filtre tôt, et Solibri reçoit les modèles qui méritent d’être coordonnés.</p>
+        <div class="cols">
+          <div class="col"><h3>Agence d’architecture, de 5 à 30 personnes</h3><ul>
+            <li>Exportez l’IFC et contrôlez-le dans le navigateur : les règles, le Health Score et, si l’EIR en prévoit un, l’IDS.</li>
+            <li>S’il échoue, corrigez-le dans le logiciel de modélisation, ou réparez ici les GUID et les propriétés, puis contrôlez-le à nouveau.</li>
+            <li>Solibri devient rentable quand des règles communes à plusieurs projets font gagner plus que le prix de la licence, ou quand un contrat l’exige.</li>
+          </ul></div>
+          <div class="col"><h3>Entreprise générale avec plusieurs disciplines</h3><ul>
+            <li>Chaque modèle de discipline passe d’abord par le navigateur. En dessous du Health Score convenu, il retourne à son auteur.</li>
+            <li>Les sous-traitants sans licence contrôlent leur propre fichier avant de l’envoyer.</li>
+            <li>Solibri applique vos règles et la coordination aux modèles qui passent, et les anomalies repartent en BCF.</li>
+          </ul></div>
+          <div class="col"><h3>Client ou maître d’ouvrage qui reçoit des modèles</h3><ul>
+            <li>Ouvrez l’IFC reçu sans le téléverser et contrôlez-le avec l’IDS du contrat.</li>
+            <li>Comparez le Health Score au seuil d’acceptation que vous avez fixé.</li>
+            <li>S’il échoue, renvoyez-le avec le fichier BCF ou le rapport. Si le contrat demande Solibri, cette vérification formelle vient ensuite.</li>
+          </ul></div>
+        </div>
+        <figure class="shot clip" data-clip="ad-health">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/fr/ad-health.jpg" aria-label="Health Score : quoi corriger d’abord" style="display:block;width:100%;height:auto">
+            <source src="/media/launch/fr/ad-health.mp4" type="video/mp4" />
+          </video>
+          <figcaption>Le premier filtre : une note pour la santé du modèle, et les règles derrière.</figcaption>
+        </figure>
+        <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a> · consulté le <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
     </section>
 
@@ -600,9 +682,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <li>Des contrôles IDS 1.0 et cinq profils de validation intégrés, de la livraison de base à l’ISO 19650 et au LOD 300.</li>
             <li>Des corrections automatiques pour les GlobalId et les noms, la modification manuelle des noms et des valeurs de propriétés, et l’IFC corrigé.</li>
             <li>Les constats en BCF 2.1, CSV, JSON, rapport HTML ou feuille de calcul COBie.</li>
+            <li>Plusieurs modèles ouverts ensemble, et les changements entre deux versions d’un modèle.</li>
+            <li>Le modèle en GLB, pour le web ou la visualisation.</li>
           </ul></div>
           <div class="col"><h3>Vous n’obtenez pas</h3><ul>
-            <li>La détection de clashs entre modèles, ni au niveau de la géométrie réelle.</li>
+            <li>La liste complète des clashs et ses exports. L’aperçu compte tous les clashs entre modèles et liste les 20 premiers groupes d’anomalies.</li>
             <li>Un éditeur de règles, le contrôle réglementaire (accessibilité, incendie, issues de secours) ou l’analyse des espaces.</li>
             <li>Un suivi des problèmes avec attribution sur un serveur. Les fichiers BCF s’échangent à la main.</li>
             <li>Les fichiers de 2 Go ou plus. La limite dépend de la mémoire de votre ordinateur.</li>
@@ -642,14 +726,16 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">FAQ</p>
         <h2>Questions</h2>
         <div class="faq">
-          <div><h3>IFC Viewer Online remplace-t-il Solibri ?</h3><p>Pour contrôler un IFC avant sa livraison (identifiants, structure spatiale, noms, propriétés, IDS), oui. Pour la détection de clashs entre disciplines, les règles personnalisées et la gouvernance sur plusieurs projets, non : c’est à cela que servent Solibri Essential et Advanced.</p></div>
+          <div><h3>IFC Viewer Online remplace-t-il Solibri ?</h3><p>Pour contrôler un IFC avant sa livraison (identifiants, structure spatiale, noms, propriétés, IDS), oui. Pour les règles personnalisées et la gouvernance sur plusieurs projets, non : c’est à cela que servent Solibri Advanced et Premium (solibri.com/pricing, consulté le 2026-11-10). La détection de clashs entre modèles est ici un aperçu qui liste les 20 premiers groupes d’anomalies.</p></div>
           <div><h3>Combien coûte Solibri ?</h3><p>Solibri publie des prix de départ par licence et par an : Starter 99 €, Essential 1428 €, Advanced 2109 € et Premium 2772 €. Le prix de Security+ est sur demande (solibri.com/pricing, consulté le 2026-11-10).</p></div>
           <div><h3>Existe-t-il une version gratuite de Solibri ?</h3><p>Solibri Anywhere, qui avait une version gratuite, est désormais un ancien produit et n’est plus proposé aux nouveaux clients ; les utilisateurs gratuits existants peuvent conserver les versions antérieures à la 26.4.0 (solibri.com/products/legacy-products, consulté le 2026-11-10). L’offre actuelle la moins chère est Starter, à 99 € par an.</p></div>
           <div><h3>L’offre Starter à 99 € contrôle-t-elle les modèles ?</h3><p>D’après Solibri, Starter sert à l’inspection visuelle et à l’examen de résultats produits par d’autres : « Model checking is performed in Solibri Essential, Advanced, or Premium » (solibri.com/products/starter, consulté le 2026-11-10).</p></div>
-          <div><h3>Que fait Solibri que cet outil ne fait pas ?</h3><p>La détection de clashs sur la géométrie réelle et entre modèles, des règles écrites pour votre organisation, des règles de métré, les modèles Revit natifs, les serveurs BCF et les connexions aux CDE, et une offre entièrement hors ligne. Voir le tableau ci-dessus.</p></div>
+          <div><h3>Que fait Solibri que cet outil ne fait pas ?</h3><p>Des règles écrites pour votre organisation, des règles de métré, les modèles Revit natifs, les serveurs BCF et les connexions aux CDE, et une offre entièrement hors ligne. Voir le tableau ci-dessus.</p></div>
           <div><h3>Puis-je utiliser les deux ?</h3><p>Oui, et cette répartition est courante : les auteurs et les clients contrôlent un fichier dans le navigateur avant son envoi, et l’équipe de coordination fait tourner Solibri sur le modèle fédéré.</p></div>
+          <div><h3>Contrôle-t-il les IDS comme Solibri ?</h3><p>Les deux contrôlent les IDS. IFC Viewer Online valide les fichiers IDS 1.0 avec les six facettes, gratuitement et sans licence par poste. Solibri vérifie les propriétés requises par rapport aux définitions IDS dans Essential, et ajoute des workflows IDS, un éditeur IDS et un validateur IDS dans Advanced (solibri.com/pricing, consulté le 2026-11-10).</p></div>
+          <div><h3>Lequel choisir pour un modèle qui ne doit pas sortir de l’entreprise ?</h3><p>IFC Viewer Online lit le fichier dans le navigateur et ne le téléverse pas. Pour le vérifier, ouvrez les outils de développement (F12), allez dans l’onglet Réseau et chargez le modèle : aucune requête ne transporte le fichier. Avec Solibri, cela dépend du produit : <a href="/fr/alternative-solibri-webchecker/">WebChecker</a> téléverse l’IFC et stocke les données dans l’UE ou aux États-Unis, tandis que Security+ est décrit comme isolé du réseau et entièrement hors ligne (solibri.com/solutions/webchecker et solibri.com/pricing, consultés le 2026-11-10).</p></div>
         </div>
-        <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/legacy-products" rel="nofollow noopener">solibri.com/products/legacy-products</a>, <a href="https://www.solibri.com/products/starter" rel="nofollow noopener">solibri.com/products/starter</a> · consulté le <time datetime="2026-11-10">2026-11-10</time></p>
+        <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/legacy-products" rel="nofollow noopener">solibri.com/products/legacy-products</a>, <a href="https://www.solibri.com/products/starter" rel="nofollow noopener">solibri.com/products/starter</a>, <a href="https://www.solibri.com/solutions/webchecker" rel="nofollow noopener">solibri.com/solutions/webchecker</a> · consulté le <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
     </section>
 

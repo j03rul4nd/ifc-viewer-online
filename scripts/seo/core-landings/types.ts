@@ -14,10 +14,13 @@ export type SourceKey =
   | 'solibriPricing' | 'solibriLegacy' | 'solibriStarter' | 'solibriEssential' | 'solibriAdvanced' | 'solibriWebchecker'
   | 'flinkerViewer'
 
+/** A launch clip shown under a section: `id` is its id in public/media/launch and is not translated. */
+export interface SectionClip { id: string; title: string; cap: string }
+
 /** Two or three lists side by side: what it checks / what it does not. */
-export interface ColsSection { kind: 'cols'; label: string; h2: string; sub?: string; cols: { h: string; items: string[] }[]; sources?: SourceKey[] }
+export interface ColsSection { kind: 'cols'; label: string; h2: string; sub?: string; cols: { h: string; items: string[] }[]; clip?: SectionClip; sources?: SourceKey[] }
 /** A table; the first column is the row header. `after` is prose under it (the verdict). */
-export interface TableSection { kind: 'table'; label: string; h2: string; sub?: string; head: string[]; rows: string[][]; after?: string[]; sources?: SourceKey[] }
+export interface TableSection { kind: 'table'; label: string; h2: string; sub?: string; head: string[]; rows: string[][]; after?: string[]; clip?: SectionClip; sources?: SourceKey[] }
 /** Paragraphs. */
 export interface TextSection { kind: 'text'; label: string; h2: string; ps: string[]; sources?: SourceKey[] }
 /** Numbered steps. */
