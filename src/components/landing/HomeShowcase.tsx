@@ -23,7 +23,7 @@ export function HeroFigure({ lang }: { lang: string }) {
   const tall = clip('cover-tall', homeLang(lang)) // phones: the upright film, so its words can be read
   const sceneHref = `${import.meta.env.BASE_URL}${HERO_SCENE_QUERY}`
   return (
-    <figure className="m-0 mt-8 sm:mt-11" data-testid="hero-figure">
+    <figure className="m-0 mt-8 sm:mt-10" data-testid="hero-figure">
       <HeroFilm name="shanghai" lang={lang} alt={c.heroAlt} picture={(
           <picture>
             <source media="(max-width: 639px)" type="image/webp" srcSet={`${import.meta.env.BASE_URL}${tall.poster.slice(1)}`} width={tall.width} height={tall.height} />
@@ -80,7 +80,7 @@ export function CompareSection({ lang, solibriHref }: { lang: string; solibriHre
       <div className="max-w-[1200px] mx-auto">
         <div className="max-w-[720px] mb-8 sm:mb-10">
           <div className="text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5">{c.label}</div>
-          <h2 id="compare-heading" className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>
+          <h2 id="compare-heading" className="font-medium tracking-[-0.042em] leading-[1.06] m-0 text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>
             {c.title}
           </h2>
           <p className="text-[14px] sm:text-[16px] text-[var(--text-dim)] mt-3 mb-0 leading-[1.55]">{c.sub}</p>

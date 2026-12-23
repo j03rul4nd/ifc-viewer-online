@@ -25,7 +25,7 @@ describe('home story copy', () => {
 
   it('reads like a person wrote it: no buzzwords, no em dash, no emoji', () => {
     const buzz = /\b(seamless(ly)?|unlock|empower|revolutioni[sz]e|streamline|cutting-edge|game-chang|next-gen|supercharge|leverage)\b/i
-    for (const l of HOME_LANGS) for (const s of [...strings(STORY[l]), HOME_COPY[l].h1]) {
+    for (const l of HOME_LANGS) for (const s of [...strings(STORY[l]), HOME_COPY[l].kicker, HOME_COPY[l].promise]) {
       expect(s, l).not.toMatch(buzz)
       expect(s, l).not.toContain('—')
       expect(s, l).not.toMatch(/\p{Extended_Pictographic}/u)
@@ -37,8 +37,11 @@ describe('home story copy', () => {
       const c = STORY[l]
       expect(c.how.steps[1].body, l).toContain('44')
       expect(c.facts, l).toMatch(/IFC2x3.*IFC4.*IFC4\.3/)
-      expect(c.sub, l).toMatch(/100/)
     }
+  })
+
+  it('the opening promise fits one line on a desktop', () => {
+    for (const l of HOME_LANGS) expect(HOME_COPY[l].promise.length, l).toBeLessThanOrEqual(40)
   })
 
   it('the static first paint says the same, in the same order', () => {

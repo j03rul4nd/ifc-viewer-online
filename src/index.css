@@ -949,3 +949,9 @@ html[data-dual] .cover-stage {
   animation: viewer-opening 160ms ease-out 300ms both;
 }
 @keyframes viewer-opening { from { opacity: 0 } }
+
+/* The home's opening line (h2). Medium, set tight: at this size on a dark page, semibold reads as
+   heavy. Scripts without Latin spacing keep their own; Thai needs room for its marks. */
+.hero-type{font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:clamp(42px,5.4vw,78px);font-weight:500;line-height:.98;letter-spacing:-.05em;text-wrap:balance;word-break:auto-phrase}
+.hero-type:lang(zh),.hero-type:lang(ja){font-size:clamp(36px,4.6vw,66px);line-height:1.14;letter-spacing:-.02em}
+.hero-type:lang(th){font-size:clamp(36px,4.6vw,66px);line-height:1.24;letter-spacing:-.01em}

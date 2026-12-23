@@ -258,8 +258,9 @@ function noscriptBlock(lang: Lang, t: LandingLocale): string {
 
   return [
     '<noscript>',
-    // Same h1 as the rendered page (home-copy.ts): search term, then the result.
-    `<h1>${esc(HOME_COPY[lang].kicker)}: ${esc(HOME_COPY[lang].h1)}</h1>`,
+    // Same two headings as the rendered page (home-copy.ts): search term, then the promise.
+    `<h1>${esc(HOME_COPY[lang].kicker)}</h1>`,
+    `<h2>${esc(HOME_COPY[lang].promise)}</h2>`,
     // Same story, same order as the page (home-story.ts).
     storyHeroHtml(lang),
     // The page's pictures, with alt text in this language (home-images.ts).
