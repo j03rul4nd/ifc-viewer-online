@@ -41,9 +41,11 @@ import {
 } from './basemap/tile-quality'
 import { createVectorOverlay, VECTOR_TILE_PX } from './basemap/vector-overlay'
 import { createScreenLabelLayer, setLabelHorizonFactor, setLabelKeepBonus, type ScreenLabelLayer } from './basemap/screen-labels'
+import { createCovers, type Cover } from './basemap/screen-covers'
 import { getMapStyle } from './basemap/map-styles'
 import { sampleCoarseN } from './coarse-dem'
 import { TILE_NATURE, setNatureStyle } from './natural-ground-shader'
+import { createTileLiftQueue } from './basemap/tile-lift-queue'
 import { createReliefBoundsPlugin, displaceTileScene, type TileRelief } from './basemap/tile-displace'
 import { gatedFetch, isNetOffline } from './net-gate'
 import { fromFragment, viaFragment } from './tile-template'
@@ -77,6 +79,15 @@ const LRU_MAX_TILES = Math.min(BUDGET.maxTiles, tileLruMax())
 /** Tile LOD planned at DPR 1 on low-memory mobile. */
 const LOW_MEMORY = isLowMemoryDevice()
 const UNLOAD_DELAY_MS = 3_000
+/** What the tile renderer says when the picture changes ('needs-render': every step of a fade). */
+const CHANGE_EVENTS = ['load-model', 'dispose-model', 'tile-visibility-change', 'needs-render'] as const
+/** Main-thread time a frame may give to laying tiles under the water. */
+const LIFT_BUDGET_MS = 4
+const eye = new THREE.Vector3()
+/** The relief alone, without what lies on it: that part follows in the queue. */
+const bare = (r: TileRelief | null): TileRelief | null => r && { ...r, ground: null }
+/** A tile shows a frame or two after it says so. */
+const CHANGE_MS = 120
 /** Rolling tile-outcome window for the degraded signal. */
 const FAIL_WINDOW = 20
 const FAIL_MIN_SAMPLES = 10
@@ -95,8 +106,11 @@ export interface BasemapEngine {
   setProvider(provider: MapProvider): void
   /** Register the active camera used for LOD/visibility selection. */
   setCamera(camera: THREE.Camera): void
-  /** Update the per-camera resolution (call on resize and projection swap). */
-  setResolution(camera: THREE.Camera, renderer: THREE.WebGLRenderer): void
+  /**
+   * Update the per-camera resolution (call on resize and projection swap).
+   * `density` is the pixel ratio to plan for, when it is not the renderer's own.
+   */
+  setResolution(camera: THREE.Camera, renderer: THREE.WebGLRenderer, density?: () => number): void
   /** Per-frame tick — schedules tile loads and LOD selection. */
   update(): void
   /**
@@ -127,12 +141,18 @@ export interface BasemapEngine {
    */
   setTint(hex: string): void
   setQuality(q: BasemapQuality): void
+  /** Tiles or names arrived or are fading: draw every frame. */
+  isChanging(): boolean
   getQuality(): BasemapQuality
   /**
    * World boxes the place names must stay off (the loaded models). Asked every
    * frame names are placed; the caller caches.
    */
   setLabelKeepOut(boxes: (() => readonly THREE.Box3[]) | null): void
+  /** World Y of the ground the names stand on (null where there is no relief). */
+  setLabelGround(groundAt: ((x: number, z: number) => number | null) | null): void
+  /** Tell the names when a frame is for a clip or a picture: panels over the page do not count then. */
+  setCapturing(is: () => boolean): void
   /** Fired when the tile failure ratio crosses/clears the degraded threshold. */
   onDegraded: ((degraded: boolean) => void) | null
   dispose(): void
@@ -181,12 +201,19 @@ export function createBasemapEngine(): BasemapEngine {
   let provider: MapProvider | null = null
   let camera: THREE.Camera | null = null
   let renderer: THREE.WebGLRenderer | null = null
+  let pixelRatio = (): number => 1
   let disposed = false
+  /** When the tiles last said the picture changes. */
+  let changedAt = -Infinity
   let quality: BasemapQuality = 'balanced'
   /** Screen-space place names (vector providers only), and their overlay. */
   let labels: ScreenLabelLayer | null = null
   let labelOverlay: { regionKeyOfTexture?: (tex: unknown) => string | undefined } | null = null
   let labelKeepOut: (() => readonly THREE.Box3[]) | null = null
+  let labelGround: ((x: number, z: number) => number | null) | null = null
+  /** What of the canvas is under the interface; names keep off it. */
+  let covers: (() => readonly Cover[]) | null = null
+  let capturing = (): boolean => false
   const viewportCss = new THREE.Vector2()
   const tint = new THREE.Color(1, 1, 1)
   /** Last resolution handed to the tiles — re-sent only when it changes. */
@@ -200,6 +227,8 @@ export function createBasemapEngine(): BasemapEngine {
   let holePlanes: THREE.Plane[] | null = null
   /** Relief the tiles stand on (WP2) and the plugin that sizes their boxes. */
   let relief: TileRelief | null = null
+  /** Tiles waiting to follow what is laid on the ground (tile-ground). */
+  const lifts = createTileLiftQueue((scene) => displaceTileScene(scene, relief))
   let reliefBounds: ReturnType<typeof createReliefBoundsPlugin> | null = null
 
   // ── Degraded signal ───────────────────────────────────────────────────────────
@@ -230,14 +259,21 @@ export function createBasemapEngine(): BasemapEngine {
       syncResolution()
     },
 
-    setResolution(cam, r) {
+    setResolution(cam, r, density) {
       if (disposed) return
+      if (renderer !== r && typeof document !== 'undefined') covers = createCovers(r.domElement)
       renderer = r
+      pixelRatio = density ?? (() => r.getPixelRatio())
       if (camera === cam) { lod = null; syncResolution() }
     },
 
     update() {
       if (disposed || !tiles || !camera) return
+      if (lifts.size > 0) {
+        const at = tiles.group.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld))
+        // A capture waits for nobody: it gets the finished ground.
+        if (lifts.run(capturing() ? Infinity : LIFT_BUDGET_MS, at.x, at.y)) changedAt = performance.now()
+      }
       // Every frame, because nothing else tells us: side panels opening, the
       // window resizing and a drag to a monitor with another DPR all change
       // the canvas without a projection swap. Two reads and a compare.
@@ -255,7 +291,13 @@ export function createBasemapEngine(): BasemapEngine {
 
     getQuality() { return quality },
 
+    isChanging() { return !!labels?.fading || performance.now() - changedAt < CHANGE_MS },
+
     setLabelKeepOut(boxes) { labelKeepOut = boxes },
+
+    setCapturing(is) { capturing = is },
+
+    setLabelGround(groundAt) { labelGround = groundAt },
 
     setTint(hex) {
       tint.set(hex)
@@ -270,10 +312,16 @@ export function createBasemapEngine(): BasemapEngine {
     },
 
     setRelief(next) {
+      const same = !!next && !!relief && next.dem === relief.dem && next.anchorM === relief.anchorM
+        && next.metresToN === relief.metresToN && next.lodDatumM === relief.lodDatumM
       relief = next
+      lifts.clear()
       if (!tiles) return
-      reliefBounds?.setRelief(relief, tiles as never)
-      tiles.forEachLoadedModel((scene) => displaceTileScene(scene, relief))
+      if (!same) {
+        reliefBounds?.setRelief(relief, tiles as never)
+        tiles.forEachLoadedModel((scene) => displaceTileScene(scene, bare(relief)))
+      }
+      if (relief?.ground) tiles.forEachLoadedModel((scene) => lifts.add(scene))
     },
 
     getAttributions() {
@@ -380,6 +428,8 @@ export function createBasemapEngine(): BasemapEngine {
     t.addEventListener('load-model', onTileLoadedTuneTextures)
     t.addEventListener('load-model', onTileLoadedTint)
     t.addEventListener('load-error', onTileError)
+    t.addEventListener('dispose-model', onTileGone)
+    for (const type of CHANGE_EVENTS) t.addEventListener(type as 'load-model', onTilesChanged)
 
     group.add(t.group)
     tiles = t
@@ -412,6 +462,9 @@ export function createBasemapEngine(): BasemapEngine {
       tiles.removeEventListener('load-model', onTileLoadedTuneTextures)
       tiles.removeEventListener('load-model', onTileLoadedTint)
       tiles.removeEventListener('load-error', onTileError)
+      tiles.removeEventListener('dispose-model', onTileGone)
+      lifts.clear()
+      for (const type of CHANGE_EVENTS) tiles.removeEventListener(type as 'load-model', onTilesChanged)
       group.remove(tiles.group)
       tiles.dispose()
       tiles = null
@@ -422,7 +475,7 @@ export function createBasemapEngine(): BasemapEngine {
   function syncResolution(): void {
     if (!tiles || !camera || !renderer) return
     renderer.getSize(cssSize)
-    const next = lodResolution(cssSize.x, cssSize.y, LOW_MEMORY ? Math.min(1, renderer.getPixelRatio()) : renderer.getPixelRatio())
+    const next = lodResolution(cssSize.x, cssSize.y, LOW_MEMORY ? Math.min(1, pixelRatio()) : pixelRatio())
     if (lod && lod.width === next.width && lod.height === next.height) return
     lod = next
     tiles.setResolution(camera, next.width, next.height)
@@ -440,14 +493,16 @@ export function createBasemapEngine(): BasemapEngine {
       let root: THREE.Object3D = group
       while (root.parent) root = root.parent
       if (root === group) return // not in a scene yet
-      root.add(labels.group)
+      root.add(labels.group, labels.spots)
     }
     const keys = visibleRegionKeys()
     renderer.getSize(viewportCss)
     tiles.group.updateMatrixWorld()
     labels.update(camera, { width: viewportCss.x, height: viewportCss.y }, keys,
-      Math.min(2, renderer.getPixelRatio()), tiles.group.matrixWorld, labelKeepOut?.(),
-      groundYUnderCamera(camera, tiles.group.matrixWorld))
+      Math.min(2, pixelRatio()), tiles.group.matrixWorld, labelKeepOut?.(),
+      groundYUnderCamera(camera, tiles.group.matrixWorld), renderer.clippingPlanes, labelGround,
+      // Panels are over the page, not in the picture, and a clip has its own size.
+      capturing() ? undefined : covers?.())
   }
 
   const groundTmp = new THREE.Vector3()
@@ -475,6 +530,10 @@ export function createBasemapEngine(): BasemapEngine {
     return keys
   }
 
+  function onTileGone(e: { scene?: THREE.Object3D }): void { if (e.scene) lifts.drop(e.scene) }
+
+  function onTilesChanged(): void { changedAt = performance.now() }
+
   function onTileSuccess(): void { pushOutcome(false) }
 
   function onTileLoadedTint(e: { scene: THREE.Object3D }): void { applyTint(e.scene) }
@@ -490,7 +549,9 @@ export function createBasemapEngine(): BasemapEngine {
   }
 
   function onTileLoadedDisplace(e: { scene: THREE.Object3D }): void {
-    if (relief) displaceTileScene(e.scene, relief)
+    if (!relief) return
+    displaceTileScene(e.scene, bare(relief))
+    if (relief.ground) lifts.add(e.scene)
   }
 
   function onTileLoadedApplyHole(e: { scene: THREE.Object3D }): void {

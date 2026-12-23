@@ -24,6 +24,7 @@
 // double precision on the CPU. Nothing procedural may use `position`.
 
 import * as THREE from 'three'
+import { WATER_SETTLES_M } from './map-water'
 import { surfaceTexture, TILE_M, type TextureFamily } from './surface-textures'
 
 /** The surfaces we can draw procedurally. */
@@ -527,6 +528,9 @@ export interface SurfaceUniforms {
   uShallowColor: { value: THREE.Color }
   uFoamM: { value: number }
   uShallowM: { value: number }
+  /** Water: what it settles into far off, and how (0 nothing, 1 that colour, 2 clear). */
+  uMapWater: { value: THREE.Color }
+  uMapWaterMode: { value: number }
   uMetresPerUnit: { value: number }
   /** Ground span of one baked tile, so shaders can rescale its slopes. */
   uTileM: { value: number }
@@ -539,6 +543,8 @@ function makeUniforms(opacity: number): SurfaceUniforms {
     uShallowColor: { value: new THREE.Color(0.46, 0.66, 0.64) },
     uFoamM: { value: 3.2 },
     uShallowM: { value: 22 },
+    uMapWater: { value: new THREE.Color() },
+    uMapWaterMode: { value: 0 },
     uMetresPerUnit: { value: 1 },
     uTileM: { value: TILE_M },
   }
@@ -620,6 +626,7 @@ export function createSurfaceMaterial(
       uniform vec3 uShallowColor;
       uniform float uFoamM;
       uniform float uShallowM;
+      ${water ? 'uniform vec3 uMapWater;\n      uniform float uMapWaterMode;' : ''}
       varying vec2 vSurf;
       varying float vRough;
       ${water ? 'varying float vShore;' : ''}
@@ -658,6 +665,15 @@ export function createSurfaceMaterial(
         // is exactly the term a hand-written water shader always gets wrong.
         float fres = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 5.0);
         diffuseColor.a = mix(uOpacity, 1.0, max(fres, w.foam));
+      `)
+      // Far off it is the map's own water (map-water): mixed in as light that
+      // leaves the surface, so neither sun nor sky tints it away from the paint.
+      f = replaceChunk(f, 'opaque_fragment', /* glsl */ `
+        float settled = uMapWaterMode < 0.5 ? 0.0
+          : smoothstep(${WATER_SETTLES_M[0].toFixed(1)}, ${WATER_SETTLES_M[1].toFixed(1)}, length(vViewPosition));
+        if (uMapWaterMode > 1.5) diffuseColor.a *= 1.0 - settled;
+        else outgoingLight = mix(outgoingLight, uMapWater, settled);
+        #include <opaque_fragment>
       `)
     } else {
       f = replaceChunk(f, 'map_fragment', /* glsl */ `

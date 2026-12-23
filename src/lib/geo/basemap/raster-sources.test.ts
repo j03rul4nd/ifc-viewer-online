@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  CADASTRE, HILLSHADE, PNOA, hillshadeAlpha, plannedRequests, squareRasterPlan, terrariumHeight, tileBoundsMercator, tileLonLatBounds,
+  CADASTRE, HILLSHADE, PNOA, hillshadeAlpha, loadRaster, plannedRequests, squareRasterPlan, terrariumHeight, tileBoundsMercator, tileLonLatBounds,
 } from './raster-sources'
 import { regionToXyz } from './vector-overlay'
 import { getMapStyle } from './map-styles'
@@ -55,7 +55,9 @@ describe('styles mixing sources', () => {
   it('hybrid puts the orthophoto under the vectors and drops ground fills', () => {
     const h = getMapStyle('hybrid')
     expect(h.rasters).toEqual([{ source: 'pnoa', placement: 'under', opacity: 1 }])
-    expect(h.layers.some((l) => l.id === 'water' || l.id === 'building' || l.id === 'park')).toBe(false)
+    expect(h.layers.some((l) => l.id === 'building' || l.id === 'park')).toBe(false)
+    // Water is painted, but beneath the photograph: seen only where there is none.
+    expect(h.layers.filter((l) => l.type === 'fill' && !('beneath' in l && l.beneath)).map((l) => l.id)).toEqual([])
   })
   it('BIM lays the cadastral parcels over the map', () => {
     expect(getMapStyle('bim').rasters[0]).toMatchObject({ source: 'cadastre', placement: 'over' })
@@ -101,6 +103,57 @@ describe('hillshade', () => {
     expect(a).toBe(b)
     expect(a).toContain('/terrarium/13/4146/3056.png')
     expect(plannedRequests(HILLSHADE, 17, 0, 0)).toEqual([])
+  })
+
+  describe('loading', () => {
+    afterEach(() => vi.unstubAllGlobals())
+    const stub = (ok = true) => {
+      const n = 4
+      const fetched = vi.fn(async () => ({ ok, blob: async () => new Blob() }))
+      vi.stubGlobal('fetch', fetched)
+      vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: n, height: n, close: vi.fn() })))
+      vi.stubGlobal('OffscreenCanvas', class {
+        getContext() { return { drawImage() {}, getImageData: () => ({ data: new Uint8ClampedArray(n * n * 4) }) } }
+      })
+      return fetched
+    }
+
+    it('fetches and shades a data tile once, and gives each child its own image', async () => {
+      const fetched = stub()
+      const [a, b] = await Promise.all([loadRaster(HILLSHADE, 15, 16584, 12224), loadRaster(HILLSHADE, 15, 16585, 12225)])
+      const [c] = await loadRaster(HILLSHADE, 14, 8292, 6112)
+      expect(fetched).toHaveBeenCalledTimes(1)
+      expect(a[0].image).not.toBe(b[0].image)
+      expect(a[0]).toMatchObject({ fx: -0, fy: -0, fw: 4 })
+      expect(b[0]).toMatchObject({ fx: -1, fy: -1, fw: 4 })
+      expect(c).toMatchObject({ fw: 2 })
+    })
+    it('an aborted child does not take the tile from the others', async () => {
+      const fetched = stub()
+      const gone = new AbortController()
+      const first = loadRaster(HILLSHADE, 15, 16600, 12240, gone.signal)
+      const second = loadRaster(HILLSHADE, 15, 16601, 12240)
+      gone.abort()
+      expect(await first).toEqual([])
+      expect(await second).toHaveLength(1)
+      expect(fetched).toHaveBeenCalledTimes(1)
+    })
+    it('a dropped tile lets go at once, however slow the download', async () => {
+      stub()
+      vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)))
+      const gone = new AbortController()
+      const tile = loadRaster(HILLSHADE, 15, 16632, 12272, gone.signal)
+      gone.abort()
+      expect(await tile).toEqual([])
+      expect(await loadRaster(HILLSHADE, 15, 16640, 12272, gone.signal)).toEqual([])
+      expect(fetch).toHaveBeenCalledTimes(1)
+    })
+    it('asks again after a failure', async () => {
+      expect(await (stub(false), loadRaster(HILLSHADE, 15, 16616, 12256))).toEqual([])
+      const fetched = stub()
+      expect(await loadRaster(HILLSHADE, 15, 16616, 12256)).toHaveLength(1)
+      expect(fetched).toHaveBeenCalledTimes(1)
+    })
   })
 })
 

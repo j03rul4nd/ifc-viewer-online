@@ -33,6 +33,8 @@ export interface TravelHost {
   /** Height of the map's ground at a plan position; null without a map, or
    * with its underground open. */
   groundAt(x: number, z: number): number | null
+  /** True inside the box of what is loaded: indoors, or in its basement. */
+  insideModel(position: Vec): boolean
   /** Distance to pace by when nothing is under the cursor. */
   openDepth(position: Vec, direction: Vec): number
   /** Diagonal of what is loaded, in metres. */
@@ -52,8 +54,20 @@ const OUT_SHARE = [0.24, 0.48] as const
 const FLOOR_M = [0.4, 1.2] as const
 /** A single step never spends more of the open depth than this. */
 const MAX_SHARE = 0.8
+/** A busy page gets several notches in one event; more than this is a glitch. */
+const MAX_NOTCHES = 4
 /** Closest the orbit target is parked, so a drag indoors looks around. */
 const NEAR_ORBIT_M = 2
+
+/**
+ * How far to trust a depth on the map from a given height. Near the horizon it
+ * runs to kilometres, and a few pixels of cursor changed one notch in the
+ * street from a metre to a quarter of a kilometre.
+ */
+export const reachAt = (height: number): number => Math.max(40, height * 8)
+
+/** Backing out over the map climbs at least this much of each metre. */
+const CLIMB = 0.3
 
 /** Over the ground the wheel levels off at eye height and follows the street. */
 const EYE_M = 1.7
@@ -75,17 +89,22 @@ const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y + a.z * b.z
  * A wheel event as notches of forward (+ is into the scene) and sideways
  * (+ is right) travel. A touchpad sends many small pixel deltas and gets a
  * proportional share. Only the dominant axis counts: a vertical two-finger
- * scroll always leaks a little sideways.
+ * scroll always leaks a little sideways. A gesture under way keeps its axis
+ * (`going`) until the other one is twice as strong, or a diagonal swipe would
+ * jerk between the two.
  */
-export function wheelNotches(e: { deltaX?: number; deltaY: number; deltaMode: number; shiftKey?: boolean }):
-  { forward: number; side: number } {
+export function wheelNotches(
+  e: { deltaX?: number; deltaY: number; deltaMode: number; shiftKey?: boolean },
+  going?: 'forward' | 'side',
+): { forward: number; side: number } {
   const unit = e.deltaMode === 0 ? 100 : e.deltaMode === 1 ? 3 : 1
-  const toNotches = (d: number): number => Math.max(-1.5, Math.min(1.5, d / unit)) || 0
+  const toNotches = (d: number): number => Math.max(-MAX_NOTCHES, Math.min(MAX_NOTCHES, d / unit)) || 0
   let dx = e.deltaX ?? 0
   let dy = e.deltaY
   // Shift+wheel is the sideways wheel. Some browsers swap the axes themselves.
   if (e.shiftKey && dx === 0) { dx = dy; dy = 0 }
-  return Math.abs(dx) > Math.abs(dy)
+  const bias = going === 'side' ? 2 : going === 'forward' ? 0.5 : 1
+  return Math.abs(dx) * bias > Math.abs(dy)
     ? { forward: 0, side: toNotches(dx) }
     : { forward: -toNotches(dy) || 0, side: 0 }
 }
@@ -133,7 +152,7 @@ export function rayToGround(
 
 export interface Traveller {
   /** Travel for one wheel event. False leaves the event to the normal zoom. */
-  wheel(e: WheelEvent, burst: number): boolean
+  wheel(e: WheelEvent, burst: number, notches?: { forward: number; side: number }): boolean
   dispose(): void
 }
 
@@ -154,7 +173,13 @@ export function createTraveller(
   let timer: ReturnType<typeof setTimeout> | null = null
   let owed = { forward: 0, side: 0, burst: 0, x: 0, y: 0 }
 
+  /** Merged notches one by one: each is a share of the depth the last one left. */
   function apply(forward: number, side: number, burst: number, clientX: number, clientY: number): void {
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(forward), Math.abs(side)) / 1.5))
+    for (let i = 0; i < n; i++) step(forward / n, side / n, burst, clientX, clientY)
+  }
+
+  function step(forward: number, side: number, burst: number, clientX: number, clientY: number): void {
     const { position, target } = host.getPose()
     const ax = { x: target.x - position.x, y: target.y - position.y, z: target.z - position.z }
     const distance = Math.hypot(ax.x, ax.y, ax.z)
@@ -168,31 +193,54 @@ export function createTraveller(
     const depth = surface
       ? Math.max(0, dot({ x: surface.x - position.x, y: surface.y - position.y, z: surface.z - position.z }, ray))
       : host.openDepth(position, ray)
+    // Height over the map, when flying over it: null without one or indoors.
+    const floor = onModel || host.insideModel(position) ? null : host.groundAt(position.x, position.z)
+    const height = floor !== null && position.y > floor ? position.y - floor : null
+    // Climbing away multiplies the height, so it is paced by less of it. On
+    // the sky there is nothing to be careful with, however low we are.
+    const backing = forward < 0
+    const pace = height === null ? depth
+      : Math.max(surface ? 0 : reachAt(0), Math.min(depth, backing ? Math.max(reachAt(0), height * 3) : reachAt(height)))
 
     let move: Vec
     let nextDistance = distance
     if (side) {
       const flat = Math.hypot(view.x, view.z)
       if (flat < 1e-6) return
-      const step = Math.sign(side) * travelStep(Math.abs(side), depth, burst, size)
+      const step = Math.sign(side) * travelStep(Math.abs(side), pace, burst, size)
       move = { x: (-view.z / flat) * step, y: 0, z: (view.x / flat) * step }
     } else {
-      const step = travelStep(forward, depth, burst, size)
-      move = { x: ray.x * step, y: ray.y * step, z: ray.z * step }
+      const step = travelStep(forward, pace, burst, size)
+      let way = ray
+      if (height !== null && step < 0 && -ray.y < CLIMB) {
+        // Backwards from the sky or a facade is down into the street, and the
+        // way out of a street is up.
+        const flat = Math.hypot(ray.x, ray.z) || 1
+        const k = Math.sqrt(1 - CLIMB * CLIMB) / flat
+        way = { x: ray.x * k, y: -CLIMB, z: ray.z * k }
+      } else if (height !== null && step > 0 && !surface && ray.y > 0) {
+        // The sky has nothing to arrive at: fly on at this height.
+        const flat = Math.hypot(ray.x, ray.z)
+        if (flat > 1e-3) way = { x: ray.x / flat, y: 0, z: ray.z / flat }
+      }
+      move = { x: way.x * step, y: way.y * step, z: way.z * step }
       // Down to the street, then along it: never under the map. A model may
       // have a basement, so going into one is not held up.
       const ground = step > 0 && onModel ? null : host.groundAt(position.x + move.x, position.z + move.z)
       if (ground !== null && position.y > ground && position.y + move.y < ground + EYE_M) {
         const y = Math.max(-Math.abs(step), Math.min(0, ground + EYE_M - position.y))
-        const flat = Math.hypot(ray.x, ray.z)
+        const flat = Math.hypot(way.x, way.z)
         const along = flat > 1e-3 ? (Math.sign(step) * Math.sqrt(Math.max(0, step * step - y * y))) / flat : 0
-        move = { x: ray.x * along, y, z: ray.z * along }
+        move = { x: way.x * along, y, z: way.z * along }
       }
       const cos = dot(ray, view)
-      nextDistance = distance - step * cos
+      nextDistance = distance - step * dot(way, view)
       const left = (depth - step) * cos
       if (step > 0 && surface && left > 0) nextDistance = Math.min(nextDistance, left)
       nextDistance = Math.max(nextDistance, Math.min(distance, NEAR_ORBIT_M, size * 0.05))
+      // High over the map there is no wall to look around at: whatever is ahead
+      // is at least as far as the ground below.
+      if (height !== null) nextDistance = Math.max(nextDistance, height + move.y)
       nextDistance = Math.min(nextDistance, host.maxDistance())
     }
 
@@ -245,9 +293,9 @@ export function createTraveller(
   }
 
   return {
-    wheel(e, burst) {
+    wheel(e, burst, notches = wheelNotches(e)) {
       if (!host.canTravel()) return false
-      const { forward, side } = wheelNotches(e)
+      const { forward, side } = notches
       if (!forward && !side) return false
       const t = now()
       const stale = t - lastAt > GESTURE_GAP_MS

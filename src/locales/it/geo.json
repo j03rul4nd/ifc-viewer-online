@@ -1,4 +1,10 @@
 {
+  "compass": {
+    "label": "Bussola",
+    "north": "Riporta il nord in alto",
+    "fromAbove": "Vedi dall'alto",
+    "tilted": "Vedi in 3D"
+  },
   "panel": {
     "title": "Mappa",
     "close": "Chiudi pannello",

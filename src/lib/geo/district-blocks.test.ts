@@ -1,5 +1,7 @@
 ﻿import { describe, expect, it } from 'vitest'
-import type { OsmFeature } from './osm-features'
+import { parseOsmFeatures, type OsmFeature } from './osm-features'
+import { bboxAround } from './buildings'
+import shores from './__fixtures__/shorelines.json'
 import {
   ERROR_BACKOFF_MS, MIN_GAP_MS, REST_MS, blockBounds, blockOf, blockRequest, blockToFetch,
   boxAround, createFollowState, doubledBuildings, inBox, mergeDistrict, touchLru,
@@ -76,5 +78,28 @@ describe('district blocks', () => {
     touchLru(m, 'a', 1)
     expect(touchLru(m, 'c', 3)).toEqual(['b'])
     expect([...m.keys()]).toEqual(['a', 'c'])
+  })
+
+  it('every box adds its own cut of the sea, and only where it reaches past the anchor', () => {
+    const { anchor: [lat, lon], halfM, ways } = shores.hotel
+    const json = { elements: ways.map((w) => ({
+      type: 'way', id: w.id, tags: { natural: w.natural }, geometry: w.pts.map(([x, y]) => ({ lat: y, lon: x })),
+    })) }
+    const parse = (la: number, lo: number, half: number) => parseOsmFeatures(json, { bbox: bboxAround(la, lo, half) })
+    const b = blockOf(lat, lon)
+    const req = blockRequest(b)
+    const anchor = parse(lat, lon, halfM), block = parse(req.lat, req.lon, req.halfSizeM)
+    const seas = (fs: OsmFeature[]) => fs.filter((f) => f.isSea).map((f) => f.id)
+    expect(seas(block).length).toBeGreaterThan(0)
+    const merged = mergeDistrict(anchor, boxAround(lat, lon, halfM), [{ id: b, features: block }])
+    const box = boxAround(lat, lon, halfM)
+    const past = block.filter((f) => f.isSea && f.ring!.some((p) => !inBox(p, box))).map((f) => f.id)
+    expect(past.length).toBeGreaterThan(0)
+    expect(seas(merged)).toEqual([...seas(anchor), ...past])
+    // The basins, mapped once, are still drawn once.
+    expect(merged.filter((f) => f.id === 'w1554492941')).toHaveLength(1)
+    // The anchor's own box over again brings nothing.
+    const same = parse(lat, lon, halfM - 1)
+    expect(seas(mergeDistrict(anchor, boxAround(lat, lon, halfM + 5), [{ id: b, features: same }]))).toEqual(seas(anchor))
   })
 })

@@ -163,7 +163,7 @@ export const CADASTRE: RasterSource = {
 // Terrarium elevation (AWS open data, world, CORS-open — the same tiles the 3D
 // terrain patch reads, so the browser cache serves both) turned into a
 // shaded-relief layer here, per tile. No service renders it for us; it is a
-// few ms of arithmetic on 65k samples.
+// few ms of arithmetic on 65k samples, done in a worker (hillshade-worker).
 
 const TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 /** Deepest elevation level read: past z13 the 30 m DEM only adds noise. */
@@ -186,20 +186,95 @@ export function hillshadeAlpha(h: Float32Array, n: number, cellM: number, zFacto
   const out = new Float32Array(n * n)
   const az = (315 * Math.PI) / 180, alt = (45 * Math.PI) / 180
   const lx = Math.sin(az) * Math.cos(alt), ly = Math.cos(az) * Math.cos(alt), lz = Math.sin(alt)
-  const at = (x: number, y: number) => h[Math.min(n - 1, Math.max(0, y)) * n + Math.min(n - 1, Math.max(0, x))]
+  const run = zFactor / (2 * cellM)
   for (let y = 0; y < n; y++) {
+    const row = y * n
+    // Image rows grow south; the north neighbour is y − 1.
+    const north = Math.max(0, y - 1) * n, south = Math.min(n - 1, y + 1) * n
     for (let x = 0; x < n; x++) {
-      const dzdx = ((at(x + 1, y) - at(x - 1, y)) / (2 * cellM)) * zFactor
-      // Image rows grow south; the north neighbour is y − 1.
-      const dzdy = ((at(x, y - 1) - at(x, y + 1)) / (2 * cellM)) * zFactor
-      const len = Math.hypot(dzdx, dzdy, 1)
+      const dzdx = (h[row + Math.min(n - 1, x + 1)] - h[row + Math.max(0, x - 1)]) * run
+      const dzdy = (h[north + x] - h[south + x]) * run
+      // Not Math.hypot: it is many times slower, and this runs 65k times a tile.
+      const len = Math.sqrt(dzdx * dzdx + dzdy * dzdy + 1)
       const shade = (-dzdx * lx - dzdy * ly + lz) / len // Lambert; = lz on flat ground
       // Flat ground gets no wash at all: only relief darkens.
-      out[y * n + x] = Math.min(1, Math.max(0, (lz - shade) / lz))
+      out[row + x] = Math.min(1, Math.max(0, (lz - shade) / lz))
     }
   }
   return out
 }
+
+/** Shaded data tiles kept: past z13 up to 16 surface tiles are cut from one. */
+const SHADED_KEPT = 24
+/** By data tile and exaggeration, oldest first. 256 KB each. */
+const shaded = new Map<string, Promise<ImageData | null>>()
+
+/** One data tile to shade: where it is, its address, and the exaggeration. */
+export interface ShadeJob { url: string; z: number; x: number; y: number; zFactor: number }
+
+/** One elevation tile as its shaded wash; null when it could not be had. */
+async function shadeTile({ url, z, x, y, zFactor }: ShadeJob): Promise<ImageData | null> {
+  const res = await gatedFetch(url, { mode: 'cors' })
+  if (!res.ok) return null
+  const bmp = await createImageBitmap(await res.blob())
+  const n = bmp.width
+  const ctx = new OffscreenCanvas(n, n).getContext('2d', { willReadFrequently: true })
+  if (!ctx) { bmp.close(); return null }
+  ctx.drawImage(bmp, 0, 0)
+  bmp.close()
+  const px = ctx.getImageData(0, 0, n, n)
+  const h = new Float32Array(n * n)
+  for (let i = 0; i < n * n; i++) h[i] = terrariumHeight(px.data[i * 4], px.data[i * 4 + 1], px.data[i * 4 + 2])
+  const b = tileLonLatBounds(z, x, y)
+  const cellM = (EARTH_CIRCUMFERENCE_M * Math.cos((((b.north + b.south) / 2) * Math.PI) / 180)) / 2 ** z / n
+  const a = hillshadeAlpha(h, n, cellM, zFactor)
+  for (let i = 0; i < n * n; i++) {
+    // A cool grey-violet wash — a black multiply would muddy the greens.
+    px.data[i * 4] = 70; px.data[i * 4 + 1] = 72; px.data[i * 4 + 2] = 92
+    px.data[i * 4 + 3] = Math.round(a[i] * 255)
+  }
+  return px
+}
+
+/**
+ * The same as an image of the caller's own. The shading behind it is shared: the
+ * tiles cut from one data tile are asked for together. So it is not tied to one
+ * tile's abort signal, and a failure is forgotten: the next tile tries again.
+ */
+export async function shadedImage(job: ShadeJob): Promise<ImageBitmap | null> {
+  const key = `${job.url}|${job.zFactor}`
+  let p = shaded.get(key)
+  if (p) shaded.delete(key) // back in at the end: used most recently
+  else {
+    p = shadeTile(job).catch(() => null)
+    const made = p
+    void made.then((px) => { if (!px && shaded.get(key) === made) shaded.delete(key) })
+  }
+  shaded.set(key, p)
+  if (shaded.size > SHADED_KEPT) shaded.delete(shaded.keys().next().value!)
+  const px = await p
+  // A copy per tile: the painter takes its images away with it.
+  return px && createImageBitmap(px)
+}
+
+/** The image, or null as soon as the tile is dropped: the map has few slots for
+ * tiles under way, and one it left behind must not hold a slot to the end. */
+function unlessAborted(image: Promise<ImageBitmap | null>, signal?: AbortSignal): Promise<ImageBitmap | null> {
+  if (!signal) return image
+  return new Promise((done, fail) => {
+    const drop = (): void => done(null)
+    signal.addEventListener('abort', drop, { once: true })
+    image.then((made) => {
+      signal.removeEventListener('abort', drop)
+      if (signal.aborted) made?.close()
+      done(signal.aborted ? null : made)
+    }, fail)
+  })
+}
+
+let shade = shadedImage
+/** Who shades: the page hands this to a worker (hillshade-worker). */
+export function setHillshader(run: typeof shadedImage): void { shade = run }
 
 export const HILLSHADE: RasterSource = {
   id: 'hillshade',
@@ -214,34 +289,16 @@ export const HILLSHADE: RasterSource = {
     return [{ url: `${TERRARIUM}/${dz}/${Math.floor(x / k)}/${Math.floor(y / k)}.png`, fx: 0, fy: 0, fw: 1, fh: 1 }]
   },
   async load(z, x, y, signal) {
+    if (signal?.aborted) return []
     const dz = Math.min(z, HILLSHADE_DATA_MAX_Z)
     const k = 2 ** (z - dz)
     const [req] = HILLSHADE.urlsFor(z, x, y)
+    // Far out, relief is a few pixels of a mountain range: exaggerate it so
+    // it reads; close in, keep it true.
+    const zFactor = 1 + Math.max(0, 11 - z) * 0.45
     try {
-      const res = await gatedFetch(req.url, { signal, mode: 'cors' })
-      if (!res.ok) return []
-      const bmp = await createImageBitmap(await res.blob())
-      const n = bmp.width
-      const ctx = new OffscreenCanvas(n, n).getContext('2d', { willReadFrequently: true })
-      if (!ctx) { bmp.close(); return [] }
-      ctx.drawImage(bmp, 0, 0)
-      bmp.close()
-      const px = ctx.getImageData(0, 0, n, n)
-      const h = new Float32Array(n * n)
-      for (let i = 0; i < n * n; i++) h[i] = terrariumHeight(px.data[i * 4], px.data[i * 4 + 1], px.data[i * 4 + 2])
-      const b = tileLonLatBounds(dz, Math.floor(x / k), Math.floor(y / k))
-      const cellM = (EARTH_CIRCUMFERENCE_M * Math.cos((((b.north + b.south) / 2) * Math.PI) / 180)) / 2 ** dz / n
-      // Far out, relief is a few pixels of a mountain range: exaggerate it so
-      // it reads; close in, keep it true.
-      const zFactor = 1 + Math.max(0, 11 - z) * 0.45
-      const a = hillshadeAlpha(h, n, cellM, zFactor)
-      for (let i = 0; i < n * n; i++) {
-        // A cool grey-violet wash — a black multiply would muddy the greens.
-        px.data[i * 4] = 70; px.data[i * 4 + 1] = 72; px.data[i * 4 + 2] = 92
-        px.data[i * 4 + 3] = Math.round(a[i] * 255)
-      }
-      ctx.putImageData(px, 0, 0)
-      const image = await createImageBitmap(ctx.canvas)
+      const image = await unlessAborted(shade({ url: req.url, z: dz, x: Math.floor(x / k), y: Math.floor(y / k), zFactor }), signal)
+      if (!image) return []
       // An overzoomed tile shows its part of the data tile, stretched to fill.
       const sx = x % k, sy = y % k
       return [{ image, fx: -sx, fy: -sy, fw: k, fh: k }]

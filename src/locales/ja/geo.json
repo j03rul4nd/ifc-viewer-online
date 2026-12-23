@@ -1,4 +1,10 @@
 {
+  "compass": {
+    "label": "コンパス",
+    "north": "北を上にする",
+    "fromAbove": "真上から見る",
+    "tilted": "3Dで見る"
+  },
   "panel": {
     "title": "地図",
     "close": "パネルを閉じる",

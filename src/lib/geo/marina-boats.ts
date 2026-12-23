@@ -124,6 +124,8 @@ export interface MarinaBoatOptions {
   sampleGroundM?: ((nx: number, ny: number) => number) | null
   anchorElevationM?: number
   exaggeration?: number
+  /** Mean sea level in the elevation's own datum — see LayerMeshOptions. */
+  seaLevelM?: number
   assets?: ReadonlyMap<string, THREE.BufferGeometry> | null
   /** The scene's water mask, normalized coordinates (see buildWaterMask). */
   waterAt: ((nx: number, ny: number) => boolean) | null
@@ -138,7 +140,7 @@ export function buildMarinaBoatLayer(
   if (!kinds.some((k) => opts.assets!.has(k))) return null
   const frame = createGroundFrame({
     anchorLat: opts.anchorLat, anchorElevationM: opts.anchorElevationM,
-    sampleGroundM: opts.sampleGroundM, exaggeration: opts.exaggeration,
+    sampleGroundM: opts.sampleGroundM, exaggeration: opts.exaggeration, seaLevelM: opts.seaLevelM,
   })
   const mToN = frame.mToN
   const origin = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)

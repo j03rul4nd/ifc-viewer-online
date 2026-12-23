@@ -95,6 +95,17 @@ describe('paintTile ground labels', () => {
     expect(texts.join(' ')).toContain('Chuo-dori')
   })
 
+  it('hands street names over with their piece of street, and bakes none, for the 3D map', () => {
+    const { ctx, texts } = recordingCtx()
+    const got: LabelCandidate[] = []
+    paintTile(ctx, getMapStyle('standard'), frames, { ...opts, collectPoints: (c) => got.push(...c) })
+    expect(texts).toEqual([])
+    expect(got.map((c) => c.text)).toEqual(['Chuo-dori'])
+    // 3700 of 4096 units on a 512 px tile, half to each side.
+    expect(got[0].along!.x).toBeCloseTo((3700 / 4096) * 256, 3)
+    expect(got[0].along!.y).toBeCloseTo(0, 6)
+  })
+
   it('bakes no text when ground labels are off (the relief drape)', () => {
     const { ctx, texts } = recordingCtx()
     paintTile(ctx, getMapStyle('standard'), frames, { ...opts, groundLabels: false })

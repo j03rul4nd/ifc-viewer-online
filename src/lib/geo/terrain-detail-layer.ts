@@ -38,6 +38,12 @@ const KEEP_MS = 8_000
 /** A new square fades in over this long instead of popping. */
 const FADE_MS = 240
 /**
+ * Rows of a square sent to the GPU per frame. A whole one is 16 MB and fills the
+ * browser's transfer buffer, so the page waited for the GPU to empty it: 30 ms
+ * on a quiet machine, 100 to 235 ms in the middle of a drag.
+ */
+const ROWS_PER_FRAME = 256
+/**
  * Imagery tiles one square may ask for (desktop / constrained). A 2 048 px
  * square at its own sharpness is 8–9 tiles a side (≤ 81); a 1 024 px one 4–5
  * (≤ 25). Over the cap it takes one level coarser, a quarter of the tiles.
@@ -135,8 +141,6 @@ export interface TerrainDetailView {
   texelN: number
   /** Device pixels per CSS pixel the squares are styled for (≤ 2). */
   dpr: number
-  /** Angle of the view ray above the ground at the focus, radians. */
-  viewAngleRad?: number
 }
 
 export interface TerrainDetailLayer {
@@ -146,6 +150,10 @@ export interface TerrainDetailLayer {
   setSource(src: TerrainDetailSource | null): void
   /** Per frame. null = nothing wanted (the squares age out). */
   update(view: TerrainDetailView | null, nowMs: number): void
+  /** Per drawn frame, before the relief: sends a painted square on, a strip at a time. */
+  upload(renderer: Pick<THREE.WebGLRenderer, 'copyTextureToTexture'>): void
+  /** A square is on its way to the GPU or fading in: draw every frame. */
+  changing(nowMs: number): boolean
   dispose(): void
   /** Dev diagnosis. */
   debug(): { slots: Array<{ key: string; opacity: number; imageryLevel: number | null } | null>; inFlight: number; painted: number; lastPaintMs: number; wanted: string[]; source: boolean; lastError: string | null; imageryFetches: number; imageryCached: number; imagerySquares: number; imageryMaxPerSquare: number }
@@ -185,8 +193,11 @@ export function createTerrainDetailLayer(opts: {
     uDetailRect: { value: Array.from({ length: SLOTS }, () => new THREE.Vector4(0, 0, 1, 0)) },
   }
 
+  const strip = new THREE.Box2()
   const slots: Array<Slot | null> = Array.from({ length: SLOTS }, () => null)
   const inFlight = new Map<string, AbortController>()
+  /** Painted squares on their way to the GPU, oldest first; each is mixed in once it is whole. */
+  const uploads: Array<{ level: DetailLevel; from: THREE.Texture; to: THREE.Texture; row: number; done(): void; drop(): void }> = []
   let source: TerrainDetailSource | null = null
   let pool: PaintPool | null = null
   let wanted: DetailLevel[] = []
@@ -212,8 +223,14 @@ export function createTerrainDetailLayer(opts: {
     generation++
     for (const c of inFlight.values()) c.abort()
     inFlight.clear()
+    for (const u of uploads.splice(0)) u.drop()
     for (let i = 0; i < SLOTS; i++) freeSlot(i)
   }
+
+  // Wanted still? A square for a zoom the view has left is dropped; one for the
+  // same zoom a step away is kept — it is nearer than what it replaces, and the
+  // right one is already on its way.
+  const stillWanted = (level: DetailLevel): boolean => wanted.some((w) => w.z === level.z)
 
   function request(level: DetailLevel, nowMs: number): void {
     if (!source) return
@@ -248,37 +265,42 @@ export function createTerrainDetailLayer(opts: {
         language: src.language,
         frames: detailFrames(level, budget.size),
         rasters,
-        // Point names belong to the screen-space layer; they are handed back
-        // and dropped here, never baked.
+        // Names belong to the screen-space layer (the map tiles hand them over);
+        // here they are dropped, never baked.
         collect: true,
-        groundLabels: level.labels,
+        groundLabels: false,
         fontBase: new URL(`${import.meta.env.BASE_URL}fonts/`, location.href).href,
       }, abort.signal)
       } catch (err) { return closeRasters(err) }
       return painting.then((res) => ({ res, imageryLevel }), closeRasters)
     }).then(({ res, imageryLevel }) => {
-      inFlight.delete(level.key)
-      // Wanted still? A square for a zoom the view has left is dropped; one
-      // for the same zoom a step away is kept — it is nearer than what it
-      // replaces, and the right one is already on its way.
-      const still = !disposed && gen === generation && wanted.some((w) => w.z === level.z && w.labels === level.labels)
-      if (!still) { res.bitmap.close(); return }
-      const tex = new THREE.Texture(res.bitmap as unknown as HTMLImageElement)
+      if (disposed || gen !== generation || !stillWanted(level)) { inFlight.delete(level.key); res.bitmap.close(); return }
+      const from = new THREE.Texture(res.bitmap as unknown as HTMLImageElement)
+      // Its room on the GPU first, empty; `upload` fills it.
+      const tex = new THREE.Texture({ width: budget.size, height: budget.size } as unknown as HTMLImageElement)
+      tex.source.dataReady = false
       tex.colorSpace = THREE.SRGBColorSpace
       tex.flipY = false // pre-flipped by the worker: row 0 is the south edge
       tex.generateMipmaps = true
       tex.minFilter = THREE.LinearMipmapLinearFilter
       tex.anisotropy = opts.anisotropy
       tex.needsUpdate = true
-      const i = slotOf(level.z)
-      const prev = slots[i]
-      // Same zoom, new place: the content agrees wherever the two overlap, so
-      // it swaps without a fade. A new zoom fades in.
-      const bornAt = prev && prev.level.z === level.z ? prev.bornAt : performance.now()
-      freeSlot(i)
-      slots[i] = { level, texture: tex, bornAt, wantedAt: nowMs, imageryLevel }
-      painted++
-      lastPaintMs = performance.now() - started
+      const done = (): void => {
+        inFlight.delete(level.key)
+        // Kept for a restored WebGL context, which starts from the whole picture.
+        tex.image = res.bitmap as unknown as HTMLImageElement
+        tex.source.dataReady = true
+        const i = slotOf(level.z)
+        const prev = slots[i]
+        // Same zoom, new place: the content agrees wherever the two overlap, so
+        // it swaps without a fade. A new zoom fades in.
+        const bornAt = prev && prev.level.z === level.z ? prev.bornAt : performance.now()
+        freeSlot(i)
+        slots[i] = { level, texture: tex, bornAt, wantedAt: Math.max(nowMs, performance.now()), imageryLevel }
+        painted++
+        lastPaintMs = performance.now() - started
+      }
+      uploads.push({ level, from, to: tex, row: 0, done, drop: () => { inFlight.delete(level.key); res.bitmap.close(); tex.dispose() } })
     }).catch((err: unknown) => {
       inFlight.delete(level.key)
       if (!(err instanceof DOMException && err.name === 'AbortError')) lastError = err instanceof Error ? err.message : String(err)
@@ -352,9 +374,10 @@ ${Array.from({ length: SLOTS }, (_, i) => `	sampledDiffuseColor.rgb = mixDetail(
         ? planDetailLevels({
           focus: { nx: view.focusNx, ny: view.focusNy }, texelN: view.texelN,
           patch: opts.patch, baseTexelN: opts.baseTexelN(),
-          size: budget.size, maxLevels: budget.maxLevels, viewAngleRad: view.viewAngleRad,
+          size: budget.size, maxLevels: budget.maxLevels,
         })
         : []
+      for (let i = uploads.length - 1; i >= 0; i--) if (!stillWanted(uploads[i].level)) uploads.splice(i, 1)[0].drop()
       // Sharpest first: it is the one being looked at.
       for (const level of wanted) {
         const s = slots[slotOf(level.z)]
@@ -368,6 +391,25 @@ ${Array.from({ length: SLOTS }, (_, i) => `	sampledDiffuseColor.rgb = mixDetail(
         if (s && nowMs - s.wantedAt > KEEP_MS) freeSlot(i)
       }
       syncUniforms()
+    },
+
+    upload(renderer) {
+      const u = uploads[0]
+      if (!u) return
+      const end = Math.min(budget.size, u.row + ROWS_PER_FRAME)
+      strip.min.set(0, u.row)
+      strip.max.set(budget.size, end)
+      // The coarser levels are worked out once, from the whole picture.
+      u.to.generateMipmaps = u.row === 0 || end === budget.size
+      renderer.copyTextureToTexture(u.from, u.to, strip, strip.min)
+      u.row = end
+      if (end < budget.size) return
+      uploads.shift()
+      u.done()
+    },
+
+    changing(nowMs) {
+      return uploads.length > 0 || slots.some((s) => s !== null && nowMs - s.bornAt < FADE_MS + 50)
     },
 
     dispose() {

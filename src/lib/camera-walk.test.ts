@@ -285,6 +285,19 @@ describe('bindWalkNavigation', () => {
     expect(controls.look.tx).toBeCloseTo(0, 5)
   })
 
+  it('covers more ground from high above the scene, but not in walk mode', () => {
+    setup({ speedScale: () => 50 })
+    nav.setAmbientMovement(true)
+    target.fire('keydown', key('KeyW'))
+    run(1)
+    expect(controls.look.pz).toBeCloseTo(-100)
+    setup({ speedScale: () => 50 })
+    nav.start()
+    target.fire('keydown', key('KeyW'))
+    run(1)
+    expect(controls.look.pz).toBeCloseTo(-2)
+  })
+
   it('stops asking for frames once ambient movement has coasted to a stop', () => {
     let scheduled = 0
     let pending: ((t: number) => void) | null = null
@@ -573,5 +586,51 @@ describe('bindWalkNavigation', () => {
     for (const type of ['keydown', 'keyup', 'blur', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'wheel']) {
       expect(target.count(type)).toBe(0)
     }
+  })
+})
+
+describe('Shift + arrows where the view can turn', () => {
+  const canvas = { tagName: 'CANVAS' }
+  function turning(free = true) {
+    const by: Array<[number, number, boolean]> = []
+    setup({ turn: { free: () => free, by: (a, p, start) => { by.push([a, p, start]) } } })
+    nav.setAmbientMovement(true)
+    return by
+  }
+
+  it('turns instead of moving, starting once', () => {
+    const by = turning()
+    target.fire('keydown', key('ArrowRight', { shiftKey: true, target: canvas }))
+    run(0.5)
+    expect(by.reduce((n, [a]) => n + a, 0)).toBeCloseTo(-0.525, 2)
+    expect(by.filter(([, , start]) => start)).toHaveLength(1)
+    expect(controls.look.px).toBe(0)
+    target.fire('keyup', key('ArrowRight', { shiftKey: true, target: canvas }))
+    const n = by.length
+    run(0.5)
+    expect(by.length).toBe(n)
+  })
+
+  it('moves again when Shift is let go, and W runs with Shift as ever', () => {
+    const by = turning()
+    target.fire('keydown', key('ArrowUp', { shiftKey: true, target: canvas }))
+    run(0.1)
+    target.fire('keyup', key('ShiftLeft', { target: canvas }))
+    const n = by.length
+    run(1)
+    expect(by.length).toBe(n)
+    expect(controls.look.pz).toBeCloseTo(-2)
+    target.fire('keyup', key('ArrowUp', { target: canvas }))
+    target.fire('keydown', key('KeyW', { shiftKey: true, target: canvas }))
+    run(1)
+    expect(controls.look.pz).toBeCloseTo(-2 - 6.4)
+  })
+
+  it('leaves the arrows moving where there is no map to turn', () => {
+    const by = turning(false)
+    target.fire('keydown', key('ArrowUp', { shiftKey: true, target: canvas }))
+    run(1)
+    expect(by).toEqual([])
+    expect(controls.look.pz).toBeCloseTo(-6.4)
   })
 })

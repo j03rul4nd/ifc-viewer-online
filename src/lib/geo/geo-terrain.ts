@@ -33,11 +33,14 @@ import type { SurfaceQuality } from './osm-scene'
 import { createLogger } from '../logger'
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook } from './geo-types'
 import { latticeSurfaceN, type CoarseDem } from './coarse-dem'
+import { sampleField, samplePatchM, type GroundSamples, type PatchSamples } from './ground-samples'
 import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../workers/geo-terrain.worker'
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
 import { naturalGroundColor, natureLines } from './natural-ground'
 import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
 import { isMontane } from './feature-variation'
+import { WATER_BED_DEPTH_M, WATER_EDGE_DEPTH_M } from './water-bed'
+import { attachLevelWater, createLevelWaterUniforms, isPhotoMap, setLevelWater } from './map-water'
 
 /** Multiplier for a city drape in Presentation: light warm stone, not snow. */
 const PAVEMENT_TINT = 0xb9b2a6
@@ -158,6 +161,11 @@ export interface TerrainPatch {
    * Used to sit context buildings on the terrain.
    */
   sampleGroundM(nx: number, ny: number): number
+  /**
+   * The same ground as data, for a worker to read (ground-samples). `version`
+   * changes when the heights do; the arrays are the live ones, to be copied.
+   */
+  groundSamples(): PatchSamples & Pick<GroundSamples, 'version'>
   zoom: number
   centerTx: number
   centerTy: number
@@ -192,6 +200,10 @@ export interface TerrainPatch {
    * sites keep their natural-ground palette.
    */
   setPavement(on: boolean): void
+  /** The ground shows the map itself, not a colour for its height or slope. */
+  readonly showsMap: boolean
+  /** The look's tint on the map drape — the same one the flat tiles take. */
+  setTint(hex: string): void
   /**
    * Correct the measured ground where the map KNOWS better than the DEM — the
    * sand of a beach lies below its promenade wall, a step a grid of a few
@@ -202,6 +214,12 @@ export interface TerrainPatch {
    * the corrected one.
    */
   setGroundOverride(fn: ((nx: number, ny: number, measuredM: number) => number) | null): void
+  /**
+   * Hold the drawn mesh under the mapped water (water-bed). `level` answers with
+   * the water's level in metres, or null on land. The mesh only: sampleGroundM
+   * and the shading still describe the ground as it was measured.
+   */
+  setWaterLevel(level: ((nx: number, ny: number) => number | null) | null): void
   /**
    * The MEASURED ground at a normalized position, metres: what `sampleGroundM`
    * would answer with no override and no rim. A correction is always worked
@@ -235,6 +253,8 @@ export interface TerrainPatch {
    * (terrain-detail). null = the view is not on the relief.
    */
   setDetailView(view: TerrainDetailView | null): void
+  /** A sharp square is arriving or fading in: draw every frame. */
+  detailChanging(): boolean
   /** Dev diagnosis of the sharp close-up squares. */
   detailDebug(): unknown
   dispose(): void
@@ -324,11 +344,14 @@ async function buildTerrainPatchFrom(
   const patch = assemblePatch(
     result, placement.lat, Math.min(MAX_ANISOTROPY, opts.maxAnisotropy ?? 1),
     latLonToNormalized(placement.lat, placement.lon), opts.keepHalfM ?? DEFAULT_KEEP_HALF_M,
-    vector, opts.orthoLevelCap,
+    vector, opts.orthoLevelCap, isPhotoMap(provider),
   )
   patch.provenance = lastProvenance
   return patch
 }
+
+/** Most a slope facing the sun may brighten the map drape: more bleaches the paint. */
+const MAX_DRAPE_LIGHT = 1.1
 
 /** Steepness ramp needs a fixed reference; 45° reads as "cliff" on any site. */
 const SLOPE_MAX_DEG = 45
@@ -343,6 +366,8 @@ function assemblePatch(
   keepHalfM: number = DEFAULT_KEEP_HALF_M,
   vector: VectorDrape | null = null,
   orthoLevelCap?: number,
+  /** The drape is a photograph: its paving has its own colour, and so has its sea. */
+  photo = false,
 ): TerrainPatch {
   const { zoom, grid, centerTx, centerTy, anchorElevation, heights, normals, detail, sky } = data
   const coarse = data.coarse ?? null
@@ -363,6 +388,7 @@ function assemblePatch(
   // Working buffers: `heights` stays the untouched MEASURED surface; `effective`
   // is what the mesh actually shows (measured + synthetic detail × blend).
   const effective = Float32Array.from(heights)
+  const samples = { centre, sizeN: patchSize, grid, heights: effective, coarse, version: 0 }
   let effectiveNormals = normals
   let minH = 0
   let maxH = 0
@@ -396,6 +422,9 @@ function assemblePatch(
   setNatureStyle(natureUniforms, vector?.styleId)
   setNatureMontane(natureUniforms, isMontane(anchorLat, anchorElevation))
   attachNature(material, natureUniforms, natureOffset(centre.nx, centre.ny))
+  const levelWater = createLevelWaterUniforms()
+  setLevelWater(levelWater, vector?.styleId)
+  attachLevelWater(material, levelWater)
   const natureLinesHere = natureLines(anchorLat)
   const natureColors = new Float32Array(pos.count * 3)
   const natureAttr = new THREE.BufferAttribute(natureColors, 3)
@@ -424,6 +453,7 @@ function assemblePatch(
   const mesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material> =
     new THREE.Mesh(geometry, material)
   mesh.position.set(centre.nx, centre.ny, 0)
+  mesh.onBeforeRender = (renderer) => { detailLayer.upload(renderer) }
   // Draw above the flat basemap tiles to avoid z-fighting at elevation ≈ 0.
   mesh.renderOrder = 1
 
@@ -439,6 +469,7 @@ function assemblePatch(
   let style: TerrainStyle = 'imagery'
   let quality: SurfaceQuality = 'simple'
   let pavement = false
+  const tint = new THREE.Color(1, 1, 1)
   let exaggeration = 1
   let look: TerrainLook = { ...DEFAULT_TERRAIN_LOOK }
   let groundOverride: ((nx: number, ny: number, measuredM: number) => number) | null = null
@@ -495,11 +526,19 @@ function assemblePatch(
    * the flat map is displaced by that same surface, so the two meet), else the single level of the edge.
    */
   const rimTarget = new Float32Array(verts * verts).fill(rimDatumM)
+  /** Highest the mesh may stand at each vertex, metres; null = no open water. */
+  let waterBedM: Float32Array | null = null
   if (coarse) {
     const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
     for (let idx = 0; idx < verts * verts; idx++) {
       rimTarget[idx] = latticeSurfaceN(coarse, x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step)
     }
+  }
+
+  /** Where a vertex of ground height `h` is drawn: under the water, and under the tiles at the rim. */
+  function drawnZ(idx: number, h: number): number {
+    const m = waterBedM ? Math.min(h, waterBedM[idx]) : h
+    return (m - anchorElevation) * metresToNormalized - rimDipN[idx]
   }
 
   /**
@@ -509,6 +548,7 @@ function assemblePatch(
    * the user is not looking at.
    */
   function applyHeights(): void {
+    samples.version++
     minH = Infinity
     maxH = -Infinity
     const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
@@ -527,7 +567,7 @@ function assemblePatch(
       if (h > maxH) maxH = h
       // The dip is the mesh's alone: `effective` (and so sampleGroundM) stays
       // at the datum, which is where anything standing out there belongs.
-      pos.setZ(idx, (h - anchorElevation) * metresToNormalized - rimDipN[idx])
+      pos.setZ(idx, drawnZ(idx, h))
     }
     pos.needsUpdate = true
     heightRange = Math.max(1, maxH - minH) // guard: dead-flat patches
@@ -566,6 +606,12 @@ function assemblePatch(
     const ambient = style === 'imagery' ? SHADE_AMBIENT_IMAGERY : SHADE_AMBIENT_RELIEF
     const sun = { azimuthDeg: look.sunAzimuth, altitudeDeg: look.sunAltitude }
     const shadeAt = hillshader(sun, ambient, exaggeration, look.softness)
+    // The drape goes on as flat tiles beyond the patch, and those are not
+    // shaded: level ground has to come out exactly as bright here as there, or
+    // the patch is a darker square on the map. So the bake says how a slope
+    // DIFFERS from level ground, and level ground is 1.
+    const drape = style === 'imagery'
+    const level = drape ? shadeAt(0, 0, 1) : 1
     // In procedural mode the vertex colour carries the belt TONE and the light
     // moves into aGround.w, because the shader supplies the albedo and would
     // otherwise multiply a tint that already had the light baked into it.
@@ -581,6 +627,7 @@ function assemblePatch(
         const nz = effectiveNormals[o + 2]
 
         let shade = shadeAt(nx, ny, nz)
+        if (drape) shade = Math.min(MAX_DRAPE_LIGHT, shade / level)
         shade *= occlusionFactor(sky[idx], look.occlusion)
 
         let r = shade, g = shade, b = shade
@@ -697,7 +744,7 @@ function assemblePatch(
     mesh.material = material
     if (style === 'imagery' && texture) {
       material.map = texture
-      material.color.set(pavement && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff)
+      material.color.set(pavement && !photo && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff).multiply(tint)
     } else {
       material.map = null
       material.color.set(
@@ -761,31 +808,6 @@ function assemblePatch(
   recolor()
   log.debug(`patch: z${zoom}, ${verts}×${verts} verts, anchor elev ${anchorElevation.toFixed(1)} m`)
 
-  function insidePatch(nx: number, ny: number): boolean {
-    const h = patchSize / 2
-    return Math.abs(nx - centre.nx) <= h && Math.abs(ny - centre.ny) <= h
-  }
-
-  /** Bilinear read of a per-vertex field at a normalized position (edge-clamped). */
-  function sampleField(at: (idx: number) => number, nx: number, ny: number): number {
-    // Normalized position → fractional vertex index. The patch spans
-    // `patchSize` centred on `centre`; row 0 is the NORTH edge, so the Y
-    // axis is inverted relative to the grid index.
-    const u = (nx - (centre.nx - patchSize / 2)) / patchSize
-    const v = ((centre.ny + patchSize / 2) - ny) / patchSize
-    const fx = Math.min(Math.max(u, 0), 1) * grid
-    const fy = Math.min(Math.max(v, 0), 1) * grid
-    const x0 = Math.floor(fx)
-    const y0 = Math.floor(fy)
-    const x1 = Math.min(x0 + 1, grid)
-    const y1 = Math.min(y0 + 1, grid)
-    const tx = fx - x0
-    const ty = fy - y0
-    const top = at(y0 * verts + x0) * (1 - tx) + at(y0 * verts + x1) * tx
-    const bot = at(y1 * verts + x0) * (1 - tx) + at(y1 * verts + x1) * tx
-    return top * (1 - ty) + bot * ty
-  }
-
   return {
     group,
     anchorElevation,
@@ -802,16 +824,19 @@ function assemblePatch(
     centerTx,
     centerTy,
 
+    get showsMap() { return style === 'imagery' && texture !== null },
+
     sampleGroundM(nx, ny) {
       // Sample the EFFECTIVE surface (measured + any synthetic blend) so a
       // building sits on the ground the user is actually looking at.
       // Beyond the patch, the city's coarse relief (WP2); without it the edge clamps.
-      if (coarse && !insidePatch(nx, ny)) return latticeSurfaceN(coarse, nx, ny)
-      return sampleField((idx) => effective[idx], nx, ny)
+      return samplePatchM(samples, nx, ny)
     },
 
+    groundSamples: () => samples,
+
     sampleMeasuredM(nx, ny) {
-      return sampleField((idx) => heights[idx] + detail[idx] * look.detail, nx, ny)
+      return sampleField(samples, (idx) => heights[idx] + detail[idx] * look.detail, nx, ny)
     },
 
     async redrape(provider) {
@@ -832,10 +857,12 @@ function assemblePatch(
         result.imagery?.close() // raced by a newer drape or dispose — drop it
         return
       }
+      photo = isPhotoMap(provider)
       applyDrape(result.imagery)
       // The squares are the old map until this moment; from here, the new one.
       detailLayer.setSource(nextVector)
       setNatureStyle(natureUniforms, nextVector?.styleId)
+      setLevelWater(levelWater, nextVector?.styleId)
       log.debug(`redraped with "${provider?.id ?? 'none'}"`)
     },
 
@@ -849,6 +876,13 @@ function assemblePatch(
     setPavement(on) {
       if (disposed || pavement === on) return
       pavement = on
+      applyVisuals()
+    },
+
+    setTint(hex) {
+      if (disposed) return
+      tint.set(hex)
+      levelWater.uMapLight.value.copy(tint)
       applyVisuals()
     },
 
@@ -889,6 +923,30 @@ function assemblePatch(
       recolor()
     },
 
+    setWaterLevel(level) {
+      if (disposed || (!level && !waterBedM)) return
+      waterBedM = null
+      if (level) {
+        const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
+        const wet = new Float32Array(verts * verts).fill(Infinity)
+        for (let idx = 0; idx < wet.length; idx++) {
+          const l = level(x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step)
+          if (l !== null) wet[idx] = l
+        }
+        // Beside a shore only just under: the cell between would tilt the bank.
+        const bed = new Float32Array(wet.length)
+        for (let k = 0; k < wet.length; k++) bed[k] = wet[k] - WATER_EDGE_DEPTH_M
+        for (let j = 1; j < grid; j++) for (let i = 1; i < grid; i++) {
+          const k = j * verts + i
+          if (wet[k] < Infinity && wet[k - 1] < Infinity && wet[k + 1] < Infinity
+            && wet[k - verts] < Infinity && wet[k + verts] < Infinity) bed[k] = wet[k] - WATER_BED_DEPTH_M
+        }
+        waterBedM = bed
+      }
+      for (let idx = 0; idx < effective.length; idx++) pos.setZ(idx, drawnZ(idx, effective[idx]))
+      pos.needsUpdate = true
+    },
+
     setDetailView(view) {
       if (disposed) return
       // Only where the relief shows the map: a hypsometric or procedural
@@ -896,6 +954,8 @@ function assemblePatch(
       const shown = style === 'imagery' && texture !== null && !isProcedural()
       detailLayer.update(shown ? view : null, performance.now())
     },
+
+    detailChanging() { return detailLayer.changing(performance.now()) },
 
     detailDebug() { return detailLayer.debug() },
 
