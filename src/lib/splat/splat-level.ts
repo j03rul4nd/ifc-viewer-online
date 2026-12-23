@@ -112,9 +112,12 @@ export function looseSplatFrame(centres: ArrayLike<number>): LooseSplatFrame | n
 /**
  * Level a loose splat and stand its ground on the scene floor (y = 0). Its
  * height was wherever the first camera happened to be, which left aerial
- * captures hanging metres under the grid.
+ * captures hanging metres under the grid. A splat that arrives level is not
+ * moved: its author chose its frame, and it may share it with an IFC or a
+ * neighbouring tile.
  */
 export function seatLooseSplat(object: THREE.Object3D, f: LooseSplatFrame): void {
+  if (f.quaternion.equals(new THREE.Quaternion())) return
   object.quaternion.premultiply(f.quaternion)
   object.updateMatrixWorld(true)
   const ground = f.crop.center.clone().addScaledVector(f.crop.up, f.ground).applyMatrix4(object.matrixWorld)

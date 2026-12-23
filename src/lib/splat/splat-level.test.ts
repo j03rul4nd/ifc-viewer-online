@@ -48,10 +48,18 @@ describe('looseSplatFrame', () => {
 describe('seatLooseSplat', () => {
   // The site hangs 40 below its first camera, as aerial captures do.
   const cases: Array<[string, THREE.Vector3, number]> = [
-    ['level', new THREE.Vector3(0, 1, 0), 1],
     ['upside-down and tilted', new THREE.Vector3(0.3, -1, 0.2).normalize(), 1],
     ['scaled', new THREE.Vector3(0.3, -1, 0.2).normalize(), 2.5],
   ]
+  it('does not move a splat that arrives level: its frame may be the IFC\'s', () => {
+    const pts = site(new THREE.Vector3(0, 1, 0))
+    for (let i = 1; i < pts.length; i += 3) pts[i] -= 3.5
+    const o = new THREE.Object3D()
+    seatLooseSplat(o, looseSplatFrame(pts)!)
+    expect(o.position.toArray()).toEqual([0, 0, 0])
+    expect(o.quaternion.equals(new THREE.Quaternion())).toBe(true)
+  })
+
   it.each(cases)('stands a %s site on the floor', (_n, up, scale) => {
     const pts = site(up)
     for (let i = 0; i < pts.length; i += 3) { pts[i] -= up.x * 40; pts[i + 1] -= up.y * 40; pts[i + 2] -= up.z * 40 }
