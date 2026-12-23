@@ -1,0 +1,312 @@
+{
+  "ifc-walls-missing-fire-rating": {
+    "src": "blog/images/ifc-walls-missing-fire-rating.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": null,
+    "alt": {
+      "en": "Hotel tower with its 274 interior walls in red: none of them has a FireRating",
+      "es": "Torre de hotel con sus 274 muros en rojo: ninguno tiene FireRating",
+      "de": "Hotelturm mit seinen 274 Wänden in Rot: keine hat einen FireRating-Wert",
+      "fr": "Tour d’hôtel avec ses 274 murs en rouge : aucun n’a de FireRating",
+      "pt": "Torre de hotel com as suas 274 paredes em vermelho: nenhuma tem FireRating",
+      "it": "Torre d’albergo con i suoi 274 muri in rosso: nessuno ha un FireRating",
+      "ca": "Torre d’hotel amb els seus 274 murs en vermell: cap no té FireRating",
+      "zh": "酒店塔楼，274 面墙以红色显示：没有一面带有 FireRating",
+      "ja": "ホテルのタワー。赤い274枚の壁には、どれも FireRating がない",
+      "th": "อาคารโรงแรมที่แสดงผนัง 274 ผืนเป็นสีแดง ไม่มีผืนใดมีค่า FireRating"
+    },
+    "caption": {
+      "en": "Architectural IFC of our Hotel Vela sample: 274 walls, and no FireRating in their property sets or in those of their types. A viewer shows the walls; a check finds the gap.",
+      "es": "IFC de arquitectura de nuestro modelo de ejemplo Hotel Vela: 274 muros y ningún FireRating, ni en sus conjuntos de propiedades ni en los de sus tipos. Un visor muestra los muros; una comprobación encuentra el hueco.",
+      "de": "Architektur-IFC unseres Beispielmodells Hotel Vela: 274 Wände und kein FireRating, weder in ihren Eigenschaftssätzen noch in denen ihrer Typen. Ein Viewer zeigt die Wände, eine Prüfung findet die Lücke.",
+      "fr": "IFC d’architecture de notre modèle d’exemple Hotel Vela : 274 murs et aucun FireRating, ni dans leurs jeux de propriétés ni dans ceux de leurs types. Une visionneuse montre les murs ; un contrôle trouve le manque.",
+      "pt": "IFC de arquitetura do nosso modelo de exemplo Hotel Vela: 274 paredes e nenhum FireRating, nem nos seus conjuntos de propriedades nem nos dos seus tipos. Um visualizador mostra as paredes; uma verificação encontra a falta.",
+      "it": "IFC architettonico del nostro modello di esempio Hotel Vela: 274 muri e nessun FireRating, né nei loro set di proprietà né in quelli dei tipi. Un visualizzatore mostra i muri; un controllo trova la lacuna.",
+      "ca": "IFC d’arquitectura del nostre model d’exemple Hotel Vela: 274 murs i cap FireRating, ni als seus conjunts de propietats ni als dels seus tipus. Un visor mostra els murs; una comprovació troba el buit.",
+      "zh": "示例模型 Hotel Vela 的建筑专业 IFC：共 274 面墙，自身属性集和类型属性集中都没有 FireRating。查看器能显示墙体，检查才能发现缺失。",
+      "ja": "サンプルモデル Hotel Vela の意匠 IFC。壁は274枚ありますが、壁自身のプロパティセットにもタイプのプロパティセットにも FireRating はありません。ビューアーは壁を見せ、チェックが抜けを見つけます。",
+      "th": "ไฟล์ IFC งานสถาปัตยกรรมของโมเดลตัวอย่าง Hotel Vela มีผนัง 274 ผืน แต่ไม่มี FireRating ทั้งในชุดคุณสมบัติของผนังเองและของชนิดผนัง โปรแกรมดูแสดงผนังให้เห็น ส่วนการตรวจสอบจะพบข้อมูลที่ขาด"
+    }
+  },
+  "ifc-bridge-parts-not-storeys": {
+    "src": "blog/images/ifc-bridge-parts-not-storeys.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": "IFC: Infra-Bridge.ifc, © buildingSMART International Ltd., github.com/buildingSMART/Sample-Test-Files (CC BY 4.0)",
+    "alt": {
+      "en": "Road bridge pulled apart into its IfcBridgePart pieces: deck, superstructure, approaches and piers",
+      "es": "Puente de carretera separado en sus IfcBridgePart: tablero, superestructura, accesos y pilas",
+      "de": "Straßenbrücke, zerlegt in ihre IfcBridgePart-Teile: Fahrbahnplatte, Überbau, Zufahrten und Pfeiler",
+      "fr": "Pont routier décomposé en ses IfcBridgePart : tablier, superstructure, accès et piles",
+      "pt": "Ponte rodoviária separada em seus IfcBridgePart: tabuleiro, superestrutura, acessos e pilares",
+      "it": "Ponte stradale scomposto nei suoi IfcBridgePart: impalcato, sovrastruttura, accessi e pile",
+      "ca": "Pont de carretera separat en els seus IfcBridgePart: tauler, superestructura, accessos i piles",
+      "zh": "公路桥拆分为各个 IfcBridgePart：桥面、上部结构、引道和桥墩",
+      "ja": "道路橋を IfcBridgePart ごとに分解した図：床版、上部構造、取付部、橋脚",
+      "th": "สะพานถนนแยกออกเป็น IfcBridgePart: พื้นสะพาน โครงสร้างส่วนบน ทางเข้าสะพาน และตอม่อ"
+    },
+    "caption": {
+      "en": "The road bridge in buildingSMART’s IFC4X3 sample has 10 IfcBridgePart: a deck, a superstructure, a substructure with three piers, and two approaches with an abutment each. Every element hangs from a part, not from a storey. Parts are pulled apart for the picture.",
+      "es": "El puente de carretera del ejemplo IFC4X3 de buildingSMART tiene 10 IfcBridgePart: un tablero, una superestructura, una subestructura con tres pilas y dos accesos con un estribo cada uno. Cada elemento cuelga de una parte, no de una planta. Las partes están separadas para la imagen.",
+      "de": "Die Straßenbrücke im IFC4X3-Beispiel von buildingSMART hat 10 IfcBridgePart: eine Fahrbahnplatte, einen Überbau, einen Unterbau mit drei Pfeilern und zwei Zufahrten mit je einem Widerlager. Jedes Element hängt an einem Teil, nicht an einem Geschoss. Für das Bild sind die Teile auseinandergezogen.",
+      "fr": "Le pont routier de l’exemple IFC4X3 de buildingSMART compte 10 IfcBridgePart : un tablier, une superstructure, une infrastructure avec trois piles et deux accès avec une culée chacun. Chaque élément dépend d’une partie, pas d’un étage. Les parties sont écartées pour l’image.",
+      "pt": "A ponte rodoviária do exemplo IFC4X3 da buildingSMART tem 10 IfcBridgePart: um tabuleiro, uma superestrutura, uma infraestrutura com três pilares e dois acessos com um encontro cada. Cada elemento pertence a uma parte, não a um pavimento. As partes foram afastadas para a imagem.",
+      "it": "Il ponte stradale dell’esempio IFC4X3 di buildingSMART ha 10 IfcBridgePart: un impalcato, una sovrastruttura, una sottostruttura con tre pile e due accessi con una spalla ciascuno. Ogni elemento dipende da una parte, non da un piano. Le parti sono distanziate per l’immagine.",
+      "ca": "El pont de carretera de l’exemple IFC4X3 de buildingSMART té 10 IfcBridgePart: un tauler, una superestructura, una subestructura amb tres piles i dos accessos amb un estrep cadascun. Cada element penja d’una part, no d’una planta. Les parts estan separades per a la imatge.",
+      "zh": "buildingSMART 的 IFC4X3 示例中，这座公路桥有 10 个 IfcBridgePart：一个桥面、一个上部结构、一个含三座桥墩的下部结构，以及两段各带一个桥台的引道。每个构件都归属于某个部位，而不是楼层。图中各部位被有意拉开。",
+      "ja": "buildingSMART の IFC4X3 サンプルにある道路橋は、10個の IfcBridgePart でできています。床版、上部構造、橋脚3基を持つ下部構造、橋台が1つずつ付いた取付部2か所です。各要素は階ではなく部位に属します。図では部位を離して表示しています。",
+      "th": "สะพานถนนในตัวอย่าง IFC4X3 ของ buildingSMART มี IfcBridgePart 10 ส่วน ได้แก่ พื้นสะพาน โครงสร้างส่วนบน โครงสร้างส่วนล่างที่มีตอม่อสามตัว และทางเข้าสองฝั่งที่มีตอม่อริมฝั่งละหนึ่งตัว ทุกองค์ประกอบสังกัดส่วนของสะพาน ไม่ใช่ชั้น ภาพนี้แยกส่วนออกจากกันเพื่อให้เห็นชัด"
+    }
+  },
+  "steel-tonnage-by-profile": {
+    "src": "blog/images/steel-tonnage-by-profile.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": null,
+    "alt": {
+      "en": "Steel hall coloured by profile, with pieces and tonnes for IPE400, HEA300, IPE160 and UPE160",
+      "es": "Nave de acero coloreada por perfil, con piezas y toneladas de IPE400, HEA300, IPE160 y UPE160",
+      "de": "Stahlhalle, nach Profil eingefärbt, mit Stückzahl und Tonnen für IPE400, HEA300, IPE160 und UPE160",
+      "fr": "Halle en acier colorée par profilé, avec pièces et tonnes pour IPE400, HEA300, IPE160 et UPE160",
+      "pt": "Galpão de aço colorido por perfil, com peças e toneladas de IPE400, HEA300, IPE160 e UPE160",
+      "it": "Capannone in acciaio colorato per profilo, con pezzi e tonnellate di IPE400, HEA300, IPE160 e UPE160",
+      "ca": "Nau d’acer acolorida per perfil, amb peces i tones d’IPE400, HEA300, IPE160 i UPE160",
+      "zh": "按型材着色的钢结构厂房，标注 IPE400、HEA300、IPE160 和 UPE160 的件数与吨数",
+      "ja": "形材別に色分けした鉄骨の建屋。IPE400、HEA300、IPE160、UPE160 の本数とトン数を表示",
+      "th": "อาคารโครงเหล็กแยกสีตามหน้าตัด พร้อมจำนวนชิ้นและน้ำหนักเป็นตันของ IPE400, HEA300, IPE160 และ UPE160"
+    },
+    "caption": {
+      "en": "Our demo hall. The four labelled profiles add up to 31.7 t; the rest of the 32.8 t is L80x8 bracing and base plates. 81 pieces (72 bolts and 9 assemblies) have no weight in the file and are not counted.",
+      "es": "Nuestra nave de demostración. Los cuatro perfiles señalados suman 31,7 t; el resto de las 32,8 t son arriostramientos L80x8 y placas base. 81 piezas (72 pernos y 9 conjuntos) no tienen peso en el archivo y no se cuentan.",
+      "de": "Unsere Demo-Halle. Die vier beschrifteten Profile ergeben 31,7 t; der Rest der 32,8 t sind Verbände L80x8 und Fußplatten. 81 Teile (72 Schrauben und 9 Baugruppen) haben in der Datei kein Gewicht und sind nicht mitgezählt.",
+      "fr": "Notre halle de démonstration. Les quatre profilés indiqués totalisent 31,7 t ; le reste des 32,8 t correspond aux contreventements L80x8 et aux platines. 81 pièces (72 boulons et 9 assemblages) n’ont pas de poids dans le fichier et ne sont pas comptées.",
+      "pt": "Nosso galpão de demonstração. Os quatro perfis indicados somam 31,7 t; o restante das 32,8 t são contraventamentos L80x8 e placas de base. 81 peças (72 parafusos e 9 conjuntos) não têm peso no arquivo e não são contadas.",
+      "it": "Il nostro capannone dimostrativo. I quattro profili indicati sommano 31,7 t; il resto delle 32,8 t sono controventi L80x8 e piastre di base. 81 pezzi (72 bulloni e 9 assiemi) non hanno peso nel file e non sono conteggiati.",
+      "ca": "La nostra nau de demostració. Els quatre perfils indicats sumen 31,7 t; la resta de les 32,8 t són travaments L80x8 i plaques base. 81 peces (72 perns i 9 conjunts) no tenen pes al fitxer i no es compten.",
+      "zh": "我们的演示厂房。图中标注的四种型材合计 31.7 t；32.8 t 中的其余部分是 L80x8 支撑和柱脚板。另有 81 件（72 个螺栓和 9 个组合件）在文件中没有重量，未计入。",
+      "ja": "デモ用の鉄骨建屋。ラベルの4形材の合計は31.7 tで、32.8 t の残りは L80x8 のブレースとベースプレートです。81点（ボルト72本とアセンブリ9点）はファイルに重量がなく、集計に含まれていません。",
+      "th": "อาคารโครงเหล็กสาธิตของเรา หน้าตัดทั้งสี่ที่ระบุรวมกันได้ 31.7 t ส่วนที่เหลือของ 32.8 t คือค้ำยัน L80x8 และแผ่นฐาน อีก 81 ชิ้น (สลักเกลียว 72 ตัว และชุดประกอบ 9 ชุด) ไม่มีน้ำหนักในไฟล์จึงไม่ได้นับรวม"
+    }
+  },
+  "ifc-walls-same-name": {
+    "src": "blog/images/ifc-walls-same-name.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
+    "alt": {
+      "en": "Apartment building with 65 walls in orange, all of them named Wand-003",
+      "es": "Edificio de viviendas con 65 muros en naranja, todos con el nombre Wand-003",
+      "de": "Wohnhaus mit 65 Wänden in Orange, alle mit dem Namen Wand-003",
+      "fr": "Immeuble avec 65 murs en orange, tous nommés Wand-003",
+      "pt": "Edifício residencial com 65 paredes em laranja, todas com o nome Wand-003",
+      "it": "Edificio residenziale con 65 muri in arancione, tutti di nome Wand-003",
+      "ca": "Edifici d’habitatges amb 65 murs en taronja, tots amb el nom Wand-003",
+      "zh": "住宅楼中 65 面橙色墙体，名称全部是 Wand-003",
+      "ja": "集合住宅のオレンジ色の壁65枚。名前はすべて Wand-003",
+      "th": "อาคารพักอาศัยที่มีผนังสีส้ม 65 ผืน ทุกผืนชื่อ Wand-003"
+    },
+    "caption": {
+      "en": "Vienna apartment building, TU Wien: 65 of its 298 walls are called Wand-003. The file is valid, but a list or a filter by name cannot tell them apart.",
+      "es": "Edificio de viviendas de Viena, TU Wien: 65 de sus 298 muros se llaman Wand-003. El archivo es válido, pero una lista o un filtro por nombre no puede distinguirlos.",
+      "de": "Wiener Wohnhaus, TU Wien: 65 von 298 Wänden heißen Wand-003. Die Datei ist gültig, aber eine Liste oder ein Filter nach Namen kann sie nicht unterscheiden.",
+      "fr": "Immeuble viennois, TU Wien : 65 de ses 298 murs s’appellent Wand-003. Le fichier est valide, mais une liste ou un filtre par nom ne peut pas les distinguer.",
+      "pt": "Edifício residencial de Viena, TU Wien: 65 das suas 298 paredes chamam-se Wand-003. O arquivo é válido, mas uma lista ou um filtro por nome não consegue distingui-las.",
+      "it": "Edificio residenziale di Vienna, TU Wien: 65 dei suoi 298 muri si chiamano Wand-003. Il file è valido, ma un elenco o un filtro per nome non può distinguerli.",
+      "ca": "Edifici d’habitatges de Viena, TU Wien: 65 dels seus 298 murs es diuen Wand-003. El fitxer és vàlid, però una llista o un filtre per nom no els pot distingir.",
+      "zh": "维也纳住宅楼，TU Wien：298 面墙中有 65 面叫 Wand-003。文件本身有效，但按名称列表或筛选时无法区分它们。",
+      "ja": "ウィーンの集合住宅（TU Wien）。298枚の壁のうち65枚が Wand-003 という名前です。ファイルは有効ですが、名前の一覧やフィルターでは区別できません。",
+      "th": "อาคารพักอาศัยในเวียนนา จาก TU Wien: ผนัง 65 จาก 298 ผืนใช้ชื่อ Wand-003 ไฟล์นี้ถูกต้อง แต่รายการหรือตัวกรองตามชื่อแยกผนังเหล่านี้ออกจากกันไม่ได้"
+    }
+  },
+  "ifc-wall-net-gross-area": {
+    "src": "blog/images/ifc-wall-net-gross-area.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
+    "alt": {
+      "en": "One wall in green pulled out of a building: net side area 28.02 m², gross side area 52.07 m²",
+      "es": "Un muro en verde sacado del edificio: área lateral neta 28,02 m², bruta 52,07 m²",
+      "de": "Eine grüne Wand, aus dem Gebäude herausgezogen: Seitenfläche netto 28,02 m², brutto 52,07 m²",
+      "fr": "Un mur en vert sorti du bâtiment : surface latérale nette 28,02 m², brute 52,07 m²",
+      "pt": "Uma parede em verde retirada do edifício: área lateral líquida 28,02 m², bruta 52,07 m²",
+      "it": "Un muro in verde estratto dall’edificio: area laterale netta 28,02 m², lorda 52,07 m²",
+      "ca": "Un mur en verd tret de l’edifici: àrea lateral neta 28,02 m², bruta 52,07 m²",
+      "zh": "从建筑中拉出的一面绿色墙体：净侧面积 28.02 m²，毛侧面积 52.07 m²",
+      "ja": "建物から引き出した緑の壁：側面積は正味28.02 m²、総面積52.07 m²",
+      "th": "ผนังสีเขียวหนึ่งผืนที่ดึงออกจากอาคาร: พื้นที่ด้านข้างสุทธิ 28.02 m² พื้นที่รวม 52.07 m²"
+    },
+    "caption": {
+      "en": "Both values are in the file for the same wall. Net and gross are two readings of one wall: adding them gives 80.09 m² of wall that does not exist.",
+      "es": "Los dos valores están en el archivo para el mismo muro. Neto y bruto son dos lecturas de un solo muro: sumarlos da 80,09 m² que no existen.",
+      "de": "Beide Werte stehen in der Datei für dieselbe Wand. Netto und brutto sind zwei Angaben zu einer Wand: Addiert ergeben sie 80,09 m² Wand, die es nicht gibt.",
+      "fr": "Les deux valeurs sont dans le fichier pour le même mur. Net et brut sont deux lectures d’un seul mur : les additionner donne 80,09 m² qui n’existent pas.",
+      "pt": "Os dois valores estão no arquivo para a mesma parede. Líquido e bruto são duas leituras de uma só parede: somá-los dá 80,09 m² que não existem.",
+      "it": "Entrambi i valori sono nel file per lo stesso muro. Netto e lordo sono due letture di un solo muro: sommarli dà 80,09 m² che non esistono.",
+      "ca": "Tots dos valors són al fitxer per al mateix mur. Net i brut són dues lectures d’un sol mur: sumar-los dona 80,09 m² que no existeixen.",
+      "zh": "文件中同一面墙同时有这两个值。净面积和毛面积是同一面墙的两种读数：相加得到的 80.09 m² 并不存在。",
+      "ja": "どちらの値も同じ壁のものとしてファイルに入っています。正味と総面積は1枚の壁の2つの読み方で、足すと実在しない80.09 m²になります。",
+      "th": "ทั้งสองค่าอยู่ในไฟล์สำหรับผนังผืนเดียวกัน ค่าสุทธิและค่ารวมคือการอ่านผนังผืนเดียวสองแบบ หากนำมาบวกกันจะได้ 80.09 m² ซึ่งไม่มีอยู่จริง"
+    }
+  },
+  "ids-check-walls-pass-fail": {
+    "src": "blog/images/ids-check-walls-pass-fail.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": null,
+    "alt": {
+      "en": "Office building with 12 core walls in green and 4 roof parapets in red after an IDS check",
+      "es": "Edificio de oficinas con 12 muros del núcleo en verde y 4 petos de cubierta en rojo tras una comprobación IDS",
+      "de": "Bürogebäude mit 12 Kernwänden in Grün und 4 Attiken in Rot nach einer IDS-Prüfung",
+      "fr": "Immeuble de bureaux avec 12 murs du noyau en vert et 4 acrotères en rouge après un contrôle IDS",
+      "pt": "Edifício de escritórios com 12 paredes do núcleo em verde e 4 platibandas em vermelho após uma verificação IDS",
+      "it": "Edificio per uffici con 12 muri del nucleo in verde e 4 parapetti in rosso dopo un controllo IDS",
+      "ca": "Edifici d’oficines amb 12 murs del nucli en verd i 4 ampits de coberta en vermell després d’una comprovació IDS",
+      "zh": "IDS 检查后的办公楼：12 面核心筒墙为绿色，4 面屋顶女儿墙为红色",
+      "ja": "IDSチェック後のオフィスビル。コアの壁12枚が緑、屋上パラペット4枚が赤",
+      "th": "อาคารสำนักงานหลังตรวจด้วย IDS: ผนังแกนอาคาร 12 ผืนเป็นสีเขียว และผนังกันตกบนหลังคา 4 ผืนเป็นสีแดง"
+    },
+    "caption": {
+      "en": "Poblenou reference model, checked with the sample IDS “every wall declares a FireRating”: 12 of 16 walls pass with EI 60; the four roof parapets have no value.",
+      "es": "Modelo de referencia Poblenou, comprobado con el IDS de ejemplo «todo muro declara un FireRating»: 12 de 16 muros cumplen con EI 60; los cuatro petos de cubierta no tienen valor.",
+      "de": "Referenzmodell Poblenou, geprüft mit dem Beispiel-IDS „jede Wand hat ein FireRating“: 12 von 16 Wänden bestehen mit EI 60; die vier Attiken haben keinen Wert.",
+      "fr": "Modèle de référence Poblenou, contrôlé avec l’IDS d’exemple « chaque mur déclare un FireRating » : 12 murs sur 16 sont conformes avec EI 60 ; les quatre acrotères n’ont pas de valeur.",
+      "pt": "Modelo de referência Poblenou, verificado com o IDS de exemplo “toda parede declara um FireRating”: 12 de 16 paredes passam com EI 60; as quatro platibandas não têm valor.",
+      "it": "Modello di riferimento Poblenou, controllato con l’IDS di esempio «ogni muro dichiara un FireRating»: 12 muri su 16 superano il controllo con EI 60; i quattro parapetti non hanno valore.",
+      "ca": "Model de referència Poblenou, comprovat amb l’IDS d’exemple «tot mur declara un FireRating»: 12 de 16 murs compleixen amb EI 60; els quatre ampits de coberta no tenen valor.",
+      "zh": "参考模型 Poblenou，使用示例 IDS“每面墙都要有 FireRating”检查：16 面墙中 12 面通过，值为 EI 60；四面屋顶女儿墙没有值。",
+      "ja": "参照モデル Poblenou を、サンプルIDS「すべての壁が FireRating を持つ」でチェックした結果です。16枚中12枚が EI 60 で合格し、屋上のパラペット4枚には値がありません。",
+      "th": "โมเดลอ้างอิง Poblenou ตรวจด้วย IDS ตัวอย่าง “ผนังทุกผืนต้องระบุ FireRating”: ผ่าน 12 จาก 16 ผืนด้วยค่า EI 60 ส่วนผนังกันตกบนหลังคาสี่ผืนไม่มีค่า"
+    }
+  },
+  "cloud-or-browser-ifc-check": {
+    "src": "blog/images/cloud-or-browser-ifc-check.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": null,
+    "alt": {
+      "en": "Above, a building is copied from one computer to a server; below, the same building stays inside its own outline",
+      "es": "Arriba, un edificio se copia de un ordenador a un servidor; abajo, el mismo edificio se queda dentro de su contorno",
+      "de": "Oben wird ein Gebäude von einem Rechner auf einen Server kopiert; unten bleibt dasselbe Gebäude in seinem Umriss",
+      "fr": "En haut, un bâtiment est copié d’un ordinateur vers un serveur ; en bas, le même bâtiment reste dans son contour",
+      "pt": "Em cima, um edifício é copiado de um computador para um servidor; embaixo, o mesmo edifício fica dentro do seu contorno",
+      "it": "In alto, un edificio viene copiato da un computer a un server; in basso, lo stesso edificio resta nel suo contorno",
+      "ca": "A dalt, un edifici es copia d’un ordinador a un servidor; a baix, el mateix edifici es queda dins del seu contorn",
+      "zh": "上方：建筑从一台电脑复制到服务器；下方：同一建筑留在自己的边框内",
+      "ja": "上は建物がパソコンからサーバーへコピーされる図、下は同じ建物が枠の中にとどまる図",
+      "th": "ด้านบน อาคารถูกคัดลอกจากคอมพิวเตอร์ไปยังเซิร์ฟเวอร์ ด้านล่าง อาคารเดียวกันอยู่ในกรอบของตัวเอง"
+    },
+    "caption": {
+      "en": "A cloud check needs the file uploaded to a server first. A check in the browser reads the file on your own computer.",
+      "es": "Una comprobación en la nube necesita que antes subas el archivo a un servidor. Una comprobación en el navegador lee el archivo en tu propio ordenador.",
+      "de": "Eine Cloud-Prüfung braucht zuerst den Upload der Datei auf einen Server. Eine Prüfung im Browser liest die Datei auf Ihrem eigenen Rechner.",
+      "fr": "Un contrôle dans le cloud exige d’abord d’envoyer le fichier sur un serveur. Un contrôle dans le navigateur lit le fichier sur votre propre ordinateur.",
+      "pt": "Uma verificação na nuvem exige primeiro o envio do arquivo para um servidor. Uma verificação no navegador lê o arquivo no seu próprio computador.",
+      "it": "Un controllo in cloud richiede prima il caricamento del file su un server. Un controllo nel browser legge il file sul tuo computer.",
+      "ca": "Una comprovació al núvol necessita que abans pugis el fitxer a un servidor. Una comprovació al navegador llegeix el fitxer al teu propi ordinador.",
+      "zh": "云端检查需要先把文件上传到服务器。浏览器检查则直接在你自己的电脑上读取文件。",
+      "ja": "クラウドでのチェックは、まずファイルをサーバーへ送る必要があります。ブラウザーでのチェックは、手元のパソコンでファイルを読み込みます。",
+      "th": "การตรวจบนคลาวด์ต้องอัปโหลดไฟล์ไปยังเซิร์ฟเวอร์ก่อน ส่วนการตรวจในเบราว์เซอร์อ่านไฟล์บนคอมพิวเตอร์ของคุณเอง"
+    }
+  },
+  "hard-clash-or-clearance": {
+    "src": "blog/images/hard-clash-or-clearance.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": null,
+    "alt": {
+      "en": "A duct passes through a red column and runs 300 mm below a teal beam",
+      "es": "Un conducto atraviesa un pilar rojo y pasa 300 mm por debajo de una viga verde azulada",
+      "de": "Ein Luftkanal läuft durch eine rote Stütze und 300 mm unter einem blaugrünen Träger",
+      "fr": "Une gaine traverse un poteau rouge et passe 300 mm sous une poutre bleu-vert",
+      "pt": "Um duto atravessa um pilar vermelho e passa 300 mm abaixo de uma viga verde-azulada",
+      "it": "Un condotto attraversa un pilastro rosso e passa 300 mm sotto una trave verde acqua",
+      "ca": "Un conducte travessa un pilar vermell i passa 300 mm per sota d’una biga verd blavós",
+      "zh": "风管穿过红色柱子，并在青色梁下方 300 mm 处通过",
+      "ja": "ダクトが赤い柱を貫通し、青緑の梁の300 mm下を通っている",
+      "th": "ท่อลมทะลุผ่านเสาสีแดง และวิ่งต่ำกว่าคานสีเขียวอมฟ้า 300 mm"
+    },
+    "caption": {
+      "en": "Poblenou reference model, ground floor: the supply duct cuts column D3 along its full 350 mm height, a hard clash. It also runs 300 mm under beam D3-E3: a clearance test that asks for 400 mm lists it, one that asks for 100 mm does not. Clash detection is a Pro preview.",
+      "es": "Modelo de referencia Poblenou, planta baja: el conducto de impulsión corta el pilar D3 en sus 350 mm de altura, una colisión dura. También pasa 300 mm por debajo de la viga D3-E3: una prueba de holgura de 400 mm lo señala; una de 100 mm, no. La detección de colisiones es una vista previa de Pro.",
+      "de": "Referenzmodell Poblenou, Erdgeschoss: Der Zuluftkanal durchdringt Stütze D3 in seiner vollen Höhe von 350 mm, eine harte Kollision. Er läuft außerdem 300 mm unter Träger D3-E3: Eine Abstandsprüfung mit 400 mm meldet ihn, eine mit 100 mm nicht. Die Kollisionsprüfung ist eine Pro-Vorschau.",
+      "fr": "Modèle de référence Poblenou, rez-de-chaussée : la gaine de soufflage traverse le poteau D3 sur toute sa hauteur de 350 mm, un clash dur. Elle passe aussi 300 mm sous la poutre D3-E3 : un test de dégagement à 400 mm la signale, un test à 100 mm non. La détection de clashs est un aperçu Pro.",
+      "pt": "Modelo de referência Poblenou, térreo: o duto de insuflação corta o pilar D3 em toda a sua altura de 350 mm, uma interferência física. Também passa 300 mm abaixo da viga D3-E3: um teste de folga de 400 mm o aponta; um de 100 mm, não. A detecção de interferências é uma prévia do Pro.",
+      "it": "Modello di riferimento Poblenou, piano terra: il condotto di mandata attraversa il pilastro D3 per tutta la sua altezza di 350 mm, un hard clash. Passa anche 300 mm sotto la trave D3-E3: un test di clearance da 400 mm lo segnala, uno da 100 mm no. La clash detection è un’anteprima Pro.",
+      "ca": "Model de referència Poblenou, planta baixa: el conducte d’impulsió talla el pilar D3 en els seus 350 mm d’alçada, una col·lisió dura. També passa 300 mm per sota de la biga D3-E3: una prova de marge de 400 mm l’assenyala; una de 100 mm, no. La detecció de col·lisions és una vista prèvia de Pro.",
+      "zh": "参考模型 Poblenou 首层：送风管以其全部 350 mm 高度穿过 D3 柱，属于硬碰撞。它还在 D3-E3 梁下方 300 mm 处通过：要求 400 mm 的净距测试会列出它，要求 100 mm 的则不会。碰撞检测是 Pro 预览功能。",
+      "ja": "参照モデル Poblenou の1階。給気ダクトは高さ350 mmの全体で柱 D3 を貫通しており、ハード干渉です。また梁 D3-E3 の300 mm下を通ります。400 mmを求めるクリアランステストでは検出され、100 mmでは検出されません。干渉チェックは Pro のプレビュー機能です。",
+      "th": "โมเดลอ้างอิง Poblenou ชั้นล่าง: ท่อจ่ายลมทะลุเสา D3 เต็มความสูงท่อ 350 mm ถือเป็นการชนจริง และยังวิ่งต่ำกว่าคาน D3-E3 อยู่ 300 mm การทดสอบระยะห่างที่กำหนด 400 mm จะแจ้งจุดนี้ แต่ถ้ากำหนด 100 mm จะไม่แจ้ง การตรวจหาการชนเป็นฟีเจอร์ตัวอย่างของ Pro"
+    }
+  },
+  "ifc-clearance-tight-spots": {
+    "src": "blog/images/ifc-clearance-tight-spots.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": null,
+    "alt": {
+      "en": "Hotel structure with eight riser segments in red: four at Ground and four at Level 26",
+      "es": "Estructura de un hotel con ocho tramos de montante en rojo: cuatro en Ground y cuatro en Level 26",
+      "de": "Hotel-Tragwerk mit acht Steigkanal-Abschnitten in Rot: vier auf Ground und vier auf Level 26",
+      "fr": "Structure d’hôtel avec huit tronçons de colonne en rouge : quatre à Ground et quatre à Level 26",
+      "pt": "Estrutura de hotel com oito trechos de prumada em vermelho: quatro em Ground e quatro em Level 26",
+      "it": "Struttura di un albergo con otto tratti di montante in rosso: quattro a Ground e quattro a Level 26",
+      "ca": "Estructura d’un hotel amb vuit trams de muntant en vermell: quatre a Ground i quatre a Level 26",
+      "zh": "酒店结构，八段立管为红色：Ground 四段，Level 26 四段",
+      "ja": "ホテルの構造。赤い立てダクト8本のうち4本が Ground、4本が Level 26",
+      "th": "โครงสร้างโรงแรมที่มีท่อลมแนวตั้งสีแดงแปดท่อน: สี่ท่อนที่ Ground และสี่ท่อนที่ Level 26"
+    },
+    "caption": {
+      "en": "Hotel Vela sample, ducts against structure with a 100 mm clearance test: 8 results in the whole tower. All eight are riser ends that touch a slab, so the measured gap is 0 mm. Clash detection is a Pro preview.",
+      "es": "Modelo de ejemplo Hotel Vela, conductos contra estructura con una prueba de holgura de 100 mm: 8 resultados en toda la torre. Los ocho son extremos de montante que tocan un forjado, así que la separación medida es 0 mm. La detección de colisiones es una vista previa de Pro.",
+      "de": "Beispielmodell Hotel Vela, Kanäle gegen Tragwerk mit einer Abstandsprüfung von 100 mm: 8 Treffer im ganzen Turm. Alle acht sind Enden von Steigkanälen, die eine Decke berühren; der gemessene Abstand ist also 0 mm. Die Kollisionsprüfung ist eine Pro-Vorschau.",
+      "fr": "Modèle d’exemple Hotel Vela, gaines contre structure avec un test de dégagement de 100 mm : 8 résultats dans toute la tour. Les huit sont des extrémités de colonne qui touchent une dalle, l’écart mesuré est donc de 0 mm. La détection de clashs est un aperçu Pro.",
+      "pt": "Modelo de exemplo Hotel Vela, dutos contra estrutura com um teste de folga de 100 mm: 8 resultados em toda a torre. Os oito são extremidades de prumada que tocam uma laje, portanto a distância medida é 0 mm. A detecção de interferências é uma prévia do Pro.",
+      "it": "Modello di esempio Hotel Vela, condotti contro struttura con un test di clearance da 100 mm: 8 risultati in tutta la torre. Tutti e otto sono estremità di montante che toccano un solaio, quindi la distanza misurata è 0 mm. La clash detection è un’anteprima Pro.",
+      "ca": "Model d’exemple Hotel Vela, conductes contra estructura amb una prova de marge de 100 mm: 8 resultats a tota la torre. Tots vuit són extrems de muntant que toquen un forjat, de manera que la separació mesurada és 0 mm. La detecció de col·lisions és una vista prèvia de Pro.",
+      "zh": "示例模型 Hotel Vela，风管对结构，净距测试 100 mm：整座塔楼共 8 个结果。八处都是立管端部与楼板接触，因此测得的净距为 0 mm。碰撞检测是 Pro 预览功能。",
+      "ja": "サンプルモデル Hotel Vela で、ダクトと構造を100 mmのクリアランステストにかけた結果です。タワー全体で8件。8件とも立てダクトの端がスラブに接しており、測定したすき間は0 mmです。干渉チェックは Pro のプレビュー機能です。",
+      "th": "โมเดลตัวอย่าง Hotel Vela ทดสอบระยะห่าง 100 mm ระหว่างท่อลมกับโครงสร้าง: พบ 8 จุดทั้งอาคาร ทั้งแปดจุดคือปลายท่อแนวตั้งที่แตะแผ่นพื้น ระยะที่วัดได้จึงเป็น 0 mm การตรวจหาการชนเป็นฟีเจอร์ตัวอย่างของ Pro"
+    }
+  },
+  "bcf-viewpoint-axes-converted": {
+    "src": "blog/images/bcf-viewpoint-axes-converted.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": null,
+    "alt": {
+      "en": "The same viewpoint twice: with the axes converted the building stands upright; without the conversion it appears turned on its side",
+      "es": "El mismo punto de vista dos veces: con los ejes convertidos el edificio está derecho; sin la conversión aparece tumbado",
+      "de": "Derselbe Blickpunkt zweimal: Mit umgerechneten Achsen steht das Gebäude aufrecht, ohne Umrechnung liegt es auf der Seite",
+      "fr": "Le même point de vue deux fois : avec les axes convertis, le bâtiment est debout ; sans conversion, il apparaît couché",
+      "pt": "O mesmo ponto de vista duas vezes: com os eixos convertidos o edifício está em pé; sem a conversão, aparece deitado",
+      "it": "Lo stesso punto di vista due volte: con gli assi convertiti l’edificio è dritto; senza conversione appare coricato",
+      "ca": "El mateix punt de vista dues vegades: amb els eixos convertits l’edifici està dret; sense la conversió apareix tombat",
+      "zh": "同一视点的两种结果：转换坐标轴后建筑直立，未转换时建筑侧倒",
+      "ja": "同じビューポイントを2回表示。座標軸を変換すると建物は正しく立ち、変換しないと横倒しに見える",
+      "th": "มุมมองเดียวกันสองครั้ง: เมื่อแปลงแกนแล้วอาคารตั้งตรง เมื่อไม่แปลงอาคารจะตะแคง"
+    },
+    "caption": {
+      "en": "The right half simulates the export error: the same camera, written with Y up and read with Z up. Our exporter writes the camera in IFC axes.",
+      "es": "La mitad derecha simula el error de exportación: la misma cámara, escrita con Y hacia arriba y leída con Z hacia arriba. Nuestro exportador escribe la cámara en ejes IFC.",
+      "de": "Die rechte Hälfte simuliert den Exportfehler: dieselbe Kamera, mit Y nach oben geschrieben und mit Z nach oben gelesen. Unser Export schreibt die Kamera in IFC-Achsen.",
+      "fr": "La moitié droite simule l’erreur d’export : la même caméra, écrite avec Y vers le haut et lue avec Z vers le haut. Notre export écrit la caméra dans les axes IFC.",
+      "pt": "A metade direita simula o erro de exportação: a mesma câmera, escrita com Y para cima e lida com Z para cima. O nosso exportador grava a câmera nos eixos IFC.",
+      "it": "La metà destra simula l’errore di esportazione: la stessa camera, scritta con Y verso l’alto e letta con Z verso l’alto. Il nostro esportatore scrive la camera negli assi IFC.",
+      "ca": "La meitat dreta simula l’error d’exportació: la mateixa càmera, escrita amb Y cap amunt i llegida amb Z cap amunt. El nostre exportador escriu la càmera en eixos IFC.",
+      "zh": "右半部分模拟导出错误：同一相机按 Y 轴向上写入，却按 Z 轴向上读取。我们的导出功能按 IFC 坐标轴写入相机。",
+      "ja": "右側は書き出しエラーのシミュレーションです。同じカメラを Y 軸上向きで書き、Z 軸上向きで読んでいます。当ツールの書き出しは IFC の座標軸でカメラを記録します。",
+      "th": "ครึ่งขวาจำลองข้อผิดพลาดในการส่งออก: กล้องตัวเดียวกันถูกเขียนโดยให้แกน Y ชี้ขึ้น แต่ถูกอ่านโดยให้แกน Z ชี้ขึ้น ตัวส่งออกของเราเขียนกล้องตามแกนของ IFC"
+    }
+  }
+}
