@@ -142,34 +142,45 @@ describe('where a stair comes out on a street', () => {
     expect(clearOfRoad(run(), f, () => true)).toBeNull()
   })
 
-  it('real data: no step or handrail stands in the carriageway it was mapped to', () => {
-    const at = toStreet.centre
-    const o = latLonToNormalized(at.lat, at.lon)
-    const features = parseOsmFeatures(toStreet)
+  const built = (crop: { centre: { lat: number; lon: number }; elements: unknown[] }) => {
+    const o = latLonToNormalized(crop.centre.lat, crop.centre.lon)
+    const features = parseOsmFeatures(crop)
     const layer = buildLinearLayer(features, 'road', {
-      anchorLat: at.lat, anchorLon: at.lon, anchorElevationM: 50, quality: 'detailed',
-      sampleGroundM: (nx: number) => 50 + ((nx - o.nx) / mToN) * 0.3,
+      anchorLat: crop.centre.lat, anchorLon: crop.centre.lon, anchorElevationM: 50, quality: 'detailed',
+      sampleGroundM: (nx: number, ny: number) => 50 + ((nx - o.nx) / mToN) * 0.3 - ((ny - o.ny) / mToN) * 0.3,
     })!
-    const steps: THREE.Mesh[] = []
-    layer.object.traverse((m) => { if (m.name === 'osm-stairs-steps') steps.push(m as THREE.Mesh) })
+    const steps: Array<{ x: number; y: number }> = []
+    layer.object.traverse((m) => {
+      if (m.name !== 'osm-stairs-steps') return
+      const v = (m as THREE.Mesh).geometry.getAttribute('position')
+      for (let i = 0; i < v.count; i++) steps.push({ x: v.getX(i), y: v.getY(i) })
+    })
+    const roads = features.filter((f) => f.kind === 'road' && f.style.roadClass === 'vehicular').map((f) => ({
+      half: f.widthM! / 2,
+      line: f.ring!.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN } }),
+    }))
+    /** Metres from a point to the nearest nominal kerb; under zero, on the road. */
+    const toKerb = (p: { x: number; y: number }): number => Math.min(...roads.flatMap(({ half, line }) => line.slice(1).map((b, k) => {
+      const a = line[k], dx = b.x - a.x, dy = b.y - a.y
+      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)))
+      return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t) - half
+    })))
+    return { steps, toKerb }
+  }
+
+  it('real data: no step or handrail stands in the carriageway it was mapped to', () => {
+    const { steps, toKerb } = built(toStreet.slant)
     expect(steps.length).toBeGreaterThan(0)
-    const local = (p: { lat: number; lon: number }) => {
-      const n = latLonToNormalized(p.lat, p.lon)
-      return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
-    }
-    const roads = features.filter((f) => f.kind === 'road' && f.style.roadClass === 'vehicular')
-    expect(roads.length).toBeGreaterThan(0)
-    for (const m of steps) {
-      const v = m.geometry.getAttribute('position')
-      for (const r of roads) {
-        const line = r.ring!.map(local)
-        for (let i = 0; i < v.count; i++) for (let k = 1; k < line.length; k++) {
-          const a = line[k - 1], b = line[k], dx = b.x - a.x, dy = b.y - a.y
-          const t = Math.max(0, Math.min(1, ((v.getX(i) - a.x) * dx + (v.getY(i) - a.y) * dy) / (dx * dx + dy * dy)))
-          // Grace: the cheek outside the steps, and a kerb drawn on a smoothed line.
-          expect(Math.hypot(v.getX(i) - a.x - dx * t, v.getY(i) - a.y - dy * t)).toBeGreaterThan(r.widthM! / 2 - 0.65)
-        }
-      }
-    }
+    // Grace: the cheek outside the steps, and a kerb drawn on a smoothed line.
+    expect(Math.min(...steps.map(toKerb))).toBeGreaterThan(-0.65)
+  })
+
+  it('real data: a stair beside an escalator reaches the street too', () => {
+    // Both come out on one corner. The stair stopped 6 m short, over bare ground.
+    const { steps, toKerb } = built(toStreet.escalator)
+    // Across their common run: the two flights are 2.5 m apart.
+    const [dx, dy] = [0.945, -0.327]
+    const across = steps.filter((p) => toKerb(p) < 1.5).map((p) => p.x * dx + p.y * dy)
+    expect(Math.max(...across) - Math.min(...across)).toBeGreaterThan(3)
   })
 })

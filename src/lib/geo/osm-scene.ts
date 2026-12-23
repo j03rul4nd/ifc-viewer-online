@@ -3239,13 +3239,20 @@ export function* linearLayerSteps(
       // own: stair-mesh.
       const hillStair = access && !stair ? featureById.get(ribbon.sourceId)!.style : null
       if (hillStair) {
+        const roads = streets
+        // The node solver holds a ribbon back to make room for a junction piece.
+        // Joined surfaces have none, and the kerb is where a stair ends: without
+        // this it stopped metres short, over bare ground.
+        const near = roads && span ? ribbonOfSpan(solvedRibbon, {
+          ...span, trimStart: Math.min(span.trimStart, span.halfWidths[0]),
+          trimEnd: Math.min(span.trimEnd, span.halfWidths[span.halfWidths.length - 1]),
+        }) : ribbon
         const whole: StairRun = {
-          centre: ribbon.centre, left: ribbon.left, right: ribbon.right, lift, tone: ribbon.tone,
+          centre: near.centre, left: near.left, right: near.right, lift, tone: ribbon.tone,
           escalator: access === 'escalator', handrail: hillStair.handrail, rampM: hillStair.stairRampM,
           // A way cut at its shared nodes shares out its count by length.
           stepCount: hillStair.stepCount && Math.round(hillStair.stepCount * shareOfWay(ribbon, featureById.get(ribbon.sourceId)!)),
         }
-        const roads = streets
         const run = roads ? clearOfRoad(whole, stairFrame, (p) => roads.onCarriageway(p.x, p.y)) : whole
         if (!run) continue
         if (opts.quality === 'detailed' && flightFor(run, stairFrame)) { stairRuns.push(run); continue }
