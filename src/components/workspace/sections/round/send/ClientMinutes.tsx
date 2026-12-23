@@ -44,8 +44,9 @@ export default function ClientMinutes({ project, d, round, issues, name, onPaper
         <span role="status" className="text-[13px] text-[var(--text-dim)]">{said}</span>
       </div>
       {wrong && <p role="alert" className="mb-3 text-[13px] text-[var(--danger)]">{s('It could not be copied. Select the text and copy it.')}</p>}
+      {/* A new frame for each change: a frame that loads again adds a step to the browser's way back. */}
       {/* theme-allow-color: a printed report is always on white paper */}
-      <iframe title={s('Minutes for the client')} sandbox="" srcDoc={paper.html} className="block w-full h-[560px] rounded-[10px] border border-[var(--border)] bg-white" />
+      <iframe key={paper.html} title={s('Minutes for the client')} sandbox="" srcDoc={paper.html} className="block w-full h-[560px] rounded-[10px] border border-[var(--border)] bg-white" />
     </section>
   )
 }

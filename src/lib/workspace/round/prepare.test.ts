@@ -209,12 +209,17 @@ describe('the issues', () => {
     const first = noName(noName(A), '2m8cVCd9TMCOq8D0uvKFoQ'), to = await start(undefined, first)
     const two = ok(await dropOn(without(first, WALL), 'hall_v2.ifc', to))
     expect(two.round).toMatchObject({ gone: [WALL], proposals: [{ suggest: 'ask', gone: 1, left: 1, unknown: 0, of: 2 }] })
-    const three = ok(await dropOn(without(first, WALL) + '\n', 'hall_v3.ifc', to))
-    expect(three.round).toMatchObject({ gone: [WALL], proposals: [{ suggest: 'ask', gone: 1, left: 1, unknown: 0, of: 2 }] })
+    // A round kept without that list still says which elements went.
+    const { gone: _, ...kept } = (await m.getRound(two.delivery.id))!
+    await m.putRound(kept)
+    for (const [name, end] of [['hall_v3.ifc', '\n'], ['hall_v4.ifc', '\n\n']]) {
+      const later = ok(await dropOn(without(first, WALL) + end, name, to))
+      expect(later.round).toMatchObject({ gone: [WALL], proposals: [{ suggest: 'ask', gone: 1, left: 1, unknown: 0, of: 2 }] })
+    }
     // Back in the file: it is there again.
-    const four = ok(await dropOn(A, 'hall_v4.ifc', to))
-    expect(four.round.gone).toBeUndefined()
-    expect(four.round.proposals).toMatchObject([{ suggest: 'resolve', gone: 0, unknown: 0 }])
+    const five = ok(await dropOn(A, 'hall_v5.ifc', to))
+    expect(five.round.gone).toBeUndefined()
+    expect(five.round.proposals).toMatchObject([{ suggest: 'resolve', gone: 0, unknown: 0 }])
   })
   it('opens one for each rule as before when the project asks, and not again for the same element with a new id', async () => {
     const to = await start({ open: 'all', assignee: 'Ana', days: 3, sync: false }, noName(text('F9', 'a')))

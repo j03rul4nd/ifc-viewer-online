@@ -106,10 +106,14 @@ async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n:
 }
 
 type Followed = Pick<Round, 'renamed' | 'gone'>
-/** What the rounds know of the elements of the issues: their ids in this version and the deleted ones. From the nearest round of the chain, itself included. */
+/**
+ * What the rounds know of the elements of the issues: their ids in this version and
+ * the deleted ones. From the nearest round of the chain, itself included. All it saw
+ * deleted counts: an issue can be made after its round.
+ */
 async function followedUpTo(p: Project, d: Delivery | undefined): Promise<Followed> {
   const chain = d ? inStream(p, streamOf(d)) : []
-  for (let i = d ? chain.findIndex((x) => x.id === d.id) : -1; i >= 0; i--) { const r = await getRound(chain[i].id); if (r) return { renamed: r.renamed, gone: r.gone } }
+  for (let i = d ? chain.findIndex((x) => x.id === d.id) : -1; i >= 0; i--) { const r = await getRound(chain[i].id); if (r) return { renamed: r.renamed, gone: [...(r.gone ?? []), ...r.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : []))] } }
   return {}
 }
 
