@@ -3,6 +3,7 @@ import eixample from './__fixtures__/city/tiles-eixample.json'
 import trinitat from './__fixtures__/city/tiles-trinitat.json'
 import zurich from './__fixtures__/city/tiles-zurich.json'
 import tokyo from './__fixtures__/city/tiles-tokyo.json'
+import paris from './__fixtures__/city/tiles-paris.json'
 import { builtUp, cutLine, decodeStreets, flatStreets, junctionNodes, lengthM, nearSegment, outOfStreets, ownPieces, type Box, type OwnedWay, type Poly, type StreetLine, type TileStreets, type VTLayer } from './city-streets'
 import { deckGroups, deckSampler, solveHeights, splitRaised, RAISED_M } from './city-decks'
 import { buildStreetMesh, followSurface, triangulatePoly, type StreetMeshData } from './city-streets-mesh'
@@ -24,10 +25,11 @@ const SITES = {
   eixample: { f: eixample as Fixture, tile: { z: 14, x: 8290, y: 6119 }, lat: 41.39, urban: true },
   trinitat: { f: trinitat as Fixture, tile: { z: 14, x: 8291, y: 6115 }, lat: 41.45, urban: true },
   zurich: { f: zurich as Fixture, tile: { z: 14, x: 8579, y: 5736 }, lat: 47.38, urban: true },
+  paris: { f: paris as Fixture, tile: { z: 14, x: 8297, y: 5636 }, lat: 48.86, urban: true },
   tokyo: { f: tokyo as Fixture, tile: { z: 14, x: 14550, y: 6452 }, lat: 35.66, urban: false },
 }
 type Site = keyof typeof SITES
-/** Zürich is one corner, for the tram that shares a street. */
+/** Zürich is one corner, for the tram that shares a street; Paris, one bridge with its outline mapped. */
 const WHOLE: Site[] = ['eixample', 'trinitat', 'tokyo']
 const decode = (s: Site): TileStreets => decodeStreets(layerOf(SITES[s].f), s, () => SITES[s].urban)
 /** Around the window's own centre, for every box of it: one frame to compare in. */
@@ -285,6 +287,33 @@ describe('city-decks', () => {
     for (let i = m.flat; i < m.index.length; i++) top = Math.max(top, m.position[m.index[i] * 3 + 2])
     expect(top).toBeGreaterThan(5)
     expect(top).toBeLessThan(30)
+  })
+})
+
+describe('a bridge with its outline mapped (Pont Alexandre III)', () => {
+  const f = frameOf('paris'), outline = decode('paris').bridges[0]
+  const shape: Poly = { outer: outline.outer.map(f.toM), holes: outline.holes.map((h) => h.map(f.toM)) }
+  /** Ground plan of what is over the ground and looks up, tarmac apart. */
+  const pavedM2 = (m: StreetMeshData): number => {
+    let sum = 0
+    for (let i = m.flat; i < m.over; i += 3) {
+      const [a, b, c] = tri(m, i), twice = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+      if (twice > 0 && m.position[m.index[i] * 3 + 2] > 0.5) sum += twice / 2
+    }
+    return sum
+  }
+
+  it('is one slab as wide as it is, not a road between two footbridges', () => {
+    const road = decode('paris').lines.find((l) => l.cls === 'vehicular' && l.vertical.structure === 'bridge')!
+    const m = mesh('paris'), alone = polyArea(shape)
+    expect(alone).toBeGreaterThan(lengthM(road.pts.map(f.toM)) * road.halfM * 2 * 1.5)
+    expect(pavedM2(m)).toBeGreaterThan(alone)
+  })
+
+  it('is left to the district when the district draws a way of it', () => {
+    const c = shape.outer.reduce((a, p) => ({ x: a.x + p.x / shape.outer.length, y: a.y + p.y / shape.outer.length }), { x: 0, y: 0 })
+    const owned: OwnedWay = { kind: 'path', pts: [c, { x: c.x + 1, y: c.y + 1 }], halfM: 1, aboveM: [5, 5] }
+    expect(pavedM2(mesh('paris', undefined, [owned]))).toBeLessThan(polyArea(shape))
   })
 })
 

@@ -63,6 +63,8 @@ export interface TileStreets {
   lines: StreetLine[]
   /** Squares and pedestrian areas. */
   areas: Array<{ outer: Pt[]; holes: Pt[][]; tone: Tone; rough: number }>
+  /** Mapped outlines of bridges, with their layer. */
+  bridges: Array<Poly & { layer: number }>
 }
 
 const RANK: Readonly<Record<string, number>> = {
@@ -130,11 +132,16 @@ export function builtUp(buildings: ReadonlyArray<{ outer: readonly Pt[] }>, cell
 
 /** `inTown`: does a street have a pavement nobody has to state? (sidewalks.ts) */
 export function decodeStreets(layer: VTLayer | undefined, tileId: string, inTown: (pts: readonly Pt[]) => boolean): TileStreets {
-  const out: TileStreets = { extent: layer?.extent ?? 4096, lines: [], areas: [] }
+  const out: TileStreets = { extent: layer?.extent ?? 4096, lines: [], areas: [], bridges: [] }
   if (!layer) return out
   for (let i = 0; i < layer.length; i++) {
     const f = layer.feature(i)
     if (f.type !== 2 && f.type !== 3) continue
+    if (f.type === 3 && f.properties.class === 'bridge') {
+      const level = Number(f.properties.layer)
+      if (level > 0) for (const g of groupRings(f.loadGeometry())) out.bridges.push({ ...g, layer: level })
+      continue
+    }
     const tags = streetTags(f)
     if (!tags || tags.man_made) continue
     const vertical = readVerticalTags(tags)
@@ -509,6 +516,8 @@ export function flatStreets(
 
 /** How far from its kerb a district street may lay pavement: up to the walls (street-pavement). */
 const DISTRICT_PAVEMENT_M = 14
+/** ...and from the edge of a footway mapped as a street's pavement. */
+const FOOTWAY_PAVEMENT_M = 6
 
 /**
  * The carriageways again, where a district way comes by. The district lays its
@@ -529,7 +538,7 @@ export function overDistrict(surfaces: readonly StreetSurface[], owned: readonly
     off.Execute(out, (w.halfM + extraM(w)) * CM)
     return out
   })
-  const reach = band(near.filter((w) => w.kind !== 'rail'), (w) => (w.kind === 'carriageway' ? DISTRICT_PAVEMENT_M : 0.5))
+  const reach = band(near.filter((w) => w.kind !== 'rail'), (w) => (w.kind === 'carriageway' ? DISTRICT_PAVEMENT_M : FOOTWAY_PAVEMENT_M))
   // Nor over its tarmac, which carries its paint, nor over its rails.
   const keep = band(near.filter((w) => w.kind !== 'path'), () => 0)
   const cut = [boxPath(square)]
@@ -546,6 +555,12 @@ const JOINT_M2 = 25
 export function ribbonOutline(pieces: readonly Piece[], square: Box): Poly[] {
   return toPolys(outline(pieces, () => 0, KERB_RADIUS_M), [boxPath(square)])
     .map((p) => ({ ...p, holes: p.holes.filter((h) => Math.abs(ringArea2(h)) > 2 * JOINT_M2) }))
+}
+
+/** A mapped shape, cut to the cell and without what the district draws. */
+export function cutShape(shape: Poly, square: Box, boxes: readonly Box[]): Poly[] {
+  const rings = [shape.outer, ...shape.holes].map((r, i) => { const p = r.map(int); return Clipper.Orientation(p) === (i === 0) ? p : p.reverse() })
+  return toPolys(combine(ClipType.ctDifference, rings, boxes.map(boxPath)), [boxPath(square)])
 }
 
 // ── Paint ─────────────────────────────────────────────────────────────────────

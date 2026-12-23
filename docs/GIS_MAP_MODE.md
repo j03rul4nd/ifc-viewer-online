@@ -379,6 +379,10 @@ positions).
   across their mouths. Beside a district way the far tarmac is laid a second time
   over it (render order 4.02, `overDistrict`), never over the district's own tarmac.
 - A tram inside a carriageway has no ballast bed: its rails lie in the tarmac.
+- A bridge with its outline mapped (`class=bridge` areas) is one paved slab that wide,
+  under its carriageway (`bridgeSlabs`), unless a corner of it lies more than 40 m from
+  the axis or the district draws a way of it.
+- `surface=paved` on a carriageway is tarmac, near and far: it names no material.
 - Heights are solved per tile. Where a bridge crosses a tile's edge both tiles are
   pinned to `layer` × 5.5 m there, so they meet without knowing each other. A deck
   that nothing joins on the ground (it leaves a tunnel) starts at ground level.

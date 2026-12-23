@@ -236,9 +236,9 @@ export interface DeckPoint {
 }
 
 /** Finds the axis point a structure hangs from: a deck is level across. */
-export function deckSampler(group: readonly DeckRun[]): (p: Pt) => DeckPoint {
-  // Binned on 30 m squares: a point is never further than half a carriageway from its axis.
-  const cell = 30, bins = new Map<number, Array<[number, number]>>()
+export function deckSampler(group: readonly DeckRun[], cell = 30): (p: Pt) => DeckPoint {
+  // Binned on squares of `cell`, which is how far it sees: 30 m is more than half of any carriageway.
+  const bins = new Map<number, Array<[number, number]>>()
   const key = (x: number, y: number): number => (Math.floor(x / cell) + 4096) * 8192 + Math.floor(y / cell) + 4096
   group.forEach((run, r) => {
     for (let i = 1; i < run.pts.length; i++) {
@@ -268,4 +268,40 @@ export function deckSampler(group: readonly DeckRun[]): (p: Pt) => DeckPoint {
       past: (i === 1 && raw * len < -0.05) || (i === run.pts.length - 1 && (raw - 1) * len > 0.05),
     }
   }
+}
+
+/** A bridge as wide as it is mapped: its outline, and the runs that give it its height. */
+export interface Slab { shape: { outer: Pt[]; holes: Pt[][] }; leads: DeckRun[] }
+
+const inRing = (p: Pt, r: readonly Pt[]): boolean => {
+  let c = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    if ((r[i].y > p.y) !== (r[j].y > p.y) && p.x < ((r[j].x - r[i].x) * (p.y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) c = !c
+  }
+  return c
+}
+
+/** No point of a slab is further than this from an axis: past it nobody knows its height. */
+export const SLAB_REACH_M = 40
+
+/**
+ * Bridges with a mapped outline: one slab under the carriageway, and the
+ * footways on it are its pavement. Without it a wide bridge comes out as three
+ * narrow ones side by side. What the district draws (`owned`) is left to it.
+ */
+export function bridgeSlabs(
+  outlines: ReadonlyArray<{ outer: Pt[]; holes: Pt[][]; layer: number }>, decks: readonly DeckRun[], owned: readonly OwnedWay[],
+): { slabs: Slab[]; decks: DeckRun[] } {
+  const slabs: Slab[] = [], under = new Set<DeckRun>()
+  for (const o of outlines) {
+    const on = decks.filter((d) => d.bridge && Math.max(1, d.line.vertical.layer) === o.layer
+      && d.pts.filter((p) => inRing(p, o.outer)).length > d.pts.length * 0.6)
+    const leads = on.filter((d) => d.line.kind === 'road' && d.line.cls === 'vehicular')
+    if (leads.length === 0 || owned.some((w) => w.pts.some((p) => inRing(p, o.outer)))) continue
+    const at = deckSampler(leads, SLAB_REACH_M)
+    if (o.outer.some((p) => { const d = at(p); return Math.hypot(d.axis.x - p.x, d.axis.y - p.y) > SLAB_REACH_M })) continue
+    slabs.push({ shape: o, leads })
+    for (const d of on) if (d.line.kind === 'road' && d.line.cls !== 'vehicular') under.add(d)
+  }
+  return { slabs, decks: decks.filter((d) => !under.has(d)) }
 }

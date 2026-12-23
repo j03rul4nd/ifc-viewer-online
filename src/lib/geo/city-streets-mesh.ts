@@ -6,11 +6,12 @@
 import { ShapeUtils, Vector2 } from 'three'
 import { cellGroundZ, type StreetFrame } from './city-streets-frame'
 import {
-  decodeStreets, flatStreets, junctionNodes, nearSegment, outOfStreets, overDistrict, ownPieces, paintLines, ribbonOutline, simplifyLine, PAINT_TONE,
+  cutShape, decodeStreets, flatStreets, junctionNodes, nearSegment, outOfStreets, overDistrict, ownPieces, paintLines, ribbonOutline, simplifyLine, PAINT_TONE,
   type Box, type OwnedWay, type Poly, type StreetDetail, type TileStreets,
 } from './city-streets'
-import { deckDepthM, deckGroups, deckSampler, solveHeights, splitRaised, RAISED_M, type HeightAt } from './city-decks'
+import { bridgeSlabs, deckDepthM, deckGroups, deckSampler, solveHeights, splitRaised, RAISED_M, SLAB_REACH_M, type HeightAt, type Slab } from './city-decks'
 import { placePiers } from './deck-supports'
+import { SIDEWALK_TONE } from './sidewalks'
 import type { Pt } from './city-cells'
 
 export { decodeStreets }
@@ -180,11 +181,13 @@ export function buildStreetMesh(tile: TileStreets, f: StreetFrame, req: StreetRe
   const near = inMetres(tile, f, reach, req.detail)
   const pieces = outOfStreets(near.flatMap(({ line, pts }) => ownPieces(line, req.far ? simplifyLine(pts, 2) : pts, req.boxes, req.owned)))
 
-  let flat = pieces, groups: ReturnType<typeof deckGroups> = []
+  let flat = pieces, groups: ReturnType<typeof deckGroups> = [], slabs: Slab[] = []
   if (full && (near.some((l) => l.line.vertical.structure === 'bridge') || req.owned.some((o) => Math.max(...o.aboveM) > RAISED_M))) {
     const split = splitRaised(pieces, tileHeights(tile, f, req))
     flat = split.flat
-    groups = deckGroups(split.decks)
+    const wide = bridgeSlabs(tile.bridges.map((b) => ({ outer: b.outer.map(f.toM), holes: b.holes.map((h) => h.map(f.toM)), layer: b.layer })), split.decks, req.owned)
+    slabs = wide.slabs
+    groups = deckGroups(wide.decks)
   }
   const nodes = full ? junctionNodes(near) : []
   const areas = full ? tile.areas
@@ -216,6 +219,10 @@ export function buildStreetMesh(tile: TileStreets, f: StreetFrame, req: StreetRe
   for (const { group, level } of decks) stripes(paintLines(group, nodes, square), 0.04, level)
   const flatIndices = mesh.idx.length
   for (const { group, level } of decks) solid(mesh, group, level, square, z, near)
+  for (const { shape, leads } of slabs) {
+    const top = deckLevel(leads, z, SLAB_REACH_M)
+    solid(mesh, leads, (p) => top(p) - 0.06, square, z, near, cutShape(shape, square, req.boxes))
+  }
   const over = mesh.idx.length
   const onGround = req.owned.filter((o) => Math.min(...o.aboveM) <= RAISED_M)
   for (const s of overDistrict(surfaces, onGround, square)) for (const poly of s.polys) { const t = triangulatePoly(poly); lay(t.pts, t.faces, s.tone, s.rough, LIFT_M) }
@@ -236,24 +243,28 @@ function besideWay(quad: readonly Pt[], w: OwnedWay): boolean {
 }
 
 /** Height of a structure's surface over the plan: straight from station to station, whatever the ground under it does. */
-function deckLevel(group: ReturnType<typeof deckGroups>[number], z: (p: Pt) => number): (p: Pt) => number {
-  const at = deckSampler(group)
+function deckLevel(group: ReturnType<typeof deckGroups>[number], z: (p: Pt) => number, reachM?: number): (p: Pt) => number {
+  const at = deckSampler(group, reachM)
   const heights = new Map(group.map((run) => [run, run.pts.map((p, i) => z(p) + run.above[i])]))
   return (p) => { const d = at(p), h = heights.get(d.run)!; return h[d.from] + (h[d.from + 1] - h[d.from]) * d.t + LIFT_M }
 }
 
-/** One structure: its deck, the walls down to the ground or the deck's underside, and its piers. */
+/**
+ * One structure: its deck, the walls down to the ground or the deck's underside,
+ * and its piers. `slab`: the bridge's own outline, paved, which the runs carry.
+ */
 function solid(
   mesh: Mesh, group: ReturnType<typeof deckGroups>[number], level: (p: Pt) => number, square: Box, z: (p: Pt) => number,
-  near: ReadonlyArray<{ line: { id: string; halfM: number; cls: string }; pts: Pt[] }>,
+  near: ReadonlyArray<{ line: { id: string; halfM: number; cls: string }; pts: Pt[] }>, slab?: Poly[],
 ): void {
   const top = group.reduce((a, b) => (b.line.rank > a.line.rank ? b : a)).line
-  const deckPoint = deckSampler(group)
-  for (const poly of ribbonOutline(group, square)) {
+  const deckPoint = deckSampler(group, slab && SLAB_REACH_M)
+  const [tone, rough] = slab ? [SIDEWALK_TONE, 0.55] : [top.tone, top.rough]
+  for (const poly of slab ?? ribbonOutline(group, square)) {
     const t = triangulatePoly(poly)
     const laid = followSurface(t.pts, t.faces, level, 0.15, 40)
     const base = mesh.vertices
-    laid.pts.forEach((p, i) => mesh.vertex(p, laid.zs[i], top.tone, [0, 0, 1], top.rough))
+    laid.pts.forEach((p, i) => mesh.vertex(p, laid.zs[i], tone, UP, rough))
     const sides = new Map<number, [number, number]>()
     for (const [a, b, c] of laid.faces) {
       mesh.face(base + a, base + b, base + c)
@@ -282,6 +293,7 @@ function solid(
       mesh.idx.push(ceiling[a], ceiling[c], ceiling[b])
     }
   }
+  if (slab) return
   for (const run of group) {
     if (!run.bridge) continue
     let s = 0
