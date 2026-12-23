@@ -153,8 +153,35 @@ function mergeParapets(
   }
 }
 
+/**
+ * An escalator mapped a step away from the stairs, side by side, is in the same
+ * stairwell: two holes there would push each other out of place.
+ */
+function mergeTwins(flights: Map<number, Flight>): void {
+  const kept: StreetAccess[] = []
+  const order = [...flights].sort(([i, a], [j, b]) =>
+    Number(!!a.access.escalator) - Number(!!b.access.escalator) || i - j)
+  for (const [id, f] of order) {
+    const a = f.access.head!, b = f.access.foot!
+    const kx = 111_320 * Math.cos((a.lat * Math.PI) / 180)
+    const twin = f.access.railed ? undefined : kept.find((o) => {
+      const ux = (o.foot!.lon - o.head!.lon) * kx, uy = (o.foot!.lat - o.head!.lat) * 111_132
+      const vx = (b.lon - a.lon) * kx, vy = (b.lat - a.lat) * 111_132
+      const lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy)
+      if (lu < 1 || lv < 1 || (ux * vx + uy * vy) / (lu * lv) < 0.95) return false
+      const dx = (a.lon - o.head!.lon) * kx, dy = (a.lat - o.head!.lat) * 111_132
+      const reach = (o.widthM ?? ENTRANCE_DEFAULTS.widthM) / 2 + 0.3
+      return Math.abs(dx * uy - dy * ux) / lu < reach && Math.abs(dx * ux + dy * uy) / lu < 3
+    })
+    if (twin) flights.set(id, { ...f, access: twin })
+    else kept.push(f.access)
+  }
+}
+
 /** An entrance node this near a flight's end is its entrance, metres. */
 const NEAR_STAIRS_M = 8
+/** Longest landing between two flights of one way down, metres. */
+const LANDING_REACH_M = 8
 
 /** The first straight run from `points[0]`: a flight cannot bend, a way can. */
 function straightRun(points: ReadonlyArray<LatLonPoint>): LatLonPoint {
@@ -240,48 +267,82 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
 
   /** Flights that go down from the street, head first. */
   const flights = new Map<number, Flight>()
-  for (const s of steps.values()) {
-    const t = s.tags!
-    const a = s.pts[0], b = s.pts[s.pts.length - 1]
-    const under = isUnderStreet(t)
-    const below = (p: LatLonPoint): boolean => others(p, s.id).some((o) => isUnderStreet(o.tags!))
-    const street = (p: LatLonPoint): boolean => entranceAt.has(key(p))
-      || others(p, s.id).some((o) => o.tags!['highway'] !== 'steps' && !isUnderStreet(o.tags!)
-        && (o.tags!['indoor'] === undefined || o.tags!['indoor'] === 'no'))
-    const incline = (t['incline'] ?? '').trim().toLowerCase()
-    const down = incline.startsWith('down') || /^-\d/.test(incline)
-    const up = incline.startsWith('up') || /^\d/.test(incline)
-    const belowA = below(a), belowB = below(b)
-    let headIsA: boolean | null = down ? true : up ? false : null
-    if (headIsA === null && belowA !== belowB) headIsA = belowB
-    if (headIsA === null) headIsA = entranceAt.has(key(a)) ? true : entranceAt.has(key(b)) ? false : null
-    const levels = parseLevels(t['level'])
-    const reachesDown = under || (levels.length > 0 && Math.min(...levels) < 0)
-    if (headIsA === null) { if (under) out.buried.add(s.id); continue }
+  /**
+   * Points already under the street because a flight ends there: its foot, and
+   * the landing beyond it when that is a scrap of path to more stairs. Survey
+   * tags stop at the first flight; what hangs from its foot is down there too.
+   */
+  const sunk = new Set<string>()
+  const landings = new Set<number>()
+  const surfaceWay = (o: RawEl): boolean => {
+    const t = o.tags!
+    return t['highway'] !== 'steps' && !isUnderStreet(t) && (t['indoor'] === undefined || t['indoor'] === 'no')
+      && (t['bridge'] === undefined || t['bridge'] === 'no')
+  }
+  const readFlights = (): void => {
+    flights.clear(); out.buried.clear()
+    for (const s of steps.values()) {
+      const t = s.tags!
+      const a = s.pts[0], b = s.pts[s.pts.length - 1]
+      const under = isUnderStreet(t)
+      const levels = parseLevels(t['level'])
+      // From the street UP, to a deck or a first floor: whatever passes below it.
+      if (!under && levels.length > 0 && Math.min(...levels) >= 0 && Math.max(...levels) >= 1) continue
+      const below = (p: LatLonPoint): boolean => sunk.has(key(p)) || others(p, s.id).some((o) => isUnderStreet(o.tags!))
+      const surface = (p: LatLonPoint): boolean => !sunk.has(key(p)) && others(p, s.id).some(surfaceWay)
+      const incline = (t['incline'] ?? '').trim().toLowerCase()
+      const down = incline.startsWith('down') || /^-\d/.test(incline)
+      const up = incline.startsWith('up') || /^\d/.test(incline)
+      const belowA = below(a), belowB = below(b)
+      let headIsA: boolean | null = down ? true : up ? false : null
+      if (headIsA === null && belowA !== belowB) headIsA = belowB
+      if (headIsA === null) headIsA = entranceAt.has(key(a)) ? true : entranceAt.has(key(b)) ? false : null
+      const reachesDown = under || (levels.length > 0 && Math.min(...levels) < 0)
+      if (headIsA === null) { if (under) out.buried.add(s.id); continue }
 
-    const head = headIsA ? a : b, tail = headIsA ? b : a
-    const headBelow = headIsA ? belowA : belowB, tailBelow = headIsA ? belowB : belowA
-    const goesBelow = reachesDown || tailBelow || entranceAt.has(key(head))
-    // An entrance node at the FOOT belongs to stairs that come down to it.
-    const claimed = entranceAt.has(key(head)) || (entranceAt.has(key(tail)) && (tailBelow || reachesDown))
-    const onStreet = entranceAt.has(key(head)) || (street(head) && !headBelow)
-    if (goesBelow && (onStreet || (claimed && !headBelow))) {
-      const pts = headIsA ? s.pts : [...s.pts].reverse()
-      const width = Number.parseFloat(t['width'] ?? '')
-      const count = /^\d+$/.test(t['step_count'] ?? '') ? Number(t['step_count']) : undefined
-      flights.set(s.id, {
-        head, tail,
-        access: {
-          kind: claimed ? 'metro' : 'passage',
-          escalator: t['conveying'] !== undefined && t['conveying'] !== 'no' ? true : undefined,
-          head, foot: straightRun(pts),
-          widthM: Number.isFinite(width) && width > 0.6 ? Math.min(12, width) : undefined,
-          stepCount: count && count > 1 ? Math.min(400, count) : undefined,
-          evidence: 'steps',
-        },
-      })
-      out.buried.add(s.id)
-    } else if (under) out.buried.add(s.id)
+      const head = headIsA ? a : b, tail = headIsA ? b : a
+      const headBelow = headIsA ? belowA : belowB, tailBelow = headIsA ? belowB : belowA
+      // The next flight of one already open: under the street, not a second hole.
+      if (sunk.has(key(head))) { out.buried.add(s.id); continue }
+      // Stairs from the street down to an entrance no street reaches: that is the
+      // way in, though nobody mapped the corridor behind it.
+      const downToDoor = (down || up) && entranceAt.has(key(tail)) && surface(head) && !surface(tail)
+      const goesBelow = reachesDown || tailBelow || downToDoor || entranceAt.has(key(head))
+      // An entrance node at the FOOT belongs to stairs that come down to it.
+      const claimed = entranceAt.has(key(head)) || (entranceAt.has(key(tail)) && (tailBelow || reachesDown || downToDoor))
+      const onStreet = entranceAt.has(key(head)) || (surface(head) && !headBelow)
+      if (goesBelow && (onStreet || (claimed && !headBelow))) {
+        const pts = headIsA ? s.pts : [...s.pts].reverse()
+        const width = Number.parseFloat(t['width'] ?? '')
+        const count = /^\d+$/.test(t['step_count'] ?? '') ? Number(t['step_count']) : undefined
+        flights.set(s.id, {
+          head, tail,
+          access: {
+            kind: claimed ? 'metro' : 'passage',
+            escalator: t['conveying'] !== undefined && t['conveying'] !== 'no' ? true : undefined,
+            head, foot: straightRun(pts),
+            widthM: Number.isFinite(width) && width > 0.6 ? Math.min(12, width) : undefined,
+            stepCount: count && count > 1 ? Math.min(400, count) : undefined,
+            evidence: 'steps',
+          },
+        })
+        out.buried.add(s.id)
+      } else if (under) out.buried.add(s.id)
+    }
+  }
+  for (let pass = 0; pass < 3; pass++) {
+    readFlights()
+    const before = sunk.size
+    for (const f of [...flights.values()]) {
+      sunk.add(key(f.tail))
+      for (const o of others(f.tail, -1)) {
+        const g = o.geometry!, p = g[0], q = g[g.length - 1]
+        if (!p || !q || o.tags!['highway'] === 'steps' || groundM(p, q) > LANDING_REACH_M) continue
+        const far = key(p) === key(f.tail) ? q : key(q) === key(f.tail) ? p : null
+        if (far && !entranceAt.has(key(far)) && !others(far, o.id).some(surfaceWay)) { sunk.add(key(far)); landings.add(o.id) }
+      }
+    }
+    if (sunk.size === before) break
   }
   // The flights after the first landing: below the street because the one above
   // them is, whatever their own tags forget to say.
@@ -295,7 +356,10 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
     }
   }
 
+  for (const id of landings) out.buried.add(id)
+
   mergeParapets(flights, barriers, out.parapets)
+  mergeTwins(flights)
 
   const claimedFlights = new Set<number>()
   const loose: RawEl[] = []
@@ -351,9 +415,7 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
     const g = corridor?.el.geometry
     const next = g?.[corridor!.index + 1] ?? g?.[corridor!.index - 1]
     if (next) { out.nodes.set(e.id, { kind: 'metro', head: at, foot: next, stepFree, evidence: 'corridor' }); continue }
-    // `wheelchair=yes` with no stairs mapped: the way down is step-free, and the
-    // one step-free thing that stands on a pavement is a lift cabin.
-    out.nodes.set(e.id, { kind: 'metro', lift: stepFree, stepFree, evidence: 'none' })
+    out.nodes.set(e.id, { kind: 'metro', stepFree, evidence: 'none' })
   }
   const opened = new Set([...claimedFlights].map((id) => flights.get(id)!.access))
   for (const [id, f] of flights) {
@@ -624,9 +686,10 @@ export function* entrancePlanSteps(
     yield
     const access = f.style.access!
     // Two entrance nodes on one stairwell: one opening, one sign.
-    if (access.railed) {
-      if (opened.has(key(access.head!))) continue
-      opened.add(key(access.head!))
+    if (access.evidence === 'steps') {
+      const flight = key(access.head!) + key(access.foot!)
+      if (opened.has(flight)) continue
+      opened.add(flight)
     }
     const metro = access.kind === 'metro'
     const node = toLocal(f.point!)
@@ -705,6 +768,10 @@ export function* entrancePlanSteps(
       })
       continue
     }
+
+    // Step-free, and no lift, stairs or corridor mapped: whether it is a cabin, a
+    // ramp or a level door nobody says. The sign claims no more than the node.
+    if (access.stepFree && access.evidence === 'none') { if (!facade(3)) signOnly(yaw, orientation); continue }
 
     if (orientation === 'none') { signOnly(0, 'none'); continue }
 
