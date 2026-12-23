@@ -113,7 +113,13 @@
       "moveAlways": "Kamera bewegen (jederzeit)",
       "moveAlwaysHeight": "Hoch / runter",
       "moveArrows": "Kamera bewegen (Szene aktiv)",
-      "mapTurn": "Karte drehen und neigen"
+      "mapTurn": "Karte drehen und neigen",
+      "lookHere": "Umsehen, ohne sich zu bewegen",
+      "lookMode": "Umsehen ein / aus",
+      "lookBehind": "Nach hinten sehen",
+      "oppositeView": "Gegenüberliegende Seite",
+      "orbitSteps": "Schrittweise drehen",
+      "frameAll": "Alles zeigen"
     },
     "search": "Werkzeuge, Elemente und Aktionen suchen"
   },

@@ -544,5 +544,16 @@
     "split": "Vue partagée",
     "menu": "Écran partagé",
     "noModel": "Chargez un modèle pour parcourir ici sa structure spatiale."
+  },
+  "look": {
+    "enter": "Regarder autour",
+    "exit": "Ne plus regarder autour",
+    "behind": "Regarder derrière",
+    "hint": "Glissez pour regarder sans bouger"
+  },
+  "navStyle": {
+    "label": "Souris comme dans",
+    "default": "IFC Viewer",
+    "hint": "Les boutons central et droit fonctionnent comme dans le logiciel choisi"
   }
 }

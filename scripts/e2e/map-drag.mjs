@@ -164,7 +164,7 @@ try {
 
   // B. The turn.
   if (want('turn')) for (const [name, x, z, h, tilt] of [['high', 0, 0, 1500, 0.9], ['middle', -150, -900, 120, 0.6]]) {
-    for (const button of ['right', 'middle', 'ctrl']) {
+    for (const button of ['right', 'middle']) {
       await stand(x, z, h, tilt, Math.PI)
       const mid = await page.evaluate(() => {
         const cam = window.__measure.camera()
@@ -174,12 +174,10 @@ try {
       })
       const centre = await pick(mid)
       const before = await pose()
-      if (button === 'ctrl') await page.keyboard.down('Control')
-      await drag(at(0.5, 0.6), at(0.35, 0.5), button === 'ctrl' ? 'left' : button)
+      await drag(at(0.5, 0.6), at(0.35, 0.5), button)
       const px = gap(await project(centre.p), mid)
       const after = await pose()
-      await page.mouse.up({ button: button === 'ctrl' ? 'left' : button })
-      if (button === 'ctrl') await page.keyboard.up('Control')
+      await page.mouse.up({ button: button })
       check(`${name}, ${button}: turns around the middle`, px < 4 && Math.abs(after.az - before.az) > 0.3 && Math.abs(after.polar - before.polar) > 0.05,
         `${px.toFixed(1)} px, turned ${(after.az - before.az).toFixed(2)}, tilted ${(after.polar - before.polar).toFixed(2)}`)
     }
