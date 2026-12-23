@@ -41,7 +41,7 @@ All integrations, with status, install steps and limits: https://www.ifcvieweron
 
 - **WordPress plugin "Bimo IFC Viewer"** (free, live): block + `[ifc_viewer]` shortcode. https://wordpress.org/plugins/bimo-ifc-viewer/
 - **Shopify app** (in review on the Shopify App Store; plans Free, Starter, Business): IFC per product or variant, spec table, downloads, for building-product manufacturers. Free copy-paste theme sections today: https://github.com/j03rul4nd/ifc-viewer-online/tree/main/integrations/shopify
-- **JavaScript SDK** (free): https://www.ifcvieweronline.eu/sdk/
+- **JavaScript SDK** (free): https://www.ifcvieweronline.eu/sdk/ — the whole documentation in one Markdown file: https://www.ifcvieweronline.eu/sdk/sdk.md
 - **Embed (iframe)** (free): https://www.ifcvieweronline.eu/embed/
 - **MCP server** (free, local): see above.
 

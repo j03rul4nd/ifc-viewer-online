@@ -1,9 +1,10 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import path from 'path'
-import { copyFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from 'fs'
+import { copyFileSync, mkdirSync, existsSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { generateFixPages } from './scripts/seo/generate-fix-pages'
 import { generateBlogPages } from './scripts/seo/generate-blog-pages'
+import { READER_LOCALES, READER_VENDOR } from './scripts/seo/reader-vendor'
 import { generateLegalPages } from './scripts/seo/generate-legal-pages'
 import { generateEbookPage } from './scripts/seo/generate-ebook-page'
 import { generateMspPage } from './scripts/seo/generate-msp-page'
@@ -15,6 +16,22 @@ import { moveNoscriptToRoot } from './scripts/seo/static-home'
 import { generateLangShells } from './scripts/seo/generate-lang-shells'
 import { addHomeImagesToSitemap, injectHomeImages } from './scripts/seo/home-images'
 import { storyFinalHtml, storySectionsHtml } from './scripts/seo/home-story-html'
+
+/** English texts config.ts does not bundle: each loads with its own screen. */
+const LAZY_EN = ['workspace', 'search', 'sketch', 'delivery', 'ski', 'reality', 'lidar', 'addmedia', 'context-why', 'project']
+
+// In development too, a blog page runs the blog's entry (the build does it in
+// scripts/seo/generate-blog-pages.ts).
+function readerInDev(): import('vite').Plugin {
+  return {
+    name: 'reader-in-dev',
+    apply: 'serve',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html, ctx) => /^\/(?:[a-z]{2}\/)?blog(?:\/|\?|$)/.test(ctx.originalUrl ?? '') ? html.replace('/src/main.tsx', '/src/reader-main.tsx') : html,
+    },
+  }
+}
 
 // ── Static landing content injection ─────────────────────────────────────────
 // Reads src/locales/en/landing.json after the build and injects the FAQ and
@@ -126,7 +143,10 @@ function generateBlogPageShells(): import('vite').Plugin {
     closeBundle() {
       const distDir = path.resolve(__dirname, 'dist')
       if (!existsSync(distDir)) return
+      const readerPage = path.resolve(distDir, 'reader.html')
+      if (!existsSync(readerPage)) throw new Error('dist/reader.html is missing: the blog would load the whole application')
       const r = generateBlogPages(distDir)
+      rmSync(readerPage)
       const status = r.errors > 0 ? `⚠ ${r.errors} errors` : 'ok'
       // eslint-disable-next-line no-console
       console.log(
@@ -308,7 +328,7 @@ export default defineConfig({
   // dist/index.html as its template, and injectLandingContent() appends an
   // ENGLISH <noscript> block to that file. Reversing the two would give every
   // localized shell the English copy on top of its own translated block.
-  plugins: [react(), copyWebIfcWasm(), copyThreeDecoders(), generateLanguageShells(), injectLandingContent(), generateRuleFixPages(), generateBlogPageShells(), generateLegalPageShells(), generateEbookPageShell(), generateMspPageShell(), injectHomePictures()],
+  plugins: [react(), readerInDev(), copyWebIfcWasm(), copyThreeDecoders(), generateLanguageShells(), injectLandingContent(), generateRuleFixPages(), generateBlogPageShells(), generateLegalPageShells(), generateEbookPageShell(), generateMspPageShell(), injectHomePictures()],
   // Served from the domain root on Vercel (https://www.ifcvieweronline.eu/).
   // BASE_PATH is honoured if set, but defaults to '/' — the single deploy target.
   base: process.env.BASE_PATH || '/',
@@ -394,6 +414,8 @@ export default defineConfig({
       // (/shopify/bulk/). It lives outside public/ so Vite bundles its TS.
       input: {
         main: path.resolve(__dirname, 'index.html'),
+        // The blog's own entry, without the 3D engine (src/reader-main.tsx).
+        reader: path.resolve(__dirname, 'reader.html'),
         shopifyBulk: path.resolve(__dirname, 'shopify/bulk/index.html'),
       },
       onwarn(warning, defaultHandler) {
@@ -412,7 +434,17 @@ export default defineConfig({
       },
       output: {
         manualChunks(id) {
+          // The English texts of the viewer, in one file: the blog can ask for any of
+          // them by name, and without this each would be a request of its own at start.
+          const text = /\/src\/locales\/en\/([\w-]+)\.json/.exec(id)?.[1]
+          if (text) return READER_LOCALES.includes(text) || LAZY_EN.includes(text) ? undefined : 'locales-en'
+          // Vite's import() helper: Rollup had put it in vendor-ui, and every page that
+          // uses import() then loaded that whole file.
+          if (id.includes('vite/preload-helper')) return 'vendor-core'
           if (!id.includes('node_modules')) return
+          // What the blog and the app both use: React, motion, translations, analytics.
+          const pkg = /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(id)?.[1]
+          if (pkg && READER_VENDOR.includes(pkg)) return 'vendor-core'
           // GIS-only deps must ride with the LAZY geo chunks: 3d-tiles-renderer
           // contains '/three/' in its internal layout (would land in the eager
           // vendor-three) and proj4 (+ its deps) would fall into vendor-ui.
@@ -438,7 +470,9 @@ export default defineConfig({
           // imports it dynamically and only when a publishable key is set —
           // naming the chunk (vendor-auth, docs-planning/01 §3.3) keeps it a
           // single lazy, opt-in file that is easy to audit in dist/.
-          if (id.includes('@clerk/')) return 'vendor-auth'
+          // Its own two dependencies ride along: from vendor-ui they made the blog,
+          // which loads the session but not that file, download all of it.
+          if (id.includes('@clerk/') || id.includes('/@tanstack/query-core/') || id.includes('/dequal/')) return 'vendor-auth'
           // exceljs (F5 COBie writer) must NOT land in the eager vendor-ui
           // chunk — the F5-01 gate pins it to "its own lazy chunk, never the
           // main bundle". src/lib/cobie/xlsx.ts imports it dynamically, so

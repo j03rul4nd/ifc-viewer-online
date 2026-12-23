@@ -15,6 +15,7 @@
 //   import { IfcViewer } from "https://www.ifcvieweronline.eu/sdk/1.20.0/ifc-viewer.es.js"
 
 import { appBaseUrlFor } from './base-url'
+import { IfcCloud as IfcCloudBase, type IfcCloudOptions } from './cloud'
 
 export type IfcViewerPreset = 'minimal' | 'full' | 'kiosk' | 'client' | 'article' | 'embed'
 /**
@@ -229,6 +230,12 @@ export interface IfcViewerOptions {
   aspectRatio?: string
   /** Slow idle orbit once the model is in (`true` = 6°/s, or degrees per second). Stops at the first touch. */
   turntable?: boolean | number
+  /**
+   * `false`: the viewer sends no usage events and no anonymous Health Score.
+   * It never sends file names or contents, with or without this. Default: the
+   * visitor's own choice and browser signals (GPC, DNT) decide. Since v1.22.
+   */
+  analytics?: boolean
   /** `false` hides the ground grid under the model. Default: shown. Since v1.20. */
   grid?: boolean
   /**
@@ -1479,7 +1486,12 @@ type Listener<T> = (payload: T) => void
 // of EN 14351-1 windows and external doors — and EIR rules gain `where`
 // (only elements with a property value) and `optional`. Pinned builds at
 // /sdk/<version>/.
-const SDK_VERSION = '1.21.0'
+// 1.22.0: `IfcCloud` signs customers of IFC Viewer Online in from your own page
+// (OAuth with PKCE: no secret, no password) and lists, downloads, opens and
+// stores their models. `addFiles()` takes whatever the user picked or dropped —
+// IFC, scans, 3D models with their textures, GeoJSON, IDS — and answers for
+// each file.
+const SDK_VERSION = '1.22.0'
 const DEFAULT_LOAD_TIMEOUT = 120_000
 const REQUEST_TIMEOUT = 30_000
 const FALLBACK_LANGUAGES = LANGUAGES.map((l) => l.code)
@@ -1706,6 +1718,24 @@ export interface MeshFileInput {
   name: string
   bytes: ArrayBuffer
 }
+
+/** What `addFiles()` did with one file. `part`: a texture or .bin used by a 3D model of the same selection. */
+export type AddedFile = { name: string } & (
+  | { ok: true; kind: 'model'; model: ModelLoadedEvent }
+  | { ok: true; kind: 'pointcloud' | 'mesh'; id: string }
+  | { ok: true; kind: 'layer'; layer: DataLayerInfo }
+  | { ok: true; kind: 'ids'; ids: IdsResult }
+  | { ok: true; kind: 'part' }
+  | { ok: false; error: Error }
+)
+
+const extension = (name: string): string => /\.([^.]+)$/.exec(name)?.[1].toLowerCase() ?? ''
+const FILE_KINDS: Record<string, 'model' | 'pointcloud' | 'mesh' | 'layer' | 'ids'> = {
+  ifc: 'model', las: 'pointcloud', laz: 'pointcloud', ply: 'pointcloud', pcd: 'pointcloud', xyz: 'pointcloud', pts: 'pointcloud', asc: 'pointcloud', txt: 'pointcloud',
+  glb: 'mesh', gltf: 'mesh', obj: 'mesh', geojson: 'layer', ids: 'ids',
+}
+const kindOf = (name: string) => FILE_KINDS[extension(name)]
+const MESH_PARTS = new Set(['bin', 'mtl', 'png', 'jpg', 'jpeg', 'webp', 'ktx2'])
 
 export class IfcViewer {
   /** Languages the viewer ships with (code + native label). */
@@ -1955,6 +1985,46 @@ export class IfcViewer {
     return this.enqueueLoad((requestId) =>
       this.post({ type: 'ifcviewer:load', requestId, url, name }),
     )
+  }
+
+  /**
+   * Load whatever the user picked or dropped (since v1.22.0): IFC models, scans
+   * (LAS, LAZ, PLY, PCD, XYZ, PTS, ASC, TXT), 3D models (GLB, glTF, OBJ — pick
+   * their .bin, .mtl and textures too), GeoJSON layers and IDS requirements.
+   *
+   * One after another, and one that fails does not stop the rest: the answer
+   * has a result for every file, in the order they were given.
+   *
+   * ```js
+   * input.onchange = async () => {
+   *   const results = await viewer.addFiles(input.files)
+   *   for (const r of results) if (!r.ok) showError(r.name, r.error.message)
+   * }
+   * ```
+   */
+  async addFiles(files: Iterable<File> | ArrayLike<File>): Promise<AddedFile[]> {
+    const list = Array.from(files as ArrayLike<File>)
+    const companions = list.filter((f) => MESH_PARTS.has(extension(f.name)))
+    const meshes = list.filter((f) => kindOf(f.name) === 'mesh')
+    const out: AddedFile[] = []
+    for (const f of list) {
+      const name = f.name, kind = kindOf(name)
+      try {
+        if (kind === 'model') out.push({ name, ok: true, kind, model: await this.add(name, await f.arrayBuffer()) })
+        else if (kind === 'pointcloud') out.push({ name, ok: true, kind, id: await this.addPointCloud(name, await f.arrayBuffer()) })
+        else if (kind === 'mesh') {
+          // Each model gets its own copy of the shared parts: the buffers are handed over.
+          const parts = extension(name) === 'glb' ? [f] : [f, ...companions]
+          out.push({ name, ok: true, kind, id: await this.addMesh(await Promise.all(parts.map(async (p) => ({ name: p.name, bytes: await p.arrayBuffer() })))) })
+        } else if (kind === 'layer') out.push({ name, ok: true, kind, layer: await this.addLayer({ geojson: await f.text(), name: name.replace(/\.[^.]+$/, '') }) })
+        else if (kind === 'ids') out.push({ name, ok: true, kind, ids: await this.checkIds(await f.text()) })
+        else if (companions.includes(f) && meshes.length) out.push({ name, ok: true, kind: 'part' })
+        else throw new Error(`${name}: this kind of file cannot be loaded`)
+      } catch (e) {
+        out.push({ name, ok: false, error: e instanceof Error ? e : new Error(String(e)) })
+      }
+    }
+    return out
   }
 
   /**
@@ -3028,6 +3098,7 @@ export class IfcViewer {
     if (this.opts.wheel) url.searchParams.set('wheel', this.opts.wheel)
     if (this.opts.turntable) url.searchParams.set('turntable', this.opts.turntable === true ? '1' : String(this.opts.turntable))
     if (this.opts.grid === false) url.searchParams.set('grid', '0')
+    if (this.opts.analytics === false) url.searchParams.set('analytics', '0')
     if (this.opts.finish === 'clay' || this.opts.finish === 'daylight') url.searchParams.set('finish', this.opts.finish)
     if (this.opts.rule) url.searchParams.set('rule', this.opts.rule)
     if (this.opts.flood) url.searchParams.set('flood', this.opts.flood)
@@ -3465,6 +3536,7 @@ export class IfcViewerElement extends HTMLElement {
   getStats(): Promise<StatsResult> { return this._viewer!.getStats() }
   getIssues(opts?: { severity?: 'error' | 'warning' | 'info'; limit?: number; modelId?: string }): Promise<IssuesResult> { return this._viewer!.getIssues(opts) }
   screenshot(): Promise<string> { return this._viewer!.screenshot() }
+  addFiles(files: Iterable<File> | ArrayLike<File>): Promise<AddedFile[]> { return this._viewer!.addFiles(files) }
   addPointCloud(name: string, bytes: ArrayBuffer | Uint8Array): Promise<string> { return this._viewer!.addPointCloud(name, bytes) }
   addPointCloudFromUrl(url: string, name?: string): Promise<string> { return this._viewer!.addPointCloudFromUrl(url, name) }
   listPointClouds(): Promise<PointCloudInfo[]> { return this._viewer!.listPointClouds() }
@@ -3504,6 +3576,16 @@ export class IfcViewerElement extends HTMLElement {
   isolateGroup(groupId: string | null): Promise<void> { return this._viewer!.isolateGroup(groupId) }
   frameGroup(groupId: string): Promise<void> { return this._viewer!.frameGroup(groupId) }
 }
+
+/**
+ * Signs customers of IFC Viewer Online in from your page and works with their
+ * models. See `./cloud.ts`; the app address defaults to where this SDK came from.
+ */
+export class IfcCloud extends IfcCloudBase {
+  constructor(options: IfcCloudOptions) { super(options, resolveDefaultBaseUrl()) }
+}
+export { IfcCloudError } from './cloud'
+export type { CloudAccount, CloudErrorCode, CloudModel, CloudProgress, CloudRequestOptions, CloudScope, IfcCloudOptions, ModelTarget } from './cloud'
 
 /** Register the <ifc-viewer> element (idempotent). Auto-called on import. */
 export function defineIfcViewerElement(tag = 'ifc-viewer'): void {
