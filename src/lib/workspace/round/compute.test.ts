@@ -252,7 +252,7 @@ describe('the issues', () => {
     expect(setup({ before: [x, y, z], after: [] }).r.proposals).toMatchObject([{ n: 7, title: 'Names', assignee: 'Ana', suggest: 'resolve', left: 0, of: 3, gone: 0, unknown: 0 }])
     expect(setup({ before: [x, y, z], after: [y] }).r.proposals).toEqual([])
     expect(setup({ before: [x, y, z], after: [], gone: [z] }).r.proposals).toMatchObject([{ suggest: 'ask', gone: 1, left: 0, of: 3 }])
-    expect(setup({ before: [x, y, z], after: [y], gone: [z] }).r.proposals).toMatchObject([{ suggest: 'ask', gone: 1, left: 1 }])
+    expect(setup({ before: [x, y, z], after: [y], gone: [z] }).r.proposals).toEqual([]) // one still fails: it is open, nothing to decide
     expect(setup({ before: [x], after: [], to: { notRun: [NAME] } }).r.proposals).toMatchObject([{ suggest: 'ask', unknown: 1 }])
     expect(setup({ before: [x], after: [], to: { byRule: { [NAME]: 9 } } }).r.proposals).toMatchObject([{ suggest: 'ask', unknown: 1 }])
   })

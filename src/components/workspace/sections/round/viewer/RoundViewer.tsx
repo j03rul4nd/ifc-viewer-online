@@ -74,6 +74,8 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
 
   /** The second version is about to land in the scene: for a moment both would be seen. */
   const [landing, setLanding] = useState(false)
+  /** The scene as it was, on top while the versions take turns under it: what the person looks at never blinks. */
+  const [still, setStill] = useState<string | null>(null)
 
   const props = useRef(p); props.current = p
   const s = useRef({
@@ -105,7 +107,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
 
   const mark = useCallback((side: RoundSideName, to: Load): void => {
     s.load[side] = to
-    if (s.alive) { setLoad({ ...s.load }); setLanding(false) }
+    if (s.alive) { setLoad({ ...s.load }); setLanding(false); if (to !== 'loading') setStill(null) }
   }, [s])
   useEffect(() => {
     const onMsg = (e: MessageEvent): void => {
@@ -124,6 +126,11 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
     }
   }, [s, send])
 
+  const freeze = useCallback(async (): Promise<void> => {
+    const url = await toJpeg((await send('screenshot')).data)
+    if (s.alive) setStill(url ?? null)
+  }, [s, send])
+
   const open = useCallback(async (side: RoundSideName): Promise<boolean> => {
     if (s.load[side] !== 'idle') return s.load[side] === 'ready'
     const file = props.current[side]!.file
@@ -131,6 +138,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
     const bytes = await (await localCdeStore.getBlob(file.id).catch(() => null))?.arrayBuffer().catch(() => null)
     if (!s.alive) return false
     if (!bytes) { mark(side, 'missing'); return false }
+    if (s.at) await freeze()
     const r = await send('load-bytes', { name: file.name, bytes, ...(s.at ? { frame: false } : {}) }, [bytes])
     if (!s.alive) return false
     if (!r.ok || !r.modelId) { mark(side, 'failed'); return false }
@@ -143,7 +151,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
     } else await only(s.at!)
     mark(side, 'ready')
     return true
-  }, [s, send, mark, only])
+  }, [s, send, mark, only, freeze])
 
   const across = useCallback(async (t: RoundTarget | null, look: RoundSideName, how: Pick<AcrossModels, 'refit'> & { keep?: boolean }): Promise<Seen> => {
     const here = SIDES.filter((x) => s.model[x])
@@ -188,6 +196,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
       for (const x of ['after', 'before'] as const) await open(x)
       const here = SIDES.filter((x) => s.model[x]), out: { before?: string; after?: string } = {}
       if (!s.alive || !here.length) return {}
+      await freeze()
       setBusy('pictures')
       try {
         const cam = (await send('get-camera')).data as CameraViewpoint | null | undefined, was = s.at!
@@ -206,9 +215,9 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
         s.at = was
         await across(props.current.target, was, { keep: !props.current.target || keyOf(props.current.target) === s.target })
         return s.alive ? out : {}
-      } finally { if (s.alive) setBusy(null) }
+      } finally { if (s.alive) { setBusy(null); setStill(null) } }
     }, {}),
-  }), [s, enqueue, open, only, across, send])
+  }), [s, enqueue, open, only, across, send, freeze])
 
   // ── What it says ────────────────────────────────────────────────────────────
   const mine = p[p.side], state = load[p.side], got = seen.seen[p.side]
@@ -247,7 +256,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
       </div>
       <div className="relative flex-1 min-h-[260px] overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]">
         <iframe ref={frame} title={mine?.file.name ?? v('Version shown')} src={src} className="absolute inset-0 w-full h-full border-0" />
-        {cover && (
+        {cover && still && !wrong && state === 'ready' ? <img src={still} alt="" className="absolute inset-0 w-full h-full object-cover" /> : cover && (
           <div aria-hidden className="absolute inset-0 grid place-items-center p-6 text-center text-[13px] text-[var(--text-dim)] bg-[var(--surface-2)]">
             <span className="inline-flex items-center gap-2 max-w-full">{!wrong && <Loader2 size={16} className="shrink-0 motion-safe:animate-spin" />}<span className="min-w-0 break-words">{cover}</span></span>
           </div>

@@ -50,7 +50,8 @@ export function proposeIssues(o: { project: Project; delivery: Delivery; issues:
     // Made without its elements: that the rule finds nothing now does not say whether they are still there.
     if (!states.length) states.push('unknown')
     const n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone'), unknown = n('unknown')
-    const suggest = isOpen(i) ? (gone || unknown ? 'ask' : left ? null : 'resolve') : left && (lastStatus(i)?.at ?? '') < d.at ? 'reopen' : null
+    // While something still fails the issue is simply open: there is nothing to decide about the rest yet.
+    const suggest = isOpen(i) ? (left ? null : gone || unknown ? 'ask' : 'resolve') : left && (lastStatus(i)?.at ?? '') < d.at ? 'reopen' : null
     if (!suggest) return []
     return [{ guid: i.guid, n: i.n, title: i.title, assignee: i.assignee, suggest, left, of: states.length, gone, unknown, now: [...now, ...late].slice(0, MAX_FRAMED), before: before.slice(0, MAX_FRAMED) }]
   })
