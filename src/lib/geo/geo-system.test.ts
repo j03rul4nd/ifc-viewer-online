@@ -253,7 +253,7 @@ describe('geo-system · how often the map is drawn', () => {
 describe("geo-system · a look's light", () => {
   const night = LIGHT_PRESETS.night
   const vector = (styleId: MapStyleId): MapProvider => ({ ...PROVIDER, id: `vt-${styleId}`, vector: { tileJsonUrl: 'x', styleId } })
-  const last = (f: { mock: { calls: unknown[][] } }) => f.mock.calls.at(-1)![0]
+  const last = (f: { mock: { calls: unknown[][] } }) => f.mock.calls[f.mock.calls.length - 1][0]
 
   it('puts a map made for the day under the whole night, and a night map under a gentle one', async () => {
     const f = makeFixture()
