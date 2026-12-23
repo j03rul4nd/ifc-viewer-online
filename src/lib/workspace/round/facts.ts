@@ -14,7 +14,7 @@ import type { FileFacts } from './types'
 export const SAMPLE = 400
 const WINDOW = 32 * 1024
 /** Bytes decoded at most while looking for elements: about 20 ms of work. */
-const BUDGET = 8 * 1024 * 1024
+const BUDGET = 3 * 1024 * 1024
 
 const latin1 = new TextDecoder('latin1')
 const text = (b: Uint8Array, from: number, to: number): string => latin1.decode(b.subarray(Math.max(0, from), Math.min(b.length, to)))
