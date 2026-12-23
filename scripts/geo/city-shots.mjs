@@ -4,7 +4,7 @@
  *
  *   node scripts/geo/city-shots.mjs --url http://localhost:3397 --osm <dir> --out <dir> --tag before
  *     [--sites glories,espanya] [--views bird,mid,street] [--detail simple|detailed|showcase]
- *     [--look daylight] [--terrain on|off] [--headed]
+ *     [--look daylight | --looks daylight,night] [--theme light|dark] [--model] [--terrain on|off] [--headed]
  *
  * Every Overpass request is answered from `<osm>/<box>.json` (one download per
  * box, see docs/CITY_STREETS.md), so two versions of the code draw the same data
@@ -88,7 +88,7 @@ const browser = await chromium.launch({
 })
 let failed = 0
 try {
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: args.theme === 'dark' ? 'dark' : 'light' })
   await serveSaved(ctx)
   await ctx.addInitScript((d) => { try { localStorage.setItem('ifc-geo-detail:v1', d); localStorage.setItem('ifc-geo-adaptive-quality:v1', '0') } catch {} }, DETAIL)
   const page = await ctx.newPage()
@@ -104,8 +104,13 @@ try {
   await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 45_000 })
   await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 45_000 })
   console.log('gpu', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' }))
-  await page.evaluate(() => { document.body.classList.add('shots'); const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) })
-  if (args.look) await page.evaluate((l) => globalThis.__geoStore.getState().setMapLook(l), String(args.look))
+  await page.evaluate((show) => { document.body.classList.add('shots'); if (show) return; const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) }, !!args.model)
+  if (args.look) await page.evaluate((l) => globalThis.__geoLook(l), String(args.look))
+  // --looks a,b: every view once per look, without building the city again.
+  // --js file: page code run before each picture, given the look; an array of names in `variants` shoots each.
+  const looks = args.looks ? String(args.looks).split(',') : [null]
+  const js = args.js ? readFileSync(String(args.js), 'utf8') : ''
+  const variants = args.variants ? String(args.variants).split(',') : [null]
   let box = null
   for (const name of wanted.slice().sort((a, b) => sites[a].box.localeCompare(sites[b].box))) {
     const site = sites[name]
@@ -143,9 +148,14 @@ try {
             const m = Array.isArray(o.material) ? o.material[0] : o.material
             out.push([o.name || o.parent?.name || o.type, o.renderOrder, Math.round(b.max.x - b.min.x), +b.min.y.toFixed(1), +b.max.y.toFixed(1), m.type, m.color?.getHexString?.(), m.transparent, m.depthWrite, !!m.map]) })
           return { bg: top.background?.type ?? String(top.background), g: s.g, out } }, s)).replaceAll('],[', '],\n['))
-        const file = join(OUT, `${TAG}-${name}-${v}.jpg`)
-        await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
-        console.log(file)
+        for (const look of looks) for (const variant of variants) {
+          if (js) await page.evaluate(({ js, variant, look }) => (0, eval)(`(async (variant, look) => {${js}\n})`)(variant, look), { js, variant, look })
+          if (look) await page.evaluate((l) => globalThis.__geoLook(l), look)
+          if (look || js) { await sleep(1300); await stable(page, 12_000); await sleep(500) }
+          const file = join(OUT, `${[TAG, name, v, look, variant].filter(Boolean).join('-')}.jpg`)
+          await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
+          console.log(file)
+        }
       }
     } catch (e) { failed++; console.error('FAILED', name, e.message.slice(0, 300)); box = null }
   }
