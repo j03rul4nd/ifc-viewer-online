@@ -74,3 +74,53 @@ export default function RoundViewer(p: {
 ```
 
 The version before is loaded only when somebody asks for it or for a picture.
+
+---
+
+# Second delivery: clashes by cause, cost, and sending (points 3, 4 and 6)
+
+Same switch, same rules. Types: `round-clash/types.ts`, `round-send/types.ts`, `round/cost-types.ts`.
+
+**Honesty, again.** "0 clashes" is said only with what was measured beside it. An amount is an estimate with the user's own prices; what has no price or no volume is counted and named. `clash/cost.ts` (invented weights) is not used.
+
+## Owners
+
+| Who | Files |
+|---|---|
+| C | `src/lib/workspace/round-clash/`, `src/workers/round-clash.worker.ts`, `sections/round/viewer/` |
+| A | `src/lib/workspace/round-send/`, `src/lib/workspace/round/cost.ts`, `Project.prices` in `projects/model.ts` |
+| B | the screens in `sections/round/`, the public page of the link, navigation |
+
+## C gives
+
+```ts
+// round-clash/run.ts — reads the kept file of the latest delivery of each chain
+export function runRoundClash(i: { project: Project; deliveryId: string; signal?: AbortSignal; onProgress?: (p: { step: 'read' | 'cross' | 'group'; pct: number; name?: string }) => void }): Promise<ClashRun>
+export function loadClashRun(deliveryId: string): Promise<ClashRun | null>   // IndexedDB
+export function dropClashRuns(deliveryIds: readonly string[]): Promise<void>
+// round-clash/causes.ts — pure
+export function causesOf(clashes: readonly RoundClash[], sides: readonly ClashSide[]): ClashCause[]
+```
+The viewer shows two elements of two different models for a clash (`RoundTarget` grows an optional second element, or a second component: C decides).
+
+## A gives
+
+```ts
+// round/cost.ts — pure
+export function costOf(rows: readonly QuantityRow[], prices: PriceList | undefined): Cost
+// round-send/send.ts — pure
+export function toAssign(i: { project: Project; round: Round; issues: readonly Issue[] }): ToAssign[]
+export function assign(i: { project: Project; delivery: Delivery; findings: readonly StoredIssue[]; round: Round; rule: string; who: string; by: string; title: string }): Draft   // for issues/store, only the elements that are new
+export function parcels(i: { project: Project; round: Round; issues: readonly Issue[] }): Parcel[]
+// round-send/link.ts — pure
+export function sheetOf(parcel: Parcel, i: { project: Project; delivery: Delivery; by: string }): LinkSheet
+export function packSheet(s: LinkSheet): Promise<string>      // gzip + base64url, never longer than MAX_LINK: drops details, then issues, and says how many
+export function openSheet(packed: string): Promise<LinkSheet | null>   // null for anything damaged; every field checked and cut to length
+// round-send/minutes.ts — pure
+export interface MinutesData { … }  // what the minutes say, without words: version, counts by state, model changes, quantities and cost, clashes and causes, issues closed / open by person, what was not compared
+export function minutesData(i: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; issues: readonly Issue[]; cost: Cost | null; clashes: ClashRun | null }): MinutesData
+```
+
+## The link
+
+Projects live in this browser, so a normal address would open nothing for anybody else. The sheet of one person travels inside the link, after the `#`: browsers never send that part to a server. It opens at `/r/#…`, without an account, shows the list and offers to copy an answer. Whoever has the link can read it: the screen says so before copying.
