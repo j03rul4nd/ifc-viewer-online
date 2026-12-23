@@ -122,6 +122,15 @@ export function mergeDistrict(
     for (const f of blocks[i].features) {
       if (seen.has(f.id)) continue
       const c = featureCentre(f)
+      // The sea is not a thing with a centre: each box holds its own cut of it,
+      // so a piece is needed wherever it reaches past the anchor's box. The
+      // overlap is the same level and the same water.
+      if (f.isSea && c) {
+        if (!reachesOutside(f, anchorBox)) continue
+        seen.add(f.id)
+        out.push(f)
+        continue
+      }
       if (!c || inBox(c, anchorBox)) continue
       // Its centre in this block, or in no live box at all while its outline
       // reaches into this one: the city cells leave out anything touching a
@@ -134,6 +143,10 @@ export function mergeDistrict(
     }
   }
   return out
+}
+
+function reachesOutside(f: OsmFeature, box: LatLonBox): boolean {
+  return !!f.ring && f.ring.some((p) => p.lat < box.south || p.lat > box.north || p.lon < box.west || p.lon > box.east)
 }
 
 function touchesBox(f: OsmFeature, box: LatLonBox): boolean {
