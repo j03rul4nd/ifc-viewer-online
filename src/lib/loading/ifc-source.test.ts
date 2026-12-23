@@ -983,6 +983,47 @@ describe('IFC source — bytes sources', () => {
   })
 })
 
+describe('IFC source — converted models (fragments without their IFC)', () => {
+  const converted = (): LoadSource => ({ type: 'bytes', bytes: FRAGMENTS.slice().buffer, fileName: 'Tower.frag', format: 'frag' })
+
+  it('attaches the fragments as they are and registers the model with no IFC bytes', async () => {
+    const h = harness()
+    const handle = h.submit(converted(), { origin: 'url' })
+    expect(await settle(handle)).toMatchObject({ status: 'loaded' })
+    await until(() => h.finished(handle.id), 'background done')
+
+    expect(h.pool.calls).toEqual([])
+    expect(h.cache.finds).toEqual([])
+    expect(h.cache.saved).toEqual([])
+    expect(h.phaseOrder(handle.id)).not.toContain('convert')
+    expect(h.app.commits).toHaveLength(1)
+    expect(h.app.commits[0].fileName).toBe('Tower.frag')
+    expect(h.app.commits[0].ifcBuffer.byteLength).toBe(0)
+    expect(h.viewer.calls[0].byteLength).toBe(FRAGMENTS.byteLength)
+    expect(h.app.indexed).toEqual([h.app.commits[0].modelId])
+    expect(h.job(handle.id).converted).toBe(true)
+  })
+
+  it('leaves nothing registered when the viewer rejects the file', async () => {
+    const h = harness()
+    for (let i = 0; i < 5; i++) h.viewer.scripts.push({ fail: new Error('not a fragments file') })
+    const handle = h.submit(converted(), { origin: 'url' })
+    expect((await settle(handle)).status).toBe('failed')
+    expect(h.app.registry.size).toBe(0)
+    expect(h.viewer.models.size).toBe(0)
+  })
+
+  it('reloads from the fragments it keeps: attaching does not eat the source', async () => {
+    const h = harness()
+    const first = h.submit(converted(), { origin: 'url' })
+    await settle(first)
+    await until(() => h.finished(first.id), 'background done')
+    const again = h.mgr.reload(first.id) as JobHandle
+    expect(await settle(again)).toMatchObject({ status: 'loaded' })
+    expect(h.viewer.calls[h.viewer.calls.length - 1].byteLength).toBe(FRAGMENTS.byteLength)
+  })
+})
+
 describe('IFC source — invalid input', () => {
   it('a non-IFC header fails as invalid-file before any conversion', async () => {
     const h = harness()

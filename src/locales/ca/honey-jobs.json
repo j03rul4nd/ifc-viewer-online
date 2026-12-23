@@ -56,6 +56,7 @@
   },
   "large": {
     "offer": "«{{name}}» ({{size}} MB) pot ser massa gran per a aquest dispositiu. Inicia la sessió i el convertim al nostre servidor (fitxers de fins a 150 MB). T'avisem per correu quan estigui llest.",
+    "offerSignedIn": "«{{name}}» ({{size}} MB) pot ser massa gran per a aquest dispositiu. El podem convertir al nostre servidor (fitxers de fins a 150 MB). T'avisem per correu quan estigui llest.",
     "convert": "Converteix-lo per mi",
     "uploading": "Pujant…",
     "queued": "A la cua.",

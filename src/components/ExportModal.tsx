@@ -15,6 +15,7 @@ import { APP_VERSION } from '../lib/app-version'
 import { useSceneStore } from '../stores/sceneStore'
 import { useEditorStore } from '../stores/editorStore'
 import { modelRegistry } from '../lib/model-registry'
+import { lacksIfc, needsIfcText } from '../lib/ifc-availability'
 import {
   exportAsIfc, exportAsGlb, downloadBlob,
   getDiffsForModel, getDiffCountForModel,
@@ -130,6 +131,8 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
   const handleExportAllIfc = async (): Promise<void> => {
     let failed = 0
     for (const model of models) {
+      // Its row already says why: not a failed export.
+      if (lacksIfc(model.id)) continue
       const ok = await handleExportIfc(model.id, model.fileName)
       if (!ok) failed++
     }
@@ -158,7 +161,7 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
       open
       onClose={onClose}
       title={t('exportModal.title')}
-      description={t('exportModal.elements', { count: models.length })}
+      description={t('exportModal.elements', { n: models.reduce((n, m) => n + m.elementCount, 0).toLocaleString() })}
       size="sm"
     >
         {/* Model rows */}
@@ -175,7 +178,7 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] font-medium text-[var(--text)] truncate leading-tight">{model.fileName}</p>
                     <p className="text-[10px] text-[var(--text-muted)] mt-0.5">
-                      {t('exportModal.elements', { count: model.elementCount })} · {formatBytes(model.fileSize)}
+                      {t('exportModal.elements', { n: model.elementCount.toLocaleString() })} · {formatBytes(model.fileSize)}
                       {diffCount > 0 && (
                         <span className="ml-2 text-[var(--accent-text)] font-mono">{t('exportModal.edits', { count: diffCount })}</span>
                       )}
@@ -183,13 +186,16 @@ export default function ExportModal({ viewerApiRef, onClose }: ExportModalProps)
                   </div>
                 </div>
 
+                {/* Shown, not only a tooltip: a disabled button has none on a phone. */}
+                {!hasBuffer && <p className="mb-2 text-[11px] leading-snug text-[var(--text-dim)]">{needsIfcText()}</p>}
+
                 {/* Export buttons */}
                 <div className="flex gap-2">
                   {/* IFC export */}
                   <button
                     onClick={() => void handleExportIfc(model.id, model.fileName)}
                     disabled={st.ifc === 'exporting' || !hasBuffer}
-                    title={!hasBuffer ? t('exportModal.ifcNotAvailable') : undefined}
+                    title={!hasBuffer ? needsIfcText() : undefined}
                     className={`flex-1 h-8 flex items-center justify-center gap-1.5 rounded-lg text-[11px] font-medium border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                       st.ifc === 'done'
                         ? 'border-[var(--ok)]40 text-[var(--ok)] bg-[var(--ok)]10'

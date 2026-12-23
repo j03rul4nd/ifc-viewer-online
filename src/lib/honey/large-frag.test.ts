@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
-  LARGE_IDLE, fetchSharedFrag, fragDownloadUrl, fragOpenHref, fragParam, isPolling, largeConvertEnabled, largeOfferDecision,
+  LARGE_IDLE, fetchSharedFrag, fragDownloadUrl, fragFileName, fragOpenHref, fragParam, isPolling, largeConvertEnabled, largeOfferDecision,
   nextLargeState, pollLarge, shouldPoll, type LargeState,
 } from './large-frag'
 
@@ -87,6 +87,17 @@ describe('frag URL handling', () => {
     const fetchImpl = vi.fn(async () => new Response('x', { status: 404 }))
     expect(await fetchSharedFrag(SID, { baseUrl: 'https://jobs.x', fetchImpl: fetchImpl as unknown as typeof fetch })).toEqual({ ok: false, reason: 'not_found' })
     expect(await fetchSharedFrag(SID, { baseUrl: null })).toEqual({ ok: false, reason: 'disabled' })
+  })
+})
+
+describe('fragFileName', () => {
+  it('reads the UTF-8 name first, then the ASCII one', () => {
+    expect(fragFileName("attachment; filename=\"Edificio_N_1.frag\"; filename*=UTF-8''Edificio%20N%C3%BA1.frag")).toBe('Edificio Nú1.frag')
+    expect(fragFileName('attachment; filename="Hospital.frag"')).toBe('Hospital.frag')
+  })
+  it('survives a malformed or missing header', () => {
+    expect(fragFileName("attachment; filename=\"a.frag\"; filename*=UTF-8''%E0%A4")).toBe('a.frag')
+    expect(fragFileName(null)).toBe('model.frag')
   })
 })
 

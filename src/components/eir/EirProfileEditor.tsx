@@ -15,6 +15,7 @@ import { useUIStore } from '../../stores/uiStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { useIdsRun } from '../../hooks/useIdsRun'
 import { modelRegistry } from '../../lib/model-registry'
+import { lacksIfc, needsIfcText } from '../../lib/ifc-availability'
 import { toast } from '../../stores/toastStore'
 import {
   compileEirToIds, parseEirProfile, serializeEirProfile, eirProfileSchema,
@@ -191,7 +192,7 @@ export default function EirProfileEditor({ onClose }: Props) {
     const profile = (await persist()) ?? draft
     if (!profile) return
     if (profile.rules.length === 0) { toast(t('toasts.addRuleFirst'), 'warning'); return }
-    if (!hasBuffer) { toast(t('toasts.loadModelFirst'), 'warning'); return }
+    if (!hasBuffer) { toast(lacksIfc(activeModelId) ? needsIfcText() : t('toasts.loadModelFirst'), 'warning'); return }
     const doc = compileEirToIds(profile)
     if (doc.specifications.length === 0) { toast(t('toasts.allIgnored'), 'warning'); return }
     useIdsStore.getState().setLoaded(profile.name, doc)
@@ -336,7 +337,7 @@ export default function EirProfileEditor({ onClose }: Props) {
                   {/* Footer actions */}
                   <div className="p-3 border-t border-[var(--border)] flex items-center gap-2">
                     <span className="text-[10.5px] text-[var(--text-faint)]">{t('footer', { rules: ruleCount, active: compiledCount })}</span>
-                    {!hasBuffer && <span className="text-[10px] text-[var(--warn)] flex items-center gap-1">⚠ {t('noModelHint')}</span>}
+                    {!hasBuffer && <span className="text-[10px] text-[var(--warn)] flex items-center gap-1">⚠ {lacksIfc(activeModelId) ? needsIfcText() : t('noModelHint')}</span>}
                     <div className="ml-auto flex items-center gap-1.5">
                       <button onClick={duplicate} title={t('actions.duplicate')} className="w-8 h-8 grid place-items-center rounded-md border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]"><Icons.Copy size={13} /></button>
                       <button onClick={onExport} title={t('actions.export')} className="w-8 h-8 grid place-items-center rounded-md border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]"><Icons.Download size={13} /></button>
@@ -345,7 +346,7 @@ export default function EirProfileEditor({ onClose }: Props) {
                         <button onClick={() => void onDelete()} title={t('actions.delete')} className="w-8 h-8 grid place-items-center rounded-md border border-[var(--border)] text-[var(--danger)] hover:brightness-125"><Icons.X size={13} /></button>
                       )}
                       <button onClick={() => void onSave()} className="h-8 px-3 rounded-md bg-[var(--surface-2)] border border-[var(--border)] text-[11.5px] text-[var(--text)] hover:brightness-110 flex items-center gap-1.5"><Icons.Check size={13} /> {t('actions.save')}</button>
-                      <button onClick={() => void useAndRun()} disabled={!hasBuffer} title={hasBuffer ? '' : t('toasts.loadModelFirst')} className="h-8 px-3 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-[11.5px] font-medium disabled:opacity-40 hover:brightness-110">{t('actions.useAndRun')}</button>
+                      <button onClick={() => void useAndRun()} disabled={!hasBuffer} title={hasBuffer ? '' : lacksIfc(activeModelId) ? needsIfcText() : t('toasts.loadModelFirst')} className="h-8 px-3 rounded-md bg-[var(--accent)] text-[var(--accent-contrast)] text-[11.5px] font-medium disabled:opacity-40 hover:brightness-110">{t('actions.useAndRun')}</button>
                     </div>
                   </div>
                 </>
