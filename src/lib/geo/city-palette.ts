@@ -20,7 +20,7 @@ const lum = (c: Readonly<Rgb>): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v)
 
 /** The city's stone: what a tone leans to when its own colour is turned down. */
-const STONE: Rgb = [0.70, 0.665, 0.615]
+const STONE: Rgb = [0.70, 0.68, 0.64]
 const STONE_LUM = lum(STONE)
 
 function settle(c: Readonly<Rgb>, centre: number, spread: number, chroma: number): Rgb {
@@ -37,12 +37,12 @@ function settle(c: Readonly<Rgb>, centre: number, spread: number, chroma: number
 
 /** A generated wall tone, brought into the family. */
 export function settleWall(c: Readonly<Rgb>): Rgb {
-  return settle(c, 0.62, 0.55, 0.5)
+  return settle(c, 0.80, 0.5, 0.45)
 }
 
 /** A generated roof: a shade under the walls, so the streets stay the light part. */
 export function settleRoof(c: Readonly<Rgb>): Rgb {
-  return settle(c, 0.50, 0.5, 0.5)
+  return settle(c, 0.74, 0.42, 0.36)
 }
 
 /** Most chroma (max − min) a surveyed colour keeps. */

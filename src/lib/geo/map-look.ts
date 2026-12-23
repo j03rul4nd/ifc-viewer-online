@@ -121,7 +121,7 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
   },
   day: {
     id: 'day', sunAzimuth: 215, sunAltitude: 48,
-    keyColor: '#fff0dc', keyIntensity: 3.0,
+    keyColor: '#fff0dc', keyIntensity: 3.8,
     // A pale sky and a lit ground: the pavement throws a good fifth of the sun
     // back up, and without it shaded walls and bridge soffits went slate black.
     sky: { zenith: '#4a7fc0', horizon: '#c2d4e6', ground: '#8a847a', sunHigh: '#fff6e0', sunLow: '#ffa060', intensity: 1.15 },

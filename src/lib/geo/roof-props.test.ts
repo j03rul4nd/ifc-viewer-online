@@ -51,6 +51,10 @@ describe('roofPropAnchors', () => {
     expect(roofPropAnchors([square('b', 40, 0)], OPTS)).toEqual([])
   })
 
+  it('leaves a monument bare, however big its footprint', () => {
+    expect(roofPropAnchors([square('m', 40, 24, { ...STYLE, monument: 'monument' })], OPTS)).toEqual([])
+  })
+
   it('puts plant on a flat roof and chimneys on a pitched one', () => {
     const flat = kinds([square('f', 40, 24)])
     const pitched = kinds([square('p', 20, 9, {

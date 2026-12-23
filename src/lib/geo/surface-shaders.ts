@@ -317,10 +317,10 @@ Surface asphaltSurface(sampler2D detail, vec2 p, float rough, vec3 tone) {
   sq.x += step(1.0, mod(floor(sq.y), 2.0)) * 0.5;
   vec2 cellF = fract(sq);
   float toEdge = min(min(cellF.x, 1.0 - cellF.x), min(cellF.y, 1.0 - cellF.y));
-  float joint = 1.0 - smoothstep(0.035, 0.035 + px * 1.5, toEdge);
+  float joint = 1.0 - smoothstep(0.012, 0.012 + px * 1.5, toEdge);
   float near = 1.0 - smoothstep(0.12, 0.40, px);
   float stone = fract(sin(dot(floor(sq), vec2(127.1, 311.7))) * 43758.5453);
-  albedo *= mix(1.0, (0.94 + 0.12 * stone) * (1.0 - 0.24 * joint), laid * near);
+  albedo *= mix(1.0, (0.94 + 0.12 * stone) * (1.0 - 0.18 * joint), laid * near);
 
   // Gentle: chippings are a millimetre-scale relief and a strong normal here
   // turns tarmac into gravel.
