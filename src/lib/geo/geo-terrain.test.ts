@@ -67,6 +67,20 @@ describe('terrain drape orientation', () => {
     const map = ((p.group.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).map
     expect(map).toBeTruthy()
     expect(map!.flipY).toBe(false)
+
+    // Level ground is as bright as the flat tiles that go on beyond the patch,
+    // whatever the height of the sun, and takes the look's tint like them.
+    const mesh = p.group.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>
+    const shade = () => {
+      const c = mesh.geometry.getAttribute('color')
+      return c.getX(Math.floor(c.count / 2))
+    }
+    p.setLook({ ...DEFAULT_TERRAIN_LOOK, sunAltitude: 48, occlusion: 0 })
+    expect(shade()).toBeCloseTo(1, 5)
+    p.setLook({ ...DEFAULT_TERRAIN_LOOK, sunAltitude: 16, occlusion: 0 })
+    expect(shade()).toBeCloseTo(1, 5)
+    p.setTint('#aab2cc')
+    expect(mesh.material.color.getHexString()).toBe('aab2cc')
     p.dispose()
   })
 })

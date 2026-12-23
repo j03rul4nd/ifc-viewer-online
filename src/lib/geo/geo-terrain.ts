@@ -199,6 +199,8 @@ export interface TerrainPatch {
    * sites keep their natural-ground palette.
    */
   setPavement(on: boolean): void
+  /** The look's tint on the map drape — the same one the flat tiles take. */
+  setTint(hex: string): void
   /**
    * Correct the measured ground where the map KNOWS better than the DEM — the
    * sand of a beach lies below its promenade wall, a step a grid of a few
@@ -339,6 +341,9 @@ async function buildTerrainPatchFrom(
   return patch
 }
 
+/** Most a slope facing the sun may brighten the map drape: more bleaches the paint. */
+const MAX_DRAPE_LIGHT = 1.1
+
 /** Steepness ramp needs a fixed reference; 45° reads as "cliff" on any site. */
 const SLOPE_MAX_DEG = 45
 
@@ -453,6 +458,7 @@ function assemblePatch(
   let style: TerrainStyle = 'imagery'
   let quality: SurfaceQuality = 'simple'
   let pavement = false
+  const tint = new THREE.Color(1, 1, 1)
   let exaggeration = 1
   let look: TerrainLook = { ...DEFAULT_TERRAIN_LOOK }
   let groundOverride: ((nx: number, ny: number, measuredM: number) => number) | null = null
@@ -581,6 +587,12 @@ function assemblePatch(
     const ambient = style === 'imagery' ? SHADE_AMBIENT_IMAGERY : SHADE_AMBIENT_RELIEF
     const sun = { azimuthDeg: look.sunAzimuth, altitudeDeg: look.sunAltitude }
     const shadeAt = hillshader(sun, ambient, exaggeration, look.softness)
+    // The drape goes on as flat tiles beyond the patch, and those are not
+    // shaded: level ground has to come out exactly as bright here as there, or
+    // the patch is a darker square on the map. So the bake says how a slope
+    // DIFFERS from level ground, and level ground is 1.
+    const drape = style === 'imagery'
+    const level = drape ? shadeAt(0, 0, 1) : 1
     // In procedural mode the vertex colour carries the belt TONE and the light
     // moves into aGround.w, because the shader supplies the albedo and would
     // otherwise multiply a tint that already had the light baked into it.
@@ -596,6 +608,7 @@ function assemblePatch(
         const nz = effectiveNormals[o + 2]
 
         let shade = shadeAt(nx, ny, nz)
+        if (drape) shade = Math.min(MAX_DRAPE_LIGHT, shade / level)
         shade *= occlusionFactor(sky[idx], look.occlusion)
 
         let r = shade, g = shade, b = shade
@@ -712,7 +725,7 @@ function assemblePatch(
     mesh.material = material
     if (style === 'imagery' && texture) {
       material.map = texture
-      material.color.set(pavement && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff)
+      material.color.set(pavement && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff).multiply(tint)
     } else {
       material.map = null
       material.color.set(
@@ -841,6 +854,12 @@ function assemblePatch(
     setPavement(on) {
       if (disposed || pavement === on) return
       pavement = on
+      applyVisuals()
+    },
+
+    setTint(hex) {
+      if (disposed) return
+      tint.set(hex)
       applyVisuals()
     },
 

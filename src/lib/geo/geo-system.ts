@@ -1764,6 +1764,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
       terrain = patch
       patch.setPavement(contextDetail === 'showcase')
+      patch.setTint(currentLight()?.mapTint ?? '#ffffff')
       geoRoot.add(patch.group)
       applyMapLevel()
       // The ground under the anchor is now measured: stand the model on it.
@@ -3586,6 +3587,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     aimNatureLight()
     setFacadeLook(BUILDING_FINISHES[mapLook.finish], light)
     engine.setTint(light.mapTint)
+    terrain?.setTint(light.mapTint)
     ctx.renderer.toneMappingExposure = light.exposure
     const fog = ctx.scene.fog
     const fogColor = new THREE.Color(light.fog)
