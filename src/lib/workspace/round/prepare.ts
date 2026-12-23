@@ -95,9 +95,10 @@ async function readModel(name: string, bytes: Uint8Array, signal: AbortSignal | 
 }
 
 /** The snapshot of a delivery: the one kept, or read again from its file and kept. */
-async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n: number) => void): Promise<Read> {
+async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n: number) => void, keptOnly = false): Promise<Read> {
   const have = await getSnapshot(d.id)
   if (have) return { snapshot: have }
+  if (keptOnly) return { snapshot: null, failure: 'skipped' }
   const blob = (await keptFile(d.fileId)) ? await localCdeStore.getBlob(d.fileId!) : null
   if (!blob) return { snapshot: null, failure: 'no-file' }
   const r = await readModel(d.fileName, new Uint8Array(await blob.arrayBuffer()), signal, onPct)
@@ -144,7 +145,8 @@ async function settleIssues(p: Project, d: Delivery, c: Comparison, found: reado
       issues = issues.map((i) => { const x = right.get(i.guid), n = x ? decide(i, x, 'resolved', '', d.label, at) : i; if (n !== i) done.push(i.guid); return n })
       r = markDone(r, done, 'resolved', d.label, at)
     }
-    if (auto && auto.open !== 'none') issues = openNew(issues, { ...p, onDelivery: { ...auto, sync: false } }, d, found, r.renamed ?? {}, { next, title })
+    // Another building: its problems are its own, never more elements in the issues of this one.
+    if (auto && auto.open !== 'none') issues = r.model.failure === 'other-model' ? [...issues, ...openNew([], p, d, found, {}, { next, title })] : openNew(issues, { ...p, onDelivery: { ...auto, sync: false } }, d, found, r.renamed ?? {}, { next, title })
     settled = r
     return { issues }
   })
@@ -304,14 +306,14 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
 
 // ── For a delivery that has none, or again ────────────────────────────────────
 
-/** Null when the delivery is not there or it was stopped. What was already decided in it stays. */
-export async function makeRound(projectId: string, deliveryId: string, o: { signal?: AbortSignal; onStep?: (s: Step, pct: number) => void } = {}): Promise<Round | null> {
+/** Null when the delivery is not there or it was stopped. What was already decided in it stays. `keptOnly`: from what is kept, without opening a file. */
+export async function makeRound(projectId: string, deliveryId: string, o: { signal?: AbortSignal; onStep?: (s: Step, pct: number) => void; keptOnly?: boolean } = {}): Promise<Round | null> {
   const t = performance.now(), { signal, onStep } = o, p = find(projectId), d = p?.deliveries.find((x) => x.id === deliveryId)
   if (!p || !d) return null
   try {
     const timings: RoundTimings = { total: 0 }, old = previous(p, d.id)
     onStep?.('model', 0)
-    const model = await modelOf(d, signal, (n) => onStep?.('model', n))
+    const model = await modelOf(d, signal, (n) => onStep?.('model', n), o.keptOnly)
     timings.snapshot = Math.round(performance.now() - t)
     if (old) onStep?.('before', 0)
     const before = old ? await sideBefore(p, old, signal, (n) => onStep?.('before', n)) : null
@@ -333,11 +335,21 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
     round = { ...carryDecisions(await getRound(d.id), round), timings: { ...timings, total: Math.round(performance.now() - t) } }
     onStep?.('compare', 100)
     // The delivery may have been deleted while this was being read.
-    if (!find(projectId)?.deliveries.some((x) => x.id === deliveryId)) return null
+    const now = find(projectId)
+    if (!now?.deliveries.some((x) => x.id === deliveryId)) return null
+    // Or moved, and then this is not the version before it any more.
+    if (previous(now, deliveryId)?.id !== old?.id) return null
     await putRound(round)
+    if (d.recount && !round.model.failure) recount(projectId, deliveryId, round.fromId, c)
     return round
   } catch (e) {
     if (signal?.aborted) return null
     throw e
   }
+}
+
+/** The counts of a version whose version before changed, once the two were compared. Of the rules, and only of what is certain. */
+function recount(projectId: string, deliveryId: string, fromId: string | null, c: Comparison): void {
+  const n = (s: 'new' | 'fixed'): number => c.count(s, (r) => !isRequirement(r))
+  changeProjects((l) => l.map((p) => (p.id !== projectId || (previous(p, deliveryId)?.id ?? null) !== fromId ? p : { ...p, deliveries: p.deliveries.map((d) => { if (d.id !== deliveryId || !d.recount) return d; const { recount: _, ...rest } = d; return { ...rest, newIssues: n('new'), fixedIssues: n('fixed') } }) })))
 }

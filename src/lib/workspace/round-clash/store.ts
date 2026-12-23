@@ -68,6 +68,11 @@ export async function keepClashRun(run: ClashRun): Promise<boolean> {
   return ok
 }
 
+/** A run put aside while its versions are in two projects (../round/separate). */
+export const asideId = (deliveryId: string): string => `${deliveryId}#was`
+/** Writes a run under this id, and nowhere else. */
+export const moveClashRun = async (run: ClashRun, id: string): Promise<boolean> => (await tx('readwrite', (os) => { if (run.id !== id) os.delete(run.id); os.put({ ...run, id }) })).ok
+
 export async function dropClashRuns(deliveryIds: readonly string[]): Promise<void> {
-  if (deliveryIds.length) await tx('readwrite', (os) => { for (const id of deliveryIds) os.delete(id) })
+  if (deliveryIds.length) await tx('readwrite', (os) => { for (const id of deliveryIds) { os.delete(id); os.delete(asideId(id)) } })
 }

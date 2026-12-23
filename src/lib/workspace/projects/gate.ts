@@ -101,6 +101,23 @@ function append(e: Omit<GateEvent, 'at'>, at = new Date().toISOString()): boolea
   return true
 }
 
+/** Versions that changed project take what was published and excepted with them. Who and when stay as they were. False = it could not be saved. */
+export function moveEvents(where: (deliveryId: string) => { p: Project; d: Delivery } | null): boolean {
+  let any = false
+  const list = loadLog().map((e) => {
+    const x = e.deliveryId ? where(e.deliveryId) : null
+    if (!x || (e.projectId === x.p.id && e.label === x.d.label)) return e
+    any = true
+    return { ...e, projectId: x.p.id, project: x.p.name, label: x.d.label }
+  })
+  if (!any) return true
+  const raw = JSON.stringify({ v: 1, events: list })
+  try { localStorage.setItem(KEY, raw) } catch { return false }
+  cache = { raw, list }
+  subs.forEach((s) => s())
+  return true
+}
+
 function subscribe(cb: () => void): () => void {
   subs.add(cb)
   const other = (e: StorageEvent): void => { if (e.key === KEY || e.key === null) cb() }
