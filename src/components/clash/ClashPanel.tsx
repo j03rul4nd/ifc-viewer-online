@@ -544,12 +544,13 @@ function toJpeg(dataUrl: string, quality = 0.82): Promise<string> {
   })
 }
 
+/** Snapshot of a group once one of its clashes has been opened. Nothing before that: an empty frame read as a broken image. */
 function HeadThumb({ keys }: { keys: string[] }) {
   useThumb(keys[0] ?? '')
   const src = keys.map((k) => thumbs.get(k)).find(Boolean)
   return src
     ? <img src={src} alt="" className="w-9 h-6 object-cover rounded-[3px] border border-[var(--border)] shrink-0" />
-    : <span className="w-9 h-6 rounded-[3px] border border-dashed border-[var(--border)] shrink-0" aria-hidden />
+    : null
 }
 
 const ClashRow = React.memo(function ClashRow({ r, style, viewerApiRef, t, testName, lang }: { r: ClashResult; style: React.CSSProperties; viewerApiRef: Props['viewerApiRef']; t: T; testName: (id: string) => string; lang: string }) {
