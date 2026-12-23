@@ -1560,6 +1560,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       engine = createBasemapEngine()
       engine.onDegraded = degradedCallback
       engine.setLabelKeepOut(modelBoxes)
+      engine.setLabelGround((x, z) => (terrain ? api.groundAtWorld(x, z) : null))
       cityLod = createCityLod()
       geoRoot.add(cityLod.group)
       {

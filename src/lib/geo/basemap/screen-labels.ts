@@ -47,6 +47,8 @@ const SPOT_LAYERS = new Set(['poi', 'housenumber'])
  * kerb or a hedge, under a roof or a tree.
  */
 const SPOT_HEIGHT_M = 4
+/** How long a reading of the ground under a name holds: relief may arrive late. */
+const GROUND_MS = 2000
 /** An answer is asked for again when the view has changed since, or things may have loaded. */
 const ASK_AGAIN_MOVED_MS = 400
 const ASK_AGAIN_STILL_MS = 1500
@@ -94,6 +96,8 @@ export interface ScreenLabelLayer {
     groundY?: number | null,
     /** The renderer's cutting planes: a name whose spot is cut away goes with it. */
     clip?: readonly THREE.Plane[],
+    /** World Y of the ground at a world X, Z; null where the map is flat. */
+    groundAt?: ((x: number, z: number) => number | null) | null,
   ): void
   dispose(): void
   /** Dev diagnosis: what the layer holds right now. */
@@ -193,6 +197,8 @@ interface Entry {
   sprite: THREE.Sprite | null
   /** Its place in the scene. */
   world: THREE.Vector3
+  /** When the ground under it was last read. */
+  groundAt: number
   /** Label size in CSS px (texture aspect × font). */
   w: number
   h: number
@@ -291,6 +297,8 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
   /** Counts the changes of view, however small. */
   let view = 0
   const spot = new THREE.Vector3()
+  /** The tiles' matrix the names were placed with. */
+  const frameSeen = new THREE.Matrix4()
   const regions = new Map<string, ScreenLabelCandidate[]>()
   const entries = new Map<string, Entry>()
   let lastT = performance.now()
@@ -381,7 +389,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     setRegion(key, cands) { regions.set(key, cands); if (cands.length) regionsAt = performance.now() },
     removeRegion(key) { if (regions.delete(key)) regionsAt = performance.now() },
 
-    update(camera, viewport, visibleRegions, dpr, tileFrame, keepOut, groundY, clip) {
+    update(camera, viewport, visibleRegions, dpr, tileFrame, keepOut, groundY, clip, groundAt) {
       const now = performance.now()
       const rawDt = (now - lastT) / 1000
       const dt = Math.min(0.1, rawDt)
@@ -435,7 +443,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       }
       for (const [k, c] of live) {
         if (!entries.has(k)) entries.set(k, {
-          cand: c, sprite: null, world: new THREE.Vector3(), w: 0, h: 0, opacity: 0, target: 0,
+          cand: c, sprite: null, world: new THREE.Vector3(), groundAt: -Infinity, w: 0, h: 0, opacity: 0, target: 0,
           inView: null, against: 0, asking: false, askedAt: -Infinity, askedView: -1,
         })
       }
@@ -466,9 +474,16 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       for (const e of moving ? [] : entries.values()) {
         e.target = 0
         if (!wanted || !live.has(e.cand.key)) continue
-        // Normalized planar (centred) → world, through the tiles' own matrix.
-        v.set(e.cand.nx - 0.5, e.cand.ny - 0.5, 0).applyMatrix4(tileFrame)
-        e.world.copy(v)
+        if (now - e.groundAt > GROUND_MS || !frameSeen.equals(tileFrame)) {
+          e.groundAt = now
+          // Normalized planar (centred) → world, through the tiles' own matrix.
+          e.world.set(e.cand.nx - 0.5, e.cand.ny - 0.5, 0).applyMatrix4(tileFrame)
+          // The tiles' plane is level with the site; the hill or the river bank
+          // the name belongs to is not.
+          const y = groundAt?.(e.world.x, e.world.z)
+          if (y != null && Number.isFinite(y)) e.world.y = y
+        }
+        v.copy(e.world)
         const distM = v.distanceTo(eye)
         if (distM > horizonM) { beyond++; continue }
         distOf.set(e.cand.key, distM)
@@ -495,6 +510,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         })
       }
       if (!moving) {
+        frameSeen.copy(tileFrame)
         // The models are what the map is there for: no name over them.
         // Their outline, not their rectangle: a box seen at 45° is a
         // hexagon, and its rectangle blanked two big triangles of free map.

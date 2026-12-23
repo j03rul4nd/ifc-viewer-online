@@ -142,6 +142,8 @@ export interface BasemapEngine {
    * frame names are placed; the caller caches.
    */
   setLabelKeepOut(boxes: (() => readonly THREE.Box3[]) | null): void
+  /** World Y of the ground the names stand on (null where there is no relief). */
+  setLabelGround(groundAt: ((x: number, z: number) => number | null) | null): void
   /** Fired when the tile failure ratio crosses/clears the degraded threshold. */
   onDegraded: ((degraded: boolean) => void) | null
   dispose(): void
@@ -199,6 +201,7 @@ export function createBasemapEngine(): BasemapEngine {
   let labels: ScreenLabelLayer | null = null
   let labelOverlay: { regionKeyOfTexture?: (tex: unknown) => string | undefined } | null = null
   let labelKeepOut: (() => readonly THREE.Box3[]) | null = null
+  let labelGround: ((x: number, z: number) => number | null) | null = null
   const viewportCss = new THREE.Vector2()
   const tint = new THREE.Color(1, 1, 1)
   /** Last resolution handed to the tiles — re-sent only when it changes. */
@@ -271,6 +274,8 @@ export function createBasemapEngine(): BasemapEngine {
     isChanging() { return !!labels?.fading || performance.now() - changedAt < CHANGE_MS },
 
     setLabelKeepOut(boxes) { labelKeepOut = boxes },
+
+    setLabelGround(groundAt) { labelGround = groundAt },
 
     setTint(hex) {
       tint.set(hex)
@@ -464,7 +469,7 @@ export function createBasemapEngine(): BasemapEngine {
     tiles.group.updateMatrixWorld()
     labels.update(camera, { width: viewportCss.x, height: viewportCss.y }, keys,
       Math.min(2, pixelRatio()), tiles.group.matrixWorld, labelKeepOut?.(),
-      groundYUnderCamera(camera, tiles.group.matrixWorld), renderer.clippingPlanes)
+      groundYUnderCamera(camera, tiles.group.matrixWorld), renderer.clippingPlanes, labelGround)
   }
 
   const groundTmp = new THREE.Vector3()

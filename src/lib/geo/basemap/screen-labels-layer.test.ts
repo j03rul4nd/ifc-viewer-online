@@ -127,3 +127,17 @@ describe('asking what is in view', () => {
     expect(asked).toBeLessThanOrEqual(5)
   })
 })
+
+describe('where a name stands', () => {
+  it('is on the ground under it, not on the plane of the site', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [name('place', 'Hill', 40, 0), name('place', 'Site', -40, 0)])
+    const camera = lookingDown45()
+    for (let i = 0; i < SETTLED; i++) {
+      now += 16
+      layer.update(camera, VIEW, new Set(['r']), 1, FRAME, [], null, [], (x) => (x > 0 ? 25 : null))
+    }
+    const y = shown(layer).map((s) => [Math.round(s.position.x), s.position.y]).sort((a, b) => a[0] - b[0])
+    expect(y).toEqual([[-40, 0], [40, 25]])
+  })
+})
