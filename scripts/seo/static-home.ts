@@ -81,12 +81,13 @@ function likeTheApp(content: string, lang: string): string {
   const { kicker, promise } = HOME_COPY[l]
   const heads = new RegExp(`<h1>${esc(kicker)}</h1>\\s*(<h2>[^<]*</h2>)`)
   const m = heads.exec(content)
-  if (!m || m[1] !== `<h2>${esc(promise)}</h2>`) return content
+  // index.html is written by hand, with plain spaces where the copy has no-break ones.
+  if (!m || m[1] !== `<h2>${esc(promise).replace(/\u00a0/g, ' ')}</h2>` && m[1] !== `<h2>${esc(promise)}</h2>`) return content
   const small = clip('cover-tall', l)
   const picture = `<picture><source media="(max-width: 639px)" type="image/webp" srcset="${small.poster}"><img class="first-picture" src="/${HOME_IMAGE_DIR}${HERO_IMAGE.file}-${Math.max(...HERO_IMAGE.webp)}.webp" srcset="${HERO_IMAGE.webp.map((w) => `/${HOME_IMAGE_DIR}${HERO_IMAGE.file}-${w}.webp ${w}w`).join(', ')}" sizes="(max-width: 1240px) 100vw, 1200px" alt="${esc(SHOWCASE_COPY[l].heroAlt)}" width="${HERO_IMAGE.width}" height="${HERO_IMAGE.height}" decoding="async"></picture>`
   const from = m.index + m[0].length
   const end = content.indexOf('</p>', from) + 4
-  const top = `<div class="top"><h1>${esc(kicker)}</h1><p>${esc(STORY[l].facts)}</p></div>${m[1]}`
+  const top = `<div class="top"><h1>${esc(kicker)}</h1><p>${esc(STORY[l].facts)}</p></div><h2>${esc(promise)}</h2>`
   return `${content.slice(0, m.index)}${top}${content.slice(from, end).trim()}${picture}${content.slice(end)}`
 }
 
