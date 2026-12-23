@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import carmel from './__fixtures__/city/stairs-carmel.json'
+import toStreet from './__fixtures__/city/stairs-to-street.json'
 import { latLonToNormalized } from './geo-math'
 import { parseOsmFeatures } from './osm-features'
 import { buildLinearLayer } from './osm-scene'
-import { appendStair, flightFor, type StairFrame, type StairRun } from './stair-mesh'
+import { appendStair, clearOfRoad, flightFor, type StairFrame, type StairRun } from './stair-mesh'
 import { Solids } from './street-solids'
 
 const { lat, lon } = carmel.centre
@@ -124,5 +125,62 @@ describe('real data: Carrer de Santa Elionor, Barcelona, 92 mapped steps', () =>
   it('stays one striped ribbon without relief or without detail', () => {
     expect(stairs(build({ sampleGroundM: null }).object)).toBeUndefined()
     expect(stairs(build({ quality: 'simple' }).object)).toBeUndefined()
+  })
+})
+
+describe('where a stair comes out on a street', () => {
+  it('stops at the kerb, at either end, and vanishes when it is all road', () => {
+    const f = frame((x) => 0.4 * x)
+    const xs = (r: StairRun) => r.centre.map((p) => (p.x - origin.nx) / mToN)
+    const cut = clearOfRoad(run(), f, (p) => p.x < 3 || p.x > 18)!
+    expect(xs(cut)[0]).toBeCloseTo(3, 0)
+    expect(xs(cut)[xs(cut).length - 1]).toBeCloseTo(18, 0)
+    expect(cut.left[0].distanceTo(cut.right[0]) / mToN).toBeCloseTo(3, 3)
+    expect(clearOfRoad(run(), f, () => false)).toMatchObject({ lift: 0.31 * mToN })
+    // A drive across the middle is the drive's business.
+    expect(xs(clearOfRoad(run(), f, (p) => p.x > 8 && p.x < 11)!)).toHaveLength(2)
+    expect(clearOfRoad(run(), f, () => true)).toBeNull()
+  })
+
+  const built = (crop: { centre: { lat: number; lon: number }; elements: unknown[] }) => {
+    const o = latLonToNormalized(crop.centre.lat, crop.centre.lon)
+    const features = parseOsmFeatures(crop)
+    const layer = buildLinearLayer(features, 'road', {
+      anchorLat: crop.centre.lat, anchorLon: crop.centre.lon, anchorElevationM: 50, quality: 'detailed',
+      sampleGroundM: (nx: number, ny: number) => 50 + ((nx - o.nx) / mToN) * 0.3 - ((ny - o.ny) / mToN) * 0.3,
+    })!
+    const steps: Array<{ x: number; y: number }> = []
+    layer.object.traverse((m) => {
+      if (m.name !== 'osm-stairs-steps') return
+      const v = (m as THREE.Mesh).geometry.getAttribute('position')
+      for (let i = 0; i < v.count; i++) steps.push({ x: v.getX(i), y: v.getY(i) })
+    })
+    const roads = features.filter((f) => f.kind === 'road' && f.style.roadClass === 'vehicular').map((f) => ({
+      half: f.widthM! / 2,
+      line: f.ring!.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN } }),
+    }))
+    /** Metres from a point to the nearest nominal kerb; under zero, on the road. */
+    const toKerb = (p: { x: number; y: number }): number => Math.min(...roads.flatMap(({ half, line }) => line.slice(1).map((b, k) => {
+      const a = line[k], dx = b.x - a.x, dy = b.y - a.y
+      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy)))
+      return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t) - half
+    })))
+    return { steps, toKerb }
+  }
+
+  it('real data: no step or handrail stands in the carriageway it was mapped to', () => {
+    const { steps, toKerb } = built(toStreet.slant)
+    expect(steps.length).toBeGreaterThan(0)
+    // Grace: the cheek outside the steps, and a kerb drawn on a smoothed line.
+    expect(Math.min(...steps.map(toKerb))).toBeGreaterThan(-0.65)
+  })
+
+  it('real data: a stair beside an escalator reaches the street too', () => {
+    // Both come out on one corner. The stair stopped 6 m short, over bare ground.
+    const { steps, toKerb } = built(toStreet.escalator)
+    // Across their common run: the two flights are 2.5 m apart.
+    const [dx, dy] = [0.945, -0.327]
+    const across = steps.filter((p) => toKerb(p) < 1.5).map((p) => p.x * dx + p.y * dy)
+    expect(Math.max(...across) - Math.min(...across)).toBeGreaterThan(3)
   })
 })

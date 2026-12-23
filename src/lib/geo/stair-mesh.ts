@@ -97,6 +97,36 @@ class Way {
   bends(a: number, b: number): number[] { return this.at.filter((s) => s > a + 1e-4 && s < b - 1e-4) }
 }
 
+/**
+ * A stair is mapped to the middle of the street it comes out on, and nobody
+ * climbs its first metres there: cut back to the kerb at both ends. `onRoad`
+ * asks about a point in local metres. Null when no stair is left.
+ */
+export function clearOfRoad(run: StairRun, f: StairFrame, onRoad: (p: { x: number; y: number }) => boolean): StairRun | null {
+  const way = new Way(run, f)
+  const STEP = 0.25
+  const end = (from: number, dir: 1 | -1): number => {
+    const inside = (s: number): boolean => s >= 0 && s <= way.length
+    let s = from
+    while (inside(s) && onRoad(way.point(s, 0.5))) s += STEP * dir
+    // Slantwise to its street, a corner is still out there. A stair ALONG a
+    // street has a whole side there and must not be eaten by it.
+    for (let e = s, k = 0; inside(e) && k <= 2 / STEP; k++, e += STEP * dir) {
+      if (!onRoad(way.point(e, 0)) && !onRoad(way.point(e, 1))) return e
+    }
+    return s
+  }
+  const a = end(0, 1), b = end(way.length, -1)
+  if (a === 0 && b === way.length) return run
+  if (b - a < 0.6) return null
+  const cut = [a, ...way.bends(a, b), b]
+  const back = (s: number, u: number): THREE.Vector2 => {
+    const p = way.point(s, u)
+    return new THREE.Vector2(f.origin.nx + p.x * f.mToN, f.origin.ny + p.y * f.mToN)
+  }
+  return { ...run, left: cut.map((s) => back(s, 0)), right: cut.map((s) => back(s, 1)), centre: cut.map((s) => back(s, 0.5)) }
+}
+
 export interface StairLayer { object: THREE.Group; triangles: number; stairs: number; steps: number }
 
 /** Is there a climb here to cut into steps? The ribbon below is lowered only then. */

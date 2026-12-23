@@ -95,7 +95,8 @@ import { runSliced, type SliceOptions } from './render-scheduler'
 import { deckProfile, PARAPET_T_M } from './deck-profile'
 import { appendBridgeRailing } from './bridge-railing'
 import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPoint, connectedDeck, railingOutsideElevators } from './bridge-access'
-import { flightFor, stairLayerSteps, type StairFrame, type StairRun } from './stair-mesh'
+import { ENTRANCE_DEFAULTS } from './metro-entrance'
+import { clearOfRoad, flightFor, stairLayerSteps, type StairFrame, type StairRun } from './stair-mesh'
 import { placePiers, MIN_SUPPORTED_CLEARANCE_M, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
@@ -3335,29 +3336,39 @@ export function* linearLayerSteps(
       // own: stair-mesh.
       const hillStair = access && !stair ? featureById.get(ribbon.sourceId)!.style : null
       if (hillStair) {
-        const run: StairRun = {
-          centre: ribbon.centre, left: ribbon.left, right: ribbon.right, lift, tone: ribbon.tone,
+        const roads = streets
+        // The node solver holds a ribbon back to make room for a junction piece.
+        // Joined surfaces have none, and the kerb is where a stair ends: without
+        // this it stopped metres short, over bare ground.
+        const near = roads && span ? ribbonOfSpan(solvedRibbon, {
+          ...span, trimStart: Math.min(span.trimStart, span.halfWidths[0]),
+          trimEnd: Math.min(span.trimEnd, span.halfWidths[span.halfWidths.length - 1]),
+        }) : ribbon
+        const whole: StairRun = {
+          centre: near.centre, left: near.left, right: near.right, lift, tone: ribbon.tone,
           escalator: access === 'escalator', handrail: hillStair.handrail, rampM: hillStair.stairRampM,
           // A way cut at its shared nodes shares out its count by length.
           stepCount: hillStair.stepCount && Math.round(hillStair.stepCount * shareOfWay(ribbon, featureById.get(ribbon.sourceId)!)),
         }
+        const run = roads ? clearOfRoad(whole, stairFrame, (p) => roads.onCarriageway(p.x, p.y)) : whole
+        if (!run) continue
         if (opts.quality === 'detailed' && flightFor(run, stairFrame)) { stairRuns.push(run); continue }
         // No climb to be seen (a flat map, a relief that misses it) or no detail
         // wanted: the lines of its steps, as on a plan, still say what it is.
         const band = STAIR_BAND_M * mToN
         let along = 0
-        for (let i = 0; i < ribbon.centre.length - 1; i++) {
-          const len = ribbon.centre[i].distanceTo(ribbon.centre[i + 1])
+        for (let i = 0; i < run.centre.length - 1; i++) {
+          const len = run.centre[i].distanceTo(run.centre[i + 1])
           if (len < 1e-15) continue
-          const cuts = new Set([0, 1, ...cutsFor(ribbon.centre[i], ribbon.centre[i + 1])])
+          const cuts = new Set([0, 1, ...cutsFor(run.centre[i], run.centre[i + 1])])
           for (let d = band - (along % band); d < len; d += band) cuts.add(d / len)
           const t = [...cuts].sort((a, b) => a - b)
           for (let q = 1; q < t.length; q++) {
             const dark = Math.floor((along + ((t[q - 1] + t[q]) / 2) * len) / band) % 2 === 1
             const tone = gain(ribbon.tone, dark ? 0.74 : 1.14)
             pushShaded([
-              ribbon.left[i].clone().lerp(ribbon.left[i + 1], t[q - 1]), ribbon.left[i].clone().lerp(ribbon.left[i + 1], t[q]),
-              ribbon.right[i].clone().lerp(ribbon.right[i + 1], t[q]), ribbon.right[i].clone().lerp(ribbon.right[i + 1], t[q - 1]),
+              run.left[i].clone().lerp(run.left[i + 1], t[q - 1]), run.left[i].clone().lerp(run.left[i + 1], t[q]),
+              run.right[i].clone().lerp(run.right[i + 1], t[q]), run.right[i].clone().lerp(run.right[i + 1], t[q - 1]),
             ], [tone, tone, tone, tone])
           }
           along += len
@@ -3563,6 +3574,28 @@ export function* linearLayerSteps(
       groundZ+(deck.heightM-groundM)*mToN+baseLift+CLASS_LIFT_M.pedestrian*mToN,mToN)
     solidRanges.push([start,positions.length/3])
     count++
+  }
+
+  // The openings of a metro belong to the street furniture, which this quality
+  // leaves out, and their stairs are no ribbons any more: without a mark there
+  // would be a blank in the square. Its bands darken the way they go down.
+  if (kind === 'road' && opts.quality !== 'detailed') {
+    lift = baseLift + CLASS_LIFT_M.pedestrian * mToN
+    for (const f of features) {
+      const way = f.style.access
+      if (!way?.head || !way.foot || way.lift || way.evidence !== 'steps') continue
+      yield
+      const a = accessPoint(way.head), b = accessPoint(way.foot), len = a.distanceTo(b)
+      if (!(len > mToN)) continue
+      const half = ((way.widthM ?? (way.escalator ? ENTRANCE_DEFAULTS.minWidthM : ENTRANCE_DEFAULTS.widthM)) / 2) * mToN
+      const side = new THREE.Vector2(a.y - b.y, b.x - a.x).multiplyScalar(half / len)
+      const n = Math.max(2, Math.round(len / (STAIR_BAND_M * mToN)))
+      for (let i = 0; i < n; i++) {
+        const p = a.clone().lerp(b, i / n), q = a.clone().lerp(b, (i + 1) / n)
+        const tone = gain(SIDEWALK_TONE, (i % 2 ? 0.62 : 0.8) * (1 - (0.55 * i) / n))
+        pushShaded([p.clone().add(side), q.clone().add(side), q.clone().sub(side), p.clone().sub(side)], [tone, tone, tone, tone])
+      }
+    }
   }
 
   if (count === 0) return null

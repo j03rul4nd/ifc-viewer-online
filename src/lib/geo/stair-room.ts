@@ -19,6 +19,9 @@ const STATION_M = 2.5
 /** Kept free beside a wall and between two flights for what stands there. */
 const WALL_GAP_M = 0.3
 const FLIGHT_GAP_M = 0.22
+/** How fast a side may come back out past the end of a wall, metres per metre: from
+ *  one station to the next it uses up the gap kept beside the wall, no more. */
+const FLARE = 0.12
 /** Narrower than this it is not a stair any more, whatever is beside it. */
 const MIN_WIDTH_M = 0.9
 
@@ -61,6 +64,7 @@ export function fitRun(
 
   const segs = segments(run.line).filter(([a, b]) => Math.hypot(b.x - a.x, b.y - a.y) > 1e-6)
   const heading = segs.map(([a, b]) => Math.atan2(b.y - a.y, b.x - a.x))
+  const stations: Array<{ p: P2; nx: number; ny: number; l: number; r: number; mitre: number }> = []
   const put = (p: P2, angle: number, mitre: number): void => {
     const nx = -Math.sin(angle), ny = Math.cos(angle)
     const reach = (sign: 1 | -1): number => {
@@ -81,10 +85,7 @@ export function fitRun(
     // Squeezed on one side, a stair moves over rather than vanish.
     const lack = MIN_WIDTH_M - (l + r)
     if (lack > 0) { if (l > r) l += lack; else if (r > l) r += lack; else { l += lack / 2; r += lack / 2 } }
-    l *= mitre; r *= mitre
-    out.left.push({ x: p.x + nx * l, y: p.y + ny * l })
-    out.right.push({ x: p.x - nx * r, y: p.y - ny * r })
-    out.centre.push({ x: p.x + (nx * (l - r)) / 2, y: p.y + (ny * (l - r)) / 2 })
+    stations.push({ p, nx, ny, l, r, mitre })
   }
   segs.forEach(([a, b], k) => {
     if (k === 0) put(a, heading[0], 1)
@@ -93,6 +94,21 @@ export function fitRun(
     if (k === segs.length - 1) { put(b, heading[k], 1); return }
     const turn = Math.atan2(Math.sin(heading[k + 1] - heading[k]), Math.cos(heading[k + 1] - heading[k]))
     put(b, heading[k] + turn / 2, Math.min(2, 1 / Math.max(0.5, Math.cos(turn / 2))))
+  })
+  // A stair that sprang to its full width a step past the last house went
+  // through the corner of it, and through the balustrade beside it.
+  const eased = stations.map(({ l, r }) => ({ l, r }))
+  for (const dir of [1, -1]) for (let i = dir > 0 ? 1 : stations.length - 2; i >= 0 && i < stations.length; i += dir) {
+    const q = eased[i - dir], a = stations[i].p, b = stations[i - dir].p
+    const more = Math.hypot(a.x - b.x, a.y - b.y) * FLARE
+    eased[i] = { l: Math.min(eased[i].l, q.l + more), r: Math.min(eased[i].r, q.r + more) }
+  }
+  stations.forEach(({ p, nx, ny, mitre, l, r }, i) => {
+    const e = eased[i].l + eased[i].r >= MIN_WIDTH_M - 1e-9 ? eased[i] : { l, r }
+    const L = e.l * mitre, R = e.r * mitre
+    out.left.push({ x: p.x + nx * L, y: p.y + ny * L })
+    out.right.push({ x: p.x - nx * R, y: p.y - ny * R })
+    out.centre.push({ x: p.x + (nx * (L - R)) / 2, y: p.y + (ny * (L - R)) / 2 })
   })
   return out
 }

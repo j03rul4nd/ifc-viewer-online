@@ -210,6 +210,13 @@ function openStairs(p: EntrancePlan, out: Solids, holes: Openings, ground: (x: n
       run(x0, y0, x1, y1, [[x0 + 0.04, ym], [x1 - 0.04, ym]])
     }
   }
+  // The step under the threshold. Paving covers it where there is any; on bare
+  // ground the opening would hang a hand above it without one.
+  const riser = (x0: number, y0: number, x1: number, y1: number): void => {
+    const z0 = g(x0, y0), z1 = g(x1, y1), top = PAVEMENT_M
+    out.quad([x0, y0, z0 - 0.1], [x1, y1, z1 - 0.1], [x1, y1, z1 + top], [x0, y0, z0 + top], STONE)
+  }
+  riser(-back, w / 2, -back, -w / 2); riser(-back, -w / 2, 0, -w / 2); riser(0, w / 2, -back, w / 2)
   run(l, -w / 2 - T, l + T, w / 2 + T, [[l + T / 2, -w / 2 - T / 2], [l + T / 2, w / 2 + T / 2]])
 }
 

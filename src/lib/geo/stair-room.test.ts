@@ -19,6 +19,19 @@ describe('room for a stair', () => {
     expect(f.right.every((p) => p.y === -1.6)).toBe(true)
   })
 
+  it('does not spring out through the corner of the last house', () => {
+    // The wall ends between two stations: the rays of the next one miss it.
+    const wall = [{ x: 0, y: 1.1 }, { x: 21.9, y: 1.1 }, { x: 21.9, y: 6 }, { x: 0, y: 6 }, { x: 0, y: 1.1 }]
+    const [f] = fit([line(0, 0, 1.6)], [wall])
+    f.left.slice(1).forEach((b, i) => {
+      const a = f.left[i]
+      if (a.x > 21.9 || b.x < 21.9) return
+      expect(a.y + ((b.y - a.y) * (21.9 - a.x)) / (b.x - a.x)).toBeLessThan(1.1)
+    })
+    expect(f.left[f.left.length - 1].y).toBeGreaterThan(1.4)
+    expect(f.right.every((p) => p.y === -1.6)).toBe(true)
+  })
+
   it('shares the street between a stair and an escalator that meet at the foot', () => {
     const [stair, escalator] = fit([line(0, 0, 1.6), line(-0.5, -2.5, 0.55)])
     stair.right.forEach((p, i) => expect(p.y).toBeGreaterThan(escalator.left[i].y + 0.2))

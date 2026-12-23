@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import espanya from './__fixtures__/city/metro-espanya.json'
+import waysDown from './__fixtures__/city/metro-ways-down.json'
 import { buildFeaturesQuery, countByKind, parseOsmFeatures, type FeatureLoss, type OsmFeature } from './osm-features'
 import {
   entrancePlanSteps, footprintCorners, MAX_SHIFT_M, parseLevels, resolveStreetAccess, segToRect, type EntrancePlan,
@@ -191,5 +192,45 @@ describe("real data: Plaça d'Espanya, Barcelona", () => {
     const again = plan(parseOsmFeatures({ elements: [...espanya.elements].reverse() }))
     const round = (list: EntrancePlan[]) => list.map((p) => `${p.id} ${p.kind} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).sort()
     expect(round(again)).toEqual(round(plans))
+  })
+})
+
+describe('real data: ways down that the first reading got wrong', () => {
+  const read = (crop: { elements: unknown[] }) => resolveStreetAccess(crop.elements)
+
+  it('Paris: stairs down to an entrance node ARE the entrance, in the railing round them', () => {
+    // Avenue Montaigne: 19 steps, `incline=down` towards the node, no corridor
+    // mapped. The node alone gave a second, invented hole half in the avenue.
+    const crop = waysDown.parisRailed
+    const at = read(crop).nodes.get(831956624)!
+    expect(at).toMatchObject({ kind: 'metro', evidence: 'steps', railed: true, stepCount: 19 })
+    expect(read(crop).buried.has(69486118)).toBe(true)
+    const here = plan(parseOsmFeatures(crop))
+    expect(here.filter((p) => p.kind === 'stairs')).toHaveLength(1)
+    expect(here[0]).toMatchObject({ shiftM: 0, steps: 19, estimated: [] })
+    // Two entrances side by side, their stairs running from the same sidewalk.
+    const pair = read(waysDown.parisPair)
+    for (const [node, flight] of [[832027886, 69488507], [832027890, 69488509]]) {
+      expect(pair.nodes.get(node)!.evidence).toBe('steps')
+      expect(pair.buried.has(flight)).toBe(true)
+    }
+  })
+
+  it('Barcelona: the flight after the landing is not a second hole, nor the escalator beside it', () => {
+    const { nodes, passages, buried } = read(waysDown.landing)
+    expect(nodes.get(1238021396)).toMatchObject({ kind: 'metro', stepCount: 23, evidence: 'steps' })
+    expect(passages.size).toBe(0)
+    // Second flight, the escalator from the landing, and the landing itself.
+    for (const id of [866378031, 1573163463, 1573163464]) expect(buried.has(id)).toBe(true)
+    expect(plan(parseOsmFeatures(waysDown.landing)).filter((p) => p.kind === 'stairs')).toHaveLength(1)
+  })
+
+  it('Tokyo: an escalator between two upper floors does not open the pavement', () => {
+    expect(read(waysDown.deck).passages.size).toBe(0)
+  })
+
+  it('invents no lift from `wheelchair=yes`: the sign says what the node says', () => {
+    const f = parse(node(0, 0, { ...ENTRANCE, wheelchair: 'yes' }), way([[-20, 2], [20, 2]], { highway: 'footway' }))
+    expect(plan(f).map((p) => p.kind)).toEqual(['sign'])
   })
 })
