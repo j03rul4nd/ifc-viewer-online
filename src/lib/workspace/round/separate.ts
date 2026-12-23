@@ -354,21 +354,25 @@ export async function separate(projectId: string, deliveryId: string, o: Separat
       const moved = await versionsTogether(from, deliveryId), stream = streamOf(moved[0]), chain = inStream(from, stream).map((d) => d.id).join()
       const name = o.to ? '' : nameFor(o.facts && moved[0].id === deliveryId ? o.facts : await factsOf(moved), list), belongs = await belongings(from, moved)
       if (o.signal?.aborted) return { ok: false, why: 'stopped' }
+      const plan: Plan = { from: projectId, ids: moved.map((d) => d.id), to: o.to ? { projectId: o.to } : { name }, at: new Date().toISOString(), belongs }, dry = splitProjects(list, plan)
+      if (!dry.split) return { ok: false, why: dry.why ?? 'gone' }
+      // Copied before anything moves: a page that shows one of them compares it again as soon as the list changes.
+      const copies = Object.keys(dry.split.was)
+      for (const id of copies) { const x = await getRound(id); if (x) await putRoundBefore(x); else await dropRoundBefore(id) }
+      const drop = async (): Promise<void> => { for (const id of copies) await dropRoundBefore(id) }
       const out: { split: Split | null; why?: Refused | 'again' } = { split: null }
       const saved = changeProjects((l) => {
         const now = l.find((p) => p.id === projectId)
         // Another tab was faster: with another list, others may go together.
         if (now && inStream(now, stream).map((d) => d.id).join() !== chain) { out.why = 'again'; return l }
-        const x = splitProjects(l, { from: projectId, ids: moved.map((d) => d.id), to: o.to ? { projectId: o.to } : { name }, at: new Date().toISOString(), belongs })
+        const x = splitProjects(l, plan)
         out.split = x.split; out.why = x.why
         return x.list
       })
-      if (!saved) return { ok: false, why: 'no-room' }
-      if (out.why === 'again') continue
+      if (!saved) { await drop(); return { ok: false, why: 'no-room' } }
+      if (out.why === 'again') { await drop(); continue }
       const s = out.split
-      if (!s) return { ok: false, why: out.why ?? 'gone' }
-      // Copies of an older move of the same versions.
-      for (const id of Object.keys(s.was)) await dropRoundBefore(id)
+      if (!s) { await drop(); return { ok: false, why: out.why ?? 'gone' } }
       return answer(s, deliveryId, await settle(s, again))
     }
   })

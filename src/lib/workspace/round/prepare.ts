@@ -369,7 +369,7 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
   }
 }
 
-/** The counts of a version whose version before changed. Of the rules, and only of what is certain: when they could not be compared, nothing is said. */
+/** The counts of a version whose version before changed. Of the rules, and only of what is certain: when the two models could not be compared, nothing is said here. */
 function recount(projectId: string, deliveryId: string, round: Round, c: Comparison): void {
   const n = (s: 'new' | 'fixed'): number => c.count(s, (r) => !isRequirement(r)), { failure } = round.model
   changeProjects((l) => l.map((p) => (p.id !== projectId || (previous(p, deliveryId)?.id ?? null) !== round.fromId ? p : { ...p, deliveries: p.deliveries.map((d): Delivery => {

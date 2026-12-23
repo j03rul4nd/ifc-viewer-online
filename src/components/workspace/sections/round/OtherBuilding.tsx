@@ -62,7 +62,7 @@ export function OtherNotice({ round, project, d }: { round: Round; project: Proj
         <Primary className={tap} disabled={busy || !one} onClick={move}>{busy ? r('Moving…') : many ? r('Move them to their own project') : r('Move it to its own project')}</Primary>
         <Quiet className={tap} disabled={busy} onClick={() => void changeRound(d.id, (x) => ({ ...x, sameProject: true })).then((ok) => setFailed(!ok))}>{r('It is the same project')}</Quiet>
       </div>}>
-      {wrong || failed ? <span role="alert" className="text-[var(--danger)]">{wrong || r('It could not be saved. Nothing changed.')}</span> : r('Almost none of its elements are in {{label}}, so there is nothing to compare.', { label: before })}
+      {wrong || failed ? <span role="alert" className="text-[var(--danger)]">{wrong || r('It could not be saved. Nothing changed.')}</span> : r('Almost none of the elements of {{label}} are in {{before}}, so there is nothing to compare.', { label: d.label, before })}
     </Banner>
   )
 }

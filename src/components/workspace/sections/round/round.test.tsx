@@ -252,7 +252,7 @@ describe('a round of another comparison, or of another building, in Today', () =
     expect(await list()).toEqual([['Hay que volver a compararla'], []])
     const other = round([item('unknown', { why: 'other-model' })], { proposals: [ask] })
     await putRound({ ...other, model: { ...other.model, failure: 'other-model' } })
-    expect(await list()).toEqual([['Parece de otro edificio'], []])
+    expect(await list()).toEqual([['Una de sus versiones parece de otro edificio'], []])
     // Once a person said that it is the same project, it is a round like any other.
     await putRound({ ...other, model: { ...other.model, failure: 'other-model' }, sameProject: true })
     expect(await list()).toEqual([['1 incidencia por decidir'], ['a']])

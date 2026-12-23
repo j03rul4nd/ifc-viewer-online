@@ -117,7 +117,7 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
       </Banner>
     )
     // Said to be the same project: why there are no numbers, and nothing to press.
-    case 'other-model': return round.sameProject ? <p className="mb-4 text-[13px] text-[var(--text-dim)]">{r('Almost none of its elements are in {{label}}, so there is nothing to compare.', { label: before })}</p> : <OtherNotice round={round} project={project} d={d} />
+    case 'other-model': return round.sameProject ? <p className="mb-4 text-[13px] text-[var(--text-dim)]">{r('Almost none of the elements of {{label}} are in {{before}}, so there is nothing to compare.', { label: d.label, before })}</p> : <OtherNotice round={round} project={project} d={d} />
     case 'too-big': return <Banner tone="warn" title={r('This computer ran out of memory comparing the models')} action={retry}>{r('Close other tabs and try again. What was checked is saved.')}</Banner>
     case 'skipped': return <Banner tone="warn" title={r('The two models were not compared')} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={again}>{r('Compare them now')}</Quiet>} />
     default: return <Banner tone="warn" title={r('The two models could not be compared')} action={retry}>{round.model.detail}</Banner>

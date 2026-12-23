@@ -22,7 +22,7 @@ export async function roundLines(projects: readonly Project[], lang: string, gon
     const x = await getRound(d.id)
     if (!x) continue
     // Its numbers are of another comparison, or of another building: what it needs is said, not them.
-    const wrong = isStale(p, x) ? r('It has to be compared again') : isOtherModel(x) ? r('It looks like another building') : ''
+    const wrong = isStale(p, x) ? r('It has to be compared again') : isOtherModel(x) ? r('One of its versions looks like another building') : ''
     if (wrong) {
       if (!gone.has(d.id) && out.length < SHOW) out.push({ id: `round-${d.id}`, projectId: p.id, to: roundPath(p.id, d.id), action: r('See the round'), title: titleOf(r, p, d), why: wrong })
       continue

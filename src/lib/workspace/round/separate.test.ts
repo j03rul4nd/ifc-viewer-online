@@ -184,6 +184,16 @@ describe('the house and the hospital', () => {
     expect([...rowsOf('ifc-workspace-rounds', 'rounds').keys()].sort()).toEqual([...ids].sort())
   })
 
+  it('a page that compares again as soon as the list changes does not spoil the way back', async () => {
+    const { id, ids } = await mixed(true), before = [storage.getItem(KEY), await round(ids[4])], real = m.loadProjects().length
+    // The page of the house that came back: it is out of date the moment the hospital leaves.
+    let made: Promise<unknown> | undefined
+    const set = storage.setItem.bind(storage), spy = vi.spyOn(storage, 'setItem').mockImplementation((k: string, v: string) => { set(k, v); if (k === KEY && !made && JSON.parse(v).projects.length > real) made = Promise.resolve().then(() => m.makeRound(id, ids[4])) })
+    const r = await moved(await m.separate(id, ids[4])); await made; spy.mockRestore()
+    expect((await round(ids[4])).fromId).toBe(ids[1])
+    expect((await m.undoSeparate(r.projectId)).ok).toBe(true)
+    expect([storage.getItem(KEY), await round(ids[4])]).toEqual(before)
+  })
   it('an issue a person closed goes with its version as it was, and the ones of the house stay', async () => {
     const { id, ids } = await mixed()
     const [, v2, v3, v4] = now(id).deliveries
