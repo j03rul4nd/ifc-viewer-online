@@ -4,7 +4,7 @@
 
 import type { ViewerAPI } from './viewer'
 import type { BcfViewpoint, Vec3Like, ViewerHandle } from '../types'
-import { fitPose, PRESET_VIEW } from './camera-framing'
+import { fitPose, PRESET_VIEW, type FitView } from './camera-framing'
 import { clippingPlanesFromCuts, currentSceneDatum, cutsFromClippingPlanes, sceneUpFor, shiftViewpoint } from './bcf-viewpoint'
 import { fromIfcAxes } from './measure/measure-math'
 
@@ -81,7 +81,7 @@ export interface AcrossModels {
 /** `drawn` is false when none of the elements found has a shape. */
 export interface FoundInModel { modelId: string; found: number; of: number; drawn: boolean }
 
-type AcrossFinder = Finder & Pick<ViewerAPI, 'getModelCoordination' | 'getFragmentsModel' | 'waitForModelIdle'>
+type AcrossFinder = Finder & Pick<ViewerAPI, 'getModelBounds' | 'getModelCoordination' | 'getFragmentsModel' | 'waitForModelIdle'>
 type Box = { min: Vec3Like; max: Vec3Like }
 /** What is needed of the fragments model, which the viewer hands out untyped. */
 type Parts = { getItemsChildren(ids: number[]): Promise<number[]>; setVisible(ids: number[], visible: boolean): Promise<void> } | null
@@ -103,6 +103,26 @@ async function locate(finder: AcrossFinder, m: ModelTarget): Promise<{ found: nu
     } catch { /* an element without parts */ }
   }
   return { found: hits.length, of: guids.length, ids, box }
+}
+
+/** Share of the picture for the elements: the rest is what tells where they are. */
+const FILL_ACROSS = 0.32
+/** Metres: a door handle is framed as if it were this big, or nothing around it would show. */
+const LEAST = 2
+
+/** From outside the building, at the corner nearest to the elements: the building is behind them, on both sides. */
+export function viewTowards(box: Box, building: Box | null): FitView {
+  const side = (k: 'x' | 'z'): number => {
+    if (!building) return 1
+    const half = (building.max[k] - building.min[k]) / 2, off = (box.min[k] + box.max[k] - building.min[k] - building.max[k]) / 2
+    return off < -0.05 * half ? -1 : 1
+  }
+  return { azimuthDeg: (Math.atan2(side('z'), side('x')) * 180) / Math.PI, elevationDeg: PRESET_VIEW.iso.elevationDeg }
+}
+
+function atLeast(b: Box): Box {
+  const grow = Math.max(0, LEAST - Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)) / (2 * Math.sqrt(3)), g = { x: grow, y: grow, z: grow }
+  return { min: minus(b.min, g), max: plus(b.max, g) }
 }
 
 /** True when the centre of the box is inside the picture. */
@@ -139,7 +159,11 @@ export async function showAcross(viewer: Cam, finder: AcrossFinder, q: AcrossMod
   if (go && cam && boxes.length) {
     const of = (f: (...n: number[]) => number, k: 'min' | 'max'): Vec3Like => ({ x: f(...boxes.map((b) => b[k].x)), y: f(...boxes.map((b) => b[k].y)), z: f(...boxes.map((b) => b[k].z)) })
     viewer.applySectionPlanes([])
-    const pose = fitPose({ min: of(Math.min, 'min'), max: of(Math.max, 'max') }, PRESET_VIEW.iso, cam.fovDeg, cam.aspect ?? 1.6, FILL)
+    const box = { min: of(Math.min, 'min'), max: of(Math.max, 'max') }
+    // Always the building of the first model, or the two versions could be seen from different corners.
+    const b = finder.getModelBounds(q.models[0].modelId), half = b && { x: b.size.x / 2, y: b.size.y / 2, z: b.size.z / 2 }
+    const building = b && half ? movedBox({ min: minus(b.center, half), max: plus(b.center, half) }, minus(off.get(q.models[0].modelId)!, look)) : null
+    const pose = fitPose(atLeast(box), viewTowards(box, building), cam.fovDeg, cam.aspect ?? 1.6, FILL_ACROSS)
     finder.setCameraLookAt(pose.position, pose.target, false)
   }
 

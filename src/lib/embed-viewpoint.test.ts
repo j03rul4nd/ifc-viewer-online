@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { setSceneDatumProvider } from './bcf-viewpoint'
-import { showAcross, showViewpoint, takeViewpoint } from './embed-viewpoint'
+import { showAcross, showViewpoint, takeViewpoint, viewTowards } from './embed-viewpoint'
 
 const cam = { position: { x: 10, y: 2, z: 5 }, direction: { x: 0, y: 0, z: -1 }, up: { x: 0, y: 1, z: 0 }, target: { x: 0, y: 0, z: 0 }, fovDeg: 60, aspect: 1.5 }
 const viewer = () => ({ getCameraViewpoint: () => cam, setCameraViewpoint: vi.fn(), getSectionPlanes: () => [{ point: { x: 1, y: 0, z: 0 }, normal: { x: 1, y: 0, z: 0 } }], applySectionPlanes: vi.fn(), takeSnapshot: () => 'data:image/png;base64,AA' })
@@ -46,6 +46,7 @@ function scene(o: { ids: Record<string, Record<string, number>>; boxAt?: Record<
     clearSelection: vi.fn(), setSpotlight: vi.fn(async () => undefined), waitForModelIdle: vi.fn(async () => 'idle'),
     findElements: vi.fn(async (q: { globalId: string[]; modelId?: string }) => Object.entries(o.ids).filter(([m]) => !q.modelId || m === q.modelId).flatMap(([m, all]) => q.globalId.filter((g) => all[g]).map((g) => ({ modelId: m, expressId: all[g], globalId: g })))),
     getElementsBox: vi.fn(async (_ids: number[], m: string) => { const x = o.boxAt?.[m] === undefined ? 0 : o.boxAt[m]; return x === null ? null : { min: { x, y: 0, z: 0 }, max: { x: x + 2, y: 2, z: 2 } } }),
+    getModelBounds: () => null,
     getModelCoordination: (m: string) => o.datum?.[m] ?? null,
     getFragmentsModel: () => ({ getItemsChildren: async () => o.parts ?? [], setVisible }),
     setCameraLookAt: vi.fn((position, target) => { at = { ...at, position, target } }),
@@ -97,4 +98,9 @@ it('paints the parts of a stair with it', async () => {
   const s = scene({ ids: { old: {}, new: { a: 7 } }, parts: [8, 9] })
   await showAcross(s.v, s.f, { models: both(['a'], []), look: 'new' })
   expect(s.f.setSpotlight).toHaveBeenCalledWith([{ modelId: 'old', ids: [] }, { modelId: 'new', ids: [7, 8, 9] }])
+})
+it('looks from the corner of the building the element is nearest to', () => {
+  const at = (x: number, z: number) => ({ min: { x, y: 0, z }, max: { x: x + 1, y: 3, z: z + 1 } }), building = { min: { x: -20, y: 0, z: -10 }, max: { x: 20, y: 9, z: 10 } }
+  expect([[19, 9], [-20, 9], [-20, -10], [19, -10], [0, 0]].map(([x, z]) => Math.round(viewTowards(at(x, z), building).azimuthDeg))).toEqual([45, 135, -135, -45, 45])
+  expect(viewTowards(at(-20, -10), null).azimuthDeg).toBeCloseTo(45)
 })
