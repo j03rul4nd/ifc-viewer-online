@@ -7,6 +7,7 @@
 import { runClashTests, elementBoxes, type EngineTest } from '../../clash/engine'
 import { DUPLICATE_TEST } from '../../clash/quality'
 import { byDesign, type DesignReason, type Tested } from './design'
+import { shiftBetween, type MovedModel } from './moved'
 import type { ReadFile } from './read'
 import type { ClashElement, RoundClash } from './types'
 
@@ -23,6 +24,7 @@ export interface Crossed {
   byDesign: Partial<Record<DesignReason, number>>
   /** Pairs of sides whose models do not even meet: no clashes between them says nothing. */
   apart: Array<[number, number]>
+  moved: MovedModel[]
 }
 
 const mid = (v: number[]): number => v.sort((a, b) => a - b)[v.length >> 1] ?? 0
@@ -48,9 +50,16 @@ export function together(sides: readonly CrossSide[]): { origin: [number, number
   return { origin, positions, offsets, from }
 }
 
+/** The two elements of a crossing. Names and place only where the file gives no GlobalId. */
+export const elementKey = (e: ClashElement, at: readonly number[]): string => `${e.d}|${e.g || `${e.n}|${at.join()}`}`
+export const pairKey = (c: RoundClash): string => `${elementKey(c.a, c.at)}~${elementKey(c.b, c.at)}`
+
 const round = (v: number): number => Math.round(v * 1000) / 1000 + 0
 
-export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number) => void } = {}): Crossed {
+/** Most of the crossings between two models have to go before anybody says that one is out of place. */
+const MOST_GONE = 0.6, LEAST_GONE = 5
+
+export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number) => void; /** The second look, with a shift undone. */ again?: boolean } = {}): Crossed {
   const { origin, positions, offsets, from } = together(sides)
   const n = offsets.length - 1, all: Tested[] = [], side = new Uint16Array(n), group = new Int32Array(n), classIndex = new Int32Array(n)
   const classes = new Map<string, number>(), boxes = elementBoxes(positions, offsets)
@@ -86,9 +95,22 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     const why = copy ? null : byDesign(a, b)
     if (why) { left[why] = (left[why] ?? 0) + 1; continue }
     const [x, y, z] = c.point
-    clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(c.depth) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])] })
+    clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(c.depth), mid: round((Math.max(a.box[1], b.box[1]) + Math.min(a.box[4], b.box[4])) / 2 + origin[1]) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])] })
   }
-  return { clashes, byDesign: left, apart }
+  // Always in the same order, whatever the engine did: the deepest first.
+  clashes.sort((p, q) => (q.depth ?? 0) - (p.depth ?? 0) || (pairKey(p) < pairKey(q) ? -1 : 1))
+  const moved: MovedModel[] = []
+  if (!o.again) for (let a = 0; a < sides.length; a++) for (let b = a + 1; b < sides.length; b++) {
+    const mine = clashes.map((_, i) => i).filter((i) => clashes[i].kind === 'hard' && clashes[i].a.d === sides[a].d && clashes[i].b.d === sides[b].d)
+    if (mine.length < LEAST_GONE) continue
+    const shift = shiftBetween(all.slice(from[a], from[a + 1]), all.slice(from[b], from[b + 1]))
+    if (!shift) continue
+    const file = sides[b].file, back = { ...sides[b], file: { ...file, origins: file.origins.map((v, i) => v - shift.by[i % 3]) } }
+    const still = new Set(cross([sides[a], back], { again: true }).clashes.map(pairKey)), gone = mine.filter((i) => !still.has(pairKey(clashes[i])))
+    const [x, y, z] = shift.by
+    if (gone.length >= LEAST_GONE && gone.length >= mine.length * MOST_GONE) moved.push({ a: sides[a].d, b: sides[b].d, by: [round(x), round(-z), round(y)], twins: shift.twins, clashes: gone })
+  }
+  return { clashes, byDesign: left, apart, moved }
 }
 
 /** Whether the boxes around two whole sides touch. */

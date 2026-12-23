@@ -49,7 +49,7 @@ const text = (v: unknown): string => String((v as { value?: unknown } | null | u
 const ref = (v: unknown): number => Number((v as { value?: unknown } | null | undefined)?.value ?? 0)
 const refs = (v: unknown): number[] => (Array.isArray(v) ? v.map(ref).filter(Boolean) : [])
 
-/** Revit names an element "Family:Type:id": without a type object in the file, that is still its type. */
+/** Revit names an element "Family:Type:id". Better than its type object, often missing or just "Standard". */
 const familyOf = (name: string): string => /^(.+:.+):\d{3,}$/.exec(name)?.[1] ?? ''
 
 /** What the relations of the file say: storey, assembly and type of each element. */
@@ -153,7 +153,7 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
     if (st !== null && !storeyNames.has(st)) storeyNames.set(st, text(r.line(st).Name))
     let group = -1
     if (members.get(whole)! > 1) { group = groups.get(whole) ?? groups.size; groups.set(whole, group) }
-    return { g: text(l.GlobalId), n: text(l.Name), c: r.classOf(id), t: r.type.get(id) ?? familyOf(text(l.Name)), s: st === null ? '' : storeyNames.get(st) ?? '', z: st === null ? null : r.height.get(st) ?? null, group }
+    return { g: text(l.GlobalId), n: text(l.Name), c: r.classOf(id), t: familyOf(text(l.Name)) || (r.type.get(id) ?? ''), s: st === null ? '' : storeyNames.get(st) ?? '', z: st === null ? null : r.height.get(st) ?? null, group }
   })
   offsets[ids.length] = at
 

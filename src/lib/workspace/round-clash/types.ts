@@ -25,6 +25,8 @@ export interface RoundClash {
   depth?: number
   /** Where, in metres, IFC axes (x east, y north, z up), in the file's own coordinates. */
   at: [number, number, number]
+  /** Height of the middle of what they share. `at` is any point where they touch; this one can be compared between storeys. */
+  mid?: number
 }
 
 /**
