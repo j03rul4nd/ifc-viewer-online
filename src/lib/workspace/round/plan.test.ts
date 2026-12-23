@@ -110,3 +110,22 @@ it('reads every identifier of a file, and nothing that is not one', () => {
   const g = '0123456789abcdefghijk_', b = new TextEncoder().encode(`#1=IFCWALL('${g}',#2,'It''s (''a'')',$);#2=IFCDOOR('${g.replace('0', 'Z')}',$);#3=IFCLABEL('too short');`)
   expect([...allIds(b)]).toEqual([g, g.replace('0', 'Z')])
 })
+
+describe('names by the rule of an office', () => {
+  it('four models delivered in three phases: a chain each, whatever the code', () => {
+    const codes = ['FAC', 'INT', 'LAN', 'STR'], fs = ['PHASE4', 'PHASE2', 'PHASE3'].flatMap((ph) => codes.map((c) => file(`BW_${c}_RVT25_${ph}.ifc`, c, { projectName: 'School', projectGid: c })))
+    const g = guessPlan([], fs, none), rows = arrange([], g.projects, fs, g.choice, g.streams), of = (c: string): string[] => rows.filter((r) => fs.find((f) => f.key === r.key)!.facts.fileName.includes(`_${c}_`)).map((r) => `${r.stream}|${r.label}|${fs.find((f) => f.key === r.key)!.facts.fileName.slice(-5, -4)}`)
+    expect(g.projects.length).toBe(1)
+    for (const c of codes) { expect(of(c).map((x) => x.split('|').slice(1).join())).toEqual(['v1,2', 'v2,3', 'v3,4']); expect(new Set(of(c).map((x) => x.split('|')[0])).size).toBe(1) }
+    expect(new Set(rows.map((r) => r.stream)).size).toBe(4)
+  })
+  it('heating and ventilation of one template are not two versions of one model', () => {
+    const fs = ['ARC', 'HZG', 'LFT', 'SAN'].map((c) => file(`FM_${c}_DigitalHub_v1.ifc`, c, { projectGid: c === 'ARC' ? 'a' : 'template' })), g = guessPlan([], fs, none), rows = arrange([], g.projects, fs, g.choice, g.streams)
+    expect([g.projects.length, rows.map((r) => r.label), new Set(rows.map((r) => r.stream)).size]).toEqual([1, ['v1', 'v1', 'v1', 'v1'], 4])
+  })
+  it('a phase that is older than the one there is said, not taken as the newest', () => {
+    const p = make('School', [['BW_FAC_RVT25_PHASE3.ifc']])
+    expect(olderThan(p, '', 'BW_FAC_RVT25_PHASE2.ifc')?.label).toBe('v1')
+    expect(olderThan(p, '', 'BW_FAC_RVT25_PHASE4.ifc')).toBeNull()
+  })
+})

@@ -99,10 +99,10 @@ export const endLine = (list: readonly Project[], id: string, option: string, en
 /** What a file's name says about it, in the languages of the app. */
 export interface NameHint { kind: 'option' | 'part'; tag?: string; /** As written, to name a part. */ text: string }
 const OPTION = /(?:^|[\s._\-()])((?:opci[oó]n?|option|opzione|op[cç][aã]o|alternativ[ae]?|alternative|variante?|variant[ea]?|propuesta|proposta|proposal|entwurf)(?:[\s._-]+(?<t>[a-z])|(?<g>[a-rt-z])|[\s._-]*(?<n>\d{1,2}))?)(?=$|[\s._\-()])/i
-const PART = /(?:^|[\s._\-()])((?:edificio|edifici|building|b[aâ]timent|geb[aä]ude|bloque|bloc|block|blocco|bloco|zona|zone|torre|tower|tour|turm|portal|sector|secteur|fase|phase|planta|level|nivel)(?:[\s._-]+(?<t>[a-z])|[\s._-]*(?<n>\d{1,3})))(?=$|[\s._\-()])/i
+const PART = /(?:^|[\s._\-()])((?:edificio|edifici|building|b[aâ]timent|geb[aä]ude|bloque|bloc|block|blocco|bloco|zona|zone|torre|tower|tour|turm|portal|sector|secteur|planta|level|nivel)(?:[\s._-]+(?<t>[a-z])|[\s._-]*(?<n>\d{1,3})))(?=$|[\s._\-()])/i
 const CJK_OPTION = /((?:案|方案|オプション|代替案|选项|ตัวเลือก)\s*(?:(?<t>[a-z])|(?<n>\d{1,2}))?)/i
 const tag = (m: RegExpExecArray): string | undefined => m.groups?.t ?? m.groups?.g ?? m.groups?.n
-/** Only a hint: a project whose every file says "Torre A" is not one of parts. Compare it with the hint of the file before. */
+/** Not "phase": in most offices it is the next delivery. Only a hint: a project whose every file says "Torre A" is not one of parts. Compare it with the hint of the file before. */
 export function nameHint(fileName: string): NameHint | null {
   const name = fileName.normalize('NFC').replace(/\.(ifc|ifczip|ifcxml|zip)$/i, '').replace(/([a-zà-ÿ])([A-Z])/g, '$1 $2')
   const o = OPTION.exec(name) ?? CJK_OPTION.exec(name)

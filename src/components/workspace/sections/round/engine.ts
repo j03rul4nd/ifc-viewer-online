@@ -17,7 +17,7 @@ export const engine: Engine = {
   look: (file, signal) => lookAt(file, signal),
   plan: async (files, into) => { const projects = loadProjects(); return { projects, guess: guessPlan(projects, files, await knownIds(projects), into) } },
   goals: (p) => goalsOf(p, p.guess.choice),
-  chain: (projectId, discipline) => { const p = find(projectId); return p ? chainFor(p, discipline).stream : '' },
+  chain: (projectId, discipline, fileName) => { const p = find(projectId); return p ? chainFor(p, discipline, fileName).stream : '' },
   older: (projectId, stream, fileName) => { const p = find(projectId); return (p && olderThan(p, stream, fileName)?.label) ?? null },
   within: (o, projectId) => proposeIntake(loadProjects().filter((p) => p.id === projectId), o.facts),
   prepare: async (o) => prepareRound({ ...o, by: ME, ruleTitle: await loadPlainRule() }),

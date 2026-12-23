@@ -12,6 +12,7 @@ import { normalizeFileName } from '../../compare/pairing'
 import { fileStem, isRevision, isStatusLike, ISO_TYPE_CODES } from '../../requirements/iso-naming'
 import { beforeNext, checkKey, inStream, latest, latestIn, nextLabel, streamOf, type Delivery, type Project } from '../projects/model'
 import { lineParts, nameHint, newOption, newPart, officialOf, officialStreams, openOptions, tradeOf } from '../projects/lines'
+import { codesOf, codeTrade, otherModel, related } from './model-name'
 import type { FileFacts, IntakeCandidate, IntakeProposal, IntakeReason } from './types'
 
 /** Share of the sampled elements that must be in the version before to call it the same model. */
@@ -61,7 +62,9 @@ export function nameLikeness(a: string, b: string): number {
     const [x, y] = [ca.split('-'), cb.split('-')]
     return x[0] === y[0] && x[1] === y[1] ? 0.4 : 0
   }
-  const x = nameParts(a), y = nameParts(b)
+  const x = nameParts(a), y = nameParts(b), rel = related(a, b)
+  if (rel === 'same') return 1
+  if (rel === 'sister') return 0.4
   if (x.words && x.words === y.words) return x.numbers === y.numbers ? 1 : 0.5
   const wx = withoutTrade(x.words), wy = withoutTrade(y.words)
   return wx.length > 2 && wx === wy ? 0.4 : 0
@@ -89,7 +92,7 @@ function declared(fileName: string): string {
   const d = detectDiscipline(fileName)
   if (d !== 'X') return d
   // Not the first word: that one is the building.
-  for (const w of fileStem(fileName).split(/[-_.\s]+/).filter(Boolean).slice(1)) for (const [re, x] of SHORT) if (re.test(w)) return x
+  for (const w of fileStem(fileName).split(/[-_.\s]+/).filter(Boolean).slice(1)) { for (const [re, x] of SHORT) if (re.test(w)) return x; const c = codeTrade(w); if (c) return c }
   return 'X'
 }
 
@@ -104,8 +107,16 @@ export function chainDiscipline(p: Project): string {
   return !a || (b && b[1] === a[1]) ? 'X' : a[0]
 }
 
-/** The chain a file of discipline `d` goes to in a project. */
-export function chainFor(p: Project, d: string): { stream: string; isNew: boolean } {
+/** The chain a file of discipline `d` goes to in a project. With its name, two models of one discipline (FAC and INT) keep a chain each. */
+export function chainFor(p: Project, d: string, fileName?: string): { stream: string; isNew: boolean } {
+  const at = byTrade(p, d)
+  if (!fileName || !p.deliveries.length) return at
+  const chains = officialStreams(p).map((s) => ({ s, names: inStream(p, s).map((x) => x.fileName) })), same = chains.filter((c) => c.names.some((n) => related(n, fileName) === 'same'))
+  if (same.length === 1) return { stream: same[0].s, isNew: false }
+  const there = chains.find((c) => c.s === at.stream)
+  return !same.length && !at.isNew && there && there.names.every((n) => otherModel(n, fileName)) ? { stream: newPart(p, at.stream), isNew: true } : at
+}
+function byTrade(p: Project, d: string): { stream: string; isNew: boolean } {
   if (!p.deliveries.length) return { stream: '', isNew: false }
   const own = inStream(p, '').length > 0, of = own ? chainDiscipline(p) : 'X'
   if (own && of === d) return { stream: '', isNew: false }
@@ -176,7 +187,7 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
       projectId: p.id, stream, newStream: isNew, label: nextLabel(p, stream), afterId: latestIn(p, stream)?.id ?? null,
       score: Math.round(reasons.reduce((n, r) => n + WEIGHT[r] * (r === 'similar-name' ? factor : 1), 0)), reasons,
     })
-    const at = chainFor(p, discipline), gidIn = !!f.projectGid && p.deliveries.some((d) => d.gid === f.projectGid)
+    const at = chainFor(p, discipline, f.fileName), gidIn = !!f.projectGid && p.deliveries.some((d) => d.gid === f.projectGid)
     const mine: Found[] = []
     for (const stream of officialStreams(p)) {
       const chain = inStream(p, stream), last = chain[chain.length - 1]
@@ -196,14 +207,16 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
       const gidHolds = gid && !otherCode && (alike === 1 || (s !== null && s >= 0.05))
       const c = make(stream, false, reasons, alike)
       if (otherCode && !same) c.score = Math.round(c.score / 2)
-      mine.push({ c, strong: same || sameCode || gidHolds })
+      // Its elements are here and its name says another model: one inside the other, or renamed. Asked.
+      const says = chain.every((d) => otherModel(d.fileName, f.fileName))
+      mine.push({ c, strong: (same && !says) || sameCode || (gidHolds && !says) })
     }
     // The same building, a discipline it did not have yet.
     if (at.isNew && !mine.some((m) => m.strong)) {
       const alike = Math.max(0, ...p.deliveries.map((d) => nameLikeness(f.fileName, d.fileName)), withoutTrade(nameParts(f.fileName).words) === withoutTrade(nameParts(p.name).words) && withoutTrade(nameParts(p.name).words).length > 2 ? 0.4 : 0)
       const reasons: IntakeReason[] = [...(gidIn ? ['same-project-id' as const] : []), ...(alike >= 0.4 ? ['similar-name' as const] : [])]
       // The name itself must say the discipline: what the file is made of is a hint, not a new chain.
-      if (reasons.length) mine.push({ c: make(at.stream, true, reasons, alike), strong: gidIn && alike >= 0.4 && declared(f.fileName) !== 'X' })
+      if (reasons.length) mine.push({ c: make(at.stream, true, reasons, alike), strong: alike >= 0.4 && declared(f.fileName) !== 'X' && (gidIn || p.deliveries.some((d) => otherModel(d.fileName, f.fileName) && !!codeTrade(codesOf([f.fileName, d.fileName])[0]))) })
     }
     // Nobody knows what the ones that are there are of, and this one says it: it may be the next version, or the first of another discipline. Said, not guessed.
     if (!at.isNew && at.stream === '' && discipline !== 'X' && inStream(p, '').length > 0 && chainDiscipline(p) === 'X' && !mine.some((m) => m.strong && m.c.reasons.some((r) => r === 'same-elements' || r === 'same-code'))) {

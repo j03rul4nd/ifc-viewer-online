@@ -58,7 +58,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const answer = (): Answer | null => {
     if (screen === 'confirm') return join(candidates[0])
     if (screen === 'new' || pick === NEW) return name.trim().length > 1 ? create() : null
-    if (pick === OTHER) { const x = find(other); if (!x) return null; const at = chainFor(x, discipline); return join({ projectId: x.id, stream: at.stream, label: nextLabel(x, at.stream) }) }
+    if (pick === OTHER) { const x = find(other); if (!x) return null; const at = chainFor(x, discipline, line.name); return join({ projectId: x.id, stream: at.stream, label: nextLabel(x, at.stream) }) }
     return candidates[Number(pick)] && pick !== '' ? join(candidates[Number(pick)]) : null
   }
   const go = (): void => { const a = answer(); if (a) onAnswer(a) }

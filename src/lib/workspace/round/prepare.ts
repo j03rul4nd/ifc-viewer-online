@@ -17,6 +17,7 @@ import { allIssues, changeIssues } from '../issues/store'
 import { checkFile, hashFile, NotIfcError, type CheckResult } from '../projects/check'
 import { loadPerson } from '../projects/gate'
 import { isOption, lineParts, nameHint, startLine } from '../projects/lines'
+import { codesOf, related } from './model-name'
 import { addDelivery, beforeNext, checkKey, createProject, inStream, isRequirement, latestIn, previous, sameFile, streamOf, type Delivery, type Project, type ProjectInput, type StoredIssue } from '../projects/model'
 import { changeProjects, getFindings, keepFile, keptFile, loadProjects, putIssues } from '../projects/store'
 import { compareVersions, type Comparison, type RoundSide } from './compute'
@@ -261,7 +262,11 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
 
   // 2. Compared, kept and saved. Again when another tab added a version meanwhile.
   const found = [...res.issues, ...(res.requirements ?? [])], checked = { ...res.file, ...(stream ? { stream } : {}), ...(facts.projectGid ? { gid: facts.projectGid } : {}), ...(facts.discipline ? { trade: facts.discipline } : {}) }
-  const line = (at: string): { who: string; name?: string; at: string } => ({ who: by, at, ...(lineParts(stream)?.kind === 'part' ? { name: nameHint(file.name)?.text } : {}) })
+  const line = (at: string, p: Project): { who: string; name?: string; at: string } => {
+    const l = lineParts(stream), first = l?.kind === 'part' ? inStream(p, l.base).slice(-1)[0] : undefined
+    // "INT", next to the "FAC" that was there: the word that tells the two names apart.
+    return { who: by, at, ...(l?.kind === 'part' ? { name: nameHint(file.name)?.text ?? (first && related(first.fileName, file.name) !== 'other' ? codesOf([file.name, first.fileName])[0] : undefined) } : {}) }
+  }
   let fileId: string | undefined, tried = false, hadFolder = true
   const undo = async (r: PrepareResult): Promise<PrepareResult> => { await unkeep(fileId, hadFolder); return r }
   for (;;) {
@@ -272,7 +277,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
     onStep?.('compare', 0)
     await breathe()
     // The delivery as it will be: the round is worked out before anything exists.
-    const [[planned], plan] = addDelivery(startLine([p], p.id, stream, line(at)), p.id, checked, null, at)
+    const [[planned], plan] = addDelivery(startLine([p], p.id, stream, line(at, p)), p.id, checked, null, at)
     if (!plan) return undo({ ok: false, why: 'no-room' })
     const failure = !before ? 'first' : model.failure ?? before.read.failure, detail = model.failure ? model.detail : before?.read.detail
     const c = await timed('compare', () => compareVersions({ project: planned, from: before?.side ?? null, to: { delivery: plan, findings: found, snapshot: model.snapshot }, failure, detail, issues: [], at, timings, ...before?.followed }))
@@ -301,7 +306,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
       const now = list.find((x) => x.id === id)
       if (!now) { answer = { ok: false, why: 'gone' }; return l }
       if (beforeNext(now, stream)?.id !== before?.delivery.id) { answer = 'again'; return l }
-      const [next, d] = addDelivery(startLine(list, id, stream, line(at)), id, { ...checked, fileId }, before ? { added: many('new'), fixed: many('fixed') } : null, at)
+      const [next, d] = addDelivery(startLine(list, id, stream, line(at, now)), id, { ...checked, fileId }, before ? { added: many('new'), fixed: many('fixed') } : null, at)
       if (!d) return l
       delivery = d; home = next.find((x) => x.id === id)!
       return next

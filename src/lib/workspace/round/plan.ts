@@ -9,20 +9,22 @@
 import { fileStem } from '../../requirements/iso-naming'
 import { latestIn, checkKey, inStream, nextLabel, type Delivery, type Project, type ProjectCheck } from '../projects/model'
 import { isOption, nameHint, newOption, newPart, officialOf } from '../projects/lines'
+import { deliveryNumber } from './model-name'
 import { chainFor, containerCode, disciplineOf, proposeIntake, suggestName } from './intake'
 import type { FileFacts, IntakeReason } from './types'
 
 // ── Which one is newer ────────────────────────────────────────────────────────
 
 /** "P02" → ['P', 2]; "v3", "rev03" → ['v', 3]. C (contract) comes after P (preliminary). Null when the name does not say. */
-export function revisionOf(fileName: string): [scheme: 'iso' | 'v', n: number] | null {
+export function revisionOf(fileName: string): [scheme: 'iso' | 'v' | 'phase', n: number] | null {
   for (const t of fileStem(fileName).split(/[-_\s()[\]]+/).filter(Boolean).reverse()) {
     const iso = /^([PC])(\d{2})(?:\.(\d{1,2}))?$/i.exec(t)
     if (iso) return ['iso', (iso[1].toUpperCase() === 'C' ? 1e6 : 0) + Number(iso[2]) * 100 + Number(iso[3] ?? 0)]
     const v = /^(?:v|ver|version|rev|r)\.?(\d{1,4})(?:\.(\d{1,2}))?$/i.exec(t)
     if (v) return ['v', Number(v[1]) * 100 + Number(v[2] ?? 0)]
   }
-  return null
+  const phase = deliveryNumber(fileName)
+  return phase === null ? null : ['phase', phase]
 }
 
 /** A date in the name, as YYYYMMDD. */
@@ -89,7 +91,7 @@ export function guessPlan(projects: readonly Project[], files: readonly PlanFile
     // Another project's code: its place may be another one, or a new one.
     if (home && p.kind === 'new' && p.foreign) p = proposeIntake(world, f.facts, ids)
     else if (home && p.kind !== 'twin') {
-      const stream = p.kind === 'sure' ? p.pick.stream : p.kind === 'ask' && (p.candidates[0].as || p.candidates[0].reasons.some((r) => r !== 'only-project')) ? p.candidates[0].stream : chainFor(home, disciplineOf(f.facts)).stream
+      const stream = p.kind === 'sure' ? p.pick.stream : p.kind === 'ask' && (p.candidates[0].as || p.candidates[0].reasons.some((r) => r !== 'only-project')) ? p.candidates[0].stream : chainFor(home, disciplineOf(f.facts), f.facts.fileName).stream
       if (p.kind === 'ask' && p.candidates[0].as) { doubts.set(f.key, p.candidates[0].reasons); clear = false }
       put(f, home.id, stream); continue
     }
@@ -129,7 +131,7 @@ export function retarget(projects: readonly Project[], made: readonly PlanProjec
   const id = choice.get(key)!, others = arrange(projects, made, files, new Map([...choice].filter(([k]) => k !== key)), found).filter((x) => x.to === id)
   let p = projects.find((x) => x.id === id) ?? blank(id, '')
   for (const o of others) p = add([p], id, files.find((f) => f.key === o.key)!, o.stream)[0]
-  const f = files.find((x) => x.key === key)!, at = found.get(key), base = officialOf(at?.[0] === id ? at[1] : chainFor(p, disciplineOf(f.facts)).stream)
+  const f = files.find((x) => x.key === key)!, at = found.get(key), base = officialOf(at?.[0] === id ? at[1] : chainFor(p, disciplineOf(f.facts), f.facts.fileName).stream)
   if (!latestIn(p, base)) return base
   const hint = nameHint(f.facts.fileName)
   return as === 'option' ? newOption(p, base, hint?.kind === 'option' ? hint.tag : undefined) : as === 'part' ? newPart(p, base) : base
@@ -144,7 +146,7 @@ export function arrange(projects: readonly Project[], made: readonly PlanProject
     let p = real ?? blank(id, m!.name)
     const mine = files.filter((f) => choice.get(f.key) === id), by = new Map<string, PlanFile[]>()
     // Which chain each one is of, with the oldest deciding which is the project's own.
-    for (const f of inOrder(mine)) { const at = found?.get(f.key), s = at?.[0] === id ? at[1] : chainFor(p, disciplineOf(f.facts)).stream; by.set(s, [...(by.get(s) ?? []), f]); p = add([p], id, f, s)[0] }
+    for (const f of inOrder(mine)) { const at = found?.get(f.key), s = at?.[0] === id ? at[1] : chainFor(p, disciplineOf(f.facts), f.facts.fileName).stream; by.set(s, [...(by.get(s) ?? []), f]); p = add([p], id, f, s)[0] }
     let q = real ?? blank(id, m!.name)
     for (const [stream, list] of [...by].sort(([a], [b]) => Number(isOption(a)) - Number(isOption(b)))) for (const f of inOrder(list)) {
       const label = nextLabel(q, stream), older = real ? olderThan(real, stream, f.facts.fileName) : null

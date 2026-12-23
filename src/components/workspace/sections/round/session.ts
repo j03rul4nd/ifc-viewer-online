@@ -55,7 +55,7 @@ export interface Engine {
   /** What each file does when nobody had to be asked. */
   goals(p: Plan): Map<number, Goal>
   /** The chain of a discipline, as the project is now. */
-  chain(projectId: string, discipline: string): string
+  chain(projectId: string, discipline: string, fileName: string): string
   /** The version it is older than, by their names. */
   older(projectId: string, stream: string, fileName: string): string | null
   /** The same file, looking only at one project. */
@@ -114,7 +114,7 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       change(id, { state: 'opening' })
       const opened = await e.open(job.file!, signal), line = find(id)
       if (signal.aborted || !line) return
-      const goal = line.goal, answer = goal ? { ...goal, to: resolve(e, line.batch!, goal) } : await place(e, line, opened)
+      const goal = line.goal, answer = goal ? { ...goal, to: resolve(e, line.batch!, goal, line.name) } : await place(e, line, opened)
       if (signal.aborted) return
       if (!answer) { remove(id); return }
       change(id, { state: 'working', where: answer.where, opened: undefined, step: 'rules', pct: 0 })
@@ -134,11 +134,11 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
   }
 
   /** A new project is made by the first of its files that gets there. */
-  function resolve(e: Engine, batch: number, g: Goal): Target {
+  function resolve(e: Engine, batch: number, g: Goal, fileName: string): Target {
     const id = g.shared && homes.get(`${batch}|${g.shared}`)
     if (!id) return g.to
     // When one of them was stopped or failed, the chains are not the ones of the plan.
-    return { projectId: id, stream: changed.has(batch) ? e.chain(id, g.discipline) : g.stream, discipline: g.discipline }
+    return { projectId: id, stream: changed.has(batch) ? e.chain(id, g.discipline, fileName) : g.stream, discipline: g.discipline }
   }
 
   /** Reads all the files that came together, places them, and asks once if there is something to ask. */
