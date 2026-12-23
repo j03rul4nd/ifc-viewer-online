@@ -83,6 +83,7 @@ import { appendBridgeRailing } from './bridge-railing'
 import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPoint, connectedDeck, railingOutsideElevators } from './bridge-access'
 import { placePiers, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
+import { ringTester } from './pond-carve'
 import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
 import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type LL } from './hydro-network'
 import { levelAlongFn } from './level-along'
@@ -1630,11 +1631,11 @@ export function buildWaterMask(
   opts: { mToN: number; cellM?: number },
 ): ((nx: number, ny: number) => boolean) | null {
   const rings: THREE.Vector2[][] = []
-  const islands: THREE.Vector2[][][] = []
+  const islands: Array<Array<(x: number, y: number) => boolean>> = []
   for (const f of features) {
     if (f.kind !== 'water' || !f.ring || f.ring.length < 3) continue
     rings.push(projectRing(f.ring))
-    islands.push((f.holes ?? []).filter((h) => h.length >= 3).map(projectRing))
+    islands.push((f.holes ?? []).filter((h) => h.length >= 3).map((h) => ringTester(projectRing(h))))
   }
   if (rings.length === 0) return null
 
@@ -1668,18 +1669,7 @@ export function buildWaterMask(
     }
   }
 
-  /** Ray casting, the standard even-odd test. */
-  const inside = (ring: THREE.Vector2[], x: number, y: number): boolean => {
-    let hit = false
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const a = ring[i]
-      const b = ring[j]
-      if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) {
-        hit = !hit
-      }
-    }
-    return hit
-  }
+  const inside = rings.map(ringTester)
 
   return (nx: number, ny: number): boolean => {
     const list = buckets.get(`${Math.floor(nx / cell)}:${Math.floor(ny / cell)}`)
@@ -1687,7 +1677,7 @@ export function buildWaterMask(
     for (const i of list) {
       const b = bounds[i]
       if (nx < b.x0 || nx > b.x1 || ny < b.y0 || ny > b.y1) continue
-      if (inside(rings[i], nx, ny) && !islands[i].some((h) => inside(h, nx, ny))) return true
+      if (inside[i](nx, ny) && !islands[i].some((isle) => isle(nx, ny))) return true
     }
     return false
   }
