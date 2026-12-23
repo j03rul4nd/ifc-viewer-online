@@ -7,6 +7,7 @@
 import { getRuleLabel, type ValidationIssue } from '../../../types'
 import { readPrices } from '../round/cost'
 import type { PriceList } from '../round/cost-types'
+import { isOption, lineOf, lineParts, readLines, type Line } from './lines'
 
 /** What every delivery of a project is checked against. */
 export type ProjectCheck =
@@ -43,6 +44,8 @@ export interface Delivery {
    * delivery saved before La Ronda (lib/workspace/round).
    */
   stream?: string
+  /** Version it was made from, when it is not the one before it: a chosen option. */
+  from?: string
   /** Rules that did not run to the end: no problems of theirs does not mean fixed. */
   notRun?: string[]
   /** Discipline its elements point to, for a name that does not say it (round/facts). */
@@ -84,6 +87,8 @@ export interface Project {
   onDelivery?: FollowUp
   /** What the person pays for each kind of element: for the cost of a version (../round/cost). */
   prices?: PriceList
+  /** Options being tried and parts of the building, by their chain (./lines). */
+  lines?: Line[]
   deliveries: Delivery[]
 }
 
@@ -221,23 +226,26 @@ export const setArchived = (list: readonly Project[], id: string, archived: bool
 export const setPrices = (list: readonly Project[], id: string, prices: PriceList | null, now = new Date().toISOString()): Project[] => patch(list, id, (p) => ({ ...p, updated: now, prices: (prices && readPrices({ ...prices, updated: now })) ?? undefined }))
 export const removeProject = (list: readonly Project[], id: string): Project[] => list.filter((p) => p.id !== id)
 
-export const latest = (p: Project): Delivery | undefined => p.deliveries[p.deliveries.length - 1]
+/** The last one that counts: an option being tried never is. */
+export const latest = (p: Project): Delivery | undefined => p.deliveries.filter((d) => !isOption(streamOf(d))).slice(-1)[0]
 /** The chain of versions a delivery is in; '' is the project's own. */
 export const streamOf = (d: Pick<Delivery, 'stream'>): string => d.stream ?? ''
 export const inStream = (p: Project, stream: string): Delivery[] => p.deliveries.filter((d) => streamOf(d) === stream)
 export const latestIn = (p: Project, stream: string): Delivery | undefined => inStream(p, stream).slice(-1)[0]
-/** The version before it, in its own chain: a structure is never compared with a façade. */
+/** The version before it, in its own chain: a structure is never compared with a façade. The first of an option is measured against the version it was made from. */
 export function previous(p: Project, id: string): Delivery | undefined {
   const d = p.deliveries.find((x) => x.id === id)
   if (!d) return undefined
-  const chain = inStream(p, streamOf(d))
-  return chain[chain.indexOf(d) - 1]
+  const chain = inStream(p, streamOf(d)), i = chain.indexOf(d)
+  if (i === 0 && isOption(streamOf(d))) { const from = lineOf(p, streamOf(d))?.from; return p.deliveries.find((x) => x.id === from) }
+  return chain[i - 1]
 }
 
-/** v1, v2… never reused: deleting v2 does not make the next one v2 again. */
+/** v1, v2… never reused: deleting v2 does not make the next one v2 again. Those of option A are A1, A2… */
 export function nextLabel(p: Project, stream = ''): string {
-  const n = inStream(p, stream).reduce((m, d) => Math.max(m, Number(/^v(\d+)$/.exec(d.label)?.[1] ?? 0)), 0)
-  return `v${n + 1}`
+  const l = lineParts(stream), head = l?.kind === 'option' ? l.tag : 'v'
+  const n = inStream(p, stream).reduce((m, d) => Math.max(m, d.label.startsWith(head) ? Number(/^\d+$/.exec(d.label.slice(head.length))?.[0] ?? 0) : 0), 0)
+  return `${head}${n + 1}`
 }
 
 /** The delivery that already holds these exact bytes, checked the same way. */
@@ -250,7 +258,7 @@ export interface CheckedFile {
   /** Key of the check that really ran, taken before it started. */
   checkKey: string
   fileId?: string; note?: string
-  stream?: string; gid?: string; trade?: string; notRun?: string[]
+  stream?: string; gid?: string; trade?: string; notRun?: string[]; from?: string
 }
 
 /** Adds a checked file as the next delivery. `diff` is against the delivery before it, when there is one. */
@@ -262,7 +270,7 @@ export function addDelivery(list: readonly Project[], id: string, f: CheckedFile
     score: f.score, total: f.total, errors: f.errors, warnings: f.warnings, byRule: f.byRule,
     newIssues: diff ? diff.added.length : f.total, fixedIssues: diff ? diff.fixed.length : 0,
     checkKey: f.checkKey, ...(f.ids ? { ids: f.ids } : {}), ...(f.fileId ? { fileId: f.fileId } : {}), ...(f.note?.trim() ? { note: clean(f.note, 500) } : {}),
-    ...(f.stream ? { stream: f.stream } : {}), ...(f.gid ? { gid: f.gid } : {}), ...(f.trade ? { trade: f.trade } : {}), ...(f.notRun?.length ? { notRun: f.notRun } : {}),
+    ...(f.stream ? { stream: f.stream } : {}), ...(f.gid ? { gid: f.gid } : {}), ...(f.trade ? { trade: f.trade } : {}), ...(f.from ? { from: f.from } : {}), ...(f.notRun?.length ? { notRun: f.notRun } : {}),
   }
   return [patch(list, id, (x) => ({ ...x, updated: at, deliveries: [...x.deliveries, d] })), d]
 }
@@ -335,6 +343,6 @@ export function readProjects(v: unknown): Project[] {
     const p = x as Project
     if (!p || typeof p !== 'object' || ![p.id, p.name, p.client, p.discipline, p.created, p.updated].every(str) || !Array.isArray(p.deliveries)) return []
     const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? { kind: 'ids', name: p.check.name, xml: p.check.xml, ...(str(p.check.set?.id) && num(p.check.set?.version) ? { set: { id: p.check.set.id, version: p.check.set.version } } : {}) } : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
-    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, ...(p.prices === undefined ? {} : { prices: readPrices(p.prices) ?? undefined }), minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
+    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, ...(p.prices === undefined ? {} : { prices: readPrices(p.prices) ?? undefined }), minScore: num(p.minScore) ? p.minScore : null, ...(p.lines === undefined ? {} : { lines: readLines(p.lines) }), deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
   })
 }
