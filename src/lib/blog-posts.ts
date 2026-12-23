@@ -1,3 +1,4 @@
+import { isRetiredToLanding, RETIRED_TO_LANDING } from './retired-landings'
 import { productFilm } from './blog-films'
 import './blog-scenes-en'
 import { withScenes } from './blog-scenes'
@@ -9711,6 +9712,8 @@ export const BLOG_POSTS_FR: BlogPost[] = [
 // language, internal links to it point at its replacement, and vercel.json
 // 301s the old URLs. Its data stays here so the translations are not lost.
 
+// A post merged into a landing page instead is in retired-landings.ts.
+
 export const RETIRED_POSTS: Readonly<Record<string, string>> = {
   'ifc-model-checker-guide': 'ifc-model-checker',
   // Same FAQ and the same query as the pillar: 93 impressions in 3 months, page 5.
@@ -9723,15 +9726,20 @@ export const RETIRED_POSTS: Readonly<Record<string, string>> = {
   'free-online-ifc-viewers-compared': 'best-free-ifc-viewer',
 }
 
-function relinkRetired(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(relinkRetired)
+function relinkRetired(value: unknown, lang: string): unknown {
+  if (Array.isArray(value)) return value.map((v) => relinkRetired(v, lang))
   if (!value || typeof value !== 'object') return value
+  // A link in the text to a post that became a landing: the landing of the same language.
+  const seg = value as { text?: unknown; to?: unknown }
+  if (typeof seg.text === 'string' && typeof seg.to === 'string' && isRetiredToLanding(seg.to)) {
+    return { text: seg.text, href: `https://www.ifcvieweronline.eu/${RETIRED_TO_LANDING[seg.to](lang)}` }
+  }
   const retired = typeof (value as { to?: unknown }).to === 'string' && (value as { to: string }).to in RETIRED_POSTS
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(value)) {
     // A deep link names a heading of the retired post; the replacement has its own.
     if (retired && k === 'section') continue
-    out[k] = retired && k === 'to' ? RETIRED_POSTS[v as string] : relinkRetired(v)
+    out[k] = retired && k === 'to' ? RETIRED_POSTS[v as string] : relinkRetired(v, lang)
   }
   return out
 }
@@ -9739,8 +9747,9 @@ function relinkRetired(value: unknown): unknown {
 /** Drop retired posts and point links at their replacements. */
 export function withoutRetired(posts: BlogPost[]): BlogPost[] {
   return posts
-    .filter((p) => !(p.slug in RETIRED_POSTS) && !((p.translationKey ?? '') in RETIRED_POSTS))
-    .map((p) => withScenes(resolvePriceTokensDeep(relinkRetired(p) as BlogPost, p.lang ?? 'en')))
+    .filter((p) => !(p.slug in RETIRED_POSTS) && !((p.translationKey ?? '') in RETIRED_POSTS)
+      && !isRetiredToLanding(p.slug) && !isRetiredToLanding(p.translationKey))
+    .map((p) => withScenes(resolvePriceTokensDeep(relinkRetired(p, p.lang ?? 'en') as BlogPost, p.lang ?? 'en')))
 }
 
 /** English library as published (retired posts removed). */

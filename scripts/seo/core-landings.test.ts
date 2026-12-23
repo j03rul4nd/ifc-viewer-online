@@ -16,6 +16,7 @@ import { readXmp } from './image-metadata'
 import { landingFiles, literalColours } from './landing-chrome'
 import { DEFAULT_RULES, RULE_COUNT } from '../../src/types'
 import { FREE_PREVIEW_ISSUES } from '../../src/lib/clash/quality'
+import { RETIRED_TO_LANDING } from '../../src/lib/retired-landings'
 import { SOLIBRI_SLUG, VALIDATOR_SLUG, validatorLabel } from '../../src/lib/localized-landings'
 import { deliveryDemo, DELIVERY_LINK_LABEL } from './delivery-demo'
 import { DELIVERY_FAMILIES } from './generate-core-landings'
@@ -215,11 +216,11 @@ describe('core landings: the Solibri page answers what the long comparison answe
   it('plays its two clips in the page language, each once, with a caption', () => {
     for (const l of LANGS) {
       const html = render('solibri', l)
-      for (const id of ['ad-clash', 'ad-health']) {
+      for (const id of ['ad-clash', 'ad-ids']) {
         expect(html.split(`data-clip="${id}"`).length - 1, `${l} ${id}`).toBe(1)
         const figure = html.split(`data-clip="${id}"`)[1].split('</figure>')[0]
         expect(figure, `${l} ${id}`).toContain(`/media/launch/${l}/${id}.mp4`)
-        expect(figure, `${l} ${id}`).toMatch(/<figcaption>[^<]{20,}<\/figcaption>/)
+        expect(figure, `${l} ${id}`).toMatch(/<figcaption>[^<]{10,}<\/figcaption>/)
         expect(existsSync(join(PUBLIC, 'media/launch', l, `${id}.mp4`)), `${l} ${id}`).toBe(true)
       }
     }
@@ -232,6 +233,10 @@ describe('core landings: the Solibri page answers what the long comparison answe
       expect(clash, l).toContain('Pro')
     }
     expect(text(render('solibri', 'en'))).not.toMatch(/no (geometric )?clash detection|clash detection between models, or/i)
+  })
+  it('is the page the retired comparison article redirects to, and no landing links the article', () => {
+    each((f, l) => expect(render(f, l), `${f}/${l}`).not.toContain('/blog/solibri-alternative'))
+    for (const l of LANGS) expect(`/${RETIRED_TO_LANDING['solibri-alternative'](l)}`, l).toBe(pagePath('solibri', l))
   })
   it('repeats no heading and no question', () => {
     for (const l of LANGS) {

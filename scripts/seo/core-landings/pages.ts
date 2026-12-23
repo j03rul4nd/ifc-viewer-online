@@ -165,6 +165,6 @@ export const IMAGE_CREDIT = 'IFC Viewer Online'
 export const IMAGE_COPYRIGHT = '© 2026 IFC Viewer Online'
 
 /** [text](key) targets that are not one of the six families. */
-export const LINK_KEYS = ['viewer', 'sample', 'pricing', 'github', 'fix', 'blogSolibri', 'delivery',
+export const LINK_KEYS = ['viewer', 'sample', 'pricing', 'github', 'fix', 'delivery',
   // The help centre's workspace guides (src/lib/help-paths.ts).
   'helpFiles', 'helpWorkflows', 'helpChecklists', 'helpTeam', 'helpSearch', 'helpBrand', 'helpDelivery', 'helpIntegrations'] as const

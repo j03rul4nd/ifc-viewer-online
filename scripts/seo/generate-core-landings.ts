@@ -89,7 +89,6 @@ export function linkTarget(key: string, l: Lang): string | null {
     case 'delivery': return '/delivery/'
     case 'helpFiles': case 'helpWorkflows': case 'helpChecklists': case 'helpTeam': case 'helpSearch': case 'helpBrand': case 'helpDelivery': case 'helpIntegrations':
       return helpPath(key.slice(4).toLowerCase() as HelpTopic, l)
-    case 'blogSolibri': return `${l === 'en' ? '' : `/${l}`}/blog/solibri-alternative/`
     default: return null
   }
 }
@@ -474,7 +473,6 @@ ${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${rich(a, l)}</p></
         <p class="label">${esc(ui.related)}</p>
         <ul class="related">
 ${related.map((x) => `          <li><a href="${pagePath(x, l)}">${esc(page(x, l).nav)}</a></li>`).join('\n')}
-          <li><a href="${linkTarget('blogSolibri', l)}">${esc(ui.blogSolibri)}</a></li>
           <li><a href="${linkTarget('fix', l)}">${esc(ui.fix)}</a></li>
           <li><a href="${pricingPath(l)}">${esc(ui.pricing)}</a></li>
         </ul>

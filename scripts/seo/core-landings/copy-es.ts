@@ -15,7 +15,6 @@ export const copy: LangCopy = {
     faqTitle: 'Preguntas',
     related: 'Páginas relacionadas',
     fix: 'Corregir errores IFC',
-    blogSolibri: 'Solibri o un validador en el navegador: la comparativa completa',
     pricing: 'Precios',
     embedCta: 'Ejecuta la validación en un IFC de ejemplo',
     embedSub: 'Carga el validador en esta página. No se sube nada.',
@@ -372,7 +371,7 @@ export const copy: LangCopy = {
               'Si falla, devuélvelo con el archivo BCF o el informe. Si el contrato pide Solibri, esa revisión formal viene después.',
             ] },
           ],
-          clip: { id: 'ad-health', title: 'Health Score: qué arreglar primero', cap: 'El primer filtro: una nota para la salud del modelo y las reglas que hay detrás.' },
+          clip: { id: 'ad-ids', title: 'Comprobación IDS en el navegador', cap: 'Comprueba el modelo con el IDS del cliente en el navegador.' },
           sources: ['solibriPricing'],
         },
         {

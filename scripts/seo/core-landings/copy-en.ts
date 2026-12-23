@@ -17,7 +17,6 @@ export const copy: LangCopy = {
     faqTitle: 'Questions',
     related: 'Related pages',
     fix: 'Fix IFC errors',
-    blogSolibri: 'Solibri or a browser validator: the long comparison',
     pricing: 'Pricing',
     embedCta: 'Run the validation on a sample IFC',
     embedSub: 'Loads the validator in this page. Nothing is uploaded.',
@@ -374,7 +373,7 @@ export const copy: LangCopy = {
               'If it fails, return it with the BCF file or the report. If the contract asks for Solibri, that formal review comes afterwards.',
             ] },
           ],
-          clip: { id: 'ad-health', title: 'Health Score: what to fix first', cap: 'The first filter: one score for the model’s health, and the rules behind it.' },
+          clip: { id: 'ad-ids', title: 'IDS check in the browser', cap: 'Check the model against the client’s IDS in the browser.' },
           sources: ['solibriPricing'],
         },
         {

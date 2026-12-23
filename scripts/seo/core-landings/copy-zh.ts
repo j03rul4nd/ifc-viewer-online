@@ -15,7 +15,6 @@ export const copy: LangCopy = {
     faqTitle: '问题',
     related: '相关页面',
     fix: '修复 IFC 错误',
-    blogSolibri: 'Solibri 还是浏览器验证器：详细对比',
     pricing: '价格',
     embedCta: '在示例 IFC 上运行验证',
     embedSub: '在本页面中加载验证器。不会上传任何内容。',
@@ -372,7 +371,7 @@ export const copy: LangCopy = {
               '如果不合格，附上 BCF 文件或报告退回。如果合同要求使用 Solibri，再进行正式审查。',
             ] },
           ],
-          clip: { id: 'ad-health', title: 'Health Score：先修什么', cap: '第一道筛选：一个分数表示模型健康状况，并列出背后的规则。' },
+          clip: { id: 'ad-ids', title: '在浏览器中做 IDS 检查', cap: '在浏览器中按客户的 IDS 检查模型。' },
           sources: ['solibriPricing'],
         },
         {

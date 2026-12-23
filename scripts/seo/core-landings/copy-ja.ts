@@ -15,7 +15,6 @@ export const copy: LangCopy = {
     faqTitle: 'よくある質問',
     related: '関連ページ',
     fix: 'IFC のエラーを修正',
-    blogSolibri: 'Solibri かブラウザのバリデーターか：詳しい比較',
     pricing: '料金',
     embedCta: 'サンプル IFC で検証を実行',
     embedSub: 'このページにバリデーターを読み込みます。何もアップロードされません。',
@@ -372,7 +371,7 @@ export const copy: LangCopy = {
               '不合格なら、BCF ファイルかレポートを付けて差し戻します。契約で Solibri が求められている場合、正式な審査はその後に行います。',
             ] },
           ],
-          clip: { id: 'ad-health', title: 'Health Score：最初に直すべき点', cap: '最初のふるい分け：モデルの健全性を示すスコアと、その根拠となるルール。' },
+          clip: { id: 'ad-ids', title: 'ブラウザで IDS チェック', cap: 'ブラウザでクライアントの IDS に照らしてモデルを確認します。' },
           sources: ['solibriPricing'],
         },
         {

@@ -72,8 +72,6 @@ export interface UiCopy {
   faqTitle: string
   related: string
   fix: string
-  /** Link text to the long comparison article in the blog. */
-  blogSolibri: string
   pricing: string
   embedCta: string
   embedSub: string
