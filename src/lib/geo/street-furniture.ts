@@ -799,7 +799,8 @@ function* barrierLayerSteps(
       for (let k = 0; k < steps; k++) {
         const a = { x: a0.x + ((b0.x - a0.x) * k) / steps, y: a0.y + ((b0.y - a0.y) * k) / steps }
         const b = { x: a0.x + ((b0.x - a0.x) * (k + 1)) / steps, y: a0.y + ((b0.y - a0.y) * (k + 1)) / steps }
-        if (L.excluded(a) && L.excluded(b)) { u += len / steps; continue }
+        // Half a piece over an open cutting would stand on nothing.
+        if (L.excluded(a) || L.excluded(b)) { u += len / steps; continue }
         const za = L.groundM(a) - 0.15, zb = L.groundM(b) - 0.15
         const du = len / steps
         const hh = h + 0.15

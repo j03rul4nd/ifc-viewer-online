@@ -220,19 +220,29 @@ function* along(w: EarthWay, runs: ReadonlyArray<readonly [number, number]>): Ge
 }
 
 /** The bottom of a cut and the top of a bank: one strip per way, wide enough to meet the wall. */
-function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [number, number]>, half: (p: P2, side: number, e: number) => number, c: RGB, liftM: number): void {
+function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [number, number]>, half: (p: P2, side: number, e: number) => number, c: RGB, liftM: number, skirtM = 0): void {
   const f = sink.frame
   for (const s of along(w, runs)) {
     const zp = f.z(s.zp[0] + liftM, s.zp[1]), zq = f.z(s.zq[0] + liftM, s.zq[1])
-    sink.flat([
+    const [pr, qr, ql, pl] = [
       shift(s.p, s.np, -half(shift(s.p, s.np, -w.halfWidthM), -1, s.zp[0])), shift(s.q, s.nq, -half(shift(s.q, s.nq, -w.halfWidthM), -1, s.zq[0])),
       shift(s.q, s.nq, half(shift(s.q, s.nq, w.halfWidthM), 1, s.zq[0])), shift(s.p, s.np, half(shift(s.p, s.np, w.halfWidthM), 1, s.zp[0])),
-    ], [zp, zq, zq, zp], c)
+    ]
+    sink.flat([pr, qr, ql, pl], [zp, zq, zq, zp], c)
+    // Two roads of one trench at two depths: the step between their floors has
+    // a face, or the sky shows under the higher one.
+    if (skirtM > 0) {
+      const d = skirtM * f.mToN
+      sink.wall(qr, pr, zq - d, zp - d, zq, zp, { x: -s.np.x, y: -s.np.y }, c)
+      sink.wall(pl, ql, zp - d, zq - d, zp, zq, s.np, c)
+    }
   }
 }
 
 /** How far a road's floor in a cutting goes past its edge. */
 const FLOOR_SIDE_M = TRENCH_SHOULDER_M + 1.4
+/** The deepest step between two floors side by side that is closed with a face. */
+const FLOOR_STEP_M = 1.6
 
 /** Is a tunnel mouth drawn at this point of a cutting's end? */
 const atMouth = (works: Earthworks, x: number, y: number): boolean => works.portals.some((q) => onMouth(q, x, y, 2))
@@ -246,7 +256,7 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
   for (const w of works.ways) {
     const runs = works.openOn.get(w.id)
     // Wider than the trench: what runs past the wall is underground.
-    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + FLOOR_SIDE_M, FLOOR, 0.1)
+    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + FLOOR_SIDE_M, FLOOR, 0.1, FLOOR_STEP_M)
   }
   // THE STREET JUST PAST THE TOP OF A RAMP, laid here too. The lid stands a
   // hand over the ground, so from low down its far edge hides a strip of it.
