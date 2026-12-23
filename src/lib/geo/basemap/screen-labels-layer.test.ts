@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
-import { clearance, createScreenLabelLayer, labelKey, settleAnswer, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
+import { clearance, createScreenLabelLayer, labelInk, labelKey, settleAnswer, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
 import type { LabelLayer } from './map-styles'
 
 // The layer needs a canvas to write on; only its measurements matter here.
@@ -179,5 +179,27 @@ describe('the edges of the view and the panels over it', () => {
       expect(x - 91 / 2).toBeGreaterThan(0)
     }
     expect(seen).toBeGreaterThan(5)
+  })
+})
+
+describe('the picture of a name', () => {
+  it('has room for ink that leaves the line: italics, stacked accents, marks', () => {
+    expect(labelInk({ width: 50 }, 10)).toEqual({ left: 0, right: 50, height: 13.5 })
+    const tall = labelInk({ width: 50, actualBoundingBoxLeft: 2, actualBoundingBoxRight: 54, actualBoundingBoxAscent: 9, actualBoundingBoxDescent: 6 }, 10)
+    expect(tall).toEqual({ left: 2, right: 54, height: 20 })
+  })
+
+  it('puts the dot on the place, and a name without one in the middle of it', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [name('poi', 'Bar', 0, 0), name('place', 'Town', 60, 60)])
+    const camera = lookingDown45()
+    run(layer, camera, SETTLED)
+    const sprites = shown(layer).sort((a, b) => a.position.x - b.position.x)
+    expect(sprites[0].center.x).toBeLessThan(0.2)
+    expect(sprites[1].center.x).toBe(0.5)
+    // The box collisions are judged by follows the picture: it starts at the dot.
+    const bar = layer.debug().placedBoxes.find((b) => b.key.startsWith('poi'))!
+    expect(bar.box[0]).toBeGreaterThan(VIEW.width / 2 - 8)
+    expect(bar.box[0]).toBeLessThan(VIEW.width / 2)
   })
 })

@@ -212,6 +212,8 @@ interface Entry {
   /** Label size in CSS px (texture aspect × font). */
   w: number
   h: number
+  /** Where along its width the place is, CSS px. */
+  anchorX: number
   opacity: number
   target: number
   /** Whether its spot is in view; null until the first answer from this view. */
@@ -251,7 +253,24 @@ export function labelMaterial(map: THREE.Texture | null): THREE.SpriteMaterial {
   return mat
 }
 
-function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string): { tex: THREE.CanvasTexture; w: number; h: number } | null {
+/**
+ * The room the ink of a line needs around its starting point, CSS px. The
+ * advance width and a share of the font size are right for plain Latin capitals;
+ * an italic tail, stacked accents or Thai, Arabic and Devanagari marks go past
+ * them, and the picture of the name cut them off. The height is kept even around
+ * the middle, so the line stays centred.
+ */
+export function labelInk(
+  m: Pick<TextMetrics, 'width'> & Partial<TextMetrics>, size: number,
+): { left: number; right: number; height: number } {
+  return {
+    left: Math.max(0, m.actualBoundingBoxLeft ?? 0),
+    right: Math.max(m.width, m.actualBoundingBoxRight ?? 0),
+    height: Math.max(size * 1.35, 2 * Math.max(m.actualBoundingBoxAscent ?? 0, m.actualBoundingBoxDescent ?? 0) + 2),
+  }
+}
+
+function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string): { tex: THREE.CanvasTexture; w: number; h: number; anchorX: number } | null {
   if (typeof document === 'undefined') return null
   const l = c.layer
   const size = c.cssSize
@@ -260,28 +279,33 @@ function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string):
   const canvas = document.createElement('canvas')
   const g = canvas.getContext('2d')
   if (!g) return null
-  g.font = font
   const spacing = l.letterSpacing ?? 0
-  const textW = g.measureText(text).width + Math.max(0, text.length - 1) * spacing
+  const setFont = (): void => {
+    g.font = font
+    g.textBaseline = 'middle'
+    try { (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${spacing}px` } catch { /* older engines */ }
+  }
+  setFont()
+  const ink = labelInk(g.measureText(text), size)
   const dot = l.dot ? l.dot(c.props) : null
   const dotR = dot ? 3.5 : 0
   const halo = l.haloWidth
-  const wCss = Math.ceil(textW + halo * 2 + (dot ? dotR * 2 + 5 : 0) + 2)
-  const hCss = Math.ceil(size * 1.35 + halo * 2)
+  const dotW = dot ? dotR * 2 + 5 : 0
+  const wCss = Math.ceil(ink.left + ink.right + halo * 2 + dotW + 2)
+  const hCss = Math.ceil(ink.height + halo * 2)
   canvas.width = Math.max(1, Math.round(wCss * dpr))
   canvas.height = Math.max(1, Math.round(hCss * dpr))
   g.scale(dpr, dpr)
-  g.font = font
-  try { (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${spacing}px` } catch { /* older engines */ }
-  g.textBaseline = 'middle'
+  setFont() // sizing the canvas forgot it
   g.lineJoin = 'round'
   let x = halo + 1
   if (dot) {
     g.beginPath(); g.arc(x + dotR, hCss / 2, dotR, 0, Math.PI * 2)
     g.fillStyle = dot; g.fill()
     g.lineWidth = 1; g.strokeStyle = l.halo; g.stroke()
-    x += dotR * 2 + 5
+    x += dotW
   }
+  x += ink.left
   g.textAlign = 'left'
   g.lineWidth = halo * 2
   g.strokeStyle = l.halo
@@ -292,7 +316,8 @@ function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string):
   tex.colorSpace = THREE.SRGBColorSpace
   tex.minFilter = THREE.LinearFilter
   tex.generateMipmaps = false
-  return { tex, w: wCss, h: hCss }
+  // A dot marks the place itself; a name without one is centred on it.
+  return { tex, w: wCss, h: hCss, anchorX: dot ? halo + 1 + dotR : wCss / 2 }
 }
 
 export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, sans-serif"): ScreenLabelLayer {
@@ -349,6 +374,8 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     e.sprite = s
     e.w = drawn.w
     e.h = drawn.h
+    e.anchorX = drawn.anchorX
+    s.center.set(drawn.anchorX / drawn.w, 0.5)
     group.add(s)
   }
 
@@ -453,7 +480,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       }
       for (const [k, c] of live) {
         if (!entries.has(k)) entries.set(k, {
-          cand: c, sprite: null, world: new THREE.Vector3(), groundAt: -Infinity, w: 0, h: 0, opacity: 0, target: 0,
+          cand: c, sprite: null, world: new THREE.Vector3(), groundAt: -Infinity, w: 0, h: 0, anchorX: 0, opacity: 0, target: 0,
           inView: null, against: 0, asking: false, askedAt: -Infinity, askedView: -1,
         })
       }
@@ -516,7 +543,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
           ? NEAR_BONUS * (sy / Math.max(1, viewport.height)) : 0
         onScreen.push({
           key: e.cand.key, layerId: e.cand.layer.id, text: e.cand.text, priority: e.cand.priority + near, w: e.w, h: e.h,
-          sx: ((v.x + 1) / 2) * viewport.width, sy,
+          sx: ((v.x + 1) / 2) * viewport.width + e.w / 2 - e.anchorX, sy,
         })
       }
       const wasPlaced = new Set(placedKeys)
@@ -576,7 +603,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
             e.sprite.scale.set(e.w * perPx, e.h * perPx, 1)
             v.copy(e.sprite.position).project(camera)
             opacity *= Math.min(1, Math.max(0, clearance(boxOf({
-              sx: ((v.x + 1) / 2) * viewport.width, sy: ((1 - v.y) / 2) * viewport.height, w: e.w, h: e.h,
+              sx: ((v.x + 1) / 2) * viewport.width + e.w / 2 - e.anchorX, sy: ((1 - v.y) / 2) * viewport.height, w: e.w, h: e.h,
             }), viewport, covers) / CLEAR_PX))
           }
           e.sprite.material.opacity = opacity
