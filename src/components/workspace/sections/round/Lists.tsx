@@ -53,6 +53,7 @@ const isName = (c: RoundChange | undefined): boolean => c?.summary.key === 'prop
 const nameBefore = (c: RoundChange | undefined): string => { const p = c?.summary.params; return c && p && isName(c) && p.after === NOTHING && p.before !== NOTHING ? String(p.before) : '' }
 function changeText(r: Rt, text: Text, c: RoundChange): string {
   const p = c.summary.params, say = (v: string | number): string => (v === NOTHING ? r('empty') : String(v))
+  if (isName(c) && p.before === NOTHING && c.el.n) return r('It had no name before')
   return c.summary.key === 'property_changed' ? `${isName(c) ? r('Name') : p.key}: ${say(p.before)} → ${say(p.after)}` : text.phrase({ summary: c.summary } as RevisionChange)
 }
 

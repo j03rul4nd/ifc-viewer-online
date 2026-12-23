@@ -105,7 +105,7 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
     case 'no-file': return (
       <Banner tone="warn" title={r('The file of {{label}} is not in this browser', { label: before })}
         action={<><Primary className="!h-[44px] sm:!h-[34px]" onClick={() => input.current?.click()}>{r('Choose the file')}</Primary><input ref={input} type="file" accept=".ifc" hidden data-testid="round-old-file" onChange={(e) => { void found(e.target.files?.[0]); e.target.value = '' }} /></>}>
-        {wrong ? <span role="alert" className="text-[var(--danger)]">{wrong} {prev?.fileName}</span> : <>{r('Without it, we cannot tell what was fixed and what was deleted.')} {prev?.fileName}</>}
+        {wrong ? <span role="alert" className="text-[var(--danger)]">{wrong} {prev?.fileName}</span> : <>{r('Without it, we cannot see what changed in the model.')} {prev?.fileName}</>}
       </Banner>
     )
     case 'other-model': return (
