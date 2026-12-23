@@ -117,7 +117,7 @@ try {
       }
       const s = await page.evaluate(({ lat, lon }) => {
         const geo = globalThis.__geoSystem, p = geo.sceneOfLatLon(lat, lon)
-        return { x: p.x, z: p.z, g: geo.groundHeightAt(p.x, p.z) ?? p.y }
+        return { x: p.x, z: p.z, g: (geo.walkHeightAt ?? geo.groundHeightAt)(p.x, p.z) ?? p.y }
       }, site)
       for (const v of views) {
         const c = { bird: { d: 330, up: 0.95 }, mid: { d: 95, up: 0.5 }, street: { d: 26, up: 0 } }[v]
@@ -127,7 +127,7 @@ try {
         const px = s.x - Math.sin(h) * dist, pz = s.z + Math.cos(h) * dist
         await page.evaluate(({ px, pz, s, up, dist, street }) => {
           const geo = globalThis.__geoSystem
-          const g = geo.groundHeightAt(px, pz) ?? s.g
+          const g = (geo.walkHeightAt ?? geo.groundHeightAt)(px, pz) ?? s.g
           const y = street ? g + 1.75 : s.g + dist * up
           globalThis.__ifcViewer.setCameraLookAt({ x: px, y, z: pz }, { x: s.x, y: street ? s.g + 1.2 : s.g, z: s.z }, false)
         }, { px, pz, s, up: c.up, dist, street: v === 'street' })

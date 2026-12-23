@@ -29,6 +29,7 @@ const COPING: RGB = [0.72, 0.71, 0.68]
 const RETAINING: RGB = [0.55, 0.54, 0.51]
 const ASPHALT: RGB = [0.24, 0.245, 0.26]
 const APRON_M = 14
+const APRON_PARTS = 5
 const FLOOR: RGB = [0.33, 0.33, 0.33]
 const VERGE: RGB = [0.44, 0.44, 0.42]
 const STEEL: RGB = [0.42, 0.44, 0.46]
@@ -238,7 +239,7 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
   for (const w of works.ways) {
     const runs = works.openOn.get(w.id)
     // Wider than the trench: what runs past the wall is underground.
-    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + TRENCH_SHOULDER_M + 1.4, FLOOR, 0.02)
+    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + TRENCH_SHOULDER_M + 1.4, FLOOR, 0.1)
   }
   // THE STREET JUST PAST THE TOP OF A RAMP, laid here too. The lid stands a
   // hand over the ground, so from low down its far edge hides a strip of it.
@@ -249,9 +250,21 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
     if (z[1] - z[0] > 0.35) continue
     const d = e === 0 ? { x: -n.y, y: n.x } : { x: n.y, y: -n.x }
     const back = (s.q.x - s.p.x) * d.x + (s.q.y - s.p.y) * d.y > 0 === (e === 0) ? { x: -d.x, y: -d.y } : d
-    const q = shift(p, back, APRON_M), h = w.halfWidthM + TRENCH_SHOULDER_M + COPING_W_M
-    const z0 = f.groundZ(p.x, p.y), z1 = f.groundZ(q.x, q.y)
-    sink.flat([shift(p, n, -h), shift(q, n, -h), shift(q, n, h), shift(p, n, h)], [z0, z1, z1, z0], ASPHALT)
+    const h = w.halfWidthM + TRENCH_SHOULDER_M + COPING_W_M
+    // From a step inside the opening, where the road still is the lower one, and
+    // then on the ground as it lies: a flat sheet came up through the asphalt
+    // wherever the street slopes across.
+    const row = (d: number): { l: P2; r: P2; zl: number; zr: number } => {
+      const at = shift(p, back, d), l = shift(at, n, -h), r = shift(at, n, h)
+      const lay = (c: P2): number => Math.min(f.groundZ(c.x, c.y), d < 0 ? f.z(z[0], z[1]) : Infinity) - 0.03 * m
+      return { l, r, zl: lay(l), zr: lay(r) }
+    }
+    let last = row(-0.8)
+    for (let k = 0; k <= APRON_PARTS; k++) {
+      const next = row(APRON_M * k / APRON_PARTS)
+      sink.flat([last.l, next.l, next.r, last.r], [last.zl, next.zl, next.zr, last.zr], ASPHALT)
+      last = next
+    }
   }
   yield
   // …and one sheet under all of it. The opening shows whatever is behind it,
@@ -551,6 +564,8 @@ export function* appendEarthworks(sink: StructureSink, works: Earthworks): Steps
 /** Drawn before everything else, so the lid can close over what is inside. */
 export const INTERIOR_ORDER = -20
 export const LID_ORDER = -18
+/** The lid's name, for whoever has to close the ground again. */
+export const GROUND_LID = 'osm-ground-openings'
 
 export function structureMesh(sink: StructureSink, origin: P2): THREE.Mesh | null {
   if (sink.triangles === 0) return null
@@ -612,7 +627,7 @@ export function lidMesh(positions: Float32Array, origin: P2): THREE.Mesh | null 
   }
   material.customProgramCacheKey = () => 'ground-lid'
   const mesh = new THREE.Mesh(g, material)
-  mesh.name = 'osm-ground-openings'
+  mesh.name = GROUND_LID
   mesh.position.set(origin.x, origin.y, 0)
   mesh.renderOrder = LID_ORDER
   mesh.userData.noShadow = true

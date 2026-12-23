@@ -1981,7 +1981,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
    * camera may look up from below) going through it is the point. */
   const travelGroundAt = (x: number, z: number): number | null =>
     (geoSystemInstance?.isActive() && world.camera.controls.maxPolarAngle <= Math.PI / 2
-      ? geoSystemInstance.groundAtWorld(x, z) : null)
+      ? geoSystemInstance.walkHeightAt(x, z) : null)
   const navRay = new THREE.Raycaster()
   const navNdc = new THREE.Vector2()
   function aimNavRay(x: number, y: number): THREE.Ray {

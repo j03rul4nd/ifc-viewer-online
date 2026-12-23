@@ -2247,8 +2247,10 @@ export function* linearLayerSteps(
     // Edge faces down both sides. On the ground this is a kerb; held clear of
     // it, the same faces are the deck's fascia — see `deck-profile`.
     // The walls of a ramp up to a bridge are not here: see road-structures.
+    // Nor has the road of an open cut any: the bed goes on beside it.
+    const mx = (l0.x + l1.x + r0.x + r1.x) / 4, my = (l0.y + l1.y + r0.y + r1.y) / 4
     const faces = positions.length / 3
-    for (const [e0, e1] of [[l0, l1], [r1, r0]] as const) {
+    if (!works || zoneAt(mx, my) !== 'open') for (const [e0, e1] of [[l0, l1], [r1, r0]] as const) {
       const z0 = structuralZ(e0.x, e0.y) + lift
       const z1 = structuralZ(e1.x, e1.y) + lift
       const b0 = z0 - drop
@@ -2263,8 +2265,7 @@ export function* linearLayerSteps(
         colors.push(c[0], c[1], c[2])
       }
     }
-    // With the asphalt they belong to: left in the ground's stack, the kerbs of
-    // an open cut were drawn under the closed ground, that is, never.
+    // With the asphalt they belong to.
     routeFrom(faces, quad)
 
     if (deck.soffit) {

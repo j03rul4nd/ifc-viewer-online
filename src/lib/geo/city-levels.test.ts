@@ -181,6 +181,27 @@ describe('a tunnel mouth', () => {
   })
 })
 
+describe('the street past the top of a ramp', () => {
+  it('lies under the asphalt where the ground slopes across, too', () => {
+    // 8 % each way: across the avenue, which runs from south-west to north-east.
+    const o = latLonToNormalized(41.401583, 2.184583)
+    const flat = groundFrameFor(site('tunnel mouth').opts)
+    const relief = (nx: number, ny: number): number => ((nx - o.nx) - (ny - o.ny)) / flat.mToN * 0.08
+    const s = scene(mouth, 41.401583, 2.184583, relief)
+    const frame = groundFrameFor(s.opts)
+    let seen = 0
+    buildLinearLayer(s.features, 'road', s.opts)!.object.traverse((q) => {
+      if (q.name !== 'osm-road-structures') return
+      const g = (q as THREE.Mesh).geometry, p = g.getAttribute('position'), c = g.getAttribute('color')
+      for (let i = 0; i < p.count; i++) if (Math.abs(c.getX(i) - 0.24) < 1e-6 && Math.abs(c.getZ(i) - 0.26) < 1e-6) {
+        seen++
+        expect((p.getZ(i) - frame.groundZ(p.getX(i) + q.position.x, p.getY(i) + q.position.y)) / frame.mToN).toBeLessThan(0.02)
+      }
+    })
+    expect(seen).toBeGreaterThan(0)
+  })
+})
+
 describe('a street under a line on an embankment', () => {
   const s = site('embankment')
   it('stays at grade, through the bank', () => {
