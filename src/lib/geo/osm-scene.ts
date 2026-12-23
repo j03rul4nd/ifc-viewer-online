@@ -1809,7 +1809,7 @@ function* linearLayerSteps(
    */
   let footprintIndex: ReturnType<typeof buildFootprintIndex> | null = null
   const clearanceOpts = { margin: 0.5 * mToN, minHalf: 1.5 * mToN, step: 1.5 * mToN }
-  const clearNetwork = <N extends { ribbons: RoadRibbon[]; junctions: RoadJunctionSurface[] }>(net: N): N => {
+  const clearNetwork = function* <N extends { ribbons: RoadRibbon[]; junctions: RoadJunctionSurface[] }>(net: N): Steps<N> {
     if (!footprintIndex) {
       const rings: Array<ReadonlyArray<{ x: number; y: number }>> = []
       for (const f of features) {
@@ -1819,13 +1819,16 @@ function* linearLayerSteps(
       }
       for (const r of opts.solidFootprints ?? []) rings.push(r)
       footprintIndex = buildFootprintIndex(rings, 50 * mToN)
+      yield
     }
     if (footprintIndex.size === 0) return net
     const idx = footprintIndex
-    const ribbons = net.ribbons.map((r) => {
+    const ribbons: RoadRibbon[] = []
+    for (const r of net.ribbons) {
       const structure = opts.vertical?.get(r.sourceId)?.structure ?? 'ground'
-      return structure === 'ground' ? clearRibbon(r, idx, clearanceOpts) : r
-    })
+      ribbons.push(structure === 'ground' ? clearRibbon(r, idx, clearanceOpts) : r)
+      yield
+    }
     const onGround = (id: string) => (opts.vertical?.get(id)?.structure ?? 'ground') === 'ground'
     const junctions = net.junctions.map((j) =>
       j.sourceIds.every(onGround) ? clearJunction(j, idx, clearanceOpts.margin) : j)
@@ -2615,7 +2618,7 @@ function* linearLayerSteps(
     lift = baseLift + CLASS_LIFT_M[cls] * mToN
     const rawNetwork = yield* roadNetworkSteps(classWays, { mToN })
     // Surveyed footprints beat guessed road widths: see road-clearance.
-    const network = kind === 'road' ? clearNetwork(rawNetwork) : rawNetwork
+    const network = kind === 'road' ? yield* clearNetwork(rawNetwork) : rawNetwork
     // Class-wide fallback, still used by the paths that do not go through the
     // road network (rail alignments, area ways). Ribbons override it per way.
     const drop = ROAD_CLASS_KERB_M[cls] * mToN
