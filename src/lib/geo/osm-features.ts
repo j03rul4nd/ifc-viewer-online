@@ -61,6 +61,9 @@ import {
   type HydroStructure, type JoinPatch, type WaterRegime,
 } from './hydro-network'
 
+import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
+import { handrailSides, stairRampM } from './stair-flight'
+
 export type FeatureKind =
   | 'building' | 'water' | 'green' | 'sand' | 'rock' | 'tree' | 'bridge' | 'road' | 'rail'
   | 'signal' | 'pier' | 'furniture' | 'barrier'
@@ -83,6 +86,11 @@ export type FurnitureKind =
   // Park furniture: a statue or bust on its pedestal, a piece of play
   // equipment, a pergola. Ciutadella alone maps 25 artworks and 14 memorials.
   | 'artwork' | 'playground' | 'shelter'
+  // Where the street opens downwards: a metro entrance, the stairs of an
+  // underpass, a street lift. Furniture because that is what it is on the map —
+  // a thing standing on the pavement — and a kind of its own would be a new
+  // switch, token and translation for a handful of objects.
+  | 'street_access'
 
 /** What an artwork node is, as far as its silhouette goes. */
 export type ArtworkKind = 'statue' | 'bust' | 'sculpture'
@@ -183,6 +191,8 @@ export interface FeatureStyle {
    * way a seated person looks; for a signal, the way its lenses point.
    */
   directionDeg?: number
+  /** For furniture 'street_access': which way down, from where — see metro-entrance. */
+  access?: StreetAccess
   /** `lamp_mount`: `pole`, `wall`, `suspended`… a wall lamp has no column. */
   lampMount?: string
   /** For furniture 'artwork'. */
@@ -211,6 +221,10 @@ export interface FeatureStyle {
   /** Preserve vertical pedestrian access semantics through parsing. */
   accessKind?: 'stairs' | 'escalator' | 'elevator'
   stepCount?: number
+  /** Stairs: which edges carry a handrail; undefined when nobody said. */
+  handrail?: { left: boolean; right: boolean; centre: boolean }
+  /** Stairs: width of the ramp strip beside the steps, metres. */
+  stairRampM?: number
   /** Preserve basin semantics; a lake must never acquire invented fountain jets. */
   waterKind?: 'fountain' | 'pond' | 'lake' | 'river' | 'other'
   /** Flowing (river, canal), still (lake, pond, reservoir) or tidal (lagoon). */
@@ -629,7 +643,7 @@ const ROAD_DEFAULT_WIDTH: Record<string, number> = {
   primary: 10, primary_link: 6, secondary: 9, secondary_link: 6,
   tertiary: 8, tertiary_link: 5.5, unclassified: 6.5, residential: 6.5,
   living_street: 5.5, service: 4, pedestrian: 5, footway: 2,
-  path: 1.6, cycleway: 2.2, track: 3, steps: 1.6,
+  path: 1.6, cycleway: 2.2, track: 3, steps: 2,
 }
 
 /**
@@ -646,6 +660,9 @@ export function roadWidth(tags: Record<string, string> | undefined): number {
     const shoulder = cls.startsWith('motorway') || cls.startsWith('trunk') ? 2.5 : 0.6
     return Math.min(40, lanes * 3.2 + shoulder)
   }
+  // A stair with a street's name IS the street: it fills the gap between two
+  // rows of houses. The default is the flight at the end of a garden path.
+  if (cls === 'steps' && t['name'] && !(t['conveying'] && t['conveying'] !== 'no')) return NAMED_STEPS_WIDTH_M
   const base = ROAD_DEFAULT_WIDTH[cls] ?? 6
   // A FOOTWAY ON A BRIDGE IS NOT A GARDEN PATH.
   //
@@ -668,6 +685,9 @@ export function roadWidth(tags: Record<string, string> | undefined): number {
   }
   return base
 }
+
+/** Estimated width of a stair that is a street of its own, metres. */
+const NAMED_STEPS_WIDTH_M = 3.2
 
 /** True where the tags put a way clear of the ground on a structure. */
 function isElevated(t: Record<string, string>): boolean {
@@ -1168,6 +1188,7 @@ export function furnitureKindOf(t: Record<string, string>): FurnitureKind | unde
   if (t['leisure'] === 'picnic_table') return 'bench'
   if (t['highway'] === 'street_lamp') return 'street_lamp'
   if (t['barrier'] === 'bollard') return 'bollard'
+  if (t['railway'] === 'subway_entrance') return 'street_access'
   return undefined
 }
 
@@ -1495,6 +1516,8 @@ export function resolveFeatureStyle(
       accessKind: t['highway'] === 'elevator' ? 'elevator' : t['highway'] === 'steps'
         ? (t['conveying'] && t['conveying'] !== 'no' ? 'escalator' : 'stairs') : undefined,
       stepCount: /^\d+$/.test(t['step_count'] ?? '') ? Math.min(1000, Number(t['step_count'])) : undefined,
+      handrail: t['highway'] === 'steps' ? handrailSides(t) : undefined,
+      stairRampM: t['highway'] === 'steps' ? stairRampM(t) || undefined : undefined,
       // A floor mosaic is laid stone even when nobody tagged its surface.
       surface: normalizeSurface(t['surface']) ?? (isPavedArtwork(t) ? 'paving_stones' : undefined),
       roadClass: roadClass(t),
@@ -1804,6 +1827,16 @@ export function parseOsmFeatures(
    * district would converge on 8 m, which is the bug this replaces.
    */
   const heightPrior = buildHeightPrior(collectHeightSamples(elements))
+  // Read off the raw reply: the corridors that say which stairs go under the
+  // street are indoor ways, and the loop below discards those.
+  const streetAccess = resolveStreetAccess(elements)
+  const pushAccess = (id: string, point: LatLonPoint, access: StreetAccess, tags?: Record<string, string>): void => {
+    out.push({
+      id, kind: 'furniture', point, height: { heightM: 1, minHeightM: 0, estimated: true },
+      style: { roofShape: 'flat', roofHeightM: 0, furniture: 'street_access', access },
+      name: tags?.['name'], label: access.kind === 'metro' ? 'Metro entrance' : undefined,
+    })
+  }
 
   // PROVENANCE. Every feature pushed while an element is being processed
   // belongs to that element; they are stamped at the start of the next
@@ -1891,6 +1924,24 @@ export function parseOsmFeatures(
         ? 'coastline-consumed-into-sea' : 'no-classifier-claims-it')
       continue
     }
+    if (el.type === 'node' && streetAccess.nodes.has(el.id)) {
+      const access = streetAccess.nodes.get(el.id)!
+      // A lift keeps its shaft feature below as well: the same node may serve a footbridge.
+      pushAccess(access.lift ? `n${el.id}#down` : `n${el.id}`, { lat: el.lat!, lon: el.lon! }, access, el.tags)
+      if (el.tags?.['highway'] !== 'elevator') continue
+    }
+    if (el.type === 'way' && streetAccess.buried.has(el.id)) {
+      // Under the street. Laid on the pavement — which is what happened — the
+      // stairs of a station lay about the square above it like dropped ladders.
+      const access = streetAccess.passages.get(el.id)
+      if (access) pushAccess(`w${el.id}`, access.head!, access, el.tags)
+      else drop(el, 'accept', 'stairs-under-the-street')
+      continue
+    }
+    if (el.type === 'way' && streetAccess.parapets.has(el.id)) {
+      drop(el, 'accept', 'drawn-as-stairwell-parapet')
+      continue
+    }
     // Off-surface features are dropped here rather than in `classifyFeature`,
     // which answers what a thing IS: a culverted stream is still a stream. What
     // counts as "drop" depends on the kind — a road in a tunnel is kept and
@@ -1909,6 +1960,16 @@ export function parseOsmFeatures(
       if (Number.isFinite(el.lat) && Number.isFinite(el.lon)) {
         out.push({id:`n${el.id}`,kind:'road',point:{lat:el.lat!,lon:el.lon!},height,style})
       }
+      continue
+    }
+    // A shaft mapped by its outline is still a shaft: as a way it was ribboned,
+    // a 6 m wide loop of asphalt round a 2 m lift.
+    if (style.accessKind === 'elevator' && el.type === 'way') {
+      const pts = (el.geometry ?? []).filter((q) => q && Number.isFinite(q.lat) && Number.isFinite(q.lon))
+      if (pts.length < 2) { drop(el, 'geometry', 'fewer-than-two-points'); continue }
+      const lift = streetAccess.liftWays.get(el.id)
+      if (lift) pushAccess(`w${el.id}#down`, lift.at, lift.access, el.tags)
+      out.push({ id: `w${el.id}`, kind: 'road', point: isClosed(pts) && pts.length > 3 ? ringCentre(pts) : pts[0], height, style })
       continue
     }
 
@@ -2590,7 +2651,9 @@ export function buildFeaturesQuery(
     ],
     // Access must survive a dense street result cap. Duplicate ways are removed
     // by the parser; elevators were previously never requested at all.
-    [`way["highway"="steps"](${b});node["highway"="elevator"](${b});`, Math.round(maxElements * 0.03)],
+    [`way["highway"="steps"](${b});node["highway"="elevator"](${b});`
+      // The way down from the street: 25 nodes round a large metro interchange.
+      + `node["railway"="subway_entrance"](${b});`, Math.round(maxElements * 0.03)],
     // For the flood simulation (osm-hydro): watercourses that are gone — a
     // river culverted or filled in still shapes where water goes — and the
     // dykes and flood walls that hold it back. A handful of ways per site; the

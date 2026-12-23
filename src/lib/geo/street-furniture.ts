@@ -185,6 +185,7 @@ function* furniturePlanSteps(
   const out: FurniturePlan[] = []
   for (const f of features) {
     if (f.kind !== 'furniture' || !f.point || !f.style.furniture) continue
+    if (f.style.furniture === 'street_access') continue // metro-entrance builds these
     yield
     const p = toLocal(f.point)
     const seed = f.id
@@ -565,7 +566,8 @@ function frameFor(opts: StreetFurnitureOptions) {
   })
 }
 
-function localFrame(opts: StreetFurnitureOptions) {
+/** Local metres about the anchor: the frame every placed object here is built in. */
+export function localFrame(opts: StreetFurnitureOptions) {
   const frame = frameFor(opts)
   const mToN = frame.mToN
   const origin = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
@@ -850,19 +852,25 @@ export function createBarrierMaterial(): THREE.MeshStandardMaterial {
         // x: metres along, y: metres up from 15 cm below grade, z: pattern, w: panel height.
         float pat = floor(vFence.z + 0.5);
         float u = vFence.x, v = vFence.y, top = vFence.w;
+        // Metres per pixel. A bar thinner than a pixel is hit or missed at
+        // random, and a fence across the park became a trail of black noise:
+        // thin parts widen to one pixel, and the fill goes once it cannot be told.
+        float pu = fwidth(vFence.x), pv = fwidth(vFence.y);
         if (pat > 0.5 && pat < 1.5) {
           // Railing: bars 12 cm apart, a post every 2.5 m, a rail at the top
           // and one just above the ground.
           float bar = abs(fract(u / 0.12) - 0.5) * 0.12;
           float post = abs(fract(u / 2.5) - 0.5) * 2.5;
-          bool rails = v > top - 0.07 || (v > 0.27 && v < 0.33);
-          if (!(bar < 0.011 || post < 0.035 || rails)) discard;
+          bool rails = v > top - max(0.07, pv) || (pv < 0.05 && v > 0.27 && v < 0.33);
+          bool bars = pu < 0.04 && bar < max(0.011, 0.5 * pu);
+          if (!(bars || post < max(0.035, 0.5 * pu) || rails)) discard;
         } else if (pat > 1.5 && pat < 2.5) {
           // Chain link: a diamond mesh between posts every 3 m.
           float d1 = abs(fract((u + v) / 0.07) - 0.5);
           float d2 = abs(fract((u - v) / 0.07) - 0.5);
           float post = abs(fract(u / 3.0) - 0.5) * 3.0;
-          if (min(d1, d2) > 0.1 && post > 0.035 && v < top - 0.04) discard;
+          bool wires = max(pu, pv) < 0.02 && min(d1, d2) < 0.1;
+          if (!wires && post > max(0.035, 0.5 * pu) && v < top - max(0.04, pv)) discard;
         } else if (pat > 2.5) {
           // Guard rail: a steel band on posts every 2 m.
           float post = abs(fract(u / 2.0) - 0.5) * 2.0;
