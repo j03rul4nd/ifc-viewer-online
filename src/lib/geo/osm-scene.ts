@@ -72,7 +72,7 @@ import { buildFootprintIndex, clearCentreline, type FootprintIndex, reachTo } fr
 import { pavementRings, type PavementSide } from './street-pavement'
 import {
   islandSurfaces, streetSurfaceSteps, stripRings, triangulateSurface,
-  type P2, type StreetSurfaces, type SurfacePolygon,
+  type P2, type StreetSurfaceInput, type StreetSurfaces, type SurfacePolygon,
 } from './street-surface'
 import { groundCaps, groundRuns, groundTest, type GroundTest, type SurfaceSpan, type SurfaceStrip } from './street-plan'
 import { crossingGrid, kerbRuns, type KerbRun, KERB_HEIGHT_M, type CrossingAxis } from './street-kerbs'
@@ -123,6 +123,11 @@ const SURFACE_MATERIAL: Record<SurfaceLayerKind, SurfaceKind> = {
 }
 
 export interface LayerMeshOptions {
+  /**
+   * Who joins the streets into surfaces. Absent, it is done here. The app sends
+   * it to a worker (street-surface-runner), which only a sliced build can wait for.
+   */
+  joinStreets?: (input: StreetSurfaceInput) => Steps<StreetSurfaces>
   anchorLat: number
   /**
    * Site longitude. Only the canopy reads it, and only to decide what an
@@ -3092,7 +3097,7 @@ export function* linearLayerSteps(
       return [{ ...toStrip(span), link: !!st.link }]
     }))
     yield
-    const surfaces = yield* streetSurfaceSteps({ spans, caps, patches: [...gores.map((g) => g.outline), ...missing], pavement, walks, walkCaps, overPavement, soft, floors })
+    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...gores.map((g) => g.outline), ...missing], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
     streetLooks = looks
     for (const c of surfaces.carriageway) {

@@ -88,6 +88,8 @@ export interface StreetSurfaces {
   walks: Array<{ key: string; polygons: SurfacePolygon[] }>
   /** The carriageway's outline, asphalt on the LEFT of the direction of travel. */
   kerbs: KerbLine[]
+  /** The asphalt of each work tile, in clipper units: what the test below reads. */
+  asphalt: ReadonlyMap<string, Paths>
   /** Is this point on the ground-level carriageway? */
   onCarriageway(x: number, y: number): boolean
 }
@@ -453,6 +455,23 @@ class RingTest {
   }
 }
 
+/** The question 'is there asphalt here?', a tile's index built when first asked about. */
+export function asphaltTest(asphalt: ReadonlyMap<string, Paths>): (x: number, y: number) => boolean {
+  const T = TILE_M * MM
+  const tests = new Map<string, RingTest>()
+  return (x, y) => {
+    const X = x * MM, Y = y * MM
+    const id = `${Math.floor(X / T)}:${Math.floor(Y / T)}`
+    let test = tests.get(id)
+    if (!test) {
+      const rings = asphalt.get(id)
+      if (!rings) return false
+      tests.set(id, test = new RingTest(rings))
+    }
+    return test.has(X, Y)
+  }
+}
+
 /** Is there something of `test` beside segment `i`? Asphalt is on the left, so its pavement is a step to the RIGHT. */
 function beside(test: RingTest, path: Path, i: number, step: number): boolean {
   const a = path[i], b = path[(i + 1) % path.length]
@@ -604,7 +623,7 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
   const walks = new Map<string, SurfacePolygon[]>()
   const pavement: SurfacePolygon[] = []
   const pieces: KerbLine[] = []
-  const tests = new Map<string, RingTest>()
+  const asphalt = new Map<string, Paths>()
   const add = (map: Map<string, SurfacePolygon[]>, key: string, list: SurfacePolygon[]): void => {
     const has = map.get(key)
     if (has) for (const p of list) has.push(p)
@@ -629,7 +648,7 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
     // Coordinates a hair apart make slivers and nothing else.
     const outline = Clipper.CleanPolygons(shape, 0.015 * MM).filter((p) => p.length >= 3)
     const own = clip(ClipType.ctIntersection, outline, rect)
-    tests.set(id, new RingTest(own))
+    asphalt.set(id, own)
 
     // What is not plain asphalt keeps its own key; asphalt is the rest.
     const others: Path[] = []
@@ -718,10 +737,8 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
     pavement,
     walks: [...walks].map(([key, list]) => ({ key, polygons: list })).filter((c) => c.polygons.length > 0),
     kerbs,
-    onCarriageway(x, y) {
-      const X = x * MM, Y = y * MM
-      return tests.get(`${Math.floor(X / T)}:${Math.floor(Y / T)}`)?.has(X, Y) ?? false
-    },
+    asphalt,
+    onCarriageway: asphaltTest(asphalt),
   }
 }
 

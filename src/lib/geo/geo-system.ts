@@ -62,6 +62,7 @@ import {
   buildSurfaceLayerSliced, buildBridgeLayer, buildTreeLayerSliced, buildLinearLayerSliced, disposeLayer,
   solveSceneVerticalSliced, buildWaterMask, buildPierLayer, waterLevelM, type LayerMeshOptions,
 } from './osm-scene'
+import { streetSurfacesElsewhere } from './street-surface-runner'
 import { describeProfile, summariseProfiles } from './vertical-network'
 import {
   buildRoofPropLayer, groundFrameFor, seaDistanceFor,
@@ -3257,7 +3258,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         const linearOpts = key === 'road' && suppressContext
           ? { ...opts, solidFootprints: modelPlanPolygons(true) }
           : opts
-        const built = await buildLinearLayerSliced(features, key, linearOpts, { alive })
+        const built = await buildLinearLayerSliced(features, key, { ...linearOpts, joinStreets: streetSurfacesElsewhere }, { alive })
         if (built === undefined) return undefined
         reportSurfaceLoss(key, features, built)
         return { objects: built ? [built.object] : [] }

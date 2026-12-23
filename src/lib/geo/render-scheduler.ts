@@ -106,8 +106,9 @@ export async function runSliced<T>(steps: Steps<T>, opts: SliceOptions = {}): Pr
   for (;;) {
     const r = steps.next()
     if (r.done) return r.value
-    if (!timer.due()) continue
-    await yieldTo()
+    if (r.value) await r.value
+    else if (!timer.due()) continue
+    else await yieldTo()
     if (opts.alive && !opts.alive()) {
       steps.return(undefined as never)
       return undefined
