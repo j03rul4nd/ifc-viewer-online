@@ -134,7 +134,7 @@ describe('where a stair comes out on a street', () => {
     const xs = (r: StairRun) => r.centre.map((p) => (p.x - origin.nx) / mToN)
     const cut = clearOfRoad(run(), f, (p) => p.x < 3 || p.x > 18)!
     expect(xs(cut)[0]).toBeCloseTo(3, 0)
-    expect(xs(cut).at(-1)).toBeCloseTo(18, 0)
+    expect(xs(cut)[xs(cut).length - 1]).toBeCloseTo(18, 0)
     expect(cut.left[0].distanceTo(cut.right[0]) / mToN).toBeCloseTo(3, 3)
     expect(clearOfRoad(run(), f, () => false)).toMatchObject({ lift: 0.31 * mToN })
     // A drive across the middle is the drive's business.
