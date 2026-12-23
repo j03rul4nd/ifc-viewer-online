@@ -28,11 +28,6 @@ import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import { isBarcelona } from './barcelona-barris'
 import { appendRailDetail } from './rail-detail'
-import {
-  laneDividers, arrowOffsets, arrowPlacements, offsetByFraction,
-  parseTurnLanes, turnsForOffset, turnArrowQuads, TURN_ANGLES,
-  ARROW_SPACING_M, ARROW_LENGTH_M, ARROW_WIDTH_M, ARROW_STEM_M,
-} from './lane-markings'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
   jitter, foliageColor, variate, altitudeShape, clumpTone, lushAccent, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
@@ -82,13 +77,14 @@ import {
 import { groundCaps, groundRuns, groundTest, type GroundTest, type SurfaceSpan, type SurfaceStrip } from './street-plan'
 import { crossingGrid, kerbRuns, KERB_HEIGHT_M, type CrossingAxis } from './street-kerbs'
 import { SIDEWALK_TONE } from './sidewalks'
+import { drivesOnLeft } from './driving-side'
+import { reservedLanes } from './lane-tags'
+import { paintRoad, type PaintQuad } from './road-paint'
+import { paintPlan, type HoldPoint, type PaintPlan, type PlanSpan } from './paint-plan'
+import { crossingPlacer, sameCrossing } from './crossing-nodes'
 import { runToEnd, type Steps } from './steps'
 import { isSeaCut } from './coastline'
 import { runSliced, type SliceOptions } from './render-scheduler'
-import {
-  approachEnd, isSignalised, stopBarQuad,
-  STOP_LINE_M, STOP_SETBACK_M, SIGNAL_SEARCH_M,
-} from './stop-lines'
 import { deckProfile, PARAPET_T_M } from './deck-profile'
 import { appendBridgeRailing } from './bridge-railing'
 import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPoint, connectedDeck, railingOutsideElevators } from './bridge-access'
@@ -103,7 +99,7 @@ import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type
 import { levelAlongFn } from './level-along'
 import {
   ROAD_CLASS_ROUGHNESS, ROAD_CLASS_KERB_M, COVER_SPACING_M, SURFACE_ROUGHNESS,
-  type OsmFeature, type LatLonPoint, type RoadClass, type GreenCover,
+  type OsmFeature, type LatLonPoint, type RoadClass, type GreenCover, type CrossingMarkings,
 } from './osm-features'
 
 /** How much work a layer is allowed to spend on looking real. */
@@ -1565,12 +1561,17 @@ const CROWN_GAIN = 1.09
 const GUTTER_GAIN = 0.9
 /** Carriageways at least this wide get a centre line painted. */
 const CENTRE_LINE_MIN_WIDTH_M = 6.5
-/** Width of that line, metres — wider than reality so it survives at map scale. */
-const CENTRE_LINE_M = 0.34
-/** Width, stripe and gap of a broken lane divider, metres. */
-const LANE_LINE_M = 0.26
-const LANE_DASH_M = 3
-const LANE_GAP_M = 5
+/** Narrower than this a road is a drive, and nobody paints one. */
+const MIN_PAINTED_WIDTH_M = 2.8
+/** Roads whose edges are painted: the fast ones. */
+const EDGE_LINED = new Set(['motorway', 'trunk'])
+/** Paint over the asphalt it lies on, metres. */
+const PAINT_LIFT_M = 0.02
+/** Width of a crossing mapped only as a node: estimated, the usual zebra. */
+const CROSSING_NODE_M = 4
+const CROSSING_NODE_TONE: [number, number, number] = [0.82, 0.80, 0.72]
+/** The tint of a cycle lane painted on a carriageway. */
+const CYCLE_LANE_TONE: [number, number, number] = [0.36, 0.2, 0.17]
 /** Stripe and gap of a zebra, metres. */
 const ZEBRA_STRIPE_M = 0.55
 const ZEBRA_GAP_M = 0.45
@@ -2292,22 +2293,6 @@ export function* linearLayerSteps(
   const networkWays: Record<RoadClass, NetworkWay[]> =
     { vehicular: [], pedestrian: [], track: [] }
 
-  /**
-   * Mapped traffic signals, in the planar frame.
-   *
-   * Collected here rather than in the props layer because they are wanted for
-   * two different things: that layer draws the MASTS and is off by default,
-   * while a stop bar is paint on the carriageway and belongs to the road. A
-   * junction should read as signalised whether or not someone chose to stand
-   * poles in it.
-   */
-  const signalPoints: THREE.Vector2[] = []
-  for (const f of features) {
-    if (f.kind !== 'signal' || !f.point) continue
-    const { nx, ny } = latLonToNormalized(f.point.lat, f.point.lon)
-    signalPoints.push(new THREE.Vector2(nx, ny))
-  }
-
   /** Per-class grain, as vertex ranges into the merged geometry. */
   const roughBands: RoughnessBand[] = []
   /**
@@ -2357,6 +2342,34 @@ export function* linearLayerSteps(
   }
   /** Paint lies on asphalt, so it waits until the asphalt has been laid. */
   const paintLater: Array<() => void> = []
+  const addCrossing = (
+    line: THREE.Vector2[], half: number, markings: CrossingMarkings, tone: [number, number, number],
+    profile: ProfileSampler | null = null,
+  ): void => {
+    crossings.push({ line, half })
+    paintLater.push(() => {
+      activeProfile = profile
+      const stripe = (quad: THREE.Vector2[]): void => {
+        if (profile || onAsphalt(quad)) pushQuad(quad, tone, PAINT_LIFT_M * mToN)
+      }
+      if (markings === 'zebra') {
+        dashCentreline(line, half, ZEBRA_STRIPE_M * mToN, ZEBRA_GAP_M * mToN).forEach(stripe)
+      } else {
+        // `lines`, `dashes` and `dots` are NOT stripes across the path — they
+        // mark its two long EDGES, which is a different drawing entirely.
+        // Widths in NORMALIZED units, like `half`.
+        const edge = (EDGE_LINE_M / 2) * mToN
+        const [dash, gap] = markings === 'edges' ? [0, 0]
+          : markings === 'dashes' ? [EDGE_DASH_M, EDGE_DASH_GAP_M] : [EDGE_DOT_M, EDGE_DOT_GAP_M]
+        for (const side of [-1, 1]) {
+          const rail = offsetCentreline(densifyFor(line), side * (half - edge))
+          for (const quad of dash > 0
+            ? dashAlong(rail, edge, dash * mToN, gap * mToN) : bufferCentreline(rail, edge)) stripe(quad)
+        }
+      }
+      activeProfile = null
+    })
+  }
   const railSegments = kind==='rail' ? wanted.filter(f=>f.style.railKind!=='platform' && f.vertical?.structure!=='tunnel').flatMap(f=>{
     const line=projectRing(f.ring!)
     return line.slice(1).map((b,i)=>({a:line[i],b,id:f.id}))
@@ -2518,41 +2531,7 @@ export function* linearLayerSteps(
     // A crossing is paint on somebody else's asphalt: no surface, no kerb, just
     // the stripes, laid a hair above the carriageway it belongs to.
     if (f.style.crossing) {
-      crossings.push({ line, half })
-      paintLater.push(() => {
-      const markings = f.style.crossingMarkings ?? 'zebra'
-      if (markings === 'zebra') {
-        for (const quad of dashCentreline(
-          line, half, ZEBRA_STRIPE_M * mToN, ZEBRA_GAP_M * mToN,
-        )) {
-          if (onAsphalt(quad)) pushQuad(quad, tone, 0.03 * mToN)
-        }
-      } else {
-        // `lines`, `dashes` and `dots` are NOT stripes across the path — they
-        // mark its two long EDGES, which is a different drawing entirely.
-        // Barcelona states one of them on 56 crossing ways, `dots` alone on 37,
-        // and each was being painted as a zebra.
-        // In NORMALIZED units, like `half`. It was metres, which made each edge
-        // line ~40 million times too wide and offset it thousands of km off the
-        // map, where the ground subdivision then split it to its recursion
-        // cap: measured on the Glòries capture, 220 crossings came to 1.12
-        // million vertices — 81 % of the whole road layer — for paint nobody
-        // could see.
-        const edge = (EDGE_LINE_M / 2) * mToN
-        const [dash, gap] = markings === 'edges'
-          ? [0, 0]
-          : markings === 'dashes'
-            ? [EDGE_DASH_M, EDGE_DASH_GAP_M]
-            : [EDGE_DOT_M, EDGE_DOT_GAP_M]
-        for (const side of [-1, 1]) {
-          const rail = offsetCentreline(densifyFor(line), side * (half - edge))
-          const quads = dash > 0
-            ? dashAlong(rail, edge, dash * mToN, gap * mToN)
-            : bufferCentreline(rail, edge)
-          for (const quad of quads) if (onAsphalt(quad)) pushQuad(quad, tone, 0.03 * mToN)
-        }
-      }
-      })
+      addCrossing(line, half, f.style.crossingMarkings ?? 'zebra', tone)
       count++
       continue
     }
@@ -2869,11 +2848,7 @@ export function* linearLayerSteps(
    * which covers it from the side it cannot be seen from.
    */
   const pushKerbsAndPavement = function* (s: StreetSurfaces): Steps<void> {
-    const axes: CrossingAxis[] = crossings.flatMap(({ line, half }) => {
-      const pts = line.map(toLocal)
-      return pts.slice(1).map((b, i) => ({ a: pts[i], b, half: half / mToN }))
-    })
-    const near = crossingGrid(axes)
+    const near = crossingGrid(crossingAxes())
     const islands = islandSurfaces(s.kerbs, streetSoft)
     yield
     const runs = s.kerbs.flatMap((k) => kerbRuns(k, near))
@@ -2922,7 +2897,101 @@ export function* linearLayerSteps(
     }
   }
 
+  // ── Paint ──
+  const drivesLeft = drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0)
+  const planSpans = new Map<string, PlanSpan>()
+
+  /** Crossings mapped as nodes, then where every road's paint ends. */
+  const planPaint = function* (): Steps<PaintPlan | null> {
+    const net = nets.vehicular
+    if (!net) return null
+    for (const span of net.spans) {
+      const st = featureById.get(span.sourceId)?.style
+      const v = opts.vertical?.get(span.sourceId)
+      const off = v && v.structure !== 'ground' && v.structure !== 'covered'
+      planSpans.set(span.id, {
+        id: span.id, sourceId: span.sourceId, centre: span.centre.map(toLocal), halfWidths: span.halfWidths.map((h) => h / mToN),
+        trimStart: span.trimStart / mToN, trimEnd: span.trimEnd / mToN,
+        highway: st?.highway ?? '', link: !!st?.link, roundabout: !!st?.roundabout,
+        level: off ? `${v.structure}:${featureById.get(span.sourceId)?.vertical?.layer ?? 0}` : '',
+      })
+    }
+    yield
+    const list = [...planSpans.values()]
+    const pointOf = (f: OsmFeature): P2 => {
+      const { nx, ny } = latLonToNormalized(f.point!.lat, f.point!.lon)
+      return toLocal({ x: nx, y: ny })
+    }
+    const nodes = features.filter((f) => f.style.crossingNode && f.point)
+    if (nodes.length) {
+      const axes = crossingGrid(crossingAxes())
+      const drawn = (p: P2): CrossingAxis[] => axes({ x: p.x - 9, y: p.y - 9 }, { x: p.x + 9, y: p.y + 9 })
+      const place = crossingPlacer(list)
+      for (const f of nodes) {
+        yield
+        const at = pointOf(f)
+        const made = place(at)
+        // A crossing drawn as a way is the better survey of the same one.
+        if (!made || drawn(at).some((c) => sameCrossing(at, made, c))) continue
+        const span = net.spans.find((s) => s.id === made.id)
+        addCrossing([toMap(made.a), toMap(made.b)], (CROSSING_NODE_M / 2) * mToN, f.style.crossingNode!, CROSSING_NODE_TONE,
+          span && !tests.vehicular!.at(span, toMap(at).x, toMap(at).y) ? tests.vehicular!.profileOf(span) : null)
+      }
+    }
+    const holds: HoldPoint[] = features
+      .filter((f) => f.point && (f.style.hold || (f.kind === 'signal' && !f.style.pedestrianSignal)))
+      .map((f) => ({ at: pointOf(f), hold: f.style.hold ?? 'stop', direction: f.style.signalDirection }))
+    yield
+    return paintPlan(list, holds, crossingAxes())
+  }
+  const crossingAxes = (): CrossingAxis[] => crossings.flatMap(({ line, half }) => {
+    const pts = line.map(toLocal)
+    return pts.slice(1).map((b, i) => ({ a: pts[i], b, half: half / mToN }))
+  })
+
+  /** Everything painted on one span, in the local frame. */
+  const paintOf = (span: RoadSpan, paint: PaintPlan): PaintQuad[] | null => {
+    const st = featureById.get(span.sourceId)?.style
+    const s = planSpans.get(span.id)
+    if (!st || !s) return null
+    const width = 2 * Math.min(...s.halfWidths)
+    const surface = st.surface
+    if (width < MIN_PAINTED_WIDTH_M || (surface !== undefined && surface !== 'asphalt' && surface !== 'concrete')) return null
+    if (s.highway === 'service' && st.lanes === undefined) return null
+    const ends = paint.ends(s)
+    if (!ends) return null
+    const oneway = !!st.oneway, reverse = !!st.onewayReverse
+    const reserved = st.laneTags ? reservedLanes(st.laneTags, { lanes: st.lanes, oneway, reverse, drivesLeft }) : null
+    const free = paint.owns(s)
+    const test = tests.vehicular!, whole = test.whole(span)
+    const owns = (x: number, y: number): boolean => {
+      if (!free(x, y)) return false
+      if (!whole) { const v = toMap({ x, y }); if (!test.at(span, v.x, v.y)) return true }
+      return !streets || streets.onCarriageway(x, y)
+    }
+    const room = width - (reserved ? reserved.cycle[0] + reserved.cycle[1] : 0)
+    const cycle = reserved && room >= 2.6 * Math.max(1, st.lanes ?? (oneway ? 1 : 2)) - 0.6 ? reserved.cycle : undefined
+    return paintRoad({
+      centre: s.centre, halfWidths: s.halfWidths, lanes: st.lanes, oneway, reverse,
+      turns: st.turnLanes, turnsBack: st.turnLanesBackward,
+      centreLine: !oneway && width >= CENTRE_LINE_MIN_WIDTH_M,
+      edgeLines: EDGE_LINED.has(s.highway),
+      start: ends.start, end: ends.end, drivesLeft, busLanes: reserved?.bus, cycle,
+    }, owns)
+  }
+  /** Lay one painted quad, cut along its length where the ground or a deck bends. */
+  const pushPaint = ({ quad, tone }: PaintQuad): void => {
+    const [a, b, c, d] = quad.map(toMap)
+    const colour = tone === 'cycle' ? CYCLE_LANE_TONE : CENTRE_LINE_TONE
+    const up = tone === 'cycle' ? 0.01 : PAINT_LIFT_M
+    const ts = [0, ...cutsFor(a.clone().lerp(d, 0.5), b.clone().lerp(c, 0.5)), 1]
+    for (let i = 0; i < ts.length - 1; i++) {
+      pushQuad([a.clone().lerp(b, ts[i]), a.clone().lerp(b, ts[i + 1]), d.clone().lerp(c, ts[i + 1]), d.clone().lerp(c, ts[i])], colour, up * mToN)
+    }
+  }
+
   let streets: StreetSurfaces | null = null
+  let plan: PaintPlan | null = null
   if (kind === 'road') {
     for (const cls of ROAD_CLASSES) {
       if (networkWays[cls].length === 0) continue
@@ -2931,6 +3000,7 @@ export function* linearLayerSteps(
       yield
     }
     streets = yield* streetsOnGround()
+    plan = yield* planPaint()
   }
 
   // Carriageways first, then the softer surfaces over them. The parts that lie
@@ -3053,105 +3123,8 @@ export function* linearLayerSteps(
           [ribbon.tone, ribbon.tone, ribbon.tone, ribbon.tone])
       }
 
-      // Markings run along the TRIMMED centreline, so no paint is left crossing
-      // a junction — the one place where a road has no centre line in reality.
-      if (ribbon.centreLine && !ribbon.oneway) {
-        // Densified like the asphalt under it. Paint buffered off the RAW
-        // centreline is a straight chord over a curved surface — it floats on
-        // the crest of a hill and sinks into the dip, and on a bridge ramp it
-        // cuts straight through the deck.
-        for (const quad of bufferCentreline(densifyFor(ribbon.centre), (CENTRE_LINE_M / 2) * mToN)) {
-          pushQuad(quad, CENTRE_LINE_TONE, 0.02 * mToN)
-        }
-      }
-      // Broken lane dividers where the lane count is actually mapped. This is
-      // the difference between "a wide grey ribbon" and "a four-lane avenue".
-      //
-      // Which offsets are defensible is decided in `lane-markings`, not here:
-      // an odd lane count on a TWO-WAY road returns none, because 3 lanes is
-      // 2+1 or 1+2 and the data does not say which.
-      const isCarriageway = ribbon.lanes !== undefined || ribbon.centreLine
-
-      /**
-       * A lane's own line, ready to take paint.
-       *
-       * Two things have to happen in this order and neither is optional.
-       * OFFSET FIRST, by a fraction of the per-vertex half-width, so the line
-       * opens with the carriageway through a flare instead of staying at the
-       * width the ribbon started with — `halfWidths` tapers precisely so this
-       * can be followed. THEN DENSIFY, for the reason the centre line above
-       * already densifies: paint laid on the raw centreline is a straight chord
-       * over a curved surface, so it floats on the crest of a hill, sinks into
-       * the dip and cuts through the deck on a bridge ramp. Densifying first
-       * would break the offset, because `halfWidths` is indexed against the
-       * ORIGINAL vertices and inserting points silently shifts every width by
-       * one.
-       */
-      const laneLine = (frac: number): THREE.Vector2[] =>
-        densifyFor(frac === 0
-          ? ribbon.centre
-          : offsetByFraction(ribbon.centre, ribbon.halfWidths, frac))
-
-      for (const frac of laneDividers(ribbon.lanes ?? 0, ribbon.oneway ?? false)) {
-        for (const quad of dashCentreline(
-          laneLine(frac), (LANE_LINE_M / 2) * mToN, LANE_DASH_M * mToN, LANE_GAP_M * mToN,
-        )) {
-          pushQuad(quad, CENTRE_LINE_TONE, 0.02 * mToN)
-        }
-      }
-
-      // Direction of travel — the best-attested fact about a Shanghai
-      // carriageway and the one the scene never said anything about. `oneway`
-      // is mapped on 79.8% of vehicular ways in the measured district against
-      // 63.7% for `lanes`, so an arrow is drawn on the centreline even where the
-      // lane count is unknown: it states direction, which is what was mapped,
-      // and nothing about how many lanes carry it.
-      //
-      // These are plain direction arrows, never turn arrows. `turn:lanes` is
-      // mapped on ZERO ways here, so a left-turn head in the left lane would be
-      // a guess about a junction — and a wrong one is worse than a bare lane.
-      if (isCarriageway && ribbon.oneway) {
-        // Turn indications where the survey states them. `turn:lanes` is
-        // validated against the lane count and discarded whole on a mismatch —
-        // see `parseTurnLanes`. Where it is absent the arrows stay plain
-        // direction arrows, which is what `oneway` alone supports.
-        const perLane = parseTurnLanes(ribbon.turnLanes, ribbon.lanes ?? 0)
-        const offsets = arrowOffsets(ribbon.lanes, true)
-        offsets.forEach((frac, i) => {
-          const turns = perLane ? turnsForOffset(perLane, i, ribbon.onewayReverse) : []
-          const angles = turns.map((t) => TURN_ANGLES[t]).filter((a) => a !== undefined)
-          for (const place of arrowPlacements(
-            laneLine(frac), ARROW_SPACING_M * mToN, ARROW_LENGTH_M * mToN,
-            ribbon.onewayReverse,
-          )) {
-            for (const quad of turnArrowQuads(
-              place, ARROW_LENGTH_M * mToN, ARROW_WIDTH_M * mToN, ARROW_STEM_M * mToN,
-              angles,
-            )) {
-              pushQuad(quad, CENTRE_LINE_TONE, 0.02 * mToN)
-            }
-          }
-        })
-      }
-
-      // The stop bar, where a signal is actually mapped near the end traffic
-      // arrives at. This is the one marking that tells a crossroads apart from
-      // a forecourt, and the position is not invented: the node solver already
-      // trimmed the ribbon back to the edge of the conflict area, so the bar
-      // just sits behind that end. Nothing is drawn at an unsignalised junction
-      // — a stop bar there would assert a priority OSM never stated.
-      if (isCarriageway && cls === 'vehicular' && signalPoints.length > 0) {
-        const end = approachEnd(ribbon)
-        if (end) {
-          const at = end === 'end' ? ribbon.centre[ribbon.centre.length - 1] : ribbon.centre[0]
-          if (isSignalised(at, signalPoints, SIGNAL_SEARCH_M * mToN)) {
-            const bar = stopBarQuad(
-              ribbon, end, STOP_SETBACK_M * mToN, STOP_LINE_M * mToN,
-            )
-            if (bar) pushQuad(bar, CENTRE_LINE_TONE, 0.02 * mToN)
-          }
-        }
-      }
+      const roadPaint = span && plan ? paintOf(span, plan) : null
+      if (roadPaint) for (const q of roadPaint) pushPaint(q)
 
       // Close this ribbon's grain band. Its markings are inside it on purpose:
       // paint takes the grain of the surface it is painted on.
