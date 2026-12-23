@@ -15,8 +15,8 @@ export function entryLabel(e: QuickEntry, tx: Tx, round = false): string {
 }
 
 export function EntryIcon({ e, size = 14 }: { e: Pick<QuickEntry, 'kind' | 'id'>; size?: number }) {
-  if (e.kind === 'section') { const S = SECTIONS.find((x) => x.id === e.id)?.icon ?? Clock; return <S aria-hidden size={size} /> }
-  return e.kind === 'project' ? <FolderKanban aria-hidden size={size} /> : <FileText aria-hidden size={size} />
+  if (e.kind === 'section') { const S = SECTIONS.find((x) => x.id === e.id)?.icon ?? Clock; return <S aria-hidden className="shrink-0" size={size} /> }
+  return e.kind === 'project' ? <FolderKanban aria-hidden className="shrink-0" size={size} /> : <FileText aria-hidden className="shrink-0" size={size} />
 }
 
 /** Drop entries whose section no longer exists or is not open to this person. */

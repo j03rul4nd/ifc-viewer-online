@@ -62,7 +62,11 @@ export function nameLikeness(a: string, b: string): number {
 
 /** A name for a new project: what IfcProject says, or the part of the file name a person would read. */
 export function suggestName(f: Pick<FileFacts, 'fileName' | 'projectName'>): string {
-  if (f.projectName) return f.projectName
+  if (f.projectName) {
+    // "Hospital - Architecture": the project will hold the other disciplines too.
+    const m = /^(.{3,}?)\s*[-–—|:·,(]\s*(\S+?)(?:\s+(?:model|modelo))?\)?$/i.exec(f.projectName)
+    return m && TRADE_WORD.test(m[2]) ? m[1].trim() : f.projectName
+  }
   const stem = fileStem(f.fileName), code = containerCode(f.fileName)
   if (code) return stem.split(/[-_\s]+/)[0].length > 1 ? stem.split(/[-_\s]+/)[0] : code
   const words = stem.replace(DATES, ' ').replace(/\((?:copy|copia|\d+)\)/gi, ' ').split(/[_\-.\s()[\]]+/).filter((t) => t && !SUFFIX(t) && !TRADE_WORD.test(t) && !/^(?:rev|version|ver|copy|copia)$/i.test(t))

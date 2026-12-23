@@ -88,7 +88,8 @@ export default function RoundShell() {
   const bar = lines.filter((l) => l !== asking)
   const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || l.state === 'asking')
   // Where the person was when they said yes: the round opens by itself only if they are still there.
-  const stayed = useRef(new Map<number, string>())
+  const stayed = useRef(new Map<number, string>()), now = useRef(lines)
+  now.current = lines
   const note = (id: number): void => { stayed.current.set(id, location.pathname) }
 
   useEffect(() => { for (const l of lines) if (l.state === 'working' && !stayed.current.has(l.id)) note(l.id) }, [lines])
@@ -97,6 +98,8 @@ export default function RoundShell() {
     stayed.current.delete(l.id)
     // Never over something open, and not while another file still needs an answer.
     if (!idle || !l.result || from !== location.pathname || document.querySelector('[role="dialog"]')) return
+    // Three disciplines dropped together: the round that opens lists the others.
+    for (const x of now.current) if (x.state === 'done' && x.result?.projectId === l.result.projectId && x.result.kept !== false) session.close(x.id)
     session.close(l.id)
     openWorkspace(roundPath(l.result.projectId, l.result.deliveryId))
   }), [])
@@ -108,8 +111,8 @@ export default function RoundShell() {
     return () => removeEventListener('beforeunload', ask)
   }, [busy])
 
-  const now = lines.find((l) => l.state === 'working')
-  const said = asking || !now ? lines.filter((l) => l.state === 'done' || l.state === 'failed').map((l) => `${l.name}: ${l.state === 'done' ? r('The round is ready.') : troubleText(r, l)}`).pop() ?? '' : `${now.where ?? now.name}: ${stepText(r, now)}`
+  const doing = lines.find((l) => l.state === 'working')
+  const said = asking || !doing ? lines.filter((l) => l.state === 'done' || l.state === 'failed').map((l) => `${l.name}: ${l.state === 'done' ? r('The round is ready.') : troubleText(r, l)}`).pop() ?? '' : `${doing.where ?? doing.name}: ${stepText(r, doing)}`
   return (
     <>
       {over && (

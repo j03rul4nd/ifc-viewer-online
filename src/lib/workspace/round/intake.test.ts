@@ -35,6 +35,11 @@ describe('names', () => {
   })
   it('a name for the new project', () => {
     const name = (fileName: string, projectName = ''): string => suggestName({ fileName, projectName })
+    // The discipline is not part of the project's name, only after a separator.
+    expect(name('a.ifc', 'Hotel Vela, Barcelona - Architecture')).toBe('Hotel Vela, Barcelona')
+    expect(name('a.ifc', 'Hospital (Estructura)')).toBe('Hospital')
+    expect(name('a.ifc', 'Torre - Sant Pau')).toBe('Torre - Sant Pau')
+    expect(name('a.ifc', 'Escuela de Arquitectura')).toBe('Escuela de Arquitectura')
     expect(name('x.ifc', 'Duplex Apartment')).toBe('Duplex Apartment')
     expect(name('Torre_Norte_ARQ_v03.ifc')).toBe('Torre Norte')
     expect(name('Hospital Sant Pau - EST - 2026-12-01 (2).ifc')).toBe('Hospital Sant Pau')
