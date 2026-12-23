@@ -41,6 +41,7 @@ import {
 } from './basemap/tile-quality'
 import { createVectorOverlay, VECTOR_TILE_PX } from './basemap/vector-overlay'
 import { createScreenLabelLayer, setLabelHorizonFactor, setLabelKeepBonus, type ScreenLabelLayer } from './basemap/screen-labels'
+import { createCovers, type Cover } from './basemap/screen-covers'
 import { getMapStyle } from './basemap/map-styles'
 import { sampleCoarseN } from './coarse-dem'
 import { TILE_NATURE, setNatureStyle } from './natural-ground-shader'
@@ -202,6 +203,8 @@ export function createBasemapEngine(): BasemapEngine {
   let labelOverlay: { regionKeyOfTexture?: (tex: unknown) => string | undefined } | null = null
   let labelKeepOut: (() => readonly THREE.Box3[]) | null = null
   let labelGround: ((x: number, z: number) => number | null) | null = null
+  /** What of the canvas is under the interface; names keep off it. */
+  let covers: (() => readonly Cover[]) | null = null
   const viewportCss = new THREE.Vector2()
   const tint = new THREE.Color(1, 1, 1)
   /** Last resolution handed to the tiles — re-sent only when it changes. */
@@ -247,6 +250,7 @@ export function createBasemapEngine(): BasemapEngine {
 
     setResolution(cam, r, density) {
       if (disposed) return
+      if (renderer !== r && typeof document !== 'undefined') covers = createCovers(r.domElement)
       renderer = r
       pixelRatio = density ?? (() => r.getPixelRatio())
       if (camera === cam) { lod = null; syncResolution() }
@@ -469,7 +473,7 @@ export function createBasemapEngine(): BasemapEngine {
     tiles.group.updateMatrixWorld()
     labels.update(camera, { width: viewportCss.x, height: viewportCss.y }, keys,
       Math.min(2, pixelRatio()), tiles.group.matrixWorld, labelKeepOut?.(),
-      groundYUnderCamera(camera, tiles.group.matrixWorld), renderer.clippingPlanes, labelGround)
+      groundYUnderCamera(camera, tiles.group.matrixWorld), renderer.clippingPlanes, labelGround, covers?.())
   }
 
   const groundTmp = new THREE.Vector3()

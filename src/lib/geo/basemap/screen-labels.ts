@@ -98,6 +98,8 @@ export interface ScreenLabelLayer {
     clip?: readonly THREE.Plane[],
     /** World Y of the ground at a world X, Z; null where the map is flat. */
     groundAt?: ((x: number, z: number) => number | null) | null,
+    /** What of the view is under panels and buttons, CSS px (screen-covers). */
+    covers?: readonly ScreenBox[],
   ): void
   dispose(): void
   /** Dev diagnosis: what the layer holds right now. */
@@ -189,6 +191,14 @@ const SETTLE_MS = 220
 const TILES_QUIET_MS = 350
 /** …but never longer than this after the view settled. */
 const TILES_WAIT_MAX_MS = 1500
+/**
+ * How far a name keeps from the edge of the view and from what lies over it,
+ * CSS px. One that comes closer leaves; the last pixels take it to nothing, so
+ * not even a fast drag shows part of one.
+ */
+const CLEAR_PX = 8
+/** A new name needs a little more, or it would arrive only to leave again. */
+const CLEAR_NEW_PX = 14
 /** What stays of a name while the camera moves, by layer; the rest go. */
 const MOVING_OPACITY: Readonly<Record<string, number>> = { place: 0.32, 'water-name': 0.2 }
 
@@ -389,7 +399,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     setRegion(key, cands) { regions.set(key, cands); if (cands.length) regionsAt = performance.now() },
     removeRegion(key) { if (regions.delete(key)) regionsAt = performance.now() },
 
-    update(camera, viewport, visibleRegions, dpr, tileFrame, keepOut, groundY, clip, groundAt) {
+    update(camera, viewport, visibleRegions, dpr, tileFrame, keepOut, groundY, clip, groundAt, covers = []) {
       const now = performance.now()
       const rawDt = (now - lastT) / 1000
       const dt = Math.min(0.1, rawDt)
@@ -509,6 +519,9 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
           sx: ((v.x + 1) / 2) * viewport.width, sy,
         })
       }
+      const wasPlaced = new Set(placedKeys)
+      const clear = (it: ScreenItem): boolean =>
+        clearance(boxOf(it), viewport, covers) >= (wasPlaced.has(it.key) ? CLEAR_PX : CLEAR_NEW_PX)
       if (!moving) {
         frameSeen.copy(tileFrame)
         // The models are what the map is there for: no name over them.
@@ -525,11 +538,13 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         firstAsks = 0
         const inView = onScreen.filter((it) => {
           const e = entries.get(it.key)!
-          if (!SPOT_LAYERS.has(e.cand.layer.id)) return true
-          if (e.inView === null) firstAsks++
-          return e.inView === true
+          if (SPOT_LAYERS.has(e.cand.layer.id)) {
+            if (e.inView === null) firstAsks++
+            if (!e.inView) return false
+          }
+          return clear(it)
         })
-        placedKeys = placeScreenLabels(inView, MAX_VISIBLE, SCREEN_QUOTA, blocked, new Set(placedKeys), keepBonus)
+        placedKeys = placeScreenLabels(inView, MAX_VISIBLE, SCREEN_QUOTA, blocked, wasPlaced, keepBonus)
         placedAt = now
         lastHorizonM = horizonM
         lastBeyond = beyond
@@ -537,13 +552,12 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         const byKey = new Map(onScreen.map((it) => [it.key, it]))
         lastPlacedBoxes = placedKeys.map((key) => {
           const it = byKey.get(key)!
-          return { key, box: [it.sx - it.w / 2, it.sy - it.h / 2, it.sx + it.w / 2, it.sy + it.h / 2] as ScreenBox, distM: distOf.get(key) ?? 0 }
+          return { key, box: boxOf(it), distM: distOf.get(key) ?? 0 }
         })
         distOf.clear()
         for (const key of placedKeys) {
           const e = entries.get(key)!
           e.target = 1
-          e.sprite!.scale.set(e.w * perPx, e.h * perPx, 1)
         }
       }
 
@@ -555,8 +569,18 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
           ? Math.min(e.target, e.opacity + FADE_IN_PER_S * dt)
           : Math.max(e.target, e.opacity - FADE_OUT_PER_S * dt)
         if (e.sprite) {
-          e.sprite.material.opacity = e.opacity
-          e.sprite.visible = e.opacity > 0.01
+          let opacity = e.opacity
+          if (opacity > 0) {
+            // The view moves under names nothing re-places: keep their size and
+            // take them out before the edge or a panel cuts them.
+            e.sprite.scale.set(e.w * perPx, e.h * perPx, 1)
+            v.copy(e.sprite.position).project(camera)
+            opacity *= Math.min(1, Math.max(0, clearance(boxOf({
+              sx: ((v.x + 1) / 2) * viewport.width, sy: ((1 - v.y) / 2) * viewport.height, w: e.w, h: e.h,
+            }), viewport, covers) / CLEAR_PX))
+          }
+          e.sprite.material.opacity = opacity
+          e.sprite.visible = opacity > 0.01
         }
         if (e.opacity <= 0 && !live.has(k)) { dropSprite(e); entries.delete(k) }
       }
@@ -613,6 +637,25 @@ export function labelHorizonM(heightM: number, dirY: number, factor = HORIZON_FA
 export type ScreenBox = [number, number, number, number]
 /** A point on screen, CSS px. */
 export type ScreenPoint = [number, number]
+
+/** The rectangle of a name centred at (sx, sy). */
+export function boxOf(it: { sx: number; sy: number; w: number; h: number }): ScreenBox {
+  return [it.sx - it.w / 2, it.sy - it.h / 2, it.sx + it.w / 2, it.sy + it.h / 2]
+}
+
+/**
+ * Free space around a rectangle, CSS px: to the nearest edge of the view or of
+ * anything over it. Negative when part of it is outside or covered.
+ */
+export function clearance(
+  box: ScreenBox, viewport: { width: number; height: number }, covers: readonly ScreenBox[] = [],
+): number {
+  let free = Math.min(box[0], box[1], viewport.width - box[2], viewport.height - box[3])
+  for (const c of covers) {
+    free = Math.min(free, Math.max(c[0] - box[2], box[0] - c[2], c[1] - box[3], box[1] - c[3]))
+  }
+  return free
+}
 
 /** Convex hull of screen points (monotone chain). */
 export function convexHull(points: readonly ScreenPoint[]): ScreenPoint[] {

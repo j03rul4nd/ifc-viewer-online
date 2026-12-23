@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
-import { createScreenLabelLayer, labelKey, settleAnswer, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
+import { clearance, createScreenLabelLayer, labelKey, settleAnswer, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
 import type { LabelLayer } from './map-styles'
 
 // The layer needs a canvas to write on; only its measurements matter here.
@@ -139,5 +139,45 @@ describe('where a name stands', () => {
     }
     const y = shown(layer).map((s) => [Math.round(s.position.x), s.position.y]).sort((a, b) => a[0] - b[0])
     expect(y).toEqual([[-40, 0], [40, 25]])
+  })
+})
+
+describe('the edges of the view and the panels over it', () => {
+  it('measures the free space around a name', () => {
+    expect(clearance([10, 20, 110, 40], VIEW)).toBe(10)
+    expect(clearance([-5, 20, 95, 40], VIEW)).toBe(-5)
+    expect(clearance([100, 100, 200, 120], VIEW, [[230, 0, 400, 800]])).toBe(30)
+    expect(clearance([100, 100, 200, 120], VIEW, [[180, 110, 400, 800]])).toBeLessThan(0)
+  })
+
+  // 'A long name' is 91 px wide; 200 m away at 45 degrees a metre is about 2.4 px.
+  it('leaves out a name the edge or a panel would cut', () => {
+    const layer = createScreenLabelLayer()
+    const camera = lookingDown45()
+    layer.setRegion('r', [name('place', 'A long name', 0, 0), name('place', 'At the edge', -204, 0)])
+    run(layer, camera, SETTLED)
+    expect(layer.debug().placed.map((k) => k.split('|')[1])).toEqual(['A long name'])
+    // A panel opens over its right half.
+    for (let i = 0; i < SETTLED; i++) { now += 16; layer.update(camera, VIEW, new Set(['r']), 1, FRAME, [], null, [], null, [[520, 0, 1000, 800]]) }
+    expect(shown(layer)).toHaveLength(0)
+  })
+
+  it('never shows part of a name while the view is dragged past the edge', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [name('place', 'A long name', 0, 0)])
+    const camera = lookingDown45()
+    run(layer, camera, SETTLED)
+    let seen = 0
+    for (let i = 0; i < 40; i++) {
+      camera.position.x += 9
+      camera.updateMatrixWorld()
+      run(layer, camera, 1)
+      const s = layer.group.children[0] as THREE.Sprite | undefined
+      if (!s?.visible) continue
+      seen++
+      const x = ((s.position.clone().project(camera).x + 1) / 2) * VIEW.width
+      expect(x - 91 / 2).toBeGreaterThan(0)
+    }
+    expect(seen).toBeGreaterThan(5)
   })
 })
