@@ -135,7 +135,7 @@ const LazyPlansSite = React.lazy(() => import('./components/plans/PlansSite'))
 import type { SharedReportPayload } from './components/SharedReportView'
 import DemoGallery from './components/DemoGallery'
 import MobileBottomNav from './components/MobileBottomNav'
-import AddSheet, { AddButton } from './components/mobile/AddSheet'
+import AddSheet from './components/mobile/AddSheet'
 import { useAddMediaStore } from './stores/addMediaStore'
 import { readSharedFiles } from './lib/addmedia/share-target'
 import DualScreenPane, { DualScreenOffer } from './components/dual/DualScreenPane'
@@ -6297,10 +6297,7 @@ export default function App() {
                   )}
                   <div className="sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}</div>
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
-                    <>
-                      <AddButton raised={sceneModels.length > 0} />
-                      <AddSheet />
-                    </>
+                    <AddSheet />
                   )}
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
                   <MobileBottomNav
@@ -6376,6 +6373,9 @@ export default function App() {
       {showAddData && (
         <React.Suspense fallback={null}>
           <AddDataHub
+            onOpenMedia={!embedChrome.embed && tourMode !== 'playing' && !clientMode
+              ? () => useAddMediaStore.getState().setSheetOpen(true)
+              : undefined}
             onClose={() => setShowAddData(false)}
             onPick={addFromHub}
             onOpenPanel={(kind) => { setShowAddData(false); openDataPanel(kind) }}
