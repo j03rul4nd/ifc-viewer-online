@@ -1723,12 +1723,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       basemapQuality.reset()
       engine?.setQuality('balanced')
       engine?.setProvider(p)
-      for (const obj of layerObjects.get('water') ?? []) tintUnlit(obj, 'water')
+      repaintWater()
       // BUG-1 fix: the terrain drape follows the basemap provider. Heights are
       // untouched — redrape() only swaps the imagery texture.
       if (terrain) {
         const t = terrain
-        t.redrape(p).catch((err: unknown) => {
+        t.redrape(p).then(() => { if (terrain === t) repaintWater() }).catch((err: unknown) => {
           log.warn('terrain redrape failed:', err instanceof Error ? err.message : err)
         })
       }
@@ -1773,6 +1773,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (placement) applyPlacement(placement)
       // Re-apply sticky visuals (style/exaggeration survive rebuilds).
       if (terrainStyle !== 'imagery') patch.setStyle(terrainStyle)
+      repaintWater()
       if (terrainExaggeration !== 1) patch.setExaggeration(terrainExaggeration)
       // Detailed relief once its maps are baked — see setContextDetail.
       if (contextDetail !== 'simple') {
@@ -1793,6 +1794,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     setTerrainStyle(style) {
       terrainStyle = style
       terrain?.setStyle(style)
+      repaintWater()
     },
 
     setSubsurfaceMode(mode) {
@@ -3484,7 +3486,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   const STREET_KINDS: ReadonlySet<string> = new Set(['road', 'bridge'])
   const streetTint = new THREE.Color(1, 1, 1)
 
+  /** Water follows what lies under it, so it is painted again when that changes. */
+  function repaintWater(): void {
+    for (const obj of layerObjects.get('water') ?? []) tintUnlit(obj, 'water')
+  }
+
   function tintUnlit(object: THREE.Object3D, kind?: string): void {
+    // Without relief the flat map is under everything.
+    const mapUnder = terrain?.showsMap ?? true
     const tint = kind && STREET_KINDS.has(kind) ? streetTint : currentLightTint()
     object.traverse((o) => {
       const mesh = o as THREE.Mesh
@@ -3492,11 +3501,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       for (const m of materials) {
         const basic = m as THREE.MeshBasicMaterial
-        if (basic.name === 'surface-water') settleMapWater(basic.userData.uniforms, provider, currentLight()?.mapTint)
+        if (basic.name === 'surface-water') settleMapWater(basic.userData.uniforms, provider, currentLight()?.mapTint, mapUnder)
         if (!basic.isMeshBasicMaterial || basic.name === 'facade-unlit') continue
         // Water is the map's own water, in the map's own light (map-water).
         if (basic.userData.mapWater) {
-          paintMapWater(basic, provider, currentLight()?.mapTint)
+          paintMapWater(basic, provider, currentLight()?.mapTint, mapUnder)
           continue
         }
         const base = (basic.userData.lookBase as THREE.Color | undefined) ?? basic.color.clone()
@@ -4205,6 +4214,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!terrain) return undefined
     terrain.dispose()
     terrain = null
+    repaintWater()
     applyMapLevel()
     engine?.setHole(null) // restore the full flat basemap
     // The pit walls stood on the relief that just went away.

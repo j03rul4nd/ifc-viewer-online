@@ -40,7 +40,7 @@ import { naturalGroundColor, natureLines } from './natural-ground'
 import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
 import { isMontane } from './feature-variation'
 import { WATER_BED_DEPTH_M } from './water-bed'
-import { attachLevelWater, createLevelWaterUniforms, setLevelWater } from './map-water'
+import { attachLevelWater, createLevelWaterUniforms, isPhotoMap, setLevelWater } from './map-water'
 
 /** Multiplier for a city drape in Presentation: light warm stone, not snow. */
 const PAVEMENT_TINT = 0xb9b2a6
@@ -200,6 +200,8 @@ export interface TerrainPatch {
    * sites keep their natural-ground palette.
    */
   setPavement(on: boolean): void
+  /** The ground shows the map itself, not a colour for its height or slope. */
+  readonly showsMap: boolean
   /** The look's tint on the map drape — the same one the flat tiles take. */
   setTint(hex: string): void
   /**
@@ -342,7 +344,7 @@ async function buildTerrainPatchFrom(
   const patch = assemblePatch(
     result, placement.lat, Math.min(MAX_ANISOTROPY, opts.maxAnisotropy ?? 1),
     latLonToNormalized(placement.lat, placement.lon), opts.keepHalfM ?? DEFAULT_KEEP_HALF_M,
-    vector, opts.orthoLevelCap,
+    vector, opts.orthoLevelCap, isPhotoMap(provider),
   )
   patch.provenance = lastProvenance
   return patch
@@ -364,6 +366,8 @@ function assemblePatch(
   keepHalfM: number = DEFAULT_KEEP_HALF_M,
   vector: VectorDrape | null = null,
   orthoLevelCap?: number,
+  /** The drape is a photograph: its paving has its own colour, and so has its sea. */
+  photo = false,
 ): TerrainPatch {
   const { zoom, grid, centerTx, centerTy, anchorElevation, heights, normals, detail, sky } = data
   const coarse = data.coarse ?? null
@@ -740,7 +744,7 @@ function assemblePatch(
     mesh.material = material
     if (style === 'imagery' && texture) {
       material.map = texture
-      material.color.set(pavement && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff).multiply(tint)
+      material.color.set(pavement && !photo && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff).multiply(tint)
     } else {
       material.map = null
       material.color.set(
@@ -820,6 +824,8 @@ function assemblePatch(
     centerTx,
     centerTy,
 
+    get showsMap() { return style === 'imagery' && texture !== null },
+
     sampleGroundM(nx, ny) {
       // Sample the EFFECTIVE surface (measured + any synthetic blend) so a
       // building sits on the ground the user is actually looking at.
@@ -851,6 +857,7 @@ function assemblePatch(
         result.imagery?.close() // raced by a newer drape or dispose — drop it
         return
       }
+      photo = isPhotoMap(provider)
       applyDrape(result.imagery)
       // The squares are the old map until this moment; from here, the new one.
       detailLayer.setSource(nextVector)

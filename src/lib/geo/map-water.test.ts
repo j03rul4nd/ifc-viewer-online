@@ -11,7 +11,7 @@ import shores from './__fixtures__/shorelines.json'
 import { getMapStyle, MAP_STYLE_IDS } from './basemap/map-styles'
 import { bboxAround } from './buildings'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
-import { attachLevelWater, createLevelWaterUniforms, mapWaterColor, paintMapWater, setLevelWater, settleMapWater } from './map-water'
+import { attachLevelWater, createLevelWaterUniforms, isPhotoMap, mapWaterColor, paintMapWater, setLevelWater, settleMapWater } from './map-water'
 import { parseOsmFeatures } from './osm-features'
 import { buildSurfaceLayer, buildWaterMask, seaDistanceFor } from './osm-scene'
 import { createGroundFrame } from './ground-frame'
@@ -87,6 +87,21 @@ describe('water where the fetched square ends', () => {
     expect(material.visible).toBe(true)
     // Where the photograph is missing the style still paints water, under it.
     expect(getMapStyle('hybrid').layers.find((l) => l.id === 'water')).toMatchObject({ beneath: true })
+  })
+})
+
+describe('water over a relief that does not show the photograph', () => {
+  it('is drawn: a ground coloured by height has no sea in it', () => {
+    const u = createSurfaceMaterial('water', { sun: { azimuthDeg: 0, altitudeDeg: 45 } }).userData.uniforms
+    for (const p of BUILTIN_PROVIDERS.filter((q) => isPhotoMap(q))) {
+      paintMapWater(material, p, '#ffffff', false)
+      expect(material.visible, p.id).toBe(true)
+      settleMapWater(u, p, '#ffffff', false)
+      expect(u.uMapWaterMode.value).toBe(1)
+      expect(u.uMapWater.value.getHex()).toBe(material.color.getHex())
+      paintMapWater(material, p, '#ffffff', true)
+      expect(material.visible, p.id).toBe(false)
+    }
   })
 })
 

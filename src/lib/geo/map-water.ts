@@ -37,6 +37,20 @@ export function mapWaterColor(p: Pick<MapProvider, 'kind' | 'vector'> | null): s
   return p?.kind === 'satellite' ? null : RASTER_WATER
 }
 
+/** Whether the map is a photograph, water and all. */
+export function isPhotoMap(p: Pick<MapProvider, 'kind' | 'vector'> | null): boolean {
+  return p !== null && mapWaterColor(p) === null
+}
+
+/**
+ * What 3D water is painted with. Null leaves it to the photograph, and only
+ * where the photograph is what lies under it: a relief coloured by height or
+ * slope has no sea in it, so there the water is drawn, in a photograph's blue.
+ */
+function drawnWaterColor(p: Pick<MapProvider, 'kind' | 'vector'> | null, photoUnder: boolean): string | null {
+  return mapWaterColor(p) ?? (photoUnder ? null : getMapStyle('hybrid').palette.water)
+}
+
 const lookTint = new THREE.Color()
 
 /**
@@ -44,9 +58,9 @@ const lookTint = new THREE.Color()
  * Over a photograph the material draws nothing; the mesh stays, for picking.
  */
 export function paintMapWater(
-  material: THREE.MeshBasicMaterial, p: Pick<MapProvider, 'kind' | 'vector'> | null, mapTint = '#ffffff',
+  material: THREE.MeshBasicMaterial, p: Pick<MapProvider, 'kind' | 'vector'> | null, mapTint = '#ffffff', photoUnder = true,
 ): void {
-  const color = mapWaterColor(p)
+  const color = drawnWaterColor(p, photoUnder)
   material.visible = color !== null
   if (color) material.color.set(color).multiply(lookTint.set(mapTint))
 }
@@ -62,9 +76,9 @@ export const WATER_SETTLES_M: readonly [number, number] = [60, 280]
 /** What detailed water settles into: the map's colour, or over a photograph the photograph. */
 export function settleMapWater(
   u: { uMapWater: { value: THREE.Color }; uMapWaterMode: { value: number } },
-  p: Pick<MapProvider, 'kind' | 'vector'> | null, mapTint = '#ffffff',
+  p: Pick<MapProvider, 'kind' | 'vector'> | null, mapTint = '#ffffff', photoUnder = true,
 ): void {
-  const color = mapWaterColor(p)
+  const color = drawnWaterColor(p, photoUnder)
   u.uMapWaterMode.value = color ? 1 : 2
   if (color) u.uMapWater.value.set(color).multiply(lookTint.set(mapTint))
 }
