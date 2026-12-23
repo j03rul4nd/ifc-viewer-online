@@ -87,7 +87,7 @@ import { runToEnd, type Steps } from './steps'
 import { sceneEarthworksSteps, type SceneEarthworks } from './street-earthworks'
 import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
 import {
-  appendEarthworks, deckBay, frame as appendFrame, isRampTop, lidMesh, LID_TOP_LIFT_M, pier as appendPier, platformBase, structureMesh,
+  appendEarthworks, CAST_DEPTH, deckBay, frame as appendFrame, isRampTop, lidMesh, LID_TOP_LIFT_M, pier as appendPier, platformBase, structureMesh,
   INTERIOR_ORDER, LID_LIFT_M, StructureSink,
 } from './road-structures'
 import { isSeaCut } from './coastline'
@@ -1407,6 +1407,8 @@ export function buildBridgeLayer(
     // must write depth or its own underside shows through the top.
     deck.material.depthWrite = true
     deck.material.transparent = false
+    // As thin as the solver's own decks: its underside must not stripe its top.
+    deck.customDepthMaterial = CAST_DEPTH
     return { object: deck, count }
   }
 

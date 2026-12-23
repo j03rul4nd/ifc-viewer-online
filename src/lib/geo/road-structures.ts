@@ -584,7 +584,7 @@ export const GROUND_LID = 'osm-ground-openings'
  * what has to be taken off; with more, light came through low bridges in
  * stripes. One for all: it holds no state of its own.
  */
-const CAST_DEPTH = new THREE.MeshDepthMaterial({
+export const CAST_DEPTH = new THREE.MeshDepthMaterial({
   depthPacking: THREE.RGBADepthPacking, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4,
 })
 
