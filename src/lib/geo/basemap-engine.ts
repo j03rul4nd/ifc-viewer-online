@@ -80,13 +80,12 @@ const LRU_MAX_TILES = Math.min(BUDGET.maxTiles, tileLruMax())
 const LOW_MEMORY = isLowMemoryDevice()
 const UNLOAD_DELAY_MS = 3_000
 /** What the tile renderer says when the picture changes ('needs-render': every step of a fade). */
+const CHANGE_EVENTS = ['load-model', 'dispose-model', 'tile-visibility-change', 'needs-render'] as const
 /** Main-thread time a frame may give to laying tiles under the water. */
 const LIFT_BUDGET_MS = 4
 const eye = new THREE.Vector3()
 /** The relief alone, without what lies on it: that part follows in the queue. */
 const bare = (r: TileRelief | null): TileRelief | null => r && { ...r, ground: null }
-
-const CHANGE_EVENTS = ['load-model', 'dispose-model', 'tile-visibility-change', 'needs-render'] as const
 /** A tile shows a frame or two after it says so. */
 const CHANGE_MS = 120
 /** Rolling tile-outcome window for the degraded signal. */
@@ -273,7 +272,7 @@ export function createBasemapEngine(): BasemapEngine {
       if (lifts.size > 0) {
         const at = tiles.group.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld))
         // A capture waits for nobody: it gets the finished ground.
-        if (lifts.run(capturing ? Infinity : LIFT_BUDGET_MS, at.x, at.y)) changedAt = performance.now()
+        if (lifts.run(capturing() ? Infinity : LIFT_BUDGET_MS, at.x, at.y)) changedAt = performance.now()
       }
       // Every frame, because nothing else tells us: side panels opening, the
       // window resizing and a drag to a monitor with another DPR all change

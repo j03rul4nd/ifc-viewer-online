@@ -262,6 +262,17 @@ describe('tiles over water', () => {
     expect((dry.geometry as THREE.PlaneGeometry).parameters.widthSegments).toBe(32)
   })
 
+  it('has the ground colours of the plain tile at the corners they share', () => {
+    const bumpy = { ...dem, heights: dem.heights.map((_, i) => 5 + 40 * Math.sin(i * 0.31)) }
+    const plain = tile(0), wet = tile(0)
+    displaceTileScene(plain, { dem: bumpy, anchorM: 0, metresToN: mToN })
+    displaceTileScene(wet, { dem: bumpy, anchorM: 0, metresToN: mToN, ground })
+    const a = plain.geometry.getAttribute('aNature'), b = wet.geometry.getAttribute('aNature')
+    for (const [i, j] of [[0, 0], [7, 3], [16, 16], [32, 32]]) for (const c of [0, 1, 2]) {
+      expect(b.getComponent(j * 2 * 65 + i * 2, c)).toBeCloseTo(a.getComponent(j * 33 + i, c), 5)
+    }
+  })
+
   it('a wide tile draws the true relief under a park, and only there', () => {
     const wide = (dx: number) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(64 * t, 64 * t), new THREE.MeshBasicMaterial())

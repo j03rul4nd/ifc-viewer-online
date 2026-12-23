@@ -144,10 +144,15 @@ function bakeTileNature(geometry: THREE.BufferGeometry, relief: TileRelief | nul
     geometry.setAttribute('aNature', attr)
   }
   if (!relief) return
+  // The colours are worked out on the grid the tile has without water: a finer
+  // one says nothing more about the ground, and only reads between them.
+  const { width: w, height: h0 } = (geometry as THREE.PlaneGeometry).parameters
+  const own = Math.min(segments, tileGridSegments(w, relief.dem)), verts = own + 1
+  const tone = own === segments ? attr.array as Float32Array : new Float32Array(verts * verts * 3)
   const lines = natureLines(reliefLatDeg(relief))
   const metresN = 1 / relief.metresToN
-  for (let i = 0; i < pos.count; i++) {
-    const x = cx + pos.getX(i), y = cy + pos.getY(i)
+  for (let i = 0; i < verts * verts; i++) {
+    const x = cx + ((i % verts) / own - 0.5) * w, y = cy + (0.5 - Math.floor(i / verts) / own) * h0
     const h = sampleCoarseN(relief.dem, x, y)
     // Slope from the DEM itself, one texel either side.
     const d = coarseTexelN(relief.dem)
@@ -161,7 +166,18 @@ function bakeTileNature(geometry: THREE.BufferGeometry, relief: TileRelief | nul
     const lambert = (-gx * SUN[0] - gy * SUN[1] + SUN[2]) / len
     const shade = 0.72 + 0.34 * Math.max(0, lambert)
     natureTone.setRGB(c.r * shade, c.g * shade, c.b * shade, THREE.SRGBColorSpace)
-    attr.setXYZ(i, natureTone.r, natureTone.g, natureTone.b)
+    tone[i * 3] = natureTone.r; tone[i * 3 + 1] = natureTone.g; tone[i * 3 + 2] = natureTone.b
+  }
+  if (own !== segments) {
+    const side = segments + 1, out = attr.array as Float32Array
+    for (let k = 0; k < side * side; k++) {
+      const u = ((k % side) / segments) * own, v = (Math.floor(k / side) / segments) * own
+      const i = Math.min(own - 1, Math.floor(u)), j = Math.min(own - 1, Math.floor(v)), s = u - i, t = v - j
+      const a = (j * verts + i) * 3, b = a + verts * 3
+      for (let c = 0; c < 3; c++) {
+        out[k * 3 + c] = (tone[a + c] * (1 - s) + tone[a + 3 + c] * s) * (1 - t) + (tone[b + c] * (1 - s) + tone[b + 3 + c] * s) * t
+      }
+    }
   }
   attr.needsUpdate = true
 }
