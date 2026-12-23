@@ -10607,6 +10607,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     seoTitle: "ISO 19650 文件命名规则详解",
     seoDescription: "逐字段讲解 ISO 19650 命名：项目、发起方、区域、楼层、类型、角色和编号，附角色代码、示例与常见错误。",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "交付与 ISO 19650",
     categorySlug: "delivery",
@@ -10700,6 +10701,27 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ 和 XX 是所有人都会忘记的两个代码：ZZ 表示「多个」（覆盖所有楼层的模型），XX 表示「不适用」。整栋建筑的整合模型通常在区域和楼层上都写 ZZ。",
+      },
+      { type: "h2", text: "2021 年英国附录：仍是七个字段，名称和代码有变化" },
+      {
+        type: "p",
+        text: "这套结构来自 ISO 19650-2 的英国国家附录，该附录于 2021 年 2 月修订。字段仍是七个，用连字符分隔，但其中四个改了名称，类型代码也从两个字符变为一个字符。两个版本目前都有人使用，所以命名之前，请先确认项目采用哪一版。",
+      },
+      {
+        type: "table",
+        headers: ["2018 年附录", "2021 年修订版", "文件名中的变化"],
+        rows: [
+          ["区域 / 系统", "Functional breakdown", "字段名称；代码由各项目约定"],
+          ["楼层 / 位置", "Spatial breakdown", "字段名称；代码由各项目约定"],
+          ["类型（M3、DR、SP…）", "Form", "由两个字符改为一个，例如 D 表示图纸"],
+          ["角色", "Discipline", "仍为一个字母，但部分字母的含义有变化"],
+        ],
+        caption: "项目、发起方和编号的名称不变。完整的代码表见 BSI 出版的附录。",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "在一个版本中正确的名称，在另一个版本中就是错的。TWR-ARQ-Z1-03-M3-A-0001 采用 2018 年的代码：M3 是两个字符的类型。把所用版本写进项目的信息标准，大家就不用猜了。",
       },
       { type: "h2", text: "状态和修订：不要写进文件名" },
       {

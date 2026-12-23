@@ -12429,6 +12429,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     seoTitle: "ISO-19650-Dateibenennung erklärt",
     seoDescription: "Die ISO-19650-Benennung Feld für Feld: Projekt, Ersteller, Bereich, Ebene, Typ, Rolle und Nummer, mit Rollencodes, Beispielen und typischen Fehlern.",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "Übergabe & ISO 19650",
     categorySlug: "delivery",
@@ -12525,6 +12526,27 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ und XX sind die zwei Codes, die alle vergessen: ZZ heißt «mehrere» (ein Modell über alle Geschosse), XX heißt «nicht zutreffend». Ein föderiertes Modell des ganzen Gebäudes trägt meist ZZ sowohl bei Bereich als auch bei Ebene.",
+      },
+      { type: "h2", text: "Der britische Anhang von 2021: dieselben sieben Felder, neue Namen und Codes" },
+      {
+        type: "p",
+        text: "Der Aufbau stammt aus dem britischen Nationalen Anhang zur ISO 19650-2, und dieser Anhang wurde im Februar 2021 überarbeitet. Es bleiben sieben Felder, getrennt durch Bindestriche. Vier davon heißen jetzt anders, und der Typcode hat statt zwei Zeichen nur noch eines. Beide Fassungen sind im Einsatz. Klären Sie deshalb, welche Ihr Projekt verwendet, bevor Sie etwas benennen.",
+      },
+      {
+        type: "table",
+        headers: ["Anhang 2018", "Überarbeitung 2021", "Was sich im Namen ändert"],
+        rows: [
+          ["Volumen / System", "Functional breakdown", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
+          ["Ebene / Ort", "Spatial breakdown", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
+          ["Typ (M3, DR, SP…)", "Form", "Ein Zeichen statt zwei, zum Beispiel D für eine Zeichnung"],
+          ["Rolle", "Discipline", "Weiterhin ein Buchstabe, aber einige haben eine andere Bedeutung"],
+        ],
+        caption: "Projekt, Ersteller und Nummer behalten ihren Namen. Die vollständigen Codelisten stehen im Anhang, den die BSI herausgibt.",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "Ein Name, der in der einen Fassung stimmt, ist in der anderen falsch. TWR-ARQ-Z1-03-M3-A-0001 folgt den Codes von 2018: M3 ist ein Typ mit zwei Zeichen. Halten Sie die Fassung im Informationsstandard des Projekts fest, dann muss niemand raten.",
       },
       { type: "h2", text: "Status und Revision: raus aus dem Namen" },
       {

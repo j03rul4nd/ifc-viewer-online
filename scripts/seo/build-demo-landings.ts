@@ -24,6 +24,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SITE = 'https://www.ifcvieweronline.eu'
 const AUTHOR = { '@type': 'Person', name: 'Joel Benítez', url: 'https://github.com/j03rul4nd' }
 const CONTACT = '/msp-global/#contact'
+/** The examples page shows models; people who want the files go to generate-organic-pages.ts. */
+const SAMPLE_FILES: Record<string, readonly [href: string, label: string]> = {
+  en: ['/ifc-sample-files/', 'Download the IFC sample files'],
+  es: ['/es/archivos-ifc-de-ejemplo/', 'Descargar archivos IFC de ejemplo'],
+  de: ['/de/ifc-beispieldateien/', 'IFC-Beispieldateien herunterladen'],
+  fr: ['/fr/fichiers-ifc-exemples/', 'Télécharger des fichiers IFC exemples'],
+}
 
 interface Shot { alt: string; cap: string }
 
@@ -418,6 +425,7 @@ ${STYLE}
         <h1>${esc(p.h1[0])} <br><span class="accent">${esc(p.h1[1])}</span></h1>
         <p class="lead">${esc(p.lead)}</p>
         <a href="${p.cta.href}" class="cta">${esc(p.cta.label)} →</a>
+        ${base === 'ifc-viewer-examples' && SAMPLE_FILES[L.lang] ? `<a href="${SAMPLE_FILES[L.lang][0]}" class="cta2">${esc(SAMPLE_FILES[L.lang][1])} →</a>` : ''}
         ${BUILD_KIND[base] ? `<a href="/twin-builder/?kind=${BUILD_KIND[base]}" class="cta2">${esc(u.build)} →</a>` : ''}
         ${figure(L, p.images[0], 0)}
       </div>

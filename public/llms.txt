@@ -73,6 +73,9 @@ BIM Coordinators, Architects, Structural Engineers, MEP Engineers — anyone who
 
 ## Related pages
 
+- Free IFC sample files to download, IFC4, MIT licence (EN, ES, DE, FR): https://www.ifcvieweronline.eu/ifc-sample-files/
+- ISO 19650 file name checker and generator (EN, ES): https://www.ifcvieweronline.eu/iso-19650-file-name-checker/
+
 <!-- videos-page:start -->
 - Workspace videos (EN, + 9 languages): https://www.ifcvieweronline.eu/videos/
 <!-- videos-page:end -->
