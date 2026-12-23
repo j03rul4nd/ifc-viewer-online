@@ -107,7 +107,7 @@ export default function IntegrationsHub({ lang }: { lang: string }) {
         <div className="text-[13px] text-[var(--accent-2)] font-medium mb-2.5">{c.label}</div>
         <h2
           id="integrations-heading"
-          className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 mb-3 sm:mb-4 max-w-[720px] text-balance"
+          className="font-medium tracking-[-0.042em] leading-[1.06] m-0 mb-3 sm:mb-4 max-w-[720px] text-balance"
           style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}
         >
           {c.title}

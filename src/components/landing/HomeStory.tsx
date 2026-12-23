@@ -3,8 +3,8 @@
 // One filled button per screen at most; everything else is a text link.
 
 import * as Icons from '../Icons'
-import { homeLang } from './home-copy'
-import { STORY } from './home-story'
+import { DELIVERY_LINE, homeLang } from './home-copy'
+import { PROOF_RESULT, STORY } from './home-story'
 import { SHOWCASE_COPY } from './home-showcase'
 import { ShotFigure } from './HomeShowcase'
 import { SECTION_ATTR } from './section-views'
@@ -102,27 +102,49 @@ export function FounderListSection({ lang }: { lang: string }) {
 
 const SECTION = 'border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7'
 const LABEL = 'text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5'
-const H2 = 'font-semibold tracking-[-0.03em] leading-[1.12] m-0 text-balance'
+const H2 = 'font-medium tracking-[-0.042em] leading-[1.06] m-0 text-balance'
 const H2_SIZE = { fontSize: 'clamp(24px, 6vw, 40px)' }
 const LINK = 'inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--accent-2)] no-underline hover:underline underline-offset-2 bg-transparent border-0 p-0 cursor-pointer text-left'
 
-// ── 2. Proof: one model checked and repaired, in motion ────────────────────────────────────────
+// ── 2. Proof: the clip that does what the h1 says, and its result ───────────────
 export function ProofSection({ lang, onOpenUpload }: { lang: string; onOpenUpload: () => void }) {
-  const c = STORY[homeLang(lang)].proof
+  const l = homeLang(lang)
+  const c = STORY[l].proof
+  const n = new Intl.NumberFormat(l)
+  const { file, mb, seconds, score, names, materials, empty } = PROOF_RESULT
+  const rows = [[c.names, names], [c.materials, materials], [c.empty, empty]] as const
   return (
     <section id="proof" {...{ [SECTION_ATTR]: 'proof' }} className={SECTION} aria-labelledby="proof-heading">
-      <div className="max-w-[1200px] mx-auto grid gap-6 lg:gap-12 lg:grid-cols-12 items-center">
-        <div className="lg:col-span-4">
-          <div className={LABEL}>{c.label}</div>
+      <div className="max-w-[1200px] mx-auto grid gap-8 lg:gap-10 lg:grid-cols-[minmax(0,0.5fr)_minmax(0,1fr)]">
+        <div className="flex flex-col">
           <h2 id="proof-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
-          <p className="text-[15px] sm:text-[16px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-5">{c.body}</p>
-          <button type="button" onClick={onOpenUpload} className={LINK}>
+          <p className="mt-3 mb-0 text-[14px] leading-[1.5] text-[var(--text-faint)] tabular-nums">
+            {file}, {n.format(mb)}&nbsp;MB. {c.checkedIn} {n.format(seconds)}&nbsp;s.
+          </p>
+          <p className="mt-8 lg:mt-auto mb-0 pt-2 flex items-baseline gap-1.5 tabular-nums">
+            <span className="-ml-[0.05em] text-[72px] font-medium tracking-[-0.055em] leading-[0.8]">{score}</span>
+            <span className="text-[14px] text-[var(--text-faint)]">/ 100</span>
+          </p>
+          <dl className="m-0 mt-6">
+            {rows.map(([label, count]) => (
+              <div key={label} className="relative flex justify-between gap-4 py-2.5 border-t border-[var(--border)] text-[14px] leading-[1.4]">
+                <span className="absolute -top-px left-0 h-0.5 bg-[var(--danger)]" style={{ width: `${(count / names) * 100}%` }} aria-hidden="true" />
+                <dt className="text-[var(--text-dim)]">{label}</dt>
+                <dd className="m-0 font-medium tabular-nums">{count}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" onClick={onOpenUpload} className={`${LINK} mt-3 self-start`}>
             {c.cta}
             <Icons.ArrowRight size={14} />
           </button>
         </div>
-        <div className="lg:col-span-8">
-          <Loop source={clip('fix', homeLang(lang))} alt={FILM_COPY[homeLang(lang)].fixAlt} lang={lang} />
+        <div>
+          <Loop source={clip('fix', l)} alt={FILM_COPY[l].fixAlt} lang={lang} />
+          {/* The receiving side of a delivery (paid offer page). */}
+          <p className="mt-3 mb-0 text-[14px] leading-[1.5]" data-testid="home-delivery-line">
+            <a href={DELIVERY_LINE[l].href} className="text-[var(--text-dim)] hover:text-[var(--accent-2)] underline decoration-[var(--border-strong)] underline-offset-4">{STORY[l].receiving}</a>
+          </p>
         </div>
       </div>
     </section>

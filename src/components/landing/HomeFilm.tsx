@@ -129,7 +129,7 @@ export function FilmSection({ lang }: { lang: string }) {
   return (
     <section id="film" {...{ [SECTION_ATTR]: 'film' }} className="border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7" aria-labelledby="film-heading">
       <div className="max-w-[1200px] mx-auto">
-        <h2 id="film-heading" className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 mb-8 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{c.tour}</h2>
+        <h2 id="film-heading" className="font-medium tracking-[-0.042em] leading-[1.06] m-0 mb-8 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{c.tour}</h2>
         <HeroFilm lang={lang} alt={`${c.tour}. ${c.title}`} />
         <p className="mt-3 mb-0 text-[13px] sm:text-[14px]">
           <a href={url(FILM_CREDITS)} className="text-[var(--text-dim)] underline underline-offset-2 hover:text-[var(--text)]">{c.credits}</a>
@@ -143,7 +143,7 @@ export function ShowSection({ lang }: { lang: string }) {
   return (
     <section id="show" {...{ [SECTION_ATTR]: 'show' }} className="border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7" aria-labelledby="show-heading">
       <div className="max-w-[1200px] mx-auto">
-        <h2 id="show-heading" className="font-semibold tracking-[-0.03em] leading-[1.12] m-0 mb-8 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{FILM_COPY[homeLang(lang)].title}</h2>
+        <h2 id="show-heading" className="font-medium tracking-[-0.042em] leading-[1.06] m-0 mb-8 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{FILM_COPY[homeLang(lang)].title}</h2>
         <div className="grid gap-10 md:gap-x-8 md:gap-y-14 md:grid-cols-2">
           {SHOW_ORDER.map((id) => <Show key={id} id={id} lang={lang} />)}
         </div>

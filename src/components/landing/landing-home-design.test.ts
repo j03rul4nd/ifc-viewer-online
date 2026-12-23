@@ -44,7 +44,7 @@ describe('home page design', () => {
   it('has exactly one h1, and it opens with the searched term in every language', () => {
     const h1s = SOURCES.reduce((n, [, src]) => n + (src.match(/<h1\b/g) ?? []).length, 0)
     expect(h1s).toBe(1)
-    expect(read('src/components/Landing.tsx')).toMatch(/<h1[\s\S]*?\.kicker\}[\s\S]*?\.h1\}[\s\S]*?<\/h1>/)
+    expect(read('src/components/Landing.tsx')).toMatch(/<h1[^>]*>\{hero\.kicker\}<\/h1>[\s\S]*?<h2[^>]*>\{hero\.promise\}<\/h2>/)
     for (const l of HOME_LANGS) expect(HOME_COPY[l].kicker, l).toMatch(/IFC/)
   })
 })
@@ -86,6 +86,9 @@ describe('home page contrast', () => {
 })
 
 // ── Per-language homes: canonical + hreflang + one translated h1 ─────────────
+/** What each h1 says, without its inner tags. */
+const h1Texts = (html: string) => [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' '))
+
 describe('localized home shells', () => {
   const dist = mkdtempSync(path.join(tmpdir(), 'lang-shells-'))
   writeFileSync(path.join(dist, 'index.html'), read('index.html'))
@@ -105,9 +108,9 @@ describe('localized home shells', () => {
       expect(html).toMatch(new RegExp(`rel="canonical" href="https://www\.ifcvieweronline\.eu/${l}/"`))
       const alts = [...html.matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1])
       expect(new Set(alts)).toEqual(new Set([...HOME_LANGS, 'x-default']))
-      const h1 = html.match(/<h1>([^<]*)<\/h1>/g) ?? []
+      const h1 = h1Texts(html)
       expect(h1.length).toBe(1)
-      expect(h1[0]).toContain(HOME_COPY[l].kicker)
+      expect(h1[0]).toBe(HOME_COPY[l].kicker)
     })
   }
 
@@ -131,9 +134,9 @@ describe('localized home shells', () => {
     })
 
     it('opens its one h1 with «Visor IFC gratis online»', () => {
-      const h1 = html.match(/<h1>([^<]*)<\/h1>/g) ?? []
+      const h1 = h1Texts(html)
       expect(h1).toHaveLength(1)
-      expect(h1[0]?.startsWith('<h1>Visor IFC gratis online')).toBe(true)
+      expect(h1[0]).toBe('Visor IFC gratis online')
     })
 
     it('states the hero capture and the seven of «El visor en acción», with Spanish alt text', () => {
