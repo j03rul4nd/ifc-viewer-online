@@ -28,6 +28,8 @@ export interface RealityExample {
   mobile: ExampleFile | null
   /** Pre-made cover image URL; null → rendered on first load and cached. */
   cover: string | null
+  /** Companion model fitted on the capture (reality/scan-model): model.glb + model.json. */
+  model: { glb: string; json: string } | null
 }
 
 export const DEFAULT_MANIFEST_URL = '/examples/reality/manifest.json'
@@ -64,6 +66,9 @@ export function parseExamplesManifest(json: unknown, manifestUrl = DEFAULT_MANIF
     const mobile = file(files.mobile, base) ?? desktop
     if (!desktop && !mobile) continue
     const c = e.center_lonlat
+    const m = (e.model ?? null) as Record<string, unknown> | null
+    const abs = (raw: string): string => (/^(https?:)?\/\//.test(raw) || raw.startsWith('/') ? raw : base + raw)
+    const model = m && typeof m === 'object' && str(m.glb) && str(m.json) ? { glb: abs(str(m.glb)), json: abs(str(m.json)) } : null
     out.push({
       id: str(e.id), kind, format: str(e.format),
       title: dict(e.title), description: dict(e.description),
@@ -71,6 +76,7 @@ export function parseExamplesManifest(json: unknown, manifestUrl = DEFAULT_MANIF
       centerLonLat: Array.isArray(c) && c.length === 2 && c.every((n) => typeof n === 'number') ? [c[0], c[1]] : null,
       desktop: desktop ?? mobile, mobile,
       cover: str(e.cover) ? (str(e.cover).startsWith('/') ? str(e.cover) : base + str(e.cover)) : null,
+      model,
     })
   }
   return out.filter((x) => x.id)
