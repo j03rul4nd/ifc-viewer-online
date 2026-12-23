@@ -158,7 +158,7 @@ ${h2('changelog', t('chgTitle'))}<ul class="log">${['chg122', 'chg121', 'chg120'
       const short = desc.length > 158 ? `${desc.slice(0, 155).replace(/\s+\S*$/, '')}…` : desc
       const side = `<aside class="side"><p class="ver">IFC Viewer SDK<a href="${base}versions/">${VERSION}</a></p>
 <div class="find"><input id="q" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-label="${t('sPh')}" placeholder="${t('sPh')}" data-index="/sdk/search/${lang}.json" data-none="${t('sNone')}"><kbd aria-hidden="true">/</kbd><ul id="q-list" role="listbox" aria-label="${t('sPh')}" hidden></ul></div>
-<details open><summary>${t('nMenu')}</summary><nav aria-label="IFC Viewer SDK"><ul>${PAGES.map(([p, pp, k]) => `<li><a href="${base}${pp}"${p === id ? ' aria-current="page"' : ''}>${t(k)}</a>${p === id ? `<ul>${parts.map(([a, key, text]) => `<li><a href="#${a}">${text ?? t(key)}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul></nav>
+<details open><summary>${t('nMenu')}</summary><script>if(!matchMedia('(min-width:1000px)').matches)document.currentScript.parentNode.open=false</script><nav aria-label="IFC Viewer SDK"><ul>${PAGES.map(([p, pp, k]) => `<li><a href="${base}${pp}"${p === id ? ' aria-current="page"' : ''}>${t(k)}</a>${p === id ? `<ul>${parts.map(([a, key, text]) => `<li><a href="#${a}">${text ?? t(key)}</a></li>`).join('')}</ul>` : ''}</li>`).join('')}</ul></nav>
 <ul class="side-end"><li><a href="/sdk/sdk.md">${t('mdLink')}</a></li><li><a href="${REPO}">${t('srcLink')}</a></li></ul></details></aside>`
       const next = PAGES[i + 1]
       const page = `<!doctype html>
