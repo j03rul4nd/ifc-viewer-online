@@ -109,7 +109,7 @@ export default function RoundShell() {
   }, [busy])
 
   const now = lines.find((l) => l.state === 'working')
-  const said = asking || !now ? lines.filter((l) => l.state === 'done' || l.state === 'failed').map((l) => `${l.name}: ${l.state === 'done' ? r('The round is ready.') : troubleText(r, l)}`).at(-1) ?? '' : `${now.where ?? now.name}: ${stepText(r, now)}`
+  const said = asking || !now ? lines.filter((l) => l.state === 'done' || l.state === 'failed').map((l) => `${l.name}: ${l.state === 'done' ? r('The round is ready.') : troubleText(r, l)}`).pop() ?? '' : `${now.where ?? now.name}: ${stepText(r, now)}`
   return (
     <>
       {over && (

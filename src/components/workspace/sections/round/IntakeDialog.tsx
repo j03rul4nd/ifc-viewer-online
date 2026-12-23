@@ -93,14 +93,14 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
         <legend className="sr-only">{r('Which model is it a version of?')}</legend>
         {candidates.map((c, i) => <label key={`${c.projectId}|${c.stream}`} className={row}>{radio(String(i))}<span className="min-w-0 flex-1 text-[14px]"><Place c={c} p={find(c.projectId)} discipline={discipline} /></span></label>)}
         {rest.length > 0 && (
-          <div className="py-2.5">
-            <label className="flex items-start gap-3 cursor-pointer min-h-[24px]">{radio(OTHER)}<span className="text-[14px] font-medium">{r('Another project')}</span></label>
-            {pick === OTHER && <select aria-label={r('Another project')} className={`${inputClass} mt-2 ml-7 !w-[calc(100%-28px)]`} value={other} onChange={(e) => setOther(e.target.value)}><option value="">{r('Choose it')}</option>{rest.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
+          <div>
+            <label className={row}>{radio(OTHER)}<span className="text-[14px] font-medium">{r('Another project')}</span></label>
+            {pick === OTHER && <select aria-label={r('Another project')} className={`${inputClass} mb-3 ml-7 !w-[calc(100%-28px)]`} value={other} onChange={(e) => setOther(e.target.value)}><option value="">{r('Choose it')}</option>{rest.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
           </div>
         )}
-        <div className="py-2.5">
-          <label className="flex items-start gap-3 cursor-pointer min-h-[24px]">{radio(NEW)}<span className="text-[14px] font-medium">{r('A new project')}</span></label>
-          {pick === NEW && <div className="mt-2 ml-7">{nameField}</div>}
+        <div>
+          <label className={row}>{radio(NEW)}<span className="text-[14px] font-medium">{r('A new project')}</span></label>
+          {pick === NEW && <div className="mb-3 ml-7">{nameField}</div>}
         </div>
       </fieldset>
     </Dialog>

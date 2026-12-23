@@ -6,6 +6,9 @@ import type { Project } from '../../../../lib/workspace/projects/model'
 import type { IntakeCandidate, IntakeProposal, IssueProposal, Round, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import type { Opened } from '../../../../lib/workspace/round/prepare'
 import WorkspacePreview from '../../WorkspacePreview'
+import { clearDbs, installBrowser } from '../../../../lib/workspace/round/test-kit'
+import { putRound } from '../../../../lib/workspace/round/store'
+import { roundLines } from './alerts'
 import { pictureGuid } from './decisions'
 import { commentText, standText } from './IssuesBlock'
 import { createSession, type Engine } from './session'
@@ -167,6 +170,28 @@ describe('the queue', () => {
     for (const [k, n] of [['rules', 50], ['model', 20], ['rules', 10], ['model', 90]] as const) { step!(k, n); seen.push(s.get()[0].pct) }
     expect(seen).toEqual([...seen].sort((a, b) => a - b))
     expect(s.get()[0].step).toBe('model')
+  })
+})
+
+describe('the rounds in Today', () => {
+  const g = globalThis as unknown as Record<string, unknown>, was = g.indexedDB
+  beforeEach(async () => { clearDbs(); const none = async (): Promise<void> => {}; await installBrowser({ validator: none, ids: none }) })
+  afterEach(() => { g.indexedDB = was })
+  const proposal = (guid: string, done?: IssueProposal['done']): IssueProposal => ({ guid, n: 1, title: 't', assignee: '', suggest: 'resolve', left: 0, of: 1, gone: 0, unknown: 0, now: [], before: [], done })
+  const project = { id: 'p', name: 'Casa', discipline: 'Arquitectura', deliveries: [{ id: 'd1', label: 'v1', at: '1', fileName: 'CASA-A-P01.ifc' }, { id: 'd2', label: 'v2', at: '2', fileName: 'CASA-A-P02.ifc' }] } as unknown as Project
+  it('one line for the newest, with what waits and what is new', async () => {
+    await putRound(round([item('new')], { proposals: [proposal('a'), proposal('b', { what: 'kept', at: '', by: '' })] }))
+    const { lines, said } = await roundLines([project], 'es', new Set())
+    expect(lines.map((l) => [l.title, l.why])).toEqual([['Casa · Arquitectura · v2', '1 incidencia por decidir · 1 problema nuevo']])
+    // What somebody left open is not offered again as fixed by another line.
+    expect(said).toEqual(['a', 'b'])
+    expect((await roundLines([project], 'es', new Set(['d2']))).lines).toEqual([])
+  })
+  it('a first version is not news, and neither is a round with nothing to do', async () => {
+    await putRound(round([item('new')], { fromId: null }))
+    expect((await roundLines([project], 'es', new Set())).lines).toEqual([])
+    await putRound(round([item('fixed')]))
+    expect((await roundLines([project], 'es', new Set())).lines).toEqual([])
   })
 })
 

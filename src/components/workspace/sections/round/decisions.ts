@@ -46,7 +46,7 @@ export async function settle(round: Round, label: string, list: readonly IssuePr
         if (!p || next === i) return i
         const e = evidence(p, shots)
         Object.assign(pictures, e.pictures)
-        return addComment(withViews(next, e, at), say(p), by || label, at, e.views.at(-1)?.guid)
+        return addComment(withViews(next, e, at), say(p), by || label, at, e.views[e.views.length - 1]?.guid)
       }),
       pictures,
     }))

@@ -50,7 +50,7 @@ export function stepText(r: Rt, l: Line): string {
     case 'ids': return r('Checking the requirements…')
     case 'model': return r('Measuring the elements…')
     case 'before': return r('Reading the version before…')
-    case 'compare': return r('Comparing the two versions…')
+    case 'compare': return r('Preparing the list…')
     case 'read': return r('Reading the file…')
     default: return r('Checking the model…')
   }
