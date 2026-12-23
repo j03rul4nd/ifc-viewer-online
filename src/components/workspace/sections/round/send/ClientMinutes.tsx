@@ -26,12 +26,12 @@ export default function ClientMinutes({ project, d, round, issues, name, onPaper
   }, [project, d, from, round, issues, people, money, priced, tr, lang])
   onPaper(() => paper)
   const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText(paper.text); setWrong(false); setSaid(s('Copied')) } catch { setSaid(''); setWrong(true) } }
-  const row = 'flex items-start gap-3 py-2', on = (set: (v: boolean) => void) => (v: boolean): void => { set(v); setSaid('') }
+  const row = 'flex items-start gap-3 py-[11px] sm:py-2 cursor-pointer', on = (set: (v: boolean) => void) => (v: boolean): void => { set(v); setSaid('') }
   return (
     <section aria-labelledby="send-minutes" data-testid="send-minutes">
       <h2 id="send-minutes" className="mb-1 text-[16px] font-semibold">{s('Minutes for the client')}</h2>
-      <div className={row}><Toggle checked={people} onChange={on(setPeople)} label={s('Include people’s names')} /><span aria-hidden className="text-[13.5px]">{s('Include people’s names')}</span></div>
-      {priced && <div className={row}><Toggle checked={money} onChange={on(setMoney)} label={s('Include the estimate of the cost')} /><span className="min-w-0"><span aria-hidden className="block text-[13.5px]">{s('Include the estimate of the cost')}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{s('It is made with your prices. The client will see the amounts, not the price of each unit.')}</span></span></div>}
+      <label className={row}><Toggle checked={people} onChange={on(setPeople)} label={s('Include people’s names')} /><span aria-hidden className="text-[13.5px]">{s('Include people’s names')}</span></label>
+      {priced && <label className={row}><Toggle checked={money} onChange={on(setMoney)} label={s('Include the estimate of the cost')} /><span className="min-w-0"><span aria-hidden className="block text-[13.5px]">{s('Include the estimate of the cost')}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{s('It is made with your prices. The client will see the amounts, not the price of each unit.')}</span></span></label>}
       <div className="mt-2 mb-3 flex flex-wrap items-center gap-2">
         <Quiet className={tap} onClick={() => printHtml(paper.html)}>{s('Print or save as PDF')}</Quiet>
         <Quiet className={tap} onClick={() => downloadText(paper.html, `${name}.html`, 'text/html')}>{s('Download')}</Quiet>
