@@ -1,0 +1,90 @@
+// ─── What a round says about the issues of its project ───────────────────────
+// Suggestions only. "Solve it" needs every element it was about to be here and
+// right; one deleted or impossible to compare, and a person has to look. The one
+// thing done alone is to open again what a round had closed too soon.
+
+import { isOpen, originStream, patchIssue, type Event, type Issue } from '../issues/model'
+import { streamOf, type Delivery, type Project } from '../projects/model'
+import type { IssueProposal, Round, UnknownWhy } from './types'
+
+/** GlobalIds kept to frame an issue in each version: more than a camera can show apart. */
+export const MAX_FRAMED = 1000
+
+/** What compute.ts knows about this version, asked by rule and element. */
+export interface Verdict {
+  /** Why the list of this rule proves nothing, or null. */
+  blind(rule: string): UnknownWhy | null
+  count(rule: string): number | null
+  isProperty(rule: string): boolean
+  element(rule: string, g: string): { state: 'fixed' | 'left' | 'gone' | 'unknown'; ids: string[] }
+  key(rule: string, key: string): 'fixed' | 'left' | 'gone' | 'unknown'
+  /** The GlobalId an element of the version before has now; null when it is not sure. */
+  follow(g: string): string | null
+}
+
+const lastStatus = (i: Issue): Event | undefined => i.events.filter((e) => e.what === 'status').at(-1)
+/** Resolved from a round, and nobody touched its status since. */
+export const byRound = (i: Issue): boolean => { const e = lastStatus(i); return i.status === 'resolved' && e?.via === 'round' && e.to === 'resolved' }
+
+export function proposeIssues(o: { project: Project; delivery: Delivery; issues: readonly Issue[]; verdict: Verdict; renamed: Readonly<Record<string, string>> }): { proposals: IssueProposal[]; renamed: Record<string, string> } {
+  const { project, delivery: d, verdict: v } = o, stream = streamOf(d), order = new Map(project.deliveries.map((x, n) => [x.id, n]))
+  const at = order.get(d.id) ?? Infinity, renamed: Record<string, string> = {}
+  // An old delivery says nothing about an issue of today.
+  const newest = !project.deliveries.some((x, n) => n > at && streamOf(x) === stream)
+  const proposals = o.issues.flatMap((i): IssueProposal[] => {
+    const from = i.origin
+    if (i.projectId !== project.id || i.status === 'closed' || !from || originStream(from, project) !== stream) return []
+    const ids = new Map(i.elements.map((e) => [e.g, o.renamed[e.g] ?? e.g]))
+    for (const [g, was] of ids) { const now = v.follow(was) ?? was; if (now !== g) renamed[g] = now }
+    if (!newest || from.checkKey !== d.checkKey || from.deliveryId === d.id || (order.get(from.deliveryId) ?? -1) > at) return []
+
+    const keys = from.keys ?? [], states: string[] = keys.map((k) => v.key(from.rule, k))
+    const now: string[] = [], before: string[] = [], late: string[] = []
+    for (const g of ids.values()) {
+      const x = v.element(from.rule, g)
+      ;(x.state === 'left' ? now : late).push(...x.ids); before.push(g)
+      // The elements of an empty property are examples: the property decides.
+      if (v.isProperty(from.rule)) { if (!keys.length) states.push(x.state === 'left' ? 'left' : 'unknown') } else states.push(x.state)
+    }
+    // Made without its elements: that the rule finds nothing now does not say whether they are still there.
+    if (!states.length) states.push('unknown')
+    const n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone'), unknown = n('unknown')
+    const suggest = isOpen(i) ? (gone || unknown ? 'ask' : left ? null : 'resolve') : left && (lastStatus(i)?.at ?? '') < d.at ? 'reopen' : null
+    if (!suggest) return []
+    return [{ guid: i.guid, n: i.n, title: i.title, assignee: i.assignee, suggest, left, of: states.length, gone, unknown, now: [...now, ...late].slice(0, MAX_FRAMED), before: before.slice(0, MAX_FRAMED) }]
+  })
+  return { proposals, renamed }
+}
+
+/** Writes a person's answer in the issue. The same issue back when there is nothing to write: it was kept, closed, or somebody was faster. */
+export function decide(issue: Issue, _p: IssueProposal, what: 'resolved' | 'reopened' | 'kept', by: string, label: string, at = new Date().toISOString()): Issue {
+  if (what === 'resolved' && isOpen(issue)) return patchIssue(issue, { status: 'resolved' }, by || label, at, 'round')
+  if (what === 'reopened' && issue.status === 'resolved') return patchIssue(issue, { status: 'open' }, by || label, at, 'round')
+  return issue
+}
+
+/** Opens again the ones a round resolved and whose problem is back. What a person resolved is only suggested. */
+export function autoReopen(issues: readonly Issue[], r: Round, label: string, at = new Date().toISOString()): { issues: Issue[]; reopened: string[] } {
+  const back = new Map(r.proposals.filter((p) => p.suggest === 'reopen').map((p) => [p.guid, p])), reopened: string[] = []
+  const out = issues.map((i) => {
+    const p = back.get(i.guid)
+    if (!p || !byRound(i)) return i
+    reopened.push(i.guid)
+    return decide(i, p, 'reopened', '', label, at)
+  })
+  return { issues: out, reopened }
+}
+
+/** The answer kept next to the proposal, so the round remembers it. */
+export const markDone = (r: Round, guids: Iterable<string>, what: 'resolved' | 'reopened' | 'kept', by: string, at = new Date().toISOString()): Round => {
+  const set = new Set(guids)
+  return set.size ? { ...r, proposals: r.proposals.map((p) => (set.has(p.guid) ? { ...p, done: { what, at, by } } : p)) } : r
+}
+
+/** A round made again keeps what was already decided and drawn in it. */
+export function carryDecisions(old: Round | null, next: Round): Round {
+  if (!old) return next
+  const before = new Map(old.proposals.filter((p) => p.done || p.shots).map((p) => [p.guid, p])), have = new Set(next.proposals.map((p) => p.guid))
+  const kept = next.proposals.map((p) => { const b = before.get(p.guid); return b ? { ...p, ...(b.done ? { done: b.done } : {}), ...(b.shots ? { shots: b.shots } : {}) } : p })
+  return { ...next, proposals: [...kept, ...[...before.values()].filter((p) => p.done && !have.has(p.guid))] }
+}

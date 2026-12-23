@@ -127,6 +127,12 @@ export interface ModelComparison {
     noGeometry: number
     /** Same size and volume but another mesh: something moved inside, or it was only exported again. */
     meshOnly: number
+    /**
+     * Elements of one version that were not found in the other, when that does
+     * not mean they were deleted or added: the identifiers were made again, or
+     * part of a file could not be read. They are not in `changes`. Absent = none.
+     */
+    notRecognised?: { before: number; after: number }
   }
 }
 export const MAX_CHANGES = 5000
@@ -187,6 +193,12 @@ export interface Round {
   model: ModelComparison
   proposals: IssueProposal[]
   quantities: QuantityRow[] | null
+  /**
+   * Elements of the project's issues whose GlobalId changed since the issue was
+   * made: the one in the issue → the one in this version. The next round starts
+   * from here, so an issue is still followed two exports later. Absent = none.
+   */
+  renamed?: Record<string, string>
   timings: RoundTimings
 }
 export const MAX_ITEMS = 20_000
@@ -229,4 +241,6 @@ export interface FileFacts {
   projectName: string
   /** Some GlobalIds of its elements, spread over the file. */
   sample: string[]
+  /** Discipline its elements point to (lib/federation codes), when it is clear. The file name goes first. */
+  discipline?: string
 }
