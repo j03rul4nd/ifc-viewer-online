@@ -57,6 +57,7 @@ import {
 import type { RenderStats } from './loading/controller'
 import { ifcClassNameFromUpper } from './ifc-type-names'
 import { glide, glideToBoxOblique } from './camera-glide'
+import { createAggregateExpander } from './aggregate-parts'
 
 const log = createLogger('Viewer')
 
@@ -2520,6 +2521,26 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
   // Per-model maps — survive a model swap so past data stays addressable
   const modelObjects:    Map<string, FRAGS.FragmentsModel> = new Map()
+  // Elements whose geometry lives in aggregated/nested parts (a Revit wall made
+  // of IfcBuildingElementParts) draw nothing by their own ID: every path that
+  // hands IDs to the renderer (highlight, box, frame, isolate, overlay) goes
+  // through renderIds(). Cached per model, freed with it.
+  const aggregates = createAggregateExpander((modelId) => {
+    const model = modelObjects.get(modelId)
+    if (!model) return undefined
+    return {
+      idsWithGeometry: () => model.getItemsIdsWithGeometry(),
+      relations: (ids) => model.getRelations(ids),
+    }
+  })
+  /** Renderable IDs for `ids` in a model (given by id or object). */
+  async function renderIds(target: string | FRAGS.FragmentsModel | null | undefined, ids: readonly number[]): Promise<number[]> {
+    if (!target) return [...ids]
+    let modelId: string | undefined
+    if (typeof target === 'string') modelId = target
+    else for (const [id, m] of modelObjects) if (m === target) { modelId = id; break }
+    return modelId ? aggregates.expand(modelId, ids) : [...ids]
+  }
   /**
    * Translation the loader applied between a model's own IFC coordinates and the
    * geometry we draw, in SCENE axes. See getModelCoordination.
@@ -2745,8 +2766,29 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // robust on its own (per-model error isolation, idempotent re-paints), so the
   // viewer just feeds it intent and asks it what colour an element should restore
   // to under a transient hover/selection highlight.
+  const overlayQueue = new Map<string, Promise<void>>()
+  // Latest isolate / filter request wins: an older async expansion must not paint over it.
+  let isolateGen = 0
+  let filterGen = 0
   const overlay = createOverlayController<FRAGS.MaterialDefinition>({
-    getTarget: (modelId) => modelObjects.get(modelId),
+    getTarget: (modelId) => {
+      const model = modelObjects.get(modelId)
+      if (!model) return undefined
+      const run = (op: () => Promise<void>): Promise<void> => {
+        const next = (overlayQueue.get(modelId) ?? Promise.resolve()).catch(() => undefined)
+          .then(() => (modelObjects.get(modelId) === model ? op() : undefined))
+        overlayQueue.set(modelId, next)
+        return next
+      }
+      return {
+        highlight: (ids, mat) => run(async () => { const r = await renderIds(modelId, ids); if (r.length) await model.highlight(r, mat) }),
+        resetHighlight: (ids) => run(async () => {
+          if (!ids) { await model.resetHighlight(); return }
+          const r = await renderIds(modelId, ids)
+          if (r.length) await model.resetHighlight(r)
+        }),
+      }
+    },
     typeMaps: typeMapByModel,
     materials: {
       error:   VALIDATION_ERROR_MAT,
@@ -2840,11 +2882,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   async function resetHighlightPreservingOverlay(
     model: FRAGS.FragmentsModel, modelId: string, localId: number,
   ): Promise<void> {
-    await model.resetHighlight([localId])
+    const ids = await renderIds(modelId, [localId])
+    if (ids.length === 0) return
+    await model.resetHighlight(ids)
     const lit = spotlight && !overlayActive ? spotlight.get(modelId) : undefined
     const mat = overlay.materialFor(modelId, localId) ?? (lit ? (lit.has(localId) ? lookMaterial(lit.get(localId)!) : SPOT_REST_MAT) : null) ?? (overlayActive ? null : twinMaterialFor(modelId, localId))
     if (mat) {
-      try { await model.highlight([localId], mat) } catch (e) {
+      try { await model.highlight(ids, mat) } catch (e) {
         console.debug('[Viewer] restore overlay highlight failed:', e instanceof Error ? e.message : e)
       }
     }
@@ -2854,7 +2898,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   function reassertSelection(): void {
     if (selectedLocalId === null || selectedModelId === null) return
     const selModel = modelObjects.get(selectedModelId)
-    if (selModel) void selModel.highlight([selectedLocalId], SELECT_MAT)
+    const modelId = selectedModelId, localId = selectedLocalId
+    if (selModel) safeVoid(renderIds(modelId, [localId]).then((ids) => { if (ids.length) return selModel.highlight(ids, SELECT_MAT) }), 'reassertSelection')
   }
 
   // Tracks the overlay on/off edge so we only frame the camera on a fresh enable
@@ -3024,7 +3069,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
       selectedLocalId = expressId
       selectedModelId = targetId ?? null
-      try { await targetModel.highlight([expressId], SELECT_MAT) } catch (e) {
+      try {
+        const ids = await renderIds(targetModel, [expressId])
+        if (ids.length) await targetModel.highlight(ids, SELECT_MAT)
+      } catch (e) {
         console.debug('[Viewer] selectElement highlight failed:', e instanceof Error ? e.message : e)
       }
       addSelectionBox([expressId], targetModel)
@@ -3074,7 +3122,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   function addSelectionBox(ids: number[], model: FRAGS.FragmentsModel | null): void {
     if (!model || ids.length === 0) return
     safeVoid(
-      model.getMergedBox(ids).then((box) => {
+      renderIds(model, ids).then((r) => model.getMergedBox(r)).then((box) => {
         removeSelectionBox()
         if (box.isEmpty()) return
         box.expandByScalar(0.05)
@@ -3708,7 +3756,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (selectedLocalId === null || !selectedModelId) return null
       const model = modelObjects.get(selectedModelId)
       if (!model) return null
-      try { return await model.getMergedBox([selectedLocalId]) } catch { return null }
+      try { return await model.getMergedBox(await renderIds(selectedModelId, [selectedLocalId])) } catch { return null }
     },
     setControlsEnabled: (enabled) => { world.camera.controls.enabled = enabled },
     planesChanged: (final) => {
@@ -4119,6 +4167,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       modelPivots.delete(modelId)
       pivotTransforms.delete(modelId)
       modelObjects.delete(modelId)
+      aggregates.forget(modelId)
+      overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
       crsPlaced.delete(modelId)
       releaseDatumIfUnused()
@@ -4169,6 +4219,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     for (const model of modelObjects.values()) {
       await model.dispose()
     }
+    for (const id of modelObjects.keys()) aggregates.forget(id)
+    overlayQueue.clear()
     modelObjects.clear()
     modelCoordination.clear()
     crsPlaced.clear()
@@ -4557,7 +4609,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const model = (targetId ? modelObjects.get(targetId) : null) ?? (modelId ? null : currentModel)
       if (!model) return false
       let box: THREE.Box3
-      try { box = await model.getMergedBox([expressId]) } catch { return false }
+      try {
+        const ids = await renderIds(model, [expressId])
+        if (ids.length === 0) return false
+        box = await model.getMergedBox(ids)
+      } catch { return false }
       if (box.isEmpty()) return false
       fitBoxWithMargin(box, { fill: opts?.fill ?? 0.75, view: opts?.view, animate: opts?.animate })
       return true
@@ -4638,7 +4694,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const model = (modelId ? modelObjects.get(modelId) : null) ?? currentModel
       if (!model || ids.length === 0) return
       safeVoid(
-        model.getMergedBox(ids).then((box) => {
+        renderIds(model, ids).then((r) => model.getMergedBox(r)).then((box) => {
           if (!box.isEmpty()) void world.camera.controls.fitToBox(box, true)
         }),
         'frameElements',
@@ -4693,7 +4749,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const model = modelObjects.get(modelId)
       if (model) {
         safeVoid(
-          model.getMergedBox([localId]).then((box) => {
+          renderIds(modelId, [localId]).then((r) => model.getMergedBox(r)).then((box) => {
             if (!box.isEmpty()) { box.expandByScalar(1.5); void world.camera.controls.fitToBox(box, true) }
           }),
           'focusOverlayIssue',
@@ -4705,6 +4761,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     isolateElements(targets, enabled) {
       if (modelObjects.size === 0) return
       if (!enabled) {
+        ++isolateGen
         // Re-show everything (model-level hidden state is respected by the guard below).
         for (const [modelId, model] of modelObjects) {
           if (modelHidden.has(modelId) || !model.object.visible) continue
@@ -4725,6 +4782,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         wantedByModel.get(mid)!.add(t.expressId)
       }
 
+      const gen = ++isolateGen
+      void (async () => {
+      for (const [mid, set] of wantedByModel) wantedByModel.set(mid, new Set(await renderIds(mid, [...set])))
+      if (gen !== isolateGen) return
       for (const [modelId, model] of modelObjects) {
         if (modelHidden.has(modelId) || !model.object.visible) continue
         const typeMap = typeMapByModel.get(modelId) ?? new Map<number, string>()
@@ -4739,10 +4800,20 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         if (toShow.length) void model.setVisible(toShow, true)
       }
       void fragmentsManager.core.update()
+      })()
     },
 
     applyFilters(hidden, isolated, hiddenElements, isolatedElement, isolatedModelId) {
       if (modelObjects.size === 0) return
+      const gen = ++filterGen
+      const isoModelId = isolatedModelId ?? currentModelId
+      if (isolatedElement != null && isoModelId) {
+        void renderIds(isoModelId, [isolatedElement]).then((ids) => paintFilters(new Set(ids)))
+      } else {
+        paintFilters(isolatedElement != null ? new Set([isolatedElement]) : null)
+      }
+      function paintFilters(isoSet: Set<number> | null): void {
+      if (gen !== filterGen) return
       for (const [modelId, model] of modelObjects) {
         // Skip models hidden at the model level — element-level calls must not
         // re-show a model that the user explicitly hid via ScenePanel.
@@ -4758,7 +4829,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
               const canon = canonicalType(rawType)
               show = isolated ? (canon === isolated) : !hidden.has(canon)
             } else {
-              show = localId === isolatedElement
+              show = !!isoSet?.has(localId)
             }
           } else {
             const canon   = canonicalType(rawType)
@@ -4772,6 +4843,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         if (toShow.length) void model.setVisible(toShow, true)
       }
       void fragmentsManager.core.update()
+      }
     },
 
     applyStyle(style) {
@@ -5382,6 +5454,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         log.error(`removeModel: dispose of "${modelId}" failed — dropping it anyway:`, err)
       }
       modelObjects.delete(modelId)
+      aggregates.forget(modelId)
+      overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
       crsPlaced.delete(modelId)
       releaseDatumIfUnused()
@@ -5567,7 +5641,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const model = (modelId ? modelObjects.get(modelId) : null) ?? currentModel
       if (!model || ids.length === 0) return null
       try {
-        const box = await model.getMergedBox(ids)
+        const r = await renderIds(model, ids)
+        if (r.length === 0) return null
+        const box = await model.getMergedBox(r)
         if (box.isEmpty()) return null
         return {
           min: { x: box.min.x, y: box.min.y, z: box.min.z },
