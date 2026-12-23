@@ -24,7 +24,7 @@ export interface StoryCopy {
   receiving: string
   /** Facts under the button, as one line. */
   facts: string
-  proof: { label: string; title: string; body: string; cta: string; names: string; materials: string; empty: string; checkedIn: string }
+  proof: { label: string; title: string; body: string; cta: string }
   how: { label: string; title: string; steps: [Item, Item, Item] }
   jobs: {
     label: string
@@ -39,10 +39,6 @@ export interface StoryCopy {
   final: { title: string; sub: string }
 }
 
-/** What the validator says about the apartment building in the clip: read off
- *  the capture ifc-validation-issues-highlighted-in-3d (0 errors, 836 warnings). */
-export const PROOF_RESULT = { file: 'vienna.ifc', mb: 12.9, seconds: 3.5, score: 78, names: 507, materials: 239, empty: 87 } as const
-
 export const STORY: Record<HomeLang, StoryCopy> = {
   en: {
     sub: 'It opens in your browser, with nothing to install and no account.\nThe file stays on your device.',
@@ -55,10 +51,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'A score, and a list of what to fix first',
       body: 'This apartment building scores 78 out of 100. The biggest problem comes first: 507 elements share their name with another one. Press Fix all 507 and your browser renames them.',
       cta: 'Try it with your own model',
-      names: 'Duplicate names',
-      materials: 'Missing materials',
-      empty: 'Empty names',
-      checkedIn: 'Checked in',
     },
     how: {
       label: 'How it works',
@@ -125,10 +117,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Una nota y la lista de lo que hay que corregir primero',
       body: 'Este edificio de viviendas saca un 78 sobre 100. El problema más grande va primero: 507 elementos comparten nombre con otro. Pulsa Corregir 507 y tu navegador los renombra.',
       cta: 'Pruébalo con tu propio modelo',
-      names: 'Nombres duplicados',
-      materials: 'Sin material',
-      empty: 'Nombres vacíos',
-      checkedIn: 'Revisado en',
     },
     how: {
       label: 'Cómo funciona',
@@ -195,10 +183,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Una nota i la llista del que cal corregir primer',
       body: 'Aquest edifici d’habitatges treu un 78 sobre 100. El problema més gran va primer: 507 elements comparteixen nom amb un altre. Prem Corregeix 507 i el teu navegador els reanomena.',
       cta: 'Prova-ho amb el teu model',
-      names: 'Noms duplicats',
-      materials: 'Sense material',
-      empty: 'Noms buits',
-      checkedIn: 'Revisat en',
     },
     how: {
       label: 'Com funciona',
@@ -265,10 +249,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Eine Bewertung und eine Liste, was zuerst zu beheben ist',
       body: 'Dieses Wohnhaus erreicht 78 von 100 Punkten. Das größte Problem steht oben: 507 Elemente teilen sich ihren Namen mit einem anderen. Ein Klick auf „507 beheben“, und Ihr Browser benennt sie um.',
       cta: 'Mit dem eigenen Modell testen',
-      names: 'Doppelte Namen',
-      materials: 'Fehlende Materialien',
-      empty: 'Leere Namen',
-      checkedIn: 'Geprüft in',
     },
     how: {
       label: 'So funktioniert es',
@@ -335,10 +315,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Une note, et la liste de ce qu’il faut corriger d’abord',
       body: 'Cet immeuble obtient 78 sur 100. Le plus gros problème vient en premier : 507 éléments portent le même nom qu’un autre. Cliquez sur Corriger 507 et votre navigateur les renomme.',
       cta: 'Essayer avec votre maquette',
-      names: 'Noms en double',
-      materials: 'Matériaux manquants',
-      empty: 'Noms vides',
-      checkedIn: 'Contrôlé en',
     },
     how: {
       label: 'Comment ça marche',
@@ -405,10 +381,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Un punteggio e l’elenco di cosa correggere per primo',
       body: 'Questo edificio residenziale ottiene 78 su 100. Il problema più grande viene prima: 507 elementi hanno lo stesso nome di un altro. Premi Correggi 507 e il tuo browser li rinomina.',
       cta: 'Provalo con il tuo modello',
-      names: 'Nomi duplicati',
-      materials: 'Materiali mancanti',
-      empty: 'Nomi vuoti',
-      checkedIn: 'Controllato in',
     },
     how: {
       label: 'Come funziona',
@@ -475,10 +447,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Uma nota e a lista do que corrigir primeiro',
       body: 'Este edifício de habitação tem 78 em 100. O maior problema vem primeiro: 507 elementos partilham o nome com outro. Prima Corrigir 507 e o seu navegador dá-lhes novos nomes.',
       cta: 'Experimente com o seu modelo',
-      names: 'Nomes duplicados',
-      materials: 'Materiais em falta',
-      empty: 'Nomes vazios',
-      checkedIn: 'Verificado em',
     },
     how: {
       label: 'Como funciona',
@@ -545,10 +513,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'スコアと、最初に直すべき項目の一覧',
       body: 'この集合住宅のスコアは 100 点中 78 点です。一番大きな問題が先頭に出ます。名前が重複している要素は 507 個。「507 件をすべて修正」を押すと、ブラウザの中で名前が付け直されます。',
       cta: '自分のモデルで試す',
-      names: '名前の重複',
-      materials: '材料なし',
-      empty: '名前なし',
-      checkedIn: 'チェック時間',
     },
     how: {
       label: '使い方',
@@ -615,10 +579,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: '一个评分，和一份先改什么的清单',
       body: '这栋住宅楼得分 78（满分 100）。最大的问题排在最前面：507 个构件与其他构件重名。点击“全部修复（507）”，浏览器就会为它们重新命名。',
       cta: '用自己的模型试试',
-      names: '重复名称',
-      materials: '缺少材质',
-      empty: '空名称',
-      checkedIn: '检查用时',
     },
     how: {
       label: '使用方法',
@@ -685,10 +645,6 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'คะแนน และรายการสิ่งที่ต้องแก้ก่อน',
       body: 'อาคารที่พักอาศัยนี้ได้ 78 จาก 100 ปัญหาใหญ่ที่สุดมาก่อน: 507 ชิ้นมีชื่อซ้ำกับชิ้นอื่น กดแก้ไขทั้งหมด (507) แล้วเบราว์เซอร์ของคุณจะตั้งชื่อใหม่ให้',
       cta: 'ลองกับโมเดลของคุณเอง',
-      names: 'ชื่อซ้ำ',
-      materials: 'ไม่มีวัสดุ',
-      empty: 'ชื่อว่าง',
-      checkedIn: 'ตรวจใน',
     },
     how: {
       label: 'วิธีใช้งาน',

@@ -87,7 +87,7 @@
       "unknownCrs": "无法识别坐标参考系。"
     },
     "extract": {
-      "noSourceBuffer": "原始 IFC 数据不可用（模型从缓存加载）。请重新加载文件以分析地理参考。",
+      "noSourceBuffer": "地理参考需从原始 IFC 读取，但此处没有该文件。请打开 .ifc 文件进行分析。",
       "failed": "地理参考提取失败。"
     }
   },

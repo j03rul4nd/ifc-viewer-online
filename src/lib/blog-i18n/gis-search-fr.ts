@@ -116,7 +116,7 @@ const T: GisSearchText = {
       'Prenez un fond neutre quand ce sont les données qui portent le message. Des zones colorées se lisent mal sur une photo chargée.',
     ],
     shot: {
-      alt: 'Le panneau de carte ouvert sur l’onglet Basemap, avec des boutons pour des cartes officielles comme NRW Luftbild, PDOK et IGN',
+      alt: 'Le panneau de carte ouvert sur l’onglet Basemap, avec des boutons pour des cartes officielles comme ICGC, PNOA et IGN',
       caption: 'Le panneau de carte en mode avancé. Les cartes officielles proches de la maquette viennent en premier ; Tous les pays ouvre le reste.',
     },
     ownH: 'Ajouter votre propre carte',
@@ -138,7 +138,7 @@ const T: GisSearchText = {
     seoTitle: 'Demandez-le à la visionneuse BIM avec vos mots',
     seoDescription: 'Ctrl+K, puis tapez ce que vous voulez : masquer les portes du niveau 2, soleil à 18:00, noms en double. Outils, éléments et corrections de votre IFC.',
     excerpt: 'Une visionneuse BIM a des dizaines d’outils et il vous en faut un. Appuyez sur Ctrl+K, écrivez avec vos mots ce que vous voulez faire, et la visionneuse trouve l’outil, l’élément ou la correction. Elle comprend dix langues et rien de ce que vous tapez ne quitte votre ordinateur.',
-    heroAlt: 'Le champ de recherche de la visionneuse avec le texte « masquer les fenêtres » et le résultat « Masquer : Fenêtres », 501 éléments',
+    heroAlt: 'Le champ de recherche de la visionneuse avec le texte « masquer les fenêtres » et le résultat « Masquer : Fenêtres », 36 éléments',
     keywords: ['rechercher des éléments IFC', 'palette de commandes visionneuse BIM', 'trouver un outil visionneuse IFC', 'BIM en langage naturel', 'masquer des éléments IFC par étage', 'corriger des erreurs IFC en ligne', 'Claude MCP IFC', 'search IFC elements', 'BIM viewer command palette'],
     faqs: [
       { q: 'Est-ce un chat avec une IA ?', a: 'Non. C’est une recherche fondée sur des règles, qui comprend les mots courants, les fautes d’orthographe et les phrases simples. Elle répond aussitôt et n’envoie rien.' },
@@ -170,8 +170,8 @@ const T: GisSearchText = {
       caption: 'Les mêmes phrases fonctionnent dans les dix langues de la visionneuse.',
     },
     shot: {
-      alt: 'Champ de recherche avec le texte « masquer les fenêtres ». Le premier résultat indique « Masquer : Fenêtres », 501 éléments',
-      caption: 'Le résultat indique combien d’éléments seront touchés avant que vous appuyiez sur Entrée.',
+      alt: 'Champ de recherche avec le texte « masquer les fenêtres ». Le premier résultat indique « Masquer : Fenêtres », 36 éléments',
+      caption: 'Le résultat indique combien d’éléments seront touchés avant que vous appuyiez sur Entrée. Maquette : immeuble d’habitation de la TU Wien, CC BY 4.0.',
     },
     clip: {
       title: 'Masquer les fenêtres d’un modèle IFC en le demandant',

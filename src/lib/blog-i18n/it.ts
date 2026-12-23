@@ -6027,7 +6027,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Taglio della nuvola sulla pianta IFC, con il pannello di spessore, cella e tolleranza",
-        caption: "Il dataset aperto CRAS Labs (Abreu et al., CC BY 4.0): un vero modello as-built e una scansione, caricati senza allineamento manuale. Verde e giallo seguono i muri; il rosso è ciò che il modello non contiene o che è fuori linea.",
+        caption: "La nostra demo di Poblenou: un rilievo la cui struttura in calcestruzzo è stata campionata da questo modello strutturale, quindi si allinea senza intervento manuale. I pilastri risultano verdi sulla pianta; le facciate vicine, che il modello non contiene, rosse.",
       },
       { type: "h2", text: "Come eseguire il controllo" },
       {

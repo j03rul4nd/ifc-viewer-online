@@ -6034,7 +6034,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Tall del núvol sobre la planta IFC, amb el tauler de gruix, cel·la i tolerància",
-        caption: "El conjunt obert CRAS Labs (Abreu et al., CC BY 4.0): un model as-built i un escaneig reals, carregats sense alineació manual. El verd i el groc segueixen els murs; el vermell és el que el model no conté o queda fora de línia.",
+        caption: "La nostra demo de Poblenou: un aixecament l’estructura de formigó del qual es va mostrejar d’aquest model estructural, de manera que encaixa sense alineació manual. Els pilars surten en verd sobre la planta; les façanes veïnes, que el model no conté, en vermell.",
       },
       { type: "h2", text: "Com fer la comprovació" },
       {

@@ -6093,7 +6093,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
         alt: "Tranche du nuage sur le plan IFC, avec le panneau d'épaisseur, de maille et de tolérance",
-        caption: "Le jeu de données ouvert CRAS Labs (Abreu et al., CC BY 4.0) : un vrai modèle as-built et un relevé, chargés sans alignement manuel. Le vert et le jaune suivent les murs ; le rouge est ce que le modèle ne contient pas ou ce qui est décalé.",
+        caption: "Notre démo du Poblenou : un relevé dont l’ossature béton a été échantillonnée sur cette maquette de structure, si bien qu’il se cale sans alignement manuel. Les poteaux ressortent en vert sur le plan ; les façades voisines, absentes de la maquette, en rouge.",
       },
       { type: "h2", text: "Comment faire le contrôle" },
       {

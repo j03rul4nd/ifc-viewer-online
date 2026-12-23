@@ -56,6 +56,7 @@
   },
   "large": {
     "offer": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Connectez-vous et nous le convertissons sur notre serveur (fichiers jusqu'à 150 Mo). Vous recevez un e-mail quand c'est prêt.",
+    "offerSignedIn": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Nous pouvons le convertir sur notre serveur (fichiers jusqu'à 150 Mo). Vous recevez un e-mail quand c'est prêt.",
     "convert": "Le convertir pour moi",
     "uploading": "Envoi…",
     "queued": "En file d'attente.",

@@ -41,7 +41,15 @@ export type JobOrigin =
 export type LoadSource =
   | { type: 'file';  file: File; sidecars?: File[] }
   | { type: 'url';   url: string; fileName?: string; fallbackUrl?: string; sidecars?: UrlSidecar[] }
-  | { type: 'bytes'; bytes: Uint8Array | ArrayBuffer; fileName: string }
+  | { type: 'bytes'; bytes: Uint8Array | ArrayBuffer; fileName: string; format?: 'ifc' | 'frag' }
+
+/**
+ * An IFC model that arrives already converted (`format: 'frag'`, the server
+ * conversion): fragments to attach, and no IFC bytes to parse, keep or cache.
+ */
+export function isConvertedSource(s: LoadSource | null | undefined): s is Extract<LoadSource, { type: 'bytes' }> & { format: 'frag' } {
+  return s?.type === 'bytes' && s.format === 'frag'
+}
 
 /** A companion file of a multi-file source (a glTF's .bin and textures, an OBJ's .mtl). */
 export interface UrlSidecar { url: string; fileName?: string }
@@ -325,6 +333,8 @@ export interface LoadJobView {
   sourceUrl: string | null
   /** SubmitOptions.sourceVersion, or null when unknown. */
   sourceVersion: number | null
+  /** The model came already converted, without its IFC (isConvertedSource). */
+  converted?: boolean
   /** Submission order — stable tie-breaker and the anchor rule's key. */
   seq: number
   capabilities: JobCapabilities
