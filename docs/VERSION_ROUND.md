@@ -110,17 +110,28 @@ The viewer shows two elements of two different models for a clash (`RoundTarget`
 export function costOf(rows: readonly QuantityRow[], prices: PriceList | undefined): Cost
 // round-send/send.ts — pure
 export function toAssign(i: { project: Project; round: Round; issues: readonly Issue[] }): ToAssign[]
-export function assign(i: { project: Project; delivery: Delivery; findings: readonly StoredIssue[]; round: Round; rule: string; who: string; by: string; title: string }): Draft   // for issues/store, only the elements that are new
-export function parcels(i: { project: Project; round: Round; issues: readonly Issue[] }): Parcel[]
+export function assign(i: { project: Project; delivery: Delivery; findings: readonly StoredIssue[]; round: Round; issues: readonly Issue[]; rule: string; who: string; title: string; due?: string | null }): Draft   // for issues/store, only the elements that are new
+export function parcels(i: { project: Project; round: Round; issues: readonly Issue[]; today?: string }): Parcel[]   // every open issue of the project, in all its disciplines
+// round-send/parts.ts
+export function partsBcf(parcels: readonly Parcel[], i: { project: Project; delivery: Delivery; nobody: string; round?: Round | null }): Promise<Array<{ who: string; name: string; blob: Blob }>>
 // round-send/link.ts — pure
-export function sheetOf(parcel: Parcel, i: { project: Project; delivery: Delivery; by: string }): LinkSheet
+export function sheetOf(parcel: Parcel, i: { project: Project; delivery: Delivery; by: string; round?: Round | null }): LinkSheet   // with the round, the identifiers of the newest file
 export function packSheet(s: LinkSheet): Promise<string>      // gzip + base64url, never longer than MAX_LINK: drops details, then issues, and says how many
+// round-send/link-open.ts — all the public page needs, apart so it stays small
 export function openSheet(packed: string): Promise<LinkSheet | null>   // null for anything damaged; every field checked and cut to length
 // round-send/minutes.ts — pure
 export interface MinutesData { … }  // what the minutes say, without words: version, counts by state, model changes, quantities and cost, clashes and causes, issues closed / open by person, what was not compared
-export function minutesData(i: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; issues: readonly Issue[]; cost: Cost | null; clashes: ClashRun | null }): MinutesData
+export function minutesData(i: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; issues: readonly Issue[]; clashes: ClashRun | null; withCost?: boolean; withPeople?: boolean }): MinutesData   // both off unless the sender asks
 ```
 
 ## The link
 
-Projects live in this browser, so a normal address would open nothing for anybody else. The sheet of one person travels inside the link, after the `#`: browsers never send that part to a server. It opens at `/r/#…`, without an account, shows the list and offers to copy an answer. Whoever has the link can read it: the screen says so before copying.
+Projects live in this browser, so a normal address would open nothing for anybody else. The sheet of one person travels inside the link, after the `#`: browsers never send that part to a server. It opens at `/round/#l=…` (`/r/` was already the validation report), a page of its own without React, analytics or any request but its own files. It shows the list, offers to copy an answer, and says that whoever sent the link wrote it. Whoever has the link can read it: the screen says so before copying.
+
+# The menu (point 7)
+
+With the switch on the menu is Today, Projects and Team. Every other section stays in the search, in "All tools" and, when it belongs to a project, inside the project. `round-menu.test.tsx` fails when a section cannot be reached. With the switch off the menu is the one before.
+
+# An issue asks only when there is something to decide
+
+While an element of an issue still fails, the issue is simply open. It proposes to close when all are fixed, and asks when none fails any more but some were deleted or could not be compared.
