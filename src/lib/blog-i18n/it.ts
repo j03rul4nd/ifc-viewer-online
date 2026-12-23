@@ -12378,6 +12378,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     seoTitle: "Denominazione dei file ISO 19650 spiegata",
     seoDescription: "La denominazione ISO 19650 campo per campo: progetto, originatore, volume, livello, tipo, ruolo e numero, con codici di ruolo, esempi ed errori comuni.",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "Consegna e ISO 19650",
     categorySlug: "delivery",
@@ -12474,6 +12475,27 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ e XX sono i due codici che tutti dimenticano: ZZ significa «più» (un modello che copre tutti i piani), XX significa «non applicabile». Un modello federato dell'intero edificio di solito ha ZZ sia nel volume sia nel livello.",
+      },
+      { type: "h2", text: "L’allegato britannico del 2021: gli stessi sette campi, altri nomi e codici" },
+      {
+        type: "p",
+        text: "La struttura viene dall’allegato nazionale britannico alla ISO 19650-2, rivisto nel febbraio 2021. I campi sono sempre sette, separati da trattini. Quattro hanno cambiato nome e il codice del tipo è passato da due caratteri a uno. Si usano entrambe le versioni, quindi chiedi quale segue il tuo progetto prima di dare un nome a qualsiasi file.",
+      },
+      {
+        type: "table",
+        headers: ["Allegato del 2018", "Revisione del 2021", "Che cosa cambia nel nome"],
+        rows: [
+          ["Volume / sistema", "Functional breakdown", "Il nome del campo; i codici si concordano per ogni progetto"],
+          ["Livello / posizione", "Spatial breakdown", "Il nome del campo; i codici si concordano per ogni progetto"],
+          ["Tipo (M3, DR, SP…)", "Form", "Un carattere invece di due, per esempio D per un disegno"],
+          ["Ruolo", "Discipline", "È sempre una lettera, ma alcune hanno cambiato significato"],
+        ],
+        caption: "Progetto, originatore e numero mantengono il nome. Gli elenchi completi dei codici sono nell’allegato, pubblicato da BSI.",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "Un nome giusto in una versione è sbagliato nell’altra. TWR-ARQ-Z1-03-M3-A-0001 segue i codici del 2018: M3 è un tipo di due caratteri. Scrivi la versione nello standard informativo del progetto e nessuno dovrà indovinare.",
       },
       { type: "h2", text: "Stato e revisione: fuori dal nome" },
       {

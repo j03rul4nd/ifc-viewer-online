@@ -12391,6 +12391,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     seoTitle: "A nomenclatura de arquivos da ISO 19650 explicada",
     seoDescription: "A nomenclatura da ISO 19650 campo a campo: projeto, originador, volume, nível, tipo, função e número, com códigos de função, exemplos e erros comuns.",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "Entrega e ISO 19650",
     categorySlug: "delivery",
@@ -12487,6 +12488,27 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ e XX são os dois códigos que todo mundo esquece: ZZ significa \"vários\" (um modelo que cobre todos os pavimentos) e XX significa \"não se aplica\". Um modelo federado do edifício inteiro costuma levar ZZ tanto no volume quanto no nível.",
+      },
+      { type: "h2", text: "O anexo britânico de 2021: os mesmos sete campos, outros nomes e códigos" },
+      {
+        type: "p",
+        text: "A estrutura vem do Anexo Nacional do Reino Unido à ISO 19650-2, e esse anexo foi revisado em fevereiro de 2021. Continuam sendo sete campos separados por hífens. Quatro mudaram de nome, e o código de tipo passou de dois caracteres para um. As duas versões estão em uso, então pergunte qual delas o seu projeto segue antes de nomear qualquer coisa.",
+      },
+      {
+        type: "table",
+        headers: ["Anexo de 2018", "Revisão de 2021", "O que muda no nome"],
+        rows: [
+          ["Volume / sistema", "Functional breakdown", "O nome do campo; os códigos são combinados em cada projeto"],
+          ["Nível / localização", "Spatial breakdown", "O nome do campo; os códigos são combinados em cada projeto"],
+          ["Tipo (M3, DR, SP…)", "Form", "Um caractere em vez de dois, por exemplo D para um desenho"],
+          ["Função", "Discipline", "Continua sendo uma letra, mas algumas mudaram de significado"],
+        ],
+        caption: "Projeto, originador e número mantêm o nome. As listas completas de códigos estão no anexo, publicado pela BSI.",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "Um nome certo em uma versão está errado na outra. TWR-ARQ-Z1-03-M3-A-0001 segue os códigos de 2018: M3 é um tipo de dois caracteres. Escreva a versão no padrão de informação do projeto e ninguém precisará adivinhar.",
       },
       { type: "h2", text: "Status e revisão: fora do nome" },
       {

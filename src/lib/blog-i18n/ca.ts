@@ -12355,6 +12355,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     seoTitle: "La nomenclatura de fitxers ISO 19650 explicada",
     seoDescription: "La nomenclatura ISO 19650 camp a camp: projecte, originador, volum, nivell, tipus, rol i número, amb codis de rol, exemples i errors habituals.",
     date: "2026-10-03",
+    dateModified: "2026-12-23",
     readTimeMin: 9,
     category: "Lliurament i ISO 19650",
     categorySlug: "delivery",
@@ -12451,6 +12452,27 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "callout",
         variant: "tip",
         text: "ZZ i XX són els dos codis que tothom oblida: ZZ vol dir «diversos» (un model que cobreix totes les plantes) i XX vol dir «no aplicable». Un model federat de tot l'edifici sol portar ZZ tant al volum com al nivell.",
+      },
+      { type: "h2", text: "L’annex britànic del 2021: els mateixos set camps, altres noms i codis" },
+      {
+        type: "p",
+        text: "L’estructura ve de l’annex nacional del Regne Unit de la ISO 19650-2, i aquell annex es va revisar el febrer del 2021. Continuen sent set camps separats per guions. Quatre van canviar de nom i el codi de tipus va passar de dos caràcters a un. Es fan servir totes dues versions, així que pregunta quina segueix el teu projecte abans de posar cap nom.",
+      },
+      {
+        type: "table",
+        headers: ["Annex del 2018", "Revisió del 2021", "Què canvia al nom"],
+        rows: [
+          ["Volum / sistema", "Functional breakdown", "El nom del camp; els codis s’acorden a cada projecte"],
+          ["Nivell / ubicació", "Spatial breakdown", "El nom del camp; els codis s’acorden a cada projecte"],
+          ["Tipus (M3, DR, SP…)", "Form", "Un caràcter en comptes de dos, per exemple D per a un plànol"],
+          ["Rol", "Discipline", "Continua sent una lletra, però algunes van canviar de significat"],
+        ],
+        caption: "Projecte, originador i número mantenen el nom. Les llistes completes de codis són a l’annex, que publica BSI.",
+      },
+      {
+        type: "callout",
+        variant: "tip",
+        text: "Un nom correcte en una versió no ho és en l’altra. TWR-ARQ-Z1-03-M3-A-0001 segueix els codis del 2018: M3 és un tipus de dos caràcters. Escriu la versió a l’estàndard d’informació del projecte i ningú no l’haurà d’endevinar.",
       },
       { type: "h2", text: "Estat i revisió: no van al nom" },
       {
