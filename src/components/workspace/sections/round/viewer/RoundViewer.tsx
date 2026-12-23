@@ -231,7 +231,8 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
   return (
     <section className={`flex flex-col min-h-0 min-w-0 text-[var(--text)] ${p.className ?? ''}`} data-testid="round-viewer" data-state={state} data-side={p.side}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-2">
-        <div role="radiogroup" aria-label={v('Version shown')} className="grid grid-cols-2 w-full sm:w-auto rounded-[8px] border border-[var(--border-control)] p-[3px]">
+        {/* The first version has no other side: nothing to choose. */}
+        {p.before && <div role="radiogroup" aria-label={v('Version shown')} className="grid grid-cols-2 w-full sm:w-auto rounded-[8px] border border-[var(--border-control)] p-[3px]">
           {SIDES.map((x) => (
             <label key={x} className={`relative min-w-0 ${p[x] ? 'cursor-pointer' : 'opacity-50'}`}>
               <input type="radio" name={group} value={x} checked={p.side === x} disabled={!p[x]} onChange={() => p.onSide(x)} className="peer absolute inset-0 w-full h-full m-0 opacity-0 cursor-[inherit]" />
@@ -241,7 +242,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
               </span>
             </label>
           ))}
-        </div>
+        </div>}
         <p role="status" className="m-0 min-h-[18px] min-w-0 flex-1 basis-[200px] text-[12.5px] leading-[18px] text-[var(--text-dim)]">{wrong || wait || found}</p>
       </div>
       <div className="relative flex-1 min-h-[260px] overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]">

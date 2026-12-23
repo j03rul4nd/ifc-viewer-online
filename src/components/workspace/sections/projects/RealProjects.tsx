@@ -256,14 +256,17 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
               { key: 'new', header: j('New ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? (d.newIssues ? `+${fmtInt(d.newIssues)}` : '0') : '—'}</span> },
               { key: 'fixed', header: j('Fixed ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? (d.fixedIssues ? `−${fmtInt(d.fixedIssues)}` : '0') : '—'}</span> },
             ]}
-            actions={(d) => { const b = previous(project, d.id); return <>{round && <Suspense fallback={null}><RoundAction project={project} d={d} /></Suspense>}<Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>{b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>}</> }} />}
+            actions={(d) => {
+              const b = previous(project, d.id), details = <Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>, compared = b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>
+              return round ? <Suspense fallback={details}><RoundAction project={project} d={d} compare={compared}>{details}</RoundAction></Suspense> : <>{details}{compared}</>
+            }} />}
         </>
       )}
       {tab === 'tasks' && <ProjectTasks work={work} projectId={project.id} closed={project.archived} />}
       {tab === 'activity' && <RealActivity project={project.id} />}
       {tab === 'settings' && <Settings project={project} onDelete={() => setGone(true)} />}
 
-      {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} />}
+      {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} onCompare={round && previous(project, shown.id) ? () => { setLook(null); setCompare({ from: previous(project, shown.id)!.id, to: shown.id }) } : undefined} />}
       {compare && <Comparison project={project} {...compare} onClose={() => setCompare(null)} />}
       {viewing && <FullViewer store={localCdeStore} f={viewing} onClose={() => setViewing(null)} />}
       {gone && (

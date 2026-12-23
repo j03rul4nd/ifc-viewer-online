@@ -10,15 +10,15 @@ import type { IssueProposal, Round } from '../../../../lib/workspace/round/types
 import { goToIssue } from '../issues/shared'
 import { byItself, settle, undo } from './decisions'
 import { lookAtIssue, sortProposals, type Look } from './view'
-import { useR, type Rt } from './strings'
+import { form, useR, type Rt } from './strings'
 
 /** How one stands, in one line. */
 export function standText(r: Rt, p: IssueProposal): string {
   if (p.suggest === 'resolve') return p.of === 1 ? r('It no longer fails') : r('None of the {{n}} fails any more', { n: p.of })
   const parts = [
-    p.left > 0 && (p.suggest === 'reopen' ? r('{{n}} of {{of}} fail again', { n: p.left, of: p.of }) : r('{{n}} of {{of}} still fail', { n: p.left, of: p.of })),
-    p.gone > 0 && r('{{n}} of {{of}} were deleted', { n: p.gone, of: p.of }),
-    p.unknown > 0 && r('{{n}} of {{of}} could not be compared', { n: p.unknown, of: p.of }),
+    p.left > 0 && (p.suggest === 'reopen' ? form(r('{{n}} of {{of}} fails again/{{n}} of {{of}} fail again', { n: p.left, of: p.of }), p.left, '') : form(r('{{n}} of {{of}} still fails/{{n}} of {{of}} still fail', { n: p.left, of: p.of }), p.left, '')),
+    p.gone > 0 && form(r('{{n}} of {{of}} was deleted/{{n}} of {{of}} were deleted', { n: p.gone, of: p.of }), p.gone, ''),
+    p.unknown > 0 && form(r('{{n}} of {{of}} could not be compared', { n: p.unknown, of: p.of }), p.unknown, ''),
   ].filter(Boolean)
   return parts.join(' · ')
 }
@@ -95,11 +95,11 @@ export default function IssuesBlock({ round, label, chosen, onLook, pictures, on
   const sub = 'mt-2 pt-2 border-t border-[var(--border)] text-[13.5px] font-medium'
   return (
     <section aria-labelledby="round-issues" data-testid="round-issues" className="mb-6 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 id="round-issues" ref={top} tabIndex={-1} className="flex-1 basis-[180px] text-[15px] font-semibold outline-none">{head}</h2>
-        {waiting > 0 && can3d && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => onPictures(!pictures)}>{pictures ? r('Hide the pictures') : r('See before and after')}</Quiet>}
+      <h2 id="round-issues" ref={top} tabIndex={-1} className="text-[15px] font-semibold outline-none">{head}</h2>
+      {(fixed.length > 0 || (waiting > 0 && can3d)) && <div className="mt-2 flex flex-wrap gap-2">
         {fixed.length > 0 && <Primary className="!h-[44px] sm:!h-[34px]" disabled={busy} onClick={() => write(fixed, 'resolved')}>{fixed.length === 1 ? r('Take it as fixed') : r('Take as fixed ({{n}})', { n: fixed.length })}</Primary>}
-      </div>
+        {waiting > 0 && can3d && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => onPictures(!pictures)}>{pictures ? r('Hide the pictures') : r('See before and after')}</Quiet>}
+      </div>}
       <p role="status" className={`text-[13px] text-[var(--text-dim)] ${said || (pictures && taking) ? 'mt-1' : ''}`}>{said || (pictures && taking) || ''}</p>
       {failed && <p role="alert" className="mt-1 text-[13px] text-[var(--danger)]">{r('It could not be saved. Nothing changed.')}</p>}
       {fixed.length > 0 && <ul className="mt-1 divide-y divide-[var(--border)]">{fixed.map((p) => row(p, <>{fixed.length > 1 && text(r('Take it as fixed'), () => write([p], 'resolved'))}{text(r('Leave it open'), () => write([p], 'kept'), true)}</>))}</ul>}

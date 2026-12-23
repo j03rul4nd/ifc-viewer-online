@@ -1,7 +1,7 @@
 // ─── Words of La Ronda ───────────────────────────────────────────────────────
 // The key is the English text; each row lists es, ca, fr, de, it, pt, ja, zh, th
 // (as ../projects/strings.ts). projects.test.ts checks every row and that every
-// text the screens ask for is here.
+// text the screens ask for is here. "one/several" in a cell: see `form`.
 
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -64,9 +64,9 @@ What to look at|Qué mirar|Què mirar|Que regarder|Ansicht|Cosa guardare|O que v
 Problems|Problemas|Problemes|Problèmes|Probleme|Problemi|Problemas|問題|问题|ปัญหา
 Changes in the model|Cambios en el modelo|Canvis en el model|Changements dans la maquette|Änderungen im Modell|Modifiche nel modello|Mudanças no modelo|モデルの変更|模型变化|การเปลี่ยนแปลงในโมเดล
 Problems found: {{n}}|Problemas encontrados: {{n}}|Problemes trobats: {{n}}|Problèmes trouvés : {{n}}|Gefundene Probleme: {{n}}|Problemi trovati: {{n}}|Problemas encontrados: {{n}}|見つかった問題：{{n}}|发现的问题：{{n}}|ปัญหาที่พบ: {{n}}
-New|Nuevo|Nou|Nouveau|Neu|Nuovo|Novo|新規|新增|ใหม่
-Still the same|Sigue igual|Continua igual|Inchangé|Unverändert|Come prima|Continua igual|変わらず|未变|เหมือนเดิม
-Fixed|Arreglado|Arreglat|Corrigé|Behoben|Risolto|Corrigido|解消|已修复|แก้แล้ว
+New|Nuevo/Nuevos|Nou/Nous|Nouveau/Nouveaux|Neu|Nuovo/Nuovi|Novo/Novos|新規|新增|ใหม่
+Still the same|Sigue igual/Siguen igual|Continua igual/Continuen igual|Inchangé/Inchangés|Unverändert|Come prima|Continua igual/Continuam iguais|変わらず|未变|เหมือนเดิม
+Fixed|Arreglado/Arreglados|Arreglat/Arreglats|Corrigé/Corrigés|Behoben|Risolto/Risolti|Corrigido/Corrigidos|解消|已修复|แก้แล้ว
 1 went away with its element|1 se fue con su elemento|1 se’n va anar amb el seu element|1 a disparu avec son élément|1 ist mit seinem Bauteil entfallen|1 è sparito con il suo elemento|1 saiu junto com o elemento|1 件は要素ごとなくなりました|1 个随构件一起消失|1 รายการหายไปพร้อมองค์ประกอบ
 {{n}} went away with their elements|{{n}} se fueron con su elemento|{{n}} se’n van anar amb el seu element|{{n}} ont disparu avec leur élément|{{n}} sind mit ihren Bauteilen entfallen|{{n}} sono spariti con i loro elementi|{{n}} saíram junto com os elementos|{{n}} 件は要素ごとなくなりました|{{n}} 个随构件一起消失|{{n}} รายการหายไปพร้อมองค์ประกอบ
 1 could not be compared|1 no se pudo comparar|1 no es va poder comparar|1 n’a pas pu être comparé|1 konnte nicht verglichen werden|1 non si è potuto confrontare|1 não pôde ser comparado|1 件は比較できませんでした|1 个无法对比|1 รายการเปรียบเทียบไม่ได้
@@ -121,6 +121,11 @@ The two models could not be compared|Los dos modelos no se pudieron comparar|Els
 Pictures: {{n}} of {{of}}|Imágenes: {{n}} de {{of}}|Imatges: {{n}} de {{of}}|Images : {{n}} sur {{of}}|Bilder: {{n}} von {{of}}|Immagini: {{n}} di {{of}}|Imagens: {{n}} de {{of}}|画像：{{n}} / {{of}}|图片：{{n}} / {{of}}|ภาพ: {{n}} จาก {{of}}
 3D view|Vista 3D|Vista 3D|Vue 3D|3D-Ansicht|Vista 3D|Vista 3D|3D 表示|3D 视图|มุมมอง 3D
 Back to the list|Volver a la lista|Tornar a la llista|Retour à la liste|Zurück zur Liste|Torna all’elenco|Voltar à lista|一覧に戻る|返回列表|กลับไปที่รายการ
+Name|Nombre|Nom|Nom|Name|Nome|Nome|名前|名称|ชื่อ
+empty|vacío|buit|vide|leer|vuoto|vazio|空|空|ว่าง
+no name now|sin nombre ahora|sense nom ara|sans nom maintenant|jetzt ohne Namen|ora senza nome|agora sem nome|現在は名前なし|现在没有名称|ตอนนี้ไม่มีชื่อ
+Drop the new version or choose it|Suelta la versión nueva o elígela|Deixa anar la versió nova o tria-la|Déposez la nouvelle version ou choisissez-la|Neue Version hier ablegen oder auswählen|Rilascia la nuova versione o sceglila|Solte a nova versão ou escolha o arquivo|新しい版をドロップするか選択|拖入新版本或选择文件|วางเวอร์ชันใหม่หรือเลือกไฟล์
+You will see what is new, what is still the same and what was fixed.|Verás qué es nuevo, qué sigue igual y qué se ha arreglado.|Veuràs què és nou, què continua igual i què s’ha arreglat.|Vous verrez ce qui est nouveau, inchangé ou corrigé.|Sie sehen, was neu, unverändert oder behoben ist.|Vedrai che cosa è nuovo, che cosa è come prima e che cosa è stato risolto.|Você verá o que é novo, o que continua igual e o que foi corrigido.|新しい問題、変わらない問題、解消した問題がわかります。|你会看到哪些是新增、哪些未变、哪些已修复。|คุณจะเห็นว่าอะไรใหม่ อะไรเหมือนเดิม และอะไรแก้แล้ว
 See in 3D|Ver en 3D|Veure en 3D|Voir en 3D|In 3D ansehen|Vedi in 3D|Ver em 3D|3D で見る|以 3D 查看|ดูแบบ 3D
 The file of this version is not in this browser, so it cannot be seen in 3D.|El archivo de esta versión no está en este navegador, así que no se puede ver en 3D.|El fitxer d’aquesta versió no és en aquest navegador, així que no es pot veure en 3D.|Le fichier de cette version n’est pas dans ce navigateur : impossible de le voir en 3D.|Die Datei dieser Version ist nicht in diesem Browser und kann nicht in 3D angezeigt werden.|Il file di questa versione non è in questo browser, quindi non si può vedere in 3D.|O arquivo desta versão não está neste navegador, então não dá para vê-lo em 3D.|この版のファイルがこのブラウザーにないため、3D で表示できません。|此版本的文件不在此浏览器中，无法以 3D 查看。|ไฟล์ของเวอร์ชันนี้ไม่อยู่ในเบราว์เซอร์นี้ จึงดูแบบ 3D ไม่ได้
 Ready in {{time}}|Lista en {{time}}|A punt en {{time}}|Prête en {{time}}|Fertig in {{time}}|Pronto in {{time}}|Pronta em {{time}}|所要時間 {{time}}|用时 {{time}}|เสร็จใน {{time}}
@@ -138,10 +143,10 @@ It was deleted, or it was added in another browser.|Se borró, o se añadió en 
 No issues left to decide|No quedan incidencias por decidir|No queden incidències per decidir|Plus aucun problème à trancher|Keine Issues mehr zu entscheiden|Nessun problema da decidere|Nenhuma ocorrência por decidir|判断する課題はもうありません|没有待决定的问题单|ไม่มีประเด็นที่ต้องตัดสินใจแล้ว
 It no longer fails|Ya no falla|Ja no falla|N’est plus en échec|Besteht nicht mehr|Non fallisce più|Não falha mais|もう問題ありません|不再出现问题|ไม่มีปัญหาแล้ว
 None of the {{n}} fails any more|Ya no falla ninguno de los {{n}}|Ja no en falla cap dels {{n}}|Aucun des {{n}} n’est plus en échec|Keines der {{n}} besteht noch|Nessuno dei {{n}} fallisce più|Nenhum dos {{n}} falha mais|{{n}} 件すべて問題ありません|{{n}} 个都不再出现问题|ทั้ง {{n}} รายการไม่มีปัญหาแล้ว
-{{n}} of {{of}} fail again|Vuelven a fallar {{n}} de {{of}}|Tornen a fallar {{n}} de {{of}}|{{n}} sur {{of}} de nouveau en échec|{{n}} von {{of}} treten wieder auf|{{n}} di {{of}} falliscono di nuovo|{{n}} de {{of}} voltaram a falhar|{{of}} 件中 {{n}} 件が再発|{{of}} 个中有 {{n}} 个再次出现|{{n}} จาก {{of}} กลับมาไม่ผ่าน
-{{n}} of {{of}} still fail|Siguen fallando {{n}} de {{of}}|Continuen fallant {{n}} de {{of}}|{{n}} sur {{of}} toujours en échec|{{n}} von {{of}} bestehen weiter|{{n}} di {{of}} falliscono ancora|{{n}} de {{of}} continuam falhando|{{of}} 件中 {{n}} 件が残っています|{{of}} 个中仍有 {{n}} 个未通过|{{n}} จาก {{of}} ยังไม่ผ่าน
-{{n}} of {{of}} were deleted|Se borraron {{n}} de {{of}}|Es van esborrar {{n}} de {{of}}|{{n}} sur {{of}} supprimés|{{n}} von {{of}} wurden gelöscht|{{n}} di {{of}} eliminati|{{n}} de {{of}} foram excluídos|{{of}} 件中 {{n}} 件が削除されました|{{of}} 个中有 {{n}} 个被删除|{{n}} จาก {{of}} ถูกลบ
-{{n}} of {{of}} could not be compared|No se pudieron comparar {{n}} de {{of}}|No es van poder comparar {{n}} de {{of}}|{{n}} sur {{of}} n’ont pas pu être comparés|{{n}} von {{of}} konnten nicht verglichen werden|{{n}} di {{of}} non confrontabili|{{n}} de {{of}} não puderam ser comparados|{{of}} 件中 {{n}} 件は比較できませんでした|{{of}} 个中有 {{n}} 个无法对比|{{n}} จาก {{of}} เปรียบเทียบไม่ได้
+{{n}} of {{of}} fails again/{{n}} of {{of}} fail again|Vuelve a fallar {{n}} de {{of}}/Vuelven a fallar {{n}} de {{of}}|Torna a fallar {{n}} de {{of}}/Tornen a fallar {{n}} de {{of}}|{{n}} sur {{of}} de nouveau en échec|{{n}} von {{of}} tritt wieder auf/{{n}} von {{of}} treten wieder auf|{{n}} di {{of}} fallisce di nuovo/{{n}} di {{of}} falliscono di nuovo|{{n}} de {{of}} voltou a falhar/{{n}} de {{of}} voltaram a falhar|{{of}} 件中 {{n}} 件が再発|{{of}} 个中有 {{n}} 个再次出现|{{n}} จาก {{of}} กลับมาไม่ผ่าน
+{{n}} of {{of}} still fails/{{n}} of {{of}} still fail|Sigue fallando {{n}} de {{of}}/Siguen fallando {{n}} de {{of}}|Continua fallant {{n}} de {{of}}/Continuen fallant {{n}} de {{of}}|{{n}} sur {{of}} toujours en échec|{{n}} von {{of}} besteht weiter/{{n}} von {{of}} bestehen weiter|{{n}} di {{of}} fallisce ancora/{{n}} di {{of}} falliscono ancora|{{n}} de {{of}} continua falhando/{{n}} de {{of}} continuam falhando|{{of}} 件中 {{n}} 件が残っています|{{of}} 个中仍有 {{n}} 个未通过|{{n}} จาก {{of}} ยังไม่ผ่าน
+{{n}} of {{of}} was deleted/{{n}} of {{of}} were deleted|Se borró {{n}} de {{of}}/Se borraron {{n}} de {{of}}|Es va esborrar {{n}} de {{of}}/Es van esborrar {{n}} de {{of}}|{{n}} sur {{of}} supprimé/{{n}} sur {{of}} supprimés|{{n}} von {{of}} wurde gelöscht/{{n}} von {{of}} wurden gelöscht|{{n}} di {{of}} eliminato/{{n}} di {{of}} eliminati|{{n}} de {{of}} foi excluído/{{n}} de {{of}} foram excluídos|{{of}} 件中 {{n}} 件が削除されました|{{of}} 个中有 {{n}} 个被删除|{{n}} จาก {{of}} ถูกลบ
+{{n}} of {{of}} could not be compared|No se pudo comparar {{n}} de {{of}}/No se pudieron comparar {{n}} de {{of}}|No es va poder comparar {{n}} de {{of}}/No es van poder comparar {{n}} de {{of}}|{{n}} sur {{of}} n’a pas pu être comparé/{{n}} sur {{of}} n’ont pas pu être comparés|{{n}} von {{of}} konnte nicht verglichen werden/{{n}} von {{of}} konnten nicht verglichen werden|{{n}} di {{of}} non confrontabile/{{n}} di {{of}} non confrontabili|{{n}} de {{of}} não pôde ser comparado/{{n}} de {{of}} não puderam ser comparados|{{of}} 件中 {{n}} 件は比較できませんでした|{{of}} 个中有 {{n}} 个无法对比|{{n}} จาก {{of}} เปรียบเทียบไม่ได้
 Fixed in {{label}}|Resuelta en {{label}}|Resolta a {{label}}|Résolu dans {{label}}|Behoben in {{label}}|Risolto in {{label}}|Resolvida em {{label}}|{{label}} で解決|在 {{label}} 中已解决|แก้แล้วใน {{label}}
 Taken as fixed in {{label}}|Dada por resuelta en {{label}}|Donada per resolta a {{label}}|Considéré comme résolu dans {{label}}|In {{label}} als behoben angenommen|Considerato risolto in {{label}}|Dada como resolvida em {{label}}|{{label}} で解決済みとしました|在 {{label}} 中标记为已解决|ถือว่าแก้แล้วใน {{label}}
 Opened again in {{label}}|Reabierta en {{label}}|Reoberta a {{label}}|Rouvert dans {{label}}|In {{label}} wieder geöffnet|Riaperto in {{label}}|Reaberta em {{label}}|{{label}} で再オープン|在 {{label}} 中重新打开|เปิดอีกครั้งใน {{label}}
@@ -184,6 +189,9 @@ export function roundT(lang: string, text: string, vars?: Record<string, unknown
   const i = (LANGS as readonly string[]).indexOf(lang.slice(0, 2)), said = (i >= 0 && DICT[text]?.[i]) || text
   return vars ? said.replace(/\{\{(\w+)\}\}/g, (_, k: string) => String(vars[k] ?? '')) : said
 }
+
+/** "Nuevo/Nuevos": the word for one, or for several. French says 0 in singular. */
+export const form = (said: string, n: number, lang: string): string => { const [one, more = one] = said.split('/'); return n === 1 || (n === 0 && lang.startsWith('fr')) ? one : more }
 
 /** `const r = useR()` follows the app language; the key is the English text. */
 export function useR(): Rt {

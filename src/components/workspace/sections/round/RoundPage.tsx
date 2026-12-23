@@ -5,8 +5,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { Banner, Danger, Primary, Quiet, Skeleton, Tabs, fmtInt, inputClass } from '../../ui'
-import { useTx } from '../../i18n'
-import type { CdeFile } from '../../../../lib/workspace/cde/model'
+import { useTx, wsLocale } from '../../i18n'
+import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { inStream, removeDelivery, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues, keepFile, keptFile } from '../../../../lib/workspace/projects/store'
 import { changeRound, dropRounds, putShot, useRound } from '../../../../lib/workspace/round/store'
@@ -18,7 +18,7 @@ import IssuesBlock from './IssuesBlock'
 import { Changes, Numbers, Problems } from './Lists'
 import { session, useLines } from './session'
 import type { RoundViewerHandle } from './viewer/RoundViewer'
-import { changesIn, firstState, isFirst, noticeOf, roundPath, type Look } from './view'
+import { changesIn, firstState, groupsOf, isFirst, lookAtChange, lookAtItem, noticeOf, roundPath, type Look } from './view'
 import { chainText, dayText, spentText, stepText, whyText } from './words'
 import { useR } from './strings'
 
@@ -119,6 +119,9 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
   }
 }
 
+/** Bigger than this, the 3D is not loaded without asking. */
+const SELF_3D = 40 * 1024 * 1024
+
 function Ready({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
   const r = useR(), wide = useWide(), first = isFirst(round), prev = project.deliveries.find((x) => x.id === round.fromId)
   const [view, setView] = useState<View>(() => (param('view') === 'model' && !first ? 'model' : 'problems'))
@@ -166,6 +169,17 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
     })()
   }, [ready, round, turn, r])
 
+  // On a big screen the first of the list is there without asking, once the page is quiet. A big file waits to be asked, with its size said.
+  const size = Math.max(after?.size ?? 0, before?.size ?? 0), known = after !== undefined && (before !== undefined || !prev)
+  useEffect(() => {
+    if (!wide || !known || !can3d || mounted || size > SELF_3D || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+    const t = setTimeout(() => {
+      const l = view === 'model' ? round.model.changes.filter((c) => c.el.g).map(lookAtChange)[0] : groupsOf(round, first ? 'all' : state).flatMap((g) => g.items).map(lookAtItem).find((x) => x !== null)
+      if (l) { setLook((was) => was ?? l); setSide(l.side); setMounted(true) }
+    }, 700)
+    return () => clearTimeout(t)
+  }, [wide, known, can3d, mounted, size, view, round, first, state])
+
   const found = after !== undefined && (before !== undefined || !prev), empty = found && !can3d
   return (
     <>
@@ -198,7 +212,7 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
                 )}
               </>
             ) : empty ? <p className="px-8 text-center text-[13.5px] text-[var(--text-dim)]">{r('The file of this version is not in this browser, so it cannot be seen in 3D.')}</p>
-              : <Quiet disabled={!found} onClick={() => { setMounted(true); setFull(true) }}>{r('See in 3D')}</Quiet>}
+              : <Quiet disabled={!found} onClick={() => { setMounted(true); setFull(true) }}>{r('See in 3D')}{size > SELF_3D && ` · ${fmtBytes(size, wsLocale())}`}</Quiet>}
           </div>
         </div>
       </div>

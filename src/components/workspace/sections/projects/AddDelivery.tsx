@@ -2,7 +2,7 @@
 // the delivery before it and saved. One file at a time (two engines at once is
 // how a phone tab dies); leaving the page stops the check and adds nothing.
 
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { Quiet } from '../../ui'
 import { wsLocale } from '../../i18n'
@@ -13,6 +13,8 @@ import { NotIfcError, type Phase } from '../../../../lib/workspace/projects/chec
 import { useJ } from './strings'
 import { useRoundOn } from '../round/on'
 import { session } from '../round/session'
+
+const DropText = lazy(() => import('../round/DropText'))
 
 export type AddState = { phase: Phase; pct: number; name: string } | null
 
@@ -73,8 +75,8 @@ export default function AddDelivery({ project, onAdded }: { project: Project; on
           onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files) }}
           className={`w-full flex items-center gap-3 text-left rounded-[10px] border border-dashed p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${over ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border-strong)] hover:bg-[var(--surface)]'}`}>
           <Upload size={18} aria-hidden className="shrink-0 text-[var(--text-dim)]" />
-          <span className="min-w-0"><span className="block text-[13.5px] font-medium">{j('Drop the IFC here or choose it')}</span>
-            <span className="block text-[12px] text-[var(--text-dim)]">{j('It is checked in your browser and compared with the delivery before it.')}</span></span>
+          <span className="min-w-0">{round ? <Suspense fallback={null}><DropText /></Suspense> : <><span className="block text-[13.5px] font-medium">{j('Drop the IFC here or choose it')}</span>
+            <span className="block text-[12px] text-[var(--text-dim)]">{j('It is checked in your browser and compared with the delivery before it.')}</span></>}</span>
         </button>
       )}
       <input ref={input} id="project-ifc" type="file" accept=".ifc" multiple={round || undefined} className="hidden" onChange={(e) => { take(e.target.files); if (round) e.target.value = '' }} />

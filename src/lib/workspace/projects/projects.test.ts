@@ -157,7 +157,7 @@ describe('delivery report', () => {
 
 describe('words', () => {
   it.each([['projects', DICT], ['round', ROUND]] as const)('every text has nine translations with the same values in it: %s', (_, dict) => {
-    const params = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join()
+    const params = (s: string) => [...new Set([...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]))].sort().join()
     for (const [en, row] of Object.entries(dict)) {
       expect(row, en).toHaveLength(LANGS.length)
       for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(params(t), en).toBe(params(en)) }

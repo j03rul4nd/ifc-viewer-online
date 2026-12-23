@@ -80,7 +80,7 @@ describe('the issues of a round', () => {
   })
   it('explains the ones a person has to look at, and never calls a deleted one fixed', () => {
     expect(standText(es, p({ suggest: 'ask', gone: 2 }))).toBe('Se borraron 2 de 4')
-    expect(standText(es, p({ suggest: 'ask', gone: 1, left: 1, unknown: 1 }))).toBe('Siguen fallando 1 de 4 · Se borraron 1 de 4 · No se pudieron comparar 1 de 4')
+    expect(standText(es, p({ suggest: 'ask', gone: 1, left: 1, unknown: 1 }))).toBe('Sigue fallando 1 de 4 · Se borró 1 de 4 · No se pudo comparar 1 de 4')
     expect(commentText(es, p({}), 'v3')).toBe('Resuelta en v3: Ya no falla ninguno de los 4.')
     expect(commentText(es, p({ suggest: 'ask', gone: 2 }), 'v3')).toBe('Dada por resuelta en v3: Se borraron 2 de 4.')
   })
