@@ -116,7 +116,7 @@ const T: GisSearchText = {
       'Use um fundo liso quando os dados são a mensagem. Zonas coloridas competem com uma foto cheia de detalhes.',
     ],
     shot: {
-      alt: 'O painel do mapa aberto na aba “Basemap”, com botões para mapas oficiais como NRW Luftbild, PDOK e IGN',
+      alt: 'O painel do mapa aberto na aba “Basemap”, com botões para mapas oficiais como ICGC, PNOA e IGN',
       caption: 'O painel do mapa no modo avançado. Os mapas oficiais próximos do modelo vêm primeiro; “Todos os países” abre os demais.',
     },
     ownH: 'Adicione um mapa seu',
@@ -138,7 +138,7 @@ const T: GisSearchText = {
     seoTitle: 'Peça ao visualizador BIM com as suas palavras',
     seoDescription: 'Aperte Ctrl+K e digite o que quer: ocultar as portas do andar 2, sol às 18:00, nomes repetidos. Uma busca de ferramentas, elementos e correções no seu IFC.',
     excerpt: 'Um visualizador BIM tem dezenas de ferramentas e você precisa de uma. Aperte Ctrl+K, digite com as suas palavras o que quer fazer e o visualizador encontra a ferramenta, o elemento ou a correção. Funciona em dez idiomas e nada do que você digita sai do seu computador.',
-    heroAlt: 'A caixa de busca do visualizador com o texto “ocultar as janelas” e o resultado “Ocultar: Janelas”, 501 elementos',
+    heroAlt: 'A caixa de busca do visualizador com o texto “ocultar as janelas” e o resultado “Ocultar: Janelas”, 36 elementos',
     keywords: ['buscar elementos IFC', 'encontrar ferramenta no visualizador IFC', 'busca de comandos visualizador BIM', 'BIM em linguagem natural', 'ocultar elementos IFC por andar', 'corrigir erros IFC online', 'BIM viewer command palette', 'Claude MCP IFC'],
     faqs: [
       { q: 'É um chat de IA?', a: 'Não. É uma busca com regras que entende palavras comuns, erros de digitação e frases simples. Ela responde na hora e não envia nada.' },
@@ -170,8 +170,8 @@ const T: GisSearchText = {
       caption: 'As mesmas frases funcionam nos dez idiomas do visualizador.',
     },
     shot: {
-      alt: 'Caixa de busca com “ocultar as janelas” digitado. O primeiro resultado diz “Ocultar: Janelas”, 501 elementos',
-      caption: 'O resultado diz quantos elementos serão afetados antes de você apertar Enter.',
+      alt: 'Caixa de busca com “ocultar as janelas” digitado. O primeiro resultado diz “Ocultar: Janelas”, 36 elementos',
+      caption: 'O resultado diz quantos elementos serão afetados antes de você apertar Enter. Modelo: prédio residencial da TU Wien, CC BY 4.0.',
     },
     clip: {
       title: 'Oculte as janelas de um modelo IFC só pedindo',
