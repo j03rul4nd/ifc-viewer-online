@@ -175,7 +175,7 @@ export function matchElements(o: {
   const stable = o.failedBefore.size > 0 && shared / o.failedBefore.size >= FEW_IDS
 
   const now = (g: string): Now => {
-    if (other) return { at: 'unknown', why: 'not-recognised' }
+    if (other) return { at: 'unknown', why: 'other-model' }
     if ((b?.times.get(g) ?? 0) > 1 || (h?.times.get(g) ?? 0) > 1) return { at: 'unknown', why: 'repeated-id' }
     if (h?.by.has(g) || o.failsNow.has(g)) return { at: 'here', ids: [g] }
     if (!b || !h) return { at: 'unknown', why: 'no-snapshot' }
@@ -188,7 +188,7 @@ export function matchElements(o: {
     return lostDoubt ? { at: 'unknown', why: lostDoubt } : { at: 'gone' }
   }
   const was = (x: string): Was => {
-    if (other) return { at: 'unknown', why: 'not-recognised' }
+    if (other) return { at: 'unknown', why: 'other-model' }
     if ((b?.times.get(x) ?? 0) > 1 || (h?.times.get(x) ?? 0) > 1) return { at: 'unknown', why: 'repeated-id' }
     if (b?.by.has(x) || o.failedBefore.has(x)) return { at: 'was', ids: [x] }
     if (!b || !h) return stable ? { at: 'either' } : { at: 'unknown', why: 'no-snapshot' }

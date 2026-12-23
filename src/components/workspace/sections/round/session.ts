@@ -120,7 +120,8 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
     if (p.kind !== 'twin') {
       const c = l.into ? (p.kind === 'sure' ? p.pick : p.kind === 'ask' ? p.candidates[0] : null) : p.kind === 'sure' && l.batch && agreed && p.pick.reasons.some((r) => SURE.includes(r)) ? p.pick : null
       if (c) return Promise.resolve({ to: { projectId: c.projectId, stream: c.stream, discipline: p.discipline }, where: e.place(c.projectId, c.label) })
-      if (l.into) return Promise.resolve({ to: { projectId: l.into, stream: '', discipline: p.discipline }, where: e.place(l.into, '') })
+      // Dropped on a project whose files carry another code: worth the one question.
+      if (l.into && !(p.kind === 'new' && p.foreign)) return Promise.resolve({ to: { projectId: l.into, stream: '', discipline: p.discipline }, where: e.place(l.into, '') })
     }
     return new Promise((res) => { answers.set(l.id, res); change(l.id, { state: 'asking', opened: { ...opened, proposal: p } }) })
   }

@@ -145,6 +145,11 @@ describe('the queue', () => {
     s.answer(s.get()[0].id, yes); await flush()
     expect(s.get()[1].state).toBe('asking')
   })
+  it('dropped on a project with another code, it is asked', async () => {
+    const s = createSession(async () => engine(() => sure, { within: () => ({ kind: 'new', discipline: 'A', newName: 'Hospital', foreign: true }) }))
+    s.take([file('HOSP.ifc')], { into: 'mine' }); await flush()
+    expect([s.get()[0].state, made]).toEqual(['asking', []])
+  })
   it('dropped on a project there is nothing to ask', async () => {
     const s = createSession(async () => engine(() => ({ kind: 'ask', candidates: [cand('q')], discipline: 'X', newName: '' })))
     s.take([file('a.ifc')], { into: 'mine' }); await flush()

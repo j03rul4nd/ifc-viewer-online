@@ -38,6 +38,7 @@ export function whyText(r: Rt, why: UnknownWhy): string {
     case 'no-findings': return r('The problems of the version before are no longer in this browser.')
     case 'no-snapshot': return r('The elements of the two versions could not be compared.')
     case 'not-recognised': return r('The identifiers changed and this element could not be recognised.')
+    case 'other-model': return r('It does not look like the same model')
     case 'repeated-id': return r('Several elements have the same identifier.')
   }
 }

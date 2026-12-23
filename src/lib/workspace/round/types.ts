@@ -40,6 +40,8 @@ export type UnknownWhy =
   | 'no-snapshot'
   /** The identifiers were made again and this element could not be recognised. */
   | 'not-recognised'
+  /** The two files are not the same building. */
+  | 'other-model'
   /** The same identifier is on several elements: which is which is not known. */
   | 'repeated-id'
 
@@ -235,7 +237,7 @@ export type IntakeProposal =
   /** One question: which of these, or a new project. */
   | { kind: 'ask'; candidates: IntakeCandidate[]; discipline: string; newName: string }
   /** There is nothing it could belong to. */
-  | { kind: 'new'; discipline: string; newName: string }
+  | { kind: 'new'; discipline: string; newName: string; /** Its name starts with the code of another project (HOSP-… beside CASA-…). */ foreign?: true }
 
 /** Read from the text of the file in milliseconds, before any engine. */
 export interface FileFacts {

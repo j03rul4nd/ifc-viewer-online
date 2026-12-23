@@ -37,6 +37,12 @@ export function containerCode(fileName: string): string | null {
   return t.some((x) => ISO_TYPE_CODES.includes(x.toUpperCase())) ? t.join('-').toUpperCase() : null
 }
 
+/** "HOSP" and "CASA": both names are written by the same rule and start with another project's code. */
+function otherProject(fileName: string, p: Project): boolean {
+  const first = (n: string): string | undefined => containerCode(n)?.split('-')[0], mine = first(fileName), theirs = p.deliveries.map((d) => first(d.fileName))
+  return !!mine && theirs.length > 0 && theirs.every((c) => !!c && c !== mine)
+}
+
 /** The words of a name, and apart the numbers that may tell two models apart. */
 function nameParts(fileName: string): { words: string; numbers: string } {
   const bare = fileStem(fileName).replace(DATES, ' ').split(/[-_\s.()[\]]+/).filter((t) => t && !SUFFIX(t)).join(' ')
@@ -165,7 +171,7 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
     }
     // Named like the project itself, which has nothing yet.
     if (!p.deliveries.length && nameLikeness(f.fileName, p.name) >= 0.4) mine.push({ c: make('', false, ['similar-name']), strong: false })
-    if (!mine.length && active.length === 1) mine.push({ c: make(place.stream, place.isNew, ['only-project']), strong: false })
+    if (!mine.length && active.length === 1 && !otherProject(f.fileName, p)) mine.push({ c: make(place.stream, place.isNew, ['only-project']), strong: false })
     found.push(...mine)
   }
 
@@ -174,7 +180,7 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
   if (found.some(seen)) for (const x of found) if (!seen(x) && !x.c.reasons.includes('same-code')) x.strong = false
   found.sort((a, b) => Number(seen(b)) - Number(seen(a)) || b.c.score - a.c.score)
   const newName = suggestName(f), [first, second] = found
-  if (!first) return { kind: 'new', discipline, newName }
+  if (!first) return { kind: 'new', discipline, newName, ...(active.length > 0 && active.every((p) => otherProject(f.fileName, p)) ? { foreign: true as const } : {}) }
   if (first.strong && (!second || first.c.score - second.c.score >= CLEAR || !second.strong)) return { kind: 'sure', pick: first.c, discipline, others: found.slice(1, MAX_CANDIDATES).map((x) => x.c) }
   return { kind: 'ask', candidates: found.slice(0, MAX_CANDIDATES).map((x) => x.c), discipline, newName }
 }

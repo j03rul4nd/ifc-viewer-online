@@ -43,6 +43,9 @@ const RoundAction = lazy(() => import('../round/RoundAction'))
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
 
+/** Nothing new and nothing fixed with another total is not "no change": the two could not be compared. */
+const compared = (p: Project, d: Delivery): boolean => { const b = previous(p, d.id); return !!b && (d.newIssues > 0 || d.fixedIssues > 0 || d.total === b.total) }
+
 export function NewProject({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
   const tx = useTx(), j = useJ()
   const [f, setF] = useState<FormState>(blankForm)
@@ -256,8 +259,8 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
             columns={[
               { key: 'score', header: tx('Score'), cell: (d: Delivery) => <span className="font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
               { key: 'open', header: j('Problems found'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
-              { key: 'new', header: j('New ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? (d.newIssues ? `+${fmtInt(d.newIssues)}` : '0') : '—'}</span> },
-              { key: 'fixed', header: j('Fixed ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? (d.fixedIssues ? `−${fmtInt(d.fixedIssues)}` : '0') : '—'}</span> },
+              { key: 'new', header: j('New ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{compared(project, d) ? (d.newIssues ? `+${fmtInt(d.newIssues)}` : '0') : '—'}</span> },
+              { key: 'fixed', header: j('Fixed ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{compared(project, d) ? (d.fixedIssues ? `−${fmtInt(d.fixedIssues)}` : '0') : '—'}</span> },
             ]}
             actions={(d) => {
               const b = previous(project, d.id), details = <Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>, compared = b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>

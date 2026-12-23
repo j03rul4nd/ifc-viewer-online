@@ -51,6 +51,13 @@ describe('names', () => {
 })
 
 describe('where it goes', () => {
+  it('another project code is another project, even when there is only one to choose', () => {
+    const p = make('Duplex', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc', {}]])
+    expect(proposeIntake([p], file('HOSP-IVO-ZZ-XX-M3-A-0001-P01.ifc'))).toMatchObject({ kind: 'new', foreign: true })
+    // Without a code in both names there is nothing to tell them apart by: it is asked.
+    expect(proposeIntake([p], file('nave.ifc')).kind).toBe('ask')
+    expect(proposeIntake([make('Duplex', [['duplex.ifc', {}]])], file('HOSP-IVO-ZZ-XX-M3-A-0001-P01.ifc')).kind).toBe('ask')
+  })
   it('the same bytes are a twin, in an archived project too', () => {
     const p = make('Torre', [['a.ifc', { sha256: 'new' }]])
     expect(proposeIntake([p], file('b.ifc'))).toEqual({ kind: 'twin', projectId: p.id, deliveryId: last(p), label: 'v1' })

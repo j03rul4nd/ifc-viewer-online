@@ -189,7 +189,7 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
     if (takenOld.has(a)) continue
     let x: Now = { at: 'here', ids: [] }, count: RoundItem['count']
     if (a.kind === 'more') { put('unknown', null, a, { why: 'list-cut', count: { before: firstNumber(a.f.m), after: firstNumber(news.find((p) => p.kind === 'more')?.f.m ?? '') ?? (after.blind ? null : 0) } }); lost++; continue }
-    if (other) x = { at: 'unknown', why: 'not-recognised' }
+    if (other) x = { at: 'unknown', why: 'other-model' }
     else if (a.kind === 'property') {
       // The line is of everything that had it: one of them still here is enough, the list says nobody fails.
       const all = holders(els, a.g), at = (all.length ? all : a.f.g ? [a.f.g] : []).map(els.now)
@@ -211,7 +211,7 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
   for (const b of news) {
     if (takenNew.has(b)) continue
     if (b.kind === 'more') { if (!before.problems.some((p) => p.kind === 'more')) put('unknown', b, null, { why: 'list-cut', count: { before: before.blind ? null : 0, after: firstNumber(b.f.m) } }); continue }
-    const x: Was = other ? { at: 'unknown', why: 'not-recognised' }
+    const x: Was = other ? { at: 'unknown', why: 'other-model' }
       : b.kind === 'element' && rule === DUPLICATE ? { at: 'was', ids: [] }
         : b.kind === 'element' || b.kind === 'pair' ? allWas(idsOf(b).map(els.was)) : b.kind === 'nameless' ? { at: 'unknown', why: 'not-recognised' } : { at: 'was', ids: [] }
     const extra = b.kind === 'property' ? { count: { before: blindBefore ? null : 0, after: size(b) } } : {}
