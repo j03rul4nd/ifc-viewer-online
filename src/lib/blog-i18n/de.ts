@@ -151,6 +151,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           " eine generierte Stahlhalle mit bereits berechnetem Panel und einer kurzen geführten Tour.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
+        alt: "Stahlmengentabelle einer Stahlhalle als IFC: Stückzahl, Länge und Gewicht je Profil, von IPE400-Trägern bis M20-Schrauben, insgesamt 239 Teile, 864,56 m und 32.763,8 kg",
+        caption: "Die kostenlose Stahlmengenermittlung an der Demohalle: eine Zeile je Profil mit Stückzahl, Länge und Gewicht. Der Hinweis sagt, dass 81 Teile — Schrauben und Baugruppen — in der Datei kein Gewicht haben.",
+        width: 1122, height: 516,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Zahlen prüfen, bevor Sie anbieten" },
       {
         type: "p",
@@ -171,6 +179,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           { text: "Mengenermittlung aus einem IFC online", to: "ifc-quantity-takeoff-online" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
+        alt: "Die 18 HEA300-Stützen der Stahlhalle in 3D isoliert, nachdem ihre Zeile in der Stahltabelle angeklickt wurde",
+        caption: "Eine Zeile anklicken, und nur diese Teile bleiben in 3D: hier die 18 HEA300-Stützen. Der schnellste Weg zu prüfen, ob ein Profil ist, was sein Name sagt.",
+        width: 1122, height: 656,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Wo ein kostenpflichtiger Tarif ins Spiel käme" },
       {
@@ -3762,6 +3778,22 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-1.jpg',
+        alt: "BCF-Themenliste im kostenlosen Viewer mit zwei offenen Issues am Modell Hotel Vela, jeweils mit zuständiger Person und Vorschaubild des gespeicherten Viewpoints",
+        caption: "Zwei Beispielthemen, im kostenlosen BCF-Panel am Beispielhotel angelegt: Status, zuständige Person und die gespeicherte Ansicht.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-2.jpg',
+        alt: "Ein im Browser geöffnetes BCF-Thema: Titel, Status, Typ, Priorität, zuständige Person, Beschreibung und gespeicherter Viewpoint",
+        caption: "Ein geöffnetes Thema: Status, Typ, Priorität, zuständige Person, Beschreibung, der Viewpoint, der die Kamera zurückbringt, und Kommentare. Export als .bcfzip in BCF 2.1 oder 3.0.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Teilt Ihr Team Issues heute per E-Mail?" },
       {
         type: "p",
@@ -4629,6 +4661,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
+        alt: "Eine ausgewählte Kollision zwischen einem geneigten Fassadenrahmen-Stab und der Decke Level 05: 340 mm Durchdringung, grobe Nacharbeitsschätzung und beide Elemente mit IFC-Klasse, GlobalId und Quelldatei",
+        caption: "Eine geöffnete Kollision: beide Elemente mit Klasse, GlobalId und Datei, Durchdringungstiefe und geschätzte Nacharbeitskosten — bereit für die zuständige Person.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Ein Bericht, den man vorzeigen kann" },
       {
         type: "p",
@@ -4783,6 +4823,15 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           { text: "Solibri-Alternative", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           ".",
         ],
+      },
+      { type: 'p', text: "Die Kollisionstests kannst du schon heute mit deinen eigenen Dateien ausführen. Alle Zählungen sind vollständig — Kollisionen, Gruppen, Elemente und der geschätzte Nacharbeitsaufwand —, und die ersten 20 Issue-Gruppen werden mit ihren Elementen aufgelistet. Die vollständige Liste, der Status-Workflow und die Exporte als BCF, CSV und Bericht kommen mit Pro." },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
+        alt: "Kollisionsprüfung von drei föderierten IFC-Modellen des Hotel Vela im Browser: 109 Kollisionen in 93 Gruppen über 1.987 Elemente, die kostenlose Vorschau listet die ersten 20 Gruppen",
+        caption: "Die kostenlose Vorschau am Beispielhotel (Architektur, Tragwerk, TGA): alle Zählungen vollständig, die ersten 20 von 93 Gruppen gelistet. Vollständige Liste und Exporte sind Pro.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Möchten Sie es nach dem Start ausprobieren?" },
       {
@@ -7936,6 +7985,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           "Überhaupt keine Mengen – mit eingeschalteten Basismengen neu exportieren oder diese Bauteile mit den Flächen- und Abstandswerkzeugen von Hand messen.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
+        alt: "Mengenermittlung von 821 ausgewählten Tragwerkselementen eines IFC, nach Klasse gruppiert: Stützen, Wände und Decken mit Länge und Fläche, dazu der Hinweis, dass 19 Elemente keine Mengen haben",
+        caption: "Mengen des gesamten Tragwerksmodells des Beispielhotels. Der Hinweis unter der Tabelle ist die Abdeckung: 19 von 821 Elementen haben keine IFC-Mengen und fehlen in den Summen.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Gruppierung: Klasse, Typ oder Geschoss" },
       {
         type: "p",
@@ -7948,6 +8005,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           { text: "häufige Fehler in IFC-Modellen", to: "common-ifc-model-errors" },
           " erklärt, warum das passiert und wie man es im Export behebt.",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
+        alt: "Dieselbe Mengenermittlung nach Geschoss gruppiert, vom Untergeschoss B02 bis Level 06, mit Anzahl, Länge und Fläche je Geschoss und einem Sternchen, wo nicht jedes Element die Menge hat",
+        caption: "Dieselbe Auswahl nach Geschoss. Ein Sternchen markiert eine Summe, bei der nicht jedes Element diese Menge hat.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Von der Tabelle zur Kalkulation" },
       {
@@ -8154,6 +8219,24 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           "Am unteren Rand des Panels steht eine Zählung: „Anforderungen erfüllt 7 / 9“.",
           "Gilt eine Anforderung nicht für die Messung – eine Neigung bei einem Winkel –, sagt das Panel es, statt stillschweigend zu bestehen.",
         ],
+      },
+      { type: 'h2', text: "Abstände im ganzen Modell (Pro-Vorschau)" },
+      { type: 'p', text: "Ein Flur nach dem anderen gemessen beantwortet eine Frage. Lautet die Frage „wo kommt irgendein Kanal der Tragstruktur näher als 100 mm“, prüft das Kollisionswerkzeug alle Paare auf einmal. Ein Abstandstest nimmt zwei Mengen — etwa Kanalsegmente aus dem TGA-Modell und Träger, Stützen und Decken aus dem Tragwerksmodell — und einen Abstand in Millimetern. Jedes Paar, das näher liegt, wird mit seinem tatsächlichen Abstand, Geschoss und beiden Elementen gelistet. Die Vorlage Krankenhaus startet mit zwei solchen Tests: Kanäle zu Tragwerk mit 100 mm und Kabeltrassen zu Rohren mit 150 mm. Die Kollisionsprüfung gehört zu Pro; in der kostenlosen Vorschau sind alle Zählungen vollständig und die ersten 20 Gruppen gelistet." },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-1.jpg',
+        alt: "Testmatrix mit Abstandstests aus der Vorlage Krankenhaus: Kanäle zu Tragwerk mit 100 mm und Kabeltrassen zu Rohren mit 150 mm, jeweils mit eigenen Modell- und IFC-Klassenmengen",
+        caption: "Ein Abstandstest besteht aus zwei Mengen und einem Abstand. Hier: Kanalsegmente des TGA-Modells gegen Träger, Stützen und Decken des Tragwerksmodells, 100 mm.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-2.jpg',
+        alt: "Abstandsergebnisse am Beispiel Hotel Vela: acht Zuluft-Steigleitungen näher als 100 mm an den durchquerten Decken, eine geöffnet mit Testname, 1 mm Abstand und Geschoss",
+        caption: "Am Beispielhotel ausgeführt: acht Steigleitungen liegen innerhalb von 100 mm der durchquerten Decke, jede mit ihrem tatsächlichen Abstand.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Das Ergebnis weitergeben" },
       {
@@ -12912,6 +12995,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
+        alt: "Das IFC-4.3-Beispiel Infra-Bridge von buildingSMART im Browser, mit Grundstücken, Brücken (IfcBridge) und Brückenteilen (IfcBridgePart) im Strukturbaum statt Gebäuden und Geschossen",
+        caption: "Eine IFC-4.3-Datei im kostenlosen Viewer: Der Baum geht Grundstück → Brücke → Brückenteil, nicht Gebäude → Geschoss. Beispiel: buildingSMART Infra-Bridge.",
+        width: 1200, height: 683,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Achsen und lineare Positionierung" },
       {
         type: "p",
@@ -12933,6 +13024,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           { text: "was in einer IFC-Datei steckt", to: "ifc-file-format-explained" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
+        alt: "Validierung des IFC4X3-Brückenbeispiels im Browser: Score 96, keine Fehler, 17 Warnungen wegen doppelter Namen, erkannter Kontext Brücke und Schema IFC4X3",
+        caption: "Dieselbe Datei validiert: Schema als IFC4X3 gelesen, Kontext als Brücke erkannt, Score 96. Was bleibt, sind doppelte Elementnamen, keine fehlenden Geschosse.",
+        width: 1200, height: 713,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Die erste IFC4X3-Datei prüfen, die Sie bekommen" },
       {
@@ -14926,6 +15025,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
+        alt: "Ein im Browser geöffnetes BCF-Thema: Titel, Status, Typ, Priorität, zuständige Person, Beschreibung und gespeicherter Viewpoint",
+        caption: "Was in einem BCF-Thema reist: das Markup (Titel, Status, Typ, Priorität, Zuständige, Beschreibung, Kommentare) und ein Viewpoint mit Kamera und Snapshot.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "2.1 gegen 3.0: die Unterschiede, an denen Importe scheitern" },
       {
         type: "image",
@@ -15037,6 +15144,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: "Unser eigener BCF-Exporter wurde genau nach diesem Test neu geschrieben: Viewpoints werden jetzt in IFC-Weltachsen ohne Darstellungsversatz geschrieben, Schnittebenen reisen mit dem Viewpoint, 2.1-Labels werden als wiederholte Elemente geschrieben, und importierte Kommentare werden vollständig mit dekodierten XML-Entitäten gelesen. Er schreibt 2.1 und 3.0, damit Sie sich nach dem Empfänger richten können.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
+        alt: "BCF-Themenliste im kostenlosen Viewer mit zwei offenen Issues am Modell Hotel Vela, jeweils mit zuständiger Person und Vorschaubild des gespeicherten Viewpoints",
+        caption: "Jedes Thema behält Snapshot und Kamera. Die Liste als BCF 2.1 oder 3.0 exportieren, passend zum empfangenden Werkzeug.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Konventionen, damit BCF-Themen bearbeitet werden" },
       {

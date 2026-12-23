@@ -803,6 +803,14 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         text: ['The general idea — aggregation for the spatial tree, containment for the elements — is the same as for buildings; it is explained with diagrams in ', { text: 'the IFC spatial structure explained', to: 'ifc-spatial-structure-explained' }, '.'],
       },
 
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
+        alt: "The buildingSMART Infra-Bridge IFC 4.3 sample in the browser, with sites, bridges (IfcBridge) and bridge parts (IfcBridgePart) in the spatial tree instead of buildings and storeys",
+        caption: "An IFC 4.3 file in the free viewer: the tree goes site → bridge → bridge part, not building → storey. Sample: buildingSMART Infra-Bridge.",
+        width: 1200, height: 683,
+        credit: 'IFC Viewer Online',
+      },
       { type: 'h2', text: 'Alignments and linear placement' },
       { type: 'p', text: "Infrastructure is described along a route. IfcAlignment carries the horizontal geometry (lines, arcs, transition curves), the vertical profile and, for railways, the cant. Elements can then be positioned with IfcLinearPlacement — \"at chainage 1+250, 3.5 m left of the centreline\" — rather than only by x, y and z. That is how engineers think about a road, and it survives the alignment being redesigned." },
 
@@ -817,6 +825,14 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         text: ['How the header, the schema and the entity names fit together in a file is shown in ', { text: "what's inside an IFC file", to: 'ifc-file-format-explained' }, '.'],
       },
 
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
+        alt: "Validation of the IFC4X3 bridge sample in the browser: score 96, no errors, 17 warnings for duplicate names, detected context Bridge and schema IFC4X3",
+        caption: "The same file validated: schema read as IFC4X3, context detected as a bridge, score 96. What remains are duplicate element names, not missing storeys.",
+        width: 1200, height: 713,
+        credit: 'IFC Viewer Online',
+      },
       { type: 'h2', text: 'Checking the first IFC4X3 file you receive' },
       { type: 'steps', items: [
         { title: 'Confirm the schema', body: "FILE_SCHEMA should say IFC4X3. Some exporters still write IFC4 with infrastructure squeezed into building entities." },
@@ -1884,6 +1900,14 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'code', lang: 'text', text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …" },
 
       { type: 'explainer', scene: 'bcf-viewpoints' },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
+        alt: "A BCF topic opened in the browser: title, status, type, priority, assignee, description and its saved viewpoint",
+        caption: "What travels in a BCF topic: the markup (title, status, type, priority, assignee, description, comments) and a viewpoint with the camera and a snapshot.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: 'h2', text: '2.1 versus 3.0: the differences that break imports' },
       {
         type: "image",
@@ -1952,6 +1976,14 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       ] },
       { type: 'p', text: "Our own BCF exporter was rewritten after exactly this test: viewpoints are now written in IFC world axes with the display offset removed, section planes travel with the viewpoint, 2.1 labels are written as repeated elements, and imported comments are read whole with XML entities decoded. It writes both 2.1 and 3.0 so you can match the recipient." },
 
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
+        alt: "BCF topic list in the free viewer with two open issues on the Hotel Vela model, each with its assignee and a thumbnail of the saved viewpoint",
+        caption: "Each topic keeps its snapshot and camera. Export the list as BCF 2.1 or 3.0 to match the tool that receives it.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
+      },
       { type: 'h2', text: 'Conventions that make BCF files get acted on' },
       { type: 'ul', items: [
         "One topic per cause, not per element. Four hundred walls missing a property set is one topic with a representative viewpoint.",

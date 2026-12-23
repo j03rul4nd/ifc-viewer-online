@@ -93,6 +93,10 @@ const T: FalsePositivesText = {
   relErrors: '本当の検証エラーと、それぞれの直し方。',
   relIds: 'スキーマに加えてプロジェクト独自の要件を確認するための IDS。',
   toolWhy: 'IFC 4.3 や土木モデルを、アップロードせずにブラウザで検証。',
+  fig1Alt: "ブラウザで開いたbuildingSMARTのIFC 4.3サンプルInfra-Bridge：空間ツリーに建物と階ではなく、敷地・橋（IfcBridge）・橋梁部位（IfcBridgePart）",
+  fig1Caption: "施設を空間構造として：buildingSMARTの橋梁サンプルでは、IfcBridgeとIfcBridgePartが敷地の下にあり、橋にIfcBuildingはありません。",
+  fig2Alt: "ブラウザでのIFC4X3橋梁サンプルの検証：スコア96、エラー0、重複名の警告17件、検出コンテキストは橋、スキーマIFC4X3",
+  fig2Caption: "実際のIFC 4.3橋梁で読むと：エラー0、スコア96。残るのは警告としての重複名17件と、情報としてのコンテナに関する注記3件です。",
 }
 
 export const FALSE_POSITIVES_POSTS_JA: BlogPost[] = buildFalsePositivesPosts(T)

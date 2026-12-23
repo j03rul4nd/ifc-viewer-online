@@ -130,6 +130,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "で、パネル計算済みの自動生成された鉄骨倉庫と短いガイドツアーが開きます。",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
+        alt: "鉄骨倉庫IFCの鋼材集計表：IPE400梁からM20ボルトまで、断面ごとの本数・長さ・重量、合計239点・864.56 m・32,763.8 kg",
+        caption: "デモ倉庫での無料の鋼材集計：断面ごとに本数・長さ・重量を1行で表示。警告は、ボルトとアセンブリの81点がファイルに重量を持たないことを示しています。",
+        width: 1122, height: 516,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "見積もり前に数値を確認" },
       { type: "p", text: "トン数の信頼性は、いちばん弱い行で決まります。3つのチェックでほとんどの問題が見つかります。" },
       {
@@ -147,6 +155,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { text: "IFCからオンラインで数量拾い", to: "ifc-quantity-takeoff-online" },
           "をご覧ください。",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
+        alt: "鋼材集計表の行をクリックして、倉庫のHEA300柱18本だけを3Dで表示",
+        caption: "行をクリックすると、その部材だけが3Dに残ります。ここではHEA300柱18本。断面名どおりの部材かを確かめる最短の方法です。",
+        width: 1122, height: 656,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "有料プランが役立つ場面" },
       {
@@ -3339,6 +3355,22 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "。",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-1.jpg',
+        alt: "無料ビューアのBCFトピック一覧：Hotel Velaモデル上の未解決の課題2件、それぞれ担当者と保存したビューポイントのサムネイル付き",
+        caption: "無料のBCFパネルでサンプルホテルに作成した例のトピック2件：ステータス、担当者、それぞれの保存ビュー。",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-2.jpg',
+        alt: "ブラウザで開いたBCFトピック：タイトル、ステータス、種類、優先度、担当者、説明、保存したビューポイント",
+        caption: "開いたトピック：ステータス、種類、優先度、担当者、説明、カメラを戻すビューポイント、コメント。.bcfzip（BCF 2.1または3.0）で書き出せます。",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "今はメールで課題を共有していますか" },
       {
         type: "p",
@@ -4143,6 +4175,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "をご覧ください。",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
+        alt: "選択した干渉：傾斜したファサードフレーム部材とLevel 05スラブ、貫入340 mm、手戻りの概算、両要素のIFCクラス・GlobalId・元ファイル",
+        caption: "干渉を1件開いたところ：両要素のクラス・GlobalId・ファイル、貫入深さ、推定手戻り費用。そのまま担当者に渡せます。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "そのまま見せられるレポート" },
       {
         type: "p",
@@ -4266,6 +4306,15 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { text: "Solibriの代替", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           "ページをご覧ください。",
         ],
+      },
+      { type: 'p', text: "干渉テストは、今日から自分のファイルで実行できます。件数はすべて完全に表示されます（干渉、グループ、要素、推定手戻り費用）。最初の20グループは要素付きで一覧表示されます。全件リスト、ステータス管理、BCF・CSV・レポートの書き出しがProで加わる部分です。" },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
+        alt: "ブラウザでHotel Velaの3つのIFCモデルを統合して干渉チェック：1,987要素で93グループ・109件の干渉、無料プレビューは最初の20グループを表示",
+        caption: "サンプルホテル（意匠・構造・設備）での無料プレビュー：件数はすべて完全で、93グループ中最初の20件を表示。全件リストと書き出しはPro。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "提供開始時に試してみませんか？" },
       {
@@ -7101,6 +7150,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "数量がまったくない：基本数量をオンにして再エクスポートするか、面積・距離ツールでその要素を手作業で計測します。",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
+        alt: "IFCで選択した構造要素821件の数量拾い（クラス別）：柱・壁・スラブの長さと面積、19要素に数量がないという注記付き",
+        caption: "サンプルホテルの構造モデル全体の数量拾い。表の下の注記がカバー率です：821要素中19要素にIFC数量がなく、合計に含まれていません。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "グループ化：クラス、タイプ、階" },
       {
         type: "p",
@@ -7113,6 +7170,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { text: "IFCモデルのよくあるエラー", to: "common-ifc-model-errors" },
           "で解説しています。",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
+        alt: "同じ数量拾いを階別に表示：地下B02からLevel 06まで、階ごとの数・長さ・面積、全要素に数量がない場合はアスタリスク",
+        caption: "同じ選択を階別に。アスタリスクは、その数量を持たない要素がある合計を示します。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "表から見積もりへ" },
       {
@@ -7316,6 +7381,24 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "パネル下部には「要件達成 7 / 9」のような件数が表示されます。",
           "要件が計測に当てはまらない場合（角度に対する勾配など）は、黙って適合にせず、その旨を表示します。",
         ],
+      },
+      { type: 'h2', text: "モデル全体のクリアランス（Proプレビュー）" },
+      { type: 'p', text: "廊下を1か所ずつ測れば、答えは1つです。「構造体から100 mm以内に近づくダクトはどこか」を知りたいときは、干渉ツールが全ペアを一度に調べます。クリアランステストは2つのセット（例：設備モデルのダクト区間と、構造モデルの梁・柱・スラブ）とミリ単位の距離で定義します。それより近いペアはすべて、実際の隙間、階、両要素とともに一覧になります。病院テンプレートには、ダクト〜構造100 mm、ケーブルラック〜配管150 mmの2つが最初から入っています。干渉チェックはProの機能で、無料プレビューでも件数はすべて完全に表示され、最初の20グループが一覧されます。" },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-1.jpg',
+        alt: "病院テンプレートのクリアランステストを含むテストマトリクス：ダクト〜構造100 mm、ケーブルラック〜配管150 mm、それぞれモデルとIFCクラスのセット付き",
+        caption: "クリアランステストは2つのセットと1つの距離。ここでは設備モデルのダクト区間と構造モデルの梁・柱・スラブを100 mmで比較。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-2.jpg',
+        alt: "Hotel Velaサンプルのクリアランス結果：貫通するスラブから100 mm未満の給気立管8本、1件を開いてテスト名・隙間1 mm・階を表示",
+        caption: "サンプルホテルで実行：8本の立管が貫通スラブから100 mm以内にあり、それぞれ実際の隙間が表示されます。",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "結果を送る" },
       {
@@ -11615,6 +11698,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "にあります。",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
+        alt: "ブラウザで開いたbuildingSMARTのIFC 4.3サンプルInfra-Bridge：空間ツリーに建物と階ではなく、敷地・橋（IfcBridge）・橋梁部位（IfcBridgePart）",
+        caption: "無料ビューアで開いたIFC 4.3ファイル：ツリーは建物→階ではなく、敷地→橋→橋梁部位。サンプル：buildingSMART Infra-Bridge。",
+        width: 1200, height: 683,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "線形と線形配置" },
       {
         type: "p",
@@ -11636,6 +11727,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { text: "IFC ファイルの中身", to: "ifc-file-format-explained" },
           "で示しています。",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
+        alt: "ブラウザでのIFC4X3橋梁サンプルの検証：スコア96、エラー0、重複名の警告17件、検出コンテキストは橋、スキーマIFC4X3",
+        caption: "同じファイルを検証：スキーマはIFC4X3、コンテキストは橋と判定、スコア96。残るのは要素名の重複で、階の欠落ではありません。",
+        width: 1200, height: 713,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "最初に受け取る IFC4X3 ファイルの確認" },
       {
@@ -13388,6 +13487,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
+        alt: "ブラウザで開いたBCFトピック：タイトル、ステータス、種類、優先度、担当者、説明、保存したビューポイント",
+        caption: "BCFトピックで運ばれるもの：マークアップ（タイトル、ステータス、種類、優先度、担当者、説明、コメント）と、カメラとスナップショットを持つビューポイント。",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "2.1 と 3.0：インポートを壊す違い" },
       {
         type: "image",
@@ -13481,6 +13588,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: "私たちの BCF エクスポーターは、まさにこのテストの後に書き直されました。ビューポイントは表示用オフセットを除いた IFC のワールド座標軸で書き出され、断面はビューポイントと一緒に渡り、2.1 のラベルは要素の繰り返しとして書き出され、インポートしたコメントは XML エンティティをデコードして全文読み込まれます。2.1 と 3.0 の両方を書き出せるので、相手に合わせられます。",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
+        alt: "無料ビューアのBCFトピック一覧：Hotel Velaモデル上の未解決の課題2件、それぞれ担当者と保存したビューポイントのサムネイル付き",
+        caption: "各トピックはスナップショットとカメラを保持します。受け取るツールに合わせて、一覧をBCF 2.1か3.0で書き出します。",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "BCF が確実に処理されるための約束事" },
       {

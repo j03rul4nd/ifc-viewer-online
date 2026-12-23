@@ -156,6 +156,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           " abre una nave de acero generada con el panel ya calculado y un breve recorrido guiado.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
+        alt: "Tabla de medición de acero de una nave IFC: número, longitud y peso por perfil, de vigas IPE400 a tornillos M20, con un total de 239 piezas, 864,56 m y 32.763,8 kg",
+        caption: "La medición de acero gratuita en la nave de demostración: una fila por perfil con número, longitud y peso. El aviso indica que 81 piezas, los tornillos y los conjuntos, no llevan peso en el archivo.",
+        width: 1122, height: 516,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Comprueba los números antes de presupuestar" },
       {
         type: "p",
@@ -176,6 +184,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           { text: "medición de cantidades desde un IFC online", to: "ifc-quantity-takeoff-online" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
+        alt: "Los 18 pilares HEA300 de la nave aislados en 3D tras hacer clic en su fila de la tabla de medición",
+        caption: "Haz clic en una fila y solo esas piezas quedan en 3D: aquí los 18 pilares HEA300. La forma más rápida de comprobar que un perfil es lo que dice su nombre.",
+        width: 1122, height: 656,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Dónde entraría un plan de pago" },
       {
@@ -3753,6 +3769,22 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-1.jpg',
+        alt: "Lista de temas BCF en el visor gratuito con dos incidencias abiertas en el modelo del Hotel Vela, cada una con su responsable y una miniatura del punto de vista guardado",
+        caption: "Dos temas de ejemplo creados en el hotel de ejemplo con el panel BCF gratuito: estado, responsable y la vista guardada de cada uno.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-2.jpg',
+        alt: "Un tema BCF abierto en el navegador: título, estado, tipo, prioridad, responsable, descripción y su punto de vista guardado",
+        caption: "Un tema abierto: estado, tipo, prioridad, responsable, descripción, el punto de vista que devuelve la cámara y los comentarios. Se exporta como .bcfzip en BCF 2.1 o 3.0.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "¿Tu equipo comparte hoy las incidencias por correo?" },
       {
         type: "p",
@@ -4607,6 +4639,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
+        alt: "Una colisión seleccionada entre un elemento inclinado del marco de fachada y el forjado del nivel 05: penetración de 340 mm, una estimación de retrabajo y ambos elementos con clase IFC, GlobalId y archivo de origen",
+        caption: "Una colisión abierta: ambos elementos con clase, GlobalId y archivo, la profundidad de penetración y un coste de retrabajo estimado, lista para pasarla a quien le toca.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Un informe que se puede enseñar" },
       {
         type: "p",
@@ -4755,6 +4795,15 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           { text: "alternativa a Solibri", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           ".",
         ],
+      },
+      { type: 'p', text: "Ya puedes ejecutar las pruebas de colisiones con tus propios archivos. Todos los recuentos son completos —colisiones, grupos, elementos y el retrabajo estimado— y se listan los 20 primeros grupos de incidencias con sus elementos. La lista completa, el flujo de estados y las exportaciones BCF, CSV e informe son lo que añade Pro." },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
+        alt: "Detección de colisiones en tres modelos IFC federados del Hotel Vela en el navegador: 109 colisiones en 93 grupos entre 1.987 elementos, con la vista previa gratuita listando los 20 primeros grupos",
+        caption: "La vista previa gratuita en el hotel de ejemplo (arquitectura, estructura, MEP): todos los recuentos son completos y se listan los 20 primeros de 93 grupos. La lista completa y las exportaciones son Pro.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "¿Quieres probarla cuando se abra?" },
       {
@@ -7901,6 +7950,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           "Ninguna cantidad: vuelve a exportar con las cantidades base activadas, o mide esos elementos a mano con las herramientas de área y distancia.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
+        alt: "Medición de 821 elementos estructurales seleccionados de un IFC, agrupados por clase: pilares, muros y forjados con longitud y área, y un aviso de que 19 elementos no llevan cantidades",
+        caption: "Medición de todo el modelo estructural del hotel de ejemplo. La nota bajo la tabla es la cobertura: 19 de 821 elementos no tienen cantidades IFC y no están en las sumas.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Agrupación: clase, tipo o planta" },
       {
         type: "p",
@@ -7913,6 +7970,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           { text: "errores comunes en modelos IFC", to: "common-ifc-model-errors" },
           " explican por qué ocurre y cómo corregirlo en la exportación.",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
+        alt: "La misma medición agrupada por planta, del sótano B02 al nivel 06, con número, longitud y área por planta y un asterisco donde no todos los elementos tienen la cantidad",
+        caption: "La misma selección por planta. Un asterisco marca un total donde no todos los elementos llevan esa cantidad.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "De la tabla al presupuesto" },
       {
@@ -8119,6 +8184,24 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           "Al pie del panel, un recuento: «Requisitos cumplidos 7 / 9».",
           "Si un requisito no se aplica a la medición (una pendiente sobre un ángulo), lo dice en lugar de aprobar en silencio.",
         ],
+      },
+      { type: 'h2', text: "Holguras en todo el modelo (vista previa Pro)" },
+      { type: 'p', text: "Medir un pasillo cada vez responde a una pregunta. Cuando la pregunta es \"dónde queda algún conducto a menos de 100 mm de la estructura\", la herramienta de colisiones comprueba todos los pares a la vez. Una prueba de holgura toma dos conjuntos —por ejemplo, tramos de conducto del modelo MEP y vigas, pilares y forjados del estructural— y una distancia en milímetros. Cada par más cercano se lista con la holgura que tiene realmente, su planta y ambos elementos. La plantilla de hospital empieza con dos pruebas así: conductos a estructura a 100 mm y bandejas de cables a tuberías a 150 mm. La detección de colisiones es parte de Pro; en la vista previa gratuita todos los recuentos son completos y se listan los 20 primeros grupos." },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-1.jpg',
+        alt: "Matriz de pruebas con pruebas de holgura de la plantilla de hospital: conductos a estructura a 100 mm y bandejas de cables a tuberías a 150 mm, cada una con sus conjuntos de modelos y clases IFC",
+        caption: "Una prueba de holgura son dos conjuntos y una distancia. Aquí: tramos de conducto del modelo MEP contra vigas, pilares y forjados del estructural, a 100 mm.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-2.jpg',
+        alt: "Resultados de holgura en el ejemplo del Hotel Vela: ocho montantes de impulsión a menos de 100 mm de los forjados que atraviesan, uno abierto con el nombre de la prueba, una holgura de 1 mm y su planta",
+        caption: "Ejecutado en el hotel de ejemplo: ocho montantes quedan a menos de 100 mm del forjado que atraviesan, cada uno con la holgura que tiene realmente.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Enviar el resultado" },
       {
@@ -12177,6 +12260,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
+        alt: "El ejemplo IFC 4.3 Infra-Bridge de buildingSMART en el navegador, con emplazamientos, puentes (IfcBridge) y partes de puente (IfcBridgePart) en el árbol espacial en lugar de edificios y plantas",
+        caption: "Un archivo IFC 4.3 en el visor gratuito: el árbol va de emplazamiento → puente → parte de puente, no de edificio → planta. Ejemplo: Infra-Bridge de buildingSMART.",
+        width: 1200, height: 683,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Alineaciones y posicionamiento lineal" },
       {
         type: "p",
@@ -12198,6 +12289,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           { text: "qué hay dentro de un archivo IFC", to: "ifc-file-format-explained" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
+        alt: "Validación del ejemplo de puente IFC4X3 en el navegador: puntuación 96, ningún error, 17 avisos por nombres duplicados, contexto detectado Puente y esquema IFC4X3",
+        caption: "El mismo archivo validado: esquema leído como IFC4X3, contexto detectado como puente, puntuación 96. Lo que queda son nombres de elemento duplicados, no plantas que faltan.",
+        width: 1200, height: 713,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Revisar el primer archivo IFC4X3 que recibas" },
       {
@@ -14208,6 +14307,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
+        alt: "Un tema BCF abierto en el navegador: título, estado, tipo, prioridad, responsable, descripción y su punto de vista guardado",
+        caption: "Lo que viaja en un tema BCF: el markup (título, estado, tipo, prioridad, responsable, descripción, comentarios) y un punto de vista con la cámara y una captura.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "2.1 frente a 3.0: las diferencias que rompen las importaciones" },
       {
         type: "image",
@@ -14319,6 +14426,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: "Nuestro propio exportador BCF se reescribió después de exactamente esta prueba: las vistas se escriben ahora en ejes del mundo IFC sin el desplazamiento de visualización, los planos de sección viajan con la vista, las etiquetas 2.1 se escriben como elementos repetidos y los comentarios importados se leen completos, con las entidades XML decodificadas. Escribe 2.1 y 3.0 para que puedas adaptarte al destinatario.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
+        alt: "Lista de temas BCF en el visor gratuito con dos incidencias abiertas en el modelo del Hotel Vela, cada una con su responsable y una miniatura del punto de vista guardado",
+        caption: "Cada tema conserva su captura y su cámara. Exporta la lista en BCF 2.1 o 3.0 según la herramienta que la reciba.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Convenciones para que los BCF se atiendan" },
       {

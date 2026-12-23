@@ -154,6 +154,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           " obre una nau d'acer generada amb el tauler ja calculat i un breu recorregut guiat.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
+        alt: "Taula de cubicació d'acer d'una nau IFC: nombre, longitud i pes per perfil, de bigues IPE400 a cargols M20, amb un total de 239 peces, 864,56 m i 32.763,8 kg",
+        caption: "La cubicació d'acer gratuïta a la nau de demostració: una fila per perfil amb nombre, longitud i pes. L'avís diu que 81 peces, els cargols i els conjunts, no porten pes al fitxer.",
+        width: 1122, height: 516,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Comprova els números abans de pressupostar" },
       {
         type: "p",
@@ -174,6 +182,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { text: "amidament de quantitats des d'un IFC en línia", to: "ifc-quantity-takeoff-online" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
+        alt: "Els 18 pilars HEA300 de la nau aïllats en 3D després de fer clic a la seva fila de la taula de cubicació",
+        caption: "Fes clic a una fila i només aquestes peces queden en 3D: aquí els 18 pilars HEA300. La manera més ràpida de comprovar que un perfil és el que diu el nom.",
+        width: 1122, height: 656,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "On entraria un pla de pagament" },
       {
@@ -3760,6 +3776,22 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-1.jpg',
+        alt: "Llista de temes BCF al visor gratuït amb dues incidències obertes al model de l'Hotel Vela, cadascuna amb el seu responsable i una miniatura del punt de vista desat",
+        caption: "Dos temes d'exemple creats a l'hotel de mostra amb el panell BCF gratuït: estat, responsable i la vista desada de cadascun.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/shared-bcf-issues-small-teams-2.jpg',
+        alt: "Un tema BCF obert al navegador: títol, estat, tipus, prioritat, responsable, descripció i el seu punt de vista desat",
+        caption: "Un tema obert: estat, tipus, prioritat, responsable, descripció, el punt de vista que torna la càmera i els comentaris. S'exporta com a .bcfzip en BCF 2.1 o 3.0.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "El teu equip comparteix avui les incidències per correu?" },
       {
         type: "p",
@@ -4611,6 +4643,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
+        alt: "Una col·lisió seleccionada entre un element inclinat del marc de façana i la llosa del nivell 05: penetració de 340 mm, una estimació de retreball i tots dos elements amb classe IFC, GlobalId i fitxer d'origen",
+        caption: "Una col·lisió oberta: tots dos elements amb classe, GlobalId i fitxer, la profunditat de penetració i un cost de retreball estimat, a punt per passar-la a qui li toca.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Un informe que pots ensenyar" },
       {
         type: "p",
@@ -4759,6 +4799,15 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { text: "alternativa a Solibri", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           ".",
         ],
+      },
+      { type: 'p', text: "També pots executar les proves de col·lisions amb els teus fitxers avui mateix. Tots els recomptes són complets —col·lisions, grups, elements i el retreball estimat— i es llisten els 20 primers grups d'incidències amb els seus elements. La llista completa, el flux d'estats i les exportacions BCF, CSV i d'informe són el que afegeix Pro." },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
+        alt: "Detecció de col·lisions en tres models IFC federats de l'Hotel Vela al navegador: 109 col·lisions en 93 grups entre 1.987 elements, amb la vista prèvia gratuïta que llista els 20 primers grups",
+        caption: "La vista prèvia gratuïta a l'hotel de mostra (arquitectura, estructura, MEP): tots els recomptes són complets i es llisten els 20 primers dels 93 grups. La llista completa i les exportacions són Pro.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Vols provar-la quan s'obri?" },
       {
@@ -7888,6 +7937,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Cap quantitat: torna a exportar amb les quantitats base activades, o mesura aquests elements a mà amb les eines d'àrea i distància.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
+        alt: "Amidament de 821 elements estructurals seleccionats d'un IFC, agrupats per classe: pilars, murs i lloses amb longitud i àrea, i un avís que 19 elements no porten quantitats",
+        caption: "Amidament de tot el model estructural de l'hotel de mostra. La nota sota la taula és la cobertura: 19 de 821 elements no tenen quantitats IFC i no són a les sumes.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Agrupació: classe, tipus o planta" },
       {
         type: "p",
@@ -7900,6 +7957,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { text: "els errors més habituals en models IFC", to: "common-ifc-model-errors" },
           " explica per què passa i com arreglar-ho a l'exportació.",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
+        alt: "El mateix amidament agrupat per planta, del soterrani B02 al nivell 06, amb nombre, longitud i àrea per planta i un asterisc on no tots els elements tenen la quantitat",
+        caption: "La mateixa selecció per planta. Un asterisc marca un total on no tots els elements porten aquesta quantitat.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "De la taula al pressupost" },
       {
@@ -8106,6 +8171,24 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Al peu del tauler, un recompte: «Requisits complerts 7 / 9».",
           "Si un requisit no s'aplica a la mesura (un pendent sobre un angle), ho diu en lloc de donar-lo per bo en silenci.",
         ],
+      },
+      { type: 'h2', text: "Distàncies lliures a tot el model (vista prèvia Pro)" },
+      { type: 'p', text: "Mesurar un passadís cada vegada respon una pregunta. Quan la pregunta és \"on queda algun conducte a menys de 100 mm de l'estructura\", l'eina de col·lisions comprova tots els parells alhora. Una prova de distància lliure pren dos conjunts —per exemple, trams de conducte del model MEP i bigues, pilars i lloses de l'estructural— i una distància en mil·límetres. Cada parell més proper es llista amb la distància que té realment, la planta i tots dos elements. La plantilla d'hospital comença amb dues proves així: conductes a estructura a 100 mm i safates de cables a canonades a 150 mm. La detecció de col·lisions forma part de Pro; a la vista prèvia gratuïta tots els recomptes són complets i es llisten els 20 primers grups." },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-1.jpg',
+        alt: "Matriu de proves amb proves de distància lliure de la plantilla d'hospital: conductes a estructura a 100 mm i safates de cables a canonades a 150 mm, cadascuna amb els seus conjunts de models i classes IFC",
+        caption: "Una prova de distància lliure són dos conjunts i una distància. Aquí: trams de conducte del model MEP contra bigues, pilars i lloses de l'estructural, a 100 mm.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/check-clearances-ifc-model-2.jpg',
+        alt: "Resultats de distància lliure a la mostra de l'Hotel Vela: vuit muntants d'impulsió a menys de 100 mm de les lloses que travessen, un d'obert amb el nom de la prova, una distància d'1 mm i la planta",
+        caption: "Executat a l'hotel de mostra: vuit muntants queden a menys de 100 mm de la llosa que travessen, cadascun amb la distància que té realment.",
+        width: 1122, height: 820,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Enviar el resultat" },
       {
@@ -12842,6 +12925,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
+        alt: "La mostra IFC 4.3 Infra-Bridge de buildingSMART al navegador, amb emplaçaments, ponts (IfcBridge) i parts de pont (IfcBridgePart) a l'arbre espacial en lloc d'edificis i plantes",
+        caption: "Un fitxer IFC 4.3 al visor gratuït: l'arbre va d'emplaçament → pont → part de pont, no d'edifici → planta. Mostra: Infra-Bridge de buildingSMART.",
+        width: 1200, height: 683,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "Alineacions i posicionament lineal" },
       {
         type: "p",
@@ -12863,6 +12954,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { text: "què hi ha dins d'un fitxer IFC", to: "ifc-file-format-explained" },
           ".",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
+        alt: "Validació de la mostra de pont IFC4X3 al navegador: puntuació 96, cap error, 17 avisos per noms duplicats, context detectat Pont i esquema IFC4X3",
+        caption: "El mateix fitxer validat: esquema llegit com a IFC4X3, context detectat com a pont, puntuació 96. El que queda són noms d'element duplicats, no plantes que falten.",
+        width: 1200, height: 713,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Revisar el primer fitxer IFC4X3 que rebis" },
       {
@@ -14858,6 +14957,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
+        alt: "Un tema BCF obert al navegador: títol, estat, tipus, prioritat, responsable, descripció i el seu punt de vista desat",
+        caption: "El que viatja en un tema BCF: el markup (títol, estat, tipus, prioritat, responsable, descripció, comentaris) i un punt de vista amb la càmera i una captura.",
+        width: 1122, height: 540,
+        credit: 'IFC Viewer Online',
+      },
       { type: "h2", text: "2.1 davant de 3.0: les diferències que trenquen les importacions" },
       {
         type: "image",
@@ -14969,6 +15076,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: "El nostre propi exportador BCF es va reescriure després d'exactament aquesta prova: les vistes s'escriuen ara en eixos del món IFC sense el desplaçament de visualització, els plans de secció viatgen amb la vista, les etiquetes 2.1 s'escriuen com a elements repetits i els comentaris importats es llegeixen sencers, amb les entitats XML descodificades. Escriu 2.1 i 3.0 perquè et puguis adaptar al destinatari.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
+        alt: "Llista de temes BCF al visor gratuït amb dues incidències obertes al model de l'Hotel Vela, cadascuna amb el seu responsable i una miniatura del punt de vista desat",
+        caption: "Cada tema conserva la captura i la càmera. Exporta la llista en BCF 2.1 o 3.0 segons l'eina que la rebi.",
+        width: 1122, height: 786,
+        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Convencions perquè els BCF s'atenguin" },
       {
