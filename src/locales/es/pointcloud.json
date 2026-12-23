@@ -113,7 +113,8 @@
     "pointsDrawn": "{{drawn}} de {{total}} dibujados",
     "chunks": "{{count}} bloques",
     "memory": "{{mb}} MB en la GPU",
-    "truncated": "Detenido en {{count}} puntos: el archivo contiene más de los que este visor mantiene en memoria a la vez.",
+    "truncated": "Se muestran {{count}} puntos. El archivo contiene más de los que este visor mantiene en memoria a la vez.",
+    "truncatedOf": "Se muestran {{count}} de {{total}} puntos. El archivo contiene más de los que este visor mantiene en memoria a la vez.",
     "noModel": "No hay modelo IFC cargado: el escaneo se coloca por su cuenta.",
     "partial": "Parte de este escaneo no se pudo leer y falta en la vista. Lo que ves está incompleto.",
     "budget": "Presupuesto de puntos: {{used}} de {{max}}",
@@ -345,7 +346,7 @@
     "issue": {
       "failed": "No se ha podido abrir este archivo.",
       "partial": "Parte de la nube no se pudo leer: lo que ves está incompleto.",
-      "truncated": "Solo cabe en memoria una parte del archivo, así que la nube se ha recortado.",
+      "truncated": "El archivo entero no cabe en memoria, así que parte de sus puntos no se muestran.",
       "upAxisGuessed": "El archivo no indica qué eje es arriba. Si parece tumbada, gírala.",
       "colorUnavailable": "El archivo no tiene datos para el modo de color actual y se dibuja plano.",
       "hidden": "Esta nube está oculta.",

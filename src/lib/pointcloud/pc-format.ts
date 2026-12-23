@@ -24,6 +24,8 @@ class LazyE57Reader implements PointReader {
 
   constructor(private readonly file: File) {}
 
+  get thinned(): boolean { return this.reader?.thinned ?? false }
+
   async open(): Promise<ReaderHeader> {
     const { E57Reader } = await import('./e57-reader')
     this.reader = new E57Reader(this.file)

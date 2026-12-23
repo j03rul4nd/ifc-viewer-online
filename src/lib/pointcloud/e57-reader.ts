@@ -25,6 +25,7 @@
 import { E57Column, physicalToLogical, stripPages, CHECKSUM_BYTES } from './e57-codec'
 import { describeE57, parseXml, type E57Document, type E57Field, type E57Limits, type E57Scan } from './e57-xml'
 import { applyWkt, type LasCrsInfo } from './las-reader'
+import { mulberry32 } from './pc-chunker'
 import {
   asciiAt, readSlice, Bounds, STREAM_SLICE_BYTES,
   type PointReader, type PointConsumer, type ReadOptions, type ReaderHeader,
@@ -81,6 +82,7 @@ interface ScanRanges { color: ByteMap; intensity: ByteMap }
 
 export class E57Reader implements PointReader {
   readonly format: PointCloudFormat = 'e57'
+  thinned = false
 
   private info: FileInfo = { pageSize: 1024, logicalLength: 0 }
   private scans: E57Scan[] = []
@@ -299,6 +301,8 @@ export class E57Reader implements PointReader {
     if (this.scans.length === 0) throw new Error('notOpened')
     const declared = this.scans.reduce((n, s) => n + s.recordCount, 0)
     const limit = Math.min(declared, opts.maxPoints)
+    this.thinned = declared > limit
+    const keep = this.thinned ? new Thinner(declared, limit) : null
     let emitted = 0
     let slots = 0
     let stopped = false
@@ -312,6 +316,7 @@ export class E57Reader implements PointReader {
 
       await this.walk(scan, columns, STREAM_SLICE_BYTES, (n) => {
         for (let i = 0; i < n; i++) {
+          if (keep && !keep.next()) continue
           // 0 is a measured point; 1 and 2 are a ray with no usable return.
           if (invalid && at(invalid, i) !== 0) continue
           if (!place.read(columns, i)) continue
@@ -332,13 +337,42 @@ export class E57Reader implements PointReader {
         slots += n
         return true
       }, () => {
-        opts.onProgress(Math.min(1, Math.max(slots / declared, emitted / limit)))
+        opts.onProgress(slots / declared)
         stopped = opts.shouldStop()
         return !stopped
       })
     }
     if (!stopped) opts.onProgress(1)
     return emitted
+  }
+}
+
+/**
+ * Picks `limit` of `total` records spread over the whole file, for one that is
+ * over the point budget. Stopping at the limit would drop entire scans, and with
+ * them whole rooms. One record is drawn at random from each equal stretch rather
+ * than every k-th: a scan is stored sweep by sweep, and a fixed step beats
+ * against the sweep length and leaves stripes. Seeded, so a file always thins
+ * the same way.
+ */
+class Thinner {
+  private readonly rand = mulberry32(0xe57)
+  private readonly step: number
+  private at = 0
+  private picked = 0
+  private target: number
+
+  constructor(total: number, limit: number) {
+    this.step = limit > 0 ? total / limit : Infinity
+    this.target = Math.floor(this.rand() * this.step)
+  }
+
+  /** Whether to keep the next record. */
+  next(): boolean {
+    if (this.at++ !== this.target) return false
+    this.picked++
+    this.target = Math.max(this.at, Math.floor((this.picked + this.rand()) * this.step))
+    return true
   }
 }
 

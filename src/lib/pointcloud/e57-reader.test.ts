@@ -166,11 +166,36 @@ describe('header', () => {
 })
 
 describe('budget, progress and cancel', () => {
-  it('stops at the point budget, in file order, as LAS does', async () => {
-    const all = await readAll(fileOf(bytesOf('two-posed-scans')))
-    const some = await readAll(fileOf(bytesOf('two-posed-scans')), { maxPoints: 500 })
-    expect(some.count).toBe(500)
-    expect(some.rows).toEqual(all.rows.slice(0, 500))
+  it('thins evenly over every scan when the file is over the budget', async () => {
+    const reader = new E57Reader(fileOf(bytesOf('two-posed-scans')))
+    const { declaredCount } = await reader.open()
+    const budget = declaredCount! / 2
+    const xs: number[] = []
+    const take = { push: (x: number) => { xs.push(x) } }
+    const opts = { onProgress: () => {}, shouldStop: () => false }
+    await reader.read(take, { ...opts, maxPoints: 1e9 })
+    expect(reader.thinned).toBe(false)
+    const whole = xs.splice(0)
+    await reader.read(take, { ...opts, maxPoints: budget })
+    expect(reader.thinned).toBe(true)
+    expect(xs.length).toBeLessThanOrEqual(budget)
+
+    // The kept points are the file's own, in order; find where each one was.
+    let from = 0
+    const kept = xs.map((x) => { from = whole.indexOf(x, from) + 1; return from - 1 })
+    expect(kept.every((k) => k >= 0)).toBe(true)
+    // Same share of every quarter of the file, so of both scans.
+    for (let q = 0; q < 4; q++) {
+      const share = kept.filter((k) => Math.floor(k * 4 / whole.length) === q).length / (whole.length / 4)
+      expect(share, `quarter ${q}`).toBeGreaterThan(0.4)
+      expect(share, `quarter ${q}`).toBeLessThan(0.6)
+    }
+  })
+
+  it('fills the budget when every record is a point', async () => {
+    const { count } = await readAll(fileOf(bytesOf('scaled-integer')), { maxPoints: 5000 })
+    expect(count).toBeGreaterThanOrEqual(4999)
+    expect(count).toBeLessThanOrEqual(5000)
   })
 
   it('reports progress up to 1 and stops when told to', async () => {

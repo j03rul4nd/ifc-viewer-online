@@ -844,7 +844,8 @@ encoder, and real files from four different exporters match pye57 point by point
   The CRS is taken from `coordinateMetadata` when it carries an EPSG code.
 * **Colour and intensity** go through `colorLimits` / `intensityLimits`, then the
   field's own range, then the observed maximum. One range for the three colours.
-* **Budget.** Same as LAS: the first N points in file order. In a project of many
-  scans that means the last scans are the ones left out on a phone.
+* **Budget.** Over the point budget the file is read whole and thinned evenly, one
+  random record per equal stretch, so every scan keeps the same share. LAS and the
+  other whole-file formats stop at the first N points instead.
 * **Not read:** `images2D` (tripod photos), normals, row/column indices, and any
   codec other than `bitPackCodec` (none exists in the standard).

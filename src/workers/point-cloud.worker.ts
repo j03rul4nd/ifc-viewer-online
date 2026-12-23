@@ -351,8 +351,10 @@ async function run(req: PointCloudParseRequest): Promise<void> {
 
   // "Truncated" means points were left on the floor, not merely that the budget
   // was reached exactly — a file with precisely maxPoints points is complete.
-  const truncated = pointCount >= maxPoints &&
-    (header.declaredCount === null || header.declaredCount > maxPoints)
+  // A thinned read can end below the budget: invalid records are dropped after
+  // the draw.
+  const truncated = reader.thinned === true || (pointCount >= maxPoints &&
+    (header.declaredCount === null || header.declaredCount > maxPoints))
 
   post({ type: 'done', id: req.id, pointCount, truncated, frame })
   currentId = null

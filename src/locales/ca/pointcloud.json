@@ -113,7 +113,8 @@
     "pointsDrawn": "{{drawn}} de {{total}} dibuixats",
     "chunks": "{{count}} blocs",
     "memory": "{{mb}} MB a la GPU",
-    "truncated": "S'ha aturat als {{count}} punts — el fitxer en conté més dels que aquest visor manté a la memòria alhora.",
+    "truncated": "Es mostren {{count}} punts. El fitxer en conté més dels que aquest visor manté a la memòria alhora.",
+    "truncatedOf": "Es mostren {{count}} de {{total}} punts. El fitxer en conté més dels que aquest visor manté a la memòria alhora.",
     "noModel": "No hi ha cap model IFC carregat — l'escaneig se situa tot sol.",
     "partial": "Una part d'aquest escaneig no s'ha pogut llegir i falta a la vista. El que veus és incomplet.",
     "budget": "Pressupost de punts: {{used}} de {{max}}",
@@ -345,7 +346,7 @@
     "issue": {
       "failed": "No s'ha pogut obrir aquest fitxer.",
       "partial": "Part del núvol no s'ha pogut llegir: el que veus és incomplet.",
-      "truncated": "Només cap a la memòria una part del fitxer, així que el núvol s'ha retallat.",
+      "truncated": "El fitxer sencer no cap a la memòria, així que una part dels punts no es mostra.",
       "upAxisGuessed": "El fitxer no indica quin eix és amunt. Si sembla estirat, gira'l.",
       "colorUnavailable": "El fitxer no té dades per al mode de color actual i es dibuixa pla.",
       "hidden": "Aquest núvol està ocult.",

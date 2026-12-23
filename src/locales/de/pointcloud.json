@@ -113,7 +113,8 @@
     "pointsDrawn": "{{drawn}} von {{total}} gezeichnet",
     "chunks": "{{count}} Blöcke",
     "memory": "{{mb}} MB auf der GPU",
-    "truncated": "Bei {{count}} Punkten gestoppt — die Datei enthält mehr, als dieser Viewer gleichzeitig im Speicher hält.",
+    "truncated": "{{count}} Punkte werden angezeigt. Die Datei enthält mehr, als dieser Viewer gleichzeitig im Speicher hält.",
+    "truncatedOf": "{{count}} von {{total}} Punkten werden angezeigt. Die Datei enthält mehr, als dieser Viewer gleichzeitig im Speicher hält.",
     "noModel": "Kein IFC-Modell geladen — der Scan steht für sich allein.",
     "partial": "Ein Teil dieses Scans konnte nicht gelesen werden und fehlt in der Ansicht. Was Sie sehen, ist unvollständig.",
     "budget": "Punktbudget: {{used}} von {{max}}",
@@ -345,7 +346,7 @@
     "issue": {
       "failed": "Diese Datei konnte nicht geöffnet werden.",
       "partial": "Ein Teil des Scans war nicht lesbar – die Ansicht ist unvollständig.",
-      "truncated": "Nur ein Teil der Datei passt in den Speicher, der Scan wurde gekürzt.",
+      "truncated": "Die ganze Datei passt nicht in den Speicher, daher wird ein Teil der Punkte nicht angezeigt.",
       "upAxisGuessed": "Die Datei gibt die Hochachse nicht an. Liegt der Scan auf der Seite, drehen Sie ihn.",
       "colorUnavailable": "Die Datei hat keine Daten für den aktuellen Farbmodus und wird flach gezeichnet.",
       "hidden": "Dieser Scan ist ausgeblendet.",
