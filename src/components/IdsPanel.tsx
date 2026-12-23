@@ -16,6 +16,7 @@ import IdsPanelMobile from './mobile/IdsPanelMobile'
 import { hasActiveIdsRun } from '../lib/ids/ids-runner'
 import i18n from '../i18n/config'
 import { modelRegistry } from '../lib/model-registry'
+import { needsIfcText } from '../lib/ifc-availability'
 import { SCORE_COLOR } from './ids/score'
 import { FacetChip, FACET_KINDS } from './ids/FacetChip'
 import { IdsExportMenu } from './ids/IdsExportMenu'
@@ -326,7 +327,7 @@ export default function IdsPanel({ viewerApiRef, onOpenLoader }: IdsPanelProps) 
             <button
               onClick={() => void run()}
               disabled={!doc || !hasBuffer}
-              title={!hasBuffer ? t('actions.reloadToRun') : undefined}
+              title={!hasBuffer ? needsIfcText() : undefined}
               className="h-6 px-2 rounded-md border border-[var(--border)] text-[10.5px] text-[var(--text-dim)] hover:text-[var(--text)] disabled:opacity-40"
             >
               {result ? t('actions.rerunShort') : t('actions.runShort')}

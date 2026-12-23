@@ -20,41 +20,46 @@ export interface Verdict {
   key(rule: string, key: string): 'fixed' | 'left' | 'gone' | 'unknown'
   /** The GlobalId an element of the version before has now; null when it is not sure. */
   follow(g: string): string | null
+  isGone(g: string): boolean
+  isHere(g: string): boolean
 }
 
 const lastStatus = (i: Issue): Event | undefined => i.events.filter((e) => e.what === 'status').pop()
 /** Resolved from a round, and nobody touched its status since. */
 export const byRound = (i: Issue): boolean => { const e = lastStatus(i); return i.status === 'resolved' && e?.via === 'round' && e.to === 'resolved' }
 
-export function proposeIssues(o: { project: Project; delivery: Delivery; issues: readonly Issue[]; verdict: Verdict; renamed: Readonly<Record<string, string>> }): { proposals: IssueProposal[]; renamed: Record<string, string> } {
+export function proposeIssues(o: { project: Project; delivery: Delivery; issues: readonly Issue[]; verdict: Verdict; renamed: Readonly<Record<string, string>>; /** Seen deleted in a round before. */ gone?: readonly string[] }): { proposals: IssueProposal[]; renamed: Record<string, string>; gone: string[] } {
   const { project, delivery: d, verdict: v } = o, stream = streamOf(d), order = new Map(project.deliveries.map((x, n) => [x.id, n]))
-  const at = order.get(d.id) ?? Infinity, renamed: Record<string, string> = {}
+  const at = order.get(d.id) ?? Infinity, renamed: Record<string, string> = {}, before = new Set(o.gone), lost = new Set<string>()
+  // Deleted now, or deleted earlier and still not back.
+  const isGone = (g: string): boolean => v.isGone(g) || (before.has(g) && !v.isHere(g))
   // An old delivery says nothing about an issue of today.
   const newest = !project.deliveries.some((x, n) => n > at && streamOf(x) === stream)
   const proposals = o.issues.flatMap((i): IssueProposal[] => {
     const from = i.origin
     if (i.projectId !== project.id || i.status === 'closed' || !from || originStream(from, project) !== stream) return []
     const ids = new Map(i.elements.map((e) => [e.g, o.renamed[e.g] ?? e.g]))
-    for (const [g, was] of ids) { const now = v.follow(was) ?? was; if (now !== g) renamed[g] = now }
+    for (const [g, was] of ids) { const now = v.follow(was) ?? was; if (now !== g) renamed[g] = now; if (isGone(was)) lost.add(was) }
     if (!newest || from.checkKey !== d.checkKey || from.deliveryId === d.id || (order.get(from.deliveryId) ?? -1) > at) return []
 
     const keys = from.keys ?? [], states: string[] = keys.map((k) => v.key(from.rule, k))
-    const now: string[] = [], before: string[] = [], late: string[] = []
+    const now: string[] = [], was: string[] = [], late: string[] = []
     // Two exports later the same element can be twice in the issue, with its old id and the new one.
     for (const g of new Set(ids.values())) {
       const x = v.element(from.rule, g)
-      ;(x.state === 'left' ? now : late).push(...x.ids); before.push(g)
+      ;(x.state === 'left' ? now : late).push(...x.ids); was.push(g)
       // The elements of an empty property are examples: the property decides.
-      if (v.isProperty(from.rule)) { if (!keys.length) states.push(x.state === 'left' ? 'left' : 'unknown') } else states.push(x.state)
+      if (v.isProperty(from.rule)) { if (!keys.length) states.push(x.state === 'left' ? 'left' : 'unknown') } else states.push(x.state === 'unknown' && lost.has(g) ? 'gone' : x.state)
     }
     // Made without its elements: that the rule finds nothing now does not say whether they are still there.
     if (!states.length) states.push('unknown')
     const n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone'), unknown = n('unknown')
-    const suggest = isOpen(i) ? (gone || unknown ? 'ask' : left ? null : 'resolve') : left && (lastStatus(i)?.at ?? '') < d.at ? 'reopen' : null
+    // While something still fails the issue is simply open: there is nothing to decide about the rest yet.
+    const suggest = isOpen(i) ? (left ? null : gone || unknown ? 'ask' : 'resolve') : left && (lastStatus(i)?.at ?? '') < d.at ? 'reopen' : null
     if (!suggest) return []
-    return [{ guid: i.guid, n: i.n, title: i.title, assignee: i.assignee, suggest, left, of: states.length, gone, unknown, now: [...now, ...late].slice(0, MAX_FRAMED), before: before.slice(0, MAX_FRAMED) }]
+    return [{ guid: i.guid, n: i.n, title: i.title, assignee: i.assignee, suggest, left, of: states.length, gone, unknown, now: [...now, ...late].slice(0, MAX_FRAMED), before: was.slice(0, MAX_FRAMED) }]
   })
-  return { proposals, renamed }
+  return { proposals, renamed, gone: [...lost] }
 }
 
 /** Writes a person's answer in the issue. The same issue back when there is nothing to write: it was kept, closed, or somebody was faster. */

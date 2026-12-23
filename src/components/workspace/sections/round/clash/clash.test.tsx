@@ -70,7 +70,7 @@ describe('the issue of a cause', () => {
     expect(r.issues).toEqual([open, resolved])
     expect(r.done).toEqual({ opened: 0, resolved: 0, reopened: 0, grown: 0 })
     // The round, with everything fixed: it speaks of the one made from a rule and never of the clash.
-    const verdict = { blind: () => null, count: () => 0, isProperty: () => false, element: (_: string, g: string) => ({ state: 'fixed' as const, ids: [g] }), key: () => 'fixed' as const, follow: (g: string) => g }
+    const verdict = { blind: () => null, count: () => 0, isProperty: () => false, element: (_: string, g: string) => ({ state: 'fixed' as const, ids: [g] }), key: () => 'fixed' as const, follow: (g: string) => g, isGone: () => false }
     const rule = newIssue({ title: 'r', projectId: 'p', elements: [{ g: 'a' }], origin: { deliveryId: 'S-v1', label: 'v1', rule: 'R1', checkKey: 'k', stream: 'S' } }, 5, 'me')!
     expect(proposeIssues({ project: p, delivery: p.deliveries[1], issues: [open, resolved, rule], verdict, renamed: {} }).proposals.map((x) => x.n)).toEqual([5])
   })
@@ -111,5 +111,15 @@ describe('words', () => {
   })
   it('lists as each language writes them', () => {
     expect(listText('es', ['Estructura v1', 'Instalaciones v3'])).toBe('Estructura v1 e Instalaciones v3'); expect(listText('en', ['A', 'B'])).toBe('A and B')
+  })
+})
+
+describe('the rules in plain words', () => {
+  it('drops a message that only repeats the name, and keeps one that adds something', async () => {
+    const { repeatsRule, loadPlainRule } = await import('../plain-rule'), say = await loadPlainRule('es')
+    expect(say('RULE_EMPTY_NAME')).toBe('Elementos sin nombre'); expect(say('ids:Fire rating')).toBe('Fire rating')
+    expect(repeatsRule('RULE_EMPTY_NAME', 'Element has no Name')).toBe(true)
+    expect(repeatsRule('RULE_DUPLICATE_NAME', 'Duplicate Name "A" among siblings')).toBe(false)
+    expect(repeatsRule('RULE_ORPHAN_ELEMENT', 'Element is directly contained in IfcBuilding')).toBe(false)
   })
 })

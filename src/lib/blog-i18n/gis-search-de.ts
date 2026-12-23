@@ -116,7 +116,7 @@ const T: GisSearchText = {
       'Nehmen Sie einen schlichten Hintergrund, wenn es um die Daten geht. Farbige Zonen konkurrieren sonst mit einem unruhigen Luftbild.',
     ],
     shot: {
-      alt: 'Das Kartenpanel mit geöffnetem Reiter „Basemap“ und Schaltflächen für amtliche Karten wie NRW Luftbild, PDOK und IGN',
+      alt: 'Das Kartenpanel mit geöffnetem Reiter „Basemap“ und Schaltflächen für amtliche Karten wie ICGC, PNOA und IGN',
       caption: 'Das Kartenpanel im erweiterten Modus. Die amtlichen Karten in der Nähe des Modells stehen zuerst; „Alle Länder“ öffnet die übrigen.',
     },
     ownH: 'Eine eigene Karte hinzufügen',
@@ -138,7 +138,7 @@ const T: GisSearchText = {
     seoTitle: 'BIM-Viewer mit Suche in eigenen Worten bedienen',
     seoDescription: 'Strg+K drücken und eingeben, was Sie brauchen: Türen ausblenden, Sonne um 18:00, doppelte Namen. Eine Suche für Werkzeuge, Elemente und Korrekturen im IFC.',
     excerpt: 'Ein BIM-Viewer hat Dutzende Werkzeuge, und Sie brauchen eines davon. Drücken Sie Strg+K, schreiben Sie in eigenen Worten, was Sie tun möchten, und der Viewer findet das Werkzeug, das Element oder die Korrektur. Das funktioniert in zehn Sprachen, und nichts, was Sie eingeben, verlässt Ihren Computer.',
-    heroAlt: 'Das Suchfeld des Viewers mit der Eingabe „Fenster ausblenden“ und dem Ergebnis „Ausblenden: Fenster“, 501 Elemente',
+    heroAlt: 'Das Suchfeld des Viewers mit der Eingabe „Fenster ausblenden“ und dem Ergebnis „Ausblenden: Fenster“, 36 Elemente',
     keywords: ['IFC-Elemente suchen', 'Werkzeug im IFC-Viewer finden', 'BIM-Viewer Befehlssuche', 'IFC-Elemente nach Geschoss ausblenden', 'IFC-Fehler online beheben', 'BIM natürliche Sprache', 'BIM viewer command palette', 'Claude MCP IFC'],
     faqs: [
       { q: 'Ist das ein KI-Chat?', a: 'Nein. Es ist eine Suche mit Regeln, die gängige Wörter, Tippfehler und einfache Sätze versteht. Sie antwortet sofort und sendet nichts.' },
@@ -170,8 +170,8 @@ const T: GisSearchText = {
       caption: 'Dieselben Sätze funktionieren in den zehn Sprachen des Viewers.',
     },
     shot: {
-      alt: 'Suchfeld mit der Eingabe „Fenster ausblenden“. Das erste Ergebnis lautet „Ausblenden: Fenster“, 501 Elemente',
-      caption: 'Das Ergebnis sagt, wie viele Elemente betroffen sind, bevor Sie die Eingabetaste drücken.',
+      alt: 'Suchfeld mit der Eingabe „Fenster ausblenden“. Das erste Ergebnis lautet „Ausblenden: Fenster“, 36 Elemente',
+      caption: 'Das Ergebnis sagt, wie viele Elemente betroffen sind, bevor Sie die Eingabetaste drücken. Modell: Wohngebäude der TU Wien, CC BY 4.0.',
     },
     clip: {
       title: 'Fenster eines IFC-Modells ausblenden, indem Sie danach fragen',

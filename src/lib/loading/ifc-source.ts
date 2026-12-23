@@ -43,7 +43,7 @@ import type {
   AdapterEstimate, AdapterResult, JobContext, JobLogger, JobMetaPatch, JobOrigin, LoadError, LoadErrorCode, LoadSource,
   PhaseId, PhasePlanEntry, PhaseReporter, SourceAdapter, SubmitOptions,
 } from './types'
-import { PRIORITY } from './types'
+import { PRIORITY, isConvertedSource } from './types'
 import type { ViewerAPI } from '../viewer'
 import type { CacheEntry, ModelInfo } from '../../types'
 import type { SaveCacheEntryInput } from '../opfs-cache'
@@ -57,7 +57,7 @@ import { validateIfcBuffer } from '../ifc-guards'
 import { MAX_FILE_SIZE_BYTES } from '../upload.constants'
 import { fingerprintBlob, fingerprintBytes } from './fingerprint'
 import { mintModelId } from './model-id'
-import { ifcPlan } from './phases'
+import { FRAGMENTS_PLAN, ifcPlan } from './phases'
 import { LARGE_FILE_BYTES } from './resource-policy'
 import { abortError, classifyError, decideRetry, isAbortError, isLoadErrorCode } from './retry-policy'
 import { isFragmentsLoadAborted } from './viewer-abort'
@@ -221,7 +221,7 @@ export interface IfcCommit {
   fileName: string
   fileSize: number
   cacheKey: string
-  /** The IFC bytes for the registry (validator / IDS / export). */
+  /** The IFC bytes for the registry (validator / IDS / export); empty for a model that came already converted. */
   ifcBuffer: ArrayBuffer
   modelInfo: ModelInfo
   modelObject: unknown
@@ -600,6 +600,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
 
   function fileNameOf(source: LoadSource): string {
     if (source.type === 'file') return source.file.name
+    if (isConvertedSource(source)) return source.fileName
     if (source.type === 'bytes') return forceIfcName(source.fileName)
     return urlFileName(source.url, source.fileName)
   }
@@ -688,7 +689,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
           if (!blob) blob = new Blob([bytes as BlobPart])
           return blob
         },
-        file: null, original, fileName: forceIfcName(source.fileName), size: original.byteLength, lastModified: 0,
+        file: null, original, fileName: fileNameOf(source), size: original.byteLength, lastModified: 0,
       }
     }
 
@@ -764,6 +765,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
     refuseIfRisky('start', 0)
 
     // 1. materialise ─────────────────────────────────────────────────────────
+    const converted = isConvertedSource(ctx.source)
     const m = await materialise(ctx, enter, st)
     const { fileName, size } = m
     ctx.setMeta({ fileName, sizeBytes: size })
@@ -785,7 +787,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
         throw readError(err, 'identify', `"${fileName}" could not be read`)
       }
     }
-    const guard = validateIfcBuffer(head, fileName)
+    const guard = converted ? { ok: true as const } : validateIfcBuffer(head, fileName)
     if (!guard.ok) throw new IfcSourceError('invalid-file', guard.reason ?? `"${fileName}" is not an IFC file`, 'identify')
 
     const sampled = async (): Promise<string | null> => {
@@ -799,8 +801,10 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
       }
     }
     let fingerprint: string | null = null
-    let cacheable = true
-    if (m.original) {
+    let cacheable = !converted
+    if (converted) {
+      fingerprint = ctx.opts.fingerprint ?? await sampled()
+    } else if (m.original) {
       // Bytes (SDK add, the reload of a memory-backed model) have no mtime, so
       // their key is name:size:0 and only the content tells two versions apart
       // — and a same-size in-place edit (a flag, a status code) can sit where
@@ -819,11 +823,16 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
     // Uncacheable bytes get a key no other load shares, as before bytes were
     // cached: the key also keys cached validation results and saved placement,
     // which must not outlive an edit this load cannot see.
-    const cacheKey = buildCacheKey({ name: fileName, size, lastModified: cacheable ? m.lastModified : now() })
+    // A converted model is identified by its fragments: they never change here.
+    const cacheKey = converted && fingerprint
+      ? `frag-${fingerprint}`
+      : buildCacheKey({ name: fileName, size, lastModified: cacheable ? m.lastModified : now() })
 
     // 3. cache-lookup ────────────────────────────────────────────────────────
-    enter('cache-lookup')
-    let fragments: ArrayBuffer | null = null
+    if (!converted) enter('cache-lookup')
+    // A copy: attaching transfers the buffer away, and a retry or a Reload
+    // needs the source's bytes again.
+    let fragments: ArrayBuffer | null = converted ? (m.original as ArrayBuffer).slice(0) : null
     let fromCache = false
     if (!cacheable) {
       // Nothing to look up: the key is this load's own.
@@ -884,7 +893,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
       try { deps.willConvert?.({ fileName, sizeBytes: size }) } catch { /* a warning must not fail the load */ }
       fragments = await convert(ctx, m, enter, () => current, () => reporter)
     }
-    if (!fromCache) {
+    if (!fromCache && !converted) {
 
       // 5. cache-write — finishes even when cancelled meanwhile (it is quick
       //    and leaves a valid entry), and MUST finish before the attach: the
@@ -996,8 +1005,10 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
       })
 
       // 7. read ─────────────────────────────────────────────────────────────
-      enter('read')
-      if (m.original) {
+      if (!converted) enter('read')
+      if (converted) {
+        ifcBuffer = new ArrayBuffer(0)
+      } else if (m.original) {
         ifcBuffer = m.original
       } else {
         try {
@@ -1184,6 +1195,7 @@ export function createIfcSourceAdapter(deps: IfcSourceDeps): SourceAdapter {
     kind: 'ifc',
 
     plan(source: LoadSource): PhasePlanEntry[] {
+      if (isConvertedSource(source)) return FRAGMENTS_PLAN.map((e) => ({ ...e }))
       return ifcPlan({ url: source.type === 'url', cached: false })
     },
 

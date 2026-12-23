@@ -34,6 +34,8 @@ export interface AddDataHubProps {
   onOpenPanel(kind: DataPanelKind): void
   onOpenSamples(kind: 'pointcloud' | 'mesh'): void
   onOpenDemos(): void
+  /** Phones: photo, video and drone clips, with the camera (AddSheet). Absent where that sheet is not mounted. */
+  onOpenMedia?(): void
 }
 
 /** Literal keys, so tsc checks every t() call against the copy below. */
@@ -78,8 +80,9 @@ const SECONDARY_FOLDER_BTN = 'inline-flex items-center justify-center h-8 max-md
 const PRIMARY_BTN = 'inline-flex items-center justify-center gap-1.5 h-8 max-md:h-11 px-3 rounded-[7px] text-[12px] max-md:text-[13.5px] font-medium border border-[var(--accent)]/60 text-[var(--accent-2)] hover:bg-[var(--accent)]/10 disabled:opacity-45 disabled:hover:bg-transparent disabled:cursor-not-allowed'
 const GHOST_BTN = 'inline-flex items-center justify-center h-8 max-md:h-11 px-2.5 rounded-[7px] text-[12px] max-md:text-[13.5px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'
 
-export default function AddDataHub({ onClose, onPick, onOpenPanel, onOpenSamples, onOpenDemos }: AddDataHubProps) {
+export default function AddDataHub({ onClose, onPick, onOpenPanel, onOpenSamples, onOpenDemos, onOpenMedia }: AddDataHubProps) {
   const { t } = useTranslation('toolbar')
+  const { t: tm } = useTranslation('addmedia')
   const flags = useMemo<AddDataFlags>(() => ({
     pointcloud: isPointCloudEnabled(),
     video: isVideoEnabled(),
@@ -220,6 +223,17 @@ export default function AddDataHub({ onClose, onPick, onOpenPanel, onOpenSamples
           <Icons.Upload size={16} />
           {t('addData.chooseFiles')}
         </button>
+        {onOpenMedia && (
+          <button
+            type="button"
+            data-testid="add-data-media"
+            onClick={() => { onClose(); onOpenMedia() }}
+            className="md:hidden -mt-1 w-full min-h-[44px] px-3 rounded-[10px] text-[13.5px] font-medium border border-[var(--border-strong)] text-[var(--text)] inline-flex items-center justify-center gap-2"
+          >
+            <Icons.Camera size={16} />
+            {tm('kinds.photo')} · {tm('kinds.video')} · {tm('kinds.drone')}
+          </button>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {cards.map((card) => {

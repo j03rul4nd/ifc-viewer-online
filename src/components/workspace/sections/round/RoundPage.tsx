@@ -24,11 +24,15 @@ import type { RoundViewerHandle } from './viewer/RoundViewer'
 import { changesIn, firstState, groupsOf, isFirst, lookAtChange, lookAtIssue, lookAtItem, noticeOf, roundPath, type Look } from './view'
 import { chainText, dayText, spentText, stepText, whyText } from './words'
 import { useR } from './strings'
+import Amounts from './cost/Amounts'
+import SendBar, { isSendPath } from './send/SendBar'
+import { useS } from './send/strings'
 
 const RoundViewer = lazy(() => import('./viewer/RoundViewer'))
 const ClashTab = lazy(() => import('./clash/ClashTab'))
+const SendPage = lazy(() => import('./send/SendPage'))
 
-type View = 'problems' | 'model' | 'clashes'
+type View = 'problems' | 'model' | 'amounts' | 'clashes'
 const STATES: readonly RoundState[] = ['new', 'same', 'fixed', 'gone', 'unknown']
 const param = (k: string): string | null => new URLSearchParams(location.search).get(k)
 /** In the address, so a reload or a link opens the same list. */
@@ -127,8 +131,8 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
 const SELF_3D = 40 * 1024 * 1024
 
 function Ready({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
-  const r = useR(), wide = useWide(), first = isFirst(round), prev = project.deliveries.find((x) => x.id === round.fromId)
-  const [view, setView] = useState<View>(() => { const v = param('view'); return v === 'clashes' ? v : v === 'model' && !first ? v : 'problems' })
+  const r = useR(), { s } = useS(), wide = useWide(), first = isFirst(round), prev = project.deliveries.find((x) => x.id === round.fromId)
+  const [view, setView] = useState<View>(() => { const v = param('view'); return v === 'clashes' ? v : first ? 'problems' : v === 'model' || (v === 'amounts' && round.quantities) ? v : 'problems' })
   const [state, setState] = useState<RoundState>(() => STATES.find((s) => s === param('show') && round.counts[s] > 0) ?? firstState(round))
   const [look, setLook] = useState<Look | null>(null), [side, setSide] = useState<'before' | 'after'>('after')
   const [mounted, setMounted] = useState(false), [full, setFull] = useState(false), [ready, setReady] = useState(false), [pictures, setPictures] = useState(false), [taking, setTaking] = useState<string | null>(null)
@@ -184,13 +188,14 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
   return (
     <>
       <Notice round={round} project={project} d={d} onSee={() => { pickView('problems'); pickState('unknown') }} />
+      <SendBar round={round} project={project} d={d} />
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <div className="min-w-0">
           <IssuesBlock round={round} label={d.label} chosen={look?.key ?? null} onLook={choose} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
-          <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes in the model'), count: changesIn(round) || undefined }]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
+          <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes in the model'), count: changesIn(round) || undefined }, ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
           {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}
-          {view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
+          {view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : view === 'amounts' ? <Amounts round={round} project={project} /> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
           {view !== 'clashes' && round.timings.total > 0 && <p className="mt-4 text-[12.5px] text-[var(--text-faint)]">{r('Ready in {{time}}', { time: spentText(round.timings.total) })}</p>}
         </div>
         <div className="min-w-0">
@@ -227,6 +232,8 @@ export default function RoundPage({ project, deliveryId }: { project: Project | 
   const r = useR(), round = useRound(deliveryId), d = project?.deliveries.find((x) => x.id === deliveryId)
   if (!project) return <Frame title={r('This round is not in this browser')}><p className="max-w-[60ch] text-[14px] text-[var(--text-dim)]">{r('Rounds are kept in the browser where they were made. Open it there, or drop the version here.')}</p></Frame>
   if (!d) return <Frame project={project} title={r('This version is not here')}><p className="max-w-[60ch] text-[14px] text-[var(--text-dim)]">{r('It was deleted, or it was added in another browser.')}</p></Frame>
+  // Its own page, so it can be reloaded and the way back is the browser's.
+  if (round && round !== 'loading' && isSendPath(location.pathname)) return <Suspense fallback={<Skeleton rows={4} />}><SendPage round={round} project={project} d={d} /></Suspense>
   return (
     <Frame project={project} d={d} title={project.name}>
       {round === 'loading' ? <Skeleton rows={4} /> : round ? <Ready key={round.id} round={round} project={project} d={d} /> : <Missing project={project} d={d} />}

@@ -9,6 +9,7 @@
 // screen. BCF gets a lighter mobile-fit (the existing panel inside the sheet).
 
 import React, { useState, useMemo, useEffect, useCallback, useRef, useLayoutEffect } from 'react'
+import { needsIfcText } from '../../lib/ifc-availability'
 import { useTranslation } from 'react-i18next'
 import { issueMessage } from '../../lib/issue-message'
 import BcfPanel from '../BcfPanel'
@@ -77,6 +78,8 @@ export interface ValidationMobileVM {
   validationStatus: string
   validationError: string | null
   hasModel: boolean
+  /** No loaded model has its original IFC: nothing to validate. */
+  needsIfc?: boolean
   autoFixableCount: number
   /** Elements with a pending edit, per model. */
   pendingFixIds: PendingIndex
@@ -154,7 +157,7 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
     language, result, stats, displayScore, coverage, coverageIncomplete, contributions, bench,
     issues, orderedGroups, filtered, filters, setFilters, search, setSearch,
     modelFilter, setModelFilter, sceneModels, isRunning, progress, validationStatus, validationError,
-    hasModel, autoFixableCount, pendingFixIds, mutedCount, unmuteAll, runDiff,
+    hasModel, needsIfc = false, autoFixableCount, pendingFixIds, mutedCount, unmuteAll, runDiff,
     activePanel, setActivePanel, bcfTopicCount, viewer, activeProfileId, customProfiles, setActiveProfile,
     exportModels, rules, resolveProfileName,
     onRun, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf, onConfirmFix,
@@ -316,14 +319,14 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
               />
             ) : (
               <div className="px-4 pt-3 text-[13px] text-[var(--text-dim)] leading-relaxed">
-                {!hasModel ? t('empty.noModelDesc') : t('empty.modelReadyDesc')}
+                {needsIfc ? needsIfcText() : !hasModel ? t('empty.noModelDesc') : t('empty.modelReadyDesc')}
               </div>
             )}
             {result && !busy && <FounderEmailCard score={result.qualityScore} surface="mobile" />}
 
             {/* Run + profile */}
             <div className="px-4 pt-1 pb-3 flex flex-col gap-2.5">
-              <PrimaryCTA onClick={onRun} disabled={!hasModel || busy} busy={busy}>
+              <PrimaryCTA onClick={onRun} disabled={!hasModel || needsIfc || busy} busy={busy}>
                 {busy ? t('validating', { progress }) : result ? t('run.revalidate') : t('run.validate')}
               </PrimaryCTA>
               <button
@@ -495,10 +498,11 @@ export default function ValidationPanelMobile({ vm, open }: { vm: ValidationMobi
                   <MobileEmpty
                     icon={<ShieldIcon size={30} />}
                     text={!hasModel ? t('empty.noModel')
+                      : needsIfc && result === null ? needsIfcText()
                       : validationStatus === 'error' ? (validationError ?? t('empty.validationError'))
                       : result === null ? t('empty.modelReady')
                       : t('results.noIssues')}
-                    action={result === null && hasModel ? { label: t('run.validate'), onClick: onRun } : undefined}
+                    action={result === null && hasModel && !needsIfc ? { label: t('run.validate'), onClick: onRun } : undefined}
                   />
                 ) : orderedGroups.length === 0 ? (
                   <MobileEmpty text={t('results.noIssues')} />

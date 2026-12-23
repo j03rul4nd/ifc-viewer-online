@@ -12,6 +12,11 @@ export interface ToAssign {
   items: RoundItem[]
   /** Who, and why we say it. Null = nobody to suggest. Never applied without a click. */
   suggest: { who: string; why: 'same-rule' | 'same-discipline' } | null
+  /**
+   * Nobody ever had this rule: these, that failed already in the version
+   * before, go in the same issue. Absent when there are none.
+   */
+  also?: number
 }
 
 /** What one person gets. `who` '' = the ones nobody has. */

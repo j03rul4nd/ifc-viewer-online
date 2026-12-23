@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Dialog, Field, Primary, Quiet, fmtInt, inputClass } from '../../ui'
-import { wsLocale } from '../../i18n'
 import { useTeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
-import { emptyProperty, failing, latest, ruleName, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import { useRuleTitle } from '../round/plain-rule'
+import { emptyProperty, failing, latest, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getFindings } from '../../../../lib/workspace/projects/store'
 import { fromRule, newIssue, openFor, people, type Draft, type Issue, type Priority } from '../../../../lib/workspace/issues/model'
 import { changeIssues } from '../../../../lib/workspace/issues/store'
@@ -50,7 +50,7 @@ export default function NewIssue({ projects, issues, start, onClose, onCreated }
   const rules = d ? failing(d) : []
   const from = useMemo(() => (project && d && rule && stored && stored !== 'loading' ? fromRule(project, d, rule, stored) : null), [project, d, rule, stored])
   const already = project && rule ? openFor(issues, project.id, rule) : undefined
-  const shownTitle = typed || !rule ? title : ruleName(rule, wsLocale())
+  const ruleTitle = useRuleTitle(), shownTitle = typed || !rule ? title : ruleTitle(rule)
 
   const create = async (): Promise<void> => {
     setBusy(true)
@@ -76,7 +76,7 @@ export default function NewIssue({ projects, issues, start, onClose, onCreated }
               <Field label={j('Failing rule in {{label}}', { label: d.label })}>
                 <select className={inputClass} value={rule} onChange={(e) => setRule(e.target.value)}>
                   <option value="">{j('None: I describe it myself')}</option>
-                  {rules.map(([r, n]) => <option key={r} value={r}>{ruleName(r, wsLocale())} ({fmtInt(n)})</option>)}
+                  {rules.map(([r, n]) => <option key={r} value={r}>{ruleTitle(r)} ({fmtInt(n)})</option>)}
                 </select>
               </Field>
             )}

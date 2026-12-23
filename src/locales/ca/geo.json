@@ -87,7 +87,7 @@
       "unknownCrs": "No s’ha pogut identificar el sistema de referència de coordenades."
     },
     "extract": {
-      "noSourceBuffer": "Els bytes IFC originals no estan disponibles (carregat des de la memòria cau). Torna a carregar el fitxer per analitzar-ne la georeferenciació.",
+      "noSourceBuffer": "La georeferenciació es llegeix de l'IFC original, que no és aquí. Obre el fitxer .ifc per analitzar-la.",
       "failed": "No s’ha pogut extreure la georeferenciació."
     }
   },

@@ -7,7 +7,10 @@ import { fmtInt } from '../../ui'
 import { wsLocale } from '../../i18n'
 import { useRevisionText } from '../../../compare/useRevisionText'
 import type { RevisionChange } from '../../../../lib/compare/revision-types'
-import { emptyProperty, isRequirement, ruleName } from '../../../../lib/workspace/projects/model'
+import { emptyProperty, isRequirement } from '../../../../lib/workspace/projects/model'
+import { ruleText } from '../../../../lib/workspace/round-send/minutes'
+import { repeatsRule } from './plain-rule'
+import { useS } from './send/strings'
 import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import Rows, { type RowGroup } from './Rows'
 import { ASIDE, complete, groupsOf, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, type Look } from './view'
@@ -66,16 +69,17 @@ function Element({ el, text, was = '' }: { el: RoundElement; text: Text; was?: s
 }
 
 export function Problems({ round, state, chosen, onLook }: { round: Round; state: RoundState; chosen: string | null; onLook: (l: Look) => void }) {
-  const r = useR(), { t } = useTranslation('validation', { useSuspense: false }), text = useRevisionText()
+  const r = useR(), { t } = useTranslation('validation', { useSuspense: false }), text = useRevisionText(), { tr, lang } = useS()
+  const title = (rule: string): string => ruleText(tr, rule, lang)
   const first = isFirst(round), groups = useMemo(() => groupsOf(round, first ? 'all' : state), [round, state, first])
   const moved = useMemo(() => new Map(round.model.changes.map((c) => [c.el.g, c])), [round])
-  const say = (i: RoundItem): string => (isRequirement(i.rule) ? '' : i.m ? issueMessage(i.m, t) : '')
+  const say = (i: RoundItem): string => (isRequirement(i.rule) || (i.m && repeatsRule(i.rule, i.m)) ? '' : i.m ? issueMessage(i.m, t) : '')
   if (!groups.length) return <p className="py-8 text-[14px] text-[var(--text-dim)]">{first ? r('No problems found.') : state === 'new' ? r('Nothing new fails.') : state === 'same' ? r('Nothing from before still fails.') : r('Nothing was fixed in this version.')}</p>
   const list = groups.map((g): RowGroup<RoundItem> => {
     const said = new Set(g.items.map(say)), whys = new Set(g.items.map((i) => i.why))
     const one = g.items.every((i) => i.el) && said.size === 1 ? [...said][0] : ''
     // What is the same in all of them is said once.
-    return { id: g.rule, title: ruleName(g.rule, wsLocale()), n: g.items.length, rows: g.items, note: [state === 'unknown' && whys.size === 1 && g.items[0].why && whyText(r, g.items[0].why), one].filter(Boolean).join(' ') || undefined }
+    return { id: g.rule, title: title(g.rule), n: g.items.length, rows: g.items, note: [state === 'unknown' && whys.size === 1 && g.items[0].why && whyText(r, g.items[0].why), one].filter(Boolean).join(' ') || undefined }
   })
   const oneWhy = new Map(groups.map((g) => [g.rule, new Set(g.items.map((i) => i.why)).size === 1])), oneText = new Map(groups.map((g) => [g.rule, g.items.every((i) => i.el) && new Set(g.items.map(say)).size === 1]))
   return (
@@ -85,7 +89,7 @@ export function Problems({ round, state, chosen, onLook }: { round: Round; state
           const c = i.el?.g ? moved.get(i.el.g) : undefined, message = oneText.get(i.rule) ? '' : say(i)
           return (
             <>
-              {i.el ? <Element el={i.el} text={text} was={nameBefore(c)} /> : <span className="[overflow-wrap:anywhere]">{message || emptyProperty(i) || (i.count ? r('Not listed one by one') : ruleName(i.rule, wsLocale()))}</span>}
+              {i.el ? <Element el={i.el} text={text} was={nameBefore(c)} /> : <span className="[overflow-wrap:anywhere]">{message || emptyProperty(i) || (i.count ? r('Not listed one by one') : title(i.rule))}</span>}
               {i.el && message && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{message}</span>}
               {i.count && <span className="block text-[12.5px] tabular-nums text-[var(--text-dim)]">{!first && i.count.before !== null && i.count.after !== null ? r('Before: {{a}} · now: {{b}}', { a: fmtInt(i.count.before), b: fmtInt(i.count.after) }) : i.count.after !== null ? r('Now: {{n}}', { n: fmtInt(i.count.after) }) : i.count.before !== null ? r('Before: {{n}}', { n: fmtInt(i.count.before) }) : ''}</span>}
               {i.why && !oneWhy.get(i.rule) && <span className="block text-[12.5px] text-[var(--text-dim)]">{whyText(r, i.why)}</span>}

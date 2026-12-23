@@ -11,6 +11,8 @@ export interface ValidationRunnerResult {
   runAll:       (rules?: RulesConfig, force?: boolean) => Promise<void>
   cancel:       () => void
   canRun:       boolean
+  /** Every loaded model lacks its original IFC (converted models): nothing can be validated. */
+  needsIfc:     boolean
   status:       ValidationStatus
   error:        string | null
   isRunning:    boolean
@@ -33,7 +35,8 @@ export function useValidationRunner(): ValidationRunnerResult {
 
   const isRunning = validationStatus === 'running'
   // canRun if any model buffer is available (registry or active store buffer)
-  const canRun    = (!isRunning) && (modelRegistry.size() > 0 || !!ifcBuffer)
+  const needsIfc  = modelRegistry.size() > 0 && modelRegistry.getAll().every((e) => e.ifcBuffer.byteLength === 0)
+  const canRun    = (!isRunning) && !needsIfc && (modelRegistry.size() > 0 || !!ifcBuffer)
 
   const run = useCallback(async (rules?: RulesConfig, modelId?: string, force = false) => {
     // Decided now, not at the render this closure came from: a caller holding
@@ -61,6 +64,7 @@ export function useValidationRunner(): ValidationRunnerResult {
     runAll,
     cancel: cancelValidation,
     canRun,
+    needsIfc,
     status:       validationStatus,
     error:        validationError,
     isRunning,

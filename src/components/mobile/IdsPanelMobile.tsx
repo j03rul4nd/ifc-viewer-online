@@ -17,6 +17,7 @@ import { useIdsStore } from '../../stores/idsStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { useIdsRun } from '../../hooks/useIdsRun'
 import { modelRegistry } from '../../lib/model-registry'
+import { needsIfcText } from '../../lib/ifc-availability'
 import { diffIdsResults } from '../../lib/ids/ids-diff'
 import { toIdsJson, toIdsCsv, toIdsHtml, idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { exportBcfZip } from '../../lib/bcf'
@@ -468,7 +469,7 @@ export default function IdsPanelMobile({ viewerApiRef, onOpenLoader }: Props) {
             </>
           )}
           {!hasBuffer && doc && modelId && !busy && (
-            <span className="text-[11px] text-center" style={{ color: 'var(--warn)' }}>{t('states.bufferUnavailable')}</span>
+            <span className="text-[11px] text-center" style={{ color: 'var(--warn)' }}>{needsIfcText()}</span>
           )}
         </SheetFooterBar>
       </MobileSheet>

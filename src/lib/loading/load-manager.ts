@@ -35,7 +35,7 @@ import type {
   Priority, ResourcePolicy, RetryDecision, RetryHints, SessionMetrics, SourceAdapter, SourceKind,
   SubmitOptions, WaitReason, DisciplineId,
 } from './types'
-import { ACTIVE_STATUSES, GEOMETRY_FAILURE_CODES, PRIORITY, TERMINAL_STATUSES } from './types'
+import { ACTIVE_STATUSES, GEOMETRY_FAILURE_CODES, isConvertedSource, PRIORITY, TERMINAL_STATUSES } from './types'
 import { emptySession } from './defaults'
 import { aggregateProgress, computeEta, createPhaseStates } from './phases'
 import { decideAttach, decideConvert, decideNetwork, decideSlots, effectivePriority, pickAnchor } from './scheduler'
@@ -164,6 +164,7 @@ interface JobRecord {
    */
   sourceUrl: string | null
   sourceVersion: number | null
+  converted: boolean
   /** upload/drop Files are disk-backed and cheap to keep for Reload. */
   retainFiles: boolean
   opts: SubmitOptions
@@ -1170,6 +1171,7 @@ export class LoadManager {
       source: init.source,
       sourceUrl: init.source?.type === 'url' ? init.source.url : init.opts.sourceUrl ?? null,
       sourceVersion: init.opts.sourceVersion ?? null,
+      converted: isConvertedSource(init.source),
       retainFiles: init.retainFiles,
       opts: init.opts,
       fileName: init.fileName,
@@ -1398,6 +1400,9 @@ export class LoadManager {
       return
     }
     if (s.type === 'url' || (s.type === 'file' && rec.retainFiles)) return
+    // A converted model has no IFC bytes in the registry to reload from: its
+    // fragments (a small share of the IFC's size) are all there is.
+    if (isConvertedSource(s)) return
     rec.source = null
   }
 
@@ -2677,6 +2682,7 @@ export class LoadManager {
       requestId: rec.requestId,
       sourceUrl: rec.sourceUrl,
       sourceVersion: rec.sourceVersion,
+      ...(rec.converted ? { converted: true } : {}),
       seq: rec.seq,
       capabilities: this.capabilities(rec),
     }

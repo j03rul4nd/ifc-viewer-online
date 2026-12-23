@@ -135,7 +135,7 @@ const LazyPlansSite = React.lazy(() => import('./components/plans/PlansSite'))
 import type { SharedReportPayload } from './components/SharedReportView'
 import DemoGallery from './components/DemoGallery'
 import MobileBottomNav from './components/MobileBottomNav'
-import AddSheet, { AddButton } from './components/mobile/AddSheet'
+import AddSheet from './components/mobile/AddSheet'
 import { useAddMediaStore } from './stores/addMediaStore'
 import { readSharedFiles } from './lib/addmedia/share-target'
 import DualScreenPane, { DualScreenOffer } from './components/dual/DualScreenPane'
@@ -256,12 +256,13 @@ import { DEFAULT_DEMO_MODEL, DEMO_FILENAMES, DEMO_MODELS, type DemoModel, type D
 import { lighten } from './lib/utils'
 import { blogUrlBase, isBlogPath, relPath, routeOfBlogPath } from './lib/blog-route'
 import { modelRegistry } from './lib/model-registry'
+import { lacksIfc } from './lib/ifc-availability'
 import { expandWithDecomp } from './lib/visibility'
 import { useIfcLoader } from './lib/loader'
 import {
   resetLoading, notifyModelRemoving, notifyModelRemoved, cancelAllLoads, type LoadingHooks,
   submitPointClouds, submitMeshes, canLoadKind, describeSourceError, sourceErrorKey, type SourceSubmitItem,
-  removeSourceResult, clearSources, loadPointCloudsOnce, loadMeshesOnce, getLoadManager,
+  removeSourceResult, clearSources, submitFragments, loadPointCloudsOnce, loadMeshesOnce, getLoadManager,
 } from './lib/loading'
 import { canValidateWithout3d, validateWithout3d } from './lib/loading/validation-only'
 import { legacyPhase } from './lib/loading/phases'
@@ -1756,7 +1757,7 @@ export default function App() {
 
       if (mod && e.shiftKey && e.key === 'V') {
         e.preventDefault()
-        if (!validation.isRunning && validation.canRun) {
+        if (validation.canRun || validation.needsIfc) {
           void validation.runAll(undefined, true)
         }
       }
@@ -1874,7 +1875,9 @@ export default function App() {
       // Revision compare loads A and B into the scene: no panel, no validation run.
       const rc = useRevisionStore.getState()
       const comparing = rc.active || rc.phase === 'reading'
-      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing) {
+      // Without its IFC there is nothing to validate: no panel, no queued run.
+      const noIfc = lacksIfc(modelId)
+      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing && !noIfc) {
         useIdsStore.getState().setPanelOpen(false) // bottom slot is exclusive with the IDS panel
         setValidationPanelOpen(true)
         trackValidationPanelOpened({ trigger: 'auto' })
@@ -1942,7 +1945,10 @@ export default function App() {
       // again in WASM, and doing that while other models convert slows both.
       // …except a heavy file on a phone: that parse, right after the load, is
       // what ends the tab. The Validate button is still there.
-      if (urlParams.autoValidate && !comparing) {
+      if (noIfc) {
+        toast(tToasts('model.openedWithoutIfc'), 'info', { duration: 9000 })
+        if (urlParams.autoValidate) emitEmbedEvent('validation-failed', { modelId, message: 'Not validated: the model was opened without its original IFC' })
+      } else if (urlParams.autoValidate && !comparing) {
         if (isHeavyConvert(modelRegistry.get(modelId)?.ifcBuffer.byteLength ?? 0)) {
           toast(tToasts('model.notAutoValidated'), 'info', { duration: 9000 })
           emitEmbedEvent('validation-failed', { modelId, message: 'Not validated automatically: large file on a device with little memory' })
@@ -1971,6 +1977,12 @@ export default function App() {
         message: error.message,
         requestId: job.requestId ?? undefined,
       })
+      // A converted model has no IFC to fall back on or to offer converting.
+      // (`device-memory` was not tried yet: it keeps its "try anyway" below.)
+      if (job.converted && error.code !== 'device-memory') {
+        toast(i18n.t('honey-jobs:large.openFailed'), 'error')
+        return
+      }
       const reason = error.code === 'http'
         ? i18n.t('loading:error.http', { status: error.httpStatus ?? '?' })
         : i18n.t(`loading:error.${error.code}`)
@@ -3463,17 +3475,9 @@ export default function App() {
     toast(tj('large.opening'), 'info')
     const r = await fetchSharedFrag(shareId)
     if (!r.ok) { toast(tj('large.openFailed'), 'error'); return }
-    // The viewer mounts with the route; wait for it (≤ 30 s).
-    for (let i = 0; i < 150 && !viewerApiRef.current; i++) await new Promise((res) => setTimeout(res, 200))
-    const api = viewerApiRef.current
-    if (!api) { toast(tj('large.openFailed'), 'error'); return }
-    try {
-      await api.loadFragments(r.buffer, r.fileName, r.buffer.byteLength)
-    } catch (err) {
-      console.error('[IFC] Opening the converted model failed:', err)
-      toast(tj('large.openFailed'), 'error')
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // A job like any other: registered, framed, indexed. A failure is
+    // toasted by onLoadFailed and leaves nothing behind.
+    submitFragments(r.fileName, r.buffer)
   }, [])
 
   // ── Auto-load model(s) from URL params on mount (?model=…&embed=1) ────────
@@ -5241,7 +5245,7 @@ export default function App() {
     openCompare: () => setShowCompareModal(true),
     openHelp: () => setShowHelp(true),
     openSketch: () => { window.open('/sketch/', '_blank', 'noopener') },
-    validate: () => { if (!validation.isRunning && validation.canRun) void validation.runAll(undefined, true) },
+    validate: () => { if (validation.canRun || validation.needsIfc) void validation.runAll(undefined, true) },
     resetCamera: () => viewerRef.current?.resetCamera(),
     cameraPreset: (p) => { viewerApiRef.current?.setCameraPreset(p) },
     showAll: () => { handleRestoreVisibility(); setHidden(new Set(DEFAULT_HIDDEN_TYPES)) },
@@ -6302,10 +6306,7 @@ export default function App() {
                   )}
                   <div className="sr-only" aria-live="polite" aria-atomic="true">{selectionAnnouncement}</div>
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
-                    <>
-                      <AddButton raised={sceneModels.length > 0} />
-                      <AddSheet />
-                    </>
+                    <AddSheet />
                   )}
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
                   <MobileBottomNav
@@ -6381,6 +6382,9 @@ export default function App() {
       {showAddData && (
         <React.Suspense fallback={null}>
           <AddDataHub
+            onOpenMedia={!embedChrome.embed && tourMode !== 'playing' && !clientMode
+              ? () => useAddMediaStore.getState().setSheetOpen(true)
+              : undefined}
             onClose={() => setShowAddData(false)}
             onPick={addFromHub}
             onOpenPanel={(kind) => { setShowAddData(false); openDataPanel(kind) }}
