@@ -100,6 +100,11 @@ describe('real data: Carrer de Santa Elionor, Barcelona, 92 mapped steps', () =>
     expect(far.geometry.getAttribute('position').count / 3).toBeLessThan(300)
   })
 
+  it('does not lift the whole road layer over what is drawn on it', () => {
+    // A Group's renderOrder outranks its children's: metro traces vanished.
+    build().object.traverse((o) => { if ((o as THREE.Group).isGroup) expect(o.renderOrder).toBe(0) })
+  })
+
   it('draws only the ribbon from far away', () => {
     const group = stairs(build().object)!
     group.updateMatrixWorld(true)

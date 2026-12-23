@@ -324,7 +324,6 @@ export function* stairLayerSteps(
   group.position.set(f.origin.nx, f.origin.ny, 0)
   group.scale.setScalar(f.mToN)
   group.userData.approximate = true
-  group.renderOrder = 4
   const split = { value: 0 }
   const material = splitByDistance(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide }), split, '>')
   let triangles = 0

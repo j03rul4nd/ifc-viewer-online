@@ -3254,7 +3254,8 @@ function withInlays(layer: LayerMesh<THREE.Object3D>, inlays: THREE.Object3D | n
   if (layer.object instanceof THREE.Group) { layer.object.add(inlays); return layer }
   const group = new THREE.Group()
   group.name = layer.object.name
-  group.renderOrder = layer.object.renderOrder
+  // Left at 0 on purpose: three sorts a Group's children AFTER every lower group,
+  // whatever their own order, and the paving then covered the metro traces.
   group.add(layer.object, inlays)
   return { ...layer, object: group }
 }
