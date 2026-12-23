@@ -97,7 +97,7 @@ interface FlatTile {
 
 const FLAT = Symbol('flatTile')
 /** What a tile was last lifted onto: the same again needs no work. */
-interface Lifted { dem: CoarseDem; anchorM: number; metresToN: number; cz: number; sinkM: number; levelAt: TileGround['levelAt'] }
+interface Lifted { dem: CoarseDem; anchorM: number; metresToN: number; cz: number; key: string }
 type TileMesh = THREE.Mesh & { [FLAT]?: FlatTile & { segments: number; lifted: Lifted | null } }
 
 function readFlat(mesh: TileMesh): FlatTile | null {
@@ -178,18 +178,23 @@ export function displaceTileScene(scene: THREE.Object3D, relief: TileRelief | nu
     // below moves to the tile's own relief: vertices are relative to it.
     const cx = mesh.position.x, cy = mesh.position.y, cz = mesh.position.z
     const texels = relief ? Math.round(flat.w / coarseTexelN(relief.dem)) : 0
-    const laid = relief?.ground && texels > 0 && texels <= TILE_GRID_COVERED ? relief.ground : null
+    const ground = texels > 0 && texels <= WIDE_TILE_TEXELS ? relief?.ground ?? null : null
     const rect = [cx - flat.w / 2, cy - flat.h / 2, cx + flat.w / 2, cy + flat.h / 2] as const
-    const levelAt = laid?.touches(...rect) ? laid.levelAt : null
-    let segments = relief ? tileGridSegments(flat.w, relief.dem) : 1
-    if (laid && texels > TILE_GRID_MAX && (levelAt || laid.covered(...rect))) segments = Math.min(TILE_GRID_COVERED, texels)
-    else if (levelAt) segments = Math.min(TILE_GRID_WATER, texels * 4)
-    const sinkM = relief?.ground && texels > TILE_GRID_COVERED && texels <= WIDE_TILE_TEXELS && (relief.ground.covered(...rect) || relief.ground.touches(...rect))
-      ? WIDE_TILE_SINK_M : 0
+    const near = ground?.near(...rect) ?? null
+    const covered = !!ground && texels > TILE_GRID_MAX && ground.covered(...rect)
+    const key = `${covered}|${near?.key ?? ''}`
     const last = mesh[FLAT]?.lifted
-    // New water rebuilds every tile's relief; the dry ones are as they were.
-    if (relief && last && mesh[FLAT]!.segments === segments && last.dem === relief.dem && last.anchorM === relief.anchorM
-      && last.metresToN === relief.metresToN && last.cz === cz && last.sinkM === sinkM && last.levelAt === levelAt) return
+    // A new block of the district asks for every tile again; the ones with the
+    // same water and nothing new on them are as they were.
+    if (relief && last && last.dem === relief.dem && last.anchorM === relief.anchorM
+      && last.metresToN === relief.metresToN && last.cz === cz && last.key === key) return
+    const wet = !!near && ground!.touches(...rect, near)
+    let segments = relief ? tileGridSegments(flat.w, relief.dem) : 1
+    let sinkM = 0
+    if (texels > TILE_GRID_COVERED) sinkM = wet || covered ? WIDE_TILE_SINK_M : 0
+    else if (texels > TILE_GRID_MAX) segments = wet || covered ? Math.min(TILE_GRID_COVERED, texels) : segments
+    else if (wet) segments = Math.min(TILE_GRID_WATER, texels * 4)
+    const levelAt = wet && texels <= TILE_GRID_COVERED ? near!.levelAt : null
     let geometry = mesh.geometry as THREE.PlaneGeometry
     if (!mesh[FLAT] || mesh[FLAT].segments !== segments) {
       const next = new THREE.PlaneGeometry(flat.w, flat.h, segments, segments)
@@ -204,7 +209,7 @@ export function displaceTileScene(scene: THREE.Object3D, relief: TileRelief | nu
       geometry = next
       mesh[FLAT] = { ...flat, segments, lifted: null }
     }
-    mesh[FLAT].lifted = relief && { dem: relief.dem, anchorM: relief.anchorM, metresToN: relief.metresToN, cz, sinkM, levelAt }
+    mesh[FLAT].lifted = relief && { dem: relief.dem, anchorM: relief.anchorM, metresToN: relief.metresToN, cz, key }
     const pos = geometry.getAttribute('position') as THREE.BufferAttribute
     const bed = levelAt && tileBedM(levelAt, segments,
       (i) => cx + (i / segments - 0.5) * flat.w, (j) => cy + (0.5 - j / segments) * flat.h)

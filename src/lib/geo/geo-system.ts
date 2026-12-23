@@ -2968,8 +2968,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     opts.seaLevelM = seaDatumM(features, groundFrameFor(opts))
     if (typeof ground?.setWaterLevel === 'function') {
       const frame = groundFrameFor(opts)
-      laidGround = tileGround(waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea)), features)
-      ground.setWaterLevel(laidGround.levelAt)
+      const water = waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea))
+      laidGround = tileGround(water, features)
+      ground.setWaterLevel(water)
       applyMapLevel() // the tiles beyond the patch go under the water too
     }
 

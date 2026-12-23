@@ -19,6 +19,14 @@ import { POND_BED_DEPTH_M, ringTester, type P } from './pond-carve'
 /** The level the water is drawn at over a normalized point, or null on land. */
 export type WaterLevelAt = (nx: number, ny: number) => number | null
 
+/** The bodies whose extent meets a rectangle: which they are, and their level alone. */
+export interface WaterNear { key: string; levelAt: WaterLevelAt }
+
+/** `waterLevelAt` that can also answer for one rectangle (a map tile's). */
+export interface MappedWater extends WaterLevelAt {
+  near(minNx: number, minNy: number, maxNx: number, maxNy: number): WaterNear | null
+}
+
 /**
  * A body whose banks stand higher than this over its drawn level, at the median,
  * is a river coming down a valley, drawn level at its lowest reach. Up the valley
@@ -44,9 +52,9 @@ export const WATER_EDGE_DEPTH_M = 0.1
 export function waterLevelAt(
   features: ReadonlyArray<OsmFeature>, frame: GroundFrame,
   levelOf: (ring: ReadonlyArray<THREE.Vector2>, isSea: boolean) => number,
-): WaterLevelAt | null {
+): MappedWater | null {
   const bodies: Array<{
-    x0: number; x1: number; y0: number; y1: number; levelM: number
+    key: string; x0: number; x1: number; y0: number; y1: number; levelM: number
     on: (x: number, y: number) => boolean; islands: Array<(x: number, y: number) => boolean>
   }> = []
   let o: P | null = null
@@ -65,21 +73,30 @@ export function waterLevelAt(
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
     for (const p of r) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
     bodies.push({
+      key: `${f.id}:${ring.length}:${f.holes?.length ?? 0}:${levelM.toFixed(2)}`,
       x0, x1, y0, y1, levelM, on: ringTester(r),
       islands: (f.holes ?? []).filter((h) => h.length >= 3)
         .map((h) => ringTester(h.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local({ x: n.nx, y: n.ny }) }))),
     })
   }
   if (bodies.length === 0) return null
-  return (nx, ny) => {
-    const x = (nx - o!.x) / frame.mToN, y = (ny - o!.y) / frame.mToN
+  const toX = (nx: number): number => (nx - o!.x) / frame.mToN, toY = (ny: number): number => (ny - o!.y) / frame.mToN
+  const over = (some: typeof bodies): WaterLevelAt => (nx, ny) => {
+    const x = toX(nx), y = toY(ny)
     let level: number | null = null
-    for (const b of bodies) {
+    for (const b of some) {
       if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1 || (level !== null && b.levelM >= level)) continue
       if (b.on(x, y) && !b.islands.some((isle) => isle(x, y))) level = b.levelM
     }
     return level
   }
+  return Object.assign(over(bodies), {
+    near(minNx: number, minNy: number, maxNx: number, maxNy: number): WaterNear | null {
+      const a = toX(minNx), b = toX(maxNx), c = toY(minNy), d = toY(maxNy)
+      const some = bodies.filter((w) => w.x1 > a && w.x0 < b && w.y1 > c && w.y0 < d)
+      return some.length === 0 ? null : { key: some.map((w) => w.key).join('|'), levelAt: over(some) }
+    },
+  })
 }
 
 /**

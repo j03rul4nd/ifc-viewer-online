@@ -85,7 +85,7 @@ import { placePiers, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
 import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
-import { conformToGround, drawnGroundM } from './ground-conform'
+import { conformSteps, drawnGroundM } from './ground-conform'
 import type { PatchSamples } from './ground-samples'
 import { buildHydroNetwork, solveWaterLevels, nodeKey, type HydroStructure, type LL } from './hydro-network'
 import { levelAlongFn } from './level-along'
@@ -490,7 +490,7 @@ function* buildSimpleSurface(
     // A river or a reservoir is one feature of thousands of faces, each split
     // many times over the relief: a pause point every few faces keeps it from
     // being one long task (T-361b). Only WHEN changes, not what.
-    const laid = grid && conformToGround([outerM, ...holesM].flat(), faces, grid, origin, mToN, CONFORM_MAX_POINTS)
+    const laid = grid && (yield* conformSteps([outerM, ...holesM].flat(), faces, grid, origin, mToN, CONFORM_MAX_POINTS))
     const laidAt = laid ? laid.points.map((p) => new THREE.Vector2(origin.x + p.x * mToN, origin.y + p.y * mToN)) : vertices
     if (laid) yield
     let sinceYield = 0
@@ -993,7 +993,7 @@ function* buildDetailedSurface(
     // Cut along the ground's own triangles first, whatever the share: a lawn
     // starved of points had the ground standing out of it in pale shards. The
     // share then only buys shading, inside pieces that already lie true.
-    const laid = grid && conformToGround(ringM, faces, grid, { x: originX, y: originY }, mToN, CONFORM_MAX_POINTS)
+    const laid = grid && (yield* conformSteps(ringM, faces, grid, { x: originX, y: originY }, mToN, CONFORM_MAX_POINTS))
     const mesh = subdivideMesh(laid ? laid.points : ringM, laid ? laid.faces : faces, {
       maxEdgeM: laid ? CONFORMED_EDGE_M : DETAIL_EDGE_M[layer],
       maxPoints: ringM.length + share,
@@ -2429,7 +2429,7 @@ function* linearLayerSteps(
         // `hasTerrain` is false and this is the base triangulation, unchanged.
         // Along the ground's own triangles where they are known (ground-conform).
         const laid = frame.hasTerrain && opts.groundGrid
-          ? conformToGround(dense, faces, opts.groundGrid, { x: 0, y: 0 }, 1, dense.length + PAVED_AREA_LAID_POINTS) : null
+          ? yield* conformSteps(dense, faces, opts.groundGrid, { x: 0, y: 0 }, 1, dense.length + PAVED_AREA_LAID_POINTS) : null
         const refined = laid ?? (frame.hasTerrain
           ? subdivideMesh(
               dense.map((v) => ({ x: v.x, y: v.y })),

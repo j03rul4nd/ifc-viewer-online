@@ -235,8 +235,13 @@ describe('tiles over water', () => {
   const dem = { ...rampDem(), heights: new Float32Array(COARSE_DEM_PX ** 2).fill(5), maxM: 5 }
   const t = coarseTexelN(dem), b = coarseBoundsN(dem)
   const cx = b.minNx + 160 * t, cy = b.maxNy - 160 * t
-  const levelAt = (nx: number) => (Math.abs(nx - cx) < 6 * t ? 0 : null)
-  const ground = { levelAt, covered: (x0: number) => x0 > cx + 40 * t, touches: (x0: number, _y0: number, x1: number) => x1 > cx - 6 * t && x0 < cx + 6 * t }
+  const near = (key: string) => ({ key, levelAt: (nx: number) => (Math.abs(nx - cx) < 6 * t ? 0 : null) })
+  const groundOf = (key: string) => ({
+    near: (x0: number, _y0: number, x1: number) => (x1 > cx - 6 * t && x0 < cx + 6 * t ? near(key) : null),
+    touches: () => true,
+    covered: (x0: number) => x0 > cx + 40 * t,
+  })
+  const ground = groundOf('river:1')
   const tile = (dx: number) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(32 * t, 32 * t), new THREE.MeshBasicMaterial())
     m.position.set(cx + dx * t, cy, 0)
@@ -275,12 +280,17 @@ describe('tiles over water', () => {
     expect(m.geometry.getAttribute('position').getZ(0) / mToN).toBeCloseTo(5 - WIDE_TILE_SINK_M, 3)
   })
 
-  it('do not lift a dry tile again when only the water changed', () => {
-    const dry = tile(32)
-    displaceTileScene(dry, { dem, anchorM: 0, metresToN: mToN })
-    const v = dry.geometry.getAttribute('position') as THREE.BufferAttribute, before = v.version
-    displaceTileScene(dry, { dem, anchorM: 0, metresToN: mToN, ground })
-    expect(v.version).toBe(before)
+  it('stay as they are when a new block brings the same water, and follow it when it changes', () => {
+    const dry = tile(32), wet = tile(0)
+    const lift = (g: ReturnType<typeof groundOf>) => {
+      for (const m of [dry, wet]) displaceTileScene(m, { dem, anchorM: 0, metresToN: mToN, ground: g })
+      return [dry, wet].map((m) => (m.geometry.getAttribute('position') as THREE.BufferAttribute).version)
+    }
+    const first = lift(groundOf('river:1'))
+    expect(lift(groundOf('river:1'))).toEqual(first)
+    const [d, w] = lift(groundOf('river:2'))
+    expect(d).toBe(first[0])
+    expect(w).toBeGreaterThan(first[1])
     displaceTileScene(dry, null)
     expect((dry.geometry as THREE.PlaneGeometry).parameters.widthSegments).toBe(1)
   })

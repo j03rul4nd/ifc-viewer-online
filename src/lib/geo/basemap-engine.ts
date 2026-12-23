@@ -45,6 +45,7 @@ import { createCovers, type Cover } from './basemap/screen-covers'
 import { getMapStyle } from './basemap/map-styles'
 import { sampleCoarseN } from './coarse-dem'
 import { TILE_NATURE, setNatureStyle } from './natural-ground-shader'
+import { createTileLiftQueue } from './basemap/tile-lift-queue'
 import { createReliefBoundsPlugin, displaceTileScene, type TileRelief } from './basemap/tile-displace'
 import { gatedFetch, isNetOffline } from './net-gate'
 import { fromFragment, viaFragment } from './tile-template'
@@ -79,6 +80,12 @@ const LRU_MAX_TILES = Math.min(BUDGET.maxTiles, tileLruMax())
 const LOW_MEMORY = isLowMemoryDevice()
 const UNLOAD_DELAY_MS = 3_000
 /** What the tile renderer says when the picture changes ('needs-render': every step of a fade). */
+/** Main-thread time a frame may give to laying tiles under the water. */
+const LIFT_BUDGET_MS = 4
+const eye = new THREE.Vector3()
+/** The relief alone, without what lies on it: that part follows in the queue. */
+const bare = (r: TileRelief | null): TileRelief | null => r && { ...r, ground: null }
+
 const CHANGE_EVENTS = ['load-model', 'dispose-model', 'tile-visibility-change', 'needs-render'] as const
 /** A tile shows a frame or two after it says so. */
 const CHANGE_MS = 120
@@ -221,6 +228,8 @@ export function createBasemapEngine(): BasemapEngine {
   let holePlanes: THREE.Plane[] | null = null
   /** Relief the tiles stand on (WP2) and the plugin that sizes their boxes. */
   let relief: TileRelief | null = null
+  /** Tiles waiting to follow what is laid on the ground (tile-ground). */
+  const lifts = createTileLiftQueue((scene) => displaceTileScene(scene, relief))
   let reliefBounds: ReturnType<typeof createReliefBoundsPlugin> | null = null
 
   // ── Degraded signal ───────────────────────────────────────────────────────────
@@ -261,6 +270,11 @@ export function createBasemapEngine(): BasemapEngine {
 
     update() {
       if (disposed || !tiles || !camera) return
+      if (lifts.size > 0) {
+        const at = tiles.group.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld))
+        // A capture waits for nobody: it gets the finished ground.
+        if (lifts.run(capturing ? Infinity : LIFT_BUDGET_MS, at.x, at.y)) changedAt = performance.now()
+      }
       // Every frame, because nothing else tells us: side panels opening, the
       // window resizing and a drag to a monitor with another DPR all change
       // the canvas without a projection swap. Two reads and a compare.
@@ -299,10 +313,16 @@ export function createBasemapEngine(): BasemapEngine {
     },
 
     setRelief(next) {
+      const same = !!next && !!relief && next.dem === relief.dem && next.anchorM === relief.anchorM
+        && next.metresToN === relief.metresToN && next.lodDatumM === relief.lodDatumM
       relief = next
+      lifts.clear()
       if (!tiles) return
-      reliefBounds?.setRelief(relief, tiles as never)
-      tiles.forEachLoadedModel((scene) => displaceTileScene(scene, relief))
+      if (!same) {
+        reliefBounds?.setRelief(relief, tiles as never)
+        tiles.forEachLoadedModel((scene) => displaceTileScene(scene, bare(relief)))
+      }
+      if (relief?.ground) tiles.forEachLoadedModel((scene) => lifts.add(scene))
     },
 
     getAttributions() {
@@ -409,6 +429,7 @@ export function createBasemapEngine(): BasemapEngine {
     t.addEventListener('load-model', onTileLoadedTuneTextures)
     t.addEventListener('load-model', onTileLoadedTint)
     t.addEventListener('load-error', onTileError)
+    t.addEventListener('dispose-model', onTileGone)
     for (const type of CHANGE_EVENTS) t.addEventListener(type as 'load-model', onTilesChanged)
 
     group.add(t.group)
@@ -442,6 +463,8 @@ export function createBasemapEngine(): BasemapEngine {
       tiles.removeEventListener('load-model', onTileLoadedTuneTextures)
       tiles.removeEventListener('load-model', onTileLoadedTint)
       tiles.removeEventListener('load-error', onTileError)
+      tiles.removeEventListener('dispose-model', onTileGone)
+      lifts.clear()
       for (const type of CHANGE_EVENTS) tiles.removeEventListener(type as 'load-model', onTilesChanged)
       group.remove(tiles.group)
       tiles.dispose()
@@ -508,6 +531,8 @@ export function createBasemapEngine(): BasemapEngine {
     return keys
   }
 
+  function onTileGone(e: { scene?: THREE.Object3D }): void { if (e.scene) lifts.drop(e.scene) }
+
   function onTilesChanged(): void { changedAt = performance.now() }
 
   function onTileSuccess(): void { pushOutcome(false) }
@@ -525,7 +550,9 @@ export function createBasemapEngine(): BasemapEngine {
   }
 
   function onTileLoadedDisplace(e: { scene: THREE.Object3D }): void {
-    if (relief) displaceTileScene(e.scene, relief)
+    if (!relief) return
+    displaceTileScene(e.scene, bare(relief))
+    if (relief.ground) lifts.add(e.scene)
   }
 
   function onTileLoadedApplyHole(e: { scene: THREE.Object3D }): void {

@@ -13,13 +13,13 @@
 
 import { latLonToNormalized } from '../geo-math'
 import type { OsmFeature } from '../osm-features'
-import { WATER_BED_DEPTH_M, WATER_EDGE_DEPTH_M, type WaterLevelAt } from '../water-bed'
+import { WATER_BED_DEPTH_M, WATER_EDGE_DEPTH_M, type MappedWater, type WaterLevelAt, type WaterNear } from '../water-bed'
 
 export interface TileGround {
-  /** The water's level; null when the scene has none. */
-  levelAt: WaterLevelAt | null
-  /** True when a tile's rectangle, normalized, has water in it. */
-  touches(minNx: number, minNy: number, maxNx: number, maxNy: number): boolean
+  /** The water whose extent meets a tile's rectangle, normalized; its `key` says which. */
+  near(minNx: number, minNy: number, maxNx: number, maxNy: number): WaterNear | null
+  /** True when there really is water in the rectangle, not only a river's extent. */
+  touches(minNx: number, minNy: number, maxNx: number, maxNy: number, near: WaterNear): boolean
   /** True when something is laid on the ground inside the rectangle. */
   covered(minNx: number, minNy: number, maxNx: number, maxNy: number): boolean
 }
@@ -32,7 +32,7 @@ const COVER_CELLS = 2 ** 15
 /** Most of them one feature fills whole. */
 const COVER_FILL = 64
 
-export function tileGround(levelAt: WaterLevelAt | null, features: ReadonlyArray<OsmFeature>): TileGround {
+export function tileGround(water: MappedWater | null, features: ReadonlyArray<OsmFeature>): TileGround {
   const cells = new Set<number>()
   for (const f of features) {
     if (f.kind === 'water' || f.kind === 'building' || !f.ring?.length) continue
@@ -60,7 +60,7 @@ export function tileGround(levelAt: WaterLevelAt | null, features: ReadonlyArray
     bodies.push({ x0, x1, y0, y1, xy })
   }
   return {
-    levelAt,
+    near: (...rect) => water?.near(...rect) ?? null,
     covered(minNx, minNy, maxNx, maxNy) {
       const at = (v: number): number => (v + 0.5) * COVER_CELLS
       // A hair inside: a tile's edge is also its neighbour's.
@@ -69,11 +69,9 @@ export function tileGround(levelAt: WaterLevelAt | null, features: ReadonlyArray
       }
       return false
     },
-    touches(minNx, minNy, maxNx, maxNy) {
-      if (!levelAt) return false
-      const near = bodies.filter((b) => b.x1 > minNx && b.x0 < maxNx && b.y1 > minNy && b.y0 < maxNy)
-      if (near.length === 0) return false
-      for (const { xy } of near) for (let i = 0; i < xy.length; i += 2) {
+    touches(minNx, minNy, maxNx, maxNy, { levelAt }) {
+      const inReach = bodies.filter((b) => b.x1 > minNx && b.x0 < maxNx && b.y1 > minNy && b.y0 < maxNy)
+      for (const { xy } of inReach) for (let i = 0; i < xy.length; i += 2) {
         if (xy[i] > minNx && xy[i] < maxNx && xy[i + 1] > minNy && xy[i + 1] < maxNy) return true
       }
       for (let j = 0; j <= PROBES; j++) for (let i = 0; i <= PROBES; i++) {

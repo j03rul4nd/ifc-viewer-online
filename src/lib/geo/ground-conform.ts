@@ -18,7 +18,11 @@
 
 import { coarseTexelN, latticeSurfaceN } from './coarse-dem'
 import type { PatchSamples } from './ground-samples'
+import { runToEnd, type Steps } from './steps'
 import type { Face, Vec2 } from './surface-tessellation'
+
+/** Polygons cut between two pauses: about a millisecond. */
+const CUTS_PER_STEP = 400
 
 /** Nearer than this to a line, in cells, a corner is on it. */
 const ON_LINE = 1e-5
@@ -51,10 +55,17 @@ interface Lines { ax: number; bx: number; ay: number; by: number }
  * Neighbours stay joined: a cut on a shared edge is worked out from the edge
  * alone, and both sides use the same point.
  */
-export function conformToGround(
+export function conformToGround(...args: Parameters<typeof conformSteps>): Conformed | null {
+  return runToEnd(conformSteps(...args))
+}
+
+export interface Conformed { points: Vec2[]; faces: Face[] }
+
+/** `conformToGround`, handing the main thread back as it goes (see steps). */
+export function* conformSteps(
   points: ReadonlyArray<Vec2>, faces: ReadonlyArray<ReadonlyArray<number>>,
   ground: PatchSamples, origin: Vec2, unitN: number, maxPoints: number,
-): { points: Vec2[]; faces: Face[] } | null {
+): Steps<Conformed | null> {
   const pts: Vec2[] = points.map((p) => ({ x: p.x, y: p.y }))
   const half = ground.sizeN / 2, cell = ground.sizeN / ground.grid
   const fine: Lines = {
@@ -70,10 +81,21 @@ export function conformToGround(
     wide = { ax: unitN / t, bx: (origin.x + 0.5) / t, ay: -unitN / t, by: (0.5 - origin.y) / t }
   }
 
+  // About a point per cell: what cannot fit is refused before any of it is cut.
+  const cellArea = unitArea(fine), wideArea = wide ? unitArea(wide) : Infinity
+  let expected = pts.length
+  for (const [i, j, k] of faces) {
+    const a = pts[i], b = pts[j], c = pts[k]
+    const area = Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2
+    const inPatch = [a, b, c].every((p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)
+    expected += area / (inPatch ? cellArea : wideArea)
+  }
+  if (expected > maxPoints) return null
+
   let polys: number[][] = faces.map((f) => [f[0], f[1], f[2]])
   if (wide) {
     const beyond = (poly: number[]): boolean => poly.some((i) => pts[i].x < x0 || pts[i].x > x1 || pts[i].y < y0 || pts[i].y > y1)
-    const cut = cutAlong(pts, polys.filter(beyond), wide, maxPoints)
+    const cut = yield* cutAlong(pts, polys.filter(beyond), wide, maxPoints)
     if (!cut) return null
     polys = [...polys.filter((p) => !beyond(p)), ...cut]
   }
@@ -82,10 +104,11 @@ export function conformToGround(
     for (const i of poly) { const p = pts[i]; a = Math.min(a, p.x); b = Math.max(b, p.x); c = Math.min(c, p.y); d = Math.max(d, p.y) }
     return b > x0 && a < x1 && d > y0 && c < y1
   }
-  const near = cutAlong(pts, polys.filter(over), fine, maxPoints)
+  const near = yield* cutAlong(pts, polys.filter(over), fine, maxPoints)
   if (!near) return null
   polys = [...polys.filter((p) => !over(p)), ...near]
 
+  yield
   const out: Face[] = []
   for (const poly of polys) {
     for (let i = 1; i < poly.length - 1; i++) {
@@ -101,7 +124,7 @@ export function conformToGround(
 const unitArea = (l: Lines): number => Math.abs(1 / (l.ax * l.ay))
 
 /** Cut convex polygons along columns, rows and diagonals. New corners go to `pts`. */
-function cutAlong(pts: Vec2[], polys: number[][], l: Lines, maxPoints: number): number[][] | null {
+function* cutAlong(pts: Vec2[], polys: number[][], l: Lines, maxPoints: number): Steps<number[][] | null> {
   const families: Array<[number, number, number]> = [
     [l.ax, 0, l.bx], [0, l.ay, l.by], [l.ax, l.ay, l.bx + l.by],
   ]
@@ -126,13 +149,16 @@ function cutAlong(pts: Vec2[], polys: number[][], l: Lines, maxPoints: number): 
       return pts.length - 1
     }
     const next: number[][] = []
+    let cuts = 0
     for (const poly of current) {
+      if (++cuts >= CUTS_PER_STEP) { cuts = 0; yield }
       const s = poly.map(at)
       let min = Infinity, max = -Infinity
       for (const v of s) { if (v < min) min = v; if (v > max) max = v }
       const first = Math.floor(min) + 1, last = Math.ceil(max) - 1
       if (first > last) { next.push(poly); continue }
       if (pts.length + (last - first) * 2 > maxPoints) return null
+      cuts += (last - first) >> 1
       // The outline with every crossing in it; a strip is what lies in its band.
       const strips: number[][] = Array.from({ length: last - first + 2 }, () => [])
       const put = (i: number, v: number): void => {
