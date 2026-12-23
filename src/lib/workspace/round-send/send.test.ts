@@ -1,0 +1,281 @@
+// @vitest-environment node
+// From a round to what leaves the browser: who takes what, the sheet in the
+// link, the message and the minutes. The end to end part uses the real engines.
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+import { minutesHtml } from '../../../components/workspace/sections/round/minutes'
+import { newIssue, patchIssue, type Issue } from '../issues/model'
+import { createProject, setPrices, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import { costOf } from '../round/cost'
+import { emptyModel } from '../round/elements'
+import { proposeIssues, type Verdict } from '../round/issues'
+import { clearDbs, installBrowser, storage } from '../round/test-kit'
+import type { Round, RoundItem } from '../round/types'
+import type { ClashRun } from '../round-clash/types'
+import { MAX_PACKED, openSheet, packSheet, sheetOf } from './link'
+import { messageParts, messageText } from './message'
+import { minutesBlocks, minutesData, minutesText, classText } from './minutes'
+import { partNames, partsBcf } from './parts'
+import { assign, parcels, toAssign } from './send'
+import { DICT, LANGS, trFor } from './strings'
+import type { LinkSheet, Parcel } from './types'
+
+vi.mock('web-ifc', async (orig) => {
+  const m = await orig<typeof import('web-ifc')>()
+  class IfcAPI extends m.IfcAPI { SetWasmPath(): void { /* Node default */ } }
+  return { ...m, IfcAPI }
+})
+
+const NAME = 'RULE_EMPTY_NAME', KEY = 'profile:quality', T0 = '2026-12-01T10:00:00.000Z', T1 = '2026-12-10T10:00:00.000Z', T2 = '2026-12-20T10:00:00.000Z'
+const gid = (n: number): string => `1AbCdEfGhIjKlMnO${String(n).padStart(6, '0')}`
+const del = (id: string, at: string, o: Partial<Delivery> = {}): Delivery => ({ id, label: id, at, fileName: `${id}.ifc`, size: 1, sha256: id, score: 80, total: 0, errors: 0, warnings: 0, byRule: {}, newIssues: 0, fixedIssues: 0, checkKey: KEY, ...o })
+const project = (...deliveries: Delivery[]): Project => ({ ...createProject([], { name: 'Casa Ivo', client: 'Promotora', check: { kind: 'profile', id: 'quality' } })[1]!, id: 'p', deliveries })
+const item = (g: string | null, state: RoundItem['state'], rule = NAME, o: Partial<RoundItem> = {}): RoundItem => ({ id: `${rule}|${g}|${state}`, state, rule, severity: 'error', el: g ? { g, n: '', c: 'IfcWall', storey: 'Planta 1' } : null, m: 'Element has no name', ...o })
+const roundOf = (d: Delivery, from: Delivery | null, items: RoundItem[], o: Partial<Round> = {}): Round => ({
+  v: 1, id: d.id, projectId: 'p', fromId: from?.id ?? null, stream: d.stream ?? '', at: d.at, items, counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0, ...Object.fromEntries((['new', 'same', 'fixed', 'gone', 'unknown'] as const).map((s) => [s, items.filter((i) => i.state === s).length])) },
+  model: emptyModel(from ? null : 'first'), proposals: [], quantities: null, timings: { total: 0 }, ...o,
+})
+let seq = 0
+const issue = (o: Partial<Issue> & { rule?: string; from?: string; stream?: string } = {}): Issue => { const { rule = NAME, from = 'v1', stream, ...i } = o, n = i.n ?? ++seq; return { ...newIssue({ title: `Issue ${n}`, projectId: 'p', origin: { deliveryId: from, label: from, rule, checkKey: KEY, ...(stream ? { stream } : {}) } }, n, 'me', i.created ?? T0)!, ...i } }
+const found = (g: string | null, r = NAME, o: Partial<StoredIssue> = {}): StoredIssue => ({ r, s: 'error', g, c: 'IfcWall', n: '(unnamed)', m: 'Element has no name', ...o })
+const v1 = del('v1', T1), v2 = del('v2', T2)
+
+describe('what nobody has', () => {
+  const p = project(v1, v2), round = roundOf(v2, v1, [item(gid(1), 'new'), item(gid(2), 'new'), item(gid(3), 'same'), item('x', 'new', 'RULE_B', { severity: 'warning' })])
+  it('leaves out what an open issue already has', () => {
+    const mine = issue({ elements: [{ g: gid(1) }], assignee: 'Marta' })
+    expect(toAssign({ project: p, round, issues: [mine] })).toMatchObject([{ rule: NAME, severity: 'error', items: [{ el: { g: gid(2) } }], suggest: { who: 'Marta', why: 'same-rule' } }, { rule: 'RULE_B', suggest: { who: 'Marta', why: 'same-discipline' } }])
+    // By its new identifier too, and one that this round proposes to open again.
+    expect(toAssign({ project: p, round: { ...round, renamed: { old: gid(1) } }, issues: [issue({ elements: [{ g: 'old' }, { g: gid(2) }] })] }).map((x) => x.rule)).toEqual(['RULE_B'])
+    const back = issue({ elements: [{ g: gid(1) }, { g: gid(2) }], status: 'resolved' }), prop = { guid: back.guid, n: 1, title: '', assignee: '', suggest: 'reopen' as const, left: 2, of: 2, gone: 0, unknown: 0, now: [], before: [] }
+    expect(toAssign({ project: p, round: { ...round, proposals: [prop] }, issues: [back] }).map((x) => x.rule)).toEqual(['RULE_B'])
+    expect(toAssign({ project: p, round: { ...round, proposals: [{ ...prop, done: { what: 'kept', at: '', by: '' } }] }, issues: [back] }).map((x) => x.rule)).toEqual([NAME, 'RULE_B'])
+    // Closed, of another project, discipline or check: it is nobody's.
+    for (const o of [{ status: 'closed' as const }, { projectId: 'q' }, { stream: 'S' }]) expect(toAssign({ project: p, round, issues: [issue({ elements: [{ g: gid(1) }], ...o })] })[0].items).toHaveLength(2)
+  })
+  it('says what goes along when nobody ever had the rule', () => {
+    expect(toAssign({ project: p, round, issues: [] })[0]).toMatchObject({ also: 1, suggest: null })
+    expect('also' in toAssign({ project: p, round, issues: [issue()] })[0]).toBe(false)
+  })
+  it('suggests from the history of the project, and nobody when it is a tie', () => {
+    const who = (l: Issue[], r = round): unknown => toAssign({ project: p, round: r, issues: l })[0].suggest
+    expect(who([issue({ assignee: 'Ana', created: T0, status: 'closed' }), issue({ assignee: 'Pau', created: T1, status: 'closed' })])).toEqual({ who: 'Pau', why: 'same-rule' })
+    expect(who([issue({ rule: 'R', assignee: 'Marta' }), issue({ rule: 'R', assignee: 'marta ' }), issue({ rule: 'R', assignee: 'Pau' })])).toEqual({ who: 'Marta', why: 'same-discipline' })
+    expect(who([issue({ rule: 'R', assignee: 'Ana' }), issue({ rule: 'R', assignee: 'Pau' })])).toBeNull()
+    expect(who([issue({ rule: 'R', assignee: 'Ana', stream: 'S' }), issue({ rule: 'R', assignee: 'Ana', projectId: 'q' })])).toBeNull()
+  })
+  it('makes the issue with what is new, or with all when there was none', () => {
+    const findings = [found(gid(1)), found(gid(2)), found(gid(3)), found('x', 'RULE_B')], base = { project: p, delivery: v2, findings, round, rule: NAME, who: 'Marta', title: 'Names' }
+    const some = assign({ ...base, issues: [issue({ elements: [{ g: gid(3) }] })] })
+    expect(some).toMatchObject({ title: 'Names', assignee: 'Marta', projectId: 'p', priority: 'high', elements: [{ g: gid(1) }, { g: gid(2) }], origin: { deliveryId: 'v2', label: 'v2', rule: NAME, checkKey: KEY } })
+    expect(assign({ ...base, issues: [] }).elements).toHaveLength(3)
+    // With that issue made, nobody is left without it.
+    expect(toAssign({ project: p, round, issues: [{ ...issue(), ...newIssue(some, 9, 'me')! }] }).map((x) => x.rule)).toEqual(['RULE_B'])
+  })
+  it('problems of the file and empty properties go by their text and their property', () => {
+    const R = 'RULE_COORDINATE_OFFSET', P = 'RULE_EMPTY_PROPERTY_VALUE', prop = (x: string): string => `Property "${x}" in Pset "Pset_WallCommon" has an empty or null value`
+    const r = roundOf(v2, v1, [item(null, 'new', R, { m: 'It is 1200 m away' }), item(null, 'new', P, { m: prop('A') }), item(null, 'same', P, { m: prop('B') })])
+    const findings = [found(null, R, { c: '', n: '(model)', m: 'It is 1200 m away' }), found(gid(1), P, { m: prop('A') }), found(gid(2), P, { m: prop('B') })], base = { project: p, delivery: v2, findings, round: r, who: '', title: 'x' }
+    const file = assign({ ...base, issues: [issue({ rule: R })], rule: R }), one = assign({ ...base, issues: [issue({ rule: P })], rule: P })
+    expect([file.origin!.keys, file.elements]).toEqual([[`${R}||(model)|It is # m away`], []])
+    expect([one.origin!.keys, one.elements!.map((e) => e.g)]).toEqual([[`${P}|Property "A" in Pset "Pset_WallCommon"`], [gid(1)]])
+    expect(toAssign({ project: p, round: r, issues: [{ ...issue(), ...newIssue(file, 1, '')! }, { ...issue(), ...newIssue(one, 2, '')! }] })).toEqual([])
+  })
+  it('the issue it makes is followed by the round after', () => {
+    const v3 = del('v3', '2026-12-22T10:00:00.000Z'), made = newIssue(assign({ project: p, delivery: v2, findings: [found(gid(1)), found(gid(2))], round, issues: [issue({ elements: [] })], rule: NAME, who: 'Marta', title: 'Names' }), 5, 'me')!
+    const verdict = (left: string[]): Verdict => ({ blind: () => null, count: () => left.length, isProperty: () => false, element: (_, g) => ({ state: left.includes(g) ? 'left' : 'fixed', ids: [g] }), key: () => 'fixed', follow: (g) => g })
+    const ask = (left: string[]) => proposeIssues({ project: project(v1, v2, v3), delivery: v3, issues: [made], verdict: verdict(left), renamed: {} }).proposals
+    expect(ask([])).toMatchObject([{ guid: made.guid, suggest: 'resolve', of: 2 }])
+    expect(ask([gid(1)])).toEqual([])
+  })
+})
+
+describe('what each person gets', () => {
+  it('one parcel per person, what is late first, and nobody’s last', () => {
+    const p = project(v1, v2), again = issue({ n: 3, assignee: 'marta ' }), list = [issue({ n: 1, assignee: 'Marta', from: 'v2' }), issue({ n: 2, assignee: 'Marta', due: '2026-12-01', stream: 'S' }), again, issue({ n: 4 }), issue({ n: 5, assignee: 'Ana' }), issue({ n: 6, assignee: 'Ana', status: 'resolved' }), issue({ n: 7, assignee: 'Ana', projectId: 'q' })]
+    const round = roundOf(v2, v1, [], { proposals: [{ guid: again.guid, n: 3, title: '', assignee: '', suggest: 'reopen', left: 1, of: 1, gone: 0, unknown: 0, now: [], before: [], done: { what: 'reopened', at: '', by: '' } }] })
+    expect(parcels({ project: p, round, issues: list, today: '2026-12-21' }).map((x) => [x.who, x.issues.map((i) => i.n), x.fresh, x.back, x.waiting])).toEqual([['Ana', [5], 0, 0, 1], ['Marta', [2, 3, 1], 1, 1, 1], ['', [4], 0, 0, 1]])
+    expect(parcels({ project: p, round, issues: [] })).toEqual([])
+  })
+})
+
+const words = ['Muro sin nombre en la fachada norte', 'Puerta cortafuegos sin resistencia al fuego', 'Falta el código de clasificación', '走廊的墙没有名称', 'Forjado con «volumen» no medible & más', 'Pilar movido: revisar la cimentación']
+const parcelOf = (n: number, els = 8, who = 'Marta Muñoz'): Parcel => ({ who, fresh: 0, back: 0, waiting: n, issues: Array.from({ length: n }, (_, i) => issue({ n: i + 1, title: `${words[i % words.length]} ${i}`, description: `Revisar con la dirección de obra antes del viernes. ${words[(i * 5) % words.length]}`, assignee: who, due: i % 3 ? null : '2026-12-24', elements: Array.from({ length: els }, (_, k) => ({ g: Array.from({ length: 22 }, (_, c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_$'[(i * 7919 + k * 104729 + c * c * 31 + i * c * 17 + k * c * 13) % 64]).join(''), n: `Muro básico:Ladrillo ${k}`, c: 'IfcWall' })) })) })
+const P2 = project(v1, v2)
+const sheet = (n: number, els?: number): LinkSheet => sheetOf(parcelOf(n, els), { project: P2, delivery: v2, by: 'Joan' })
+
+describe('the sheet in the link', () => {
+  it('goes and comes back the same when it fits', async () => {
+    const s = sheet(1), packed = await packSheet(s)
+    expect(packed).toMatch(/^[\w-]+$/)
+    expect(await openSheet(packed)).toEqual(s)
+    expect(s).toMatchObject({ project: 'Casa Ivo', version: 'v2', date: '2026-12-20', from: 'Joan', who: 'Marta Muñoz', items: [{ n: 1, due: '2026-12-24', priority: 'normal' }] })
+  })
+  it('always fits, details go before issues, and it says what is missing', async () => {
+    for (const n of [0, 1, 30, 500, 3000]) {
+      const packed = await packSheet(sheet(n)), back = (await openSheet(packed))!
+      expect([n, packed.length <= MAX_PACKED, back.items.length + (back.more ?? 0)]).toEqual([n, true, n])
+      for (const i of back.items) expect(i.els.length + (i.more ?? 0)).toBe(8)
+      if (back.more) expect(back.items.every((i) => !i.els.length && !i.text)).toBe(true)
+      // The most urgent are the ones that stay.
+      expect(back.items.map((i) => i.n)).toEqual(back.items.map((_, i) => i + 1))
+    }
+  })
+  it('one issue with thousands of elements', async () => {
+    const back = (await openSheet(await packSheet(sheet(1, 7000))))!
+    expect(back.items[0].els.length).toBeGreaterThan(10)
+    expect(back.items[0].els.length + back.items[0].more!).toBe(7000)
+  })
+  it('has only what that person needs, with the storey and the identifiers of now', () => {
+    const i = issue({ assignee: 'Marta', elements: [{ g: 'old', n: 'Muro', c: 'IfcWall' }], comments: [{ guid: 'c', at: T1, by: 'Boss', text: 'secret' }] })
+    const s = sheetOf({ who: 'Marta', issues: [i], fresh: 0, back: 0, waiting: 1 }, { project: P2, delivery: v2, by: 'Joan', round: roundOf(v2, v1, [item(gid(1), 'same')], { renamed: { old: gid(1) } }) })
+    expect(s.items[0].els).toEqual([['Muro', 'IfcWall', 'Planta 1', gid(1)]])
+    expect(Object.keys(s).sort()).toEqual(['date', 'from', 'items', 'project', 'v', 'version', 'who'])
+    expect(JSON.stringify(s)).not.toMatch(/secret|Boss|Promotora|v2\.ifc|"p"/)
+    expect(JSON.stringify(s)).not.toContain(i.guid)
+  })
+  const raw = (v: unknown): string => gzipSync(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url')
+  it('nothing damaged opens', async () => {
+    const good = await packSheet(sheet(3)), v = sheet(1), it0 = v.items[0]
+    for (const bad of ['', '#', 'not base64!', 'AAAA', good.slice(0, -20), good.slice(20), `${good.slice(0, 50)}AAAA${good.slice(54)}`, raw(''), raw('null'), raw('[]'), raw('{'), raw('"x"'), 'A'.repeat(50_000), raw('['.repeat(100_000))]) expect(await openSheet(bad)).toBeNull()
+    for (const o of [{ v: 2 }, { v: '1' }, { project: 5 }, { who: null }, { date: 'x' }, { date: '2026-13-40' }, { items: {} }, { items: [null] }, { items: [{ ...it0, n: '1' }] }, { items: [{ ...it0, n: -1 }] }, { items: [{ ...it0, title: {} }] }, { items: [{ ...it0, els: 'x' }] }, { items: [{ ...it0, els: [['a', 'b', 'c']] }] }, { items: [{ ...it0, els: [['a', 'b', 'c', 4]] }] }]) expect([JSON.stringify(o).slice(0, 60), await openSheet(raw({ ...v, ...o }))]).toEqual([JSON.stringify(o).slice(0, 60), null])
+    expect(await openSheet(undefined as never)).toBeNull()
+  })
+  it('a small file with a gigabyte inside is let go', async () => {
+    const bomb = gzipSync(Buffer.alloc(20 * 1024 * 1024, 32)).toString('base64url')
+    expect(bomb.length).toBeLessThan(32_000)
+    const t = performance.now()
+    expect(await openSheet(bomb)).toBeNull()
+    expect(performance.now() - t).toBeLessThan(1500)
+  })
+  it('what is too long is cut, what is hidden goes, and nothing extra comes in', async () => {
+    const s = (await openSheet(raw({ ...sheet(1), extra: 1, __proto__x: 1, more: 1e99, project: `A\u0000\u202Eb\u0007${'x'.repeat(500)}`, items: [{ n: 1, title: '<img onerror=x>\n\u2028two', priority: 'evil', due: 'soon', text: `a\r\nb\u0008${'y'.repeat(5000)}`, more: -5, onclick: 'x', els: [['n', 'c', 's', 'javascript:alert(1)'], ...Array.from({ length: 80 }, () => ['a', 'b', 'c', gid(1)])] }] })))!
+    expect([s.project.slice(0, 4), s.project.length, s.more]).toEqual(['Abxx', 120, 1_000_000])
+    expect(s.items[0]).toMatchObject({ title: '<img onerror=x> two', priority: 'normal', more: 31 })
+    expect([s.items[0].text!.length, s.items[0].text!.slice(0, 4), s.items[0].els.length, s.items[0].els[0][3], 'due' in s.items[0], Object.keys(s.items[0]).sort(), Object.keys(s).sort()]).toEqual([1000, 'a\nby', 50, '', false, ['els', 'more', 'n', 'priority', 'text', 'title'], ['date', 'from', 'items', 'more', 'project', 'v', 'version', 'who']])
+  })
+})
+
+describe('the words', () => {
+  const src = ['message.ts', 'minutes.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
+  it('every row has the nine languages, with the same values in each', () => {
+    const vars = (t: string): string => (t.match(/\{\{\w+\}\}/g) ?? []).sort().join()
+    for (const [en, row] of Object.entries(DICT)) { expect(row, en).toHaveLength(LANGS.length); for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(vars(t), `${en} → ${t}`).toBe(vars(en)) } }
+  })
+  it('every text that is asked for has its row, and there are no others', () => {
+    const asked = new Set([...src.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1]))
+    expect(Object.keys(DICT).filter((k) => !asked.has(k))).toEqual([])
+    const direct = [...src.matchAll(/(?:\btr\(|\bn2\(|many\(tr, |say\()'([^']+)'(?:, '([^']+)')?(?:, '([^']+)')?/g)].flatMap((m) => m.slice(1).filter(Boolean))
+    expect(direct.length).toBeGreaterThan(60)
+    expect(direct.filter((k) => !DICT[k])).toEqual([])
+    for (const table of ['DISCIPLINE', 'CLASS', 'RULE', 'KIND', 'WHY']) for (const [, v] of new RegExp(`const ${table}\\b[^=]*= \\{([\\s\\S]*?)\\n?\\}`).exec(src)![1].matchAll(/[:[,] ?'([^']+)'(?!:)/g)) expect([v, !!DICT[v]]).toEqual([v, true])
+  })
+  it('the message, in Spanish', () => {
+    const p = parcelOf(7), m = messageText(messageParts({ ...p, fresh: 2, back: 1 }, { project: P2, delivery: v2, link: 'https://x/r/#abc', today: '2026-12-30' }), trFor('es'), 'es')
+    expect(m.split('\n').slice(0, 5)).toEqual(['Hola, Marta Muñoz:', '', 'Ya está revisada la versión v2 de Casa Ivo. Tienes 7 incidencias abiertas. 2 son nuevas. 1 ha vuelto a fallar. 3 están fuera de plazo.', '', '· #1 Muro sin nombre en la fachada norte 0 (para el 24 de diciembre de 2026)'])
+    expect(m).toMatch(/· y 2 más\n\nLa lista completa, sin necesidad de cuenta:\nhttps:\/\/x\/r\/#abc$/)
+    expect(messageText(messageParts({ ...parcelOf(1), who: '' }, { project: P2, delivery: v2 }), trFor('es'), 'es')).toMatch(/^Hola:\n\n.*Hay 1 incidencia abierta sin asignar\.\n\n· #1[^\n]*$/)
+    expect(messageText(messageParts({ ...parcelOf(1), fresh: 1 }, { project: P2, delivery: v2, today: '2026-12-01' }), trFor('es'), 'es')).toContain('Tienes 1 incidencia abierta. Es nueva.')
+  })
+})
+
+describe('the minutes', () => {
+  const run = (o: Partial<ClashRun> = {}): ClashRun => ({ v: 1, id: 'v2', projectId: 'p', at: T2, sides: [{ deliveryId: 'v2', stream: '', label: 'v2', fileName: 'secret_ARQ.ifc' }, { deliveryId: 's', stream: 'S', label: 'v1', fileName: 's.ifc' }], clashes: [], total: 0, causes: [], notChecked: [], noShape: 0, tolerance: 0.01, ms: 1, ...o })
+  const p = { ...project(v1, v2), discipline: 'Arquitectura' }, items = [item(gid(1), 'fixed'), item(gid(2), 'same'), item(gid(3), 'new'), item(gid(4), 'gone'), item(gid(5), 'unknown', NAME, { why: 'not-run' })]
+  const model = { ...emptyModel(null), byKind: { moved: 1, added: 2 }, notCompared: { noIdentity: 0, unreadable: 0, noGeometry: 3, meshOnly: 0 } }
+  const quantities = [{ ifcClass: 'IfcWall', countBefore: 2, countAfter: 3, volumeBefore: 4, volumeAfter: 6.5, volumeMeasured: 5, volumeTotal: 5, measuredBefore: 2, measuredAfter: 3 }, { ifcClass: 'IfcDoor', countBefore: 1, countAfter: 2, volumeBefore: 0, volumeAfter: 0, volumeMeasured: 0, volumeTotal: 3 }]
+  const round = roundOf(v2, v1, items, { model, quantities }), prices = { currency: 'EUR', prices: { IFCWALL: { unit: 'm3' as const, price: 100 } }, updated: '' }, tr = trFor('es')
+  const closed = patchIssue(issue({ title: 'Cerrada' }), { status: 'closed' }, 'Ana', '2026-12-21T00:00:00.000Z'), before = patchIssue(issue({ title: 'De antes' }), { status: 'closed' }, 'Ana', '2026-12-11T00:00:00.000Z')
+  const issues = [closed, before, issue({ title: 'Abierta', assignee: 'Marta', due: '2026-12-15' }), issue({ title: 'De estructura', stream: 'S' })]
+  const data = (o: Partial<Parameters<typeof minutesData>[0]> = {}) => minutesData({ project: p, delivery: v2, from: v1, round, issues, cost: costOf(quantities, prices), clashes: null, today: '2026-12-22', ...o })
+  it('says it all, in order, with what is not known', () => {
+    const t = minutesText(data({ clashes: run({ notChecked: [] }) }), tr, 'es')
+    expect(t).toContain('Problemas respecto a la v1: 1 arreglado, 1 pendiente, 1 nuevo, 1 que ya no está porque se ha quitado su elemento y 1 sin comparar.')
+    const at = ['Acta de la versión v2', 'PROBLEMAS', 'CAMBIOS EN EL MODELO', '2 elementos nuevos', 'CANTIDADES Y COSTE', 'Estimación del cambio: +250,00', 'Sin precio: Puertas.', 'CHOQUES ENTRE DISCIPLINAS', 'No se han encontrado choques. Modelos comparados: v2 y Estructura v1.', 'INCIDENCIAS', 'Cerrada', 'Abierta (era para el 15 de diciembre de 2026)', 'QUÉ NO SE HA COMPARADO', '3 elementos no tienen una forma que se pueda medir.'].map((x) => t.replace(/\u00a0/g, ' ').indexOf(x))
+    expect(at.every((x) => x >= 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+    expect(t).not.toMatch(/De antes|De estructura|secret|undefined|NaN|\{\{|Ifc|RULE_/)
+  })
+  it('names people only when it is asked to', () => {
+    expect(minutesText(data(), tr, 'es')).not.toMatch(/Marta|Sin asignar/)
+    expect(JSON.stringify(data())).not.toContain('Marta')
+    expect(minutesText(data({ withPeople: true }), tr, 'es')).toContain('Marta: 1')
+  })
+  it('without prices there is no money, and unread lines give none', () => {
+    const t = minutesText(data({ cost: null }), tr, 'es')
+    expect([/€|precio|Estimación/.test(t), t.includes('Muros: Antes 2 · Ahora 3 · m³ antes 4 · m³ ahora 6,5')]).toEqual([false, true])
+    const blind = { ...round, model: { ...model, notCompared: { ...model.notCompared, unreadable: 2 } } }, u = minutesText(data({ round: blind }), tr, 'es')
+    expect([u.includes('El coste no se ha estimado: una parte de un archivo no se ha podido leer.'), u.includes('€')]).toEqual([true, false])
+  })
+  it('"no clashes" always says between what, and what was left out', () => {
+    const t = (r: ClashRun): string => minutesText(data({ clashes: r }), tr, 'es'), s = run().sides[1]
+    expect(t(run({ notChecked: [{ side: s, why: 'no-file' }] }))).toMatch(/No hay dos modelos que comparar\.\nSin comprobar: Estructura v1\./)
+    expect(t(run({ noShape: 4 }))).toContain('4 elementos no tienen forma y no se han comprobado.')
+    const cause = { id: 'c', kind: 'single' as const, clashes: [0], classes: ['IfcWall', 'IfcBeam'] as [string, string], storeys: [], params: {}, show: 0 }
+    expect(minutesText(data({ clashes: run({ total: 1, causes: [cause] }) }), tr, 'es', () => 'Una viga cruza un muro')).toContain('Se ha encontrado 1 choque. Modelos comparados: v2 y Estructura v1.\nViene de 1 causa.\n- Una viga cruza un muro')
+  })
+  it('a first version, one that was not compared and one with nothing', () => {
+    const first = minutesText(data({ delivery: v1, from: null, round: roundOf(v1, null, [item(gid(1), 'new')]), cost: null, issues: [] }), tr, 'es')
+    expect(first).toContain('Es la primera versión. Tiene 1 problema.')
+    expect(first).not.toMatch(/CAMBIOS|COMPARADO|Arreglados/)
+    expect(minutesText(data({ round: roundOf(v2, v1, [], { model: emptyModel('no-file') }), issues: [], cost: null }), tr, 'es')).toMatch(/ni en esta versión ni en la anterior[\s\S]*no se conserva el archivo de la versión anterior/)
+  })
+  it('nothing written by somebody runs in the page', () => {
+    const x = '"><script>alert(1)</script><img src=x onerror=1>', h = minutesHtml(data({ project: { ...p, name: x, client: x, discipline: x }, delivery: { ...v2, label: x }, issues: [issue({ title: x, assignee: x })], withPeople: true }), tr, { studio: x, logo: 'javascript:alert(1)' }, 'es')
+    expect(h).not.toMatch(/<script|<img|javascript:/)
+    expect(h).toMatch(/^<!doctype html><html lang="es">/)
+    expect(minutesHtml(data(), tr, { studio: 'Norte', logo: 'data:image/png;base64,AA' }, 'es')).toContain('<img class="logo" src="data:image/png;base64,AA"')
+  })
+  it('is whole in every language', () => {
+    for (const l of ['en', ...LANGS]) { const t = minutesBlocks(data({ withPeople: true, clashes: run() }), trFor(l), l); expect([l, JSON.stringify(t).includes('{{')]).toEqual([l, false]) }
+    expect([classText(tr, 'IfcWallStandardCase'), classText(tr, 'IFCSLAB'), classText(tr, 'IFCTRANSPORTELEMENT')]).toEqual(['Muros', 'Forjados', 'Otros: Transport Element'])
+  })
+})
+
+describe('a file per person', () => {
+  it('names a disk accepts, and never two the same', () => {
+    const o = { project: { ...P2, name: 'Casa/Ivo: «Fase 2»' }, delivery: v2, nobody: 'Sin asignar' }, of = (who: string): Parcel => ({ who, issues: [], fresh: 0, back: 0, waiting: 0 })
+    expect(partNames([of('José Núñez'), of('Jose/Nunez'), of('../..'), of('王小明'), of('')], o)).toEqual(['Casa-Ivo-Fase-2_v2_Jose-Nunez.bcfzip', 'Casa-Ivo-Fase-2_v2_Jose-Nunez-2.bcfzip', 'Casa-Ivo-Fase-2_v2_person.bcfzip', 'Casa-Ivo-Fase-2_v2_王小明.bcfzip', 'Casa-Ivo-Fase-2_v2_Sin-asignar.bcfzip'])
+  })
+})
+
+describe('from the drop to the minutes, with the real engines', () => {
+  type M = typeof import('../round/prepare') & typeof import('../projects/store') & typeof import('../issues/store') & typeof import('../projects/backup')
+  let m: M
+  beforeAll(async () => {
+    await installBrowser({ validator: () => import('../../../workers/validator.worker'), ids: () => import('../../../workers/ids.worker') })
+    m = { ...await import('../round/prepare'), ...await import('../projects/store'), ...await import('../issues/store'), ...await import('../projects/backup') }
+  }, 60_000)
+  beforeEach(() => { clearDbs(); storage.clear() })
+  const A = readFileSync(join(process.cwd(), 'tests/fixtures/revision/F3/a.ifc'), 'latin1'), B = readFileSync(join(process.cwd(), 'tests/fixtures/revision/F3/b.ifc'), 'latin1')
+  const drop = async (t: string, name: string, to: Parameters<M['prepareRound']>[0]['to']) => { const r = await m.prepareRound({ opened: await m.openFile(new File([Buffer.from(t, 'latin1')], name)), to, by: 'me', droppedAt: Date.now() }); if (!r.ok) throw new Error(r.why); return r }
+  it('assign in v2, and v3 knows whether it is done; prices survive a backup', async () => {
+    const one = await drop(A, 'casa_ARQ_v1.ifc', { newProject: { name: 'Casa Ivo', check: { kind: 'profile', id: 'quality' } } }), to = { projectId: one.projectId, stream: '' }
+    m.changeProjects((l) => setPrices(l, one.projectId, { currency: 'EUR', prices: { IfcWall: { unit: 'm3', price: 200 } }, updated: '' }))
+    const two = await drop(B.replace("'Tunnel Wall North'", '$').replace("'Tunnel Floor'", '$'), 'casa_ARQ_v2.ifc', to), p = m.loadProjects()[0], findings = (await m.getFindings(two.delivery.id))!
+    const [line] = toAssign({ project: p, round: two.round, issues: [] })
+    expect([line.rule, line.items.length]).toEqual([NAME, 2])
+    const draft = assign({ project: p, delivery: two.delivery, findings, round: two.round, issues: [], rule: NAME, who: 'Marta', title: 'Poner nombre' })
+    await m.changeIssues((l, next) => ({ issues: [...l, newIssue(draft, next(), 'me')!] }))
+    const [parcel] = parcels({ project: p, round: two.round, issues: await m.allIssues() }), back = await openSheet(await packSheet(sheetOf(parcel, { project: p, delivery: two.delivery, by: 'Joan', round: two.round })))
+    expect([parcel.who, parcel.fresh, back!.items[0].els.map((e) => e[1])]).toEqual(['Marta', 1, ['IfcWall', 'IfcSlab']].map((x) => (Array.isArray(x) ? expect.arrayContaining(x) : x)))
+    const [part] = await partsBcf([parcel], { project: p, delivery: two.delivery, nobody: '', round: two.round })
+    expect([part.name, part.blob.size > 300]).toEqual(['Casa-Ivo_v2_Marta.bcfzip', true])
+    // The wall that grew half a metre, at the price of the person.
+    const cost = costOf(two.round.quantities!, p.prices), wall = cost.lines.find((l) => /^IfcWall$/i.test(l.ifcClass))!
+    expect([wall.amount! > 0, cost.total]).toEqual([true, wall.amount])
+    expect(minutesText(minutesData({ project: p, delivery: two.delivery, from: one.delivery, round: two.round, issues: await m.allIssues(), cost, clashes: null }), trFor('es'), 'es')).toContain('1 elemento con otra forma o medida')
+    // Half done, and then done.
+    const three = await drop(B.replace("'Tunnel Floor'", '$'), 'casa_ARQ_v3.ifc', to)
+    expect(three.round.proposals).toEqual([])
+    const four = await drop(B, 'casa_ARQ_v4.ifc', to)
+    expect(four.round.proposals).toMatchObject([{ title: 'Poner nombre', suggest: 'resolve', left: 0, of: 2 }])
+    const saved = JSON.stringify(await m.makeBackup('x'))
+    clearDbs(); storage.clear()
+    expect(await m.restoreBackup(saved)).toMatchObject({ ok: true })
+    expect(m.loadProjects()[0].prices).toEqual(p.prices)
+    expect(Object.keys(JSON.parse(saved)).sort()).toEqual(['at', 'issues', 'kind', 'pictures', 'projects', 'rules', 'tracked', 'v'])
+  }, 60_000)
+})
