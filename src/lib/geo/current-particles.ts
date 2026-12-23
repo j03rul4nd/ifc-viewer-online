@@ -26,6 +26,7 @@
 import * as THREE from 'three'
 import type { OsmFeature } from './osm-features'
 import { latLonToNormalized } from './geo-math'
+import { isSeaCut } from './coastline'
 import { groundFrameFor, waterLevelM, waterSurfacesFor, type LayerMeshOptions } from './osm-scene'
 import { SEA_CURRENT } from './water-exposure'
 import { coastProfileAt } from '../../features/flood/core/coastal'
@@ -198,8 +199,8 @@ export function buildCurrentParticles(
   // The coast: the sea's edges that are shoreline — not the box it was closed
   // against, nor a tile's straight seam (both run exactly along a meridian or
   // a parallel; a real coast practically never does for long).
-  for (const f of seas) {
-    const ring = f.ring!.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } })
+  for (const f of seas) for (const shore of [f.ring!, ...(f.holes ?? [])]) {
+    const ring = shore.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } })
     const level = levels.get(f.id) ?? (() => {
       const l = waterLevelM(ring.map((v) => new THREE.Vector2(v.x, v.y)), frame, true)
       return () => l
@@ -209,8 +210,7 @@ export function buildCurrentParticles(
       const dx = q.x - p.x, dy = q.y - p.y
       const segM = Math.hypot(dx, dy) / mToN
       if (segM < 1) continue
-      const straight = Math.abs(dx) < 1e-12 || Math.abs(dy) < 1e-12
-      if (straight && segM > 20) continue
+      if (isSeaCut(dx / mToN, dy / mToN)) continue
       const n = Math.max(1, Math.ceil(segM / REACH_M))
       for (let k = 0; k < n; k++) {
         const t0 = k / n, t1 = (k + 1) / n
@@ -223,8 +223,10 @@ export function buildCurrentParticles(
     }
   }
   if (reaches.length === 0) return null
-  const seaRings = seas.map((f) => f.ring!.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } }))
-  const inSea = (x: number, y: number) => seaRings.some((r) => inRing(x, y, r))
+  const toXY = (r: ReadonlyArray<{ lat: number; lon: number }>) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: n.nx, y: n.ny } })
+  const seaRings = seas.map((f) => ({ ring: toXY(f.ring!), islands: (f.holes ?? []).map(toXY) }))
+  const inSea = (x: number, y: number) =>
+    seaRings.some((s) => inRing(x, y, s.ring) && !s.islands.some((h) => inRing(x, y, h)))
   const area = reaches.reduce((s, r) => s + r.lenM * r.widthM, 0)
   const budget = Math.min(maxParticles(), Math.max(50, Math.round(area / DENSITY_M2)))
   const scale = budget / Math.max(1, area / DENSITY_M2)

@@ -13,7 +13,9 @@ import { bboxAround } from './buildings'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import { attachLevelWater, createLevelWaterUniforms, mapWaterColor, paintMapWater, setLevelWater } from './map-water'
 import { parseOsmFeatures } from './osm-features'
-import { buildSurfaceLayer } from './osm-scene'
+import { buildSurfaceLayer, buildWaterMask, seaDistanceFor } from './osm-scene'
+import { createGroundFrame } from './ground-frame'
+import { waterExposureAt } from './water-exposure'
 
 const { anchor: [LAT, LON], halfM, ways } = shores.hotel
 const BOX = bboxAround(LAT, LON, halfM)
@@ -122,5 +124,33 @@ describe('painted water on the relief', () => {
     expect(first).toBe(true)
     expect(shader.fragmentShader).toContain('uMapWater')
     expect(m.customProgramCacheKey()).toContain('level-water')
+  })
+})
+
+describe('the shore of a cut sea', () => {
+  const frame = createGroundFrame({ anchorLat: LAT })
+  const at = (x: number, y: number): [number, number] => {
+    const o = latLonToNormalized(LAT, LON), k = metresToNormalized(LAT)
+    return [o.nx + x * k, o.ny + y * k]
+  }
+  it('is the coast, not the edge of the fetched square', () => {
+    const d = seaDistanceFor(features, frame)!
+    // Open sea at the square's south edge: no shore within reach.
+    expect(d(...at(300, -698))).toBe(Infinity)
+  })
+
+  it('goes round an island, whose ground is not water', () => {
+    const isle = [[-20, -20], [20, -20], [20, 20], [-20, 20]].map(([x, y]) => {
+      const p = normalizedToLatLon(...at(x, y)); return { lat: p.lat, lon: p.lon }
+    })
+    const ring = [[-90, -90], [90, -91], [91, 90], [-91, 91]].map(([x, y]) => {
+      const p = normalizedToLatLon(...at(x, y)); return { lat: p.lat, lon: p.lon }
+    })
+    const sea = [{ ...features.find((f) => f.isSea)!, id: 's', ring, holes: [isle] }]
+    const mask = buildWaterMask(sea, { mToN: metresToNormalized(LAT) })!
+    expect(mask(...at(0, 0))).toBe(false)
+    expect(mask(...at(50, 0))).toBe(true)
+    // A house on the island is 20 m from the water, not in it.
+    expect(waterExposureAt({ lat: LAT, lon: LON }, sea)!.distanceM).toBeGreaterThan(15)
   })
 })

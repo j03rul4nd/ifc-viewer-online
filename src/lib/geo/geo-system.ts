@@ -5015,12 +5015,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       && !f.isSea && !f.waterCourse && !f.waterJoin)
     if (ponds.length === 0) return null
     const o = latLonToNormalized(ponds[0].ring![0].lat, ponds[0].ring![0].lon)
-    const rings = ponds.map((f) => f.ring!.map((q) => {
+    const local = (q: { lat: number; lon: number }) => {
       const n = latLonToNormalized(q.lat, q.lon)
       return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
-    }))
+    }
+    const rings = ponds.map((f) => f.ring!.map(local))
+    const islands = ponds.map((f) => (f.holes ?? []).filter((h) => h.length >= 3).map((h) => h.map(local)))
     const groundM = (x: number, y: number) => measured(o.nx + x * mToN, o.ny + y * mToN)
-    const carve = carvePonds(rings, rings.map((r) => pondLevelM(r, groundM)))
+    const carve = carvePonds(rings, rings.map((r) => pondLevelM(r, groundM)), islands)
     return (nx, ny, h) => carve((nx - o.nx) / mToN, (ny - o.ny) / mToN, h)
   }
 

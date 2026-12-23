@@ -9,7 +9,9 @@ import {
   buildSeaPolygons, buildSea, approximateSea, joinChains, perimeterT, perimeterPoint,
   type LatLon, type CoastlineBbox,
 } from './coastline'
-import { selfIntersections, duplicateVertices } from './ring-checks'
+import { selfIntersections, duplicateVertices, ringMetrics } from './ring-checks'
+import { bboxAround } from './buildings'
+import shores from './__fixtures__/shorelines.json'
 
 /** A unit box around the origin — the numbers stay readable. */
 const BOX: CoastlineBbox = { south: -1, west: -1, north: 1, east: 1 }
@@ -255,5 +257,62 @@ describe('buildSea · the safe fallback', () => {
     const built = buildSea([[p(-2, 0), p(0, 0), p(0, 0), p(2, 0)]], BOX)
     expect(built.quality).toBe('exact')
     expect(duplicateVertices(built.rings[0])).toBe(0)
+  })
+})
+
+describe('islands', () => {
+  /** A square island, anticlockwise: land on the left, inside. */
+  const isle = (cx: number, cy: number, r: number): LatLon[] =>
+    [p(cx - r, cy - r), p(cx + r, cy - r), p(cx + r, cy + r), p(cx - r, cy + r), p(cx - r, cy - r)]
+  const wet = (sea: ReturnType<typeof buildSea>, q: LatLon) =>
+    sea.rings.some((r, i) => contains(r, q) && !sea.holes[i].some((h) => contains(h, q)))
+  const coast = [p(0, -2), p(0, 2)] // water to the east
+
+  it('stand in the sea as holes', () => {
+    const sea = buildSea([coast, isle(0.5, 0, 0.2)], BOX)
+    expect(sea.quality).toBe('exact')
+    expect(sea.holes).toEqual([[isle(0.5, 0, 0.2).slice(0, -1)]])
+    expect(wet(sea, p(0.5, 0))).toBe(false)
+    expect(wet(sea, p(0.8, 0))).toBe(true)
+  })
+
+  it('that leave the box keep their shore, wherever the loop happens to start', () => {
+    const loop = isle(1, 0, 0.5).slice(0, -1)
+    for (let k = 0; k < loop.length; k++) {
+      const turned = [...loop.slice(k), ...loop.slice(0, k), loop[k]]
+      const sea = buildSea([coast, turned], BOX)
+      expect(wet(sea, p(0.8, 0)), `start ${k}`).toBe(false)
+      expect(wet(sea, p(0.2, 0)), `start ${k}`).toBe(true)
+      expect(wet(sea, p(0.8, 0.8)), `start ${k}`).toBe(true)
+    }
+  })
+
+  it('alone in the box have the sea all round them', () => {
+    const sea = buildSea([isle(0, 0, 0.3)], BOX)
+    expect(wet(sea, p(0, 0))).toBe(false)
+    expect(wet(sea, p(0.9, 0.9))).toBe(true)
+  })
+
+  it('do not flood a box another shore enters and never leaves', () => {
+    expect(buildSea([isle(0, 0, 0.3), [p(-2, 0.8), p(-0.8, 0.8)]], BOX).quality).toBe('none')
+  })
+
+  it('mapped the other way round are a lagoon, water inside', () => {
+    const sea = buildSea([[...isle(-0.5, 0, 0.2)].reverse()], BOX)
+    expect(wet(sea, p(-0.5, 0))).toBe(true)
+    expect(wet(sea, p(0.5, 0))).toBe(false)
+  })
+
+  // Helsinki's South Harbour: Katajanokka is one closed way that leaves the box.
+  // The map tiles give 54.9 ha of water here; the sea used to be 85.3.
+  it('of Helsinki stay dry', () => {
+    const { anchor: [lat, lon], halfM, ways } = shores.helsinki
+    const sea = buildSea(ways.map((w) => w.pts.map(([x, y]) => p(x, y))), bboxAround(lat, lon, halfM))
+    const ha = sea.rings.reduce((a, r, i) => a + ringMetrics(r).areaM2
+      - sea.holes[i].reduce((h, q) => h + ringMetrics(q).areaM2, 0), 0) / 1e4
+    expect(ha).toBeGreaterThan(54)
+    expect(ha).toBeLessThan(56)
+    expect(wet(sea, p(24.9655, 60.1675))).toBe(false) // Katajanokka
+    expect(wet(sea, p(24.956, 60.166))).toBe(true) // the harbour
   })
 })

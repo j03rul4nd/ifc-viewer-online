@@ -72,6 +72,7 @@ import { createGroundResolver } from './terrain-truth'
 import { roadNetworkSteps, type NetworkWay, type RoadRibbon, type RoadJunctionSurface } from './road-network'
 import { buildFootprintIndex, clearJunction, clearRibbon } from './road-clearance'
 import { runToEnd, type Steps } from './steps'
+import { isSeaCut } from './coastline'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import {
   approachEnd, isSignalised, stopBarQuad,
@@ -445,7 +446,10 @@ function* buildSimpleSurface(
     let sinceYield = 0
     for (const [a, b, c] of faces) {
       if (++sinceYield >= SURFACE_FACES_PER_STEP) { sinceYield = 0; yield }
-      for (const tri of subdivideOnGround([vertices[a], vertices[b], vertices[c]], frame)) {
+      const face: [THREE.Vector2, THREE.Vector2, THREE.Vector2] = [vertices[a], vertices[b], vertices[c]]
+      // Still water is one plane: nothing under it to follow, so nothing to split.
+      const level = layer === 'water' && !course
+      for (const tri of level ? [face] : subdivideOnGround(face, frame)) {
         for (const p of tri) {
           const z = layer === 'water'
             ? (course ? frame.zAtElevationM(course(p.x, p.y) + lift) : flatZ)
@@ -645,10 +649,14 @@ export function seaDistanceFor(
   const edges: number[] = []
   for (const f of features) {
     if (f.kind !== 'water' || !f.isSea || !f.ring) continue
-    const r = f.ring.map((p) => latLonToNormalized(p.lat, p.lon))
-    for (let i = 0; i < r.length; i++) {
-      const a = r[i], b = r[(i + 1) % r.length]
-      edges.push(a.nx, a.ny, b.nx, b.ny)
+    for (const ring of [f.ring, ...(f.holes ?? [])]) {
+      const r = ring.map((p) => latLonToNormalized(p.lat, p.lon))
+      for (let i = 0; i < r.length; i++) {
+        const a = r[i], b = r[(i + 1) % r.length]
+        // Where the sea was cut at the fetched box there is water beyond.
+        if (isSeaCut((b.nx - a.nx) / frame.mToN, (b.ny - a.ny) / frame.mToN)) continue
+        edges.push(a.nx, a.ny, b.nx, b.ny)
+      }
     }
   }
   if (edges.length === 0) { seaDistanceCache.set(features, null); return null }
@@ -770,10 +778,12 @@ interface SurfacePiece {
 }
 
 /** Distance from each point to the nearest of several closed rings. */
-function distanceToRings(points: ReadonlyArray<Vec2>, rings: ReadonlyArray<ReadonlyArray<Vec2>>): Float32Array {
-  const out = distanceToRing(points, rings[0])
+function distanceToRings(
+  points: ReadonlyArray<Vec2>, rings: ReadonlyArray<ReadonlyArray<Vec2>>, ignore?: (dx: number, dy: number) => boolean,
+): Float32Array {
+  const out = distanceToRing(points, rings[0], ignore)
   for (let r = 1; r < rings.length; r++) {
-    const d = distanceToRing(points, rings[r])
+    const d = distanceToRing(points, rings[r], ignore)
     for (let i = 0; i < out.length; i++) if (d[i] < out[i]) out[i] = d[i]
   }
   return out
@@ -957,7 +967,7 @@ function* buildDetailedSurface(
     // OPEN water. Zero meant "on the shore": the whole basin foamed white.
     const starved = isWater && longestEdge(mesh.points, mesh.faces) > DETAIL_EDGE_M[layer] * 3
     const shoreDist = isWater
-      ? (starved ? new Array<number>(mesh.points.length).fill(OPEN_WATER_SHORE_M) : distanceToRings(mesh.points, boundaries))
+      ? (starved ? new Array<number>(mesh.points.length).fill(OPEN_WATER_SHORE_M) : distanceToRings(mesh.points, boundaries, f.isSea ? isSeaCut : undefined).map((d) => Math.min(d, OPEN_WATER_SHORE_M)))
       : null
     const shoreOfSand = layer === 'sand' ? seaDistanceFor(features, frame) : null
     const course = isWater ? waterSurfacesFor(features, frame).get(f.id) : undefined
@@ -1596,9 +1606,11 @@ export function buildWaterMask(
   opts: { mToN: number; cellM?: number },
 ): ((nx: number, ny: number) => boolean) | null {
   const rings: THREE.Vector2[][] = []
+  const islands: THREE.Vector2[][][] = []
   for (const f of features) {
     if (f.kind !== 'water' || !f.ring || f.ring.length < 3) continue
     rings.push(projectRing(f.ring))
+    islands.push((f.holes ?? []).filter((h) => h.length >= 3).map(projectRing))
   }
   if (rings.length === 0) return null
 
@@ -1651,7 +1663,7 @@ export function buildWaterMask(
     for (const i of list) {
       const b = bounds[i]
       if (nx < b.x0 || nx > b.x1 || ny < b.y0 || ny > b.y1) continue
-      if (inside(rings[i], nx, ny)) return true
+      if (inside(rings[i], nx, ny) && !islands[i].some((h) => inside(h, nx, ny))) return true
     }
     return false
   }

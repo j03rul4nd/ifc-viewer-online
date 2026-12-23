@@ -81,6 +81,8 @@ export function pondLevelM(ring: ReadonlyArray<P>, groundM: (x: number, y: numbe
  */
 export function carvePonds(
   rings: ReadonlyArray<ReadonlyArray<P>>, levelsM: ReadonlyArray<number>,
+  /** The islands of each pond, parallel: their ground is not a bed. */
+  islands: ReadonlyArray<ReadonlyArray<ReadonlyArray<P>>> = [],
 ): (x: number, y: number, measuredM: number) => number {
   if (rings.length === 0) return (_x, _y, h) => h
   const boxes = rings.map((r) => {
@@ -89,11 +91,12 @@ export function carvePonds(
     return { x0, x1, y0, y1 }
   })
   const tests = rings.map(ringTester)
+  const isles = rings.map((_, k) => (islands[k] ?? []).map(ringTester))
   return (x, y, h) => {
     for (let k = 0; k < rings.length; k++) {
       const b = boxes[k]
       if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1) continue
-      if (tests[k](x, y)) return Math.min(h, levelsM[k] - POND_BED_DEPTH_M)
+      if (tests[k](x, y) && !isles[k].some((on) => on(x, y))) return Math.min(h, levelsM[k] - POND_BED_DEPTH_M)
     }
     return h
   }

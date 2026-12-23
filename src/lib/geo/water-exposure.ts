@@ -63,9 +63,18 @@ function inRing(p: LatLonPoint, ring: ReadonlyArray<LatLonPoint>): boolean {
   return inside
 }
 
-/** Distance from p to a ring's edge in metres; 0 inside. */
-function distanceToRing(p: LatLonPoint, ring: ReadonlyArray<LatLonPoint>): number {
-  if (inRing(p, ring)) return 0
+/** Distance from p to a ring's edge in metres; 0 inside, except on an island. */
+function distanceToRing(
+  p: LatLonPoint, ring: ReadonlyArray<LatLonPoint>, islands: ReadonlyArray<ReadonlyArray<LatLonPoint>> = [],
+): number {
+  if (inRing(p, ring)) {
+    const isle = islands.find((h) => h.length >= 3 && inRing(p, h))
+    return isle ? edgeDistance(p, isle) : 0
+  }
+  return edgeDistance(p, ring)
+}
+
+function edgeDistance(p: LatLonPoint, ring: ReadonlyArray<LatLonPoint>): number {
   const kx = 111_320 * Math.cos(p.lat * Math.PI / 180), ky = 111_132
   let best = Infinity
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -166,7 +175,7 @@ export function waterExposureAt(
   for (const f of features) {
     if (!f.ring || f.ring.length < 3) continue
     if (f.kind === 'water' && !f.waterJoin && f.style.waterKind !== 'fountain') {
-      const d = distanceToRing(at, f.ring)
+      const d = distanceToRing(at, f.ring, f.holes)
       if (d <= NEAR_M) waters.push({ f, d })
     } else if (f.kind === 'sand') {
       const d = distanceToRing(at, f.ring)
