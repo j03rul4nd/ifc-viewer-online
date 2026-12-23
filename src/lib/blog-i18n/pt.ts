@@ -5621,7 +5621,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "Modelo IFC Duplex no visualizador 3D com o selo do Health Score e o painel de validação listando as ocorrências por regra",
+        alt: "Modelo IFC Hotel Vela no visualizador 3D com o selo do Health Score e o painel de validação com os problemas por regra",
         caption: "O link de validate_ifc ou open_in_3d_viewer: o mesmo modelo, a mesma nota e as mesmas ocorrências no navegador.",
       },
       { type: "h2", text: "Ele verifica um modelo com requisitos IDS?" },
@@ -22671,8 +22671,8 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "Verificador de modelos IFC depois de abrir um arquivo: Health Score 79, nenhum erro, 162 avisos e os três problemas a corrigir primeiro, ao lado do modelo 3D",
-        caption: "O exemplo duplex da buildingSMART logo depois de aberto: pontuação 79 e as três regras que mais custaram pontos.",
+        alt: "Verificador de modelos IFC após abrir um ficheiro: Health Score 93, nenhum erro, 35 avisos e os problemas a corrigir primeiro, ao lado do modelo 3D",
+        caption: "O exemplo Hotel Vela logo após abrir: pontuação 93 e as duas regras que mais pontos lhe custam.",
         width: 1600,
         height: 900,
         srcSet: [
@@ -22691,8 +22691,8 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "Verificador de modelos IFC mostrando em 3D uma parede sem tipo selecionada, com seus atributos IFC e pavimento no painel de propriedades",
-        caption: "Elemento 3 de 119 sem tipo: uma parede externa no Level 1, selecionada no modelo.",
+        alt: "Verificador de modelos IFC com um espaço sem área selecionado em 3D, com os seus atributos IFC e piso no painel de propriedades",
+        caption: "Elemento 3 de 30 espaços sem área: o Restaurant Rear Wing no Level 01, selecionado no modelo.",
         width: 1600,
         height: 900,
         srcSet: [

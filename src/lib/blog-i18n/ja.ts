@@ -5035,7 +5035,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "3DビューアーのDuplex IFCモデル。Health Scoreバッジと、ルールごとの問題を一覧する検証パネル",
+        alt: "3D ビューアの Hotel Vela IFC モデル。Health Score バッジとルール別の問題を並べた検証パネル",
         caption: "validate_ifcまたはopen_in_3d_viewerのリンク：ブラウザで同じモデル、同じスコア、同じ問題が表示されます。",
       },
       { type: "h2", text: "IDS要件でモデルをチェックできますか？" },
@@ -20652,8 +20652,8 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "ファイルを開いた直後のIFCモデルチェッカー：Health Score（ヘルススコア）79、エラー0件、警告162件、最初に直すべき3つの指摘事項が3Dモデルの横に表示されている",
-        caption: "buildingSMARTのduplexサンプルを開いた直後：スコア79と、最も大きく減点している3つのルール。",
+        alt: "ファイルを開いた直後の IFC モデルチェッカー：Health Score 93、エラー 0、警告 35、最初に直すべき問題と 3D モデル",
+        caption: "開いた直後の Hotel Vela サンプル：スコア 93 と、最も点を下げている 2 つのルール。",
         width: 1600,
         height: 900,
         srcSet: [
@@ -20672,8 +20672,8 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "タイプが欠落した壁を3Dで選択し、プロパティパネルにIFC属性と階を表示したIFCモデルチェッカー",
-        caption: "タイプが欠落した119要素のうち3番目：Level 1の外壁をモデル上で選択した状態。",
+        alt: "面積のないスペースを 3D で選択した IFC モデルチェッカー。プロパティパネルに IFC 属性と階を表示",
+        caption: "面積のないスペース 30 件中 3 件目：Level 01 の Restaurant Rear Wing をモデルで選択。",
         width: 1600,
         height: 900,
         srcSet: [

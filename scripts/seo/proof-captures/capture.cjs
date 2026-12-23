@@ -179,7 +179,7 @@ const ARTICLE = { ...SOLUTION, out: 'public/blog/images', blog: true }
  * The viewer and its checker in the comparison posts, the fix hub and the lead mails.
  * Each job is driven in English and then shown in every language.
  */
-const CHECKER = { ...ARTICLE, width: 1440, height: 810, theme: 'light', url: '/?lang=en&view=iso&model=/Ifc2x3_Duplex_Architecture.ifc' }
+const CHECKER = { ...ARTICLE, width: 1440, height: 810, theme: 'light', url: `/?lang=en&view=iso&model=${VELA}-A-0002.ifc` }
 const POBLENOU = ['A', 'S', 'M'].map((d) => `/models/poblenou/BCN-IVO-ZZ-XX-M3-${d}-0001.ifc`).join(',')
 const isoView = async (page, fill = 0.8) => { await page.evaluate((f) => globalThis.__ifcViewer.setCameraPreset('iso', { fill: f, animate: false }), fill); await sleep(page, 2200) }
 async function checked(page) {
@@ -200,6 +200,8 @@ async function issueList(page, rule) {
   if (rule) {
     const head = page.locator('[data-bottom-drawer] button').filter({ hasText: rule }).last()
     await head.click(); await sleep(page, 1200)
+    // A model with few rules opens its groups already: a second click opens it again.
+    if (await head.evaluate((el) => !el.nextElementSibling && !el.parentElement.nextElementSibling?.innerText.includes('HOW TO FIX'))) { await head.click(); await sleep(page, 1200) }
     await head.evaluate((el) => { el.style.scrollMarginTop = '84px'; el.scrollIntoView({ block: 'start' }) }); await sleep(page, 800)
   }
   await page.mouse.move(700, 3)
@@ -444,7 +446,7 @@ const JOBS = {
   }, clip: column('[role=tablist]', null, 716) },
   'ifc-model-checker-open-ifc-file-health-score': { ...CHECKER, run: checked },
   'ifc-model-checker-health-score-issue-in-3d': { ...CHECKER, run: (page) => showIssue(page, 0, 3) },
-  'ifc-model-checker-spaces-missing-floor-area': { ...CHECKER, run: (page) => showIssue(page, 1, 2) },
+  'ifc-model-checker-spaces-missing-floor-area': { ...CHECKER, run: (page) => showIssue(page, 0, 2) },
   'ifc-model-checker-missing-material-selected': { ...CHECKER, run: (page) => showIssue(page, 2, 2) },
   // Figures of the MCP article: what the links of the server open.
   'ifc-mcp-server-3d-viewer-health-score': { ...CHECKER, run: checked },

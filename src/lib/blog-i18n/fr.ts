@@ -5644,7 +5644,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "Maquette IFC Duplex dans la visionneuse 3D avec le badge Health Score et le panneau de validation listant les anomalies par règle",
+        alt: "Modèle IFC Hotel Vela dans la visionneuse 3D avec le badge Health Score et le panneau de validation listant les problèmes par règle",
         caption: "Le lien de validate_ifc ou open_in_3d_viewer : la même maquette, la même note et les mêmes anomalies dans le navigateur.",
       },
       { type: "h2", text: "Peut-il contrôler une maquette avec des exigences IDS ?" },
@@ -22688,8 +22688,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "Model checker IFC après l’ouverture d’un fichier : Health Score 79, aucune erreur, 162 avertissements et les trois problèmes à corriger en premier, à côté de la maquette 3D",
-        caption: "La maquette d’exemple duplex de buildingSMART juste après l’ouverture : note de 79, et les trois règles qui lui coûtent le plus.",
+        alt: "Vérificateur de modèles IFC après l'ouverture d'un fichier : Health Score 93, aucune erreur, 35 avertissements et les problèmes à corriger en premier, à côté du modèle 3D",
+        caption: "L'exemple Hotel Vela juste après l'ouverture : score 93 et les deux règles qui lui coûtent le plus de points.",
         width: 1600,
         height: 900,
         srcSet: [
@@ -22708,8 +22708,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "Model checker IFC montrant en 3D un mur sélectionné dont le type est manquant, avec ses attributs IFC et son niveau dans le panneau des propriétés",
-        caption: "Élément 3 sur 119 sans type : un mur extérieur du niveau 1 (Level 1), sélectionné dans la maquette.",
+        alt: "Vérificateur de modèles IFC avec un espace sans surface sélectionné en 3D, ses attributs IFC et son niveau dans le panneau des propriétés",
+        caption: "Élément 3 sur 30 espaces sans surface : le Restaurant Rear Wing au Level 01, sélectionné dans le modèle.",
         width: 1600,
         height: 900,
         srcSet: [

@@ -5420,7 +5420,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "โมเดล IFC Duplex ในโปรแกรมดู 3D พร้อมป้าย Health Score และแผงผลตรวจที่แสดงปัญหาแยกตามกฎ",
+        alt: "โมเดล IFC Hotel Vela ในโปรแกรมดู 3D พร้อมป้าย Health Score และแผงตรวจสอบที่แสดงปัญหาตามกฎ",
         caption: "ลิงก์จาก validate_ifc หรือ open_in_3d_viewer: โมเดล คะแนน และปัญหาเดียวกันในเบราว์เซอร์",
       },
       { type: "h2", text: "ตรวจโมเดลตามข้อกำหนด IDS ได้ไหม" },
@@ -22128,8 +22128,8 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "เครื่องมือตรวจสอบโมเดล IFC หลังเปิดไฟล์: Health Score (คะแนนคุณภาพโมเดล) 79 ไม่มีข้อผิดพลาด คำเตือน 162 รายการ และประเด็น 3 รายการที่ควรแก้ก่อน ข้างโมเดล 3D",
-        caption: "โมเดลตัวอย่าง duplex ของ buildingSMART ทันทีหลังเปิดไฟล์: คะแนน 79 และกฎ 3 ข้อที่ทำให้เสียคะแนนมากที่สุด",
+        alt: "ตัวตรวจสอบโมเดล IFC หลังเปิดไฟล์: Health Score 93 ไม่มีข้อผิดพลาด คำเตือน 35 รายการ และปัญหาที่ควรแก้ก่อน ข้างโมเดล 3D",
+        caption: "ตัวอย่าง Hotel Vela ทันทีหลังเปิด: คะแนน 93 และกฎสองข้อที่ทำให้เสียคะแนนมากที่สุด",
         width: 1600,
         height: 900,
         srcSet: [
@@ -22148,8 +22148,8 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "เครื่องมือตรวจสอบโมเดล IFC แสดงผนังที่ไม่มี Type ถูกเลือกในมุมมอง 3D พร้อมแอตทริบิวต์ IFC และชั้นในแผงคุณสมบัติ",
-        caption: "องค์ประกอบที่ 3 จาก 119 ที่ไม่มี Type: ผนังภายนอกบน Level 1 ถูกเลือกในโมเดล",
+        alt: "ตัวตรวจสอบโมเดล IFC ที่เลือกพื้นที่ที่ไม่มีพื้นที่ใช้สอยในมุมมอง 3D พร้อมแอตทริบิวต์ IFC และชั้นในแผงคุณสมบัติ",
+        caption: "รายการที่ 3 จาก 30 พื้นที่ที่ไม่มีค่าพื้นที่: Restaurant Rear Wing ที่ Level 01 ซึ่งเลือกไว้ในโมเดล",
         width: 1600,
         height: 900,
         srcSet: [
