@@ -38,7 +38,7 @@ function street(site: Site): Street {
     const n = latLonToNormalized(p.lat, p.lon)
     return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
   }
-  const roads = features.filter((f) => f.ring && f.style.roadClass === 'vehicular' && !f.style.crossing)
+  const roads = features.filter((f) => f.ring && f.style.roadClass === 'vehicular' && !f.style.crossing && f.vertical?.structure !== 'tunnel')
   const net = buildRoadNetwork(roads.map((f) => ({
     id: f.id, points: f.ring!.map((p) => { const q = local(p); return new THREE.Vector2(q.x, q.y) }),
     smooth: true, halfWidth: f.widthM! / 2, tone: [0.4, 0.4, 0.4] as [number, number, number], lanes: f.style.lanes, oneway: f.style.oneway,
@@ -50,7 +50,7 @@ function street(site: Site): Street {
   const surfaces = runToEnd(streetSurfaceSteps({
     spans: net.spans.map((s) => ({ centre: s.centre, halfWidths: s.halfWidths, ring: styleOf.get(s.sourceId)?.roundabout, key: '' })),
     caps: net.caps, walks: [], soft: [],
-    pavement: net.spans.flatMap((s) => pavementRings(s.centre, side(Math.max(...s.halfWidths)), side(Math.max(...s.halfWidths)), [kerbs])
+    pavement: net.spans.flatMap((s) => pavementRings(s.centre, side(Math.max(...s.halfWidths)), side(Math.max(...s.halfWidths)), buildFootprintIndex([], 50), kerbs)
       .map((ring) => ({ ring, firm: true }))),
   }))
   const spans: PlanSpan[] = net.spans.map((s) => {
@@ -82,6 +82,13 @@ const covers = (tris: P2[][], p: P2, slack: number): number => tris.filter((t) =
   return ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / l > slack
 })).length
 
+/** On what a ring goes round, and beside no road but the one that ends at the ring. */
+const onIsland = (site: Site, p: P2): boolean => islandSurfaces(street(site).surfaces.kerbs.map((k) => ({ ...k, kerbed: [...k.kerbed] })), [])
+  .some((i) => i.outer.reduce((c, a, k) => {
+    const b = i.outer[(k + 1) % i.outer.length]
+    return (a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x ? !c : c
+  }, false))
+
 const SITES: Site[] = ['hairpins', 'dualCarriageway', 'splitRoundabout', 'smallRoundabout', 'gore']
 
 describe('the carriageway of a real junction is one surface', () => {
@@ -101,6 +108,8 @@ describe('the carriageway of a real junction is one surface', () => {
         if (l < 0.5) continue
         const h = (s.halfWidths[i] + (s.halfWidths[i + 1] - s.halfWidths[i]) * t) * side
         const p = { x: a.x + (b.x - a.x) * t - ((b.y - a.y) / l) * h, y: a.y + (b.y - a.y) * t + ((b.x - a.x) / l) * h }
+        // A road ends on a ring's centreline; its end does not bite the island.
+        if (!surfaces.onCarriageway(p.x, p.y) && onIsland(site, p)) continue
         // Everywhere a mapped road runs there is asphalt, and only once.
         expect(covers(tris, p, -2e-3)).toBeGreaterThanOrEqual(1)
         expect(covers(tris, p, 2e-3)).toBeLessThanOrEqual(1)
@@ -127,6 +136,21 @@ describe('the carriageway of a real junction is one surface', () => {
     const kerbs = surfaces.kerbs.map((k) => ({ ...k, kerbed: [...k.kerbed] }))
     const islands = islandSurfaces(kerbs, []).map((p) => ringAreaM2(p.outer)).sort((a, b) => b - a)
     expect(islands[0]).toBeGreaterThan(3000)
+  })
+
+  it('keeps the island whole where wide roads end at its ring, and no crumb of kerb in the road', () => {
+    const { net, surfaces, spans } = street('splitRoundabout')
+    const ring = spans.filter((s) => s.roundabout)
+    const ringEdge = (p: P2): number => Math.min(...ring.flatMap((s) => s.centre.slice(1).map((b, i) => {
+      const a = s.centre[i], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1
+      const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2))
+      return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t) - (s.halfWidths[i] + (s.halfWidths[i + 1] - s.halfWidths[i]) * t)
+    })))
+    expect(net.spans.length).toBeGreaterThan(ring.length)
+    const holes = surfaces.kerbs.filter((k) => k.closed && ringAreaM2(k.points) < 0)
+    const island = holes.reduce((a, b) => (ringAreaM2(a.points) < ringAreaM2(b.points) ? a : b))
+    for (const p of island.points) expect(ringEdge(p)).toBeLessThan(0.7)
+    for (const h of holes) expect(-ringAreaM2(h.points)).toBeGreaterThan(11.9)
   })
 
   it('has a bend for every bend, and no spike: the outline stays near its street', () => {
@@ -251,5 +275,29 @@ describe('a street laid on uneven ground', () => {
       for (const n of edges.values()) expect(n).toBe(1)
       expect(worst).toBeLessThan(0.25)
     }
+  })
+})
+
+describe('what is left between two paved things', () => {
+  const box = (x0: number, y0: number, x1: number, y1: number): P2[] => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]
+  const lay = (extra: Partial<Parameters<typeof streetSurfaceSteps>[0]>): StreetSurfaces => runToEnd(streetSurfaceSteps({
+    spans: [{ centre: [{ x: 5, y: 50 }, { x: 95, y: 50 }], halfWidths: [4, 4], key: '' }], caps: [], walks: [], soft: [],
+    pavement: [{ ring: box(5, 54, 95, 57), firm: true }], floors: [box(5, 60, 95, 80)], ...extra,
+  }))
+  const paved = (s: StreetSurfaces, p: P2): boolean => covers(triangles(s.pavement), p, 0) > 0
+
+  it('is paved up to the square behind the pavement', () => expect(paved(lay({}), { x: 50, y: 58.5 })).toBe(true))
+  it('stays open when it is wide, and when a garden is mapped there', () => {
+    expect(paved(lay({ floors: [box(5, 64, 95, 80)] }), { x: 50, y: 60 })).toBe(false)
+    expect(paved(lay({ soft: [box(5, 57, 95, 60)] }), { x: 50, y: 58.5 })).toBe(false)
+  })
+  it('ends setts where the asphalt street begins', () => {
+    const { carriageway } = lay({ spans: [
+      { centre: [{ x: 5, y: 50 }, { x: 95, y: 50 }], halfWidths: [4, 4], key: '' },
+      { centre: [{ x: 50, y: 50 }, { x: 50, y: 95 }], halfWidths: [3, 3], key: 'setts', inset: [4, 0] },
+    ] })
+    const of = (key: string, p: P2): number => covers(triangles(carriageway.find((c) => c.key === key)!.polygons), p, 0)
+    expect([of('', { x: 49, y: 52 }), of('setts', { x: 49, y: 52 })]).toEqual([1, 0])
+    expect([of('', { x: 49, y: 60 }), of('setts', { x: 49, y: 60 })]).toEqual([0, 1])
   })
 })

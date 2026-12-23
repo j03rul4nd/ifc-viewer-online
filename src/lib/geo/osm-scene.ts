@@ -75,7 +75,7 @@ import {
   type P2, type StreetSurfaces, type SurfacePolygon,
 } from './street-surface'
 import { groundCaps, groundRuns, groundTest, type GroundTest, type SurfaceSpan, type SurfaceStrip } from './street-plan'
-import { crossingGrid, kerbRuns, KERB_HEIGHT_M, type CrossingAxis } from './street-kerbs'
+import { crossingGrid, kerbRuns, type KerbRun, KERB_HEIGHT_M, type CrossingAxis } from './street-kerbs'
 import { ASPHALT_TONE, SIDEWALK_TONE } from './sidewalks'
 import { drivesOnLeft } from './driving-side'
 import { reservedLanes } from './lane-tags'
@@ -1653,11 +1653,13 @@ const DROPPED_KERB_TONE: [number, number, number] = [0.62, 0.56, 0.47]
 /** How far a street surface may stand off the ground it lies on, metres. */
 const DRAPE_TOLERANCE_M = 0.05
 /** Triangles laid between two pauses. */
-const SURFACE_TRIANGLES_PER_STEP = 3000
+const SURFACE_TRIANGLES_PER_STEP = 1000
 /** The strip behind a kerb where the street has no pavement to speak of, metres. */
 const KERB_VERGE_M = 0.5
 /** How much wider than usual a pavement may be found, up to the façade, metres. */
 const PAVEMENT_STRETCH_M = 5
+/** And how much towards a kerb, where a sidewalk is mapped well back from it. */
+const KERB_STRETCH_M = 11
 
 /** Sauló, Barcelona's park-path sand. */
 const SAULO_TONE: [number, number, number] = [0.76, 0.66, 0.49]
@@ -1918,8 +1920,10 @@ export function* linearLayerSteps(
       if (f.kind !== 'building' || !f.ring || f.style.openCanopy) continue
       if ((f.height.minHeightM ?? 0) > 2) continue
       rings.push(projectRing(f.ring))
+      if (rings.length % 400 === 0) yield
     }
     for (const r of opts.solidFootprints ?? []) rings.push(r)
+    yield
     const index = footprints = buildFootprintIndex(rings, 50 * mToN)
     yield
     if (index.size === 0) return net.spans
@@ -2946,6 +2950,21 @@ export function* linearLayerSteps(
         }
         return key
       }
+      // Setts end where the asphalt street they run into begins, not in the
+      // middle of the junction; through a node they go on in, they stay.
+      const met = new Map<string, string[]>()
+      const nodeKey = (p: THREE.Vector2): string => `${Math.round(p.x / mToN)}:${Math.round(p.y / mToN)}`
+      if (cls === 'vehicular') for (const s of net.spans) {
+        for (const p of [s.centre[0], s.centre[s.centre.length - 1]]) {
+          const k = nodeKey(p), list = met.get(k)
+          if (list) list.push(keyOf(s.sourceId))
+          else met.set(k, [keyOf(s.sourceId)])
+        }
+      }
+      const endsAt = (p: THREE.Vector2, key: string): boolean => {
+        const list = met.get(nodeKey(p)) ?? []
+        return list.length > 1 && list.filter((k) => k === key).length < 2
+      }
       for (const span of net.spans) {
         yield
         const st = featureById.get(span.sourceId)?.style
@@ -2964,14 +2983,22 @@ export function* linearLayerSteps(
         for (const run of runs) {
           const strip = toStrip(run)
           if (cls === 'vehicular') {
-            spans.push({ ...strip, ring: st?.roundabout, key: keyOf(span.sourceId) })
+            const key = keyOf(span.sourceId), a = span.centre[0], b = span.centre[span.centre.length - 1]
+            const at = (p: P2, q: P2): boolean => Math.abs(p.x - q.x) + Math.abs(p.y - q.y) < 1e-3 * mToN
+            const inset: [number, number] | undefined = key ? [
+              at(run.centre[0], a) && endsAt(a, key) ? span.trimStart / mToN : 0,
+              at(run.centre[run.centre.length - 1], b) && endsAt(b, key) ? span.trimEnd / mToN : 0,
+            ] : undefined
+            spans.push({ ...strip, ring: st?.roundabout, key, inset })
             if (side && (town || (side.stated && side.left + side.right > 0))) {
               const half = Math.max(...strip.halfWidths)
               measure.push({ centre: strip.centre, left: reachOf(side.left, half), right: reachOf(side.right, half), firm: side.stated })
             }
           } else if (st?.sidewalkWay) {
             const half = Math.max(...strip.halfWidths)
-            const walk: PavementSide = { from: 0, width: half, reach: half + PAVEMENT_STRETCH_M }
+            const walk: PavementSide = {
+              from: 0, width: half, reach: half + PAVEMENT_STRETCH_M, kerbReach: inTown(span) ? half + KERB_STRETCH_M : undefined,
+            }
             measure.push({ centre: strip.centre, left: walk, right: walk, firm: true })
           }
           else walks.push({ ...strip, key: keyOf(span.sourceId) })
@@ -2987,16 +3014,39 @@ export function* linearLayerSteps(
         if (walk) walkCaps.push({ ...c, key: keyOf(walk) })
       }
     }
-    const soft = features.filter((f) => f.ring && !f.isSea && (f.kind === 'green' || f.kind === 'water' || f.kind === 'sand'))
-      .map((f) => projectRing(f.ring!).map(toLocal))
+    const localRings = function* (list: ReadonlyArray<OsmFeature>): Steps<P2[][]> {
+      const out: P2[][] = []
+      for (const f of list) {
+        out.push(projectRing(f.ring!).map(toLocal))
+        if (out.length % 400 === 0) yield
+      }
+      yield
+      return out
+    }
+    const soft = yield* localRings(features.filter((f) => f.ring && !f.isSea && (f.kind === 'green' || f.kind === 'water' || f.kind === 'sand')))
     const metric = (rings: ReadonlyArray<ReadonlyArray<P2>>): FootprintIndex => buildFootprintIndex(rings, 50)
-    const walls = metric(features.filter((f) => f.kind === 'building' && f.ring && (f.height.minHeightM ?? 0) <= 2)
-      .map((f) => projectRing(f.ring!).map(toLocal)))
-    const kerbs = metric(spans.flatMap((s) => stripRings(s.centre, s.halfWidths)))
+    const floors = yield* localRings(features.filter((f) => f.kind === 'road' && f.ring && f.widthM === undefined && f.vertical?.structure !== 'tunnel'))
+    const walls = metric(yield* localRings(features.filter((f) => f.kind === 'building' && f.ring && (f.height.minHeightM ?? 0) <= 2)))
     yield
+    const edges: P2[][] = []
+    for (let i = 0; i < spans.length; i++) {
+      if (i % 200 === 199) yield
+      edges.push(...stripRings(spans[i].centre, spans[i].halfWidths))
+    }
+    yield
+    const kerbs = metric(edges)
+    yield
+    const gardens = metric(soft)
+    yield
+    const asMapped = (side: PavementSide | null): PavementSide | null => side && { from: side.from, width: side.width, reach: 0 }
     for (const m of measure) {
       yield
-      for (const ring of pavementRings(m.centre, m.left, m.right, [walls, kerbs])) pavement.push({ ring, firm: m.firm })
+      // Only the width somebody stated holds against a garden; what it was
+      // stretched by gives way, or it would pave the grass beside the kerb.
+      const xs = m.centre.map((p) => p.x), ys = m.centre.map((p) => p.y), by = 15
+      const split = m.firm && gardens.query(Math.min(...xs) - by, Math.min(...ys) - by, Math.max(...xs) + by, Math.max(...ys) + by).length > 0
+      if (split) for (const ring of pavementRings(m.centre, asMapped(m.left), asMapped(m.right), walls, kerbs)) pavement.push({ ring, firm: true })
+      for (const ring of pavementRings(m.centre, m.left, m.right, walls, kerbs)) pavement.push({ ring, firm: m.firm && !split })
     }
     gores = findGores((nets.vehicular?.spans ?? []).flatMap((span) => {
       const st = featureById.get(span.sourceId)?.style
@@ -3004,7 +3054,7 @@ export function* linearLayerSteps(
       return [{ ...toStrip(span), link: !!st.link }]
     }))
     yield
-    const surfaces = yield* streetSurfaceSteps({ spans, caps, patches: gores.map((g) => g.outline), pavement, walks, walkCaps, overPavement, soft })
+    const surfaces = yield* streetSurfaceSteps({ spans, caps, patches: gores.map((g) => g.outline), pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
     streetLooks = looks
     for (const c of surfaces.carriageway) {
@@ -3026,7 +3076,12 @@ export function* linearLayerSteps(
     const near = crossingGrid(crossingAxes())
     const islands = islandSurfaces(s.kerbs, streetSoft)
     yield
-    const runs = s.kerbs.flatMap((k) => kerbRuns(k, near))
+    const runs: KerbRun[] = []
+    let worked = 0
+    for (const k of s.kerbs) {
+      runs.push(...kerbRuns(k, near))
+      if ((worked += k.points.length) > 1000) { worked = 0; yield }
+    }
     yield
     const face = gain(KERB_TONE, KERB_FACE_SHADE)
     const strip = (
@@ -3081,6 +3136,7 @@ export function* linearLayerSteps(
     const net = nets.vehicular
     if (!net) return null
     for (const span of net.spans) {
+      if (planSpans.size % 200 === 199) yield
       const st = featureById.get(span.sourceId)?.style
       const v = opts.vertical?.get(span.sourceId)
       const off = v && v.structure !== 'ground' && v.structure !== 'covered'
@@ -3501,7 +3557,12 @@ export function* linearLayerSteps(
   // The elevation drops from quay to water inside one cell, and a floor that
   // follows it exactly had a dark facet per triangle all along the edge.
   const floorNormals = geometry.getAttribute('normal') as THREE.BufferAttribute
-  for (const [start, end] of levelFloors) for (let v = start; v < end; v++) floorNormals.setXYZ(v, 0, 0, 1)
+  for (const [start, end] of levelFloors) {
+    for (let v = start; v < end; v++) {
+      floorNormals.setXYZ(v, 0, 0, 1)
+      if (v % 100_000 === 0) yield
+    }
+  }
   yield
   geometry.computeBoundingSphere()
   yield

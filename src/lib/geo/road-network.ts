@@ -816,10 +816,13 @@ export function* roadNetworkSteps(
     }
     if (arms.length > 2) {
       // A lane gained or lost at a side street is still a taper, not a step.
+      const onRing = (arm: (typeof arms)[number]): boolean => !!ways[edges[arm.edge].wayIndex].roundabout
       for (const a of arms) {
         let on = 0
         for (const b of arms) {
-          if (b !== a && a.dir.dot(b.dir) < -ONWARD_COS && b.halfWidth > a.halfWidth
+          // Round a ring the way on is the ring, however tight it turns.
+          const straight = onRing(a) && onRing(b) ? 0 : ONWARD_COS
+          if (b !== a && a.dir.dot(b.dir) < -straight && b.halfWidth > a.halfWidth
             && b.halfWidth < a.halfWidth * ONWARD_MAX_RATIO) on = Math.max(on, b.halfWidth)
         }
         if (a.atStart) onwardStart[a.edge] = on

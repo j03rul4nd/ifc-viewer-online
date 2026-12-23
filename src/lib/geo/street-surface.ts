@@ -39,6 +39,8 @@ export interface SurfaceSpan {
   ring?: boolean
   /** What it is paved in: spans of one key share a tone. '' is plain asphalt. */
   key: string
+  /** Metres at each end where its paving gives way to the street it runs into. */
+  inset?: readonly [number, number]
 }
 
 /** A path, a cycle track, a mapped sidewalk: a strip that gives way to asphalt. */
@@ -65,6 +67,8 @@ export interface StreetSurfaceInput {
   overPavement?: ReadonlySet<string>
   /** Ground somebody mapped as something else: gardens, water, sand. */
   soft: ReadonlyArray<ReadonlyArray<P2>>
+  /** Floors drawn elsewhere (squares, esplanades): a strip may close against them. */
+  floors?: ReadonlyArray<ReadonlyArray<P2>>
 }
 
 export interface SurfacePolygon { outer: P2[]; holes: P2[][] }
@@ -92,6 +96,8 @@ export interface StreetSurfaces {
 const TILE_M = 100
 /** Context read around a tile. Wider than any corner it decides on. */
 const MARGIN_M = 18
+/** What only has to reach past a seam needs less, and costs less to join. */
+const NEAR_MARGIN_M = 13
 const MM = 1000
 /** Clefts narrower than twice this are drawing noise, never a kerb. */
 const SLIVER_M = 0.6
@@ -107,8 +113,18 @@ const ARC_TOLERANCE_M = 0.05
 const MIN_PIECE_M2 = 0.6
 /** A gap in the pavement smaller than this is where two strips failed to meet. */
 const MIN_PAVEMENT_HOLE_M2 = 4
-/** A hole in the asphalt smaller than this is noise between ribbons. */
-const MIN_HOLE_M2 = 3
+/** A hole in the asphalt smaller than this is noise between ribbons, not an island. */
+const MIN_HOLE_M2 = 12
+/** A hole this small is a refuge or a splitter, whatever goes round it. */
+const SMALL_ISLAND_M2 = 160
+/** But a mini-roundabout's island may be this small. */
+const MIN_RING_HOLE_M2 = 3
+/**
+ * Half the widest strip left between two paved things that is paved too.
+ * Estimated: nobody maps the leftover between a sidewalk and the square behind
+ * it, and unpaved ground there would have been mapped as a garden.
+ */
+const SEAM_M = 2.2
 
 const mm = (v: number): number => Math.round(v * MM)
 const toPath = (ring: ReadonlyArray<P2>): Path => ring.map((p) => ({ X: mm(p.x), Y: mm(p.y) }))
@@ -210,6 +226,26 @@ export function stripRings(
   return rings
 }
 
+/** A strip without its first and last metres. Null when nothing is left. */
+function shorten(s: { centre: ReadonlyArray<P2>; halfWidths: ReadonlyArray<number> }, start: number, end: number): { centre: P2[]; halfWidths: number[] } | null {
+  const at = [0]
+  for (let i = 1; i < s.centre.length; i++) at.push(at[i - 1] + Math.hypot(s.centre[i].x - s.centre[i - 1].x, s.centre[i].y - s.centre[i - 1].y))
+  const last = at[at.length - 1] - end
+  if (last - start < 0.5) return null
+  const centre: P2[] = [], halfWidths: number[] = []
+  const put = (d: number): void => {
+    let i = 1
+    while (i < at.length - 1 && at[i] < d) i++
+    const t = (d - at[i - 1]) / (at[i] - at[i - 1] || 1), a = s.centre[i - 1], b = s.centre[i]
+    centre.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+    halfWidths.push(s.halfWidths[i - 1] + (s.halfWidths[i] - s.halfWidths[i - 1]) * t)
+  }
+  put(start)
+  for (let i = 1; i < at.length - 1; i++) if (at[i] > start + 0.01 && at[i] < last - 0.01) { centre.push(s.centre[i]); halfWidths.push(s.halfWidths[i]) }
+  put(last)
+  return { centre, halfWidths }
+}
+
 // ── Clipper, in the four forms used here ───────────────────────────────────────
 
 function union(paths: Paths): Paths {
@@ -238,6 +274,18 @@ function offset(paths: Paths, metres: number): Paths {
   c.AddPaths(paths, JoinType.jtMiter, EndType.etClosedPolygon)
   c.Execute(out, metres * MM)
   return out
+}
+
+const rectOf = (x0: number, y0: number, x1: number, y1: number, by = 0): Path =>
+  [{ X: x0 - by, Y: y0 - by }, { X: x1 + by, Y: y0 - by }, { X: x1 + by, Y: y1 + by }, { X: x0 - by, Y: y1 + by }]
+
+/** Everything around a tile, to cut with: one sweep instead of two. */
+function frameOf(x0: number, y0: number, x1: number, y1: number): Paths {
+  const far = 20_000 * MM
+  return [
+    rectOf(x0 - far, y0 - far, x1 + far, y0), rectOf(x0 - far, y1, x1 + far, y1 + far),
+    rectOf(x0 - far, y0, x0, y1), rectOf(x1, y0, x1 + far, y1),
+  ]
 }
 
 /** Out and back in, mitred: narrow clefts fill, every real corner comes back. */
@@ -343,14 +391,30 @@ function cornerPatches(outline: Paths): Path[] {
   return out
 }
 
-/** Fill the slivers and round the inside corners, leaving medians open. */
-export function closeOutline(raw: Paths): Paths {
-  const shape = close(raw, SLIVER_M).filter((p) => {
+/**
+ * Fill the slivers and round the inside corners, leaving medians open.
+ * `island` says of a small hole that it is a roundabout's.
+ */
+export function closeOutline(raw: Paths, island: (hole: Path) => boolean = () => false): Paths {
+  const worth = (p: Path): boolean => {
     const a = Clipper.Area(p) / (MM * MM)
-    return a > 0 ? a > MIN_PIECE_M2 : a < -MIN_HOLE_M2
-  })
+    return a > 0 ? a > MIN_PIECE_M2 : a < -MIN_HOLE_M2 || (a < -MIN_RING_HOLE_M2 && island(p))
+  }
+  const shape = close(raw, SLIVER_M).filter(worth)
   const patches = cornerPatches(shape)
-  return patches.length ? union([...shape, ...patches]) : shape
+  // The patches eat into the smallest holes, so they are asked about again.
+  return patches.length ? union([...shape, ...patches]).filter(worth) : shape
+}
+
+/**
+ * What the rings go round. A wide road ends ON the ring's centreline, so its end
+ * and its cap reach over the inner kerb and bite the island; the kerb is the
+ * ring's alone. Whole rings, whatever number of ways they are drawn in.
+ */
+function ringIslands(rings: Paths): Boxed[] {
+  return close(union(rings), SLIVER_M)
+    .filter((p) => { const a = -Clipper.Area(p) / (MM * MM); return a > MIN_RING_HOLE_M2 && a < RING_ISLAND_MAX_M2 })
+    .map((p) => boxed(ccw(p)))
 }
 
 /** Is a point inside a set of rings (even-odd)? Bucketed by row. */
@@ -381,6 +445,13 @@ class RingTest {
     }
     return inside
   }
+}
+
+/** Is there something of `test` beside segment `i`? Asphalt is on the left, so its pavement is a step to the RIGHT. */
+function beside(test: RingTest, path: Path, i: number, step: number): boolean {
+  const a = path[i], b = path[(i + 1) % path.length]
+  const dx = b.X - a.X, dy = b.Y - a.Y, len = Math.hypot(dx, dy) || 1
+  return test.has((a.X + b.X) / 2 + (dy / len) * step * MM, (a.Y + b.Y) / 2 - (dx / len) * step * MM)
 }
 
 /** Pieces of outline, joined end to end across the tiles that cut them. */
@@ -439,6 +510,10 @@ function* chainKerbs(pieces: ReadonlyArray<KerbLine>): Steps<KerbLine[]> {
 
 interface Tile {
   roads: Path[]
+  /** The roads that end at a ring, not in it: kept off its island. */
+  arms: Path[]
+  islands: Path[]
+  floors: Path[]
   keyed: Map<string, Path[]>
   bands: Path[]
   firm: Path[]
@@ -450,9 +525,10 @@ interface Tile {
 /** Join everything at ground level into the surfaces a street is made of. */
 export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurfaces> {
   const tiles = new Map<string, Tile>()
-  const T = TILE_M * MM, M = MARGIN_M * MM
-  const put = (ring: ReadonlyArray<P2>, into: (t: Tile, path: Path) => void, create = true): void => {
+  const T = TILE_M * MM
+  const put = (ring: ReadonlyArray<P2>, into: (t: Tile, path: Path) => void, create = true, margin = MARGIN_M): void => {
     if (ring.length < 3) return
+    const M = margin * MM
     const path = ccw(toPath(ring))
     const b = boxed(path)
     for (let i = Math.floor((b.minX - M) / T); i <= Math.floor((b.maxX + M) / T); i++) {
@@ -461,7 +537,7 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
         let t = tiles.get(id)
         if (!t) {
           if (!create) continue
-          tiles.set(id, t = { roads: [], keyed: new Map(), bands: [], firm: [], rings: [], walks: new Map(), soft: [] })
+          tiles.set(id, t = { roads: [], arms: [], islands: [], floors: [], keyed: new Map(), bands: [], firm: [], rings: [], walks: new Map(), soft: [] })
         }
         into(t, path)
       }
@@ -474,29 +550,49 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
   }
 
   let n = 0
+  const islands = ringIslands(input.spans.filter((s) => s.ring)
+    .flatMap((s) => stripRings(s.centre, s.halfWidths)).map((r) => ccw(toPath(r))))
+  yield
+  /** Does it run INTO an island, like the tram road that cuts a roundabout in two? */
+  const enters = (line: ReadonlyArray<P2>): boolean => islands.some((b) => line.some((p) => {
+    const at = { X: mm(p.x), Y: mm(p.y) }
+    return at.X > b.minX && at.X < b.maxX && at.Y > b.minY && at.Y < b.maxY && Clipper.PointInPolygon(at, b.path) === 1
+  }))
+  const asArm = (t: Tile, p: Path): void => { t.arms.push(p) }, asRoad = (t: Tile, p: Path): void => { t.roads.push(p) }
   for (const s of input.spans) {
     if (++n % 40 === 0) yield
+    const cut = !!s.key && !!s.inset && s.inset[0] + s.inset[1] > 0
+    if (cut) {
+      const kept = shorten(s, s.inset![0], s.inset![1])
+      if (kept) for (const ring of stripRings(kept.centre, kept.halfWidths)) put(ring, putKeyed('keyed', s.key))
+    }
+    const own = s.ring || islands.length === 0 || enters(s.centre) ? asRoad : asArm
     for (const ring of stripRings(s.centre, s.halfWidths)) {
-      put(ring, (t, p) => { t.roads.push(p) })
-      if (s.key) put(ring, putKeyed('keyed', s.key))
+      put(ring, own)
+      if (s.key && !cut) put(ring, putKeyed('keyed', s.key))
       if (s.ring) put(ring, (t, p) => { t.rings.push(p) })
     }
   }
-  for (const c of input.caps) if (c.radius > 0) put(disc(c.at, c.radius), (t, p) => { t.roads.push(p) })
+  for (const c of input.caps) if (c.radius > 0) put(disc(c.at, c.radius), enters([c.at]) ? asRoad : asArm)
+  for (const b of islands) put(fromPath(b.path), (t, p) => { t.islands.push(p) }, false)
   for (const ring of input.patches ?? []) put(ring, (t, p) => { t.roads.push(p) })
   yield
   for (const piece of input.pavement) {
     if (++n % 200 === 0) yield
-    put(piece.ring, (t, p) => { (piece.firm ? t.firm : t.bands).push(p) })
+    put(piece.ring, (t, p) => { (piece.firm ? t.firm : t.bands).push(p) }, true, NEAR_MARGIN_M)
   }
   for (const s of input.walks) {
     if (++n % 40 === 0) yield
-    for (const ring of stripRings(s.centre, s.halfWidths)) put(ring, putKeyed('walks', s.key))
+    for (const ring of stripRings(s.centre, s.halfWidths)) put(ring, putKeyed('walks', s.key), true, NEAR_MARGIN_M)
   }
-  for (const c of input.walkCaps ?? []) put(disc(c.at, c.radius), putKeyed('walks', c.key))
+  for (const c of input.walkCaps ?? []) put(disc(c.at, c.radius), putKeyed('walks', c.key), true, NEAR_MARGIN_M)
   for (const ring of input.soft) {
     if (++n % 40 === 0) yield
-    put(ring, (t, p) => { t.soft.push(p) }, false)
+    put(ring, (t, p) => { t.soft.push(p) }, false, NEAR_MARGIN_M)
+  }
+  for (const ring of input.floors ?? []) {
+    if (++n % 40 === 0) yield
+    put(ring, (t, p) => { t.floors.push(p) }, false, NEAR_MARGIN_M)
   }
 
   const carriageway = new Map<string, SurfacePolygon[]>()
@@ -514,10 +610,16 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
     yield
     const [ti, tj] = id.split(':').map(Number)
     const x0 = ti * T, y0 = tj * T, x1 = x0 + T, y1 = y0 + T
-    const rect: Paths = [[{ X: x0, Y: y0 }, { X: x1, Y: y0 }, { X: x1, Y: y1 }, { X: x0, Y: y1 }]]
-    const raw = union(tile.roads)
+    const rect: Paths = [rectOf(x0, y0, x1, y1)]
+    const raw = union(tile.islands.length
+      ? [...clip(ClipType.ctDifference, union(tile.arms), tile.islands), ...tile.roads] : [...tile.roads, ...tile.arms])
     yield
-    const shape = closeOutline(raw)
+    const around = new RingTest(tile.rings.length ? union(tile.rings) : [])
+    const shape = closeOutline(raw, (hole) => {
+      let on = 0
+      for (let i = 0; i < hole.length; i++) if (beside(around, hole, i, -0.8)) on++
+      return on * 2 > hole.length
+    })
     yield
     // Coordinates a hair apart make slivers and nothing else.
     const outline = Clipper.CleanPolygons(shape, 0.015 * MM).filter((p) => p.length >= 3)
@@ -537,42 +639,53 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
       : polygons(ClipType.ctUnion, own, []))
     yield
 
+    // Paths of one winding need no union to be cut WITH, only to be asked about:
+    // each union here is a sweep of the whole tile.
     let band: Paths = []
+    const outside = [...outline, ...frameOf(x0, y0, x1, y1)]
     if (tile.bands.length || tile.firm.length) {
       band = union([...tile.bands, ...tile.firm])
       yield
-      const kept = tile.soft.length && tile.bands.length
-        ? union([...clip(ClipType.ctDifference, union(tile.bands), tile.soft), ...tile.firm]) : band
-      const inTile = clip(ClipType.ctIntersection, kept, rect)
-      for (const p of polygons(ClipType.ctDifference, inTile, outline)) {
+      const near = [rectOf(x0, y0, x1, y1, NEAR_MARGIN_M * MM)]
+      const hard = clip(ClipType.ctIntersection, [...band, ...outline, ...tile.floors, ...[...tile.walks.values()].flat()], near)
+      yield
+      const wide = offset(hard, SEAM_M)
+      yield
+      // A patch this small with streets and pavement all round is their floor too.
+      const joined = offset(wide, -SEAM_M).filter((p) => { const a = Clipper.Area(p) / (MM * MM); return a > 0 || a < -SMALL_ISLAND_M2 })
+      yield
+      // The leftover strips between the pavement and what else is paved.
+      const seams = clip(ClipType.ctDifference, joined, [...hard, ...tile.soft, ...outside])
+        .filter((p) => Math.abs(Clipper.Area(p)) > MIN_PIECE_M2 * MM * MM)
+      yield
+      const loose = tile.soft.length && tile.bands.length ? (tile.firm.length ? union(tile.bands) : band) : null
+      yield
+      if (seams.length) band = union([...band, ...seams])
+      yield
+      const kept = loose ? union([...clip(ClipType.ctDifference, loose, tile.soft), ...tile.firm, ...seams]) : band
+      yield
+      for (const p of polygons(ClipType.ctDifference, kept, outside)) {
         p.holes = p.holes.filter((h) => Math.abs(ringAreaM2(h)) > MIN_PAVEMENT_HOLE_M2)
         pavement.push(p)
       }
       yield
     }
     for (const [key, rings] of tile.walks) {
-      const under = input.overPavement?.has(key) || band.length === 0 ? outline : union([...outline, ...band])
-      add(walks, key, polygons(ClipType.ctDifference, clip(ClipType.ctIntersection, union(rings), rect), under))
+      const under = input.overPavement?.has(key) ? outside : [...outside, ...band]
+      add(walks, key, polygons(ClipType.ctDifference, rings, under))
       yield
     }
 
     // The outline this tile owns, without the cuts the tile itself made.
     const behind = new RingTest(band)
-    const around = new RingTest(tile.rings.length ? union(tile.rings) : [])
     for (const path of own) {
       const m = path.length
       const seam = (i: number): boolean => {
         const a = path[i], b = path[(i + 1) % m]
         return (a.X === b.X && (a.X === x0 || a.X === x1)) || (a.Y === b.Y && (a.Y === y0 || a.Y === y1))
       }
-      // Asphalt is on the left, so the pavement is a step to the right.
-      const beside = (test: RingTest, i: number, step: number): boolean => {
-        const a = path[i], b = path[(i + 1) % m]
-        const dx = b.X - a.X, dy = b.Y - a.Y, len = Math.hypot(dx, dy) || 1
-        return test.has((a.X + b.X) / 2 + (dy / len) * step * MM, (a.Y + b.Y) / 2 - (dx / len) * step * MM)
-      }
-      const kerbed = (i: number): boolean => beside(behind, i, 0.25)
-      const ringed = (i: number): boolean => beside(around, i, -0.8)
+      const kerbed = (i: number): boolean => beside(behind, path, i, 0.25)
+      const ringed = (i: number): boolean => beside(around, path, i, -0.8)
       let first = -1
       for (let i = 0; i < m; i++) if (seam(i)) { first = i; break }
       const pts = fromPath(path)
@@ -609,8 +722,6 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
 
 /** Square metres of island a ring road may hold. Past it, it is a district. */
 const RING_ISLAND_MAX_M2 = 9000
-/** A hole this small is a refuge or a splitter, whatever goes round it. */
-const SMALL_ISLAND_M2 = 160
 
 /**
  * The outline's holes that are islands, minus what somebody mapped inside.
@@ -620,6 +731,7 @@ const SMALL_ISLAND_M2 = 160
  */
 export function islandSurfaces(kerbs: KerbLine[], soft: ReadonlyArray<ReadonlyArray<P2>>): SurfacePolygon[] {
   const out: SurfacePolygon[] = []
+  let gardens: Boxed[] | null = null
   for (const k of kerbs) {
     if (!k.closed || k.points.length < 3) continue
     const area = -ringAreaM2(k.points)
@@ -634,8 +746,8 @@ export function islandSurfaces(kerbs: KerbLine[], soft: ReadonlyArray<ReadonlyAr
     if (!roundabout && area > SMALL_ISLAND_M2) continue
     k.kerbed.fill(true)
     const path = ccw(toPath(k.points)), box = boxed(path)
-    const inside = soft.map((r) => boxed(ccw(toPath(r))))
-      .filter((b) => b.minX < box.maxX && b.maxX > box.minX && b.minY < box.maxY && b.maxY > box.minY).map((b) => b.path)
+    gardens ??= soft.map((r) => boxed(ccw(toPath(r))))
+    const inside = gardens.filter((b) => b.minX < box.maxX && b.maxX > box.minX && b.minY < box.maxY && b.maxY > box.minY).map((b) => b.path)
     out.push(...polygons(ClipType.ctDifference, [path], inside))
   }
   return out

@@ -25,6 +25,8 @@ export interface PavementSide {
   width: number
   /** The furthest it may be stretched to meet a façade. */
   reach: number
+  /** The same towards a kerb, which leaves no doubt what lies between. */
+  kerbReach?: number
 }
 
 /** A side may not widen faster than this along the street: a wall's recess is not a spike. */
@@ -33,7 +35,7 @@ const MAX_SLOPE = 0.6
 /** One side (or both) of a line as pavement pieces. They overlap; a union joins them. */
 export function pavementRings(
   centre: ReadonlyArray<P2>, left: PavementSide | null, right: PavementSide | null,
-  stops: ReadonlyArray<FootprintIndex>,
+  walls: FootprintIndex, kerbs: FootprintIndex,
 ): P2[][] {
   const line = centre.filter((p, i) => i === 0 || Math.hypot(p.x - centre[i - 1].x, p.y - centre[i - 1].y) > 0.05)
   if (line.length < 2) return []
@@ -71,8 +73,9 @@ export function pavementRings(
       const dir = { x: (out[i].x / l) * sign, y: (out[i].y / l) * sign }
       // From just outside its own kerb: the strip's own street is not a stop.
       const o = { x: p.x + dir.x * (side.from + 0.05), y: p.y + dir.y * (side.from + 0.05) }
-      let hit = Infinity
-      for (const index of stops) hit = Math.min(hit, reachTo(index, o, dir, side.reach))
+      const far = Math.max(side.reach, side.kerbReach ?? 0)
+      const wall = reachTo(walls, o, dir, far), kerb = reachTo(kerbs, o, dir, far)
+      const hit = kerb <= wall ? kerb : wall <= side.reach ? wall : Infinity
       return side.from + (hit === Infinity ? side.width : hit + UNDER_WALL_M)
     })
     const floor = side.from + side.width
