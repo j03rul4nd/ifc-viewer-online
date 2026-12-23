@@ -27,6 +27,7 @@ import { modelRegistry } from '../../lib/model-registry'
 import { createLogger } from '../../lib/logger'
 import { facilityKindFromTree } from '../../lib/geo/context-suppression'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
+import { filedBounds } from './filed-bounds'
 import { resolvePlacement, placementFromExtraction, savePlacement, siteCoordinatesFor } from '../../lib/geo/placement'
 import { registerCustomProj4, resolveCrs } from '../../lib/geo/crs'
 import {
@@ -571,7 +572,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const viewer = viewerApiRef.current
     if (!viewer) return
     const cacheKey = modelRegistry.get(activeModelId)?.opfsCacheKey ?? null
-    const bounds = viewer.getModelBounds(activeModelId)
+    const bounds = filedBounds(viewer, activeModelId)
     const resolved = resolvePlacement(cacheKey, g, bounds)
     if (resolved.ok) {
       await enableWithPlacement(resolved.value, g)
@@ -632,7 +633,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const g = useGeoStore.getState().georefByModel[activeModelId]
     if (!g) return false
     const patched: GeorefExtraction = { ...g, epsgCode: code || g.epsgCode }
-    const r = placementFromExtraction(patched, viewer.getModelBounds(activeModelId))
+    const r = placementFromExtraction(patched, filedBounds(viewer, activeModelId))
     if (!r.ok) return false
     setFlow(null)
     const cacheKey = modelRegistry.get(activeModelId)?.opfsCacheKey
@@ -806,7 +807,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const g = activeModelId ? s.georefByModel[activeModelId] : null
     if (refuseWithoutIfc(activeModelId)) return
     if (!placement || !activeModelId || !g?.siteExpressId) return
-    const site = siteCoordinatesFor(placement, viewerApiRef.current?.getModelBounds(activeModelId) ?? null, g.rotationDeg)
+    const site = siteCoordinatesFor(placement, filedBounds(viewerApiRef.current, activeModelId), g.rotationDeg)
     useEditorStore.getState().addCommand({
       id: crypto.randomUUID(),
       timestamp: Date.now(),
