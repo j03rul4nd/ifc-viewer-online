@@ -4375,7 +4375,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     categorySlug: "tools",
     readTimeMin: 8,
     heroImage: "blog/images/live-clash-hotel-vela-groups.jpg",
-    heroAlt: "Clash detection nel browser sui tre modelli IFC di Hotel Vela: 109 interferenze in 50 gruppi, elencate accanto al modello 3D",
+    heroAlt: "Clash detection nel browser sui tre modelli IFC di Hotel Vela: 109 interferenze, elencate accanto al modello 3D",
     heroCredit: "IFC Viewer Online",
     keywords: [
       "clash detection IFC",
@@ -4415,7 +4415,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     faqs: [
       {
         q: "Posso fare clash detection su file IFC già oggi?",
-        a: "Non ancora. La clash detection è pronta e misurata, ma è in anteprima e non è aperta. Federare più modelli IFC, colorarli per disciplina ed esportare BCF sono gratuiti oggi.",
+        a: "Sì, in anteprima. Apri due o più modelli IFC ed esegui i test nel browser. Tutti i conteggi sono completi e vengono elencati i primi 20 gruppi di problemi. L'elenco completo, gli stati e le esportazioni fanno parte di Pro.",
       },
       {
         q: "I miei modelli vengono caricati per eseguire i test di interferenza?",
@@ -4440,7 +4440,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         variant: "info",
         title: "Anteprima",
         text: [
-          "La clash detection è pronta e misurata, ma non è ancora aperta. Gli screenshot usano modelli di esempio. Se vuoi provarla quando aprirà, ",
+          "Puoi già eseguire la clash detection sui tuoi file. I conteggi sono completi e vengono elencati i primi 20 gruppi di problemi; l'elenco completo e le esportazioni fanno parte di Pro. Gli screenshot usano modelli di esempio. Se vuoi sapere quando aprirà Pro, ",
           { text: "iscriviti alla lista d'attesa", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
           ".",
         ],
@@ -4519,7 +4519,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Sul modello federato di esempio (Hotel Vela: architettura, strutture e impianti, 1.987 elementi) la matrice predefinita trova 109 interferenze in 50 gruppi in 2 secondi: la copertura contro l'unità di trattamento aria, la facciata continua contro il solaio, i montanti di mandata a 1 mm dal solaio. Quello che ci si aspetta di trovare.",
+        text: "Sul modello federato di esempio (Hotel Vela: architettura, strutture e impianti, 1.987 elementi) la matrice predefinita trova 109 interferenze in 2 secondi: la copertura contro l'unità di trattamento aria, la facciata continua contro il solaio, i montanti di mandata a 1 mm dal solaio. Quello che ci si aspetta di trovare.",
       },
       { type: "h2", text: "Eliminare il rumore con le regole di esclusione" },
       {
@@ -4778,7 +4778,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           { text: "aprire e federare più file IFC", href: "https://www.ifcvieweronline.eu/" },
           ", colorare per disciplina, importare ed esportare BCF, confrontare le versioni e ",
           { text: "controllare ogni modello con il suo Health Score", to: "ifc-model-checker" },
-          ". La clash detection è un nuovo strumento e sarà a pagamento. Per un confronto più ampio con Solibri, vedi la pagina ",
+          ". La clash detection è un nuovo strumento: l'anteprima è gratuita e la versione completa sarà a pagamento. Per un confronto più ampio con Solibri, vedi la pagina ",
           { text: "alternativa a Solibri", href: "https://www.ifcvieweronline.eu/solibri-alternative/" },
           ".",
         ],
@@ -4792,13 +4792,13 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         width: 1122, height: 820,
         credit: 'IFC Viewer Online',
       },
-      { type: "h2", text: "Vuoi provarla quando aprirà?" },
+      { type: "h2", text: "Vuoi la versione completa quando aprirà Pro?" },
       {
         type: "p",
         text: [
-          "La clash detection è in anteprima. Se coordini modelli e vuoi provarla con i tuoi file IFC prima di tutti, ",
+          "La clash detection è in anteprima. Se coordini modelli e vuoi l'elenco completo, gli stati e le esportazioni, ",
           { text: "iscriviti alla lista d'attesa", href: "https://www.ifcvieweronline.eu/pricing/?role=team" },
-          " e ti scriveremo quando aprirà. Se il tuo team coordina più progetti e preferisci vederla in una call, ",
+          " e ti scriveremo quando aprirà Pro. Se il tuo team coordina più progetti e preferisci vederla in una call, ",
           { text: "parla con noi", href: "https://www.ifcvieweronline.eu/for-engineering/" },
           ".",
         ],
@@ -5868,7 +5868,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     faqs: [
       {
         q: "Quali formati possono condividere una scena?",
-        a: "Modelli IFC, nuvole di punti in LAS, LAZ, COPC, PLY, PCD e XYZ, fogli DXF e PDF, e dispositivi dal vivo collegati a elementi IFC. E57 e i formati proprietari degli scanner non vengono ancora letti.",
+        a: "Modelli IFC, nuvole di punti in LAS, LAZ, COPC, E57, PLY, PCD e XYZ, fogli DXF e PDF, e dispositivi dal vivo collegati a elementi IFC. I formati proprietari degli scanner, come RCP o FLS, non vengono letti: esportali in E57 o LAS.",
       },
       {
         q: "Quanto può contenere?",
@@ -5912,7 +5912,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         headers: ["Sorgente", "Risponde a", "Letto da"],
         rows: [
           ["Modello IFC", "Cosa è stato progettato, con le proprietà", "IFC 2x3, 4, 4.3"],
-          ["Nuvola di punti", "Cosa c'è davvero", "LAS, LAZ, COPC, PLY, PCD, XYZ"],
+          ["Nuvola di punti", "Cosa c'è davvero", "E57, LAS, LAZ, COPC, PLY, PCD, XYZ"],
           ["Tavola", "Cosa dice il disegno", "DXF, PDF o tagliata dall'IFC"],
           ["Dispositivo dal vivo", "Cosa sta succedendo ora", "Sorgenti dal vivo collegate agli elementi"],
         ],
@@ -15768,7 +15768,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Ri-esportazioni da Revit: per impostazione predefinita, alcune configurazioni di esportazione di Revit rigenerano i GUID a ogni esportazione. Due esportazioni dello stesso modello producono GUID diversi — poi, se una terza esportazione copia un elemento da un file più vecchio, si ottengono collisioni.",
+          "Progetti Revit copiati: un RVT salvato con un altro nome conserva gli ID interni da cui derivano i GlobalId. Se esporti entrambi i file, gli elementi in comune escono con gli stessi GlobalId e collidono appena i due IFC vengono uniti.",
           "Copia-incolla nei software di authoring: duplicare un'istanza di famiglia senza attivare il rinnovo del GUID — comune in ArchiCAD e Vectorworks — produce due elementi con GlobalId identici.",
           "Merge di modelli: unire due file IFC senza controllare le collisioni di GUID tra loro è un modo garantito per introdurre duplicati, soprattutto se entrambi i file sono stati esportati dallo stesso modello sorgente.",
           "GUID generati da script: script di esportazione personalizzati che generano i GUID usando un semplice UUID (32 caratteri esadecimali) e li troncano a 22 caratteri senza la corretta codifica base64 — producendo stringhe non univoche o formati non validi.",
@@ -15778,7 +15778,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "related",
         to: "ifc-guids-changing-every-export",
         section: "Perché Revit rigenera i GUID",
-        why: "Il problema correlato: i GUID che cambiano a ogni esportazione, e l'impostazione di Revit che lo causa.",
+        why: "Il problema correlato: i GUID che cambiano tra un'esportazione e l'altra, e come mantenerli stabili in Revit.",
       },
       { type: "h2", text: "Cosa rompono i GUID duplicati" },
       {
@@ -15828,12 +15828,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "Opzione 2: correggere in Revit" },
       {
         type: "p",
-        text: "In Revit, con l'esportatore IFC open source: scheda File → Export → IFC → Modify Setup → Advanced → imposta \"Export IFC GUIDs\" su \"Keep Existing\". Questo conserva i GlobalId stabili che Revit assegna internamente invece di rigenerarli a ogni esportazione.",
+        text: "In Revit: seleziona gli elementi che condividono un GlobalId e guarda il loro parametro IfcGUID. Se il valore è stato copiato da un altro elemento, cancellalo ed esporta di nuovo: l'esportatore ricaverà il GlobalId dall'elemento stesso. Per salvare i GlobalId nel modello, attiva \"Store the IFC GUID in an element parameter after export\" in File → Export → IFC → Modify Setup → Advanced.",
       },
       { type: "h3", text: "Opzione 3: correggere in ArchiCAD" },
       {
         type: "p",
-        text: "In ArchiCAD: File → Save As → IFC 2x3 → Settings → IFC Translation Settings → abilita \"Write stable GlobalIDs (from AC internal IDs)\". Senza questa opzione attiva, ArchiCAD genera nuovi GUID a ogni esportazione.",
+        text: "In ArchiCAD: nel traduttore IFC per l'esportazione, imposta GlobalId su \"Keep ARCHICAD IFC ID\". Con \"Generate new values\", ogni esportazione assegna nuovi GlobalId a tutti gli elementi.",
       },
       {
         type: "callout",
@@ -15984,9 +15984,9 @@ export const BLOG_POSTS_IT: BlogPost[] = [
   {
     slug: "common-ifc-validation-errors",
     title: "I 7 errori di validazione IFC più comuni (e come correggerli)",
-    excerpt: "GUID duplicati, elementi orfani e gerarchie spaziali interrotte causano oltre l'80% dei rifiuti delle consegne IFC. Ecco come individuare e correggere ciascuno prima che il modello raggiunga la CDE.",
+    excerpt: "GUID duplicati, elementi orfani e gerarchie spaziali interrotte possono far rifiutare una consegna IFC. Ecco come individuare e correggere ogni errore prima che il modello raggiunga la CDE.",
     seoTitle: "I 7 errori di validazione IFC più comuni, e le correzioni",
-    seoDescription: "GUID duplicati, elementi orfani e gerarchie spaziali interrotte causano oltre l'80% dei rifiuti IFC. Come individuarli e correggerli prima della CDE.",
+    seoDescription: "GUID duplicati, elementi orfani e gerarchie spaziali interrotte possono far rifiutare una consegna IFC. Come individuarli e correggerli prima della CDE.",
     date: "2026-05-05",
     readTimeMin: 8,
     category: "Validazione",
@@ -15995,13 +15995,13 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Ogni BIM coordinator ci è passato: esporti un file IFC, lo invii al Common Data Environment, e viene rifiutato per errori strutturali di cui non sapevi l'esistenza. Dopo aver eseguito la validazione su migliaia di file IFC, gli stessi sette errori rappresentano la grande maggioranza delle consegne fallite.",
+        text: "Ogni BIM coordinator ci è passato: esporti un file IFC, lo invii al Common Data Environment, e viene rifiutato per errori strutturali di cui non sapevi l'esistenza. Questi sette errori sono i primi da controllare, perché si possono trovare e correggere tutti prima della consegna.",
       },
       {
         type: "stat-row",
         stats: [
           { value: 44, suffix: "", label: "regole verificate" },
-          { value: 7, suffix: "", label: "causano l'80% dei rifiuti" },
+          { value: 7, suffix: "", label: "errori in questa guida" },
           { value: 30, suffix: "s", label: "per validare qualsiasi modello" },
           { value: 100, suffix: "%", label: "funziona nel tuo browser" },
         ],
@@ -16014,7 +16014,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "In Revit: File → Export → IFC → Modify Setup → Advanced → imposta \"Export IFC GUIDs\" su \"Keep Existing\". Questo mantiene i GlobalId stabili invece di rigenerarli a ogni esportazione.",
+        text: "In Revit: File → Export → IFC → Modify Setup → Advanced → attiva \"Store the IFC GUID in an element parameter after export\". Il GlobalId resta salvato nell'elemento e le esportazioni successive lo riutilizzano.",
       },
       {
         type: "related",
@@ -16173,8 +16173,8 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         title: "Impostazioni di esportazione IFC di Revit",
         items: [
           {
-            label: "\"Export GUIDs\": Keep Existing",
-            hint: "Mai “Generate New”: rompe i riferimenti BCF a ogni riesportazione.",
+            label: "\"Store the IFC GUID in an element parameter after export\": On",
+            hint: "Le esportazioni successive riutilizzano il GlobalId salvato, così i riferimenti BCF puntano sempre allo stesso elemento.",
           },
           {
             label: "\"Site Placement\": Shared Coordinates",
@@ -16226,10 +16226,10 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         title: "Verifica rapida",
         questions: [
           {
-            q: "Quale opzione di “Export GUIDs” mantiene collegati i topic BCF tra una riesportazione e l’altra?",
-            options: ["Generate New", "Keep Existing", "Non fa differenza"],
+            q: "Quale opzione salva ogni GlobalId nel modello, così che le esportazioni successive lo riutilizzino?",
+            options: ["Export Base Quantities", "Store the IFC GUID in an element parameter after export", "Split Walls and Columns by Level"],
             answer: 1,
-            why: "GUID nuovi a ogni esportazione fanno sì che ogni topic BCF punti a elementi che non esistono più.",
+            why: "L'esportatore legge prima il valore salvato, quindi i topic BCF continuano a puntare agli stessi elementi.",
           },
           {
             q: "Dopo l’esportazione gli elementi finiscono a ~10 km dall’origine. Quale impostazione controlli per prima?",
@@ -16442,13 +16442,13 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Storicamente il parametro GUID IFC in Revit era di sola lettura, il che significava che i team non potevano fissarlo nemmeno volendo. Le versioni più recenti dell'esportatore lo hanno reso leggibile e scrivibile, così il valore può essere memorizzato e riutilizzato — ma devi comunque attivare l'impostazione giusta, perché il comportamento predefinito in alcune configurazioni è rigenerarlo.",
+        text: "Storicamente il parametro GUID IFC in Revit era di sola lettura, il che significava che i team non potevano fissarlo nemmeno volendo. Le versioni più recenti dell'esportatore lo hanno reso leggibile e scrivibile, così il valore può essere memorizzato e riutilizzato. L'esportatore usa quel valore se è valido; altrimenti ricava il GlobalId dall'ID interno dell'elemento in Revit.",
       },
       {
         type: "ul",
         items: [
           "Suddivisione in sotto-elementi: un elemento host che esporta in più entità IFC (ringhiere, scale, facciate continue, coperture con fasce) è la classica fonte di deriva.",
-          "Ri-esportazione con comportamento 'genera nuovo': alcune configurazioni di esportazione ricreano i GUID ogni volta invece di riutilizzare il valore memorizzato.",
+          "Elementi cancellati e rimodellati: il sostituto ha un nuovo ID interno, quindi viene esportato con un nuovo GlobalId anche se sembra identico.",
           "Il copia-incolla e le modifiche di gruppo nel software di authoring possono azzerare l'ID interno da cui il GUID viene derivato.",
           "Passare attraverso uno strumento che non conserva i GlobalId (aprire e risalvare in un visualizzatore o un convertitore) li riscrive.",
         ],
@@ -16495,12 +16495,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "Revit" },
       {
         type: "p",
-        text: "Usa l'esportatore IFC open source e, in File → Export → IFC → Modify Setup → Advanced, imposta \"Export IFC GUIDs\" su \"Keep Existing\" (mai \"Generate New\"). Questo riutilizza il GlobalId stabile che Revit memorizza per ogni elemento invece di crearne uno nuovo a ogni esportazione. Per gli elementi che si suddividono in più entità IFC, accetta che le sotto-entità possano non essere perfettamente stabili — ancora il tuo coordinamento all'ID dell'elemento host.",
+        text: "In File → Export → IFC → Modify Setup → Advanced, attiva \"Store the IFC GUID in an element parameter after export\". Revit scrive ogni GlobalId nel parametro IfcGUID dell'elemento e lo riutilizza nelle esportazioni successive. Non cancellare né sovrascrivere quel parametro, e modifica gli elementi invece di cancellarli e ridisegnarli. Per gli elementi che si suddividono in più entità IFC, accetta che le sotto-entità possano non essere perfettamente stabili — ancora il tuo coordinamento all'ID dell'elemento host.",
       },
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "Nelle impostazioni di IFC Translator, abilita \"Write stable GlobalIDs (from AC internal IDs)\". Senza questa opzione, ArchiCAD deriva i GlobalId in un modo che può variare tra un'esportazione e l'altra.",
+        text: "Nel traduttore IFC per l'esportazione, imposta GlobalId su \"Keep ARCHICAD IFC ID\". L'altra opzione, \"Generate new values\", assegna un nuovo GlobalId a ogni elemento a ogni esportazione.",
       },
       { type: "h3", text: "Correggere ciò che è già andato alla deriva" },
       {
@@ -16510,7 +16510,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "Scrivilo nel piano di gestione informativa (pGI/BEP): 'Le consegne IFC devono usare GlobalId stabili tra le revisioni (Keep Existing). I file con GlobalId fuori intervallo o duplicati saranno rifiutati all'ambiente di condivisione dei dati (CDE).' Una sola frase previene un'intera classe di fallimenti di coordinamento.",
+        text: "Scrivilo nel piano di gestione informativa (pGI/BEP): 'Le consegne IFC devono usare GlobalId stabili tra le revisioni. I file con GlobalId fuori intervallo o duplicati saranno rifiutati all'ambiente di condivisione dei dati (CDE).' Una sola frase previene un'intera classe di fallimenti di coordinamento.",
       },
       {
         type: "p",
@@ -16526,14 +16526,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "bimo-quiz",
         questions: [
           {
-            q: "Quale impostazione impedisce a Revit di generare nuovi GlobalId a ogni esportazione?",
+            q: "Quale impostazione di Revit salva il GlobalId nell'elemento, così che le esportazioni successive possano riutilizzarlo?",
             options: [
-              "\"Export IFC GUIDs\": Keep Existing",
-              "\"Export IFC GUIDs\": Generate New",
+              "Store the IFC GUID in an element parameter after export",
+              "Export Base Quantities",
               "Esportare in IFC4 invece che in IFC2x3",
             ],
             answer: 0,
-            why: "Keep Existing riutilizza il GlobalId che Revit memorizza per ogni elemento invece di crearne uno nuovo ogni volta.",
+            why: "L'esportatore scrive il GlobalId in un parametro dell'elemento e lo rilegge la volta dopo, purché il valore sia valido.",
           },
           {
             q: "Un GlobalId inizia con il carattere \"Z\". Che cosa ti dice?",
@@ -17481,7 +17481,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "ol",
         items: [
-          "Configura le impostazioni di esportazione una volta sola (Keep Existing GUIDs, coordinate condivise, Pset standard, flag Building Story).",
+          "Configura le impostazioni di esportazione una volta sola (GUID salvati negli elementi, coordinate condivise, Pset standard, flag Building Story).",
           "Esporta in una cartella locale, mai direttamente nel CDE.",
           "Apri il file in un validatore e leggi il report su tutte e sei le categorie.",
           "Correggi alla fonte nel software di authoring, poi riesporta — non modificando il testo dell'IFC.",
@@ -20522,7 +20522,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "Scenario 2: IFC impianti MEP — Punteggio 68" },
       {
         type: "p",
-        text: "Un modello completo degli impianti meccanici ed elettrici, LOD 250, esportato da Revit 2025 MEP. Punteggio: 68. Il dettaglio per regola mostra le cause in ordine di priorità: 214 GlobalId duplicati (gravità alta: la configurazione di esportazione di Revit ha rigenerato i GUID, entrando in collisione con elementi copiati da un modello collegato più vecchio), 89 elementi posizionati direttamente dentro IfcBuilding invece che in un piano (guasto di contenimento spaziale: i montanti HVAC che attraversano più piani sono stati posizionati a livello di edificio invece che ancorati al piano interrato), 44 elementi IfcFlowTerminal senza classificazione (era richiesta la Uniclass dall'EIR), e 312 avvisi di denominazione sui quadri di distribuzione. I guasti di contenimento spaziale e i GUID duplicati sono a livello di schema: corromperanno i riferimenti BCF e romperanno l'export FM. Questo modello non dovrebbe essere consegnato. Correggi i GUID (auto-correggibile), correggi il posizionamento in piano dei montanti, aggiungi la classificazione — poi rivalida. Punteggio atteso dopo la correzione: ≥ 83.",
+        text: "Un modello completo degli impianti meccanici ed elettrici, LOD 250, esportato da Revit 2025 MEP. Punteggio: 68. Il dettaglio per regola mostra le cause in ordine di priorità: 214 GlobalId duplicati (gravità alta: gli elementi copiati da un modello collegato più vecchio avevano conservato i suoi valori IfcGUID), 89 elementi posizionati direttamente dentro IfcBuilding invece che in un piano (guasto di contenimento spaziale: i montanti HVAC che attraversano più piani sono stati posizionati a livello di edificio invece che ancorati al piano interrato), 44 elementi IfcFlowTerminal senza classificazione (era richiesta la Uniclass dall'EIR), e 312 avvisi di denominazione sui quadri di distribuzione. I guasti di contenimento spaziale e i GUID duplicati sono a livello di schema: corromperanno i riferimenti BCF e romperanno l'export FM. Questo modello non dovrebbe essere consegnato. Correggi i GUID (auto-correggibile), correggi il posizionamento in piano dei montanti, aggiungi la classificazione — poi rivalida. Punteggio atteso dopo la correzione: ≥ 83.",
       },
       { type: "h3", text: "Scenario 3: IFC infrastrutturale — Punteggio 82" },
       {
@@ -20734,7 +20734,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "Il punteggio è passato da 81 a 47 tra due export" },
       {
         type: "p",
-        text: "Un calo di punteggio superiore a 20 punti tra revisioni indica quasi sempre un cambiamento nella configurazione di esportazione: in particolare, l'impostazione di generazione dei GUID è passata da 'Mantieni esistenti' a 'Genera nuovi'. Questo produce migliaia di nuovi GlobalId che il validatore vede come fuori intervallo o duplicati rispetto a un file collegato precedente. Controlla le impostazioni dell'esportatore IFC e ripristina un output con GUID stabili.",
+        text: "Un calo di punteggio superiore a 20 punti tra revisioni dipende di solito da un cambiamento nella configurazione di esportazione o da un'unione di file: per esempio, set di proprietà che non vengono più esportati o GlobalId duplicati dall'unione. Confronta i due report regola per regola per vedere quale è cresciuta, poi controlla le impostazioni dell'esportatore IFC.",
       },
       { type: "h3", text: "Il punteggio è 76 ma l'Information Manager richiede 80" },
       {
@@ -21985,7 +21985,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "Cosa può fare Solibri che IFC Viewer Online non può fare?",
-        a: "La creazione di regole personalizzate per requisiti BIM specifici dell'organizzazione, il clash detection tra discipline con una matrice dei clash, la gestione dei problemi BCF con integrazioni CDE, l'estrazione di quantità e informazioni, la federazione di modelli Revit nativi e un piano completamente offline per le reti con restrizioni (solibri.com/pricing, consultato il 2026-11-10).",
+        a: "La creazione di regole personalizzate per requisiti BIM specifici dell'organizzazione, la verifica delle interferenze basata su regole, la gestione dei problemi BCF con integrazioni CDE, l'estrazione di quantità e informazioni, la federazione di modelli Revit nativi e un piano completamente offline per le reti con restrizioni (solibri.com/pricing, consultato il 2026-11-10).",
       },
       {
         q: "Esiste una versione gratuita di Solibri?",
@@ -22149,7 +22149,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           {
             icon: "💥",
             title: "Clash detection geometrico nei modelli federati",
-            body: "Per edifici o infrastrutture complesse dove i modelli strutturali, MEP e architettonici devono essere coordinati spazialmente, il clash detection di Solibri (hard clash e soft clash in Essential, una matrice dei clash con tolleranze in Advanced) trova conflitti che questo strumento non cerca. IFC Viewer Online confronta soltanto i bounding box all'interno di un singolo modello.",
+            body: "Per edifici o infrastrutture complesse dove i modelli strutturali, MEP e architettonici devono essere coordinati spazialmente, il clash detection di Solibri (hard clash e soft clash in Essential, una matrice dei clash con tolleranze in Advanced) lavora insieme alle tue regole e alla gestione dei problemi. Anche IFC Viewer Online verifica i modelli tra loro, con hard clash e distanze minime, in un'anteprima di Pro: tutti i conteggi sono completi e vengono elencati i primi 20 gruppi di problemi.",
           },
           {
             icon: "✅",
@@ -24193,7 +24193,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           label: "Correzione e prevenzione",
           color: "accent",
           items: [
-            "In Revit: usa l'opzione dell'esportatore IFC per rigenerare i GUID in esportazione",
+            "In Revit: cancella il valore IfcGUID ripetuto degli elementi copiati ed esporta di nuovo",
             "In ArchiCAD: usa lo strumento di gestione dei GUID prima dell'esportazione",
             "Prevenzione: non copiare-incollare mai tra progetti diversi — usa i collegamenti",
             "Prevenzione: controlla la presenza di duplicati dopo ogni grande merge di modelli",

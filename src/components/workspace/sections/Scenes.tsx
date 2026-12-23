@@ -86,7 +86,7 @@ export default function Scenes({ actions, data }: SectionProps) {
   /** Files dropped here go to Files and open as one scene. */
   const take = async (files: File[]) => {
     const ok = files.filter((f) => /\.(ifc|las|laz|ply|xyz|e57|geojson|kml|gpx)$/i.test(f.name))
-    if (!ok.length) { setNote({ text: tx('Use an IFC model, a point cloud (LAS, LAZ, PLY, XYZ) or a map layer (GeoJSON, KML, GPX).') }); return }
+    if (!ok.length) { setNote({ text: tx('Use an IFC model, a point cloud (E57, LAS, LAZ, PLY, XYZ) or a map layer (GeoJSON, KML, GPX).') }); return }
     const state = await readFiles()
     const [next, ids] = addPaths(state, null, ok.map((f) => ({ path: f.name, size: f.size })), ME)
     try {

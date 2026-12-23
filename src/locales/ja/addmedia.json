@@ -16,7 +16,7 @@
     "photo": "写真、ファイル、カメラから。iPhoneのHEICも使えます。",
     "video": "MP4またはiPhoneのMOV。シーン内のスクリーンで再生します。",
     "drone": "ドローンの.SRTファイルも追加すると、飛行を地図上に配置します。",
-    "pointcloud": "レーザースキャン：LAS、LAZ、COPC、PLY。E57の案内あり。",
+    "pointcloud": "レーザースキャン：E57、LAS、LAZ、COPC、PLY。",
     "splat": "フォトリアルな3Dキャプチャ：SOG、SPZ、SPLAT、PLY。",
     "colmap": "写真再構成のcameras・imagesファイル（写真の有無は問いません）。",
     "ifc": "BIMモデル。既存の内容の上に開きます。"

@@ -249,7 +249,7 @@
         "desc": "Un .scene.json que alguien ha compartido contigo. Al abrirlo se sustituye la escena actual."
       }
     },
-    "pointcloudNote": "¿E57, ReCap o FARO? Expórtalo antes como LAS, LAZ o PLY.",
+    "pointcloudNote": "¿Proyecto de ReCap o FARO? Expórtalo antes como E57, LAS o LAZ.",
     "action": {
       "samples": "Ejemplos",
       "liveAndDemo": "Cámara, pantalla y demo",

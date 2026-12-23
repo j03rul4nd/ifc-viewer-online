@@ -169,6 +169,7 @@ export default function AutoFixPreview({ modelId }: { modelId?: string }) {
             {sending ? tj('sending') : tj('sendFix')}
           </button>
           <span className="ml-1.5"><SendQuota kind="honey_fix_report" refreshKey={quotaKey} /></span>
+          <p className="mt-1.5 text-[var(--text-faint)]">{tj('uploadNote')}</p>
         </>
       )}
       {sent && state.phase === 'done' && (

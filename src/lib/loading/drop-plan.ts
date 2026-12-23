@@ -28,7 +28,7 @@ export interface DropCaps {
   drawingsOpen?: boolean
 }
 
-export type DeferredReasonKey = 'unsupported.e57' | 'unsupported.proprietary'
+export type DeferredReasonKey = 'unsupported.proprietary'
 
 export interface DropPlan {
   ifc: File[]

@@ -126,7 +126,7 @@
   "upload": {
     "idle": {
       "title": "Obre un fitxer IFC",
-      "subtitle": "Processament local — res no surt del teu navegador",
+      "subtitle": "Es processa al teu dispositiu — no es puja res si no ho demanes",
       "browse": "Cerca fitxer",
       "dropHint": "Deixa anar el teu fitxer .ifc aquí",
       "releaseToOpen": "Deixa anar per obrir",

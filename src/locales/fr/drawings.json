@@ -129,7 +129,7 @@
   "scene": {
     "title": "Dans cette scène",
     "frame": "Tout cadrer",
-    "empty": "Rien pour l’instant. Déposez sur la visionneuse un IFC, un nuage (LAS, LAZ, PLY…) ou un DXF : ils partagent une scène et un même système de coordonnées.",
+    "empty": "Rien pour l’instant. Déposez sur la visionneuse un IFC, un nuage (E57, LAS, LAZ…) ou un DXF : ils partagent une scène et un même système de coordonnées.",
     "models": "Modèles IFC ({{count}})",
     "scans": "Nuages de points ({{count}})",
     "show": "Afficher {{name}}",

@@ -2,6 +2,7 @@
   "sendReport": "Envia l'informe al meu equip",
   "sendFix": "Envia l'IFC corregit al meu equip",
   "sending": "Enviant…",
+  "uploadNote": "En enviar, aquests fitxers es pugen al nostre servidor. Qui tingui l'enllaç els pot descarregar fins que caduqui.",
   "result": {
     "sent": "Enviat. El teu equip rep un enllaç per correu.",
     "signIn": "Inicia la sessió per enviar-ho al teu equip.",
@@ -58,6 +59,7 @@
     "offer": "«{{name}}» ({{size}} MB) pot ser massa gran per a aquest dispositiu. Inicia la sessió i el convertim al nostre servidor (fitxers de fins a 150 MB). T'avisem per correu quan estigui llest.",
     "offerSignedIn": "«{{name}}» ({{size}} MB) pot ser massa gran per a aquest dispositiu. El podem convertir al nostre servidor (fitxers de fins a 150 MB). T'avisem per correu quan estigui llest.",
     "convert": "Converteix-lo per mi",
+    "uploadNote": "Això puja el fitxer al nostre servidor. Esborrem el teu IFC després de convertir-lo, i la còpia convertida quan caduca l'enllaç. Qui tingui l'enllaç la pot obrir.",
     "uploading": "Pujant…",
     "queued": "A la cua.",
     "running": "Convertint…",

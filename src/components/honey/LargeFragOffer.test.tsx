@@ -35,4 +35,19 @@ describe('the conversion offer', () => {
     for (const p of ['{{name}}', '{{size}}', '150']) expect(offerSignedIn).toContain(p)
     expect(offerSignedIn).not.toMatch(/sign in|inicia ses|inicia la ses|melden sie sich|connectez-vous|accedi|サインイン|ログイン|inicie sess|เข้าสู่ระบบ|登录/i)
   })
+
+  it('says before the button that the file is uploaded, with or without a session', () => {
+    for (const status of ['anonymous', 'signed-in']) {
+      session.status = status
+      const html = render()
+      expect(html.indexOf('large.uploadNote')).toBeGreaterThan(-1)
+      expect(html.indexOf('large.uploadNote')).toBeLessThan(html.indexOf('large.convert'))
+    }
+  })
+
+  it.each(LOCALES)('%s: both upload notices are translated', (l) => {
+    const j = read(l) as { uploadNote?: string; large: Record<string, string> }
+    expect(j.uploadNote).toBeTruthy()
+    expect(j.large.uploadNote).toContain('IFC')
+  })
 })
