@@ -199,6 +199,12 @@ export interface Round {
    * from here, so an issue is still followed two exports later. Absent = none.
    */
   renamed?: Record<string, string>
+  /**
+   * Elements of the project's issues that this round, or one before it, saw
+   * deleted. Two versions later they are in neither file, and that alone would
+   * not say whether they were deleted or never could be read. Absent = none.
+   */
+  gone?: string[]
   timings: RoundTimings
 }
 export const MAX_ITEMS = 20_000

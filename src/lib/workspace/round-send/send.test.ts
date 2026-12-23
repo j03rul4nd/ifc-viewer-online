@@ -98,7 +98,7 @@ describe('what nobody has', () => {
   })
   it('the issue it makes is followed by the round after', () => {
     const v3 = del('v3', '2026-12-22T10:00:00.000Z'), made = newIssue(assign({ project: p, delivery: v2, findings: [found(gid(1)), found(gid(2))], round, issues: [issue({ elements: [] })], rule: NAME, who: 'Marta', title: 'Names' }), 5, 'me')!
-    const verdict = (left: string[]): Verdict => ({ blind: () => null, count: () => left.length, isProperty: () => false, element: (_, g) => ({ state: left.includes(g) ? 'left' : 'fixed', ids: [g] }), key: () => 'fixed', follow: (g) => g })
+    const verdict = (left: string[]): Verdict => ({ isGone: () => false, isHere: () => true, blind: () => null, count: () => left.length, isProperty: () => false, element: (_, g) => ({ state: left.includes(g) ? 'left' : 'fixed', ids: [g] }), key: () => 'fixed', follow: (g) => g })
     const ask = (left: string[]) => proposeIssues({ project: project(v1, v2, v3), delivery: v3, issues: [made], verdict: verdict(left), renamed: {} }).proposals
     expect(ask([])).toMatchObject([{ guid: made.guid, suggest: 'resolve', of: 2 }])
     expect(ask([gid(1)])).toEqual([])

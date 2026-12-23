@@ -205,6 +205,17 @@ describe('the issues', () => {
     expect(two.round.proposals).toMatchObject([{ suggest: 'ask', gone: 1, left: 0 }])
     expect([two.round.proposals[0].done, (await m.allIssues())[0].status]).toEqual([undefined, 'open'])
   })
+  it('one deleted two versions ago is still deleted, not impossible to compare', async () => {
+    const first = noName(noName(A), '2m8cVCd9TMCOq8D0uvKFoQ'), to = await start(undefined, first)
+    const two = ok(await dropOn(without(first, WALL), 'hall_v2.ifc', to))
+    expect(two.round).toMatchObject({ gone: [WALL], proposals: [{ suggest: 'ask', gone: 1, left: 1, unknown: 0, of: 2 }] })
+    const three = ok(await dropOn(without(first, WALL) + '\n', 'hall_v3.ifc', to))
+    expect(three.round).toMatchObject({ gone: [WALL], proposals: [{ suggest: 'ask', gone: 1, left: 1, unknown: 0, of: 2 }] })
+    // Back in the file: it is there again.
+    const four = ok(await dropOn(A, 'hall_v4.ifc', to))
+    expect(four.round.gone).toBeUndefined()
+    expect(four.round.proposals).toMatchObject([{ suggest: 'resolve', gone: 0, unknown: 0 }])
+  })
   it('opens one for each rule as before when the project asks, and not again for the same element with a new id', async () => {
     const to = await start({ open: 'all', assignee: 'Ana', days: 3, sync: false }, noName(text('F9', 'a')))
     const map = JSON.parse(readFileSync(join(process.cwd(), 'tests/fixtures/revision/F9/expected.json'), 'utf8')).guidMap as Record<string, string>
