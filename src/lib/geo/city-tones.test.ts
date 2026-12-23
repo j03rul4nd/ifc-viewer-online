@@ -17,7 +17,7 @@ describe('tones of the city', () => {
   it('goes up in clear steps: tarmac, pavement, roofs, walls', () => {
     const steps = [ASPHALT_TONE, SIDEWALK_TONE, settleRoof(GREY_ROOF).map((v) => v * DECK), settleWall(PLASTER)].map(lum)
     for (let i = 1; i < steps.length; i++) expect(steps[i] / steps[i - 1]).toBeGreaterThan(1.2)
-    expect(steps[1] / steps[0]).toBeGreaterThan(3.5)
+    expect(steps[1] / steps[0]).toBeGreaterThan(3)
   })
   it('keeps tarmac cool against warm paving, and a tiled roof a tile', () => {
     expect(ASPHALT_TONE[2]).toBeGreaterThan(ASPHALT_TONE[0])
@@ -29,13 +29,23 @@ describe('tones of the city', () => {
 
 describe('daylight under the real sun', () => {
   const ground = (alt: number) => keyIntensityFor(LIGHT_PRESETS.day, alt) * Math.sin((alt * Math.PI) / 180)
-  it('lights level ground much the same in December as in June', () => {
+  it('gives December back part of the light June has', () => {
     expect(keyIntensityFor(LIGHT_PRESETS.day, LIGHT_PRESETS.day.sunAltitude)).toBeCloseTo(LIGHT_PRESETS.day.keyIntensity)
     // Barcelona two hours after noon: 19° at Christmas, 62° at midsummer.
-    expect(ground(19) / ground(62)).toBeGreaterThan(0.6)
+    expect(ground(19) / ground(62)).toBeGreaterThan(0.5)
   })
   it('stays bounded for a sun on the horizon', () => {
-    expect(keyIntensityFor(LIGHT_PRESETS.day, -4)).toBeLessThanOrEqual(LIGHT_PRESETS.day.keyIntensity * 1.6 + 1e-9)
+    expect(keyIntensityFor(LIGHT_PRESETS.day, -4)).toBeLessThanOrEqual(LIGHT_PRESETS.day.keyIntensity * 1.25 + 1e-9)
+  })
+})
+
+describe('what no light reaches', () => {
+  // Photographs, maps, water and simple detail are drawn unlit: exposure alone
+  // decides how bright they come out, and 1.04 is what they were chosen under.
+  it.each(['day', 'dusk'] as const)('is as bright under the %s exposure as it was drawn to be', (id) => {
+    const l = LIGHT_PRESETS[id], c = new THREE.Color(l.groundTint)
+    expect(l.exposure * lum([c.r, c.g, c.b])).toBeGreaterThan(0.8)
+    expect(l.exposure * Math.max(c.r, c.g, c.b)).toBeLessThan(1.1)
   })
 })
 

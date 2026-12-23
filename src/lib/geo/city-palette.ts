@@ -37,7 +37,7 @@ function settle(c: Readonly<Rgb>, centre: number, spread: number, chroma: number
 
 /** A generated wall tone, brought into the family. */
 export function settleWall(c: Readonly<Rgb>): Rgb {
-  return settle(c, 0.80, 0.5, 0.45)
+  return settle(c, 0.70, 0.55, 0.6)
 }
 
 /**

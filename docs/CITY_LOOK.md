@@ -14,7 +14,7 @@ and what each became here.
 | Four light presets (day, dusk, dawn, night) that move colour temperature, sun direction and the balance of ambient to direct light together, never one alone | Our presets already work so. The day sun is now warmer, and the shade is filled by a pale sky and by light off the ground (`map-look.ts`) |
 | Ambient occlusion on walls and on the ground at their feet; the documented default ground radius is 3 m, about one floor | `building-contact.ts` lays a 3 m strip round the feet, only near the site; the facade shader darkens the lowest 3.2 m of the wall |
 | A vertical gradient on extrusions: the sides are slightly darker lower down | The same foot term, in the facade shader |
-| Buildings are one colour family; landmarks are the exception | `city-palette.ts` pulls every wall and roof towards one mid tone. A colour tagged in OSM keeps its hue, with less chroma |
+| Buildings are one colour family; landmarks are the exception | `city-palette.ts` pulls walls towards one light tone and roofs towards another. A colour tagged in OSM keeps its hue, with less chroma |
 | Landmarks are their own objects, not extruded footprints | `monument-shapes.ts`: a small stone shape chosen by tag |
 | Roads are part of the base map, coloured by class | Under the 3D scene we do the opposite: our streets are drawn in asphalt, so the map below them is asphalt too |
 | Fog gives depth and hides the far edge | The haze starts at the same place and closes sooner (`atmosphere.ts`) |
@@ -29,15 +29,33 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
    they had. Variety is small steps between neighbours, not different materials.
 2. **A clear key and a readable shade side.** A shaded wall is darker and cooler,
    never black. The ground bounces: `sky.ground` in each preset is lit pavement.
-3. **Detail fades before it aliases.** Every line in the facade shader knows its
+3. **Tones go up in steps.** Tarmac 0.11, paving 0.39, roof decks about 0.6,
+   walls about 0.7 (linear luminance), tarmac cool and paving warm. From above, roofs are the
+   light part. Each tone was reasonable alone before, and in a picture pavement,
+   roofs and open ground were within five levels of 255. `city-tones.test.ts`
+   holds the steps.
+4. **The sun is exposed for.** The look buttons use the site's real sun, which is
+   19° high in a Barcelona Christmas and 62° in June. `keyIntensityFor` opens the
+   key for a low one, by a quarter at most: more burns the walls it meets head on. The hemisphere light is the look's
+   (`LOOK_HEMISPHERE`), never the UI theme's.
+5. **What is unlit takes the exposure back.** Maps, photographs, water and simple
+   detail have no light to balance, so `groundTint`, `mapTint` and `streetTint` keep
+   exposure × tint near 1.04, the value they were chosen under.
+6. **After dark the street has its own light.** `setStreetGlow` is one uniform for
+   every street, near and far, detailed or simple. It is even along the street: no
+   lamp is placed where none is mapped. It adds no pass and no draw call.
+7. **Detail fades before it aliases.** Every line in the facade shader knows its
    width in pixels and settles into the average tone of its bay. Randomness is
    read from integers (`kindSeed`): a hash of an interpolated float gives a
    different number per pixel, and that was the noise in the windows.
-4. **Nothing invented without saying so.** A monument has no windows because
+8. **Nothing invented without saying so.** A monument has no windows because
    nobody mapped any. A height taken from the footprint is marked as estimated.
-5. **The map under the scene is ground, not a second map.** `getSceneMapStyle`
+9. **The map under the scene is ground, not a second map.** `getSceneMapStyle`
    has the land, water, names and widths of the chosen style with neutral roads,
-   and nothing that runs underground. The flat minimap keeps `getMapStyle`.
+   and nothing that runs underground. Its land is a step darker than on the flat
+   map: there it is paper, here it is what the buildings stand on. The flat
+   minimap keeps `getMapStyle`. A look's tint depends on the map on screen
+   (`mapTintOn`): a night map takes a gentle one, a day map the whole night.
 
 ## Monuments
 
@@ -48,4 +66,14 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
 | arch, column, obelisk, chimney, tower, water tower, lattice, lighthouse | `man_made=*`, or the matching `building` / `tower:type` value |
 | monument (stepped base, shaft, cap) | `historic=monument` with no better tag; a memorial, statue or fountain that is also mapped as a building |
 
+An outline with more than 18 m of clear width is a building, whatever
+`historic=monument` says: the tag is also put on listed palaces.
+
 They keep the tagged height. Without one, it is estimated from the footprint.
+
+## Pictures
+
+`scripts/geo/city-shots.mjs --looks daylight,night,golden,maquette` calls what the
+look buttons call. Pictures taken with `--look` before 23 December 2026 only wrote
+the store and are all daylight. `--model` shows the IFC model, `--theme dark` the
+dark UI. Do not edit files under the project while it runs: the dev server reloads.

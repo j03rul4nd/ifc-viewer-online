@@ -100,9 +100,9 @@ try {
   if (args.verbose) page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)) })
   page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 300)))
   const map = args.terrain === 'off' ? 'buildings' : 'terrain,buildings'
-  await page.goto(`${BASE}/?model=/models/barcelona-catalunya/fonts-bessones.ifc&map=${map}&validate=0&ui=client`, { waitUntil: 'domcontentloaded', timeout: 45_000 })
-  await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 45_000 })
-  await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 45_000 })
+  await page.goto(`${BASE}/?model=/models/barcelona-catalunya/fonts-bessones.ifc&map=${map}&validate=0&ui=client`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 })
+  await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 90_000 })
   console.log('gpu', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' }))
   await page.evaluate((show) => { document.body.classList.add('shots'); if (show) return; const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) }, !!args.model)
   if (args.look) await page.evaluate((l) => globalThis.__geoLook(l), String(args.look))
@@ -149,7 +149,8 @@ try {
             out.push([o.name || o.parent?.name || o.type, o.renderOrder, Math.round(b.max.x - b.min.x), +b.min.y.toFixed(1), +b.max.y.toFixed(1), m.type, m.color?.getHexString?.(), m.transparent, m.depthWrite, !!m.map]) })
           return { bg: top.background?.type ?? String(top.background), g: s.g, out } }, s)).replaceAll('],[', '],\n['))
         for (const look of looks) for (const variant of variants) {
-          if (js) await page.evaluate(({ js, variant, look }) => (0, eval)(`(async (variant, look) => {${js}\n})`)(variant, look), { js, variant, look })
+          const said = js && await page.evaluate(({ js, variant, look }) => (0, eval)(`(async (variant, look) => {${js}\n})`)(variant, look), { js, variant, look })
+          if (said) console.log(variant ?? '', JSON.stringify(said))
           if (look) await page.evaluate((l) => globalThis.__geoLook(l), look)
           if (look || js) { await sleep(1300); await stable(page, 12_000); await sleep(500) }
           const file = join(OUT, `${[TAG, name, v, look, variant].filter(Boolean).join('-')}.jpg`)
