@@ -1,12 +1,325 @@
-var x = Object.defineProperty;
-var P = (a, t, e) => t in a ? x(a, t, { enumerable: !0, configurable: !0, writable: !0, value: e }) : a[t] = e;
-var u = (a, t, e) => P(a, typeof t != "symbol" ? t + "" : t, e);
-const k = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
-function E(a) {
-  const t = new URL(a), e = t.pathname.split("/").slice(0, -1), r = e[e.length - 1] ?? "", s = k.test(r) && e[e.length - 2] === "sdk" ? "../../" : "../";
-  return new URL(s, t).href;
+var V = Object.defineProperty;
+var N = (o, e, t) => e in o ? V(o, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : o[e] = t;
+var d = (o, e, t) => N(o, typeof e != "symbol" ? e + "" : e, t);
+const z = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+function D(o) {
+  const e = new URL(o), t = e.pathname.split("/").slice(0, -1), r = t[t.length - 1] ?? "", s = z.test(r) && t[t.length - 2] === "sdk" ? "../../" : "../";
+  return new URL(s, e).href;
 }
-const q = [
+class f extends Error {
+  constructor(t, r, s, i) {
+    super(r);
+    d(this, "code");
+    /** HTTP status, when there was an answer. */
+    d(this, "status");
+    /** Seconds to wait, with `rate_limited`. */
+    d(this, "retryAfter");
+    this.name = "IfcCloudError", this.code = t, this.status = s, this.retryAfter = i;
+  }
+}
+const w = "ifc-connect:", G = 10 * 6e4, R = (o) => btoa(String.fromCharCode(...Array.from(o))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), P = (o) => R(crypto.getRandomValues(new Uint8Array(o))), b = async (o) => new Uint8Array(await crypto.subtle.digest("SHA-256", o)), E = (o) => Array.from(o, (e) => e.toString(16).padStart(2, "0")).join(""), C = () => new DOMException("The operation was aborted", "AbortError"), O = (o, e) => ({ loaded: o, total: e, percent: e ? Math.min(100, o / e * 100) : 0 }), v = (o) => ({
+  id: String(o.id),
+  name: String(o.name),
+  version: Number(o.version),
+  fileName: String(o.file_name),
+  fileHash: String(o.file_hash),
+  sizeBytes: Number(o.size_bytes),
+  state: o.state,
+  score: o.score ?? null,
+  createdAt: new Date(String(o.created_at))
+});
+let j = class {
+  constructor(e, t = "https://www.ifcvieweronline.eu/") {
+    /** Settles once a sign-in that came back to this page has been finished. Await it before reading `isSignedIn`. */
+    d(this, "ready");
+    d(this, "clientId");
+    d(this, "scopes");
+    d(this, "redirectUri");
+    d(this, "baseUrl");
+    d(this, "keep");
+    d(this, "session", null);
+    d(this, "service", null);
+    d(this, "renewing", null);
+    d(this, "stopWaiting", null);
+    d(this, "listeners", /* @__PURE__ */ new Set());
+    if (!/^ifca_[A-Za-z0-9_-]{24}$/.test(e?.clientId ?? "")) throw new Error('IfcCloud: clientId must be the "ifca_…" id of your registered app');
+    this.clientId = e.clientId, this.scopes = e.scopes?.length ? [...e.scopes] : ["models:read"], this.redirectUri = e.redirectUri ?? location.origin + location.pathname, this.baseUrl = (e.baseUrl ?? t).replace(/\/*$/, "/"), this.keep = e.storage !== "memory", this.session = this.keep ? this.load("") : null, this.ready = this.comeBack(), this.ready.catch(() => {
+    });
+  }
+  /** Whether there is a session. It may still turn out to have ended on the next call (`signed_out`). */
+  get isSignedIn() {
+    return this.session !== null;
+  }
+  /** Called with `true` or `false` when the customer signs in or out, or the session ends. Returns a function that stops it. */
+  onChange(e) {
+    return this.listeners.add(e), () => {
+      this.listeners.delete(e);
+    };
+  }
+  /**
+   * Ask the customer to sign in and approve. Call it directly inside a click,
+   * or the browser blocks the window. Resolves once signed in.
+   *
+   * `mode: 'redirect'` leaves this page and comes back to it: safer on phones
+   * and in embedded browsers. The promise then never settles; use `ready` on return.
+   */
+  async signIn(e = {}) {
+    const t = e.mode === "redirect", r = t ? null : window.open("", `ifc-connect-${this.clientId}`, "popup,width=480,height=760");
+    if (!t && !r) throw new f("popup_blocked", 'The browser blocked the sign-in window. Call signIn() directly inside a click, or use { mode: "redirect" }.');
+    try {
+      const s = await this.discover(), i = { state: `${t ? "r" : "p"}.${P(24)}`, verifier: P(32), redirectUri: this.redirectUri }, n = new URL(s.authorize), c = R(await b(new TextEncoder().encode(i.verifier)));
+      for (const [l, u] of Object.entries({
+        response_type: "code",
+        client_id: this.clientId,
+        redirect_uri: i.redirectUri,
+        scope: this.scopes.join(" "),
+        state: i.state,
+        code_challenge: c,
+        code_challenge_method: "S256"
+      })) n.searchParams.set(l, u);
+      if (!r)
+        return this.save(":pending", i), location.assign(n.href), await new Promise(() => {
+        });
+      const a = this.waitForPopup(r, i);
+      r.location.href = n.href, await this.exchange(await a, i);
+    } catch (s) {
+      try {
+        r?.close();
+      } catch {
+      }
+      throw s;
+    }
+  }
+  /** End the connection here and on the server. Never fails: the session is gone from this page either way. */
+  async signOut() {
+    const e = this.session;
+    if (this.setSession(null), !!e)
+      try {
+        const { api: t } = await this.discover();
+        await fetch(`${t}/oauth/revoke`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: e.refresh }) });
+      } catch {
+      }
+  }
+  /** Who is connected: plan, role, permissions, workspace and space left. */
+  async getAccount() {
+    const e = await this.call("GET", "/v1/me"), t = e.storage;
+    return {
+      plan: String(e.plan),
+      role: e.role,
+      scopes: e.scopes,
+      workspace: e.workspace,
+      storage: { usedBytes: t.used_bytes, limitBytes: t.limit_bytes },
+      maxFileBytes: Number(e.max_file_bytes)
+    };
+  }
+  /** The newest version of each model, by name. Pass `next` back as `after` for the following page. */
+  async listModels(e = {}) {
+    const t = new URLSearchParams();
+    e.search && t.set("q", e.search), e.limit && t.set("limit", String(e.limit)), e.after && t.set("after", e.after);
+    const r = await this.call("GET", `/v1/models${String(t) ? `?${t}` : ""}`, void 0, e.signal);
+    return { models: r.models.map(v), next: r.next ?? null };
+  }
+  /** Every version of a model, newest first. */
+  async getVersions(e) {
+    return (await this.call("GET", `/v1/models/${encodeURIComponent(T(e))}/versions`)).versions.map(v);
+  }
+  /** The bytes of a model, checked against its SHA-256. */
+  async download(e, t = {}) {
+    const r = await this.call("GET", `/v1/models/${encodeURIComponent(T(e))}/file`, void 0, t.signal);
+    let s;
+    try {
+      const i = await fetch(String(r.url), { signal: t.signal });
+      if (!i.ok) throw new f("network", `The file could not be downloaded (${i.status})`, i.status);
+      s = await W(i, Number(r.size_bytes), t.onProgress);
+    } catch (i) {
+      throw F(i, "The file could not be downloaded");
+    }
+    if (E(await b(s)) !== r.file_hash) throw new f("corrupt_download", "The file that arrived is not the one that was stored");
+    return { name: String(r.file_name), bytes: s };
+  }
+  /**
+   * Store an IFC in the customer's workspace (needs `models:write`). A file with
+   * the `name` of an existing model becomes its next version; the very same file
+   * is not uploaded again.
+   */
+  async upload(e, t = {}) {
+    const r = "bytes" in e && !(e instanceof Blob) ? e.bytes : e, s = new Blob([r]), i = await this.call("POST", "/v1/models", {
+      file_name: e.name,
+      file_hash: E(await b(await s.arrayBuffer())),
+      size_bytes: s.size,
+      ...t.name ? { name: t.name } : {}
+    }, t.signal), n = i.upload;
+    return n ? (await H(n.url, s, t), v((await this.call("POST", `/v1/models/${String(i.model.id)}/uploaded`, {}, t.signal)).model)) : v(i.model);
+  }
+  /** Download a model and show it: `cloud.open(viewer, model)`. Resolves with what `viewer.add()` does. */
+  async open(e, t, r = {}) {
+    const { name: s, bytes: i } = await this.download(t, r);
+    return e.add(s, i);
+  }
+  // ── Session ────────────────────────────────────────────────────────────────
+  load(e) {
+    try {
+      return JSON.parse(sessionStorage.getItem(w + this.clientId + e) ?? "null");
+    } catch {
+      return null;
+    }
+  }
+  save(e, t) {
+    try {
+      t === null ? sessionStorage.removeItem(w + this.clientId + e) : sessionStorage.setItem(w + this.clientId + e, JSON.stringify(t));
+    } catch {
+    }
+  }
+  setSession(e) {
+    const t = this.session !== null;
+    this.session = e, this.keep && this.save("", e), t !== (e !== null) && this.listeners.forEach((r) => {
+      try {
+        r(e !== null);
+      } catch (s) {
+        console.error(s);
+      }
+    });
+  }
+  /** If this page load is the return from the sign-in, take the answer out of the address and use it. */
+  async comeBack() {
+    const e = new URL(location.href), t = e.searchParams, r = t.get("state") ?? "", s = t.get("code"), i = t.get("error");
+    if (!/^[pr]\.[A-Za-z0-9_-]{32}$/.test(r) || !s && !i) return;
+    const n = this.load(":pending");
+    if (!(r[0] === "r" && n?.state !== r)) {
+      for (const c of ["code", "state", "error"]) t.delete(c);
+      if (history.replaceState(history.state, "", e.href), r[0] === "p") {
+        const c = new BroadcastChannel(w + this.clientId);
+        c.postMessage({ state: r, code: s, error: i }), c.close(), window.close();
+        return;
+      }
+      if (this.save(":pending", null), !s) throw new f("access_denied", "The customer did not give access");
+      await this.exchange(s, n);
+    }
+  }
+  /**
+   * The answer of the sign-in window. Closing it rejects with `cancelled`, but
+   * that is a guess (see below), so a late answer still signs the customer in:
+   * the app hears it through onChange().
+   */
+  waitForPopup(e, t) {
+    return this.stopWaiting?.(), new Promise((r, s) => {
+      const i = new BroadcastChannel(w + this.clientId), n = Date.now();
+      let c = 0, a = !1;
+      const l = this.stopWaiting = () => {
+        clearInterval(u), i.close(), a || (a = !0, s(I()));
+      }, u = setInterval(() => {
+        if (Date.now() - n > G) {
+          l();
+          return;
+        }
+        c = e.closed && document.hasFocus() ? c + 1 : 0, c >= 4 && !a && (a = !0, s(I()));
+      }, 500);
+      i.onmessage = (h) => {
+        if (h.data?.state !== t.state) return;
+        const { code: p } = h.data, x = a;
+        a = !0, l(), p ? x ? this.exchange(p, t).catch(() => {
+        }) : r(p) : x || s(new f("access_denied", "The customer did not give access"));
+      };
+    });
+  }
+  async exchange(e, t) {
+    await this.token({ grant_type: "authorization_code", code: e, redirect_uri: t.redirectUri, code_verifier: t.verifier });
+  }
+  async token(e) {
+    const { api: t } = await this.discover(), r = await k(`${t}/oauth/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ ...e, client_id: this.clientId }) });
+    this.setSession({ access: String(r.access_token), refresh: String(r.refresh_token), expires: Date.now() + Number(r.expires_in) * 1e3 });
+  }
+  /** One renewal at a time: calls made together share it. */
+  renew() {
+    return this.renewing ?? (this.renewing = (async () => {
+      const e = this.session;
+      if (!e) throw g();
+      try {
+        await this.token({ grant_type: "refresh_token", refresh_token: e.refresh });
+      } catch (t) {
+        throw !(t instanceof f) || t.status !== 400 ? t : (this.setSession(null), g());
+      }
+    })().finally(() => {
+      this.renewing = null;
+    }));
+  }
+  /** Where the service is, asked once. Kept out of the SDK file, so a pinned SDK follows it if it moves. */
+  discover() {
+    return this.service ?? (this.service = k(`${this.baseUrl}.well-known/ifc-connect.json`, {}).then((e) => {
+      if (!e.open) throw new f("service_disabled", "Sign-in for apps is not open yet");
+      return e;
+    }).catch((e) => {
+      throw this.service = null, e;
+    }));
+  }
+  async call(e, t, r, s) {
+    if (await this.ready, !this.session) throw g();
+    const { api: i } = await this.discover();
+    this.session.expires - Date.now() < 6e4 && await this.renew();
+    const n = () => k(`${i}${t}`, {
+      method: e,
+      signal: s,
+      headers: { Authorization: `Bearer ${this.session?.access ?? ""}`, ...r ? { "Content-Type": "application/json" } : {} },
+      body: r && JSON.stringify(r)
+    });
+    try {
+      return await n();
+    } catch (c) {
+      if (!(c instanceof f) || c.status !== 401) throw c;
+      await this.renew();
+      try {
+        return await n();
+      } catch (a) {
+        throw a instanceof f && a.status === 401 ? (this.setSession(null), g()) : a;
+      }
+    }
+  }
+};
+const I = () => new f("cancelled", "The sign-in window was closed"), g = () => new f("signed_out", "Not signed in, or the connection has ended: call signIn()", 401), T = (o) => typeof o == "string" ? o : o.id;
+function F(o, e) {
+  return o instanceof f || o?.name === "AbortError" ? o : new f("network", `${e}: ${o instanceof Error ? o.message : String(o)}`);
+}
+async function k(o, e) {
+  let t, r;
+  try {
+    t = await fetch(o, { ...e, cache: "no-store", credentials: "omit" });
+  } catch (n) {
+    throw F(n, "No answer from IFC Viewer Online");
+  }
+  try {
+    r = await t.json();
+  } catch {
+    r = null;
+  }
+  if (t.ok && r) return r;
+  const s = r?.error, i = Number(t.headers.get("Retry-After"));
+  throw new f(s?.code ?? "internal", s?.message ?? `Unexpected answer (${t.status})`, t.status, i > 0 ? i : void 0);
+}
+async function W(o, e, t) {
+  if (!t || !o.body) return o.arrayBuffer();
+  const r = o.body.getReader(), s = new Uint8Array(e);
+  let i = 0;
+  for (; ; ) {
+    const { done: n, value: c } = await r.read();
+    if (n) break;
+    if (i + c.length > e) throw new f("corrupt_download", "The file is larger than the stored one");
+    s.set(c, i), i += c.length, t(O(i, e));
+  }
+  return i === e ? s.buffer : s.buffer.slice(0, i);
+}
+function H(o, e, { signal: t, onProgress: r }) {
+  return new Promise((s, i) => {
+    if (t?.aborted) {
+      i(C());
+      return;
+    }
+    const n = new XMLHttpRequest(), c = () => n.abort(), a = (u) => () => {
+      t?.removeEventListener("abort", c), u();
+    }, l = () => i(new f("network", `The file could not be uploaded${n.status ? ` (${n.status})` : ""}`, n.status || void 0));
+    n.open("PUT", o), r && (n.upload.onprogress = (u) => r(O(u.loaded, e.size))), n.onload = a(() => n.status >= 200 && n.status < 300 ? s() : l()), n.onerror = a(l), n.onabort = a(() => i(C())), t?.addEventListener("abort", c, { once: !0 }), n.send(e);
+  });
+}
+const $ = [
   { code: "en", label: "English" },
   { code: "es", label: "Español" },
   { code: "de", label: "Deutsch" },
@@ -17,215 +330,230 @@ const q = [
   { code: "zh", label: "中文" },
   { code: "ja", label: "日本語" },
   { code: "th", label: "ไทย" }
-], _ = "1.21.0", C = 12e4, S = 3e4, g = q.map((a) => a.code);
-function b(a) {
-  const { source: t, type: e, requestId: r, ...s } = a;
+], J = "1.22.0", Q = 12e4, K = 3e4, A = $.map((o) => o.code);
+function L(o) {
+  const { source: e, type: t, requestId: r, ...s } = o;
   return s;
 }
-async function T(a, t = 16e3) {
-  const e = new TextEncoder().encode(JSON.stringify(a)), s = new ReadableStream({ start(d) {
-    d.enqueue(e), d.close();
+async function Z(o, e = 16e3) {
+  const t = new TextEncoder().encode(JSON.stringify(o)), s = new ReadableStream({ start(h) {
+    h.enqueue(t), h.close();
   } }).pipeThrough(new CompressionStream("deflate-raw")).getReader(), i = [];
-  let o = 0;
-  for (; ; ) {
-    const { done: d, value: p } = await s.read();
-    if (d) break;
-    i.push(p), o += p.length;
-  }
-  const c = new Uint8Array(o);
   let n = 0;
-  for (const d of i)
-    c.set(d, n), n += d.length;
+  for (; ; ) {
+    const { done: h, value: p } = await s.read();
+    if (h) break;
+    i.push(p), n += p.length;
+  }
+  const c = new Uint8Array(n);
+  let a = 0;
+  for (const h of i)
+    c.set(h, a), a += h.length;
   let l = "";
-  for (let d = 0; d < c.length; d += 32768) l += String.fromCharCode(...c.subarray(d, d + 32768));
-  const h = btoa(l).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  return h.length <= t ? h : null;
+  for (let h = 0; h < c.length; h += 32768) l += String.fromCharCode(...c.subarray(h, h + 32768));
+  const u = btoa(l).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return u.length <= e ? u : null;
 }
-function I() {
+function B() {
   try {
-    return E(import.meta.url);
+    return D(import.meta.url);
   } catch {
     return "/";
   }
 }
-function L(a) {
+function X(o) {
   try {
-    return new URL(a).origin;
+    return new URL(o).origin;
   } catch {
     return "";
   }
 }
-function y(a) {
-  if (a instanceof ArrayBuffer) return a;
-  if (a instanceof Uint8Array)
-    return a.byteOffset === 0 && a.byteLength === a.buffer.byteLength ? a.buffer : a.slice().buffer;
+function U(o) {
+  if (o instanceof ArrayBuffer) return o;
+  if (o instanceof Uint8Array)
+    return o.byteOffset === 0 && o.byteLength === o.buffer.byteLength ? o.buffer : o.slice().buffer;
   throw new TypeError("IfcViewer: expected an ArrayBuffer or Uint8Array");
 }
-function A(a) {
-  return a.replace(/["\\\n\r]/g, (t) => encodeURIComponent(t));
+function Y(o) {
+  return o.replace(/["\\\n\r]/g, (e) => encodeURIComponent(e));
 }
-function M(a) {
-  const t = /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)/.exec(a);
-  if (!t) return null;
-  const e = t[4] === void 0 ? 1 : t[4].endsWith("%") ? parseFloat(t[4]) / 100 : parseFloat(t[4]);
-  return [parseFloat(t[1]), parseFloat(t[2]), parseFloat(t[3]), e];
+function ee(o) {
+  const e = /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+%?))?\s*\)/.exec(o);
+  if (!e) return null;
+  const t = e[4] === void 0 ? 1 : e[4].endsWith("%") ? parseFloat(e[4]) / 100 : parseFloat(e[4]);
+  return [parseFloat(e[1]), parseFloat(e[2]), parseFloat(e[3]), t];
 }
-function m(a) {
-  let t = a;
-  for (; t; ) {
-    const e = M(getComputedStyle(t).backgroundColor);
-    if (e && e[3] > 0.5) {
-      const [r, s, i] = e.map((o) => o / 255);
+function q(o) {
+  let e = o;
+  for (; e; ) {
+    const t = ee(getComputedStyle(e).backgroundColor);
+    if (t && t[3] > 0.5) {
+      const [r, s, i] = t.map((n) => n / 255);
       return 0.2126 * r + 0.7152 * s + 0.0722 * i > 0.5;
     }
-    t = t.parentElement;
+    e = e.parentElement;
   }
   return !(window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? !1);
 }
-function v(a, t) {
-  return a == null ? t : typeof a == "number" ? `${a}px` : a;
+function y(o, e) {
+  return o == null ? e : typeof o == "number" ? `${o}px` : o;
 }
-const f = class f {
-  constructor(t, e = {}) {
-    u(this, "version", _);
-    u(this, "iframe");
+const _ = (o) => /\.([^.]+)$/.exec(o)?.[1].toLowerCase() ?? "", te = {
+  ifc: "model",
+  las: "pointcloud",
+  laz: "pointcloud",
+  ply: "pointcloud",
+  pcd: "pointcloud",
+  xyz: "pointcloud",
+  pts: "pointcloud",
+  asc: "pointcloud",
+  txt: "pointcloud",
+  glb: "mesh",
+  gltf: "mesh",
+  obj: "mesh",
+  geojson: "layer",
+  ids: "ids"
+}, M = (o) => te[_(o)], re = /* @__PURE__ */ new Set(["bin", "mtl", "png", "jpg", "jpeg", "webp", "ktx2"]), m = class m {
+  constructor(e, t = {}) {
+    d(this, "version", J);
+    d(this, "iframe");
     /** The box the article kit draws around the frame (poster, aspect ratio, expand button), if any. */
-    u(this, "box", null);
-    u(this, "src");
-    u(this, "activated", !1);
-    u(this, "mountEl", null);
-    u(this, "activationQueue", []);
-    u(this, "posterEl", null);
-    u(this, "cleanups", []);
-    u(this, "baseUrl");
-    u(this, "appOrigin");
-    u(this, "opts");
-    u(this, "loadTimeout");
-    u(this, "_ready", !1);
-    u(this, "languages", []);
-    u(this, "readyResolvers", []);
+    d(this, "box", null);
+    d(this, "src");
+    d(this, "activated", !1);
+    d(this, "mountEl", null);
+    d(this, "activationQueue", []);
+    d(this, "posterEl", null);
+    d(this, "cleanups", []);
+    d(this, "baseUrl");
+    d(this, "appOrigin");
+    d(this, "opts");
+    d(this, "loadTimeout");
+    d(this, "_ready", !1);
+    d(this, "languages", []);
+    d(this, "readyResolvers", []);
     // Correlate each load with the iframe's echoed requestId so app-initiated loads
     // (URL param, in-iframe upload) never resolve a host add() promise.
-    u(this, "pending", /* @__PURE__ */ new Map());
+    d(this, "pending", /* @__PURE__ */ new Map());
     // Generic query (request/response) correlation, keyed by requestId.
-    u(this, "requests", /* @__PURE__ */ new Map());
+    d(this, "requests", /* @__PURE__ */ new Map());
     // Serialize loads so they land in call order and each add() settles before
     // the next is sent. The viewer itself queues concurrent loads (it no longer
     // rejects a second one), so this is about predictable ordering for hosts.
-    u(this, "loadChain", Promise.resolve());
-    u(this, "reqCounter", 0);
-    u(this, "listeners", /* @__PURE__ */ new Map());
-    u(this, "disposed", !1);
-    u(this, "onMessage", (t) => {
-      if (t.source !== this.iframe.contentWindow || !this.appOrigin || t.origin !== this.appOrigin) return;
-      const e = t.data;
-      if (!(!e || e.source !== "ifc-validator" || typeof e.type != "string"))
-        switch (e.type) {
+    d(this, "loadChain", Promise.resolve());
+    d(this, "reqCounter", 0);
+    d(this, "listeners", /* @__PURE__ */ new Map());
+    d(this, "disposed", !1);
+    d(this, "onMessage", (e) => {
+      if (e.source !== this.iframe.contentWindow || !this.appOrigin || e.origin !== this.appOrigin) return;
+      const t = e.data;
+      if (!(!t || t.source !== "ifc-validator" || typeof t.type != "string"))
+        switch (t.type) {
           case "ready": {
-            this._ready = !0, Array.isArray(e.languages) && (this.languages = e.languages.filter((r) => typeof r == "string")), this.readyResolvers.splice(0).forEach((r) => r()), this.emit("ready", { languages: this.getLanguages() });
+            this._ready = !0, Array.isArray(t.languages) && (this.languages = t.languages.filter((r) => typeof r == "string")), this.readyResolvers.splice(0).forEach((r) => r()), this.emit("ready", { languages: this.getLanguages() });
             break;
           }
           case "model-loaded": {
-            const r = e;
-            e.requestId && this.settle(e.requestId, !0, r), this.emit("model-loaded", r);
+            const r = t;
+            t.requestId && this.settle(t.requestId, !0, r), this.emit("model-loaded", r);
             break;
           }
           case "model-error": {
-            const r = e;
-            e.requestId && this.settle(e.requestId, !1, new Error(r.message || "Model failed to load")), this.emit("model-error", r);
+            const r = t;
+            t.requestId && this.settle(t.requestId, !1, new Error(r.message || "Model failed to load")), this.emit("model-error", r);
             break;
           }
           case "model-progress":
-            this.emit("model-progress", e);
+            this.emit("model-progress", t);
             break;
           case "validation-completed":
-            this.emit("validation-completed", e);
+            this.emit("validation-completed", t);
             break;
           case "validation-started":
-            this.emit("validation-started", e);
+            this.emit("validation-started", t);
             break;
           case "validation-failed":
-            this.emit("validation-failed", e);
+            this.emit("validation-failed", t);
             break;
           case "element-selected":
-            this.emit("element-selected", e);
+            this.emit("element-selected", t);
             break;
           case "pointcloud-picked":
-            this.emit("pointcloud-picked", e);
+            this.emit("pointcloud-picked", t);
             break;
           case "map-feature-picked":
-            this.emit("map-feature-picked", e);
+            this.emit("map-feature-picked", t);
             break;
           case "walk-changed":
-            this.emit("walk-changed", { active: !!e.active, speed: Number(e.speed) });
+            this.emit("walk-changed", { active: !!t.active, speed: Number(t.speed) });
             break;
           case "measurements-changed":
-            this.emit("measurements-changed", e);
+            this.emit("measurements-changed", t);
             break;
           case "tour-started":
-            this.emit("tour-started", e);
+            this.emit("tour-started", t);
             break;
           case "tour-step":
-            this.emit("tour-step", e);
+            this.emit("tour-step", t);
             break;
           case "tour-ended":
-            this.emit("tour-ended", { completed: !!e.completed });
+            this.emit("tour-ended", { completed: !!t.completed });
             break;
           case "presentation-progress":
-            this.emit("presentation-progress", e);
+            this.emit("presentation-progress", t);
             break;
           case "layer-feature-picked":
-            this.emit("layer-feature-picked", b(e));
+            this.emit("layer-feature-picked", L(t));
             break;
           case "alert":
-            this.emit("alert", b(e));
+            this.emit("alert", L(t));
             break;
           case "result": {
-            const r = e.requestId;
+            const r = t.requestId;
             if (!r) break;
             const s = this.requests.get(r);
             if (!s) break;
-            clearTimeout(s.timer), this.requests.delete(r), e.ok ? s.resolve(e.data) : s.reject(new Error(typeof e.error == "string" ? e.error : "request failed"));
+            clearTimeout(s.timer), this.requests.delete(r), t.ok ? s.resolve(t.data) : s.reject(new Error(typeof t.error == "string" ? t.error : "request failed"));
             break;
           }
         }
     });
-    const r = typeof t == "string" ? document.querySelector(t) : t;
-    if (!r) throw new Error(`IfcViewer: mount target not found: ${String(t)}`);
-    this.opts = e, this.baseUrl = e.baseUrl ?? I(), this.loadTimeout = e.loadTimeout ?? C, this.mountEl = r;
+    const r = typeof e == "string" ? document.querySelector(e) : e;
+    if (!r) throw new Error(`IfcViewer: mount target not found: ${String(e)}`);
+    this.opts = t, this.baseUrl = t.baseUrl ?? B(), this.loadTimeout = t.loadTimeout ?? Q, this.mountEl = r;
     const s = this.buildSrc();
-    this.appOrigin = L(s);
+    this.appOrigin = X(s);
     const i = document.createElement("iframe");
-    if (i.style.border = "0", i.setAttribute("allow", "fullscreen"), i.setAttribute("loading", "lazy"), i.title = e.title ?? "IFC model viewer", e.className && (i.className = e.className), this.iframe = i, this.src = s, !!(e.lazy || e.poster || e.aspectRatio || e.fullscreenButton)) {
-      const n = document.createElement("div");
-      n.className = "ifcv-figure", Object.assign(n.style, {
+    if (i.style.border = "0", i.setAttribute("allow", "fullscreen"), i.setAttribute("loading", "lazy"), i.title = t.title ?? "IFC model viewer", t.className && (i.className = t.className), this.iframe = i, this.src = s, !!(t.lazy || t.poster || t.aspectRatio || t.fullscreenButton)) {
+      const a = document.createElement("div");
+      a.className = "ifcv-figure", Object.assign(a.style, {
         position: "relative",
         overflow: "hidden",
-        width: v(e.width, "100%"),
+        width: y(t.width, "100%"),
         background: "#0d0d10",
         borderRadius: "inherit"
-      }), e.aspectRatio ? n.style.aspectRatio = e.aspectRatio : n.style.height = v(e.height, "100%"), Object.assign(i.style, { position: "absolute", inset: "0", width: "100%", height: "100%" }), n.appendChild(i), r.appendChild(n), this.box = n, (e.poster || e.lazy) && this.mountPoster(n), e.fullscreenButton && this.mountFullscreenButton(n);
+      }), t.aspectRatio ? a.style.aspectRatio = t.aspectRatio : a.style.height = y(t.height, "100%"), Object.assign(i.style, { position: "absolute", inset: "0", width: "100%", height: "100%" }), a.appendChild(i), r.appendChild(a), this.box = a, (t.poster || t.lazy) && this.mountPoster(a), t.fullscreenButton && this.mountFullscreenButton(a);
     } else
-      i.style.width = v(e.width, "100%"), i.style.height = v(e.height, "100%"), r.appendChild(i);
-    if (e.lazy === "visible" && typeof IntersectionObserver < "u") {
-      const n = new IntersectionObserver((l) => {
-        l.some((h) => h.isIntersecting) && (n.disconnect(), this.activate());
+      i.style.width = y(t.width, "100%"), i.style.height = y(t.height, "100%"), r.appendChild(i);
+    if (t.lazy === "visible" && typeof IntersectionObserver < "u") {
+      const a = new IntersectionObserver((l) => {
+        l.some((u) => u.isIntersecting) && (a.disconnect(), this.activate());
       }, { rootMargin: "300px 0px" });
-      n.observe(this.box ?? i), this.cleanups.push(() => n.disconnect());
-    } else e.lazy || this.activate();
-    if ((e.pauseOffscreen ?? e.ui === "article") && typeof IntersectionObserver < "u") {
-      let n = !0;
-      const l = new IntersectionObserver((h) => {
-        const d = h.some((p) => p.isIntersecting);
-        d !== n && (n = d, this._ready && this.post({ type: "ifcviewer:set-paused", paused: !d }));
+      a.observe(this.box ?? i), this.cleanups.push(() => a.disconnect());
+    } else t.lazy || this.activate();
+    if ((t.pauseOffscreen ?? t.ui === "article") && typeof IntersectionObserver < "u") {
+      let a = !0;
+      const l = new IntersectionObserver((u) => {
+        const h = u.some((p) => p.isIntersecting);
+        h !== a && (a = h, this._ready && this.post({ type: "ifcviewer:set-paused", paused: !h }));
       });
       l.observe(this.box ?? i), this.cleanups.push(() => l.disconnect());
     }
-    e.background === "auto" && this.watchHostTheme(r), window.addEventListener("message", this.onMessage), e.onReady && this.on("ready", e.onReady), e.onModelLoaded && this.on("model-loaded", e.onModelLoaded), e.onModelError && this.on("model-error", e.onModelError), e.onProgress && this.on("model-progress", e.onProgress), e.model && this.addFromUrl(e.model);
+    t.background === "auto" && this.watchHostTheme(r), window.addEventListener("message", this.onMessage), t.onReady && this.on("ready", t.onReady), t.onModelLoaded && this.on("model-loaded", t.onModelLoaded), t.onModelError && this.on("model-error", t.onModelError), t.onProgress && this.on("model-progress", t.onProgress), t.model && this.addFromUrl(t.model);
   }
   /** Create a viewer and resolve once it is ready to accept commands. */
-  static async create(t, e = {}) {
-    const r = new f(t, e);
+  static async create(e, t = {}) {
+    const r = new m(e, t);
     return await r.whenReady(), r;
   }
   // ── Article kit (since v1.15.0) ────────────────────────────────────────────
@@ -236,10 +564,10 @@ const f = class f {
   activate() {
     if (!(this.activated || this.disposed)) {
       if (this.activated = !0, this.iframe.src = this.src, this.posterEl) {
-        const t = this.posterEl.querySelector("button");
-        t && (t.disabled = !0, t.textContent = "…");
+        const e = this.posterEl.querySelector("button");
+        e && (e.disabled = !0, e.textContent = "…");
       }
-      this.activationQueue.splice(0).forEach((t) => t());
+      this.activationQueue.splice(0).forEach((e) => e());
     }
   }
   /** True once the viewer has been asked to boot. */
@@ -251,20 +579,20 @@ const f = class f {
    * kit draws (so the expand button stays), else the iframe itself.
    */
   async toggleFullscreen() {
-    const t = this.box ?? this.iframe;
-    document.fullscreenElement ? await document.exitFullscreen() : await t.requestFullscreen();
+    const e = this.box ?? this.iframe;
+    document.fullscreenElement ? await document.exitFullscreen() : await e.requestFullscreen();
   }
   /**
    * A slow idle orbit (degrees per second; `false` stops it). It stops at the
    * visitor's first touch and never runs under prefers-reduced-motion.
    */
-  setTurntable(t = !0) {
-    const e = typeof t == "number" ? t : 6;
-    return this.request("ifcviewer:set-turntable", { enabled: t !== !1 && e > 0, speed: e });
+  setTurntable(e = !0) {
+    const t = typeof e == "number" ? e : 6;
+    return this.request("ifcviewer:set-turntable", { enabled: e !== !1 && t > 0, speed: t });
   }
   /** Stop or resume painting frames. `pauseOffscreen` does this for you. */
-  setPaused(t) {
-    return this.request("ifcviewer:set-paused", { paused: t });
+  setPaused(e) {
+    return this.request("ifcviewer:set-paused", { paused: e });
   }
   /**
    * Scrollytelling: bind steps of a story to paragraphs of your page. While a
@@ -280,32 +608,32 @@ const f = class f {
    * ])
    * ```
    */
-  bindSteps(t, e = {}) {
-    if (typeof IntersectionObserver > "u" || t.length === 0) return () => {
+  bindSteps(e, t = {}) {
+    if (typeof IntersectionObserver > "u" || e.length === 0) return () => {
     };
-    const r = t.map((n) => typeof n.el == "string" ? document.querySelector(n.el) : n.el);
+    const r = e.map((a) => typeof a.el == "string" ? document.querySelector(a.el) : a.el);
     let s = -1;
-    const i = async (n) => {
-      if (n === s) return;
-      s = n;
-      const l = t[n];
-      if (await this.whenReady(), await this.loadChain, !(this.disposed || s !== n))
+    const i = async (a) => {
+      if (a === s) return;
+      s = a;
+      const l = e[a];
+      if (await this.whenReady(), await this.loadChain, !(this.disposed || s !== a))
         try {
           l.isolate !== void 0 && this.isolate(l.isolate ?? void 0, { frame: !l.frame && !l.camera }), l.background !== void 0 && await this.setBackground(l.background), l.solar && await this.setSolar(l.solar), l.camera ? await this.lookAt(l.camera.position, l.camera.target) : l.frame && await this.frame(l.frame), l.run && await l.run(this);
-        } catch (h) {
-          console.warn("IfcViewer.bindSteps: step", n, "failed:", h);
+        } catch (u) {
+          console.warn("IfcViewer.bindSteps: step", a, "failed:", u);
         }
-    }, o = new IntersectionObserver((n) => {
-      for (const l of n) {
+    }, n = new IntersectionObserver((a) => {
+      for (const l of a) {
         if (!l.isIntersecting) continue;
-        const h = r.indexOf(l.target);
-        h >= 0 && i(h);
+        const u = r.indexOf(l.target);
+        u >= 0 && i(u);
       }
-    }, { rootMargin: e.rootMargin ?? "-45% 0px -45% 0px" });
-    r.forEach((n) => {
-      n && o.observe(n);
+    }, { rootMargin: t.rootMargin ?? "-45% 0px -45% 0px" });
+    r.forEach((a) => {
+      a && n.observe(a);
     }), i(0);
-    const c = () => o.disconnect();
+    const c = () => n.disconnect();
     return this.cleanups.push(c), c;
   }
   // ── Public API ─────────────────────────────────────────────────────────────
@@ -315,31 +643,66 @@ const f = class f {
   }
   /** Resolves when the viewer is ready to accept commands. */
   whenReady() {
-    return this._ready ? Promise.resolve() : new Promise((t) => this.readyResolvers.push(t));
+    return this._ready ? Promise.resolve() : new Promise((e) => this.readyResolvers.push(e));
   }
   /** Load IFC bytes from the host app. Resolves once the model is rendered. */
-  add(t, e) {
-    const r = y(e);
+  add(e, t) {
+    const r = U(t);
     return this.enqueueLoad(
-      (s) => this.post({ type: "ifcviewer:load-bytes", requestId: s, name: t, bytes: r }, [r])
+      (s) => this.post({ type: "ifcviewer:load-bytes", requestId: s, name: e, bytes: r }, [r])
     );
   }
   /** Load a model from a public (CORS-enabled) URL. */
-  addFromUrl(t, e) {
+  addFromUrl(e, t) {
     return this.enqueueLoad(
-      (r) => this.post({ type: "ifcviewer:load", requestId: r, url: t, name: e })
+      (r) => this.post({ type: "ifcviewer:load", requestId: r, url: e, name: t })
     );
+  }
+  /**
+   * Load whatever the user picked or dropped (since v1.22.0): IFC models, scans
+   * (LAS, LAZ, PLY, PCD, XYZ, PTS, ASC, TXT), 3D models (GLB, glTF, OBJ — pick
+   * their .bin, .mtl and textures too), GeoJSON layers and IDS requirements.
+   *
+   * One after another, and one that fails does not stop the rest: the answer
+   * has a result for every file, in the order they were given.
+   *
+   * ```js
+   * input.onchange = async () => {
+   *   const results = await viewer.addFiles(input.files)
+   *   for (const r of results) if (!r.ok) showError(r.name, r.error.message)
+   * }
+   * ```
+   */
+  async addFiles(e) {
+    const t = Array.from(e), r = t.filter((n) => re.has(_(n.name))), s = t.filter((n) => M(n.name) === "mesh"), i = [];
+    for (const n of t) {
+      const c = n.name, a = M(c);
+      try {
+        if (a === "model") i.push({ name: c, ok: !0, kind: a, model: await this.add(c, await n.arrayBuffer()) });
+        else if (a === "pointcloud") i.push({ name: c, ok: !0, kind: a, id: await this.addPointCloud(c, await n.arrayBuffer()) });
+        else if (a === "mesh") {
+          const l = _(c) === "glb" ? [n] : [n, ...r];
+          i.push({ name: c, ok: !0, kind: a, id: await this.addMesh(await Promise.all(l.map(async (u) => ({ name: u.name, bytes: await u.arrayBuffer() })))) });
+        } else if (a === "layer") i.push({ name: c, ok: !0, kind: a, layer: await this.addLayer({ geojson: await n.text(), name: c.replace(/\.[^.]+$/, "") }) });
+        else if (a === "ids") i.push({ name: c, ok: !0, kind: a, ids: await this.checkIds(await n.text()) });
+        else if (r.includes(n) && s.length) i.push({ name: c, ok: !0, kind: "part" });
+        else throw new Error(`${c}: this kind of file cannot be loaded`);
+      } catch (l) {
+        i.push({ name: c, ok: !1, error: l instanceof Error ? l : new Error(String(l)) });
+      }
+    }
+    return i;
   }
   /**
    * Select + frame an element by its IFC expressID, or by its GlobalId (a
    * 22-character string, since v1.18.0) — which also finds its model.
    */
-  select(t, e) {
-    this.send({ type: "ifcviewer:select", ...typeof t == "string" ? { globalId: t } : { expressId: t }, modelId: e });
+  select(e, t) {
+    this.send({ type: "ifcviewer:select", ...typeof e == "string" ? { globalId: e } : { expressId: e }, modelId: t });
   }
   /** Isolate a category by IFC class (e.g. "IfcWall"); omit to clear. */
-  isolate(t, e = {}) {
-    this.send({ type: "ifcviewer:isolate", ifcType: t, ...e.frame === !1 ? { frame: !1 } : {} });
+  isolate(e, t = {}) {
+    this.send({ type: "ifcviewer:isolate", ifcType: e, ...t.frame === !1 ? { frame: !1 } : {} });
   }
   /**
    * Frame the active model from the current angle, with a margin (it fills
@@ -360,31 +723,31 @@ const f = class f {
    * {@link IfcViewer.frame} to await the move or frame tighter. (Between
    * v1.14.0 and v1.17.0 this sent the command but the viewer ignored it.)
    */
-  setView(t, e) {
-    this.send({ type: "ifcviewer:view", preset: t, ...e ? { scope: e } : {} });
+  setView(e, t) {
+    this.send({ type: "ifcviewer:view", preset: e, ...t ? { scope: t } : {} });
   }
-  frame(t = {}, e, r = {}) {
-    const s = typeof t == "number" ? { ...r, elementId: t, modelId: e } : t, { view: i, scope: o, fill: c, azimuth: n, elevation: l, animate: h, elementId: d } = s;
-    return d !== void 0 ? this.request("ifcviewer:view", {
-      elementId: d,
+  frame(e = {}, t, r = {}) {
+    const s = typeof e == "number" ? { ...r, elementId: e, modelId: t } : e, { view: i, scope: n, fill: c, azimuth: a, elevation: l, animate: u, elementId: h } = s;
+    return h !== void 0 ? this.request("ifcviewer:view", {
+      elementId: h,
       ...s.modelId ? { modelId: s.modelId } : {},
       ...i ? { preset: i } : {},
       ...c !== void 0 ? { fill: c } : {},
-      ...n !== void 0 ? { azimuth: n } : {},
+      ...a !== void 0 ? { azimuth: a } : {},
       ...l !== void 0 ? { elevation: l } : {},
-      ...h !== void 0 ? { animate: h } : {}
+      ...u !== void 0 ? { animate: u } : {}
     }) : this.request("ifcviewer:view", {
       preset: i ?? "iso",
-      ...o ? { scope: o } : {},
+      ...n ? { scope: n } : {},
       fill: c ?? 0.85,
-      ...n !== void 0 ? { azimuth: n } : {},
+      ...a !== void 0 ? { azimuth: a } : {},
       ...l !== void 0 ? { elevation: l } : {},
-      ...h !== void 0 ? { animate: h } : {}
+      ...u !== void 0 ? { animate: u } : {}
     });
   }
   /** Change the UI language at runtime (no-ops for unsupported codes). */
-  setLanguage(t) {
-    this.send({ type: "ifcviewer:set-language", lang: t });
+  setLanguage(e) {
+    this.send({ type: "ifcviewer:set-language", lang: e });
   }
   /** Remove all loaded models from the scene. */
   clear() {
@@ -400,7 +763,7 @@ const f = class f {
    * for code + native label pairs to build a picker.
    */
   getLanguages() {
-    return this.languages.length ? this.languages.slice() : g.slice();
+    return this.languages.length ? this.languages.slice() : A.slice();
   }
   // ── Queries (request → response) ───────────────────────────────────────────
   /** List the models currently loaded in the scene. */
@@ -422,10 +785,10 @@ const f = class f {
    *   ?.properties.find((p) => p.name === 'ThermalTransmittance')   // { value: 1.2, unit: 'W/(m²·K)' }
    * ```
    */
-  getElement(t, e) {
+  getElement(e, t) {
     return this.request(
       "ifcviewer:get-element",
-      typeof t == "string" ? { globalId: t, modelId: e } : { expressId: t, modelId: e }
+      typeof e == "string" ? { globalId: e, modelId: t } : { expressId: e, modelId: t }
     );
   }
   /**
@@ -439,8 +802,8 @@ const f = class f {
    * const data = await viewer.getElement(win.expressId, win.modelId)
    * ```
    */
-  findElements(t = {}) {
-    return this.request("ifcviewer:find-elements", { ...t });
+  findElements(e = {}) {
+    return this.request("ifcviewer:find-elements", { ...e });
   }
   /**
    * Specs and quantities of the loaded model(s) for a product page: counts per
@@ -452,8 +815,8 @@ const f = class f {
    * const data = await viewer.getProductData({ properties: ['FireRating'] })
    * ```
    */
-  getProductData(t = {}) {
-    return this.request("ifcviewer:get-product-data", { ...t }, 12e4);
+  getProductData(e = {}) {
+    return this.request("ifcviewer:get-product-data", { ...e }, 12e4);
   }
   /**
    * The validation result on screen, or null.
@@ -485,10 +848,10 @@ const f = class f {
    * const { qualityScore, errors } = await viewer.validate()
    * ```
    */
-  async validate(t, e = {}) {
+  async validate(e, t = {}) {
     return await this.loadChain, this.request("ifcviewer:validate", {
-      ...t ? { modelId: t } : {},
-      ...e.force ? { force: !0 } : {}
+      ...e ? { modelId: e } : {},
+      ...t.force ? { force: !0 } : {}
     }, 10 * 6e4);
   }
   /** Where validation stands right now: idle, running (with progress), done or error. Since v1.18.0. */
@@ -507,8 +870,8 @@ const f = class f {
    * Validation issues for a dashboard table. Optionally filter by severity or
    * by model (`modelId`, since v1.18.0) and cap the count.
    */
-  getIssues(t = {}) {
-    return this.request("ifcviewer:get-issues", t);
+  getIssues(e = {}) {
+    return this.request("ifcviewer:get-issues", e);
   }
   // ── Point clouds ────────────────────────────────────────────────────────────
   // Requires the host build to enable them (VITE_FEATURE_POINTCLOUD); every call
@@ -524,11 +887,11 @@ const f = class f {
    * minutes, and a wrapper that gives up before the parser has any hope of
    * finishing would report failure on a working load.
    */
-  addPointCloud(t, e) {
-    const r = y(e);
+  addPointCloud(e, t) {
+    const r = U(t);
     return this.request(
       "ifcviewer:add-pointcloud",
-      { name: t, bytes: r },
+      { name: e, bytes: r },
       15 * 6e4,
       [r]
     ).then((s) => s.cloudId);
@@ -538,20 +901,20 @@ const f = class f {
    * `fileName` the viewer names the scan from the URL's path — a signed URL's
    * query is never part of the name (its extension is what picks the reader).
    */
-  addPointCloudFromUrl(t, e) {
+  addPointCloudFromUrl(e, t) {
     return this.request(
       "ifcviewer:add-pointcloud",
-      e ? { url: t, name: e } : { url: t },
+      t ? { url: e, name: t } : { url: e },
       15 * 6e4
     ).then((r) => r.cloudId);
   }
   /** Every scan currently loaded. See PointCloudInfo on reading the counts. */
   listPointClouds() {
-    return this.request("ifcviewer:get-pointclouds").then((t) => t.clouds);
+    return this.request("ifcviewer:get-pointclouds").then((e) => e.clouds);
   }
   /** Remove one scan and free its GPU buffers. */
-  removePointCloud(t) {
-    return this.request("ifcviewer:remove-pointcloud", { cloudId: t }).then(() => {
+  removePointCloud(e) {
+    return this.request("ifcviewer:remove-pointcloud", { cloudId: e }).then(() => {
     });
   }
   /** Remove every scan. */
@@ -560,21 +923,21 @@ const f = class f {
     });
   }
   /** Show or hide one scan without unloading it. */
-  setPointCloudVisible(t, e) {
-    return this.request("ifcviewer:pointcloud-visible", { cloudId: t, visible: e }).then(() => {
+  setPointCloudVisible(e, t) {
+    return this.request("ifcviewer:pointcloud-visible", { cloudId: e, visible: t }).then(() => {
     });
   }
   /** Frame the camera on a scan (or the first one loaded). */
-  fitPointCloud(t) {
-    return this.request("ifcviewer:fit-pointcloud", { cloudId: t }).then(() => {
+  fitPointCloud(e) {
+    return this.request("ifcviewer:fit-pointcloud", { cloudId: e }).then(() => {
     });
   }
   /**
    * Appearance, shared by every scan. Each setting is a shader uniform or a
    * draw-range change, so these are instant even on a 20-million-point cloud.
    */
-  setPointCloudDisplay(t, e) {
-    return this.request("ifcviewer:pointcloud-display", { display: t, renderBudget: e }).then(() => {
+  setPointCloudDisplay(e, t) {
+    return this.request("ifcviewer:pointcloud-display", { display: e, renderBudget: t }).then(() => {
     });
   }
   /**
@@ -584,8 +947,8 @@ const f = class f {
    * will already hold. Clicks are read in the capture phase, so inspecting a
    * scan never doubles as selecting the IFC element behind it.
    */
-  inspectPointCloud(t = !0) {
-    return this.request("ifcviewer:inspect-pointcloud", { inspect: t }).then(() => {
+  inspectPointCloud(e = !0) {
+    return this.request("ifcviewer:inspect-pointcloud", { inspect: e }).then(() => {
     });
   }
   /**
@@ -596,8 +959,8 @@ const f = class f {
    * This sits on top of the derived alignment rather than replacing it, so it
    * survives a re-alignment and is persisted per file.
    */
-  setPointCloudPlacement(t, e) {
-    return this.request("ifcviewer:pointcloud-placement", { placement: t, cloudId: e }).then(() => {
+  setPointCloudPlacement(e, t) {
+    return this.request("ifcviewer:pointcloud-placement", { placement: e, cloudId: t }).then(() => {
     });
   }
   /**
@@ -613,8 +976,8 @@ const f = class f {
    * axis feeds the bounding-box comparisons the local rung makes, so the
    * placement can legitimately change once it is right.
    */
-  setPointCloudUpAxis(t, e) {
-    return this.request("ifcviewer:pointcloud-upaxis", { upAxis: t, cloudId: e }).then(() => {
+  setPointCloudUpAxis(e, t) {
+    return this.request("ifcviewer:pointcloud-upaxis", { upAxis: e, cloudId: t }).then(() => {
     });
   }
   // ── Imported 3D models ──────────────────────────────────────────────────────
@@ -633,13 +996,13 @@ const f = class f {
    * Every buffer is TRANSFERRED, not copied, so it is neutered in the caller
    * afterwards. That is what makes handing over a textured model free.
    */
-  addMesh(t) {
-    const e = t.map((r) => r.bytes);
+  addMesh(e) {
+    const t = e.map((r) => r.bytes);
     return this.request(
       "ifcviewer:add-mesh",
-      { files: t },
+      { files: e },
       15 * 6e4,
-      e
+      t
     ).then((r) => r.meshId);
   }
   /**
@@ -648,20 +1011,20 @@ const f = class f {
    * another, with progress in the viewer's Loading Center. The entry is the
    * first URL whose path names a .glb / .gltf / .obj. All must allow CORS.
    */
-  addMeshFromUrl(t) {
+  addMeshFromUrl(e) {
     return this.request(
       "ifcviewer:add-mesh",
-      { urls: Array.isArray(t) ? t : [t] },
+      { urls: Array.isArray(e) ? e : [e] },
       15 * 6e4
-    ).then((e) => e.meshId);
+    ).then((t) => t.meshId);
   }
   /** Every model currently imported. See MeshInfo on trusting unit and axis. */
   listMeshes() {
-    return this.request("ifcviewer:get-meshes").then((t) => t.meshes);
+    return this.request("ifcviewer:get-meshes").then((e) => e.meshes);
   }
   /** Remove one import and free its geometry, materials and textures. */
-  removeMesh(t) {
-    return this.request("ifcviewer:remove-mesh", { meshId: t }).then(() => {
+  removeMesh(e) {
+    return this.request("ifcviewer:remove-mesh", { meshId: e }).then(() => {
     });
   }
   /** Remove every import. */
@@ -670,13 +1033,13 @@ const f = class f {
     });
   }
   /** Show or hide an import without unloading it. */
-  setMeshVisible(t, e) {
-    return this.request("ifcviewer:mesh-visible", { visible: t, meshId: e }).then(() => {
+  setMeshVisible(e, t) {
+    return this.request("ifcviewer:mesh-visible", { visible: e, meshId: t }).then(() => {
     });
   }
   /** Frame the camera on an import (or on all of them). */
-  fitMesh(t) {
-    return this.request("ifcviewer:fit-mesh", { meshId: t }).then(() => {
+  fitMesh(e) {
+    return this.request("ifcviewer:fit-mesh", { meshId: e }).then(() => {
     });
   }
   /**
@@ -687,8 +1050,8 @@ const f = class f {
    * correction rather than the only thing standing between the model and the
    * world origin.
    */
-  setMeshPlacement(t, e) {
-    return this.request("ifcviewer:mesh-placement", { placement: t, meshId: e }).then(() => {
+  setMeshPlacement(e, t) {
+    return this.request("ifcviewer:mesh-placement", { placement: e, meshId: t }).then(() => {
     });
   }
   /**
@@ -697,8 +1060,8 @@ const f = class f {
    * Only meaningful for OBJ: glTF's specification mandates Y-up, so a `.glb` or
    * `.gltf` reports `upAxisSource: 'declared'` and this has nothing to fix.
    */
-  setMeshUpAxis(t, e) {
-    return this.request("ifcviewer:mesh-upaxis", { upAxis: t, meshId: e }).then(() => {
+  setMeshUpAxis(e, t) {
+    return this.request("ifcviewer:mesh-upaxis", { upAxis: e, meshId: t }).then(() => {
     });
   }
   /**
@@ -710,13 +1073,13 @@ const f = class f {
    * indistinguishable from a 12 km one except by plausibility. When that guess
    * is wrong, this is the fix.
    */
-  setMeshUnit(t, e) {
-    return this.request("ifcviewer:mesh-unit", { unitScale: t, meshId: e }).then(() => {
+  setMeshUnit(e, t) {
+    return this.request("ifcviewer:mesh-unit", { unitScale: e, meshId: t }).then(() => {
     });
   }
   /** Check the loaded model against a buildingSMART IDS (.ids XML string). */
-  checkIds(t) {
-    return this.request("ifcviewer:check-ids", { idsXml: t }, 12e4);
+  checkIds(e) {
+    return this.request("ifcviewer:check-ids", { idsXml: e }, 12e4);
   }
   /**
    * Check the loaded model against an EIR / BIM Validation profile (ISO 19650-style).
@@ -726,25 +1089,25 @@ const f = class f {
    * the same IdsResult shape as checkIds (the profile compiles to IDS
    * internally). Since v1.7.0.
    */
-  checkEir(t) {
-    return this.request("ifcviewer:check-eir", { profile: t }, 12e4);
+  checkEir(e) {
+    return this.request("ifcviewer:check-eir", { profile: e }, 12e4);
   }
   // ── Mutating commands ──────────────────────────────────────────────────────
   /** Unload a specific model by id (see getModels()). */
-  removeModel(t) {
-    this.send({ type: "ifcviewer:remove-model", modelId: t });
+  removeModel(e) {
+    this.send({ type: "ifcviewer:remove-model", modelId: e });
   }
   /** Hide a set of elements (by IFC expressID). Defaults to the active model. */
-  hideElements(t, e) {
-    this.send({ type: "ifcviewer:hide-elements", expressIds: t, modelId: e });
+  hideElements(e, t) {
+    this.send({ type: "ifcviewer:hide-elements", expressIds: e, modelId: t });
   }
   /** Show a previously hidden set of elements. Defaults to the active model. */
-  showElements(t, e) {
-    this.send({ type: "ifcviewer:show-elements", expressIds: t, modelId: e });
+  showElements(e, t) {
+    this.send({ type: "ifcviewer:show-elements", expressIds: e, modelId: t });
   }
   /** Place the camera at `position` looking along `direction`. */
-  setCamera(t, e) {
-    this.send({ type: "ifcviewer:camera", position: t, direction: e });
+  setCamera(e, t) {
+    this.send({ type: "ifcviewer:camera", position: e, direction: t });
   }
   // ── Look (since v1.11.0) ────────────────────────────────────────────────
   // Set from outside, these are NOT saved as the visitor's own preference:
@@ -755,32 +1118,32 @@ const f = class f {
    * `'sky'`, `'studio'`), `'#rrggbb'`, `'#top,#bottom'` or `{ top, bottom? }`.
    * Rejects on anything else rather than painting a guess.
    */
-  setBackground(t) {
-    return this.request("ifcviewer:set-background", { background: t });
+  setBackground(e) {
+    return this.request("ifcviewer:set-background", { background: e });
   }
   /** The current scene background. */
   getBackground() {
     return this.request("ifcviewer:get-background");
   }
   /** Re-theme the viewer's UI accent at runtime (`#rrggbb`). */
-  setAccent(t) {
-    return this.request("ifcviewer:set-accent", { accent: t }).then(() => {
+  setAccent(e) {
+    return this.request("ifcviewer:set-accent", { accent: e }).then(() => {
     });
   }
   /**
    * Switch the client skin on or off — the stakeholder view: no technical
    * panels, a clean Health Score badge. Same as `ui: 'client'`, at runtime.
    */
-  setClientMode(t) {
-    return this.request("ifcviewer:set-client-mode", { enabled: t }).then(() => {
+  setClientMode(e) {
+    return this.request("ifcviewer:set-client-mode", { enabled: e }).then(() => {
     });
   }
   /**
    * `'quality'` turns on the heavier rendering (ambient occlusion, softer
    * shadows) — for a hero shot or a screenshot; `'standard'` for everyday.
    */
-  setRenderQuality(t) {
-    return this.request("ifcviewer:set-render-quality", { quality: t }).then(() => {
+  setRenderQuality(e) {
+    return this.request("ifcviewer:set-render-quality", { quality: e }).then(() => {
     });
   }
   // ── Camera & walk (since v1.11.0) ───────────────────────────────────────
@@ -792,16 +1155,16 @@ const f = class f {
    * Fly the camera to `position`, looking at `target` (scene metres, Y up).
    * Pairs with getCamera() for "saved views" in your own UI.
    */
-  lookAt(t, e, r = !0) {
-    return this.request("ifcviewer:look-at", { position: t, target: e, animate: r }).then(() => {
+  lookAt(e, t, r = !0) {
+    return this.request("ifcviewer:look-at", { position: e, target: t, animate: r }).then(() => {
     });
   }
   /**
    * First-person walk mode: WASD / arrows to move, drag to look, Esc to leave.
    * `speed` is metres per second. Emits `walk-changed`.
    */
-  setWalkMode(t, e = {}) {
-    return this.request("ifcviewer:set-walk", { enabled: t, ...e });
+  setWalkMode(e, t = {}) {
+    return this.request("ifcviewer:set-walk", { enabled: e, ...t });
   }
   /** Whether walk mode is on, and at what speed. */
   getWalkState() {
@@ -816,8 +1179,8 @@ const f = class f {
    *
    *   await viewer.setSolar({ date: '06-21', time: '18:00' })
    */
-  setSolar(t = {}) {
-    return this.request("ifcviewer:set-solar", { solar: t }, 9e4);
+  setSolar(e = {}) {
+    return this.request("ifcviewer:set-solar", { solar: e }, 9e4);
   }
   /** The sun study's state: date, time and zone, and where the site is. */
   getSolar() {
@@ -835,8 +1198,8 @@ const f = class f {
    * Resolves once the map (and the surroundings, when asked) are up; the first
    * OpenStreetMap query for a place can take tens of seconds.
    */
-  setSiteContext(t = {}) {
-    return this.request("ifcviewer:set-site", { site: t }, 2e5);
+  setSiteContext(e = {}) {
+    return this.request("ifcviewer:set-site", { site: e }, 2e5);
   }
   /** Map mode's state, placement and the attributions you must display. */
   getSiteContext() {
@@ -853,27 +1216,27 @@ const f = class f {
    * before is gone, calls still waiting are rejected, and `ready` fires
    * again. Resolves once it has.
    */
-  async openScene(t) {
+  async openScene(e) {
     if (this.disposed) throw new Error("IfcViewer disposed");
-    let e = "";
-    if (typeof t == "string") {
-      if (!t.trim()) throw new Error("openScene: empty URL");
-      this.opts = { ...this.opts, scene: t.trim() };
+    let t = "";
+    if (typeof e == "string") {
+      if (!e.trim()) throw new Error("openScene: empty URL");
+      this.opts = { ...this.opts, scene: e.trim() };
     } else {
-      if (!t || t.format !== "ifc-viewer-scene") throw new Error('openScene: not a scene document (format "ifc-viewer-scene")');
-      const o = await T(t);
-      if (!o) throw new Error("openScene: the scene is too big for a link — host the JSON and pass its URL");
-      this.opts = { ...this.opts, scene: void 0 }, e = `#scene=${o}`;
+      if (!e || e.format !== "ifc-viewer-scene") throw new Error('openScene: not a scene document (format "ifc-viewer-scene")');
+      const n = await Z(e);
+      if (!n) throw new Error("openScene: the scene is too big for a link — host the JSON and pass its URL");
+      this.opts = { ...this.opts, scene: void 0 }, t = `#scene=${n}`;
     }
     this.abortInFlight(new Error("IfcViewer: another scene was opened")), this._ready = !1;
-    const r = this.whenReady(), s = this.buildSrc() + e, i = s.split("#")[0] === this.src.split("#")[0];
+    const r = this.whenReady(), s = this.buildSrc() + t, i = s.split("#")[0] === this.src.split("#")[0];
     if (this.src = s, this.activated)
       if (!i) this.iframe.src = s;
       else {
-        const o = () => {
-          this.iframe.removeEventListener("load", o), !this.disposed && this.src === s && (this.iframe.src = s);
+        const n = () => {
+          this.iframe.removeEventListener("load", n), !this.disposed && this.src === s && (this.iframe.src = s);
         };
-        this.iframe.addEventListener("load", o), this.iframe.src = "about:blank";
+        this.iframe.addEventListener("load", n), this.iframe.src = "about:blank";
       }
     await r;
   }
@@ -882,8 +1245,8 @@ const f = class f {
    * scene builds — with the sources it reads and a link that carries it.
    * Models opened from bytes cannot travel (`skippedModels`); keys never do.
    */
-  exportScene(t = {}) {
-    return this.request("ifcviewer:get-scene", { ...t });
+  exportScene(e = {}) {
+    return this.request("ifcviewer:get-scene", { ...e });
   }
   // ── Data layers (since v1.17.0) ─────────────────────────────────────────
   // Live and static GeoJSON over the map, as the Data layers panel adds
@@ -898,22 +1261,22 @@ const f = class f {
    * a live feed at a URL (`{ url, live: 60 }`), or GeoJSON you already have
    * (`{ geojson }`). Resolves with the layer once its data is in.
    */
-  addLayer(t) {
-    return this.request("ifcviewer:add-layer", { layer: t }, 12e4);
+  addLayer(e) {
+    return this.request("ifcviewer:add-layer", { layer: e }, 12e4);
   }
   /** Every data layer in the scene. */
   getLayers() {
     return this.request("ifcviewer:get-layers");
   }
-  setLayerVisible(t, e) {
-    return this.request("ifcviewer:layer-visible", { id: t, visible: e });
+  setLayerVisible(e, t) {
+    return this.request("ifcviewer:layer-visible", { id: e, visible: t });
   }
   /** Fly the camera to a layer's features. */
-  async frameLayer(t) {
-    await this.request("ifcviewer:frame-layer", { id: t });
+  async frameLayer(e) {
+    await this.request("ifcviewer:frame-layer", { id: e });
   }
-  async removeLayer(t) {
-    await this.request("ifcviewer:remove-layer", { id: t });
+  async removeLayer(e) {
+    await this.request("ifcviewer:remove-layer", { id: e });
   }
   /** The operational twin: device sources and what every binding shows now. */
   getTwin() {
@@ -927,23 +1290,23 @@ const f = class f {
    * `{ axis: 'x', offset: 4.5 }` a section at 4.5 m. Resolves with the new
    * plane's `id` and every plane now in the scene.
    */
-  addSection(t = {}) {
-    return this.request("ifcviewer:add-section", { ...t });
+  addSection(e = {}) {
+    return this.request("ifcviewer:add-section", { ...e });
   }
   /** Move, toggle or flip a plane. */
-  updateSection(t, e) {
-    return this.request("ifcviewer:update-section", { id: t, ...e });
+  updateSection(e, t) {
+    return this.request("ifcviewer:update-section", { id: e, ...t });
   }
   /** Remove one plane, or every cut (planes and box) when `id` is omitted. */
-  removeSection(t) {
-    return this.request("ifcviewer:remove-section", t ? { id: t } : {});
+  removeSection(e) {
+    return this.request("ifcviewer:remove-section", e ? { id: e } : {});
   }
   /**
    * A section box around the whole model, or around the selected element;
    * `false` removes it.
    */
-  setSectionBox(t = "model") {
-    return this.request("ifcviewer:section-box", { fit: t });
+  setSectionBox(e = "model") {
+    return this.request("ifcviewer:section-box", { fit: e });
   }
   /** Every plane, the box, and the model's storeys (for level cuts). */
   getSections() {
@@ -955,8 +1318,8 @@ const f = class f {
    * what to click), or `'none'` to stand down. Results arrive on
    * `measurements-changed`.
    */
-  setMeasureTool(t) {
-    return this.request("ifcviewer:set-measure-tool", { tool: t }).then(() => {
+  setMeasureTool(e) {
+    return this.request("ifcviewer:set-measure-tool", { tool: e }).then(() => {
     });
   }
   /** Every measurement on screen, with SI values. */
@@ -964,23 +1327,23 @@ const f = class f {
     return this.request("ifcviewer:get-measurements");
   }
   /** Remove one measurement, or all of them when `id` is omitted. */
-  clearMeasurements(t) {
-    return this.request("ifcviewer:clear-measurements", t ? { id: t } : {});
+  clearMeasurements(e) {
+    return this.request("ifcviewer:clear-measurements", e ? { id: e } : {});
   }
   // ── Federated scenes (since v1.11.0) ───────────────────────────────────
   /** Show or hide one model (see getModels()) without unloading it. */
-  setModelVisible(t, e) {
-    return this.request("ifcviewer:model-visible", { modelId: t, visible: e }).then(() => {
+  setModelVisible(e, t) {
+    return this.request("ifcviewer:model-visible", { modelId: e, visible: t }).then(() => {
     });
   }
   /** Ghost a model (0.05–1) — e.g. the architecture around the MEP. Omit the id for the active model. */
-  setModelOpacity(t, e) {
-    return this.request("ifcviewer:model-opacity", { opacity: t, modelId: e }).then(() => {
+  setModelOpacity(e, t) {
+    return this.request("ifcviewer:model-opacity", { opacity: e, modelId: t }).then(() => {
     });
   }
   /** Show only this model; pass `null` to show them all again. */
-  isolateModel(t) {
-    return this.request("ifcviewer:isolate-model", { modelId: t }).then(() => {
+  isolateModel(e) {
+    return this.request("ifcviewer:isolate-model", { modelId: e }).then(() => {
     });
   }
   // ── Tours (since v1.12.0) ───────────────────────────────────────────────
@@ -991,8 +1354,8 @@ const f = class f {
    * (a handful of framed views); `technical-review` walks the validation
    * issues, worst first, and needs validation to have run.
    */
-  startTour(t = "client-walkthrough", e = {}) {
-    return this.request("ifcviewer:start-tour", { template: t, ...e }, 6e4);
+  startTour(e = "client-walkthrough", t = {}) {
+    return this.request("ifcviewer:start-tour", { template: e, ...t }, 6e4);
   }
   /**
    * Play a tour you authored: camera stops with a caption, and optionally the
@@ -1004,12 +1367,12 @@ const f = class f {
    *     { position: …, target: …, caption: 'Structure', isolate: ['IfcColumn', 'IfcBeam'] },
    *   ] }, { autoplay: 5000 })
    */
-  playTour(t, e = {}) {
-    return this.request("ifcviewer:play-tour", { tour: t, ...e });
+  playTour(e, t = {}) {
+    return this.request("ifcviewer:play-tour", { tour: e, ...t });
   }
   /** Jump to a stop (0-based). */
-  goToTourStep(t) {
-    return this.request("ifcviewer:tour-step", { index: t });
+  goToTourStep(e) {
+    return this.request("ifcviewer:tour-step", { index: e });
   }
   /** Next stop. */
   nextTourStep() {
@@ -1020,8 +1383,8 @@ const f = class f {
     return this.request("ifcviewer:tour-step", { delta: -1 });
   }
   /** Turn self-running on (true / ms per stop) or off (false) for the tour playing now. */
-  setTourAutoplay(t) {
-    return this.request("ifcviewer:set-tour-autoplay", { autoplay: t });
+  setTourAutoplay(e) {
+    return this.request("ifcviewer:set-tour-autoplay", { autoplay: e });
   }
   /** Stop the tour and give the camera back. */
   stopTour() {
@@ -1045,8 +1408,8 @@ const f = class f {
    * are rendered — that takes a while (tens of seconds to minutes); follow it
    * on `presentation-progress`.
    */
-  createPresentation(t = "meeting-demo", e = {}) {
-    return this.request("ifcviewer:create-presentation", { recipe: t, options: e }, 15 * 6e4);
+  createPresentation(e = "meeting-demo", t = {}) {
+    return this.request("ifcviewer:create-presentation", { recipe: e, options: t }, 15 * 6e4);
   }
   /**
    * Encode the current presentation to a video file and hand its bytes to the
@@ -1055,8 +1418,8 @@ const f = class f {
    *   const { bytes, mimeType } = await viewer.exportPresentation()
    *   video.src = URL.createObjectURL(new Blob([bytes], { type: mimeType }))
    */
-  exportPresentation(t = {}) {
-    return this.request("ifcviewer:export-presentation", { ...t }, 30 * 6e4);
+  exportPresentation(e = {}) {
+    return this.request("ifcviewer:export-presentation", { ...e }, 30 * 6e4);
   }
   /**
    * Export a loaded model as GLB, built in the visitor's browser from the IFC
@@ -1066,14 +1429,14 @@ const f = class f {
    *
    *   const { bytes, fileName } = await viewer.exportModel()
    */
-  exportModel(t = {}) {
-    const e = t.format ?? "glb";
+  exportModel(e = {}) {
+    const t = e.format ?? "glb";
     return this.request("ifcviewer:export-model", {
-      format: e,
-      modelId: t.modelId,
-      ar: e === "usdz" || t.ar === !0,
-      maxTriangles: t.maxTriangles,
-      includeSite: t.includeSite === !0
+      format: t,
+      modelId: e.modelId,
+      ar: t === "usdz" || e.ar === !0,
+      maxTriangles: e.maxTriangles,
+      includeSite: e.includeSite === !0
     }, 5 * 6e4);
   }
   /** Close Clip Studio (the generated project is kept until the next one). */
@@ -1095,8 +1458,8 @@ const f = class f {
    *
    *   await viewer.createCover({ recipe: 'pinterest', text: { title: 'Casa Poblenou', location: 'Barcelona' } })
    */
-  createCover(t = {}) {
-    return this.request("ifcviewer:create-cover", { ...t }, 5 * 6e4);
+  createCover(e = {}) {
+    return this.request("ifcviewer:create-cover", { ...e }, 5 * 6e4);
   }
   /**
    * Compare two deliveries by URL and open the comparison workspace on the
@@ -1104,8 +1467,8 @@ const f = class f {
    *
    *   await viewer.compare({ base: lastWeekUrl, head: thisWeekUrl })
    */
-  compare(t) {
-    return this.request("ifcviewer:compare", { ...t }, 5 * 6e4);
+  compare(e) {
+    return this.request("ifcviewer:compare", { ...e }, 5 * 6e4);
   }
   /** The cover as it stands, or null when Cover Studio is closed. */
   getCover() {
@@ -1115,8 +1478,8 @@ const f = class f {
    * Export the cover. `png` / `jpeg` give one page (`slide`, default the first);
    * `pdf` and `pptx` the whole document; `zip` every page as PNG.
    */
-  exportCover(t = {}) {
-    return this.request("ifcviewer:export-cover", { fileType: t.type ?? "png", slide: t.slide }, 5 * 6e4);
+  exportCover(e = {}) {
+    return this.request("ifcviewer:export-cover", { fileType: e.type ?? "png", slide: e.slide }, 5 * 6e4);
   }
   /** Close Cover Studio. */
   closeCover() {
@@ -1132,40 +1495,40 @@ const f = class f {
     return this.request("ifcviewer:get-groups");
   }
   /** Create a group, optionally filling it with models. Resolves with its id. */
-  createGroup(t, e = []) {
-    return this.request("ifcviewer:create-group", { name: t, modelIds: e }).then((r) => r.id);
+  createGroup(e, t = []) {
+    return this.request("ifcviewer:create-group", { name: e, modelIds: t }).then((r) => r.id);
   }
   /** Rename a user group. */
-  renameGroup(t, e) {
-    return this.request("ifcviewer:rename-group", { groupId: t, name: e }).then(() => {
+  renameGroup(e, t) {
+    return this.request("ifcviewer:rename-group", { groupId: e, name: t }).then(() => {
     });
   }
   /** Delete a user group; its files go back to automatic grouping. */
-  deleteGroup(t) {
-    return this.request("ifcviewer:delete-group", { groupId: t }).then(() => {
+  deleteGroup(e) {
+    return this.request("ifcviewer:delete-group", { groupId: e }).then(() => {
     });
   }
   /**
    * Move a model or point cloud into a user group. `null` hands it back to
    * automatic grouping; `'loose'` keeps it in no group.
    */
-  assignToGroup(t, e) {
-    return this.request("ifcviewer:assign-group", { itemId: t, groupId: e }).then(() => {
+  assignToGroup(e, t) {
+    return this.request("ifcviewer:assign-group", { itemId: e, groupId: t }).then(() => {
     });
   }
   /** Show or hide every model of a group. */
-  setGroupVisible(t, e) {
-    return this.request("ifcviewer:group-visible", { groupId: t, visible: e }).then(() => {
+  setGroupVisible(e, t) {
+    return this.request("ifcviewer:group-visible", { groupId: e, visible: t }).then(() => {
     });
   }
   /** Show only this group's models; `null` shows every model again. */
-  isolateGroup(t) {
-    return this.request("ifcviewer:isolate-group", { groupId: t }).then(() => {
+  isolateGroup(e) {
+    return this.request("ifcviewer:isolate-group", { groupId: e }).then(() => {
     });
   }
   /** Fit the camera to a group — hidden members included, which is how you find where it went. */
-  frameGroup(t) {
-    return this.request("ifcviewer:frame-group", { groupId: t }).then(() => {
+  frameGroup(e) {
+    return this.request("ifcviewer:frame-group", { groupId: e }).then(() => {
     });
   }
   // ── Panels ──────────────────────────────────────────────────────────────
@@ -1180,8 +1543,8 @@ const f = class f {
    * for it to act on — is a no-op rather than an error. Use {@link getPanels}
    * to ask what is available before offering it in your own UI.
    */
-  openPanel(t) {
-    this.send({ type: "ifcviewer:open-panel", panel: t });
+  openPanel(e) {
+    this.send({ type: "ifcviewer:open-panel", panel: e });
   }
   /** Close whichever panel is open. Same as `openPanel(null)`. */
   closePanel() {
@@ -1199,56 +1562,56 @@ const f = class f {
    * is offering and never adds — naming a panel the viewer is not rendering
    * does not conjure it. An empty array means no rail at all.
    */
-  setPanels(t) {
-    this.send({ type: "ifcviewer:set-panels", panels: t });
+  setPanels(e) {
+    this.send({ type: "ifcviewer:set-panels", panels: e });
   }
   /** Subscribe to a viewer event. Returns an unsubscribe function. */
-  on(t, e) {
-    let r = this.listeners.get(t);
-    return r || (r = /* @__PURE__ */ new Set(), this.listeners.set(t, r)), r.add(e), () => this.off(t, e);
+  on(e, t) {
+    let r = this.listeners.get(e);
+    return r || (r = /* @__PURE__ */ new Set(), this.listeners.set(e, r)), r.add(t), () => this.off(e, t);
   }
-  off(t, e) {
-    this.listeners.get(t)?.delete(e);
+  off(e, t) {
+    this.listeners.get(e)?.delete(t);
   }
   /** Tear down the viewer and remove the iframe. */
   dispose() {
-    this.disposed || (this.disposed = !0, window.removeEventListener("message", this.onMessage), this.cleanups.splice(0).forEach((t) => {
+    this.disposed || (this.disposed = !0, window.removeEventListener("message", this.onMessage), this.cleanups.splice(0).forEach((e) => {
       try {
-        t();
+        e();
       } catch {
       }
-    }), this.iframe.remove(), this.box?.remove(), this.abortInFlight(new Error("IfcViewer disposed")), this.readyResolvers.splice(0).forEach((t) => t()), this.listeners.clear());
+    }), this.iframe.remove(), this.box?.remove(), this.abortInFlight(new Error("IfcViewer disposed")), this.readyResolvers.splice(0).forEach((e) => e()), this.listeners.clear());
   }
   // ── Internals ───────────────────────────────────────────────────────────────
   buildSrc() {
-    const t = new URL(this.baseUrl, typeof window < "u" ? window.location.href : void 0);
-    t.search = "", t.hash = "", t.searchParams.set("embed", "1");
-    const e = typeof window < "u" ? window.location?.origin : void 0;
-    e && e !== "null" && t.searchParams.set("origin", e);
+    const e = new URL(this.baseUrl, typeof window < "u" ? window.location.href : void 0);
+    e.search = "", e.hash = "", e.searchParams.set("embed", "1");
+    const t = typeof window < "u" ? window.location?.origin : void 0;
+    t && t !== "null" && e.searchParams.set("origin", t);
     const r = this.opts.ui ?? "minimal";
-    if (r !== "minimal" && t.searchParams.set("ui", r), this.opts.validate === !1 && t.searchParams.set("validate", "0"), this.opts.panel && t.searchParams.set("panel", "1"), this.opts.toolbar !== void 0 && t.searchParams.set("toolbar", this.opts.toolbar ? "1" : "0"), this.opts.tools && t.searchParams.set("tools", this.opts.tools.join(",")), this.opts.autoFrame === !1 && t.searchParams.set("autoframe", "0"), this.opts.panels && t.searchParams.set("panels", this.opts.panels.join(",")), this.opts.lang && t.searchParams.set("lang", this.opts.lang), this.opts.accent && t.searchParams.set("accent", this.opts.accent.replace(/^#/, "")), this.opts.background === "auto")
-      t.searchParams.set("bg", this.mountEl && m(this.mountEl) ? "paper" : "studio");
+    if (r !== "minimal" && e.searchParams.set("ui", r), this.opts.validate === !1 && e.searchParams.set("validate", "0"), this.opts.panel && e.searchParams.set("panel", "1"), this.opts.toolbar !== void 0 && e.searchParams.set("toolbar", this.opts.toolbar ? "1" : "0"), this.opts.tools && e.searchParams.set("tools", this.opts.tools.join(",")), this.opts.autoFrame === !1 && e.searchParams.set("autoframe", "0"), this.opts.panels && e.searchParams.set("panels", this.opts.panels.join(",")), this.opts.lang && e.searchParams.set("lang", this.opts.lang), this.opts.accent && e.searchParams.set("accent", this.opts.accent.replace(/^#/, "")), this.opts.background === "auto")
+      e.searchParams.set("bg", this.mountEl && q(this.mountEl) ? "paper" : "studio");
     else if (this.opts.background) {
       const s = this.opts.background, i = typeof s == "string" ? s : "preset" in s ? s.preset : s.bottom ? `${s.top},${s.bottom}` : s.top;
-      t.searchParams.set("bg", i.replace(/#/g, ""));
+      e.searchParams.set("bg", i.replace(/#/g, ""));
     }
-    return this.opts.map && t.searchParams.set("map", this.opts.map === !0 || this.opts.map.length === 0 ? "1" : this.opts.map.join(",")), this.opts.solar && t.searchParams.set("solar", this.opts.solar), this.opts.moon && t.searchParams.set("moon", "1"), this.opts.scans?.length && t.searchParams.set("scan", this.opts.scans.join(",")), this.opts.layers && t.searchParams.set("layers", this.opts.layers), this.opts.scene && t.searchParams.set("scene", this.opts.scene), this.opts.view && t.searchParams.set("view", this.opts.view), this.opts.fill !== void 0 && t.searchParams.set("fill", String(this.opts.fill)), this.opts.wheel && t.searchParams.set("wheel", this.opts.wheel), this.opts.turntable && t.searchParams.set("turntable", this.opts.turntable === !0 ? "1" : String(this.opts.turntable)), this.opts.grid === !1 && t.searchParams.set("grid", "0"), (this.opts.finish === "clay" || this.opts.finish === "daylight") && t.searchParams.set("finish", this.opts.finish), this.opts.rule && t.searchParams.set("rule", this.opts.rule), this.opts.flood && t.searchParams.set("flood", this.opts.flood), this.opts.analysis && t.searchParams.set("analysis", this.opts.analysis), this.opts.site && t.searchParams.set("site", `${this.opts.site.lat},${this.opts.site.lon}`), this.opts.explore !== void 0 && t.searchParams.set("explore", this.opts.explore ? "1" : "0"), this.opts.drawings && t.searchParams.set("drawings", this.opts.drawings === !0 ? "1" : this.opts.drawings), t.toString();
+    return this.opts.map && e.searchParams.set("map", this.opts.map === !0 || this.opts.map.length === 0 ? "1" : this.opts.map.join(",")), this.opts.solar && e.searchParams.set("solar", this.opts.solar), this.opts.moon && e.searchParams.set("moon", "1"), this.opts.scans?.length && e.searchParams.set("scan", this.opts.scans.join(",")), this.opts.layers && e.searchParams.set("layers", this.opts.layers), this.opts.scene && e.searchParams.set("scene", this.opts.scene), this.opts.view && e.searchParams.set("view", this.opts.view), this.opts.fill !== void 0 && e.searchParams.set("fill", String(this.opts.fill)), this.opts.wheel && e.searchParams.set("wheel", this.opts.wheel), this.opts.turntable && e.searchParams.set("turntable", this.opts.turntable === !0 ? "1" : String(this.opts.turntable)), this.opts.grid === !1 && e.searchParams.set("grid", "0"), this.opts.analytics === !1 && e.searchParams.set("analytics", "0"), (this.opts.finish === "clay" || this.opts.finish === "daylight") && e.searchParams.set("finish", this.opts.finish), this.opts.rule && e.searchParams.set("rule", this.opts.rule), this.opts.flood && e.searchParams.set("flood", this.opts.flood), this.opts.analysis && e.searchParams.set("analysis", this.opts.analysis), this.opts.site && e.searchParams.set("site", `${this.opts.site.lat},${this.opts.site.lon}`), this.opts.explore !== void 0 && e.searchParams.set("explore", this.opts.explore ? "1" : "0"), this.opts.drawings && e.searchParams.set("drawings", this.opts.drawings === !0 ? "1" : this.opts.drawings), e.toString();
   }
   /** Queue a load so only one runs at a time; resolves with that load's result. */
-  enqueueLoad(t) {
+  enqueueLoad(e) {
     if (this.disposed) return Promise.reject(new Error("IfcViewer disposed"));
-    const e = () => this.runLoad(t), r = this.loadChain.then(e, e);
+    const t = () => this.runLoad(e), r = this.loadChain.then(t, t);
     return this.loadChain = r.then(() => {
     }, () => {
     }), r;
   }
-  runLoad(t) {
-    return new Promise((e, r) => {
+  runLoad(e) {
+    return new Promise((t, r) => {
       if (this.disposed) {
         r(new Error("IfcViewer disposed"));
         return;
       }
-      const s = this.nextRequestId(), i = { resolve: e, reject: r, timer: null };
+      const s = this.nextRequestId(), i = { resolve: t, reject: r, timer: null };
       this.pending.set(s, i), this.loadTimeout > 0 && this.whenActive(() => {
         i.timer = setTimeout(() => {
           this.pending.delete(s), r(new Error(`IfcViewer: load timed out after ${this.loadTimeout}ms`));
@@ -1256,55 +1619,55 @@ const f = class f {
       }), this.whenReady().then(() => {
         if (!this.disposed)
           try {
-            t(s);
-          } catch (o) {
-            this.settle(s, !1, o instanceof Error ? o : new Error(String(o)));
+            e(s);
+          } catch (n) {
+            this.settle(s, !1, n instanceof Error ? n : new Error(String(n)));
           }
       });
     });
   }
   /** Reject every load and query still waiting (a new scene, or dispose). */
-  abortInFlight(t) {
-    for (const e of this.pending.values())
-      e.timer && clearTimeout(e.timer), e.reject(t);
+  abortInFlight(e) {
+    for (const t of this.pending.values())
+      t.timer && clearTimeout(t.timer), t.reject(e);
     this.pending.clear();
-    for (const e of this.requests.values())
-      clearTimeout(e.timer), e.reject(t);
+    for (const t of this.requests.values())
+      clearTimeout(t.timer), t.reject(e);
     this.requests.clear();
   }
-  settle(t, e, r) {
-    const s = this.pending.get(t);
-    s && (s.timer && clearTimeout(s.timer), this.pending.delete(t), e ? s.resolve(r) : s.reject(r));
+  settle(e, t, r) {
+    const s = this.pending.get(e);
+    s && (s.timer && clearTimeout(s.timer), this.pending.delete(e), t ? s.resolve(r) : s.reject(r));
   }
   nextRequestId() {
     return `r${Date.now().toString(36)}-${++this.reqCounter}`;
   }
   /** Fire-and-forget command, sent once the viewer is ready. */
-  send(t) {
+  send(e) {
     this.whenReady().then(() => {
-      this.disposed || this.post(t);
+      this.disposed || this.post(e);
     });
   }
   /** Send a query and resolve with the iframe's `result` payload. */
-  request(t, e = {}, r = S, s = []) {
-    return this.disposed ? Promise.reject(new Error("IfcViewer disposed")) : new Promise((i, o) => {
-      const c = this.nextRequestId(), n = { resolve: i, reject: o, timer: void 0 };
-      this.requests.set(c, n), this.whenActive(() => {
-        n.timer = setTimeout(() => {
-          this.requests.delete(c), o(new Error(`IfcViewer: "${t}" timed out after ${r}ms`));
+  request(e, t = {}, r = K, s = []) {
+    return this.disposed ? Promise.reject(new Error("IfcViewer disposed")) : new Promise((i, n) => {
+      const c = this.nextRequestId(), a = { resolve: i, reject: n, timer: void 0 };
+      this.requests.set(c, a), this.whenActive(() => {
+        a.timer = setTimeout(() => {
+          this.requests.delete(c), n(new Error(`IfcViewer: "${e}" timed out after ${r}ms`));
         }, r);
       }), this.whenReady().then(() => {
-        this.disposed || this.post({ type: t, requestId: c, ...e }, s);
+        this.disposed || this.post({ type: e, requestId: c, ...t }, s);
       });
     });
   }
   /** Run now if the viewer has been asked to boot, else when it is. */
-  whenActive(t) {
-    this.activated ? t() : this.activationQueue.push(t);
+  whenActive(e) {
+    this.activated ? e() : this.activationQueue.push(e);
   }
   /** The poster the article kit shows until the model is in. */
-  mountPoster(t) {
-    const e = this.opts, r = document.createElement("div");
+  mountPoster(e) {
+    const t = this.opts, r = document.createElement("div");
     if (r.className = "ifcv-poster", Object.assign(r.style, {
       position: "absolute",
       inset: "0",
@@ -1319,40 +1682,40 @@ const f = class f {
       font: "14px/1.5 system-ui, -apple-system, Segoe UI, sans-serif",
       transition: "opacity 400ms ease",
       zIndex: "2",
-      background: e.poster ? `linear-gradient(to top, rgba(9,9,13,.94), rgba(9,9,13,.55) 55%, rgba(9,9,13,.1)), center / cover no-repeat url("${A(e.poster)}")` : "linear-gradient(135deg, #15151c, #0d0d10)"
-    }), e.posterTitle) {
+      background: t.poster ? `linear-gradient(to top, rgba(9,9,13,.94), rgba(9,9,13,.55) 55%, rgba(9,9,13,.1)), center / cover no-repeat url("${Y(t.poster)}")` : "linear-gradient(135deg, #15151c, #0d0d10)"
+    }), t.posterTitle) {
       const i = document.createElement("div");
-      i.textContent = e.posterTitle, Object.assign(i.style, { fontSize: "20px", fontWeight: "600", letterSpacing: "-0.01em" }), r.appendChild(i);
+      i.textContent = t.posterTitle, Object.assign(i.style, { fontSize: "20px", fontWeight: "600", letterSpacing: "-0.01em" }), r.appendChild(i);
     }
-    if (e.posterText) {
+    if (t.posterText) {
       const i = document.createElement("div");
-      i.textContent = e.posterText, Object.assign(i.style, { maxWidth: "60ch", opacity: "0.85" }), r.appendChild(i);
+      i.textContent = t.posterText, Object.assign(i.style, { maxWidth: "60ch", opacity: "0.85" }), r.appendChild(i);
     }
-    if (e.lazy) {
+    if (t.lazy) {
       const i = document.createElement("button");
-      i.type = "button", i.textContent = e.launchLabel ?? "▶ Open the 3D model", Object.assign(i.style, {
+      i.type = "button", i.textContent = t.launchLabel ?? "▶ Open the 3D model", Object.assign(i.style, {
         marginTop: "6px",
         padding: "10px 16px",
         border: "0",
         borderRadius: "8px",
         cursor: "pointer",
-        background: e.accent ?? "var(--ifcv-accent, #0a8481)",
+        background: t.accent ?? "var(--ifcv-accent, #0a8481)",
         color: "#fff",
         font: "600 13px system-ui, sans-serif"
       }), i.addEventListener("click", () => this.activate()), r.appendChild(i);
     }
-    t.appendChild(r), this.posterEl = r;
+    e.appendChild(r), this.posterEl = r;
     const s = () => {
       r.style.opacity = "0", r.style.pointerEvents = "none", setTimeout(() => r.remove(), 450), this.posterEl = null;
     };
     this.on("model-loaded", s), this.on("ready", () => {
-      !e.model && !e.scans?.length && setTimeout(s, 300);
+      !t.model && !t.scans?.length && setTimeout(s, 300);
     });
   }
   /** The expand button of the article kit. */
-  mountFullscreenButton(t) {
-    const e = document.createElement("button");
-    e.type = "button", e.setAttribute("aria-label", "Full screen"), e.title = "Full screen", e.textContent = "⤢", Object.assign(e.style, {
+  mountFullscreenButton(e) {
+    const t = document.createElement("button");
+    t.type = "button", t.setAttribute("aria-label", "Full screen"), t.title = "Full screen", t.textContent = "⤢", Object.assign(t.style, {
       position: "absolute",
       top: "10px",
       right: "10px",
@@ -1366,20 +1729,20 @@ const f = class f {
       font: "16px/1 system-ui",
       background: "rgba(9,9,13,.6)",
       backdropFilter: "blur(6px)"
-    }), e.addEventListener("click", () => {
+    }), t.addEventListener("click", () => {
       this.toggleFullscreen();
-    }), t.appendChild(e);
+    }), e.appendChild(t);
   }
   /**
    * `background: 'auto'`: paper on a light page, the dark studio on a dark one,
    * read from the page itself (the first opaque background up from the mount)
    * and followed when the reader switches theme.
    */
-  watchHostTheme(t) {
-    let e = m(t) ? "paper" : "studio";
+  watchHostTheme(e) {
+    let t = q(e) ? "paper" : "studio";
     const r = () => {
-      const o = m(t) ? "paper" : "studio";
-      o !== e && (e = o, this._ready && this.setBackground(o).catch(() => {
+      const n = q(e) ? "paper" : "studio";
+      n !== t && (t = n, this._ready && this.setBackground(n).catch(() => {
       }));
     }, s = new MutationObserver(() => requestAnimationFrame(r));
     s.observe(document.documentElement, { attributes: !0, attributeFilter: ["class", "style", "data-theme"] }), document.body && s.observe(document.body, { attributes: !0, attributeFilter: ["class", "style", "data-theme"] });
@@ -1388,20 +1751,20 @@ const f = class f {
       s.disconnect(), i?.removeEventListener?.("change", r);
     });
   }
-  post(t, e = []) {
+  post(e, t = []) {
     const r = this.iframe.contentWindow;
     if (r) {
       if (!this.appOrigin) {
         console.error("IfcViewer: cannot resolve the viewer origin from baseUrl; command not sent");
         return;
       }
-      r.postMessage(t, this.appOrigin, e);
+      r.postMessage(e, this.appOrigin, t);
     }
   }
-  emit(t, e) {
-    this.listeners.get(t)?.forEach((r) => {
+  emit(e, t) {
+    this.listeners.get(e)?.forEach((r) => {
       try {
-        r(e);
+        r(t);
       } catch (s) {
         console.error("[IfcViewer] listener error:", s);
       }
@@ -1409,10 +1772,10 @@ const f = class f {
   }
 };
 /** Languages the viewer ships with (code + native label). */
-u(f, "LANGUAGES", q), /** Just the language codes, for convenience. */
-u(f, "SUPPORTED_LANGUAGES", g);
-let w = f;
-const R = [
+d(m, "LANGUAGES", $), /** Just the language codes, for convenience. */
+d(m, "SUPPORTED_LANGUAGES", A);
+let S = m;
+const se = [
   "ready",
   "model-loaded",
   "model-error",
@@ -1432,10 +1795,10 @@ const R = [
   "layer-feature-picked",
   "alert"
 ];
-class F extends HTMLElement {
+class ie extends HTMLElement {
   constructor() {
     super(...arguments);
-    u(this, "_viewer", null);
+    d(this, "_viewer", null);
   }
   static get observedAttributes() {
     return ["model", "lang", "accent", "background"];
@@ -1447,36 +1810,36 @@ class F extends HTMLElement {
   connectedCallback() {
     if (this._viewer) return;
     this.style.display || (this.style.display = "block");
-    const e = document.createElement("div");
-    e.style.cssText = this.hasAttribute("aspect-ratio") ? "width:100%" : "width:100%;height:100%", this.appendChild(e);
-    const r = (o) => this.getAttribute(o) ?? void 0, s = (o) => {
-      if (!this.hasAttribute(o)) return;
-      const c = this.getAttribute(o);
+    const t = document.createElement("div");
+    t.style.cssText = this.hasAttribute("aspect-ratio") ? "width:100%" : "width:100%;height:100%", this.appendChild(t);
+    const r = (n) => this.getAttribute(n) ?? void 0, s = (n) => {
+      if (!this.hasAttribute(n)) return;
+      const c = this.getAttribute(n);
       return c !== "false" && c !== "0" && c !== "no";
-    }, i = new w(e, {
+    }, i = new S(t, {
       ui: r("ui"),
-      panels: r("panels")?.split(",").map((o) => o.trim()).filter(Boolean),
+      panels: r("panels")?.split(",").map((n) => n.trim()).filter(Boolean),
       lang: r("lang"),
       accent: r("accent"),
       validate: s("validate"),
       panel: s("panel"),
       // v1.18: <ifc-viewer ui="embed" tools="measure" toolbar="false" auto-frame="false">
       toolbar: s("toolbar"),
-      tools: this.hasAttribute("tools") ? (this.getAttribute("tools") ?? "").split(",").map((o) => o.trim()).filter(Boolean) : void 0,
+      tools: this.hasAttribute("tools") ? (this.getAttribute("tools") ?? "").split(",").map((n) => n.trim()).filter(Boolean) : void 0,
       autoFrame: s("auto-frame"),
       baseUrl: r("base-url"),
       model: r("model"),
       background: r("background"),
       // `map` alone (or map="1") is the map; a list names the layers.
       map: this.hasAttribute("map") ? (() => {
-        const o = (this.getAttribute("map") ?? "").trim();
-        if (o === "" || o === "1" || o === "true") return !0;
-        if (!(o === "0" || o === "false"))
-          return o.split(",").map((c) => c.trim()).filter(Boolean);
+        const n = (this.getAttribute("map") ?? "").trim();
+        if (n === "" || n === "1" || n === "true") return !0;
+        if (!(n === "0" || n === "false"))
+          return n.split(",").map((c) => c.trim()).filter(Boolean);
       })() : void 0,
       solar: r("solar"),
       moon: s("moon"),
-      scans: r("scans")?.split(",").map((o) => o.trim()).filter(Boolean),
+      scans: r("scans")?.split(",").map((n) => n.trim()).filter(Boolean),
       layers: r("layers"),
       scene: r("scene"),
       // Article kit (v1.15): <ifc-viewer ui="article" lazy poster="…" aspect-ratio="16/10">
@@ -1495,8 +1858,8 @@ class F extends HTMLElement {
       flood: r("flood"),
       analysis: r("analysis"),
       site: (() => {
-        const [o, c] = (r("site") ?? "").split(",").map(Number);
-        return Number.isFinite(o) && Number.isFinite(c) && r("site") ? { lat: o, lon: c } : void 0;
+        const [n, c] = (r("site") ?? "").split(",").map(Number);
+        return Number.isFinite(n) && Number.isFinite(c) && r("site") ? { lat: n, lon: c } : void 0;
       })(),
       explore: s("explore"),
       drawings: r("drawings") === "plan" ? "plan" : s("drawings") || void 0,
@@ -1505,50 +1868,50 @@ class F extends HTMLElement {
       height: this.hasAttribute("aspect-ratio") ? void 0 : "100%"
     });
     this._viewer = i;
-    for (const o of R)
-      i.on(o, (c) => this.dispatchEvent(new CustomEvent(`ifcviewer:${o}`, { detail: c, bubbles: !0, composed: !0 })));
+    for (const n of se)
+      i.on(n, (c) => this.dispatchEvent(new CustomEvent(`ifcviewer:${n}`, { detail: c, bubbles: !0, composed: !0 })));
   }
   disconnectedCallback() {
     this._viewer?.dispose(), this._viewer = null, this.innerHTML = "";
   }
-  attributeChangedCallback(e, r, s) {
-    !this._viewer || s == null || (e === "lang" ? this._viewer.setLanguage(s) : e === "model" ? this._viewer.addFromUrl(s) : e === "accent" ? this._viewer.setAccent(s).catch(() => {
-    }) : e === "background" && this._viewer.setBackground(s).catch(() => {
+  attributeChangedCallback(t, r, s) {
+    !this._viewer || s == null || (t === "lang" ? this._viewer.setLanguage(s) : t === "model" ? this._viewer.addFromUrl(s) : t === "accent" ? this._viewer.setAccent(s).catch(() => {
+    }) : t === "background" && this._viewer.setBackground(s).catch(() => {
     }));
   }
   // ── Convenience proxies to the underlying viewer ──────────────────────────
-  add(e, r) {
-    return this._viewer.add(e, r);
+  add(t, r) {
+    return this._viewer.add(t, r);
   }
-  addFromUrl(e, r) {
-    return this._viewer.addFromUrl(e, r);
+  addFromUrl(t, r) {
+    return this._viewer.addFromUrl(t, r);
   }
-  select(e, r) {
-    this._viewer?.select(e, r);
+  select(t, r) {
+    this._viewer?.select(t, r);
   }
-  findElements(e) {
-    return this._viewer.findElements(e);
+  findElements(t) {
+    return this._viewer.findElements(t);
   }
-  getProductData(e) {
-    return this._viewer.getProductData(e);
+  getProductData(t) {
+    return this._viewer.getProductData(t);
   }
-  isolate(e) {
-    this._viewer?.isolate(e);
+  isolate(t) {
+    this._viewer?.isolate(t);
   }
   activate() {
     this._viewer?.activate();
   }
-  frame(e) {
-    return this._viewer.frame(e);
+  frame(t) {
+    return this._viewer.frame(t);
   }
   fit() {
     this._viewer?.fit();
   }
-  getElement(e, r) {
-    return this._viewer.getElement(e, r);
+  getElement(t, r) {
+    return this._viewer.getElement(t, r);
   }
-  validate(e, r) {
-    return this._viewer.validate(e, r);
+  validate(t, r) {
+    return this._viewer.validate(t, r);
   }
   getValidation() {
     return this._viewer.getValidation();
@@ -1559,149 +1922,159 @@ class F extends HTMLElement {
   toggleFullscreen() {
     return this._viewer.toggleFullscreen();
   }
-  setTurntable(e) {
-    return this._viewer.setTurntable(e);
+  setTurntable(t) {
+    return this._viewer.setTurntable(t);
   }
-  bindSteps(e, r) {
-    return this._viewer.bindSteps(e, r);
+  bindSteps(t, r) {
+    return this._viewer.bindSteps(t, r);
   }
   getStats() {
     return this._viewer.getStats();
   }
-  getIssues(e) {
-    return this._viewer.getIssues(e);
+  getIssues(t) {
+    return this._viewer.getIssues(t);
   }
   screenshot() {
     return this._viewer.screenshot();
   }
-  addPointCloud(e, r) {
-    return this._viewer.addPointCloud(e, r);
+  addFiles(t) {
+    return this._viewer.addFiles(t);
   }
-  addPointCloudFromUrl(e, r) {
-    return this._viewer.addPointCloudFromUrl(e, r);
+  addPointCloud(t, r) {
+    return this._viewer.addPointCloud(t, r);
+  }
+  addPointCloudFromUrl(t, r) {
+    return this._viewer.addPointCloudFromUrl(t, r);
   }
   listPointClouds() {
     return this._viewer.listPointClouds();
   }
-  removePointCloud(e) {
-    return this._viewer.removePointCloud(e);
+  removePointCloud(t) {
+    return this._viewer.removePointCloud(t);
   }
   clearPointClouds() {
     return this._viewer.clearPointClouds();
   }
-  setPointCloudVisible(e, r) {
-    return this._viewer.setPointCloudVisible(e, r);
+  setPointCloudVisible(t, r) {
+    return this._viewer.setPointCloudVisible(t, r);
   }
-  fitPointCloud(e) {
-    return this._viewer.fitPointCloud(e);
+  fitPointCloud(t) {
+    return this._viewer.fitPointCloud(t);
   }
-  setPointCloudDisplay(e, r) {
-    return this._viewer.setPointCloudDisplay(e, r);
+  setPointCloudDisplay(t, r) {
+    return this._viewer.setPointCloudDisplay(t, r);
   }
-  inspectPointCloud(e) {
-    return this._viewer.inspectPointCloud(e);
+  inspectPointCloud(t) {
+    return this._viewer.inspectPointCloud(t);
   }
-  setBackground(e) {
-    return this._viewer.setBackground(e);
+  setBackground(t) {
+    return this._viewer.setBackground(t);
   }
-  setSolar(e) {
-    return this._viewer.setSolar(e);
+  setSolar(t) {
+    return this._viewer.setSolar(t);
   }
-  setSiteContext(e) {
-    return this._viewer.setSiteContext(e);
+  setSiteContext(t) {
+    return this._viewer.setSiteContext(t);
   }
-  openScene(e) {
-    return this._viewer.openScene(e);
+  openScene(t) {
+    return this._viewer.openScene(t);
   }
-  exportScene(e) {
-    return this._viewer.exportScene(e);
+  exportScene(t) {
+    return this._viewer.exportScene(t);
   }
   getLayerPresets() {
     return this._viewer.getLayerPresets();
   }
-  addLayer(e) {
-    return this._viewer.addLayer(e);
+  addLayer(t) {
+    return this._viewer.addLayer(t);
   }
   getLayers() {
     return this._viewer.getLayers();
   }
-  setLayerVisible(e, r) {
-    return this._viewer.setLayerVisible(e, r);
+  setLayerVisible(t, r) {
+    return this._viewer.setLayerVisible(t, r);
   }
-  frameLayer(e) {
-    return this._viewer.frameLayer(e);
+  frameLayer(t) {
+    return this._viewer.frameLayer(t);
   }
-  removeLayer(e) {
-    return this._viewer.removeLayer(e);
+  removeLayer(t) {
+    return this._viewer.removeLayer(t);
   }
   getTwin() {
     return this._viewer.getTwin();
   }
-  setWalkMode(e, r) {
-    return this._viewer.setWalkMode(e, r);
+  setWalkMode(t, r) {
+    return this._viewer.setWalkMode(t, r);
   }
-  addSection(e) {
-    return this._viewer.addSection(e);
+  addSection(t) {
+    return this._viewer.addSection(t);
   }
-  removeSection(e) {
-    return this._viewer.removeSection(e);
+  removeSection(t) {
+    return this._viewer.removeSection(t);
   }
-  setMeasureTool(e) {
-    return this._viewer.setMeasureTool(e);
+  setMeasureTool(t) {
+    return this._viewer.setMeasureTool(t);
   }
   getMeasurements() {
     return this._viewer.getMeasurements();
   }
-  setView(e, r) {
-    this._viewer?.setView(e, r);
+  setView(t, r) {
+    this._viewer?.setView(t, r);
   }
-  startTour(e, r) {
-    return this._viewer.startTour(e, r);
+  startTour(t, r) {
+    return this._viewer.startTour(t, r);
   }
-  playTour(e, r) {
-    return this._viewer.playTour(e, r);
+  playTour(t, r) {
+    return this._viewer.playTour(t, r);
   }
   stopTour() {
     return this._viewer.stopTour();
   }
-  createPresentation(e, r) {
-    return this._viewer.createPresentation(e, r);
+  createPresentation(t, r) {
+    return this._viewer.createPresentation(t, r);
   }
-  exportPresentation(e) {
-    return this._viewer.exportPresentation(e);
+  exportPresentation(t) {
+    return this._viewer.exportPresentation(t);
   }
-  exportModel(e) {
-    return this._viewer.exportModel(e);
+  exportModel(t) {
+    return this._viewer.exportModel(t);
   }
-  createCover(e) {
-    return this._viewer.createCover(e);
+  createCover(t) {
+    return this._viewer.createCover(t);
   }
-  exportCover(e) {
-    return this._viewer.exportCover(e);
+  exportCover(t) {
+    return this._viewer.exportCover(t);
   }
   getGroups() {
     return this._viewer.getGroups();
   }
-  isolateGroup(e) {
-    return this._viewer.isolateGroup(e);
+  isolateGroup(t) {
+    return this._viewer.isolateGroup(t);
   }
-  frameGroup(e) {
-    return this._viewer.frameGroup(e);
+  frameGroup(t) {
+    return this._viewer.frameGroup(t);
   }
 }
-function U(a = "ifc-viewer") {
-  typeof customElements < "u" && !customElements.get(a) && customElements.define(a, F);
+class ce extends j {
+  constructor(e) {
+    super(e, B());
+  }
+}
+function ne(o = "ifc-viewer") {
+  typeof customElements < "u" && !customElements.get(o) && customElements.define(o, ie);
 }
 if (typeof window < "u")
   try {
-    U();
+    ne();
   } catch {
   }
 export {
-  w as IfcViewer,
-  F as IfcViewerElement,
-  q as LANGUAGES,
-  w as default,
-  U as defineIfcViewerElement,
-  T as packScene
+  ce as IfcCloud,
+  f as IfcCloudError,
+  S as IfcViewer,
+  ie as IfcViewerElement,
+  $ as LANGUAGES,
+  S as default,
+  ne as defineIfcViewerElement,
+  Z as packScene
 };

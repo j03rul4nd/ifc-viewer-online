@@ -24,7 +24,18 @@ const header = [
   '',
 ].join('\n')
 
-writeFileSync(TARGET, header + readFileSync(EMITTED, 'utf8'), 'utf8')
+// The hosted types are ONE file. cloud.ts is a module of its own in the source,
+// so its declarations are put in here in place of the import and re-exports.
+const cloud = readFileSync(resolve(ROOT, 'public/sdk/cloud.d.ts'), 'utf8')
+  .replace('export declare class IfcCloud {', 'declare class IfcCloudBase {')
+const main = readFileSync(EMITTED, 'utf8')
+  .replace(/^import \{[^}]*\} from '\.\/cloud';\n/m, '')
+  .replace(/^export (type )?\{[^}]*\} from '\.\/cloud';\n/gm, '')
+if (/from '\.\//.test(main)) {
+  console.error('  ✗ SDK types: the declarations still import another file')
+  process.exit(1)
+}
+writeFileSync(TARGET, header + cloud + main, 'utf8')
 rmSync(EMITTED)
 // tsc also emits declarations for the SDK's own internal modules (base-url.ts):
 // they are bundled into the .js and nothing public refers to them.
