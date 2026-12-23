@@ -3,11 +3,12 @@
 // its files there. A result already worked out is reused only when it was
 // checked against what this project asks.
 
-import { addDelivery, checkKey, diffIssues, latest, sameFile, type Delivery, type IssueDiff, type Project } from './model'
+import { addDelivery, checkKey, diffIssues, latestIn, sameFile, type Delivery, type IssueDiff, type Project } from './model'
 import { changeProjects, getIssues, keepFile, loadProjects, putIssues } from './store'
 import { changeIssues } from '../issues/store'
 import { followUp, nothingDone, type Done } from '../issues/follow-up'
 import { loadPerson } from './gate'
+import { readProjectGid } from '../round/facts'
 import { checkFile, hashFile, type CheckResult, type Phase } from './check'
 
 export type Delivered =
@@ -37,15 +38,17 @@ export async function deliver(
   if (signal?.aborted) return { ok: false, why: 'stopped' }
   const fileId = await keepFile(now, file, by)
 
-  // Compared with whatever the last delivery is at this moment.
+  // Compared with whatever the last delivery of the project's own chain is at this moment.
   const last = find()
-  const prev = latest(last ?? now)
+  const prev = latestIn(last ?? now, '')
   const before = prev ? await getIssues(prev.id) : null
   // Counts per rule are the fallback when the elements are gone.
   const diff: IssueDiff | null = !prev ? null : before ? diffIssues(before, res.issues) : diffIssues(expand(prev), expand(res.file))
 
+  // How the next version of this model will be recognised (../round/intake).
+  const gid = readProjectGid(bytes)
   let added: Delivery | null = null
-  const ok = changeProjects((l) => { const [next, d] = addDelivery(l, projectId, { ...res.file, fileId }, diff); added = d; return next })
+  const ok = changeProjects((l) => { const [next, d] = addDelivery(l, projectId, { ...res.file, fileId, ...(gid ? { gid } : {}) }, diff); added = d; return next })
   const delivery = added as Delivery | null
   if (!ok || !delivery) return { ok: false, why: 'no-room' }
   const all = [...res.issues, ...(res.requirements ?? [])]

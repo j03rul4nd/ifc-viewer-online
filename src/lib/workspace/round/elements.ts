@@ -1,0 +1,223 @@
+// ─── Which element is which, between two versions ────────────────────────────
+// The compare engine (lib/compare) pairs the elements; this says what that
+// means for somebody who has to judge a problem: the element is here, it is
+// gone, or we cannot tell — and never "gone" when it only could not be found.
+
+import { diffRevisions } from '../../compare/revision-diff'
+import { CHANGE_KIND_PRIORITY, type ChangeKind, type RevisionChange, type RevisionDiff } from '../../compare/revision-types'
+import type { ModelSnapshot, SnapElement } from '../../compare/types'
+import type { StoredIssue } from '../projects/model'
+import { MAX_CHANGES, type CompareFailure, type ModelComparison, type RoundChange, type RoundElement, type UnknownWhy } from './types'
+
+/** Under this share of the elements before, two files are not versions of one model. */
+export const OTHER_MODEL = 0.05
+/** Under this share of GlobalIds kept, with elements lost AND won, "not found" is not "deleted". */
+const FEW_IDS = 0.5
+
+/** Not counted as elements: the frame of the model, and the holes, whose change is seen in the wall they cut. */
+const FRAME = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY|SPACE|FACILITY|FACILITYPART|BRIDGE|ROAD|RAILWAY|MARINEFACILITY|ZONE|OPENINGELEMENT|OPENINGSTANDARDCASE)$/i
+const OPENING = /^IFCOPENING(ELEMENT|STANDARDCASE)$/i
+/** Without a shape of their own: the storey is a frame, and an opening is measured in the wall it cuts. */
+const SHAPELESS = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY|FACILITY|FACILITYPART|BRIDGE|ROAD|RAILWAY|MARINEFACILITY|ZONE|OPENINGELEMENT|OPENINGSTANDARDCASE)$/i
+
+interface Index { by: Map<string, SnapElement>; times: Map<string, number>; byStep: Map<number, SnapElement>; noId: number; repeated: number }
+function indexOf(s: ModelSnapshot): Index {
+  const by = new Map<string, SnapElement>(), times = new Map<string, number>(), byStep = new Map<number, SnapElement>()
+  let noId = 0, repeated = 0
+  for (const e of s.elements) {
+    byStep.set(e.expressId, e)
+    if (!e.globalId) { noId++; continue }
+    times.set(e.globalId, (times.get(e.globalId) ?? 0) + 1)
+    if (!by.has(e.globalId)) by.set(e.globalId, e)
+  }
+  for (const n of times.values()) if (n > 1) repeated += n
+  return { by, times, byStep, noId, repeated }
+}
+
+/** Where an element of the version before is now. */
+export type Now = { at: 'here'; ids: string[] } | { at: 'gone' } | { at: 'unknown'; why: UnknownWhy }
+/** What an element of this version was before. `either`: it had this same id, or it did not exist. */
+export type Was = { at: 'was'; ids: string[] } | { at: 'added' } | { at: 'either' } | { at: 'unknown'; why: UnknownWhy }
+
+export interface Elements {
+  model: ModelComparison
+  quantities: RevisionDiff['quantities'] | null
+  now(g: string): Now
+  was(h: string): Was
+  /** How many elements have this GlobalId in each version; null without a snapshot. */
+  times(g: string): { before: number | null; now: number | null }
+  kindOf(id: string): ChangeKind | undefined
+  /** The element behind a STEP number: those are only good inside one file. */
+  byStep(side: 'before' | 'now', step: number): SnapElement | undefined
+  /** Every element of a version, or nothing when it was not read. */
+  all(side: 'before' | 'now'): readonly SnapElement[]
+  describe(h: string | null, g: string | null, f: Pick<StoredIssue, 'c'>, own: string): RoundElement
+}
+
+/** Same box and volume, and yet another mesh. With the whole model moved the hash always changes, so the numbers are compared to their last digit. */
+function meshOnly(a: SnapElement, b: SnapElement, shifted: boolean): boolean {
+  const x = a.geo!, y = b.geo!
+  if (x.h === y.h) return false
+  if (!shifted) return true
+  return Math.abs(x.v! - y.v!) > 2e-5 * Math.max(x.v!, y.v!) || [0, 1, 2].some((k) => Math.abs(x.s![k] - y.s![k]) > 3e-4)
+}
+
+/** Share of the named elements of `a` that have a namesake of the same class in `b`; null when they have no names. */
+function namesakes(a: readonly SnapElement[], b: readonly SnapElement[]): number | null {
+  const key = (e: SnapElement): string => `${e.ifcClass.toUpperCase()}|${e.name}`, left = new Map<string, number>()
+  for (const e of b) if (e.name) left.set(key(e), (left.get(key(e)) ?? 0) + 1)
+  let named = 0, hit = 0
+  for (const e of a) { if (!e.name) continue; named++; const n = left.get(key(e)) ?? 0; if (n) { hit++; left.set(key(e), n - 1) } }
+  return named >= a.length / 2 && named > 0 ? hit / named : null
+}
+
+export const emptyModel = (failure: CompareFailure, detail?: string, before?: ModelSnapshot | null, after?: ModelSnapshot | null): ModelComparison => ({
+  failure, ...(detail ? { detail } : {}), changes: [], byKind: {}, elements: { before: before ? physical(before).length : 0, after: after ? physical(after).length : 0 },
+  overlap: 0, guidRegenerated: false, originShift: null, notCompared: { noIdentity: 0, unreadable: Math.max(before?.unreadable ?? 0, after?.unreadable ?? 0), noGeometry: 0, meshOnly: 0 },
+})
+
+/** Stands in for the name of the only site or building when it has none. */
+const ONLY = '\u0000only'
+/**
+ * What the engine needs to know and a round already does: it is one model, so a
+ * new file name is not "every element moved to another file", and the only site
+ * of each version is the same site even when it has no name and a new id. With
+ * new ids an opening cannot be recognised (it has no shape), and every door in
+ * one would read as changed: they are left out, and never judged.
+ */
+function asOne(before: ModelSnapshot, after: ModelSnapshot, newIds: boolean): [ModelSnapshot, ModelSnapshot] {
+  const only = new Set<SnapElement>()
+  for (const c of ['IFCSITE', 'IFCBUILDING']) {
+    const [a, b] = [before, after].map((s) => s.elements.filter((e) => e.ifcClass.toUpperCase() === c))
+    if (a.length === 1 && b.length === 1 && a[0].globalId !== b[0].globalId && !a[0].name && !b[0].name) { only.add(a[0]); only.add(b[0]) }
+  }
+  const same = (s: ModelSnapshot): ModelSnapshot => ({ ...s, fileName: 'model.ifc', elements: s.elements.flatMap((e) => (newIds && OPENING.test(e.ifcClass) ? [] : only.has(e) ? [{ ...e, name: ONLY }] : [e])) })
+  return [same(before), same(after)]
+}
+const physical = (s: ModelSnapshot): SnapElement[] => s.elements.filter((e) => !FRAME.test(e.ifcClass))
+
+export function matchElements(o: {
+  before: ModelSnapshot | null; after: ModelSnapshot | null
+  /** GlobalIds with a problem in each version: proof that the element is there, with or without a snapshot. */
+  failedBefore: ReadonlySet<string>; failsNow: ReadonlySet<string>
+  failure: CompareFailure; detail?: string
+}): Elements {
+  const { before, after } = o, b = before && indexOf(before), h = after && indexOf(after)
+  const mine = before ? physical(before) : [], theirs = after ? physical(after) : [], kept = h ? mine.filter((e) => e.globalId && h.by.has(e.globalId)).length : 0
+  // Most of the ids are not there any more: they were made again, or it is another model.
+  const newIds = mine.length > 0 && kept / mine.length < FEW_IDS
+  const [x, y] = before && after ? asOne(before, after, newIds) : [], diff = x && y ? diffRevisions([x], [y]) : null
+  let model: ModelComparison, renamed = new Map<string, string>(), parts = new Map<string, string[]>()
+  const wasRenamed = new Map<string, string>(), wasParts = new Map<string, string[]>(), kinds = new Map<string, ChangeKind>()
+  let other = false, again = false, lostDoubt: UnknownWhy | null = null, wonDoubt: UnknownWhy | null = null
+
+  if (diff && b && h && before && after) {
+    renamed = new Map(Object.entries(diff.renamed ?? {}))
+    for (const [g, x] of renamed) wasRenamed.set(x, g)
+    for (const c of diff.changes) {
+      for (const id of [...c.match.headGlobalIds, ...(c.kind === 'removed' ? c.match.baseGlobalIds : [])]) kinds.set(id, c.kind)
+      if (c.match.baseGlobalIds.length < 2 && c.match.headGlobalIds.length < 2) continue
+      for (const g of c.match.baseGlobalIds) parts.set(g, c.match.headGlobalIds)
+      for (const x of c.match.headGlobalIds) wasParts.set(x, c.match.baseGlobalIds)
+    }
+    let found = 0
+    // One without a GlobalId can still be recognised by its shape, and then it is not lost.
+    const lostNoId = diff.changes.filter((c) => c.kind === 'removed' && !c.globalId && !FRAME.test(c.ifcClass)).length
+    for (const e of mine) {
+      const g = e.globalId
+      if (!g) continue
+      if (h.by.has(g) || renamed.has(g) || parts.has(g)) found++
+    }
+    found += mine.filter((e) => !e.globalId).length - lostNoId
+    const overlap = mine.length ? found / mine.length : theirs.length ? 0 : 1
+    const lone = (k: ChangeKind): number => diff.changes.filter((c) => c.kind === k && !FRAME.test(c.ifcClass)).length, lost = lone('removed'), won = lone('added')
+    const alike = overlap < OTHER_MODEL && mine.length ? namesakes(mine, theirs) : null
+    // Nothing in common: the same model exported again and moved keeps its names; another model does not.
+    const sameProject = !!before.projectGid && before.projectGid === after.projectGid
+    other = mine.length > 0 && overlap < OTHER_MODEL && !(alike === null ? sameProject : alike >= 0.5 || (alike >= 0.2 && sameProject))
+    again = !other && newIds && (found > kept || alike !== null || sameProject)
+    // With new ids, one that was not found may be any of those left over on the other side. When nothing is left
+    // over there, every element already is another one: it is not in the file, and that is certain.
+    lostDoubt = newIds && won > 0 ? 'not-recognised' : after.unreadable > 0 ? 'no-snapshot' : null
+    wonDoubt = newIds && lost > 0 ? 'not-recognised' : before.unreadable > 0 ? 'no-snapshot' : null
+
+    if (other) { model = emptyModel('other-model', undefined, before, after); model.overlap = overlap; kinds.clear() }
+    else {
+      const says = (c: RevisionChange): boolean => (c.kind === 'removed' ? !lostDoubt : c.kind === 'added' ? !wonDoubt : true)
+      if (lostDoubt || wonDoubt) for (const [id, k] of kinds) if ((k === 'removed' && lostDoubt) || (k === 'added' && wonDoubt)) kinds.delete(id)
+      const notRecognised = { before: lostDoubt ? lost : 0, after: wonDoubt ? won : 0 }
+      const byKind = Object.fromEntries(CHANGE_KIND_PRIORITY.map((k) => [k, (k === 'removed' && lostDoubt) || (k === 'added' && wonDoubt) ? 0 : diff.byKind[k]] as const).filter(([, n]) => n > 0))
+      // An assembly has its shape in its parts.
+      const wholes = new Set(before.elements.flatMap((e) => (e.partOf ?? []).filter((p) => p.relation === 'IFCRELAGGREGATES').map((p) => p.parentExpressId)))
+      let noGeometry = 0, mesh = 0
+      for (const [g, e] of b.by) {
+        const x = h.by.get(g) ?? h.by.get(renamed.get(g) ?? '')
+        if (!x || SHAPELESS.test(e.ifcClass)) continue
+        const measured = (y: SnapElement): boolean => !!y.geo?.s && y.geo.v != null
+        if (!measured(e) || !measured(x)) { if (!(wholes.has(e.expressId) && !e.geo && !x.geo)) noGeometry++; continue }
+        const k = kinds.get(x.globalId!)
+        const shaped = diff.changes.length && k && k !== 'properties_changed' && k !== 'relations_changed' && k !== 'type_changed'
+        if (!shaped && meshOnly(e, x, !!diff.originShift)) mesh++
+      }
+      model = {
+        failure: null, changes: diff.changes.filter(says).slice(0, MAX_CHANGES).map(toChange), byKind, elements: { before: mine.length, after: theirs.length },
+        overlap, guidRegenerated: again, originShift: diff.originShift,
+        notCompared: {
+          noIdentity: Math.max(b.noId + b.repeated, h.noId + h.repeated), unreadable: Math.max(before.unreadable, after.unreadable), noGeometry, meshOnly: mesh,
+          ...(notRecognised.before || notRecognised.after ? { notRecognised } : {}),
+        },
+      }
+    }
+  } else model = emptyModel(o.failure ?? 'unreadable', o.detail, before, after)
+
+  // Without the model before, the ids themselves say whether they last from one export to the next.
+  const shared = [...o.failedBefore].filter((g) => o.failsNow.has(g) || h?.by.has(g)).length
+  const stable = o.failedBefore.size > 0 && shared / o.failedBefore.size >= FEW_IDS
+
+  const now = (g: string): Now => {
+    if (other) return { at: 'unknown', why: 'not-recognised' }
+    if ((b?.times.get(g) ?? 0) > 1 || (h?.times.get(g) ?? 0) > 1) return { at: 'unknown', why: 'repeated-id' }
+    if (h?.by.has(g) || o.failsNow.has(g)) return { at: 'here', ids: [g] }
+    if (!b || !h) return { at: 'unknown', why: 'no-snapshot' }
+    const x = renamed.get(g)
+    if (x) return (h.times.get(x) ?? 0) > 1 ? { at: 'unknown', why: 'repeated-id' } : { at: 'here', ids: [x] }
+    if (parts.has(g)) return { at: 'here', ids: parts.get(g)! }
+    // Not an element the snapshot reads (a type, a port): its absence proves nothing.
+    if (!b.by.has(g)) return { at: 'unknown', why: lostDoubt ?? 'no-snapshot' }
+    if (again && FRAME.test(b.by.get(g)!.ifcClass)) return { at: 'unknown', why: 'not-recognised' }
+    return lostDoubt ? { at: 'unknown', why: lostDoubt } : { at: 'gone' }
+  }
+  const was = (x: string): Was => {
+    if (other) return { at: 'unknown', why: 'not-recognised' }
+    if ((b?.times.get(x) ?? 0) > 1 || (h?.times.get(x) ?? 0) > 1) return { at: 'unknown', why: 'repeated-id' }
+    if (b?.by.has(x) || o.failedBefore.has(x)) return { at: 'was', ids: [x] }
+    if (!b || !h) return stable ? { at: 'either' } : { at: 'unknown', why: 'no-snapshot' }
+    const g = wasRenamed.get(x)
+    if (g) return { at: 'was', ids: [g] }
+    if (wasParts.has(x)) return { at: 'was', ids: wasParts.get(x)! }
+    if (!h.by.has(x)) return stable ? { at: 'either' } : { at: 'unknown', why: wonDoubt ?? 'no-snapshot' }
+    if (again && FRAME.test(h.by.get(x)!.ifcClass)) return { at: 'unknown', why: 'not-recognised' }
+    return wonDoubt ? { at: 'unknown', why: wonDoubt } : { at: 'added' }
+  }
+
+  return {
+    model, quantities: other ? null : diff?.quantities ?? null, now, was,
+    times: (g) => ({ before: b ? b.times.get(g) ?? 0 : null, now: h ? h.times.get(g) ?? 0 : null }),
+    kindOf: (id) => kinds.get(id),
+    byStep: (side, n) => (side === 'before' ? b : h)?.byStep.get(n),
+    all: (side) => (side === 'before' ? before : after)?.elements ?? [],
+    describe: (x, g, f, own) => {
+      const e = (x ? h?.by.get(x) : undefined) ?? (g ? b?.by.get(g) : undefined)
+      return { g: x ?? g ?? '', ...(x && g && x !== g ? { was: g } : {}), n: e?.name || own, c: f.c || e?.ifcClass || '', ...(e?.storey ? { storey: e.storey } : {}) }
+    },
+  }
+}
+
+function toChange(c: RevisionChange): RoundChange {
+  const head = c.match.headGlobalIds[0] ?? '', base = c.match.baseGlobalIds[0] ?? ''
+  return {
+    kind: c.kind as RoundChange['kind'], kinds: c.kinds,
+    el: { g: head || base, ...(head && base && head !== base ? { was: base } : {}), n: c.name === ONLY ? '' : c.name ?? '', c: c.ifcClass, ...(c.storey ? { storey: c.storey } : {}) },
+    match: { method: c.match.method, confidence: c.match.confidence }, ...(c.delta ? { delta: c.delta } : {}), summary: c.summary,
+  }
+}
