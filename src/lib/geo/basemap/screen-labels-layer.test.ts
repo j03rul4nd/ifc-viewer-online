@@ -1,0 +1,129 @@
+// @vitest-environment node
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as THREE from 'three'
+import { createScreenLabelLayer, labelKey, settleAnswer, type ScreenLabelCandidate, type ScreenLabelLayer } from './screen-labels'
+import type { LabelLayer } from './map-styles'
+
+// The layer needs a canvas to write on; only its measurements matter here.
+const CHAR = 8
+const ctx2d = {
+  font: '', measureText: (t: string) => ({ width: t.length * CHAR }),
+  scale() {}, beginPath() {}, arc() {}, fill() {}, stroke() {}, strokeText() {}, fillText() {},
+}
+let now = 1000
+beforeEach(() => {
+  now = 1000
+  vi.spyOn(performance, 'now').mockImplementation(() => now)
+  vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => ({ ...ctx2d }) }) })
+})
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+const VIEW = { width: 1000, height: 800 }
+const styleLayer = (id: string): LabelLayer => ({
+  id, type: 'label', placement: 'point', source: id, text: () => null, size: 12, weight: 500,
+  color: '#000', halo: '#fff', haloWidth: 1, priority: () => 0, ...(id === 'poi' ? { dot: () => '#f00' } : {}),
+} as unknown as LabelLayer)
+
+/** A name `x` metres east and `y` north of the middle of the map. */
+const name = (layer: string, text: string, x = 0, y = 0): ScreenLabelCandidate => {
+  const nx = x + 0.5, ny = y + 0.5
+  return { key: labelKey(layer, text, nx, ny), text, nx, ny, priority: 100, cssSize: 12, layer: styleLayer(layer), props: {} }
+}
+/** The map's frame with one unit to the metre: X east, Y up, Z south. */
+const FRAME = new THREE.Matrix4().makeRotationX(-Math.PI / 2)
+
+function lookingDown45(height = 200): THREE.PerspectiveCamera {
+  const c = new THREE.PerspectiveCamera(60, VIEW.width / VIEW.height, 0.1, 10_000)
+  c.position.set(0, height, height)
+  c.lookAt(0, 0, 0)
+  c.updateMatrixWorld()
+  return c
+}
+
+/** A renderer whose occlusion queries answer `inView`, for the dots that wait. */
+function draw(layer: ScreenLabelLayer, camera: THREE.Camera, inView: boolean): number {
+  const gl = {
+    ANY_SAMPLES_PASSED: 1, QUERY_RESULT_AVAILABLE: 2, QUERY_RESULT: 3,
+    isContextLost: () => false, createQuery: () => ({}), beginQuery() {}, endQuery() {},
+    getQueryParameter: (_q: unknown, what: number) => (what === 2 ? true : inView),
+  }
+  let n = 0
+  for (const o of layer.spots.children as THREE.Points[]) {
+    if (!o.visible) continue
+    n++
+    const r = { getContext: () => gl } as unknown as THREE.WebGLRenderer
+    o.onBeforeRender(r, null as never, camera, null as never, null as never, null as never)
+    o.onAfterRender(r, null as never, camera, null as never, null as never, null as never)
+  }
+  return n
+}
+
+function run(layer: ScreenLabelLayer, camera: THREE.Camera, frames: number, inView = true, clip?: THREE.Plane[]): void {
+  for (let i = 0; i < frames; i++) {
+    now += 16
+    layer.update(camera, VIEW, new Set(['r']), 1, FRAME, [], null, clip)
+    draw(layer, camera, inView)
+  }
+}
+const shown = (layer: ScreenLabelLayer) => (layer.group.children as THREE.Sprite[]).filter((s) => s.visible && s.material.opacity > 0.99)
+/** Long enough for a view to settle, an answer to arrive and a name to fade in. */
+const SETTLED = 60
+
+describe('a name is whole or it is not there', () => {
+  it('is never tested against the scene pixel by pixel, whatever it names', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [name('poi', 'Bar', 0, 0), name('place', 'Town', 60, 40), name('housenumber', '12', -60, -20), name('water-name', 'Dock', -60, 60)])
+    run(layer, lookingDown45(), SETTLED)
+    expect(shown(layer)).toHaveLength(4)
+    for (const s of shown(layer)) expect(s.material.depthTest).toBe(false)
+  })
+
+  it('stays away while its spot is hidden, and a place name does not care', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [name('poi', 'Bar', 0, 0), name('place', 'Town', 60, 40)])
+    run(layer, lookingDown45(), SETTLED, false)
+    expect(layer.debug().placed.map((k) => k.split('|')[0])).toEqual(['place'])
+    expect(shown(layer)).toHaveLength(1)
+  })
+
+  it('shows when nothing answers: a missing name is the worse fault', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [name('poi', 'Bar')])
+    const camera = lookingDown45()
+    for (let i = 0; i < 120; i++) { now += 16; layer.update(camera, VIEW, new Set(['r']), 1, FRAME) }
+    expect(shown(layer)).toHaveLength(1)
+  })
+
+  it('goes with the ground a section plane cuts away, and is not sliced by one', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [name('place', 'East', 60, 0), name('place', 'West', -60, 0)])
+    run(layer, lookingDown45(), SETTLED, true, [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0)])
+    expect(layer.debug().placed.map((k) => k.split('|')[1])).toEqual(['West'])
+    const shader = { fragmentShader: 'a\n#include <clipping_planes_fragment>\nb' }
+    shown(layer)[0].material.onBeforeCompile(shader as never, null as never)
+    expect(shader.fragmentShader).not.toContain('clipping')
+  })
+})
+
+describe('asking what is in view', () => {
+  it('does not blink when the answers alternate at the edge of a roof', () => {
+    let s: { inView: boolean | null; against: number } = { inView: null, against: 0 }
+    const seen: boolean[] = []
+    for (const a of [true, false, true, false, true]) { s = settleAnswer(s.inView, s.against, a); seen.push(s.inView!) }
+    expect(seen).toEqual([true, true, true, true, true])
+    s = settleAnswer(s.inView, s.against, false)
+    s = settleAnswer(s.inView, s.against, false)
+    expect(s.inView).toBe(false)
+  })
+
+  it('asks a still view now and then, not every frame', () => {
+    const layer = createScreenLabelLayer()
+    layer.setRegion('r', [name('poi', 'Bar')])
+    const camera = lookingDown45()
+    run(layer, camera, SETTLED)
+    let asked = 0
+    for (let i = 0; i < 300; i++) { now += 16; layer.update(camera, VIEW, new Set(['r']), 1, FRAME); asked += draw(layer, camera, true) }
+    expect(asked).toBeGreaterThan(0)
+    expect(asked).toBeLessThanOrEqual(5)
+  })
+})

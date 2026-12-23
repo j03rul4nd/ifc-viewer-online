@@ -21,6 +21,7 @@
 
 import * as THREE from 'three'
 import { QUIET_REDRAW_MS } from '../../perf/render-governor'
+import { createSpotProbes } from './label-spots'
 import type { LabelLayer, Props } from './map-styles'
 
 /**
@@ -32,12 +33,23 @@ export const SCREEN_LABEL_HIDE = new Set<string>()
 if (import.meta.env?.DEV) (globalThis as Record<string, unknown>).__screenLabelHide = SCREEN_LABEL_HIDE
 
 /**
- * Point names that sit ON the ground (POIs, trailheads, house numbers) are
- * depth-tested: a tree or a ridge in front of them hides them, instead of the
- * name floating over the canopy (T-364). Place names stay on top - they name
- * an area, not a spot behind a tree.
+ * Names of one spot (POIs, house numbers) stay away while a building, a tree or
+ * a ridge hides that spot, instead of floating over it (T-364). Place names
+ * always show: they name an area, not a spot behind a tree.
+ *
+ * The question is asked once for the whole name (label-spots). No name is ever
+ * depth-tested itself: it stands upright on the ground, so the ground in front
+ * of it is nearer than the name and cut off its lower half.
  */
-const DEPTH_TESTED = new Set(['poi', 'housenumber'])
+const SPOT_LAYERS = new Set(['poi', 'housenumber'])
+/**
+ * The spot is looked for this high above the ground, metres: over a quay, a
+ * kerb or a hedge, under a roof or a tree.
+ */
+const SPOT_HEIGHT_M = 4
+/** An answer is asked for again when the view has changed since, or things may have loaded. */
+const ASK_AGAIN_MOVED_MS = 400
+const ASK_AGAIN_STILL_MS = 1500
 
 export interface ScreenLabelCandidate {
   /** Stable identity across regions and zooms (same place = same key). */
@@ -55,10 +67,12 @@ export interface ScreenLabelCandidate {
 
 export interface ScreenLabelLayer {
   /**
-   * Add at the SCENE ROOT, never under the basemap group: the sprite shader
+   * Add at the SCENE ROOT, with `spots`, never under the basemap group: the sprite shader
    * multiplies by its parent's scale, and the basemap's is the Earth in metres.
    */
   readonly group: THREE.Group
+  /** The dots that ask what is in view (label-spots). */
+  readonly spots: THREE.Group
   /** A name was fading in or out in the last update. */
   readonly fading: boolean
   setRegion(regionKey: string, cands: ScreenLabelCandidate[]): void
@@ -78,6 +92,8 @@ export interface ScreenLabelLayer {
      * which on a hill left names showing near the ground.
      */
     groundY?: number | null,
+    /** The renderer's cutting planes: a name whose spot is cut away goes with it. */
+    clip?: readonly THREE.Plane[],
   ): void
   dispose(): void
   /** Dev diagnosis: what the layer holds right now. */
@@ -175,11 +191,48 @@ const MOVING_OPACITY: Readonly<Record<string, number>> = { place: 0.32, 'water-n
 interface Entry {
   cand: ScreenLabelCandidate
   sprite: THREE.Sprite | null
+  /** Its place in the scene. */
+  world: THREE.Vector3
   /** Label size in CSS px (texture aspect × font). */
   w: number
   h: number
   opacity: number
   target: number
+  /** Whether its spot is in view; null until the first answer from this view. */
+  inView: boolean | null
+  /** Answers in a row against `inView`. */
+  against: number
+  asking: boolean
+  /** When it was last asked, and from which view. */
+  askedAt: number
+  askedView: number
+}
+
+/**
+ * What to believe after one more answer about a spot. The first one counts at
+ * once. After that it takes two in a row to change: seen past the edge of a roof
+ * from a camera that turns, the answers alternate, and the name would blink.
+ */
+export function settleAnswer(inView: boolean | null, against: number, answer: boolean): { inView: boolean; against: number } {
+  if (inView === null || inView === answer) return { inView: answer, against: 0 }
+  return against >= 1 ? { inView: answer, against: 0 } : { inView, against: against + 1 }
+}
+
+/** The sprite material of a name: always whole, whatever stands in front of it. */
+export function labelMaterial(map: THREE.Texture | null): THREE.SpriteMaterial {
+  const mat = new THREE.SpriteMaterial({
+    map, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false, opacity: 0,
+  })
+  // Labels never go through tone mapping or fog: they are UI, and must read
+  // the same in a night look as by day.
+  mat.toneMapped = false
+  mat.fog = false
+  // Nor through a section plane, which would slice them pixel by pixel.
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <clipping_planes_fragment>', '')
+  }
+  mat.customProgramCacheKey = () => 'screen-label'
+  return mat
 }
 
 function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string): { tex: THREE.CanvasTexture; w: number; h: number } | null {
@@ -229,7 +282,15 @@ function drawLabelTexture(c: ScreenLabelCandidate, dpr: number, family: string):
 export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, sans-serif"): ScreenLabelLayer {
   const group = new THREE.Group()
   group.name = 'screen-labels'
-  group.userData.redrawEveryMs = () => (fading ? 0 : QUIET_REDRAW_MS)
+  // A first answer is waited for by a name; asking again is not worth a frame.
+  group.userData.redrawEveryMs = () => (fading || firstAsks > 0 ? 0 : QUIET_REDRAW_MS)
+  const probes = createSpotProbes()
+  probes.group.userData.redrawEveryMs = () => Infinity
+  /** Names waiting for their first answer from this view. */
+  let firstAsks = 0
+  /** Counts the changes of view, however small. */
+  let view = 0
+  const spot = new THREE.Vector3()
   const regions = new Map<string, ScreenLabelCandidate[]>()
   const entries = new Map<string, Entry>()
   let lastT = performance.now()
@@ -252,6 +313,8 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
   let placedAt = 0
   let lastBeyond = 0
   let fading = false
+  /** The answers of the last still view are dropped once per movement. */
+  let spotsForgotten = false
   let lastBlocked: ScreenPoint[][] = []
   let lastPlacedBoxes: Array<{ key: string; box: ScreenBox; distM: number }> = []
   const distOf = new Map<string, number>()
@@ -261,15 +324,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     if (e.sprite) return
     const drawn = drawLabelTexture(e.cand, dpr, fontFamily)
     if (!drawn) return
-    const mat = new THREE.SpriteMaterial({
-      map: drawn.tex, transparent: true, depthTest: DEPTH_TESTED.has(e.cand.layer.id), depthWrite: false,
-      sizeAttenuation: false, opacity: 0,
-    })
-    // Labels never go through tone mapping or fog: they are UI, and must read
-    // the same in a night look as by day.
-    mat.toneMapped = false
-    mat.fog = false
-    const s = new THREE.Sprite(mat)
+    const s = new THREE.Sprite(labelMaterial(drawn.tex))
     s.renderOrder = 1000
     s.raycast = () => {}
     s.frustumCulled = false
@@ -287,14 +342,46 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
     e.sprite = null
   }
 
+  function onAnswer(key: string, inView: boolean): void {
+    const e = entries.get(key)
+    if (!e) return
+    e.asking = false
+    const next = settleAnswer(e.inView, e.against, inView)
+    e.inView = next.inView
+    e.against = next.against
+  }
+
+  /** Ask about the spots on screen that need it, the most important first. */
+  function askSpots(items: readonly ScreenItem[], camera: THREE.Camera, now: number): void {
+    const due: Array<{ e: Entry; rank: number }> = []
+    for (const it of items) {
+      const e = entries.get(it.key)!
+      if (!SPOT_LAYERS.has(e.cand.layer.id) || e.asking) continue
+      const age = now - e.askedAt
+      const wait = e.askedView !== view || e.against > 0 ? ASK_AGAIN_MOVED_MS : ASK_AGAIN_STILL_MS
+      if (e.inView === null) due.push({ e, rank: it.priority + 1e4 })
+      else if (age > wait) due.push({ e, rank: it.priority })
+    }
+    due.sort((a, b) => b.rank - a.rank)
+    for (const { e } of due) {
+      spot.copy(e.world)
+      spot.y += SPOT_HEIGHT_M
+      if (!probes.ask(e.cand.key, spot, camera)) break
+      e.asking = true
+      e.askedAt = now
+      e.askedView = view
+    }
+  }
+
   return {
     group,
+    spots: probes.group,
     get fading() { return fading },
 
     setRegion(key, cands) { regions.set(key, cands); if (cands.length) regionsAt = performance.now() },
     removeRegion(key) { if (regions.delete(key)) regionsAt = performance.now() },
 
-    update(camera, viewport, visibleRegions, dpr, tileFrame, keepOut, groundY) {
+    update(camera, viewport, visibleRegions, dpr, tileFrame, keepOut, groundY, clip) {
       const now = performance.now()
       const rawDt = (now - lastT) / 1000
       const dt = Math.min(0.1, rawDt)
@@ -314,10 +401,18 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         const zoomed = Math.abs(Math.log(zoom / lastZoom)) / rawDt
         if (pan > MOVE_PAN_PER_S || turn > MOVE_TURN_PER_S || zoomed > MOVE_PAN_PER_S) movedAt = now
       }
+      if (!eye.equals(lastEye) || !dir.equals(lastDir) || zoom !== lastZoom) view++
       seen = true
       lastEye.copy(eye); lastDir.copy(dir); lastZoom = zoom
       const viewMoving = now - movedAt < SETTLE_MS
       if (viewMoving) stillPlaced = false
+      probes.collect(onAnswer)
+      if (viewMoving && !spotsForgotten) {
+        // What was in view from there says nothing about the view from here.
+        probes.clear()
+        for (const e of entries.values()) { e.inView = null; e.against = 0; e.asking = false }
+        spotsForgotten = true
+      }
       // Just stopped and tiles are still arriving: hold as if moving, once.
       const moving = viewMoving || (!stillPlaced
         && now - regionsAt < TILES_QUIET_MS && now - movedAt < SETTLE_MS + TILES_WAIT_MAX_MS)
@@ -339,7 +434,10 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         }
       }
       for (const [k, c] of live) {
-        if (!entries.has(k)) entries.set(k, { cand: c, sprite: null, w: 0, h: 0, opacity: 0, target: 0 })
+        if (!entries.has(k)) entries.set(k, {
+          cand: c, sprite: null, world: new THREE.Vector3(), w: 0, h: 0, opacity: 0, target: 0,
+          inView: null, against: 0, asking: false, askedAt: -Infinity, askedView: -1,
+        })
       }
 
       // 2. Project, then greedy placement by priority over the whole screen.
@@ -357,6 +455,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
       const horizonM = labelHorizonM(heightM, dir.y, horizonFactor)
       let beyond = 0
       if (moving) {
+        firstAsks = 0
         // Nothing is placed or rasterised: what was there dims or leaves.
         const kept = new Set(placedKeys)
         for (const e of entries.values()) {
@@ -369,17 +468,21 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
         if (!wanted || !live.has(e.cand.key)) continue
         // Normalized planar (centred) → world, through the tiles' own matrix.
         v.set(e.cand.nx - 0.5, e.cand.ny - 0.5, 0).applyMatrix4(tileFrame)
-        const world = v.clone()
-        const distM = world.distanceTo(eye)
+        e.world.copy(v)
+        const distM = v.distanceTo(eye)
         if (distM > horizonM) { beyond++; continue }
         distOf.set(e.cand.key, distM)
+        if (clip?.some((p) => p.distanceToPoint(v) < 0)) continue
         v.project(camera)
         if (v.z > 1 || v.z < -1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) continue
         if (SCREEN_LABEL_HIDE.has(e.cand.layer.id)) { if (e.sprite) e.sprite.visible = false; continue }
-        // Only now, for a name that is actually on screen, rasterise it.
-        ensureSprite(e, dpr)
-        if (!e.sprite) continue
-        e.sprite.position.copy(world)
+        // Only now, for a name that is actually on screen, rasterise it - unless
+        // its spot is hidden or still to be asked about.
+        if (!SPOT_LAYERS.has(e.cand.layer.id) || e.inView) {
+          ensureSprite(e, dpr)
+          if (!e.sprite) continue
+          e.sprite.position.copy(e.world)
+        }
         const sy = ((1 - v.y) / 2) * viewport.height
         // In a pitched view the bottom of the screen is near the viewer: among
         // POIs and house numbers, nearer wins (places keep their pure rank —
@@ -401,7 +504,16 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
           if (r) blocked.push(r)
         }
         // Names already on screen keep their spot (KEEP_BONUS).
-        placedKeys = placeScreenLabels(onScreen, MAX_VISIBLE, SCREEN_QUOTA, blocked, new Set(placedKeys), keepBonus)
+        spotsForgotten = false
+        askSpots(onScreen, camera, now)
+        firstAsks = 0
+        const inView = onScreen.filter((it) => {
+          const e = entries.get(it.key)!
+          if (!SPOT_LAYERS.has(e.cand.layer.id)) return true
+          if (e.inView === null) firstAsks++
+          return e.inView === true
+        })
+        placedKeys = placeScreenLabels(inView, MAX_VISIBLE, SCREEN_QUOTA, blocked, new Set(placedKeys), keepBonus)
         placedAt = now
         lastHorizonM = horizonM
         lastBeyond = beyond
@@ -448,6 +560,7 @@ export function createScreenLabelLayer(fontFamily = "Geist, 'Inter', system-ui, 
 
     dispose() {
       for (const e of entries.values()) dropSprite(e)
+      probes.dispose()
       entries.clear()
       regions.clear()
     },

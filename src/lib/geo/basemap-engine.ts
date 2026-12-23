@@ -457,14 +457,14 @@ export function createBasemapEngine(): BasemapEngine {
       let root: THREE.Object3D = group
       while (root.parent) root = root.parent
       if (root === group) return // not in a scene yet
-      root.add(labels.group)
+      root.add(labels.group, labels.spots)
     }
     const keys = visibleRegionKeys()
     renderer.getSize(viewportCss)
     tiles.group.updateMatrixWorld()
     labels.update(camera, { width: viewportCss.x, height: viewportCss.y }, keys,
       Math.min(2, pixelRatio()), tiles.group.matrixWorld, labelKeepOut?.(),
-      groundYUnderCamera(camera, tiles.group.matrixWorld))
+      groundYUnderCamera(camera, tiles.group.matrixWorld), renderer.clippingPlanes)
   }
 
   const groundTmp = new THREE.Vector3()
