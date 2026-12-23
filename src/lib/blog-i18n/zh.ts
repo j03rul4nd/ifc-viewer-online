@@ -4774,7 +4774,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "3D 查看器中的 Duplex IFC 模型，带 Health Score 徽章和按规则列出问题的校验面板",
+        alt: "3D 查看器中的 Hotel Vela IFC 模型，带健康分徽章和按规则列出问题的验证面板",
         caption: "validate_ifc 或 open_in_3d_viewer 生成的链接：浏览器中是同一个模型、同样的评分和问题。",
       },
       { type: "h2", text: "它能按 IDS 要求检查模型吗？" },
@@ -19604,8 +19604,8 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "打开文件后的 IFC 模型检查工具：Health Score 79，0 个错误，162 个警告，以及应优先修复的三个问题，旁边是 3D 模型",
-        caption: "刚打开的 buildingSMART duplex 示例：79 分，以及扣分最多的三条规则。",
+        alt: "打开文件后的 IFC 模型检查器：健康分 93，无错误，35 个警告，以及应优先修复的问题，旁边是 3D 模型",
+        caption: "刚打开的 Hotel Vela 示例：得分 93，以及扣分最多的两条规则。",
         width: 1600,
         height: 900,
         srcSet: [
@@ -19624,8 +19624,8 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "IFC 模型检查工具在 3D 中选中一面缺少类型的墙，属性面板显示其 IFC 属性和楼层",
-        caption: "缺少类型的第 3 个构件（共 119 个）：Level 1 上的一面外墙，已在模型中选中。",
+        alt: "IFC 模型检查器在 3D 中选中一个缺少面积的空间，属性面板显示其 IFC 属性和楼层",
+        caption: "30 个缺少面积的空间中的第 3 个：Level 01 的 Restaurant Rear Wing，已在模型中选中。",
         width: 1600,
         height: 900,
         srcSet: [

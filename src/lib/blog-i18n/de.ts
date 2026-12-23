@@ -5644,7 +5644,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "Duplex-IFC-Modell im 3D-Viewer mit Health-Score-Plakette und Prüfpanel, das die Befunde nach Regel auflistet",
+        alt: "IFC-Modell Hotel Vela im 3D-Viewer mit Health-Score-Abzeichen und dem Validierungsbereich mit Problemen nach Regel",
         caption: "Der Link aus validate_ifc oder open_in_3d_viewer: dasselbe Modell, dieselbe Punktzahl und dieselben Befunde im Browser.",
       },
       { type: "h2", text: "Kann er ein Modell gegen IDS-Anforderungen prüfen?" },
@@ -22505,8 +22505,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "IFC Model Checker nach dem Öffnen einer Datei: Health Score 79, kein Fehler, 162 Warnungen und die drei zuerst zu behebenden Probleme neben dem 3D-Modell",
-        caption: "Das buildingSMART-Duplex-Beispiel direkt nach dem Öffnen: Score 79 und die drei Regeln, die ihn am meisten kosten.",
+        alt: "IFC-Modellprüfung nach dem Öffnen einer Datei: Health Score 93, keine Fehler, 35 Warnungen und die zuerst zu behebenden Probleme neben dem 3D-Modell",
+        caption: "Das Beispiel Hotel Vela direkt nach dem Öffnen: Score 93 und die zwei Regeln, die die meisten Punkte kosten.",
         width: 1600,
         height: 900,
         srcSet: [
@@ -22525,8 +22525,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "IFC Model Checker mit einer in 3D ausgewählten Wand ohne Typ, daneben ihre IFC-Attribute und ihr Geschoss im Eigenschaftsbereich",
-        caption: "Element 3 von 119 ohne Typ: eine Außenwand im Erdgeschoss („Level 1“), im Modell ausgewählt.",
+        alt: "IFC-Modellprüfung mit einem Raum ohne Grundfläche, in 3D ausgewählt, mit IFC-Attributen und Geschoss im Eigenschaftenbereich",
+        caption: "Element 3 von 30 Räumen ohne Grundfläche: Restaurant Rear Wing auf Level 01, im Modell ausgewählt.",
         width: 1600,
         height: 900,
         srcSet: [

@@ -5597,7 +5597,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         ],
         localized: true,
         sizes: "(max-width: 860px) 100vw, 820px",
-        alt: "Modelo IFC Duplex en el visor 3D con el distintivo del Health Score y el panel de validación con las incidencias por regla",
+        alt: "Modelo IFC Hotel Vela en el visor 3D con el distintivo del Health Score y el panel de validación con las incidencias por regla",
         caption: "El enlace de validate_ifc u open_in_3d_viewer: el mismo modelo, la misma nota y las mismas incidencias en el navegador.",
       },
       { type: "h2", text: "¿Puede comprobar un modelo contra requisitos IDS?" },
@@ -21595,8 +21595,8 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-open-ifc-file-health-score.jpg",
-        alt: "Verificador de modelos IFC tras abrir un archivo: Health Score 79, ningún error, 162 avisos y las tres incidencias que corregir primero, junto al modelo 3D",
-        caption: "El ejemplo dúplex de buildingSMART nada más abrirlo: puntuación 79 y las tres reglas que más le restan.",
+        alt: "Verificador de modelos IFC tras abrir un archivo: Health Score 93, ningún error, 35 advertencias y las incidencias que conviene corregir primero, junto al modelo 3D",
+        caption: "El ejemplo Hotel Vela nada más abrirlo: nota 93 y las dos reglas que más puntos le restan.",
         width: 1600,
         height: 900,
         srcSet: [
@@ -21615,8 +21615,8 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
-        alt: "Verificador de modelos IFC mostrando en 3D un muro seleccionado al que le falta el tipo, con sus atributos IFC y su planta en el panel de propiedades",
-        caption: "Elemento 3 de 119 sin tipo: un muro exterior en Level 1, seleccionado en el modelo.",
+        alt: "Verificador de modelos IFC con un espacio sin superficie seleccionado en 3D, con sus atributos IFC y su planta en el panel de propiedades",
+        caption: "Elemento 3 de 30 espacios sin superficie: el Restaurant Rear Wing de Level 01, seleccionado en el modelo.",
         width: 1600,
         height: 900,
         srcSet: [
