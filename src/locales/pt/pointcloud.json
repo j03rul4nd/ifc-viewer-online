@@ -5,7 +5,7 @@
   "load": {
     "another": "Adicionar outra",
     "drop": "Arraste um levantamento para aqui, ou procure",
-    "formats": "LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
+    "formats": "E57 · LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
     "hint": "Lido no seu navegador. Nada é enviado.",
     "parsingShort": "A ler…"
   },
@@ -113,7 +113,8 @@
     "pointsDrawn": "{{drawn}} de {{total}} desenhados",
     "chunks": "{{count}} blocos",
     "memory": "{{mb}} MB na GPU",
-    "truncated": "Parou nos {{count}} pontos — o ficheiro contém mais do que este visualizador mantém em memória de uma vez.",
+    "truncated": "São mostrados {{count}} pontos. O ficheiro contém mais do que este visualizador mantém em memória de uma vez.",
+    "truncatedOf": "São mostrados {{count}} de {{total}} pontos. O ficheiro contém mais do que este visualizador mantém em memória de uma vez.",
     "noModel": "Nenhum modelo IFC carregado — o levantamento é colocado por si só.",
     "partial": "Parte deste levantamento não pôde ser lida e falta na vista. O que vê está incompleto.",
     "budget": "Orçamento de pontos: {{used}} de {{max}}",
@@ -249,8 +250,7 @@
     "hidden": "Oculto"
   },
   "unsupported": {
-    "e57": "O E57 ainda não é suportado. Exporte o levantamento como LAS ou PLY a partir do software do seu scanner.",
-    "proprietary": "Esse é um ficheiro de projeto nativo do scanner. Exporte-o primeiro como LAS ou PLY.",
+    "proprietary": "Esse é um ficheiro de projeto nativo do scanner. Exporte-o primeiro como E57, LAS ou PLY.",
     "unknown": "Esse tipo de ficheiro não é uma nuvem de pontos que este visualizador saiba ler."
   },
   "error": {
@@ -282,6 +282,12 @@
     "pcdEncoding": "Esse PCD usa uma codificação de dados que este leitor não trata.",
     "pcdCompressed": "Não foi possível descodificar o corpo comprimido do PCD. O ficheiro pode estar truncado.",
     "pcdMalformed": "Não foi possível ler o cabeçalho PCD.",
+    "notE57": "Isto não parece um ficheiro E57.",
+    "e57Truncated": "O ficheiro E57 está incompleto. Provavelmente a transferência ou a cópia foi interrompida: obtenha-o de novo.",
+    "e57Checksum": "O ficheiro E57 está danificado: parte dos dados não corresponde à soma de verificação. Copie-o ou exporte-o de novo.",
+    "e57Malformed": "Não foi possível ler a estrutura do ficheiro E57. Exporte-o de novo a partir do software do scanner.",
+    "e57Unsupported": "Este E57 guarda os pontos de uma forma que o visualizador não lê. Exporte-o de novo como E57 padrão ou como LAS.",
+    "e57NoXyz": "Os levantamentos deste ficheiro E57 não têm coordenadas de pontos.",
     "alignFailed": "O levantamento foi lido, mas não foi possível calcular a sua colocação. Ficou por situar."
   },
   "tabs": {
@@ -340,7 +346,7 @@
     "issue": {
       "failed": "Não foi possível abrir este ficheiro.",
       "partial": "Parte da nuvem não pôde ser lida: o que vê está incompleto.",
-      "truncated": "Só parte do ficheiro cabe na memória, por isso a nuvem foi cortada.",
+      "truncated": "O ficheiro inteiro não cabe na memória, por isso parte dos pontos não é mostrada.",
       "upAxisGuessed": "O ficheiro não indica o eixo vertical. Se parecer deitada, rode-a.",
       "colorUnavailable": "O ficheiro não tem dados para o modo de cor atual e aparece plano.",
       "hidden": "Esta nuvem está oculta.",
@@ -411,7 +417,7 @@
       "label": "Não carrega",
       "hint": "Causas comuns"
     },
-    "brokenTips": "São lidos LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. E57 e projetos de scanner (RCP, FLS, LSPROJ) têm de ser exportados antes para LAS ou PLY. Alguns LAZ usam uma variante LASzip que os browsers não descodificam: guarde-os como LAS ou COPC. Ficheiros muito grandes: recorte-os ou decime-os antes."
+    "brokenTips": "São lidos E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Os projetos de scanner (RCP, FLS, LSPROJ) têm de ser exportados antes para LAS ou PLY. Alguns LAZ usam uma variante LASzip que os browsers não descodificam: guarde-os como LAS ou COPC. Ficheiros muito grandes: recorte-os ou decime-os antes."
   },
   "analyze": {
     "recipes": {

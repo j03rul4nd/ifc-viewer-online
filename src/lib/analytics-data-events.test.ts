@@ -24,7 +24,7 @@ beforeEach(() => {
 function fireAll(): void {
   trackAddDataOpened({ from: 'toolbar' })
   trackDataAdded({ kind: 'pointcloud', via: 'drop', files: '1' })
-  trackDataRefused({ reason: 'e57', via: 'drop' })
+  trackDataRefused({ reason: 'proprietary', via: 'drop' })
 }
 
 describe('data integration events honour the opt-out gate', () => {

@@ -256,7 +256,7 @@
         "desc": "他人分享给你的 .scene.json。打开后会替换当前场景。"
       }
     },
-    "pointcloudNote": "E57、ReCap 或 FARO？请先导出为 LAS、LAZ 或 PLY。",
+    "pointcloudNote": "ReCap 或 FARO 工程？请先导出为 E57、LAS 或 LAZ。",
     "action": {
       "samples": "示例",
       "liveAndDemo": "摄像头、屏幕和演示",

@@ -1,6 +1,6 @@
 // ─── pc-format ────────────────────────────────────────────────────────────────
 // Format detection + the reader registry. THIS is the extension point: adding
-// LAZ, COPC, PCD or E57 means writing one reader module and adding one entry to
+// a format means writing one reader module and adding one entry to
 // `READERS` below. Nothing downstream (chunker, alignment, renderer, UI) needs
 // to know a new format exists.
 
@@ -10,8 +10,33 @@ import { CopcReader } from './copc-reader'
 import { PlyReader } from './ply-reader'
 import { XyzReader } from './xyz-reader'
 import { PcdReader } from './pcd-reader'
-import type { PointReader } from './pc-reader'
+import type { PointConsumer, PointReader, ReaderHeader, ReadOptions } from './pc-reader'
 import { DEFERRED_EXTENSIONS, type PointCloudFormat } from './pc-types'
+
+/**
+ * The E57 reader, fetched when an .e57 is opened. This module is imported by the
+ * main thread for detectFormat alone, and a reader that size has no business in
+ * that bundle.
+ */
+class LazyE57Reader implements PointReader {
+  readonly format: PointCloudFormat = 'e57'
+  private reader: PointReader | null = null
+
+  constructor(private readonly file: File) {}
+
+  get thinned(): boolean { return this.reader?.thinned ?? false }
+
+  async open(): Promise<ReaderHeader> {
+    const { E57Reader } = await import('./e57-reader')
+    this.reader = new E57Reader(this.file)
+    return this.reader.open()
+  }
+
+  async read(consumer: PointConsumer, opts: ReadOptions): Promise<number> {
+    if (!this.reader) throw new Error('notOpened')
+    return this.reader.read(consumer, opts)
+  }
+}
 
 type ReaderFactory = (file: File) => PointReader
 
@@ -22,12 +47,14 @@ const READERS: Record<PointCloudFormat, ReaderFactory> = {
   ply: (f) => new PlyReader(f),
   xyz: (f) => new XyzReader(f),
   pcd: (f) => new PcdReader(f),
+  e57: (f) => new LazyE57Reader(f),
 }
 
 const EXTENSION_FORMATS: Record<string, PointCloudFormat> = {
   '.las': 'las',
   '.laz': 'laz',
   '.copc': 'copc',
+  '.e57': 'e57',
   '.ply': 'ply',
   '.pcd': 'pcd',
   '.xyz': 'xyz',
@@ -92,7 +119,7 @@ export function detectFormat(fileName: string, magic?: Uint8Array): FormatDetect
 }
 
 /**
- * LASF / ply signatures. Returns null for anything text-shaped.
+ * LASF / ASTM-E57 / ply signatures. Returns null for anything text-shaped.
  *
  * LAS and LAZ share the "LASF" signature — the compression flag lives in the
  * point-format byte at offset 104, far past a magic-number sniff. So this
@@ -104,6 +131,7 @@ export function sniffMagic(bytes: Uint8Array): PointCloudFormat | null {
     if (bytes[0] === 0x4c && bytes[1] === 0x41 && bytes[2] === 0x53 && bytes[3] === 0x46) return 'las'
     if (bytes[0] === 0x70 && bytes[1] === 0x6c && bytes[2] === 0x79) return 'ply'
   }
+  if (bytes.length >= 8 && String.fromCharCode(...bytes.subarray(0, 8)) === 'ASTM-E57') return 'e57'
   // PCD opens with either the PCL banner comment or the VERSION keyword. Worth
   // sniffing because ROS tooling routinely writes these out as `.txt`.
   if (bytes.length >= 7) {

@@ -5,7 +5,7 @@
   "load": {
     "another": "再添加一个",
     "drop": "把扫描文件拖到这里，或浏览选择",
-    "formats": "LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
+    "formats": "E57 · LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
     "hint": "在你的浏览器中解析。不会上传任何内容。",
     "parsingShort": "读取中…"
   },
@@ -113,7 +113,8 @@
     "pointsDrawn": "已绘制 {{total}} 中的 {{drawn}} 个",
     "chunks": "{{count}} 个数据块",
     "memory": "GPU 上占用 {{mb}} MB",
-    "truncated": "已在 {{count}} 个点处停止——文件中的点数超过本查看器一次能驻留在内存中的数量。",
+    "truncated": "显示 {{count}} 个点。文件中的点数超过本查看器一次能驻留在内存中的数量。",
+    "truncatedOf": "显示 {{total}} 个点中的 {{count}} 个。文件中的点数超过本查看器一次能驻留在内存中的数量。",
     "noModel": "未加载 IFC 模型——该扫描单独放置。",
     "partial": "这个扫描有一部分无法读取，视图中缺失。你看到的并不完整。",
     "budget": "点数预算：{{used}} / {{max}}",
@@ -249,8 +250,7 @@
     "hidden": "已隐藏"
   },
   "unsupported": {
-    "e57": "尚不支持 E57。请在你的扫描仪软件中将扫描导出为 LAS 或 PLY。",
-    "proprietary": "这是扫描仪专有的工程文件。请先将它导出为 LAS 或 PLY。",
+    "proprietary": "这是扫描仪专有的工程文件。请先将它导出为 E57、LAS 或 PLY。",
     "unknown": "该文件类型不是本查看器能读取的点云。"
   },
   "error": {
@@ -282,6 +282,12 @@
     "pcdEncoding": "该 PCD 使用了本读取器不支持的数据编码方式。",
     "pcdCompressed": "无法解码 PCD 的压缩数据体。文件可能被截断。",
     "pcdMalformed": "无法读取 PCD 文件头。",
+    "notE57": "这看起来不像是 E57 文件。",
+    "e57Truncated": "E57 文件不完整，可能是下载或复制中断了。请重新获取该文件。",
+    "e57Checksum": "E57 文件已损坏：部分数据与校验和不符。请重新复制或重新导出。",
+    "e57Malformed": "无法读取 E57 文件的结构。请从扫描仪软件重新导出。",
+    "e57Unsupported": "此 E57 文件存储点的方式不受本查看器支持。请重新导出为标准 E57 或 LAS。",
+    "e57NoXyz": "此 E57 文件中的扫描没有点坐标。",
     "alignFailed": "扫描已成功读取，但无法计算它的放置位置，因此未被放置。"
   },
   "tabs": {
@@ -340,7 +346,7 @@
     "issue": {
       "failed": "无法打开此文件。",
       "partial": "部分扫描无法读取——当前显示不完整。",
-      "truncated": "内存只能容纳文件的一部分，扫描已被截断。",
+      "truncated": "内存无法容纳整个文件，因此部分点未显示。",
       "upAxisGuessed": "文件未说明哪个轴朝上。如果看起来是躺倒的，请切换。",
       "colorUnavailable": "文件没有当前着色模式的数据，因此显示为单色。",
       "hidden": "此扫描已隐藏。",
@@ -411,7 +417,7 @@
       "label": "无法加载",
       "hint": "常见原因"
     },
-    "brokenTips": "支持 LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV。E57 和扫描仪工程文件（RCP、FLS、LSPROJ）需先导出为 LAS 或 PLY。部分 LAZ 使用浏览器无法解码的 LASzip 变体——请另存为 LAS 或 COPC。超大文件请先裁剪或抽稀。"
+    "brokenTips": "支持 E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV。扫描仪工程文件（RCP、FLS、LSPROJ）需先导出为 LAS 或 PLY。部分 LAZ 使用浏览器无法解码的 LASzip 变体——请另存为 LAS 或 COPC。超大文件请先裁剪或抽稀。"
   },
   "analyze": {
     "recipes": {

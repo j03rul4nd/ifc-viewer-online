@@ -24,12 +24,12 @@ temporal rendering roadmap, see
 | **LAS** 1.0–1.4, PDRF 0–10, uncompressed | `.las` | ✅ (PDRF 2,3,5,7,8,10) | ✅ | ✅ | — | ✅ |
 | **LAZ** (LASzip-compressed LAS) | `.laz` | ✅ | ✅ | ✅ | — | ✅ |
 | **COPC** (LAZ + octree index) | `.copc.laz`, `.copc` | ✅ | ✅ | ✅ | — | ✅ |
+| **E57** ASTM E2807, all scans posed and merged | `.e57` | ✅ | ✅ | ✅ (extension) | — | ✅ |
 | **PLY** ascii / binary LE / binary BE | `.ply` | ✅ | ✅ | ✅ | ✅ | — |
 | **PCD** ascii / binary / binary_compressed | `.pcd` | ✅ | ✅ | ✅ | ✅ | — |
 | **Text** whitespace / comma / semicolon / tab | `.xyz` `.pts` `.csv` `.asc` `.txt` | ✅ | ✅ | — | — | — |
 
 **Not supported yet** — and each says so specifically rather than "unknown file":
-`.e57` (see [§12](#12-e57--assessed-and-deliberately-still-refused) for why) and
 scanner-native project files (`.rcp`, `.rcs`, `.fls`, `.zfs`). See
 [§7](#7-adding-a-format).
 
@@ -95,7 +95,7 @@ evidence, contract and gates.
 
 ## 2. Loading a cloud
 
-**+ Add data → Point cloud** (or drop the file anywhere; E57/ReCap/FARO drops
+**+ Add data → Point cloud** (or drop the file anywhere; ReCap/FARO drops
 explain the export step), then drop a file on the panel or click to browse. You do
 not need an IFC open first — a scan on its own is a valid thing to look at.
 
@@ -692,7 +692,7 @@ conventions.
 
 ## 9. Limitations
 
-* No E57 or PCD yet (§7). Each is refused with a specific message.
+* Scanner-native projects (ReCap, FARO, Z+F) are refused with a specific message.
 * A plain LAZ is decompressed whole in memory, so a very large one is capped
   rather than streamed. Converting it to COPC removes that limit entirely.
 * COPC nodes are cached decoded, in memory and in IndexedDB, so neither
@@ -822,29 +822,30 @@ Still open, deliberately: there is no UI copy anywhere saying "scans are
 measurable". The behaviour is discoverable by doing it, and the alternative is
 ten more translated strings for a sentence that may not be needed.
 
-## 12. E57 — assessed, and deliberately still refused
+## 12. E57 — how it is read
 
-E57 (ASTM E2807) is the format most worth having and the only one on the list
-that was not added. The assessment, since "add it if you judge it feasible" was
-the instruction:
+`e57-reader.ts` (+ `e57-xml.ts`, `e57-codec.ts`), no dependency, ~18 KB minified,
+fetched the first time an `.e57` is opened. It was refused until December 2026
+because a half-correct bit-packing decoder does not fail loudly: it yields points
+in the wrong places. What changed is the evidence. The fixtures are written by
+libE57Format through pye57 (`scripts/e57/make-fixtures.py`), never by our own
+encoder, and real files from four different exporters match pye57 point by point.
 
-PCD took one reader module because the format is a text header over either plain
-records or an LZF-compressed column block — bounded, and verifiable against real
-PCL files, which is what happened.
-
-E57 is a different order of problem. Point data lives in a `CompressedVector`:
-a packet-structured bitstream where each field is bit-packed to a width derived
-from its own declared min/max/precision, described by an XML section that sits at
-the *end* of the file. There is no small, mature pure-JS decoder to lean on. A
-half-correct implementation of that bitstream does not fail loudly — it yields
-points, in the wrong places, which is the single worst outcome available to a
-tool whose entire claim is that the scan and the model line up.
-
-Shipping that would contradict the reason this viewer is worth using. It stays
-refused, with a message that names the format and says what to export instead.
-
-The honest partial: files whose prototype uses `FloatNode` for the cartesian
-fields need packet parsing plus straight float reads, not the bit-packing codec,
-and that subset *is* tractable. If E57 becomes a real blocker for a real user,
-that subset is where to start — and it must refuse anything outside it rather
-than guess.
+* **Scans.** Every `data3D` entry is read and posed (quaternion + translation) in
+  float64, then merged in one cloud. Cartesian or spherical. Points with a
+  non-zero invalid state are skipped, as pye57 does.
+* **Streams.** A field's bytestream runs on across packets, so a value can start
+  in one and end in the next. `E57Column` keeps the leftover bits. Widths 0-64.
+* **Checksums.** Every page read is verified; a mismatch stops the load
+  (`error.e57Checksum`). Skipping a page would shift every value after it.
+* **Truncation.** Fewer records than the XML declares is an error, not a shorter
+  cloud. DOCTYPE in the XML is refused.
+* **Units and axis.** Metres (the standard fixes it) and Z up, both `declared`.
+  The CRS is taken from `coordinateMetadata` when it carries an EPSG code.
+* **Colour and intensity** go through `colorLimits` / `intensityLimits`, then the
+  field's own range, then the observed maximum. One range for the three colours.
+* **Budget.** Over the point budget the file is read whole and thinned evenly, one
+  random record per equal stretch, so every scan keeps the same share. LAS and the
+  other whole-file formats stop at the first N points instead.
+* **Not read:** `images2D` (tripod photos), normals, row/column indices, and any
+  codec other than `bitPackCodec` (none exists in the standard).

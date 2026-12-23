@@ -5,7 +5,7 @@
   "load": {
     "another": "Afegeix-ne un altre",
     "drop": "Deixa anar un escaneig aquí, o navega",
-    "formats": "LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
+    "formats": "E57 · LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
     "hint": "Es processa al teu navegador. No es puja res.",
     "parsingShort": "S'està llegint…"
   },
@@ -113,7 +113,8 @@
     "pointsDrawn": "{{drawn}} de {{total}} dibuixats",
     "chunks": "{{count}} blocs",
     "memory": "{{mb}} MB a la GPU",
-    "truncated": "S'ha aturat als {{count}} punts — el fitxer en conté més dels que aquest visor manté a la memòria alhora.",
+    "truncated": "Es mostren {{count}} punts. El fitxer en conté més dels que aquest visor manté a la memòria alhora.",
+    "truncatedOf": "Es mostren {{count}} de {{total}} punts. El fitxer en conté més dels que aquest visor manté a la memòria alhora.",
     "noModel": "No hi ha cap model IFC carregat — l'escaneig se situa tot sol.",
     "partial": "Una part d'aquest escaneig no s'ha pogut llegir i falta a la vista. El que veus és incomplet.",
     "budget": "Pressupost de punts: {{used}} de {{max}}",
@@ -249,8 +250,7 @@
     "hidden": "Amagat"
   },
   "unsupported": {
-    "e57": "Encara no s'admet l'E57. Exporta l'escaneig com a LAS o PLY des del programari del teu escàner.",
-    "proprietary": "Això és un fitxer de projecte propi de l'escàner. Exporta'l primer com a LAS o PLY.",
+    "proprietary": "Això és un fitxer de projecte propi de l'escàner. Exporta'l primer com a E57, LAS o PLY.",
     "unknown": "Aquest tipus de fitxer no és cap núvol de punts que aquest visor sàpiga llegir."
   },
   "error": {
@@ -282,6 +282,12 @@
     "pcdEncoding": "Aquest PCD fa servir una codificació de dades que aquest lector no tracta.",
     "pcdCompressed": "No s'ha pogut descodificar el cos comprimit del PCD. Pot ser que el fitxer estigui truncat.",
     "pcdMalformed": "No s'ha pogut llegir la capçalera PCD.",
+    "notE57": "Això no sembla pas un fitxer E57.",
+    "e57Truncated": "El fitxer E57 està incomplet. Segurament la baixada o la còpia es va tallar: torna'l a obtenir.",
+    "e57Checksum": "El fitxer E57 està malmès: part de les dades no coincideix amb la suma de verificació. Torna'l a copiar o a exportar.",
+    "e57Malformed": "No s'ha pogut llegir l'estructura del fitxer E57. Torna'l a exportar des del programari de l'escàner.",
+    "e57Unsupported": "Aquest E57 desa els punts d'una manera que el visor no llegeix. Torna'l a exportar com a E57 estàndard o com a LAS.",
+    "e57NoXyz": "Els escanejos d'aquest E57 no tenen coordenades de punts.",
     "alignFailed": "L'escaneig s'ha llegit bé, però no s'ha pogut calcular la seva col·locació. Ha quedat sense situar."
   },
   "tabs": {
@@ -340,7 +346,7 @@
     "issue": {
       "failed": "No s'ha pogut obrir aquest fitxer.",
       "partial": "Part del núvol no s'ha pogut llegir: el que veus és incomplet.",
-      "truncated": "Només cap a la memòria una part del fitxer, així que el núvol s'ha retallat.",
+      "truncated": "El fitxer sencer no cap a la memòria, així que una part dels punts no es mostra.",
       "upAxisGuessed": "El fitxer no indica quin eix és amunt. Si sembla estirat, gira'l.",
       "colorUnavailable": "El fitxer no té dades per al mode de color actual i es dibuixa pla.",
       "hidden": "Aquest núvol està ocult.",
@@ -411,7 +417,7 @@
       "label": "No carrega",
       "hint": "Causes habituals"
     },
-    "brokenTips": "Aquí es llegeixen LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. E57 i els projectes d'escàner (RCP, FLS, LSPROJ) s'han d'exportar abans a LAS o PLY. Alguns LAZ fan servir una variant de LASzip que el navegador no pot descomprimir: desa'ls com a LAS o COPC. Fitxers molt grans: retalla'ls o delma'ls abans."
+    "brokenTips": "Aquí es llegeixen E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Els projectes d'escàner (RCP, FLS, LSPROJ) s'han d'exportar abans a LAS o PLY. Alguns LAZ fan servir una variant de LASzip que el navegador no pot descomprimir: desa'ls com a LAS o COPC. Fitxers molt grans: retalla'ls o delma'ls abans."
   },
   "analyze": {
     "recipes": {

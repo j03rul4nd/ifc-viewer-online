@@ -296,6 +296,11 @@ function readWkt(view: DataView, offset: number, length: number, out: LasCrsInfo
     if (c === 0) break
     wkt += String.fromCharCode(c)
   }
+  applyWkt(wkt, out)
+}
+
+/** Read the EPSG code and linear unit out of a WKT string. Shared with the E57 reader. */
+export function applyWkt(wkt: string, out: LasCrsInfo): void {
   if (!wkt.trim()) return
 
   if (out.epsg === null) {

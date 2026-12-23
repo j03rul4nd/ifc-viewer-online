@@ -2128,7 +2128,7 @@ viewer.closePanel();</code></pre></figure></section><section class="m" id="m-get
   fileName: string,
   bytes: ArrayBuffer | Uint8Array,
 ): Promise&lt;string&gt;</code></pre>
-<p>Carga un escaneo desde bytes — LAS, LAZ, COPC, PLY, PCD o texto. El búfer se transfiere, no se copia. Resuelve con el id de la nube.</p><p class="meta"><span>Desde 1.8</span><span>Tiempo límite: 15 minutos</span></p>
+<p>Carga un escaneo desde bytes — LAS, LAZ, COPC, E57, PLY, PCD o texto. El búfer se transfiere, no se copia. Resuelve con el id de la nube.</p><p class="meta"><span>Desde 1.8</span><span>Tiempo límite: 15 minutos</span></p>
 </div>
 <figure class="code"><figcaption><span>JavaScript</span><button type="button" data-copy="¡Copiado!">Copiar</button></figcaption><pre tabindex="0"><code><span class="t-kw">const</span> cloudId = <span class="t-kw">await</span> viewer.addPointCloud(<span class="t-str">"scan.laz"</span>, bytes);
 <span class="t-kw">await</span> viewer.fitPointCloud(cloudId);</code></pre></figure></section><section class="m" id="m-addpointcloudfromurl"><div><h3><a class="hash" href="#m-addpointcloudfromurl">addPointCloudFromUrl</a></h3>

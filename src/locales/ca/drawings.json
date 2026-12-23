@@ -129,7 +129,7 @@
   "scene": {
     "title": "En aquesta escena",
     "frame": "Enquadra-ho tot",
-    "empty": "Encara no hi ha res. Deixa anar al visor un IFC, un núvol (LAS, LAZ, PLY…) o un DXF: comparteixen una escena i un mateix sistema de coordenades.",
+    "empty": "Encara no hi ha res. Deixa anar al visor un IFC, un núvol (E57, LAS, LAZ…) o un DXF: comparteixen una escena i un mateix sistema de coordenades.",
     "models": "Models IFC ({{count}})",
     "scans": "Núvols de punts ({{count}})",
     "show": "Mostra {{name}}",
