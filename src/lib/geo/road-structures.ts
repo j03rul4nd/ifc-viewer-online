@@ -367,6 +367,12 @@ function spanSoffits(sink: StructureSink, works: Earthworks, runs: ReadonlyMap<s
 export const boreShade = (d: number, length: number): number =>
   Math.max(0, 1 - d / length) ** 2.2 * 0.62 + 0.015
 
+/**
+ * Lit as if it faced the ground: the sun never gets into a bore, and leaving it
+ * to a shadow map a metre a texel drew bands of light on its floor and walls.
+ */
+const NO_SUN: readonly [number, number, number] = [0, 0, -1]
+
 function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): void {
   const f = sink.frame, m = f.mToN
   const side: P2 = { x: -p.into.y, y: p.into.x }
@@ -395,9 +401,9 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): 
     const la = shift(shift(a, na, h), p.into, sa0), lb = shift(shift(b, nb, h), p.into, sb0)
     const sa = shift(shift(a, na, -h), p.into, -sa0), sb = shift(shift(b, nb, -h), p.into, -sb0)
     const s: [number, number, number, number] = [ka, kb, kb, ka]
-    sink.quad([sa, sb, lb, la], [za + 0.2 * m, zb + 0.2 * m, zb + 0.2 * m, za + 0.2 * m], UP, FLOOR, s)
-    sink.quad([la, lb, lb, la], [za, zb, zb + H, za + H], [-na.x, -na.y, 0], LINING, s)
-    sink.quad([sa, sb, sb, sa], [za, zb, zb + H, za + H], [na.x, na.y, 0], LINING, s)
+    sink.quad([sa, sb, lb, la], [za + 0.2 * m, zb + 0.2 * m, zb + 0.2 * m, za + 0.2 * m], UP, FLOOR, s, NO_SUN)
+    sink.quad([la, lb, lb, la], [za, zb, zb + H, za + H], [-na.x, -na.y, 0], LINING, s, NO_SUN)
+    sink.quad([sa, sb, sb, sa], [za, zb, zb + H, za + H], [na.x, na.y, 0], LINING, s, NO_SUN)
     sink.quad([sa, sb, lb, la], [za + H, zb + H, zb + H, za + H], [0, 0, -1], LINING, s.map((k) => k * 0.7) as typeof s, UP)
   }
   if (!p.through) {

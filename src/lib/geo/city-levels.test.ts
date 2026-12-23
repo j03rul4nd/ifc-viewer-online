@@ -94,8 +94,9 @@ describe.each(SITES)('levels: %s', (_name, s) => {
       for (let i = 0; i < p.count; i += 3) {
         a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1).sub(a); c.fromBufferAttribute(p, i + 2).sub(a)
         const face = b.cross(c)
-        // Soffits are lit from above on purpose; everything else as it faces.
-        if (n.getZ(i) !== 1) expect(face.x * n.getX(i) + face.y * n.getY(i)).toBeGreaterThan(0)
+        // Soffits are lit from above and bores from nowhere, both on purpose;
+        // everything else as it faces.
+        if (Math.abs(n.getZ(i)) !== 1) expect(face.x * n.getX(i) + face.y * n.getY(i)).toBeGreaterThan(0)
       }
     })
   })
@@ -194,6 +195,28 @@ describe('the shadow of a deck', () => {
       expect(cast.polygonOffset).toBe(true)
       // The filter reads a texel and a half round each point.
       expect(cast.polygonOffsetFactor).toBeGreaterThanOrEqual(1.5)
+    })
+    expect(seen).toBeGreaterThan(0)
+  })
+})
+
+describe('inside a bore', () => {
+  it('the sun reaches neither floor nor walls', () => {
+    const s = site('tunnel mouth'), works = sceneEarthworks(s.features, s.opts, 'road')!
+    const m = groundFrameFor(s.opts).mToN, bores = works.portals.filter((p) => !p.through)
+    let seen = 0
+    buildLinearLayer(s.features, 'road', s.opts)!.object.traverse((o) => {
+      if (o.name !== 'osm-road-structures') return
+      const g = (o as THREE.Mesh).geometry, p = g.getAttribute('position'), n = g.getAttribute('normal')
+      for (const b of bores) for (let i = 0; i < p.count; i += 3) {
+        const mean = (f: (k: number) => number): number => (f(i) + f(i + 1) + f(i + 2)) / 3 / m
+        const dx = mean((k) => p.getX(k)) - b.at.x, dy = mean((k) => p.getY(k)) - b.at.y, z = mean((k) => p.getZ(k))
+        const into = dx * b.into.x + dy * b.into.y, across = Math.abs(dy * b.into.x - dx * b.into.y)
+        // Inside, and under the ceiling, which is lit apart.
+        if (into < 2 || into > 12 || across > b.halfWidthM + 0.1 || Math.abs(z - (b.bedM - b.groundM) - 1) > 1.5) continue
+        seen++
+        expect(n.getZ(i)).toBe(-1)
+      }
     })
     expect(seen).toBeGreaterThan(0)
   })
