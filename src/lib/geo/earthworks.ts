@@ -54,6 +54,8 @@ export const TRENCH_SHOULDER_M = 0.55
 export const BANK_SHOULDER_M = 0.35
 /** Strips nearer than twice this are one trench, one bank, metres. */
 const CLOSE_GAP_M: Record<'cut' | 'bank', number> = { cut: 1.3, bank: 1.5 }
+/** An island of ground smaller than this inside a cutting is dug away with it. */
+const MIN_ISLAND_M2 = 40
 /** Less bank than this beside an opening is not a bank, metres. */
 const STUB_M = 9
 /** Longest wall piece: short enough to follow the ground and the ramp, metres. */
@@ -71,6 +73,11 @@ export interface Portal {
   at: P2
   /** Unit vector INTO the bore. */
   into: P2
+  /**
+   * How far the mouth runs back per metre across, to the left of `into`: the
+   * mouths of parallel tracks under an oblique road stand in one oblique wall.
+   */
+  skew: number
   /** Half the clear opening, metres. */
   halfWidthM: number
   heightM: number
@@ -281,6 +288,48 @@ function clusters(ways: ReadonlyArray<EarthWay>, strips: ReadonlyArray<Strip>, l
 }
 
 /** One outline round many strips, narrow gaps closed. */
+/** Steepest oblique headwall, metres back per metre across. */
+const MAX_SKEW = 1.2
+
+/** Give mouths that stand side by side, each a little further back, one wall. */
+function alignMouths(portals: Portal[]): void {
+  const left = new Set(portals)
+  for (const seed of portals) {
+    if (!left.delete(seed)) continue
+    const row = [seed]
+    for (let i = 0; i < row.length; i++) for (const o of [...left]) {
+      const p = row[i], dx = o.at.x - p.at.x, dy = o.at.y - p.at.y
+      const lat = Math.abs(dy * p.into.x - dx * p.into.y), fwd = Math.abs(dx * p.into.x + dy * p.into.y)
+      if (o.into.x * p.into.x + o.into.y * p.into.y < 0.97 || lat < 1 || lat - p.halfWidthM - o.halfWidthM > 2.5 || fwd > MAX_SKEW * lat) continue
+      left.delete(o)
+      row.push(o)
+    }
+    if (row.length < 2) continue
+    const u = seed.into, xs = row.map((p) => p.at.y * u.x - p.at.x * u.y), ys = row.map((p) => p.at.x * u.x + p.at.y * u.y)
+    const mx = xs.reduce((s, v) => s + v, 0) / row.length, my = ys.reduce((s, v) => s + v, 0) / row.length
+    const skew = xs.reduce((s, v, i) => s + (v - mx) * (ys[i] - my), 0) / (xs.reduce((s, v) => s + (v - mx) ** 2, 0) || 1)
+    if (Math.abs(skew) > 0.08) for (const p of row) p.skew = Math.max(-MAX_SKEW, Math.min(MAX_SKEW, skew))
+  }
+}
+
+/** Is a point within `reachM` of the line a mouth stands on? */
+export const onMouth = (q: Portal, x: number, y: number, reachM: number): boolean => {
+  const dx = x - q.at.x, dy = y - q.at.y, lat = dy * q.into.x - dx * q.into.y
+  return Math.abs(dx * q.into.x + dy * q.into.y - lat * q.skew) < reachM && Math.abs(lat) < q.halfWidthM + 0.3
+}
+
+/** The corner a mouth's skew adds to the open cut, and what lies past the wall. */
+function skewCorners(q: Portal): { add: P2[]; take: P2[] } {
+  const on = (lat: number, past = 0): P2 => ({
+    x: q.at.x - q.into.y * lat + q.into.x * (lat * q.skew + past), y: q.at.y + q.into.x * lat + q.into.y * (lat * q.skew + past),
+  })
+  const h = q.halfWidthM, deep = (q.skew > 0 ? 1 : -1) * h, wide = h + CLOSE_GAP_M.cut, past = Math.abs(q.skew) * h + 2
+  return {
+    add: [q.at, { x: q.at.x - q.into.y * deep, y: q.at.y + q.into.x * deep }, on(deep)],
+    take: [on(-wide), on(wide), on(wide, past), on(-wide, past)],
+  }
+}
+
 const inRing = (x: number, y: number, ring: ReadonlyArray<P2>): boolean => {
   let inside = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -321,7 +370,7 @@ function ringLess(ways: ReadonlyArray<EarthWay>, ring: ReadonlyArray<P2>, strips
   return move(move(C.Clipper.CleanPolygons(out, 60), -0.6), 0.6).filter((p) => Math.abs(C.Clipper.Area(p)) > 4 * UNIT * UNIT).map((p) => p.map((q) => ({ x: q.X / UNIT, y: q.Y / UNIT })))
 }
 
-function outline(ways: ReadonlyArray<EarthWay>, strips: ReadonlyArray<Strip>, closeM: number, level: ReadonlyArray<Strip>): Array<{ outer: P2[]; holes: P2[][] }> {
+function outline(ways: ReadonlyArray<EarthWay>, strips: ReadonlyArray<Strip>, closeM: number, level: ReadonlyArray<Strip>, skewed: ReadonlyArray<Portal> = []): Array<{ outer: P2[]; holes: P2[][] }> {
   if (strips.length === 0) return []
   const C = ClipperLib
   const union = (paths: Paths): Paths => {
@@ -336,7 +385,18 @@ function outline(ways: ReadonlyArray<EarthWay>, strips: ReadonlyArray<Strip>, cl
     co.Execute(out, d * UNIT)
     return out
   }
-  let closed = offset(offset(union(buffered(ways, strips)), closeM), -closeM)
+  const corners = skewed.map(skewCorners), solid = (p: P2[]): Paths[number] => {
+    const path = toPath(p)
+    return C.Clipper.Orientation(path) ? path : path.reverse()
+  }
+  let closed = offset(offset(union([...buffered(ways, strips), ...corners.map((c) => solid(c.add))]), closeM), -closeM)
+  if (corners.length) {
+    const c = new C.Clipper(), out: Paths = []
+    c.AddPaths(closed, C.PolyType.ptSubject, true)
+    c.AddPaths(corners.map((q) => solid(q.take)), C.PolyType.ptClip, true)
+    c.Execute(C.ClipType.ctDifference, out, C.PolyFillType.pftNonZero, C.PolyFillType.pftNonZero)
+    closed = offset(offset(out, -0.3), 0.3)
+  }
   // A street at grade alongside keeps all of its asphalt: the wall stands at
   // its edge, not across its lanes.
   const beside = level.length ? buffered(ways, level) : []
@@ -357,7 +417,7 @@ function outline(ways: ReadonlyArray<EarthWay>, strips: ReadonlyArray<Strip>, cl
     const path = n.Contour()
     if (!n.IsHole() && Math.abs(C.Clipper.Area(path)) > 4 * UNIT * UNIT) {
       out.push({ outer: ring(path), holes: n.Childs().map((h) => h.Contour())
-        .filter((h) => Math.abs(C.Clipper.Area(h)) > 3 * UNIT * UNIT).map(ring) })
+        .filter((h) => Math.abs(C.Clipper.Area(h)) > MIN_ISLAND_M2 * UNIT * UNIT).map(ring) })
     }
     for (const h of n.Childs()) for (const inner of h.IsHole() ? h.Childs() : [h]) visit(inner)
   }
@@ -515,7 +575,7 @@ export function* planEarthworksSteps(
     if (bore.length < 2) return
     const cover = p.groundM - p.bedM
     portals.push({
-      wayId: w.id, at: { x: p.x, y: p.y }, into: { x: (q.x - p.x) / l, y: (q.y - p.y) / l },
+      wayId: w.id, skew: 0, at: { x: p.x, y: p.y }, into: { x: (q.x - p.x) / l, y: (q.y - p.y) / l },
       halfWidthM: w.halfWidthM + TRENCH_SHOULDER_M,
       heightM: Math.min(CROSSING_CLEARANCE_M[w.functional], Math.max(MIN_MOUTH_M, cover - LINTEL_M)),
       bedM: p.bedM, groundM: p.groundM, bore, through,
@@ -560,7 +620,8 @@ export function* planEarthworksSteps(
     for (const s of list) { const l = by.get(s.w); if (l) l.push(s); else by.set(s.w, [s]) }
     return (w, s) => (by.get(w) ?? []).some((r) => s >= r.s0 - 0.6 && s <= r.s1 + 0.6)
   }
-  const regions = function* (strips: Strip[], closeM: number, roomM: number): Steps<Region[]> {
+  alignMouths(portals)
+  const regions = function* (strips: Strip[], closeM: number, roomM: number, skewed: ReadonlyArray<Portal> = []): Steps<Region[]> {
     const owns = inStrip(strips)
     const vertex = (p: P2): RegionVertex => {
       let best: { d: number; e: number; g: number; w: number } | null = null
@@ -572,6 +633,7 @@ export function* planEarthworksSteps(
       return { ...p, groundM, roadM: best?.e ?? groundM, roadGroundM: best?.g ?? groundM,
         walk: best !== null && ways[best.w].functional === 'pedestrian', cap: false }
     }
+    const mouthAt = (x: number, y: number): boolean => skewed.some((q) => onMouth(q, x, y, 0.5))
     /** Does this piece of outline run across a way's strip (rather than along it)? */
     const capAt = (a: P2, b: P2, roomM: number): boolean => {
       const l = Math.hypot(b.x - a.x, b.y - a.y) || 1
@@ -594,18 +656,27 @@ export function* planEarthworksSteps(
         // An end that takes in two ways has a gap between them: that much of it
         // is wall, so an end is looked at in short pieces.
         const probes = Math.max(1, Math.ceil(length / 1.5))
-        const across = Array.from({ length: probes }, (_, k) => k).some((k) => capAt(at(k / probes), at((k + 1) / probes), 0))
+        const across = Array.from({ length: probes }, (_, k) => k).some((k) => {
+          const mid = at((k + 0.5) / probes)
+          return capAt(at(k / probes), at((k + 1) / probes), 0) || mouthAt(mid.x, mid.y)
+        })
         const n = Math.max(1, Math.ceil(length / (across ? 0.4 : WALL_STEP_M)))
         for (let k = 0; k < n; k++) {
-          out.push({ ...vertex(at(k / n)), cap: across && capAt(at(k / n), at((k + 1) / n), roomM) })
+          const mid = at((k + 0.5) / n)
+          out.push({ ...vertex(at(k / n)), cap: across && (capAt(at(k / n), at((k + 1) / n), roomM) || mouthAt(mid.x, mid.y)) })
         }
       })
       return out
     }
+    // The mouth belongs to the tunnel; the cutting is the way that ends at it.
+    const endsAt = (s: Strip, p: P2): boolean => {
+      const open = part(ways[s.w], s.s0, s.s1)
+      return [open[0], open[open.length - 1]].some((e) => Math.hypot(e.x - p.x, e.y - p.y) < 1)
+    }
     const out: Region[] = []
     for (const g of clusters(ways, strips, level)) {
       yield
-      for (const r of outline(ways, g.strips, closeM, g.level)) {
+      for (const r of outline(ways, g.strips, closeM, g.level, skewed.filter((q) => g.strips.some((s) => endsAt(s, q.at))))) {
         out.push({ outer: dense(r.outer), holes: r.holes.map((h) => dense(h)) })
       }
     }
@@ -620,7 +691,7 @@ export function* planEarthworksSteps(
   })
 
   yield
-  const cuts = yield* regions(cutStrips, CLOSE_GAP_M.cut, TRENCH_SHOULDER_M)
+  const cuts = yield* regions(cutStrips, CLOSE_GAP_M.cut, TRENCH_SHOULDER_M, portals.filter((q) => q.skew !== 0))
   const banks = yield* regions(bankStrips, CLOSE_GAP_M.bank, BANK_SHOULDER_M)
   const spans = yield* regions(spanStrips, CLOSE_GAP_M.bank, BANK_SHOULDER_M)
 

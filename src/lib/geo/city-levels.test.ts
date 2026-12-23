@@ -142,3 +142,15 @@ describe('a street under a line on an embankment', () => {
     expect(top).toBeGreaterThan(5)
   })
 })
+
+describe('tracks under the ramps of an interchange', () => {
+  const s = site('interchange')
+  it('are drawn where a short tunnel is only the shadow of a viaduct', () => {
+    // Mapped tunnel=yes without a layer, 16 m long, with nothing but bridges above.
+    const covered = s.features.filter((f) => f.kind === 'rail' && f.vertical?.structure === 'tunnel' && s.vertical.get(f.id)?.structure === 'covered')
+    expect(covered.length).toBeGreaterThan(0)
+    const all = buildLinearLayer(s.features, 'rail', s.opts)!.count
+    const without = buildLinearLayer(s.features.filter((f) => !covered.includes(f)), 'rail', s.opts)!.count
+    expect(all).toBeGreaterThan(without)
+  })
+})

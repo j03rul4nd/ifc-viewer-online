@@ -2526,7 +2526,7 @@ function* linearLayerSteps(
     // A line below the street is drawn where its cutting is open and nowhere
     // else, which is for the profile to say. Without one there is no telling.
     if (kind === 'rail' && (f.vertical?.structure === 'tunnel' || (f.vertical?.layer ?? 0) < 0)
-      && !(works && works.openOn.get(f.id)?.length)) continue
+      && opts.vertical?.get(f.id)?.structure !== 'covered' && !(works && works.openOn.get(f.id)?.length)) continue
     const line = projectRing(f.ring!)
     // SAULÓ. Barcelona's park paths are compacted granite sand — the warm,
     // pale ground of the Ciutadella, Montjuïc and every Eixample square — and

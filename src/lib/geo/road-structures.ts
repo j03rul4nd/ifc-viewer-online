@@ -19,7 +19,7 @@
 import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import type { EarthWay, Earthworks, P2, Portal, Region, RegionVertex } from './earthworks'
-import { BANK_SHOULDER_M, TRENCH_SHOULDER_M } from './earthworks'
+import { BANK_SHOULDER_M, onMouth, TRENCH_SHOULDER_M } from './earthworks'
 import { runToEnd, type Steps } from './steps'
 
 export type RGB = readonly [number, number, number]
@@ -227,10 +227,7 @@ function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [n
 }
 
 /** Is a tunnel mouth drawn at this point of a cutting's end? */
-const atMouth = (works: Earthworks, x: number, y: number): boolean => works.portals.some((q) => {
-  const dx = x - q.at.x, dy = y - q.at.y
-  return Math.abs(dx * q.into.x + dy * q.into.y) < 2 && Math.abs(dy * q.into.x - dx * q.into.y) < q.halfWidthM + 0.3
-})
+const atMouth = (works: Earthworks, x: number, y: number): boolean => works.portals.some((q) => onMouth(q, x, y, 2))
 
 function cuts(sink: StructureSink, works: Earthworks): void {
   const f = sink.frame, m = f.mToN
@@ -343,14 +340,20 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): 
     return { x: -(b.y - a.y) / l, y: (b.x - a.x) / l }
   }
   const h = p.halfWidthM
+  /** A point `d` to the left of the mouth's middle, on the line it stands on. */
+  const onLine = (d: number): P2 => shift(shift(p.at, side, d), p.into, d * p.skew)
+  /** The skew fades inside, so that no wall of the bore folds back. */
+  const fade = 2 * Math.abs(p.skew) * h + 4
   const shadeAt = (d: number): number => (p.through ? Math.max(0.3, boreShade(Math.min(d, length - d), 16)) : boreShade(d, length))
   for (let i = 0; i + 1 < p.bore.length; i++) {
     const a = p.bore[i], b = p.bore[i + 1], na = i === 0 ? side : normal(i), nb = normal(i + 1)
     const d = Math.hypot(b.x - a.x, b.y - a.y)
     const ka = shadeAt(run), kb = shadeAt(run + d)
+    const sa0 = p.skew * h * Math.max(0, 1 - run / fade), sb0 = p.skew * h * Math.max(0, 1 - (run + d) / fade)
     run += d
     const za = f.z(a.bedM, a.groundM), zb = f.z(b.bedM, b.groundM), H = p.heightM * m
-    const la = shift(a, na, h), lb = shift(b, nb, h), sa = shift(a, na, -h), sb = shift(b, nb, -h)
+    const la = shift(shift(a, na, h), p.into, sa0), lb = shift(shift(b, nb, h), p.into, sb0)
+    const sa = shift(shift(a, na, -h), p.into, -sa0), sb = shift(shift(b, nb, -h), p.into, -sb0)
     const s: [number, number, number, number] = [ka, kb, kb, ka]
     sink.quad([sa, sb, lb, la], [za + 0.2 * m, zb + 0.2 * m, zb + 0.2 * m, za + 0.2 * m], UP, FLOOR, s)
     sink.quad([la, lb, lb, la], [za, zb, zb + H, za + H], [-na.x, -na.y, 0], LINING, s)
@@ -363,8 +366,8 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): 
       [-p.into.x, -p.into.y, 0], LINING, [k, k, k, k])
   }
   // The threshold: the bed goes on under the jambs, or the corners show through.
-  const t0 = shift(p.at, p.into, -0.8), t1 = shift(p.at, p.into, 0.4)
-  sink.flat([shift(t0, side, -h - JAMB_M), shift(t1, side, -h - JAMB_M), shift(t1, side, h + JAMB_M), shift(t0, side, h + JAMB_M)],
+  const sill = (d: number, back: number): P2 => shift(onLine(d), p.into, back)
+  sink.flat([sill(-h - JAMB_M, -0.8), sill(-h - JAMB_M, 0.4), sill(h + JAMB_M, 0.4), sill(h + JAMB_M, -0.8)],
     [bed - 0.1 * m, bed - 0.1 * m, bed - 0.1 * m, bed - 0.1 * m], FLOOR)
   // ── The headwall round the opening ─────────────────────────────────────────
   const reach = (s: 1 | -1): number => {
@@ -373,14 +376,14 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): 
       if (o === p) continue
       const dx = o.at.x - p.at.x, dy = o.at.y - p.at.y
       const lat = (dx * side.x + dy * side.y) * s, fwd = Math.abs(dx * p.into.x + dy * p.into.y)
-      if (fwd < 6 && lat > 0 && o.into.x * p.into.x + o.into.y * p.into.y > 0.8) ext = Math.min(ext, Math.max(0, (lat - h - o.halfWidthM) / 2))
+      if (fwd < Math.max(6, lat * 1.3) && lat > 0 && o.into.x * p.into.x + o.into.y * p.into.y > 0.8) ext = Math.min(ext, Math.max(0, (lat - h - o.halfWidthM) / 2))
     }
     return ext
   }
-  const front: P2 = { x: -p.into.x, y: -p.into.y }
+  const tilt = Math.hypot(1, p.skew)
+  const front: P2 = { x: (-p.into.x + side.x * p.skew) / tilt, y: (-p.into.y + side.y * p.skew) / tilt }
   const eL = h + reach(1), eR = h + reach(-1)
-  const L = shift(p.at, side, eL), R = shift(p.at, side, -eR)
-  const oL = shift(p.at, side, h), oR = shift(p.at, side, -h)
+  const L = onLine(eL), R = onLine(-eR), oL = onLine(h), oR = onLine(-h)
   const crownAt = (q: P2): number => Math.max(top + 0.25 * m, f.groundZ(q.x, q.y)) + 0.95 * m
   const cL = crownAt(L), cR = crownAt(R)
   const foot = bed - 0.3 * m
@@ -390,10 +393,10 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>): 
   sink.wall(R, L, top, top, cR - band, cL - band, front, CONCRETE, 0.92, 1)
   sink.wall(shift(R, front, 0.12), shift(L, front, 0.12), cR - band, cL - band, cR, cL, front, COPING)
   // Thickness: soffit of the lintel, top and back of the parapet, both cheeks.
-  const back = (q: P2): P2 => shift(q, p.into, HEADWALL_T_M)
+  const back = (q: P2): P2 => shift(q, front, -HEADWALL_T_M)
   sink.flat([shift(R, front, 0.12), shift(L, front, 0.12), back(L), back(R)], [cR, cL, cL, cR], COPING)
   const gL = f.groundZ(back(L).x, back(L).y) - 0.3 * m, gR = f.groundZ(back(R).x, back(R).y) - 0.3 * m
-  sink.wall(back(R), back(L), gR, gL, cR, cL, p.into, CONCRETE)
+  sink.wall(back(R), back(L), gR, gL, cR, cL, { x: -front.x, y: -front.y }, CONCRETE)
   sink.wall(shift(L, front, 0.12), back(L), gL, gL, cL, cL, side, CONCRETE)
   sink.wall(shift(R, front, 0.12), back(R), gR, gR, cR, cR, { x: -side.x, y: -side.y }, CONCRETE)
 }
