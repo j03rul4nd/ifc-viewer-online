@@ -431,6 +431,7 @@ function assemblePatch(
   const mesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material> =
     new THREE.Mesh(geometry, material)
   mesh.position.set(centre.nx, centre.ny, 0)
+  mesh.onBeforeRender = (renderer) => { detailLayer.upload(renderer) }
   // Draw above the flat basemap tiles to avoid z-fighting at elevation ≈ 0.
   mesh.renderOrder = 1
 
