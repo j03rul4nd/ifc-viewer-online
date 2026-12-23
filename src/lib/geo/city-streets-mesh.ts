@@ -24,6 +24,7 @@ const GROUND_TOL_M = 0.35
 /** ...and at the far level, a kilometre and more away. */
 const FAR_TOL_M = 1.2
 const MAX_EDGE_M = 120
+const UP: Tone = [0, 0, 1]
 /** Concrete of a deck's side, its underside and its piers. */
 const CONCRETE: Tone = [0.50, 0.49, 0.47]
 
@@ -192,15 +193,15 @@ export function buildStreetMesh(tile: TileStreets, f: StreetFrame, req: StreetRe
   const { surfaces, paint } = flatStreets(flat, areas, square, req.boxes, req.detail, nodes)
 
   const mesh = new Mesh()
-  const slope = (p: Pt): Tone => {
-    const dx = (z({ x: p.x + 4, y: p.y }) - z({ x: p.x - 4, y: p.y })) / 8, dy = (z({ x: p.x, y: p.y + 4 }) - z({ x: p.x, y: p.y - 4 })) / 8
+  const slope = (p: Pt, here: number): Tone => {
+    const dx = (z({ x: p.x + 6, y: p.y }) - here) / 6, dy = (z({ x: p.x, y: p.y + 6 }) - here) / 6
     const l = Math.hypot(dx, dy, 1)
     return [-dx / l, -dy / l, 1 / l]
   }
   const lay = (pts: Pt[], faces: Array<[number, number, number]>, tone: Tone, rough: number, lift: number, deck?: (p: Pt) => number): void => {
     const laid = deck || f.under ? followSurface(pts, faces, deck ?? z, req.far ? FAR_TOL_M : GROUND_TOL_M) : { pts, zs: pts.map(() => 0), faces }
     const base = mesh.vertices
-    laid.pts.forEach((p, i) => mesh.vertex(p, laid.zs[i] + lift, tone, f.under ? slope(p) : [0, 0, 1], rough))
+    laid.pts.forEach((p, i) => mesh.vertex(p, laid.zs[i] + lift, tone, !f.under ? UP : slope(p, deck ? z(p) : laid.zs[i]), rough))
     for (const [a, b, c] of laid.faces) mesh.face(base + a, base + b, base + c)
   }
   for (const s of surfaces) for (const poly of s.polys) { const t = triangulatePoly(poly); lay(t.pts, t.faces, s.tone, s.rough, LIFT_M) }
