@@ -128,7 +128,7 @@ export const DRAWINGS_POSTS_EN: BlogPost[] = [
         'You get percentages, and a DXF or PDF to send.',
         'It finds where to look. It does not certify anything.',
       ] },
-      { ...shot('scan-slice-against-ifc-plan'), alt: 'Scan slice on top of the IFC plan, with the panel showing thickness, grid cell and tolerance', caption: 'The CRAS Labs open dataset (Abreu et al., CC BY 4.0): a real as-built model and laser scan, loaded without manual alignment. Green and yellow follow the walls; red is what the model does not contain or what is out of line.' },
+      { ...shot('scan-slice-against-ifc-plan'), alt: 'Scan slice on top of the IFC plan, with the panel showing thickness, grid cell and tolerance', caption: 'Our Poblenou demo: a site survey whose concrete frame was sampled from this structural model, so it lands without manual alignment. The columns fall green on the plan; the neighbouring façades, which the model does not contain, are red.' },
       { type: 'h2', text: 'How to run the check' },
       { type: 'steps', items: [
         { title: 'Load both', body: 'Open the IFC and the scan in the viewer, and check that they line up in 3D.' },

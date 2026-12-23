@@ -43,6 +43,15 @@ export const IFC_PLAN_HIT: readonly PhasePlanEntry[] = Object.freeze([
   { id: 'index',        weight: 1, background: true },
 ] as PhasePlanEntry[])
 
+/** Already converted (`format: 'frag'`): nothing to look up, convert or read back. */
+export const FRAGMENTS_PLAN: readonly PhasePlanEntry[] = Object.freeze([
+  { id: 'identify', weight: 2 },
+  { id: 'attach',   weight: 75 },
+  { id: 'setup',    weight: 23 },
+  { id: 'stream',   weight: 1, background: true },
+  { id: 'index',    weight: 1, background: true },
+] as PhasePlanEntry[])
+
 /** Prepended for URL sources: the body stream is the one truly measurable phase. */
 export const DOWNLOAD_ENTRY: Readonly<PhasePlanEntry> = Object.freeze({ id: 'download', weight: 18 })
 

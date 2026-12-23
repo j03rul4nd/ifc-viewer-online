@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { moveNoscriptToRoot, STATIC_HOME_CLASS } from './static-home'
 import { HOME_COPY } from '../../src/components/landing/home-copy'
@@ -37,6 +38,13 @@ describe('static home: content visible in #root', () => {
 })
 
 describe('static home: the first screen matches the app', () => {
+  it('draws the English home, written by hand in index.html, like the other nine', () => {
+    const out = moveNoscriptToRoot(readFileSync('index.html', 'utf8'))
+    expect(out).toContain(`<div class="top"><h1>${HOME_COPY.en.kicker}</h1>`)
+    expect(out).toContain(`</div><h2>${HOME_COPY.en.promise}</h2>`)
+    expect(out).toContain('class="first-picture"')
+  })
+
   it('sets the h1 over the large h2 and shows the still of the film after the opening paragraph', () => {
     const doc = `<html lang="es"><head></head><body><noscript><h1>${HOME_COPY.es.kicker}</h1>\n<h2>${HOME_COPY.es.promise}</h2><p>a</p><p>b</p><p>c</p></noscript><div id="root"></div></body></html>`
     const out = moveNoscriptToRoot(doc)

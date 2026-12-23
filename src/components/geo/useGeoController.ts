@@ -20,6 +20,7 @@ import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { useValidationStore } from '../../stores/validationStore'
+import { refuseWithoutIfc } from '../../lib/ifc-availability'
 import { useEditorStore } from '../../stores/editorStore'
 import { toast } from '../../stores/toastStore'
 import { modelRegistry } from '../../lib/model-registry'
@@ -803,6 +804,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     const placement = s.placement
     const activeModelId = useSceneStore.getState().activeModelId
     const g = activeModelId ? s.georefByModel[activeModelId] : null
+    if (refuseWithoutIfc(activeModelId)) return
     if (!placement || !activeModelId || !g?.siteExpressId) return
     const site = siteCoordinatesFor(placement, viewerApiRef.current?.getModelBounds(activeModelId) ?? null, g.rotationDeg)
     useEditorStore.getState().addCommand({

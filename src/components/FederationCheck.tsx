@@ -11,6 +11,7 @@ import React, { useMemo, useRef } from 'react'
 import type { SceneModel } from '../types'
 import type { ViewerAPI } from '../lib/viewer'
 import { modelRegistry } from '../lib/model-registry'
+import { lacksIfc, needsIfcText } from '../lib/ifc-availability'
 import { scanInWorker, SCAN_MAX_BYTES } from '../lib/federation-scan-client'
 import { diagnoseFederation, actionable, georefStatus, type AlignFix, type AlignModel, type PairDiagnosis } from '../lib/federation-alignment'
 import { useFederationCheckStore } from '../stores/federationCheckStore'
@@ -173,7 +174,7 @@ export default function FederationCheck({ models, viewerApiRef, chipClass }: Pro
                       <td className="px-0.5 py-0.5 text-[var(--text-dim)]">{f?.unitName?.toLowerCase() ?? (e && 'error' in e ? '' : '·')}</td>
                       <td className="px-0.5 py-0.5 text-right text-[var(--text-dim)]">{f ? f.elements.toLocaleString(lang) : ''}</td>
                       <td className="px-0.5 py-0.5 text-[var(--text-dim)] whitespace-nowrap">
-                        {e && 'error' in e ? <span className="text-[var(--warn)]">{t(e.error === 'tooBig' ? 'tooBig' : 'scanError')}</span> : g ? t(`georef_${g}` as FedCheckKey) : ''}
+                        {e && 'error' in e ? <span className="text-[var(--warn)]" title={lacksIfc(m.id) ? needsIfcText() : undefined}>{t(e.error === 'tooBig' ? 'tooBig' : 'scanError')}</span> : g ? t(`georef_${g}` as FedCheckKey) : ''}
                       </td>
                       <td className="px-0.5 py-0.5 text-right text-[var(--text-dim)]">{typeof score === 'number' ? Math.round(score) : '·'}</td>
                     </tr>

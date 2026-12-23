@@ -59,10 +59,18 @@ const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 const admins = (env) => String(env.ADMIN_USER_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 const num = (v, d) => (v !== '' && v != null && Number.isFinite(Number(v)) ? Number(v) : d)
 
+/** "Hospital.ifc" → "Hospital.frag": the converted model keeps the user's file name. */
+export const fragName = (ifcName) => `${String(ifcName ?? '').replace(/\.ifc$/i, '').trim() || 'model'}.frag`
+/** ASCII fallback plus the real name (RFC 6266), so accents and CJK survive the header. */
+export function attachment(name) {
+  const utf8 = encodeURIComponent(name.replace(/\p{Surrogate}/gu, '_')).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
+  return `attachment; filename="${name.replace(/[^\w.\- ]/g, '_')}"; filename*=UTF-8''${utf8}`
+}
+
 function cors(request) {
   const origin = request.headers.get('Origin') ?? ''
   return ALLOWED_ORIGINS.includes(origin)
-    ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', Vary: 'Origin' }
+    ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Expose-Headers': 'Content-Disposition', Vary: 'Origin' }
     : {}
 }
 const json = (request, body, status = 200) =>
@@ -477,7 +485,7 @@ async function runnerRoute(request, env, parts) {
     }
     const shareId = randomId(16)
     const expires = now + shareDays(env, job.tier) * DAY
-    const files = [{ role: 'frag', name: 'model.frag', bytes: head.size, type: 'application/octet-stream', key: outKey }]
+    const files = [{ role: 'frag', name: fragName(inFiles.find((f) => f.role === 'ifc_in')?.name), bytes: head.size, type: 'application/octet-stream', key: outKey }]
     await env.DB.prepare("UPDATE jobs SET status='done', share_id=?, expires_at=?, out_bytes=?, in_bytes=0, files=?, lease_until=NULL, updated_at=? WHERE id=?")
       .bind(shareId, expires, head.size, JSON.stringify(files), now, id).run()
     await deleteKeys(env, inFiles)
@@ -609,12 +617,11 @@ async function sharePage(request, env, ctx, shareId, role) {
     if (!f) return notFound()
     const obj = await env.BUCKET.get(f.key)
     if (!obj) return notFound()
-    const safeName = f.name.replace(/[^\w.\- ]/g, '_')
     return new Response(obj.body, {
       headers: {
         ...SHARE_HEADERS, ...cors(request),
         'Content-Type': /html|xml|javascript|svg/i.test(f.type) ? 'application/octet-stream' : f.type,
-        'Content-Disposition': `attachment; filename="${safeName}"`,
+        'Content-Disposition': attachment(f.name),
         'Content-Length': String(f.bytes),
       },
     })
