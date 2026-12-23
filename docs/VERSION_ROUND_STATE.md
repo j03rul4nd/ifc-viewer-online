@@ -26,6 +26,8 @@ Batch 2, wave 1: finish what was in progress, then the contract for A (decisions
 - The score chart has one line per discipline, with version, number and file (`315997b94`).
 - A file named option, variant, another building or zone is asked, not taken for the next version (`3ac223a7d`).
 
+- Viewer opened from the workspace: the file is named once (Joel, 24 Dec), tree and language right, and it checks with the project's own rules, so its score and count are the project's (83 and 148 on the house; it said 75 and 172).
+
 ## Next
 1. Merge origin/main and the two agents' branches (separar, choques), checking them myself; wire `separate()` for automatic placement when the round says `other-model`.
 2. Section 2 of the brief against the code: figures that contradict each other, two "v1" rows, removing a version cleanly, backup of rounds and clashes, link content, screens that ask too much.

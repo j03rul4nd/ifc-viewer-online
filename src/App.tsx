@@ -46,6 +46,7 @@ import CameraControls from './components/CameraControls'
 import MapCompass from './components/geo/MapCompass'
 import WalkHud from './components/WalkHud'
 import ModelInfoPanel from './components/ModelInfoPanel'
+import { VALIDATION_PROFILES } from './types'
 import ScenePanel from './components/ScenePanel'
 import MeasurementPanel from './components/MeasurementPanel'
 import SectionPanel from './components/SectionPanel'
@@ -3489,6 +3490,12 @@ export default function App() {
     if (urlLoadStartedRef.current) return
     urlLoadStartedRef.current = true
 
+    // The host's rules, before any file arrives.
+    if (urlParams.profile) {
+      const want = urlParams.profile === 'none' ? null : VALIDATION_PROFILES.find((p) => p.id === urlParams.profile)?.id
+      if (want !== undefined) useValidationStore.getState().setActiveProfile(want, false)
+    }
+
     // Apply a host-requested UI language if it's one we support.
     const supported = (i18n.options.supportedLngs || []) as string[]
     if (urlParams.lang && supported.includes(urlParams.lang) && i18n.language !== urlParams.lang) {
@@ -5818,6 +5825,7 @@ export default function App() {
                       compact={!!dualLayout}
                       canSuggest={feedbackSurfaceOk}
                       hasTree={effectiveChrome.showTree}
+                      named={!!urlParams.expect && sceneModels.length < 2}
                       fileName={displayName}
                       elementCount={displayCount}
                       // Models already in the scene stay usable while others load;
@@ -6016,6 +6024,7 @@ export default function App() {
                         isFromCache={activeFromCache}
                         qualityScore={result?.qualityScore}
                         gpuBackend={gpuBackend}
+                        named={!!urlParams.expect && sceneModels.length < 2}
                       />
                     ) : null
                   })()}
