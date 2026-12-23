@@ -26,6 +26,8 @@ export interface Line {
   into?: string
   /** Came with others: what is clear for one is not asked again for the rest. */
   batch?: boolean
+  /** The delivery whose round is being made, when no file was dropped. */
+  make?: string
   opened?: Opened
   where?: string
   step?: Step
@@ -43,7 +45,7 @@ export interface Engine {
   within(o: Opened, projectId: string): IntakeProposal
   prepare(o: { opened: Opened; to: Target; droppedAt: number; signal: AbortSignal; onStep: (s: Step, pct: number) => void }): Promise<PrepareResult>
   make(projectId: string, deliveryId: string, o: { signal: AbortSignal; onStep: (s: Step, pct: number) => void }): Promise<Round | null>
-  notIfc(err: unknown): boolean
+  trouble(err: unknown): Trouble
   /** What the line says of a place nobody had to choose. */
   place(projectId: string, label: string): string
 }
@@ -51,6 +53,9 @@ export interface Engine {
 /** Strong enough to go on without a click when several files came together. */
 const SURE: readonly IntakeReason[] = ['same-elements', 'same-code', 'same-project-id']
 export const isIfcName = (name: string): boolean => /\.ifc$/i.test(name)
+
+/** How much of the wait each step is, more or less. */
+const STEPS: ReadonlyArray<[Step, number]> = [['read', 2], ['rules', 40], ['ids', 5], ['model', 28], ['before', 18], ['compare', 7]]
 
 interface Job { file?: File; make?: { projectId: string; deliveryId: string } }
 
@@ -69,8 +74,16 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
   async function run(id: number): Promise<void> {
     const job = jobs.get(id)!, ctl = new AbortController(), { signal } = ctl
     stops.set(id, ctl)
-    // A step never goes back: the bar would lie.
-    const onStep = (step: Step, pct: number): void => { if (!signal.aborted && find(id)) change(id, { step, pct }) }
+    // Two steps can run at once: what is said is the furthest one, and the bar never goes back.
+    const at: Partial<Record<Step, number>> = {}
+    const onStep = (step: Step, pct: number): void => {
+      const l = find(id)
+      if (signal.aborted || !l) return
+      at[step] = Math.max(at[step] ?? 0, Math.min(100, pct))
+      const all = STEPS.reduce((n, [s, w]) => n + (w * (at[s] ?? 0)) / 100, 0), furthest = [...STEPS].reverse().find(([s]) => s in at)![0]
+      const next = { step: furthest, pct: Math.max(l.pct, Math.round(all)) }
+      if (next.step !== l.step || next.pct !== l.pct) change(id, next)
+    }
     try {
       const e = await engine()
       if (signal.aborted) return
@@ -84,7 +97,6 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       change(id, { state: 'opening' })
       const opened = await e.open(job.file!, signal), line = find(id)
       if (signal.aborted || !line) return
-      if (opened.cutShort) { fail(id, 'cut'); return }
       const answer = await place(e, line, opened)
       if (signal.aborted) return
       if (!answer) { remove(id); return }
@@ -98,7 +110,7 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
     } catch (err) {
       if (signal.aborted) return
       const e = await engine().catch(() => null)
-      fail(id, e?.notIfc(err) ? 'not-ifc' : 'failed')
+      fail(id, e?.trouble(err) ?? 'failed')
     }
   }
 
@@ -144,7 +156,7 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       if ([...jobs.values()].some((j) => j.make?.deliveryId === deliveryId)) return
       const id = ++seq
       jobs.set(id, { make: { projectId, deliveryId } })
-      set([...lines.filter((l) => l.result?.deliveryId !== deliveryId), { id, name, where, at: Date.now(), pct: 0, state: 'waiting' }]); pump()
+      set([...lines.filter((l) => l.result?.deliveryId !== deliveryId), { id, name, where, make: deliveryId, at: Date.now(), pct: 0, state: 'waiting' }]); pump()
     },
     answer(id: number, a: Answer | null): void { const f = answers.get(id); answers.delete(id); f?.(a) },
     /** Stops it, or takes its line away once it has ended. Nothing is half saved: prepare says so. */
@@ -153,7 +165,6 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       const f = answers.get(id)
       remove(id); f?.(null)
     },
-    making: (deliveryId: string): boolean => [...jobs.values()].some((j) => j.make?.deliveryId === deliveryId),
   }
 }
 export type Session = ReturnType<typeof createSession>

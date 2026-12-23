@@ -30,6 +30,10 @@ function evidence(p: IssueProposal, shots: Readonly<Record<string, string>>): Ev
 }
 const withViews = (i: Issue, e: Evidence, at: string): Issue => e.views.reduce((x, v) => (x.viewpoints.some((w) => w.guid === v.guid) ? x : addView(x, { guid: v.guid, componentGuids: v.ids }, undefined, at)), i)
 
+/** A person without a name. What a round did by itself is signed with the version. */
+const SOMEBODY = '-'
+export const byItself = (p: IssueProposal, label: string): boolean => p.done?.by === label
+
 /** False = not saved, nothing changed. `say`: the comment, in the person's language. */
 export async function settle(round: Round, label: string, list: readonly IssueProposal[], what: 'resolved' | 'reopened' | 'kept', say: (p: IssueProposal) => string): Promise<boolean> {
   const by = loadPerson(), at = new Date().toISOString(), mine = new Map(list.map((p) => [p.guid, p]))
@@ -48,7 +52,7 @@ export async function settle(round: Round, label: string, list: readonly IssuePr
     }))
     if (!ok) return false
   }
-  return changeRound(round.id, (r) => markDone(r, mine.keys(), what, by || label, at))
+  return changeRound(round.id, (r) => markDone(r, mine.keys(), what, by || SOMEBODY, at))
 }
 
 /** A person takes it back: their word, not the round's, so no round changes it alone again. */

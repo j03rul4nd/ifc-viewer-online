@@ -15,7 +15,7 @@
 //   desktop ≥ 1024 labelled sidebar
 // Sections, their plan and their nav entry come from ./registry.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
 import { initials as initialsOf, setOwnPeople } from './work/roster'
 import { useStoredCompanyBrand } from '../../hooks/useCompanyBrand'
@@ -49,6 +49,11 @@ import { WorkspaceSearch } from './search/CommandPalette'
 import { QuickAccessNav } from './search/QuickAccess'
 import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAccess'
 import { longDay } from './dates'
+import { isRoundOn } from '../../lib/workspace/round/flag'
+import { RoundContext } from './sections/round/on'
+
+/** La Ronda (docs/VERSION_ROUND.md): behind its switch, and not even loaded with it off. */
+const RoundShell = lazy(() => import('./sections/round/Shell'))
 
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace`
@@ -87,8 +92,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const tx = useTx()
   const [section, setSection] = useState<SectionId>(() => (typeof location !== 'undefined' ? sectionFromPath(location.pathname) : 'overview'))
   const [scenario, setScenario] = useState<Scenario>('active')
-  // The sales demo walks the Project screens, so it opens on Project.
-  const [previewPlan, setPreviewPlan] = useState<PaidPlan>(() => (typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null ? 'team' : 'pro'))
+  const [roundOn] = useState(() => isRoundOn())
+  // The sales demo walks the Project screens, so it opens on Project. So does the round, which needs that plan.
+  const [previewPlan, setPreviewPlan] = useState<PaidPlan>(() => ((typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null) || roundOn ? 'team' : 'pro'))
   const [persona, setPersona] = useState<PersonaId>('owner')
   const [policies, setPolicies] = useState(SAMPLE_POLICIES)
   const [checkoutOutcome, setCheckoutOutcome] = useState<CheckoutOutcome['status']>('paid')
@@ -179,6 +185,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const live = usePaidLive()
   const plan = live ? 'team' : data.account.plan
   const current = SECTIONS.find((s) => s.id === section)!
+  const rounds = roundOn && plan === 'team'
   // The guided demo is also embedded in blog posts, which never talk about AI:
   // the optional AI-credits section stays out of its navigation.
   const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
@@ -221,6 +228,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const [keys, setKeys] = useState(singleKeys)
   return (
     <AccessContext.Provider value={access}>
+    <RoundContext.Provider value={rounds}>
     <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] `}>
       <header className="sticky top-0 z-20 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content">
         <button onClick={onNavigateHome} className="min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
@@ -351,6 +359,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             </div>
           )}
           {body}
+          {rounds && <Suspense fallback={null}><RoundShell /></Suspense>}
         </main>
       </div>
 
@@ -386,6 +395,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
       {contact && <ContactDialog kind={contact.kind} refId={contact.ref} section={section} onClose={() => setContact(null)} />}
       {checkout && <CheckoutDialog item={checkout} provider={provider} onClose={() => setCheckout(null)} />}
     </div>
+    </RoundContext.Provider>
     </AccessContext.Provider>
   )
 }

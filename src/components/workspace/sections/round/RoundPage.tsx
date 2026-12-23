@@ -208,7 +208,7 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
 
 /** A delivery without a round: checked before there were rounds, or in another browser. */
 function Missing({ project, d }: { project: Project; d: Delivery }) {
-  const r = useR(), lines = useLines(), line = lines.find((l) => (l.state === 'waiting' || l.state === 'working') && l.where === `${project.name} · ${d.label}`)
+  const r = useR(), lines = useLines(), line = lines.find((l) => (l.state === 'waiting' || l.state === 'working') && l.make === d.id)
   return (
     <div className="rounded-[10px] border border-dashed border-[var(--border-strong)] px-5 py-10 text-center">
       <p className="text-[14px] font-medium">{line ? stepText(r, line) : r('This version has no round in this browser')}</p>

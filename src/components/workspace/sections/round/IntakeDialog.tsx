@@ -6,7 +6,7 @@ import { Dialog, Primary, Quiet, inputClass } from '../../ui'
 import { useTx } from '../../i18n'
 import { useProjects } from '../../../../lib/workspace/projects/store'
 import { nextLabel, type Project } from '../../../../lib/workspace/projects/model'
-import { chainFor } from '../../../../lib/workspace/round/intake'
+import { chainFor, suggestName } from '../../../../lib/workspace/round/intake'
 import type { IntakeCandidate, IntakeProposal } from '../../../../lib/workspace/round/types'
 import { blankForm } from '../projects/ProjectForm'
 import { openWorkspace } from '../MyChecklist'
@@ -32,7 +32,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const [first] = useState(() => preselect(p, here))
   const [pick, setPick] = useState<string>(() => (first === null ? '' : String(first)))
   const [other, setOther] = useState(() => (here && !candidates.some((c) => c.projectId === here) ? here : ''))
-  const [name, setName] = useState(p.kind === 'ask' || p.kind === 'new' ? p.newName : line.opened!.newName ?? '')
+  const [name, setName] = useState(p.kind === 'ask' || p.kind === 'new' ? p.newName : suggestName(line.opened!.facts))
   const discipline = p.kind === 'twin' ? '' : p.discipline
   const find = (id: string): Project | undefined => projects.find((x) => x.id === id)
   // Every other project of theirs, for a file that says nothing about itself.

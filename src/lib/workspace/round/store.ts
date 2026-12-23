@@ -61,6 +61,12 @@ export async function getRound(id: string): Promise<Round | null> {
   return isRound(value) ? value : null
 }
 
+/** The deliveries that have one, without reading them. */
+export async function roundIds(): Promise<ReadonlySet<string>> {
+  const { value } = await run<IDBValidKey[]>([ROUNDS], 'readonly', (os, out) => { const r = os(ROUNDS).getAllKeys(); r.onsuccess = () => out(r.result) })
+  return new Set((value ?? []).map(String))
+}
+
 export async function putRound(r: Round): Promise<boolean> {
   const { ok } = await run([ROUNDS], 'readwrite', (os) => { os(ROUNDS).put(r, r.id) })
   if (ok) changed(r.id, r)

@@ -14,11 +14,12 @@ import { useChecks } from './shared'
 const NONE: Issue[] = []
 const titles = (l: readonly Issue[]): string => l.slice(0, 3).map((i) => `#${i.n} ${i.title}`).join(' · ') + (l.length > 3 ? '…' : '')
 
-export function useIssueAlerts(): Array<{ id: string; title: string; why: string; to: string }> {
+/** `said`: the ones a round is already asking about. */
+export function useIssueAlerts(said?: ReadonlySet<string>): Array<{ id: string; title: string; why: string; to: string }> {
   const j = useJ(), issues = useIssues() ?? NONE, projects = useProjects(), checks = useChecks(issues, projects), last = useLastBackup()
   return useMemo(() => {
     const today = localDay(), me = loadPerson().toLowerCase()
-    const fixed = issues.filter((i) => isOpen(i) && checks.get(i.guid)?.state === 'fixed')
+    const fixed = issues.filter((i) => isOpen(i) && checks.get(i.guid)?.state === 'fixed'), asked = (l: Issue[]) => (said?.size ? l.filter((i) => !said.has(i.guid)) : l)
     const back = issues.filter((i) => !isOpen(i) && checks.get(i.guid)?.state === 'still')
     // One that is fixed is not late, it only has to be closed.
     const late = issues.filter((i) => isOverdue(i, today) && !fixed.includes(i)).sort((a, b) => Number(b.assignee.toLowerCase() === me) - Number(a.assignee.toLowerCase() === me) || byUrgency(today)(a, b))
@@ -27,9 +28,9 @@ export function useIssueAlerts(): Array<{ id: string; title: string; why: string
     return [
       ...line('issues-late', j('Overdue issues: {{n}}', { n: late.length }), late, 'issues?tab=overdue'),
       ...line('issues-today', j('Issues due today: {{n}}', { n: due.length }), due),
-      ...line('issues-back', j('Marked as done but still failing in the newest delivery: {{n}}', { n: back.length }), back),
-      ...line('issues-fixed', j('Open issues already fixed in the newest delivery: {{n}}', { n: fixed.length }), fixed),
+      ...line('issues-back', j('Marked as done but still failing in the newest delivery: {{n}}', { n: asked(back).length }), asked(back)),
+      ...line('issues-fixed', j('Open issues already fixed in the newest delivery: {{n}}', { n: asked(fixed).length }), asked(fixed)),
       ...(backupDue(last, [...projects, ...issues]) ? [{ id: 'backup', title: j('Back up your projects and issues'), why: `${j('They are only in this browser.')} ${last ? j('Last backup: {{date}}.', { date: new Date(last).toLocaleDateString(wsLocale()) }) : j('No backup yet.')}`, to: 'projects' }] : []),
     ]
-  }, [issues, projects, last, checks, j])
+  }, [issues, projects, last, checks, j, said])
 }

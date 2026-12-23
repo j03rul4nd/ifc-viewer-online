@@ -2,7 +2,7 @@
 // deliveries, jobs, certificates and settings. A project has its own URL,
 // /workspace/projects/<id>, so a coordinator can send a colleague straight to it.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import type { SampleProject } from '../sample-data'
 import type { SectionProps } from '../registry'
 import {
@@ -19,6 +19,12 @@ import { BackupBar, NewProject, RealDetail, RealList } from './projects/RealProj
 import { useProjects } from '../../../lib/workspace/projects/store'
 import { useJ } from './projects/strings'
 import { shortDay } from '../dates'
+import { Skeleton } from '../ui'
+import { useRoundOn } from './round/on'
+import { roundFromPath } from './round/view'
+
+const RoundPage = lazy(() => import('./round/RoundPage'))
+const NewVersion = lazy(() => import('./round/NewVersion'))
 
 
 const PROFILES = ['Health Score only', 'ISO 19650 basics', 'IDS CatSalut', 'EIR Ajuntament de Sabadell 2026']
@@ -194,17 +200,20 @@ export default function Projects(props: SectionProps) {
   const { data } = props
   const [open, setOpenState] = useState<string | null>(projectFromPath)
   const [newOpen, setNewOpen] = useState(false)
+  // /workspace/projects/<id>/round/<delivery>
+  const rounds = useRoundOn()
+  const [round, setRound] = useState(() => (typeof location === 'undefined' ? null : roundFromPath(location.pathname)))
   // Kept here: restoring into an empty browser swaps the samples for the list, and its bar with them.
   const [restored, setRestored] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
   const setOpen = useCallback((id: string | null) => {
-    setOpenState(id)
+    setOpenState(id); setRound(null)
     const url = id ? `${BASE}/${id}` : BASE
     if (typeof history !== 'undefined' && location.pathname !== url) { history.pushState(null, '', url); notifyNav() }
   }, [])
   useEffect(() => {
-    const onPop = () => setOpenState(projectFromPath())
+    const onPop = () => { setOpenState(projectFromPath()); setRound(roundFromPath(location.pathname)) }
     addEventListener('popstate', onPop)
     return () => removeEventListener('popstate', onPop)
   }, [])
@@ -221,6 +230,8 @@ export default function Projects(props: SectionProps) {
 
   // The user's own projects first; the sample ones only until there is one.
   const mine = real.find((p) => p.id === open)
+  if (rounds && round) return <Suspense fallback={<Skeleton rows={4} />}><RoundPage key={round.deliveryId} project={mine} deliveryId={round.deliveryId} /></Suspense>
+  const start = (label: string) => (rounds ? <><Quiet onClick={() => setNewOpen(true)}>{label}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={() => setNewOpen(true)}>{label}</Primary>)
   if (mine) return <RealDetail key={mine.id} project={mine} onBack={() => setOpen(null)} />
   const project = data.projects.find((p) => p.id === open)
   if (project) return <><SampleDetail {...props} project={project} onBack={() => setOpen(null)} onNew={() => setNewOpen(true)} />{dialog}</>
@@ -228,9 +239,9 @@ export default function Projects(props: SectionProps) {
   return (
     <>
       <Head title={tx("Projects")} sub={tx("Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.")}
-        action={data.projects.length > 0 ? <Primary onClick={() => setNewOpen(true)}>{tx("New project")}</Primary> : undefined} />
+        action={data.projects.length > 0 ? start(tx("New project")) : undefined} />
       {data.projects.length === 0 ? (
-        <Empty title={tx("No projects yet")} body={tx("A project groups the deliveries of one model. Upload the first one and every later version is compared against it automatically.")} action={<Primary onClick={() => setNewOpen(true)}>{tx("Create a project")}</Primary>} />
+        <Empty title={tx("No projects yet")} body={tx("A project groups the deliveries of one model. Upload the first one and every later version is compared against it automatically.")} action={start(tx("Create a project"))} />
       ) : (
         <>
           <Banner tone="info" title={j('Sample projects')}>{j('Create your own and these go away. Yours stay on this device: models are checked in your browser and not uploaded.')}</Banner>

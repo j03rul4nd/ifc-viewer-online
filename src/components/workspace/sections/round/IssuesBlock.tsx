@@ -8,7 +8,7 @@ import { Primary, Quiet, fmtInt } from '../../ui'
 import { getShots } from '../../../../lib/workspace/round/store'
 import type { IssueProposal, Round } from '../../../../lib/workspace/round/types'
 import { goToIssue } from '../issues/shared'
-import { settle, undo } from './decisions'
+import { byItself, settle, undo } from './decisions'
 import { lookAtIssue, sortProposals, type Look } from './view'
 import { useR, type Rt } from './strings'
 
@@ -71,7 +71,7 @@ export default function IssuesBlock({ round, label, chosen, onLook, pictures, on
     () => settle(round, label, list, what, (p) => commentText(r, p, label)),
     what === 'kept' ? r('Left as it was.') : what === 'reopened' ? r('Opened again.') : list.length === 1 ? r('1 issue taken as fixed.') : r('{{n}} issues taken as fixed.', { n: list.length }),
   )
-  const auto = done.filter((p) => p.suggest === 'reopen' && p.done!.what === 'reopened' && (!p.done!.by || p.done!.by === label)), rest = done.filter((p) => !auto.includes(p))
+  const auto = done.filter((p) => p.suggest === 'reopen' && p.done!.what === 'reopened' && byItself(p, label)), rest = done.filter((p) => !auto.includes(p))
 
   const row = (p: IssueProposal, actions: React.ReactNode) => {
     const look = lookAtIssue(p), ok = p.now.length + p.before.length > 0

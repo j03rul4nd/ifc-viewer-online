@@ -22,6 +22,7 @@ import { useScenes } from './studio/useScenes'
 import { useWork } from './work/useWork'
 import { showsSamples } from './sample-data'
 import { useIssueAlerts } from './sections/issues/useIssueAlerts'
+import { useRoundAlerts } from './sections/round/useRoundAlerts'
 
 /** Waiting work of the same kind shows once, saying how much more there is. */
 const withMore = (w: ReturnType<typeof words>, s: NextStep, j: Jt) => (s.more && ['review', 'late', 'today', 'fix'].includes(s.kind) ? { ...w, why: `${w.why} · ${j('And {{n}} more', { n: s.more })}` } : w)
@@ -65,7 +66,7 @@ export default function NextSteps({ data, actions, account = [], quiet = false }
     can: { pages: data.account.plan === 'team' && can('version.publish'), scenes: can('version.upload') },
   }), [work, cde, scenes, gone, data, can])
   const { lists, seeded } = useChecklists()
-  const alerts = useIssueAlerts()
+  const rounds = useRoundAlerts(), alerts = useIssueAlerts(rounds.issues)
   const late = (seeded && !sample ? [] : myItems(lists, ME, today())).filter((i) => i.overdue)
   const urgent = account.filter((a) => a.tone === 'danger' || a.tone === 'warn'), rest = account.filter((a) => !urgent.includes(a))
 
@@ -82,8 +83,10 @@ export default function NextSteps({ data, actions, account = [], quiet = false }
   const lines: Array<{ id: string; title: string; why: string; action: string; run: () => void; drop?: () => void }> = [
     ...urgent.map((a, i) => ({ id: `u${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
     ...late.map((i) => ({ id: `c${i.list}${i.id}`, title: i.text, why: tx('Overdue: {{date}}', { date: i.due ? dayText(i.due) : '' }), action: tx('Open'), run: () => openWorkspace('workflows/checklists') })),
+    ...rounds.lines.map((a) => ({ ...a, run: () => openWorkspace(a.to) })),
     ...alerts.map((a) => ({ ...a, action: tx('Open'), run: () => openWorkspace(a.to) })),
-    ...steps.map((x) => ({ id: x.id, ...withMore(words(tx, j, x), x, j), run: () => run(x), drop: () => setGone(dismiss(x)) })),
+    // A round already says what got worse in its project.
+    ...steps.filter((x) => x.kind !== 'score-drop' || !rounds.projects.has(x.projectId ?? '')).map((x) => ({ id: x.id, ...withMore(words(tx, j, x), x, j), run: () => run(x), drop: () => setGone(dismiss(x)) })),
     ...rest.map((a, i) => ({ id: `r${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
   ].slice(0, MAX)
   if (quiet && lines.length === 0) return null
