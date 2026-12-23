@@ -20,6 +20,7 @@ import { goToIssue } from '../issues/shared'
 import { IssueRows } from './Comparison'
 import { deliveryReportHtml } from './report'
 import { useJ } from './strings'
+import { dropRounds } from '../../../../lib/workspace/round/store'
 
 export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
   const j = useJ()
@@ -33,7 +34,7 @@ export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
   return <p className="text-[13px]"><span className="font-medium text-[var(--danger)]">{j('Does not meet the requirements')}</span><span className="text-[var(--text-dim)]"> · {why}</span></p>
 }
 
-export default function DeliveryDetail({ project, d, onClose, onView }: { project: Project; d: Delivery; onClose: () => void; onView: (f: CdeFile) => void }) {
+export default function DeliveryDetail({ project, d, onClose, onView, onCompare }: { project: Project; d: Delivery; onClose: () => void; onView: (f: CdeFile) => void; /** With rounds, the comparison of two versions is here and not in the list. */ onCompare?: () => void }) {
   const tx = useTx(), j = useJ(), { t } = useTranslation('validation', { useSuspense: false })
   const [issues, setIssues] = useState<StoredIssue[] | null>(null)
   const [file, setFile] = useState<CdeFile | null | 'loading'>('loading')
@@ -61,7 +62,7 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
   const remove = (): void => {
     if (!sure) { setSure(true); return }
     if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) { setFailed(true); return }
-    void dropIssues([d.id]); onClose()
+    void dropIssues([d.id]); void dropRounds([d.id]); onClose()
   }
   // The note as it is on screen, saved or not.
   const report = (): void => {
@@ -90,6 +91,7 @@ export default function DeliveryDetail({ project, d, onClose, onView }: { projec
       footer={<>
         <Danger onClick={remove}>{sure ? j('Press again to delete') : j('Delete this delivery')}</Danger>
         <Quiet onClick={report}>{j('Report for the client')}</Quiet>
+        {onCompare && <Quiet onClick={() => { saveNote(); onCompare() }}>{j('Compare')}</Quiet>}
         {file && file !== 'loading' && <><Quiet onClick={() => void download(file)}>{tx('Download')}</Quiet><Primary onClick={() => onView(file)}>{j('Open in 3D')}</Primary></>}
       </>}>
       {sure && <p className="mb-3 text-[12.5px] text-[var(--text-dim)]">{j('This delivery and its score are removed. The IFC file stays in Files.')}</p>}

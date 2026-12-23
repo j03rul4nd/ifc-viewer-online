@@ -1,0 +1,68 @@
+// Words that come from data: disciplines, reasons, steps, dates.
+
+import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { chainDiscipline } from '../../../../lib/workspace/round/intake'
+import type { IntakeCandidate, UnknownWhy } from '../../../../lib/workspace/round/types'
+import { wsLocale } from '../../i18n'
+import type { Line } from './session'
+import type { Rt } from './strings'
+
+const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', M: 'Air conditioning', E: 'Electrical', P: 'Plumbing', F: 'Fire protection', C: 'Civil works', L: 'Landscape' }
+/** '' when it is not known: better nothing than "Other". */
+export const disciplineText = (r: Rt, code: string): string => (DISCIPLINE[code] ? r(DISCIPLINE[code]) : '')
+/** The chain of a delivery: its code, or what its own chain is in the project. */
+export const chainText = (r: Rt, p: Project, d: Pick<Delivery, 'stream'>): string => disciplineText(r, streamOf(d) || chainDiscipline(p)) || (streamOf(d) ? '' : p.discipline)
+
+export const dayText = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
+/** "41 s", "2 min 5 s". */
+export function spentText(ms: number): string {
+  const s = Math.max(1, Math.round(ms / 1000)), m = Math.floor(s / 60)
+  return m ? `${m} min${s % 60 ? ` ${s % 60} s` : ''}` : `${s} s`
+}
+
+/** The strongest reason, in plain words. */
+export function reasonText(r: Rt, c: IntakeCandidate, p: Project | undefined): string {
+  const last = p?.deliveries.find((d) => d.id === c.afterId)?.label ?? ''
+  if (c.reasons.includes('same-elements')) return r('It has the same elements as {{label}}.', { label: last })
+  if (c.reasons.includes('same-code')) return r('The file has the same code as the version before.')
+  if (c.reasons.includes('same-project-id')) return r('The file says it is from the same project.')
+  if (c.reasons.includes('similar-name')) return r('The names are alike.')
+  return r('It is the only project you have.')
+}
+
+export function whyText(r: Rt, why: UnknownWhy): string {
+  switch (why) {
+    case 'other-check': return r('The two versions were checked against different requirements.')
+    case 'not-run': return r('This check could not finish in one of the versions.')
+    case 'list-cut': return r('There are too many problems of this kind to follow them one by one.')
+    case 'no-findings': return r('The problems of the version before are no longer in this browser.')
+    case 'no-snapshot': return r('The elements of the two versions could not be compared.')
+    case 'not-recognised': return r('The identifiers changed and this element could not be recognised.')
+    case 'repeated-id': return r('Several elements have the same identifier.')
+  }
+}
+
+export function stepText(r: Rt, l: Line): string {
+  if (l.state === 'waiting') return r('Waiting for its turn')
+  if (l.state === 'opening') return r('Reading the file…')
+  if (l.state === 'asking') return r('Waiting for your answer')
+  switch (l.step) {
+    case 'ids': return r('Checking the requirements…')
+    case 'model': return r('Measuring the elements…')
+    case 'before': return r('Reading the version before…')
+    case 'compare': return r('Comparing the two versions…')
+    case 'read': return r('Reading the file…')
+    default: return r('Checking the model…')
+  }
+}
+
+export function troubleText(r: Rt, l: Line): string {
+  switch (l.trouble) {
+    case 'not-ifc': return r('It is not an IFC file.')
+    case 'cut': return r('The file is incomplete: its end is missing. Export it or copy it again.')
+    case 'twin': return r('It is the same file as {{label}}.', { label: l.label ?? '' })
+    case 'gone': return r('The project was deleted. Nothing was saved.')
+    case 'no-room': return r('Not saved: this browser has no space left.')
+    default: return r('It could not be checked. Nothing was saved.')
+  }
+}

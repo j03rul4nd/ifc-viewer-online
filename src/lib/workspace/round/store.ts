@@ -5,7 +5,7 @@
 // snapshot per delivery (what the next version is compared with, without reading
 // the old file again), and the pictures of before and after.
 
-import { useSyncExternalStore } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { gunzipJson, gzipJson } from '../../compare/baseline-store'
 import type { ModelSnapshot } from '../../compare/types'
 import { ROUND_VERSION, type Round } from './types'
@@ -61,6 +61,12 @@ export async function getRound(id: string): Promise<Round | null> {
   return isRound(value) ? value : null
 }
 
+/** The deliveries that have one, without reading them. */
+export async function roundIds(): Promise<ReadonlySet<string>> {
+  const { value } = await run<IDBValidKey[]>([ROUNDS], 'readonly', (os, out) => { const r = os(ROUNDS).getAllKeys(); r.onsuccess = () => out(r.result) })
+  return new Set((value ?? []).map(String))
+}
+
 export async function putRound(r: Round): Promise<boolean> {
   const { ok } = await run([ROUNDS], 'readwrite', (os) => { os(ROUNDS).put(r, r.id) })
   if (ok) changed(r.id, r)
@@ -82,7 +88,9 @@ export async function changeRound(id: string, f: (r: Round) => Round): Promise<b
 
 /** 'loading' until it is read: say so, never "there is no round". */
 export function useRound(id: string | null | undefined): Round | null | 'loading' {
-  return useSyncExternalStore((cb) => subscribe(id, cb), () => (!id ? null : cache.has(id) ? cache.get(id)! : 'loading'), () => 'loading')
+  // The same function in every render: a new one would subscribe again, which forgets the round and reads it, for ever.
+  const sub = useCallback((cb: () => void) => subscribe(id, cb), [id])
+  return useSyncExternalStore(sub, () => (!id ? null : cache.has(id) ? cache.get(id)! : 'loading'), () => 'loading')
 }
 
 function subscribe(id: string | null | undefined, cb: () => void): () => void {

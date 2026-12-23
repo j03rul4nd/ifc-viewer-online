@@ -1,0 +1,108 @@
+// The one question on the way in, and only when there is one: which model is
+// this a version of. What is already known is said, not asked.
+
+import { useEffect, useState } from 'react'
+import { Dialog, Primary, Quiet, inputClass } from '../../ui'
+import { useTx } from '../../i18n'
+import { useProjects } from '../../../../lib/workspace/projects/store'
+import { nextLabel, type Project } from '../../../../lib/workspace/projects/model'
+import { chainFor, suggestName } from '../../../../lib/workspace/round/intake'
+import type { IntakeCandidate, IntakeProposal } from '../../../../lib/workspace/round/types'
+import { blankForm } from '../projects/ProjectForm'
+import { openWorkspace } from '../MyChecklist'
+import type { Answer, Line } from './session'
+import { preselect, roundPath, screenFor, type Screen } from './view'
+import { disciplineText, reasonText } from './words'
+import { useR } from './strings'
+
+/** "CASA · Arquitectura · v3, después de v2" */
+function Place({ c, p, discipline }: { c: IntakeCandidate; p: Project | undefined; discipline: string }) {
+  const r = useR(), after = p?.deliveries.find((d) => d.id === c.afterId)?.label
+  const what = [disciplineText(r, c.stream || discipline), after ? r('{{label}}, after {{before}}', { label: c.label, before: after }) : r('{{label}}, the first one', { label: c.label })].filter(Boolean).join(' · ')
+  return <><span className="font-medium [overflow-wrap:anywhere]">{p?.name}</span><span className="block text-[13px] text-[var(--text-dim)]">{what}</span></>
+}
+
+const NEW = 'new', OTHER = 'other'
+
+export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /** Project on screen. */ here?: string; onAnswer: (a: Answer | null) => void }) {
+  const tx = useTx(), r = useR(), projects = useProjects()
+  const p = line.opened!.proposal
+  const [screen, setScreen] = useState<Screen>(() => screenFor(p))
+  const candidates = p.kind === 'ask' ? p.candidates : p.kind === 'sure' ? [p.pick, ...p.others] : []
+  const [first] = useState(() => preselect(p, here))
+  const [pick, setPick] = useState<string>(() => (first === null ? '' : String(first)))
+  const [other, setOther] = useState(() => (here && !candidates.some((c) => c.projectId === here) ? here : ''))
+  const [name, setName] = useState(p.kind === 'ask' || p.kind === 'new' ? p.newName : suggestName(line.opened!.facts))
+  const discipline = p.kind === 'twin' ? '' : p.discipline
+  const find = (id: string): Project | undefined => projects.find((x) => x.id === id)
+  // Every other project of theirs, for a file that says nothing about itself.
+  const rest = projects.filter((x) => !x.archived && !candidates.some((c) => c.projectId === x.id))
+
+  // The keyboard starts on the answer, not on the way out; and again when the question changes.
+  useEffect(() => {
+    const box = [...document.querySelectorAll('[role="dialog"]')].pop(), all = (q: string): HTMLElement[] => [...(box?.querySelectorAll<HTMLElement>(q) ?? [])]
+    if (screen === 'confirm' || screen === 'twin') all('button').pop()?.focus()
+    else if (screen === 'choose') (all('input[type=radio]:checked')[0] ?? all('input[type=radio]')[0])?.focus()
+  }, [screen])
+
+  const join = (c: Pick<IntakeCandidate, 'projectId' | 'stream' | 'label'>): Answer => ({ to: { projectId: c.projectId, stream: c.stream, discipline }, where: `${find(c.projectId)?.name ?? ''} · ${c.label}` })
+  const create = (): Answer => ({ to: { newProject: { ...blankForm(), name: name.trim(), discipline: disciplineText(r, discipline), minScore: null }, discipline }, where: `${name.trim()} · v1` })
+  const answer = (): Answer | null => {
+    if (screen === 'confirm') return join(candidates[0])
+    if (screen === 'new' || pick === NEW) return name.trim().length > 1 ? create() : null
+    if (pick === OTHER) { const x = find(other); if (!x) return null; const at = chainFor(x, discipline); return join({ projectId: x.id, stream: at.stream, label: nextLabel(x, at.stream) }) }
+    return candidates[Number(pick)] && pick !== '' ? join(candidates[Number(pick)]) : null
+  }
+  const go = (): void => { const a = answer(); if (a) onAnswer(a) }
+  const file = <p className="mb-4 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{line.name}</p>
+  const nameField = <input aria-label={r('Name of the project')} className={inputClass} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go() } }} />
+  const ready = <Primary className="!h-[44px] sm:!h-[36px]" disabled={!answer()} onClick={go}>{r('Prepare the round')}</Primary>
+  const quiet = '!h-[44px] sm:!h-[36px]'
+
+  if (screen === 'twin' && p.kind === 'twin') {
+    const t: Extract<IntakeProposal, { kind: 'twin' }> = p
+    return (
+      <Dialog title={r('You already have this version')} onClose={() => onAnswer(null)}
+        footer={<><Quiet className={quiet} onClick={() => onAnswer(null)}>{tx('Close')}</Quiet><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => { onAnswer(null); openWorkspace(roundPath(t.projectId, t.deliveryId)) }}>{r('Open the round of {{label}}', { label: t.label })}</Primary></>}>
+        {file}
+        <p className="text-[15px]">{r('It is the same file as {{label}} of {{project}}. Nothing was added.', { label: t.label, project: find(t.projectId)?.name ?? '' })}</p>
+      </Dialog>
+    )
+  }
+  if (screen === 'confirm') return (
+    <Dialog title={r('New version')} onClose={() => onAnswer(null)} footer={<><Quiet className={quiet} onClick={() => { setPick(''); setScreen('choose') }}>{r('It is not this one')}</Quiet>{ready}</>}>
+      {file}
+      <p className="text-[16px]"><Place c={candidates[0]} p={find(candidates[0].projectId)} discipline={discipline} /></p>
+      <p className="mt-2 text-[13px] text-[var(--text-dim)]">{reasonText(r, candidates[0], find(candidates[0].projectId))}</p>
+    </Dialog>
+  )
+  if (screen === 'new') return (
+    <Dialog title={r('New project')} onClose={() => onAnswer(null)}
+      footer={<>{rest.length > 0 && <Quiet className={quiet} onClick={() => { setPick(OTHER); setScreen('choose') }}>{r('It is from another project')}</Quiet>}{ready}</>}>
+      {file}
+      <label className="block text-[13px] text-[var(--text-dim)]">{r('Name of the project')}<span className="block mt-1.5">{nameField}</span></label>
+    </Dialog>
+  )
+
+  const row = 'flex items-start gap-3 min-h-[44px] py-2.5 cursor-pointer'
+  const radio = (value: string) => <input type="radio" name="round-where" value={value} checked={pick === value} onChange={() => setPick(value)} className="mt-[3px] w-4 h-4 shrink-0 accent-[var(--accent)]" />
+  return (
+    <Dialog title={r('Which model is it a version of?')} onClose={() => onAnswer(null)} footer={<><Quiet className={quiet} onClick={() => onAnswer(null)}>{tx('Cancel')}</Quiet>{ready}</>}>
+      {file}
+      <fieldset className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+        <legend className="sr-only">{r('Which model is it a version of?')}</legend>
+        {candidates.map((c, i) => <label key={`${c.projectId}|${c.stream}`} className={row}>{radio(String(i))}<span className="min-w-0 flex-1 text-[14px]"><Place c={c} p={find(c.projectId)} discipline={discipline} /></span></label>)}
+        {rest.length > 0 && (
+          <div className="py-2.5">
+            <label className="flex items-start gap-3 cursor-pointer min-h-[24px]">{radio(OTHER)}<span className="text-[14px] font-medium">{r('Another project')}</span></label>
+            {pick === OTHER && <select aria-label={r('Another project')} className={`${inputClass} mt-2 ml-7 !w-[calc(100%-28px)]`} value={other} onChange={(e) => setOther(e.target.value)}><option value="">{r('Choose it')}</option>{rest.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}
+          </div>
+        )}
+        <div className="py-2.5">
+          <label className="flex items-start gap-3 cursor-pointer min-h-[24px]">{radio(NEW)}<span className="text-[14px] font-medium">{r('A new project')}</span></label>
+          {pick === NEW && <div className="mt-2 ml-7">{nameField}</div>}
+        </div>
+      </fieldset>
+    </Dialog>
+  )
+}

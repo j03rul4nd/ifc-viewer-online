@@ -2,7 +2,7 @@
 // the delivery before it and saved. One file at a time (two engines at once is
 // how a phone tab dies); leaving the page stops the check and adds nothing.
 
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { Quiet } from '../../ui'
 import { wsLocale } from '../../i18n'
@@ -11,6 +11,10 @@ import { ME } from '../team/sample'
 import { ruleName, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { NotIfcError, type Phase } from '../../../../lib/workspace/projects/check'
 import { useJ } from './strings'
+import { useRoundOn } from '../round/on'
+import { session } from '../round/session'
+
+const DropText = lazy(() => import('../round/DropText'))
 
 export type AddState = { phase: Phase; pct: number; name: string } | null
 
@@ -21,8 +25,11 @@ export default function AddDelivery({ project, onAdded }: { project: Project; on
   const [over, setOver] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const ctl = useRef<AbortController | null>(null)
+  // With rounds it goes the way every version goes, to this project and with nothing to ask: all the files, and moving around does not stop it.
+  const round = useRoundOn()
   useEffect(() => () => ctl.current?.abort(), [])
 
+  const take = (files: FileList | null): void => { if (!files?.length) return; if (round) session.take([...files], { into: project.id }); else void add(files[0]) }
   async function add(file: File): Promise<void> {
     if (ctl.current) return
     const c = new AbortController()
@@ -65,14 +72,14 @@ export default function AddDelivery({ project, onAdded }: { project: Project; on
       ) : (
         <button type="button" onClick={() => input.current?.click()}
           onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
-          onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files[0]; if (f) void add(f) }}
+          onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files) }}
           className={`w-full flex items-center gap-3 text-left rounded-[10px] border border-dashed p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${over ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border-strong)] hover:bg-[var(--surface)]'}`}>
           <Upload size={18} aria-hidden className="shrink-0 text-[var(--text-dim)]" />
-          <span className="min-w-0"><span className="block text-[13.5px] font-medium">{j('Drop the IFC here or choose it')}</span>
-            <span className="block text-[12px] text-[var(--text-dim)]">{j('It is checked in your browser and compared with the delivery before it.')}</span></span>
+          <span className="min-w-0">{round ? <Suspense fallback={null}><DropText /></Suspense> : <><span className="block text-[13.5px] font-medium">{j('Drop the IFC here or choose it')}</span>
+            <span className="block text-[12px] text-[var(--text-dim)]">{j('It is checked in your browser and compared with the delivery before it.')}</span></>}</span>
         </button>
       )}
-      <input ref={input} id="project-ifc" type="file" accept=".ifc" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void add(f) }} />
+      <input ref={input} id="project-ifc" type="file" accept=".ifc" multiple={round || undefined} className="hidden" onChange={(e) => { take(e.target.files); if (round) e.target.value = '' }} />
       {msg && <p role="status" className="mt-2 text-[12.5px]" style={{ color: msg.bad ? 'var(--danger)' : 'var(--text-dim)' }}>{msg.text}</p>}
     </div>
   )

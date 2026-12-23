@@ -12,8 +12,11 @@ import { useAccess, type PersonaId } from '../roles'
 import DeliveryStatus from './DeliveryStatus'
 import RealActivity from './RealActivity'
 import type { SectionId } from '../registry'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { useRoundOn } from './round/on'
 import { setupProgress, SETUP_EVENTS, type SetupProgress } from '../../../lib/workspace/setup-progress'
+
+const NewVersion = lazy(() => import('./round/NewVersion'))
 
 export const featureName = (id: PaidFeatureId, tx: Tx = (s) => s) => tx(PAID_FEATURES.find((f) => f.id === id)?.title ?? id)
 
@@ -46,7 +49,8 @@ function useSetupProgress(): SetupProgress {
   return p
 }
 
-function SetupChecklist({ actions, plan }: Pick<SectionProps, 'actions'> & { plan: WorkspaceData['account']['plan'] }) {
+/** quiet: the main action of the page is another one. */
+function SetupChecklist({ actions, plan, quiet = false }: Pick<SectionProps, 'actions'> & { plan: WorkspaceData['account']['plan']; quiet?: boolean }) {
   const tx = useTx()
   const p = useSetupProgress()
   const { scenes } = useScenes(false)
@@ -77,7 +81,7 @@ function SetupChecklist({ actions, plan }: Pick<SectionProps, 'actions'> & { pla
               <p className={`text-[14px] font-medium ${st.done ? 'text-[var(--text-dim)] line-through' : ''}`}>{st.title}</p>
               <p className="mt-0.5 text-[13px] text-[var(--text-dim)] max-w-[68ch]">{st.body}</p>
             </div>
-            {!st.done && (i === firstOpen ? <Primary onClick={st.run} className="shrink-0">{st.action}</Primary> : <Quiet onClick={st.run} className="shrink-0">{st.action}</Quiet>)}
+            {!st.done && (i === firstOpen && !quiet ? <Primary onClick={st.run} className="shrink-0">{st.action}</Primary> : <Quiet onClick={st.run} className="shrink-0">{st.action}</Quiet>)}
           </li>
         ))}
       </ol>
@@ -121,15 +125,15 @@ function RecentActivity({ data }: { data: WorkspaceData }) {
 
 export default function Overview({ data, actions }: SectionProps) {
   const tx = useTx()
-  const { can } = useAccess()
+  const { can } = useAccess(), round = useRoundOn() && can('version.upload')
   const plan = data.account.plan === 'team' ? 'Project' : 'Pro'
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (
       <>
-        <Head title={tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} />
+        <Head title={tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={round ? <Suspense fallback={null}><NewVersion /></Suspense> : undefined} />
         {/* Tasks and lists come before any file: what is due shows from the first day. */}
         <NextSteps data={data} actions={actions} quiet />
-        <SetupChecklist actions={actions} plan={data.account.plan} />
+        <SetupChecklist actions={actions} plan={data.account.plan} quiet={round} />
       </>
     )
   }
@@ -140,7 +144,7 @@ export default function Overview({ data, actions }: SectionProps) {
     <>
       <Head title={tx("Overview")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
         <Quiet onClick={actions.newJob}>{tx("Run a cloud job")}</Quiet>
-        <Primary onClick={() => actions.go('files')}>{tx("Add files")}</Primary>
+        {round ? <><Quiet onClick={() => actions.go('files')}>{tx("Add files")}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={() => actions.go('files')}>{tx("Add files")}</Primary>}
       </> : undefined} />
 
       <NextSteps data={data} actions={actions} account={items} />

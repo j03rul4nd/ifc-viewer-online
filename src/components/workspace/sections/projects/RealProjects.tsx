@@ -1,7 +1,7 @@
 // The user's own projects: the list, and one project with its deliveries and
 // settings. Everything here is saved on this device (lib/workspace/projects).
 
-import { useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import {
   Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, SettingGroup, SettingRow, Banner,
   scoreColor, fmtInt, inputClass,
@@ -33,6 +33,11 @@ import RealActivity from '../RealActivity'
 import { useWork } from '../../work/useWork'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { localDayOf } from '../../../../lib/site/local-date'
+import { dropRounds } from '../../../../lib/workspace/round/store'
+import { useRoundOn } from '../round/on'
+
+const NewVersion = lazy(() => import('../round/NewVersion'))
+const RoundAction = lazy(() => import('../round/RoundAction'))
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
 
@@ -59,7 +64,7 @@ type Sort = 'recent' | 'score_asc' | 'name'
 interface Note { note: string | null; onNote: (s: string | null) => void }
 
 export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects: Project[]; onOpen: (id: string) => void; onNew: () => void }) {
-  const tx = useTx(), j = useJ()
+  const tx = useTx(), j = useJ(), round = useRoundOn()
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
   const [old, setOld] = useState(false)
@@ -79,7 +84,7 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
   }, [projects, q, sort, showOld])
   return (
     <>
-      <Head title={tx('Projects')} sub={tx('Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.')} action={<Primary onClick={onNew}>{tx('New project')}</Primary>} />
+      <Head title={tx('Projects')} sub={tx('Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.')} action={round ? <><Quiet onClick={onNew}>{tx('New project')}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={onNew}>{tx('New project')}</Primary>} />
       <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <input data-tour="project-search" type="search" aria-label={tx('Search projects')} placeholder={tx('Search by project or client')} className={`${inputClass} sm:max-w-[320px]`} value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label={tx('Sort projects')} className={`${inputClass} sm:!w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
@@ -170,7 +175,7 @@ type TabId = (typeof TABS)[number]
 const tabFromUrl = (): TabId => TABS.find((t) => t === new URLSearchParams(location.search).get('tab')) ?? 'deliveries'
 
 export function RealDetail({ project, onBack }: { project: Project; onBack: () => void }) {
-  const tx = useTx(), j = useJ()
+  const tx = useTx(), j = useJ(), round = useRoundOn()
   const [tab, setTab] = useState<TabId>(tabFromUrl)
   // In the address, so Back from a task returns to the tab it was opened from.
   const openTab = (t: TabId): void => {
@@ -203,7 +208,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   }
   const remove = (): void => {
     const ids = project.deliveries.map((d) => d.id)
-    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); onBack() }
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); onBack() }
   }
 
   return (
@@ -251,14 +256,17 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
               { key: 'new', header: j('New ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? (d.newIssues ? `+${fmtInt(d.newIssues)}` : '0') : '—'}</span> },
               { key: 'fixed', header: j('Fixed ones'), cell: (d: Delivery) => <span className="tabular-nums text-[var(--text-dim)]">{previous(project, d.id) ? (d.fixedIssues ? `−${fmtInt(d.fixedIssues)}` : '0') : '—'}</span> },
             ]}
-            actions={(d) => { const b = previous(project, d.id); return <><Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>{b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>}</> }} />}
+            actions={(d) => {
+              const b = previous(project, d.id), details = <Quiet onClick={() => setLook(d.id)}>{j('Details')}</Quiet>, compared = b && <Quiet onClick={() => setCompare({ from: b.id, to: d.id })}>{j('Compare')}</Quiet>
+              return round ? <Suspense fallback={details}><RoundAction project={project} d={d} compare={compared}>{details}</RoundAction></Suspense> : <>{details}{compared}</>
+            }} />}
         </>
       )}
       {tab === 'tasks' && <ProjectTasks work={work} projectId={project.id} closed={project.archived} />}
       {tab === 'activity' && <RealActivity project={project.id} />}
       {tab === 'settings' && <Settings project={project} onDelete={() => setGone(true)} />}
 
-      {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} />}
+      {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} onCompare={round && previous(project, shown.id) ? () => { setLook(null); setCompare({ from: previous(project, shown.id)!.id, to: shown.id }) } : undefined} />}
       {compare && <Comparison project={project} {...compare} onClose={() => setCompare(null)} />}
       {viewing && <FullViewer store={localCdeStore} f={viewing} onClose={() => setViewing(null)} />}
       {gone && (

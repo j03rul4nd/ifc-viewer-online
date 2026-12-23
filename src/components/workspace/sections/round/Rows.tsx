@@ -1,0 +1,76 @@
+// The long lists of a round: groups that open, a few rows at a time, and the
+// arrow keys to go through them while the 3D follows.
+
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
+import { fmtInt } from '../../ui'
+import { useR } from './strings'
+
+const PAGE = 40
+export interface RowGroup<T> { id: string; title: ReactNode; note?: ReactNode; n: number; rows: T[] }
+
+const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]'
+
+export default function Rows<T>({ groups, rowId, row, chosen, onChoose, can }: {
+  groups: ReadonlyArray<RowGroup<T>>; rowId: (x: T) => string; row: (x: T) => ReactNode
+  chosen: string | null; onChoose: (x: T) => void; /** Whether there is something to look at. */ can: (x: T) => boolean
+}) {
+  const r = useR(), box = useRef<HTMLDivElement>(null)
+  // Few problems: all in sight. Many: the first kind, the rest one click away.
+  const few = groups.reduce((n, g) => n + g.rows.length, 0) <= PAGE
+  const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [shown, setShown] = useState<Record<string, number>>({})
+  const isOpen = (g: RowGroup<T>, i: number): boolean => open[g.id] ?? (few || i === 0)
+  /** The row that waits for its group to grow, after an arrow at its end. */
+  const next = useRef<string | null>(null)
+  useEffect(() => { if (!next.current) return; const el = box.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(next.current)}"]`); if (el) { next.current = null; el.focus() } })
+
+  const onKey = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    const all = [...(box.current?.querySelectorAll<HTMLButtonElement>('button[data-row]') ?? [])], at = all.indexOf(document.activeElement as HTMLButtonElement)
+    if (at < 0) return
+    e.preventDefault()
+    const to = all[at + (e.key === 'ArrowDown' ? 1 : -1)], here = all[at]
+    const more = here.dataset.more
+    if (e.key === 'ArrowDown' && more) {
+      const g = groups.find((x) => x.id === more)!, n = shown[more] ?? PAGE
+      if (g.rows[n]) { next.current = rowId(g.rows[n]); setShown((s) => ({ ...s, [more]: n + PAGE })) }
+      return
+    }
+    if (!to) return
+    to.focus(); to.scrollIntoView({ block: 'nearest' }); if (to.getAttribute('aria-disabled') !== 'true') to.click()
+  }, [groups, shown, rowId])
+
+  return (
+    <div ref={box} onKeyDown={onKey} className="border-t border-[var(--border)]">
+      {groups.map((g, i) => {
+        const on = isOpen(g, i), n = shown[g.id] ?? PAGE, rows = on ? g.rows.slice(0, n) : []
+        return (
+          <section key={g.id} className="border-b border-[var(--border)]">
+            <h3 className="m-0">
+              <button type="button" aria-expanded={on} onClick={() => setOpen((o) => ({ ...o, [g.id]: !on }))} className={`w-full flex items-start gap-2 min-h-[44px] py-2.5 text-left rounded-[6px] ${focusRing}`}>
+                <ChevronRight aria-hidden size={15} className={`mt-[3px] shrink-0 text-[var(--text-dim)] motion-safe:transition-transform ${on ? 'rotate-90' : ''}`} />
+                <span className="flex-1 min-w-0"><span className="block text-[14px] font-medium [overflow-wrap:anywhere]">{g.title}</span>{on && g.note && <span className="block mt-0.5 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{g.note}</span>}</span>
+                <span className="shrink-0 mt-px text-[13px] tabular-nums text-[var(--text-dim)]">{fmtInt(g.n)}</span>
+              </button>
+            </h3>
+            {on && (
+              <ul className="pb-2">
+                {rows.map((x, k) => {
+                  const id = rowId(x), sel = chosen === id, ok = can(x)
+                  return (
+                    <li key={id}>
+                      <button type="button" data-row={id} data-more={k === rows.length - 1 && g.rows.length > n ? g.id : undefined} aria-pressed={ok ? sel : undefined} aria-disabled={!ok || undefined} onClick={() => { if (ok) onChoose(x) }}
+                        className={`w-full min-h-[44px] lg:min-h-0 pl-[23px] pr-2 py-2 text-left rounded-[7px] text-[13.5px] ${focusRing} ${sel ? 'bg-[var(--surface-2)] shadow-[inset_2px_0_0_var(--accent)]' : ok ? 'hover:bg-[var(--surface-2)]' : 'cursor-default'}`}>{row(x)}</button>
+                    </li>
+                  )
+                })}
+                {g.rows.length > n && <li><button type="button" onClick={() => setShown((s) => ({ ...s, [g.id]: n + PAGE * 5 }))} className={`min-h-[44px] sm:min-h-[36px] pl-[23px] pr-3 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] ${focusRing}`}>{r('Show more ({{n}})', { n: fmtInt(g.rows.length - n) })}</button></li>}
+              </ul>
+            )}
+          </section>
+        )
+      })}
+    </div>
+  )
+}
