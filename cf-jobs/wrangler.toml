@@ -38,6 +38,10 @@ binding       = "DB"
 database_name = "ifc-jobs"
 database_id   = "c9f7d393-c599-4f09-b52c-44427e8649e8"
 
+# Lifecycle rules live on the bucket, not here: in/ expires after 1 day, out/ after 95.
+# The Worker deletes files when their link expires; the rules only catch leftovers.
+# Keep out/ above PRO_SHARE_DAYS, or paid links break early. If PRO_SHARE_DAYS goes up, raise it first:
+#   npx wrangler r2 bucket lifecycle add ifc-jobs <name> out/ --expire-days <days>   (then remove the old rule)
 [[r2_buckets]]
 binding     = "BUCKET"
 bucket_name = "ifc-jobs"
