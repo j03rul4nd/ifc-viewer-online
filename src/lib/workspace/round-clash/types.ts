@@ -81,6 +81,10 @@ export interface ClashRun {
   notChecked: Array<{ side: ClashSide; why: 'no-file' | 'too-big' | 'unreadable' }>
   /** Elements that should have been measured and have no shape. */
   noShape: number
+  /** Left out because they are drawn that way on purpose, counted by reason (./design). */
+  byDesign?: Partial<Record<'twice' | 'covering' | 'mounted' | 'embedded', number>>
+  /** Pairs of sides (indexes) that do not even meet in space: 0 clashes between them means nothing. */
+  apart?: Array<[number, number]>
   /** Crossings less deep than this were left out, in metres. */
   tolerance: number
   ms: number

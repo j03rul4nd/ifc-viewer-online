@@ -6,17 +6,11 @@
 
 import { runClashTests, elementBoxes, type EngineTest } from '../../clash/engine'
 import { DUPLICATE_TEST } from '../../clash/quality'
+import { pairKey, TOLERANCE } from './basics'
 import { byDesign, type DesignReason, type Tested } from './design'
 import { shiftBetween, type MovedModel } from './moved'
 import type { ReadFile } from './read'
 import type { ClashElement, RoundClash } from './types'
-
-/**
- * Metres. Less than a centimetre is drawing, not building: the figure the
- * quality gate already uses (quality-gate/clash-scan). The engine measures it
- * on the boxes of the two elements, along the side where they overlap least.
- */
-export const TOLERANCE = 0.01
 
 export interface CrossSide { /** Index in `ClashRun.sides`. */ d: number; stream: string; file: ReadFile }
 export interface Crossed {
@@ -49,10 +43,6 @@ export function together(sides: readonly CrossSide[]): { origin: [number, number
   from[sides.length] = e; offsets[n] = at
   return { origin, positions, offsets, from }
 }
-
-/** The two elements of a crossing. Names and place only where the file gives no GlobalId. */
-export const elementKey = (e: ClashElement, at: readonly number[]): string => `${e.d}|${e.g || `${e.n}|${at.join()}`}`
-export const pairKey = (c: RoundClash): string => `${elementKey(c.a, c.at)}~${elementKey(c.b, c.at)}`
 
 const round = (v: number): number => Math.round(v * 1000) / 1000 + 0
 
@@ -94,8 +84,12 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     seen.add(key)
     const why = copy ? null : byDesign(a, b)
     if (why) { left[why] = (left[why] ?? 0) + 1; continue }
-    const [x, y, z] = c.point
-    clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(c.depth), mid: round((Math.max(a.box[1], b.box[1]) + Math.min(a.box[4], b.box[4])) / 2 + origin[1]) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])] })
+    // The engine gives the middle of two triangles that touch, and those of a slab are as big as
+    // the slab: metres away from the pipe. What the two boxes share says where; that point, only
+    // along the sides where they share much (a wall and a column, from floor to ceiling).
+    const low = [0, 1, 2].map((k) => Math.max(a.box[k], b.box[k])), high = [0, 1, 2].map((k) => Math.min(a.box[k + 3], b.box[k + 3]))
+    const [x, y, z] = c.point.map((v, k) => (high[k] - low[k] <= 1 ? (low[k] + high[k]) / 2 : Math.min(high[k], Math.max(low[k], v))))
+    clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(c.depth), mid: round((low[1] + high[1]) / 2 + origin[1]) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])] })
   }
   // Always in the same order, whatever the engine did: the deepest first.
   clashes.sort((p, q) => (q.depth ?? 0) - (p.depth ?? 0) || (pairKey(p) < pairKey(q) ? -1 : 1))

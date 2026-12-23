@@ -10,9 +10,7 @@
 
 import { IFCBUILDINGSTOREY, IFCPRODUCT, IFCRELAGGREGATES, IFCRELCONTAINEDINSPATIALSTRUCTURE, IFCRELDEFINESBYTYPE, type IfcAPI } from 'web-ifc'
 import { NEVER_TESTED } from '../../clash/model'
-
-/** Triangle floats of all the files together (~240 MB). More than this and the tab dies: better to say so. */
-export const MAX_FLOATS = 60_000_000
+import { MAX_FLOATS } from './basics'
 
 export interface ReadElement {
   /** GlobalId; '' when the file gives none. */
@@ -97,15 +95,15 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
   /** Pieces of an element, by element: the layers of a wall are the wall. */
   const pieces = new Map<number, { origin: [number, number, number]; tris: Float32Array[] }>()
   const cache = new Map<number, { v: Float32Array; i: Uint32Array }>()
-  let floats = 0, tooBig = false
+  let floats = 0
   // One by one with GetFlatMesh and not with StreamAllMeshes: web-ifc 0.0.77 streams
   // some real files (Revit MEP, the plumbing, fire and electrical models of a hospital)
   // with every element after the first out of place, up to 100 m, and no error.
   // One by one they are right whatever the order, and it takes the same time.
   const products = api.GetLineIDsWithType(m, IFCPRODUCT, true)
-  for (let q0 = 0, total = products.size(); q0 < total && !tooBig; q0++) {
-    if (q0 % 200 === 0) o.onProgress?.(q0 / total)
-    const own = products.get(q0), c = r.classOf(own)
+  for (let p = 0, total = products.size(); p < total; p++) {
+    if (p % 200 === 0) o.onProgress?.(p / total)
+    const own = products.get(p), c = r.classOf(own)
     if (!c || NEVER_TESTED.test(c) || SPATIAL.test(c)) continue
     let mesh: ReturnType<IfcAPI['GetFlatMesh']>
     try { mesh = api.GetFlatMesh(m, own) } catch { continue }
@@ -124,7 +122,7 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
       const n = q.i.length * 3
       if (!n) continue
       floats += n
-      if (floats > max) { tooBig = true; return }
+      if (floats > max) throw new TooBig()
       const M = pg.flatTransformation, out = new Float32Array(n)
       let e = pieces.get(id)
       for (let t = 0, w = 0; t < q.i.length; t++) {
@@ -137,7 +135,6 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
     }
   }
   cache.clear()
-  if (tooBig) throw new TooBig()
 
   const ids = [...pieces.keys()].sort((a, b) => a - b)
   const positions = new Float32Array(floats), offsets = new Uint32Array(ids.length + 1), origins = new Float64Array(ids.length * 3)

@@ -7,7 +7,7 @@
 // causes with the same ids, and every crossing is in exactly one cause.
 
 import { hash32 } from '../../clash/quality'
-import { elementKey, pairKey } from './cross'
+import { elementKey, pairKey } from './basics'
 import type { MovedModel } from './moved'
 import type { CauseKind, ClashCause, ClashElement, ClashSide, RoundClash } from './types'
 
