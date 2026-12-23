@@ -80,6 +80,7 @@ The models were not compared: one of the files could not be read.|Los modelos no
 Quantities and cost|Cantidades y coste|Quantitats i cost|Quantités et coût|Mengen und Kosten|Quantità e costo|Quantidades e custo|数量とコスト|工程量与成本|ปริมาณและค่าใช้จ่าย
 The quantities are the same.|Las cantidades son las mismas.|Les quantitats són les mateixes.|Les quantités sont les mêmes.|Die Mengen sind gleich.|Le quantità sono le stesse.|As quantidades são as mesmas.|数量は同じです。|工程量没有变化。|ปริมาณเท่าเดิม
 Estimate of the change: {{amount}}|Estimación del cambio: {{amount}}|Estimació del canvi: {{amount}}|Estimation du changement : {{amount}}|Schätzung der Änderung: {{amount}}|Stima della modifica: {{amount}}|Estimativa da mudança: {{amount}}|変更の概算：{{amount}}|变更估算：{{amount}}|ประมาณการของการเปลี่ยนแปลง: {{amount}}
+Estimate of a part of the change: {{amount}}|Estimación de una parte del cambio: {{amount}}|Estimació d’una part del canvi: {{amount}}|Estimation d’une partie du changement : {{amount}}|Schätzung eines Teils der Änderung: {{amount}}|Stima di una parte della modifica: {{amount}}|Estimativa de uma parte da mudança: {{amount}}|変更の一部の概算：{{amount}}|部分变更的估算：{{amount}}|ประมาณการบางส่วนของการเปลี่ยนแปลง: {{amount}}
 Element|Elemento|Element|Élément|Bauteil|Elemento|Elemento|要素|构件|องค์ประกอบ
 Before|Antes|Abans|Avant|Vorher|Prima|Antes|前|之前|ก่อน
 Now|Ahora|Ara|Maintenant|Jetzt|Ora|Agora|今|现在|ตอนนี้

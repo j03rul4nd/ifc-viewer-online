@@ -5,6 +5,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { strFromU8, unzipSync } from 'fflate'
 import { minutesHtml } from '../../../components/workspace/sections/round/minutes'
 import { newIssue, patchIssue, type Issue } from '../issues/model'
 import { createProject, setPrices, type Delivery, type Project, type StoredIssue } from '../projects/model'
@@ -193,10 +194,13 @@ describe('the minutes', () => {
   it('says it all, in order, with what is not known', () => {
     const t = minutesText(data({ clashes: run({ notChecked: [] }) }), tr, 'es')
     expect(t).toContain('Problemas respecto a la v1: 1 arreglado, 1 pendiente, 1 nuevo, 1 que ya no está porque se ha quitado su elemento y 1 sin comparar.')
-    const at = ['Acta de la versión v2', 'PROBLEMAS', 'CAMBIOS EN EL MODELO', '2 elementos nuevos', 'CANTIDADES Y COSTE', 'Estimación del cambio: +250,00', 'Sin precio: Puertas.', 'CHOQUES ENTRE DISCIPLINAS', 'No se han encontrado choques. Modelos comparados: v2 y Estructura v1.', 'INCIDENCIAS', 'Cerrada', 'Abierta (era para el 15 de diciembre de 2026)', 'QUÉ NO SE HA COMPARADO', '3 elementos no tienen una forma que se pueda medir.'].map((x) => t.replace(/\u00a0/g, ' ').indexOf(x))
+    const at = ['Acta de la versión v2', 'PROBLEMAS', 'CAMBIOS EN EL MODELO', '2 elementos nuevos', 'CANTIDADES Y COSTE', 'Estimación de una parte del cambio: +250,00', 'Sin precio: Puertas.', 'CHOQUES ENTRE DISCIPLINAS', 'No se han encontrado choques. Modelos comparados: v2 y Estructura v1.', 'INCIDENCIAS', 'Cerrada', 'Abierta (era para el 15 de diciembre de 2026)', 'QUÉ NO SE HA COMPARADO', '3 elementos no tienen una forma que se pueda medir.'].map((x) => t.replace(/\u00a0/g, ' ').indexOf(x))
     expect(at.every((x) => x >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(t).not.toMatch(/De antes|De estructura|secret|undefined|NaN|\{\{|Ifc|RULE_/)
+  })
+  it('the whole change only when every line has its amount', () => {
+    expect(minutesText(data({ cost: costOf(quantities, { ...prices, prices: { ...prices.prices, IFCDOOR: { unit: 'unit', price: 10 } } }) }), tr, 'es').replace(/\u00a0/g, ' ')).toContain('Estimación del cambio: +260,00 €')
   })
   it('names people only when it is asked to', () => {
     expect(minutesText(data(), tr, 'es')).not.toMatch(/Marta|Sin asignar/)
@@ -263,6 +267,8 @@ describe('from the drop to the minutes, with the real engines', () => {
     expect([parcel.who, parcel.fresh, back!.items[0].els.map((e) => e[1])]).toEqual(['Marta', 1, ['IfcWall', 'IfcSlab']].map((x) => (Array.isArray(x) ? expect.arrayContaining(x) : x)))
     const [part] = await partsBcf([parcel], { project: p, delivery: two.delivery, nobody: '', round: two.round })
     expect([part.name, part.blob.size > 300]).toEqual(['Casa-Ivo_v2_Marta.bcfzip', true])
+    const files = unzipSync(new Uint8Array(await part.blob.arrayBuffer())), markup = Object.keys(files).filter((f) => f.endsWith('markup.bcf')).map((f) => strFromU8(files[f]))
+    expect([markup.length, markup[0].includes('Poner nombre'), 'bcf.version' in files]).toEqual([1, true, true])
     // The wall that grew half a metre, at the price of the person.
     const cost = costOf(two.round.quantities!, p.prices), wall = cost.lines.find((l) => /^IfcWall$/i.test(l.ifcClass))!
     expect([wall.amount! > 0, cost.total]).toEqual([true, wall.amount])

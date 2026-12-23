@@ -78,7 +78,7 @@ export type Block =
   | { is: 'head' | 'small-head' | 'line' | 'strong' | 'note'; text: string }
   | { is: 'list'; items: string[] }
   /** The first column is text and the rest are numbers. */
-  | { is: 'table'; head: string[]; rows: string[][]; total?: string[] }
+  | { is: 'table'; head: string[]; rows: string[][] }
 
 const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', M: 'Air conditioning', E: 'Electrical', P: 'Plumbing', F: 'Fire protection', C: 'Civil works', L: 'Landscape' }
 const CLASS: Record<string, string> = {
@@ -203,7 +203,8 @@ function money(d: MinutesData, tr: Tr, lang: string, out: Block[], num: (n: numb
   // The lines of the cost, that are the quantities with the same walls together; only what changed.
   const lines = (cost?.lines ?? d.quantities.map((q) => ({ ifcClass: q.ifcClass, countBefore: q.countBefore, countAfter: q.countAfter, volumeBefore: q.volumeBefore, volumeAfter: q.volumeAfter, price: null, amount: null, missing: { before: q.countBefore - (q.measuredBefore ?? q.countBefore), after: q.countAfter - (q.measuredAfter ?? q.countAfter) } }))).filter(lineChanged), shown = lines.slice(0, MAX_ROWS)
   if (!shown.length) { out.push({ is: 'line', text: tr('The quantities are the same.') }); return }
-  if (priced && cost!.total !== null) out.push({ is: 'strong', text: tr('Estimate of the change: {{amount}}', { amount: amount(cost!.total) }) })
+  // With something left out it is not the cost of the change: it is said in the same line, not only below.
+  if (priced && cost!.total !== null) out.push({ is: 'strong', text: tr(lines.some((l) => l.amount === null) ? 'Estimate of a part of the change: {{amount}}' : 'Estimate of the change: {{amount}}', { amount: amount(cost!.total) }) })
   out.push({
     is: 'table', head: [tr('Element'), tr('Before'), tr('Now'), tr('m³ before'), tr('m³ now'), ...(priced ? [tr('Estimate')] : [])],
     rows: shown.map((l) => [classText(tr, l.ifcClass), num(l.countBefore), num(l.countAfter), vol(l.volumeBefore, l.countBefore, l.missing.before), vol(l.volumeAfter, l.countAfter, l.missing.after), ...(priced ? [l.amount === null ? '—' : amount(l.amount)] : [])]),
