@@ -1,0 +1,501 @@
+// ─── city-streets ─────────────────────────────────────────────────────────────
+// The streets of the far city: a cell's `transportation` lines as surfaces.
+//
+// The full-detail district draws its streets from Overpass. Past its box the
+// cells drew buildings standing on the flat picture of a map. Here the same
+// vector tile that gives a cell its buildings gives it its streets too, with
+// the district's own rules for what a way is (omtTags + resolveFeatureStyle),
+// how wide (roadWidth, sidewalkWidthM) and how high (vertical-network), so the
+// two meet with the same width, tone and level.
+//
+//   mid — pavements, carriageways by class, paths, rail, line paint on the
+//         bigger roads, and bridges as decks (city-decks).
+//   far — the main roads only, simplified, flat, no paint.
+//
+// One polygon union per tone, painted in order (pavement, then the lesser
+// class, then the greater), so a junction is one surface and nothing overlaps
+// inside a tone. Tunnels are not drawn.
+//
+// ESTIMATED: the tiles carry class, bridge, tunnel, layer and one-way, but no
+// width, lanes or heights. Widths are the class default, lane lines follow from
+// that width, and a deck's height is what its crossings need.
+//
+// Works in metres around the cell's centre (x east, y north). Pure: no three,
+// no fetch.
+
+import ClipperLib from 'clipper-lib'
+import type { IntPoint, Path, Paths } from 'clipper-lib'
+import { omtTags } from './omt-fallback'
+import { railWidth, resolveFeatureStyle, roadWidth, functionalType, ROAD_CLASS_ROUGHNESS, type RoadClass } from './osm-features'
+import { sidewalkWidthM, SIDEWALK_TONE } from './sidewalks'
+import { readVerticalTags, type VerticalTags, type FunctionalType } from './vertical'
+import { groupRings, type Pt } from './city-cells'
+
+/** What a cell draws of its streets. */
+export type StreetDetail = 'full' | 'majors' | 'none'
+
+type Tone = [number, number, number]
+
+/** One way of a data tile, in tile units (y down). */
+export interface StreetLine {
+  id: string
+  pts: Pt[]
+  kind: 'road' | 'rail'
+  cls: RoadClass
+  /** Painting order: a higher rank is drawn over a lower one. */
+  rank: number
+  major: boolean
+  halfM: number
+  /** Pavement each side, metres; 0 = none. */
+  paveM: number
+  tone: Tone
+  rough: number
+  oneway: boolean
+  vertical: VerticalTags
+  functional: FunctionalType
+  x0: number; y0: number; x1: number; y1: number
+}
+
+export interface TileStreets {
+  extent: number
+  lines: StreetLine[]
+  /** Squares and pedestrian areas. */
+  areas: Array<{ outer: Pt[]; holes: Pt[][]; tone: Tone; rough: number }>
+}
+
+const RANK: Readonly<Record<string, number>> = {
+  service: 10, living_street: 11, residential: 12, unclassified: 13, tertiary: 14,
+  secondary: 15, primary: 16, trunk: 17, motorway: 18,
+}
+const RAIL_RANK = 20
+const PATH_SUBCLASSES = new Set(['pedestrian', 'cycleway', 'steps', 'path', 'footway'])
+/** Slabs: what a square is paved in when nobody says (SURFACE_ROUGHNESS.paving_stones). */
+const PAVED_ROUGH = 0.55
+
+interface VTFeature { type: number; properties: Record<string, unknown>; loadGeometry(): Array<Array<{ x: number; y: number }>> }
+export interface VTLayer { length: number; extent: number; feature(i: number): VTFeature }
+
+/** The district's tags for a tile feature, with what `omtTags` leaves out. */
+function streetTags(f: VTFeature): Record<string, string> | null {
+  const p = f.properties
+  if (Number(p.indoor) === 1 || Number(p.level) < 0) return null
+  const cls = String(p.class ?? '')
+  // The district draws neither: a race track and a bus-only lane are not in its classes.
+  if (cls === 'raceway' || cls === 'busway') return null
+  const tags = omtTags({ layer: 'transportation', type: f.type as 1 | 2 | 3, props: p })
+  if (!tags) return null
+  const layer = Number(p.layer)
+  if (p.brunnel === 'bridge' && layer > 0) tags.layer = String(layer)
+  else if (!p.brunnel && layer) tags.layer = String(layer)
+  if (Number(p.oneway) === 1) tags.oneway = 'yes'
+  if (p.surface === 'unpaved') tags.surface = 'unpaved'
+  if (cls === 'path' && f.type === 2) {
+    const sub = String(p.subclass ?? 'footway')
+    // Station platforms and indoor corridors are not ways on the street.
+    if (!PATH_SUBCLASSES.has(sub)) return null
+    tags.highway = sub
+  }
+  return tags
+}
+
+/** `urban`: the city is known to pave its streets (sidewalks.ts). */
+export function decodeStreets(layer: VTLayer | undefined, tileId: string, urban: boolean): TileStreets {
+  const out: TileStreets = { extent: layer?.extent ?? 4096, lines: [], areas: [] }
+  if (!layer) return out
+  for (let i = 0; i < layer.length; i++) {
+    const f = layer.feature(i)
+    if (f.type !== 2 && f.type !== 3) continue
+    const tags = streetTags(f)
+    if (!tags || tags.man_made) continue
+    const vertical = readVerticalTags(tags)
+    if (vertical.structure === 'tunnel') continue
+    const kind = tags.railway ? 'rail' as const : 'road' as const
+    const style = resolveFeatureStyle(kind, tags)
+    const tone = style.tone ?? [0.41, 0.41, 0.43]
+    if (f.type === 3) {
+      if (vertical.structure !== 'ground') continue
+      for (const g of groupRings(f.loadGeometry())) out.areas.push({ ...g, tone, rough: PAVED_ROUGH })
+      continue
+    }
+    const cls: RoadClass = kind === 'rail' ? 'vehicular' : style.roadClass ?? 'vehicular'
+    const base = (tags.highway ?? '').replace(/_link$/, '')
+    const rank = kind === 'rail' ? RAIL_RANK : cls === 'vehicular' ? RANK[base] ?? 12 : cls === 'track' ? 2 : 1
+    f.loadGeometry().forEach((part, k) => {
+      const pts = part.filter((p, j) => j === 0 || p.x !== part[j - 1].x || p.y !== part[j - 1].y).map((p) => ({ x: p.x, y: p.y }))
+      if (pts.length < 2) return
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+      for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
+      out.lines.push({
+        id: `${tileId}/${i}/${k}`, pts, kind, cls, rank, major: rank >= RANK.secondary && rank < RAIL_RANK,
+        halfM: (kind === 'rail' ? railWidth(tags) : roadWidth(tags)) / 2,
+        paveM: kind === 'road' && cls === 'vehicular' && vertical.structure === 'ground' ? sidewalkWidthM(tags, urban) ?? 0 : 0,
+        tone, rough: kind === 'rail' ? 0.85 : ROAD_CLASS_ROUGHNESS[cls],
+        oneway: style.oneway === true, vertical, functional: functionalType(kind, cls),
+        x0, y0, x1, y1,
+      })
+    })
+  }
+  return out
+}
+
+// ── Who draws what ────────────────────────────────────────────────────────────
+
+/** A way the district draws past its own box, in the cell's metres. */
+export interface OwnedWay {
+  pts: Pt[]
+  halfM: number
+  /** Height of its two ends over the ground, metres. */
+  aboveM: [number, number]
+}
+export interface Box { x0: number; y0: number; x1: number; y1: number }
+
+/** A tile line this near a district way, and parallel to it, IS that way. */
+const SAME_WAY_M = 2.5
+
+/** A stretch of a line, in metres, as this cell draws it. */
+export interface Piece {
+  line: StreetLine
+  pts: Pt[]
+  /** Metres along the whole line where the stretch starts. */
+  at: number
+  /** Half width at an end where a district way stops there, else undefined. */
+  joinA?: number
+  joinB?: number
+}
+
+const lerp = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+
+/**
+ * The runs of a polyline where `keep` holds: sampled every `step` metres, each
+ * change pinned to a couple of centimetres.
+ */
+export function cutLine(pts: readonly Pt[], keep: (p: Pt, dir: Pt, at: number) => boolean, step = 2): Array<{ pts: Pt[]; at: number }> {
+  const out: Array<{ pts: Pt[]; at: number }> = []
+  let run: { pts: Pt[]; at: number } | null = null
+  let s = 0
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i]
+    const len = Math.hypot(b.x - a.x, b.y - a.y)
+    if (len < 1e-6) continue
+    const dir = { x: (b.x - a.x) / len, y: (b.y - a.y) / len }
+    const holds = (t: number): boolean => keep(lerp(a, b, t), dir, s + t * len)
+    const n = Math.max(1, Math.ceil(len / step))
+    let on = holds(1e-3 / len)
+    if (!on) run = null
+    else if (!run) { run = { pts: [a], at: s }; out.push(run) }
+    for (let k = 1; k <= n; k++) {
+      const t = k === n ? 1 - 1e-3 / len : k / n
+      const now = holds(t)
+      if (now === on) continue
+      let lo = (k - 1) / n, hi = t
+      while ((hi - lo) * len > 0.02) { const m = (lo + hi) / 2; if (holds(m) === on) lo = m; else hi = m }
+      const p = lerp(a, b, (lo + hi) / 2)
+      if (on) { run!.pts.push(p); run = null } else { run = { pts: [p], at: s + ((lo + hi) / 2) * len }; out.push(run) }
+      on = now
+    }
+    if (on) run!.pts.push(b)
+    s += len
+  }
+  return out.filter((r) => r.pts.length > 1)
+}
+
+export function nearSegment(p: Pt, a: Pt, b: Pt): number {
+  const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
+}
+
+/**
+ * What is left of a line once the district has drawn its part: nothing inside
+ * its boxes, and nothing along the ways it draws whole past them. Cut on the
+ * CENTRELINE: a street that runs just outside a box is drawn in full, because
+ * the district has no such street.
+ */
+export function ownPieces(line: StreetLine, pts: Pt[], boxes: readonly Box[], owned: readonly OwnedWay[]): Piece[] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
+  const near = boxes.filter((b) => x0 < b.x1 && x1 > b.x0 && y0 < b.y1 && y1 > b.y0)
+  const segs: Array<{ a: Pt; b: Pt; dx: number; dy: number }> = []
+  const ends: Array<{ p: Pt; halfM: number }> = []
+  for (const w of owned) {
+    for (let i = 1; i < w.pts.length; i++) {
+      const a = w.pts[i - 1], b = w.pts[i], l = Math.hypot(b.x - a.x, b.y - a.y)
+      if (l < 1e-6 || Math.min(a.x, b.x) > x1 + 3 || Math.max(a.x, b.x) < x0 - 3 || Math.min(a.y, b.y) > y1 + 3 || Math.max(a.y, b.y) < y0 - 3) continue
+      segs.push({ a, b, dx: (b.x - a.x) / l, dy: (b.y - a.y) / l })
+    }
+    ends.push({ p: w.pts[0], halfM: w.halfM }, { p: w.pts[w.pts.length - 1], halfM: w.halfM })
+  }
+  if (near.length === 0 && segs.length === 0) return [{ line, pts, at: 0 }]
+  const total = lengthM(pts)
+  const join = (p: Pt, at: number): number | undefined => {
+    // Only where the line was cut: a side street that starts on a district way keeps its own width.
+    if (at < 0.05 || at > total - 0.05) return ends.find((e) => Math.hypot(e.p.x - p.x, e.p.y - p.y) < 0.6)?.halfM
+    return ends.find((e) => Math.hypot(e.p.x - p.x, e.p.y - p.y) < 4)?.halfM
+  }
+  return cutLine(pts, (p, dir) => !near.some((b) => p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1)
+    && !segs.some((s) => Math.abs(s.dx * dir.x + s.dy * dir.y) > 0.94 && nearSegment(p, s.a, s.b) < SAME_WAY_M))
+    .filter((r) => lengthM(r.pts) > 0.5)
+    .map((r) => ({
+      line, pts: r.pts, at: r.at,
+      joinA: line.cls === 'vehicular' ? join(r.pts[0], r.at) : undefined,
+      joinB: line.cls === 'vehicular' ? join(r.pts[r.pts.length - 1], r.at + lengthM(r.pts)) : undefined,
+    }))
+}
+
+export function lengthM(pts: readonly Pt[]): number {
+  let s = 0
+  for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)
+  return s
+}
+
+// ── Polygons ──────────────────────────────────────────────────────────────────
+
+const { Clipper, ClipperOffset, PolyTree, ClipType, PolyType, PolyFillType, JoinType, EndType, JS } = ClipperLib
+/** Clipper works on integers: a centimetre. */
+const CM = 100
+const int = (p: Pt): IntPoint => ({ X: Math.round(p.x * CM), Y: Math.round(p.y * CM) })
+
+export interface Poly { outer: Pt[]; holes: Pt[][] }
+
+/** Concave corners closer than this are rounded off: the kerb of a street corner. */
+const KERB_RADIUS_M = 1.5
+/** Chord error of a rounded corner, metres. */
+const ARC_M = 0.12
+/** Half width reached by a street that meets a district one of another width, metres from the join. */
+const TAPER_M = 45
+const TAPER_MIN_M = 0.2
+
+/** A ribbon whose half width runs from `h0` to `h1`: one quad a stretch and a disc at each bend. */
+function taperPaths(pts: readonly Pt[], h0: number, h1: number): Paths {
+  const total = lengthM(pts), out: Paths = []
+  let s = 0
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], len = Math.hypot(b.x - a.x, b.y - a.y)
+    if (len < 1e-6) continue
+    const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len
+    const ha = h0 + ((h1 - h0) * s) / total, hb = h0 + ((h1 - h0) * (s + len)) / total
+    out.push([
+      { x: a.x - nx * ha, y: a.y - ny * ha }, { x: b.x - nx * hb, y: b.y - ny * hb },
+      { x: b.x + nx * hb, y: b.y + ny * hb }, { x: a.x + nx * ha, y: a.y + ny * ha },
+    ].map(int))
+    if (i < pts.length - 1) out.push(Array.from({ length: 12 }, (_, k) => int({ x: b.x + hb * Math.cos((k * Math.PI) / 6), y: b.y + hb * Math.sin((k * Math.PI) / 6) })))
+    s += len
+  }
+  for (const p of out) if (!Clipper.Orientation(p)) p.reverse()
+  return out
+}
+
+/** Ribbons of a set of pieces, each its own width plus `extraM`, not merged yet. */
+function ribbons(pieces: readonly Piece[], extraM: (l: StreetLine) => number, coarse: boolean): Paths {
+  const byHalf = new Map<number, Paths>()
+  const out: Paths = []
+  const add = (half: number, pts: readonly Pt[]): void => {
+    const key = Math.round(half * CM)
+    let list = byHalf.get(key)
+    if (!list) byHalf.set(key, list = [])
+    list.push(pts.map(int))
+  }
+  for (const p of pieces) {
+    const extra = extraM(p.line), half = p.line.halfM
+    let pts: Pt[] = p.pts
+    const len = lengthM(pts)
+    const joins: Array<['A' | 'B', number | undefined]> = [['A', p.joinA], ['B', p.joinB]]
+    for (const [end, h] of joins) {
+      if (h === undefined || Math.abs(h - half) < TAPER_MIN_M) continue
+      const reach = Math.min(TAPER_M, p.joinA !== undefined && p.joinB !== undefined ? len / 2 : len)
+      const from = end === 'A' ? pts : [...pts].reverse()
+      const [head] = cutLine(from, (_q, _d, at) => at < reach)
+      const [rest] = cutLine(from, (_q, _d, at) => at >= reach)
+      if (head) out.push(...taperPaths(head.pts, h + extra, half + extra))
+      pts = rest ? (end === 'A' ? rest.pts : [...rest.pts].reverse()) : []
+      if (pts.length < 2) break
+    }
+    if (pts.length > 1) add(half + extra, pts)
+  }
+  for (const [half, paths] of byHalf) {
+    const off = new ClipperOffset(2, (coarse ? 0.6 : ARC_M) * CM)
+    off.AddPaths(paths, JoinType.jtRound, EndType.etOpenRound)
+    const solution: Paths = []
+    off.Execute(solution, half)
+    for (const s of solution) out.push(s)
+  }
+  return out
+}
+
+function grow(paths: Paths, m: number): Paths {
+  const off = new ClipperOffset(2, ARC_M * CM)
+  off.AddPaths(paths, JoinType.jtRound, EndType.etClosedPolygon)
+  const out: Paths = []
+  off.Execute(out, m * CM)
+  return out
+}
+
+function combine(op: number, subject: Paths, clip: Paths): Paths {
+  const c = new Clipper()
+  c.AddPaths(subject, PolyType.ptSubject, true)
+  c.AddPaths(clip, PolyType.ptClip, true)
+  const out: Paths = []
+  c.Execute(op, out, PolyFillType.pftNonZero, PolyFillType.pftNonZero)
+  return out
+}
+
+/** Merge, round the inner corners, cut to the cell, and split into outlines with their holes. */
+function surface(paths: Paths, square: Paths, minus: Paths, radiusM: number): Poly[] {
+  if (paths.length === 0) return []
+  let merged = combine(ClipType.ctUnion, paths, [])
+  if (radiusM > 0) merged = grow(grow(merged, radiusM), -radiusM)
+  if (minus.length > 0) merged = combine(ClipType.ctDifference, merged, minus)
+  return toPolys(merged, square)
+}
+
+function toPolys(paths: Paths, square: Paths): Poly[] {
+  const c = new Clipper()
+  c.AddPaths(Clipper.CleanPolygons(paths, 0.02 * CM), PolyType.ptSubject, true)
+  c.AddPaths(square, PolyType.ptClip, true)
+  const tree = new PolyTree()
+  c.Execute(ClipType.ctIntersection, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero)
+  const back = (path: Path): Pt[] => path.map((q) => ({ x: q.X / CM, y: q.Y / CM }))
+  return JS.PolyTreeToExPolygons(tree)
+    .filter((e) => Math.abs(JS.AreaOfPolygon(e.outer, CM)) > 0.5)
+    .map((e) => ({ outer: back(e.outer), holes: e.holes.filter((h) => h.length > 2).map(back) }))
+}
+
+/** One tone's surface; the list is in painting order. */
+export interface StreetSurface { polys: Poly[]; tone: Tone; rough: number }
+
+export interface FlatStreets {
+  surfaces: StreetSurface[]
+  /** Line paint: thin quads, over every surface. */
+  paint: Pt[][]
+}
+
+/** District units: CENTRE_LINE_M, LANE_LINE_M, LANE_DASH_M, LANE_GAP_M and CENTRE_LINE_MIN_WIDTH_M in osm-scene. */
+const LINE_HALF_M = 0.17, LANE_HALF_M = 0.13, DASH_M = 3, GAP_M = 5, CENTRE_LINE_MIN_WIDTH_M = 6.5
+export const PAINT_TONE: Tone = [0.80, 0.78, 0.68]
+
+const boxPath = (b: Box): Path => {
+  const p = [{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y0 }, { x: b.x1, y: b.y1 }, { x: b.x0, y: b.y1 }].map(int)
+  return Clipper.Orientation(p) ? p : p.reverse()
+}
+
+/** Squares, pavements, paths, carriageways and rail, painted in that order. */
+export function flatStreets(
+  pieces: readonly Piece[], areas: ReadonlyArray<Poly & { tone: Tone; rough: number }>,
+  square: Box, boxes: readonly Box[], detail: StreetDetail, nodes: ReadonlyArray<JunctionNode>,
+): FlatStreets {
+  const cut = [boxPath(square)]
+  const coarse = detail === 'majors'
+  const surfaces: StreetSurface[] = []
+  const add = (polys: Poly[], tone: Tone, rough: number): void => { if (polys.length > 0) surfaces.push({ polys, tone, rough }) }
+  if (!coarse) {
+    const byTone = new Map<string, { tone: Tone; rough: number; paths: Paths }>()
+    for (const a of areas) {
+      const key = a.tone.join()
+      let g = byTone.get(key)
+      if (!g) byTone.set(key, g = { tone: a.tone, rough: a.rough, paths: [] })
+      for (const [ring, hole] of [[a.outer, false], ...a.holes.map((h) => [h, true] as const)] as Array<[Pt[], boolean]>) {
+        const p = ring.map(int)
+        if (Clipper.Orientation(p) === hole) p.reverse()
+        g.paths.push(p)
+      }
+    }
+    // The district draws the part of a square inside its box.
+    const district = boxes.map(boxPath)
+    for (const g of byTone.values()) add(surface(g.paths, cut, district, 0), g.tone, g.rough)
+    const paved = pieces.filter((p) => p.line.paveM > 0)
+    add(surface(ribbons(paved, (l) => l.paveM, false), cut, [], KERB_RADIUS_M * 2), SIDEWALK_TONE, PAVED_ROUGH)
+  }
+  const groups = new Map<number, Piece[]>()
+  for (const p of pieces) {
+    const list = groups.get(p.line.rank)
+    if (list) list.push(p); else groups.set(p.line.rank, [p])
+  }
+  const paved = coarse ? [] : combine(ClipType.ctUnion, ribbons(pieces.filter((p) => p.line.paveM > 0), (l) => l.paveM, true), [])
+  for (const [rank, list] of [...groups].sort((a, b) => a[0] - b[0])) {
+    const byTone = new Map<string, Piece[]>()
+    for (const p of list) { const k = p.line.tone.join(); (byTone.get(k) ?? byTone.set(k, []).get(k)!).push(p) }
+    for (const same of byTone.values()) {
+      const l = same[0].line
+      // A footway mapped along a street lies on its pavement: only what is off it is a path.
+      const walk = rank < RANK.service
+      add(surface(ribbons(same, () => 0, coarse || walk), cut, walk ? paved : [], walk || coarse || l.kind === 'rail' ? 0 : KERB_RADIUS_M), l.tone, l.rough)
+    }
+  }
+  return { surfaces, paint: coarse ? [] : paintLines(pieces, nodes, square) }
+}
+
+/** The outline of a set of ribbons of one width each, cut to the cell (city-decks). */
+export function ribbonOutline(pieces: readonly Piece[], square: Box): Poly[] {
+  return surface(ribbons(pieces, () => 0, false), [boxPath(square)], [], KERB_RADIUS_M)
+}
+
+// ── Paint ─────────────────────────────────────────────────────────────────────
+
+/** Where three or more carriageway arms meet: no line is painted across it. */
+export interface JunctionNode { x: number; y: number; radiusM: number }
+
+export function junctionNodes(lines: ReadonlyArray<{ line: StreetLine; pts: Pt[] }>): JunctionNode[] {
+  const at = new Map<string, { p: Pt; arms: number; half: number }>()
+  for (const { line, pts } of lines) {
+    if (line.kind !== 'road' || line.cls !== 'vehicular') continue
+    pts.forEach((p, i) => {
+      const key = `${line.pts[i].x},${line.pts[i].y}`
+      const n = at.get(key) ?? { p, arms: 0, half: 0 }
+      n.arms += i === 0 || i === pts.length - 1 ? 1 : 2
+      n.half = Math.max(n.half, line.halfM)
+      at.set(key, n)
+    })
+  }
+  return [...at.values()].filter((n) => n.arms >= 3).map((n) => ({ ...n.p, radiusM: n.half + 2 }))
+}
+
+/** Lane lines a one-way carriageway of this width would carry, as offsets from its axis. */
+function laneOffsets(halfM: number): number[] {
+  const n = Math.round((2 * halfM - 0.6) / 3.2)
+  return Array.from({ length: Math.max(0, n - 1) }, (_, i) => -halfM + (2 * halfM * (i + 1)) / n)
+}
+
+function strip(a: Pt, b: Pt, half: number, off: number): Pt[] {
+  const l = Math.hypot(b.x - a.x, b.y - a.y) || 1
+  const nx = -(b.y - a.y) / l, ny = (b.x - a.x) / l
+  return [
+    { x: a.x + nx * (off - half), y: a.y + ny * (off - half) }, { x: b.x + nx * (off - half), y: b.y + ny * (off - half) },
+    { x: b.x + nx * (off + half), y: b.y + ny * (off + half) }, { x: a.x + nx * (off + half), y: a.y + ny * (off + half) },
+  ]
+}
+
+export function paintLines(pieces: readonly Piece[], nodes: readonly JunctionNode[], square: Box): Pt[][] {
+  const out: Pt[][] = []
+  const inside = (p: Pt): boolean => p.x >= square.x0 && p.x < square.x1 && p.y >= square.y0 && p.y < square.y1
+  for (const { line, pts, at: from } of pieces) {
+    if (line.kind !== 'road' || line.cls !== 'vehicular') continue
+    const lanes = line.oneway && line.rank >= RANK.tertiary ? laneOffsets(line.halfM) : []
+    const centre = !line.oneway && 2 * line.halfM >= CENTRE_LINE_MIN_WIDTH_M
+    if (!centre && lanes.length === 0) continue
+    const near = nodes.filter((n) => n.x > square.x0 - 60 && n.x < square.x1 + 60 && n.y > square.y0 - 60 && n.y < square.y1 + 60)
+    for (const run of cutLine(pts, (p) => inside(p) && !near.some((n) => Math.hypot(n.x - p.x, n.y - p.y) < n.radiusM))) {
+      if (centre) for (let i = 1; i < run.pts.length; i++) out.push(strip(run.pts[i - 1], run.pts[i], LINE_HALF_M, 0))
+      if (lanes.length === 0) continue
+      // Phase from the line's own start, so a dash cut by a cell border goes on in the next.
+      for (const dash of cutLine(run.pts, (_p, _d, at) => (from + run.at + at) % (DASH_M + GAP_M) < DASH_M, 1)) {
+        for (let i = 1; i < dash.pts.length; i++) for (const off of lanes) out.push(strip(dash.pts[i - 1], dash.pts[i], LANE_HALF_M, off))
+      }
+    }
+  }
+  return out
+}
+
+/** Open Douglas–Peucker, for the far level. */
+export function simplifyLine(pts: readonly Pt[], tol: number): Pt[] {
+  if (pts.length < 3) return pts.slice()
+  const keep = new Uint8Array(pts.length)
+  keep[0] = keep[pts.length - 1] = 1
+  const stack: Array<[number, number]> = [[0, pts.length - 1]]
+  while (stack.length > 0) {
+    const [a, b] = stack.pop()!
+    let worst = tol, at = -1
+    for (let i = a + 1; i < b; i++) { const d = nearSegment(pts[i], pts[a], pts[b]); if (d > worst) { worst = d; at = i } }
+    if (at > 0) { keep[at] = 1; stack.push([a, at], [at, b]) }
+  }
+  return pts.filter((_, i) => keep[i])
+}

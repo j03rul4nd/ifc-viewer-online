@@ -132,7 +132,7 @@ try {
           globalThis.__ifcViewer.setCameraLookAt({ x: px, y, z: pz }, { x: s.x, y: street ? s.g + 1.2 : s.g, z: s.z }, false)
         }, { px, pz, s, up: c.up, dist, street: v === 'street' })
         await sleep(1500); await stable(page, 12_000); await sleep(700)
-        if (args.debug) console.log(JSON.stringify(await page.evaluate(() => { const t = globalThis.__geoTerrain?.(); const d = t?.detailDebug?.(); return { zoom: t?.zoom, slots: d?.slots, painted: d?.painted, wanted: d?.wanted, err: d?.lastError, vis: document.visibilityState } })))
+        if (args.debug) console.log(JSON.stringify(await page.evaluate(() => { const t = globalThis.__geoTerrain?.(); const d = t?.detailDebug?.(); return { zoom: t?.zoom, slots: d?.slots, painted: d?.painted, wanted: d?.wanted, err: d?.lastError, vis: document.visibilityState, city: globalThis.__geoSystem.getCityStats?.() } })))
         if (args.wait) await sleep(+args.wait)
         if (args.who) console.log(JSON.stringify(await page.evaluate(async (s) => {
           const root = globalThis.__geoSystem.getContextRoot(); let top = root; while (top.parent) top = top.parent
