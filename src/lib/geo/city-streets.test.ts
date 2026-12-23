@@ -57,7 +57,7 @@ const straight = (from: number, to: number): { line: StreetLine; pts: Pt[] } => 
 describe('city-streets: surfaces', () => {
   it.each(Object.keys(SITES) as Site[])('%s: no overlap, no hole and no inverted triangle inside a tone', (s) => {
     const { surfaces } = surfacesOf(s)
-    expect(surfaces.length).toBeGreaterThan(3)
+    expect(surfaces.length).toBeGreaterThan(2)
     for (const surface of surfaces) for (const poly of surface.polys) {
       const { pts, faces } = triangulatePoly(poly)
       let sum = 0

@@ -457,7 +457,8 @@ export function flatStreets(
   }
   const groups = new Map<string, Piece[]>()
   for (const p of pieces) {
-    const key = `${p.line.rank}|${p.line.tone.join()}`, list = groups.get(key)
+    // Tarmac is one surface whatever the class of street, as it is in the district.
+    const key = p.line.tone === ASPHALT_TONE ? 'asphalt' : `${p.line.rank}|${p.line.tone.join()}`, list = groups.get(key)
     if (list) list.push(p); else groups.set(key, [p])
   }
   const lay = (walk: boolean): void => {
