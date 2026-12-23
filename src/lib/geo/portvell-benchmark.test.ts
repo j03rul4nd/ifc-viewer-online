@@ -432,6 +432,7 @@ describe('Port Vell benchmark · the probe list stays honest', () => {
       .filter((p) => p.input === 0)
       .map((p) => p.key)
       .sort()
-    expect(absent).toEqual(['railways'])
+    // The capture predates the query asking for lifts and metro entrances.
+    expect(absent).toEqual(['lifts', 'metroEntrances', 'railways'])
   })
 })

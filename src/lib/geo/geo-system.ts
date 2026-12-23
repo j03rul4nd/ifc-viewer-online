@@ -46,6 +46,7 @@ import {
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
 import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
+import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
 import { landmarksIn, landmarksByPosition, loadLandmark, buildLandmarkLayer, replacedFeatureIds, type Landmark } from './landmarks'
@@ -3209,7 +3210,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       case 'furniture': {
         const built = await buildFurnitureLayerSliced(features, streetOpts, { alive })
         if (built === undefined) return undefined
-        return { objects: built ? [built.object] : [] }
+        // Metro entrances, underpass stairs and street lifts (metro-entrance).
+        const access = await buildEntranceLayerSliced(features, streetOpts, { alive })
+        if (access === undefined) return undefined
+        return { objects: [built, access].flatMap((b) => (b ? [b.object] : [])) }
       }
       case 'barrier': {
         const built = await buildBarrierLayerSliced(features, streetOpts, { alive })
@@ -3569,7 +3573,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (!(o as THREE.Mesh).isMesh) return
       // Decals (contact shadows) neither cast nor take the sun's shadow.
       const decal = !!o.userData.noShadow
-      o.castShadow = role.cast && !decal
+      o.castShadow = role.cast && !decal && !o.userData.receiveOnly
       o.receiveShadow = role.receive && !decal
     })
     geoRoot!.add(object)

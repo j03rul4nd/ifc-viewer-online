@@ -34,6 +34,14 @@
     "metro-plaza": { "box": "espanya", "lat": 41.375182, "lon": 2.150283, "heading": 300, "what": "Barcelona, Plaça d'Espanya: metro entrances on every side" },
     "puente-agua": { "box": "paris", "lat": 48.86345, "lon": 2.30155, "heading": 20, "what": "Paris, Pont de l'Alma: bridge over the Seine, quays and underpass" },
     "tranvia": { "box": "zurich", "lat": 47.37685, "lon": 8.5438, "heading": 20, "what": "Zürich, Central: tram tracks through a junction, river beside it" },
-    "tokio-elevada": { "box": "tokyo", "lat": 35.65775, "lon": 139.7022, "heading": 60, "what": "Tokyo, Shibuya: elevated expressway over a street, left-hand traffic" }
+    "tokio-elevada": { "box": "tokyo", "lat": 35.65775, "lon": 139.7022, "heading": 60, "what": "Tokyo, Shibuya: elevated expressway over a street, left-hand traffic" },
+    "metro-boca": { "box": "espanya", "lat": 41.37523, "lon": 2.15024, "heading": 70, "dist": { "bird": 45, "mid": 14, "street": 9 }, "what": "Barcelona, Plaça d'Espanya: one metro entrance and its lift, close" },
+    "metro-acera": { "box": "espanya", "lat": 41.374825, "lon": 2.15008, "heading": 25, "dist": { "bird": 45, "mid": 14, "street": 9 }, "what": "Barcelona, Plaça d'Espanya: metro entrance beside the carriageway, close" },
+    "escalera-mecanica": { "box": "carmel", "lat": 41.42055, "lon": 2.15114, "heading": 199, "dist": { "bird": 80, "mid": 24, "street": 13 }, "what": "Barcelona, Carrer de l'Hortal: outdoor escalators up a street, seen from below" },
+    "escalera-rampa": { "box": "carmel", "lat": 41.41179, "lon": 2.14759, "heading": 43, "dist": { "bird": 80, "mid": 24, "street": 13 }, "what": "Barcelona, Baixada de Briz: steps with a wheelchair ramp beside them, seen from below" },
+    "metro-facana": { "box": "tokyo", "lat": 35.659367, "lon": 139.701766, "heading": 150, "dist": { "bird": 60, "mid": 18, "street": 11 }, "what": "Tokyo, Shibuya: station entrances inside buildings and on narrow pavements" },
+    "metro-dentro": { "box": "espanya", "lat": 41.374845, "lon": 2.15009, "heading": 205, "dist": { "bird": 30, "mid": 9, "street": 8 }, "what": "Barcelona, Plaça d'Espanya: the same entrance from behind, down its steps" },
+    "escalera-calle": { "box": "carmel", "lat": 41.41232, "lon": 2.15578, "heading": 331, "dist": { "bird": 80, "mid": 30, "street": 16 }, "what": "Barcelona, Carrer de Santa Elionor: 92 mapped steps between houses, seen from below" },
+    "escalera-parque": { "box": "carmel", "lat": 41.41535, "lon": 2.15451, "heading": 317, "dist": { "bird": 80, "mid": 30, "street": 14 }, "what": "Barcelona, El Coll: foot of the 307 steps, seen from below" }
   }
 }
