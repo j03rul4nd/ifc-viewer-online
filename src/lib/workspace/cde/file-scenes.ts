@@ -5,7 +5,7 @@
 // postMessage API the SDK uses (load-bytes, add-pointcloud, set-site,
 // add-layer), so no format gets a second loader.
 //
-// What the viewer cannot show yet (E57 scans, GeoTIFF/DEM, 3D Tiles, WMS/WMTS/
+// What the viewer cannot show yet (GeoTIFF/DEM, 3D Tiles, WMS/WMTS/
 // XYZ overlays) stays in the scene as a reference, said plainly, rather than
 // being dropped silently. Terrain then comes from the viewer's own elevation
 // providers and the basemap from its map.
@@ -19,19 +19,19 @@ import { cleanViews, type SceneView } from '../scenes/views'
 /** How one file joins a scene. */
 export type SceneRole =
   | 'model'        // IFC → ifcviewer:load-bytes
-  | 'cloud'        // LAS/LAZ/PLY/XYZ/PTS/PCD → ifcviewer:add-pointcloud
+  | 'cloud'        // E57/LAS/LAZ/PLY/XYZ/PTS/PCD → ifcviewer:add-pointcloud
   | 'vector'       // GeoJSON / KML / GPX → ifcviewer:add-layer { geojson }
   | 'wfs'          // WFS link → ifcviewer:add-layer { wfs }
   | 'geojson-url'  // GeoJSON URL → ifcviewer:add-layer { url }
   | 'reference'    // recognised, not drawn yet
 
 /** Why a file is reference-only, for the line under it. */
-export type ReferenceReason = 'e57' | 'dem' | 'tiles3d' | 'raster-service'
+export type ReferenceReason = 'dem' | 'tiles3d' | 'raster-service'
 
 export function sceneRole(f: Pick<CdeFile, 'type' | 'name' | 'service'>): { role: SceneRole; reason?: ReferenceReason } | null {
   const n = f.name.toLowerCase()
   if (f.type === 'ifc') return /\.(ifc|ifczip)$/.test(n) ? { role: 'model' } : null
-  if (f.type === 'pointcloud') return n.endsWith('.e57') ? { role: 'reference', reason: 'e57' } : { role: 'cloud' }
+  if (f.type === 'pointcloud') return { role: 'cloud' }
   if (f.type === 'vector') return { role: 'vector' }
   if (f.type === 'raster') return { role: 'reference', reason: 'dem' }
   if (f.type === 'tiles') return { role: 'reference', reason: 'tiles3d' }

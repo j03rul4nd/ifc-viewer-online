@@ -5875,7 +5875,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     faqs: [
       {
         q: "¿Qué formatos pueden compartir escena?",
-        a: "Modelos IFC, nubes de puntos en LAS, LAZ, COPC, PLY, PCD y XYZ, hojas DXF y PDF, y dispositivos en vivo vinculados a elementos IFC. E57 y los formatos propietarios de escáner aún no se leen.",
+        a: "Modelos IFC, nubes de puntos en LAS, LAZ, COPC, E57, PLY, PCD y XYZ, hojas DXF y PDF, y dispositivos en vivo vinculados a elementos IFC. Los formatos propietarios de escáner, como RCP o FLS, no se leen: expórtalos a E57 o LAS.",
       },
       {
         q: "¿Cuánto admite?",
@@ -5919,7 +5919,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         headers: ["Fuente", "Responde a", "Se lee de"],
         rows: [
           ["Modelo IFC", "Qué se diseñó, con sus propiedades", "IFC 2x3, 4, 4.3"],
-          ["Nube de puntos", "Qué hay realmente", "LAS, LAZ, COPC, PLY, PCD, XYZ"],
+          ["Nube de puntos", "Qué hay realmente", "E57, LAS, LAZ, COPC, PLY, PCD, XYZ"],
           ["Plano", "Qué dice el dibujo", "DXF, PDF o cortado del IFC"],
           ["Dispositivo en vivo", "Qué está pasando ahora", "Fuentes en vivo vinculadas a elementos"],
         ],

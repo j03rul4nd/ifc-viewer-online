@@ -48,7 +48,9 @@ export function renderPointCover(sample: { positions: Float32Array; colors?: Uin
   if (typeof document === 'undefined') return null
   const canvas = document.createElement('canvas')
   canvas.width = px; canvas.height = px
-  const ctx = canvas.getContext('2d')
+  // On the CPU: reading a GPU canvas back waits for every upload queued before it,
+  // which right after a big scan froze the page for seconds.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) return null
   ctx.fillStyle = '#100F0C' // theme-allow-color: drawn into a cover picture
   ctx.fillRect(0, 0, px, px)

@@ -5,7 +5,7 @@
   "load": {
     "another": "Weitere hinzufügen",
     "drop": "Scan hier ablegen oder auswählen",
-    "formats": "LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
+    "formats": "E57 · LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
     "hint": "Wird in Ihrem Browser gelesen. Nichts wird hochgeladen.",
     "parsingShort": "Wird gelesen…"
   },
@@ -113,7 +113,8 @@
     "pointsDrawn": "{{drawn}} von {{total}} gezeichnet",
     "chunks": "{{count}} Blöcke",
     "memory": "{{mb}} MB auf der GPU",
-    "truncated": "Bei {{count}} Punkten gestoppt — die Datei enthält mehr, als dieser Viewer gleichzeitig im Speicher hält.",
+    "truncated": "{{count}} Punkte werden angezeigt. Die Datei enthält mehr, als dieser Viewer gleichzeitig im Speicher hält.",
+    "truncatedOf": "{{count}} von {{total}} Punkten werden angezeigt. Die Datei enthält mehr, als dieser Viewer gleichzeitig im Speicher hält.",
     "noModel": "Kein IFC-Modell geladen — der Scan steht für sich allein.",
     "partial": "Ein Teil dieses Scans konnte nicht gelesen werden und fehlt in der Ansicht. Was Sie sehen, ist unvollständig.",
     "budget": "Punktbudget: {{used}} von {{max}}",
@@ -249,8 +250,7 @@
     "hidden": "Ausgeblendet"
   },
   "unsupported": {
-    "e57": "E57 wird noch nicht unterstützt. Exportieren Sie den Scan aus Ihrer Scanner-Software als LAS oder PLY.",
-    "proprietary": "Das ist eine scannereigene Projektdatei. Exportieren Sie sie zuerst als LAS oder PLY.",
+    "proprietary": "Das ist eine scannereigene Projektdatei. Exportieren Sie sie zuerst als E57, LAS oder PLY.",
     "unknown": "Diesen Dateityp kann dieser Viewer nicht als Punktwolke lesen."
   },
   "error": {
@@ -282,6 +282,12 @@
     "pcdEncoding": "Diese PCD nutzt eine Datenkodierung, die dieser Leser nicht behandelt.",
     "pcdCompressed": "Der komprimierte PCD-Inhalt konnte nicht dekodiert werden. Die Datei ist möglicherweise abgeschnitten.",
     "pcdMalformed": "Der PCD-Header konnte nicht gelesen werden.",
+    "notE57": "Das sieht nicht nach einer E57-Datei aus.",
+    "e57Truncated": "Die E57-Datei ist unvollständig. Wahrscheinlich wurde der Download oder das Kopieren abgebrochen: Holen Sie die Datei noch einmal.",
+    "e57Checksum": "Die E57-Datei ist beschädigt: Ein Teil der Daten passt nicht zur Prüfsumme. Kopieren oder exportieren Sie sie noch einmal.",
+    "e57Malformed": "Der Aufbau der E57-Datei konnte nicht gelesen werden. Exportieren Sie sie noch einmal aus Ihrer Scanner-Software.",
+    "e57Unsupported": "Diese E57-Datei speichert ihre Punkte in einer Form, die der Viewer nicht liest. Exportieren Sie sie noch einmal als Standard-E57 oder als LAS.",
+    "e57NoXyz": "Die Scans in dieser E57-Datei enthalten keine Punktkoordinaten.",
     "alignFailed": "Der Scan wurde gelesen, aber seine Platzierung ließ sich nicht bestimmen. Er bleibt unplatziert."
   },
   "tabs": {
@@ -340,7 +346,7 @@
     "issue": {
       "failed": "Diese Datei konnte nicht geöffnet werden.",
       "partial": "Ein Teil des Scans war nicht lesbar – die Ansicht ist unvollständig.",
-      "truncated": "Nur ein Teil der Datei passt in den Speicher, der Scan wurde gekürzt.",
+      "truncated": "Die ganze Datei passt nicht in den Speicher, daher wird ein Teil der Punkte nicht angezeigt.",
       "upAxisGuessed": "Die Datei gibt die Hochachse nicht an. Liegt der Scan auf der Seite, drehen Sie ihn.",
       "colorUnavailable": "Die Datei hat keine Daten für den aktuellen Farbmodus und wird flach gezeichnet.",
       "hidden": "Dieser Scan ist ausgeblendet.",
@@ -411,7 +417,7 @@
       "label": "Lädt nicht",
       "hint": "Häufige Ursachen"
     },
-    "brokenTips": "Gelesen werden LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. E57 und Scannerprojekte (RCP, FLS, LSPROJ) zuerst als LAS oder PLY exportieren. Manche LAZ nutzen eine LASzip-Variante, die Browser nicht dekodieren – als LAS oder COPC neu speichern. Sehr große Dateien vorher zuschneiden oder ausdünnen."
+    "brokenTips": "Gelesen werden E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. Scannerprojekte (RCP, FLS, LSPROJ) zuerst als LAS oder PLY exportieren. Manche LAZ nutzen eine LASzip-Variante, die Browser nicht dekodieren – als LAS oder COPC neu speichern. Sehr große Dateien vorher zuschneiden oder ausdünnen."
   },
   "analyze": {
     "recipes": {

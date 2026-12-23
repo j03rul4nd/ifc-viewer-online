@@ -27,3 +27,5 @@ public/JapaneseTemple.ifc text eol=lf
 
 # Generated Shopify extension: the generator writes LF and checks it byte for byte.
 integrations/shopify/app/extensions/** text eol=lf
+# E57 fixtures: every page carries a checksum, never line-converted
+src/lib/pointcloud/__fixtures__/e57/*.e57 binary

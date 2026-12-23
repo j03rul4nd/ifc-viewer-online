@@ -256,7 +256,7 @@
         "desc": "共有された .scene.json。開くと現在のシーンが置き換わります。"
       }
     },
-    "pointcloudNote": "E57、ReCap、FAROの場合は、先にLAS、LAZ、PLYでエクスポートしてください。",
+    "pointcloudNote": "ReCapやFAROのプロジェクトの場合は、先にE57、LAS、LAZでエクスポートしてください。",
     "action": {
       "samples": "サンプル",
       "liveAndDemo": "カメラ・画面・デモ",

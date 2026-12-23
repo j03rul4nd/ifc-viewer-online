@@ -5020,7 +5020,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     faqs: [
       {
         q: "哪些格式可以共用一个场景?",
-        a: "IFC 模型,LAS、LAZ、COPC、PLY、PCD 和 XYZ 点云,DXF 和 PDF 图纸,以及绑定到 IFC 构件的实时设备。E57 和扫描仪专有格式暂不支持。",
+        a: "IFC 模型,LAS、LAZ、COPC、E57、PLY、PCD 和 XYZ 点云,DXF 和 PDF 图纸,以及绑定到 IFC 构件的实时设备。RCP、FLS 等扫描仪专有格式不支持,请先导出为 E57 或 LAS。",
       },
       { q: "能容纳多少内容?", a: "取决于你的设备,因为一切都在设备上运行。COPC 点云按视图流式加载,查看器会在显卡上控制点数预算。我们没有公布固定上限。" },
       { q: "点云和模型会自动对齐吗?", a: "只有坐标一致时才会。否则请在点云面板中手动对齐。从场景剖切的图纸已经与模型重合。" },
@@ -5047,7 +5047,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         headers: ["来源", "回答", "读取自"],
         rows: [
           ["IFC 模型", "设计了什么,以及属性", "IFC 2x3, 4, 4.3"],
-          ["点云", "现场实际有什么", "LAS, LAZ, COPC, PLY, PCD, XYZ"],
+          ["点云", "现场实际有什么", "E57, LAS, LAZ, COPC, PLY, PCD, XYZ"],
           ["图纸", "图纸上怎么说", "DXF、PDF 或从 IFC 剖切"],
           ["实时设备", "现在正在发生什么", "绑定到构件的实时来源"],
         ],

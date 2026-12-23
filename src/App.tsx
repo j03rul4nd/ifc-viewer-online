@@ -2793,7 +2793,7 @@ export default function App() {
       void i18n.loadNamespaces('pointcloud').then(() => {
         toast(`${namesOf(d.files)}: ${i18n.t(`pointcloud:${d.reasonKey}` as never)}`, 'warning', { duration: 9000 })
       })
-      trackDataRefused({ reason: d.reasonKey === 'unsupported.e57' ? 'e57' : 'proprietary', via })
+      trackDataRefused({ reason: 'proprietary', via })
     }
     // A weather file belongs to the solar analysis: it waits in the store for
     // the panel to read, and the panel opens. It needs a building to stand on —

@@ -129,7 +129,7 @@
   "scene": {
     "title": "In this scene",
     "frame": "Frame all",
-    "empty": "Nothing here yet. Drop an IFC, a scan (LAS, LAZ, PLY…) or a DXF on the viewer: they share one scene and one coordinate system.",
+    "empty": "Nothing here yet. Drop an IFC, a scan (E57, LAS, LAZ…) or a DXF on the viewer: they share one scene and one coordinate system.",
     "models": "IFC models ({{count}})",
     "scans": "Point clouds ({{count}})",
     "show": "Show {{name}}",

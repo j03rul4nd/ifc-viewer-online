@@ -5,7 +5,7 @@
   "load": {
     "another": "Aggiungine un'altra",
     "drop": "Trascina qui una scansione, o sfoglia",
-    "formats": "LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
+    "formats": "E57 · LAS · LAZ · COPC · PLY · PCD · XYZ · PTS · CSV",
     "hint": "Elaborata nel tuo browser. Non viene caricato nulla.",
     "parsingShort": "Lettura…"
   },
@@ -113,7 +113,8 @@
     "pointsDrawn": "{{drawn}} di {{total}} disegnati",
     "chunks": "{{count}} blocchi",
     "memory": "{{mb}} MB sulla GPU",
-    "truncated": "Fermato a {{count}} punti — il file ne contiene più di quanti questo visualizzatore ne tenga in memoria contemporaneamente.",
+    "truncated": "Vengono mostrati {{count}} punti. Il file ne contiene più di quanti questo visualizzatore ne tenga in memoria contemporaneamente.",
+    "truncatedOf": "Vengono mostrati {{count}} punti su {{total}}. Il file ne contiene più di quanti questo visualizzatore ne tenga in memoria contemporaneamente.",
     "noModel": "Nessun modello IFC caricato — la scansione è posizionata da sola.",
     "partial": "Una parte di questa scansione non è stata letta e manca dalla vista. Quello che vedi è incompleto.",
     "budget": "Budget di punti: {{used}} di {{max}}",
@@ -249,8 +250,7 @@
     "hidden": "Nascosta"
   },
   "unsupported": {
-    "e57": "E57 non è ancora supportato. Esporta la scansione come LAS o PLY dal software dello scanner.",
-    "proprietary": "Questo è un file di progetto nativo dello scanner. Esportalo prima come LAS o PLY.",
+    "proprietary": "Questo è un file di progetto nativo dello scanner. Esportalo prima come E57, LAS o PLY.",
     "unknown": "Questo tipo di file non è una nuvola di punti che questo visualizzatore sappia leggere."
   },
   "error": {
@@ -282,6 +282,12 @@
     "pcdEncoding": "Questo PCD usa una codifica dei dati che questo lettore non gestisce.",
     "pcdCompressed": "Non è stato possibile decodificare il corpo compresso del PCD. Il file potrebbe essere troncato.",
     "pcdMalformed": "Non è stato possibile leggere l'intestazione PCD.",
+    "notE57": "Non sembra un file E57.",
+    "e57Truncated": "Il file E57 è incompleto. Probabilmente il download o la copia si è interrotto: recuperalo di nuovo.",
+    "e57Checksum": "Il file E57 è danneggiato: parte dei dati non corrisponde al checksum. Copialo o esportalo di nuovo.",
+    "e57Malformed": "Non è stato possibile leggere la struttura del file E57. Esportalo di nuovo dal software dello scanner.",
+    "e57Unsupported": "Questo file E57 salva i punti in un modo che il visualizzatore non legge. Esportalo di nuovo come E57 standard o come LAS.",
+    "e57NoXyz": "Le scansioni di questo file E57 non hanno coordinate dei punti.",
     "alignFailed": "La scansione è stata letta, ma non è stato possibile calcolarne il posizionamento. È rimasta non posizionata."
   },
   "tabs": {
@@ -340,7 +346,7 @@
     "issue": {
       "failed": "Impossibile aprire questo file.",
       "partial": "Parte della nuvola non è leggibile: ciò che vedi è incompleto.",
-      "truncated": "Solo una parte del file entra in memoria, quindi la nuvola è stata tagliata.",
+      "truncated": "Il file intero non entra in memoria, quindi una parte dei punti non viene mostrata.",
       "upAxisGuessed": "Il file non indica l'asse verticale. Se sembra sdraiata, ruotala.",
       "colorUnavailable": "Il file non ha dati per la modalità colore attuale e appare piatto.",
       "hidden": "Questa nuvola è nascosta.",
@@ -411,7 +417,7 @@
       "label": "Non si carica",
       "hint": "Cause comuni"
     },
-    "brokenTips": "Si leggono LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. E57 e i progetti scanner (RCP, FLS, LSPROJ) vanno prima esportati in LAS o PLY. Alcuni LAZ usano una variante LASzip che i browser non decodificano: salvali come LAS o COPC. File molto grandi: ritagliali o decimali prima."
+    "brokenTips": "Si leggono E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. I progetti scanner (RCP, FLS, LSPROJ) vanno prima esportati in LAS o PLY. Alcuni LAZ usano una variante LASzip che i browser non decodificano: salvali come LAS o COPC. File molto grandi: ritagliali o decimali prima."
   },
   "analyze": {
     "recipes": {

@@ -129,7 +129,7 @@
   "scene": {
     "title": "En esta escena",
     "frame": "Encuadrar todo",
-    "empty": "Aún no hay nada. Suelta en el visor un IFC, una nube (LAS, LAZ, PLY…) o un DXF: comparten una escena y un mismo sistema de coordenadas.",
+    "empty": "Aún no hay nada. Suelta en el visor un IFC, una nube (E57, LAS, LAZ…) o un DXF: comparten una escena y un mismo sistema de coordenadas.",
     "models": "Modelos IFC ({{count}})",
     "scans": "Nubes de puntos ({{count}})",
     "show": "Mostrar {{name}}",
