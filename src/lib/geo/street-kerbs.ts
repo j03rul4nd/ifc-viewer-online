@@ -95,11 +95,17 @@ export function kerbRuns(line: KerbLine, near: (p: P2, q: P2) => CrossingAxis[])
     }
   }
   const total = station[segs]
+  // A kerb round several blocks is thousands of points and a hundred drops:
+  // asked in order along it, each point looks only at the drops about it.
+  const reach = Math.max(0, ...drops.map((d) => d.half)) + DROP_FLARE_M
+  const about = (line.closed ? drops.flatMap((d) => [d, { ...d, s: d.s - total }, { ...d, s: d.s + total }]) : [...drops])
+    .sort((p, q) => p.s - q.s)
+  let from = 0
   const heightAt = (s: number): number => {
     let h = KERB_HEIGHT_M
-    for (const d of drops) {
-      let gap = Math.abs(s - d.s)
-      if (line.closed) gap = Math.min(gap, total - gap)
+    while (from < about.length && about[from].s < s - reach) from++
+    for (let i = from; i < about.length && about[i].s <= s + reach; i++) {
+      const d = about[i], gap = Math.abs(s - d.s)
       const k = Math.max(0, Math.min(1, (gap - d.half) / DROP_FLARE_M))
       h = Math.min(h, DROPPED_KERB_M + (KERB_HEIGHT_M - DROPPED_KERB_M) * k)
     }

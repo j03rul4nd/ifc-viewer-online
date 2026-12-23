@@ -68,7 +68,7 @@ import {
   mitredBorders, roadNetworkSteps, trimPolyline,
   type NetworkWay, type RoadNetwork, type RoadRibbon, type RoadSpan,
 } from './road-network'
-import { buildFootprintIndex, clearCentreline, type FootprintIndex } from './road-clearance'
+import { buildFootprintIndex, clearCentreline, type FootprintIndex, reachTo } from './road-clearance'
 import { pavementRings, type PavementSide } from './street-pavement'
 import {
   islandSurfaces, streetSurfaceSteps, stripRings, triangulateSurface,
@@ -1658,6 +1658,8 @@ const SURFACE_TRIANGLES_PER_STEP = 1000
 const KERB_VERGE_M = 0.5
 /** How much wider than usual a pavement may be found, up to the façade, metres. */
 const PAVEMENT_STRETCH_M = 5
+/** The most a one-way street may stop short of another and still run into it, metres. */
+const SHORT_WAY_M = 4
 /** And how much towards a kerb, where a sidewalk is mapped well back from it. */
 const KERB_STRETCH_M = 11
 
@@ -1894,6 +1896,7 @@ export function* linearLayerSteps(
   }) : null
   const toLocal = (p: { x: number; y: number }): { x: number; y: number } =>
     ({ x: (p.x - linearOrigin.nx) / mToN, y: (p.y - linearOrigin.ny) / mToN })
+  yield
   const featureById = new Map(features.map(f=>[f.id,f]))
   const liftCentres = features.filter(f=>f.style.accessKind==='elevator' && f.point
     && opts.vertical && connectedDeck(accessPoint(f.point),features,opts.vertical,mToN)).map(f=>accessPoint(f.point!))
@@ -1936,8 +1939,11 @@ export function* linearLayerSteps(
   }
 
   // Typed, growing sinks — see growable-array for the 1.5 s this saves.
-  const positions = new GrowableArray('f64')
-  const colors = new GrowableArray('f32')
+  // Sized by what a mapped street usually takes, because growing copies tens of
+  // megabytes at once; what is never written is never backed by memory.
+  const room = kind === 'road' ? Math.min(6_000_000, 8192 + 1600 * features.reduce((n, f) => n + (f.kind === 'road' ? 1 : 0), 0)) : undefined
+  const positions = new GrowableArray('f64', room)
+  const colors = new GrowableArray('f32', room)
   /** Where to stand an overhead line mast, for electrified track. */
   const masts: Mast[] = []
   let count = 0
@@ -2883,11 +2889,13 @@ export function* linearLayerSteps(
    * Is a street built up on either side? Asked where nobody tagged a pavement:
    * a street between façades has one, a road between fields does not.
    */
-  const builtUp = (): ((span: RoadSpan) => boolean) => {
+  const builtUp = function* (): Steps<(span: RoadSpan) => boolean> {
     const cell = 25 * mToN
     const taken = new Set<string>()
+    let read = 0
     for (const f of features) {
       if (f.kind !== 'building' || !f.ring) continue
+      if (++read % 400 === 0) yield
       for (const p of f.ring) {
         const { nx, ny } = latLonToNormalized(p.lat, p.lon)
         taken.add(`${Math.floor(nx / cell)}:${Math.floor(ny / cell)}`)
@@ -2924,7 +2932,7 @@ export function* linearLayerSteps(
     const walkCaps: Array<{ at: P2; radius: number; key: string }> = []
     const looks = new Map<string, { tone: [number, number, number]; rough: number }>()
     const overPavement = new Set<string>()
-    const inTown = builtUp()
+    const inTown = yield* builtUp()
     yield
     const toStrip = (r: { centre: ReadonlyArray<P2>; halfWidths: ReadonlyArray<number> }): { centre: P2[]; halfWidths: number[] } =>
       ({ centre: r.centre.map(toLocal), halfWidths: r.halfWidths.map((h) => h / mToN) })
@@ -3036,6 +3044,22 @@ export function* linearLayerSteps(
     yield
     const kerbs = metric(edges)
     yield
+    // A one-way street cannot end a car's length short of the next: the way was
+    // drawn that short, so the asphalt goes on.
+    const missing: P2[][] = []
+    for (const span of nets.vehicular?.spans ?? []) {
+      if (!featureById.get(span.sourceId)?.style.oneway || !tests.vehicular!.whole(span)) continue
+      const c = span.centre, last = c.length - 1
+      for (const [arms, tip, back, half] of [[span.armsStart, c[0], c[1], span.halfWidths[0]], [span.armsEnd, c[last], c[last - 1], span.halfWidths[last]]] as const) {
+        if (arms !== 1) continue
+        const p = toLocal(tip), q = toLocal(back), l = Math.hypot(p.x - q.x, p.y - q.y) || 1, h = half / mToN
+        const d = { x: (p.x - q.x) / l, y: (p.y - q.y) / l }
+        const gap = reachTo(kerbs, { x: p.x + d.x * 0.1, y: p.y + d.y * 0.1 }, d, SHORT_WAY_M)
+        if (gap === Infinity) continue
+        const at = (u: number, v: number): P2 => ({ x: p.x + d.x * u - d.y * v, y: p.y + d.y * u + d.x * v })
+        missing.push([at(-0.2, -h), at(gap + 0.5, -h), at(gap + 0.5, h), at(-0.2, h)])
+      }
+    }
     const gardens = metric(soft)
     yield
     const asMapped = (side: PavementSide | null): PavementSide | null => side && { from: side.from, width: side.width, reach: 0 }
@@ -3054,7 +3078,7 @@ export function* linearLayerSteps(
       return [{ ...toStrip(span), link: !!st.link }]
     }))
     yield
-    const surfaces = yield* streetSurfaceSteps({ spans, caps, patches: gores.map((g) => g.outline), pavement, walks, walkCaps, overPavement, soft, floors })
+    const surfaces = yield* streetSurfaceSteps({ spans, caps, patches: [...gores.map((g) => g.outline), ...missing], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
     streetLooks = looks
     for (const c of surfaces.carriageway) {

@@ -500,8 +500,10 @@ function flareCentre(
   }
   const cum = arcLengths(centre)
   const halfWidths = new Array<number>(centre.length).fill(halfWidth)
-  if (flareStart > 0) taperHalfWidths(halfWidths, cum, true, flareStart, TAPER_WIDTHS * flareStart)
-  if (flareEnd > 0) taperHalfWidths(halfWidths, cum, false, flareEnd, TAPER_WIDTHS * flareEnd)
+  // On an edge shorter than the taper it still has to be over by the next node.
+  const reachOf = (target: number): number => Math.min(cum[cum.length - 1], TAPER_WIDTHS * target)
+  if (flareStart > 0) taperHalfWidths(halfWidths, cum, true, flareStart, reachOf(flareStart))
+  if (flareEnd > 0) taperHalfWidths(halfWidths, cum, false, flareEnd, reachOf(flareEnd))
   return { centre, halfWidths }
 }
 

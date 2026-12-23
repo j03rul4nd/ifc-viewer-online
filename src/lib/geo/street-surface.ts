@@ -411,7 +411,13 @@ export function closeOutline(raw: Paths, island: (hole: Path) => boolean = () =>
  * and its cap reach over the inner kerb and bite the island; the kerb is the
  * ring's alone. Whole rings, whatever number of ways they are drawn in.
  */
-function ringIslands(rings: Paths): Boxed[] {
+function ringIslands(ring: ReadonlyArray<SurfaceSpan>): Boxed[] {
+  if (ring.length === 0) return []
+  const ends = ring.flatMap((s) => [[s.centre[0], s.halfWidths[0]], [s.centre[s.centre.length - 1], s.halfWidths[s.halfWidths.length - 1]]] as const)
+  // Two of its pieces that turn away from the island part on the inside.
+  const joints = ends.flatMap(([p, half], i) => ends.slice(i + 1)
+    .filter(([q]) => Math.hypot(p.x - q.x, p.y - q.y) < 0.5).map(([, other]) => disc(p, Math.min(half, other))))
+  const rings = [...ring.flatMap((s) => stripRings(s.centre, s.halfWidths)), ...joints].map((r) => ccw(toPath(r)))
   return close(union(rings), SLIVER_M)
     .filter((p) => { const a = -Clipper.Area(p) / (MM * MM); return a > MIN_RING_HOLE_M2 && a < RING_ISLAND_MAX_M2 })
     .map((p) => boxed(ccw(p)))
@@ -550,8 +556,7 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
   }
 
   let n = 0
-  const islands = ringIslands(input.spans.filter((s) => s.ring)
-    .flatMap((s) => stripRings(s.centre, s.halfWidths)).map((r) => ccw(toPath(r))))
+  const islands = ringIslands(input.spans.filter((s) => s.ring))
   yield
   /** Does it run INTO an island, like the tram road that cuts a roundabout in two? */
   const enters = (line: ReadonlyArray<P2>): boolean => islands.some((b) => line.some((p) => {
