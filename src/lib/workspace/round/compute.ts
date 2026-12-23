@@ -28,6 +28,8 @@ export interface RoundInput {
   timings: RoundTimings
   /** `Round.renamed` of the round before: the ids issues were made with → the ids in `from`. */
   renamed?: Readonly<Record<string, string>>
+  /** `Round.gone` of the round before. */
+  gone?: readonly string[]
 }
 
 // ── How each rule writes its findings (workers/validator.worker) ──────────────
@@ -279,6 +281,8 @@ export function compareVersions(i: RoundInput): Comparison {
   const failsOn = new Map<string, Set<string>>()
   const failsAt = (rule: string): Set<string> => { let s = failsOn.get(rule); if (!s) { s = new Set((now.get(rule) ?? []).flatMap((p) => (p.kind === 'property' ? p.f.g ?? [] : p.kind === 'element' || p.kind === 'pair' ? idsOf(p) : []))); failsOn.set(rule, s) } return s }
   const verdict: Verdict = {
+    isGone: (g) => els.now(g).at === 'gone',
+    isHere: (g) => els.now(g).at === 'here',
     blind: (rule) => listNow(rule).blind,
     count: (rule) => listNow(rule).total,
     isProperty: (rule) => rule === EMPTY_PROPERTY,
@@ -309,7 +313,7 @@ export function compareVersions(i: RoundInput): Comparison {
     v: ROUND_VERSION, id: to.delivery.id, projectId: project.id, fromId: from?.delivery.id ?? null, stream: streamOf(to.delivery), at: i.at ?? new Date().toISOString(),
     items: items.slice(0, MAX_ITEMS), counts, ...(items.length > MAX_ITEMS ? { cut: true } : {}), model: els.model, proposals: [], quantities: els.quantities ?? null, timings: i.timings,
   }
-  const propose = (issues: readonly Issue[]): Round => { const { proposals, renamed } = proposeIssues({ project, delivery: to.delivery, issues, verdict, renamed: i.renamed ?? {} }); return { ...base, proposals, ...(Object.keys(renamed).length ? { renamed } : {}) } }
+  const propose = (issues: readonly Issue[]): Round => { const { proposals, renamed, gone } = proposeIssues({ project, delivery: to.delivery, issues, verdict, renamed: i.renamed ?? {}, gone: i.gone }); return { ...base, proposals, ...(Object.keys(renamed).length ? { renamed } : {}), ...(gone.length ? { gone } : {}) } }
   return { round: propose(i.issues), propose, count: (state, ofRule) => items.filter((x) => x.state === state && ofRule(x.rule)).length }
 }
 

@@ -15,4 +15,9 @@ describe('sanitizeAnalyticsUrl', () => {
     expect(sanitizeAnalyticsUrl('https://www.ifcvieweronline.eu/blog/ifc-validation')).toBe('https://www.ifcvieweronline.eu/blog/ifc-validation')
     expect(sanitizeAnalyticsUrl('not a url')).toBe('')
   })
+  it('a fragment that is only content leaves nothing', () => {
+    const packed = 'H4sIAAAAAAAAA62Y3XLiNhTHX0WjyUV2xmwlSza2'.repeat(3)
+    expect(sanitizeAnalyticsUrl(`https://x.eu/round/?round=1#${packed}`)).toBe('https://x.eu/round/?round')
+    expect(sanitizeAnalyticsUrl(`https://x.eu/round/#l=${packed}`)).toBe('https://x.eu/round/#l')
+  })
 })

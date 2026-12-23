@@ -1,0 +1,60 @@
+// Sending a round: what is new gets somebody, each person gets their list and the
+// client the minutes. Everything on one page, in that order.
+// /workspace/projects/<project>/round/<delivery>/send
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronLeft } from 'lucide-react'
+import { Banner, Quiet, Skeleton } from '../../../ui'
+import { saveBlob } from '../../issues/shared'
+import { openWorkspace } from '../../MyChecklist'
+import { useIssues } from '../../../../../lib/workspace/issues/store'
+import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
+import type { Round } from '../../../../../lib/workspace/round/types'
+import { partNames, partsBcf } from '../../../../../lib/workspace/round-send/parts'
+import { parcels as parcelsOf, toAssign } from '../../../../../lib/workspace/round-send/send'
+import { newest, roundPath, sortProposals } from '../view'
+import Assign from './Assign'
+import ClientMinutes, { type Paper } from './ClientMinutes'
+import People from './People'
+import { useS } from './strings'
+
+export default function SendPage({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
+  const { s } = useS(), issues = useIssues(), h = useRef<HTMLHeadingElement>(null), paper = useRef<() => Paper>(() => ({ html: '', text: '' }))
+  const [out, setOut] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false)
+  useEffect(() => { h.current?.focus({ preventScroll: true }); h.current?.scrollIntoView({ block: 'nearest' }) }, [])
+  const list = useMemo(() => (issues ? parcelsOf({ project, round, issues }) : []), [issues, project, round]), left = useMemo(() => (issues ? toAssign({ project, round, issues }).filter((x) => !out.has(x.rule)).length : 0), [issues, project, round, out])
+  const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(round.proposals).fixed.length, old = !newest(project).some((x) => x.id === d.id)
+  const base = partNames([{ who: s('Minutes'), issues: [], fresh: 0, back: 0, waiting: 0 }], { project, delivery: d, nobody: '' })[0].replace(/\.bcfzip$/, '')
+
+  const all = async (): Promise<void> => {
+    setBusy(true); setWrong(false)
+    try {
+      const [{ strToU8, zipSync }, parts] = await Promise.all([import('fflate'), partsBcf(list, { project, delivery: d, nobody: s('Without a person'), round })])
+      const files: Record<string, Uint8Array> = { [`${base}.html`]: strToU8(paper.current().html), [`${base}.txt`]: strToU8(paper.current().text) }
+      for (const p of parts) files[p.name] = new Uint8Array(await p.blob.arrayBuffer())
+      saveBlob(`${base.slice(0, base.lastIndexOf('_'))}.zip`, new Blob([zipSync(files) as BlobPart], { type: 'application/zip' }))
+    } catch { setWrong(true) }
+    setBusy(false)
+  }
+  return (
+    <div data-testid="round-send">
+      <button type="button" onClick={back} className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] mb-2 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><ChevronLeft aria-hidden size={15} />{s('Back to the round')}</button>
+      <div className="mb-5 flex flex-col sm:flex-row sm:items-end gap-3">
+        <div className="flex-1 min-w-0"><h1 ref={h} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.015em] outline-none [overflow-wrap:anywhere]">{s('Send {{label}}', { label: d.label })}</h1><p className="mt-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{project.name}</p></div>
+        {issues && !old && <Quiet className="!h-[44px] sm:!h-[34px]" disabled={busy} onClick={() => void all()}>{s('Download everything')}</Quiet>}
+      </div>
+      {wrong && <p role="alert" className="mb-4 text-[13.5px] text-[var(--danger)]">{s('The file could not be made.')}</p>}
+      {old && <Banner tone="info" title={s('There is a newer version of this model. Problems and messages are handed out from it.')} />}
+      {waiting > 0 && !old && <Banner tone="warn" title={waiting === 1 ? s('1 issue looks fixed and nobody has decided. It goes in the lists as open.') : s('{{n}} issues look fixed and nobody has decided. They go in the lists as open.', { n: waiting })} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={back}>{s('Decide first')}</Quiet>} />}
+      {!issues ? <Skeleton rows={4} /> : (
+        <div className={old ? '' : 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-10'}>
+          {!old && <div className="min-w-0 max-w-[720px]">
+            <Assign project={project} d={d} round={round} issues={issues} out={out} onOut={setOut} onMade={() => document.getElementById('send-people')?.focus({ preventScroll: true })} />
+            <People project={project} d={d} round={round} parcels={list} free={left === 0} />
+          </div>}
+          <div className="min-w-0 max-w-[820px]"><ClientMinutes project={project} d={d} round={round} issues={issues} name={base} onPaper={(make) => { paper.current = make }} /></div>
+        </div>
+      )}
+    </div>
+  )
+}

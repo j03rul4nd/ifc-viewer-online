@@ -105,17 +105,22 @@ async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n:
   return r
 }
 
-/** The ids the issues were made with → the ones in this version: from the nearest round of the chain, itself included. */
-async function renamedUpTo(p: Project, d: Delivery | undefined): Promise<Record<string, string>> {
+type Followed = Pick<Round, 'renamed' | 'gone'>
+/**
+ * What the rounds know of the elements of the issues: their ids in this version and
+ * the deleted ones. From the nearest round of the chain, itself included. All it saw
+ * deleted counts: an issue can be made after its round.
+ */
+async function followedUpTo(p: Project, d: Delivery | undefined): Promise<Followed> {
   const chain = d ? inStream(p, streamOf(d)) : []
-  for (let i = d ? chain.findIndex((x) => x.id === d.id) : -1; i >= 0; i--) { const r = await getRound(chain[i].id); if (r) return r.renamed ?? {} }
+  for (let i = d ? chain.findIndex((x) => x.id === d.id) : -1; i >= 0; i--) { const r = await getRound(chain[i].id); if (r) return { renamed: r.renamed, gone: [...(r.gone ?? []), ...r.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : []))] } }
   return {}
 }
 
-interface Before { delivery: Delivery; side: RoundSide; read: Read; renamed: Record<string, string> }
+interface Before { delivery: Delivery; side: RoundSide; read: Read; followed: Followed }
 async function sideBefore(p: Project, d: Delivery, signal: AbortSignal | undefined, onPct?: (n: number) => void): Promise<Before> {
   const read = await modelOf(d, signal, onPct)
-  return { delivery: d, side: { delivery: d, findings: await getFindings(d.id), snapshot: read.snapshot }, read, renamed: await renamedUpTo(p, d) }
+  return { delivery: d, side: { delivery: d, findings: await getFindings(d.id), snapshot: read.snapshot }, read, followed: await followedUpTo(p, d) }
 }
 
 // ── The issues of the project ─────────────────────────────────────────────────
@@ -250,7 +255,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
     const [[planned], plan] = addDelivery([p], p.id, checked, null, at)
     if (!plan) return undo({ ok: false, why: 'no-room' })
     const failure = !before ? 'first' : model.failure ?? before.read.failure, detail = model.failure ? model.detail : before?.read.detail
-    const c = await timed('compare', () => compareVersions({ project: planned, from: before?.side ?? null, to: { delivery: plan, findings: found, snapshot: model.snapshot }, failure, detail, issues: [], at, timings, renamed: before?.renamed }))
+    const c = await timed('compare', () => compareVersions({ project: planned, from: before?.side ?? null, to: { delivery: plan, findings: found, snapshot: model.snapshot }, failure, detail, issues: [], at, timings, ...before?.followed }))
     onStep?.('compare', 100)
 
     if (!tried) {
@@ -315,7 +320,7 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
     onStep?.('compare', 0)
     await breathe()
     const t2 = performance.now()
-    const c = compareVersions({ project: p, from: before?.side ?? null, to: { delivery: d, findings: await getFindings(d.id), snapshot: model.snapshot }, failure: !before ? 'first' : model.failure ?? before.read.failure, detail: model.failure ? model.detail : before?.read.detail, issues: [], timings, renamed: before?.renamed })
+    const c = compareVersions({ project: p, from: before?.side ?? null, to: { delivery: d, findings: await getFindings(d.id), snapshot: model.snapshot }, failure: !before ? 'first' : model.failure ?? before.read.failure, detail: model.failure ? model.detail : before?.read.detail, issues: [], timings, ...before?.followed })
     timings.compare = Math.round(performance.now() - t2)
     if (signal?.aborted) return null
     // Resolved and opened by hand stay as they are; only what a round had resolved opens again.

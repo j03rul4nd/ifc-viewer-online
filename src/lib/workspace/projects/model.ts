@@ -5,6 +5,8 @@
 // projects`, so the screen, the tests and a server store share the rules.
 
 import { getRuleLabel, type ValidationIssue } from '../../../types'
+import { readPrices } from '../round/cost'
+import type { PriceList } from '../round/cost-types'
 
 /** What every delivery of a project is checked against. */
 export type ProjectCheck =
@@ -78,6 +80,8 @@ export interface Project {
   updated: string
   archived?: boolean
   onDelivery?: FollowUp
+  /** What the person pays for each kind of element: for the cost of a version (../round/cost). */
+  prices?: PriceList
   deliveries: Delivery[]
 }
 
@@ -211,6 +215,8 @@ export function updateProject(list: readonly Project[], id: string, input: Parti
 }
 
 export const setArchived = (list: readonly Project[], id: string, archived: boolean): Project[] => patch(list, id, (p) => ({ ...p, archived: archived || undefined }))
+/** Null, or a list with nothing in it that can be read, takes the prices away. */
+export const setPrices = (list: readonly Project[], id: string, prices: PriceList | null, now = new Date().toISOString()): Project[] => patch(list, id, (p) => ({ ...p, updated: now, prices: (prices && readPrices({ ...prices, updated: now })) ?? undefined }))
 export const removeProject = (list: readonly Project[], id: string): Project[] => list.filter((p) => p.id !== id)
 
 export const latest = (p: Project): Delivery | undefined => p.deliveries[p.deliveries.length - 1]
@@ -327,6 +333,6 @@ export function readProjects(v: unknown): Project[] {
     const p = x as Project
     if (!p || typeof p !== 'object' || ![p.id, p.name, p.client, p.discipline, p.created, p.updated].every(str) || !Array.isArray(p.deliveries)) return []
     const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? { kind: 'ids', name: p.check.name, xml: p.check.xml, ...(str(p.check.set?.id) && num(p.check.set?.version) ? { set: { id: p.check.set.id, version: p.check.set.version } } : {}) } : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
-    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
+    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, ...(p.prices === undefined ? {} : { prices: readPrices(p.prices) ?? undefined }), minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
   })
 }
