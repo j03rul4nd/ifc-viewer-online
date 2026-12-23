@@ -10,6 +10,7 @@
 // Never describe the book as free or as a bonus of anything (D-400).
 
 import SiteHeader from './site-header/SiteHeader'
+import SiteFooter from './site-header/SiteFooter'
 import { useState, useEffect, useCallback, useRef, type FormEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
@@ -346,17 +347,7 @@ export default function EbookPaidView({ onNavigateToLanding, book }: { onNavigat
         </section>
       </main>
 
-      <footer className="border-t border-[var(--border)] px-4 sm:px-7 py-5 text-[11px] text-[var(--text-faint)]">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <span>© 2026 IFC Viewer Online</span>
-          <span className="flex gap-4">
-            <a href={url('blog/')} className="hover:text-[var(--text)] transition-colors">Blog</a>
-            <a href={url('privacy')} className="hover:text-[var(--text)] transition-colors">Privacy</a>
-            <a href={url('terms')} className="hover:text-[var(--text)] transition-colors">Terms</a>
-            <button onClick={onNavigateToLanding} className="hover:text-[var(--text)] transition-colors bg-transparent border-0 p-0 cursor-pointer">← Back to home</button>
-          </span>
-        </div>
-      </footer>
+      <SiteFooter onLink={(path) => { if (path !== '/') return false; onNavigateToLanding(); return true }} />
     </div>
   )
 }

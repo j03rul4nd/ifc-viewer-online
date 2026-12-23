@@ -18,6 +18,7 @@ import { GIS_SEARCH_POSTS_ZH } from './gis-search-zh'
 import './scenes-zh'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_ZH } from './reality-capture-zh'
+import { PERFORMANCE_POSTS_ZH } from './performance-zh'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [
   {
@@ -14611,6 +14612,11 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      {
+        type: "related",
+        to: "fast-ifc-viewer-browser-performance",
+        why: "文件能打开但很卡时：该测试查看器的哪些方面，附我们的实测数据。",
+      },
     ],
     lang: "zh",
     translationKey: "large-ifc-file-browser-crash",
@@ -22033,4 +22039,5 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   ...WORKSPACE_POSTS_ZH,
   ...GIS_SEARCH_POSTS_ZH,
   ...REALITY_POSTS_ZH,
+  ...PERFORMANCE_POSTS_ZH,
 ]

@@ -34,8 +34,8 @@ export function Callout({ variant, title, children, lang = 'en' }: Lang & {
   const { color, Icon } = CALLOUT_TONE[variant]
   const label = editorialCopy(lang).callout[variant]
   return (
-    // role="note": an aside related to, but separable from, the main flow.
-    <aside
+    // role="note" on a <div>: reader modes delete every <aside>, and a warning is part of the article.
+    <div
       role="note"
       aria-label={title ?? label}
       data-callout={variant}
@@ -46,13 +46,13 @@ export function Callout({ variant, title, children, lang = 'en' }: Lang & {
       }}
     >
       <span className="mt-[3px] shrink-0" style={{ color }} aria-hidden="true"><Icon size={17} /></span>
-      <div className="min-w-0 text-[14.5px] leading-[1.72] text-[var(--text-dim)]">
-        <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ color }}>
+      <div className="min-w-0 text-[1rem] leading-[1.72] text-[var(--text-dim)]">
+        <p className="mb-0.5 text-[13px] font-semibold" style={{ color }}>
           {title ?? label}
         </p>
         {children}
       </div>
-    </aside>
+    </div>
   )
 }
 
@@ -65,13 +65,13 @@ export function Takeaways({ title, items, lang = 'en' }: Lang & { title?: string
       aria-labelledby={id}
       className="my-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-5 py-5 sm:px-6"
     >
-      <h2 id={id} className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-2)]">
+      <h2 id={id} className="flex items-center gap-2 text-[13px] font-semibold text-[var(--accent-2)]">
         <Icons.Check size={15} strokeWidth={2} aria-hidden="true" />
         {title ?? editorialCopy(lang).takeaways}
       </h2>
       <ul className="mt-3.5 space-y-2.5" role="list">
         {items.map((item, i) => (
-          <li key={i} className="flex gap-3 text-[15px] leading-[1.65] text-[var(--text)]">
+          <li key={i} className="flex gap-3 text-[1.0625rem] leading-[1.65] text-[var(--text)]">
             <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true" />
             <span>{item}</span>
           </li>
@@ -96,24 +96,24 @@ export function Steps({ items, lang = 'en' }: Lang & { items: StepItem[] }) {
             {/* The rail ties the steps into one sequence; decorative only. */}
             {!last && <span className="absolute left-[13px] top-8 bottom-1 w-px bg-[var(--border)]" aria-hidden="true" />}
             <span
-              className="relative z-[1] flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-[var(--surface)] font-mono text-[12px] font-bold text-[var(--accent-2)]"
+              className="relative z-[1] flex h-[27px] w-[27px] shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--accent)_45%,var(--border))] bg-[var(--surface)] font-mono text-[13px] font-bold text-[var(--accent-2)]"
               aria-hidden="true"
             >
               {i + 1}
             </span>
             <div className="min-w-0 pt-[2px]">
-              <p className="text-[15.5px] font-semibold leading-snug tracking-tight text-[var(--text)]">
+              <p className="text-[1.125rem] font-semibold leading-snug tracking-tight text-[var(--text)]">
                 <span className="sr-only">{copy.step(i + 1, items.length)}: </span>
                 {step.title}
               </p>
-              {step.body && <div className="mt-1.5 text-[14.5px] leading-[1.72] text-[var(--text-dim)]">{step.body}</div>}
+              {step.body && <div className="mt-1.5 text-[1rem] leading-[1.72] text-[var(--text-dim)]">{step.body}</div>}
               {step.detail && (
                 <details className="ed-details mt-2">
                   <summary className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-medium text-[var(--accent-2)]">
                     <Icons.Chevron size={13} className="ed-caret" aria-hidden="true" />
                     {step.detailLabel ?? copy.stepDetail}
                   </summary>
-                  <div className="mt-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-[14px] leading-[1.7] text-[var(--text-dim)]">
+                  <div className="mt-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-[0.9375rem] leading-[1.7] text-[var(--text-dim)]">
                     {step.detail}
                   </div>
                 </details>
@@ -153,7 +153,7 @@ export function Decision({ question, options, lang = 'en' }: Lang & { question: 
           {options.map((opt, i) => (
             <label
               key={i}
-              className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-[14px] leading-snug transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--accent-2)]"
+              className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-[0.9375rem] leading-snug transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--accent-2)]"
               style={picked === i
                 ? { borderColor: 'color-mix(in srgb, var(--accent) 60%, var(--border))', background: 'color-mix(in srgb, var(--accent) 12%, var(--surface))', color: 'var(--text)' }
                 : { borderColor: 'var(--border)', color: 'var(--text-dim)' }}
@@ -174,8 +174,8 @@ export function Decision({ question, options, lang = 'en' }: Lang & { question: 
       <div aria-live="polite">
         {chosen && (
           <div key={picked} className="ed-fade-in mt-4 rounded-xl border-l-[3px] border-[var(--accent)] bg-[var(--surface-2)] px-4 py-3.5">
-            <p className="text-[15px] font-semibold text-[var(--text)]">{chosen.verdict}</p>
-            <div className="mt-1 text-[14px] leading-[1.7] text-[var(--text-dim)]">{chosen.body}</div>
+            <p className="text-[1.0625rem] font-semibold text-[var(--text)]">{chosen.verdict}</p>
+            <div className="mt-1 text-[0.9375rem] leading-[1.7] text-[var(--text-dim)]">{chosen.body}</div>
             {chosen.link && <div className="mt-2 text-[13.5px] font-medium">{chosen.link}</div>}
           </div>
         )}
@@ -217,7 +217,7 @@ export function Bars({ title, unit = '', items, max, caption, lang = 'en' }: Lan
 
   return (
     <figure ref={ref} className="ed-bars my-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6" data-shown={shown}>
-      {title && <p className="mb-4 text-[14.5px] font-semibold tracking-tight text-[var(--text)]">{title}</p>}
+      {title && <p className="mb-4 text-[1rem] font-semibold tracking-tight text-[var(--text)]">{title}</p>}
       {/* A list, not an image: every value is real text a screen reader reads. */}
       <ul className="space-y-3.5" role="list">
         {items.map((item, i) => (
@@ -236,11 +236,11 @@ export function Bars({ title, unit = '', items, max, caption, lang = 'en' }: Lan
                 }}
               />
             </div>
-            {item.note && <p className="mt-1 text-[12px] leading-snug text-[var(--text-faint)]">{item.note}</p>}
+            {item.note && <p className="mt-1 text-[13px] leading-snug text-[var(--text-faint)]">{item.note}</p>}
           </li>
         ))}
       </ul>
-      {caption && <figcaption className="mt-4 text-[12px] leading-[1.6] text-[var(--text-faint)]">{caption}</figcaption>}
+      {caption && <figcaption className="mt-4 text-[13px] leading-[1.6] text-[var(--text-faint)]">{caption}</figcaption>}
     </figure>
   )
 }
@@ -289,7 +289,7 @@ export function Term({ text, def, lang = 'en' }: Lang & { text: string; def: str
       <span id={popId} role="status" className={open ? '' : 'sr-only'}>
         {open && (
           <span className="ed-fade-in absolute top-full z-20 mt-2 block w-[min(300px,80vw)] rounded-xl border border-[var(--border-strong)] bg-[var(--surface-2)] px-3.5 py-3 text-left text-[13.5px] leading-[1.6] text-[var(--text-dim)] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5)]" style={{ left: shift }}>
-            <span className="mb-0.5 block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--accent-2)]">
+            <span className="mb-0.5 block text-[13px] font-semibold text-[var(--accent-2)]">
               {copy.definition} · {text}
             </span>
             {def}

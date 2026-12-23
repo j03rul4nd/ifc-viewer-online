@@ -96,3 +96,24 @@ the test fails when one is missing or a `{{placeholder}}` differs).
 **Not done yet:** real viewer captures
 need an image endpoint (today a sample image in `public/images/mail/`); nothing sends
 (`MAIL_LIVE` is false); not tested in real Outlook, Gmail or Apple Mail, only in Chromium.
+
+## Letter layout (2026-12-22, replaces the masthead system above)
+
+Research: `.orchestra/tasks/T-401-email-design-research.md` (gap analysis). The
+editorial masthead, spaced capitals, grid axes, numbered sections and cream paper
+were dropped: they read as template decoration, not as a message from a person.
+
+- One left-aligned 600 px column, 32 px gutter, system sans everywhere
+  (`SYS` in `tokens.ts`); mono only for codes and figures in the technical register.
+  Body 15–16 px, secondary 13 px, nothing under 12 px (tested).
+- Header: studio logo top left (height ≤ 40, width ≤ 160, aspect kept from
+  `logoW/logoH`; unknown size → fixed height, `width:auto`), date top right.
+- H1 = the fact, 22 px/600. Signature of a real person at the end, always.
+- Button: brand colour kept when white or `#111` reads on it (≥ 4.5:1), padding +
+  border, 6 px radius, left aligned, no VML (square corners in classic Outlook).
+- Light rules (`#e5e5e5`) only, so a client that inverts colours does not produce
+  bright lines. Dark scheme via `prefers-color-scheme` only (no `[data-ogsc]`).
+- HTML under 80 KB per template in every language and scheme (tested; largest ~21 KB).
+- New types: `invoice` (amounts block, right-aligned, bold total), `inspection`
+  (event block + `.ics` attachment from `ics.ts`, returned in `Rendered.attachments`),
+  `shared` (file block + sender note quoted with an accent left border).

@@ -136,8 +136,8 @@ describe('core landings: every language of every family', () => {
         if (/^\/([a-z]{2}\/)?(blog|fix|tools\/fix-duplicate-guids)\//.test(href)) continue
         // The language homes are written by generate-lang-shells.ts at build time.
         if (/^\/[a-z]{2}\/$/.test(href)) continue
-        // Delivery control is an app route (generate-delivery-page.ts writes its shell at build time).
-        if (href === '/delivery/') continue
+        // Delivery control and the handbook are app routes (their shells are written at build time).
+        if (href === '/delivery/' || href === '/ebook/') continue
         const target = /\.[a-z0-9]+$/.test(href) ? join(PUBLIC, href) : join(PUBLIC, href, 'index.html')
         expect(existsSync(target), `${f}/${l} → ${href}`).toBe(true)
       }

@@ -1,7 +1,7 @@
 // ─── Client pages: the builder ────────────────────────────────────────────────
 // Branded pages a studio's clients land on (features P3 client link / T4
 // client portal): several pages, each with a logo, brand colours checked for
-// contrast, a layout made for a moment of the job, text written on the page
+// contrast (one colour, its OKLCH scale), a status, a layout made for a moment of the job, text written on the page
 // itself, the blocks to show and a slug. Stored in this browser only (lib/client-pages/config) until the paid
 // backend is live; nothing is uploaded. /workspace/pages/view/<slug> renders a
 // saved page on its own, full screen, as the client would see it.
@@ -11,30 +11,32 @@ import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, Monitor, Plus, Smartphon
 import type { SectionProps } from '../registry'
 import { Banner, Danger, Empty, Field, Head, Primary, Quiet, Toggle, inputClass, notifyNav } from '../ui'
 import { useTx, type Tx } from '../i18n'
-import ClientPageView from './ClientPageView'
+import ClientPageView, { statusLabel } from './ClientPageView'
 import { useScenes } from '../studio/useScenes'
 import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
 import { loadCompanyBrand } from '../../../lib/brand/company-brand'
 import { localDay } from '../../../lib/workspace/work/model'
 import {
-  BLOCK_IDS, MAX_PAGES, PAGES_EVENT, PATTERN_IDS, TEMPLATE_BLOCKS, TEMPLATE_IDS, checkContrast, findBySlug, isLogoDataUrl, loadPages, logoProblem, moveBlock,
-  newPage, normalizeHex, previewPath, savePages, slugFromPreviewPath, slugProblem, slugify, toggleBlock,
-  type BlockId, type ClientPage, type ContrastCheck, type PatternId, type TemplateId,
+  BLOCK_IDS, MAX_PAGES, MAX_STATUS_NOTE, PAGES_EVENT, PATTERN_IDS, STATUS_IDS, TEMPLATE_BLOCKS, brandScale, TEMPLATE_IDS, checkContrast, findBySlug, isLogoDataUrl, loadPages, logoProblem, moveBlock,
+  PALETTES, PALETTE_IDS, TYPE_DIRECTIONS, TYPE_IDS, surfaceFor, MAX_HERO_BYTES, MAX_HERO_CAPTION, newPage, normalizeHex, previewPath, savePages, slugFromPreviewPath, slugProblem, slugify, toggleBlock,
+  type BlockId, type ClientPage, type ContrastCheck, type PaletteId, type TypeId, type PatternId, type ProjectStatus, type TemplateId,
 } from '../../../lib/client-pages/config'
 
 /** A preview is a picture of a page: its links and buttons are out of reach, for the keyboard too. */
 const STILL = { inert: '', 'aria-hidden': true } as Record<string, unknown>
 
 const blockLabel = (tx: Tx, b: BlockId) => ({
-  scene: tx('The model'), asks: tx('What we need from you'), milestones: tx('Key dates'), models: tx('Models'), certificates: tx('Certificates'), delivery: tx('State of the delivery'), documents: tx('Documents'), contact: tx('Contact'),
+  verdict: tx('Where we are'), changes: tx('What has changed'), scene: tx('The model'), asks: tx('What we need from you'), milestones: tx('Key dates'), models: tx('Models'), certificates: tx('Certificates'), delivery: tx('State of the delivery'), documents: tx('Documents'), contact: tx('Contact'),
 })[b]
 
 const patternLabel = (tx: Tx, p: PatternId) => ({
-  none: tx('None'), dots: tx('Dots'), grid: tx('Grid'), diagonal: tx('Diagonal lines'), blueprint: tx('Blueprint'), waves: tx('Waves'), hex: tx('Hexagons'),
+  none: tx('None'), grid: tx('Grid'), blueprint: tx('Blueprint'),
 })[p]
 
+const typeLabel = (tx: Tx, t: TypeId) => `${({ precise: tx('Precise'), editorial: tx('Editorial'), technical: tx('Technical') })[t]} · ${TYPE_DIRECTIONS[t].label}`
+
 const pairLabel = (tx: Tx, c: ContrastCheck) => ({
-  'primary-on-page': tx('Primary colour on the page'), 'text-on-primary': tx('Text on primary buttons'), 'accent-on-page': tx('Accent colour on the page'),
+  'brand-on-page': tx('Brand colour on the page'), 'button-on-page': tx('Buttons on the page'), 'text-on-button': tx('Text on buttons'), 'link-on-page': tx('Links on the page'),
 })[c.pair]
 
 function usePages() {
@@ -110,10 +112,11 @@ function fromTemplate(tx: Tx, t: TemplateId, pages: ClientPage[], projectId: str
   const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return localDay(d) }
   return {
     ...newPage(projectName ?? templateText(tx, t).name, pages), template: t, projectId, blocks: [...TEMPLATE_BLOCKS[t]], pattern: t === 'dossier' ? 'grid' : 'none',
-    ...(brand?.accent ? { primary: brand.accent } : {}), ...(brand?.logo && isLogoDataUrl(brand.logo) ? { logo: brand.logo } : {}),
+    ...(brand?.accent && normalizeHex(brand.accent) ? { brand: normalizeHex(brand.accent)! } : {}), ...(brand?.logo && isLogoDataUrl(brand.logo) ? { logo: brand.logo } : {}), ...(brand?.type ? { type: brand.type } : {}), ...(brand?.palette ? { palette: brand.palette, surface: surfaceFor(brand.palette) } : {}),
     ...(t === 'progress' ? {
       milestones: [{ name: tx('Design agreed'), date: day(-40), done: true }, { name: tx('Models coordinated'), date: day(-12), done: true }, { name: tx('Client review'), date: day(5), done: false }, { name: tx('Final delivery'), date: day(30), done: false }],
       asks: [{ text: tx('Approve the plans of the ground floor'), due: day(5) }],
+      status: 'on-track' as const, statusNote: tx('We are on schedule. The coordinated models are ready and the ground floor plans wait for your approval.'),
     } : {}),
   }
 }
@@ -171,6 +174,8 @@ const iconBtn = 'shrink-0 w-[38px] h-[38px] sm:w-[28px] sm:h-[28px] grid place-i
 function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: { page: ClientPage; pages: ClientPage[]; data: SectionProps['data']; scenes: FileScene[]; onChange: (p: ClientPage) => void; onDelete: () => void; onOpenScene: (id: string) => void }) {
   const tx = useTx()
   const [logoError, setLogoError] = useState('')
+  const [heroError, setHeroError] = useState('')
+  const heroFile = useRef<HTMLInputElement>(null)
   const [slugDraft, setSlugDraft] = useState(page.slug)
   const [width, setWidth] = useState<'desktop' | 'phone'>('desktop')
   const file = useRef<HTMLInputElement>(null)
@@ -185,6 +190,14 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
     taken: tx('Another page already uses this address.'), reserved: tx('This word is reserved. Pick another.'),
   })[slugIssue]
 
+  const onHero = (f: File | undefined) => {
+    if (!f) return
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > MAX_HERO_BYTES) { setHeroError(tx('Use a JPG, PNG or WebP image of 1 MB or less.')); return }
+    setHeroError('')
+    const r = new FileReader()
+    r.onload = () => { if (typeof r.result === 'string') set('hero', r.result) }
+    r.readAsDataURL(f)
+  }
   const onLogo = (f: File | undefined) => {
     if (!f) return
     const problem = logoProblem(f.type, f.size)
@@ -257,6 +270,15 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
             })}
           </ul>
         </Group>
+        <Group title={tx('Main image')}>
+          <div className="flex items-center gap-2">
+            <div className="flex-1 min-w-0 aspect-[16/9] max-h-24 grid place-items-center overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)]">{page.hero ? <img src={page.hero} alt="" className="w-full h-full object-cover" /> : <span className="px-2 text-center text-[12.5px] text-[var(--text-dim)]">{tx('Without an image, the page uses the first saved view of the model.')}</span>}</div>
+            <input ref={heroFile} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { onHero(e.target.files?.[0]); e.target.value = '' }} data-testid="cp-hero-input" />
+            {page.hero ? <Quiet onClick={() => set('hero', '')}>{tx('Remove')}</Quiet> : <Quiet onClick={() => heroFile.current?.click()}><Upload size={14} aria-hidden />{tx('Upload image')}</Quiet>}
+          </div>
+          {heroError && <p className="text-[12px] text-[var(--danger)]" role="alert">{heroError}</p>}
+          <Field label={tx('Image caption')}><input className={inputClass} value={page.heroCaption} maxLength={MAX_HERO_CAPTION} placeholder={tx('Federated model · v4 · 14 Oct 2026')} onChange={(e) => set('heroCaption', e.target.value)} /></Field>
+        </Group>
         <Group title={tx('Brand')}>
           <div className="flex items-center gap-2">
             <div className="flex-1 min-w-0 h-12 px-2 grid place-items-center rounded-[8px] border border-[var(--border)] bg-[var(--surface-2)]">{page.logo ? <img src={page.logo} alt="" className="max-h-9 max-w-full object-contain" /> : <span className="max-w-full truncate text-[12.5px] text-[var(--text-dim)]">{data.account.org}</span>}</div>
@@ -264,11 +286,26 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
             {page.logo ? <Quiet onClick={() => set('logo', '')}>{tx('Remove')}</Quiet> : <Quiet onClick={() => file.current?.click()}><Upload size={14} aria-hidden />{tx('Logo')}</Quiet>}
           </div>
           {logoError && <p className="text-[12px] text-[var(--danger)]" role="alert">{logoError}</p>}
-          <ColourField label={tx('Colour of buttons and links')} value={page.primary} onChange={(v) => set('primary', v)} />
-          <ColourField label={tx('Colour that marks the important')} value={page.accent} onChange={(v) => set('accent', v)} />
-          <div className="flex items-center justify-between gap-3 text-[13.5px]"><span>{tx('Dark page')}</span><Toggle checked={page.surface === 'dark'} onChange={(v) => set('surface', v ? 'dark' : 'light')} label={tx('Dark page')} /></div>
+          <Field label={tx('Typography')}><select className={inputClass} value={page.type} onChange={(e) => set('type', e.target.value as TypeId)} data-testid="cp-type">{TYPE_IDS.map((t) => <option key={t} value={t}>{typeLabel(tx, t)}</option>)}</select></Field>
+          <Field label={tx('Palette')}><select className={inputClass} value={page.palette} onChange={(e) => { const v = e.target.value as PaletteId; onChange({ ...page, palette: v, surface: surfaceFor(v) }) }} data-testid="cp-palette">{PALETTE_IDS.map((id) => <option key={id} value={id}>{PALETTES[id].label}</option>)}</select></Field>
+          <ColourField label={tx('Brand colour')} value={page.brand || PALETTES[page.palette].accent} onChange={(v) => set('brand', v)} />
+          {page.brand ? <button type="button" className="self-start text-[12.5px] underline underline-offset-2 text-[var(--text-dim)] hover:text-[var(--text)]" onClick={() => set('brand', '')}>{tx('Use the palette colour')}</button> : null}
+          {page.brand ? <div aria-hidden className="flex h-3 overflow-hidden rounded-[4px] ring-1 ring-[var(--border)]" data-testid="cp-scale">{brandScale(page.brand).map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />)}</div> : null}
+          {(() => { const link = checks.find((c) => c.pair === 'link-on-page'); return link && link.step !== 9 ? <p className="text-[12.5px] text-[var(--text-dim)]" role="status">{tx('The brand colour is too light to read on this page, so links and buttons use a darker step of it (step {{step}}).', { step: link.step || '—' })}</p> : null })()}
           <Field label={tx('Background pattern')}><select className={inputClass} value={page.pattern} onChange={(e) => set('pattern', e.target.value as PatternId)}>{PATTERN_IDS.map((p) => <option key={p} value={p}>{patternLabel(tx, p)}</option>)}</select></Field>
-          {failing.length > 0 && <div className="text-[12.5px] text-[var(--text-dim)]" role="status"><p className="font-medium text-[var(--text)]">{failing.some((c) => c.level === 'fail') ? tx('Some text would be hard to read') : tx('Readable only at large sizes')}</p><ul data-testid="cp-contrast">{failing.map((c) => <li key={c.pair}>{tx('{{pair}}: contrast {{ratio}}:1 (needs 4.5:1)', { pair: pairLabel(tx, c), ratio: c.ratio })}</li>)}</ul><p>{tx('Links and headings fall back to the page text colour where the brand colour is not readable.')}</p></div>}
+          {failing.some((c) => c.pair !== 'brand-on-page') && <div className="text-[12.5px] text-[var(--text-dim)]" role="status"><p className="font-medium text-[var(--text)]">{failing.some((c) => c.level === 'fail') ? tx('Some text would be hard to read') : tx('Readable only at large sizes')}</p><ul data-testid="cp-contrast">{failing.filter((c) => c.pair !== 'brand-on-page').map((c) => <li key={c.pair}>{tx('{{pair}}: contrast {{ratio}}:1 (needs 4.5:1)', { pair: pairLabel(tx, c), ratio: c.ratio })}</li>)}</ul><p>{tx('Links and headings fall back to the page text colour where the brand colour is not readable.')}</p></div>}
+        </Group>
+        <Group title={tx('Status')} open>
+          <div role="radiogroup" aria-label={tx('Status')} className="grid grid-cols-2 gap-1.5">
+            {STATUS_IDS.map((st: ProjectStatus) => <button key={st} type="button" role="radio" aria-checked={page.status === st} onClick={() => set('status', st)} className={`h-[38px] sm:h-[32px] px-2 rounded-[6px] text-[13px] border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${page.status === st ? 'border-[var(--accent)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)]'}`}>{statusLabel(tx, st)}</button>)}
+          </div>
+          <Field label={tx('Note for your client')} hint={tx('Where it stands, why, and the next date. {{n}} characters left.', { n: MAX_STATUS_NOTE - page.statusNote.length })}>
+            <textarea className={`${inputClass} min-h-[84px] py-2`} value={page.statusNote} maxLength={MAX_STATUS_NOTE} onChange={(e) => set('statusNote', e.target.value)} data-testid="cp-status-note" />
+          </Field>
+          <div className="flex items-center justify-between gap-3 text-[12.5px] text-[var(--text-dim)]">
+            <span>{page.statusAt ? tx('Published {{date}}', { date: new Date(page.statusAt).toLocaleDateString() }) : tx('Not published yet')}</span>
+            <Quiet onClick={() => set('statusAt', new Date().toISOString())}>{tx('Publish update')}</Quiet>
+          </div>
         </Group>
         <Group title={tx('Name and address')}>
           <Field label={tx('Name (only you see it)')}><input className={inputClass} value={page.name} maxLength={80} onChange={(e) => set('name', e.target.value)} /></Field>

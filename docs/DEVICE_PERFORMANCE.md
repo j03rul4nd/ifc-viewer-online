@@ -103,6 +103,9 @@ frame is steadier (timer query, 1920×1080):
 
 With a large model the CPU also limits the frame, and fewer pixels do not help there.
 
+These figures are quoted in the article `fast-ifc-viewer-browser-performance`
+(`src/lib/blog-performance-en.ts` and nine translations): update both together.
+
 ## Checking it
 
 - `?governor=0` turns off the frame gate and the changing resolution, to compare.

@@ -114,7 +114,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
             { a: 'ARQ', b: 'EST', prev: 13, open: 9, owner: 'Ferrer Arquitectura', due: '18.11' },
             { a: 'ARQ', b: 'MEP', prev: 9, open: 7, owner: 'Instal·lacions Garraf', due: '20.11' },
           ] },
-          { id: id(), k: 'capture', title: x('Vista del modelo', 'Model view'), src: `${c.base}/images/mail/sample-capture.jpg`, w: 1280, h: 600,
+          { id: id(), k: 'capture', title: x('Vista del modelo', 'Model view'), src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800,
             caption: x('Fachada sur · Planta baja · Federado P05 · 11 elementos sin FireRating resaltados', 'South elevation · Ground floor · Federated P05 · 11 elements without FireRating highlighted'), href: `${c.base}/?v=llv-p05-south` },
           { id: id(), k: 'actions', title: x('Acciones · responsable · fecha', 'Actions · owner · date'), items: [
             { who: 'Instal·lacions Garraf', what: x('Resolver 14 cruces de saneamiento con vigas en ejes C–D / 2–4', 'Resolve 14 drainage crossings with beams on grids C–D / 2–4'), due: x('Jue 20.11', 'Thu 20 Nov') },
@@ -151,7 +151,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
             { disc: 'ARQ', file: x('P4 · ejes A–B / 4', 'L4 · grid A–B / 4'), from: 'P04', to: 'P05', note: x('Falso techo de cocina baja de 2,60 a 2,50 m', 'Kitchen ceiling lowered from 2.60 to 2.50 m') },
             { disc: 'ARQ', file: x('PB · eje C / 1', 'GF · grid C / 1'), from: 'P04', to: 'P05', note: x('Cuarto de contadores: puerta EI2 60 girada', 'Meter room: EI2 60 door now opens outwards') },
           ] },
-          { id: id(), k: 'capture', src: `${c.base}/images/mail/sample-capture.jpg`, w: 1280, h: 600, caption: x('P3 · eje D / 2 · patinillo nuevo en P05', 'L3 · grid D / 2 · new shaft in P05'), href: `${c.base}/?v=llv-p05-shaft` },
+          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: x('P3 · eje D / 2 · patinillo nuevo en P05', 'L3 · grid D / 2 · new shaft in P05'), href: `${c.base}/?v=llv-p05-shaft` },
           { id: id(), k: 'actions', title: x('Qué te toca', 'What is yours'), to: x('Instal·lacions Garraf, antes de la comparación del jueves:', 'Instal·lacions Garraf, before Thursday’s comparison:'), items: [
             { who: 'Instal·lacions Garraf', what: x('Reconducir BV-07 y BV-08 al patinillo nuevo', 'Reroute BV-07 and BV-08 into the new shaft'), due: x('Jue 20.11', 'Thu 20 Nov') },
             { who: 'Instal·lacions Garraf', what: x('Bajar conductos de cocina en P4 a +2,45 m', 'Lower kitchen ducts on L4 to +2.45 m'), due: x('Jue 20.11', 'Thu 20 Nov') },
@@ -206,7 +206,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
           { id: id(), k: 'editor', headline: x('El proyecto de ejecución, entregado y comprobado', 'Detailed design, delivered and checked'),
             lede: x('Hoy cerramos el hito 3. Los modelos de arquitectura, estructura e instalaciones están federados, revisados entre sí y comprobados contra los requisitos de información del contrato. Ya pueden usarse para pedir precios.', 'Today we close milestone 3. The architecture, structure and services models are federated, checked against each other and against the information requirements in the contract. They are ready for pricing.') },
           { id: id(), k: 'stamp', title: x('Certificado de validación', 'Validation certificate'), score: f.certificate.score, against: f.ids, reqs: f.reqs, pass: pct(99.1, es), cert: f.certificate.id },
-          { id: id(), k: 'capture', src: `${c.base}/images/mail/sample-capture.jpg`, w: 1280, h: 600, caption: x('Fachada sur, modelo federado P05', 'South elevation, federated model P05'), href: `${c.base}/?v=llv-p05-south` },
+          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: x('Fachada sur, modelo federado P05', 'South elevation, federated model P05'), href: `${c.base}/?v=llv-p05-south` },
           { id: id(), k: 'milestones', title: x('Dónde estamos', 'Where we are'), items: f.milestones ?? [
             { name: x('Anteproyecto', 'Concept design'), date: '03.2026', state: 'done' },
             { name: x('Proyecto básico y licencia', 'Planning application'), date: '06.2026', state: 'done' },
@@ -240,7 +240,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
             { label: x('Health Score del modelo', 'Model Health Score'), value: String(f.health), delta: sign(f.health - 71, es) },
             { label: x('Días de retraso', 'Days of delay'), value: '0' },
           ] },
-          { id: id(), k: 'capture', src: `${c.base}/images/mail/sample-capture.jpg`, w: 1280, h: 600, caption: x('Fachada sur con la nueva carpintería de aluminio', 'South elevation with the new aluminium frames'), href: `${c.base}/?v=llv-south` },
+          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: x('Fachada sur con la nueva carpintería de aluminio', 'South elevation with the new aluminium frames'), href: `${c.base}/?v=llv-south` },
           { id: id(), k: 'note', title: x('Una decisión para diciembre', 'One decision for December'), text: x('La carpintería de fachada sur puede pasar a aluminio con rotura de puente térmico de gama media. Ahorra unos 38.000 € y mantiene la calificación energética A. Necesitamos vuestra respuesta antes del 12 de diciembre para incluirlo en la licitación.', 'The south façade frames can move to mid-range thermally broken aluminium. It saves about €38,000 and keeps the A energy rating. We need your answer by 12 December to include it in the tender.') },
           { id: id(), k: 'milestones', title: x('Lo que viene', 'What comes next'), items: [
             { name: x('Respuesta sobre carpintería', 'Decision on window frames'), date: '12.12', state: 'next' },
@@ -270,7 +270,7 @@ export const TEMPLATES_V3: TemplateDef[] = [
             { label: x('Pasos Ø160 con manguito y refuerzo en 6 vigas', 'Ø160 sleeved openings with reinforcement in 6 beams'), impact: x('+3.100 € · sin retraso · estructura revisa el 18.11', '+€3,100 · no delay · structure reviews on 18 Nov') },
             { label: x('Colector por debajo de las vigas', 'Collector below the beams'), impact: x('+7.300 € · falso techo a 2,25 m · 5 días más de instalaciones', '+€7,300 · ceiling at 2.25 m · 5 more days of services work') },
           ], deadline: x('Mar 18.11', 'Tue 18 Nov'), owner: x('Jordi Puig, jefe de obra', 'Jordi Puig, site manager') },
-          { id: id(), k: 'capture', src: `${c.base}/images/mail/sample-capture.jpg`, w: 1280, h: 600, caption: x('PB · ejes C–D / 2–4 · vigas afectadas en naranja', 'GF · grid C–D / 2–4 · affected beams in orange'), href: `${c.base}/?v=llv-rfi031` },
+          { id: id(), k: 'capture', src: `${c.base}/images/mail/model-view-hotel-vela.jpg`, w: 1200, h: 800, caption: x('PB · ejes C–D / 2–4 · vigas afectadas en naranja', 'GF · grid C–D / 2–4 · affected beams in orange'), href: `${c.base}/?v=llv-rfi031` },
           { id: id(), k: 'note', text: x('Recomendación de coordinación: opción A. Es más barata, no toca el gálibo del aparcamiento y estructura ya la ha validado en cálculo preliminar.', 'Coordination recommendation: option A. It is cheaper, keeps the car-park clearance, and structure has already checked it in preliminary calculation.') },
           { id: id(), k: 'cta', label: x('Responder a la RFI', 'Answer the RFI'), href: `${c.base}/?rfi=031` },
         ],
@@ -404,6 +404,84 @@ export const TEMPLATES_V3: TemplateDef[] = [
           ] },
           { id: id(), k: 'note', quote: true, text: x('La próxima vez, el plan de ejecución BIM se firma antes de contratar a instalaciones.', 'Next time, the BIM execution plan is signed before the services trade is appointed.'), by: x('Pau Ferrer, socio director', 'Pau Ferrer, managing partner') },
           { id: id(), k: 'cta', label: x('Informe completo de la fase', 'Full phase report'), href: `${c.base}/?report=llv-ped` },
+        ],
+      })
+    },
+  },
+  // 11 ─ Milestone invoice → client
+  {
+    id: 'invoice', audience: 'client', register: 'editorial',
+    name: T('Factura de hito', 'Milestone invoice'),
+    purpose: T('Al cliente: qué hito se certifica, el importe desglosado y cuándo vence.', 'For the client: which milestone is certified, the amount itemised, and when it is due.'),
+    build: (c) => {
+      const x = makeX(c.lang)
+      return frame(c, {
+        templateId: 'invoice', audience: 'client', register: 'editorial', to: 'Promocions Llevant SL', kicker: x('Certificación', 'Certification'),
+        subject: x('Hito 3 certificado: 18.450 € a pagar antes del 15.12', 'Milestone 3 certified: €18,450 due by 15 Dec'),
+        preheader: x('Proyecto de ejecución entregado el 13.11. La factura F-2026-041 está en el portal.', 'Detailed design delivered on 13 Nov. Invoice F-2026-041 is on the portal.'),
+        blocks: [
+          { id: id(), k: 'editor', headline: x('Hito 3 certificado: 18.450 €', 'Milestone 3 certified: €18,450'),
+            lede: x('El proyecto de ejecución se entregó el 13 de noviembre y está validado. Este es el importe del hito según el contrato, con vencimiento el 15 de diciembre.', 'The detailed design was delivered on 13 November and is checked. This is the milestone amount under the contract, due on 15 December.') },
+          { id: id(), k: 'amounts', title: x('Detalle', 'Breakdown'),
+            meta: [{ term: x('Referencia', 'Reference'), text: 'F-2026-041' }, { term: x('Vence', 'Due'), text: x('15.12.2026', '15 Dec 2026') }],
+            rows: [
+              { label: x('Hito 3 · Proyecto de ejecución', 'Milestone 3 · Detailed design'), note: x('30 % de los honorarios del contrato', '30 % of the contract fee'), value: x('15.247,93 €', '€15,247.93') },
+              { label: x('IVA 21 %', 'VAT 21 %'), value: x('3.202,07 €', '€3,202.07') },
+            ],
+            total: { label: x('Total a pagar', 'Total due'), value: x('18.450,00 €', '€18,450.00') } },
+          { id: id(), k: 'note', text: x('Transferencia a ES12 0081 0200 1100 0123 4567, indicando la referencia F-2026-041.', 'Bank transfer to ES12 0081 0200 1100 0123 4567, quoting reference F-2026-041.') },
+          { id: id(), k: 'cta', label: x('Ver la certificación', 'See the certification'), href: `${c.base}/?invoice=F-2026-041`, note: x('El PDF de la factura está en el portal del proyecto.', 'The invoice PDF is on the project portal.') },
+        ],
+      })
+    },
+  },
+  // 12 ─ Inspection reminder with calendar file → site team
+  {
+    id: 'inspection', audience: 'coordinators', register: 'technical',
+    name: T('Recordatorio de inspección', 'Inspection reminder'),
+    purpose: T('Cuándo, dónde, quién va y qué traer, con el archivo de calendario adjunto.', 'When, where, who goes and what to bring, with the calendar file attached.'),
+    build: (c) => {
+      const x = makeX(c.lang)
+      return frame(c, {
+        templateId: 'inspection', audience: 'coordinators', register: 'technical', date: x('19.11.2026', '19 Nov 2026'), to: x('Dirección de obra y estructura', 'Site management and structure'), kicker: x('Inspección', 'Inspection'),
+        subject: x('Inspección del forjado P2 mañana, jue 20.11 a las 9:00', 'Level 2 slab inspection tomorrow, Thu 20 Nov at 9:00'),
+        preheader: x('En obra, acceso por C/ de Mar 41. Trae el modelo EST P04 en tablet y los albaranes del acero.', 'On site, entrance at C/ de Mar 41. Bring the EST P04 model on a tablet and the steel delivery notes.'),
+        blocks: [
+          { id: id(), k: 'editor', headline: x('Inspección del armado del forjado P2, mañana a las 9:00', 'Level 2 slab reinforcement inspection, tomorrow at 9:00'),
+            lede: x('Revisamos el armado antes del hormigonado del viernes. Si la inspección no se hace, el hormigonado se aplaza una semana.', 'We check the reinforcement before Friday’s pour. If the inspection does not happen, the pour moves back a week.') },
+          { id: id(), k: 'event', when: x('Jueves 20.11.2026, 9:00–10:30', 'Thursday 20 Nov 2026, 9:00–10:30'), where: 'C/ de Mar 41, 08911 Badalona',
+            mapHref: 'https://www.openstreetmap.org/search?query=C%2F%20de%20Mar%2041%2C%20Badalona',
+            who: [x('Laia Soler, Estructuras EGS', 'Laia Soler, Estructuras EGS'), x('Jordi Puig, jefe de obra', 'Jordi Puig, site manager'), 'Marta Vidal, Ferrer Arquitectura'],
+            bring: [x('Modelo EST P04 en tablet (enlace abajo)', 'EST P04 model on a tablet (link below)'), x('Albaranes del acero B500S', 'B500S steel delivery notes'), x('Casco y botas de seguridad', 'Helmet and safety boots')],
+            ics: { uid: 'llv-insp-p2-20261120@ifcvieweronline.eu', start: '2026-11-20T08:00:00Z', end: '2026-11-20T09:30:00Z', summary: x('Inspección del forjado P2 · Llevant 84', 'Level 2 slab inspection · Llevant 84'), location: 'C/ de Mar 41, 08911 Badalona',
+              description: x('Revisión del armado antes del hormigonado.', 'Reinforcement check before the pour.') } },
+          { id: id(), k: 'list', title: x('Qué se revisa', 'What is checked'), items: [
+            { term: 'EST P04', text: x('Armado inferior y superior según planos LLV-EGS-02-ZZ-DR-S-0210', 'Bottom and top bars as drawn on LLV-EGS-02-ZZ-DR-S-0210') },
+            { term: 'RFI-031', text: x('Pasos Ø160 con refuerzo en V-PB-12 a V-PB-17', 'Ø160 openings with reinforcement in V-PB-12 to V-PB-17') },
+          ] },
+          { id: id(), k: 'cta', label: x('Confirmar asistencia', 'Confirm attendance'), href: `${c.base}/?rsvp=llv-insp-p2`, note: x('Si no puedes venir, responde a este correo antes de las 18:00 de hoy.', 'If you cannot come, reply to this email before 18:00 today.') },
+        ],
+      })
+    },
+  },
+  // 13 ─ Model or document shared → client
+  {
+    id: 'shared', audience: 'client', register: 'editorial',
+    name: T('Modelo o documento compartido', 'Model or document shared'),
+    purpose: T('Quién comparte qué, qué es, una nota personal y hasta cuándo vale el enlace.', 'Who shares what, what it is, a personal note, and how long the link works.'),
+    build: (c) => {
+      const x = makeX(c.lang)
+      return frame(c, {
+        templateId: 'shared', audience: 'client', register: 'editorial', to: 'Promocions Llevant SL', kicker: x('Modelo compartido', 'Shared model'),
+        subject: x('Marta Vidal ha compartido el modelo federado P05', 'Marta Vidal shared the federated model P05'),
+        preheader: x('IFC 4, 84 MB. Se abre en el navegador; el enlace caduca el 27.11.', 'IFC 4, 84 MB. Opens in the browser; the link expires on 27 Nov.'),
+        blocks: [
+          { id: id(), k: 'editor', headline: x('Marta Vidal ha compartido el modelo federado P05', 'Marta Vidal shared the federated model P05'),
+            lede: x('Es la versión que va a licitación. Puedes recorrerlo, medir y comentar sin instalar nada.', 'This is the version going to tender. You can walk through it, measure and comment without installing anything.') },
+          { id: id(), k: 'file', name: 'LLV-FER-ZZ-ZZ-M3-A-0001_P05.ifc', meta: x('IFC 4 · 84 MB · revisión P05 · 13.11.2026', 'IFC 4 · 84 MB · revision P05 · 13 Nov 2026'),
+            expires: x('El enlace caduca el 27.11.2026.', 'The link expires on 27 Nov 2026.'), href: `${c.base}/?v=llv-p05` },
+          { id: id(), k: 'note', quote: true, text: x('Mirad sobre todo la fachada sur: es donde está la decisión de la carpintería.', 'Look at the south façade above all: that is where the window-frame decision is.'), by: 'Marta Vidal' },
+          { id: id(), k: 'cta', label: x('Abrir el modelo en el visor', 'Open the model in the viewer'), href: `${c.base}/?v=llv-p05` },
         ],
       })
     },

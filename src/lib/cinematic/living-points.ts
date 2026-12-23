@@ -25,7 +25,16 @@ export interface LivingPointsState {
   sizeMul: number
   /** Fraction of the cloud drawn (sparse → dense). */
   density: number
+  /** Colour multiplier (opening lift), 1 = as authored. */
+  lift: number
 }
+
+/** Reveal span over which the opening lift fades out. */
+export const LIVING_OPEN_SPAN = 0.3
+/** Extra point size at the very start of the reveal. */
+export const LIVING_OPEN_SIZE = 0.6
+/** Extra brightness at the very start of the reveal. */
+export const LIVING_OPEN_LIFT = 1.2
 
 const smooth = (x: number) => { const k = clamp01(x); return k * k * (3 - 2 * k) }
 
@@ -39,17 +48,21 @@ export function livingPointsAt(reveal: number, opacity = 1, grow = 0): LivingPoi
   // Band starts below the cloud and leaves above it as assembly completes.
   const sweep = r <= 0 || r >= 1 ? -1 : -0.15 + 1.3 * smooth((r - 0.1) / 0.85)
   const pulse = 0.35 * Math.sin(Math.PI * r) * (0.5 + 0.5 * Math.cos(r * Math.PI * 8))
+  // Opening lift: the first, still scattered points read bright and a bit
+  // bigger instead of faint specks; it settles before the cloud assembles.
+  const open = r <= 0 || r >= 1 ? 0 : 1 - smooth(r / LIVING_OPEN_SPAN)
   return {
     assemble,
     dissolve: 1 - clamp01(opacity),
     sweep,
-    sizeMul: (1 + pulse) * (1 + (LIVING_GROW_MAX - 1) * smooth(grow)),
-    density: 0.12 + 0.88 * smooth(r),
+    sizeMul: (1 + pulse) * (1 + LIVING_OPEN_SIZE * open) * (1 + (LIVING_GROW_MAX - 1) * smooth(grow)),
+    density: 0.25 + 0.75 * smooth(r),
+    lift: 1 + LIVING_OPEN_LIFT * open,
   }
 }
 
 /** Neutral state: the cloud exactly as authored. */
-export const LIVING_IDLE: LivingPointsState = { assemble: 1, dissolve: 0, sweep: -1, sizeMul: 1, density: 1 }
+export const LIVING_IDLE: LivingPointsState = { assemble: 1, dissolve: 0, sweep: -1, sizeMul: 1, density: 1, lift: 1 }
 
 /** Median sRGB brightness the exposure lift aims for (0..1). */
 export const LIVING_TARGET_BRIGHTNESS = 0.5
@@ -105,7 +118,7 @@ float lpH = clamp((lpY - uLpYMin) / max(1e-4, uLpYMax - uLpYMin), 0.0, 1.0);
 vLpSweep = 1.0 - smoothstep(0.0, uLpSweepWidth, abs(lpH - uLpSweep));
 `
 const FRAG_HEAD = /* glsl */ `
-uniform float uLpDissolve; uniform vec3 uLpSweepColor; uniform float uLpGain;
+uniform float uLpDissolve; uniform vec3 uLpSweepColor; uniform float uLpGain; uniform float uLpLift;
 varying float vLpRand; varying float vLpSweep;
 `
 const FRAG_BODY = /* glsl */ `
@@ -113,7 +126,7 @@ const FRAG_BODY = /* glsl */ `
 if (vLpRand < uLpDissolve) discard;
 float lpD = length(gl_PointCoord - 0.5) * 2.0;
 if (lpD > 1.0) discard;
-diffuseColor.rgb *= uLpGain;
+diffuseColor.rgb *= uLpGain * uLpLift;
 diffuseColor.rgb = mix(diffuseColor.rgb, uLpSweepColor, vLpSweep * 0.5);
 diffuseColor.rgb *= 1.0 + 0.45 * (1.0 - lpD * lpD);
 diffuseColor.a *= 1.0 - smoothstep(0.55, 1.0, lpD);
@@ -144,7 +157,7 @@ function makeUniforms() {
   return {
     uLpAssemble: { value: 1 }, uLpScatter: { value: 1 }, uLpSizeMul: { value: 1 },
     uLpSweep: { value: -1 }, uLpSweepWidth: { value: 0.08 }, uLpYMin: { value: 0 }, uLpYMax: { value: 1 },
-    uLpDissolve: { value: 0 }, uLpGain: { value: 1 }, uLpSweepColor: { value: new THREE.Color(0xbff4ff) },
+    uLpDissolve: { value: 0 }, uLpGain: { value: 1 }, uLpLift: { value: 1 }, uLpSweepColor: { value: new THREE.Color(0xbff4ff) },
   }
 }
 type LpUniforms = ReturnType<typeof makeUniforms>
@@ -154,6 +167,7 @@ function setUniforms(u: LpUniforms, s: LivingPointsState): void {
   u.uLpDissolve.value = s.dissolve
   u.uLpSweep.value = s.sweep
   u.uLpSizeMul.value = s.sizeMul
+  u.uLpLift.value = s.lift
 }
 
 /** Patch a PointsMaterial. Returns `set(state)` and `uninstall()` (stock program back). */
@@ -177,7 +191,7 @@ export function installLivingPoints(mat: THREE.PointsMaterial, o: LivingPointsOp
     shader.vertexShader = p.vertex
     shader.fragmentShader = p.fragment
   }
-  mat.customProgramCacheKey = () => 'living-points-v4'
+  mat.customProgramCacheKey = () => 'living-points-v5'
   mat.needsUpdate = true
   return {
     set(s) { setUniforms(uu, s) },

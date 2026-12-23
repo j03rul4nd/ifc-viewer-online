@@ -98,9 +98,9 @@ export default function FloodHazard({ title, caption, depth = 0.3, velocity = 0.
             style={{ borderColor: d > 0 ? `color-mix(in srgb, ${ZONE[k]} 55%, var(--border))` : 'var(--border)', background: d > 0 ? `color-mix(in srgb, ${ZONE[k]} 12%, var(--surface))` : 'var(--surface-2)' }}>
             {d > 0 ? (
               <>
-                <p className="text-[12px] uppercase tracking-[0.08em] text-[var(--text-faint)]">{labels.rating} <span className="font-mono normal-case tracking-normal text-[var(--text)]">{fmt(hr, 2)}</span></p>
+                <p className="text-[13px] text-[var(--text-faint)]">{labels.rating} <span className="font-mono normal-case tracking-normal text-[var(--text)]">{fmt(hr, 2)}</span></p>
                 <p className="mt-1 text-[15px] font-semibold text-[var(--text)]">{labels.classes[k]}</p>
-                <p className="mt-0.5 text-[12.5px] leading-snug text-[var(--text-dim)]">{labels.notes[k]}</p>
+                <p className="mt-0.5 text-[13px] leading-snug text-[var(--text-dim)]">{labels.notes[k]}</p>
               </>
             ) : (
               <p className="text-[13px] text-[var(--text-dim)]">{labels.dry}</p>
@@ -109,7 +109,7 @@ export default function FloodHazard({ title, caption, depth = 0.3, velocity = 0.
         </div>
         {/* Depth across, speed up: the four zones and where this water sits. */}
         <div aria-hidden="true">
-          <div className="mb-1 flex justify-between font-mono text-[10.5px] text-[var(--text-faint)]">
+          <div className="mb-1 flex justify-between font-mono text-[13px] text-[var(--text-faint)]">
             <span>↑ {labels.velocity}</span><span>{fmt(V_MAX, 0)} m/s</span>
           </div>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="block aspect-[5/4] w-full overflow-hidden rounded-lg border border-[var(--border)]">
@@ -121,12 +121,12 @@ export default function FloodHazard({ title, caption, depth = 0.3, velocity = 0.
                 fill="var(--surface)" stroke="var(--text)" strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
             )}
           </svg>
-          <div className="mt-1 flex justify-between font-mono text-[10.5px] text-[var(--text-faint)]">
+          <div className="mt-1 flex justify-between font-mono text-[13px] text-[var(--text-faint)]">
             <span>0</span><span>{labels.depth} →</span><span>{fmt(D_MAX, 1)} m</span>
           </div>
         </div>
       </div>
-      {caption && <figcaption className="mt-4 text-[12px] leading-[1.6] text-[var(--text-faint)]">{caption}</figcaption>}
+      {caption && <figcaption className="mt-4 text-[13px] leading-[1.6] text-[var(--text-faint)]">{caption}</figcaption>}
     </figure>
   )
 }

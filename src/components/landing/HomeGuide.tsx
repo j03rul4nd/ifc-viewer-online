@@ -1,10 +1,10 @@
-// ─── Home page: «open an IFC file» answered, and the links between the homes ──
+// ─── Home page: «open an IFC file» answered ───────
 // Copy and link targets live in home-guide.ts. Plain text on token surfaces:
 // no effects, nothing under 13 px.
 
 import * as Icons from '../Icons'
 import { homeLang } from './home-copy'
-import { HOME_GUIDE, HOME_LANGS, HOME_LANGUAGE_NAMES, guideHref, homePath } from './home-guide'
+import { HOME_GUIDE, guideHref } from './home-guide'
 
 /** The questions people search before they have opened anything. Renders nothing in a language without a guide. */
 export function HomeGuideSection({ lang }: { lang: string }) {
@@ -41,29 +41,5 @@ export function HomeGuideSection({ lang }: { lang: string }) {
         </div>
       </div>
     </section>
-  )
-}
-
-/** Links to the ten homes, each in its own language. */
-export function HomeLanguages({ lang }: { lang: string }) {
-  const current = homeLang(lang)
-  return (
-    <nav aria-label="Languages" className="max-w-[1200px] mx-auto px-4 sm:px-7 pb-6 sm:pb-8" data-testid="home-languages">
-      <ul className="list-none m-0 p-0 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
-        {HOME_LANGS.map((l) => (
-          <li key={l}>
-            <a
-              href={`${import.meta.env.BASE_URL}${homePath(l)}`}
-              hrefLang={l}
-              lang={l}
-              aria-current={l === current ? 'page' : undefined}
-              className={`inline-flex items-center min-h-[32px] no-underline hover:text-[var(--text)] transition-colors ${l === current ? 'text-[var(--text)]' : 'text-[var(--text-faint)]'}`}
-            >
-              {HOME_LANGUAGE_NAMES[l]}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   )
 }

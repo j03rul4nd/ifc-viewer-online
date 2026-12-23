@@ -65,7 +65,7 @@ export function BimTerm({ term, children }: TermProps) {
             align="center"
             sideOffset={6}
             className="max-w-[300px] px-3 py-2.5 rounded-xl border border-[var(--border-strong)]
-                       bg-[rgba(24,23,20,0.96)] backdrop-blur-lg text-[12.5px] leading-[1.55]
+                       bg-[rgba(24,23,20,0.96)] backdrop-blur-lg text-[13px] leading-[1.55]
                        text-[var(--text-dim)] shadow-xl z-50 select-none"
           >
             <span className="font-semibold text-[var(--text)]">{term}</span>
@@ -111,7 +111,7 @@ export default function BimGlossary({ highlight = [] }: GlossaryProps) {
           <span className="text-lg">📖</span>
           <div className="text-left">
             <div className="text-[13.5px] font-semibold text-[var(--text)]">BIM Glossary</div>
-            <div className="text-[11.5px] text-[var(--text-faint)] mt-0.5">
+            <div className="text-[13px] text-[var(--text-faint)] mt-0.5">
               {shown.length} terms used in this article
             </div>
           </div>
@@ -149,7 +149,7 @@ export default function BimGlossary({ highlight = [] }: GlossaryProps) {
             <dl className="px-5 py-4 grid gap-3">
               {shown.map(([term, def]) => (
                 <div key={term} className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-                  <dt className="font-mono text-[12px] font-bold text-[var(--accent-2)] pt-[2px] whitespace-nowrap">
+                  <dt className="font-mono text-[13px] font-bold text-[var(--accent-2)] pt-[2px] whitespace-nowrap">
                     {term}
                   </dt>
                   <dd className="text-[13px] leading-[1.6] text-[var(--text-dim)]">

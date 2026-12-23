@@ -50,7 +50,7 @@ function read() {
 type Shape = 'book' | 'tabletop' | 'flat'
 
 function Drawing({ shape, labels }: { shape: Shape; labels: FoldableCheckLabels }) {
-  const box = 'flex items-center justify-center rounded-[4px] text-[10px] font-semibold text-center leading-tight p-1'
+  const box = 'flex items-center justify-center rounded-[4px] text-[13px] font-semibold text-center leading-tight p-1'
   const viewer = `${box} flex-1 bg-[color-mix(in_srgb,var(--accent)_28%,transparent)] text-[var(--text)]`
   const pane = `${box} flex-1 bg-[var(--surface-2)] text-[var(--text-dim)]`
   return (
@@ -109,7 +109,7 @@ export default function FoldableCheck({ title, caption, labels, lang = 'en' }: P
       {title && <h3 className="m-0 mb-3 text-[15px] font-semibold text-[var(--text)]">{title}</h3>}
 
       <div aria-live="polite">
-        <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[var(--text-faint)]">
+        <div className="flex items-center gap-2 text-[13px] text-[var(--text-faint)]">
           <span className="h-[7px] w-[7px] rounded-full" style={{ background: tone }} />
           {labels.live}
         </div>
@@ -117,7 +117,7 @@ export default function FoldableCheck({ title, caption, labels, lang = 'en' }: P
           {verdict ? labels.verdicts[verdict] : ' '}
         </p>
         {state && (
-          <dl className="m-0 grid grid-cols-3 gap-2 text-[12px]">
+          <dl className="m-0 grid grid-cols-3 gap-2 text-[13px]">
             <div><dt className="text-[var(--text-faint)]">{labels.segments}</dt><dd className="m-0 font-mono text-[var(--text)]">{state.segments}</dd></div>
             <div><dt className="text-[var(--text-faint)]">{labels.viewport}</dt><dd className="m-0 font-mono text-[var(--text)]">{state.width}×{state.height}</dd></div>
             <div><dt className="text-[var(--text-faint)]">{labels.pointer}</dt><dd className="m-0 text-[var(--text)]">{state.coarse ? labels.touch : labels.mouse}</dd></div>
@@ -133,11 +133,11 @@ export default function FoldableCheck({ title, caption, labels, lang = 'en' }: P
         >
           {labels.open}
         </a>
-        <span className="text-[12px] text-[var(--text-dim)]">{labels.openHint}</span>
+        <span className="text-[13px] text-[var(--text-dim)]">{labels.openHint}</span>
       </div>
 
       <div className="mt-5 border-t border-[var(--border)] pt-4">
-        <div className="mb-3 text-[12px] text-[var(--text-faint)]">{labels.shapes}</div>
+        <div className="mb-3 text-[13px] text-[var(--text-faint)]">{labels.shapes}</div>
         <div role="group" className="mb-4 flex flex-wrap gap-1.5">
           {(['book', 'tabletop', 'flat'] as const).map((s) => (
             <button
@@ -167,7 +167,7 @@ export default function FoldableCheck({ title, caption, labels, lang = 'en' }: P
         </div>
       )}
 
-      {caption && <figcaption className="mt-3 text-[12px] text-[var(--text-faint)]">{caption}</figcaption>}
+      {caption && <figcaption className="mt-3 text-[13px] text-[var(--text-faint)]">{caption}</figcaption>}
     </figure>
   )
 }
