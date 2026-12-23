@@ -28,10 +28,13 @@ Batch 2, wave 1: finish what was in progress, then the contract for A (decisions
 
 - Viewer opened from the workspace: the file is named once (Joel, 24 Dec), tree and language right, and it checks with the project's own rules, so its score and count are the project's (83 and 148 on the house; it said 75 and 172).
 
+- Contract of batch 2 written: `VERSION_ROUND.md` "Batch 2" and `src/lib/workspace/decide/types.ts`. `Issue.said` is stored, read back and joined.
+
 ## Next
+0. When the three agents are done: tell the session "Mapa 3D IFC Viewer Online" (uds:/run/user/1000/cc-socks/128257.sock) that it has 40 quiet minutes to measure, do only light work meanwhile, and launch wave 2 when it says it is done.
 1. Merge origin/main and the two agents' branches (separar, choques), checking them myself; wire `separate()` for automatic placement when the round says `other-model`.
 2. Section 2 of the brief against the code: figures that contradict each other, two "v1" rows, removing a version cleanly, backup of rounds and clashes, link content, screens that ask too much.
-3. Contract in `VERSION_ROUND.md`: types of A, B, C, tolerances, migration, owner of each file. Nobody codes before it.
+3. (Contract: done.)
 4. Wave 2 (logic, truth models, Today and Project), wave 3 (review mode, sheet/reply/send, text test), integration, reviewers, then E, F and the exam.
 
 ## Decisions taken without asking (easy to change)

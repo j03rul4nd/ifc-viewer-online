@@ -135,3 +135,71 @@ With the switch on the menu is Today, Projects and Team. Every other section sta
 # An issue asks only when there is something to decide
 
 While an element of an issue still fails, the issue is simply open. It proposes to close when all are fixed, and asks when none fails any more but some were deleted or could not be compared.
+
+---
+
+# Batch 2: from "what changed" to "what do I do now"
+
+Brief: `/home/joel/joel/ronda-avances/SEGUNDA-TANDA.md`. State: `VERSION_ROUND_STATE.md`. Types: `src/lib/workspace/decide/types.ts`. When two things pull apart: truth, then never losing work, then clarity, speed, beauty, number of functions.
+
+## A. Decisions with memory
+
+1. A decision is taken by a person and cannot be worked out again. It never lives inside `Round` or `ClashRun`. `IssueProposal.done` stays as it is (saved rounds have it); new decisions go to the log.
+2. **The log only grows.** IndexedDB `ifc-workspace-decisions`, store `decisions` (key `id`, index `projectId`). Nothing edits or deletes a line, except deleting the whole project. Undo is a line of its own. What holds about a thing is read from the lines about it, the newest first (`at`, then `id`), leaving out the ones taken back. Two tabs that decide differently at once: both lines stay in the story, the newest holds, and the screen says there were two.
+3. A failed write is said, and what the person had written stays on screen. A tab hears the others (BroadcastChannel, or `storage` as the rest does).
+4. **Same or not** is `SAME` in the types, and only there. No measure now where there was one: `not-measured`, it comes back.
+5. Accepting a cause accepts its crossings one by one. New ones in the same `family` are new, and say "3 more in something you accepted".
+6. New identifiers: a print follows `Round.renamed` version by version. To make that possible a round follows, besides the elements of the issues, the ones of live decisions. Not recognised = not accepted, and it says why.
+7. Accepted things are always counted next to the total ("158 problems, 12 accepted"), can be listed and taken back, and never change the score.
+8. An option's round takes no decisions that the current version sees.
+
+**Clashes between versions** (`ClashTrend`): a pair is its two elements (discipline + GlobalId, following renames). `resolved` needs all of: both elements still there, both sides measured in both runs with shape, the pair of sides crossed, the same tolerance, neither list cut. Otherwise it is `gone` or `unknown` with its reason. `lib/clash/trend.ts` counts statuses over time and `suppress.ts` hides by class: neither answers this, so they are not used, and `suppress` stays out of La Ronda because hiding by rule accepts things nobody has seen.
+
+**Backup.** The weekly file (`backup.ts`) gains `decisions` and, per round, its memory (`renamed`, `gone`, decided proposals). The full one gains rounds, clash runs and their pictures. Both keep `v: 1` and only add fields: an old backup restores as today, and an old app reads a new one leaving the rest out. Restoring joins logs by `id`.
+
+```ts
+// decide/log.ts — the only one that writes
+decisionsOf(projectId): Promise<Decision[]>; useDecisions(projectId): Decision[] | 'loading'
+decide(lines: Draft[]): Promise<Decision[] | null>          // all or none; null = not saved
+undoDecision(id, by): Promise<Decision | null>
+dropDecisions(projectIds): Promise<void>; joinDecisions(lines): Promise<boolean>   // backup
+// decide/print.ts — pure
+printOf(item: RoundItem): ProblemPrint; printOfClash(run, i): ClashPrint
+standing(p: Print, log: readonly Decision[], ctx: { rename(g: string, stream: string): string | null; today: string; deliveryId: string; stream: string; after(deliveryId: string): boolean }): Standing
+familyOf(cause: ClashCause, run: ClashRun): string
+// round-clash/versions.ts — pure
+compareRuns(before: ClashRun | null, now: ClashRun, ctx): ClashTrend
+// decide/review.ts — pure
+reviewOf(i: { project; delivery; round; clashes: ClashRun | null; trend: ClashTrend | null; issues; decisions; today }): ReviewItem[]
+```
+
+**Which figure is which.** The score (0 to 100) and "problems" speak only of the data rules. Clashes are another count, with its own words, and "not looked for" is never a 0. Discipline and version always go together ("Structure · v1").
+
+## B. Review
+
+Question: *what do I do with this one?* Main action: the first of `ReviewItem.actions`. Order: `REVIEW_ORDER`, and inside a group by severity, then size. One rule or one cause is one decision, whatever its size. Address `/workspace/round/<project>/<delivery>/review`; the place is kept by item `id` in `ifc:workspace-review:v1` (a convenience: losing it loses no work). The full list stays. Keys through `src/lib/workspace/single-keys.ts`. The 3D moves the camera only when the item changes.
+
+## C. The person's sheet and the answer
+
+- `LinkSheet` stays `v: 1` and gains optional fields: `ref` (short marks of project and delivery), per element `tag` and place, per item what is expected and how it is fixed. Old links open; old pages leave the new fields out. Under `MAX_LINK` the order of what is dropped is: identifiers beyond the first ones, then more elements, then how to fix, then text. What and where are the last to go, and what is missing is said.
+- **Numbers for Revit** only when the file says it was exported by Revit, the `Tag` is all digits, and nearly every element of the sheet has one, never repeated. Otherwise it is not offered.
+- **The code of an answer**: `LR1.<base64url>.<check>`, on its own line at the end of the message. Inside: marks of project and delivery, who, and per issue its number, a mark of its guid and `done | question | not-mine`. Reading it: at most 20,000 letters of message and 200 issues; everything is text; a damaged code is said, never half read. It is shown in full before saving anything, item by item, and each can be unticked.
+- It is kept in `Issue.said?: Said[]`. It changes no status. When a version arrives, the round says "Marta said it was done in v3; in v4 it still fails", or proposes to close.
+- The code is not a signature: whoever has the message can write another. The screen says who the message says it is from.
+
+## D. Today and Project
+
+- **Today** answers *what is waiting for me?* Main action: the first line. **Project** answers *how is each discipline?* Main action: review the version that asks for something, or drop a new one. One level of navigation; the rest in "More".
+
+## Owners in batch 2
+
+| Who | Files |
+|---|---|
+| Coordinator | `decide/types.ts`, `round/types.ts`, `projects/model.ts`, `projects/lines.ts`, `issues/model.ts`, `Shell.tsx`, this document |
+| Logic | `decide/` (except types), `round-clash/versions.ts`, `round/compute.ts` and `prepare.ts` (only to follow more identifiers), `projects/backup.ts`, `projects/full-backup.ts` |
+| Truth | models and `esperado.json` in `ronda-avances/modelos`, `src/lib/workspace/decide/truth.test.ts`; never the logic |
+| Today and Project | `sections/Overview.tsx`, `sections/projects/RealProjects.tsx` and new files next to them, `sections/round/MyRounds*`, `RoundAlerts` |
+| Review | `sections/round/review/`, `RoundPage.tsx`, `sections/round/viewer/` |
+| Sheet, answer, Send | `round-send/`, `components/round-link/`, `sections/round/send/` |
+| Text test | `scripts/round-texts/` and the fixes it finds, agreed with each owner |
+
