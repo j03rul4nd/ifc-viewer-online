@@ -233,6 +233,17 @@ describe('billing actions', () => {
     expect(isStripeCheckoutUrl('https://evilstripe.com/x')).toBe(false)
   })
 
+  it('no other stripe.com host, and this site only in development', () => {
+    for (const host of ['dashboard', 'connect', 'buy', 'files', 'evil.checkout']) {
+      expect(isStripeCheckoutUrl(`https://${host}.stripe.com/x`), host).toBe(false)
+    }
+    expect(isStripeCheckoutUrl('http://billing.stripe.com/p/x')).toBe(false)
+    const here = `${location.origin}/billing/return?status=success`
+    expect(isStripeCheckoutUrl(here, true)).toBe(true)
+    expect(isStripeCheckoutUrl(here, false)).toBe(false)
+    expect(isStripeCheckoutUrl('https://checkout.stripe.com/c/pay/x', false)).toBe(true)
+  })
+
   it('portal: snapshots the plan before leaving, and fails to the return page', async () => {
     const n1 = nav()
     const storage = { setItem: vi.fn() }

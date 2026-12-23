@@ -98,12 +98,18 @@ export async function startCheckout(
   }
 }
 
-/** Stripe-hosted checkout (and, in local tests, a page on this same site). */
-export function isStripeCheckoutUrl(url: string): boolean {
+/** Stripe's hosted pages we send a buyer to: Checkout and the Customer Portal, nothing else on stripe.com. */
+const STRIPE_HOSTS = new Set(['checkout.stripe.com', 'billing.stripe.com'])
+
+/**
+ * Stripe Checkout or the Customer Portal over https. A page on this same site
+ * counts only in development (local Stripe stand-ins), never in production.
+ */
+export function isStripeCheckoutUrl(url: string, dev: boolean = Boolean(import.meta.env?.DEV)): boolean {
   try {
     const u = new URL(url, typeof location !== 'undefined' ? location.origin : 'https://ifcvieweronline.eu')
-    if (u.protocol === 'https:' && (u.hostname === 'checkout.stripe.com' || u.hostname.endsWith('.stripe.com'))) return true
-    return typeof location !== 'undefined' && u.origin === location.origin
+    if (u.protocol === 'https:' && STRIPE_HOSTS.has(u.hostname)) return true
+    return dev && typeof location !== 'undefined' && u.origin === location.origin
   } catch {
     return false
   }
