@@ -21,27 +21,34 @@ import * as THREE from 'three'
 import type { MapProvider } from './geo-types'
 import { getMapStyle } from './basemap/map-styles'
 
-/** Water over a photograph: the photographed sea, deep and grey, not a map's blue. */
-const PHOTO_WATER = '#35566a'
 /** What OpenStreetMap's own rasters (and most street maps) paint water with. */
 const RASTER_WATER = '#aad3df'
 
-/** The colour the map in use paints its water with. */
-export function mapWaterColor(p: Pick<MapProvider, 'kind' | 'vector'> | null): string {
+/**
+ * The colour the map in use paints its water with, or null over a photograph:
+ * the sea is in the picture, in no one colour, and a flat sheet laid on part of
+ * it is the very seam this file is about.
+ */
+export function mapWaterColor(p: Pick<MapProvider, 'kind' | 'vector'> | null): string | null {
   if (p?.vector) {
     const style = getMapStyle(p.vector.styleId)
-    return style.knobs.imagery ? PHOTO_WATER : style.palette.water
+    return style.knobs.imagery ? null : style.palette.water
   }
-  return p?.kind === 'satellite' ? PHOTO_WATER : RASTER_WATER
+  return p?.kind === 'satellite' ? null : RASTER_WATER
 }
 
 const lookTint = new THREE.Color()
 
-/** Give a flat water material the map's water, in the light the map's tiles take. */
+/**
+ * Give a flat water material the map's water, in the light the map's tiles take.
+ * Over a photograph the material draws nothing; the mesh stays, for picking.
+ */
 export function paintMapWater(
   material: THREE.MeshBasicMaterial, p: Pick<MapProvider, 'kind' | 'vector'> | null, mapTint = '#ffffff',
 ): void {
-  material.color.set(mapWaterColor(p)).multiply(lookTint.set(mapTint))
+  const color = mapWaterColor(p)
+  material.visible = color !== null
+  if (color) material.color.set(color).multiply(lookTint.set(mapTint))
 }
 
 export interface LevelWaterUniforms {

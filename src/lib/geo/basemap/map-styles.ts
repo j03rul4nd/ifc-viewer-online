@@ -44,6 +44,8 @@ interface BaseLayer {
 
 export interface FillLayer extends BaseLayer {
   type: 'fill'
+  /** Painted before the style's own imagery, which covers it wherever it exists. */
+  beneath?: boolean
   color: string | ((p: Props) => string | null)
   opacity?: Stops
   outline?: { color: string; width: Stops; minzoom: number }
@@ -347,7 +349,10 @@ export function buildLayers(pal: Palette, k: StyleKnobs): StyleLayer[] {
   if (!k.imagery) layers.push({
     id: 'park', type: 'fill', source: 'park', color: pal.park, opacity: [[6, 0.5], [11, 1]],
   })
-  if (!k.imagery) layers.push({ id: 'water', type: 'fill', source: 'water', color: pal.water })
+  // Over a photograph the photographed sea is the sea; the fill only shows where
+  // the photograph is missing — out of its coverage, or a tile that failed —
+  // which used to be bare ground.
+  layers.push({ id: 'water', type: 'fill', source: 'water', color: pal.water, ...(k.imagery ? { beneath: true } : {}) })
   layers.push({
     id: 'waterway', type: 'line', source: 'waterway', minzoom: 8,
     // A river is as wide as its water polygon: its centreline must not show as
@@ -614,7 +619,7 @@ const BASE_KNOBS: StyleKnobs = {
 // carry a dark halo, which survives any photograph.
 const HYBRID: Palette = {
   ...DARK,
-  background: '#3d4238',
+  background: '#3d4238', water: '#35566a',
   motorway: 'rgba(255,214,140,0.85)', motorwayCase: 'rgba(20,20,20,0.55)',
   primary: 'rgba(255,240,200,0.8)', primaryCase: 'rgba(20,20,20,0.5)',
   secondary: 'rgba(255,255,255,0.7)', secondaryCase: 'rgba(20,20,20,0.45)',

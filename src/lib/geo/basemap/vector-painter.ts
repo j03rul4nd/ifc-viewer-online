@@ -431,6 +431,7 @@ export function paintTile(ctx: CanvasRenderingContext2D, style: MapStyle, frames
   ctx.globalAlpha = 1
   ctx.fillStyle = style.palette.background
   ctx.fillRect(0, 0, o.width, o.height)
+  for (const layer of style.layers) if (layer.type === 'fill' && layer.beneath) paintFill(ctx, layer, frames, o)
   drawRasters(ctx, o, 'under')
 
   const labelLayers: LabelLayer[] = []
@@ -438,6 +439,7 @@ export function paintTile(ctx: CanvasRenderingContext2D, style: MapStyle, frames
   for (const layer of style.layers) {
     if (layer.minzoom !== undefined && o.zoom < layer.minzoom) continue
     if (layer.maxzoom !== undefined && o.zoom > layer.maxzoom) continue
+    if (layer.type === 'fill' && layer.beneath) continue
     // Relief goes on the ground, under everything that is built on it — and
     // under the water, which is level whatever the elevation says: over a
     // harbour it measured the ships.

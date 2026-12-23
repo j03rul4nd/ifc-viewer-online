@@ -55,7 +55,9 @@ describe('styles mixing sources', () => {
   it('hybrid puts the orthophoto under the vectors and drops ground fills', () => {
     const h = getMapStyle('hybrid')
     expect(h.rasters).toEqual([{ source: 'pnoa', placement: 'under', opacity: 1 }])
-    expect(h.layers.some((l) => l.id === 'water' || l.id === 'building' || l.id === 'park')).toBe(false)
+    expect(h.layers.some((l) => l.id === 'building' || l.id === 'park')).toBe(false)
+    // Water is painted, but beneath the photograph: seen only where there is none.
+    expect(h.layers.filter((l) => l.type === 'fill' && !('beneath' in l && l.beneath)).map((l) => l.id)).toEqual([])
   })
   it('BIM lays the cadastral parcels over the map', () => {
     expect(getMapStyle('bim').rasters[0]).toMatchObject({ source: 'cadastre', placement: 'over' })

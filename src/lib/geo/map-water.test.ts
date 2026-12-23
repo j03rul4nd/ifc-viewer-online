@@ -71,12 +71,18 @@ describe('water where the fetched square ends', () => {
   it('starts in the default map\'s water, before any map has spoken', () => {
     const fresh = buildSurfaceLayer(features, 'water', { anchorLat: LAT, quality: 'simple' })!
     expect((fresh.object.material as THREE.MeshBasicMaterial).color.getHexString())
-      .toBe(new THREE.Color(mapWaterColor(vt('standard'))).getHexString())
+      .toBe(new THREE.Color(mapWaterColor(vt('standard'))!).getHexString())
   })
 
-  it('takes a deep, grey water over a photograph', () => {
-    expect(mapWaterColor(vt('hybrid'))).toBe(mapWaterColor({ kind: 'satellite' }))
-    expect(mapWaterColor(vt('hybrid'))).not.toBe(getMapStyle('hybrid').palette.water)
+  it('leaves the sea to the photograph when the map is one', () => {
+    for (const p of [vt('hybrid'), { kind: 'satellite' as const }]) {
+      paintMapWater(material, p)
+      expect(material.visible).toBe(false)
+    }
+    paintMapWater(material, vt('standard'))
+    expect(material.visible).toBe(true)
+    // Where the photograph is missing the style still paints water, under it.
+    expect(getMapStyle('hybrid').layers.find((l) => l.id === 'water')).toMatchObject({ beneath: true })
   })
 })
 
