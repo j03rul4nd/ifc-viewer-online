@@ -41,7 +41,8 @@ function nameParts(fileName: string): { words: string; numbers: string } {
   const bare = fileStem(fileName).replace(DATES, ' ').split(/[-_\s.()[\]]+/).filter((t) => t && !SUFFIX(t)).join(' ')
   return { words: normalizeFileName(bare), numbers: (bare.replace(/\b(?:v|ver|version|rev|r|revision) ?\d+\b/gi, ' ').match(/\d+/g) ?? []).map(Number).join(',') }
 }
-const TRADE_WORD = /^(arq\w*|arch\w*|est|estr\w*|struct\w*|str|mep|hvac|mec\w*|mech\w*|ele\w*|plumb\w*|font\w*|san\w*|inst\w*|clima\w*|fire|pci|civil|landsc\w*|tragwerk\w*|statik)$/i
+/** Whole words only, and none that starts the name of a place: Sant Pau, Fontana, Instituto. */
+const TRADE_WORD = /^(arq|arqui\w*|arch|archi\w*|est|estr|estru\w*|str|struct\w*|mep|hvac|mec|mec[aá]n\w*|mech\w*|ele|elec\w*|el[eé]c\w*|elek\w*|plumb\w*|fon|fontaner\w*|san|sanea\w*|sanit\w*|ins|inst|instal\w*|clima|climatiz\w*|fire|pci|civil|landsc\w*|tragwerk\w*|statik)$/i
 const withoutTrade = (words: string): string => words.split(' ').filter((w) => w.length > 1 && !TRADE_WORD.test(w)).join(' ')
 
 /** How alike two names are: 1 the same, 0.5 the same with other numbers, 0.4 the same building in another discipline. */
@@ -70,13 +71,23 @@ export function suggestName(f: Pick<FileFacts, 'fileName' | 'projectName'>): str
 
 // ── Chains ────────────────────────────────────────────────────────────────────
 
+/** Short forms that detectDiscipline does not know. Read as "no discipline", a structure would go on top of the architecture. */
+const SHORT: ReadonlyArray<[RegExp, string]> = [[/^(est|estr|str)$/i, 'S'], [/^(ele|elc)$/i, 'E'], [/^(fon|san)$/i, 'P'], [/^mec$/i, 'M']]
+function declared(fileName: string): string {
+  const d = detectDiscipline(fileName)
+  if (d !== 'X') return d
+  // Not the first word: that one is the building.
+  for (const w of fileStem(fileName).split(/[-_.\s]+/).filter(Boolean).slice(1)) for (const [re, x] of SHORT) if (re.test(w)) return x
+  return 'X'
+}
+
 /** 'S', 'M'… from the name; from what it is made of when the name is silent; 'X' when neither tells. */
-export const disciplineOf = (f: Pick<FileFacts, 'fileName' | 'discipline'>): string => { const d = detectDiscipline(f.fileName); return d === 'X' ? f.discipline ?? 'X' : d }
+export const disciplineOf = (f: Pick<FileFacts, 'fileName' | 'discipline'>): string => { const d = declared(f.fileName); return d === 'X' ? f.discipline ?? 'X' : d }
 
 /** The discipline of the project's own chain: the one most of its files declare. 'X' when none or a tie. */
 export function chainDiscipline(p: Project): string {
   const n = new Map<string, number>()
-  for (const d of inStream(p, '')) { const c = detectDiscipline(d.fileName); n.set(c, (n.get(c) ?? 0) + 1) }
+  for (const d of inStream(p, '')) { const c = declared(d.fileName); n.set(c, (n.get(c) ?? 0) + 1) }
   const [a, b] = [...n].sort((x, y) => y[1] - x[1])
   return !a || (b && b[1] === a[1]) ? 'X' : a[0]
 }
@@ -134,8 +145,8 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
       if (sameCode) reasons.push('same-code')
       if (!sameCode && alike >= 0.5 && (here || same)) reasons.push('similar-name')
       if (!reasons.length) continue
-      // A template gives its IfcProject to every project started from it: alone, it needs something that does not contradict it.
-      const gidHolds = gid && !otherCode && (alike >= 0.4 || (s !== null && s >= 0.05))
+      // A template gives its IfcProject to every project started from it: alone, it needs the same name (another number or trade in it may be another model) or some elements.
+      const gidHolds = gid && !otherCode && (alike === 1 || (s !== null && s >= 0.05))
       const c = make(stream, false, reasons, alike)
       if (otherCode && !same) c.score = Math.round(c.score / 2)
       mine.push({ c, strong: same || sameCode || gidHolds })
@@ -145,7 +156,7 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
       const alike = Math.max(0, ...p.deliveries.map((d) => nameLikeness(f.fileName, d.fileName)), withoutTrade(nameParts(f.fileName).words) === withoutTrade(nameParts(p.name).words) && withoutTrade(nameParts(p.name).words).length > 2 ? 0.4 : 0)
       const reasons: IntakeReason[] = [...(gidIn ? ['same-project-id' as const] : []), ...(alike >= 0.4 ? ['similar-name' as const] : [])]
       // The name itself must say the discipline: what the file is made of is a hint, not a new chain.
-      if (reasons.length) mine.push({ c: make(place.stream, true, reasons, alike), strong: gidIn && alike >= 0.4 && detectDiscipline(f.fileName) !== 'X' })
+      if (reasons.length) mine.push({ c: make(place.stream, true, reasons, alike), strong: gidIn && alike >= 0.4 && declared(f.fileName) !== 'X' })
     }
     // Named like the project itself, which has nothing yet.
     if (!p.deliveries.length && nameLikeness(f.fileName, p.name) >= 0.4) mine.push({ c: make('', false, ['similar-name']), strong: false })
@@ -153,7 +164,10 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
     found.push(...mine)
   }
 
-  found.sort((a, b) => b.c.score - a.c.score)
+  // The elements themselves, seen in one place, are worth more than a name and a project id in another.
+  const seen = (x: Found): boolean => x.c.reasons.includes('same-elements')
+  if (found.some(seen)) for (const x of found) if (!seen(x) && !x.c.reasons.includes('same-code')) x.strong = false
+  found.sort((a, b) => Number(seen(b)) - Number(seen(a)) || b.c.score - a.c.score)
   const newName = suggestName(f), [first, second] = found
   if (!first) return { kind: 'new', discipline, newName }
   if (first.strong && (!second || first.c.score - second.c.score >= CLEAR || !second.strong)) return { kind: 'sure', pick: first.c, discipline, others: found.slice(1, MAX_CANDIDATES).map((x) => x.c) }
