@@ -179,6 +179,28 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
     }
   }
 
+  // Two mapped shapes that share a border are one surface, but each measures to its own
+  // edge: along the seam both say "0 m inside". So the way out is measured again over
+  // the whole union, and where that is further, the seam is not an edge.
+  const out = new Float32Array(n), side = cell, slant = cell * Math.SQRT2
+  for (let i = 0; i < n; i++) out[i] = dist[i * 2] > -SEAM_M ? FAR_M : 0
+  yield
+  for (let pass = 0; pass < 2; pass++) {
+    const step = pass === 0 ? 1 : -1, first = pass === 0 ? 1 : h - 2, last = pass === 0 ? h : -1
+    for (let j = first; j !== last; j += step) {
+      const row = j * w, back = row - step * w
+      for (let q = 1; q < w - 1; q++) {
+        const i = pass === 0 ? q : w - 1 - q, at = row + i
+        if (out[at] === 0) continue
+        out[at] = Math.min(out[at], out[at - step] + side, out[back + i] + side, out[back + i - 1] + slant, out[back + i + 1] + slant)
+      }
+      if (j % 200 === 0) yield
+    }
+  }
+  // The texel count is coarser than the outline's own distance: it only speaks where it is sure.
+  for (let i = 0; i < n; i++) if (out[i] > 0 && out[i] - cell * 1.25 > dist[i * 2]) dist[i * 2] = out[i] - cell * 1.25
+  yield
+
   // An area no line crosses is combed along its edge.
   let covered = 0
   for (let i = 0; i < n; i++) {
@@ -189,6 +211,8 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
   return { w, h, cell, x0, z0, dist, cls, covered: covered / n }
 }
 
+/** A gap this narrow between two mapped shapes is the mapper's hand, not a gap. */
+const SEAM_M = 1.2
 /** Texels between two pauses: a few milliseconds on a slow laptop. */
 const PAUSE_TEXELS = 60_000
 

@@ -25,6 +25,14 @@ describe('pistes as one surface', () => {
     for (let x = -9; x <= 9; x += 3) expect(insidePisteM(f, x, 14.5)).toBeGreaterThan(0)
   })
 
+  it('has no edge where two mapped areas share a border', () => {
+    const half = (x0: number, x1: number): FieldPiste => ({ pts: [{ x: x0, z: -40 }, { x: x1, z: -40 }, { x: x1, z: 40 }, { x: x0, z: 40 }, { x: x0, z: -40 }], area: true, widthM: 0, cls: 1 })
+    const f = buildPisteField([half(-60, 0), half(0, 60)], box, 512)
+    for (let z = -25; z <= 25; z += 5) expect(insidePisteM(f, 0, z)).toBeGreaterThan(8)
+    // And the real edges stay where they were.
+    expect(Math.abs(insidePisteM(f, 60, 0))).toBeLessThan(0.8)
+  })
+
   it('keeps a hole in an area open', () => {
     const ring = (h: number) => [{ x: -h, z: -h }, { x: h, z: -h }, { x: h, z: h }, { x: -h, z: h }, { x: -h, z: -h }]
     const f = buildPisteField([{ pts: ring(100), area: true, holes: [ring(20)], widthM: 0, cls: 1 }], box, 512)

@@ -402,7 +402,18 @@ function hash(i: number, j: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
-// ── Chalets ───────────────────────────────────────────────────────────────────
+// ── What the district's own features become in a ski area ─────────────────────
+
+/** The features as a mountain village has them; `winter` also takes away what lies under the snow. */
+export function alpineFeatures(features: OsmFeature[], winter: boolean): OsmFeature[] {
+  return withAlpineRoofs(features).flatMap((f) => {
+    // A farm track is not cleared: under snow there is nothing of it to see. On a bridge it still is.
+    if (winter && f.kind === 'road' && f.style.roadClass === 'track' && !f.style.bridge && !f.vertical) return []
+    // Woods at the height of a ski lift are conifers unless the map says otherwise.
+    if (f.kind === 'green' && f.style.coverShape === undefined) return [{ ...f, style: { ...f.style, coverShape: 'needleleaf' as const } }]
+    return [f]
+  })
+}
 
 /**
  * Buildings of a ski village whose roof nobody mapped: pitched, as mountain roofs are.
@@ -420,6 +431,6 @@ export function withAlpineRoofs(features: OsmFeature[]): OsmFeature[] {
     }
     area = Math.abs(area) / 2
     if (area < 35 || area > 1400) return f
-    return { ...f, style: { ...f.style, roofShape: 'gabled' as const, roofAngleDeg: 24, roofEstimated: true } }
+    return { ...f, style: { ...f.style, roofShape: 'gabled' as const, roofAngleDeg: 24 } }
   })
 }

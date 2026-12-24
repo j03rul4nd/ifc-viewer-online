@@ -351,7 +351,7 @@ export function terminalGeometry(fam: 'gondola' | 'chair', cableM: number): THRE
     // The wheel the cable turns round, seen from below.
     [new THREE.CylinderGeometry(wheel, wheel, 0.3, 16).translate(0, y0 - 0.05, 0), LEG],
     // The platform, a hand over the snow, and deep enough to stay in it on a slope.
-    [box(w + 3.4, 2.6, L * 0.86, 0, -1.15, zc), CONCRETE],
+    [box(w + 3.4, 6, L * 0.86, 0, -2.85, zc), CONCRETE],
     // The operator's hut beside the track.
     [box(2.3, 2.5, 3, w / 2 + 2.6, 1.35, from + L * 0.5), SHELL],
     [box(2.36, 0.9, 2.5, w / 2 + 2.6, 1.8, from + L * 0.5), BAND],

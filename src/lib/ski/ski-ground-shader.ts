@@ -85,8 +85,13 @@ float skiNoise( vec2 p ) {
 // Light on snow: never white all over, or the relief is gone. The shade is the sky's blue.
 vec3 skiLit( vec3 n ) {
 	float d = dot( n, uSkiSun );
-	float wrap = clamp( d * 0.72 + 0.28, 0.0, 1.0 );
-	return mix( vec3( 0.40, 0.50, 0.70 ), vec3( 0.93, 0.93, 0.925 ) * mix( vec3( 1.0 ), uSkiKey, 0.35 ), smoothstep( 0.05, 0.80, wrap ) );
+	return mix( vec3( 0.36, 0.47, 0.70 ), vec3( 0.97, 0.965, 0.955 ) * mix( vec3( 1.0 ), uSkiKey, 0.30 ), smoothstep( -0.10, 1.02, d ) );
+}
+// A look dims and warms the map's paint. Snow keeps its white by day and is as dark as the rest at night.
+vec3 skiTint( vec3 tint ) {
+	float top = max( tint.r, max( tint.g, tint.b ) );
+	vec3 cool = mix( tint, vec3( dot( tint, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.55 );
+	return min( vec3( 1.0 ), cool * mix( 1.0, 1.0 / max( top, 0.05 ), smoothstep( 0.22, 0.55, top ) * 0.92 ) );
 }
 // ground: what the map has there, unlit. mapPaint: the raw texel (or -1). Returns the winter ground.
 vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBase ) {
@@ -176,13 +181,13 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		vec3 mown = ground * vec3( 1.10, 1.10, 0.92 );
 		c = mix( c, mix( mown, satin, on ), groomed * mix( 0.55, 1.0, on ) );
 		// The colour of its grade: a thin line inside the edge, as wide as a pixel needs from afar.
-		float wide = clamp( 1.5 * mpp, 0.40, 6.0 );
+		float wide = clamp( 1.5 * mpp, 0.45, 7.0 );
 		float aa = max( 0.12, mpp * 0.7 );
 		float edge = smoothstep( 0.5 - aa, 0.5 + aa, inside ) * ( 1.0 - smoothstep( 0.5 + wide - aa, 0.5 + wide + aa, inside ) );
-		float seen = mix( 0.62, 0.92, smoothstep( 0.05, 1.0, mpp ) ) * mark.w;
+		float seen = mix( 0.78, 1.0, smoothstep( 0.05, 1.0, mpp ) ) * mark.w;
 		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n ).g ), max( edge * seen, uSkiOverlay * 0.55 * smoothstep( 0.0, 1.0, inside ) * mark.w ) );
 	}
-	return c * tint;
+	return c * mix( tint, skiTint( tint ), max( snow, groomed * uSkiSnow ) );
 }
 `
 
@@ -191,6 +196,8 @@ export interface SkiGroundWiring {
   world: string
   /** GLSL statement line in front of which the ground is repainted. */
   before: string
+  /** GLSL of the sun's shadow (1 = lit) that `before` darkens with: on snow it turns blue, not grey. */
+  shadow?: string
   /** Share of the material's own colour kept under the snow (an aerial photo of winter). */
   keepBase?: number
 }
@@ -230,6 +237,7 @@ export function attachSkiGround(material: THREE.MeshBasicMaterial, wiring: SkiGr
 	#endif
 	// The look's tint reaches the snow as it reaches the map: a night is a night.
 	outgoingLight = skiGround( outgoingLight / max( diffuse, vec3( 0.02 ) ), skiPaint, ${wiring.world}, diffuse, ${(wiring.keepBase ?? 0).toFixed(2)} );
+	${wiring.shadow ? `outgoingLight *= mix( vec3( 1.0 ), mix( vec3( 0.90, 1.02, 1.24 ), vec3( 1.0 ), ${wiring.shadow} ), uSkiSnow );` : ''}
 	#ifndef USE_COLOR_ALPHA
 	// Map tiles leave empty land transparent: under snow there is none.
 	diffuseColor.a = max( diffuseColor.a, opacity * uSkiSnow );
