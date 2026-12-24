@@ -19,6 +19,8 @@ import { useW } from '../review/strings'
 import { PAPER, PATIENCE_MS, sceneSrc, toJpeg } from './scene'
 import { useV } from './strings'
 
+// theme-allow-color: goes into the 3D scene
+const HOT = '#d8432e'
 export interface ScenePart { /** Delivery. */ d: string; ids: string[]; color?: string; shift?: [number, number, number] }
 export interface ReviewScene {
   /** The decision: another one moves the camera. */
@@ -105,7 +107,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     for (const x of here) { const m = s.model.get(x.d)!; s.model.delete(x.d); s.model.set(x.d, m) }
     for (const [id, modelId] of s.model) await send('model-visible', { modelId, visible: c.show.includes(id) })
     const across: AcrossModels = {
-      models: here.map((x) => ({ modelId: s.model.get(x.d)!, globalIds: x.ids, ...(x.color ? { color: x.color } : {}), ...(x.shift ? { shift: x.shift } : {}) })), look: s.model.get(look)!,
+      models: here.map((x) => ({ modelId: s.model.get(x.d)!, globalIds: x.ids, color: x.color ?? HOT, ...(x.shift ? { shift: x.shift } : {}) })), look: s.model.get(look)!,
       ...(c.at ? { around: { at: c.at, reach: REACH } } : {}), ...(!go && s.look && s.model.has(s.look) ? { from: s.model.get(s.look)! } : {}),
     }
     const r = await send('set-viewpoint', { across }), got = (r.data as { models: FoundInModel[] } | undefined)?.models ?? []

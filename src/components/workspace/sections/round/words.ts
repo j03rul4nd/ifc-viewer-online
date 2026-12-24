@@ -30,12 +30,6 @@ export function linesText(r: Rt, p: Project | undefined, stream: string): string
 }
 
 export const dayText = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
-/** "41 s", "2 min 5 s". */
-export function spentText(ms: number): string {
-  const s = Math.max(1, Math.round(ms / 1000)), m = Math.floor(s / 60)
-  return m ? `${m} min${s % 60 ? ` ${s % 60} s` : ''}` : `${s} s`
-}
-
 /** The strongest reason, in plain words. */
 export function reasonText(r: Rt, c: IntakeCandidate, p: Project | undefined): string {
   const last = p?.deliveries.find((d) => d.id === c.afterId)?.label ?? ''

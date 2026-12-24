@@ -27,7 +27,7 @@ import Stage from './Stage'
 import StaleRound from './StaleRound'
 import type { RoundViewerHandle } from './viewer/RoundViewer'
 import { changesIn, firstState, groupsOf, isFirst, lookAtChange, lookAtIssue, lookAtItem, noticeOf, roundPath, type Look } from './view'
-import { chainText, dayText, spentText, stepText, whyText } from './words'
+import { chainText, dayText, stepText, whyText } from './words'
 import { useR } from './strings'
 import Amounts from './cost/Amounts'
 import { reviewFromPath } from './review/place'
@@ -214,7 +214,8 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
       <MovedLine project={project} d={d} />
       <Notice round={kept} project={project} d={d} onSee={() => { pickView('problems'); pickState('unknown') }} />
       {!isOtherModel(kept) && <Suspense fallback={null}><ReviewEntry project={project} deliveryId={d.id} old={!!newerThan(project, d)} onLeft={setToDecide} /></Suspense>}
-      {!isOtherModel(kept) && <SendBar round={kept} project={project} d={d} quiet={view === 'clashes' || toDecide > 0} />}
+      {/* While there is something to decide, that is the one thing to do here; sending is next to it. */}
+      {!isOtherModel(kept) && (toDecide === 0 || !!newerThan(project, d)) && <SendBar round={kept} project={project} d={d} quiet={view === 'clashes'} />}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <div className="min-w-0">
           <IssuesBlock round={round} label={d.label} newer={newerThan(project, d)} chosen={look?.key ?? null} onLook={choose} onClashes={() => { pickView('clashes'); clashes.start(project, d.id) }} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done && x.now.length + x.before.length > 0) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
@@ -222,7 +223,6 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
           {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}
           {view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : view === 'amounts' ? <Amounts round={round} project={project} /> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
-          {view !== 'clashes' && round.timings.total > 0 && <p className="mt-4 text-[12.5px] text-[var(--text-faint)]">{r('Ready in {{time}}', { time: spentText(round.timings.total) })}</p>}
           {kept.model.failure === 'other-model' && <OtherFoot round={kept} project={project} d={d} onRemove={() => remove(project, d)} />}
         </div>
         <div className="min-w-0">

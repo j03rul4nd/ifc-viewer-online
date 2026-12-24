@@ -7,6 +7,8 @@ import type { ReviewScene } from '../viewer/ReviewViewer'
 
 /** More painted at once says nothing: the first ones are the clearest. */
 const MOST = 400
+/** Painting the building, or a storey, paints everything that is in it, and hides the wall that was the point. */
+const HOLDS = new Set(['ifcproject', 'ifcsite', 'ifcbuilding', 'ifcbuildingstorey', 'ifcfacility', 'ifcfacilitypart', 'ifcbridge', 'ifcbridgepart', 'ifcroad', 'ifcroadpart', 'ifcrailway', 'ifcrailwaypart'])
 /** `before`: the person asked for the version before. Null when there is nothing with a place. */
 export function sceneOf(i: ReviewItem, input: ReviewInput, before: boolean): ReviewScene | null {
   const now = input.delivery.id, was = input.round.fromId, shift = input.round.model.originShift ?? undefined, run = input.clashes
@@ -16,8 +18,8 @@ export function sceneOf(i: ReviewItem, input: ReviewInput, before: boolean): Rev
     const ends = [c.a, c.b].map((e, k) => ({ d: run.sides[e.d].deliveryId, ids: e.g ? [e.g] : [], color: CLASH_COLORS[k] }))
     return { key: `${i.id}@${at}`, parts: ends, show: [...new Set(ends.map((x) => x.d))], at: c.at }
   }
-  const p = i.proof, ids = i.els.flatMap((e) => e.g || []).slice(0, MOST)
-  const here = p.kind === 'views' ? p.now.slice(0, MOST) : p.kind === 'gone' ? [] : ids, then = p.kind === 'gone' || hasBefore(i, input) ? (p as { before: string[] }).before.slice(0, MOST) : []
+  const p = i.proof, holds = new Set(i.els.flatMap((e) => (HOLDS.has(e.c.toLowerCase()) ? [e.g, e.was ?? e.g] : []))), few = (l: readonly string[]): string[] => l.filter((g) => g && !holds.has(g)).slice(0, MOST)
+  const here = p.kind === 'views' ? few(p.now) : p.kind === 'gone' ? [] : few(i.els.map((e) => e.g)), then = p.kind === 'gone' || hasBefore(i, input) ? few((p as { before: string[] }).before) : []
   if (!here.length && !(was && then.length)) return null
   // Without the version before there is nothing to go back to; without this one, there is only that one.
   const back = !!was && then.length > 0 && (before || !here.length)

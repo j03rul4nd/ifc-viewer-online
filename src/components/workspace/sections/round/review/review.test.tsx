@@ -98,6 +98,11 @@ describe('what proves it', () => {
     expect(sceneOf(item(), input(), false)?.show).toEqual(['v2'])
     expect(sceneOf(item({ els: [], proof: { kind: 'views', now: [], before: [] } }), input(), false)).toBeNull()
   })
+  it('the building that holds them is never painted: it would paint them all', () => {
+    const els = [['a', 'IfcWall'], ['b', 'IfcBuilding'], ['s', 'IfcBuildingStorey']].map(([g, c]) => ({ g, n: '', c }))
+    expect(sceneOf(item({ els }), input(), false)?.parts).toEqual([{ d: 'v2', ids: ['a'] }])
+    expect(sceneOf(item({ els: els.slice(1) }), input(), false)).toBeNull()
+  })
   it('two pictures only when there are two versions of it', () => {
     expect(hasBefore(item({ proof: { kind: 'views', now: ['a'], before: ['a'] } }), input())).toBe(true)
     expect(hasBefore(item(), input())).toBe(false)

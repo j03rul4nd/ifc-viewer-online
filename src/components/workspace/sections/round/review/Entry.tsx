@@ -9,6 +9,7 @@ import { undoDecision } from '../../../../../lib/workspace/decide/log'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 import { openWorkspace } from '../../MyChecklist'
+import { sendPath } from '../send/SendBar'
 import { acceptedIn } from './accepted'
 import { tallyOf } from './list'
 import { reviewPath } from './place'
@@ -34,6 +35,7 @@ export default function Entry({ project, deliveryId, old, onLeft }: { project: P
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(reviewPath(project.id, deliveryId))}>{w.t('Review the round')}</Button>
         <p className="text-[13px] text-[var(--text-dim)]">{left ? w.n('{{n}} decision is left/{{n}} decisions are left', left) : tally.of ? w.t('The round is reviewed') : review.checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')}</p>
+        {left > 0 && !old && <Quiet className="!h-[44px] sm:!h-[36px] sm:ml-auto" onClick={() => openWorkspace(sendPath(project.id, deliveryId))}>{w.t('Send the round')}</Quiet>}
       </div>
       {list.length > 0 && (
         <details className="group mt-1" data-testid="round-accepted">

@@ -220,6 +220,8 @@ Question: *what do I do with this one?* Main action: the first of `ReviewItem.ac
 
 **The picture of a crossing.** The camera goes where the two meet, as near as the smaller one needs, and the smaller one is drawn over what hides it (`setSpotlight`, `through`). Elements spread over the whole building fill the picture.
 
+**The search nobody asks for.** When everything that was dropped is in, `clash/alone.ts` starts one search for each project, with the last version that arrived. It never starts when it could choke the computer; then the end of the review says "What was checked is decided" and its main button is the search.
+
 ## C. The person's sheet and the answer
 
 - `LinkSheet` stays `v: 1` and gains optional fields: `ref` (short marks of project and delivery), per element `tag` and place, per item what is expected and how it is fixed. Old links open; old pages leave the new fields out. Under `MAX_LINK` the order of what is dropped is: identifiers beyond the first ones, then more elements, then how to fix, then text. What and where are the last to go, and what is missing is said.

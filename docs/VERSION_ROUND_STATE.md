@@ -17,7 +17,8 @@ Batch 2, wave 4 (04:15, 24 Dec): I join, walk everything by hand, then new revie
 | Agent | Where | What | State |
 |---|---|---|---|
 | ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos`, 3473 | Text and state test of every screen (`TEXTOS.md`); told at 04:05 to merge this branch and add the review and Send | running |
-| a3b32465015cee253 | browser only, 3475 / 3481 | Reviewer: first time (round 1) | running since 04:30 |
+| a3b32465015cee253 | browser only | Reviewer: first time (round 1): understood 2/4, few steps 3/4 | done 04:25 |
+| aac58e0c6c0ddb5e7 | `-ronda-d`, `wip/ronda-conversacion`, 3474 | The way back: numbers that are true today in what is sent, the question seen in the issue, the reply in the next link | running since 04:27 |
 | a7208db94b84834c9 | browser only, 3475 / 3482 | Reviewer: breaker (round 1) | running since 04:30 |
 | none | `-ronda-a`, `-ronda-d` (merged, clean) | free for the next agents | |
 
@@ -61,6 +62,9 @@ Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): h
 4. By hand and not seen yet: review on a phone and in dark, two tabs deciding at once with a half-written reason, a version that arrives while another is reviewed.
 
 ## Decisions taken without asking (easy to change)
+- Clashes are looked for by themselves when a version arrives (`clash/alone.ts`): up to 150 MB all together, 4 GB of memory or more, files here, not an option nor the example. With its progress and "Stop". Before, the main button led to sending a round nobody had searched.
+- "The round is reviewed" is not said while nobody has looked for clashes: "What was checked is decided".
+- The page of a round has one main button; sending is next to it, and pasting an answer is in Send and in Today.
 - An option or a part is a chain of its own (`Delivery.stream` `S~oB`, `S~p2`): nothing that counts versions can take it for the current one.
 - Asked only when the name gives a sign or an option is open; otherwise it goes in as the next version.
 
