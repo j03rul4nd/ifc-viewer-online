@@ -148,6 +148,14 @@ describe('the clashes', () => {
     const l = lookOver(look({ clashes: two, trend: t, decisions: accepted.map((d) => ({ ...d, prints: d.prints.slice(9) })) }))
     expect([l.items.map((x) => x.cause), l.checked.clashes.left]).toEqual([[1], { n: 1, causes: [0] }])
   })
+  it('what another discipline decided, or this same version, hides none: what nobody was asked is asked', () => {
+    const two = run([clash(1), clash(2)], [[0, 1]]), t = trend([{ state: 'same', was: 0 }, { state: 'new' }]), other = (o: Partial<Decision>) => accepted.map((d) => ({ ...d, prints: d.prints.slice(9), ...o }))
+    const [x] = reviewOf(look({ clashes: two, trend: t, decisions: other({ stream: 'A', deliveryId: 'A1' }) }))
+    expect([x.size, x.old, x.fresh, x.settled, x.quiet]).toEqual([2, 1, 1, undefined, undefined])
+    const l = lookOver(look({ clashes: two, trend: t, decisions: other({}) }))
+    // Its own discipline went through them: the one of before is counted, and it is not said that it was settled.
+    expect([l.items[0].size, l.items[0].settled, l.items[0].quiet, l.checked.clashes.left.n]).toEqual([1, undefined, 1, 1])
+  })
   it('one that is in an issue is not asked about', () => {
     const issue = newIssue({ title: 'x', projectId: 'p', clash: { cause: 'c', pairs: ['A|w1~S|b1'], versions: { A: 'A1', S: 'S2' } } }, 1, 'Ana', '2026-12-02T00:00:00.000Z')!
     expect(reviewOf(look({ clashes: run([clash(1)]), trend: trend([{ state: 'same', was: 0 }]), issues: [issue] }))).toEqual([])

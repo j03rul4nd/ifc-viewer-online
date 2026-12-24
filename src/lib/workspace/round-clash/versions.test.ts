@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Round } from '../round/types'
 import { trailOf, type Seen, type Trail } from './follow'
 import type { ClashRun, RoundClash } from './types'
+import { joined } from './pairs'
 import { readSeen } from './store'
 import { compareRuns } from './versions'
 
@@ -37,6 +38,11 @@ describe('between two versions', () => {
     expect(with_(['type_changed', 'reshaped'])).toEqual([{ i: 0, state: 'unknown', why: 'not-recognised' }])
     // The same type, or the number of Revit says it: it is that one.
     expect([with_(['moved']), with_(['type_changed'], 'tag')].flat().map((x) => x.state)).toEqual(['resolved', 'resolved'])
+  })
+  it('a model apart, whose chain has the sign that joins a pair: what is normal now is not solved', () => {
+    const apart = (v: number, pairs: Pair[]) => run(`A${v}`, v, 1, pairs, { sides: [side('A', v), side('~p2', 1)] }), files = new Map([['A', ALL.files.get('A')!], ['~p2', ALL.files.get('S')!]])
+    const of = (normal: string[]) => compareRuns(apart(1, [['a1', 's1']]), apart(2, []), { seen: { files, normal: new Set(normal) }, trails: NONE }).before[0]
+    expect([of([joined('A|a1', '~p2|s1')]), of([])]).toEqual([{ i: 0, state: 'unknown', why: 'normal' }, { i: 0, state: 'resolved' }])
   })
   it('one of the two was deleted: gone, not solved, also when the other model could not be opened', () => {
     const trails = new Map([['A', trail({ gone: ['a1'] })]])

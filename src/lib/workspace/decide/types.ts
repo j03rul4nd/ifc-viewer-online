@@ -191,6 +191,9 @@ export interface ReviewItem {
   again?: number
   /** Of them, the ones that were there before this version and nobody has decided about. */
   old?: number
+  /** Of the same cause and not in this list: the ones somebody settled, and the ones of before that are only counted (Checked.left). */
+  settled?: number
+  quiet?: number
   rule?: string
   /** Index in ClashRun.causes. */
   cause?: number

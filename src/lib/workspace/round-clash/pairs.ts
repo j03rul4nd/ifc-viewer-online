@@ -16,9 +16,16 @@ export const pairsOf = (r: ClashRun, cause: ClashCause): string[] => cause.clash
 /** `g`: its GlobalId, '' when it has none. */
 export interface PairEnd { stream: string; g: string }
 const read = (stream: string, rest: string): PairEnd => ({ stream, g: /^[\w$]+$/.test(rest) ? rest : '' })
+/**
+ * The two ends as they were joined. The sign between them can also be in the
+ * discipline ("~p2", "S~oB") and in a name: the first end finishes after its
+ * place, when it has one, or at the first sign, which no GlobalId has.
+ */
+const TWO = /^([^|]*\|(?:.*?@-?\d+\.\d\d,-?\d+\.\d\d,-?\d+\.\d\d(?=~)|[^|~]*))~([^|]*\|.*)$/s
+export function cut(pair: string): [string, string] | null { const m = TWO.exec(pair); return m && [m[1], m[2]] }
 export function endsOf(pair: string): [PairEnd, PairEnd] | null {
-  const m = /^([^|~]*)\|(.*)~([^|~]*)\|(.*)$/s.exec(pair)
-  return m && [read(m[1], m[2]), read(m[3], m[4])]
+  const two = cut(pair)?.map((e) => { const k = e.indexOf('|'); return read(e.slice(0, k), e.slice(k + 1)) })
+  return two ? [two[0], two[1]] : null
 }
 export const streamsOf = (pairs: readonly string[]): string[] => [...new Set(pairs.flatMap((p) => endsOf(p)?.map((e) => e.stream) ?? []))].sort()
 /** GlobalIds of one discipline, once each. */

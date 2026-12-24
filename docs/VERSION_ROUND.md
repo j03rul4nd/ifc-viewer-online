@@ -327,3 +327,37 @@ Owners: logic `round/free.ts`, `round/story.ts`; screens `sections/round/history
 | Sheet, answer, Send | `round-send/`, `components/round-link/`, `sections/round/send/` |
 | Text test | `scripts/round-texts/` and the fixes it finds, agreed with each owner |
 
+
+## Batch 2, round 2 of the reviewers (24 Dec, morning): what changes
+
+Two new people: first time 2.5 (understood) and 3 (few steps); design eye, only pictures, 2.5 (understood), 2 (care), 2 (sober). Not approved. What is true in both reports is put right like this. Left out, with its reason, at the end.
+
+**Words, everywhere the same (10 languages)**
+- A version is always named with its model: "Architecture · FAC · v2". In Send, minutes, message and link too.
+- "Round" is the name of the work, not of a button. Buttons: "Review", "Send", "Back to the version", "Add 4 files".
+- One word for each idea: Fixed · Still there · New; Score. "28 went away with their element" says that the element was removed.
+- One way of counting: decisions first, and of what they are ("19 decisions: 18 of clashes and 1 of data"). A line never mixes decisions and elements.
+
+**Review and version page** (main session)
+- The picture of the decision before never stays under the sentence of the next one.
+- The buttons keep still: opening one changes the whole row for its form, with "Cancel".
+- The deepest clash first, among those of the same severity.
+- Each discipline is asked about its own clashes, whatever another one decided (done, `decide/review.ts`).
+- What is on every card is said once. A reason is suggested only when it was given for the same rule or cause.
+- A card with nothing in it ("version of the file format") says what it is, or is not a decision.
+- "The round is reviewed" is not said with things from before that nobody has decided: it says how many decisions they are.
+- Tabs in one line. In the lists, a sentence that repeats its title goes. The 3D shows what is chosen in the tab in sight, or nothing.
+- Project: each number once.
+
+**Send, message, link, minutes, answers** (agent, `wip/ronda-enviar`)
+- Passing an issue to somebody else says that they do not know yet, with the way to their message; Today says it too, until it is copied. What the first person answered goes with it.
+- Same storey and same word for an element as in the review. One element more is shown, not "See 1 more".
+- The main button of Send is the one that sends. Fewer ways out.
+- Two drawn in the same place: the link explains it and says how to fix it.
+- Minutes: what was found in one table, clashes before quantities, two models of the same discipline told apart, no codes of the program.
+
+**Left out**
+- A picture in the link: it does not fit in 6,000 characters. Written down for phase 4 (server), which waits for Joel.
+- "Preview" and the star of the top bar: they are of the app, not of La Ronda, and the first one goes when it is published.
+- The line of Today that says what was looked at and when: without it, an empty list cannot be believed. It gets shorter.
+- That a removed line of the client's minutes is missed: the counts of what was not checked stay, always.

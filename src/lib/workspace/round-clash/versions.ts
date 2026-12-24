@@ -11,6 +11,7 @@
 import { officialOf } from '../projects/lines'
 import { SAME, type ClashState, type ClashTrend, type ClashUnknownWhy } from '../decide/types'
 import type { Seen, Trail } from './follow'
+import { cut } from './pairs'
 import type { ClashElement, ClashRun, RoundClash } from './types'
 
 export interface RunCtx {
@@ -36,7 +37,7 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
   const apart = new Set((now.apart ?? []).map(([a, b]) => two(place(now, a), place(now, b))))
   const changed = (s: string): boolean => here.get(s)?.id !== there.get(s)?.id
   const file = (s: string): ReturnType<Seen['files']['get']> => ctx.seen?.files.get(here.get(s)?.stream ?? ''), old = (s: string): ReturnType<Seen['files']['get']> => ctx.seenBefore?.files.get(there.get(s)?.stream ?? '')
-  const plain = (n: ReadonlySet<string> | undefined): Set<string> => new Set([...(n ?? [])].map((p) => { const [a, b] = p.split('~').map((e) => { const k = e.indexOf('|'); return `${officialOf(e.slice(0, k))}${e.slice(k)}` }); return two(a, b ?? '') }))
+  const plain = (n: ReadonlySet<string> | undefined): Set<string> => new Set([...(n ?? [])].flatMap((p) => { const x = cut(p)?.map((e) => { const k = e.indexOf('|'); return `${officialOf(e.slice(0, k))}${e.slice(k)}` }); return x ? [two(x[0], x[1])] : [] }))
   const normalNow = plain(ctx.seen?.normal), normalThen = plain(ctx.seenBefore?.normal)
 
   /** One model moved as a whole and the other did not go with it: that they do not cross any more is nobody's work. */

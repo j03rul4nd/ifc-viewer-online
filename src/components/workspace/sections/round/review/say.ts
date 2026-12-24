@@ -143,14 +143,15 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
     return by ? by.day ? w.t('You left it for {{day}} in {{label}}.', { day: day(by.day, lang), label: by.label }) : w.t('In {{label}} it was left for the next version.', { label: by.label }) : w.t('It was left for later, and the day has come.')
   }
   if (i.group === 'unknown') return ''
-  const some = i.about === 'cause' && input.clashes ? input.clashes.causes[i.cause!].clashes.length - i.size : 0, part = some > 0 ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', some) : ''
+  const from = '{{n}} from before, and nobody has decided about it/{{n}} from before, and nobody has decided about them'
+  const part = [i.settled ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', i.settled) : '', i.quiet ? `${w.n(from, i.quiet)}.` : ''].filter(Boolean).join(' ')
   // Somebody has already decided here: "nobody has" would be false.
   if (i.done) return [i.fresh ? w.t('New in {{label}}.', { label }) : '', part].filter(Boolean).join(' ')
   if (i.again && i.again === i.size) return w.t('It had been fixed before, and it fails again in {{label}}.', { label })
   const back = i.again ? w.n('{{n}} of them had been fixed before./{{n}} of them had been fixed before.', i.again) : ''
   const news = i.fresh === undefined ? w.t('Nobody has decided about it yet.')
     : i.fresh === i.size ? w.t('New in {{label}}.', { label })
-      : i.fresh === 0 ? w.t('It was there before {{label}}, and nobody has decided about it.', { label }) : [w.n('{{n}} is new in {{label}}/{{n}} are new in {{label}}', i.fresh, { label }), i.old ? w.n('{{n}} from before, and nobody has decided about it/{{n}} from before, and nobody has decided about them', i.old) : ''].filter(Boolean).join(' · ')
+      : i.fresh === 0 ? w.t('It was there before {{label}}, and nobody has decided about it.', { label }) : [w.n('{{n}} is new in {{label}}/{{n}} are new in {{label}}', i.fresh, { label }), i.old ? w.n(from, i.old) : ''].filter(Boolean).join(' · ')
   return [news, back, part].filter(Boolean).join(back ? ' · ' : ' ')
 }
 /** The line that put it off. */
