@@ -17,7 +17,7 @@ import { applyChrome } from './landing-chrome'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { replaceSitemapBlock } from './sitemap-block'
 import { VALIDATOR_SLUG } from '../../src/lib/localized-landings'
-import { ELSEWHERE, PAGE_LANGS, SAMPLE_COPY, SAMPLE_SLUG, SAMPLES, type PageLang } from './organic-pages/samples'
+import { ELSEWHERE, FAULT_COPY, FAULTS, PAGE_LANGS, SAMPLE_COPY, SAMPLE_SLUG, SAMPLES, type PageLang } from './organic-pages/samples'
 import { ISO_COPY, ISO_LANGS, ISO_SLUG, type IsoLang } from './organic-pages/iso-name'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -176,6 +176,7 @@ export function renderSamples(l: PageLang): string {
 ${section(c.listTitle, `<ul class="files">${cards}
         </ul>
         <p class="note">${esc(c.measured)}</p>`, c.listSub, 'files')}
+${section(FAULT_COPY[l].title, `<div class="table-wrap"><table class="facts"><tbody>${FAULTS.map((f) => `<tr><th scope="row"><a href="/${SAMPLE_DIR}/${f.file}" download="${f.file}" data-cta="sample_download">${esc(f.file)}</a></th><td>${esc(f.expect[l])}. <a href="${blog(l, f.post)}">${esc(FAULT_COPY[l].why)}</a></td></tr>`).join('')}</tbody></table></div>`, FAULT_COPY[l].sub)}
 ${section(c.whichTitle, `<div class="table-wrap"><table class="facts"><tbody>${c.which.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div>`)}
 ${section(c.elseTitle, `<div class="table-wrap"><table class="facts"><tbody>${ELSEWHERE.map((e) => `<tr><th scope="row"><a href="${e.url}" rel="noopener">${esc(e.name)}</a></th><td>${esc(e.what[l])}</td></tr>`).join('')}</tbody></table></div>`, c.elseSub)}
 ${section(c.licTitle, c.lic.map((x) => `<p class="prose">${esc(x)}</p>`).join('\n        '))}
