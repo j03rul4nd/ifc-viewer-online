@@ -65,6 +65,10 @@ describe('what a version asks for', () => {
     const shut = readVersion(p, p.deliveries[1], 'unread')
     expect([shut.state, whyOf(shut), checkedOf({ projects: [p], versions: [shut], issues: [], gone: new Set() }, new Map([['p', { state: 'unread' }]]))]).toEqual(['unread', null, expect.objectContaining({ uncompared: [], unsearched: [] })])
   })
+  it('what was here and is not any more is not "never compared": it is to be put right, and nobody knows what is new in it', () => {
+    const lost = readVersion(p, p.deliveries[1], 'lost')
+    expect([lost.state, whyOf(lost), checkedOf({ projects: [p], versions: [lost], issues: [], gone: new Set() }, new Map()).uncompared]).toEqual(['lost', 'wrong', [lost]])
+  })
   it('a new problem that somebody has already does not ask again', () => {
     const el = { g: 'w1', n: '', c: 'IfcWall' }, r = round(p, [item('new', { el })])
     expect(asksOf(read(p, r)).new).toBe(1)

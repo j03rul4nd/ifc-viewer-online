@@ -159,6 +159,20 @@ describe('the queue', () => {
     expect(made).toEqual(['b.ifc>p'])
     expect(s.get().map((l) => [l.name, l.state, l.label])).toEqual([['a.ifc', 'failed', 'v1'], ['b.ifc', 'done', undefined]])
   })
+  it('the file of a version that lost something completes it, alone or with others, and asks nothing', async () => {
+    const filled: string[] = [], hole = { projectId: 'p', deliveryId: 'd3', label: 'v3' }
+    const e = engine(() => sure, { hole: async (f) => (f.fileName === 'P3.ifc' ? hole : null), complete: async (o) => { filled.push(`${o.opened.file.name}>${o.deliveryId}`); return { ok: true, kept: true } }, plan: async (files) => ({ projects: [], guess: guess(files, true) }) })
+    const s = createSession(async () => e)
+    s.take([file('P3.ifc')]); await flush()
+    expect([made, filled, s.get()[0]]).toMatchObject([[], ['P3.ifc>d3'], { state: 'done', result: { deliveryId: 'd3', filled: true } }])
+    s.take([file('P3.ifc'), file('P4.ifc')]); await flush()
+    expect([made, filled.length, s.get().map((l) => l.state)]).toEqual([['P4.ifc>p'], 2, ['done', 'done', 'done']])
+  })
+  it('chosen for one version it goes to that one, and says when it cannot', async () => {
+    const s = createSession(async () => engine(() => sure, { complete: async () => ({ ok: false, why: 'other-file' }) }))
+    s.fill('p', 'd3', file('P2.ifc'), 'P · v3'); await flush()
+    expect([made, s.get()[0]]).toMatchObject([[], { state: 'failed', trouble: 'other-file', make: 'd3' }])
+  })
   it('saying no to the plan leaves nothing, and what was dropped after goes on', async () => {
     const s = createSession(async () => engine(() => sure))
     s.take([file('a.ifc'), file('b.ifc')]); s.take([file('c.ifc')]); await flush()

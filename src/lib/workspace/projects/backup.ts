@@ -8,7 +8,7 @@ import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Project, type Store
 import type { RuleSet } from '../../../components/workspace/sections/rules/rules-lib'
 import { MAX_ISSUES, mergeIssues, readIssue, type Issue } from '../issues/model'
 import { changeIssues, getPictures, storedIssues } from '../issues/store'
-import { kept as onDisk } from '../keep/keep'
+import { apart, kept as onDisk } from '../keep/keep'
 import { canOpen, isCleared, tellRestored } from '../keep/state'
 import { endsOf } from '../round-clash/pairs'
 import { joinDecisions, storedLines } from '../decide/log'
@@ -28,13 +28,15 @@ export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project
   memory?: Record<string, RoundMemory>
   /** What there may be in the browser and is not in here, because it did not let us read it. Absent = everything is in. */
   missing?: Lacking[] }
-export type Lacking = 'issues' | 'problems' | 'rounds' | 'decisions' | 'clashes' | 'files'
-const LACKING: readonly Lacking[] = ['issues', 'problems', 'rounds', 'decisions', 'clashes', 'files']
+export type Lacking = 'projects' | 'issues' | 'problems' | 'rounds' | 'decisions' | 'clashes' | 'files'
+const LACKING: readonly Lacking[] = ['projects', 'issues', 'problems', 'rounds', 'decisions', 'clashes', 'files']
 /** A copy with something missing is worth having, and it is not "the last backup". */
 async function lacking(projects: readonly Project[], tracked: unknown, lines: unknown): Promise<Lacking[]> {
   // What was erased is in the copy made before, and this one does not take its place.
   if (await isCleared(projects)) return ['issues', 'problems', 'rounds', 'decisions']
-  return [...(tracked ? [] : ['issues' as const]), ...((await withFindings()) || typeof indexedDB === 'undefined' ? [] : ['problems' as const]), ...((await canOpen('ifc-workspace-rounds')) ? [] : ['rounds' as const]), ...(lines || typeof indexedDB === 'undefined' ? [] : ['decisions' as const])]
+  // A list that could not be read, or part of it, waits apart until somebody says what to do with it.
+  const damaged = apart().some((x) => x.key === 'ifc:workspace-projects:v1' && x.what !== 'back')
+  return [...(damaged ? ['projects' as const] : []), ...(tracked ? [] : ['issues' as const]), ...((await withFindings()) || typeof indexedDB === 'undefined' ? [] : ['problems' as const]), ...((await canOpen('ifc-workspace-rounds')) ? [] : ['rounds' as const]), ...(lines || typeof indexedDB === 'undefined' ? [] : ['decisions' as const])]
 }
 
 export async function makeBackup(at = new Date().toISOString()): Promise<Backup> {

@@ -94,6 +94,10 @@ describe('a backup', () => {
   it.each([['ifc-workspace-rounds', 'rounds'], ['ifc-workspace-decisions', 'decisions'], ['ifc-workspace-projects', 'problems']])('%s shut: it says %s', async (db, what) => {
     await two(); shutDbs.add(db); expect((await m.makeBackup()).missing).toEqual([what])
   })
+  it('with a damaged list of projects kept apart it is not whole either', async () => {
+    await two(); await m.kept(); clearDbs(); storage.setItem('ifc:workspace-projects:v1', storage.getItem('ifc:workspace-projects:v1')!.slice(0, 100)); await m.reopen()
+    expect((await m.makeBackup()).missing).toEqual(['projects'])
+  })
   it('the full one says it of the files and the clashes too', async () => {
     await two(); shutDbs.add('ifc-workspace-cde'); shutDbs.add('ifc-workspace-round-clash')
     expect((await m.makeFullBackup())!.missing).toEqual(['clashes', 'files'])

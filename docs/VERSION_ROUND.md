@@ -198,7 +198,8 @@ So what was deleted does not come back: deleting is one more change, with its ow
 **What is missing is said by name.** `state.ts` answers what this browser has of a version: its file, its problems, what was read of the model. `lacks()` is asked when it is shown, never remembered.
 - A version whose list of problems cannot be saved does not come in. One whose file cannot be kept does, and says so.
 - The same file dropped again on a version that lacks something is not "you already have it": it completes it (`completeVersion()`), without a new version.
-- When every version has lost its list, this browser was cleared: no "0 open issues" and no "never compared"; what is known is said, and a backup brings it back.
+- A version without a round whose list was here and is not any more is `lost`, not "never compared": its round page asks for its file. When all have lost it and there is no issue, no round and no file either, this browser was cleared (`isCleared()`): no "0 open issues", it is said over every page, and a backup brings back what it has. A full copy also brings back the files that are in the tree without their contents.
+- `keepFile()` writes the contents first and reads the tree after, and a screen that saves the tree it had read (`save(next, from)`) is joined with what is stored: two tabs at once never drop each other's files.
 - A backup says what it could not read (`Backup.missing`), is not counted as a copy, and restoring it takes nothing away.
 
 ---

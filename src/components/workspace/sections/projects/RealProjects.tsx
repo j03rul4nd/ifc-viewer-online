@@ -133,7 +133,7 @@ function save(name: string, data: string | Blob, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-const LACKS: Record<Lacking, string> = { issues: 'the issues', problems: 'the problems of each version', rounds: 'the comparisons', decisions: 'what was decided', clashes: 'the clashes', files: 'the files' }
+const LACKS: Record<Lacking, string> = { projects: 'all the projects', issues: 'the issues', problems: 'the problems of each version', rounds: 'the comparisons', decisions: 'what was decided', clashes: 'the clashes', files: 'the files' }
 export const lacksText = (j: Jt, l: readonly Lacking[]): string => l.map((x) => j(LACKS[x])).join(', ')
 
 /** Downloads the copy and notes the day. Says what could not go in: that copy is not the last one, whoever has an older one still needs it. */
