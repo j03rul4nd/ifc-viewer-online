@@ -12,7 +12,7 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
 ## Now
-Batch 2, wave 4 (05:40, 24 Dec). Round 1 of the reviewers is over: understood 2/4, few steps 3/4 (first time); truth 2/4, loses nothing 2/4 (breaker). Not approved. What they found is being closed; then a new build and round 2 with new reviewers and the design eye.
+Batch 2, wave 4 (05:40, 24 Dec). Round 1 of the reviewers is over: understood 2/4, few steps 3/4 (first time); truth 2/4, loses nothing 2/4 (breaker). Not approved.
 
 07:25: the faults of round 1 are closed, texts and storage merged, built (`-ronda-a/dist` of `88166c7c4`, served on 3475). Switch-off checks on that build passed: 8 pages without errors, open three IFC, validate (98), clashes (335), compare. Round 2 of the reviewers is running:
 
@@ -21,11 +21,11 @@ Batch 2, wave 4 (05:40, 24 Dec). Round 1 of the reviewers is over: understood 2/
 | "Round 2: first time" | scratchpad `rev2/first-time.md` | understood 2.5, few steps 3 | done |
 | "Round 2: design eye" | scratchpad `rev2/design-eye.md` | understood 2.5, care 2, sober 2 | done |
 | "Round 2: breaker" | its report, in the summary of `VERSION_ROUND.md` "What the breaker found" | truth 1, loses nothing 2 | done; its 7 serious ones fixed in `wip/ronda-junta` (`97eccf86b` and the next one) with tests, and seen in the browser |
-| "Send, message, link and minutes" (`af4ea655fbaa8a522`) | `-ronda-b`, `wip/ronda-enviar`, ports 3491 and 3492 | The part of the two reports about Send | running |
+| "Send, message, link and minutes" | was `-ronda-b`, `wip/ronda-enviar` | The part of the two reports about Send | done, merged and seen (`d7b5c58b4`); types clean, 295 tests |
 
 What is accepted of the reports, who does it and what is left out: `VERSION_ROUND.md` "Batch 2, round 2 of the reviewers", in `wip/ronda-junta` (`-ronda-a`). My part (review, version page, project, Today, clash tab) is done there: `8745252ff` (two false sentences: a clash with a model apart said "solved"; one decision hid the clashes of the other disciplines), `b9b7687e4` and the next ones. Seen with the campus on desktop, phone and dark. Dev server of that worktree: 3473 (`scratchpad/me/dev-a.pid`); my test browser 3483 opens the address of 3475 and gets 3473 (`drive-map.mjs`). `-ronda-a/dist` is an old build (served on 3475): the next one is made when Send is in. A restore that deletes comments (`mergeIssues`) and the order of versions after a restore (`mergeProjects`) are also in the published app: separate branch from main and draft PR, to do when `-ronda-b` is free. So are, for the compare tool with La Ronda off: a hole that moves (`RevisionOptions.inside`).
 
-Then: merge `wip/ronda-enviar` into `wip/ronda-junta`, tests, texts test of the changed screens, `feat/version-round`, build, switch-off checks, speed, round 3.
+08:25: all of round 2 is joined in `wip/ronda-junta`. Building it to serve on 3475. Then: switch-off checks, speed, texts test, `feat/version-round`, and **round 3** with three new reviewers. Their briefs are in the scratchpad, `rev3/` (`REVIEWER.md`, `first|break|eye.brief.md`, ports 3484, 3485, 3486); reports go to `rev3/<who>.md`.
 
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
@@ -33,7 +33,7 @@ Common rules given to them: scratchpad `COMUN.md`. The top of the progress page 
 |---|---|---|
 | batch 3 | branch `wip/ronda-opciones` (no worktree) (`76c2b8278`) | Version tree, compare and choose an option. Goes to `feat/version-round-3`. It touches RealProjects, RoundPage, strings, prepare and model: conflicts expected |
 
-`-ronda-c` holds `fix/streamed-placement` (draft PR #998). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work. 3475 is free (its build was deleted): round 2 needs a new one.
+`-ronda-c` holds `fix/restore-keeps-comments` (draft PR #1008: a restored copy lost comments and the order of the versions, for everybody). Draft PRs that wait for Joel: #997, #998, #1007, #1008, and #999 (La Ronda). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work.
 
 ## Done in batch 2 before it started
 - The score chart has one line per discipline, with version, number and file (`315997b94`).
@@ -61,8 +61,8 @@ Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file 
 Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): home, home in Spanish, blog, pricing, workspace and round link open without errors and load no file of La Ronda (only the "not available" page of the link). Ordinary viewer: opens two models, validates, searches for clashes and compares two versions, without errors. Not checked: real sign-in (no key here). To repeat before asking to merge.
 
 ## Next
-1. Speed on the build. Check each finding of round 2, put right what is true, build, round 3.
-2. Round 2 of the reviewers (first-timer, breaker, design eye), at most four rounds. For the design round: say which project a file with another name goes to; the long link looks like spam.
+1. Checks of the build (switch off, speed, texts in 10 languages by parts), then bring it to `feat/version-round` and push.
+2. Round 3 of the reviewers; check each finding, fix, round 4 at most.
 3. Then E, F and the exam.
 4. Seen by hand on 24 Dec: review on a phone and in dark, two tabs at once with a half-written reason, a version that arrives while another is reviewed.
 
