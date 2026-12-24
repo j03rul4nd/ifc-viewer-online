@@ -1,6 +1,7 @@
 // ─── Visits: the photos, in the order they were taken ────────────────────────
-// Pure and always the same for the same photos. A visit is one day, without a
-// gap of an hour and a half, in one place. Dropping more photos later adds
+// Pure and always the same for the same photos. A visit has no gap of an hour and
+// a half, and is in one place. One that goes past midnight is one: it has the day
+// it began. Dropping more photos later adds
 // visits or joins two; what somebody named follows its photos.
 
 import { hasHour, seconds } from './facts'
@@ -37,7 +38,7 @@ export function visitsOf(shots: readonly Shot[]): { visits: Visit[]; tray: strin
     const day = s.at.slice(0, 10), place = s.place ?? null
     // What the device itself says it may be off does not make it another place.
     const away = (o: Open): number => (place && o.place ? Math.max(0, metresApart(place, o.place) - (place.errorM ?? 0) - (o.place.errorM ?? 0)) : 0)
-    const mine = open.filter((o) => o.v.day === day && t - o.last <= GAP_S && away(o) <= APART_M).sort((a, b) => away(a) - away(b) || b.last - a.last)[0]
+    const mine = open.filter((o) => t - o.last <= GAP_S && away(o) <= APART_M).sort((a, b) => away(a) - away(b) || b.last - a.last)[0]
     if (!mine) { open.push({ v: { id: s.id, day, from: s.at, to: s.at, ids: [s.id] }, last: t, place }); continue }
     mine.v.ids.push(s.id); mine.v.to = s.at; mine.last = t
     if (place) mine.place = place

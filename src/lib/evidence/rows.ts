@@ -15,7 +15,7 @@ import type { Look } from './together'
 export const PLACES_DB = 'ifc-workspace-places'
 const ROWS = 'rows', BY = 'projectId'
 
-export interface Kinds { level: Level; position: Position; look: Look; set: FrozenSet; connector: Connector; route: Route }
+export interface Kinds { level: Level; position: Position; look: Look; set: FrozenSet; connector: Connector; route: Route; /** What somebody wrote of a visit. It goes with a photo of it: a visit has no life of its own. */ visit: { photo: string; text: string } }
 export type Kind = keyof Kinds
 export interface Line<T> { id: string; at: string; by: string; from: 'person' | 'deduced'; set: Partial<T>; undone?: string }
 export interface Row<K extends Kind = Kind> { v: 1; id: string; projectId: string; kind: K; said: Array<Line<Kinds[K]>> }

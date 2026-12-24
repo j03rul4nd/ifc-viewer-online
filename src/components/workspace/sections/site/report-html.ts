@@ -1,0 +1,47 @@
+// The report of a visit as a page: to print, or a file that opens on a phone
+// with its photos inside. Made with the pages that the minutes already use.
+
+import { esc, header, PAGE, type Brand } from '../pro/pro-reports'
+
+export interface ReportPhoto { src: string; under: string; note: string }
+export interface ReportPage {
+  title: string; sub: string; written: string[]
+  /** Titles are said by who knows the language. */
+  out: { title: string; none: string; items: Array<{ what: string; why: string; since: string }> }
+  walks: { title: string; items: string[] }
+  photos: { title: string; groups: Array<{ level: string; places: Array<{ name: string; photos: ReportPhoto[] }> }> }
+  foot: string
+}
+
+// theme-allow-color: a printed report is always on white paper
+const STYLE = '<meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:A4;margin:14mm}body{margin:20px auto;padding:0 16px}h2{font-size:16px;margin:24px 0 8px;break-after:avoid}h3{font-size:14px;margin:16px 0 2px;break-after:avoid}h4{font-size:13px;font-weight:600;margin:10px 0 6px;break-after:avoid}p{overflow-wrap:anywhere;white-space:pre-line;margin:6px 0}.written{font-size:14.5px}.out li{margin:6px 0}.out b{color:#b42318}ul{padding-left:18px;margin:4px 0}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}figure{margin:0;break-inside:avoid}figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#eee}figcaption{font-size:12px;color:#666;margin-top:4px;overflow-wrap:anywhere}figcaption b{display:block;color:#1d1d1b;font-weight:500;font-size:13px}</style>'
+const picture = (s: string): string => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '')
+
+export function reportHtml(d: ReportPage, brand: Brand, lang: string): string {
+  const fig = (p: ReportPhoto): string => `<figure>${picture(p.src) ? `<img src="${picture(p.src)}" alt="">` : ''}<figcaption>${p.note ? `<b>${esc(p.note)}</b>` : ''}${esc(p.under)}</figcaption></figure>`
+  const logo = brand.logo && /^data:image\/(png|jpeg|webp|svg\+xml)[;,]/.test(brand.logo) ? brand.logo : null
+  return PAGE(d.title, STYLE + header({ studio: brand.studio, logo }, d.title, d.sub)
+    + d.written.map((x) => `<p class="written">${esc(x)}</p>`).join('')
+    + `<h2>${esc(d.out.title)}</h2>${d.out.items.length ? `<ul class="out">${d.out.items.map((x) => `<li><b>${esc(x.what)}</b>${x.why ? `: ${esc(x.why)}` : ''} <span class="muted">${esc(x.since)}</span></li>`).join('')}</ul>` : `<p>${esc(d.out.none)}</p>`}`
+    + (d.photos.groups.length ? `<h2>${esc(d.photos.title)}</h2>${d.photos.groups.map((g) => `<h3>${esc(g.level)}</h3>${g.places.map((p) => `${p.name ? `<h4>${esc(p.name)}</h4>` : ''}<div class="g">${p.photos.map(fig).join('')}</div>`).join('')}`).join('')}` : '')
+    + (d.walks.items.length ? `<h2>${esc(d.walks.title)}</h2><ul>${d.walks.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
+    + (d.foot ? `<p class="muted">${esc(d.foot)}</p>` : '')).replace('<html>', `<html lang="${esc(lang)}">`)
+}
+
+/** The same without pictures, to paste in a message. */
+export function reportText(d: ReportPage): string {
+  const l = [d.title, d.sub, '', ...d.written, ...(d.written.length ? [''] : []), d.out.title.toLocaleUpperCase(), ...(d.out.items.length ? d.out.items.map((x) => `- ${x.what}${x.why ? `: ${x.why}` : ''} (${x.since})`) : [d.out.none])]
+  for (const g of d.photos.groups) { l.push('', g.level.toLocaleUpperCase()); for (const p of g.places) { const said = p.photos.map((x) => x.note).filter(Boolean); l.push(`- ${[p.name, String(p.photos.length)].filter(Boolean).join(' · ')}${said.length ? `: ${said.join('; ')}` : ''}`) } }
+  if (d.walks.items.length) l.push('', ...d.walks.items.map((x) => `- ${x}`))
+  return l.join('\n')
+}
+
+/** A small copy, drawn again: without the place nor anything of the phone. */
+export async function smallCopy(b: Blob | null, side = 1000): Promise<string> {
+  if (!b) return ''
+  try {
+    const i = await createImageBitmap(b, { imageOrientation: 'from-image' }), k = Math.min(1, side / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.width * k)); c.height = Math.max(1, Math.round(i.height * k))
+    const x = c.getContext('2d'); if (!x) return ''
+    x.drawImage(i, 0, 0, c.width, c.height); i.close(); return c.toDataURL('image/jpeg', 0.78)
+  } catch { return '' }
+}

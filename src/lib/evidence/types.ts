@@ -42,6 +42,8 @@ export type Said = SaidBy & (
   | { what: 'storey'; value: string; level?: string; how: 'by-hand' | 'whole-visit' | 'repeated' }
   /** The way somebody walked, drawn on one floor: all the photos that were told so in one go share it, and each one is on it by its hour (walk.ts). */
   | { what: 'walk'; value: { path: PlanPoint[]; storey: string; level?: string }; d: string }
+  /** What was done or what is seen, in the words of whoever writes it. Empty: taken off. */
+  | { what: 'note'; value: string }
   /** Links are many: each one counts until it is undone. `deduced`: proposed, and nobody has said yes. */
   | { what: 'link'; value: Link; from: 'person' | 'deduced' }
 )

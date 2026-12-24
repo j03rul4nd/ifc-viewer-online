@@ -16,6 +16,8 @@ import type { Delivery } from '../../../../lib/workspace/projects/model'
 import { wsLocale } from '../../i18n'
 import { inputClass, Primary, Quiet } from '../../ui'
 import Beside from './Beside'
+import Around from './Around'
+import { isWhole, type Gaze } from '../../../../lib/evidence/sphere'
 import Share from './Share'
 import { useS } from './strings'
 import { usePicture } from './Thumb'
@@ -36,13 +38,25 @@ function Row({ name, value, source, children }: { name: string; value: string; s
   )
 }
 
+/** What was done there, or what is seen: it goes in the report. */
+function NoteLine({ note, onNote }: { note: string; onNote: (text: string) => Promise<boolean> }) {
+  const { t } = useS(), [text, setText] = useState<string | null>(null)
+  if (text === null) return <p className="mt-4 text-[15px] [overflow-wrap:anywhere]">{note} <button type="button" onClick={() => setText(note)} className={`min-h-[44px] sm:min-h-[28px] text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{note ? t('Change the note') : t('Write a note')}</button></p>
+  return (
+    <form className="mt-4 max-w-[720px]" onSubmit={(e) => { e.preventDefault(); void onNote(text.trim()).then((ok) => { if (ok) setText(null) }) }}>
+      <label className="block text-[14px]">{t('What was done here, or what is seen?')}<input autoFocus value={text} maxLength={400} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setText(null) }} className={`${inputClass} mt-1 w-full`} /></label>
+      <div className="mt-2 flex gap-2"><Primary type="submit" className="!h-[44px] sm:!h-[34px]">{t('Keep it')}</Primary><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setText(null)}>{t('Leave it')}</Quiet></div>
+    </form>
+  )
+}
+
 function PairPicture({ p }: { p: Proof }) {
   const url = usePicture(p.id, 'work')
   return <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden">{url && <img src={url} alt={p.name} className="w-full h-full object-contain" />}</div>
 }
 
-export default function PhotoPage({ k, plans = [], room, floors, versions, move, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
-  k: Known; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; move: (stream: string) => Placing | null; turn: number
+export default function PhotoPage({ k, note = '', onNote, plans = [], room, floors, versions, move, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
+  k: Known; /** What somebody wrote of it. */ note?: string; onNote: (text: string) => Promise<boolean>; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; move: (stream: string) => Placing | null; turn: number
   place: string; prev: string | null; next: string | null; onGo: (id: string) => void
   onPlace: () => void; onFloor: (key: string, /** The ones after it in the visit too. */ rest: boolean) => void; after: number; /** Somebody or a walk put it: back to what the phone says, or to nothing. */ onBack?: () => void; /** Out of this browser, original included. */ onDrop: () => void; onWhen: (at: string, /** The others of that device too, by the same time. */ all: boolean) => void
   /** The device, and how many more photos are on its clock. */
@@ -53,8 +67,9 @@ export default function PhotoPage({ k, plans = [], room, floors, versions, move,
   onRepeat?: () => void
 }) {
   const { t, many } = useS(), lang = wsLocale(), { p, when, where, look, floor } = k, url = usePicture(p.id, 'work', turn), field = fieldOf(p), [fix, setFix] = useState(false), [at, setAt] = useState(when?.value.slice(0, 16) ?? ''), [whole, setWhole] = useState(false), [shape, setShape] = useState(4 / 3), [share, setShare] = useState(false), [other, setOther] = useState(false), [rest, setRest] = useState(false), [sure, setSure] = useState(false), wrong = when?.how === 'camera-clock' ? clockWrong(p) : null, heic = /\.hei[cf]$/i.test(p.name) || /hei[cf]/i.test(p.type)
-  const camera = where && look && floor ? cameraOf(where.value, look.value, field, floor.value, p.read.drone?.pitch ?? 0) : null, hand = where?.from === 'person' && look?.from === 'person'
-  useEffect(() => { setShare(false); setOther(false); setRest(false); setSure(false) }, [p.id])
+  const blind = !!floor?.value.unknown, camera = where && look && floor && !blind ? cameraOf(where.value, look.value, field, floor.value, p.read.drone?.pitch ?? 0) : null, hand = where?.from === 'person' && look?.from === 'person'
+  const [gaze, setGaze] = useState<Gaze>({ deg: 0, up: 0, field: 75 })
+  useEffect(() => { setGaze({ deg: 0, up: 0, field: 75 }); setShare(false); setOther(false); setRest(false); setSure(false) }, [p.id])
   useEffect(() => { setFix(false); setWhole(false); setAt(when?.value.slice(0, 16) ?? '') }, [p.id, when?.value])
   const pairAt = pair && whenOf(pair)?.value, both = !!pair && (other || !camera)
   const link = (label: string, run: () => void) => <button type="button" onClick={run} className={`min-h-[44px] sm:min-h-[28px] px-1 text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{label}</button>
@@ -69,18 +84,19 @@ export default function PhotoPage({ k, plans = [], room, floors, versions, move,
       {share && url ? <Share p={p} url={url} shape={shape} onClose={() => setShare(false)} /> : <div className="grid gap-3 lg:grid-cols-2">
         <figure className="min-w-0">
           <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden">
-            {url ? <img src={url} alt={p.name} onLoad={(e) => setShape(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))} className="w-full h-full object-contain" /> : url === false ? <p className="px-8 text-center text-[13.5px] text-[var(--text-dim)] max-w-[46ch]">{p.kept.original && !heic ? t('This file is cut or damaged, and its picture cannot be seen.') : p.kept.original ? t('This browser cannot draw this kind of photo ({{kind}}). The original is kept; Safari can open it.', { kind: p.name.split('.').pop()?.toUpperCase() ?? '' }) : t('Its data is here, but not the picture. Drop the photo again to add it.')}</p> : null}
+            {url && isWhole(p) ? <Around id={p.id} alt={p.name} centre={0} look={gaze} onLook={setGaze} className="w-full h-full" /> : url ? <img src={url} alt={p.name} onLoad={(e) => setShape(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))} className="w-full h-full object-contain" /> : url === false ? <p className="px-8 text-center text-[13.5px] text-[var(--text-dim)] max-w-[46ch]">{p.kept.original && !heic ? t('This file is cut or damaged, and its picture cannot be seen.') : p.kept.original ? t('This browser cannot draw this kind of photo ({{kind}}). The original is kept; Safari can open it.', { kind: p.name.split('.').pop()?.toUpperCase() ?? '' }) : t('Its data is here, but not the picture. Drop the photo again to add it.')}</p> : null}
           </div>
           <figcaption className="mt-1.5 flex items-baseline justify-between gap-3 text-[13px] text-[var(--text-dim)]"><span className="min-w-0 [overflow-wrap:anywhere]">{p.name}</span>{!url && p.kept.original && link(t('Save the original, with its data'), () => void fileOf(p.id, 'original').then((b) => { if (!b) return; const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = p.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60_000) }))}{url && <span className="shrink-0 flex gap-3">{onRepeat && link(t('Repeat it'), onRepeat)}{link(t('Share'), () => setShare(true))}</span>}</figcaption>
         </figure>
         <figure className="min-w-0">
           {both ? <PairPicture p={pair} /> : camera ? <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}><Beside at={p.id} camera={camera} versions={versions} move={move} shape={shape} /></div>
             : <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div>
-              <p className="text-[14.5px] max-w-[42ch]">{far ? far : !floor ? t('To see the model from the same place, it has to be known on which floor it was taken.') : !where ? t('This photo does not say where it was taken.') : t('It is known where it was taken, but not which way it looked.')}</p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">{floor ? <Primary className="!h-[44px] sm:!h-[38px]" onClick={onPlace}>{t('Put it on the plan')}</Primary> : floors.map((f) => <Quiet key={f.key} className="!h-[44px] sm:!h-[36px]" onClick={() => onFloor(f.key, false)}>{f.name || f.key}</Quiet>)}</div></div></div>}
+              <p className="text-[14.5px] max-w-[42ch]">{far ? far : !floor ? t('To see the model from the same place, it has to be known on which floor it was taken.') : !where ? t('This photo does not say where it was taken.') : blind ? t('Nobody has said the height of this level, so the model cannot be looked at from here.') : t('It is known where it was taken, but not which way it looked.')}</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2 empty:hidden">{blind && where ? null : floor ? <Primary className="!h-[44px] sm:!h-[38px]" onClick={onPlace}>{t('Put it on the plan')}</Primary> : floors.map((f) => <Quiet key={f.key} className="!h-[44px] sm:!h-[36px]" onClick={() => onFloor(f.key, false)}>{f.name || f.key}</Quiet>)}</div></div></div>}
           <figcaption className="mt-1.5 flex items-baseline justify-between gap-3 text-[13px] text-[var(--text-dim)]"><span className="min-w-0">{both ? t('The same frame, {{when}}', { when: pairAt ? shortText(pairAt, lang) : t('No date') }) : camera && (hand ? t('The model from where somebody put the photo, at eye height.') : where?.how === 'walk' ? t('The model from its place on the walk, at eye height. It may be somewhere else.') : where?.from === 'person' ? t('The model from where somebody put the photo, towards where the phone says.') : t('The model from where the phone says, at eye height. It may be somewhere else.'))}</span>{pair && camera && <span className="shrink-0">{link(both ? t('See the model') : t('See the other photo'), () => setOther(!both))}</span>}</figcaption>
         </figure>
       </div>}
+      <NoteLine key={p.id} note={note} onNote={onNote} />
       <dl className="mt-5 max-w-[720px] border-b border-[var(--border)]">
         <Row name={t('When')} value={when ? shortText(when.value, lang) : t('Not known')} source={when ? [sourceText(when, t, lang), ...(wrong ? [wrong.by === null ? t('It does not match its satellites: check the hour') : wrong.by > 0 ? t('Its satellites say that clock was {{m}} ahead', { m: spanText(wrong.by, lang) }) : t('Its satellites say that clock was {{m}} behind', { m: spanText(-wrong.by, lang) })] : [])].join('. ') : undefined}>{link(t('Correct'), () => setFix(!fix))}</Row>
         {fix && <form className="pb-3 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (at) { if (at !== when?.value.slice(0, 16)) onWhen(`${at}:00`, whole); setFix(false) } }}><input type="datetime-local" required value={at} max="2099-12-31T23:59" onChange={(e) => setAt(e.target.value)} aria-label={t('When it was taken')} className={`${inputClass} !w-auto`} />{clock.n > 0 && <label className="basis-full flex items-start gap-2 min-h-[44px] sm:min-h-0 py-1 text-[14px] cursor-pointer"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} className="mt-1 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{many('Its clock was wrong: move {{n}} more photo of {{device}} by the same time/Its clock was wrong: move {{n}} more photos of {{device}} by the same time', clock.n, { device: clock.device })}</span></label>}<Primary type="submit">{t('Save')}</Primary></form>}
