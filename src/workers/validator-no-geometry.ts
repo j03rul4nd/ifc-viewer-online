@@ -7,7 +7,7 @@
 //   more than half lack one  → those warnings and one file-level error, whose
 //                              weight in the score grows with the share
 //
-// Left out on purpose: fasteners (see FASTENERS), IfcSpace (a room is not a physical element, and many
+// Left out on purpose: parts of an element that has a shape, fasteners (see FASTENERS), IfcSpace (a room is not a physical element, and many
 // deliveries carry rooms as data) and everything else that is not an IfcElement:
 // ports, grids, annotations, alignments, spatial containers, types.
 
@@ -136,18 +136,32 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
       if (host !== null) nested.set(host, [...(nested.get(host) ?? []), ...refs(a[5])])
     } catch { ctx.onUnreadable() }
   }
+  const partsOf = (id: number): number[] => [...(ctx.aggChildren.get(id) ?? []), ...(nested.get(id) ?? [])]
+
+  // The other way round: some exporters put the body on the assembly and leave
+  // the parts as data. A part under a shaped element, at any depth, is covered
+  // by it: not reported, not counted. `shaped` holds elements only, so a storey
+  // or a building never covers anything.
+  const covered = new Set<number>()
+  const below = [...shaped]
+  for (let id = below.pop(); id !== undefined; id = below.pop()) {
+    for (const child of partsOf(id)) if (!covered.has(child)) { covered.add(child); below.push(child) }
+  }
+  const uncovered = missing.filter((m) => !covered.has(m.id))
+  expected -= missing.length - uncovered.length
+
   const partsHaveShape = (root: number): boolean => {
     const seen = new Set([root])
     const queue = [root]
     for (let id = queue.pop(); id !== undefined; id = queue.pop()) {
-      for (const child of [...(ctx.aggChildren.get(id) ?? []), ...(nested.get(id) ?? [])]) {
+      for (const child of partsOf(id)) {
         if (shaped.has(child)) return true
         if (!seen.has(child)) { seen.add(child); queue.push(child) }
       }
     }
     return false
   }
-  const found = missing.filter((m) => !partsHaveShape(m.id))
+  const found = uncovered.filter((m) => !partsHaveShape(m.id))
   if (found.length === 0) return []
 
   // Openings and other features cut or mark an element; alone they show nothing.

@@ -102,6 +102,39 @@ describe.each(SCHEMAS)('RULE_NO_GEOMETRY in %s', (schema) => {
     expect(check(schema, lines).map((i) => i.expressId).sort()).toEqual([4, 5])
   })
 
+  describe('parts of an assembly', () => {
+    const PARTS = Array.from({ length: 10 }, (_, i) => 30 + i)
+    const parts = PARTS.map((id) => wall(schema, id))
+    const assembly = (shape: string) => el(20, 'IFCELEMENTASSEMBLY', shape, ',$,$')
+    const nests = (id: number, whole: number, part: number) => `#${id}=IFCRELNESTS('${guid(id)}',$,$,$,#${whole},(#${part}));`
+
+    it('a shaped assembly covers its shapeless parts, at any depth and through nests', () => {
+      const issues = check(schema, [assembly(BODY), ...parts, aggregates(50, 20, PARTS)])
+      expect(issues).toEqual([])
+      expect(calculateQualityScore({ issues })).toBe(100)
+      const deep = [assembly(BODY), ...parts, aggregates(50, 20, [30]), nests(51, 30, 31), aggregates(52, 31, PARTS.slice(2))]
+      expect(check(schema, deep)).toEqual([])
+    })
+    it('a shapeless assembly covers nothing, and neither does a storey', () => {
+      const alone = check(schema, [wall(schema, 1, BODY), assembly('$'), ...parts, aggregates(50, 20, PARTS)])
+      expect(alone.filter((i) => i.globalId).map((i) => i.expressId)).toEqual(PARTS)
+      expect(alone[0].message).toContain('10 of 11 elements')
+      const storey = `#21=IFCBUILDINGSTOREY('${guid(21)}',$,'L1',$,$,$,${BODY},$,.ELEMENT.,0.);`
+      expect(check(schema, [wall(schema, 1, BODY), storey, ...parts, aggregates(50, 21, PARTS)]).filter((i) => i.globalId)).toHaveLength(10)
+    })
+    it('in a mixed file only the uncovered elements are reported and counted', () => {
+      const loose = [wall(schema, 1, BODY), wall(schema, 2, BODY), wall(schema, 3)]
+      const found = check(schema, [...loose, assembly(BODY), ...parts, aggregates(50, 20, PARTS)])
+      expect(found.map((i) => i.expressId)).toEqual([3])
+      expect(found[0].message).toContain('1 of 3 elements has no 3D shape')
+    })
+    it('a cycle in the aggregation ends', () => {
+      const cycle = [aggregates(50, 30, [31]), aggregates(51, 31, [30])]
+      expect(check(schema, [wall(schema, 1, BODY), wall(schema, 30), wall(schema, 31), ...cycle]).map((i) => i.expressId)).toEqual([30, 31])
+      expect(check(schema, [wall(schema, 30, BODY), wall(schema, 31), ...cycle])).toEqual([])
+    })
+  })
+
   it('assemblies, openings and virtual elements need no shape, nor do spaces and ports', () => {
     const lines = [
       wall(schema, 1, BODY),
