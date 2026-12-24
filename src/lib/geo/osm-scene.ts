@@ -81,6 +81,7 @@ import {
 import { groundCaps, groundRuns, groundTest, ON_GROUND_M, type GroundTest, type SurfaceSpan, type SurfaceStrip } from './street-plan'
 import { crossingGrid, kerbRuns, type KerbRun, KERB_HEIGHT_M, KERB_STONE_M, type CrossingAxis } from './street-kerbs'
 import { attachShore, hasShore } from './shoreline'
+import { riverSurface } from './river-surface'
 import { ASPHALT_TONE, SIDEWALK_TONE } from './sidewalks'
 import { drivesOnLeft } from './driving-side'
 import { reservedLanes } from './lane-tags'
@@ -145,6 +146,8 @@ export interface LayerMeshOptions {
   anchorLon?: number
   /** Ground height in metres at a normalized position; null on the flat map. */
   sampleGroundM?: ((nx: number, ny: number) => number) | null
+  /** The elevation before any correction, for the level of the water (ground-frame). */
+  sampleSurveyM?: ((nx: number, ny: number) => number) | null
   /**
    * The grid the ground is drawn with. With it, what lies on the ground is cut
    * along its triangles (ground-conform); without it, split until short enough.
@@ -427,7 +430,7 @@ function underWater(
   features: ReadonlyArray<OsmFeature>, layer: SurfaceLayerKind, frame: GroundFrame,
 ): (nx: number, ny: number, z: number) => number {
   const level = layer !== 'water' && frame.hasTerrain
-    ? waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea)) : null
+    ? waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea), riverSurfacesFor(features, frame)) : null
   if (!level) return (_nx, _ny, z) => z
   const open = openWaterLevelAt(level, frame, DEFAULT_GROUND_STEP_M)
   return (nx, ny, z) => {
@@ -642,6 +645,30 @@ function* buildSimpleSurface(
  */
 const waterSurfaceCache = new WeakMap<ReadonlyArray<OsmFeature>, { frame: GroundFrame; map: Map<string, (nx: number, ny: number) => number> }>()
 
+const riverCache = new WeakMap<object, { probe: number; at: ((nx: number, ny: number) => number) | null }>()
+
+/** The rivers mapped as areas that have a fall of their own (river-surface), by feature id. */
+export function riverSurfacesFor(
+  features: ReadonlyArray<OsmFeature>, frame: GroundFrame,
+): Map<string, (nx: number, ny: number) => number> {
+  const map = new Map<string, (nx: number, ny: number) => number>()
+  if (!frame.hasTerrain) return map
+  for (const f of features) {
+    if (f.kind !== 'water' || f.isSea || f.waterCourse || f.waterJoin || f.style.waterRegime !== 'flowing' || !f.ring || f.ring.length < 3) continue
+    const ring = f.ring.map((p) => latLonToNormalized(p.lat, p.lon)), o = ring[0], k = frame.mToN
+    // The same river on the same elevation is asked for several times a build.
+    let probe = 0
+    for (let i = 0; i < 16; i++) { const p = ring[Math.floor((i * ring.length) / 16)]; probe = probe * 1.7 + frame.surveyM(p.nx, p.ny) }
+    let hit = riverCache.get(f.ring)
+    if (!hit || hit.probe !== probe) {
+      const at = riverSurface(ring.map((p) => ({ x: (p.nx - o.nx) / k, y: (p.ny - o.ny) / k })), (x, y) => frame.surveyM(o.nx + x * k, o.ny + y * k))
+      riverCache.set(f.ring, hit = { probe, at: at && ((nx, ny) => at((nx - o.nx) / k, (ny - o.ny) / k)) })
+    }
+    if (hit.at) map.set(f.id, hit.at)
+  }
+  return map
+}
+
 export function waterSurfacesFor(
   features: ReadonlyArray<OsmFeature>, frame: GroundFrame,
 ): Map<string, (nx: number, ny: number) => number> {
@@ -649,6 +676,7 @@ export function waterSurfacesFor(
   if (hit && hit.frame === frame) return hit.map
   const map = new Map<string, (nx: number, ny: number) => number>()
   waterSurfaceCache.set(features, { frame, map })
+  for (const [id, at] of riverSurfacesFor(features, frame)) map.set(id, at)
 
   const courses = features.filter((f) => f.kind === 'water' && f.waterCourse)
   if (courses.length === 0) return map
@@ -790,7 +818,8 @@ export function waterLevelM(
 function lowGroundM(ring: ReadonlyArray<THREE.Vector2>, frame: GroundFrame): number {
   if (ring.length === 0) return frame.groundRangeM(ring).minM
   const samples: number[] = []
-  for (const p of ring) samples.push(frame.groundM(p.x, p.y))
+  // As surveyed: a bank mended since (bank-mend) must not lift the water with it.
+  for (const p of ring) samples.push(frame.surveyM(p.x, p.y))
   samples.sort((a, b) => a - b)
   // Round rather than floor: on a short ring, flooring collapses to the
   // minimum and the robustness is lost exactly where a single vertex counts
@@ -811,6 +840,7 @@ export function groundFrameFor(opts: LayerMeshOptions): GroundFrame {
     anchorLat: opts.anchorLat,
     anchorElevationM: opts.anchorElevationM,
     sampleGroundM: opts.sampleGroundM,
+    sampleSurveyM: opts.sampleSurveyM,
     exaggeration: opts.exaggeration,
     groundStepM: opts.groundStepM,
     seaLevelM: opts.seaLevelM,

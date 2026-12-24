@@ -12,7 +12,7 @@
 // This module is loaded via dynamic import (separate chunk) — never import it
 // statically from entry-path code.
 
-import { variate } from './feature-variation'
+import { isMontane, variate } from './feature-variation'
 import * as THREE from 'three'
 import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
 import { createQualityGovernor, lodResolution } from './basemap/tile-quality'
@@ -62,7 +62,7 @@ import { isShanghai } from './shanghai-region'
 import { buildShanghaiParkDetails } from './shanghai-parks'
 import {
   buildSurfaceLayerSliced, buildBridgeLayer, buildTreeLayerSliced, buildLinearLayerSliced, disposeLayer,
-  solveSceneVerticalSliced, buildWaterMask, buildPierLayer, waterLevelM, type LayerMeshOptions,
+  solveSceneVerticalSliced, buildWaterMask, buildPierLayer, waterLevelM, riverSurfacesFor, type LayerMeshOptions,
 } from './osm-scene'
 import { streetSurfacesElsewhere } from './street-surface-runner'
 import { describeProfile, summariseProfiles } from './vertical-network'
@@ -144,7 +144,7 @@ import { waterExposureAt, type WaterExposure } from './water-exposure'
 import { buildCurrentParticles, setLiveCurrent } from './current-particles'
 import { buildBeachEdgeLayer, pavedNearFor, seaBeaches } from './beach-edge'
 import { carveGround, planBeachWalls } from './beach-carve'
-import { carvePonds, pondLevelM } from './pond-carve'
+import { carvePonds, pondLevelM, ringTester } from './pond-carve'
 import { fetchMarine, marineAt, type MarineNow } from './marine-feed'
 import {
   applyMode as applySubsurfaceMode, assessBurial, buildPitWalls, cutPlanes, cutRect, maxPolarFor,
@@ -3087,6 +3087,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // Sit everything on the terrain when it exists; on the flat map the
       // ground plane is the honest answer.
       sampleGroundM: ground ? (nx: number, ny: number) => ground.sampleGroundM(nx, ny) : null,
+      sampleSurveyM: typeof ground?.sampleSurveyM === 'function' ? (nx: number, ny: number) => ground.sampleSurveyM(nx, ny) : null,
       groundGrid: ground?.groundSamples?.() ?? null,
       anchorElevationM: ground?.anchorElevation ?? 0,
       // The terrain shows its relief multiplied by this, so everything standing
@@ -3129,7 +3130,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     opts.seaLevelM = seaDatumM(features, groundFrameFor(opts))
     if (typeof ground?.setWaterLevel === 'function') {
       const frame = groundFrameFor(opts)
-      const water = waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea))
+      const water = waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea), riverSurfacesFor(features, frame))
       laidGround = tileGround(water, features)
       ground.setWaterLevel(water)
       findShore(water)
@@ -5183,6 +5184,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       t.setGroundOverride(null)
       measured = (nx, ny) => t.sampleGroundM(nx, ny)
     }
+    // First of all, the elevation's own river: everything below reads what is left.
+    const banks = mendBanksOf(t, features, anchorLat)
     const shore = shoreCarveFor(measured, features, mToN)
     const streets = yield* streetGradingFor(
       shore ? (nx, ny) => shore(nx, ny, measured(nx, ny)) : measured,
@@ -5193,10 +5196,37 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       return shore ? shore(nx, ny, graded) : graded
     }
     // Nothing to say, and nothing said before: spare the patch a re-bake.
-    if (!next && correctedPatch !== t) return
+    if (!next && correctedPatch !== t && !banks) return
     if (typeof t.groundOverrideSteps === 'function') yield* t.groundOverrideSteps(next, streets?.asphalt)
     else t.setGroundOverride(next)
     correctedPatch = next ? t : null
+  }
+
+  /** Land beside the mapped water that the elevation has under its own (bank-mend). */
+  function mendBanksOf(t: TerrainPatch, features: ReadonlyArray<OsmFeature>, anchorLat: number): boolean {
+    if (typeof t.mendBanks !== 'function') return false
+    // In the mountains a steep shore is a steep shore.
+    if (isMontane(anchorLat, t.anchorElevation)) return t.mendBanks(null)
+    const survey = { anchorLat, anchorElevationM: t.anchorElevation, sampleGroundM: (nx: number, ny: number) => t.sampleSurveyM(nx, ny) }
+    const frame = createGroundFrame({ ...survey, seaLevelM: seaDatumM(features, createGroundFrame(survey)) })
+    const water = waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea), riverSurfacesFor(features, frame))
+    if (!water) return t.mendBanks(null)
+    const { ox, oy, mToN } = water.shore
+    // Beaches, and the water that has a slope of its own.
+    const low = features.filter((f) => f.ring && f.ring.length >= 3 && (f.kind === 'sand' || (f.kind === 'water' && (f.waterCourse || f.waterJoin)))).map((f) => {
+      const ring = f.ring!.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - ox) / mToN, y: (n.ny - oy) / mToN } })
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+      for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
+      return { x0, x1, y0, y1, on: ringTester(ring) }
+    })
+    return t.mendBanks({
+      key: `${water.key}#${low.length}`,
+      levelAt: water,
+      lowAt: (nx, ny) => {
+        const x = (nx - ox) / mToN, y = (ny - oy) / mToN
+        return low.some((l) => x >= l.x0 && x <= l.x1 && y >= l.y0 && y <= l.y1 && l.on(x, y))
+      },
+    })
   }
 
   /**

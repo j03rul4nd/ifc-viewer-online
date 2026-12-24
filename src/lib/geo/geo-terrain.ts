@@ -34,7 +34,7 @@ import { createLogger } from '../logger'
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook } from './geo-types'
 import { latticeSurfaceN, type CoarseDem } from './coarse-dem'
 import { runToEnd, type Steps } from './steps'
-import { samplePatchM, type GroundSamples, type PatchSamples } from './ground-samples'
+import { sampleField, samplePatchM, type GroundSamples, type PatchSamples } from './ground-samples'
 import { curveAt, nearMeshSteps, nearSplit, refineSteps, type NearGround, type NearMesh } from './ground-near'
 import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../workers/geo-terrain.worker'
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
@@ -42,6 +42,7 @@ import { naturalGroundColor, natureLines } from './natural-ground'
 import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
 import { isMontane } from './feature-variation'
 import { WATER_BED_DEPTH_M, WATER_EDGE_DEPTH_M } from './water-bed'
+import { mendBanks } from './bank-mend'
 import { attachShore, shoreWall, type ShoreEdge, type ShoreMap } from './shoreline'
 import { attachLevelWater, createLevelWaterUniforms, isPhotoMap, setLevelWater } from './map-water'
 
@@ -172,6 +173,13 @@ export interface TerrainPatch {
    * Used to sit context buildings on the terrain.
    */
   sampleGroundM(nx: number, ny: number): number
+  /** The elevation as it came: no street graded, no bank mended. */
+  sampleSurveyM(nx: number, ny: number): number
+  /**
+   * Take the elevation's own river off the land beside the mapped one (bank-mend).
+   * Shows with the next ground correction; true when it differs from the last one.
+   */
+  mendBanks(water: { key: string; levelAt: (nx: number, ny: number) => number | null; lowAt: (nx: number, ny: number) => boolean } | null): boolean
   /**
    * The same ground as data, for a worker to read (ground-samples). `version`
    * changes when the heights do; the arrays are the live ones, to be copied.
@@ -745,7 +753,10 @@ function assemblePatch(
     return { heights: drawn, normals, nature, near: g && (yield* nearSteps(g, normals, nature)) }
   }
 
-  const measuredAt = (idx: number): number => heights[idx] + detail[idx] * look.detail
+  const measuredAt = (idx: number): number => (mended ?? heights)[idx] + detail[idx] * look.detail
+  /** The heights with the banks of the mapped water put right. */
+  let mended: Float32Array | null = null
+  let mendedKey = ''
 
   /** A field of the grid read between its vertices, at one of the finer ones. */
   function onGrid(k: number, g: NearGround = samples.near!): { a: number; b: number; c: number; d: number; u: number; v: number } {
@@ -1133,6 +1144,23 @@ function assemblePatch(
     },
 
     groundSamples: () => samples,
+
+    sampleSurveyM(nx, ny) {
+      const h = patchSize / 2
+      if (coarse && (Math.abs(nx - centre.nx) > h || Math.abs(ny - centre.ny) > h)) return latticeSurfaceN(coarse, nx, ny)
+      return sampleField(samples, (idx) => heights[idx], nx, ny)
+    },
+
+    mendBanks(water) {
+      const key = water?.key ?? ''
+      if (disposed || key === mendedKey) return false
+      mendedKey = key
+      const had = mended !== null
+      const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
+      const at = <T>(f: (nx: number, ny: number) => T) => (idx: number): T => f(x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step)
+      mended = water && mendBanks({ heights, verts, spacingM, levelAt: at(water.levelAt), lowAt: at(water.lowAt) })
+      return had || mended !== null
+    },
 
     sampleMeasuredM(nx, ny) {
       // The same curves the finer cells are drawn on: 14 m apart, straight lines

@@ -19,7 +19,7 @@ import * as THREE from 'three'
 export interface P { x: number; y: number }
 
 /** A body of water: its outline and islands in local metres, and its level. */
-export interface ShoreBody { rings: ReadonlyArray<ReadonlyArray<P>>; levelM: number; isSea: boolean }
+export interface ShoreBody { rings: ReadonlyArray<ReadonlyArray<P>>; levelM: number; isSea: boolean; levelAt?: (x: number, y: number) => number }
 
 /** Distances are kept up to this, metres; both ways from the shore. */
 export const SHORE_REACH_M = 4
@@ -67,7 +67,8 @@ export function shoreEdges(
         if (left === right) continue
         // The water on the left of a → b.
         const a = at(k / n), b = at((k + 1) / n)
-        out.push(left ? { a, b, levelM: body.levelM, ring } : { a: b, b: a, levelM: body.levelM, ring })
+        const levelM = body.levelAt?.(m.x, m.y) ?? body.levelM
+        out.push(left ? { a, b, levelM, ring } : { a: b, b: a, levelM, ring })
       }
     }
   }
