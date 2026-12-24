@@ -116,6 +116,7 @@
   },
   "truncation": "Vengono mostrati i primi 200 — {{count}} altro elemento non conforme; esporta per l'elenco completo.",
   "truncation_other": "Vengono mostrati i primi 200 — {{count}} altri elementi non conformi; esporta per l'elenco completo.",
+  "truncationLimit": "Vengono mostrati i primi 200. {{total}} elementi non conformi; l'esportazione ne elenca {{listed}}.",
   "diff": {
     "scoreUp": "Punteggio {{prev}} → {{curr}} (+{{delta}})",
     "scoreDown": "Punteggio {{prev}} → {{curr}} ({{delta}})",

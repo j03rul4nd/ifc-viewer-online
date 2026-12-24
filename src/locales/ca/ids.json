@@ -116,6 +116,7 @@
   },
   "truncation": "Es mostren els primers 200 — {{count}} element més que falla; exporta per obtenir la llista completa.",
   "truncation_other": "Es mostren els primers 200 — {{count}} elements més que fallen; exporta per obtenir la llista completa.",
+  "truncationLimit": "Es mostren els primers 200. Fallen {{total}} elements; l'exportació n'inclou {{listed}}.",
   "diff": {
     "scoreUp": "Puntuació {{prev}} → {{curr}} (+{{delta}})",
     "scoreDown": "Puntuació {{prev}} → {{curr}} ({{delta}})",

@@ -5,6 +5,9 @@ import { exportBcfZip } from '../bcf'
 import { IDS_REPORT_TEXTS, idsReportLang, type IdsReportLang } from './ids-report-texts'
 import { IDS_REASON_CODES, type IdsReason, type IdsResult } from './ids-types'
 import { checkSpec } from './ids-engine'
+import { parseCsv } from '../../components/twin-builder/csv'
+import { IdsResultSchema } from '../worker-schemas'
+import { listedCount, listedFailures, setStoreys, withoutMore } from './ids-failures'
 import { parseBcfZip } from '../../workers/bcf-parser.worker'
 
 const RESULT: IdsResult = {
@@ -76,7 +79,7 @@ describe('toIdsCsv', () => {
 
   it('starts with a UTF-8 BOM and the header', () => {
     expect(csv.charCodeAt(0)).toBe(0xFEFF)
-    expect(csv.slice(1).split('\r\n')[0]).toBe('spec,specStatus,skippedReason,expressId,globalId,ifcClass,elementName,reasons')
+    expect(csv.slice(1).split('\r\n')[0]).toBe('spec,specStatus,skippedReason,expressId,globalId,ifcClass,elementName,reasons,storey')
   })
 
   it('emits one row per failure and a summary row for failure-free specs', () => {
@@ -171,7 +174,7 @@ describe('ten languages', () => {
     expect(Object.keys(IDS_REPORT_TEXTS).sort()).toEqual([...LANGS].sort())
     const en = flat('en')
     // Same word in several languages, or a technical name.
-    const shared = /^\.(kinds\.(material|classification)|csvHeader\.[3-6]|element|score|csvModel|csvStatus\.pass)$/
+    const shared = /^\.(kinds\.(material|classification)|csvHeader\.[3-6]|csvSeparator|element|score|csvModel|csvStatus\.pass)$/
     for (const lang of LANGS) {
       const t = flat(lang)
       expect(Object.keys(t).sort(), lang).toEqual(Object.keys(en).sort())
@@ -251,15 +254,28 @@ describe('ten languages', () => {
   it('CSV: headers and status words follow, columns stay in place', () => {
     const cells = (csv: string): string[] => csv.slice(1).split('\r\n')
     const es = cells(toIdsCsv({ ...RESULT, unreadableEntities: 1 }, { locale: 'es' }))
-    expect(es[0]).toBe('Requisito,Estado,Motivo de omisión,ExpressId,GlobalId,Clase IFC,Elemento,Qué falla')
-    expect(es[2]).toBe('"Walls need FireRating","no se cumple","","7","3vB2eR$Gn0kQz1AbCdEf01","IFCWALL","W ""quote""","Falta: propiedad Pset_WallCommon.FireRating"')
-    expect(es[4]).toContain('"no se aplica","otra versión de IFC"')
-    for (const lang of LANGS) for (const row of cells(toIdsCsv(RESULT, { locale: lang }))) expect(row.split(',')).toHaveLength(8)
+    expect(es[0]).toBe('Requisito;Estado;Motivo de omisión;ExpressId;GlobalId;Clase IFC;Elemento;Qué falla;Planta')
+    expect(es[2]).toBe('"Walls need FireRating";"no se cumple";"";"7";"3vB2eR$Gn0kQz1AbCdEf01";"IFCWALL";"W ""quote""";"Falta: propiedad Pset_WallCommon.FireRating";""')
+    expect(es[4]).toContain('"no se aplica";"otra versión de IFC"')
+    // Excel's list separator is ";" exactly where the decimal mark is ",".
+    for (const lang of LANGS) {
+      const x = IDS_REPORT_TEXTS[lang]
+      expect(x.csvSeparator, lang).toBe(new Intl.NumberFormat(x.intl).format(1.5).includes(',') ? ';' : ',')
+      for (const locale of [lang, undefined]) {
+        const csv = toIdsCsv(RESULT, { locale })
+        expect(csv.charCodeAt(0)).toBe(0xFEFF)
+        // The app's own CSV reader finds the separator by itself.
+        for (const row of parseCsv(csv)) expect(row, lang).toHaveLength(9)
+      }
+    }
+    const withStorey = { ...RESULT, specs: [{ ...RESULT.specs[0], failures: [{ ...RESULT.specs[0].failures[0], storey: '=Nivel; 1' }] }] }
+    expect(parseCsv(toIdsCsv(withStorey, { locale: 'de' }))[1][8]).toBe("'=Nivel; 1")
   })
 
   it('JSON stays in English and stable', () => {
     const json = JSON.parse(toIdsJson(RESULT))
     expect(Object.keys(json.specs[0].failures[0])).toEqual(['expressId', 'globalId', 'ifcClass', 'name', 'storey', 'reasons'])
+    expect(json.specs[0].listedCount).toBe(1)
     expect(json.specs[0].status).toBe('fail')
   })
 
@@ -345,5 +361,92 @@ describe('what the client sees first', () => {
     expect(html).toContain('nicht aufgeführt sind: 1.500')
     expect(html.length).toBeLessThan(3_000_000)
     expect(toIdsCsv(big).split('\r\n')).toHaveLength(5002)
+  })
+})
+
+describe('the full list', () => {
+  const walls = Array.from({ length: 1000 }, (_, i) => ({
+    expressId: i + 1, ifcClass: i % 2 ? 'IFCWALL' : 'IFCSLAB', name: `E${i}`, globalId: i === 700 ? null : `g${i}`, attributes: {}, psets: {},
+  }))
+  const both = { restriction: { enumeration: ['IFCWALL', 'IFCSLAB'] } }
+  const spec = {
+    name: 'S', applicability: [{ kind: 'entity' as const, name: both }],
+    requirements: [{ cardinality: 'required' as const, facet: { kind: 'attribute' as const, name: { simpleValue: 'Tag' } } }],
+  }
+  const wrap = (s: ReturnType<typeof checkSpec>): IdsResult => ({ totalSpecs: 1, passedSpecs: 0, failedSpecs: 1, naSpecs: 0, score: 0, specs: [s] })
+
+  it('is kept only when asked for, and never moves a count', () => {
+    for (const s of [spec, { ...spec, cardinality: 'prohibited' as const, requirements: [] }]) {
+      const capped = checkSpec(s, walls)
+      const full = checkSpec(s, walls, { moreLimit: 5000 })
+      expect(capped.more).toBeUndefined()
+      expect(full.failures).toEqual(capped.failures)
+      const { more: _more, ...rest } = full
+      expect(rest).toEqual(capped)
+      expect(listedCount(full)).toBe(1000)
+      const all = [...listedFailures(full)]
+      expect(all.map((f) => f.expressId)).toEqual(walls.map((w) => w.expressId))
+      expect(all[699]).toEqual({ expressId: 700, ifcClass: 'IFCWALL', name: 'E699', globalId: 'g699', reasons: capped.failures[0].reasons })
+      expect(all[700].globalId).toBeUndefined()
+      expect(full.more!.reasons).toHaveLength(1)
+    }
+  })
+
+  it('survives the worker message, and every export carries it with its storey', () => {
+    const full = checkSpec(spec, walls, { moreLimit: 5000 })
+    setStoreys([full], new Map([[1, 'L1'], [900, 'L9']]))
+    const r = IdsResultSchema.parse(structuredClone(wrap(full)))
+    const csv = parseCsv(toIdsCsv(r, { locale: 'es' }))
+    expect(csv).toHaveLength(1001)
+    expect(csv[1][8]).toBe('L1')
+    expect(csv[900][8]).toBe('L9')
+    const json = JSON.parse(toIdsJson(r)).specs[0]
+    expect(json.failures).toHaveLength(1000)
+    expect(json.failures[899].storey).toBe('L9')
+    const html = toIdsHtml(r)
+    expect(html.match(/<tr>/g)).toHaveLength(1001)
+    expect(html).not.toContain('not listed here: 0')
+  })
+
+  it('beyond the limit every export says the true number', () => {
+    const r = wrap(checkSpec(spec, walls, { moreLimit: 300 }))
+    expect(listedCount(r.specs[0])).toBe(500)
+    expect(r.specs[0].failedCount).toBe(1000)
+    expect(toIdsCsv(r)).toContain('(+500 more failing elements not shown — first 500 listed)')
+    expect(toIdsHtml(r)).toContain('not listed here: 500.')
+    expect(JSON.parse(toIdsJson(r)).specs[0]).toMatchObject({ failedCount: 1000, listedCount: 500 })
+  })
+
+  it('leaves what is kept or sent on as light as before', () => {
+    const r = wrap(checkSpec(spec, walls, { moreLimit: 5000 }))
+    expect(withoutMore(r)).toEqual(wrap(checkSpec(spec, walls)))
+    const light = wrap(checkSpec(spec, walls))
+    expect(withoutMore(light)).toBe(light)
+  })
+
+  it('BCF keeps one topic for the first 200 and says how many are missing', () => {
+    const topics = idsResultToBcfTopics(wrap(checkSpec(spec, walls, { moreLimit: 5000 })), undefined, { locale: 'es' })
+    expect(topics).toHaveLength(201)
+    expect(topics[200]).toMatchObject({ title: '[IDS: S] +800', labels: ['IDS'], status: 'Open' })
+    expect(topics[200].description).toContain('800')
+  })
+
+  it('paper gets the first 25 of each requirement and points at the CSV', () => {
+    const html = toIdsHtml(wrap(checkSpec(spec, walls, { moreLimit: 5000 })))
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    expect(doc.querySelectorAll('tbody tr')).toHaveLength(1000)
+    doc.querySelectorAll('.rest, .screen').forEach((e) => e.remove()) // what @media print hides
+    expect(doc.querySelectorAll('tbody tr')).toHaveLength(25)
+    expect(doc.querySelector('.paper')!.textContent).toBe('More elements that fail and are not listed here: 975. They are included in the counts. The CSV export lists 1,000.')
+    expect(html).toContain('.rest, .screen { display: none; }')
+    expect(doc.querySelector('header')!.textContent).toContain('When printed')
+    // Nothing to say when it all fits.
+    expect(toIdsHtml(RESULT)).not.toMatch(/When printed|class="note paper"/)
+  })
+
+  it('the panel has its sentence about the limit in ten languages', () => {
+    const all = import.meta.glob('../../locales/*/ids.json', { import: 'default', eager: true }) as Record<string, { truncationLimit?: string }>
+    expect(Object.keys(all)).toHaveLength(10)
+    for (const [path, json] of Object.entries(all)) for (const p of ['{{total}}', '{{listed}}']) expect(json.truncationLimit, path).toContain(p)
   })
 })

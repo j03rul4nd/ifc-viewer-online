@@ -20,6 +20,7 @@ import { modelRegistry } from '../../lib/model-registry'
 import { needsIfcText } from '../../lib/ifc-availability'
 import { diffIdsResults } from '../../lib/ids/ids-diff'
 import { toIdsJson, toIdsCsv, toIdsHtml, idsResultToBcfTopics } from '../../lib/ids/ids-report'
+import { listedCount } from '../../lib/ids/ids-failures'
 import { exportBcfZip } from '../../lib/bcf'
 import { downloadBlob } from '../../lib/diffStore'
 import { parseIds, IdsParseError } from '../../lib/ids/ids-parser'
@@ -601,7 +602,7 @@ function SpecCard({
             </button>
           ))}
           {spec.failedCount > spec.failures.length && (
-            <p className="text-[10.5px] text-[var(--text-faint)] italic m-0 px-1">{t('truncation', { count: spec.failedCount - spec.failures.length })}</p>
+            <p className="text-[10.5px] text-[var(--text-faint)] italic m-0 px-1">{listedCount(spec) < spec.failedCount ? t('truncationLimit', { total: spec.failedCount, listed: listedCount(spec) }) : t('truncation', { count: spec.failedCount - spec.failures.length })}</p>
           )}
         </div>
       )}

@@ -116,6 +116,7 @@
   },
   "truncation": "仅显示前 200 个 — 另有 {{count}} 个未通过的构件；导出以获取完整列表。",
   "truncation_other": "仅显示前 200 个 — 另有 {{count}} 个未通过的构件；导出以获取完整列表。",
+  "truncationLimit": "仅显示前 200 个。共有 {{total}} 个构件未通过；导出中列出 {{listed}} 个。",
   "diff": {
     "scoreUp": "得分 {{prev}} → {{curr}}（+{{delta}}）",
     "scoreDown": "得分 {{prev}} → {{curr}}（{{delta}}）",

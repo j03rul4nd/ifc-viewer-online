@@ -33,6 +33,7 @@ import { writeIds } from '../lib/ids/ids-writer'
 import type { TFunction } from 'i18next'
 import type { ViewerAPI } from '../lib/viewer'
 import type { IdsReason, IdsResult, IdsSpecResult } from '../lib/ids/ids-types'
+import { listedCount } from '../lib/ids/ids-failures'
 
 // ── Row model (flattened for virtualization) ─────────────────────────────────
 
@@ -54,7 +55,7 @@ type PanelRow =
       expandable: boolean
     }
   | { kind: 'failure'; key: string; expressId: number; name: string; ifcClass: string; globalId?: string | null; reasons: IdsReason[]; context?: string }
-  | { kind: 'truncation'; key: string; hiddenCount: number }
+  | { kind: 'truncation'; key: string; hiddenCount: number; total: number; listed: number }
 
 const ROW_H = { group: 34, failure: 44, truncation: 26 } as const
 
@@ -590,7 +591,7 @@ function buildRows(
         rows.push({ kind: 'failure', key: `${key}:f${f.expressId}`, expressId: f.expressId, name: f.name, ifcClass: f.ifcClass, globalId: f.globalId, reasons: f.reasons })
       }
       if (spec.failedCount > spec.failures.length) {
-        rows.push({ kind: 'truncation', key: `${key}:trunc`, hiddenCount: spec.failedCount - spec.failures.length })
+        rows.push({ kind: 'truncation', key: `${key}:trunc`, hiddenCount: spec.failedCount - spec.failures.length, total: spec.failedCount, listed: listedCount(spec) })
       }
     }
     return rows
@@ -667,7 +668,7 @@ function RowView({ row, focused, expanded, onClick }: {
   if (row.kind === 'truncation') {
     return (
       <div className="px-8 py-1 text-[9.5px] text-[var(--text-faint)] italic">
-        {t('truncation', { count: row.hiddenCount })}
+        {row.listed < row.total ? t('truncationLimit', { total: row.total, listed: row.listed }) : t('truncation', { count: row.hiddenCount })}
       </div>
     )
   }

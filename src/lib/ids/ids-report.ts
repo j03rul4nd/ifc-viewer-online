@@ -9,9 +9,10 @@
 // read never became applicable to any spec, so HTML, CSV and JSON state the
 // count instead of letting the score imply a full read.
 
-import type { IdsReason, IdsResult, IdsSpecResult } from './ids-types'
+import type { IdsFailure, IdsReason, IdsResult, IdsSpecResult } from './ids-types'
 import type { BcfTopic } from '../../types'
 import { renderReasons } from './ids-engine-facets'
+import { listedCount, listedFailures } from './ids-failures'
 import { IDS_REPORT_TEXTS, idsReportLang, type IdsReportLang, type IdsReportTexts } from './ids-report-texts'
 
 export interface IdsReportMeta {
@@ -108,7 +109,9 @@ export function toIdsJson(result: IdsResult, meta: IdsReportMeta = {}): string {
       passedCount: s.passedCount,
       failedCount: s.failedCount,
       unsupportedFacets: s.unsupported,
-      failures: s.failures.map((f) => ({
+      // Fewer than failedCount only beyond the limit of a check (ids-failures.ts).
+      listedCount: listedCount(s),
+      failures: Array.from(listedFailures(s), (f) => ({
         expressId: f.expressId,
         globalId: f.globalId ?? null,
         ifcClass: f.ifcClass,
@@ -138,25 +141,28 @@ function csvCell(s: string | number): string {
 export function toIdsCsv(result: IdsResult, options: IdsReportOptions = {}): string {
   const lang = idsReportLang(options.locale)
   const x = IDS_REPORT_TEXTS[lang]
-  const rows: string[] = [x.csvHeader.join(',')]
-  const push = (...cells: Array<string | number>): void => { rows.push(cells.map(csvCell).join(',')) }
+  // Excel splits on the list separator of its language: ";" where "," is the decimal mark.
+  const sep = x.csvSeparator
+  const rows: string[] = [x.csvHeader.join(sep)]
+  const push = (...cells: Array<string | number>): void => { rows.push(cells.map(csvCell).join(sep)) }
   // Model-level note first, same shape as the truncation notes below: a CSV used
   // as delivery evidence must not read as a complete picture when it isn't.
   const unreadable = result.unreadableEntities ?? 0
-  if (unreadable > 0) push(x.csvModel, '', '', '', '', '', '', x.csvUnreadable(unreadable))
+  if (unreadable > 0) push(x.csvModel, '', '', '', '', '', '', x.csvUnreadable(unreadable), '')
   for (const s of result.specs) {
     const status = x.csvStatus[s.status]
     const skipped = s.skippedReason ? x.csvOtherSchema : ''
     if (s.failures.length === 0) {
-      push(s.name, status, skipped, '', '', '', '', '')
+      push(s.name, status, skipped, '', '', '', '', '', '')
       continue
     }
-    for (const f of s.failures) {
-      push(s.name, status, skipped, f.expressId, f.globalId ?? '', f.ifcClass, f.name, reportReasons(f.reasons, lang).join(' | '))
+    for (const f of listedFailures(s)) {
+      push(s.name, status, skipped, f.expressId, f.globalId ?? '', f.ifcClass, f.name, reportReasons(f.reasons, lang).join(' | '), f.storey ?? '')
     }
-    // The engine keeps the first failures of each spec; say how many are missing.
-    if (s.failedCount > s.failures.length) {
-      push(s.name, status, skipped, '', '', '', '', x.csvMore(s.failedCount - s.failures.length, s.failures.length))
+    // Beyond the limit of a check: say how many are missing.
+    const listed = listedCount(s)
+    if (s.failedCount > listed) {
+      push(s.name, status, skipped, '', '', '', '', x.csvMore(s.failedCount - listed, listed), '')
     }
   }
   return '\uFEFF' + rows.join('\r\n')
@@ -201,13 +207,13 @@ td:last-child, th:last-child { padding-right: 0; }
 .id { font: 12px/1.6 ui-monospace, Consolas, monospace; }
 .w-el { width: 27%; } .w-id { width: 25%; } .w-st { width: 15%; }
 footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #e3e3e3; font-size: 12px; color: #666; }
-@media screen { .spec { content-visibility: auto; contain-intrinsic-size: auto 400px; } }
+@media screen { .rest { content-visibility: auto; contain-intrinsic-size: auto 7000px; } .rest table { margin-top: 0; } .paper { display: none; } }
 @media screen and (max-width: 620px) {
   body { padding: 20px 16px; }
   .counts { gap: 8px 24px; }
   .meta { grid-template-columns: 1fr; gap: 0; } .meta dd { margin-bottom: 8px; }
   .spec { padding: 12px; }
-  table, tbody, tr, td { display: block; } thead { display: none; }
+  table, tbody, tr, td { display: block; } colgroup, thead { display: none; }
   tr { border-top: 1px solid #ececec; padding: 8px 0; }
   td { border: 0; padding: 0; }
   td[data-l]::before { content: attr(data-l) ": "; color: #666; font: 12.5px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -216,7 +222,7 @@ footer { margin-top: 28px; padding-top: 12px; border-top: 1px solid #e3e3e3; fon
 @media print {
   body { padding: 0; max-width: none; font-size: 12px; }
   h2, h3, .frac, .desc { break-after: avoid; } tr { break-inside: avoid; }
-  thead { display: table-header-group; }
+  thead { display: table-header-group; } .rest, .screen { display: none; }
   table { font-size: 11px; } .id { font-size: 10px; }
 }
 `
@@ -230,21 +236,34 @@ function formatChecked(iso: string, intl: string): string {
   }).format(d)
 }
 
+/** Rows of each requirement that go to paper. The rest stays on screen. */
+export const PRINT_ROWS = 25
+/** Rows per block on screen: the browser lays out only the blocks in view. */
+const BLOCK_ROWS = 100
+
 function failureTable(s: IdsSpecResult, x: IdsReportTexts, lang: IdsReportLang): string {
   // Not in the model: there is no element to list, only the sentence.
-  const rows = s.failures.filter((f) => f.expressId >= 0)
-  const notes = s.failures.filter((f) => f.expressId < 0)
-    .map((f) => `<p class="desc why">${esc(reportReasons(f.reasons, lang).join(' · '))}</p>`).join('')
+  let notes = '', hasId = false, hasStorey = false
+  const rows: IdsFailure[] = []
+  for (const f of listedFailures(s)) {
+    if (f.expressId < 0) { notes += `<p class="desc why">${esc(reportReasons(f.reasons, lang).join(' · '))}</p>`; continue }
+    hasId ||= !!f.globalId
+    hasStorey ||= !!f.storey
+    rows.push(f)
+  }
   if (rows.length === 0) return notes
-  const hasId = rows.some((f) => f.globalId)
-  const hasStorey = rows.some((f) => f.storey)
   const storey = esc(x.storey)
-  const body = rows.map((f) => `<tr><td class="el"><b>${esc(f.name || '—')}</b><small>${esc(f.ifcClass)} #${f.expressId}</small></td>`
+  const cols = `<colgroup><col class="w-el">${hasId ? '<col class="w-id">' : ''}${hasStorey ? '<col class="w-st">' : ''}<col></colgroup>`
+  const row = (f: IdsFailure): string => `<tr><td class="el"><b>${esc(f.name || '—')}</b><small>${esc(f.ifcClass)} #${f.expressId}</small></td>`
     + (hasId ? `<td class="id" data-l="GlobalId">${esc(f.globalId || '—')}</td>` : '')
     + (hasStorey ? `<td data-l="${storey}">${esc(f.storey || '—')}</td>` : '')
-    + `<td class="why">${esc(reportReasons(f.reasons, lang).join(' · '))}</td></tr>`).join('')
-  return `${notes}<table><thead><tr><th class="w-el">${esc(x.element)}</th>${hasId ? '<th class="w-id">GlobalId</th>' : ''}`
-    + `${hasStorey ? `<th class="w-st">${storey}</th>` : ''}<th>${esc(x.problem)}</th></tr></thead><tbody>${body}</tbody></table>`
+    + `<td class="why">${esc(reportReasons(f.reasons, lang).join(' · '))}</td></tr>`
+  const out = [notes, `<table>${cols}<thead><tr><th>${esc(x.element)}</th>${hasId ? '<th>GlobalId</th>' : ''}`
+    + `${hasStorey ? `<th>${storey}</th>` : ''}<th>${esc(x.problem)}</th></tr></thead><tbody>${rows.slice(0, PRINT_ROWS).map(row).join('')}</tbody></table>`]
+  for (let i = PRINT_ROWS; i < rows.length; i += BLOCK_ROWS) {
+    out.push(`<div class="rest"><table>${cols}<tbody>${rows.slice(i, i + BLOCK_ROWS).map(row).join('')}</tbody></table></div>`)
+  }
+  return out.join('')
 }
 
 /**
@@ -265,13 +284,16 @@ export function toIdsHtml(result: IdsResult, meta: IdsReportMeta & IdsReportOpti
       ? (s.skippedReason === 'ifcVersion' ? x.otherSchema : x.noApplicable)
       : s.status === 'pass' ? x.checkedElements(n(s.applicableCount))
         : s.applicableCount > 0 ? x.failsOf(n(s.failedCount), n(s.applicableCount)) : ''
-    const hidden = s.failedCount - s.failures.length
+    const listed = listedCount(s)
+    const hidden = s.failedCount - listed
+    const unprinted = s.failedCount - PRINT_ROWS
     return `<section class="spec ${s.status}" id="r${i + 1}"><h3>${esc(s.name)}</h3>`
       + (frac ? `<p class="frac">${esc(frac)}</p>` : '')
       + (s.description ? `<p class="desc">${esc(s.description)}</p>` : '')
       + (s.unsupported.length ? `<p class="note">${esc(`${x.facetsSkipped}: ${s.unsupported.join(', ')}`)}</p>` : '')
       + (s.failures.length ? failureTable(s, x, lang) : '')
-      + (hidden > 0 ? `<p class="note">${esc(x.more(n(hidden)))}</p>` : '')
+      + (hidden > 0 ? `<p class="note screen">${esc(x.more(n(hidden)))}</p>` : '')
+      + (unprinted > 0 ? `<p class="note paper">${esc(`${x.more(n(unprinted))} ${x.csvLists(n(listed))}`)}</p>` : '')
       + '</section>'
   }
   const indexed = result.specs.map((s, i) => ({ s, i }))
@@ -304,6 +326,7 @@ ${result.title ? `<p class="idstitle">${esc(result.title)}</p>` : ''}
 <dl class="counts">${count(result.failedSpecs > 0 ? 'bad' : '', x.failed, n(result.failedSpecs))}${count(result.passedSpecs > 0 ? 'good' : '', x.met, n(result.passedSpecs))}${result.naSpecs > 0 ? count('', x.notApplicable, n(result.naSpecs)) : ''}</dl>
 <dl class="meta">${row(x.model, meta.modelFile)}${row(x.ids, meta.idsFile)}${row(x.checked, formatChecked(generatedAt, x.intl))}${row(x.schema, result.modelSchema)}${row(x.score, `${n(result.score)} / 100`, ` <span class="help">(${esc(x.scoreHelp)})</span>`)}</dl>
 ${unreadable > 0 ? `<p class="warn">${esc(x.unreadable(n(unreadable), unreadable === 1))}</p>` : ''}
+${result.specs.some((s) => s.failedCount > PRINT_ROWS) ? `<p class="note">${esc(x.printNote(n(PRINT_ROWS)))}</p>` : ''}
 </header>
 <main>${group('fail', x.failed)}${group('pass', x.met)}${group('na', x.notApplicable)}</main>
 <footer>${esc(x.footer)}</footer>
@@ -321,6 +344,7 @@ ${unreadable > 0 ? `<p class="warn">${esc(x.unreadable(n(unreadable), unreadable
  */
 export function idsResultToBcfTopics(result: IdsResult, snapshotDataUrl?: string, options: IdsReportOptions = {}): BcfTopic[] {
   const lang = idsReportLang(options.locale)
+  const x = IDS_REPORT_TEXTS[lang]
   const now = new Date().toISOString()
   const author = 'IFC Viewer Online — IDS'
   const topics: BcfTopic[] = []
@@ -341,6 +365,16 @@ export function idsResultToBcfTopics(result: IdsResult, snapshotDataUrl?: string
         viewpoints: snapshotDataUrl ? [{ guid: vpGuid, snapshotBase64: snapshotDataUrl }] : [],
         comments: [],
         source: 'generated',
+      })
+    }
+    // One topic per element is for people to work through, so it stays at the
+    // first 200 of each spec; one last topic says how many more there are.
+    const missing = spec.failedCount - spec.failures.length
+    if (missing > 0) {
+      topics.push({
+        guid: crypto.randomUUID(), title: `[IDS: ${spec.name}] +${missing}`, description: x.more(String(missing)),
+        status: 'Open', topicType: 'Error', priority: 'High', creationDate: now, creationAuthor: author,
+        labels: ['IDS'], viewpoints: [], comments: [], source: 'generated',
       })
     }
   }

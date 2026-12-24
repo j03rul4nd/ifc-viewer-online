@@ -20,6 +20,7 @@
 
 import { IfcAPI } from 'web-ifc'
 import { checkSpec, summarizeResults } from '../lib/ids/ids-engine'
+import { listedCount, MAX_LISTED_FAILURES, setStoreys } from '../lib/ids/ids-failures'
 import { gatherIdsElements, resolveStoreyNames } from '../lib/ids/ids-gather'
 import { profileModel } from '../lib/ids/ids-author'
 import type { IdsErrorCode, IdsPhase, IdsSpecResult } from '../lib/ids/ids-types'
@@ -131,24 +132,26 @@ async function runCheck(msg: IdsCheckMsg): Promise<void> {
     const specs: IdsSpecResult[] = []
     const totalSpecs = doc.specifications.length
     let lastYield = Date.now()
+    let moreLimit = msg.options?.fullList ? MAX_LISTED_FAILURES : 0
     for (let i = 0; i < totalSpecs; i++) {
       if (Date.now() - lastYield > CHECK_YIELD_MS) {
         await tick()
         lastYield = Date.now()
         throwIfCancelled(id)
       }
-      specs.push(checkSpec(doc.specifications[i], elements, { modelSchema }))
+      const spec = checkSpec(doc.specifications[i], elements, { modelSchema, moreLimit })
+      moreLimit -= listedCount(spec) - spec.failures.length
+      specs.push(spec)
       progress('check', 75 + ((i + 1) / totalSpecs) * 25)
     }
 
     // Where each failing element is, for the reports. A label: if it cannot be
     // read the result goes out without it.
     try {
-      const failures = specs.flatMap((s) => s.failures)
-      const names = await resolveStoreyNames(api, modelId, failures.map((f) => f.expressId), {
+      const names = await resolveStoreyNames(api, modelId, specs.flatMap((s) => s.failures.map((f) => f.expressId).concat(s.more?.ids ?? [])), {
         yieldNow: tick, throwIfCancelled: () => throwIfCancelled(id),
       })
-      for (const f of failures) { const s = names.get(f.expressId); if (s) f.storey = s }
+      setStoreys(specs, names)
     } catch (err) {
       if (err instanceof CancelledError) throw err
     }

@@ -116,6 +116,7 @@
   },
   "truncation": "Showing first 200 — {{count}} more failing element; export for the full list.",
   "truncation_other": "Showing first 200 — {{count}} more failing elements; export for the full list.",
+  "truncationLimit": "Showing first 200. {{total}} elements fail; the export lists {{listed}}.",
   "diff": {
     "scoreUp": "Score {{prev}} → {{curr}} (+{{delta}})",
     "scoreDown": "Score {{prev}} → {{curr}} ({{delta}})",

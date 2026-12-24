@@ -116,6 +116,7 @@
   },
   "truncation": "先頭200件を表示 — さらに{{count}}件の不合格要素があります。全リストはエクスポートしてください。",
   "truncation_other": "先頭200件を表示 — さらに{{count}}件の不合格要素があります。全リストはエクスポートしてください。",
+  "truncationLimit": "先頭200件を表示。不合格は{{total}}件、エクスポートには{{listed}}件を記載します。",
   "diff": {
     "scoreUp": "スコア {{prev}} → {{curr}} (+{{delta}})",
     "scoreDown": "スコア {{prev}} → {{curr}} ({{delta}})",

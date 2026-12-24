@@ -356,6 +356,7 @@ import { getStoredEntrySource } from './lib/attribution'
 import { runIds, cancelActiveIdsRuns, IdsCheckError } from './lib/ids/ids-runner'
 import { parseIds, IdsParseError } from './lib/ids/ids-parser'
 import { renderReasons } from './lib/ids/ids-engine-facets'
+import { withoutMore } from './lib/ids/ids-failures'
 import { useIdsStore } from './stores/idsStore'
 import { useRequirementsStore } from './stores/requirementsStore'
 import RequirementsBanner from './components/requirements/RequirementsBanner'
@@ -3936,7 +3937,7 @@ export default function App() {
             const t0 = performance.now()
             let result
             try {
-              ({ result } = await runIds(doc, buffer))
+              ({ result } = await runIds(doc, buffer, { fullList: true }))
             } catch (err) {
               // Keep the store consistent — v1 left it stuck in 'running'.
               useIdsStore.getState().setError(
@@ -3952,7 +3953,7 @@ export default function App() {
             // The structured codes ride along additively as reasonCodes.
             return {
               ...result,
-              specs: result.specs.map((s) => ({
+              specs: withoutMore(result).specs.map((s) => ({
                 ...s,
                 failures: s.failures.map((f) => ({ ...f, reasons: renderReasons(f.reasons), reasonCodes: f.reasons })),
               })),
@@ -3980,7 +3981,7 @@ export default function App() {
             const t0 = performance.now()
             let result
             try {
-              ({ result } = await runIds(doc, buffer))
+              ({ result } = await runIds(doc, buffer, { fullList: true }))
             } catch (err) {
               useIdsStore.getState().setError(
                 err instanceof IdsCheckError ? err.code : 'unknown',
@@ -3994,7 +3995,7 @@ export default function App() {
             // Same frozen SDK wire shape as check-ids.
             return {
               ...result,
-              specs: result.specs.map((s) => ({
+              specs: withoutMore(result).specs.map((s) => ({
                 ...s,
                 failures: s.failures.map((f) => ({ ...f, reasons: renderReasons(f.reasons), reasonCodes: f.reasons })),
               })),

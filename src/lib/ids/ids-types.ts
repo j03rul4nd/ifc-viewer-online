@@ -141,6 +141,22 @@ export type IdsErrorCode = (typeof IDS_ERROR_CODES)[number]
 
 export interface IdsFailure { expressId: number; ifcClass: string; name: string; globalId?: string | null; /** Name of the storey that holds it, when the model says so. */ storey?: string; reasons: IdsReason[] }
 
+/**
+ * Failures beyond the first 200, one per position of `ids`. Classes, storeys and
+ * reasons repeat a lot, so each row points at its table. '' = the model has none.
+ */
+export interface IdsMoreFailures {
+  ids: number[]
+  globalIds: string[]
+  names: string[]
+  classes: string[]
+  classAt: number[]
+  storeys: string[]
+  storeyAt: number[]
+  reasons: IdsReason[][]
+  reasonAt: number[]
+}
+
 export interface IdsSpecResult {
   name: string
   description?: string
@@ -152,7 +168,10 @@ export interface IdsSpecResult {
   applicableCount: number
   passedCount: number
   failedCount: number
+  /** The first 200. */
   failures: IdsFailure[]
+  /** The rest, only when the run asked for the full list. For exports: see ids-failures.ts. */
+  more?: IdsMoreFailures
   /** Requirement facet kinds the engine could not evaluate (reported, not failed). */
   unsupported: string[]
 }
