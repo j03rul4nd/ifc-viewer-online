@@ -55,7 +55,7 @@ const T: ExportSymptomsText = {
     noShape: [
       'En IFC, un element pot tenir nom, tipus i totes les propietats i no tenir forma: [[l’atribut Representation és opcional]]. L’arbre és ple i la vista, buida. El nostre primer exemple té 157 objectes, comptats al fitxer, i ni una sola forma.',
       'La solució és a l’exportació. Tria una definició de vista (MVD) pensada per al 3D, torna a exportar i compara el nombre d’objectes. A Tekla Structures, els objectes que fallen surten al registre de l’exportació; [[Trimble proposa reduir els talls o exportar-los com a Brep]].',
-      'La nostra revisió ho detecta: aquest exemple treu un Health Score de 40 i l’error «Element sense forma 3D». Si només falta a alguns elements, cadascun és un avís. Ho pots ignorar si el fitxer només ha de portar dades, com algunes entregues COBie. Les sales (IfcSpace) no es revisen.',
+      'La nostra revisió ho detecta: aquest exemple treu un Health Score de 40 i l’error «Element sense forma 3D». Si només falta a alguns elements, cadascun és un avís. Ho pots ignorar si el fitxer només ha de portar dades, com algunes entregues COBie. Les sales (IfcSpace) i les fixacions, com els cargols, no es revisen.',
     ],
     hiddenH: 'Els elements només estan amagats',
     hidden: 'Molts visors amaguen algunes classes en obrir un fitxer. El nostre amaga els espais, perquè si no les sales taparien l’edifici. Si un fitxer només conté sales, la vista és buida fins que obres la pestanya Llegenda i prems l’ull de Spaces. Passa el mateix quan aïlles o amagues alguna cosa: prem Mostra-ho tot.',

@@ -710,7 +710,7 @@
     "noPort": "{{cls}} n’a pas de connexion IfcDistributionPort : les tronçons isolés sont exclus des calculs de débit et d’énergie.",
     "sameElevation": "IfcBuildingStorey partage l’altitude {{elev}} m avec un autre étage du même bâtiment : des altitudes en double signalent un niveau mal configuré.",
     "noGeometryAll": "Aucun élément de ce fichier n’a de forme 3D ({{n}} vérifiés) : il n’y a donc aucun élément à afficher. Exportez-le de nouveau avec la géométrie 3D, ou ignorez ce point si le fichier ne doit contenir que des données.",
-    "noGeometry": "{{cls}} n’a pas de forme 3D ({{n}} éléments sur {{total}} dans ce fichier). Exportez-le de nouveau avec sa géométrie, ou ignorez ce point s’il ne doit contenir que des données."
+    "noGeometry": "{{n}} éléments sur {{total}} sans forme 3D : {{classes}}. Exportez de nouveau avec leur géométrie, ou ignorez ce point s’ils ne doivent contenir que des données."
   },
   "shared": {
     "badge": "Rapport partagé",

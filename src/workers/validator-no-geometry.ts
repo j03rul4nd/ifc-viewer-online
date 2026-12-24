@@ -5,13 +5,13 @@
 //   no element has a shape   → one file-level error (the file opens empty)
 //   some elements lack one   → one warning per element, grouped by rule in the UI
 //
-// Left out on purpose: IfcSpace (a room is not a physical element, and many
+// Left out on purpose: fasteners (see FASTENERS), IfcSpace (a room is not a physical element, and many
 // deliveries carry rooms as data) and everything else that is not an IfcElement:
 // ports, grids, annotations, alignments, spatial containers, types.
 
 import {
   IFCEARTHWORKSCUT, IFCEDGEFEATURE, IFCCHAMFEREDGEFEATURE, IFCROUNDEDEDGEFEATURE,
-  IFCELEMENT, IFCELEMENTASSEMBLY, IFCFEATUREELEMENT, IFCFEATUREELEMENTADDITION,
+  IFCELEMENT, IFCELEMENTASSEMBLY, IFCFASTENER, IFCMECHANICALFASTENER, IFCFEATUREELEMENT, IFCFEATUREELEMENTADDITION,
   IFCFEATUREELEMENTSUBTRACTION, IFCOPENINGELEMENT, IFCOPENINGSTANDARDCASE,
   IFCPROJECTIONELEMENT, IFCRELNESTS, IFCSURFACEFEATURE, IFCVIRTUALELEMENT, IFCVOIDINGFEATURE,
   IFCMAPPEDITEM, IFCGEOMETRICSET, IFCGEOMETRICCURVESET,
@@ -32,6 +32,10 @@ const NOT_EXPECTED = new Set<number>([
   IFCSURFACEFEATURE, IFCEARTHWORKSCUT,
   IFCEDGEFEATURE, IFCCHAMFEREDGEFEATURE, IFCROUNDEDEDGEFEATURE,
 ])
+
+/** Bolts, nuts, welds: correct steel and precast exports often carry them as data
+ *  only. Not counted and never reported, but one with a shape is something to draw. */
+const FASTENERS = new Set<number>([IFCFASTENER, IFCMECHANICALFASTENER])
 
 /** Representations that are the element's body, whatever their items are. */
 const BODY_IDS = new Set(['body', 'facetation', 'tessellation', 'surface', 'body-fallback'])
@@ -103,7 +107,7 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
   let unreadable = 0
   for (const { typeID } of api.GetAllTypesOfModel(modelId)) {
     if (!isElementType(typeID)) continue
-    const expects = !NOT_EXPECTED.has(typeID)
+    const expects = !NOT_EXPECTED.has(typeID) && !FASTENERS.has(typeID)
     const ids = api.GetLineIDsWithType(modelId, typeID)
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
@@ -155,6 +159,16 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
     }]
   }
 
+  // Every warning carries the same summary: the count and the most frequent classes.
+  const byClass = new Map<string, number>()
+  for (const { type } of found) {
+    const cls = ifcClassNameFromCode(type) ?? 'IfcElement'
+    byClass.set(cls, (byClass.get(cls) ?? 0) + 1)
+  }
+  const ranked = [...byClass].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  const classes = ranked.slice(0, 3).map(([cls, n]) => `${n} ${cls}`).join(', ') + (ranked.length > 3 ? ', …' : '')
+  const message = `${found.length} of ${expected} elements ${found.length === 1 ? 'has' : 'have'} no 3D shape: ${classes}. Export again with their geometry, or ignore this if they are meant to carry data only.`
+
   return found.map(({ id, type }) => {
     let globalId = '', name = ''
     try {
@@ -166,7 +180,7 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
     return {
       id: crypto.randomUUID(), ruleId: 'RULE_NO_GEOMETRY', severity: 'warning' as const,
       expressId: id, globalId, ifcClass, elementName: name || '(unnamed)',
-      message: `${ifcClass} has no 3D shape (${found.length} of ${expected} elements in this file). Export it again with its geometry, or ignore this if it is meant to carry data only.`,
+      message,
       path: ctx.pathOf(id), autoFixable: false,
     }
   })
