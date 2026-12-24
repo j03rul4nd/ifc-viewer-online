@@ -12,7 +12,7 @@
  * the saved boxes answers 429, which is what a busy service says. Headless with
  * the real GPU: fine for pictures, never for frame rates (use bench:map).
  */
-import { mkdirSync, readFileSync, existsSync } from 'node:fs'
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
@@ -160,13 +160,20 @@ try {
           const file = join(OUT, `${[TAG, name, v, look, variant].filter(Boolean).join('-')}.jpg`)
           for (let go = 0; go < 3; go++) {
             const picture = await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
-            if (picture.length > 9000) break
+            const glError = () => page.evaluate(() => [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0]?.getContext('webgl2')?.getError())
+            if (picture.length > 9000) { if (args.verbose) console.log('gl error', await glError()); break }
+            writeFileSync(file.replace('.jpg', '-blank.jpg'), picture)
             // One plain colour. Say why: a machine short of graphics memory takes the context away.
             console.log('BLANK', file, JSON.stringify(await page.evaluate(() => {
               const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0]
               const gl = c?.getContext('webgl2'), cam = globalThis.__ifcViewer?.getCameraState?.()
               return { size: c && [c.width, c.height], lost: gl?.isContextLost(), error: gl?.isContextLost() ? null : gl?.getError(), seen: document.visibilityState, cam }
             })))
+            // Is it the app's picture or only the browser's capture of it? Ask each again.
+            console.log('  own snapshot', await page.evaluate(async () => {
+              const im = new Image(); im.src = globalThis.__ifcViewer.takeSnapshot(1, { annotations: false }); await im.decode()
+              return im.src.length
+            }), 'next capture', (await page.screenshot({ type: 'jpeg', quality: 88 })).length)
             await sleep(4000); await stable(page, 12_000)
           }
           console.log(file)

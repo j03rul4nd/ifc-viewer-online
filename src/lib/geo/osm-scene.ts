@@ -1158,6 +1158,31 @@ function* buildDetailedSurface(
 // ── Bridges ────────────────────────────────────────────────────────────────────
 
 /**
+ * The painted line of a platform, inside its edge. Where the platform is too
+ * narrow for one each side, at its pointed ends, there is none: laid across the
+ * outline they folded over each other and hung in the air.
+ */
+export function platformEdgeStrips(ring: ReadonlyArray<THREE.Vector2>, mToN: number): THREE.Vector2[][] {
+  const out: THREE.Vector2[][] = [], o = ring[0], pts = ring.map((p) => ({ x: (p.x - o.x) / mToN, y: (p.y - o.y) / mToN }))
+  const inside = ringTester(pts), side = THREE.ShapeUtils.area(ring as THREE.Vector2[]) >= 0 ? 1 : -1
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], l = Math.hypot(b.x - a.x, b.y - a.y)
+    if (l < 0.05) continue
+    const nx = (-(b.y - a.y) / l) * side, ny = ((b.x - a.x) / l) * side
+    const n = Math.max(1, Math.ceil(l)), at = (s: number, d: number): { x: number; y: number } => ({ x: a.x + (b.x - a.x) * s + nx * d, y: a.y + (b.y - a.y) * s + ny * d })
+    const wide = (s: number): boolean => { const p = at(s, PLATFORM_EDGE_M * 3); return inside(p.x, p.y) }
+    for (let k = 0, from = -1; k <= n; k++) {
+      const on = k < n && wide((k + 0.5) / n)
+      if (on && from < 0) from = k
+      if (on || from < 0) continue
+      out.push([at(from / n, 0), at(k / n, 0), at(k / n, PLATFORM_EDGE_M), at(from / n, PLATFORM_EDGE_M)].map((p) => new THREE.Vector2(o.x + p.x * mToN, o.y + p.y * mToN)))
+      from = -1
+    }
+  }
+  return out
+}
+
+/**
  * Buffer an open centreline into a deck polygon of the given width.
  * A simple per-segment quad strip: joins are left un-mitred because at deck
  * width the overlap is invisible, and mitring introduces self-intersections on
@@ -1726,8 +1751,8 @@ const KERB_STRETCH_M = 11
 
 /** The painted safety line along a platform edge. */
 const PLATFORM_EDGE: [number, number, number] = [0.86, 0.72, 0.25]
-/** Width of that line, metres — generous so it survives at map scale. */
-const PLATFORM_EDGE_M = 0.9
+/** Width of that line, metres. */
+const PLATFORM_EDGE_M = 0.4
 /** Where an overhead line mast stands, and which way its cantilever reaches. */
 interface Mast { at: THREE.Vector2; yaw: number; z?: number }
 
@@ -2868,15 +2893,19 @@ export function* linearLayerSteps(
       // The painted edge line. Nothing else says "platform" as immediately —
       // it is the one marking every station on earth has.
       const closed = [...line, line[0]]
+      const out = THREE.ShapeUtils.area(line as THREE.Vector2[]) >= 0 ? 1 : -1
       if (!structures || raisedM <= 1) for (let i=1;i<closed.length;i++) {
         const a=closed[i-1], b=closed[i]
         const za=structuralZ(a.x,a.y)+lift, zb=structuralZ(b.x,b.y)+lift
         const vertices=[[a.x,a.y,za],[b.x,b.y,zb],[b.x,b.y,zb+platformLift],[a.x,a.y,za+platformLift]]
-        for(const j of [0,1,2,0,2,3]) { const v=vertices[j]; positions.push(v[0],v[1],v[2]); colors.push(tone[0]*.72,tone[1]*.72,tone[2]*.72) }
+        // The grain is read from above: unfolded outwards, or an upright face is all stripes.
+        const l = Math.hypot(b.x - a.x, b.y - a.y) || 1, up = (platformLift / mToN) * out
+        for(const j of [0,1,2,0,2,3]) {
+          if (j > 1) unfolded.push(positions.length / 3, ((b.y - a.y) / l) * up, (-(b.x - a.x) / l) * up)
+          const v=vertices[j]; positions.push(v[0],v[1],v[2]); colors.push(tone[0]*.72,tone[1]*.72,tone[2]*.72)
+        }
       }
-      for (const quad of bufferCentreline(closed, (PLATFORM_EDGE_M / 2) * mToN)) {
-        pushQuad(quad, PLATFORM_EDGE, platformLift + 0.02 * mToN)
-      }
+      for (const quad of platformEdgeStrips(line, mToN)) pushQuad(quad, PLATFORM_EDGE, platformLift + 0.02 * mToN)
       solidRanges.push([platformStart,positions.length/3])
       count++
       continue
@@ -3282,7 +3311,7 @@ export function* linearLayerSteps(
         const d = { x: (p.x - q.x) / l, y: (p.y - q.y) / l }
         const gap = reachTo(kerbs, { x: p.x + d.x * 0.1, y: p.y + d.y * 0.1 }, d, SHORT_WAY_M)
         if (gap === Infinity) continue
-        const at = (u: number, v: number): P2 => ({ x: p.x + d.x * u - d.y * v, y: p.y + d.y * u + d.x * v })
+        const at = (u: number, v: number): { x: number; y: number } => ({ x: p.x + d.x * u - d.y * v, y: p.y + d.y * u + d.x * v })
         missing.push([at(-0.2, -h), at(gap + 0.5, -h), at(gap + 0.5, h), at(-0.2, h)])
       }
     }
