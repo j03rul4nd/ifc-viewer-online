@@ -145,4 +145,17 @@ describe('createStreetGrading', () => {
     // Half-metre steps in plan; no jump a mesh would show as a cliff.
     expect(worst).toBeLessThan(0.6)
   })
+
+  it('has no step in the middle of a hairpin, where one street passes twice', () => {
+    // Up a 20 % hill, round a bend 12 m wide, and on up beside itself.
+    const bend = Array.from({ length: 9 }, (_, k) => ({ x: 60 + 6 * Math.sin((k / 8) * Math.PI), y: 6 - 6 * Math.cos((k / 8) * Math.PI) }))
+    const ground = (x: number, y: number): number => 100 + 0.2 * (y > 6 ? 120 - x : x)
+    const turn = createStreetGrading([{ points: [{ x: 0, y: 0 }, ...bend, { x: 0, y: 12 }], halfWidthM: 3 }], { groundM: ground, spacingM: 3.6 })!
+    const at = (x: number, y: number): number => turn(x, y, ground(x, y))
+    // The legs are 8 m and 16 m of climb apart at x = 40 and x = 20.
+    for (const x of [20, 40, 50]) for (let y = 0; y < 12; y += 0.1) expect(Math.abs(at(x, y + 0.1) - at(x, y))).toBeLessThan((0.4 * (60 - x) + 2) * 0.09)
+    // And each leg keeps its own level.
+    expect(Math.abs(at(20, 0) - 104)).toBeLessThan(0.4)
+    expect(Math.abs(at(20, 12) - 120)).toBeLessThan(0.4)
+  })
 })

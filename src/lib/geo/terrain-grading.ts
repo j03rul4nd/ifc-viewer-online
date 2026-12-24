@@ -103,6 +103,8 @@ const KERB_ROOM_M = 0.5
 /** And as much of its pavement as people walk on. */
 const PAVED_ROOM_M = 1.8
 
+/** A second pass of the same street counts in full once it has gone this far off, metres. */
+const PARTED_M = 1
 /** Side of a cell of the segment index, metres. */
 const CELL_M = 16
 
@@ -170,19 +172,17 @@ export function* streetGradingSteps(
   })
   if (lineOf.length === 0) return null
 
+  /** The passes of the street being read: distance, station, and how far off it went before each. */
+  const passD: number[] = [], passS: number[] = [], riseTo: number[] = []
   const correct = (x: number, y: number, measuredM: number): number => {
     const list = cells.get(key(Math.floor(x / CELL_M), Math.floor(y / CELL_M)))
     if (!list) return measuredM
     let sumW = 0, sumLevel = 0, strongest = 0
-    // ONE answer per street — its nearest point — and only then a blend between
-    // streets. Averaging every segment in reach smeared a climbing street along
-    // its own length, so its bench was no longer level across.
-    let line = -1, bestD2 = Infinity, bestS = 0
-    const flush = (): void => {
-      if (line < 0) return
+    /** One pass of a street by this point: how near, where along it, how much it counts. */
+    const add = (line: number, d: number, s: number, counts: number): void => {
       const out = core[line]
-      if (bestD2 >= (out + MAX_BANK_M) * (out + MAX_BANK_M)) return
-      const d = Math.sqrt(bestD2), level = lines[line].at(bestS)
+      if (d >= out + MAX_BANK_M) return
+      const level = lines[line].at(s)
       let w = 1
       if (d > out) {
         // The bank is as wide as the height it makes up needs, and no wider:
@@ -199,23 +199,58 @@ export function* streetGradingSteps(
       // The pavement goes with its kerb, so it counts as little further off.
       const past = Math.max(0, d - half[line]), walked = Math.min(past, walk[line])
       const off = 1 + past - 0.85 * walked, w3 = w * w * w, o3 = off * off * off
-      const share = (w3 * w3 * rank[line]) / (o3 * o3)
+      const share = (counts * w3 * w3 * rank[line]) / (o3 * o3)
       sumW += share
       sumLevel += share * level
-      if (w > strongest) strongest = w
+      if (w * counts > strongest) strongest = w * counts
+    }
+    // ONE answer per street — its nearest point — and only then a blend between
+    // streets. Averaging every segment in reach smeared a climbing street along
+    // its own length, so its bench was no longer level across. A street that
+    // comes back (a hairpin) passes twice, and each pass is a street of its own:
+    // taking the nearer one alone left a step along the middle of the bend.
+    const flush = (line: number): void => {
+      let best = Infinity
+      for (let i = 0; i < passes; i++) best = Math.min(best, passD[i])
+      for (let i = 0; i < passes; i++) {
+        // How far off the street goes between this pass and a nearer one: a
+        // pass that has only just parted from its neighbour counts for little.
+        let parted = Infinity
+        for (const way of [-1, 1]) {
+          let rise = 0
+          for (let k = i; k >= 0 && k < passes; k += way) {
+            if (k !== i && (passD[k] < passD[i] || (passD[k] === passD[i] && k < i))) { parted = Math.min(parted, rise - passD[i]); break }
+            rise = Math.max(rise, way < 0 ? riseTo[k] : k + 1 < passes ? riseTo[k + 1] : 0)
+          }
+        }
+        // As near as the nearest, it counts the same: or the two would swap at once.
+        const counts = Math.min(1, Math.max(parted / PARTED_M, 1 - 2 * (passD[i] - best)))
+        if (counts > 0) add(line, passD[i], passS[i], counts)
+      }
+      passes = 0
     }
     // A cell's list is in segment order and a street's segments are contiguous,
     // so the streets arrive one after another.
+    let passes = 0, line = -1, last = -2, falling = true, before = Infinity
     for (let n = 0; n < list.length; n++) {
       const i = list[n], o = i * 6
-      if (lineOf[i] !== line) { flush(); line = lineOf[i]; bestD2 = Infinity }
+      if (lineOf[i] !== line) { if (line >= 0) flush(line); line = lineOf[i]; last = -2 }
       const dx = seg[o + 2], dy = seg[o + 3], px = x - seg[o], py = y - seg[o + 1]
       const len2 = dx * dx + dy * dy
       const t = len2 > 0 ? Math.min(1, Math.max(0, (px * dx + py * dy) / len2)) : 0
-      const ex = px - dx * t, ey = py - dy * t, d2 = ex * ex + ey * ey
-      if (d2 < bestD2) { bestD2 = d2; bestS = seg[o + 4] + (seg[o + 5] - seg[o + 4]) * t }
+      const d = Math.hypot(px - dx * t, py - dy * t), end = Math.hypot(px - dx, py - dy)
+      // A new pass: the street left the cell and came back, or turned towards us.
+      if (i !== last + 1 || (!falling && d < before - 1e-6)) {
+        riseTo[passes] = i !== last + 1 ? Infinity : before
+        passD[passes] = Infinity
+        passes++
+      }
+      if (d < passD[passes - 1]) { passD[passes - 1] = d; passS[passes - 1] = seg[o + 4] + (seg[o + 5] - seg[o + 4]) * t }
+      falling = end <= d + 1e-6
+      before = end
+      last = i
     }
-    flush()
+    if (line >= 0) flush(line)
     if (sumW <= 0) return measuredM
     return measuredM + (sumLevel / sumW - measuredM) * strongest
   }
