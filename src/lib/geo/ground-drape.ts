@@ -18,6 +18,8 @@ import type { Face, Vec2 } from './surface-tessellation'
 /** Passes before the split stops: 2⁸ pieces of an edge is past any terrain cell. */
 const MAX_PASSES = 8
 const FACES_PER_STEP = 1500
+/** Where a face is asked about, besides its edges: shares of its first two corners. */
+const INSIDE = [[1 / 3, 1 / 3], [0.6, 0.2], [0.2, 0.6], [0.2, 0.2]] as const
 
 export interface DrapeOptions {
   /** Ground height at a point, metres. */
@@ -74,8 +76,12 @@ export function* drapeSteps(
       const m = [look(f[0], f[1]), look(f[1], f[2]), look(f[2], f[0])]
       if (m[0] < 0 && m[1] < 0 && m[2] < 0) {
         const [a, b, c] = f.map((i) => pts[i])
-        const cx = (a.x + b.x + c.x) / 3, cy = (a.y + b.y + c.y) / 3
-        const off = Math.abs(o.heightM(cx, cy) - (h[f[0]] + h[f[1]] + h[f[2]]) / 3)
+        // The middle alone misses a crease that crosses near a corner.
+        let off = 0
+        for (const [u, v] of INSIDE) {
+          const w = 1 - u - v
+          off = Math.max(off, Math.abs(o.heightM(a.x * u + b.x * v + c.x * w, a.y * u + b.y * v + c.y * w) - (h[f[0]] * u + h[f[1]] * v + h[f[2]] * w)))
+        }
         if (off > o.toleranceM) {
           const l = [Math.hypot(b.x - a.x, b.y - a.y), Math.hypot(c.x - b.x, c.y - b.y), Math.hypot(a.x - c.x, a.y - c.y)]
           const e = l[0] >= l[1] && l[0] >= l[2] ? 0 : l[1] >= l[2] ? 1 : 2

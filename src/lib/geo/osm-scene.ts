@@ -2893,8 +2893,8 @@ export function* linearLayerSteps(
     const m = frame.hasTerrain && opts.groundGrid ? drawnGroundM(opts.groundGrid, nx, ny) : frame.groundM(nx, ny)
     return Number.isFinite(m) ? m : frame.anchorElevationM
   }
-  /** Close enough to see every fold of the drawn ground, metres. */
-  const groundSampleM = Math.max(1.5, frame.stepN / mToN / 3)
+  /** Close enough to see every fold of the drawn ground, metres: on a slope a third of a cell hid 20 cm. */
+  const groundSampleM = Math.max(0.7, frame.stepN / mToN / 5)
 
   /** Every opening of the ground, the railway's too (worked out once, kept for its layer). */
   const openings = kind === 'road' && works
