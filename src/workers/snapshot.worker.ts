@@ -5,7 +5,7 @@
 
 import { IfcAPI } from 'web-ifc'
 import { buildSnapshot, type SnapshotMeta } from '../lib/compare/snapshot'
-import { lengthUnitScale } from '../lib/ifc-far-coordinates'
+import { metresPerUnit } from '../lib/ifc-length-unit'
 import type { ModelSnapshot } from '../lib/compare/types'
 
 // Single-threaded WASM (nested pthreads fail inside a worker) — same as ids.worker.
@@ -40,7 +40,7 @@ async function run(msg: SnapshotInMsg): Promise<void> {
     api.SetWasmPath(import.meta.env.DEV ? `${import.meta.env.BASE_URL}node_modules/web-ifc/` : import.meta.env.BASE_URL)
     await api.Init()
     progress(5)
-    const bytes = new Uint8Array(msg.buffer), unit = msg.meta.exact ? lengthUnitScale(bytes) : 0
+    const bytes = new Uint8Array(msg.buffer), unit = msg.meta.exact ? metresPerUnit(bytes) : 0
     modelId = api.OpenModel(bytes)
     progress(15)
     const geoShare = msg.meta.geometry ? 0.3 : 0

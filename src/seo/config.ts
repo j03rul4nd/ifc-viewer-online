@@ -60,7 +60,7 @@ export function buildWebAppJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     description:
-      `A free, browser-only IFC model viewer, validator, and non-destructive editor. Get a Health Score 0–100 in 30 seconds. ${RULE_COUNT} validation rules plus buildingSMART IDS 1.0 checking. Supports IFC2x3, IFC4, IFC4x1, IFC4x3. Runs via WebAssembly — files never leave your machine.`,
+      `A free, browser-only IFC model viewer, validator, and non-destructive editor. Get a Health Score 0–100 in 30 seconds. ${RULE_COUNT} validation rules plus buildingSMART IDS 1.0 checking. Supports IFC2x3, IFC4, IFC4x1, IFC4x3. Runs via WebAssembly — files are not uploaded unless you choose to.`,
     applicationCategory: 'AEC / BIM software',
     operatingSystem: 'Any (browser-based: Chrome, Edge, Firefox, Safari)',
     browserRequirements: 'Requires a modern browser with WebGL and WebAssembly support.',
@@ -80,7 +80,7 @@ export function buildWebAppJsonLd() {
       'Camera presets (ISO, Top, Front, Left, Right)',
       'Model transform controls',
       'Validation error 3D highlights',
-      'No server, no login, no upload',
+      'Opens, checks and exports in your browser, no login; files are not uploaded unless you choose to',
     ],
     author: { '@type': 'Person', name: 'Joel Benitez', url: 'https://github.com/j03rul4nd' },
     softwareVersion: '0.1.0',

@@ -4,7 +4,7 @@
     "dev": "Ein kleiner IFC-Health-Check auf Basis von web-ifc – komplett im Browser. Zieh eine Datei rein oder schau in den Network-Tab.",
     "standards": "Ein Einstieg in IDS-artige Prüfungen, kein Ersatz für bSI. Zieh eine IFC rein, um den Score zu sehen.",
     "climate": "Eine Solar- und Klimaanalyse, die auf deiner GPU im Browser läuft. Zieh eine IFC und eine EPW rein – nichts wird hochgeladen.",
-    "referral": "Jemand dachte, das wäre nützlich für dich. Zieh eine IFC rein – sie verlässt nie deinen Browser, und es gibt nichts zu kaufen.",
+    "referral": "Jemand dachte, das wäre nützlich für dich. Zieh eine IFC rein – sie wird nur hochgeladen, wenn du es willst, und es gibt nichts zu kaufen.",
     "medium": "Danke, dass du über den Artikel hergekommen bist. Zieh eine IFC rein und sieh, was auffällt – nichts wird hochgeladen."
   },
   "signature": "{{name}} · nebenbei gebaut",

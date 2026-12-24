@@ -18,7 +18,7 @@ const FEW = 4, NUMBERS = 6
 /** One more in sight takes no more room than a button that says "1 more". */
 const cutAt = (n: number, max: number): number => (n > max + 1 ? max : n)
 const PROGRAM: Record<Program, string> = { revit: 'Revit', archicad: 'Archicad', tekla: 'Tekla', allplan: 'Allplan', civil3d: 'Civil 3D' }
-const dayText = (d: string, lang: string): string => new Date(`${d}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
+export const dayText = (d: string, lang: string): string => new Date(`${d}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** What the guides say of a rule: as heavy as ten of these pages, so it comes after, or when it is asked for. */
 export type Guide = (rule: string, lang: string) => { summary: string; tools: Partial<Record<Program, string>> } | undefined
@@ -31,57 +31,14 @@ export interface Around {
   title?: (rule: string) => string | null
 }
 
-export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, today: string, { words, keep, guide, title }: Around): void {
-  const say = sayWith(words), answers = keep.read(), s: LinkSheet = { ...sheet, items: sheet.items.map((i) => ({ ...i, title: (i.std && i.rule && title?.(i.rule)) || i.title })) }, n = s.items.length, all = n + (s.more ?? 0)
+type Copy = (what: string, called: string, tell: (t: string) => void, then: string) => Promise<void>
+/**
+ * What one issue says of itself: what is asked for and where it is, and what
+ * helps to fix it. Also for who checks a file before sending it (./check).
+ */
+export function piecesOf({ s, lang, words, guide, copy }: { s: Pick<LinkSheet, 'models'>; lang: string; words: Words; guide?: Around['guide']; copy: Copy }): { modelName: (k: number, file?: boolean) => string; about: (i: Item) => Kid[]; tools: (i: Item) => Kid[] } {
+  const say = sayWith(words)
   const modelName = (k: number, file = true): string => { const m = s.models?.[k]; return m ? [TRADE[m.t] && say(TRADE[m.t]), m.p, m.v, file && m.file].filter(Boolean).join(' · ') : '' }
-
-  /** With one there is nothing to tell it from. */
-  const tag = (i: Item): string => (all > 1 ? `#${i.n} ` : '')
-  // ── The answer ──
-  const status = el('p', { role: 'status', class: 'status' }), count = el('p', { class: 'dim count' }), bar = el('div', { class: 'bar', hidden: true })
-  const manual = el('textarea', { class: 'manual', readonly: true, rows: '6', hidden: true })
-  const copy = async (what: string, called: string, tell: (t: string) => void, then: string): Promise<void> => {
-    try { await navigator.clipboard.writeText(what); manual.hidden = true; tell(then) } catch {
-      // Without permission, or in a browser inside another app: the text is there to be taken by hand.
-      bar.hidden = false; manual.setAttribute('aria-label', called); manual.value = what; manual.hidden = false; manual.focus(); manual.select()
-      status.textContent = say('It could not be copied. Select the text and copy it.')
-    }
-  }
-  const tell = (t: string): void => { status.textContent = t }
-  const give = (then: string): Promise<void> => { sync(); return copy(answerText(s, answers, say), say('Your answer'), tell, then) }
-  const byMail = (): void => {
-    sync()
-    const to = mailto(`${s.project} · ${versionOf(s, say)}`, answerText(s, answers, say))
-    if (to.length > MAX_MAILTO) void give(say('It is too long for a mail link, so it is copied. Paste it in the mail.')); else location.href = to
-  }
-  bar.append(el('div', {}, count, el('div', { class: 'actions' },
-    el('button', { type: 'button', class: 'main', click: () => void give(s.from ? say('Copied. Paste it in a message to {{from}}.', { from: s.from }) : say('Copied. Paste it in a message to whoever sent you this list.')) }, say('Copy the answer')),
-    el('button', { type: 'button', click: byMail }, say('Open in your mail'))), status, manual))
-  /** Puts the newest answer of each issue in its form. */
-  const forms = new Map<number, () => void>()
-  /** The issue whose comment is being written: nothing is put over it until it is left. */
-  let typing = 0
-  const sync = (): void => { const now = keep.read(); let some = false; for (const i of s.items) { const a = now[i.n]; if (typing !== i.n && a && (a.at ?? 0) > (answers[i.n]?.at ?? 0)) { answers[i.n] = a; forms.get(i.n)?.(); some = true } } if (some) show() }
-  const marks = new Map<number, HTMLElement>()
-  const show = (): void => {
-    const k = s.items.filter((i) => answered(answers[i.n])).length
-    count.textContent = say('Answered: {{n}} of {{of}}', { n: k, of: n }); bar.hidden = !k; status.textContent = ''
-    // What is under the text to take by hand would no longer be the answer.
-    manual.hidden = true
-    for (const i of s.items) { const c = answers[i.n]?.choice, m = marks.get(i.n); if (m) m.textContent = c ? say(c) : answered(answers[i.n]) ? '·' : '' }
-  }
-
-  function form(i: Item): HTMLElement {
-    const inputs = CHOICES.map((c) => el('input', { type: 'radio', name: `i${i.n}`, value: c, change: () => { set(c) } }))
-    // Three questions for each issue would be a form: the comment comes with the answer.
-    const note = el('textarea', { rows: '2', maxlength: '500', 'aria-label': `${say('Comment (optional)')}: ${tag(i) || i.title}`, placeholder: say('Comment (optional)'), input: () => set(CHOICES[inputs.findIndex((x) => x.checked)]), focus: () => { typing = i.n }, blur: () => { typing = 0; sync() } })
-    const set = (choice: (typeof CHOICES)[number] | undefined): void => { const a = { note: note.value, at: Math.max(Date.now(), (answers[i.n]?.at ?? 0) + 1), ...(choice ? { choice } : {}) }; answers[i.n] = a; note.hidden = false; keep.write(i.n, a); show() }
-    const fill = (): void => { note.value = answers[i.n]?.note ?? ''; note.hidden = !answered(answers[i.n]); inputs.forEach((x, k) => { x.checked = answers[i.n]?.choice === CHOICES[k] }) }
-    fill(); forms.set(i.n, fill)
-    return el('fieldset', {}, el('legend', { class: 'sr' }, `${say('Your answer')}: ${tag(i)}${i.title}`), el('div', { class: 'choices' }, ...CHOICES.map((c, k) => el('label', {}, inputs[k], el('span', {}, say(c))))), note)
-  }
-
-  // ── One issue ──
   function kindLine(k: Kind): HTMLElement {
     const cls = k.cls && className(k.cls, words), nums = k.nums.slice(0, cutAt(k.nums.length, NUMBERS)).join(', '), more = k.nums.length - cutAt(k.nums.length, NUMBERS)
     return el('li', {}, el('span', { class: 'name' }, k.name || cls || say('Element'), k.times > 1 && el('b', {}, ` ×\u00a0${k.times.toLocaleString(lang)}`)),
@@ -148,6 +105,66 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
     return el('details', { toggle: (e) => { if ((e.target as HTMLDetailsElement).open && !asked) { asked = true; void load() } } }, el('summary', {}, say('How to fix it')), body)
   }
 
+  return {
+    modelName, tools: (i) => [...revit(i), how(i)],
+    about: (i) => [
+      !!field(i) && el('p', { class: 'text' }, field(i)),
+      !!i.twice && el('p', { class: 'text' }, say('The same class and the same size in the same place: one is on top of the other.')),
+      !!(i.need || i.want) && el('p', { class: 'need' }, el('b', {}, `${say('What is asked for')}: `), [i.need?.join(', '), i.want].filter(Boolean).join('. ')),
+      ...notAll(i), ...where(i)],
+  }
+}
+
+export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, today: string, { words, keep, guide, title }: Around): void {
+  const say = sayWith(words), answers = keep.read(), s: LinkSheet = { ...sheet, items: sheet.items.map((i) => ({ ...i, title: (i.std && i.rule && title?.(i.rule)) || i.title })) }, n = s.items.length, all = n + (s.more ?? 0)
+
+  /** With one there is nothing to tell it from. */
+  const tag = (i: Item): string => (all > 1 ? `#${i.n} ` : '')
+  // ── The answer ──
+  const status = el('p', { role: 'status', class: 'status' }), count = el('p', { class: 'dim count' }), bar = el('div', { class: 'bar', hidden: true })
+  const manual = el('textarea', { class: 'manual', readonly: true, rows: '6', hidden: true })
+  const copy: Copy = async (what, called, tell, then) => {
+    try { await navigator.clipboard.writeText(what); manual.hidden = true; tell(then) } catch {
+      // Without permission, or in a browser inside another app: the text is there to be taken by hand.
+      bar.hidden = false; manual.setAttribute('aria-label', called); manual.value = what; manual.hidden = false; manual.focus(); manual.select()
+      status.textContent = say('It could not be copied. Select the text and copy it.')
+    }
+  }
+  const tell = (t: string): void => { status.textContent = t }
+  const give = (then: string): Promise<void> => { sync(); return copy(answerText(s, answers, say), say('Your answer'), tell, then) }
+  const byMail = (): void => {
+    sync()
+    const to = mailto(`${s.project} · ${versionOf(s, say)}`, answerText(s, answers, say))
+    if (to.length > MAX_MAILTO) void give(say('It is too long for a mail link, so it is copied. Paste it in the mail.')); else location.href = to
+  }
+  bar.append(el('div', {}, count, el('div', { class: 'actions' },
+    el('button', { type: 'button', class: 'main', click: () => void give(s.from ? say('Copied. Paste it in a message to {{from}}.', { from: s.from }) : say('Copied. Paste it in a message to whoever sent you this list.')) }, say('Copy the answer')),
+    el('button', { type: 'button', click: byMail }, say('Open in your mail'))), status, manual))
+  /** Puts the newest answer of each issue in its form. */
+  const forms = new Map<number, () => void>()
+  /** The issue whose comment is being written: nothing is put over it until it is left. */
+  let typing = 0
+  const sync = (): void => { const now = keep.read(); let some = false; for (const i of s.items) { const a = now[i.n]; if (typing !== i.n && a && (a.at ?? 0) > (answers[i.n]?.at ?? 0)) { answers[i.n] = a; forms.get(i.n)?.(); some = true } } if (some) show() }
+  const marks = new Map<number, HTMLElement>()
+  const show = (): void => {
+    const k = s.items.filter((i) => answered(answers[i.n])).length
+    count.textContent = say('Answered: {{n}} of {{of}}', { n: k, of: n }); bar.hidden = !k; status.textContent = ''
+    // What is under the text to take by hand would no longer be the answer.
+    manual.hidden = true
+    for (const i of s.items) { const c = answers[i.n]?.choice, m = marks.get(i.n); if (m) m.textContent = c ? say(c) : answered(answers[i.n]) ? '·' : '' }
+  }
+
+  function form(i: Item): HTMLElement {
+    const inputs = CHOICES.map((c) => el('input', { type: 'radio', name: `i${i.n}`, value: c, change: () => { set(c) } }))
+    // Three questions for each issue would be a form: the comment comes with the answer.
+    const note = el('textarea', { rows: '2', maxlength: '500', 'aria-label': `${say('Comment (optional)')}: ${tag(i) || i.title}`, placeholder: say('Comment (optional)'), input: () => set(CHOICES[inputs.findIndex((x) => x.checked)]), focus: () => { typing = i.n }, blur: () => { typing = 0; sync() } })
+    const set = (choice: (typeof CHOICES)[number] | undefined): void => { const a = { note: note.value, at: Math.max(Date.now(), (answers[i.n]?.at ?? 0) + 1), ...(choice ? { choice } : {}) }; answers[i.n] = a; note.hidden = false; keep.write(i.n, a); show() }
+    const fill = (): void => { note.value = answers[i.n]?.note ?? ''; note.hidden = !answered(answers[i.n]); inputs.forEach((x, k) => { x.checked = answers[i.n]?.choice === CHOICES[k] }) }
+    fill(); forms.set(i.n, fill)
+    return el('fieldset', {}, el('legend', { class: 'sr' }, `${say('Your answer')}: ${tag(i)}${i.title}`), el('div', { class: 'choices' }, ...CHOICES.map((c, k) => el('label', {}, inputs[k], el('span', {}, say(c))))), note)
+  }
+
+  const pieces = piecesOf({ s, lang, words, guide, copy }), { modelName } = pieces
   const items = s.items.map((i) => {
     const now = i.in ? s.models?.[i.in[0]]?.v ?? s.version : s.version, late = !!i.due && i.due < today, facts = [i.news === 'new' ? say('New in your list') : i.news === 'back' ? say('Failing again') : '', !i.left ? '' : i.left[0] === 1 ? say('1 of {{of}} left in {{v}}', { of: i.left[1].toLocaleString(lang), v: i.left[2] ?? now }) : say('{{n}} of {{of}} left in {{v}}', { n: i.left[0].toLocaleString(lang), of: i.left[1].toLocaleString(lang), v: i.left[2] ?? now }), i.doubt ? say('in {{label}}, {{n}} of {{of}} still fail; {{x}} could not be checked', { label: i.doubt[3], n: i.doubt[0].toLocaleString(lang), of: i.doubt[1].toLocaleString(lang), x: i.doubt[2].toLocaleString(lang) }).replace(/^./u, (c) => c.toLocaleUpperCase(lang)) : '', i.priority === 'critical' ? say('Critical') : i.priority === 'high' ? say('High priority') : '', i.due ? (late ? say('It was due {{date}}', { date: dayText(i.due, lang) }) : say('Due {{date}}', { date: dayText(i.due, lang) })) : ''].filter(Boolean).join(' · ')
     const model = (s.models?.length ?? 0) > 1 && i.in ? [...new Set(i.in)].map((k) => modelName(k)) : []
@@ -161,12 +178,9 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
         !!i.fixed && el('p', { class: 'said' }, `${say('It is no longer found in {{v}}.', { v: i.fixed })} ${s.from ? say('It stays open until {{from}} closes it.', { from: s.from }) : say('It stays open until whoever sent you this closes it.')}`),
         !!i.gone && el('p', { class: 'said' }, `${say('Its elements are not in {{v}} any more. That does not say that it is fixed.', { v: i.gone })} ${s.from ? say('It stays open until {{from}} closes it.', { from: s.from }) : say('It stays open until whoever sent you this closes it.')}`),
         !!i.text && el('p', { class: 'text' }, i.text),
-        !!field(i) && el('p', { class: 'text' }, field(i)),
-        !!i.twice && el('p', { class: 'text' }, say('The same class and the same size in the same place: one is on top of the other.')),
-        !!(i.need || i.want) && el('p', { class: 'need' }, el('b', {}, `${say('What is asked for')}: `), [i.need?.join(', '), i.want].filter(Boolean).join('. ')),
-        ...notAll(i), ...where(i)),
+        ...pieces.about(i)),
       // What is asked of them goes first; what helps to fix it, after it.
-      form(i), el('div', { class: 'tools' }, ...revit(i), how(i)))
+      form(i), el('div', { class: 'tools' }, ...pieces.tools(i)))
   })
 
   // ── The page ──

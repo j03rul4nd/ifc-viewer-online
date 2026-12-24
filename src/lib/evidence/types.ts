@@ -20,6 +20,8 @@ export interface Fact<T> {
   how: How
   /** How far off it may be: metres, degrees or seconds, as the value. Null: nobody knows. */
   margin: number | null
+  /** The margin is only a part of it: it may be off by more, and nobody says how much. */
+  atLeast?: true
 }
 
 /** In metres of the project, as the plan is drawn: x and y of the IFC. */

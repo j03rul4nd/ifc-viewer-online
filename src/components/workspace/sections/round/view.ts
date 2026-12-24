@@ -24,13 +24,15 @@ export const roundPath = (projectId: string, deliveryId: string): string => `pro
 export const MAIN: readonly RoundState[] = ['new', 'same', 'fixed']
 export const ASIDE: readonly RoundState[] = ['gone', 'unknown']
 
-export const isFirst = (r: Round): boolean => r.fromId === null || r.model.failure === 'first'
+/** What the lists read of a round, and of a comparison that is none (./history). */
+export type Listed = Pick<Round, 'items' | 'counts' | 'cut' | 'model' | 'fromId'>
+export const isFirst = (r: Pick<Round, 'fromId' | 'model'>): boolean => r.fromId === null || r.model.failure === 'first'
 /** What opens: what is new, and if there is nothing new, the next that has something. */
-export const firstState = (r: Round): RoundState => [...MAIN, ...ASIDE].find((s) => r.counts[s] > 0) ?? 'new'
+export const firstState = (r: Pick<Round, 'counts'>): RoundState => [...MAIN, ...ASIDE].find((s) => r.counts[s] > 0) ?? 'new'
 
 export interface Group { rule: string; severity: RoundItem['severity']; items: RoundItem[] }
 /** By rule, the errors first and then the longest; the order inside is the round's. */
-export function groupsOf(r: Round, state: RoundState | 'all'): Group[] {
+export function groupsOf(r: Pick<Round, 'items'>, state: RoundState | 'all'): Group[] {
   const by = new Map<string, Group>(), rank = { error: 0, warning: 1, info: 2 }
   for (const i of r.items) {
     if (state !== 'all' && i.state !== state) continue
@@ -59,10 +61,10 @@ export const lookAtIssue = (p: IssueProposal): Look => ({ key: `issue|${p.guid}`
 // ── What the model says ───────────────────────────────────────────────────────
 
 export const KINDS: ReadonlyArray<Exclude<ChangeKind, 'unchanged'>> = ['added', 'removed', 'moved', 'reshaped', 'type_changed', 'properties_changed', 'relations_changed']
-export const kindCounts = (r: Round): Array<{ kind: Exclude<ChangeKind, 'unchanged'>; n: number }> => KINDS.flatMap((kind) => { const n = r.model.byKind[kind] ?? 0; return n ? [{ kind, n }] : [] })
-export const changesIn = (r: Round): number => kindCounts(r).reduce((n, k) => n + k.n, 0)
+export const kindCounts = (r: Pick<Round, 'model'>): Array<{ kind: Exclude<ChangeKind, 'unchanged'>; n: number }> => KINDS.flatMap((kind) => { const n = r.model.byKind[kind] ?? 0; return n ? [{ kind, n }] : [] })
+export const changesIn = (r: Pick<Round, 'model'>): number => kindCounts(r).reduce((n, k) => n + k.n, 0)
 /** Everything was compared: only then "nothing changed" is true. */
-export function complete(r: Round): boolean {
+export function complete(r: Pick<Round, 'model'>): boolean {
   const n = r.model.notCompared
   return !r.model.failure && !r.model.place && !n.noIdentity && !n.unreadable && !n.noGeometry && !n.meshOnly && !n.notRecognised?.before && !n.notRecognised?.after
 }

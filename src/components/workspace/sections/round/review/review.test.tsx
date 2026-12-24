@@ -18,6 +18,7 @@ import { bringDrafts, draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, re
 import { goneText, groupText, LOOKS, looksText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
 import { lengthText } from '../../../../../lib/workspace/round/length'
 import { hasBefore, sceneOf } from './scene-of'
+import { versionOf } from './story-of'
 import { CLASS_WORDS, REVIEW_WORDS, reviewT } from './strings'
 
 const LANGS = ['es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th']
@@ -186,6 +187,17 @@ describe('what proves it', () => {
     const els = [['a', 'IfcWall'], ['b', 'IfcBuilding'], ['s', 'IfcBuildingStorey']].map(([g, c]) => ({ g, n: '', c }))
     expect(sceneOf(item({ els }), input(), false)?.parts).toEqual([{ d: 'v2', ids: ['a'] }])
     expect(sceneOf(item({ els: els.slice(1) }), input(), false)).toBeNull()
+  })
+  it('the story of an element opens in the version of its own model, or nowhere', () => {
+    const end = (s: string, g: string): unknown => ({ s, g, n: '', c: '' }), clash = (a: string, b: string): Print => ({ k: 'clash', a: end('A', a), b: end('S', b), kind: 'hard' } as unknown as Print)
+    const x = { ...input(), issues: [], project: { id: 'p', name: 'P', deliveries: [{ id: 'a2' }, { id: 's1' }] }, delivery: { id: 'a2' }, clashes: { sides: [{ stream: 'A', deliveryId: 'a2' }, { stream: 'S', deliveryId: 's1' }] } } as unknown as ReviewInput
+    const cause = item({ about: 'cause', prints: [clash('w', 'b'), clash('both', 'both')] }), of = (g: string, i = cause, o = x): string | undefined => versionOf(o, i, g)?.id
+    expect(['w', 'b', 'both', 'other', ''].map((g) => of(g))).toEqual(['a2', 's1', undefined, undefined, undefined])
+    // An issue of a clash knows them by its pairs; what is of data is always of this version.
+    const held = { ...x, issues: [{ guid: 'k', clash: { pairs: ['A|w~S|b'] } }] } as unknown as ReviewInput, issue = item({ about: 'issue', prints: [], issue: { guid: 'k', n: 1, title: 't', assignee: '', priority: 'normal' } })
+    expect([of('w', issue, held), of('b', issue, held), of('a', item())]).toEqual(['a2', 's1', 'a2'])
+    // Without the search that crossed them, not even its model can be opened.
+    expect(of('b', cause, { ...x, clashes: null } as unknown as ReviewInput)).toBeUndefined()
   })
   it('two pictures only when there are two versions of it', () => {
     expect(hasBefore(item({ proof: { kind: 'views', now: ['a'], before: ['a'] } }), input())).toBe(true)

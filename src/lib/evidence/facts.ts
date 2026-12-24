@@ -67,7 +67,7 @@ export function whereOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null): F
   if (!w || !frame) return null
   const value = frame.toPlan(w.lat, w.lon)
   if (!value) return null
-  return { value, from: 'file', how: 'device-place', margin: w.errorM === null || frame.margin === null ? null : w.errorM + frame.margin }
+  return { value, from: 'file', how: 'device-place', margin: w.errorM === null ? null : w.errorM + (frame.margin ?? 0), ...(w.errorM !== null && frame.margin === null ? { atLeast: true as const } : {}) }
 }
 
 const turn = (d: number): number => ((d % 360) + 360) % 360

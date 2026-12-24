@@ -65,6 +65,11 @@ describe('the world on the plan', () => {
     const w = proof({ place: { lat: 41, lon: 2, errorM: 5 }, look: { deg: 10, north: 'true' } })
     expect([whereOf(w, null), lookOf(w, null)]).toEqual([null, null])
   })
+  it('what the phone says of its error is not lost when the model does not say its own: it is that or more', () => {
+    const f = { toPlan: () => ({ x: 1, y: 2 }), northDeg: 0, margin: null }, w = { lat: 41, lon: 2, altitude: null, errorM: 5 } as unknown as NonNullable<Proof['read']['place']>
+    expect(whereOf(proof({ place: w }), f)).toMatchObject({ margin: 5, atLeast: true })
+    expect(whereOf(proof({ place: { ...w, errorM: null } }), f)).toEqual({ value: { x: 1, y: 2 }, from: 'file', how: 'device-place', margin: null })
+  })
   it('the margins add up, and the direction turns with the model', () => {
     const f = frameOf(grid)!, w = { ...toWorld(3, 4), errorM: 6 }
     expect(whereOf(proof({ place: w }), f)).toMatchObject({ from: 'file', margin: 7 })

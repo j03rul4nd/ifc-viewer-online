@@ -24,7 +24,7 @@
       "steel": "Perfis, comprimentos e pesos agrupados por perfil, isolados em 3D e exportados. O Steel Takeoff faz isso nos seus próprios modelos.",
       "large": "O visualizador abre ficheiros grandes no seu navegador. Para conjuntos federados de vários modelos, estou a construir a federação de modelos grandes no Pro.",
       "twin": "O seu modelo é a base do gémeo. O Twin acrescenta dados em tempo real, camadas e cenas.",
-      "open": "O visualizador corre no seu navegador; o seu ficheiro nunca sai do seu computador.",
+      "open": "O visualizador corre no seu navegador; o seu ficheiro não é enviado, a menos que o escolha.",
       "map": "Abra um IFC e o visualizador coloca-o sobre terreno 3D real com a vila do OpenStreetMap à volta. Apresentação junta árvores, prados e neblina. Grátis, no navegador."
     },
     "primary": "Abrir o seu IFC no visualizador",

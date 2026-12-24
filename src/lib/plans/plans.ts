@@ -12,7 +12,7 @@ import { PRICES } from '../pricing/plans'
 export const PLAN_DEFS: PlanDef[] = [
   {
     key: 'free', name: 'Free', audience: 'Everyone, and every supplier',
-    promise: 'Everything that runs in your browser, free forever. Your files never leave it.',
+    promise: 'Everything that runs in your browser, free forever. Your files are not uploaded unless you choose to.',
     monthlyEur: 0, yearlyEur: 0,
     quotas: { storageGb: null, maxFileMb: null, apiCallsMonth: null, cloudCreditsMonth: null, aiCreditsMonth: null },
     includes: ['sdk_unlimited'],

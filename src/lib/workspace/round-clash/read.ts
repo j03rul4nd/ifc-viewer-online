@@ -85,7 +85,7 @@ function relations(api: IfcAPI, m: number, unit: number): { classOf: (id: number
   return { classOf, line, parent, within, type, height }
 }
 
-/** `unit`: metres in one length unit of the file (`lengthUnitScale`), for the heights of the storeys. */
+/** `unit`: metres in one length unit of the file (`metresPerUnit`), for the heights of the storeys. */
 export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: number; onProgress?: (f: number) => void } = {}): ReadFile {
   const max = o.maxFloats ?? MAX_FLOATS, r = relations(api, m, unit)
   const above = (id: number): number | undefined => r.within.get(id) ?? r.parent.get(id)

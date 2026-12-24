@@ -21,6 +21,9 @@ export function linkUrl(packed: string, build = import.meta.env.VITE_FEATURE_ROU
   return `${location.origin}${import.meta.env.BASE_URL ?? '/'}round/${build === 'true' || build === '1' ? '' : '?round=1'}#l=${packed}`
 }
 
+/** What a project asks for, to check a file before delivering it. Without the rules, that go in a file: the page asks for it. */
+export const rulesUrl = (packed: string, build?: string): string => linkUrl('', build).replace(/#l=$/, packed ? `#k=${packed}` : '#k')
+
 /** Of an issue that names only one element of each kind, the ones of now: the one it was made with may be right already. */
 function withExamples(i: Issue, m: { delivery: Delivery; findings: readonly StoredIssue[] | null; round?: Round | null } | undefined, tell: (i: Issue, s: Sample | null) => Issue): Issue {
   const s = sampleOf(i, m?.delivery, m?.findings, m?.round)

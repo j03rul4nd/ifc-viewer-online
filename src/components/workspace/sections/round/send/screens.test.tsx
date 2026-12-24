@@ -8,7 +8,7 @@ import { openSheet } from '../../../../../lib/workspace/round-send/link-open'
 import { MAX_MAILTO } from '../../../../../lib/workspace/round-send/mail'
 import type { LinkSheet } from '../../../../../lib/workspace/round-send/types'
 import { LANGS } from '../../projects/strings'
-import { linkOf, linkUrl, mailFor } from './out'
+import { linkOf, linkUrl, mailFor, rulesUrl } from './out'
 import { isSendPath, sendPath } from './SendBar'
 import { saidText } from './said'
 import { DICT, sayT } from './strings'
@@ -39,6 +39,7 @@ describe('the link', () => {
   it('opens for somebody without the switch', () => {
     expect(linkUrl('abc', undefined)).toBe(`${location.origin}/round/?round=1#l=abc`)
     expect(linkUrl('abc', 'true')).toBe(`${location.origin}/round/#l=abc`)
+    expect([rulesUrl('abc'), rulesUrl('', 'true')]).toEqual([`${location.origin}/round/?round=1#k=abc`, `${location.origin}/round/#k`])
   })
   it('says what did not fit', async () => {
     expect(await linkOf(sheet(2))).toMatchObject({ issues: 0, elements: false })

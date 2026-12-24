@@ -36,6 +36,7 @@ import ScoreHistory from './ScoreHistory'
 import { useWork } from '../../work/useWork'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { localDayOf } from '../../../../lib/site/local-date'
+import { dropFolders } from '../../../../lib/workspace/round/folder-store'
 import { dropRounds } from '../../../../lib/workspace/round/store'
 import { dropProofs, dropSiteModels, proofCount, useProofCount } from '../../../../lib/evidence/store'
 import { dropDecisions } from '../../../../lib/workspace/decide/log'
@@ -241,7 +242,7 @@ function PlainDetail({ project, onBack }: { project: Project; onBack: () => void
 
   const remove = (): void => {
     const ids = project.deliveries.map((d) => d.id)
-    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); void dropProofs(project.id); void dropSiteModels(ids); onBack() }
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); void dropProofs(project.id); void dropSiteModels(ids); void dropFolders([project.id]); onBack() }
   }
 
   return (

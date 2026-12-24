@@ -14,7 +14,8 @@ import { CLASS_WORDS } from '../workspace/sections/round/review/strings'
 import { CLASS_ROWS } from '../workspace/sections/round/viewer/clash-strings'
 import { showList as list, type Around } from './list'
 import { TRADE } from './named'
-import { isPageOpen, keeper, packedFrom, start } from './page'
+import { isCheck, isPageOpen, keeper, packedFrom, start } from './page'
+import { CHECK_DICT, checkSaidIn } from './check-strings'
 import { DICT, saidIn } from './strings'
 import { className, LANGS, readerLang, sayWith, wordsIn, type Say, type Words } from './words'
 
@@ -35,7 +36,7 @@ const by = (root: HTMLElement, text: string): HTMLButtonElement => [...root.quer
 
 describe('the words', () => {
   it('are in the ten languages, with the same holes', () => {
-    for (const [en, row] of Object.entries(DICT)) {
+    for (const [en, row] of [...Object.entries(DICT), ...Object.entries(CHECK_DICT)]) {
       expect(row, en).toHaveLength(LANGS.length - 1)
       const holes = (t: string): string[] => (t.match(/\{\{\w+\}\}/g) ?? []).sort()
       for (const t of row) { expect(t.trim(), en).toBeTruthy(); if (!/^1 /.test(en)) expect(holes(t), `${en} → ${t}`).toEqual(holes(en)) }
@@ -47,8 +48,17 @@ describe('the words', () => {
     expect([...said].filter((x) => !DICT[x])).toEqual([])
     expect(Object.keys(DICT).filter((x) => !said.has(x))).toEqual([])
   })
+  it('of the check before sending are all used, none is missing and none is said twice', () => {
+    const code = read('src/components/round-link/check.ts'), said = new Set([...code.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]))
+    expect(Object.keys(CHECK_DICT).filter((x) => !said.has(x))).toEqual([])
+    const shown = [...code.matchAll(/\bsay\('([^']+)'/g), ...code.matchAll(/\bmany\('([^']+)'/g), ...code.matchAll(/\bmany\('[^']+', '([^']+)'/g)].map((m) => m[1]).concat([...code.split('type Message')[0].matchAll(/'([A-Z][^']+ [^']+)'/g)].map((m) => m[1]))
+    expect(shown.length).toBeGreaterThan(40); expect(shown.filter((x) => !CHECK_DICT[x])).toEqual([])
+    expect([...code.matchAll(/(?:\blist|sayWith\(words\))\('([^']+)'/g)].map((m) => m[1]).filter((x) => !DICT[x])).toEqual([])
+    expect(Object.keys(CHECK_DICT).filter((x) => DICT[x])).toEqual([])
+  })
   it('each language is a file, with the texts of the sheet and the classes as the review calls them', async () => {
     for (const l of LANGS) await expect(`${JSON.stringify(WORDS[l], null, 1)}\n`).toMatchFileSnapshot(join(ROOT, `src/components/round-link/words/${l}.json`))
+    for (const l of LANGS) await expect(`${JSON.stringify(checkSaidIn(l), null, 1)}\n`).toMatchFileSnapshot(join(ROOT, `src/components/round-link/check-words/${l}.json`))
     const es = await wordsIn('es')
     expect([className('IfcWallStandardCase', es), className('IFCCOVERING', es), className('IFCBUILDING', es), className('IFCTENDONANCHOR', es)]).toEqual(['Muro', 'Revestimiento', 'Edificio', ''])
     expect(await wordsIn('../page')).toEqual({ said: {}, classes: {} })
@@ -264,6 +274,7 @@ describe('the page', () => {
   it('opens with the switch of the build or of the link', () => {
     expect([isPageOpen('', undefined), isPageOpen('?round=1', undefined), isPageOpen('', 'true'), isPageOpen('', '1'), isPageOpen('?round=0', 'false')]).toEqual([false, true, true, true, false])
     expect([packedFrom('#l=ab-_9'), packedFrom('#ab'), packedFrom('#l=a b'), packedFrom('')]).toEqual(['ab-_9', 'ab', '', ''])
+    expect(['#k', '#k=ab', '#k.', '#l=ab', '#kab', ''].map(isCheck)).toEqual([true, true, true, false, false, false]); expect(packedFrom('#k=ab.')).toBe('ab')
     expect(['#l=ab.', '#l=ab%20', '#l=ab&utm_source=x', '#l=ab)', '#l=ab,'].map(packedFrom)).toEqual(['ab', 'ab', 'ab', 'ab', 'ab'])
   })
 })

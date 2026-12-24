@@ -24,7 +24,7 @@
       "steel": "Profils, longueurs et poids regroupés par profil, isolés en 3D et exportés. Steel Takeoff le fait sur vos propres maquettes.",
       "large": "Le visualiseur ouvre de gros fichiers dans votre navigateur. Pour les ensembles fédérés de plusieurs maquettes, je construis la fédération de grands modèles dans Pro.",
       "twin": "Votre maquette est la base du jumeau. Twin y ajoute données en direct, couches et scènes.",
-      "open": "Le visualiseur tourne dans votre navigateur ; votre fichier ne quitte jamais votre ordinateur.",
+      "open": "Le visualiseur tourne dans votre navigateur ; votre fichier n’est pas envoyé, sauf si vous le choisissez.",
       "map": "Ouvrez un IFC et la visionneuse le pose sur un vrai terrain 3D avec le village OpenStreetMap autour. Présentation ajoute arbres, prairies et brume. Gratuit, dans le navigateur."
     },
     "primary": "Ouvrir votre IFC dans le visualiseur",

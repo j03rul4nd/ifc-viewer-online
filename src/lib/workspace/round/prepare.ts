@@ -128,7 +128,7 @@ async function readModel(name: string, bytes: Uint8Array, signal: AbortSignal | 
 const fileOf = async (d: Delivery): Promise<Blob | null> => ((await keptFile(d.fileId)) ? localCdeStore.getBlob(d.fileId!) : null)
 
 /** The snapshot of a delivery: the one kept, or read again from its file and kept. */
-async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n: number) => void, keptOnly = false): Promise<Read> {
+export async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n: number) => void, keptOnly = false): Promise<Read> {
   const have = await getSnapshot(d.id)
   // Read before rooms and units were: from its file again, when it is here.
   if (have && (have.unit || keptOnly || !(await keptFile(d.fileId)))) return { snapshot: have }
@@ -145,7 +145,7 @@ async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n:
  * did not fit or were erased. Only against what it was checked then: with other
  * requirements they would be another list.
  */
-async function findingsOf(p: Project, d: Delivery, signal: AbortSignal | undefined, o: { bytes?: Uint8Array; keptOnly?: boolean; onStep?: (s: Step, pct: number) => void } = {}): Promise<StoredIssue[] | null> {
+export async function findingsOf(p: Project, d: Delivery, signal: AbortSignal | undefined, o: { bytes?: Uint8Array; keptOnly?: boolean; onStep?: (s: Step, pct: number) => void } = {}): Promise<StoredIssue[] | null> {
   const have = await getFindings(d.id)
   if (have || o.keptOnly || d.checkKey !== checkKey(p.check)) return have
   const bytes = o.bytes ?? await (await fileOf(d))?.arrayBuffer().then((b) => new Uint8Array(b))

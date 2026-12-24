@@ -299,7 +299,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                 {ask && (!item.done || isLater(item)) ? <Actions key={`${item.id}|${back}`} ref={actions} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved twice={said2} className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
                   : <Saved twice={said2} className="md:mt-4" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
               </div>
-              <div className="order-3 mt-6"><Detail key={item.id} i={item} w={w} open={open} onOpen={setOpen} /></div>
+              <div className="order-3 mt-6"><Detail key={item.id} i={item} input={input} w={w} open={open} onOpen={setOpen} /></div>
             </>
           )}
           {!item && !list && <div className="mt-6"><Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}

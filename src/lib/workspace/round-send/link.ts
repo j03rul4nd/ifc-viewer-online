@@ -190,7 +190,7 @@ export async function packSheet(s: LinkSheet, max = MAX_PACKED): Promise<string>
 
 // ── gzip and base64url ────────────────────────────────────────────────────────
 
-async function deflate(text: string): Promise<string> {
+export async function deflate(text: string): Promise<string> {
   const b = await pipe(new TextEncoder().encode(text), new CompressionStream('gzip'))
   let s = ''
   for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000))

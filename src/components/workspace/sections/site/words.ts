@@ -22,7 +22,7 @@ export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
     case 'camera-clock': return t('By the clock of the camera')
     case 'clock-corrected': return t('With the clock of the camera put right')
     case 'file-name': return t('Probably, by the name of the file')
-    case 'device-place': return f.margin === null ? t('As the phone says. Nobody knows how exact it is') : t('As the phone says, give or take {{m}}', { m: metres(f.margin, lang) })
+    case 'device-place': return f.margin === null ? t('As the phone says. Nobody knows how exact it is') : f.atLeast ? t('As the phone says, {{m}} off or more: the model does not say how well it is placed on the map', { m: metres(f.margin, lang) }) : t('As the phone says, give or take {{m}}', { m: metres(f.margin, lang) })
     case 'device-compass': return t('By the compass of the phone: take it as a hint')
     case 'drone-camera': return t('As the drone says')
     case 'only-storey': return t('The only floor of the model')

@@ -116,18 +116,25 @@ export function matchElements(o: {
   /** GlobalIds with a problem in each version: proof that the element is there, with or without a snapshot. */
   failedBefore: ReadonlySet<string>; failsNow: ReadonlySet<string>
   failure: CompareFailure; detail?: string
+  /** GlobalId in `before` → the one it is known to have in `after`, when versions in between say it: the rest are looked for as always. */
+  known?: ReadonlyMap<string, string>
 }): Elements {
   const { before, after } = o, b = before && indexOf(before), h = after && indexOf(after)
   const mine = before ? physical(before) : [], theirs = after ? physical(after) : [], kept = h ? mine.filter((e) => e.globalId && h.by.has(e.globalId)).length : 0
   // Most of the ids are not there any more: they were made again, or it is another model.
   const newIds = mine.length > 0 && kept / mine.length < FEW_IDS
-  const [x, y] = before && after ? asOne(before, after, newIds) : [], diff = x && y ? diffRevisions([x], [y], { inside: true, units: true, openings: true }) : null
+  const known = new Map<string, string>(), back = new Map<string, string>()
+  // Only one that is lost in one side and won in the other, and once in each: anything else is said by the ids themselves.
+  if (b && h) for (const [g, x] of o.known ?? []) if (b.times.get(g) === 1 && h.times.get(x) === 1 && !h.by.has(g) && !b.by.has(x) && !back.has(x)) { known.set(g, x); back.set(x, g) }
+  const as = known.size ? { ...before!, elements: before!.elements.map((e) => { const x = known.get(e.globalId ?? ''); return x ? { ...e, globalId: x } : e }) } : before
+  const [x, y] = as && after ? asOne(as, after, newIds) : [], diff = x && y ? diffRevisions([x], [y], { inside: true, units: true, openings: true }) : null
+  if (diff && known.size) for (const c of diff.changes) c.match = { ...c.match, baseGlobalIds: c.match.baseGlobalIds.map((g) => back.get(g) ?? g) }
   let model: ModelComparison, renamed = new Map<string, string>(), parts = new Map<string, string[]>()
   const wasRenamed = new Map<string, string>(), wasParts = new Map<string, string[]>(), kinds = new Map<string, ChangeKind>()
   let other = false, again = false, lostDoubt: UnknownWhy | null = null, wonDoubt: UnknownWhy | null = null
 
   if (diff && b && h && before && after) {
-    renamed = new Map(Object.entries(diff.renamed ?? {}))
+    renamed = new Map([...Object.entries(diff.renamed ?? {}), ...known])
     for (const [g, x] of renamed) wasRenamed.set(x, g)
     for (const c of diff.changes) {
       for (const id of [...c.match.headGlobalIds, ...(c.kind === 'removed' ? c.match.baseGlobalIds : [])]) kinds.set(id, c.kind)

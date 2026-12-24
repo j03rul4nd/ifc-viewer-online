@@ -13,6 +13,7 @@ import { resumeSearch, searchArrived } from './clash/alone'
 import { onLineDone, session, useLines, type Line } from './session'
 import { watchCuts } from './cut'
 import { filesFrom, hasFiles } from './drop'
+import { takeHeld } from './early'
 import { atWork, roundPath } from './view'
 import { reviewFromPath } from './review/place'
 import { streamOf } from '../../../../lib/workspace/projects/model'
@@ -25,7 +26,7 @@ import { useR } from './strings'
 const GONE_MS = 700
 
 /** The project whose page is on screen: what is dropped there is for it, also on the margin of the page. */
-const projectOpen = (): string | undefined => { const id = /\/workspace\/projects\/([^/]+)\/?$/.exec(location.pathname)?.[1]; return loadProjects().find((p) => p.id === id && !p.example && !p.archived)?.id }
+const projectOpen = (pathname = location.pathname): string | undefined => { const id = /\/workspace\/projects\/([^/]+)\/?$/.exec(pathname)?.[1]; return loadProjects().find((p) => p.id === id && !p.example && !p.archived)?.id }
 
 /**
  * Files over the page. A zone that takes them itself (Files, a project, a scene)
@@ -55,6 +56,7 @@ function useDropAnywhere(): boolean {
     // Leaving the window; between two elements of the page there is always another one.
     const leave = (e: DragEvent): void => { if (!e.relatedTarget) end() }
     // A zone may keep its drop to itself: the sign goes away in any case.
+    takeHeld((files, at) => session.take(files, { into: projectOpen(at) }))
     addEventListener('drop', end, true)
     addEventListener('dragenter', drag); addEventListener('dragover', drag); addEventListener('drop', drop); addEventListener('dragleave', leave)
     return () => {
