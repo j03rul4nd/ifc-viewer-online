@@ -89,7 +89,7 @@ const T: DeliveryControlText = {
     relReview: 'L’espai de recepció en versió preliminar: safata d’entrada, decisions i un registre per a tot l’equip.',
     relCriteria: 'Com redactar criteris d’acceptació que les dues parts acordin abans del primer lliurament.',
     relIds: 'Un IDS curt que pots enviar avui als subcontractistes, amb un fitxer d’exemple.',
-    toolWhy: 'Comprova un sol model amb les 44 regles i veu cada incidència en 3D.',
+    toolWhy: 'Comprova un sol model amb les 45 regles i veu cada incidència en 3D.',
   },
   ids: {
     title: 'Un IDS que els teus subcontractistes puguin complir de debò (amb fitxer d’exemple)',
@@ -172,7 +172,7 @@ const T: DeliveryControlText = {
     relGuide: 'Què és l’IDS i com funcionen les seves sis facetes, amb els errors més habituals.',
     relLocal: 'Executar un IDS en cada lliurament sense pujar el model.',
     relWalk: 'Enviar l’IDS dins d’un paquet de requisits i comprovar el que torna.',
-    toolWhy: 'El validador també executa fitxers IDS, a més de les 44 regles de qualitat.',
+    toolWhy: 'El validador també executa fitxers IDS, a més de les 45 regles de qualitat.',
   },
   handover: {
     title: 'Acceptació del lliurament IFC segons ISO 19650: una llista de verificació per a la part receptora',
@@ -340,7 +340,7 @@ const T: DeliveryControlText = {
     relExport: 'Què més lliurar amb un IFC perquè qui el rep pugui verificar el lliurament.',
     relHandover: 'La llista que la part receptora repassa en el lliurament.',
     relWalk: 'Preparar el paquet de requisits i comprovar els enviaments, pas a pas.',
-    toolWhy: 'Comprova un model amb les 44 regles i exporta l’informe de validació complet.',
+    toolWhy: 'Comprova un model amb les 45 regles i exporta l’informe de validació complet.',
   },
 }
 

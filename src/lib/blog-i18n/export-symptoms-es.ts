@@ -32,14 +32,14 @@ const T: ExportSymptomsText = {
     faqs: [
       { q: '¿Por qué mi archivo IFC está vacío al abrirlo?', a: 'Hay cinco causas habituales: los elementos no tienen forma 3D, su clase está oculta en el visor, se quedaron fuera al exportar, algo está a kilómetros de distancia o el archivo está dañado. El árbol del modelo ayuda a separarlas: si muestra los elementos, están en el archivo.' },
       { q: '¿Cómo sé si un IFC tiene geometría?', a: 'Selecciona un elemento en el árbol del modelo y encuádralo. Si no aparece nada con ninguna clase, tampoco en un segundo visor, los elementos no tienen forma. En el texto del archivo, el atributo Representation de esos elementos es $.' },
-      { q: '¿Puede estar vacío un archivo con una puntuación de 100?', a: 'Sí. Nuestro ejemplo sin geometría saca un 100, porque la revisión lee la estructura y los datos y no avisa de las formas que faltan. Mira el modelo, no solo la puntuación.' },
+      { q: '¿Puede estar vacío un archivo con una puntuación de 100?', a: 'No por falta de formas: si ningún elemento tiene forma, la revisión da un error y la puntuación es de 40 o menos. Un archivo correcto sí puede parecer vacío si sus elementos están ocultos o muy lejos.' },
       { q: '¿Se puede reparar un IFC dañado?', a: 'Si la descarga se cortó, la parte que falta no está en el archivo y ningún visor puede recuperarla. Descárgalo otra vez y compara el tamaño con el original.' },
     ],
     takeaways: [
       'Mira primero el árbol del modelo. Si hay elementos en el árbol pero no en la vista, están ocultos, lejos o sin forma.',
       'Un solo elemento a kilómetros de distancia basta para que no se vea el edificio.',
       'Si el árbol tiene plantas pero no elementos, se quedaron fuera al exportar: revisa la vista, la fase y los filtros.',
-      'Una buena puntuación no demuestra que haya geometría.',
+      'Si ningún elemento tiene forma, nuestra revisión lo dice y la puntuación es de 40 o menos.',
     ],
     intro: 'Si un IFC se abre vacío, mira el árbol del modelo. Si muestra elementos, están en el archivo y están ocultos, lejos o sin forma 3D. Si no muestra ninguno, se quedaron fuera al exportar. Si el archivo ni siquiera se abre, está dañado o no es compatible. Hemos hecho un archivo pequeño para cada caso, para que veas cada síntoma y lo compares con el tuyo.',
     tree: { alt: 'Árbol de decisión con cinco preguntas para un IFC que se abre vacío y la causa a la que lleva cada respuesta', caption: 'Responde de arriba abajo. El primer «No» te da la causa.' },
@@ -55,7 +55,7 @@ const T: ExportSymptomsText = {
     noShape: [
       'En IFC, un elemento puede tener nombre, tipo y todas sus propiedades y no tener forma: [[el atributo Representation es opcional]]. El árbol está lleno y la vista, vacía. Nuestro primer ejemplo tiene 157 objetos, contados en el archivo, y ni una sola forma.',
       'La solución está en la exportación. Elige una definición de vista (MVD) pensada para 3D, exporta otra vez y compara el número de objetos. En Tekla Structures, los objetos que fallan aparecen en el registro de la exportación; [[Trimble propone reducir los cortes o exportarlos como Brep]].',
-      'Lo que nuestra revisión no detecta: este ejemplo saca un Health Score de 100 sin ningún aviso. La revisión lee la estructura y los datos, y no avisa de los elementos sin forma.',
+      'Nuestra revisión lo detecta: este ejemplo saca un Health Score de 40 y el error «Elemento sin forma 3D». Si solo les falta a algunos elementos, cada uno es un aviso; si son más de la mitad, el archivo recibe además un error y la puntuación baja más cuantos más faltan. Puedes ignorarlo si el archivo solo debe llevar datos, como algunas entregas COBie. No se revisan las salas (IfcSpace), las fijaciones, como los tornillos, ni las partes de un elemento que sí tiene forma.',
     ],
     hiddenH: 'Los elementos solo están ocultos',
     hidden: 'Muchos visores ocultan algunas clases al abrir un archivo. El nuestro oculta los espacios, porque si no las salas taparían el edificio. Si un archivo solo contiene salas, la vista está vacía hasta que abres la pestaña Leyenda y pulsas el ojo de Spaces. Lo mismo pasa cuando aíslas u ocultas algo: pulsa Mostrar todo.',
@@ -87,8 +87,8 @@ const T: ExportSymptomsText = {
     filesTable: {
       headers: ['Archivo', 'Qué está mal', 'Qué deberías ver'],
       rows: [
-        ['fault-no-geometry.ifc', 'Los elementos no tienen forma', 'Vista vacía, árbol lleno, puntuación 100'],
-        ['fault-only-spaces.ifc', 'Solo tres salas tienen forma', 'Vista vacía hasta que activas Spaces'],
+        ['fault-no-geometry.ifc', 'Los elementos no tienen forma', 'Vista vacía, árbol lleno, puntuación 40'],
+        ['fault-only-spaces.ifc', 'Solo tres salas tienen forma', 'Vista vacía hasta que activas Spaces, puntuación 40'],
         ['fault-stray-element.ifc', 'Una puerta está 50 km al este', 'Vista vacía; el edificio aparece al encuadrar Walls'],
         ['fault-far-from-origin.ifc', 'Todo el modelo está en coordenadas de mapa', 'Se ve el edificio, con el aviso «Desfase de coordenadas»'],
         ['fault-cut-short.ifc', 'Falta el último 40 % del archivo', 'No se abre'],

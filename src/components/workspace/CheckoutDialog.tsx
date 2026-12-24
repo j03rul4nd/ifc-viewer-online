@@ -9,7 +9,7 @@
 
 import { useMemo, useState } from 'react'
 import {
-  quote, fmtEur, looksLikeVatId, projectsOf, CHECKOUT_COUNTRIES, EU_VAT_RATES, MAX_PROJECTS_ONLINE, previewProvider,
+  quote, fmtEur, looksLikeVatId, CHECKOUT_COUNTRIES, EU_VAT_RATES, previewProvider,
   type Buyer, type CheckoutItem, type CheckoutOutcome, type CheckoutProvider,
 } from '../../lib/pricing/checkout'
 import { Dialog, Primary, Quiet, inputClass } from './ui'
@@ -46,12 +46,14 @@ export type { CheckoutItem }
 
 type Step = { at: 'review' } | { at: 'paying' } | { at: 'done'; outcome: CheckoutOutcome }
 
-export default function CheckoutDialog({ item: initial, onClose, provider = previewProvider('paid'), defaultCountry = 'ES', onPaid }: {
+export default function CheckoutDialog({ item: initial, onClose, provider = previewProvider('paid'), defaultCountry = 'ES', onPaid, onStart }: {
   item: CheckoutItem
   onClose: () => void
   provider?: CheckoutProvider
   defaultCountry?: string
   onPaid?: (item: CheckoutItem) => void
+  /** After a paid plan: straight to the first setup step instead of a second click. */
+  onStart?: () => void
 }) {
   const tx = useTx()
   const [item, setItem] = useState(initial)
@@ -100,7 +102,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
     const o = step.outcome
     if (o.status === 'paid') {
       return (
-        <Dialog title={tx("Payment complete")} onClose={onClose} footer={<Primary onClick={onClose}>{tx("Go to workspace")}</Primary>}>
+        <Dialog title={tx("Payment complete")} onClose={onClose} footer={item.kind === 'plan' && onStart ? <Primary onClick={onStart}>{tx("Start setup")}</Primary> : <Primary onClick={onClose}>{tx("Go to workspace")}</Primary>}>
           <p className="text-[14px]"><span style={{ color: 'var(--ok)' }}>✓</span> {text.label} · {fmtEur(q.totalEur)}</p>
           <ul className="mt-3 space-y-1.5 text-[12.5px] text-[var(--text-dim)]">
             <li>{item.kind === 'pack' ? tx("Credits are in your balance now.") : startNow ? tx("Your plan and its credits are active now.") : tx("Your plan starts now; cloud features unlock when the 14-day withdrawal period ends.")}</li>
@@ -149,11 +151,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
       )}
 
       {item.kind === 'plan' && forCompany && (
-        <label className="block mb-5 text-[12px] text-[var(--text-dim)]">
-          {tx('Active projects')}
-          <input type="number" min={1} max={MAX_PROJECTS_ONLINE} className={`${field} mt-1`} value={projectsOf(item)} onChange={(e) => setItem({ ...item, projects: Number(e.target.value) || 1 })} />
-          <span className="block mt-1 text-[12px] text-[var(--text-faint)]">{tx('{{seats}} seats included. Suppliers and guests are free.', { seats: projectsOf(item) * PRICES.project.seats })}</span>
-        </label>
+        <p className="mb-5 text-[12px] text-[var(--text-dim)]">{tx('All your projects and {{seats}} seats included. Suppliers and guests are free.', { seats: PRICES.project.seats })}</p>
       )}
 
       <fieldset className="grid gap-3 sm:grid-cols-2">

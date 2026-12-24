@@ -53,7 +53,7 @@ English · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Fran�
 - [Getting started](#getting-started)
 - [Project structure](#project-structure)
 - [Documentation map](#documentation-map)
-- [The 44 validation rules](#the-44-validation-rules)
+- [The 45 validation rules](#the-45-validation-rules)
 - [Contributing](#contributing)
 - [Open source, free and paid](#open-source-free-and-paid)
 - [License](#license)
@@ -66,7 +66,7 @@ English · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Fran�
 
 | Capability | What you get |
 |---|---|
-| **IFC Health Check** | 44 validation rules streamed live from a Web Worker, summarized as one **Health Score (0–100)**, with a *Fix this first* list right under the score and *Show in 3D* on every row. |
+| **IFC Health Check** | 45 validation rules streamed live from a Web Worker, summarized as one **Health Score (0–100)**, with a *Fix this first* list right under the score and *Show in 3D* on every row. |
 | **One-click fixes** | A browser engine that fixes missing types, renames every duplicate or empty name in one go, and suggests the real class for `IfcBuildingElementProxy` elements. You see the Health Score of the fixed file before you download it. |
 | **Fix guides** | Step-by-step remediation per rule for Revit, ArchiCAD, Tekla and Allplan. The guide opens on the tool the model was exported from. Also published as static [`/fix/`](https://www.ifcvieweronline.eu/fix/) pages in 10 languages. |
 | **buildingSMART IDS 1.0** | Load an `.ids` file and check the model against it: all six facets (entity, attribute, property, classification, material, partOf), tested against the official buildingSMART test cases. Export to JSON / CSV / HTML / BCF. |
@@ -207,7 +207,7 @@ flowchart TD
 
         subgraph WORKERS["Web Workers (WebAssembly)"]
             PARSE["ifc-parser<br/>IFC → fragments"]
-            VALID["validator<br/>44 rules + spatial tree"]
+            VALID["validator<br/>45 rules + spatial tree"]
             FIX["autofix · export<br/>apply fixes and diffs → IFC"]
             IDS["ids<br/>IDS 1.0 check"]
             MORE["bcf-parser · snapshot · point-cloud<br/>geo-extract · geo-terrain · geo-buildings<br/>basemap-paint · gif-export"]
@@ -317,7 +317,7 @@ Start with these:
 
 ---
 
-## The 44 validation rules
+## The 45 validation rules
 
 Rules run in `src/workers/validator.worker.ts`, gated by a `RulesConfig`. The count lives in one place, `RULE_COUNT` in `src/types`, and a test fails if any doc quotes a different number. (This is separate from the buildingSMART **IDS** check, which runs your own `.ids` file.)
 
@@ -343,9 +343,9 @@ Rules run in `src/workers/validator.worker.ts`, gated by a `RulesConfig`. The co
 </details>
 
 <details>
-<summary><b>Geometry &amp; storey integrity: 6 rules</b></summary>
+<summary><b>Geometry &amp; storey integrity: 7 rules</b></summary>
 
-`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP`
+`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP` · `RULE_NO_GEOMETRY`
 
 </details>
 
@@ -382,7 +382,7 @@ New validation rules, translations and bug fixes are especially welcome. Read [`
 
 **Free, open source (MIT, this repo)**
 
-The viewer, the 44-rule validator and Health Score, one-click fixes and fix guides, buildingSMART IDS, EIR profiles, the editor and IFC export, BCF import/export, version compare, measuring and takeoff, sections and floor plans, capture and presentations, the 3D map, point clouds and data layers, solar / flood / slope analyses, digital twins and scene documents, the JS SDK, iframe embedding and the WordPress plugin. All of it runs in your browser, with no account.
+The viewer, the 45-rule validator and Health Score, one-click fixes and fix guides, buildingSMART IDS, EIR profiles, the editor and IFC export, BCF import/export, version compare, measuring and takeoff, sections and floor plans, capture and presentations, the 3D map, point clouds and data layers, solar / flood / slope analyses, digital twins and scene documents, the JS SDK, iframe embedding and the WordPress plugin. All of it runs in your browser, with no account.
 
 **Paid plans (early access: billing is not on yet)**
 

@@ -199,7 +199,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
           ['Effect of a change on the model', 'No', 'Yes, elements that start and stop failing'],
           ['Stage per rule', 'Separate rulesets per stage', 'One library, stage on each rule'],
           ['What suppliers need', 'A Solibri licence to run the rules', 'A link, free, no account'],
-          ['Price', '€2,772/year per licence', 'Planned within Project, from {{price.project.monthly}} per project a month (5 seats included)'],
+          ['Price', '€2,772/year per licence', 'Planned within Project, from {{price.project.monthly}} a month for all projects (5 seats included)'],
         ],
         caption: 'Source: solibri.com/pricing, read on 12 November 2026. Our planned prices are on the pricing page.',
       },
@@ -232,7 +232,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
       { q: 'Can I use shared issues today?', a: 'Not yet: the team issue list is in preview with sample data. Importing and exporting BCF 2.1 and 3.0 in the viewer is free today.' },
       { q: 'Do clients and contractors need a seat?', a: 'No. Guests join by email, comment and change the state of what is assigned to them, and do not take a seat.' },
       { q: 'Can I take the issues to another tool?', a: 'Yes. They export as BCF 2.1 or 3.0 with cameras, and BCF from BIMcollab or Solibri can be imported, with a warning about duplicates.' },
-      { q: 'How much will it cost?', a: 'Shared issues are planned for the Project plan, from {{price.project.monthly}} per project a month ({{price.project.perMonthYearly}} billed yearly), with 5 seats included. The planned prices are on the pricing page.' },
+      { q: 'How much will it cost?', a: 'Shared issues are planned for the Project plan, from {{price.project.monthly}} a month for all projects ({{price.project.perMonthYearly}} billed yearly), with 5 seats included. The planned prices are on the pricing page.' },
     ],
     content: [
       { type: 'callout', variant: 'info', title: 'Preview', text: ['Shared issues are built with sample data and are not open yet. Importing and exporting BCF in the viewer is free today. ', { text: 'Join the waitlist', href: `${SITE}/pricing/?role=team` }, ' to try it with your team when it opens.'] },
@@ -272,7 +272,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
         type: 'table',
         headers: ['', 'BIMcollab Platform', 'IFC Viewer Online Project (preview)'],
         rows: [
-          ['Price per person', 'Basic €12.50, Advanced €18.75, Enterprise €25 per user per month, billed yearly (€19, €29, €39 billed monthly)', '{{price.project.perMonthYearly}} per project a month, billed yearly (5 seats included)'],
+          ['Price per person', 'Basic €12.50, Advanced €18.75, Enterprise €25 per user per month, billed yearly (€19, €29, €39 billed monthly)', '{{price.project.perMonthYearly}} a month for all projects, billed yearly (5 seats included)'],
           ['Guests (client, contractor)', 'See their plans', 'Free, no seat'],
           ['Suggested fix per authoring tool', 'No', 'Yes'],
           ['BCF 2.1 / 3.0', 'Yes', 'Yes, import and export'],
@@ -352,7 +352,7 @@ export const PREVIEW_FEATURE_POSTS2_EN: BlogPost[] = [
         headers: ['', 'Speckle Automate', 'IFC Viewer Online (preview)'],
         rows: [
           ['Plan', 'Custom plans only', 'Project (automations) and API'],
-          ['Public price', 'No', 'Planned: Project from {{price.project.monthly}} per project a month; API from {{price.api.monthly}}/month + {{price.api.perCheck}} per check'],
+          ['Public price', 'No', 'Planned: Project from {{price.project.monthly}} a month for all projects; API from {{price.api.monthly}}/month + {{price.api.perCheck}} per check'],
           ['Works on IFC directly', 'Through Speckle\'s own model', 'Yes, with IDS 1.0 or EIR profiles'],
           ['Preview on last week before activating', 'Results per run', 'Yes'],
           ['Failure opens an issue with the fix', 'Depends on the function you write', 'Yes'],

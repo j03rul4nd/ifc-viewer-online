@@ -366,7 +366,7 @@
     "history": "Historial de cada entrega, versió i decisió, desat amb el projecte",
     "seats_one": "{{count}} lloc per al teu equip",
     "seats_other": "{{count}} llocs per al teu equip",
-    "perProject": "per projecte i mes",
+    "allProjects": "al mes, amb tots els projectes",
     "annual": "{{price}} al mes amb facturació anual",
     "founding": "Clients fundadors: −30 % durant els primers 12 mesos.",
     "label": "Accés anticipat: donem d’alta els primers projectes un per un. Deixa’ns el teu correu de feina.",

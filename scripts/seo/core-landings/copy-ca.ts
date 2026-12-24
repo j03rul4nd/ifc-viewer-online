@@ -28,10 +28,10 @@ export const copy: LangCopy = {
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
     validator: {
-      title: 'Validació IFC en Línia — Validador IFC Gratuït, 44 Regles',
-      desc: 'Comprova un fitxer IFC al navegador: 44 regles, IDS 1.0 i un Health Score de 0 a 100. El fitxer no es puja. Gratis, sense compte. IFC2x3, IFC4, IFC4x3.',
+      title: 'Validació IFC en Línia — Validador IFC Gratuït, 45 Regles',
+      desc: 'Comprova un fitxer IFC al navegador: 45 regles, IDS 1.0 i un Health Score de 0 a 100. El fitxer no es puja. Gratis, sense compte. IFC2x3, IFC4, IFC4x3.',
       nav: 'Validador IFC',
-      kicker: '44 regles · IDS 1.0 · El fitxer es queda al teu navegador · Gratis',
+      kicker: '45 regles · IDS 1.0 · El fitxer es queda al teu navegador · Gratis',
       h1: ['Validació IFC en línia', 'Què falla al fitxer, i on'],
       lead: 'Deixa anar un fitxer IFC i obtens un Health Score de 0 a 100, la llista de problemes agrupats per regla i els elements que fallen ressaltats al model 3D. El fitxer es llegeix a la pestanya del teu navegador i no es puja.',
       cta: 'Valida un fitxer IFC',
@@ -44,7 +44,7 @@ export const copy: LangCopy = {
       sections: [
         {
           kind: 'cols', label: 'Abast', h2: 'Què cobreix la comprovació, i què no',
-          sub: 'Hi ha 44 regles en vuit grups. 25 s’executen per defecte; les altres 19 s’activen des d’un perfil perquè demanen una decisió teva (un nivell LOD, un patró de nomenclatura, un sistema de classificació).',
+          sub: 'Hi ha 45 regles en vuit grups. 26 s’executen per defecte; les altres 19 s’activen des d’un perfil perquè demanen una decisió teva (un nivell LOD, un patró de nomenclatura, un sistema de classificació).',
           cols: [
             { h: 'Comprova', items: [
               'Identificadors: GlobalId duplicats i GlobalId que no són GUID IFC vàlids de 22 caràcters.',
@@ -58,7 +58,7 @@ export const copy: LangCopy = {
             { h: 'No comprova', items: [
               'Col·lisions entre dos models. Les regles de col·lisió comparen caixes contenidores dins d’un sol model, amb un solapament de 5 cm, fins a 800 elements i 100 resultats. Són un primer filtre, no coordinació.',
               'Normativa d’edificació: accessibilitat, seguretat en cas d’incendi, recorreguts d’evacuació o alçades lliures. Aquí cap regla llegeix una normativa.',
-              'Tot l’esquema IFC. No és una prova de conformitat EXPRESS: executa aquestes 44 regles i el teu IDS.',
+              'Tot l’esquema IFC. No és una prova de conformitat EXPRESS: executa aquestes 45 regles i el teu IDS.',
               'Codis d’ISO 19650. La regla del nom de fitxer llegeix el nom escrit a la capçalera de l’IFC i en compta els camps; no verifica cada codi.',
               'Fitxers natius. Llegeix IFC, no fitxers de Revit ni d’Archicad.',
             ] },
@@ -70,7 +70,7 @@ export const copy: LangCopy = {
           rows: [
             ['Mida del fitxer', 'Un fitxer de més d’1,5 GB es rebutja. Apareix un avís a partir de 200 MB i una advertència de memòria a partir d’1 GB. En mòbils, tauletes i ordinadors amb 4 GB de memòria o menys, l’advertència comença als 80 MB.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 i IFC4x3, com a .ifc o dins d’un .ifczip o un .zip.'],
-            ['Regles', '44 en total, 25 activades per defecte. La severitat i els llindars es poden canviar regla per regla.'],
+            ['Regles', '45 en total, 26 activades per defecte. La severitat i els llindars es poden canviar regla per regla.'],
             ['IDS', 'IDS 1.0 amb les seves sis facetes. Les restriccions totalDigits, fractionDigits i whiteSpace no es llegeixen. Es llisten fins a 200 elements que fallen per especificació.'],
             ['Correccions automàtiques', 'GlobalId no vàlids i duplicats, i noms buits o duplicats. La resta l’edites a mà o la corregeixes al programa de modelatge.'],
             ['Velocitat', 'El model d’exemple de la imatge (2,3 MB, 7.181 entitats) es va validar en uns 20 segons a l’ordinador amb què es van fer aquestes captures. El temps creix amb el nombre d’entitats.'],
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Preu', h2: 'Què costa',
           ps: [
-            'Res. El visor, les 44 regles, l’IDS, les correccions i totes les exportacions d’aquesta pàgina són gratuïts, sense compte, també per a feina comercial. El codi font és públic sota llicència MIT a [GitHub](github).',
+            'Res. El visor, les 45 regles, l’IDS, les correccions i totes les exportacions d’aquesta pàgina són gratuïts, sense compte, també per a feina comercial. El codi font és públic sota llicència MIT a [GitHub](github).',
             'Els plans de pagament són per a coses que necessiten un servidor, com ara emmagatzemar models i desar conjunts de regles. Encara no estan a la venda; la [pàgina de preus](pricing) diu què inclourà cadascun.',
           ],
         },
@@ -117,9 +117,9 @@ export const copy: LangCopy = {
     // ─────────────────────────────────────────────────────────────────────────
     cloud: {
       title: 'Validador IFC al Núvol — Valida en línia sense pujar res',
-      desc: 'Comprovació d’IFC des d’una pàgina web sense pujar el model: 44 regles, IDS 1.0 i un Health Score calculat al navegador. Gratis, sense compte, fins a 1,5 GB.',
+      desc: 'Comprovació d’IFC des d’una pàgina web sense pujar el model: 45 regles, IDS 1.0 i un Health Score calculat al navegador. Gratis, sense compte, fins a 1,5 GB.',
       nav: 'Validador IFC al núvol',
-      kicker: 'En línia · Comprova sense pujar el fitxer · 44 regles · IDS 1.0 · Gratis',
+      kicker: 'En línia · Comprova sense pujar el fitxer · 45 regles · IDS 1.0 · Gratis',
       h1: ['Validador IFC al núvol', 'sense la pujada'],
       lead: 'Una eina de comprovació d’IFC al núvol normalment vol dir enviar el model al servidor d’algú altre. Aquesta és una pàgina web que fa la feina al teu propi navegador: la mateixa comoditat, i la comprovació no puja el fitxer.',
       cta: 'Valida un fitxer IFC',
@@ -140,7 +140,7 @@ export const copy: LangCopy = {
             ['Mida del fitxer', 'Fins a 5 GB per fitxer IFC', 'Fins a 1,5 GB per fitxer, i menys en un ordinador amb poca memòria'],
             ['Compte', 'Un Solibri ID i un pla Solibri Advanced o Premium', 'Cap'],
             ['Cost d’una comprovació', '50 tokens. Advanced inclou 1.750 tokens l’any, Premium 17.500; un paquet de 5.000 tokens costa 250 €', 'Gratis'],
-            ['Comprovacions', 'La comprovació Model Health de Solibri, o un conjunt de regles propi (.cset) preparat a l’aplicació d’escriptori de Solibri', '44 regles fixes i els teus fitxers IDS 1.0'],
+            ['Comprovacions', 'La comprovació Model Health de Solibri, o un conjunt de regles propi (.cset) preparat a l’aplicació d’escriptori de Solibri', '45 regles fixes i els teus fitxers IDS 1.0'],
             ['Resultats', 'PDF i BCF; fitxers SMC amb Premium', 'BCF 2.1, CSV, JSON, informe HTML, full de càlcul COBie. Sense fitxer PDF: l’informe HTML s’imprimeix des del navegador'],
           ],
           after: [
@@ -153,7 +153,7 @@ export const copy: LangCopy = {
           kind: 'cols', label: 'Abast', h2: 'Què comprova, i què no',
           cols: [
             { h: 'Comprova', items: [
-              '44 regles en vuit grups: identificadors, estructura espacial, plantes, noms, valors de propietat, tipus, materials, qualitat de l’exportació. 25 s’executen per defecte.',
+              '45 regles en vuit grups: identificadors, estructura espacial, plantes, noms, valors de propietat, tipus, materials, qualitat de l’exportació. 26 s’executen per defecte.',
               'Fitxers IDS 1.0, amb les sis facetes: entitat, atribut, propietat, classificació, material i part-de.',
               'Cinc perfils de validació integrats (lliurament bàsic, revisió de qualitat, coordinació BIM, ISO 19650, LOD 300), o el teu.',
             ] },
@@ -206,7 +206,7 @@ export const copy: LangCopy = {
     // ─────────────────────────────────────────────────────────────────────────
     onprem: {
       title: 'Validador IFC On-Premise — Validació BIM sense Internet',
-      desc: 'El visor IFC, el validador de 44 regles i les comprovacions IDS servits a la teva xarxa, sense internet. Imatge de contenidor, instal·lació, formació i suport.',
+      desc: 'El visor IFC, el validador de 45 regles i les comprovacions IDS servits a la teva xarxa, sense internet. Imatge de contenidor, instal·lació, formació i suport.',
       nav: 'Validació IFC on-premise',
       kicker: 'On-premise · Sense connexió a internet · El teu servidor',
       h1: ['Validador IFC on-premise', 'per a xarxes que es mantenen tancades'],
@@ -238,7 +238,7 @@ export const copy: LangCopy = {
           kind: 'table', label: 'Què reps', h2: 'Què s’instal·la, i què no',
           head: ['', 'Detall'],
           rows: [
-            ['Programari', 'El visor, les 44 regles amb el Health Score, IDS 1.0, BCF 2.1 i 3.0, diversos models alhora, mesures i seccions. Una aplicació web estàtica servida per nginx des d’un contenidor; la comprovació s’executa al navegador de cada usuari.'],
+            ['Programari', 'El visor, les 45 regles amb el Health Score, IDS 1.0, BCF 2.1 i 3.0, diversos models alhora, mesures i seccions. Una aplicació web estàtica servida per nginx des d’un contenidor; la comprovació s’executa al navegador de cada usuari.'],
             ['Servidor', 'Qualsevol màquina que executi un contenidor. Només serveix fitxers, de manera que necessita poc: la feina la fan les estacions de treball.'],
             ['Connexions', 'Cap connexió sortint i cap estadística d’ús en aquesta compilació.'],
             ['No disponible sense connexió', 'El context de mapa 3D (terreny, edificis d’OpenStreetMap) i els models d’exemple en línia, perquè es descarreguen d’internet.'],
@@ -254,7 +254,7 @@ export const copy: LangCopy = {
           rows: [
             ['Es descriu com a', '«Fully offline operation (no telemetry)», «Air-gapped by design», «Controlled update cycles»', 'Un contenidor al teu servidor; cap connexió sortint'],
             ['Preu', 'No es publica; «Talk with an expert»', 'Pressupost per pilot després d’una trucada per definir l’abast'],
-            ['Comprovacions', 'La validació basada en regles de Solibri', '44 regles fixes i IDS 1.0; col·lisions només per caixa contenidora'],
+            ['Comprovacions', 'La validació basada en regles de Solibri', '45 regles fixes i IDS 1.0; col·lisions només per caixa contenidora'],
           ],
           after: [
             'Solibri és l’opció més sòlida quan necessites detecció de col·lisions entre disciplines o regles escrites per a la teva organització. Aquesta instal·lació és la cosa més petita: obrir un lliurament, comprovar-lo contra els teus requisits i retornar els resultats.',
@@ -298,7 +298,7 @@ export const copy: LangCopy = {
       nav: 'Alternativa a Solibri',
       kicker: 'Gratis · Al navegador · Comparat amb els plans que publica Solibri',
       h1: ['Alternativa a Solibri gratuïta', 'per comprovar un IFC abans de lliurar-lo'],
-      lead: 'Solibri és una plataforma de comprovació basada en regles que es ven en plans de 99 € a 2.772 € per llicència i any. IFC Viewer Online és una pàgina web gratuïta que obre un IFC, executa 44 regles fixes i el teu IDS, i mostra què falla. Substitueix Solibri en algunes feines i en d’altres no; aquesta pàgina diu en quines.',
+      lead: 'Solibri és una plataforma de comprovació basada en regles que es ven en plans de 99 € a 2.772 € per llicència i any. IFC Viewer Online és una pàgina web gratuïta que obre un IFC, executa 45 regles fixes i el teu IDS, i mostra què falla. Substitueix Solibri en algunes feines i en d’altres no; aquesta pàgina diu en quines.',
       cta: 'Valida un fitxer IFC',
       cta2: 'o obre el model d’exemple',
       note: 'Sense compte, sense instal·lar res, i el fitxer no es puja.',
@@ -314,7 +314,7 @@ export const copy: LangCopy = {
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
             ['Preu', 'Starter 99 €, Essential 1.428 €, Advanced 2.109 €, Premium 2.772 €: preus de partida per llicència i any. Security+ sota petició', 'Gratis. Els plans de pagament per a funcions de servidor encara no estan a la venda'],
-            ['Comprovació de models', 'A partir d’Essential. Starter és per veure models i revisar resultats: «Model checking is performed in Solibri Essential, Advanced, or Premium»', 'Inclosa: 44 regles fixes, 25 activades per defecte'],
+            ['Comprovació de models', 'A partir d’Essential. Starter és per veure models i revisar resultats: «Model checking is performed in Solibri Essential, Advanced, or Premium»', 'Inclosa: 45 regles fixes, 26 activades per defecte'],
             ['Detecció de col·lisions', 'Essential: comprovació de col·lisions basada en regles, col·lisions dures i toves. Advanced: una matriu de col·lisions entre disciplines amb toleràncies', 'Vista prèvia: col·lisions dures i de separació entre models, sobre la geometria real. Tots els recomptes són complets i es llisten els 20 primers grups d’incidències; la llista completa i les exportacions són de Pro'],
             ['Regles pròpies', 'Advanced i Premium: «Custom rule creation and modification»', 'Sense editor de regles. Pots activar i desactivar regles, canviar-ne la severitat i definir patrons de nomenclatura i conjunts de propietats obligatoris; la resta entra com a IDS'],
             ['IDS', 'Essential comprova les propietats obligatòries contra definicions IDS. Advanced hi afegeix fluxos de treball IDS, un editor d’IDS i un validador d’IDS', 'IDS 1.0 amb les seves sis facetes. Tres restriccions (totalDigits, fractionDigits, whiteSpace) no es llegeixen'],
@@ -335,7 +335,7 @@ export const copy: LangCopy = {
           sub: 'Una feina per fila: primer les que són per a Solibri i després les que no necessiten llicència.',
           head: ['', 'Fes servir', 'Per què'],
           rows: [
-            ['Regles a mida a partir del teu BEP o EIR', 'Solibri', 'Té un editor de regles, a Advanced i Premium. Aquí les 44 regles són fixes i només hi pots afegir el que es pugui expressar en un IDS.'],
+            ['Regles a mida a partir del teu BEP o EIR', 'Solibri', 'Té un editor de regles, a Advanced i Premium. Aquí les 45 regles són fixes i només hi pots afegir el que es pugui expressar en un IDS.'],
             ['Detecció de col·lisions entre disciplines com a feina habitual', 'Solibri', 'Col·lisions dures i toves a partir d’Essential i una matriu de col·lisions amb toleràncies a Advanced, al costat de les teves regles i incidències. Aquí és una vista prèvia.'],
             ['Extracció de quantitats i d’informació amb regles pròpies', 'Solibri', 'QTO / ITO forma part d’Advanced. Aquí només se sumen les quantitats que ja hi ha al fitxer.'],
             ['Incidències BCF amb seguiment fins que es tanquen', 'Solibri', 'Gestió d’incidències BCF amb integracions amb CDE, a partir d’Essential. Aquí no hi ha cap servidor darrere dels fitxers BCF.'],
@@ -454,7 +454,7 @@ export const copy: LangCopy = {
             ['On va el model', 'Es puja. Residència de les dades a la UE o als EUA, que es tria en configurar el projecte', 'Es queda a la pestanya del teu navegador'],
             ['Conservació dels resultats', '30 dies', 'Fins que tanques la pestanya; exporta el que necessitis'],
             ['Mida del fitxer', 'Fins a 5 GB per fitxer IFC', 'Fins a 1,5 GB, i menys en un ordinador amb poca memòria'],
-            ['Comprovacions', 'Comprovació Model Health (estructura i classificació, nomenclatura i identificadors, propietats clau mitjançant comprovacions basades en IDS, col·lisions geomètriques dures entre disciplines), o un conjunt de regles propi .cset fet a l’aplicació d’escriptori', '44 regles fixes i fitxers IDS 1.0. Col·lisions només per caixa contenidora dins d’un sol model'],
+            ['Comprovacions', 'Comprovació Model Health (estructura i classificació, nomenclatura i identificadors, propietats clau mitjançant comprovacions basades en IDS, col·lisions geomètriques dures entre disciplines), o un conjunt de regles propi .cset fet a l’aplicació d’escriptori', '45 regles fixes i fitxers IDS 1.0. Col·lisions només per caixa contenidora dins d’un sol model'],
             ['Resultats', 'PDF i BCF (1.0, 2.0, 2.1 o 3.0); fitxers SMC per als usuaris de Premium', 'BCF 2.1, CSV, JSON, informe HTML, full de càlcul COBie'],
           ],
           after: [
@@ -467,7 +467,7 @@ export const copy: LangCopy = {
           kind: 'cols', label: 'Abast', h2: 'Què cobreix aquesta comprovació, i què no',
           cols: [
             { h: 'Comprova', items: [
-              'Identificadors, estructura espacial, plantes, noms, valors de propietat, tipus i materials: 44 regles, 25 activades per defecte.',
+              'Identificadors, estructura espacial, plantes, noms, valors de propietat, tipus i materials: 45 regles, 26 activades per defecte.',
               'Fitxers IDS 1.0 amb les seves sis facetes.',
               'Cinc perfils de validació integrats, o els teus patrons de nomenclatura i conjunts de propietats obligatoris.',
             ] },
@@ -549,7 +549,7 @@ export const copy: LangCopy = {
               'Llegir tots els conjunts de propietats i les quantitats escrites al fitxer.',
             ] },
             { h: 'Comprovar i corregir', items: [
-              'Una validació amb 44 regles i un Health Score de 0 a 100; mira el [validador IFC](validator).',
+              'Una validació amb 45 regles i un Health Score de 0 a 100; mira el [validador IFC](validator).',
               'Comprovacions IDS 1.0 contra els teus propis requisits.',
               'Editar noms i valors de propietat, corregir GlobalId, i exportar l’IFC corregit o un GLB.',
               'Obrir i escriure fitxers BCF 2.1 i 3.0.',
@@ -566,7 +566,7 @@ export const copy: LangCopy = {
             ['Per començar', '«Open a model without creating an account»', 'Sense compte'],
             ['Formats', 'IFC 2x3, 4 i 4x3; BCF 2.1 i 3.0; IDS 1.0; DXF; superposició de PDF', 'IFC2x3, IFC4, IFC4x1 i IFC4x3; BCF 2.1 i 3.0; IDS 1.0'],
             ['El fitxer', 'S’analitza al navegador; es queda al dispositiu o a l’emmagatzematge de Microsoft que triïs', 'Es llegeix al navegador; no es puja'],
-            ['Comprovació', 'Comprovacions de requisits IDS amb ressaltat del que compleix i del que falla', '44 regles amb un Health Score, més IDS'],
+            ['Comprovació', 'Comprovacions de requisits IDS amb ressaltat del que compleix i del que falla', '45 regles amb un Health Score, més IDS'],
             ['Preu', 'Community: gratis. Enterprise: preu per desplegament', 'Gratis'],
           ],
           after: [

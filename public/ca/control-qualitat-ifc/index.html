@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control de qualitat de models IFC — Nota 0–100 i informe</title>
-  <meta name="description" content="Control de qualitat IFC sense pujar el fitxer: 44 regles, nota de 0 a 100, què corregir primer i informe de lliurament imprimible (desable en PDF). Gratis." />
+  <meta name="description" content="Control de qualitat IFC sense pujar el fitxer: 45 regles, nota de 0 a 100, què corregir primer i informe de lliurament imprimible (desable en PDF). Gratis." />
   <meta name="keywords" content="control qualitat IFC, comprovar model IFC, informe IFC, informe IFC PDF, health check IFC" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://www.ifcvieweronline.eu/ca/control-qualitat-ifc/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.ifcvieweronline.eu/ca/control-qualitat-ifc/" />
   <meta property="og:title" content="Control de qualitat de models IFC — Nota 0–100 i informe" />
-  <meta property="og:description" content="Control de qualitat IFC sense pujar el fitxer: 44 regles, nota de 0 a 100, què corregir primer i informe de lliurament imprimible (desable en PDF). Gratis." />
+  <meta property="og:description" content="Control de qualitat IFC sense pujar el fitxer: 45 regles, nota de 0 a 100, què corregir primer i informe de lliurament imprimible (desable en PDF). Gratis." />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="ca_ES" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/control-qualitat-ifc-health-score.jpg" />
@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Control de qualitat d’un model IFC amb un Health Score de 77 i els problemes que més punts resten primer" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Control de qualitat de models IFC — Nota 0–100 i informe" />
-  <meta name="twitter:description" content="Control de qualitat IFC sense pujar el fitxer: 44 regles, nota de 0 a 100, què corregir primer i informe de lliurament imprimible (desable en PDF). Gratis." />
+  <meta name="twitter:description" content="Control de qualitat IFC sense pujar el fitxer: 45 regles, nota de 0 a 100, què corregir primer i informe de lliurament imprimible (desable en PDF). Gratis." />
   <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/landings/control-qualitat-ifc-health-score.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-health-check/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/informe-calidad-ifc/" />
@@ -47,7 +47,7 @@
       "@id": "https://www.ifcvieweronline.eu/ca/control-qualitat-ifc/",
       "url": "https://www.ifcvieweronline.eu/ca/control-qualitat-ifc/",
       "name": "Control de qualitat de models IFC — Nota 0–100 i informe",
-      "description": "Control de qualitat IFC sense pujar el fitxer: 44 regles, nota de 0 a 100, què corregir primer i informe de lliurament imprimible (desable en PDF). Gratis.",
+      "description": "Control de qualitat IFC sense pujar el fitxer: 45 regles, nota de 0 a 100, què corregir primer i informe de lliurament imprimible (desable en PDF). Gratis.",
       "inLanguage": "ca",
       "isPartOf": {
         "@id": "https://www.ifcvieweronline.eu/"
@@ -70,7 +70,7 @@
       "featureList": [
         "Health Score 0–100",
         "Què corregir primer",
-        "44 regles + IDS",
+        "45 regles + IDS",
         "Informe de lliurament imprimible",
         "Certificat, BCF, COBie",
         "Sense pujar res"
@@ -244,7 +244,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -461,9 +461,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/ca/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/ca/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="Menú principal">
-        <details class="sn-d"><summary class="sn-s">Producte<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ca/validador-ifc-en-linia/"><span>Validador IFC</span><small>44 regles, IDS i Health Score</small></a></li><li><a href="/ca/editor-ifc-en-linia/"><span>Editor IFC</span><small>Corregeix noms, propietats i GUID</small></a></li><li><a href="/ca/integracions/"><span>Integracions</span><small>WordPress, Shopify i programes d’escriptori</small></a></li><li><a href="/sdk/ca/"><span>SDK per a desenvolupament</span><small>El visor dins de la teva aplicació</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Producte<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ca/validador-ifc-en-linia/"><span>Validador IFC</span><small>45 regles, IDS i Health Score</small></a></li><li><a href="/ca/editor-ifc-en-linia/"><span>Editor IFC</span><small>Corregeix noms, propietats i GUID</small></a></li><li><a href="/ca/integracions/"><span>Integracions</span><small>WordPress, Shopify i programes d’escriptori</small></a></li><li><a href="/sdk/ca/"><span>SDK per a desenvolupament</span><small>El visor dins de la teva aplicació</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Solucions<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ca/per-a-constructores/"><span>Constructores</span><small>Revisa només els models que compleixen</small></a></li><li><a href="/ca/per-a-enginyeries/"><span>Enginyeries</span><small>Models acceptats a la primera</small></a></li><li><a href="/ca/control-lliuraments-ifc/"><span>Control de lliuraments</span><small>Els teus requisits en un enllaç</small></a></li><li><a href="/ca/cde-lleuger-estudi-bim/"><span>CDE lleuger</span><small>Fitxers, rols i cerca per a equips petits</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Recursos<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ca/fix/"><span>Guies de correcció</span><small>Què significa cada error i com resoldre’l</small></a></li><li><a href="/ca/blog/"><span>Blog</span><small>Articles pràctics sobre IFC i BIM</small></a></li><li><a href="/ca/exemples-visor-ifc/"><span>Exemples</span><small>Models reals per obrir i explorar</small></a></li><li><a href="/ca/videos/"><span>Vídeos</span><small>Clips curts de l’espai de treball</small></a></li><li><a href="/ca/help/"><span>Ajuda</span><small>Guies de l’espai de treball de pagament</small></a></li></ul></div></details>
         <a class="sn-s" href="/ca/preus/">Preus</a>
@@ -492,9 +492,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">Health Score · 44 regles · Informe imprimible</p>
+        <p class="badge">Health Score · 45 regles · Informe imprimible</p>
         <h1>Control de qualitat IFC<br><span class="accent">nota i informe en 30 s</span></h1>
-        <p class="lead">Arrossega un IFC i obtén el seu Health Score de 0 a 100 amb 44 regles de qualitat —GUID, estructura espacial, tipus, materials, conjunts de propietats, coordenades— amb els tres problemes que més punts resten primer. Després exporta un informe de lliurament imprimible, un certificat, BCF o COBie.</p>
+        <p class="lead">Arrossega un IFC i obtén el seu Health Score de 0 a 100 amb 45 regles de qualitat —GUID, estructura espacial, tipus, materials, conjunts de propietats, coordenades— amb els tres problemes que més punts resten primer. Després exporta un informe de lliurament imprimible, un certificat, BCF o COBie.</p>
         <a href="../../ca/" class="cta">Revisar el model — gratis →</a>
         <p class="note">Sense compte · Sense pujar res · Al teu navegador · Gratis</p>
         </div>
@@ -513,7 +513,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="grid">
           <div class="card"><h3>Health Score 0–100</h3><p>Una nota de la qualitat de dades del model, ponderada per gravetat, amb la mitjana del sector per comparar.</p></div>
           <div class="card"><h3>Què corregir primer</h3><p>Les regles que més punts resten, amb els punts que recuperaries, i un botó per veure’n els elements en 3D.</p></div>
-          <div class="card"><h3>44 regles + IDS</h3><p>GUID, jerarquia espacial, orfes, tipus, materials, Psets, unitats, coordenades, col·lisions, i qualsevol IDS de buildingSMART.</p></div>
+          <div class="card"><h3>45 regles + IDS</h3><p>GUID, jerarquia espacial, orfes, tipus, materials, Psets, unitats, coordenades, col·lisions, i qualsevol IDS de buildingSMART.</p></div>
           <div class="card"><h3>Informe de lliurament imprimible</h3><p>Un informe HTML d’una pàgina (es rebutjaria aquest lliurament i què cal corregir) que s’imprimeix o es desa en PDF des del navegador.</p></div>
           <div class="card"><h3>Certificat, BCF, COBie</h3><p>Un certificat de cobertura, incidències BCF 2.1 per a l’autor, CSV/JSON i un llibre COBie 2.4.</p></div>
           <div class="card"><h3>Sense pujar res</h3><p>La revisió s’executa al navegador amb WebAssembly. Sota NDA, sense connexió i en qualsevol ordinador.</p></div>

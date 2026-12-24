@@ -92,7 +92,7 @@ const zh: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score 与模型上高亮的问题', caption: '点一个问题，它就在模型上亮起来。真实截图。' },
       close: [
-        '分数来自 44 条在你浏览器里运行的规则。文件从不上传。',
+        '分数来自 45 条在你浏览器里运行的规则。文件从不上传。',
         '付费报告会增加一份给业主的签名文件、按你自己的要求检查，以及每次交付的历史记录。它在抢先体验中，还不出售。开放时我会写一封信。',
       ],
       ps: '附言：你是为谁检查模型：业主、BIM 执行计划，还是自己的质量控制？这决定了哪些规则重要。',
@@ -206,7 +206,7 @@ const zh: LangPack = {
       pre: '两分钟读懂 Health Score，以及最先要改的三处。',
       open: [
         '你刚在这里验证了第一个模型。谢谢你用真实文件来试。',
-        '顶部的数字是概括，不是考试成绩。它来自在你的模型上、在你浏览器里运行的 44 条规则。',
+        '顶部的数字是概括，不是考试成绩。它来自在你的模型上、在你浏览器里运行的 45 条规则。',
         '有用的在下面：哪些规则没通过，影响了多少构件。',
       ],
       stepsTitle: '今天，两分钟：',
@@ -313,7 +313,7 @@ const zh: LangPack = {
       stepsTitle: '具体内容：',
       steps: [
         { lead: 'Pro，每月 {{price.pro.monthly}}。', text: '适合一个人。或者每年 {{price.pro.yearly}}，相当于每月 {{price.pro.perMonthYearly}}。' },
-        { lead: '项目，每月 {{price.project.monthly}}。', text: '按活跃项目计费，含 5 个席位，分包免费。按年付每月 {{price.project.perMonthYearly}}。' },
+        { lead: '项目，每月 {{price.project.monthly}}。', text: '整个公司一个价格，含所有项目和 5 个席位，分包免费。按年付每月 {{price.project.perMonthYearly}}。' },
         { lead: '创始用户条件。', text: '项目或组织方案的前 10 位客户，12 个月享 30 % 折扣。', link: { label: '查看方案', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: '汇总表：四个 IFC 文件及其 Health Score、IDS 和文件名结果，以及接收或退回按钮', caption: '四份提交对照同一份要求包：一份满足，两份未通过 IDS，一份文件名不合格。' },

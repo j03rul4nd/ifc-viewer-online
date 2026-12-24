@@ -366,7 +366,7 @@
     "history": "Verlauf jeder Lieferung, Version und Entscheidung, beim Projekt gespeichert",
     "seats_one": "{{count}} Platz für Ihr Team",
     "seats_other": "{{count}} Plätze für Ihr Team",
-    "perProject": "pro Projekt und Monat",
+    "allProjects": "pro Monat, alle Projekte inklusive",
     "annual": "{{price}} pro Monat bei jährlicher Zahlung",
     "founding": "Gründungskunden: −30 % in den ersten 12 Monaten.",
     "label": "Früher Zugang: Wir richten die ersten Projekte einzeln ein. Hinterlassen Sie Ihre geschäftliche E-Mail.",

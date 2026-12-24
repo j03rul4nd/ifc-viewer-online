@@ -33,7 +33,7 @@ export const copy: LangCopy = {
     outHours: 'Horas de revisión que podrías recuperar cada mes',
     outMoney: 'Lo que cuestan esas horas',
     outNet: 'Descontado el plan Project',
-    vsPlan: 'Plan Project: {plan} € al mes por proyecto activo.',
+    vsPlan: 'Plan Project: {plan} € al mes, con todos tus proyectos.',
     assumptionsH: 'Supuestos de la estimación',
     assumptions: [
       'Cada modelo devuelto se revisa de nuevo completo, así que una ronda cuesta lo mismo que la primera revisión.',
@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           'Compártelo como enlace. La subcontrata comprueba su modelo antes de enviar, gratis y sin subir nada.',
           'Solo recibes lo que cumple, con su informe. Los elementos que fallan se ven en el modelo.',
           'Todo queda en el historial del proyecto: quién entregó qué, cuándo y con qué resultado.',
-          '{{price.project.monthly}} al mes por proyecto. Pide una de las cinco plazas piloto.',
+          '{{price.project.monthly}} al mes, con todos tus proyectos. Pide una de las cinco plazas piloto.',
         ],
       },
       steps: {
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
       },
       price: {
         label: 'Precio',
-        h2: 'Un precio por proyecto activo',
+        h2: 'Un precio, todos tus proyectos',
         rows: [
           ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} con facturación anual)', '5 usuarios, enlaces ilimitados para subcontratas (no cuentan como usuarios), 150 comprobaciones al mes, historial del proyecto e informes compartidos'],
           ['Oferta fundadores', '−30 % durante 12 meses', 'Para los 10 primeros proyectos, a cambio de un caso publicado y una entrevista de 30 minutos a los tres meses'],
@@ -221,7 +221,7 @@ export const copy: LangCopy = {
       },
       faq: [
         ['¿El informe de {{price.report.single}} está disponible hoy?', 'Está en acceso anticipado, sin pago. La comprobación y el certificado imprimible ya funcionan gratis en el [validador](validator).'],
-        ['¿Qué reglas se comprueban?', 'Las 44 reglas básicas de calidad del validador, más cualquier archivo IDS que cargues, como el de tu cliente.'],
+        ['¿Qué reglas se comprueban?', 'Las 45 reglas básicas de calidad del validador, más cualquier archivo IDS que cargues, como el de tu cliente.'],
         ['Entrego a varios clientes cada mes.', 'Entonces encaja mejor Pro o, si también recibes modelos de otros, el [control de entregas IFC](delivery).'],
       ],
       capture: { h2: 'Recibe el informe cuando abra', p: 'Deja tu correo y te avisaremos cuando el informe alojado esté disponible, con el primero gratis por acceso anticipado.' },

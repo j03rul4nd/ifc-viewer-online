@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cloud-IFC-Validator — IFC online prüfen, ohne Upload</title>
-  <meta name="description" content="IFC-Prüfung über eine Webseite, ohne das Modell hochzuladen: 44 Regeln, IDS 1.0 und Health Score, im Browser berechnet. Kostenlos, ohne Konto, bis 1,5 GB." />
+  <meta name="description" content="IFC-Prüfung über eine Webseite, ohne das Modell hochzuladen: 45 Regeln, IDS 1.0 und Health Score, im Browser berechnet. Kostenlos, ohne Konto, bis 1,5 GB." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://www.ifcvieweronline.eu/de/cloud-ifc-validator/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.ifcvieweronline.eu/de/cloud-ifc-validator/" />
   <meta property="og:title" content="Cloud-IFC-Validator — IFC online prüfen, ohne Upload" />
-  <meta property="og:description" content="IFC-Prüfung über eine Webseite, ohne das Modell hochzuladen: 44 Regeln, IDS 1.0 und Health Score, im Browser berechnet. Kostenlos, ohne Konto, bis 1,5 GB." />
+  <meta property="og:description" content="IFC-Prüfung über eine Webseite, ohne das Modell hochzuladen: 45 Regeln, IDS 1.0 und Health Score, im Browser berechnet. Kostenlos, ohne Konto, bis 1,5 GB." />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="de_DE" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-de.jpg" />
@@ -19,7 +19,7 @@
   <meta property="og:image:alt" content="IDS-Prüfung eines IFC-Modells im Browser: Die Spezifikation „Walls declare a FireRating in Pset_WallCommon“ schlägt für die 57 Wände eines in 3D gezeigten zweigeschossigen Hauses fehl" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Cloud-IFC-Validator — IFC online prüfen, ohne Upload" />
-  <meta name="twitter:description" content="IFC-Prüfung über eine Webseite, ohne das Modell hochzuladen: 44 Regeln, IDS 1.0 und Health Score, im Browser berechnet. Kostenlos, ohne Konto, bis 1,5 GB." />
+  <meta name="twitter:description" content="IFC-Prüfung über eine Webseite, ohne das Modell hochzuladen: 45 Regeln, IDS 1.0 und Health Score, im Browser berechnet. Kostenlos, ohne Konto, bis 1,5 GB." />
   <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-de.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/cloud-ifc-validator/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/validador-ifc-en-la-nube/" />
@@ -46,7 +46,7 @@
       "@id": "https://www.ifcvieweronline.eu/de/cloud-ifc-validator/",
       "url": "https://www.ifcvieweronline.eu/de/cloud-ifc-validator/",
       "name": "Cloud-IFC-Validator — IFC online prüfen, ohne Upload",
-      "description": "IFC-Prüfung über eine Webseite, ohne das Modell hochzuladen: 44 Regeln, IDS 1.0 und Health Score, im Browser berechnet. Kostenlos, ohne Konto, bis 1,5 GB.",
+      "description": "IFC-Prüfung über eine Webseite, ohne das Modell hochzuladen: 45 Regeln, IDS 1.0 und Health Score, im Browser berechnet. Kostenlos, ohne Konto, bis 1,5 GB.",
       "inLanguage": "de",
       "isPartOf": {
         "@id": "https://www.ifcvieweronline.eu/"
@@ -277,7 +277,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -494,9 +494,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/de/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/de/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="Hauptmenü">
-        <details class="sn-d"><summary class="sn-s">Produkt<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/de/ifc-validator-online/"><span>IFC-Validator</span><small>44 Regeln, IDS und Health Score</small></a></li><li><a href="/de/ifc-editor-online/"><span>IFC-Editor</span><small>Namen, Eigenschaften und GUIDs korrigieren</small></a></li><li><a href="/de/integrationen/"><span>Integrationen</span><small>WordPress, Shopify und Desktop-Programme</small></a></li><li><a href="/sdk/de/"><span>SDK für Entwickler</span><small>Der Viewer in Ihrer eigenen Anwendung</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Produkt<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/de/ifc-validator-online/"><span>IFC-Validator</span><small>45 Regeln, IDS und Health Score</small></a></li><li><a href="/de/ifc-editor-online/"><span>IFC-Editor</span><small>Namen, Eigenschaften und GUIDs korrigieren</small></a></li><li><a href="/de/integrationen/"><span>Integrationen</span><small>WordPress, Shopify und Desktop-Programme</small></a></li><li><a href="/sdk/de/"><span>SDK für Entwickler</span><small>Der Viewer in Ihrer eigenen Anwendung</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Lösungen<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/de/fuer-bauunternehmen/"><span>Bauunternehmen</span><small>Nur Modelle prüfen, die bestehen</small></a></li><li><a href="/de/fuer-ingenieurbueros/"><span>Ingenieurbüros</span><small>Modelle, die sofort angenommen werden</small></a></li><li><a href="/de/ifc-lieferkontrolle/"><span>Lieferkontrolle</span><small>Ihre Anforderungen in einem Link</small></a></li><li><a href="/de/schlanke-cde-bim-buero/"><span>Schlanke CDE</span><small>Dateien, Rollen und Suche für kleine Teams</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Ressourcen<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/de/fix/"><span>Fehler-Anleitungen</span><small>Was jeder Fehler bedeutet und wie man ihn löst</small></a></li><li><a href="/de/blog/"><span>Blog</span><small>Praxisartikel zu IFC und BIM</small></a></li><li><a href="/de/ifc-viewer-beispiele/"><span>Beispiele</span><small>Echte Modelle zum Öffnen und Erkunden</small></a></li><li><a href="/de/videos/"><span>Videos</span><small>Kurze Clips aus dem Arbeitsbereich</small></a></li><li><a href="/de/help/"><span>Hilfe</span><small>Anleitungen zum kostenpflichtigen Arbeitsbereich</small></a></li></ul></div></details>
         <a class="sn-s" href="/de/preise/">Preise</a>
@@ -525,7 +525,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">Online · Prüfung ohne Upload · 44 Regeln · IDS 1.0 · Kostenlos</p>
+        <p class="badge">Online · Prüfung ohne Upload · 45 Regeln · IDS 1.0 · Kostenlos</p>
         <h1>Cloud IFC Validator <span>ohne den Upload</span></h1>
         <p class="lead">Ein Cloud-Werkzeug für die IFC-Prüfung bedeutet normalerweise, das Modell an einen fremden Server zu senden. Dieses hier ist eine Webseite, die die Arbeit in Ihrem eigenen Browser erledigt: genauso bequem, und die Prüfung lädt die Datei nicht hoch.</p>
         <div class="go">
@@ -557,7 +557,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Dateigröße</th><td data-h="Solibri WebChecker (Beta)">Bis 5 GB pro IFC-Datei</td><td data-h="IFC Viewer Online">Bis 1,5 GB pro Datei, und weniger auf einem Rechner mit wenig Arbeitsspeicher</td></tr>
             <tr><th scope="row">Konto</th><td data-h="Solibri WebChecker (Beta)">Eine Solibri ID und ein Plan Solibri Advanced oder Premium</td><td data-h="IFC Viewer Online">Keines</td></tr>
             <tr><th scope="row">Kosten einer Prüfung</th><td data-h="Solibri WebChecker (Beta)">50 Token. Advanced enthält 1.750 Token pro Jahr, Premium 17.500; ein Paket mit 5.000 Token kostet 250 €</td><td data-h="IFC Viewer Online">Kostenlos</td></tr>
-            <tr><th scope="row">Prüfungen</th><td data-h="Solibri WebChecker (Beta)">Solibris Model-Health-Prüfung oder ein eigener Regelsatz (.cset), der in der Solibri-Desktopanwendung vorbereitet wird</td><td data-h="IFC Viewer Online">44 feste Regeln und Ihre IDS-1.0-Dateien</td></tr>
+            <tr><th scope="row">Prüfungen</th><td data-h="Solibri WebChecker (Beta)">Solibris Model-Health-Prüfung oder ein eigener Regelsatz (.cset), der in der Solibri-Desktopanwendung vorbereitet wird</td><td data-h="IFC Viewer Online">45 feste Regeln und Ihre IDS-1.0-Dateien</td></tr>
             <tr><th scope="row">Ergebnisse</th><td data-h="Solibri WebChecker (Beta)">PDF und BCF; SMC-Dateien mit Premium</td><td data-h="IFC Viewer Online">BCF 2.1, CSV, JSON, HTML-Bericht, COBie-Tabelle. Keine PDF-Datei: Der HTML-Bericht lässt sich aus dem Browser drucken</td></tr>
           </tbody>
         </table></div>
@@ -577,7 +577,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Was geprüft wird, und was nicht</h2>
         <div class="cols">
           <div class="col"><h3>Geprüft wird</h3><ul>
-            <li>44 Regeln in acht Gruppen: Kennungen, räumliche Struktur, Geschosse, Namen, Eigenschaftswerte, Typen, Materialien, Exportqualität. 25 laufen standardmäßig.</li>
+            <li>45 Regeln in acht Gruppen: Kennungen, räumliche Struktur, Geschosse, Namen, Eigenschaftswerte, Typen, Materialien, Exportqualität. 26 laufen standardmäßig.</li>
             <li>IDS-1.0-Dateien mit den sechs Facetten: Entity, Attribute, Property, Classification, Material und PartOf.</li>
             <li>Fünf mitgelieferte Validierungsprofile (Basislieferung, Qualitätsprüfung, BIM-Koordination, ISO 19650, LOD 300) oder Ihr eigenes.</li>
           </ul></div>

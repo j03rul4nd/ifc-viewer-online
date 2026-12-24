@@ -1577,7 +1577,10 @@ export default {
       }
 
       // ── Bot check (Turnstile) on email/lead forms, before any KV or mail ────
-      if (request.method === 'POST' && TURNSTILE_ROUTES.includes(url.pathname)) {
+      // Off unless TURNSTILE_REQUIRED is "true": the site cannot show the widget
+      // while the viewer needs COEP (D-443), so it sends no token, and a required
+      // check would refuse every sign-up.
+      if (env.TURNSTILE_REQUIRED === 'true' && request.method === 'POST' && TURNSTILE_ROUTES.includes(url.pathname)) {
         const human = await verifyTurnstile(env.TURNSTILE_SECRET, await tokenFromRequest(request), request.headers.get('CF-Connecting-IP'))
         if (!human) return jsonResponse({ ok: false, error: 'bot_check' }, 403, cors)
       }

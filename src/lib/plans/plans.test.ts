@@ -10,7 +10,7 @@ describe('plan catalogue', () => {
   it('matches the prices decided in D-370', () => {
     expect(planDef('pro')).toMatchObject({ monthlyEur: 29, yearlyEur: 288 })
     expect(PLAN_DEFS.some((p) => p.unit === 'seat')).toBe(false) // the per-editor Team plan is gone
-    expect(planDef('reception')).toMatchObject({ name: 'Project', monthlyEur: 149, yearlyEur: 1428, fromEur: 149, unit: 'project' })
+    expect(planDef('reception')).toMatchObject({ name: 'Project', monthlyEur: 149, yearlyEur: 1428, fromEur: 149, unit: 'company' })
     expect(planDef('developer')).toMatchObject({ name: 'API', monthlyEur: 99 })
     expect(planDef('enterprise').fromEur).toBe(12000)
   })
@@ -30,10 +30,10 @@ describe('plan catalogue', () => {
     for (const f of PAID_FEATURE_DEFS.filter((x) => x.ai)) expect(f.plan).not.toBe('free')
   })
 
-  it('prices Project per active project and spreads yearly prices', () => {
-    expect(planMonthlyCost('reception', 1)).toBe(149)
-    expect(planMonthlyCost('reception', 3)).toBe(447)
-    expect(planMonthlyCost('pro', 1, 'yearly')).toBeCloseTo(24, 2)
+  it('prices Project per company, never per project, and spreads yearly prices', () => {
+    expect(planMonthlyCost('reception')).toBe(149)
+    expect(planMonthlyCost('reception', 'yearly')).toBe(119)
+    expect(planMonthlyCost('pro', 'yearly')).toBeCloseTo(24, 2)
     expect(planMonthlyCost('enterprise')).toBeNull()
   })
 

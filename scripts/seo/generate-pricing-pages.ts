@@ -108,7 +108,7 @@ export function inclusions(lang: PricingLang, plan: CardPlan): string[] {
 
 export const CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 export const CLOCK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
-export const LOGO = '<svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="var(--accent)"/><path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 23 L16 15 L21 23" fill="none" stroke="var(--on-accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.7"/></svg>'
+export const LOGO = '<img src="/brand/mark-72.webp" width="22" height="22" alt="">'
 export const SUN = '<svg class="ic-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
 export const MOON = '<svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
 
@@ -119,7 +119,7 @@ function price(lang: PricingLang, plan: CardPlan): string {
   if (plan === 'free') return `<p class="price">${big(0)}<span class="unit">${esc(p.forever)}</span></p>`
   if (plan === 'report') return `<p class="price">${big(PRICES.report.single)}<span class="unit">${esc(fill(p.perModel, { q: eur(lang, PRICES.report.pack5) }))}</span></p>`
   const d = plan === 'pro' ? PRICES.pro : PRICES.project
-  const unit = plan === 'pro' ? p.perMonth : p.perProject
+  const unit = plan === 'pro' ? p.perMonth : p.perCompany
   return `<p class="price">${big(d.monthly, ' pm')}${big(d.perMonthYearly, ' py')}<span class="unit">${esc(unit)}</span></p>`
     + `<p class="bill-note"><span class="pm">${esc(p.billedMonthly)}</span><span class="py">${esc(fill(p.billedYearly, { t: eur(lang, d.yearly) }))}</span></p>`
 }

@@ -2,7 +2,7 @@
 // The Health Score: 0–100 from a run's issues. Pure, no stores — the app and the
 // local MCP server compute it the same way.
 
-import type { ValidationResult, ValidationCategoryType } from '../types'
+import type { ValidationIssue, ValidationResult, ValidationCategoryType } from '../types'
 import { RULE_METADATA } from '../types'
 
 // ── Quality score ─────────────────────────────────────────────────────────────
@@ -28,6 +28,32 @@ const CATEGORY_WEIGHTS: Record<ValidationCategoryType, Record<string, number>> =
   clash:          { error: 4, warning: 1.5, info: 0.2 },
 }
 const DEFAULT_WEIGHTS: Record<string, number> = { error: 3, warning: 1, info: 0.2 }
+
+/**
+ * Weight of an error about the whole file (globalId null) that leaves little to
+ * judge: a model where nothing has a shape is not a 95 with one defect. 60 keeps
+ * its score at 40 or less ("poor"). When only part of the file is affected
+ * (`shapelessShare`), the penalty grows in a straight line from 0 at half the
+ * elements to the full weight at all of them. It is charged once and replaces
+ * the penalty of the rule's per-element findings; the larger of the two counts,
+ * so the score does not jump when the error first appears.
+ */
+const FILE_ERROR_WEIGHTS: Record<string, number> = { RULE_NO_GEOMETRY: 60 }
+
+/** How the message about a file with no shape at all begins; the partial one starts with its count. */
+export const NO_SHAPE_AT_ALL = 'No element in this file has a 3D shape'
+
+/**
+ * The file-level penalty, or null when the issue is not such an error or its
+ * share got lost on the way: a partial finding is never taken for an empty file,
+ * it counts as an ordinary error of its category instead.
+ */
+function fileErrorPenalty(issue: ValidationIssue): number | null {
+  const weight = FILE_ERROR_WEIGHTS[issue.ruleId]
+  if (!weight || issue.severity !== 'error' || issue.globalId !== null) return null
+  const share = issue.shapelessShare ?? (issue.message.startsWith(NO_SHAPE_AT_ALL) ? 1 : null)
+  return share === null ? null : weight * Math.min(1, Math.max(0, 2 * share - 1))
+}
 
 // Exported for the score↔metadata contract test (quality-score.test.ts).
 export const __scoreWeights = { CATEGORY_WEIGHTS, DEFAULT_WEIGHTS } as const
@@ -58,7 +84,15 @@ export interface ScoreContribution {
 export function explainQualityScore(result: Pick<ValidationResult, 'issues'>): ScoreContribution[] {
   // Count issues per rule, split by severity.
   const counts = new Map<string, Record<string, number>>()
+  const fileErrors = new Map<string, { count: number; penalty: number }>()
   for (const issue of result.issues) {
+    const filePenalty = fileErrorPenalty(issue)
+    if (filePenalty !== null) {
+      const seen = fileErrors.get(issue.ruleId)
+      fileErrors.set(issue.ruleId, { count: (seen?.count ?? 0) + 1, penalty: Math.max(seen?.penalty ?? 0, filePenalty) })
+      if (!counts.has(issue.ruleId)) counts.set(issue.ruleId, {})
+      continue
+    }
     let bySeverity = counts.get(issue.ruleId)
     if (!bySeverity) counts.set(issue.ruleId, (bySeverity = {}))
     bySeverity[issue.severity] = (bySeverity[issue.severity] ?? 0) + 1
@@ -68,11 +102,14 @@ export function explainQualityScore(result: Pick<ValidationResult, 'issues'>): S
   for (const [ruleId, bySeverity] of counts) {
     const meta    = RULE_METADATA[ruleId]
     const weights = (meta ? CATEGORY_WEIGHTS[meta.category] : null) ?? DEFAULT_WEIGHTS
-    let penalty = 0, count = 0
+    const fileError = fileErrors.get(ruleId)
+    let count = fileError?.count ?? 0
+    let penalty = 0
     for (const [severity, n] of Object.entries(bySeverity)) {
       penalty += (weights[severity] ?? 0) * (1 + Math.log(n))
       count   += n
     }
+    if (fileError) penalty = Math.max(penalty, fileError.penalty)
     contributions.push({ ruleId, category: meta?.category ?? 'unknown', count, penalty })
   }
   return contributions.sort((a, b) => b.penalty - a.penalty)

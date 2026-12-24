@@ -92,7 +92,7 @@ const fr: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score avec un problème mis en évidence sur la maquette', caption: 'Cliquez sur un problème, il s’allume sur la maquette. Capture réelle.' },
       close: [
-        'Le score vient de 44 règles qui tournent dans votre navigateur. Le fichier n’est jamais envoyé.',
+        'Le score vient de 45 règles qui tournent dans votre navigateur. Le fichier n’est jamais envoyé.',
         'Le rapport payant ajoute un document signé pour le client, la vérification contre vos propres exigences et un historique par livraison. C’est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture.',
       ],
       ps: 'P.-S. Pour qui vérifiez-vous des maquettes : un client, une convention BIM, votre propre contrôle qualité ? Ça change les règles qui comptent.',
@@ -206,7 +206,7 @@ const fr: LangPack = {
       pre: 'Lire le Health Score en deux minutes, et les trois corrections à faire d’abord.',
       open: [
         'Vous venez de valider votre première maquette ici. Merci de l’avoir essayé sur un vrai fichier.',
-        'Le chiffre en haut est un résumé, pas une note. Il vient de 44 règles qui ont tourné sur votre maquette, dans votre navigateur.',
+        'Le chiffre en haut est un résumé, pas une note. Il vient de 45 règles qui ont tourné sur votre maquette, dans votre navigateur.',
         'L’utile est dessous : quelles règles échouent, et sur combien d’éléments.',
       ],
       stepsTitle: 'Deux minutes, aujourd’hui :',
@@ -313,7 +313,7 @@ const fr: LangPack = {
       stepsTitle: 'Ce qui est proposé :',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} par mois.', text: 'Pour une personne. Ou {{price.pro.yearly}} par an, soit {{price.pro.perMonthYearly}} par mois.' },
-        { lead: 'Projet, {{price.project.monthly}} par mois.', text: 'Par projet actif, 5 postes inclus, sous-traitants gratuits. {{price.project.perMonthYearly}} par mois en annuel.' },
+        { lead: 'Projet, {{price.project.monthly}} par mois.', text: 'Pour toute votre entreprise : tous les projets et 5 postes inclus, sous-traitants gratuits. {{price.project.perMonthYearly}} par mois en annuel.' },
         { lead: 'Conditions fondateur.', text: 'Les 10 premiers clients Projet ou Organisation ont 30 % de remise pendant 12 mois.', link: { label: 'Voir les offres', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tableau de synthèse de quatre fichiers IFC avec leur Health Score, leurs résultats IDS et nom de fichier, et les boutons accepter ou refuser', caption: 'Quatre envois face à un même paquet : un conforme, deux en échec sur l’IDS, un en échec sur le nom de fichier.' },

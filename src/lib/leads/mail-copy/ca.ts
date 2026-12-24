@@ -92,7 +92,7 @@ const ca: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score amb una incidència marcada al model', caption: 'Prems una incidència i s’il·lumina al model. Captura real.' },
       close: [
-        'La puntuació surt de 44 regles que corren al teu navegador. El fitxer no es puja mai.',
+        'La puntuació surt de 45 regles que corren al teu navegador. El fitxer no es puja mai.',
         'L’informe de pagament afegeix un document signat per al client, la comprovació contra els teus propis requisits i historial per entrega. És en accés anticipat i no es ven. T’escric un cop quan obri.',
       ],
       ps: 'P.D. Per a qui revises models: un client, un BEP, el teu propi control de qualitat? Canvia quines regles importen.',
@@ -206,7 +206,7 @@ const ca: LangPack = {
       pre: 'Com llegir el Health Score en dos minuts i les tres correccions que cal fer primer.',
       open: [
         'Acabes de validar el teu primer model aquí. Gràcies per provar-ho amb un fitxer real.',
-        'El número de dalt és un resum, no una nota. Surt de 44 regles que han corregut sobre el teu model, al teu navegador.',
+        'El número de dalt és un resum, no una nota. Surt de 45 regles que han corregut sobre el teu model, al teu navegador.',
         'El que és útil és a sota: quines regles fallen i en quants elements.',
       ],
       stepsTitle: 'Dos minuts, avui:',
@@ -313,7 +313,7 @@ const ca: LangPack = {
       stepsTitle: 'El que hi ha:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} al mes.', text: 'Per a una persona. O {{price.pro.yearly}} l’any, que són {{price.pro.perMonthYearly}} al mes.' },
-        { lead: 'Projecte, {{price.project.monthly}} al mes.', text: 'Per projecte actiu, 5 llocs inclosos, subcontractes gratis. {{price.project.perMonthYearly}} al mes en anual.' },
+        { lead: 'Projecte, {{price.project.monthly}} al mes.', text: 'Per a tota l’empresa: tots els projectes i 5 llocs inclosos, subcontractes gratis. {{price.project.perMonthYearly}} al mes en anual.' },
         { lead: 'Condicions de fundador.', text: 'Els 10 primers clients de Projecte o Organització tenen un 30 % de descompte durant 12 mesos.', link: { label: 'Veure els plans', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Taula resum amb quatre fitxers IFC, el seu Health Score, els resultats d’IDS i de nom de fitxer i botons d’acceptar o rebutjar', caption: 'Quatre enviaments davant d’un mateix paquet: un el compleix, dos fallen l’IDS i un falla el nom del fitxer.' },
