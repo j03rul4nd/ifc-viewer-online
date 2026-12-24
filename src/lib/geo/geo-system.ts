@@ -48,6 +48,9 @@ import { buildVehicleLayer } from './props-scene'
 import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
+import { buildWaterfront } from './port-waterfront'
+import { buildLakeBanks } from './lake-banks'
+import { buildContainerYards, buildCranes } from './port-cargo'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
 import { uploadGeometry } from './gpu-upload'
 import { landmarksIn, landmarksByPosition, loadLandmark, buildLandmarkLayer, replacedFeatureIds, type Landmark } from './landmarks'
@@ -112,6 +115,8 @@ import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
 import { isPhotoMap, paintMapWater, settleMapWater } from './map-water'
 import { placeShore, setShore, shoreEdges, shoreMap, showShore } from './shoreline'
+import { placeWaterField, setWaterField, waterFieldSteps, type WaterField } from './water-field'
+import { beachShores, shoreGroundFor, shoreKinds } from './beach-shore'
 import { seaDatumM, waterLevelAt, type MappedWater } from './water-bed'
 import { tileGround, type TileGround } from './basemap/tile-ground'
 import { prebakeSurfaceTextures } from './surface-textures'
@@ -3129,14 +3134,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // The sea is level with the elevation's own zero, and the drawn ground lies
     // under the water (water-bed): before anything is placed against either.
     opts.seaLevelM = seaDatumM(features, groundFrameFor(opts))
+    const waterFrame = groundFrameFor(opts)
+    const mapped = waterLevelAt(features, waterFrame, (ring, isSea) => waterLevelM(ring, waterFrame, isSea), riverSurfacesFor(features, waterFrame))
     if (typeof ground?.setWaterLevel === 'function') {
-      const frame = groundFrameFor(opts)
-      const water = waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea), riverSurfacesFor(features, frame))
-      laidGround = tileGround(water, features)
-      ground.setWaterLevel(water)
-      findShore(water)
-      applyMapLevel() // the tiles beyond the patch go under the water too
+      laidGround = tileGround(mapped, features)
+      ground.setWaterLevel(mapped)
     }
+    // What is in the water stands on its level, and the shore is told apart, relief or not.
+    opts.waterLevelM = mapped
+    yield* findShore(mapped, features)
+    opts.shoreLine = shoreHere?.line ?? null
+    if (typeof ground?.setWaterLevel === 'function') applyMapLevel() // the tiles beyond the patch go under the water too
 
     // The water mask goes in first: over a harbour the raster is measuring
     // moored ships, and no statistic can find ground in a window that has none.
@@ -3323,6 +3331,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           const walls = buildBeachEdgeLayer(features, opts, seaDistanceFor(features, groundFrameFor(opts)))
           if (walls) group.add(walls)
         }
+        if (key === 'green' && opts.quality === 'detailed') {
+          const reeds = buildLakeBanks(features, opts)
+          if (reeds) group.add(reeds)
+        }
         if (key === 'water' && built) {
           const flow = buildCurrentParticles(features, opts)
           if (flow) {
@@ -3339,9 +3351,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // run out along them. A pier stands IN the water it is drawn over, and a
       // service road on a quay stands ON the pier.
       case 'pier': {
-        const built = buildPierLayer(features, opts)
+        const built = opts.quality === 'detailed' ? buildWaterfront(features, { ...opts, waterAt: s.waterMask }) : buildPierLayer(features, opts)
         reportSurfaceLoss('pier', features, built)
-        return { objects: built ? [built.object] : [] }
+        const cranes = opts.quality === 'detailed' ? buildCranes(features, opts) : null
+        return { objects: [built?.object, cranes].flatMap((o) => (o ? [o] : [])) }
       }
 
       // Ground ribbons before the things that sit on them. Sliced, not one
@@ -3389,9 +3402,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         const vehicles = buildVehicleLayer(features, opts)
         if (vehicles) objects.push(vehicles.object)
         // Boats in the marinas' berths: invented, like the parked cars, so they
-        // ride the same switch. Showcase only — they need the authored hulls.
+        // ride the same switch.
         const boats = buildMarinaBoatLayer(features, { ...opts, waterAt: s.waterMask })
         if (boats) objects.push(boats.object)
+        // Boxes in the yards tagged for them (port-cargo).
+        const yards = opts.quality === 'detailed' ? buildContainerYards(features, opts) : null
+        if (yards) objects.push(yards.object)
         // Rowing boats on the park lakes, each on its own lake's level.
         const lakeFrame = groundFrameFor(opts)
         const lakes = features.filter((f) => f.kind === 'water' && f.ring && !f.isSea).map((f) => f.ring!.map((pt) => {
@@ -3665,7 +3681,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let shoreHere: { key: string; line: NonNullable<Parameters<TerrainPatch['setShore']>[0]> } | null = null
   let shoreOn: TerrainPatch | null = null
 
-  function findShore(water: MappedWater | null): void {
+  function* findShore(water: MappedWater | null, features: ReadonlyArray<OsmFeature>): Steps<void> {
     const p = placement && latLonToNormalized(placement.lat, placement.lon)
     const key = water && p ? `${p.nx},${p.ny}|${water.key}` : ''
     if ((shoreHere?.key ?? '') === key) return
@@ -3675,8 +3691,15 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const edges = shoreEdges(bodies, (x, y) => water(ox + x * mToN, oy + y * mToN) !== null)
     const map = shoreMap(bodies, edges, { x: (p.nx - ox) / mToN, y: (p.ny - oy) / mToN })
     if (!map) return
-    shoreHere = { key, line: { map, edges, ox, oy, mToN } }
-    setShore(map, { ox, oy, mToN })
+    yield
+    const at = { ox, oy, mToN }
+    const field: WaterField | null = yield* waterFieldSteps({
+      bodies, edges, centre: { x: (p.nx - ox) / mToN, y: (p.ny - oy) / mToN },
+      ...shoreKinds(features, at), texels: deviceTier() === 'low' ? 512 : 1024,
+    })
+    shoreHere = { key, line: { map, edges, ox, oy, mToN, ...beachShores(field, at) } }
+    setShore(map, at)
+    setWaterField(field, at)
   }
 
   function dropShore(): void {
@@ -3685,6 +3708,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     shoreOn = null
     shoreHere = null
     setShore(null, null)
+    setWaterField(null, null)
   }
 
   /** The ground ends at the shore while the water that takes over there is drawn, and not over a photograph. */
@@ -3703,6 +3727,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       showShore(on !== null)
     }
     if (on) placeShore(geoRoot)
+    placeWaterField(geoRoot)
   }
 
   /** Water follows what lies under it, so it is painted again when that changes. */
@@ -5187,7 +5212,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     // First of all, the elevation's own river: everything below reads what is left.
     const banks = mendBanksOf(t, features, anchorLat)
-    const shore = shoreCarveFor(measured, features, mToN)
+    const shore = yield* shoreCarveFor(t, measured, features, mToN)
     const streets = yield* streetGradingFor(
       shore ? (nx, ny) => shore(nx, ny, measured(nx, ny)) : measured,
       features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M,
@@ -5312,11 +5337,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * ramp (beach-carve), and hold every pond's bed under its water. Null when
    * the scene has neither.
    */
-  function shoreCarveFor(
-    measured: (nx: number, ny: number) => number,
+  function* shoreCarveFor(
+    t: TerrainPatch, measured: (nx: number, ny: number) => number,
     features: ReadonlyArray<OsmFeature>, mToN: number,
-  ): ((nx: number, ny: number, h: number) => number) | null {
-    const ponds = pondCarveFor(measured, features, mToN)
+  ): Steps<((nx: number, ny: number, h: number) => number) | null> {
+    const pondsAlone = pondCarveFor(measured, features, mToN)
+    // Beaches on their slope, quays over the water (beach-shore): before the walls are looked for.
+    const survey = createGroundFrame({ anchorLat: placement!.lat, anchorElevationM: t.anchorElevation, sampleGroundM: measured })
+    const coast = yield* shoreGroundFor(features, mToN, latLonToNormalized(placement!.lat, placement!.lon), seaDatumM(features, survey))
+    const ponds = !coast ? pondsAlone : (nx: number, ny: number, h: number): number => {
+      const c = coast(nx, ny, h)
+      return pondsAlone ? pondsAlone(nx, ny, c) : c
+    }
     const sea = seaDistanceFor(features, { mToN } as Parameters<typeof seaDistanceFor>[1])
     const beaches = sea ? seaBeaches(features, sea) : []
     if (!sea || beaches.length === 0) return ponds

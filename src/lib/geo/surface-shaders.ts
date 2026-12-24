@@ -25,6 +25,8 @@
 
 import * as THREE from 'three'
 import { WATER_SETTLES_M } from './map-water'
+import { FIELD_UNIFORMS, FIELD_VERTEX, FIELD_VERTEX_PARS } from './water-field'
+import { BEACH_GLSL, WATER_GLSL } from './water-shaders'
 import { AGGREGATE_TILE_M, surfaceTexture, TILE_M, type TextureFamily } from './surface-textures'
 
 /**
@@ -366,98 +368,6 @@ Surface rockSurface(sampler2D detail, vec2 p, float rough, vec3 tone) {
 }
 `
 
-// ── Water ──────────────────────────────────────────────────────────────────────
-
-/**
- * Water is not a granular surface, so it gets its own function rather than a
- * member of the family above. Under PBR most of what used to be hand-written
- * here comes for free: the fresnel rim, the sky in the surface and the sun's
- * glitter path are all just a smooth dielectric with an environment map. What
- * is left is the part no BRDF knows about — where the bank is, how deep the
- * water is, and where the foam breaks.
- */
-const WATER_GLSL = /* glsl */ `
-uniform float uTileM;
-
-struct Water {
-  vec3 albedo;
-  vec2 grad;
-  float roughness;
-  float foam;
-};
-
-Water waterSurface(
-  sampler2D waves, vec2 p, float t, float shore,
-  vec3 deep, vec3 shallow, float foamM, float shallowM, float shelter
-) {
-  // Swell and chop: the SAME baked wave field sampled at two scales, drifting
-  // in different directions at different speeds. One scrolling layer reads as a
-  // sliding texture; two read as water. Plain sampling, not hex-tiling — two
-  // layers at incommensurate scales already destroy the repeat, and hex-tiling
-  // would triple the fetches for nothing.
-  //
-  // Amplitudes, not physical rescalings: the map holds the wave SHAPE and these
-  // say how steep this water is. A 12 m swell has a real surface slope around
-  // 0.08 and chop around 0.15, which is what these are set to.
-  float swellM = 14.0;
-  float chopM = 3.5;
-  float swellAmp = mix(0.09, 0.018, shelter);
-  float chopAmp = mix(0.15, 0.045, shelter);
-  t *= mix(1.0, 0.30, shelter);
-  // Scroll rates are in TILE units per second, so the surface speed is the rate
-  // times the span: about 0.6 m/s each, which is a river rather than a canal.
-  // Both layers move at a similar speed but in different directions — that
-  // crossing is what stops it reading as one sheet sliding past.
-  vec4 s1 = texture2D(waves, p / swellM + vec2(t * 0.040, t * 0.016));
-  vec4 s2 = texture2D(waves, p / chopM - vec2(t * 0.075, t * 0.130));
-
-  vec2 grad = (s1.rg - 0.5) * (2.0 * swellAmp)
-            + (s2.rg - 0.5) * (2.0 * chopAmp);
-
-  // Depth from the bank. Not measured — OSM carries no bathymetry — but
-  // "shallower at the edge" is true of every natural body of water.
-  float depth = clamp(shore / shallowM, 0.0, 1.0);
-  vec3 albedo = mix(shallow, deep, smoothstep(0.0, 1.0, depth));
-
-  // FOAM. Three things separate surf from a white line painted along the bank:
-  //
-  //   * it SURGES. Water runs up the shore and drains back, so the band has to
-  //     breathe rather than sit still. The phase is offset ALONG the bank, or
-  //     the whole shoreline pulses in unison and reads as a throbbing outline.
-  //   * it is RAGGED at two scales — how far each reach runs up, and the broken
-  //     edge of any one reach.
-  //   * it is BUBBLY, not flat white. The wave map's own height channel, read
-  //     small and scrolling, is a free bubble texture.
-  float alongBank = fbm(p * 0.05, 2) * 6.28318;
-  float surge = 0.72 + 0.28 * sin(t * 0.55 + alongBank);
-  float fringe = fbm(p * 0.9 + vec2(t * 0.06, -t * 0.04), 3);
-  float foam = 1.0 - smoothstep(0.0, foamM * surge * (0.45 + 1.1 * fringe), shore);
-  foam *= 0.55 + 0.45 * fbm(p * 2.6 - vec2(t * 0.09), 2);
-
-  // Whitecaps: the steepest crests break, anywhere on the water. Subtle, and
-  // the reason open water stops being a uniform sheet at a distance.
-  float steep = smoothstep(0.55, 1.0, length(grad) * 3.2);
-  foam = clamp(max(foam, steep * 0.5), 0.0, 1.0);
-  // Sheltered ornamental lakes have fine ripples, not ocean surf on each bank.
-  foam *= mix(1.0, 0.06, shelter);
-
-  vec3 bubbles = vec3(0.92, 0.95, 0.96)
-    * (0.80 + 0.34 * texture2D(waves, p * 0.55 - vec2(t * 0.05, t * 0.02)).a);
-  albedo = mix(albedo, bubbles, foam * 0.9);
-
-  // Open water is a near-mirror; foam is not. Getting this split right is what
-  // makes the bank read as surf rather than as white paint.
-  float roughness = mix(0.022, 0.62, foam);
-  // Chop roughens the surface where it is disturbed, which is what breaks the
-  // glitter path up into sparkles instead of one hard streak. At distance the
-  // mip pyramid flattens the normal, so this fades out on its own — which is
-  // exactly right, and is what un-mipmapped noise could never do.
-  roughness += length(grad) * 0.08;
-
-  return Water(albedo, grad, clamp(roughness, 0.02, 1.0), foam);
-}
-`
-
 // ── Injection into three's PBR shader ──────────────────────────────────────────
 
 /**
@@ -478,7 +388,7 @@ Water waterSurface(
  */
 
 /** Declarations shared by the vertex half of every surface material. */
-function vertexInjection(water: boolean): { head: string; body: string } {
+function vertexInjection(water: boolean, shore: boolean): { head: string; body: string } {
   return {
     head: /* glsl */ `
       attribute vec2 aSurf;
@@ -487,6 +397,7 @@ function vertexInjection(water: boolean): { head: string; body: string } {
       varying vec2 vSurf;
       varying float vRough;
       ${water ? 'varying float vShore;' : ''}
+      ${shore ? FIELD_VERTEX_PARS : ''}
       varying vec3 vTanX;
       varying vec3 vTanY;
     `,
@@ -494,6 +405,7 @@ function vertexInjection(water: boolean): { head: string; body: string } {
       vSurf = aSurf;
       vRough = aRough;
       ${water ? 'vShore = aShore;' : ''}
+      ${shore ? FIELD_VERTEX : ''}
       // The layer's own axes, in VIEW space — the frame the bump gradient is
       // expressed in, and the space three's \`normal\` already lives in.
       vTanX = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));
@@ -630,6 +542,8 @@ export function createSurfaceMaterial(
 ): THREE.MeshStandardMaterial {
   const uniforms = makeUniforms(opts.opacity ?? DEFAULT_OPACITY[kind])
   const water = kind === 'water'
+  // The two that meet at the shore read it from one picture (water-field).
+  const shore = water || kind === 'sand'
   // Water is animated and cannot come from a static tile; the rest share the
   // three baked maps between every layer and the terrain.
   // Water's map is a wave field rather than a granular detail map, but it is
@@ -671,7 +585,7 @@ export function createSurfaceMaterial(
   }
   material.name = `surface-${kind}`
   material.userData.uniforms = uniforms
-  material.userData.animated = water
+  material.userData.animated = shore
   // Without this, three reuses one compiled program for every material that
   // looks alike — and all four of these look alike to the cache key.
   material.customProgramCacheKey = () => `surface-${kind}`
@@ -680,9 +594,10 @@ export function createSurfaceMaterial(
     Object.assign(shader.uniforms, uniforms)
     shader.uniforms.uDetail = { value: detail }
     if (kind === 'asphalt') shader.uniforms.uStreetGlow = STREET_GLOW
+    if (shore) Object.assign(shader.uniforms, FIELD_UNIFORMS)
     // Greenery carries a second map: scrub and heath are bushes, not long grass.
     shader.uniforms.uShrub = { value: surfaceTexture(kind === 'grass' ? 'shrub' : 'grass') }
-    const v = vertexInjection(water)
+    const v = vertexInjection(water, shore)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${v.head}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${v.body}`)
@@ -705,7 +620,7 @@ export function createSurfaceMaterial(
       ${NOISE_GLSL}
       ${water ? '' : HEX_TILE_GLSL}
       ${water ? '' : SURFACE_FN_GLSL}
-      ${water ? WATER_GLSL : ''}
+      ${water ? WATER_GLSL : kind === 'sand' ? BEACH_GLSL : ''}
     `
 
     let f = shader.fragmentShader.replace('#include <common>', `#include <common>\n${declarations}`)
@@ -755,7 +670,13 @@ export function createSurfaceMaterial(
         float settled = uMapWaterMode < 0.5 ? 0.0
           : smoothstep(${WATER_SETTLES_M[0].toFixed(1)}, ${WATER_SETTLES_M[1].toFixed(1)}, length(vViewPosition));
         if (uMapWaterMode > 1.5) diffuseColor.a *= 1.0 - settled;
-        else outgoingLight = mix(outgoingLight, uMapWater, settled);
+        else {
+          // The shore and its foam stay; and inside the field so does some of the sky.
+          vec3 paint = mix(uMapWater * w.shade, vec3(min(1.0, 1.35 * dot(uMapWater, vec3(0.2126, 0.7152, 0.0722)))), w.foam * 0.85);
+          // Never brighter than a pale sky: a spark that size is a whole wave face.
+          vec3 lit = min(outgoingLight, paint * 2.2 + 0.05);
+          outgoingLight = mix(outgoingLight, mix(paint, lit, 0.30 * fieldAt().near), settled);
+        }
         #include <opaque_fragment>
       `)
     } else {
@@ -768,6 +689,7 @@ export function createSurfaceMaterial(
             vec3(0.5)
           #endif
         );
+        ${kind === 'sand' ? 'beach(surf, vSurf, uTime);' : ''}
         diffuseColor.rgb = surf.albedo;
         diffuseColor.a = uOpacity;
       `)

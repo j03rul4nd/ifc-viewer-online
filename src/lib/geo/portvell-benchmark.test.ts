@@ -75,8 +75,9 @@ describe('Port Vell benchmark · the survey reaches the parser', () => {
       // column below on purpose: "consumed" and "unrecognised" are different
       // problems and merging them hides the second behind the first.
       'coastline-consumed-into-sea': 9,
-      // Was 57: the 23 barriers, 4 tree rows, 7 car parks and a court are drawn now.
-      'no-classifier-claims-it': 22,
+      // Was 57: the 23 barriers, 4 tree rows, 7 car parks and a court are drawn now,
+      // and the 2 marinas say where the boats lie.
+      'no-classifier-claims-it': 20,
     })
   })
 })
@@ -130,8 +131,6 @@ describe('Port Vell benchmark · what the harbour is made of', () => {
     expect(ignored).toEqual([
       // Port Vell's own landuse polygon: the harbour, as a place.
       'harbourLanduse(1)',
-      // Marina Vela and Marina Port Vell, both within sight of the model.
-      'marinas(2)',
     ])
     // Walls, fences, bollards and handrails were on this list — not even
     // requested — and so were the four `natural=tree_row` ways, which the

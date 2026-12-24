@@ -15,7 +15,7 @@
 import * as THREE from 'three'
 
 export type MonumentShape =
-  | 'arch' | 'column' | 'obelisk' | 'chimney' | 'tower' | 'watertower' | 'lattice' | 'lighthouse' | 'monument'
+  | 'arch' | 'column' | 'obelisk' | 'chimney' | 'tower' | 'watertower' | 'lattice' | 'lighthouse' | 'monument' | 'tank' | 'silo'
 
 type P = readonly [number, number]
 
@@ -54,6 +54,9 @@ export function monumentShape(tags: Record<string, string> | undefined): Monumen
   if (made === 'lighthouse') return 'lighthouse'
   if (made === 'water_tower' || building === 'water_tower') return 'watertower'
   if (made === 'campanile') return 'tower'
+  // Steel drums with nobody inside: extruded as buildings they got storeys and windows.
+  if (/^(storage_tank|gasometer)$/.test(made) || building === 'storage_tank') return 'tank'
+  if (made === 'silo' || building === 'silo') return 'silo'
   const towerType = (t['tower:type'] ?? '').toLowerCase().split(';')
   if (made === 'tower' || (historic === 'tower' && PLAIN_BUILDING.has(building))) {
     const iron = /iron|steel|metal/.test(`${t['building:material'] ?? ''} ${t['material'] ?? ''}`.toLowerCase())
@@ -101,6 +104,9 @@ export function estimatedMonumentHeightM(shape: MonumentShape, ring: ReadonlyArr
     case 'lattice': return at(3, 15, 80)
     case 'arch': return at(1.6, 8, 40)
     case 'monument': return at(1.35, 3, 24)
+    // A big tank is flat and a small one stands up: the plate limits the height, not the width.
+    case 'tank': return Math.min(18, Math.max(3, 2.2 * Math.sqrt(r * 2)))
+    case 'silo': return at(3.2, 8, 35)
   }
 }
 
@@ -332,6 +338,22 @@ export function monumentGeometry(shape: Exclude<MonumentShape, 'arch'>, ring: Re
       s.loft(square(f, half(0.92) * 0.9), H * 0.912, square(f, half(1) * 0.25), H)
       break
     }
+    case 'tank': {
+      // Plates in courses, a wind girder under the rim, a shallow cone and its vent.
+      const n = r > 12 ? 36 : r > 4 ? 24 : 14, ring = (k: number) => circle(c.x, c.y, r * k, n), courses = Math.max(2, Math.round(H / 2.4))
+      for (let i = 0; i < courses; i++) s.loft(ring(1), i === 0 ? -FOOT_M : (H * i) / courses, ring(1), (H * (i + 1)) / courses, i % 2 ? 0.95 : 1, true)
+      const lip = Math.min(0.03, 0.35 / r)
+      s.block(ring(1 + lip), H - 0.55, H - 0.35, { round: true, under: true, shade: 0.9 })
+      s.loft(ring(1), H, ring(0.12), H + r * 0.09, 0.93, true)
+      s.block(ring(0.12), H + r * 0.09, H + r * 0.09 + 0.5, { round: true, shade: 0.8 })
+      break
+    }
+    case 'silo': {
+      s.loft(round(1), -FOOT_M, round(1), H * 0.92, 1, true)
+      s.loft(round(1), H * 0.92, round(0.18), H * 0.985, 0.9, true)
+      s.block(round(0.18), H * 0.985, H, { round: true, shade: 0.75 })
+      break
+    }
     case 'monument': {
       // A plinth with the surveyed outline, then tiers narrowing to a finial.
       // The outline keeps the monument's own plan; the rest says "stone, worked,
@@ -400,4 +422,6 @@ export const MONUMENT_TONES: Readonly<Record<MonumentShape, readonly [number, nu
   chimney: [0.62, 0.47, 0.39],
   lighthouse: [0.84, 0.83, 0.80],
   lattice: [0.40, 0.36, 0.32],
+  tank: [0.80, 0.80, 0.77],
+  silo: [0.72, 0.72, 0.69],
 }

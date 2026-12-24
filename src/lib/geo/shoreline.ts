@@ -45,7 +45,7 @@ const isCut = (a: P, b: P): boolean =>
   (Math.abs(a.x - b.x) < 0.02 || Math.abs(a.y - b.y) < 0.02) && Math.hypot(a.x - b.x, a.y - b.y) > 20
 
 /** A piece of shore, the water on the left of a → b. */
-export interface ShoreEdge { a: P; b: P; levelM: number; ring: number }
+export interface ShoreEdge { a: P; b: P; levelM: number; ring: number; sea?: boolean }
 
 /** Edges of the water that are a shore: with land on one side. */
 export function shoreEdges(
@@ -68,7 +68,7 @@ export function shoreEdges(
         // The water on the left of a → b.
         const a = at(k / n), b = at((k + 1) / n)
         const levelM = body.levelAt?.(m.x, m.y) ?? body.levelM
-        out.push(left ? { a, b, levelM, ring } : { a: b, b: a, levelM, ring })
+        out.push(left ? { a, b, levelM, ring, sea: body.isSea } : { a: b, b: a, levelM, ring, sea: body.isSea })
       }
     }
   }

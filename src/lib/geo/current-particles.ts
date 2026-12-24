@@ -27,6 +27,7 @@ import * as THREE from 'three'
 import type { OsmFeature } from './osm-features'
 import { latLonToNormalized } from './geo-math'
 import { isSeaCut } from './coastline'
+import { FIELD_FRAGMENT_PARS, FIELD_UNIFORMS, FIELD_VERTEX_PARS } from './water-field'
 import { groundFrameFor, waterLevelM, waterSurfacesFor, type LayerMeshOptions } from './osm-scene'
 import { SEA_CURRENT } from './water-exposure'
 import { coastProfileAt } from '../../features/flood/core/coastal'
@@ -78,7 +79,10 @@ uniform float uViewportH;
 uniform float uPixelRatio;
 uniform float uPull;
 varying float vFade;
+varying float vMode;
+${FIELD_VERTEX_PARS}
 void main() {
+  vMode = aMode;
   vec3 p;
   if (aMode > 1.5 && uLive > 0.5) {
     // The real current: every speck drifts the same way, looping over a
@@ -95,6 +99,7 @@ void main() {
     vFade = aMode < 0.5 ? 0.35 + 0.65 * sin(3.14159265 * f) : 0.75;
   }
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  vField = ( uFieldM * ( modelMatrix * vec4( p, 1.0 ) ) ).xy;
   // Pulled uPull scene metres toward the eye along its own line of sight:
   // the same place on screen, a few metres ahead in depth. The surface a
   // speck floats on — a coarse DEM's drape over the sea reads a metre or
@@ -104,7 +109,8 @@ void main() {
   // From high up a speck is a pixel and a coast has thousands: they stop
   // telling a current and become white noise on the water. Gone by a kilometre.
   vFade *= 1.0 - smoothstep(400.0, 1000.0, dist);
-  mv.xyz *= max(0.0, dist - uPull) / max(dist, 1e-6);
+  // Up close a pull of metres lifts it over a pier's deck and the boats at it.
+  mv.xyz *= 1.0 - min(uPull / max(dist, 1e-6), 0.008);
   gl_Position = projectionMatrix * mv;
   // A speck of foam about uWorldSize across, in pixels at its distance —
   // legible from a district-wide view, not a blot up close.
@@ -114,8 +120,14 @@ void main() {
 `
 const FRAG = /* glsl */`
 varying float vFade;
+varying float vMode;
 uniform float uOpacity;
+${FIELD_FRAGMENT_PARS}
 void main() {
+  // Off the shore: they swing along it, and it bends.
+  // And none in a harbour or a pond, where nothing runs: only open water and rivers.
+  Shore shore = fieldAt();
+  if (shore.near > 0.0 && (shore.d < 3.0 || (vMode > 0.5 && shore.fetch < 0.45))) discard;
   vec2 d = gl_PointCoord - vec2(0.5);
   float r = length(d);
   if (r > 0.5) discard;
@@ -309,6 +321,7 @@ export function buildCurrentParticles(
   geometry.computeBoundingSphere()
 
   const uniforms = {
+    ...FIELD_UNIFORMS,
     uTime: { value: 0 },
     // In SCENE metres: the model-view matrix already carries the map's scale.
     uWorldSize: { value: 1.6 },
