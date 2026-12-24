@@ -33,7 +33,8 @@ export class InventedIfc {
   id() { let v = ++this.g, s = ''; for (let i = 0; i < 6; i++) { s = GUID[v % 64] + s; v = Math.floor(v / 64) } return `'0Invented0000000${s}'` }
   rel(a, bs) { this.add(`IFCRELAGGREGATES(${this.id()},$,$,$,${a},(${bs.join(',')}))`) }
   storey(name, elevation) {
-    const e = f(elevation), s = { ref: this.add(`IFCBUILDINGSTOREY(${this.id()},$,'${name}',$,$,${this.place},$,$,.ELEMENT.,${e})`), items: [] }
+    const e = f(elevation), at = this.add(`IFCLOCALPLACEMENT(${this.place},${this.add(`IFCAXIS2PLACEMENT3D(${this.add(`IFCCARTESIANPOINT((0.,0.,${e}))`)},${this.z},${this.x})`)})`)
+    const s = { ref: this.add(`IFCBUILDINGSTOREY(${this.id()},$,'${name}',$,$,${at},$,$,.ELEMENT.,${e})`), items: [] }
     this.byStorey.push(s); this.now = s; return s
   }
   colour(rgb) {

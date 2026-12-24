@@ -435,7 +435,10 @@ export class ModelGroundRaster {
     }
     const outers: Array<{ outer: Pt[]; holes: Pt[][] }> = [], holes: Pt[][] = []
     for (const r of traceRings(grid, this.w, this.h)) {
-      const simple = simplifyRing(r.map(([i, j]) => ({ x: i, y: j })), 1.05)
+      const cells = r.map(([i, j]) => ({ x: i, y: j }))
+      // Square to the drawing, as most openings are: straight sides, not a slant over every jog.
+      const square = squared(cells)
+      const simple = square.length <= 24 ? square : simplifyRing(cells, 1.05)
       const ring = simple.map((p) => this.world(this.u0 + snap(p.x, us), this.v0 + snap(p.y, vs)))
       const a = area(ring)
       if (Math.abs(a) < 0.04) continue
@@ -448,6 +451,29 @@ export class ModelGroundRaster {
     }
     return outers
   }
+}
+
+/** A ring of cell sides with its jogs of a cell or two straightened: the longer side keeps its line. */
+export function squared(ring: ReadonlyArray<Pt>, jog = 2): Pt[] {
+  let p = ring.map((q) => ({ ...q }))
+  for (let guard = 0; guard < 4000; guard++) {
+    p = p.filter((q, i) => { const o = p[(i + p.length - 1) % p.length]; return q.x !== o.x || q.y !== o.y })
+    p = p.filter((q, i) => {
+      const o = p[(i + p.length - 1) % p.length], n = p[(i + 1) % p.length]
+      return !((o.x === q.x && q.x === n.x) || (o.y === q.y && q.y === n.y))
+    })
+    const n = p.length
+    if (n <= 4) break
+    let best = -1, len = jog + 0.01
+    for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], l = Math.abs(a.x - b.x) + Math.abs(a.y - b.y); if (l < len) { len = l; best = i } }
+    if (best < 0) break
+    const o = p[(best + n - 1) % n], a = p[best], b = p[(best + 1) % n], e = p[(best + 2) % n], flat = a.y === b.y
+    const before = Math.abs(o.x - a.x) + Math.abs(o.y - a.y), after = Math.abs(e.x - b.x) + Math.abs(e.y - b.y)
+    // The side before and the side after come onto one line.
+    if (flat) { if (before >= after) { b.x = a.x; e.x = a.x } else { a.x = b.x; o.x = b.x } }
+    else if (before >= after) { b.y = a.y; e.y = a.y } else { a.y = b.y; o.y = b.y }
+  }
+  return p
 }
 
 export function area(ring: ReadonlyArray<Pt>): number {

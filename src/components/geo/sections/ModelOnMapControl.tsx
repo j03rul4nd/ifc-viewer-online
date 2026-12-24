@@ -10,6 +10,7 @@ import { useGeoStore } from '../../../stores/geoStore'
 import { useSceneStore } from '../../../stores/sceneStore'
 import { useValidationStore } from '../../../stores/validationStore'
 import type { FacilityKind } from '../../../lib/geo/context-suppression'
+import type { HiddenByModel } from '../../../lib/geo/model-context'
 import { CHOOSABLE_KINDS, modelKind } from '../../../lib/geo/model-kind'
 import { proposeHeight, type HeightProposal } from '../../../lib/geo/model-fit'
 import type { GeoPlacement } from '../../../lib/geo/geo-types'
@@ -52,6 +53,16 @@ export function ModelOnMapControl() {
     })()
     return () => { gone = true }
   }, [mapOn, s.editing, depth, kind, s.placement, ctl])
+
+  // One row for one thing: a track or a tunnel is mapped in many pieces.
+  const rows = useMemo(() => {
+    const by = new Map<string, { first: HiddenByModel; ids: string[] }>()
+    for (const h of s.hidden) {
+      const key = `${h.kind}|${h.why}|${h.name ?? h.label ?? ''}|${h.kept ? 1 : 0}`, row = by.get(key)
+      if (row) row.ids.push(h.id); else by.set(key, { first: h, ids: [h.id] })
+    }
+    return [...by.values()]
+  }, [s.hidden])
 
   if (!mapOn || !active) return null
   const reason = read?.reasons[0]
@@ -113,16 +124,16 @@ export function ModelOnMapControl() {
         <Expander open={open} onToggle={() => setOpen((v) => !v)} label={t('modelOnMap.hidden', { count: gone })}>
           <Hint>{t('modelOnMap.hiddenHint')}</Hint>
           <div className="flex flex-col gap-1 max-h-[180px] overflow-y-auto">
-            {s.hidden.slice(0, SHOWN_AT_ONCE).map((h) => (
+            {rows.slice(0, SHOWN_AT_ONCE).map(({ first: h, ids }) => (
               <div key={h.id} className="flex items-center gap-1.5 px-1.5 py-1 rounded-[7px] border border-[var(--border)] bg-[var(--surface-2)]">
                 <div className="min-w-0 flex-1 flex flex-col">
                   <span className={`truncate text-[10.5px] ${h.kept ? 'text-[var(--text-faint)]' : 'text-[var(--text-dim)]'}`}>
-                    {h.name ?? h.label ?? t(`layers.osm.${h.kind}`)}
+                    {h.name ?? h.label ?? t(`layers.osm.${h.kind}`)}{ids.length > 1 && ` × ${ids.length}`}
                   </span>
                   <span className="text-[9px] leading-snug text-[var(--text-faint)]">{t(`modelOnMap.why.${h.why}`)}</span>
                 </div>
                 <button
-                  onClick={() => s.keepFeature(h.id, !h.kept)}
+                  onClick={() => { for (const id of ids) s.keepFeature(id, !h.kept) }}
                   className="shrink-0 px-1.5 py-0.5 rounded-[6px] text-[10px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
                 >
                   {h.kept ? t('modelOnMap.hideAgain') : t('layers.hiddenRestore')}
@@ -130,7 +141,7 @@ export function ModelOnMapControl() {
               </div>
             ))}
           </div>
-          {s.hidden.length > SHOWN_AT_ONCE && <Hint>{t('modelOnMap.more', { count: s.hidden.length - SHOWN_AT_ONCE })}</Hint>}
+          {rows.length > SHOWN_AT_ONCE && <Hint>{t('modelOnMap.more', { count: rows.length - SHOWN_AT_ONCE })}</Hint>}
         </Expander>
       )}
     </>

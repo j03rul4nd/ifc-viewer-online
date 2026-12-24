@@ -9,7 +9,7 @@
 // Reads geometry, touches nothing.
 
 import * as THREE from 'three'
-import type { Steps } from './sliced'
+import type { Steps } from './steps'
 
 /** Laid on the ground: everything else over it is furniture, or a deck. */
 const RISE_M = 0.8

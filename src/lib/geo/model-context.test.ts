@@ -38,6 +38,8 @@ describe('what gives way to a model under a street', () => {
   it('takes the mapped mouth beside its own and leaves the one across the square', () => {
     expect(why(mouth('n3', 41, 6))).toEqual({ why: 'mouth', modelId: 'm1' })
     expect(why(mouth('n4', -36, 14))).toBeNull()
+    // Over the hall, where the model has a whole roof: the mapped shaft would come down through it.
+    expect(why(mouth('n6', -20, 0))).toEqual({ why: 'mouth', modelId: 'm1' })
   })
   it('takes the track and the passage it contains, never the road tunnel beside them', () => {
     const way = (id: string, kind: string, functional: string): OsmFeature =>

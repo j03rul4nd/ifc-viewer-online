@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ModelGroundRaster, area, drawingAngle, insideRing, type ModelGround } from './model-ground'
+import { ModelGroundRaster, area, drawingAngle, insideRing, squared, type ModelGround } from './model-ground'
 
 type T = number[]
 const TURN = 0.62
@@ -65,6 +65,12 @@ describe('how a model meets the street', () => {
     const [r] = look(station).rings
     expect(r.outer).toHaveLength(4)
     expect(r.areaM2).toBeCloseTo(8.2 * 2.6, 0)
+  })
+  it('straightens the jogs of a cell and keeps the corners that are corners', () => {
+    const jogged = [[0, 0], [20, 0], [20, 1], [40, 1], [40, 15], [39, 15], [39, 20], [0, 20]].map(([x, y]) => ({ x, y }))
+    expect(squared(jogged)).toHaveLength(4)
+    const ell = [[0, 0], [40, 0], [40, 10], [15, 10], [15, 20], [0, 20]].map(([x, y]) => ({ x, y }))
+    expect(squared(ell)).toEqual(ell)
   })
   it('does not open a second flight that stays inside', () => {
     const g = look([...station, ['IFCSTAIR', stairs(-15, -8, -4, -2, -3, -6)]])

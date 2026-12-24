@@ -63,7 +63,7 @@ export interface ModelFootprint {
    * when the model's geometry could not be read: the outline then speaks for all.
    */
   level?: ModelLevel
-  /** Under the ground this model is a station or a hall: the road tunnel beside it is another work. */
+  /** Under the ground this model is a station or a hall: it holds tracks and ways down, not the road tunnel beside it. */
   noRoads?: boolean
   /** Which model, for whoever has to say why something went. */
   modelId?: string
@@ -508,6 +508,8 @@ export function explainSuppression(
         const reach = (f.mouthReachN ?? 0) * (access.lift ? 0.25 : 1)
         if (f.mouths!.some((m) => at.some((p) => Math.hypot(p.x - m.x, p.y - m.y) <= reach))) return { why: 'mouth', modelId: f.modelId }
       }
+      // Its shaft would come down through the roof of the hall the model draws, unbroken there.
+      for (const f of prepared) if (f.noRoads && at.some((p) => pointInPolygon(p, f.poly))) return { why: 'mouth', modelId: f.modelId }
     }
     const clashes = clashesAt(feature)
     // Projected once, and only when it comes near a model: a district has a
