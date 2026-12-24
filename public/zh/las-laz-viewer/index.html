@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAS、LAZ 与 COPC 在线查看器 — 免费，在浏览器中打开</title>
+  <meta name="description" content="在浏览器中打开 LAS、LAZ 和 COPC 点云，按分类、高度或强度着色，读取坐标，并加入 IFC 模型。扫描文件不会上传。免费，无需账号。" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+  <meta property="og:title" content="LAS、LAZ 与 COPC 在线查看器 — 免费，在浏览器中打开" />
+  <meta property="og:description" content="在浏览器中打开 LAS、LAZ 和 COPC 点云，按分类、高度或强度着色，读取坐标，并加入 IFC 模型。扫描文件不会上传。免费，无需账号。" />
+  <meta property="og:site_name" content="IFC Viewer Online" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="960" />
+  <meta property="og:image:alt" content="浏览器查看器中巴黎圣母院及周边街道的 COPC 点云，按分类着色：建筑为浅橙色，植被为绿色，地面为棕色，右侧是点云面板和着色按钮" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LAS、LAZ 与 COPC 在线查看器 — 免费，在浏览器中打开" />
+  <meta name="twitter:description" content="在浏览器中打开 LAS、LAZ 和 COPC 点云，按分类、高度或强度着色，读取坐标，并加入 IFC 模型。扫描文件不会上传。免费，无需账号。" />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg" />
+  <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+  <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+  <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+  <link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+  <link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+  <link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+  <link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+  <link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+  <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+  <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/images/landings/las-laz-copc-viewer-colour-by-classification-zh-800.webp 800w, /images/landings/las-laz-copc-viewer-colour-by-classification-zh-1600.webp 1600w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/fonts.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.ifcvieweronline.eu/zh/las-laz-viewer/",
+      "url": "https://www.ifcvieweronline.eu/zh/las-laz-viewer/",
+      "name": "LAS、LAZ 与 COPC 在线查看器 — 免费，在浏览器中打开",
+      "description": "在浏览器中打开 LAS、LAZ 和 COPC 点云，按分类、高度或强度着色，读取坐标，并加入 IFC 模型。扫描文件不会上传。免费，无需账号。",
+      "inLanguage": "zh",
+      "isPartOf": {
+        "@id": "https://www.ifcvieweronline.eu/"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg#image"
+      },
+      "dateModified": "2026-12-24"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "IFC Viewer Online",
+      "url": "https://www.ifcvieweronline.eu/",
+      "applicationCategory": "AEC / BIM software",
+      "operatingSystem": "Any (web browser)",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "screenshot": [
+        "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg",
+        "https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-zh.jpg"
+      ]
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg",
+      "width": 1600,
+      "height": 960,
+      "name": "浏览器查看器中巴黎圣母院及周边街道的 COPC 点云，按分类着色：建筑为浅橙色，植被为绿色，地面为棕色，右侧是点云面板和着色按钮",
+      "caption": "巴黎圣母院一带的 COPC 文件，按分类着色。文件共有 1,498,742 个点；面板显示的是目前已加载的点数。扫描来源：",
+      "inLanguage": "zh",
+      "representativeOfPage": true,
+      "creator": {
+        "@type": "Organization",
+        "name": "IFC Viewer Online",
+        "url": "https://www.ifcvieweronline.eu/"
+      },
+      "creditText": "IFC Viewer Online · IGN – LiDAR HD, Licence Ouverte Etalab 2.0",
+      "copyrightNotice": "© 2026 IFC Viewer Online · IGN – LiDAR HD, Licence Ouverte Etalab 2.0",
+      "license": "https://www.ifcvieweronline.eu/terms/",
+      "acquireLicensePage": "https://www.ifcvieweronline.eu/terms/"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-zh.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-zh.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-zh.jpg",
+      "width": 1600,
+      "height": 960,
+      "name": "一块场地的 LAS 测量数据，包含树木和相邻立面，结构 IFC 模型位于扫描中的正确位置；“位置”选项卡显示已按 EPSG:25831 地理配准",
+      "caption": "我们的示例测量数据（合成，150,000 个点）与同一场地的结构 IFC。两者都声明 EPSG:25831，因此扫描会自动落在模型上。",
+      "inLanguage": "zh",
+      "creator": {
+        "@type": "Organization",
+        "name": "IFC Viewer Online",
+        "url": "https://www.ifcvieweronline.eu/"
+      },
+      "creditText": "IFC Viewer Online",
+      "copyrightNotice": "© 2026 IFC Viewer Online",
+      "license": "https://www.ifcvieweronline.eu/terms/",
+      "acquireLicensePage": "https://www.ifcvieweronline.eu/terms/"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "我的扫描会上传吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。LAS、LAZ 和 COPC 文件在您的浏览器标签页中读取。放在旁边的 IFC 也不会上传，除非您选择发送或转换它。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "不转换成 LAS 能打开 LAZ 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以，最大 600 MB。更大的文件请另存为 COPC，它是分块读取的。少数旧的 LAZ 文件使用查看器无法读取的压缩方式；查看器会提示您，重新保存为 LAS 或 COPC 即可。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "没有 IFC 能打开扫描吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。扫描会单独放置，您可以着色、按高度裁剪并读取坐标。测量距离需要场景中有 IFC。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么面板显示的点比文件少？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "COPC 会在您靠近时加载更多点。超过 2000 万个点的 LAS 或 LAZ 只读取到这个数量。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "免费吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "免费。打开、着色和对齐扫描都是免费的，也不需要账号。"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "IFC Viewer Online",
+          "item": "https://www.ifcvieweronline.eu/zh/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "LAS 与 LAZ 查看器",
+          "item": "https://www.ifcvieweronline.eu/zh/las-laz-viewer/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--lc-canvas); color: var(--lc-text); font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Noto Sans', sans-serif; line-height: 1.55; }
+    a { color: inherit; }
+    main a { color: var(--lc-accent-text); text-underline-offset: 3px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 56px 0 24px; }
+    .badge { font-size: 14px; color: var(--lc-text-2); margin-bottom: 18px; }
+    h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 20px; max-width: 18ch; }
+    h1 span { display: block; color: var(--lc-text-2); font-weight: 600; font-size: 0.62em; line-height: 1.25; letter-spacing: -0.015em; margin-top: 10px; }
+    .lead { font-size: 18px; line-height: 1.6; color: var(--lc-text-2); max-width: 640px; margin-bottom: 28px; }
+    .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    .btn { display: inline-flex; align-items: center; min-height: 48px; background: var(--lc-accent); color: var(--lc-on-accent); padding: 0 24px; border: 0; border-radius: var(--r-ctl); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { filter: brightness(1.1); }
+    main a.btn { color: var(--lc-on-accent); }
+    .alt { font-size: 15px; }
+    .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
+    .shot { margin: 40px 0 0; }
+    .clip video { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
+    .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
+    .hero + .section { margin-top: 40px; }
+    .label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--lc-accent-text); text-transform: uppercase; margin-bottom: 10px; }
+    h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 12px; max-width: 26ch; }
+    .sub { font-size: 16px; color: var(--lc-text-2); margin-bottom: 28px; max-width: 720px; }
+    h2 + .cols, h2 + .table-wrap, h2 + .prose, h2 + .steps, h2 + .shot, h2 + .form, h2 + .faq { margin-top: 28px; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .col { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); padding: 22px 24px; }
+    .col h3 { font-size: 16px; font-weight: 650; margin-bottom: 12px; }
+    .col ul { list-style: none; display: grid; gap: 10px; }
+    .col li { font-size: 15px; color: var(--lc-text-2); padding-left: 16px; position: relative; }
+    .col li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: var(--lc-text-3); }
+    .table-wrap { border: 1px solid var(--lc-line); border-radius: var(--r-media); overflow: hidden; background: var(--lc-panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    thead th { text-align: left; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--lc-text-3); padding: 12px 18px; border-bottom: 1px solid var(--lc-line); }
+    tbody th { text-align: left; font-weight: 600; color: var(--lc-text); padding: 14px 18px; vertical-align: top; width: 18%; min-width: 150px; }
+    td { padding: 14px 18px; vertical-align: top; color: var(--lc-text-2); }
+    tbody tr + tr th, tbody tr + tr td { border-top: 1px solid var(--lc-line); }
+    table.cmp td:last-child { color: var(--lc-text); }
+    .after, .prose { font-size: 16px; color: var(--lc-text-2); max-width: 720px; }
+    .after { margin-top: 18px; }
+    .prose + .prose { margin-top: 14px; }
+    .src { font-size: 13px; color: var(--lc-text-3); margin-top: 18px; max-width: 720px; }
+    main .src a { color: var(--lc-text-2); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .steps li { counter-increment: step; border-top: 2px solid var(--lc-line); padding-top: 14px; }
+    .steps li::before { content: counter(step); font-size: 13px; font-weight: 600; color: var(--lc-accent-text); }
+    .steps h3 { font-size: 16px; font-weight: 650; margin: 4px 0 6px; }
+    .steps p { font-size: 15px; color: var(--lc-text-2); }
+    .faq { border: 1px solid var(--lc-line); border-radius: var(--r-media); background: var(--lc-panel); }
+    .faq div { padding: 20px 24px; }
+    .faq div + div { border-top: 1px solid var(--lc-line); }
+    .faq h3 { font-size: 16px; font-weight: 650; margin-bottom: 6px; }
+    .faq p { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .form { display: grid; gap: 16px; max-width: 720px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .form label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
+    .form input, .form select, .form textarea { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-ctl); padding: 10px 12px; min-height: 44px; width: 100%; }
+    .form .btn { justify-self: start; }
+    .form-note { font-size: 14px; color: var(--lc-text-3); }
+    .related { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; font-size: 15px; }
+    .bottom { padding: 56px 0 64px; border-top: 1px solid var(--lc-line); }
+    .bottom p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 24px; }
+    footer { border-top: 1px solid var(--lc-line); padding: 24px 0; }
+    .links { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 10px; }
+    .links a { font-size: 14px; text-decoration: none; }
+    .copy { font-size: 13px; }
+    main a:focus-visible, .btn:focus-visible, .form :focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; border-radius: var(--r-ctl); }
+    @media (max-width: 700px) {
+      .container { padding: 0 16px; }
+      .hero { padding-top: 36px; }
+      .section { padding: 44px 0; }
+      table.cmp thead { display: none; }
+      table.cmp tr, table.cmp th, table.cmp td { display: block; width: auto; }
+      table.cmp tbody th { padding-bottom: 4px; }
+      table.cmp td { padding-top: 4px; padding-bottom: 10px; }
+      table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
+      table.facts tbody th { width: 34%; min-width: 0; }
+      table.facts thead { display: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
+
+    @media (min-width: 1000px) {
+      main section.hero .split .shot { width: calc(50vw - 24px); }
+      main section.hero .split .shot img { height: auto; border-right: 1px solid var(--lc-line); border-radius: var(--r-media); }
+    }
+  </style>
+  <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <style data-landing-chrome>
+:root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
+:root{--r-ctl:8px;--r-media:10px}
+
+.lc-top.sn{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--r-ctl:8px;--sn-h:64px;--sn-hover:color-mix(in srgb,var(--lc-ink) 6%,transparent);--sn-in:cubic-bezier(.22,1,.36,1);--sn-sheet:cubic-bezier(.32,.72,0,1);color-scheme:dark;position:sticky;top:0;z-index:50;display:block;margin:0;padding:0;width:auto;max-width:none;text-align:left;background:var(--lc-canvas);border:0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:15px;line-height:1.3;letter-spacing:normal;-webkit-tap-highlight-color:transparent}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sn *{box-sizing:border-box}
+.sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
+.sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
+.sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
+.sn details.sn-d{position:relative;margin:0;padding:0;border:0;border-radius:0;background:none}
+.sn .sn-nav>details{display:flex;align-items:stretch}
+.sn .sn-d>summary{list-style:none;cursor:pointer;margin:0;-webkit-user-select:none;user-select:none}
+.sn .sn-d>summary::-webkit-details-marker{display:none}
+.sn .sn-d>summary::before{content:none}
+.sn .sn-s,.sn .sn-d>summary.sn-s{position:relative;display:inline-flex;align-items:center;gap:4px;height:100%;padding:0 13px;border:0;background:none;color:var(--lc-text-2);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:color 160ms ease}
+.sn .sn-s svg{margin-right:-3px;opacity:.7;transition:transform 240ms var(--sn-in)}.sn .sn-d[open]>.sn-s svg{transform:rotate(180deg)}
+.sn .sn-d[open]>.sn-s,.sn .sn-s.sn-here,.sn .sn-s[aria-current]{color:var(--lc-text)}
+.sn .sn-s::after,.sn .sn-d>summary.sn-s::after{content:"";position:absolute;left:13px;right:13px;bottom:14px;width:auto;height:2px;margin:0;border:0;border-radius:1px;background:var(--lc-accent-text);transform:scaleX(0);transform-origin:0 50%;transition:transform 240ms var(--sn-in)}
+.sn .sn-d>summary.sn-s.sn-here::after,.sn a.sn-s[aria-current]::after{transform:none}
+.sn .sn-pop{position:absolute;top:calc(100% + 7px);left:-3px;z-index:1;width:336px;padding:6px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel);box-shadow:0 1px 2px color-mix(in srgb,var(--lc-shadow) 8%,transparent),0 20px 44px -18px color-mix(in srgb,var(--lc-shadow) 38%,transparent);transform-origin:48px 0}
+.sn ul{list-style:none;margin:0;padding:0}.sn li{margin:0;padding:0}
+.sn li>a{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 12px;border-radius:9px;color:var(--lc-text);font-size:14px;font-weight:550;line-height:1.35;text-decoration:none;transition:background-color 120ms ease}
+.sn li>a small{margin-top:1px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.4}
+.sn li>a[aria-current]{color:var(--lc-accent-text)}
+.sn .sn-pop li>a[aria-current]{background:color-mix(in srgb,var(--lc-accent) 10%,transparent)}
+.sn .sn-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sn .sn-wide{display:flex;align-items:center;gap:2px;margin-right:6px}
+.sn .sn-icon,.sn .sn-d>summary.sn-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--lc-text-2);cursor:pointer}
+.sn .sn-lang{position:relative;display:inline-flex;align-items:center;gap:12px;margin:0;color:var(--lc-text-2)}.sn .sn-lang[hidden]{display:none}
+.sn .sn-lang>svg{position:absolute;right:9px;top:50%;margin-top:-8px;opacity:.7;pointer-events:none}
+.sn .sn-wide .sn-lang>span{display:none}
+.sn .sn-lang select{-webkit-appearance:none;appearance:none;field-sizing:content;height:36px;width:auto;max-width:140px;margin:0;padding:0 28px 0 10px;border:0;border-radius:var(--r-ctl);background:none;color:inherit;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.sn .sn-lang option{background-color:var(--lc-panel);color:var(--lc-text)}
+.sn a.sn-acc{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:var(--r-ctl);color:var(--lc-text);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn a.sn-acc[aria-current]{color:var(--lc-accent-text)}
+.sn a.sn-cta{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn .sn-short,.sn .sn-m,.sn .sn-has,.sn a.sn-acc.sn-has{display:none}
+:root[data-acct="in"] .sn .sn-out,:root[data-acct="off"] .sn .sn-out{display:none}
+:root[data-acct="in"] .sn a.sn-acc.sn-has{display:inline-flex}:root[data-acct="in"] .sn .sn-card.sn-has{display:block}
+.sn a:focus-visible,.sn summary:focus-visible,.sn button:focus-visible,.sn select:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+.sn .sn-nav .sn-s:focus-visible{outline-offset:-6px;border-radius:12px}
+@media (hover:hover){
+.sn .sn-s:hover{color:var(--lc-text)}.sn .sn-lang:hover{color:var(--lc-text)}
+.sn a.sn-acc:hover,.sn .sn-icon:hover,.sn .sn-lang select:hover,.sn li>a:not([aria-current]):hover{background-color:var(--sn-hover)}
+.sn .sn-icon:hover{color:var(--lc-text)}
+.sn a.sn-cta:hover,.sn a.sn-main:hover{filter:brightness(.92)}
+.sn a.sn-btn:not(.sn-main):hover{background-color:var(--sn-hover)}
+}
+.sn .sn-bars path{transform-origin:12px 12px;transition:transform 280ms var(--sn-sheet),opacity 120ms ease}
+.sn .sn-m[open] .sn-bars path:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.sn .sn-m[open] .sn-bars path:nth-child(2){opacity:0;transform:scaleX(.3)}
+.sn .sn-m[open] .sn-bars path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.sn .sn-sheet{position:absolute;top:100%;left:0;right:0;height:calc(100vh - var(--sn-h));height:calc(100dvh - var(--sn-h));overflow-y:auto;overscroll-behavior:contain;padding:12px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--lc-canvas)}
+.sn .sn-sheet nav{display:grid;gap:14px;margin:18px 0 0;padding:0;max-width:none}
+.sn .sn-sheet section{margin:0;padding:0;border:0}
+.sn .sn-h{margin:0 0 2px;padding:0 12px;color:var(--lc-text-3);font-size:13px;font-weight:500;line-height:1.5}
+.sn .sn-sheet ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
+.sn .sn-sheet li>a{height:100%;min-height:44px;padding:8px 12px;font-size:16px;font-weight:500;line-height:1.25;letter-spacing:-.005em;overflow-wrap:anywhere}
+.sn .sn-sheet li>a[aria-current]::before{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--lc-accent-text)}
+.sn .sn-sheet .sn-row{padding-top:10px;border-top:1px solid var(--lc-line)}
+.sn .sn-sheet .sn-row ul{display:block}
+.sn .sn-sheet .sn-row li>a small{margin-top:2px;letter-spacing:normal}
+.sn .sn-card{padding:16px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel)}
+.sn .sn-card p{margin:0 0 12px;color:var(--lc-text-2);font-size:14px;line-height:1.45;text-wrap:pretty}
+.sn .sn-card>div{display:flex;flex-wrap:wrap;gap:8px}
+.sn a.sn-btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);color:var(--lc-text);font-size:15px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
+.sn a.sn-btn.sn-main{border-color:transparent;background:var(--lc-accent);color:var(--lc-on-accent)}
+.sn .sn-prefs{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 4px 0 12px;border-top:1px solid var(--lc-line);color:var(--lc-text-2);font-size:15px}
+.sn .sn-prefs select{height:44px;max-width:190px;font-size:16px;color:var(--lc-text)}
+.sn .sn-prefs .sn-icon{width:44px;height:44px;margin-left:auto}
+@media (max-width:1119px){
+.lc-top.sn{--sn-h:56px}
+.sn .sn-in{padding:0 max(8px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));gap:8px}
+.sn nav.sn-nav,.sn .sn-wide{display:none}
+.sn .sn-acts{gap:4px}
+.sn details.sn-m{display:block;position:static}
+.sn .sn-m>summary.sn-icon{width:44px;height:44px;color:var(--lc-text)}
+.sn a.sn-acc,.sn a.sn-cta{height:36px}
+.sn a.sn-acc::after,.sn a.sn-cta::after{content:"";position:absolute;inset:-4px 0}
+.sn a.sn-acc{transition:opacity 160ms ease}
+.sn .sn-acts:has(.sn-m[open]) a.sn-acc{opacity:0;visibility:hidden}
+}
+@media (min-width:640px) and (max-width:1119px){
+.sn .sn-in{padding:0 max(18px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left))}
+.sn .sn-sheet{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+:root:not([data-acct="in"]):not([data-acct="off"]) .sn .sn-card.sn-out,:root[data-acct="in"] .sn .sn-card.sn-has{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.sn .sn-card p{margin:0}.sn .sn-card>div{display:flex;flex:none}.sn a.sn-btn{padding:6px 18px}
+.sn .sn-sheet nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
+.sn .sn-sheet ul{display:block}
+.sn .sn-sheet .sn-row{grid-column:1/-1}
+}
+@media (max-width:559px){.sn .sn-long{display:none}.sn .sn-short{display:inline}.sn a.sn-acc{padding:0 9px}.sn a.sn-cta{padding:0 14px}}
+@media (max-width:439px){.sn a.sn-logo span{display:none}}
+@media (max-width:359px){.sn .sn-sheet li>a{font-size:15px;padding:8px 10px}.sn .sn-h{padding:0 10px}.sn a.sn-acc{font-size:13px;padding:0 6px}.sn a.sn-acc svg{display:none}}
+@media (prefers-reduced-motion:no-preference){
+.sn .sn-d::details-content{transition:content-visibility 160ms allow-discrete}
+.sn .sn-pop{opacity:0;transform:translateY(-4px) scale(.98);transition:opacity 140ms ease,transform 160ms var(--sn-in);pointer-events:none}
+.sn .sn-d[open]>.sn-pop{opacity:1;transform:none;transition:opacity 160ms ease,transform 240ms var(--sn-in);pointer-events:auto}
+.sn .sn-nav[data-dir] .sn-d:not([open])>.sn-pop{transition:none}.sn .sn-nav[data-dir] .sn-d[open]>.sn-pop{transition:transform 260ms var(--sn-in)}
+.sn .sn-sheet{opacity:0;transition:opacity 160ms ease}
+.sn .sn-m[open]>.sn-sheet{opacity:1;transition:opacity 180ms ease}
+.sn .sn-m[open] .sn-sheet>*,.sn .sn-m[open] .sn-sheet section{animation:sn-rise 320ms var(--sn-sheet) backwards}
+.sn .sn-m[open] .sn-sheet section:nth-of-type(2){animation-delay:25ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(3){animation-delay:50ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(4){animation-delay:75ms}
+@starting-style{
+.sn .sn-d[open]>.sn-pop{opacity:0;transform:translateY(-6px) scale(.97)}
+.sn .sn-nav[data-dir="next"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(-18px)}.sn .sn-nav[data-dir="prev"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(18px)}
+.sn .sn-m[open]>.sn-sheet{opacity:0}
+}
+@supports (animation-timeline:scroll()){.lc-top.sn{animation:sn-line linear both;animation-timeline:scroll(nearest);animation-range:0 48px}.lc-top.sn:has(.sn-m[open]){animation:none}}
+}
+@keyframes sn-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes sn-line{from{border-bottom-color:transparent}to{border-bottom-color:var(--lc-line)}}
+@media (forced-colors:active){.sn .sn-s::after{background:Highlight}.sn a.sn-cta,.sn a.sn-btn{border:1px solid ButtonText}}
+@media print{.lc-top.sn{display:none}}
+
+.lc-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.lc-btn:hover{filter:brightness(1.1)}
+.lc-next a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:var(--r-ctl)}
+.lc-next{border-top:1px solid var(--lc-line);background:var(--lc-canvas);padding:56px 16px}
+.lc-next .lc-in{max-width:1120px;margin:0 auto}
+.lc-next h2{color:var(--lc-text);font-size:24px;line-height:1.25;margin:0 0 6px}
+.lc-next .lc-lead{color:var(--lc-text-2);font-size:15px;line-height:1.5;margin:0 0 20px;max-width:640px}
+.lc-next .lc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.lc-next .lc-acts .lc-btn{min-height:44px}
+.lc-next .lc-link{color:var(--lc-text);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--lc-line);min-height:44px;display:inline-flex;align-items:center}
+.lc-next .lc-link:hover{text-decoration-color:currentColor}
+@media (max-width:560px){.lc-next .lc-acts{flex-direction:column;align-items:flex-start;gap:4px}}
+/* First screen: a page, not a template. Left-aligned like /pricing/, no glow or dot field,
+   and the pill above the h1 becomes a plain line of facts. */
+section.hero{text-align:left!important;background:none!important}
+section.hero::before,section.hero .hero-bg{display:none!important}
+section.hero .container>*{margin-left:0!important;margin-right:auto!important}
+section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
+section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
+section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
+section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
+
+footer.sf.sf{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--m:.36px;color-scheme:dark;display:block;clear:both;margin:0;padding:0;width:auto;max-width:none;border:0;border-top:1px solid var(--lc-line);background:var(--lc-canvas);color:var(--lc-text-2);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:14px;line-height:1.45;letter-spacing:normal;text-align:left}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sf.sf *{box-sizing:border-box}
+.sf .sf-in{max-width:1256px;margin:0 auto;padding:56px max(28px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+.sf.sf ul{list-style:none;margin:0;padding:0}.sf.sf li{margin:0;padding:0}
+.sf.sf a{color:var(--lc-text-2);font-size:inherit;font-weight:400;text-decoration:none}
+.sf.sf a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:4px}
+.sf .sf-draw{position:relative;margin:0;padding:0;border:0;background:none}
+.sf .sf-say{position:absolute;top:0;left:0;max-width:430px}
+.sf.sf h2{margin:0;padding:0;border:0;color:var(--lc-text);font-size:26px;font-weight:600;line-height:1.18;letter-spacing:-.022em;text-align:left;text-wrap:balance}
+.sf.sf .sf-say p{margin:10px 0 0;color:var(--lc-text-2);font-size:15px;line-height:1.5;text-wrap:pretty}
+.sf.sf .sf-sky{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto}
+.sf.sf .sf-m,.sf.sf .sf-m>a{display:grid;grid-row:1/span 2;grid-template-rows:subgrid;align-items:end}
+.sf.sf .sf-m>a{position:relative;padding:0 0 4px;color:var(--lc-text-2)}
+.sf .sf-e{display:block;overflow:clip;overflow-clip-margin:0;border-bottom:1px solid var(--lc-text-3)}
+.sf .sf-e i{display:block;width:calc(var(--w)*var(--m));height:calc(var(--h)*var(--m));background:color-mix(in srgb,var(--lc-text) 34%,var(--lc-canvas));-webkit-mask:var(--src) 0 100%/100% 100% no-repeat;mask:var(--src) 0 100%/100% 100% no-repeat;transition:background-color 160ms ease}
+.sf .sf-n,.sf .sf-h{display:block;font-size:13px;line-height:1.4}
+.sf .sf-w{align-self:start;padding:10px 6px 0 0}
+.sf .sf-n{color:var(--lc-text);font-weight:500}
+.sf .sf-h{color:var(--lc-text-3);font-variant-numeric:tabular-nums}
+.sf .sf-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin:48px 0 0;padding:0;max-width:none}
+.sf.sf .sf-g{margin:0 0 6px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.5;letter-spacing:normal;text-transform:none}
+.sf .sf-cols a,.sf .sf-row a,.sf .sf-row span{display:inline-flex;align-items:center;min-height:32px;line-height:1.35}
+.sf.sf .sf-cols a{color:var(--lc-text)}
+.sf .sf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:0 24px;align-items:baseline;margin:28px 0 0;padding:14px 0 0;max-width:none;border-top:1px solid var(--lc-line)}
+.sf .sf-row+.sf-row{margin-top:14px}
+.sf .sf-row ul{display:flex;flex-wrap:wrap;gap:0 20px}
+.sf .sf-row [aria-current]{color:var(--lc-text);font-weight:500}
+.sf.sf .sf-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--lc-line);color:var(--lc-text-3);font-size:13px;line-height:1.5}
+.sf.sf .sf-end a{color:inherit;text-decoration:underline;text-decoration-color:var(--lc-line);text-underline-offset:3px}
+@media (hover:hover){
+.sf.sf .sf-cols a:hover,.sf.sf .sf-row a:hover{color:var(--lc-accent-text)}.sf.sf .sf-end a:hover{color:var(--lc-text)}
+.sf .sf-m>a:hover i{background-color:var(--lc-accent-text)}.sf .sf-m>a:hover .sf-n{color:var(--lc-accent-text)}
+}
+.sf .sf-m>a:focus-visible i{background-color:var(--lc-accent-text)}
+@media (max-width:899px){
+footer.sf.sf{--m:.27px}
+.sf .sf-in{padding-top:44px}
+.sf .sf-say{max-width:320px}
+.sf .sf-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:639px){
+footer.sf.sf{--m:.24px;font-size:15px}
+.sf .sf-in{padding:36px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.sf .sf-say{position:static;max-width:none}
+.sf.sf h2{font-size:23px}
+.sf.sf .sf-sky{grid-template-columns:.8fr 1.1fr 1.1fr 1fr;margin-top:12px}
+.sf.sf .sf-torre-poblenou,.sf.sf .sf-swfc{display:none}
+.sf .sf-cols{gap:24px 16px;margin-top:36px}
+.sf .sf-cols a{min-height:44px}
+.sf .sf-row{display:block}.sf .sf-row a,.sf .sf-row span{min-height:40px}
+.sf.sf .sf-end{display:block}.sf .sf-end span{display:block}.sf .sf-end span+span{margin-top:6px}
+}
+@media (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:view()){
+.sf .sf-e i{animation:sf-rise linear both;animation-timeline:view(nearest);animation-range:entry 0% entry 100%}
+}
+}
+@keyframes sf-rise{from{transform:translateY(100%)}}
+@media (forced-colors:active){.sf .sf-e i{forced-color-adjust:none;background:CanvasText}}
+@media print{footer.sf.sf{display:none}}
+
+</style>
+</head>
+<body>
+  <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
+    <div class="sn-in">
+      <a href="/zh/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <nav class="sn-nav" aria-label="主菜单">
+        <details class="sn-d"><summary class="sn-s">产品<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/ifc-validator-online/"><span>IFC 验证器</span><small>44 条规则、IDS 和 Health Score</small></a></li><li><a href="/zh/ifc-editor-online/"><span>IFC 编辑器</span><small>修改名称、属性和 GUID</small></a></li><li><a href="/zh/integrations/"><span>集成</span><small>WordPress、Shopify 和桌面工具</small></a></li><li><a href="/sdk/zh/"><span>开发者 SDK</span><small>把查看器放进您自己的应用</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">解决方案<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/for-contractors/"><span>施工企业</span><small>只审核符合要求的模型</small></a></li><li><a href="/zh/for-engineering/"><span>工程设计公司</span><small>模型一次提交即通过</small></a></li><li><a href="/zh/ifc-delivery-control/"><span>交付管控</span><small>一个链接发布您的要求</small></a></li><li><a href="/zh/lightweight-cde-bim-studio/"><span>轻量级 CDE</span><small>面向小团队的文件、角色和搜索</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">资源<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/fix/"><span>修复指南</span><small>每个错误的含义和解决方法</small></a></li><li><a href="/zh/blog/"><span>博客</span><small>关于 IFC 和 BIM 的实用文章</small></a></li><li><a href="/zh/ifc-viewer-examples/"><span>示例</span><small>可直接打开浏览的真实模型</small></a></li><li><a href="/zh/videos/"><span>视频</span><small>工作区功能短片</small></a></li><li><a href="/zh/help/"><span>帮助</span><small>付费工作区使用指南</small></a></li></ul></div></details>
+        <a class="sn-s" href="/zh/pricing/">价格</a>
+      </nav>
+      <div class="sn-acts">
+        <div class="sn-wide"><label class="sn-lang"><span>语言</span><select aria-label="语言"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh" selected>中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="浅色或深色主题" title="浅色或深色主题"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+        <a class="sn-acc sn-out" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">登录</a>
+        <a class="sn-acc sn-has" href="/dashboard" rel="nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>我的面板</span></a>
+        <a class="sn-cta m-press" href="/zh/" data-sn-open aria-label="打开查看器"><span class="sn-long">打开查看器</span><span class="sn-short">打开</span></a>
+        <details class="sn-d sn-m"><summary class="sn-icon" aria-label="菜单"><svg class="sn-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></summary>
+          <div class="sn-sheet">
+            <div class="sn-card sn-out"><p>在所有设备上保存证书和规则配置。</p><div><a class="sn-btn sn-main" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">登录</a><a class="sn-btn" href="/sign-up" rel="nofollow">创建免费账户</a></div></div>
+            <div class="sn-card sn-has"><div><a class="sn-btn sn-main" href="/dashboard" rel="nofollow">我的面板</a><a class="sn-btn" href="/account" rel="nofollow">个人资料</a></div></div>
+            <nav aria-label="主菜单">
+              <section><p class="sn-h">产品</p><ul><li><a href="/zh/ifc-validator-online/">IFC 验证器</a></li><li><a href="/zh/ifc-editor-online/">IFC 编辑器</a></li><li><a href="/zh/integrations/">集成</a></li><li><a href="/sdk/zh/">开发者 SDK</a></li></ul></section>
+              <section><p class="sn-h">解决方案</p><ul><li><a href="/zh/for-contractors/">施工企业</a></li><li><a href="/zh/for-engineering/">工程设计公司</a></li><li><a href="/zh/ifc-delivery-control/">交付管控</a></li><li><a href="/zh/lightweight-cde-bim-studio/">轻量级 CDE</a></li></ul></section>
+              <section><p class="sn-h">资源</p><ul><li><a href="/zh/fix/">修复指南</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/ifc-viewer-examples/">示例</a></li><li><a href="/zh/videos/">视频</a></li><li><a href="/zh/help/">帮助</a></li></ul></section>
+              <section class="sn-row"><ul><li><a href="/zh/pricing/"><span>价格</span><small>免费、单次报告、Pro 和 Project</small></a></li></ul></section>
+            </nav>
+            <div class="sn-prefs"><label class="sn-lang"><span>语言</span><select aria-label="语言"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh" selected>中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="浅色或深色主题" title="浅色或深色主题"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="container"><div class="split"><div class="split-copy">
+        <p class="badge">LAS 1.0 至 1.4 · LAZ · COPC · 无需账号 · 免费</p>
+        <h1>LAS 与 LAZ 查看器 <span>在浏览器中运行，IFC 模型就在扫描旁边</span></h1>
+        <p class="lead">可以，不安装任何软件就能打开 LAS、LAZ 或 COPC 文件：把它添加到查看器，按分类、高度或强度着色。点击一个点即可读取坐标，然后加入 IFC 模型进行对照。扫描文件在您的浏览器标签页中读取，不会上传。</p>
+        <div class="go">
+          <a href="/zh/" class="btn">打开查看器</a>
+          <a href="/zh/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">或打开带 IFC 的示例扫描</a>
+        </div>
+        <p class="note">无需账号。放在扫描旁边的 IFC 最大可达 1.5 GB。</p>
+        </div>
+        <figure class="shot">
+          <a href="/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg"><picture>
+            <source type="image/webp" srcset="/images/landings/las-laz-copc-viewer-colour-by-classification-zh-800.webp 800w, /images/landings/las-laz-copc-viewer-colour-by-classification-zh-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg" width="1600" height="960" alt="浏览器查看器中巴黎圣母院及周边街道的 COPC 点云，按分类着色：建筑为浅橙色，植被为绿色，地面为棕色，右侧是点云面板和着色按钮" fetchpriority="high" />
+          </picture></a>
+          <figcaption>巴黎圣母院一带的 COPC 文件，按分类着色。文件共有 1,498,742 个点；面板显示的是目前已加载的点数。扫描来源： <a href="https://geoservices.ign.fr/lidarhd" rel="noopener">IGN – LiDAR HD, Licence Ouverte Etalab 2.0</a></figcaption>
+        </figure></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">如何打开</p>
+        <h2>四步，从文件到带 IFC 的扫描</h2>
+        <ol class="steps">
+          <li><h3>添加扫描</h3><p><a href="/zh/">打开查看器</a>，点击“打开 IFC 文件”，再点击“添加数据”，选择 LAS、LAZ 或 COPC 文件。进入查看器后，也可以把文件拖到 3D 视图上。</p></li>
+          <li><h3>着色</h3><p>在“外观”选项卡中选择扫描颜色、强度、高度或分类。文件没有相应数据的模式会显示为灰色。</p></li>
+          <li><h3>读取一个点</h3><p>在“分析”选项卡中点击“点击一个点”，即可看到文件中的原始坐标，以及分类和强度（如果有）。也可以只保留某个高度范围。</p></li>
+          <li><h3>加入 IFC</h3><p>把模型拖到视图上。如果先打开的是扫描，请在“位置”选项卡中点击“重新计算对齐”。加载 IFC 后，距离、面积和角度会捕捉到扫描点。</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">格式</p>
+        <h2>查看器从每种格式读取什么</h2>
+        <div class="table-wrap"><table class="facts">
+          <thead><tr><th scope="col">格式</th><th scope="col">说明</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">LAS</th><td data-h="说明">版本 1.0 至 1.4，点格式 0 至 10。</td></tr>
+            <tr><th scope="row">LAZ</th><td data-h="说明">在浏览器中解压。整个文件必须放入内存，因此上限为 600 MB。</td></tr>
+            <tr><th scope="row">COPC</th><td data-h="说明">分块读取，先读取稀疏的点，靠近时显示更多细节。大型测量数据最适合用它。</td></tr>
+            <tr><th scope="row">超过 2000 万个点</th><td data-h="说明">对于 LAS 或 LAZ，查看器保留文件中的前 2000 万个点，面板会说明总数中显示了多少。</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">与模型一起</p>
+        <h2>扫描与 IFC 位于同一位置</h2>
+        <p class="sub">当两个文件声明相同的坐标系时，查看器会把扫描放到模型上。您可以<a href="/zh/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las">打开这个场景</a>，或<a href="/models/poblenou/poblenou-site-scan.las">下载示例 LAS</a>（3.9 MB）自己试一遍。</p>
+        <figure class="shot">
+          <a href="/images/landings/las-point-cloud-aligned-with-ifc-model-zh.jpg"><picture>
+            <source type="image/webp" srcset="/images/landings/las-point-cloud-aligned-with-ifc-model-zh-800.webp 800w, /images/landings/las-point-cloud-aligned-with-ifc-model-zh-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/landings/las-point-cloud-aligned-with-ifc-model-zh.jpg" width="1600" height="960" alt="一块场地的 LAS 测量数据，包含树木和相邻立面，结构 IFC 模型位于扫描中的正确位置；“位置”选项卡显示已按 EPSG:25831 地理配准" loading="lazy" decoding="async" />
+          </picture></a>
+          <figcaption>我们的示例测量数据（合成，150,000 个点）与同一场地的结构 IFC。两者都声明 EPSG:25831，因此扫描会自动落在模型上。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">限制</p>
+        <h2>能做什么，不能做什么</h2>
+        <div class="cols">
+          <div class="col"><h3>能做</h3><ul>
+            <li>同时显示多个扫描，每个都可单独显示或隐藏。</li>
+            <li>按坐标系放置扫描，也可以在“位置”选项卡中手动移动、旋转和缩放。</li>
+            <li>文件带有分类时，可以隐藏某些类别，例如植被。</li>
+            <li>绘制等高线，并把扫描裁剪到某个高度范围。</li>
+          </ul></div>
+          <div class="col"><h3>不能做</h3><ul>
+            <li>编辑、分类或导出点云。</li>
+            <li>场景中没有 IFC 时测量距离、面积或角度。读取某个点的坐标则不需要 IFC。</li>
+            <li>判断没有坐标系的扫描应放在哪里：它会居中放在模型上，并给出提示。</li>
+            <li>打开 RCP、RCS 或 FARO 项目。请先导出为 <a href="/zh/e57-viewer/">E57</a>、LAS 或 LAZ。</li>
+          </ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">常见问题</p>
+        <h2>问题</h2>
+        <div class="faq">
+          <div><h3>我的扫描会上传吗？</h3><p>不会。LAS、LAZ 和 COPC 文件在您的浏览器标签页中读取。放在旁边的 IFC 也不会上传，除非您选择发送或转换它。</p></div>
+          <div><h3>不转换成 LAS 能打开 LAZ 吗？</h3><p>可以，最大 600 MB。更大的文件请另存为 COPC，它是分块读取的。少数旧的 LAZ 文件使用查看器无法读取的压缩方式；查看器会提示您，重新保存为 LAS 或 COPC 即可。</p></div>
+          <div><h3>没有 IFC 能打开扫描吗？</h3><p>可以。扫描会单独放置，您可以着色、按高度裁剪并读取坐标。测量距离需要场景中有 IFC。</p></div>
+          <div><h3>为什么面板显示的点比文件少？</h3><p>COPC 会在您靠近时加载更多点。超过 2000 万个点的 LAS 或 LAZ 只读取到这个数量。</p></div>
+          <div><h3>免费吗？</h3><p>免费。打开、着色和对齐扫描都是免费的，也不需要账号。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">相关页面</p>
+        <ul class="related">
+          <li><a href="/zh/ifc-validator-online/">IFC 验证器</a></li>
+          <li><a href="/zh/cloud-ifc-validator/">云端 IFC 验证器</a></li>
+          <li><a href="/zh/on-premise-ifc-validator/">本地部署 IFC 验证</a></li>
+          <li><a href="/zh/solibri-alternative/">Solibri 替代方案</a></li>
+          <li><a href="/zh/solibri-webchecker-alternative/">Solibri WebChecker 替代方案</a></li>
+          <li><a href="/zh/ifc-viewer-mac/">Mac 版 IFC 查看器</a></li>
+          <li><a href="/zh/tender-requirements-register/">招标需求登记册</a></li>
+          <li><a href="/zh/lightweight-cde-bim-studio/">小型工作室的轻量 CDE</a></li>
+          <li><a href="/zh/bim-client-workflows-templates/">BIM 业主工作流与模板</a></li>
+          <li><a href="/zh/e57-viewer/">E57 查看器</a></li>
+          <li><a href="/zh/fix/">修复 IFC 错误</a></li>
+          <li><a href="/zh/pricing/">价格</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="bottom">
+      <div class="container">
+        <h2>打开您的 LAS 或 LAZ 文件</h2>
+        <p>在浏览器中，无需账号。</p>
+        <a href="/zh/" class="btn">打开查看器</a>
+      </div>
+    </section>
+  </main>
+  <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
+    <div class="lc-in">
+      <h2 id="lc-next-h">下一步</h2>
+      <p class="lc-lead">一分钟内在真实 IFC 上查看健康评分和未通过的规则。 免费，在浏览器中运行，不上传任何文件。</p>
+      <div class="lc-acts">
+        <a class="lc-btn" href="/zh/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">打开示例模型</a>
+        <a class="lc-link" href="/sign-up/" title="保存检查结果，并与团队或业主共享报告。">创建免费账户 →</a>
+        <a class="lc-link" href="/zh/pricing/" title="Pro、Team，以及面向接收交付方的模型验收。">比较方案 →</a>
+      </div>
+    </div>
+  </section>
+  <footer class="sf" data-site-footer lang="zh">
+    <div class="sf-in">
+      <section class="sf-draw" aria-labelledby="sf-t">
+        <div class="sf-say"><h2 id="sf-t">从 7 米的住宅到 632 米的高塔</h2><p>这些 IFC 模型都可以在这里打开，并按同一比例绘制。每个轮廓都来自文件自身的几何数据。</p></div>
+        <ul class="sf-sky">
+        <li class="sf-m sf-duplex"><a href="/zh/?model=/Ifc2x3_Duplex_Architecture.ifc" rel="nofollow" title="在查看器中打开Duplex（IFC，2 MB）">
+          <span class="sf-e" style="--w:17.9;--h:6.6"><i style="--src:url(/brand/elevations/duplex.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Duplex</span> <span class="sf-h">6.6 m</span></span>
+        </a></li>
+        <li class="sf-m sf-torre-poblenou"><a href="/zh/?model=/models/torre-poblenou/BCN-IVO-ZZ-XX-M3-Z-0002.ifc" rel="nofollow" title="在查看器中打开Torre Poblenou（IFC，3 MB）">
+          <span class="sf-e" style="--w:51;--h:82"><i style="--src:url(/brand/elevations/torre-poblenou.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Torre Poblenou</span> <span class="sf-h">82 m</span></span>
+        </a></li>
+        <li class="sf-m sf-hotel-vela"><a href="/zh/?model=/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-S-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-M-0002.ifc" rel="nofollow" title="在查看器中打开Hotel Vela（IFC，7 MB）">
+          <span class="sf-e" style="--w:127.4;--h:98.8"><i style="--src:url(/brand/elevations/hotel-vela.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Hotel Vela</span> <span class="sf-h">98.8 m</span></span>
+        </a></li>
+        <li class="sf-m sf-oriental-pearl"><a href="/zh/?model=/models/oriental-pearl/SHA-IVO-ORIENTAL-PEARL-A-0001.ifc" rel="nofollow" title="在查看器中打开东方明珠（IFC，22 MB）">
+          <span class="sf-e" style="--w:60.1;--h:468"><i style="--src:url(/brand/elevations/oriental-pearl.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">东方明珠</span> <span class="sf-h">468 m</span></span>
+        </a></li>
+        <li class="sf-m sf-swfc"><a href="/zh/?model=/models/swfc/SHA-IVO-SWFC-A-0001.ifc" rel="nofollow" title="在查看器中打开环球金融中心（IFC，13 MB）">
+          <span class="sf-e" style="--w:82.1;--h:492"><i style="--src:url(/brand/elevations/swfc.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">环球金融中心</span> <span class="sf-h">492 m</span></span>
+        </a></li>
+        <li class="sf-m sf-shanghai-tower"><a href="/zh/?model=/models/shanghai-tower/SHA-IVO-SHANGHAI-TOWER-A-0001.ifc" rel="nofollow" title="在查看器中打开上海中心大厦（IFC，94 MB）">
+          <span class="sf-e" style="--w:99.1;--h:632.2"><i style="--src:url(/brand/elevations/shanghai-tower.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">上海中心大厦</span> <span class="sf-h">632 m</span></span>
+        </a></li>
+        </ul>
+      </section>
+      <nav class="sf-cols" aria-label="网站">
+        <div><p class="sf-g">产品</p><ul><li><a href="/zh/">查看器</a></li><li><a href="/zh/ifc-validator-online/">IFC 验证器</a></li><li><a href="/zh/ifc-editor-online/">IFC 编辑器</a></li><li><a href="/zh/ifc-classification-checker/">IFC 分类检查</a></li><li><a href="/zh/ifc-health-check/">IFC 模型健康检查</a></li><li><a href="/zh/integrations/">集成</a></li><li><a href="/sdk/zh/">开发者 SDK</a></li><li><a href="/zh/pricing/">价格</a></li></ul></div>
+        <div><p class="sf-g">解决方案</p><ul><li><a href="/zh/for-contractors/">施工企业</a></li><li><a href="/zh/for-engineering/">工程设计公司</a></li><li><a href="/zh/ifc-delivery-control/">交付管控</a></li><li><a href="/zh/lightweight-cde-bim-studio/">轻量级 CDE</a></li><li><a href="/zh/solibri-alternative/">Solibri 替代方案</a></li></ul></div>
+        <div><p class="sf-g">资源</p><ul><li><a href="/zh/fix/">修复指南</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/ifc-viewer-examples/">示例</a></li><li><a href="/zh/videos/">视频</a></li><li><a href="/zh/help/">帮助</a></li></ul></div>
+        <div><p class="sf-g">项目</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">GitHub 源代码</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">隐私</a></li><li><a href="/terms/">条款</a></li></ul></div>
+      </nav>
+      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">相关页面</p><ul><li><a href="/zh/cloud-ifc-validator/">云端 IFC 验证器</a></li><li><a href="/zh/on-premise-ifc-validator/">本地部署 IFC 验证</a></li><li><a href="/zh/solibri-webchecker-alternative/">Solibri WebChecker 替代方案</a></li><li><a href="/zh/ifc-viewer-mac/">Mac 版 IFC 查看器</a></li><li><a href="/zh/tender-requirements-register/">招标需求登记册</a></li><li><a href="/zh/bim-client-workflows-templates/">BIM 业主工作流与模板</a></li><li><a href="/zh/e57-viewer/">E57 查看器</a></li></ul></nav>
+      <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">语言</p><ul><li><a href="/las-laz-viewer/" hreflang="en" lang="en">English</a></li><li><a href="/es/visor-las-laz/" hreflang="es" lang="es">Español</a></li><li><a href="/de/las-laz-viewer/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/visionneuse-las-laz/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-las-laz/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-las-laz/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/visor-las-laz/" hreflang="ca" lang="ca">Català</a></li><li><span lang="zh" aria-current="true">中文</span></li><li><a href="/ja/las-laz-viewer/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/las-laz-viewer/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
+      <p class="sf-end"><span>免费查看器在浏览器中读取文件，不会上传。</span> <span>© 2026 IFC Viewer Online · 作者 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+    </div>
+  </footer>
+<script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {
+opts = opts || {}
+var doc = root.ownerDocument, win = doc.defaultView
+var all = Array.prototype.slice.call(root.querySelectorAll('details'))
+var sheet = root.querySelector('.sn-m'), panel = root.querySelector('.sn-sheet'), burger = sheet.querySelector('summary')
+var offs = [], locked = null
+function on(el, type, fn, cap) { el.addEventListener(type, fn, cap); offs.push(function () { el.removeEventListener(type, fn, cap) }) }
+function scroller() {
+for (var el = root.parentElement; el && el !== doc.body; el = el.parentElement) {
+if (/auto|scroll/.test(win.getComputedStyle(el).overflowY)) return el
+}
+return doc.documentElement
+}
+function lock(yes) {
+if (yes && !locked) { var el = scroller(); locked = { el: el, was: el.style.overflow }; el.style.overflow = 'hidden' }
+else if (!yes && locked) { locked.el.style.overflow = locked.was; locked = null }
+}
+function closeAll(except) { if (!except) root.querySelector('.sn-nav').removeAttribute('data-dir'); all.forEach(function (d) { if (d !== except) d.open = false }) }
+var bar = root.querySelector('.sn-nav'), drops = all.filter(function (d) { return d !== sheet }), timer = 0
+function show(d) {
+var was = drops.filter(function (x) { return x.open && x !== d })[0]
+if (was) bar.setAttribute('data-dir', drops.indexOf(d) > drops.indexOf(was) ? 'next' : 'prev')
+else bar.removeAttribute('data-dir')
+d.open = true
+closeAll(d)
+}
+drops.forEach(function (d) {
+var s = d.querySelector('summary')
+on(s, 'click', function (e) { e.preventDefault(); if (d.open) { bar.removeAttribute('data-dir'); d.open = false } else show(d) })
+on(s, 'pointerenter', function (e) {
+win.clearTimeout(timer)
+if (e.pointerType !== 'mouse' || d.open || !drops.some(function (x) { return x.open })) return
+timer = win.setTimeout(function () { if (drops.some(function (x) { return x.open })) show(d) }, 130)
+})
+on(s, 'pointerleave', function () { win.clearTimeout(timer) })
+})
+all.forEach(function (d) {
+on(d, 'toggle', function () {
+if (d.open) closeAll(d)
+if (d === sheet) lock(d.open)
+})
+if (d !== sheet) on(d, 'focusout', function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false })
+})
+on(doc, 'pointerdown', function (e) { if (!root.contains(e.target)) closeAll(); else all.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false }) })
+on(doc, 'keydown', function (e) {
+var open = all.filter(function (d) { return d.open })[0]
+if (!open) return
+if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open !== sheet && open.contains(doc.activeElement)) {
+var links = Array.prototype.slice.call(open.querySelectorAll('a[href]')), at = links.indexOf(doc.activeElement)
+e.preventDefault(); links[(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + links.length) % links.length].focus(); return
+}
+if (e.key === 'Escape') { e.preventDefault(); open.open = false; open.querySelector('summary').focus(); return }
+if (e.key !== 'Tab' || open !== sheet) return
+var items = [burger].concat(Array.prototype.slice.call(panel.querySelectorAll('a[href],button,select'))).filter(function (x) { return x.getClientRects().length })
+var first = items[0], last = items[items.length - 1]
+if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus() }
+else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus() }
+})
+on(win, 'resize', function () { if (sheet.open && !burger.getClientRects().length) sheet.open = false })
+on(root, 'click', function (e) {
+var a = e.target.closest('a[href]')
+if (a) {
+closeAll()
+if (opts.onLink && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) opts.onLink(a, e)
+return
+}
+if (e.target.closest('[data-sn-theme]')) {
+if (opts.onTheme) { opts.onTheme(); return }
+var el = doc.documentElement
+var cur = el.dataset.theme || (win.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+el.dataset.theme = cur === 'light' ? 'dark' : 'light'
+try { win.localStorage.setItem('lp-theme', el.dataset.theme) } catch (_) { /* private mode */ }
+}
+})
+var langs = opts.langs || Array.prototype.slice.call(doc.querySelectorAll('link[rel="alternate"][hreflang]'))
+.map(function (l) { return { code: l.getAttribute('hreflang'), href: new URL(l.href, win.location.href).pathname } })
+.filter(function (l) { return l.code !== 'x-default' })
+root.querySelectorAll('.sn-lang').forEach(function (box) {
+var select = box.querySelector('select'), names = {}
+Array.prototype.slice.call(select.options).forEach(function (o) { names[o.value] = o })
+var keep = langs.filter(function (l) { return names[l.code] })
+if (!opts.onLang) Object.keys(names).forEach(function (c) { if (!keep.some(function (l) { return l.code === c })) names[c].hidden = names[c].disabled = true })
+box.hidden = !opts.onLang && keep.length < 2
+on(select, 'change', function () {
+if (opts.onLang) { opts.onLang(select.value); return }
+var hit = keep.filter(function (l) { return l.code === select.value })[0]
+if (hit) win.location.href = hit.href
+})
+})
+return function () { win.clearTimeout(timer); lock(false); offs.forEach(function (f) { f() }) }
+}
+document.querySelectorAll('.sn').forEach(function(h){mountSiteHeader(h)})})()</script>
+  
+</body>
+</html>

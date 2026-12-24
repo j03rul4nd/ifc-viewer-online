@@ -104,6 +104,8 @@ BIM Coordinators, Architects, Structural Engineers, MEP Engineers — anyone who
 - Tender requirements register (EN, + 9 languages): https://www.ifcvieweronline.eu/tender-requirements-register/
 - Lightweight CDE for small studios (EN, + 9 languages): https://www.ifcvieweronline.eu/lightweight-cde-bim-studio/
 - BIM client workflows and templates (EN, + 9 languages): https://www.ifcvieweronline.eu/bim-client-workflows-templates/
+- LAS and LAZ viewer (EN, + 9 languages): https://www.ifcvieweronline.eu/las-laz-viewer/
+- E57 viewer (EN, + 9 languages): https://www.ifcvieweronline.eu/e57-viewer/
 <!-- core-landings:end -->
 
 <!-- tracking-globe:start -->

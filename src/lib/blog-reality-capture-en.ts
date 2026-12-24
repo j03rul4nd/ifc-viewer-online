@@ -1,5 +1,6 @@
 import type { BlogPost, BlogReference, ContentBlock, RichText } from './blog-posts'
 import { pricingPath } from './pricing/pricing-paths.ts'
+import { LAS_SLUG, type ScanLandingLang } from './scan-landing-paths.ts'
 import { REALITY_MUSIC_CREDIT, REALITY_SHOTS, REALITY_SLUGS, type RealityShotId } from './blog-reality-shots.ts'
 
 // Three posts written on 2026-12-21 about reality capture next to IFC
@@ -97,12 +98,14 @@ export type RealityText = {
     icgcCredit: string
     clipIcgc: Clip
     toClasses: Linked
+    toLasViewer: Linked
     tryIt: Linked
   }
 }
 
 const prefix = (lang: string) => (lang === 'en' ? '' : `/${lang}`)
 const viewerHref = (lang: string) => `${SITE}${prefix(lang)}/`
+const lasViewerHref = (lang: string) => `${SITE}/${LAS_SLUG[lang as ScanLandingLang]}/`
 const pricingHref = (lang: string) => `${SITE}${pricingPath(lang)}`
 const link = (l: Linked, href: string): RichText => [l[0], { text: l[1], href }, l[2]]
 const linkTo = (l: Linked, to: string): RichText => [l[0], { text: l[1], to }, l[2]]
@@ -275,6 +278,7 @@ export function buildRealityPosts(t: RealityText): BlogPost[] {
         ...sec(R[4]),
         { type: 'p', text: linkTo(l.toClasses, 'las-point-cloud-classification-codes') },
         ...sec(R[5]),
+        { type: 'p', text: link(l.toLasViewer, lasViewerHref(lang)) },
         { type: 'p', text: link(l.tryIt, viewerHref(lang)) },
         { type: 'related', to: to('ifc-point-cloud-browser-scan-to-bim') },
         { type: 'related', to: 'as-built-vs-bim-point-cloud-conformance' },
@@ -433,6 +437,7 @@ export const REALITY_TEXT_EN: RealityText = {
     icgcCredit: 'Data from Catalonia: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Keep this line on every screenshot, video or report that shows the points.',
     clipIcgc: { title: 'Open LiDAR: the Pont du Gard', lead: 'What open national LiDAR looks like once it is in the viewer: IGN LiDAR HD around the Pont du Gard, coloured from the BD ORTHO orthophoto, drawn with larger round points and a depth cue so the arches read. The camera orbits; halfway a clean model of the aqueduct derived from these points, its three tiers and their arches as simple solids, fades in on the scan and the camera closes in.', caption: 'IGN LiDAR HD around the Pont du Gard (France), with a model derived from the points (0.7 m RMS), in the browser.', credit: 'IGN – LiDAR HD, BD ORTHO (Licence Ouverte Etalab 2.0)' },
     toClasses: ['To hide ground, vegetation or buildings, see ', 'LAS point classification codes', '.'],
+    toLasViewer: ['To open your own file, use the ', 'LAS and LAZ viewer', '; it reads COPC too.'],
     tryIt: ['Open your IFC and drop the tile into the ', 'free viewer', '. Nothing is uploaded.'],
   },
 }

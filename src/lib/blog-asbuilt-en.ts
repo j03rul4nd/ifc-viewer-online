@@ -126,6 +126,7 @@ export const ASBUILT_POSTS_EN: BlogPost[] = [
         ],
       },
       { type: 'p', text: ['If you check as-built work against IFC models and want to try it on a real project when it opens, ', { text: 'tell us on the pricing page', href: `${SITE}/pricing/` }, '. For progress over time rather than conformance, see ', { text: '4D construction progress with IFC and point clouds', to: '4d-construction-progress-ifc-temporal-point-cloud' }, '.'] },
+      { type: 'p', text: ['If your scan is an E57, the ', { text: 'E57 viewer', href: 'https://www.ifcvieweronline.eu/e57-viewer/' }, ' page says what is read from the file and what is not.'] },
       { type: 'related', to: 'check-point-cloud-against-ifc-floor-plan', why: 'The check you can run today: a slice of the scan against the IFC floor plan, with percentages and a PDF.' },
       { type: 'tool', id: 'viewer', why: 'Open your IFC and your scan together, in the browser.' },
     ],

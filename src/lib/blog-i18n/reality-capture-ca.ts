@@ -153,6 +153,7 @@ export const REALITY_TEXT: RealityText = {
     icgcCredit: 'Dades de Catalunya: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Mantén aquesta línia a cada captura, vídeo o informe que mostri els punts.',
     clipIcgc: { title: 'LiDAR obert: el Pont du Gard', lead: 'Així es veu el LiDAR nacional obert un cop al visor: LiDAR HD de l’IGN al voltant del Pont du Gard, acolorit amb l’ortofoto BD ORTHO, dibuixat amb punts rodons més grans i un realç de profunditat perquè es llegeixin els arcs. La càmera gira; a mig vídeo apareix sobre l’escaneig un model net de l’aqüeducte derivat d’aquests punts, amb els tres nivells i els arcs com a sòlids simples, i la càmera s’hi acosta.', caption: 'LiDAR HD de l’IGN al voltant del Pont du Gard (França), amb un model derivat dels punts (0,7 m RMS), al navegador.', credit: 'IGN – LiDAR HD, BD ORTHO (Licence Ouverte Etalab 2.0)' },
     toClasses: ['Per amagar sòl, vegetació o edificis, consulta ', 'els codis de classificació LAS', '.'],
+    toLasViewer: ['Per obrir el teu propi fitxer, fes servir el ', 'visor LAS i LAZ', '; també llegeix COPC.'],
     tryIt: ['Obre el teu IFC i deixa anar la tessel·la al ', 'visor gratuït', '. No es puja res.'],
   },
 }

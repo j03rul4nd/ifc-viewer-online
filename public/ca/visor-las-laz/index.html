@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visor LAS, LAZ i COPC en línia — Gratuït, al navegador</title>
+  <meta name="description" content="Obre núvols de punts LAS, LAZ i COPC al navegador. Acoloreix per classe, alçada o intensitat, llegeix coordenades i afegeix l’IFC. L’escaneig no es puja." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+  <meta property="og:title" content="Visor LAS, LAZ i COPC en línia — Gratuït, al navegador" />
+  <meta property="og:description" content="Obre núvols de punts LAS, LAZ i COPC al navegador. Acoloreix per classe, alçada o intensitat, llegeix coordenades i afegeix l’IFC. L’escaneig no es puja." />
+  <meta property="og:site_name" content="IFC Viewer Online" />
+  <meta property="og:locale" content="ca_ES" />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="960" />
+  <meta property="og:image:alt" content="Núvol de punts COPC de Notre-Dame i els carrers del voltant al visor del navegador, acolorit per classificació: edificis en salmó, vegetació en verd i terreny en marró, amb el panell de núvol de punts i els seus botons de color a la dreta" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Visor LAS, LAZ i COPC en línia — Gratuït, al navegador" />
+  <meta name="twitter:description" content="Obre núvols de punts LAS, LAZ i COPC al navegador. Acoloreix per classe, alçada o intensitat, llegeix coordenades i afegeix l’IFC. L’escaneig no es puja." />
+  <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg" />
+  <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+  <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+  <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+  <link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+  <link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+  <link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+  <link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+  <link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+  <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+  <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+  <link rel="preload" as="image" type="image/webp" imagesrcset="/images/landings/las-laz-copc-viewer-colour-by-classification-ca-800.webp 800w, /images/landings/las-laz-copc-viewer-colour-by-classification-ca-1600.webp 1600w" imagesizes="(max-width: 1120px) 100vw, 1072px" fetchpriority="high" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/fonts.css" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://www.ifcvieweronline.eu/ca/visor-las-laz/",
+      "url": "https://www.ifcvieweronline.eu/ca/visor-las-laz/",
+      "name": "Visor LAS, LAZ i COPC en línia — Gratuït, al navegador",
+      "description": "Obre núvols de punts LAS, LAZ i COPC al navegador. Acoloreix per classe, alçada o intensitat, llegeix coordenades i afegeix l’IFC. L’escaneig no es puja.",
+      "inLanguage": "ca",
+      "isPartOf": {
+        "@id": "https://www.ifcvieweronline.eu/"
+      },
+      "primaryImageOfPage": {
+        "@id": "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg#image"
+      },
+      "dateModified": "2026-12-24"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "IFC Viewer Online",
+      "url": "https://www.ifcvieweronline.eu/",
+      "applicationCategory": "AEC / BIM software",
+      "operatingSystem": "Any (web browser)",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "screenshot": [
+        "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg",
+        "https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-ca.jpg"
+      ]
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg",
+      "width": 1600,
+      "height": 960,
+      "name": "Núvol de punts COPC de Notre-Dame i els carrers del voltant al visor del navegador, acolorit per classificació: edificis en salmó, vegetació en verd i terreny en marró, amb el panell de núvol de punts i els seus botons de color a la dreta",
+      "caption": "Un fitxer COPC sobre Notre-Dame, a París, acolorit per classificació. El fitxer té 1.498.742 punts; el panell compta els que ja s’han carregat. Origen de l’escaneig:",
+      "inLanguage": "ca",
+      "representativeOfPage": true,
+      "creator": {
+        "@type": "Organization",
+        "name": "IFC Viewer Online",
+        "url": "https://www.ifcvieweronline.eu/"
+      },
+      "creditText": "IFC Viewer Online · IGN – LiDAR HD, Licence Ouverte Etalab 2.0",
+      "copyrightNotice": "© 2026 IFC Viewer Online · IGN – LiDAR HD, Licence Ouverte Etalab 2.0",
+      "license": "https://www.ifcvieweronline.eu/terms/",
+      "acquireLicensePage": "https://www.ifcvieweronline.eu/terms/"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-ca.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-ca.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-ca.jpg",
+      "width": 1600,
+      "height": 960,
+      "name": "Aixecament LAS d’una parcel·la amb arbres i façanes veïnes, i el model IFC d’estructura al seu lloc dins l’escaneig; la pestanya Posició indica que està georeferenciat amb EPSG:25831",
+      "caption": "El nostre aixecament d’exemple (sintètic, 150.000 punts) i l’IFC d’estructura de la mateixa parcel·la. Tots dos declaren EPSG:25831, així que l’escaneig cau sobre el model tot sol.",
+      "inLanguage": "ca",
+      "creator": {
+        "@type": "Organization",
+        "name": "IFC Viewer Online",
+        "url": "https://www.ifcvieweronline.eu/"
+      },
+      "creditText": "IFC Viewer Online",
+      "copyrightNotice": "© 2026 IFC Viewer Online",
+      "license": "https://www.ifcvieweronline.eu/terms/",
+      "acquireLicensePage": "https://www.ifcvieweronline.eu/terms/"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Es puja el meu escaneig?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Els fitxers LAS, LAZ i COPC es llegeixen a la pestanya del teu navegador. L’IFC que hi afegeixis no es puja tret que tu decideixis enviar-lo o convertir-lo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Puc obrir un LAZ sense convertir-lo a LAS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sí, fins a 600 MB. Per sobre, desa’l com a COPC, que es llegeix per parts. Alguns LAZ antics fan servir una compressió que el visor no pot llegir; t’ho diu, i s’arregla desant-los un altre cop com a LAS o COPC."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Puc obrir un escaneig sense un IFC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sí. L’escaneig es col·loca sol, i el pots acolorir, tallar per alçada i llegir-ne coordenades. Per mesurar distàncies cal un IFC a l’escena."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Per què el panell mostra menys punts que el meu fitxer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Un COPC carrega més punts quan t’acostes. Un LAS o LAZ de més de 20 milions de punts es llegeix fins a aquesta quantitat."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "És gratuït?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sí. Obrir, acolorir i alinear escanejos és gratuït i no demana compte."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "IFC Viewer Online",
+          "item": "https://www.ifcvieweronline.eu/ca/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Visor LAS i LAZ",
+          "item": "https://www.ifcvieweronline.eu/ca/visor-las-laz/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--lc-canvas); color: var(--lc-text); font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Noto Sans', sans-serif; line-height: 1.55; }
+    a { color: inherit; }
+    main a { color: var(--lc-accent-text); text-underline-offset: 3px; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 56px 0 24px; }
+    .badge { font-size: 14px; color: var(--lc-text-2); margin-bottom: 18px; }
+    h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 20px; max-width: 18ch; }
+    h1 span { display: block; color: var(--lc-text-2); font-weight: 600; font-size: 0.62em; line-height: 1.25; letter-spacing: -0.015em; margin-top: 10px; }
+    .lead { font-size: 18px; line-height: 1.6; color: var(--lc-text-2); max-width: 640px; margin-bottom: 28px; }
+    .go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    .btn { display: inline-flex; align-items: center; min-height: 48px; background: var(--lc-accent); color: var(--lc-on-accent); padding: 0 24px; border: 0; border-radius: var(--r-ctl); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { filter: brightness(1.1); }
+    main a.btn { color: var(--lc-on-accent); }
+    .alt { font-size: 15px; }
+    .note { font-size: 14px; color: var(--lc-text-3); margin-top: 14px; max-width: 640px; }
+    .shot { margin: 40px 0 0; }
+    .clip video { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    .shot img { display: block; width: 100%; height: auto; border-radius: var(--r-media); border: 1px solid var(--lc-line); background: var(--lc-panel); }
+    figcaption { font-size: 14px; color: var(--lc-text-3); margin-top: 10px; max-width: 760px; }
+    .section { padding: 56px 0; border-top: 1px solid var(--lc-line); }
+    .hero + .section { margin-top: 40px; }
+    .label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--lc-accent-text); text-transform: uppercase; margin-bottom: 10px; }
+    h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 12px; max-width: 26ch; }
+    .sub { font-size: 16px; color: var(--lc-text-2); margin-bottom: 28px; max-width: 720px; }
+    h2 + .cols, h2 + .table-wrap, h2 + .prose, h2 + .steps, h2 + .shot, h2 + .form, h2 + .faq { margin-top: 28px; }
+    .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .col { background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-media); padding: 22px 24px; }
+    .col h3 { font-size: 16px; font-weight: 650; margin-bottom: 12px; }
+    .col ul { list-style: none; display: grid; gap: 10px; }
+    .col li { font-size: 15px; color: var(--lc-text-2); padding-left: 16px; position: relative; }
+    .col li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 6px; height: 1px; background: var(--lc-text-3); }
+    .table-wrap { border: 1px solid var(--lc-line); border-radius: var(--r-media); overflow: hidden; background: var(--lc-panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    thead th { text-align: left; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--lc-text-3); padding: 12px 18px; border-bottom: 1px solid var(--lc-line); }
+    tbody th { text-align: left; font-weight: 600; color: var(--lc-text); padding: 14px 18px; vertical-align: top; width: 18%; min-width: 150px; }
+    td { padding: 14px 18px; vertical-align: top; color: var(--lc-text-2); }
+    tbody tr + tr th, tbody tr + tr td { border-top: 1px solid var(--lc-line); }
+    table.cmp td:last-child { color: var(--lc-text); }
+    .after, .prose { font-size: 16px; color: var(--lc-text-2); max-width: 720px; }
+    .after { margin-top: 18px; }
+    .prose + .prose { margin-top: 14px; }
+    .src { font-size: 13px; color: var(--lc-text-3); margin-top: 18px; max-width: 720px; }
+    main .src a { color: var(--lc-text-2); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .steps li { counter-increment: step; border-top: 2px solid var(--lc-line); padding-top: 14px; }
+    .steps li::before { content: counter(step); font-size: 13px; font-weight: 600; color: var(--lc-accent-text); }
+    .steps h3 { font-size: 16px; font-weight: 650; margin: 4px 0 6px; }
+    .steps p { font-size: 15px; color: var(--lc-text-2); }
+    .faq { border: 1px solid var(--lc-line); border-radius: var(--r-media); background: var(--lc-panel); }
+    .faq div { padding: 20px 24px; }
+    .faq div + div { border-top: 1px solid var(--lc-line); }
+    .faq h3 { font-size: 16px; font-weight: 650; margin-bottom: 6px; }
+    .faq p { font-size: 15px; color: var(--lc-text-2); max-width: 760px; }
+    .form { display: grid; gap: 16px; max-width: 720px; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .form label { display: grid; gap: 6px; font-size: 14px; color: var(--lc-text-2); }
+    .form input, .form select, .form textarea { font: inherit; font-size: 16px; color: var(--lc-text); background: var(--lc-panel); border: 1px solid var(--lc-line); border-radius: var(--r-ctl); padding: 10px 12px; min-height: 44px; width: 100%; }
+    .form .btn { justify-self: start; }
+    .form-note { font-size: 14px; color: var(--lc-text-3); }
+    .related { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; font-size: 15px; }
+    .bottom { padding: 56px 0 64px; border-top: 1px solid var(--lc-line); }
+    .bottom p { font-size: 16px; color: var(--lc-text-2); margin-bottom: 24px; }
+    footer { border-top: 1px solid var(--lc-line); padding: 24px 0; }
+    .links { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-bottom: 10px; }
+    .links a { font-size: 14px; text-decoration: none; }
+    .copy { font-size: 13px; }
+    main a:focus-visible, .btn:focus-visible, .form :focus-visible { outline: 2px solid var(--lc-accent-text); outline-offset: 2px; border-radius: var(--r-ctl); }
+    @media (max-width: 700px) {
+      .container { padding: 0 16px; }
+      .hero { padding-top: 36px; }
+      .section { padding: 44px 0; }
+      table.cmp thead { display: none; }
+      table.cmp tr, table.cmp th, table.cmp td { display: block; width: auto; }
+      table.cmp tbody th { padding-bottom: 4px; }
+      table.cmp td { padding-top: 4px; padding-bottom: 10px; }
+      table.cmp tbody tr + tr td { border-top: 0; }
+      table.cmp td::before { content: attr(data-h); display: block; font-size: 13px; font-weight: 600; color: var(--lc-text-3); margin-bottom: 2px; }
+      table.facts tbody th { width: 34%; min-width: 0; }
+      table.facts thead { display: none; }
+    }
+    @media (prefers-reduced-motion: no-preference) { .btn { transition: filter 0.15s; } }
+
+    @media (min-width: 1000px) {
+      main section.hero .split .shot { width: calc(50vw - 24px); }
+      main section.hero .split .shot img { height: auto; border-right: 1px solid var(--lc-line); border-radius: var(--r-media); }
+    }
+  </style>
+  <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <style data-landing-chrome>
+:root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
+:root{--r-ctl:8px;--r-media:10px}
+
+.lc-top.sn{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--r-ctl:8px;--sn-h:64px;--sn-hover:color-mix(in srgb,var(--lc-ink) 6%,transparent);--sn-in:cubic-bezier(.22,1,.36,1);--sn-sheet:cubic-bezier(.32,.72,0,1);color-scheme:dark;position:sticky;top:0;z-index:50;display:block;margin:0;padding:0;width:auto;max-width:none;text-align:left;background:var(--lc-canvas);border:0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:15px;line-height:1.3;letter-spacing:normal;-webkit-tap-highlight-color:transparent}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sn *{box-sizing:border-box}
+.sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
+.sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
+.sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
+.sn details.sn-d{position:relative;margin:0;padding:0;border:0;border-radius:0;background:none}
+.sn .sn-nav>details{display:flex;align-items:stretch}
+.sn .sn-d>summary{list-style:none;cursor:pointer;margin:0;-webkit-user-select:none;user-select:none}
+.sn .sn-d>summary::-webkit-details-marker{display:none}
+.sn .sn-d>summary::before{content:none}
+.sn .sn-s,.sn .sn-d>summary.sn-s{position:relative;display:inline-flex;align-items:center;gap:4px;height:100%;padding:0 13px;border:0;background:none;color:var(--lc-text-2);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:color 160ms ease}
+.sn .sn-s svg{margin-right:-3px;opacity:.7;transition:transform 240ms var(--sn-in)}.sn .sn-d[open]>.sn-s svg{transform:rotate(180deg)}
+.sn .sn-d[open]>.sn-s,.sn .sn-s.sn-here,.sn .sn-s[aria-current]{color:var(--lc-text)}
+.sn .sn-s::after,.sn .sn-d>summary.sn-s::after{content:"";position:absolute;left:13px;right:13px;bottom:14px;width:auto;height:2px;margin:0;border:0;border-radius:1px;background:var(--lc-accent-text);transform:scaleX(0);transform-origin:0 50%;transition:transform 240ms var(--sn-in)}
+.sn .sn-d>summary.sn-s.sn-here::after,.sn a.sn-s[aria-current]::after{transform:none}
+.sn .sn-pop{position:absolute;top:calc(100% + 7px);left:-3px;z-index:1;width:336px;padding:6px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel);box-shadow:0 1px 2px color-mix(in srgb,var(--lc-shadow) 8%,transparent),0 20px 44px -18px color-mix(in srgb,var(--lc-shadow) 38%,transparent);transform-origin:48px 0}
+.sn ul{list-style:none;margin:0;padding:0}.sn li{margin:0;padding:0}
+.sn li>a{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 12px;border-radius:9px;color:var(--lc-text);font-size:14px;font-weight:550;line-height:1.35;text-decoration:none;transition:background-color 120ms ease}
+.sn li>a small{margin-top:1px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.4}
+.sn li>a[aria-current]{color:var(--lc-accent-text)}
+.sn .sn-pop li>a[aria-current]{background:color-mix(in srgb,var(--lc-accent) 10%,transparent)}
+.sn .sn-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sn .sn-wide{display:flex;align-items:center;gap:2px;margin-right:6px}
+.sn .sn-icon,.sn .sn-d>summary.sn-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--lc-text-2);cursor:pointer}
+.sn .sn-lang{position:relative;display:inline-flex;align-items:center;gap:12px;margin:0;color:var(--lc-text-2)}.sn .sn-lang[hidden]{display:none}
+.sn .sn-lang>svg{position:absolute;right:9px;top:50%;margin-top:-8px;opacity:.7;pointer-events:none}
+.sn .sn-wide .sn-lang>span{display:none}
+.sn .sn-lang select{-webkit-appearance:none;appearance:none;field-sizing:content;height:36px;width:auto;max-width:140px;margin:0;padding:0 28px 0 10px;border:0;border-radius:var(--r-ctl);background:none;color:inherit;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.sn .sn-lang option{background-color:var(--lc-panel);color:var(--lc-text)}
+.sn a.sn-acc{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:var(--r-ctl);color:var(--lc-text);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn a.sn-acc[aria-current]{color:var(--lc-accent-text)}
+.sn a.sn-cta{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn .sn-short,.sn .sn-m,.sn .sn-has,.sn a.sn-acc.sn-has{display:none}
+:root[data-acct="in"] .sn .sn-out,:root[data-acct="off"] .sn .sn-out{display:none}
+:root[data-acct="in"] .sn a.sn-acc.sn-has{display:inline-flex}:root[data-acct="in"] .sn .sn-card.sn-has{display:block}
+.sn a:focus-visible,.sn summary:focus-visible,.sn button:focus-visible,.sn select:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+.sn .sn-nav .sn-s:focus-visible{outline-offset:-6px;border-radius:12px}
+@media (hover:hover){
+.sn .sn-s:hover{color:var(--lc-text)}.sn .sn-lang:hover{color:var(--lc-text)}
+.sn a.sn-acc:hover,.sn .sn-icon:hover,.sn .sn-lang select:hover,.sn li>a:not([aria-current]):hover{background-color:var(--sn-hover)}
+.sn .sn-icon:hover{color:var(--lc-text)}
+.sn a.sn-cta:hover,.sn a.sn-main:hover{filter:brightness(.92)}
+.sn a.sn-btn:not(.sn-main):hover{background-color:var(--sn-hover)}
+}
+.sn .sn-bars path{transform-origin:12px 12px;transition:transform 280ms var(--sn-sheet),opacity 120ms ease}
+.sn .sn-m[open] .sn-bars path:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.sn .sn-m[open] .sn-bars path:nth-child(2){opacity:0;transform:scaleX(.3)}
+.sn .sn-m[open] .sn-bars path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.sn .sn-sheet{position:absolute;top:100%;left:0;right:0;height:calc(100vh - var(--sn-h));height:calc(100dvh - var(--sn-h));overflow-y:auto;overscroll-behavior:contain;padding:12px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--lc-canvas)}
+.sn .sn-sheet nav{display:grid;gap:14px;margin:18px 0 0;padding:0;max-width:none}
+.sn .sn-sheet section{margin:0;padding:0;border:0}
+.sn .sn-h{margin:0 0 2px;padding:0 12px;color:var(--lc-text-3);font-size:13px;font-weight:500;line-height:1.5}
+.sn .sn-sheet ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
+.sn .sn-sheet li>a{height:100%;min-height:44px;padding:8px 12px;font-size:16px;font-weight:500;line-height:1.25;letter-spacing:-.005em;overflow-wrap:anywhere}
+.sn .sn-sheet li>a[aria-current]::before{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--lc-accent-text)}
+.sn .sn-sheet .sn-row{padding-top:10px;border-top:1px solid var(--lc-line)}
+.sn .sn-sheet .sn-row ul{display:block}
+.sn .sn-sheet .sn-row li>a small{margin-top:2px;letter-spacing:normal}
+.sn .sn-card{padding:16px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel)}
+.sn .sn-card p{margin:0 0 12px;color:var(--lc-text-2);font-size:14px;line-height:1.45;text-wrap:pretty}
+.sn .sn-card>div{display:flex;flex-wrap:wrap;gap:8px}
+.sn a.sn-btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);color:var(--lc-text);font-size:15px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
+.sn a.sn-btn.sn-main{border-color:transparent;background:var(--lc-accent);color:var(--lc-on-accent)}
+.sn .sn-prefs{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 4px 0 12px;border-top:1px solid var(--lc-line);color:var(--lc-text-2);font-size:15px}
+.sn .sn-prefs select{height:44px;max-width:190px;font-size:16px;color:var(--lc-text)}
+.sn .sn-prefs .sn-icon{width:44px;height:44px;margin-left:auto}
+@media (max-width:1119px){
+.lc-top.sn{--sn-h:56px}
+.sn .sn-in{padding:0 max(8px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));gap:8px}
+.sn nav.sn-nav,.sn .sn-wide{display:none}
+.sn .sn-acts{gap:4px}
+.sn details.sn-m{display:block;position:static}
+.sn .sn-m>summary.sn-icon{width:44px;height:44px;color:var(--lc-text)}
+.sn a.sn-acc,.sn a.sn-cta{height:36px}
+.sn a.sn-acc::after,.sn a.sn-cta::after{content:"";position:absolute;inset:-4px 0}
+.sn a.sn-acc{transition:opacity 160ms ease}
+.sn .sn-acts:has(.sn-m[open]) a.sn-acc{opacity:0;visibility:hidden}
+}
+@media (min-width:640px) and (max-width:1119px){
+.sn .sn-in{padding:0 max(18px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left))}
+.sn .sn-sheet{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+:root:not([data-acct="in"]):not([data-acct="off"]) .sn .sn-card.sn-out,:root[data-acct="in"] .sn .sn-card.sn-has{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.sn .sn-card p{margin:0}.sn .sn-card>div{display:flex;flex:none}.sn a.sn-btn{padding:6px 18px}
+.sn .sn-sheet nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
+.sn .sn-sheet ul{display:block}
+.sn .sn-sheet .sn-row{grid-column:1/-1}
+}
+@media (max-width:559px){.sn .sn-long{display:none}.sn .sn-short{display:inline}.sn a.sn-acc{padding:0 9px}.sn a.sn-cta{padding:0 14px}}
+@media (max-width:439px){.sn a.sn-logo span{display:none}}
+@media (max-width:359px){.sn .sn-sheet li>a{font-size:15px;padding:8px 10px}.sn .sn-h{padding:0 10px}.sn a.sn-acc{font-size:13px;padding:0 6px}.sn a.sn-acc svg{display:none}}
+@media (prefers-reduced-motion:no-preference){
+.sn .sn-d::details-content{transition:content-visibility 160ms allow-discrete}
+.sn .sn-pop{opacity:0;transform:translateY(-4px) scale(.98);transition:opacity 140ms ease,transform 160ms var(--sn-in);pointer-events:none}
+.sn .sn-d[open]>.sn-pop{opacity:1;transform:none;transition:opacity 160ms ease,transform 240ms var(--sn-in);pointer-events:auto}
+.sn .sn-nav[data-dir] .sn-d:not([open])>.sn-pop{transition:none}.sn .sn-nav[data-dir] .sn-d[open]>.sn-pop{transition:transform 260ms var(--sn-in)}
+.sn .sn-sheet{opacity:0;transition:opacity 160ms ease}
+.sn .sn-m[open]>.sn-sheet{opacity:1;transition:opacity 180ms ease}
+.sn .sn-m[open] .sn-sheet>*,.sn .sn-m[open] .sn-sheet section{animation:sn-rise 320ms var(--sn-sheet) backwards}
+.sn .sn-m[open] .sn-sheet section:nth-of-type(2){animation-delay:25ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(3){animation-delay:50ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(4){animation-delay:75ms}
+@starting-style{
+.sn .sn-d[open]>.sn-pop{opacity:0;transform:translateY(-6px) scale(.97)}
+.sn .sn-nav[data-dir="next"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(-18px)}.sn .sn-nav[data-dir="prev"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(18px)}
+.sn .sn-m[open]>.sn-sheet{opacity:0}
+}
+@supports (animation-timeline:scroll()){.lc-top.sn{animation:sn-line linear both;animation-timeline:scroll(nearest);animation-range:0 48px}.lc-top.sn:has(.sn-m[open]){animation:none}}
+}
+@keyframes sn-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes sn-line{from{border-bottom-color:transparent}to{border-bottom-color:var(--lc-line)}}
+@media (forced-colors:active){.sn .sn-s::after{background:Highlight}.sn a.sn-cta,.sn a.sn-btn{border:1px solid ButtonText}}
+@media print{.lc-top.sn{display:none}}
+
+.lc-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.lc-btn:hover{filter:brightness(1.1)}
+.lc-next a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:var(--r-ctl)}
+.lc-next{border-top:1px solid var(--lc-line);background:var(--lc-canvas);padding:56px 16px}
+.lc-next .lc-in{max-width:1120px;margin:0 auto}
+.lc-next h2{color:var(--lc-text);font-size:24px;line-height:1.25;margin:0 0 6px}
+.lc-next .lc-lead{color:var(--lc-text-2);font-size:15px;line-height:1.5;margin:0 0 20px;max-width:640px}
+.lc-next .lc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.lc-next .lc-acts .lc-btn{min-height:44px}
+.lc-next .lc-link{color:var(--lc-text);font-size:15px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--lc-line);min-height:44px;display:inline-flex;align-items:center}
+.lc-next .lc-link:hover{text-decoration-color:currentColor}
+@media (max-width:560px){.lc-next .lc-acts{flex-direction:column;align-items:flex-start;gap:4px}}
+/* First screen: a page, not a template. Left-aligned like /pricing/, no glow or dot field,
+   and the pill above the h1 becomes a plain line of facts. */
+section.hero{text-align:left!important;background:none!important}
+section.hero::before,section.hero .hero-bg{display:none!important}
+section.hero .container>*{margin-left:0!important;margin-right:auto!important}
+section.hero p:not(.badge),section.hero .hero-desc{max-width:640px}
+section.hero [class*="cta"],section.hero [class*="actions"],section.hero [class*="buttons"]{justify-content:flex-start!important;align-items:flex-start!important}
+section.hero .badge,section.hero .hero-badge,section.hero .notice-badge{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:var(--lc-text-2)!important;font-size:14px!important;font-weight:500!important}
+section.hero .badge svg,section.hero .hero-badge svg,section.hero .notice-badge svg{display:none}
+/* Japanese breaks between phrases, not inside a word. */
+h1:lang(ja), h2:lang(ja) { word-break: auto-phrase; }
+.hero .btn { padding-block: 12px; text-wrap: balance; }
+/* First screen: the claim on the left, the product on the right at a size that can be read,
+   running off the edge of the window. The whole picture is one click away. */
+@media (min-width: 1000px) {
+  section.hero { overflow: clip; }
+  section.hero .container:has(> .split) { max-width: 1120px; }
+  .split { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 56px; align-items: center; }
+  section.hero .split h1 { font-size: clamp(36px, 3.4vw, 46px); line-height: 1.08; text-wrap: balance; }
+  section.hero .split h1 span { font-size: .58em; line-height: 1.25; margin-top: .5em; }
+  section.hero .split .lead { font-size: 18px; }
+  section.hero .split .shot { margin: 0; width: calc(50vw + 24px); }
+  section.hero .split .shot img { width: 100%; height: min(560px, 66vh); object-fit: cover; object-position: var(--shot-x, 0) 0; border-radius: var(--r-media) 0 0 var(--r-media); border: 1px solid var(--lc-line); border-right: 0; box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--lc-shadow) 35%, transparent); }
+  section.hero .split figcaption { max-width: min(520px, calc(50vw - 56px)); }
+  section.hero .split + * { margin-top: 32px; }
+}
+
+footer.sf.sf{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--m:.36px;color-scheme:dark;display:block;clear:both;margin:0;padding:0;width:auto;max-width:none;border:0;border-top:1px solid var(--lc-line);background:var(--lc-canvas);color:var(--lc-text-2);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:14px;line-height:1.45;letter-spacing:normal;text-align:left}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sf.sf *{box-sizing:border-box}
+.sf .sf-in{max-width:1256px;margin:0 auto;padding:56px max(28px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+.sf.sf ul{list-style:none;margin:0;padding:0}.sf.sf li{margin:0;padding:0}
+.sf.sf a{color:var(--lc-text-2);font-size:inherit;font-weight:400;text-decoration:none}
+.sf.sf a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:4px}
+.sf .sf-draw{position:relative;margin:0;padding:0;border:0;background:none}
+.sf .sf-say{position:absolute;top:0;left:0;max-width:430px}
+.sf.sf h2{margin:0;padding:0;border:0;color:var(--lc-text);font-size:26px;font-weight:600;line-height:1.18;letter-spacing:-.022em;text-align:left;text-wrap:balance}
+.sf.sf .sf-say p{margin:10px 0 0;color:var(--lc-text-2);font-size:15px;line-height:1.5;text-wrap:pretty}
+.sf.sf .sf-sky{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto}
+.sf.sf .sf-m,.sf.sf .sf-m>a{display:grid;grid-row:1/span 2;grid-template-rows:subgrid;align-items:end}
+.sf.sf .sf-m>a{position:relative;padding:0 0 4px;color:var(--lc-text-2)}
+.sf .sf-e{display:block;overflow:clip;overflow-clip-margin:0;border-bottom:1px solid var(--lc-text-3)}
+.sf .sf-e i{display:block;width:calc(var(--w)*var(--m));height:calc(var(--h)*var(--m));background:color-mix(in srgb,var(--lc-text) 34%,var(--lc-canvas));-webkit-mask:var(--src) 0 100%/100% 100% no-repeat;mask:var(--src) 0 100%/100% 100% no-repeat;transition:background-color 160ms ease}
+.sf .sf-n,.sf .sf-h{display:block;font-size:13px;line-height:1.4}
+.sf .sf-w{align-self:start;padding:10px 6px 0 0}
+.sf .sf-n{color:var(--lc-text);font-weight:500}
+.sf .sf-h{color:var(--lc-text-3);font-variant-numeric:tabular-nums}
+.sf .sf-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin:48px 0 0;padding:0;max-width:none}
+.sf.sf .sf-g{margin:0 0 6px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.5;letter-spacing:normal;text-transform:none}
+.sf .sf-cols a,.sf .sf-row a,.sf .sf-row span{display:inline-flex;align-items:center;min-height:32px;line-height:1.35}
+.sf.sf .sf-cols a{color:var(--lc-text)}
+.sf .sf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:0 24px;align-items:baseline;margin:28px 0 0;padding:14px 0 0;max-width:none;border-top:1px solid var(--lc-line)}
+.sf .sf-row+.sf-row{margin-top:14px}
+.sf .sf-row ul{display:flex;flex-wrap:wrap;gap:0 20px}
+.sf .sf-row [aria-current]{color:var(--lc-text);font-weight:500}
+.sf.sf .sf-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--lc-line);color:var(--lc-text-3);font-size:13px;line-height:1.5}
+.sf.sf .sf-end a{color:inherit;text-decoration:underline;text-decoration-color:var(--lc-line);text-underline-offset:3px}
+@media (hover:hover){
+.sf.sf .sf-cols a:hover,.sf.sf .sf-row a:hover{color:var(--lc-accent-text)}.sf.sf .sf-end a:hover{color:var(--lc-text)}
+.sf .sf-m>a:hover i{background-color:var(--lc-accent-text)}.sf .sf-m>a:hover .sf-n{color:var(--lc-accent-text)}
+}
+.sf .sf-m>a:focus-visible i{background-color:var(--lc-accent-text)}
+@media (max-width:899px){
+footer.sf.sf{--m:.27px}
+.sf .sf-in{padding-top:44px}
+.sf .sf-say{max-width:320px}
+.sf .sf-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:639px){
+footer.sf.sf{--m:.24px;font-size:15px}
+.sf .sf-in{padding:36px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.sf .sf-say{position:static;max-width:none}
+.sf.sf h2{font-size:23px}
+.sf.sf .sf-sky{grid-template-columns:.8fr 1.1fr 1.1fr 1fr;margin-top:12px}
+.sf.sf .sf-torre-poblenou,.sf.sf .sf-swfc{display:none}
+.sf .sf-cols{gap:24px 16px;margin-top:36px}
+.sf .sf-cols a{min-height:44px}
+.sf .sf-row{display:block}.sf .sf-row a,.sf .sf-row span{min-height:40px}
+.sf.sf .sf-end{display:block}.sf .sf-end span{display:block}.sf .sf-end span+span{margin-top:6px}
+}
+@media (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:view()){
+.sf .sf-e i{animation:sf-rise linear both;animation-timeline:view(nearest);animation-range:entry 0% entry 100%}
+}
+}
+@keyframes sf-rise{from{transform:translateY(100%)}}
+@media (forced-colors:active){.sf .sf-e i{forced-color-adjust:none;background:CanvasText}}
+@media print{footer.sf.sf{display:none}}
+
+</style>
+</head>
+<body>
+  <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
+    <div class="sn-in">
+      <a href="/ca/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <nav class="sn-nav" aria-label="Menú principal">
+        <details class="sn-d"><summary class="sn-s">Producte<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ca/validador-ifc-en-linia/"><span>Validador IFC</span><small>44 regles, IDS i Health Score</small></a></li><li><a href="/ca/editor-ifc-en-linia/"><span>Editor IFC</span><small>Corregeix noms, propietats i GUID</small></a></li><li><a href="/ca/integracions/"><span>Integracions</span><small>WordPress, Shopify i programes d’escriptori</small></a></li><li><a href="/sdk/ca/"><span>SDK per a desenvolupament</span><small>El visor dins de la teva aplicació</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Solucions<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ca/per-a-constructores/"><span>Constructores</span><small>Revisa només els models que compleixen</small></a></li><li><a href="/ca/per-a-enginyeries/"><span>Enginyeries</span><small>Models acceptats a la primera</small></a></li><li><a href="/ca/control-lliuraments-ifc/"><span>Control de lliuraments</span><small>Els teus requisits en un enllaç</small></a></li><li><a href="/ca/cde-lleuger-estudi-bim/"><span>CDE lleuger</span><small>Fitxers, rols i cerca per a equips petits</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Recursos<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ca/fix/"><span>Guies de correcció</span><small>Què significa cada error i com resoldre’l</small></a></li><li><a href="/ca/blog/"><span>Blog</span><small>Articles pràctics sobre IFC i BIM</small></a></li><li><a href="/ca/exemples-visor-ifc/"><span>Exemples</span><small>Models reals per obrir i explorar</small></a></li><li><a href="/ca/videos/"><span>Vídeos</span><small>Clips curts de l’espai de treball</small></a></li><li><a href="/ca/help/"><span>Ajuda</span><small>Guies de l’espai de treball de pagament</small></a></li></ul></div></details>
+        <a class="sn-s" href="/ca/preus/">Preus</a>
+      </nav>
+      <div class="sn-acts">
+        <div class="sn-wide"><label class="sn-lang"><span>Idioma</span><select aria-label="Idioma"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca" selected>Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="Tema clar o fosc" title="Tema clar o fosc"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+        <a class="sn-acc sn-out" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Inicia la sessió</a>
+        <a class="sn-acc sn-has" href="/dashboard" rel="nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>El meu tauler</span></a>
+        <a class="sn-cta m-press" href="/ca/" data-sn-open aria-label="Obrir el visor"><span class="sn-long">Obrir el visor</span><span class="sn-short">Obrir</span></a>
+        <details class="sn-d sn-m"><summary class="sn-icon" aria-label="Menú"><svg class="sn-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></summary>
+          <div class="sn-sheet">
+            <div class="sn-card sn-out"><p>Els teus certificats i perfils de regles a tots els dispositius.</p><div><a class="sn-btn sn-main" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Inicia la sessió</a><a class="sn-btn" href="/sign-up" rel="nofollow">Crea un compte gratuït</a></div></div>
+            <div class="sn-card sn-has"><div><a class="sn-btn sn-main" href="/dashboard" rel="nofollow">El meu tauler</a><a class="sn-btn" href="/account" rel="nofollow">Perfil</a></div></div>
+            <nav aria-label="Menú principal">
+              <section><p class="sn-h">Producte</p><ul><li><a href="/ca/validador-ifc-en-linia/">Validador IFC</a></li><li><a href="/ca/editor-ifc-en-linia/">Editor IFC</a></li><li><a href="/ca/integracions/">Integracions</a></li><li><a href="/sdk/ca/">SDK per a desenvolupament</a></li></ul></section>
+              <section><p class="sn-h">Solucions</p><ul><li><a href="/ca/per-a-constructores/">Constructores</a></li><li><a href="/ca/per-a-enginyeries/">Enginyeries</a></li><li><a href="/ca/control-lliuraments-ifc/">Control de lliuraments</a></li><li><a href="/ca/cde-lleuger-estudi-bim/">CDE lleuger</a></li></ul></section>
+              <section><p class="sn-h">Recursos</p><ul><li><a href="/ca/fix/">Guies de correcció</a></li><li><a href="/ca/blog/">Blog</a></li><li><a href="/ca/exemples-visor-ifc/">Exemples</a></li><li><a href="/ca/videos/">Vídeos</a></li><li><a href="/ca/help/">Ajuda</a></li></ul></section>
+              <section class="sn-row"><ul><li><a href="/ca/preus/"><span>Preus</span><small>Gratuït, informe puntual, Pro i Project</small></a></li></ul></section>
+            </nav>
+            <div class="sn-prefs"><label class="sn-lang"><span>Idioma</span><select aria-label="Idioma"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca" selected>Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="Tema clar o fosc" title="Tema clar o fosc"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="container"><div class="split"><div class="split-copy">
+        <p class="badge">LAS 1.0 a 1.4 · LAZ · COPC · Sense compte · Gratuït</p>
+        <h1>Visor LAS i LAZ <span>que funciona al navegador, amb el teu IFC al costat de l’escaneig</span></h1>
+        <p class="lead">Sí, pots obrir un fitxer LAS, LAZ o COPC sense instal·lar res: afegeix-lo al visor i acoloreix-lo per classe, alçada o intensitat. Clica un punt per llegir-ne les coordenades i afegeix després el model IFC per comparar-los. L’escaneig es llegeix a la pestanya del teu navegador i no es puja.</p>
+        <div class="go">
+          <a href="/ca/" class="btn">Obrir el visor</a>
+          <a href="/ca/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">o obre un escaneig d’exemple amb el seu IFC</a>
+        </div>
+        <p class="note">Sense compte. L’IFC que afegeixis al costat de l’escaneig pot tenir fins a 1,5 GB.</p>
+        </div>
+        <figure class="shot">
+          <a href="/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg"><picture>
+            <source type="image/webp" srcset="/images/landings/las-laz-copc-viewer-colour-by-classification-ca-800.webp 800w, /images/landings/las-laz-copc-viewer-colour-by-classification-ca-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg" width="1600" height="960" alt="Núvol de punts COPC de Notre-Dame i els carrers del voltant al visor del navegador, acolorit per classificació: edificis en salmó, vegetació en verd i terreny en marró, amb el panell de núvol de punts i els seus botons de color a la dreta" fetchpriority="high" />
+          </picture></a>
+          <figcaption>Un fitxer COPC sobre Notre-Dame, a París, acolorit per classificació. El fitxer té 1.498.742 punts; el panell compta els que ja s’han carregat. Origen de l’escaneig: <a href="https://geoservices.ign.fr/lidarhd" rel="noopener">IGN – LiDAR HD, Licence Ouverte Etalab 2.0</a></figcaption>
+        </figure></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Com obrir-lo</p>
+        <h2>Del fitxer a l’escaneig amb el seu IFC, en quatre passos</h2>
+        <ol class="steps">
+          <li><h3>Afegeix l’escaneig</h3><p><a href="/ca/">Obre el visor</a>, clica «Obrir un fitxer IFC» i després «Afegeix dades», i tria el fitxer LAS, LAZ o COPC. Un cop dins del visor també pots deixar anar fitxers sobre la vista 3D.</p></li>
+          <li><h3>Acoloreix-lo</h3><p>A la pestanya Aspecte tria Color de l’escaneig, Intensitat, Alçada o Classificació. Un mode del qual el fitxer no té dades surt en gris.</p></li>
+          <li><h3>Llegeix un punt</h3><p>A la pestanya Analitzar clica «Clica un punt» per veure les coordenades tal com són al fitxer, amb la classe i la intensitat si hi són. També pots deixar només una franja d’alçada.</p></li>
+          <li><h3>Afegeix l’IFC</h3><p>Deixa anar el model sobre la vista. Si l’escaneig ja hi era, clica «Torna a calcular l’alineació» a la pestanya Posició. Amb un IFC carregat, les distàncies, àrees i angles s’ajusten als punts de l’escaneig.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Formats</p>
+        <h2>Què llegeix el visor de cada format</h2>
+        <div class="table-wrap"><table class="facts">
+          <thead><tr><th scope="col">Format</th><th scope="col">Què esperar</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">LAS</th><td data-h="Què esperar">Versions 1.0 a 1.4, formats de punt 0 a 10.</td></tr>
+            <tr><th scope="row">LAZ</th><td data-h="Què esperar">Es descomprimeix al navegador. Tot el fitxer ha de cabre a la memòria, així que el límit és de 600 MB.</td></tr>
+            <tr><th scope="row">COPC</th><td data-h="Què esperar">Es llegeix per parts, primer els punts més gruixuts, amb més detall quan t’acostes. És la millor opció per a un aixecament gran.</td></tr>
+            <tr><th scope="row">Més de 20 milions de punts</th><td data-h="Què esperar">D’un LAS o LAZ el visor conserva els primers 20 milions de punts del fitxer, i el panell diu quants del total es mostren.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Amb el model</p>
+        <h2>L’escaneig i l’IFC al mateix lloc</h2>
+        <p class="sub">Quan els dos fitxers declaren el mateix sistema de coordenades, el visor col·loca l’escaneig sobre el model. Pots <a href="/ca/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las">obrir aquesta escena</a> o <a href="/models/poblenou/poblenou-site-scan.las">baixar el LAS d’exemple</a> (3,9 MB) i repetir els passos.</p>
+        <figure class="shot">
+          <a href="/images/landings/las-point-cloud-aligned-with-ifc-model-ca.jpg"><picture>
+            <source type="image/webp" srcset="/images/landings/las-point-cloud-aligned-with-ifc-model-ca-800.webp 800w, /images/landings/las-point-cloud-aligned-with-ifc-model-ca-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/landings/las-point-cloud-aligned-with-ifc-model-ca.jpg" width="1600" height="960" alt="Aixecament LAS d’una parcel·la amb arbres i façanes veïnes, i el model IFC d’estructura al seu lloc dins l’escaneig; la pestanya Posició indica que està georeferenciat amb EPSG:25831" loading="lazy" decoding="async" />
+          </picture></a>
+          <figcaption>El nostre aixecament d’exemple (sintètic, 150.000 punts) i l’IFC d’estructura de la mateixa parcel·la. Tots dos declaren EPSG:25831, així que l’escaneig cau sobre el model tot sol.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Límits</p>
+        <h2>Què fa i què no</h2>
+        <div class="cols">
+          <div class="col"><h3>Fa</h3><ul>
+            <li>Mostra diversos escanejos alhora, cadascun amb la seva visibilitat.</li>
+            <li>Col·loca l’escaneig pel seu sistema de coordenades, o et deixa moure’l, girar-lo i escalar-lo a mà a la pestanya Posició.</li>
+            <li>Amaga classes, per exemple la vegetació, si el fitxer està classificat.</li>
+            <li>Dibuixa corbes de nivell i retalla l’escaneig a una franja d’alçada.</li>
+          </ul></div>
+          <div class="col"><h3>No fa</h3><ul>
+            <li>Editar, classificar ni exportar el núvol de punts.</li>
+            <li>Mesurar una distància, una àrea o un angle fins que hi hagi un IFC a l’escena. Llegir les coordenades d’un punt funciona sense.</li>
+            <li>Saber on va un escaneig si el fitxer no porta sistema de coordenades: el centra al model, amb un avís.</li>
+            <li>Obrir projectes RCP, RCS o de FARO. Exporta’ls abans a <a href="/ca/visor-e57/">E57</a>, LAS o LAZ.</li>
+          </ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Preguntes freqüents</p>
+        <h2>Preguntes</h2>
+        <div class="faq">
+          <div><h3>Es puja el meu escaneig?</h3><p>No. Els fitxers LAS, LAZ i COPC es llegeixen a la pestanya del teu navegador. L’IFC que hi afegeixis no es puja tret que tu decideixis enviar-lo o convertir-lo.</p></div>
+          <div><h3>Puc obrir un LAZ sense convertir-lo a LAS?</h3><p>Sí, fins a 600 MB. Per sobre, desa’l com a COPC, que es llegeix per parts. Alguns LAZ antics fan servir una compressió que el visor no pot llegir; t’ho diu, i s’arregla desant-los un altre cop com a LAS o COPC.</p></div>
+          <div><h3>Puc obrir un escaneig sense un IFC?</h3><p>Sí. L’escaneig es col·loca sol, i el pots acolorir, tallar per alçada i llegir-ne coordenades. Per mesurar distàncies cal un IFC a l’escena.</p></div>
+          <div><h3>Per què el panell mostra menys punts que el meu fitxer?</h3><p>Un COPC carrega més punts quan t’acostes. Un LAS o LAZ de més de 20 milions de punts es llegeix fins a aquesta quantitat.</p></div>
+          <div><h3>És gratuït?</h3><p>Sí. Obrir, acolorir i alinear escanejos és gratuït i no demana compte.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Pàgines relacionades</p>
+        <ul class="related">
+          <li><a href="/ca/validador-ifc-en-linia/">Validador IFC</a></li>
+          <li><a href="/ca/validador-ifc-al-nuvol/">Validador IFC al núvol</a></li>
+          <li><a href="/ca/validador-ifc-on-premise/">Validació IFC on-premise</a></li>
+          <li><a href="/ca/alternativa-a-solibri/">Alternativa a Solibri</a></li>
+          <li><a href="/ca/alternativa-a-solibri-webchecker/">Alternativa a Solibri WebChecker</a></li>
+          <li><a href="/ca/visor-ifc-mac/">Visor IFC per a Mac</a></li>
+          <li><a href="/ca/registre-requisits-licitacio/">Registre de requisits de licitació</a></li>
+          <li><a href="/ca/cde-lleuger-estudi-bim/">CDE lleuger per a estudis petits</a></li>
+          <li><a href="/ca/fluxos-plantilles-client-bim/">Fluxos i plantilles BIM per client</a></li>
+          <li><a href="/ca/visor-e57/">Visor E57</a></li>
+          <li><a href="/ca/fix/">Corregir errors d’IFC</a></li>
+          <li><a href="/ca/preus/">Preus</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="bottom">
+      <div class="container">
+        <h2>Obre el teu fitxer LAS o LAZ</h2>
+        <p>Al navegador, sense compte.</p>
+        <a href="/ca/" class="btn">Obrir el visor</a>
+      </div>
+    </section>
+  </main>
+  <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
+    <div class="lc-in">
+      <h2 id="lc-next-h">Següent pas</h2>
+      <p class="lc-lead">Mira el Health Score i les regles que fallen en un IFC real en menys d’un minut. Gratuït, al navegador. No es puja res.</p>
+      <div class="lc-acts">
+        <a class="lc-btn" href="/ca/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Obre un model d’exemple</a>
+        <a class="lc-link" href="/sign-up/" title="Desa les comprovacions i comparteix l’informe amb l’equip o el client.">Crea un compte gratuït →</a>
+        <a class="lc-link" href="/ca/preus/" title="Pro, Team i recepció de models per a qui rep els lliuraments.">Compara els plans →</a>
+      </div>
+    </div>
+  </section>
+  <footer class="sf" data-site-footer lang="ca">
+    <div class="sf-in">
+      <section class="sf-draw" aria-labelledby="sf-t">
+        <div class="sf-say"><h2 id="sf-t">D’una casa de 7 metres a una torre de 632</h2><p>Models IFC que pots obrir aquí, tots a la mateixa escala. Cada silueta surt de la geometria del seu propi fitxer.</p></div>
+        <ul class="sf-sky">
+        <li class="sf-m sf-duplex"><a href="/ca/?model=/Ifc2x3_Duplex_Architecture.ifc" rel="nofollow" title="Obrir Dúplex al visor (IFC, 2 MB)">
+          <span class="sf-e" style="--w:17.9;--h:6.6"><i style="--src:url(/brand/elevations/duplex.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Dúplex</span> <span class="sf-h">6,6 m</span></span>
+        </a></li>
+        <li class="sf-m sf-torre-poblenou"><a href="/ca/?model=/models/torre-poblenou/BCN-IVO-ZZ-XX-M3-Z-0002.ifc" rel="nofollow" title="Obrir Torre Poblenou al visor (IFC, 3 MB)">
+          <span class="sf-e" style="--w:51;--h:82"><i style="--src:url(/brand/elevations/torre-poblenou.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Torre Poblenou</span> <span class="sf-h">82 m</span></span>
+        </a></li>
+        <li class="sf-m sf-hotel-vela"><a href="/ca/?model=/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-S-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-M-0002.ifc" rel="nofollow" title="Obrir Hotel Vela al visor (IFC, 7 MB)">
+          <span class="sf-e" style="--w:127.4;--h:98.8"><i style="--src:url(/brand/elevations/hotel-vela.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Hotel Vela</span> <span class="sf-h">98,8 m</span></span>
+        </a></li>
+        <li class="sf-m sf-oriental-pearl"><a href="/ca/?model=/models/oriental-pearl/SHA-IVO-ORIENTAL-PEARL-A-0001.ifc" rel="nofollow" title="Obrir Perla d’Orient al visor (IFC, 22 MB)">
+          <span class="sf-e" style="--w:60.1;--h:468"><i style="--src:url(/brand/elevations/oriental-pearl.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Perla d’Orient</span> <span class="sf-h">468 m</span></span>
+        </a></li>
+        <li class="sf-m sf-swfc"><a href="/ca/?model=/models/swfc/SHA-IVO-SWFC-A-0001.ifc" rel="nofollow" title="Obrir SWFC al visor (IFC, 13 MB)">
+          <span class="sf-e" style="--w:82.1;--h:492"><i style="--src:url(/brand/elevations/swfc.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">SWFC</span> <span class="sf-h">492 m</span></span>
+        </a></li>
+        <li class="sf-m sf-shanghai-tower"><a href="/ca/?model=/models/shanghai-tower/SHA-IVO-SHANGHAI-TOWER-A-0001.ifc" rel="nofollow" title="Obrir Shanghai Tower al visor (IFC, 94 MB)">
+          <span class="sf-e" style="--w:99.1;--h:632.2"><i style="--src:url(/brand/elevations/shanghai-tower.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Shanghai Tower</span> <span class="sf-h">632 m</span></span>
+        </a></li>
+        </ul>
+      </section>
+      <nav class="sf-cols" aria-label="Lloc">
+        <div><p class="sf-g">Producte</p><ul><li><a href="/ca/">Visor</a></li><li><a href="/ca/validador-ifc-en-linia/">Validador IFC</a></li><li><a href="/ca/editor-ifc-en-linia/">Editor IFC</a></li><li><a href="/ca/comprovar-classificacio-ifc/">Comprovar la classificació IFC</a></li><li><a href="/ca/control-qualitat-ifc/">Control de qualitat IFC</a></li><li><a href="/ca/integracions/">Integracions</a></li><li><a href="/sdk/ca/">SDK per a desenvolupament</a></li><li><a href="/ca/preus/">Preus</a></li></ul></div>
+        <div><p class="sf-g">Solucions</p><ul><li><a href="/ca/per-a-constructores/">Constructores</a></li><li><a href="/ca/per-a-enginyeries/">Enginyeries</a></li><li><a href="/ca/control-lliuraments-ifc/">Control de lliuraments</a></li><li><a href="/ca/cde-lleuger-estudi-bim/">CDE lleuger</a></li><li><a href="/ca/alternativa-a-solibri/">Alternativa a Solibri</a></li></ul></div>
+        <div><p class="sf-g">Recursos</p><ul><li><a href="/ca/fix/">Guies de correcció</a></li><li><a href="/ca/blog/">Blog</a></li><li><a href="/ca/exemples-visor-ifc/">Exemples</a></li><li><a href="/ca/videos/">Vídeos</a></li><li><a href="/ca/help/">Ajuda</a></li></ul></div>
+        <div><p class="sf-g">Projecte</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">Codi font a GitHub</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">Privadesa</a></li><li><a href="/terms/">Condicions</a></li></ul></div>
+      </nav>
+      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Pàgines relacionades</p><ul><li><a href="/ca/validador-ifc-al-nuvol/">Validador IFC al núvol</a></li><li><a href="/ca/validador-ifc-on-premise/">Validació IFC on-premise</a></li><li><a href="/ca/alternativa-a-solibri-webchecker/">Alternativa a Solibri WebChecker</a></li><li><a href="/ca/visor-ifc-mac/">Visor IFC per a Mac</a></li><li><a href="/ca/registre-requisits-licitacio/">Registre de requisits de licitació</a></li><li><a href="/ca/fluxos-plantilles-client-bim/">Fluxos i plantilles BIM per client</a></li><li><a href="/ca/visor-e57/">Visor E57</a></li></ul></nav>
+      <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Idioma</p><ul><li><a href="/las-laz-viewer/" hreflang="en" lang="en">English</a></li><li><a href="/es/visor-las-laz/" hreflang="es" lang="es">Español</a></li><li><a href="/de/las-laz-viewer/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/visionneuse-las-laz/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-las-laz/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-las-laz/" hreflang="it" lang="it">Italiano</a></li><li><span lang="ca" aria-current="true">Català</span></li><li><a href="/zh/las-laz-viewer/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/las-laz-viewer/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/las-laz-viewer/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
+      <p class="sf-end"><span>El visor gratuït llegeix els teus fitxers al navegador. No els puja.</span> <span>© 2026 IFC Viewer Online · Fet per <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+    </div>
+  </footer>
+<script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {
+opts = opts || {}
+var doc = root.ownerDocument, win = doc.defaultView
+var all = Array.prototype.slice.call(root.querySelectorAll('details'))
+var sheet = root.querySelector('.sn-m'), panel = root.querySelector('.sn-sheet'), burger = sheet.querySelector('summary')
+var offs = [], locked = null
+function on(el, type, fn, cap) { el.addEventListener(type, fn, cap); offs.push(function () { el.removeEventListener(type, fn, cap) }) }
+function scroller() {
+for (var el = root.parentElement; el && el !== doc.body; el = el.parentElement) {
+if (/auto|scroll/.test(win.getComputedStyle(el).overflowY)) return el
+}
+return doc.documentElement
+}
+function lock(yes) {
+if (yes && !locked) { var el = scroller(); locked = { el: el, was: el.style.overflow }; el.style.overflow = 'hidden' }
+else if (!yes && locked) { locked.el.style.overflow = locked.was; locked = null }
+}
+function closeAll(except) { if (!except) root.querySelector('.sn-nav').removeAttribute('data-dir'); all.forEach(function (d) { if (d !== except) d.open = false }) }
+var bar = root.querySelector('.sn-nav'), drops = all.filter(function (d) { return d !== sheet }), timer = 0
+function show(d) {
+var was = drops.filter(function (x) { return x.open && x !== d })[0]
+if (was) bar.setAttribute('data-dir', drops.indexOf(d) > drops.indexOf(was) ? 'next' : 'prev')
+else bar.removeAttribute('data-dir')
+d.open = true
+closeAll(d)
+}
+drops.forEach(function (d) {
+var s = d.querySelector('summary')
+on(s, 'click', function (e) { e.preventDefault(); if (d.open) { bar.removeAttribute('data-dir'); d.open = false } else show(d) })
+on(s, 'pointerenter', function (e) {
+win.clearTimeout(timer)
+if (e.pointerType !== 'mouse' || d.open || !drops.some(function (x) { return x.open })) return
+timer = win.setTimeout(function () { if (drops.some(function (x) { return x.open })) show(d) }, 130)
+})
+on(s, 'pointerleave', function () { win.clearTimeout(timer) })
+})
+all.forEach(function (d) {
+on(d, 'toggle', function () {
+if (d.open) closeAll(d)
+if (d === sheet) lock(d.open)
+})
+if (d !== sheet) on(d, 'focusout', function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false })
+})
+on(doc, 'pointerdown', function (e) { if (!root.contains(e.target)) closeAll(); else all.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false }) })
+on(doc, 'keydown', function (e) {
+var open = all.filter(function (d) { return d.open })[0]
+if (!open) return
+if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open !== sheet && open.contains(doc.activeElement)) {
+var links = Array.prototype.slice.call(open.querySelectorAll('a[href]')), at = links.indexOf(doc.activeElement)
+e.preventDefault(); links[(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + links.length) % links.length].focus(); return
+}
+if (e.key === 'Escape') { e.preventDefault(); open.open = false; open.querySelector('summary').focus(); return }
+if (e.key !== 'Tab' || open !== sheet) return
+var items = [burger].concat(Array.prototype.slice.call(panel.querySelectorAll('a[href],button,select'))).filter(function (x) { return x.getClientRects().length })
+var first = items[0], last = items[items.length - 1]
+if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus() }
+else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus() }
+})
+on(win, 'resize', function () { if (sheet.open && !burger.getClientRects().length) sheet.open = false })
+on(root, 'click', function (e) {
+var a = e.target.closest('a[href]')
+if (a) {
+closeAll()
+if (opts.onLink && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) opts.onLink(a, e)
+return
+}
+if (e.target.closest('[data-sn-theme]')) {
+if (opts.onTheme) { opts.onTheme(); return }
+var el = doc.documentElement
+var cur = el.dataset.theme || (win.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+el.dataset.theme = cur === 'light' ? 'dark' : 'light'
+try { win.localStorage.setItem('lp-theme', el.dataset.theme) } catch (_) { /* private mode */ }
+}
+})
+var langs = opts.langs || Array.prototype.slice.call(doc.querySelectorAll('link[rel="alternate"][hreflang]'))
+.map(function (l) { return { code: l.getAttribute('hreflang'), href: new URL(l.href, win.location.href).pathname } })
+.filter(function (l) { return l.code !== 'x-default' })
+root.querySelectorAll('.sn-lang').forEach(function (box) {
+var select = box.querySelector('select'), names = {}
+Array.prototype.slice.call(select.options).forEach(function (o) { names[o.value] = o })
+var keep = langs.filter(function (l) { return names[l.code] })
+if (!opts.onLang) Object.keys(names).forEach(function (c) { if (!keep.some(function (l) { return l.code === c })) names[c].hidden = names[c].disabled = true })
+box.hidden = !opts.onLang && keep.length < 2
+on(select, 'change', function () {
+if (opts.onLang) { opts.onLang(select.value); return }
+var hit = keep.filter(function (l) { return l.code === select.value })[0]
+if (hit) win.location.href = hit.href
+})
+})
+return function () { win.clearTimeout(timer); lock(false); offs.forEach(function (f) { f() }) }
+}
+document.querySelectorAll('.sn').forEach(function(h){mountSiteHeader(h)})})()</script>
+  
+</body>
+</html>
