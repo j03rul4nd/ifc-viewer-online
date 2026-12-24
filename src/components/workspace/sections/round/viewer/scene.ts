@@ -1,10 +1,14 @@
 // What the two viewers of the round share: the embedded scene and its pictures.
 
+import { useEffect, useState, type RefObject } from 'react'
 import { wsLocale } from '../../../i18n'
 import { viewerSrc } from '../../../studio/useViewer'
 
 // theme-allow-color: goes into the 3D scene and the saved pictures, not into the page
 export const PAPER = '#f4f3f0'
+const PAPERS = { light: PAPER, dark: '#1c1b18' } as const // theme-allow-color
+export type SceneTheme = keyof typeof PAPERS
+export const paperOf = (t: SceneTheme): string => PAPERS[t]
 const PICTURE_WIDTH = 1280
 /** A big model takes minutes on a slow machine; past this the viewer is taken for dead. */
 export const PATIENCE_MS = 300_000
@@ -14,6 +18,48 @@ export function sceneSrc(): string {
   const [path, search] = viewerSrc(wsLocale()).split('?'), q = new URLSearchParams(search)
   q.set('ui', 'kiosk'); q.set('autoframe', '0'); q.set('validate', '0')
   return `${path}?${q}`
+}
+
+/** The theme of the page: the 3D follows it. What is printed or sent is always on paper. */
+export function useSceneTheme(): SceneTheme {
+  const read = (): SceneTheme => (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'), [theme, set] = useState(read)
+  useEffect(() => { const o = new MutationObserver(() => set(read())); o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); set(read()); return () => o.disconnect() }, [])
+  return theme
+}
+
+/**
+ * The keys of the page go on working with the 3D in focus, which is another
+ * window and keeps them for itself. True while it has the focus from the
+ * keyboard: then it is seen, and it is whole on the screen.
+ */
+export function useFrameKeys(frame: RefObject<HTMLIFrameElement>, ready: boolean): boolean {
+  const [on, set] = useState(false)
+  useEffect(() => {
+    const w = ready ? frame.current?.contentWindow : null
+    if (!w) return
+    let hand = 0
+    const press = (): void => { hand = Date.now(); set(false) }
+    const key = (e: KeyboardEvent): void => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
+      const same = new KeyboardEvent('keydown', { key: e.key, code: e.code, shiftKey: e.shiftKey, repeat: e.repeat, cancelable: true })
+      window.dispatchEvent(same)
+      if (same.defaultPrevented) { e.preventDefault(); e.stopImmediatePropagation() }
+    }
+    const come = (): void => { if (Date.now() - hand < 400) return; set(true); frame.current?.parentElement?.scrollIntoView({ block: 'nearest' }) }, leave = (): void => set(false)
+    try { w.addEventListener('pointerdown', press, true); w.addEventListener('keydown', key, true); w.addEventListener('focus', come); w.addEventListener('blur', leave) } catch { return }
+    return () => { try { w.removeEventListener('pointerdown', press, true); w.removeEventListener('keydown', key, true); w.removeEventListener('focus', come); w.removeEventListener('blur', leave) } catch { /* gone with its page */ } }
+  }, [frame, ready])
+  return on
+}
+/** On top of the 3D, which draws over any outline of its own frame. */
+export const FOCUS_RING = 'pointer-events-none absolute inset-0 rounded-[10px] border-2 border-[var(--accent)]'
+
+/** Opening a model takes seconds and keeping it open takes memory: small ones all stay, of big ones only the last. */
+export function extraOpen(open: ReadonlyArray<readonly [string, unknown]>, sizeOf: (id: string) => number): string[] {
+  const room = ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 8 ? 120e6 : 40e6, out: string[] = []
+  let sum = open.reduce((n, [id]) => n + sizeOf(id), 0)
+  for (const [id] of open.slice(0, -2)) { if (open.length - out.length <= 6 && sum <= room) break; out.push(id); sum -= sizeOf(id) }
+  return out
 }
 
 /** The canvas can be see-through, and JPEG turns that black: always on paper. */

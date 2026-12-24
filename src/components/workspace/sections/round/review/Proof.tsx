@@ -54,32 +54,35 @@ function Names({ i, w }: { i: ReviewItem; w: Words }) {
   )
 }
 
+/** Two elements that cross: how deep, and who they are, in the colours of the picture. */
+function Crossing({ i, input, w, at }: { i: ReviewItem; input: ReviewInput; w: Words; at: number }) {
+  const tr = useClashT(), run = input.clashes!, c = run.clashes[at], d = i.was?.diff
+  if (!c) return null
+  const twice = run.causes[i.cause!]?.kind === 'duplicates'
+  const depth = twice || c.depth === undefined ? null : lengthText(c.depth, w.lang)
+  return (
+    <div data-testid="proof-clash">
+      {d?.what === 'deeper' || d?.what === 'bigger' ? <Pair before={lengthText(d.from, w.lang)} now={lengthText(d.to, w.lang)} tags={[w.t('When it was accepted'), w.t('Now')]} />
+        : depth && <p><span className={`block ${small}`}>{i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')}</span><span className={big}>{depth}</span></p>}
+      {twice && <p className="max-w-[58ch] text-[14px] leading-relaxed">{w.t('The same class and the same size in the same place: one is on top of the other, so only one is seen.')}</p>}
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label={w.t('The two elements')}>
+        {endsInOrder(run, at).map((e, k) => (
+          <li key={k} className="flex items-start gap-2 min-w-0 text-[13.5px] leading-[1.45]">
+            <span aria-hidden className={`mt-[4px] shrink-0 w-3 h-3 border border-[var(--border-control)] ${k ? 'rounded-full' : 'rounded-[2px]'}`} style={{ background: CLASH_COLORS[k] }} />
+            <span className="min-w-0"><span className="block [overflow-wrap:anywhere]">{shortName(e.n) || classText(w.lang, e.c, 'label')}</span><span className={`block [overflow-wrap:anywhere] ${small}`}>{[classText(w.lang, e.c, 'label').replace(/^Ifc.*/, ''), sideText(run, e.d, tr), e.s].filter(Boolean).join(' · ')}</span></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInput; w: Words }) {
-  const tr = useClashT(), { t } = useTranslation('validation', { useSuspense: false }), p = i.proof, prev = input.project.deliveries.find((d) => d.id === input.round.fromId)?.label ?? '', here = input.delivery.label
-  if (p.kind === 'unknown') { const x = unknownText(p.why, w); return <div data-testid="proof-unknown" className="text-[14px] leading-relaxed"><p>{x.why}</p>{x.need && <p className="mt-1 text-[var(--text-dim)]">{x.need}</p>}</div> }
+  const { t } = useTranslation('validation', { useSuspense: false }), p = i.proof, prev = input.project.deliveries.find((d) => d.id === input.round.fromId)?.label ?? '', here = input.delivery.label
+  if (p.kind === 'unknown') { const x = unknownText(p.why, w), at = input.clashes && i.cause !== undefined ? input.clashes.causes[i.cause]?.show : undefined; return <><div data-testid="proof-unknown" className="text-[14px] leading-relaxed"><p>{x.why}</p>{x.need && <p className="mt-1 text-[var(--text-dim)]">{x.need}</p>}</div>{at !== undefined && <div className="mt-3"><Crossing i={i} input={input} w={w} at={at} /></div>}</> }
   if (p.kind === 'gone') return <p className="text-[14px] leading-relaxed">{w.t('It is not in {{label}} any more. The model shows where it was in {{before}}.', { label: here, before: prev })}</p>
   if (p.kind === 'views') return prev ? <p className="text-[14px] leading-relaxed">{w.t('Compare the two versions in the model, from the same place.')}</p> : null
-  if (p.kind === 'clash') {
-    const run = input.clashes!, c = run.clashes[p.clash], d = i.was?.diff
-    if (!c) return null
-    const twice = run.causes[i.cause!]?.kind === 'duplicates'
-    const depth = twice || c.depth === undefined ? null : lengthText(c.depth, w.lang)
-    return (
-      <div data-testid="proof-clash">
-        {d?.what === 'deeper' || d?.what === 'bigger' ? <Pair before={lengthText(d.from, w.lang)} now={lengthText(d.to, w.lang)} tags={[w.t('When it was accepted'), w.t('Now')]} />
-          : depth && <p><span className={`block ${small}`}>{i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')}</span><span className={big}>{depth}</span></p>}
-        {twice && <p className="max-w-[58ch] text-[14px] leading-relaxed">{w.t('The same class and the same size in the same place: one is on top of the other, so only one is seen.')}</p>}
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label={w.t('The two elements')}>
-          {endsInOrder(run, p.clash).map((e, k) => (
-            <li key={k} className="flex items-start gap-2 min-w-0 text-[13.5px] leading-[1.45]">
-              {!twice && <span aria-hidden className={`mt-[4px] shrink-0 w-3 h-3 border border-[var(--border-control)] ${k ? 'rounded-full' : 'rounded-[2px]'}`} style={{ background: CLASH_COLORS[k] }} />}
-              <span className="min-w-0"><span className="block [overflow-wrap:anywhere]">{shortName(e.n) || classText(w.lang, e.c, 'label')}</span><span className={`block [overflow-wrap:anywhere] ${small}`}>{[classText(w.lang, e.c, 'label').replace(/^Ifc.*/, ''), sideText(run, e.d, tr), e.s].filter(Boolean).join(' · ')}</span></span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
-  }
+  if (p.kind === 'clash') return <Crossing i={i} input={input} w={w} at={p.clash} />
   if (i.rule === 'RULE_DUPLICATE_NAME') return <Names i={i} w={w} />
   if (i.rule === 'RULE_EMPTY_PROPERTY_VALUE') {
     const names = [...new Set(i.prints.flatMap((x) => (x.k === 'problem' ? /Property "(.*?)"/.exec(x.m)?.[1] ?? [] : [])))]
