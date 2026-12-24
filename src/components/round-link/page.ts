@@ -26,13 +26,16 @@ export function keeper(packed: string, now = Date.now()): Around['keep'] {
   for (let i = 0; i < packed.length; i++) h = Math.imul(h ^ packed.charCodeAt(i), 0x01000193) >>> 0
   const key = `${KEY}${h.toString(36)}`
   try { for (const k of Object.keys(localStorage)) if (k.startsWith(KEY) && k !== key && !(Math.max(0, ...Object.values(JSON.parse(localStorage.getItem(k) ?? '{}') as Record<string, { at?: number }>).map((x) => x.at ?? 0)) > now - KEEP_MS)) localStorage.removeItem(k) } catch { /* another day */ }
+  const read = (): Answers => {
+    const out: Answers = {}
+    try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, { choice?: unknown; note?: unknown; at?: unknown }>)) if (Number(k) > 0) { const choice = CHOICES.find((c) => c === v.choice); out[Number(k)] = { ...(choice ? { choice } : {}), note: typeof v.note === 'string' ? v.note.slice(0, 500) : '', ...(typeof v.at === 'number' ? { at: v.at } : {}) } } } catch { /* asked again */ }
+    return out
+  }
   return {
-    read: () => {
-      const out: Answers = {}
-      try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, { choice?: unknown; note?: unknown; at?: unknown }>)) if (Number(k) > 0) { const choice = CHOICES.find((c) => c === v.choice); out[Number(k)] = { ...(choice ? { choice } : {}), note: typeof v.note === 'string' ? v.note.slice(0, 500) : '', ...(typeof v.at === 'number' ? { at: v.at } : {}) } } } catch { /* asked again */ }
-      return out
-    },
-    write: (a) => { try { localStorage.setItem(key, JSON.stringify(a)) } catch { /* only this page */ } },
+    read,
+    // Over what is kept now, that another tab may have changed: a whole copy of this one would take away its answers. The newest of each issue stays, also when it was emptied.
+    write: (n, a) => { const all = read(); if ((all[n]?.at ?? 0) > (a.at ?? 0)) return; try { localStorage.setItem(key, JSON.stringify({ ...all, [n]: a })) } catch { /* only this page */ } },
+    watch: (told) => { addEventListener('storage', (e) => { if ((e as StorageEvent).key === key) told() }); document.addEventListener('visibilitychange', () => { if (!document.hidden) told() }) },
   }
 }
 

@@ -5,11 +5,11 @@
 import { byUrgency, fromRule, isOpen, localDay, originStream, type Draft, type Issue } from '../issues/model'
 import { emptyProperty, inStream, isRequirement, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import type { Round, RoundItem } from '../round/types'
+import { personKey } from './person'
+import { replyAt } from './talk'
 import type { Parcel, ToAssign } from './types'
 
-/** "Marta", "marta " and "MARTA" are one person: names are told apart as the lists of issues do, without case. */
-export const personKey = (name: string): string => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
-
+export { personKey }
 const mask = (m: string): string => m.replace(/#?\d+/g, '#')
 const RANK = { error: 0, warning: 1, info: 2 }
 
@@ -83,12 +83,18 @@ export function assign(o: { project: Project; delivery: Delivery; findings: read
 
 // ── What each person gets ─────────────────────────────────────────────────────
 
-/** Every open issue of the project, in all its disciplines: people do not work by file. The ones nobody has go last. */
+/** Which ones are new in this round, and which failed again. One made from clashes or by hand is of no version: it is new when it came after this one. */
+export function newsOf(issues: readonly Issue[], p: Project, r: Round): Map<string, 'new' | 'back'> {
+  const again = new Set(r.proposals.filter((x) => x.done?.what === 'reopened').map((x) => x.guid)), since = p.deliveries.find((d) => d.id === r.id)?.at
+  return new Map(issues.flatMap((i): Array<[string, 'new' | 'back']> => (again.has(i.guid) ? [[i.guid, 'back']] : (i.origin ? i.origin.deliveryId === r.id : !!since && i.created >= since) ? [[i.guid, 'new']] : [])))
+}
+
+/** Every open issue of the project, in all its disciplines: people do not work by file. What was answered to them goes first; the ones nobody has, last. */
 export function parcels(o: { project: Project; round: Round; issues: readonly Issue[]; today?: string }): Parcel[] {
-  const { project: p, round: r } = o, again = new Set(r.proposals.filter((x) => x.done?.what === 'reopened').map((x) => x.guid))
+  const { project: p, round: r } = o
   return people(o.issues.filter((i) => i.projectId === p.id && isOpen(i))).map(({ who, list }): Parcel => {
-    const back = list.filter((i) => again.has(i.guid)).length, fresh = list.filter((i) => !again.has(i.guid) && i.origin?.deliveryId === r.id).length
-    return { who, issues: [...list].sort(byUrgency(o.today ?? localDay())), fresh, back, waiting: list.length - fresh - back }
+    const news = newsOf(list, p, r), n = (s: 'new' | 'back'): number => [...news.values()].filter((x) => x === s).length, urgent = byUrgency(o.today ?? localDay()), replied = new Set(list.filter((i) => replyAt(i, who)))
+    return { who, issues: [...list].sort((a, b) => Number(replied.has(b)) - Number(replied.has(a)) || urgent(a, b)), fresh: n('new'), back: n('back'), waiting: list.length - news.size, news }
   }).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who))
 }
 

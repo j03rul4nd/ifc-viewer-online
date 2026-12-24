@@ -109,6 +109,19 @@ describe('Today', () => {
     expect(pendingAnswer(i, p)?.what).toBe('question')
     expect(pendingAnswer({ ...i, comments: [{ guid: 'd', at: '2026-12-05T11:00:00Z', by: '', text: 'y' }] }, p)).toBeNull()
   })
+  it('a comment for oneself does not answer a question: only a reply does, and then it says that it is not copied yet', () => {
+    const q = said('question'), i = issue('a', { assignee: q.by, said: [q] }), note = { guid: 'c', at: '2026-12-08T10:00:00Z', by: 'Joel', text: 'x' }
+    expect(pendingAnswer({ ...i, comments: [note] }, p)?.what).toBe('question')
+    const answered = { ...i, comments: [{ ...note, re: q.id }] }, of = (copied: string) => waiting(input({ projects: [p], issues: [answered], copied: () => copied })).map((w) => w.why)
+    expect(pendingAnswer(answered, p)).toBeNull()
+    expect([of(''), of('2026-12-07T10:00:00Z'), of('2026-12-09T10:00:00Z')]).toEqual([['reply'], ['reply'], []])
+    // Closed, or of somebody else, there is no message to copy it in.
+    expect(waiting(input({ projects: [p], issues: [{ ...answered, status: 'closed' }, { ...answered, guid: 'b', assignee: 'Clara' }], copied: () => '' })).map((w) => w.why)).toEqual([])
+  })
+  it('two questions of one person are one line, whatever the capitals of their name', () => {
+    const l = ['Marta', 'MARTA '].map((by, k) => issue(`q${k}`, { assignee: 'Marta', said: [said('question', { by, id: `z${k}` })] }))
+    expect(waiting(input({ projects: [p], issues: l })).map((w) => w.about === 'answers' && w.issues.length)).toEqual([2])
+  })
   it('what was put away is not in the list, and it is counted', () => {
     const o = input({ versions: [back], gone: new Set([back.d.id]) })
     expect([waiting(o), checkedOf(o, new Map()).away]).toEqual([[], 1])

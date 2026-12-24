@@ -8,7 +8,9 @@ import { PROGRAMS, type LinkSheet, type Program, type SheetModel } from './types
 
 /** One of ours never gets here: a longer one is not opened. */
 const MAX_OPEN = 32_000, MAX_JSON = 256 * 1024
-export const MAX = { items: 1000, els: 300, name: 120, title: 200, text: 1000, count: 1_000_000, models: 40, need: 6, nums: 2000 }
+/** Letters of what a person writes next to an answer. */
+export const MAX_NOTE = 500
+export const MAX = { items: 1000, els: 300, name: 120, title: 200, text: 1000, count: 1_000_000, models: 40, need: 6, sum: 8, nums: 2000 }
 
 /** Control characters, and the ones that turn the text around to make it say something else. */
 // eslint-disable-next-line no-control-regex
@@ -18,6 +20,8 @@ const LONE = /[\ud800-\udfff]/gu
 export const lines = (s: string, max: number): string => { const t = s.replace(/\r\n?/g, '\n').replace(HIDDEN, '').replace(/\t/g, ' ').trim(); return t.length <= max ? t.replace(LONE, '') : `${t.slice(0, max - 1).replace(LONE, '').trimEnd()}…` }
 export const line = (s: string, max: number): string => lines(s.replace(/\s+/g, ' '), max)
 
+type Told = NonNullable<LinkSheet['items'][number]['told']>
+const WHATS: readonly unknown[] = ['done', 'question', 'not-mine']
 const PRIORITIES: readonly unknown[] = ['low', 'normal', 'high', 'critical']
 
 /** Old browsers do not have it. Asked before saying that a link is damaged. */
@@ -55,7 +59,7 @@ function readItem(v: unknown): LinkSheet['items'][number] | null {
   if (!all.every((e) => Array.isArray(e) && e.length === 4 && e.every(isStr))) return null
   const more = Math.min(count(i.more) + Math.max(0, all.length - MAX.els), MAX.count), text = isStr(i.text) ? lines(i.text, MAX.text) : ''
   const strs = (x: unknown, most: number, max: number): string[] => (Array.isArray(x) ? x.slice(0, most).map((y) => (isStr(y) ? lines(y, max) : '')) : [])
-  const need = strs(i.need, MAX.need, MAX.name).filter(Boolean), want = isStr(i.want) ? lines(i.want, 400) : '', facts = strs(i.facts, MAX.els, 400), nums = openNums(i.nums), said = i.said as { v?: unknown; still?: unknown } | undefined
+  const need = strs(i.need, MAX.need, MAX.name).filter(Boolean), want = isStr(i.want) ? lines(i.want, 400) : '', facts = strs(i.facts, MAX.els, 400), nums = openNums(i.nums), said = i.said as { v?: unknown; still?: unknown } | undefined, told = i.told as { what?: unknown; v?: unknown; note?: unknown } | undefined, reply = i.reply as { by?: unknown; text?: unknown } | undefined, says = isStr(reply?.text) ? lines(reply.text, MAX.text) : '', note = isStr(told?.note) ? lines(told.note, MAX_NOTE) : ''
   const where = isStr(i.in) && /^[0-9a-z]+$/.test(i.in) ? [...i.in.slice(0, MAX.nums)].map((c) => parseInt(c, 36)) : []
   return {
     n: count(i.n), title: line(i.title, MAX.title), priority: PRIORITIES.includes(i.priority) ? (i.priority as string) : 'normal', ...(isDay(i.due) ? { due: i.due } : {}), ...(text ? { text } : {}),
@@ -64,6 +68,10 @@ function readItem(v: unknown): LinkSheet['items'][number] | null {
     ...(isStr(i.g) && /^[0-9a-z]{5}$/.test(i.g) ? { g: i.g } : {}), ...(isStr(i.rule) && /^RULE_[A-Z0-9_]{1,60}$/.test(i.rule) ? { rule: i.rule, ...(i.std === true ? { std: true as const } : {}) } : {}),
     ...(need.length ? { need } : {}), ...(want ? { want } : {}), ...(facts.some(Boolean) ? { facts } : {}), ...(where.length ? { in: where } : {}), ...(nums.length ? { nums } : {}),
     ...(said && typeof said === 'object' && isStr(said.v) && said.v ? { said: { v: line(said.v, MAX.name), still: said.still === true } } : {}), ...(isStr(i.fixed) && i.fixed ? { fixed: line(i.fixed, MAX.name) } : {}),
+    ...(Array.isArray(i.left) && count(i.left[0]) && count(i.left[1]) > count(i.left[0]) ? { left: [count(i.left[0]), count(i.left[1])] as [number, number] } : {}), ...(Array.isArray(i.were) && count(i.were[0]) && isStr(i.were[1]) && i.were[1] ? { were: [count(i.were[0]), line(i.were[1], MAX.name)] as [number, string] } : {}),
+    ...((sum) => (sum.length ? { sum } : {}))((Array.isArray(i.sum) ? i.sum.slice(0, MAX.sum) : []).flatMap((x: unknown): Array<[string, number]> => (Array.isArray(x) && isStr(x[0]) && x[0].trim() && (x[1] === 0 || count(x[1])) ? [[line(x[0], MAX.name), count(x[1])]] : []))),
+    ...(count(i.also) ? { also: count(i.also) } : {}), ...(count(i.whole) ? { whole: count(i.whole) } : {}), ...(Array.isArray(i.part) && count(i.part[0]) && (i.part[1] === 0 || count(i.part[1]) > count(i.part[0])) ? { part: [count(i.part[0]), count(i.part[1])] as [number, number] } : {}),
+    ...(i.news === 'new' || i.news === 'back' ? { news: i.news } : {}), ...(told && WHATS.includes(told.what) && isStr(told.v) ? { told: { what: told.what as Told['what'], v: line(told.v, MAX.name), ...(note ? { note } : {}) } } : {}), ...(says ? { reply: { by: isStr(reply!.by) ? line(reply!.by, MAX.name) : '', text: says } } : {}),
   }
 }
 

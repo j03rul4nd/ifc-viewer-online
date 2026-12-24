@@ -41,8 +41,8 @@ async function read(): Promise<Issue[] | null> {
   if (!d) { broken = true; return null }
   return new Promise((res) => {
     const t = d.transaction(OS), r = t.objectStore(OS).getAll()
-    t.oncomplete = () => { d.close(); res(sorted(r.result)) }
-    t.onerror = t.onabort = () => { d.close(); res(null) }
+    t.oncomplete = () => { d.close(); broken = false; res(sorted(r.result)) }
+    t.onerror = t.onabort = () => { d.close(); broken = true; res(null) }
   })
 }
 async function load(): Promise<void> { list = (await read()) ?? list ?? []; tell() }

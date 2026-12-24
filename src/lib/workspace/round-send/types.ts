@@ -2,6 +2,7 @@
 // Everything is made in the browser and leaves it only when the person copies,
 // downloads or sends it. Nothing here talks to a server.
 
+import type { Said } from '../decide/types'
 import type { Issue } from '../issues/model'
 import type { RoundItem } from '../round/types'
 
@@ -28,6 +29,8 @@ export interface Parcel {
   fresh: number
   back: number
   waiting: number
+  /** Which ones, by guid. */
+  news?: ReadonlyMap<string, 'new' | 'back'>
 }
 
 /** Programs we have steps for (i18n/rule-remediation). */
@@ -50,7 +53,8 @@ export interface SheetModel {
 /**
  * What tells an element apart from the others like it, one fact in each line.
  * The first letter says which: `s` the space it is in, `w` what it is set in
- * (the wall of a door), `p` what it is a part of, `t` its type, `k` its mark.
+ * (the wall of a door), `p` what it is a part of, `t` its type, `k` its mark,
+ * `b` what it was called before it lost its name.
  * Only what the IFC says.
  */
 export type Facts = string
@@ -100,6 +104,24 @@ export interface LinkSheet {
     said?: { v: string; still: boolean }
     /** Still open, but this version no longer has the problem in any of its elements, so none are listed. */
     fixed?: string
+    /** Of how many it was made, and how many are left in the version of now. Absent when all of them are. */
+    left?: [n: number, of: number]
+    /** The title lost its number because nobody knows how many are left: the ones there were, and in which version. */
+    were?: [of: number, v: string]
+    /** New in this version, or failing again. Only when not all of the list is. */
+    news?: 'new' | 'back'
+    /** The last thing they said, when it was not "done" or it was replied to. */
+    told?: { what: Said['what']; v: string; note?: string }
+    /** Properties that are empty and in how many elements, 0 when it is not known: the elements listed are only one of each (./examples). */
+    sum?: Array<[field: string, n: number]>
+    /** Empty properties that are not in `sum`. */
+    also?: number
+    /** The check found `of` and only `n` are kept; `of` 0: it stops at `n`. */
+    part?: [n: number, of: number]
+    /** So many elements, that nobody lists one by one. */
+    whole?: number
+    /** What was replied to that. */
+    reply?: { by: string; text: string }
   }>
   /** Issues left out to keep the link short: they are in the BCF. */
   more?: number

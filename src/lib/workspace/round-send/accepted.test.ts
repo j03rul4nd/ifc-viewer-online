@@ -21,7 +21,7 @@ const of = (items: RoundItem[], log: Decision[], r: ClashRun | null = null) => a
 describe('what was accepted', () => {
   it('one line for each decision, with its reason, who and when; what is fixed or undone is not in it', () => {
     const [a, b, c, gone] = [item('a'), item('b'), item('c'), item('d', { state: 'fixed' })], l = line([a, b, gone].map((x) => printOf(x))), one = line([printOf(c)], { why: 'Asked by the client', by: 'Pau' })
-    expect(of([a, b, c, gone], [l, one])).toEqual([{ rule: 'RULE_EMPTY_NAME', n: 1, why: 'Asked by the client', by: 'Pau', at: one.at }, { rule: 'RULE_EMPTY_NAME', n: 2, why: l.why, by: 'Ana', at: l.at }])
+    expect(of([a, b, c, gone], [l, one])).toMatchObject([{ rule: 'RULE_EMPTY_NAME', n: 1, why: 'Asked by the client', by: 'Pau', at: one.at }, { rule: 'RULE_EMPTY_NAME', n: 2, why: l.why, by: 'Ana', at: l.at }])
     expect(of([a, b], [l, line([], { what: 'undo', of: l.id, why: undefined })])).toEqual([])
     expect(of([a], [])).toEqual([])
   })
@@ -30,14 +30,17 @@ describe('what was accepted', () => {
     expect(of([], [l], run(0.021))).toEqual([{ cause: 0, n: 1, why: l.why, by: 'Ana', at: l.at }])
     expect(of([], [l], run(0.09))).toEqual([])
   })
-  it('in the minutes only when it is asked for, and it is still counted among the problems', () => {
-    const d = { id: 'd2', label: 'v2', at: '2026-12-24T09:00:00.000Z', fileName: 'x.ifc', byRule: {} } as unknown as Delivery, p = { id: 'p', name: 'Casa', deliveries: [d], discipline: '', client: '' } as unknown as Project, a = item('a'), l = line([printOf(a)])
+  it('in the minutes it is always counted apart; its reason and its name only when it is asked for', () => {
+    const d = { id: 'd2', label: 'v2', at: '2026-12-24T09:00:00.000Z', fileName: 'x.ifc', byRule: {}, total: 1 } as unknown as Delivery, p = { id: 'p', name: 'Casa', deliveries: [d], discipline: '', client: '' } as unknown as Project, a = item('a'), l = line([printOf(a)])
     const round = { id: 'd2', fromId: null, model: {}, projectId: 'p', items: [a], counts: { new: 0, same: 1, fixed: 0, gone: 0, unknown: 0 }, changes: [], timings: { total: 0 } } as unknown as Round
-    const says = (accepted?: ReturnType<typeof of>): string => minutesText(minutesData({ project: p, delivery: d, from: null, round, issues: [], clashes: null, accepted }), trFor('es'), 'es')
-    expect(says()).not.toMatch(/aceptad/i)
-    const t = says(of([a], [l]))
-    expect(t).toContain('ACEPTADO COMO ESTÁ'); expect(t).toContain('no se cuenta como resuelto'); expect(t).toMatch(/Motivo: It is like that on site\. Lo aceptó Ana el 24 de diciembre de 2026\./)
-    expect(t).toMatch(/Encontrados[\s\S]*Elementos sin nombre: 1[\s\S]*ACEPTADO COMO ESTÁ[\s\S]*Elementos sin nombre: 1\. Motivo/)
+    const says = (accepted: ReturnType<typeof of>, withReasons = false, r = round): string => minutesText(minutesData({ project: p, delivery: { ...d, total: r.items.length }, from: null, round: r, issues: [], clashes: null, accepted, withReasons }), trFor('es'), 'es')
+    const two = { ...round, items: [a, item('b')], counts: { ...round.counts, same: 2 } } as Round
+    expect(says([])).not.toMatch(/aceptad/i)
+    const quiet = says(of([a, item('b')], [l]), false, two)
+    expect(quiet).toMatch(/1 (por|para) resolver/); expect(quiet).toMatch(/1 aceptado como está/i); expect(quiet).not.toMatch(/Motivo|Ana|on site/)
+    const t = says(of([a], [l]), true)
+    expect(t).toContain('ACEPTADO COMO ESTÁ'); expect(t).toMatch(/Motivo: It is like that on site\. Lo aceptó Ana el 24 de diciembre de 2026\./)
+    expect(t).not.toMatch(/1 (por|para) resolver/)
   })
 })
 

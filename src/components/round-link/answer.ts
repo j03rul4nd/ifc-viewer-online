@@ -12,6 +12,8 @@ export type Choice = (typeof CHOICES)[number]
 /** By number of issue. `at`: when it was written. */
 export type Answers = Record<number, { choice?: Choice; note: string; at?: number }>
 const WHAT: Record<Choice, What> = { Done: 'done', 'Not mine': 'not-mine', 'We need to talk': 'question' }
+/** The same the other way: what they said, in the words of the button. */
+export const SAID = Object.fromEntries(CHOICES.map((c) => [WHAT[c], c])) as Record<What, Choice>
 
 /** With a choice or with something written: a note alone says something too. */
 export const answered = (a: Answers[number] | undefined): boolean => !!a && (!!a.choice || !!a.note.trim())

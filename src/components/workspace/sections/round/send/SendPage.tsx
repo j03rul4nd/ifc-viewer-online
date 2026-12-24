@@ -8,32 +8,40 @@ import { Banner, Quiet, Skeleton } from '../../../ui'
 import { saveBlob } from '../../issues/shared'
 import { openWorkspace } from '../../MyChecklist'
 import { useUndecided } from '../../../../../lib/workspace/decide/useUndecided'
-import { useIssues } from '../../../../../lib/workspace/issues/store'
+import { issuesBlocked, useIssues } from '../../../../../lib/workspace/issues/store'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
 import type { Round } from '../../../../../lib/workspace/round/types'
 import { upToDate } from '../../../../../lib/workspace/round-clash/follow'
+import { gather } from '../../../../../lib/workspace/round-send/gather'
 import { partNames, partsBcf } from '../../../../../lib/workspace/round-send/parts'
 import { parcels as parcelsOf, toAssign } from '../../../../../lib/workspace/round-send/send'
 import { newest, roundPath, sortProposals } from '../view'
 import Assign from './Assign'
 import ClientMinutes, { type Paper } from './ClientMinutes'
 import People from './People'
+import { teller } from './out'
 import { pasteAnswer } from './paste'
 import { useS } from './strings'
 
 export default function SendPage({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
-  const { s } = useS(), issues = useIssues(), h = useRef<HTMLHeadingElement>(null), paper = useRef<() => Paper>(() => ({ html: '', text: '' }))
+  const { s, tr, lang } = useS(), issues = useIssues(), h = useRef<HTMLHeadingElement>(null), paper = useRef<(() => Paper) | null>(null)
   const [out, setOut] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false)
   useEffect(() => { h.current?.focus({ preventScroll: true }); h.current?.scrollIntoView({ block: 'nearest' }) }, [])
   const list = useMemo(() => (issues ? parcelsOf({ project, round, issues }) : []), [issues, project, round]), open = useUndecided({ project, delivery: d, round, issues }), left = useMemo(() => (issues && open !== 'loading' ? toAssign({ project, round: open.round, issues }).filter((x) => !out.has(x.rule)).length : 0), [issues, project, open, out])
+  // Read as none, it would be said that nobody has anything open.
+  const blind = !!issues && issuesBlocked()
   const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(upToDate(round, project).proposals).fixed.length, old = !newest(project).some((x) => x.id === d.id)
   const base = partNames([{ who: s('Minutes'), issues: [], fresh: 0, back: 0, waiting: 0 }], { project, delivery: d, nobody: '' })[0].replace(/\.bcfzip$/, '')
 
   const all = async (): Promise<void> => {
     setBusy(true); setWrong(false)
     try {
-      const [{ strToU8, zipSync }, parts] = await Promise.all([import('fflate'), partsBcf(list, { project, delivery: d, nobody: s('Without a person'), round })])
-      const files: Record<string, Uint8Array> = { [`${base}.html`]: strToU8(paper.current().html), [`${base}.txt`]: strToU8(paper.current().text) }
+      const [{ strToU8, zipSync }, parts] = await Promise.all([import('fflate'), gather(project, list.flatMap((p) => p.issues), round).then((known) => partsBcf(list, { project, delivery: d, nobody: s('Without a person'), round, tell: teller(project, known, tr, lang) }))])
+      // The minutes read what was accepted: a moment, when the page has just opened.
+      for (let k = 0; !paper.current && k < 100; k++) await new Promise((r) => setTimeout(r, 100))
+      const made = paper.current?.()
+      if (!made) throw new Error('no minutes')
+      const files: Record<string, Uint8Array> = { [`${base}.html`]: strToU8(made.html), [`${base}.txt`]: strToU8(made.text) }
       for (const p of parts) files[p.name] = new Uint8Array(await p.blob.arrayBuffer())
       saveBlob(`${base.slice(0, base.lastIndexOf('_'))}.zip`, new Blob([zipSync(files) as BlobPart], { type: 'application/zip' }))
     } catch { setWrong(true) }
@@ -45,18 +53,19 @@ export default function SendPage({ round, project, d }: { round: Round; project:
       <div className="mb-5 flex flex-col sm:flex-row sm:items-end gap-3">
         <div className="flex-1 min-w-0"><h1 ref={h} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.015em] outline-none [overflow-wrap:anywhere]">{s('Send {{label}}', { label: d.label })}</h1><p className="mt-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{project.name}</p></div>
         <div className="flex flex-wrap gap-2"><Quiet className="!h-[44px] sm:!h-[34px]" onClick={pasteAnswer}>{s('Paste an answer')}</Quiet>
-          {issues && !old && <Quiet className="!h-[44px] sm:!h-[34px]" disabled={busy} onClick={() => void all()}>{s('Download everything')}</Quiet>}</div>
+          {issues && !old && !blind && <Quiet className="!h-[44px] sm:!h-[34px]" disabled={busy} onClick={() => void all()}>{s('Download everything')}</Quiet>}</div>
       </div>
       {wrong && <p role="alert" className="mb-4 text-[13.5px] text-[var(--danger)]">{s('The file could not be made.')}</p>}
       {old && <Banner tone="info" title={s('There is a newer version of this model. Problems and messages are handed out from it.')} />}
       {waiting > 0 && !old && <Banner tone="warn" title={waiting === 1 ? s('1 issue looks fixed and nobody has decided. It goes in the lists as open.') : s('{{n}} issues look fixed and nobody has decided. They go in the lists as open.', { n: waiting })} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={back}>{s('Decide first')}</Quiet>} />}
       {!issues || open === 'loading' ? <Skeleton rows={4} /> : (
         <div className={old ? '' : 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-10'}>
-          {!old && <div className="min-w-0 max-w-[720px]">
+          {blind && !old && <div className="min-w-0 max-w-[720px]"><Banner tone="warn" title={s('The issues cannot be read in this browser')}>{s('Who has something open cannot be known, so there are no messages. A private window or its privacy settings may be the reason.')}</Banner></div>}
+          {!old && !blind && <div className="min-w-0 max-w-[720px]">
             <Assign project={project} d={d} open={open} issues={issues} out={out} onOut={setOut} onMade={() => document.getElementById('send-people')?.focus({ preventScroll: true })} />
             <People project={project} d={d} round={round} parcels={list} issues={issues} free={left === 0} />
           </div>}
-          <div className="min-w-0 max-w-[820px]"><ClientMinutes project={project} d={d} round={round} issues={issues} name={base} onPaper={(make) => { paper.current = make }} /></div>
+          <div className="min-w-0 max-w-[820px]"><ClientMinutes project={project} d={d} round={round} issues={blind ? null : issues} name={base} onPaper={(make) => { paper.current = make }} /></div>
         </div>
       )}
     </div>

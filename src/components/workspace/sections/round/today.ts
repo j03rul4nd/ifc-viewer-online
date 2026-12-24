@@ -6,12 +6,15 @@ import type { NextStep } from '../../../../lib/workspace/context/next-steps'
 import { isOpen, isOverdue, originStream, type Issue } from '../../../../lib/workspace/issues/model'
 import { latestIn, type Project } from '../../../../lib/workspace/projects/model'
 import type { Said } from '../../../../lib/workspace/decide/types'
+import { personKey } from '../../../../lib/workspace/round-send/person'
+import { isAnswered, replyAt, saidNow } from '../../../../lib/workspace/round-send/talk'
 import type { VersionRead } from './reads'
 
 /**
  * From the most urgent to the least:
  * - `late`: its date has passed. `today`: it is due today.
  * - `question`: somebody cannot go on until they are answered.
+ * - `reply`: it was answered here, and the message that takes the reply is not copied yet.
  * - `back`: something that was done fails again.
  * - `half`: a review that was started and not finished.
  * - `approval`: files that wait for this person to approve, publish or correct them.
@@ -21,13 +24,14 @@ import type { VersionRead } from './reads'
  * - `compare`: a version that was never compared with the one before.
  * - `backup`: the copy nobody has made.
  */
-export type Why = 'late' | 'today' | 'question' | 'back' | 'half' | 'approval' | 'wrong' | 'review' | 'said' | 'compare' | 'backup'
-export const ORDER: readonly Why[] = ['late', 'today', 'question', 'back', 'half', 'approval', 'wrong', 'review', 'said', 'compare', 'backup']
+export type Why = 'late' | 'today' | 'question' | 'reply' | 'back' | 'half' | 'approval' | 'wrong' | 'review' | 'said' | 'compare' | 'backup'
+export const ORDER: readonly Why[] = ['late', 'today', 'question', 'reply', 'back', 'half', 'approval', 'wrong', 'review', 'said', 'compare', 'backup']
 
 interface Base { id: string; why: Why; project?: Project }
 export type Wait = Base & (
   | { about: 'issues'; issues: Issue[] }
   | { about: 'answers'; issues: Issue[]; who: string; what: Said['what'] }
+  | { about: 'replies'; issues: Issue[]; who: string }
   | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number }
   | { about: 'step'; step: NextStep }
   | { about: 'check'; text: string; due: string }
@@ -60,16 +64,18 @@ export function whyOf(v: VersionRead): Why | null {
   return decidedOf(v).decided ? 'half' : 'review'
 }
 
-/** The last thing said about an open issue is what its person answered, and no version has come since. */
+/** The last thing its person said about an open issue, while it still waits for somebody here. */
 export function pendingAnswer(i: Issue, p: Project | undefined): Said | null {
-  const last = i.said?.[i.said.length - 1]
+  const last = saidNow(i)
   if (!last || !isOpen(i)) return null
+  // A comment for oneself, or another date, does not reach who asked: only a reply does, or giving it to somebody else.
+  if (last.what !== 'done') return isAnswered(i, last) ? null : last
   // Counted from when it came in here: what was written before that is not a reply to it.
   const since = last.kept ?? last.at
   if (i.comments.some((c) => c.at > since) || i.events.some((e) => e.at > since)) return null
   // A later version says by itself what became of it: it is in its review.
   const d = p && i.origin ? latestIn(p, originStream(i.origin, p)) : undefined
-  return last.what === 'done' && d && d.id !== last.deliveryId && d.at > last.at ? null : last
+  return d && d.id !== last.deliveryId && d.at > last.at ? null : last
 }
 
 export interface TodayInput {
@@ -83,6 +89,8 @@ export interface TodayInput {
   checks: ReadonlyArray<{ id: string; text: string; due: string }>
   /** Versions put away until there is a newer one. */
   gone: ReadonlySet<string>
+  /** The last time a message was copied for somebody of a project, '' when it is not known that it was (round-send/copied). Without it, nothing is said of replies. */
+  copied?: (p: Project, who: string) => string
   /** Day of today, yyyy-mm-dd. */
   day: string
   backup: { due: boolean; last: string | null }
@@ -104,10 +112,12 @@ export function waiting(o: TodayInput): Wait[] {
   dated('today', mine.filter((i) => isOpen(i) && i.due === o.day && !fixed.has(i.guid)))
 
   const answers = new Map(mine.flatMap((i) => { const s = pendingAnswer(i, home.get(i.projectId ?? '')); return s ? [[i.guid, s] as const] : [] }))
-  for (const l of perProject(mine.filter((i) => answers.has(i.guid)), (i) => { const s = answers.get(i.guid)!; return `${s.what}|${s.by.toLowerCase()}` })) {
+  for (const l of perProject(mine.filter((i) => answers.has(i.guid)), (i) => { const s = answers.get(i.guid)!; return `${s.what}|${personKey(s.by)}` })) {
     const { by, what } = answers.get(l[0].guid)!
-    out.push({ id: `said:${l[0].projectId ?? ''}:${what}:${by.toLowerCase()}`, why: what === 'done' ? 'said' : 'question', project: home.get(l[0].projectId ?? ''), about: 'answers', issues: l, who: by, what })
+    out.push({ id: `said:${l[0].projectId ?? ''}:${what}:${personKey(by)}`, why: what === 'done' ? 'said' : 'question', project: home.get(l[0].projectId ?? ''), about: 'answers', issues: l, who: by, what })
   }
+  const written = mine.filter((i) => { const p = home.get(i.projectId ?? ''), at = replyAt(i); return !!p && !!at && !!o.copied && o.copied(p, i.assignee) < at })
+  for (const l of perProject(written, (i) => personKey(i.assignee))) out.push({ id: `reply:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'reply', project: home.get(l[0].projectId!), about: 'replies', issues: l, who: l[0].assignee })
 
   for (const v of o.versions) {
     const why = whyOf(v)

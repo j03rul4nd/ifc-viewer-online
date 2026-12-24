@@ -14,7 +14,7 @@ import { getFindings } from '../projects/store'
 import { idsIn, streamsOf } from '../round-clash/pairs'
 import { getRound, getSnapshot } from '../round/store'
 import type { Round } from '../round/types'
-import { elementsOf, programOf, type Asked, type Known, type KnownModel } from './known'
+import { elementsOf, namesLost, programOf, type Asked, type Known, type KnownModel } from './known'
 
 const START = 64 * 1024
 
@@ -33,7 +33,9 @@ export async function gather(p: Project, issues: readonly Issue[], round: Round 
     const r = round?.id === d.id ? round : await getRound(d.id), blob = d.fileId ? await localCdeStore.getBlob(d.fileId).catch(() => null) : null, start = blob ? await blob.slice(0, START).arrayBuffer().catch(() => null) : null
     for (const g of [...ids]) { const now = r?.renamed?.[g]; if (now) ids.add(now) }
     const snapshot = ids.size ? await getSnapshot(d.id) : null
-    models.set(stream, { delivery: d, app: start ? programOf(readStepStart(start)) : null, els: snapshot ? elementsOf(snapshot, ids) : new Map(), round: r, findings: await getFindings(d.id).catch(() => null) })
+    // The name was lost in the version the issue is from, that may not be this one.
+    const from = [...new Set(mine.flatMap((i) => (i.origin?.rule === 'RULE_EMPTY_NAME' && originStream(i.origin, p) === stream ? [i.origin.deliveryId] : [])))].filter((id) => id !== d.id), rounds = (await Promise.all(from.map((id) => getRound(id).catch(() => null)))).concat(r).filter((x): x is Round => !!x)
+    models.set(stream, { delivery: d, app: start ? programOf(readStepStart(start)) : null, els: snapshot ? elementsOf(snapshot, ids) : new Map(), round: r, findings: await getFindings(d.id).catch(() => null), names: namesLost(rounds, r?.renamed) })
   }
   return { models, asks: asksOf(p) }
 }

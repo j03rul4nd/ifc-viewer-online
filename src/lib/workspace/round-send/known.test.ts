@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib'
 import type { ModelSnapshot, SnapElement } from '../../compare/types'
 import { newIssue, type Issue } from '../issues/model'
 import { createProject, type Delivery, type Project, type StoredIssue } from '../projects/model'
-import { elementsOf, numbersHold, programOf, shortName, type Known, type KnownModel } from './known'
+import { elementsOf, namesLost, numbersHold, programOf, shortName, type Known, type KnownModel } from './known'
 import { MAX_PACKED, packSheet, sheetOf } from './link'
 import { openSheet } from './link-open'
 import type { LinkSheet, Program } from './types'
@@ -125,4 +125,10 @@ describe('the sheet', () => {
     }
     expect(before.all).toBe(false)
   })
+})
+
+it('knows what was called something before it lost its name, in words of the comparison', () => {
+  const change = (n: number, key: string, before: string, after: string) => ({ el: { g: g(n), n: '', c: 'IfcWall' }, summary: { key: 'property_changed', params: { key, before, after } } }), round = (...changes: object[]) => ({ model: { changes } }) as never
+  const lost = namesLost([round(change(1, 'Name', 'Muro A', '—'), change(2, 'Name', '—', 'Muro B'), change(3, 'Name', 'Uno', 'Dos'), change(4, 'FireRating', 'EI 60', '—'), change(5, 'Name', 'Viejo', ''))], { [g(5)]: g(6) })
+  expect([...lost]).toEqual([[g(1), 'Muro A'], [g(6), 'Viejo']])
 })

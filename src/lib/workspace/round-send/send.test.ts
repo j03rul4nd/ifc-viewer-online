@@ -174,7 +174,7 @@ describe('the sheet in the link', () => {
 })
 
 describe('the words', () => {
-  const src = ['message.ts', 'minutes.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
+  const src = ['message.ts', 'minutes.ts', 'left.ts', 'examples.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
   it('every row has the nine languages, with the same values in each', () => {
     const vars = (t: string): string => (t.match(/\{\{\w+\}\}/g) ?? []).sort().join()
     for (const [en, row] of Object.entries(DICT)) { expect(row, en).toHaveLength(LANGS.length); for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(vars(t), `${en} → ${t}`).toBe(vars(en)) } }
@@ -230,7 +230,7 @@ describe('the minutes', () => {
   })
   it('"no clashes" always says between what, and what was left out', () => {
     const t = (r: ClashRun): string => minutesText(data({ clashes: r }), tr, 'es'), s = run().sides[1]
-    expect(t(run({ notChecked: [{ side: s, why: 'no-file' }] }))).toMatch(/No hay dos modelos que comparar\.\nSin comprobar: Estructura v1\./)
+    expect(t(run({ notChecked: [{ side: s, why: 'no-file' }] }))).toMatch(/Solo se han buscado elementos repetidos dentro de v2: no había otro modelo con el que compararlo\. No se ha[^\n]+\nSin comprobar: Estructura v1\./)
     expect(t(run({ noShape: 4 }))).toContain('4 elementos no tienen forma y no se han comprobado.')
     const cause = { id: 'c', kind: 'single' as const, clashes: [0], classes: ['IfcWall', 'IfcBeam'] as [string, string], storeys: [], params: {}, show: 0 }
     expect(minutesText(data({ clashes: run({ total: 1, causes: [cause] }) }), tr, 'es', () => 'Una viga cruza un muro')).toContain('Se ha encontrado 1 choque. Modelos comparados: v2 y Estructura v1.\nViene de 1 causa.\n- Una viga cruza un muro')

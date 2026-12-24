@@ -17,6 +17,8 @@ import { issuesBlocked, useIssues } from '../../../../lib/workspace/issues/store
 import { isOpen, type Issue } from '../../../../lib/workspace/issues/model'
 import { backupDue, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
 import { useProjects } from '../../../../lib/workspace/projects/store'
+import type { Project } from '../../../../lib/workspace/projects/model'
+import { lastTaken, useCopies } from '../../../../lib/workspace/round-send/copied'
 import { and } from '../../../../lib/workspace/round-send/strings'
 import { ME, openWorkspace, today, useChecklists } from '../MyChecklist'
 import DeliveryStatus from '../DeliveryStatus'
@@ -27,6 +29,7 @@ import { useJ, type Jt } from '../projects/strings'
 import { asksText, cut, versionTitle } from './asks-text'
 import { useLooking } from './clash/session'
 import { reviewPath } from './asks'
+import { messagePath } from './send/message-path'
 import { pasteAnswer } from './send/paste'
 import { useS } from './send/strings'
 import { leaving, useCameBack } from './came-back'
@@ -48,6 +51,7 @@ const reason = (r: Rt, j: Jt, w: Why): string => {
     case 'late': return r('Overdue')
     case 'today': return j('Due today')
     case 'question': return r('Asked to you')
+    case 'reply': return r('To send')
     case 'back': return r('Fails again')
     case 'half': return r('Half done')
     case 'approval': return r('Your approval')
@@ -66,12 +70,14 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
   const { r, j, tx, lang } = o, n = (said: string, k: number): string => many(said, k, lang), open = tx('Open')
   switch (w.about) {
     case 'issues': case 'answers': {
-      const one = w.issues.length === 1, id = w.project?.id, to = one ? `issues/${w.issues[0].n}` : `issues?${w.about === 'issues' && w.why === 'late' ? 'tab=overdue&' : ''}${id ? `project=${encodeURIComponent(id)}` : ''}`
+      const one = w.issues.length === 1, id = w.project?.id, to = one || w.about === 'answers' && w.what !== 'done' ? `issues/${w.issues[0].n}` : `issues?${w.about === 'issues' && w.why === 'late' ? 'tab=overdue&' : ''}${id ? `project=${encodeURIComponent(id)}` : ''}`
       const what = w.about === 'issues' ? (w.why === 'late' ? n(r('{{n}} overdue issue/{{n}} overdue issues'), w.issues.length) : n(r('{{n}} issue due today/{{n}} issues due today'), w.issues.length))
         : w.what === 'question' ? n(r('{{n}} question about an issue/{{n}} questions about issues'), w.issues.length) : w.what === 'not-mine' ? n(r('{{n}} issue that is not theirs/{{n}} issues that are not theirs'), w.issues.length) : n(r('{{n}} issue said to be done/{{n}} issues said to be done'), w.issues.length)
       const note = w.about === 'answers' && one ? pendingAnswer(w.issues[0], w.project)?.note : ''
       return { title: [w.project?.name ?? r('Without a project'), w.about === 'answers' && w.who].filter(Boolean).join(' · '), why: [what, w.about === 'issues' && w.why === 'late' && w.issues[0].due && r('since {{date}}', { date: shortDay(w.issues[0].due) }), names(w.issues), note && `“${note}”`].filter(Boolean).join(' · '), action: open, run: () => openWorkspace(to) }
     }
+    // Its message is in Send, with those of everybody.
+    case 'replies': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [n(r('{{n}} reply of yours not copied yet/{{n}} replies of yours not copied yet'), w.issues.length), names(w.issues)].join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }
     case 'version': {
       const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'none' ? r('It was never compared with the version before in this browser') : asksText(r, lang, w.asks, w)
       return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why, action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(reviewPath(project.id, d.id)) }
@@ -124,8 +130,9 @@ export default function TodayPage({ data, actions }: SectionProps) {
   const reads = useReads(projects), looking = useLooking(), [gone, setGone] = useState(loadSeen), [every, setEvery] = useState(false)
   const day = today(), away = useMemo(() => new Set(gone), [gone])
   const checks = useMemo(() => (seeded ? [] : myItems(lists, ME, day)).filter((i) => i.overdue && i.due).map((i) => ({ id: `${i.list}${i.id}`, text: i.text, due: i.due! })), [lists, seeded, day])
+  useCopies()
   const input = {
-    projects, versions: reads.versions, issues: issues ?? [], steps, checks, gone: away, day,
+    projects, versions: reads.versions, issues: issues ?? [], steps, checks, gone: away, day, copied: (p: Project, who: string) => lastTaken(p.deliveries.map((d) => d.id), who),
     backup: { due: !alone && backupDue(last, [...own, ...(issues ?? []).filter((i) => i.projectId !== example?.id)]), last },
   }
   const list = waiting(input), checked = checkedOf(input, reads.clashes), now = projects.filter((p) => looking.has(p.id)), unsearched = checked.unsearched.filter((p) => !looking.has(p.id)), reading = !issues || reads.left > 0, blocked = !!issues && (issuesBlocked() || reads.versions.some((v) => v.state === 'unread'))
