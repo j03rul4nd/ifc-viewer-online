@@ -39,6 +39,8 @@ Done after joining, seen in the browser with the school: Send says first how man
 
 11:10: "first time" handed back: **understood 3, few steps 2**. Its findings, checked one by one, are fixed in `wip/ronda-cruce` (`-ronda-b`, `3a18f21ea`, `0ab9e01a9`), ahead of `wip/ronda-junta`: what was copied is remembered per person; Today says what was given and not sent; an issue of a clash shows its two elements before and now; the end of a review says only what is true and goes on to the next discipline; what crosses in the building goes before what goes into the ground; clashes first in the minutes; an old version finds the search it was part of. Left for batch 4: the minutes of a whole project. To repeat with the computer quiet: `decide/review.test.ts` "20,000 problems" (222 ms of 200 at load 30).
 
+11:20: `wip/ronda-cruce` `da220efd0` built (`-ronda-b/dist`, served on **3476**: do not rebuild it until the design eye ends). "Round 4: design eye" is running on it (report `rev4/eye.md`). The breaker is still on 3475 (`491db1ec9`), so part of what it finds may be fixed already.
+
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
 | Kept for later | Where | What |
