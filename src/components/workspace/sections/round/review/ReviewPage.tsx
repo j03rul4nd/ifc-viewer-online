@@ -93,7 +93,11 @@ export default function ReviewPage({ project, deliveryId }: { project: Project |
 }
 
 function Desk({ project, review, left, onLeft, w }: { project: Project; review: Review; left: boolean; onLeft: (on: boolean) => void; w: Words }) {
-  const { input, items, checked } = review, d = input.delivery, c = useC(), r = useR(), wide = useWide()
+  const { input, checked } = review
+  // What was just pressed counts now: reading everything again takes a moment.
+  const [mark, setMark] = useState<{ of: Review; id: string; done?: ReviewItem['done'] } | null>(null)
+  const items = useMemo(() => (mark?.of === review ? review.items.map((x) => (x.id === mark.id ? { ...x, done: mark.done } : x)) : review.items), [review, mark])
+  const d = input.delivery, c = useC(), r = useR(), wide = useWide()
   // Where one is, by its name and not by its number: the list can change under it.
   const [id, setId] = useState(() => { const place = placeOf(d.id), k = startAt(items, place?.item); return items[k]?.id ?? '' })
   const found = items.findIndex((x) => x.id === id), was = useRef(0)
@@ -101,17 +105,23 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
   const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at]
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<(act.Done & { said: string }) | null>(null)
   const [list, setList] = useState(false), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
-  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), job = useClashRun(d.id).job, tally = tallyOf(items)
+  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), job = useClashRun(d.id).job, tally = tallyOf(items), crossings = items.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
   const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
   const gaps = useMemo(() => gapsOf(checked, input.clashes, project, review.unread, w.lang), [checked, input.clashes, project, review.unread, w.lang])
 
-  const title = (): void => { top.current?.querySelector<HTMLElement>('[data-review-title]')?.focus({ preventScroll: true }) }
+  const arrive = useRef(false), title = (): void => { top.current?.querySelector<HTMLElement>('[data-review-title]')?.focus({ preventScroll: true }) }
   const go = useCallback((k: number, focus = true): void => {
     const next = items[k]
     setId(next?.id ?? ''); setBefore(false); setFailed(''); setList(false)
     keepPlace(d.id, next?.id ?? '', left)
-    if (focus) requestAnimationFrame(() => { title(); if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: 'start' }) })
+    arrive.current = focus
   }, [items, d.id, left])
+  // Once the new sentence is there: before, the focus would go away with the old one.
+  useLayoutEffect(() => {
+    if (!arrive.current) return
+    arrive.current = false; title()
+    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: 'start' })
+  }, [id])
   useLayoutEffect(() => { if (gone && items[at]) { setId(items[at].id); keepPlace(d.id, items[at].id, left) } }, [gone, items, at, d.id, left])
   useEffect(() => { title() }, [])
 
@@ -129,7 +139,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
     } catch { /* the same as not saved */ }
     setBusy(false)
     if (!done) { setFailed(old && item.about === 'issue' ? w.t('{{label}} has arrived, and the issues are decided there. Nothing changed.', { label: old.label }) : w.t('It could not be saved, and nothing changed. What you wrote is still here. If this browser is full, delete a project you do not need and try again.')); return }
-    setLast({ ...done, said })
+    setLast({ ...done, said }); setMark({ of: review, id: item.id, done: { what: a, at: new Date().toISOString(), by, ...('log' in done.back ? { decision: done.back.log } : {}) } })
     if (picture) void picture.then((url) => { if (url && 'log' in done!.back && done!.back.issue) void act.addPicture(done!.back.issue.guid, url, item.els.map((e) => e.g)) })
     const next = nextLeft(items.map((y) => (y.id === item.id ? { ...y, done: { what: a, at: '', by } } : y)), at)
     go(next < 0 ? items.length : next)
@@ -140,7 +150,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
     const ok = await act.takeBack(what, input).catch(() => false)
     setBusy(false)
     if (!ok) { setFailed(w.t('It could not be undone. It stays as it was.')); return }
-    setLast(null)
+    setLast(null); setMark({ of: review, id: of })
     const k = items.findIndex((x) => x.id === of)
     if (k >= 0) go(k)
   }
@@ -195,7 +205,8 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
       {items.length > 0 && (
         <div className="mb-5 md:mb-8" data-testid="review-progress">
           <div aria-hidden className="h-[3px] rounded-full bg-[var(--border)] overflow-hidden"><div className="h-full rounded-full bg-[var(--text)] motion-safe:transition-[width] duration-300" style={{ width: `${(tally.done / tally.of) * 100}%` }} /></div>
-          <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)]">{[w.t('{{n}} of {{of}} decided', { n: fmtInt(tally.done), of: fmtInt(tally.of) }), w.n('{{n}} problem/{{n}} problems', tally.size)].join(' · ')}</p>
+          <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)]">{[w.t('{{n}} of {{of}} decided', { n: fmtInt(tally.done), of: fmtInt(tally.of) })
+            , tally.size - crossings > 0 && w.n('{{n}} problem/{{n}} problems', tally.size - crossings), crossings > 0 && w.n('{{n}} clash/{{n}} clashes', crossings)].filter(Boolean).join(' · ')}</p>
         </div>
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
@@ -226,7 +237,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
                     {failed && <p role="alert" className="basis-full text-[13.5px] text-[var(--danger)]">{failed}</p>}
                   </div>
                 ) : <Actions key={item.id} ref={actions} i={item} input={input} w={w} busy={busy} failed={failed} onDo={(a, x) => void doIt(a, x)} />}
-                <Saved last={last} w={w} busy={busy} onUndo={undoLast} />
+                <Saved last={last?.id === item.id ? null : last} w={w} busy={busy} onUndo={undoLast} />
               </div>
               <div className="mt-6"><Detail key={item.id} i={item} w={w} open={open} onOpen={setOpen} /></div>
               {gaps.length > 0 && <details className="group"><summary className={`${link} list-none cursor-pointer`}><ChevronRight aria-hidden size={14} className="shrink-0 motion-safe:transition-transform group-open:rotate-90" />{w.n('{{n}} thing was not checked/{{n}} things were not checked', gaps.length)}</summary><div className="pb-2"><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></div></details>}

@@ -26,7 +26,7 @@ export default function End({ items, checked, gaps, w, leftOn, searching, onGap,
     .flatMap(([a, text]) => { const n = count((x) => x.done?.what === a); return n ? [w.n(text, n)] : [] })
   const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : items.length ? w.t('The round is reviewed') : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
   const { problems: p, clashes: c } = checked, still = checked.still
-  const seen = [w.n('{{n}} problem/{{n}} problems', p.now), p.accepted + c.accepted > 0 && w.n('{{n}} accepted/{{n}} accepted', p.accepted + c.accepted), p.assigned + c.assigned > 0 && w.n('{{n}} with somebody/{{n}} with somebody', p.assigned + c.assigned), c.state !== 'not-searched' && w.n('{{n}} clash/{{n}} clashes', c.now)].filter(Boolean).join(' · ')
+  const seen = [w.n('{{n}} problem/{{n}} problems', p.now), c.state !== 'not-searched' && w.n('{{n}} clash/{{n}} clashes', c.now), p.accepted + c.accepted > 0 && w.n('{{n}} accepted/{{n}} accepted', p.accepted + c.accepted), p.assigned + c.assigned > 0 && w.n('{{n}} with somebody/{{n}} with somebody', p.assigned + c.assigned)].filter(Boolean).join(' · ')
   return (
     <div data-testid="review-end" className="max-w-[62ch]">
       <h2 tabIndex={-1} data-review-title className="text-[26px] sm:text-[32px] leading-[1.15] font-semibold tracking-[-0.02em] outline-none [text-wrap:balance]">{title}</h2>

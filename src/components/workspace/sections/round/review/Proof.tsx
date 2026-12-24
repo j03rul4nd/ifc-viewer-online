@@ -6,6 +6,7 @@ import { ArrowRight } from 'lucide-react'
 import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { fmtInt } from '../../../ui'
+import { listText } from '../clash/strings'
 import { classText, sideText, useClashT } from '../viewer/clash-strings'
 import { CLASH_COLORS } from '../viewer/colors'
 import { askedText, lengthText, shortName, unknownText, type Words } from './say'
@@ -13,8 +14,13 @@ import { askedText, lengthText, shortName, unknownText, type Words } from './say
 const big = 'text-[22px] sm:text-[26px] leading-tight font-semibold tracking-[-0.01em] tabular-nums [overflow-wrap:anywhere]'
 const small = 'text-[12.5px] leading-[1.5] text-[var(--text-dim)]'
 
-/** Before and now, side by side; on a narrow screen a long value takes the line. */
-function Pair({ before, now, tags }: { before: ReactNode; now: ReactNode; tags: [string, string] }) {
+/** Before and now, side by side; long ones, one under the other. */
+function Pair({ before, now, tags, long }: { before: ReactNode; now: ReactNode; tags: [string, string]; long?: boolean }) {
+  if (long) return (
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[16px] leading-[1.4]" data-testid="proof-pair">
+      {([[tags[0], before], [tags[1], now]] as const).map(([tag, value], k) => <div key={k} className="contents"><dt className={`pt-[2px] ${small}`}>{tag}</dt><dd className={`[overflow-wrap:anywhere] ${k ? 'font-semibold' : 'text-[var(--text-dim)]'}`}>{value}</dd></div>)}
+    </dl>
+  )
   return (
     <dl className="flex flex-wrap items-end gap-x-4 gap-y-2" data-testid="proof-pair">
       <div className="min-w-0"><dt className={small}>{tags[0]}</dt><dd className={`${big} text-[var(--text-dim)]`}>{before}</dd></div>
@@ -70,16 +76,22 @@ export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInp
     )
   }
   if (i.rule === 'RULE_DUPLICATE_NAME') return <Names i={i} w={w} />
+  if (i.rule === 'RULE_EMPTY_PROPERTY_VALUE') {
+    const names = [...new Set(i.prints.flatMap((x) => (x.k === 'problem' ? /Property "(.*?)"/.exec(x.m)?.[1] ?? [] : [])))]
+    return names.length > 3 ? <p className="text-[14px] leading-relaxed [overflow-wrap:anywhere]" data-testid="proof-fields">{listText(w.lang, names.slice(0, 12))}{names.length > 12 && <span className="text-[var(--text-dim)]"> {w.n('and {{n}} more name/and {{n}} more names', names.length - 12)}</span>}</p> : null
+  }
   // A sentence of the checker is not a value: it goes in the detail.
   const none = <span className="font-normal text-[var(--text-dim)]">{w.t('nothing')}</span>, raw = !p.field && i.was?.diff.what !== 'value', d = i.was?.diff
   if (d?.what === 'more') return <Pair before={fmtInt(d.from)} now={fmtInt(d.to)} tags={[w.t('When it was accepted'), w.t('Now')]} />
   // "It has no type" is all there is to say: "it says nothing" under it proves nothing.
   if (raw || (p.before === null && !p.after && !p.asked)) return null
+  // The comparison writes a dash where there was nothing.
+  const plain = (v: string | null): string => (!v || v === '—' ? '' : v), was = plain(p.before), now = plain(p.after)
   return (
     <div data-testid="proof-value">
       {p.field && <p className="mb-2 text-[13.5px]"><span className="text-[var(--text-dim)]">{w.t('The data')}</span> <span className="font-medium [overflow-wrap:anywhere]">{p.field}</span></p>}
-      {p.before !== null ? <Pair before={p.before || none} now={p.after || none} tags={[i.was?.diff.what === 'value' ? w.t('When it was accepted') : prev, here]} />
-        : <p><span className={`block ${small}`}>{w.t('It says')}</span><span className={big}>{p.after || none}</span></p>}
+      {p.before !== null ? <Pair before={was || none} now={now || none} long={was.length > 22 || now.length > 22} tags={[i.was?.diff.what === 'value' ? w.t('When it was accepted') : prev, here]} />
+        : <p><span className={`block ${small}`}>{w.t('It says')}</span><span className={now.length > 22 ? 'text-[16px] font-semibold [overflow-wrap:anywhere]' : big}>{now || none}</span></p>}
       {p.asked && <p className="mt-2 text-[13.5px] [overflow-wrap:anywhere]"><span className="text-[var(--text-dim)]">{w.t('Asked for')}</span> {askedText(p.asked, w)}</p>}
       {p.unsure && <p className={`mt-1 ${small}`}>{w.t('What it had in {{before}} was not kept.', { before: prev })}</p>}
     </div>

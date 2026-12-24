@@ -49,6 +49,7 @@ describe('what a decision says', () => {
   it('measures and names as people write them', () => {
     expect([lengthText(0.09, 'en'), lengthText(1.34, 'es'), lengthText(0.004, 'en')]).toEqual(['9 cm', '1,34 m', '4 mm'])
     expect(shortName('Basic Wall : Interior 100 : 123456')).toBe('Interior 100')
+    expect(shortName('Precast Stair:Stair:1')).toBe('Stair')
   })
 })
 

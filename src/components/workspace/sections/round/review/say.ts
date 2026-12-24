@@ -24,7 +24,7 @@ const day = (iso: string, lang: string): string => new Date(iso.length > 10 ? is
 /** Of Revit's "Family : Type : 1234", the type. */
 export function shortName(n: string): string {
   const parts = n.split(/\s*:\s*/).filter(Boolean), last = parts[parts.length - 1] ?? ''
-  const type = /^\d{3,}$/.test(last) ? parts[parts.length - 2] ?? last : last
+  const type = /^\d+$/.test(last) ? parts[parts.length - 2] ?? last : last
   return (/^(standard|plain|default|est[aá]ndar)$/i.test(type) && parts.length > 1 ? parts[0] : type) || n
 }
 
@@ -112,7 +112,7 @@ export const ruleOf = (i: ReviewItem, lang: string): string => (i.rule ? plainRu
 
 // ── Why now ───────────────────────────────────────────────────────────────────
 
-const valueText = (w: Words, v: string): string => v || w.t('nothing')
+const valueText = (w: Words, v: string): string => (v && v !== '—' ? v : w.t('nothing'))
 function diffText(w: Words, d: PrintDiff, by: Decision, added: number): string {
   const v = { who: by.by || w.t('Somebody'), label: by.label }
   switch (d.what) {

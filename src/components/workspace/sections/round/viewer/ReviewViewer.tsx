@@ -41,14 +41,14 @@ export interface ReviewViewerProps {
   onShown?: (key: string, ok: boolean) => void
 }
 
-const REACH = 2.5, MOST_OPEN = 3
+const REACH = 2.5, MOST_OPEN = 3, LOST_MS = 3000
 type Load = 'loading' | 'ready' | 'failed' | 'missing'
 type Seen = { sig: string; found: Array<{ d: string; f: FoundInModel | null }>; dead: boolean }
 const sigOf = (s: ReviewScene | null): string => (s ? `${s.key}|${s.show.join()}` : '')
 
 const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () => void }>(function Scene(p, ref) {
   const v = useV(), { t } = useW(), [src] = useState(sceneSrc), { frame, ready, send } = useViewer(PATIENCE_MS)
-  const [load, setLoad] = useState<Record<string, Load>>({}), [seen, setSeen] = useState<Seen | null>(null), [moved, setMoved] = useState(false)
+  const [load, setLoad] = useState<Record<string, Load>>({}), [seen, setSeen] = useState<Seen | null>(null), [moved, setMoved] = useState(false), [lost, setLost] = useState(false)
   const props = useRef(p); props.current = p
   const s = useRef({
     alive: true, load: {} as Record<string, Load>, model: new Map<string, string>(), framed: false, queued: false, key: null as string | null, look: null as string | null,
@@ -62,8 +62,11 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
   useEffect(() => {
     const w = ready ? frame.current?.contentWindow : null, on = (): void => setMoved(true), kinds = ['pointerdown', 'wheel'] as const
     if (!w) return
-    try { for (const k of kinds) w.addEventListener(k, on, { passive: true, capture: true }) } catch { return }
-    return () => { try { for (const k of kinds) w.removeEventListener(k, on, { capture: true }) } catch { /* gone with its page */ } }
+    // The browser takes the graphics card away and often gives it back at once: only if it does not, it is said.
+    let wait: ReturnType<typeof setTimeout> | undefined
+    const gone = (): void => { clearTimeout(wait); wait = setTimeout(() => setLost(true), LOST_MS) }, back = (): void => { clearTimeout(wait); setLost(false) }
+    try { for (const k of kinds) w.addEventListener(k, on, { passive: true, capture: true }); w.addEventListener('webglcontextlost', gone, true); w.addEventListener('webglcontextrestored', back, true) } catch { return }
+    return () => { clearTimeout(wait); try { for (const k of kinds) w.removeEventListener(k, on, { capture: true }); w.removeEventListener('webglcontextlost', gone, true); w.removeEventListener('webglcontextrestored', back, true) } catch { /* gone with its page */ } }
   }, [ready, frame])
 
   const enqueue = useCallback(<T,>(run: () => Promise<T>, closed: T): Promise<T> => {
@@ -157,16 +160,16 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     ...(parts.some((x) => x.f?.away) ? [v('The 3D draws {{name}} out of its place, so this clash cannot be shown. It was measured with the coordinates of the file.', { name: p.name(parts.find((x) => x.f?.away)!.d) })] : []),
     ...(here && asked && !here.dead && parts.length > 0 && !drawn ? [parts.some((x) => x.f?.found) ? v('It is in this version, but it has no 3D shape to show.') : v('This element is not in this version.')] : []),
   ]
-  const cover = here?.dead ? t('The 3D has stopped. What you decide is saved all the same.') : missing.length + failed.length >= (c?.show.length ?? 1) ? [...new Set(trouble)].join(' ') : !here && !s.key ? wait : ''
+  const dead = lost || !!here?.dead, cover = dead ? t('The 3D has stopped. What you decide is saved all the same.') : missing.length + failed.length >= (c?.show.length ?? 1) ? [...new Set(trouble)].join(' ') : !here && !s.key ? wait : ''
 
   return (
-    <section data-testid="review-viewer" data-key={here ? c?.key : ''} data-state={!c ? 'empty' : here?.dead ? 'dead' : here ? 'ready' : trouble.length ? 'nothing' : 'busy'} className={`flex flex-col min-h-0 min-w-0 text-[var(--text)] ${p.className ?? ''}`}>
+    <section data-testid="review-viewer" data-key={here ? c?.key : ''} data-state={!c ? 'empty' : dead ? 'dead' : here ? 'ready' : trouble.length ? 'nothing' : 'busy'} className={`flex flex-col min-h-0 min-w-0 text-[var(--text)] ${p.className ?? ''}`}>
       <div className="relative flex-1 min-h-0 overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]">
         <iframe ref={frame} title={t('The model')} src={src} className="absolute inset-0 w-full h-full border-0" />
         {cover && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-[13px] leading-relaxed text-[var(--text-dim)] bg-[var(--surface-2)]">
             <span className="inline-flex items-center gap-2 max-w-full">{cover === wait && <Loader2 aria-hidden size={16} className="shrink-0 motion-safe:animate-spin" />}<span className="min-w-0 [overflow-wrap:anywhere]">{cover}</span></span>
-            {here?.dead && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={p.onDead}>{t('Open the 3D again')}</Quiet>}
+            {dead && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={p.onDead}>{t('Open the 3D again')}</Quiet>}
           </div>
         )}
         {here && !cover && moved && <button type="button" onClick={() => void enqueue(() => sync(true), undefined)} className="absolute right-2 bottom-2 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)] text-[12.5px] text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{t('Back to the element')}</button>}
