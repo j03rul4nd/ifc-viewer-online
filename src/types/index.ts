@@ -455,6 +455,8 @@ export interface RulesConfig {
   RULE_CONNECTED_MEP?: boolean
   /** IfcBuildingStorey elevation values are not in ascending order within the building */
   RULE_STOREY_ELEVATION_ORDER?: boolean
+  /** Physical elements with no 3D shape: an error when no element has one, a warning when some lack it */
+  RULE_NO_GEOMETRY?: boolean
 
   // ── Sprint V5 — Model quality signals ────────────────────────────────────────
   /** More than 5% of physical elements are IfcBuildingElementProxy (typically unconverted Revit families) */
@@ -535,6 +537,7 @@ export const DEFAULT_RULES: RulesConfig = {
   RULE_SPACE_AREA_MISSING:         true,
   RULE_CONNECTED_MEP:              true,
   RULE_STOREY_ELEVATION_ORDER:     true,
+  RULE_NO_GEOMETRY:                true,
   lodLevel:                       300,
   namingConventionPatterns: {},
   requiredPsets: {},
@@ -542,7 +545,7 @@ export const DEFAULT_RULES: RulesConfig = {
 }
 
 /**
- * Single source of truth for the rule count ("44"). Derived with EXACTLY the
+ * Single source of truth for the rule count ("45"). Derived with EXACTLY the
  * same filter `certify/build-payload.ts` uses for the signed
  * `CERTIFY_VALIDATOR_VERSION` (`+r<n>`), so the number shown in UI/SEO copy can
  * never drift from the one inside signed certificates. Marketing surfaces
@@ -875,6 +878,11 @@ export const RULE_METADATA: Record<string, RuleMetadata> = {
     description: 'IfcBuildingStorey elevation values are not in ascending order within the building',
     category: 'spatial', standard: 'IFC best practice', defaultSeverity: 'warning', autoFixable: false,
   },
+  RULE_NO_GEOMETRY: {
+    id: 'RULE_NO_GEOMETRY', label: 'Element without 3D shape',
+    description: 'Physical element with no 3D representation in the file — it carries data but shows nothing in a viewer',
+    category: 'spatial', standard: 'IFC best practice', defaultSeverity: 'warning', autoFixable: false,
+  },
 }
 
 // ── Validation profiles ───────────────────────────────────────────────────────
@@ -901,6 +909,7 @@ const _BASIC_RULES: RulesConfig = {
   RULE_MISSING_PROJECT:       true,
   RULE_MISSING_BUILDING:      true,
   RULE_MISSING_STOREY:        true,
+  RULE_NO_GEOMETRY:           true,
 }
 
 const _QUALITY_RULES: RulesConfig = {
@@ -1070,6 +1079,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: 'Space missing floor area',    description: 'IfcSpace has no NetFloorArea quantity — required for energy analysis and QS workflows' },
     RULE_CONNECTED_MEP:              { label: 'Disconnected MEP segment',    description: 'IfcPipeSegment / IfcDuctSegment has no IfcDistributionPort connection' },
     RULE_STOREY_ELEVATION_ORDER:     { label: 'Storey elevation out of order', description: 'IfcBuildingStorey elevations are not in ascending order within the building' },
+    RULE_NO_GEOMETRY:                { label: 'Element without 3D shape', description: 'Physical element with no 3D shape in the file: it appears in the tree but not in the view' },
   },
   es: {
     RULE_EMPTY_NAME:                 { label: 'Nombre vacío',              description: 'Elemento sin nombre asignado (Name = "" o nulo)' },
@@ -1116,6 +1126,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: 'Espacio sin área de suelo',      description: 'IfcSpace sin cantidad NetFloorArea — requerida para análisis energético y mediciones' },
     RULE_CONNECTED_MEP:              { label: 'Segmento MEP desconectado',      description: 'IfcPipeSegment / IfcDuctSegment sin conexión IfcDistributionPort' },
     RULE_STOREY_ELEVATION_ORDER:     { label: 'Plantas fuera de orden',         description: 'Las elevaciones de IfcBuildingStorey no están en orden ascendente en el edificio' },
+    RULE_NO_GEOMETRY:                { label: 'Elemento sin forma 3D', description: 'Elemento físico sin forma 3D en el archivo: aparece en el árbol, pero no en la vista' },
   },
   fr: {
     RULE_EMPTY_NAME:                 { label: 'Nom vide',                  description: 'Élément sans nom (Name = "" ou nul)' },
@@ -1162,6 +1173,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: 'Espace sans surface de plancher', description: 'IfcSpace sans quantité NetFloorArea — requise pour l\'analyse énergétique et les métrés' },
     RULE_CONNECTED_MEP:              { label: 'Segment MEP déconnecté',         description: 'IfcPipeSegment / IfcDuctSegment sans connexion IfcDistributionPort' },
     RULE_STOREY_ELEVATION_ORDER:     { label: 'Niveaux hors ordre',             description: 'Les élévations des IfcBuildingStorey ne sont pas dans l\'ordre croissant dans le bâtiment' },
+    RULE_NO_GEOMETRY:                { label: 'Élément sans forme 3D', description: 'Élément physique sans forme 3D dans le fichier : il figure dans l’arborescence, mais pas dans la vue' },
   },
   de: {
     RULE_EMPTY_NAME:                 { label: 'Leerer Name',               description: 'Element ohne Name (Name = "" oder null)' },
@@ -1208,6 +1220,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: 'Raum ohne Bodenfläche',      description: 'IfcSpace ohne NetFloorArea-Menge — erforderlich für Energieanalyse und Mengenermittlung' },
     RULE_CONNECTED_MEP:              { label: 'Getrenntes MEP-Segment',     description: 'IfcPipeSegment / IfcDuctSegment ohne IfcDistributionPort-Verbindung' },
     RULE_STOREY_ELEVATION_ORDER:     { label: 'Geschosse in falscher Reihenfolge', description: 'IfcBuildingStorey-Höhen nicht in aufsteigender Reihenfolge im Gebäude' },
+    RULE_NO_GEOMETRY:                { label: 'Element ohne 3D-Form', description: 'Physisches Element ohne 3D-Form in der Datei: Es steht im Baum, erscheint aber nicht in der Ansicht' },
   },
   pt: {
     RULE_EMPTY_NAME:                 { label: 'Nome vazio',                description: 'Elemento sem nome (Name = "" ou nulo)' },
@@ -1254,6 +1267,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: 'Espaço sem área de piso',    description: 'IfcSpace sem quantidade NetFloorArea — necessária para análise energética e medições' },
     RULE_CONNECTED_MEP:              { label: 'Segmento MEP desconectado',  description: 'IfcPipeSegment / IfcDuctSegment sem ligação IfcDistributionPort' },
     RULE_STOREY_ELEVATION_ORDER:     { label: 'Pisos fora de ordem',        description: 'Elevações de IfcBuildingStorey não estão em ordem ascendente no edifício' },
+    RULE_NO_GEOMETRY:                { label: 'Elemento sem forma 3D', description: 'Elemento físico sem forma 3D no ficheiro: aparece na árvore, mas não na vista' },
   },
   it: {
     RULE_EMPTY_NAME:                 { label: 'Nome vuoto',                description: 'Elemento senza nome (Name = "" o nullo)' },
@@ -1300,6 +1314,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: 'Spazio senza area del pavimento', description: 'IfcSpace senza quantità NetFloorArea — richiesta per analisi energetica e computi metrici' },
     RULE_CONNECTED_MEP:              { label: 'Segmento MEP scollegato',    description: 'IfcPipeSegment / IfcDuctSegment senza connessione IfcDistributionPort' },
     RULE_STOREY_ELEVATION_ORDER:     { label: 'Piani fuori ordine',         description: 'Le elevazioni di IfcBuildingStorey non sono in ordine ascendente nell\'edificio' },
+    RULE_NO_GEOMETRY:                { label: 'Elemento senza forma 3D', description: 'Elemento fisico senza forma 3D nel file: compare nell’albero, ma non nella vista' },
   },
   zh: {
     RULE_EMPTY_NAME:                 { label: '空名称',                    description: '元素没有名称（Name = "" 或空）' },
@@ -1346,6 +1361,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: '空间缺少楼板面积',           description: 'IfcSpace 无 NetFloorArea 数量 — 能耗分析和工程量清单需要此数据' },
     RULE_CONNECTED_MEP:              { label: 'MEP 管段未连接',             description: 'IfcPipeSegment / IfcDuctSegment 无 IfcDistributionPort 连接' },
     RULE_STOREY_ELEVATION_ORDER:     { label: '楼层高程顺序错误',           description: '同一建筑内 IfcBuildingStorey 的高程未按升序排列' },
+    RULE_NO_GEOMETRY:                { label: '构件没有三维形状', description: '文件中的实体构件没有三维形状：模型树中有它，视图中看不到' },
   },
   ja: {
     RULE_EMPTY_NAME:                 { label: '空の名前',                  description: '名前のない要素（Name = "" または null）' },
@@ -1392,6 +1408,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: 'スペースの床面積が不足',     description: 'IfcSpace に NetFloorArea 数量がない — エネルギー解析および積算に必要' },
     RULE_CONNECTED_MEP:              { label: '未接続の MEP セグメント',    description: 'IfcPipeSegment / IfcDuctSegment に IfcDistributionPort 接続がない' },
     RULE_STOREY_ELEVATION_ORDER:     { label: '階の高さが順不同',           description: '建物内の IfcBuildingStorey の高さが昇順になっていない' },
+    RULE_NO_GEOMETRY:                { label: '3D 形状のない要素', description: 'ファイル内に 3D 形状がない物理要素。ツリーには表示されますが、ビューには表示されません' },
   },
   th: {
     RULE_EMPTY_NAME:                 { label: 'ชื่อว่างเปล่า',            description: 'องค์ประกอบไม่มีชื่อ (Name = "" หรือ null)' },
@@ -1438,6 +1455,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: 'พื้นที่ไม่มีพื้นที่ใช้สอย', description: 'IfcSpace ไม่มีปริมาณ NetFloorArea — จำเป็นสำหรับการวิเคราะห์พลังงานและ QS' },
     RULE_CONNECTED_MEP:              { label: 'ส่วนท่อ MEP ไม่ได้เชื่อมต่อ', description: 'IfcPipeSegment / IfcDuctSegment ไม่มีการเชื่อมต่อ IfcDistributionPort' },
     RULE_STOREY_ELEVATION_ORDER:     { label: 'ลำดับชั้นผิด',               description: 'ระดับชั้น IfcBuildingStorey ในอาคารไม่เรียงจากน้อยไปมาก' },
+    RULE_NO_GEOMETRY:                { label: 'องค์ประกอบไม่มีรูปทรง 3 มิติ', description: 'องค์ประกอบทางกายภาพที่ไม่มีรูปทรง 3 มิติในไฟล์ จึงอยู่ในโครงสร้างต้นไม้แต่ไม่ปรากฏในมุมมอง' },
   },
   ca: {
     RULE_EMPTY_NAME:                 { label: 'Nom buit',                  description: 'Element sense nom (Name = "" o nul)' },
@@ -1484,6 +1502,7 @@ export const RULE_TRANSLATIONS: Partial<Record<string, Record<string, { label: s
     RULE_SPACE_AREA_MISSING:         { label: 'Espai sense àrea de paviment', description: 'IfcSpace sense quantitat NetFloorArea — necessària per a l\'anàlisi energètica i les medicions' },
     RULE_CONNECTED_MEP:              { label: 'Segment MEP desconnectat',     description: 'IfcPipeSegment / IfcDuctSegment sense connexió IfcDistributionPort' },
     RULE_STOREY_ELEVATION_ORDER:     { label: 'Plantes fora d\'ordre',        description: 'Les elevacions d\'IfcBuildingStorey no estan en ordre ascendent a l\'edifici' },
+    RULE_NO_GEOMETRY:                { label: 'Element sense forma 3D', description: 'Element físic sense forma 3D al fitxer: surt a l’arbre, però no a la vista' },
   },
 }
 

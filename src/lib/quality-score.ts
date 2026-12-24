@@ -29,6 +29,15 @@ const CATEGORY_WEIGHTS: Record<ValidationCategoryType, Record<string, number>> =
 }
 const DEFAULT_WEIGHTS: Record<string, number> = { error: 3, warning: 1, info: 0.2 }
 
+/**
+ * Weight of an error about the whole file (globalId null) that leaves little to
+ * judge: a model where nothing has a shape is not a 95 with one defect. Charged
+ * once, in place of the category weight, so 60 keeps the score at 40 or less
+ * ("poor"). Per-element findings of the same rule keep their category weight,
+ * whatever severity the user gives them.
+ */
+const FILE_ERROR_WEIGHTS: Record<string, number> = { RULE_NO_GEOMETRY: 60 }
+
 // Exported for the score↔metadata contract test (quality-score.test.ts).
 export const __scoreWeights = { CATEGORY_WEIGHTS, DEFAULT_WEIGHTS } as const
 
@@ -58,7 +67,13 @@ export interface ScoreContribution {
 export function explainQualityScore(result: Pick<ValidationResult, 'issues'>): ScoreContribution[] {
   // Count issues per rule, split by severity.
   const counts = new Map<string, Record<string, number>>()
+  const fileErrors = new Map<string, number>()
   for (const issue of result.issues) {
+    if (issue.severity === 'error' && issue.globalId === null && FILE_ERROR_WEIGHTS[issue.ruleId]) {
+      fileErrors.set(issue.ruleId, (fileErrors.get(issue.ruleId) ?? 0) + 1)
+      if (!counts.has(issue.ruleId)) counts.set(issue.ruleId, {})
+      continue
+    }
     let bySeverity = counts.get(issue.ruleId)
     if (!bySeverity) counts.set(issue.ruleId, (bySeverity = {}))
     bySeverity[issue.severity] = (bySeverity[issue.severity] ?? 0) + 1
@@ -68,7 +83,8 @@ export function explainQualityScore(result: Pick<ValidationResult, 'issues'>): S
   for (const [ruleId, bySeverity] of counts) {
     const meta    = RULE_METADATA[ruleId]
     const weights = (meta ? CATEGORY_WEIGHTS[meta.category] : null) ?? DEFAULT_WEIGHTS
-    let penalty = 0, count = 0
+    let count = fileErrors.get(ruleId) ?? 0
+    let penalty = count > 0 ? FILE_ERROR_WEIGHTS[ruleId] : 0
     for (const [severity, n] of Object.entries(bySeverity)) {
       penalty += (weights[severity] ?? 0) * (1 + Math.log(n))
       count   += n
