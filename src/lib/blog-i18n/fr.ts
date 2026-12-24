@@ -2368,7 +2368,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Dans quelle offre sera-t-elle ?",
-        a: "Réception, prévue par projet ou illimitée. Les prix prévus figurent sur la page des tarifs.",
+        a: "L'offre Projet : un prix par entreprise, avec tous ses projets. Les prix prévus figurent sur la page des tarifs.",
       },
     ],
     content: [
@@ -3506,7 +3506,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           [
             "Prix",
             "2 772 €/an par licence",
-            "Prévu dans Projet, à partir de {{price.project.monthly}} par projet et par mois (5 places incluses)",
+            "Prévu dans Projet, à partir de {{price.project.monthly}} par mois pour tous les projets (5 places incluses)",
           ],
         ],
         caption: "Source : solibri.com/pricing, consulté le 12 novembre 2026. Nos prix prévus figurent sur la page des tarifs.",
@@ -3598,7 +3598,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Combien cela coûtera-t-il ?",
-        a: "Les problèmes partagés sont prévus dans l'offre Projet, à partir de {{price.project.monthly}} par projet et par mois ({{price.project.perMonthYearly}} facturé à l'année), avec 5 places incluses. Les prix prévus figurent sur la page des tarifs.",
+        a: "Les problèmes partagés sont prévus dans l'offre Projet, à partir de {{price.project.monthly}} par mois pour tous les projets ({{price.project.perMonthYearly}} facturé à l'année), avec 5 places incluses. Les prix prévus figurent sur la page des tarifs.",
       },
     ],
     content: [
@@ -3768,7 +3768,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           [
             "Prix par personne",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € par utilisateur et par mois, facturé à l'année (19 €, 29 €, 39 € facturé au mois)",
-            "{{price.project.perMonthYearly}} par projet et par mois, facturé à l'année (5 places incluses)",
+            "{{price.project.perMonthYearly}} par mois pour tous les projets, facturé à l'année (5 places incluses)",
           ],
           ["Invités (client, entreprise)", "Voir leurs offres", "Gratuit, sans licence"],
           ["Correction suggérée par logiciel de modélisation", "Non", "Oui"],
@@ -4063,7 +4063,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           [
             "Prix public",
             "Non",
-            "Prévu : Projet à partir de {{price.project.monthly}} par projet et par mois ; API à partir de {{price.api.monthly}}/mois + {{price.api.perCheck}} par contrôle",
+            "Prévu : Projet à partir de {{price.project.monthly}} par mois pour tous les projets ; API à partir de {{price.api.monthly}}/mois + {{price.api.perCheck}} par contrôle",
           ],
           [
             "Fonctionne directement sur IFC",
@@ -4786,7 +4786,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
             "Voir la boutique Autodesk",
             "À partir de 1 428 €/an (Essential) ou 2 109 €/an (Advanced), par licence",
             "Voir bimcollab.com",
-            "Prévu : Pro à partir de {{price.pro.monthly}}/mois ; coordination dans Projet à partir de {{price.project.monthly}} par projet et par mois",
+            "Prévu : Pro à partir de {{price.pro.monthly}}/mois ; coordination dans Projet à partir de {{price.project.monthly}} par mois pour tous les projets",
           ],
         ],
         caption: "Sources : solibri.com/pricing, consulté le 12 novembre 2026. Navisworks et BIMcollab Zoom n'affichaient pas ce jour-là de prix lisible sur leurs sites officiels. Nos prix prévus figurent sur la page des tarifs.",
@@ -4900,7 +4900,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Mes fournisseurs paient-ils ?",
-        a: "Non. L'offre Réception est prévue par projet, pas par poste : les 15 entreprises qui vous livrent ne paient rien.",
+        a: "Non. L'offre Projet est prévue à un prix par entreprise, avec tous ses projets, et les fournisseurs n'occupent aucune place : les 15 entreprises qui vous livrent ne paient rien.",
       },
     ],
     content: [
@@ -5201,7 +5201,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "L'offre Réception sera facturée par projet, pas par poste : vos 15 fournisseurs ne paient rien. Le prix prévu figure sur la ",
+          "L'offre Projet aura un prix par entreprise, avec tous ses projets, et vos 15 fournisseurs ne paient rien. Le prix prévu figure sur la ",
           { text: "page des tarifs", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ". ",
           { cite: "ivo-pricing" },

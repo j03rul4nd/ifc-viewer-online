@@ -313,7 +313,7 @@ const en: LangPack = {
       stepsTitle: 'What is on the table:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} a month.', text: 'For one person. Or {{price.pro.yearly}} a year, which is {{price.pro.perMonthYearly}} a month.' },
-        { lead: 'Project, {{price.project.monthly}} a month.', text: 'Per active project, 5 seats included, subcontractors free. {{price.project.perMonthYearly}} a month on the annual plan.' },
+        { lead: 'Project, {{price.project.monthly}} a month.', text: 'For your whole company: all projects and 5 seats included, subcontractors free. {{price.project.perMonthYearly}} a month on the annual plan.' },
         { lead: 'Founder terms.', text: 'The first 10 customers on Project or Organization get 30 % off for 12 months.', link: { label: 'See the plans', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Summary table with four IFC files, their Health Score, IDS and file-name results and accept or reject buttons', caption: 'Four submissions against one package: one meets it, two fail the IDS, one fails the file name.' },

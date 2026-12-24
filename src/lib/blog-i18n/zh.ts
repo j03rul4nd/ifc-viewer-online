@@ -1953,7 +1953,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         q: "现在有什么可以免费用？",
         a: "要求链接：你的规则、最低分数和你的 ISO 19650 命名约定，在供应商的浏览器中检查。把文件发送到你的收件箱、回执和审核结论属于 Reception 套餐，目前为预览版。",
       },
-      { q: "它会属于哪个套餐？", a: "Reception 套餐，计划按项目或不限项目收费。计划价格见价格页面。" },
+      { q: "它会属于哪个套餐？", a: "Project 方案：一家公司一个价格，含所有项目。计划价格见价格页面。" },
     ],
     content: [
       {
@@ -2898,7 +2898,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["修改对模型的影响", "无", "是，列出开始和不再失败的构件"],
           ["每条规则的阶段", "每个阶段单独一个规则集", "一个规则库，阶段标在每条规则上"],
           ["供应商需要什么", "需要 Solibri 许可证才能运行规则", "一个链接，免费，无需账号"],
-          ["价格", "每个许可证 €2,772/年", "计划包含在 Project 方案中，每个项目每月 {{price.project.monthly}} 起（含 5 个席位）"],
+          ["价格", "每个许可证 €2,772/年", "计划包含在 Project 方案中，每月 {{price.project.monthly}} 起，含所有项目（含 5 个席位）"],
         ],
         caption: "来源：solibri.com/pricing，查阅于 2026 年 11 月 12 日。我们的计划价格见定价页面。",
       },
@@ -2981,7 +2981,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         q: "问题可以带到别的工具里吗？",
         a: "可以。问题可以连同相机视角导出为 BCF 2.1 或 3.0，也可以导入来自 BIMcollab 或 Solibri 的 BCF，并会就重复项给出提示。",
       },
-      { q: "要花多少钱？", a: "共享问题计划放在 Project 方案中，每个项目每月 {{price.project.monthly}} 起（按年付费 {{price.project.perMonthYearly}}），含 5 个席位。计划价格见定价页面。" },
+      { q: "要花多少钱？", a: "共享问题计划放在 Project 方案中，每月 {{price.project.monthly}} 起，含所有项目（按年付费 {{price.project.perMonthYearly}}），含 5 个席位。计划价格见定价页面。" },
     ],
     content: [
       {
@@ -3144,7 +3144,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           [
             "每人价格",
             "Basic €12.50，Advanced €18.75，Enterprise €25，每用户每月，按年付费（按月付费为 €19、€29、€39）",
-            "每个项目每月 {{price.project.perMonthYearly}}，按年付费（含 5 个席位）",
+            "每月 {{price.project.perMonthYearly}}，含所有项目，按年付费（含 5 个席位）",
           ],
           ["访客（客户、承包商）", "见其方案说明", "免费，不占席位"],
           ["针对各建模软件的修复建议", "无", "是"],
@@ -3420,7 +3420,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         headers: ["", "Speckle Automate", "IFC Viewer Online（预览）"],
         rows: [
           ["方案", "仅限定制方案", "Project（自动化）和 API"],
-          ["公开价格", "无", "计划价格：Project 每个项目每月 {{price.project.monthly}} 起；API {{price.api.monthly}}/月起，另加每次检查 {{price.api.perCheck}}"],
+          ["公开价格", "无", "计划价格：Project 每月 {{price.project.monthly}} 起，含所有项目；API {{price.api.monthly}}/月起，另加每次检查 {{price.api.perCheck}}"],
           ["直接处理 IFC", "通过 Speckle 自己的模型", "是，使用 IDS 1.0 或 EIR 配置"],
           ["启用前预览上周的结果", "每次运行的结果", "是"],
           ["失败时创建带修复建议的问题", "取决于你编写的函数", "是"],
@@ -4036,7 +4036,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
             "见 Autodesk 商店",
             "每个许可证 €1,428/年起（Essential）或 €2,109/年（Advanced）",
             "见 bimcollab.com",
-            "计划：Pro {{price.pro.monthly}}/月起；协调功能在 Project 方案中，每个项目每月 {{price.project.monthly}} 起",
+            "计划：Pro {{price.pro.monthly}}/月起；协调功能在 Project 方案中，每月 {{price.project.monthly}} 起，含所有项目",
           ],
         ],
         caption: "来源：solibri.com/pricing，读取于 2026 年 11 月 12 日。当天 Navisworks 和 BIMcollab Zoom 的官网上没有我们能读到的价格。我们的计划价格见价格页面。",
@@ -4138,7 +4138,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       { q: "哪些是预览版？", a: "按项目划分的交付收件箱、在一个界面上做决定、审查队列、带 SHA-256 指纹的交付记录、给项目现场管理层的报告，以及向业主自动发送的进展通报。这些都尚未开放。" },
       { q: "它会取代我的 CDE 吗？", a: "不会。CDE 管理状态和文档。这一步位于 CDE 之前：供应商在上传前按你的规则检查模型，无论文件之后去往哪里。" },
-      { q: "我的供应商需要付费吗？", a: "不需要。Reception 套餐计划按项目收费，而不是按席位，所以向你交付的 15 家公司一分钱都不用付。" },
+      { q: "我的供应商需要付费吗？", a: "不需要。Project 方案计划一家公司一个价格，含所有项目，供应商不占席位，所以向你交付的 15 家公司一分钱都不用付。" },
     ],
     content: [
       {
@@ -4395,7 +4395,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Reception 套餐将按项目收费，而不是按席位：你的 15 家供应商一分钱都不用付。计划价格见",
+          "Project 方案将按一家公司一个价格收费，含所有项目：你的 15 家供应商一分钱都不用付。计划价格见",
           { text: "价格页面", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           "。",
           { cite: "ivo-pricing" },

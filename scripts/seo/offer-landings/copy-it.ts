@@ -33,7 +33,7 @@ export const copy: LangCopy = {
     outHours: "Ore di controllo che puoi recuperare ogni mese",
     outMoney: "Quanto costano quelle ore",
     outNet: "Al netto del piano Project",
-    vsPlan: "Piano Project: {plan} € al mese per progetto attivo.",
+    vsPlan: "Piano Project: {plan} € al mese, con tutti i progetti.",
     assumptionsH: "Ipotesi alla base della stima",
     assumptions: [
       "Ogni modello rimandato viene ricontrollato per intero, quindi una revisione costa quanto il primo controllo.",
@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           "Condividilo come link. Il subappaltatore verifica il modello prima di inviarlo, gratis e senza caricare nulla.",
           "Ricevi solo ciò che supera la verifica, con il report. Gli elementi non conformi sono evidenziati nel modello.",
           "Tutto resta nello storico del progetto: chi ha consegnato cosa, quando e con quale risultato.",
-          "{{price.project.monthly}} al mese per progetto. Chiedi uno dei cinque posti pilota.",
+          "{{price.project.monthly}} al mese, con tutti i progetti. Chiedi uno dei cinque posti pilota.",
         ],
       },
       steps: {
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
       },
       price: {
         label: "Prezzo",
-        h2: "Un prezzo per progetto attivo",
+        h2: "Un prezzo, tutti i progetti",
         rows: [
           ["Project", "{{price.project.monthly}} / mese ({{price.project.perMonthYearly}} con fatturazione annuale)", "5 utenti, link fornitore illimitati (i fornitori non contano come utenti), 150 verifiche al mese, storico del progetto e report condivisi"],
           ["Offerta fondatori", "−30% per 12 mesi", "Per i primi 10 progetti, in cambio di un caso pubblicato e di un'intervista di 30 minuti dopo tre mesi"],

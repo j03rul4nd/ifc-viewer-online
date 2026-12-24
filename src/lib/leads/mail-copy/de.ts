@@ -313,7 +313,7 @@ const de: LangPack = {
       stepsTitle: 'Was es gibt:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} im Monat.', text: 'Für eine Person. Oder {{price.pro.yearly}} im Jahr, also {{price.pro.perMonthYearly}} im Monat.' },
-        { lead: 'Projekt, {{price.project.monthly}} im Monat.', text: 'Pro aktivem Projekt, 5 Plätze inklusive, Nachunternehmer kostenlos. {{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung.' },
+        { lead: 'Projekt, {{price.project.monthly}} im Monat.', text: 'Für Ihr ganzes Unternehmen: alle Projekte und 5 Plätze inklusive, Nachunternehmer kostenlos. {{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung.' },
         { lead: 'Gründerkonditionen.', text: 'Die ersten 10 Kunden mit Projekt oder Organisation bekommen 30 % Rabatt für 12 Monate.', link: { label: 'Pläne ansehen', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Übersichtstabelle mit vier IFC-Dateien, ihrem Health Score, den Ergebnissen für IDS und Dateiname sowie Schaltflächen zum Abnehmen und Ablehnen', caption: 'Vier Lieferungen gegen ein Paket: eine erfüllt es, zwei fallen bei der IDS durch, eine beim Dateinamen.' },

@@ -313,7 +313,7 @@ const pt: LangPack = {
       stepsTitle: 'O que há:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} por mês.', text: 'Para uma pessoa. Ou {{price.pro.yearly}} por ano, que são {{price.pro.perMonthYearly}} por mês.' },
-        { lead: 'Projeto, {{price.project.monthly}} por mês.', text: 'Por projeto ativo, 5 lugares incluídos, subempreiteiros grátis. {{price.project.perMonthYearly}} por mês no anual.' },
+        { lead: 'Projeto, {{price.project.monthly}} por mês.', text: 'Para toda a empresa: todos os projetos e 5 lugares incluídos, subempreiteiros grátis. {{price.project.perMonthYearly}} por mês no anual.' },
         { lead: 'Condições de fundador.', text: 'Os 10 primeiros clientes de Projeto ou Organização têm 30 % de desconto durante 12 meses.', link: { label: 'Ver os planos', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabela-resumo com quatro arquivos IFC, o seu Health Score, os resultados do IDS e do nome de arquivo e botões de aceitar ou rejeitar', caption: 'Quatro envios contra um pacote: um cumpre, dois falham no IDS e um falha no nome do arquivo.' },

@@ -2353,7 +2353,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "Em qual plano vai estar?",
-        a: "Recepção, previsto por projeto ou ilimitado. Os preços previstos estão na página de preços.",
+        a: "No plano Projeto: um preço por empresa, com todos os seus projetos. Os preços previstos estão na página de preços.",
       },
     ],
     content: [
@@ -3492,7 +3492,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           [
             "Preço",
             "2.772 €/ano por licença",
-            "Planejado dentro do Projeto, a partir de {{price.project.monthly}} por projeto por mês (5 lugares incluídos)",
+            "Planejado dentro do Projeto, a partir de {{price.project.monthly}} por mês com todos os projetos (5 lugares incluídos)",
           ],
         ],
         caption: "Fonte: solibri.com/pricing, consultada em 12 de novembro de 2026. Nossos preços planejados estão na página de preços.",
@@ -3584,7 +3584,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "Quanto vai custar?",
-        a: "As ocorrências compartilhadas estão planejadas para o plano Projeto, a partir de {{price.project.monthly}} por projeto por mês ({{price.project.perMonthYearly}} com cobrança anual), com 5 lugares incluídos. Os preços planejados estão na página de preços.",
+        a: "As ocorrências compartilhadas estão planejadas para o plano Projeto, a partir de {{price.project.monthly}} por mês com todos os projetos ({{price.project.perMonthYearly}} com cobrança anual), com 5 lugares incluídos. Os preços planejados estão na página de preços.",
       },
     ],
     content: [
@@ -3754,7 +3754,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           [
             "Preço por pessoa",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise €25 por usuário por mês, com cobrança anual (€19, €29, €39 com cobrança mensal)",
-            "{{price.project.perMonthYearly}} por projeto por mês, com cobrança anual (5 lugares incluídos)",
+            "{{price.project.perMonthYearly}} por mês com todos os projetos, com cobrança anual (5 lugares incluídos)",
           ],
           ["Convidados (cliente, construtora)", "Veja os planos deles", "Grátis, sem licença"],
           ["Correção sugerida por software de autoria", "Não", "Sim"],
@@ -4048,7 +4048,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           [
             "Preço público",
             "Não",
-            "Planejado: Projeto a partir de {{price.project.monthly}} por projeto por mês; API a partir de {{price.api.monthly}}/mês + {{price.api.perCheck}} por verificação",
+            "Planejado: Projeto a partir de {{price.project.monthly}} por mês com todos os projetos; API a partir de {{price.api.monthly}}/mês + {{price.api.perCheck}} por verificação",
           ],
           ["Funciona direto sobre IFC", "Pelo modelo próprio do Speckle", "Sim, com IDS 1.0 ou perfis de EIR"],
           ["Prévia da última semana antes de ativar", "Resultados por execução", "Sim"],
@@ -4769,7 +4769,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
             "Veja a loja da Autodesk",
             "A partir de €1.428/ano (Essential) ou €2.109/ano (Advanced), por licença",
             "Veja bimcollab.com",
-            "Planejado: Pro a partir de {{price.pro.monthly}}/mês; coordenação no Projeto a partir de {{price.project.monthly}} por projeto por mês",
+            "Planejado: Pro a partir de {{price.pro.monthly}}/mês; coordenação no Projeto a partir de {{price.project.monthly}} por mês com todos os projetos",
           ],
         ],
         caption: "Fontes: solibri.com/pricing, lido em 12 de novembro de 2026. O Navisworks e o BIMcollab Zoom não mostravam, naquele dia, um preço que pudéssemos ler em seus sites oficiais. Nossos preços planejados estão na página de preços.",
@@ -4883,7 +4883,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "Os meus fornecedores pagam?",
-        a: "Não. O plano Recepção está planejado por projeto, não por usuário, então as 15 empresas que entregam para você não pagam nada.",
+        a: "Não. O plano Projeto está planejado com um preço por empresa, com todos os seus projetos, e os fornecedores não ocupam lugar, então as 15 empresas que entregam para você não pagam nada.",
       },
     ],
     content: [
@@ -5184,7 +5184,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "O plano Recepção será cobrado por projeto, não por usuário: os seus 15 fornecedores não pagam nada. O preço planejado está na ",
+          "O plano Projeto terá um preço por empresa, com todos os seus projetos, e os seus 15 fornecedores não pagam nada. O preço planejado está na ",
           { text: "página de preços", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ". ",
           { cite: "ivo-pricing" },

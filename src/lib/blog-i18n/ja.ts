@@ -2078,7 +2078,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         q: "今、無料で使えるものは何ですか？",
         a: "要件リンクです。ルール、最低スコア、ISO 19650の命名規則を協力会社のブラウザーでチェックします。受信箱へのファイル送付、受領証、判定はプレビュー中のReceptionプランに含まれます。",
       },
-      { q: "どのプランに含まれますか？", a: "Receptionプランです。プロジェクト単位または無制限を予定しています。予定価格は料金ページに掲載しています。" },
+      { q: "どのプランに含まれますか？", a: "Projectプランです。1社ひとつの料金で、すべてのプロジェクトが含まれます。予定価格は料金ページに掲載しています。" },
     ],
     content: [
       {
@@ -3079,7 +3079,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           ["変更がモデルに与える影響", "なし", "あり（不合格になり始める要素と、なくなる要素）"],
           ["ルールごとのステージ", "ステージごとに別のルールセット", "1つのライブラリで、各ルールにステージを設定"],
           ["納品者に必要なもの", "ルールを実行するためのSolibriライセンス", "リンクのみ（無料、アカウント不要）"],
-          ["価格", "ライセンスごとに年額€2,772", "Projectプランに含める予定、1プロジェクトにつき月額{{price.project.monthly}}から（5席込み）"],
+          ["価格", "ライセンスごとに年額€2,772", "Projectプランに含める予定、全プロジェクト込みで月額{{price.project.monthly}}から（5席込み）"],
         ],
         caption: "出典：solibri.com/pricing、2026年11月12日に確認。当社の予定価格は料金ページに掲載しています。",
       },
@@ -3167,7 +3167,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "費用はいくらになりますか。",
-        a: "共有課題はProjectプランでの提供を予定しており、1プロジェクトにつき月額{{price.project.monthly}}から（年額払いで{{price.project.perMonthYearly}}）、5席込みです。予定価格は料金ページに掲載しています。",
+        a: "共有課題はProjectプランでの提供を予定しており、全プロジェクト込みで月額{{price.project.monthly}}から（年額払いで{{price.project.perMonthYearly}}）、5席込みです。予定価格は料金ページに掲載しています。",
       },
     ],
     content: [
@@ -3334,7 +3334,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           [
             "1人あたりの価格",
             "Basic €12.50、Advanced €18.75、Enterprise €25（ユーザーごと、月額、年額払い）。月額払いは€19、€29、€39",
-            "1プロジェクトにつき月額{{price.project.perMonthYearly}}、年額払い（5席込み）",
+            "全プロジェクト込みで月額{{price.project.perMonthYearly}}、年額払い（5席込み）",
           ],
           ["ゲスト（クライアント、施工会社）", "各プランを参照", "無料、席は不要"],
           ["オーサリングツール別の修正案", "なし", "あり"],
@@ -3616,7 +3616,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         headers: ["", "Speckle Automate", "IFC Viewer Online（プレビュー）"],
         rows: [
           ["プラン", "カスタムプランのみ", "Project（自動化）とAPI"],
-          ["公開価格", "なし", "予定：Projectは1プロジェクトにつき月額{{price.project.monthly}}から、APIは月額{{price.api.monthly}}から＋チェック1回{{price.api.perCheck}}"],
+          ["公開価格", "なし", "予定：Projectは全プロジェクト込みで月額{{price.project.monthly}}から、APIは月額{{price.api.monthly}}から＋チェック1回{{price.api.perCheck}}"],
           ["IFCを直接扱えるか", "Speckle独自のモデルを経由", "あり（IDS 1.0またはEIRプロファイル）"],
           ["有効化前の先週分のプレビュー", "実行ごとの結果", "あり"],
           ["不合格で修正方法付きの課題を作成", "自分で書く関数による", "あり"],
@@ -4269,7 +4269,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
             "Autodeskストアを参照",
             "ライセンスあたり年額€1,428から（Essential）または年額€2,109（Advanced）",
             "bimcollab.comを参照",
-            "予定：Pro 月額{{price.pro.monthly}}から、コーディネーションはProjectプランで1プロジェクトにつき月額{{price.project.monthly}}から",
+            "予定：Pro 月額{{price.pro.monthly}}から、コーディネーションはProjectプランで全プロジェクト込みで月額{{price.project.monthly}}から",
           ],
         ],
         caption: "出典：solibri.com/pricing（2026年11月12日確認）。NavisworksとBIMcollab Zoomは、同日に公式サイトで確認できる価格がありませんでした。当社の予定価格は料金ページに掲載しています。",
@@ -4377,7 +4377,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         q: "CDEの代わりになりますか？",
         a: "いいえ。CDEはステータスと文書を管理します。これはその手前に位置します。ファイルがその後どこへ送られるにせよ、協力会社はアップロード前にあなたのルールでモデルをチェックします。",
       },
-      { q: "協力会社に料金はかかりますか？", a: "かかりません。Receptionプランは席単位ではなくプロジェクト単位の料金を予定しているため、納品する15社は何も支払いません。" },
+      { q: "協力会社に料金はかかりますか？", a: "かかりません。Projectプランは1社ひとつの料金ですべてのプロジェクトを含む予定で、協力会社は席を使わないため、納品する15社は何も支払いません。" },
     ],
     content: [
       {
@@ -4644,7 +4644,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Receptionプランは席単位ではなくプロジェクト単位で課金する予定です。15社の協力会社は何も支払いません。予定価格は",
+          "Projectプランは1社ひとつの料金で、すべてのプロジェクトを含む予定です。15社の協力会社は何も支払いません。予定価格は",
           { text: "料金ページ", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           "に掲載しています。",
           { cite: "ivo-pricing" },

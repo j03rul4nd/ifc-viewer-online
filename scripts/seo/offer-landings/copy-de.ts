@@ -33,7 +33,7 @@ export const copy: LangCopy = {
     outHours: 'Prüfstunden, die Sie monatlich zurückgewinnen könnten',
     outMoney: 'Was diese Stunden kosten',
     outNet: 'Nach Abzug des Project-Plans',
-    vsPlan: 'Project-Plan: {plan} € pro Monat und aktivem Projekt.',
+    vsPlan: 'Project-Plan: {plan} € pro Monat, alle Projekte inklusive.',
     assumptionsH: 'Annahmen hinter der Schätzung',
     assumptions: [
       'Jedes zurückgeschickte Modell wird erneut vollständig geprüft, eine Runde kostet also so viel wie die erste Prüfung.',
@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           'Teilen Sie es als Link. Der Nachunternehmer prüft vor dem Versand, kostenlos und ohne Upload.',
           'Sie erhalten nur, was besteht, mit Bericht. Fehlerhafte Elemente werden im Modell gezeigt.',
           'Alles bleibt in der Projekthistorie: wer was wann mit welchem Ergebnis geliefert hat.',
-          '{{price.project.monthly}} pro Monat und Projekt. Fragen Sie nach einem der fünf Pilotplätze.',
+          '{{price.project.monthly}} pro Monat, alle Projekte inklusive. Fragen Sie nach einem der fünf Pilotplätze.',
         ],
       },
       steps: {
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
       },
       price: {
         label: 'Preis',
-        h2: 'Ein Preis pro aktivem Projekt',
+        h2: 'Ein Preis, alle Projekte',
         rows: [
           ['Project', '{{price.project.monthly}} / Monat ({{price.project.perMonthYearly}} bei jährlicher Abrechnung)', '5 Plätze, unbegrenzte Lieferantenlinks (Lieferanten sind keine Plätze), 150 Prüfungen im Monat, Projekthistorie und geteilte Berichte'],
           ['Gründerangebot', '−30 % für 12 Monate', 'Für die ersten 10 Projekte, gegen eine veröffentlichte Fallstudie und ein 30-minütiges Interview nach drei Monaten'],

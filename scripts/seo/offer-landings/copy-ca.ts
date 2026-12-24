@@ -33,7 +33,7 @@ export const copy: LangCopy = {
     outHours: 'Hores de revisió que podríeu recuperar cada mes',
     outMoney: 'Què costen aquestes hores',
     outNet: 'Després del pla Project',
-    vsPlan: 'Pla Project: {plan} € al mes per projecte actiu.',
+    vsPlan: 'Pla Project: {plan} € al mes, amb tots els projectes.',
     assumptionsH: 'Hipòtesis de l’estimació',
     assumptions: [
       'Cada model retornat es torna a revisar sencer, de manera que una ronda costa tant com la primera revisió.',
@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           'Compartiu-ho com a enllaç. La subcontracta comprova el model abans d’enviar, gratis i sense pujar res.',
           'Només rebeu el que passa, amb el seu informe. Els elements que fallen es veuen al model.',
           'Tot queda a l’historial del projecte: qui ha entregat què, quan i amb quin resultat.',
-          '{{price.project.monthly}} al mes per projecte. Demaneu una de les cinc places pilot.',
+          '{{price.project.monthly}} al mes, amb tots els projectes. Demaneu una de les cinc places pilot.',
         ],
       },
       steps: {
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
       },
       price: {
         label: 'Preu',
-        h2: 'Un preu per projecte actiu',
+        h2: 'Un preu, tots els projectes',
         rows: [
           ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} amb facturació anual)', '5 places, enllaços de proveïdor il·limitats (els proveïdors no compten com a places), 150 comprovacions al mes, historial del projecte i informes compartits'],
           ['Oferta fundadora', '−30% durant 12 mesos', 'Per als 10 primers projectes, a canvi d’un cas publicat i una entrevista de 30 minuts al cap de tres mesos'],

@@ -33,7 +33,7 @@ export const copy: LangCopy = {
     outHours: '每月可节省的检查小时数',
     outMoney: '这些小时的成本',
     outNet: '扣除 Project 方案后',
-    vsPlan: 'Project 方案：每个活跃项目每月 {plan} €。',
+    vsPlan: 'Project 方案：每月 {plan} €，含所有项目。',
     assumptionsH: '估算所依据的假设',
     assumptions: [
       '每个退回的模型都会被完整重新检查，因此每一轮的成本与首次检查相同。',
@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           '以链接分享。分包商发送前免费自查，无需上传任何文件。',
           '您只收到通过检查的模型及其报告。不合格构件会在模型中标出。',
           '一切都保存在项目历史中：谁在何时交付了什么、结果如何。',
-          '每个项目每月 {{price.project.monthly}}。申请五个试点名额之一。',
+          '每月 {{price.project.monthly}}，含所有项目。申请五个试点名额之一。',
         ],
       },
       steps: {
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
       },
       price: {
         label: '价格',
-        h2: '按活跃项目统一定价',
+        h2: '一个价格，所有项目',
         rows: [
           ['Project', '{{price.project.monthly}} / 月（按年付费 {{price.project.perMonthYearly}}）', '5 个席位，供应商链接不限（供应商不占席位），每月 150 次检查，项目历史和共享报告'],
           ['创始客户优惠', '12 个月 −30%', '限前 10 个项目，条件是发布一个案例，并在三个月后接受 30 分钟访谈'],
