@@ -144,7 +144,7 @@ describe('the plan and what is seen', () => {
   })
   it('two disciplines are one plan, although one draws the floor eight centimetres lower', () => {
     const inside = houseOf(ROOM.filter((b) => b.g === 'middle').map((b) => ({ ...b, s: 'Level 0', z: -0.08 }))), outside = houseOf([...ROOM.filter((b) => b.g !== 'middle'), { g: 'upper', from: [0, 0, 3], to: [10, 0.2, 6], s: 'First', z: 3 }])
-    const floors = floorsOf([inside, outside])
+    const floors = floorsOf([storeysOf(inside), storeysOf(outside)])
     expect(floors.map((f) => [f.name, f.of.map((s) => s?.z ?? null)])).toEqual([['Ground', [-0.08, 0]], ['First', [null, 3]]])
     const one = joinPlans(floors[0], [{ d: 'int', plan: planOf(inside, floors[0].of[0]!) }, { d: 'arc', plan: planOf(outside, floors[0].of[1]!) }]), s = sightOf(one, eye(2, 2.5, 90))
     // With the outside alone, the photo would see the east wall through the one of inside.

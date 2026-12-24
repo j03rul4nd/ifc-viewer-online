@@ -9,7 +9,8 @@
 // The pictures are apart, by what they are: two projects share them.
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import type { Plan } from './plan'
+import type { GeorefExtraction } from '../geo/geo-types'
+import type { CountedStorey, Plan } from './plan'
 import type { Proof, Said } from './types'
 import type { VisitNote } from './visits'
 
@@ -152,11 +153,13 @@ export async function unsay(projectId: string, id: string): Promise<boolean> {
   return ok
 }
 
-// ── Plans: they can be made again ─────────────────────────────────────────────
+// ── What was taken from each version: it can be made again ────────────────────
 
-/** `key`: the versions it was cut from and the floor. */
-export const planKept = async (key: string): Promise<Plan | null> => { const v = (await run<Plan>([PLANS], 'readonly', (os, out) => { const r = os(PLANS).get(key); r.onsuccess = () => out(r.result) })).value; return v?.v === 1 && v.lines instanceof Float32Array ? v : null }
-export const keepPlan = async (key: string, plan: Plan): Promise<boolean> => (await run([PLANS], 'readwrite', (os) => { os(PLANS).put(plan, key) })).ok
+/** The storeys of a version, their plans and its place on the map. `v` goes up when they are made another way. */
+export interface SiteModel { v: 1; storeys: CountedStorey[]; plans: Plan[]; geo: GeorefExtraction | null }
+export const siteModelKept = async (deliveryId: string): Promise<SiteModel | null> => { const v = (await run<SiteModel>([PLANS], 'readonly', (os, out) => { const r = os(PLANS).get(deliveryId); r.onsuccess = () => out(r.result) })).value; return v?.v === 1 && Array.isArray(v.storeys) && Array.isArray(v.plans) ? v : null }
+export const keepSiteModel = async (deliveryId: string, m: SiteModel): Promise<boolean> => (await run([PLANS], 'readwrite', (os) => { os(PLANS).put(m, deliveryId) })).ok
+export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<void> => { if (deliveryIds.length) await run([PLANS], 'readwrite', (os) => { for (const id of deliveryIds) os(PLANS).delete(id) }) }
 
 // ── Taking away ───────────────────────────────────────────────────────────────
 

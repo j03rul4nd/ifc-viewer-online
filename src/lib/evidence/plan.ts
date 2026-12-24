@@ -25,8 +25,9 @@ export interface Plan {
 }
 
 /** The storeys of a file, from the lowest. Two with one name are told apart by their height. */
-export function storeysOf(file: Pick<ReadFile, 'elements'>): Storey[] {
-  const by = new Map<string, Storey & { n: number }>()
+export type CountedStorey = Storey & { /** Elements on it. */ n: number }
+export function storeysOf(file: Pick<ReadFile, 'elements'>): CountedStorey[] {
+  const by = new Map<string, CountedStorey>()
   for (const e of file.elements) {
     if (e.z === null) continue
     const k = `${e.s}|${e.z.toFixed(2)}`, s = by.get(k)
@@ -34,7 +35,7 @@ export function storeysOf(file: Pick<ReadFile, 'elements'>): Storey[] {
   }
   const all = [...by.values()].sort((a, b) => a.z - b.z), times = new Map<string, number>()
   for (const s of all) times.set(s.name, (times.get(s.name) ?? 0) + 1)
-  return all.map(({ n: _, ...s }) => (s.name && times.get(s.name) === 1 ? s : { ...s, key: `${s.name}|${s.z.toFixed(2)}` }))
+  return all.map((s) => (s.name && times.get(s.name) === 1 ? s : { ...s, key: `${s.name}|${s.z.toFixed(2)}` }))
 }
 
 /** `top`: height of the storey above, so that a low one is not cut through the next. */
@@ -73,19 +74,19 @@ const SAME_FLOOR_M = 0.4
 
 /**
  * The storeys of the project: the ones of all its disciplines, each floor once.
- * It is called as most elements call it. `z` of each file, or null when that
- * discipline has no such floor.
+ * It is called as most elements call it. `of`: the storey of each file, or null
+ * when that discipline has no such floor.
  */
-export function floorsOf(files: readonly Pick<ReadFile, 'elements'>[]): Array<Storey & { of: Array<Storey | null> }> {
-  const many = files.map((f) => { const n = new Map<number, number>(); for (const e of f.elements) if (e.z !== null) n.set(e.z, (n.get(e.z) ?? 0) + 1); return n })
-  const all = files.flatMap((f, k) => storeysOf(f).map((s) => ({ s, k, n: many[k].get(s.z) ?? 0 }))).sort((a, b) => a.s.z - b.s.z || a.k - b.k)
+export type Floor = Storey & { of: Array<Storey | null> }
+export function floorsOf(files: ReadonlyArray<readonly CountedStorey[]>): Floor[] {
+  const all = files.flatMap((f, k) => f.map((s) => ({ s, k, n: s.n }))).sort((a, b) => a.s.z - b.s.z || a.k - b.k)
   const floors: Array<typeof all> = []
   for (const x of all) {
     const last = floors[floors.length - 1]
     // Never two of the same file in one: that file says that they are two floors.
     if (last && x.s.z - last[0].s.z <= SAME_FLOOR_M && !last.some((y) => y.k === x.k)) last.push(x); else floors.push([x])
   }
-  const out = floors.map((l) => { const best = [...l].sort((a, b) => b.n - a.n || a.k - b.k)[0].s; return { ...best, of: files.map((_, k) => l.find((x) => x.k === k)?.s ?? null) } })
+  const out = floors.map((l) => { const best = [...l].sort((a, b) => b.n - a.n || a.k - b.k)[0].s; return { key: best.key, name: best.name, z: best.z, of: files.map((_, k) => l.find((x) => x.k === k)?.s ?? null) } })
   const times = new Map<string, number>()
   for (const f of out) times.set(f.key, (times.get(f.key) ?? 0) + 1)
   return out.map((f) => (times.get(f.key) === 1 ? f : { ...f, key: `${f.name}|${f.z.toFixed(2)}` }))

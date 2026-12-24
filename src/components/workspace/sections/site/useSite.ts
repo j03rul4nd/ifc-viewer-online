@@ -1,0 +1,58 @@
+// The current version of each discipline, read once: floors, plan of each one
+// and where the project is in the world.
+
+import { useEffect, useMemo, useState } from 'react'
+import { frameOf, type Frame } from '../../../../lib/evidence/frame'
+import { floorsOf, joinPlans, type Floor, type Plan } from '../../../../lib/evidence/plan'
+import { siteModelOf, type NoModel } from '../../../../lib/evidence/site-model'
+import type { SiteModel } from '../../../../lib/evidence/store'
+import { localCdeStore } from '../../../../lib/workspace/cde/store'
+import { officialStreams } from '../../../../lib/workspace/projects/lines'
+import { latestIn, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { keptFile } from '../../../../lib/workspace/projects/store'
+
+export interface Site {
+  versions: Delivery[]
+  floors: Floor[]
+  planOf(floor: Floor): Plan
+  frame: Frame | null
+  /** The versions that are not on the plan, and why. */
+  without: Array<{ d: Delivery; why: NoModel }>
+  /** The one being read, and how much of it. */
+  reading: { d: Delivery; f: number } | null
+}
+
+export function useSite(project: Project): Site {
+  const versions = useMemo(() => officialStreams(project).flatMap((s) => latestIn(project, s) ?? []), [project]), key = versions.map((d) => d.id).join()
+  const [got, set] = useState<ReadonlyMap<string, SiteModel | NoModel>>(new Map()), [reading, setReading] = useState<{ id: string; f: number } | null>(null)
+  useEffect(() => {
+    const stop = new AbortController()
+    void (async () => {
+      for (const id of key.split(',').filter(Boolean)) {
+        const d = project.deliveries.find((x) => x.id === id)
+        setReading({ id, f: 0 })
+        const m = await siteModelOf(id, async () => { const k = await keptFile(d?.fileId); return k ? localCdeStore.getBlob(k.id) : null }, { signal: stop.signal, tell: (f) => { if (!stop.signal.aborted) setReading({ id, f }) } }).catch((): NoModel => 'unreadable')
+        if (stop.signal.aborted) return
+        set((s) => new Map(s).set(id, m))
+      }
+      setReading(null)
+    })()
+    return () => stop.abort()
+    // The file of a version never changes: another list of versions is what asks for more.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+  return useMemo(() => {
+    const read = versions.flatMap((d) => { const m = got.get(d.id); return m && typeof m === 'object' ? [{ d, m }] : [] }), floors = floorsOf(read.map((x) => x.m.storeys)), made = new Map<string, Plan>()
+    // The one with map coordinates before the one with only the place of its site.
+    const frames = read.flatMap(({ m }) => { const f = frameOf(m.geo); return f ? [f] : [] }), at = reading && versions.find((d) => d.id === reading.id)
+    return {
+      versions, floors, frame: frames.find((f) => f.margin !== null) ?? frames[0] ?? null,
+      planOf: (floor) => {
+        let p = made.get(floor.key)
+        if (!p) { p = joinPlans(floor, read.flatMap(({ d, m }, k) => { const s = floor.of[k], i = s ? m.storeys.findIndex((x) => x.key === s.key) : -1; return i >= 0 && m.plans[i] ? [{ d: d.id, plan: m.plans[i] }] : [] })); made.set(floor.key, p) }
+        return p
+      },
+      without: versions.flatMap((d) => { const m = got.get(d.id); return typeof m === 'string' ? [{ d, why: m }] : [] }), reading: at ? { d: at, f: reading.f } : null,
+    }
+  }, [versions, got, reading])
+}

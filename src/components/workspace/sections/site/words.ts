@@ -1,0 +1,32 @@
+// How a date, a place and how far to trust them are said. Dates are on the
+// clock of the camera: they are written as they are, without any zone.
+
+import { hasHour } from '../../../../lib/evidence/facts'
+import type { Fact } from '../../../../lib/evidence/types'
+import type { Visit } from '../../../../lib/evidence/visits'
+
+type T = (text: string, vars?: Record<string, unknown>) => string
+const when = (at: string): Date => new Date(`${hasHour(at) ? at : `${at}T12:00:00`}Z`)
+const as = (lang: string, o: Intl.DateTimeFormatOptions) => (at: string): string => new Intl.DateTimeFormat(lang, { ...o, timeZone: 'UTC' }).format(when(at))
+
+export const dayText = (at: string, lang: string): string => { const s = as(lang, { weekday: 'long', day: 'numeric', month: 'long' })(at); return s.charAt(0).toLocaleUpperCase(lang) + s.slice(1) }
+export const shortText = (at: string, lang: string): string => as(lang, { day: 'numeric', month: 'short', year: 'numeric', ...(hasHour(at) ? { hour: '2-digit', minute: '2-digit' } : {}) })(at)
+export const hourText = (at: string, lang: string): string => as(lang, { hour: '2-digit', minute: '2-digit' })(at)
+export const hoursOf = (v: Visit, lang: string): string => (!v.from || !v.to ? '' : v.from === v.to ? hourText(v.from, lang) : `${hourText(v.from, lang)} – ${hourText(v.to, lang)}`)
+
+const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 }).format(n)
+
+/** Where a fact comes from and how far to trust it, in one line. */
+export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
+  switch (f.how) {
+    case 'camera-clock': return t('By the clock of the camera')
+    case 'clock-corrected': return t('With the clock of the camera put right')
+    case 'file-name': return t('Probably, by the name of the file')
+    case 'device-place': return f.margin === null ? t('As the phone says. Nobody knows how exact it is') : t('As the phone says, give or take {{m}}', { m: metres(f.margin, lang) })
+    case 'device-compass': return t('By the compass of the phone: take it as a hint')
+    case 'drone-camera': return t('As the drone says')
+    case 'only-storey': return t('The only floor of the model')
+    case 'whole-visit': return t('Said for the whole visit')
+    case 'by-hand': return t('Put by hand')
+  }
+}

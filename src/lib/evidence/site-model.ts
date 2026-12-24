@@ -1,0 +1,50 @@
+// What is needed of a version to put photos on it: its storeys, their plans and
+// its place on the map. Made once, in workers that are closed when they end, and
+// kept: the next time it opens at once.
+
+import type { EvidencePlanOut } from '../../workers/evidence-plan.worker'
+import type { GeoExtractOutMessage } from '../../workers/geo-extract.worker'
+import type { GeorefExtraction } from '../geo/geo-types'
+import { MAX_FILE } from '../workspace/round-clash/run'
+import { keepSiteModel, siteModelKept, type SiteModel } from './store'
+
+export type NoModel = 'no-file' | 'too-big' | 'unreadable'
+/** Opening a big file says nothing for minutes; longer than this it is not coming back. */
+const SILENCE_MS = 300_000
+
+const plansOf = (blob: Blob, signal: AbortSignal | undefined, tell: (f: number) => void): Promise<Pick<SiteModel, 'storeys' | 'plans'> | Exclude<NoModel, 'no-file'>> => new Promise((res, rej) => {
+  const w = new Worker(new URL('../../workers/evidence-plan.worker.ts', import.meta.url), { type: 'module', name: 'evidence-plan' })
+  let timer: ReturnType<typeof setTimeout>
+  const end = (f: () => void): void => { clearTimeout(timer); signal?.removeEventListener('abort', stop); w.terminate(); f() }
+  const stop = (): void => end(() => rej(new DOMException('aborted', 'AbortError'))), wait = (): void => { clearTimeout(timer); timer = setTimeout(() => end(() => res('too-big')), SILENCE_MS) }
+  if (signal?.aborted) { stop(); return }
+  signal?.addEventListener('abort', stop, { once: true })
+  w.onmessage = (e: MessageEvent<EvidencePlanOut>) => { const m = e.data; wait(); if (m.type === 'done') end(() => res({ storeys: m.storeys, plans: m.plans })); else if (m.type === 'error') end(() => res(m.why)); else tell(m.f) }
+  w.onerror = (e) => { e.preventDefault(); end(() => res(/memory/i.test(e.message ?? '') ? 'too-big' : 'unreadable')) }
+  wait(); w.postMessage({ blob })
+})
+
+/** Null when it could not be read: then the model has no place, and it is not said to be in one. */
+async function placeOf(blob: Blob): Promise<GeorefExtraction | null> {
+  const buffer = await blob.arrayBuffer(), id = 'site'
+  return new Promise((res) => {
+    const w = new Worker(new URL('../../workers/geo-extract.worker.ts', import.meta.url), { type: 'module', name: 'geo-extract' }), end = (v: GeorefExtraction | null): void => { clearTimeout(t); w.terminate(); res(v) }, t = setTimeout(() => end(null), 60_000)
+    w.onmessage = (e: MessageEvent<GeoExtractOutMessage>) => end(e.data.type === 'done' ? e.data.extraction : null)
+    w.onerror = (e) => { e.preventDefault(); end(null) }
+    w.postMessage({ type: 'extract', id, buffer }, [buffer])
+  })
+}
+
+export async function siteModelOf(deliveryId: string, blob: () => Promise<Blob | null>, o: { signal?: AbortSignal; tell?: (f: number) => void } = {}): Promise<SiteModel | NoModel> {
+  const had = await siteModelKept(deliveryId)
+  if (had) return had
+  const b = await blob()
+  if (!b) return 'no-file'
+  if (b.size > MAX_FILE) return 'too-big'
+  const got = await plansOf(b, o.signal, (f) => o.tell?.(f))
+  if (typeof got === 'string') return got
+  const m: SiteModel = { v: 1, ...got, geo: await placeOf(b) }
+  // No room for it: it is made again the next time.
+  await keepSiteModel(deliveryId, m)
+  return m
+}

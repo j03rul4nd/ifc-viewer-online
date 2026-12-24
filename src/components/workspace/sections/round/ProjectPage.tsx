@@ -54,6 +54,8 @@ import { form, many, useR } from './strings'
 import { tallyOf } from './review/list'
 import { asksOf, ORDER, whyOf } from './today'
 import { roundPath } from './view'
+import { isSiteOn } from '../../../../lib/evidence/flag'
+import SiteLine from '../site/SiteLine'
 import { chainText, linesText } from './words'
 
 const SUB = ['tasks', 'activity', 'settings'] as const
@@ -64,6 +66,7 @@ const link = `text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`
 /** Versions on show at first; a project keeps up to a hundred. */
 const SHOW = 8, MORE = 20
 const NO_MARKS: Marks = new Map()
+const siteOn = isSiteOn()
 
 function Discipline({ v, first }: { v: VersionRead; /** The one that asks for more: it has the main button. */ first: boolean }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { project: p, d, state } = v
@@ -252,6 +255,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} first={i === 0 && !project.archived} />)}</ul>}
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
+          {siteOn && <SiteLine project={project} />}
         </section>
         <History project={project} marks={marks} onLook={setLook} onCompare={(from, to) => setCompare({ from, to })} />
       </>}

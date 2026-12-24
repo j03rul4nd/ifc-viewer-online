@@ -4403,6 +4403,8 @@ export default function App() {
             const across = msg.across as AcrossModels | undefined
             if (v && api && across && Array.isArray(across.models)) return (await import('./lib/embed-viewpoint')).showAcross(v, api, across)
             if (!v || !api || !vp || typeof vp !== 'object') throw new Error('No viewpoint')
+            // `lens`: the picture has to cover what the one next to it covers (the photos of a site).
+            if (msg.lens && typeof vp.fieldOfView === 'number') api.setLens(vp.fieldOfView)
             return (await import('./lib/embed-viewpoint')).showViewpoint(v, api, vp)
           })
           break
