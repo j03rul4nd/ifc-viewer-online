@@ -25,7 +25,7 @@ const Beside = lazy(() => import('./Beside'))
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[34px]'
 const icon = `w-11 h-11 sm:w-9 sm:h-9 shrink-0 grid place-items-center rounded-[8px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
 /** Farther than this from the way that was drawn, in metres, it is not a point of it. */
-const OFF_WAY = 8
+const OFF_WAY = 8, TWICE_MS = 600
 
 export default function WalkPage({ r, known, floors, floor, joined, north, models, onFloor, at, onAt, onTell, onOff, plan }: {
   r: Walked; known: ReadonlyMap<string, Known>; floors: readonly LevelFloor[]; /** The one that is seen. */ floor: LevelFloor | undefined; joined: readonly Joined[]
@@ -53,16 +53,19 @@ export default function WalkPage({ r, known, floors, floor, joined, north, model
   // One press after another: each one waits for the one before, and none is lost.
   const chain = useRef(Promise.resolve<unknown>(null)), draw = (to: Leg[]): void => { setOwn(to); setNote(''); chain.current = chain.current.then(() => onTell({ legs: to, pins: pinsOn(to, r.pins) })) }
   const done = (): void => { void chain.current.then(() => setOwn(null)); setMode('see'); go(0) }
+  // On the other level the same stair is about where it was: the second press of a double click would come back.
+  const taken = useRef(0)
   const pressJoin = (id: string, to?: string): void => {
+    if (!to && Date.now() - taken.current < TWICE_MS) return
     const c = joined.find((x) => x.id === id); if (!c || !floor) return
     const others = c.at.filter((s) => s.floor.key !== floor.key), out = to ?? (others.length === 1 ? others[0].floor.key : null)
     if (!others.length) { setNote(t('{{name}} goes to no other level yet.', { name: c.code })); return }
     if (!out) { setExit(id); return }
-    setExit(null); draw(takeJoin(legs, c, floor.key, out)); onFloor(out)
+    taken.current = Date.now(); setExit(null); draw(takeJoin(legs, c, floor.key, out)); onFloor(out)
   }
   const press = (p: PlanPoint): void => {
     if (!floor) return
-    if (mode === 'way') { draw(addCorner(legs, floor.key, p)); return }
+    if (mode === 'way') { if (Date.now() - taken.current < TWICE_MS) return; draw(addCorner(legs, floor.key, p)); return }
     if (mode === 'here') {
       const l = legs.findIndex((g) => g === legs[me?.leg ?? 0]), on = onWay(legs, floor.ids, p, me && !me.via && me.at ? onWay(legs, floorOf(me.level)?.ids ?? [], me.at, null) ?? { leg: l, s: 0 } : { leg: l, s: 0 })
       if (!on || on.off > OFF_WAY) { setNote(t('The way that was drawn does not go by there. Press nearer to it, or change the way.')); return }
@@ -87,6 +90,8 @@ export default function WalkPage({ r, known, floors, floor, joined, north, model
   const footName = foot && joined.find((c) => c.id === r.legs[foot.leg].via)?.code, footLevel = foot && floorOf(r.legs[foot.leg + (foot.end ? 1 : -1)]?.level ?? null), whereText = (f: LevelFloor | undefined): string => (f ? f.name || f.key : '')
 
   const track = useMemo((): Track => ({
+    came: mode === 'way' && legs.length > 1 && legs[legs.length - 1].path.length < 2 ? legs[legs.length - 2].via : null,
+    outside: !legs.length || !!(legs[0].level && floor?.ids.includes(legs[0].level)),
     ways: legs.filter((g) => g.level && floor?.ids.includes(g.level)).map((g) => g.path),
     dots: mode === 'way' ? [] : r.shots.flatMap((s, k) => { const p = places[k]; return p?.at && p.level && floor?.ids.includes(p.level) ? [{ id: s.proof, at: p.at, label: momentText(known.get(s.proof)?.when?.value ?? '', lang), sure: r.pins.some((x) => Math.abs(x.t - s.t) < 0.01) }] : [] }),
     me: mode !== 'way' && me?.at && level?.key === floor?.key ? { at: me.at, deg: look.deg, field: look.field * 1.3, margin: me.margin } : null, onDot: onAt,
