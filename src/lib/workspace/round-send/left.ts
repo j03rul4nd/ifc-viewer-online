@@ -6,6 +6,7 @@
 
 import { checkAgainst, type Check, type Issue } from '../issues/model'
 import { inStream, latestIn, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import { sampleText, type Sample } from './examples'
 import { ruleText } from './rule-text'
 import { withNewIds } from './send'
 import type { Tr } from './strings'
@@ -52,9 +53,9 @@ export function leftText(t: Told, tr: Tr, lang: string): string {
 }
 
 /** The issue as another program gets it: the count is in the text, with its version, so it is still true later. */
-export function asTold(i: Issue, left: Left | null, tr: Tr, lang: string): Issue {
+export function asTold(i: Issue, left: Left | null, tr: Tr, lang: string, sample: Sample | null = null): Issue {
   const t = toldOf(i, left), title = titleText(t, tr, lang), said = leftText(t, tr, lang)
-  if (!said && title === i.title) return i
-  const line = said && `${said[0].toLocaleUpperCase(lang)}${said.slice(1)}.`
-  return { ...i, title, description: i.description.includes(line) ? i.description : [i.description, line].filter(Boolean).join('\n\n') }
+  const add = [said && `${said[0].toLocaleUpperCase(lang)}${said.slice(1)}.`, ...(left?.is === 'none' ? [] : sampleText(sample, tr, lang, 50))].filter((x) => x && !i.description.includes(x))
+  if (!add.length && title === i.title) return i
+  return { ...i, title, description: [i.description, ...add].filter(Boolean).join('\n\n') }
 }

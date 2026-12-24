@@ -12,6 +12,7 @@ import type { Round } from '../round/types'
 import { mustBeCurrent } from '../round/stale'
 import { endsOf } from '../round-clash/pairs'
 import { numbersHold, shortName, type Asked, type Known, type KnownElement } from './known'
+import { sampleOf } from './examples'
 import { leftOf, toldOf, type Left } from './left'
 import { repliesTo, saidBy } from './talk'
 import { tradeIn } from './trade'
@@ -60,14 +61,14 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
     // The elements of a clash have the identifiers of now in the rounds of their own disciplines.
     const sent = streams ? [...new Set(streams.values())].reduce((x, s) => withNewIds(x, known?.models.get(s)?.round?.renamed), i) : asSent(i, round)
     const homes = (known ? [...known.models] : []).filter(([s]) => (stream !== null ? s === stream : !streams || [...streams.values()].includes(s)))
-    const now = checked(i, p, known), fixed = now?.state === 'fixed'
+    const now = checked(i, p, known), fixed = now?.state === 'fixed', sample = fixed ? null : sampleOf(i, m?.delivery, m?.findings)
     // Nobody is sent to look for what this version no longer has.
-    const els = (fixed ? [] : sent.elements).map((e) => { const home = homes.find(([, x]) => x.els.has(e.g)); const k = home?.[1].els.get(e.g), had = rule === 'RULE_EMPTY_NAME' && k && !k.n ? home?.[1].names?.get(e.g) : undefined; return { e, stream: home?.[0] ?? stream, k, facts: [k?.facts, had && `b${shortName(had, String(k!.num || ''))}`].filter(Boolean).join('\n') } })
+    const els = (fixed ? [] : sample?.els.length ? sample.els : sent.elements).map((e) => { const home = homes.find(([, x]) => x.els.has(e.g)); const k = home?.[1].els.get(e.g), had = rule === 'RULE_EMPTY_NAME' && k && !k.n ? home?.[1].names?.get(e.g) : undefined; return { e, stream: home?.[0] ?? stream, k, facts: [k?.facts, had && `b${shortName(had, String(k!.num || ''))}`].filter(Boolean).join('\n') } })
     const where = els.map((x) => (x.stream === null ? null : indexOf(x.stream))), whole = !els.length && stream !== null ? indexOf(stream) : null
     const sure = where.length > 0 && where.every((x): x is number => x !== null), nums = sure ? els.map((x) => x.k?.num ?? 0) : [], one = new Set(where).size === 1
     // Each number is of one file: those of a model are only given when they can be trusted there.
     const held = new Set([...new Set(where)].filter((x) => x !== null && numbersHold(models[x].app, els.flatMap((e, k) => (where[k] === x ? [e.k] : []))))), given = nums.map((n, k) => (held.has(where[k]) ? n : 0))
-    const ask: Asked | undefined = rule === undefined ? undefined : known?.asks.get(rule), need = (ask ? ask.need : rule ? needOf(rule, m?.findings ?? []) : []).slice(0, MAX.need).map((x) => line(x, MAX.name))
+    const ask: Asked | undefined = rule === undefined ? undefined : known?.asks.get(rule), need = (sample?.fields.length ? [] : ask ? ask.need : rule ? needOf(rule, m?.findings ?? []) : []).slice(0, MAX.need).map((x) => line(x, MAX.name))
     const mine = saidBy(i, parcel.who), said = saidIn(mine, i, p, known, now), replies = mine ? repliesTo(i, mine) : [], told = toldOf(i, leftOf(i, now)), news = parcel.news?.get(i.guid), some = !!parcel.news && !parcel.issues.every((x) => parcel.news!.get(x.guid) === news)
     // The title without its number is the one the app gives to that rule.
     const title = told.rule ? o.title?.(told.rule) ?? i.title : i.title
@@ -77,6 +78,7 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
       ...(known ? { g: issueMark(i.guid) } : {}), ...(rule && /^RULE_/.test(rule) ? { rule, ...(RULE[rule] && o.title?.(rule) === title ? { std: true as const } : {}) } : {}),
       ...(need.length ? { need } : {}), ...(ask?.want ? { want: lines(ask.want, 400) } : {}), ...(els.some((x) => x.facts) ? { facts: els.map((x) => lines(x.facts, 400)) } : {}),
       ...(whole !== null ? { in: [whole] } : sure ? { in: one ? [where[0] as number] : (where as number[]) } : {}), ...(given.some(Boolean) ? { nums: given } : {}), ...(said ? { said } : {}), ...(fixed ? { fixed: line(now.label, MAX.name) } : {}),
+      ...(sample?.fields.length ? { sum: sample.fields.slice(0, MAX.sum).map(([f, n]): [string, number] => [line(f, MAX.name), n]) } : {}), ...(sample && Math.max(0, sample.fields.length - MAX.sum) + sample.more > 0 ? { also: Math.max(0, sample.fields.length - MAX.sum) + sample.more } : {}), ...(sample?.part ? { part: [sample.part.n, sample.part.of] as [number, number] } : {}), ...(sample?.whole ? { whole: sample.whole } : {}),
       ...(told.left?.is === 'some' ? { left: [told.left.n, told.left.of] as [number, number] } : told.left?.is === 'unknown' && title !== i.title ? { were: [told.left.of, line(told.left.made, MAX.name)] as [number, string] } : {}), ...(news && some ? { news } : {}),
       ...(mine && (mine.what !== 'done' || replies.length) ? { told: { what: mine.what, v: line(mine.label, MAX.name), ...(mine.note ? { note: lines(mine.note, MAX_NOTE) } : {}) } } : {}),
       ...(replies.length ? { reply: { by: line(replies[replies.length - 1].by, MAX.name), text: lines(replies.map((c) => c.text).join('\n'), MAX.text) } } : {}),
@@ -130,12 +132,14 @@ function wireNums(nums: readonly number[]): string {
   return nums.map((n) => { if (!n) return '.'; const d = (n - last).toString(36); last = n; return d }).join(' ')
 }
 
-function shortItem({ text: t, more, els: all, facts, nums, in: where, want, need, rule, std, told, reply, ...i }: Item, l: Level): { out: Record<string, unknown>; ids: boolean; how: boolean } {
-  const els = all.slice(0, l.els), left = all.length - els.length + (more ?? 0), kept = nums?.slice(0, l.nums), size = Math.max(els.length, kept?.length ?? 0), here = facts?.slice(0, els.length)
+function shortItem({ text: t, more, els: all, facts, nums, in: where, want, need, rule, std, told, reply, sum, also, ...i }: Item, l: Level): { out: Record<string, unknown>; ids: boolean; how: boolean } {
+  const els = all.slice(0, l.els), left = all.length - els.length + (more ?? 0), kept = nums?.slice(0, l.nums), size = Math.max(els.length, kept?.length ?? 0), here = facts?.slice(0, els.length), fields = sum?.slice(0, l.how ? MAX.sum : 2), unsaid = (sum?.length ?? 0) - (fields?.length ?? 0) + (also ?? 0)
   return {
     ids: all.length > l.ids && l.ids < MAX.els, how: !l.how && !!(nums || want || (rule && !std)),
     out: {
       ...i, ...(t && l.text ? { text: lines(t, l.text) } : {}), els: els.map(([n, c, s, g], k) => [line(n, l.name), c, s, k < l.ids ? g : '']), ...(left ? { more: left } : {}),
+      // How many there are is never left out: without it the examples would be all.
+      ...(fields ? { sum: fields } : {}), ...(unsaid ? { also: unsaid } : {}),
       ...(told ? { told: { what: told.what, v: told.v, ...(told.note && l.text ? { note: lines(told.note, l.text) } : {}) } } : {}), ...(reply ? { reply: { by: reply.by, text: lines(reply.text, Math.max(l.text, REPLY)) } } : {}),
       // With its own title, the rule is also what is wrong.
       ...(rule && (l.how || std) ? { rule, ...(std ? { std } : {}) } : {}), ...(need ? { need: l.how ? need : need.slice(0, 2) } : {}), ...(want && l.how ? { want } : {}), ...(here?.some(Boolean) ? { facts: here } : {}),

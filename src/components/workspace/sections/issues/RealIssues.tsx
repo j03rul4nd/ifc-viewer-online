@@ -95,7 +95,7 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
     }) })).then((ok) => setFailed(!ok))
   }
   // What leaves says how many are left now, as the messages of the round do.
-  const told = useCallback(async (l: readonly Issue[]): Promise<readonly Issue[]> => (round ? l.map((await import('../round/send/out')).tellerOf(checks, wsLocale())) : l), [round, checks])
+  const told = useCallback(async (l: readonly Issue[]): Promise<readonly Issue[]> => (round ? (await import('../round/send/out')).tellAll(l, projects, checks, wsLocale()) : l), [round, checks, projects])
   const csv = async (): Promise<void> => {
     const out = await told(rows)
     const head = ['#', tt('Title'), tt('Status'), tt('Priority'), tt('Assignee'), tt('Due'), j('Project'), tt('Description'), 'GlobalId']

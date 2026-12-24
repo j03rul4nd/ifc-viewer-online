@@ -24,7 +24,7 @@ const tap = '!h-[44px] sm:!h-[34px]'
 
 export interface Paper { html: string; text: string }
 
-export default function ClientMinutes({ project, d, round, issues, name, onPaper }: { project: Project; d: Delivery; round: Round; issues: readonly Issue[]; /** Of the file, without its end. */ name: string; /** Null until what was accepted and what is left is known: before, it would say more than there is to do. */ onPaper: (make: (() => Paper) | null) => void }) {
+export default function ClientMinutes({ project, d, round, issues, name, onPaper }: { project: Project; d: Delivery; round: Round; /** Null when they cannot be read. */ issues: readonly Issue[] | null; /** Of the file, without its end. */ name: string; /** Null until what was accepted and what is left is known: before, it would say more than there is to do. */ onPaper: (make: (() => Paper) | null) => void }) {
   const { s, tr, lang } = useS(), ct = useClashT(), [clashes, setClashes] = useState<ClashRun | null | 'loading'>('loading'), [people, setPeople] = useState(false), [money, setMoney] = useState(false), [left, setLeft] = useState(false), [accepted, setAccepted] = useState<AcceptedLine[] | null>(null), [found, setFound] = useState<{ id: string; list: StoredIssue[] | null } | null>(null), log = useDecisions(project.id), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
   const from = project.deliveries.find((x) => x.id === round.fromId) ?? null, priced = !!project.prices && roundCost(round, project.prices).cost?.total != null
   // Only what was measured already: nothing is worked out for the minutes.
@@ -35,7 +35,7 @@ export default function ClientMinutes({ project, d, round, issues, name, onPaper
     let live = true
     if (log === 'loading' || clashes === 'loading') return
     if (!log.some((x) => x.what === 'accept')) { setAccepted([]); return }
-    void contextFor(project, d, round, clashes, issues).then((ctx) => { if (live) setAccepted(acceptedIn({ round, run: clashes, log, ctx })) }).catch(() => { if (live) setAccepted([]) })
+    void contextFor(project, d, round, clashes, issues ?? []).then((ctx) => { if (live) setAccepted(acceptedIn({ round, run: clashes, log, ctx })) }).catch(() => { if (live) setAccepted([]) })
     return () => { live = false }
   }, [log, project, d, round, clashes, issues])
   const paper = useMemo((): Paper | null => {

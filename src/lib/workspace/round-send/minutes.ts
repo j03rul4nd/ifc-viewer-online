@@ -13,9 +13,10 @@ import { costOf, lineChanged, moneyText, priceKey, roundCost } from '../round/co
 import type { Cost, CostLine, NoCost } from '../round/cost-types'
 import { chainDiscipline } from '../round/intake'
 import { mustBeCurrent } from '../round/stale'
-import { ROUND_STATES, type Round, type RoundState, type UnknownWhy } from '../round/types'
+import { ROUND_STATES, type Round, type RoundItem, type RoundState, type UnknownWhy } from '../round/types'
 import type { ClashCause, ClashRun, ClashSide } from '../round-clash/types'
 import type { AcceptedLine } from './accepted'
+import { EMPTY, fieldOf, fieldsText, type Field } from './examples'
 import { leftIn, leftText, titleText, toldOf, type Told } from './left'
 import { tradeIn } from './trade'
 import { ruleText } from './rule-text'
@@ -26,7 +27,7 @@ export { ruleText }
 
 // ── The minutes: what there is to say ─────────────────────────────────────────
 
-export interface RuleCount { rule: string; n: number }
+export interface RuleCount { rule: string; n: number; /** Of the empty properties: which ones, and in how many elements each. */ fields?: Field[]; /** The ones the check did not name. */ more?: number }
 export interface MinutesIssue extends Told { due: string | null; late: boolean }
 export interface MinutesData {
   project: string
@@ -58,6 +59,8 @@ export interface MinutesData {
   open: Array<{ who: string; issues: MinutesIssue[] }>
   named: boolean
   unknown: Array<[UnknownWhy, number]>
+  /** The issues could not be read: nothing can be said of them. */
+  noIssues: boolean
   /** Clashes left as they are. */
   settledClashes: number
   /** Each decision with its reason, who and when. Only when the person says so. */
@@ -65,15 +68,18 @@ export interface MinutesData {
 }
 
 const NONE: Round['counts'] = { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 }
-export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; issues: readonly Issue[]; clashes: ClashRun | null; /** Always given: how many are said in any case. */ accepted?: readonly AcceptedLine[]; /** With the reason of each, who and when. */ withReasons?: boolean; /** The problems of this version, to say how many are left of each issue. */ found?: readonly StoredIssue[] | null; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; today?: string }): MinutesData {
+export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; /** Null when they could not be read. */ issues: readonly Issue[] | null; clashes: ClashRun | null; /** Always given: how many are said in any case. */ accepted?: readonly AcceptedLine[]; /** With the reason of each, who and when. */ withReasons?: boolean; /** The problems of this version, to say how many are left of each issue. */ found?: readonly StoredIssue[] | null; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; today?: string }): MinutesData {
   mustBeCurrent(o.project, o.round)
-  const { project: p, delivery: d, round: r } = o, today = o.today ?? localDay(), next = until(p, d), stream = streamOf(d), mine = ofChain(o.issues, p, stream)
+  const { project: p, delivery: d, round: r } = o, today = o.today ?? localDay(), next = until(p, d), stream = streamOf(d), mine = ofChain(o.issues ?? [], p, stream)
   const own = chainDiscipline(p), code = (s: string): string => { const c = tradeOf(s) || own; return c === 'X' ? '' : c }
   const problems = (o.accepted ?? []).filter((x) => x.rule), sorted = (n: ReadonlyMap<string, number>): RuleCount[] => [...n].filter(([, k]) => k > 0).map(([rule, k]) => ({ rule, n: k })).sort((a, b) => b.n - a.n || (a.rule < b.rule ? -1 : 1))
   const byRule = new Map<string, number>(), settled = problems.reduce((n, x) => n + x.n, 0), state = (s: RoundState): number => Math.max(0, r.counts[s] - problems.reduce((n, x) => n + (x.in?.[s] ?? 0), 0))
   for (const x of problems) byRule.set(x.rule!, (byRule.get(x.rule!) ?? 0) + x.n)
+  // One line of an empty property may speak for hundreds of elements.
+  const left = new Set(problems.flatMap((x) => x.fields ?? [])), fieldsIn = (ok: (x: RoundItem) => boolean): Field[] => r.items.flatMap((x): Field[] => { const f = x.old || !ok(x) ? '' : fieldOf(x.m); return f ? [[f, x.count?.after ?? 0]] : [] }).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+  const withFields = (l: RuleCount[], s: RoundState): RuleCount[] => (s === 'fixed' ? l : l.map((x) => { const here = (i: RoundItem): boolean => !o.from || i.state === s, f = x.rule === EMPTY ? fieldsIn((i) => here(i) && !left.has(fieldOf(i.m))) : [], more = r.items.reduce((n, i) => n + (i.rule === EMPTY && here(i) && !fieldOf(i.m) ? i.count?.after ?? 0 : 0), 0); return f.length ? { ...x, fields: f, ...(more ? { more } : {}) } : x }))
   // Of a first version all of them are its own, whatever they are called.
-  const rules = (s: RoundState): RuleCount[] => { const n = new Map<string, number>(); for (const x of r.items) if (o.from ? x.state === s : s === 'new') n.set(x.rule, (n.get(x.rule) ?? 0) + 1); for (const a of problems) n.set(a.rule!, (n.get(a.rule!) ?? 0) - (o.from ? a.in?.[s] ?? 0 : s === 'new' ? a.n : 0)); return sorted(n) }
+  const rules = (s: RoundState): RuleCount[] => { const n = new Map<string, number>(); for (const x of r.items) if (o.from ? x.state === s : s === 'new') n.set(x.rule, (n.get(x.rule) ?? 0) + 1); for (const a of problems) n.set(a.rule!, (n.get(a.rule!) ?? 0) - (o.from ? a.in?.[s] ?? 0 : s === 'new' ? a.n : 0)); return withFields(sorted(n), s) }
   const said = (i: Issue): MinutesIssue => ({ ...toldOf(i, o.found === undefined ? null : leftIn(i, p, d, o.found, r.renamed)), due: i.due, late: isOverdue(i, today) })
   // Closed between this version and the next one, whoever did it.
   const closedHere = (i: Issue): boolean => { const e = i.events.filter((x) => x.what === 'status').pop(); return (i.status === 'resolved' || i.status === 'closed') && !!e && e.at >= d.at && (!next || e.at < next) }
@@ -82,13 +88,13 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
   const money = o.withCost && p.prices ? roundCost(r, p.prices) : null, side = (s: ClashSide): { discipline: string; label: string } => ({ discipline: code(s.stream), label: s.label })
   const byDue = (a: MinutesIssue, b: MinutesIssue): number => (a.due ?? '9999').localeCompare(b.due ?? '9999')
   return {
-    project: p.name, client: p.client, discipline: tradeIn(p, d), disciplineText: p.discipline, version: d.label, before: o.from?.label ?? null, date: d.at, counts: o.from ? (Object.fromEntries(ROUND_STATES.map((s) => [s, state(s)])) as Round['counts']) : { ...NONE, new: Math.max(d.total, ROUND_STATES.reduce((n, s) => n + r.counts[s], 0)) - settled }, settled: { n: settled, rules: sorted(byRule) },
+    project: p.name, client: p.client, discipline: tradeIn(p, d), disciplineText: p.discipline, version: d.label, before: o.from?.label ?? null, date: d.at, counts: o.from ? (Object.fromEntries(ROUND_STATES.map((s) => [s, state(s)])) as Round['counts']) : { ...NONE, new: Math.max(d.total, ROUND_STATES.reduce((n, s) => n + r.counts[s], 0)) - settled }, settled: { n: settled, rules: sorted(byRule).map((x) => { const f = x.rule === EMPTY ? fieldsIn((i) => left.has(fieldOf(i.m))) : []; return f.length ? { ...x, fields: f } : x }) },
     rules: { fixed: rules('fixed'), same: rules('same'), new: rules('new') }, cut: !!r.cut, model: r.model,
     quantities: costOf(r.quantities ?? [], undefined).lines.filter(lineChanged), cost: money?.cost ?? null, noCost: money?.why ?? null, retyped: money?.retyped ?? 0,
     clashes: o.clashes && { run: o.clashes, sides: o.clashes.sides.map(side), missing: o.clashes.notChecked.map((x) => side(x.side)) },
     closed: mine.filter(closedHere).map((i) => ({ title: i.title, due: i.due, late: false })), settledClashes: o.clashes ? (o.accepted ?? []).reduce((n, x) => n + (x.rule ? 0 : x.n), 0) : 0,
     open: !open.length ? [] : o.withPeople ? people(open).map((g) => ({ who: g.who, issues: g.list.map(said).sort(byDue) })).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who)) : [{ who: '', issues: open.map(said).sort(byDue) }],
-    named: !!o.withPeople, unknown: [...why].sort((a, b) => b[1] - a[1]), ...(o.withReasons && o.accepted?.length ? { accepted: o.accepted } : {}),
+    named: !!o.withPeople, noIssues: !o.issues, unknown: [...why].sort((a, b) => b[1] - a[1]), ...(o.withReasons && o.accepted?.length ? { accepted: o.accepted } : {}),
   }
 }
 
@@ -139,7 +145,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
   ])
   out.push({ is: 'strong', text: first ? (left.length ? tr('This is the first version. Problems: {{list}}.', { list: and(parts, lang) }) : c.new ? n2('This is the first version. It has 1 problem.', 'This is the first version. It has {{n}} problems.', c.new) : tr('This is the first version. No problems were found.')) : c.fixed + c.same + c.new + c.gone + c.unknown + d.settled.n === 0 ? tr('No problems were found in this version or in the one before.') : tr('Problems compared with {{before}}: {{list}}.', { before: d.before, list: and(parts, lang) }) })
 
-  const rules = (title: string, l: RuleCount[]): void => { if (l.length) { out.push({ is: 'small-head', text: title }); list(l.map((x) => `${ruleText(tr, x.rule, lang)}: ${num(x.n)}`), MAX_RULES) } }
+  const rules = (title: string, l: RuleCount[]): void => { if (l.length) { out.push({ is: 'small-head', text: title }); list(l.map((x) => `${ruleText(tr, x.rule, lang)}: ${num(x.n)}${x.fields ? ` (${fieldsText(x.fields, x.more ?? 0, tr, lang, 6)})` : ''}`), MAX_RULES) } }
   if (d.rules.fixed.length + d.rules.same.length + d.rules.new.length + d.settled.n) {
     head(tr('Problems'))
     if (!first) { rules(tr('Fixed'), d.rules.fixed); rules(tr('Still there'), d.rules.same) }
@@ -206,6 +212,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
   }
 
   const issue = (i: MinutesIssue): string => { const more = [leftText(i, tr, lang), i.due ? (i.late ? tr('it was due {{date}}', { date: day(i.due, lang) }) : tr('due {{date}}', { date: day(i.due, lang) })) : ''].filter(Boolean).join(', '); return `${titleText(i, tr, lang)}${more && ` (${more})`}` }
+  if (d.noIssues) { head(tr('Issues')); line(tr('The issues could not be read when this was made: nothing is said of them here.')) }
   if (d.closed.length || d.open.length) {
     head(tr('Issues'))
     if (d.closed.length) { out.push({ is: 'small-head', text: tr('Closed in this version: {{n}}', { n: num(d.closed.length) }) }); list(d.closed.map((i) => i.title), MAX_LISTED) }

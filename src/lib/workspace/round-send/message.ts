@@ -2,9 +2,10 @@
 // Pure. Short, to be read on a phone: what there is, how much of it is new, the
 // first ones by name and where the rest is.
 
-import { isOverdue, localDay } from '../issues/model'
+import { isOverdue, localDay, originStream } from '../issues/model'
 import type { Delivery, Project } from '../projects/model'
 import type { Known } from './known'
+import { sampleOf, sampleText, type Sample } from './examples'
 import { leftText, titleText, toldOf, type Told } from './left'
 import { leftNow } from './link'
 import { line } from './link-open'
@@ -12,7 +13,7 @@ import { day, many, type Tr } from './strings'
 import { repliesTo, saidBy } from './talk'
 import type { Parcel } from './types'
 
-export interface MessageData { project: string; version: string; who: string; total: number; fresh: number; back: number; late: number; /** Numbers of the ones that are new and of the ones that failed again: only said when they are some of them. */ which: { new: number[]; back: number[] }; items: Array<Told & { n: number; due: string | null; /** What was answered to what they said. */ reply?: string }>; more: number; link: string | null }
+export interface MessageData { project: string; version: string; who: string; total: number; fresh: number; back: number; late: number; /** Numbers of the ones that are new and of the ones that failed again: only said when they are some of them. */ which: { new: number[]; back: number[] }; items: Array<Told & { n: number; due: string | null; /** What was answered to what they said. */ reply?: string; /** When it names less than there is. */ sample?: Sample }>; more: number; link: string | null }
 /** Issues named in the message, and letters of a reply: it is read on a phone. */
 const NAMED = 5, REPLY = 280, NUMBERS = 8
 
@@ -22,7 +23,7 @@ export function messageParts(parcel: Parcel, o: { project: Project; delivery: De
   return {
     project: o.project.name, version: o.delivery.label, who: parcel.who, total: parcel.issues.length, fresh: parcel.fresh, back: parcel.back, late: parcel.issues.filter((i) => isOverdue(i, today)).length,
     which: { new: which('new'), back: which('back') },
-    items: parcel.issues.slice(0, NAMED).map((i) => { const r = reply(i); return { ...toldOf(i, leftNow(i, o.project, o.known)), n: i.n, due: i.due, ...(r ? { reply: r } : {}) } }), more: Math.max(0, parcel.issues.length - NAMED), link: o.link ?? null,
+    items: parcel.issues.slice(0, NAMED).map((i) => { const r = reply(i), left = leftNow(i, o.project, o.known), m = i.origin && o.known?.models.get(originStream(i.origin, o.project)), sample = left?.is === 'none' ? null : sampleOf(i, m?.delivery, m?.findings); return { ...toldOf(i, left), n: i.n, due: i.due, ...(r ? { reply: r } : {}), ...(sample ? { sample } : {}) } }), more: Math.max(0, parcel.issues.length - NAMED), link: o.link ?? null,
   }
 }
 
@@ -38,7 +39,7 @@ export function messageText(d: MessageData, tr: Tr, lang: string): string {
   const text = [
     d.who ? tr('Hello, {{who}}:', { who: d.who }) : tr('Hello:'),
     [tr('Version {{version}} of {{project}} is checked.', { version: d.version, project: d.project }), d.who ? many(tr, 'You have 1 open issue.', 'You have {{n}} open issues.', d.total, lang) : many(tr, '1 open issue has nobody.', '{{n}} open issues have nobody.', d.total, lang), ...facts].join(' '),
-    [...d.items.map((i) => `· #${i.n} ${titleText(i, tr, lang)}${brackets([leftText(i, tr, lang), i.due ? tr('due {{date}}', { date: day(i.due, lang) }) : ''])}${i.reply ? `\n  ${tr('Reply: {{text}}', { text: i.reply })}` : ''}`), ...(d.more ? [`· ${tr('and {{n}} more', { n: d.more.toLocaleString(lang) })}`] : [])].join('\n'),
+    [...d.items.map((i) => `· #${i.n} ${titleText(i, tr, lang)}${brackets([leftText(i, tr, lang), i.due ? tr('due {{date}}', { date: day(i.due, lang) }) : ''])}${i.reply ? `\n  ${tr('Reply: {{text}}', { text: i.reply })}` : ''}${sampleText(i.sample, tr, lang, 3).map((x) => `\n  ${x}`).join('')}`), ...(d.more ? [`· ${tr('and {{n}} more', { n: d.more.toLocaleString(lang) })}`] : [])].join('\n'),
   ].filter(Boolean).join('\n\n')
   return d.link ? withLink(text, d.link, tr) : text
 }

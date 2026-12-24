@@ -4,11 +4,13 @@
 import { openSheet } from '../../../../../lib/workspace/round-send/link-open'
 import { packSheet } from '../../../../../lib/workspace/round-send/link'
 import { leftNow } from '../../../../../lib/workspace/round-send/link'
+import { sampleOf, type Sample } from '../../../../../lib/workspace/round-send/examples'
 import { asTold, leftOf } from '../../../../../lib/workspace/round-send/left'
 import type { Known } from '../../../../../lib/workspace/round-send/known'
 import { sendT, type Tr } from '../../../../../lib/workspace/round-send/strings'
-import type { Check, Issue } from '../../../../../lib/workspace/issues/model'
-import type { Project } from '../../../../../lib/workspace/projects/model'
+import { lastWord, originStream, type Check, type Issue } from '../../../../../lib/workspace/issues/model'
+import type { Delivery, Project, StoredIssue } from '../../../../../lib/workspace/projects/model'
+import { getFindings } from '../../../../../lib/workspace/projects/store'
 import { mailto, MAX_MAILTO } from '../../../../../lib/workspace/round-send/mail'
 import type { LinkSheet } from '../../../../../lib/workspace/round-send/types'
 
@@ -17,11 +19,20 @@ export function linkUrl(packed: string, build = import.meta.env.VITE_FEATURE_ROU
   return `${location.origin}${import.meta.env.BASE_URL ?? '/'}round/${build === 'true' || build === '1' ? '' : '?round=1'}#l=${packed}`
 }
 
+/** Of an issue that names only one element of each kind, the ones of now: the one it was made with may be right already. */
+function withExamples(i: Issue, m: { delivery: Delivery; findings: readonly StoredIssue[] | null } | undefined, tell: (i: Issue, s: Sample | null) => Issue): Issue {
+  const s = sampleOf(i, m?.delivery, m?.findings)
+  return tell(s?.els.length ? { ...i, elements: s.els } : i, s)
+}
+
 /** How an issue is told in a file for another program: with how many are left. */
-export const teller = (p: Project, known: Known, tr: Tr, lang: string) => (i: Issue): Issue => asTold(i, leftNow(i, p, known), tr, lang)
+export const teller = (p: Project, known: Known, tr: Tr, lang: string) => (i: Issue): Issue => withExamples(i, i.origin && known.models.get(originStream(i.origin, p)), (x, sample) => asTold(x, leftNow(i, p, known), tr, lang, sample))
 
 /** The same for the lists of issues, that know what the newest version says of each. */
-export const tellerOf = (checks: ReadonlyMap<string, Check>, lang: string) => (i: Issue): Issue => asTold(i, leftOf(i, checks.get(i.guid)), (t, v) => sendT(lang, t, v), lang)
+export async function tellAll(l: readonly Issue[], projects: readonly Project[], checks: ReadonlyMap<string, Check>, lang: string): Promise<Issue[]> {
+  const by = new Map(projects.map((p) => [p.id, p])), home = l.map((i) => lastWord(i, by.get(i.projectId ?? ''))), found = new Map(await Promise.all([...new Set(home.flatMap((d) => d?.id ?? []))].map(async (id) => [id, await getFindings(id).catch(() => null)] as const)))
+  return l.map((i, k) => withExamples(i, home[k] && { delivery: home[k], findings: found.get(home[k].id) ?? null }, (x, sample) => asTold(x, leftOf(i, checks.get(i.guid)), (t, v) => sendT(lang, t, v), lang, sample)))
+}
 
 export interface Link { url: string; /** Issues, elements of some issue and the end of some reply, that did not fit. */ issues: number; elements: boolean; replies: boolean }
 export async function linkOf(s: LinkSheet, max?: number): Promise<Link> {

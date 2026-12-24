@@ -112,6 +112,14 @@ export interface LinkSheet {
     news?: 'new' | 'back'
     /** The last thing they said, when it was not "done" or it was replied to. */
     told?: { what: Said['what']; v: string; note?: string }
+    /** Properties that are empty and in how many elements, 0 when it is not known: the elements listed are only one of each (./examples). */
+    sum?: Array<[field: string, n: number]>
+    /** Empty properties that are not in `sum`. */
+    also?: number
+    /** The check found `of` and only `n` are kept; `of` 0: it stops at `n`. */
+    part?: [n: number, of: number]
+    /** So many elements, that nobody lists one by one. */
+    whole?: number
     /** What was replied to that. */
     reply?: { by: string; text: string }
   }>

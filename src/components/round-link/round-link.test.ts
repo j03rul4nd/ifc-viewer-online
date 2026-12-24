@@ -144,7 +144,7 @@ describe('the page', () => {
   })
   it('answers, copies it and remembers it', async () => {
     const wrote = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { value: { writeText: wrote }, configurable: true })
-    let kept: Answers = {}; const keep = { read: () => kept, write: (a: Answers) => { kept = structuredClone(a) } }
+    let kept: Answers = {}; const keep = { read: () => kept, write: (n: number, a: Answers[number]) => { kept = { ...kept, [n]: a } } }
     showList(root, sheet(), 'es', '2026-12-23', keep)
     expect(root.querySelector<HTMLElement>('.bar')!.hidden).toBe(true)
     root.querySelectorAll<HTMLInputElement>('fieldset input')[3].click()
@@ -161,7 +161,7 @@ describe('the page', () => {
   })
   it('the comment comes with the answer', () => {
     let kept: Answers = {}
-    showList(root, sheet(), 'es', '2026-12-23', { read: () => ({}), write: (a) => { kept = structuredClone(a) } })
+    showList(root, sheet(), 'es', '2026-12-23', { read: () => ({}), write: (n, a) => { kept = { ...kept, [n]: a } } })
     const note = root.querySelector<HTMLTextAreaElement>('fieldset textarea')!
     expect(note.hidden).toBe(true)
     root.querySelectorAll<HTMLInputElement>('fieldset input')[2].click()
@@ -170,11 +170,37 @@ describe('the page', () => {
   })
   it('keeps the answer of each link for days, and forgets the old ones', () => {
     const a = keeper('one'), b = keeper('two'), now = Date.now()
-    a.write({ 1: { choice: 'Done', note: 'x', at: now } }); b.write({ 1: { choice: 'Not mine', note: '', at: now - 100 * 86_400_000 } })
+    a.write(1, { choice: 'Done', note: 'x', at: now }); b.write(1, { choice: 'Not mine', note: '', at: now - 100 * 86_400_000 })
     expect(keeper('one').read()).toEqual({ 1: { choice: 'Done', note: 'x', at: now } })
     expect(Object.keys(localStorage).length).toBe(1)
     localStorage.setItem(Object.keys(localStorage)[0], '{"1":{"choice":"<b>","note":5},"x":{}}')
     expect(keeper('one').read()).toEqual({ 1: { note: '' } })
+  })
+  it('two tabs with the same link: neither takes away the answers of the other', () => {
+    const one = document.createElement('div'), two = document.createElement('div'); document.body.append(one, two)
+    const from = (e: string, v: string | null): void => { dispatchEvent(new StorageEvent('storage', { key: Object.keys(localStorage)[0], oldValue: e, newValue: v })) }
+    const note = (r: HTMLElement, k: number): HTMLTextAreaElement => r.querySelectorAll<HTMLTextAreaElement>('fieldset textarea')[k], write = (t: HTMLTextAreaElement, v: string): void => { t.value = v; t.dispatchEvent(new Event('input')) }
+    for (const r of [one, two]) showList(r, sheet(), 'es', '2026-12-23', keeper('tabs'))
+    write(note(one, 0), 'Lo subo hoy'); write(note(two, 1), '¿De qué planta?')
+    expect(keeper('tabs').read()).toMatchObject({ 1: { note: 'Lo subo hoy' }, 4: { note: '¿De qué planta?' } })
+    from('', ''); expect([note(two, 0).value, note(two, 0).hidden, note(one, 1).value]).toEqual(['Lo subo hoy', false, '¿De qué planta?'])
+    // Emptied is an answer too: the other tab does not bring it back.
+    write(note(two, 0), ''); write(note(one, 1), 'De la 2'); expect(keeper('tabs').read()).toMatchObject({ 1: { note: '' }, 4: { note: 'De la 2' } })
+    // Nothing is put over a comment that is being written, until it is left.
+    from('', ''); note(two, 1).focus(); write(note(one, 1), 'De la 3'); from('', ''); expect(note(two, 1).value).toBe('De la 2')
+    note(two, 1).blur(); expect(note(two, 1).value).toBe('De la 3')
+  })
+  it('the examples of a list are not taken for all of it', () => {
+    const it = (o: object): LinkSheet => both({ sum: [['Pset.Fase', 222], ['Pset.Nota', 2]], els: [['Muro A', 'IFCWALL', 'P1', 'g1'], ['Muro B', 'IFCWALL', 'P1', 'g2']], nums: [151, 152], facts: undefined, in: [0], more: undefined, ...o }), last = (): string => root.querySelector('.revit button')!.textContent!
+    showList(root, it({}), 'es', '2026-12-23', nobody)
+    expect(root.textContent).toContain('«Pset.Fase» está vacío en 222 elementos.'); expect(root.textContent).toContain('son solo ejemplos. Hay más.')
+    expect(last()).toBe('Copiar los números para Revit: 2 de al menos 222 elementos')
+    showList(root, it({ sum: [['Pset.Fase', 222]] }), 'es', '2026-12-23', nobody); expect(last()).toContain('2 de 222 elementos')
+    showList(root, it({ sum: [['Pset.Fase', 0]] }), 'es', '2026-12-23', nobody); expect(root.textContent).toContain('No se sabe en cuántos'); expect(last()).toContain('solo de los ejemplos')
+    showList(root, it({ sum: [['Pset.Fase', 1], ['Pset.Nota', 1]] }), 'es', '2026-12-23', nobody); expect(root.textContent).not.toContain('ejemplos'); expect(last()).toBe('Copiar los números para Revit')
+    // An ordinary list says it too, when some have no number.
+    showList(root, it({ sum: undefined, nums: [151, 0] }), 'es', '2026-12-23', nobody); expect(last()).toBe('Copiar los números para Revit: 1 de 2 elementos')
+    showList(root, it({ sum: undefined, part: [5, 9], whole: 45 }), 'es', '2026-12-23', nobody); expect(root.textContent).toContain('encontró 9 y solo se guardaron 5'); expect(root.textContent).toContain('Afecta a 45 elementos')
   })
   it('gives the text when it cannot copy', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error()) }, configurable: true })

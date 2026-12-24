@@ -174,7 +174,7 @@ describe('the sheet in the link', () => {
 })
 
 describe('the words', () => {
-  const src = ['message.ts', 'minutes.ts', 'left.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
+  const src = ['message.ts', 'minutes.ts', 'left.ts', 'examples.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
   it('every row has the nine languages, with the same values in each', () => {
     const vars = (t: string): string => (t.match(/\{\{\w+\}\}/g) ?? []).sort().join()
     for (const [en, row] of Object.entries(DICT)) { expect(row, en).toHaveLength(LANGS.length); for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(vars(t), `${en} → ${t}`).toBe(vars(en)) } }
