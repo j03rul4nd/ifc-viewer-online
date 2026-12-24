@@ -321,7 +321,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
 
   // The monthly figure every other page gives for yearly billing.
   const perMonthYearly = order.plan === 'pro' && order.interval === 'year' ? PRICES.pro.perMonthYearly
-    : order.plan === 'project' && order.interval === 'year' ? PRICES.project.perMonthYearly * order.projects : null
+    : order.plan === 'project' && order.interval === 'year' ? PRICES.project.perMonthYearly : null
   const unit = price.every === 'once' ? t('price.once', { amount: eur(price.amountEur) })
     : t(`price.${price.every}`, { amount: eur(price.amountEur) })
 

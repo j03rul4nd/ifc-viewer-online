@@ -30,6 +30,7 @@ describe('buying Project', () => {
       expect(html).toContain('5 usuarios y todos tus proyectos incluidos')
       expect(html).not.toContain('type="number"')
       expect(html).not.toContain('buy.')
+      expect(html).not.toContain('NaN')
     })
   }
 })

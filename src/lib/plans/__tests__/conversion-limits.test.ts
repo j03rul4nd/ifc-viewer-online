@@ -33,8 +33,8 @@ describe('the servers have the same limits', () => {
 describe('pages and texts', () => {
   it.each(PRICING_LANGS)('%s: the pricing text gives Project the shared month of the server', async (l) => {
     const { COPY } = await import('../../../../scripts/seo/pricing/pricing-i18n')
-    expect(COPY[l].rows.checks.project).toContain('{projectMonth}')
-    const s = fillConversion(COPY[l].rows.checks.project, false)
+    const s = COPY[l].rows.checks.project!
+    expect(s).not.toContain('{')
     expect(s).toMatch(new RegExp(`(^|\\D)${PROJECT}(\\D|$)`))
     expect(s).toMatch(SOON)
   })
