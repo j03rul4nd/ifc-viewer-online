@@ -500,6 +500,50 @@ Off the surface the camera may orbit under the ground plane (polar limit ≈ 179
 - **Entry points:** the panel (Quick setup), `?map=terrain,cut|xray`, and the SDK
   `setSiteContext({ subsurface })` / `getSiteContext().subsurface`.
 
+### How a model meets the street (`model-ground.ts`)
+
+A metro entrance is a hole in the pavement, a car park is a ramp, a station is a
+stair and nothing else. So the model is measured against the ground **as it is
+drawn**, in 0.2 m cells turned to the drawing's own direction, and every cell is
+one of four things:
+
+| | Where | What the map does there |
+|---|---|---|
+| `above` | the model stands over the street | gives way to it, buildings included |
+| `floor` | the model has a floor at the street | its ground, paving, kerbs and furniture give way |
+| `open` | a stair, ramp, escalator or light well comes up to the street | the ground opens, so you see down into the model with no x-ray |
+| `below` | only the model's roof is under there | nothing: street, trees and buildings stay |
+
+- **Outlines, not boxes.** Edges snap to the model's own vertices, so an opening
+  ends on the wall and not on a cell. A model over 2 M vertices is not measured,
+  and falls back to its plan as before.
+- **Nothing is cut** (`model-ground-mesh.ts`). As in the openings of the roads, a
+  lid that writes depth and no colour lies over the opening; the model is drawn
+  before it and the ground after. It holds with the relief on or off. What is
+  added is a lining from the paving down, a kerb where nothing of the model holds
+  the edge, and earth round the model instead of sky.
+- **What the map loses is compared by level** (`model-context.ts`,
+  `explainSuppression`): `above` with buildings, `floor` and `open` with what
+  stands on the street, `below` only with what the map also has underground. A
+  mapped mouth goes when it is within 9 m of one of the model's own; a lift
+  beside the stairs is another thing. Each has its reason, the panel lists them,
+  and any can be brought back. Hiding, moving or removing the model restores the rest.
+- **What the model is** (`model-kind.ts`) is read per file: IFC class first, then
+  the names of building, storeys and rooms in ten languages, then how deep it
+  lies. It carries a confidence and its reasons, and the user can correct it.
+- **Its height** (`model-fit.ts`): the storey you walk in by should meet the
+  pavement. When it does not, the panel proposes how far to raise or lower the
+  model and says why. It is never applied by itself, and a file that states its
+  height is told apart.
+- **Cut at a storey:** in the `cut` view, `setSubsurfaceMode('cut', { y, nextY })`
+  clips the model above one storey. The city round the pit stays whole. The pit
+  is turned with the model.
+
+`scripts/geo/make-test-ifc.mjs <dir>` writes four invented models (metro entrance,
+three-level station, car park with a ramp, house with a basement), marked as
+invented in name and header. `city-shots.mjs --ifc <file> --ifc-at lat,lon,degrees`
+photographs one where a hard place is.
+
 ### OSM underground context (`underground-layer.ts`)
 
 In the x-ray and cut views, OSM road and rail tunnels, metro lines and
@@ -514,7 +558,8 @@ underground platforms are drawn **at depth** as tubes and slabs.
   tunnel way ramps up to the surface at 6 % (road) or 3 % (rail). The ramp is
   capped at 40 % of the way's length. Metro ends are **not** ramped, because a
   metro way usually ends at the edge of the query box, not at a portal.
-- **The IFC wins:** nothing is drawn inside the model's plan plus the cut margin.
+- **The IFC wins:** nothing is drawn in the pit, nor under the model's own
+  underground plan in the other views.
 - **Not swept:** the layer's materials carry `userData.subsurfaceOwned`, so the
   x-ray fade and the cut leave them alone.
 - **Fallback tiles:** OpenMapTiles carries the OSM railway value in `subclass`.
