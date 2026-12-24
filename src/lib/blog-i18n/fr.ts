@@ -12973,7 +12973,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Puis-je ouvrir un fichier IFC 4.3 dans le navigateur ?",
-        a: "Oui. IFC Viewer Online ouvre les fichiers IFC4X3, dessine chaussées, voies, terrassements et éléments de pont, et exécute les contrôles et les spécifications IDS. Les alignements, les signaux et les appareils d’appui figurent dans l’arborescence mais ne sont pas dessinés.",
+        a: "Oui. IFC Viewer Online ouvre les fichiers IFC4X3, dessine chaussées, voies, terrassements, signaux et éléments de pont, et exécute les contrôles et les spécifications IDS. L’alignement figure dans l’arborescence mais n’est pas dessiné sous forme de ligne.",
       },
     ],
     content: [
@@ -12997,8 +12997,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ["Éléments de pont : IfcBeam, IfcColumn, IfcSlab, IfcFooting et autres", "Dessiné", "Ponts d’exemple : 48 sur 48"],
           ["Ouvrages et parties : IfcBridge, IfcRoad, IfcRailwayPart et autres", "Listés. Ils regroupent des éléments, qui sont dessinés", "3 ponts, 5 routes et 2 voies ferrées"],
           ["Alignement : IfcAlignment", "Seulement listé", "Pont de test : 1 dans l’arborescence, aucune ligne en 3D"],
-          ["Points kilométriques de l’alignement : IfcReferent", "Pas dessinés, et en général absents de l’arborescence", "Pont de test : 0 sur 3"],
-          ["Signaux, appareils d’appui et bordures : IfcSignal, IfcBearing, IfcKerb", "Seulement listés, même si le fichier contient leur forme", "2 signaux dans un test ferroviaire ; un appui et une bordure dans un fichier à nous"],
+          ["Points kilométriques de l’alignement : IfcReferent", "Dans l’arborescence. Dessinés si le fichier leur donne une forme", "Pont de test : 3 sur 3 dans l’arborescence, aucun n’a de forme"],
+          ["Signaux, appareils d’appui et bordures : IfcSignal, IfcBearing, IfcKerb", "Dessinés. Une courbe verticale peut les placer à une mauvaise hauteur", "2 signaux dans un test ferroviaire, à une mauvaise hauteur ; un appui et une bordure dans un fichier à nous, bien placés"],
           ["Formes balayées le long de l’alignement : IfcSectionedSolidHorizontal", "Certaines dessinées, d’autres vides", "Pont de test : 8 sur 8. Solides de l’Implementers Forum : 0 sur 6"],
           ["Éléments placés par distance : IfcLinearPlacement", "Dessinés, mais vérifiez la position", "Juste sur une courbe en plan. Sur une voie en dévers, deux traverses sont apparues à l’origine au lieu de 425 m"],
         ],
@@ -13119,7 +13119,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
             title: "Lisez l'arborescence spatiale",
             body: "Vous devez y trouver les ouvrages et leurs parties — pas un IfcBuilding avec des niveaux nommés « km 1 », « km 2 ».",
           },
-          { title: "Comparez l’arborescence et la vue 3D", body: "Cherchez l’alignement, les signaux et les appuis dans l’arborescence, puis à l’écran. Ce qui est listé sans être dessiné figure dans le tableau ci-dessus." },
+          { title: "Comparez l’arborescence et la vue 3D", body: "Cherchez l’alignement, ses points kilométriques et les signaux dans l’arborescence, puis à l’écran. Ce qui est listé sans être dessiné figure dans le tableau ci-dessus." },
           {
             title: "Vérifiez le géoréférencement",
             body: "Placez la maquette sur une carte. Une route qui finit en mer a un problème de coordonnées, pas de modélisation.",

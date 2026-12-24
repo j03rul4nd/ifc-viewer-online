@@ -12900,7 +12900,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "Posso abrir um arquivo IFC 4.3 no navegador?",
-        a: "Sim. O IFC Viewer Online abre arquivos IFC4X3, desenha pavimentos, vias férreas, terraplenagem e elementos de ponte e executa as verificações e especificações IDS. Alinhamentos, sinais ferroviários e aparelhos de apoio aparecem na árvore, mas não são desenhados.",
+        a: "Sim. O IFC Viewer Online abre arquivos IFC4X3, desenha pavimentos, vias férreas, terraplenagem, sinais ferroviários e elementos de ponte e executa as verificações e especificações IDS. O alinhamento aparece na árvore, mas não é desenhado como linha.",
       },
     ],
     content: [
@@ -12924,8 +12924,8 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           ["Elementos de ponte: IfcBeam, IfcColumn, IfcSlab, IfcFooting e outros", "Desenhado", "Pontes de exemplo: 48 de 48"],
           ["Instalações e partes: IfcBridge, IfcRoad, IfcRailwayPart e outras", "Na lista. Elas agrupam elementos, e os elementos são desenhados", "3 pontes, 5 rodovias e 2 ferrovias"],
           ["Alinhamento: IfcAlignment", "Só na lista", "Ponte de teste: 1 na árvore, nenhuma linha em 3D"],
-          ["Estacas ao longo do alinhamento: IfcReferent", "Não são desenhadas e em geral não aparecem na árvore", "Ponte de teste: 0 de 3"],
-          ["Sinais ferroviários, aparelhos de apoio e meios-fios: IfcSignal, IfcBearing, IfcKerb", "Só na lista, mesmo que o arquivo tenha a forma", "2 sinais em um teste ferroviário; um apoio e um meio-fio em um arquivo nosso"],
+          ["Estacas ao longo do alinhamento: IfcReferent", "Na árvore. São desenhadas se o arquivo lhes der forma", "Ponte de teste: 3 de 3 na árvore, nenhuma tem forma"],
+          ["Sinais ferroviários, aparelhos de apoio e meios-fios: IfcSignal, IfcBearing, IfcKerb", "Desenhados. Uma curva vertical pode deixá-los na altura errada", "2 sinais em um teste ferroviário, na altura errada; um apoio e um meio-fio em um arquivo nosso, corretos"],
           ["Formas varridas ao longo do alinhamento: IfcSectionedSolidHorizontal", "Algumas desenhadas, outras vazias", "Ponte de teste: 8 de 8. Sólidos do Implementers Forum: 0 de 6"],
           ["Elementos posicionados por distância: IfcLinearPlacement", "Desenhados, mas confira a posição", "Certa em uma curva em planta. Em uma via com superelevação, dois dormentes apareceram na origem, e não a 425 m"],
         ],
@@ -13046,7 +13046,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
             title: "Leia a árvore espacial",
             body: "As instalações e suas partes devem estar lá — não um IfcBuilding com pavimentos chamados \"km 1\", \"km 2\".",
           },
-          { title: "Compare a árvore com a vista 3D", body: "Procure o alinhamento, os sinais e os aparelhos de apoio na árvore e depois na tela. O que está na lista mas não é desenhado aparece na tabela acima." },
+          { title: "Compare a árvore com a vista 3D", body: "Procure o alinhamento, suas estacas e os sinais na árvore e depois na tela. O que está na lista mas não é desenhado aparece na tabela acima." },
           {
             title: "Verifique a georreferência",
             body: "Coloque o modelo num mapa. Uma rodovia que cai no mar tem um problema de coordenadas, não de modelagem.",

@@ -12199,7 +12199,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Puedo abrir un archivo IFC 4.3 en el navegador?",
-        a: "Sí. IFC Viewer Online abre archivos IFC4X3, dibuja firmes, vías, movimiento de tierras y elementos de puente, y ejecuta las comprobaciones y las especificaciones IDS. Las alineaciones, las señales ferroviarias y los apoyos salen en el árbol, pero no se dibujan.",
+        a: "Sí. IFC Viewer Online abre archivos IFC4X3, dibuja firmes, vías, movimiento de tierras, señales ferroviarias y elementos de puente, y ejecuta las comprobaciones y las especificaciones IDS. La alineación sale en el árbol, pero no se dibuja como línea.",
       },
     ],
     content: [
@@ -12223,8 +12223,8 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           ["Elementos de puente: IfcBeam, IfcColumn, IfcSlab, IfcFooting y otros", "Se dibuja", "Puentes de ejemplo: 48 de 48"],
           ["Instalaciones y partes: IfcBridge, IfcRoad, IfcRailwayPart y otras", "En la lista. Agrupan elementos; los elementos sí se dibujan", "3 puentes, 5 carreteras y 2 ferrocarriles"],
           ["Alineación: IfcAlignment", "Solo en la lista", "Puente de prueba: 1 en el árbol, ninguna línea en 3D"],
-          ["Puntos kilométricos de la alineación: IfcReferent", "No se dibujan y no suelen salir en el árbol", "Puente de prueba: 0 de 3"],
-          ["Señales ferroviarias, apoyos y bordillos: IfcSignal, IfcBearing, IfcKerb", "Solo en la lista, aunque el archivo tenga su forma", "2 señales en una prueba ferroviaria; un apoyo y un bordillo en un archivo nuestro"],
+          ["Puntos kilométricos de la alineación: IfcReferent", "En el árbol. Se dibujan si el archivo les da forma", "Puente de prueba: 3 de 3 en el árbol, ninguno tiene forma"],
+          ["Señales ferroviarias, apoyos y bordillos: IfcSignal, IfcBearing, IfcKerb", "Se dibujan. Una curva vertical puede dejarlos a una altura equivocada", "2 señales en una prueba ferroviaria, a una altura equivocada; un apoyo y un bordillo en un archivo nuestro, bien"],
           ["Formas barridas a lo largo de la alineación: IfcSectionedSolidHorizontal", "Unas se dibujan y otras salen vacías", "Puente de prueba: 8 de 8. Sólidos del Implementers Forum: 0 de 6"],
           ["Elementos situados por distancia: IfcLinearPlacement", "Se dibujan, pero comprueba la posición", "Bien sobre una curva en planta. En una vía con peralte, dos traviesas salieron en el origen y no a 425 m"],
         ],
@@ -12345,7 +12345,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             title: "Lee el árbol espacial",
             body: "Deben aparecer las instalaciones y sus partes, no un IfcBuilding con plantas llamadas «PK 1», «PK 2».",
           },
-          { title: "Compara el árbol con la vista 3D", body: "Busca la alineación, las señales y los apoyos en el árbol y después en pantalla. Lo que sale en la lista pero no se dibuja está en la tabla de arriba." },
+          { title: "Compara el árbol con la vista 3D", body: "Busca la alineación, sus puntos kilométricos y las señales en el árbol y después en pantalla. Lo que sale en la lista pero no se dibuja está en la tabla de arriba." },
           {
             title: "Comprueba la georreferenciación",
             body: "Sitúa el modelo en un mapa. Una carretera que cae en el mar tiene un problema de coordenadas, no de modelado.",

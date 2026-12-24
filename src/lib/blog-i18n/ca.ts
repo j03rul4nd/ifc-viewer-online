@@ -12864,7 +12864,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Puc obrir un fitxer IFC 4.3 al navegador?",
-        a: "Sí. IFC Viewer Online obre fitxers IFC4X3, dibuixa ferms, vies, moviment de terres i elements de pont, i hi executa les comprovacions i les especificacions IDS. Les alineacions, els senyals ferroviaris i els recolzaments surten a l’arbre, però no es dibuixen.",
+        a: "Sí. IFC Viewer Online obre fitxers IFC4X3, dibuixa ferms, vies, moviment de terres, senyals ferroviaris i elements de pont, i hi executa les comprovacions i les especificacions IDS. L’alineació surt a l’arbre, però no es dibuixa com a línia.",
       },
     ],
     content: [
@@ -12888,8 +12888,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ["Elements de pont: IfcBeam, IfcColumn, IfcSlab, IfcFooting i altres", "Es dibuixa", "Ponts d’exemple: 48 de 48"],
           ["Instal·lacions i parts: IfcBridge, IfcRoad, IfcRailwayPart i altres", "A la llista. Agrupen elements; els elements sí que es dibuixen", "3 ponts, 5 carreteres i 2 ferrocarrils"],
           ["Alineació: IfcAlignment", "Només a la llista", "Pont de prova: 1 a l’arbre, cap línia en 3D"],
-          ["Punts quilomètrics de l’alineació: IfcReferent", "No es dibuixen i no solen sortir a l’arbre", "Pont de prova: 0 de 3"],
-          ["Senyals ferroviaris, recolzaments i vorades: IfcSignal, IfcBearing, IfcKerb", "Només a la llista, encara que el fitxer en tingui la forma", "2 senyals en una prova ferroviària; un recolzament i una vorada en un fitxer nostre"],
+          ["Punts quilomètrics de l’alineació: IfcReferent", "A l’arbre. Es dibuixen si el fitxer els dona forma", "Pont de prova: 3 de 3 a l’arbre, cap no té forma"],
+          ["Senyals ferroviaris, recolzaments i vorades: IfcSignal, IfcBearing, IfcKerb", "Es dibuixen. Una corba vertical els pot deixar a una alçada equivocada", "2 senyals en una prova ferroviària, a una alçada equivocada; un recolzament i una vorada en un fitxer nostre, bé"],
           ["Formes escombrades al llarg de l’alineació: IfcSectionedSolidHorizontal", "Unes es dibuixen i d’altres surten buides", "Pont de prova: 8 de 8. Sòlids de l’Implementers Forum: 0 de 6"],
           ["Elements situats per distància: IfcLinearPlacement", "Es dibuixen, però comprova’n la posició", "Bé sobre una corba en planta. En una via amb peralt, dues travesses van sortir a l’origen i no a 425 m"],
         ],
@@ -13010,7 +13010,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             title: "Llegeix l'arbre espacial",
             body: "Hi han d'aparèixer les instal·lacions i les seves parts, no un IfcBuilding amb plantes anomenades «PK 1», «PK 2».",
           },
-          { title: "Compara l’arbre amb la vista 3D", body: "Busca l’alineació, els senyals i els recolzaments a l’arbre i després a la pantalla. El que surt a la llista però no es dibuixa és a la taula de dalt." },
+          { title: "Compara l’arbre amb la vista 3D", body: "Busca l’alineació, els seus punts quilomètrics i els senyals a l’arbre i després a la pantalla. El que surt a la llista però no es dibuixa és a la taula de dalt." },
           {
             title: "Comprova la georeferenciació",
             body: "Situa el model en un mapa. Una carretera que cau al mar té un problema de coordenades, no de modelatge.",

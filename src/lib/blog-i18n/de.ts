@@ -12934,7 +12934,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Kann ich eine IFC-4.3-Datei im Browser öffnen?",
-        a: "Ja. IFC Viewer Online öffnet IFC4X3-Dateien, zeichnet Oberbau, Gleise, Erdbau und Brückenbauteile und führt die Prüfungen und IDS-Spezifikationen aus. Achsen, Signale und Lager stehen im Baum, werden aber nicht gezeichnet.",
+        a: "Ja. IFC Viewer Online öffnet IFC4X3-Dateien, zeichnet Oberbau, Gleise, Erdbau, Signale und Brückenbauteile und führt die Prüfungen und IDS-Spezifikationen aus. Die Achse steht im Baum, wird aber nicht als Linie gezeichnet.",
       },
     ],
     content: [
@@ -12958,8 +12958,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ["Brückenbauteile: IfcBeam, IfcColumn, IfcSlab, IfcFooting und andere", "Gezeichnet", "Beispielbrücken: 48 von 48"],
           ["Bauwerke und Teile: IfcBridge, IfcRoad, IfcRailwayPart und andere", "Gelistet. Sie gruppieren Elemente; die Elemente werden gezeichnet", "3 Brücken, 5 Straßen und 2 Bahnstrecken"],
           ["Achse: IfcAlignment", "Nur gelistet", "Testbrücke: 1 im Baum, keine Linie in 3D"],
-          ["Stationen entlang der Achse: IfcReferent", "Nicht gezeichnet und meist nicht im Baum", "Testbrücke: 0 von 3"],
-          ["Signale, Lager und Bordsteine: IfcSignal, IfcBearing, IfcKerb", "Nur gelistet, auch wenn die Datei ihre Form enthält", "2 Signale in einem Bahntest; ein Lager und ein Bordstein in einer eigenen Datei"],
+          ["Stationen entlang der Achse: IfcReferent", "Im Baum. Gezeichnet, wenn die Datei ihnen eine Form gibt", "Testbrücke: 3 von 3 im Baum, keine hat eine Form"],
+          ["Signale, Lager und Bordsteine: IfcSignal, IfcBearing, IfcKerb", "Gezeichnet. Eine Ausrundung im Höhenverlauf kann sie auf die falsche Höhe setzen", "2 Signale in einem Bahntest, auf falscher Höhe; ein Lager und ein Bordstein in einer eigenen Datei, richtig"],
           ["Entlang der Achse gezogene Körper: IfcSectionedSolidHorizontal", "Teils gezeichnet, teils leer", "Testbrücke: 8 von 8. Körper des Implementers Forum: 0 von 6"],
           ["Nach Station platzierte Elemente: IfcLinearPlacement", "Gezeichnet, aber Position prüfen", "Auf einer Lagekurve richtig. Auf einem Gleis mit Überhöhung lagen zwei Schwellen im Ursprung statt bei 425 m"],
         ],
@@ -13080,7 +13080,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
             title: "Räumlichen Baum lesen",
             body: "Dort müssen die Bauwerke und ihre Teile stehen — kein IfcBuilding mit Geschossen namens «km 1», «km 2».",
           },
-          { title: "Baum und 3D-Ansicht vergleichen", body: "Suchen Sie Achse, Signale und Lager im Baum und dann auf dem Bildschirm. Was gelistet, aber nicht gezeichnet wird, steht in der Tabelle oben." },
+          { title: "Baum und 3D-Ansicht vergleichen", body: "Suchen Sie die Achse, ihre Stationen und die Signale im Baum und dann auf dem Bildschirm. Was gelistet, aber nicht gezeichnet wird, steht in der Tabelle oben." },
           {
             title: "Georeferenzierung prüfen",
             body: "Setzen Sie das Modell auf eine Karte. Eine Straße, die im Meer endet, hat ein Koordinatenproblem, kein Modellierungsproblem.",

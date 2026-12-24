@@ -12891,7 +12891,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "Posso aprire un file IFC 4.3 nel browser?",
-        a: "Sì. IFC Viewer Online apre file IFC4X3, disegna pavimentazioni, binari, movimenti terra ed elementi dei ponti ed esegue i controlli e le specifiche IDS. Tracciati, segnali ferroviari e appoggi compaiono nell’albero ma non vengono disegnati.",
+        a: "Sì. IFC Viewer Online apre file IFC4X3, disegna pavimentazioni, binari, movimenti terra, segnali ferroviari ed elementi dei ponti ed esegue i controlli e le specifiche IDS. Il tracciato compare nell’albero ma non viene disegnato come linea.",
       },
     ],
     content: [
@@ -12915,8 +12915,8 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           ["Elementi del ponte: IfcBeam, IfcColumn, IfcSlab, IfcFooting e altri", "Disegnato", "Ponti di esempio: 48 su 48"],
           ["Opere e parti: IfcBridge, IfcRoad, IfcRailwayPart e altre", "In elenco. Raggruppano elementi, che vengono disegnati", "3 ponti, 5 strade e 2 ferrovie"],
           ["Tracciato: IfcAlignment", "Solo in elenco", "Ponte di prova: 1 nell’albero, nessuna linea in 3D"],
-          ["Progressive lungo il tracciato: IfcReferent", "Non disegnate e di solito assenti dall’albero", "Ponte di prova: 0 su 3"],
-          ["Segnali ferroviari, appoggi e cordoli: IfcSignal, IfcBearing, IfcKerb", "Solo in elenco, anche se il file ne contiene la forma", "2 segnali in un test ferroviario; un appoggio e un cordolo in un nostro file"],
+          ["Progressive lungo il tracciato: IfcReferent", "Nell’albero. Disegnate se il file dà loro una forma", "Ponte di prova: 3 su 3 nell’albero, nessuna ha una forma"],
+          ["Segnali ferroviari, appoggi e cordoli: IfcSignal, IfcBearing, IfcKerb", "Disegnati. Una curva verticale può metterli a un’altezza sbagliata", "2 segnali in un test ferroviario, a un’altezza sbagliata; un appoggio e un cordolo in un nostro file, corretti"],
           ["Forme estruse lungo il tracciato: IfcSectionedSolidHorizontal", "Alcune disegnate, altre vuote", "Ponte di prova: 8 su 8. Solidi dell’Implementers Forum: 0 su 6"],
           ["Elementi posizionati per distanza: IfcLinearPlacement", "Disegnati, ma controlla la posizione", "Giusta su una curva planimetrica. Su un binario con sopraelevazione due traverse sono finite nell’origine invece che a 425 m"],
         ],
@@ -13037,7 +13037,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
             title: "Leggi l'albero spaziale",
             body: "Devono esserci le opere e le loro parti — non un IfcBuilding con piani chiamati «km 1», «km 2».",
           },
-          { title: "Confronta l’albero con la vista 3D", body: "Cerca il tracciato, i segnali e gli appoggi nell’albero e poi sullo schermo. Ciò che è in elenco ma non disegnato è nella tabella qui sopra." },
+          { title: "Confronta l’albero con la vista 3D", body: "Cerca il tracciato, le sue progressive e i segnali nell’albero e poi sullo schermo. Ciò che è in elenco ma non disegnato è nella tabella qui sopra." },
           {
             title: "Controlla la georeferenziazione",
             body: "Colloca il modello su una mappa. Una strada che finisce in mare ha un problema di coordinate, non di modellazione.",

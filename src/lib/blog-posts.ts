@@ -774,7 +774,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     faqs: [
       { q: 'What is IFC 4.3?', a: 'The version of IFC published as ISO 16739-1:2024. It extends IFC from buildings to infrastructure: bridges, roads, railways and marine facilities become facilities in their own right, alongside IfcBuilding, and alignments let elements be positioned by distance along a route.' },
       { q: 'What is the difference between IFC4 and IFC 4.3?', a: 'IFC 4.3 keeps IFC4 and adds infrastructure: the IfcFacility family (IfcBridge, IfcRoad, IfcRailway, IfcMarineFacility) with their parts, IfcAlignment and linear placement, new element types for civil work, and some renames — IfcBuildingElement became IfcBuiltElement. Files declare FILE_SCHEMA IFC4X3.' },
-      { q: 'Can I open an IFC 4.3 file in the browser?', a: "Yes. IFC Viewer Online opens IFC4X3 files, draws pavement, track, earthworks and bridge elements, and runs the checks and IDS specifications against them. Alignments, signals and bearings appear in the tree but are not drawn." },
+      { q: 'Can I open an IFC 4.3 file in the browser?', a: "Yes. IFC Viewer Online opens IFC4X3 files, draws pavement, track, earthworks, signals and bridge elements, and runs the checks and IDS specifications against them. The alignment appears in the tree but is not drawn as a line." },
     ],
     content: [
       { type: 'p', text: "For most of its life, IFC was a building format. Roads, bridges and railways were modelled in other tools, exchanged in other formats, or forced into IFC as buildings with very long storeys. IFC 4.3 — published as ISO 16739-1:2024 — ends that." },
@@ -791,8 +791,8 @@ const EN_POSTS_SOURCE: BlogPost[] = [
           ["Bridge elements: IfcBeam, IfcColumn, IfcSlab, IfcFooting and others", "Drawn", "Sample bridges: 48 of 48"],
           ["Facilities and parts: IfcBridge, IfcRoad, IfcRailwayPart and others", "Listed. They group elements; the elements are drawn", "3 bridges, 5 roads and 2 railways"],
           ["Alignment: IfcAlignment", "Listed only", "Test bridge: 1 in the tree, no line in 3D"],
-          ["Stations along the alignment: IfcReferent", "Not drawn, and usually not in the tree", "Test bridge: 0 of 3"],
-          ["Signals, bearings and kerbs: IfcSignal, IfcBearing, IfcKerb", "Listed only, even if the file has their shape", "2 signals in a railway test; a bearing and a kerb in a file of our own"],
+          ["Stations along the alignment: IfcReferent", "In the tree. Drawn if the file gives them a shape", "Test bridge: 3 of 3 in the tree, none has a shape"],
+          ["Signals, bearings and kerbs: IfcSignal, IfcBearing, IfcKerb", "Drawn. A vertical curve can put them at the wrong height", "2 signals in a railway test, at the wrong height; a bearing and a kerb in a file of our own, right"],
           ["Shapes swept along the alignment: IfcSectionedSolidHorizontal", "Some drawn, some empty", "Test bridge: 8 of 8. Implementers Forum solids: 0 of 6"],
           ["Elements placed by distance: IfcLinearPlacement", "Drawn, but check the position", "Right on a plan curve. On a track curve with cant, two sleepers appeared at the origin instead of at 425 m"],
         ],
@@ -885,7 +885,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'steps', items: [
         { title: 'Confirm the schema', body: "FILE_SCHEMA should say IFC4X3_ADD2, the identifier of the published version (4.3.2.0). IFC4X3_RC followed by a number is a draft from before publication. Some exporters still write IFC4 with infrastructure squeezed into building entities." },
         { title: 'Read the spatial tree', body: "Facilities and their parts should be there — not one IfcBuilding with storeys named \"km 1\", \"km 2\"." },
-        { title: "Compare the tree with the 3D view", body: "Look for the alignment, the signals and the bearings in the tree, then on screen. What is listed but not drawn is in the table above." },
+        { title: "Compare the tree with the 3D view", body: "Look for the alignment, its stations and the signals in the tree, then on screen. What is listed but not drawn is in the table above." },
         { title: 'Check the georeferencing', body: "Place the model on a map. A road that lands in the sea has a coordinate problem, not a modelling one." },
         { title: 'Run your checks against the right names', body: "IDS specifications and rule sets written for IFC4 may need IfcBuiltElement instead of IfcBuildingElement." },
       ] },

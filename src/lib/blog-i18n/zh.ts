@@ -11051,7 +11051,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "能在浏览器中打开 IFC 4.3 文件吗？",
-        a: "可以。IFC Viewer Online 可打开 IFC4X3 文件，绘制路面、轨道、土方和桥梁构件，并运行检查和 IDS 规范。路线、铁路信号机和支座会出现在结构树中，但不会绘制。",
+        a: "可以。IFC Viewer Online 可打开 IFC4X3 文件，绘制路面、轨道、土方、铁路信号机和桥梁构件，并运行检查和 IDS 规范。路线会出现在结构树中，但不会绘制成线。",
       },
     ],
     content: [
@@ -11072,8 +11072,8 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["桥梁构件：IfcBeam、IfcColumn、IfcSlab、IfcFooting 等", "绘制", "示例桥梁：48 个全部绘制"],
           ["设施及其部位：IfcBridge、IfcRoad、IfcRailwayPart 等", "列出。它们用来归类构件，构件本身会绘制", "3 座桥、5 条道路、2 条铁路"],
           ["路线：IfcAlignment", "仅列出", "测试桥：结构树中有 1 条，三维视图中没有线"],
-          ["路线上的桩号：IfcReferent", "不绘制，通常也不在结构树中", "测试桥：3 个中 0 个"],
-          ["铁路信号机、支座和路缘石：IfcSignal、IfcBearing、IfcKerb", "仅列出，即使文件中有形状", "铁路测试中的 2 个信号机；我们自制文件中的 1 个支座和 1 块路缘石"],
+          ["路线上的桩号：IfcReferent", "在结构树中；文件给出形状时会绘制", "测试桥：3 个都在结构树中，均没有形状"],
+          ["铁路信号机、支座和路缘石：IfcSignal、IfcBearing、IfcKerb", "会绘制；遇到竖曲线时高度可能出错", "铁路测试中的 2 个信号机高度错误；我们自制文件中的 1 个支座和 1 块路缘石正确"],
           ["沿路线扫掠的形体：IfcSectionedSolidHorizontal", "有的绘制，有的为空", "测试桥：8 个全部绘制。Implementers Forum 的实体：6 个中 0 个"],
           ["按距离定位的构件：IfcLinearPlacement", "会绘制，但要核对位置", "在平面曲线上位置正确。在带超高的轨道上，两根轨枕出现在原点，而不是 425 m 处"],
         ],
@@ -11181,7 +11181,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         items: [
           { title: "确认模式", body: "FILE_SCHEMA 应为 IFC4X3_ADD2，即正式发布版本（4.3.2.0）的标识。IFC4X3_RC 加数字是发布前的草案。有些导出器仍写 IFC4，并把基础设施塞进建筑实体里。" },
           { title: "查看空间树", body: "里面应该有设施及其组成部分——而不是一个楼层名为「km 1」「km 2」的 IfcBuilding。" },
-          { title: "对照结构树和三维视图", body: "先在结构树中找到路线、信号机和支座，再看屏幕。哪些只列出而不绘制，见上面的表格。" },
+          { title: "对照结构树和三维视图", body: "先在结构树中找到路线、桩号和信号机，再看屏幕。哪些只列出而不绘制，见上面的表格。" },
           { title: "检查地理参考", body: "把模型放到地图上。一条在海里结束的道路，是坐标问题，不是建模问题。" },
           {
             title: "用正确的名称运行检查",
