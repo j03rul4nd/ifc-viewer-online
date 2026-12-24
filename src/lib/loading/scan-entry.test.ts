@@ -24,7 +24,7 @@ describe('a file opens the viewer from the home page', () => {
     for (const e of SCAN_FILE_EXTENSIONS) expect(POINTCLOUD_EXTENSIONS as readonly string[]).toContain(e)
   })
   it('the upload dialog lets both be picked', () => {
-    expect(UPLOAD_ACCEPT).toBe('.ifc,.las,.laz,.copc,.e57')
+    expect(UPLOAD_ACCEPT).toBe('.ifc,.ifczip,.las,.laz,.copc,.e57')
     expect(readFileSync('src/components/UploadOverlay.tsx', 'utf8')).toContain('accept={UPLOAD_ACCEPT}')
     expect(isScanFileName('a.ifc')).toBe(false)
   })

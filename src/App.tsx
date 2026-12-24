@@ -6511,6 +6511,7 @@ export default function App() {
             onOpenAddData={() => { setShowUpload(false); setUploadInitial(null); releaseDeferredDrop(); openAddData('upload_dialog') }}
             initialFiles={uploadInitial ?? undefined}
             initialOrigin={uploadInitial ? 'drop' : undefined}
+            expandFiles={expandFiles}
             onNonIfcFiles={(files, { alone }) => {
               // A scan on its own has no IFC review to wait for: the dialog is done.
               if (alone && files.every((f) => isScanFileName(f.name))) {
