@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next'
 import * as Icons from './Icons'
 import Bimo from './mascot/Bimo'
 import { useIfcUploadFlow }       from '../hooks/useIfcUploadFlow'
+import { UPLOAD_ACCEPT }          from '../lib/loading/scan-entry'
 import type {
   SubmitScope,
   UploadEntry,
@@ -198,7 +199,7 @@ function IdleView({
         onStarted={onClose}
       />
 
-      {/* This dialog takes IFC only; everything else has one door. */}
+      {/* This dialog checks IFC files and passes scans on; everything else has one door. */}
       {onOpenAddData && (
         <div className="mt-2 text-center text-[12px] text-[var(--text-dim)]">
           {tToolbar('addData.fromUpload')}{' '}
@@ -711,7 +712,7 @@ export default function UploadOverlay(props: UploadOverlayProps) {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".ifc"
+        accept={UPLOAD_ACCEPT}
         multiple
         className="hidden"
         onChange={onFileInputChange}

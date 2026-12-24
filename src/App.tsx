@@ -27,6 +27,8 @@ import { useSceneContent } from './hooks/useSceneContent'
 import { isHostPanel, type RailId } from './lib/ui/panel-rail'
 import { expandArchives, isArchiveName, captureDropEntries, filesFromEntries, UNSUPPORTED_ARCHIVE_EXT } from './lib/loading/expand-drop'
 import { fileExtensionOf as extOfFile } from './lib/loading/drop-routing'
+import { homeTakesDrop, isScanFileName, scanLinkStandsAlone } from './lib/loading/scan-entry'
+import { canMeasure } from './lib/ui/scene-content'
 import { setupStepOf } from './lib/loading/setup-step'
 import { planDrop, followUp, holdsForReview, documentsNotice, listNames, plannedCount, type DropPlan, type FollowUpKind } from './lib/loading/drop-plan'
 import type { AddDataKind } from './lib/loading/add-data-catalogue'
@@ -823,6 +825,8 @@ export default function App() {
       if (decodeReportHash(window.location.hash)) return 'report'
       // A deep-linked model (or explicit embed) opens straight into the viewer.
       if (urlParams.modelUrls.length > 0 || urlParams.embed) return 'viewer'
+      // So does a deep-linked scan: it needs no model to be looked at.
+      if (scanLinkStandsAlone(urlParams)) return 'viewer'
       // A model converted on the server (T-399): `/?frag=<shareId>`.
       if (fragParam(window.location.search)) return 'viewer'
       // A place scene (`?scene=grandvalira`) is map + terrain + data, no model.
@@ -1435,7 +1439,8 @@ export default function App() {
   const railAvailable = useMemo((): Partial<Record<RailId, boolean>> => ({
     properties:  effectiveChrome.showSidebar,
     scene:       !clientMode,
-    measurement: (!clientMode || clientAdvancedTools) && railModelCount > 0,
+    // Scans too: the picker reads their points (lib/measure/picker).
+    measurement: (!clientMode || clientAdvancedTools) && canMeasure({ models: railModelCount, clouds: pointCloudCount }),
     section:     (!clientMode || clientAdvancedTools) && railModelCount > 0,
     plans:       !clientMode && railModelCount > 0,
     map:         isGisEnabled() && !clientMode && railModelCount > 0,
@@ -2935,11 +2940,13 @@ export default function App() {
     void routeExpanded(files, { via: 'hub' })
   }, [openSceneFromFile, routeExpanded])
 
-  // Global drop over the viewer. Only OS file drags count (`hasFilePayload`):
+  // Global drop over the viewer — and over the home page, for a scan (alone or
+  // with its IFC): any other drop there stays the browser's. Only OS file drags count (`hasFilePayload`):
   // the scene tree's own row drag-and-drop must pass straight through. While the
   // upload dialog is open it owns drops itself and stops their propagation.
   useEffect(() => {
-    if (route !== 'viewer') return
+    const onHome = route === 'landing'
+    if (route !== 'viewer' && !onHome) return
     const onDragOver = (e: DragEvent): void => {
       if (hasFilePayload(e.dataTransfer)) e.preventDefault()
     }
@@ -2951,6 +2958,10 @@ export default function App() {
       if (!hasFilePayload(e.dataTransfer)) return
       const files = Array.from(e.dataTransfer?.files ?? [])
       if (files.length === 0) return
+      if (onHome) {
+        if (!homeTakesDrop(files)) return
+        setRoute('viewer')
+      }
       e.preventDefault()
       // Entries must be taken now: the DataTransfer is emptied once this
       // handler returns. A folder arrives as one zero-byte "file" otherwise.
@@ -3487,6 +3498,7 @@ export default function App() {
   const urlLoadStartedRef   = useRef(false)
   const urlActionsAppliedRef = useRef(false)
   const urlSceneAppliedRef   = useRef(false)
+  const urlScansAppliedRef   = useRef(false)
 
   useEffect(() => {
     if (urlLoadStartedRef.current) return
@@ -5139,8 +5151,30 @@ export default function App() {
   // georeference ladder lives in its panel); the scans are URL jobs in the
   // loading queue, like the SDK's addPointCloudFromUrl.
   //
-  // They wait for a model because neither means anything without one — the map
-  // has nothing to place, and a scan would have nothing to align against.
+  // They wait for the link's model: the map has nothing to place without one,
+  // and a scan has to be aligned against it. A link with scans and no model has
+  // nothing to wait for (the effect after this one).
+  const loadUrlScans = (): void => {
+    if (urlScansAppliedRef.current || urlParams.scanUrls.length === 0) return
+    urlScansAppliedRef.current = true
+    // The scans are one batch of URL jobs: downloaded in the network lane with
+    // real progress, decoded in the decode lane (the resident-point budget
+    // decides who waits), aligned against the model once it is in. A failure
+    // is toasted by the loading hooks, like any other scan's.
+    if (canLoadKind('pointcloud')) {
+      // The same URL twice in the link, or a scan the page already holds,
+      // is loaded once.
+      void loadPointCloudsOnce(urlParams.scanUrls.map((url) => ({
+        source: { type: 'url', url, fileName: deriveScanFileName(url) },
+      })), { origin: 'url' })
+    } else {
+      toast(tToasts('model.scanLoadFailed', { message: 'Point clouds are not available in this build' }), 'error')
+    }
+  }
+  useEffect(() => {
+    if (route === 'viewer' && scanLinkStandsAlone(urlParams, !!fragParam(window.location.search))) loadUrlScans()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route])
   useEffect(() => {
     if (urlSceneAppliedRef.current) return
     if (loadingState !== 'loaded' || sceneModels.length === 0) return
@@ -5193,21 +5227,7 @@ export default function App() {
       })()
     }
 
-    // The scans are one batch of URL jobs: downloaded in the network lane with
-    // real progress, decoded in the decode lane (the resident-point budget
-    // decides who waits), aligned against the model once it is in. A failure
-    // is toasted by the loading hooks, like any other scan's.
-    if (urlParams.scanUrls.length > 0) {
-      if (canLoadKind('pointcloud')) {
-        // The same URL twice in the link, or a scan the page already holds,
-        // is loaded once.
-        void loadPointCloudsOnce(urlParams.scanUrls.map((url) => ({
-          source: { type: 'url', url, fileName: deriveScanFileName(url) },
-        })), { origin: 'url' })
-      } else {
-        toast(tToasts('model.scanLoadFailed', { message: 'Point clouds are not available in this build' }), 'error')
-      }
-    }
+    loadUrlScans()
 
     return () => { cancelled = true }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -6029,7 +6049,7 @@ export default function App() {
                   )}
 
                   {/* Measurement panel (client mode: only via the presenter gear) */}
-                  {sceneModels.length > 0 && (!clientMode || clientAdvancedTools) && (
+                  {canMeasure({ models: sceneModels.length, clouds: pointCloudCount }) && (!clientMode || clientAdvancedTools) && (
                     <MeasurementPanel viewerApiRef={viewerApiRef} />
                   )}
 
@@ -6472,7 +6492,16 @@ export default function App() {
             onOpenAddData={() => { setShowUpload(false); setUploadInitial(null); releaseDeferredDrop(); openAddData('upload_dialog') }}
             initialFiles={uploadInitial ?? undefined}
             initialOrigin={uploadInitial ? 'drop' : undefined}
-            onNonIfcFiles={routeDroppedFiles}
+            onNonIfcFiles={(files, { alone }) => {
+              // A scan on its own has no IFC review to wait for: the dialog is done.
+              if (alone && files.every((f) => isScanFileName(f.name))) {
+                showUploadRef.current = false
+                setShowUpload(false)
+                setUploadInitial(null)
+                releaseDeferredDrop()
+              }
+              routeDroppedFiles(files)
+            }}
           />
         )}
       </AnimatePresence>
