@@ -127,7 +127,7 @@ export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
     nextH: "有料プランの内容とロードマップ",
     payToday: "はい。Pro、単発レポート、API は Stripe の安全なページでオンライン購入できます。プロジェクト、組織、Enterprise は通話から始めます。「近日公開」と表示した機能はまだ利用できません。",
     softAsk: "まだ決めかねていますか？今日は無料で始めてください。プランを購入するまで請求はありません。",
-    workspaceSub: "現在はプレビューです。",
+    workspaceSub: "現在はプレビューです。作業内容はお使いのブラウザに残り、チームとはまだ共有されません。",
     notifyH2: "組織または Enterprise をご検討ですか？ご相談ください",
     notifySub: "メールアドレスを残していただければ、ガイド付きパイロットの準備についてご連絡します。",
     packCut: "2027",
