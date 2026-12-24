@@ -4026,7 +4026,15 @@ export function* linearLayerSteps(
   }
   if (openMesh) {
     const g = openMesh.geometry
-    const surface = indexOf(mergeRanges(openRanges)), paint = indexOf(mergeRanges(openPaintRanges))
+    // Six triangles at two mouths of the Ronda Litoral reach ten thousand kilometres: two
+    // dark lines across the sea. No piece of road is a kilometre long, so they are left
+    // out here. Where the number runs away is still to be found.
+    const P = geometry.getAttribute('position'), far = 1000 * mToN
+    const sane = (ix: Uint32Array): Uint32Array => {
+      const bad = (i: number, j: number): boolean => Math.abs(P.getX(i) - P.getX(j)) > far || Math.abs(P.getY(i) - P.getY(j)) > far
+      return ix.filter((_, k) => { const t = k - (k % 3); return !bad(ix[t], ix[t + 1]) && !bad(ix[t], ix[t + 2]) })
+    }
+    const surface = sane(indexOf(mergeRanges(openRanges))), paint = sane(indexOf(mergeRanges(openPaintRanges)))
     const index = new Uint32Array(surface.length + paint.length)
     index.set(surface)
     index.set(paint, surface.length)

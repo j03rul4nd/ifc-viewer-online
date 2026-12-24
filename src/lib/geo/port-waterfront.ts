@@ -23,6 +23,7 @@ import { propCapScale } from './scene-budget'
 import { armourStone, bollardShape, fenderShape, ladderShape, pileShape } from './port-shapes'
 import { outlineDistance } from './beach-profile'
 import { applyGroundDepthNudge } from './ground-depth-nudge'
+import { fetchAt, waterField } from './water-field'
 import { groundFrameFor, type LayerMesh, type LayerMeshOptions } from './osm-scene'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 
@@ -421,10 +422,20 @@ export function buildWaterfront(features: ReadonlyArray<OsmFeature>, opts: Water
     const near = outlineDistance([...moles.filter((f) => f.widthM === undefined).map((f) => f.ring!.map(at.toLocal)), ...rocks], 5)
     const spines = moles.filter((f) => f.widthM !== undefined).map((f) => f.ring!.map(at.toLocal))
     const bySpine = outlineDistance(spines.map((l) => [...l, ...l.slice(1, -1).reverse()]), 18)
+    // A narrow finger of land out into open sea is a breakwater even where nobody tagged
+    // it: an ESTIMATE. In a harbour the same shape is a quay, and on sand a spit.
+    const field = waterField(), sands = features.filter((f) => f.kind === 'sand' && f.ring && f.ring.length >= 3).map((f) => ringTester(f.ring!.map(at.toLocal)))
+    const tongue = (m: P, nx: number, ny: number): boolean => {
+      if (!field) return false
+      let over = 0
+      for (let t = 6; t <= 36 && !over; t += 3) if (at.isWater(m.x - nx * t, m.y - ny * t)) over = t
+      const open = (d: number): number => fetchAt(field, m.x + nx * d - dx, m.y + ny * d - dy)
+      return over > 0 && Math.max(open(10), open(-over - 10)) > 0.4 && !sands.some((on) => on(m.x - nx * 3, m.y - ny * 3))
+    }
     shore.forEach(({ a, b }, i) => {
       const l = Math.hypot(b.x - a.x, b.y - a.y), nx = -(b.y - a.y) / l, ny = (b.x - a.x) / l
       const m = { x: (a.x + b.x) / 2 + dx, y: (a.y + b.y) / 2 + dy }
-      if (near(m.x, m.y) === Infinity && bySpine(m.x, m.y) === Infinity) return
+      if (near(m.x, m.y) === Infinity && bySpine(m.x, m.y) === Infinity && !tongue(m, nx, ny)) return
       const back = (p: P): P => ({ x: p.x + dx - nx * 1.6, y: p.y + dy - ny * 1.6 }), level = at.waterZ(m.x + nx, m.y + ny)
       const top = Math.max(0.9, Math.min(4, at.groundZ(m.x - nx * 2.5, m.y - ny * 2.5) - level + 0.5))
       for (const s of armourStones(`shore${i}`, [back(a), back(b)], 5.2, top, [1], () => true)) stones.push({ ...s, base: level })
