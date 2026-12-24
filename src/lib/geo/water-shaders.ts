@@ -106,7 +106,7 @@ Water waterSurface(
   shade *= mix(vec3(1.0), vec3(0.74, 0.87, 0.95), smoothstep(12.0, 115.0, d) * inner * mix(0.55, 1.0, sea));
   // Wind on it, and the swell while a pixel is smaller than one: what tells water
   // from paint when it is seen from above.
-  float swell = (s0.a - 0.5) * (1.0 - smoothstep(2.0, 9.0, px)) * mix(0.08, 0.20, sea) * wind + (s1.a - 0.5) * (1.0 - smoothstep(0.7, 3.0, px)) * mix(0.10, 0.20, sea);
+  float swell = (s0.a - 0.5) * (1.0 - smoothstep(2.0, 9.0, px)) * mix(0.13, 0.20, sea) * wind + (s1.a - 0.5) * (1.0 - smoothstep(0.7, 3.0, px)) * mix(0.17, 0.20, sea);
   shade *= mix(1.0, 0.90 + 0.20 * gust, 0.4 + 0.6 * inner) * (1.0 + swell * near);
   // Nothing of it at the rim, where the map's own water takes over in one line.
   shade = mix(vec3(1.0), shade, mix(1.0, smoothstep(0.0, 0.35, sh.inner), field));
@@ -162,11 +162,13 @@ void beach(inout Surface s, vec2 p, float rough, float t) {
   if (seen > 0.0) {
     // Two sizes of pit, a foot and a heel; the wind's ripples do not last between them.
     float fine = 1.0 - smoothstep(0.03, 0.14, px);
-    vec2 q = p / 0.55, r = p / 0.19;
+    // Turned and bent, or a low sun shows the lattice the noise is made on.
+    vec2 q = mat2(0.80, 0.60, -0.60, 0.80) * p / 0.62, r = mat2(0.92, -0.39, 0.39, 0.92) * p / 0.19;
+    q += 0.9 * vec2(vnoise(q * 0.7 + 3.1), vnoise(q * 0.7 + 11.7));
     float c = smoothstep(0.18, 0.72, vnoise(q)), e = vnoise(r);
     float gx = smoothstep(0.18, 0.72, vnoise(q + vec2(0.22, 0.0))) - c + 0.35 * fine * (vnoise(r + vec2(0.3, 0.0)) - e);
     float gy = smoothstep(0.18, 0.72, vnoise(q + vec2(0.0, 0.22))) - c + 0.35 * fine * (vnoise(r + vec2(0.0, 0.3)) - e);
-    s.grad = s.grad * (1.0 - 0.55 * dry * seen) + vec2(gx, gy) * 0.85 * dry * seen;
+    s.grad = s.grad * (1.0 - 0.55 * dry * seen) + vec2(gx, gy) * mat2(0.80, 0.60, -0.60, 0.80) * 0.55 * dry * seen;
     s.albedo *= 1.0 + ((c - 0.55) * 0.13 + (e - 0.5) * 0.10 * fine) * dry * seen;
   }
   float ridge = abs(fbm(p * 0.021 + 7.3, 3) - 0.45);

@@ -676,7 +676,10 @@ export function createSurfaceMaterial(
           // Looking down one sees into it, along it the sky: with the waves' own normal, so
           // their faces still show where the light no longer picks them out one by one.
           float along = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.0);
-          paint *= mix(vec3(1.0), mix(vec3(0.76, 0.86, 0.92), vec3(1.05), along), fieldAt().inner);
+          vec3 into = mix(vec3(1.0), mix(vec3(0.76, 0.86, 0.92), vec3(1.05), along), fieldAt().inner);
+          paint *= into;
+          // The same up close: lit by the whole sky a river was one pale sheet from the bridge.
+          outgoingLight *= mix(into * w.shade, vec3(1.0), w.foam);
           // Never brighter than a pale sky: a spark that size is a whole wave face.
           vec3 lit = min(outgoingLight, paint * 2.2 + 0.05);
           outgoingLight = mix(outgoingLight, mix(paint, lit, 0.30 * fieldAt().near), settled);

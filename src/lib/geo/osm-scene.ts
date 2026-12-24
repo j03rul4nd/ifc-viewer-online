@@ -3761,6 +3761,9 @@ export function* linearLayerSteps(
       // hill or flies over the valley between its own endpoints.
       for (let i = 0; i < ribbon.centre.length - 1; i++) {
         if (stair || hillStair || grounded) break
+        // Two stations at one point: the joint below, as a share of nothing, reached ten
+        // thousand kilometres, and a dark line crossed the sea.
+        if (ribbon.centre[i].distanceTo(ribbon.centre[i + 1]) < 0.01 * mToN) continue
         const fences = [0, ...cutsFor(ribbon.centre[i], ribbon.centre[i + 1]), 1]
         for (let s = 0; s < fences.length - 1; s++) {
           let t0 = fences[s]
@@ -4026,15 +4029,7 @@ export function* linearLayerSteps(
   }
   if (openMesh) {
     const g = openMesh.geometry
-    // Six triangles at two mouths of the Ronda Litoral reach ten thousand kilometres: two
-    // dark lines across the sea. No piece of road is a kilometre long, so they are left
-    // out here. Where the number runs away is still to be found.
-    const P = geometry.getAttribute('position'), far = 1000 * mToN
-    const sane = (ix: Uint32Array): Uint32Array => {
-      const bad = (i: number, j: number): boolean => Math.abs(P.getX(i) - P.getX(j)) > far || Math.abs(P.getY(i) - P.getY(j)) > far
-      return ix.filter((_, k) => { const t = k - (k % 3); return !bad(ix[t], ix[t + 1]) && !bad(ix[t], ix[t + 2]) })
-    }
-    const surface = sane(indexOf(mergeRanges(openRanges))), paint = sane(indexOf(mergeRanges(openPaintRanges)))
+    const surface = indexOf(mergeRanges(openRanges)), paint = indexOf(mergeRanges(openPaintRanges))
     const index = new Uint32Array(surface.length + paint.length)
     index.set(surface)
     index.set(paint, surface.length)
