@@ -14,6 +14,12 @@
     "network": "Could not reach the server. Try again.",
     "failed": "Could not send this file."
   },
+  "convertResult": {
+    "signIn": "Sign in to convert this file.",
+    "paused": "Conversion is paused for now. Join the waitlist and we will email you.",
+    "upgrade": "You have used your free conversion. Join the waitlist for more.",
+    "failed": "Could not convert this file."
+  },
   "panel": {
     "copy": "Copy link",
     "copied": "Copied",
