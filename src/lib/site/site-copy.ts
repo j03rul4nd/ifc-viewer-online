@@ -56,7 +56,7 @@ export async function siteOut(): Promise<SiteOut | null> {
           const tx = d.transaction(s, 'readonly'), o = tx.objectStore(s), k = o.getAllKeys(), v = o.getAll()
           tx.oncomplete = () => res({ keys: k.result, values: v.result }); tx.onerror = tx.onabort = () => rej(tx.error)
         })
-        all[s] = keys.flatMap((k, i) => {
+        all[s] = keys.flatMap((k, i): Row[] => {
           if (typeof k !== 'string') return []
           const v = values[i] as { blob?: unknown } | null
           if (!(v?.blob instanceof Blob)) return [{ k, v }]

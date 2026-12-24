@@ -52,13 +52,13 @@ export interface Shot { at: Date; place: { lat: number; lon: number; errorM: num
 /** The tags of a shot, on the clock of this device and with its zone. */
 export function tagsOf({ at, place, look }: Shot): Tags {
   const off = -at.getTimezoneOffset(), z = `${off < 0 ? '-' : '+'}${pad(Math.floor(Math.abs(off) / 60))}:${pad(Math.abs(off) % 60)}`
+  const gps: Record<number, Value> = {}
+  if (place) Object.assign(gps, { 1: place.lat < 0 ? 'S' : 'N', 2: dms(place.lat), 3: place.lon < 0 ? 'W' : 'E', 4: dms(place.lon), 0x1f: { rational: [[Math.max(1, Math.round(place.errorM * 100)), 100]] } })
+  if (look !== null) Object.assign(gps, { 0x10: 'M', 0x11: { rational: [[Math.round(look * 100), 100]] } })
   return {
     main: { 0x131: 'IFC Viewer Online' },
     photo: { 0x9003: `${at.getFullYear()}:${pad(at.getMonth() + 1)}:${pad(at.getDate())} ${pad(at.getHours())}:${pad(at.getMinutes())}:${pad(at.getSeconds())}`, 0x9011: z },
-    ...(place || look !== null ? { gps: {
-      ...(place ? { 1: place.lat < 0 ? 'S' : 'N', 2: dms(place.lat), 3: place.lon < 0 ? 'W' : 'E', 4: dms(place.lon), 0x1f: { rational: [[Math.max(1, Math.round(place.errorM * 100)), 100]] } as Value } : {}),
-      ...(look !== null ? { 0x10: 'M', 0x11: { rational: [[Math.round(look * 100), 100]] } as Value } : {}),
-    } } : {}),
+    ...(Object.keys(gps).length ? { gps } : {}),
   }
 }
 
