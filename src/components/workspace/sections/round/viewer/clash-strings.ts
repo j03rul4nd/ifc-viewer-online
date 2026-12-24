@@ -152,8 +152,9 @@ export function causeText(cause: ClashCause, run: ClashRun, tr: ClashT): { title
     case 'same-pair': return say(cause.storeys[0] ? '{{As}} and {{bs}} cross {{n}} times on {{storey}}' : '{{As}} and {{bs}} cross {{n}} times', { ...pair, n: num(p.n), storey: cause.storeys[0] },
       'The same kinds of element on the same storey. It may take more than one change.')
     case 'single': {
-      const c = run.clashes[cause.show]
-      return say('{{one}} {{name}} crosses {{other}} {{second}}', { one: one(c.a.c), name: elementText(c.a), other: one(c.b.c), second: elementText(c.b) }, 'No other clash is like this one.')
+      // "The wall crosses the wall": then whose each one is.
+      const c = run.clashes[cause.show], twins = one(c.a.c) === one(c.b.c) && c.a.d !== c.b.d, name = (e: ClashElement): string => `${elementText(e)}${twins ? ` (${side(e.d)})` : ''}`.trim()
+      return say('{{one}} {{name}} crosses {{other}} {{second}}', { one: one(c.a.c), name: name(c.a), other: one(c.b.c), second: name(c.b) }, 'No other clash is like this one.')
     }
   }
 }
