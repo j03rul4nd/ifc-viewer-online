@@ -28,7 +28,7 @@ import RealActivity from '../RealActivity'
 import { useJ, type Jt } from '../projects/strings'
 import { asksText, cut, versionTitle } from './asks-text'
 import { useLooking } from './clash/session'
-import { reviewPath } from './asks'
+import { reviewPath, type Deepest } from './asks'
 import { messagePath } from './send/message-path'
 import { answerIssue, pasteAnswer } from './send/paste'
 import { useS } from './send/strings'
@@ -87,13 +87,19 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
     // Its message is in Send, with those of everybody.
     case 'replies': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [w.passed > 0 && n(r('{{n}} issue is theirs now, and they do not know yet/{{n}} issues are theirs now, and they do not know yet'), w.passed), w.issues.length > w.passed && n(r('{{n}} reply of yours not copied yet/{{n}} replies of yours not copied yet'), w.issues.length - w.passed), names(w.issues)].filter(Boolean).join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }
     case 'version': {
-      const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser') : [asksText(r, lang, w.asks, w), w.read.deepest && r('the deepest clash, {{depth}}: {{a}} and {{b}}', { depth: lengthText(w.read.deepest.m, lang), a: classText(lang, w.read.deepest.a, 1), b: classText(lang, w.read.deepest.b, 1) })].filter(Boolean).join(' · ')
+      const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser') : [asksText(r, lang, w.asks, w), w.read.deepest && deepestText(r, lang, w.read.deepest)].filter(Boolean).join(' · ')
       return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why, action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(state === 'lost' ? roundPath(project.id, d.id) : reviewPath(project.id, d.id)) }
     }
     case 'step': return { ...withMore(words(tx, j, w.step), w.step, j), run: () => o.run(w.step) }
     case 'check': return { title: w.text, why: tx('Overdue: {{date}}', { date: dayText(w.due) }), action: open, run: () => openWorkspace('workflows/checklists') }
     case 'backup': return { title: j('Back up your projects and issues'), why: `${j('They are only in this browser.')} ${w.last ? j('Last backup: {{date}}.', { date: new Date(w.last).toLocaleDateString(lang) }) : j('No backup yet.')}`, action: open, run: () => openWorkspace('projects') }
   }
+}
+
+/** Two of the same are "two walls", not "the wall and the wall". */
+function deepestText(r: Rt, lang: string, x: Deepest): string {
+  const depth = lengthText(x.m, lang), a = classText(lang, x.a, 1), b = classText(lang, x.b, 1)
+  return a === b ? r('the deepest clash, {{depth}}: two {{many}}', { depth, many: classText(lang, x.a, 2) }) : r('the deepest clash, {{depth}}: {{a}} and {{b}}', { depth, a, b })
 }
 
 /** The way out of a line, which remembers it. */
