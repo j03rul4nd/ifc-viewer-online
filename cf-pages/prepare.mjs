@@ -2,30 +2,22 @@
 // models (served by the ifc-viewer-models Worker), and writes _headers and
 // _redirects from vercel.json so both hosts keep one source of truth.
 // Run after `npm run build`: `node cf-pages/prepare.mjs`.
-import { readFileSync, readdirSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { indexEntry, notFoundPage } from './not-found.mjs'
+import { LANGS, appAddresses, buildRedirects, expand, makeResolver } from './routes.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const vercel = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'))
-const MODELS_ORIGIN = 'https://ifc-viewer-models.joelbenitezdonari.workers.dev'
 const MAX_FILE = 25 * 1024 * 1024
 const MAX_FILES = 20000
 
-// Expands `:name(a|b|c)` groups of plain alternatives into every literal path.
-function expand(source) {
-  const m = source.match(/:(\w+)\(([\w.|-]+)\)/)
-  if (!m) return [{ path: source, params: {} }]
-  const out = []
-  for (const alt of m[2].split('|')) {
-    for (const rest of expand(source.replace(m[0], alt))) {
-      out.push({ path: rest.path, params: { [m[1]]: alt, ...rest.params } })
-    }
-  }
-  return out
-}
-const fill = (dest, params) => dest.replace(/:(\w+)/g, (all, k) => (k in params ? params[k] : all))
+/** Every file of the upload, as `/path`. */
+const uploadFiles = () => new Set(readdirSync(dist, { recursive: true, withFileTypes: true })
+  .filter((e) => e.isFile())
+  .map((e) => '/' + relative(dist, join(e.parentPath, e.name)).replaceAll('\\', '/')))
 
 // 0. Analytics guard. A build made without VITE_POSTHOG_KEY (a worktree with
 // no .env.production.local) ships an app that silently tracks nothing: on
@@ -55,29 +47,12 @@ for (const f of existsSync(join(dist, 'media')) ? readdirSync(join(dist, 'media'
 }
 writeFileSync(join(root, 'cf-pages/lib/media-sizes.json'), JSON.stringify(sizes) + '\n')
 
-// 2. _redirects. Pages counts every rule after the first one with a splat or
-// placeholder as dynamic and ignores dynamic rules past the 100th, so the
-// static ones (the 301s of retired URLs) go first and the model splats last.
-// Before this order only the first 100 lines worked in production.
-const redirects = []
-for (const r of vercel.redirects ?? []) {
-  if (r.source.startsWith('/models/')) continue // handled below
-  if (/\(\?|\(\.\*\)|\[/.test(r.source)) throw new Error(`Cannot convert redirect ${r.source}`)
-  for (const { path, params } of expand(r.source)) {
-    redirects.push(`${path} ${fill(r.destination, params)} ${r.permanent ? 301 : 302}`)
-  }
-}
-if (redirects.length > 2000) throw new Error(`${redirects.length} static redirects, Pages allows 2000`)
-const dynamicRedirects = []
-for (const dir of readdirSync(join(root, 'public/models'))) {
-  if (dir === 'video-demo') continue
-  const isDir = statSync(join(root, 'public/models', dir)).isDirectory()
-  dynamicRedirects.push(isDir
-    ? `/models/${dir}/* ${MODELS_ORIGIN}/models/${dir}/:splat 302`
-    : `/models/${dir} ${MODELS_ORIGIN}/models/${dir} 302`)
-}
-if (dynamicRedirects.length > 100) throw new Error(`${dynamicRedirects.length} dynamic redirects, Pages allows 100`)
-redirects.push(...dynamicRedirects)
+// 2. _redirects: the retired addresses, the demo models and the app's own routes.
+const redirects = buildRedirects({
+  vercel,
+  files: uploadFiles(),
+  models: readdirSync(join(root, 'public/models')).map((name) => ({ name, dir: statSync(join(root, 'public/models', name)).isDirectory() })),
+})
 writeFileSync(join(dist, '_redirects'), redirects.join('\n') + '\n')
 
 // 3. _headers
@@ -123,7 +98,33 @@ for (const e of readdirSync(dist, { recursive: true, withFileTypes: true })) {
   console.log(`served without trailing slash: ${canonical}`)
 }
 
-// 5. Pages limits
+// 5. An address with no page answers 404, with a page in the visitor's language
+// and a search over the titles of the site's pages.
+const lists = Object.fromEntries(['en', ...LANGS].map((l) => [l, []]))
+for (const file of uploadFiles()) {
+  if (!file.endsWith('.html') || file.endsWith('/404.html')) continue
+  const found = indexEntry(file, readFileSync(join(dist, file), 'utf8'))
+  if (found) lists[found.lang].push(found.entry)
+}
+mkdirSync(join(dist, 'search-index'), { recursive: true })
+for (const [lang, list] of Object.entries(lists)) {
+  writeFileSync(join(dist, 'search-index', `${lang}.json`), JSON.stringify(list))
+  writeFileSync(join(dist, lang === 'en' ? '' : lang, '404.html'), notFoundPage(lang))
+}
+
+// 5b. Now that nothing falls back to index.html, an address without a file or a
+// rule is a dead link. Refuse an upload that loses a route or a sitemap page.
+{
+  const answer = makeResolver(redirects, uploadFiles())
+  const lost = []
+  for (const path of appAddresses()) if (answer(path).file !== '/index.html') lost.push(path)
+  for (const [, url] of readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/www\.ifcvieweronline\.eu([^<]*)<\/loc>/g)) {
+    if (answer(url || '/').status !== 200) lost.push(url)
+  }
+  if (lost.length) throw new Error(`${lost.length} addresses would stop working: ${lost.slice(0, 20).join(' ')}`)
+}
+
+// 6. Pages limits
 let files = 0
 for (const e of readdirSync(dist, { recursive: true, withFileTypes: true })) {
   if (!e.isFile()) continue
@@ -132,5 +133,4 @@ for (const e of readdirSync(dist, { recursive: true, withFileTypes: true })) {
   if (statSync(p).size > MAX_FILE) throw new Error(`${p} is above 25 MiB, Pages will refuse it`)
 }
 if (files > MAX_FILES) throw new Error(`${files} files, Pages allows ${MAX_FILES}`)
-if (existsSync(join(dist, '404.html'))) console.warn('dist/404.html exists: Pages will not fall back to index.html for SPA routes')
 console.log(`Pages upload ready: ${files} files, ${redirects.length} redirects, ${blocks.length} header rules`)
