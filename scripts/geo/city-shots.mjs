@@ -94,9 +94,10 @@ try {
   await serveSaved(ctx)
   await ctx.addInitScript((d) => { try { localStorage.setItem('ifc-geo-detail:v1', d); localStorage.setItem('ifc-geo-adaptive-quality:v1', '0') } catch {} }, DETAIL)
   const page = await ctx.newPage()
-  // Only the canvas: the panels would cover the corners being compared.
+  // Only the canvas: the panels would cover the corners being compared. Magenta behind it: a blank
+  // picture in that colour is the app's canvas, a white one the browser's own capture.
   await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
-    const st = document.createElement('style'); st.id = 'shots'; st.textContent = 'body.shots *:not(canvas):not(:has(canvas)){visibility:hidden!important}'
+    const st = document.createElement('style'); st.id = 'shots'; st.textContent = 'html{background:#f0f!important} body.shots{background:none!important} body.shots *:not(canvas):not(:has(canvas)){visibility:hidden!important}'
     document.head.append(st)
   }))
   if (args.verbose) page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)) })

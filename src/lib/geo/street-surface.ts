@@ -162,7 +162,7 @@ export const EDGING = 'edging'
 const FLOOR_JOIN_M = 0.35
 
 /** Pavement narrower than twice this, and short, is a tooth in the kerb. */
-const TOOTH_M = 1.6
+const TOOTH_M = 2.6
 const TOOTH_M2 = 14
 /** The same for a bite of asphalt out of the pavement. */
 const BITE_M = 0.9
