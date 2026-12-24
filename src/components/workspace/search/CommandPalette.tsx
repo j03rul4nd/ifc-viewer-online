@@ -175,7 +175,7 @@ export function WorkspaceSearch({ data, visible, runner, quick, current }: Omit<
       <StarButton item={current} on={quick.favKeys.has(`${current.kind}:${current.id}`)} toggle={quick.toggle} className="hidden sm:grid sm:w-8 sm:h-8" />
       <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
         aria-label={tx('Search')} title={`${tx('Search')} (${shortcut})`} data-testid="ws-search-button"
-        className="h-10 sm:h-8 min-w-[40px] justify-center sm:justify-start flex items-center gap-2 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] sm:border sm:border-[var(--border)] px-2 sm:pl-2.5 sm:pr-1.5 text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
+        className="h-[var(--tap,40px)] sm:h-8 min-w-[var(--tap,40px)] sm:min-w-[40px] justify-center sm:justify-start flex items-center gap-2 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] sm:border sm:border-[var(--border)] px-2 sm:pl-2.5 sm:pr-1.5 text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
         <Search aria-hidden size={15} />
         <span className="hidden md:inline text-[12.5px]">{tx('Search')}</span>
         <kbd className="hidden md:inline text-[12px] px-1.5 py-px rounded-[4px] bg-[var(--surface-2)] text-[var(--text-faint)]">{shortcut}</kbd>

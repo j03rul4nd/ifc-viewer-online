@@ -224,14 +224,15 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   return (
     <AccessContext.Provider value={access}>
     <RoundContext.Provider value={rounds}>
-    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] `}>
-      <header className="sticky top-0 z-20 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content">
-        <button onClick={onNavigateHome} className="min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
+    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] ${rounds ? '[--tap:44px] [--hint:var(--text-faint)] max-md:[&_main_:focus-visible]:scroll-mb-[80px]' : ''}`}>
+      <header className={`sticky top-0 z-20 flex items-center ${rounds ? 'gap-1' : 'gap-2'} sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content`}>
+        <button onClick={onNavigateHome} className="min-h-[var(--tap,32px)] sm:min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
         {/* Their own work needs no such label; the menu on the right still says this is a preview. */}
-        {!data.own && <span className="hidden sm:inline text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live ? tx('Preview') : tx('Design preview · sample data')}</span>}
+        {!data.own && <span className={`hidden ${rounds ? 'lg:inline' : 'sm:inline'} text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap`}>{live ? tx('Preview') : tx('Design preview · sample data')}</span>}
         <span className="flex-1" />
-        <details className="relative shrink-0">
-          <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
+        {/* With the round on, a narrow phone has room for what is used every day. */}
+        <details className={`relative shrink-0 ${rounds ? 'max-[359px]:hidden' : ''}`}>
+          <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[var(--tap,28px)] sm:h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
           <div className="absolute right-0 mt-2 w-[240px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl z-30 space-y-3">
             <label className="block text-[12px] text-[var(--text-faint)]">
               {tx("Plan")}
@@ -264,9 +265,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         </details>
         <WorkspaceSearch data={data} visible={visible} runner={runner} quick={quick} current={currentRef(section, path, data)} />
         <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>
-        <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className="w-8 h-8 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"><LifeBuoy size={16} aria-hidden /></button>
+        <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className={`${rounds ? 'hidden sm:grid' : 'grid'} w-8 h-8 place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]`}><LifeBuoy size={16} aria-hidden /></button>
         <details className="relative" data-account-menu>
-          <summary aria-label={tx("Account")} className="list-none cursor-pointer w-8 h-8 grid place-items-center rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[12px] font-semibold">{initials}</summary>
+          <summary aria-label={tx("Account")} className="relative list-none cursor-pointer w-8 h-8 grid place-items-center rounded-full before:absolute before:content-[''] before:inset-[calc((30px-var(--tap,30px))/2)] sm:before:inset-0 bg-[var(--surface-2)] border border-[var(--border)] text-[12px] font-semibold">{initials}</summary>
           <div className="absolute right-0 mt-2 w-[260px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-xl z-30 py-1.5">
             <div className="px-4 py-2 border-b border-[var(--border)] mb-1">
               <p className="text-[13px] font-medium truncate" title={data.account.name}>{data.account.name}</p>
@@ -354,7 +355,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             <div className="mb-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-[10px] border border-[var(--border)] px-4 py-2.5" data-tour-offer>
               <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]"><span className="text-[var(--text)] font-medium">{tx("New here?")}</span> {tx('A 1-minute tour: {{title}}. {{summary}}', { title: tx(offerTour.title), summary: tx(offerTour.summary) })}</p>
               <div className="flex gap-2 shrink-0">
-                <button onClick={() => { markSeen(offerTour.id); setSeen(seenTours()) }} className="h-[38px] sm:h-[32px] px-2 text-[13px] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Not now")}</button>
+                <button onClick={() => { markSeen(offerTour.id); setSeen(seenTours()) }} className="h-[var(--tap,38px)] sm:h-[32px] px-2 text-[13px] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Not now")}</button>
                 <Quiet onClick={() => setTour(offerTour)}>{tx("Show me")}</Quiet>
               </div>
             </div>
