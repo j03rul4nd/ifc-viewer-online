@@ -247,7 +247,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
       {!isOtherModel(kept) && (toDecide === 0 || !!newerThan(project, d)) && <SendBar round={kept} project={project} d={d} quiet={own3d(view)} />}
       <div className={view === 'amounts' ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6'}>
         <div className="min-w-0">
-          {!!did?.items.length && view !== 'affected' && <AffectedLine run={searched!} a={did} onSee={() => pickView('affected')} />}
+          {!!did && (did.items.length > 0 || !!did.whole) && view !== 'affected' && <AffectedLine run={searched!} a={did} onSee={() => pickView('affected')} />}
           <IssuesBlock round={round} label={d.label} newer={newerThan(project, d)} />
           <div className={`[&>select]:h-[44px] ${others ? '[&_[role=tab]]:px-2' : ''}`}><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes'), count: changesIn(round) || undefined }, ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }, ...(others ? [{ id: 'affected' as const, label: r('Affected'), count: hit || undefined }] : [])]} /></div>
           {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}

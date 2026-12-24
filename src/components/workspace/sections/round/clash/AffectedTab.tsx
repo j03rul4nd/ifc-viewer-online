@@ -64,6 +64,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
 
   const old = run.sides.length, name = (k: number): string => `${sideText(run, k === old ? a.d : k, tr)} ${told.run.sides[k].label}`, m = (v: number): string => metres(v, tr.lang)
   const n = who.reduce((x, w) => x + w.n, 0), solved = a.counts.reduce((x, k) => x + k.solved, 0), finish = a.counts.reduce((x, k) => x + (k.finish ?? 0), 0), loose = looseSides(run, a.d), doubt = !!run.notChecked.length || loose.out.length + loose.unsure.length > 0
+  const whole = { side: sideText(run, a.d, tr), d: m(Math.hypot(...(a.whole?.by ?? [0]))) }
   const missing = run.notChecked.map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : '{{name}} could not be read.', { name: side.fileName }))
   const choose = (id: string): void => {
     opener.current = document.activeElement as HTMLElement | null
@@ -77,9 +78,9 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
 
   return (
     <div data-testid="affected-tab">
-      <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{n ? form(c('{{n}} element of the others is affected/{{n}} elements of the others are affected', { n: fmtInt(n) }), n, tr.lang) : doubt ? c('Nobody seems affected, but not everything could be looked at') : c('Nobody is affected')}</h2>
+      <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{n ? form(c('{{n}} element of the others is affected/{{n}} elements of the others are affected', { n: fmtInt(n) }), n, tr.lang) : a.whole ? c('All of {{side}} has moved {{d}}', whole) : doubt ? c('Nobody seems affected, but not everything could be looked at') : c('Nobody is affected')}</h2>
       <p className="mt-0.5 mb-3 text-[13px] text-[var(--text-dim)]">{c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })}{solved > 0 && ` · ${form(c('{{n}} crossing that was there is solved/{{n}} crossings that were there are solved', { n: fmtInt(solved) }), solved, tr.lang)}`}</p>
-      {a.whole && <Banner tone="warn" title={c('All of {{side}} has moved {{d}}. Here is only what changed besides that.', { side: sideText(run, a.d, tr), d: m(Math.hypot(...a.whole.by)) })} />}
+      {a.whole && <Banner tone="warn" title={n ? c('All of {{side}} has moved {{d}}', whole) : c('If the others have not moved too, nothing is where it was with them.')}>{n > 0 && <>{c('If the others have not moved too, nothing is where it was with them.')} {c('Below is only what changed besides that.')}</>}</Banner>}
       {missing.length > 0 && <Banner tone="warn" title={c('Not everything was measured')}>{missing.map((x) => <span key={x} className="block">{x}</span>)}</Banner>}
       {run.seats && <Suspense fallback={null}><ClashSeats run={run} name={(s) => sideText(run, run.sides.indexOf(s), tr)} lang={wsLocale()} /></Suspense>}
       {fitsOlder(a, run.sides).map((f) => <p key={f.stream} data-testid="affected-clue" className="mb-3 text-[13.5px]">{c('A clue: {{a}} seems to have been drawn over {{b}}. {{n}} crossings are new and {{m}} were solved.', { a: name(run.sides.findIndex((s) => s.stream === f.stream)), b: name(old), n: fmtInt(f.broke), m: fmtInt(f.solved) })}</p>)}
