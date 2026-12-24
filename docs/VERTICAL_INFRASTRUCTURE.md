@@ -507,6 +507,7 @@ rather than only *that* it is wrong.
 | `coastline.test.ts` | The sea, from a directed shore: which side is water, bays, split ways, dangling shorelines |
 | `beach-shore.test.ts` | The slope of a beach, the picture of the shore, and both on a real beach and marina |
 | `port-waterfront.test.ts` | Which deck floats, how high each stands, armour, container yards, port tags and the query |
+| `road-joint.test.ts` | No piece of road runs away where two of its stations are one point (real slip road out of a cutting) |
 | `hotel-vela-ifc.test.ts` | The landmark: a form the extruder could not have produced |
 
 ## Underground IFC models (subsurface view)
