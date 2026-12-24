@@ -6,6 +6,7 @@ import type { NextStep } from '../../../../lib/workspace/context/next-steps'
 import { isOpen, isOverdue, originStream, type Issue } from '../../../../lib/workspace/issues/model'
 import { latestIn, type Project } from '../../../../lib/workspace/projects/model'
 import type { Said } from '../../../../lib/workspace/decide/types'
+import type { Entry } from '../../../../lib/workspace/round/folder'
 import { personKey } from '../../../../lib/workspace/round-send/person'
 import { givenAt, isAnswered, passedAt, replyAt, saidBy, saidNow } from '../../../../lib/workspace/round-send/talk'
 import type { VersionRead } from './reads'
@@ -19,6 +20,7 @@ import type { VersionRead } from './reads'
  * - `half`: a review that was started and not finished.
  * - `approval`: files that wait for this person to approve, publish or correct them.
  * - `wrong`: what a version says cannot be trusted until something is put right.
+ * - `arrived`: a file in a watched folder that nobody has added yet.
  * - `review`: a version with something to decide.
  * - `again`: somebody said it was done, and a later version still has it. They do not know: it goes away when they are told.
  * - `silent`: they were told a week ago or more, and have not said anything.
@@ -26,8 +28,8 @@ import type { VersionRead } from './reads'
  * - `compare`: a version that was never compared with the one before.
  * - `backup`: the copy nobody has made.
  */
-export type Why = 'late' | 'today' | 'question' | 'again' | 'reply' | 'back' | 'half' | 'approval' | 'wrong' | 'review' | 'unsent' | 'silent' | 'said' | 'compare' | 'backup'
-export const ORDER: readonly Why[] = ['late', 'today', 'question', 'again', 'reply', 'back', 'half', 'approval', 'wrong', 'review', 'unsent', 'silent', 'said', 'compare', 'backup']
+export type Why = 'late' | 'today' | 'question' | 'again' | 'reply' | 'back' | 'half' | 'approval' | 'wrong' | 'arrived' | 'review' | 'unsent' | 'silent' | 'said' | 'compare' | 'backup'
+export const ORDER: readonly Why[] = ['late', 'today', 'question', 'again', 'reply', 'back', 'half', 'approval', 'wrong', 'arrived', 'review', 'unsent', 'silent', 'said', 'compare', 'backup']
 
 interface Base { id: string; why: Why; project?: Project }
 export type Wait = Base & (
@@ -40,6 +42,7 @@ export type Wait = Base & (
   | { about: 'replies'; issues: Issue[]; who: string; /** Of them, the ones that were given to this person and they do not know. */ passed: number }
   /** `also`: the other versions of its project that wait to be reviewed, in their order. The end of a review goes on to the next. */
   | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number; later: number; also?: VersionRead[] }
+  | { about: 'folder'; folder: string; files: readonly Entry[] }
   | { about: 'step'; step: NextStep }
   | { about: 'check'; text: string; due: string }
   | { about: 'backup'; last: string | null }
@@ -83,6 +86,8 @@ export function pendingAnswer(i: Issue, p: Project | undefined): Said | null {
 }
 
 export interface TodayInput {
+  /** What has arrived in the folders that are watched. */
+  folders?: ReadonlyArray<{ id: string; folder: string; files: readonly Entry[] }>
   /** The person's own: no example, none archived. */
   projects: readonly Project[]
   versions: readonly VersionRead[]
@@ -152,6 +157,7 @@ export function waiting(o: TodayInput): Wait[] {
     const why = whyOf(v)
     if (why && !o.gone.has(v.d.id)) out.push({ id: `version:${v.d.id}`, why, project: v.project, about: 'version', read: v, asks: asksOf(v), ...decidedOf(v) })
   }
+  for (const { id, folder, files } of o.folders ?? []) if (files.length && home.has(id)) out.push({ id: `folder:${id}`, why: 'arrived', project: home.get(id), about: 'folder', folder, files })
   for (const s of o.steps) { const why = STEP[s.kind]; if (why) out.push({ id: s.id, why, about: 'step', step: s }) }
   for (const c of o.checks) out.push({ id: `check:${c.id}`, why: 'late', about: 'check', text: c.text, due: c.due })
   if (o.backup.due) out.push({ id: 'backup', why: 'backup', about: 'backup', last: o.backup.last })

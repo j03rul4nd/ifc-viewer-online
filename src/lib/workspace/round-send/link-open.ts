@@ -36,8 +36,7 @@ const isDay = (v: unknown): v is string => isStr(v) && /^\d{4}-\d{2}-\d{2}$/.tes
 /** Null for anything damaged. What comes back is plain text and numbers, of a known length: still to be written as text, never as HTML. */
 export async function openSheet(packed: string): Promise<LinkSheet | null> {
   try {
-    if (!isStr(packed) || packed.length > MAX_OPEN || !/^[A-Za-z0-9_-]+$/.test(packed)) return null
-    const v = JSON.parse(await inflate(packed)) as Record<string, unknown> | null
+    const v = (await unpack(packed)) as Record<string, unknown> | null
     if (!v || typeof v !== 'object' || v.v !== 1 || ![v.project, v.version, v.from, v.who].every(isStr) || !isDay(v.date) || !Array.isArray(v.items)) return null
     const items: LinkSheet['items'] = [], extra = Math.max(0, v.items.length - MAX.items)
     for (const x of v.items.slice(0, MAX.items) as unknown[]) { const i = readItem(x); if (!i) return null; items.push(i) }
@@ -115,6 +114,11 @@ export async function pipe(bytes: Uint8Array, t: CompressionStream | Decompressi
   let at = 0
   for (const p of parts) { out.set(p, at); at += p.length }
   return out
+}
+/** What a link carries, still to be checked one by one. Throws for anything damaged: gzip ends with a sum of all of it. */
+export async function unpack(packed: string): Promise<unknown> {
+  if (!isStr(packed) || packed.length > MAX_OPEN || !/^[A-Za-z0-9_-]+$/.test(packed)) throw new Error('not a list')
+  return JSON.parse(await inflate(packed))
 }
 async function inflate(packed: string): Promise<string> {
   const bin = atob(packed.replace(/-/g, '+').replace(/_/g, '/'))

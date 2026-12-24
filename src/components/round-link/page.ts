@@ -13,7 +13,10 @@ import { versionOf } from './named'
 import { readerLang, sayWith, wordsIn } from './words'
 
 /** What a mail or a chat leaves stuck to the end of an address (a full stop, a space, its own tracking) is not part of the list. */
-export function packedFrom(hash: string): string { return /^#(?:l=)?([\w-]+)(?:$|[.,;:!?)\]}>'"…»]|&|%[0-9A-F]{2}|\s*$)/i.exec(hash)?.[1] ?? '' }
+export function packedFrom(hash: string): string { return /^#(?:[lk]=)?([\w-]+)(?:$|[.,;:!?)\]}>'"…»]|&|%[0-9A-F]{2}|\s*$)/i.exec(hash)?.[1] ?? '' }
+
+/** #k: what a project asks for, to check a file before sending it (./check). Without anything after it, the rules come in a file. */
+export const isCheck = (hash: string): boolean => /^#k(?!\w)/.test(hash)
 
 function message(root: HTMLElement, title: string, body = ''): void {
   root.replaceChildren(el('main', { class: 'alone' }, el('h1', {}, title), !!body && el('p', {}, body)))
@@ -54,16 +57,29 @@ async function titles(s: LinkSheet, lang: string): Promise<Around['title']> {
   } catch { return undefined }
 }
 
+let turn: AbortController | undefined
 export async function start(root: HTMLElement): Promise<void> {
+  // Another link in the same tab: what the one before was doing stops, and does not write over it.
+  turn?.abort()
+  const mine = (turn = new AbortController()).signal
   let stored: string | null = null
   try { stored = localStorage.getItem('ifc-locale') } catch { /* the browser's */ }
-  const lang = readerLang(location.search, stored, navigator.languages ?? [navigator.language]), words = await wordsIn(lang), say = sayWith(words), packed = packedFrom(location.hash)
+  const lang = readerLang(location.search, stored, navigator.languages ?? [navigator.language]), open = isPageOpen(location.search), check = isCheck(location.hash), packed = check && !location.hash.startsWith('#k=') ? '' : packedFrom(location.hash)
   document.documentElement.lang = lang
-  if (!isPageOpen(location.search)) { document.title = say('This page is not available'); message(root, document.title); return }
+  if (check && open) {
+    const { showCheck } = await import('./check')
+    if (!mine.aborted) await showCheck(root, packed, { lang, gone: mine, guide, message: (title, body) => { document.title = title; message(root, title, body) } })
+    return
+  }
+  const words = await wordsIn(lang), say = sayWith(words)
+  if (mine.aborted) return
+  if (!open) { document.title = say('This page is not available'); message(root, document.title); return }
   if (packed && !canPack()) { document.title = say('This browser is too old to open the list'); message(root, document.title, say('The link is fine. Update the browser or open it in another one.')); return }
   const s = packed ? await openSheet(packed) : null
+  if (mine.aborted) return
   if (!s) { document.title = say('This link is not complete'); message(root, document.title, say('Some mail programs cut long links. Ask for it again, or copy it whole from the message.')); return }
   document.title = `${s.project} · ${versionOf(s, say)}`
   const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  showList(root, s, lang, today, { words, keep: keeper(packed), guide, title: await titles(s, lang) })
+  const title = await titles(s, lang)
+  if (!mine.aborted) showList(root, s, lang, today, { words, keep: keeper(packed), guide, title })
 }
