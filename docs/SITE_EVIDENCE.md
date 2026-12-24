@@ -145,3 +145,7 @@ The measures are in `fotos-prueba/verdad/RESULTADOS.md` (outside the repository)
 
 Seven databases `ifc-site-*` (incidents and their photos, daily reports, inspections, progress, handovers, units, site report) go by the name of the file. With the switch on, the full copy takes them and "delete everything" offers to delete them too, with their count (`lib/site/site-copy.ts`). Tying them to the project instead of to the file name is for OBRA-2.
 
+A link `to: 'proof'` between two photos means "the same frame at another time"; between two documents, "takes the place of".
+
+**Decided (24 Dec): the QR sign waits for OBRA-2.** It is a sign for each zone, and zones are made there; without them it would need a list of its own.
+
