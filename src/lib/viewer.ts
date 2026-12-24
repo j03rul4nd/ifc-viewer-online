@@ -2513,12 +2513,14 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     const processTile = meshes.processTileRequest
     const scheduleRefresh = meshes._onUpdate
     if (typeof processTile === 'function' && !GOVERNOR_OFF) {
-      const FINISH = 3   // TileRequestClass.FINISH, not exported
+      const CREATE = 1, FINISH = 3   // TileRequestClass, not exported
       let settled = false
       meshes.processTileRequest = (request) => {
         processTile.call(meshes, request)
         settled = request.tileRequestClass === FINISH
-        if (!settled) { tileAt = performance.now(); wakeRenderer() }
+        // A tile that only changed state (every camera move) is not one arriving.
+        if (request.tileRequestClass === CREATE) tileAt = performance.now()
+        if (!settled) wakeRenderer()
       }
       // That refresh sends the view to the workers and back for ever, even with
       // nothing moving. A still scene does it once a second: enough to pick up a
