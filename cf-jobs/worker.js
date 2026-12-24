@@ -9,9 +9,14 @@
 // Guards (all env): DAILY_JOB_CAP, STORAGE_CAP_BYTES (checked before any upload
 // URL is issued), MAX_TRIALS_PER_DAY, MAX_ACTIVE_TRIALS -> 503 capacity. Each account has lifetime taste credits per kind; the
 // first taste opens a trial window (TRIAL_DAYS) capped at TRIAL_JOB_CAP jobs.
-// Without credits or trial: 402 { reason: 'upgrade' }. Paid plans: no limit.
+// Without credits or trial: 402 { reason: 'upgrade' }.
+//
+// Paid plans (entitlement.js asks ifc-cloud-api, T-502): no credits; large_frag takes
+// files up to 600 MB, PRO_MONTHLY_JOBS a month. Part of the daily and storage caps is
+// kept for them (PAID_DAILY_RESERVE, PAID_STORAGE_RESERVE_BYTES).
 
 import { presignR2 } from './presign.js'
+import { hasPaidPlan } from './entitlement.js'
 import { readyEmail, expiryEmail, lifecycleEmail, pickLang } from './emails.js'
 
 export const KINDS = {
@@ -23,14 +28,25 @@ const MB = 1024 * 1024
 export const ROLE_MAX_BYTES = {
   pdf: 25 * MB, cert_pdf: 25 * MB, bcf: 25 * MB,
   diff_json: 5 * MB, report_json: 5 * MB,
-  ifc: 150 * MB, ifc_in: 150 * MB,
+  ifc: 150 * MB, ifc_in: 600 * MB,
 }
+/** ifc_in without a paid plan. The hard cap above must match MAX_IFC_BYTES of the runner. */
+export const FREE_IFC_IN_MAX_BYTES = 150 * MB
 const MAX_FRAG_OUT = 300 * MB
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
 const LEASE_MS = 15 * 60_000
 const MAX_ATTEMPTS = 2
+// Lifetime of the upload URLs. 600 MB on a slow line takes well over 15 minutes.
+const UPLOAD_S = 900
+const IFC_UPLOAD_S = 2 * 3600
+/** An IFC upload not completed by then is abandoned (an upload may start just before its URL ends). */
+const IFC_UPLOAD_ABANDONED_MS = 3 * HOUR
+// The home server was short of memory or disk: wait longer each time, then give up (about 4.5 h).
+const MAX_PRESSURE = 8
+const pressureWait = (n) => Math.min(n * 10, 60) * 60_000
 const PAID = ['pro', 'founder']
+const IS_PAID_SQL = "tier IN ('pro','founder')"
 export const PLANS = ['free', 'trial', 'founder', 'pro']
 const ALLOWED_ORIGINS = [
   'https://www.ifcvieweronline.eu',
@@ -45,6 +61,7 @@ export const deps = {
   now: () => Date.now(),
   verify: (token, env) => verifyClerkToken(token, env),
   sendMail: (env, to, subject, text, extra) => sendMail(env, to, subject, text, extra),
+  fetchEntitlement: (url, init) => fetch(url, init),
 }
 
 // ---- helpers ----------------------------------------------------------------
@@ -205,7 +222,8 @@ export async function trialMails(env, base) {
   const rows = (await env.DB.prepare(`SELECT a.user_id, a.plan, a.trial_until,
       (SELECT email FROM jobs j WHERE j.user_id=a.user_id ORDER BY created_at DESC LIMIT 1) AS email,
       (SELECT locale FROM jobs j WHERE j.user_id=a.user_id ORDER BY created_at DESC LIMIT 1) AS locale
-    FROM accounts a WHERE a.trial_until IS NOT NULL AND a.plan NOT IN ('pro','founder') AND a.trial_until>?`)
+    FROM accounts a WHERE a.trial_until IS NOT NULL AND a.plan NOT IN ('pro','founder') AND a.trial_until>?
+      AND a.user_id NOT IN (SELECT user_id FROM entitlements WHERE paid=1)`)
     .bind(now - (30 - trialDays + 2) * DAY).all()).results ?? []
   const offer = Date.parse(env.FOUNDER_OFFER_UNTIL ?? '')
   let sent = 0
@@ -268,18 +286,35 @@ function effectivePlan(env, acc, userId, now) {
   if (PAID.includes(acc?.plan)) return acc.plan
   return trialActive(acc, now) ? 'trial' : 'free'
 }
+/** The caller's account row and plan now. A paid plan found by the API is never written to accounts, so it ends when it lapses. */
+async function callerPlan(env, userId, token) {
+  const now = deps.now()
+  const acc = await account(env, userId)
+  const known = effectivePlan(env, acc, userId, now)
+  if (PAID.includes(known)) return { acc, plan: known }
+  return { acc, plan: (await hasPaidPlan(env, userId, token, { now, fetch: deps.fetchEntitlement })) ? 'pro' : known }
+}
+const maxIfcIn = (plan) => (PAID.includes(plan) ? ROLE_MAX_BYTES.ifc_in : FREE_IFC_IN_MAX_BYTES)
+
+// Paid conversions this calendar month (UTC): the jobs that still hold charge='monthly'.
+// A refund clears it (failJob, revoke), so a later change of status cannot count the job again.
+const MONTHLY_USED_SQL = "SELECT COUNT(*) AS n FROM jobs WHERE user_id=? AND created_at>=? AND charge='monthly'"
+function month(env, now) {
+  const d = new Date(now)
+  return { limit: num(env.PRO_MONTHLY_JOBS, 20), start: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), resetsAt: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) }
+}
+const monthlyUsed = async (env, userId, start) => (await env.DB.prepare(MONTHLY_USED_SQL).bind(userId, start).first())?.n ?? 0
 const shareDays = (env, tier) => (PAID.includes(tier) ? num(env.PRO_SHARE_DAYS, 90) : num(env.FREE_SHARE_DAYS, 7))
 
 /**
- * Consumes the right allowance atomically. Order: paid plan -> active trial
+ * Consumes the right allowance atomically. Order: paid plan (large_frag counts
+ * against the month when the job row is inserted; admins: no limit) -> active trial
  * (cap) -> lifetime taste credit for this kind (the first one opens the trial,
  * counting as one of its jobs). Otherwise { error: 'upgrade' }.
  */
-export async function chargeJob(env, userId, kind, jobId) {
+export async function chargeJob(env, { acc, plan }, userId, kind, jobId) {
   const now = deps.now()
-  const acc = await account(env, userId)
-  const plan = effectivePlan(env, acc, userId, now)
-  if (PAID.includes(plan)) return { tier: plan, charge: null }
+  if (PAID.includes(plan)) return { tier: plan, charge: kind === 'large_frag' && !admins(env).includes(userId) ? 'monthly' : null }
   if (plan === 'trial') {
     const r = await env.DB.prepare('UPDATE accounts SET trial_jobs=trial_jobs+1 WHERE user_id=? AND trial_until>? AND trial_jobs<?')
       .bind(userId, now, num(env.TRIAL_JOB_CAP, 3)).run()
@@ -309,10 +344,14 @@ async function refund(env, job) {
   if (job.charge === 'trial') await env.DB.prepare('UPDATE accounts SET trial_jobs=MAX(trial_jobs-1,0) WHERE user_id=?').bind(job.user_id).run()
 }
 
-async function quota(env, userId) {
-  const now = deps.now()
-  const acc = await account(env, userId)
-  const plan = effectivePlan(env, acc, userId, now)
+async function quota(env, userId, token) {
+  const { acc, plan } = await callerPlan(env, userId, token)
+  let monthly = null
+  if (PAID.includes(plan) && !admins(env).includes(userId)) {
+    const m = month(env, deps.now())
+    const n = await monthlyUsed(env, userId, m.start)
+    monthly = { used: n, limit: m.limit, remaining: Math.max(m.limit - n, 0), resetsAt: m.resetsAt }
+  }
   const rows = (await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM taste WHERE user_id=? GROUP BY kind').bind(userId).all()).results ?? []
   const used = Object.fromEntries(rows.map((r) => [r.kind, r.n]))
   const credits = num(env.TASTE_CREDITS, 1)
@@ -321,6 +360,9 @@ async function quota(env, userId) {
     plan,
     trial: { until: acc?.trial_until ?? null, active: plan === 'trial', used: acc?.trial_jobs ?? 0, limit: num(env.TRIAL_JOB_CAP, 3), days: num(env.TRIAL_DAYS, 14) },
     taste: { compare: taste('honey_compare'), fix: taste('honey_fix_report'), frag: taste('large_frag') },
+    // large_frag: conversions left this month (null = not counted by month) and largest file.
+    monthly: { frag: monthly },
+    maxBytes: { frag: maxIfcIn(plan) },
     retentionDays: shareDays(env, plan),
     killed: {
       all: await flag(env, 'jobs:off'),
@@ -354,10 +396,12 @@ export function validateFiles(kind, files) {
 
 const CAPACITY_MESSAGE = 'We are at capacity for free deliverables right now. Join the waitlist and we will email you as soon as a slot opens.'
 // Budget guard tripped: refuse honestly, never spend.
-const capacity = (request) => json(request, { reason: 'capacity', message: CAPACITY_MESSAGE }, 503)
+const PAID_CAPACITY_MESSAGE = 'We are at capacity right now. This does not use up your monthly allowance. Try again in a few hours.'
+const capacity = (request, paid = false) => json(request, { reason: 'capacity', message: paid ? PAID_CAPACITY_MESSAGE : CAPACITY_MESSAGE }, 503)
+const STORED_SQL = "SELECT COALESCE(SUM(in_bytes+out_bytes),0) FROM jobs WHERE status IN ('uploading','queued','running','done')"
 
 // ---- user routes ------------------------------------------------------------
-async function createJob(request, env, claims) {
+async function createJob(request, env, claims, token) {
   let body
   try { body = await request.json() } catch { return json(request, { error: 'bad_json' }, 400) }
   const { kind, files, meta } = body ?? {}
@@ -368,15 +412,26 @@ async function createJob(request, env, claims) {
   if (await limited(env.JOBS_LIMITER, claims.sub)) return json(request, { reason: 'rate' }, 429)
 
   const now = deps.now()
+  const caller = await callerPlan(env, claims.sub, token)
+  const isPaid = PAID.includes(caller.plan)
+  // Before anything is charged: a file over the limit costs no credit and opens no trial.
+  const maxBytes = maxIfcIn(caller.plan)
+  if (files.some((f) => f.role === 'ifc_in' && f.bytes > maxBytes)) return json(request, { reason: 'upgrade', maxBytes }, 402)
+
+  // Free jobs stop earlier than the caps: the rest is kept for paid plans.
+  const dailyCap = num(env.DAILY_JOB_CAP, 30)
+  const freeDailyCap = dailyCap - num(env.PAID_DAILY_RESERVE, Math.floor(dailyCap / 3))
   const dayStart = now - (now % DAY)
-  const today = await env.DB.prepare('SELECT COUNT(*) AS n FROM jobs WHERE created_at>=?').bind(dayStart).first()
-  if ((today?.n ?? 0) >= num(env.DAILY_JOB_CAP, 30)) return capacity(request)
+  const today = await env.DB.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(NOT ${IS_PAID_SQL}),0) AS free FROM jobs WHERE created_at>=?`).bind(dayStart).first()
+  if ((today?.n ?? 0) >= dailyCap || (!isPaid && (today?.free ?? 0) >= freeDailyCap)) return capacity(request, isPaid)
   const total = files.reduce((s, f) => s + f.bytes, 0)
-  const stored = await env.DB.prepare("SELECT COALESCE(SUM(in_bytes+out_bytes),0) AS b FROM jobs WHERE status IN ('uploading','queued','running','done')").first()
-  if ((stored?.b ?? 0) + total > num(env.STORAGE_CAP_BYTES, 8 * 1024 * MB)) return capacity(request)
+  const storageCap = num(env.STORAGE_CAP_BYTES, 8 * 1024 * MB)
+  const freeStorageCap = storageCap - num(env.PAID_STORAGE_RESERVE_BYTES, Math.floor(storageCap / 2))
+  const stored = await env.DB.prepare(`SELECT (${STORED_SQL}) AS b, (${STORED_SQL} AND NOT ${IS_PAID_SQL}) AS free`).first()
+  if ((stored?.b ?? 0) + total > storageCap || (!isPaid && (stored?.free ?? 0) + total > freeStorageCap)) return capacity(request, isPaid)
 
   const id = randomId(12)
-  const paid = await chargeJob(env, claims.sub, kind, id)
+  const paid = await chargeJob(env, caller, claims.sub, kind, id)
   if (paid.error === 'capacity') return capacity(request)
   if (paid.error) return json(request, { reason: 'upgrade' }, 402)
 
@@ -390,12 +445,22 @@ async function createJob(request, env, claims) {
   const summary = meta?.summary && typeof meta.summary === 'object'
     ? JSON.stringify(Object.fromEntries(['elements', 'issues', 'changes'].filter((k) => Number.isFinite(Number(meta.summary[k]))).map((k) => [k, Number(meta.summary[k])])))
     : null
-  await env.DB.prepare(`INSERT INTO jobs (id,user_id,email,kind,status,created_at,updated_at,attempts,files,in_bytes,out_bytes,ref,locale,tier,charge,summary)
-    VALUES (?,?,?,?,'uploading',?,?,0,?,?,?,?,?,?,?,?)`)
-    .bind(id, claims.sub, claims.email, kind, now, now, JSON.stringify(storedFiles), client ? 0 : total, client ? total : 0, ref, locale, paid.tier, paid.charge, summary).run()
+  // One statement checks and inserts, so parallel requests cannot pass the month or the storage cap together.
+  const m = month(env, now)
+  const monthly = paid.charge === 'monthly'
+  const ins = await env.DB.prepare(`INSERT INTO jobs (id,user_id,email,kind,status,created_at,updated_at,attempts,files,in_bytes,out_bytes,ref,locale,tier,charge,summary)
+    SELECT ?,?,?,?,'uploading',?,?,0,?,?,?,?,?,?,?,?
+    WHERE (${MONTHLY_USED_SQL}) < ? AND (${STORED_SQL}) + ? <= ?`)
+    .bind(id, claims.sub, claims.email, kind, now, now, JSON.stringify(storedFiles), client ? 0 : total, client ? total : 0, ref, locale, paid.tier, paid.charge, summary,
+      claims.sub, m.start, monthly ? m.limit : Number.MAX_SAFE_INTEGER, total, storageCap).run()
+  if ((ins.meta?.changes ?? 0) !== 1) {
+    await refund(env, { id, user_id: claims.sub, charge: paid.charge })
+    if (monthly && (await monthlyUsed(env, claims.sub, m.start)) >= m.limit) return json(request, { reason: 'monthly_cap', limit: m.limit, resetsAt: m.resetsAt }, 429)
+    return capacity(request, isPaid)
+  }
   const uploads = await Promise.all(storedFiles.map(async (f) => ({
     role: f.role, key: f.key,
-    url: await presignR2(env, 'PUT', f.key, { expiresIn: 900, headers: { 'content-length': f.bytes, 'content-type': f.type }, date: new Date(now) }),
+    url: await presignR2(env, 'PUT', f.key, { expiresIn: f.role === 'ifc_in' ? IFC_UPLOAD_S : UPLOAD_S, headers: { 'content-length': f.bytes, 'content-type': f.type }, date: new Date(now) }),
   })))
   return json(request, { jobId: id, tier: paid.tier, uploads }, 201)
 }
@@ -405,8 +470,9 @@ async function ownedJob(env, id, userId) {
   return job && job.user_id === userId ? job : null
 }
 
+/** Final failure: the allowance goes back, and the row forgets the charge so it stays given back. */
 async function failJob(env, job, errorKind) {
-  await env.DB.prepare("UPDATE jobs SET status='failed', error_kind=?, updated_at=?, lease_until=NULL WHERE id=?").bind(errorKind, deps.now(), job.id).run()
+  await env.DB.prepare("UPDATE jobs SET status='failed', charge=NULL, error_kind=?, updated_at=?, lease_until=NULL WHERE id=?").bind(errorKind, deps.now(), job.id).run()
   await refund(env, job)
 }
 
@@ -441,9 +507,15 @@ const publicJob = (j) => ({
   files: parseFiles(j).map((f) => ({ role: f.role, name: f.name, bytes: f.bytes })),
 })
 
+const fragKey = (id) => `out/${id}/model.frag`
+/** Everything a job may have left in R2: the runner can upload its result and then lose the job. */
+const deleteAll = (env, job) => deleteKeys(env, [...parseFiles(job), ...(job.kind === 'large_frag' ? [{ key: fragKey(job.id) }] : [])])
+
 async function revoke(env, job) {
-  await env.DB.prepare("UPDATE jobs SET status='revoked', updated_at=?, lease_until=NULL WHERE id=?").bind(deps.now(), job.id).run()
-  await deleteKeys(env, [...parseFiles(job), ...(job.kind === 'large_frag' ? [{ key: `out/${job.id}/model.frag` }] : [])])
+  // Cancelled before converting: it was not a conversion, so the month gets it back.
+  await env.DB.prepare(`UPDATE jobs SET status='revoked', updated_at=?, lease_until=NULL,
+    charge=CASE WHEN charge='monthly' AND status IN ('uploading','queued') THEN NULL ELSE charge END WHERE id=?`).bind(deps.now(), job.id).run()
+  await deleteAll(env, job)
 }
 
 // ---- runner routes ----------------------------------------------------------
@@ -453,31 +525,36 @@ async function runnerRoute(request, env, parts) {
   if (parts[0] === 'claim' && request.method === 'POST') {
     if (await killed(env, 'large_frag')) return new Response(null, { status: 204 })
     // Atomic claim; priority pro/founder, then trial, then free; oldest first.
+    // On a queued job, lease_until is "not before" (see host_pressure).
     const job = await env.DB.prepare(`UPDATE jobs SET status='running', lease_until=?, updated_at=?
-      WHERE id=(SELECT id FROM jobs WHERE kind='large_frag' AND status='queued' AND attempts<?
+      WHERE id=(SELECT id FROM jobs WHERE kind='large_frag' AND status='queued' AND attempts<? AND (lease_until IS NULL OR lease_until<=?)
         ORDER BY CASE tier WHEN 'pro' THEN 0 WHEN 'founder' THEN 0 WHEN 'trial' THEN 1 ELSE 2 END, created_at LIMIT 1)
-      AND status='queued' RETURNING *`).bind(now + LEASE_MS, now, MAX_ATTEMPTS).first()
+      AND status='queued' RETURNING *`).bind(now + LEASE_MS, now, MAX_ATTEMPTS, now).first()
     if (!job) return new Response(null, { status: 204 })
     const inFile = parseFiles(job).find((f) => f.role === 'ifc_in')
-    const outKey = `out/${job.id}/model.frag`
+    const outKey = fragKey(job.id)
     return json(request, {
       jobId: job.id,
       inUrl: await presignR2(env, 'GET', inFile.key, { expiresIn: 900, date: new Date(now) }),
-      outUrl: await presignR2(env, 'PUT', outKey, { expiresIn: 1800, headers: { 'content-type': 'application/octet-stream' }, date: new Date(now) }),
+      outUrl: await presignR2(env, 'PUT', outKey, { expiresIn: 7200, headers: { 'content-type': 'application/octet-stream' }, date: new Date(now) }),
       maxOutBytes: MAX_FRAG_OUT,
     })
   }
   const id = parts[0]
   const job = id ? await env.DB.prepare('SELECT * FROM jobs WHERE id=?').bind(id).first() : null
   if (!job || job.kind !== 'large_frag') return json(request, { error: 'not_found' }, 404)
-  if (job.status !== 'running') return json(request, { error: 'bad_state', status: job.status }, 409)
+  if (job.status !== 'running') {
+    // Cancelled or given up while it converted: nobody will ever open the result.
+    if (parts[1] === 'done' && ['revoked', 'failed'].includes(job.status)) await deleteAll(env, job)
+    return json(request, { error: 'bad_state', status: job.status }, 409)
+  }
   const inFiles = parseFiles(job)
   if (parts[1] === 'heartbeat' && request.method === 'POST') {
     await env.DB.prepare('UPDATE jobs SET lease_until=?, updated_at=? WHERE id=?').bind(now + LEASE_MS, now, id).run()
     return json(request, { ok: true })
   }
   if (parts[1] === 'done' && request.method === 'POST') {
-    const outKey = `out/${id}/model.frag`
+    const outKey = fragKey(id)
     const head = await env.BUCKET.head(outKey)
     if (!head || head.size <= 0 || head.size > MAX_FRAG_OUT) {
       await failJob(env, job, 'bad_output')
@@ -497,9 +574,10 @@ async function runnerRoute(request, env, parts) {
     let body = {}
     try { body = await request.json() } catch { /* empty body */ }
     const errorKind = String(body?.errorKind ?? 'error').slice(0, 32)
-    if (errorKind === 'host_pressure') {
-      // Our host was busy: back to the queue, no attempt spent.
-      await env.DB.prepare("UPDATE jobs SET status='queued', lease_until=NULL, updated_at=? WHERE id=?").bind(now, id).run()
+    const pressure = (job.pressure ?? 0) + 1
+    if (errorKind === 'host_pressure' && pressure < MAX_PRESSURE) {
+      // Our host was busy: back to the queue after a pause, no attempt spent. Others go first meanwhile.
+      await env.DB.prepare("UPDATE jobs SET status='queued', pressure=?, lease_until=?, updated_at=? WHERE id=?").bind(pressure, now + pressureWait(pressure), now, id).run()
       return json(request, { ok: true, status: 'queued' })
     }
     if (job.attempts + 1 < MAX_ATTEMPTS && (errorKind === 'oom' || errorKind === 'timeout')) {
@@ -507,7 +585,7 @@ async function runnerRoute(request, env, parts) {
       return json(request, { ok: true, status: 'queued' })
     }
     await failJob(env, job, errorKind)
-    await deleteKeys(env, inFiles)
+    await deleteAll(env, job)
     return json(request, { ok: true, status: 'failed' })
   }
   return json(request, { error: 'not_found' }, 404)
@@ -650,14 +728,17 @@ export async function cleanup(env) {
     if (j.attempts + 1 < MAX_ATTEMPTS) {
       await db.prepare("UPDATE jobs SET status='queued', attempts=attempts+1, lease_until=NULL, updated_at=? WHERE id=?").bind(now, j.id).run()
     } else {
-      await failJob(env, j, 'lease_expired'); await deleteKeys(env, parseFiles(j))
+      await failJob(env, j, 'lease_expired'); await deleteAll(env, j)
     }
   }
-  // Stale queue (> 24 h) and abandoned uploads (> 1 h): failed, allowance back.
-  const stale = await all("SELECT * FROM jobs WHERE (status='queued' AND created_at<?) OR (status='uploading' AND created_at<?)", now - DAY, now - HOUR)
+  // Stale queue (> 24 h) and abandoned uploads (> 1 h; > 3 h for an IFC to convert): failed, allowance back.
+  const stale = await all("SELECT * FROM jobs WHERE (status='queued' AND created_at<?) OR (status='uploading' AND created_at<CASE kind WHEN 'large_frag' THEN ? ELSE ? END)", now - DAY, now - IFC_UPLOAD_ABANDONED_MS, now - HOUR)
   for (const j of stale) {
-    await failJob(env, j, j.status === 'queued' ? 'stale' : 'upload_abandoned'); await deleteKeys(env, parseFiles(j))
+    await failJob(env, j, j.status === 'queued' ? 'stale' : 'upload_abandoned'); await deleteAll(env, j)
   }
+  // An upload URL outlives a job that failed or was cancelled: once it has ended, delete what arrived late.
+  const late = await all("SELECT * FROM jobs WHERE kind='large_frag' AND status IN ('failed','revoked') AND created_at<? AND created_at>=?", now - IFC_UPLOAD_S * 1000, now - 2 * IFC_UPLOAD_ABANDONED_MS)
+  for (const j of late) await deleteAll(env, j)
   // Delivered past their date: expired, objects deleted.
   const old = await all("SELECT * FROM jobs WHERE status='done' AND expires_at<?", now)
   for (const j of old) {
@@ -701,9 +782,9 @@ export async function handle(request, env, ctx) {
   if (!claims) return json(request, { error: 'unauthorized' }, 401)
   const route = parts.slice(1)
 
-  if (route[0] === 'quota' && request.method === 'GET') return json(request, await quota(env, claims.sub))
+  if (route[0] === 'quota' && request.method === 'GET') return json(request, await quota(env, claims.sub, bearer(request)))
   if (route[0] === 'jobs') {
-    if (route.length === 1 && request.method === 'POST') return createJob(request, env, claims)
+    if (route.length === 1 && request.method === 'POST') return createJob(request, env, claims, bearer(request))
     if (route.length === 1 && request.method === 'GET') {
       const rows = await env.DB.prepare('SELECT * FROM jobs WHERE user_id=? AND created_at>? ORDER BY created_at DESC LIMIT 50')
         .bind(claims.sub, deps.now() - num(env.PRO_SHARE_DAYS, 90) * DAY).all()

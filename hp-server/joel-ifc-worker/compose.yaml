@@ -1,7 +1,9 @@
 # Dockge stack on the shared hp-server: /opt/stacks/joel-ifc-worker
 # .env next to this file: JOBS_URL=https://<cf-jobs host>  RUNNER_TOKEN=<>= 32 chars>
-# Shared with family: 2 GiB, 1.5 CPU, low CPU priority, first to be OOM-killed,
-# one job at a time, pauses while the host has < MIN_FREE_MB available.
+# Shared with family: 2 GiB of RAM + 2 GiB of swap, 1.5 CPU, low CPU priority, first
+# to be OOM-killed, one job at a time, pauses while the host has < MIN_FREE_MB
+# available and stops a conversion if it falls under HOST_FLOOR_MB.
+# Limits and deploy order: README.md.
 services:
   joel-ifc-worker:
     build: { context: ., dockerfile: Dockerfile }
@@ -9,18 +11,23 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      - MAX_IFC_BYTES=157286400
+      - MAX_IFC_BYTES=629145600
       - MIN_FREE_MB=1900
+      - HOST_FLOOR_MB=350
+      - MIN_FREE_DISK_MB=1024
       - POLL_S=30
       - HEARTBEAT_S=60
       - JOB_TIMEOUT_S=900
-      - CHILD_HEAP_MB=640
+      - CHILD_HEAP_MB=2000
       - WORK_DIR=/work
       - MEMINFO_PATH=/host/meminfo
     volumes:
       - /proc/meminfo:/host/meminfo:ro
+      # On disk, not tmpfs: a 600 MB IFC in tmpfs would count against mem_limit.
+      # A new volume takes its owner (uid 10001) from /work in the image.
+      - work:/work
     mem_limit: 2g
-    memswap_limit: 2g
+    memswap_limit: 4g   # RAM + swap
     cpus: 1.5
     cpu_shares: 256
     oom_score_adj: 800
@@ -28,7 +35,6 @@ services:
     read_only: true
     user: "10001:10001"
     tmpfs:
-      - /work:size=600m,uid=10001,gid=10001
       - /tmp:size=64m,uid=10001,gid=10001
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -36,6 +42,9 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
     labels: { owner: joel }
+
+volumes:
+  work:
 
 # Fixed subnet: the host firewall (harden.sh, DOCKER-USER) lets this range reach
 # only DNS and HTTPS on the internet, never the home LAN. Keep it in sync.

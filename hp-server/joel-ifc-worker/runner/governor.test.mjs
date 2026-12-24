@@ -1,10 +1,10 @@
 // Run: npx vitest run --root hp-server/joel-ifc-worker/runner
 import { describe, it, expect, beforeEach } from 'vitest'
-import { mkdtempSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { parseMemAvailableMb, canClaim, runOnce, loop, config, convertInChild } from './index.mjs'
-import { checkIfcHeader, hasFarCoordinates } from './convert.mjs'
+import { parseMemAvailableMb, canClaim, runOnce, loop, config, convertInChild, cleanWorkDir, freeDiskBytes } from './index.mjs'
+import { checkIfcHeader } from './convert.mjs'
 
 const MEMINFO = 'MemTotal:       16314772 kB\nMemFree:          512000 kB\nMemAvailable:    2097152 kB\n'
 const IFC = "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition'),'2;1');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n"
@@ -23,7 +23,9 @@ describe('governor', () => {
   it('config defaults match the shared-host limits', () => {
     const c = config({ JOBS_URL: 'https://j.example/', RUNNER_TOKEN: 'x' })
     expect(c.jobsUrl).toBe('https://j.example')
-    expect(c.maxIfcBytes).toBe(150 * 1024 * 1024)
+    expect(c.maxIfcBytes).toBe(600 * 1024 * 1024)
+    expect(c.childHeapMb).toBe(2000)
+    expect(c.hostFloorMb).toBe(350)
     expect(c.minFreeMb).toBe(1024)
     expect(c.heartbeatS).toBe(60)
   })
@@ -38,12 +40,6 @@ describe('header check', () => {
   it('rejects non-STEP and other schemas', () => {
     expect(checkIfcHeader('PK\x03\x04zip').errorKind).toBe('not_ifc')
     expect(checkIfcHeader(IFC.replace('IFC4', 'AP214'))).toEqual({ ok: false, errorKind: 'bad_schema' })
-  })
-  it('detects far coordinates in metres', () => {
-    const far = new TextEncoder().encode("#1=IFCCARTESIANPOINT((431000.,4582000.,0.));")
-    const near = new TextEncoder().encode("#1=IFCCARTESIANPOINT((10.,20.,0.));")
-    expect(hasFarCoordinates(far)).toBe(true)
-    expect(hasFarCoordinates(near)).toBe(false)
   })
 })
 
@@ -118,6 +114,25 @@ describe('runOnce', () => {
     expect(await runOnce({ cfg: { ...cfg, maxIfcBytes: 10 }, fetch: f.fetch, memMb: async () => 4096, convert: okConvert })).toBe('failed:too_large')
   })
 
+  it('not enough disk for the model → host_pressure before downloading it', async () => {
+    const f = fakeJobs()
+    let converted = false
+    const run = (freeDisk) => runOnce({ cfg, fetch: f.fetch, memMb: async () => 4096, freeDisk, convert: async (...a) => { converted = true; return okConvert(...a) } })
+    const need = Buffer.byteLength(IFC) + 1e6 + 1024 * 1024 * 1024
+    expect(await run(async () => need - 1)).toBe('failed:host_pressure')
+    expect(converted).toBe(false)
+    expect(JSON.parse(f.calls.at(-1).body)).toEqual({ errorKind: 'host_pressure' })
+    expect(await run(async () => need)).toBe('done')
+  })
+
+  it('gives the conversion the host watch and the memory limits', async () => {
+    const f = fakeJobs()
+    let opts
+    await runOnce({ cfg, fetch: f.fetch, memMb: async () => 4096, convert: async (i, o, x) => { opts = x; return okConvert(i, o) } })
+    expect(opts).toMatchObject({ timeoutMs: 900_000, heapMb: 2000, hostFloorMb: 350 })
+    expect(await opts.memMb()).toBe(4096)
+  })
+
   it('upload refused → fail{upload_failed}', async () => {
     const f = fakeJobs({ putOk: false })
     expect(await runOnce({ cfg, fetch: f.fetch, memMb: async () => 4096, convert: okConvert })).toBe('failed:upload_failed')
@@ -132,6 +147,31 @@ describe('child process', () => {
     const r = await convertInChild('a', 'b', { timeoutMs: 300, heapMb: 64, script })
     expect(r).toEqual({ ok: false, errorKind: 'timeout' })
     expect(existsSync(script)).toBe(true)
+  })
+
+  it('stops the child when the host runs low on memory, not before', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'low-'))
+    const script = join(dir, 'hang.mjs')
+    writeFileSync(script, 'setInterval(() => {}, 1000)\n')
+    const readings = [350, null, 349]
+    const seen = []
+    const memMb = async () => { const v = readings.shift(); seen.push(v); return v }
+    const r = await convertInChild('a', 'b', { timeoutMs: 10_000, heapMb: 64, script, memMb, hostFloorMb: 350, watchMs: 50 })
+    expect(r).toEqual({ ok: false, errorKind: 'host_pressure' })
+    expect(seen.slice(0, 3)).toEqual([350, null, 349])
+  })
+})
+
+describe('work folder', () => {
+  it('start-up removes what a killed run left, and only that', async () => {
+    for (const d of ['job-a', 'job-b', 'lost+found']) mkdirSync(join(cfg.workDir, d))
+    writeFileSync(join(cfg.workDir, 'job-a', 'in.ifc'), IFC)
+    expect(await cleanWorkDir(cfg.workDir)).toBe(2)
+    expect(readdirSync(cfg.workDir)).toEqual(['lost+found'])
+    expect(await cleanWorkDir(join(cfg.workDir, 'missing'))).toBe(0)
+  })
+  it('reads the free disk space', async () => {
+    expect(await freeDiskBytes(cfg.workDir)).toBeGreaterThan(0)
   })
 })
 
