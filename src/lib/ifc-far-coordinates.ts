@@ -37,10 +37,10 @@ function isNumberByte(b: number): boolean {
  * text has a coordinate whose magnitude reaches `thresholdM` metres. Byte-level and
  * allocation-free apart from short numeric tokens; stops at the first hit.
  */
-export function hasFarCoordinates(bytes: Uint8Array, thresholdM = FAR_COORDINATE_THRESHOLD): boolean {
+export function hasFarCoordinates(bytes: Uint8Array, thresholdM = FAR_COORDINATE_THRESHOLD, unitScale = lengthUnitScale(bytes)): boolean {
   // Coordinates are written in the file's length unit: 150 000 is a 150 m
   // building in a millimetre file and 150 km in a metre one.
-  const threshold = thresholdM / lengthUnitScale(bytes)
+  const threshold = thresholdM / unitScale
   const n = bytes.length
   const first = P[0]
   const plen = P.length
@@ -110,6 +110,11 @@ const LENGTHUNIT = Array.from('.LENGTHUNIT.', (c) => c.charCodeAt(0))
  * costs a harmless shift (the viewer records it) rather than a lost model.
  */
 export function lengthUnitScale(bytes: Uint8Array): number {
+  return findLengthUnitScale(bytes) ?? 1
+}
+
+/** The same, or null when `bytes` declares no readable length unit (so a caller with more bytes can go on). */
+export function findLengthUnitScale(bytes: Uint8Array): number | null {
   const n = bytes.length
   for (let i = 0; i < n; i++) {
     if (bytes[i] !== LENGTHUNIT[0]) continue
@@ -135,5 +140,5 @@ export function lengthUnitScale(bytes: Uint8Array): number {
       if (scale) return scale
     }
   }
-  return 1
+  return null
 }

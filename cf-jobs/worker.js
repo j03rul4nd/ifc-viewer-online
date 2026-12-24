@@ -23,7 +23,18 @@ const MB = 1024 * 1024
 export const ROLE_MAX_BYTES = {
   pdf: 25 * MB, cert_pdf: 25 * MB, bcf: 25 * MB,
   diff_json: 5 * MB, report_json: 5 * MB,
-  ifc: 150 * MB, ifc_in: 150 * MB,
+  ifc: 150 * MB, ifc_in: 500 * MB,
+}
+/** What free and trial accounts may send for conversion. */
+const FREE_IFC_IN = 150 * MB
+/**
+ * Largest IFC a plan may send for conversion. Paid plans get PRO_IFC_MAX_MB,
+ * which stays at the free limit until the home runner takes bigger files
+ * (hp-server/joel-ifc-worker): raise it only after the runner is updated.
+ */
+export function maxIfcIn(env, plan) {
+  if (!PAID.includes(plan)) return FREE_IFC_IN
+  return Math.min(Math.max(num(env.PRO_IFC_MAX_MB, 150) * MB, FREE_IFC_IN), ROLE_MAX_BYTES.ifc_in)
 }
 const MAX_FRAG_OUT = 300 * MB
 const HOUR = 3_600_000
@@ -322,6 +333,7 @@ async function quota(env, userId) {
     trial: { until: acc?.trial_until ?? null, active: plan === 'trial', used: acc?.trial_jobs ?? 0, limit: num(env.TRIAL_JOB_CAP, 3), days: num(env.TRIAL_DAYS, 14) },
     taste: { compare: taste('honey_compare'), fix: taste('honey_fix_report'), frag: taste('large_frag') },
     retentionDays: shareDays(env, plan),
+    maxIfcMb: Math.floor(maxIfcIn(env, plan) / MB),
     killed: {
       all: await flag(env, 'jobs:off'),
       compare: await flag(env, 'jobs:off:honey_compare'),
@@ -374,6 +386,13 @@ async function createJob(request, env, claims) {
   const total = files.reduce((s, f) => s + f.bytes, 0)
   const stored = await env.DB.prepare("SELECT COALESCE(SUM(in_bytes+out_bytes),0) AS b FROM jobs WHERE status IN ('uploading','queued','running','done')").first()
   if ((stored?.b ?? 0) + total > num(env.STORAGE_CAP_BYTES, 8 * 1024 * MB)) return capacity(request)
+
+  // Before anything is charged: a file over this plan's limit costs no credit.
+  const ifcIn = files.find((f) => f.role === 'ifc_in')
+  if (ifcIn && ifcIn.bytes > FREE_IFC_IN) {
+    const plan = effectivePlan(env, await account(env, claims.sub), claims.sub, now)
+    if (ifcIn.bytes > maxIfcIn(env, plan)) return PAID.includes(plan) ? json(request, { error: 'bad_size' }, 400) : json(request, { reason: 'upgrade' }, 402)
+  }
 
   const id = randomId(12)
   const paid = await chargeJob(env, claims.sub, kind, id)
