@@ -25,7 +25,7 @@ describe('tracks side by side', () => {
     const one = trackSides(straight('a', 0), new TrackField([straight('a', 0)]))
     expect(thinned(one).length).toBeLessThan(one.length / 5)
     expect(thinned(one)[0]).toBe(one[0])
-    expect(thinned(one).at(-1)).toBe(one.at(-1))
+    expect(thinned(one).slice(-1)[0]).toBe(one[one.length - 1])
     const bend = track('c', Array.from({ length: 21 }, (_, i) => [150 * Math.sin(i * 0.05), 150 - 150 * Math.cos(i * 0.05)])), c = trackSides(bend, new TrackField([bend]))
     expect(thinned(c).length).toBeGreaterThan(c.length / 4)
   })

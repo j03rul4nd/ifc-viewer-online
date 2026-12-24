@@ -173,7 +173,7 @@ export function* levelRaisedStations(
 }
 
 /** How far over the ground a platform's own tracks run beside it; one that only passes over it does not count. */
-export function platformRiseM(ids: ReadonlyArray<string> | undefined, ring: ReadonlyArray<V>, profiles: ReadonlyMap<string, SolvedProfile> | undefined): number | null {
+export function platformRiseM(ids: ReadonlyArray<string> | undefined, ring: ReadonlyArray<V>, profiles: ReadonlyMap<string, SolvedProfile> | null | undefined): number | null {
   const rises: number[] = []
   for (const id of ids ?? []) {
     const p = profiles?.get(id)
