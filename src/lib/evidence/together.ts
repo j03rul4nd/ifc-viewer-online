@@ -12,8 +12,8 @@ import { signOf } from './positions'
 interface V { x: number; y: number; z: number }
 /** One model as it is drawn: what the loader added to its coordinates, and how it was moved after. Axes of the scene, y up. */
 export interface Drawn { id: string; c: V; t: Required<ModelTransform>; bytes: number }
-/** The set as it was left. `of`: the discipline of the project of each model. `odd`: were stretched or leaning, and that is not kept. */
-export interface Look { name: string; manifest: FederationManifestV1; of: Record<RefId, string>; odd?: string[] }
+/** The set as it was left. `of`: the discipline of the project of each model. `odd`: were stretched or leaning, and that is not kept. `lost`: were moved, and it was not known from where. */
+export interface Look { name: string; manifest: FederationManifestV1; of: Record<RefId, string>; odd?: string[]; lost?: string[] }
 
 const EPS = 1e-6, turnBack = (a: number, x: number, y: number): [number, number] => { const r = (-a * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r); return [x * c - y * s, x * s + y * c] }
 const scaleOf = (t: Required<ModelTransform>): V => (typeof t.scale === 'number' ? { x: t.scale, y: t.scale, z: t.scale } : t.scale)

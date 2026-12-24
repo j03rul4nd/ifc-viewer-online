@@ -1,5 +1,6 @@
 // The files of a drop, with the ones inside folders.
 
+import { isSiteOn } from '../../../../lib/evidence/flag'
 import { isPhotoName } from '../site/intake'
 
 export const hasFiles = (dt: DataTransfer | null): boolean => !!dt && [...dt.types].includes('Files')
@@ -22,6 +23,6 @@ export async function filesFrom(dt: DataTransfer, /** Inside a project that take
   const out: File[] = []
   for (const e of entries) await read(e, out).catch(() => undefined)
   // From a folder only the models: its drawings and spreadsheets were not dropped on purpose.
-  const models = out.filter((f) => /\.ifc$/i.test(f.name) || (photos && isPhotoName(f.name)))
+  const models = out.filter((f) => /\.ifc$/i.test(f.name) || (isSiteOn() && /\.ifcfed\.json$/i.test(f.name)) || (photos && isPhotoName(f.name)))
   return models.length ? models : out.slice(0, 1)
 }

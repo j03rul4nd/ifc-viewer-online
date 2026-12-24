@@ -35,6 +35,8 @@ export interface FederationModelRef {
   opacity: number
   transform?: ModelTransform
   placedByHand?: boolean
+  /** What the loader added to the coordinates of the file to draw it: with it, `transform` can be told in metres of a project. Only written with the projects on. */
+  coordination?: { x: number; y: number; z: number }
   /** Where a project says that it goes (lib/workspace/open-together). Only in memory: it is not written in the file, nor read from it. */
   placing?: Placing
   /** Federation summary (shareable facts read from the file; no names of people). */
@@ -310,6 +312,7 @@ function checkModel(m: unknown, p: string): void {
   need(isNum(o.opacity), `${p}.opacity`)
   for (const k of ['sha256', 'schema', 'discipline', 'stackKey', 'supersededBy']) optStr(o, k, p)
   if (o.placedByHand !== undefined) need(typeof o.placedByHand === 'boolean', `${p}.placedByHand`)
+  if (o.coordination !== undefined) need(isXyz(o.coordination), `${p}.coordination`)
   if (o.summary !== undefined) need(isObj(o.summary), `${p}.summary`)
   if (o.container !== undefined) {
     need(isObj(o.container), `${p}.container`)

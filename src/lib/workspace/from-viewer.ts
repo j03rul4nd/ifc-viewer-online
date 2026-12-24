@@ -7,7 +7,8 @@ import type { FederationManifestV1, RefId } from '../federation-manifest'
 import type { Placing } from '../evidence/fit'
 import { positionId, positionsOf } from '../evidence/positions'
 import { placesOf, tellRows, type Row, type Telling } from '../evidence/rows'
-import { thenIn } from '../evidence/together'
+import { isRigid, measureOf, placingIn, thenIn, viewsIn, type Drawn } from '../evidence/together'
+import { reconcile } from '../federation-reconcile'
 
 export interface Brought {
   name: string
@@ -18,6 +19,8 @@ export interface Brought {
   measure: RefId | null
   /** Were stretched or leaning: they go where their file says, and it is told. */
   odd: RefId[]
+  /** The file of the set says that they were moved, and not from where, or it was said of another version of the file. */
+  lost?: RefId[]
 }
 let held: Brought | null = null
 export const bring = (b: Brought): void => { held = b }
@@ -35,11 +38,43 @@ export function sayingOf(b: Brought, projectId: string, got: ReadonlyMap<RefId, 
     const p = r === b.measure ? null : thenIn(b.places.get(r) ?? null, base)
     return p && !b.odd.includes(r) ? [{ id: positionId(l.stream), kind: 'position', set: { stream: l.stream, from: l.deliveryId, why: 'viewer', dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } }] : []
   })
-  const models = b.manifest.models.filter((m) => of[m.refId] !== undefined), odd = here.filter(([r]) => b.odd.includes(r)).map(([, l]) => l.stream)
-  return [...moves, { id: `lk:${b.manifest.id}`, kind: 'look', set: { name: b.name, manifest: { ...b.manifest, models }, of, ...(odd.length ? { odd } : {}) } }]
+  const models = b.manifest.models.filter((m) => of[m.refId] !== undefined), those = (l: readonly RefId[] = []): string[] => here.filter(([r]) => l.includes(r)).map(([, x]) => x.stream), odd = those(b.odd), lost = those(b.lost)
+  return [...moves, { id: `lk:${b.manifest.id}`, kind: 'look', set: { name: b.name, manifest: { ...b.manifest, models }, of, ...(odd.length ? { odd } : {}), ...(lost.length ? { lost } : {}) } }]
 }
 export async function land(b: Brought, got: ReadonlyMap<RefId, Landed>, by: string): Promise<boolean> {
   let ok = true
   for (const pid of new Set([...got.values()].map((l) => l.projectId))) { const said = sayingOf(b, pid, got, (await placesOf(pid)).rows); if (said && (await tellRows(pid, by, 'person', said)) === null) ok = false }
   return ok
+}
+
+// ── The same set, from its file (.ifcfed.json) and its models ────────────────
+
+export const isSetName = (name: string): boolean => /\.ifcfed\.json$/i.test(name)
+export interface SetFile { file: File; sha256?: string }
+/** Which of the models of the set are here. */
+export const whoIsHere = (m: FederationManifestV1, files: readonly SetFile[]): ReturnType<typeof reconcile>['refs'] => reconcile(m, files.map((f) => ({ name: f.file.name, size: f.file.size, sha256: f.sha256 }))).refs
+/** What the set says, for the files that are here. A model that is not in the set comes along, where its own file says. */
+export function broughtOf(m: FederationManifestV1, files: readonly SetFile[]): Brought {
+  const { refs, unassigned } = reconcile(m, files.map((f) => ({ name: f.file.name, size: f.file.size, sha256: f.sha256 }))), here = refs.filter((r) => r.fileIndex !== undefined)
+  const ref = (id: RefId): FederationManifestV1['models'][number] => m.models.find((x) => x.refId === id)!, zero = { x: 0, y: 0, z: 0 }
+  // The name alone does not say that it is the file that somebody moved: with the same name there may be another version.
+  const its = new Set(here.filter((r) => (ref(r.refId).sha256 ? r.matchedBy === 'sha256' : r.matchedBy === 'name+size')).map((r) => r.refId))
+  const drawn = m.models.filter((x) => !x.parked).map((x): Drawn => ({ id: x.refId, c: x.coordination ?? zero, bytes: x.size, t: { position: zero, rotation: zero, scale: 1, ...x.transform } })), told = drawn.every((d) => ref(d.id).coordination)
+  const measure = measureOf(drawn), alike = drawn.every((d) => JSON.stringify(d.t) === JSON.stringify(drawn[0].t)), places = new Map<RefId, Placing>(), lost: RefId[] = [], odd = drawn.filter((d) => !isRigid(d)).map((d) => d.id)
+  // The one that measures may not be here yet: the others are still where they were between them.
+  const mine = !!measure && (its.has(measure.id) || !here.some((r) => r.refId === measure.id))
+  if (measure && !alike) for (const d of drawn) { const p = placingIn(measure, d); if (p) { if (told && its.has(d.id) && mine) places.set(d.id, p); else lost.push(d.id) } }
+  return {
+    name: m.name, manifest: { ...m, presentation: { ...m.presentation, views: measure && told ? viewsIn(measure, m.presentation.views) : m.presentation.views } }, places, measure: measure?.id ?? null, odd, ...(lost.length ? { lost } : {}),
+    files: [...here.map((r) => ({ ref: r.refId, file: files[r.fileIndex!].file })), ...unassigned.map((i) => ({ ref: `more${i}`, file: files[i].file }))],
+  }
+}
+/** What the file of the set needs to be told in metres of a project: the print of each model, and what it was drawn with. */
+export async function markSet(m: FederationManifestV1, of: (i: number) => { bytes?: ArrayBuffer | Uint8Array; c: { x: number; y: number; z: number } | null } | null): Promise<FederationManifestV1> {
+  const models = await Promise.all(m.models.map(async (x, i) => {
+    const o = of(i); if (!o || x.parked) return x
+    const hash = o.bytes?.byteLength ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', o.bytes as BufferSource))].map((b) => b.toString(16).padStart(2, '0')).join('') : undefined
+    return { ...x, ...(hash ? { sha256: hash } : {}), coordination: o.c ? { x: o.c.x, y: o.c.y, z: o.c.z } : { x: 0, y: 0, z: 0 } }
+  }))
+  return { ...m, models }
 }

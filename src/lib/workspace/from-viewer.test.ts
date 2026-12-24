@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { buildManifest } from '../federation-manifest'
+import { buildManifest, parseManifest, serializeManifest } from '../federation-manifest'
 import { planRestore } from '../federation-session'
 import { reconcile } from '../federation-reconcile'
 import type { Placing } from '../evidence/fit'
 import type { Row } from '../evidence/rows'
-import { sayingOf, type Brought, type Landed } from './from-viewer'
+import { broughtOf, isSetName, markSet, sayingOf, whoIsHere, type Brought, type Landed } from './from-viewer'
 import { lookOf, togetherOf } from './open-together'
 import type { Delivery } from './projects/model'
 
@@ -35,10 +35,25 @@ describe('all of them together, opened again', () => {
     expect(look?.name).toBe('Set')
     const m = togetherOf({ id: 'p', name: 'P' }, [del('S', 2), del('A'), del('M')], look, new Map([['S', P(3, 12)], ['A', P(0)]]), 'now')
     expect(m.models.map((x) => [x.fileName, x.visible, x.opacity, x.placing?.dx])).toEqual([['S-v2.ifc', false, 0.4, 3], ['A-v1.ifc', true, 1, undefined], ['M-v1.ifc', true, 1, undefined]])
-    expect(m.presentation).toMatchObject({ colorByDiscipline: true, activeViewId: 'v' }); expect(m.presentation.views[0]).toMatchObject({ visible: { m2: true, m1: false }, opacity: { m1: 0.4 } })
+    expect(m.presentation).toMatchObject({ colorByDiscipline: true, activeViewId: 'pj:p:v' }); expect(m.presentation.views[0]).toMatchObject({ visible: { m2: true, m1: false }, opacity: { m1: 0.4 } })
     const plan = planRestore(m, reconcile(m, m.models.map((x) => ({ name: x.fileName, size: x.size })))); expect(plan.missing).toEqual([]); expect(plan.loads.find((x) => x.refId === 'm1')?.apply).toMatchObject({ visible: false, opacity: 0.4, placing: { dx: 3, turnDeg: 12 } })
   })
   it('without a look, everything is seen; and a file of the viewer never says where a project puts it', () => {
     expect(togetherOf({ id: 'p', name: 'P' }, [del('A')], null, new Map(), 'now').models[0]).toMatchObject({ visible: true, opacity: 1 }); expect(planRestore(manifest, reconcile(manifest, [{ name: 'A.ifc', size: 1 }, { name: 'S.ifc', size: 1 }])).loads.some((x) => 'placing' in x.apply)).toBe(false)
+  })
+})
+describe('the file of a set, dropped with its models', () => {
+  const moved = buildManifest({ id: 'f2', name: 'Nave', now: '2026-12-24T10:00:00Z', colorByDiscipline: false, views: [], models: [{ key: 'a', fileName: 'A.ifc', size: 1, visible: true, parked: false, opacity: 1 }, { key: 's', fileName: 'S.ifc', size: 1, visible: true, parked: false, opacity: 1, transform: { position: { x: 3, y: 0, z: 0 }, rotation: { x: 0, y: 12, z: 0 }, scale: 1 } }] })
+  const files = [{ file: file('S.ifc') }, { file: file('A.ifc') }], bytes = new TextEncoder().encode('x')
+  it('says the print of each one and what it was drawn with, and is read back as it was written', async () => {
+    const m = await markSet(moved, () => ({ bytes, c: null })), back = parseManifest(serializeManifest(m)); expect(back.ok && back.value).toEqual(m); expect(m.models[0]).toMatchObject({ coordination: { x: 0, y: 0, z: 0 } }); expect(m.models[0].sha256).toMatch(/^2d711642/)
+  })
+  it('each one goes where it was', async () => {
+    const m = await markSet(moved, () => ({ bytes, c: null })), b = broughtOf(m, files.map((f) => ({ ...f, sha256: m.models[0].sha256 }))); expect(b.places.get('m2')).toMatchObject({ dx: 3, turnDeg: 12 }); expect([b.measure, b.lost, b.files.map((f) => f.file.name).sort()]).toEqual(['m1', undefined, ['A.ifc', 'S.ifc']])
+  })
+  it('an old file does not say from where it was moved: it is told, not guessed', () => { const b = broughtOf(moved, files); expect([b.places.size, b.lost]).toEqual([0, ['m2']]); expect(sayingOf(b, 'p', got(), [])!.at(-1)!.set).toMatchObject({ lost: ['S'] }) })
+  it('another version with the same name does not inherit the place', async () => { const m = await markSet(moved, () => ({ bytes, c: null })), b = broughtOf(m, files.map((f) => ({ ...f, sha256: 'other' }))); expect([b.places.size, b.lost]).toEqual([0, ['m2']]) })
+  it('which ones are not here, and the ones that are not of the set come along', () => {
+    expect(whoIsHere(moved, [files[1]]).map((r) => r.status)).toEqual(['matched', 'missing']); expect(broughtOf(moved, [files[1], { file: file('Z.ifc') }]).files.map((f) => f.ref)).toEqual(['m1', 'more1']); expect([isSetName('Nave.ifcfed.json'), isSetName('a.json')]).toEqual([true, false])
   })
 })

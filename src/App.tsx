@@ -1542,7 +1542,8 @@ export default function App() {
       scene.setModelTransform(id, a.transform)
       viewerApiRef.current?.setModelTransform(a.transform, id)
     }
-    if (a.placing) void placeModelRef.current(id, a.placing)
+    // Only from a project of this browser: a file that comes from outside does not say this.
+    if (a.placing && togetherIn(window.location.search)) void placeModelRef.current(id, a.placing)
     if (a.placedByHand) scene.setPlacedByHand(id, true)
     useFederationStore.getState().setOpacity(id, a.opacity)
     if (!a.visible) {

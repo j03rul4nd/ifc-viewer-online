@@ -414,6 +414,55 @@ before looking, and it is what it says:
 And the small test: a house with 50 photos kept from before, and a structure 12 cm lower whose
 floors have other names. Before and after: 43 photos on the ground floor and 4 on the first.
 
+## From the viewer to a project, and back (step 3, built)
+
+Three ways in and out, only with the workspace, the round and the site on
+(`hasProjects()` in `lib/workspace/together-url.ts`). With any of them off there
+is no button, `/?together=` opens nothing, and the file of a set is written as
+always.
+
+- **Save as a project.** The files are taken from the memory of the viewer, not
+  asked again (`lib/workspace/from-viewer.ts`, `SaveAsProject.tsx`). A set stays
+  one set: `guessSet` never shares it out between projects. All of them go to a
+  project that exists only when all are of it; two buildings of one discipline
+  are two parts, never one the next version of the other.
+- **Open all together** (`/?together=<project>`, `open-together.ts`). The last
+  version of each discipline, from the files kept here, each where it goes.
+  The limit is on the sum, not on each file: 400 MB of IFC, or 150 MB when the
+  browser says that it has less than 8 GB. Over it, it is chosen which ones.
+  These two figures are a decision, not a measure: see "Not measured".
+- **The file of a set** (`.ifcfed.json`) dropped in the workspace. Alone, it says
+  which models are missing. It carries two things more now: `sha256` of each
+  model and `coordination`, what the loader had added to draw it.
+
+What is kept, and where: `position` rows (why `viewer`) and a new row `look`
+(`lk:<set>`): the views with their camera and cuts, colours, hidden ones and
+opacity, by discipline and not by file, so that it is still good for the next
+version. Older code ignores a kind that it does not know.
+
+**The metres.** The project is measured like the biggest of the models that
+nobody moved; if somebody moved them all, like the biggest one. What is kept of
+the others is where they were against that one (`placingIn`). If the project had
+the measuring one moved already, both moves count.
+
+**What is not kept is said**, on the page of the project: a model that was
+stretched or leaning; one that was moved according to an old file, that does not
+say from where; one that is another version of the file that was moved. None of
+them is guessed: they are where their file says.
+
+**The positions are written before the clashes are looked for**, or the first
+search would use the old ones.
+
+Two faults of step 2 that came out here, corrected: the turn is kept with nine
+decimals (a thousandth of a degree is 80 m at the coordinates of a map), and a
+model in local metres placed beside one of the map was drawn hundreds of
+kilometres away (`shiftFor`, `placeAll` in `lib/place-model.ts`). The kept data
+was right in both cases.
+
+Not measured: the limit in megabytes against a real computer with little memory;
+a set of more than two models in the app; two models of different coordinates in
+the app (only in tests).
+
 ## What the screen says that does not fit here
 
 A model in millimetres is not mended by moving it. Two buildings 300 km apart share no metres.

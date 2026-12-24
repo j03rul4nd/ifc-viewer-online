@@ -288,7 +288,7 @@ export default function FederationBar({ models, query, onQuery, layersOpen, onLa
           <SaveAsProject models={models} api={() => viewerApiRef.current} chipClass={`${chip} ${chipOff}`} />
         </React.Suspense>
       )}
-      <FederationFileControls variant="bar" models={models} chipClass={`${chip} ${chipOff}`} />
+      <FederationFileControls mark={hasProjects() ? async (m, l) => (await import('../lib/workspace/from-viewer')).markSet(m, (i) => (l[i] ? { bytes: modelRegistry.get(l[i].id)?.ifcBuffer, c: viewerApiRef?.current?.getModelCoordination(l[i].id) ?? null } : null)) : undefined} variant="bar" models={models} chipClass={`${chip} ${chipOff}`} />
 
       {viewsOpen && (
         <div className="rounded-md border border-[var(--border)] p-1.5 space-y-1">

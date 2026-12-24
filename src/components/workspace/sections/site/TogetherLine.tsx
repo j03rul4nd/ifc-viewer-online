@@ -3,6 +3,7 @@
 
 import { useMemo, useState } from 'react'
 import { thatFit, togetherLimit } from '../../../../lib/evidence/together'
+import { positionsOf } from '../../../../lib/evidence/positions'
 import { usePlaces } from '../../../../lib/evidence/rows'
 import { lookOf } from '../../../../lib/workspace/open-together'
 import { newest } from '../../../../lib/workspace/projects/lines'
@@ -21,13 +22,17 @@ export default function TogetherLine({ project }: { project: Project }) {
   const mb = (n: number): string => `${fmtInt(Math.max(1, Math.round(n / 1048576)))} MB`, sum = all.reduce((n, x) => n + x.bytes, 0), much = sum > limit
   const [mine, setMine] = useState<ReadonlySet<string> | null>(null), on = mine ?? new Set(thatFit(all, limit).map((x) => x.s)), picked = all.filter((x) => !much || on.has(x.s)), heavy = picked.reduce((n, x) => n + x.bytes, 0)
   if (all.length < 2) return null
-  const odd = (look?.odd ?? []).flatMap((s) => all.find((x) => x.s === s)?.name ?? [])
+  const those = (l: readonly string[] = []): string[] => l.flatMap((s) => all.find((x) => x.s === s)?.name ?? []), odd = those(look?.odd)
+  // Said until somebody puts it: a position of its own answers it.
+  const lost = those(look?.lost?.filter((s) => places !== 'loading' && !positionsOf(places.rows).has(s)))
   return (
     <div data-testid="project-together" className="grid gap-x-8 gap-y-3 py-5 border-t border-[var(--border)] sm:grid-cols-[minmax(0,1fr)_auto] items-start">
       <div className="min-w-0">
         <h3 className="text-[15px] font-medium">{t('All the models together')}</h3>
         <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{much ? t('Together they are {{mb}}, and the browser may close the tab. Choose the ones that you need.', { mb: mb(sum) }) : `${many('{{n}} model/{{n}} models', all.length)} · ${mb(sum)}`}</p>
+        {look && <p className="mt-1 text-[13.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{t('They open as they were in “{{name}}”.', { name: look.name })}</p>}
         {odd.length > 0 && <p className="mt-1 text-[13.5px]">{t('{{list}}: stretched or leaning in the viewer. That is not kept, and here it is as in its file.', { list: listText(lang, odd) })}</p>}
+        {lost.length > 0 && <p className="mt-1 text-[13.5px]">{t('{{list}}: moved in the viewer, but the file of the set does not say from where, or it is another version. Here it is as in its file.', { list: listText(lang, lost) })}</p>}
         {much && <ul className="mt-2 grid gap-x-6 sm:grid-cols-2">{all.map((x) => <li key={x.s}><label className="flex items-center gap-2.5 min-h-[44px] sm:min-h-[32px] text-[14px]"><input type="checkbox" className="w-[18px] h-[18px] accent-[var(--accent)]" checked={on.has(x.s)} onChange={() => { const n = new Set(on); if (!n.delete(x.s)) n.add(x.s); setMine(n) }} /><span className="min-w-0 truncate">{x.name}</span><span className="text-[var(--text-dim)] tabular-nums">{mb(x.bytes)}</span></label></li>)}</ul>}
         {much && heavy > limit && <p role="status" className="mt-1 text-[13.5px] text-[var(--danger)]">{t('{{mb}} chosen: more than this browser usually holds.', { mb: mb(heavy) })}</p>}
       </div>

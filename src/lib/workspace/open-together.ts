@@ -20,15 +20,16 @@ export function lookOf(rows: readonly Row[]): Look | null {
   const l = rows.flatMap((r) => { const v = r.kind === 'look' ? (valueOf(r as unknown as Row<'look'>) as Look | null) : null; return v?.manifest?.models && v.of ? [{ v, at: r.said.reduce((m, s) => (s.at > m ? s.at : m), '') }] : [] })
   return l.sort((a, b) => (a.at < b.at ? 1 : -1))[0]?.v ?? null
 }
+const own = (projectId: string): string => `pj:${projectId}:`, viewId = (projectId: string, id: string): string => (own(projectId) + id).slice(0, 64)
 /** What the viewer is told: today's files, and what was said of each discipline. */
 export function togetherOf(project: Pick<Project, 'id' | 'name'>, versions: readonly Delivery[], look: Look | null, moves: ReadonlyMap<string, import('../evidence/fit').Placing>, now = new Date().toISOString()): FederationManifestV1 {
   const refOf = new Map(versions.map((d, i) => [streamOf(d), `m${i + 1}`])), was = new Map(Object.entries(look?.of ?? {}).map(([ref, s]) => [s, look!.manifest.models.find((m) => m.refId === ref)]))
   const map = <V>(r: Record<string, V>): Record<string, V> => Object.fromEntries(Object.entries(r).flatMap(([ref, v]) => { const n = refOf.get(look!.of[ref]); return n ? [[n, v]] : [] }))
-  const views = (look?.manifest.presentation.views ?? []).map((v): ManifestView => ({ ...v, visible: map(v.visible), opacity: map(v.opacity) }))
+  const views = (look?.manifest.presentation.views ?? []).map((v): ManifestView => ({ ...v, id: viewId(project.id, v.id), visible: map(v.visible), opacity: map(v.opacity) }))
   return {
     kind: 'ifcv.federation', version: 1, id: project.id, name: project.name, createdAt: now, updatedAt: now, app: { build: '' },
     models: versions.map((d) => { const m = was.get(streamOf(d)), p = moves.get(streamOf(d)); return { refId: refOf.get(streamOf(d))!, fileName: d.fileName, size: d.size, visible: m?.visible ?? true, parked: false, opacity: m?.opacity ?? 1, ...(m?.discipline ? { discipline: m.discipline } : {}), ...(signOf(p) ? { placing: p } : {}) } }),
-    presentation: { colorByDiscipline: look?.manifest.presentation.colorByDiscipline ?? false, views, ...(look?.manifest.presentation.activeViewId ? { activeViewId: look.manifest.presentation.activeViewId } : {}) },
+    presentation: { colorByDiscipline: look?.manifest.presentation.colorByDiscipline ?? false, views, ...(look?.manifest.presentation.activeViewId ? { activeViewId: viewId(project.id, look.manifest.presentation.activeViewId) } : {}) },
   }
 }
 
@@ -41,7 +42,9 @@ export async function openTogether(projectId: string, only: readonly string[] | 
   if (!files.length) return 'none'
   // The one that measured goes first: the viewer draws the others around it.
   const m = togetherOf(project, versions.map((d) => ({ ...d, size: there.get(d.id) ?? d.size })), look, moves)
-  const { restoreAndReport } = await import('../federation-restore')
+  const [{ restoreAndReport }, { useFederationStore }] = await Promise.all([import('../federation-restore'), import('../../stores/federationStore')])
+  // The list of views is of the viewer, and the ones of this project come in each time: the ones of the last time go out.
+  useFederationStore.setState((s) => ({ views: s.views.filter((v) => !v.id.startsWith(own(projectId))) }))
   await restoreAndReport(m, files, 'library')
   return 'ok'
 }
