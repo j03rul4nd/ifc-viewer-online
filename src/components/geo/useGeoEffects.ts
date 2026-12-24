@@ -210,7 +210,9 @@ export function useGeoEffects(
       geo.setPerformanceCallback((v) => {
         const s = useGeoStore.getState()
         s.setPerf(v)
-        if (s.contextDetail !== level) { level = s.contextDetail; tooSlow = createAutoLevelJudge() }
+        // While the city is being built the frames say how busy the page is, not how heavy the view.
+        const building = s.buildingsStatus === 'loading' || s.terrainStatus === 'loading' || s.sceneReport?.phase === 'building'
+        if (building || s.contextDetail !== level) { level = s.contextDetail; tooSlow = createAutoLevelJudge(); return }
         if (!tooSlow(v.fps) || !detailIsAutomatic() || !s.adaptiveQuality || !s.buildingsEnabled) return
         const next = s.autoDowngradeBlocked.includes(level) ? null : lowerDetail(level)
         if (!next) return
@@ -233,7 +235,7 @@ export function useGeoEffects(
   useEffect(() => {
     if (!slow || !adaptiveQuality || mapMode !== 'on') return
     const s = useGeoStore.getState()
-    if (!s.buildingsEnabled) return
+    if (!s.buildingsEnabled || s.sceneReport?.phase === 'building') return
     if (s.autoDowngradeBlocked.includes(s.contextDetail)) return
     const next = lowerDetail(s.contextDetail)
     if (!next) return

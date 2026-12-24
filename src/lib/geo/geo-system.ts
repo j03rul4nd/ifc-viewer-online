@@ -48,7 +48,7 @@ import { buildVehicleLayer } from './props-scene'
 import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
-import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
+import { yieldToMain, precompile, uploadGeometry, deviceBudget } from './render-scheduler'
 import { landmarksIn, landmarksByPosition, loadLandmark, buildLandmarkLayer, replacedFeatureIds, type Landmark } from './landmarks'
 import { buildBuildingContactSliced, createContactMaterial } from './building-contact'
 import { barcelonaFabricSliced, barcelonaFacadeAt } from './barcelona-fabric'
@@ -235,6 +235,9 @@ const NEAR_MOTION_M = 60
  * next begins, so what makes a site recognisable is on screen first — and, the
  * budget being admitted in this same order, is what a tight budget keeps.
  */
+/** The district waits this long, at most, for the far city to step aside. */
+const HANDOVER_CAP_MS = 4_000
+
 const BUILD_PHASES: ReadonlyArray<ReadonlyArray<LayerKey>> = [
   ['building'],
   ['green', 'sand', 'rock', 'water'],
@@ -1029,6 +1032,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** Vertex slices of the merged buildings mesh, for hit-testing. */
   let buildingRanges: BuildingRange[] = []
   let buildingsMesh: THREE.Mesh | null = null
+  /** The district's own layers are on screen; until then the far city's cells draw it. */
+  let districtShown = false
+  /** A built scene about to take the cells' place. */
+  let handover: ScenePrelude | null = null
   let hoverCallback: ((info: ContextHover | null) => void) | null = null
   let hoverAttached: ((e: PointerEvent) => void) | null = null
   /** Last thing reported, so an unchanged hover does not re-render the UI. */
@@ -2806,6 +2813,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const phases = BUILD_PHASES.filter((phase) => phase.some((k) => targets.has(k) || full))
     let estimated = full ? 0 : lastEstimated
     let done = 0
+    // Swapped in as one picture when something already stands in for it: the
+    // blocks used to come first, on bare ground, and their streets seconds
+    // later. Over an empty view each phase still goes up as it is ready, and so
+    // it does on a phone, which has no room for two districts at once.
+    const together = full && !isMemoryConstrained()
+      && (layerObjects.size > 0 || (cityLod?.stats().cells ?? 0) > 0)
+    const waiting: Array<{ staged: StagedLayer[]; drop: LayerKey[] }> = []
+    const abandon = (): null => {
+      for (const w of waiting) for (const l of w.staged) disposeObjects(l.objects)
+      return null
+    }
 
     for (const phase of BUILD_PHASES) {
       const build = phase.filter((k) => targets.has(k))
@@ -2818,7 +2836,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // so it is solved here, after the blocks and the ground are on screen,
       // rather than in front of everything. Once per prelude.
       if (!prelude.verticalSolved && build.some((k) => NEEDS_VERTICAL.has(k))) {
-        if (!await solveVertical(prelude, alive)) return null
+        if (!await solveVertical(prelude, alive)) return abandon()
       }
 
       const staged: StagedLayer[] = []
@@ -2829,7 +2847,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           if (out === undefined) {
             // A sliced builder saw the build superseded and stopped.
             for (const l of staged) disposeObjects(l.objects)
-            return null
+            return abandon()
           }
           staged.push({ key, ...out, triangles: countTriangles(out.objects), ms: performance.now() - t0, failed: false })
         } catch (err) {
@@ -2837,17 +2855,27 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           staged.push({ key, objects: [], triangles: 0, ms: performance.now() - t0, failed: true })
         }
       }
-      if (!alive()) { for (const l of staged) disposeObjects(l.objects); return null }
+      if (!alive()) { for (const l of staged) disposeObjects(l.objects); return abandon() }
 
       // Each phase's shader programs are compiled in parallel
       // (KHR_parallel_shader_compile) before it joins the scene, so no first
       // frame freezes on a compile. The blocks go straight on: they are what a
       // site view is read by, and they are wanted on screen NOW.
-      if (phase[0] !== 'building') {
+      if (together || phase[0] !== 'building') {
         const holder = new THREE.Group()
         for (const l of staged) for (const o of l.objects) holder.add(o)
         if (holder.children.length > 0) await precompile(ctx.renderer, holder, ctx.getActiveCamera(), ctx.scene)
-        if (!alive()) { for (const l of staged) disposeObjects(l.objects); return null }
+        // All of it on the GPU before the swap, or the swap is one long frame.
+        if (together && alive()) await uploadGeometry(ctx.renderer, holder, alive)
+        if (!alive()) { for (const l of staged) disposeObjects(l.objects); return abandon() }
+      }
+      if (together) {
+        waiting.push({ staged, drop })
+        done++
+        emitReport('building', done / Math.max(1, phases.length))
+        await yieldToMain()
+        if (!alive()) return abandon()
+        continue
       }
 
       for (const key of drop) {
@@ -2861,6 +2889,26 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       await yieldToMain()
       if (!alive()) return null
     }
+
+    if (together) {
+      // The far city's cells draw the district until now: they are built again
+      // without it first, and both change in the same frame.
+      const swapCells = districtShown || !cityLod ? null : cityLod
+      if (swapCells) {
+        handover = prelude
+        swapCells.hold()
+        await swapCells.settled(HANDOVER_CAP_MS)
+        handover = null
+      }
+      if (!alive()) { swapCells?.release(); return abandon() }
+      for (const w of waiting) {
+        for (const key of w.drop) { removeLayer(key); layerStats.delete(key) }
+        const est = commitPhase(w.staged, gate)
+        if (est !== null) estimated = est
+      }
+      swapCells?.release()
+    }
+    districtShown = true
 
     // Detail groups may have been constructed while their parent layer was
     // off, or left out by the budget.
@@ -3375,6 +3423,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** Everything the pipeline put in the scene, gone. */
   function clearScene(): void {
     clearLayers()
+    districtShown = false
     buildingRanges = []
     buildingsMesh = null
   }
@@ -3877,7 +3926,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const anchorN = latLonToNormalized(placement.lat, placement.lon)
     const halfN = BUILDINGS_HALF_SIZE_M / geoRoot.scale.x
     // (Features kept from another anchor do not count: nothing is drawn here.)
-    const districtHere = !!osmFeatures && osmFeatures.length > 0
+    const districtHere = (districtShown || handover !== null) && !!osmFeatures && osmFeatures.length > 0
       && osmCache?.key === siteKey(placement.lat, placement.lon)
     if (districtHere && on) followDistrict(focusNx, focusNy, distanceM)
     const boxes = districtHere
@@ -3902,9 +3951,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // The ways the district draws past those boxes, and the height each stops at.
     // Which blocks, not how many: one can take another's place.
     const boxesKey = boxes.map((b) => `${b.minNx},${b.minNy}`).join()
-    if (lastPrelude !== ownedFrom.prelude || boxesKey !== ownedFrom.boxes) {
-      ownedFrom = { prelude: lastPrelude, boxes: boxesKey }
-      cityLod.setOwnedStreets(lastPrelude && districtHere ? ownedStreets(lastPrelude.features, lastPrelude.opts.vertical ?? null, boxes) : [])
+    const drawn = handover ?? lastPrelude
+    if (drawn !== ownedFrom.prelude || boxesKey !== ownedFrom.boxes) {
+      ownedFrom = { prelude: drawn, boxes: boxesKey }
+      cityLod.setOwnedStreets(drawn && districtHere ? ownedStreets(drawn.features, drawn.opts.vertical ?? null, boxes) : [])
     }
     const frame = bareGroundFrame()
     cityLod.update(

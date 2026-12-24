@@ -99,6 +99,15 @@ export interface CityLod {
   update(view: CityView | null, ground: CityLodGround | null, anchor: { lat: number; lon: number }): void
   /** Buildings are appearing: draw every frame. */
   changing(): boolean
+  /**
+   * From here until release() what comes back from the worker waits: the cells
+   * on screen stay as they are while the ones that replace them are built.
+   */
+  hold(): void
+  /** Everything the present boxes and ground ask for is built, or `capMs` has passed. */
+  settled(capMs: number): Promise<void>
+  /** Put up all that waited, in this same frame. */
+  release(): void
   /** The WebGL context came back: three has no arrays to re-upload, rebuild. */
   contextRestored(): void
   stats(): CityLodStats
@@ -227,6 +236,7 @@ export function createCityLod(): CityLod {
   let told: { key: unknown; version: number } | null = null
   let anchor = { lat: 0, lon: 0 }
   let disposed = false
+  let held: Array<{ msg: CellResponse; asked: Asked }> | null = null
 
   function ensureWorker(): Worker {
     if (worker) return worker
@@ -260,6 +270,7 @@ export function createCityLod(): CityLod {
     inFlight.clear()
     pending.clear()
     arrived.length = 0
+    if (held) held = []
     failedUntil.clear()
     plan = new Map()
     lastPlan = -Infinity
@@ -422,6 +433,12 @@ export function createCityLod(): CityLod {
     ensureWorker().postMessage({ ...msg, offline: isNetOffline() })
   }
 
+  /** What the plan draws around boxes or on a ground that no longer hold. */
+  function stale(w: CityUnit): boolean {
+    const unit = units.get(w.key)
+    return !unit || unit.lod !== w.lod || unit.groundKey !== (ground?.key ?? null) || unit.cut !== cutOf(w)
+  }
+
   /** Step the meshes that are dissolving in. Every frame, a handful at most. */
   function fade(now: number): void {
     for (const unit of units.values()) {
@@ -508,6 +525,7 @@ export function createCityLod(): CityLod {
       ground = nextGround
       const now = performance.now()
       fade(now)
+      if (held) held.push(...arrived.splice(0))
       const next = arrived.shift()
       if (next) place(next.msg, next.asked)
       if (now - lastPlan < PLAN_EVERY_MS) return
@@ -520,14 +538,15 @@ export function createCityLod(): CityLod {
         : []
       const wanted = planUnits(admitted)
       plan = new Map(wanted.map((u) => [u.key, u]))
-      const groundKey = ground?.key ?? null
       for (const w of wanted) {
         const unit = units.get(w.key)
         if (unit) unit.lastWanted = now
-        if (unit && unit.lod === w.lod && unit.groundKey === groundKey && unit.cut === cutOf(w)) continue
+        if (!stale(w)) continue
+        // Built already, waiting for release().
+        if (held?.some((h) => h.asked.unit.key === w.key && h.asked.unit.lod === w.lod && h.asked.cut === cutOf(w))) continue
         const flying = inFlight.get(w.key)
         if (flying && flying.lod === w.lod) continue
-        if (pending.size >= MAX_IN_FLIGHT || inFlight.size >= MAX_IN_FLIGHT + MAX_WAITING) continue
+        if (pending.size >= MAX_IN_FLIGHT || inFlight.size >= MAX_IN_FLIGHT + MAX_WAITING + (held?.length ?? 0)) continue
         if ((failedUntil.get(w.key) ?? 0) > now) continue
         request(w)
       }
@@ -545,6 +564,26 @@ export function createCityLod(): CityLod {
       if (arrived.length > 0) return true
       for (const u of units.values()) if (u.bornAt !== null) return true
       return false
+    },
+
+    hold() { held ??= [] },
+
+    async settled(capMs) {
+      const until = performance.now() + capMs
+      // One plan with the new boxes must have run before the answer means anything.
+      const asked = lastPlan
+      while (!disposed && held && performance.now() < until) {
+        await new Promise((r) => setTimeout(r, 30))
+        const ready = [...plan.values()].every((w) => !stale(w) || (failedUntil.get(w.key) ?? 0) > performance.now()
+          || held?.some((h) => h.asked.unit.key === w.key && h.asked.cut === cutOf(w)))
+        if (lastPlan > Math.max(asked, 0) && ready) return
+      }
+    },
+
+    release() {
+      const waiting = held ?? []
+      held = null
+      for (const h of waiting) if (h.asked.generation === generation) place(h.msg, h.asked)
     },
 
     contextRestored() { reset() },
