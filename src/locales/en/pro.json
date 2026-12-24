@@ -533,7 +533,7 @@
       "s1t": "Open an IFC or load the demo model",
       "s1d": "It runs in your browser: the file is not uploaded unless you choose to.",
       "s2t": "Validate it and read its Health Score",
-      "s2d": "44 rules and IDS, with a guide to fix each issue.",
+      "s2d": "45 rules and IDS, with a guide to fix each issue.",
       "s3t": "Issue a verifiable certificate",
       "s3d": "From the export dialog while signed in. It will appear here.",
       "cta": "Open the viewer",

@@ -2,6 +2,7 @@
 // Needs the local WordPress from ../docker-compose.yml with the demo posts, and Edge.
 //   node integrations/wordpress/wp-org-assets/make-assets.mjs <post-id> <twin-post-id>
 import { chromium } from 'playwright-core'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -11,7 +12,8 @@ const wp = 'http://localhost:8088'
 const user = process.env.WP_USER || 'admin'
 const pass = process.env.WP_PASS
 const accent = '#0A8481'
-const logo = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="${accent}"/><path d="M8 22 L16 8 L24 22 Z M12 22 L16 15 L20 22" stroke="white" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>`
+const seal = readFileSync(join(out, '../../../public/brand/logo-512.webp')).toString('base64')
+const logo = (size) => `<img src="data:image/webp;base64,${seal}" width="${size}" height="${size}" alt="">`
 const viewer = 'https://www.ifcvieweronline.eu/?embed=1&ui=kiosk&validate=0&view=iso&map=terrain,buildings&look=golden&model=' +
   ['catalunya-mobility-hub', 'fonts-bessones'].map((m) => `https://www.ifcvieweronline.eu/models/barcelona-catalunya/${m}.ifc`).join(',')
 
@@ -29,9 +31,7 @@ async function shoot(name, width, height, html) {
   await page.close()
 }
 
-const icon = (s) => `<body style="margin:0">${logo(s)}</body>`
-await shoot('icon-128x128.png', 128, 128, icon(128))
-await shoot('icon-256x256.png', 256, 256, icon(256))
+// icon-128x128.png and icon-256x256.png are renders of the seal, not drawn here (docs/LOGO.md).
 
 // The banner's 3D half is a real capture of the viewer, taken at the banner's size.
 async function capture(width, height) {

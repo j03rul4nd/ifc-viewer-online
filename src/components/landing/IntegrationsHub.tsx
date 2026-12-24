@@ -100,7 +100,7 @@ export default function IntegrationsHub({ lang }: { lang: string }) {
   return (
     <section
       id="integrations"
-      className="border-t border-[var(--border)] py-14 sm:py-[90px] px-4 sm:px-7 scroll-mt-16"
+      className="border-t border-[var(--border)] py-9 sm:py-[90px] px-4 sm:px-7 scroll-mt-16"
       aria-labelledby="integrations-heading"
     >
       <div className="max-w-[1200px] mx-auto">
@@ -114,7 +114,7 @@ export default function IntegrationsHub({ lang }: { lang: string }) {
         </h2>
         <p className="text-[14px] sm:text-[15px] text-[var(--text-dim)] leading-[1.55] m-0 max-w-[640px]">{c.body}</p>
 
-        <div className="mt-9 sm:mt-12 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 lg:gap-12 items-start">
+        <div className="mt-6 sm:mt-12 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 lg:gap-12 items-start">
           {/* SDK: the one integration anyone can use today. */}
           <div>
             <h3 className="text-[18px] font-semibold tracking-[-0.01em] m-0 mb-4">{c.sdkTitle}</h3>
@@ -177,7 +177,7 @@ export default function IntegrationsHub({ lang }: { lang: string }) {
             <div role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-tab-${tab}`}>
               <pre
                 tabIndex={0}
-                className="m-0 p-4 whitespace-pre-wrap [overflow-wrap:anywhere] text-[13px] leading-[1.65] font-mono text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]"
+                className="m-0 p-4 max-h-[176px] sm:max-h-none overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere] text-[13px] leading-[1.65] font-mono text-[var(--text)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 <code>
                   {highlight(code).map((tk, i) => (
@@ -193,19 +193,19 @@ export default function IntegrationsHub({ lang }: { lang: string }) {
         </div>
 
         {/* Every integration, with an honest status. */}
-        <ul className="lp-card-grid list-none m-0 mt-10 sm:mt-14 p-0 grid sm:grid-cols-2 lg:grid-cols-3 rounded-xl border border-[var(--border)] overflow-hidden">
+        <ul className="lp-card-grid list-none m-0 mt-8 sm:mt-14 p-0 grid grid-cols-2 lg:grid-cols-3 rounded-xl border border-[var(--border)] overflow-hidden">
           {INTEGRATION_ORDER.map((id) => {
             const item = INTEGRATIONS[id]
             const Icon = Icons[item.icon]
             const copy = c.items[id]
             return (
-              <li key={id} className="flex flex-col gap-2 p-5 sm:p-6 min-w-0">
+              <li key={id} className="flex flex-col gap-1.5 sm:gap-2 p-4 sm:p-6 min-w-0">
                 <h3 className="flex items-center gap-2.5 m-0 text-[15px] font-semibold text-[var(--text)]">
                   <span className="text-[var(--text-dim)] shrink-0" aria-hidden="true"><Icon size={17} /></span>
                   <span className="[overflow-wrap:anywhere]">{item.name}</span>
                 </h3>
-                <p className="m-0 text-[14px] leading-[1.55] text-[var(--text-dim)] flex-1">{copy.value}</p>
-                <div className="mt-1 flex items-center justify-between gap-3 flex-wrap">
+                <p className="m-0 text-[13px] sm:text-[14px] leading-[1.5] sm:leading-[1.55] text-[var(--text-dim)] flex-1">{copy.value}</p>
+                <div className="mt-1 flex items-center justify-between gap-x-3 gap-y-1.5 flex-wrap">
                   <IntegrationLink item={item} cta={copy.cta} notify={c.notify} lang={hl} />
                   <StatusBadge status={item.status} label={c.status[item.status]} />
                 </div>

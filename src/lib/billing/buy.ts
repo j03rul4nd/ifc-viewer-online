@@ -8,13 +8,10 @@
 // file computes is only what the buyer reads before leaving for Stripe.
 
 import { PRICES } from '../pricing/plans'
-import { MAX_PROJECTS_ONLINE } from '../pricing/checkout'
 import type { CheckoutOrder, FounderStatus } from '../cloud/account-client'
 import { BILLING_BUY_PATH, isBuyPlan, type BuyPlan } from './billing-paths'
 
 export { BILLING_BUY_PATH, BUY_PLANS, isBillingBuyPath, isBuyPlan, type BuyPlan } from './billing-paths'
-
-const clampProjects = (n: number) => Math.min(MAX_PROJECTS_ONLINE, Math.max(1, Math.round(Number.isFinite(n) ? n : 1)))
 
 /**
  * The order a /billing/buy URL asks for. Unknown or missing values fall back
@@ -26,7 +23,6 @@ export function parseBuyParams(search: string): CheckoutOrder {
   const interval = p.get('interval') === 'month' ? 'month' : 'year'
   if (plan === 'report') return { plan, pack: p.get('pack') === 'single' ? 'single' : 'pack5' }
   if (plan === 'api') return { plan, interval: 'month' }
-  if (plan === 'project') return { plan, interval, projects: clampProjects(Number(p.get('projects') ?? 1)) }
   return { plan, interval }
 }
 
@@ -34,7 +30,6 @@ export function parseBuyParams(search: string): CheckoutOrder {
 export function billingBuyUrl(order: CheckoutOrder): string {
   const p = new URLSearchParams({ plan: order.plan })
   if (order.plan === 'pro' || order.plan === 'project') p.set('interval', order.interval)
-  if (order.plan === 'project' && order.projects > 1) p.set('projects', String(clampProjects(order.projects)))
   if (order.plan === 'report') p.set('pack', order.pack)
   return `${BILLING_BUY_PATH}?${p.toString()}`
 }
@@ -60,12 +55,10 @@ export function orderPrice(order: CheckoutOrder): OrderPrice {
       return order.interval === 'year'
         ? { amountEur: PRICES.pro.yearly, every: 'year', twelveMonthlyEur: PRICES.pro.monthly * 12 }
         : { amountEur: PRICES.pro.monthly, every: 'month', twelveMonthlyEur: null }
-    case 'project': {
-      const n = clampProjects(order.projects)
+    case 'project': // one price per company, whatever the number of projects
       return order.interval === 'year'
-        ? { amountEur: PRICES.project.yearly * n, every: 'year', twelveMonthlyEur: PRICES.project.monthly * 12 * n }
-        : { amountEur: PRICES.project.monthly * n, every: 'month', twelveMonthlyEur: null }
-    }
+        ? { amountEur: PRICES.project.yearly, every: 'year', twelveMonthlyEur: PRICES.project.monthly * 12 }
+        : { amountEur: PRICES.project.monthly, every: 'month', twelveMonthlyEur: null }
   }
 }
 

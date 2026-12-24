@@ -12,7 +12,7 @@ import { TOURS } from '../../lib/workspace-tours/tours'
 describe('estimated gain', () => {
   it('costs are our list prices from D-370', () => {
     expect(planMonthlyEur('pro')).toBe(24)
-    expect(planMonthlyEur('team')).toBe(119) // Project, one active project, billed yearly
+    expect(planMonthlyEur('team')).toBe(119) // Project, all the projects, billed yearly
   })
 
   it('defaults: 12 models × 2.5 h → 17.7 h and €797 a month', () => {

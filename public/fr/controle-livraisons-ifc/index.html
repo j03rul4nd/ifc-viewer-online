@@ -54,7 +54,7 @@
     {
       "@type": "VideoObject",
       "name": "Démo du contrôle des livraisons IFC",
-      "description": "Chaque semaine vous recevez des maquettes IFC des sous-traitants, et chaque semaine vous en renvoyez la moitié. Définissez une fois ce que vous exigez : classification, noms et propriétés par lot, en IDS. Partagez-le en lien. Le sous-traitant vérifie avant d'envoyer, gratuitement et sans rien téléverser. Vous ne recevez que ce qui passe, avec son rapport. Les éléments en échec sont montrés dans la maquette. Tout reste dans l'historique du projet : qui a livré quoi, quand et avec quel résultat. 149 € par mois et par projet. Demandez l'une des cinq places pilotes.",
+      "description": "Chaque semaine vous recevez des maquettes IFC des sous-traitants, et chaque semaine vous en renvoyez la moitié. Définissez une fois ce que vous exigez : classification, noms et propriétés par lot, en IDS. Partagez-le en lien. Le sous-traitant vérifie avant d'envoyer, gratuitement et sans rien téléverser. Vous ne recevez que ce qui passe, avec son rapport. Les éléments en échec sont montrés dans la maquette. Tout reste dans l'historique du projet : qui a livré quoi, quand et avec quel résultat. 149 € par mois, tous vos projets inclus. Demandez l'une des cinq places pilotes.",
       "thumbnailUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-poster-fr.jpg",
       "contentUrl": "https://www.ifcvieweronline.eu/videos/offer/delivery-demo-fr.webm",
       "uploadDate": "2026-12-04",
@@ -340,7 +340,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -557,9 +557,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/fr/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/fr/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="Menu principal">
-        <details class="sn-d"><summary class="sn-s">Produit<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/validateur-ifc-en-ligne/"><span>Validateur IFC</span><small>44 règles, IDS et Health Score</small></a></li><li><a href="/fr/editeur-ifc-en-ligne/"><span>Éditeur IFC</span><small>Corriger noms, propriétés et GUID</small></a></li><li><a href="/fr/integrations/"><span>Intégrations</span><small>WordPress, Shopify et logiciels de bureau</small></a></li><li><a href="/sdk/fr/"><span>SDK développeurs</span><small>La visionneuse dans votre application</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Produit<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/validateur-ifc-en-ligne/"><span>Validateur IFC</span><small>45 règles, IDS et Health Score</small></a></li><li><a href="/fr/editeur-ifc-en-ligne/"><span>Éditeur IFC</span><small>Corriger noms, propriétés et GUID</small></a></li><li><a href="/fr/integrations/"><span>Intégrations</span><small>WordPress, Shopify et logiciels de bureau</small></a></li><li><a href="/sdk/fr/"><span>SDK développeurs</span><small>La visionneuse dans votre application</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s sn-here">Solutions<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/pour-entreprises-generales/"><span>Entreprises générales</span><small>Ne vérifiez que les modèles conformes</small></a></li><li><a href="/fr/pour-bureaux-etudes/"><span>Bureaux d’études</span><small>Des maquettes acceptées du premier coup</small></a></li><li><a href="/fr/controle-livraisons-ifc/" aria-current="page"><span>Contrôle des livraisons</span><small>Vos exigences dans un seul lien</small></a></li><li><a href="/fr/cde-leger-bureau-bim/"><span>CDE léger</span><small>Fichiers, rôles et recherche pour petites équipes</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Ressources<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/fix/"><span>Guides de correction</span><small>Ce que signifie chaque erreur et sa solution</small></a></li><li><a href="/fr/blog/"><span>Blog</span><small>Articles pratiques sur l’IFC et le BIM</small></a></li><li><a href="/fr/exemples-visionneuse-ifc/"><span>Exemples</span><small>De vraies maquettes à ouvrir et explorer</small></a></li><li><a href="/fr/videos/"><span>Vidéos</span><small>De courts clips de l’espace de travail</small></a></li><li><a href="/fr/help/"><span>Aide</span><small>Guides de l’espace de travail payant</small></a></li></ul></div></details>
         <a class="sn-s" href="/fr/tarifs/">Tarifs</a>
@@ -650,7 +650,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <li>Partagez-le en lien. Le sous-traitant vérifie avant d'envoyer, gratuitement et sans rien téléverser.</li>
             <li>Vous ne recevez que ce qui passe, avec son rapport. Les éléments en échec sont montrés dans la maquette.</li>
             <li>Tout reste dans l'historique du projet : qui a livré quoi, quand et avec quel résultat.</li>
-            <li>149 € par mois et par projet. Demandez l'une des cinq places pilotes.</li>
+            <li>149 € par mois, tous vos projets inclus. Demandez l'une des cinq places pilotes.</li>
           </ol>
         </details>
       </div>
@@ -711,7 +711,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tbody class="out" aria-live="polite">
             <tr><th scope="row">Heures de vérification récupérables chaque mois</th><td class="num" id="roi-h">–</td><td class="why"></td></tr>
             <tr><th scope="row">Ce que coûtent ces heures</th><td class="num" id="roi-m">–</td><td class="why"></td></tr>
-            <tr><th scope="row">Offre Projet</th><td class="num">−149 €</td><td class="why">Plan Project : 149 € par mois et par projet actif.</td></tr>
+            <tr><th scope="row">Offre Projet</th><td class="num">−149 €</td><td class="why">Plan Project : 149 € par mois, tous vos projets inclus.</td></tr>
             <tr class="total"><th scope="row">Après le plan Project</th><td class="num" id="roi-n">–</td><td class="why"></td></tr>
             </tbody>
           </table>
@@ -728,7 +728,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="section">
       <div class="container">
         <p class="label">Prix</p>
-        <h2>Un prix par projet actif</h2>
+        <h2>Un prix, tous vos projets</h2>
         <div class="table-wrap"><table class="facts">
           <tbody>
             <tr><th scope="row">Project</th><td><strong>149 € / mois (119 € en facturation annuelle)</strong></td><td>5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), 150 vérifications par mois, historique du projet et rapports partagés</td></tr>

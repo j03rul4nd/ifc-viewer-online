@@ -157,7 +157,7 @@
   "Supplier": "協力会社",
   "Supplier view": "協力会社ビュー",
   "Suppliers": "協力会社",
-  "Suppliers check against your requirements for free; you receive only what complies. {{price}} a month per project, {{unlimited}} unlimited.": "協力会社は要件に対して無料でチェックし、適合したものだけが届きます。1 プロジェクトあたり月額 {{price}}、{{unlimited}} 無制限。",
+  "Suppliers check against your requirements for free; you receive only what complies. {{price}} a month for all your projects, {{unlimited}} for a larger team.": "協力会社は要件に対して無料でチェックし、適合したものだけが届きます。全プロジェクト込みで月額 {{price}}、より大きなチームは {{unlimited}}。",
   "That entry or one before it was changed after it was written. Entries after it cannot be trusted.": "このエントリまたはそれ以前のエントリが、記録後に変更されました。以降のエントリは信頼できません。",
   "The decision was not saved": "判定は保存されませんでした",
   "The file could not be read": "ファイルを読み込めませんでした",

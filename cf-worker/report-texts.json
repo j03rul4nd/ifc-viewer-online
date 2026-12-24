@@ -1,5 +1,5 @@
 {
- "ruleCount": 44,
+ "ruleCount": 45,
  "langs": {
   "en": {
    "badge": "Shared report",
@@ -83,7 +83,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "Wrong container",
-     "Containment in IfcSite is schema-valid, and pipes, external works and site furniture on the site are fine. This is flagged only when (a) an IFC2x3/IFC4 building model has building-only elements (walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings, furniture) directly in IfcSite: move them to a storey; or (b) the model has an IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility or IfcFacility and elements sit loose on the site: assign them to that facility or one of its parts.",
+     "Containment in IfcSite is schema-valid, and pipes, external works and site furniture on the site are fine. This is flagged only when (a) an IFC2x3/IFC4 building model has building-only elements (walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings, furniture) directly in IfcSite: move them to a storey; or (b) the model has an IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility or IfcFacility and elements sit loose on the site: assign them to that facility or one of its parts. In IFC 4.3, an IfcAlignment must not be contained in any spatial element: aggregate it to IfcProject and only reference it from the site or facility.",
      "fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -266,6 +266,11 @@
      "Order storeys so their Elevation rises from bottom to top — out-of-order levels confuse section/plan tools and reviewers.",
      "fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Element without 3D shape",
+     "Export the model again with its 3D geometry, so every physical element carries a shape. Ignore this if the file is meant to carry data only (COBie, schedules).",
+     "fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -360,7 +365,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "Contenedor incorrecto",
-     "Contener elementos en IfcSite es válido según el esquema, y las tuberías, la urbanización y el mobiliario exterior en el emplazamiento están bien. Solo se avisa cuando (a) un modelo de edificio IFC2x3/IFC4 tiene elementos propios del edificio (muros, forjados, puertas, ventanas, cubiertas, escaleras, pilares, vigas, revestimientos, mobiliario) directamente en IfcSite: muévelos a una planta; o (b) el modelo tiene un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility y hay elementos sueltos en el emplazamiento: asígnalos a esa instalación o a una de sus partes.",
+     "Contener elementos en IfcSite es válido según el esquema, y las tuberías, la urbanización y el mobiliario exterior en el emplazamiento están bien. Solo se avisa cuando (a) un modelo de edificio IFC2x3/IFC4 tiene elementos propios del edificio (muros, forjados, puertas, ventanas, cubiertas, escaleras, pilares, vigas, revestimientos, mobiliario) directamente en IfcSite: muévelos a una planta; o (b) el modelo tiene un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility y hay elementos sueltos en el emplazamiento: asígnalos a esa instalación o a una de sus partes. En IFC 4.3, un IfcAlignment no debe estar contenido en ningún elemento espacial: agrégalo a IfcProject y solo refiérelo desde el emplazamiento o la instalación.",
      "es/fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -543,6 +548,11 @@
      "Ordena las plantas para que su Elevation crezca de abajo arriba — las cotas desordenadas confunden a las herramientas de sección/plano y a los revisores.",
      "es/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Elemento sin forma 3D",
+     "Vuelve a exportar el modelo con su geometría 3D para que cada elemento físico tenga forma. Ignóralo si el archivo solo debe llevar datos (COBie, listados).",
+     "es/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Booleano guardado como texto",
      "",
@@ -637,7 +647,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "Falscher Container",
-     "Die Enthaltung in IfcSite ist schemakonform, und Leitungen, Außenanlagen und Außenmobiliar auf dem Grundstück sind in Ordnung. Gemeldet wird nur, wenn (a) ein IFC2x3/IFC4-Gebäudemodell gebäudetypische Elemente (Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen, Möbel) direkt in IfcSite hat: verschieben Sie sie in ein Geschoss; oder (b) das Modell ein IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility oder IfcFacility enthält und Elemente lose auf dem Grundstück liegen: ordnen Sie sie diesem Bauwerk oder einem seiner Teile zu.",
+     "Die Enthaltung in IfcSite ist schemakonform, und Leitungen, Außenanlagen und Außenmobiliar auf dem Grundstück sind in Ordnung. Gemeldet wird nur, wenn (a) ein IFC2x3/IFC4-Gebäudemodell gebäudetypische Elemente (Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen, Möbel) direkt in IfcSite hat: verschieben Sie sie in ein Geschoss; oder (b) das Modell ein IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility oder IfcFacility enthält und Elemente lose auf dem Grundstück liegen: ordnen Sie sie diesem Bauwerk oder einem seiner Teile zu. In IFC 4.3 darf ein IfcAlignment in keinem räumlichen Element enthalten sein: Aggregieren Sie es unter IfcProject und referenzieren Sie es nur vom Grundstück oder Bauwerk aus.",
      "de/fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -820,6 +830,11 @@
      "Ordnen Sie Geschosse so, dass ihre Elevation von unten nach oben steigt — vertauschte Höhen verwirren Schnitt-/Plan-Werkzeuge und Prüfer.",
      "de/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Element ohne 3D-Form",
+     "Exportieren Sie das Modell erneut mit seiner 3D-Geometrie, damit jedes physische Element eine Form hat. Ignorieren Sie den Hinweis, wenn die Datei nur Daten enthalten soll (COBie, Listen).",
+     "de/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -914,7 +929,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "Conteneur incorrect",
-     "Contenir des éléments dans IfcSite est valide selon le schéma, et les canalisations, les aménagements extérieurs et le mobilier extérieur sur le site sont corrects. Le signalement n’a lieu que si (a) un modèle de bâtiment IFC2x3/IFC4 a des éléments propres au bâtiment (murs, dalles, portes, fenêtres, toitures, escaliers, poteaux, poutres, revêtements, mobilier) directement dans IfcSite : déplacez-les dans un étage ; ou (b) le modèle contient un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility et des éléments restent libres sur le site : affectez-les à cet ouvrage ou à l’une de ses parties.",
+     "Contenir des éléments dans IfcSite est valide selon le schéma, et les canalisations, les aménagements extérieurs et le mobilier extérieur sur le site sont corrects. Le signalement n’a lieu que si (a) un modèle de bâtiment IFC2x3/IFC4 a des éléments propres au bâtiment (murs, dalles, portes, fenêtres, toitures, escaliers, poteaux, poutres, revêtements, mobilier) directement dans IfcSite : déplacez-les dans un étage ; ou (b) le modèle contient un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility et des éléments restent libres sur le site : affectez-les à cet ouvrage ou à l’une de ses parties. En IFC 4.3, un IfcAlignment ne doit être contenu dans aucun élément spatial : agrégez-le à IfcProject et référencez-le seulement depuis le site ou l’ouvrage.",
      "fr/fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -1097,6 +1112,11 @@
      "Ordonnez les étages pour que leur Elevation croisse du bas vers le haut — des cotes désordonnées perturbent les outils de coupe/plan et les relecteurs.",
      "fr/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Élément sans forme 3D",
+     "Exportez de nouveau le modèle avec sa géométrie 3D, pour que chaque élément physique ait une forme. Ignorez ce point si le fichier ne doit contenir que des données (COBie, nomenclatures).",
+     "fr/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -1191,7 +1211,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "Contentor incorreto",
-     "Conter elementos em IfcSite é válido segundo o esquema, e tubagens, arranjos exteriores e mobiliário exterior no terreno estão corretos. Só é assinalado quando (a) um modelo de edifício IFC2x3/IFC4 tem elementos próprios do edifício (paredes, lajes, portas, janelas, coberturas, escadas, pilares, vigas, revestimentos, mobiliário) diretamente em IfcSite: mova-os para um piso; ou (b) o modelo tem um IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility e há elementos soltos no terreno: atribua-os a essa infraestrutura ou a uma das suas partes.",
+     "Conter elementos em IfcSite é válido segundo o esquema, e tubagens, arranjos exteriores e mobiliário exterior no terreno estão corretos. Só é assinalado quando (a) um modelo de edifício IFC2x3/IFC4 tem elementos próprios do edifício (paredes, lajes, portas, janelas, coberturas, escadas, pilares, vigas, revestimentos, mobiliário) diretamente em IfcSite: mova-os para um piso; ou (b) o modelo tem um IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility e há elementos soltos no terreno: atribua-os a essa infraestrutura ou a uma das suas partes. Em IFC 4.3, um IfcAlignment não deve estar contido em nenhum elemento espacial: agregue-o a IfcProject e apenas referencie-o a partir do terreno ou da infraestrutura.",
      "pt/fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -1374,6 +1394,11 @@
      "Ordene os pavimentos para que sua Elevation cresça de baixo para cima — cotas fora de ordem confundem ferramentas de corte/planta e revisores.",
      "pt/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Elemento sem forma 3D",
+     "Exporte de novo o modelo com a sua geometria 3D, para que cada elemento físico tenha forma. Ignore este ponto se o ficheiro só deve levar dados (COBie, listagens).",
+     "pt/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -1468,7 +1493,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "Contenitore errato",
-     "Contenere elementi in IfcSite è valido secondo lo schema, e tubazioni, sistemazioni esterne e arredo esterno sul sito vanno bene. Viene segnalato solo quando (a) un modello di edificio IFC2x3/IFC4 ha elementi propri dell’edificio (muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti, arredi) direttamente in IfcSite: spostali in un piano; oppure (b) il modello ha un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility e ci sono elementi sciolti sul sito: assegnali a quell’opera o a una delle sue parti.",
+     "Contenere elementi in IfcSite è valido secondo lo schema, e tubazioni, sistemazioni esterne e arredo esterno sul sito vanno bene. Viene segnalato solo quando (a) un modello di edificio IFC2x3/IFC4 ha elementi propri dell’edificio (muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti, arredi) direttamente in IfcSite: spostali in un piano; oppure (b) il modello ha un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility e ci sono elementi sciolti sul sito: assegnali a quell’opera o a una delle sue parti. In IFC 4.3 un IfcAlignment non deve essere contenuto in alcun elemento spaziale: aggregalo a IfcProject e fai solo riferimento a esso dal sito o dall’opera.",
      "it/fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -1651,6 +1676,11 @@
      "Ordina i piani in modo che la loro Elevation cresca dal basso verso l’alto — quote fuori ordine confondono strumenti di sezione/pianta e revisori.",
      "it/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Elemento senza forma 3D",
+     "Esporta di nuovo il modello con la sua geometria 3D, così ogni elemento fisico ha una forma. Ignora l’avviso se il file deve contenere solo dati (COBie, abachi).",
+     "it/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -1745,7 +1775,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "Contenidor incorrecte",
-     "Contenir elements a IfcSite és vàlid segons l’esquema, i les canonades, la urbanització i el mobiliari exterior a l’emplaçament són correctes. Només s’avisa quan (a) un model d’edifici IFC2x3/IFC4 té elements propis de l’edifici (murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments, mobiliari) directament a IfcSite: mou-los a una planta; o (b) el model té un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility i hi ha elements solts a l’emplaçament: assigna’ls a aquesta instal·lació o a una de les seves parts.",
+     "Contenir elements a IfcSite és vàlid segons l’esquema, i les canonades, la urbanització i el mobiliari exterior a l’emplaçament són correctes. Només s’avisa quan (a) un model d’edifici IFC2x3/IFC4 té elements propis de l’edifici (murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments, mobiliari) directament a IfcSite: mou-los a una planta; o (b) el model té un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility i hi ha elements solts a l’emplaçament: assigna’ls a aquesta instal·lació o a una de les seves parts. En IFC 4.3, un IfcAlignment no ha d’estar contingut en cap element espacial: agrega’l a IfcProject i només referencia’l des de l’emplaçament o la instal·lació.",
      "ca/fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -1928,6 +1958,11 @@
      "Ordena les plantes perquè la seva Elevation creixi de baix a dalt — les cotes desordenades confonen les eines de secció/plànol i els revisors.",
      "ca/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Element sense forma 3D",
+     "Torna a exportar el model amb la seva geometria 3D perquè cada element físic tingui forma. Ignora-ho si el fitxer només ha de portar dades (COBie, llistats).",
+     "ca/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -2022,7 +2057,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "错误容器",
-     "将元素包含在 IfcSite 中符合 IFC 模式，场地上的管道、室外工程和室外设施都没有问题。只在两种情况下提示：(a) IFC2x3/IFC4 建筑模型中，建筑专属元素（墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面、家具）直接位于 IfcSite 中：请将其移入楼层；(b) 模型含有 IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility 或 IfcFacility，而元素散落在场地上：请将其分配给该设施或其某个部分。",
+     "将元素包含在 IfcSite 中符合 IFC 模式，场地上的管道、室外工程和室外设施都没有问题。只在两种情况下提示：(a) IFC2x3/IFC4 建筑模型中，建筑专属元素（墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面、家具）直接位于 IfcSite 中：请将其移入楼层；(b) 模型含有 IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility 或 IfcFacility，而元素散落在场地上：请将其分配给该设施或其某个部分。在 IFC 4.3 中，IfcAlignment 不得包含在任何空间元素中：请将其聚合到 IfcProject，仅从场地或设施引用它。",
      "zh/fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -2205,6 +2240,11 @@
      "使楼层的 Elevation 自下而上递增排序 —— 标高乱序会让剖面/平面工具和审阅者困惑。",
      "zh/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "构件没有三维形状",
+     "请连同三维几何重新导出模型，使每个实体构件都有形状。如果文件本来就只用于传递数据（COBie、明细表），可以忽略。",
+     "zh/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -2299,7 +2339,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "誤ったコンテナ",
-     "IfcSite への包含はスキーマ上有効で、敷地上の配管、外構、屋外設備は問題ありません。警告されるのは次の場合だけです。(a) IFC2x3/IFC4 の建物モデルで、建物固有の要素（壁、スラブ、ドア、窓、屋根、階段、柱、梁、仕上げ、家具）が IfcSite に直接ある場合：階へ移動します。(b) モデルに IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility があり、要素が敷地上に置かれたままの場合：その施設または施設パーツに割り当てます。",
+     "IfcSite への包含はスキーマ上有効で、敷地上の配管、外構、屋外設備は問題ありません。警告されるのは次の場合だけです。(a) IFC2x3/IFC4 の建物モデルで、建物固有の要素（壁、スラブ、ドア、窓、屋根、階段、柱、梁、仕上げ、家具）が IfcSite に直接ある場合：階へ移動します。(b) モデルに IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility があり、要素が敷地上に置かれたままの場合：その施設または施設パーツに割り当てます。IFC 4.3 では、IfcAlignment を空間要素に含めてはいけません。IfcProject に集約し、敷地や施設からは参照だけにします。",
      "ja/fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -2482,6 +2522,11 @@
      "階を Elevation が下から上へ増えるように並べます —— 高さの順序が乱れると断面/平面ツールやレビュアーが混乱します。",
      "ja/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "3D 形状のない要素",
+     "すべての物理要素が形状を持つように、3D ジオメトリを含めてモデルを再エクスポートします。データだけを渡すファイル（COBie、集計表など）であれば無視してかまいません。",
+     "ja/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -2576,7 +2621,7 @@
     ],
     "RULE_WRONG_CONTAINER": [
      "ตัวบรรจุไม่ถูกต้อง",
-     "การให้องค์ประกอบอยู่ใน IfcSite ถูกต้องตามสคีมา และท่อ งานภายนอก และอุปกรณ์ภายนอกบนที่ตั้งไม่มีปัญหา จะแจ้งเฉพาะเมื่อ (a) โมเดลอาคาร IFC2x3/IFC4 มีองค์ประกอบเฉพาะของอาคาร (ผนัง พื้น ประตู หน้าต่าง หลังคา บันได เสา คาน วัสดุปิดผิว เฟอร์นิเจอร์) อยู่ใน IfcSite โดยตรง: ให้ย้ายไปไว้ในชั้น หรือ (b) โมเดลมี IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility หรือ IfcFacility และมีองค์ประกอบวางลอยอยู่บนที่ตั้ง: ให้กำหนดให้สิ่งก่อสร้างนั้นหรือส่วนใดส่วนหนึ่งของมัน",
+     "การให้องค์ประกอบอยู่ใน IfcSite ถูกต้องตามสคีมา และท่อ งานภายนอก และอุปกรณ์ภายนอกบนที่ตั้งไม่มีปัญหา จะแจ้งเฉพาะเมื่อ (a) โมเดลอาคาร IFC2x3/IFC4 มีองค์ประกอบเฉพาะของอาคาร (ผนัง พื้น ประตู หน้าต่าง หลังคา บันได เสา คาน วัสดุปิดผิว เฟอร์นิเจอร์) อยู่ใน IfcSite โดยตรง: ให้ย้ายไปไว้ในชั้น หรือ (b) โมเดลมี IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility หรือ IfcFacility และมีองค์ประกอบวางลอยอยู่บนที่ตั้ง: ให้กำหนดให้สิ่งก่อสร้างนั้นหรือส่วนใดส่วนหนึ่งของมัน ใน IFC 4.3 ต้องไม่บรรจุ IfcAlignment ไว้ในองค์ประกอบเชิงพื้นที่ใด ๆ ให้รวมไว้ใต้ IfcProject และอ้างอิงจากไซต์หรือสิ่งก่อสร้างเท่านั้น",
      "th/fix/wrong-container/"
     ],
     "RULE_BROKEN_AGGREGATE": [
@@ -2758,6 +2803,11 @@
      "ลำดับชั้นผิด",
      "จัดลำดับชั้นให้ Elevation เพิ่มจากล่างขึ้นบน —— ระดับที่สลับลำดับทำให้เครื่องมือตัด/ผังและผู้ตรวจสับสน",
      "th/fix/storey-elevation-order/"
+    ],
+    "RULE_NO_GEOMETRY": [
+     "องค์ประกอบไม่มีรูปทรง 3 มิติ",
+     "ส่งออกโมเดลอีกครั้งพร้อมเรขาคณิต 3 มิติ เพื่อให้องค์ประกอบทางกายภาพทุกชิ้นมีรูปทรง หากไฟล์นี้ตั้งใจให้มีเฉพาะข้อมูล (COBie หรือตารางรายการ) ให้ข้ามได้",
+     "th/fix/no-geometry/"
     ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",

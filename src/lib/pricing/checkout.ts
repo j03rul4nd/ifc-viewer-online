@@ -32,8 +32,7 @@ function regionName(code: string): string {
 }
 
 export type CheckoutItem =
-  /** `projects`: Project is priced per active project; one when left out. */
-  | { kind: 'plan'; plan: Exclude<PlanId, 'free' | 'business'>; period: BillingPeriod; projects?: number }
+  | { kind: 'plan'; plan: Exclude<PlanId, 'free' | 'business'>; period: BillingPeriod }
   | { kind: 'pack'; pack: string }
 
 export interface Buyer {
@@ -69,13 +68,6 @@ export function looksLikeVatId(vatId: string | undefined, country: string): bool
   return v.startsWith(prefix) && /^[A-Z0-9]{2,12}$/.test(v.slice(prefix.length))
 }
 
-/** The API sells up to 20 projects online; more is a conversation. */
-export const MAX_PROJECTS_ONLINE = 20
-
-export function projectsOf(item: CheckoutItem): number {
-  return item.kind === 'plan' && item.plan === 'team' ? Math.min(MAX_PROJECTS_ONLINE, Math.max(1, Math.round(item.projects ?? 1))) : 1
-}
-
 export function itemPrice(item: CheckoutItem): { label: string; detail: string; listEur: number; recurring: BillingPeriod | null; savingEur: number } {
   if (item.kind === 'pack') {
     const p = CREDIT_PACKS.find((x) => x.id === item.pack)
@@ -85,13 +77,12 @@ export function itemPrice(item: CheckoutItem): { label: string; detail: string; 
   const plan = PLANS.find((x) => x.id === item.plan)
   if (!plan || plan.monthlyEur === null || plan.yearlyEur === null) throw new Error(`Plan ${item.plan} is not sold online`)
   const yearly = item.period === 'yearly'
-  const units = projectsOf(item)
   return {
     label: `${plan.name} — ${yearly ? 'yearly' : 'monthly'}`,
     detail: plan.features[0] ?? plan.audience,
-    listEur: (yearly ? plan.yearlyEur : plan.monthlyEur) * units,
+    listEur: yearly ? plan.yearlyEur : plan.monthlyEur,
     recurring: item.period,
-    savingEur: yearly ? round2((plan.monthlyEur * 12 - plan.yearlyEur) * units) : 0,
+    savingEur: yearly ? round2(plan.monthlyEur * 12 - plan.yearlyEur) : 0,
   }
 }
 

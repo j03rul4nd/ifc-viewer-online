@@ -135,7 +135,7 @@ const en: FounderCopy = {
       'Heavy files up to 150 MB opened for you, 20 a month',
       'Deliverables kept online in the EU (coming)',
     ] },
-    project: { h: 'Project, for a team that receives models', price: '{pm} per active project / month, {ps} seats included', items: [
+    project: { h: 'Project, for a team that receives models', price: '{pm} a month for your company, all projects included, {ps} seats included', items: [
       'One upload link per project that checks each file before it reaches you',
       'Subcontractors send for free and never take a seat',
       'Your requirements checked on every file you receive (coming)',
@@ -195,7 +195,7 @@ const es: FounderCopy = {
       'Archivos pesados de hasta 150 MB abiertos por ti, 20 al mes',
       'Entregables guardados en línea en la UE (próximamente)',
     ] },
-    project: { h: 'Proyecto, para un equipo que recibe modelos', price: '{pm} por proyecto activo / mes, {ps} puestos incluidos', items: [
+    project: { h: 'Proyecto, para un equipo que recibe modelos', price: '{pm} al mes para tu empresa, con todos tus proyectos, {ps} puestos incluidos', items: [
       'Un enlace de subida por proyecto que comprueba cada archivo antes de que te llegue',
       'Los subcontratistas envían gratis y nunca ocupan un puesto',
       'Tus requisitos comprobados en cada archivo que recibes (próximamente)',
@@ -255,7 +255,7 @@ const de: FounderCopy = {
       'Große Dateien bis 150 MB werden für Sie geöffnet, 20 pro Monat',
       'Lieferungen online in der EU gespeichert (in Arbeit)',
     ] },
-    project: { h: 'Projekt, für ein Team, das Modelle erhält', price: '{pm} pro aktivem Projekt / Monat, {ps} Plätze inklusive', items: [
+    project: { h: 'Projekt, für ein Team, das Modelle erhält', price: '{pm} im Monat für Ihr Unternehmen, alle Projekte inklusive, {ps} Plätze inklusive', items: [
       'Ein Upload-Link pro Projekt, der jede Datei prüft, bevor sie bei Ihnen ankommt',
       'Nachunternehmer senden kostenlos und belegen nie einen Platz',
       'Ihre Anforderungen an jeder erhaltenen Datei geprüft (in Arbeit)',
@@ -315,7 +315,7 @@ const fr: FounderCopy = {
       'Fichiers lourds jusqu’à 150 Mo ouverts pour vous, 20 par mois',
       'Livrables conservés en ligne dans l’UE (à venir)',
     ] },
-    project: { h: 'Projet, pour une équipe qui reçoit des maquettes', price: '{pm} par projet actif / mois, {ps} places incluses', items: [
+    project: { h: 'Projet, pour une équipe qui reçoit des maquettes', price: '{pm} par mois pour votre entreprise, tous vos projets inclus, {ps} places incluses', items: [
       'Un lien de dépôt par projet qui contrôle chaque fichier avant qu’il vous arrive',
       'Les sous-traitants envoient gratuitement et n’occupent jamais de place',
       'Vos exigences contrôlées sur chaque fichier reçu (à venir)',
@@ -375,7 +375,7 @@ const pt: FounderCopy = {
       'Ficheiros pesados até 150 MB abertos por si, 20 por mês',
       'Entregas guardadas online na UE (em breve)',
     ] },
-    project: { h: 'Projeto, para uma equipa que recebe modelos', price: '{pm} por projeto ativo / mês, {ps} lugares incluídos', items: [
+    project: { h: 'Projeto, para uma equipa que recebe modelos', price: '{pm} por mês para a sua empresa, com todos os projetos, {ps} lugares incluídos', items: [
       'Um link de envio por projeto que verifica cada ficheiro antes de lhe chegar',
       'Os subempreiteiros enviam grátis e nunca ocupam um lugar',
       'Os seus requisitos verificados em cada ficheiro recebido (em breve)',
@@ -435,7 +435,7 @@ const it: FounderCopy = {
       'File pesanti fino a 150 MB aperti per te, 20 al mese',
       'Consegne conservate online nell’UE (in arrivo)',
     ] },
-    project: { h: 'Progetto, per un team che riceve modelli', price: '{pm} per progetto attivo / mese, {ps} postazioni incluse', items: [
+    project: { h: 'Progetto, per un team che riceve modelli', price: '{pm} al mese per la tua azienda, con tutti i progetti, {ps} postazioni incluse', items: [
       'Un link di caricamento per progetto che controlla ogni file prima che ti arrivi',
       'I subappaltatori inviano gratis e non occupano mai una postazione',
       'I tuoi requisiti controllati su ogni file ricevuto (in arrivo)',
@@ -495,7 +495,7 @@ const ca: FounderCopy = {
       'Fitxers pesats de fins a 150 MB oberts per tu, 20 al mes',
       'Lliuraments desats en línia a la UE (aviat)',
     ] },
-    project: { h: 'Projecte, per a un equip que rep models', price: '{pm} per projecte actiu / mes, {ps} places incloses', items: [
+    project: { h: 'Projecte, per a un equip que rep models', price: '{pm} al mes per a la teva empresa, amb tots els projectes, {ps} places incloses', items: [
       'Un enllaç de pujada per projecte que comprova cada fitxer abans que t’arribi',
       'Els subcontractistes envien de franc i mai no ocupen una plaça',
       'Els teus requisits comprovats en cada fitxer que reps (aviat)',
@@ -555,7 +555,7 @@ const zh: FounderCopy = {
       '最大 150 MB 的大文件由我们为您打开，每月 20 个',
       '交付成果在欧盟境内在线保存（即将推出）',
     ] },
-    project: { h: '项目版，适合接收模型的团队', price: '每个活跃项目每月 {pm}，含 {ps} 个席位', items: [
+    project: { h: '项目版，适合接收模型的团队', price: '每家公司每月 {pm}，含所有项目和 {ps} 个席位', items: [
       '每个项目一个上传链接，文件到达您之前先经过检查',
       '分包商免费发送，从不占用席位',
       '您收到的每个文件都按您的要求检查（即将推出）',
@@ -615,7 +615,7 @@ const ja: FounderCopy = {
       '最大 150 MB の重いファイルをこちらで開きます（月 20 件）',
       '成果物を EU 内にオンライン保存（準備中）',
     ] },
-    project: { h: 'プロジェクト（モデルを受け取るチーム向け）', price: 'アクティブなプロジェクトごとに月額 {pm}、{ps} 席込み', items: [
+    project: { h: 'プロジェクト（モデルを受け取るチーム向け）', price: '1 社あたり月額 {pm}、全プロジェクトと {ps} 席込み', items: [
       'プロジェクトごとのアップロードリンクで、届く前に各ファイルをチェック',
       '協力会社は無料で送信でき、席を使いません',
       '受け取るすべてのファイルを要件どおりにチェック（準備中）',
@@ -675,7 +675,7 @@ const th: FounderCopy = {
       'เราเปิดไฟล์ขนาดใหญ่สูงสุด 150 MB ให้คุณ 20 ไฟล์ต่อเดือน',
       'เก็บงานส่งมอบออนไลน์ใน EU (เร็วๆ นี้)',
     ] },
-    project: { h: 'Project สำหรับทีมที่รับโมเดล', price: '{pm} ต่อโปรเจกต์ที่ใช้งาน / เดือน รวม {ps} ที่นั่ง', items: [
+    project: { h: 'Project สำหรับทีมที่รับโมเดล', price: '{pm} ต่อบริษัท / เดือน รวมทุกโปรเจกต์ รวม {ps} ที่นั่ง', items: [
       'ลิงก์อัปโหลดหนึ่งลิงก์ต่อโปรเจกต์ ตรวจทุกไฟล์ก่อนถึงมือคุณ',
       'ผู้รับเหมาช่วงส่งได้ฟรีและไม่ใช้ที่นั่ง',
       'ตรวจข้อกำหนดของคุณกับทุกไฟล์ที่ได้รับ (เร็วๆ นี้)',

@@ -311,10 +311,12 @@ function PathBreadcrumb({ path }: { path: string[] }) {
 // ── Issue row ─────────────────────────────────────────────────────────────────
 
 function IssueRow({
-  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onAddToBcf, onMute, onConfirmFix,
+  issue, hasPendingFix, fixApplied, onJumpTo, onAutoFix, onNameFix, onAddToBcf, onMute, onConfirmFix,
 }: {
   issue: ValidationIssue
   hasPendingFix: boolean
+  /** Its one-click fix is already pending: say so instead of offering it twice. */
+  fixApplied: boolean
   /** "Review and fix" for rules with a confirm fixer (F4). */
   onConfirmFix?: (issue: ValidationIssue) => void
   onJumpTo: (issue: ValidationIssue) => void
@@ -344,7 +346,7 @@ function IssueRow({
     setEditing(false)
   }
 
-  const borderColor = hasPendingFix ? 'var(--ok)' : severityBorderColor(issue.severity)
+  const borderColor = hasPendingFix || fixApplied ? 'var(--ok)' : severityBorderColor(issue.severity)
 
   return (
     <>
@@ -359,9 +361,9 @@ function IssueRow({
           {/* Row 1: rule badge + edited badge */}
           <div className="flex items-center gap-2 flex-wrap min-w-0">
             <RuleBadge ruleId={issue.ruleId} />
-            {hasPendingFix && (
-              <span className="text-[9px] font-mono text-[var(--ok)] border border-[var(--ok)]33 px-1 rounded leading-none">
-                {t('issue.edited')}
+            {(hasPendingFix || fixApplied) && (
+              <span role="status" className="text-[9px] font-mono text-[var(--ok)] border border-[var(--ok)]33 px-1 rounded leading-none">
+                {t(fixApplied ? 'issue.fixApplied' : 'issue.edited')}
               </span>
             )}
           </div>
@@ -380,7 +382,7 @@ function IssueRow({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 [@media(pointer:coarse)]:opacity-100 transition-opacity">
+        <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 [@media(pointer:coarse)]:opacity-100 transition-opacity">
           {isNameEditable && (
             <button
               onClick={() => editing ? setEditing(false) : startEdit()}
@@ -404,7 +406,7 @@ function IssueRow({
               {t('confirmFix.open')}
             </button>
           )}
-          {issue.autoFixable && !isNameEditable && (
+          {issue.autoFixable && !isNameEditable && !fixApplied && (
             <button
               onClick={() => onAutoFix(issue)}
               className="px-2 h-6 rounded text-[10px] font-medium border transition-colors"
@@ -2106,21 +2108,21 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
   }, [verifiedState])
 
   const handleAutoFix = useCallback((issue: ValidationIssue) => {
-    if (isAutoFixable(issue) && issue.globalId) {
+    if (isAutoFixable(issue) && issue.globalId && !pendingIndex.hasFix(issue)) {
       trackGuidFixed({ guid_count: 1 })
       trackIssueFixApplied({ rule_id: issue.ruleId, fix_type: 'auto_fix' })
       for (const cmd of planFixCommands(issue)) addCommand(cmd)
     }
-  }, [addCommand])
+  }, [addCommand, pendingIndex])
 
   const handleBatchFix = useCallback(() => {
-    const fixable = selectAutoFixable(filtered)
+    const fixable = selectAutoFixable(filtered).filter((i) => !pendingIndex.hasFix(i))
     if (fixable.length === 0) return
     trackGuidFixed({ guid_count: fixable.length })
     trackIssueFixApplied({ rule_id: 'RULE_DUPLICATE_GUID', fix_type: 'batch_guid' })
     // Written, re-validated and guarded before the kept fixes reach the editor.
     startVerifiedFix(fixable)
-  }, [filtered, startVerifiedFix])
+  }, [filtered, startVerifiedFix, pendingIndex])
 
   const handleNameFix = useCallback((issue: ValidationIssue, field: 'Name' | 'LongName', newValue: string) => {
     void field // the fixer knows its field (getEditField)
@@ -2585,7 +2587,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
     }
   }, [openGroups.size, grouped])
 
-  const autoFixableCount = selectAutoFixable(filtered).length
+  const autoFixableCount = selectAutoFixable(filtered).filter((i) => !pendingIndex.hasFix(i)).length
 
   // ── Flattened virtual list ────────────────────────────────────────────
   // Headers + visible issue rows + "show more" expanders collapse into a single
@@ -3480,6 +3482,7 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
                         <IssueRow
                           issue={row.issue}
                           hasPendingFix={pendingIndex.has(row.issue.modelId, row.issue.expressId)}
+                          fixApplied={pendingIndex.hasFix(row.issue)}
                           onJumpTo={handleJumpTo}
                           onAutoFix={handleAutoFix}
                           onNameFix={handleNameFix}

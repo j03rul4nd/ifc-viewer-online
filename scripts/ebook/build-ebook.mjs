@@ -80,7 +80,7 @@ if (missingFix.length) {
 }
 
 // `{{n}}` in any chapter title or block text expands to the real check count, so
-// prose like "The 44-check reference" cannot drift from DEFAULT_RULES.
+// prose like "The 45-check reference" cannot drift from DEFAULT_RULES.
 function expand(value) {
   if (typeof value === 'string') return value.replaceAll('{{n}}', String(RULES.length))
   if (Array.isArray(value)) return value.map(expand)
