@@ -3,6 +3,7 @@
 // together. The key is the English text; each row lists es, ca, fr, de, it, pt,
 // ja, zh, th (as ./strings.ts). clash-strings.test.ts checks every row.
 
+import { bareName } from '../../../../../lib/workspace/round/element-name'
 import { tradeOf } from '../../../../../lib/workspace/projects/lines'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -127,8 +128,7 @@ export function sideText(run: Pick<ClashRun, 'sides'>, d: number, tr: ClashT): s
 /** The name people know it by. Of Revit's "Family:Type:1234", the type; the family when the type says nothing. Without a name, its GlobalId. */
 export function elementText(e: ClashElement): string {
   const m = /^(.+?):(.+):(\d{3,})$/.exec(e.n)
-  // "Walls : Basic Wall : W-190", as some exporters write it: only the last part tells one from another.
-  return (m ? `${/^(standard|plain|default|est[aá]ndar)$/i.test(m[2]) ? m[1] : m[2]}:${m[3]}` : e.n.split(/\s+:\s+/).filter(Boolean).pop()) || e.g
+  return (m ? `${/^(standard|plain|default|est[aá]ndar)$/i.test(m[2]) ? m[1] : m[2]}:${m[3]}` : bareName(e.n)) || e.g
 }
 const several = (c: string, tr: ClashT): string => classText(tr.lang, c, 2)
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)

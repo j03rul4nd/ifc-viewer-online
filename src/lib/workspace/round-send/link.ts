@@ -5,6 +5,7 @@
 // where are the last, and the sheet says what is missing. Reading one is in
 // link-open.
 
+import { bareName } from '../round/element-name'
 import type { Said } from '../decide/types'
 import { checkAgainst, originStream, type Check, type Issue } from '../issues/model'
 import { emptyProperty, type Delivery, type Project } from '../projects/model'
@@ -74,7 +75,7 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
     const title = i.title, passed = passedWith(i, parcel.who)
     return {
       n: i.n, title: line(title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...(i.description.trim() ? { text: lines(i.description, MAX.text) } : {}),
-      els: els.map(({ e, k }): [string, string, string, string] => [line(k ? k.n : e.n ?? '', MAX.name), line(k?.c || e.c || '', 60), line((k?.storey || fromRound.get(e.g)?.storey) ?? '', MAX.name), e.g]),
+      els: els.map(({ e, k }): [string, string, string, string] => [line(bareName(k ? k.n : e.n ?? ''), MAX.name), line(k?.c || e.c || '', 60), line((k?.storey || fromRound.get(e.g)?.storey) ?? '', MAX.name), e.g]),
       ...(known ? { g: issueMark(i.guid) } : {}), ...(rule && /^RULE_/.test(rule) ? { rule, ...(RULE[rule] && o.title?.(rule) === title ? { std: true as const } : {}) } : {}),
       ...(need.length ? { need } : {}), ...(ask?.want ? { want: lines(ask.want, 400) } : {}), ...(els.some((x) => x.facts) ? { facts: els.map((x) => lines(x.facts, 400)) } : {}),
       ...(whole !== null ? { in: [whole] } : sure ? { in: one ? [where[0] as number] : (where as number[]) } : {}), ...(given.some(Boolean) ? { nums: given } : {}), ...(said ? { said } : {}), ...(none && now ? { [fixed ? 'fixed' : 'gone']: line(now.label, MAX.name) } : {}), ...(sample?.every ? { every: true as const } : {}),

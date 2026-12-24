@@ -46,7 +46,7 @@ export default function End({ label, items, checked, gaps, w, searching, onGap, 
       <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.t('In this version: {{list}}', { list: seen })}</p>
       {c.others > 0 && <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.n('There is {{n}} more clash between other disciplines. It is decided in the review of either of them./There are {{n}} more clashes between other disciplines. They are decided in the review of either of them.', c.others)}</p>}
       <div className="mt-6 flex flex-wrap gap-2">
-        {open > 0 ? <><Primary className={tall} onClick={onBack}>{w.t('Go on with what is left')}</Primary><Quiet className={tall} onClick={onSend}>{w.t('Send')}</Quiet></> : blind ? <>{!searching && <Primary className={tall} onClick={() => onGap('search')}>{w.t('Look for clashes')}</Primary>}<Quiet className={tall} onClick={onSend}>{w.t('Send')}</Quiet></> : <Primary className={tall} onClick={onSend}>{w.t('Send')}</Primary>}
+        {open > 0 ? <><Primary className={tall} onClick={onBack}>{w.t('Go on with what is left')}</Primary><Quiet className={tall} onClick={onSend}>{w.t('Prepare to send')}</Quiet></> : blind ? <>{!searching && <Primary className={tall} onClick={() => onGap('search')}>{w.t('Look for clashes')}</Primary>}<Quiet className={tall} onClick={onSend}>{w.t('Prepare to send')}</Quiet></> : <Primary className={tall} onClick={onSend}>{w.t('Prepare to send')}</Primary>}
         {items.length > 0 && <Quiet className={tall} onClick={onList}>{w.t('See what was decided')}</Quiet>}
       </div>
       {still.length > 0 && (

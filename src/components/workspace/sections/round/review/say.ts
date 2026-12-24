@@ -1,6 +1,7 @@
 // What each decision says: one human sentence with the place, why it is here now
 // and what proves it. Pure. The class, the id and the rule are in the detail.
 
+import { bareName } from '../../../../../lib/workspace/round/element-name'
 import type { Checked, ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ClashUnknownWhy, Decision, PrintDiff, ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { isRequirement, type Project } from '../../../../../lib/workspace/projects/model'
@@ -23,6 +24,8 @@ const day = (iso: string, lang: string): string => new Date(iso.length > 10 ? is
 
 /** Of Revit's "Family : Type : 1234", the type. */
 export function shortName(n: string): string {
+  const bare = bareName(n)
+  if (bare !== n) return bare.replace(/\s+:\s+\d+$/, '')
   const parts = n.split(/\s*:\s*/).filter(Boolean), last = parts[parts.length - 1] ?? ''
   const type = /^\d+$/.test(last) ? parts[parts.length - 2] ?? last : last
   return (/^(standard|plain|default|est[aá]ndar)$/i.test(type) && parts.length > 1 ? parts[0] : type) || n
@@ -43,7 +46,7 @@ export function noun(lang: string, classes: readonly string[], n: number): strin
 /** The rules about elements, each with its verb. The others are said with their name. */
 const VERB: Record<string, string> = {
   RULE_EMPTY_NAME: '{{x}} has no name/{{x}} have no name',
-  RULE_EMPTY_LONGNAME: '{{x}} has no full name/{{x}} have no full name',
+  RULE_EMPTY_LONGNAME: '{{x}} has no full name (LongName)/{{x}} have no full name (LongName)',
   RULE_DUPLICATE_NAME: '{{x}} has the same name as another/{{x}} share their name with others',
   RULE_DUPLICATE_GUID: '{{x}} has the identifier of another/{{x}} share their identifier with others',
   RULE_NAMING_CONVENTION: '{{x}} is not named as agreed/{{x}} are not named as agreed',
