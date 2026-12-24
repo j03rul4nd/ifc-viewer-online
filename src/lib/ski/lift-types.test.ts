@@ -93,6 +93,11 @@ describe('stations on a slope', () => {
     const square: [number, number][] = [[-8, -6], [8, -6], [8, 6], [-8, 6], [-8, -6]]
     const built = buildLifts3d([lift({ kind: 'gondola' })], [{ id: 'w1', name: null, kind: 'station_building', at: [0, 0], footprint: square, heightM: null }], proj, { buildingsElsewhere: true })
     expect(built.stats.mouths).toBe(1)
+    // The wheel turns just behind the opening, and the rope is level until it is outside.
+    const sup = built.supports.get('l')!, wheel = sup.find((p) => p.station)!, exit = sup.find((p) => p.exit)!
+    expect(Math.max(Math.abs(wheel.x) / 8, Math.abs(wheel.z) / 6)).toBeLessThan(1)
+    expect(Math.hypot(exit.x - wheel.x, exit.z - wheel.z)).toBeLessThan(6.5)
+    expect(Math.abs(exit.y - wheel.y)).toBeLessThanOrEqual(2.2)
     built.dispose()
   })
 

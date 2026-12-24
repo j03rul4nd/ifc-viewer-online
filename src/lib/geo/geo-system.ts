@@ -3322,7 +3322,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const standing = replaced.size > 0 ? suppressed.filter((f) => !replaced.has(f.id)) : suppressed
     // A way ends where the measured ground ends — see way-clip.
     const clipped = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
-    const features = skiLayer.village(clipped, terrain ? (lat, lon) => { const n = latLonToNormalized(lat, lon); return terrain?.sampleGroundM(n.nx, n.ny) ?? null } : undefined)
+    const features = skiLayer.village(clipped)
 
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
     // their hillside, sand below its wall, ponds in their beds: corrected

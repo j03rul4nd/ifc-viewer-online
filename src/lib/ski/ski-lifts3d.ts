@@ -389,6 +389,18 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
       tops[i] = { x: d.x, z: d.z, base, y: d.y ?? base + spec.stationM, station: true }
       docked++
     }
+    // In a mapped hall the wheel turns just behind the opening. At the mapped end of the line
+    // the rope ran the length of the building, through its roof on a slope and past its wall
+    // where the hall is narrower than the lift.
+    if (spec.trackM > 0) for (const [i, j, held] of [[0, 1, dock?.first], [tops.length - 1, tops.length - 2, dock?.last]] as const) {
+      const s = tops[i], to = tops[j], hall = s && to && !held && stationRings.find(({ ring }) => insideRing(ring, s.x, s.z))
+      const wall = hall && wallCrossing(hall.ring, s, to), far = wall ? Math.hypot(wall.x - s.x, wall.z - s.z) : 0, back = spec.trackM / 2 + 1.4
+      if (!wall || far <= back) continue
+      const x = wall.x + ((s.x - wall.x) * back) / far, z = wall.z + ((s.z - wall.z) * back) / far
+      if (!insideRing(hall.ring, x, z)) continue
+      const base = ground(proj, wall.x, wall.z)
+      tops[i] = { ...s, x, z, base, y: base + spec.stationM }
+    }
     const ahead = stationPlan(spec).ahead
     const out = spec.type === 'carpet' || spec.type === 'rope' ? tops : withExits(tops, proj, (i, to) => {
       if ((i === 0 && dock?.first) || (i === tops.length - 1 && dock?.last)) return 0
