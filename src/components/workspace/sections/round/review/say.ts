@@ -112,6 +112,7 @@ export function sentenceOf(i: ReviewItem, input: ReviewInput, lang: string): str
   if (rule === 'RULE_EMPTY_PROPERTY_VALUE') {
     const names = i.prints.flatMap((p) => (p.k === 'problem' ? /Property "(.*?)"/.exec(p.m)?.[1] ?? [] : [])), some = [...new Set(names)]
     if (some.length > 3) { const n = Math.max(elementsIn(i), i.els.length); return w.n('{{x}} has empty data/{{x}} have empty data', n, { x: subject(w, i, n) }) }
+    if (some.length && elementsIn(i)) { const n = elementsIn(i); return w.n('{{x}} has “{{list}}” empty/{{x}} have “{{list}}” empty', n, { x: subject(w, i, n), list: listText(lang, some) }) }
     if (some.length) return w.n('“{{list}}” is empty/“{{list}}” are empty', some.length, { list: listText(lang, some) })
   }
   const name = plainRule(rule, lang)
