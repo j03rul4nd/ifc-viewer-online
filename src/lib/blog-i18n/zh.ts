@@ -1094,7 +1094,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         rows: [
           ["你自己的点云（E57、LAS/LAZ、手机 LiDAR）", "是：逐构件状态、覆盖率和评分，在你的电脑上计算", "相同"],
           ["将手机视频转换为点云", "否", "是：视频在图形服务器上处理"],
-          ["你的 IFC 模型", "从不离开浏览器", "从不离开浏览器：只发送视频"],
+          ["你的 IFC 模型", "留在浏览器中", "留在浏览器中：只发送视频"],
         ],
         caption: "这是功能计划，不是日期承诺。计划价格见价格页面。",
       },
@@ -2875,7 +2875,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "如果供应商看到的规则只是一份 PDF，这些规则就没多大用处。规则库会生成一个要求链接，里面是当前阶段已批准版本的 IDS。供应商打开链接，拖入他们的 IFC，就能看到你是否会接受它，免费，无需账号，文件也不会离开他们的电脑。这个链接现在就有，而且免费；",
+          "如果供应商看到的规则只是一份 PDF，这些规则就没多大用处。规则库会生成一个要求链接，里面是当前阶段已批准版本的 IDS。供应商打开链接，拖入他们的 IFC，就能看到你是否会接受它，免费，无需账号，检查时也不会上传文件。这个链接现在就有，而且免费；",
           { text: "审查分包商模型", to: "review-subcontractor-ifc-models" },
           "一文说明了它在接收端如何配合使用。",
         ],
@@ -3781,7 +3781,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "本文介绍我们正在为 IFC Viewer Online 准备的碰撞检查如何工作：它完全在浏览器中运行，模型不会离开你的电脑，并且直接处理 IFC 文件，无需转换成其他格式。文中也会说明它在哪些方面不如桌面软件。",
+        text: "本文介绍我们正在为 IFC Viewer Online 准备的碰撞检查如何工作：它完全在浏览器中运行，检查时不会上传模型，并且直接处理 IFC 文件，无需转换成其他格式。文中也会说明它在哪些方面不如桌面软件。",
       },
       {
         type: "takeaways",
@@ -4131,7 +4131,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     faqs: [
       {
         q: "现在有哪些可以免费使用？",
-        a: "要求链接（你的规则、最低分数和你的 ISO 19650 命名约定）、命名检查，以及用 Health Score 检查任意 IFC。你的供应商无需账户即可使用链接，他们的文件也不会离开自己的电脑。",
+        a: "要求链接（你的规则、最低分数和你的 ISO 19650 命名约定）、命名检查，以及用 Health Score 检查任意 IFC。你的供应商无需账户即可使用链接，检查时也不会上传他们的文件。",
       },
       { q: "哪些是预览版？", a: "按项目划分的交付收件箱、在一个界面上做决定、审查队列、带 SHA-256 指纹的交付记录、给项目现场管理层的报告，以及向业主自动发送的进展通报。这些都尚未开放。" },
       { q: "它会取代我的 CDE 吗？", a: "不会。CDE 管理状态和文档。这一步位于 CDE 之前：供应商在上传前按你的规则检查模型，无论文件之后去往哪里。" },
@@ -4189,7 +4189,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "第 1 步（现在免费）：供应商在发送前自查" },
       {
         type: "p",
-        text: "你用自己的配置（EIR 或 IDS 规则）、最低分数和 ISO 19650 命名约定创建一个要求链接，把它贴进 BEP、招标文件或发给分包商的邮件里。供应商打开链接，拖入自己的 IFC，就能看到你会不会接受：文件在他们的浏览器中检查，不会离开他们的电脑。无需账户。",
+        text: "你用自己的配置（EIR 或 IDS 规则）、最低分数和 ISO 19650 命名约定创建一个要求链接，把它贴进 BEP、招标文件或发给分包商的邮件里。供应商打开链接，拖入自己的 IFC，就能看到你会不会接受：文件在他们的浏览器中检查，检查时不会上传。无需账户。",
       },
       { type: "p", text: "如果名称或分数不通过，他们会在发送前得到提示，逐项列出，并附上修复方法的链接。" },
       {
@@ -5023,7 +5023,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "takeaways",
-        items: ["模型、点云、图纸和设备共用一个场景和坐标系。", "场景选项卡列出每个来源,各有开关。", "“在 3D 中堆叠”把每张平面放到各自楼层,置于点云之中。", "文件留在你的浏览器中。"],
+        items: ["模型、点云、图纸和设备共用一个场景和坐标系。", "场景选项卡列出每个来源,各有开关。", "“在 3D 中堆叠”把每张平面放到各自楼层,置于点云之中。", "除非你选择上传，否则文件不会上传。"],
       },
       { type: "h2", text: "每个来源提供什么" },
       {
@@ -6000,7 +6000,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "把手机半折，模型占一块屏，结构树和属性占另一块屏。铰链上不放任何内容。",
           "它依据浏览器的报告，而不是手机型号清单，因此只要浏览器提供屏幕信息，新设备也能使用。",
           "一个模型，一个 3D 视图：折叠只改变大小，不会重新加载。",
-          "文件留在您的手机上。一切都在浏览器中运行，包括校验。",
+          "除非您选择上传，否则文件不会上传。一切都在浏览器中运行，包括校验。",
         ],
       },
       { type: "h2", text: "不同的握持方式带来什么" },
@@ -11797,7 +11797,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "steps",
         items: [
-          { title: "打开 IFC", body: "模型在浏览器中加载，不会上传。" },
+          { title: "打开 IFC", body: "模型在浏览器中加载，打开时不会上传。" },
           { title: "开启“太阳与月亮”分析", body: "位置和正北从模型中读取，并用标签标明来源。" },
           { title: "选择关键日期", body: "通常用二分二至：6 月 21 日是白昼最长的一天，12 月 21 日太阳最低。" },
           { title: "拖动一天中的时间", body: "拖动时间轴；日出和日落已在时间轴上标出，避免分析地平线以下的太阳。" },
@@ -13261,12 +13261,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "这款查看器借助 WebAssembly，完全在浏览器中解析 IFC 文件。你的几何数据从不离开你的设备。即使在关闭 Wi-Fi 的飞机上，你也能打开一个 200 MB 的文件。",
+        text: "这款查看器借助 WebAssembly，完全在浏览器中解析 IFC 文件。除非你选择上传，否则文件不会上传。即使在关闭 Wi-Fi 的飞机上，你也能打开一个 200 MB 的文件。",
       },
       {
         type: "feature-grid",
         items: [
-          { icon: "🔒", title: "从设计上保护隐私", body: "文件通过 web-ifc WASM 在客户端解析。零字节到达任何服务器。无需注册账号。" },
+          { icon: "🔒", title: "从设计上保护隐私", body: "文件通过 web-ifc WASM 在客户端解析。打开文件不会上传任何内容。无需注册账号。" },
           { icon: "⚡", title: "解析一次，永久缓存", body: "几何数据存储在浏览器的源私有文件系统（OPFS）中。再次加载约快 10 倍。" },
           { icon: "🌐", title: "支持离线使用", body: "加载完成后，应用无需网络连接即可运行。运行时不依赖任何 CDN。" },
           { icon: "📐", title: "44 条验证规则", body: "从重复 GUID 到空间层级违规，所有主要的 IFC 质量问题都能在 30 秒内呈现出来。" },
@@ -14134,18 +14134,18 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "Revit 为什么会重新生成 GUID" },
       {
         type: "p",
-        text: "根本原因在于，Revit 构件与其导出的 IFC 实体之间并不总是存在干净的一对一映射。一个 Revit 构件可能拆分成多个 IFC 实体（一个栏杆扶手会拆成扶栏、栏杆柱和扶手），而当不存在稳定的 1:1 关系时，导出器就没有可靠的依据来推导出一致的 GlobalId，于是只能生成一个新的。",
+        text: "Revit 构件与其导出的 IFC 实体之间并不总是干净的一对一映射。一个 Revit 构件可能导出为多个 IFC 实体，例如栏杆扶手或楼梯，而存储的 IFC GUID 是 Revit 构件的参数。在依赖这些部分的 GlobalId 之前，请先在两次导出中核对。",
       },
       {
         type: "p",
-        text: "过去，Revit 中的 IFC GUID 参数是只读的，这意味着即使团队想把它固定下来也做不到。较新版本的导出器把它改成了可读写，这样就可以存储并重复使用该值。该值有效时，导出器会直接使用；否则会根据 Revit 的构件内部 ID 推导 GlobalId。",
+        text: "将 IFC GUID 存储到构件参数的导出选项，会把该值保留在 Revit 模型中，以便重复使用。该值有效时，导出器会直接使用；否则会根据 Revit 的构件内部 ID 推导 GlobalId。",
       },
       {
         type: "ul",
         items: [
-          "子构件拆分：一个主体构件导出为多个 IFC 实体（栏杆扶手、楼梯、幕墙、带封檐板的屋顶），是 GUID 漂移的典型来源。",
+          "子构件拆分：一个主体构件导出为多个 IFC 实体（栏杆扶手、楼梯、幕墙、带封檐板的屋顶），这些部分需要单独核对。",
           "删除后重新建模的构件：替换后的构件有新的内部 ID，因此即使外观完全相同，导出时也会得到新的 GlobalId。",
-          "在建模软件中复制/粘贴或编辑组，可能会重置用来推导 GUID 的内部 ID。",
+          "复制类似构件或拆分构件，可能使两个 Revit 构件具有相同的 IfcGUID 值。导出时会替换重复值，因此其中一个会得到新的 GlobalId。",
           "经过不保留 GlobalId 的工具往返（在查看器或转换器中打开后重新保存），会改写 GlobalId。",
         ],
       },
@@ -14413,12 +14413,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "原因 4：一个人导出正常，换个人就不行" },
       {
         type: "p",
-        text: "有一种反复被报告、确实令人困惑的情况：同一个模型，由一位团队成员导出时所有参数都在，换成同事导出时共享参数却丢失了。通常的原因是，共享参数和自定义 Pset 映射文件都保存在各自电脑的本地。如果两台工作站上的共享参数文件或映射文件不完全一致，导出结果就会在不知不觉中出现差异。",
+        text: "有一种反复被报告、确实令人困惑的情况：同一个模型，由一位团队成员导出时所有参数都在，换成同事导出时共享参数却丢失了。在寻找更深层的原因之前，先比较两次导出：每个人选择的 IFC 设置、共享参数文件和自定义 Pset 映射文件。对 In-Session Setup 所做的更改不会在会话之间保存，因此同事那里不会有这些更改。",
       },
       {
         type: "callout",
         variant: "warning",
-        text: "把共享参数文件和 IFC Pset 映射文件存放在共享网络位置或项目样板中，并让所有人的 Revit 指向同一份文件。正是各台电脑上的本地文件，导致“同样的导出”为不同的人生成了不同的 IFC 数据。",
+        text: "把共享参数文件和 IFC Pset 映射文件存放在共享网络位置或项目样板中，并让所有人的 Revit 指向同一份文件。这样所有人都用相同的定义导出。",
       },
       { type: "h2", text: "原因 5：从未启用标准属性集" },
       {
@@ -14702,7 +14702,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "在线验证模型",
-        description: "打开 buildingSMART 的 duplex 示例模型，看看干净的 Health Score 和报告是什么样子，然后拖入你自己导出的文件，在交付前检查。你的文件始终不会离开你的电脑。",
+        description: "打开 buildingSMART 的 duplex 示例模型，看看干净的 Health Score 和报告是什么样子，然后拖入你自己导出的文件，在交付前检查。除非你选择上传，否则文件不会上传。",
         schema: "IFC2x3",
         size: "2.4 MB",
       },
@@ -15622,7 +15622,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "IFC 文件过大是每天都会碰到的麻烦：大到发不了邮件，打开缓慢，还容易让浏览器端查看器崩溃。好消息是，IFC 文件中充满冗余，因此大幅缩减是做得到的。问题在于，有些方法无损且安全，另一些则会丢掉接收方需要的数据，所以尝试的先后顺序很重要。",
       },
-      { type: "p", text: ["在删减任何内容之前，先用", { text: "免费 IFC 验证器", href: "https://www.ifcvieweronline.eu/zh/ifc-validator-online/" }, "检查文件：它会标出相对构件数量异常臃肿的文件，而且文件不会离开你的电脑。"] },
+      { type: "p", text: ["在删减任何内容之前，先用", { text: "免费 IFC 验证器", href: "https://www.ifcvieweronline.eu/zh/ifc-validator-online/" }, "检查文件：它会标出相对构件数量异常臃肿的文件，而且检查时不会上传文件。"] },
       {
         type: "stat-row",
         stats: [
@@ -15910,9 +15910,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 0, suffix: " 字节", label: "你的 IFC 文件被上传的数据" },
+          { value: 0, suffix: " 字节", label: "打开 IFC 文件时上传的数据" },
           { value: 100, suffix: "%", label: "在你的浏览器中处理" },
-          { value: 0, suffix: "", label: "传输模型数据的服务器连接" },
+          { value: 0, suffix: "", label: "处理模型所需的服务器连接" },
           { value: 30, suffix: " 秒", label: "即可用 DevTools 验证" },
         ],
       },
@@ -15928,14 +15928,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFC Viewer Online 属于第二类。你的文件由 web-ifc 解析，这是一个编译为 WebAssembly 的开源 IFC 解析器，直接在你的浏览器进程中运行。解析后的几何保存在浏览器内存和 OPFS（源私有文件系统，Origin Private File System）中，这是一块沙箱化的本地区域，其他任何网站或服务器都无法触及。你的模型没有一个字节会被传输到任何地方。",
+        text: "IFC Viewer Online 属于第二类。你的文件由 web-ifc 解析，这是一个编译为 WebAssembly 的开源 IFC 解析器，直接在你的浏览器进程中运行。解析后的几何保存在浏览器内存和 OPFS（源私有文件系统，Origin Private File System）中，这是一块沙箱化的本地区域，其他任何网站或服务器都无法触及。打开和检查模型时不会传输任何模型数据；除非你选择发送或转换，否则文件不会上传。",
       },
       {
         type: "callout",
         variant: "tip",
         text: "亲自验证：打开 Chrome DevTools（F12）→ Network（网络）标签页 → 按 XHR/Fetch 筛选。把你的 IFC 拖进查看器。你会看到 PostHog 分析事件（不含模型内容），以及首次访问时的字体 / 资源加载，而携带 IFC 数据的请求数为零。",
       },
-      { type: "h2", text: "哪些数据永远不会离开你的设备" },
+      { type: "h2", text: "打开文件时，哪些数据留在你的设备上" },
       {
         type: "ul",
         items: [
@@ -15953,7 +15953,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         items: [
           "通过 PostHog 发送的匿名分析事件：“文件已打开”“已运行验证”“点击了导出”。不含模型内容、文件名或属性值，可在 DevTools 中核实。",
           "你的电子邮件地址：仅当你主动提交页脚的订阅表单时。",
-          "验证问题摘要：仅当你点击“分享报告”时。URL 中编码的是 Health Score（健康评分）和问题清单，而不是模型几何。何时分享、是否分享，都由你决定。",
+          "验证问题摘要：仅当你点击“分享报告”时。URL 中编码的是 Health Score（健康评分）和问题清单，而不是模型几何。何时分享、是否分享，都由你决定。", "IFC 文件本身：仅当你登录并选择发送，或选择在我们的服务器上转换时。任何拿到链接的人都可以下载，因此如果保密协议禁止，请不要使用。",
         ],
       },
       {
@@ -15966,7 +15966,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "场景 1：你在保密协议约束下审阅客户的模型" },
       {
         type: "p",
-        text: "你在保密协议约束下从客户那里收到一个 IFC，想在协调会之前做一次健康检查。由于模型完全在你的浏览器中处理，不存在任何可能触及保密协议的数据传输行为。模型从未离开你的电脑：你是把浏览器当作本地分析环境来用，而不是云服务。",
+        text: "你在保密协议约束下从客户那里收到一个 IFC，想在协调会之前做一次健康检查。由于模型完全在你的浏览器中处理，不存在任何可能触及保密协议的数据传输行为。检查时不会上传模型：你是把浏览器当作本地分析环境来用，而不是云服务。",
       },
       { type: "h3", text: "场景 2：分包商提交公共数据环境（CDE）前的验证" },
       {
@@ -15985,9 +15985,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           color: "accent",
           items: [
             "IFC 100% 在浏览器中处理（WebAssembly）",
-            "传输的模型数据为零字节",
+            "打开或检查文件时不传输模型数据",
             "无需账户，无需登录",
-            "无需签订数据处理协议",
+            "打开或检查文件无需签订数据处理协议",
             "加载完成后可离线使用",
             "开源：可在 GitHub 上完整审计",
           ],
@@ -16020,7 +16020,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: ["如果安全审查需要书面记录，完整的", { text: "隐私政策", href: "/privacy" }, "记录了每一条数据流，GitHub 上采用 MIT 许可证的源代码也完全可供审计。"],
       },
-      { type: "pull-quote", text: "你不需要和客户审阅任何服务协议，因为没有任何数据易手。", cite: "IFC Viewer Online 常见问题" },
+      { type: "pull-quote", text: "打开模型时，你不需要和客户审阅任何服务协议：除非你选择上传，否则文件不会上传。", cite: "IFC Viewer Online 常见问题" },
       { type: "tool", id: "validator", why: "打开 DevTools 试试：验证一个模型，亲眼确认文件从未离开浏览器。" },
     ],
     lang: "zh",
@@ -16152,20 +16152,20 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 10, suffix: "", label: "已解答的安全问题" },
-          { value: 0, suffix: "", label: "存储你模型数据的服务器" },
+          { value: 0, suffix: "", label: "处理模型所需的服务器" },
           { value: 100, suffix: "%", label: "开源且可审计" },
-          { value: 0, suffix: "", label: "用户账号或凭据" },
+          { value: 0, suffix: "", label: "查看或验证所需的账号" },
         ],
       },
       { type: "h2", text: "1. 项目数据存储在哪里？" },
       {
         type: "p",
-        text: "IFC 模型数据从不存储在任何服务器上。所有解析、3D 渲染和验证都通过 WebAssembly 在你的浏览器中运行。唯一的“存储”是浏览器的源私有文件系统（Origin Private File System，OPFS），这是你自己设备上一块沙盒化的本地区域，任何网站或服务器都无法访问。关闭标签页后，数据仍保留在你的电脑上。",
+        text: "你打开的 IFC 不会存储在任何服务器上。只有当你登录并选择发送或转换时，文件才会存储在我们的服务器上。所有解析、3D 渲染和验证都通过 WebAssembly 在你的浏览器中运行。唯一的“存储”是浏览器的源私有文件系统（Origin Private File System，OPFS），这是你自己设备上一块沙盒化的本地区域，任何网站或服务器都无法访问。关闭标签页后，数据仍保留在你的电脑上。",
       },
       { type: "h2", text: "2. 工具会通过互联网传输模型数据吗？" },
       {
         type: "p",
-        text: "不会。IFC 文件由浏览器的 File API 打开，并直接交给 WebAssembly 解析器。没有任何 XHR 或 Fetch 请求携带模型数据。你可以在浏览器 DevTools 的 Network（网络）面板中验证：加载文件时筛选 XHR/Fetch，你会看到没有任何一个出站请求携带模型内容。",
+        text: "打开、查看和验证时不会。IFC 文件由浏览器的 File API 打开，并直接交给 WebAssembly 解析器。没有任何 XHR 或 Fetch 请求携带模型数据。你可以在浏览器 DevTools 的 Network（网络）面板中验证：加载文件时筛选 XHR/Fetch，你会看到没有任何一个出站请求携带模型内容。",
       },
       {
         type: "related",
@@ -16186,7 +16186,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "符合。模型数据从不到达任何服务器，因此就模型内容而言，不存在 GDPR 意义上的数据处理关系。分析功能以无 Cookie（仅内存）模式运行，不设置任何跟踪 Cookie。电子邮箱仅在用户明确同意后收集。完整的",
+          "符合。打开或验证模型时，不会向服务器发送模型数据，因此就模型内容而言，这种使用不产生 GDPR 意义上的数据处理关系。你选择发送或转换的文件会在我们的服务器上处理。分析功能以无 Cookie（仅内存）模式运行，不设置任何跟踪 Cookie。电子邮箱仅在用户明确同意后收集。完整的",
           { text: "隐私政策", href: "/privacy" },
           "已公开发布并持续维护。",
         ],
@@ -16197,25 +16197,25 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         items: [
           "PostHog：匿名产品分析，托管于美国。",
           "Resend：邮件发送，仅针对订阅用户。",
-          "Cloudflare：分享报告的渲染函数，只处理用户明确分享的问题摘要。",
+          "Cloudflare：分享报告的渲染函数，处理用户明确分享的问题摘要，并在西欧存储已登录用户选择上传的文件。",
           "GitHub Pages：静态网站托管，只提供 HTML、CSS 和 JavaScript 资源。",
         ],
       },
-      { type: "p", text: "这些子处理者都不会接收 IFC 模型数据。" },
+      { type: "p", text: "如果你只是在浏览器中打开 IFC，这些子处理者都不会接收到它。你选择上传的文件，由我们自己运行的服务器进行转换。" },
       { type: "h2", text: "6. 使用了哪些加密？" },
       {
         type: "p",
-        text: "所有通信均使用 TLS（HTTPS）。模型数据从不传输，因此对模型内容而言，传输加密并不适用。本地 OPFS 存储由浏览器管理，并受操作系统自身磁盘加密的保护（Windows 上的 BitLocker、macOS 上的 FileVault）。",
+        text: "所有通信均使用 TLS（HTTPS）。打开模型时不会传输模型数据；你选择上传的文件通过同样的 TLS 连接传输。本地 OPFS 存储由浏览器管理，并受操作系统自身磁盘加密的保护（Windows 上的 BitLocker、macOS 上的 FileVault）。",
       },
       { type: "h2", text: "7. 工具需要用户账号或凭据吗？" },
       {
         type: "p",
-        text: "不需要。IFC Viewer Online 没有身份验证系统、没有用户账号，也没有密码。用户通过 URL 直接访问，无需登录。这消除了凭据管理风险，也意味着不存在可被攻破的集中式用户数据库。",
+        text: "查看或验证模型不需要：用户通过 URL 打开查看器，无需登录。只有使用我们服务器的可选功能，例如发送或转换文件时，才需要账号。",
       },
       { type: "h2", text: "8. 可以用于公共部门或国防项目吗？" },
       {
         type: "p",
-        text: "对于一般的商业保密项目和受保密协议（NDA）约束的项目，可以。模型数据从不离开设备。对于有涉密数据处理要求的项目（英国政府 Official 及以上密级、受 ITAR/NIST 约束的项目），需要评估浏览器环境本身是否满足你的密级基线，这和评估任何浏览器端工具时的做法一样。",
+        text: "对于一般的商业保密项目和受保密协议（NDA）约束的项目，可以。除非你选择上传，否则模型数据不会上传。对于有涉密数据处理要求的项目（英国政府 Official 及以上密级、受 ITAR/NIST 约束的项目），需要评估浏览器环境本身是否满足你的密级基线，这和评估任何浏览器端工具时的做法一样。",
       },
       { type: "h2", text: "9. 源代码可以审计吗？" },
       {
@@ -16226,7 +16226,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "IFC 模型数据：不保留，因为从未接收。",
+          "IFC 模型数据：如果只是打开或验证文件，则不接收，也不保留。你选择上传的文件适用隐私政策。",
           "分析事件：由 PostHog 按其标准数据保留政策保留。",
           "电子邮箱地址：保留至用户退订或要求删除为止。",
           "分享的验证报告链接：90 天后失效。",
@@ -16244,12 +16244,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           label: "IFC Viewer Online",
           color: "accent",
           items: [
-            "模型数据：向任何服务器传输 0 字节",
-            "无用户账号：凭据风险为零",
+            "模型数据：打开或验证文件时传输 0 字节",
+            "查看或验证无需账号",
             "数据驻留：在用户自己的设备上",
             "GDPR：无 Cookie，基于正当利益",
             "源代码：MIT 开源，完全可审计",
-            "4 个子处理者，均不处理模型数据",
+            "4 个子处理者，均不接收你仅打开的模型",
             "可离线使用：不持续依赖服务器",
           ],
         },
@@ -16270,7 +16270,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "写给安全团队的说明" },
       {
         type: "p",
-        text: "IFC Viewer Online 是一个静态 Web 应用，没有后端 API、没有数据库，也不在服务器端处理模型。主要的风险面是浏览器运行时，以及通过 HTTPS 从 GitHub Pages 交付的 JavaScript/WebAssembly 代码。对于正式的 DPIA 或供应商评估问卷，隐私政策、MIT 许可的源代码和本文档，应足以满足标准的商业安全审查。",
+        text: "IFC Viewer Online 的查看器是一个静态 Web 应用，打开和验证模型时不在服务器端处理。发送文件或在我们的服务器上转换文件是可选功能，需要账号。主要的风险面是浏览器运行时，以及通过 HTTPS 从 GitHub Pages 交付的 JavaScript/WebAssembly 代码。对于正式的 DPIA 或供应商评估问卷，隐私政策、MIT 许可的源代码和本文档，应足以满足标准的商业安全审查。",
       },
     ],
     lang: "zh",
@@ -16959,7 +16959,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         items: [
           "费用：免费。",
           "平台：任意浏览器，包括 Chrome、Firefox、Safari、Edge；Windows、Mac、Linux、iPad 均可使用。",
-          "隐私：IFC 文件始终不会离开你的设备。解析和编辑完全通过 WebAssembly 在浏览器中运行。",
+          "隐私：除非你选择上传，否则 IFC 文件不会上传。解析和编辑完全通过 WebAssembly 在浏览器中运行。",
           "可编辑内容：构件的 Name、LongName、Description（在模型树中直接编辑）；属性集取值（在侧边栏中直接编辑）；GlobalId（重新生成符合规范的 GUID）；对验证发现的全部问题进行批量自动修复。",
           "不可编辑内容：几何、构件形状、位置、族类型、关系结构。如果需要修改这些，你就需要源模型。",
           "适用场景：你从另一方收到 IFC 文件，需要修正元数据、名称或数据质量问题，又不想在完整的建模软件中往返一遍。",
@@ -17214,7 +17214,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "能否不上传到任何地方就验证 IFC 模型？",
-        a: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。IFC 文件的字节从不离开你的设备：全部 44 条质量规则、Health Score 计算以及完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，这往往是唯一合规的选择。",
+        a: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。检查时不会上传 IFC 文件：全部 44 条质量规则、Health Score 计算以及完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，这往往是唯一合规的选择。",
       },
       {
         q: "BEP 中应规定多高的 Health Score 阈值？",
@@ -17284,7 +17284,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "ul",
         items: [
           "GlobalId 唯一性：每个 IfcRoot 实体都必须有一个唯一的、22 个字符的 GlobalId，并使用 IFC 的 base-64 字母表。重复的 GlobalId 属于模式违规，解析器虽然接受，却会悄无声息地破坏 BCF 工作流程、CDE 版本管理和设施管理（FM）资产台账。",
-          "GlobalId 格式合规：有效 IFC GlobalId 的首字符只能编码 0–3 的值（对应 128 位 UUID 中的两个有效位）。简单粗暴地截断 UUID 的脚本会生成超出范围的首字符：按规范属于无效，大多数解析器可以容忍，严格的验证工具则会拒收。",
+          "GlobalId 格式合规：有效 IFC GlobalId 的首字符只能编码 0–3 的值（对应 128 位 UUID 中的两个有效位）。简单粗暴地截断 UUID 的脚本会生成超出范围的首字符：按规范属于无效，大多数解析器可以容忍，严格的验证工具则会拒收。我们的检查只验证长度和字符集，不检查首字符的范围。",
           "空间层级完整性：IFC 模式规定了 IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey 的层级。缺失节点（例如 Building 直接位于 Project 之下，或实体构件直接放在 IfcSite 中）属于模式违规，会在下游造成实实在在的后果。",
           "IfcRelAggregates 关系链的完整性：构建空间树的关系实体必须引用实际存在的实体。悬空引用（关系指向已删除或缺失的实体）会让所有下游工具都无法正常浏览这棵树。",
           "IfcRelContainedInSpatialStructure：实体构件必须包含在某个空间结构元素中（通常是 IfcBuildingStorey）。没有包含关系的构件就是孤立构件，在大多数工具的空间导航中都看不到。",
@@ -17453,7 +17453,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (leading char 0–3)   │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "对比表：第 1 层、第 2 层与第 3 层" },
       {
@@ -17520,7 +17520,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           label: "浏览器端验证",
           color: "accent",
           items: [
-            "IFC 文件从不离开设备",
+            "检查时不会上传 IFC 文件",
             "从设计上符合 GDPR：没有数据传输",
             "可离线使用：现场踏勘、受限网络",
             "没有上传配额或文件大小限制",
@@ -17663,7 +17663,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "能否不上传到任何地方就验证 IFC？" },
       {
         type: "p",
-        text: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。IFC 文件的字节从不离开你的设备：全部 44 条质量规则、Health Score 计算和完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，例如政府资产、敏感的住宅数据、国防基础设施，这往往是唯一合规的选择。",
+        text: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。检查时不会上传 IFC 文件：全部 44 条质量规则、Health Score 计算和完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，例如政府资产、敏感的住宅数据、国防基础设施，这往往是唯一合规的选择。",
       },
       { type: "h3", text: "BEP 中应规定多高的 Health Score 阈值？" },
       {
@@ -17879,7 +17879,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "ul",
         items: [
           "模式完整性：文件中是否恰好只有一个 IfcProject？所有聚合关系是否都指向存在的实体？是否存在循环的空间引用？",
-          "GlobalId 的唯一性与格式：文件内所有 GlobalId 是否唯一？首字符是否落在 IFC base-64 字母表中有效的 0–3 范围内？",
+          "GlobalId 的唯一性与格式：文件内所有 GlobalId 是否唯一？每个是否都由 IFC base-64 字母表中的 22 个字符组成？",
           "空间层级：所有构件的包含链 Project → Site → Building → Storey → 实体构件是否完整？",
           "构件包含关系：是否有实体构件成了孤立构件（没有空间容器），或者被直接放在 IfcBuilding 或 IfcSite 下，而不是某个楼层中？",
           "构件命名：所有代表实体构件或空间的 IfcRoot 实体，其 Name 和 Description 字段是否都已填写？",
@@ -18102,7 +18102,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "🔧",
             title: "GUID 自动修复",
-            body: "重复和超出范围的 GlobalId 一键即可自动修复。系统会使用正确的 IFC base-64 字母表生成一个符合规范的 22 位新 GUID，首字符位于有效的 0–3 范围内。",
+            body: "重复的 GlobalId，以及不是由 IFC 字母表中 22 个字符组成的 GlobalId， 一键即可自动修复。系统会使用正确的 IFC base-64 字母表生成一个符合规范的 22 位新 GUID，首字符位于有效的 0–3 范围内。",
           },
           {
             icon: "✏️",
@@ -18395,7 +18395,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "related",
         to: "ifc-viewer-confidential-nda-projects",
-        section: "哪些数据永远不会离开你的设备",
+        section: "打开文件时，哪些数据留在你的设备上",
         why: "使用客户端查看器时，哪些内容确实留在设备上，哪些不会。",
       },
       { type: "h2", text: "WebAssembly 如何改变了浏览器端 BIM 工具" },
@@ -18513,7 +18513,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "table",
         headers: ["对比维度", "浏览器端验证", "云端验证"],
         rows: [
-          ["隐私", "✅ 文件从不离开设备", "⚠️ 文件上传到服务器"],
+          ["隐私", "✅ 检查时不上传文件", "⚠️ 文件上传到服务器"],
           ["数据主权", "✅ 无第三方保管", "⚠️ 数据由第三方保管"],
           ["GDPR 合规", "✅ 设计上即合规", "⚠️ 需要 DPA + 合法依据"],
           ["敏感项目", "✅ 很多情况下是唯一选择", "❌ 常被禁止"],
@@ -18529,7 +18529,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["团队审计追踪", "⚠️ 仅限本地", "✅ 集中的历史记录"],
           ["全组织范围报告", "⚠️ 不做汇总", "✅ 跨项目仪表板"],
           ["安全（数据）", "✅ 无传输 / 服务器风险", "⚠️ 传输 + 服务器暴露"],
-          ["安全（数据泄露）", "✅ 没有可被攻破的服务器", "⚠️ 取决于云服务商"],
+          ["安全（数据泄露）", "✅ 检查不会在服务器上留下副本", "⚠️ 取决于云服务商"],
           ["超大文件 >1.5 GB", "⚠️ 受设备内存限制", "✅ 服务器内存更大"],
           ["成本", "✅ 免费或低成本", "⚠️ 按次计费或订阅"],
           ["基础设施负担", "✅ 零，在浏览器中运行", "✅ 由服务商管理"],
@@ -18653,7 +18653,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "IFC Viewer Online 在这一架构中的位置" },
       {
         type: "p",
-        text: "IFC Viewer Online 是架构 B 的一种浏览器端实现。IFC 解析器（编译为 WASM 的 web-ifc）、包含 44 条规则的验证引擎、Health Score（健康评分）计算、IDS 1.0 检查引擎、BCF 面板以及 3D 渲染器（基于 WebGL 的 Three.js）全部在浏览器中运行，不上传任何内容。这一点在实现层面就得到了保证：根本不存在可以接收模型数据的服务器端端点。",
+        text: "IFC Viewer Online 是架构 B 的一种浏览器端实现。IFC 解析器（编译为 WASM 的 web-ifc）、包含 44 条规则的验证引擎、Health Score（健康评分）计算、IDS 1.0 检查引擎、BCF 面板以及 3D 渲染器（基于 WebGL 的 Three.js）全部在浏览器中运行，这些步骤都不会上传文件。发送文件或在我们的服务器上转换文件是单独的选项，只有在你登录并选择后才会发生。",
       },
       {
         type: "feature-grid",
@@ -18736,7 +18736,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "🔒",
             title: "敏感项目：浏览器优先",
-            body: "政府、国防、医疗和基础设施项目应默认采用浏览器端验证。它往往是唯一合规的选择，而不仅仅是方便的选择。数据从不离开设备。",
+            body: "政府、国防、医疗和基础设施项目应默认采用浏览器端验证。它往往是唯一合规的选择，而不仅仅是方便的选择。检查时不会上传文件。",
           },
           {
             icon: "🔄",
@@ -19420,7 +19420,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "🔄",
             title: "BCF 问题管理",
-            body: "Solibri Essential 及以上方案包含 BCF 问题管理和 CDE 集成，因此检查中发现的问题可以传到负责分配和跟踪的平台上。IFC Viewer Online 能读写 BCF 文件，仅此而已：它背后没有服务器，无法把第 2 周提出的问题一直跟踪到第 6 周核实完毕。",
+            body: "Solibri Essential 及以上方案包含 BCF 问题管理和 CDE 集成，因此检查中发现的问题可以传到负责分配和跟踪的平台上。IFC Viewer Online 能读写 BCF 文件，仅此而已：它不会把第 2 周提出的问题一直跟踪到第 6 周核实完毕。",
           },
           {
             icon: "💥",
@@ -19594,7 +19594,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "隐私：浏览器本地处理与桌面端处理" },
       {
         type: "p",
-        text: "IFC Viewer Online 通过 WebAssembly 在浏览器中处理模型，没有任何服务器接收文件内容。对于政府基础设施、医院、工业设施、国防资产，或者任何模型具有商业或法律敏感性的项目，这一点至关重要。Solibri 给出的是两种截然不同的答案：一是 WebChecker，IFC 会被上传到 Solibri 的服务，数据存储在欧盟或美国；二是 Security+ 方案，被描述为在设计上即物理隔离（solibri.com/solutions/webchecker 和 solibri.com/pricing，查阅于 2026-11-10）。",
+        text: "IFC Viewer Online 通过 WebAssembly 在浏览器中处理模型，打开或检查模型时不会向服务器发送文件内容。对于政府基础设施、医院、工业设施、国防资产，或者任何模型具有商业或法律敏感性的项目，这一点至关重要。Solibri 给出的是两种截然不同的答案：一是 WebChecker，IFC 会被上传到 Solibri 的服务，数据存储在欧盟或美国；二是 Security+ 方案，被描述为在设计上即物理隔离（solibri.com/solutions/webchecker 和 solibri.com/pricing，查阅于 2026-11-10）。",
       },
       {
         type: "comparison",
@@ -19603,10 +19603,10 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           color: "accent",
           items: [
             "模型在 WASM Worker 中处理，可通过浏览器 DevTools 的 Network 标签页审计",
-            "没有服务器接收文件内容：零上传，可向客户和审计方演示",
+            "除非你选择上传，否则文件不会上传：可向客户和审计方演示检查过程不发送文件",
             "随时随地用任何浏览器都能使用，无需把模型复制到有许可证的工作站",
             "外部顾问和远程团队无需 VPN 或安装即可使用",
-            "会话结束后，任何远程服务器上都不会残留模型数据",
+            "检查不会在远程服务器上留下模型数据",
           ],
         },
         right: {
@@ -19628,7 +19628,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "对于真正物理隔离的环境，或禁止访问互联网的涉密网络，Solibri 的 Security+ 方案正是为此而设。IFC Viewer Online 没有离线模式：每次都必须从互联网加载页面，不过模型本身绝不会被发送出去。替代办法是自行托管（代码采用 MIT 许可），或者申请本地部署安装。",
+        text: "对于真正物理隔离的环境，或禁止访问互联网的涉密网络，Solibri 的 Security+ 方案正是为此而设。IFC Viewer Online 没有离线模式：每次都必须从互联网加载页面，不过打开模型时不会上传模型。替代办法是自行托管（代码采用 MIT 许可），或者申请本地部署安装。",
       },
       { type: "h2", text: "决策矩阵：选 Solibri 还是 IFC Viewer Online？" },
       {
@@ -19785,7 +19785,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     slug: "ifc-model-checker",
     title: "IFC 模型检查工具：在线免费检查 IFC 文件",
     seoTitle: "IFC 模型检查工具：免费在线，无需安装",
-    seoDescription: "浏览器中的免费 IFC 模型检查工具：44 条规则、IDS 1.0、0–100 评分和报告。五个步骤附截图，文件从不上传。",
+    seoDescription: "浏览器中的免费 IFC 模型检查工具：44 条规则、IDS 1.0、0–100 评分和报告。五个步骤附截图，文件不上传。",
     excerpt: "在浏览器中打开 IFC 文件，检查工具会给模型打出 0 到 100 分，列出应优先修复的问题，并在 3D 中显示每个不合格的构件。五个步骤，每步附截图。",
     date: "2026-06-30",
     dateModified: "2026-11-10",
@@ -20264,7 +20264,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "专家建议：云端查看器（Autodesk、Trimble、Dalux）需要把 IFC 文件上传到服务器。对于保密项目，请使用 IFC Viewer Online 这样的浏览器本地工具，文件从不离开你的电脑，这一点可以在 DevTools 的 Network（网络）面板中验证。",
+        text: "专家建议：云端查看器（Autodesk、Trimble、Dalux）需要把 IFC 文件上传到服务器。对于保密项目，请使用 IFC Viewer Online 这样的浏览器本地工具，除非你选择上传，否则文件不会上传，这一点可以在 DevTools 的 Network（网络）面板中验证。",
       },
       { type: "h2", text: "常见误解" },
       {
@@ -20614,7 +20614,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           },
           { label: "证明文件符合标准", verdict: "buildingSMART 验证服务", body: "它是语法、模式和规范性规则方面的权威参考。需要账号，并且要上传文件。" },
           { label: "每次导出都自动检查 IDS", verdict: "IfcTester", body: "开源，可通过命令行或作为代码库运行，生成 HTML、JSON 或 BCF 报告。" },
-          { label: "全公司无需安装就能运行的检查", verdict: "浏览器检查工具", body: "无需部署，文件不离开电脑，这在签有保密协议（NDA）时很重要。" },
+          { label: "全公司无需安装就能运行的检查", verdict: "浏览器检查工具", body: "无需部署，检查时不上传文件，这在签有保密协议（NDA）时很重要。" },
         ],
       },
       { type: "h2", text: "十款工具逐一介绍" },

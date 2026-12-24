@@ -83,7 +83,7 @@ export const DRAWINGS_POSTS_EN: BlogPost[] = [
         'One scene and one coordinate system for models, scans, sheets and devices.',
         'The Scene tab lists every source with its own switch.',
         'Stack in 3D lays each plan at its own level, inside the scan.',
-        'Files stay in your browser.',
+        'Files are not uploaded unless you choose to.',
       ] },
       { type: 'h2', text: 'What each source adds' },
       { type: 'table', headers: ['Source', 'Answers', 'Read from'], rows: [

@@ -1353,8 +1353,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ],
           [
             "El teu model IFC",
-            "No surt mai del navegador",
-            "No surt mai del navegador: només s'envia el vídeo",
+            "Es queda al navegador",
+            "Es queda al navegador: només s'envia el vídeo",
           ],
         ],
         caption: "Pla de la funcionalitat, no un compromís de dates. Els preus previstos són a la pàgina de preus.",
@@ -3449,7 +3449,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Les regles serveixen de poc si els proveïdors només les veuen en un PDF. La biblioteca genera un enllaç de requisits amb l'IDS de la versió aprovada per a l'estat actual. Els proveïdors l'obren, hi deixen anar el seu IFC i veuen si l'acceptaràs, gratis i sense compte; el fitxer no surt mai del seu ordinador. Aquest enllaç existeix avui i és gratuït; ",
+          "Les regles serveixen de poc si els proveïdors només les veuen en un PDF. La biblioteca genera un enllaç de requisits amb l'IDS de la versió aprovada per a l'estat actual. Els proveïdors l'obren, hi deixen anar el seu IFC i veuen si l'acceptaràs, gratis i sense compte; la comprovació no puja el fitxer. Aquest enllaç existeix avui i és gratuït; ",
           { text: "revisar models de subcontractistes", to: "review-subcontractor-ifc-models" },
           " explica com encaixa a la part receptora.",
         ],
@@ -4460,7 +4460,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Aquest article explica com funciona la detecció de col·lisions que preparem per a IFC Viewer Online: s'executa íntegrament al navegador, el model no surt mai del teu ordinador, i treballa directament sobre els fitxers IFC, sense convertir-los a un altre format. També diu on es queda curta davant les eines d'escriptori.",
+        text: "Aquest article explica com funciona la detecció de col·lisions que preparem per a IFC Viewer Online: s'executa íntegrament al navegador, la prova no puja el model, i treballa directament sobre els fitxers IFC, sense convertir-los a un altre format. També diu on es queda curta davant les eines d'escriptori.",
       },
       {
         type: "takeaways",
@@ -4857,7 +4857,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     faqs: [
       {
         q: "Què puc fer servir avui, gratis?",
-        a: "L'enllaç de requisits (les teves regles, una puntuació mínima i la teva convenció de noms ISO 19650), la revisió de nomenclatura i la revisió de qualsevol IFC amb el seu Health Score. Els teus proveïdors fan servir l'enllaç sense compte i el seu fitxer no surt mai del seu ordinador.",
+        a: "L'enllaç de requisits (les teves regles, una puntuació mínima i la teva convenció de noms ISO 19650), la revisió de nomenclatura i la revisió de qualsevol IFC amb el seu Health Score. Els teus proveïdors fan servir l'enllaç sense compte i la comprovació no puja el seu fitxer.",
       },
       {
         q: "Què és en vista prèvia?",
@@ -4931,7 +4931,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Pas 1 (gratuït avui): el proveïdor revisa abans d'enviar" },
       {
         type: "p",
-        text: "Crees un enllaç de requisits amb el teu perfil (regles EIR o IDS), la puntuació mínima i la teva convenció de noms ISO 19650. L'enganxes al BEP, als documents de licitació o al correu als subcontractistes. El proveïdor l'obre, hi deixa anar el seu IFC i veu si l'acceptaràs: el fitxer es revisa al seu navegador i no surt mai del seu ordinador. Sense necessitat de compte.",
+        text: "Crees un enllaç de requisits amb el teu perfil (regles EIR o IDS), la puntuació mínima i la teva convenció de noms ISO 19650. L'enganxes al BEP, als documents de licitació o al correu als subcontractistes. El proveïdor l'obre, hi deixa anar el seu IFC i veu si l'acceptaràs: el fitxer es revisa al seu navegador i no es puja per a això. Sense necessitat de compte.",
       },
       {
         type: "p",
@@ -5890,7 +5890,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Una escena i un sistema de coordenades per a models, núvols, fulls i dispositius.",
           "La pestanya Escena llista cada font amb el seu interruptor.",
           "Apila en 3D col·loca cada plànol al seu nivell, dins del núvol.",
-          "Els fitxers no surten del teu navegador.",
+          "Els fitxers no es pugen si tu no ho decideixes.",
         ],
       },
       { type: "h2", text: "Què aporta cada font" },
@@ -7044,7 +7044,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Doblega el mòbil a mitges i el model ocupa una pantalla; l'arbre i les propietats, l'altra. Res no queda sobre la frontissa.",
           "Segueix el que informa el navegador, no una llista de models de mòbil, així que un dispositiu nou funciona si el seu navegador exposa les pantalles.",
           "Un model, una vista 3D: en doblegar canvia de mida i no es recarrega res.",
-          "Els fitxers es queden al teu mòbil. Tot s'executa al navegador, també la validació.",
+          "Els fitxers no es pugen si tu no ho decideixes. Tot s'executa al navegador, també la validació.",
         ],
       },
       { type: "h2", text: "Què et dona cada manera d'aguantar-lo" },
@@ -13748,7 +13748,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "steps",
         items: [
-          { title: "Obre l'IFC", body: "Es carrega al teu navegador; el model no es puja mai." },
+          { title: "Obre l'IFC", body: "Es carrega al teu navegador; obrir-lo no puja el model." },
           {
             title: "Activa l'estudi de Sol i Lluna",
             body: "La ubicació i el nord es llegeixen del model, amb una etiqueta que n'indica l'origen.",
@@ -15468,7 +15468,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Aquest visor analitza els fitxers IFC íntegrament al teu navegador amb WebAssembly. La teva geometria no surt mai del teu dispositiu. Pots obrir un fitxer de 200 MB en un avió amb el wifi apagat.",
+        text: "Aquest visor analitza els fitxers IFC íntegrament al teu navegador amb WebAssembly. El teu fitxer no es puja si tu no ho decideixes. Pots obrir un fitxer de 200 MB en un avió amb el wifi apagat.",
       },
       {
         type: "feature-grid",
@@ -15476,7 +15476,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             icon: "🔒",
             title: "Privat per disseny",
-            body: "Els fitxers s'analitzen del costat del client via web-ifc WASM. Zero bytes arriben a cap servidor. No cal cap compte.",
+            body: "Els fitxers s'analitzen del costat del client via web-ifc WASM. Obrir un fitxer no puja res. No cal cap compte.",
           },
           {
             icon: "⚡",
@@ -16462,18 +16462,18 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Per què Revit regenera els GUID" },
       {
         type: "p",
-        text: "La causa arrel és que no sempre hi ha una correspondència neta d'un a un entre un element de Revit i l'entitat IFC a què s'exporta. Un sol element de Revit pot dividir-se en diverses entitats IFC (una barana esdevé un passamà més balustres més un agafador), i quan no hi ha una relació 1:1 estable, l'exportador no té cap ancoratge fiable a partir del qual derivar un GlobalId consistent. Per això en genera un de nou.",
+        text: "No sempre hi ha una correspondència neta d'un a un entre un element de Revit i l'entitat IFC a què s'exporta. Un sol element de Revit es pot exportar com a diverses entitats IFC, com una barana o una escala, mentre que l'IFC GUID desat és un paràmetre de l'element de Revit. Comprova els GlobalId d'aquestes parts en dues exportacions abans de refiar-te'n.",
       },
       {
         type: "p",
-        text: "Històricament, el paràmetre de GUID d'IFC a Revit era només de lectura, cosa que impedia als equips fixar-lo encara que volguessin. Les versions més noves de l'exportador el van fer de lectura i escriptura perquè el valor es pugui desar i reutilitzar. L'exportador fa servir aquest valor si és vàlid; si no, deriva el GlobalId de l'ID intern de l'element a Revit.",
+        text: "L'opció d'exportació que desa l'IFC GUID en un paràmetre de l'element conserva el valor al model de Revit perquè es pugui reutilitzar. L'exportador fa servir aquest valor si és vàlid; si no, deriva el GlobalId de l'ID intern de l'element a Revit.",
       },
       {
         type: "ul",
         items: [
-          "Divisió en subelements: un element amfitrió que s'exporta a múltiples entitats IFC (baranes, escales, murs cortina, cobertes amb frontisses) és la font clàssica de deriva.",
+          "Divisió en subelements: un element amfitrió que s'exporta a múltiples entitats IFC (baranes, escales, murs cortina, cobertes amb frontisses), les parts del qual cal comprovar a banda.",
           "Elements esborrats i tornats a modelar: el substitut té un ID intern nou, així que s'exporta amb un GlobalId nou encara que sembli idèntic.",
-          "Copiar i enganxar, i les edicions de grup al programari d'autoria, poden reiniciar l'ID intern del qual es deriva el GUID.",
+          "Copiar un element similar o dividir-lo pot deixar dos elements de Revit amb el mateix valor IfcGUID. L'exportació substitueix el duplicat, així que un dels dos rep un GlobalId nou.",
           "Fer una anada i tornada per una eina que no conserva els GlobalId (obrir i tornar a desar en un visor o conversor) els reescriu.",
         ],
       },
@@ -16797,12 +16797,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Causa 4: funciona per a una persona però no per a una altra" },
       {
         type: "p",
-        text: "Un cas realment confús que es reporta repetidament: el mateix model exporta tots els paràmetres quan un membre de l'equip el fa córrer, però perd paràmetres compartits quan un company l'exporta. El culpable habitual és que els paràmetres compartits i el fitxer de mapatge de Pset personalitzat es desen localment per màquina. Si el fitxer de paràmetres compartits o el fitxer de mapatge no són idèntics a les dues estacions de treball, l'exportació difereix en silenci.",
+        text: "Un cas realment confús que es reporta repetidament: el mateix model exporta tots els paràmetres quan un membre de l'equip el fa córrer, però perd paràmetres compartits quan un company l'exporta. Compara les dues exportacions abans de buscar una causa més profunda: la configuració IFC que ha triat cadascú, el fitxer de paràmetres compartits i el fitxer de mapatge de Pset personalitzat. Els canvis fets a l'In-Session Setup no es desen entre sessions, així que un company no els tindrà.",
       },
       {
         type: "callout",
         variant: "warning",
-        text: "Desa el fitxer de paràmetres compartits i el fitxer de mapatge de Pset d'IFC en una ubicació de xarxa compartida o en la plantilla del teu projecte, i configura el Revit de tothom perquè apunti a la mateixa còpia. Els fitxers locals per màquina són el motiu pel qual «la mateixa exportació» produeix dades IFC diferents per a persones diferents.",
+        text: "Desa el fitxer de paràmetres compartits i el fitxer de mapatge de Pset d'IFC en una ubicació de xarxa compartida o en la plantilla del teu projecte, i configura el Revit de tothom perquè apunti a la mateixa còpia. Així tothom exporta amb les mateixes definicions.",
       },
       { type: "h2", text: "Causa 5: els Psets estàndard mai es van activar" },
       {
@@ -17128,7 +17128,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "Valida un model en directe",
-        description: "Obre el duplex de buildingSMART per veure un Health Score i un informe nets, i després arrossega la teva pròpia exportació per comprovar-la abans del lliurament. El teu fitxer mai surt del teu equip.",
+        description: "Obre el duplex de buildingSMART per veure un Health Score i un informe nets, i després arrossega la teva pròpia exportació per comprovar-la abans del lliurament. El teu fitxer no es puja si tu no ho decideixes.",
         schema: "IFC2x3",
         size: "2.4 MB",
       },
@@ -18191,7 +18191,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Els fitxers IFC massa grans són una fricció diària: massa grans per enviar per correu, lents d'obrir i propensos a fer fallar els visors del navegador. La bona notícia és que els fitxers IFC estan plens de redundància, de manera que es poden aconseguir reduccions grans. El problema és que alguns mètodes no perden dades i són segurs, mentre que d'altres descarten dades que qui rep el fitxer necessita — per això importa l'ordre en què els proves.",
       },
-      { type: "p", text: ["Abans de retallar res, passa el fitxer pel ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": avisa si el fitxer pesa massa per al seu nombre d’elements, i el fitxer no surt del teu ordinador."] },
+      { type: "p", text: ["Abans de retallar res, passa el fitxer pel ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": avisa si el fitxer pesa massa per al seu nombre d’elements, i la comprovació no puja el fitxer."] },
       {
         type: "stat-row",
         stats: [
@@ -18489,9 +18489,9 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 0, suffix: " bytes", label: "del teu fitxer IFC pujat" },
+          { value: 0, suffix: " bytes", label: "del teu fitxer IFC pujats per obrir-lo" },
           { value: 100, suffix: "%", label: "processat al teu navegador" },
-          { value: 0, suffix: "", label: "connexions al servidor per a dades del model" },
+          { value: 0, suffix: "", label: "connexions al servidor per processar el model" },
           { value: 30, suffix: "s", label: "per verificar-ho amb DevTools" },
         ],
       },
@@ -18513,14 +18513,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFC Viewer Online pertany a la segona categoria. El teu fitxer és analitzat per web-ifc —un analitzador d'IFC de codi obert compilat a WebAssembly— que s'executa directament en el procés del teu navegador. La geometria analitzada viu a la memòria del teu navegador i a l'OPFS (Origin Private File System), una àrea local aïllada que cap altre lloc web ni servidor pot tocar. Ni un sol byte del teu model es transmet enlloc.",
+        text: "IFC Viewer Online pertany a la segona categoria. El teu fitxer és analitzat per web-ifc —un analitzador d'IFC de codi obert compilat a WebAssembly— que s'executa directament en el procés del teu navegador. La geometria analitzada viu a la memòria del teu navegador i a l'OPFS (Origin Private File System), una àrea local aïllada que cap altre lloc web ni servidor pot tocar. Obrir i comprovar un model no en transmet res, i el fitxer no es puja si no decideixes enviar-lo o convertir-lo.",
       },
       {
         type: "callout",
         variant: "tip",
         text: "Verifica-ho tu mateix: obre les DevTools de Chrome (F12) → pestanya Network → filtra per XHR/Fetch. Arrossega el teu IFC al visor. Veuràs esdeveniments d'analítica de PostHog (sense contingut del model) i càrrega de tipus de lletra i recursos en la primera visita —i cap petició que porti dades IFC.",
       },
-      { type: "h2", text: "Què no surt mai del teu dispositiu" },
+      { type: "h2", text: "Què es queda al teu dispositiu quan obres un fitxer" },
       {
         type: "ul",
         items: [
@@ -18538,7 +18538,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "Esdeveniments anònims d'analítica via PostHog: «fitxer obert», «validació executada», «exportació clicada». Sense contingut del model, sense noms de fitxer, sense valors de propietats — verificable a DevTools.",
           "La teva adreça de correu — només si trameteres voluntàriament el formulari de subscripció del peu de pàgina.",
-          "Un resum de les incidències de validació — només si cliques a Compartir informe. L'URL codifica el Health Score i la llista d'incidències, no la geometria del model. Tu decideixes quan i si vols compartir-ho.",
+          "Un resum de les incidències de validació — només si cliques a Compartir informe. L'URL codifica el Health Score i la llista d'incidències, no la geometria del model. Tu decideixes quan i si vols compartir-ho.", "El fitxer IFC mateix, només si inicies la sessió i decideixes enviar-lo o convertir-lo al nostre servidor. Qualsevol persona amb l'enllaç el pot descarregar, així que no ho facis servir si el teu NDA ho prohibeix.",
         ],
       },
       {
@@ -18551,7 +18551,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Escenari 1: revises el model d'un client sota NDA" },
       {
         type: "p",
-        text: "Has rebut un IFC d'un client sota NDA. Vols fer una comprovació de salut abans d'una reunió de coordinació. Com que el model es processa íntegrament al teu navegador, no hi ha cap esdeveniment de transferència de dades que impliqui l'NDA. El model no surt mai del teu ordinador —fas servir el navegador com a entorn d'anàlisi local, no com a servei al núvol.",
+        text: "Has rebut un IFC d'un client sota NDA. Vols fer una comprovació de salut abans d'una reunió de coordinació. Com que el model es processa íntegrament al teu navegador, no hi ha cap esdeveniment de transferència de dades que impliqui l'NDA. El model no es puja per a la comprovació: fas servir el navegador com a entorn d'anàlisi local, no com a servei al núvol.",
       },
       { type: "h3", text: "Escenari 2: ets un subcontractista que valida abans de pujar-ho al CDE" },
       {
@@ -18570,9 +18570,9 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           color: "accent",
           items: [
             "IFC processat 100 % al navegador (WebAssembly)",
-            "Zero bytes de dades del model transmesos",
+            "Obrir o comprovar un fitxer no transmet dades del model",
             "No cal cap compte ni inici de sessió",
-            "No cal cap acord de tractament de dades (DPA)",
+            "No cal cap acord de tractament de dades (DPA) per obrir o comprovar un fitxer",
             "Funciona fora de línia un cop carregat",
             "Codi obert — totalment auditable a GitHub",
           ],
@@ -18611,7 +18611,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "pull-quote",
-        text: "No hi ha cap acord de servei a revisar amb el teu client — cap dada canvia de mans.",
+        text: "No hi ha cap acord de servei a revisar amb el teu client per obrir un model: el fitxer no es puja si tu no ho decideixes.",
         cite: "IFC Viewer Online FAQ",
       },
       {
@@ -18801,20 +18801,20 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 10, suffix: "", label: "preguntes de seguretat respostes" },
-          { value: 0, suffix: "", label: "servidors que emmagatzemen les dades del teu model" },
+          { value: 0, suffix: "", label: "servidors necessaris per processar el teu model" },
           { value: 100, suffix: "%", label: "codi obert i auditable" },
-          { value: 0, suffix: "", label: "comptes d'usuari o credencials" },
+          { value: 0, suffix: "", label: "comptes necessaris per veure o validar" },
         ],
       },
       { type: "h2", text: "1. On s'emmagatzemen les dades del projecte?" },
       {
         type: "p",
-        text: "Les dades del model IFC mai s'emmagatzemen en cap servidor. Tota l'anàlisi, el renderitzat 3D i la validació s'executen al teu navegador mitjançant WebAssembly. L'únic «emmagatzematge» és l'Origin Private File System (OPFS) del navegador: una àrea local aïllada al teu propi dispositiu a la qual cap web ni servidor pot accedir. Quan tanques la pestanya, les dades es queden al teu equip.",
+        text: "Un IFC que obres no s'emmagatzema en cap servidor. Un fitxer només es desa al nostre si inicies la sessió i decideixes enviar-lo o convertir-lo. Tota l'anàlisi, el renderitzat 3D i la validació s'executen al teu navegador mitjançant WebAssembly. L'únic «emmagatzematge» és l'Origin Private File System (OPFS) del navegador: una àrea local aïllada al teu propi dispositiu a la qual cap web ni servidor pot accedir. Quan tanques la pestanya, les dades es queden al teu equip.",
       },
       { type: "h2", text: "2. L'eina transmet les dades del model per internet?" },
       {
         type: "p",
-        text: "No. El fitxer IFC s'obre amb les File API del navegador i es passa directament a l'analitzador de WebAssembly. Cap petició XHR o Fetch transporta dades del model. Pots verificar-ho a la pestanya Network de les DevTools del teu navegador: filtra per XHR/Fetch mentre carregues un fitxer i veuràs zero peticions sortints amb contingut del model.",
+        text: "No per obrir-lo, veure'l o validar-lo. El fitxer IFC s'obre amb les File API del navegador i es passa directament a l'analitzador de WebAssembly. Cap petició XHR o Fetch transporta dades del model. Pots verificar-ho a la pestanya Network de les DevTools del teu navegador: filtra per XHR/Fetch mentre carregues un fitxer i veuràs zero peticions sortints amb contingut del model.",
       },
       {
         type: "related",
@@ -18835,7 +18835,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Sí. Les dades del model no arriben mai a cap servidor, per la qual cosa no existeix cap relació de tractament de dades segons l'RGPD pel que fa al contingut del model. Les analítiques funcionen en mode sense galetes (només en memòria): no s'estableix cap galeta de seguiment. El correu electrònic només es recull amb consentiment explícit. ",
+          "Sí. Obrir o validar un model no n'envia les dades a cap servidor, per la qual cosa aquest ús no crea cap relació de tractament de dades segons l'RGPD pel que fa al contingut del model. Un fitxer que decideixes enviar o convertir es tracta al nostre servidor. Les analítiques funcionen en mode sense galetes (només en memòria): no s'estableix cap galeta de seguiment. El correu electrònic només es recull amb consentiment explícit. ",
           { text: "Política de privadesa", href: "/privacy" },
           " completa, publicada i mantinguda.",
         ],
@@ -18846,25 +18846,25 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "PostHog — analítica de producte anònima. Allotjat als Estats Units.",
           "Resend — enviament de correus electrònics. Només per als usuaris que se subscriuen.",
-          "Cloudflare — funció de renderitzat dels informes compartits. Només processa els resums de problemes que l'usuari comparteix explícitament.",
+          "Cloudflare — funció de renderitzat dels informes compartits. Processa els resums de problemes que l'usuari comparteix explícitament i emmagatzema, a l'Europa Occidental, els fitxers que un usuari amb la sessió iniciada decideix pujar.",
           "GitHub Pages — allotjament del lloc estàtic. Només serveix recursos HTML, CSS i JavaScript.",
         ],
       },
-      { type: "p", text: "Cap d'aquests subencarregats rep dades del model IFC." },
+      { type: "p", text: "Cap d'aquests subencarregats rep un IFC que només obres al navegador. La conversió dels fitxers que decideixes pujar es fa en un servidor que operem nosaltres." },
       { type: "h2", text: "6. Quin xifratge s'utilitza?" },
       {
         type: "p",
-        text: "Totes les comunicacions utilitzen TLS (HTTPS). Les dades del model no es transmeten mai, així que el xifratge en trànsit del contingut del model no és aplicable. L'emmagatzematge local OPFS el gestiona el navegador i queda subjecte al xifratge de disc del propi sistema operatiu (BitLocker a Windows, FileVault a macOS).",
+        text: "Totes les comunicacions utilitzen TLS (HTTPS). Obrir un model no en transmet les dades; un fitxer que decideixes pujar viatja per la mateixa connexió TLS. L'emmagatzematge local OPFS el gestiona el navegador i queda subjecte al xifratge de disc del propi sistema operatiu (BitLocker a Windows, FileVault a macOS).",
       },
       { type: "h2", text: "7. L'eina requereix comptes d'usuari o credencials?" },
       {
         type: "p",
-        text: "No. IFC Viewer Online no té cap sistema d'autenticació, ni comptes d'usuari, ni contrasenyes. Els usuaris hi accedeixen mitjançant una URL, sense cap inici de sessió. Això elimina el risc de gestió de credencials i significa que no hi ha cap base de dades central d'usuaris que es pugui vulnerar.",
+        text: "No per veure o validar un model: els usuaris obren el visor mitjançant una URL, sense iniciar la sessió. Només cal un compte per a les funcions opcionals que fan servir el nostre servidor, com ara enviar un fitxer o convertir-lo.",
       },
       { type: "h2", text: "8. El podem fer servir en un projecte del sector públic o de defensa?" },
       {
         type: "p",
-        text: "Per a projectes amb confidencialitat comercial estàndard o regits per un acord de confidencialitat (NDA), sí. Les dades del model no surten mai del dispositiu. Per a projectes amb requisits de tractament de dades classificades (UK Official o superior, regits per ITAR/NIST), avalua si el mateix entorn del navegador compleix el teu nivell de classificació base, tal com faries amb qualsevol altra eina basada en navegador.",
+        text: "Per a projectes amb confidencialitat comercial estàndard o regits per un acord de confidencialitat (NDA), sí. Les dades del model no es pugen si tu no ho decideixes. Per a projectes amb requisits de tractament de dades classificades (UK Official o superior, regits per ITAR/NIST), avalua si el mateix entorn del navegador compleix el teu nivell de classificació base, tal com faries amb qualsevol altra eina basada en navegador.",
       },
       { type: "h2", text: "9. El codi font és auditable?" },
       {
@@ -18875,7 +18875,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Dades del model IFC: no es conserven, perquè mai es reben.",
+          "Dades del model IFC: ni es reben ni es conserven si només obres o valides un fitxer. La política de privadesa cobreix els fitxers que decideixes pujar.",
           "Esdeveniments d'analítica: PostHog els conserva segons la seva política estàndard de retenció de dades.",
           "Adreces de correu electrònic: fins que l'usuari se'n dona de baixa o en sol·licita l'eliminació.",
           "Enllaços d'informes de validació compartits: caduquen als 90 dies.",
@@ -18893,12 +18893,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           label: "IFC Viewer Online",
           color: "accent",
           items: [
-            "Dades del model: 0 bytes transmesos a cap servidor",
-            "Sense comptes d'usuari: risc de credencials zero",
+            "Dades del model: 0 bytes transmesos per obrir o validar un fitxer",
+            "No cal cap compte per veure o validar",
             "Residència de les dades: al mateix dispositiu de l'usuari",
             "RGPD: sense galetes, interès legítim",
             "Codi font: codi obert amb llicència MIT, totalment auditable",
-            "4 subencarregats, cap dels quals tracta dades del model",
+            "4 subencarregats, cap no rep un model que només obres",
             "Funciona sense connexió: cap dependència persistent d'un servidor",
           ],
         },
@@ -18919,7 +18919,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Una nota per als equips de seguretat" },
       {
         type: "p",
-        text: "IFC Viewer Online és una aplicació web estàtica, sense cap API de backend, sense base de dades i sense cap processament del model al costat del servidor. La superfície de risc principal és l'entorn d'execució del navegador i el codi JavaScript/WebAssembly servit per HTTPS des de GitHub Pages. Per a DPIA formals o qüestionaris d'avaluació de proveïdors, la política de privadesa, el codi font amb llicència MIT i aquest document haurien de ser suficients per a revisions de seguretat comercials estàndard.",
+        text: "El visor d'IFC Viewer Online és una aplicació web estàtica que obre i valida models sense processar-los en un servidor. Enviar un fitxer o convertir-lo al nostre servidor és opcional i requereix un compte. La superfície de risc principal és l'entorn d'execució del navegador i el codi JavaScript/WebAssembly servit per HTTPS des de GitHub Pages. Per a DPIA formals o qüestionaris d'avaluació de proveïdors, la política de privadesa, el codi font amb llicència MIT i aquest document haurien de ser suficients per a revisions de seguretat comercials estàndard.",
       },
     ],
     lang: "ca",
@@ -19757,7 +19757,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "Cost: gratuït.",
           "Plataforma: qualsevol navegador — Chrome, Firefox, Safari, Edge. Windows, Mac, Linux, iPad.",
-          "Privadesa: el fitxer IFC mai surt del teu dispositiu. L'anàlisi i l'edició s'executen totalment al navegador mitjançant WebAssembly.",
+          "Privadesa: el fitxer IFC no es puja si tu no ho decideixes. L'anàlisi i l'edició s'executen totalment al navegador mitjançant WebAssembly.",
           "Què pots editar: el nom, el LongName i la descripció de l'element (directament a l'arbre del model). Valors de conjunts de propietats (directament a la barra lateral). GlobalId (regenerar GUID conformes amb l'especificació). Correcció automàtica en lot de tots els problemes detectats per la validació.",
           "Què no pots editar: la geometria, les formes dels elements, les posicions, els tipus de família, les relacions estructurals. Si necessites això, necessites el model d'origen.",
           "Ideal quan: has rebut un fitxer IFC d'un altre agent i necessites corregir metadades, noms o problemes de qualitat de dades sense passar per un programari d'autoria complet.",
@@ -20042,7 +20042,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Puc validar un model IFC sense pujar-lo enlloc?",
-        a: "Sí. Els validadors basats en navegador processen el fitxer íntegrament al teu navegador amb WebAssembly. Els bytes de l'IFC mai surten del teu dispositiu — les 44 regles de qualitat, el càlcul del Health Score i el motor complet de l'IDS s'executen del costat del client. Per a models amb restriccions de tractament de dades, sovint és l'única opció que compleix la normativa.",
+        a: "Sí. Els validadors basats en navegador processen el fitxer íntegrament al teu navegador amb WebAssembly. L'IFC no es puja per a la comprovació — les 44 regles de qualitat, el càlcul del Health Score i el motor complet de l'IDS s'executen del costat del client. Per a models amb restriccions de tractament de dades, sovint és l'única opció que compleix la normativa.",
       },
       {
         q: "Quin llindar de Health Score he d'especificar al BEP?",
@@ -20115,7 +20115,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "ul",
         items: [
           "Unicitat del GlobalId: cada entitat IfcRoot ha de tenir un GlobalId únic de 22 caràcters amb l'alfabet base-64 de l'IFC. Els GlobalId duplicats són una infracció de l'esquema que els parsers accepten però que corromp en silenci els fluxos de treball de BCF, el versionat del CDE i els registres d'actius de FM.",
-          "Compliment del format del GlobalId: el primer caràcter d'un GlobalId IFC vàlid només pot codificar valors de 0 a 3 (dos bits significatius d'un UUID de 128 bits). Els scripts que trunquen UUID de manera ingènua produeixen caràcters inicials fora de rang — invàlids segons l'especificació, però tolerats per la majoria de parsers i rebutjats pels validadors estrictes.",
+          "Compliment del format del GlobalId: el primer caràcter d'un GlobalId IFC vàlid només pot codificar valors de 0 a 3 (dos bits significatius d'un UUID de 128 bits). Els scripts que trunquen UUID de manera ingènua produeixen caràcters inicials fora de rang — invàlids segons l'especificació, però tolerats per la majoria de parsers i rebutjats pels validadors estrictes. La nostra comprovació mira la longitud i els caràcters, no aquest primer.",
           "Completesa de la jerarquia espacial: l'esquema IFC exigeix IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Els nodes que falten (un Building directament sota Project, elements físics dins d'IfcSite) són infraccions de l'esquema amb conseqüències reals més avall en el procés.",
           "Integritat de la cadena IfcRelAggregates: les entitats de relació que construeixen l'arbre espacial han de referenciar entitats existents. Les referències penjants — quan una relació apunta a una entitat suprimida o inexistent — trenquen la navegació de l'arbre en totes les eines més avall en el procés.",
           "IfcRelContainedInSpatialStructure: els elements físics han d'estar continguts en un element espacial (normalment IfcBuildingStorey). Els elements sense relació de contenció són orfes — invisibles en la navegació espacial de la majoria d'eines.",
@@ -20299,7 +20299,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (leading char 0–3)   │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "La taula comparativa: Nivell 1 vs. Nivell 2 vs. Nivell 3" },
       {
@@ -20386,7 +20386,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           label: "Validació al navegador",
           color: "accent",
           items: [
-            "El fitxer IFC mai surt del dispositiu",
+            "El fitxer IFC no es puja per a la comprovació",
             "Compleix el RGPD per disseny — cap transferència de dades",
             "Funciona sense connexió: visites a obra, xarxes restringides",
             "Sense quota de pujada ni límit de mida de fitxer",
@@ -20529,7 +20529,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Puc validar un IFC sense pujar-lo enlloc?" },
       {
         type: "p",
-        text: "Sí. Els validadors basats en navegador processen el fitxer íntegrament al teu navegador amb WebAssembly. Els bytes de l'IFC mai surten del teu dispositiu — les 44 regles de qualitat, el càlcul del Health Score i el motor complet de l'IDS s'executen del costat del client. Per a models amb restriccions de tractament de dades — actius governamentals, dades residencials sensibles, infraestructura de defensa — sovint és l'única opció que compleix la normativa.",
+        text: "Sí. Els validadors basats en navegador processen el fitxer íntegrament al teu navegador amb WebAssembly. L'IFC no es puja per a la comprovació — les 44 regles de qualitat, el càlcul del Health Score i el motor complet de l'IDS s'executen del costat del client. Per a models amb restriccions de tractament de dades — actius governamentals, dades residencials sensibles, infraestructura de defensa — sovint és l'única opció que compleix la normativa.",
       },
       { type: "h3", text: "Quin llindar de Health Score he d'especificar al BEP?" },
       {
@@ -20751,7 +20751,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "ul",
         items: [
           "Integritat de l'esquema: conté el fitxer exactament un IfcProject? Totes les relacions d'agregació apunten a entitats existents? Hi ha referències espacials circulars?",
-          "Unicitat i format del GlobalId: tots els GlobalId són únics dins del fitxer? El primer caràcter cau dins del rang vàlid 0–3 de l'alfabet base-64 d'IFC?",
+          "Unicitat i format del GlobalId: tots els GlobalId són únics dins del fitxer? Cadascun té 22 caràcters de l'alfabet base-64 d'IFC?",
           "Jerarquia espacial: la cadena de contenció Project → Site → Building → Storey → element físic està intacta per a tots els elements?",
           "Contenció d'elements: hi ha elements físics orfes (sense contenidor espacial), o col·locats directament dins d'IfcBuilding o IfcSite en lloc d'una planta?",
           "Nomenclatura d'elements: els camps Name i Description estan omplerts a totes les entitats IfcRoot que representen elements físics o espais?",
@@ -21003,7 +21003,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             icon: "🔧",
             title: "Autocorrecció de GUID",
-            body: "Els GlobalId duplicats o fora de rang es poden autocorregir amb un clic. Es genera un nou GUID de 22 caràcters conforme a l'especificació, fent servir l'alfabet base-64 d'IFC correcte i amb el caràcter inicial dins del rang vàlid 0–3.",
+            body: "Els GlobalId duplicats, o que no són 22 caràcters de l'alfabet d'IFC, es poden autocorregir amb un clic. Es genera un nou GUID de 22 caràcters conforme a l'especificació, fent servir l'alfabet base-64 d'IFC correcte i amb el caràcter inicial dins del rang vàlid 0–3.",
           },
           {
             icon: "✏️",
@@ -21302,7 +21302,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "related",
         to: "ifc-viewer-confidential-nda-projects",
-        section: "Què no surt mai del teu dispositiu",
+        section: "Què es queda al teu dispositiu quan obres un fitxer",
         why: "Exactament què es queda al dispositiu amb un visor del costat client, i què no.",
       },
       { type: "h2", text: "Com WebAssembly va canviar les eines BIM al navegador" },
@@ -21428,7 +21428,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "table",
         headers: ["Dimensió", "Validació al navegador", "Validació al núvol"],
         rows: [
-          ["Privadesa", "✅ El fitxer mai no surt del dispositiu", "⚠️ El fitxer es puja a un servidor"],
+          ["Privadesa", "✅ El fitxer no es puja per a la comprovació", "⚠️ El fitxer es puja a un servidor"],
           ["Sobirania de dades", "✅ Sense custòdia de tercers", "⚠️ Custòdia de dades per tercers"],
           ["Compliment del RGPD", "✅ Compleix per disseny", "⚠️ Requereix DPA i base legal"],
           ["Projectes sensibles", "✅ Sovint l'única opció", "❌ Sovint prohibit"],
@@ -21448,7 +21448,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ["Registre d'auditoria de l'equip", "⚠️ Només local", "✅ Historial centralitzat"],
           ["Informes a escala d'organització", "⚠️ No agregats", "✅ Tauler entre projectes"],
           ["Seguretat (dades)", "✅ Sense risc de trànsit o servidor", "⚠️ Exposició en trànsit i al servidor"],
-          ["Seguretat (bretxes)", "✅ Cap servidor a comprometre", "⚠️ Depèn del proveïdor de núvol"],
+          ["Seguretat (bretxes)", "✅ La comprovació no deixa cap còpia en un servidor", "⚠️ Depèn del proveïdor de núvol"],
           ["Fitxers molt grans >1,5 GB", "⚠️ Limitat per la RAM del dispositiu", "✅ El servidor té més RAM"],
           ["Cost", "✅ Gratuït o de cost baix", "⚠️ Per ús o per subscripció"],
           ["Càrrega d'infraestructura", "✅ Zero: s'executa al navegador", "✅ Gestionada pel proveïdor"],
@@ -21575,7 +21575,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "On encaixa IFC Viewer Online en aquesta arquitectura" },
       {
         type: "p",
-        text: "IFC Viewer Online és una implementació al navegador de l'arquitectura B. L'analitzador d'IFC (web-ifc compilat a WASM), el motor de validació de 44 regles, el càlcul del Health Score, el motor de comprovació IDS 1.0, el panell BCF i el renderitzador 3D (Three.js via WebGL) s'executen tots al navegador. No es puja res. L'arquitectura ho garanteix a nivell d'implementació: no hi ha cap punt final del costat servidor on enviar les dades del model.",
+        text: "IFC Viewer Online és una implementació al navegador de l'arquitectura B. L'analitzador d'IFC (web-ifc compilat a WASM), el motor de validació de 44 regles, el càlcul del Health Score, el motor de comprovació IDS 1.0, el panell BCF i el renderitzador 3D (Three.js via WebGL) s'executen tots al navegador. Cap d'aquests passos puja el fitxer. Enviar un fitxer o convertir-lo al nostre servidor és una opció a part, i només passa si inicies la sessió i la tries.",
       },
       {
         type: "feature-grid",
@@ -21664,7 +21664,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             icon: "🔒",
             title: "Projectes sensibles: navegador primer",
-            body: "Els projectes governamentals, de defensa, sanitaris i d'infraestructures haurien de tenir la validació al navegador com a opció per defecte. Sovint és l'única opció que compleix la normativa, no només la més còmoda. Les dades mai no surten del dispositiu.",
+            body: "Els projectes governamentals, de defensa, sanitaris i d'infraestructures haurien de tenir la validació al navegador com a opció per defecte. Sovint és l'única opció que compleix la normativa, no només la més còmoda. La comprovació no puja el fitxer.",
           },
           {
             icon: "🔄",
@@ -22480,7 +22480,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             icon: "🔄",
             title: "Gestió d'incidències BCF",
-            body: "Solibri Essential i els plans superiors inclouen gestió d'incidències BCF i integracions amb CDE, de manera que les incidències trobades en una comprovació viatgen a les plataformes on s'assignen i se'n fa el seguiment. IFC Viewer Online llegeix i escriu fitxers BCF, i prou: no hi ha cap servidor al darrere per seguir una incidència oberta a la setmana 2 fins que es verifica a la setmana 6.",
+            body: "Solibri Essential i els plans superiors inclouen gestió d'incidències BCF i integracions amb CDE, de manera que les incidències trobades en una comprovació viatgen a les plataformes on s'assignen i se'n fa el seguiment. IFC Viewer Online llegeix i escriu fitxers BCF, i prou: no segueix una incidència oberta a la setmana 2 fins que es verifica a la setmana 6.",
           },
           {
             icon: "💥",
@@ -22654,7 +22654,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Privadesa: processament local al navegador vs escriptori" },
       {
         type: "p",
-        text: "IFC Viewer Online processa els models al navegador mitjançant WebAssembly, sense que cap servidor rebi el contingut del fitxer. Això importa per a infraestructures governamentals, hospitals, instal·lacions industrials, actius de defensa, o qualsevol projecte on el model sigui sensible comercialment o legalment. Solibri dona dues respostes molt diferents: WebChecker, on l'IFC es puja al servei de Solibri i les dades es desen a la UE o als EUA, i el pla Security+, descrit com a aïllat de la xarxa per disseny (solibri.com/solutions/webchecker i solibri.com/pricing, consultats el 2026-11-10).",
+        text: "IFC Viewer Online processa els models al navegador mitjançant WebAssembly, i obrir o comprovar un model no envia el contingut del fitxer a cap servidor. Això importa per a infraestructures governamentals, hospitals, instal·lacions industrials, actius de defensa, o qualsevol projecte on el model sigui sensible comercialment o legalment. Solibri dona dues respostes molt diferents: WebChecker, on l'IFC es puja al servei de Solibri i les dades es desen a la UE o als EUA, i el pla Security+, descrit com a aïllat de la xarxa per disseny (solibri.com/solutions/webchecker i solibri.com/pricing, consultats el 2026-11-10).",
       },
       {
         type: "comparison",
@@ -22663,10 +22663,10 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           color: "accent",
           items: [
             "El model es processa en workers WASM: auditable a la pestanya Network de les DevTools del navegador",
-            "Cap servidor rep el contingut del fitxer: pujada zero, demostrable a clients i auditors",
+            "Els fitxers no es pugen si tu no ho decideixes: pots demostrar a clients i auditors que la comprovació no els envia",
             "Funciona des de qualsevol navegador, a qualsevol lloc: no cal copiar el model a una estació de treball amb llicència",
             "Accessible a consultors externs i equips remots sense necessitat de VPN ni instal·lació",
-            "Cap dada residual del model a cap servidor remot un cop acaba la sessió",
+            "La comprovació no deixa dades del model en un servidor remot",
           ],
         },
         right: {
@@ -22688,7 +22688,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Per a entorns realment aïllats de la xarxa o xarxes classificades on l'accés a internet està prohibit, el pla Security+ de Solibri està fet per a això. IFC Viewer Online no té mode fora de línia: la pàgina s'ha de carregar des d'internet cada vegada, tot i que el model en si no s'envia mai. L'alternativa és allotjar-lo pel teu compte (el codi té llicència MIT) o demanar la instal·lació on-premise.",
+        text: "Per a entorns realment aïllats de la xarxa o xarxes classificades on l'accés a internet està prohibit, el pla Security+ de Solibri està fet per a això. IFC Viewer Online no té mode fora de línia: la pàgina s'ha de carregar des d'internet cada vegada, tot i que obrir un model no el puja. L'alternativa és allotjar-lo pel teu compte (el codi té llicència MIT) o demanar la instal·lació on-premise.",
       },
       { type: "h2", text: "Matriu de decisió: Solibri o IFC Viewer Online?" },
       {
@@ -22893,7 +22893,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     slug: "ifc-model-checker",
     title: "Verificador de models IFC: comprova un fitxer IFC en línia, gratis",
     seoTitle: "Verificador de models IFC gratuït i en línia",
-    seoDescription: "Verificador de models IFC gratuït al navegador: 44 regles, IDS 1.0, puntuació de 0 a 100 i informe. Cinc passos amb captures; el fitxer no es puja mai.",
+    seoDescription: "Verificador de models IFC gratuït al navegador: 44 regles, IDS 1.0, puntuació de 0 a 100 i informe. Cinc passos amb captures; el fitxer no es puja.",
     excerpt: "Obre un fitxer IFC al navegador i el verificador li dona una puntuació de 0 a 100, llista què cal corregir primer i mostra en 3D cada element que falla. Cinc passos, amb una captura de cadascun.",
     date: "2026-06-30",
     dateModified: "2026-11-10",
@@ -23451,7 +23451,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "Consell d'expert: els visors basats en núvol (Autodesk, Trimble, Dalux) requereixen pujar el fitxer IFC a un servidor. Per a projectes confidencials, utilitza una eina local al navegador com IFC Viewer Online, on el fitxer no surt mai del teu equip, cosa que pots verificar a la pestanya Network de les DevTools.",
+        text: "Consell d'expert: els visors basats en núvol (Autodesk, Trimble, Dalux) requereixen pujar el fitxer IFC a un servidor. Per a projectes confidencials, utilitza una eina local al navegador com IFC Viewer Online, on el fitxer no es puja si tu no ho decideixes, cosa que pots verificar a la pestanya Network de les DevTools.",
       },
       { type: "h2", text: "Malentesos habituals" },
       {
@@ -23847,7 +23847,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             label: "Una comprovació que tota l'empresa pugui fer sense instal·lar res",
             verdict: "Un verificador de navegador",
-            body: "No cal desplegar res i cap fitxer surt de l'ordinador, cosa que importa quan hi ha un acord de confidencialitat.",
+            body: "No cal desplegar res i la comprovació no puja cap fitxer, cosa que importa quan hi ha un acord de confidencialitat.",
           },
         ],
       },

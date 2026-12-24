@@ -1349,8 +1349,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ],
           [
             "Votre maquette IFC",
-            "Ne quitte jamais le navigateur",
-            "Ne quitte jamais le navigateur : seule la vidéo est envoyée",
+            "Reste dans le navigateur",
+            "Reste dans le navigateur : seule la vidéo est envoyée",
           ],
         ],
         caption: "Plan de la fonctionnalité, pas un engagement de dates. Les prix prévus figurent sur la page des tarifs.",
@@ -3458,7 +3458,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Les règles servent peu si les fournisseurs ne les voient qu'en PDF. La bibliothèque produit un lien d'exigences avec l'IDS de la version approuvée pour la phase en cours. Les fournisseurs l'ouvrent, déposent leur IFC et voient si vous l'accepterez, gratuitement et sans compte ; le fichier ne quitte jamais leur ordinateur. Ce lien existe aujourd'hui et il est gratuit ; ",
+          "Les règles servent peu si les fournisseurs ne les voient qu'en PDF. La bibliothèque produit un lien d'exigences avec l'IDS de la version approuvée pour la phase en cours. Les fournisseurs l'ouvrent, déposent leur IFC et voient si vous l'accepterez, gratuitement et sans compte ; la vérification n'envoie pas le fichier. Ce lien existe aujourd'hui et il est gratuit ; ",
           { text: "contrôler les maquettes des sous-traitants", to: "review-subcontractor-ifc-models" },
           " explique comment il s'intègre côté réception.",
         ],
@@ -4482,7 +4482,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Cet article explique comment fonctionne la détection de conflits que nous préparons pour IFC Viewer Online : elle s'exécute entièrement dans le navigateur, la maquette ne quitte jamais votre ordinateur, et elle travaille directement sur les fichiers IFC, sans conversion vers un autre format. Il dit aussi où elle reste en deçà des outils de bureau.",
+        text: "Cet article explique comment fonctionne la détection de conflits que nous préparons pour IFC Viewer Online : elle s'exécute entièrement dans le navigateur, le contrôle n'envoie pas la maquette, et elle travaille directement sur les fichiers IFC, sans conversion vers un autre format. Il dit aussi où elle reste en deçà des outils de bureau.",
       },
       {
         type: "takeaways",
@@ -4885,7 +4885,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Que puis-je utiliser dès aujourd'hui, gratuitement ?",
-        a: "Le lien d'exigences (vos règles, un score minimal et votre convention de nommage ISO 19650), le contrôle du nommage, et la vérification de n'importe quel IFC avec son Health Score. Vos fournisseurs utilisent le lien sans compte et leur fichier ne quitte jamais leur ordinateur.",
+        a: "Le lien d'exigences (vos règles, un score minimal et votre convention de nommage ISO 19650), le contrôle du nommage, et la vérification de n'importe quel IFC avec son Health Score. Vos fournisseurs utilisent le lien sans compte et la vérification n'envoie pas leur fichier.",
       },
       {
         q: "Qu'est-ce qui est en aperçu ?",
@@ -4962,7 +4962,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Étape 1 (gratuite aujourd'hui) : le fournisseur vérifie avant d'envoyer" },
       {
         type: "p",
-        text: "Vous créez un lien d'exigences avec votre profil (règles EIR ou IDS), le score minimal et votre convention de nommage ISO 19650. Vous le collez dans le BEP, dans le dossier de consultation ou dans l'e-mail aux sous-traitants. Le fournisseur l'ouvre, y dépose son IFC et voit si vous l'accepterez : le fichier est vérifié dans son navigateur et ne quitte jamais son ordinateur. Aucun compte n'est nécessaire.",
+        text: "Vous créez un lien d'exigences avec votre profil (règles EIR ou IDS), le score minimal et votre convention de nommage ISO 19650. Vous le collez dans le BEP, dans le dossier de consultation ou dans l'e-mail aux sous-traitants. Le fournisseur l'ouvre, y dépose son IFC et voit si vous l'accepterez : le fichier est vérifié dans son navigateur et n'est pas envoyé pour cela. Aucun compte n'est nécessaire.",
       },
       {
         type: "p",
@@ -5945,7 +5945,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Une scène et un système de coordonnées pour modèles, nuages, feuilles et appareils.",
           "L'onglet Scène liste chaque source avec son propre interrupteur.",
           "Empiler en 3D place chaque plan à son niveau, dans le nuage.",
-          "Les fichiers restent dans votre navigateur.",
+          "Les fichiers ne sont pas envoyés, sauf si vous le choisissez.",
         ],
       },
       { type: "h2", text: "Ce que chaque source apporte" },
@@ -7103,7 +7103,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Pliez le téléphone à moitié : le modèle prend un écran, l'arbre et les propriétés l'autre. Rien ne se trouve sur la charnière.",
           "Elle suit ce que signale le navigateur, pas une liste de téléphones : un nouvel appareil fonctionne si son navigateur expose les écrans.",
           "Un modèle, une vue 3D : plier la redimensionne et ne recharge rien.",
-          "Les fichiers restent sur votre téléphone. Tout s'exécute dans le navigateur, y compris la validation.",
+          "Les fichiers ne sont pas envoyés, sauf si vous le choisissez. Tout s'exécute dans le navigateur, y compris la validation.",
         ],
       },
       { type: "h2", text: "Ce qu'apporte chaque façon de le tenir" },
@@ -13863,7 +13863,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           {
             title: "Ouvrez l'IFC",
-            body: "Il se charge dans votre navigateur ; le modèle n'est jamais envoyé.",
+            body: "Il se charge dans votre navigateur ; l'ouvrir n'envoie pas le modèle.",
           },
           {
             title: "Activez l'étude Soleil et Lune",
@@ -16478,18 +16478,18 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Pourquoi Revit régénère les GUID" },
       {
         type: "p",
-        text: "La cause profonde, c'est qu'il n'existe pas toujours un mappage propre un-à-un entre un élément Revit et l'entité IFC vers laquelle il s'exporte. Un seul élément Revit peut se scinder en plusieurs entités IFC (un garde-corps devient une main courante plus des balustres plus une lisse), et lorsqu'il n'y a pas de relation stable 1:1, l'exportateur n'a aucun ancrage fiable pour dériver un GlobalId cohérent. Il en génère donc un nouveau.",
+        text: "Il n'existe pas toujours une correspondance nette, un à un, entre un élément Revit et l'entité IFC vers laquelle il s'exporte. Un seul élément Revit peut s'exporter en plusieurs entités IFC, comme un garde-corps ou un escalier, alors que l'IFC GUID enregistré est un paramètre de l'élément Revit. Vérifiez les GlobalId de ces parties dans deux exports avant de vous y fier.",
       },
       {
         type: "p",
-        text: "Historiquement, le paramètre GUID IFC dans Revit était en lecture seule, ce qui empêchait les équipes de le fixer même quand elles le souhaitaient. Les versions plus récentes de l'exportateur l'ont rendu modifiable, si bien que la valeur peut être stockée et réutilisée. L'exportateur utilise cette valeur si elle est valide ; sinon, il dérive le GlobalId de l'identifiant interne de l'élément dans Revit.",
+        text: "L'option d'export qui enregistre l'IFC GUID dans un paramètre de l'élément conserve la valeur dans le modèle Revit pour qu'elle puisse être réutilisée. L'exportateur utilise cette valeur si elle est valide ; sinon, il dérive le GlobalId de l'identifiant interne de l'élément dans Revit.",
       },
       {
         type: "ul",
         items: [
-          "Scission en sous-éléments : un élément hôte qui s'exporte vers plusieurs entités IFC (garde-corps, escaliers, murs-rideaux, toitures avec bandeaux) est la source classique de dérive.",
+          "Scission en sous-éléments : un élément hôte qui s'exporte vers plusieurs entités IFC (garde-corps, escaliers, murs-rideaux, toitures avec bandeaux), dont les parties sont à vérifier à part.",
           "Éléments supprimés puis remodélisés : le remplaçant a un nouvel identifiant interne, il s'exporte donc avec un nouveau GlobalId même s'il paraît identique.",
-          "Le copier-coller et les modifications de groupe dans le logiciel de modélisation peuvent réinitialiser l'identifiant interne dont le GUID est dérivé.",
+          "Copier un élément similaire ou le scinder peut laisser deux éléments Revit avec la même valeur IfcGUID. L'export remplace le doublon : l'un des deux reçoit donc un nouveau GlobalId.",
           "Un aller-retour par un outil qui ne préserve pas les GlobalId (ouvrir puis réenregistrer dans une visionneuse ou un convertisseur) les réécrit.",
         ],
       },
@@ -16813,12 +16813,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Cause 4 : ça marche pour une personne mais pas pour une autre" },
       {
         type: "p",
-        text: "Un cas véritablement déroutant, signalé à de nombreuses reprises : la même maquette exporte tous les paramètres quand un membre de l'équipe la lance, mais perd les paramètres partagés quand un collègue l'exporte. Le coupable habituel : les paramètres partagés et le fichier de mapping des Pset personnalisés sont stockés localement sur chaque machine. Si le fichier de paramètres partagés ou le fichier de mapping n'est pas identique sur les deux postes, l'export diffère silencieusement.",
+        text: "Un cas véritablement déroutant, signalé à de nombreuses reprises : la même maquette exporte tous les paramètres quand un membre de l'équipe la lance, mais perd les paramètres partagés quand un collègue l'exporte. Comparez les deux exports avant de chercher une cause plus profonde : la configuration IFC choisie par chacun, le fichier de paramètres partagés et le fichier de mapping des Pset personnalisés. Les modifications faites dans l'In-Session Setup ne sont pas conservées d'une session à l'autre : un collègue ne les aura donc pas.",
       },
       {
         type: "callout",
         variant: "warning",
-        text: "Stockez le fichier de paramètres partagés et le fichier de mapping des Pset IFC sur un emplacement réseau partagé ou dans votre gabarit de projet, et faites pointer Revit de chacun vers la même copie. Des fichiers locaux propres à chaque machine sont la raison pour laquelle « le même export » produit des données IFC différentes selon les personnes.",
+        text: "Stockez le fichier de paramètres partagés et le fichier de mapping des Pset IFC sur un emplacement réseau partagé ou dans votre gabarit de projet, et faites pointer Revit de chacun vers la même copie. Ainsi, tout le monde exporte avec les mêmes définitions.",
       },
       { type: "h2", text: "Cause 5 : les Pset standard n'ont jamais été activés" },
       {
@@ -17144,7 +17144,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "Valider une maquette en direct",
-        description: "Ouvrez le duplex de buildingSMART pour voir un Health Score et un rapport sans problème, puis déposez votre propre export pour le vérifier avant livraison. Votre fichier ne quitte jamais votre machine.",
+        description: "Ouvrez le duplex de buildingSMART pour voir un Health Score et un rapport sans problème, puis déposez votre propre export pour le vérifier avant livraison. Votre fichier n'est pas envoyé, sauf si vous le choisissez.",
         schema: "IFC2x3",
         size: "2.4 MB",
       },
@@ -18201,7 +18201,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Les fichiers IFC surdimensionnés sont une friction quotidienne : trop volumineux pour l'e-mail, longs à ouvrir, et propices à faire planter les visionneuses dans le navigateur. La bonne nouvelle, c'est que les fichiers IFC sont pleins de redondance, donc de fortes réductions sont possibles. Le piège, c'est que certaines méthodes sont sans perte et sûres, tandis que d'autres jettent des données dont le destinataire a besoin — l'ordre dans lequel vous les essayez compte donc.",
       },
-      { type: "p", text: ["Avant de couper quoi que ce soit, passez le fichier dans le ", { text: "validateur IFC gratuit", href: "https://www.ifcvieweronline.eu/fr/validateur-ifc-en-ligne/" }, " : il signale un fichier anormalement lourd pour son nombre d’éléments, et le fichier ne quitte pas votre ordinateur."] },
+      { type: "p", text: ["Avant de couper quoi que ce soit, passez le fichier dans le ", { text: "validateur IFC gratuit", href: "https://www.ifcvieweronline.eu/fr/validateur-ifc-en-ligne/" }, " : il signale un fichier anormalement lourd pour son nombre d’éléments, et la vérification n’envoie pas le fichier."] },
       {
         type: "stat-row",
         stats: [
@@ -18500,9 +18500,9 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 0, suffix: " octets", label: "de votre fichier IFC téléversé" },
+          { value: 0, suffix: " octets", label: "de votre fichier IFC envoyé pour l'ouvrir" },
           { value: 100, suffix: "%", label: "traité dans votre navigateur" },
-          { value: 0, suffix: "", label: "connexions serveur pour les données du modèle" },
+          { value: 0, suffix: "", label: "connexions serveur pour traiter le modèle" },
           { value: 30, suffix: "s", label: "pour le vérifier avec DevTools" },
         ],
       },
@@ -18521,14 +18521,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFC Viewer Online appartient à la seconde catégorie. Votre fichier est analysé par web-ifc — un parseur IFC open source compilé en WebAssembly — qui s'exécute directement dans le processus de votre navigateur. La géométrie analysée réside dans la mémoire de votre navigateur et dans l'OPFS (Origin Private File System), une zone locale isolée qu'aucun autre site ni serveur ne peut atteindre. Pas un seul octet de votre modèle n'est transmis où que ce soit.",
+        text: "IFC Viewer Online appartient à la seconde catégorie. Votre fichier est analysé par web-ifc — un parseur IFC open source compilé en WebAssembly — qui s'exécute directement dans le processus de votre navigateur. La géométrie analysée réside dans la mémoire de votre navigateur et dans l'OPFS (Origin Private File System), une zone locale isolée qu'aucun autre site ni serveur ne peut atteindre. Ouvrir et contrôler un modèle n'en transmet rien, et le fichier n'est pas envoyé, sauf si vous choisissez de l'envoyer ou de le convertir.",
       },
       {
         type: "callout",
         variant: "tip",
         text: "Vérifiez-le vous-même : ouvrez Chrome DevTools (F12) → onglet Network → filtrez par XHR/Fetch. Glissez votre IFC dans le visualiseur. Vous verrez des événements analytiques PostHog (sans contenu du modèle) et le chargement des polices/ressources lors de la première visite — et zéro requête transportant des données IFC.",
       },
-      { type: "h2", text: "Ce qui ne quitte jamais votre appareil" },
+      { type: "h2", text: "Ce qui reste sur votre appareil quand vous ouvrez un fichier" },
       {
         type: "ul",
         items: [
@@ -18549,7 +18549,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           "Des événements analytiques anonymes via PostHog : « fichier ouvert », « validation exécutée », « export cliqué ». Aucun contenu de modèle, aucun nom de fichier, aucune valeur de propriété — vérifiable dans DevTools.",
           "Votre adresse e-mail — uniquement si vous soumettez volontairement le formulaire d'inscription du pied de page.",
-          "Un résumé des problèmes de validation — uniquement si vous cliquez sur Share Report (partager le rapport). L'URL encode le Health Score et la liste des problèmes, pas la géométrie du modèle. Vous gardez le contrôle sur le moment et le fait de partager, ou non.",
+          "Un résumé des problèmes de validation — uniquement si vous cliquez sur Share Report (partager le rapport). L'URL encode le Health Score et la liste des problèmes, pas la géométrie du modèle. Vous gardez le contrôle sur le moment et le fait de partager, ou non.", "Le fichier IFC lui-même, uniquement si vous vous connectez et choisissez de l'envoyer ou de le convertir sur notre serveur. Toute personne ayant le lien peut le télécharger : ne l'utilisez pas si votre NDA l'interdit.",
         ],
       },
       {
@@ -18562,7 +18562,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h3", text: "Scénario 1 : vous examinez le modèle d'un client sous NDA" },
       {
         type: "p",
-        text: "Vous avez reçu un IFC d'un client sous NDA. Vous voulez lancer un contrôle de santé (health check) avant une réunion de coordination. Comme le modèle est traité entièrement dans votre navigateur, il n'y a aucun transfert de données qui engagerait le NDA. Le modèle ne quitte jamais votre machine — vous utilisez votre navigateur comme un environnement d'analyse local, pas comme un service cloud.",
+        text: "Vous avez reçu un IFC d'un client sous NDA. Vous voulez lancer un contrôle de santé (health check) avant une réunion de coordination. Comme le modèle est traité entièrement dans votre navigateur, il n'y a aucun transfert de données qui engagerait le NDA. Le modèle n'est pas envoyé pour ce contrôle : vous utilisez votre navigateur comme un environnement d'analyse local, pas comme un service cloud.",
       },
       { type: "h3", text: "Scénario 2 : vous êtes sous-traitant et validez avant un dépôt en CDE" },
       {
@@ -18581,9 +18581,9 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           color: "accent",
           items: [
             "IFC traité à 100 % dans le navigateur (WebAssembly)",
-            "Zéro octet de données de modèle transmis",
+            "Aucune donnée de modèle transmise pour ouvrir ou contrôler un fichier",
             "Aucun compte, aucune connexion requise",
-            "Aucun accord de sous-traitance des données (DPA) nécessaire",
+            "Aucun accord de sous-traitance des données (DPA) nécessaire pour ouvrir ou contrôler un fichier",
             "Fonctionne hors ligne une fois chargé",
             "Open source — entièrement auditable sur GitHub",
           ],
@@ -18622,7 +18622,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "pull-quote",
-        text: "Il n'y a aucun contrat de service à faire examiner par votre client — aucune donnée ne change de mains.",
+        text: "Il n'y a aucun contrat de service à faire examiner par votre client pour ouvrir un modèle : le fichier n'est pas envoyé, sauf si vous le choisissez.",
         cite: "IFC Viewer Online FAQ",
       },
       {
@@ -18812,20 +18812,20 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 10, suffix: "", label: "questions de sécurité traitées" },
-          { value: 0, suffix: "", label: "serveurs stockant les données de votre maquette" },
+          { value: 0, suffix: "", label: "serveurs nécessaires pour traiter votre maquette" },
           { value: 100, suffix: "%", label: "open source et auditable" },
-          { value: 0, suffix: "", label: "compte utilisateur ou identifiants requis" },
+          { value: 0, suffix: "", label: "compte nécessaire pour voir ou valider" },
         ],
       },
       { type: "h2", text: "1. Où les données du projet sont-elles stockées ?" },
       {
         type: "p",
-        text: "Les données de la maquette IFC ne sont jamais stockées sur un serveur. Toute l'analyse, le rendu 3D et la validation s'exécutent dans votre navigateur via WebAssembly. Le seul « stockage » est l'Origin Private File System (OPFS) de votre navigateur — un espace local cloisonné, propre à votre appareil, qu'aucun site ni serveur ne peut consulter. Quand vous fermez l'onglet, les données restent sur votre machine.",
+        text: "Un IFC que vous ouvrez n'est stocké sur aucun serveur. Un fichier n'est stocké sur le nôtre que si vous vous connectez et choisissez de l'envoyer ou de le convertir. Toute l'analyse, le rendu 3D et la validation s'exécutent dans votre navigateur via WebAssembly. Le seul « stockage » est l'Origin Private File System (OPFS) de votre navigateur — un espace local cloisonné, propre à votre appareil, qu'aucun site ni serveur ne peut consulter. Quand vous fermez l'onglet, les données restent sur votre machine.",
       },
       { type: "h2", text: "2. L'outil transmet-il les données de la maquette sur Internet ?" },
       {
         type: "p",
-        text: "Non. Le fichier IFC est ouvert via les API de fichiers du navigateur et transmis directement à l'analyseur WebAssembly. Aucune requête XHR ou Fetch ne transporte de données de maquette. Vérifiez-le vous-même dans l'onglet Réseau des outils de développement de votre navigateur : filtrez sur XHR/Fetch pendant le chargement d'un fichier, et vous constaterez zéro requête sortante contenant du contenu de maquette.",
+        text: "Pas pour ouvrir, voir ou valider une maquette. Le fichier IFC est ouvert via les API de fichiers du navigateur et transmis directement à l'analyseur WebAssembly. Aucune requête XHR ou Fetch ne transporte de données de maquette. Vérifiez-le vous-même dans l'onglet Réseau des outils de développement de votre navigateur : filtrez sur XHR/Fetch pendant le chargement d'un fichier, et vous constaterez zéro requête sortante contenant du contenu de maquette.",
       },
       {
         type: "related",
@@ -18846,7 +18846,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Oui. Les données de la maquette n'atteignent jamais aucun serveur : il n'existe donc aucune relation de traitement de données au sens du RGPD pour le contenu de la maquette. Les statistiques fonctionnent en mode sans cookies (en mémoire uniquement) — aucun cookie de suivi n'est déposé. L'e-mail n'est collecté qu'avec un consentement explicite. La ",
+          "Oui. Ouvrir ou valider une maquette n'envoie aucune donnée à un serveur : cet usage ne crée donc aucune relation de traitement de données au sens du RGPD pour le contenu de la maquette. Un fichier que vous choisissez d'envoyer ou de convertir est traité sur notre serveur. Les statistiques fonctionnent en mode sans cookies (en mémoire uniquement) — aucun cookie de suivi n'est déposé. L'e-mail n'est collecté qu'avec un consentement explicite. La ",
           { text: "politique de confidentialité", href: "/privacy" },
           " complète est publiée et tenue à jour.",
         ],
@@ -18857,25 +18857,25 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           "PostHog — statistiques produit anonymes. Hébergé aux États-Unis.",
           "Resend — envoi d'e-mails. Uniquement pour les utilisateurs qui s'abonnent.",
-          "Cloudflare — fonction de rendu des rapports partagés. Ne traite que les résumés de problèmes explicitement partagés par l'utilisateur.",
+          "Cloudflare — fonction de rendu des rapports partagés. Traite les résumés de problèmes explicitement partagés par l'utilisateur et stocke, en Europe de l'Ouest, les fichiers qu'un utilisateur connecté choisit d'envoyer.",
           "GitHub Pages — hébergement du site statique. Ne sert que les fichiers HTML, CSS et JavaScript.",
         ],
       },
-      { type: "p", text: "Aucun de ces sous-traitants ne reçoit de données de maquette IFC." },
+      { type: "p", text: "Aucun de ces sous-traitants ne reçoit un IFC que vous ouvrez seulement dans le navigateur. La conversion des fichiers que vous choisissez d'envoyer se fait sur un serveur que nous exploitons nous-mêmes." },
       { type: "h2", text: "6. Quel chiffrement est utilisé ?" },
       {
         type: "p",
-        text: "Toutes les communications utilisent le TLS (HTTPS). Les données de maquette ne sont jamais transmises, le chiffrement en transit ne s'applique donc pas au contenu de la maquette. Le stockage local OPFS est géré par le navigateur et soumis au chiffrement de disque du système d'exploitation (BitLocker sous Windows, FileVault sous macOS).",
+        text: "Toutes les communications utilisent le TLS (HTTPS). Ouvrir une maquette ne transmet pas ses données ; un fichier que vous choisissez d'envoyer passe par la même connexion TLS. Le stockage local OPFS est géré par le navigateur et soumis au chiffrement de disque du système d'exploitation (BitLocker sous Windows, FileVault sous macOS).",
       },
       { type: "h2", text: "7. L'outil exige-t-il un compte utilisateur ou des identifiants ?" },
       {
         type: "p",
-        text: "Non. IFC Viewer Online n'a ni système d'authentification, ni compte utilisateur, ni mot de passe. Les utilisateurs y accèdent par une simple URL, sans connexion. Cela élimine le risque lié à la gestion des identifiants et signifie qu'il n'existe aucune base d'utilisateurs centrale susceptible d'être compromise.",
+        text: "Pas pour voir ou valider une maquette : les utilisateurs ouvrent la visionneuse par une URL, sans connexion. Un compte n'est nécessaire que pour les fonctions facultatives qui utilisent notre serveur, comme envoyer un fichier ou le convertir.",
       },
       { type: "h2", text: "8. Peut-on l'utiliser sur un projet du secteur public ou de la défense ?" },
       {
         type: "p",
-        text: "Pour la confidentialité commerciale standard et les projets sous NDA, oui. Les données de maquette ne quittent jamais l'appareil. Pour les projets soumis à des exigences de traitement de données classifiées (niveau « Official » britannique ou supérieur, régis par ITAR/NIST), évaluez si l'environnement du navigateur lui-même respecte votre référentiel de classification — comme vous le feriez pour tout outil fonctionnant dans le navigateur.",
+        text: "Pour la confidentialité commerciale standard et les projets sous NDA, oui. Les données de maquette ne sont pas envoyées, sauf si vous le choisissez. Pour les projets soumis à des exigences de traitement de données classifiées (niveau « Official » britannique ou supérieur, régis par ITAR/NIST), évaluez si l'environnement du navigateur lui-même respecte votre référentiel de classification — comme vous le feriez pour tout outil fonctionnant dans le navigateur.",
       },
       { type: "h2", text: "9. Le code source est-il auditable ?" },
       {
@@ -18886,7 +18886,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Données de maquette IFC : non conservées — jamais reçues.",
+          "Données de maquette IFC : ni reçues ni conservées si vous ne faites qu'ouvrir ou valider un fichier. La politique de confidentialité couvre les fichiers que vous choisissez d'envoyer.",
           "Événements analytiques : conservés par PostHog selon leur politique standard de conservation des données.",
           "Adresses e-mail : jusqu'à ce que l'utilisateur se désabonne ou demande leur suppression.",
           "Liens de rapports de validation partagés : expirent après 90 jours.",
@@ -18904,12 +18904,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           label: "IFC Viewer Online",
           color: "accent",
           items: [
-            "Données de maquette : 0 octet transmis à un serveur",
-            "Aucun compte utilisateur — zéro risque lié aux identifiants",
+            "Données de maquette : 0 octet transmis pour ouvrir ou valider un fichier",
+            "Aucun compte nécessaire pour voir ou valider",
             "Localisation des données : sur l'appareil de l'utilisateur",
             "RGPD : sans cookies, intérêt légitime",
             "Code source : open source sous licence MIT, entièrement auditable",
-            "4 sous-traitants, aucun ne traite de données de maquette",
+            "4 sous-traitants, aucun ne reçoit une maquette que vous ouvrez seulement",
             "Fonctionne hors ligne — aucune dépendance permanente à un serveur",
           ],
         },
@@ -18930,7 +18930,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Une note pour les équipes sécurité" },
       {
         type: "p",
-        text: "IFC Viewer Online est une application web statique, sans API back-end, sans base de données et sans traitement de maquette côté serveur. La principale surface de risque est l'environnement d'exécution du navigateur et le code JavaScript/WebAssembly livré en HTTPS depuis GitHub Pages. Pour les AIPD formelles ou les questionnaires d'évaluation fournisseur, la politique de confidentialité, le code source sous licence MIT et ce document devraient suffire pour les revues de sécurité commerciales standard.",
+        text: "La visionneuse d'IFC Viewer Online est une application web statique qui ouvre et valide les maquettes sans traitement côté serveur. Envoyer un fichier ou le convertir sur notre serveur est facultatif et demande un compte. La principale surface de risque est l'environnement d'exécution du navigateur et le code JavaScript/WebAssembly livré en HTTPS depuis GitHub Pages. Pour les AIPD formelles ou les questionnaires d'évaluation fournisseur, la politique de confidentialité, le code source sous licence MIT et ce document devraient suffire pour les revues de sécurité commerciales standard.",
       },
     ],
     lang: "fr",
@@ -19781,7 +19781,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           "Coût : gratuit.",
           "Plateforme : tout navigateur — Chrome, Firefox, Safari, Edge. Windows, Mac, Linux, iPad.",
-          "Confidentialité : le fichier IFC ne quitte jamais votre appareil. L'analyse et la modification s'exécutent entièrement dans le navigateur via WebAssembly.",
+          "Confidentialité : le fichier IFC n'est pas envoyé, sauf si vous le choisissez. L'analyse et la modification s'exécutent entièrement dans le navigateur via WebAssembly.",
           "Ce que vous pouvez modifier : le nom, le LongName, la description de l'élément (directement dans l'arborescence de la maquette). Les valeurs des jeux de propriétés (directement dans le panneau latéral). Les GlobalId (régénération de GUID conformes à la norme). Correction automatique groupée pour tous les problèmes détectés par la validation.",
           "Ce que vous ne pouvez pas modifier : la géométrie, les formes des éléments, les positions, les types de famille, les relations structurelles. Pour cela, il vous faut la maquette source.",
           "Idéal quand : vous avez reçu un fichier IFC d'un tiers et devez corriger des métadonnées, des noms ou des problèmes de qualité de données sans passer par un aller-retour complet dans un logiciel de modélisation.",
@@ -20063,7 +20063,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Puis-je valider une maquette IFC sans la téléverser où que ce soit ?",
-        a: "Oui. Les validateurs dans le navigateur traitent le fichier entièrement dans votre navigateur via WebAssembly. Les octets du fichier IFC ne quittent jamais votre appareil — les 44 règles de qualité, le calcul du Health Score et le moteur IDS complet s'exécutent côté client. Pour les maquettes soumises à des restrictions de traitement des données, c'est souvent la seule option conforme.",
+        a: "Oui. Les validateurs dans le navigateur traitent le fichier entièrement dans votre navigateur via WebAssembly. Le fichier IFC n'est pas envoyé pour la vérification — les 44 règles de qualité, le calcul du Health Score et le moteur IDS complet s'exécutent côté client. Pour les maquettes soumises à des restrictions de traitement des données, c'est souvent la seule option conforme.",
       },
       {
         q: "Quel seuil de Health Score faut-il préciser dans la convention BIM (BEP) ?",
@@ -20136,7 +20136,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "ul",
         items: [
           "Unicité du GlobalId : chaque entité IfcRoot doit avoir un GlobalId unique de 22 caractères utilisant l'alphabet base 64 de l'IFC. Les GUID en double constituent une violation du schéma que les analyseurs acceptent mais qui corrompt silencieusement les workflows BCF, le versionnage en CDE et les registres d'actifs FM (gestion de patrimoine).",
-          "Conformité du format du GlobalId : le premier caractère d'un GlobalId IFC valide n'encode que les valeurs 0 à 3 (deux bits significatifs d'un UUID 128 bits). Les scripts qui tronquent naïvement des UUID produisent des premiers caractères hors plage — invalides selon la spécification, tolérés par la plupart des analyseurs, rejetés par les validateurs stricts.",
+          "Conformité du format du GlobalId : le premier caractère d'un GlobalId IFC valide n'encode que les valeurs 0 à 3 (deux bits significatifs d'un UUID 128 bits). Les scripts qui tronquent naïvement des UUID produisent des premiers caractères hors plage — invalides selon la spécification, tolérés par la plupart des analyseurs, rejetés par les validateurs stricts. Notre propre contrôle vérifie la longueur et les caractères, pas ce premier caractère.",
           "Complétude de la hiérarchie spatiale : le schéma IFC impose IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Des nœuds manquants (un Building directement sous Project, des éléments physiques placés dans IfcSite) sont des violations du schéma aux conséquences réelles en aval.",
           "Intégrité de la chaîne IfcRelAggregates : les entités de relation qui construisent l'arbre spatial doivent référencer des entités existantes. Les références orphelines — lorsqu'une relation pointe vers une entité supprimée ou manquante — cassent la navigation dans l'arbre pour tous les outils en aval.",
           "IfcRelContainedInSpatialStructure : les éléments physiques doivent être contenus dans un élément spatial (généralement IfcBuildingStorey). Les éléments sans relation de contenance sont orphelins — invisibles dans la navigation spatiale de la plupart des outils.",
@@ -20320,7 +20320,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (leading char 0–3)   │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "Tableau comparatif : niveau 1 vs niveau 2 vs niveau 3" },
       {
@@ -20412,7 +20412,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           label: "Validation dans le navigateur",
           color: "accent",
           items: [
-            "Le fichier IFC ne quitte jamais l'appareil",
+            "Le fichier IFC n'est pas envoyé pour la vérification",
             "Conforme au RGPD par conception — aucun transfert de données",
             "Fonctionne hors ligne : visites de site, réseaux restreints",
             "Aucun quota de téléversement ni limite de taille de fichier",
@@ -20558,7 +20558,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h3", text: "Puis-je valider un IFC sans le téléverser où que ce soit ?" },
       {
         type: "p",
-        text: "Oui. Les validateurs dans le navigateur traitent le fichier entièrement dans votre navigateur via WebAssembly. Les octets du fichier IFC ne quittent jamais votre appareil — les 44 règles de qualité, le calcul du Health Score et le moteur IDS complet s'exécutent côté client. Pour les maquettes soumises à des restrictions de traitement des données — actifs gouvernementaux, données résidentielles sensibles, infrastructures de défense — c'est souvent la seule option conforme.",
+        text: "Oui. Les validateurs dans le navigateur traitent le fichier entièrement dans votre navigateur via WebAssembly. Le fichier IFC n'est pas envoyé pour la vérification — les 44 règles de qualité, le calcul du Health Score et le moteur IDS complet s'exécutent côté client. Pour les maquettes soumises à des restrictions de traitement des données — actifs gouvernementaux, données résidentielles sensibles, infrastructures de défense — c'est souvent la seule option conforme.",
       },
       { type: "h3", text: "Quel seuil de Health Score faut-il préciser dans le BEP ?" },
       {
@@ -20783,7 +20783,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "ul",
         items: [
           "Intégrité du schéma — le fichier contient-il exactement un IfcProject ? Toutes les relations d'agrégation pointent-elles vers des entités existantes ? Existe-t-il des références spatiales circulaires ?",
-          "Unicité et format du GlobalId — tous les GlobalId sont-ils uniques dans le fichier ? Le premier caractère se situe-t-il dans la plage valide 0–3 de l'alphabet base-64 IFC ?",
+          "Unicité et format du GlobalId — tous les GlobalId sont-ils uniques dans le fichier ? Chacun compte-t-il 22 caractères de l'alphabet base-64 IFC ?",
           "Hiérarchie spatiale — la chaîne de rattachement Project → Site → Building → Storey → élément physique est-elle intacte pour tous les éléments ?",
           "Rattachement des éléments — des éléments physiques sont-ils orphelins (sans conteneur spatial), ou placés directement dans IfcBuilding ou IfcSite au lieu d'un étage ?",
           "Nommage des éléments — les champs Name et Description sont-ils renseignés pour toutes les entités IfcRoot représentant des éléments physiques ou des espaces ?",
@@ -21035,7 +21035,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           {
             icon: "🔧",
             title: "Correction automatique des GUID",
-            body: "Les GlobalId dupliqués ou hors plage sont corrigeables automatiquement en un clic. Un nouveau GUID conforme à la spécification, sur 22 caractères, est généré avec le bon alphabet base-64 IFC, avec un caractère initial dans la plage valide 0–3.",
+            body: "Les GlobalId dupliqués, ou qui ne sont pas formés de 22 caractères de l'alphabet IFC, sont corrigeables automatiquement en un clic. Un nouveau GUID conforme à la spécification, sur 22 caractères, est généré avec le bon alphabet base-64 IFC, avec un caractère initial dans la plage valide 0–3.",
           },
           {
             icon: "✏️",
@@ -21340,7 +21340,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "related",
         to: "ifc-viewer-confidential-nda-projects",
-        section: "Ce qui ne quitte jamais votre appareil",
+        section: "Ce qui reste sur votre appareil quand vous ouvrez un fichier",
         why: "Ce qui reste exactement sur l'appareil avec une visionneuse côté client, et ce qui n'y reste pas.",
       },
       { type: "h2", text: "Comment WebAssembly a changé les outils BIM dans le navigateur" },
@@ -21463,7 +21463,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "table",
         headers: ["Dimension", "Validation navigateur", "Validation cloud"],
         rows: [
-          ["Confidentialité", "✅ Le fichier ne quitte jamais l'appareil", "⚠️ Fichier envoyé vers un serveur"],
+          ["Confidentialité", "✅ Fichier non envoyé pour la vérification", "⚠️ Fichier envoyé vers un serveur"],
           ["Souveraineté des données", "✅ Aucune garde par un tiers", "⚠️ Garde des données par un tiers"],
           ["Conformité RGPD", "✅ Conforme par conception", "⚠️ Nécessite un DPA + une base légale"],
           ["Projets sensibles", "✅ Souvent la seule option possible", "❌ Souvent interdit"],
@@ -21479,7 +21479,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ["Traçabilité d'équipe", "⚠️ Locale uniquement", "✅ Historique centralisé"],
           ["Reporting à l'échelle de l'organisation", "⚠️ Non agrégé", "✅ Tableau de bord multi-projets"],
           ["Sécurité (données)", "✅ Aucun risque de transit / serveur", "⚠️ Exposition transit + serveur"],
-          ["Sécurité (compromission)", "✅ Aucun serveur à compromettre", "⚠️ Dépend du fournisseur cloud"],
+          ["Sécurité (compromission)", "✅ La vérification ne laisse aucune copie sur un serveur", "⚠️ Dépend du fournisseur cloud"],
           [
             "Fichiers très volumineux >1,5 Go",
             "⚠️ Limité par la RAM de l'appareil",
@@ -21613,7 +21613,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Où se situe IFC Viewer Online dans cette architecture" },
       {
         type: "p",
-        text: "IFC Viewer Online est une implémentation navigateur de l'architecture B. Le parseur IFC (web-ifc compilé en WASM), le moteur de validation à 44 règles, le calcul du Health Score, le moteur de vérification IDS 1.0, le panneau BCF et le moteur de rendu 3D (Three.js via WebGL) tournent tous dans le navigateur. Rien n'est envoyé. L'architecture impose cela au niveau même de l'implémentation — il n'existe aucun point de terminaison côté serveur vers lequel envoyer les données de la maquette.",
+        text: "IFC Viewer Online est une implémentation navigateur de l'architecture B. Le parseur IFC (web-ifc compilé en WASM), le moteur de validation à 44 règles, le calcul du Health Score, le moteur de vérification IDS 1.0, le panneau BCF et le moteur de rendu 3D (Three.js via WebGL) tournent tous dans le navigateur. Aucune de ces étapes n'envoie le fichier. Envoyer un fichier ou le convertir sur notre serveur est une option à part, qui n'a lieu que si vous vous connectez et la choisissez.",
       },
       {
         type: "feature-grid",
@@ -21702,7 +21702,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           {
             icon: "🔒",
             title: "Projets sensibles : le navigateur d'abord",
-            body: "Les projets publics, de défense, de santé et d'infrastructure devraient par défaut privilégier la validation navigateur. C'est souvent la seule option conforme — pas seulement la plus pratique. Les données ne quittent jamais l'appareil.",
+            body: "Les projets publics, de défense, de santé et d'infrastructure devraient par défaut privilégier la validation navigateur. C'est souvent la seule option conforme — pas seulement la plus pratique. La vérification n'envoie pas le fichier.",
           },
           {
             icon: "🔄",
@@ -22523,7 +22523,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           {
             icon: "🔄",
             title: "Gestion des problèmes BCF",
-            body: "Solibri Essential et les formules supérieures incluent la gestion des problèmes BCF et des intégrations CDE, de sorte que les problèmes relevés lors d'une vérification arrivent sur les plateformes où ils sont attribués et suivis. IFC Viewer Online lit et écrit des fichiers BCF, et c'est tout : il n'y a pas de serveur derrière pour suivre un problème soulevé en semaine 2 jusqu'à sa vérification en semaine 6.",
+            body: "Solibri Essential et les formules supérieures incluent la gestion des problèmes BCF et des intégrations CDE, de sorte que les problèmes relevés lors d'une vérification arrivent sur les plateformes où ils sont attribués et suivis. IFC Viewer Online lit et écrit des fichiers BCF, et c'est tout : elle ne suit pas un problème soulevé en semaine 2 jusqu'à sa vérification en semaine 6.",
           },
           {
             icon: "💥",
@@ -22697,7 +22697,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Confidentialité : traitement local dans le navigateur ou sur poste de travail" },
       {
         type: "p",
-        text: "IFC Viewer Online traite les maquettes dans le navigateur via WebAssembly, sans qu'aucun serveur ne reçoive le contenu du fichier. C'est important pour les infrastructures publiques, les hôpitaux, les sites industriels, les installations de défense, ou tout projet où la maquette est sensible sur le plan commercial ou juridique. Solibri apporte deux réponses très différentes : WebChecker, où l'IFC est chargé vers le service de Solibri et les données sont stockées dans l'UE ou aux États-Unis, et la formule Security+, décrite comme isolée du réseau par conception (solibri.com/solutions/webchecker et solibri.com/pricing, consulté le 2026-11-10).",
+        text: "IFC Viewer Online traite les maquettes dans le navigateur via WebAssembly, et ouvrir ou contrôler une maquette n'envoie pas le contenu du fichier à un serveur. C'est important pour les infrastructures publiques, les hôpitaux, les sites industriels, les installations de défense, ou tout projet où la maquette est sensible sur le plan commercial ou juridique. Solibri apporte deux réponses très différentes : WebChecker, où l'IFC est chargé vers le service de Solibri et les données sont stockées dans l'UE ou aux États-Unis, et la formule Security+, décrite comme isolée du réseau par conception (solibri.com/solutions/webchecker et solibri.com/pricing, consulté le 2026-11-10).",
       },
       {
         type: "comparison",
@@ -22706,10 +22706,10 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           color: "accent",
           items: [
             "Maquette traitée dans des workers WASM — auditable dans l'onglet Réseau des DevTools du navigateur",
-            "Aucun serveur ne reçoit le contenu du fichier — zéro upload, démontrable aux clients et aux auditeurs",
+            "Fichiers non envoyés, sauf si vous le choisissez : vous pouvez montrer aux clients et aux auditeurs que la vérification n'en envoie aucun",
             "Fonctionne depuis n'importe quel navigateur, n'importe où — pas besoin de copier la maquette sur un poste sous licence",
             "Accessible aux consultants externes et aux équipes distantes, sans VPN ni installation nécessaire",
-            "Aucune donnée résiduelle de la maquette sur un serveur distant après la fin de la session",
+            "Une vérification ne laisse aucune donnée de la maquette sur un serveur distant",
           ],
         },
         right: {
@@ -22731,7 +22731,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Pour des environnements vraiment isolés du réseau ou des réseaux classifiés où l'accès à internet est interdit, la formule Security+ de Solibri est conçue pour cela. IFC Viewer Online n'a pas de mode hors ligne : la page doit se charger depuis internet à chaque fois, même si la maquette elle-même n'est jamais envoyée. L'alternative est de l'héberger vous-même — le code est sous licence MIT — ou de demander l'installation sur site.",
+        text: "Pour des environnements vraiment isolés du réseau ou des réseaux classifiés où l'accès à internet est interdit, la formule Security+ de Solibri est conçue pour cela. IFC Viewer Online n'a pas de mode hors ligne : la page doit se charger depuis internet à chaque fois, même si ouvrir une maquette ne l'envoie pas. L'alternative est de l'héberger vous-même — le code est sous licence MIT — ou de demander l'installation sur site.",
       },
       { type: "h2", text: "Matrice de décision : Solibri ou IFC Viewer Online ?" },
       {
@@ -22936,7 +22936,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     slug: "ifc-model-checker",
     title: "Model checker IFC : vérifier un fichier IFC en ligne, gratuit",
     seoTitle: "Model checker IFC gratuit en ligne, sans installation",
-    seoDescription: "Model checker IFC gratuit dans le navigateur : 44 règles, IDS 1.0, une note de 0 à 100 et un rapport. Cinq étapes en captures ; le fichier n’est jamais envoyé.",
+    seoDescription: "Model checker IFC gratuit dans le navigateur : 44 règles, IDS 1.0, une note de 0 à 100 et un rapport. Cinq étapes en captures ; le fichier n’est pas envoyé.",
     excerpt: "Ouvrez un fichier IFC dans le navigateur : le contrôle lui attribue une note de 0 à 100, liste ce qu’il faut corriger en premier et montre chaque élément en défaut en 3D. Cinq étapes, avec une capture pour chacune.",
     date: "2026-06-30",
     dateModified: "2026-11-10",
@@ -23501,7 +23501,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "Conseil d'expert : les visionneuses cloud (Autodesk, Trimble, Dalux) exigent de téléverser votre fichier IFC sur un serveur. Pour les projets confidentiels, utilisez un outil local dans le navigateur comme IFC Viewer Online, où le fichier ne quitte jamais votre machine — vérifiable dans l'onglet Réseau des outils de développement.",
+        text: "Conseil d'expert : les visionneuses cloud (Autodesk, Trimble, Dalux) exigent de téléverser votre fichier IFC sur un serveur. Pour les projets confidentiels, utilisez un outil local dans le navigateur comme IFC Viewer Online, où le fichier n'est pas envoyé, sauf si vous le choisissez — vérifiable dans l'onglet Réseau des outils de développement.",
       },
       { type: "h2", text: "Idées reçues courantes" },
       {
@@ -23897,7 +23897,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           {
             label: "Un contrôle que toute l’entreprise peut lancer sans rien installer",
             verdict: "Un outil dans le navigateur",
-            body: "Rien à déployer et aucun fichier ne quitte l’ordinateur, ce qui compte sous accord de confidentialité.",
+            body: "Rien à déployer et la vérification n’envoie aucun fichier, ce qui compte sous accord de confidentialité.",
           },
         ],
       },

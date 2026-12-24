@@ -111,7 +111,7 @@ export const ASBUILT_POSTS_EN: BlogPost[] = [
         rows: [
           ['Your own point cloud (E57, LAS/LAZ, phone LiDAR)', 'Yes: per-element states, coverage and score, computed on your computer', 'Same'],
           ['A phone video turned into a point cloud', 'No', 'Yes: the video is processed on a graphics server'],
-          ['Your IFC model', 'Never leaves the browser', 'Never leaves the browser: only the video is sent'],
+          ['Your IFC model', 'Stays in the browser', 'Stays in the browser: only the video is sent'],
         ],
         caption: 'Plan for the feature, not a promise of dates. Planned prices are on the pricing page.',
       },
