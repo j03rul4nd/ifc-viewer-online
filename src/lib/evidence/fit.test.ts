@@ -27,6 +27,9 @@ describe('a second file of the same building', () => {
     // The same drawing without a height to compare is one proof only.
     expect(fitOf(ARC, { ...STR, heights: [] })).toMatchObject({ say: 'unknown', likely: true })
   })
+  it('all its floors a little lower is told, and never taken as good', () => {
+    const low = fitOf(ARC, put(STR, { dx: 0, dy: 0, dz: -0.12, turnDeg: 0, pivot: [0, 0] })); expect(low).toMatchObject({ say: 'unknown', move: null }); expect(low.floors).toBeCloseTo(-0.12)
+  })
   it('says how far, how much and which way when it does not, and what would bring it back', () => {
     for (const [p, say] of [[{ ...N, dx: 3 }, 'moved'], [{ ...N, dx: 0.12, dy: -0.05 }, 'moved'], [{ ...N, turnDeg: 12 }, 'turned'], [{ ...N, turnDeg: 90, pivot: [300, 12] as [number, number] }, 'apart'], [{ ...N, dx: 1000, dy: 663 }, 'apart'], [{ ...N, dz: -165.84 }, 'height'], [{ ...N, dx: 431250.123, dy: 4582100.456 }, 'apart']] as Array<[Placing, string]>) {
       const now = put(STR, p), f = fitOf(ARC, now); expect([p, f.say]).toEqual([p, say]); undoes(STR, now, f.move); expect(f.proofs.length).toBeGreaterThan(1)
