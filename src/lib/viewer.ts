@@ -41,7 +41,7 @@ import { loadTextureDefault } from './presentation/pbr-materials'
 import { resolveThemedBackground, followsTheme, DEFAULT_BACKGROUND, type BackgroundSettings } from './scene/background'
 import { getSceneTheme, subscribeSceneTheme, type SceneTheme } from '../theme/sceneTheme'
 import { clearInspectorTarget } from './inspector'
-import { resolveFraming, presetPose, fitPose, viewFromDirection, PRESET_VIEW, type FitView, type FramingItem, type FramingResult, type FramingScope } from './camera-framing'
+import { resolveFraming, presetPose, fitPose, viewFromDirection, openingViewOfFlat, PRESET_VIEW, type FitView, type FramingItem, type FramingResult, type FramingScope } from './camera-framing'
 import type { Category, ModelInfo, SelectedInfo, ViewerStyle, ValidationIssue, CameraPreset, ModelTransform, CameraViewpoint, Vec3Like } from '../types'
 import { createLogger } from './logger'
 import { tagSetupError, type SetupStep } from './loading/setup-step'
@@ -1769,6 +1769,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // camera since: if not, a change of free space redoes it.
   let lastFrame: (() => void) | null = null
   let movedSinceFrame = true
+  /** Where that framing left the camera; null when it did not say. Anything else that flies the camera away ends the redo. */
+  let framedFrom: THREE.Vector3 | null = null
+  function stillAsFramed(): boolean {
+    return !framedFrom || world.camera.controls.getPosition(new THREE.Vector3()).distanceTo(framedFrom) < 1e-3 * (1 + framedFrom.length())
+  }
   function canvasCss(): { w: number; h: number } {
     const el = world.renderer?.three.domElement
     return { w: el?.clientWidth || 0, h: el?.clientHeight || 0 }
@@ -1838,10 +1843,19 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     )
     const animate = opts.animate !== false
     void world.camera.controls.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, animate)
+    framedFrom = world.camera.controls.getPosition(new THREE.Vector3())
     if (!animate) {
       try { world.camera.controls.update(0) } catch { /* no controls yet */ }
       void fragmentsManager.core.update(true)
     }
+  }
+
+  /** How whole models are framed: a building from its nearest side, a flat site from above. */
+  function frameFromTheUsualSide(box: THREE.Box3): void {
+    // On the map the opening view belongs to the map.
+    const view = sceneTuneLocked ? null : openingViewOfFlat(box)
+    if (view) fitBoxWithMargin(box, { view })
+    else void world.camera.controls.fitToBox(box, true)
   }
 
   // ─── Adaptive scale tuning ─────────────────────────────────────────────────
@@ -4148,7 +4162,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         const box = model.box
         if (!box.isEmpty()) {
           tuneSceneToBounds(box)
-          void world.camera.controls.fitToBox(box, true)
+          frameFromTheUsualSide(box)
         }
       } else {
         // Unframed (a federated member landing behind the one being looked at):
@@ -4738,7 +4752,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         insetRaf = requestAnimationFrame(step)
       }
       // Untouched since the last framing: redo it for the new free space.
-      if (!movedSinceFrame && lastFrame) lastFrame()
+      if (!movedSinceFrame && lastFrame && stillAsFramed()) lastFrame()
     },
 
     async findElements(query) {
@@ -5216,6 +5230,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         : (world.renderer?.three.domElement.clientWidth || 16) / (world.renderer?.three.domElement.clientHeight || 9))
       const self = this
       lastFrame = () => { self.setCameraPreset(preset, opts) }
+      framedFrom = null
       movedSinceFrame = false
       const tight = opts?.fill !== undefined || opts?.azimuthDeg !== undefined || opts?.elevationDeg !== undefined
       const { position, target } = tight
@@ -5415,7 +5430,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const combined = combinedModelsBox()
       if (!combined.isEmpty()) {
         tuneSceneToBounds(combined)
-        void world.camera.controls.fitToBox(combined, true)
+        frameFromTheUsualSide(combined)
       }
     },
 
@@ -6400,7 +6415,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           },
           getGridVisible: () => grid.visible,
           setGridVisible: (v) => { grid.visible = v },
-          setSceneTuneLock: (locked) => { sceneTuneLocked = locked },
+          setSceneTuneLock: (locked) => { sceneTuneLocked = locked; if (locked) lastFrame = null },
           setPointerSuppressed: (s) => { geoPointerSuppressed = s },
           keyLight: dir,
           // Read through the lazy instance rather than importing the solar
