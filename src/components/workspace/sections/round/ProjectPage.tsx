@@ -64,7 +64,7 @@ const NO_MARKS: Marks = new Map()
 /** What a delivery says of its checks; with a round, also what became of each problem. */
 function useFigures() {
   const r = useR(), lang = wsLocale()
-  return (p: Project, d: Delivery, counts: RoundCounts | null): string => {
+  return (p: Project, d: Delivery, counts: RoundCounts | null, accepted: number): string => {
     const b = previous(p, d.id), change = b && b.checkKey === d.checkKey ? d.score - b.score : 0
     const score = [r('score {{n}}', { n: d.score }), change !== 0 && b && (change > 0 ? r('{{n}} more than {{label}}', { n: change, label: b.label }) : r('{{n}} less than {{label}}', { n: -change, label: b.label }))].filter(Boolean).join(', ')
     const still = counts && !counts.new && !counts.fixed && !counts.gone && !counts.unknown
@@ -73,18 +73,18 @@ function useFigures() {
       counts.gone > 0 && (counts.gone === 1 ? r('1 went away with its element') : r('{{n}} went away with their elements', { n: fmtInt(counts.gone) })),
       counts.unknown > 0 && (counts.unknown === 1 ? r('1 could not be compared') : r('{{n}} could not be compared', { n: fmtInt(counts.unknown) })),
     ].filter(Boolean).join(', ') : ''
-    return [score, many(r('{{n}} problem/{{n}} problems'), d.total, lang), since].filter(Boolean).join(' · ')
+    return [score, [many(r('{{n}} problem/{{n}} problems'), d.total, lang), accepted > 0 && many(r('{{n}} accepted/{{n}} accepted'), accepted, lang)].filter(Boolean).join(', '), since].filter(Boolean).join(' · ')
   }
 }
 
 function Discipline({ v, first, onScore }: { v: VersionRead; /** The one that asks for more: it has the main button. */ first: boolean; onScore: (d: Delivery) => void }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { project: p, d, state } = v, figures = useFigures()
-  const why = whyOf(v), { decided, of } = decidedOf(v), again = useAgain(d.id) === 'working', making = useLines().some((l) => l.make === d.id && l.state !== 'done' && l.state !== 'failed')
+  const why = whyOf(v), before = v.checked?.problems.left.n ?? 0, again = useAgain(d.id) === 'working', making = useLines().some((l) => l.make === d.id && l.state !== 'done' && l.state !== 'failed')
   const pub = publishedIn(useGateLog(), p), mine = pub && streamOf(pub.d) === streamOf(d) ? pub : null, tried = openOptions(p, streamOf(d))
   const says = again || making ? r('Comparing it…') : state === 'unread' ? r('This browser does not let us read what is kept here')
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
       : state === 'none' ? r('It was never compared with the version before in this browser')
-        : asksText(r, lang, asksOf(v)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
+        : [asksText(r, lang, asksOf(v), decidedOf(v)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide')), before > 0 && many(r('{{n}} from before that nobody has decided about/{{n}} from before that nobody has decided about'), before, lang)].filter(Boolean).join(' · ')
   const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : r('See the round')
   const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(reviewPath(p.id, d.id))))
   const name = [chainText(r, p, d), d.label].filter(Boolean).join(' · ')
@@ -92,8 +92,8 @@ function Discipline({ v, first, onScore }: { v: VersionRead; /** The one that as
     <li className="grid gap-x-8 py-4 border-b border-[var(--border)] sm:grid-cols-[minmax(0,1fr)_auto] items-start" data-testid="discipline" data-why={why ?? ''}>
       <div className="min-w-0">
         <h3 className={`flex flex-wrap items-baseline gap-x-3 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] ${why ? 'text-[18px]' : 'text-[15px]'}`}>{name}<span className="text-[13px] font-normal text-[var(--text-dim)]">{shortDay(d.at)}</span></h3>
-        <p className={`mt-1 text-[14px] [overflow-wrap:anywhere] ${why ? 'font-medium' : 'text-[var(--text-dim)]'}`}>{[says, decided > 0 && of > decided && r('{{n}} of {{of}} issues decided', { n: decided, of })].filter(Boolean).join(' · ')}</p>
-        <p className="mt-1 text-[13px] text-[var(--text-dim)] tabular-nums [overflow-wrap:anywhere]"><button type="button" onClick={() => onScore(d)} className={`text-left min-h-[44px] sm:min-h-0 hover:underline rounded-[4px] ${ring}`}>{r('Data rules')}: {figures(p, d, v.counts)}</button></p>
+        <p className={`mt-1 text-[14px] [overflow-wrap:anywhere] ${why ? 'font-medium' : 'text-[var(--text-dim)]'}`}>{says}</p>
+        <p className="mt-1 text-[13px] text-[var(--text-dim)] tabular-nums [overflow-wrap:anywhere]"><button type="button" onClick={() => onScore(d)} className={`text-left min-h-[44px] sm:min-h-0 hover:underline rounded-[4px] ${ring}`}>{r('Data rules')}: {figures(p, d, v.counts, v.checked?.problems.accepted ?? 0)}</button></p>
         {verdict(p, d) !== 'unset' && <div className="mt-1"><VerdictLine project={p} d={d} /></div>}
         {mine && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{mine.d.label} · {j('Published by {{who}} on {{date}}.', { who: mine.e.by, date: new Date(mine.e.at).toLocaleDateString(lang) })}</p>}
         {tried.length > 0 && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{r('Being tried, and not counted here')}: {tried.map((s) => [...linesText(r, p, s).slice(-1), latestIn(p, s)?.label].filter(Boolean).join(' ')).join(', ')}</p>}

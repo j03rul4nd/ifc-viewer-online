@@ -15,6 +15,7 @@ import { forgetVisits } from '../quick-access'
 import { dropClashRuns } from '../round-clash/store'
 import { openFile, prepareRound, type Step } from '../round/prepare'
 import { dropRounds } from '../round/store'
+import { dropDecisions } from '../decide/log'
 import type { WorkItem } from '../work/model'
 import { loadWork, saveWork } from '../work/store'
 import { houseIfc, houseName } from './house'
@@ -65,7 +66,7 @@ export async function removeExample(): Promise<boolean> {
   if (!mine.length) return true
   const projects = new Set(mine.map((p) => p.id)), versions = mine.flatMap((p) => p.deliveries.map((d) => d.id))
   if (!changeProjects((l) => mine.reduce((x, p) => removeProject(x, p.id), l))) return false
-  await Promise.all([dropIssues(versions), dropRounds(versions), dropClashRuns(versions)])
+  await Promise.all([dropIssues(versions), dropRounds(versions), dropClashRuns(versions), dropDecisions([...projects])])
 
   const numbers: number[] = []
   await changeIssues((l) => ({ issues: l.filter((i) => { const out = projects.has(i.projectId ?? ''); if (out) numbers.push(i.n); return !out }) }))

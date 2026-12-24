@@ -34,20 +34,20 @@ export type Wait = Base & (
   | { about: 'backup'; last: string | null }
 )
 
-/** What a version still asks for: problems in `new`, groups of clashes in `causes`, issues in `back`, `close` and `unknown`, things put off in `due`. */
-export type Asks = Record<'back' | 'due' | 'changed' | 'new' | 'causes' | 'close' | 'unknown' | 'unsure', number>
+/** What a version still asks for: problems in `new` and `old` (there before, and nobody has decided about them), groups of clashes in `causes`, issues in `back`, `close` and `unknown`, things put off in `due`. */
+export type Asks = Record<'back' | 'due' | 'changed' | 'new' | 'old' | 'causes' | 'close' | 'unknown' | 'unsure', number>
 export function asksOf(v: Pick<VersionRead, 'left'>): Asks {
-  const out: Asks = { back: 0, due: 0, changed: 0, new: 0, causes: 0, close: 0, unknown: 0, unsure: 0 }
+  const out: Asks = { back: 0, due: 0, changed: 0, new: 0, old: 0, causes: 0, close: 0, unknown: 0, unsure: 0 }
   for (const x of v.left) {
     if (x.done) continue
-    if (x.group === 'new' && x.about === 'problems') out.new += x.size
+    if (x.group === 'new' && x.about === 'problems') { out.old += x.old ?? 0; out.new += x.size - (x.old ?? 0) }
     else out[x.group === 'new' ? 'causes' : x.about === 'issue' ? x.group : x.group === 'back' ? 'due' : x.group === 'unknown' ? 'unsure' : x.group]++
   }
   return out
 }
-/** Issues that a person has decided in this version, of the ones it speaks about. */
+/** What a person has decided in this version, of all it asked. */
 export function decidedOf(v: Pick<VersionRead, 'left'>): { decided: number; of: number } {
-  const mine = v.left.filter((x) => x.about === 'issue' && !(x.done && !x.done.person))
+  const mine = v.left.filter((x) => !x.done || x.done.person)
   return { decided: mine.filter((x) => x.done).length, of: mine.length }
 }
 /** Why a version is in the list, or null when it asks for nothing. */

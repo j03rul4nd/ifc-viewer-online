@@ -8,7 +8,7 @@
 // transaction is complete. A line this version cannot read stays where it is,
 // goes in the backup, and is not trusted.
 
-import { useCallback, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { byTime, cleanDraft, liveOf, partsOf, readDecision, type Draft } from './line'
 import { MAX_PRINTS, type Decision } from './types'
 
@@ -74,6 +74,8 @@ export async function storedLines(): Promise<unknown[] | null> {
 const cache = new Map<string, Log>(), subs = new Map<string, Set<() => void>>()
 const NONE: Log = { lines: [], unread: 0, ok: false }
 let channel: BroadcastChannel | null = null
+/** Whoever counts decisions of many projects is told that some changed, and reads what it needs. */
+const anyone = new Set<() => void>()
 const show = async (id: string): Promise<void> => { const l = await logOf(id); if (subs.has(id)) { cache.set(id, l); subs.get(id)!.forEach((f) => f()) } }
 
 /** This tab and the others read again what changed. */
@@ -81,17 +83,25 @@ async function changed(ids: Iterable<string>): Promise<void> {
   const list = [...new Set(ids)]
   if (typeof BroadcastChannel !== 'undefined') { const c = channel ?? new BroadcastChannel(DB); c.postMessage(list); if (c !== channel) c.close() }
   await Promise.all(list.filter((id) => subs.has(id)).map(show))
+  anyone.forEach((f) => f())
 }
+
+function listen(): void {
+  if (channel || typeof BroadcastChannel === 'undefined') return
+  channel = new BroadcastChannel(DB)
+  channel.onmessage = (e) => { if (!Array.isArray(e.data)) return; for (const x of e.data) if (subs.has(x)) void show(x); anyone.forEach((f) => f()) }
+}
+function rest(): void { if (!subs.size && !anyone.size) { channel?.close(); channel = null } }
 
 function subscribe(id: string, cb: () => void): () => void {
   const mine = subs.get(id) ?? new Set()
   mine.add(cb); subs.set(id, mine)
-  if (!channel && typeof BroadcastChannel !== 'undefined') { channel = new BroadcastChannel(DB); channel.onmessage = (e) => { if (Array.isArray(e.data)) for (const x of e.data) if (subs.has(x)) void show(x) } }
+  listen()
   if (!cache.has(id)) void show(id)
   return () => {
     mine.delete(cb)
     if (!mine.size) { subs.delete(id); cache.delete(id) }
-    if (!subs.size) { channel?.close(); channel = null }
+    rest()
   }
 }
 
@@ -99,6 +109,12 @@ function subscribe(id: string, cb: () => void): () => void {
 export function useLog(projectId: string | null | undefined): Log | 'loading' {
   const sub = useCallback((cb: () => void) => (projectId ? subscribe(projectId, cb) : () => undefined), [projectId])
   return useSyncExternalStore(sub, () => (projectId ? cache.get(projectId) ?? 'loading' : NONE), () => 'loading')
+}
+/** A number that changes when any decision does, in this tab or in another. */
+export function useDecisionsChanged(): number {
+  const [n, set] = useState(0)
+  useEffect(() => { const f = (): void => set((x) => x + 1); anyone.add(f); listen(); return () => { anyone.delete(f); rest() } }, [])
+  return n
 }
 /** 'loading' until they are read: say so, never "nothing was decided". The same array until something changes. */
 export const useDecisions = (projectId: string | null | undefined): Decision[] | 'loading' => { const l = useLog(projectId); return l === 'loading' ? l : l.lines }
