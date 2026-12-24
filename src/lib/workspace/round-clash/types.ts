@@ -32,6 +32,8 @@ export interface ClashSeat {
   with?: number
   /** Degrees it is turned; metres it is away, or from where it fits. */
   turn?: number; by?: number
+  /** In plan it agrees, and its floors are this many metres higher: it is not in its place until somebody says so. */
+  floors?: number
 }
 
 export interface RoundClash {

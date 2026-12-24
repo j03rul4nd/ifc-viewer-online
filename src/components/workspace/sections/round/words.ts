@@ -40,6 +40,7 @@ export function reasonText(r: Rt, c: IntakeCandidate, p: Project | undefined): s
   if (c.reasons.includes('same-code')) return r('The file has the same code as the version before.')
   if (c.reasons.includes('same-project-id')) return r('The file says it is from the same project.')
   if (c.reasons.includes('similar-name')) return r('The names are alike.')
+  if (c.reasons.includes('nothing-shared')) return r('Nothing in this file says that it belongs to this project.')
   return r('It is the only project you have.')
 }
 

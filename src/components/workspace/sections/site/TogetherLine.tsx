@@ -13,6 +13,7 @@ import { Quiet } from '../../ui'
 import { listText } from '../round/clash/strings'
 import { useR } from '../round/strings'
 import { chainText } from '../round/words'
+import AskedLines from './AskedLines'
 import { mbText, useChoose } from './Choose'
 import { useS } from './strings'
 
@@ -31,9 +32,10 @@ export default function TogetherLine({ project }: { project: Project }) {
         {look && <p className="mt-1 text-[13.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{t('They open as they were in “{{name}}”.', { name: look.name })}</p>}
         {odd.length > 0 && <p className="mt-1 text-[13.5px]">{t('{{list}}: stretched or leaning in the viewer. That is not kept, and here it is as in its file.', { list: listText(lang, odd) })}</p>}
         {lost.length > 0 && <p className="mt-1 text-[13.5px]">{t('{{list}}: moved in the viewer, but the file of the set does not say from where, or it is another version. Here it is as in its file.', { list: listText(lang, lost) })}</p>}
+        {places !== 'loading' && <AskedLines project={project} rows={places.rows} lang={lang} />}
         {list}
       </div>
-      <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" disabled={!picked.length} onClick={() => window.open(togetherUrl(project.id, much ? picked.map((x) => x.s) : null), '_blank')}>{much ? many('Open {{n}} in 3D/Open {{n}} in 3D', picked.length) : t('Open all together')}</Quiet>
+      <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" disabled={!picked.length} onClick={() => window.open(togetherUrl(project.id, much ? picked.map((x) => x.s) : null, undefined, lang), '_blank')}>{much ? many('Open {{n}} in 3D/Open {{n}} in 3D', picked.length) : t('Open all together')}</Quiet>
     </div>
   )
 }

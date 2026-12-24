@@ -3,12 +3,14 @@
 // taken in: two engines at once is how a tab dies.
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import type { Signs } from '../../../../../lib/evidence/seats'
 import { useSigns } from '../../../../../lib/evidence/useSigns'
+import { reseat } from '../../../../../lib/workspace/round-clash/place'
 import { isOfNow, sidesOf, type Step } from '../../../../../lib/workspace/round-clash/run'
 import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 
-const NO_SIGNS: ReadonlyMap<string, string> = new Map()
+const NO_SIGNS: Signs = new Map()
 
 export interface Job { state: 'waiting' | 'working' | 'failed'; step: Step; pct: number; /** The file being read. */ name?: string }
 type Progress = Pick<Job, 'step' | 'pct' | 'name'>
@@ -102,11 +104,11 @@ export function useClashRun(project: Project | undefined, deliveryId: string): {
   return { run, job, jobId, signs: signs ?? NO_SIGNS }
 }
 /** `all`: the version, and the others it is crossed with. Undefined while one that could have it is still being read. */
-export function runOfNow(all: readonly string[], get: (id: string) => ClashRun | null | undefined, signs: ReadonlyMap<string, string> = NO_SIGNS): ClashRun | null | undefined {
+export function runOfNow(all: readonly string[], get: (id: string) => ClashRun | null | undefined, signs: Signs = NO_SIGNS): ClashRun | null | undefined {
   const own = get(all[0])
-  if (own && isOfNow(own, all, signs)) return own
+  if (own && isOfNow(own, all, signs)) return reseat(own, signs)
   const got = all.slice(1).map(get), one = got.find((r) => r && isOfNow(r, all, signs))
-  return one ?? (got.includes(undefined) ? undefined : own)
+  return one ? reseat(one, signs) : (got.includes(undefined) ? undefined : own)
 }
 /** One that goes on counts more than one that failed. */
 export const jobOfNow = (all: readonly string[], get: (id: string) => Job | undefined): string => all.find((id) => { const j = get(id); return j && j.state !== 'failed' }) ?? all[0]

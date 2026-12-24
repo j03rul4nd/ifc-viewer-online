@@ -21,6 +21,7 @@ import { form, useR } from '../strings'
 import { causeText, classText, sideText, useClashT, type ClashT } from '../viewer/clash-strings'
 import type { ClashViewerHandle } from '../viewer/ClashViewer'
 import CreateIssues from './CreateIssues'
+import { createdText } from './issue-words'
 import { clashes, useClashRun, type Job } from './session'
 import { asSide, canCreate, issuesOf, leftOut, staleOf, verdictOf, type Stale } from './view'
 import { listText, useC } from './strings'
@@ -255,9 +256,10 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
       {slot && run.causes.length > 0 && createPortal(beside, slot)}
       {making && <CreateIssues run={run} causes={making} texts={texts} sides={listText(tr.lang, run.sides.map(measured))} issues={issues} onScreen={making.length === 1 && making[0].id === chosen ? clash : null}
         shoot={(n) => viewer.current?.shoot(n) ?? Promise.resolve(undefined)} onClose={() => setMaking(null)}
-        onDone={(ns) => {
+        onDone={(done) => {
+          const ns = done.made.map((i) => i.n)
           setMaking(null); setPicked(new Set())
-          setSaid(ns.length === 1 ? c('Issue #{{n}} created.', { n: ns[0] }) : ns.length ? c('{{n}} issues created.', { n: fmtInt(ns.length) }) : '')
+          setSaid(createdText(c, tr.lang, done))
           // The button that opened the dialog is gone: the focus goes to the issue it made.
           setTimeout(() => { if (document.activeElement === document.body && ns.length) (panel.current?.querySelector<HTMLElement>(`[data-issue-link="${ns[0]}"]`) ?? box.current?.querySelector<HTMLElement>(`[data-issue-link="${ns[0]}"]`))?.focus() }, 60)
         }} />}

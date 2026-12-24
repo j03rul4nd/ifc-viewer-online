@@ -1,5 +1,6 @@
 // What the round screen shows, worked out apart from how it looks.
 
+import { points } from '../../../../lib/workspace/round/intake'
 import type { ChangeKind } from '../../../../lib/compare/revision-types'
 import { officialStreams } from '../../../../lib/workspace/projects/lines'
 import { latestIn, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
@@ -63,6 +64,9 @@ export const lookAtIssue = (p: IssueProposal): Look => ({ key: `issue|${p.guid}`
 export const KINDS: ReadonlyArray<Exclude<ChangeKind, 'unchanged'>> = ['added', 'removed', 'moved', 'reshaped', 'type_changed', 'properties_changed', 'relations_changed']
 export const kindCounts = (r: Pick<Round, 'model'>): Array<{ kind: Exclude<ChangeKind, 'unchanged'>; n: number }> => KINDS.flatMap((kind) => { const n = r.model.byKind[kind] ?? 0; return n ? [{ kind, n }] : [] })
 export const changesIn = (r: Pick<Round, 'model'>): number => kindCounts(r).reduce((n, k) => n + k.n, 0)
+const BUILT: ReadonlySet<ChangeKind> = new Set(['added', 'removed', 'moved', 'reshaped'])
+/** Of them, the ones that came, went, moved or have another shape: one with another type can have moved too. Null: not all of them are listed, and it is not known. */
+export const builtIn = (r: Pick<Round, 'model'>): number | null => (r.model.changes.length < changesIn(r) ? null : r.model.changes.filter((c) => c.kinds.some((k) => BUILT.has(k)) || BUILT.has(c.kind)).length)
 /** Everything was compared: only then "nothing changed" is true. */
 export function complete(r: Pick<Round, 'model'>): boolean {
   const n = r.model.notCompared
@@ -116,8 +120,10 @@ export function preselect(p: IntakeProposal, here?: string): number | null {
   if (p.kind !== 'ask') return p.kind === 'sure' ? 0 : null
   // What it is was asked because something says so.
   if (p.candidates[0]?.as) return 0
-  const said = p.candidates.findIndex((c) => c.reasons.some((r) => r !== 'only-project'))
+  const said = p.candidates.findIndex(points)
   if (said === 0 && (p.candidates[1]?.score ?? -1) < p.candidates[0].score) return 0
+  // Dropped on a project it has nothing to do with: nobody is led to a yes.
+  if (p.candidates[0]?.reasons.includes('nothing-shared')) return null
   const open = p.candidates.findIndex((c) => c.projectId === here)
   return open >= 0 ? open : null
 }

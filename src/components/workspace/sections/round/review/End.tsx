@@ -23,7 +23,7 @@ export function Gaps({ gaps, w, onDo, searching }: { gaps: readonly Gap[]; w: Wo
           <div className="flex items-center gap-3"><p role="status" className="flex-1 min-w-0 text-[13px] text-[var(--text-dim)]">{searching.text}</p>{searching.stop && <Quiet className={tall} onClick={searching.stop}>{r('Stop')}</Quiet>}</div>
           <div className="mt-2 h-[3px] rounded-full bg-[var(--border)] overflow-hidden" role="progressbar" aria-label={searching.text} aria-valuenow={searching.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full bg-[var(--text)] motion-safe:transition-[width]" style={{ width: `${Math.max(2, searching.pct)}%` }} /></div>
         </div>
-      ) : searching ? <p role="status" className="mt-2 text-[13px] text-[var(--text-dim)]">{searching.text}</p> : acts.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{acts.map((a) => <Quiet key={a} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`} onClick={() => onDo(a)}>{a === 'search' ? w.t('Look for clashes') : w.t('Compare again')}</Quiet>)}</div>}
+      ) : searching ? <p role="status" className="mt-2 text-[13px] text-[var(--text-dim)]">{searching.text}</p> : acts.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{acts.map((a) => <Quiet key={a} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`} onClick={() => onDo(a)}>{a === 'search' ? w.t('Look for clashes') : a === 'seats' ? w.t('See how they fit') : w.t('Compare again')}</Quiet>)}</div>}
     </div>
   )
 }

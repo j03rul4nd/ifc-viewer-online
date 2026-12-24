@@ -64,6 +64,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const go = (): void => { const a = answer(); if (a) onAnswer(a) }
   const file = <p className="mb-4 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{line.name}</p>
   const nameField = <input aria-label={r('Name of the project')} className={inputClass} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go() } }} />
+  const strange = candidates[0]?.reasons.includes('nothing-shared') ? candidates[0] : undefined, inside = line.opened!.facts.projectName
   const ready = <Primary className="!h-[44px] sm:!h-[36px]" disabled={!answer()} onClick={go}>{r('Add the version')}</Primary>
   const quiet = '!h-[44px] sm:!h-[36px]'
 
@@ -77,11 +78,19 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
       </Dialog>
     )
   }
+  // The good answer to an older file is nearly always to leave it: as the newest one it would tell the changes backwards.
+  if (screen === 'confirm' && line.older) return (
+    <Dialog title={r('It is older than {{label}}, which you already have.', { label: line.older })} onClose={() => onAnswer(null)} footer={<><Quiet className={quiet} onClick={go}>{r('Add it as {{label}} anyway', { label: candidates[0].label })}</Quiet><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => onAnswer(null)}>{r('Do not add it')}</Primary></>}>
+      {file}
+      <p className="text-[15px]">{r('If you add it, it becomes the current version and the changes are told backwards.')}</p>
+      <button type="button" className="mt-3 min-h-[44px] sm:min-h-[32px] text-[13px] text-[var(--accent-text)] hover:underline" onClick={() => { setPick(''); setScreen('choose') }}>{r('It is not this one')}</button>
+    </Dialog>
+  )
   if (screen === 'confirm') return (
     <Dialog title={r('New version')} onClose={() => onAnswer(null)} footer={<><Quiet className={quiet} onClick={() => { setPick(''); setScreen('choose') }}>{r('It is not this one')}</Quiet>{ready}</>}>
       {file}
       <p className="text-[16px]"><Place c={candidates[0]} p={find(candidates[0].projectId)} discipline={discipline} /></p>
-      <p className="mt-2 text-[13px] text-[var(--text-dim)]">{line.older ? r('It is older than {{label}}, which you already have.', { label: line.older }) : reasonText(r, candidates[0], find(candidates[0].projectId))}</p>
+      <p className="mt-2 text-[13px] text-[var(--text-dim)]">{reasonText(r, candidates[0], find(candidates[0].projectId))}</p>
     </Dialog>
   )
   if (screen === 'new') return (
@@ -98,6 +107,8 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   return (
     <Dialog title={asks} onClose={() => onAnswer(null)} footer={<><Quiet className={quiet} onClick={() => onAnswer(null)}>{tx('Cancel')}</Quiet>{ready}</>}>
       {file}
+      {line.older && <p className="mb-4 text-[14px]">{r('It is older than {{label}}, which you already have.', { label: line.older })}</p>}
+      {strange && <p className="mb-4 text-[14px]" data-testid="intake-strange">{inside ? r('Nothing in this file points to {{project}}: inside, its project is called “{{name}}”.', { project: find(strange.projectId)?.name ?? '', name: inside }) : r('Nothing in this file says that it belongs to this project.')}</p>}
       <fieldset className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
         <legend className="sr-only">{asks}</legend>
         {candidates.map((c, i) => <label key={`${c.projectId}|${c.stream}`} className={row}>{radio(String(i))}<span className="min-w-0 flex-1 text-[14px]"><Place c={c} p={find(c.projectId)} discipline={discipline} twin={candidates.some((o) => o.projectId !== c.projectId && find(o.projectId)?.name === find(c.projectId)?.name)} /></span></label>)}

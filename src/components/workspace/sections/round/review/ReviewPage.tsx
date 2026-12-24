@@ -15,6 +15,7 @@ import { singleKeys } from '../../../../../lib/workspace/single-keys'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import { fmtBytes, type CdeFile } from '../../../../../lib/workspace/cde/model'
 import { openWorkspace, replaceWorkspace } from '../../MyChecklist'
+import { sitePath } from '../../site/path'
 import { clashSaid } from '../clash/issue-words'
 import { clashes, useClashRun } from '../clash/session'
 import { useC } from '../clash/strings'
@@ -191,7 +192,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   }
   const undoLast = (): void => { if (last) void undo(last.back, last.was, last.ids.length === 1 ? last.ids[0] : '') }
   const see = (t: Tab): void => { setTab(t); setList(true) }
-  const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
+  const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else if (what === 'seats') openWorkspace(sitePath(project.id)); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
   // Found but not read yet: for a moment it would say that nobody has looked.
   const going = job ? job.state !== 'failed' : !!found3 && review.run !== found3
   const searching = job?.state === 'failed' ? { text: w.t('The clashes could not be looked for. Close other tabs and try again.') }
@@ -263,6 +264,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
       {(came > 0 || went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[came > 0 && w.n('{{n}} more decision has come, at the end of the list./{{n}} more decisions have come, at the end of the list.', came), went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', went)].filter(Boolean).join(' ')}</p>}
+      {gaps.filter((g) => g.do === 'seats' && (item ? !g.clash || item.about === 'cause' : false)).map((g) => <div key={g.text} data-testid="review-seats" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[var(--border)] px-3 py-2 text-[14px] leading-relaxed"><p className="flex-1 min-w-[240px] [overflow-wrap:anywhere]">{g.text}</p><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => fix('seats')}>{w.t('See how they fit')}</Quiet></div>)}
       {checked.scale !== undefined && <p role="status" data-testid="review-scale" className="mb-4 rounded-[10px] border border-[var(--border)] px-3 py-2 text-[14px] leading-relaxed">{scaleSentence(checked.scale, w)}</p>}
       {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
 

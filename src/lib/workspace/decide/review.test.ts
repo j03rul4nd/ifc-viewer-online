@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { newIssue, patchIssue, type Issue } from '../issues/model'
 import type { Delivery, Project } from '../projects/model'
+import { pairsOf } from '../round-clash/pairs'
 import type { ClashCause, ClashRun, RoundClash } from '../round-clash/types'
 import type { Round, RoundItem } from '../round/types'
 import { familyOf, printOfClash, printsOf } from './print'
@@ -28,6 +29,13 @@ const trend = (now: ClashTrend['now']): ClashTrend => ({ fromId: 'S2', counts: {
 const look = (o: Partial<ReviewInput>): ReviewInput => ({ project: P, delivery: P.deliveries[3], round: round([]), clashes: null, trend: null, issues: [], decisions: [], today: '2026-12-24', ...o })
 const brief = (l: ReviewItem[]): unknown[] => l.map((x) => [x.id, x.group, x.size])
 
+describe('models that are not together', () => {
+  const seats = (b: object) => ({ seats: [{ ok: true, say: 'fits' }, b] }) as unknown as Partial<ClashRun>, of = (b: object) => { const { items, checked } = lookOver(look({ clashes: run([clash(1), clash(2)], [[0], [1]], seats(b)) })); return [items.length, checked.clashes.out, checked.clashes.now, checked.sure] }
+  it('nobody is asked about the clashes of one that is out of its place, and it is counted', () => {
+    expect(of({ ok: false, say: 'turned', turn: 12 })).toEqual([0, 2, 2, false]); expect(of({ ok: false, say: 'unknown', floors: 0.12 })).toEqual([0, 2, 2, false])
+  })
+  it('of one that nothing is known of they are asked, and it is never sure', () => { expect(of({ ok: false, say: 'unknown' })).toEqual([2, 0, 2, false]); expect(of({ ok: true, say: 'unknown' })).toEqual([2, 0, 2, true]) })
+})
 describe('the rules', () => {
   it('a rule with 1,787 problems is one decision, by severity and then size', () => {
     const items = [...many(1787, 0, 'new', { rule: TYPE, severity: 'warning' }), ...many(3)]
@@ -170,6 +178,11 @@ describe('the clashes', () => {
       const [x] = reviewOf(look({ clashes: two, trend: t, decisions: other(o) }))
       expect([x.size, x.old, x.fresh, x.settled]).toEqual([2, 1, 1, undefined])
     }
+  })
+  it('two of three were given to somebody from another list of this version: only the third is asked', () => {
+    const now = run([clash(1), clash(2), clash(3)]), t = trend(now.clashes.map(() => ({ state: 'new' }))), given = (n: number): Issue => ({ ...newIssue({ title: 'x', projectId: 'p', assignee: 'Paco', clash: { cause: 'af', pairs: pairsOf(now, { ...now.causes[0], clashes: [0, 1, 2].slice(0, n) }), versions: { A: 'A1', S: 'S3' } } }, 1, 'Ana', '2026-12-24T09:00:00.000Z')! })
+    const of = (n: number) => reviewOf(look({ clashes: now, trend: t, issues: [given(n)] })).map((x) => [x.size, x.settled, x.done?.what])
+    expect([of(2), of(3)]).toEqual([[[1, 2, undefined]], [[3, undefined, 'assign']]])
   })
   it('put off in one discipline: it comes back there, and not in the other one too, unless it changed', () => {
     const p = { ...P, deliveries: [dl('A', 1), dl('S', 1), dl('S', 2), dl('A', 2), dl('S', 3)] } as unknown as Project, now = run([clash(1)]), t = trend([{ state: 'same', was: 0 }]), off = [line([printOfClash(now, 0)], { what: 'later', why: undefined, stream: 'A', deliveryId: 'A1', label: 'v1' })]

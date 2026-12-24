@@ -13,10 +13,11 @@ import type { ReadFile } from '../round-clash/read'
 import type { ClashElement } from '../round-clash/types'
 import { goesThrough } from './hole'
 import { pairUp } from './pairs'
-import { CONTACT, type Affected, type AffectedItem, type Had, type Has } from './types'
+import { endsOf } from '../round-clash/pairs'
+import { CONTACT, type Affected, type AffectedItem, type Had, type Has, type Lost } from './types'
 
 export interface OtherSide { /** Index in `Affected.sides`. */ d: number; stream: string; file: ReadFile }
-export type Measured = Pick<Affected, 'items' | 'counts' | 'changed' | 'whole'>
+export type Measured = Pick<Affected, 'items' | 'counts' | 'changed' | 'whole' | 'again'>
 /** The new version: its index, its file, and the file it had before. All of them already where they go. */
 export interface Arrived { d: number; stream: string; now: ReadFile; old: ReadFile }
 
@@ -28,7 +29,7 @@ const FAR = 20
 /** More names than these say nothing more. */
 const MAX_STILL = 5
 
-export function measure({ d: own, stream, now, old }: Arrived, others: readonly OtherSide[], onProgress: (f: number) => void = () => {}): Measured {
+export function measure({ d: own, stream, now, old }: Arrived, others: readonly OtherSide[], onProgress: (f: number) => void = () => {}, /** What open issues say that was lost: looked at one by one, whatever changed. */ waiting: readonly Lost[] = []): Measured {
   const { pairs, whole, nowBox, oldBox } = pairUp(old, now), back = whole?.by ?? [0, 0, 0]
   // The version before, taken to where this one is: what is left is what changed besides.
   const before: ReadFile = whole ? { ...old, origins: old.origins.map((v, i) => v + back[i % 3]) } : old
@@ -122,8 +123,19 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
   }
 
   items.sort((p, q) => weight(q) - weight(p) || (q.depth ?? q.gap ?? 0) - (p.depth ?? p.gap ?? 0) || (p.x.g + p.e.g < q.x.g + q.e.g ? -1 : 1))
+  // What was lost and is there again: measured, and not guessed from the wall being back.
+  const at = new Map<string, number[]>(); if (waiting.length) for (let e = 0; e < n; e++) if ((e < OLD || e >= REST) && all[e].g) { const k = `${all[e].stream}|${all[e].g}`; at.set(k, [...(at.get(k) ?? []), e]) }
+  const has = (l: Lost): boolean => {
+    const two = endsOf(l.pair)?.map((e) => at.get(`${e.stream}|${e.g}`) ?? []); if (!two || two.some((x) => x.length !== 1)) return false
+    const [[a], [b]] = two
+    if (l.had === 'touch') return touch(a, b)
+    if (l.had === 'same') return byDesign(all[a], all[b]) === 'twice'
+    if (!goesThrough(tris(a), tris(b)) && !goesThrough(tris(b), tris(a))) return false
+    return !runClashTests({ positions, offsets, modelIndex: side, tests: [{ id: 'in', kind: 'hard', tolerance: TOLERANCE, a: [a], b: [b] }] }).some((c) => c.kind === 'hard' && c.depth >= TOLERANCE)
+  }
+  const again = waiting.filter(has).map((l) => l.pair)
   onProgress(1)
-  return { items, counts: [...counts.values()], changed: changed.length, ...(whole ? { whole: { by: [mm(back[0]), mm(-back[2]), mm(back[1])] as [number, number, number], n: whole.n } } : {}) }
+  return { ...(again.length ? { again } : {}), items, counts: [...counts.values()], changed: changed.length, ...(whole ? { whole: { by: [mm(back[0]), mm(-back[2]), mm(back[1])] as [number, number, number], n: whole.n } } : {}) }
 
   /** Metres the element that both had has moved. */
   function apart(o: number, w: number): number { return mm(Math.hypot(...[0, 1, 2].map((k) => (all[w].box[k] + all[w].box[k + 3] - all[o].box[k] - all[o].box[k + 3]) / 2))) }

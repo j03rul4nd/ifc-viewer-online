@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ReadElement, ReadFile } from '../round-clash/read'
 import { measure } from './affected'
-import { fitsOlder, type Affected } from './types'
+import { fitsOlder, type Affected, type Lost } from './types'
 
 type V3 = [number, number, number]
 type Bit = [at: V3, size: V3]
@@ -46,6 +46,16 @@ describe('a wall that moves 20 cm', () => {
   })
   it('nothing changed: nobody, and nothing is counted as changed', () => {
     expect(look([wall()], [wall()], [pipe('a', 2.12, 2.12), beam('b', 3)])).toMatchObject({ items: [], changed: 0 })
+  })
+})
+
+describe('what was lost and an open issue waits for', () => {
+  const back = (now: Thing[], others: Thing[], had: Lost['had'], g: string) => measure({ d: 0, stream: 'A', old: file([wall(0.2)]), now: file(now) }, [{ d: 1, stream: 'P', file: file(others) }], () => {}, [{ pair: `P|${g}~A|wall`.split('~').sort().join('~'), had }]).again
+  it('the wall goes back: the beam rests on it and the pipe has its hole', () => {
+    expect(back([wall()], [beam('b', 3)], 'touch', 'b')).toEqual(['A|wall~P|b']); expect(back([wall()], [pipe('a', 2.12, 2.12)], 'hole', 'a')).toEqual(['A|wall~P|a'])
+  })
+  it('it goes to somewhere else, or the other one is not there: nothing is said', () => {
+    expect(back([wall(0.4)], [pipe('a', 2.12, 2.12)], 'hole', 'a')).toBeUndefined(); expect(back([wall()], [beam('b', 3, -2, -0.1)], 'touch', 'b')).toBeUndefined(); expect(back([wall()], [beam('b', 3)], 'touch', 'zz')).toBeUndefined()
   })
 })
 

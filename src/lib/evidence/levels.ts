@@ -139,13 +139,15 @@ export function levelsOf(projectId: string, rows: readonly Row[], files: readonl
     pairs.push({ a: ia, b: ib, ka: i, kb: j, sa, sb, dz, same: !!plain(sa.name) && plain(sa.name) === plain(sb.name) })
   }
   pairs.sort((p, q) => Number(q.same) - Number(p.same) || Math.abs(p.dz) - Math.abs(q.dz))
-  const taken = new Set<string>()
+  // Floors that are one already are one thing to ask about, not one for each file.
+  const taken = new Set<string>(), put = new Set<string>()
   for (const p of pairs) {
     const a = groupOf(p.a), b = groupOf(p.b), ka = `${p.a}>${p.kb}`, kb = `${p.b}>${p.ka}`
     if (a === b || refused(a, b) || taken.has(ka) || taken.has(kb)) continue
     // Never two of one file in a floor: that file says that they are two.
     const A = has(a), B = has(b); if (A.some((x) => B.some((y) => y.k === x.k))) continue
     taken.add(ka); taken.add(kb)
+    if (!p.same) { const two = [a, b].sort().join('|'); if (put.has(two)) continue; put.add(two) }
     asked.push({ ask: p.same ? 'same' : 'near', a: p.a, b: p.b, streams: [files[p.ka].stream, files[p.kb].stream], names: [p.sa.name, p.sb.name], dz: Math.round(p.dz * 1000) / 1000 })
     if (p.same) { for (const x of groups.get(b)!) groups.get(a)!.add(x); groups.delete(b) }
   }

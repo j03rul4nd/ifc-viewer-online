@@ -5,10 +5,11 @@
 
 import { officialStreams } from '../workspace/projects/lines'
 import { latestIn, streamOf, type Delivery, type Project } from '../workspace/projects/model'
-import { fitAll, type FitFile, type FitOne, type Placing } from './fit'
+import { fitAll, offFloors, type FitFile, type FitOne, type Placing } from './fit'
 import { placedModel, positionsOf, signOf, standingOf, type Position, type Standing } from './positions'
 import { placesOf, type Row } from './rows'
 import type { NoModel } from './site-model'
+import type { ClashSeat } from '../workspace/round-clash/types'
 import { siteModelKept, type SiteModel } from './store'
 
 export interface Seat {
@@ -47,6 +48,13 @@ export const settled = (s: Seat): boolean => s.standing === 'used' && (!s.fit?.m
 /** Only then what is measured between it and the others is worth something. */
 export const inPlace = (s: Seat): boolean => settled(s) || s.fit?.say === 'fits'
 
+/** What a search of clashes keeps of it. */
+export type SeatIn = ClashSeat & { withId?: string }
+export function seatIn(s: Seat, p: Position | undefined): SeatIn {
+  const { fit: f } = s, m = f?.move, by = f?.far ?? (m ? Math.hypot(m.dx, m.dy, m.dz) : undefined), floors = offFloors(f)
+  return { ok: inPlace(s), say: f?.say ?? 'unknown', ...(p ? { p: { dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } } : {}), ...(f?.likely ? { likely: true } : {}), ...(s.with ? { withId: s.with.id } : {}), ...(f?.turn ? { turn: f.turn } : {}), ...(by ? { by } : {}), ...(floors ? { floors } : {}) }
+}
+
 /** With `read`, what was never read of a file is read now. Without it, only what is kept here. */
 export async function seatsNow(project: Project, versions: readonly Delivery[], read?: (d: Delivery) => Promise<SiteModel | NoModel>): Promise<Seated> {
   const { rows } = await placesOf(project.id), positions = positionsOf(rows as Row[]), raw = new Map<string, SiteModel | NoModel>()
@@ -57,13 +65,13 @@ export async function seatsNow(project: Project, versions: readonly Delivery[], 
 }
 
 /** Where the models are moved to, by version, written so that two moments can be compared. Empty when nobody moved anything, which is nearly always. */
-export type Signs = ReadonlyMap<string, string>
+export type Signs = ReadonlyMap<string, string> & { /** How each one sits today: somebody may have said, after the search, that it is in its place. Only when all of them could be looked at. */ seats?: ReadonlyMap<string, SeatIn> }
 export const NO_SIGNS: Signs = new Map()
 export async function signsNow(project: Project, versions?: readonly Delivery[]): Promise<Signs> {
   const { rows } = await placesOf(project.id)
   if (!rows.some((r) => r.kind === 'position')) return NO_SIGNS
   // Each version is looked at with the others of today, as whoever crosses them does.
-  const all = versions ?? officialStreams(project).flatMap((s) => latestIn(project, s) ?? []), { moves } = await seatsNow(project, all)
-  return signsIn(all, moves)
+  const all = versions ?? officialStreams(project).flatMap((s) => latestIn(project, s) ?? []), { seats, moves } = await seatsNow(project, all), signs: Signs = signsIn(all, moves)
+  return seats.every((s) => s.fit) ? Object.assign(signs, { seats: new Map(seats.map((s) => [s.d.id, seatIn(s, moves.get(streamOf(s.d)))])) }) : signs
 }
 export const signsIn = (versions: readonly Delivery[], moves: ReadonlyMap<string, Placing>): Signs => new Map(versions.flatMap((d) => { const p = moves.get(streamOf(d)), s = p && signOf(p); return s ? [[d.id, s] as const] : [] }))

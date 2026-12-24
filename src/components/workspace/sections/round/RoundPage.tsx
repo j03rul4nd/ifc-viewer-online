@@ -185,9 +185,9 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   const others = isSiteOn() && !first && officialStreams(project).length > 1, did = others ? affectedBy(searched, d.id) : null, hit = did ? new Set(did.items.map((i) => `${i.x.d}|${i.x.g || i.x.n}`)).size : 0
   const after = useKept(d), before = useKept(prev), can3d = !!after || !!before
   const tried = useRef(new Set<string>()), shooting = useRef(false), [turn, setTurn] = useState(0)
-  // Nothing new and nothing fixed in the data: what this version left to look at is its clashes, not the same list as ever.
+  // Nothing new and nothing fixed in the data: what there is to look at is its clashes or, without them, what changed; not the same list as ever.
   const [landed, setLanded] = useState(() => first || !!param('view') || !!param('show') || round.counts.new + round.counts.fixed > 0), landing = !landed && searched === undefined
-  useEffect(() => { if (landed || searched === undefined) return; setLanded(true); if (clashRun?.causes.length) setView('clashes') }, [landed, searched, clashRun])
+  useEffect(() => { if (landed || searched === undefined) return; setLanded(true); if (clashRun?.causes.length) setView('clashes'); else if (changesIn(round) > 0) setView('model') }, [landed, searched, clashRun, round])
   /** The first thing of a list: what the 3D shows until somebody chooses. */
   const firstOf = (v: View, s: RoundState): Look | null => (v === 'model' ? firstChange(round, kindCounts(round).map((k) => k.kind)) : v === 'problems' ? firstProblem(round, first ? 'all' : s) : null)
   // The 3D never shows something of another list than the one in sight.

@@ -24,6 +24,12 @@ export function signOf(p: Placing | null | undefined): string {
   return n.every((v) => Number(v) === 0) ? '' : n.join()
 }
 
+/** The same place for whoever looks: what goes through the 3D comes back with its last figures changed. */
+export function sameMove(a: Placing | null | undefined, b: Placing | null | undefined): boolean {
+  const [p, q] = [a ?? b, b ?? a]; if (!p || !q) return true
+  const still: Placing = { dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] }, u = a ?? still, v = b ?? still, turn = Math.abs(((((u.turnDeg - v.turnDeg) % 360) + 540) % 360) - 180)
+  return turn < 0.01 && Math.abs(u.dz - v.dz) < 0.005 && [p.pivot, q.pivot].every(([x, y]) => { const [i, j] = placed(u, x, y), [k, l] = placed(v, x, y); return Math.hypot(i - k, j - l) < 0.005 })
+}
 export function positionsOf(rows: readonly Row[]): Map<string, Position> {
   const out = new Map<string, Position>()
   for (const r of rows) if (r.kind === 'position') { const p = valueOf(r as unknown as Row<'position'>); if (p && typeof p.stream === 'string' && [p.dx, p.dy, p.dz, p.turnDeg].every(Number.isFinite) && Array.isArray(p.pivot)) out.set(p.stream, p as Position) }

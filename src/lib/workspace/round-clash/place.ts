@@ -6,7 +6,8 @@
 import { placed, type Placing } from '../../evidence/fit'
 import { signOf } from '../../evidence/positions'
 import type { ReadFile } from './read'
-import type { ClashRun } from './types'
+import type { Signs } from '../../evidence/seats'
+import type { ClashRun, ClashSeat } from './types'
 
 export function placedFile(f: ReadFile, p: Placing | undefined): ReadFile {
   if (!signOf(p)) return f
@@ -22,9 +23,19 @@ type Seated = Pick<ClashRun, 'sides' | 'seats'>
 export const signIn = (r: Seated, deliveryId: string): string => { const d = r.sides.findIndex((s) => s.deliveryId === deliveryId); return signOf(r.seats?.[d]?.p) }
 /** Every model of the search is still where it was then. */
 export const sameSigns = (r: Seated, now: ReadonlyMap<string, string>): boolean => r.sides.every((s, d) => signOf(r.seats?.[d]?.p) === (now.get(s.deliveryId) ?? ''))
+/** The same answer is the same object: two parts of a screen that ask apart know that it is one search. */
+const again = new WeakMap<ClashRun, Map<string, ClashRun>>()
+/** The same search with what is known today of its models: somebody may have said since that one is in its place, or taken it back. Where they were when they were crossed does not change. */
+export function reseat(r: ClashRun, now: Signs): ClashRun {
+  const today = now.seats; if (!today || !r.seats || !sameSigns(r, now)) return r
+  const seats = r.seats.map((s, d): ClashSeat => { const n = today.get(r.sides[d]?.deliveryId ?? ''); if (!n) return s; const { withId, p: _, ...x } = n, w = r.sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(s.p ? { p: s.p } : {}), ...(w >= 0 ? { with: w } : {}) } })
+  if (seats.every((s, d) => s.ok === r.seats![d].ok && s.say === r.seats![d].say && s.floors === r.seats![d].floors)) return r
+  const kept = again.get(r) ?? new Map<string, ClashRun>(), key = JSON.stringify(seats), out = kept.get(key) ?? { ...r, seats }
+  again.set(r, kept.set(key, out)); return out
+}
 /** Of the ones that are not known to be with the others: which are out of place, and of which nothing is known. `at`: only when it matters to this side. */
 export function looseSides(r: Pick<ClashRun, 'sides' | 'seats' | 'apart'>, at = -1): { out: number[]; unsure: number[] } {
-  const l = loosePairs(r).some((x) => at < 0 || x.includes(at)) ? r.sides.map((_, d) => d).filter((d) => !r.seats![d]?.ok) : [], sure = (d: number): boolean => !['unknown', 'fits'].includes(r.seats![d]?.say ?? 'unknown')
+  const l = loosePairs(r).some((x) => at < 0 || x.includes(at)) ? r.sides.map((_, d) => d).filter((d) => !r.seats![d]?.ok) : [], sure = (d: number): boolean => !!r.seats![d]?.floors || !['unknown', 'fits'].includes(r.seats![d]?.say ?? 'unknown')
   return { out: l.filter(sure), unsure: l.filter((d) => !sure(d)) }
 }
 /** Pairs of sides that nobody knows to be together: no clashes between them is not an answer. The ones that do not even meet are said apart. */

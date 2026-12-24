@@ -15,11 +15,12 @@ export default function ClashSeats({ run, name, lang }: { run: ClashRun; name: (
   if (!seats || run.sides.length < 2) return null
   const list = (l: readonly string[]): string => listText(lang, l), deg = (v: number): string => `${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(Math.abs(v))}°`
   const out = seats.flatMap((s, d) => {
-    if (s.ok || s.say === 'unknown' || s.say === 'fits') return []
+    if (s.ok || (!s.floors && (s.say === 'unknown' || s.say === 'fits'))) return []
     const b = name(run.sides[d]), a = s.with === undefined ? '' : name(run.sides[s.with]), by = distance(s.by ?? 0, lang)
+    if (s.floors) return [s.floors > 0 ? t('In plan {{b}} agrees with {{a}}, but its floors are {{by}} higher.', { a, b, by: distance(s.floors, lang) }) : t('In plan {{b}} agrees with {{a}}, but its floors are {{by}} lower.', { a, b, by: distance(-s.floors, lang) })]
     return [s.say === 'units' ? t('{{b}} is not of its real size: its unit of length is wrong.', { b }) : s.say === 'turned' ? t('{{b}} is turned {{deg}} against {{a}}.', { a, b, deg: deg(s.turn ?? 0) }) : s.say === 'apart' ? t('{{b}} is {{far}} away from {{a}}.', { a, b, far: by }) : t('{{b}} is {{by}} from where it fits with {{a}}.', { a, b, by })]
   })
-  const unsure = seats.flatMap((s, d) => (!s.ok && (s.say === 'unknown' || s.say === 'fits') ? [name(run.sides[d])] : [])), placed = seats.flatMap((s, d) => (signOf(s.p) ? [name(run.sides[d])] : []))
+  const unsure = seats.flatMap((s, d) => (!s.ok && !s.floors && (s.say === 'unknown' || s.say === 'fits') ? [name(run.sides[d])] : [])), placed = seats.flatMap((s, d) => (signOf(s.p) ? [name(run.sides[d])] : []))
   const look = <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(sitePath(run.projectId))}>{t('See how they fit')}</Quiet>, dunno = unsure.length > 0 && t('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: list(unsure) })
   return (
     <div data-testid="clash-seats" data-out={out.length} data-unsure={unsure.length}>

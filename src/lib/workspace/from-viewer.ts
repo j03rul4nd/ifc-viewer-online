@@ -5,7 +5,7 @@
 
 import type { FederationManifestV1, RefId } from '../federation-manifest'
 import type { Placing } from '../evidence/fit'
-import { positionId, positionsOf } from '../evidence/positions'
+import { positionId, positionsOf, sameMove, type Position } from '../evidence/positions'
 import { placesOf, tellRows, type Row, type Telling } from '../evidence/rows'
 import { isRigid, measureOf, placingIn, thenIn, viewsIn, type Drawn } from '../evidence/together'
 import { reconcile } from '../federation-reconcile'
@@ -27,23 +27,25 @@ export const bring = (b: Brought): void => { held = b }
 export const takeBrought = (): Brought | null => { const b = held; held = null; return b }
 
 export interface Landed { projectId: string; deliveryId: string; stream: string }
-/** What is said of a project once its files are in it. Null when nothing of the set came to it. */
-export function sayingOf(b: Brought, projectId: string, got: ReadonlyMap<RefId, Landed>, rows: readonly Row[]): Telling[] | null {
+/** What is said of a project once its files are in it. Null when nothing of the set came to it. `had`: the disciplines that were in it before. Those are not moved: it is asked, because somebody may have been trying something in the viewer. */
+export function sayingOf(b: Brought, projectId: string, got: ReadonlyMap<RefId, Landed>, rows: readonly Row[], had: ReadonlySet<string> = new Set()): Telling[] | null {
   // Two versions of one discipline were open: the last one is the one that is seen.
   const last = new Map([...got].filter(([, l]) => l.projectId === projectId).map(([r, l]) => [l.stream, r])), here = [...got].filter(([r, l]) => l.projectId === projectId && last.get(l.stream) === r), of = Object.fromEntries(here.map(([r, l]) => [r, l.stream]))
   if (!here.length) return null
   const base = b.measure !== null && got.get(b.measure)?.projectId === projectId ? positionsOf(rows).get(got.get(b.measure)!.stream) ?? null : null
-  const moves = here.flatMap(([r, l]): Telling<'position'>[] => {
+  const now = positionsOf(rows), all = here.flatMap(([r, l]): Position[] => {
     // The project had that one somewhere else already: the others go with it.
     const p = r === b.measure ? null : thenIn(b.places.get(r) ?? null, base)
-    return p && !b.odd.includes(r) ? [{ id: positionId(l.stream), kind: 'position', set: { stream: l.stream, from: l.deliveryId, why: 'viewer', dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } }] : []
+    return p && !b.odd.includes(r) ? [{ stream: l.stream, from: l.deliveryId, why: 'viewer', dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot }] : []
   })
+  const moves = all.filter((p) => !had.has(p.stream)).map((p): Telling<'position'> => ({ id: positionId(p.stream), kind: 'position', set: p })), asked = all.filter((p) => had.has(p.stream) && !sameMove(p, now.get(p.stream)))
   const models = b.manifest.models.filter((m) => of[m.refId] !== undefined), those = (l: readonly RefId[] = []): string[] => here.filter(([r]) => l.includes(r)).map(([, x]) => x.stream), odd = those(b.odd), lost = those(b.lost)
-  return [...moves, { id: `lk:${b.manifest.id}`, kind: 'look', set: { name: b.name, manifest: { ...b.manifest, models }, of, ...(odd.length ? { odd } : {}), ...(lost.length ? { lost } : {}) } }]
+  return [...moves, { id: `lk:${b.manifest.id}`, kind: 'look', set: { name: b.name, manifest: { ...b.manifest, models }, of, ...(odd.length ? { odd } : {}), ...(lost.length ? { lost } : {}), ...(asked.length ? { asked } : {}) } }]
 }
-export async function land(b: Brought, got: ReadonlyMap<RefId, Landed>, by: string): Promise<boolean> {
+/** `had`: `project|discipline` of all there was before the set came. */
+export async function land(b: Brought, got: ReadonlyMap<RefId, Landed>, by: string, had: ReadonlySet<string>): Promise<boolean> {
   let ok = true
-  for (const pid of new Set([...got.values()].map((l) => l.projectId))) { const said = sayingOf(b, pid, got, (await placesOf(pid)).rows); if (said && (await tellRows(pid, by, 'person', said)) === null) ok = false }
+  for (const pid of new Set([...got.values()].map((l) => l.projectId))) { const said = sayingOf(b, pid, got, (await placesOf(pid)).rows, new Set([...got.values()].flatMap((l) => (l.projectId === pid && had.has(`${pid}|${l.stream}`) ? [l.stream] : [])))); if (said && (await tellRows(pid, by, 'person', said)) === null) ok = false }
   return ok
 }
 

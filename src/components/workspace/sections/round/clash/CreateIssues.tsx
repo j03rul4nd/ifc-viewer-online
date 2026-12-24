@@ -7,7 +7,7 @@ import type { ClashCause, ClashRun } from '../../../../../lib/workspace/round-cl
 import { AssigneeField, PersonField, usePerson } from '../../issues/shared'
 import { useTeamTx } from '../../team/i18n'
 import { useR } from '../strings'
-import { createClashIssues, type ToCreate } from './create'
+import { addPicture, createClashIssues, type Created, type ToCreate } from './create'
 import { useC } from './strings'
 
 export default function CreateIssues({ run, causes, texts, sides, issues, onScreen, plain, real, shoot, onClose, onDone }: {
@@ -15,12 +15,14 @@ export default function CreateIssues({ run, causes, texts, sides, issues, onScre
   /** The crossing the person is looking at: the one that goes in the picture. */
   onScreen: number | null; shoot: (clash: number) => Promise<string | undefined>
   /** Which ones are not a clash. */ plain?: (x: ClashCause) => boolean; real?: number
-  onClose: () => void; onDone: (numbers: number[]) => void
+  onClose: () => void; onDone: (made: Created) => void
 }) {
   const c = useC(), r = useR(), tt = useTeamTx(), single = causes.length === 1 ? causes[0] : null
   const [title, setTitle] = useState(single ? texts.get(single.id)!.title : ''), [assignee, setAssignee] = useState('')
   const [me, setMe] = usePerson(), [asked] = useState(!me), [busy, setBusy] = useState(''), [failed, setFailed] = useState(false)
-  const [picture, setPicture] = useState<string | null | undefined>(undefined), live = useRef(true)
+  const [picture, setPicture] = useState<string | null | undefined>(undefined), live = useRef(true), saved = useRef<Created | null>(null)
+  // Once they are saved, to close is not to cancel: only the pictures that are missing are left out.
+  const close = (): void => { if (saved.current) onDone(saved.current); else onClose() }
   useEffect(() => { live.current = true; return () => { live.current = false } }, [])
   // The picture of a single one is taken while the person writes the name.
   const taken = useRef<Promise<string | undefined> | null>(null), of = (x: ClashCause): number => (x === single ? onScreen ?? x.show : x.show)
@@ -33,23 +35,24 @@ export default function CreateIssues({ run, causes, texts, sides, issues, onScre
   }, [])
 
   const create = async (): Promise<void> => {
-    setFailed(false)
-    const list: ToCreate[] = []
-    for (const [k, x] of causes.entries()) {
-      setBusy(single ? r('Taking the picture…') : r('Pictures: {{n}} of {{of}}', { n: k + 1, of: causes.length }))
-      const url = await (single ? taken.current : shoot(x.show).catch(() => undefined)), t = texts.get(x.id)!
-      if (!live.current) return
-      list.push({ cause: x, ...(plain?.(x) ? { plain: true as const } : {}), title: single ? title : t.title, description: [t.why, sides].filter(Boolean).join('\n'), ...(url ? { picture: { url, clash: of(x) } } : {}) })
-    }
+    setFailed(false); setBusy(r('Saving…'))
+    const list = causes.map((x): ToCreate => { const t = texts.get(x.id)!; return { cause: x, ...(plain?.(x) ? { plain: true as const } : {}), title: single ? title : t.title, description: [t.why, sides].filter(Boolean).join('\n') } })
     const made = await createClashIssues(run, list, assignee, me, real)
+    saved.current = made && { made: made.made, had: made.had }
+    for (const [k, x] of causes.entries()) {
+      const issue = made?.of[k]; if (!issue || !live.current) continue
+      setBusy(single ? r('Taking the picture…') : r('Pictures: {{n}} of {{of}}', { n: k + 1, of: causes.length }))
+      const url = await (single ? taken.current : shoot(x.show).catch(() => undefined))
+      if (url) await addPicture(run, issue, { url, clash: of(x) })
+    }
     if (!live.current) return
     setBusy('')
     if (made) onDone(made); else setFailed(true)
   }
   const tall = '!h-[44px] sm:!h-[34px]'
   return (
-    <Dialog title={single ? c('Create issue') : c('Create {{n}} issues', { n: fmtInt(causes.length) })} onClose={onClose}
-      footer={<><Quiet className={tall} onClick={onClose}>{tt('Cancel')}</Quiet><Primary className={tall} disabled={!!busy || !me.trim() || (!!single && !title.trim())} onClick={() => void create()}>{busy || (single ? c('Create issue') : c('Create {{n}} issues', { n: fmtInt(causes.length) }))}</Primary></>}>
+    <Dialog title={single ? c('Create issue') : c('Create {{n}} issues', { n: fmtInt(causes.length) })} onClose={close}
+      footer={<><Quiet className={tall} onClick={close}>{saved.current ? r('Close') : tt('Cancel')}</Quiet><Primary className={tall} disabled={!!busy || !me.trim() || (!!single && !title.trim())} onClick={() => void create()}>{busy || (single ? c('Create issue') : c('Create {{n}} issues', { n: fmtInt(causes.length) }))}</Primary></>}>
       <div className="flex flex-col gap-4 [&_input]:h-[44px] sm:[&_input]:h-[34px]" data-testid="clash-issue">
         {failed && <p role="alert" className="text-[13px] text-[var(--danger)]">{r('It could not be saved. Nothing changed.')}</p>}
         <AssigneeField value={assignee} people={people(issues, me)} onChange={setAssignee} tt={tt} />

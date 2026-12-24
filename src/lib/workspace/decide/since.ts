@@ -29,7 +29,7 @@ export function sinceOf(i: ReviewInput, before: ClashRun | null): Since {
     // Made in this version, or with these very files: it has nothing to say about it.
     if (x.origin ? x.origin.deliveryId === d.id || originStream(x.origin, p) !== stream : x.clash?.versions ? x.clash.versions[stream] === d.id : x.created >= d.at) return []
     const claimed = x.said?.[x.said.length - 1]?.what === 'done'
-    if (x.clash && !x.origin) {
+    if ((x.clash || x.lost) && !x.origin) {
       const c = clashCheck(x, p, (id) => (id === d.id ? round : null))
       return [{ issue: x, claimed, ...(c && 'left' in c ? { is: c.state, left: c.left, of: c.of } : { is: c?.state === 'gone' ? 'gone' : 'unknown' }) }]
     }

@@ -37,7 +37,8 @@ import { Settings, exportHistory } from '../projects/RealProjects'
 import { useJ } from '../projects/strings'
 import { useAgain } from './again'
 import { asksText } from './asks-text'
-import { reviewPath } from './asks'
+import { countedAbove, reviewPath } from './asks'
+import { listText } from './clash/strings'
 import { leaving, useCameBack } from './came-back'
 import { filesFrom, hasFiles } from './drop'
 import { leaveExample } from './example-run'
@@ -69,7 +70,7 @@ const link = `text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`
 const NO_MARKS: Marks = new Map()
 const siteOn = isSiteOn()
 
-function Discipline({ v, first }: { v: VersionRead; /** The one that asks for more: it has the main button. */ first: boolean }) {
+function Discipline({ v, first, above }: { v: VersionRead; /** The lines before it. */ above: readonly VersionRead[]; /** The one that asks for more: it has the main button. */ first: boolean }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { project: p, d, state } = v
   const why = whyOf(v), again = useAgain(d.id) === 'working', making = useLines().some((l) => l.make === d.id && l.state !== 'done' && l.state !== 'failed')
   const mine = publishedIn(useGateLog(), p, streamOf(d)), tried = openOptions(p, streamOf(d))
@@ -77,6 +78,7 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
       : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser')
         : asksText(r, lang, asksOf(v), tallyOf(v.left, d.label)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
+  const twice = countedAbove(v, above)
   const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : state === 'lost' ? tx('Open') : r('See the version')
   const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(state === 'lost' || !why ? roundPath(p.id, d.id) : reviewPath(p.id, d.id))))
   const name = [chainText(r, p, d), d.label].filter(Boolean).join(' · ')
@@ -85,6 +87,7 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
       <div className="min-w-0">
         <h3 className={`flex flex-wrap items-baseline gap-x-3 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] ${why ? 'text-[18px]' : 'text-[15px]'}`}>{name}<span className="text-[13px] font-normal text-[var(--text-dim)]">{shortDay(d.at)}</span></h3>
         <p className={`mt-1 text-[14px] [overflow-wrap:anywhere] ${why ? 'font-medium' : 'text-[var(--text-dim)]'}`}>{says}</p>
+        {twice.n > 0 && !again && !making && <p className="mt-0.5 text-[13px] text-[var(--text-dim)]" data-testid="counted-above">{many(r('{{n}} about clashes is the same as in {{list}}: it is decided only once./{{n}} about clashes are the same as in {{list}}: they are decided only once.'), twice.n, lang, { list: listText(lang, twice.of.map((x) => chainText(r, p, x.d))) })}</p>}
         {verdict(p, d) !== 'unset' && <div className="mt-1"><VerdictLine project={p} d={d} /></div>}
         {mine && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{mine.d.label} · {j('Published by {{who}} on {{date}}.', { who: mine.e.by, date: new Date(mine.e.at).toLocaleDateString(lang) })}</p>}
         {tried.length > 0 && <p className="mt-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{r('Being tried, and not counted here')}: {tried.map((s) => [...linesText(r, p, s).slice(-1), latestIn(p, s)?.label].filter(Boolean).join(' ')).join(', ')}</p>}
@@ -103,6 +106,7 @@ function Clashes({ p, c }: { p: Project; c: ClashRead }) {
   const found = c.total === 0 ? r('None found') : many(r('{{n}} clash/{{n}} clashes'), c.total, lang), on = c.at ? shortDay(c.at) : ''
   const says = c.state === 'unread' ? r('This browser does not let us read what is kept here') : c.state === 'never' ? r('Nobody has looked for them with these versions, so it is not known if there are any.')
     : c.state === 'old' && c.elsewhere ? r('{{found}} on {{date}}, with one of the models in another place.', { found, date: on })
+      : c.out && c.state === 'partial' ? r('{{found}} on {{date}}, with models out of their place: they are not worth anything yet.', { found, date: on })
       : c.loose && c.state === 'partial' ? r('{{found}} on {{date}}, but it is not known if the models are in their place.', { found, date: on })
       : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
       : c.state === 'partial' ? r('{{found}} on {{date}}, but not everything could be measured.', { found, date: on }) : r('{{found}} on {{date}}, with these versions.', { found, date: on })
@@ -214,7 +218,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       {project.deliveries.length === 0 ? takes && <AddDelivery project={project} onAdded={() => undefined} /> : <>
         <RoundMarks project={project} onMarks={setMarks} />
         <section aria-label={r('Disciplines')}>
-          {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} first={i === 0 && !project.archived} />)}</ul>}
+          {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} above={versions.slice(0, i)} first={i === 0 && !project.archived} />)}</ul>}
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
           {siteOn && <TogetherLine project={project} />}

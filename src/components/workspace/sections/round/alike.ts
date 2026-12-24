@@ -8,11 +8,15 @@ import { shortName } from './review/say'
 import { groupsOf, lookAtChange, lookAtItem, type Look } from './view'
 import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 
-/** The longest first; what is alone keeps the order it had. */
-export function bundles<T>(rows: readonly T[], key: (x: T) => string): T[][] {
+/** What a file needs and nobody builds: a hole comes with its door, a port with its pipe. In a list it goes after what is built. */
+const HELPER = /^IFC(OPENING\w*|VIRTUALELEMENT|GRID\w*|ANNOTATION|DISTRIBUTIONPORT|PORT|PROJECT|SITE|BUILDING|BUILDINGSTOREY|FACILITY|FACILITYPART|ZONE|GROUP|SYSTEM|DISTRIBUTIONSYSTEM)$/i
+export const isHelper = (el: Pick<RoundElement, 'c'> | null | undefined): boolean => !!el && HELPER.test(el.c)
+
+/** What is built first, and of it the longest first; what is alone keeps the order it had. */
+export function bundles<T>(rows: readonly T[], key: (x: T) => string, last: (x: T) => boolean = () => false): T[][] {
   const by = new Map<string, T[]>()
   for (const x of rows) { const k = key(x), b = by.get(k); if (b) b.push(x); else by.set(k, [x]) }
-  return [...by.values()].sort((a, b) => b.length - a.length)
+  return [...by.values()].sort((a, b) => Number(last(a[0])) - Number(last(b[0])) || b.length - a.length)
 }
 /** The other thing that is known of its shape or its place, when the sentence is about something else. */
 export function alsoOf(c: RoundChange): Array<RoundChange['summary']> {
@@ -22,6 +26,7 @@ export function alsoOf(c: RoundChange): Array<RoundChange['summary']> {
 }
 const elKey = (el: RoundElement): string => `${shortName(el.n)}|${el.c}|${el.storey ?? ''}`
 const saidKey = (c: RoundChange): string => (c.kind === 'added' || c.kind === 'removed' ? '' : JSON.stringify([c.summary, !!c.delta?.sizeAfter, ...alsoOf(c)]))
+export const helperChange = (c: RoundChange): boolean => isHelper(c.el)
 export const alikeChange = (c: RoundChange): string => `${elKey(c.el)}|${saidKey(c)}`
 /** `change`: what happened to the element, which its row also says. */
 export const alikeItem = (i: RoundItem, change?: RoundChange): string =>
@@ -42,6 +47,6 @@ export function firstProblem(round: Pick<Round, 'items' | 'model'>, state: Round
   return null
 }
 export function firstChange(round: Pick<Round, 'model'>, kinds: readonly string[]): Look | null {
-  for (const k of kinds) for (const b of bundles(round.model.changes.filter((c) => c.kind === k), alikeChange)) { const l = lookAtAll(b, canSeeChange); if (l) return l }
+  for (const k of kinds) for (const b of bundles(round.model.changes.filter((c) => c.kind === k), alikeChange, helperChange)) { const l = lookAtAll(b, canSeeChange); if (l) return l }
   return null
 }

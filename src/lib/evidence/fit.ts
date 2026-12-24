@@ -206,7 +206,8 @@ export function fitOf(a: FitFile, b: FitFile): Fit {
     // The pieces that both have say the height better than the names of the floors.
     const dz = now.here.dz !== null && Math.abs(now.here.dz) > FIT_M ? now.here.dz : Math.abs(off) > FLOOR_M && now.here.dz === null ? off : 0
     if (dz) { const move = tidy({ ...NONE, dz }); return { say: 'height', ...ends(move, now.here) } }
-    const { proofs } = ends(null, now.here), high = now.here.dz !== null || proofs.includes('floors') || proofs.includes('said') || !!off
+    const { proofs } = ends(null, now.here), high = now.here.dz !== null || proofs.includes('floors') || proofs.includes('said')
+    // Floors that are all off by the same are not a proof of the height: it may be the finish of the floor, or an error. It is said.
     // The faces and the pieces are of the same walls: one proof, not two.
     const kinds = new Set(proofs.map((p) => (p === 'pieces' ? 'lines' : p)))
     return kinds.size >= 2 && high ? { say: 'fits', move: null, proofs, ...(off ? { floors: -off } : {}) } : { say: 'unknown', move: null, proofs, likely: true, ...(off ? { floors: -off } : {}) }
@@ -241,6 +242,9 @@ function central(p: Placing, b: FitFile): Placing {
   const pivot: [number, number] = [Math.round((b.box[0] + b.box[3]) / 2), Math.round((b.box[1] + b.box[4]) / 2)], [x, y] = placed(p, pivot[0], pivot[1])
   return { ...p, pivot, dx: x - pivot[0], dy: y - pivot[1] }
 }
+
+/** In plan it agrees, and all its floors are this much higher (or lower): the finish of the floor, or an error. Nobody can tell from the files, so it is said and never proposed. */
+export const offFloors = (f: Fit | null | undefined): number => (f?.say === 'unknown' && f.floors && f.proofs.some((p) => p === 'columns' || p === 'pieces' || p === 'lines') ? f.floors : 0)
 
 // ── All of them ──────────────────────────────────────────────────────────────
 

@@ -5,11 +5,12 @@ import { useEffect, useState } from 'react'
 import type { Delivery, Project } from '../workspace/projects/model'
 import { isSiteOn } from './flag'
 import { usePlacesTurn } from './rows'
+import type { Signs } from './seats'
 
-const NONE: ReadonlyMap<string, string> = new Map()
+const NONE: Signs = new Map()
 /** Undefined while it is being read. */
-export function useSigns(project: Project | undefined, versions: readonly Delivery[]): ReadonlyMap<string, string> | undefined {
-  const on = isSiteOn() && !!project, n = usePlacesTurn(on ? project.id : ''), key = on ? `${project.id}|${versions.map((d) => d.id).join()}|${n}` : '', [v, set] = useState<{ key: string; signs: ReadonlyMap<string, string> }>()
+export function useSigns(project: Project | undefined, versions: readonly Delivery[]): Signs | undefined {
+  const on = isSiteOn() && !!project, n = usePlacesTurn(on ? project.id : ''), key = on ? `${project.id}|${versions.map((d) => d.id).join()}|${n}` : '', [v, set] = useState<{ key: string; signs: Signs }>()
   useEffect(() => {
     if (!key || !project) return
     let live = true

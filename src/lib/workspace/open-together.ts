@@ -18,9 +18,11 @@ import { keptFile, loadProjects } from './projects/store'
 export { togetherIn } from './together-url'
 
 /** The last look that was saved, and by whom of them it is still good. */
-export function lookOf(rows: readonly Row[]): Look | null {
-  const l = rows.flatMap((r) => { const v = r.kind === 'look' ? (valueOf(r as unknown as Row<'look'>) as Look | null) : null; return v?.manifest?.models && v.of ? [{ v, at: r.said.reduce((m, s) => (s.at > m ? s.at : m), '') }] : [] })
-  return l.sort((a, b) => (a.at < b.at ? 1 : -1))[0]?.v ?? null
+export const lookOf = (rows: readonly Row[]): Look | null => lookRow(rows)?.v ?? null
+/** With the name of its row, to say more of it. */
+export function lookRow(rows: readonly Row[]): { id: string; v: Look } | null {
+  const l = rows.flatMap((r) => { const v = r.kind === 'look' ? (valueOf(r as unknown as Row<'look'>) as Look | null) : null; return v?.manifest?.models && v.of ? [{ id: r.id, v, at: r.said.reduce((m, s) => (s.at > m ? s.at : m), '') }] : [] })
+  return l.sort((a, b) => (a.at < b.at ? 1 : -1))[0] ?? null
 }
 const own = (projectId: string): string => `pj:${projectId}:`, viewId = (projectId: string, id: string): string => (own(projectId) + id).slice(0, 64)
 /** What the viewer is told: today's files, and what was said of each discipline. */
@@ -53,6 +55,8 @@ export async function openTogether(projectId: string, only: readonly string[] | 
   const [{ restoreAndReport }, { useFederationStore }] = await Promise.all([import('../federation-restore'), import('../../stores/federationStore')])
   // The list of views is of the viewer, and the ones of this project come in each time: the ones of the last time go out.
   useFederationStore.setState((s) => ({ views: s.views.filter((v) => !v.id.startsWith(own(projectId))) }))
+  // They come to see the models, that were checked already. Only for now: how they like the viewer stays as it was.
+  void import('../../stores/uiStore').then(({ useUIStore }) => useUIStore.setState({ validationPanelOpen: false }))
   await restoreAndReport(m, files, 'library')
   return lost.length ? 'said' : 'ok'
 }
