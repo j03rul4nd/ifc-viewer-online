@@ -50,6 +50,11 @@ It is the same file as {{label}} of {{project}}. Nothing was added.|Es el mismo 
 It is the same file as {{label}}.|Es el mismo archivo que {{label}}.|És el mateix fitxer que {{label}}.|C’est le même fichier que {{label}}.|Es ist dieselbe Datei wie {{label}}.|È lo stesso file di {{label}}.|É o mesmo arquivo que {{label}}.|{{label}} と同じファイルです。|与 {{label}} 是同一个文件。|เป็นไฟล์เดียวกับ {{label}}
 Open {{label}}|Abrir {{label}}|Obrir {{label}}|Ouvrir {{label}}|{{label}} öffnen|Apri {{label}}|Abrir {{label}}|{{label}} を開く|打开 {{label}}|เปิด {{label}}
 Versions being prepared|Versiones en marcha|Versions en marxa|Versions en préparation|Versionen in Arbeit|Versioni in preparazione|Versões em preparo|準備中の版|正在处理的版本|เวอร์ชันที่กำลังเตรียม
+Which discipline|Qué disciplina|Quina disciplina|Quelle discipline|Welches Gewerk|Quale disciplina|Que disciplina|どの分野|哪个专业|สาขาใด
+No discipline|Sin disciplina|Sense disciplina|Sans discipline|Ohne Gewerk|Senza disciplina|Sem disciplina|分野なし|无专业|ไม่มีสาขา
+Taking the picture…|Haciendo la foto…|S’està fent la foto…|Création de l’image…|Bild wird erstellt …|Creazione dell’immagine…|A criar a imagem…|画像を作成中…|正在生成图片…|กำลังสร้างภาพ…
+Pictures: {{n}} of {{of}}|Fotos: {{n}} de {{of}}|Fotos: {{n}} de {{of}}|Images : {{n}} sur {{of}}|Bilder: {{n}} von {{of}}|Immagini: {{n}} di {{of}}|Imagens: {{n}} de {{of}}|画像: {{of}} 件中 {{n}} 件|图片：{{n}}/{{of}}|ภาพ: {{n}} จาก {{of}}
+No picture|Sin foto|Sense foto|Sans image|Ohne Bild|Senza immagine|Sem imagem|画像なし|无图片|ไม่มีภาพ
 Versions|Versiones|Versions|Versions|Versionen|Versioni|Versões|バージョン|版本|เวอร์ชัน
 The score, version by version|La nota, versión a versión|La nota, versió a versió|La note, version par version|Die Punktzahl, Version für Version|Il punteggio, versione per versione|A nota, versão a versão|バージョンごとのスコア|各版本的评分|คะแนนของแต่ละเวอร์ชัน
 Waiting for its turn|Esperando su turno|Esperant el seu torn|En attente|In der Warteschlange|In attesa del suo turno|Aguardando a vez|順番待ち|排队中|รอคิว
