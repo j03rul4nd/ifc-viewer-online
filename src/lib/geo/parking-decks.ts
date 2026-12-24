@@ -124,6 +124,14 @@ export function parkingDecks(ring: ReadonlyArray<P2>, holes: ReadonlyArray<Reado
   return out
 }
 
+/** Places on every deck, each with its height over the ground floor, metres. */
+export function deckSpots(ring: ReadonlyArray<P2>, holes: ReadonlyArray<ReadonlyArray<P2>>, plan: DeckPlan): Array<{ x: number; y: number; dx: number; dy: number; z: number }> {
+  const last = plan.roof ? plan.levels - 1 : plan.levels, bays = deckBays(ring, holes, plan).bays.filter((b) => !b.disabled)
+  // From the roof down: from above it is the deck that shows, and the cap falls on the rest.
+  return Array.from({ length: last + 1 }, (_, i) => last - i)
+    .flatMap((k) => bays.map((b) => ({ x: b.x, y: b.y, dx: b.dx, dy: b.dy, z: k === 0 ? 0.12 : k * plan.storeyM })))
+}
+
 /** Bays painted on a roof that is a car park, `z` over the ground. */
 export function roofBays(lots: ReadonlyArray<ReadonlyArray<P2>>, ring: ReadonlyArray<P2>, holes: ReadonlyArray<ReadonlyArray<P2>>, z: number): Soup {
   const out = new Soup()

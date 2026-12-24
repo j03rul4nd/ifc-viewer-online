@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deckPlan, parkingDecks } from './parking-decks'
+import { deckPlan, deckSpots, parkingDecks } from './parking-decks'
 import { entranceSides, mallForm } from './mall-form'
 import { isDeckBuilding, markBuildingKinds } from './building-kinds'
 import { outlineRemainder } from './building-parts'
@@ -28,6 +28,12 @@ describe('parkingDecks', () => {
       const y = [soup.pos[i + 1], soup.pos[i + 4], soup.pos[i + 7]], z = [soup.pos[i + 2], soup.pos[i + 5], soup.pos[i + 8]]
       if (y.every((v) => Math.abs(v + 16) < 0.01)) expect(Math.min(...z) < gap && Math.max(...z) > gap).toBe(false)
     }
+  })
+  it('parks on every deck, the roof first, all inside the outline', () => {
+    const spots = deckSpots(box(60, 32), [], plan)
+    expect(spots[0].z).toBeCloseTo(4 * plan.storeyM)
+    expect(new Set(spots.map((s) => s.z)).size).toBe(5)
+    expect(spots.every((s) => Math.abs(s.x) < 30 && Math.abs(s.y) < 16)).toBe(true)
   })
   it('costs what a building may', () => { expect(soup.pos.length / 9).toBeLessThan(2500) })
 })

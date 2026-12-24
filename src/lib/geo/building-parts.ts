@@ -175,7 +175,10 @@ export function outlineRemainder(ring: ReadonlyArray<P>, holes: ReadonlyArray<Re
   a.AddPaths(left, C.JoinType.jtMiter, C.EndType.etClosedPolygon)
   a.Execute(inner, -REST_SLACK_M * K)
   b.AddPaths(inner, C.JoinType.jtMiter, C.EndType.etClosedPolygon)
-  b.Execute(tree, REST_SLACK_M * K)
+  const grown: Paths = [], nest = new C.Clipper()
+  b.Execute(grown, REST_SLACK_M * K)
+  nest.AddPaths(grown, C.PolyType.ptSubject, true)
+  nest.Execute(C.ClipType.ctUnion, tree, C.PolyFillType.pftEvenOdd, C.PolyFillType.pftEvenOdd)
   const back = (p: ReadonlyArray<{ X: number; Y: number }>): P[] => p.map((q) => ({ x: q.X / K, y: q.Y / K }))
   const out: Ringed[] = []
   const visit = (n: ReturnType<typeof tree.Childs>[number]): void => {

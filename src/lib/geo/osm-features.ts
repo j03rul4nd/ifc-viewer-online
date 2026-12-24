@@ -66,7 +66,7 @@ import {
 } from './hydro-network'
 
 import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
-import { parkingAccessFeatures, resolveParkingAccess } from './parking-access'
+import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
 import { handrailSides, stairRampM } from './stair-flight'
 
 export type FeatureKind =
@@ -2368,6 +2368,7 @@ export function parseOsmFeatures(
 
   const standing = supersedeOutlinesWithParts(out)
   markBuildingKinds(standing, elements)
+  straightenMouths(standing)
   return standing
 }
 

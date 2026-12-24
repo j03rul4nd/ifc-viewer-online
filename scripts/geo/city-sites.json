@@ -82,6 +82,7 @@
     "parking-superficie": {"box": "maquinista", "lat": 41.441129, "lon": 2.197014, "heading": 10, "dist": {"bird": 170, "mid": 60, "street": 20}, "what": "La Maquinista: surface car park of 595 places"},
     "parking-ladera": {"box": "carmel", "lat": 41.416624, "lon": 2.157697, "heading": 300, "dist": {"bird": 120, "mid": 50, "street": 20}, "what": "Barcelona, El Carmel: car park on a slope"},
     "parking-terrazas": {"box": "carmel", "lat": 41.417667, "lon": 2.163075, "heading": 320, "dist": {"bird": 140, "mid": 60, "street": 20}, "what": "Barcelona, El Carmel: car park at the foot of a hill"},
-    "parking-plantas": {"box": "carmel", "lat": 41.421703, "lon": 2.157412, "heading": 30, "dist": {"bird": 90, "mid": 45, "street": 30}, "what": "Barcelona, El Carmel: multi-storey car park of five decks"}
+    "parking-plantas": {"box": "carmel", "lat": 41.421703, "lon": 2.157412, "heading": 30, "dist": {"bird": 90, "mid": 45, "street": 30}, "what": "Barcelona, El Carmel: multi-storey car park of five decks"},
+    "parking-cubiertas": {"box": "annecy", "lat": 45.903021, "lon": 6.127034, "heading": 200, "dist": {"bird": 130, "mid": 70, "street": 40}, "what": "Annecy: multi-storey car park of five decks, seen from the street"}
   }
 }

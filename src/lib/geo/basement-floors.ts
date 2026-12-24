@@ -49,14 +49,15 @@ export function buildBasementFloors(features: ReadonlyArray<OsmFeature>, opts: B
     const all = [...ring, ...holes.flat()], faces = THREE.ShapeUtils.triangulateShape(metric(ring), holes.map(metric))
     const street = Math.min(...ring.map((p) => frame.groundZ(p.x, p.y)))
     const shops = !!f.style.mall || f.style.use === 'retail'
-    basementDepths(f.style.undergroundLevels!, shops).forEach((d, k) => {
+    const depths = basementDepths(f.style.undergroundLevels!, shops), deepest = depths[depths.length - 1]
+    depths.forEach((d, k) => {
       const z = street - d * m, c = shops && k === 0 ? SHOP : PLAIN
       for (const t of faces) for (const i of t) put(all[i], z, c)
       for (const r of [ring, ...holes]) for (let i = 0; i < r.length; i++) {
         const a = r[i], b = r[(i + 1) % r.length]
         edge.push(a.x - o.x, a.y - o.y, z, b.x - o.x, b.y - o.y, z); tint.push(...c, ...c)
         // The corners down to the last floor hold the slabs together to the eye.
-        if (k === 0) { edge.push(a.x - o.x, a.y - o.y, street, a.x - o.x, a.y - o.y, street - basementDepths(f.style.undergroundLevels!, shops).at(-1)! * m); tint.push(...c, ...c) }
+        if (k === 0) { edge.push(a.x - o.x, a.y - o.y, street, a.x - o.x, a.y - o.y, street - deepest * m); tint.push(...c, ...c) }
       }
     })
   }

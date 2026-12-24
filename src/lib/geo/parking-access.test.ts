@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CAR_HEADROOM_M, CAR_ROOF_M, resolveParkingAccess, type RawElement } from './parking-access'
+import { CAR_HEADROOM_M, CAR_ROOF_M, resolveParkingAccess, straightenMouths, type RawElement } from './parking-access'
 import { buildFeaturesQuery, parseOsmFeatures } from './osm-features'
 import { solveSunkWays, type SunkWay } from './sunk-ways'
 
@@ -87,5 +87,22 @@ describe('the way down', () => {
   it('keeps the depth of a road tunnel as it was', () => {
     const { elevationM } = solveSunkWays(pair(undefined), () => 0)
     expect(elevationM[1][0]).toBeLessThan(-5)
+  })
+})
+
+describe('straightenMouths', () => {
+  const LAT = 41.4, LON = 2.17, KX = 111_320 * Math.cos((LAT * Math.PI) / 180), KY = 111_132
+  const way = (id: number, r: ReadonlyArray<readonly [number, number]>, tags: Record<string, string>): object => ({ type: 'way', id, tags: { highway: 'service', service: 'parking_aisle', ...tags }, geometry: r.map(([x, y]) => ({ lat: LAT + y / KY, lon: LON + x / KX })) })
+  const at = (f: { ring?: ReadonlyArray<{ lat: number; lon: number }> }): Array<[number, number]> => f.ring!.map((p) => [Math.round((p.lon - LON) * KX), Math.round((p.lat - LAT) * KY)])
+  const under = { tunnel: 'yes', layer: '-1' }
+  it('carries a bore straight on before it turns off the foot of its ramp', () => {
+    // INVENTED: a ramp north, its bore west from the same node (as at a real square).
+    const got = parseOsmFeatures({ elements: [way(1, [[0, -20], [0, 0]], {}), way(2, [[0, 0], [-40, 0]], under)] })
+    expect(at(got.find((f) => f.id === 'w2')!)).toEqual([[0, 0], [0, 7], [-40, 0]])
+  })
+  it('leaves one that already goes straight in as it was mapped', () => {
+    const got = parseOsmFeatures({ elements: [way(1, [[0, -20], [0, 0]], {}), way(2, [[-5, 30], [0, 0]], under)] })
+    expect(at(got.find((f) => f.id === 'w2')!)).toHaveLength(2)
+    expect(straightenMouths(got)).toBe(0)
   })
 })

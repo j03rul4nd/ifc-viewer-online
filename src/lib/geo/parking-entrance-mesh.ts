@@ -12,12 +12,13 @@
 // ray into the garage: floor going down, painted walls, a row of lamps. The same
 // trick as the metro stairwell, turned on its side.
 //
-// Three draw calls at most, however many entrances.
+// Four draw calls at most, however many entrances.
 
 import * as THREE from 'three'
 import type { OsmFeature } from './osm-features'
 import { createBarrierMaterial, localFrame, type StreetFurnitureOptions } from './street-furniture'
 import { geometryOf, Solids, solidsGeometry, type RGB } from './street-solids'
+import { INTERIOR_ORDER } from './road-structures'
 import { sceneEarthworksSteps, type SceneEarthworks } from './street-earthworks'
 import type { LayerMeshOptions } from './osm-scene'
 import { drivesOnLeft } from './driving-side'
@@ -44,6 +45,8 @@ const METAL: RGB = [0.36, 0.37, 0.38]
 const KERB: RGB = [0.56, 0.55, 0.52]
 const PLANTED: RGB = [0.13, 0.2, 0.08]
 const BOLLARD: RGB = [0.62, 0.5, 0.08]
+/** An island over the ground, metres: the lot lies a hand and a half over it. */
+const ISLAND_TOP_M = 0.52
 /** The pavement over the ground, metres. */
 const PAVEMENT_M = 0.3
 
@@ -97,13 +100,13 @@ function* parkingEntranceSteps(features: ReadonlyArray<OsmFeature>, opts: Street
   const doors = features.filter((f) => f.style.garageDoor && f.point)
   const lots = yield* parkingLotSteps(features, opts.anchorLat, opts.anchorLon ?? 0)
   if (!parks.size && !doors.length && !lots.some((l) => l.plan.islands.length)) return null
-  const L = localFrame(opts), solids = new Solids()
+  const L = localFrame(opts), solids = new Solids(), sunken = new Solids()
   // The islands at the ends of rows: a kerb, and what is planted in it.
   for (const l of lots) for (const [k, ring] of l.plan.islands.entries()) {
     if (k % 40 === 0) yield
     const c = ring
     if (L.excluded(c[0])) continue
-    const top = Math.max(...c.map((p) => L.groundM(p))) + 0.3
+    const top = Math.max(...c.map((p) => L.groundM(p))) + ISLAND_TOP_M
     island(solids, c, top, (p) => L.groundM(p))
   }
   const left = drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0)
@@ -114,7 +117,7 @@ function* parkingEntranceSteps(features: ReadonlyArray<OsmFeature>, opts: Street
     if (!f || L.excluded(p.at)) continue
     yield
     ramps++
-    rampFurniture(p, works, f, solids, left)
+    rampFurniture(p, works, f, solids, sunken, left)
   }
 
   const open: Record<'pos' | 'nor' | 'hole' | 'dim' | 'axis', number[]> = { pos: [], nor: [], hole: [], dim: [], axis: [] }
@@ -134,6 +137,15 @@ function* parkingEntranceSteps(features: ReadonlyArray<OsmFeature>, opts: Street
   const mesh = new THREE.Mesh(solidsGeometry(solids), createBarrierMaterial())
   mesh.name = 'osm-parking-entrance-solid'
   group.add(mesh)
+  if (sunken.pos.length) {
+    // What hangs at the mouth is under the street: before the lid, or it is cut at ground level.
+    const low = new THREE.Group(), at = new THREE.Mesh(solidsGeometry(sunken), mesh.material)
+    low.renderOrder = at.renderOrder = INTERIOR_ORDER
+    at.name = 'osm-parking-mouth-solid'
+    triangles += sunken.pos.length / 9
+    low.add(at)
+    group.add(low)
+  }
   if (open.pos.length) {
     const g = new THREE.Mesh(geometryOf({
       position: [open.pos, 3], normal: [open.nor, 3], aHole: [open.hole, 3], aDim: [open.dim, 4], aAxis: [open.axis, 2],
@@ -146,20 +158,20 @@ function* parkingEntranceSteps(features: ReadonlyArray<OsmFeature>, opts: Street
   }
   return { object: group, ramps, doors: made, triangles }
 
-  function rampFurniture(p: SceneEarthworks['portals'][number], w: SceneEarthworks, f: OsmFeature, out: Solids, onLeft: boolean): void {
+  function rampFurniture(p: SceneEarthworks['portals'][number], w: SceneEarthworks, f: OsmFeature, out: Solids, low: Solids, onLeft: boolean): void {
     const frame = L.frame, m = L.mToN
     const level = (e: number, g: number): number => (frame.zAtElevationM(g) + (e - g) * m) / m
     const bed = level(p.bedM, p.groundM) + 0.22, half = p.halfWidthM
     // Frame of the mouth: +x comes OUT of it, so +y is on the right of who drives in… and left coming out.
     const out2: P2 = { x: -p.into.x, y: -p.into.y }, yaw = Math.atan2(out2.y, out2.x)
-    out.at(p.at.x, p.at.y, yaw)
+    low.at(p.at.x, p.at.y, yaw)
     // The height bar, hung before the opening on two chains.
     const clear = Math.min(p.heightM - 0.12, (f.vertical?.carPark?.headroomM ?? 2.3) - 0.1), top = bed + p.heightM - 0.2
     const zb = bed + clear, reach = half - 0.35
-    stripes(out, -reach, reach, 0.35, zb, 0.055, YELLOW, BLACK)
-    for (const y of [-reach * 0.7, reach * 0.7]) out.box(0.335, y - 0.012, zb, 0.36, y + 0.012, Math.max(zb + 0.1, top + 0.15), STEEL)
+    stripes(low, -reach, reach, 0.35, zb, 0.055, YELLOW, BLACK)
+    for (const y of [-reach * 0.7, reach * 0.7]) low.box(0.335, y - 0.012, zb, 0.36, y + 0.012, Math.max(zb + 0.1, top + 0.15), STEEL)
     // The plate over the opening.
-    parkingPlate(out, 0.17, 0, bed + p.heightM + 0.55, 0.72, false)
+    parkingPlate(low, 0.17, 0, bed + p.heightM + 0.5, 0.72, false)
 
     // The top of the ramp: along the open cut from the mouth to where it meets the street.
     const head = rampHead(w, p.at)

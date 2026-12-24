@@ -327,3 +327,44 @@ function inside(p: P2, ring: ReadonlyArray<P2>): boolean {
   }
   return hit
 }
+
+/** How far a bore goes straight on before it turns, and how much of a turn asks for it. */
+const STRAIGHT_IN_M = 7
+const TURN_COS = 0.8
+
+/**
+ * A bore that turns away at the very foot of its ramp goes straight on first.
+ *
+ * The mouth faces along the bore, and mappers join the two at one node: at a
+ * right angle the wall stood beside the ramp and its end was open to the sky.
+ * The metres added are under the ground, where the line is a guess anyway.
+ * Changes the rings in place, of the bores alone.
+ */
+export function straightenMouths(features: ReadonlyArray<OsmFeature>): number {
+  const parks = features.filter((f) => f.kind === 'road' && f.vertical?.carPark && f.ring && f.ring.length >= 2)
+  const under = (f: OsmFeature): boolean => f.vertical!.structure === 'tunnel'
+  const key = (p: LL): string => `${p.lat.toFixed(7)},${p.lon.toFixed(7)}`
+  /** Which way each open ramp points where it ends, metres east and north. */
+  const feet = new Map<string, P2>()
+  const dirOf = (a: LL, b: LL): P2 => {
+    const x = (b.lon - a.lon) * 111_320 * Math.cos((a.lat * Math.PI) / 180), y = (b.lat - a.lat) * 111_132, l = Math.hypot(x, y) || 1
+    return { x: x / l, y: y / l }
+  }
+  for (const f of parks) if (!under(f)) {
+    const r = f.ring!, n = r.length - 1
+    feet.set(key(r[0]), dirOf(r[1], r[0]))
+    feet.set(key(r[n]), dirOf(r[n - 1], r[n]))
+  }
+  let made = 0
+  for (const f of parks) if (under(f)) for (const end of [0, 1]) {
+    const r = end ? [...f.ring!].reverse() : [...f.ring!], d = feet.get(key(r[0]))
+    if (!d) continue
+    const b = dirOf(r[0], r[1])
+    if (d.x * b.x + d.y * b.y > TURN_COS) continue
+    const on = { lat: r[0].lat + (d.y * STRAIGHT_IN_M) / 111_132, lon: r[0].lon + (d.x * STRAIGHT_IN_M) / (111_320 * Math.cos((r[0].lat * Math.PI) / 180)) }
+    const bent = [r[0], on, ...r.slice(1)]
+    f.ring = end ? bent.reverse() : bent
+    made++
+  }
+  return made
+}
