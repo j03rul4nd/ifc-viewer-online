@@ -30,6 +30,8 @@ export interface HomeImage {
   webp: number[]
   /** The screen was captured once per language: `${file}-${lang}` (English has no suffix). */
   perLang?: true
+  /** `${file}-phone.webp`, 900x600: the part of the picture that can be read on a phone. */
+  phone?: true
 }
 
 /** The picture in the reader's language, when it has one. */
@@ -47,13 +49,13 @@ export const SHOT_IMAGES: Record<ShotId, HomeImage> = {
   // All but `together`, `lujiazui`, `wukang` and `delivery` show the Vienna apartment building (TU Wien, CC BY 4.0), light theme, at 2x.
   // Duplicate names shown in 3D, validation panel open (1120x690 css).
   validation: { file: 'ifc-validation-issues-highlighted-in-3d', width: 1600, height: 986, webp: [800, 1600] },
-  // A terrace door selected, properties panel open (1072x778 css).
-  properties: { file: 'ifc-door-properties-apartment-building', width: 1600, height: 1162, webp: [800, 1600] },
+  // A terrace door selected, properties panel open (1072x778 css, home-open.cjs).
+  properties: { file: 'ifc-door-properties-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true, phone: true },
   // The same building cut 1.2 m above a floor, Sections panel open; two distances on its street facade; the three
   // Hotel Vela files with the tree (all 1072x778 css, scripts/seo/landing-captures/home-open.cjs).
-  section: { file: 'ifc-section-plane-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true },
-  measure: { file: 'ifc-measure-distances-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true },
-  together: { file: 'three-ifc-files-open-together-hotel', width: 1600, height: 1162, webp: [800, 1600], perLang: true },
+  section: { file: 'ifc-section-plane-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true, phone: true },
+  measure: { file: 'ifc-measure-distances-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true, phone: true },
+  together: { file: 'three-ifc-files-open-together-hotel', width: 1600, height: 1162, webp: [800, 1600], perLang: true, phone: true },
   // The three Shanghai demo models with the Map panel open (920x680 css).
   lujiazui: { file: 'shanghai-ifc-models-georeferenced-on-3d-city-map-panel', width: 1600, height: 951, webp: [800, 1600] },
   // Wukang Mansion (LOD300 reference IFC, georeferenced) on the OSM city, a wall selected (872x684 css).

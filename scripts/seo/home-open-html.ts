@@ -35,6 +35,6 @@ export function openSectionsHtml(lang: string): string {
     `<section id="speed"><h2>${esc(speed.title)}</h2><p>${esc(speed.body)}</p><p>${esc(speed.limits)}</p>` +
       `<table><thead><tr>${speed.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
       SPEED.map((r) => `<tr><th scope="row">${r.file}</th><td>${num(l, r.mb, 1)} MB</td><td>${num(l, r.elements)}</td><td>${num(l, r.seconds, 1)}</td></tr>`).join('') +
-      `</tbody></table><p>${esc(speed.machine)} ${esc(speed.method)}</p></section>`,
+      `</tbody></table><details><summary>${esc(speed.how)}</summary><p>${esc(speed.machine)} ${esc(speed.method)}</p></details></section>`,
   ].join('\n')
 }

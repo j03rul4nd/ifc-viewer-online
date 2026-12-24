@@ -9,7 +9,7 @@ import { SHOWCASE_COPY } from './home-showcase'
 import { ShotFigure } from './HomeShowcase'
 import { SECTION_ATTR } from './section-views'
 import { FILM_COPY, clip } from './home-film'
-import { Loop } from './HomeFilm'
+import { Loop, isPhone } from './HomeFilm'
 import { WORKSPACE_COPY, clipFor, filmLabel, seeAll, type Clip } from './home-workspace'
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../lib/terrain-landing-paths'
 import { useState, type FormEvent } from 'react'
@@ -42,7 +42,7 @@ export function FounderListSection({ lang }: { lang: string }) {
   }
 
   return (
-    <section id="founder-list" {...{ [SECTION_ATTR]: 'founder' }} className="pb-14 sm:pb-[88px] px-4 sm:px-7" aria-labelledby="founder-heading" data-testid="home-founder">
+    <section id="founder-list" {...{ [SECTION_ATTR]: 'founder' }} className="pb-9 sm:pb-[88px] px-4 sm:px-7" aria-labelledby="founder-heading" data-testid="home-founder">
       <div className="max-w-[1200px] mx-auto grid gap-8 lg:gap-12 lg:grid-cols-12 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-6 sm:p-10">
         <div className="lg:col-span-6">
           <div className={LABEL}>{c.label}</div>
@@ -100,7 +100,7 @@ export function FounderListSection({ lang }: { lang: string }) {
   )
 }
 
-const SECTION = 'border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7'
+const SECTION = 'border-t border-[var(--border)] py-9 sm:py-[88px] px-4 sm:px-7'
 const LABEL = 'text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5'
 const H2 = 'font-medium tracking-[-0.042em] leading-[1.06] m-0 text-balance'
 const H2_SIZE = { fontSize: 'clamp(24px, 6vw, 40px)' }
@@ -140,11 +140,11 @@ export function CitySection({ lang, georefHref }: { lang: string; georefHref: st
   return (
     <section id="city" {...{ [SECTION_ATTR]: 'city' }} className={SECTION} aria-labelledby="city-heading">
       <div className="max-w-[1200px] mx-auto">
-        <div className="max-w-[720px] mb-8 sm:mb-12">
+        <div className="max-w-[720px] mb-6 sm:mb-12">
           <h2 id="city-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
           <p className="text-[15px] sm:text-[16px] text-[var(--text-dim)] leading-[1.6] mt-4 mb-0">{c.body}</p>
         </div>
-        <div className="flex flex-col gap-12 sm:gap-16">
+        <div className="flex flex-col gap-8 sm:gap-16">
           {(['lujiazui', 'wukang'] as const).map((id, i) => (
             <article key={id} className="grid gap-5 lg:gap-12 lg:grid-cols-12 items-center">
               <div className={`lg:col-span-8 ${i % 2 ? 'lg:order-2' : ''}`}>
@@ -212,11 +212,11 @@ export function JobsSection({ lang, links }: { lang: string; links: { ids: strin
   return (
     <section id="jobs" {...{ [SECTION_ATTR]: 'jobs' }} className={SECTION} aria-labelledby="jobs-heading">
       <div className="max-w-[1200px] mx-auto">
-        <div className="max-w-[720px] mb-8 sm:mb-12">
+        <div className="max-w-[720px] mb-6 sm:mb-12">
           <div className={LABEL}>{c.label}</div>
           <h2 id="jobs-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
         </div>
-        <div className="grid gap-10 md:gap-8 md:grid-cols-2">
+        <div className="grid gap-8 md:gap-8 md:grid-cols-2">
           {jobs.map((j) => (
             <article key={j.id} data-job={j.id} className="flex flex-col">
               <ShotFigure lang={lang} id={j.shot} sizes="(max-width: 767px) 100vw, 600px" />
@@ -230,7 +230,7 @@ export function JobsSection({ lang, links }: { lang: string; links: { ids: strin
             </article>
           ))}
         </div>
-        <p className="text-[14px] text-[var(--text-dim)] mt-10 mb-0">
+        <p className="text-[14px] text-[var(--text-dim)] mt-8 sm:mt-10 mb-0">
           {c.dev.q}{' '}
           <a href={links.sdk} className="text-[var(--accent-2)] underline underline-offset-2">{c.dev.link}</a>
         </p>
@@ -245,11 +245,11 @@ export function TrustSection({ lang, githubUrl, onNavigateToPrivacy }: { lang: s
   return (
     <section id="privacy-security" {...{ [SECTION_ATTR]: 'trust' }} className={SECTION} aria-labelledby="trust-heading">
       <div className="max-w-[1200px] mx-auto">
-        <div className="max-w-[720px] mb-8 sm:mb-12">
+        <div className="max-w-[720px] mb-6 sm:mb-12">
           <div className="text-[13px] font-medium mb-2 sm:mb-2.5" style={{ color: 'var(--ok)' }}>{c.label}</div>
           <h2 id="trust-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
         </div>
-        <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-x-8 gap-y-5 sm:gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
           {c.items.map((it) => (
             <div key={it.title}>
               <h3 className="text-[16px] font-semibold tracking-tight m-0 mb-1.5">{it.title}</h3>
@@ -362,18 +362,24 @@ export function MoreSection({ lang, primary, rest }: {
   rest: Array<{ title: string; body: string }>
 }) {
   const c = STORY[homeLang(lang)].more
+  const [open] = useState(() => !isPhone()) // a phone gets the titles, one tap from the text
   return (
     <section id="features" {...{ [SECTION_ATTR]: 'more' }} className={SECTION} aria-labelledby="features-heading">
       <div className="max-w-[1200px] mx-auto">
-        <div className="max-w-[720px] mb-8 sm:mb-12">
+        <div className="max-w-[720px] mb-6 sm:mb-12">
           <div className={LABEL}>{c.label}</div>
           <h2 id="features-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
         </div>
-        <ul className="list-none m-0 p-0 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="list-none m-0 p-0 grid gap-x-8 sm:gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {primary.map((f) => (
-            <li key={f.title}>
-              <h3 className="text-[15px] font-semibold tracking-tight m-0 mb-1">{f.title}</h3>
-              <p className="text-[14px] text-[var(--text-dim)] leading-[1.55] m-0">{f.body}</p>
+            <li key={f.title} className="border-b border-[var(--border)] sm:border-0">
+              <details open={open} className="group">
+                <summary onClick={open ? (e) => e.preventDefault() : undefined} tabIndex={open ? -1 : undefined} className="flex items-center justify-between gap-3 min-h-[44px] sm:min-h-0 cursor-pointer sm:cursor-default list-none [&::-webkit-details-marker]:hidden rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
+                  <h3 className="text-[15px] font-semibold tracking-tight m-0 sm:mb-1">{f.title}</h3>
+                  <Icons.Chevron size={13} className="sm:hidden shrink-0 text-[var(--text-dim)] transition-transform group-open:rotate-90" />
+                </summary>
+                <p className="text-[14px] text-[var(--text-dim)] leading-[1.55] m-0 pb-3 sm:pb-0">{f.body}</p>
+              </details>
             </li>
           ))}
         </ul>

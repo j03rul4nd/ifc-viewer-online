@@ -5,7 +5,7 @@ export const OPEN_COPY_1: Record<'en' | 'es', OpenCopy> = {
   en: {
     use: {
       title: 'Open, look around, read, measure',
-      lead: 'Drag an IFC file onto this page and the model opens in 3D. These are the four things people do first.',
+      lead: 'Drag an IFC file onto this page and the model opens in 3D. Then you can look around, read properties, measure and add more files.',
       free: 'Viewing, measuring, sections, floor plans, checking and export to IFC or GLB are free, with no time limit. What runs in your browser stays free. Paid plans add what needs our servers, such as storage in the EU and links for your client.',
       pricing: 'Compare plans and prices',
       clip: {
@@ -20,7 +20,7 @@ export const OPEN_COPY_1: Record<'en' | 'es', OpenCopy> = {
     },
     programs: {
       title: 'Open an IFC exported from your program',
-      intro: 'The viewer opens .ifc files, and .ifczip files if you drag them in. It reads IFC2x3, IFC4 and IFC4.3. Choose your program to see how to export.',
+      intro: 'The viewer opens .ifc and .ifczip files. It reads IFC2x3, IFC4 and IFC4.3. Choose your program to see how to export.',
       steps: {
         revit: ['Go to File > Export > IFC.', 'Choose the folder, the file name and a setup. The setup decides the IFC version.', 'Click Export.'],
         archicad: ['Go to File > Save as.', 'Under “Save as type”, choose .ifc, or .ifcZIP for a smaller file.', 'Choose a translator and click Save.'],
@@ -48,15 +48,16 @@ export const OPEN_COPY_1: Record<'en' | 'es', OpenCopy> = {
       title: 'How long an IFC takes to open',
       body: 'We timed five files on an ordinary laptop, from dropping the file to seeing the whole model.',
       head: ['File', 'Size', 'Elements', 'Seconds'],
+      how: 'How we measured',
       machine: 'Lenovo IdeaPad laptop with AMD Ryzen 5 5600H, 16 GB of memory and integrated Radeon graphics. Windows 10, Chrome 159, with other programs open. Median of six runs on the live site, 24 December 2026.',
-      method: 'Nothing was cached, so the time includes loading the viewer itself. We opened copies without the prepared geometry that makes our own samples faster, so your files should behave the same way.',
+      method: 'Nothing was cached, so the time includes loading the viewer itself. We opened copies without the prepared geometry that makes our own samples faster. The time depends on your computer and on the model, so yours may take more or less.',
       limits: 'A file can be up to 1.5 GB. Above about 200 MB, use a computer with plenty of memory. Phones and tablets open IFC files too, but they handle less: tap “Open an IFC file” and pick the file.',
     },
   },
   es: {
     use: {
       title: 'Abre, recorre, consulta y mide',
-      lead: 'Arrastra un archivo IFC a esta página y el modelo se abre en 3D. Esto es lo primero que hace casi todo el mundo.',
+      lead: 'Arrastra un archivo IFC a esta página y el modelo se abre en 3D. Después puedes recorrerlo, leer propiedades, medir y añadir más archivos.',
       free: 'Ver, medir, seccionar, sacar plantas, comprobar el modelo y exportar a IFC o GLB es gratis y sin límite de tiempo. Lo que funciona en tu navegador seguirá siendo gratis. Los planes de pago añaden lo que necesita nuestros servidores, como almacenamiento en la UE y enlaces para tu cliente.',
       pricing: 'Comparar planes y precios',
       clip: {
@@ -71,7 +72,7 @@ export const OPEN_COPY_1: Record<'en' | 'es', OpenCopy> = {
     },
     programs: {
       title: 'Abre un IFC exportado desde tu programa',
-      intro: 'El visor IFC abre archivos .ifc, y también .ifczip si los arrastras. Lee IFC2x3, IFC4 e IFC4.3. Elige tu programa y verás cómo exportar.',
+      intro: 'El visor IFC abre archivos .ifc y .ifczip. Lee IFC2x3, IFC4 e IFC4.3. Elige tu programa y verás cómo exportar.',
       steps: {
         revit: ['Ve a Archivo > Exportar > IFC.', 'Elige la carpeta, el nombre del archivo y una configuración, que es la que decide la versión de IFC.', 'Haz clic en Exportar.'],
         archicad: ['Ve a Archivo > Guardar como.', 'En «Guardar como tipo», elige .ifc, o .ifcZIP si quieres un archivo más pequeño.', 'Elige un traductor y guarda.'],
@@ -99,8 +100,9 @@ export const OPEN_COPY_1: Record<'en' | 'es', OpenCopy> = {
       title: 'Cuánto tarda en abrirse un IFC',
       body: 'Hemos cronometrado cinco archivos en un portátil normal, desde que se suelta el archivo hasta que se ve el modelo entero.',
       head: ['Archivo', 'Tamaño', 'Elementos', 'Segundos'],
+      how: 'Cómo lo medimos',
       machine: 'Portátil Lenovo IdeaPad con AMD Ryzen 5 5600H, 16 GB de memoria y gráfica Radeon integrada. Windows 10, Chrome 159 y otros programas abiertos. Mediana de seis pruebas en la web publicada, 24 de diciembre de 2026.',
-      method: 'No había nada en caché, así que el tiempo incluye cargar el propio visor. Abrimos copias sin la geometría preparada que acelera nuestros ejemplos, así que tus archivos deberían comportarse igual.',
+      method: 'No había nada en caché, así que el tiempo incluye cargar el propio visor. Abrimos copias sin la geometría preparada que acelera nuestros ejemplos. El tiempo depende del ordenador y del modelo, así que el tuyo puede tardar más o menos.',
       limits: 'Cada archivo puede tener hasta 1,5 GB. A partir de unos 200 MB conviene un ordenador con bastante memoria. La tablet y el móvil también abren archivos IFC, pero aguantan menos: pulsa «Abrir un archivo IFC» y elige el archivo.',
     },
   },

@@ -218,7 +218,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         {/* ── 1. Hero: the promise, one button, the film ── */}
         <header
           {...{ [SECTION_ATTR]: 'hero' }}
-          className="relative max-w-[1256px] mx-auto px-4 sm:px-7 pt-8 sm:pt-12 pb-10 sm:pb-[60px] text-left"
+          className="relative max-w-[1256px] mx-auto px-4 sm:px-7 pt-8 sm:pt-12 pb-9 sm:pb-[60px] text-left"
           style={{ zIndex: 2 }}
         >
           {/* The h1 names the tool, for whoever searched for it; the h2 is what they came to do. */}
@@ -308,7 +308,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         {/* ── Fix guides (internal linking → crawlable /fix/ SEO pages) ── */}
         <section
           id="fix-guides"
-          className="border-t border-[var(--border)] py-14 sm:py-[90px] px-4 sm:px-7"
+          className="border-t border-[var(--border)] py-9 sm:py-[90px] px-4 sm:px-7"
           aria-labelledby="fix-guides-heading"
           style={{ position: 'relative', overflow: 'hidden' }}
         >
@@ -330,7 +330,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             </div>
 
             {/* Category silo links — one crawlable page per category */}
-            <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-5 sm:gap-x-8 lg:grid-cols-4">
               {FIX_CATEGORIES.map((cat) => (
                 <a
                   key={cat}
@@ -376,7 +376,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         <section
           id="faq"
           {...{ [SECTION_ATTR]: 'faq' }}
-          className="border-t border-[var(--border)] py-12 sm:py-[90px] px-4 sm:px-7"
+          className="border-t border-[var(--border)] py-9 sm:py-[90px] px-4 sm:px-7"
           aria-labelledby="faq-heading"
           itemScope
           itemType="https://schema.org/FAQPage"
@@ -403,7 +403,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         {/* ── Final CTA ── */}
         <section
           {...{ [SECTION_ATTR]: 'final' }}
-          className="border-t border-[var(--border)] py-14 sm:py-20 px-4 sm:px-7 text-center"
+          className="border-t border-[var(--border)] py-9 sm:py-20 px-4 sm:px-7 text-center"
           style={{ position: 'relative', overflow: 'hidden', minHeight: '300px' }}
         >
           <div

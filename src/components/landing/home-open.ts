@@ -31,10 +31,10 @@ export const PROGRAMS: Array<{ id: ProgramId; name: string; help: string }> = [
 export type SampleId = 'steel' | 'vela' | 'vienna' | 'cras'
 /** Real files on our own host. `mb` as the viewer shows it (1 MB = 1,048,576 bytes). */
 export const SAMPLES: Array<{ id: SampleId; files: string[]; mb: number; schema: string; thumb: string }> = [
-  { id: 'steel', files: ['/models/steel-demo/steel-hall.ifc'], mb: 0.2, schema: 'IFC4', thumb: '/demo-thumbs/sample-steel-hall.jpg' },
-  { id: 'vela', files: ['A', 'S', 'M'].map((d) => `/models/hotel-vela/BCN-IVO-ZZ-XX-M3-${d}-0002.ifc`), mb: 6.6, schema: 'IFC4', thumb: '/demo-thumbs/hotel-vela.jpg' },
-  { id: 'vienna', files: ['/models/tuwien-vienna/vienna-apartment-building.ifc'], mb: 12.9, schema: 'IFC4', thumb: '/demo-thumbs/vienna-apartment-building.jpg' },
-  { id: 'cras', files: ['/models/cras/model.ifc'], mb: 63.2, schema: 'IFC2x3', thumb: '/demo-thumbs/cras-feup-as-built.jpg' },
+  { id: 'steel', files: ['/models/steel-demo/steel-hall.ifc'], mb: 0.2, schema: 'IFC4', thumb: '/images/home/sample-steel.webp' },
+  { id: 'vela', files: ['A', 'S', 'M'].map((d) => `/models/hotel-vela/BCN-IVO-ZZ-XX-M3-${d}-0002.ifc`), mb: 6.6, schema: 'IFC4', thumb: '/images/home/sample-vela.webp' },
+  { id: 'vienna', files: ['/models/tuwien-vienna/vienna-apartment-building.ifc'], mb: 12.9, schema: 'IFC4', thumb: '/images/home/sample-vienna.webp' },
+  { id: 'cras', files: ['/models/cras/model.ifc'], mb: 63.2, schema: 'IFC2x3', thumb: '/images/home/sample-cras.webp' },
 ]
 
 /** Link that opens a sample in the viewer, from the home in `lang`. */
@@ -47,7 +47,8 @@ export function sampleHref(lang: HomeLang, id: SampleId): string {
  * runs, file dropped from disk, new browser profile. The files are copies with
  * another date in their header, so the prepared geometry we ship for our own
  * samples (public/models-frag, matched by content) was not used. `elements`
- * counts building elements in the file. How: .orchestra T-413.
+ * counts building elements in the file. To measure again, on an idle machine:
+ * node scripts/seo/landing-captures/measure-opening.cjs
  */
 export const SPEED: Array<{ file: string; mb: number; elements: number; seconds: number }> = [
   { file: 'helsinki-cathedral.ifc', mb: 1, elements: 273, seconds: 4.5 },
@@ -81,7 +82,7 @@ export interface OpenCopy {
     what: Qa
   }
   samples: { title: string; body: string; items: Record<SampleId, { name: string; body: string }>; open: string }
-  speed: { title: string; body: string; head: [string, string, string, string]; machine: string; method: string; limits: string }
+  speed: { title: string; body: string; head: [string, string, string, string]; how: string; machine: string; method: string; limits: string }
 }
 
 export const OPEN_COPY = { ...OPEN_COPY_1, ...OPEN_COPY_2 } as Record<HomeLang, OpenCopy>

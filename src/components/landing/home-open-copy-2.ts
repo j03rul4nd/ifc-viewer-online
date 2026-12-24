@@ -8,7 +8,7 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
   de: {
     use: {
       title: 'Öffnen, umsehen, nachlesen, messen',
-      lead: 'Ziehen Sie eine IFC-Datei auf diese Seite, und das Modell öffnet sich in 3D. Damit fangen die meisten an.',
+      lead: 'Ziehen Sie eine IFC-Datei auf diese Seite, und das Modell öffnet sich in 3D. Danach können Sie sich darin umsehen, Eigenschaften lesen, messen und weitere Dateien hinzufügen.',
       free: 'Ansehen, messen, schneiden, Grundrisse anzeigen, prüfen und als IFC oder GLB exportieren: Das ist kostenlos und ohne Zeitlimit. Was im Browser läuft, bleibt kostenlos. Bezahlte Pläne ergänzen, was unsere Server braucht, etwa Speicher in der EU und Links für Ihre Kunden.',
       pricing: 'Preise und Pläne vergleichen',
       clip: {
@@ -23,7 +23,7 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
     },
     programs: {
       title: 'IFC-Datei öffnen, die aus Ihrem Programm kommt',
-      intro: 'Der IFC Viewer öffnet .ifc-Dateien, und .ifczip, wenn Sie sie hineinziehen. Er liest IFC2x3, IFC4 und IFC4.3, und die ganze Oberfläche gibt es auf Deutsch. Wählen Sie Ihr Programm, dann sehen Sie den Export.',
+      intro: 'Der IFC Viewer öffnet .ifc- und .ifczip-Dateien. Er liest IFC2x3, IFC4 und IFC4.3, und die ganze Oberfläche gibt es auf Deutsch. Wählen Sie Ihr Programm, dann sehen Sie den Export.',
       steps: {
         revit: ['Gehen Sie zu Datei > Exportieren > IFC.', 'Wählen Sie Ordner, Dateiname und ein Setup. Das Setup bestimmt die IFC-Version.', 'Klicken Sie auf Exportieren.'],
         archicad: ['Gehen Sie zu Ablage > Sichern als.', 'Wählen Sie unter „Sichern als Typ“ .ifc, oder .ifcZIP für eine kleinere Datei.', 'Wählen Sie einen Übersetzer und sichern Sie die Datei.'],
@@ -51,15 +51,16 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
       title: 'Wie lange das Öffnen einer IFC-Datei dauert',
       body: 'Wir haben fünf Dateien auf einem gewöhnlichen Laptop gestoppt: vom Ablegen der Datei, bis das ganze Modell zu sehen ist.',
       head: ['Datei', 'Größe', 'Elemente', 'Sekunden'],
+      how: 'So haben wir gemessen',
       machine: 'Laptop Lenovo IdeaPad mit AMD Ryzen 5 5600H, 16 GB Arbeitsspeicher und integrierter Radeon-Grafik. Windows 10, Chrome 159, andere Programme geöffnet. Median aus sechs Durchläufen auf der veröffentlichten Website, 24. Dezember 2026.',
-      method: 'Nichts lag im Cache, die Zeit enthält also auch das Laden des Viewers. Geöffnet haben wir Kopien ohne die vorbereitete Geometrie, die unsere eigenen Beispiele beschleunigt. Ihre Dateien sollten sich daher genauso verhalten.',
+      method: 'Nichts lag im Cache, die Zeit enthält also auch das Laden des Viewers. Geöffnet haben wir Kopien ohne die vorbereitete Geometrie, die unsere eigenen Beispiele beschleunigt. Die Zeit hängt vom Computer und vom Modell ab, bei Ihnen kann es also länger oder kürzer dauern.',
       limits: 'Eine Datei darf bis zu 1,5 GB groß sein. Ab etwa 200 MB empfiehlt sich ein Rechner mit viel Arbeitsspeicher. Tablet und Smartphone öffnen IFC-Dateien auch, schaffen aber weniger: Tippen Sie auf „IFC-Datei öffnen“ und wählen Sie die Datei.',
     },
   },
   fr: {
     use: {
       title: 'Ouvrir, parcourir, lire, mesurer',
-      lead: 'Glissez un fichier IFC sur cette page et la maquette s’ouvre en 3D. Voici ce que l’on fait en premier.',
+      lead: 'Glissez un fichier IFC sur cette page et la maquette s’ouvre en 3D. Vous pouvez ensuite la parcourir, lire les propriétés, mesurer et ajouter d’autres fichiers.',
       free: 'Visualiser, mesurer, couper, afficher les plans d’étage, contrôler la maquette et exporter en IFC ou en GLB : c’est gratuit et sans limite de durée. Ce qui s’exécute dans le navigateur reste gratuit. Les offres payantes ajoutent ce qui demande nos serveurs, comme le stockage dans l’UE et des liens pour votre client.',
       pricing: 'Comparer les offres',
       clip: {
@@ -74,7 +75,7 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
     },
     programs: {
       title: 'Ouvrir un fichier IFC exporté depuis votre logiciel',
-      intro: 'La visionneuse IFC ouvre les fichiers .ifc, et les .ifczip si vous les glissez dans la page. Elle lit l’IFC2x3, l’IFC4 et l’IFC4.3, et toute l’interface est en français. Choisissez votre logiciel pour voir comment exporter.',
+      intro: 'La visionneuse IFC ouvre les fichiers .ifc et .ifczip. Elle lit l’IFC2x3, l’IFC4 et l’IFC4.3, et toute l’interface est en français. Choisissez votre logiciel pour voir comment exporter.',
       steps: {
         revit: ['Allez dans Fichier > Exporter > IFC.', 'Choisissez le dossier, le nom du fichier et une configuration. C’est elle qui fixe la version d’IFC.', 'Cliquez sur Exporter.'],
         archicad: ['Allez dans Fichier > Enregistrer sous.', 'Dans « Enregistrer comme type », choisissez .ifc, ou .ifcZIP pour un fichier plus léger.', 'Choisissez un traducteur et enregistrez.'],
@@ -102,15 +103,16 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
       title: 'Combien de temps faut-il pour ouvrir un IFC',
       body: 'Nous avons chronométré cinq fichiers sur un portable ordinaire, du dépôt du fichier à l’affichage de toute la maquette.',
       head: ['Fichier', 'Taille', 'Éléments', 'Secondes'],
+      how: 'Comment nous avons mesuré',
       machine: 'Portable Lenovo IdeaPad avec AMD Ryzen 5 5600H, 16 Go de mémoire et carte Radeon intégrée. Windows 10, Chrome 159, d’autres programmes ouverts. Médiane de six essais sur le site en ligne, 24 décembre 2026.',
-      method: 'Rien n’était en cache, le temps comprend donc le chargement de la visionneuse. Nous avons ouvert des copies sans la géométrie préparée qui accélère nos propres exemples : vos fichiers devraient se comporter de la même façon.',
+      method: 'Rien n’était en cache, le temps comprend donc le chargement de la visionneuse. Nous avons ouvert des copies sans la géométrie préparée qui accélère nos propres exemples. Le temps dépend de l’ordinateur et de la maquette : le vôtre peut donc prendre plus ou moins longtemps.',
       limits: 'Un fichier peut atteindre 1,5 Go. Au-delà d’environ 200 Mo, préférez un ordinateur avec beaucoup de mémoire. La tablette et le téléphone ouvrent aussi les IFC, mais supportent moins : touchez « Ouvrir un fichier IFC » et choisissez le fichier.',
     },
   },
   pt: {
     use: {
       title: 'Abrir, percorrer, consultar e medir',
-      lead: 'Arraste um ficheiro IFC para esta página e o modelo abre em 3D. É isto que quase toda a gente faz primeiro.',
+      lead: 'Arraste um ficheiro IFC para esta página e o modelo abre em 3D. Depois pode percorrê-lo, ler propriedades, medir e juntar mais ficheiros.',
       free: 'Ver, medir, cortar, tirar plantas, verificar o modelo e exportar para IFC ou GLB é grátis e sem limite de tempo. O que funciona no seu navegador continua grátis. Os planos pagos acrescentam o que precisa dos nossos servidores, como armazenamento na UE e ligações para o seu cliente.',
       pricing: 'Comparar planos e preços',
       clip: {
@@ -125,7 +127,7 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
     },
     programs: {
       title: 'Abrir um ficheiro IFC exportado do seu programa',
-      intro: 'O visualizador abre ficheiros .ifc, e também .ifczip se os arrastar. Lê IFC2x3, IFC4 e IFC4.3. Escolha o seu programa para ver como exportar.',
+      intro: 'O visualizador abre ficheiros .ifc e .ifczip. Lê IFC2x3, IFC4 e IFC4.3. Escolha o seu programa para ver como exportar.',
       steps: {
         revit: ['Vá a Arquivo > Exportar > IFC.', 'Escolha a pasta, o nome do ficheiro e uma configuração. É ela que define a versão do IFC.', 'Clique em Exportar.'],
         archicad: ['Vá a Ficheiro > Guardar como.', 'No tipo de ficheiro, escolha .ifc, ou .ifcZIP se quiser um ficheiro mais pequeno.', 'Escolha um tradutor e guarde.'],
@@ -153,15 +155,16 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
       title: 'Quanto tempo demora a abrir um IFC',
       body: 'Cronometrámos cinco ficheiros num portátil comum, desde largar o ficheiro até se ver o modelo completo.',
       head: ['Ficheiro', 'Tamanho', 'Elementos', 'Segundos'],
+      how: 'Como medimos',
       machine: 'Portátil Lenovo IdeaPad com AMD Ryzen 5 5600H, 16 GB de memória e gráfica Radeon integrada. Windows 10, Chrome 159, com outros programas abertos. Mediana de seis medições no site publicado, 24 de dezembro de 2026.',
-      method: 'Não havia nada em cache, por isso o tempo inclui carregar o próprio visualizador. Abrimos cópias sem a geometria preparada que acelera os nossos exemplos, por isso os seus ficheiros devem comportar-se da mesma forma.',
+      method: 'Não havia nada em cache, por isso o tempo inclui carregar o próprio visualizador. Abrimos cópias sem a geometria preparada que acelera os nossos exemplos. O tempo depende do computador e do modelo, por isso o seu pode demorar mais ou menos.',
       limits: 'Um ficheiro pode ter até 1,5 GB. Acima de cerca de 200 MB, use um computador com bastante memória. O tablet e o telemóvel também abrem ficheiros IFC, mas aguentam menos: toque em «Abrir um arquivo IFC» e escolha o ficheiro.',
     },
   },
   it: {
     use: {
       title: 'Apri, esplora, leggi, misura',
-      lead: 'Trascina un file IFC su questa pagina e il modello si apre in 3D. Ecco che cosa fanno quasi tutti per prima cosa.',
+      lead: 'Trascina un file IFC su questa pagina e il modello si apre in 3D. Poi puoi esplorarlo, leggere le proprietà, misurare e aggiungere altri file.',
       free: 'Vedere, misurare, sezionare, ricavare le piante, controllare il modello ed esportare in IFC o GLB è gratis e senza limiti di tempo. Quello che gira nel browser resta gratis. I piani a pagamento aggiungono ciò che richiede i nostri server, come lo spazio di archiviazione nell’UE e i link per il tuo cliente.',
       pricing: 'Confronta piani e prezzi',
       clip: {
@@ -176,7 +179,7 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
     },
     programs: {
       title: 'Aprire un file IFC esportato dal tuo programma',
-      intro: 'Il visualizzatore apre i file .ifc, e anche gli .ifczip se li trascini. Legge IFC2x3, IFC4 e IFC4.3. Scegli il tuo programma per vedere come esportare.',
+      intro: 'Il visualizzatore apre i file .ifc e .ifczip. Legge IFC2x3, IFC4 e IFC4.3. Scegli il tuo programma per vedere come esportare.',
       steps: {
         revit: ['Vai su File > Esporta > IFC.', 'Scegli la cartella, il nome del file e una configurazione, che stabilisce la versione IFC.', 'Conferma l’esportazione.'],
         archicad: ['Vai su Archivio > Salva con nome.', 'In «Salva come tipo» scegli .ifc, oppure .ifcZIP per un file più piccolo.', 'Scegli un traduttore e salva.'],
@@ -204,15 +207,16 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
       title: 'Quanto tempo serve per aprire un IFC',
       body: 'Abbiamo cronometrato cinque file su un normale portatile, dal rilascio del file fino a vedere l’intero modello.',
       head: ['File', 'Dimensione', 'Elementi', 'Secondi'],
+      how: 'Come abbiamo misurato',
       machine: 'Portatile Lenovo IdeaPad con AMD Ryzen 5 5600H, 16 GB di memoria e grafica Radeon integrata. Windows 10, Chrome 159, con altri programmi aperti. Mediana di sei prove sul sito pubblicato, 24 dicembre 2026.',
-      method: 'Non c’era nulla in cache, quindi il tempo comprende il caricamento del visualizzatore. Abbiamo aperto copie senza la geometria preparata che velocizza i nostri esempi, quindi i tuoi file dovrebbero comportarsi allo stesso modo.',
+      method: 'Non c’era nulla in cache, quindi il tempo comprende il caricamento del visualizzatore. Abbiamo aperto copie senza la geometria preparata che velocizza i nostri esempi. Il tempo dipende dal computer e dal modello, quindi il tuo può richiedere di più o di meno.',
       limits: 'Un file può arrivare a 1,5 GB. Oltre i 200 MB circa conviene un computer con molta memoria. Anche tablet e telefono aprono i file IFC, ma reggono meno: tocca «Apri un file IFC» e scegli il file.',
     },
   },
   ca: {
     use: {
       title: 'Obre, recorre, consulta i mesura',
-      lead: 'Arrossega un fitxer IFC a aquesta pàgina i el model s’obre en 3D. Això és el que gairebé tothom fa primer.',
+      lead: 'Arrossega un fitxer IFC a aquesta pàgina i el model s’obre en 3D. Després el pots recórrer, llegir propietats, mesurar i afegir més fitxers.',
       free: 'Veure, mesurar, seccionar, treure plantes, comprovar el model i exportar a IFC o GLB és gratis i sense límit de temps. El que funciona al navegador continuarà sent gratis. Els plans de pagament hi afegeixen el que necessita els nostres servidors, com emmagatzematge a la UE i enllaços per al teu client.',
       pricing: 'Compara plans i preus',
       clip: {
@@ -227,7 +231,7 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
     },
     programs: {
       title: 'Obre un IFC exportat des del teu programa',
-      intro: 'El visor obre fitxers .ifc, i també .ifczip si els arrossegues. Llegeix IFC2x3, IFC4 i IFC4.3. Tria el teu programa i veuràs com exportar. Els menús són els de la versió en castellà.',
+      intro: 'El visor obre fitxers .ifc i .ifczip. Llegeix IFC2x3, IFC4 i IFC4.3. Tria el teu programa i veuràs com exportar. Els menús són els de la versió en castellà.',
       steps: {
         revit: ['Ves a Archivo > Exportar > IFC.', 'Tria la carpeta, el nom del fitxer i una configuració, que és la que decideix la versió d’IFC.', 'Fes clic a Exportar.'],
         archicad: ['Ves a Archivo > Guardar como.', 'A «Guardar como tipo», tria .ifc, o .ifcZIP si vols un fitxer més petit.', 'Tria un traductor i desa.'],
@@ -255,15 +259,16 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
       title: 'Quant triga a obrir-se un IFC',
       body: 'Hem cronometrat cinc fitxers en un portàtil normal, des que es deixa anar el fitxer fins que es veu el model sencer.',
       head: ['Fitxer', 'Mida', 'Elements', 'Segons'],
+      how: 'Com ho vam mesurar',
       machine: 'Portàtil Lenovo IdeaPad amb AMD Ryzen 5 5600H, 16 GB de memòria i gràfica Radeon integrada. Windows 10, Chrome 159, amb altres programes oberts. Mediana de sis proves al web publicat, 24 de desembre de 2026.',
-      method: 'No hi havia res a la memòria cau, així que el temps inclou carregar el visor. Vam obrir còpies sense la geometria preparada que accelera els nostres exemples, així que els teus fitxers s’haurien de comportar igual.',
+      method: 'No hi havia res a la memòria cau, així que el temps inclou carregar el visor. Vam obrir còpies sense la geometria preparada que accelera els nostres exemples. El temps depèn de l’ordinador i del model, així que el teu pot trigar més o menys.',
       limits: 'Cada fitxer pot tenir fins a 1,5 GB. A partir d’uns 200 MB convé un ordinador amb força memòria. La tauleta i el mòbil també obren fitxers IFC, però aguanten menys: prem «Obre un fitxer IFC» i tria el fitxer.',
     },
   },
   zh: {
     use: {
       title: '打开、浏览、查看、测量',
-      lead: '把 IFC 文件拖到本页，模型就会以 3D 打开。大多数人最先做的就是下面这些事。',
+      lead: '把 IFC 文件拖到本页，模型就会以 3D 打开。接着可以四处查看、读取属性、测量，并加入更多文件。',
       free: '查看、测量、剖切、平面图、检查模型以及导出 IFC 或 GLB 都免费，没有时间限制。在浏览器中运行的功能会一直免费。付费方案增加的是需要我们服务器的功能，例如欧盟境内的存储和发给客户的链接。',
       pricing: '比较方案和价格',
       clip: {
@@ -278,7 +283,7 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
     },
     programs: {
       title: '打开从您的软件导出的 IFC 文件',
-      intro: '查看器可以打开 .ifc 文件，拖入 .ifczip 也可以。支持 IFC2x3、IFC4 和 IFC4.3。选择您的软件，查看导出方法。',
+      intro: '查看器可以打开 .ifc 和 .ifczip 文件。支持 IFC2x3、IFC4 和 IFC4.3。选择您的软件，查看导出方法。',
       steps: {
         revit: ['进入“文件 > 导出 > IFC”。', '选择文件夹、文件名和一个设置，IFC 版本由该设置决定。', '点击“导出”。'],
         archicad: ['在“文件”菜单中选择另存为。', '在“保存为类型”中选择 .ifc；想要更小的文件就选 .ifcZIP。', '选择转换器，点击“保存”。'],
@@ -306,15 +311,16 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
       title: '打开一个 IFC 需要多久',
       body: '我们在一台普通笔记本电脑上为五个文件计时：从拖入文件到看见完整模型。',
       head: ['文件', '大小', '构件数', '秒'],
+      how: '测量方法',
       machine: '联想 IdeaPad 笔记本，AMD Ryzen 5 5600H，16 GB 内存，Radeon 集成显卡。Windows 10，Chrome 159，同时开着其他程序。在正式网站上测六次取中位数，2026 年 12 月 24 日。',
-      method: '测试时没有任何缓存，所以时间也包括加载查看器本身。我们打开的是副本，没有使用为自己的示例预先处理好的几何数据，因此您的文件应该有相同的表现。',
+      method: '测试时没有任何缓存，所以时间也包括加载查看器本身。我们打开的是副本，没有使用为自己的示例预先处理好的几何数据。所需时间取决于电脑和模型，您的文件可能更快，也可能更慢。',
       limits: '单个文件最大 1.5 GB。超过约 200 MB 时，建议使用内存较大的电脑。平板和手机也能打开 IFC 文件，但能处理的更小：点按“打开 IFC 文件”并选择文件。',
     },
   },
   ja: {
     use: {
       title: '開く、見て回る、読む、測る',
-      lead: 'IFC ファイルをこのページにドラッグすると、モデルが 3D で開きます。多くの方が最初に使う機能を紹介します。',
+      lead: 'IFC ファイルをこのページにドラッグすると、モデルが 3D で開きます。そのまま見て回り、プロパティを読み、寸法を測り、ほかのファイルも追加できます。',
       free: '表示、計測、断面、平面図、モデルのチェック、IFC や GLB への書き出しは無料で、時間制限もありません。ブラウザで動く機能は今後も無料です。有料プランでは、EU 内のストレージや顧客向けリンクなど、当社のサーバーが必要な機能が加わります。',
       pricing: 'プランと料金を比較',
       clip: {
@@ -329,7 +335,7 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
     },
     programs: {
       title: 'お使いのソフトから書き出した IFC を開く',
-      intro: 'ビューアは .ifc ファイルを開きます。.ifczip もドラッグすれば開けます。IFC2x3、IFC4、IFC4.3 に対応しています。ソフトを選ぶと、書き出し方が表示されます。',
+      intro: 'ビューアは .ifc と .ifczip のファイルを開きます。IFC2x3、IFC4、IFC4.3 に対応しています。ソフトを選ぶと、書き出し方が表示されます。',
       steps: {
         revit: ['「ファイル > 書き出し > IFC」を開きます。', '保存先、ファイル名、設定を選びます。IFC のバージョンは設定で決まります。', '「書き出し」をクリックします。'],
         archicad: ['「ファイル > 名前を付けて保存」を開きます。', '「ファイルの種類」で .ifc を選びます。ファイルを小さくしたい場合は .ifcZIP を選びます。', '変換設定を選んで保存します。'],
@@ -357,15 +363,16 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
       title: 'IFC が開くまでの時間',
       body: '一般的なノートパソコンで 5 つのファイルを計測しました。ファイルをドロップしてから、モデル全体が見えるまでの時間です。',
       head: ['ファイル', 'サイズ', '要素数', '秒'],
+      how: '計測方法',
       machine: 'Lenovo IdeaPad ノートパソコン、AMD Ryzen 5 5600H、メモリ 16 GB、内蔵 Radeon グラフィックス。Windows 10、Chrome 159、ほかのプログラムも起動中。公開中のサイトで 6 回計測した中央値、2026 年 12 月 24 日。',
-      method: 'キャッシュは空なので、ビューア自体の読み込み時間も含みます。自社サンプルを速く開くための処理済み形状データは使わず、コピーを開きました。お手元のファイルでも同じ動きになるはずです。',
+      method: 'キャッシュは空なので、ビューア自体の読み込み時間も含みます。自社サンプルを速く開くための処理済み形状データは使わず、コピーを開きました。かかる時間はパソコンとモデルによって変わるため、お手元のファイルではこれより長くも短くもなります。',
       limits: '1 ファイルの上限は 1.5 GB です。約 200 MB を超える場合は、メモリの多いパソコンをおすすめします。タブレットやスマートフォンでも IFC を開けますが、扱えるサイズは小さくなります。「IFC ファイルを開く」をタップしてファイルを選んでください。',
     },
   },
   th: {
     use: {
       title: 'เปิด ดูรอบ ๆ อ่านข้อมูล และวัด',
-      lead: 'ลากไฟล์ IFC มาวางบนหน้านี้ แล้วโมเดลจะเปิดเป็น 3D นี่คือสิ่งที่คนส่วนใหญ่ทำเป็นอย่างแรก',
+      lead: 'ลากไฟล์ IFC มาวางบนหน้านี้ แล้วโมเดลจะเปิดเป็น 3D จากนั้นหมุนดู อ่านคุณสมบัติ วัดระยะ และเพิ่มไฟล์อื่นได้',
       free: 'ดู วัด ตัดส่วน ดูผังพื้น ตรวจโมเดล และส่งออกเป็น IFC หรือ GLB ได้ฟรี ไม่จำกัดเวลา สิ่งที่ทำงานในเบราว์เซอร์จะฟรีต่อไป แผนแบบชำระเงินเพิ่มสิ่งที่ต้องใช้เซิร์ฟเวอร์ของเรา เช่น พื้นที่เก็บข้อมูลในสหภาพยุโรปและลิงก์สำหรับลูกค้าของคุณ',
       pricing: 'เปรียบเทียบแผนและราคา',
       clip: {
@@ -380,7 +387,7 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
     },
     programs: {
       title: 'เปิดไฟล์ IFC ที่ส่งออกจากโปรแกรมของคุณ',
-      intro: 'โปรแกรมดูนี้เปิดไฟล์ .ifc และเปิด .ifczip ได้เมื่อลากมาวาง รองรับ IFC2x3, IFC4 และ IFC4.3 เลือกโปรแกรมของคุณเพื่อดูวิธีส่งออก ชื่อเมนูเป็นภาษาอังกฤษตามโปรแกรม',
+      intro: 'โปรแกรมดูนี้เปิดไฟล์ .ifc และ .ifczip ได้ รองรับ IFC2x3, IFC4 และ IFC4.3 เลือกโปรแกรมของคุณเพื่อดูวิธีส่งออก ชื่อเมนูเป็นภาษาอังกฤษตามโปรแกรม',
       steps: {
         revit: ['ไปที่ File > Export > IFC', 'เลือกโฟลเดอร์ ชื่อไฟล์ และชุดการตั้งค่า ซึ่งเป็นตัวกำหนดเวอร์ชันของ IFC', 'คลิก Export'],
         archicad: ['ไปที่ File > Save as', 'ที่ “Save as type” เลือก .ifc หรือ .ifcZIP หากต้องการไฟล์ที่เล็กลง', 'เลือก translator แล้วคลิก Save'],
@@ -408,8 +415,9 @@ export const OPEN_COPY_2: Record<'de' | 'fr' | 'pt' | 'it' | 'ca' | 'zh' | 'ja' 
       title: 'เปิดไฟล์ IFC ใช้เวลานานแค่ไหน',
       body: 'เราจับเวลาห้าไฟล์บนแล็ปท็อปทั่วไป ตั้งแต่วางไฟล์จนเห็นโมเดลทั้งหมด',
       head: ['ไฟล์', 'ขนาด', 'องค์ประกอบ', 'วินาที'],
+      how: 'วิธีที่เราวัด',
       machine: 'แล็ปท็อป Lenovo IdeaPad, AMD Ryzen 5 5600H, หน่วยความจำ 16 GB, กราฟิก Radeon ในตัว, Windows 10, Chrome 159 โดยเปิดโปรแกรมอื่นอยู่ด้วย ค่ามัธยฐานจากการวัดหกครั้งบนเว็บไซต์จริง 24 ธันวาคม 2026',
-      method: 'ไม่มีข้อมูลในแคช เวลาจึงรวมการโหลดโปรแกรมดูด้วย เราเปิดไฟล์สำเนาโดยไม่ใช้รูปทรงที่เตรียมไว้ล่วงหน้าซึ่งทำให้ตัวอย่างของเราเปิดเร็วขึ้น ไฟล์ของคุณจึงน่าจะให้ผลแบบเดียวกัน',
+      method: 'ไม่มีข้อมูลในแคช เวลาจึงรวมการโหลดโปรแกรมดูด้วย เราเปิดไฟล์สำเนาโดยไม่ใช้รูปทรงที่เตรียมไว้ล่วงหน้าซึ่งทำให้ตัวอย่างของเราเปิดเร็วขึ้น เวลาขึ้นอยู่กับคอมพิวเตอร์และโมเดล ไฟล์ของคุณจึงอาจใช้เวลามากหรือน้อยกว่านี้',
       limits: 'หนึ่งไฟล์มีขนาดได้ถึง 1.5 GB ถ้าเกินประมาณ 200 MB ควรใช้คอมพิวเตอร์ที่มีหน่วยความจำมาก แท็บเล็ตและโทรศัพท์ก็เปิดไฟล์ IFC ได้ แต่รองรับได้น้อยกว่า: แตะ “เปิดไฟล์ IFC” แล้วเลือกไฟล์',
     },
   },

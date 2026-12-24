@@ -8,7 +8,7 @@ import { HOME_LANGS } from './home-copy'
 import { guideHref } from './home-guide'
 import { STORY, STORY_ORDER } from './home-story'
 import { OPEN_COPY, PROGRAMS, SAMPLES, SPEED, USE_ORDER, num, sampleHref } from './home-open'
-import { SHOWCASE_COPY, SHOT_ORDER } from './home-showcase'
+import { HOME_IMAGE_DIR, SHOT_IMAGES, SHOWCASE_COPY, SHOT_ORDER, imageIn } from './home-showcase'
 import { clip } from './home-film'
 import { ProgramsSection, SamplesSection, SpeedSection, UseSection } from './HomeOpen'
 import { storySectionsHtml } from '../../../scripts/seo/home-story-html'
@@ -69,9 +69,16 @@ describe('home page: open an IFC', () => {
 
     it(`${l}: its links and recordings exist`, () => {
       for (const to of ['examples', 'validator', 'pricing'] as const) expect(existsSync(pub(path.join(guideHref(l, to), 'index.html'))), to).toBe(true)
-      const c = clip('drop', l)
-      for (const f of [c.src, c.poster]) expect(existsSync(pub(f)), f).toBe(true)
-      expect(statSync(pub(c.src)).size).toBeLessThan(3_000_000)
+      for (const c of [clip('drop', l), clip('drop-tall', l)]) {
+        for (const f of [c.src, c.poster]) expect(existsSync(pub(f)), f).toBe(true)
+        expect(statSync(pub(c.src)).size).toBeLessThan(3_000_000)
+      }
+      // The part of each capture a phone gets, and the capture in this language.
+      for (const id of USE_ORDER) {
+        const img = imageIn(SHOT_IMAGES[id], l)
+        for (const f of [`${img.file}.jpg`, `${img.file}-phone.webp`]) expect(existsSync(pub(`${HOME_IMAGE_DIR}${f}`)), f).toBe(true)
+        expect(img.phone, id).toBe(true)
+      }
     })
   }
 
