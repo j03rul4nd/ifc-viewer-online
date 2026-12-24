@@ -2,6 +2,7 @@
 // IndexedDB, in this browser, nothing leaves it. Snags are keyed per project so
 // two sites never mix; photos are separate Blobs so listing snags stays cheap.
 
+import type { Reading } from '../evidence/meta'
 import type { Snag } from './snags'
 import { normalizeUnitId } from './units'
 
@@ -10,7 +11,13 @@ const SNAGS = 'snags'
 const PHOTOS = 'photos'
 
 export interface StoredSnag { project: string; snag: Snag }
-export interface StoredPhoto { project: string; id: string; blob: Blob; width: number; height: number; createdAt: string }
+export interface StoredPhoto {
+  project: string; id: string; blob: Blob; width: number; height: number
+  /** When it was added here, not when it was taken. */
+  createdAt: string
+  /** What the original said of itself. Absent when it said nothing, and in photos from before. Stays in this browser: no export reads it. */
+  read?: Reading
+}
 
 /** Composite key: project and id, so one store serves every project. */
 export const snagKey = (project: string, id: string) => `${project}::${id}`

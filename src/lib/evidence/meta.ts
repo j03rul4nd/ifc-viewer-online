@@ -73,7 +73,8 @@ function readTiff(b: Uint8Array, t: number): RawPhoto['exif'] {
       const id = dv.getUint16(e, le), type = dv.getUint16(e + 2, le), count = dv.getUint32(e + 4, le), size = SIZE[type]
       if (!want.has(id) || !size || !count) continue
       const at = size * count > 4 ? t + dv.getUint32(e + 8, le) : e + 8
-      if (type === 2) { if (at < b.length) out.set(id, latin(b, at, Math.min(count, MAX_TEXT)).replace(/\0[\s\S]*$/, '')); continue }
+      // Half a text is another text: "10:3" of "10:31:05".
+      if (type === 2) { if (at + count <= b.length) out.set(id, latin(b, at, Math.min(count, MAX_TEXT)).replace(/\0[\s\S]*$/, '')); continue }
       const list = attempt(() => Array.from({ length: Math.min(count, MAX_NUMBERS) }, (_, k) => {
         const o = at + k * size
         if (type === 5 || type === 10) { const d = type === 5 ? dv.getUint32(o + 4, le) : dv.getInt32(o + 4, le); return d ? (type === 5 ? dv.getUint32(o, le) : dv.getInt32(o, le)) / d : NaN }
@@ -213,12 +214,14 @@ function fromHeic(b: Uint8Array, out: RawPhoto): void {
       const id = v ? dv.getUint32(p) : dv.getUint16(p); p += v ? 4 : 2
       const n = dv.getUint8(p++)
       if (id === main) {
-        out.turn = 1
+        let turn: number | null = 1
         for (let k = 0; k < n; k++) {
           const prop = props[(big ? dv.getUint16(p + k * 2) & 0x7fff : dv.getUint8(p + k) & 0x7f) - 1]
+          if (!prop) turn = null // The file is cut before it.
           if (prop?.type === 'ispe') out.size = { w: dv.getUint32(prop.at + 4), h: dv.getUint32(prop.at + 8) }
-          if (prop?.type === 'irot') out.turn = [1, 8, 3, 6][dv.getUint8(prop.at) & 3]
+          if (prop?.type === 'irot') turn = [1, 8, 3, 6][dv.getUint8(prop.at) & 3]
         }
+        out.turn = turn
         return
       }
       p += n * (big ? 2 : 1)
