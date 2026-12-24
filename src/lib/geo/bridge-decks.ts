@@ -216,8 +216,8 @@ function lineOf(run: ReadonlyArray<{ way: EarthWay; back: boolean }>, world: { g
     for (const v of [-0.85, 0, 0.85]) for (const q of world.grid.near(p.x + n.nx * p.half * v, p.y + n.ny * p.half * v)) {
       if (!ids.has(q.way.id) && q.way.structure !== 'tunnel' && q.way.functional !== 'pedestrian' && q.d < q.way.halfWidthM + 0.5 && p.e - q.e > 2) below = Math.max(below, q.e)
     }
-    const water = world.water(p.x, p.y)
-    return { ...p, ...n, s, below, water, low: (water ? world.level(p.x, p.y) : null) ?? p.g }
+    const level = world.level(p.x, p.y)
+    return { ...p, ...n, s, below, water: level !== null || world.water(p.x, p.y), low: level ?? p.g }
   })
 }
 
