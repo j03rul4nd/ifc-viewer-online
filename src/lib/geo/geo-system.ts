@@ -3324,7 +3324,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const standing = replaced.size > 0 ? suppressed.filter((f) => !replaced.has(f.id)) : suppressed
     // A way ends where the measured ground ends — see way-clip.
     const clipped = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
-    const features = skiLayer.village(clipped)
+    const features = skiLayer.village(clipped, (lat, lon) => {
+      const n = latLonToNormalized(lat, lon)
+      return terrain ? terrain.sampleMeasuredM(n.nx, n.ny) : null
+    })
 
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
     // their hillside, sand below its wall, ponds in their beds: corrected
@@ -4129,7 +4132,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const alt = (sunNow().alt * Math.PI) / 180
     const toSun = new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az))
     setNatureLight(toSun, light.keyColor, light.sky.zenith)
-    skiLayer.setLight(toSun, light.keyColor)
+    skiLayer.setLight(toSun, light.keyColor, light.mapTint)
     aimMountains(toSun)
     const paint = provider?.vector ? getSceneMapStyle(provider.vector.styleId).palette : null
     skiLayer.setWaterColor(paint?.water ?? null, paint?.wood ?? null)

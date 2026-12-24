@@ -3,79 +3,153 @@
 //
 // A valley side holds hundreds of thousands of firs: no instance budget covers them, and
 // a green mottle over the ground is a carpet and not a wood. Here every pixel of wooded
-// ground follows its own line of sight back up through four heights of a stand of cones
-// (one per square of a jittered grid), so there are spires, gaps, a lit side and a dark
-// one, and a ragged edge over the snow, for no triangle and no draw call at all.
+// ground walks its own line of sight down through a height map of a fir wood (forest-tile),
+// so there are spires, gaps, a lit side and a dark one, for no triangle and no draw call.
 //
 // It is an ESTIMATE: where the wood is, the map says; each tree in it is invented.
 // Once a tree is smaller than a pixel it settles into the wood's average tone.
 
-/** Spacing of the grid, metres: 260 trees a hectare, a subalpine pine wood. */
-export const FIR_CELL_M = 6.2
-/** Height of an average tree of the painted wood, metres. */
-export const FIR_HEIGHT_M = 13
+import * as THREE from 'three'
+import { MOUNTAIN, MOUNTAIN_PARS, MOUNTAINS_OFF } from './mountain-relief'
+import { FOREST_TILE_M, FOREST_TILE_PX, FOREST_TOP_M, forestTile } from './forest-tile'
+
+/** `uFirRound`: middle (world x, z) and reach of the wood that stands as modelled trees; 0 = none. */
+export const FOREST = {
+  uFirTile: { value: null as THREE.Texture | null },
+  uFirRound: { value: new THREE.Vector3(0, 0, 0) },
+  uFirSun: { value: new THREE.Vector3(0, 1, 0) },
+  uFirTint: { value: new THREE.Color(1, 1, 1) },
+  uFirSnow: { value: 0 },
+  /** 1 while the ski ground paints the woods itself: the summer ground leaves them alone. */
+  uFirApart: { value: 0 },
+  uFirOn: { value: MOUNTAINS_OFF ? 0 : 1 },
+}
+
+/** The look's sun, and what it does to the map's paint. */
+export function lightForest(toSun: THREE.Vector3, tint: THREE.ColorRepresentation): void {
+  FOREST.uFirSun.value.copy(toSun).normalize()
+  FOREST.uFirTint.value.set(tint)
+}
+
+/** Made when the first mountain ground is; kept, like the look's other small textures. */
+export function readyForest(): void {
+  if (FOREST.uFirTile.value) return
+  const t = new THREE.DataTexture(forestTile(), FOREST_TILE_PX, FOREST_TILE_PX)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.magFilter = THREE.LinearFilter
+  t.minFilter = THREE.LinearMipmapLinearFilter
+  t.generateMipmaps = true
+  t.needsUpdate = true
+  FOREST.uFirTile.value = t
+}
 
 export const FOREST_PARS = /* glsl */ `
 #ifndef FOREST_PARS
 #define FOREST_PARS
-vec2 firHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.xx + q.yz ) * q.zy ); }
+#define FIR_DARK vec3( 0.009, 0.020, 0.015 )
+#define FIR_LIT vec3( 0.050, 0.092, 0.046 )
+#define FIR_WHITE vec3( 0.62, 0.70, 0.82 )
+uniform sampler2D uFirTile;
+uniform float uFirOn;
+uniform float uFirApart;
+uniform vec3 uFirRound;
+float firHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
 float firNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
-	return mix( mix( firHash( i ).x, firHash( i + vec2( 1, 0 ) ).x, f.x ), mix( firHash( i + vec2( 0, 1 ) ).x, firHash( i + vec2( 1, 1 ) ).x, f.x ), f.y ); }
-// m: metres on the plan. V, n, L: to the eye, off the ground and to the sun, as (plan x, plan y, up).
-// wood: how wooded it is here, 0..1. snow: how much lies on the boughs. Returns colour and cover.
-vec4 firs( vec2 m, vec3 V, vec3 n, vec3 L, float mpp, float wood, float snow, float sunny ) {
-	float near = 1.0 - smoothstep( 1.6, 4.2, mpp );
-	float stand = firNoise( m / 47.0 ) * 0.6 + firNoise( m / 17.0 + 7.3 ) * 0.4;
-	vec3 dark = mix( vec3( 0.010, 0.022, 0.017 ), vec3( 0.020, 0.036, 0.020 ), stand );
-	vec3 lit = mix( vec3( 0.046, 0.086, 0.046 ), vec3( 0.088, 0.118, 0.052 ), stand );
-	vec3 white = vec3( 0.60, 0.68, 0.80 );
+	return mix( mix( firHash( i ), firHash( i + vec2( 1, 0 ) ), f.x ), mix( firHash( i + vec2( 0, 1 ) ), firHash( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+// How much of the painted wood shows at a place: none where the trees stand as models.
+float firPainted( vec3 world ) { return uFirRound.z < 1.0 ? 1.0 : smoothstep( 0.62, 0.86, distance( world.xz, uFirRound.xy ) / uFirRound.z ); }
+// m: metres on the plan, gx/gy its change per pixel. V, n, L: to the eye, off the ground and to
+// the sun, as (plan x, plan y, up). wood: how wooded, 0..1. snow: on the boughs. Colour and cover.
+vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wood, float snow, float sunny ) {
+	float near = uFirOn * ( 1.0 - smoothstep( 3.0, 8.0, mpp ) );
+	float stand = firNoise( m / 61.0 ) * 0.6 + firNoise( m / 19.0 + 7.3 ) * 0.4;
+	vec3 dark = mix( FIR_DARK, vec3( 0.017, 0.030, 0.017 ), stand );
+	vec3 lit = mix( FIR_LIT, vec3( 0.100, 0.128, 0.054 ), stand );
+	vec3 white = FIR_WHITE;
 	float face = clamp( dot( n, L ) / max( 0.25, L.z ), 0.0, 1.5 ) * sunny;
-	// The wood as one tone: what the cones come to when none can be told from the next.
-	vec3 far = mix( dark * 1.25, lit, 0.16 + 0.42 * face );
-	far = mix( far, white * ( 0.34 + 0.50 * face ), snow * ( 0.13 + 0.10 * stand ) );
-	float farCover = smoothstep( 0.12, 0.62, wood + ( firNoise( m / 9.0 ) - 0.5 ) * 0.55 ) * 0.95;
+	// The wood as one tone: what the trees come to when none can be told from the next.
+	float clump = mix( firNoise( m / 34.0 + 3.1 ), firNoise( m / 13.0 ), 1.0 - smoothstep( 6.0, 16.0, mpp ) );
+	vec3 far = mix( dark * 1.2, lit, 0.05 + 0.40 * face * ( 0.6 + 0.8 * clump ) );
+	far = mix( far, white * ( 0.16 + 0.55 * face ), snow * ( 0.05 + 0.20 * clump ) );
+	float farCover = smoothstep( 0.12, 0.62, wood + ( firNoise( m / 9.0 ) - 0.5 ) * 0.55 ) * 0.96;
 	if ( near <= 0.0 ) return vec4( far, farCover );
-	vec3 acc = vec3( 0.0 );
-	float left = 1.0;
-	vec2 lean = V.xy / max( 0.20, dot( V, n ) ) * n.z;
-	for ( int k = 0; k < 4; k ++ ) {
-		float at = 0.86 - float( k ) * 0.25;
-		vec2 p = ( m + lean * at * ${FIR_HEIGHT_M.toFixed(1)} ) / ${FIR_CELL_M.toFixed(1)};
-		vec2 base = floor( p - 0.5 );
-		float best = 9.0, tall = 1.0;
-		vec2 off = vec2( 0.0 );
-		for ( int j = 0; j < 4; j ++ ) {
-			vec2 c = base + vec2( float( j & 1 ), float( j >> 1 ) );
-			vec2 h = firHash( c );
-			// The edge of a wood thins out tree by tree.
-			if ( fract( h.x * 7.31 + h.y * 3.77 ) > smoothstep( 0.05, 0.62, wood ) * 0.97 ) continue;
-			vec2 d = p - ( c + 0.5 + ( h - 0.5 ) * 0.72 );
-			float t = 0.66 + 0.62 * fract( h.x * 13.7 + h.y * 5.1 );
-			// Width of the cone at this height, in tiers.
-			float r = 0.47 * max( 0.0, 1.0 - at / t ) * ( 1.0 + 0.16 * sin( at * 34.0 ) );
-			float e = length( d ) - r;
-			if ( e < best ) { best = e; off = d; tall = t; }
-		}
-		float soft = max( 0.03, mpp / ${FIR_CELL_M.toFixed(1)} * 0.55 );
-		float hit = ( 1.0 - smoothstep( -soft, soft, best ) ) * step( at, tall );
-		if ( hit > 0.0 ) {
-			vec2 out2 = normalize( off + 1e-4 );
-			float lam = clamp( dot( normalize( vec3( out2, 0.42 ) ), L ) * 1.25 + 0.12, 0.0, 1.0 ) * sunny;
-			float up = clamp( at / tall, 0.0, 1.0 );
-			vec3 c = mix( dark, lit, lam * mix( 0.30, 1.0, up ) + 0.06 );
-			c = mix( c, white * ( 0.36 + 0.80 * lam ), snow * smoothstep( 0.25, 0.95, up + ( fract( tall * 91.7 ) - 0.5 ) * 0.35 ) * 0.52 );
-			acc += left * hit * c;
-			left *= 1.0 - hit;
-		}
+	vec2 lean = V.xy / max( 0.24, dot( V, n ) );
+	float reach = length( lean );
+	lean *= min( 1.0, 2.6 / max( reach, 1e-3 ) ) * ${FOREST_TOP_M.toFixed(1)} / ${FOREST_TILE_M.toFixed(1)};
+	vec2 at = m / ${FOREST_TILE_M.toFixed(1)}, dx = gx / ${FOREST_TILE_M.toFixed(1)}, dy = gy / ${FOREST_TILE_M.toFixed(1)};
+	float keep = smoothstep( 0.03, 0.60, wood ) * 1.02;
+	// Down the line of sight from the tree tops, then half way back three times.
+	float h = 1.0, step1 = 1.0 / 11.0, hit = 0.0;
+	vec4 t = vec4( 0.0 );
+	for ( int k = 0; k < 11; k ++ ) {
+		h -= step1;
+		t = textureGrad( uFirTile, at + lean * h, dx, dy );
+		if ( t.r > h && t.g < keep && t.r > 0.03 ) { hit = 1.0; break; }
 	}
-	// Under the trees: their own shade, on snow or on needles.
-	float shade = smoothstep( 0.08, 0.6, wood );
-	vec4 close = vec4( acc / max( 1e-3, 1.0 - left ), 1.0 - left );
-	vec3 floorTone = mix( dark * 1.7, vec3( 0.17, 0.24, 0.38 ) * ( 0.8 + 0.5 * face ), snow * 0.8 );
-	float under = shade * 0.62 * left;
-	close.rgb = ( close.rgb * close.a + floorTone * under ) / max( 1e-3, close.a + under );
-	close.a += under;
+	vec3 floorTone = mix( dark * 1.5, vec3( 0.13, 0.19, 0.32 ) * ( 0.75 + 0.5 * face ), snow * 0.8 );
+	vec4 close = vec4( floorTone, 0.66 * smoothstep( 0.08, 0.6, wood ) );
+	if ( hit > 0.5 ) {
+		float lo = h, hi = h + step1;
+		for ( int k = 0; k < 3; k ++ ) {
+			float md = 0.5 * ( lo + hi );
+			vec4 s = textureGrad( uFirTile, at + lean * md, dx, dy );
+			if ( s.r > md && s.g < keep ) { lo = md; t = s; } else hi = md;
+		}
+		vec2 side = ( t.ba - 0.502 ) * 2.0;
+		float lam = clamp( dot( normalize( vec3( side, 0.55 ) ), L ) * 1.15 + 0.10, 0.0, 1.0 ) * sunny;
+		// Down between the trees the light is the sky's only.
+		float up = smoothstep( 0.10, 0.62, lo );
+		float own = fract( t.g * 17.3 );
+		vec3 c = mix( dark, lit * ( 0.75 + 0.6 * own ), ( lam * 0.95 + 0.07 ) * mix( 0.25, 1.0, up ) );
+		c = mix( c, white * ( 0.28 + 0.85 * lam ), snow * up * smoothstep( 0.95, 0.15, length( side ) ) * mix( 0.25, 0.75, own ) );
+		close = vec4( c, 1.0 );
+	}
 	return mix( vec4( far, farCover ), close, near );
 }
 #endif
 `
+
+/**
+ * The modelled trees in the same light and colours. Unlit on purpose: lit by the scene's
+ * lamps they came out blue beside the wood the ground paints.
+ */
+export function firMaterial(trunk: boolean): THREE.MeshBasicMaterial {
+  const mat = new THREE.MeshBasicMaterial({ name: trunk ? 'fir-trunk' : 'fir-crown', side: trunk ? THREE.FrontSide : THREE.DoubleSide })
+  mat.onBeforeCompile = (shader) => {
+    readyForest()
+    Object.assign(shader.uniforms, FOREST, MOUNTAIN)
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFirW;\nvarying vec3 vFirN;\nvarying vec2 vFirOwn;')
+      .replace('#include <project_vertex>', /* glsl */ `#include <project_vertex>
+	mat4 firAt = modelMatrix;
+	#ifdef USE_INSTANCING
+	firAt = modelMatrix * instanceMatrix;
+	#endif
+	vFirW = ( firAt * vec4( transformed, 1.0 ) ).xyz;
+	// Crowns are taller than wide: squared scale puts the normals right.
+	vec3 firS = vec3( dot( firAt[ 0 ].xyz, firAt[ 0 ].xyz ), dot( firAt[ 1 ].xyz, firAt[ 1 ].xyz ), dot( firAt[ 2 ].xyz, firAt[ 2 ].xyz ) );
+	vFirN = mat3( firAt ) * ( normal / firS );
+	vec3 firO = firAt[ 3 ].xyz;
+	vFirOwn = vec2( fract( sin( dot( floor( firO.xz * 4.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), position.y );`)
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vFirW;\nvarying vec3 vFirN;\nvarying vec2 vFirOwn;\nuniform vec3 uFirSun;\nuniform vec3 uFirTint;\nuniform float uFirSnow;\n${MOUNTAIN_PARS}\n${FOREST_PARS}`)
+      .replace('#include <opaque_fragment>', /* glsl */ `{
+	vec3 n = normalize( vFirN );
+	float sunny = mix( 0.35, 1.0, mtnSun( vFirW ) );
+	float lam = clamp( dot( n, uFirSun ) * 1.15 + 0.10, 0.0, 1.0 ) * sunny;
+	${trunk ? 'vec3 c = vec3( 0.105, 0.066, 0.042 ) * ( 0.35 + 0.9 * lam );' : `// Close by, needles: a grain over the boughs. Darker down in the crown.
+	float needles = 1.0 - smoothstep( 40.0, 160.0, distance( vFirW, cameraPosition ) );
+	vec2 bough = vec2( atan( n.x, n.z ) * 9.0, vFirW.y * 2.6 );
+	float grain = ( firNoise( bough + vFirOwn.x * 40.0 ) * 0.55 + firNoise( bough * vec2( 5.0, 2.6 ) ) * 0.45 - 0.5 ) * needles;
+	float up = smoothstep( -0.1, 0.7, vFirOwn.y + grain * 0.3 );
+	vec3 lit = mix( FIR_LIT, vec3( 0.100, 0.128, 0.054 ), 0.7 * vFirOwn.x ) * ( 1.0 + 0.8 * grain );
+	vec3 c = mix( FIR_DARK, lit, ( lam * 0.95 + 0.12 ) * mix( 0.4, 1.0, up ) );
+	float lies = uFirSnow * smoothstep( 0.16, 0.62, n.y + 0.22 * up + grain * 0.9 ) * mix( 0.5, 1.0, up ) * mix( 0.45, 0.95, vFirOwn.x );
+	c = mix( c, FIR_WHITE * ( 0.42 + 0.95 * lam ), lies );`}
+	outgoingLight = c * uFirTint;
+}
+#include <opaque_fragment>`)
+  }
+  mat.customProgramCacheKey = () => mat.name
+  return mat
+}

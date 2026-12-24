@@ -72,8 +72,11 @@ function drop(slot: { value: THREE.Texture }, keep: THREE.Texture): void {
 }
 
 /** The relief on screen, or null when it goes. `metresToN`: normalized units per metre there. */
+/** `?mountains=0`: the relief without its own light and without painted woods, to compare. */
+export const MOUNTAINS_OFF = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('mountains') === '0' } catch { return false } })()
+
 export function showMountains(dem: CoarseDem | null, picture: Uint8Array | null, metresToN: number): void {
-  if (!dem || !picture) {
+  if (!dem || !picture || MOUNTAINS_OFF) {
     if (!shown) return
     shown = null; shadeKey = ''
     drop(MOUNTAIN.uMtnRelief, FLAT); drop(MOUNTAIN.uMtnShade, LIT)

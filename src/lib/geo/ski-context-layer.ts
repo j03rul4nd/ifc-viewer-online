@@ -15,6 +15,11 @@ import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './ge
 import { groundFrameFor, type LayerMeshOptions } from './osm-scene'
 import type { OsmFeature } from './osm-features'
 import type { Steps } from './steps'
+import { createWoods, markLine, markRing, mask, maskAt, type Mask, type Woods } from './alpine-woods'
+import { mainAxis } from './building-soup'
+import { alpineHouse, isAlpineVillage } from './alpine-houses'
+import { PLATFORM_MIN_M2, buildPlatform, insidePlatform, platformFrom, platformHeight, ringAreaM2 } from './snow-platform'
+import { FOREST, lightForest } from './forest-shader'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { propCapScale } from './scene-budget'
 import { insideOrNearRing, isSkiArea, isSkiResort, skiReplacedBy, type ContextPiste, type SkiContext } from './ski-context'
@@ -31,7 +36,6 @@ import { buildSkiHutsSteps, type HutSpot } from '../ski/ski-huts'
 import { buildSkiSigns } from '../ski/ski-signs'
 import { liftSpec } from '../ski/lift-types'
 import { terraceWall } from './ski-places'
-import { createVegetationLayer, type BuiltVegetation, type PlantedTree, type VegetationPlan } from '../ski/ski-vegetation'
 
 /** Half the side of the relief picture: past it the mountains keep the light of its edge. */
 const RELIEF_HALF_M = 9000
@@ -65,7 +69,8 @@ export interface SkiMapLayer {
   /** Winter on or off by hand; null = on when there is a ski area. */
   setWinter(on: boolean | null): void
   setOverlay(share: number): void
-  setLight(toSun: THREE.Vector3, key: string): void
+  /** `tint`: what the look does to the map's paint; the trees take it too. */
+  setLight(toSun: THREE.Vector3, key: string, tint?: string): void
   /** The painted map's water colour (sRGB), so lakes freeze. */
   setWaterColor(hex: string | null, wood?: string | null): void
   /** After the map's root moved. */
@@ -103,6 +108,10 @@ export function createSkiMapLayer(): SkiMapLayer {
   let colors: Array<string | null> = [null]
   let liftLines: Pt[][] = []
   let woods: Pt[][] = []
+  /** The district's own woods, and what stands or runs in it: no tree there. */
+  let ownWoods: Pt[][] = [], built: Mask | null = null
+  /** Outlines of the great decks a run ends on (snow-platform). */
+  let decks: Pt[][] = []
   let next: Built | null = null
   let shown: Built | null = null
   let prepareMs = 0
@@ -111,6 +120,7 @@ export function createSkiMapLayer(): SkiMapLayer {
   const winter = (): boolean => isSkiResort(data) && (winterAsked ?? true)
   const applyWinter = (): void => {
     SKI_GROUND.uSkiSnow.value = winter() ? 1 : 0
+    FOREST.uFirSnow.value = winter() ? 1 : 0
     SNOW_CAP.uSnowCap.value = winter() ? 0.94 : 0
     shown?.setWinter(winter())
   }
@@ -124,7 +134,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       const k = `${at.lat},${at.lon}`
       if (ski === asked && k === key) return
       asked = ski; key = k
-      data = null; field = null; laid = []; source = []; liftLines = []; woods = []
+      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; decks = []
       if (!isSkiArea(ski)) { applyWinter(); return }
       const t0 = performance.now()
       // The worker sends it done; only a reply from elsewhere is laid out here.
@@ -154,15 +164,21 @@ export function createSkiMapLayer(): SkiMapLayer {
       const t0 = performance.now()
       const f = field, ski = data
       const frame = groundFrameFor(opts)
-      const groundAt = (x: number, z: number): number | null => {
+      const bareAt = (x: number, z: number): number | null => {
         const y = frame.groundZ(anchor.nx + x * anchor.mToN, anchor.ny - z * anchor.mToN) / anchor.mToN
         return Number.isFinite(y) ? y : null
+      }
+      // The decks over the river first: what stands on them stands at their height.
+      const platforms = decks.map((d) => platformFrom(d, bareAt)).filter((d) => d !== null)
+      const groundAt = platforms.length === 0 ? bareAt : (x: number, z: number): number | null => {
+        const on = platforms.find((d) => insidePlatform(d, x, z))
+        return on ? platformHeight(on, x, z) : bareAt(x, z)
       }
       const k = opts.exaggeration && opts.exaggeration > 0 ? opts.exaggeration : 1
       const elevation = { scale: 1 / k, offset: opts.anchorElevationM ?? 0 }
 
       const reliefBox: FieldBox = { minX: -RELIEF_HALF_M, minZ: -RELIEF_HALF_M, maxX: RELIEF_HALF_M, maxZ: RELIEF_HALF_M }
-      const relief = yield* skiReliefSteps({ box: reliefBox, cellM: isMemoryConstrained() ? 50 : 30, groundAt, woods })
+      const relief = yield* skiReliefSteps({ box: reliefBox, cellM: isMemoryConstrained() ? 50 : 30, groundAt, woods: [...woods, ...ownWoods] })
 
       // The model takes the place of the station it stands on (ski-context `skiReplacedBy`).
       const rings: LonLat[][] = plans.map((p) => p.map((v) => {
@@ -209,6 +225,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       if (signs) group.add(signs.mesh)
       yield
       const poles = pistePoles(f, laid, 45, Math.round(1500 * scale), { x: 0, z: 0 })
+      for (const d of platforms) group.add(buildPlatform(d, bareAt))
       const furniture = buildPisteFurniture({
         poles, field: f, groundAt,
         pistes: laid.map((p, i) => ({ ref: source[i].ref, color: colors[p.cls] ?? null, difficulty: source[i].difficulty })),
@@ -217,7 +234,10 @@ export function createSkiMapLayer(): SkiMapLayer {
       })
       if (furniture.group) group.add(furniture.group)
       yield
-      const veg = winter() || woods.length > 0 ? createWoods(woods, f, liftLines, groundAt, elevation, Math.round(FAR_TREES * scale)) : null
+      const veg = winter() || woods.length > 0 ? createWoods({
+        rings: [...woods, ...ownWoods], halfM: FIELD_HALF_M, groundAt, elevation, cap: Math.round(FAR_TREES * scale),
+        blocked: (x, z) => maskAt(built, x, z) || cleared(f, liftLines, x, z),
+      }) : null
       if (veg) { group.add(veg.built.group); veg.update(0, 0, 700) }
 
       const ends = ski.lifts.flatMap((l) => [l.line[0], l.line[l.line.length - 1]]).map(([lon, lat]) => {
@@ -266,7 +286,7 @@ export function createSkiMapLayer(): SkiMapLayer {
 
     setWinter(on) { winterAsked = on; applyWinter() },
     setOverlay(share) { SKI_GROUND.uSkiOverlay.value = Math.min(1, Math.max(0, share)) },
-    setLight(toSun, keyColor) { lightSkiGround(toSun, keyColor) },
+    setLight(toSun, keyColor, tint = '#ffffff') { lightSkiGround(toSun, keyColor); lightForest(toSun, tint) }, // theme-allow-color: 3D scene material
     setWaterColor(hex, wood = null) {
       if (hex) SKI_GROUND.uSkiWater.value.set(hex); else SKI_GROUND.uSkiWater.value.setRGB(-1, -1, -1)
       if (wood) SKI_GROUND.uSkiWood.value.set(wood); else SKI_GROUND.uSkiWood.value.setRGB(-1, -1, -1)
@@ -296,7 +316,18 @@ export function createSkiMapLayer(): SkiMapLayer {
     },
 
     village(features, groundM) {
-      if (!isSkiResort(data)) return features
+      if (!isSkiResort(data)) {
+        const p = features.find((f) => f.kind === 'building')?.ring?.[0], up = p && groundM?.(p.lat, p.lon)
+        return p && up != null && isAlpineVillage(p.lat, p.lon, up) ? alpineFeatures(features, false) : features
+      }
+      {
+        const at = (g: { lat: number; lon: number }): Pt => project(g.lon, g.lat)
+        ownWoods = features.filter(isWood).map((w) => w.ring!.map(at))
+        built = occupied(features, at)
+        const on = features.filter((d) => isDeck(d) && field !== null && carriesRun(field, d.ring!.map(at)))
+        decks = on.map((d) => d.ring!.map(at))
+        if (on.length > 0) { const gone = new Set(on); features = features.filter((d) => !gone.has(d)) }
+      }
       const f = field, halls = new Map<string, number>()
       for (const s of data.stations) {
         if (!s.footprint) continue
@@ -314,9 +345,14 @@ export function createSkiMapLayer(): SkiMapLayer {
 
     update(focus, distanceM) {
       layer.place()
+      FOREST.uFirRound.value.z = 0
+      FOREST.uFirApart.value = shown?.group.parent ? 1 : 0
       if (!shown?.veg || !shown.group.parent) return
       const p = shown.group.worldToLocal(focus.clone())
       if (shown.veg.update(p.x, p.z, distanceM)) shown.stats.trees = shown.veg.built.stats.trees
+      const { x, z, reach } = shown.veg.round
+      const at = shown.group.localToWorld(p.set(x, 0, z)), wx = at.x, wz = at.z
+      FOREST.uFirRound.value.set(wx, wz, shown.group.localToWorld(p.set(x + reach, 0, z)).distanceTo(new THREE.Vector3(wx, p.y, wz)))
     },
 
     stats: () => {
@@ -387,81 +423,37 @@ function cableLines(ski: SkiContext, lifts: BuiltLifts3d): THREE.LineSegments | 
   return out
 }
 
-// ── The woods past the district ───────────────────────────────────────────────
+// ── What the district's own features become in a ski area ─────────────────────
 
-interface Woods { built: BuiltVegetation; update(x: number, z: number, distanceM: number): boolean }
+const isDeck = (f: OsmFeature): boolean => f.kind === 'bridge' && f.widthM === undefined && !!f.ring && f.ring.length >= 4
 
-function createWoods(
-  rings: ReadonlyArray<ReadonlyArray<Pt>>, f: PisteField, lifts: ReadonlyArray<ReadonlyArray<Pt>>,
-  groundAt: (x: number, z: number) => number | null, elevation: { scale: number; offset: number }, cap: number,
-): Woods | null {
-  if (rings.length === 0) return null
-  const half = FIELD_HALF_M, n = 720, cell = (2 * half) / n
-  const wood = new Uint8Array(n * n)
-  for (const ring of rings) {
-    const xs: number[] = []
-    for (let j = 0; j < n; j++) {
-      const z = -half + (j + 0.5) * cell
-      xs.length = 0
-      for (let k = 0, l = ring.length - 1; k < ring.length; l = k++) {
-        const a = ring[l], b = ring[k]
-        if ((a.z > z) !== (b.z > z)) xs.push(a.x + ((z - a.z) / (b.z - a.z)) * (b.x - a.x))
-      }
-      xs.sort((a, b) => a - b)
-      for (let k = 0; k + 1 < xs.length; k += 2) {
-        for (let i = Math.max(0, Math.ceil((xs[k] + half) / cell - 0.5)); i < Math.min(n, (xs[k + 1] + half) / cell - 0.5); i++) {
-          // The district plants its own woods.
-          const x = -half + (i + 0.5) * cell
-          if (Math.abs(x) >= DISTRICT_HALF_M || Math.abs(z) >= DISTRICT_HALF_M) wood[j * n + i] = 1
-        }
-      }
+/** Is there groomed ground somewhere on it? Otherwise it is a bridge like any other. */
+function carriesRun(f: PisteField, ring: Pt[]): boolean {
+  if (ringAreaM2(ring) < PLATFORM_MIN_M2) return false
+  const m = mask(Math.max(...ring.map((p) => Math.max(Math.abs(p.x), Math.abs(p.z)))) + 5, 6)
+  markRing(m, ring)
+  return m.on.some((v, k) => v !== 0 && insidePisteM(f, -m.half + ((k % m.n) + 0.5) * m.cell, -m.half + (Math.floor(k / m.n) + 0.5) * m.cell) > 0)
+}
+
+const isWood = (f: OsmFeature): boolean => f.kind === 'green' && f.style.cover === 'forest' && !!f.ring && f.ring.length >= 3
+
+/** Roads, houses, water and everything else a tree cannot stand on, in the district. */
+function occupied(features: ReadonlyArray<OsmFeature>, at: (g: { lat: number; lon: number }) => Pt): Mask {
+  const m = mask(DISTRICT_HALF_M + 100, 2.5)
+  for (const f of features) {
+    if (f.kind === 'green' || f.kind === 'tree') continue
+    if (!f.ring || f.ring.length < 2) continue
+    const ring = f.ring.map(at)
+    // A way is its centreline and a width; an area is its outline.
+    if (f.widthM !== undefined && f.kind !== 'water') markLine(m, ring, f.widthM / 2 + 2.5)
+    else {
+      markRing(m, ring)
+      // Clear of a house's walls, and of the banks of a river.
+      markLine(m, [...ring, ring[0]], f.kind === 'building' ? 4 : 2.5)
     }
   }
-  const built = createVegetationLayer({ trees: cap, scrub: 1, rocks: 1 })
-  let last: { x: number; z: number; near: number } | null = null
-  return {
-    built,
-    update(x, z, distanceM) {
-      // Only round the view: further off the ground itself is painted as wood from above.
-      const near = Math.min(950, Math.max(300, distanceM * 0.9))
-      if (last && Math.hypot(x - last.x, z - last.z) < near * 0.3 && Math.abs(near - last.near) / last.near < 0.35) return false
-      last = { x, z, near }
-      const reach = near * 1.25
-      let covered = 0
-      const ia = Math.max(0, Math.floor((x - reach + half) / cell)), ib = Math.min(n - 1, Math.floor((x + reach + half) / cell))
-      const ja = Math.max(0, Math.floor((z - reach + half) / cell)), jb = Math.min(n - 1, Math.floor((z + reach + half) / cell))
-      for (let j = ja; j <= jb; j++) for (let i = ia; i <= ib; i++) covered += wood[j * n + i]
-      const gap = Math.max(6.5, Math.sqrt((covered * cell * cell) / cap))
-      const trees: PlantedTree[] = []
-      // A lattice fixed to the ground, each tree shaken off its node: moving the view never moves a tree.
-      for (let j = Math.ceil((z - reach) / gap); j <= (z + reach) / gap && trees.length < cap; j++) {
-        for (let i = Math.ceil((x - reach) / gap); i <= (x + reach) / gap && trees.length < cap; i++) {
-          const u = hash(i, j), v = hash(j + 57, i - 131)
-          const tx = (i + (u - 0.5) * 0.9) * gap, tz = (j + (v - 0.5) * 0.9) * gap
-          const a = Math.floor((tx + half) / cell), b = Math.floor((tz + half) / cell)
-          if (a < 0 || b < 0 || a >= n || b >= n || wood[b * n + a] === 0) continue
-          if ((tx - x) ** 2 + (tz - z) ** 2 > reach * reach || cleared(f, lifts, tx, tz)) continue
-          const g = groundAt(tx, tz)
-          if (g === null) continue
-          // Height in the wood is unmapped: an estimate that falls towards the tree line.
-          const high = Math.min(1, Math.max(0, (g * elevation.scale + elevation.offset - 1700) / 600))
-          trees.push({ lon: tx, lat: tz, species: high > 0.25 ? 'uncinata' : 'sylvestris', heightM: (15 - 7 * high) * (0.75 + 0.5 * v), u })
-        }
-      }
-      // Its `project` takes whatever pair the plan carries: here, metres already.
-      built.update({ trees, scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt })
-      return true
-    },
-  }
+  return m
 }
-
-function hash(i: number, j: number): number {
-  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263)
-  h = Math.imul(h ^ (h >>> 13), 1274126177)
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
-}
-
-// ── What the district's own features become in a ski area ─────────────────────
 
 const UNCLEARED = new Set(['track', 'path', 'bridleway'])
 /** Ways groomers go over in winter; a public street stays a street. */
@@ -478,7 +470,7 @@ export interface ResortKnows {
 
 /** The features as a mountain village has them; `winter` also takes away what lies under the snow. */
 export function alpineFeatures(features: OsmFeature[], winter: boolean, knows?: ResortKnows): OsmFeature[] {
-  const own = knows ? features.map((f) => resortBuilding(f, knows)) : features
+  const own = features.map((f) => (knows ? resortBuilding(f, knows) : alpineHouse(f)))
   return withAlpineRoofs(own).flatMap((f) => {
     // A paved walk nobody mapped, guessed along a river: right in a city, wrong down a ski slope.
     if (f.kind === 'road' && f.id.startsWith('promenade-')) return []
@@ -489,6 +481,8 @@ export function alpineFeatures(features: OsmFeature[], winter: boolean, knows?: 
       if (knows?.piste && GROOMED_OVER.has(f.style.highway ?? '')) return offPiste(f, knows.piste)
     }
     // Woods at the height of a ski lift are conifers unless the map says otherwise.
+    // One hand plants all the woods of a mountain (alpine-woods), in the village and above it.
+    if (knows && isWood(f)) return [{ ...f, style: { ...f.style, plantedApart: true } }]
     if (f.kind === 'green' && f.style.coverShape === undefined) return [{ ...f, style: { ...f.style, coverShape: 'needleleaf' as const } }]
     return [f]
   })
@@ -505,11 +499,7 @@ function resortBuilding(f: OsmFeature, knows: ResortKnows): OsmFeature {
   }
   if (knows.huts.has(f.id)) return { ...f, style: { ...f.style, wallMaterial: f.style.wallMaterial ?? 'wood' } }
   if (f.style.wallMaterial || f.style.wallColor || f.style.monument || f.height.heightM > 24) return f
-  // Walls nobody mapped, as mountain villages have them: boards, stone, or left as they are. An estimate.
-  let h = 7
-  for (let i = 0; i < f.id.length; i++) h = Math.imul(h ^ f.id.charCodeAt(i), 16777619) >>> 0
-  const wall = h % 10 < 4 ? 'wood' : h % 10 < 6 ? 'stone' : null
-  return wall ? { ...f, style: { ...f.style, wallMaterial: wall } } : f
+  return alpineHouse(f)
 }
 
 /** True when an outline turns inwards somewhere, by more than a survey's own error. */
@@ -549,6 +539,16 @@ export function offPiste(f: OsmFeature, inside: (lat: number, lon: number) => nu
  * An estimate, so `roofTagged` stays false; a mapped shape is never touched, nor is
  * anything too big, too tall or too thin to carry one ridge.
  */
+/** Fills most of the box laid along its longest side. */
+function isPlain(ring: ReadonlyArray<{ lat: number; lon: number }>): boolean {
+  const k = Math.cos((ring[0].lat * Math.PI) / 180), at = ring.map((p) => ({ x: (p.lon - ring[0].lon) * k, y: p.lat - ring[0].lat }))
+  const u = mainAxis(at), a = at.map((p) => p.x * u.x + p.y * u.y), b = at.map((p) => p.y * u.x - p.x * u.y)
+  let area = 0
+  for (let i = 0, j = at.length - 1; i < at.length; j = i++) area += at[j].x * at[i].y - at[i].x * at[j].y
+  const box = (Math.max(...a) - Math.min(...a)) * (Math.max(...b) - Math.min(...b))
+  return box > 0 && Math.abs(area) / 2 / box > 0.8
+}
+
 export function withAlpineRoofs(features: OsmFeature[]): OsmFeature[] {
   return features.map((f) => {
     if (f.kind !== 'building' || !f.ring || f.holes?.length || f.style.roofTagged || f.isBuildingPart || f.style.monument) return f
@@ -559,7 +559,8 @@ export function withAlpineRoofs(features: OsmFeature[]): OsmFeature[] {
       area += (f.ring[j].lon - f.ring[0].lon) * kx * (f.ring[i].lat - f.ring[0].lat) * ky - (f.ring[i].lon - f.ring[0].lon) * kx * (f.ring[j].lat - f.ring[0].lat) * ky
     }
     area = Math.abs(area) / 2
-    if (area < 35 || area > 1400) return f
+    // Past that size only a plain block has one roof: a ridge laid over wings comes out bent.
+    if (area < 35 || area > (isPlain(f.ring) ? 2600 : 1100)) return f
     return { ...f, style: { ...f.style, roofShape: 'gabled' as const, roofAngleDeg: 24 } }
   })
 }

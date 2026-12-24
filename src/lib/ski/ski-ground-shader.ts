@@ -15,7 +15,7 @@
 import * as THREE from 'three'
 import type { Steps } from '../geo/steps'
 import { MOUNTAIN, MOUNTAIN_PARS } from '../geo/mountain-relief'
-import { FOREST_PARS } from '../geo/forest-shader'
+import { FOREST, FOREST_PARS, readyForest } from '../geo/forest-shader'
 import { FAR_M, type PisteField } from './piste-field'
 
 export const MAX_SKI_COLORS = 24
@@ -108,7 +108,7 @@ vec3 skiLit( vec3 n, float sunny ) {
 	float d = dot( n, to ) / to.y;
 	d = mix( min( d * 0.62, 0.48 ), d, sunny );
 	vec3 c = mix( vec3( 0.30, 0.415, 0.66 ), vec3( 0.80, 0.835, 0.89 ), smoothstep( -0.10, 1.0, d ) );
-	return mix( c, vec3( 0.992, 0.985, 0.968 ) * mix( vec3( 1.0 ), uSkiKey, 0.16 ), smoothstep( 0.80, 1.62, d ) );
+	return mix( c, vec3( 0.985, 0.978, 0.962 ) * mix( vec3( 1.0 ), uSkiKey, 0.08 ), smoothstep( 0.90, 2.1, d ) );
 }
 // A look dims and warms the map's paint. Snow keeps its white by day and is as dark as the rest at night.
 vec3 skiTint( vec3 tint ) {
@@ -120,7 +120,8 @@ vec3 skiTint( vec3 tint ) {
 vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBase ) {
 	vec3 q = ( uSkiBox * vec4( world, 1.0 ) ).xyz;
 	vec2 m = q.xy;
-	float mpp = max( 1e-3, length( fwidth( m ) ) * 0.71 );
+	vec2 gx = dFdx( m ), gy = dFdy( m );
+	float mpp = max( 1e-3, length( abs( gx ) + abs( gy ) ) * 0.71 );
 	vec2 fuv = ( m - uSkiFieldAt.xy ) * uSkiFieldAt.zw, ruv = ( m - uSkiReliefAt.xy ) * uSkiReliefAt.zw;
 	vec4 in4 = vec4( step( vec2( 0.002 ), fuv ), step( fuv, vec2( 0.998 ) ) );
 	float box = in4.x * in4.y * in4.z * in4.w;
@@ -129,6 +130,10 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	n.y = sqrt( max( 0.05, 1.0 - dot( n, n ) ) );
 	n = vec3( n.x * uSkiEast.x - n.z * uSkiEast.y, n.y, n.x * uSkiEast.y + n.z * uSkiEast.x );
 	n = mtnNormal( world, n );
+	#ifdef SKI_LEVEL
+	// A deck: the ground under it is a river's bed.
+	n = vec3( 0.0, 1.0, 0.0 );
+	#endif
 	float sunny = mtnSun( world );
 	float broad = skiNoise( m / 70.0 ), mid = skiNoise( m / 19.0 );
 	float speck = broad * 0.6 + mid * 0.4;
@@ -158,8 +163,8 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		vec2 p = m / 1.3;
 		bump.xz += ( vec2( skiNoise( p + vec2( 0.4, 0.0 ) ), skiNoise( p + vec2( 0.0, 0.4 ) ) ) - skiNoise( p ) ) * 0.30 * grain;
 	}
-	float carved = 1.0 + 0.16 * clamp( form.b, -1.0, 1.0 ) + 0.09 * clamp( form.a, -1.0, 1.0 );
-	vec3 white = skiLit( normalize( bump ), sunny ) * ( 0.965 + 0.05 * speck ) * carved;
+	float carved = min( 1.06, 1.0 + 0.26 * clamp( form.b, -1.0, 1.0 ) + 0.14 * clamp( form.a, -1.0, 1.0 ) );
+	vec3 white = skiLit( normalize( bump ), sunny ) * ( 0.93 + 0.10 * speck ) * carved;
 
 	// Below the snow the grass is asleep: the same ground, straw instead of green.
 	float lum = dot( ground, vec3( 0.2126, 0.7152, 0.0722 ) );
@@ -189,10 +194,10 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	#endif
 	wood *= ( 1.0 - groomed ) * smoothstep( 0.5, -6.0, inside );
 	if ( wood > 0.02 ) {
-		float away = smoothstep( 210.0, 420.0, distance( world, cameraPosition ) );
+		float away = firPainted( world );
 		vec3 eye = normalize( cameraPosition - world );
 		vec2 south = vec2( -uSkiEast.y, uSkiEast.x );
-		vec4 firsHere = firs( m, vec3( dot( eye.xz, uSkiEast ), dot( eye.xz, south ), eye.y ), vec3( dot( n.xz, uSkiEast ), dot( n.xz, south ), n.y ),
+		vec4 firsHere = firs( m, gx, gy, vec3( dot( eye.xz, uSkiEast ), dot( eye.xz, south ), eye.y ), vec3( dot( n.xz, uSkiEast ), dot( n.xz, south ), n.y ),
 			vec3( dot( uSkiSun.xz, uSkiEast ), dot( uSkiSun.xz, south ), uSkiSun.y ), mpp, wood, snow, mix( 0.35, 1.0, sunny ) );
 		c = mix( c, c * mix( vec3( 1.0 ), vec3( 0.66, 0.74, 0.88 ), snow ), wood * 0.8 * ( 1.0 - away ) );
 		c = mix( c, firsHere.rgb, firsHere.a * away );
@@ -283,7 +288,8 @@ export function attachSkiGround(material: THREE.MeshBasicMaterial, wiring: SkiGr
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
     if (!active) return
-    Object.assign(shader.uniforms, SKI_GROUND, MOUNTAIN)
+    readyForest()
+    Object.assign(shader.uniforms, SKI_GROUND, MOUNTAIN, FOREST)
     if (!shader.fragmentShader.includes(wiring.before)) throw new Error('ski-ground-shader: nowhere to paint')
     shader.fragmentShader = shader.fragmentShader
       .replace(MAIN, (main) => `#define SKI_LIFT ${snowLift(renderer)}\n#ifdef USE_MAP\n#define SKI_MAP_PAINT\n#endif\n${PARS}\n${main}`)

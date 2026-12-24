@@ -4989,7 +4989,7 @@ function* seededTrees(
 ): Steps<PlacedTree[]> {
   const green = features.filter(
     (f) => f.kind === 'green' && f.ring && f.ring.length >= 3
-      && f.style.cover && f.style.cover !== 'bare',
+      && f.style.cover && f.style.cover !== 'bare' && !f.style.plantedApart,
   )
   if (green.length === 0) return []
 
