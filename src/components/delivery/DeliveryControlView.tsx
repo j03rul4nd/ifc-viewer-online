@@ -22,6 +22,7 @@ import {
 import { getRuleLabel, type ValidationIssue } from '../../types'
 import { getRuleRemediation } from '../../i18n/rule-remediation'
 import type { IdsResult } from '../../lib/ids/ids-types'
+import { issueMessage } from '../../lib/issue-message'
 import { issuesToBcfTopics, downloadBcfBlob } from '../../lib/bcf'
 import { idsResultToBcfTopics } from '../../lib/ids/ids-report'
 import { sha256Hex } from '../../lib/certify/canonical'
@@ -106,6 +107,7 @@ export default function DeliveryControlView() {
   const { t: tt, i18n } = useTranslation('delivery' as never)
   const t = tt as unknown as Tf
   const { t: ti } = useTranslation('ids')
+  const { t: tv } = useTranslation('validation')
   // Same setting as the home and pricing pages: a saved choice, else the system.
   const [theme, setTheme] = useState<'light' | 'dark'>(readSiteTheme)
   const toggleTheme = (): void => {
@@ -331,7 +333,7 @@ export default function DeliveryControlView() {
 
   const bcfTopics = (r: Row) => {
     const errors = (r.issues ?? []).filter((i) => i.severity !== 'info').slice(0, 500)
-    const topics = [...issuesToBcfTopics(errors), ...(r.ids ? idsResultToBcfTopics(r.ids, undefined, { locale: lang }) : [])]
+    const topics = [...issuesToBcfTopics(errors, undefined, (m) => issueMessage(m, tv)), ...(r.ids ? idsResultToBcfTopics(r.ids, undefined, { locale: lang }) : [])]
     return topics.map((tp) => ({ ...tp, title: `${r.name} · ${tp.title}` }))
   }
   const downloadBcf = (r: Row): void => {
