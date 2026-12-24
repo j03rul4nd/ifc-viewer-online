@@ -13,7 +13,7 @@ const url = (f: ReturnType<typeof vi.fn>, i = 0) => (f.mock.calls[i] as unknown[
 const quotaBody = {
   plan: 'free', trial: { until: null, active: false, used: 0, limit: 3, days: 14 },
   taste: { compare: { used: 0, limit: 1, remaining: 1 }, fix: { used: 1, limit: 1, remaining: 0 }, frag: { used: 0, limit: 1, remaining: 1 } },
-  retentionDays: 7, killed: { all: false, compare: false, fix: false, frag: false },
+  retentionDays: 7, maxIfcMb: 150, killed: { all: false, compare: false, fix: false, frag: false },
 }
 
 describe('jobs-client account calls (T-412)', () => {
