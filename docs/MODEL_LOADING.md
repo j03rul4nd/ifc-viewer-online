@@ -241,6 +241,8 @@ and the main-thread heap ratio from `performance.memory` when present.
 | Header sniff (1 KB) + fingerprint (3 × 64 KB SHA-256) | main thread, async I/O + `crypto.subtle` |
 | File → bytes for conversion | **parser worker** (the `File` is posted, not its bytes). From 100 MB it is read in pieces, never whole (`ifc-chunks.ts`) |
 | IFC → fragments (`IfcImporter`, web-ifc WASM, single-thread) | `ifc-parser.worker` from `IfcConvertPool` |
+| Faces and outlines inside that conversion | same worker, with our `perf/shell-data.ts` in place of the engine's three slow helpers (same result; the test compares both). After updating `@thatopen/fragments`, run that test first |
+| Compressing the converted model | the browser's own zlib (`frag-deflate.ts`), off the worker's thread; JavaScript only where there is none |
 | Fragments decompress / tiles / LOD / culling / raycast | fragments' own worker pool |
 | Scene attach (pivot, categories, palette, framing) | main thread, one model at a time |
 | GPU upload of streamed tiles | three.js on render, budgeted by fragments |
