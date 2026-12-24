@@ -3,7 +3,7 @@ import type { Affected, AffectedItem } from '../../../../../lib/workspace/round-
 import type { ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { newIssue, type Issue } from '../../../../../lib/workspace/issues/model'
 import { clashT } from '../viewer/clash-strings'
-import { byWho, isClash, plainIssue, toldOf } from './affected'
+import { affectedBy, byWho, isClash, plainIssue, toldOf } from './affected'
 import { groupText, itemText, metres } from './affected-words'
 import { clashTabT } from './strings'
 
@@ -39,5 +39,11 @@ describe('who is affected, on screen', () => {
     expect(toldOf(run, a).groups.map(isClash)).toEqual([true, false, false])
     const i: Issue = newIssue({ title: 't', description: '', assignee: '', projectId: 'x', elements: [{ g: 'b', c: 'IFCBEAM' }, { g: 'wall', c: 'IFCWALL' }] }, 1, 'me', '2026-12-24T00:00:00Z')!
     expect(plainIssue([{ g: 'wall', c: '' }, { g: 'b', c: '' }], 'x', [i])).toBe(i); expect(plainIssue([{ g: 'b', c: '' }], 'x', [i])).toBeUndefined(); expect(plainIssue([{ g: 'wall', c: '' }, { g: 'b', c: '' }], 'x', [{ ...i, status: 'closed' }])).toBeUndefined()
+  })
+  it('a search kept from before: what its own clashes do not have does not cross', () => {
+    const clash = { a: wall, b: pipe(1), kind: 'hard', at: [0, 0, 0] }, r = { ...run, clashes: [clash], affected: [a] } as unknown as ClashRun, got = affectedBy(r, 'a2')!
+    expect(got.items.map((i) => i.x.g)).toEqual(['p1', 'b', 'p3']); expect(got.total).toBe(3); expect(affectedBy(r, 'a2')).toBe(got); expect(affectedBy(r, 's1')).toBeNull()
+    // Of a list that was cut nobody can tell.
+    expect(affectedBy({ ...r, cut: true }, 'a2')).toBe(a)
   })
 })
