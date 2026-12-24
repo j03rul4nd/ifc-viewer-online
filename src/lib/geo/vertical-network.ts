@@ -1020,10 +1020,11 @@ export function* verticalNetworkSteps(
    * too: a merge is one surface. Nothing goes under what it has to clear, and
    * what lies on the ground or below it stays.
    */
-  function easeProfiles(): void {
+  function* easeProfiles(): Steps<void> {
     const nodes: Array<{ z: number; low: number; held: boolean; fixed: boolean; high: number; near: Array<[number, number]> }> = []
     const nodeOf: number[][] = [], byPlace = new Map<string, number[]>()
     for (let w = 0; w < sorted.length; w++) {
+      if (w % 64 === 0) yield
       const { points, stationM } = plans[w].densified, z = solved[w], ground = plans[w].ground
       // A ramp into the ground has been laid out already, by sunk-ways.
       const still = carriedAs[w] !== 'bridge' && carriedAs[w] !== 'floating' && (carriedAs[w] === 'tunnel' || carriedAs[w] === 'trench' || plans[w].hard.some(Boolean))
@@ -1046,7 +1047,9 @@ export function* verticalNetworkSteps(
     }
     // What passes under a deck may come down and not up: the deck was given its
     // clearance over it as it stood.
-    for (const c of crossings) {
+    for (let c0 = 0; c0 < crossings.length; c0++) {
+      if (c0 % 64 === 0) yield
+      const c = crossings[c0]
       const u = wayIndex.get(c.underId), w = wayIndex.get(c.overId)
       if (u === undefined || w === undefined) continue
       const over = plans[w].densified, k = over.stationM.reduce((b, s, i) => (Math.abs(s - c.stationM) < Math.abs(over.stationM[b] - c.stationM) ? i : b), 0)
@@ -1057,6 +1060,7 @@ export function* verticalNetworkSteps(
     // Averaging takes a hand off every crest, and there is where the clearance is
     // needed: so every ramp starts a station further out, its foot too if the
     // street there is nothing but this road.
+    yield
     const wider = nodes.map((n) => {
       if (n.fixed || n.high < Infinity || n.near.length !== 2 || (n.held && n.near.some(([k]) => nodes[k].fixed || nodes[k].near.length !== 2))) return n.z
       return Math.max(n.z, ...n.near.map(([k]) => (nodes[k].held ? -Infinity : nodes[k].z)))
@@ -1064,6 +1068,7 @@ export function* verticalNetworkSteps(
     nodes.forEach((n, i) => { if (wider[i] > n.z) { n.z = wider[i]; n.held = false } })
     const free = nodes.filter((n) => !n.held && n.near.length > 1)
     for (let pass = 0; pass < EASE_PASSES; pass++) {
+      yield
       const next = free.map((n) => {
         let sum = 0, all = 0
         for (const [k, w] of n.near) {
@@ -1092,7 +1097,7 @@ export function* verticalNetworkSteps(
     yield* runPasses()
   }
 
-  easeProfiles()
+  yield* easeProfiles()
 
   // ── Assemble ────────────────────────────────────────────────────────────────
   const assemble = (w: VerticalWay, i: number): SolvedProfile => {
