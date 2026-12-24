@@ -1,25 +1,32 @@
 # La Ronda: working state
 
+## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
+1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
+2. **OBRA-7, OBRA-5 and OBRA-6, mixed as `encargos/CONTRATO-5-6-7.md` says** (it rules over the three briefs). Its ten steps, each one can be shown on its own. The first two are the foundations: no saved photo loses its place, and several IFC fit together or it is said that they do not. The contract goes to `docs/SITE_EVIDENCE.md` before any code.
+3. OBRA-3. 4. OBRA-4. 5. Batches 3 to 7. ("Obra 5" is not "batch 5".)
+
+`HOY-24-DIC.md` no longer rules. Read in `/home/joel/joel/ronda-avances/encargos/`: LEEME-PRIMERO, CONTRATO-5-6-7, OBRA-7-varios-ifc, OBRA-5-lugares, OBRA-6-recorridos, CALIDAD; INVESTIGACION-24-DIC has the sources.
+
+- What the briefs say of the code was read on `6d8c44911`: check it before trusting it. The contract can be made better with a reason, for the same problems.
+- Nothing is edited in `src/lib/geo`: if something is missing there, write to the chat "Mapa 3D IFC Viewer Online".
+- Never "compatible with" a device without a real file of it tried. Nothing with a non-commercial or unclear licence.
+- New local databases may be added behind the switch, without rewriting what is saved.
+- "Para mirar en 10 minutos" is kept up to date.
+- No merge to main, publishing, migration of the server's databases, spending, payments or mail without Joel's yes.
+
 Read after every compaction, in this order: this file, the briefs, `docs/VERSION_ROUND.md` (contract), `git log`.
 
 ## Briefs (Joel, 24 Dec 2026)
 - Order and rules: `/home/joel/joel/ronda-avances/encargos/LEEME-PRIMERO.md`
 - Quality exam: `/home/joel/joel/ronda-avances/encargos/CALIDAD.md`
-- **Today: `/home/joel/joel/ronda-avances/encargos/HOY-24-DIC.md`** (written 24 Dec, 11:55). It rules over the others.
-- Current batch: `/home/joel/joel/ronda-avances/SEGUNDA-TANDA.md` (batch 2)
 - Test material: `/home/joel/joel/ronda-avances/encargos/FUENTES-DE-FOTOS.md`. Everything in `ronda-avances/fotos-prueba/`, outside the repository, 8 GB at most, each thing in `FUENTES.csv`. Nothing with a non-commercial, academic-only or unclear licence.
-- Queue since 24 Dec: 2 → OBRA-1 → OBRA-2 → OBRA-3 → OBRA-4 → 3 → 4 → 5 → 6 → 7 (`encargos/OBRA-*.md`, `encargos/TANDA-*.md`), each read when its turn comes.
 
 Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on payments or mail, deploy cf-worker.
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
-## The order (Joel, 24 Dec 12:46: said again in chat, it rules over any older one)
-1. Finish what is in hand without cutting it.
-2. **Close batch 2 without a fifth round**: fix all that is false or loses data, one pass to simplify, write the real mark and go on.
-3. **The first whole path of the site** (HOY-24-DIC, 2): drop 40 photos of three days, sorted by visit, on the plan of their floor, one beside the model, the photos of a wall from the oldest to the newest.
-4. From there deeper: **OBRA-1 → OBRA-2 → OBRA-3 → OBRA-4 → 3 → 4 → 5 → 6 → 7**. One data contract for the four of the site: `docs/SITE_EVIDENCE.md` in `feat/site-evidence`.
-5. **Final exam of the site: the whole of Schependomlaan**, our result against the table its authors made (`comparison_all weeks.xlsx`), every difference explained: it may be ours or theirs.
-6. Tonight, at the top of the progress page, "Para mirar en 10 minutos": walks, files to drop and a short video.
+## What stays from the morning
+- Batch 2 is closed without a fifth round. The first whole path of the site is done.
+- **Final exam of the site: the whole of Schependomlaan**, our result against the table its authors made (`comparison_all weeks.xlsx`), every difference explained: it may be ours or theirs.
 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
@@ -30,7 +37,7 @@ Joel has no photos or site files: use the list and look for more without asking.
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed. Do not leave it half done |
 | `feat/site-evidence` (#1021), `5a96600e5` | `-ronda-obra` (now detached, only for builds), 3493 stopped | OBRA-1 with the faults of its exam fixed |
-| `feat/site-evidence-2`, `6d8c44911` (pushed up to `bf80704a3`; the last one waits for its types), no PR yet | `-ronda-mapa`, 3492 | OBRA-2 |
+| `feat/site-evidence-2`, `6d8c44911` pushed; on top, the versions of a plan, in hand; no PR yet | `-ronda-mapa`, 3492 | OBRA-2 |
 
 **3471 is the fixed copy that Joel looks at tonight** (scratchpad `noche`, build of `7d8237077`, server pid in `noche.pid`). Do not stop it or change it under Joel. The progress page has "Para mirar en 10 minutos": three walks, tried there on 24 Dec, the folder `ronda-avances/para-probar-esta-noche` and a video of 64 s (`obra/night.mjs` records it again). Placing a project on the map came after that copy.
 
@@ -54,7 +61,6 @@ Left, known: after a decision the next picture takes 5 to 7 s with the computer 
 
 Checks on `8b60c9131`, with `origin/main` of today: types clean, build fine, 5,967 and 6,613 tests of the rest of the app. Two fail, and they fail in `main` too: `revision-tour.test.ts` waits for the old title "nothing uploaded".
 
-Next: OBRA-1 exam (three people, `scratchpad/rev-obra/brief.md`), then OBRA-2.
 Draft PRs waiting for Joel: #997, #998, #1007 to #1011, #1014, #1018 (old BCF), #999 (this).
 
 ## At 14:45
