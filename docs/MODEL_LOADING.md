@@ -239,7 +239,7 @@ and the main-thread heap ratio from `performance.memory` when present.
 |---|---|
 | UI, scheduling, lanes, events, store mirror | main thread (cheap, event-driven) |
 | Header sniff (1 KB) + fingerprint (3 × 64 KB SHA-256) | main thread, async I/O + `crypto.subtle` |
-| File → bytes for conversion | **parser worker** (the `File` is posted, not its bytes) |
+| File → bytes for conversion | **parser worker** (the `File` is posted, not its bytes). From 100 MB it is read in pieces, never whole (`ifc-chunks.ts`) |
 | IFC → fragments (`IfcImporter`, web-ifc WASM, single-thread) | `ifc-parser.worker` from `IfcConvertPool` |
 | Fragments decompress / tiles / LOD / culling / raycast | fragments' own worker pool |
 | Scene attach (pivot, categories, palette, framing) | main thread, one model at a time |
@@ -289,6 +289,9 @@ copy of the fragments is avoided.
   concatenated copy.
 - Job history is pruned (at most 50 finished rows; removed rows after 10 min).
 - Large-conversion workers are recycled; idle workers are reaped.
+- From 150 MB (`VALIDATE_ALONE_BYTES`) the validator uses one worker instead of
+  two and is terminated when idle: each worker holds a copy of the file and a
+  web-ifc heap that never shrinks.
 - Post-load enrichment that parses the IFC again (auto-validation) is deferred
   until the queue is idle, so a burst of loads does not stack WASM parses.
 
@@ -543,7 +546,7 @@ system, not what was proposed.
 | **SharedArrayBuffer** | Never required by the loading engine. `crossOriginIsolated` is probed and shown in the Advanced view. COOP/COEP come from `coi-serviceworker` (D-07). The parser copies a SAB-backed result into a plain, transferable buffer. | Zero-copy progress counters or cancel flags readable during a synchronous WASM loop. | Medium | Requires COOP/COEP; `credentialless` is Chromium-only | Not isolated before the service worker controls the page. `require-corp` blocks third-party assets. | **Opportunistic only.** Feature-detect, never require. |
 | **Atomics** | Not used. | Poll a cancel flag inside a custom geometry loop, or `Atomics.wait` in workers. | Medium | Same as SAB | IfcImporter's synchronous loops poll nothing, so there is no benefit without a custom loop. | **Defer** until a custom `StreamMeshes` loop exists (§13). |
 | **Transferable ArrayBuffers** | Fragments come back from the worker transferred, with no copy when the view spans its buffer. They are written to OPFS **then** transferred into the fragments worker (`loadFragments(ArrayBuffer)` detaches). SDK bytes are transferred host → iframe. | Zero-copy handoffs. | Low | Universal | A detached buffer reads as 0 bytes. | **Keep.** Ownership rules are codified in `ifc-source.ts`: the cache write completes before attach, and `saveCacheEntry` refuses 0-byte fragments. |
-| **Posting `File` to workers** | **Adopted.** The pool posts the `File` handle and the worker reads it. The main thread never materialises the IFC during conversion. The registry copy is read once, at commit. | Main-heap peak during conversion drops from 2× to 0× the IFC. No synchronous whole-file copy. | Low | Universal (structured clone of `File`/`Blob`) | The worker still holds the whole file, because web-ifc needs it in its heap. | **Done.** Next: the registry keeps `Blob` handles instead of `ArrayBuffer`s (§13). |
+| **Posting `File` to workers** | **Adopted.** The pool posts the `File` handle and the worker reads it. The main thread never materialises the IFC during conversion. The registry copy is read once, at commit. | Main-heap peak during conversion drops from 2× to 0× the IFC. No synchronous whole-file copy. | Low | Universal (structured clone of `File`/`Blob`) | Below 100 MB the worker reads the whole file and web-ifc copies it into its heap. From 100 MB web-ifc asks for the pieces it needs (`readCallback`, answered with `FileReaderSync`), so only its own copy exists; the output is byte for byte the same. | **Done.** Next: the registry keeps `Blob` handles instead of `ArrayBuffer`s (§13). |
 | **Transferable streams** | Not used. | Pipe fetch → worker. | Low | **Not Safari** (DataCloneError) | Breaks on Safari. | **Avoid.** Download on the main thread with streamed progress, then post the resulting `File`. |
 | **OffscreenCanvas** | Not used for the viewer. Used for image decoding in `geo-terrain`. | Rendering off the main thread. | Very high: OBC and fragments are main-thread three.js | Baseline 2023; WebGL in workers varies on Safari | Would fork the whole viewer. | **No** for the viewer. |
 | **IndexedDB** | Not used for IFC (OPFS, D-03). The COPC point-cloud node cache uses it. | Small records and metadata. | Low | Universal | Slow for large binaries (one report: 100 MB write ≈ 850 ms vs ≈ 90 ms in OPFS). | **Metadata only.** |
