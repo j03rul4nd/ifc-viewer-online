@@ -87,7 +87,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Gratis e anteprima', h2: 'Cosa funziona oggi e cosa è in anteprima',
           cols: [
-            { h: 'Gratis, disponibile oggi', items: ['Aprire e verificare qualsiasi IFC nel browser, senza caricare nulla', 'I tuoi file IDS 1.0 e 44 regole con Health Score', 'Importazione ed esportazione BCF, confronto tra versioni', 'Le [guide di correzione](fix) di ogni regola'] },
+            { h: 'Gratis, disponibile oggi', items: ['Aprire e verificare qualsiasi IFC nel browser, senza caricare nulla', 'I tuoi file IDS 1.0 e 45 regole con Health Score', 'Importazione ed esportazione BCF, confronto tra versioni', 'Le [guide di correzione](fix) di ogni regola'] },
             { h: 'Piano Reception, in anteprima', items: ['Link dei requisiti con versioni per stato ISO 19650', 'Coda delle consegne con accettazione o restituzione motivata', 'Scheda fornitore e registro con hash concatenato', 'Pagina per il committente e report settimanale'] },
           ],
         },
@@ -172,7 +172,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Gratis e anteprima', h2: 'Cosa funziona oggi e cosa è in anteprima',
           cols: [
-            { h: 'Gratis, disponibile oggi', items: ['Aprire e federare più file IFC nel browser', 'Verificare ogni modello con il tuo IDS 1.0 e 44 regole', 'Importazione ed esportazione BCF, confronto tra versioni', 'Le [guide di correzione](fix) di ogni regola'] },
+            { h: 'Gratis, disponibile oggi', items: ['Aprire e federare più file IFC nel browser', 'Verificare ogni modello con il tuo IDS 1.0 e 45 regole', 'Importazione ed esportazione BCF, confronto tra versioni', 'Le [guide di correzione](fix) di ogni regola'] },
             { h: 'Piano Project, in anteprima', items: ['Libreria di regole aziendale con approvazione', 'Clash detection tra discipline', 'Segnalazioni condivise con correzione suggerita, blocco di pubblicazione', 'Aggiornamenti per il committente per fase'] },
           ],
         },

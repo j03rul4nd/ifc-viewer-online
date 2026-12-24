@@ -87,7 +87,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Gratuit et aperçu', h2: 'Ce qui fonctionne aujourd’hui et ce qui est en aperçu',
           cols: [
-            { h: 'Gratuit, disponible aujourd’hui', items: ['Ouvrir et vérifier n’importe quel IFC dans le navigateur, sans rien téléverser', 'Vos fichiers IDS 1.0 et 44 règles avec un Health Score', 'Import et export BCF, comparaison de versions', 'Les [guides de correction](fix) de chaque règle'] },
+            { h: 'Gratuit, disponible aujourd’hui', items: ['Ouvrir et vérifier n’importe quel IFC dans le navigateur, sans rien téléverser', 'Vos fichiers IDS 1.0 et 45 règles avec un Health Score', 'Import et export BCF, comparaison de versions', 'Les [guides de correction](fix) de chaque règle'] },
             { h: 'Offre Reception, en aperçu', items: ['Lien d’exigences avec versions par statut ISO 19650', 'File de livraisons avec acceptation ou renvoi motivé', 'Fiche fournisseur et journal avec hachage chaîné', 'Page maître d’ouvrage et rapport hebdomadaire'] },
           ],
         },
@@ -172,7 +172,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Gratuit et aperçu', h2: 'Ce qui fonctionne aujourd’hui et ce qui est en aperçu',
           cols: [
-            { h: 'Gratuit, disponible aujourd’hui', items: ['Ouvrir et fédérer plusieurs fichiers IFC dans le navigateur', 'Vérifier chaque modèle avec votre IDS 1.0 et 44 règles', 'Import et export BCF, comparaison de versions', 'Les [guides de correction](fix) de chaque règle'] },
+            { h: 'Gratuit, disponible aujourd’hui', items: ['Ouvrir et fédérer plusieurs fichiers IFC dans le navigateur', 'Vérifier chaque modèle avec votre IDS 1.0 et 45 règles', 'Import et export BCF, comparaison de versions', 'Les [guides de correction](fix) de chaque règle'] },
             { h: 'Offre Project, en aperçu', items: ['Bibliothèque de règles de l’entreprise avec approbation', 'Détection de conflits entre disciplines', 'Problèmes partagés avec correction suggérée, contrôle avant publication', 'Points d’avancement client par phase'] },
           ],
         },

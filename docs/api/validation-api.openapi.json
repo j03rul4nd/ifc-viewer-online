@@ -4,7 +4,7 @@
     "title": "IFC Viewer Online — Validation API",
     "version": "1.0.0-preview",
     "summary": "Validate IFC models from your own pipeline, get signed webhooks back, export results for Power BI.",
-    "description": "Preview: this API is designed and documented but not switched on. Base URL and keys are given to pilot accounts. Every request needs `Authorization: Bearer <API key>`. Results are the same as the free browser validator (44 rules, Health Score 0-100) plus your IDS / house profile.",
+    "description": "Preview: this API is designed and documented but not switched on. Base URL and keys are given to pilot accounts. Every request needs `Authorization: Bearer <API key>`. Results are the same as the free browser validator (45 rules, Health Score 0-100) plus your IDS / house profile.",
     "license": { "name": "Proprietary" }
   },
   "servers": [{ "url": "{apiBase}", "variables": { "apiBase": { "default": "https://api.example.test", "description": "Given to your account when the API opens." } } }],

@@ -221,7 +221,7 @@ export const copy: LangCopy = {
       },
       faq: [
         ['L’informe de {{price.report.single}} ja està disponible?', 'És en accés anticipat, sense pagament. La comprovació i el certificat imprimible ja funcionen gratis al [validador](validator).'],
-        ['Quines regles es comproven?', 'Les 44 regles bàsiques de qualitat del validador, més qualsevol fitxer IDS que carregueu, com el del client.'],
+        ['Quines regles es comproven?', 'Les 45 regles bàsiques de qualitat del validador, més qualsevol fitxer IDS que carregueu, com el del client.'],
         ['Entrego a diversos clients cada mes.', 'Aleshores us convé més Pro o, si també rebeu models d’altres, el [control d’entregues IFC](delivery).'],
       ],
       capture: { h2: 'Obteniu l’informe quan s’obri', p: 'Deixeu el correu i us avisarem quan l’informe allotjat estigui disponible, amb el primer gratuït per accés anticipat.' },

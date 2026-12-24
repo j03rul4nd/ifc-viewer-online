@@ -133,7 +133,7 @@ const en: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Everything in your browser",
-      "note": "Viewer, sections, measuring, comparing, Health Score with 44 rules, IDS 1.0, BCF, export, embed SDK. No account and no limits; files are not uploaded unless you choose to. Free forever."
+      "note": "Viewer, sections, measuring, comparing, Health Score with 45 rules, IDS 1.0, BCF, export, embed SDK. No account and no limits; files are not uploaded unless you choose to. Free forever."
     },
     "storage": {
       "label": "Kept online, in the EU",
@@ -225,7 +225,7 @@ const en: PricingCopy = {
       },
       {
         "q": "Will the free viewer stay free?",
-        "a": "Yes. Everything that runs in your browser stays free, with no limits: viewer, measuring, sections, comparing, Health Score, 44 rules, IDS 1.0, BCF, export and the SDK. Paid plans only add what needs our servers or works across a team."
+        "a": "Yes. Everything that runs in your browser stays free, with no limits: viewer, measuring, sections, comparing, Health Score, 45 rules, IDS 1.0, BCF, export and the SDK. Paid plans only add what needs our servers or works across a team."
       },
       {
         "q": "Can I pay today?",
@@ -341,7 +341,7 @@ const es: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Todo en tu navegador",
-      "note": "Visor, secciones, medición, comparación, Health Score con 44 reglas, IDS 1.0, BCF, exportación y SDK para incrustar. Sin cuenta y sin límites; los archivos no se suben salvo que tú lo elijas. Gratis para siempre."
+      "note": "Visor, secciones, medición, comparación, Health Score con 45 reglas, IDS 1.0, BCF, exportación y SDK para incrustar. Sin cuenta y sin límites; los archivos no se suben salvo que tú lo elijas. Gratis para siempre."
     },
     "storage": {
       "label": "Guardado en línea, en la UE",
@@ -433,7 +433,7 @@ const es: PricingCopy = {
       },
       {
         "q": "¿El visor gratuito seguirá siendo gratis?",
-        "a": "Sí. Todo lo que corre en tu navegador sigue gratis y sin límites: visor, medición, secciones, comparación, Health Score, 44 reglas, IDS 1.0, BCF, exportación y el SDK. Los planes de pago solo añaden lo que necesita nuestros servidores o funciona en equipo."
+        "a": "Sí. Todo lo que corre en tu navegador sigue gratis y sin límites: visor, medición, secciones, comparación, Health Score, 45 reglas, IDS 1.0, BCF, exportación y el SDK. Los planes de pago solo añaden lo que necesita nuestros servidores o funciona en equipo."
       },
       {
         "q": "¿Puedo pagar hoy?",
@@ -549,7 +549,7 @@ const de: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Alles im Browser",
-      "note": "Viewer, Schnitte, Messen, Vergleichen, Health Score mit 44 Regeln, IDS 1.0, BCF, Export, Embed-SDK. Ohne Konto und ohne Limits; Dateien werden nur hochgeladen, wenn Sie es wollen. Dauerhaft kostenlos."
+      "note": "Viewer, Schnitte, Messen, Vergleichen, Health Score mit 45 Regeln, IDS 1.0, BCF, Export, Embed-SDK. Ohne Konto und ohne Limits; Dateien werden nur hochgeladen, wenn Sie es wollen. Dauerhaft kostenlos."
     },
     "storage": {
       "label": "Online gespeichert, in der EU",
@@ -641,7 +641,7 @@ const de: PricingCopy = {
       },
       {
         "q": "Bleibt der kostenlose Viewer kostenlos?",
-        "a": "Ja. Alles, was im Browser läuft, bleibt kostenlos und ohne Limits: Viewer, Messen, Schnitte, Vergleichen, Health Score, 44 Regeln, IDS 1.0, BCF, Export und das SDK. Bezahlte Pläne ergänzen nur, was unsere Server braucht oder im Team funktioniert."
+        "a": "Ja. Alles, was im Browser läuft, bleibt kostenlos und ohne Limits: Viewer, Messen, Schnitte, Vergleichen, Health Score, 45 Regeln, IDS 1.0, BCF, Export und das SDK. Bezahlte Pläne ergänzen nur, was unsere Server braucht oder im Team funktioniert."
       },
       {
         "q": "Kann ich heute zahlen?",
@@ -757,7 +757,7 @@ const fr: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Tout dans votre navigateur",
-      "note": "Visionneuse, coupes, mesures, comparaison, Health Score avec 44 règles, IDS 1.0, BCF, export, SDK d’intégration. Sans compte ni limite ; les fichiers ne sont pas envoyés, sauf si vous le choisissez. Gratuit pour toujours."
+      "note": "Visionneuse, coupes, mesures, comparaison, Health Score avec 45 règles, IDS 1.0, BCF, export, SDK d’intégration. Sans compte ni limite ; les fichiers ne sont pas envoyés, sauf si vous le choisissez. Gratuit pour toujours."
     },
     "storage": {
       "label": "Conservé en ligne, dans l’UE",
@@ -849,7 +849,7 @@ const fr: PricingCopy = {
       },
       {
         "q": "La visionneuse gratuite restera-t-elle gratuite ?",
-        "a": "Oui. Tout ce qui tourne dans votre navigateur reste gratuit et sans limite : visionneuse, mesures, coupes, comparaison, Health Score, 44 règles, IDS 1.0, BCF, export et le SDK. Les offres payantes n’ajoutent que ce qui demande nos serveurs ou fonctionne en équipe."
+        "a": "Oui. Tout ce qui tourne dans votre navigateur reste gratuit et sans limite : visionneuse, mesures, coupes, comparaison, Health Score, 45 règles, IDS 1.0, BCF, export et le SDK. Les offres payantes n’ajoutent que ce qui demande nos serveurs ou fonctionne en équipe."
       },
       {
         "q": "Puis-je payer aujourd’hui ?",
@@ -965,7 +965,7 @@ const pt: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Tudo no seu navegador",
-      "note": "Visualizador, cortes, medição, comparação, Health Score com 44 regras, IDS 1.0, BCF, exportação, SDK de incorporação. Sem conta e sem limites; os arquivos não são enviados, a menos que você queira. Gratuito para sempre."
+      "note": "Visualizador, cortes, medição, comparação, Health Score com 45 regras, IDS 1.0, BCF, exportação, SDK de incorporação. Sem conta e sem limites; os arquivos não são enviados, a menos que você queira. Gratuito para sempre."
     },
     "storage": {
       "label": "Guardado online, na UE",
@@ -1057,7 +1057,7 @@ const pt: PricingCopy = {
       },
       {
         "q": "O visualizador gratuito vai continuar gratuito?",
-        "a": "Sim. Tudo o que roda no navegador continua gratuito e sem limites: visualizador, medição, cortes, comparação, Health Score, 44 regras, IDS 1.0, BCF, exportação e o SDK. Os planos pagos só adicionam o que precisa dos nossos servidores ou funciona em equipe."
+        "a": "Sim. Tudo o que roda no navegador continua gratuito e sem limites: visualizador, medição, cortes, comparação, Health Score, 45 regras, IDS 1.0, BCF, exportação e o SDK. Os planos pagos só adicionam o que precisa dos nossos servidores ou funciona em equipe."
       },
       {
         "q": "Posso pagar hoje?",
@@ -1173,7 +1173,7 @@ const it: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Tutto nel tuo browser",
-      "note": "Visualizzatore, sezioni, misure, confronto, Health Score con 44 regole, IDS 1.0, BCF, esportazione, SDK per l’embed. Senza account e senza limiti; i file non vengono caricati, a meno che non lo scelga tu. Gratis per sempre."
+      "note": "Visualizzatore, sezioni, misure, confronto, Health Score con 45 regole, IDS 1.0, BCF, esportazione, SDK per l’embed. Senza account e senza limiti; i file non vengono caricati, a meno che non lo scelga tu. Gratis per sempre."
     },
     "storage": {
       "label": "Conservato online, nell’UE",
@@ -1265,7 +1265,7 @@ const it: PricingCopy = {
       },
       {
         "q": "Il visualizzatore gratuito resterà gratuito?",
-        "a": "Sì. Tutto ciò che gira nel browser resta gratis e senza limiti: visualizzatore, misure, sezioni, confronto, Health Score, 44 regole, IDS 1.0, BCF, esportazione e l’SDK. I piani a pagamento aggiungono solo ciò che richiede i nostri server o funziona in team."
+        "a": "Sì. Tutto ciò che gira nel browser resta gratis e senza limiti: visualizzatore, misure, sezioni, confronto, Health Score, 45 regole, IDS 1.0, BCF, esportazione e l’SDK. I piani a pagamento aggiungono solo ciò che richiede i nostri server o funziona in team."
       },
       {
         "q": "Posso pagare oggi?",
@@ -1381,7 +1381,7 @@ const ca: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Tot al teu navegador",
-      "note": "Visor, seccions, mesurament, comparació, Health Score amb 44 regles, IDS 1.0, BCF, exportació i SDK per incrustar. Sense compte i sense límits; els fitxers no es pugen si tu no ho decideixes. Gratuït per sempre."
+      "note": "Visor, seccions, mesurament, comparació, Health Score amb 45 regles, IDS 1.0, BCF, exportació i SDK per incrustar. Sense compte i sense límits; els fitxers no es pugen si tu no ho decideixes. Gratuït per sempre."
     },
     "storage": {
       "label": "Desat en línia, a la UE",
@@ -1473,7 +1473,7 @@ const ca: PricingCopy = {
       },
       {
         "q": "El visor gratuït continuarà sent gratuït?",
-        "a": "Sí. Tot el que funciona al navegador continua gratuït i sense límits: visor, mesurament, seccions, comparació, Health Score, 44 regles, IDS 1.0, BCF, exportació i l’SDK. Els plans de pagament només afegeixen el que necessita els nostres servidors o funciona en equip."
+        "a": "Sí. Tot el que funciona al navegador continua gratuït i sense límits: visor, mesurament, seccions, comparació, Health Score, 45 regles, IDS 1.0, BCF, exportació i l’SDK. Els plans de pagament només afegeixen el que necessita els nostres servidors o funciona en equip."
       },
       {
         "q": "Puc pagar avui?",
@@ -1589,7 +1589,7 @@ const zh: PricingCopy = {
   "rows": {
     "browser": {
       "label": "浏览器中的一切",
-      "note": "查看器、剖切、测量、比较、含 44 条规则的 Health Score、IDS 1.0、BCF、导出、嵌入 SDK。无需账号，不限次数；除非你选择上传，否则文件不会上传。永久免费。"
+      "note": "查看器、剖切、测量、比较、含 45 条规则的 Health Score、IDS 1.0、BCF、导出、嵌入 SDK。无需账号，不限次数；除非你选择上传，否则文件不会上传。永久免费。"
     },
     "storage": {
       "label": "在线保存于欧盟",
@@ -1681,7 +1681,7 @@ const zh: PricingCopy = {
       },
       {
         "q": "免费查看器会一直免费吗？",
-        "a": "会。在浏览器中运行的一切都保持免费且不限次数：查看器、测量、剖切、比较、Health Score、44 条规则、IDS 1.0、BCF、导出和 SDK。付费方案只增加需要我们服务器或团队协作的功能。"
+        "a": "会。在浏览器中运行的一切都保持免费且不限次数：查看器、测量、剖切、比较、Health Score、45 条规则、IDS 1.0、BCF、导出和 SDK。付费方案只增加需要我们服务器或团队协作的功能。"
       },
       {
         "q": "现在可以付费吗？",
@@ -1797,7 +1797,7 @@ const ja: PricingCopy = {
   "rows": {
     "browser": {
       "label": "ブラウザでできるすべて",
-      "note": "ビューア、断面、計測、比較、44 ルールの Health Score、IDS 1.0、BCF、エクスポート、埋め込み SDK。アカウント不要、制限なし。ご自身で選ばない限り、ファイルはアップロードされません。ずっと無料。"
+      "note": "ビューア、断面、計測、比較、45 ルールの Health Score、IDS 1.0、BCF、エクスポート、埋め込み SDK。アカウント不要、制限なし。ご自身で選ばない限り、ファイルはアップロードされません。ずっと無料。"
     },
     "storage": {
       "label": "EU 内でオンライン保管",
@@ -1889,7 +1889,7 @@ const ja: PricingCopy = {
       },
       {
         "q": "無料のビューアはずっと無料ですか？",
-        "a": "はい。ブラウザで動くものはすべて無料・無制限のままです：ビューア、計測、断面、比較、Health Score、44 ルール、IDS 1.0、BCF、エクスポート、SDK。有料プランは当社サーバーが必要なものやチームで使う機能だけを追加します。"
+        "a": "はい。ブラウザで動くものはすべて無料・無制限のままです：ビューア、計測、断面、比較、Health Score、45 ルール、IDS 1.0、BCF、エクスポート、SDK。有料プランは当社サーバーが必要なものやチームで使う機能だけを追加します。"
       },
       {
         "q": "今すぐ支払えますか？",
@@ -2005,7 +2005,7 @@ const th: PricingCopy = {
   "rows": {
     "browser": {
       "label": "ทุกอย่างในเบราว์เซอร์ของคุณ",
-      "note": "โปรแกรมดู, ภาพตัด, การวัด, การเปรียบเทียบ, Health Score 44 กฎ, IDS 1.0, BCF, การส่งออก, SDK สำหรับฝัง ไม่ต้องมีบัญชีและไม่จำกัด ไฟล์จะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง ฟรีตลอดไป"
+      "note": "โปรแกรมดู, ภาพตัด, การวัด, การเปรียบเทียบ, Health Score 45 กฎ, IDS 1.0, BCF, การส่งออก, SDK สำหรับฝัง ไม่ต้องมีบัญชีและไม่จำกัด ไฟล์จะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง ฟรีตลอดไป"
     },
     "storage": {
       "label": "เก็บออนไลน์ใน EU",
@@ -2097,7 +2097,7 @@ const th: PricingCopy = {
       },
       {
         "q": "โปรแกรมดูฟรีจะฟรีต่อไปไหม?",
-        "a": "ใช่ ทุกอย่างที่ทำงานในเบราว์เซอร์ยังคงฟรีและไม่จำกัด: โปรแกรมดู การวัด ภาพตัด การเปรียบเทียบ Health Score 44 กฎ IDS 1.0 BCF การส่งออก และ SDK แผนแบบชำระเงินเพิ่มเฉพาะสิ่งที่ต้องใช้เซิร์ฟเวอร์ของเราหรือทำงานเป็นทีม"
+        "a": "ใช่ ทุกอย่างที่ทำงานในเบราว์เซอร์ยังคงฟรีและไม่จำกัด: โปรแกรมดู การวัด ภาพตัด การเปรียบเทียบ Health Score 45 กฎ IDS 1.0 BCF การส่งออก และ SDK แผนแบบชำระเงินเพิ่มเฉพาะสิ่งที่ต้องใช้เซิร์ฟเวอร์ของเราหรือทำงานเป็นทีม"
       },
       {
         "q": "ชำระเงินวันนี้ได้ไหม?",

@@ -53,7 +53,7 @@ export const HOME_GUIDE: Partial<Record<HomeLang, HomeGuide>> = {
       },
       {
         q: '¿Qué incluye el visor IFC gratuito?',
-        a: 'Ver, medir, seccionar, sacar plantas, comprobar el modelo con 44 reglas y exportar a IFC o GLB, gratis y sin límite de tiempo. Todo lo que funciona en el navegador seguirá siendo gratis; los planes de pago solo añaden lo que necesita nuestros servidores, como almacenamiento en la UE y enlaces para tu cliente.',
+        a: 'Ver, medir, seccionar, sacar plantas, comprobar el modelo con 45 reglas y exportar a IFC o GLB, gratis y sin límite de tiempo. Todo lo que funciona en el navegador seguirá siendo gratis; los planes de pago solo añaden lo que necesita nuestros servidores, como almacenamiento en la UE y enlaces para tu cliente.',
         link: { to: 'pricing', text: 'Comparar planes y precios' },
       },
       {
@@ -79,7 +79,7 @@ export const HOME_GUIDE: Partial<Record<HomeLang, HomeGuide>> = {
       },
       {
         q: 'Was kann der kostenlose IFC Viewer?',
-        a: 'Modelle ansehen, messen, schneiden, Grundrisse anzeigen, mit 44 Regeln prüfen und als IFC oder GLB exportieren – kostenlos und ohne Zeitlimit. Alles, was im Browser läuft, bleibt kostenlos; bezahlte Pläne ergänzen nur, was unsere Server braucht, etwa Speicher in der EU und Links für Ihren Auftraggeber.',
+        a: 'Modelle ansehen, messen, schneiden, Grundrisse anzeigen, mit 45 Regeln prüfen und als IFC oder GLB exportieren – kostenlos und ohne Zeitlimit. Alles, was im Browser läuft, bleibt kostenlos; bezahlte Pläne ergänzen nur, was unsere Server braucht, etwa Speicher in der EU und Links für Ihren Auftraggeber.',
         link: { to: 'pricing', text: 'Preise und Pläne vergleichen' },
       },
       {
@@ -105,7 +105,7 @@ export const HOME_GUIDE: Partial<Record<HomeLang, HomeGuide>> = {
       },
       {
         q: 'Que fait la visionneuse IFC gratuite ?',
-        a: 'Visualiser, mesurer, couper, afficher les plans d’étage, contrôler la maquette avec 44 règles et exporter en IFC ou en GLB, gratuitement et sans limite de durée. Tout ce qui s’exécute dans le navigateur reste gratuit ; les offres payantes n’ajoutent que ce qui demande nos serveurs, comme le stockage dans l’UE et les liens pour votre client.',
+        a: 'Visualiser, mesurer, couper, afficher les plans d’étage, contrôler la maquette avec 45 règles et exporter en IFC ou en GLB, gratuitement et sans limite de durée. Tout ce qui s’exécute dans le navigateur reste gratuit ; les offres payantes n’ajoutent que ce qui demande nos serveurs, comme le stockage dans l’UE et les liens pour votre client.',
         link: { to: 'pricing', text: 'Comparer les offres' },
       },
       {

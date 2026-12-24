@@ -92,7 +92,7 @@ const it: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score con un problema evidenziato sul modello', caption: 'Clicchi su un problema e si illumina sul modello. Cattura reale.' },
       close: [
-        'Il punteggio viene da 44 regole che girano nel tuo browser. Il file non viene mai caricato.',
+        'Il punteggio viene da 45 regole che girano nel tuo browser. Il file non viene mai caricato.',
         'Il rapporto a pagamento aggiunge un documento firmato per il cliente, la verifica rispetto ai tuoi requisiti e uno storico per consegna. È in accesso anticipato e non è in vendita. Ti scrivo una volta quando apre.',
       ],
       ps: 'P.S. Per chi controlli i modelli: un cliente, un BEP, il tuo controllo qualità? Cambia quali regole contano.',
@@ -206,7 +206,7 @@ const it: LangPack = {
       pre: 'Leggere l’Health Score in due minuti, e le tre correzioni da fare prima.',
       open: [
         'Hai appena validato il tuo primo modello qui. Grazie per averlo provato su un file vero.',
-        'Il numero in alto è un riassunto, non un voto. Viene da 44 regole che sono girate sul tuo modello, nel tuo browser.',
+        'Il numero in alto è un riassunto, non un voto. Viene da 45 regole che sono girate sul tuo modello, nel tuo browser.',
         'La parte utile è sotto: quali regole falliscono, e su quanti elementi.',
       ],
       stepsTitle: 'Due minuti, oggi:',

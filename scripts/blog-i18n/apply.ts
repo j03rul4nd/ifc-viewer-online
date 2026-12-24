@@ -106,7 +106,7 @@ const dropped = relinkSections(out.filter((p) => !current.has(p.slug) || manifes
 
 // ── Write it as readable TypeScript ─────────────────────────────────────────
 // Small objects stay on one line, the way blog-posts.ts is written — which
-// also keeps `{ value: 44, …, label: '… rules' }` greppable by rule-count.test.
+// also keeps `{ value: 45, …, label: '… rules' }` greppable by rule-count.test.
 
 const IDENT = /^[A-Za-z_$][\w$]*$/
 function toTs(value: unknown, indent: string): string {

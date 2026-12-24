@@ -92,7 +92,7 @@ const de: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score mit einem markierten Befund am Modell', caption: 'Klick auf einen Befund, und er leuchtet am Modell auf. Echter Screenshot.' },
       close: [
-        'Der Score stammt aus 44 Regeln, die in deinem Browser laufen. Die Datei wird nie hochgeladen.',
+        'Der Score stammt aus 45 Regeln, die in deinem Browser laufen. Die Datei wird nie hochgeladen.',
         'Der kostenpflichtige Bericht ergänzt ein signiertes Dokument für den Auftraggeber, die Prüfung gegen deine eigenen Anforderungen und einen Verlauf pro Lieferung. Das ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet.',
       ],
       ps: 'PS: Für wen prüfst du Modelle: einen Auftraggeber, einen BAP, deine eigene Qualitätskontrolle? Das ändert, welche Regeln zählen.',
@@ -206,7 +206,7 @@ const de: LangPack = {
       pre: 'Den Health Score in zwei Minuten lesen, und die drei Korrekturen zuerst.',
       open: [
         'Du hast gerade dein erstes Modell hier geprüft. Danke, dass du es mit einer echten Datei versucht hast.',
-        'Die Zahl oben ist eine Zusammenfassung, keine Schulnote. Sie stammt aus 44 Regeln, die auf deinem Modell gelaufen sind, in deinem Browser.',
+        'Die Zahl oben ist eine Zusammenfassung, keine Schulnote. Sie stammt aus 45 Regeln, die auf deinem Modell gelaufen sind, in deinem Browser.',
         'Das Nützliche steht darunter: welche Regeln scheitern, und an wie vielen Elementen.',
       ],
       stepsTitle: 'Zwei Minuten, heute:',

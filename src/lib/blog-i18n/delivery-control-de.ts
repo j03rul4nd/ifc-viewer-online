@@ -88,7 +88,7 @@ const T: DeliveryControlText = {
     relReview: 'Der Empfangsbereich in der Vorschau: Posteingang, Entscheidungen und ein Protokoll für das ganze Team.',
     relCriteria: 'Wie Sie Abnahmekriterien formulieren, denen beide Seiten vor der ersten Lieferung zustimmen.',
     relIds: 'Eine kurze IDS, die Sie heute an Nachunternehmer schicken können, mit Beispieldatei.',
-    toolWhy: 'Ein einzelnes Modell mit allen 44 Regeln prüfen und jedes Problem in 3D sehen.',
+    toolWhy: 'Ein einzelnes Modell mit allen 45 Regeln prüfen und jedes Problem in 3D sehen.',
   },
   ids: {
     title: 'Eine IDS, die Ihre Nachunternehmer wirklich erfüllen können (mit Beispieldatei)',
@@ -171,7 +171,7 @@ const T: DeliveryControlText = {
     relGuide: 'Was IDS ist und wie ihre sechs Facetten funktionieren, mit den häufigsten Fehlern.',
     relLocal: 'Eine IDS bei jeder Lieferung ausführen, ohne das Modell hochzuladen.',
     relWalk: 'Die IDS mit einem Anforderungspaket versenden und prüfen, was zurückkommt.',
-    toolWhy: 'Der Validator führt auch IDS-Dateien aus, neben den 44 Qualitätsregeln.',
+    toolWhy: 'Der Validator führt auch IDS-Dateien aus, neben den 45 Qualitätsregeln.',
   },
   handover: {
     title: 'Abnahme von IFC-Übergaben nach ISO 19650: eine Checkliste für den Empfänger',
@@ -339,7 +339,7 @@ const T: DeliveryControlText = {
     relExport: 'Was Sie sonst noch mit einer IFC-Datei übergeben, damit der Empfänger die Lieferung prüfen kann.',
     relHandover: 'Die Checkliste, die die empfangende Partei bei der Übergabe abarbeitet.',
     relWalk: 'Das Anforderungspaket einrichten und Lieferungen prüfen, Schritt für Schritt.',
-    toolWhy: 'Ein Modell mit allen 44 Regeln prüfen und den vollständigen Validierungsbericht exportieren.',
+    toolWhy: 'Ein Modell mit allen 45 Regeln prüfen und den vollständigen Validierungsbericht exportieren.',
   },
 }
 

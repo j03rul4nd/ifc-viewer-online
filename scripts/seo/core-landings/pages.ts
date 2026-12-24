@@ -49,16 +49,16 @@ export const SLUGS: Record<Family, Record<Lang, string>> = {
  */
 export const KEPT_TITLES: Record<Family, Partial<Record<Lang, string>>> = {
   validator: {
-    en: 'IFC Model Validation Online — Free Checker, 44 Rules',
-    es: 'Validación IFC Online — Validador IFC Gratis, 44 Reglas',
-    de: 'Online-IFC-Validierung — Gratis IFC Validator, 44 Regeln',
-    fr: 'Validation IFC en Ligne — Validateur IFC Gratuit, 44 Règles',
-    pt: 'Validação IFC Online — Validador IFC Grátis, 44 Regras',
-    it: 'Validazione IFC Online — Validatore IFC Gratis, 44 Regole',
-    ca: 'Validació IFC en Línia — Validador IFC Gratuït, 44 Regles',
-    zh: '在线 IFC 验证 — 免费 IFC 验证器，44 条规则，无需上传',
-    ja: 'オンライン IFC 検証 — 無料 IFC バリデーター、44 ルール',
-    th: 'ตรวจสอบ IFC ออนไลน์ — ตัวตรวจสอบ IFC ฟรี 44 กฎ',
+    en: 'IFC Model Validation Online — Free Checker, 45 Rules',
+    es: 'Validación IFC Online — Validador IFC Gratis, 45 Reglas',
+    de: 'Online-IFC-Validierung — Gratis IFC Validator, 45 Regeln',
+    fr: 'Validation IFC en Ligne — Validateur IFC Gratuit, 45 Règles',
+    pt: 'Validação IFC Online — Validador IFC Grátis, 45 Regras',
+    it: 'Validazione IFC Online — Validatore IFC Gratis, 45 Regole',
+    ca: 'Validació IFC en Línia — Validador IFC Gratuït, 45 Regles',
+    zh: '在线 IFC 验证 — 免费 IFC 验证器，45 条规则，无需上传',
+    ja: 'オンライン IFC 検証 — 無料 IFC バリデーター、45 ルール',
+    th: 'ตรวจสอบ IFC ออนไลน์ — ตัวตรวจสอบ IFC ฟรี 45 กฎ',
   },
   cloud: {
     en: 'Cloud IFC Validator — Validate IFC Online, Nothing Uploaded',

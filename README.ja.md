@@ -57,7 +57,7 @@
 - [技術スタック](#技術スタック)
 - [はじめに](#はじめに)
 - [プロジェクト構成](#プロジェクト構成)
-- [44 の検証ルール](#44-の検証ルール)
+- [45 の検証ルール](#45-の検証ルール)
 - [コントリビュート](#コントリビュート)
 - [ロードマップ](#ロードマップ)
 - [ライセンス — オープンコア](#ライセンス--オープンコア)
@@ -85,7 +85,7 @@
 
 | 機能 | 得られるもの |
 |---|---|
-| **IFC ヘルスチェック** | 44 の検証ルールを Web Worker からライブにストリーミングし、単一の **Health Score（0〜100）** にまとめます。 |
+| **IFC ヘルスチェック** | 45 の検証ルールを Web Worker からライブにストリーミングし、単一の **Health Score（0〜100）** にまとめます。 |
 | **buildingSMART IDS** | `.ids` ファイルを読み込み、Information Delivery Specification に対してモデルをチェック — IDS 1.0 の全ファセットに対応し、buildingSMART 公式テストケースで検証済み。仕様ごとに合否判定、JSON/CSV/HTML/BCF にエクスポート。 |
 | **納品チェック** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/)：受領側が要件パッケージを設定してリンクを送信。協力会社は IFC をドロップして修正点を確認し、受領側が再検証できるレポートを返します。承認／却下、CSV / PDF / BCF へのエクスポート。すべてブラウザ内で動作します。 |
 | **ビジュアル IDS エディタ** | XML を書かずに IDS 1.0 仕様を作成：全ファセット、カーディナリティ、値の制約、テンプレート、モデルからの提案、参照 IFC に対する合否のライブプレビュー。`.ids` としてエクスポート。 |
@@ -134,7 +134,7 @@
 
 ```mermaid
 flowchart LR
-    A[IFC ファイル] --> B[44 ルールを<br/>Web Worker で実行]
+    A[IFC ファイル] --> B[45 ルールを<br/>Web Worker で実行]
     B --> C{問題を検出}
     C -->|重大度で重み付け| D[Health Score<br/>0 – 100]
     D --> E[共有リンク<br/>アップロード不要]
@@ -163,7 +163,7 @@ flowchart TD
 
         subgraph WORKERS["Web Workers (WebAssembly)"]
             PARSE["ifc-parser.worker<br/>IFC → fragments"]
-            VALID["validator.worker<br/>44 ルール + 空間ツリー"]
+            VALID["validator.worker<br/>45 ルール + 空間ツリー"]
             EXPORT["export.worker<br/>差分を適用 → IFC"]
             IDS["ids.worker<br/>IDS 1.0 チェック"]
             BCF["bcf-parser.worker<br/>BCF インポート"]
@@ -234,7 +234,7 @@ BCF 2.1 エクスポートは、同じ問題を Navisworks や BIMcollab が理�
 | 状態管理 | Zustand 5（13 ストア：model, scene, validation, editor, ui, takeoff, toast, bcf, ids, geo, waiver, capture, presentation） |
 | IDS | 純粋 TS の IDS 1.0 エンジン + 専用 web-ifc ワーカー（`src/lib/ids/`、`ids.worker.ts`） |
 | GIS / ベースマップ | [3d-tiles-renderer](https://github.com/NASA-AMMOS/3DTilesRendererJS)（three.js シーン内にタイル）— マップモードのみ |
-| 検証 | Web Worker — 44 ルール、`postMessage` でストリーミング |
+| 検証 | Web Worker — 45 ルール、`postMessage` でストリーミング |
 | 実行時安全性 | すべての Worker 境界で Zod スキーマ |
 | 仮想化リスト | @tanstack/react-virtual |
 | i18n | i18next（10 言語） |
@@ -296,7 +296,7 @@ cf-worker/         # Cloudflare Worker — ステートレスなメール収集�
 
 ---
 
-## 44 の検証ルール
+## 45 の検証ルール
 
 ルールは `src/workers/validator.worker.ts` で実行され、`RulesConfig` で制御され、世代ごとにグループ化されています：
 
@@ -322,9 +322,9 @@ cf-worker/         # Cloudflare Worker — ステートレスなメール収集�
 </details>
 
 <details>
-<summary><b>ジオメトリ・階の整合性 — 6 ルール</b></summary>
+<summary><b>ジオメトリ・階の整合性 — 7 ルール</b></summary>
 
-`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP`
+`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP` · `RULE_NO_GEOMETRY`
 
 </details>
 
@@ -341,7 +341,7 @@ cf-worker/         # Cloudflare Worker — ステートレスなメール収集�
 3. `runAllRules` のディスパッチブロックに組み込む
 4. `src/types/index.ts` の `RULE_TRANSLATIONS` に i18n 文字列を追加
 5. `DEFAULT_RULES[RULE_ID] = true` を設定（オプトインなら `false`）
-6. 「44 ルール」と記載しているコピー（`index.html`、`README*.md`、`src/seo/config.ts`、`public/*` のランディング）のルール数を更新
+6. 「45 ルール」と記載しているコピー（`index.html`、`README*.md`、`src/seo/config.ts`、`public/*` のランディング）のルール数を更新
 
 **翻訳を追加する：** `src/locales/en/` を新しいロケールフォルダにコピーし、JSON の値を翻訳して、`src/i18n/config.ts` にロケールを登録します。この README の翻訳も同様に歓迎します——命名（`README.<lang>.md`）に従い、先頭の言語行にリンクを追加してください。
 
@@ -351,7 +351,7 @@ cf-worker/         # Cloudflare Worker — ステートレスなメール収集�
 
 ## ロードマップ
 
-本プロダクトは技術的に成熟しています（マルチモデルビューア、44 ルールのバリデーター、非破壊エディタ、BCF、10 言語）。今後の計画は機能主導ではなく **流通（ディストリビューション）主導** です：
+本プロダクトは技術的に成熟しています（マルチモデルビューア、45 ルールのバリデーター、非破壊エディタ、BCF、10 言語）。今後の計画は機能主導ではなく **流通（ディストリビューション）主導** です：
 
 - **修正手順テーブル** — ルールごとに「Revit / ArchiCAD / Tekla での直し方」を決定論的に i18n で記述（AI なし、サーバーなし）。
 - **クロール可能なレポート** — 共有リンクを URL ハッシュからステートレスなエッジルートへ移し、SNS・検索でレポートが展開されるように（モデルは引き続きブラウザから出ません）。
@@ -385,7 +385,7 @@ cf-worker/         # Cloudflare Worker — ステートレスなメール収集�
 | コンポーネント | ライセンス |
 |---|---|
 | IFC ビューア（Three.js 描画、WASM 統合） | **MIT** |
-| バリデーター（44 ルール、Web Worker） | **MIT** |
+| バリデーター（45 ルール、Web Worker） | **MIT** |
 | IDS 1.0 エンジン + ワーカー | **MIT** |
 | GIS / 3D マップモード | **MIT** |
 | 非破壊エディタ（差分、Undo/Redo、IFC エクスポート） | **MIT** |

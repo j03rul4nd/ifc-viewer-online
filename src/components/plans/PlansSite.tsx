@@ -118,7 +118,7 @@ function Overview() {
               {p.extends && (own.length > 0 || p.key === 'enterprise') && <p className="text-[12px] text-[var(--text-faint)] mt-3">Everything in {planDef(p.extends).name}{p.key === 'enterprise' ? ', across the portfolio, plus SSO, DPA and on-premise' : ', plus:'}</p>}
               <ul className="mt-2 space-y-1.5 text-[12.5px] flex-1">
                 {(p.key === 'free'
-                  ? ['Viewer, measure, section, federation', 'Health Score, 44 rules, IDS 1.0', 'Requirements links and delivery report', 'Unlimited client SDK and embeds']
+                  ? ['Viewer, measure, section, federation', 'Health Score, 45 rules, IDS 1.0', 'Requirements links and delivery report', 'Unlimited client SDK and embeds']
                   : own.slice(0, 6).map((f) => f.title)
                 ).map((t) => <li key={t} className="flex gap-1.5"><Check size={13} className="mt-[2px] shrink-0 text-[var(--text-faint)]" aria-hidden />{t}</li>)}
               </ul>
