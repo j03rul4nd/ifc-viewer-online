@@ -87,7 +87,7 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
       </div>
       <div data-from={d.id}>{state === 'unread' ? null : first && why && why !== 'compare'
         ? <Primary className="mt-3 sm:mt-0 !h-[44px] sm:!h-[38px] !px-5 justify-self-start" disabled={again || making} aria-label={`${act}: ${name}`} onClick={run}>{act}</Primary>
-        : <button type="button" disabled={again || making} aria-label={`${act}: ${name}`} onClick={run} className={`justify-self-start inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[28px] text-[14px] font-medium whitespace-nowrap disabled:opacity-50 ${link}`}>{act}<ArrowRight aria-hidden size={15} /></button>}</div>
+        : <button type="button" disabled={again || making} aria-label={`${act}: ${name}`} onClick={run} className={`justify-self-start inline-flex items-center gap-1.5 min-h-[44px] min-w-[44px] sm:min-h-[28px] text-[14px] font-medium whitespace-nowrap disabled:opacity-50 ${link}`}>{act}<ArrowRight aria-hidden size={15} /></button>}</div>
     </li>
   )
 }

@@ -81,7 +81,7 @@ function Top({ project, deliveryId, children }: { project: Project | undefined; 
   const { i18n } = useTranslation(), r = useR(), w = words(i18n?.language || 'en'), d = project?.deliveries.find((x) => x.id === deliveryId)
   return (
     <header className="mb-4 md:mb-6 [@media(max-height:520px)]:!mb-1.5 flex items-center gap-x-4 gap-y-1">
-      <button type="button" className={`${link} min-w-0`} onClick={() => openWorkspace(project ? roundPath(project.id, deliveryId) : 'projects')}><ChevronLeft aria-hidden size={16} className="shrink-0" /><span className="truncate">{project && d ? <><span className="sr-only sm:not-sr-only">{project.name} · </span>{[chainText(r, project, d), d.label].filter(Boolean).join(' · ')}</> : w.t('Back to the version')}</span></button>
+      <button type="button" className={`${link} min-w-[44px]`} onClick={() => openWorkspace(project ? roundPath(project.id, deliveryId) : 'projects')}><ChevronLeft aria-hidden size={16} className="shrink-0" /><span className="truncate">{project && d ? <><span className="sr-only sm:not-sr-only">{project.name} · </span>{[chainText(r, project, d), d.label].filter(Boolean).join(' · ')}</> : w.t('Back to the version')}</span></button>
       <span className="flex-1" />
       {children}
     </header>
