@@ -74,6 +74,8 @@ export interface SiteMap {
   over?: Over[]
   /** Pieces of a floor with a name, drawn by somebody. The rooms of the model are not here: they are read from it. */
   zones?: Zone[]
+  /** Where somebody put the project on the map: the points they pressed on both. It wins over what the file says. */
+  place?: { pairs: Array<{ from: PlanPoint; to: { lat: number; lon: number } }>; /** Version whose metres they are. */ d: string; at: string; by: string } | null
 }
 
 export interface Zone {

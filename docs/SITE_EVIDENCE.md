@@ -201,3 +201,9 @@ The storey list says how many photos each one has. "All" pulls the storeys apart
 - `rooms.ts`: the spaces of each file, cut at 1.2 m over their own floor, the largest closed line, without the points that turn nothing. A space without a shape, a storey or a name is left out. Two disciplines with the same room bring it once.
 - **What is said of a photo depends on how well its place is known.** Up to 2 m: "Kitchen", or "Kitchen, or just beside it" when the wall is nearer than the margin. Looser than that (a phone): no room is said; the room says how many may be in it.
 - A zone is drawn corner by corner, goes to the corners of the model, and cannot be saved with sides that cross. A copy brings back the zones and sheets that are not here, and does not change the ones that are.
+
+## A project with no place (24 Dec)
+- `world.ts`: the same corners pressed on the plan and on the map, saved as they were pressed (`place` of the record in `maps`). **The building is never stretched**: it moves and turns, so two points already have a check, their distance, and it is said when it does not match. The margin is 2 m or the worst point, whichever is more.
+- What somebody pressed wins over what the file says, for all the versions of the project; it can be taken off and undone. Offered when the model has no place, or gives only the one of its site.
+- The map opens where most photos were taken; without them, on the world. Coordinates and links of maps are read here: no search of addresses, because it would send them outside.
+- The QR sign goes after the export: it needs a reader of codes, and `package.json` has none.

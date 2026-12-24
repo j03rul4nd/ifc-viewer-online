@@ -31,9 +31,19 @@ export interface Frame {
 
 const DEG = Math.PI / 180
 /** Metres in a degree of latitude and of longitude there, on the ellipsoid. */
-function degreeAt(lat: number): { n: number; e: number } {
+export function degreeAt(lat: number): { n: number; e: number } {
   const p = lat * DEG
   return { n: 111132.92 - 559.82 * Math.cos(2 * p) + 1.175 * Math.cos(4 * p), e: 111412.84 * Math.cos(p) - 93.5 * Math.cos(3 * p) }
+}
+
+/** From one point that is known on both sides, and how the project is turned there. */
+export function frameAt(lat0: number, lon0: number, rotationDeg: number, o: PlanPoint, margin: number | null): Frame {
+  const m = degreeAt(lat0), cos = Math.cos(rotationDeg * DEG), sin = Math.sin(rotationDeg * DEG)
+  return {
+    toPlan: (lat, lon) => { const e = (((lon - lon0 + 540) % 360) - 180) * m.e, n = (lat - lat0) * m.n; return { x: e * cos + n * sin + o.x, y: n * cos - e * sin + o.y } },
+    toWorld: (p) => { const x = p.x - o.x, y = p.y - o.y; return { lat: lat0 + (x * sin + y * cos) / m.n, lon: ((lon0 + (x * cos - y * sin) / m.e + 540) % 360) - 180 } },
+    northDeg: rotationDeg, margin,
+  }
 }
 
 /** `centre`: middle of the model in the metres of the project, for the files that give the place of their middle. */
@@ -45,10 +55,7 @@ export function frameOf(g: GeorefExtraction | null | undefined, centre: PlanPoin
   /** From the axes of the project to east and north. */
   const out = (p: PlanPoint, k: number): { e: number; n: number } => ({ e: (p.x * cos - p.y * sin) * k, n: (p.x * sin + p.y * cos) * k })
   if (g.lat !== null && g.lon !== null) {
-    const lat0 = g.lat, lon0 = g.lon, m = degreeAt(lat0), o = g.siteIsCentre && centre ? centre : { x: 0, y: 0 }
-    const toPlan = (lat: number, lon: number): PlanPoint => { const p = back((((lon - lon0 + 540) % 360) - 180) * m.e, (lat - lat0) * m.n, 1); return { x: p.x + o.x, y: p.y + o.y } }
-    const toWorld = (p: PlanPoint): { lat: number; lon: number } => { const v = out({ x: p.x - o.x, y: p.y - o.y }, 1); return { lat: lat0 + v.n / m.n, lon: ((lon0 + v.e / m.e + 540) % 360) - 180 } }
-    return { toPlan, toWorld, northDeg: g.rotationDeg, margin: null }
+    return frameAt(g.lat, g.lon, g.rotationDeg, g.siteIsCentre && centre ? centre : { x: 0, y: 0 }, null)
   }
   if (g.eastings === null || g.northings === null) return null
   const code = normalizeEpsgCode(g.epsgCode) ?? g.epsgCode, def = code ? resolveCrs(code) : null

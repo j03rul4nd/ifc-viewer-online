@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { ArrowLeft, Camera as CameraIcon, ImagePlus } from 'lucide-react'
 import { awayOf, clockWrong, deviceOf, fieldOf, hasHour, later, linksOf, lookOf, placedByHand, repeats, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
 import { sightOf, type Eye, type Sight } from '../../../../lib/evidence/sees'
-import type { Floor, Plan } from '../../../../lib/evidence/plan'
+import { buildingOf, type Floor, type Plan } from '../../../../lib/evidence/plan'
 import { dropProofs, isBare, putBack, say, setMap, takeBack, unsay, useEvidence, useMap } from '../../../../lib/evidence/store'
 import { takePhotos } from '../../../../lib/evidence/take'
 import { forgetTaking, startTaking, useTaking } from '../../../../lib/evidence/taking'
@@ -23,6 +23,8 @@ import { isPaperFile, takePaper } from '../../../../lib/evidence/paper'
 import type { Pair } from '../../../../lib/evidence/place'
 import type { Over, SiteMap, Zone } from '../../../../lib/evidence/types'
 import { areaOf, crosses, isIn, mayBeIn, zoneOf, type Place } from '../../../../lib/evidence/rooms'
+import PlaceIt from './PlaceIt'
+import { settledFrame, type WorldPair } from '../../../../lib/evidence/world'
 import Lay, { noPaperText, type Laying } from './Lay'
 import SheetList, { useSheets } from './Sheets'
 import PhotoPage, { type Known } from './PhotoPage'
@@ -72,7 +74,9 @@ export default function SitePage({ project }: { project: Project }) {
   const { t, many } = useS(), lang = wsLocale(), site = useSite(project), all = useEvidence(project.id), map = useMap(project.id), [q, ask] = useAsk()
   const intake = useTaking(project.id), taking = intake?.at ?? null, busy = !!intake?.busy, [over, setOver] = useState(false), [placing, setPlacing] = useState<string | null>(null), [walking, setWalking] = useState<string | null>(null), [hover, setHover] = useState<string | null>(null), [only, setOnly] = useState<string | null>(null), [last, setLast] = useState<{ text: string; undo: () => Promise<boolean> } | null>(null), [laying, setLaying] = useState<Laying | null>(null), [zoning, setZoning] = useState<{ id: string | null; name: string; points: PlanPoint[] } | null>(null), [failed, setFailed] = useState(''), [camera, setCamera] = useState<string | null>(null), input = useRef<HTMLInputElement>(null)
   const proofs = useMemo(() => (all === 'loading' ? [] : all.proofs), [all])
-  const { frame, box, floors, planOf } = site
+  const { box, floors, planOf } = site, put0 = map === 'loading' ? null : map?.place ?? null
+  /** What somebody pressed on the map wins over what the file says. */
+  const frame = useMemo(() => (put0 && settledFrame(put0.pairs)) ?? site.frame, [put0, site.frame]), [settling, setSettling] = useState(false)
   const known = useMemo(() => { const walked = walkPlaces(proofs, (p) => whereOf(p, frame, box)); return new Map(proofs.map((p): [string, Known] => {
     const f = storeyOf(p, floors)
     return [p.id, { p, when: whenOf(p), where: walked.get(p.id) ?? whereOf(p, frame, box), away: walked.has(p.id) ? null : awayOf(p, frame, box), look: lookOf(p, frame), floor: f && { ...f, value: floors.find((x) => x.key === f.value.key)! } as Fact<Floor> }]
@@ -220,6 +224,12 @@ export default function SitePage({ project }: { project: Project }) {
   const picker = <input ref={input} type="file" multiple accept="image/*,.heic,.heif,application/octet-stream" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; void add(f) }} />
 
   if (all === 'loading') return <Skeleton rows={5} />
+  if (settling && plan) {
+    // Without a place of its own, where most photos were taken.
+    const mid = buildingOf(plan), own = frame && mid && frame.toWorld({ x: (mid.x0 + mid.x1) / 2, y: (mid.y0 + mid.y1) / 2 }), seen = proofs.flatMap((p) => p.read.place ?? []), half = (l: number[]): number => l.sort((a, b) => a - b)[l.length >> 1], start = own || (seen.length ? { lat: half(seen.map((p) => p.lat)), lon: half(seen.map((p) => p.lon)) } : null)
+    const save = async (pairs: WorldPair[] | null): Promise<boolean> => { const ok = await remap(() => ({ place: pairs && { pairs, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() } })); if (ok) { setSettling(false); setLast({ text: pairs ? t('The project is on the map') : t('What was pressed on the map is taken off'), undo: () => remap(() => ({ place: put0 })) }) } return ok }
+    return <PlaceIt plan={plan} had={put0?.pairs ?? []} start={start} byPhotos={!own && !!start} onKeep={save} onOff={put0 ? () => void save(null) : undefined} onLeave={() => setSettling(false)} />
+  }
   if (laying && plan) return <Lay key={laying.id ?? laying.proof} laying={laying} plan={plan} onKeep={keepLaid} onLeave={() => setLaying(null)} />
   const newPaperInput = <input ref={paperInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.dxf,.dwg" className="sr-only" tabIndex={-1} aria-hidden data-testid="site-paper" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void newPaper(f) }} />
   const bare = busy ? 0 : proofs.filter(isBare).length, off = proofs.filter((p) => known.get(p.id)!.when?.how === 'camera-clock' && clockWrong(p))
@@ -325,6 +335,7 @@ export default function SitePage({ project }: { project: Project }) {
               {plan && plan.lines.length > 0 && !onHand && <div className="mt-2 flex flex-wrap items-center gap-2">
                 {places.length > 0 && <select aria-label={t('Rooms and zones')} data-testid="site-rooms" value={asked?.id ?? ''} onChange={(e) => ask({ room: e.target.value || null, wall: null, spot: null, at: null })} className={`${inputClass} !w-auto max-w-[240px]`}><option value="">{t('Rooms and zones')}</option>{[...places].sort((a, b) => a.name.localeCompare(b.name, lang, { numeric: true })).map((p) => <option key={p.id} value={p.id}>{p.code ? `${p.name} · ${p.code}` : p.name}</option>)}</select>}
                 <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => drawZone(null)}>{t('Draw a zone')}</Quiet>
+                {map !== 'loading' && (!frame || put0 || frame.margin === null) && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setSettling(true)}>{frame ? t('Correct its place on the map') : t('Put it on the map')}</Quiet>}
               </div>}
             </section>
           </div>
