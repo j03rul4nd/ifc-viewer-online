@@ -259,6 +259,7 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
 
 // ── Forms and settings ────────────────────────────────────────────────────────
 
+// theme-allow-color: the grey a field already had for what it asks for; only the round gives it another (--hint)
 export const inputClass = 'w-full h-[var(--tap,38px)] sm:h-[34px] rounded-[8px] border border-[var(--border-control)] bg-[var(--surface-2)] px-2.5 text-[13px] text-[var(--text)] placeholder:text-[var(--hint,#9ca3af)] focus:outline focus:outline-2 focus:outline-[var(--accent)]'
 
 export function Field({ label, hint, children, className = '' }: { label: string; hint?: React.ReactNode; children: React.ReactNode; className?: string }) {

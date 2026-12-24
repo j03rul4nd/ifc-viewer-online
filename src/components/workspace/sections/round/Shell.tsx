@@ -63,7 +63,7 @@ function useDropAnywhere(): boolean {
 
 function Row({ l }: { l: Line }) {
   const tx = useTx(), r = useR()
-  const ended = l.state === 'done' || l.state === 'failed', says = l.state === 'done' ? (l.result?.kept === false ? r('Ready, but there was no space to keep its file. Make some space and drop the same file again.') : l.result?.filled ? r('The version is whole again.') : r('The round is ready.')) : l.state === 'failed' ? troubleText(r, l) : stepText(r, l)
+  const ended = l.state === 'done' || l.state === 'failed', says = l.state === 'done' ? (l.result?.kept === false ? r('Ready, but there was no space to keep its file. Make some space and drop the same file again.') : l.result?.filled ? r('The version is whole again.') : r('The version is ready.')) : l.state === 'failed' ? troubleText(r, l) : stepText(r, l)
   const pct = l.state === 'working' ? Math.round(l.pct) : 0
   return (
     <li className="py-2.5" data-state={l.state}>
@@ -72,7 +72,7 @@ function Row({ l }: { l: Line }) {
           <p className="text-[13.5px] font-medium [overflow-wrap:anywhere]" title={l.name}>{l.where || l.name}</p>
           <p className={`text-[12.5px] ${l.state === 'failed' && l.trouble !== 'twin' ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{says}</p>
         </div>
-        {l.result && <Quiet className="shrink-0 !h-[44px] sm:!h-[32px]" onClick={() => { const { projectId, deliveryId } = l.result!; session.close(l.id); openWorkspace(roundPath(projectId, deliveryId)) }}>{r('See the round')}</Quiet>}
+        {l.result && <Quiet className="shrink-0 !h-[44px] sm:!h-[32px]" onClick={() => { const { projectId, deliveryId } = l.result!; session.close(l.id); openWorkspace(roundPath(projectId, deliveryId)) }}>{r('See the version')}</Quiet>}
         {ended
           ? <button type="button" onClick={() => session.close(l.id)} aria-label={`${tx('Close')}: ${l.name}`} className="shrink-0 w-11 h-11 sm:w-8 sm:h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><X aria-hidden size={15} /></button>
           : <Quiet className="shrink-0 !h-[44px] sm:!h-[32px]" aria-label={`${r('Stop')}: ${l.name}`} onClick={() => session.close(l.id)}>{r('Stop')}</Quiet>}
@@ -147,7 +147,7 @@ export default function RoundShell() {
   }, [busy])
 
   const doing = lines.find((l) => l.state === 'working')
-  const said = asking || !doing ? lines.filter((l) => l.state === 'done' || l.state === 'failed').map((l) => `${l.name}: ${l.state === 'done' ? r('The round is ready.') : troubleText(r, l)}`).pop() ?? '' : `${doing.where ?? doing.name}: ${stepText(r, doing)}`
+  const said = asking || !doing ? lines.filter((l) => l.state === 'done' || l.state === 'failed').map((l) => `${l.name}: ${l.state === 'done' ? r('The version is ready.') : troubleText(r, l)}`).pop() ?? '' : `${doing.where ?? doing.name}: ${stepText(r, doing)}`
   return (
     <>
       {over && (

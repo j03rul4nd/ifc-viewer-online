@@ -281,8 +281,8 @@ function Missing({ project, d }: { project: Project; d: Delivery }) {
   </>
   return (
     <div className="rounded-[10px] border border-dashed border-[var(--border-strong)] px-5 py-10 text-center" data-testid={gone ? 'round-lost' : undefined}>
-      <p className="text-[14px] font-medium">{line ? stepText(r, line) : gone ? r('What was kept of {{label}} is no longer in this browser', { label: d.label }) : r('This version has no round in this browser')}</p>
-      {!line && (gone ?? (has !== undefined && <div className="mt-4"><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`)}>{r('Prepare the round')}</Primary></div>))}
+      <p className="text-[14px] font-medium">{line ? stepText(r, line) : gone ? r('What was kept of {{label}} is no longer in this browser', { label: d.label }) : r('This version has not been compared in this browser')}</p>
+      {!line && (gone ?? (has !== undefined && <div className="mt-4"><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`)}>{r('Prepare this version')}</Primary></div>))}
     </div>
   )
 }
@@ -304,7 +304,7 @@ function RoundOf({ project, deliveryId }: { project: Project | undefined; delive
   const to = d || !home ? '' : roundPath(home.id, deliveryId)
   useEffect(() => { if (to) replaceWorkspace(to) }, [to])
   if (to) return <Skeleton rows={4} />
-  if (!project) return <Frame title={r('This round is not in this browser')}><p className="max-w-[60ch] text-[14px] text-[var(--text-dim)]">{r('Rounds are kept in the browser where they were made. Open it there, or drop the version here.')}</p></Frame>
+  if (!project) return <Frame title={r('This version is not in this browser')}><p className="max-w-[60ch] text-[14px] text-[var(--text-dim)]">{r('Rounds are kept in the browser where they were made. Open it there, or drop the version here.')}</p></Frame>
   if (!d) return <Frame project={project} title={r('This version is not here')}><p className="max-w-[60ch] text-[14px] text-[var(--text-dim)]">{r('It was deleted, or it was added in another browser.')}</p></Frame>
   // The numbers of another comparison are not shown, and not sent.
   if (round && round !== 'loading' && isStale(project, round)) return <Frame project={project} d={d} title={project.name} compared={false}><StaleRound project={project} d={d} /></Frame>

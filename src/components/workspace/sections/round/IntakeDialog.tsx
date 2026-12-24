@@ -64,14 +64,14 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const go = (): void => { const a = answer(); if (a) onAnswer(a) }
   const file = <p className="mb-4 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{line.name}</p>
   const nameField = <input aria-label={r('Name of the project')} className={inputClass} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go() } }} />
-  const ready = <Primary className="!h-[44px] sm:!h-[36px]" disabled={!answer()} onClick={go}>{r('Prepare the round')}</Primary>
+  const ready = <Primary className="!h-[44px] sm:!h-[36px]" disabled={!answer()} onClick={go}>{r('Add the version')}</Primary>
   const quiet = '!h-[44px] sm:!h-[36px]'
 
   if (screen === 'twin' && p.kind === 'twin') {
     const t: Extract<IntakeProposal, { kind: 'twin' }> = p
     return (
       <Dialog title={r('You already have this version')} onClose={() => onAnswer(null)}
-        footer={<><Quiet className={quiet} onClick={() => onAnswer(null)}>{tx('Close')}</Quiet><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => { onAnswer(null); openWorkspace(roundPath(t.projectId, t.deliveryId)) }}>{r('Open the round of {{label}}', { label: t.label })}</Primary></>}>
+        footer={<><Quiet className={quiet} onClick={() => onAnswer(null)}>{tx('Close')}</Quiet><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => { onAnswer(null); openWorkspace(roundPath(t.projectId, t.deliveryId)) }}>{r('Open {{label}}', { label: t.label })}</Primary></>}>
         {file}
         <p className="text-[15px]">{r('It is the same file as {{label}} of {{project}}. Nothing was added.', { label: t.label, project: find(t.projectId)?.name ?? '' })}</p>
       </Dialog>

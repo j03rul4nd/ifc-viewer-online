@@ -67,7 +67,7 @@ export default function IssuesBlock({ round, label, newer, chosen, onLook, onCla
   if (newer) return round.proposals.every((p) => p.done) ? null : (
     <section data-testid="round-issues" className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
       <p className="flex-1 basis-[260px] text-[14px]">{r('There is a newer version. The issues are decided in {{label}}.', { label: newer.label })}</p>
-      <Quiet className="!h-[44px] sm:!h-[34px]" onClick={newer.open}>{r('Open the round of {{label}}', { label: newer.label })}</Quiet>
+      <Quiet className="!h-[44px] sm:!h-[34px]" onClick={newer.open}>{r('Open {{label}}', { label: newer.label })}</Quiet>
     </section>
   )
 

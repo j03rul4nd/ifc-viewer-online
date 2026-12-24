@@ -36,7 +36,7 @@ describe('what a version asks for', () => {
     expect(versionTitle(es, v.project, v.d)).toBe('Casa p · Arquitectura · v2')
     expect(versionTitle(es, { ...v.project, name: cut('Hospital '.repeat(14).trim()) }, v.d)).toMatch(/^Hospital .{30,40}… · Arquitectura · v2$/)
     expect(asksText(es, 'es', asksOf(v), decidedOf(v))).toBe('1 de 4 decisiones tomadas · por decidir: 1 incidencia vuelve a fallar, 1 de datos y 1 incidencia parece resuelta')
-    expect([whyOf(v), decidedOf(v)]).toEqual(['back', { decided: 1, of: 4 }])
+    expect([whyOf(v), decidedOf(v)]).toEqual(['back', { decided: 1, of: 4, later: 0 }])
   })
   it('how many decisions, and of what: the parts add up to the whole', () => {
     const say = (a: Partial<Asks>, of: number): string => asksText(es, 'es', { ...asksOf({ left: [] }), ...a }, { decided: 0, of })
@@ -56,8 +56,12 @@ describe('what a version asks for', () => {
     const items = [item('new'), item('new', { rule: 'R2' })], line = (k: number): Decision => ({ v: 1, id: `d${k}`, projectId: 'p', stream: '', deliveryId: 'p2', label: 'v2', at: `2026-12-03T0${k}:00:00Z`, by: 'Clara', what: 'accept', why: 'Agreed', prints: [printsOf(items)[k]], group: { kind: 'rule', rule: items[k].rule } })
     const half = read(p, round(p, items), [], [line(0)]), all = read(p, round(p, items), [], [line(0), line(1)])
     expect([whyOf(half), asksText(es, 'es', asksOf(half), decidedOf(half))]).toEqual(['half', '1 de 2 decisiones tomadas · por decidir: 1 de datos'])
-    expect([whyOf(all), decidedOf(all), all.checked?.problems.accepted]).toEqual([null, { decided: 2, of: 2 }, 2])
+    expect([whyOf(all), decidedOf(all), all.checked?.problems.accepted]).toEqual([null, { decided: 2, of: 2, later: 0 }, 2])
     expect(whyOf(read(p, round(p, [item('fixed'), item('gone')])))).toBeNull()
+  })
+  it('what was put off is not decided: it is counted apart, and the review has begun', () => {
+    const put = { ...read(p, null), state: 'ready', left: [{ id: '1', group: 'new', about: 'cause', done: { by: 'Clara', person: true, what: 'later' } }, { id: '2', group: 'new', about: 'cause' }] } as unknown as VersionRead
+    expect([whyOf(put), decidedOf(put), asksText(es, 'es', asksOf(put), decidedOf(put))]).toEqual(['half', { decided: 0, of: 2, later: 1 }, '1 para más tarde · por decidir: 1 de choques'])
   })
   it('of another comparison or another building, it says what it needs and never its figures', () => {
     const ask = [proposal('a', 'ask')], far = { model: { failure: 'other-model', changes: [], guidRegenerated: false } } as unknown as Partial<Round>

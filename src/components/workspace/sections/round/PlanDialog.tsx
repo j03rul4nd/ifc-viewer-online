@@ -63,7 +63,7 @@ export default function PlanDialog({ plan, lines, onAnswer }: { plan: Plan; /** 
 
   return (
     <Dialog size="lg" title={r('Where each file goes')} onClose={() => onAnswer(null)}
-      footer={<><Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => onAnswer(null)}>{tx('Cancel')}</Quiet><Primary className="!h-[44px] sm:!h-[36px]" disabled={!rows.length || unnamed} onClick={go}>{rows.length === 1 ? r('Prepare the round') : r('Prepare {{n}} rounds', { n: rows.length })}</Primary></>}>
+      footer={<><Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => onAnswer(null)}>{tx('Cancel')}</Quiet><Primary className="!h-[44px] sm:!h-[36px]" disabled={!rows.length || unnamed} onClick={go}>{rows.length === 1 ? r('Add the version') : r('Add {{n}} versions', { n: rows.length })}</Primary></>}>
       <div ref={body} className="space-y-6">
         {groups.map((id) => (
           <section key={id} aria-label={nameOf(id)}>

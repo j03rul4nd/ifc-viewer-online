@@ -24,5 +24,5 @@ export default function RoundAction({ project, d, children, compare, more = chil
   if (has === null) return <>{children}</>
   return has
     ? <><Quiet onClick={() => openWorkspace(roundPath(project.id, d.id))}>{tx('Open')}</Quiet>{more}</>
-    : <><Quiet disabled={busy} onClick={() => session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`)}>{r('Prepare the round')}</Quiet>{children}{compare}</>
+    : <><Quiet disabled={busy} onClick={() => session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`)}>{r('Prepare this version')}</Quiet>{children}{compare}</>
 }

@@ -80,7 +80,7 @@ export function troubleText(r: Rt, l: Line): string {
     case 'twin': return r('It is the same file as {{label}}.', { label: l.label ?? '' })
     case 'gone': return r('The project was deleted. Nothing was saved.')
     case 'no-room': return r('Not saved: this browser has no space left.')
-    case 'no-round': return r('The version was added, but its round could not be kept: this browser has no space left.')
+    case 'no-round': return r('The version was added, but what was compared could not be kept: this browser has no space left.')
     case 'no-file': return r('Its file is not in this browser. Drop the same file again and it will be compared.')
     case 'closed': return r('The browser closed while it was being read. Nothing was saved: drop it again.')
     case 'other-file': return r('It is not the file of that version.')

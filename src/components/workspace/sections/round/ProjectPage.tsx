@@ -72,7 +72,7 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
       : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser')
         : asksText(r, lang, asksOf(v), tallyOf(v.left, d.label)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
-  const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : state === 'lost' ? tx('Open') : r('See the round')
+  const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : state === 'lost' ? tx('Open') : r('See the version')
   const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(state === 'lost' ? roundPath(p.id, d.id) : reviewPath(p.id, d.id))))
   const name = [chainText(r, p, d), d.label].filter(Boolean).join(' · ')
   return (

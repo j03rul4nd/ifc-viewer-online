@@ -25,7 +25,7 @@ export default function Entry({ project, deliveryId, old, onLeft }: { project: P
     <div data-testid="round-review" className="mb-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(reviewPath(project.id, deliveryId))}>{w.t('Review')}</Button>
-        <p className="text-[13px] text-[var(--text-dim)]">{said}{looking && ` · ${w.t('Looking for clashes…')}`}</p>
+        <p className="text-[13px] text-[var(--text-dim)]">{said}{tally.later > 0 && ` · ${w.n('{{n}} for later/{{n}} for later', tally.later)}`}{looking && ` · ${w.t('Looking for clashes…')}`}</p>
         {left > 0 && !old && <Quiet className="!h-[44px] sm:!h-[36px] sm:ml-auto" onClick={() => openWorkspace(sendPath(project.id, deliveryId))}>{w.t('Prepare to send')}</Quiet>}
       </div>
       <Since input={review.input} lang={lang} />

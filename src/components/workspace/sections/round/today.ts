@@ -36,7 +36,7 @@ export type Wait = Base & (
   | { about: 'again'; issues: Issue[]; who: string; /** The version that still has it. */ label: string }
   | { about: 'silent'; issues: Issue[]; who: string; /** Since when, in days. */ days: number }
   | { about: 'replies'; issues: Issue[]; who: string; /** Of them, the ones that were given to this person and they do not know. */ passed: number }
-  | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number }
+  | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number; later: number }
   | { about: 'step'; step: NextStep }
   | { about: 'check'; text: string; due: string }
   | { about: 'backup'; last: string | null }
@@ -49,10 +49,10 @@ export function asksOf(v: Pick<VersionRead, 'left'>): Asks {
   for (const x of v.left) if (!x.done) out[x.group === 'new' ? (x.about === 'cause' ? 'causes' : 'data') : x.about === 'issue' ? x.group : x.group === 'back' ? 'due' : x.group === 'unknown' ? 'unsure' : x.group]++
   return out
 }
-/** What a person has decided in this version, of all it asked. */
-export function decidedOf(v: Pick<VersionRead, 'left'>): { decided: number; of: number } {
-  const mine = v.left.filter((x) => !x.done || x.done.person)
-  return { decided: mine.filter((x) => x.done).length, of: mine.length }
+/** What a person has decided in this version, of all it asked. Put off is not decided. */
+export function decidedOf(v: Pick<VersionRead, 'left'>): { decided: number; of: number; later: number } {
+  const mine = v.left.filter((x) => !x.done || x.done.person), later = mine.filter((x) => x.done?.what === 'later').length
+  return { decided: mine.filter((x) => x.done).length - later, of: mine.length, later }
 }
 /** Why a version is in the list, or null when it asks for nothing. */
 export function whyOf(v: VersionRead): Why | null {
@@ -61,7 +61,8 @@ export function whyOf(v: VersionRead): Why | null {
   const left = v.left.filter((x) => !x.done)
   if (!left.length) return null
   if (left.some((x) => x.group === 'back' && x.about === 'issue')) return 'back'
-  return decidedOf(v).decided ? 'half' : 'review'
+  const { decided, later } = decidedOf(v)
+  return decided || later ? 'half' : 'review'
 }
 
 /** The last thing its person said about an open issue, while it still waits for somebody here. */
