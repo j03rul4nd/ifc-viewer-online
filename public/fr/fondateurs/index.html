@@ -509,12 +509,12 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="plans">
           <div class="plan">
             <h3>Pro, pour une personne</h3>
-            <p class="price">29 € / mois, ou 24 € / mois en facturation annuelle (288 € par an)</p>
-            <ul><li>Trouvez les conflits entre maquettes, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport à votre logo</li><li>Des rapports à votre logo, en lien que votre client peut ouvrir et vérifier</li><li>Fichiers lourds jusqu’à 150 Mo ouverts pour vous, 20 par mois (bientôt). À essayer gratuitement dès aujourd’hui</li><li>Livrables conservés en ligne dans l’UE (bientôt)</li></ul>
+            <p class="price">29 € / mois, ou 24 € / mois en facturation annuelle (288 € par an)</p>
+            <ul><li>Trouvez les conflits entre maquettes, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport à votre logo</li><li>Des rapports à votre logo, en lien que votre client peut ouvrir et vérifier</li><li>Fichiers lourds jusqu’à 600 Mo ouverts pour vous, 20 par mois (bientôt). À essayer gratuitement dès aujourd’hui avec des fichiers jusqu’à 150 Mo</li><li>Livrables conservés en ligne dans l’UE (bientôt)</li></ul>
           </div>
           <div class="plan">
             <h3>Projet, pour une équipe qui reçoit des maquettes</h3>
-            <p class="price">149 € par mois pour votre entreprise, tous vos projets inclus, 5 places incluses</p>
+            <p class="price">149 € par mois pour votre entreprise, tous vos projets inclus · 119 € en facturation annuelle (1 428 € par an) · 5 places incluses</p>
             <ul><li>Un lien avec vos exigences, pour que chaque sous-traitant contrôle son fichier avant de l’envoyer. Déposer via le lien (bientôt)</li><li>Les sous-traitants envoient gratuitement et n’occupent jamais de place</li><li>Vos exigences contrôlées sur chaque fichier reçu (bientôt)</li><li>Conflits avec un responsable et une échéance</li></ul>
           </div>
         </div>
@@ -525,7 +525,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="section">
       <div class="container">
         <h2>L’offre fondateur</h2>
-        <ul class="offer"><li>−30 % la première année de Pro ou Projet en facturation annuelle. Sur Pro, cela fait 201,60 € la première année au lieu de 288 €.</li><li>Pour les 50 premiers clients. L’offre se termine le 31 janvier 2027 ; après la première année, le prix normal s’applique.</li><li>S’inscrire ne coûte rien et n’engage à rien. À l’ouverture de la facturation, vous décidez.</li></ul>
+        <ul class="offer"><li>−30 % la première année de Pro ou Projet en facturation annuelle. Sur Pro, cela fait 201,60 € la première année au lieu de 288 €.</li><li>Pour les 50 premiers clients. L’offre se termine le 31 janvier 2027 ; après la première année, le prix normal s’applique.</li><li>S’inscrire ne coûte rien et n’engage à rien. À l’ouverture de la facturation, vous décidez.</li></ul>
         <figure class="shot">
           <picture>
             <source type="image/webp" srcset="/screens/proof/viewer-validation-fr.webp" />
@@ -552,7 +552,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>Rejoindre la liste des fondateurs</h2>
-        <p>Laissez votre email et nous vous gardons −30 % la première année de Pro. Pro coûte 29 € par mois, ou 24 € par mois en facturation annuelle. La visionneuse gratuite reste gratuite.</p>
+        <p>Laissez votre email et nous vous gardons −30 % la première année de Pro. Pro coûte 29 € par mois, ou 24 € par mois en facturation annuelle. La visionneuse gratuite reste gratuite.</p>
         <a href="#notify" class="btn" data-cta="founder_bottom">Garder mon prix</a>
         <p class="note"><a href="/fr/tarifs/">Voir tous les tarifs</a></p>
       </div>
@@ -620,8 +620,9 @@ var visit=uuid7();
 var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$/i;
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||LOCAL.test(location.hostname))return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
+function track(n,p){if(optedOut()||LOCAL.test(location.hostname)||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 track('$pageview');
 var form=document.getElementById('notify');if(!form)return;

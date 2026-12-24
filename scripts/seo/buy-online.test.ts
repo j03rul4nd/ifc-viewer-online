@@ -97,6 +97,9 @@ describe('on: written to a folder', () => {
       expect(hrefs(page, '#plan-project a.btn'), l).toEqual(['/call'])
       expect(hrefs(page, '#plan-report a.btn'), l).toEqual(['/billing/buy?plan=report'])
       expect(page, l).not.toContain('plan=project')
+      // The API is a guided pilot: asked for by email, never bought here.
+      expect(page, l).not.toContain('/billing/buy?plan=api')
+      expect(hrefs(page, '#plan-api a.link'), l).toEqual(['?plan=api#notify'])
       expect(hrefs(page, '.founder a'), l).toContain(YEAR)
       const pro = hrefs(read(`${pricingPath(l)}pro/`), '.d-ctas a')
       expect(pro.filter((h) => h === MONTH), l).toHaveLength(2)
@@ -138,7 +141,7 @@ describe('on: written to a folder', () => {
       for (const g of gone) expect(page.includes(g), `${l}: ${g}`).toBe(false)
       expect(ON_SALE_COPY[l].description.length, l).toBeLessThanOrEqual(160)
       const doc = new JSDOM(page).window.document
-      expect([...doc.querySelectorAll<HTMLInputElement>('form.notify input[name="plan"]')].map((i) => i.value), l).toEqual(['organization', 'enterprise'])
+      expect([...doc.querySelectorAll<HTMLInputElement>('form.notify input[name="plan"]')].map((i) => i.value), l).toEqual(['organization', 'api', 'enterprise'])
       expect(doc.querySelectorAll('form'), l).toHaveLength(1)
     }
   }, 60_000)

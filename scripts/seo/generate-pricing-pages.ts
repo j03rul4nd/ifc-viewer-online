@@ -133,9 +133,10 @@ function price(lang: PricingLang, plan: CardPlan): string {
 // ── Buying online (T-492) ────────────────────────────────────────────────────
 // Off by default: the pages say "tell me when it opens" (billing opens 2027-01).
 // With the switch on (buy-online.ts), Pro goes straight to payment (go=1, no
-// account needed) and report and API to the app's /billing/buy page. Project is
-// sold with a call, on or off: never the email form nor checkout.
-const BUYABLE = new Set(['report', 'pro', 'api'])
+// account needed) and the report to the app's /billing/buy page. Project is sold
+// with a call, on or off: never the email form nor checkout. The API is a guided
+// pilot, on or off, so it keeps asking for an email.
+const BUYABLE = new Set(['report', 'pro'])
 export const BUY_COPY: Record<PricingLang, string> = {
   en: 'Buy {name}', es: 'Comprar {name}', de: '{name} kaufen', fr: 'Acheter {name}', pt: 'Comprar {name}',
   it: 'Acquista {name}', ca: 'Comprar {name}', zh: '购买 {name}', ja: '{name} を購入', th: 'ซื้อ {name}',
@@ -270,7 +271,7 @@ function split(lang: PricingLang): string {
 function notify(lang: PricingLang): string {
   const c = COPY[lang], p = PAGE_COPY[lang]
   // On sale, only what starts with a conversation still asks for an email.
-  const asked = NOTIFY_PLANS.filter((pl) => !BUY_ONLINE || pl === 'organization' || pl === 'enterprise')
+  const asked = NOTIFY_PLANS.filter((pl) => !BUY_ONLINE || pl === 'organization' || pl === 'api' || pl === 'enterprise')
   const chips = asked.map((pl) => `<label><input type="radio" name="plan" value="${pl}"${pl === (BUY_ONLINE ? 'organization' : 'pro') ? ' checked' : ''} /><span>${esc(c.names[pl])}</span></label>`).join('')
   return `
     <section class="sec wrap" id="notify" aria-labelledby="notify-h">
@@ -439,7 +440,7 @@ export function offers(lang: PricingLang): Record<string, unknown>[] {
     o(c.names.pro, PRICES.pro.monthly, SOLD, 'MONTH'),
     o(c.names.project, PRICES.project.monthly, PRE, 'MONTH'),
     o(c.names.organization, PRICES.organization.fromMonthly, PRE, 'MONTH'),
-    o(c.names.api, PRICES.api.monthly, SOLD, 'MONTH'),
+    o(c.names.api, PRICES.api.monthly, PRE, 'MONTH'),
     o(c.names.enterprise, PRICES.enterprise.fromYearly, PRE, 'YEAR'),
   ]
 }

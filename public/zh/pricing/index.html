@@ -331,7 +331,7 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -509,7 +509,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <a class="skip" href="#plans">方案对比</a>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/zh/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/zh/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="主菜单">
         <details class="sn-d"><summary class="sn-s">产品<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/ifc-validator-online/"><span>IFC 验证器</span><small>45 条规则、IDS 和 Health Score</small></a></li><li><a href="/zh/ifc-editor-online/"><span>IFC 编辑器</span><small>修改名称、属性和 GUID</small></a></li><li><a href="/zh/integrations/"><span>集成</span><small>WordPress、Shopify 和桌面工具</small></a></li><li><a href="/sdk/zh/"><span>开发者 SDK</span><small>把查看器放进您自己的应用</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">解决方案<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/for-contractors/"><span>施工企业</span><small>只审核符合要求的模型</small></a></li><li><a href="/zh/for-engineering/"><span>工程设计公司</span><small>模型一次提交即通过</small></a></li><li><a href="/zh/ifc-delivery-control/"><span>交付管控</span><small>一个链接发布您的要求</small></a></li><li><a href="/zh/lightweight-cde-bim-studio/"><span>轻量级 CDE</span><small>面向小团队的文件、角色和搜索</small></a></li></ul></div></details>
@@ -542,7 +542,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="hero wrap" id="story-hero" data-block="hero">
       <h1>交付不会被退回的模型</h1>
-      <p class="lead">本站检查过的模型中约有十分之四存在错误（2026 年 11 月，6,985 个中有 2,759 个）。在客户发现之前先找到问题。</p>
+      <p class="lead">免费检查包含 45 条规则，在您的浏览器中运行，赶在客户看到模型之前。</p>
       <p class="hero-acts"><a class="btn btn-main" href="/zh/" data-cta="hero_check" hreflang="zh">免费检查您的模型</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">查看方案</a></p>
     </section>
@@ -583,7 +583,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <h3 id="n-pro">Pro</h3>
           <p class="price"><strong class="amt pm">€29</strong><strong class="amt py">€24</strong><span class="unit">每月</span></p><p class="bill-note"><span class="pm">按月计费</span><span class="py">按年计费，每年 €288</span></p>
           <p class="outcome">为对外发送模型的人：找出模型之间的碰撞，判断哪些重要，并导出为 BCF、CSV 或带您标志的报告。</p>
-          <ul class="inc later"><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>跨模型碰撞检测</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>带您标志的报告</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>在线保存于欧盟: 您的交付文件保存 90 天；项目 20 GB · 即将推出</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>为您打开大文件: 最大 150 MB，每月 20 次，以及更大的文件 · 即将推出。现在可免费试用</span></li></ul>
+          <ul class="inc later"><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>跨模型碰撞检测</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>带您标志的报告</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>在线保存于欧盟: 您的交付文件保存 90 天；项目 20 GB · 即将推出</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>为您打开大文件: 最大 600 MB，每月 20 次 · 即将推出。现在可免费试用，文件最大 150 MB</span></li></ul>
           <a class="btn btn-quiet" href="?plan=pro#notify" data-notify="pro" hreflang="zh">开放时通知我</a>
           <a class="more-link" href="/zh/pricing/pro/" hreflang="zh">查看 Pro 的全部内容 →</a>
           <figure class="shot"><picture><source srcset="/screens/plans/wukang-clash-zh.webp" type="image/webp" /><img src="/screens/plans/wukang-clash-zh.jpg" width="2880" height="1800" alt="真实截图：武康大楼 IFC 碰撞检测，64 处碰撞分为 57 组，12 s 内检测 2,505 个构件，估算返工 98,250 €，展开的一处碰撞重叠 298 mm" loading="lazy" decoding="async" /></picture><figcaption>真实截图：武康大楼 IFC 碰撞检测，64 处碰撞分为 57 组，12 s 内检测 2,505 个构件，估算返工 98,250 €，展开的一处碰撞重叠 298 mm</figcaption></figure>
@@ -594,7 +594,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <p class="price"><strong class="amt pm">€149</strong><strong class="amt py">€119</strong><span class="unit">每家公司 / 月，含所有项目</span></p><p class="bill-note"><span class="pm">按月计费</span><span class="py">按年计费，每年 €1,428</span></p>
           <p class="outcome">为接收模型的人：分包商在发送前按您的要求自查，您只打开通过的文件。</p>
           <ul class="inc later"><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>碰撞可指定负责人和截止日期</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>一个包含您要求的链接：分包商无需账户，发送前免费自查文件。通过链接上传 · 即将推出</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>您的要求，在收到的每个文件上检查（即将推出）</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>含 5 人；邀请和角色 · 即将推出</span></li><li><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>在线保存于欧盟: 50 GB · 即将推出</span></li></ul>
-          <a class="btn btn-quiet" href="?plan=project#notify" data-notify="project" hreflang="zh">申请陪同试点</a>
+          <a class="btn btn-quiet" href="/call" data-cta="call_project">预约通话</a>
           <a class="more-link" href="/zh/pricing/project/" hreflang="zh">查看 项目 的全部内容 →</a>
           <figure class="shot"><picture><source srcset="/screens/proof/delivery-result-light-zh.webp" type="image/webp" /><img src="/screens/proof/delivery-result-light-zh.jpg" width="2080" height="960" alt="真实截图：交付控制，4 份交付中 1 份通过，3 份被拒并附原因和修改方法" loading="lazy" decoding="async" /></picture><figcaption>真实截图：交付控制，4 份交付中 1 份通过，3 份被拒并附原因和修改方法</figcaption></figure>
         </article>
@@ -623,7 +623,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <li><h3>Pro</h3><p class="step-price">€29 <span class="unit">每月</span></p><p>适合经常交付，随时可取消。</p>
           <a class="link" href="?plan=pro#notify" data-notify="pro" hreflang="zh">开放时通知我</a></li>
       </ol>
-      <p class="anchor">Solibri 同等功能：每年 €1,428 起。</p>
+      <p class="anchor">在 Solibri 中，模型检查从 Essential 版起，每年 €1,428。</p>
     </section>
 </div>
 <div data-block="scenes">
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="sec wrap" id="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">与常见做法对比</h2>
-      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">在 Revit 中手动处理</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">时间</th><td role="cell" data-col="在 Revit 中手动处理">每个模型数小时，逐个构件检查</td><td role="cell" data-col="Solibri">安装并学会后速度快</td><td role="cell" data-col="IFC Viewer Online" class="us">在浏览器中几分钟，无需安装</td></tr><tr role="row"><th scope="row" role="rowheader">价格</th><td role="cell" data-col="在 Revit 中手动处理">Revit 许可费加上您的工时</td><td role="cell" data-col="Solibri">每年 €1,428 起</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查 · 一次性 €19 · Pro 每月 €29</td></tr><tr role="row"><th scope="row" role="rowheader">隐私</th><td role="cell" data-col="在 Revit 中手动处理">留在您的电脑上</td><td role="cell" data-col="Solibri">留在您的电脑上（桌面应用）</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查在浏览器中运行：IFC 不会离开您的设备</td></tr></tbody></table></div>
+      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">在 Revit 中手动处理</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">时间</th><td role="cell" data-col="在 Revit 中手动处理">每个模型数小时，逐个构件检查</td><td role="cell" data-col="Solibri">安装并学会后速度快</td><td role="cell" data-col="IFC Viewer Online" class="us">在浏览器中几分钟，无需安装</td></tr><tr role="row"><th scope="row" role="rowheader">价格</th><td role="cell" data-col="在 Revit 中手动处理">Revit 许可费加上您的工时</td><td role="cell" data-col="Solibri">模型检查从 Essential 版起，每年 €1,428</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查 · 一次性 €19 · Pro 每月 €29</td></tr><tr role="row"><th scope="row" role="rowheader">隐私</th><td role="cell" data-col="在 Revit 中手动处理">留在您的电脑上</td><td role="cell" data-col="Solibri">留在您的电脑上（桌面应用）</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查在浏览器中运行：IFC 不会离开您的设备</td></tr></tbody></table></div>
       <p class="anchor">Solibri 价格来自其公开价目表。时间仅供参考，取决于模型。</p>
     </section>
 
@@ -792,8 +792,9 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||local())return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
+function track(n,p){if(optedOut()||local()||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});

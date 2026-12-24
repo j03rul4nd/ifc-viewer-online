@@ -509,12 +509,12 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="plans">
           <div class="plan">
             <h3>Pro, per una persona</h3>
-            <p class="price">29 € / mese, o 24 € / mese con pagamento annuale (288 € l’anno)</p>
-            <ul><li>Trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report con il tuo logo</li><li>Report con il tuo logo, come link che il cliente può aprire e verificare</li><li>File pesanti fino a 150 MB aperti per te, 20 al mese (in arrivo). Oggi puoi provarlo gratis</li><li>Consegne conservate online nell’UE (in arrivo)</li></ul>
+            <p class="price">29 € / mese, o 24 € / mese con pagamento annuale (288 € l’anno)</p>
+            <ul><li>Trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report con il tuo logo</li><li>Report con il tuo logo, come link che il cliente può aprire e verificare</li><li>File pesanti fino a 600 MB aperti per te, 20 al mese (in arrivo). Oggi puoi provarlo gratis con file fino a 150 MB</li><li>Consegne conservate online nell’UE (in arrivo)</li></ul>
           </div>
           <div class="plan">
             <h3>Progetto, per un team che riceve modelli</h3>
-            <p class="price">149 € al mese per la tua azienda, con tutti i progetti, 5 postazioni incluse</p>
+            <p class="price">149 € al mese per la tua azienda, con tutti i progetti · 119 € con fatturazione annuale (1.428 € l’anno) · 5 postazioni incluse</p>
             <ul><li>Un link con i tuoi requisiti, così ogni subappaltatore controlla il file prima di inviarlo. Caricarlo dal link (in arrivo)</li><li>I subappaltatori inviano gratis e non occupano mai una postazione</li><li>I tuoi requisiti controllati su ogni file ricevuto (in arrivo)</li><li>Interferenze con un responsabile e una scadenza</li></ul>
           </div>
         </div>
@@ -525,7 +525,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="section">
       <div class="container">
         <h2>L’offerta fondatore</h2>
-        <ul class="offer"><li>−30 % sul primo anno di Pro o Progetto con pagamento annuale. Su Pro sono 201,60 € il primo anno invece di 288 €.</li><li>Per i primi 50 clienti. L’offerta chiude il 31 gennaio 2027; dopo il primo anno vale il prezzo normale.</li><li>Iscriversi non costa nulla e non impegna a nulla. Quando aprono i pagamenti, decidi tu.</li></ul>
+        <ul class="offer"><li>−30 % sul primo anno di Pro o Progetto con pagamento annuale. Su Pro sono 201,60 € il primo anno invece di 288 €.</li><li>Per i primi 50 clienti. L’offerta chiude il 31 gennaio 2027; dopo il primo anno vale il prezzo normale.</li><li>Iscriversi non costa nulla e non impegna a nulla. Quando aprono i pagamenti, decidi tu.</li></ul>
         <figure class="shot">
           <picture>
             <source type="image/webp" srcset="/screens/proof/viewer-validation-it.webp" />
@@ -552,7 +552,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>Entra nella lista dei fondatori</h2>
-        <p>Lascia la tua email e ti teniamo il −30 % sul primo anno di Pro. Pro costa 29 € al mese, o 24 € al mese con pagamento annuale. Il visualizzatore gratuito resta gratuito.</p>
+        <p>Lascia la tua email e ti teniamo il −30 % sul primo anno di Pro. Pro costa 29 € al mese, o 24 € al mese con pagamento annuale. Il visualizzatore gratuito resta gratuito.</p>
         <a href="#notify" class="btn" data-cta="founder_bottom">Tieni il mio prezzo</a>
         <p class="note"><a href="/it/prezzi/">Vedi tutti i prezzi</a></p>
       </div>
@@ -620,8 +620,9 @@ var visit=uuid7();
 var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$/i;
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||LOCAL.test(location.hostname))return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
+function track(n,p){if(optedOut()||LOCAL.test(location.hostname)||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 track('$pageview');
 var form=document.getElementById('notify');if(!form)return;

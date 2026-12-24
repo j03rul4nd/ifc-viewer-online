@@ -510,11 +510,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div class="plan">
             <h3>Pro สำหรับหนึ่งคน</h3>
             <p class="price">€29 / เดือน หรือ €24 / เดือนเมื่อจ่ายรายปี (€288 ต่อปี)</p>
-            <ul><li>หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงานพร้อมโลโก้ของคุณ</li><li>รายงานพร้อมโลโก้ของคุณ เป็นลิงก์ที่ลูกค้าเปิดและตรวจสอบได้</li><li>เราเปิดไฟล์ขนาดใหญ่สูงสุด 150 MB ให้คุณ 20 ไฟล์ต่อเดือน (เร็ว ๆ นี้) วันนี้ลองใช้ได้ฟรี</li><li>เก็บงานส่งมอบออนไลน์ใน EU (เร็ว ๆ นี้)</li></ul>
+            <ul><li>หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงานพร้อมโลโก้ของคุณ</li><li>รายงานพร้อมโลโก้ของคุณ เป็นลิงก์ที่ลูกค้าเปิดและตรวจสอบได้</li><li>เราเปิดไฟล์ขนาดใหญ่สูงสุด 600 MB ให้คุณ 20 ไฟล์ต่อเดือน (เร็ว ๆ นี้) วันนี้ลองใช้ได้ฟรีกับไฟล์สูงสุด 150 MB</li><li>เก็บงานส่งมอบออนไลน์ใน EU (เร็ว ๆ นี้)</li></ul>
           </div>
           <div class="plan">
             <h3>Project สำหรับทีมที่รับโมเดล</h3>
-            <p class="price">€149 ต่อบริษัท / เดือน รวมทุกโปรเจกต์ รวม 5 ที่นั่ง</p>
+            <p class="price">€149 ต่อบริษัท / เดือน รวมทุกโปรเจกต์ · €119 เมื่อชำระรายปี (€1,428 ต่อปี) · รวม 5 ที่นั่ง</p>
             <ul><li>ลิงก์ที่มีข้อกำหนดของคุณ ให้ผู้รับเหมาช่วงตรวจไฟล์ก่อนส่ง การอัปโหลดผ่านลิงก์ (เร็ว ๆ นี้)</li><li>ผู้รับเหมาช่วงส่งได้ฟรีและไม่ใช้ที่นั่ง</li><li>ตรวจข้อกำหนดของคุณกับทุกไฟล์ที่ได้รับ (เร็ว ๆ นี้)</li><li>จุดชนที่กำหนดผู้รับผิดชอบและวันครบกำหนดได้</li></ul>
           </div>
         </div>
@@ -620,8 +620,9 @@ var visit=uuid7();
 var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$/i;
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||LOCAL.test(location.hostname))return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
+function track(n,p){if(optedOut()||LOCAL.test(location.hostname)||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 track('$pageview');
 var form=document.getElementById('notify');if(!form)return;

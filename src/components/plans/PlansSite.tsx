@@ -239,7 +239,7 @@ function ApiPage() {
     <>
       <Hero kicker="Developer API" title="Validate IFC from your platform. Guided pilot, pay only for what you use."
         body="The client SDK runs in your users' browsers with no request limits and stays free. The hosted API validates, stores and compares on EU servers for platforms, CDEs and AI agents.">
-        <Cta plan="developer" label="Get an API key" />
+        <Cta plan="developer" label="Ask for a guided pilot" />
         <span className="text-[13px] text-[var(--text-dim)]">{EUR(PRICES.api.monthly)} a month, {included} checks included, then {EUR(PRICES.api.perCheck)} per check</span>
       </Hero>
       <h2 className="text-[18px] font-semibold mb-3">What a check is</h2>
