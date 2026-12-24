@@ -181,7 +181,7 @@ describe('a car park on a hillside', () => {
   const pad = [{ x: -25, y: -8 }, { x: 25, y: -8 }, { x: 25, y: 11 }, { x: -25, y: 11 }]
   const steep = (_x: number, y: number): number => 100 + y * 0.5
   const opts = { groundM: steep, spacingM: 3.5 }
-  const with_ = createStreetGrading([aisle, street], { ...opts, pads: [pad] })!
+  const with_ = createStreetGrading([aisle, street], { ...opts, pads: [{ ring: pad }] })!
   const without = createStreetGrading([aisle, street], opts)!
 
   it('is level to the edge of its bays, not only along the aisle', () => {

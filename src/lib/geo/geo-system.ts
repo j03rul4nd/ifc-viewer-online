@@ -121,6 +121,7 @@ import {
 } from './scene-budget'
 import { buildSkyEnvironment, isSkyWarm, releaseSkyShaders, warmSkyShaders } from './sky-environment'
 import { buildSkyDomePixels, sunDirection, hazeRangeFor, hazeRangeChanged, type HazeRange } from './atmosphere'
+import { rampApproaches } from './ramp-approach'
 import { streetGradingSteps } from './terrain-grading'
 import { clipLineToBox } from './way-clip'
 import {
@@ -5280,16 +5281,25 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const n = latLonToNormalized(q.lat, q.lon)
       return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
     }
+    const lines = ways.map((f) => ({ points: f.ring!.map(local), halfWidthM: f.widthM! / 2, driven: f.kind === 'road' && f.style.roadClass === 'vehicular' }))
+    // Beside a street, a ramp to a tunnel leaves the ground to the street.
+    const mouths = features.filter((f) => f.kind === 'road' && f.ring && f.ring.length >= 2 && f.vertical?.structure === 'tunnel')
+      .flatMap((f) => [local(f.ring![0]), local(f.ring![f.ring!.length - 1])])
+    const ramps = rampApproaches(lines, mouths)
+    yield
     const grade = yield* streetGradingSteps(
-      ways.map((f) => ({
-        points: f.ring!.map(local),
-        halfWidthM: f.widthM! / 2,
+      ways.map((f, i) => ({
+        points: ramps.cut[i] ?? lines[i].points,
+        halfWidthM: lines[i].halfWidthM,
         pavementM: Math.max(f.style.sidewalk?.left ?? 0, f.style.sidewalk?.right ?? 0),
       })),
       {
         groundM: (x, y) => groundM(o.nx + x * mToN, o.ny + y * mToN), spacingM,
-        pads: features.filter((f) => f.style.parking && f.ring && f.ring.length >= 3
-          && (!f.vertical || (f.vertical.structure === 'ground' && f.vertical.layer === 0))).map((f) => f.ring!.map(local)),
+        pads: [
+          ...ramps.held,
+          ...features.filter((f) => f.style.parking && f.ring && f.ring.length >= 3
+            && (!f.vertical || (f.vertical.structure === 'ground' && f.vertical.layer === 0))).map((f) => ({ ring: f.ring!.map(local) })),
+        ],
       },
     )
     return grade && Object.assign((nx: number, ny: number, h: number) => grade((nx - o.nx) / mToN, (ny - o.ny) / mToN, h), {
