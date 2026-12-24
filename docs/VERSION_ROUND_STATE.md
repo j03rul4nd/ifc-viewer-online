@@ -12,11 +12,19 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
 ## Now
-Batch 2, wave 1 is closed: contract written, `wip/ronda-separar` and `wip/ronda-choques` checked and merged. No agent is running.
+Batch 2, wave 2 (started 01:08, 24 Dec). Wave 1 is closed: contract written, `wip/ronda-separar` and `wip/ronda-choques` checked and merged.
+
+| Agent | Where | What | State |
+|---|---|---|---|
+| acd9ea4318353d104 | `-ronda-a`, `wip/ronda-decisiones`, 3472 | Decisions, clashes between versions, `reviewOf`, backup | running |
+| a60715b45d64a29e7 | `-ronda-d`, `wip/ronda-verdad` | Models with a known truth and `truth.test.ts` | running |
+| a0fbfcae0e6ecd0c3 | `-ronda-b`, `wip/ronda-hoy`, 3473 | Today, Project, first time with an example | running |
+
+They were told: nothing heavy before 01:45. Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
 | Kept for later | Where | What |
 |---|---|---|
-| batch 3 | `-ronda-d`, `wip/ronda-opciones` (`76c2b8278`) | Version tree, compare and choose an option. Goes to `feat/version-round-3`. It touches RealProjects, RoundPage, strings, prepare and model: conflicts expected |
+| batch 3 | branch `wip/ronda-opciones` (no worktree) (`76c2b8278`) | Version tree, compare and choose an option. Goes to `feat/version-round-3`. It touches RealProjects, RoundPage, strings, prepare and model: conflicts expected |
 
 `-ronda-c` holds `fix/streamed-placement` (draft PR #998). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work. 3475 serves a build (pid in the scratchpad, `me/serve.pid`).
 
@@ -34,7 +42,7 @@ Batch 2, wave 1 is closed: contract written, `wip/ronda-separar` and `wip/ronda-
 
 ## Next
 0. The session "Mapa 3D IFC Viewer Online" (uds:/run/user/1000/cc-socks/128257.sock) has its 40 quiet minutes from 01:05 on 24 Dec. Only light work until it says it is done (or 01:50), then wave 2.
-1. Wave 2, three agents: (a) logic of decisions, clashes between versions, backup; it also adds decisions to `settle()` in `round/separate.ts`, or they would stay in the old project; (b) truth models and `esperado.json`; (c) Today and Project: the 93 and the 382 at the top of a project are of its last discipline only and do not say so.
+1. When each agent of wave 2 reports: check it myself (tests, browser with the campus), merge, run `truth.test.ts` against the logic, connect Today to `reviewOf()`.
 2. Wave 3 (review mode; sheet, reply and send; text test), integration, reviewers, then E, F and the exam.
 3. Bring origin/main before wave 3.
 
