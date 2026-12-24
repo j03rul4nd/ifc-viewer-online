@@ -110,12 +110,12 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
         <select aria-label={tx('Sort projects')} className={`${inputClass} sm:!w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
           <option value="recent">{tx('Latest delivery first')}</option><option value="score_asc">{tx('Lowest score first')}</option><option value="name">{tx('Name')}</option>
         </select>
-        {archived > 0 && <button className="sm:ml-auto min-h-[32px] text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)]" onClick={() => setOld(!showOld)}>{showOld ? j('Show active') : j('Show archived ({{n}})', { n: archived })}</button>}
+        {archived > 0 && <button className="sm:ml-auto min-h-[var(--tap,32px)] sm:min-h-[32px] text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)]" onClick={() => setOld(!showOld)}>{showOld ? j('Show active') : j('Show archived ({{n}})', { n: archived })}</button>}
       </div>
       {rows.length === 0 ? <Empty title={tx('No project matches')} body={tx('Nothing called “{{q}}”. Check the spelling or search by client.', { q })} /> : (
         <div data-tour="project-list" data-testid="real-projects">
           <DataList rows={rows} rowKey={(p) => p.id} primaryHeader={tx('Project')}
-            primary={(p) => <><button onClick={() => onOpen(p.id)} className="font-medium text-left hover:underline [overflow-wrap:anywhere]">{p.name}</button>
+            primary={(p) => <><button onClick={() => onOpen(p.id)} className="min-h-[var(--tap,0px)] min-w-[var(--tap,0px)] sm:min-h-0 sm:min-w-0 font-medium text-left hover:underline [overflow-wrap:anywhere]">{p.name}</button>
               <span className="block text-[12px] text-[var(--text-faint)]">{[p.discipline, tx('{{count}} deliveries', { count: p.deliveries.length })].filter(Boolean).join(' · ')}</span></>}
             columns={[
               { key: 'client', header: tx('Client'), desktopOnly: true, cell: (p) => <span className="text-[var(--text-dim)]">{p.client || '—'}</span> },
@@ -161,7 +161,7 @@ export function FullBackup({ onNote }: { onNote: (s: string | null) => void }) {
 }
 
 export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: Note & { restoreOnly?: boolean }) {
-  const j = useJ()
+  const j = useJ(), round = useRoundOn()
   const input = useRef<HTMLInputElement>(null)
   const last = useLastBackup(), own = useIssues()?.length
   const only = restoreOnly && !own
@@ -173,7 +173,7 @@ export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: No
       : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
   }
   return (
-    <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">
+    <div className={`mt-5 flex flex-col ${round ? 'lg:flex-row lg:items-center' : 'sm:flex-row sm:items-center'} gap-3`}>
       <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]" role="status">{msg ?? (only ? '' : <>{j('These projects are only in this browser. Keep a backup, or take it to another computer. The IFC files are not inside.')} {last ? j('Last backup: {{date}}.', { date: day(last) }) : j('No backup yet.')}</>)}</p>
       <div className="flex gap-2 flex-wrap">
         {!only && <Quiet onClick={() => void backUp()}>{j('Back up projects')}</Quiet>}

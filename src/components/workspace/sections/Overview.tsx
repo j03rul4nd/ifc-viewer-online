@@ -88,7 +88,7 @@ export function SetupChecklist({ actions, plan, quiet = false }: Pick<SectionPro
       </ol>
       {later.length > 0 && (
         <details className="mt-4 group">
-          <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[32px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)]"><ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{tx('When you need it')}</summary>
+          <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[var(--tap,32px)] sm:min-h-[32px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)]"><ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{tx('When you need it')}</summary>
           <ul className="mt-1 divide-y divide-[var(--border)]">
             {later.map((st) => (
               <li key={st.title} className="flex flex-wrap items-center gap-3 py-3">

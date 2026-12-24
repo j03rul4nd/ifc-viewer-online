@@ -111,7 +111,7 @@ export default function NextSteps({ data, actions, account = [], quiet = false }
               <span className="shrink-0 inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--accent-text)] whitespace-nowrap">{l.action}<ArrowRight aria-hidden size={15} /></span>
             </button>
             {l.drop
-              ? <button type="button" onClick={l.drop} aria-label={tx('Not now: {{name}}', { name: l.title })} title={tx('Not now')} className="shrink-0 w-[38px] h-[38px] sm:w-[30px] sm:h-[30px] grid place-items-center rounded-[7px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><X aria-hidden size={15} /></button>
+              ? <button type="button" onClick={l.drop} aria-label={tx('Not now: {{name}}', { name: l.title })} title={tx('Not now')} className="shrink-0 w-[var(--tap,38px)] h-[var(--tap,38px)] sm:w-[30px] sm:h-[30px] grid place-items-center rounded-[7px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><X aria-hidden size={15} /></button>
               : <span aria-hidden className="shrink-0 w-[38px] sm:w-[30px]" />}
           </li>
         ))}
