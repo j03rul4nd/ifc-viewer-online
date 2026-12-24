@@ -187,13 +187,20 @@ export function calibrateLevels(storeys: readonly RawStorey[], modelMinY: number
   let offset = 0
   if (both.length >= 2) {
     let bestCost = Infinity
-    for (const c of UNIT_CANDIDATES) {
+    // A stair belongs to the storey it leaves and hangs a storey lower: two storeys then start at one
+    // height, and a unit that squeezes them together "fits". No building's storeys fit in half a metre.
+    const spread = Math.max(...elevations) - Math.min(...elevations)
+    const sane = UNIT_CANDIDATES.filter((c) => spread * c > 0.5 && spread * c < 3 * Math.max(3, modelMaxY - modelMinY))
+    for (const c of sane.length ? sane : UNIT_CANDIDATES) {
       const r = both.map((s) => s.contentMinY - s.elevation * c)
       const m = median(r)
       const cost = median(r.map((v) => Math.abs(v - m)))
       if (cost < bestCost - 1e-9) { bestCost = cost; k = c }
     }
-    offset = median(both.map((s) => s.contentMinY - s.elevation * k))
+    if (bestCost > 0.35) k = elevationScale(elevations, modelMinY, modelMaxY)
+    const r = both.map((s) => s.contentMinY - s.elevation * k), m = median(r)
+    // Where they disagree: things hang below their floor, they do not start above it.
+    offset = median(r.map((v) => Math.abs(v - m))) > 0.35 ? Math.max(...r) : m
   } else if (both.length === 1) {
     offset = both[0].contentMinY - both[0].elevation * k
   }

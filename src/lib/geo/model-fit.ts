@@ -38,6 +38,15 @@ const LATIN = /(?:^|[^a-z0-9])(?:street|street level|ground|ground floor|ground 
 const OTHER = /地面|首层|首層|一层|一層|1階|地上1|地上一|1f(?![a-z0-9])|ชั้นล่าง|ชั้น 1(?!\d)|ระดับถนน/
 const UNDER = /(?:^|[^a-z])(?:basement|underground|sotano|soterrani|subterran|sous sol|untergeschoss|ug|keller|interrato|subsolo|below|foundation|fonaments|cimentacion)/
 
+/**
+ * Storey heights read from what stands on them sit a slab low. All of them by
+ * the same: so when one is near the file's zero, that is where it is.
+ */
+export function onFileZero(levels: ReadonlyArray<FitLevel>, zeroY: number): FitLevel[] {
+  const off = levels.reduce((a, l) => (Math.abs(l.y - zeroY) < Math.abs(a) ? l.y - zeroY : a), Infinity)
+  return Math.abs(off) <= 0.7 ? levels.map((l) => ({ ...l, y: l.y - off })) : [...levels]
+}
+
 /** The storey at street level, by its name first and by its height after. */
 export function streetStorey(levels: ReadonlyArray<FitLevel>, zeroY: number): { level: FitLevel; named: boolean } | null {
   const named = levels.filter((l) => { const s = plain(l.name); return !/^[-−]/.test(l.name.trim()) && !UNDER.test(s) && (LATIN.test(s) || OTHER.test(s)) })
@@ -66,7 +75,7 @@ export function proposeHeight(o: {
 }): HeightProposal | null {
   // A deck, a cutting or a line is where its drawing says; no storey answers for it.
   if (o.kind === 'bridge' || o.kind === 'road' || o.kind === 'railway' || o.kind === 'tunnel') return null
-  const street = streetStorey(o.levels, o.zeroY)
+  const street = streetStorey(onFileZero(o.levels, o.zeroY), o.zeroY)
   const floating = o.bottomM > 1.5, buried = o.topM < -1
   if (street) {
     const deltaM = o.pavementY - street.level.y

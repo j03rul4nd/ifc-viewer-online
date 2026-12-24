@@ -94,7 +94,7 @@ export function metroEntrance() {
   m.storey('Vestíbul -1', -5.1)
   m.slab('Forjat vestíbul', rect(-15, -5, 15, 5), -5.1, 0.5, FLOOR)
   m.walls('Mur pantalla', -15, -5, 15, 5, -5.6, -1.1, 0.5, TILE)
-  m.slab('Coberta vestíbul', rect(-15.5, -5.5, 15.5, 5.5), -0.6, 0.5, CONCRETE, [rect(-14.6, 1, -4.4, 4.2), rect(4.4, 1, 14.6, 4.2)])
+  m.slab('Coberta vestíbul', rect(-15.5, -5.5, 15.5, 5.5), -0.6, 0.5, CONCRETE, [rect(-13.8, 1, -4.4, 4.2), rect(4.4, 1, 13.8, 4.2)])
   for (const x of [-9, -3, 3, 9]) m.box('IFCCOLUMN', 'Pilar', x - 0.25, -2.25, -5.1, x + 0.25, -1.75, -1.1, STEEL)
   m.storey('Carrer', 0)
   for (const d of [-1, 1]) {
@@ -125,7 +125,7 @@ export function station() {
   m.stair('Escalera vestíbulo', -32, 1, -1.8, 1.8, -5.5, -10, STEP)
   for (let x = -36; x <= 36; x += 12) for (const y of [-4.2, 4.2]) m.box('IFCCOLUMN', 'Pilar', x - 0.35, y - 0.35, -16.1, x + 0.35, y + 0.35, -2.6, STEEL)
   m.storey('Calle', 0)
-  m.slab('Losa de cubierta', rect(-L - 0.8, -W - 0.8, L + 0.8, W + 0.8), -1.8, 0.8, CONCRETE, [rect(26, 4.6, 36.2, 8.4)])
+  m.slab('Losa de cubierta', rect(-L - 0.8, -W - 0.8, L + 0.8, W + 0.8), -1.8, 0.8, CONCRETE, [rect(26, 4.6, 36, 8.4)])
   m.stair('Escalera de acceso', 36, -1, 4.8, 8.2, 0, -5.5, STEP)
   m.box('IFCWALL', 'Pretil', 26, 4.5, -1.8, 36, 4.8, 1, STEEL); m.box('IFCWALL', 'Pretil', 26, 8.2, -1.8, 36, 8.5, 1, STEEL); m.box('IFCWALL', 'Pretil', 25.7, 4.5, -1.8, 26, 8.5, 1, STEEL)
   return m

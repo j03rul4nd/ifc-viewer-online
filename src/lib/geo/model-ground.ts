@@ -364,8 +364,14 @@ export class ModelGroundRaster {
       const i = k % w, j = (k - i) / w
       u0 = Math.min(u0, i); u1 = Math.max(u1, i + 1); v0 = Math.min(v0, j); v1 = Math.max(v1, j + 1)
     }
+    // A stair and the escalator beside it are one way in.
+    const ways: Array<{ x: number; y: number; n: number }> = []
+    for (const m of mouths) {
+      const by = ways.find((q) => Math.hypot(q.x - m.x, q.y - m.y) < 3.5)
+      if (by) { by.x = (by.x * by.n + m.x) / (by.n + 1); by.y = (by.y * by.n + m.y) / (by.n + 1); by.n++ } else ways.push({ ...m, n: 1 })
+    }
     return {
-      rings, mouths,
+      rings, mouths: ways.map(({ x, y }) => ({ x, y })),
       above: this.trace(standing).filter((r) => area(r.outer) > 0.5).map((r) => r.outer),
       below: this.trace(buried).filter((r) => area(r.outer) > 0.5).map((r) => r.outer),
       topM: this.topM, bottomM: this.bottomM, minY: this.minY,

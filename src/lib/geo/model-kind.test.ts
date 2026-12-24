@@ -52,6 +52,9 @@ describe('the height a model should stand at', () => {
   it('brings up one whose zero is its lowest slab', () => {
     expect(proposeHeight(at([['Hall', -12], ['Carrer', -7]], { zeroY: -12, topM: -4, bottomM: -13 }))?.deltaM).toBeCloseTo(7.3)
   })
+  it('does not take the thickness of a slab for a step', () => {
+    expect(proposeHeight(at([['Hall -1', -5.6], ['Street', -0.5]], { pavementY: 0.5 }))).toBeNull()
+  })
   it('leaves a bridge and a tunnel where they are drawn', () => {
     expect(proposeHeight(at([['Street', 9]], { kind: 'bridge', bottomM: 5 }))).toBeNull()
   })

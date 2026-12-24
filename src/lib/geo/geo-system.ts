@@ -1303,16 +1303,20 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     return api.groundAtWorld(x, z) ?? geoRoot?.position.y ?? 0
   }
 
-  async function computeModelGrounds(): Promise<boolean> {
-    const run = ++modelGroundRun
+  /** Every model against a ground: the one drawn, or the bare relief before a build. */
+  function* measureGrounds(groundAt: (x: number, z: number) => number): Steps<typeof modelGrounds> {
     const out: typeof modelGrounds = []
-    const alive = (): boolean => run === modelGroundRun && geoRoot !== null
     for (const { id, parts } of modelParts) {
-      const ground = await runSliced(modelGroundSteps(parts, drawnGroundY, geoRoot?.position.y ?? 0), { alive })
-      if (ground === undefined) return false
+      const ground = yield* modelGroundSteps(parts, groundAt, geoRoot?.position.y ?? 0)
       if (ground) out.push({ id, ground })
     }
-    if (!alive()) return false
+    return out
+  }
+  async function computeModelGrounds(): Promise<boolean> {
+    const run = ++modelGroundRun
+    const alive = (): boolean => run === modelGroundRun && geoRoot !== null
+    const out = await runSliced(measureGrounds(drawnGroundY), { alive })
+    if (!out || !alive()) return false
     modelGrounds = out
     const laidAt = await runSliced(laidNearOpenings(), { alive })
     if (!alive()) return false
@@ -1372,15 +1376,23 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (!done) return
         restage()
         if (subsurfaceMode === 'cut') applySubsurface()
-        // Only after a move: a build shifts the ground by centimetres, and one
-        // that asked for the next would never end.
-        if (!modelMoved) return
+        if (modelMoved) refits = 0
         modelMoved = false
-        if (osmFeatures && suppressContext && footprintKey() !== builtFootprintKey) void requestRebuild()
+        // Built again when the ground as drawn changes what the model takes. Twice at most: a build
+        // shifts the ground by centimetres, and one that asked for the next would never end.
+        if (!osmFeatures || !suppressContext || refits >= 2 || buildRunning || fullBuildPending) return
+        const now = hiddenByModels(standingAsked, modelSuppression(), keptFeatureIds).hidden
+        if (now.map((h) => h.id).join() === hiddenLast) return
+        refits++
+        void requestRebuild()
       }).catch((err: unknown) => log.warn('model ground failed:', errorMessage(err)))
     }, 200)
   }
   let modelMoved = false
+  let refits = 0
+  /** What the last build asked the models about, and what they took of it. */
+  let standingAsked: ReadonlyArray<OsmFeature> = []
+  let hiddenLast = ''
   let footprintRun = 0
   /** Why the projected footprint is missing (AABB fallback), for the report. */
   let footprintReason: string | null = null
@@ -3211,6 +3223,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** What the models leave of the map; what they take is told, with its reason. */
   function standingBeside(all: ReadonlyArray<OsmFeature>): OsmFeature[] {
     const { kept, hidden } = hiddenByModels(all, modelSuppression(), keptFeatureIds)
+    standingAsked = all
+    hiddenLast = hidden.map((h) => h.id).join()
     hiddenByModelCb?.(hidden)
     return kept
   }
@@ -3229,6 +3243,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const kept = hiddenFeatureIds.size > 0
       ? osmFeatures!.filter((f) => !hiddenFeatureIds.has(f.id))
       : osmFeatures!
+    // Measured against the relief of THIS build: the one before stood on another, or on none.
+    if (suppressContext && modelParts.length > 0) {
+      geoRoot?.updateMatrixWorld(true)
+      modelGrounds = yield* measureGrounds((x, z) => api.groundAtWorld(x, z) ?? geoRoot?.position.y ?? 0)
+    }
     const suppressed = suppressContext
       ? withAttachedPartsRemoved(kept, standingBeside(kept), { lat: 1 / 111_320, lon: 1 / (111_320 * Math.cos((p.lat * Math.PI) / 180)) })
       : kept

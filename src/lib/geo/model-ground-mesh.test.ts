@@ -9,7 +9,7 @@ const ground = (x: number): number => 40 + x * 0.1
 const stair: ModelGround = {
   rings: [{ zone: 'open', by: 'stairs', outer: rect(0, 0, 9, 3), holes: [], areaM2: 27 }],
   mouths: [{ x: 9, y: 1.5 }], above: [], below: [rect(-5, -3, 20, 6)], topM: 1, bottomM: -6, minY: 34,
-  box: rect(-5, -3, 20, 6) as ModelGround['box'], surfaceAt: (x) => 34 + x * 0.6, solidAt: () => false,
+  box: rect(-5, -3, 20, 6) as ModelGround['box'], surfaceAt: (x, z) => (x > 0 && x < 9 && z > 0 && z < 3 ? 34 + x * 0.6 : null), solidAt: () => false,
 }
 const areaOf = (t: Array<{ x: number; y: number }>): number => Math.abs((t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[1].y - t[0].y) * (t[2].x - t[0].x)) / 2
 
@@ -45,6 +45,11 @@ describe('the street opened at a model', () => {
     const tops = points(mesh('model-ground-edge'))
     for (const x of [0, 4.5, 9]) expect(tops.some((v) => Math.abs(v.x - x) < 0.6 && Math.abs(v.y - (ground(v.x) + PAVING_M)) < 0.03)).toBe(true)
     expect(Math.min(...tops.map((v) => v.y))).toBeLessThan(35)
+  })
+  it('hangs no wall across the hall where the roof of the model comes up to the opening', () => {
+    const roofed = buildModelGround([{ ...stair, surfaceAt: (x, z) => (x > 0 && x < 9 && z > 0 && z < 3 ? 34 + x * 0.6 : 39) }], ground, false)!
+    const low = Math.min(...points(roofed.object.children.find((c) => c.name === 'model-ground-edge') as THREE.Mesh).map((v) => v.y))
+    expect(low).toBeGreaterThan(38.4)
   })
   it('builds nothing for a model that never meets the street', () => {
     expect(buildModelGround([{ ...stair, rings: [] }], ground, false)).toBeNull()

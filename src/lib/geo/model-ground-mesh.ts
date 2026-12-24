@@ -26,7 +26,7 @@ const STEP_M = 2
 type V3 = [number, number, number]
 type Tone = [number, number, number]
 const LINING: Tone = [0.5, 0.49, 0.47]
-const KERB: Tone = [0.66, 0.64, 0.6]
+const KERB: Tone = [0.56, 0.545, 0.515]
 const EARTH: Tone = [0.12, 0.1, 0.085]
 
 class Soup {
@@ -148,7 +148,15 @@ function edges(
   if (probe < 0) return
   const pm = { x: (pts[probe].x + pts[(probe + 1) % pts.length].x) / 2, y: (pts[probe].y + pts[(probe + 1) % pts.length].y) / 2 }
   const side = inside({ x: pm.x + dir[probe].y * 0.05, y: pm.y - dir[probe].x * 0.05 }) ? -0.06 : 0.06
-  let tops_: number[] | null = null
+  /** Paving at a corner, that far outside it on both its sides. */
+  const beyond = (j: number, off: number): number => {
+    const e = dir[(j + pts.length - 1) % pts.length], f = dir[j], q = pts[j], s = off * Math.sign(side)
+    return topAt(q.x + (e.y + f.y) * s, q.y - (e.x + f.x) * s)
+  }
+  // The paving beside it is what the edge has to meet, not what is over the hole.
+  const tops = pts.map((_, j) => beyond(j, 0.06))
+  // A kerb is laid level across, clear of the paving under all of its width.
+  const rim = pts.map((_, j) => Math.max(tops[j], beyond(j, KERB_W_M / 2), beyond(j, KERB_W_M)) + 0.05)
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length], d = dir[i]
     if (d.l < 0.02) continue
@@ -156,13 +164,14 @@ function edges(
     let n = { x: -d.y, y: d.x }
     const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
     if (!inside({ x: m.x + n.x * 0.05, y: m.y + n.y * 0.05 })) n = { x: -n.x, y: -n.y }
-    // The paving beside it is what the edge has to meet, not what is over the hole.
-    const tops = tops_ ??= pts.map((q, j) => { const e = dir[(j + pts.length - 1) % pts.length], f = dir[j], s = side; return topAt(q.x + (e.y + f.y) * s, q.y - (e.x + f.x) * s) })
     const ya = tops[i], yb = tops[(i + 1) % pts.length], street = (ya + yb) / 2 - PAVING_M
     const own = g.surfaceAt(m.x + n.x * 0.3, m.y + n.y * 0.3), beside = g.surfaceAt(m.x - n.x * 0.35, m.y - n.y * 0.35)
-    const held = g.solidAt(m.x + n.x * 0.12, m.y + n.y * 0.12) || g.solidAt(m.x + n.x * 0.3, m.y + n.y * 0.3)
-    // Down to the model's roof beside the opening, else to what lies in it.
-    const foot = Math.min(street - 0.15, beside !== null && beside < street - 0.25 ? beside - 0.05 : own !== null ? own - 0.25 : g.minY)
+    const solid = (off: number): boolean => g.solidAt(m.x + n.x * off, m.y + n.y * off)
+    const held = solid(0.12) || solid(0.3) || solid(-0.1) || solid(-0.25)
+    // Down to what the model has beside the opening, its roof as a rule. Only where it has nothing is
+    // there earth to hold, all the way down: a wall there anywhere else hangs across the hall.
+    const deep = beside !== null ? Math.max(beside - 0.05, street - 1.5) : held ? street - 0.3 : own !== null ? own - 0.25 : g.minY
+    const foot = Math.min(street - 0.15, deep)
     const A = (y: number): V3 => [a.x, y, a.y], B = (y: number): V3 => [b.x, y, b.y]
     const face = (p: V3, q: V3, r: V3, s: V3, to: Pt, tone: Tone, deep: Tone): void => {
       const front = (q[0] - p[0]) * (s[1] - p[1]) // sign of the normal's z part, below
@@ -176,11 +185,11 @@ function edges(
     face(A(ya), B(yb), B(yb - PAVING_M - 0.3), A(ya - PAVING_M - 0.3), back, KERB, KERB)
     if (held || own === null || own > street - 0.5) continue
     // A kerb round the drop, its corners closed by running a width past each end.
-    const top = 0.05, w = KERB_W_M
+    const w = KERB_W_M
     const p = (q: Pt, along: number, off: number, y: number): V3 => [q.x + d.x * along - n.x * off, y, q.y + d.y * along - n.y * off]
     const ea = i === 0 || Math.abs(d.x * dir[(i + pts.length - 1) % pts.length].x + d.y * dir[(i + pts.length - 1) % pts.length].y) < 0.9 ? -w : 0
     const eb = Math.abs(d.x * dir[(i + 1) % pts.length].x + d.y * dir[(i + 1) % pts.length].y) < 0.9 ? w : 0
-    const za = ya + top, zb = yb + top
+    const za = rim[i], zb = rim[(i + 1) % pts.length]
     const T: V3[] = [p(a, ea, 0, za), p(b, eb, 0, zb), p(b, eb, w, zb), p(a, ea, w, za)]
     const upward = (T[1][2] - T[0][2]) * (T[3][0] - T[0][0]) - (T[1][0] - T[0][0]) * (T[3][2] - T[0][2]) > 0
     if (upward) out.quad(T[0], T[1], T[2], T[3], KERB); else out.quad(T[1], T[0], T[3], T[2], KERB)
