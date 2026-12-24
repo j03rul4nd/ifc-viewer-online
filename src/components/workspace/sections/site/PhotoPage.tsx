@@ -82,7 +82,7 @@ export default function PhotoPage({ k, floors, versions, turn, place, prev, next
         <Row name={t('Floor')} value={floor ? floor.value.name || floor.value.key : t('Not known')} source={floor ? sourceText(floor, t, lang) : undefined}>
           {floors.length > 1 && <select aria-label={t('Floor')} value={floor?.value.key ?? ''} onChange={(e) => e.target.value && onFloor(e.target.value)} className={`${inputClass} !w-auto max-w-[180px]`}><option value="" disabled>{t('Which one?')}</option>{floors.map((f) => <option key={f.key} value={f.key}>{f.name || f.key}</option>)}</select>}
         </Row>
-        <Row name={t('Where')} value={where ? t('On the plan') : far ? far : p.read.place ? t('It has a place in the world, and this model has none on the map') : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
+        <Row name={t('Where')} value={where && floor ? t('On the plan') : where ? t('The spot is known, but not the floor') : far ? far : p.read.place ? t('It has a place in the world, and this model has none on the map') : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
         <Row name={t('Looking')} value={look ? t('{{n}}° from the top of the plan', { n: Math.round(look.value) }) : t('Not known')} source={look ? [sourceText(look, t, lang), ...(field.known ? [] : [t('How wide it sees is a guess')])].join('. ') : undefined}>{null}</Row>
       </dl>
     </article>

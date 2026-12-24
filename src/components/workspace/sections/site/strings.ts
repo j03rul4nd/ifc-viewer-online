@@ -122,6 +122,7 @@ Save|Guardar|Desa|Enregistrer|Speichern|Salva|Guardar|保存|保存|บันท
 Which one?|¿Cuál?|Quina?|Lequel ?|Welches?|Quale?|Qual?|どの階？|哪一层？|ชั้นไหน
 Where|Dónde|On|Où|Wo|Dove|Onde|どこ|地点|ที่ไหน
 On the plan|En el plano|Al plànol|Sur le plan|Auf dem Grundriss|Sulla pianta|Na planta|平面図上|在平面图上|บนแปลน
+The spot is known, but not the floor|Se sabe el punto, pero no la planta|Se sap el punt, però no la planta|On connaît l’endroit, mais pas l’étage|Die Stelle ist bekannt, das Geschoss nicht|Si conosce il punto, ma non il piano|Sabe-se o ponto, mas não o piso|位置はわかりますが、階は不明です|知道位置，但不知道楼层|รู้ตำแหน่ง แต่ไม่รู้ชั้น
 It has a place in the world, and this model has none on the map|La foto dice dónde se hizo, pero este modelo no dice dónde está en el mapa|La foto diu on es va fer, però aquest model no diu on és al mapa|La photo indique un lieu, mais cette maquette n’en a pas sur la carte|Das Foto nennt einen Ort, dieses Modell hat aber keinen auf der Karte|La foto dice dove è stata scattata, ma questo modello non dice dov’è sulla mappa|A foto diz onde foi tirada, mas este modelo não diz onde está no mapa|写真には位置の記録がありますが、このモデルには地図上の位置がありません|照片带有位置，但此模型没有地图位置|ภาพมีตำแหน่ง แต่โมเดลนี้ไม่มีตำแหน่งบนแผนที่
 Put it|Ponerla|Posar-la|La placer|Setzen|Mettila|Colocá-la|配置|放置|วาง
 Looking|Miraba|Mirava|Regardait|Blick|Guardava|Olhava|向き|朝向|ทิศที่หัน
