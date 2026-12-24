@@ -39,6 +39,13 @@ describe('what gives way to a model under a street', () => {
     expect(why(mouth('n3', 41, 6))).toEqual({ why: 'mouth', modelId: 'm1' })
     expect(why(mouth('n4', -36, 14))).toBeNull()
   })
+  it('takes the track and the passage it contains, never the road tunnel beside them', () => {
+    const way = (id: string, kind: string, functional: string): OsmFeature =>
+      f({ id, kind, functional, vertical: { structure: 'tunnel', layer: -2 }, ring: ring([{ x: -30, y: 0 }, { x: 0, y: 1 }, { x: 30, y: 0 }]) })
+    expect(why(way('w5', 'rail', 'railway'))).toEqual({ why: 'infrastructure', modelId: 'm1' })
+    expect(why(way('w6', 'road', 'pedestrian'))?.why).toBe('infrastructure')
+    expect(why(way('w7', 'road', 'road'))).toBeNull()
+  })
   it('does not take a lift for the stair beside it', () => {
     expect(why(mouth('n5', 42, 7, true))).toBeNull()
   })

@@ -63,6 +63,8 @@ export interface ModelFootprint {
    * when the model's geometry could not be read: the outline then speaks for all.
    */
   level?: ModelLevel
+  /** Under the ground this model is a station or a hall: the road tunnel beside it is another work. */
+  noRoads?: boolean
   /** Which model, for whoever has to say why something went. */
   modelId?: string
   /** Where the model comes up to the street, for the mapped mouth it replaces. */
@@ -490,6 +492,7 @@ export function explainSuppression(
       policy: { ...DEFAULT_POLICY[f.kind], ...overrides },
       riseM: f.riseM,
       level: f.level,
+      noRoads: f.noRoads,
       modelId: f.modelId,
       infrastructure: DEFAULT_POLICY[f.kind] !== BUILDING_POLICY,
     }
@@ -514,6 +517,7 @@ export function explainSuppression(
     for (const f of prepared) {
       if (!f.policy[feature.kind]) continue
       if (f.level && !clashes(f.level)) continue
+      if (f.noRoads && feature.kind === 'road' && feature.functional !== 'pedestrian') continue
       const same: Suppressed = { why: f.infrastructure && feature.kind !== 'building' && !feature.point ? 'infrastructure' : 'same', modelId: f.modelId }
 
       if (feature.point) {

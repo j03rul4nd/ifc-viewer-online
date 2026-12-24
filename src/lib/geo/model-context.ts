@@ -33,7 +33,7 @@ export function modelFootprintsFor(
     if (g.topM > 2) rings(g.above, { level: 'above', marginN: skirt })
     rings([...g.above, ...g.rings.map((r) => r.outer)], { level: 'street', marginN: 0.5 * mToN })
   }
-  if (UNDERGROUND.has(kind)) rings(g.below, { kind: 'tunnel', level: 'below', marginN: skirt })
+  if (UNDERGROUND.has(kind)) rings(g.below, { kind: 'tunnel', level: 'below', marginN: skirt, noRoads: kind !== 'tunnel' })
   if (g.mouths.length > 0) out.push({ ...base, polygon: [], marginN: 0, mouths: g.mouths.map(toNormalized), mouthReachN: MOUTH_REACH_M * mToN })
   return out
 }
