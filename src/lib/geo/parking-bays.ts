@@ -14,6 +14,7 @@
 // PURE: metres in, metres out.
 
 import { rectOfRing } from './court-lines'
+import { runToEnd, type Steps } from './steps'
 
 export interface P2 { x: number; y: number }
 
@@ -24,6 +25,8 @@ export interface Lane {
   /** Cars are parked along it. A footpath or a road passing through only keeps clear. */
   serves: boolean
   oneway: boolean
+  /** A street beside or through the lot. Its width is often a guess, and a strip mapped along it is not. */
+  street?: boolean
 }
 
 export interface BayLot {
@@ -65,6 +68,8 @@ export interface BayPlan {
 const LINE_M = 0.1
 const BAY = { wide: 2.5, deep: [5, 4.6, 4.3] as const, along: 5.4, side: 2.25 }
 const COACH = { wide: 3.6, deep: [13, 12] as const }
+/** A lot this narrow is a strip along a street, metres. */
+const STRIP_M = 8
 /** Bay, aisle, bay: one module of a car park, metres. */
 const MODULE_M = 15.8
 /** A row this long gives up its two ends to islands when nobody says how many fit. */
@@ -75,15 +80,31 @@ const ARROW_EVERY_M = 24
 
 const SKEW = Math.PI / 6
 
-export function planBays(lot: BayLot): BayPlan {
+export function planBays(lot: BayLot): BayPlan { return runToEnd(planBaySteps(lot)) }
+
+/** `planBays` with a pause between rows: a lot of six hundred cars is not one frame's work. */
+export function* planBaySteps(lot: BayLot): Steps<BayPlan> {
   const out: BayPlan = { bays: [], paint: [], blue: [], islands: [] }
   if (lot.ring.length < 3) return out
   const rect = rectOfRing(lot.ring.length === 3 ? [...lot.ring, lot.ring[0]] : lot.ring)
   if (!rect || rect.long < 4 || rect.wide < 1.8) return out
   const made = lot.lanes.some((l) => l.serves) ? [] : rowsOf(lot, rect)
-  const lanes = [...lot.lanes, ...made.filter((m) => m.halfM > 0)]
-  const segs = lanes.flatMap((l, k) => l.points.slice(1).map((b, i) => ({ a: l.points[i], b, h: l.halfM, k })))
-  const clear = (p: P2, own: number, slack: number): boolean => segs.every((s) => distTo(p, s.a, s.b) > s.h - (s.k === own ? 0.2 : slack))
+  const strip = made.length > 0 && rect.wide < STRIP_M
+  const lanes = [...lot.lanes.filter((l) => !strip || !l.street), ...made]
+  // Everything that has to stay clear, by the squares it reaches: a bay asks a
+  // dozen times, and a large lot has hundreds of pieces of aisle.
+  const segs = new Map<string, Array<{ a: P2; b: P2; h: number; k: number }>>()
+  const cellOf = (v: number): number => Math.floor(v / 6)
+  lanes.forEach((l, k) => l.points.slice(1).forEach((b, i) => {
+    const a = l.points[i], s = { a, b, h: l.halfM, k }, n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 5)), seen = new Set<string>()
+    for (let j = 0; j <= n; j++) {
+      const x = a.x + ((b.x - a.x) * j) / n, y = a.y + ((b.y - a.y) * j) / n, r = l.halfM + 3
+      for (let u = cellOf(x - r); u <= cellOf(x + r); u++) for (let v = cellOf(y - r); v <= cellOf(y + r); v++) seen.add(`${u}:${v}`)
+    }
+    for (const c of seen) { const q = segs.get(c); if (q) q.push(s); else segs.set(c, [s]) }
+  }))
+  const clear = (p: P2, own: number, slack: number): boolean =>
+    (segs.get(`${cellOf(p.x)}:${cellOf(p.y)}`) ?? []).every((s) => distTo(p, s.a, s.b) > s.h - (s.k === own ? 0.2 : slack))
   const grid = new Map<string, Bay[]>()
   const cell = (v: number): number => Math.floor(v / 8)
 
@@ -112,17 +133,21 @@ export function planBays(lot: BayLot): BayPlan {
 
   const rows: Bay[][] = []
   const kinds = lot.orientation === 'parallel' ? (['along'] as const) : (['square', 'along'] as const)
-  const deeps = lot.coaches ? COACH.deep : BAY.deep, wide = lot.coaches ? COACH.wide : BAY.wide
+  const deeps = lot.coaches ? COACH.deep : BAY.deep, wide = lot.coaches ? COACH.wide
+    // A strip of six places is six places long.
+    : strip && lot.capacity ? Math.max(2.1, Math.min(2.9, rect.long / lot.capacity)) : BAY.wide
   let count = 0
   // Longest straight first, or a short spur takes the end of a long row.
   const runs = lanes.flatMap((l, k) => (l.serves ? straights(l.points).map((s) => ({ ...s, half: l.halfM, k })) : []))
     .sort((p, q) => q.len - p.len)
   for (const kind of kinds) for (const s of runs) for (const side of [1, -1] as const) {
+    yield
     if (count > MAX_BAYS || (kind === 'along' && lot.coaches)) break
     const n = { x: -s.u.y * side, y: s.u.x * side }
     const skew = kind === 'square' && lot.orientation === 'diagonal' ? SKEW : 0
     const w = kind === 'square' ? wide / Math.cos(skew) : BAY.along
-    let row: Bay[] = [], at = 0.1
+    // What is left over is shared between both ends.
+    let row: Bay[] = [], at = Math.max(0, (s.len - Math.floor((s.len + 0.05) / w) * w) / 2)
     const close = (): void => { if (row.length) rows.push(row); row = [] }
     // Row by row at one depth, so that its far line is straight.
     const deep = kind === 'along' ? [BAY.side] : deeps
@@ -208,7 +233,7 @@ function rowsOf(lot: BayLot, r: NonNullable<ReturnType<typeof rectOfRing>>): Lan
   const at = (s: number, t: number): P2 => ({ x: r.c.x + r.u.x * s + v.x * t, y: r.c.y + r.u.y * s + v.y * t })
   const lane = (t: number, halfM: number, oneway = false): Lane => ({ points: [at(-r.long / 2, t), at(r.long / 2, t)], halfM, serves: true, oneway })
   const deep = lot.coaches ? COACH.deep[0] : 5
-  if (r.wide < deep + 3) {
+  if (r.wide < STRIP_M || r.wide < deep + 3) {
     const d = lot.orientation === 'parallel' || r.wide < 3.6 ? BAY.side : Math.min(deep, r.wide - 0.05)
     // The bays go from this line inwards, and the line itself is the kerb.
     return [{ ...lane(-Math.min(r.wide, Math.max(d, r.wide)) / 2 + (r.wide - d) / 2, 0.001) }]

@@ -322,12 +322,13 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
     const d = e === 0 ? { x: -n.y, y: n.x } : { x: n.y, y: -n.x }
     const back = (s.q.x - s.p.x) * d.x + (s.q.y - s.p.y) * d.y > 0 === (e === 0) ? { x: -d.x, y: -d.y } : d
     const h = w.halfWidthM + TRENCH_SHOULDER_M + COPING_W_M
+    const len = Math.hypot(s.q.x - s.p.x, s.q.y - s.p.y) || 1, drop = Math.min(0.25, Math.abs(s.zq[0] - s.zp[0]) / len)
     // From a step inside the opening, where the road still is the lower one, and
     // then on the ground as it lies: a flat sheet came up through the asphalt
     // wherever the street slopes across.
     const row = (d: number): { l: P2; r: P2; zl: number; zr: number } => {
       const at = shift(p, back, d), l = shift(at, n, -h), r = shift(at, n, h)
-      const lay = (c: P2): number => Math.min(f.groundZ(c.x, c.y), d < 0 ? f.z(z[0], z[1]) : Infinity) - 0.03 * m
+      const lay = (c: P2): number => Math.min(f.groundZ(c.x, c.y), d < 0 ? f.z(z[0] + d * drop, z[1]) : Infinity) - 0.03 * m
       return { l, r, zl: lay(l), zr: lay(r) }
     }
     let last = row(-0.8)

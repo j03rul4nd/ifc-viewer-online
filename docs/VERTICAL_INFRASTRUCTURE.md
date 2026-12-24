@@ -253,6 +253,37 @@ A few readings of the tags that matter:
   raised.
 * A row of mouths side by side stands in one oblique headwall (`Portal.skew`).
 
+### Car parks under the ground (2026-12)
+
+A car park is not a road tunnel. Its ways carry `vertical.carPark`
+(`parking-access`), and with it:
+
+| | road tunnel | car park |
+|---|---|---|
+| headroom | 5.0 m | `maxheight` + 0.1, else 2.3 m |
+| slab over it | 0.9 m | 0.45 m |
+| ramp, wanted / most | 9 % / 17 % | 14.5 % / 21 % |
+| wall beside the lane | 0.55 m | 0.30 m |
+| floors | 7 m down | first floor about 3.4 m down, 3 m each |
+
+A way is a car park's when it says `service=parking_aisle`, when an
+`amenity=parking_entrance` is on it, when its `maxheight` is under 2.6 m, or when
+it joins one that is. What the map leaves out is made only where there is a sign
+of it:
+
+- a drive that simply ends at an underground entrance, or at a tunnel mapped
+  `indoor=yes`, gets a stub of bore (`#ramp`), so that the ramp has a mouth;
+- one that ends at or in a building gets a **garage door** in the facade
+  (`#door`) and the street stays whole: the way down is inside;
+- an entrance with neither a way nor a wall draws nothing.
+
+The furniture (height bar, barrier, ticket post, the "P") stands on the solved
+mouth: `parking-entrance-mesh`. All of it is `approximate`.
+
+Below the ground (x-ray, cut) `building:levels:underground` is drawn as floors
+under the building and the car park's ways at their solved depth
+(`basement-floors`). How many floors is data. How deep is an estimate.
+
 ### Street bridges
 
 A bridge between two banks with nothing driven underneath is not a structure with a road on

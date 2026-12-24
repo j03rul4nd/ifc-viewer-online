@@ -83,7 +83,7 @@ export function markBuildingKinds(features: ReadonlyArray<OsmFeature>, elements:
   const decks = [...areas(elements, (t) => t['amenity'] === 'parking' && t['parking'] === 'multi-storey' && !t['building'])]
   for (const f of features) {
     if (f.kind !== 'building' || !f.ring) continue
-    const t = tags.get(f.id.split('~')[0]) ?? {}, under = count(t['building:levels:underground'])
+    const t = tags.get(f.id.replace(/~\d+$/, '').replace(/^(r\d+)-\d+$/, '$1')) ?? {}, under = count(t['building:levels:underground'])
     if (under) f.style.undergroundLevels = Math.min(9, under)
     if (f.style.openCanopy || f.style.monument) continue
     const m2 = areaM2(f.ring), c = middle(f.ring)

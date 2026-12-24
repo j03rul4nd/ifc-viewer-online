@@ -3207,12 +3207,15 @@ export function* linearLayerSteps(
       // Setts end where the asphalt street they run into begins, not in the
       // middle of the junction; through a node they go on in, they stay.
       const met = new Map<string, string[]>()
+      /** Half the widest asphalt at a node, metres: a drive shorter than the lanes it joins is not trimmed that far. */
+      const lanesAt = new Map<string, number>()
       const nodeKey = (p: THREE.Vector2): string => `${Math.round(p.x / mToN)}:${Math.round(p.y / mToN)}`
       if (cls === 'vehicular') for (const s of net.spans) {
         for (const p of [s.centre[0], s.centre[s.centre.length - 1]]) {
           const k = nodeKey(p), list = met.get(k)
           if (list) list.push(keyOf(s.sourceId))
           else met.set(k, [keyOf(s.sourceId)])
+          if (!keyOf(s.sourceId)) lanesAt.set(k, Math.max(lanesAt.get(k) ?? 0, Math.max(...s.halfWidths) / mToN))
         }
       }
       const endsAt = (p: THREE.Vector2, key: string): boolean => {
@@ -3240,8 +3243,8 @@ export function* linearLayerSteps(
             const key = keyOf(span.sourceId), a = span.centre[0], b = span.centre[span.centre.length - 1]
             const at = (p: P2, q: P2): boolean => Math.abs(p.x - q.x) + Math.abs(p.y - q.y) < 1e-3 * mToN
             const inset: [number, number] | undefined = key ? [
-              at(run.centre[0], a) && endsAt(a, key) ? span.trimStart / mToN : 0,
-              at(run.centre[run.centre.length - 1], b) && endsAt(b, key) ? span.trimEnd / mToN : 0,
+              at(run.centre[0], a) && endsAt(a, key) ? Math.max(span.trimStart / mToN, lanesAt.get(nodeKey(a)) ?? 0) : 0,
+              at(run.centre[run.centre.length - 1], b) && endsAt(b, key) ? Math.max(span.trimEnd / mToN, lanesAt.get(nodeKey(b)) ?? 0) : 0,
             ] : undefined
             spans.push({ ...strip, ring: st?.roundabout, key, inset })
             if (side && !onBridge(span.sourceId) && (town || (side.stated && side.left + side.right > 0))) {

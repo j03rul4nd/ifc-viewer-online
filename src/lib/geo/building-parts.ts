@@ -152,7 +152,7 @@ export interface OverlapPartition extends PartitionResult {
 }
 
 /** A part this near the stated height IS what that height was counted on. */
-const REACHES_SHARE = 0.85
+const REACHES_SHARE = 0.9
 /** A leftover thinner than twice this is the slack between two drawings, metres. */
 const REST_SLACK_M = 0.6
 const REST_MIN_M2 = 20

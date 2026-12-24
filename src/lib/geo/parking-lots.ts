@@ -8,7 +8,7 @@
 
 import type { LatLonPoint, OsmFeature } from './osm-features'
 import { cosLatScale, latLonToNormalized, WEB_MERCATOR_WORLD_M } from './geo-math'
-import { planBays, within, type BayPlan, type Lane, type P2 } from './parking-bays'
+import { planBaySteps, within, type BayPlan, type Lane, type P2 } from './parking-bays'
 import type { Steps } from './steps'
 
 export interface ParkingLot { id: string; plan: BayPlan; areaM2: number }
@@ -47,12 +47,12 @@ export function* parkingLotSteps(features: ReadonlyArray<OsmFeature>, anchorLat:
     for (const f of features) {
       if (++n % 1500 === 0) yield
       const below = f.vertical?.structure === 'tunnel' || (f.vertical?.layer ?? 0) !== 0
-      if (f.kind === 'road' && f.ring && f.widthM !== undefined && !below) {
+      if (f.kind === 'road' && f.ring && f.widthM !== undefined && !below && !f.style.crossing) {
         const points = f.ring.map(toLocal)
         const aisle = f.style.highway === 'service'
         // The lines of a crossing or a kerb are not in the way of a parked car.
         for (const i of near(boxOf(points))) lanes[i].push({
-          points, serves: aisle, oneway: !!f.style.oneway,
+          points, serves: aisle, oneway: !!f.style.oneway, street: !aisle && f.style.roadClass === 'vehicular',
           halfM: aisle ? Math.max(f.widthM / 2, f.style.oneway ? AISLE_HALF_M.oneway : AISLE_HALF_M.both) : f.widthM / 2 + (f.style.roadClass === 'vehicular' ? 0.4 : 0),
         })
       } else if (((f.kind === 'building' && !f.style.openCanopy && (f.height.minHeightM ?? 0) < 2) || f.kind === 'green' || f.kind === 'water') && f.ring) {
@@ -67,7 +67,7 @@ export function* parkingLotSteps(features: ReadonlyArray<OsmFeature>, anchorLat:
       yield
       const ring = rings[i], areaM2 = Math.abs(ring.reduce((s, p, k) => { const q = ring[(k + 1) % ring.length]; return s + p.x * q.y - q.x * p.y }, 0) / 2)
       if (areaM2 > MAX_LOT_M2 || areaM2 < 9) continue
-      const plan = planBays({ ring, holes: holes[i], lanes: lanes[i], ...f.style.lot })
+      const plan = yield* planBaySteps({ ring, holes: holes[i], lanes: lanes[i], ...f.style.lot })
       if (plan.bays.length) lots.push({ id: f.id, plan, areaM2 })
     }
   }

@@ -3374,8 +3374,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // Metro entrances, underpass stairs and street lifts (metro-entrance).
         const access = await buildEntranceLayerSliced(features, streetOpts, { alive })
         if (access === undefined) return undefined
-        // The barriers, signs and garage doors of car parks (parking-access).
-        const parks = await buildParkingEntrancesSliced(features, streetOpts, { alive })
+        // The barriers, signs and garage doors of car parks (parking-access). They
+        // stand at openings of the ground: only the model keeps them off.
+        const parks = await buildParkingEntrancesSliced(features, { ...streetOpts, excludeAt: s.exclusion }, { alive })
         if (parks === undefined) return undefined
         return { objects: [built, access, parks].flatMap((b) => (b ? [b.object] : [])) }
       }

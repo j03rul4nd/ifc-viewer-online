@@ -78,6 +78,32 @@ The kerb is cleaned after the join. Pieces of pavement narrower than 3.2 m and s
 than 14 m² that hang from a larger one are teeth left by ribbons of several widths
 (`smoothTeeth`), and bends under 75° are drawn round to 6 cm (`softenBends`).
 
+## Car parks, shopping centres, ways through buildings (2026-12)
+
+**Bays** (`parking-bays`, `parking-lots`). OSM has the outline of a car park, often
+its aisles, sometimes a count. Bays are laid out along the aisles, 2.5 by 5 m,
+square to them where there is depth and along them where there is not; a lot with
+no aisle gets the ones its size asks for. Each bay is tested against the outline,
+the aisles, paths, trees, buildings and the other bays. `capacity` is the check:
+what fits over it becomes kerbed islands at the ends of rows. The lines go with
+the road's own mesh; the parked cars are invented and ride the scenery switch.
+
+**Multi-storey car parks** (`parking-decks`) are open decks with parapets, columns,
+a ramp well and bays on the roof, in the buildings' own mesh.
+
+**Shopping centres** (`building-kinds`, `mall-form`): `shop=mall|department_store`
+on the building, or on the plot round it. Panels instead of flats' windows, a
+glazed way in on the longest free walls, skylight and coolers on the roof. The
+sign is blank on purpose.
+
+**A building its parts describe only in part** (`building-parts`): where the
+outline states a height that no part comes near, that height belongs to the rest
+of it, and the parts are cut out of the outline (`outlineRemainder`). It used to
+be capped at the median part, and a store of seven floors became one of one.
+
+**Ways through buildings** (`building-passages`): `tunnel=building_passage` opens
+both facades it meets.
+
 ## Off the main thread
 
 Joining the polygons is about half the road layer's work. `street-surface-runner.ts`
