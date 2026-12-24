@@ -11,13 +11,22 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT STOPPED (24 Dec, about 21:50, usage limit)
-Exam of steps 2 to 4: Verdad 2, No pierde nada 2, Se entiende 2, Pocos pasos 3, Rápido 3, Cuidado 3, Sobrio 2. **It does not pass.** Text: `ronda-avances/examenes/pasos-2-a-4.md`.
-Being fixed on `feat/site-evidence-3`, worktree `-ronda-obra` (last two commits, **not pushed**):
-- Code and tests done: faults 1 (viewer asks), 2 (12 cm in height), 3 (clashes that are not worth anything), 4 (given out twice; the project page still counts a group under both disciplines), 5 (what was lost is there again).
-- **Before pushing:** types (`types.sh`), see 1 to 5 in the browser, and run again alone the time test of `decide/review.test.ts` (it failed twice with the computer loaded, so it is not known if it is the load) and `evidence/sets.test.ts` with `--pool=forks`.
-- Not started: faults 6 to 12. Then merge into `-4`, a new exam by somebody new, a new fixed copy.
-- Step 5 (`feat/site-evidence-4`, worktree `-ronda-lugares`) is nearly built, not pushed: types since 741aa8654, night report and notes on screen, second walk, dark, phone and keyboard.
+## WHERE IT IS (24 Dec, 23:55)
+| Branch | PR | Worktree | State |
+|---|---|---|---|
+| `feat/version-round` | #999 | `-ronda`, 3470 (Joel's) | pushed |
+| `feat/site-evidence` | #1021 | none | not touched tonight |
+| `feat/site-evidence-2` | #1029 | `-ronda-mapa` | pushed |
+| `feat/site-evidence-3` | #1030 | `-ronda-obra`, 3493 | steps 2 to 4 with faults 1 to 12 fixed. Pushed |
+| `feat/site-evidence-4` | #1034 | none | step 5, station and night report. Types clean, built. Pushed |
+| `feat/site-evidence-5` | none | `-ronda-lugares`, 3492 | give one project to somebody. Not pushed: types first |
+| `fix/pricing-says-what-works` | none | `-precios`, from main | pricing texts in ten languages, `c8e2e720d`. Not pushed: types, look at the cards on a phone, the home and offer lines |
+
+- Fixed copies: 3477 = steps 1 to 4 **before** the fixes; **3478 = the station branch (#1034), the one to look at and in exam**.
+- In exam on 3478 since 23:32: steps 2 to 4 (walk) and the night shift (salma). Then "would I pay 149?" (ivan). Briefs in the scratchpad, `rev-final/`. Last marks of steps 2 to 4, before the fixes: 2,2,2,3,3,3,2.
+- Tests of the whole station branch in 12 parts: 1 to 6 read, clean but for the RAR and 7z ones (they pass with the project's configuration) and the time test of `decide/review.test.ts` (it fails with the computer loaded). From part 6 or so the folder was already on `-5`.
+- Pricing audit: `ronda-avances/examenes/promesas-precios.md`. Publishing the texts waits for Joel's yes; so do VAT, 10 or 50 founder places, suppliers, refunds, how long data is kept.
+- When the other chat says that #1032 is in main: bring main into `feat/version-round`, then upwards.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
