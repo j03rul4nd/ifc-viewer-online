@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         label: "Preço",
         h2: "Um preço, todos os projetos",
         rows: [
-          ["Project", "{{price.project.monthly}} / mês ({{price.project.perMonthYearly}} com faturação anual)", "5 utilizadores, links de fornecedor ilimitados (os fornecedores não contam como utilizadores), 150 verificações por mês, histórico do projeto e relatórios partilhados"],
+          ["Project", "{{price.project.monthly}} / mês ({{price.project.perMonthYearly}} com faturação anual)", "5 utilizadores, links de fornecedor ilimitados (os fornecedores não contam como utilizadores), verificações no navegador sem limite, histórico do projeto e relatórios partilhados"],
           ["Oferta fundador", "−30% durante 12 meses", "Para os primeiros 10 projetos, em troca de um caso publicado e de uma entrevista de 30 minutos ao fim de três meses"],
           ["Fornecedores", "0 €", "Verificam no navegador sem conta. É essa a ideia."],
         ],

@@ -389,8 +389,8 @@ The viewer, the 45-rule validator and Health Score, one-click fixes and fix guid
 | Plan | Price | What it adds |
 |---|---|---|
 | **One-off report** | 19 € | A single verifiable report, no subscription |
-| **Pro** | 29 €/month (24 €/month annual) | One person: clash detection, large files processed on the server, cloud projects with versions, private client links, verifiable certificates with your logo |
-| **Project** | 149 €/month (119 €/month annual) per project, 5 seats | A shared issue manager, automatic validation on every upload, a company standard (EIR/IDS, naming), delivery portal and audit log |
+| **Pro** | 29 €/month (24 €/month annual) | One person: clash detection with BCF, CSV and HTML export, verifiable certificates with your logo, large files processed on the server (coming), cloud projects with versions (coming), private client links (coming) |
+| **Project** | 149 €/month (119 €/month annual) for your whole company, all projects included, 5 seats | Clashes with an owner and a due date, a shared issue manager (coming), automatic validation on every upload (coming), a shared company standard for EIR/IDS and naming (coming), delivery portal (coming) and audit log (coming) |
 | **Organization** | from 490 €/month | Projects across a portfolio |
 | **API** | 99 €/month + 0.05 € per check | Hosted validation API for platforms and CDEs |
 | **Enterprise** | from 12,000 €/year | SSO, DPA, SLA and isolated / on-premise deployment |

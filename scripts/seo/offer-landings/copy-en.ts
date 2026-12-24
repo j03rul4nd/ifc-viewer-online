@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         label: 'Price',
         h2: 'One price, all your projects',
         rows: [
-          ['Project', '{{price.project.monthly}} / month ({{price.project.perMonthYearly}} billed yearly)', '5 seats, unlimited supplier links (suppliers are not seats), 150 checks a month, project history and shared reports'],
+          ['Project', '{{price.project.monthly}} / month ({{price.project.perMonthYearly}} billed yearly)', '5 seats, unlimited supplier links (suppliers are not seats), checks in the browser with no limit, project history and shared reports'],
           ['Founder offer', '−30% for 12 months', 'For the first 10 projects, in exchange for a published case and a 30-minute interview after three months'],
           ['Suppliers', '0 €', 'They check in the browser with no account. That is the point.'],
         ],

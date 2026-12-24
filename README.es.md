@@ -375,8 +375,8 @@ Acceso anticipado: el cobro aún no está activo. El visor gratuito sigue siendo
 | Plan | Precio | Qué añade |
 |---|---|---|
 | **Informe puntual** | 19 € | Un informe verificable, sin suscripción |
-| **Pro** | 29 €/mes (24 €/mes anual) | Una persona: detección de colisiones, archivos grandes procesados en servidor, proyectos en la nube, enlaces privados, certificados con tu logo |
-| **Proyecto** | 149 €/mes (119 €/mes anual) por proyecto, 5 puestos | Gestor de incidencias compartido, validación en cada subida, estándar de empresa (EIR/IDS, nomenclatura), portal de entregas y registro de auditoría |
+| **Pro** | 29 €/mes (24 €/mes anual) | Una persona: detección de colisiones, certificados con tu logo, archivos grandes procesados en servidor (próximamente), proyectos en la nube (próximamente), enlaces privados (próximamente) |
+| **Proyecto** | 149 €/mes (119 €/mes anual) para toda tu empresa, con todos tus proyectos, 5 puestos | Colisiones con responsable y fecha, gestor de incidencias compartido (próximamente), validación en cada subida (próximamente), estándar de empresa compartido para EIR/IDS y nomenclatura (próximamente), portal de entregas (próximamente) y registro de auditoría (próximamente) |
 | **Organización** | desde 490 €/mes | Proyectos de toda una cartera |
 | **API** | 99 €/mes + 0,05 € por comprobación | API de validación alojada para plataformas y CDE |
 | **Enterprise** | desde 12.000 €/año | SSO, DPA, SLA y despliegue aislado / on-premise |

@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         label: 'Preu',
         h2: 'Un preu, tots els projectes',
         rows: [
-          ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} amb facturació anual)', '5 places, enllaços de proveïdor il·limitats (els proveïdors no compten com a places), 150 comprovacions al mes, historial del projecte i informes compartits'],
+          ['Project', '{{price.project.monthly}} / mes ({{price.project.perMonthYearly}} amb facturació anual)', '5 places, enllaços de proveïdor il·limitats (els proveïdors no compten com a places), comprovar al navegador sense límit, historial del projecte i informes compartits'],
           ['Oferta fundadora', '−30% durant 12 mesos', 'Per als 10 primers projectes, a canvi d’un cas publicat i una entrevista de 30 minuts al cap de tres mesos'],
           ['Proveïdors', '0 €', 'Comproven al navegador sense compte. Aquesta és la idea.'],
         ],
