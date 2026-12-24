@@ -7,6 +7,7 @@ import type { Joined } from '../../../../lib/evidence/connectors'
 import type { LevelFloor } from '../../../../lib/evidence/levels'
 import { byPlace, isNight, outNow, type ShownPhoto } from '../../../../lib/evidence/report'
 import type { Walked } from '../../../../lib/evidence/route'
+import { localDayOf } from '../../../../lib/site/local-date'
 import { fileOf } from '../../../../lib/evidence/store'
 import type { Visit } from '../../../../lib/evidence/visits'
 import { printHtml } from '../../../delivery/download'
@@ -31,7 +32,7 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
   const nameOf = (key: string | null): string => { const f = key ? floors.find((x) => x.key === key) : undefined; return f ? f.name || f.key : t('It is not known on which level') }
   const groups = useMemo(() => byPlace(photos, floors.map((f) => f.key)), [photos, floors]), shown = photos.length - photos.filter((p) => off.has(p.id)).length, out = outNow(joined), night = isNight(visit.from, visit.to)
   const title = night ? t('Report of the night') : t('Report of the visit'), across = visit.from && visit.to && visit.from.slice(0, 10) !== visit.to.slice(0, 10), when = visit.from && visit.to ? `${dayText(visit.day, lang)}, ${hourText(visit.from, lang)} – ${across ? `${dayText(visit.to.slice(0, 10), lang)}, ` : ''}${hourText(visit.to, lang)}` : dayText(visit.day, lang)
-  const outItems = out.map((c) => ({ what: `${c.code} (${typeText(c.type, t).toLocaleLowerCase(lang)}, ${[...c.at].reverse().map((s) => s.floor.name || s.floor.key).join(' – ')})`, why: c.out!.why, since: t('since {{day}}', { day: shortText(c.out!.since, lang) }) }))
+  const outItems = out.map((c) => ({ what: `${c.code} (${typeText(c.type, t).toLocaleLowerCase(lang)}, ${[...c.at].reverse().map((s) => s.floor.name || s.floor.key).join(' – ')})`, why: c.out!.why, since: [t('since {{day}}', { day: shortText(c.out!.since, lang) }), localDayOf(c.out!.since) > (visit.to ?? visit.day).slice(0, 10) && t('said after this visit')].filter(Boolean).join(' · ') }))
   const walkItems = walks.map((w) => { const of = new Set(w.legs.flatMap((l) => (l.level ? [nameOf(floors.find((f) => f.ids.includes(l.level!))?.key ?? null)] : []))); return `${many('{{n}} panorama/{{n}} panoramas', w.shots.length)}${of.size ? `: ${[...of].join(', ')}` : ''}` })
   const levels = useMemo(() => { const l: Array<{ level: string | null; places: typeof groups }> = []; for (const g of groups) { const x = l[l.length - 1]; if (x && x.level === g.level) x.places.push(g); else l.push({ level: g.level, places: [g] }) } return l }, [groups])
 
@@ -40,7 +41,7 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
     return {
       title: `${title} · ${project}`, sub: [when, by].filter(Boolean).join(' · '), written: text.trim() ? [text.trim()] : [],
       out: { title: t('Out of service'), none: t('Nobody has said that anything is out of service.'), items: outItems }, walks: { title: t('Walks'), items: walkItems },
-      photos: { title: t('Photos by place'), groups: levels.map((l) => ({ level: nameOf(l.level), places: l.places.map((g) => ({ name: g.place ?? '', photos: g.photos.filter((p) => !off.has(p.id)).map((p) => ({ src: src.get(p.id) ?? '', under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note })) })).filter((g) => g.photos.length) })).filter((l) => l.places.length) },
+      photos: { title: t('Photos by place'), groups: levels.map((l) => ({ level: nameOf(l.level), places: l.places.map((g) => ({ name: g.place ?? '', photos: g.photos.filter((p) => !off.has(p.id)).map((p) => ({ src: src.get(p.id) ?? '', under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note })) })).filter((g) => g.photos.length).map((g) => ({ ...g, count: many('{{n}} photo/{{n}} photos', g.photos.length) })) })).filter((l) => l.places.length) },
       foot: t('Made on {{day}}. The place of each photo is the one that its record has.', { day: shortText(localNow(), lang) }),
     }
   }

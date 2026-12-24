@@ -9,7 +9,7 @@ export interface ReportPage {
   /** Titles are said by who knows the language. */
   out: { title: string; none: string; items: Array<{ what: string; why: string; since: string }> }
   walks: { title: string; items: string[] }
-  photos: { title: string; groups: Array<{ level: string; places: Array<{ name: string; photos: ReportPhoto[] }> }> }
+  photos: { title: string; groups: Array<{ level: string; places: Array<{ name: string; /** "4 photos". */ count: string; photos: ReportPhoto[] }> }> }
   foot: string
 }
 
@@ -31,8 +31,8 @@ export function reportHtml(d: ReportPage, brand: Brand, lang: string): string {
 /** The same without pictures, to paste in a message. */
 export function reportText(d: ReportPage): string {
   const l = [d.title, d.sub, '', ...d.written, ...(d.written.length ? [''] : []), d.out.title.toLocaleUpperCase(), ...(d.out.items.length ? d.out.items.map((x) => `- ${x.what}${x.why ? `: ${x.why}` : ''} (${x.since})`) : [d.out.none])]
-  for (const g of d.photos.groups) { l.push('', g.level.toLocaleUpperCase()); for (const p of g.places) { const said = p.photos.map((x) => x.note).filter(Boolean); l.push(`- ${[p.name, String(p.photos.length)].filter(Boolean).join(' · ')}${said.length ? `: ${said.join('; ')}` : ''}`) } }
-  if (d.walks.items.length) l.push('', ...d.walks.items.map((x) => `- ${x}`))
+  for (const g of d.photos.groups) { l.push('', g.level.toLocaleUpperCase()); for (const p of g.places) { const said = p.photos.map((x) => x.note).filter(Boolean); l.push(`- ${[p.name, p.count].filter(Boolean).join(' · ')}${said.length ? `: ${said.join('; ')}` : ''}`) } }
+  if (d.walks.items.length) l.push('', d.walks.title.toLocaleUpperCase(), ...d.walks.items.map((x) => `- ${x}`))
   return l.join('\n')
 }
 
