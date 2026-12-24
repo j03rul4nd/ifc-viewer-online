@@ -21,7 +21,7 @@ import { openSheet } from './link-open'
 import { messageParts, messageText } from './message'
 import { minutesBlocks, minutesData, minutesText, classText } from './minutes'
 import { partNames, partsBcf } from './parts'
-import { asSent, assign, parcels, toAssign } from './send'
+import { asSent, assign, ofChain, parcels, toAssign } from './send'
 import { DICT, LANGS, trFor } from './strings'
 import type { LinkSheet, Parcel } from './types'
 
@@ -242,7 +242,7 @@ describe('the minutes', () => {
     expect(minutesText(data({ clashes: run({ total: 1 }) }), tr, 'es')).toContain('Se ha encontrado 1 choque. Arquitectura · v2 se ha comparado con Estructura · v1.\n')
     const w = (n: string, c: string, d: number) => ({ d, g: n, n, c }), hit = (a: ReturnType<typeof w>, b: ReturnType<typeof w>, kind: 'hard' | 'duplicate' = 'hard') => ({ a, b, kind, at: [0, 0, 0] as [number, number, number] })
     // By kind of element, whichever of the two is written first: the names of the elements are of the ones who draw.
-    expect(t(run({ total: 4, clashes: [hit(w('W1', 'IFCWALL', 0), w('B1', 'IFCBEAM', 1)), hit(w('B2', 'IFCBEAM', 1), w('W2', 'IFCWALLSTANDARDCASE', 0)), hit(w('S', 'IFCSLAB', 0), w('B1', 'IFCBEAM', 1)), hit(w('W1', 'IFCWALL', 0), w('W9', 'IFCWALL', 0), 'duplicate')] }))).toContain('- Muros con vigas de Estructura: Cuántos 2\n- Elementos dibujados dos veces: Cuántos 1\n- Forjados con vigas de Estructura: Cuántos 1\n- Total: Cuántos 4')
+    expect(t(run({ total: 4, clashes: [hit(w('W1', 'IFCWALL', 0), w('B1', 'IFCBEAM', 1)), hit(w('B2', 'IFCBEAM', 1), w('W2', 'IFCWALLSTANDARDCASE', 0)), hit(w('S', 'IFCSLAB', 0), w('B1', 'IFCBEAM', 1)), hit(w('W1', 'IFCWALL', 0), w('W9', 'IFCWALL', 0), 'duplicate')] }))).toContain('- Muros con vigas de Estructura: 2\n- Elementos dibujados dos veces: 1\n- Forjados con vigas de Estructura: 1\n- Total: 4')
   })
   it('two models that do not meet are not "no clashes"', () => {
     const t = (r: ClashRun): string => minutesText(data({ clashes: r }), tr, 'es'), m = run().sides[1], three = [...run().sides, { ...m, stream: 'M', deliveryId: 'm' }]
@@ -261,7 +261,7 @@ describe('the minutes', () => {
   })
   it('a first version, one that was not compared and one with nothing', () => {
     const first = minutesText(data({ delivery: v1, from: null, round: roundOf(v1, null, [item(gid(1), 'new')]), issues: [] }), tr, 'es')
-    expect(first).toContain('Es la primera versión: no hay otra con la que compararla.\n- Elementos sin nombre: Encontrados 1\n')
+    expect(first).toContain('Es la primera versión: no hay otra con la que compararla.\n- Elementos sin nombre: 1\n')
     expect(first).not.toMatch(/CAMBIOS|COMPARADO|Arreglados/)
     expect(minutesText(data({ round: roundOf(v2, v1, [], { model: { ...emptyModel('no-file'), detail: 'this' } }), issues: [] }), tr, 'es')).toContain('no se conserva el archivo de esta versión')
     expect(minutesText(data({ round: roundOf(v2, v1, [], { model: emptyModel('no-file') }), issues: [] }), tr, 'es')).toMatch(/ni en esta versión ni en la anterior[\s\S]*no se conserva el archivo de la versión anterior/)
@@ -297,6 +297,11 @@ describe('the minutes', () => {
     // The names depend on one switch only.
     expect(t).toContain('Motivo: Lo pone la obra. Aceptado el'); expect(t).not.toContain('Ana')
     expect(minutesText(data({ round: r, accepted, withReasons: true, withPeople: true }), tr, 'es')).toContain('Lo aceptó Ana el')
+  })
+  it('an issue of a clash is in the minutes of the two that cross, and in no other', () => {
+    const p = project(del('v1', T0)), of = (n: number, pair: string): Issue => ({ ...newIssue({ title: `c${n}`, projectId: 'p', clash: { cause: 'c', pairs: [pair] } }, n, 'Ana')! })
+    const l = [of(1, 'S|a~|b'), of(2, 'M|a~S|b'), newIssue({ title: 'by hand', projectId: 'p' }, 3, 'Ana')!]
+    expect(['', 'S', 'M'].map((s) => ofChain(l, p, s).map((i) => i.n))).toEqual([[1, 3], [1, 2, 3], [2, 3]])
   })
   it('a list never hides only one', () => {
     const rules = (n: number) => minutesBlocks(data({ round: roundOf(v2, v1, Array.from({ length: n }, (_, k) => item(gid(k), 'new', `Regla ${k}`))) }), tr, 'es').find((b) => b.is === 'table') as { rows: string[][] }

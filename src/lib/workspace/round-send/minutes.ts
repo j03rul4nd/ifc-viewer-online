@@ -312,7 +312,7 @@ export function minutesText(d: MinutesData, tr: Tr, lang: string, words?: ClashW
       case 'head': return `\n${b.text.toLocaleUpperCase(lang)}`
       case 'small-head': return `\n${b.text}`
       case 'list': return b.items.map((x) => `- ${x}`).join('\n')
-      case 'table': return b.rows.map((r) => `- ${r[0]}: ${r.slice(1).map((x, i) => `${b.head[i + 1]} ${x}`).join(' · ')}`).join('\n')
+      case 'table': return b.rows.map((r) => `- ${r[0]}: ${r.length === 2 ? r[1] : r.slice(1).map((x, i) => `${b.head[i + 1]} ${x}`).join(' · ')}`).join('\n')
       case 'strong': return `\n${b.text}`
       default: return b.text
     }

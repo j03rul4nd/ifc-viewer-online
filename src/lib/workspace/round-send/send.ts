@@ -6,6 +6,8 @@ import { whoFor } from '../decide/who'
 import { worstFirst } from '../decide/worst'
 import { fromRule, isOpen, localDay, originStream, type Draft, type Issue } from '../issues/model'
 import { emptyProperty, inStream, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import { officialOf } from '../projects/lines'
+import { streamsOf } from '../round-clash/pairs'
 import type { Round, RoundItem } from '../round/types'
 import { people, personKey } from './person'
 import type { Taken } from './copied'
@@ -121,6 +123,8 @@ export function asSent(i: Issue, round: Round | null | undefined): Issue {
 }
 
 /** Issues of one chain, and the ones written by hand, which are of none. */
-export const ofChain = (issues: readonly Issue[], p: Project, stream: string): Issue[] => issues.filter((i) => i.projectId === p.id && (!i.origin || originStream(i.origin, p) === stream))
+/** One of a clash is of the disciplines that cross, and of no other. Written by hand, it can be of any. */
+const touches = (i: Issue, stream: string): boolean => { const l = streamsOf(i.clash?.pairs ?? []); return !l.length || l.some((s) => officialOf(s) === officialOf(stream)) }
+export const ofChain = (issues: readonly Issue[], p: Project, stream: string): Issue[] => issues.filter((i) => i.projectId === p.id && (i.origin ? originStream(i.origin, p) === stream : touches(i, stream)))
 /** When the version after this one arrived, or null when this is the newest. */
 export const until = (p: Project, d: Delivery): string | null => { const c = inStream(p, streamOf(d)); return c[c.findIndex((x) => x.id === d.id) + 1]?.at ?? null }

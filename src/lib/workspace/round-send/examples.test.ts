@@ -44,7 +44,7 @@ describe('four pieces of data, empty in hundreds of elements', () => {
   it('the minutes say in how many elements, without the name a program gives to each, and apart of the ones that were accepted', () => {
     const items = FOUR.map((f, k) => item(f, [222, 222, 21, 2][k])), r = round(v1, null, items)
     const say = (accepted: ReturnType<typeof acceptedIn>): string => minutesText(minutesData({ project: P, delivery: v1, from: null, round: r, issues: [], clashes: null, accepted }), es, 'es')
-    expect(say([])).toContain('- Datos sin rellenar: Encontrados 4\nCada dato sin rellenar se cuenta una vez. El que más falta, falta en 222 elementos.')
+    expect(say([])).toContain('- Datos sin rellenar: 4\nCada dato sin rellenar se cuenta una vez. El que más falta, falta en 222 elementos.')
     const yes: Decision = { v: 1, id: 'l', projectId: 'p', stream: '', deliveryId: 'v1', label: 'v1', at: '2026-12-24T10:00:00.000Z', by: 'Ana', what: 'accept', why: 'x', prints: [printOf(items[0])] }
     const t = say(acceptedIn({ round: r, run: null, log: [yes], ctx: { rename: (x) => x, today: '2026-12-24', deliveryId: 'v1', stream: '', after: () => false } }))
     expect(t).toContain('- Datos sin rellenar: Encontrados 3 · Aceptados 1'); expect(t).not.toContain('Pset')
