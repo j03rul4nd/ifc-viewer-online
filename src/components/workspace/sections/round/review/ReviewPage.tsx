@@ -274,7 +274,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
           {(!item || list) && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}
         </div>
         <div className={show3d ? 'order-1 min-w-0 mt-5 lg:mt-0' : 'hidden'}>
-          <div className="flex flex-col h-[34dvh] min-h-[220px] lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]" data-testid="review-3d">
+          <div className="flex flex-col h-[28dvh] min-h-[200px] lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]" data-testid="review-3d">
             {item && hasBefore(item, input) && mounted && (
               <div role="group" aria-label={w.t('Version shown')} className="mb-2 inline-grid grid-cols-2 self-start rounded-[8px] border border-[var(--border-control)] p-[3px]">
                 {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[30px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? project.deliveries.find((x) => x.id === input.round.fromId)?.label ?? w.t('Before') : d.label}</button>)}

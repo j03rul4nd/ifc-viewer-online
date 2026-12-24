@@ -345,7 +345,8 @@ Two new people: first time 2.5 (understood) and 3 (few steps); design eye, only 
 - Each discipline is asked about its own clashes, whatever another one decided (done, `decide/review.ts`).
 - What is on every card is said once. A reason is suggested only when it was given for the same rule or cause.
 - A card with nothing in it ("version of the file format") says what it is, or is not a decision.
-- "The round is reviewed" is not said with things from before that nobody has decided: it says how many decisions they are.
+- What was there before and nobody has decided about is in the list, after what the version brings. It replaces what the contract said before (counted apart in `Checked.left`, gone now): the end said "reviewed" with 26 things undecided below, and Today and the review gave two numbers. Accepting it once ends it, so it does not come back with every version.
+- Today, the project and the review count decisions with one function (`asks.ts`, `today.ts`, `review/list.ts`), without the ones the round settled by itself.
 - Tabs in one line. In the lists, a sentence that repeats its title goes. The 3D shows what is chosen in the tab in sight, or nothing.
 - Project: each number once.
 
