@@ -101,6 +101,8 @@ function fakeSystem(): PointCloudSystemAPI & { framed: string[]; removed: string
 interface HarnessOpts {
   overrides?: Partial<PolicyOverrides>
   noSystem?: boolean
+  /** The viewer comes up after this many looks. */
+  systemAfter?: number
   sceneModels?: () => number
   frame?: boolean
 }
@@ -114,6 +116,7 @@ function harness(opts: HarnessOpts = {}) {
   const runner = new FakeRunner()
   const system = fakeSystem()
   const removedEntries: string[] = []
+  let looks = 0
   const fetches: string[] = []
   let fetchImpl: (url: string, o: { fileName?: string; onProgress: (p: { ratio: number | null; receivedBytes: number; totalBytes: number | null }) => void }) => Promise<File> =
     async (url, o) => {
@@ -123,7 +126,8 @@ function harness(opts: HarnessOpts = {}) {
     }
   const adapter = createPointCloudSourceAdapter({
     loadRunner: async () => runner,
-    getSystem: async () => (opts.noSystem ? null : system),
+    getSystem: async () => (opts.noSystem || looks++ < (opts.systemAfter ?? 0) ? null : system),
+    systemTimeoutMs: opts.systemAfter ? 5000 : undefined,
     fetchFile: (url, o) => { fetches.push(url); return fetchImpl(url, o) },
     alignmentInputs: () => ({ modelBounds: null, modelCoordination: null, modelId: 'ifc-1' }),
     removeEntry: (id) => { removedEntries.push(id) },
@@ -150,6 +154,15 @@ afterEach(() => { current?.mgr.dispose(); current = null })
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 describe('point cloud adapter — a whole-file scan', () => {
+  it('dropped on the home page, waits for the viewer that is still opening', async () => {
+    const h = current = harness({ systemAfter: 3 })
+    const handle = h.submit(h.scan())
+    await until(() => h.runner.calls.length === 1, 'runner started')
+    h.runner.calls[0].header()
+    h.runner.calls[0].finish()
+    expect(await handle.settled).toMatchObject({ status: 'loaded' })
+  })
+
   it('runs identify → place → decode with point counters, commits the cloud id and frames on request', async () => {
     const h = current = harness()
     const handle = h.submit(h.scan(), { frame: true })

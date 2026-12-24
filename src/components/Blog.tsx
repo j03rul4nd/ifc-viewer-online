@@ -1,4 +1,5 @@
 import { scrollPageTop } from '../lib/nav/scrollOnNavigate'
+import { midOfferIndex } from './blog/mid-offer'
 import React from 'react'
 import { NAV_LANGS } from '../lib/site-nav/site-nav'
 import SiteHeader from './site-header/SiteHeader'
@@ -1644,7 +1645,7 @@ function PostView({ post, onNavigateToBlog, onNavigateToPost, onNavigateToLandin
   // Topic CTAs: after the first block, around the middle, and at the end.
   const ctaInterest = useBlogInterest(post, (slug) => getBlogPost(slug, post.lang ?? 'en'))
   const ctaProps = { interest: ctaInterest, slug: post.slug, category: post.categorySlug, lang: post.lang ?? 'en' }
-  const midCtaIndex = post.content.length >= 6 ? Math.floor(post.content.length / 2) : -1
+  const midCtaIndex = midOfferIndex(post.content)
 
   // The static copy of this article, if the visitor arrived on it, gives way here.
   React.useLayoutEffect(() => takeOverStaticArticle(), [])
