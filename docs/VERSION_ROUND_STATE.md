@@ -1,5 +1,13 @@
 # La Ronda: working state
 
+## WHERE IT STOPPED (24 Dec, about 21:50, usage limit)
+Exam of steps 2 to 4: Verdad 2, No pierde nada 2, Se entiende 2, Pocos pasos 3, Rápido 3, Cuidado 3, Sobrio 2. **It does not pass.** Text: `ronda-avances/examenes/pasos-2-a-4.md`.
+Being fixed on `feat/site-evidence-3`, worktree `-ronda-obra` (last two commits, **not pushed**):
+- Code and tests done: faults 1 (viewer asks), 2 (12 cm in height), 3 (clashes that are not worth anything), 4 (given out twice; the project page still counts a group under both disciplines), 5 (what was lost is there again).
+- **Before pushing:** types (`types.sh`), see 1 to 5 in the browser, and run again alone the time test of `decide/review.test.ts` (it failed twice with the computer loaded, so it is not known if it is the load) and `evidence/sets.test.ts` with `--pool=forks`.
+- Not started: faults 6 to 12. Then merge into `-4`, a new exam by somebody new, a new fixed copy.
+- Step 5 (`feat/site-evidence-4`, worktree `-ronda-lugares`) is nearly built, not pushed: types since 741aa8654, night report and notes on screen, second walk, dark, phone and keyboard.
+
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
 2. **OBRA-7, OBRA-5 and OBRA-6, mixed as `encargos/CONTRATO-5-6-7.md` says** (it rules over the three briefs). Its ten steps, each one can be shown on its own. The first two are the foundations: no saved photo loses its place, and several IFC fit together or it is said that they do not. The contract goes to `docs/SITE_EVIDENCE.md` before any code.
