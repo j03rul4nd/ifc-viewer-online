@@ -2842,13 +2842,14 @@ export function buildFeaturesQuery(
     ],
     // Access must survive a dense street result cap. Duplicate ways are removed
     // by the parser; elevators were previously never requested at all.
-    [`way["highway"="steps"](${b});node["highway"="elevator"](${b});`
-      // The way down from the street: 25 nodes round a large metro interchange.
-      + `node["railway"="subway_entrance"](${b});`, Math.round(maxElements * 0.03)],
-    // What a station has besides ways: its name and its halls under the street.
-    // 25 at the largest interchange measured.
-    [`node["railway"~"^(station|train_station_entrance)$"](${b});`
-      + `way["indoor"~"^(area|room|corridor|level|yes)$"]["level"~"-[1-9]"](${b});`, Math.round(maxElements * 0.01)],
+    [`way["highway"="steps"](${b});way["highway"="corridor"](${b});`, Math.round(maxElements * 0.03)],
+    // The ways down from the street, with nothing else in the group: 188 round the
+    // largest terminus measured, which pushed the stairs out and lost its last doors.
+    [`node["highway"="elevator"](${b});node["railway"~"^(subway_entrance|station|train_station_entrance)$"](${b});`,
+      Math.round(maxElements * 0.05)],
+    // A station's halls under the street that are not footways: 58 at the largest
+    // interchange measured. The hundreds that are would fill this and leave them out.
+    [`way["indoor"~"^(area|room|corridor|level|yes)$"]["level"~"-[1-9]"][!"highway"](${b});`, Math.round(maxElements * 0.01)],
     // Where a car park under the ground, or in a building, lets the cars in: 31
     // nodes in the densest box measured.
     [`node["amenity"="parking_entrance"](${b});`, Math.round(maxElements * 0.02)],

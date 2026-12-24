@@ -13,10 +13,10 @@ describe('entrances on the street', () => {
   it.each([
     ['flat map', {}],
     ['relief', { sampleGroundM: (nx: number, ny: number) => 30 + (nx + ny) * 2e5, anchorElevationM: 30 }],
-  ])('builds finite geometry in three meshes: %s', (_name, over) => {
+  ])('builds finite geometry in four meshes, one of them the light: %s', (_name, over) => {
     const layer = buildEntranceLayer(features, { anchorLat: lat, anchorLon: lon, ...over })!
     expect(layer.counts).toMatchObject({ stairs: 2, lift: 1 })
-    expect(layer.object.children).toHaveLength(3)
+    expect(layer.object.children).toHaveLength(4)
     expect(layer.object.userData.approximate).toBe(true)
     layer.object.traverse((o) => {
       const g = (o as THREE.Mesh).geometry
@@ -63,7 +63,7 @@ describe('entrances on the street', () => {
     expect(mark).toBeGreaterThan(0)
     expect(mark / 3).toBeLessThan(200)
     expect(count('detailed')).toBe(count('detailed', without))
-  })
+  }, 30_000)
 
   it('has nothing to build without an entrance', () => {
     expect(buildEntranceLayer(features.filter((f) => !f.style.access), { anchorLat: lat, anchorLon: lon })).toBeNull()

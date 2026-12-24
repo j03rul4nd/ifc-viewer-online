@@ -23,11 +23,14 @@ const parse = (...elements: unknown[]) => parseOsmFeatures({ elements })
 const ENTRANCE = { railway: 'subway_entrance' }
 
 describe('street access from raw OSM', () => {
-  it('asks for entrances in the group that already fetches stairs and lifts', () => {
+  it('asks for the ways into stations in a group of their own, that no street can fill', () => {
     const q = buildFeaturesQuery({ south: 41.3, west: 2.1, north: 41.4, east: 2.2 })
-    const group = q.split('out geom').find((g) => g.includes('node["railway"="subway_entrance"]'))!
-    expect(group).toContain('way["highway"="steps"]')
+    const group = q.split('out geom').find((g) => g.includes('subway_entrance'))!
+    expect(group).toContain('node["highway"="elevator"]')
+    expect(group).toContain('train_station_entrance')
+    expect(group).not.toContain('way[')
     expect(q.match(/subway_entrance/g)).toHaveLength(1)
+    expect(q).toContain('way["highway"="steps"]')
   })
 
   it('reads levels as OSM writes them', () => {
