@@ -24,15 +24,15 @@ export interface Route {
   /** Seconds from the first one. */
   shots: Array<{ proof: string; t: number }>
   legs: Leg[]; pins: Pin[]
-  /** From a second to another it did not move. */
-  still: Array<[from: number, to: number]>
+  /** From a second to another it did not move. Null: nobody has looked for it. */
+  still: Array<[from: number, to: number]> | null
   /** What is added to the direction of the camera to have the one of the plan. */
   north: number | null
   looks?: Record<string, number>
   off?: true
 }
 export interface Walked extends Route { id: string }
-export const routesOf = (rows: readonly Row[]): Walked[] => rows.flatMap((r) => { if (r.kind !== 'route') return []; const v = valueOf(r as Row<'route'>); return !v || v.off || !Array.isArray(v.shots) || !v.shots.length ? [] : [{ name: '', day: '', set: null, legs: [], pins: [], still: [], north: null, ...v, shots: v.shots, id: r.id }] }).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : a.id < b.id ? -1 : 1))
+export const routesOf = (rows: readonly Row[]): Walked[] => rows.flatMap((r) => { if (r.kind !== 'route') return []; const v = valueOf(r as Row<'route'>); return !v || v.off || !Array.isArray(v.shots) || !v.shots.length ? [] : [{ name: '', day: '', set: null, legs: [], pins: [], still: null, north: null, ...v, shots: v.shots, id: r.id }] }).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : a.id < b.id ? -1 : 1))
 
 /** The hours of its pictures, from the first one. The ones with no hour are left out. */
 export function shotsOf(proofs: readonly Proof[]): Route['shots'] {
@@ -42,8 +42,9 @@ export function shotsOf(proofs: readonly Proof[]): Route['shots'] {
 
 /** Nobody draws where they were better than this, in metres. The same as walk.ts. */
 export const DRAWN_M = 3
-/** Of the metres to the nearest point with an hour, how many it may be off. Measured with the station, see route.test.ts. */
-export const DRIFT = 0.35
+/** Of the metres to the nearest point with an hour, how many it may be off. Measured with the two walks
+ *  of the station (route.test.ts): what goes wrong is a stop that nobody knows of. */
+export const DRIFT = 0.35, DRIFT_BLIND = 0.8
 /** On a connector, in seconds and as a length, when nobody says its hours: slow for a stair, right for an escalator. */
 const VIA_M = 12
 
@@ -69,20 +70,21 @@ function pointOn(legs: readonly Leg[], from: readonly number[], s: number, joine
 }
 
 /** Seconds that it moved, up to `t`. */
-export function moving(still: Route['still'], t: number, from = 0): number { let m = t - from; for (const [a, b] of still) m -= Math.max(0, Math.min(t, b) - Math.max(from, a)); return Math.max(0, m) }
+export function moving(still: Route['still'], t: number, from = 0): number { let m = t - from; for (const [a, b] of still ?? []) m -= Math.max(0, Math.min(t, b) - Math.max(from, a)); return Math.max(0, m) }
 
 /** Where it was at each second. Null: the way is not drawn yet. */
 export function placeAt(r: Pick<Route, 'legs' | 'pins' | 'still' | 'shots'>, joined: readonly Joined[] = []): ((t: number) => At) | null {
-  const from = starts(r.legs), all = from[from.length - 1], last = r.shots[r.shots.length - 1]?.t ?? 0
+  const drift = r.still ? DRIFT : DRIFT_BLIND, from = starts(r.legs), all = from[from.length - 1], last = r.shots[r.shots.length - 1]?.t ?? 0
   if (!r.legs.length || !(all > 0)) return null
   // The first picture is at the beginning and the last one at the end, while nobody says another thing.
   const said = r.pins.filter((p) => r.legs[p.leg]).map((p) => ({ t: p.t, s: from[p.leg] + (r.legs[p.leg].via ? Math.min(1, Math.max(0, p.s)) * VIA_M : Math.min(lengthOf(r.legs[p.leg]), Math.max(0, p.s))), sure: true })).sort((a, b) => a.t - b.t || a.s - b.s)
   const pins = [...(said[0]?.t === 0 ? [] : [{ t: 0, s: 0, sure: false }]), ...said, ...(said[said.length - 1]?.t === last && said.length ? [] : [{ t: last, s: all, sure: false }])]
+  // In a lift the picture does not change, and it moves.
   return (t) => {
     let i = 0; while (i < pins.length - 2 && t > pins[i + 1].t) i++
-    const a = pins[i], b = pins[i + 1] ?? a, whole = moving(r.still, b.t, a.t), now = moving(r.still, Math.min(b.t, Math.max(a.t, t)), a.t), u = whole > 0 ? now / whole : t >= b.t ? 1 : 0, s = a.s + (b.s - a.s) * u
+    const a = pins[i], b = pins[i + 1] ?? a, still = r.legs[pointOn(r.legs, from, (a.s + b.s) / 2, joined).leg].via && b.s - a.s <= VIA_M + 1e-6 ? null : r.still, whole = moving(still, b.t, a.t), now = moving(still, Math.min(b.t, Math.max(a.t, t)), a.t), u = whole > 0 ? now / whole : t >= b.t ? 1 : 0, s = a.s + (b.s - a.s) * u
     // The ends that nobody said count as points: that is where the way was drawn from and to.
-    return { ...pointOn(r.legs, from, s, joined), margin: DRAWN_M + DRIFT * Math.min(Math.abs(s - a.s), Math.abs(b.s - s)) }
+    return { ...pointOn(r.legs, from, s, joined), margin: DRAWN_M + drift * Math.min(Math.abs(s - a.s), Math.abs(b.s - s)) }
   }
 }
 
@@ -101,6 +103,67 @@ export function doubtful(r: Pick<Route, 'legs' | 'pins' | 'still' | 'shots'>, jo
   return l && l.margin > over ? l : null
 }
 
+// ── Drawing the way ───────────────────────────────────────────────────────────
+
+/** A corner more on this level. Another level without a connector begins again there. */
+export function addCorner(legs: readonly Leg[], level: string, p: PlanPoint): Leg[] {
+  const l = legs[legs.length - 1], at: [number, number] = [p.x, p.y]
+  return l && l.level === level ? [...legs.slice(0, -1), { ...l, path: [...l.path, at] }] : [...legs, { level, via: null, path: [at] }]
+}
+/** It takes a stair, and goes on where it arrives. */
+export function takeJoin(legs: readonly Leg[], c: Joined, from: string, to: string): Leg[] {
+  const stop = (level: string): PlanPoint | undefined => c.at.find((s) => s.floor.key === level), a = stop(from), b = stop(to)
+  return a && b ? [...addCorner(legs, from, a), { level: null, via: c.id, path: [] }, { level: to, via: null, path: [[b.x, b.y]] }] : [...legs]
+}
+/** The last corner back. A stair goes whole, with the corner at its foot. */
+export function dropCorner(legs: readonly Leg[]): Leg[] {
+  const l = legs[legs.length - 1]; if (!l) return []
+  if (l.path.length > 1) return [...legs.slice(0, -1), { ...l, path: l.path.slice(0, -1) }]
+  return legs[legs.length - 2]?.via ? dropCorner(legs.slice(0, -2)) : legs.slice(0, -1)
+}
+/** The hours that still have a way under them. */
+export const pinsOn = (legs: readonly Leg[], pins: readonly Pin[]): Pin[] => pins.filter((p) => legs[p.leg] && p.s <= (legs[p.leg].via ? 1 : lengthOf(legs[p.leg])) + 0.01)
+/** One hour for each second: the last one said. */
+export const withPin = (pins: readonly Pin[], p: Pin): Pin[] => [...pins.filter((x) => Math.abs(x.t - p.t) > 0.01 && !(x.leg === p.leg && x.s === p.s)), p].sort((a, b) => a.t - b.t)
+
+/** An hour that somebody says now takes off the ones that go against it. */
+export function agreed(legs: readonly Leg[], pins: readonly Pin[], p: Pin): { pins: Pin[]; off: number } {
+  const from = starts(legs), at = (x: Pin): number => from[x.leg] + (legs[x.leg]?.via ? x.s * VIA_M : x.s), l = withPin(pinsOn(legs, pins), p), keep = l.filter((x) => x === p || (x.t < p.t ? at(x) <= at(p) + 0.01 : at(x) >= at(p) - 0.01))
+  return { pins: keep, off: l.length - keep.length }
+}
+
+/** What is pressed, on the way. Where it goes twice by the same place, the one nearest to where it was thought to be. */
+export function onWay(legs: readonly Leg[], levels: readonly string[], p: PlanPoint, near: { leg: number; s: number } | null): { leg: number; s: number; off: number } | null {
+  const from = starts(legs), was = near && from[near.leg] + near.s, all: Array<{ leg: number; s: number; off: number; apart: number }> = []
+  legs.forEach((g, leg) => {
+    if (!g.level || !levels.includes(g.level)) return
+    let done = 0
+    g.path.forEach((b, i) => { const a = g.path[Math.max(0, i - 1)], m = far(a, b), u = m ? Math.max(0, Math.min(1, ((p.x - a[0]) * (b[0] - a[0]) + (p.y - a[1]) * (b[1] - a[1])) / (m * m))) : 0, s = done + m * u; done += m; all.push({ leg, s, off: Math.hypot(a[0] + (b[0] - a[0]) * u - p.x, a[1] + (b[1] - a[1]) * u - p.y), apart: was === null ? 0 : Math.abs(from[leg] + s - was) }) })
+  })
+  const best = Math.min(...all.map((x) => x.off)), l = all.filter((x) => x.off < best + 1).sort((a, b) => a.apart - b.apart || a.off - b.off)[0]
+  return l ? { leg: l.leg, s: l.s, off: l.off } : null
+}
+
+// ── Which way it looks ────────────────────────────────────────────────────────
+
+const turn = (d: number): number => ((d % 360) + 360) % 360, apart = (a: number, b: number): number => Math.abs(((a - b + 540) % 360) - 180)
+/** What the camera says and where it walked, one against the other: people look where they go. Null when they do not agree. */
+export function northBy(heads: ReadonlyArray<number | null>, going: ReadonlyArray<number | null>): number | null {
+  const l = heads.flatMap((h, i) => (h === null || going[i] === null || going[i] === undefined ? [] : [turn(going[i]! - h)])); if (l.length < 5) return null
+  const mid = l.reduce((best, a) => { const w = l.reduce((s, b) => s + apart(a, b), 0); return w < best.w ? { a, w } : best }, { a: 0, w: Infinity }).a
+  return l.filter((x) => apart(x, mid) <= 35).length >= l.length * 0.7 ? mid : null
+}
+export type LookBy = 'said' | 'corrected' | 'camera' | 'going'
+/** The middle of each picture, in degrees clockwise from the y of the project. `north`: what the file and the map say together, when they do. */
+export function centresOf(r: Pick<Route, 'shots' | 'north' | 'looks'>, heads: ReadonlyArray<number | null>, going: ReadonlyArray<number | null>, north: number | null): Array<{ deg: number; by: LookBy }> {
+  // On a stair it looks as just before it.
+  const ways: number[] = []; let last = going.find((g) => g !== null) ?? 0; for (const g of going) { if (g !== null) last = g; ways.push(last) }
+  const guess = north ?? northBy(heads, going) ?? 0
+  return r.shots.map((s, i) => { const said = r.looks?.[s.proof], h = heads[i]; return said !== undefined ? { deg: turn(said), by: 'said' as const } : { deg: turn((h ?? ways[i] ?? 0) + (r.north ?? (h === null ? 0 : guess))), by: r.north !== null ? 'corrected' as const : h === null ? 'going' as const : 'camera' as const } })
+}
+/** Somebody says that the middle of a picture looks there: all of the walk turns with it. */
+export const northFor = (deg: number, head: number | null, going: number | null): number => turn(deg - (head ?? going ?? 0))
+
 // ── Stops, from the pictures ──────────────────────────────────────────────────
 
 /** Two small pictures (the same number of greys) are nearly the same. A camera on a helmet turns: they are compared at every turn. */
@@ -113,8 +176,8 @@ export function unlike(a: Uint8Array | readonly number[], b: Uint8Array | readon
   return best
 }
 /** Of the pictures in order, from when to when it was still. `same`: how unlike two may be. */
-export function stillOf(shots: ReadonlyArray<{ t: number; small: Uint8Array | null }>, same: number): Route['still'] {
-  const out: Route['still'] = []
+export function stillOf(shots: ReadonlyArray<{ t: number; small: Uint8Array | null }>, same: number): Array<[number, number]> {
+  const out: Array<[number, number]> = []
   for (let i = 1; i < shots.length; i++) { const a = shots[i - 1], b = shots[i]; if (!a.small || !b.small || unlike(a.small, b.small) > same) continue; const l = out[out.length - 1]; if (l && l[1] === a.t) l[1] = b.t; else out.push([a.t, b.t]) }
   return out
 }
