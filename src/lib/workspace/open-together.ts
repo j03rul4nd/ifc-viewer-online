@@ -55,6 +55,8 @@ export async function openTogether(projectId: string, only: readonly string[] | 
   const [{ restoreAndReport }, { useFederationStore }] = await Promise.all([import('../federation-restore'), import('../../stores/federationStore')])
   // The list of views is of the viewer, and the ones of this project come in each time: the ones of the last time go out.
   useFederationStore.setState((s) => ({ views: s.views.filter((v) => !v.id.startsWith(own(projectId))) }))
+  // They come to see the models, that were checked already. Only for now: how they like the viewer stays as it was.
+  void import('../../stores/uiStore').then(({ useUIStore }) => useUIStore.setState({ validationPanelOpen: false }))
   await restoreAndReport(m, files, 'library')
   return lost.length ? 'said' : 'ok'
 }

@@ -13,6 +13,6 @@ describe('a clash that two disciplines have', () => {
     const a = v(cause('cause:1')), b = v(cause('cause:1'))
     expect(countedAbove(v(cause('cause:1')), [a, b]).n).toBe(1)
     expect(countedAbove(v(cause('cause:1', true)), [a])).toEqual({ n: 0, of: [] })
-    expect(countedAbove(v({ ...cause('x'), about: 'problem' } as Left), [v({ ...cause('x'), about: 'problem' } as Left)]).n).toBe(0)
+    expect(countedAbove(v({ ...cause('x'), about: 'problems' } as Left), [v({ ...cause('x'), about: 'problems' } as Left)]).n).toBe(0)
   })
 })

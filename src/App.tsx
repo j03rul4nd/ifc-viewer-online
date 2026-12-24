@@ -1688,6 +1688,8 @@ export default function App() {
     // one model at a time.
     const timer = window.setTimeout(() => {
       autoFramedRef.current = ids
+      // The view that they saved with the models of a project says from where.
+      if (togetherIn(window.location.search) && useFederationStore.getState().activeViewId) return
       viewerApiRef.current?.setCameraPreset(urlParams.view ?? 'iso', { fill: urlParams.fill ?? 0.8 })
     }, 400)
     return () => window.clearTimeout(timer)

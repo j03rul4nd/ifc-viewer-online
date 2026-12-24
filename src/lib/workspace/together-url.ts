@@ -10,4 +10,4 @@ export function togetherIn(search: string): { projectId: string; only: string[] 
   return projectId && /^[\w-]{1,64}$/.test(projectId) && hasProjects() ? { projectId, only: q.has('only') ? q.get('only')!.split(',') : null, ...(q.has('set') ? { set: q.get('set')! } : {}) } : null
 }
 /** `lang`: the viewer is in English at its own address, and whoever comes from the workspace goes on in the language they had. */
-export const togetherUrl = (projectId: string, only: readonly string[] | null, set?: string, lang?: string): string => `${import.meta.env.BASE_URL ?? '/'}?${new URLSearchParams({ together: projectId, preview: 'pricing', round: '1', site: '1', ...(only ? { only: only.join() } : {}), ...(set ? { set } : {}), ...(lang ? { lang } : {}) })}`
+export const togetherUrl = (projectId: string, only: readonly string[] | null, set?: string, lang?: string): string => `${import.meta.env.BASE_URL ?? '/'}?${new URLSearchParams({ together: projectId, preview: 'pricing', round: '1', site: '1', autoframe: '1', ...(only ? { only: only.join() } : {}), ...(set ? { set } : {}), ...(lang ? { lang } : {}) })}`
