@@ -141,7 +141,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Containment in IfcSite is schema-valid, and pipes, external works and site furniture on the site are fine. This is flagged only when (a) an IFC2x3/IFC4 building model has building-only elements (walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings, furniture) directly in IfcSite: move them to a storey; or (b) the model has an IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility or IfcFacility and elements sit loose on the site: assign them to that facility or one of its parts.',
+        'Containment in IfcSite is schema-valid, and pipes, external works and site furniture on the site are fine. This is flagged only when (a) an IFC2x3/IFC4 building model has building-only elements (walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings, furniture) directly in IfcSite: move them to a storey; or (b) the model has an IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility or IfcFacility and elements sit loose on the site: assign them to that facility or one of its parts. In IFC 4.3, an IfcAlignment must not be contained in any spatial element: aggregate it to IfcProject and only reference it from the site or facility.',
       tools: {
         revit:
           'Assign the building element to a Level so it exports in an IfcBuildingStorey. Topography, site components and external works can stay at site scope.',
@@ -805,7 +805,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Contener elementos en IfcSite es válido según el esquema, y las tuberías, la urbanización y el mobiliario exterior en el emplazamiento están bien. Solo se avisa cuando (a) un modelo de edificio IFC2x3/IFC4 tiene elementos propios del edificio (muros, forjados, puertas, ventanas, cubiertas, escaleras, pilares, vigas, revestimientos, mobiliario) directamente en IfcSite: muévelos a una planta; o (b) el modelo tiene un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility y hay elementos sueltos en el emplazamiento: asígnalos a esa instalación o a una de sus partes.',
+        'Contener elementos en IfcSite es válido según el esquema, y las tuberías, la urbanización y el mobiliario exterior en el emplazamiento están bien. Solo se avisa cuando (a) un modelo de edificio IFC2x3/IFC4 tiene elementos propios del edificio (muros, forjados, puertas, ventanas, cubiertas, escaleras, pilares, vigas, revestimientos, mobiliario) directamente en IfcSite: muévelos a una planta; o (b) el modelo tiene un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility y hay elementos sueltos en el emplazamiento: asígnalos a esa instalación o a una de sus partes. En IFC 4.3, un IfcAlignment no debe estar contenido en ningún elemento espacial: agrégalo a IfcProject y solo refiérelo desde el emplazamiento o la instalación.',
       tools: {
         revit:
           'Asigna el elemento del edificio a un Nivel para que se exporte en un IfcBuildingStorey. La topografía, los componentes de emplazamiento y la urbanización pueden quedarse en el emplazamiento.',
@@ -1469,7 +1469,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Contenir des éléments dans IfcSite est valide selon le schéma, et les canalisations, les aménagements extérieurs et le mobilier extérieur sur le site sont corrects. Le signalement n’a lieu que si (a) un modèle de bâtiment IFC2x3/IFC4 a des éléments propres au bâtiment (murs, dalles, portes, fenêtres, toitures, escaliers, poteaux, poutres, revêtements, mobilier) directement dans IfcSite : déplacez-les dans un étage ; ou (b) le modèle contient un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility et des éléments restent libres sur le site : affectez-les à cet ouvrage ou à l’une de ses parties.',
+        'Contenir des éléments dans IfcSite est valide selon le schéma, et les canalisations, les aménagements extérieurs et le mobilier extérieur sur le site sont corrects. Le signalement n’a lieu que si (a) un modèle de bâtiment IFC2x3/IFC4 a des éléments propres au bâtiment (murs, dalles, portes, fenêtres, toitures, escaliers, poteaux, poutres, revêtements, mobilier) directement dans IfcSite : déplacez-les dans un étage ; ou (b) le modèle contient un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility et des éléments restent libres sur le site : affectez-les à cet ouvrage ou à l’une de ses parties. En IFC 4.3, un IfcAlignment ne doit être contenu dans aucun élément spatial : agrégez-le à IfcProject et référencez-le seulement depuis le site ou l’ouvrage.',
       tools: {
         revit:
           'Affectez l’élément du bâtiment à un Niveau pour qu’il soit exporté dans un IfcBuildingStorey. La topographie, les composants de site et les aménagements extérieurs peuvent rester sur le site.',
@@ -2133,7 +2133,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Die Enthaltung in IfcSite ist schemakonform, und Leitungen, Außenanlagen und Außenmobiliar auf dem Grundstück sind in Ordnung. Gemeldet wird nur, wenn (a) ein IFC2x3/IFC4-Gebäudemodell gebäudetypische Elemente (Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen, Möbel) direkt in IfcSite hat: verschieben Sie sie in ein Geschoss; oder (b) das Modell ein IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility oder IfcFacility enthält und Elemente lose auf dem Grundstück liegen: ordnen Sie sie diesem Bauwerk oder einem seiner Teile zu.',
+        'Die Enthaltung in IfcSite ist schemakonform, und Leitungen, Außenanlagen und Außenmobiliar auf dem Grundstück sind in Ordnung. Gemeldet wird nur, wenn (a) ein IFC2x3/IFC4-Gebäudemodell gebäudetypische Elemente (Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen, Möbel) direkt in IfcSite hat: verschieben Sie sie in ein Geschoss; oder (b) das Modell ein IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility oder IfcFacility enthält und Elemente lose auf dem Grundstück liegen: ordnen Sie sie diesem Bauwerk oder einem seiner Teile zu. In IFC 4.3 darf ein IfcAlignment in keinem räumlichen Element enthalten sein: Aggregieren Sie es unter IfcProject und referenzieren Sie es nur vom Grundstück oder Bauwerk aus.',
       tools: {
         revit:
           'Weisen Sie das Gebäudeelement einer Ebene zu, damit es in einem IfcBuildingStorey exportiert wird. Gelände, Grundstückskomponenten und Außenanlagen dürfen auf Grundstücksebene bleiben.',
@@ -2797,7 +2797,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Conter elementos em IfcSite é válido segundo o esquema, e tubagens, arranjos exteriores e mobiliário exterior no terreno estão corretos. Só é assinalado quando (a) um modelo de edifício IFC2x3/IFC4 tem elementos próprios do edifício (paredes, lajes, portas, janelas, coberturas, escadas, pilares, vigas, revestimentos, mobiliário) diretamente em IfcSite: mova-os para um piso; ou (b) o modelo tem um IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility e há elementos soltos no terreno: atribua-os a essa infraestrutura ou a uma das suas partes.',
+        'Conter elementos em IfcSite é válido segundo o esquema, e tubagens, arranjos exteriores e mobiliário exterior no terreno estão corretos. Só é assinalado quando (a) um modelo de edifício IFC2x3/IFC4 tem elementos próprios do edifício (paredes, lajes, portas, janelas, coberturas, escadas, pilares, vigas, revestimentos, mobiliário) diretamente em IfcSite: mova-os para um piso; ou (b) o modelo tem um IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility e há elementos soltos no terreno: atribua-os a essa infraestrutura ou a uma das suas partes. Em IFC 4.3, um IfcAlignment não deve estar contido em nenhum elemento espacial: agregue-o a IfcProject e apenas referencie-o a partir do terreno ou da infraestrutura.',
       tools: {
         revit:
           'Atribua o elemento do edifício a um Nível para que seja exportado num IfcBuildingStorey. A topografia, os componentes de terreno e os arranjos exteriores podem ficar no terreno.',
@@ -3461,7 +3461,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Contenere elementi in IfcSite è valido secondo lo schema, e tubazioni, sistemazioni esterne e arredo esterno sul sito vanno bene. Viene segnalato solo quando (a) un modello di edificio IFC2x3/IFC4 ha elementi propri dell’edificio (muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti, arredi) direttamente in IfcSite: spostali in un piano; oppure (b) il modello ha un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility e ci sono elementi sciolti sul sito: assegnali a quell’opera o a una delle sue parti.',
+        'Contenere elementi in IfcSite è valido secondo lo schema, e tubazioni, sistemazioni esterne e arredo esterno sul sito vanno bene. Viene segnalato solo quando (a) un modello di edificio IFC2x3/IFC4 ha elementi propri dell’edificio (muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti, arredi) direttamente in IfcSite: spostali in un piano; oppure (b) il modello ha un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility e ci sono elementi sciolti sul sito: assegnali a quell’opera o a una delle sue parti. In IFC 4.3 un IfcAlignment non deve essere contenuto in alcun elemento spaziale: aggregalo a IfcProject e fai solo riferimento a esso dal sito o dall’opera.',
       tools: {
         revit:
           'Assegna l’elemento dell’edificio a un Livello perché venga esportato in un IfcBuildingStorey. Topografia, componenti di sito e sistemazioni esterne possono restare sul sito.',
@@ -4125,7 +4125,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        '将元素包含在 IfcSite 中符合 IFC 模式，场地上的管道、室外工程和室外设施都没有问题。只在两种情况下提示：(a) IFC2x3/IFC4 建筑模型中，建筑专属元素（墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面、家具）直接位于 IfcSite 中：请将其移入楼层；(b) 模型含有 IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility 或 IfcFacility，而元素散落在场地上：请将其分配给该设施或其某个部分。',
+        '将元素包含在 IfcSite 中符合 IFC 模式，场地上的管道、室外工程和室外设施都没有问题。只在两种情况下提示：(a) IFC2x3/IFC4 建筑模型中，建筑专属元素（墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面、家具）直接位于 IfcSite 中：请将其移入楼层；(b) 模型含有 IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility 或 IfcFacility，而元素散落在场地上：请将其分配给该设施或其某个部分。在 IFC 4.3 中，IfcAlignment 不得包含在任何空间元素中：请将其聚合到 IfcProject，仅从场地或设施引用它。',
       tools: {
         revit:
           '将建筑元素指定到某个标高，使其导出到 IfcBuildingStorey 中。地形、场地构件和室外工程可以留在场地层级。',
@@ -4789,7 +4789,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'IfcSite への包含はスキーマ上有効で、敷地上の配管、外構、屋外設備は問題ありません。警告されるのは次の場合だけです。(a) IFC2x3/IFC4 の建物モデルで、建物固有の要素（壁、スラブ、ドア、窓、屋根、階段、柱、梁、仕上げ、家具）が IfcSite に直接ある場合：階へ移動します。(b) モデルに IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility があり、要素が敷地上に置かれたままの場合：その施設または施設パーツに割り当てます。',
+        'IfcSite への包含はスキーマ上有効で、敷地上の配管、外構、屋外設備は問題ありません。警告されるのは次の場合だけです。(a) IFC2x3/IFC4 の建物モデルで、建物固有の要素（壁、スラブ、ドア、窓、屋根、階段、柱、梁、仕上げ、家具）が IfcSite に直接ある場合：階へ移動します。(b) モデルに IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility があり、要素が敷地上に置かれたままの場合：その施設または施設パーツに割り当てます。IFC 4.3 では、IfcAlignment を空間要素に含めてはいけません。IfcProject に集約し、敷地や施設からは参照だけにします。',
       tools: {
         revit:
           '建物要素をレベルに割り当て、IfcBuildingStorey 内にエクスポートされるようにします。地形、敷地コンポーネント、外構は敷地レベルのままで構いません。',
@@ -5453,7 +5453,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'การให้องค์ประกอบอยู่ใน IfcSite ถูกต้องตามสคีมา และท่อ งานภายนอก และอุปกรณ์ภายนอกบนที่ตั้งไม่มีปัญหา จะแจ้งเฉพาะเมื่อ (a) โมเดลอาคาร IFC2x3/IFC4 มีองค์ประกอบเฉพาะของอาคาร (ผนัง พื้น ประตู หน้าต่าง หลังคา บันได เสา คาน วัสดุปิดผิว เฟอร์นิเจอร์) อยู่ใน IfcSite โดยตรง: ให้ย้ายไปไว้ในชั้น หรือ (b) โมเดลมี IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility หรือ IfcFacility และมีองค์ประกอบวางลอยอยู่บนที่ตั้ง: ให้กำหนดให้สิ่งก่อสร้างนั้นหรือส่วนใดส่วนหนึ่งของมัน',
+        'การให้องค์ประกอบอยู่ใน IfcSite ถูกต้องตามสคีมา และท่อ งานภายนอก และอุปกรณ์ภายนอกบนที่ตั้งไม่มีปัญหา จะแจ้งเฉพาะเมื่อ (a) โมเดลอาคาร IFC2x3/IFC4 มีองค์ประกอบเฉพาะของอาคาร (ผนัง พื้น ประตู หน้าต่าง หลังคา บันได เสา คาน วัสดุปิดผิว เฟอร์นิเจอร์) อยู่ใน IfcSite โดยตรง: ให้ย้ายไปไว้ในชั้น หรือ (b) โมเดลมี IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility หรือ IfcFacility และมีองค์ประกอบวางลอยอยู่บนที่ตั้ง: ให้กำหนดให้สิ่งก่อสร้างนั้นหรือส่วนใดส่วนหนึ่งของมัน ใน IFC 4.3 ต้องไม่บรรจุ IfcAlignment ไว้ในองค์ประกอบเชิงพื้นที่ใด ๆ ให้รวมไว้ใต้ IfcProject และอ้างอิงจากไซต์หรือสิ่งก่อสร้างเท่านั้น',
       tools: {
         revit:
           'กำหนดองค์ประกอบอาคารให้ Level เพื่อให้ส่งออกภายใน IfcBuildingStorey ภูมิประเทศ ส่วนประกอบที่ตั้ง และงานภายนอกอยู่ที่ระดับที่ตั้งได้',
@@ -6117,7 +6117,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Contenir elements a IfcSite és vàlid segons l’esquema, i les canonades, la urbanització i el mobiliari exterior a l’emplaçament són correctes. Només s’avisa quan (a) un model d’edifici IFC2x3/IFC4 té elements propis de l’edifici (murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments, mobiliari) directament a IfcSite: mou-los a una planta; o (b) el model té un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility i hi ha elements solts a l’emplaçament: assigna’ls a aquesta instal·lació o a una de les seves parts.',
+        'Contenir elements a IfcSite és vàlid segons l’esquema, i les canonades, la urbanització i el mobiliari exterior a l’emplaçament són correctes. Només s’avisa quan (a) un model d’edifici IFC2x3/IFC4 té elements propis de l’edifici (murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments, mobiliari) directament a IfcSite: mou-los a una planta; o (b) el model té un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility i hi ha elements solts a l’emplaçament: assigna’ls a aquesta instal·lació o a una de les seves parts. En IFC 4.3, un IfcAlignment no ha d’estar contingut en cap element espacial: agrega’l a IfcProject i només referencia’l des de l’emplaçament o la instal·lació.',
       tools: {
         revit:
           'Assigna l’element de l’edifici a un Nivell perquè s’exporti en un IfcBuildingStorey. La topografia, els components d’emplaçament i la urbanització poden quedar a l’emplaçament.',

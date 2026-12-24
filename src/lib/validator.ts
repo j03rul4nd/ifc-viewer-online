@@ -681,6 +681,11 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     // message, is a failed script/WASM load, not a rule crash: retry once on a
     // fresh worker instead of surfacing "crashed: undefined" to the user.
     let w0Alive = false
+    // Set when the second worker died and its missing rules were handed to
+    // worker 0. From then on nothing may fail the run: the primary results are
+    // already complete, so the worst case is the partial coverage we report.
+    let rescueId: string | null = null
+    let w1Failed = false
     let lastRuleId: string | null = null
     let watchdogTimer: ReturnType<typeof setTimeout> | null = null
     const clearWatchdog = (): void => {
@@ -695,12 +700,21 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
       clearWatchdog()
       worker0.removeEventListener('message', handler0)
       worker0.removeEventListener('error',   errorHandler0)
+      worker0.removeEventListener('message', handler1)
       worker1?.removeEventListener('message', handler1)
       worker1?.removeEventListener('error',   errorHandler1)
     }
 
     const onWatchdogFire = (): void => {
       if (settled) return
+      if (rescueId !== null) {
+        log.warn('Re-run of the second worker rules stalled — finishing with partial coverage')
+        worker0.terminate()
+        _pool[0] = null
+        w1Done = true
+        tryFinalize()
+        return
+      }
       settled = true
       const where = lastRuleId ? ` after ${lastRuleId}` : ''
       const message =
@@ -720,8 +734,46 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     }
     activeWatchdogClear = clearWatchdog
 
+    /**
+     * The second worker died: run the rules it never reported on worker 0, once
+     * worker 0 is free. One model in memory at a time, so this also recovers a
+     * run whose second WebAssembly heap did not fit. Returns true while the
+     * re-run is pending or under way.
+     */
+    const rescueMissingRules = (): boolean => {
+      if (!w1Failed || rescueId !== null || w0Error) return false
+      const missing = new Set([...subset1].filter((ruleId) => !cov.has(ruleId)))
+      if (missing.size === 0) return false
+      if (!w0Done) return true
+      try {
+        const buffer = ifcBuffer!.slice(0)
+        rescueId = `${id}-rescue`
+        log.warn(`Second worker failed — running its ${missing.size} missing rules on worker 0`)
+        worker0.addEventListener('message', handler1)
+        ;(worker0.postMessage as (msg: unknown, transfer: Transferable[]) => void)(
+          { type: 'validate', id: rescueId, buffer, rules: subsetRules(activeRules, missing), skipTree: true },
+          [buffer],
+        )
+        resetWatchdog()
+        return true
+      } catch (err: unknown) {
+        log.warn('Could not re-run the missing rules:', err)
+        return false
+      }
+    }
+
+    /** The second worker is gone. Never fails the run on its own. */
+    const onWorker1Failed = (): void => {
+      if (settled || w1Done) return
+      w1Failed = true
+      if (rescueMissingRules()) return
+      w1Done = true
+      tryFinalize()
+    }
+
     const tryFinalize = (): void => {
       if (settled) return
+      if (w0Done && !w1Done && w1Failed && rescueId === null && !rescueMissingRules()) w1Done = true
       if (!w0Done || !w1Done) return
 
       if (w0Error) {
@@ -873,7 +925,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
 
     const handler1 = (e: MessageEvent<ValidatorOutMessage>): void => {
       const raw = e.data
-      if (!raw || raw.id !== id) return
+      if (!raw || raw.id !== (rescueId ?? id)) return
       resetWatchdog()
 
       const parsed = parseValidatorMsg(raw)
@@ -900,8 +952,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         .with({ type: 'error' }, (msg) => {
           // Secondary worker error: log it but don't fail the whole run (primary results still valid)
           log.warn('Worker 1 reported error (non-fatal):', msg.message)
-          w1Done = true
-          tryFinalize()
+          onWorker1Failed()
         })
         .with({ type: 'tree-done' },    () => { /* no-op */ })
         .with({ type: 'takeoff-done' }, () => { /* no-op */ })
@@ -913,6 +964,13 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
 
     const errorHandler0 = (e: ErrorEvent): void => {
       if (settled) return
+      if (rescueId !== null) {
+        log.warn('Worker 0 failed while re-running the second worker rules:', e.message)
+        _pool[0] = null
+        w1Done = true
+        tryFinalize()
+        return
+      }
       settled = true
       _pool[0] = null
       if (!w0Alive && !e.message && !_retried) {
@@ -939,8 +997,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
     const errorHandler1 = (e: ErrorEvent): void => {
       _pool[1] = null
       log.warn('Worker 1 script error (non-fatal):', e.message)
-      w1Done = true
-      tryFinalize()
+      onWorker1Failed()
     }
 
     // ── Wire listeners + dispatch ─────────────────────────────────────────────
