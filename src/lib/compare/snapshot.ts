@@ -7,8 +7,8 @@
 // ⚠ Imports web-ifc at runtime (through ids-gather) — only the snapshot worker
 //   and tests may import this module. Main-thread code imports types.ts.
 
-import { IFCMAPCONVERSION, IFCPROJECT, IFCRELDEFINESBYTYPE, IFCSITE } from 'web-ifc'
-import type { IfcAPI } from 'web-ifc'
+import { IFCMAPCONVERSION, IFCOPENINGELEMENT, IFCOPENINGSTANDARDCASE, IFCPRODUCT, IFCPROJECT, IFCRELDEFINESBYTYPE, IFCSITE } from 'web-ifc'
+import type { FlatMesh, IfcAPI } from 'web-ifc'
 import { num, numArray } from '../geo/ifc-value'
 import { gatherIdsElements, type GatherHooks } from '../ids/ids-gather'
 import type { IdsDocument } from '../ids/ids-types'
@@ -131,11 +131,11 @@ const round = (v: number, step: number): number => Math.round(v / step) * step
  * placement origin, `s` the world AABB size and `v` the mesh volume. Vertex
  * data is read once per geometry (instanced geometry is cached).
  */
-export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (f: number) => void):
+export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (f: number) => void, oneByOne = false):
   Map<number, GeoFingerprint> {
   const stats = new Map<number, GeomStats>() // geometryExpressID → stats
   const out = new Map<number, GeoFingerprint>()
-  api.StreamAllMeshes(modelId, (mesh, index, total) => {
+  const read = (mesh: FlatMesh, index: number, total: number): void => {
     const parts: string[] = []
     let c: [number, number, number] | null = null
     let ax: [number, number, number] | null = null
@@ -200,7 +200,18 @@ export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (
     if (ax) fp.x = ax
     out.set(mesh.expressID, fp)
     if (onProgress && index % 500 === 0) onProgress(total ? index / total : 0)
-  })
+  }
+  if (!oneByOne) { api.StreamAllMeshes(modelId, read); return out }
+  // web-ifc 0.0.77 leaves the rooms out of its stream, and streams some real files
+  // (services from Revit) with elements out of place: one by one both are right.
+  const products = api.GetLineIDsWithType(modelId, IFCPRODUCT, true), total = products.size()
+  const holes = new Set<number>()
+  for (const t of [IFCOPENINGELEMENT, IFCOPENINGSTANDARDCASE]) { const l = api.GetLineIDsWithType(modelId, t); for (let i = 0; i < l.size(); i++) holes.add(l.get(i)) }
+  for (let i = 0; i < total; i++) {
+    const id = products.get(i)
+    if (holes.has(id)) continue
+    try { const mesh = api.GetFlatMesh(modelId, id); if (mesh.geometries.size()) read(mesh, i, total) } catch { /* it has no shape that can be read */ }
+  }
   return out
 }
 
@@ -240,6 +251,10 @@ export interface SnapshotMeta {
   fileName: string
   sourceBytes: number
   geometry: boolean
+  /** Read the shapes one by one, rooms too, and write down which elements have no type. Off by default. */
+  exact?: boolean
+  /** Metres in one length unit of the file, when it is known. */
+  unit?: number
 }
 
 export async function buildSnapshot(
@@ -255,10 +270,11 @@ export async function buildSnapshot(
   const elements: SnapElement[] = gathered.map(({ psetTypes: _t, ...rest }) => rest)
   resolveStoreys(elements)
   const types = typeNames(api, modelId)
-  for (const e of elements) { const t = types.get(e.expressId); if (t !== undefined) e.typeName = t }
+  // Without it written down, an element that loses its type looks like one read before types were kept.
+  for (const e of elements) { const t = types.get(e.expressId) ?? (meta.exact ? null : undefined); if (t !== undefined) e.typeName = t }
 
   if (meta.geometry) {
-    const geo = fingerprintGeometry(api, modelId, hooks.onGeometryProgress)
+    const geo = fingerprintGeometry(api, modelId, hooks.onGeometryProgress, meta.exact)
     for (const e of elements) e.geo = geo.get(e.expressId) ?? null
   }
 
@@ -276,6 +292,6 @@ export async function buildSnapshot(
   return {
     id: meta.id, fileName: meta.fileName, schema, projectGid,
     capturedAt: Date.now(), sourceBytes: meta.sourceBytes, geometry: meta.geometry,
-    unreadable, elements, place: placeOf(api, modelId),
+    unreadable, elements, place: placeOf(api, modelId), ...(meta.unit ? { unit: meta.unit } : {}),
   }
 }

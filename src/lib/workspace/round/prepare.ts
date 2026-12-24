@@ -113,7 +113,7 @@ async function readModel(name: string, bytes: Uint8Array, signal: AbortSignal | 
   if (signal?.aborted) throw stopped()
   if (isCutShort(bytes)) return { snapshot: null, failure: 'unreadable', detail: 'cut-short' }
   try {
-    const snapshot = await snapshotIfc({ fileName: name, buffer: bytes }, onPct, signal)
+    const snapshot = await snapshotIfc({ fileName: name, buffer: bytes, exact: true }, onPct, signal)
     if (!snapshot.elements.length && readFacts({ name, bytes, sha256: '' }).sample.length) return { snapshot: null, failure: 'unreadable', detail: 'no-elements' }
     return { snapshot }
   } catch (e) {
@@ -130,13 +130,14 @@ const fileOf = async (d: Delivery): Promise<Blob | null> => ((await keptFile(d.f
 /** The snapshot of a delivery: the one kept, or read again from its file and kept. */
 async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n: number) => void, keptOnly = false): Promise<Read> {
   const have = await getSnapshot(d.id)
-  if (have) return { snapshot: have }
+  // Read before rooms and units were: from its file again, when it is here.
+  if (have && (have.unit || keptOnly || !(await keptFile(d.fileId)))) return { snapshot: have }
   if (keptOnly) return { snapshot: null, failure: 'skipped' }
   const blob = await fileOf(d)
-  if (!blob) return { snapshot: null, failure: 'no-file' }
+  if (!blob) return have ? { snapshot: have } : { snapshot: null, failure: 'no-file' }
   const r = await readModel(d.fileName, new Uint8Array(await blob.arrayBuffer()), signal, onPct)
   if (r.snapshot) await putSnapshot(d.id, r.snapshot)
-  return r
+  return r.snapshot || !have ? r : { snapshot: have }
 }
 
 /**

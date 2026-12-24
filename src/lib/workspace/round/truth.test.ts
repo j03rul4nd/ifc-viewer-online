@@ -9,6 +9,8 @@ import { join } from 'node:path'
 import { checkAgainst, fromRule, newIssue, type Issue } from '../issues/model'
 import { emptyProperty } from '../projects/model'
 import { lookOver } from '../decide/review'
+import { caseOf } from '../decide/truth/cases'
+import { ifcOf } from '../decide/truth/ifc'
 import { gather } from '../round-send/gather'
 import { sheetOf } from '../round-send/link'
 import { messageParts, messageText } from '../round-send/message'
@@ -72,6 +74,25 @@ describe('the model', () => {
   it('the same file again, or only exported again, says nothing of the kind', async () => {
     const a = read('hole'), one = await bring(a, 'casa_v1.ifc'), two = await bring(`${a}\n`, 'casa_v2.ifc', one.projectId), three = await bring(newIds(a), 'casa_v3.ifc', one.projectId)
     for (const r of [two, three]) expect([r.round.model.byKind.reshaped ?? 0, r.round.model.place]).toEqual([0, undefined])
+  }, 60_000)
+  it('a room that gets smaller, and a wall deleted with its opening: two changes, and every room can be measured', async () => {
+    const t = readFileSync(join(process.cwd(), 'tests/fixtures/revision/F8/a/BCN-IVO-ZZ-XX-M3-A-0001.ifc'), 'latin1'), hole = /^#\d+=IFCRELVOIDSELEMENT\([^#]*#(\d+),#\d+\);$/m.exec(t)!
+    const room = /^#\d+=IFCSPACE\('([^']+)',[^#]*#\d+,#(\d+),/m.exec(t)!, line = (n: string): string => new RegExp(`^#${n}=.*$`, 'm').exec(t)![0]
+    const solid = /#(\d+)\)\);$/.exec(line(/\(#(\d+)/.exec(line(room[2]))![1]))![1], was = line(solid), now = was.replace(/,([\d.]+)\);$/, (_, h: string) => `,${Number(h) * 0.8});`)
+    const b = t.replace(was, now).split('\n').filter((l) => l !== hole[0] && !l.startsWith(`#${hole[1]}=`)).join('\n').replace(new RegExp(`,#${hole[1]}(?=[,)])|(?<=\\()#${hole[1]},`, 'g'), '')
+    const one = await bring(t, 'a_v1.ifc'), { round: { model: m } } = await bring(b, 'a_v2.ifc', one.projectId)
+    expect([was === now, m.byKind.reshaped, m.byKind.removed, m.byKind.relations_changed ?? 0]).toEqual([false, 1, 1, 0])
+    expect(m.changes.find((c) => c.kind === 'reshaped')?.el).toMatchObject({ g: room[1], c: 'IFCSPACE' })
+    expect(m.changes.find((c) => c.kind === 'removed')?.el.c).toMatch(/^IFCWALL/)
+  }, 60_000)
+  it('in metres what was in millimetres: nothing changed', async () => {
+    const [, mm, m] = [null, ...caseOf('milimetros-y-metros').models.filter((x) => /-S-/.test(x.file)).map(ifcOf)]
+    const one = await bring(mm!, 'a_v1.ifc'), two = await bring(m!, 'a_v2.ifc', one.projectId)
+    expect([two.round.model.byKind, two.round.model.notCompared.meshOnly]).toEqual([{ unchanged: two.round.model.byKind.unchanged }, 0])
+  }, 60_000)
+  it('900 elements lose something: the ones that lose their type are among them', async () => {
+    const s = caseOf('nada-y-todo').models.filter((x) => /-S-/.test(x.file)).map(ifcOf), two = await bring(s[1], 'a_v2.ifc'), three = await bring(s[2], 'a_v3.ifc', two.projectId), k = three.round.model.byKind
+    expect((k.type_changed ?? 0) + (k.properties_changed ?? 0)).toBe(900)
   }, 60_000)
   it('from Madrid to Barcelona is not "nothing changed"', async () => {
     const a = read('place'), one = await bring(a, 'casa_v1.ifc'), two = await bring(a.replace('(40,25,0),(-3,-41,0)', '(41,23,0),(2,10,0)'), 'casa_v2.ifc', one.projectId)

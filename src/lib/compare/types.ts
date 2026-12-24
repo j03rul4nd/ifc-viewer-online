@@ -70,6 +70,8 @@ export interface ModelSnapshot {
   elements: SnapElement[]
   /** Where on Earth the file says it is, as one text to compare; '' = it does not say. Optional (older snapshots). */
   place?: string
+  /** Metres in one length unit of the file. Optional: only of the ones read for a round. */
+  unit?: number
 }
 
 // ── Diff output ──────────────────────────────────────────────────────────────

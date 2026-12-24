@@ -121,7 +121,7 @@ export function matchElements(o: {
   const mine = before ? physical(before) : [], theirs = after ? physical(after) : [], kept = h ? mine.filter((e) => e.globalId && h.by.has(e.globalId)).length : 0
   // Most of the ids are not there any more: they were made again, or it is another model.
   const newIds = mine.length > 0 && kept / mine.length < FEW_IDS
-  const [x, y] = before && after ? asOne(before, after, newIds) : [], diff = x && y ? diffRevisions([x], [y], { inside: true }) : null
+  const [x, y] = before && after ? asOne(before, after, newIds) : [], diff = x && y ? diffRevisions([x], [y], { inside: true, units: true, openings: true }) : null
   let model: ModelComparison, renamed = new Map<string, string>(), parts = new Map<string, string[]>()
   const wasRenamed = new Map<string, string>(), wasParts = new Map<string, string[]>(), kinds = new Map<string, ChangeKind>()
   let other = false, again = false, lostDoubt: UnknownWhy | null = null, wonDoubt: UnknownWhy | null = null
@@ -165,6 +165,7 @@ export function matchElements(o: {
       // An assembly has its shape in its parts.
       const wholes = new Set(before.elements.flatMap((e) => (e.partOf ?? []).filter((p) => p.relation === 'IFCRELAGGREGATES').map((p) => p.parentExpressId)))
       let noGeometry = 0, mesh = 0
+      const otherUnit = !!before.unit && !!after.unit && Math.abs(before.unit / after.unit - 1) > 1e-6
       const sides: Array<[number, number]> = []
       for (const [g, e] of b.by) {
         const x = h.by.get(g) ?? h.by.get(renamed.get(g) ?? '')
@@ -175,7 +176,8 @@ export function matchElements(o: {
         if (long > 0 && is > 0) sides.push([long, is])
         const k = kinds.get(x.globalId!)
         const shaped = diff.changes.length && k && k !== 'properties_changed' && k !== 'relations_changed' && k !== 'type_changed'
-        if (!shaped && meshOnly(e, x, !!diff.originShift)) mesh++
+        // In another length unit every mesh is written in another way, and that is no doubt.
+        if (!shaped && !otherUnit && meshOnly(e, x, !!diff.originShift)) mesh++
       }
       const scale = scaleOf(sides)
       model = {

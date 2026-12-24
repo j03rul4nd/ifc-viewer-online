@@ -3,6 +3,7 @@
 // a `Worker` that runs them here, and the little of IndexedDB the workspace
 // uses. Nothing is imitated about what they find.
 
+import { lengthUnitScale } from '../../ifc-far-coordinates'
 import { IfcAPI } from 'web-ifc'
 import { buildSnapshot, type SnapshotMeta } from '../../compare/snapshot'
 import type { ModelSnapshot } from '../../compare/types'
@@ -88,7 +89,7 @@ let api: Promise<IfcAPI> | null = null
 export async function snapshotOf(bytes: Uint8Array, name = 'a.ifc', meta: Partial<SnapshotMeta> = {}): Promise<ModelSnapshot> {
   const a = await (api ??= (async () => { const x = new IfcAPI(); await x.Init(); return x })())
   const id = a.OpenModel(bytes)
-  try { return await buildSnapshot(a, id, { id: name, fileName: name, sourceBytes: bytes.length, geometry: true, ...meta }) } finally { a.CloseModel(id) }
+  try { return await buildSnapshot(a, id, { id: name, fileName: name, sourceBytes: bytes.length, geometry: true, ...(meta.exact ? { unit: lengthUnitScale(bytes) } : {}), ...meta }) } finally { a.CloseModel(id) }
 }
 
 /** How many times each engine started, and a way to break or hold one. */

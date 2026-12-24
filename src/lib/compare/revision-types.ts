@@ -75,6 +75,10 @@ export interface RevisionOptions extends DiffOptions {
   matchRadius?: number
   /** Also call "reshaped" what has the same box and volume and another centre: a hole moved inside a slab. Off by default. */
   inside?: boolean
+  /** The two files are in other length units (snapshot.unit): the same length, area or volume written in the other one is not a change. Off by default. */
+  units?: boolean
+  /** An opening whose own element was deleted is part of that deletion, and not another change. Off by default. */
+  openings?: boolean
   /** Pset.Property names treated as piece marks (layer 2 + filter) */
   markProperties?: string[]
 }

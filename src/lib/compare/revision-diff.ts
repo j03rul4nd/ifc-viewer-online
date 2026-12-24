@@ -58,6 +58,8 @@ export const DEFAULT_REVISION_OPTIONS: Required<RevisionOptions> = {
   angleTolerance: 0.5,
   matchRadius: 0.25,
   inside: false,
+  units: false,
+  openings: false,
   markProperties: [],
 }
 
@@ -175,6 +177,13 @@ const fmt = (v: FieldChange['before']): string | number =>
 const RELATION_CATEGORIES = new Set<ChangeCategory>(['container', 'file'])
 const PROPERTY_CATEGORIES = new Set<ChangeCategory>(['name', 'attribute', 'property', 'material', 'classification'])
 
+const OPENING = /^IFCOPENING(ELEMENT|STANDARDCASE)$/i
+/** The same length, area or volume, written in the unit of each file. `times`: units of the new one in one of the old one. */
+function sameInOtherUnit(b: FieldChange['before'], h: FieldChange['after'], times: number): boolean {
+  if (typeof b !== 'number' || typeof h !== 'number' || !b || !h) return false
+  return [times, times ** 2, times ** 3].some((x) => Math.abs(h / b / x - 1) < 1e-4)
+}
+
 interface Classified {
   kinds: ChangeKind[]
   changes: FieldChange[]
@@ -184,7 +193,7 @@ interface Classified {
 
 function classifyPair(
   b: LocatedElement, h: LocatedElement, o: Required<RevisionOptions>, shift: Vec3 | null,
-  fileMoved: boolean, geometryCompared: boolean, ctx: { baseSide: Side; headSide: Side; schema: { base: string | null; head: string | null }; renamed: Map<string, string> },
+  fileMoved: boolean, geometryCompared: boolean, ctx: { baseSide: Side; headSide: Side; schema: { base: string | null; head: string | null }; renamed: Map<string, string>; /** Of the length unit, when the files have two. */ times: number | null },
   ignore: (pset: string, prop?: string) => boolean,
 ): Classified {
   const kinds = new Set<ChangeKind>()
@@ -199,6 +208,7 @@ function classifyPair(
       const dot = c.key.indexOf('.')
       if (ignore(c.key.slice(0, dot), c.key.slice(dot + 1))) continue
     }
+    if (ctx.times && (c.category === 'attribute' || c.category === 'property') && sameInOtherUnit(c.before, c.after, ctx.times)) continue
     if (c.category === 'class') {
       const bc = canonicalClass(b.el.ifcClass, ctx.schema.base), hc = canonicalClass(h.el.ifcClass, ctx.schema.head)
       // IfcWallStandardCase → IfcWall with the same predefined type: not a change.
@@ -214,7 +224,8 @@ function classifyPair(
     changes.push({ category: 'class', key: 'Type', before: b.el.typeName ?? null, after: h.el.typeName ?? null })
   }
   const bp = parentKeys(b, ctx.baseSide, ctx.renamed), hp = parentKeys(h, ctx.headSide)
-  if (bp.join('|') !== hp.join('|')) {
+  const alone = o.openings && OPENING.test(h.el.ifcClass) && hp.every((x) => bp.includes(x)) && bp.every((x) => hp.includes(x) || !ctx.headSide.byGid.has(x.slice(x.indexOf(':') + 1)))
+  if (bp.join('|') !== hp.join('|') && !alone) {
     kinds.add('relations_changed')
     changes.push({ category: 'container', key: 'partOf', before: bp, after: hp })
   }
@@ -426,10 +437,16 @@ export function diffRevisions(
     if (bg && hg && bg !== hg) renamed.set(bg, hg)
   }
 
+  const unitOf = new Map([...base.map((s) => [`b${s.fileName}`, s.unit] as const), ...head.map((s) => [`h${s.fileName}`, s.unit] as const)])
+  const timesOf = (bf: string, hf: string): number | null => {
+    const x = o.units ? unitOf.get(`b${bf}`) : 0, y = o.units ? unitOf.get(`h${hf}`) : 0
+    return x && y && Math.abs(x / y - 1) > 1e-6 ? x / y : null
+  }
+
   for (const p of pairs) {
     const b = p.base[0], h = p.head[0]
     const fileMoved = pairedHead.get(b.file) !== h.file
-    const cl = classifyPair(b, h, o, shiftViewer, fileMoved, geometryCompared, { baseSide: bs, headSide: hs, schema, renamed }, ignore)
+    const cl = classifyPair(b, h, o, shiftViewer, fileMoved, geometryCompared, { baseSide: bs, headSide: hs, schema, renamed, times: timesOf(b.file, h.file) }, ignore)
     if (cl.noise) noise++
     // Split / merge (N:1, 1:N) are reshapes of the same piece of work by definition.
     let kinds = cl.kinds
