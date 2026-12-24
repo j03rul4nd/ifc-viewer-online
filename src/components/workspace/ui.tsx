@@ -223,6 +223,8 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
       if (e.key === 'Tab' && ref.current) {
         const f = [...ref.current.querySelectorAll<HTMLElement>('button, input, select, [href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.hasAttribute('disabled'))
         if (f.length === 0) return
+        // What had the focus is not there any more (it was saved, it was deleted): it stays in the dialog.
+        if (round && !ref.current.contains(document.activeElement)) { e.preventDefault(); f[0].focus(); return }
         if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus() }
         else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus() }
       }

@@ -91,7 +91,7 @@ export async function goScreen(page, s, width) {
     await page.evaluate((url) => { history.pushState(null, '', url); dispatchEvent(new PopStateEvent('popstate')); scrollTo(0, 0) }, `/workspace${path ? `/${path}` : ''}${path.includes('?') ? '&' : '?'}${Q}`)
     await page.waitForTimeout(80)
   }
-  await page.locator('main h1').first().waitFor({ timeout: 60_000 }); await settle(page, s.busy)
+  await page.locator('main :is(h1, header)').first().waitFor({ timeout: 40_000 }); await settle(page, s.busy)
 }
 
 /** A page on a screen, in a language. `s`: a line of ./screens. */
@@ -106,13 +106,13 @@ export async function openScreen(ctx, s, { lang, theme = 'light', width = 1280, 
     try { localStorage.setItem('ifc-locale', lang); localStorage.setItem('ifc-theme', theme); localStorage.setItem('lp-theme', theme) } catch { /* about:blank */ }
     if (blocked) indexedDB.open = () => { throw new DOMException('blocked', 'SecurityError') }
     if (hang) { const open = indexedDB.open.bind(indexedDB); indexedDB.open = (n, v) => (n === hang ? {} : v === undefined ? open(n) : open(n, v)) }
-    if (full) { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^ifc:workspace/.test(k)) throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v) }; IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError') } }
+    if (full) { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^ifc:workspace/.test(k)) throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v) }; IDBObjectStore.prototype.put = IDBObjectStore.prototype.add = function () { this.transaction.abort(); return {} } }
     if (old) delete window.CompressionStream
   }, { lang, theme, ...s.env })
   if (s.url) await page.goto(`${ORIGIN}${typeof s.url === 'function' ? await s.url(page, { lang }) : s.url}`, { waitUntil: 'load', timeout: 60_000 })
   else {
     await page.goto(`${ORIGIN}/workspace${s.path ? `/${s.path}` : ''}${s.path?.includes('?') ? '&' : '?'}${Q}`, { waitUntil: 'domcontentloaded', timeout: 60_000 })
-    await page.locator('main h1').first().waitFor({ timeout: 60_000 })
+    await page.locator('main :is(h1, header)').first().waitFor({ timeout: 40_000 })
   }
   await settle(page, s.busy)
   if (s.act) { try { await s.act(page, { lang, width }) } catch (e) { throw Object.assign(e, { page }) } await settle(page, s.busy) }

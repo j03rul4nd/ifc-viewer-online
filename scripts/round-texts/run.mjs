@@ -46,7 +46,8 @@ async function keys(page, base, faults) {
     got.add(r.id)
     if (r.fault) faults.push({ ...base, kind: 'focus', where: r.where, detail: r.fault, text: r.text })
   }
-  if (got.size < 150) for (const text of await page.evaluate(missed)) faults.push({ ...base, kind: 'focus', where: 'not reached', detail: 'the keyboard does not get there', text })
+  // A menu that closes when the keyboard leaves it: the page has its own turn in another screen.
+  if (got.size < 150 && first === (await page.locator('[role="dialog"]').count())) for (const text of await page.evaluate(missed)) faults.push({ ...base, kind: 'focus', where: 'not reached', detail: 'the keyboard does not get there', text })
 }
 
 const theme = mode === 'dark' ? 'dark' : 'light', half = [widths.filter((w) => w < 700), widths.filter((w) => w >= 700)]

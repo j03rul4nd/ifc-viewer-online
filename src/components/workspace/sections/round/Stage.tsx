@@ -9,19 +9,21 @@ export default function Stage({ mounted, full, wide, onClose, idle, testId, chil
   /** Something is loaded in it, on show or not. */
   mounted: boolean; full: boolean; wide: boolean; onClose: () => void; /** What stands there before. */ idle: ReactNode; testId: string; children: ReactNode
 }) {
-  const r = useR(), back = useRef<HTMLButtonElement>(null), covers = full && mounted && !wide
+  const r = useR(), back = useRef<HTMLButtonElement>(null), box = useRef<HTMLDivElement>(null), covers = full && mounted && !wide
   useEffect(() => {
     if (!covers) return
     back.current?.focus()
     const was = document.body.style.overflow; document.body.style.overflow = 'hidden'
     // A dialog on top of it has its own Escape.
     const key = (e: KeyboardEvent): void => { if (e.key === 'Escape' && !document.querySelector('[role="dialog"][aria-labelledby]')) onClose() }
-    addEventListener('keydown', key)
-    return () => { removeEventListener('keydown', key); document.body.style.overflow = was }
+    // Nor does the keyboard go on in the page that is under it.
+    const inside = (e: FocusEvent): void => { const t = e.target as Element | null; if (t && !box.current?.contains(t) && !t.closest('[role="dialog"]')) back.current?.focus() }
+    addEventListener('keydown', key); document.addEventListener('focusin', inside)
+    return () => { removeEventListener('keydown', key); document.removeEventListener('focusin', inside); document.body.style.overflow = was }
   }, [covers, onClose])
   // Always the same place in the page: moving a frame loads it again.
   return (
-    <div data-testid={testId} {...(covers ? { role: 'dialog', 'aria-modal': true, 'aria-label': r('3D view') } : {})}
+    <div ref={box} data-testid={testId} {...(covers ? { role: 'dialog', 'aria-modal': true, 'aria-label': r('3D view') } : {})}
       className={mounted ? `${full ? 'fixed inset-0 z-40 flex' : 'fixed left-[-200vw] top-0 w-[640px] h-[480px] flex'} flex-col bg-[var(--bg)] p-3 lg:sticky lg:inset-auto lg:left-auto lg:z-0 lg:top-[64px] lg:w-auto lg:h-[min(640px,calc(100dvh-88px))] lg:p-0` : 'hidden lg:grid lg:sticky lg:top-[64px] h-[min(640px,calc(100dvh-88px))] place-items-center rounded-[10px] border border-[var(--border)]'}
       {...(mounted && !full && !wide ? { 'aria-hidden': true } : {})}>
       {mounted ? <>
