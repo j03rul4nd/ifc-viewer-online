@@ -8,11 +8,11 @@ import type { Round } from '../round/types'
 import type { Seen } from './follow'
 import type { ClashRun, ClashSide } from './types'
 
-type Mods = typeof import('./settle') & typeof import('../round/store') & typeof import('../projects/store') & Pick<typeof import('../issues/store'), 'allIssues' | 'changeIssues'> & typeof import('../../../components/workspace/sections/round/decisions')
+type Mods = typeof import('./settle') & Pick<typeof import('./store'), 'keepClashRun'> & typeof import('../round/store') & typeof import('../projects/store') & Pick<typeof import('../issues/store'), 'allIssues' | 'changeIssues'> & typeof import('../../../components/workspace/sections/round/decisions')
 let m: Mods
 beforeAll(async () => {
   await installBrowser({ validator: async () => undefined, ids: async () => undefined })
-  m = { ...await import('./settle'), ...await import('../round/store'), ...await import('../projects/store'), ...await import('../issues/store'), ...await import('../../../components/workspace/sections/round/decisions') }
+  m = { ...await import('./settle'), keepClashRun: (await import('./store')).keepClashRun, ...await import('../round/store'), ...await import('../projects/store'), ...await import('../issues/store'), ...await import('../../../components/workspace/sections/round/decisions') }
 }, 60_000)
 
 const day = (n: number): string => `2026-01-${String(n).padStart(2, '0')}T08:00:00.000Z`
@@ -42,6 +42,21 @@ describe('after a search', () => {
     await start(issue()); await m.settleClashes(run(), seen)
     expect(await said()).toEqual([['resolve', undefined]]); expect((await now()).status).toBe('open')
     expect((await m.getRound('S1'))!.searched).toEqual({ A: 'A2', S: 'S1' }); expect((await m.getRound('A1'))!.searched).toBeUndefined()
+  })
+  it('one of the two that had that id was deleted, and the other goes on with it: nobody can say it was fixed', async () => {
+    const twice: Seen = { ...seen, files: new Map([...seen.files, ['A', { times: new Map([['a', 2]]), noShape: new Set<string>() }]]) }
+    await start(issue(), { onDelivery: { open: 'none', sync: true, assignee: '', days: null } })
+    await m.keepClashRun(run([['a', 's']], { id: 'A1', sides: [side('A', 1), side('S', 1)], causes: [{ id: 'c', kind: 'same-pair', clashes: [0], classes: [], storeys: [], params: {}, show: 0 }] }), twice)
+    await m.settleClashes(run(), seen)
+    expect(await said()).toEqual([['ask', undefined]]); expect((await now()).status).toBe('open')
+    expect((await m.getRound('A2'))!.proposals[0].clash!.why).toEqual({ 'repeated-id': 1 })
+  })
+  it('it was repeated before the version it was made with, and not in it: it is not in doubt', async () => {
+    const twice: Seen = { ...seen, files: new Map([...seen.files, ['A', { times: new Map([['a', 2]]), noShape: new Set<string>() }]]) }, later = issue()
+    await start({ ...later, clash: { ...later.clash!, versions: { A: 'A2', S: 'S1' } } }, {}, [dl('A', 3, 7)])
+    await m.keepClashRun(run([['a', 's']], { id: 'A1', sides: [side('A', 1), side('S', 1)], causes: [{ id: 'c', kind: 'same-pair', clashes: [0], classes: [], storeys: [], params: {}, show: 0 }] }), twice)
+    await m.settleClashes(run([], { id: 'A3', sides: [side('A', 3), side('S', 1)] }), seen)
+    expect(await said('A3')).toEqual([['resolve', undefined]])
   })
   it('a person takes it as fixed and takes it back: the same as any other issue', async () => {
     await start(issue()); await m.settleClashes(run(), seen)

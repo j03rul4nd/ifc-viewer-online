@@ -12,9 +12,9 @@ import { loadProjects } from '../projects/store'
 import { autoReopen, decide, lastStatus, markDone } from '../round/issues'
 import { changeRound, getRound } from '../round/store'
 import type { IssueProposal, Round } from '../round/types'
-import { proposeClashes, trailOf, withClashes, type Followed, type Seen, type Trail } from './follow'
+import { proposeClashes, trailOf, withClashes, type Followed, type Seen, type Trail, type Twice } from './follow'
 import { streamsOf } from './pairs'
-import { keepClashRun } from './store'
+import { keepClashRun, loadClashRun, loadSeen } from './store'
 import type { ClashRun } from './types'
 
 async function trailsOf(p: Project, streams: readonly string[]): Promise<Map<string, Trail>> {
@@ -27,6 +27,19 @@ async function trailsOf(p: Project, streams: readonly string[]): Promise<Map<str
   return out
 }
 
+/** What the searches before this one saw repeated. */
+async function twiceOf(p: Project, streams: readonly string[], but: string): Promise<Twice[]> {
+  const out: Twice[] = []
+  for (const d of p.deliveries) {
+    const run = d.id === but ? null : await loadClashRun(d.id), saw = run && await loadSeen(d.id)
+    if (saw) for (const { stream, deliveryId } of run.sides) {
+      const ids = new Set([...(saw.files.get(stream)?.times ?? [])].flatMap(([g, n]) => (n > 1 ? [g] : [])))
+      if (ids.size && streams.includes(stream)) out.push({ stream, deliveryId, ids })
+    }
+  }
+  return out
+}
+
 /** The run back, knowing the ids that changed. An old version, or one that is not the last any more, proposes nothing. */
 export async function settleClashes(run: ClashRun, seen: Seen): Promise<ClashRun> {
   const p = loadProjects().find((x) => x.id === run.projectId), d = p?.deliveries.find((x) => x.id === run.id)
@@ -35,8 +48,8 @@ export async function settleClashes(run: ClashRun, seen: Seen): Promise<ClashRun
   const crossed = Object.fromEntries([...run.sides, ...run.notChecked.map((x) => x.side)].map((s) => [s.stream, s.deliveryId])), streams = officialStreams(p)
   if (streams.some((s) => latestIn(p, s)?.id !== crossed[s])) return run
 
-  const trails = await trailsOf(p, [...new Set(mine.flatMap((i) => streamsOf(i.clash!.pairs)))].filter((s) => streams.includes(s)))
-  const propose = (issues: readonly Issue[]): Followed => proposeClashes({ project: p, delivery: d, run, issues, seen, trails })
+  const about = [...new Set(mine.flatMap((i) => streamsOf(i.clash!.pairs)))].filter((s) => streams.includes(s)), trails = await trailsOf(p, about), twice = await twiceOf(p, about, run.id)
+  const propose = (issues: readonly Issue[]): Followed => proposeClashes({ project: p, delivery: d, run, issues, seen, trails, twice })
   let said = propose(mine)
   const label = new Map(p.deliveries.map((x) => [x.id, x.label])), sync = !!p.onDelivery?.sync, when = new Map(p.deliveries.map((x) => [x.id, x.at]))
   /** Resolved alone only if nobody has touched it since these versions arrived: another search is not another version. */

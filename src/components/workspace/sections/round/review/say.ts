@@ -208,7 +208,7 @@ export function unknownText(why: UnknownWhy | ClashUnknownWhy, w: Words): { why:
     case 'no-findings': return say('The problems of the version before are not in this browser.', 'Open the backup of that version, or decide by looking at it.')
     case 'no-snapshot': return say('The elements of the two versions could not be compared.', 'The file of the version before is needed.')
     case 'not-recognised': return say('An element could not be recognised from one version to the other.', 'Look at it in the model and decide.')
-    case 'repeated-id': return say('Several elements have the same identifier, and it is not known which one it is.', 'Every element needs its own identifier.')
+    case 'repeated-id': return say('Several elements had the same identifier in one of the versions, and it is not known which one it is.', 'Every element needs its own identifier.')
     case 'not-asked': return say('The element is still here, but this check does not look at it any more.', 'It may have another class or other data. Look at it in the model and decide.')
     case 'field-gone': return say('The empty data was not filled in: the field is not there any more.', 'Ask if it was removed on purpose.')
     case 'other-model': return say('It does not look like the same model.')
