@@ -887,7 +887,9 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
       const joined = offset(wide, -SEAM_M).filter((p) => { const a = Clipper.Area(p) / (MM * MM); return a > 0 || a < -SMALL_ISLAND_M2 })
       yield
       // The leftover strips between the pavement and what else is paved.
-      const seams = clip(ClipType.ctDifference, joined, [...hard, ...tile.soft, ...outline])
+      // What a square was mapped round is not a leftover of it.
+      const set = tile.floors.flatMap((t) => t.paths.filter((p) => Clipper.Area(p) < 0).map(ccw))
+      const seams = clip(ClipType.ctDifference, joined, [...hard, ...tile.soft, ...outline, ...set])
         .filter((p) => Math.abs(Clipper.Area(p)) > MIN_PIECE_M2 * MM * MM)
       yield
       const loose = tile.soft.length && tile.bands.length ? (tile.firm.length ? union(tile.bands) : band) : null
