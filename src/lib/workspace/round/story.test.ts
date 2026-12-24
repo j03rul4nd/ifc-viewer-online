@@ -74,6 +74,18 @@ describe('the building of four versions', () => {
     expect(short(steps(await read('M', id('returns/m'), v1.id)).filter((s) => s.kind === 'clash'))).toEqual(['v1 clash found', 'v2 clash resolved', 'v4 clash new'])
   }, 60_000)
 
+  it('one model moves first and the other later: what crosses in the last search is said, after not having been known', async () => {
+    const c = caseOf('edificio-girado'); await playAll(c)
+    const lists: string[][] = []
+    for (const d of new Set(c.models.map((m) => m.d))) for (const v of versions(d)) {
+      const m = c.models.find((x) => x.d === d && x.version === 1)!
+      for (const e of m.els) { const s = await read(d, idOf(m, e), v.id); if (s && !s.twice) { const l = short(s.steps.filter((x) => x.kind === 'clash')); if (l.length) { lists.push(l); expect(s.el?.n, e.key).toBeTruthy() } } }
+    }
+    expect(lists.length).toBeGreaterThan(0)
+    // They cross in the last search of all: whatever was not known before, the last word is that they do.
+    expect(lists.filter((l) => !/ (found|new)$/.test(l.at(-1)!))).toEqual([])
+  }, 90_000)
+
   it('a round that is missing, stale, cut or being made is a gap, and never "no change"', async () => {
     await playAll(cadena)
     const s = versions('M'), g = id('still/m')

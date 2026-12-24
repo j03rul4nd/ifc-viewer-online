@@ -217,15 +217,23 @@ export function storyOf(o: StoryInput): Story {
   }
 
   // ── What it crossed ──
-  for (const { run, trend, before: last } of o.runs) {
+  // What was last said of each one it crosses: after "it is not known", a search
+  // that finds it has to say so, also when it is the same as in an older version.
+  const said = new Map<string, Extract<StoryStep, { kind: 'clash' }>['state']>()
+  for (const { run, trend, before: last } of [...o.runs].sort((a, b) => (a.run.at < b.run.at ? -1 : a.run.at > b.run.at ? 1 : 0))) {
     if (run.projectId !== p.id) continue
     const sideOf = (r: ClashRun): { d: number; g: ReadonlySet<string>; side: ClashRun['sides'][number] } | null => { const d = r.sides.findIndex((s) => own(s.stream)); if (d < 0) return null; const id = ids.get(r.sides[d].deliveryId); return { d, side: r.sides[d], g: id ? new Set([id]) : chain.some((x) => x.id === r.sides[d].deliveryId) ? new Set() : names } }
-    const s = sideOf(run), w = last && sideOf(last)
+    const s = sideOf(run), w = last && sideOf(last), who = (r: ClashRun, e: ClashElement): string => `${r.sides[e.d]?.stream ?? ''}|${e.g || e.n}`
     if (!s) continue
-    const other = (at: typeof s, c: RoundClash): (ClashElement & { depth?: number }) | null => { const e = c.a.d === at.d && at.g.has(c.a.g) ? c.b : c.b.d === at.d && at.g.has(c.b.g) ? c.a : null; return e && { ...e, ...(c.depth === undefined ? {} : { depth: c.depth }) } }
-    const found = new Map<Extract<StoryStep, { kind: 'clash' }>['state'], Array<ClashElement & { depth?: number }>>(), put = (state: Extract<StoryStep, { kind: 'clash' }>['state'], e: ClashElement): void => { found.set(state, [...(found.get(state) ?? []), e]) }
-    run.clashes.forEach((c, i) => { const e = other(s, c), t = trend?.fromId ? trend.now[i] : null; if (e && t?.state !== 'same') put(t ? t.state === 'new' ? 'new' : 'unknown' : 'found', e) })
-    if (w && trend?.fromId) for (const x of trend.before) { const c = last!.clashes[x.i], e = c && other(w, c); if (e) put(x.state, e) }
+    const other = (at: typeof s, c: RoundClash): (ClashElement & { depth?: number }) | null => { const e = c.a.d === at.d && at.g.has(c.a.g) ? c.b : c.b.d === at.d && at.g.has(c.b.g) ? c.a : null; if (e && !el) { const own = e === c.b ? c.a : c.b; see({ g: own.g, n: own.n, c: own.c, ...(own.s ? { storey: own.s } : {}) }) } return e && { ...e, ...(c.depth === undefined ? {} : { depth: c.depth }) } }
+    const found = new Map<Extract<StoryStep, { kind: 'clash' }>['state'], Array<ClashElement & { depth?: number }>>(), put = (r: ClashRun, state: Extract<StoryStep, { kind: 'clash' }>['state'], e: ClashElement): void => { found.set(state, [...(found.get(state) ?? []), e]); said.set(who(r, e), state) }
+    run.clashes.forEach((c, i) => {
+      const e = other(s, c); if (!e) return
+      // It is there: that it crosses is known. What may not be known is if it is new, and then nothing is said of that.
+      const then = said.get(who(run, e))
+      if (trend?.fromId && trend.now[i]?.state === 'new') put(run, 'new', e); else if (then !== 'found' && then !== 'new') put(run, 'found', e)
+    })
+    if (w && trend?.fromId) for (const x of trend.before) { const c = last!.clashes[x.i], e = c && other(w, c); if (e) put(last!, x.state, e) }
     for (const [state, list] of found) out.push({ ...place(s.side.deliveryId, s.side.label, run.at), kind: 'clash', state, with: list })
   }
 
