@@ -14,12 +14,13 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 ## Now
 Batch 2, wave 4 (05:40, 24 Dec). Round 1 of the reviewers is over: understood 2/4, few steps 3/4 (first time); truth 2/4, loses nothing 2/4 (breaker). Not approved. What they found is being closed; then a new build and round 2 with new reviewers and the design eye.
 
+07:25: the faults of round 1 are closed, texts and storage merged, built (`-ronda-a/dist` of `88166c7c4`, served on 3475). Switch-off checks on that build passed: 8 pages without errors, open three IFC, validate (98), clashes (335), compare. Round 2 of the reviewers is running:
+
 | Agent | Where | What | State |
 |---|---|---|---|
-| ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos` | Text and state test: 142 screens × 10 languages × 5 widths (`scripts/round-texts/run.mjs`) | done, merged, its list put right |
-| a0731b24a7ea17913 | `-ronda-a`, `wip/ronda-guardado` | Storage: a copy on the disk of each list, versions that lost something are completed, honest backups | done, merged |
-| aac58e0c6c0ddb5e7 | `-ronda-d`, `wip/ronda-conversacion` | The conversation with each person, both ways | done, merged |
-| me | this branch | What the breaker found false: fixed without proof, empty data by count, crossings that grow, half files, wrong units, undo that took an answer | done, walked with the altered files (scratchpad `rev/ifc`, script `me/trap.mjs`) |
+| "Round 2: first time" | browser 3481, scratchpad `rev2/first` | Only: "the v3 has arrived, find out what to do and tell who has to know" | running |
+| "Round 2: breaker" | browser 3482, scratchpad `rev2/break` | Lose work, or make it say something false | running |
+| "Round 2: design eye" | only pictures, scratchpad `rev2/eye` | What is left over, what is not understood | when the pictures are made |
 
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
@@ -55,10 +56,10 @@ Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file 
 Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): home, home in Spanish, blog, pricing, workspace and round link open without errors and load no file of La Ronda (only the "not available" page of the link). Ordinary viewer: opens two models, validates, searches for clashes and compares two versions, without errors. Not checked: real sign-in (no key here). To repeat before asking to merge.
 
 ## Next
-1. On the merged branch: build, switch-off checks (home, open IFC, validate, compare, clashes, blog, pricing, sign-in, workspace), speed on the build. The tests outside the workspace passed on 24 Dec at 06:50 (12,452).
+1. Speed on the build. Check each finding of round 2, put right what is true, build, round 3.
 2. Round 2 of the reviewers (first-timer, breaker, design eye), at most four rounds. For the design round: say which project a file with another name goes to; the long link looks like spam.
 3. Then E, F and the exam.
-4. By hand and not seen yet: review on a phone and in dark, two tabs deciding at once with a half-written reason, a version that arrives while another is reviewed.
+4. Seen by hand on 24 Dec: review on a phone and in dark, two tabs at once with a half-written reason, a version that arrives while another is reviewed.
 
 ## Small, seen and not done
 - Italian: "Attività" for Tasks and for Activity. It is in the locale of the whole app, not of La Ronda: for a PR of its own.
