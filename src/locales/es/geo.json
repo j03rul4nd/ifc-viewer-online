@@ -905,5 +905,13 @@
       "mouth": "El modelo también tiene esta bajada.",
       "infrastructure": "Es la misma vía, túnel o puente que el modelo."
     }
+  },
+  "ski": {
+    "title": "Estación de esquí",
+    "found": "Pistas: {{pistes}} · Remontes: {{lifts}}",
+    "winter": "Suelo de invierno",
+    "illustrative": "Ilustrativo, no es la nieve actual.",
+    "overlay": "Rellenar las pistas con el color de su dificultad",
+    "hint": "Las pistas y los remontes vienen de OpenStreetMap. Si una pista no tiene anchura en el mapa, se dibuja la típica de su dificultad. La altura de las pilonas, la curva del cable, la forma de las estaciones, las balizas y las redes son estimaciones. La nieve sigue la altitud, la pendiente y la orientación: no es un parte de nieve."
   }
 }

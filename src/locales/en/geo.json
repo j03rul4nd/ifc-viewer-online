@@ -905,5 +905,13 @@
       "mouth": "The model has this way down too.",
       "infrastructure": "It is the same track, tunnel or bridge as the model."
     }
+  },
+  "ski": {
+    "title": "Ski area",
+    "found": "Pistes: {{pistes}} · Lifts: {{lifts}}",
+    "winter": "Winter ground",
+    "illustrative": "Illustrative, not the current snow.",
+    "overlay": "Fill pistes with their grade colour",
+    "hint": "Pistes and lifts come from OpenStreetMap. Where a piste has no mapped width, a typical one for its grade is drawn. Pylon heights, cable sag, station shapes, marker poles and nets are estimates. The snow follows altitude, slope and aspect: it is not a snow report."
   }
 }

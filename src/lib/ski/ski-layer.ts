@@ -206,6 +206,8 @@ export interface SkiLayerOptions {
   lifts3d?: boolean
   /** Restaurants, huts, car parks, lakes and snow cannons (ski-pois.ts). */
   pois?: boolean
+  /** The groomed runs are painted on the ground itself (ski-ground-shader): no ribbons for them here. */
+  paintedRuns?: boolean
   /** Instance cap multiplier; default scene-budget propCapScale() (×0.25 on low-memory phones). */
   capScale?: number | null
 }
@@ -221,7 +223,7 @@ export interface BuiltSkiLayer {
 
 const DEFAULTS: Required<SkiLayerOptions> = {
   runWidthM: RUN_WIDTH_M, liftM: 1.5, stepM: 15, pylonHeightM: 12, stationHeightM: 5, sagRatio: 0.025, labels: true,
-  labelLiftKinds: null, peakLabelMinEleM: 0, runColor: null, liftColor: null, lifts3d: true, pois: true, capScale: null,
+  labelLiftKinds: null, peakLabelMinEleM: 0, runColor: null, liftColor: null, lifts3d: true, pois: true, paintedRuns: false, capScale: null,
 }
 
 type P3 = { x: number; y: number; z: number }
@@ -399,6 +401,11 @@ export function peakLabel(name: string | null, ele: number): string {
   return `${name ? `${name} ` : ''}${Math.round(ele)} m`
 }
 
+/** Runs with a groomed surface; an itinerary is only marked, never groomed. */
+export function isPaintedRun(run: Pick<SkiRun, 'difficulty'>): boolean {
+  return run.difficulty !== 'freeride' && run.difficulty !== 'extreme'
+}
+
 export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLayerOptions = {}): BuiltSkiLayer {
   const o = { ...DEFAULTS, ...options }
   const group = new THREE.Group()
@@ -412,6 +419,7 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
   const byColor = new Map<string, number[][]>()
   const linesByColor = new Map<string, { edges: number[]; centre: number[] }>()
   for (const run of area.runs) {
+    if (o.paintedRuns && isPaintedRun(run)) continue
     const color = o.runColor?.(run) ?? SKI_COLORS[run.difficulty]
     const list = byColor.get(color) ?? []
     const ln = linesByColor.get(color) ?? { edges: [], centre: [] }

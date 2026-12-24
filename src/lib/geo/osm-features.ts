@@ -46,6 +46,7 @@ import {
 import { buildSea, type CoastlineBbox } from './coastline'
 import { pointInPolygon } from './context-suppression'
 import { monumentShape, type MonumentShape } from './monument-shapes'
+import { SKI_REACH_M, skiQueryParts } from './ski-context'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { passageOpenings } from './building-passages'
 import { markBuildingKinds } from './building-kinds'
@@ -2852,9 +2853,16 @@ export function buildFeaturesQuery(
     [hydrologyQueryParts(b), Math.round(maxElements * 0.02)],
   ]
 
+  // Pistes and lifts of a ski area, from a whole valley side (ski-context). In a
+  // city its first two sets are empty and everything after them costs nothing.
+  const grow = Math.max(0, SKI_REACH_M - ((bbox.north - bbox.south) / 2) * 111_320) / 111_320
+  const growLon = grow / Math.max(0.2, Math.cos((((bbox.north + bbox.south) / 2) * Math.PI) / 180))
+  const far = [bbox.south - grow, bbox.west - growLon, bbox.north + grow, bbox.east + growLon].map((v) => v.toFixed(6)).join(',')
+
   return [
     `[out:json][timeout:${timeoutS}];`,
     ...groups.map(([body, cap]) => `(${body});out geom ${Math.max(1, cap)};`),
+    skiQueryParts(far, Math.round(maxElements * 0.25)),
   ].join('')
 }
 

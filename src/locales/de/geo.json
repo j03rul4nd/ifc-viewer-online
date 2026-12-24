@@ -905,5 +905,13 @@
       "mouth": "Das Modell hat diesen Abgang auch.",
       "infrastructure": "Es ist dasselbe Gleis, derselbe Tunnel oder dieselbe Brücke wie das Modell."
     }
+  },
+  "ski": {
+    "title": "Skigebiet",
+    "found": "Pisten: {{pistes}} · Lifte: {{lifts}}",
+    "winter": "Winterlandschaft",
+    "illustrative": "Illustrativ, nicht die aktuelle Schneelage.",
+    "overlay": "Pisten in der Farbe ihres Schwierigkeitsgrads füllen",
+    "hint": "Pisten und Lifte stammen aus OpenStreetMap. Ist die Breite einer Piste nicht erfasst, wird die typische Breite ihres Schwierigkeitsgrads gezeichnet. Stützenhöhen, Seildurchhang, Stationsformen, Markierungsstangen und Netze sind geschätzt. Der Schnee folgt Höhe, Neigung und Ausrichtung: Es ist kein Schneebericht."
   }
 }

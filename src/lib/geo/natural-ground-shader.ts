@@ -12,6 +12,7 @@ import * as THREE from 'three'
 import type { MapStyleId } from './basemap/map-styles'
 import { getSceneMapStyle } from './basemap/map-styles'
 import { SUN_SHADE, SUN_SHADE_PARS } from './sun-cascade'
+import { attachSkiGround } from '../ski/ski-ground-shader'
 
 /** Styles whose empty land is "unknown ground" rather than a drawing sheet. */
 const NATURAL_STYLES: ReadonlySet<MapStyleId> = new Set(['standard', 'light'])
@@ -316,6 +317,8 @@ if ( uNatureOn > 0.5 ) {
   }
   material.customProgramCacheKey = () => `${prevKey}+nature`
   material.needsUpdate = true
+  // Winter ground and pistes, only while a ski area is loaded.
+  attachSkiGround(material, { world: 'vNatW', before: 'outgoingLight *= sunShade( vNatW );', shadow: 'sunShade( vNatW )' })
 }
 
 /**

@@ -134,6 +134,9 @@ export interface GeoController {
   playLookTransition: (toId: string, durationMs?: number) => void
   setSuppressContext: (enabled: boolean) => void
   setVehicles: (enabled: boolean) => void
+  /** Snow on a ski area's ground, and its pistes filled with colour. */
+  setWinterGround: (on: boolean) => void
+  setPisteOverlay: (on: boolean) => void
   applyPreset: (id: ScenePresetId) => void
   /**
    * Fidelity profile (T-359a): persisted, pushed into the scene, and the
@@ -371,6 +374,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setLookTuning(prefs.lookTuning)
       geo.setMapLook(prefs.mapLook)
       geo.setVehicles(prefs.vehicles)
+      geo.setWinterGround(prefs.winterGround)
+      geo.setPisteOverlay(prefs.pisteOverlay ? 1 : 0)
       geo.setFeatureLayers(prefs.featureLayers)
       geo.setBudgetOverride(prefs.budgetLifted)
       geo.setFidelityProfile(prefs.fidelityProfile)
@@ -479,6 +484,15 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
   const setVehicles = useCallback((enabled: boolean): void => {
     useGeoStore.getState().setVehicles(enabled)
     withGeo((geo) => geo.setVehicles(enabled))
+  }, [withGeo])
+
+  const setWinterGround = useCallback((on: boolean): void => {
+    useGeoStore.getState().setWinterGround(on)
+    withGeo((geo) => geo.setWinterGround(on))
+  }, [withGeo])
+  const setPisteOverlay = useCallback((on: boolean): void => {
+    useGeoStore.getState().setPisteOverlay(on)
+    withGeo((geo) => geo.setPisteOverlay(on ? 1 : 0))
   }, [withGeo])
 
   /**
@@ -933,7 +947,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     selectBasemap, acceptTerms, saveCustomSource, applyProvider, switchProviderAfterFailure,
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceLevel, raiseModel, restorePlacement, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
-    setSuppressContext, setVehicles, applyPreset, setFidelityProfile,
+    setSuppressContext, setVehicles, setWinterGround, setPisteOverlay, applyPreset, setFidelityProfile,
     rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,
     viewerApiRef, beginEditPlacement, finishEditPlacement,
     saveGeorefToIfc, refreshAttributions, applyTerrain,
@@ -943,7 +957,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     selectBasemap, acceptTerms, saveCustomSource, applyProvider, switchProviderAfterFailure,
     toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceLevel, raiseModel, restorePlacement, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
-    setSuppressContext, setVehicles, applyPreset, setFidelityProfile,
+    setSuppressContext, setVehicles, setWinterGround, setPisteOverlay, applyPreset, setFidelityProfile,
     rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,
     viewerApiRef, beginEditPlacement, finishEditPlacement,
     saveGeorefToIfc, refreshAttributions, applyTerrain,

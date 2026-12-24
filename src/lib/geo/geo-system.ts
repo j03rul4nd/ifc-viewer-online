@@ -106,7 +106,7 @@ import { auditVertical, describeAudit } from './vertical-audit'
 import { buildVerticalOverlay, disposeVerticalOverlay, type VerticalOverlay } from './vertical-overlay'
 import { buildProvenanceOverlay, disposeProvenanceOverlay, type ProvenanceOverlay, type LegendEntry } from './provenance-overlay'
 import type { ProvenanceSource } from './provenance'
-import { getMapStyle } from './basemap/map-styles'
+import { getMapStyle, getSceneMapStyle } from './basemap/map-styles'
 import {
   fidelityAllows, fidelityOrthoCap, fidelityProfileById, fidelitySourceFields, planFidelity,
   type FidelityPlan, type FidelityProfileId,
@@ -152,6 +152,8 @@ import { createLogger } from '../logger'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M } from './ground-frame'
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook, MapMeasureHit } from './geo-types'
 import type { Hydrology, OsmContext } from './osm-hydro'
+import type { SkiContext } from './ski-context'
+import { alpineFeatures, createSkiMapLayer, type SkiSceneStats } from './ski-context-layer'
 import { findWaterCrossings, type WaterCrossing } from './water-crossings'
 import { waterExposureAt, type WaterExposure } from './water-exposure'
 import { buildCurrentParticles, setLiveCurrent } from './current-particles'
@@ -736,6 +738,12 @@ export interface GeoSystemAPI {
   getDistrictStats(): { blocks: string[]; fetches: number; inFlight: boolean; busy: boolean; features: number; doubled: number }
   /** What the far city is holding right now; null when it is off. */
   getCityStats(): CityLodStats | null
+  /** What of a ski area is drawn here; null where there is none. Its snow is illustrative. */
+  getSkiStats(): SkiSceneStats | null
+  /** Snow on the ground, roofs and trees. null = on by itself in a ski area, and only there. */
+  setWinterGround(on: boolean | null): void
+  /** 0..1: fill the pistes with the colour of their grade, over the thin edge they always have. */
+  setPisteOverlay(share: number): void
   /** Scene build progress and results, for the panel. Null to clear. */
   setSceneReportCallback(cb: ((report: SceneReport) => void) | null): void
   /** The frame watch — one verdict per second while the map is on. */
@@ -949,6 +957,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     bareGround = { terrain: t, exaggeration: terrainExaggeration, lat: placement.lat, frame }
     return frame
   }
+  /** Pistes, lifts and winter ground where the site is in a ski area (ski-context-layer). */
+  const skiLayer = createSkiMapLayer()
   /** Is the ground drawn open over sunk roads? See setGroundOpenings. */
   let openingsShown = true
   let buildings: THREE.Mesh | null = null
@@ -1096,6 +1106,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     features: OsmFeature[]
     counts: Record<FeatureKind, number>
     hydro: Hydrology
+    /** The ski area round the site, or null (ski-context). */
+    ski?: SkiContext | null
     truncated: boolean
     overture: number
     fallback: boolean
@@ -2483,6 +2495,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     getCityStats() { return cityLod && autoDetail ? cityLod.stats() : null },
 
+    getSkiStats() { return skiLayer.stats() },
+
+    setWinterGround(on) {
+      const before = skiLayer.winter
+      skiLayer.setWinter(on)
+      // The ground cover under the snow is not built in winter, and is in summer.
+      if (skiLayer.winter !== before && osmFeatures) void requestRebuild()
+    },
+
+    setPisteOverlay(share) { skiLayer.setOverlay(share) },
+
     setBudgetOverride(lifted) {
       if (lifted === budgetLifted) return
       budgetLifted = lifted
@@ -2633,7 +2656,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           if (!retry) throw new Error(reply.message)
         } else if (!retry || reply.fallback !== true) {
           osmCache = {
-            key, features: reply.features, counts: reply.counts, hydro: reply.hydro,
+            key, features: reply.features, counts: reply.counts, hydro: reply.hydro, ski: reply.ski ?? null,
             truncated: reply.truncated, overture: reply.overture, fallback: reply.fallback === true,
             sources: reply.sources ?? [],
           }
@@ -3137,6 +3160,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (!alive()) return null
     }
 
+    if (full) {
+      const built = await runSliced(skiLayer.buildSteps(prelude.opts, suppressContext ? modelPlanPolygons(true) : [], !!terrain), { alive })
+        .then(() => true, (err: unknown) => { log.warn('ski area failed:', errorMessage(err)); return true })
+      if (!built || !alive()) return abandon()
+    }
     if (together) {
       // The far city's cells draw the district until now: they are built again
       // without it first, and both change in the same frame.
@@ -3156,6 +3184,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       swapCells?.release()
     }
     districtShown = true
+    if (full) {
+      skiLayer.commit(geoRoot)
+      if (skiLayer.present && cityLod) skiLayer.snowOn(cityLod.group)
+      aimNatureLight()
+    }
 
     // Detail groups may have been constructed while their parent layer was
     // off, or left out by the budget.
@@ -3240,6 +3273,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** Everything the layer builders share, solved once per full build. */
   function* preludeSteps(): Steps<ScenePrelude> {
     const p = placement!
+    // First: the trees and the ground cover ask it where the pistes are.
+    // The ski twin draws its own area, on its own ground.
+    const twin = !!ctx.scene.getObjectByName('ski-ground')
+    yield* skiLayer.prepareSteps(!twin && osmCache?.key === siteKey(p.lat, p.lon) ? osmCache.ski ?? null : null, p)
     // Where the model stands, the model wins. Applied ONCE here rather than in
     // each builder: every layer reads this array, so one filter covers roads,
     // trees, props and buildings alike — and a layer added later inherits it
@@ -3280,7 +3317,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       : replacedFeatureIds(loadedLandmarks.map((l) => l.landmark))
     const standing = replaced.size > 0 ? suppressed.filter((f) => !replaced.has(f.id)) : suppressed
     // A way ends where the measured ground ends — see way-clip.
-    const features = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
+    const clipped = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
+    const features = skiLayer.present ? alpineFeatures(clipped, skiLayer.winter) : clipped
 
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
     // their hillside, sand below its wall, ponds in their beds: corrected
@@ -3526,6 +3564,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // Ground cover, coarsest first: greenery, then bare ground over it, then
       // water on top — a river drawn under its own banks would vanish.
       case 'green': case 'sand': case 'rock': case 'water': {
+        // Under snow there is no lawn: the ground itself is drawn as winter (ski-ground-shader).
+        if (skiLayer.winter && key !== 'water') return { objects: [] }
         const built = await buildSurfaceLayerSliced(features, key, opts, { alive })
         if (built === undefined) return undefined
         const detail = key === 'water' ? s.parkDetails?.water : key === 'green' ? s.parkDetails?.green : null
@@ -3662,12 +3702,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           const n = latLonToNormalized(f.point.lat, f.point.lon)
           return openingAt(opts, n.nx, n.ny) === null
         })
-        const built = await buildTreeLayerSliced(rooted, { ...opts, excludeAt: clearOfOpenings(opts, modelExclusion(true) ?? s.exclusion), footprintAt: modelFootprint() }, { alive })
+        const built = await buildTreeLayerSliced(rooted, { ...opts, excludeAt: clearOfPistes(clearOfOpenings(opts, modelExclusion(true) ?? s.exclusion)), footprintAt: modelFootprint() }, { alive })
         if (built === undefined) return undefined
         seededTreePoints = built?.seeded ?? []
         return { objects: built ? [built.object] : [] }
       }
     }
+  }
+
+  /** No tree on a piste or in the strip under a lift. */
+  function clearOfPistes(also: ((nx: number, ny: number) => boolean) | null): ((nx: number, ny: number) => boolean) | null {
+    if (!skiLayer.present) return also
+    return (nx, ny) => skiLayer.clears(nx, ny) || (also?.(nx, ny) ?? false)
   }
 
   function mountLayerObject(key: LayerKey, object: THREE.Object3D): void {
@@ -3722,11 +3768,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       lastProgressAt = now
     }
     const layers = [...layerStats.values()]
+    const ski = skiLayer.stats()
     sceneReportCb({
       phase: resolved,
       progress: resolved === 'building' ? Math.max(0, Math.min(1, progress)) : 1,
       layers,
-      triangles: layers.reduce((n, l) => n + (l.status === 'ok' ? l.triangles : 0), 0),
+      triangles: layers.reduce((n, l) => n + (l.status === 'ok' ? l.triangles : 0), ski?.triangles ?? 0),
+      ski: ski ? { pistes: ski.pistes, lifts: ski.lifts, winter: skiLayer.winter } : undefined,
       buildMs: lastBuildMs,
       budget: currentBudget(),
       tier: deviceTier(),
@@ -3986,6 +4034,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (shade) object.add(shade)
     }
     tintUnlit(object, kind)
+    // Snow lies on what stands, not on the streets that are cleared.
+    if (!STREET_KINDS.has(kind) && kind !== 'rail' && kind !== 'water') skiLayer.snowOn(object)
     // THE ONE PLACE THE CONTEXT JOINS THE SHADOW PASS.
     //
     // Here rather than in each builder, for the reason every other cross-layer
@@ -4067,8 +4117,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!light) { setNatureLight(null); return }
     const az = (sunNow().az * Math.PI) / 180
     const alt = (sunNow().alt * Math.PI) / 180
-    setNatureLight(new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az)),
-      light.keyColor, light.sky.zenith)
+    const toSun = new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az))
+    setNatureLight(toSun, light.keyColor, light.sky.zenith)
+    skiLayer.setLight(toSun, light.keyColor)
+    skiLayer.setWaterColor(provider?.vector ? getSceneMapStyle(provider.vector.styleId).palette.water : null)
   }
 
   /**
@@ -4202,6 +4254,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       texelN: pixelM / geoRoot.scale.x,
       dpr: Math.min(2, Math.max(1, Math.round(lod.effectiveDpr * 4) / 4)),
     })
+    skiLayer.update(detailHit, distance)
     updateCity(local.x, local.y, distance)
   }
 
@@ -4539,6 +4592,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       features: reply.features,
       counts: reply.counts,
       hydro: reply.hydro,
+      ski: reply.ski ?? null,
       truncated: reply.truncated,
       overture: reply.overture,
       fallback: reply.fallback === true,
@@ -4558,6 +4612,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
 
   function teardownBuildings(): void {
+    skiLayer.clear()
     dropShore()
     buildingsToken++
     cancelBuilds()

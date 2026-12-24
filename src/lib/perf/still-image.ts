@@ -139,6 +139,13 @@ void main() {
   ivec2 p = ivec2( gl_FragCoord.xy );
   vec4 now = texelFetch( tNow, p, 0 );
   vec3 d = abs( now.rgb - texelFetch( tRef, p, 0 ).rgb );
+  // The mean keeps a rim of a thing that crossed it (a cabin on its cable), just outside
+  // where the reference shows that thing: a change close by counts as one here.
+  ivec2 last = textureSize( tNow, 0 ) - 1;
+  for ( int i = 0; i < 4; i ++ ) {
+    ivec2 q = clamp( p + ivec2( i < 2 ? 3 : -3, ( i & 1 ) == 0 ? 3 : -3 ), ivec2( 0 ), last );
+    d = max( d, abs( texelFetch( tNow, q, 0 ).rgb - texelFetch( tRef, q, 0 ).rgb ) );
+  }
   float changed = smoothstep( 1.0 / 255.0, 5.0 / 255.0, max( d.r, max( d.g, d.b ) ) );
   gl_FragColor = mix( texelFetch( tMean, p, 0 ), now, changed );
 }`

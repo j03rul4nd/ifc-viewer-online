@@ -90,6 +90,11 @@
     "ifc-metro": {"box": "espanya", "lat": 41.375182, "lon": 2.150283, "heading": 340, "dist": {"bird": 60, "mid": 26, "street": 17}, "what": "With --ifc-at: a metro entrance over the mapped mouth and lift of Plaça d'Espanya"},
     "ifc-calle": {"box": "gracia", "lat": 41.391023, "lon": 2.167878, "heading": 45, "dist": {"bird": 90, "mid": 40, "street": 20}, "what": "With --ifc-at: something under Carrer de la Diputació"},
     "ifc-calle2": {"box": "gracia", "lat": 41.389929, "lon": 2.166439, "heading": 45, "dist": {"bird": 80, "mid": 34, "street": 20}, "what": "With --ifc-at: something under the next block of the same street"},
-    "ifc-cuesta": {"box": "carmel", "lat": 41.417124, "lon": 2.15792, "heading": 200, "dist": {"bird": 60, "mid": 34, "street": 24}, "what": "With --ifc-at: a building on the slope of El Carmel"}
+    "ifc-cuesta": {"box": "carmel", "lat": 41.417124, "lon": 2.15792, "heading": 200, "dist": {"bird": 60, "mid": 34, "street": 24}, "what": "With --ifc-at: a building on the slope of El Carmel"},
+    "soldeu-estacio": {"box": "soldeu", "lat": 42.57595, "lon": 1.6684, "heading": 200, "dist": {"bird": 130, "mid": 55, "street": 26}, "what": "Soldeu gondola base, close: station, first pylons, ski front"},
+    "soldeu-pista": {"box": "soldeu", "lat": 42.5733, "lon": 1.6656, "heading": 200, "dist": {"bird": 1200, "mid": 130, "street": 26}, "what": "Soldeu: the whole slope, and a blue run that winds through the wood"},
+    "baqueira-telecabina": {"box": "baqueira", "lat": 42.6987, "lon": 0.93435, "heading": 90, "dist": {"bird": 130, "mid": 55, "street": 26}, "what": "Baqueira gondola: two lines meet at one station, close"},
+    "baqueira-pista": {"box": "baqueira", "lat": 42.7, "lon": 0.9366, "heading": 100, "dist": {"bird": 1200, "mid": 130, "street": 26}, "what": "Baqueira: the whole slope, and the runs down to the village"},
+    "courchevel-front": {"box": "courchevel", "lat": 45.4149, "lon": 6.6332, "heading": 200, "dist": {"bird": 900, "mid": 110, "street": 26}, "what": "Courchevel: the ski front, six lifts and as many runs in one place"}
   }
 }

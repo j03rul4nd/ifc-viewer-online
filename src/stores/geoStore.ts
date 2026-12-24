@@ -480,6 +480,12 @@ interface GeoStore {
   /** Put every one of them back. */
   showAllFeatures: () => void
   setTerrainExaggeration: (k: number) => void
+  /** Snow on a ski area's ground: null = as the place asks. Not kept: the next place asks again. */
+  winterGround: boolean | null
+  setWinterGround: (on: boolean | null) => void
+  /** Pistes filled with the colour of their grade. */
+  pisteOverlay: boolean
+  setPisteOverlay: (on: boolean) => void
   setSubsurfaceMode: (mode: SubsurfaceMode) => void
   setSubsurfaceLevel: (l: { name: string; y: number; nextY: number | null } | null) => void
   setModelKind: (modelId: string, kind: FacilityKind | null) => void
@@ -590,6 +596,8 @@ export const useGeoStore = create<GeoStore>()(
       fidelityPlan:   null,
       panelMode:      lsGet(LS_PANEL_MODE) === 'advanced' ? 'advanced' : 'basic',
       sceneReport:    null,
+      winterGround:   null,
+      pisteOverlay:   false,
       perf:           null,
       adaptiveQuality: lsGet(LS_ADAPTIVE) !== '0',
       autoDetail: lsGet(LS_AUTO_DETAIL) !== '0',
@@ -736,6 +744,9 @@ export const useGeoStore = create<GeoStore>()(
           false,
           'setBuildingsResult',
         ),
+
+      setWinterGround: (on) => set({ winterGround: on }, false, 'setWinterGround'),
+      setPisteOverlay: (on) => set({ pisteOverlay: on }, false, 'setPisteOverlay'),
 
       setVehicles: (v) => {
         lsSet(LS_VEHICLES, v ? '1' : '0')

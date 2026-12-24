@@ -905,5 +905,13 @@
       "mouth": "El model també té aquesta baixada.",
       "infrastructure": "És la mateixa via, túnel o pont que el model."
     }
+  },
+  "ski": {
+    "title": "Estació d'esquí",
+    "found": "Pistes: {{pistes}} · Remuntadors: {{lifts}}",
+    "winter": "Sòl d'hivern",
+    "illustrative": "Il·lustratiu, no és la neu actual.",
+    "overlay": "Omplir les pistes amb el color de la seva dificultat",
+    "hint": "Les pistes i els remuntadors venen d'OpenStreetMap. Si una pista no té amplada al mapa, es dibuixa la típica de la seva dificultat. L'alçada de les pilones, la corba del cable, la forma de les estacions, les balises i les xarxes són estimacions. La neu segueix l'altitud, el pendent i l'orientació: no és un comunicat de neu."
   }
 }
