@@ -27,9 +27,12 @@ export function measureOf(l: readonly Drawn[]): Drawn | null { const big = (x: r
 /** A point of the scene, in metres of the file that measures. Plan x, plan y, height. */
 function under(ref: Drawn, p: V): [number, number, number] { const t = ref.t.position, [x, y] = turnBack(ref.t.rotation.y, p.x - t.x, -(p.z - t.z)); return [x - ref.c.x, y + ref.c.z, p.y - t.y - ref.c.y] }
 
+/** Nobody moved one against the other. When their files are in different coordinates the viewer draws them close, for itself: that is not a place that somebody said. */
+const alike = (a: Drawn, b: Drawn): boolean => Math.abs(a.t.rotation.y - b.t.rotation.y) < EPS && (['x', 'y', 'z'] as const).every((k) => Math.abs(a.t.position[k] - b.t.position[k]) < EPS)
+
 /** Where a model goes, in metres of the one that measures. Null: it is where its file says. */
 export function placingIn(ref: Drawn, d: Drawn): Placing | null {
-  if (d.id === ref.id || !isRigid(d)) return null
+  if (d.id === ref.id || !isRigid(d) || alike(ref, d)) return null
   // The point of its file that the viewer draws at zero is beside the model, and turning moves only what is far from it.
   const pivot: [number, number] = [-d.c.x, d.c.z], [x, y, z] = under(ref, d.t.position), clean = (v: number): number => (Math.abs(v) < EPS ? 0 : v)
   const out: Placing = { dx: clean(x - pivot[0]), dy: clean(y - pivot[1]), dz: clean(z + d.c.y), turnDeg: clean((((d.t.rotation.y - ref.t.rotation.y) % 360) + 540) % 360 - 180), pivot }

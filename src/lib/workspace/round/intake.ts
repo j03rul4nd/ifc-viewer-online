@@ -107,6 +107,12 @@ export function chainDiscipline(p: Project): string {
   return !a || (b && b[1] === a[1]) ? 'X' : a[0]
 }
 
+/** What a model is called when nobody knows its discipline and it is kept beside the first one of the project: its file, for it is not a part of that one. '' in any other case. */
+export function strangerName(p: Project, stream: string): string {
+  if (lineParts(stream)?.kind !== 'part' || tradeOf(stream) || p.lines?.some((l) => l.id === stream && l.name)) return ''
+  const its = inStream(p, stream); return its.length && its.every((x) => disciplineOf({ fileName: x.fileName, discipline: x.trade }) === 'X') && chainDiscipline(p) !== 'X' ? fileStem(its[its.length - 1].fileName) : ''
+}
+
 /** The chain a file of discipline `d` goes to in a project. With its name, two models of one discipline (FAC and INT) keep a chain each. */
 export function chainFor(p: Project, d: string, fileName?: string): { stream: string; isNew: boolean } {
   const at = byTrade(p, d)

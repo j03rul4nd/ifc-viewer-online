@@ -5,6 +5,7 @@
 
 import { lineOf, lineParts, partName } from '../projects/lines'
 import { streamOf, type Delivery, type Project } from '../projects/model'
+import { strangerName } from '../round/intake'
 import type { Tr } from './strings'
 import { tradeIn } from './trade'
 
@@ -30,6 +31,7 @@ function linesOf(p: Project, stream: string): ModelRef['lines'] {
   return l.kind === 'part' ? [{ is: 'part', tag: l.tag, name }] : [...linesOf(p, l.base), { is: 'option', tag: l.tag, name }]
 }
 export function refOf(p: Project, d: Its): ModelRef {
+  const stranger = strangerName(p, streamOf(d)); if (stranger) return { t: '', own: '', lines: [{ is: 'name', tag: '', name: stranger }], v: d.label }
   const t = tradeIn(p, d)
   return { t, own: t || p.discipline === 'X' ? '' : p.discipline, lines: linesOf(p, streamOf(d)), v: d.label }
 }

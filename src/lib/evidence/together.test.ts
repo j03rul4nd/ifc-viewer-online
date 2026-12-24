@@ -32,6 +32,7 @@ describe('from what is seen in the viewer to metres of the project', () => {
   it('one that nobody moved, or all moved as one, says nothing', () => {
     expect(placingIn(drawn('a'), drawn('b'))).toBeNull(); const m = { position: { x: 9, y: 1, z: 2 }, rotation: { x: 0, y: 70, z: 0 } }; expect(placingIn(drawn('a', m), drawn('b', m))).toBeNull()
   })
+  it('one of the map and one in local metres, that nobody moved: their files disagree, and that they are drawn close says nothing', () => { expect(placingIn(drawn('a', {}, FAR), drawn('b'))).toBeNull(); expect(placingIn(drawn('a', {}, FAR), drawn('b', { position: { x: 1, y: 0, z: 0 } }))?.dx).toBeCloseTo(450_001, 6) })
   it('one that was stretched or leans is not kept as a position', () => { expect([isRigid(drawn('b', { scale: 1.1 })), isRigid(drawn('b', { scale: { x: 1, y: 2, z: 1 } })), isRigid(drawn('b', { rotation: { x: 3, y: 0, z: 0 } })), isRigid(drawn('b'))]).toEqual([false, false, false, true]) })
   it('the project is measured like the biggest one that nobody moved', () => {
     const l = [drawn('a', {}, Z, 5), drawn('b', { position: { x: 1, y: 0, z: 0 } }, Z, 90), drawn('c', {}, Z, 9)]; expect(measureOf(l)?.id).toBe('c'); expect(measureOf([l[1]])?.id).toBe('b'); expect(measureOf([])).toBeNull()

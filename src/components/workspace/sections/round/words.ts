@@ -3,7 +3,7 @@
 import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { lineOf, lineParts, partName, tradeOf } from '../../../../lib/workspace/projects/lines'
 import type { PlanRow } from '../../../../lib/workspace/round/plan'
-import { chainDiscipline } from '../../../../lib/workspace/round/intake'
+import { chainDiscipline, strangerName } from '../../../../lib/workspace/round/intake'
 import type { IntakeCandidate, UnknownWhy } from '../../../../lib/workspace/round/types'
 import { wsLocale } from '../../i18n'
 import { fmtInt } from '../../ui'
@@ -15,7 +15,9 @@ const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', 
 export const disciplineText = (r: Rt, code: string): string => (DISCIPLINE[code] ? r(DISCIPLINE[code]) : '')
 /** The chain of a delivery: its code, or what its own chain is in the project. */
 export const chainText = (r: Rt, p: Project, d: Pick<Delivery, 'stream'>): string => {
-  const s = streamOf(d), trade = tradeOf(s), what = disciplineText(r, trade || chainDiscipline(p)) || (trade || p.discipline === 'X' ? '' : p.discipline)
+  const s = streamOf(d), trade = tradeOf(s), stranger = strangerName(p, s)
+  if (stranger) return stranger
+  const what = disciplineText(r, trade || chainDiscipline(p)) || (trade || p.discipline === 'X' ? '' : p.discipline)
   return [what, ...linesText(r, p, s)].filter(Boolean).join(' · ')
 }
 /** The same for a file that is not in yet. */
