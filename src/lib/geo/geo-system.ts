@@ -3433,6 +3433,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       frameWatch.pause(performance.now() + REBUILD_GRACE_MS)
       // The city's meshes keep no CPU copy for three to re-upload: rebuild them.
       cityLod?.contextRestored()
+      // The sky's light was baked into a target on the card: bake it again, or shade stays dark.
+      if (geoRoot) applySky()
       if (osmFeatures && geoRoot) void requestRebuild()
     }
     canvas.addEventListener('webglcontextlost', lost)
