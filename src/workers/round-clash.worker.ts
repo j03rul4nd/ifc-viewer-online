@@ -6,7 +6,7 @@
 //   cross  the triangles of all of them → crossings and causes. No WASM.
 
 import { IfcAPI } from 'web-ifc'
-import { lengthUnitScale } from '../lib/ifc-far-coordinates'
+import { metresPerUnit } from '../lib/ifc-length-unit'
 import { causesOf } from '../lib/workspace/round-clash/causes'
 import { cross, type Crossed } from '../lib/workspace/round-clash/cross'
 import { readFile, TooBig, type ReadFile } from '../lib/workspace/round-clash/read'
@@ -35,7 +35,7 @@ async function read(blob: Blob, maxFloats: number): Promise<void> {
   api.SetWasmPath(import.meta.env.DEV ? `${import.meta.env.BASE_URL}node_modules/web-ifc/` : import.meta.env.BASE_URL)
   await api.Init()
   let bytes: Uint8Array | null = new Uint8Array(await blob.arrayBuffer())
-  const unit = lengthUnitScale(bytes), model = api.OpenModel(bytes)
+  const unit = metresPerUnit(bytes), model = api.OpenModel(bytes)
   bytes = null
   if (model < 0) throw new Error('not an IFC')
   const file = readFile(api, model, unit, { maxFloats, onProgress: (f) => post({ type: 'progress', f }) })

@@ -15,6 +15,8 @@ import { changeRound, dropRounds } from './store'
 import { readStory } from './story-read'
 import { storyOf, type Story, type StoryStep } from './story'
 import type { Round, RoundChange } from './types'
+import type { ClashRun } from '../round-clash/types'
+import type { ClashTrend } from '../decide/types'
 
 beforeAll(install, 60_000)
 
@@ -73,18 +75,6 @@ describe('the building of four versions', () => {
     expect(short(steps(await read('S', id('deletedBeam/s', 1, 'S'), versions('S')[2].id)).filter(model))).toEqual(['v1 appeared', 'v2 quiet', 'v3 removed'])
     expect(short(steps(await read('M', id('returns/m'), v1.id)).filter((s) => s.kind === 'clash'))).toEqual(['v1 clash found', 'v2 clash resolved', 'v4 clash new'])
   }, 60_000)
-
-  it('one model moves first and the other later: what crosses in the last search is said, after not having been known', async () => {
-    const c = caseOf('edificio-girado'); await playAll(c)
-    const lists: string[][] = []
-    for (const d of new Set(c.models.map((m) => m.d))) for (const v of versions(d)) {
-      const m = c.models.find((x) => x.d === d && x.version === 1)!
-      for (const e of m.els) { const s = await read(d, idOf(m, e), v.id); if (s && !s.twice) { const l = short(s.steps.filter((x) => x.kind === 'clash')); if (l.length) { lists.push(l); expect(s.el?.n, e.key).toBeTruthy() } } }
-    }
-    expect(lists.length).toBeGreaterThan(0)
-    // They cross in the last search of all: whatever was not known before, the last word is that they do.
-    expect(lists.filter((l) => !/ (found|new)$/.test(l.at(-1)!))).toEqual([])
-  }, 90_000)
 
   it('a round that is missing, stale, cut or being made is a gap, and never "no change"', async () => {
     await playAll(cadena)
@@ -163,6 +153,20 @@ describe('made by hand', () => {
     // The model says that it is, or a round names it: as from the 3D.
     expect(short(tell(3, rounds, 'A', 2, { unseen, times: new Map([['d2', () => 1]]) }))).toEqual(['v1 appeared', 'v2 quiet', 'v3 quiet'])
     expect(short(tell(3, [rounds[0], round(2, [change('moved', 'A')]), rounds[2]], 'A', 2, { unseen }))).toEqual(['v1 appeared', 'v2 changed', 'v3 quiet'])
+  })
+  it('one model moves first and the other later: once a search finds it again, it clashes, and it has its name', () => {
+    const side = (stream: string, label: string, deliveryId: string): ClashRun['sides'][number] => ({ stream, label, deliveryId, fileName: '' })
+    const clash = { a: { d: 0, g: 'A', n: 'Pipe', c: 'IFCPIPESEGMENT', s: 'Level 1' }, b: { d: 1, g: 'B', n: 'Slab', c: 'IFCSLAB' }, kind: 'hard', depth: 0.05 }
+    const run = (id: string, at: string, sides: ClashRun['sides'], clashes: unknown[]): ClashRun => ({ v: 1, id, projectId: 'p', at, sides, clashes, causes: [] } as unknown as ClashRun)
+    const one = run('r1', '2026-01-01T10:00:00Z', [side('', 'v1', 'd1'), side('S', 'v1', 's1')], [clash]), two = run('r2', '2026-01-01T11:00:00Z', [side('', 'v1', 'd1'), side('S', 'v2', 's2')], []), three = run('r3', '2026-01-02T10:00:00Z', [side('', 'v2', 'd2'), side('S', 'v2', 's2')], [clash])
+    const trend = (fromId: string, now: unknown[], before: unknown[]): ClashTrend => ({ fromId, now, before, counts: {} } as unknown as ClashTrend)
+    const runs = (state: string) => [{ run: one, trend: null, before: null }, { run: two, trend: trend('r1', [], [{ i: 0, state: 'unknown', why: 'model-moved' }]), before: one }, { run: three, trend: trend('r1', [{ state, was: 0 }], []), before: one }]
+    for (const state of ['same', 'unknown']) {
+      const s = storyOf({ project: { ...project(2), id: 'p' }, stream: '', g: 'A', at: 'd2', rounds: new Map([['d1', round(1, [])], ['d2', round(2, [])]]), issues: [], decisions: [], runs: runs(state) })
+      if (s.twice) throw new Error('twice')
+      expect(short(s.steps.filter((x) => x.kind === 'clash')), state).toEqual(['v1 clash found', 'v1 clash unknown', 'v2 clash found'])
+      expect(s.el).toMatchObject({ g: 'A', n: 'Pipe', storey: 'Level 1' })
+    }
   })
   it('a hundred versions in a moment', () => {
     const rounds = Array.from({ length: 100 }, (_, i) => round(i + 1, i ? Array.from({ length: 5000 }, (_, k) => change('moved', `g${k}`)) : [])), t = performance.now()
