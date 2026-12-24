@@ -196,7 +196,7 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
     /** Which branch produced `json` — recorded for the provenance table. */
     let branch: OsmBranch = 'osm-cache'
     /** The full answer still on its way, when the scene did not wait for it (city-source). */
-    let late: Promise<unknown | null> | null = null
+    let lateCity: Promise<unknown | null> | null = null
     if (given) {
       json = given.json
       branch = 'osm-overpass'
@@ -213,7 +213,7 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
       if (kept && !kept.stale) json = kept.json
       else {
         let haveFull = false;
-        ({ json, branch, fallback, late } = await firstCity({
+        ({ json, branch, fallback, late: lateCity } = await firstCity({
           kept: kept?.json ?? null,
           full: async () => {
             const full = await fetchOverpassWithMirrors(query, FETCH_TIMEOUT_MS)
@@ -330,10 +330,10 @@ async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Pr
       catastroPending: pending || undefined,
       catastroStatus,
       treesPending: treesPending || undefined,
-      cityPending: late !== null || undefined,
+      cityPending: lateCity !== null || undefined,
       completes: given !== undefined || undefined,
     })
-    if (late) void late.then((full) => {
+    if (lateCity) void lateCity.then((full) => {
       if (full !== null && cityGains(full, shown)) return handleFetch(req, { json: full })
       post({ type: 'city-same', id: req.id })
     })
