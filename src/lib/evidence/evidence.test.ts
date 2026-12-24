@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { GeorefExtraction } from '../geo/geo-types'
 import { gridToWgs84, resolveCrs } from '../geo/crs'
 import { cameraOf } from './beside'
-import { clockOff, dateInName, lookOf, storeyOf, whenOf, whereOf } from './facts'
+import { clockOff, dateInName, deviceOf, later, lookOf, sameClock, storeyOf, whenOf, whereOf } from './facts'
 import { frameOf } from './frame'
 import type { Reading } from './meta'
 import { boundsOf, floorsOf, joinPlans, planOf, storeysOf } from './plan'
@@ -64,6 +64,13 @@ describe('the world on the plan', () => {
     expect([frameOf(none), frameOf(null), frameOf({ ...grid, epsgCode: 'nothing' } as GeorefExtraction)]).toEqual([null, null, null])
     const w = proof({ place: { lat: 41, lon: 2, errorM: 5 }, look: { deg: 10, north: 'true' } })
     expect([whereOf(w, null), lookOf(w, null)]).toEqual([null, null])
+  })
+  it('a wrong clock is put right in all the photos of that device, and not in what was put by hand', () => {
+    const at = (h: string, o: Partial<Reading> = {}, said: Said[] = [], name = h): Proof => proof({ at: `2026-12-01T${h}`, make: 'Canon', model: 'Canon EOS 90D', ...o }, said, name), one = at('10:00:30')
+    const all = [one, at('10:05:00'), at('11:00:00', { model: 'iPhone 13', make: 'Apple' }), at('12:00:00', {}, [{ ...by, what: 'when', value: '2026-12-02T08:00:00', how: 'by-hand' }]), at('13:00:00', {}, [{ ...by, what: 'when', value: '2026-12-01T12:00:00', how: 'clock-corrected' }])]
+    expect(deviceOf(one)).toBe('Canon EOS 90D'); expect(deviceOf(all[2])).toBe('Apple iPhone 13'); expect(deviceOf(proof({}))).toBe('')
+    expect(sameClock(one, all).map((p) => p.name)).toEqual(['10:05:00', '13:00:00']); expect(sameClock(proof({ at: one.read.at }), all)).toEqual([])
+    expect([later('2026-12-01T23:59:30', 3600), later('2026-03-01T00:10:00', -1200)]).toEqual(['2026-12-02T00:59:30', '2026-02-28T23:50:00'])
   })
   it('what the phone says of its error is not lost when the model does not say its own: it is that or more', () => {
     const f = { toPlan: () => ({ x: 1, y: 2 }), northDeg: 0, margin: null }, w = { lat: 41, lon: 2, altitude: null, errorM: 5 } as unknown as NonNullable<Proof['read']['place']>

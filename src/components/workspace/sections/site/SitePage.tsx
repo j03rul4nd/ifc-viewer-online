@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ImagePlus } from 'lucide-react'
-import { fieldOf, hasHour, lookOf, placedByHand, saidOf, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
+import { deviceOf, fieldOf, hasHour, later, lookOf, placedByHand, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
 import { sightOf, type Eye, type Sight } from '../../../../lib/evidence/sees'
 import type { Floor, Plan } from '../../../../lib/evidence/plan'
 import { say, unsay, useEvidence } from '../../../../lib/evidence/store'
@@ -107,6 +107,13 @@ export default function SitePage({ project }: { project: Project }) {
     const n = ids.filter((id) => known.get(id)!.where?.how !== 'by-hand').length
     if (await told(new Map(ids.map((id) => [id, [{ what: 'walk', value: { path: way, storey: floor.key }, d: site.versions[0]?.id ?? '' }, ...(saidOf(known.get(id)!.p, 'storey') ? [] : [{ what: 'storey' as const, value: floor.key, how: 'whole-visit' as const }])]])), many('{{n}} photo put along the walk, by its hour. If one is not right, move it: the ones beside it follow./{{n}} photos put along the walk, by their hour. If one is not right, move it: the ones beside it follow.', n))) setWalking(null)
   }
+  const redate = (k: Known, at: string, whole: boolean): Promise<boolean> => {
+    const old = k.when?.value
+    if (!whole || !old || !hasHour(old)) return told(new Map([[k.p.id, [{ what: 'when', value: at, how: 'by-hand' }]]]), t('Date corrected'))
+    // The form has no seconds: what counts is how much it was moved.
+    const by = seconds(at) - seconds(`${old.slice(0, 16)}:00`), list = [k.p, ...sameClock(k.p, proofs)]
+    return told(new Map(list.map((p) => [p.id, [{ what: 'when', value: later(whenOf(p)!.value, by), how: 'clock-corrected' }]])), many('Clock corrected in {{n}} photo/Clock corrected in {{n}} photos', list.length))
+  }
   const waiting = (v: Visit | undefined): string[] => (v?.ids ?? tray).filter((id) => { const k = known.get(id)!; return !onPlan(k) })
   /** From its own page it goes back there; from a visit it goes on with the next one. */
   const home = useRef(false)
@@ -172,7 +179,7 @@ export default function SitePage({ project }: { project: Project }) {
       {!all.ok && <p role="alert" className="mb-4 text-[14px]">{t('This browser does not let us read what is kept here. Nothing was lost: close the other tabs of this page and try again.')}</p>}
 
       {open ? <PhotoPage k={open} floors={floors} versions={site.versions} turn={open.p.kept.work ? 1 : 0} place={open.floor?.value.name ?? ''} prev={sorted[i - 1] ?? null} next={sorted[i + 1] ?? null} onGo={(id) => ask({ photo: id, at: id }, true)} onPlace={() => begin(open.p.id)}
-        onFloor={(key) => void toFloor([open.p.id], key, false)} onWhen={(at) => void told(new Map([[open.p.id, [{ what: 'when', value: at, how: 'by-hand' }]]]), t('Date corrected'))} />
+        onFloor={(key) => void toFloor([open.p.id], key, false)} onWhen={(at, whole) => void redate(open, at, whole)} clock={{ device: deviceOf(open.p), n: open.when?.how === 'camera-clock' || open.when?.how === 'clock-corrected' ? sameClock(open.p, proofs).length : 0 }} />
         : !proofs.length && !busy ? (
           <button type="button" onClick={() => input.current?.click()} data-testid="site-empty" className={`w-full min-h-[46dvh] grid place-items-center rounded-[12px] border border-dashed border-[var(--border-control)] px-6 text-center hover:bg-[var(--surface-2)] ${ring}`}>
             <span className="max-w-[46ch]"><ImagePlus size={26} aria-hidden className="mx-auto mb-4 text-[var(--accent)]" /><span className="block text-[19px] font-semibold tracking-[-0.01em]">{t('Drop here the photos of the site')}</span><span className="block mt-2 text-[14.5px] leading-relaxed text-[var(--text-dim)]">{t('All of them at once. They sort themselves by visit and go to their place on the plan, when the photo says it. They do not leave this browser.')}</span></span>

@@ -30,14 +30,16 @@ function Row({ name, value, source, children }: { name: string; value: string; s
   )
 }
 
-export default function PhotoPage({ k, floors, versions, turn, place, prev, next, onGo, onPlace, onFloor, onWhen }: {
+export default function PhotoPage({ k, floors, versions, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock }: {
   k: Known; floors: readonly Floor[]; versions: readonly Delivery[]; turn: number
   place: string; prev: string | null; next: string | null; onGo: (id: string) => void
-  onPlace: () => void; onFloor: (key: string) => void; onWhen: (at: string) => void
+  onPlace: () => void; onFloor: (key: string) => void; onWhen: (at: string, /** The others of that device too, by the same time. */ all: boolean) => void
+  /** The device, and how many more photos are on its clock. */
+  clock: { device: string; n: number }
 }) {
-  const { t } = useS(), lang = wsLocale(), { p, when, where, look, floor } = k, url = usePicture(p.id, 'work', turn), field = fieldOf(p), [fix, setFix] = useState(false), [at, setAt] = useState(when?.value.slice(0, 16) ?? ''), [shape, setShape] = useState(4 / 3)
+  const { t, many } = useS(), lang = wsLocale(), { p, when, where, look, floor } = k, url = usePicture(p.id, 'work', turn), field = fieldOf(p), [fix, setFix] = useState(false), [at, setAt] = useState(when?.value.slice(0, 16) ?? ''), [whole, setWhole] = useState(false), [shape, setShape] = useState(4 / 3)
   const camera = where && look && floor ? cameraOf(where.value, look.value, field, floor.value, p.read.drone?.pitch ?? 0) : null, hand = where?.from === 'person' && look?.from === 'person'
-  useEffect(() => { setFix(false); setAt(when?.value.slice(0, 16) ?? '') }, [p.id, when?.value])
+  useEffect(() => { setFix(false); setWhole(false); setAt(when?.value.slice(0, 16) ?? '') }, [p.id, when?.value])
   const link = (label: string, run: () => void) => <button type="button" onClick={run} className={`min-h-[44px] sm:min-h-[28px] px-1 text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{label}</button>
   return (
     <article data-testid="site-photo" data-photo={p.id}>
@@ -63,7 +65,7 @@ export default function PhotoPage({ k, floors, versions, turn, place, prev, next
       </div>
       <dl className="mt-5 max-w-[720px] border-b border-[var(--border)]">
         <Row name={t('When')} value={when ? shortText(when.value, lang) : t('Not known')} source={when ? sourceText(when, t, lang) : undefined}>{link(t('Correct'), () => setFix(!fix))}</Row>
-        {fix && <form className="pb-3 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (at) { onWhen(`${at}:00`); setFix(false) } }}><input type="datetime-local" required value={at} max="2099-12-31T23:59" onChange={(e) => setAt(e.target.value)} aria-label={t('When it was taken')} className={`${inputClass} !w-auto`} /><Primary type="submit">{t('Save')}</Primary></form>}
+        {fix && <form className="pb-3 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (at) { if (at !== when?.value.slice(0, 16)) onWhen(`${at}:00`, whole); setFix(false) } }}><input type="datetime-local" required value={at} max="2099-12-31T23:59" onChange={(e) => setAt(e.target.value)} aria-label={t('When it was taken')} className={`${inputClass} !w-auto`} />{clock.n > 0 && <label className="basis-full flex items-start gap-2 min-h-[44px] sm:min-h-0 py-1 text-[14px] cursor-pointer"><input type="checkbox" checked={whole} onChange={(e) => setWhole(e.target.checked)} className="mt-1 accent-[var(--accent)]" /><span className="min-w-0 [overflow-wrap:anywhere]">{many('Its clock was wrong: move {{n}} more photo of {{device}} by the same time/Its clock was wrong: move {{n}} more photos of {{device}} by the same time', clock.n, { device: clock.device })}</span></label>}<Primary type="submit">{t('Save')}</Primary></form>}
         <Row name={t('Floor')} value={floor ? floor.value.name || floor.value.key : t('Not known')} source={floor ? sourceText(floor, t, lang) : undefined}>
           {floors.length > 1 && <select aria-label={t('Floor')} value={floor?.value.key ?? ''} onChange={(e) => e.target.value && onFloor(e.target.value)} className={`${inputClass} !w-auto max-w-[180px]`}><option value="" disabled>{t('Which one?')}</option>{floors.map((f) => <option key={f.key} value={f.key}>{f.name || f.key}</option>)}</select>}
         </Row>

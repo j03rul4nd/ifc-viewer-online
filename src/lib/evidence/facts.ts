@@ -43,6 +43,17 @@ export const hasHour = (at: string): boolean => at.length > 10
 /** Seconds of a time on the clock of a camera: only to compare two of them. */
 export const seconds = (at: string): number => Date.parse(`${at.length > 10 ? at : `${at}T12:00:00`}Z`) / 1000
 
+/** The same clock, `s` seconds later. */
+export const later = (at: string, s: number): string => new Date((seconds(at) + s) * 1000).toISOString().slice(0, 19)
+
+/** What a photo says took it, as it is written: "Apple iPhone 13". Two people may have the same one. */
+export const deviceOf = (p: Pick<Proof, 'read'>): string => { const { make, model } = p.read; return model ? (make && !model.toLowerCase().startsWith(make.toLowerCase()) ? `${make} ${model}` : model) : '' }
+/** The others of the same device whose hour is still the one of its clock: what was put by hand is not of the clock any more. */
+export function sameClock(p: Proof, all: readonly Proof[]): Proof[] {
+  const d = deviceOf(p)
+  return d ? all.filter((x) => { const w = whenOf(x); return x.id !== p.id && deviceOf(x) === d && !!w && hasHour(w.value) && (w.how === 'camera-clock' || w.how === 'clock-corrected') }) : []
+}
+
 /**
  * How far the clock of the camera is from the satellites, in seconds; positive
  * when it is ahead. With the zone written it is exact. Without it, whole
