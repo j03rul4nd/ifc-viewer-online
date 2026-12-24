@@ -146,4 +146,9 @@ describe('the full copy', () => {
     await m.proofsIn(entries, [pid], open); expect((await rows.placesOf(pid)).rows.map((r) => rows.valueOf(r))).toEqual([set])
     const { places: _p, ...before } = out.rows[0][1]; expect(await m.proofsIn(new Map([[out.rows[0][0], async () => new Blob([JSON.stringify(before)])]]), [pid], open)).toEqual({ photos: 0, lost: 0, bare: 0 })
   })
+  it('a set that counted goes in the full copy and comes back', async () => {
+    const pid = project(), rows = await import('./rows'), sets = await import('./sets'), set = { name: 'Entrega de marzo', day: '2026-03-25', sides: [{ stream: 'S', delivery: 'd1', position: [3, -1.5, 0, 12.345678912] as [number, number, number, number] }, { stream: 'M', delivery: null, position: null }] }
+    await rows.tellRows(pid, 'Salma', 'person', [{ id: sets.setRow('a'), kind: 'set', set }]); const b = (await m.makeFullBackup(m.memoryCdeStore()))!; leave()
+    expect((await rows.placesOf(pid)).rows).toEqual([]); await m.restoreFullBackup(b.blob, m.memoryCdeStore()); expect(sets.readSets((await rows.placesOf(pid)).rows)).toEqual([{ id: 'a', ...set }])
+  })
 })
