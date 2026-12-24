@@ -93,6 +93,7 @@ describe('stillSamplesFor', () => {
     expect(stillSamplesFor(1600 * 900, false, false)).toBe(STILL_SAMPLES)
     expect(stillSamplesFor(600 * 1300, true, false)).toBeLessThan(STILL_SAMPLES)
     expect(stillSamplesFor(1600 * 900, false, true)).toBe(0)
+    expect(stillSamplesFor(1600 * 900, false, false, 454e6)).toBe(4)
     expect(stillSamplesFor(STILL_MAX_PIXELS + 1, false, false)).toBe(0)
   })
 })

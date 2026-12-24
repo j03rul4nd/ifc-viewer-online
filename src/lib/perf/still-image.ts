@@ -96,9 +96,15 @@ export class StillSampler {
   get wantsMore(): boolean { return this.taken > 0 && !this.held }
 }
 
+/** From this size of IFC on, the open models are heavy to draw. */
+export const STILL_HEAVY_BYTES = 100e6
+const STILL_HEAVY_SAMPLES = 4
+
 /** How many samples this screen gets: fewer on a phone, none where memory is short. */
-export function stillSamplesFor(pixels: number, coarsePointer: boolean, afterCrash: boolean): number {
+export function stillSamplesFor(pixels: number, coarsePointer: boolean, afterCrash: boolean, modelBytes = 0): number {
   if (afterCrash || pixels > STILL_MAX_PIXELS) return 0
+  // Each sample draws the whole model again: with a giant one, few are enough.
+  if (modelBytes >= STILL_HEAVY_BYTES) return STILL_HEAVY_SAMPLES
   return coarsePointer ? 8 : STILL_SAMPLES
 }
 

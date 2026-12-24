@@ -1324,6 +1324,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   /** The picture of a camera at rest: many drawings, averaged (still-image.ts). */
   let stillSampler: StillSampler | null = null
   let stillImage: StillImage | null = null
+  /** Size of the IFC of each open model. */
+  const modelBytes = new Map<string, number>()
   let wokenAt = -Infinity
   let cameraMoving = false
   let lastMoveFrame = 0
@@ -1409,7 +1411,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     })
     const samplesHere = (): number => {
       const c = wr.domElement
-      return stillSamplesFor(c.width * c.height, coarsePointer, startedAfterLoadCrash())
+      return stillSamplesFor(c.width * c.height, coarsePointer, startedAfterLoadCrash(), [...modelBytes.values()].reduce((a, b) => a + b, 0))
     }
     let stillKey = ''
     let busy = false
@@ -1421,7 +1423,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         const c = wr.domElement
         const still = governorReady && !cameraMoving && !shotSession && !splitView && !wr.xr.isPresenting
           && Math.abs(wr.getPixelRatio() - baseDensity) < 1e-3 && !wr.getContext().isContextLost()
-        const key = `${c.width}x${c.height}`
+        const key = `${c.width}x${c.height}x${modelBytes.size}`
         if (key !== stillKey) { stillKey = key; stillImage?.free(); stillSampler = new StillSampler(samplesHere()) }
         // `__ifcStillOff` in the console: the plain frame, to compare.
         const off = import.meta.env.DEV && (globalThis as Record<string, unknown>).__ifcStillOff === true
@@ -4201,6 +4203,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         }))
         .sort((a, b) => b.count - a.count)
 
+      modelBytes.set(modelId, fileSize)
       const modelInfo: ModelInfo = {
         fileName,
         fileSize,
@@ -4289,6 +4292,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       modelPivots.delete(modelId)
       pivotTransforms.delete(modelId)
       modelObjects.delete(modelId)
+      modelBytes.delete(modelId)
       aggregates.forget(modelId)
       overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
@@ -5572,6 +5576,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         log.error(`removeModel: dispose of "${modelId}" failed — dropping it anyway:`, err)
       }
       modelObjects.delete(modelId)
+      modelBytes.delete(modelId)
       aggregates.forget(modelId)
       overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
