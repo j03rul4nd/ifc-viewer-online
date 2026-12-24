@@ -82,24 +82,27 @@ function Row({ l }: { l: Line }) {
 }
 
 /** How much room it takes: names can be long, and it covers the end of the page. */
-function useTall(): [(e: HTMLElement | null) => void, number] {
+function useTall(on: boolean): [(e: HTMLElement | null) => void, number] {
   const [tall, setTall] = useState(66), seen = useRef<ResizeObserver | null>(null)
   const ref = useCallback((e: HTMLElement | null): void => {
     seen.current?.disconnect(); seen.current = null
     if (!e || typeof ResizeObserver === 'undefined') return
     seen.current = new ResizeObserver(() => setTall(e.offsetHeight)); seen.current.observe(e)
   }, [])
+  // For the keyboard: what it reaches stays over the bar (the shell adds it to the margins of the focus).
+  useEffect(() => { document.documentElement.style.setProperty('--dock', `${on ? tall : 0}px`); return () => { document.documentElement.style.removeProperty('--dock') } }, [on, tall])
   return [ref, tall]
 }
 
 const projectHere = (): string | undefined => /\/workspace\/projects\/([^/]+)/.exec(location.pathname)?.[1]
 
 export default function RoundShell() {
-  const r = useR(), over = useDropAnywhere(), lines = useLines(), [dock, tall] = useTall()
+  const r = useR(), over = useDropAnywhere(), lines = useLines()
   const asking = lines.find((l) => l.state === 'asking')
   const plan = asking?.batch !== undefined && !asking.opened ? session.plan() : null
   // What is being asked is in its dialog, with the files of the same drop that could not be read.
   const bar = lines.filter((l) => (plan ? l.batch !== plan.batch || (l.state !== 'asking' && l.state !== 'failed') : l !== asking))
+  const [dock, tall] = useTall(bar.length > 0)
   const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || l.state === 'asking')
   // Where the person was when they said yes: the round opens by itself only if they are still there.
   const stayed = useRef(new Map<number, string>()), now = useRef(lines)
