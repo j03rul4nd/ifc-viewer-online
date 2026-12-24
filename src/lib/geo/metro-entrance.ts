@@ -34,6 +34,12 @@ export interface StreetAccess {
   escalator?: boolean
   /** `wheelchair=yes` on the node. */
   stepFree?: boolean
+  /** Stairs with an escalator in the same stairwell: the side it is on, looking down. */
+  escalatorSide?: 1 | -1
+  /** Where the mapped way goes on at the foot, looking down: 1 left, −1 right, 0 ahead. */
+  turn?: 1 | 0 | -1
+  /** Mapped with a roof over it (`covered`). */
+  covered?: boolean
   /** Head of the stairs, on the street, and the foot of their first straight run. */
   head?: LatLonPoint
   foot?: LatLonPoint
@@ -158,6 +164,10 @@ function mergeParapets(
  * stairwell: two holes there would push each other out of place.
  */
 function mergeTwins(flights: Map<number, Flight>): void {
+  const sideOf = (o: StreetAccess, p: LatLonPoint): number => {
+    const kx = 111_320 * Math.cos((p.lat * Math.PI) / 180), a = o.head!, b = o.foot!
+    return Math.sign((b.lon - a.lon) * kx * (p.lat - a.lat) * 111_132 - (b.lat - a.lat) * 111_132 * (p.lon - a.lon) * kx)
+  }
   const kept: StreetAccess[] = []
   const order = [...flights].sort(([i, a], [j, b]) =>
     Number(!!a.access.escalator) - Number(!!b.access.escalator) || i - j)
@@ -173,7 +183,11 @@ function mergeTwins(flights: Map<number, Flight>): void {
       const reach = (o.widthM ?? ENTRANCE_DEFAULTS.widthM) / 2 + 0.3
       return Math.abs(dx * uy - dy * ux) / lu < reach && Math.abs(dx * ux + dy * uy) / lu < 3
     })
-    if (twin) flights.set(id, { ...f, access: twin })
+    if (twin) {
+      const side = f.access.escalator && !twin.escalator ? sideOf(twin, a) : 0
+      if (side && twin.escalatorSide === undefined) twin.escalatorSide = side > 0 ? 1 : -1
+      flights.set(id, { ...f, access: twin })
+    }
     else kept.push(f.access)
   }
 }
@@ -329,6 +343,7 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
             head, foot: straightRun(pts),
             widthM: Number.isFinite(width) && width > 0.6 ? Math.min(12, width) : undefined,
             stepCount: count && count > 1 ? Math.min(400, count) : undefined,
+            covered: (t['covered'] !== undefined && t['covered'] !== 'no') || t['shelter'] === 'yes' ? true : undefined,
             evidence: 'steps',
           },
         })
@@ -363,6 +378,29 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
   }
 
   for (const id of landings) out.buried.add(id)
+
+  // Which way the passage goes on from the foot: it is mapped, and it is what
+  // somebody at the top of the stairs looks for.
+  for (const [id, f] of flights) {
+    const a = f.access.head!, b = f.tail
+    const kx = 111_320 * Math.cos((b.lat * Math.PI) / 180)
+    const ux = (b.lon - a.lon) * kx, uy = (b.lat - a.lat) * 111_132, lu = Math.hypot(ux, uy)
+    if (lu < 1) continue
+    let turn: number | undefined
+    for (const o of others(b, id)) {
+      const g = o.geometry!, i = g.findIndex((q) => q && key(q) === key(b))
+      for (const n of [g[i - 1], g[i + 1]]) {
+        if (!n) continue
+        const vx = (n.lon - b.lon) * kx, vy = (n.lat - b.lat) * 111_132, lv = Math.hypot(vx, vy)
+        if (lv < 0.5) continue
+        const dot = (ux * vx + uy * vy) / (lu * lv), side = (ux * vy - uy * vx) / (lu * lv)
+        if (dot < -0.5) continue // back under the stairs: not seen from above
+        const way = dot > 0.7 ? 0 : side > 0 ? 1 : -1
+        if (turn === undefined || way === 0) turn = way
+      }
+    }
+    if (turn !== undefined) f.access.turn = turn as 1 | 0 | -1
+  }
 
   mergeParapets(flights, barriers, out.parapets)
   mergeTwins(flights)
@@ -472,6 +510,9 @@ export interface EntrancePlan {
   kind: 'stairs' | 'lift' | 'facade' | 'sign'
   metro: boolean
   escalator: boolean
+  escalatorSide: 1 | 0 | -1
+  turn: 1 | 0 | -1
+  covered: boolean
   /** Head of the stairs / centre of the cabin / foot of the facade or the post. */
   x: number
   y: number
@@ -712,7 +753,8 @@ export function* entrancePlanSteps(
     const node = toLocal(f.point!)
     const around = gather(node, features, toLocal, f.point!)
     const base = {
-      id: f.id, metro, escalator: !!access.escalator, lengthM: 0, widthM: 0, steps: 0,
+      id: f.id, metro, escalator: !!access.escalator, escalatorSide: access.escalatorSide ?? 0, turn: access.turn ?? 0,
+      covered: !!access.covered, lengthM: 0, widthM: 0, steps: 0,
       riserM: D.riserM, sign: null as V | null, shiftM: 0,
     }
     const signOnly = (yaw: number, orientation: EntrancePlan['orientation']): void => {
@@ -795,7 +837,7 @@ export function* entrancePlanSteps(
     const riserM = D.riserM
     const steps = Math.max(8, Math.min(40, access.stepCount ?? D.steps))
     const wantL = Math.max(D.minLengthM, Math.min(9, access.evidence === 'steps' && run > 2 ? run : D.lengthM), access.railed ? Math.min(run, 18) : 0)
-    const wantW = access.widthM ?? (access.escalator ? D.minWidthM : D.widthM)
+    const wantW = access.widthM ?? (access.escalator ? D.minWidthM : D.widthM + (access.escalatorSide ? 1.1 : 0))
     const lengths = [...new Set([wantL, Math.min(wantL, D.lengthM), Math.min(wantL, 4.4), D.minLengthM])]
     const widths = [...new Set([wantW, Math.min(wantW, 2.1), Math.min(wantW, D.minWidthM)])]
     // Mapped stairs say which way is down; a sidewalk only says which line.

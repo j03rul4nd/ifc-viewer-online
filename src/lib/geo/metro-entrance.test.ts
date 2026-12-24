@@ -64,7 +64,8 @@ describe('street access from raw OSM', () => {
     const losses: FeatureLoss[] = []
     const deep = way([[0, 0], [6, 0]], { highway: 'steps', tunnel: 'yes', layer: '-2' })
     const features = parseOsmFeatures({ elements: [deep] }, { onDrop: (l) => losses.push(l) })
-    expect(features).toHaveLength(0)
+    // Kept for the x-ray view only: that feature has no place on the map.
+    expect(features.filter((f) => f.point || f.ring)).toHaveLength(0)
     expect(losses[0].reason).toBe('stairs-under-the-street')
   })
 

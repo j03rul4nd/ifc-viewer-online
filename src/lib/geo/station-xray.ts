@@ -294,7 +294,7 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
     if (k === 'lift' && s.station >= 0 && underground(s)) {
       const c = opts.toLocal(s.line[0])
       if (skip(c.x, c.y)) continue
-      const top = zAt(c, s.depthM[0], s.station) + 2.6, foot = zAt(c, s.depthM[1], s.station)
+      const top = zAt(c, Math.max(0, s.depthM[0]), s.station) + 2.6, foot = zAt(c, s.depthM[1], s.station)
       for (const x of [-1, 1]) for (const y of [-1, 1]) out.box(c.x + x * 1 - 0.09, c.y + y * 1 - 0.09, foot, c.x + x * 1 + 0.09, c.y + y * 1 + 0.09, top, LIFT)
       for (let z = foot + 2.6; z < top + 0.1; z += 2.6) for (const side of [-1, 1]) {
         out.box(c.x - 1, c.y + side - 0.06, z - 0.12, c.x + 1, c.y + side + 0.06, z, LIFT)

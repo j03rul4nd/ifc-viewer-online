@@ -2298,7 +2298,8 @@ export function parseOsmFeatures(
   stamp()
 
   const stationParts = readStationParts(elements)
-  if (stationParts.length > 0) {
+  // Lines alone need no solving; the x-ray view has them as features already.
+  if (stationParts.some((p) => p.under && p.kind !== 'track')) {
     out.push({
       id: `stations-${stationParts[0].id}`, kind: 'furniture', height: { heightM: 0, minHeightM: 0, estimated: true },
       style: { roofShape: 'flat', roofHeightM: 0, stationParts },
@@ -2685,8 +2686,8 @@ export function buildFeaturesQuery(
       // Trimmed from 0.30 to pay for the barriers below, and to 0.23 for the
       // flood's hydrology group: the densest park box measured (Ciutadella)
       // holds ~240 ground-cover polygons in 0.7 km², far inside this share of a
-      // 1.4 km box at any realistic element cap.
-      Math.round(maxElements * 0.23),
+      // 1.4 km box at any realistic element cap. A hundredth went to stations.
+      Math.round(maxElements * 0.22),
     ],
     [area('["railway"="platform"]'), Math.round(maxElements * 0.02)],
     // THE WATERFRONT. None of this was ever requested, and at a harbour that is
@@ -2734,6 +2735,10 @@ export function buildFeaturesQuery(
     [`way["highway"="steps"](${b});node["highway"="elevator"](${b});`
       // The way down from the street: 25 nodes round a large metro interchange.
       + `node["railway"="subway_entrance"](${b});`, Math.round(maxElements * 0.03)],
+    // What a station has besides ways: its name, its halls under the street and
+    // the ends of its tracks. 52 at the largest interchange measured.
+    [`node["railway"~"^(station|train_station_entrance|buffer_stop)$"](${b});`
+      + `way["indoor"~"^(area|room|corridor|level|yes)$"]["level"~"-[1-9]"](${b});`, Math.round(maxElements * 0.01)],
     // For the flood simulation (osm-hydro): watercourses that are gone — a
     // river culverted or filled in still shapes where water goes — and the
     // dykes and flood walls that hold it back. A handful of ways per site; the
