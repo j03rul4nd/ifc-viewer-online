@@ -246,11 +246,12 @@ export function* packSteps(src: PackSource, opts: PackOptions): Steps<PackedCell
   const ranges = src.groups.length === 0 ? src.ranges ?? [] : []
   let r = 0
   const rangeCell = new Int32Array(ranges.length)
-  for (let k = 0; k < ranges.length; k++) {
+  for (let k = 0, n = 0; k < ranges.length; k++) {
     let sx = 0, sy = 0
+    if ((n += ranges[k].end - ranges[k].start) > PER_STEP * 12) { n = 0; yield }
     for (let c = ranges[k].start; c < ranges[k].end; c++) { const i = corner(c); sx += px[i]; sy += px[i + 1] }
-    const n = Math.max(1, ranges[k].end - ranges[k].start)
-    rangeCell[k] = cellOf[squareOf((sx / n) * pk, (sy / n) * pk)]
+    const count = Math.max(1, ranges[k].end - ranges[k].start)
+    rangeCell[k] = cellOf[squareOf((sx / count) * pk, (sy / count) * pk)]
   }
   for (let gi = 0; gi < groups.length; gi++) {
     const g = groups[gi], end = Math.min(corners, g.start + g.count)

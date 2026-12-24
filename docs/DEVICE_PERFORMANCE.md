@@ -111,6 +111,24 @@ With a large model the CPU also limits the frame, and fewer pixels do not help t
 These figures are quoted in the article `fast-ifc-viewer-browser-performance`
 (`src/lib/blog-performance-en.ts` and nine translations): update both together.
 
+The city around the model, 24 December 2026, counted offline from saved OpenStreetMap
+data with `scripts/geo/scene-weight.mjs` (made-up relief; without the basemap, the relief's
+own mesh, the parked cars or the far city). Buffers, and triangles inside the view of the
+three cameras of `city-shots` (330 m up, 95 m, street). Before = one mesh a layer:
+
+| District | Buffers | From 330 m | From 95 m | Street | Draws, street |
+| --- | --- | --- | --- | --- | --- |
+| Barcelona, Gràcia | 124 → 27 MB | 1.09 → 0.54 M | 1.09 → 0.35 M | 1.09 → 0.29 M | 36 → 65 |
+| Barcelona, Trinitat | 169 → 41 MB | 1.40 → 0.92 M | 1.40 → 0.71 M | 1.40 → 0.96 M | 55 → 209 |
+| Bangkok, Siam | 130 → 37 MB | 1.06 → 0.63 M | 1.06 → 0.60 M | 1.06 → 0.52 M | 35 → 127 |
+| Tokyo, Shibuya | 178 → 43 MB | 1.27 → 0.88 M | 1.27 → 0.71 M | 1.27 → 0.68 M | 44 → 127 |
+| Tokyo, Shinjuku | 240 → 61 MB | 1.65 → 1.01 M | 1.64 → 0.76 M | 1.64 → 0.70 M | 46 → 219 |
+| Soldeu | 32 → 15 MB | 1.34 → 0.80 M | 1.34 → 0.67 M | 1.34 → 0.60 M | 19 → 126 |
+
+More draws is the price: a cell is a draw. A plain software drawing of both, same camera,
+differs in 0.1 to 0.5 % of the pixels by more than 8 of 255, on the outlines of far trees and
+single pixels at edges.
+
 ## Checking it
 
 - `?governor=0` turns off the frame gate and the changing resolution, to compare.
