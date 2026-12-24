@@ -672,6 +672,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         type: 'p',
         text: ['Putting the classified scan next to the model is covered in ', { text: 'IFC and point clouds in the browser', to: 'ifc-point-cloud-browser-scan-to-bim' }, '.'],
       },
+      { type: 'p', text: ['To open your own file, use the ', { text: 'LAS and LAZ viewer', href: 'https://www.ifcvieweronline.eu/las-laz-viewer/' }, '; it reads COPC too.'] },
     ],
   },
 
@@ -751,6 +752,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         type: 'p',
         text: ['Aligning a scan with a model in the first place is covered in ', { text: 'IFC and point clouds in the browser', to: 'ifc-point-cloud-browser-scan-to-bim' }, '; tracking progress over time with repeated scans in ', { text: '4D construction progress from temporal point clouds', to: '4d-construction-progress-ifc-temporal-point-cloud' }, '.'],
       },
+      { type: 'p', text: ['If your scan is an E57, the ', { text: 'E57 viewer', href: 'https://www.ifcvieweronline.eu/e57-viewer/' }, ' page says what is read from the file and what is not.'] },
     ],
   },
 
@@ -8013,6 +8015,7 @@ Archive report → Upload to CDE`,
       ]},
       { type: 'callout', variant: 'warning', text: 'A point cloud that visually overlaps an IFC is not automatically survey-accurate. Keep instrument accuracy, registration error, sampling error, modelling tolerance and residual alignment error as separate quantities.' },
       { type: 'p', text: ['The same viewer can also handle time rather than only space. Continue with ', { text: 'the real-time LiDAR architecture and MCAP replay guide', to: 'real-time-lidar-web-digital-twin-mcap' }, ', or add visual project evidence with ', { text: 'IFC video placed on 3D terrain', to: 'ifc-video-3d-terrain-construction-progress' }, '.'] },
+      { type: 'p', text: ['To open your own scan in the browser, see the ', { text: 'LAS and LAZ viewer', href: 'https://www.ifcvieweronline.eu/las-laz-viewer/' }, ' or the ', { text: 'E57 viewer', href: 'https://www.ifcvieweronline.eu/e57-viewer/' }, '.'] },
     ],
   },
 
@@ -9104,6 +9107,7 @@ export const BLOG_POSTS_ES: BlogPost[] = [
       { type: 'ol', items: ['Muestra primero el IFC diseñado.', 'Revela la nube y explica el nivel de confianza.', 'Pasa a sección o mapa de desviación.', 'Inspecciona un punto y enseña coordenadas, clase e intensidad.', 'Reinicia la demo local para demostrar que no depende del Wi-Fi.'] },
       { type: 'callout', variant: 'warning', text: 'Una nube que se solapa visualmente con IFC no es automáticamente precisa. Exactitud del instrumento, registro, muestreo, tolerancia BIM y error residual son cantidades diferentes.' },
       { type: 'p', text: ['Continúa con ', { text: 'LiDAR temporal y replay MCAP', to: 'lidar-tiempo-real-web-gemelo-digital-mcap' }, ' o con ', { text: 'vídeo IFC colocado sobre terreno 3D', to: 'ifc-video-terreno-3d-seguimiento-obra' }, '.'] },
+      { type: 'p', text: ['Para abrir tu propio escaneo en el navegador, mira el ', { text: 'visor LAS y LAZ', href: 'https://www.ifcvieweronline.eu/es/visor-las-laz/' }, ' o el ', { text: 'visor E57', href: 'https://www.ifcvieweronline.eu/es/visor-e57/' }, '.'] },
     ],
   },
 
