@@ -33,6 +33,10 @@ What is accepted of the reports, who does it and what is left out: `VERSION_ROUN
 
 Done after joining, seen in the browser with the school: Send says first how many decisions are left and goes to the review, handing out without reviewing waits closed; what was put off is counted apart in Today and in the version; the word "round" is gone from the screen (the version, what was compared); two walls that cross say whose each one is.
 
+10:28: `feat/version-round` = `e701e1974`, pushed (#999, draft). Built from `491db1ec9` and served on 3475. Passed: types, 1,596 tests of La Ronda, 12,469 of the rest (and the colour one, fixed), and with the switch off 8 pages without errors, open, validate (98), clashes (335), compare (5 changes). Speed on the build, four models of the school, computer at load 15 of 16: text of the next decision 0.02 s, its picture under 1 s in 9 of 10 (one 1.8 s), four models read in 7 s. Texts in ten languages: running (`tx-a`, `tx-b` in the scratchpad, task `bsapkuf40`).
+
+**Round 4, the last**: "Round 4: first time" and "Round 4: breaker" are running (reports `rev4/first.md`, `rev4/break.md`; browsers 3484-3486 in task `bdzekr9gs`). The design eye starts when the texts end: `rev4/eye.brief.md`, its browser is ready on 3486.
+
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
 | Kept for later | Where | What |
