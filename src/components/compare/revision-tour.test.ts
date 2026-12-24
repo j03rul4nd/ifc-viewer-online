@@ -85,7 +85,7 @@ describe('revision tour', () => {
   it('walked to the end emits started, one step per step and completed', () => {
     mount()
     start()
-    expect(document.querySelector('[role="dialog"] h2')?.textContent).toBe('Old vs new, nothing uploaded')
+    expect(document.querySelector('[role="dialog"] h2')?.textContent).toBe('Old vs new, side by side')
     for (let i = 0; i < REVISION_TOUR_STEPS.length - 1; i++) act(() => button('Next')!.click())
     expect(document.querySelector('[role="dialog"] h2')?.textContent).toBe('Try it with your own files')
     act(() => button('Done')!.click())
@@ -112,7 +112,7 @@ describe('revision tour', () => {
     await act(async () => { await i18n.changeLanguage('th') })
     mount()
     start()
-    expect(document.querySelector('[role="dialog"] h2')?.textContent).toBe('ฉบับเก่าเทียบฉบับใหม่ ไม่ต้องอัปโหลด')
+    expect(document.querySelector('[role="dialog"] h2')?.textContent).toBe('ฉบับเก่าเทียบฉบับใหม่ แบบเคียงข้างกัน')
     expect(button('ถัดไป')).toBeTruthy()
     await act(async () => { await i18n.changeLanguage('en') })
   })
