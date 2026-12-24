@@ -7,7 +7,13 @@ import type { Visit } from '../../../../lib/evidence/visits'
 
 type T = (text: string, vars?: Record<string, unknown>) => string
 const when = (at: string): Date => new Date(`${hasHour(at) ? at : `${at}T12:00:00`}Z`)
-const as = (lang: string, o: Intl.DateTimeFormatOptions) => (at: string): string => new Intl.DateTimeFormat(lang, { ...o, timeZone: 'UTC' }).format(when(at))
+/** Making one takes a tenth of a millisecond or more, and a page has hundreds of dates. */
+const made = new Map<string, Intl.DateTimeFormat>()
+const as = (lang: string, o: Intl.DateTimeFormatOptions) => (at: string): string => {
+  const k = `${lang}|${JSON.stringify(o)}`; let f = made.get(k)
+  if (!f) { f = new Intl.DateTimeFormat(lang, { ...o, timeZone: 'UTC' }); made.set(k, f) }
+  return f.format(when(at))
+}
 
 export const dayText = (at: string, lang: string): string => { const s = as(lang, { weekday: 'long', day: 'numeric', month: 'long' })(at); return s.charAt(0).toLocaleUpperCase(lang) + s.slice(1) }
 export const shortText = (at: string, lang: string): string => as(lang, { day: 'numeric', month: 'short', year: 'numeric', ...(hasHour(at) ? { hour: '2-digit', minute: '2-digit' } : {}) })(at)

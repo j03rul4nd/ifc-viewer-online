@@ -52,7 +52,7 @@ export default function PhotoPage({ k, floors, versions, turn, place, prev, next
       <div className="grid gap-3 lg:grid-cols-2">
         <figure className="min-w-0">
           <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden">
-            {url ? <img src={url} alt={p.name} onLoad={(e) => setShape(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))} className="w-full h-full object-contain" /> : url === false ? <p className="px-8 text-center text-[13.5px] text-[var(--text-dim)] max-w-[46ch]">{p.kept.original ? t('This browser cannot draw this kind of photo ({{kind}}). The original is kept; Safari can open it.', { kind: p.name.split('.').pop()?.toUpperCase() ?? '' }) : t('Only its data is here: there was no room for the picture. Drop it again to put it.')}</p> : null}
+            {url ? <img src={url} alt={p.name} onLoad={(e) => setShape(e.currentTarget.naturalWidth / Math.max(1, e.currentTarget.naturalHeight))} className="w-full h-full object-contain" /> : url === false ? <p className="px-8 text-center text-[13.5px] text-[var(--text-dim)] max-w-[46ch]">{p.kept.original ? t('This browser cannot draw this kind of photo ({{kind}}). The original is kept; Safari can open it.', { kind: p.name.split('.').pop()?.toUpperCase() ?? '' }) : t('Its data is here, but not the picture. Drop the photo again to add it.')}</p> : null}
           </div>
           <figcaption className="mt-1.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{p.name}</figcaption>
         </figure>

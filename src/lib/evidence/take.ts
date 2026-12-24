@@ -9,7 +9,7 @@ import { readPhotoFile } from './meta'
 import { addProofs, changed, keepFile, type Added } from './store'
 import type { Proof } from './types'
 
-const AT_ONCE = 16, SHOW_MS = 2500
+const AT_ONCE = 16, SHOW_MS = 2500, SAY_MS = 250
 /** Room that is left alone for the rest of the app. */
 const LEAVE_BYTES = 300 * 1024 * 1024
 
@@ -46,8 +46,10 @@ async function roomFor(bytes: number): Promise<boolean> {
 /** `stop.now`: ends after the photo it is at. `tell` is called as it goes, with the whole count each time. */
 export async function takePhotos(projectId: string, files: readonly File[], by: string, tell: (t: Taking) => void, stop: { now: boolean } = { now: false }): Promise<Taking> {
   const t: Taking = { total: 0, read: 0, pictures: 0, had: 0, not: files.filter((f) => !isPhoto(f)).map((f) => f.name), blind: [], noRoom: [], lost: [], noOriginal: 0, noPlace: 0, done: false }
-  const say = (): void => tell({ ...t }), photos = files.filter(isPhoto), todo: Array<{ f: File; id: string; how: Added }> = []
-  t.total = photos.length; say()
+  // The bar moves four times a second at most: each time, the page is drawn again.
+  let said = -Infinity
+  const say = (now = false): void => { if (now || performance.now() - said > SAY_MS) { said = performance.now(); tell({ ...t }) } }, photos = files.filter(isPhoto), todo: Array<{ f: File; id: string; how: Added }> = []
+  t.total = photos.length; say(true)
   // The browser may empty what it keeps when the disk is full; asked once, and it goes on whatever it answers.
   try { await navigator.storage?.persist?.() } catch { /* it does not have it */ }
 
@@ -89,6 +91,6 @@ export async function takePhotos(projectId: string, files: readonly File[], by: 
       }
     } finally { make.end() }
   }))
-  t.done = true; changed(projectId); say()
+  t.done = true; changed(projectId); say(true)
   return t
 }
