@@ -43,7 +43,7 @@
 // PURE: metres in a local planar frame in, a height function out. No THREE, no
 // map, no terrain patch.
 
-import { streetLevelSteps, type StreetLine } from './street-levels'
+import { streetLevelSteps, type StreetLine, type StreetPoint } from './street-levels'
 import { runToEnd, type Steps } from './steps'
 
 export interface GradedWay extends StreetLine {
@@ -69,6 +69,12 @@ export interface StreetGradingOptions {
    * sampled on does not exist once sampled.
    */
   spacingM: number
+  /**
+   * Outlines of the car parks. Inside one the ground is as level as the aisles
+   * that run in it: nobody parks on a bank. Without this the bank of a street
+   * higher up came down over the bays, and the edge of the asphalt climbed it.
+   */
+  pads?: ReadonlyArray<ReadonlyArray<StreetPoint>>
 }
 
 /** Horizontal run of bank per metre of height made up — a 1 : 1.5 embankment. */
@@ -105,8 +111,32 @@ const PAVED_ROOM_M = 1.8
 
 /** A second pass of the same street counts in full once it has gone this far off, metres. */
 const PARTED_M = 1
+/** How far from its aisle a car park keeps the aisle's level, metres: a row of bays and some room. */
+const PAD_REACH_M = 16
+/** How much ground beside an aisle, of its own car park, counts as further off than its asphalt. */
+const PAD_FADE = 0.15
 /** Side of a cell of the segment index, metres. */
 const CELL_M = 16
+
+interface Pad { ring: ReadonlyArray<StreetPoint>; x0: number; x1: number; y0: number; y1: number }
+
+function padOf(ring: ReadonlyArray<StreetPoint>): Pad {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+  for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
+  return { ring, x0, x1, y0, y1 }
+}
+
+/** Metres from a point to a car park, 0 inside it. */
+function outsidePad(pad: Pad, x: number, y: number): number {
+  let inside = false, best = Infinity
+  for (let i = 0, j = pad.ring.length - 1; i < pad.ring.length; j = i++) {
+    const a = pad.ring[j], b = pad.ring[i], dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy
+    if ((a.y > y) !== (b.y > y) && x < a.x + (dx * (y - a.y)) / dy) inside = !inside
+    const t = len2 > 0 ? Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / len2)) : 0
+    best = Math.min(best, Math.hypot(x - a.x - dx * t, y - a.y - dy * t))
+  }
+  return inside ? 0 : best
+}
 
 function smoothstep(t: number): number {
   const k = Math.min(1, Math.max(0, t))
@@ -149,7 +179,8 @@ export function* streetGradingSteps(
   const cells = new Map<number, number[]>()
   const key = (cx: number, cy: number): number => (cx + 32768) * 65536 + (cy + 32768)
   /** By segment: a line runs on through ways of different widths. */
-  const core: number[] = [], half: number[] = [], walk: number[] = []
+  const core: number[] = [], half: number[] = [], walk: number[] = [], padAt: number[] = []
+  const pads = (opts.pads ?? []).filter((ring) => ring.length >= 3).map(padOf)
   lines.forEach((line, l) => {
     for (let i = 1; i < line.points.length; i++) {
       const a = line.points[i - 1], b = line.points[i]
@@ -157,7 +188,9 @@ export function* streetGradingSteps(
       half.push(way.halfWidthM)
       core.push(way.halfWidthM + pave + shoulder)
       walk.push(Math.min(PAVED_ROOM_M, pave))
-      const reach = core[index] + MAX_BANK_M
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2
+      padAt.push(pads.findIndex((p) => mx >= p.x0 && mx <= p.x1 && my >= p.y0 && my <= p.y1 && outsidePad(p, mx, my) === 0))
+      const reach = (padAt[index] < 0 ? core[index] : Math.max(core[index], PAD_REACH_M + shoulder)) + MAX_BANK_M
       lineOf.push(l)
       seg.push(a.x, a.y, b.x - a.x, b.y - a.y, line.stationM[i - 1], line.stationM[i])
       for (let cy = Math.floor((Math.min(a.y, b.y) - reach) / CELL_M); cy <= Math.floor((Math.max(a.y, b.y) + reach) / CELL_M); cy++) {
@@ -178,15 +211,22 @@ export function* streetGradingSteps(
     let sumW = 0, sumLevel = 0, strongest = 0
     /** One pass of a street by this point: how near, where along it, how much it counts. */
     const add = (line: number, seg: number, d: number, s: number, counts: number): void => {
-      const out = core[seg]
-      if (d >= out + MAX_BANK_M) return
+      const pad = padAt[seg]
+      let beyond = d - core[seg], off = -1
+      if (pad >= 0) {
+        // Within its car park an aisle's ground goes on to the edge of the bays.
+        const e = outsidePad(pads[pad], x, y), deep = Math.max(0, d - PAD_REACH_M - e)
+        beyond = Math.min(beyond, e - shoulder + deep)
+        off = 1 + e + deep + PAD_FADE * Math.min(PAD_REACH_M, Math.max(0, d - half[seg]))
+      }
+      if (beyond >= MAX_BANK_M) return
       const level = lines[line].at(s)
       let w = 1
-      if (d > out) {
+      if (beyond > 0) {
         // The bank is as wide as the height it makes up needs, and no wider:
         // a shallow correction is over in a mesh cell, a deep cut takes its run.
         const bank = Math.min(MAX_BANK_M, Math.max(minBank, Math.abs(measuredM - level) * BANK_RUN))
-        w = 1 - smoothstep((d - out) / bank)
+        w = 1 - smoothstep(beyond / bank)
         if (w <= 0) return
       }
       // WHOSE GROUND IS THIS? The bank of one street must not argue with the
@@ -196,7 +236,9 @@ export function* streetGradingSteps(
       // and an even share put the step in the narrower one's carriageway.
       // The pavement goes with its kerb, so it counts as little further off.
       const past = Math.max(0, d - half[seg]), walked = Math.min(past, walk[seg])
-      const off = 1 + past - 0.85 * walked, w3 = w * w * w, o3 = off * off * off
+      const plain = 1 + past - 0.85 * walked
+      off = off < 0 ? plain : Math.min(plain, off)
+      const w3 = w * w * w, o3 = off * off * off
       const share = (counts * w3 * w3 * precedence(half[seg])) / (o3 * o3)
       sumW += share
       sumLevel += share * level

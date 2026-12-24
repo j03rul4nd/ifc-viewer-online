@@ -321,6 +321,31 @@ arrives with the streets.
 
 ---
 
+### Rivers, their banks, and where the ground ends (2026-12)
+
+Three things made the shore of every river a row of teeth, and each has its own module.
+
+- **A river falls** (`river-surface.ts`). One mapped as an area was drawn level at its
+  lowest reach. The polygon of the Limmat runs for kilometres past Zürich, and at Central
+  its water lay some ten metres under its own bed. The level now follows the
+  elevation along the banks: a low percentile in windows of 160 m, read smoothly between
+  them. A body that falls less than 1.5 m keeps its single level. Lakes and the sea do too.
+- **The elevation has a river of its own** (`bank-mend.ts`), flattened into it from another
+  outline. Land that the map has dry and the elevation has at the water's level, with
+  ground 2.5 m or more over it just inland, takes the height of that ground. It is an
+  estimate, made only there. Beaches, slopes that come down by themselves and mountain
+  sites are left as measured. Water levels are always read from the elevation as it came
+  (`GroundFrame.surveyM`), or mending a bank would lift the river beside it.
+- **The ground ends at the mapped line** (`shoreline.ts`), not at a vertex of a 6–14 m grid.
+  A distance picture of the shore (half a metre a texel, 2048 at most) tells the ground's
+  materials where to stop, the bank keeps its height up to that line, and a wall closes the
+  step to the water: stone with a coping where the bank is a metre or more over it, earth
+  where it is lower. The wall is not surveyed. All of it is off while the water is hidden
+  and over a photograph, because there would be a hole where the ground was.
+
+What it does not fix: where the elevation has a hill for a quay (30 m data with the houses
+in it), the street beside the river still climbs it.
+
 ## Landmarks are allowed to be specific. The engine is not.
 
 One building in the benchmark district is authored rather than generated, and

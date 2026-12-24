@@ -829,7 +829,7 @@ const ROAD_TONES: Record<string, [number, number, number]> = {
   residential: [0.41, 0.41, 0.43], living_street: [0.43, 0.43, 0.45],
   service: [0.44, 0.44, 0.46], pedestrian: [0.50, 0.47, 0.44],
   footway: [0.52, 0.46, 0.39], path: [0.50, 0.44, 0.36],
-  cycleway: [0.36, 0.36, 0.44], track: [0.47, 0.43, 0.34],
+  cycleway: [0.44, 0.33, 0.30], track: [0.47, 0.43, 0.34],
   steps: [0.50, 0.46, 0.42],
 }
 

@@ -5276,16 +5276,21 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       && (!f.vertical || (f.vertical.structure === 'ground' && f.vertical.layer === 0 && !f.vertical.overWater)))
     if (ways.length === 0) return null
     const o = latLonToNormalized(ways[0].ring![0].lat, ways[0].ring![0].lon)
+    const local = (q: { lat: number; lon: number }) => {
+      const n = latLonToNormalized(q.lat, q.lon)
+      return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
+    }
     const grade = yield* streetGradingSteps(
       ways.map((f) => ({
-        points: f.ring!.map((q) => {
-          const n = latLonToNormalized(q.lat, q.lon)
-          return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
-        }),
+        points: f.ring!.map(local),
         halfWidthM: f.widthM! / 2,
         pavementM: Math.max(f.style.sidewalk?.left ?? 0, f.style.sidewalk?.right ?? 0),
       })),
-      { groundM: (x, y) => groundM(o.nx + x * mToN, o.ny + y * mToN), spacingM },
+      {
+        groundM: (x, y) => groundM(o.nx + x * mToN, o.ny + y * mToN), spacingM,
+        pads: features.filter((f) => f.style.parking && f.ring && f.ring.length >= 3
+          && (!f.vertical || (f.vertical.structure === 'ground' && f.vertical.layer === 0))).map((f) => f.ring!.map(local)),
+      },
     )
     return grade && Object.assign((nx: number, ny: number, h: number) => grade((nx - o.nx) / mToN, (ny - o.ny) / mToN, h), {
       asphalt: (visit: Parameters<GroundUnder>[0]) => grade.asphalt((x, y, m) => visit(o.nx + x * mToN, o.ny + y * mToN, m)),
