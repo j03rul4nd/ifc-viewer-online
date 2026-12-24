@@ -251,7 +251,7 @@ describe('the minutes', () => {
   })
   it('says the causes with the words of the clash viewer and without the name of a file', () => {
     const e = { d: 0, g: 'g', n: 'Muro 1', c: 'IFCWALL' }, cause = { id: 'c', kind: 'moved-model' as const, clashes: [0], classes: ['IFCWALL', 'IFCBEAM'] as [string, string], storeys: [], params: { sideA: 1, sideB: 0, by: 0.5, twins: 12 }, show: 0 }
-    const t = minutesText(data({ clashes: run({ total: 1, clashes: [{ a: e, b: { ...e, d: 1 }, kind: 'hard', at: [0, 0, 0] }], causes: [cause] }) }), tr, 'es', { cause: (c, r) => causeText(c, r, clashT('es')).title })
+    const t = minutesText(data({ clashes: run({ total: 1, clashes: [{ a: e, b: { ...e, d: 1 }, kind: 'hard', at: [0, 0, 0] }], causes: [cause] }) }), tr, 'es', { cause: (c, r) => causeText(c, r, clashT('es')).title, cls: () => '' })
     expect(t).toContain('- El modelo de Arquitectura está desplazado 0,50 m respecto a Estructura')
     expect(t).not.toContain('secret')
   })

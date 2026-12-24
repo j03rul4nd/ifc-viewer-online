@@ -96,6 +96,12 @@ describe('the sheet', () => {
     }
     expect([of([missing(10, 'Pset_A')]), of([])].map((s) => [s.items[0].fixed, s.items[0].gone, s.items[0].els.length])).toEqual([[undefined, undefined, 1], [undefined, undefined, 1]])
   })
+  it('who had it before, two in one place and the model of the version arrive whole, and a list too long still fits', async () => {
+    const [one] = make([issue(1, [10])], known).items, s: LinkSheet = { ...make([issue(1, [10])], known), of: ['A', 'FAC'], items: [{ ...one, twice: true, every: true, sum: [['A.B', 3]], left: [2, 8, 'v2'], passed: { by: 'Marta', what: 'not-mine', note: 'Las zapatas son de estructuras' } }] }
+    expect(await openSheet(await packSheet(s))).toEqual(s)
+    const packed = await packSheet({ ...s, items: Array.from({ length: 200 }, (_, k) => ({ ...s.items[0], n: k + 1, title: `${Math.sin(k)}`, passed: { by: 'Marta', what: 'not-mine' as const, note: `${Math.cos(k)}`.repeat(15) } })) }), back = (await openSheet(packed))!
+    expect(packed.length).toBeLessThanOrEqual(MAX_PACKED); expect(back.items.length + (back.more ?? 0)).toBe(200); expect(back.items.every((i) => i.passed?.by === 'Marta')).toBe(true)
+  })
   it('a page of before opens it, and this one opens the links of before', async () => {
     const s = make([issue(1, [10, 12])], known), packed = JSON.parse(await new Response(new Blob([Buffer.from(await packSheet(s), 'base64url')]).stream().pipeThrough(new DecompressionStream('gzip'))).text()) as { v: number; items: Array<{ els: unknown[][] }> }
     // What it asks for: version 1, and four texts for each element.

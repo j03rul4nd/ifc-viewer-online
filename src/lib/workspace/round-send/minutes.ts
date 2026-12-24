@@ -124,12 +124,14 @@ const plainClass = (tr: Tr, ifcClass: string): string => { const w = CLASS[price
 const MAX_RULES = 8, MAX_ROWS = 20, MAX_CAUSES = 10, MAX_LISTED = 25
 
 /** How the screens say it, that are not here: the sentence of a cause of clashes, and what several elements of a class are called. */
-export interface ClashWords { cause: (c: ClashCause, run: ClashRun) => string; cls?: (c: string) => string }
+export interface ClashWords { cause: (c: ClashCause, run: ClashRun) => string; /** '' when there is no word for it. */ cls: (c: string) => string }
 
 export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: ClashWords): Block[] {
   const out: Block[] = [], num = (n: number, digits = 0): string => n.toLocaleString(lang, { maximumFractionDigits: digits, minimumFractionDigits: 0 }), n2 = (one: string, several: string, n: number, vars?: Record<string, unknown>): string => (vars ? tr(n === 1 ? one : several, { n: num(n), ...vars }) : many(tr, one, several, n, lang))
   const head = (text: string): void => { out.push({ is: 'head', text }) }, line = (text: string): void => { out.push({ is: 'line', text }) }, note = (text: string): void => { out.push({ is: 'note', text }) }
   const list = (items: string[], max: number): void => { if (items.length) out.push({ is: 'list', items: items.length > max + 1 ? [...items.slice(0, max), tr('and {{n}} more', { n: num(items.length - max) })] : items }) }
+  /** The word the review has for it: one element has one name in the whole of the minutes. */
+  const up = (x: string): string => x.charAt(0).toLocaleUpperCase(lang) + x.slice(1), wordOf = (x: string): string => up(words?.cls(x) || plainClass(tr, x))
   const first = d.before === null, c = d.counts
 
   out.push({ is: 'title', text: tr('Minutes of {{version}}', { version: versionText(tr, d.ref) }), sub: [d.project, d.client, day(d.date, lang)].filter(Boolean).join(' · ') })
@@ -169,7 +171,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
     // In other units, no quantity of one of the two is true.
     if (d.quantities.length && !m.scale) {
       head(d.cost || d.noCost ? tr('Quantities and cost') : tr('Quantities'))
-      money(d, tr, lang, out, num)
+      money(d, tr, lang, out, num, wordOf)
     }
   }
 
@@ -210,9 +212,9 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
     const causes = (l: readonly ClashCause[]): void => { if (words && l.length) list([...l].sort((a, b) => b.clashes.length - a.clashes.length).map((x) => words.cause(x, named!)), MAX_CAUSES) }
     // Cause by cause, a client reads ten lines that say the same of ten elements: by kind of element and model, one says it all.
     const byKind = (): void => {
-      const rows = new Map<string, number>(), cls = (c: string): string => words?.cls?.(c) ?? plainClass(tr, c), low = (x: string): string => (lang.startsWith('de') ? x : x.charAt(0).toLocaleLowerCase(lang) + x.slice(1)), up = (x: string): string => x.charAt(0).toLocaleUpperCase(lang) + x.slice(1)
+      const rows = new Map<string, number>(), low = (x: string): string => (lang.startsWith('de') ? x : x.charAt(0).toLocaleLowerCase(lang) + x.slice(1))
       for (const c of run.clashes) {
-        const [its, other] = c.a.d === at ? [c.a, c.b] : [c.b, c.a], name = c.kind === 'duplicate' ? tr('Elements drawn twice') : tr('{{as}} with {{bs}} of {{name}}', { as: up(cls(its.c)), bs: low(cls(other.c)), name: modelText(tr, sides[other.d]) || sides[other.d].v })
+        const [its, other] = c.a.d === at ? [c.a, c.b] : [c.b, c.a], name = c.kind === 'duplicate' ? tr('Elements drawn twice') : tr('{{as}} with {{bs}} of {{name}}', { as: wordOf(its.c), bs: low(wordOf(other.c)), name: modelText(tr, sides[other.d]) || sides[other.d].v })
         rows.set(name, (rows.get(name) ?? 0) + 1)
       }
       const all = [...rows].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), some = all.length > MAX_RULES + 1 ? all.slice(0, MAX_RULES) : all, rest = all.slice(some.length).reduce((n, x) => n + x[1], 0)
@@ -266,23 +268,23 @@ function merged(lines: readonly CostLine[], name: (l: CostLine) => string): Cost
 }
 
 /** The quantities that changed and, when there are prices, what they come to. The unit prices are the person's own and are not written. */
-function money(d: MinutesData, tr: Tr, lang: string, out: Block[], num: (n: number, digits?: number) => string): void {
+function money(d: MinutesData, tr: Tr, lang: string, out: Block[], num: (n: number, digits?: number) => string, wordOf: (c: string) => string): void {
   const { cost } = d, priced = !!cost && !!cost.currency, amount = (n: number): string => moneyText(n, cost!.currency, lang)
   const vol = (v: number, count: number, missing: number): string => (!count ? num(0) : missing >= count ? '—' : `${num(v, 2)}${missing ? ' *' : ''}`)
   // The lines of the cost, that are the quantities with the same walls together; only what changed.
-  const changed = (cost?.lines ?? d.quantities).filter(lineChanged), lines = merged(changed, (l) => plainClass(tr, l.ifcClass)), shown = lines.slice(0, MAX_ROWS)
+  const changed = (cost?.lines ?? d.quantities).filter(lineChanged), lines = merged(changed, (l) => wordOf(l.ifcClass)), shown = lines.slice(0, MAX_ROWS)
   if (!shown.length) { out.push({ is: 'line', text: tr('The quantities are the same.') }); return }
   // With something left out it is not the cost of the change: it is said in the same line, not only below.
   if (priced && cost!.total !== null) out.push({ is: 'strong', text: tr(changed.some((l) => l.amount === null) ? 'Estimate of a part of the change: {{amount}}' : 'Estimate of the change: {{amount}}', { amount: cost!.total ? tr('about {{amount}}', { amount: amount(cost!.total) }) : amount(0) }) })
   out.push({
     is: 'table', head: [tr('Element'), tr('Before'), tr('Now'), tr('m³ before'), tr('m³ now'), ...(priced ? [tr('Estimate')] : [])],
-    rows: shown.map((l) => [plainClass(tr, l.ifcClass), num(l.countBefore), num(l.countAfter), vol(l.volumeBefore, l.countBefore, l.missing.before), vol(l.volumeAfter, l.countAfter, l.missing.after), ...(priced ? [l.amount === null ? '—' : amount(l.amount)] : [])]),
+    rows: shown.map((l) => [wordOf(l.ifcClass), num(l.countBefore), num(l.countAfter), vol(l.volumeBefore, l.countBefore, l.missing.before), vol(l.volumeAfter, l.countAfter, l.missing.after), ...(priced ? [l.amount === null ? '—' : amount(l.amount)] : [])]),
   })
   const note = (text: string): void => { out.push({ is: 'note', text }) }
   if (lines.length > shown.length) note(tr('and {{n}} more', { n: num(lines.length - shown.length) }))
   if (shown.some((l) => l.missing.before || l.missing.after)) note(tr('* Some of them have no volume that can be measured.'))
   if (priced) {
-    const names = (w: (l: Cost['lines'][number]) => boolean): string => and([...new Set(changed.filter(w).map((l) => plainClass(tr, l.ifcClass)))], lang)
+    const names = (w: (l: Cost['lines'][number]) => boolean): string => and([...new Set(changed.filter(w).map((l) => wordOf(l.ifcClass)))], lang)
     const bare = names((l) => l.why === 'no-price'), blind = names((l) => l.amount === null && !!l.why && l.why !== 'no-price')
     note(tr('It is an estimate: the difference in quantity by the prices of the project.'))
     if (bare) note(tr('Without a price: {{list}}.', { list: bare }))

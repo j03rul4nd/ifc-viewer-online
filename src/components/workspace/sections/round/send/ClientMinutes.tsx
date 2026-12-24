@@ -48,7 +48,7 @@ export default function ClientMinutes({ project, d, round, issues, onPaper }: { 
     if (clashes === 'loading' || !accepted || found?.id !== d.id) return null
     const data = minutesData({ project, delivery: d, from, round, issues, clashes, others, withPeople: people, withCost: money && priced, accepted, withReasons: left, found: found.list }), own = loadCompanyBrand(), 
       // The sentence of the review: without the names of the elements, that say nothing to a client.
-      words: ClashWords = { cause: (c, run) => sentenceOf({ about: 'cause', cause: run.causes.indexOf(c) } as ReviewItem, { clashes: run } as ReviewInput, lang), cls: (c) => noun(lang, [c], 2) }
+      words: ClashWords = { cause: (c, run) => sentenceOf({ about: 'cause', cause: run.causes.indexOf(c) } as ReviewItem, { clashes: run } as ReviewInput, lang), cls: (c) => { const x = noun(lang, [c], 2); return x === noun(lang, [], 2) ? '' : x } }
     return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang, words), text: minutesText(data, tr, lang, words) }
   }, [project, d, from, round, issues, people, money, priced, left, accepted, found, clashes, others, tr, lang])
   onPaper(paper && (() => paper))
