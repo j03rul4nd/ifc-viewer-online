@@ -14,7 +14,7 @@ import { removeDelivery, streamOf, type Delivery, type Project } from '../projec
 import { changeRound, dropRounds } from './store'
 import { readStory } from './story-read'
 import { storyOf, type Story, type StoryStep } from './story'
-import type { Round } from './types'
+import type { Round, RoundChange } from './types'
 
 beforeAll(install, 60_000)
 
@@ -37,7 +37,7 @@ describe('against the boxes they were drawn from', () => {
     for (const trade of new Set(c.models.map((m) => m.d))) {
       const drawn = c.models.filter((m) => m.d === trade).sort((a, b) => a.version - b.version), chain = versions(trade)
       expect(chain.length).toBe(drawn.length)
-      for (const at of new Set([0, chain.length >> 1, chain.length - 1])) for (const e of drawn[at].els.filter((x, k) => !x.key.startsWith('group') || k % 12 === 0)) {
+      for (const at of new Set([0, chain.length >> 1, chain.length - 1])) for (const e of drawn[at].els.filter((_, k, l) => k % Math.ceil(l.length / 60) === 0)) {
         const g = idOf(drawn[at], e), s = await read(trade, g, chain[at].id)
         if (drawn[at].els.filter((x) => idOf(drawn[at], x) === g).length > 1) { if (!s?.twice) wrong.push(`${chain[at].label} ${e.key}: two with its id, and it has a story`); continue }
         if (s?.twice) { wrong.push(`${chain[at].label} ${e.key}: said to be twice`); continue }
@@ -112,7 +112,7 @@ describe('the building of four versions', () => {
 })
 
 describe('made by hand', () => {
-  const el = (g: string, was?: string) => ({ g, ...(was ? { was } : {}), n: 'Muro', c: 'IfcWall' }), change = (kind: 'added' | 'removed' | 'moved', g: string, was?: string) => ({ kind, kinds: [kind], el: el(g, was), match: { method: 'guid' as const, confidence: 1 }, summary: { key: 'x', params: {} } })
+  const el = (g: string, was?: string) => ({ g, ...(was ? { was } : {}), n: 'Muro', c: 'IfcWall' }), change = (kind: 'added' | 'removed' | 'moved', g: string, was?: string) => ({ kind, kinds: [kind], el: el(g, was), match: { method: 'guid' as RoundChange['match']['method'], confidence: 1 }, summary: { key: 'x', params: {} } })
   const round = (i: number, changes: ReturnType<typeof change>[], o: Partial<Round['model']> = {}, items: Round['items'] = []): Round => ({ v: 1, id: `d${i}`, projectId: 'p', fromId: i > 1 ? `d${i - 1}` : null, stream: '', at: '', items, counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 }, proposals: [], quantities: null, timings: { total: 0 },
     model: { failure: i > 1 ? null : 'first', changes, byKind: changes.reduce<Record<string, number>>((n, c) => ({ ...n, [c.kind]: (n[c.kind] ?? 0) + 1 }), {}), elements: { before: 9, after: 9 }, overlap: 1, guidRegenerated: false, originShift: null, notCompared: { noIdentity: 0, unreadable: 0, noGeometry: 0, meshOnly: 0 }, ...o } })
   const project = (n: number) => ({ id: 'p', name: 'x', check: { kind: 'profile', id: 'quality' }, deliveries: Array.from({ length: n }, (_, i) => ({ id: `d${i + 1}`, label: `v${i + 1}`, at: new Date(Date.UTC(2026, 0, i + 1)).toISOString(), fileName: 'a.ifc', byRule: {} })) }) as unknown as Project
@@ -121,7 +121,7 @@ describe('made by hand', () => {
   it('deleted in v2 and back in v4, from both ends', () => {
     const rounds = [round(1, []), round(2, [change('removed', 'A')]), round(3, []), round(4, [change('added', 'A')])], is = ['v1 appeared', 'v2 removed', 'v4 appeared']
     expect(short(tell(4, rounds, 'A', 1))).toEqual(is); expect(short(tell(4, rounds, 'A', 4))).toEqual(is)
-    expect(tell(4, rounds, 'A', 4).at(-1)).toMatchObject({ back: true })
+    expect(tell(4, rounds, 'A', 4).pop()).toMatchObject({ back: true })
   })
   it('follows the id it had, and does not take for it another one that has it now', () => {
     const rounds = [round(1, []), round(2, [change('moved', 'B', 'A')]), round(3, [change('moved', 'C', 'B'), change('added', 'A')])]

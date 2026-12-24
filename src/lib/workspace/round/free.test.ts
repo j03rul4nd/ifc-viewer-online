@@ -3,13 +3,17 @@
 // versions of a small building, and the same four with every identifier made
 // again in v3. The second has to say what the first says.
 import { beforeAll, beforeEach, expect, it } from 'vitest'
+import type { contextFor } from '../decide/open'
+import type { ReviewInput } from '../decide/review'
+import type { minutesData } from '../round-send/minutes'
+import type { assign, parcels } from '../round-send/send'
 import { caseOf, filesOf } from '../decide/truth/cases'
 import { install } from '../decide/truth/kit'
 import { changeProjects, loadProjects } from '../projects/store'
 import { createProject, removeDelivery, type Project } from '../projects/model'
 import { compareAny, neighbours, wayBetween, type FreeRound } from './free'
 import { openFile, prepareRound } from './prepare'
-import { changeRound, dropRounds, getRound, putRound } from './store'
+import { type changeRound, dropRounds, getRound, type putRound } from './store'
 import { clearDbs, rowsOf, storage } from './test-kit'
 import type { Round } from './types'
 
@@ -93,23 +97,9 @@ it('two disciplines are not compared, though they had the same identifiers', asy
   expect(await compareAny(id, at('v1'), at('v2', 'S'))).toBeNull()
 }, 60_000)
 
-it('what keeps, decides or sends a round does not take one of these', async () => {
-  const free = null as unknown as FreeRound
-  // Each line fails to compile the day a FreeRound is taken for a round: tsc is who runs this test.
-  const no = (): void => {
-    // @ts-expect-error it is not a round
-    void putRound(free)
-    // @ts-expect-error nor is one changed into it
-    void changeRound('x', () => free)
-    // @ts-expect-error it has no proposals to settle
-    const r: Round = free
-    // @ts-expect-error nor the id of a delivery
-    void r.id === free.id
-    // @ts-expect-error the review is of a round
-    void import('../decide/open').then((m) => m.openReview(free, null as never))
-    // @ts-expect-error so are the minutes
-    void import('../round-send/minutes').then((m) => m.minutesOf({ project: null as never, delivery: null as never, round: free } as Parameters<typeof m.minutesOf>[0] & { round: FreeRound }))
-  }
-  expect(typeof no).toBe('function')
-  expect(await getRound('x')).toBeNull()
-})
+/** Each of these is `false` for the compiler: the day a FreeRound is taken for a round, tsc says it here. */
+type Taken<T> = FreeRound extends T ? true : false
+type Asks<F extends (...a: never[]) => unknown> = Parameters<F>[0] extends { round: infer R } ? Taken<R> : never
+const TAKEN: { kept: Taken<Parameters<typeof putRound>[0]>; changed: Taken<ReturnType<Parameters<typeof changeRound>[1]>>; a: Taken<Round>; review: Taken<ReviewInput['round']>; decisions: Taken<Parameters<typeof contextFor>[2]>; minutes: Asks<typeof minutesData>; send: Asks<typeof parcels>; assign: Asks<typeof assign>; id: 'id' extends keyof FreeRound ? true : false; proposals: 'proposals' extends keyof FreeRound ? true : false }
+  = { kept: false, changed: false, a: false, review: false, decisions: false, minutes: false, send: false, assign: false, id: false, proposals: false }
+it('what keeps, decides or sends a round does not take one of these', () => { expect(Object.values(TAKEN).every((x) => !x)).toBe(true) })

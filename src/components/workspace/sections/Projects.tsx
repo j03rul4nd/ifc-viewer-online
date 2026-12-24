@@ -22,9 +22,11 @@ import { shortDay } from '../dates'
 import { Skeleton } from '../ui'
 import { useRoundOn } from './round/on'
 import { roundFromPath } from './round/view'
+import { compareFromPath } from './round/history/place'
 import { useExampleRun } from './round/example-run'
 
 const RoundPage = lazy(() => import('./round/RoundPage'))
+const ComparePage = lazy(() => import('./round/history/ComparePage'))
 const FirstTime = lazy(() => import('./round/FirstTime'))
 const NewVersion = lazy(() => import('./round/NewVersion'))
 
@@ -34,7 +36,7 @@ const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/projects`
 
 function projectFromPath(): string | null {
   if (typeof location === 'undefined') return null
-  return location.pathname.split('/workspace/projects/')[1]?.split('/')[0] || (roundFromPath(location.pathname)?.projectId ?? null)
+  return location.pathname.split('/workspace/projects/')[1]?.split('/')[0] || ((roundFromPath(location.pathname) ?? compareFromPath(location.pathname))?.projectId ?? null)
 }
 
 function Delta({ project }: { project: SampleProject }) {
@@ -205,17 +207,19 @@ export default function Projects(props: SectionProps) {
   // /workspace/projects/<id>/round/<delivery>
   const rounds = useRoundOn()
   const [round, setRound] = useState(() => (typeof location === 'undefined' ? null : roundFromPath(location.pathname)))
+  // /workspace/round/<id>/compare?from=&to=
+  const [comparing, setComparing] = useState(() => (typeof location === 'undefined' ? null : compareFromPath(location.pathname)))
   // Kept here: restoring into an empty browser swaps the samples for the list, and its bar with them.
   const [restored, setRestored] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
   const setOpen = useCallback((id: string | null) => {
-    setOpenState(id); setRound(null)
+    setOpenState(id); setRound(null); setComparing(null)
     const url = id ? `${BASE}/${id}` : BASE
     if (typeof history !== 'undefined' && location.pathname !== url) { history.pushState(null, '', url); notifyNav() }
   }, [])
   useEffect(() => {
-    const onPop = () => { setOpenState(projectFromPath()); setRound(roundFromPath(location.pathname)) }
+    const onPop = () => { setOpenState(projectFromPath()); setRound(roundFromPath(location.pathname)); setComparing(compareFromPath(location.pathname)) }
     addEventListener('popstate', onPop)
     return () => removeEventListener('popstate', onPop)
   }, [])
@@ -233,6 +237,7 @@ export default function Projects(props: SectionProps) {
   // The user's own projects first; the sample ones only until there is one.
   const mine = real.find((p) => p.id === open)
   if (rounds && round) return <Suspense fallback={<Skeleton rows={4} />}><RoundPage key={round.deliveryId} project={mine} deliveryId={round.deliveryId} /></Suspense>
+  if (rounds && comparing) return <Suspense fallback={<Skeleton rows={4} />}><ComparePage project={mine} /></Suspense>
   const start = (label: string) => (rounds ? <><Quiet onClick={() => setNewOpen(true)}>{label}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={() => setNewOpen(true)}>{label}</Primary>)
   // The first day, and while the example is being made. Samples are only for the guided demo.
   if (rounds && !open && (making || !real.length) && !inDemo()) return (

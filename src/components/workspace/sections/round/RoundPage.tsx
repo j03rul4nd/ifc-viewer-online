@@ -19,6 +19,7 @@ import { upToDate } from '../../../../lib/workspace/round-clash/follow'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { versionGone } from './again'
 import { attach, shotKey } from './decisions'
+import StoryLink from './history/StoryLink'
 import IssuesBlock from './IssuesBlock'
 import { Changes, Numbers, Problems } from './Lists'
 import { MovedLine, OtherFoot, OtherNotice, useOwn } from './OtherBuilding'
@@ -263,6 +264,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
                     target={look ? { now: look.now, before: look.before } : null} side={side} onSide={setSide} shift={round.model.originShift} onReady={() => setReady(true)} />
                 </Suspense>
               )}
+              <StoryLink project={project} look={look} now={d} before={prev} />
             </Stage>
           )}
         </div>

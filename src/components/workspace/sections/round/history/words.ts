@@ -1,0 +1,52 @@
+// What a version brought and what was decided, in one sentence. Pure.
+
+import type { Decision, Print } from '../../../../../lib/workspace/decide/types'
+import { ruleText } from '../../../../../lib/workspace/round-send/minutes'
+import { sendT } from '../../../../../lib/workspace/round-send/strings'
+import type { GapWhy } from '../../../../../lib/workspace/round/story'
+import { many, roundT, type Rt } from '../strings'
+import { whyText } from '../words'
+import type { Ht } from './strings'
+import { toldBy, type Brought } from './timeline'
+
+export interface Said { h: Ht; r: Rt; lang: string }
+
+/** Why nothing is known of a step from one version to the next, without saying anything of what changed. */
+export function gapText({ h, r }: Said, why: GapWhy, label: string, before: string): string {
+  switch (why) {
+    case 'no-round': case 'skipped': return h('Nobody compared {{label}} with {{before}}.', { label, before })
+    case 'making': return r('Comparing it…')
+    case 'stale': return `${r('It has to be compared again')}.`
+    case 'no-file': return `${r('The file of {{label}} is not in this browser', { label: `${label} / ${before}` })}.`
+    case 'unreadable': case 'too-big': return `${r('The two models could not be compared')}.`
+    case 'other-model': return `${r('One of its versions looks like another building')}.`
+    case 'not-listed': return h('That version had too many changes to keep them all.')
+    case 'lost': return h('It is not known if it was still there')
+    default: return whyText(r, why)
+  }
+}
+
+/** One line. Never "nothing changed" when something could not be compared. */
+export function broughtText(s: Said, b: Brought, before: string, label: string): string {
+  const { h, r, lang } = s
+  if (b.is === 'first') return r('First version')
+  if (b.is === 'gap') return b.why === 'no-round' || b.why === 'skipped' ? h('Not compared with {{before}}: what changed is not known', { before }) : gapText(s, b.why, label, before).replace(/[.。]$/, '')
+  const n = (key: string, k: number): string => (k > 0 ? many(h(key), k, lang) : '')
+  const said = [n('{{n}} new problem/{{n}} new problems', b.new), n('{{n}} fixed/{{n}} fixed', b.fixed), n('{{n}} gone with its element/{{n}} gone with their elements', b.gone), n('{{n}} element changed/{{n}} elements changed', b.changed), n('{{n}} that nobody can tell/{{n}} that nobody can tell', b.unknown)].filter(Boolean)
+  return said.length ? said.join(' · ') : b.all ? h('Nothing changed') : h('No change was seen, but not everything could be compared')
+}
+
+const TOLD = { accept: '{{n}} accepted/{{n}} accepted', later: '{{n}} left for later/{{n}} left for later', assign: '{{n}} assigned/{{n}} assigned' } as const
+export const toldText = ({ h, lang }: Said, lines: readonly Decision[], back: number): string => [...toldBy(lines).map(([w, n]) => many(h(TOLD[w]), n, lang)), back > 0 && many(h('{{n}} taken back/{{n}} taken back'), back, lang)].filter(Boolean).join(' · ')
+
+/** The people of some decisions, once each. */
+export const whoOf = (lines: ReadonlyArray<Pick<Decision, 'by'>>): string => [...new Set(lines.map((l) => l.by.trim()).filter((x) => /[\p{L}\p{N}]/u.test(x)))].join(', ')
+
+export const WHAT = { accept: 'Accepted as it is', later: 'Left for later', assign: 'Assigned' } as const
+export const whatText = (h: Ht, d: Decision): string => (d.what === 'undo' ? '' : h(WHAT[d.what]))
+
+/** What a line of the log is about: the rule, or how many clashes. */
+export function aboutText(lang: string, prints: readonly Print[]): string {
+  const rules = [...new Set(prints.flatMap((p) => (p.k === 'problem' ? [p.rule] : [])))], clashes = prints.filter((p) => p.k === 'clash').length, tr = (t: string, v?: Record<string, unknown>): string => sendT(lang, t, v)
+  return [...rules.slice(0, 2).map((x) => ruleText(tr, x, lang)), clashes > 0 && many(roundT(lang, '{{n}} clash/{{n}} clashes'), clashes, lang)].filter(Boolean).join(' · ')
+}
