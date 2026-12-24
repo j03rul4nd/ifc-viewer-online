@@ -20,6 +20,7 @@
     "upgrade": "Votre conversion gratuite est utilisée. Inscrivez-vous sur la liste d'attente pour en avoir plus.",
     "failed": "Impossible de convertir ce fichier.",
     "monthlyCap": "Vous avez utilisé vos {{limit}} conversions de ce mois. Le compteur repart le {{date}}.",
+    "monthlyCapCompany": "Votre entreprise a utilisé ses {{limit}} conversions de ce mois. Le compteur repart le {{date}}.",
     "laterPaid": "Nous ne pouvons pas accepter d'autres fichiers pour le moment. Cela n'utilise pas vos conversions du mois. Réessayez dans quelques heures.",
     "syncing": "Votre Pro est actif, mais notre serveur de conversion ne le sait pas encore. Réessayez dans une minute."
   },
@@ -86,6 +87,7 @@
     "offerPro": "« {{name}} » ({{size}} Mo) est peut-être trop lourd pour cet appareil. Votre offre comprend sa conversion sur notre serveur (fichiers jusqu'à {{max}} Mo). Vous recevez un e-mail quand c'est prêt.",
     "checking": "Vérification de votre offre…",
     "buy": "« {{name}} » fait {{size}} Mo. Pro le convertit sur notre serveur : fichiers jusqu'à {{max}} Mo, {{perMonth}} par mois, pour {{price}} par mois.",
+    "buyMore": "Vos conversions gratuites sont utilisées. Pro convertit « {{name}} » ({{size}} Mo) sur notre serveur : fichiers jusqu'à {{max}} Mo, {{perMonth}} par mois, pour {{price}} par mois.",
     "buyCta": "Prendre Pro",
     "buyNote": "Le paiement s'ouvre dans un nouvel onglet. Gardez celui-ci ouvert : votre fichier reste ici et nous reprenons à votre retour.",
     "buyCheck": "J'ai payé",
@@ -94,6 +96,7 @@
     "unlocked": "Votre Pro est actif. « {{name}} » ({{size}} Mo) est prêt à être converti.",
     "soon": "« {{name}} » fait {{size}} Mo. La conversion gratuite accepte les fichiers jusqu'à {{free}} Mo. Pro prendra en charge les fichiers jusqu'à {{max}} Mo, {{perMonth}} par mois, et ouvre en janvier. Laissez votre e-mail et nous vous préviendrons à l'ouverture.",
     "tooBig": "« {{name}} » fait {{size}} Mo, trop pour notre serveur aujourd'hui. Exportez-le par étage ou par discipline et ouvrez les parties ensemble.",
+    "tooBigPrecheck": "« {{name}} » ({{size}} Mo) s'ouvrira peut-être sur cet appareil, mais il est trop lourd pour notre serveur. Exportez-le par étage ou par discipline et ouvrez les parties ensemble.",
     "tooBigEmail": "Pour savoir quand les fichiers plus lourds seront pris en charge, laissez votre e-mail (facultatif).",
     "retrying": "La connexion a été coupée. Nouvel essai…",
     "cancel": "Annuler",

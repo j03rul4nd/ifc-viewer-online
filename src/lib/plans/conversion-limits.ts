@@ -4,8 +4,8 @@
 // conversion-limits.test.ts fails when they differ or when a page states
 // another number.
 //
-// Not the same as "checked on EU servers" (150 MB): that is the server check of
-// the paid plans, another service, which did not grow.
+// Checking files on our servers is another service and does not exist yet: no
+// plan offers it, and the test fails if one does without "(coming)".
 
 /** Largest IFC a free account can have converted. */
 export const FREE_CONVERT_MAX_MB = 150
@@ -13,6 +13,8 @@ export const FREE_CONVERT_MAX_MB = 150
 export const PRO_CONVERT_MAX_MB = 600
 /** Conversions a month with Pro. */
 export const PRO_CONVERT_PER_MONTH = 20
+/** Conversions a month a Project company shares. */
+export const PROJECT_CONVERT_PER_MONTH = 150
 
 // Undefined under tsx (the page generators), whatever the types say.
 const viteEnv = (): Record<string, unknown> => import.meta.env ?? {}

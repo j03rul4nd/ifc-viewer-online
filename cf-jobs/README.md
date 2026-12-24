@@ -11,12 +11,18 @@ Tests: `node --test cf-jobs/*.test.mjs`
 | | Free and trial | Paid plan |
 |---|---|---|
 | Largest IFC | 150 MB | 600 MB |
-| How many | lifetime credit, then a short trial | `PRO_MONTHLY_JOBS` a calendar month (UTC) |
+| How many, a calendar month (UTC) | lifetime credit, then a short trial | Pro: `PRO_MONTHLY_JOBS` (20) per person. Project: `PROJECT_MONTHLY_JOBS` (150) for the whole company |
 | Share of `DAILY_JOB_CAP` | all but `PAID_DAILY_RESERVE` | all |
 | Share of `STORAGE_CAP_BYTES` | all but `PAID_STORAGE_RESERVE_BYTES` | all |
 
 Failed conversions, and those cancelled before they start, do not count for the month.
-Accounts in `ADMIN_USER_IDS` have no monthly limit.
+Accounts in `ADMIN_USER_IDS` have no monthly limit. `DAILY_JOB_CAP` applies to everybody on top.
+
+The company is the one active in the person's session. While it is a Project company, its
+allowance is the one used, also by people with Pro of their own; their own 20 stay
+untouched. Such jobs keep the company in `jobs.org_id` and count for it whoever sent them.
+An Enterprise company gets the same 150: no other figure is published. A plan above Pro
+with no company behind it counts per person, as Pro.
 
 Answers of `POST /v1/jobs` when a job is refused:
 
@@ -25,12 +31,13 @@ Answers of `POST /v1/jobs` when a job is refused:
 | 400 | `{error:'bad_size'}` | over the hard cap of the role (600 MB for `ifc_in`) |
 | 402 | `{reason:'upgrade', maxBytes}` | the file is over the caller's limit; `maxBytes` is that limit. Nothing was charged |
 | 402 | `{reason:'upgrade'}` | no credits left |
-| 429 | `{reason:'monthly_cap', limit, resetsAt}` | the month is used up; `resetsAt` in ms |
+| 429 | `{reason:'monthly_cap', limit, resetsAt}` | the month is used up; `resetsAt` in ms. With `company: true`, the company's month |
 | 429 | `{reason:'rate'}` | too many requests in a minute |
 | 503 | `{reason:'capacity', message}` | daily or storage cap |
 
 `GET /v1/quota` adds `maxBytes.frag` and `monthly.frag` (`{used, limit, remaining, resetsAt}`,
-or null when the caller is not counted by month).
+plus `company: true` when the count is the company's, or null when the caller is not
+counted by month).
 
 ## Who has paid
 
@@ -40,6 +47,11 @@ with a plan that includes Pro, `active` or `past_due` (the API's own rule). A pa
 for 1. If the API does not answer, the last paid answer counts for 72 hours; without one
 the caller is free. With `ENTITLEMENT_URL` empty nobody is asked, and only the accounts
 marked `pro` or `founder` by hand in D1 are paid.
+
+Answers are kept per person and active company (`o.id` or `org_id` of the session token),
+so changing company never reuses the answer of another. Accounts marked by hand are asked
+about only when a company is active, to know whether its allowance applies. The API must
+return `org: {id, plan, status}`; without it a Project company's people are not seen as paid.
 
 ## What happens to the uploaded IFC
 

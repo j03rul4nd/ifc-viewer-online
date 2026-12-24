@@ -23,7 +23,7 @@ import FederationFileControls from './FederationFileControls'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { trackServerProcessingInterest, trackServerProcessingOffered } from '../lib/analytics'
 import { isEmbedded } from '../lib/url-params'
-import { isIfcName, largeConvertEnabled, largeOfferDecision } from '../lib/honey/large-frag'
+import { isIfcName, largeConvertEnabled, largeOfferDecision, sizeBand, type LargeOfferDecision } from '../lib/honey/large-frag'
 import LargeFragOffer from './honey/LargeFragOffer'
 import { SheetGrip } from './mobile/SheetGrip'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -402,6 +402,8 @@ function ReviewView({
   }
   const showLoadAll = multi && !summary.selectionIsAll && summary.allCount > 0
 
+  const large = largeOffer(entries)
+  const tooBig = offers && large.decision === 'offer' && sizeBand(large.file!.size) === '>600'
   const defaultName = suggested ?? t('upload.review.defaultBatchName', { count: Math.max(1, primary.count) })
 
   return (
@@ -429,8 +431,9 @@ function ReviewView({
         >
           <Icons.Warn size={14} className="flex-none mt-px text-[var(--warn)]" />
           <div className="min-w-0">
-            <p className="text-[var(--text)]">{t('upload.large.banner')}</p>
-            {summary.hasVeryLarge && (
+            {/* Over the server's limit the offer says it all, in one short text. */}
+            {!tooBig && <p className="text-[var(--text)]">{t('upload.large.banner')}</p>}
+            {!tooBig && summary.hasVeryLarge && (
               <p className="mt-1 text-[var(--text-dim)]">{t('upload.large.memoryWarning')}</p>
             )}
             {offers && <LargeOfferSlot entries={entries} veryLarge={summary.hasVeryLarge} />}
@@ -786,15 +789,18 @@ export default function UploadOverlay(props: UploadOverlayProps) {
   )
 }
 
+/** The biggest file of the selection, and whether converting it is offered. */
+function largeOffer(entries: readonly { file: File }[]): { file: File | null; decision: LargeOfferDecision } {
+  const file = entries.reduce<File | null>((b, e) => (!b || e.file.size > b.size ? e.file : b), null)
+  return { file, decision: file ? largeOfferDecision({ sizeBytes: file.size, source: 'precheck', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(file.name) }) : 'none' }
+}
+
 /**
  * With cf-jobs configured, the biggest IFC of the selection gets the real
  * server conversion (T-399); without it, the original fake door.
  */
 function LargeOfferSlot({ entries, veryLarge }: { entries: readonly { file: File }[]; veryLarge: boolean }): React.JSX.Element | null {
-  const biggest = entries.reduce<File | null>((b, e) => (!b || e.file.size > b.size ? e.file : b), null)
-  const decision = biggest
-    ? largeOfferDecision({ sizeBytes: biggest.size, source: 'precheck', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(biggest.name) })
-    : 'none'
+  const { file: biggest, decision } = largeOffer(entries)
   if (decision === 'legacy') return veryLarge ? <ServerProcessingDoor entries={entries} /> : null
   if (decision === 'none' || !biggest) return null
   return <div className="mt-1.5"><LargeFragOffer file={biggest} source="precheck" /></div>

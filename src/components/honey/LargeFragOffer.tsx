@@ -11,12 +11,12 @@ import { proGoUrl } from '../../lib/billing/billing-paths'
 import { trackHoney, trackPaidIntent } from '../../lib/honey/events'
 import type { JobResult } from '../../lib/honey/jobs-client'
 import {
-  LARGE_IDLE, LARGE_POLL_MS, conversionOffer, fragOpenHref, nextLargeState, pollLarge, sendLargeFrag, shouldPoll, sizeBand,
+  LARGE_IDLE, LARGE_POLL_MS, conversionOffer, fragOpenHref, monthUsedUp, nextLargeState, pollLarge, sendLargeFrag, shouldPoll, sizeBand,
   type LargeOfferSource, type LargeState,
 } from '../../lib/honey/large-frag'
 import { FREE_CONVERT_MAX_MB, PRO_CONVERT_MAX_MB, PRO_CONVERT_PER_MONTH, proConversionLive } from '../../lib/plans/conversion-limits'
 import { PRICES, formatEur } from '../../lib/pricing/plans'
-import { JobResultPanel, DELIVERABLES_PATH, SendQuota } from './JobResultPanel'
+import { JobResultPanel, DELIVERABLES_PATH, SendQuota, resultTextParams } from './JobResultPanel'
 import { useConversionAccess } from './useConversionAccess'
 import NotifyMeForm from '../pricing/NotifyMeForm'
 import { trackServerProcessingInterest } from '../../lib/analytics'
@@ -31,9 +31,12 @@ const getToken = async (): Promise<string | null> => (await useCloudAccountStore
 export default function LargeFragOffer({ file, source }: { file: File; source: LargeOfferSource }) {
   const { t, i18n } = useTranslation('honey-jobs')
   const signedIn = useCloudAccountStore((s) => s.status === 'signed-in')
+  const userId = useCloudAccountStore((s) => s.userId)
   const email = useCloudAccountStore((s) => (s.status === 'signed-in' ? s.email : null))
   const [state, setState] = useState<LargeState>(LARGE_IDLE)
   const [result, setResult] = useState<JobResult | null>(null)
+  // The last no of the server about what is left, and whose it was. It outlives the notice.
+  const [refusal, setRefusal] = useState<{ user: string | null; result: JobResult } | null>(null)
   const [percent, setPercent] = useState(0)
   const [retrying, setRetrying] = useState(false)
   const [canceling, setCanceling] = useState(false)
@@ -45,7 +48,10 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
   const band = sizeBand(file.size)
   const access = useConversionAccess(buying)
   const { check } = access
-  const offer = conversionOffer({ sizeBytes: file.size, billing, paid: access.paid, quota: access.quota })
+  const refused = refusal && refusal.user === userId ? refusal.result : null
+  const noneLeft = !!refused && !refused.ok && refused.reason === 'upgrade' && refused.maxBytes === undefined
+  const offer = conversionOffer({ sizeBytes: file.size, billing, paid: access.paid, quota: access.quota, refused: noneLeft })
+  const month = monthUsedUp(access.quota, refused)
   // The plan's own limit, when the server says it takes more than the free one.
   const overFree = band === '150-600' || (access.quota?.maxBytes?.frag ?? 0) > FREE_CONVERT_MAX_MB * 1_048_576
   const sizeMb = Math.round(file.size / 1_048_576)
@@ -80,7 +86,9 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
     })
     if (!r.ok) {
       setState(LARGE_IDLE)
-      setResult(r.reason === 'canceled' ? null : r)
+      // The used-up month has its own notice, in place of the offer.
+      setResult(r.reason === 'canceled' || r.reason === 'monthly_cap' ? null : r)
+      if (r.reason === 'monthly_cap' || r.reason === 'upgrade') setRefusal({ user: useCloudAccountStore.getState().userId, result: r })
       // Over this account's limit after all: ask again, and offer what applies now.
       if (r.reason === 'upgrade' && r.maxBytes !== undefined) void check()
       return
@@ -129,11 +137,11 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
   if (state.phase === 'idle' && offer === 'buy') {
     return (
       <div data-testid="large-frag-offer" data-state="buy" className={box}>
-        <p>{t('large.buy', values)}</p>
+        <p role={noneLeft ? 'status' : undefined}>{t(band === '<=150' ? 'large.buyMore' : 'large.buy', values)}</p>
         <div className="flex flex-wrap items-center gap-2">
           {/* A new tab: this one keeps the notice and the chosen file. */}
           <a href={proGoUrl('month')} target="_blank" rel="noopener nofollow" data-testid="large-buy" className={main}
-            onClick={() => { setBuying(true); trackPaidIntent('large_file') }}>{t('large.buyCta')}</a>
+            onClick={() => { setBuying(true); setResult(null); trackPaidIntent('large_file') }}>{t('large.buyCta')}</a>
           {buying && signedIn && (
             <button type="button" disabled={access.checking} className={quiet}
               onClick={() => { void check().then(() => setAskedPaid(true)) }}>{t('large.buyCheck')}</button>
@@ -149,8 +157,16 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
   if (state.phase === 'idle' && offer !== 'convert') {
     return (
       <div data-testid="large-frag-offer" data-state={offer} className={box}>
-        <p>{t(offer === 'soon' ? 'large.soon' : offer === 'too_big' ? 'large.tooBig' : 'large.overLimit', values)}</p>
+        <p>{t(offer === 'soon' ? 'large.soon' : offer === 'too_big' ? (source === 'precheck' ? 'large.tooBigPrecheck' : 'large.tooBig') : 'large.overLimit', values)}</p>
         {emailForm(t(offer === 'too_big' ? 'large.tooBigEmail' : 'large.waitlistLabel'))}
+      </div>
+    )
+  }
+
+  if (state.phase === 'idle' && month) {
+    return (
+      <div data-testid="large-frag-offer" data-state="month_used" className={box}>
+        <p role="status">{t(month.company ? 'convertResult.monthlyCapCompany' : 'convertResult.monthlyCap', resultTextParams({ ok: false, reason: 'monthly_cap', action: 'none', ...month }, i18n.language))}</p>
       </div>
     )
   }

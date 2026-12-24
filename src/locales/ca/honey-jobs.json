@@ -20,6 +20,7 @@
     "upgrade": "Ja has fet servir la conversió gratuïta. Apunta't a la llista d'espera per a més.",
     "failed": "No s'ha pogut convertir aquest fitxer.",
     "monthlyCap": "Has fet servir les {{limit}} conversions d'aquest mes. El recompte torna a començar el {{date}}.",
+    "monthlyCapCompany": "La teva empresa ha fet servir les {{limit}} conversions d'aquest mes. El recompte torna a començar el {{date}}.",
     "laterPaid": "Ara mateix no podem acceptar més fitxers. Això no gasta les conversions del mes. Torna-ho a provar d'aquí a unes hores.",
     "syncing": "El teu Pro està actiu, però el nostre servidor de conversió encara no ho ha vist. Torna-ho a provar d'aquí a un minut."
   },
@@ -86,6 +87,7 @@
     "offerPro": "«{{name}}» ({{size}} MB) pot ser massa gran per a aquest dispositiu. El teu pla inclou convertir-lo al nostre servidor (fitxers de fins a {{max}} MB). T'avisem per correu quan estigui llest.",
     "checking": "Comprovant el teu pla…",
     "buy": "«{{name}}» té {{size}} MB. Pro el converteix al nostre servidor: fitxers de fins a {{max}} MB, {{perMonth}} al mes, per {{price}} al mes.",
+    "buyMore": "Ja has fet servir les conversions gratuïtes. Pro converteix «{{name}}» ({{size}} MB) al nostre servidor: fitxers de fins a {{max}} MB, {{perMonth}} al mes, per {{price}} al mes.",
     "buyCta": "Contracta Pro",
     "buyNote": "El pagament s'obre en una altra pestanya. Deixa aquesta oberta: el fitxer es queda aquí i hi continuem quan tornis.",
     "buyCheck": "Ja he pagat",
@@ -94,6 +96,7 @@
     "unlocked": "El teu Pro està actiu. «{{name}}» ({{size}} MB) està a punt per convertir-se.",
     "soon": "«{{name}}» té {{size}} MB. La conversió gratuïta admet fitxers de fins a {{free}} MB. Pro admetrà fitxers de fins a {{max}} MB, {{perMonth}} al mes, i obre al gener. Deixa'ns el correu i t'avisarem quan obri.",
     "tooBig": "«{{name}}» té {{size}} MB, massa per al nostre servidor avui. Exporta'l per planta o per disciplina i obre les parts juntes.",
+    "tooBigPrecheck": "«{{name}}» ({{size}} MB) potser s'obre en aquest dispositiu, però és massa gran per al nostre servidor. Exporta'l per planta o per disciplina i obre les parts juntes.",
     "tooBigEmail": "Si vols saber quan admetem fitxers més grans, deixa'ns el correu (opcional).",
     "retrying": "S'ha tallat la connexió. Ho tornem a provar…",
     "cancel": "Cancel·la",

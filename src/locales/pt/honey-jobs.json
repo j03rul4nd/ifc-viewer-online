@@ -20,6 +20,7 @@
     "upgrade": "Já usou a sua conversão gratuita. Junte-se à lista de espera para mais.",
     "failed": "Não foi possível converter este ficheiro.",
     "monthlyCap": "Já usou as suas {{limit}} conversões deste mês. A contagem recomeça em {{date}}.",
+    "monthlyCapCompany": "A sua empresa já usou as suas {{limit}} conversões deste mês. A contagem recomeça em {{date}}.",
     "laterPaid": "De momento não podemos aceitar mais ficheiros. Isto não gasta as suas conversões do mês. Tente de novo dentro de algumas horas.",
     "syncing": "O seu Pro está ativo, mas o nosso servidor de conversão ainda não o detetou. Tente de novo dentro de um minuto."
   },
@@ -86,6 +87,7 @@
     "offerPro": "«{{name}}» ({{size}} MB) pode ser demasiado grande para este dispositivo. O seu plano inclui a conversão no nosso servidor (ficheiros até {{max}} MB). Recebe um e-mail quando estiver pronto.",
     "checking": "A verificar o seu plano…",
     "buy": "«{{name}}» tem {{size}} MB. O Pro converte-o no nosso servidor: ficheiros até {{max}} MB, {{perMonth}} por mês, por {{price}} por mês.",
+    "buyMore": "Já usou as suas conversões gratuitas. O Pro converte «{{name}}» ({{size}} MB) no nosso servidor: ficheiros até {{max}} MB, {{perMonth}} por mês, por {{price}} por mês.",
     "buyCta": "Obter o Pro",
     "buyNote": "O pagamento abre num novo separador. Mantenha este aberto: o seu ficheiro fica aqui e continuamos quando voltar.",
     "buyCheck": "Já paguei",
@@ -94,6 +96,7 @@
     "unlocked": "O seu Pro está ativo. «{{name}}» ({{size}} MB) está pronto para ser convertido.",
     "soon": "«{{name}}» tem {{size}} MB. A conversão gratuita aceita ficheiros até {{free}} MB. O Pro vai aceitar ficheiros até {{max}} MB, {{perMonth}} por mês, e abre em janeiro. Deixe o seu e-mail e avisamos quando abrir.",
     "tooBig": "«{{name}}» tem {{size}} MB, demasiado para o nosso servidor hoje. Exporte-o por piso ou por especialidade e abra as partes em conjunto.",
+    "tooBigPrecheck": "«{{name}}» ({{size}} MB) talvez abra neste dispositivo, mas é demasiado grande para o nosso servidor. Exporte-o por piso ou por especialidade e abra as partes em conjunto.",
     "tooBigEmail": "Se quiser saber quando suportamos ficheiros maiores, deixe o seu e-mail (opcional).",
     "retrying": "A ligação caiu. A tentar de novo…",
     "cancel": "Cancelar",

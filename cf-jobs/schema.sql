@@ -24,10 +24,12 @@ CREATE TABLE IF NOT EXISTS jobs (
   tier TEXT DEFAULT 'free',   -- plan at creation: free|trial|founder|pro (claim priority, retention)
   charge TEXT,                -- what it consumed: taste|trial|monthly|NULL (refunded on failure)
   summary TEXT,               -- optional JSON {elements,issues,changes} for the ready email (T-410b)
-  pressure INTEGER NOT NULL DEFAULT 0 -- times the home server was too busy for it (T-502, migration 0001)
+  pressure INTEGER NOT NULL DEFAULT 0, -- times the home server was too busy for it (T-502, migration 0001)
+  org_id TEXT                 -- company whose monthly allowance paid for it, NULL = the person's (T-503, migration 0001)
 );
 CREATE INDEX IF NOT EXISTS jobs_queue ON jobs(kind, status, created_at);
 CREATE INDEX IF NOT EXISTS jobs_user ON jobs(user_id, created_at);
+CREATE INDEX IF NOT EXISTS jobs_org ON jobs(org_id, created_at);
 
 -- Server jobs are a conversion tool, not a recurring free tier (D-386 rev, 2026-12-07).
 -- plan: free|trial|founder|pro. The trial window opens at the first taste.
@@ -39,12 +41,15 @@ CREATE TABLE IF NOT EXISTS accounts (
   created_at INTEGER
 );
 
--- Last answer of ifc-cloud-api /entitlement per user (T-502, migration 0001; entitlement.js).
+-- Last answer of ifc-cloud-api /entitlement per user and company active in the session (T-502, migration 0001; entitlement.js).
 CREATE TABLE IF NOT EXISTS entitlements (
-  user_id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  org_id TEXT NOT NULL DEFAULT '', -- company active in the session, '' = none
   paid INTEGER NOT NULL,
   until INTEGER,                -- end of the grace period (ms), NULL while active
-  checked_at INTEGER NOT NULL
+  company TEXT,                 -- company whose shared allowance applies, NULL = the person's
+  checked_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, org_id)
 );
 
 -- Lifetime taste credits: one row per consumed credit (limit TASTE_CREDITS per kind).

@@ -18,6 +18,7 @@
 // tokens only (--bg, --surface, --border, --text*, --accent, --ok, --warn,
 // --danger), so `.lp-light` flips the whole page.
 
+import { proConversionLive } from '../../lib/plans/conversion-limits'
 import { PRICES, planName } from '../../lib/pricing/plans'
 import SiteHeader from '../site-header/SiteHeader'
 import DashboardNav, { type DashboardTab as Tab } from './DashboardNav'
@@ -331,7 +332,7 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
         <PlanCol name="Free" price={fmtEur(0, lang)} note={t('dash.plan.freeNote')} currentLabel={t('dash.plan.current')} soonLabel={t('dash.plan.soon')}
           items={[[t('dash.plan.free1'), false], [t('dash.plan.free2'), false], [t('dash.plan.free3'), false], [t('dash.plan.free4'), false]]} />
         <PlanCol name="Pro" price={t('dash.plan.perMonth', { amount: prices.pro })} note={t('dash.plan.proNote', prices.proYearly)} soonLabel={t('dash.plan.soon')}
-          items={[[t('dash.plan.pro1'), false], [t('dash.plan.pro2'), false], [t('dash.plan.pro3'), true], [t('dash.plan.pro4'), true], [t('dash.plan.pro5'), true]]} />
+          items={[[t('dash.plan.pro1'), false], [t('dash.plan.pro2'), false], [t('dash.plan.pro3'), true], [t('dash.plan.pro4'), true], [t('dash.plan.pro5'), !proConversionLive()]]} />
         <PlanCol name={planName('project', lang)} price={t('dash.plan.perEditor', { amount: prices.team })} note={t('dash.plan.teamNote', { ...prices.teamYearly, min: prices.teamMin })} soonLabel={t('dash.plan.soon')}
           items={[[t('dash.plan.team1'), false], [t('dash.plan.team2'), true], [t('dash.plan.team3'), true], [t('dash.plan.team4'), true]]}
           action={<button onClick={goCall} data-testid="dash-project-call" className={`${btn} self-start mt-auto`} style={S.secondary}>{t('dash.plan.call')}</button>} />

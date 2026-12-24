@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { jobResultKey, sendsLeft, getQuota, type JobKind, type JobQuota, type JobResult } from '../../lib/honey/jobs-client'
+import { nextMonthUtc } from '../../lib/honey/large-frag'
 import { trackHoney } from '../../lib/honey/events'
 import { PRO_CONVERT_PER_MONTH } from '../../lib/plans/conversion-limits'
 import { openAccountModal, useCloudAccountStore } from '../../stores/cloudAccountStore'
@@ -33,7 +34,6 @@ export function resultTextParams(result: JobResult, lang: string): Record<string
     date: new Date(result.resetsAt ?? nextMonthUtc()).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }),
   }
 }
-const nextMonthUtc = (d = new Date()): number => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)
 
 export function JobResultPanel({ result, kind, paid = false, onRetry, onClose }: {
   result: JobResult

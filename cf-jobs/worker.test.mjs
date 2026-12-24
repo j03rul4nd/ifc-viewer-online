@@ -34,7 +34,12 @@ beforeEach(() => {
   now = Date.UTC(2026, 11, 7, 12)
   mails = []
   deps.now = () => now
-  deps.verify = async (token) => (token.startsWith('user_') ? { sub: token, email: `${token}@example.com` } : null)
+  // 'user_a@org_1' = user_a with org_1 active in the session.
+  deps.verify = async (token) => {
+    if (!token.startsWith('user_')) return null
+    const [sub, org] = token.split('@')
+    return { sub, email: `${sub}@example.com`, ...(org ? { o: { id: org } } : {}) }
+  }
   deps.sendMail = async (_env, to, subject) => { mails.push({ to, subject }); return true }
   // ifc-cloud-api /entitlement: api.answer(token) → [status, body] or throws.
   api = { calls: [], answer: () => [200, { plan: 'free', planStatus: 'active', graceUntil: null, orgId: null, org: null }] }
@@ -508,6 +513,96 @@ test('the monthly limit holds with parallel requests; admins have none; 20 by de
   for (let i = 0; i < 21; i++) assert.equal((await create('user_admin', 'large_frag', ifc())).res.status, 201)
 })
 
+// ---- a Project company's shared month (T-503) ----------------------------------
+const FREE_USER = { plan: 'free', planStatus: 'active', graceUntil: null }
+/** The API: everybody free of their own unless in `own`; `orgs` = { id: [plan, status] }. */
+const companyApi = (orgs, own = {}) => {
+  env.ENTITLEMENT_URL = API
+  api.answer = (auth) => {
+    const [user, id = null] = auth.replace('Bearer ', '').split('@')
+    const org = orgs[id]
+    return [200, { ...FREE_USER, ...own[user], orgId: id, org: org ? { id, plan: org[0], status: org[1] ?? 'active', seats: 5 } : null }]
+  }
+}
+const frag = (user) => create(user, 'large_frag', ifc())
+const monthOf = async (user) => (await quotaOf(user)).monthly.frag
+
+test('a Project company shares 150 a month; the count is the company, not the person', async () => {
+  companyApi({ org_1: ['reception'], org_2: ['team', 'past_due'] })
+  env.PROJECT_MONTHLY_JOBS = undefined
+  const reset = Date.UTC(2027, 0, 1)
+  assert.deepEqual(await monthOf('user_a@org_1'), { used: 0, limit: 150, remaining: 150, resetsAt: reset, company: true })
+  env.PROJECT_MONTHLY_JOBS = '3'
+  const first = await frag('user_a@org_1')
+  assert.equal(row(first.body.jobId).org_id, 'org_1')
+  await frag('user_a@org_1'); await frag('user_b@org_1')
+  for (const u of ['user_a@org_1', 'user_b@org_1', 'user_c@org_1']) {
+    assert.equal((await monthOf(u)).remaining, 0)
+    const over = await frag(u)
+    assert.equal(over.res.status, 429)
+    assert.deepEqual(over.body, { reason: 'monthly_cap', limit: 3, resetsAt: reset, company: true })
+  }
+  // Another company has its own month, also for the same person.
+  assert.equal((await monthOf('user_a@org_2')).used, 0)
+  assert.equal((await frag('user_a@org_2')).res.status, 201)
+  // A cancelled one goes back to the company, whoever asks next.
+  await call('DELETE', `/v1/jobs/${first.body.jobId}`, { user: 'user_a' })
+  assert.equal((await frag('user_c@org_1')).res.status, 201)
+  now = reset
+  assert.equal((await monthOf('user_b@org_1')).used, 0)
+})
+
+test('Pro of their own in a Project company: the company pays while it is active, their 20 otherwise', async () => {
+  companyApi({ org_1: ['reception'], org_pro: ['pro'], org_off: ['reception', 'canceled'] }, { user_p: PRO })
+  env.PROJECT_MONTHLY_JOBS = '1'
+  assert.equal((await frag('user_p@org_1')).res.status, 201)
+  assert.equal((await frag('user_p@org_1')).res.status, 429)
+  // The same person, minutes apart, with another company or none: never the kept answer of org_1.
+  for (const s of ['user_p', 'user_p@org_pro', 'user_p@org_off']) {
+    const m = await monthOf(s)
+    assert.deepEqual([m.used, m.limit, m.company], [0, 20, undefined], s)
+  }
+  assert.equal(row((await frag('user_p')).body.jobId).org_id, null)
+  assert.equal((await monthOf('user_p')).used, 1)
+  assert.equal((await monthOf('user_p@org_1')).used, 1)
+  // Marked by hand: the same rule. Admins stay without a limit.
+  await quotaOf('user_f')
+  env.DB.raw.prepare("UPDATE accounts SET plan='founder' WHERE user_id='user_f'").run()
+  assert.equal((await monthOf('user_f')).limit, 20)
+  const q = await quotaOf('user_f@org_1')
+  assert.deepEqual([q.plan, q.monthly.frag.limit, q.monthly.frag.remaining], ['founder', 1, 0])
+  assert.equal(await monthOf('user_admin@org_1'), null)
+})
+
+test('the company month holds with parallel requests from several people; the daily cap stays', async () => {
+  companyApi({ org_1: ['reception'] })
+  env.PROJECT_MONTHLY_JOBS = '150'; env.DAILY_JOB_CAP = '1000'
+  const all = await Promise.all(Array.from({ length: 160 }, (_, i) => frag(`user_${i % 8}@org_1`)))
+  assert.equal(all.filter((r) => r.res.status === 201).length, 150)
+  assert.equal(all.filter((r) => r.body.reason === 'monthly_cap').length, 10)
+  env.DAILY_JOB_CAP = '150'; env.PROJECT_MONTHLY_JOBS = '200'
+  assert.equal((await frag('user_1@org_1')).body.reason, 'capacity')
+})
+
+test('API down: the last answer counts for its own company only', async () => {
+  companyApi({ org_1: ['reception'], org_2: ['reception'] })
+  await monthOf('user_a@org_1')
+  api.answer = () => { throw new Error('down') }
+  now += HOUR
+  assert.equal((await monthOf('user_a@org_1')).company, true)
+  assert.equal((await quotaOf('user_a@org_2')).plan, 'free')
+})
+
+test('the active company is read from v2 and v1 session tokens', async () => {
+  companyApi({ org_1: ['reception'] })
+  api.answer = () => [200, { ...FREE_USER, orgId: 'org_1', org: { id: 'org_1', plan: 'reception', status: 'active', seats: 5 } }]
+  for (const [sub, claims] of [['user_v2', { o: { id: 'org_1' } }], ['user_v1', { org_id: 'org_1' }]]) {
+    deps.verify = async () => ({ sub, email: 'a@b.co', ...claims })
+    assert.equal((await monthOf(sub)).company, true)
+    assert.equal(env.DB.raw.prepare('SELECT org_id FROM entitlements WHERE user_id=?').get(sub).org_id, 'org_1')
+  }
+})
+
 test('free jobs cannot use the part of the daily cap kept for paid plans', async () => {
   paidApi()
   env.DAILY_JOB_CAP = '3'; env.PAID_DAILY_RESERVE = '2'
@@ -603,12 +698,15 @@ test('the migration takes the previous schema to the current one', () => {
   const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8')
   const columns = (db, t) => db.prepare(`SELECT name, type, "notnull" AS nn, dflt_value AS d, pk FROM pragma_table_info('${t}')`).all().map((c) => ({ ...c }))
   const now_ = new DatabaseSync(':memory:'); now_.exec(read('./schema.sql'))
-  // schema.sql as it was: without the last column of jobs and the new table.
-  const before = read('./schema.sql').replace(/,([^\n]*\n) *pressure INTEGER[^\n]*\n/, '$1').replace(/CREATE TABLE IF NOT EXISTS entitlements \([^;]*;/, '')
-  assert.doesNotMatch(before, /pressure INTEGER|entitlements \(/)
+  // schema.sql as it was: without the last two columns of jobs, their index and the new table.
+  const before = read('./schema.sql').replace(/\r/g, '').replace(/,([^\n]*\n) *pressure INTEGER[^\n]*\n *org_id TEXT[^\n]*\n/, '$1')
+    .replace(/CREATE INDEX IF NOT EXISTS jobs_org [^\n]*\n/, '').replace(/CREATE TABLE IF NOT EXISTS entitlements \([^;]*;/, '')
+  assert.doesNotMatch(before, /pressure INTEGER|org_id|entitlements \(/)
   const old = new DatabaseSync(':memory:'); old.exec(before)
   old.exec("INSERT INTO jobs (id,user_id,email,kind,status) VALUES ('j','u','e','large_frag','queued')")
   old.exec(read('./migrations/0001_pro_heavy_files.sql'))
   for (const t of ['jobs', 'entitlements']) assert.deepEqual(columns(old, t), columns(now_, t))
+  const indexes = (db) => db.prepare("SELECT name FROM sqlite_master WHERE type='index' ORDER BY name").all().map((r) => r.name)
+  assert.deepEqual(indexes(old), indexes(now_))
   assert.equal(old.prepare("SELECT pressure FROM jobs WHERE id='j'").get().pressure, 0)
 })

@@ -2,6 +2,7 @@
 // (lib/plans/plans.ts; Project is the internal 'reception' key, per active project). Free leads and says plainly that it stays
 // free: the paid plans add servers, records and teams, they take nothing away.
 
+import { proConversionLive } from '../../lib/plans/conversion-limits'
 import { Check } from 'lucide-react'
 import { PLAN_DEFS } from '../../lib/plans/plans'
 import { fmtEur } from '../../lib/pricing/checkout'
@@ -20,7 +21,7 @@ export default function PlanComparison({ current, onPick, onContact }: { current
       items: [tx('Viewer, measure, section, multi-model'), tx('Health Score, rule checks and IDS'), tx('Requirements links, delivery report, BCF'), tx('Files are not uploaded unless you choose to')] },
     { key: 'pro', name: tx('Pro'), price: tx('{{amount}} / month', { amount: fmtEur(yearlyMonth('pro')) }), note: tx('Billed yearly · {{amount}} month to month', { amount: fmtEur(def('pro').monthlyEur ?? 0) }),
       gain: tx('Your file opens, your client sees it and there is a record.'),
-      items: [tx('Files up to 150 MB checked on EU servers'), tx('20 GB of cloud storage, files up to 1 GB'), tx('Client link with password and expiry'), tx('Verifiable certificates with your logo'), tx('Files that sort themselves into folders'), tx('3D scenes, workflows and a tender register')] },
+      items: [proConversionLive() ? tx('Server conversion up to 600 MB, 20 a month') : tx('Server conversion up to 600 MB, 20 a month (coming)'), tx('20 GB of cloud storage, files up to 1 GB'), tx('Client link with password and expiry'), tx('Verifiable certificates with your logo'), tx('Files that sort themselves into folders'), tx('3D scenes, workflows and a tender register')] },
     { key: 'reception', name: tx('Project'), price: tx('{{amount}} / month', { amount: fmtEur(yearlyMonth('reception')) }), note: tx('Billed yearly · {{amount}} month to month', { amount: fmtEur(def('reception').monthlyEur ?? 0) }),
       gain: tx('Only what complies reaches you, and you know who delivers well.'),
       items: [tx('Delivery inbox that checks before you look'), tx('Accept or return with the reasons'), tx('Supplier record and sealed register'), tx('Close-out report for the client'), tx('Quality gate, roles and branded client pages')] },

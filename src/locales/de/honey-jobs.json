@@ -20,6 +20,7 @@
     "upgrade": "Ihre kostenlose Konvertierung ist aufgebraucht. Tragen Sie sich für mehr in die Warteliste ein.",
     "failed": "Diese Datei konnte nicht konvertiert werden.",
     "monthlyCap": "Sie haben Ihre {{limit}} Konvertierungen für diesen Monat verbraucht. Die Zählung beginnt am {{date}} neu.",
+    "monthlyCapCompany": "Ihr Unternehmen hat seine {{limit}} Konvertierungen für diesen Monat verbraucht. Die Zählung beginnt am {{date}} neu.",
     "laterPaid": "Wir können gerade keine weiteren Dateien annehmen. Ihre monatlichen Konvertierungen werden dadurch nicht verbraucht. Versuchen Sie es in einigen Stunden erneut.",
     "syncing": "Ihr Pro ist aktiv, aber unser Konvertierungsserver weiß es noch nicht. Versuchen Sie es in einer Minute erneut."
   },
@@ -86,6 +87,7 @@
     "offerPro": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Ihr Plan enthält die Konvertierung auf unserem Server (Dateien bis {{max}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
     "checking": "Ihr Plan wird geprüft…",
     "buy": "„{{name}}“ hat {{size}} MB. Pro konvertiert die Datei auf unserem Server: Dateien bis {{max}} MB, {{perMonth}} pro Monat, für {{price}} im Monat.",
+    "buyMore": "Ihre kostenlosen Konvertierungen sind aufgebraucht. Pro konvertiert „{{name}}“ ({{size}} MB) auf unserem Server: Dateien bis {{max}} MB, {{perMonth}} pro Monat, für {{price}} im Monat.",
     "buyCta": "Pro holen",
     "buyNote": "Die Zahlung öffnet sich in einem neuen Tab. Lassen Sie diesen offen: Ihre Datei bleibt hier, und wir machen damit weiter, wenn Sie zurückkommen.",
     "buyCheck": "Ich habe bezahlt",
@@ -94,6 +96,7 @@
     "unlocked": "Ihr Pro ist aktiv. „{{name}}“ ({{size}} MB) kann jetzt konvertiert werden.",
     "soon": "„{{name}}“ hat {{size}} MB. Die kostenlose Konvertierung nimmt Dateien bis {{free}} MB an. Pro wird Dateien bis {{max}} MB abdecken, {{perMonth}} pro Monat, und startet im Januar. Hinterlassen Sie Ihre E-Mail, und wir melden uns zum Start.",
     "tooBig": "„{{name}}“ hat {{size}} MB und ist für unseren Server heute zu groß. Exportieren Sie das Modell nach Geschoss oder Gewerk und öffnen Sie die Teile zusammen.",
+    "tooBigPrecheck": "„{{name}}“ ({{size}} MB) lässt sich auf diesem Gerät vielleicht öffnen, ist für unseren Server aber zu groß. Exportieren Sie das Modell nach Geschoss oder Gewerk und öffnen Sie die Teile zusammen.",
     "tooBigEmail": "Wenn Sie wissen möchten, wann größere Dateien möglich sind, hinterlassen Sie Ihre E-Mail (optional).",
     "retrying": "Die Verbindung wurde unterbrochen. Neuer Versuch…",
     "cancel": "Abbrechen",

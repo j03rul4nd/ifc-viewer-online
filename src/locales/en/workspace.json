@@ -835,7 +835,6 @@
   "Files exported every night to an SFTP server.": "Files exported every night to an SFTP server.",
   "Files in Amazon S3 or an S3-compatible store (MinIO, R2).": "Files in Amazon S3 or an S3-compatible store (MinIO, R2).",
   "Files that sort themselves into folders": "Files that sort themselves into folders",
-  "Files up to 150 MB checked on EU servers": "Files up to 150 MB checked on EU servers",
   "Files: a lightweight CDE": "Files: a lightweight CDE",
   "Fill in: {{fields}}": "Fill in: {{fields}}",
   "Filter by event": "Filter by event",

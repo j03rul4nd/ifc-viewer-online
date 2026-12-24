@@ -20,6 +20,7 @@
     "upgrade": "You have used your free conversion. Join the waitlist for more.",
     "failed": "Could not convert this file.",
     "monthlyCap": "You have used your {{limit}} conversions this month. The count starts again on {{date}}.",
+    "monthlyCapCompany": "Your company has used its {{limit}} conversions this month. The count starts again on {{date}}.",
     "laterPaid": "We cannot take more files right now. This does not use up your monthly conversions. Try again in a few hours.",
     "syncing": "Your Pro is active, but our conversion server has not noticed yet. Try again in a minute."
   },
@@ -86,6 +87,7 @@
     "offerPro": "“{{name}}” ({{size}} MB) may be too big for this device. Your plan includes converting it on our server (files up to {{max}} MB). You get an email when it is ready.",
     "checking": "Checking your plan…",
     "buy": "“{{name}}” is {{size}} MB. Pro converts it for you on our server: files up to {{max}} MB, {{perMonth}} a month, for {{price}} a month.",
+    "buyMore": "You have used your free conversions. Pro converts “{{name}}” ({{size}} MB) on our server: files up to {{max}} MB, {{perMonth}} a month, for {{price}} a month.",
     "buyCta": "Get Pro",
     "buyNote": "Payment opens in a new tab. Keep this one open: your file stays here, and we go on with it when you come back.",
     "buyCheck": "I have paid",
@@ -94,6 +96,7 @@
     "unlocked": "Your Pro is active. “{{name}}” ({{size}} MB) is ready to be converted.",
     "soon": "“{{name}}” is {{size}} MB. Free conversion takes files up to {{free}} MB. Pro will cover files up to {{max}} MB, {{perMonth}} a month, and opens in January. Leave your email and we tell you when it does.",
     "tooBig": "“{{name}}” is {{size}} MB, too big for our server today. Export it by storey or by discipline, and open the parts together.",
+    "tooBigPrecheck": "“{{name}}” ({{size}} MB) may still open on this device, but it is too big for our server. Export it by storey or by discipline, and open the parts together.",
     "tooBigEmail": "If you want to know when bigger files are supported, leave your email (optional).",
     "retrying": "The connection dropped. Trying again…",
     "cancel": "Cancel",

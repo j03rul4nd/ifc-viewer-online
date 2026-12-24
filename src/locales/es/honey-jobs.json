@@ -20,6 +20,7 @@
     "upgrade": "Ya usaste tu conversión gratis. Apúntate a la lista de espera para más.",
     "failed": "No se pudo convertir este archivo.",
     "monthlyCap": "Has usado tus {{limit}} conversiones de este mes. La cuenta empieza de nuevo el {{date}}.",
+    "monthlyCapCompany": "Tu empresa ha usado sus {{limit}} conversiones de este mes. La cuenta empieza de nuevo el {{date}}.",
     "laterPaid": "Ahora mismo no podemos aceptar más archivos. Esto no gasta tus conversiones del mes. Inténtalo dentro de unas horas.",
     "syncing": "Tu Pro está activo, pero nuestro servidor de conversión aún no lo ha visto. Inténtalo en un minuto."
   },
@@ -86,6 +87,7 @@
     "offerPro": "«{{name}}» ({{size}} MB) puede ser demasiado grande para este dispositivo. Tu plan incluye convertirlo en nuestro servidor (archivos de hasta {{max}} MB). Te avisamos por correo cuando esté listo.",
     "checking": "Comprobando tu plan…",
     "buy": "«{{name}}» tiene {{size}} MB. Pro lo convierte en nuestro servidor: archivos de hasta {{max}} MB, {{perMonth}} al mes, por {{price}} al mes.",
+    "buyMore": "Ya has usado tus conversiones gratis. Pro convierte «{{name}}» ({{size}} MB) en nuestro servidor: archivos de hasta {{max}} MB, {{perMonth}} al mes, por {{price}} al mes.",
     "buyCta": "Contratar Pro",
     "buyNote": "El pago se abre en otra pestaña. Deja esta abierta: tu archivo sigue aquí y continuamos con él cuando vuelvas.",
     "buyCheck": "Ya he pagado",
@@ -94,6 +96,7 @@
     "unlocked": "Tu Pro está activo. «{{name}}» ({{size}} MB) está listo para convertirse.",
     "soon": "«{{name}}» tiene {{size}} MB. La conversión gratis admite archivos de hasta {{free}} MB. Pro admitirá archivos de hasta {{max}} MB, {{perMonth}} al mes, y abre en enero. Déjanos tu correo y te avisamos cuando abra.",
     "tooBig": "«{{name}}» tiene {{size}} MB, demasiado para nuestro servidor hoy. Expórtalo por planta o por disciplina y abre las partes juntas.",
+    "tooBigPrecheck": "«{{name}}» ({{size}} MB) quizá se abra en este dispositivo, pero es demasiado grande para nuestro servidor. Expórtalo por planta o por disciplina y abre las partes juntas.",
     "tooBigEmail": "Si quieres saber cuándo admitimos archivos mayores, déjanos tu correo (opcional).",
     "retrying": "Se cortó la conexión. Lo intentamos de nuevo…",
     "cancel": "Cancelar",

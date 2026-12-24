@@ -71,11 +71,22 @@ export const sizeBand = (bytes: number): SizeBand =>
  */
 export type ConversionOffer = 'convert' | 'buy' | 'soon' | 'not_yet' | 'too_big'
 
-/** `quota`: null when it could not be asked (no session, no answer). */
-export function conversionOffer(input: { sizeBytes: number; billing: boolean; paid: boolean; quota: JobQuota | null }): ConversionOffer {
-  const { sizeBytes, billing, paid, quota } = input
-  if (sizeBytes <= FREE_CONVERT_MAX_MB * MB) return 'convert'
+/** A free account with no conversion left: neither in its trial nor its one credit. */
+const freeUsedUp = (q: JobQuota): boolean =>
+  !paidByQuota(q) && q.taste.frag.remaining === 0 && !(q.trial.active && q.trial.used < q.trial.limit)
+
+/**
+ * `quota`: null when it could not be asked (no session, no answer).
+ * `refused`: the server has just answered that no free conversion is left.
+ */
+export function conversionOffer(input: { sizeBytes: number; billing: boolean; paid: boolean; quota: JobQuota | null; refused?: boolean }): ConversionOffer {
+  const { sizeBytes, billing, paid, quota, refused = false } = input
   const max = quota?.maxBytes?.frag
+  if (sizeBytes <= FREE_CONVERT_MAX_MB * MB) {
+    if (!billing || paid || !(refused || (quota && freeUsedUp(quota)))) return 'convert'
+    // The older server does not know who has paid, and nothing is sold while conversion is off.
+    return quota && (max === undefined || quota.killed.all || quota.killed.frag) ? 'convert' : 'buy'
+  }
   if (max !== undefined && sizeBytes <= max) return 'convert'
   if (sizeBytes > PRO_CONVERT_MAX_MB * MB) return 'too_big'
   // A quota with no sizes comes from the older server: 150 MB for every plan.
@@ -97,6 +108,18 @@ export function paidByEntitlement(e: EntitlementResponse, now = Date.now()): boo
 }
 /** Accounts the jobs server itself counts as paid. */
 export const paidByQuota = (q: JobQuota): boolean => q.plan === 'pro' || q.plan === 'founder'
+
+/** The month of a paid plan, used up: what to tell until it starts again. */
+export interface MonthUsedUp { limit?: number; resetsAt: number; company?: boolean }
+/** From the refusal the server has just given, or else from the quota. Null while conversions are left. */
+export function monthUsedUp(quota: JobQuota | null, refusal: JobResult | null, now = Date.now()): MonthUsedUp | null {
+  const month = quota?.monthly?.frag
+  const used = refusal && !refusal.ok && refusal.reason === 'monthly_cap' ? refusal : month?.remaining === 0 ? month : null
+  if (!used) return null
+  const resetsAt = used.resetsAt ?? nextMonthUtc(new Date(now))
+  return resetsAt > now ? { limit: used.limit, resetsAt, company: used.company } : null
+}
+export const nextMonthUtc = (d = new Date()): number => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)
 
 export const isIfcName = (name: string): boolean => /\.ifc$/i.test(name)
 

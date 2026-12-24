@@ -81,7 +81,7 @@ export const PLANS: Plan[] = [
   },
   {
     id: 'pro', name: PLAN_NAMES.pro, audience: 'Freelancers, 1 person', monthlyEur: PRICES.pro.monthly, yearlyEur: PRICES.pro.yearly, highlighted: true,
-    features: ['Reports with your logo', 'Files up to 150 MB checked on EU servers', '20 GB of cloud storage, files up to 1 GB', proConversionLive() ? 'Server conversion up to 600 MB, 20 a month' : 'Server conversion up to 600 MB, 20 a month (coming)', 'Auto-fix on the server (coming)'],
+    features: ['Reports with your logo', '20 GB of cloud storage, files up to 1 GB', proConversionLive() ? 'Server conversion up to 600 MB, 20 a month' : 'Server conversion up to 600 MB, 20 a month (coming)', 'Auto-fix on the server (coming)'],
   },
   {
     id: 'team', name: PLAN_NAMES.project, audience: `Per active project — ${PRICES.project.seats} seats included`, monthlyEur: PRICES.project.monthly, yearlyEur: PRICES.project.yearly,

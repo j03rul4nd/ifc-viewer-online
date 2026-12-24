@@ -185,8 +185,7 @@ function PlanPage({ plan, kicker, title, body, proof }: { plan: PlanKey; kicker:
   )
 }
 
-// Conversion and server checks are two services with limits of their own; stored files can be bigger.
-const SERVER_CHECK_MB = 150
+// Stored files can be bigger than what is converted.
 const CONVERSION = `up to ${PRO_CONVERT_MAX_MB} MB${proConversionLive() ? '' : ' (coming)'}`
 
 function Quotas({ plan }: { plan: PlanDef }) {
@@ -195,7 +194,6 @@ function Quotas({ plan }: { plan: PlanDef }) {
     ['Cloud storage (files and versions)', q.storageGb ? `${q.storageGb} GB` : null],
     ['Largest file you can store', q.maxFileMb ? `${q.maxFileMb >= 1024 ? `${q.maxFileMb / 1024} GB` : `${q.maxFileMb} MB`}` : null],
     ['Server conversion, per file', q.maxFileMb ? CONVERSION : null],
-    ['Server checks, per file', q.maxFileMb ? `up to ${SERVER_CHECK_MB} MB` : null],
     ['Hosted API calls a month', q.apiCallsMonth ? q.apiCallsMonth.toLocaleString('en') : null],
     ['Server credits a month', q.cloudCreditsMonth ? q.cloudCreditsMonth.toLocaleString('en') : null],
     ['AI credits a month (optional)', q.aiCreditsMonth ? q.aiCreditsMonth.toLocaleString('en') : null],
@@ -335,7 +333,7 @@ export default function PlansSite({ onNavigateHome }: { onNavigateHome: () => vo
   const body = useMemo(() => {
     switch (page) {
       case 'pro': return <PlanPage plan="pro" kicker="Pro · for one person" title="Your file opens, your client sees it, and there's a record."
-        body={`20 GB of EU cloud storage for files up to 1 GB, server conversion ${CONVERSION}, ${PRO_CONVERT_PER_MONTH} a month, server checks up to ${SERVER_CHECK_MB} MB, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat.`}
+        body={`20 GB of EU cloud storage for files up to 1 GB, server conversion ${CONVERSION}, ${PRO_CONVERT_PER_MONTH} a month, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat.`}
         proof={[{ label: `a month, or ${EUR(PRICES.pro.yearly)} a year`, value: EUR(PRICES.pro.monthly) }, { label: 'EU cloud storage for your files', value: '20 GB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
       case 'project': return <ReceptionPage />
       case 'api': return <ApiPage />

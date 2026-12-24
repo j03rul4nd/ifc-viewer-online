@@ -32,8 +32,8 @@ export type JobResult =
   | { ok: true; jobId: string; shareId: string | null; shareUrl: string | null; expiresAt: number | null; status: string }
   | ({ ok: false; reason: JobFailReason; action: JobAction } & FailDetail)
 
-/** `maxBytes`: the caller's own size limit (upgrade). `limit`, `resetsAt` (ms): the month (monthly_cap). */
-export interface FailDetail { message?: string; maxBytes?: number; limit?: number; resetsAt?: number }
+/** `maxBytes`: the caller's own size limit (upgrade). `limit`, `resetsAt` (ms): the month (monthly_cap); `company`: it is the company's month. */
+export interface FailDetail { message?: string; maxBytes?: number; limit?: number; resetsAt?: number; company?: boolean }
 
 const ACTION: Record<JobFailReason, JobAction> = {
   disabled: 'none', sign_in: 'sign_in', paused: 'waitlist', capacity: 'waitlist', upgrade: 'waitlist',
@@ -61,7 +61,7 @@ function mapError(status: number, body: Record<string, unknown>): JobResult {
   if (status === 503 && reason === 'paused') return fail('paused')
   if (status === 503 && reason === 'capacity') return fail('capacity', { message })
   if (status === 402 || reason === 'upgrade') return fail('upgrade', { maxBytes: nn(body.maxBytes) ?? undefined })
-  if (reason === 'monthly_cap') return fail('monthly_cap', { limit: nn(body.limit) ?? undefined, resetsAt: nn(body.resetsAt) ?? undefined })
+  if (reason === 'monthly_cap') return fail('monthly_cap', { limit: nn(body.limit) ?? undefined, resetsAt: nn(body.resetsAt) ?? undefined, company: body.company === true || undefined })
   if (status === 429) return fail('rate')
   if (body.error === 'upload_mismatch') return fail('upload_mismatch')
   if (body.error === 'no_email') return fail('sign_in')
@@ -189,7 +189,7 @@ export interface JobQuota {
   taste: { compare: TasteQuota; fix: TasteQuota; frag: TasteQuota }
   /** Largest file per kind, and the month's count. Absent on older servers; `monthly.frag` null = not counted by month. */
   maxBytes?: { frag: number }
-  monthly?: { frag: (TasteQuota & { resetsAt: number | null }) | null }
+  monthly?: { frag: (TasteQuota & { resetsAt: number | null; /** Shared by the whole company. */ company?: boolean }) | null }
   retentionDays: number | null
   killed: { all: boolean; compare: boolean; fix: boolean; frag: boolean }
 }
@@ -237,7 +237,7 @@ export async function getQuota(opts: CallOptions): Promise<ApiResult<JobQuota>> 
     trial: { until: nn(tr.until), active: tr.active === true, used: n(tr.used), limit: n(tr.limit), days: n(tr.days) },
     taste: { compare: taste(ta.compare), fix: taste(ta.fix), frag: taste(ta.frag) },
     ...(max !== null ? { maxBytes: { frag: max } } : {}),
-    ...(b.monthly ? { monthly: { frag: month ? { ...taste(month), resetsAt: nn(obj(month).resetsAt) } : null } } : {}),
+    ...(b.monthly ? { monthly: { frag: month ? { ...taste(month), resetsAt: nn(obj(month).resetsAt), ...(obj(month).company === true ? { company: true } : {}) } : null } } : {}),
     retentionDays: nn(b.retentionDays),
     killed: { all: k.all === true, compare: k.compare === true, fix: k.fix === true, frag: k.frag === true },
   } }
@@ -295,7 +295,7 @@ export function jobResultKey(r: JobResult): string {
     case 'paused': return 'result.paused'
     case 'capacity': return 'result.capacity'
     case 'upgrade': return 'result.upgrade'
-    case 'monthly_cap': return 'convertResult.monthlyCap'
+    case 'monthly_cap': return r.company ? 'convertResult.monthlyCapCompany' : 'convertResult.monthlyCap'
     case 'rate': return 'result.rate'
     case 'upload_failed': case 'upload_mismatch': return 'result.upload'
     case 'network': return 'result.network'

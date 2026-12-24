@@ -16,7 +16,7 @@
 // kept for them (PAID_DAILY_RESERVE, PAID_STORAGE_RESERVE_BYTES).
 
 import { presignR2 } from './presign.js'
-import { hasPaidPlan } from './entitlement.js'
+import { paidPlan } from './entitlement.js'
 import { readyEmail, expiryEmail, lifecycleEmail, pickLang } from './emails.js'
 
 export const KINDS = {
@@ -286,24 +286,42 @@ function effectivePlan(env, acc, userId, now) {
   if (PAID.includes(acc?.plan)) return acc.plan
   return trialActive(acc, now) ? 'trial' : 'free'
 }
-/** The caller's account row and plan now. A paid plan found by the API is never written to accounts, so it ends when it lapses. */
-async function callerPlan(env, userId, token) {
+/** The company active in a verified Clerk session: `o.id` in v2 tokens, `org_id` in v1. '' = none. */
+const sessionOrg = (claims) => [claims.o?.id, claims.org_id].find((id) => typeof id === 'string' && id) ?? ''
+/**
+ * The caller's account row, plan now, and `company`: the Project company whose shared
+ * month applies while it is active in the session, even for someone with a paid plan of
+ * their own. A plan found by the API is never written to accounts, so it ends when it lapses.
+ */
+async function callerPlan(env, claims, token) {
   const now = deps.now()
+  const userId = claims.sub, orgId = sessionOrg(claims)
   const acc = await account(env, userId)
   const known = effectivePlan(env, acc, userId, now)
-  if (PAID.includes(known)) return { acc, plan: known }
-  return { acc, plan: (await hasPaidPlan(env, userId, token, { now, fetch: deps.fetchEntitlement })) ? 'pro' : known }
+  const marked = PAID.includes(known)
+  if (marked && (admins(env).includes(userId) || !orgId)) return { acc, plan: known, company: null }
+  const { paid, company } = await paidPlan(env, { userId, orgId }, token, { now, fetch: deps.fetchEntitlement })
+  return { acc, plan: paid && !marked ? 'pro' : known, company }
 }
 const maxIfcIn = (plan) => (PAID.includes(plan) ? ROLE_MAX_BYTES.ifc_in : FREE_IFC_IN_MAX_BYTES)
 
 // Paid conversions this calendar month (UTC): the jobs that still hold charge='monthly'.
 // A refund clears it (failJob, revoke), so a later change of status cannot count the job again.
-const MONTHLY_USED_SQL = "SELECT COUNT(*) AS n FROM jobs WHERE user_id=? AND created_at>=? AND charge='monthly'"
-function month(env, now) {
+// jobs.org_id is set when a company's allowance paid: it counts for the whole company and
+// not for the person who sent it.
+const monthlyUsedSql = (company) => `SELECT COUNT(*) AS n FROM jobs WHERE ${company ? 'org_id=?' : 'user_id=? AND org_id IS NULL'} AND created_at>=? AND charge='monthly'`
+/** The month that applies: `payer` (company or person) and its limit. */
+function month(env, { company }, userId, now) {
   const d = new Date(now)
-  return { limit: num(env.PRO_MONTHLY_JOBS, 20), start: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), resetsAt: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) }
+  return {
+    company, payer: company ?? userId,
+    limit: company ? num(env.PROJECT_MONTHLY_JOBS, 150) : num(env.PRO_MONTHLY_JOBS, 20),
+    start: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), resetsAt: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1),
+  }
 }
-const monthlyUsed = async (env, userId, start) => (await env.DB.prepare(MONTHLY_USED_SQL).bind(userId, start).first())?.n ?? 0
+const monthlyUsed = async (env, m) => (await env.DB.prepare(monthlyUsedSql(m.company)).bind(m.payer, m.start).first())?.n ?? 0
+/** Marks an answer whose count is the company's, so the web does not say "you have used". */
+const shared = (m) => (m.company ? { company: true } : {})
 const shareDays = (env, tier) => (PAID.includes(tier) ? num(env.PRO_SHARE_DAYS, 90) : num(env.FREE_SHARE_DAYS, 7))
 
 /**
@@ -344,13 +362,15 @@ async function refund(env, job) {
   if (job.charge === 'trial') await env.DB.prepare('UPDATE accounts SET trial_jobs=MAX(trial_jobs-1,0) WHERE user_id=?').bind(job.user_id).run()
 }
 
-async function quota(env, userId, token) {
-  const { acc, plan } = await callerPlan(env, userId, token)
+async function quota(env, claims, token) {
+  const userId = claims.sub
+  const caller = await callerPlan(env, claims, token)
+  const { acc, plan } = caller
   let monthly = null
   if (PAID.includes(plan) && !admins(env).includes(userId)) {
-    const m = month(env, deps.now())
-    const n = await monthlyUsed(env, userId, m.start)
-    monthly = { used: n, limit: m.limit, remaining: Math.max(m.limit - n, 0), resetsAt: m.resetsAt }
+    const m = month(env, caller, userId, deps.now())
+    const n = await monthlyUsed(env, m)
+    monthly = { used: n, limit: m.limit, remaining: Math.max(m.limit - n, 0), resetsAt: m.resetsAt, ...shared(m) }
   }
   const rows = (await env.DB.prepare('SELECT kind, COUNT(*) AS n FROM taste WHERE user_id=? GROUP BY kind').bind(userId).all()).results ?? []
   const used = Object.fromEntries(rows.map((r) => [r.kind, r.n]))
@@ -412,7 +432,7 @@ async function createJob(request, env, claims, token) {
   if (await limited(env.JOBS_LIMITER, claims.sub)) return json(request, { reason: 'rate' }, 429)
 
   const now = deps.now()
-  const caller = await callerPlan(env, claims.sub, token)
+  const caller = await callerPlan(env, claims, token)
   const isPaid = PAID.includes(caller.plan)
   // Before anything is charged: a file over the limit costs no credit and opens no trial.
   const maxBytes = maxIfcIn(caller.plan)
@@ -446,16 +466,16 @@ async function createJob(request, env, claims, token) {
     ? JSON.stringify(Object.fromEntries(['elements', 'issues', 'changes'].filter((k) => Number.isFinite(Number(meta.summary[k]))).map((k) => [k, Number(meta.summary[k])])))
     : null
   // One statement checks and inserts, so parallel requests cannot pass the month or the storage cap together.
-  const m = month(env, now)
   const monthly = paid.charge === 'monthly'
-  const ins = await env.DB.prepare(`INSERT INTO jobs (id,user_id,email,kind,status,created_at,updated_at,attempts,files,in_bytes,out_bytes,ref,locale,tier,charge,summary)
-    SELECT ?,?,?,?,'uploading',?,?,0,?,?,?,?,?,?,?,?
-    WHERE (${MONTHLY_USED_SQL}) < ? AND (${STORED_SQL}) + ? <= ?`)
-    .bind(id, claims.sub, claims.email, kind, now, now, JSON.stringify(storedFiles), client ? 0 : total, client ? total : 0, ref, locale, paid.tier, paid.charge, summary,
-      claims.sub, m.start, monthly ? m.limit : Number.MAX_SAFE_INTEGER, total, storageCap).run()
+  const m = month(env, monthly ? caller : { company: null }, claims.sub, now)
+  const ins = await env.DB.prepare(`INSERT INTO jobs (id,user_id,email,kind,status,created_at,updated_at,attempts,files,in_bytes,out_bytes,ref,locale,tier,charge,summary,org_id)
+    SELECT ?,?,?,?,'uploading',?,?,0,?,?,?,?,?,?,?,?,?
+    WHERE (${monthlyUsedSql(m.company)}) < ? AND (${STORED_SQL}) + ? <= ?`)
+    .bind(id, claims.sub, claims.email, kind, now, now, JSON.stringify(storedFiles), client ? 0 : total, client ? total : 0, ref, locale, paid.tier, paid.charge, summary, m.company,
+      m.payer, m.start, monthly ? m.limit : Number.MAX_SAFE_INTEGER, total, storageCap).run()
   if ((ins.meta?.changes ?? 0) !== 1) {
     await refund(env, { id, user_id: claims.sub, charge: paid.charge })
-    if (monthly && (await monthlyUsed(env, claims.sub, m.start)) >= m.limit) return json(request, { reason: 'monthly_cap', limit: m.limit, resetsAt: m.resetsAt }, 429)
+    if (monthly && (await monthlyUsed(env, m)) >= m.limit) return json(request, { reason: 'monthly_cap', limit: m.limit, resetsAt: m.resetsAt, ...shared(m) }, 429)
     return capacity(request, isPaid)
   }
   const uploads = await Promise.all(storedFiles.map(async (f) => ({
@@ -782,7 +802,7 @@ export async function handle(request, env, ctx) {
   if (!claims) return json(request, { error: 'unauthorized' }, 401)
   const route = parts.slice(1)
 
-  if (route[0] === 'quota' && request.method === 'GET') return json(request, await quota(env, claims.sub, bearer(request)))
+  if (route[0] === 'quota' && request.method === 'GET') return json(request, await quota(env, claims, bearer(request)))
   if (route[0] === 'jobs') {
     if (route.length === 1 && request.method === 'POST') return createJob(request, env, claims, bearer(request))
     if (route.length === 1 && request.method === 'GET') {

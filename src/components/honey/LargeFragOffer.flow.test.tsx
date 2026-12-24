@@ -151,6 +151,81 @@ describe('paying and coming back', () => {
   })
 })
 
+describe('nothing left', () => {
+  const spent = () => { const q = quota('free', 150); q.taste.frag = { used: 1, limit: 1, remaining: 0 }; return q }
+  const refuse = (more: object) => net.send.mockResolvedValue({ ok: false, ...more })
+
+  it('billing on, free conversion spent: sells Pro at once, and after paying the same file goes on', async () => {
+    vi.stubEnv('VITE_BILLING_ENABLED', 'true')
+    session(true); net.quota = spent()
+    const file = await show(100)
+    expect(state()).toBe('buy')
+    expect(host.textContent).toContain('large.buyMore €29 20 600 150')
+    await click(host.querySelector('[data-testid="large-buy"]')!)
+    net.plan = 'pro'
+    await act(async () => { window.dispatchEvent(new Event('focus')) }); await flush()
+    expect(state()).toBe('idle')
+    expect(host.textContent).toContain('large.unlocked')
+    refuse({ reason: 'network', action: 'retry' })
+    await click(button('large.convert')!)
+    expect(net.send.mock.calls[0]![0]).toBe(file)
+  })
+
+  it('billing on, learnt from the refusal: Pro, not the waiting list; no notice left behind after paying', async () => {
+    vi.stubEnv('VITE_BILLING_ENABLED', 'true')
+    session(true); net.quota = quota('free', 150)
+    await show(100)
+    expect(state()).toBe('idle')
+    refuse({ reason: 'upgrade', action: 'waitlist' })
+    await click(button('large.convert')!); await flush()
+    expect(state()).toBe('buy')
+    expect(host.textContent).not.toContain('convertResult.upgrade')
+    await click(host.querySelector('[data-testid="large-buy"]')!)
+    expect(state()).toBe('buy')
+    net.plan = 'pro'
+    await click(button('large.buyCheck')!); await flush()
+    expect(state()).toBe('idle')
+    expect(host.querySelector('[data-testid="large-syncing"]')).toBeNull()
+  })
+
+  it('billing off: the waiting list, as before', async () => {
+    session(true); net.quota = spent()
+    await show(100)
+    refuse({ reason: 'upgrade', action: 'waitlist' })
+    await click(button('large.convert')!); await flush()
+    expect(state()).toBe('idle')
+    expect(host.textContent).toContain('convertResult.upgrade')
+    expect(host.querySelector('[data-testid="large-buy"]')).toBeNull()
+  })
+
+  it.each([[false, 'convertResult.monthlyCap'], [true, 'convertResult.monthlyCapCompany']] as const)(
+    'the month is used up (company: %s): only the date, no convert button, no count from before', async (company, key) => {
+      session(true); net.quota = quota('pro', 600)
+      await show(300)
+      refuse({ reason: 'monthly_cap', action: 'none', limit: 20, resetsAt: Date.now() + 86_400_000, ...(company ? { company } : {}) })
+      await click(button('large.convert')!); await flush()
+      expect(state()).toBe('month_used')
+      expect(host.textContent).toBe(key)
+      expect(host.querySelector('button')).toBeNull()
+    })
+
+  it('the quota already says the month is used up: the same, without trying', async () => {
+    session(true)
+    net.quota = { ...quota('pro', 600), monthly: { frag: { used: 20, limit: 20, remaining: 0, resetsAt: Date.now() + 86_400_000 } } }
+    await show(100)
+    expect(state()).toBe('month_used')
+  })
+})
+
+it('over the limit: before the load it may still open here; after a failed load that is not said', async () => {
+  session(true); net.quota = quota('free', 150)
+  await show(700)
+  expect(host.textContent).toContain('large.tooBig €29')
+  const file = new File(['x'], 'tower.ifc'); Object.defineProperty(file, 'size', { value: 700 * MB })
+  act(() => root.render(<LargeFragOffer file={file} source="precheck" />)); await flush()
+  expect(host.textContent).toContain('large.tooBigPrecheck')
+})
+
 describe('uploading', () => {
   it('shows the percent and a drop, and cancel goes back to the offer', async () => {
     session(true); net.quota = quota('free', 150)

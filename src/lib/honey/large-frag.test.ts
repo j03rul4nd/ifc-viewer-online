@@ -2,9 +2,9 @@
 import { describe, it, expect, vi } from 'vitest'
 import {
   LARGE_IDLE, fetchSharedFrag, fragDownloadUrl, fragFileName, fragOpenHref, fragParam, isPolling, largeConvertEnabled, largeOfferDecision,
-  conversionOffer, nextLargeState, paidByEntitlement, pollLarge, shouldPoll, sizeBand, type ConversionOffer, type LargeState,
+  conversionOffer, monthUsedUp, nextLargeState, paidByEntitlement, pollLarge, shouldPoll, sizeBand, type ConversionOffer, type LargeState,
 } from './large-frag'
-import type { JobQuota } from './jobs-client'
+import type { JobQuota, JobResult } from './jobs-client'
 import type { EntitlementResponse } from '../cloud/account-client'
 
 const MB = 1_048_576
@@ -82,6 +82,31 @@ describe('conversionOffer', () => {
   })
   it('the exact limits belong to the smaller band', () => {
     expect([150 * MB, 150 * MB + 1, 600 * MB, 600 * MB + 1].map(sizeBand)).toEqual(['<=150', '150-600', '150-600', '>600'])
+  })
+  it('150 MB or less: Pro is sold only when no free conversion is left, on a server that would honour it', () => {
+    const at = (quota: JobQuota | null, more: object = {}) => conversionOffer({ sizeBytes: 100 * MB, billing: true, paid: false, quota, ...more })
+    const spent = (x: JobQuota): JobQuota => ({ ...x, taste: { ...x.taste, frag: { used: 1, limit: 1, remaining: 0 } } })
+    const trial = (x: JobQuota, used: number): JobQuota => ({ ...x, plan: 'trial', trial: { ...x.trial, active: true, used, limit: 3 } })
+    expect(at(q('free', 150))).toBe('convert')
+    expect(at(spent(q('free', 150)))).toBe('buy')
+    expect(at(trial(spent(q('free', 150)), 1))).toBe('convert')
+    expect(at(trial(spent(q('free', 150)), 3))).toBe('buy')
+    expect(at(trial(q('free', 150), 3)), 'the credit is still there').toBe('convert')
+    expect(at(null, { refused: true })).toBe('buy')
+    expect(at(spent(q('free', 150)), { billing: false })).toBe('convert')
+    expect(at(spent(q('free', 150)), { paid: true })).toBe('convert')
+    expect(at(spent(q('free', undefined)))).toBe('convert')
+    expect(at(spent(q('free', 150, true)))).toBe('convert')
+  })
+  it('the used-up month: the refusal goes before the quota, and it ends at the reset date', () => {
+    const now = Date.UTC(2026, 11, 7), resetsAt = Date.UTC(2027, 0, 1)
+    const left = (remaining: number): JobQuota => ({ ...q('pro', 600), monthly: { frag: { used: 20 - remaining, limit: 20, remaining, resetsAt } } })
+    const no: JobResult = { ok: false, reason: 'monthly_cap', action: 'none', limit: 150, resetsAt, company: true }
+    expect(monthUsedUp(left(17), null, now)).toBeNull()
+    expect(monthUsedUp(left(0), null, now)).toMatchObject({ limit: 20, resetsAt })
+    expect(monthUsedUp(left(17), no, now)).toEqual({ limit: 150, resetsAt, company: true })
+    expect(monthUsedUp(null, { ok: false, reason: 'monthly_cap', action: 'none' }, now)?.resetsAt).toBe(resetsAt)
+    expect(monthUsedUp(left(17), no, resetsAt)).toBeNull()
   })
   it('a larger server limit is taken from the quota', () => {
     expect(conversionOffer({ sizeBytes: 700 * MB, billing: true, paid: true, quota: q('pro', 800) })).toBe('convert')
