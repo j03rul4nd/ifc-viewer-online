@@ -24,17 +24,17 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
-16:40, 24 Dec. Three stacked branches, no agent running:
+17:14, 24 Dec. Three stacked branches, no agent running:
 
 | Branch | Worktree, dev server | State |
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed. Do not leave it half done |
 | `feat/site-evidence` (#1021), `5a96600e5` | `-ronda-obra` (now detached, only for builds), 3493 stopped | OBRA-1 with the faults of its exam fixed |
-| `feat/site-evidence-2`, `9866f6a47`, pushed, no PR yet | `-ronda-mapa`, 3492 | OBRA-2 |
+| `feat/site-evidence-2`, `6d8c44911` (pushed up to `bf80704a3`; the last one waits for its types), no PR yet | `-ronda-mapa`, 3492 | OBRA-2 |
 
 **3471 is the fixed copy that Joel looks at tonight** (scratchpad `noche`, build of `7d8237077`, server pid in `noche.pid`). Do not stop it or change it under Joel. The progress page has "Para mirar en 10 minutos": three walks, tried there on 24 Dec, the folder `ronda-avances/para-probar-esta-noche` and a video of 64 s (`obra/night.mjs` records it again). Placing a project on the map came after that copy.
 
-**OBRA-2 done:** ground; sheets laid with points; rooms of the model and drawn zones; a project with no place put on the map. **Left, in this order:** SVG, DXF (read already), WFS; own address with the reasons of its failures, key kept apart; crooked pictures with 4 points; new version of a plan; several buildings and long works; export with scale, north, date and credit; the sign with a code (needs a reader of codes); PMTiles; 2,000 photos and 20 layers measured. Then its exam, with a second look at the photos, and its draft PR on `feat/site-evidence`.
+**OBRA-2 done:** ground; sheets laid with points (PDF, picture, SVG, DXF); rooms of the model and drawn zones; a project with no place put on the map; a ground of one's own with why it fails and its key apart; the plan on a page (PDF or picture) with a true scale; data of the land (GeoJSON, GeoPackage, Shapefile, KML, GPX, WFS); a crooked photo of a plan straightened. **Left, in this order:** a new version of a plan inherits its place, and which one was valid each day; doubtful coordinates said; a project with no model (only a PDF or a picture); several buildings, long works, all the floors at once; a slider to compare; the QR sign with a code reader; PMTiles (weight and licence first); simplify the panel of the layers, which has grown long; measure 2,000 photos and 20 layers. Then its exam with new people (with a second look at the photos) and its draft PR on `feat/site-evidence`.
 
 **Exam of OBRA-1, real marks, the lower of two people:** truth 1, loses nothing 2, understood 2, few steps 2, fast 3, care 2, sober 3. It does not pass. What they found of truth and loss is fixed and tried; nobody new has marked it since. Left of it: HEIC needs Joel's yes to a decoder, a real phone.
 
