@@ -127,7 +127,22 @@ export function levelRaisedStations(
         // Its own bridge just past the platforms: the street under it keeps its headroom.
         const own = rail.get(id)!.vertical!, was = profiles.get(id)!, n = Number(at.slice(cut + 1))
         if (own.structure === 'bridge' && !own.embanked) level = Math.max(level, Math.min(was.elevationM[n], was.groundM[n] + STREET_PASS_M) - slope(d))
-        for (const o of lower.near(q)) if (o.id !== id && !mine.has(o.id) && o.layer < l) level = Math.max(level, profiles.get(o.id)!.elevationM[o.i] + PASS_M - slope(d))
+        for (const o of lower.near(q)) {
+          // Where the line itself goes on under another `layer`, it is not in its own way.
+          if (o.id !== id && !mine.has(o.id) && o.layer < l && Math.abs((away.get(`${o.id}#${o.i}`) ?? Infinity) - d) > 40) level = Math.max(level, profiles.get(o.id)!.elevationM[o.i] + PASS_M - slope(d))
+        }
+      }
+      // On an embankment it need not be as high as the highest of its bridges: what passes
+      // over the platforms was put there over the line as it was.
+      if (g.banked) {
+        let least = -Infinity, room = Infinity
+        for (const [at, d] of away) {
+          const cut = at.lastIndexOf('#'), id = at.slice(0, cut), n = Number(at.slice(cut + 1)), own = rail.get(id)!.vertical!, p = profiles.get(id)!
+          if (own.structure === 'bridge' && !own.embanked) least = Math.max(least, Math.min(p.elevationM[n], p.groundM[n] + STREET_PASS_M) - slope(d))
+          if (d > 0) continue
+          for (const o of lower.near(points.get(id)![n])) if (!mine.has(o.id) && o.layer > (own.layer ?? 0) && !away.has(`${o.id}#${o.i}`)) room = Math.min(room, profiles.get(o.id)!.elevationM[o.i] - PASS_M)
+        }
+        level = Math.max(least, Math.min(level, room), 0)
       }
       under = level
       for (const [at, d] of away) {
