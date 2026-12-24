@@ -19,7 +19,7 @@ export interface Goal extends Answer { shared?: string; stream: string; discipli
 export interface Plan { batch: number; files: PlanFile[]; projects: readonly Project[]; guess: Guess }
 
 export type LineState = 'waiting' | 'opening' | 'asking' | 'working' | 'done' | 'failed'
-export type Trouble = 'not-ifc' | 'cut' | 'twin' | 'gone' | 'no-room' | 'no-round' | 'no-file' | 'other-file' | 'failed'
+export type Trouble = 'not-ifc' | 'cut' | 'twin' | 'gone' | 'no-room' | 'no-round' | 'no-file' | 'other-file' | 'closed' | 'failed'
 
 export interface Line {
   id: number
@@ -248,6 +248,10 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       const id = ++seq
       jobs.set(id, { file, fill: { projectId, deliveryId } })
       set([...lines.filter((l) => l.result?.deliveryId !== deliveryId || l.state !== 'failed'), { id, name: file.name, where, make: deliveryId, at: Date.now(), pct: 0, state: 'waiting' }]); pump()
+    },
+    /** Files of which nothing was saved, because the browser closed: said until somebody closes the line. */
+    lost(files: ReadonlyArray<{ name: string; at: number }>): void {
+      if (files.length) set([...lines, ...files.map((f): Line => ({ id: ++seq, name: f.name, at: f.at, pct: 0, state: 'failed', trouble: 'closed' }))])
     },
     answer(id: number, a: Answer | null): void { const f = answers.get(id); answers.delete(id); f?.(a) },
     /** Stops it, or takes its line away once it has ended. Nothing is half saved: prepare says so. */

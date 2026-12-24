@@ -11,6 +11,7 @@ import IntakeDialog from './IntakeDialog'
 import PlanDialog from './PlanDialog'
 import { resumeSearch, searchArrived } from './clash/alone'
 import { onLineDone, session, useLines, type Line } from './session'
+import { watchCuts } from './cut'
 import { filesFrom, hasFiles } from './drop'
 import { atWork, roundPath } from './view'
 import { reviewFromPath } from './review/place'
@@ -121,7 +122,7 @@ export default function RoundShell() {
   const note = (id: number): void => { stayed.current.set(id, location.pathname) }
 
   useEffect(() => { for (const l of lines) if (l.state === 'working' && !stayed.current.has(l.id)) note(l.id) }, [lines])
-  useEffect(resumeSearch, [])
+  useEffect(() => { resumeSearch(); void watchCuts(session, (x) => { session.lost(x.lost); if (x.saved.length) searchArrived(x.saved) }) }, [])
   useEffect(() => onLineDone((l, idle) => {
     const from = stayed.current.get(l.id)
     stayed.current.delete(l.id)
