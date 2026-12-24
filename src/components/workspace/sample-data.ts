@@ -248,11 +248,15 @@ export const DATA_INVENTORY: { what: string; where: string; kept: string }[] = [
 // (docs-planning/10). The preview switches between these so each one can be
 // reviewed without a backend.
 
-export type Scenario = 'active' | 'new' | 'low_credits' | 'out_of_credits' | 'past_due' | 'canceled' | 'loading' | 'error'
+/** "Today" for the sample data, so quiet-for-weeks checks read the same every day. */
+export const SAMPLE_TODAY = '2026-10-16'
+
+export type Scenario = 'active' | 'new' | 'dormant' | 'low_credits' | 'out_of_credits' | 'past_due' | 'canceled' | 'loading' | 'error'
 
 export const SCENARIOS: { id: Scenario; label: string }[] = [
   { id: 'active', label: 'Active account' },
   { id: 'new', label: 'Just subscribed (empty)' },
+  { id: 'dormant', label: 'Quiet for weeks' },
   { id: 'low_credits', label: 'Low credits' },
   { id: 'out_of_credits', label: 'Out of credits' },
   { id: 'past_due', label: 'Payment failed' },
@@ -305,6 +309,8 @@ export function scenarioData(s: Scenario): WorkspaceData {
       invoices: [SAMPLE_INVOICES[0]],
       sessions: SAMPLE_SESSIONS.slice(0, 1), tickets: [], activity: [], dataRequests: [],
     }
+    // Same account, nobody has opened it since early September.
+    case 'dormant': return { ...base, activity: SAMPLE_ACTIVITY.map((a, i) => ({ ...a, at: `2026-09-0${Math.max(1, 5 - i)} 10:00` })) }
     case 'low_credits': return { ...base, account: withCredits(170, 0) }
     case 'out_of_credits': return { ...base, account: withCredits(200, 0) }
   }
