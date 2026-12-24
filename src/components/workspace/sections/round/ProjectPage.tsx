@@ -58,6 +58,7 @@ import { asksOf, ORDER, whyOf } from './today'
 import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import SiteLine from '../site/SiteLine'
+import GiveCopy from './GiveCopy'
 import TogetherLine from '../site/TogetherLine'
 import SetsLine from '../site/SetsLine'
 import { chainText, linesText } from './words'
@@ -122,7 +123,7 @@ function Clashes({ p, c }: { p: Project; c: ClashRead }) {
 export default function ProjectPage({ project, onBack }: { project: Project; onBack: () => void }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { can } = useAccess(), work = useWork({ sample: false })
   const [sub, setSub] = useState<Sub | null>(subFromUrl), [look, setLook] = useState<string | null>(null)
-  const [viewing, setViewing] = useState<CdeFile | null>(null), [gone, setGone] = useState(false), [over, setOver] = useState(false), [marks, setMarks] = useState<Marks>(NO_MARKS)
+  const [viewing, setViewing] = useState<CdeFile | null>(null), [gone, setGone] = useState(false), [giving, setGiving] = useState(false), [over, setOver] = useState(false), [marks, setMarks] = useState<Marks>(NO_MARKS)
   const top = useRef<HTMLDivElement>(null), more = useRef<HTMLButtonElement | null>(null), folder = useFolder(project)
   const reads = useReads(useMemo(() => [project], [project])), clashes = reads.clashes.get(project.id), reading = reads.left > 0
   useCameBack(!reading)
@@ -195,6 +196,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
             {takes && <><RulesLink project={project} /><FolderItem project={project} /></>}
             <MenuItem onClick={() => { close(); open('tasks') }}>{tx('Tasks')}{count(tasks.length)}</MenuItem>
             <MenuItem onClick={() => { close(); open('activity') }}>{tx('Activity')}</MenuItem>
+            {!project.example && <MenuItem onClick={() => { close(); setGiving(true) }}>{r('Give this project to somebody')}</MenuItem>}
             {project.deliveries.length > 0 && <MenuItem onClick={() => { close(); exportHistory(project, tx, j) }}>{j('Export history (CSV)')}</MenuItem>}
             <MenuItem onClick={() => { close(); open('settings') }}>{tx('Settings')}</MenuItem>
           </div>}
@@ -228,6 +230,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
         <Timeline project={project} marks={marks} onLook={setLook} />
       </>}
       {dialogs}
+      {giving && <GiveCopy project={project} onClose={() => setGiving(false)} />}
     </div>
   )
 }

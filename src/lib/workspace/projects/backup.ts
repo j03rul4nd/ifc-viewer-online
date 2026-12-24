@@ -27,7 +27,9 @@ export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project
   /** By delivery: what its round cannot work out again. */
   memory?: Record<string, RoundMemory>
   /** What there may be in the browser and is not in here, because it did not let us read it. Absent = everything is in. */
-  missing?: Lacking[] }
+  missing?: Lacking[]
+  /** A copy of this project alone, made to give it to somebody: it is nobody's last backup. */
+  one?: string }
 export type Lacking = 'projects' | 'issues' | 'problems' | 'rounds' | 'decisions' | 'clashes' | 'files' | 'photos'
 const LACKING: readonly Lacking[] = ['projects', 'issues', 'problems', 'rounds', 'decisions', 'clashes', 'files', 'photos']
 /** A copy with something missing is worth having, and it is not "the last backup". */
@@ -47,6 +49,15 @@ export async function makeBackup(at = new Date().toISOString()): Promise<Backup>
   for (const d of projects.flatMap((p) => p.deliveries)) { const r = await getRound(d.id), m = r ? memoryOf(r, about) : await getMemory(d.id); if (m) memory[d.id] = m }
   return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets(), ...(tracked ? { tracked } : {}), pictures: await getPictures((tracked ?? []).flatMap((i) => i.viewpoints.map((v) => v.guid))), ...(lines?.length ? { decisions: lines } : lines || typeof indexedDB === 'undefined' ? {} : { decisions: null }), ...(Object.keys(memory).length ? { memory } : {}), ...(missing.length ? { missing } : {}) }
 }
+/** What a copy has of one project, and nothing of the others. Its rules go with it: they are what it is checked with. */
+export function onlyProject(b: Backup, id: string): Backup {
+  const projects = b.projects.filter((p) => p.id === id), of = new Set(projects.flatMap((p) => p.deliveries.map((d) => d.id))), mine = <V>(r: Record<string, V> | undefined): Record<string, V> => Object.fromEntries(Object.entries(r ?? {}).filter(([k]) => of.has(k)))
+  const tracked = b.tracked?.filter((i) => i.projectId === id), seen = new Set((tracked ?? []).flatMap((i) => i.viewpoints.map((v) => v.guid))), uses = JSON.stringify(projects.map((p) => p.check))
+  return {
+    ...b, one: id, projects, issues: mine(b.issues), memory: mine(b.memory), pictures: Object.fromEntries(Object.entries(b.pictures ?? {}).filter(([k]) => seen.has(k))), rules: (b.rules ?? []).filter((r) => uses.includes(JSON.stringify(r.id))),
+    ...(tracked ? { tracked } : {}), ...(b.decisions ? { decisions: b.decisions.filter((x) => { const d = x as { projectId?: unknown; deliveryId?: unknown } | null; return d?.projectId === id || (typeof d?.deliveryId === 'string' && of.has(d.deliveryId)) }) } : {}),
+  }
+}
 /** The elements somebody has an issue or a decision about, with whatever id they had then. */
 function idsOf(issues: readonly Issue[], lines: readonly unknown[]): Set<string> {
   const out = new Set<string>()
@@ -61,7 +72,7 @@ const isIssue = (v: unknown): v is StoredIssue => {
 }
 
 /** Null when the text is not one of our backups. */
-export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules' | 'tracked' | 'pictures' | 'memory' | 'missing'>> & { at: string; decisions: unknown[] } | null {
+export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules' | 'tracked' | 'pictures' | 'memory' | 'missing'>> & { at: string; decisions: unknown[]; one?: string } | null {
   let v: Backup
   try { v = JSON.parse(text) as Backup } catch { return null }
   if (v?.kind !== KIND || v.v !== 1) return null
@@ -72,7 +83,7 @@ export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'is
   const memory = Object.fromEntries(Object.entries(v.memory && typeof v.memory === 'object' ? v.memory : {}).flatMap(([id, m]) => { const x = known.has(id) && readMemory(m); return x ? [[id, x]] : [] }))
   // A copy of before it was said: the decisions already were.
   const missing = LACKING.filter((x) => (Array.isArray(v.missing) && v.missing.includes(x)) || (x === 'decisions' && v.decisions === null))
-  return { missing, decisions: linesIn(v.decisions), memory, at: typeof v.at === 'string' ? v.at : '', projects, issues, rules: readRuleSets(v.rules), tracked: (Array.isArray(v.tracked) ? v.tracked : []).flatMap((i) => readIssue(i) ?? []).slice(0, MAX_ISSUES), pictures }
+  return { ...(typeof v.one === 'string' ? { one: v.one } : {}), missing, decisions: linesIn(v.decisions), memory, at: typeof v.at === 'string' ? v.at : '', projects, issues, rules: readRuleSets(v.rules), tracked: (Array.isArray(v.tracked) ? v.tracked : []).flatMap((i) => readIssue(i) ?? []).slice(0, MAX_ISSUES), pictures }
 }
 
 /** More than anybody decides in a lifetime: a file that has more is not ours. */
@@ -144,7 +155,7 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   if (!(await joinDecisions(lines))) return { ok: false, why: 'no-room' }
   if (!(await joinMemory(new Map(Object.entries(b.memory).filter(([id]) => kept.has(id)))))) return { ok: false, why: 'no-room' }
   // All there is now is what the file has.
-  if (empty && !b.missing.length) markBackup(b.at)
+  if (empty && !b.missing.length && !b.one) markBackup(b.at)
   const was = new Set(held.map((i) => i.guid)), all = await storedIssues() ?? [], came = new Set(all.flatMap((i) => (was.has(i.guid) ? [] : [i.guid]))), twice = sameThing(all, came)
   await onDisk(); tellRestored()
   return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before), ...(came.size ? { tracked: came.size } : {}), ...(twice.length ? { twice } : {}), ...(filled ? { filled } : {}), ...(b.missing.length ? { without: b.missing } : {}) }

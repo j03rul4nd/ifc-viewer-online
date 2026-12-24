@@ -5,7 +5,7 @@ import { memoryCdeStore } from '../cde/store'
 import { addFile, emptyState, ensurePath } from '../cde/model'
 import { createWork } from '../work/model'
 import { loadPerson, savePerson } from './gate'
-import { createProject } from './model'
+import { addDelivery, createProject, type Project } from './model'
 import { changeProjects, loadProjects } from './store'
 
 const form = { name: 'Library', client: '', discipline: '', check: { kind: 'health' } } as unknown as Parameters<typeof createProject>[1]
@@ -90,5 +90,36 @@ describe('full backup', () => {
   })
   it('changes only who, never a title or an empty name', () => {
     expect(asSeenHere({ title: 'm1', by: 'm1', assignee: '' }, 'Ana', '')).toEqual({ title: 'm1', by: 'Ana', assignee: '' })
+  })
+})
+
+describe('one project, to give it to somebody', () => {
+  const two = async () => {
+    const [a, dir] = ensurePath(emptyState(), null, ['Plans']), [b, f1] = addFile(a, dir, { name: '1.ifc', size: 5, by: 'me' }), [tree, f2] = addFile(b, null, { name: 'secret.ifc', size: 6, by: 'me' }), store = memoryCdeStore(tree)
+    await store.putBlob(f1, new Blob(['HELLO'])); await store.putBlob(f2, new Blob(['SECRET']))
+    const with1 = (l: readonly Project[], name: string, id: string, fileId: string): Project[] => { const [x, q] = createProject([...l], { ...form, name }); return addDelivery(x, q!.id, { id, fileId, fileName: `${id}.ifc`, size: 5, sha256: `sha-${id}`, score: 90, total: 0, errors: 0, warnings: 0, byRule: {}, checkKey: 'health' }, null)[0] }
+    changeProjects((l) => with1(with1(l, 'Library', 'd-first', f1), 'Other client', 'd-second', f2))
+    const p = loadProjects().find((x) => x.name === 'Library')!, q = loadProjects().find((x) => x.name === 'Other client')!
+    localStorage.setItem('ifc:workspace-work:v1', JSON.stringify(createWork(createWork([], { title: 'Mine', author: 'm1', projectId: p.id }, '2026-12-01')[0], { title: 'Not yours', author: 'm1', projectId: q.id }, '2026-12-02')[0]))
+    localStorage.setItem('ifc:client-pages:v1', JSON.stringify([{ id: 'c1', name: 'Page of another client' }]))
+    return { store, p, f1, dir }
+  }
+  it('takes its files and its tasks, and not a word of another client', async () => {
+    const { store, p, f1, dir } = await two(), b = (await makeFullBackup(store, p.id))!, zip = unzipSync(new Uint8Array(await b.blob.arrayBuffer()))
+    const said = Object.entries(zip).map(([n, v]) => n + new TextDecoder().decode(v)).join('\n')
+    for (const x of ['SECRET', 'secret.ifc', 'Other client', 'Not yours', 'another client', 'd-second']) expect(said).not.toContain(x)
+    expect(said).toContain('HELLO')
+    localStorage.clear(); changeProjects(() => []); localStorage.clear()
+    const there = memoryCdeStore()
+    expect(await restoreFullBackup(b.blob, there)).toMatchObject({ ok: true, projects: 1, deliveries: 1, files: 1 })
+    expect(Object.keys((await there.load())!.nodes).sort()).toEqual([dir, f1].sort())
+  })
+  it('who opens it in an empty browser is not who made it, and it is not their last backup', async () => {
+    savePerson('Ana')
+    const { store, p } = await two(), b = (await makeFullBackup(store, p.id))!
+    localStorage.clear(); changeProjects(() => []); localStorage.clear()
+    await restoreFullBackup(b.blob, memoryCdeStore())
+    const { lastBackup } = await import('./last-backup')
+    expect([loadPerson(), JSON.parse(localStorage.getItem('ifc:workspace-work:v1')!)[0].author, lastBackup()]).toEqual(['', 'Ana', null])
   })
 })
