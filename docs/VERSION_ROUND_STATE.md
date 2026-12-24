@@ -12,13 +12,11 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
 ## Now
-Batch 2, wave 1: finish what was in progress, then the contract for A (decisions), B (review) and C (reply).
+Batch 2, wave 1 is closed: contract written, `wip/ronda-separar` and `wip/ronda-choques` checked and merged. No agent is running.
 
-| Agent | Where | What | State |
-|---|---|---|---|
-| ad077c56e5d961e2c | `-ronda-b`, `wip/ronda-separar`, 3473 | Move versions of another building to their own project, with undo; a deleted version leaves the next round marked as stale | running |
-| a561e0da40d7a6c2f | `-ronda-a`, `wip/ronda-choques`, 3472 | Parts without shape are told in clashes; issues made from clashes are followed up | running |
-| a93f5cc875f2d0c14 | `-ronda-d`, `wip/ronda-opciones`, 3474 | Version tree, compare and choose an option. Belongs to batch 3: goes to `feat/version-round-3`, not to `feat/version-round` | running |
+| Kept for later | Where | What |
+|---|---|---|
+| batch 3 | `-ronda-d`, `wip/ronda-opciones` (`76c2b8278`) | Version tree, compare and choose an option. Goes to `feat/version-round-3`. It touches RealProjects, RoundPage, strings, prepare and model: conflicts expected |
 
 `-ronda-c` holds `fix/streamed-placement` (draft PR #998). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work. 3475 serves a build (pid in the scratchpad, `me/serve.pid`).
 
@@ -30,12 +28,15 @@ Batch 2, wave 1: finish what was in progress, then the contract for A (decisions
 
 - Contract of batch 2 written: `VERSION_ROUND.md` "Batch 2" and `src/lib/workspace/decide/types.ts`. `Issue.said` is stored, read back and joined.
 
+- Names of an office (Buildwise campus, DigitalHub): PHASE is the next delivery; FAC, INT, LFT are models of their own, told by the word that changes. 12 real files, 4 models, 1 yes, 24 s (`round/model-name.ts`).
+- What the app placed by itself and is another building moves by itself, with undo. Not when its ISO code says it is that very model.
+- Project, discipline and version always together, in the queue, the plan and the table.
+
 ## Next
-0. When the three agents are done: tell the session "Mapa 3D IFC Viewer Online" (uds:/run/user/1000/cc-socks/128257.sock) that it has 40 quiet minutes to measure, do only light work meanwhile, and launch wave 2 when it says it is done.
-1. Merge origin/main and the two agents' branches (separar, choques), checking them myself; wire `separate()` for automatic placement when the round says `other-model`.
-2. Section 2 of the brief against the code: figures that contradict each other, two "v1" rows, removing a version cleanly, backup of rounds and clashes, link content, screens that ask too much.
-3. (Contract: done.)
-4. Wave 2 (logic, truth models, Today and Project), wave 3 (review mode, sheet/reply/send, text test), integration, reviewers, then E, F and the exam.
+0. The session "Mapa 3D IFC Viewer Online" (uds:/run/user/1000/cc-socks/128257.sock) has its 40 quiet minutes from 01:05 on 24 Dec. Only light work until it says it is done (or 01:50), then wave 2.
+1. Wave 2, three agents: (a) logic of decisions, clashes between versions, backup; it also adds decisions to `settle()` in `round/separate.ts`, or they would stay in the old project; (b) truth models and `esperado.json`; (c) Today and Project: the 93 and the 382 at the top of a project are of its last discipline only and do not say so.
+2. Wave 3 (review mode; sheet, reply and send; text test), integration, reviewers, then E, F and the exam.
+3. Bring origin/main before wave 3.
 
 ## Decisions taken without asking (easy to change)
 - An option or a part is a chain of its own (`Delivery.stream` `S~oB`, `S~p2`): nothing that counts versions can take it for the current one.

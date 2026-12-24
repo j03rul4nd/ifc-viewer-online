@@ -98,7 +98,7 @@ export function MovedLine({ project, d }: { project: Project; d: Delivery }) {
   const act = 'min-h-[44px] sm:min-h-[28px] px-1 text-[13px] text-[var(--accent-text)] hover:underline disabled:opacity-50 rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
   return (
     <p data-testid="round-moved" className="mb-4 flex flex-wrap items-center gap-x-2 text-[13px] text-[var(--text-dim)]">
-      {wrong ? <span role="alert" className="text-[var(--danger)]">{wrong}</span> : <span role="status">{split.todo && !busy ? r('Moved. Some of it could not be saved yet.') : r('Moved to its own project.')}</span>}
+      {wrong ? <span role="alert" className="text-[var(--danger)]">{wrong}</span> : <span role="status">{split.todo && !busy ? r('Moved. Some of it could not be saved yet.') : r('It looked like another building and now has its own project.')}</span>}
       {split.todo && <button type="button" className={act} disabled={busy} onClick={finish}>{r('Try again')}</button>}
       {can && !wrong && <button type="button" className={act} disabled={busy} onClick={undo}>{r('Undo')}</button>}
     </p>
