@@ -98,7 +98,16 @@ export function buildContainerYards(features: ReadonlyArray<OsmFeature>, opts: L
       }
     }
   }
+  // Asked for every corner of every box: once per cell is enough.
+  const apron = new Map<number, boolean>()
   const quay = (x: number, y: number): boolean => {
+    const k = cell(x, y), hit = apron.get(k)
+    if (hit !== undefined) return hit
+    const near = nearQuay((Math.floor(x / C) + 0.5) * C, (Math.floor(y / C) + 0.5) * C)
+    apron.set(k, near)
+    return near
+  }
+  const nearQuay = (x: number, y: number): boolean => {
     for (let q = 0; q < 8; q++) { const c = Math.cos((q * Math.PI) / 4), s = Math.sin((q * Math.PI) / 4); if (at.isWater(x + c * APRON_M, y + s * APRON_M) || at.isWater(x + c * APRON_M / 2, y + s * APRON_M / 2)) return true }
     return at.isWater(x, y)
   }
