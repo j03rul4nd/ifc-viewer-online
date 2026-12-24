@@ -143,11 +143,11 @@ export interface DeckTask {
 }
 
 export function deckKind(said: ReadonlyArray<BridgeEvidence | undefined>, d: DeckTask): { kind: DeckKind; metal: boolean; estimated: boolean } {
-  const { structure, metal, movable, stone } = joinEvidence(said)
+  const { structure, material, metal, movable, stone } = joinEvidence(said)
   const made = (kind: DeckKind): { kind: DeckKind; metal: boolean; estimated: boolean } =>
     ({ kind, metal: metal || kind === 'plate', estimated: !structure })
   const arched = /arch|aqueduct/.test(structure ?? '')
-  if (arched && !metal && (d.functional !== 'pedestrian' || stone) && d.heightM < 40) return made('arches')
+  if (arched && !metal && (d.functional !== 'pedestrian' || (stone && material)) && d.heightM < 40) return made('arches')
   if (d.functional === 'pedestrian') return made('light')
   if (/box/.test(structure ?? '')) return made('box')
   if (/slab/.test(structure ?? '')) return made('slab')

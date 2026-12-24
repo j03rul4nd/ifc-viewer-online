@@ -86,6 +86,9 @@ describe('the form of a real bridge', () => {
     expect(deckKind([bridgeEvidence({ bridge: 'viaduct', 'bridge:structure': 'arch' })], task)).toMatchObject({ kind: 'arches', estimated: false })
     expect(deckKind([bridgeEvidence({ bridge: 'yes', 'bridge:structure': 'arch', material: 'steel' })], task).kind).toBe('plate')
   })
+  it('a listed footbridge on one iron arch is not a row of stone ones', () => {
+    for (const s of [SITES.paris, SITES.porto]) expect(s.plan.decks.filter((d) => d.kind === 'arches')).toHaveLength(0)
+  })
   it('what people walk on is light, and a railway over a street is steel', () => {
     expect(deckKind([], { functional: 'pedestrian', widthM: 3, lengthM: 40, heightM: 6 }).kind).toBe('light')
     expect(deckKind([], { functional: 'railway', widthM: 5, lengthM: 24, heightM: 6 })).toMatchObject({ kind: 'plate', metal: true })

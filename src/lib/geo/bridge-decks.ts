@@ -394,7 +394,8 @@ export function* planDecksSteps(
     }
     const stretches = deckStretches(d.points.map((p) => p.s), site), air = stretches.filter((r) => !r.solid)
     const lengthM = Math.max(0, ...air.map((r) => r.to - r.from)), heightM = Math.max(...d.points.map((p) => p.e - p.g))
-    Object.assign(d, deckKind(said, { functional: d.functional, highway: d.highway, link: d.link, widthM: d.half0 * 2, lengthM, heightM }))
+    // A deck that an arch or cables carry is not itself a row of arches.
+    Object.assign(d, deckKind(d.hung.length ? said.map((e) => e && { ...e, structure: undefined }) : said, { functional: d.functional, highway: d.highway, link: d.link, widthM: d.half0 * 2, lengthM, heightM }))
     const near = rows.flatMap((r) => { const p = nearest(d, r); return p && Math.abs(p.e - r.e) < LEVEL_M * 1.5 && hyp(p.x - r.x, p.y - r.y) < p.half + r.half + 5 ? [p.s + (r.x - p.x) * p.ny - (r.y - p.y) * p.nx] : [] })
     const given = mapped.flatMap((ring) => standsUnder(d, ring)?.s ?? [])
     d.runs = stretches.map((r, i): DeckRun => {
