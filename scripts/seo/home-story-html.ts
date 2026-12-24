@@ -8,9 +8,12 @@ import { STORY } from '../../src/components/landing/home-story'
 import { WORKSPACE_COPY, clipFor, filmLabel, seeAll } from '../../src/components/landing/home-workspace'
 import { FILM_COPY, SHOW_ORDER, film, watchLabel } from '../../src/components/landing/home-film'
 import { homeLang } from '../../src/components/landing/home-copy'
-import { DELIVERY_SLUG, SHOWCASE_COPY } from '../../src/components/landing/home-showcase'
-import { validatorPath } from '../../src/lib/localized-landings'
+import { openSectionsHtml } from './home-open-html'
+import { shotFigure } from './home-images'
+import { COMPARE_ROWS, DELIVERY_SLUG, SHOWCASE_COPY } from '../../src/components/landing/home-showcase'
+import { solibriPath, validatorPath } from '../../src/lib/localized-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
+import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../src/lib/terrain-landing-paths'
 import { FOUNDER_COPY, fillFounder, founderLang, founderPath } from '../../src/lib/founder/founder-list'
 
 const SITE = 'https://www.ifcvieweronline.eu'
@@ -30,28 +33,45 @@ export function storyHeroHtml(lang: string): string {
   ].join('\n')
 }
 
-/** proof → show → how → jobs → trust → workspace → founder → paid, as sections with h2/h3. */
+/** open an IFC → proof → city → show → how → jobs → film → trust → comparison → workspace → founder → paid, as sections with h2/h3. */
 export function storySectionsHtml(lang: string): string {
   const l = homeLang(lang)
   const c = STORY[l]
   const delivery = `${SITE}/${DELIVERY_SLUG[l]}/`
   const a = (href: string, text: string) => `<a href="${href}">${esc(text)}</a>`
   return [
+    openSectionsHtml(lang),
     `<section><h2>${esc(c.proof.title)}</h2><p>${esc(c.proof.body)}</p></section>`,
     cityHtml(lang),
     showHtml(lang),
-    `<section><h2>${esc(c.how.title)}</h2><ol>${c.how.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('')}</ol></section>`,
+    `<section><h2>${esc(c.how.title)}</h2><ol>${c.how.steps.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('')}</ol>${shotFigure(l, 'validation')}</section>`,
     `<section><h2>${esc(c.jobs.title)}</h2>` +
-      `<article><h3>${esc(c.jobs.deliver.title)}</h3><p>${esc(c.jobs.deliver.body)}</p><p>${a(`${SITE}/${validatorPath(l)}`, c.jobs.deliver.cta)}</p></article>` +
-      `<article><h3>${esc(c.jobs.accept.title)}</h3><p>${esc(c.jobs.accept.body)}</p><p>${a(delivery, c.jobs.accept.cta)}</p></article>` +
+      `<article>${shotFigure(l, 'ids')}<h3>${esc(c.jobs.deliver.title)}</h3><p>${esc(c.jobs.deliver.body)}</p><p>${a(`${SITE}/${validatorPath(l)}`, c.jobs.deliver.cta)}</p></article>` +
+      `<article>${shotFigure(l, 'delivery')}<h3>${esc(c.jobs.accept.title)}</h3><p>${esc(c.jobs.accept.body)}</p><p>${a(delivery, c.jobs.accept.cta)}</p></article>` +
       `<p>${esc(c.jobs.dev.q)} ${a(`${SITE}/sdk/`, c.jobs.dev.link)}</p></section>`,
     `<section id="film"><h2>${esc(FILM_COPY[l].tour)}</h2><p>${a(`${SITE}${film(l).src}`, watchLabel(l))}</p></section>`,
     `<section><h2>${esc(c.trust.title)}</h2>${c.trust.items.map((i) => `<h3>${esc(i.title)}</h3><p>${esc(i.body)}</p>`).join('')}` +
       `<p>${esc(c.trust.tools)}</p><p>${a(`${SITE}/privacy/`, c.trust.privacy)} · ${a(GITHUB, c.trust.source)}</p></section>`,
+    compareHtml(lang),
     workspaceHtml(lang),
     founderHtml(lang),
     `<section><h2>${esc(c.paid.title)}</h2><p>${esc(c.paid.body)}</p><ul>${c.paid.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` +
       `<p>${a(delivery, c.paid.cta)} · ${a(`${SITE}${pricingPath(l)}`, c.paid.price)}</p></section>`,
+  ].join('\n')
+}
+
+/** The comparison with Solibri and Flinker, as the table the page renders. */
+export function compareHtml(lang: string): string {
+  const l = homeLang(lang)
+  const c = SHOWCASE_COPY[l].compare
+  const rows = COMPARE_ROWS.map((r) =>
+    `<tr><th scope="row">${esc(c.rows[r].label)}</th><td>${esc(c.rows[r].us)}</td><td>${esc(c.rows[r].solibri)}</td><td>${esc(c.rows[r].flinker)}</td></tr>`,
+  ).join('\n')
+  return [
+    `<section><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p>`,
+    `<table><thead><tr><td></td><th scope="col">IFC Viewer Online</th><th scope="col">Solibri</th><th scope="col">Flinker</th></tr></thead><tbody>`,
+    rows,
+    `</tbody></table><p>${esc(c.note)} <a href="${SITE}/${solibriPath(l)}">${esc(c.more)}</a></p></section>`,
   ].join('\n')
 }
 
@@ -68,12 +88,16 @@ export function workspaceHtml(lang: string): string {
   return `<section id="workspace"><h2>${esc(w.title)}</h2><p>${esc(w.body)}</p>${film}<p><a href="${SITE}${all.href}">${esc(all.label)}</a></p></section>`
 }
 
-/** The captures over the city, as text: their pictures are in home-images.ts. */
+/** The captures over the city, with the words about each. */
 export function cityHtml(lang: string): string {
   const l = homeLang(lang)
   const c = FILM_COPY[l].onCity
-  const { lujiazui, wukang } = SHOWCASE_COPY[l].shots
-  return `<section id="city"><h2>${esc(c.title)}</h2><p>${esc(c.body)}</p>${[lujiazui, wukang].map((s) => `<h3>${esc(s.title)}</h3><p>${esc(s.body)}</p>`).join('')}</section>`
+  const shots = SHOWCASE_COPY[l].shots
+  const link = {
+    lujiazui: `<a href="${SITE}/${l === 'en' ? '' : `${l}/`}blog/ifc-coordinates-georeferencing/">${esc(shots.lujiazui.cta)}</a>`,
+    wukang: `<a href="${SITE}${terrainPath(l)}">${esc(TERRAIN_LINK[l as TerrainLang])}</a>`,
+  }
+  return `<section id="city"><h2>${esc(c.title)}</h2><p>${esc(c.body)}</p>${(['lujiazui', 'wukang'] as const).map((id) => `<article>${shotFigure(l, id)}<h3>${esc(shots[id].title)}</h3><p>${esc(shots[id].body)} ${link[id]}</p></article>`).join('')}</section>`
 }
 
 /** What the viewer does in motion, as text: the clips load only in the app. */

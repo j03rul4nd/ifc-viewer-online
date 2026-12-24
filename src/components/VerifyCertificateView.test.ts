@@ -73,24 +73,24 @@ describe('verifySignature (client-side, never trusts the server)', () => {
 })
 
 describe('describeCoverage (display honesty)', () => {
-  it('a 12-rule run reads as "12 of 44" and is marked partial', () => {
+  it('a 12-rule run reads as "12 of 45" and is marked partial', () => {
     const partial: CertifyPayloadV1 = {
       ...payload,
       rules_result: Array.from({ length: 12 }, (_, i) => ({ rule_id: `RULE_${i}`, status: 'pass' as const })),
     }
     const c = describeCoverage(partial)
     expect(c.checked).toBe(12)
-    expect(c.total).toBe(44)
+    expect(c.total).toBe(45)
     expect(c.partial).toBe(true)
   })
 
   it('a full default run is not partial', () => {
     const full: CertifyPayloadV1 = {
       ...payload,
-      rules_result: Array.from({ length: 44 }, (_, i) => ({ rule_id: `RULE_${i}`, status: 'pass' as const })),
+      rules_result: Array.from({ length: 45 }, (_, i) => ({ rule_id: `RULE_${i}`, status: 'pass' as const })),
     }
     const c = describeCoverage(full)
-    expect(c.checked).toBe(44)
+    expect(c.checked).toBe(45)
     expect(c.partial).toBe(false)
     expect(c.profileId).toBe('default')
   })
@@ -99,7 +99,7 @@ describe('describeCoverage (display honesty)', () => {
     const custom: CertifyPayloadV1 = {
       ...payload,
       ruleset_version: 'profile:my-office-rules@sha256:0123456789abcdef',
-      rules_result: Array.from({ length: 44 }, (_, i) => ({ rule_id: `RULE_${i}`, status: 'pass' as const })),
+      rules_result: Array.from({ length: 45 }, (_, i) => ({ rule_id: `RULE_${i}`, status: 'pass' as const })),
     }
     expect(describeCoverage(custom).partial).toBe(true)
   })

@@ -117,7 +117,7 @@
           "name": "Was wird es kosten?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Geplant sind ab 149 € pro Projekt und Monat mit 15 Lieferanten oder Organisation ab 490 € mit unbegrenzten Projekten. Die Preise können sich bis zum Start ändern; siehe die Pläne."
+            "text": "Geplant sind ab 149 € pro Monat für alle Ihre Projekte, mit je 15 Lieferanten, oder Organisation ab 490 € mit 25 Nutzern. Die Preise können sich bis zum Start ändern; siehe die Pläne."
           }
         },
         {
@@ -262,7 +262,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -479,9 +479,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/de/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/de/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="Hauptmenü">
-        <details class="sn-d"><summary class="sn-s">Produkt<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/de/ifc-validator-online/"><span>IFC-Validator</span><small>44 Regeln, IDS und Health Score</small></a></li><li><a href="/de/ifc-editor-online/"><span>IFC-Editor</span><small>Namen, Eigenschaften und GUIDs korrigieren</small></a></li><li><a href="/de/integrationen/"><span>Integrationen</span><small>WordPress, Shopify und Desktop-Programme</small></a></li><li><a href="/sdk/de/"><span>SDK für Entwickler</span><small>Der Viewer in Ihrer eigenen Anwendung</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Produkt<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/de/ifc-validator-online/"><span>IFC-Validator</span><small>45 Regeln, IDS und Health Score</small></a></li><li><a href="/de/ifc-editor-online/"><span>IFC-Editor</span><small>Namen, Eigenschaften und GUIDs korrigieren</small></a></li><li><a href="/de/integrationen/"><span>Integrationen</span><small>WordPress, Shopify und Desktop-Programme</small></a></li><li><a href="/sdk/de/"><span>SDK für Entwickler</span><small>Der Viewer in Ihrer eigenen Anwendung</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s sn-here">Lösungen<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/de/fuer-bauunternehmen/" aria-current="page"><span>Bauunternehmen</span><small>Nur Modelle prüfen, die bestehen</small></a></li><li><a href="/de/fuer-ingenieurbueros/"><span>Ingenieurbüros</span><small>Modelle, die sofort angenommen werden</small></a></li><li><a href="/de/ifc-lieferkontrolle/"><span>Lieferkontrolle</span><small>Ihre Anforderungen in einem Link</small></a></li><li><a href="/de/schlanke-cde-bim-buero/"><span>Schlanke CDE</span><small>Dateien, Rollen und Suche für kleine Teams</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Ressourcen<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/de/fix/"><span>Fehler-Anleitungen</span><small>Was jeder Fehler bedeutet und wie man ihn löst</small></a></li><li><a href="/de/blog/"><span>Blog</span><small>Praxisartikel zu IFC und BIM</small></a></li><li><a href="/de/ifc-viewer-beispiele/"><span>Beispiele</span><small>Echte Modelle zum Öffnen und Erkunden</small></a></li><li><a href="/de/videos/"><span>Videos</span><small>Kurze Clips aus dem Arbeitsbereich</small></a></li><li><a href="/de/help/"><span>Hilfe</span><small>Anleitungen zum kostenpflichtigen Arbeitsbereich</small></a></li></ul></div></details>
         <a class="sn-s" href="/de/preise/">Preise</a>
@@ -640,7 +640,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Gesamt</th><td data-h="Annahme"></td><td data-h="Eingesparter Anteil (angenommen)"></td><td data-h="Minuten pro Monat">1.340 min ≈ 22 h</td></tr>
           </tbody>
         </table></div>
-        <p class="after">Bei 45 € pro Stunde sind das rund 1.000 € im Monat. Der Projekt-Plan ist ab 149 € pro Projekt und Monat geplant und würde sich nach diesen Annahmen etwa sechsfach bezahlt machen. Vermiedene Nacharbeit und Vertragsstrafen sind nicht eingerechnet.</p>
+        <p class="after">Bei 45 € pro Stunde sind das rund 1.000 € im Monat. Der Projekt-Plan ist ab 149 € pro Monat für alle Ihre Projekte geplant und würde sich nach diesen Annahmen etwa sechsfach bezahlt machen. Vermiedene Nacharbeit und Vertragsstrafen sind nicht eingerechnet.</p>
       </div>
     </section>
 
@@ -652,7 +652,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="cmp">
           <thead><tr><th scope="col"></th><th scope="col">Catenda Hub</th><th scope="col">Dalux Box</th><th scope="col">Autodesk Construction Cloud</th><th scope="col">IFC Viewer Online Reception (Vorschau)</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Veröffentlichter Preis</th><td data-h="Catenda Hub">Pro Projekt, nach Bauvolumen: rund 400 € im Monat für ein 10-Mio.-€-Projekt, rund 1.100 € für 50 Mio. €; Angebot auf Anfrage</td><td data-h="Dalux Box">Keiner auf der Produktseite; Kontaktformular</td><td data-h="Autodesk Construction Cloud">Keiner; Angebot pro Paket, mit Preisen nach Nutzern, Projekten und Konto</td><td data-h="IFC Viewer Online Reception (Vorschau)">Geplant: ab 149 € pro Projekt und Monat mit 15 Lieferanten oder Organisation ab 490 € mit unbegrenzten Projekten. Noch nicht erhältlich</td></tr>
+            <tr><th scope="row">Veröffentlichter Preis</th><td data-h="Catenda Hub">Pro Projekt, nach Bauvolumen: rund 400 € im Monat für ein 10-Mio.-€-Projekt, rund 1.100 € für 50 Mio. €; Angebot auf Anfrage</td><td data-h="Dalux Box">Keiner auf der Produktseite; Kontaktformular</td><td data-h="Autodesk Construction Cloud">Keiner; Angebot pro Paket, mit Preisen nach Nutzern, Projekten und Konto</td><td data-h="IFC Viewer Online Reception (Vorschau)">Geplant: ab 149 € pro Monat für alle Ihre Projekte, mit je 15 Lieferanten, oder Organisation ab 490 € mit 25 Nutzern. Noch nicht erhältlich</td></tr>
             <tr><th scope="row">Lieferanten brauchen eine Lizenz</th><td data-h="Catenda Hub">Nein: &quot;Your subs don't need a licence to log a defect&quot; (Ihre Nachunternehmer brauchen keine Lizenz, um einen Mangel zu erfassen)</td><td data-h="Dalux Box">Auf der Seite nicht angegeben</td><td data-h="Autodesk Construction Cloud">Auf der Seite nicht angegeben</td><td data-h="IFC Viewer Online Reception (Vorschau)">Kein Konto: Sie prüfen kostenlos im Browser</td></tr>
             <tr><th scope="row">Modellprüfung gegen Anforderungen</th><td data-h="Catenda Hub">Auf der Preisseite nicht angegeben</td><td data-h="Dalux Box">Ja: Modelldaten und Geometrie gegen Projektanforderungen validieren</td><td data-h="Autodesk Construction Cloud">Das Paket Model Management nennt Modellaufbereitung, Koordination und Kollisionsprüfung</td><td data-h="IFC Viewer Online Reception (Vorschau)">Regeln und IDS 1.0 mit Score je Lieferung. Die Prüfung ist heute kostenlos; der Eingang ist in der Vorschau</td></tr>
             <tr><th scope="row">Freigabe erhaltener Modelle</th><td data-h="Catenda Hub">Auf der Preisseite nicht angegeben</td><td data-h="Dalux Box">Freigabe-Workflows und eine durchsetzbare Dateibenennungskonvention</td><td data-h="Autodesk Construction Cloud">Auf der Preisseite nicht angegeben</td><td data-h="IFC Viewer Online Reception (Vorschau)">Annehmen oder mit Gründen und 3D-Elementen zurückgeben (Vorschau)</td></tr>
@@ -670,7 +670,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="cols">
           <div class="col"><h3>Kostenlos, heute verfügbar</h3><ul>
             <li>Jedes IFC im Browser öffnen und prüfen, ohne Upload</li>
-            <li>Ihre IDS-1.0-Dateien und 44 Regeln mit Health Score</li>
+            <li>Ihre IDS-1.0-Dateien und 45 Regeln mit Health Score</li>
             <li>BCF-Import und -Export, Versionsvergleich</li>
             <li>Die <a href="/de/fix/">Korrekturanleitungen</a> zu jeder Regel</li>
           </ul></div>
@@ -693,7 +693,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><h3>Zahlen Nachunternehmer oder brauchen sie ein Konto?</h3><p>Nein. Sie öffnen Ihren Link und prüfen ihr Modell kostenlos im Browser. Bezahlt wird von dem, der die Lieferungen erhält und verwaltet. So funktioniert es: <a href="/de/blog/supplier-ifc-upload-page-no-account/">Upload-Seite für Lieferanten ohne Konto</a>.</p></div>
           <div><h3>Ersetzt es Catenda, Dalux oder Autodesk Construction Cloud?</h3><p>Nein. Es prüft das Modell, bevor es Ihre CDE erreicht, und funktioniert mit jeder CDE. Jede CDE hat ihren eigenen Workflow; siehe den Vergleich oben mit dem Datum, an dem wir ihre Seiten gelesen haben.</p></div>
           <div><h3>Wird das Modell zur Prüfung hochgeladen?</h3><p>Bei der kostenlosen Prüfung nicht: Sie läuft im Browser des Nachunternehmers. In Reception wird die angenommene Lieferung für Sie in der EU gespeichert.</p></div>
-          <div><h3>Was wird es kosten?</h3><p>Geplant sind ab 149 € pro Projekt und Monat mit 15 Lieferanten oder Organisation ab 490 € mit unbegrenzten Projekten. Die Preise können sich bis zum Start ändern; siehe die <a href="/de/preise/?role=receive">Pläne</a>.</p></div>
+          <div><h3>Was wird es kosten?</h3><p>Geplant sind ab 149 € pro Monat für alle Ihre Projekte, mit je 15 Lieferanten, oder Organisation ab 490 € mit 25 Nutzern. Die Preise können sich bis zum Start ändern; siehe die <a href="/de/preise/?role=receive">Pläne</a>.</p></div>
           <div><h3>Woher kommt die Einsparungszahl?</h3><p>Aus den Annahmen in der Tabelle oben: Anzahl der Lieferungen, Minuten je Aufgabe und der eingesparte Anteil je Aufgabe. Es sind Annahmen, keine Messungen, und Sie können sie in der Übersicht ändern.</p></div>
         </div>
         <p class="src" data-sources="catenda dalux acc">Quellen: <a href="https://catenda.com/pricing" rel="nofollow noopener">catenda.com/pricing</a> (gelesen am <time datetime="2026-11-12">2026-11-12</time>), <a href="https://www.dalux.com/dalux-box/" rel="nofollow noopener">dalux.com/dalux-box</a> (gelesen am <time datetime="2026-11-12">2026-11-12</time>), <a href="https://construction.autodesk.com/pricing/" rel="nofollow noopener">construction.autodesk.com/pricing</a> (gelesen am <time datetime="2026-11-12">2026-11-12</time>)</p>

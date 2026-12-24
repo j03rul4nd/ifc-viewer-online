@@ -124,6 +124,8 @@ export interface JobQuota {
   trial: { until: number | null; active: boolean; used: number; limit: number; days: number }
   taste: { compare: TasteQuota; fix: TasteQuota; frag: TasteQuota }
   retentionDays: number | null
+  /** Largest IFC this account may send for conversion, in MB. */
+  maxIfcMb: number
   killed: { all: boolean; compare: boolean; fix: boolean; frag: boolean }
 }
 export interface JobSummary {
@@ -169,6 +171,7 @@ export async function getQuota(opts: CallOptions): Promise<ApiResult<JobQuota>> 
     trial: { until: nn(tr.until), active: tr.active === true, used: n(tr.used), limit: n(tr.limit), days: n(tr.days) },
     taste: { compare: taste(ta.compare), fix: taste(ta.fix), frag: taste(ta.frag) },
     retentionDays: nn(b.retentionDays),
+    maxIfcMb: n(b.maxIfcMb, 150),
     killed: { all: k.all === true, compare: k.compare === true, fix: k.fix === true, frag: k.frag === true },
   } }
 }

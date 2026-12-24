@@ -30,10 +30,10 @@ export const copy: LangCopy = {
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
     validator: {
-      title: 'IFC Model Validation Online — Free Checker, 44 Rules',
-      desc: 'Check an IFC file in your browser: 44 rules, IDS 1.0 and a Health Score from 0 to 100. The file is not uploaded. Free, no account. IFC2x3, IFC4, IFC4x3.',
+      title: 'IFC Model Validation Online — Free Checker, 45 Rules',
+      desc: 'Check an IFC file in your browser: 45 rules, IDS 1.0 and a Health Score from 0 to 100. The file is not uploaded. Free, no account. IFC2x3, IFC4, IFC4x3.',
       nav: 'IFC Validator',
-      kicker: '44 rules · IDS 1.0 · The file stays in your browser · Free',
+      kicker: '45 rules · IDS 1.0 · The file stays in your browser · Free',
       h1: ['IFC Model Validation Online', 'What is wrong with the file, and where'],
       lead: 'Drop an IFC file and get a Health Score from 0 to 100, the list of problems grouped by rule, and the failing elements highlighted in the 3D model. The file is read in your browser tab and is not uploaded.',
       cta: 'Validate an IFC file',
@@ -46,7 +46,7 @@ export const copy: LangCopy = {
       sections: [
         {
           kind: 'cols', label: 'Scope', h2: 'What the check covers, and what it does not',
-          sub: 'There are 44 rules in eight groups. 25 run by default; the other 19 are switched on from a profile because they need a decision from you (a LOD level, a naming pattern, a classification system).',
+          sub: 'There are 45 rules in eight groups. 26 run by default; the other 19 are switched on from a profile because they need a decision from you (a LOD level, a naming pattern, a classification system).',
           cols: [
             { h: 'It checks', items: [
               'Identifiers: duplicate GlobalIds and GlobalIds that are not valid 22-character IFC GUIDs.',
@@ -60,7 +60,7 @@ export const copy: LangCopy = {
             { h: 'It does not check', items: [
               'Clashes between two models. The clash rules compare bounding boxes inside one model, with a 5 cm overlap, up to 800 elements and 100 results. They are a first filter, not coordination.',
               'Building codes: accessibility, fire safety, escape routes or clear heights. No rule here reads a regulation.',
-              'The whole IFC schema. It is not an EXPRESS conformance test: it runs these 44 rules and your IDS.',
+              'The whole IFC schema. It is not an EXPRESS conformance test: it runs these 45 rules and your IDS.',
               'ISO 19650 codes. The file-name rule reads the name written in the IFC header and counts its fields; it does not verify each code.',
               'Native files. It reads IFC, not Revit or Archicad files.',
             ] },
@@ -72,7 +72,7 @@ export const copy: LangCopy = {
           rows: [
             ['File size', 'Files over 1.5 GB are refused. A notice appears from 200 MB and a memory warning from 1 GB. On phones, tablets and computers with 4 GB of memory or less, the warning starts at 80 MB.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 and IFC4x3, as .ifc or inside .ifczip and .zip.'],
-            ['Rules', '44 in total, 25 on by default. Severity and thresholds can be changed per rule.'],
+            ['Rules', '45 in total, 26 on by default. Severity and thresholds can be changed per rule.'],
             ['IDS', 'IDS 1.0 with its six facets. The restrictions totalDigits, fractionDigits and whiteSpace are not read. Up to 200 failing elements are listed per specification.'],
             ['Automatic fixes', 'Invalid and duplicate GlobalIds, and empty or duplicated names. Everything else you edit by hand or fix in the authoring tool.'],
             ['Speed', 'The sample in the picture (2.3 MB, 7,181 entities) was validated in about 20 seconds on the computer used for these captures. Time grows with the number of entities.'],
@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Price', h2: 'What it costs',
           ps: [
-            'Nothing. The viewer, the 44 rules, IDS, the fixes and every export on this page are free, without an account, also for commercial work. The source code is public under the MIT licence on [GitHub](github).',
+            'Nothing. The viewer, the 45 rules, IDS, the fixes and every export on this page are free, without an account, also for commercial work. The source code is public under the MIT licence on [GitHub](github).',
             'Paid plans are for things that need a server, such as storing models and saved rule sets. They are not on sale yet; the [pricing page](pricing) says what each one will include.',
           ],
         },
@@ -119,9 +119,9 @@ export const copy: LangCopy = {
     // ─────────────────────────────────────────────────────────────────────────
     cloud: {
       title: 'Cloud IFC Validator — Validate IFC Online, Nothing Uploaded',
-      desc: 'IFC checking from a web page without uploading the model: 44 rules, IDS 1.0 and a Health Score computed in your browser. Free, no account, files up to 1.5 GB.',
+      desc: 'IFC checking from a web page without uploading the model: 45 rules, IDS 1.0 and a Health Score computed in your browser. Free, no account, files up to 1.5 GB.',
       nav: 'Cloud IFC Validator',
-      kicker: 'Online · Checks without uploading · 44 rules · IDS 1.0 · Free',
+      kicker: 'Online · Checks without uploading · 45 rules · IDS 1.0 · Free',
       h1: ['Cloud IFC Validator', 'without the upload'],
       lead: 'A cloud IFC checking tool normally means sending the model to someone else\'s server. This one is a web page that does the work in your own browser: same convenience, and the check does not upload the file.',
       cta: 'Validate an IFC file',
@@ -142,7 +142,7 @@ export const copy: LangCopy = {
             ['File size', 'Up to 5 GB per IFC file', 'Up to 1.5 GB per file, and less on a computer with little memory'],
             ['Account', 'A Solibri ID and a Solibri Advanced or Premium plan', 'None'],
             ['Cost of a check', '50 tokens. Advanced includes 1,750 tokens a year, Premium 17,500; a pack of 5,000 tokens costs €250', 'Free'],
-            ['Checks', 'Solibri\'s Model Health check, or a custom ruleset (.cset) prepared in the Solibri desktop application', '44 fixed rules and your IDS 1.0 files'],
+            ['Checks', 'Solibri\'s Model Health check, or a custom ruleset (.cset) prepared in the Solibri desktop application', '45 fixed rules and your IDS 1.0 files'],
             ['Results', 'PDF and BCF; SMC files with Premium', 'BCF 2.1, CSV, JSON, HTML report, COBie spreadsheet. No PDF file: the HTML report prints from the browser'],
           ],
           after: [
@@ -155,7 +155,7 @@ export const copy: LangCopy = {
           kind: 'cols', label: 'Scope', h2: 'What it checks, and what it does not',
           cols: [
             { h: 'It checks', items: [
-              '44 rules in eight groups: identifiers, spatial structure, storeys, names, property values, types, materials, export quality. 25 run by default.',
+              '45 rules in eight groups: identifiers, spatial structure, storeys, names, property values, types, materials, export quality. 26 run by default.',
               'IDS 1.0 files, with the six facets: entity, attribute, property, classification, material and part-of.',
               'Five built-in validation profiles (basic delivery, quality review, BIM coordination, ISO 19650, LOD 300), or your own.',
             ] },
@@ -208,7 +208,7 @@ export const copy: LangCopy = {
     // ─────────────────────────────────────────────────────────────────────────
     onprem: {
       title: 'On-Premise IFC Validator — Air-Gapped BIM Validation',
-      desc: 'The IFC viewer, the 44-rule validator and IDS checks served from your own network, with no internet connection. Container image, setup, training and support.',
+      desc: 'The IFC viewer, the 45-rule validator and IDS checks served from your own network, with no internet connection. Container image, setup, training and support.',
       nav: 'On-premise IFC validation',
       kicker: 'On-premise · No internet connection · Your server',
       h1: ['On-premise IFC validator', 'for networks that stay closed'],
@@ -240,7 +240,7 @@ export const copy: LangCopy = {
           kind: 'table', label: 'What you get', h2: 'What is installed, and what is not',
           head: ['', 'Detail'],
           rows: [
-            ['Software', 'The viewer, the 44 rules with the Health Score, IDS 1.0, BCF 2.1 and 3.0, several models at once, measuring and sections. A static web application served by nginx from a container; the checking runs in each user\'s browser.'],
+            ['Software', 'The viewer, the 45 rules with the Health Score, IDS 1.0, BCF 2.1 and 3.0, several models at once, measuring and sections. A static web application served by nginx from a container; the checking runs in each user\'s browser.'],
             ['Server', 'Any machine that runs a container. It only serves files, so it needs little: the work is done by the workstations.'],
             ['Connections', 'No outbound connection and no usage statistics in this build.'],
             ['Not available offline', 'The 3D map context (terrain, OpenStreetMap buildings) and the online sample models, because they are downloaded from the internet.'],
@@ -256,7 +256,7 @@ export const copy: LangCopy = {
           rows: [
             ['Described as', '"Fully offline operation (no telemetry)", "Air-gapped by design", "Controlled update cycles"', 'A container on your server; no outbound connection'],
             ['Price', 'Not published; "Talk with an expert"', 'Quoted per pilot after a scoping call'],
-            ['Checks', 'Solibri\'s rule-based validation', '44 fixed rules and IDS 1.0; clash by bounding box only'],
+            ['Checks', 'Solibri\'s rule-based validation', '45 fixed rules and IDS 1.0; clash by bounding box only'],
           ],
           after: [
             'Solibri is the stronger choice when you need clash detection between disciplines or rules written for your organisation. This installation is the smaller thing: opening a delivery, checking it against your requirements and returning the findings.',
@@ -300,7 +300,7 @@ export const copy: LangCopy = {
       nav: 'Solibri alternative',
       kicker: 'Free · In the browser · Compared with Solibri\'s published plans',
       h1: ['Free Solibri alternative', 'for checking an IFC before it is delivered'],
-      lead: 'Solibri is a rule-based checking platform sold in plans from €99 to €2,772 per licence per year. IFC Viewer Online is a free web page that opens an IFC, runs 44 fixed rules and your IDS, and shows what fails. It replaces Solibri for some jobs and not for others; this page says which.',
+      lead: 'Solibri is a rule-based checking platform sold in plans from €99 to €2,772 per licence per year. IFC Viewer Online is a free web page that opens an IFC, runs 45 fixed rules and your IDS, and shows what fails. It replaces Solibri for some jobs and not for others; this page says which.',
       cta: 'Validate an IFC file',
       cta2: 'or open the sample model',
       note: 'No account, nothing to install, and the file is not uploaded.',
@@ -316,7 +316,7 @@ export const copy: LangCopy = {
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
             ['Price', 'Starter €99, Essential €1,428, Advanced €2,109, Premium €2,772: starting prices per licence per year. Security+ on request', 'Free. Paid plans for server features are not on sale yet'],
-            ['Model checking', 'From Essential. Starter is for viewing models and reviewing results: "Model checking is performed in Solibri Essential, Advanced, or Premium"', 'Included: 44 fixed rules, 25 on by default'],
+            ['Model checking', 'From Essential. Starter is for viewing models and reviewing results: "Model checking is performed in Solibri Essential, Advanced, or Premium"', 'Included: 45 fixed rules, 26 on by default'],
             ['Clash detection', 'Essential: rule-based clash checking, hard and soft clashes. Advanced: a clash matrix between disciplines with tolerances', 'Preview: hard and clearance clashes between models, on the real geometry. Every count is complete and the first 20 issue groups are listed; the full list and exports are Pro'],
             ['Your own rules', 'Advanced and Premium: "Custom rule creation and modification"', 'No rule editor. You can switch rules, change their severity, and set naming patterns and required property sets; anything else goes in as IDS'],
             ['IDS', 'Essential checks required properties against IDS definitions. Advanced adds IDS workflows, an IDS editor and an IDS validator', 'IDS 1.0 with its six facets. Three restrictions (totalDigits, fractionDigits, whiteSpace) are not read'],
@@ -337,7 +337,7 @@ export const copy: LangCopy = {
           sub: 'One job per row: first the ones for Solibri, then the ones that do not need a licence.',
           head: ['', 'Use', 'Why'],
           rows: [
-            ['Custom rules from your own BEP or EIR', 'Solibri', 'It has a rule editor, in Advanced and Premium. Here the 44 rules are fixed, and what you can add is what an IDS can express.'],
+            ['Custom rules from your own BEP or EIR', 'Solibri', 'It has a rule editor, in Advanced and Premium. Here the 45 rules are fixed, and what you can add is what an IDS can express.'],
             ['Clash detection between disciplines as regular work', 'Solibri', 'Hard and soft clashes from Essential and a clash matrix with tolerances in Advanced, next to your own rules and issues. Here it is a preview.'],
             ['Quantities and information taken off under your own rules', 'Solibri', 'QTO / ITO is part of Advanced. Here only the quantities already in the file are added up.'],
             ['BCF issues followed until they are closed', 'Solibri', 'BCF issue management with CDE integrations, from Essential. Here there is no server behind the BCF files.'],
@@ -456,7 +456,7 @@ export const copy: LangCopy = {
             ['Where the model goes', 'Uploaded. Data residency in the EU or the US, chosen at project setup', 'It stays in your browser tab'],
             ['Results kept', '30 days', 'Until you close the tab; export what you need'],
             ['File size', 'Up to 5 GB per IFC file', 'Up to 1.5 GB, and less on a computer with little memory'],
-            ['Checks', 'Model Health check (structure and classification, naming and identifiers, key properties through IDS-based checks, hard geometric clashes between disciplines), or a custom .cset ruleset made in the desktop application', '44 fixed rules and IDS 1.0 files. Clash by bounding box inside one model only'],
+            ['Checks', 'Model Health check (structure and classification, naming and identifiers, key properties through IDS-based checks, hard geometric clashes between disciplines), or a custom .cset ruleset made in the desktop application', '45 fixed rules and IDS 1.0 files. Clash by bounding box inside one model only'],
             ['Results', 'PDF and BCF (1.0, 2.0, 2.1 or 3.0); SMC files for Premium users', 'BCF 2.1, CSV, JSON, HTML report, COBie spreadsheet'],
           ],
           after: [
@@ -469,7 +469,7 @@ export const copy: LangCopy = {
           kind: 'cols', label: 'Scope', h2: 'What this check covers, and what it does not',
           cols: [
             { h: 'It checks', items: [
-              'Identifiers, spatial structure, storeys, names, property values, types and materials: 44 rules, 25 on by default.',
+              'Identifiers, spatial structure, storeys, names, property values, types and materials: 45 rules, 26 on by default.',
               'IDS 1.0 files with their six facets.',
               'Five built-in validation profiles, or your own naming patterns and required property sets.',
             ] },
@@ -551,7 +551,7 @@ export const copy: LangCopy = {
               'Read every property set and the quantities written in the file.',
             ] },
             { h: 'Check and fix', items: [
-              'A validation with 44 rules and a Health Score from 0 to 100; see the [IFC validator](validator).',
+              'A validation with 45 rules and a Health Score from 0 to 100; see the [IFC validator](validator).',
               'IDS 1.0 checks against your own requirements.',
               'Edit names and property values, fix GlobalIds, and export the corrected IFC or a GLB.',
               'Open and write BCF 2.1 and 3.0 files.',
@@ -568,7 +568,7 @@ export const copy: LangCopy = {
             ['To start', '"Open a model without creating an account"', 'No account'],
             ['Formats', 'IFC 2x3, 4 and 4x3; BCF 2.1 and 3.0; IDS 1.0; DXF; PDF overlay', 'IFC2x3, IFC4, IFC4x1 and IFC4x3; BCF 2.1 and 3.0; IDS 1.0'],
             ['The file', 'Parsed in the browser; stays on the device or in the Microsoft storage you choose', 'Read in the browser; not uploaded'],
-            ['Checking', 'IDS requirement checks with pass and fail highlighting', '44 rules with a Health Score, plus IDS'],
+            ['Checking', 'IDS requirement checks with pass and fail highlighting', '45 rules with a Health Score, plus IDS'],
             ['Price', 'Community: free. Enterprise: priced per deployment', 'Free'],
           ],
           after: [

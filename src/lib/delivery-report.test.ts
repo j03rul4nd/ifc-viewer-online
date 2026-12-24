@@ -49,6 +49,16 @@ describe('buildDeliveryReportHtml', () => {
     expect(build([])).not.toContain('Some rules were not evaluated.')
   })
 
+  it('a finding about the file is not counted as one more element', () => {
+    const file = (ruleId: string) => ({ ...issue(ruleId, 'error'), globalId: null, expressId: 0 })
+    const walls = Array.from({ length: 12 }, (_, i) => ({ ...issue('RULE_NO_GEOMETRY', 'warning'), globalId: `g${i}`, expressId: i + 1 }))
+    expect(build([file('RULE_NO_GEOMETRY'), ...walls])).toContain('Affects 12 element(s)')
+    expect(build(walls)).toContain('Affects 12 element(s)')
+    expect(build([file('RULE_NO_GEOMETRY')])).not.toContain('class="affects"')
+    // The other file-level rules read as before.
+    expect(build([file('RULE_MISSING_BUILDING')])).toContain('Affects 1 element(s)')
+  })
+
   it('escapes a hostile file name (the only user-controlled string)', () => {
     const html = build([], { fileName: '<script>alert(1)</script>.ifc' })
     expect(html).not.toContain('<script>alert(1)')

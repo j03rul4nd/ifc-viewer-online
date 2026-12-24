@@ -92,7 +92,7 @@ const it: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score con un problema evidenziato sul modello', caption: 'Clicchi su un problema e si illumina sul modello. Cattura reale.' },
       close: [
-        'Il punteggio viene da 44 regole che girano nel tuo browser. Il file non viene mai caricato.',
+        'Il punteggio viene da 45 regole che girano nel tuo browser. Il file non viene mai caricato.',
         'Il rapporto a pagamento aggiunge un documento firmato per il cliente, la verifica rispetto ai tuoi requisiti e uno storico per consegna. È in accesso anticipato e non è in vendita. Ti scrivo una volta quando apre.',
       ],
       ps: 'P.S. Per chi controlli i modelli: un cliente, un BEP, il tuo controllo qualità? Cambia quali regole contano.',
@@ -206,7 +206,7 @@ const it: LangPack = {
       pre: 'Leggere l’Health Score in due minuti, e le tre correzioni da fare prima.',
       open: [
         'Hai appena validato il tuo primo modello qui. Grazie per averlo provato su un file vero.',
-        'Il numero in alto è un riassunto, non un voto. Viene da 44 regole che sono girate sul tuo modello, nel tuo browser.',
+        'Il numero in alto è un riassunto, non un voto. Viene da 45 regole che sono girate sul tuo modello, nel tuo browser.',
         'La parte utile è sotto: quali regole falliscono, e su quanti elementi.',
       ],
       stepsTitle: 'Due minuti, oggi:',
@@ -313,7 +313,7 @@ const it: LangPack = {
       stepsTitle: 'Cosa c’è:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} al mese.', text: 'Per una persona. Oppure {{price.pro.yearly}} all’anno, cioè {{price.pro.perMonthYearly}} al mese.' },
-        { lead: 'Progetto, {{price.project.monthly}} al mese.', text: 'Per progetto attivo, 5 postazioni incluse, subappaltatori gratis. {{price.project.perMonthYearly}} al mese con l’annuale.' },
+        { lead: 'Progetto, {{price.project.monthly}} al mese.', text: 'Per tutta l’azienda: tutti i progetti e 5 postazioni inclusi, subappaltatori gratis. {{price.project.perMonthYearly}} al mese con l’annuale.' },
         { lead: 'Condizioni da fondatore.', text: 'I primi 10 clienti di Progetto o Organizzazione hanno il 30 % di sconto per 12 mesi.', link: { label: 'Vedi i piani', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabella riepilogativa con quattro file IFC, il loro Health Score, gli esiti su IDS e nome file e i pulsanti accetta e respingi', caption: 'Quattro invii rispetto a un solo pacchetto: uno lo rispetta, due falliscono l’IDS, uno fallisce il nome file.' },

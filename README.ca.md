@@ -57,7 +57,7 @@ Sense compte. Sense configurar cap ruleset. Sense límit de mida. Els teus model
 - [Stack tècnic](#stack-tècnic)
 - [Primers passos](#primers-passos)
 - [Estructura del projecte](#estructura-del-projecte)
-- [Les 44 regles de validació](#les-44-regles-de-validació)
+- [Les 45 regles de validació](#les-45-regles-de-validació)
 - [Com contribuir](#com-contribuir)
 - [Roadmap](#roadmap)
 - [Llicència — open core](#llicència--open-core)
@@ -85,7 +85,7 @@ La majoria d'eines de validació IFC tenen almenys un d'aquests punts de fricci�
 
 | Capacitat | Què obtens |
 |---|---|
-| **IFC Health Check** | 44 regles de validació, transmeses en directe des d'un Web Worker, resumides en un únic **Health Score (0–100)**. |
+| **IFC Health Check** | 45 regles de validació, transmeses en directe des d'un Web Worker, resumides en un únic **Health Score (0–100)**. |
 | **buildingSMART IDS** | Carrega un fitxer `.ids` i comprova el model contra una Information Delivery Specification — cobertura completa de les facetes d'IDS 1.0, validada contra els casos de prova oficials de buildingSMART. Aprovat/fallit per especificació, exportació a JSON/CSV/HTML/BCF. |
 | **Control de lliuraments** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/): qui rep defineix un paquet de requisits i envia un enllaç; els proveïdors deixen anar els seus IFC, veuen què han de corregir i retornen un informe que el receptor pot tornar a comprovar. Acceptar / rebutjar i exportar a CSV / PDF / BCF. Tot al navegador. |
 | **Editor visual d'IDS** | Escriu especificacions IDS 1.0 sense XML: totes les facetes, cardinalitat, restriccions de valor, plantilles, suggeriments apresos d'un model i vista prèvia en directe d'aprovat/fallat contra un IFC de referència. Exporta a `.ids`. |
@@ -134,7 +134,7 @@ Cada model rep un únic número de **0 a 100** — una puntuació logarítmica d
 
 ```mermaid
 flowchart LR
-    A[Fitxer IFC] --> B[44 regles en<br/>un Web Worker]
+    A[Fitxer IFC] --> B[45 regles en<br/>un Web Worker]
     B --> C{Problemes trobats}
     C -->|ponderats per severitat| D[Health Score<br/>0 – 100]
     D --> E[Enllaç per compartir<br/>sense pujada]
@@ -163,7 +163,7 @@ flowchart TD
 
         subgraph WORKERS["Web Workers (WebAssembly)"]
             PARSE["ifc-parser.worker<br/>IFC → fragments"]
-            VALID["validator.worker<br/>44 regles + arbre espacial"]
+            VALID["validator.worker<br/>45 regles + arbre espacial"]
             EXPORT["export.worker<br/>aplica diffs → IFC"]
             IDS["ids.worker<br/>comprovació IDS 1.0"]
             BCF["bcf-parser.worker<br/>import BCF"]
@@ -234,7 +234,7 @@ Cada missatge de worker es valida en temps d'execució amb esquemes [Zod](https:
 | Estat | Zustand 5 (13 stores: model, scene, validation, editor, ui, takeoff, toast, bcf, ids, geo, waiver, capture, presentation) |
 | IDS | Motor IDS 1.0 en TS pur + worker web-ifc dedicat (`src/lib/ids/`, `ids.worker.ts`) |
 | GIS / mapa base | [3d-tiles-renderer](https://github.com/NASA-AMMOS/3DTilesRendererJS) (tiles dins l'escena three.js) — només mode Mapa |
-| Validació | Web Worker — 44 regles, transmeses via `postMessage` |
+| Validació | Web Worker — 45 regles, transmeses via `postMessage` |
 | Seguretat en runtime | Esquemes Zod a cada frontera de worker |
 | Llistes virtualitzades | @tanstack/react-virtual |
 | i18n | i18next (10 idiomes) |
@@ -296,7 +296,7 @@ Documents de referència que aprofundeixen: [`ARCHITECTURE.md`](ARCHITECTURE.md)
 
 ---
 
-## Les 44 regles de validació
+## Les 45 regles de validació
 
 Les regles s'executen a `src/workers/validator.worker.ts`, controlades per un `RulesConfig`, agrupades per generació:
 
@@ -322,9 +322,9 @@ Les regles s'executen a `src/workers/validator.worker.ts`, controlades per un `R
 </details>
 
 <details>
-<summary><b>Geometria i integritat de plantes — 6 regles</b></summary>
+<summary><b>Geometria i integritat de plantes — 7 regles</b></summary>
 
-`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP`
+`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP` · `RULE_NO_GEOMETRY`
 
 </details>
 
@@ -341,7 +341,7 @@ Les contribucions són benvingudes — especialment noves regles de validació, 
 3. Connecta-la al bloc de dispatch `runAllRules`
 4. Afegeix les cadenes i18n a `RULE_TRANSLATIONS` a `src/types/index.ts`
 5. Defineix `DEFAULT_RULES[RULE_ID] = true` (o `false` si és opt-in)
-6. Actualitza el nombre de regles al copy que esmenta "44 regles" (`index.html`, `README*.md`, `src/seo/config.ts`, les landings a `public/*`)
+6. Actualitza el nombre de regles al copy que esmenta "45 regles" (`index.html`, `README*.md`, `src/seo/config.ts`, les landings a `public/*`)
 
 **Afegir una traducció:** copia `src/locales/en/` a una nova carpeta d'idioma, tradueix els valors JSON i registra l'idioma a `src/i18n/config.ts`. Les traduccions d'aquest README també són benvingudes — respecta el nom (`README.<lang>.md`) i afegeix un enllaç a la fila d'idiomes de dalt.
 
@@ -351,7 +351,7 @@ Les contribucions són benvingudes — especialment noves regles de validació, 
 
 ## Roadmap
 
-El producte és tècnicament madur (visor multi-model, validador de 44 regles, editor no destructiu, BCF, 10 idiomes). El pla cap endavant està **liderat per la distribució**, no per les features:
+El producte és tècnicament madur (visor multi-model, validador de 45 regles, editor no destructiu, BCF, 10 idiomes). El pla cap endavant està **liderat per la distribució**, no per les features:
 
 - **Taula de remediació** — contingut determinista "com arreglar això a Revit / ArchiCAD / Tekla" per regla, escrit en i18n (sense IA, sense servidor).
 - **Informes rastrejables** — moure l'enllaç compartit d'un hash d'URL a una ruta edge stateless perquè els informes es despleguin a xarxes/cercadors (el model continua sense sortir del navegador).
@@ -385,7 +385,7 @@ Detalls a [ifcvieweronline.eu/pricing/](https://www.ifcvieweronline.eu/pricing/)
 | Component | Llicència |
 |---|---|
 | Visor IFC (renderitzat Three.js, integració WASM) | **MIT** |
-| Validador (44 regles, Web Worker) | **MIT** |
+| Validador (45 regles, Web Worker) | **MIT** |
 | Motor IDS 1.0 + worker | **MIT** |
 | GIS / mode Mapa 3D | **MIT** |
 | Editor no destructiu (diffs, undo/redo, export IFC) | **MIT** |

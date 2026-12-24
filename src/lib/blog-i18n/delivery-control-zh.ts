@@ -89,7 +89,7 @@ const T: DeliveryControlText = {
     relReview: '预览中的接收工作区：面向整个团队的收件箱、决定和日志。',
     relCriteria: '如何在第一次交付前写出双方都认可的验收标准。',
     relIds: '一份今天就能发给分包商的简短 IDS，附示例文件。',
-    toolWhy: '用全部 44 条规则检查单个模型，并在 3D 中查看每个问题。',
+    toolWhy: '用全部 45 条规则检查单个模型，并在 3D 中查看每个问题。',
   },
   ids: {
     title: '一份分包商真正能满足的 IDS（附示例文件）',
@@ -172,7 +172,7 @@ const T: DeliveryControlText = {
     relGuide: 'IDS 是什么、六种 facet 如何工作，以及最常见的错误。',
     relLocal: '不上传模型，对每次交付运行 IDS。',
     relWalk: '把 IDS 放进要求包发出，并检查收回的文件。',
-    toolWhy: '验证器也能运行 IDS 文件，并同时执行 44 条质量规则。',
+    toolWhy: '验证器也能运行 IDS 文件，并同时执行 45 条质量规则。',
   },
   handover: {
     title: 'ISO 19650 下的 IFC 移交验收：接收方检查清单',
@@ -340,7 +340,7 @@ const T: DeliveryControlText = {
     relExport: '随 IFC 还应移交哪些资料，接收方才能核实交付。',
     relHandover: '接收方在移交时逐项完成的检查清单。',
     relWalk: '一步步设置要求包并检查提交的文件。',
-    toolWhy: '用全部 44 条规则检查一个模型，并导出完整的验证报告。',
+    toolWhy: '用全部 45 条规则检查一个模型，并导出完整的验证报告。',
   },
 }
 

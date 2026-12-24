@@ -44,7 +44,7 @@ function StatusTag({ status }: { status: FeatureStatus }) {
 function priceLine(p: PlanDef, period: 'monthly' | 'yearly'): string {
   if (p.monthlyEur === null) return p.fromEur ? `from ${EUR(p.fromEur)} / year` : 'Contact us'
   if (p.monthlyEur === 0) return '€0, forever'
-  const unit = p.unit === 'project' ? ' per project' : ''
+  const unit = p.unit === 'company' ? ' per company, all projects' : ''
   const v = period === 'yearly' ? (p.yearlyEur ?? 0) / 12 : p.monthlyEur
   return `${EUR(Math.round(v * 100) / 100)}${unit} / month${period === 'yearly' ? ', billed yearly' : ''}`
 }
@@ -118,7 +118,7 @@ function Overview() {
               {p.extends && (own.length > 0 || p.key === 'enterprise') && <p className="text-[12px] text-[var(--text-faint)] mt-3">Everything in {planDef(p.extends).name}{p.key === 'enterprise' ? ', across the portfolio, plus SSO, DPA and on-premise' : ', plus:'}</p>}
               <ul className="mt-2 space-y-1.5 text-[12.5px] flex-1">
                 {(p.key === 'free'
-                  ? ['Viewer, measure, section, federation', 'Health Score, 44 rules, IDS 1.0', 'Requirements links and delivery report', 'Unlimited client SDK and embeds']
+                  ? ['Viewer, measure, section, federation', 'Health Score, 45 rules, IDS 1.0', 'Requirements links and delivery report', 'Unlimited client SDK and embeds']
                   : own.slice(0, 6).map((f) => f.title)
                 ).map((t) => <li key={t} className="flex gap-1.5"><Check size={13} className="mt-[2px] shrink-0 text-[var(--text-faint)]" aria-hidden />{t}</li>)}
               </ul>
@@ -211,13 +211,11 @@ function Quotas({ plan }: { plan: PlanDef }) {
 }
 
 function ReceptionPage() {
-  const [projects, setProjects] = useState(3)
-  const cost = projects * PRICES.project.monthly
   return (
     <>
       <PlanPage plan="reception" kicker="Project · for teams and whoever receives models" title="Only what complies reaches you. And you know which supplier delivers well."
         body="Publish your requirements as a link for tenders and contracts. Suppliers check and fix against it for free, in their browser. You receive each delivery with its check report, accept or reject with a reason, and keep a sealed register."
-        proof={[{ label: `from, per active project a month, up to ${planDef('reception').quotas.suppliers} suppliers`, value: EUR(planDef('reception').fromEur ?? 0) }, { label: 'unlimited suppliers', value: EUR(RECEPTION_UNLIMITED_EUR) }, { label: 'suppliers never pay to deliver', value: '€0' }]} />
+        proof={[{ label: `a month for your company, all its projects included, up to ${planDef('reception').quotas.suppliers} suppliers in each`, value: EUR(planDef('reception').fromEur ?? 0) }, { label: 'unlimited suppliers', value: EUR(RECEPTION_UNLIMITED_EUR) }, { label: 'suppliers never pay to deliver', value: '€0' }]} />
       <h2 className="text-[18px] font-semibold mt-12 mb-3">How it works</h2>
       <ol className="grid gap-3 md:grid-cols-4 text-[13px]">
         {['You publish requirements: IDS, rules, minimum score, naming — as a link and QR.', 'Each supplier opens the link, checks the model and fixes it in their browser, free.', 'They deliver to your inbox with the report, and the delivery is sealed.', 'You accept or reject with a reason. Their record updates on its own.'].map((s, i) => (
@@ -225,10 +223,7 @@ function ReceptionPage() {
         ))}
       </ol>
       <div className="rounded-[12px] border border-[var(--border)] p-5 mt-8">
-        <label className="block text-[13.5px] font-medium">Active projects <span className="tabular-nums">{projects}</span>
-          <input type="range" min={1} max={10} value={projects} onChange={(e) => setProjects(Number(e.target.value))} className="w-full mt-2 accent-[var(--accent)]" />
-        </label>
-        <p className="text-[14px] mt-3 tabular-nums">{EUR(cost)} a month{cost > RECEPTION_UNLIMITED_EUR ? ` — the unlimited tier at ${EUR(RECEPTION_UNLIMITED_EUR)} is cheaper` : ''}.</p>
+        <p className="text-[14px] tabular-nums">One project or ten: {EUR(PRICES.project.monthly)} a month. The {PRICES.project.seats} seats, the storage and the checks are shared between them.</p>
       </div>
     </>
   )
