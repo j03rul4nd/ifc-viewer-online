@@ -9,6 +9,8 @@ import type { Decision, Print } from '../../../../../lib/workspace/decide/types'
 import { classText } from '../viewer/clash-strings'
 import { roundFromPath } from '../view'
 import { newIssue } from '../../../../../lib/workspace/issues/model'
+import { asksText } from '../asks-text'
+import { roundT } from '../strings'
 import { reasonsOf, untouched } from './act'
 import { byText, decidedIn, doneText } from './decided'
 import { afterDoing, keepOrder, nextLeft, startAt, tallyOf } from './list'
@@ -26,6 +28,13 @@ const item = (o: Partial<ReviewItem> = {}): ReviewItem => ({
 const input = (o: Partial<ReviewInput> = {}): ReviewInput => ({
   project: { id: 'p', name: 'P', deliveries: [{ id: 'v1', label: 'v1' }, { id: 'v2', label: 'v2' }] }, delivery: { id: 'v2', label: 'v2' }, round: { id: 'v2', fromId: 'v1', items: [], proposals: [], model: { changes: [] } }, clashes: null, trend: null, issues: [], decisions: [], today: '2026-12-24', ...o,
 } as unknown as ReviewInput)
+
+it('outside, what was put off is counted apart, as inside', () => {
+  const asks = { back: 0, due: 0, changed: 0, data: 0, causes: 2, close: 0, unknown: 0, unsure: 0 }, es = ((t: string, v?: Record<string, unknown>) => roundT('es', t, v)) as Parameters<typeof asksText>[0]
+  const done = [{ done: { by: 'Ana', what: 'accept' } }, { done: { by: 'Ana', what: 'later' } }], open = [{}, {}]
+  expect(asksText(es, 'es', asks, tallyOf([...done, ...open], 'v2'))).toBe('1 de 4 decisiones tomadas · 1 para más tarde · por decidir: 2 de choques')
+  expect(asksText(es, 'es', { ...asks, causes: 0 }, tallyOf(done, 'v2'))).toBe('1 de 2 decisiones tomadas · 1 para más tarde')
+})
 
 it('taking back an assignment never takes with it what the other person answered', () => {
   const i = newIssue({ title: 'x', projectId: 'p', assignee: 'Marta' }, 1, 'Clara')!

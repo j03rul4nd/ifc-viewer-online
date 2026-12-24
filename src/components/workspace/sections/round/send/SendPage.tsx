@@ -12,10 +12,12 @@ import { issuesBlocked, useIssues } from '../../../../../lib/workspace/issues/st
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
 import type { Round } from '../../../../../lib/workspace/round/types'
 import { upToDate } from '../../../../../lib/workspace/round-clash/follow'
+import { depthsOf } from '../../../../../lib/workspace/decide/worst'
 import { gather } from '../../../../../lib/workspace/round-send/gather'
 import { versionName } from '../../../../../lib/workspace/round-send/name'
 import { partNames, partsBcf } from '../../../../../lib/workspace/round-send/parts'
 import { parcels as parcelsOf } from '../../../../../lib/workspace/round-send/send'
+import { useClashRun } from '../clash/session'
 import { newest, roundPath, sortProposals } from '../view'
 import Assign from './Assign'
 import ClientMinutes, { type Paper } from './ClientMinutes'
@@ -29,7 +31,7 @@ export default function SendPage({ round, project, d }: { round: Round; project:
   const { s, tr, lang } = useS(), issues = useIssues(), h = useRef<HTMLHeadingElement>(null), paper = useRef<(() => Paper) | null>(null)
   const [out, setOut] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false)
   useEffect(() => { h.current?.focus({ preventScroll: true }); h.current?.scrollIntoView({ block: 'nearest' }) }, [])
-  const list = useMemo(() => (issues ? parcelsOf({ project, round, issues }) : []), [issues, project, round]), open = useUndecided({ project, delivery: d, round, issues })
+  const { run } = useClashRun(project, d.id), list = useMemo(() => (issues ? parcelsOf({ project, round, issues, depths: depthsOf(issues, run) }) : []), [issues, project, round, run]), open = useUndecided({ project, delivery: d, round, issues })
   // Read as none, it would be said that nobody has anything open.
   const blind = !!issues && issuesBlocked()
   const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(upToDate(round, project).proposals).fixed.length, old = !newest(project).some((x) => x.id === d.id)

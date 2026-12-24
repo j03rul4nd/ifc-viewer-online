@@ -50,7 +50,8 @@ import RoundMarks, { OtherMark, type Marks } from './RoundMarks'
 import { useFolder } from './SectionLinks'
 import { session, useLines } from './session'
 import { form, many, useR } from './strings'
-import { asksOf, decidedOf, ORDER, whyOf } from './today'
+import { tallyOf } from './review/list'
+import { asksOf, ORDER, whyOf } from './today'
 import { roundPath } from './view'
 import { chainText, linesText } from './words'
 
@@ -70,7 +71,7 @@ function Discipline({ v, first }: { v: VersionRead; /** The one that asks for mo
   const says = again || making ? r('Comparing it…') : state === 'unread' ? r('This browser does not let us read what is kept here')
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
       : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser')
-        : asksText(r, lang, asksOf(v), decidedOf(v)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
+        : asksText(r, lang, asksOf(v), tallyOf(v.left, d.label)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
   const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : state === 'lost' ? tx('Open') : r('See the round')
   const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(state === 'lost' ? roundPath(p.id, d.id) : reviewPath(p.id, d.id))))
   const name = [chainText(r, p, d), d.label].filter(Boolean).join(' · ')
@@ -102,7 +103,7 @@ function Clashes({ p, c }: { p: Project; c: ClashRead }) {
   return (
     <div data-testid="project-clashes" data-state={c.state} className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] items-start">
       <div className="min-w-0"><h3 className="text-[15px] font-medium">{r('Clashes between disciplines')}</h3><p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{says}</p></div>
-      {c.state !== 'unread' && <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" onClick={() => openWorkspace(`${reviewPath(p.id, c.deliveryId)}?view=clashes`)}>{act}</Quiet>}
+      {c.state !== 'unread' && <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" onClick={() => openWorkspace(`${roundPath(p.id, c.deliveryId)}?view=clashes`)}>{act}</Quiet>}
     </div>
   )
 }
