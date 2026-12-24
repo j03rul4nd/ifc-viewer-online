@@ -25,10 +25,12 @@ export interface Fit {
   turn?: number
   /** It fits, and its floors are this much higher (or lower): metres. */
   floors?: number
+  /** The move may be off by this much, in metres: another place nearby is nearly as good. */
+  slack?: number
   /** Nothing is against it: it has no walls or posts to be compared, and that proof is missing. */
   likely?: boolean
 }
-export interface FitFile extends FitFacts { heights: readonly number[] }
+export interface FitFile extends FitFacts { heights: readonly number[]; /** Somebody moved it: it does not say where the others go. */ moved?: boolean }
 
 /** As the check of the viewer (`ALIGN_TOL_M`), with the millimetres that a drawing has more. */
 export const FIT_M = 0.02
@@ -100,7 +102,7 @@ function facesOf(l: readonly Mark[], turn: number): Map<number, number> {
   }
   return out
 }
-interface Match { /** Metres to add to b. */ at: number; /** How far from what happens by chance. */ sure: number; /** Lines that agree, and what part they are of the one that has less. */ lines: number; part: number }
+interface Match { /** Metres to add to b. */ at: number; /** How far from what happens by chance. */ sure: number; /** Lines that agree, and what part they are of the one that has less. */ lines: number; part: number; /** Metres to another place that is nearly as good. */ slack: number }
 const REACH_CM = 500
 /** Two buildings that are one have their faces on the same lines: moved a little, they agree much less. */
 function linesStep(a: readonly Mark[], b: readonly Mark[], turn: number): { best: Match; zero: Match } | null {
@@ -112,17 +114,18 @@ function linesStep(a: readonly Mark[], b: readonly Mark[], turn: number): { best
   const match = (i: number): Match => {
     const at = i - REACH_CM, hit = near.filter(([k]) => p.has(k + at) || p.has(k + at - 1) || p.has(k + at + 1)), lines = hit.map(([k]) => k).sort((x, y) => x - y).filter((k, n, l) => !n || k - l[n - 1] > 2).length, sum = (l: Iterable<number>): number => { let n = 0; for (const v of l) n += v; return n }
     const back = [...p].filter(([k]) => q.has(k - at) || q.has(k - at - 1) || q.has(k - at + 1))
-    return { at: at / 100, sure: sure(i), lines, part: Math.max(sum(hit.map((h) => h[1])) / sum(q.values()), sum(back.map((h) => h[1])) / sum(p.values())) }
+    let slack = 0; for (let k = 0; k < much.length; k++) if (Math.abs(k - i) > 2 && much[k] >= much[i] * 0.85) slack = Math.max(slack, Math.abs(k - i) / 100)
+    return { at: at / 100, sure: sure(i), slack, lines, part: Math.max(sum(hit.map((h) => h[1])) / sum(q.values()), sum(back.map((h) => h[1])) / sum(p.values())) }
   }
   const z = [REACH_CM, REACH_CM - 1, REACH_CM + 1].reduce((m, i) => (much[i] > much[m] ? i : m))
-  return { best: match(top), zero: match(z) }
+  return { best: match(top), zero: { ...match(z), sure: much[z] >= much[top] * 0.9 ? sure(z) : 0 } }
 }
 
-interface InPlan { proofs: FitProof[]; dx: number; dy: number; /** How much is behind it. */ weight: number; dz: number | null }
+interface InPlan { proofs: FitProof[]; dx: number; dy: number; /** How much is behind it. */ weight: number; dz: number | null; /** Metres that this may be off. */ slack?: number }
 /** At the place where they are given: nothing was looked for, so less is needed. */
 const agrees = (m: Match): boolean => m.sure >= 3.5 && m.lines >= 5 && m.part >= 0.2
 /** Found by looking in a thousand places: chance also finds things there. */
-const stands = (m: Match): boolean => m.sure >= 6 && m.lines >= 8 && m.part >= 0.35
+const stands = (m: Match): boolean => m.sure >= 6 && m.lines >= 8 && m.part >= 0.35 && m.slack <= 0.3
 /** What is drawn in both says that b, as it is given, is where it should be, or this far. */
 function inPlan(a: readonly Mark[], b: readonly Mark[], turn: number): { here: InPlan | null; there: InPlan | null } {
   const c = postStep(a, b), w = pieceStep(a, b), u = linesStep(a, b, turn), v = linesStep(a, b, turn + 90), here: InPlan = { proofs: [], dx: 0, dy: 0, weight: 0, dz: null }
@@ -134,10 +137,10 @@ function inPlan(a: readonly Mark[], b: readonly Mark[], turn: number): { here: I
   const there: InPlan[] = []
   if (c && c.n >= Math.max(5, c.of * 0.5) && c.n - c.next >= Math.max(2, c.n * 0.08)) there.push({ proofs: ['columns'], dx: c.x, dy: c.y, weight: c.n, dz: null })
   if (w && w.n >= 5 && w.n >= w.next * 1.5) there.push({ proofs: ['pieces'], dx: w.x, dy: w.y, weight: w.n, dz: w.dz })
-  if (u && v && stands(u.best) && stands(v.best)) { const r = rad(turn), [x, y] = [u.best.at, v.best.at]; there.push({ proofs: ['lines'], dx: x * Math.cos(r) - y * Math.sin(r), dy: x * Math.sin(r) + y * Math.cos(r), weight: u.best.sure + v.best.sure, dz: null }) }
+  if (u && v && stands(u.best) && stands(v.best)) { const r = rad(turn), [x, y] = [u.best.at, v.best.at]; there.push({ proofs: ['lines'], dx: x * Math.cos(r) - y * Math.sin(r), dy: x * Math.sin(r) + y * Math.cos(r), weight: u.best.sure + v.best.sure, dz: null, ...(u.best.slack || v.best.slack ? { slack: Math.hypot(u.best.slack, v.best.slack) } : {}) }) }
   there.sort((p, q) => q.weight - p.weight)
   const best = there[0]; if (!best) return { here: null, there: null }
-  for (const o of there.slice(1)) if (Math.hypot(o.dx - best.dx, o.dy - best.dy) <= 0.05) { best.proofs.push(...o.proofs); best.weight += o.weight; best.dz ??= o.dz }
+  for (const o of there.slice(1)) if (Math.hypot(o.dx - best.dx, o.dy - best.dy) <= 0.05) { best.proofs.push(...o.proofs); best.weight += o.weight; best.dz ??= o.dz; if (o.proofs[0] !== 'lines') delete best.slack }
   return { here: null, there: best }
 }
 
@@ -216,7 +219,7 @@ export function fitOf(a: FitFile, b: FitFile): Fit {
   }
   if (best) {
     const dz = best.plan.dz ?? (Math.abs(off) > FLOOR_M ? off : 0), move = tidy(central({ ...best.p, dz: Math.abs(dz) > FIT_M ? dz : 0 }, b)), e = ends(move, best.plan)
-    return { say: far > APART_M ? 'apart' : best.p.turnDeg ? 'turned' : 'moved', ...e, ...(far > APART_M ? { far } : {}), ...(best.p.turnDeg ? { turn: -best.p.turnDeg } : {}) }
+    return { say: far > APART_M ? 'apart' : best.p.turnDeg ? 'turned' : 'moved', ...e, ...(far > APART_M ? { far } : {}), ...(best.p.turnDeg ? { turn: -best.p.turnDeg } : {}), ...(best.plan.slack ? { slack: best.plan.slack } : {}) }
   }
   if (far > APART_M) return { say: 'apart', move: map && tidy(map), proofs: map ? ['said'] : [], far }
   // Its walls run another way, and nothing else says where it goes.
@@ -228,6 +231,8 @@ export function fitOf(a: FitFile, b: FitFile): Fit {
   if (turns && !turn) proofs.push('turn')
   return { say: 'unknown', move: null, proofs, ...(proofs.length >= 2 && within && said !== false && !(drawn(a) && drawn(b)) ? { likely: true } : {}), ...(off && Math.abs(off) <= FLOOR_M ? { floors: -off } : {}) }
 }
+/** One after the other, told as one. */
+export function andThen(p: Placing, q: Placing): Placing { const [x, y] = placed(q, p.pivot[0] + p.dx, p.pivot[1] + p.dy); return tidy({ dx: x - p.pivot[0], dy: y - p.pivot[1], dz: p.dz + q.dz, turnDeg: p.turnDeg + q.turnDeg, pivot: p.pivot }) }
 /** The same move told around the middle of the file, so that its numbers are the ones that are seen. */
 function central(p: Placing, b: FitFile): Placing {
   if (!p.turnDeg || !b.box) return p
@@ -240,7 +245,7 @@ function central(p: Placing, b: FitFile): Placing {
 export interface FitOne extends Fit { /** Index of the file it was looked at with; −1: it is the one the others are compared with. */ with: number }
 /** Of several files, whatever the order they come in: the biggest group that fits together, and what happens to each of the others. */
 export function fitAll(files: readonly FitFile[]): { of: number; each: FitOne[] } {
-  const order = files.map((_, i) => i).sort((p, q) => Number(!!sizeOf(files[p])) - Number(!!sizeOf(files[q])) || files[q].marks.length - files[p].marks.length || files[q].elements - files[p].elements || JSON.stringify(files[p].box).localeCompare(JSON.stringify(files[q].box)))
+  const order = files.map((_, i) => i).sort((p, q) => Number(!!files[p].moved) - Number(!!files[q].moved) || Number(!!sizeOf(files[p])) - Number(!!sizeOf(files[q])) || files[q].marks.length - files[p].marks.length || files[q].elements - files[p].elements || JSON.stringify(files[p].box).localeCompare(JSON.stringify(files[q].box)))
   const each: FitOne[] = files.map(() => ({ say: 'unknown', move: null, proofs: [], with: -1 }))
   if (!files.length) return { of: -1, each }
   // Every two of them, the first of the order as the one that stays.
@@ -253,7 +258,7 @@ export function fitAll(files: readonly FitFile[]): { of: number; each: FitOne[] 
   }
   // Of two groups as big, the one that the others contradict less.
   const pair = (i: number, j: number): Fit => (at(i) < at(j) ? look(i, j) : look(j, i)), odds = (g: number[]): number => order.filter((j) => !g.includes(j) && g.some((i) => !['unknown', 'fits'].includes(pair(i, j).say))).length
-  const most = Math.max(...groups.map((g) => g.length)), main = groups.filter((g) => g.length === most).map((g) => ({ g, n: groups.length > 1 ? odds(g) : 0 })).reduce((m, x) => (x.n < m.n ? x : m)).g, of = main[0], rank = (f: Fit): number => (f.say === 'units' ? 6 : f.move ? 5 + f.proofs.length / 10 : f.say === 'unknown' ? (f.likely ? 3 : 1) + f.proofs.length / 10 : 2)
+  const most = Math.max(...groups.map((g) => g.length)), main = groups.filter((g) => g.length === most).map((g) => ({ g, n: groups.length > 1 ? odds(g) + (g.every((i) => files[i].moved) ? files.length : 0) : 0 })).reduce((m, x) => (x.n < m.n ? x : m)).g, of = main[0], rank = (f: Fit): number => (f.say === 'units' ? 6 : f.move ? 5 + f.proofs.length / 10 : f.say === 'unknown' ? (f.likely ? 3 : 1) + f.proofs.length / 10 : 2)
   each[of] = { say: 'fits', move: null, proofs: [], with: -1 }
   // Not in the group: the word of the one that has most to say. A file that is out too may say it, and then never the other way round.
   // First the ones that nothing is against: of two that do not agree, the one out of place is the one that is alone.

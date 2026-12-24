@@ -69,7 +69,7 @@ export function useModels(project: Project, /** Null: they are still being read.
       return standingOf(p, { id: d.id, facts: files[i] }, fileOf(kept.get(p.from)), files.filter((f, k): f is FitFile => !!f && k !== i && !positions.has(streamOf(versions[k]))))
     })
     const moves = new Map(versions.flatMap((d, i) => { const p = positions.get(streamOf(d)); return p && standing[i] === 'used' ? [[streamOf(d), p] as const] : [] })), got = new Map([...raw].map(([id, m]) => { const d = versions.find((x) => x.id === id), p = d && moves.get(streamOf(d)); return [id, p && typeof m === 'object' ? placedModel(m, p) : m] as const }))
-    const put = versions.map((d) => fileOf(got.get(d.id))), has = put.flatMap((f, i) => (f ? [i] : [])), all = whole && has.length > 1 ? fitAll(has.map((i) => put[i]!)) : null
+    const put = versions.map((d) => { const f = fileOf(got.get(d.id)), p = moves.get(streamOf(d)); return f && p && (p.dx || p.dy || p.dz || p.turnDeg) ? { ...f, moved: true } : f }), has = put.flatMap((f, i) => (f ? [i] : [])), all = whole && has.length > 1 ? fitAll(has.map((i) => put[i]!)) : null
     const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), fit = all && k >= 0 ? all.each[k] : null; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], lost: files[i]?.lost ?? [] } })
     return { versions, raw, got, move: (s) => moves.get(s) ?? null, seats, whole, reading }
   }, [versions, raw, positions, kept, olds, whole, reading])

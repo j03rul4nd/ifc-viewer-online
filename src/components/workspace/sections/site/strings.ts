@@ -8,6 +8,7 @@ import { LANGS, type Jt } from '../projects/strings'
 import { many as manyOf } from '../round/strings'
 
 const SHEET = `
+It may be off by {{m}}: look at it once it is there.|Puede fallar en {{m}}: míralo cuando esté colocado.|Pot fallar en {{m}}: mira-ho quan estigui col·locat.|L’écart peut atteindre {{m}} : vérifiez une fois placé.|Es kann um {{m}} abweichen: Prüfen Sie es, wenn es platziert ist.|Può sbagliare di {{m}}: controllalo una volta posizionato.|Pode falhar em {{m}}: vê quando estiver colocado.|{{m}}ずれる可能性があります。配置後に確認してください。|可能有 {{m}} 的偏差：放置后请查看。|อาจคลาดเคลื่อน {{m}} วางแล้วโปรดตรวจดู
 the posts|los pilares|els pilars|les poteaux|die Stützen|i pilastri|os pilares|柱|柱子|เสา
 walls and slabs that both have|muros y forjados que tienen los dos|murs i forjats que tenen tots dos|des murs et dalles présents dans les deux|Wände und Decken, die beide haben|muri e solai presenti in entrambi|paredes e lajes que ambos têm|両方にある壁とスラブ|两者都有的墙和楼板|ผนังและพื้นที่มีในทั้งสอง
 the lines of the walls|las líneas de los muros|les línies dels murs|les lignes des murs|die Fluchten der Wände|le linee dei muri|as linhas das paredes|壁の線|墙线|แนวผนัง

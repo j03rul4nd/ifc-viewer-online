@@ -77,7 +77,7 @@ const blank = (name: string, z: number | null): Level => ({ use: 'level', name, 
 /** `used`: the old texts that some record has, also the ones that were undone. */
 export function levelsOf(projectId: string, rows: readonly Row[], files: readonly LevelFile[], used: ReadonlySet<string>, /** Of them, the names and levels that count now: one that no file has is only shown for these. */ live: ReadonlySet<string> = used): Levels {
   const all = new Map<string, Level>(), saved = new Map<string, Level>()
-  for (const r of rows) if (r.kind === 'level') { const v = valueOf(r); if (v) { const l = { ...blank('', null), ...v, keys: [...(v.keys ?? [])] }; all.set(r.id, l); saved.set(r.id, { ...l, keys: [...l.keys] }) } }
+  for (const r of rows) if (r.kind === 'level') { const v = valueOf(r as Row<'level'>); if (v) { const l = { ...blank('', null), ...v, keys: [...(v.keys ?? [])] }; all.set(r.id, l); saved.set(r.id, { ...l, keys: [...l.keys] }) } }
   const first = !all.size, old = floorsOf(files.map((f) => f.storeys)), mine: Array<Map<CountedStorey, string>> = files.map(() => new Map())
   const add = (id: string, k: LevelKey): void => { const l = all.get(id)!, at = l.keys.find((x) => x.stream === k.stream && x.key === k.key); if (!at) l.keys.push(k); else if (at.z === null && k.z !== null) at.z = k.z; if (l.z === null && k.z !== null) l.z = k.z }
   const holds = (l: Level, stream: string | null, key: string): boolean => l.keys.some((k) => k.stream === stream && k.key === key)

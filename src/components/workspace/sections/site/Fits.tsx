@@ -2,7 +2,7 @@
 // what is proposed; the rest is one line that opens. Nothing is moved by itself.
 
 import { useState } from 'react'
-import type { FitProof, Placing } from '../../../../lib/evidence/fit'
+import { andThen, type FitProof, type Placing } from '../../../../lib/evidence/fit'
 import { positionId, type Position } from '../../../../lib/evidence/positions'
 import type { Telling } from '../../../../lib/evidence/rows'
 import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
@@ -41,7 +41,9 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
     const f = s.fit!, m = f.move, lines = [t('Hello. We have put {{file}} together with {{other}}.', { file: s.d.fileName, other: s.with?.fileName ?? '' }), says(s), ...(m ? [t('To fit: x {{x}} m, y {{y}} m, z {{z}} m{{turn}}.', { x: num(m.dx), y: num(m.dy), z: num(m.dz), turn: m.turnDeg ? `, ${num(m.turnDeg)}° (x ${num(m.pivot[0])}, y ${num(m.pivot[1])})` : '' })] : []), f.say === 'units' ? t('Could you export it again with its unit of length put right?') : t('Could you export it again with the same origin and the same north?')]
     navigator.clipboard.writeText(lines.join('\n')).then(() => onCopied(true), () => onCopied(false))
   }
-  const cards = seats.filter((s) => s.standing === 'ask' || (s.fit && s.with && s.standing !== 'used' && !['fits', 'unknown'].includes(s.fit.say))), rest = seats.filter((s) => !cards.includes(s) && s.fit)
+  /** What was said by a person that knows the figures, or that looked, is not discussed; what was accepted from here may be told better. */
+  const settled = (s: Seat): boolean => s.standing === 'used' && (!s.fit?.move || s.position?.why === 'seen' || s.position?.why === 'by-hand')
+  const cards = seats.filter((s) => s.standing === 'ask' || (s.fit && s.with && !settled(s) && !['fits', 'unknown'].includes(s.fit.say))), rest = seats.filter((s) => !cards.includes(s) && s.fit)
   const agree = rest.filter((s) => !s.with || s.fit!.say === 'fits' || (s.standing === 'used' && s.position)).length, tall = '!h-[44px] sm:!h-[34px]'
   return <>
     {cards.map((s) => {
@@ -53,9 +55,9 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
             <div className="mt-2.5 flex flex-wrap gap-2">{!still(p) && <Primary className={tall} onClick={() => put(s.d, p, p.why, t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('Use the same')}</Primary>}<Quiet className={tall} onClick={() => inPlace(s)}>{t('Leave it as in its file')}</Quiet></div>
           </> : <>
             <p className="font-medium">{says(s)}</p>
-            <p className="mt-1 text-[13px] text-[var(--text-dim)]">{s.fit!.say === 'units' ? t('Moving it does not mend it: its author has to export it with the right unit.') : m ? t('{{how}}, it fits: {{what}} agree.', { how: capital(how(m)), what: proofs(s) }) : s.fit!.say === 'turned' ? t('It may also be another building. Nothing drawn in both says where it goes.') : t('Nothing drawn in both says where it goes.')}</p>
+            <p className="mt-1 text-[13px] text-[var(--text-dim)]">{s.fit!.say === 'units' ? t('Moving it does not mend it: its author has to export it with the right unit.') : m ? t('{{how}}, it fits: {{what}} agree.', { how: capital(how(m)), what: proofs(s) }) + (s.fit!.slack ? ` ${t('It may be off by {{m}}: look at it once it is there.', { m: dist(s.fit!.slack) })}` : '') : s.fit!.say === 'turned' ? t('It may also be another building. Nothing drawn in both says where it goes.') : t('Nothing drawn in both says where it goes.')}</p>
             {hand === s.d.id ? <Hand first={m ?? { dx: 0, dy: 0, dz: 0, turnDeg: s.fit!.turn ? -s.fit!.turn : 0, pivot: middle(models, s.d) }} onLeave={() => setHand(null)} onPut={(v) => { setHand(null); put(s.d, v, 'by-hand', t('{{b}} is in its new place', { b: name(s.d) })) }} />
-              : <div className="mt-2.5 flex flex-wrap gap-2">{m && <Primary className={tall} onClick={() => put(s.d, m, s.fit!.proofs.join('+'), t('{{b}} is in its new place', { b: name(s.d) }))}>{t('Put it there')}</Primary>}<Quiet className={tall} onClick={() => ask(s)}>{t('Copy a message for its author')}</Quiet>{s.fit!.say !== 'units' && <><Quiet className={tall} onClick={() => setHand(s.d.id)}>{t('Place it with figures')}</Quiet><Quiet className={tall} onClick={() => inPlace(s)}>{t('It is right like this')}</Quiet></>}</div>}
+              : <div className="mt-2.5 flex flex-wrap gap-2">{m && <Primary className={tall} onClick={() => put(s.d, s.standing === 'used' && p ? andThen(p, m) : m, s.fit!.proofs.join('+'), t('{{b}} is in its new place', { b: name(s.d) }))}>{t('Put it there')}</Primary>}<Quiet className={tall} onClick={() => ask(s)}>{t('Copy a message for its author')}</Quiet>{s.fit!.say !== 'units' && <><Quiet className={tall} onClick={() => setHand(s.d.id)}>{t('Place it with figures')}</Quiet><Quiet className={tall} onClick={() => inPlace(s)}>{t('It is right like this')}</Quiet></>}</div>}
           </>}
         </section>
       )
