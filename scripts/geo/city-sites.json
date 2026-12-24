@@ -19,7 +19,10 @@
     "annecy": {"lat": 45.8985, "lon": 6.131},
     "baqueira": {"lat": 42.6995, "lon": 0.9345},
     "soldeu": {"lat": 42.5765, "lon": 1.6675},
-    "courchevel": {"lat": 45.415, "lon": 6.6345}
+    "courchevel": {"lat": 45.415, "lon": 6.6345},
+    "pregerson": {"lat": 33.9286, "lon": -118.281},
+    "porto": {"lat": 41.14, "lon": -8.6094},
+    "rotterdam": {"lat": 51.9093, "lon": 4.4868}
   },
   "sites": {
     "borde-eixample": {"box": "gracia", "lat": 41.3895, "lon": 2.15963, "heading": 270, "what": "Border of the district, Eixample grid: 700 m from the centre, looking out"},
@@ -90,6 +93,9 @@
     "ifc-metro": {"box": "espanya", "lat": 41.375182, "lon": 2.150283, "heading": 340, "dist": {"bird": 60, "mid": 26, "street": 17}, "what": "With --ifc-at: a metro entrance over the mapped mouth and lift of Plaça d'Espanya"},
     "ifc-calle": {"box": "gracia", "lat": 41.391023, "lon": 2.167878, "heading": 45, "dist": {"bird": 90, "mid": 40, "street": 20}, "what": "With --ifc-at: something under Carrer de la Diputació"},
     "ifc-calle2": {"box": "gracia", "lat": 41.389929, "lon": 2.166439, "heading": 45, "dist": {"bird": 80, "mid": 34, "street": 20}, "what": "With --ifc-at: something under the next block of the same street"},
+    "nudo-cinco": {"box": "pregerson", "lat": 33.9286, "lon": -118.281, "heading": 30, "what": "Los Angeles, Pregerson interchange: five levels, long flyover ramps"},
+    "puente-hierro": {"box": "porto", "lat": 41.14, "lon": -8.6094, "heading": 60, "what": "Porto, Dom Luis I: iron arch with a deck on top and another at the bottom"},
+    "puente-atirantado": {"box": "rotterdam", "lat": 51.9093, "lon": 4.4868, "heading": 200, "what": "Rotterdam, Erasmusbrug: cable-stayed, tram and road over the Maas"},
     "ifc-cuesta": {"box": "carmel", "lat": 41.417124, "lon": 2.15792, "heading": 200, "dist": {"bird": 60, "mid": 34, "street": 24}, "what": "With --ifc-at: a building on the slope of El Carmel"},
     "soldeu-estacio": {"box": "soldeu", "lat": 42.57595, "lon": 1.6684, "heading": 200, "dist": {"bird": 130, "mid": 55, "street": 26}, "what": "Soldeu gondola base, close: station, first pylons, ski front"},
     "soldeu-pista": {"box": "soldeu", "lat": 42.5733, "lon": 1.6656, "heading": 200, "dist": {"bird": 1200, "mid": 130, "street": 26}, "what": "Soldeu: the whole slope, and a blue run that winds through the wood"},
