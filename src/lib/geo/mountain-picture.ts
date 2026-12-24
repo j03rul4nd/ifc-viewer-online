@@ -17,10 +17,12 @@ function boxMean(src: Float32Array, size: number, r: number): Float32Array {
     for (let k = -r; k <= r; k++) sum += src[o + cl(k)]
     for (let x = 0; x < size; x++) { mid[o + x] = sum / (2 * r + 1); sum += src[o + cl(x + r + 1)] - src[o + cl(x - r)] }
   }
-  for (let x = 0; x < size; x++) {
-    let sum = 0
-    for (let k = -r; k <= r; k++) sum += mid[cl(k) * size + x]
-    for (let y = 0; y < size; y++) { out[y * size + x] = sum / (2 * r + 1); sum += mid[cl(y + r + 1) * size + x] - mid[cl(y - r) * size + x] }
+  // Down the columns a whole row at a time: one column at a time misses the cache on every step.
+  const sums = new Float64Array(size), n = 2 * r + 1
+  for (let k = -r; k <= r; k++) { const o = cl(k) * size; for (let x = 0; x < size; x++) sums[x] += mid[o + x] }
+  for (let y = 0; y < size; y++) {
+    const o = y * size, add = cl(y + r + 1) * size, drop = cl(y - r) * size
+    for (let x = 0; x < size; x++) { out[o + x] = sums[x] / n; sums[x] += mid[add + x] - mid[drop + x] }
   }
   return out
 }
