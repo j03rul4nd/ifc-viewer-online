@@ -145,6 +145,12 @@ describe('Today', () => {
     // Closed, or of somebody else, there is no message to copy it in.
     expect(waiting(input({ projects: [p], issues: [{ ...answered, status: 'closed' }, { ...answered, guid: 'b', assignee: 'Clara' }], copied: () => '' })).map((w) => w.why)).toEqual([])
   })
+  it('given and not copied: it is said, until the message is; not of oneself, and not what was before the version of now when nobody ever got a list', () => {
+    const at = p.deliveries[p.deliveries.length - 1].at, later = '2027-01-01T10:00:00.000Z', i = { ...issue('a', { assignee: 'Marta' }), created: later, origin: { deliveryId: p.deliveries[0].id, label: 'v1', rule: 'R' } } as unknown as Issue
+    const of = (copied: string, x: Issue = i, me = 'Clara') => waiting(input({ projects: [p], issues: [x], me, copied: () => copied })).map((w) => w.why)
+    expect([of(''), of('2026-12-31T10:00:00.000Z'), of('2027-01-02T10:00:00.000Z'), of('', i, 'marta')]).toEqual([['unsent'], ['unsent'], [], []])
+    expect(of('', { ...i, created: new Date(Date.parse(at) - 1000).toISOString() })).toEqual([])
+  })
   it('given to somebody else after an answer, it says that they do not know until their message is copied', () => {
     const i = issue('a', { assignee: 'Diego', said: [said('not-mine')], events: [{ at: '2026-12-08T10:00:00Z', by: 'Joel', what: 'assignee', to: 'Diego' }] }), of = (copied: string, x = i) => waiting(input({ projects: [p], issues: [x], copied: () => copied })).map((w) => [w.why, w.about === 'replies' && [w.who, w.passed]])
     expect([of(''), of('2026-12-07T10:00:00Z'), of('2026-12-09T10:00:00Z')]).toEqual([[['reply', ['Diego', 1]]], [['reply', ['Diego', 1]]], []])

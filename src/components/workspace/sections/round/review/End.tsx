@@ -1,6 +1,7 @@
 // The end of a review, and the review with nothing in it: what is left, what
 // could not be checked, and one next step. What was put off is not decided.
 
+import type { Next } from './next'
 import type { Checked } from '../../../../../lib/workspace/decide/review'
 import { Primary, Quiet, fmtInt } from '../../../ui'
 import { saidText } from '../send/said'
@@ -27,25 +28,27 @@ export function Gaps({ gaps, w, onDo, searching }: { gaps: readonly Gap[]; w: Wo
   )
 }
 
-export default function End({ label, tally, any, checked, gaps, w, searching, onGap, onBack, onLater, onList, onSend }: {
+export default function End({ label, tally, any, checked, gaps, w, searching, next, onNext, onGap, onBack, onLater, onList, onSend }: {
   label: string; tally: Tally; /** Something was decided, here or in another version. */ any: boolean; checked: Checked; gaps: readonly Gap[]; w: Words; searching: Searching | null
+  /** Another discipline that still asks for something: it comes before sending, because a message has the whole project in it. */ next: Next | null; onNext: () => void
   onGap: (what: NonNullable<Gap['do']>) => void; onBack: () => void; onLater: () => void; onList: () => void; onSend: () => void
 }) {
   const { s } = useS(), { left: open, later, decided } = tally
   // Clashes nobody has looked for can bring more decisions: it is not said that it is over.
   const blind = gaps.some((g) => g.do === 'search')
-  const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : later ? w.n('You have seen them all; {{n}} waits for later/You have seen them all; {{n}} wait for later', later)
-    : decided ? (blind ? w.t('What was checked is decided') : w.t('Everything in {{label}} is decided', { label })) : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
-  const { problems: p, clashes: c } = checked, still = checked.still
-  const seen = [w.n('{{n}} problem/{{n}} problems', p.now), c.state !== 'not-searched' && w.n('{{n}} clash/{{n}} clashes', c.now), p.accepted + c.accepted > 0 && w.n('{{n}} of them accepted/{{n}} of them accepted', p.accepted + c.accepted), p.assigned + c.assigned > 0 && w.n('{{n}} of them with somebody/{{n}} of them with somebody', p.assigned + c.assigned)].filter(Boolean).join(' · ')
+  const { problems: p, clashes: c } = checked, still = checked.still, /** Also what was put off in the review of another discipline. */ put = p.later + c.later
+  const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : later ? w.n('Nothing left to decide now; {{n}} waits for later/Nothing left to decide now; {{n}} wait for later', later)
+    : decided ? (blind ? w.t('What was checked is decided') : put ? w.t('There is nothing left to decide now') : w.t('Everything in {{label}} is decided', { label })) : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
+  const seen = [w.n('{{n}} problem/{{n}} problems', p.now), c.state !== 'not-searched' && w.n('{{n}} clash/{{n}} clashes', c.now), p.accepted + c.accepted > 0 && w.n('{{n}} of them accepted/{{n}} of them accepted', p.accepted + c.accepted), put > 0 && w.n('{{n}} of them for later/{{n}} of them for later', put), p.assigned + c.assigned > 0 && w.n('{{n}} of them with somebody/{{n}} of them with somebody', p.assigned + c.assigned)].filter(Boolean).join(' · ')
   return (
     <div data-testid="review-end" className="max-w-[62ch]">
       <h2 tabIndex={-1} data-review-title className="text-[26px] sm:text-[32px] leading-[1.15] font-semibold tracking-[-0.02em] outline-none [text-wrap:balance]">{title}</h2>
       {open > 0 && later > 0 && <p className="mt-3 text-[15px] leading-relaxed">{w.n('{{n}} more waits for later./{{n}} more wait for later.', later)}</p>}
       <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.t('In this version: {{list}}', { list: seen })}</p>
-      {c.others > 0 && <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.n('There is {{n}} more clash between other disciplines. It is decided in the review of either of them./There are {{n}} more clashes between other disciplines. They are decided in the review of either of them.', c.others)}</p>}
+      {c.others > 0 && <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.n('There is {{n}} more clash between other disciplines. It is in the review of either of them./There are {{n}} more clashes between other disciplines. They are in the review of either of them.', c.others)}</p>}
+      {!open && !blind && next && <p className="mt-3 text-[15px] leading-relaxed">{w.n('In {{label}}, {{n}} decision is left./In {{label}}, {{n}} decisions are left.', next.left, { label: next.name })}</p>}
       <div className="mt-6 flex flex-wrap gap-2">
-        {open > 0 ? <><Primary className={tall} onClick={onBack}>{w.t('Go on with what is left')}</Primary><Quiet className={tall} onClick={onSend}>{w.t('Prepare to send')}</Quiet></> : blind ? <>{!searching && <Primary className={tall} onClick={() => onGap('search')}>{w.t('Look for clashes')}</Primary>}<Quiet className={tall} onClick={onSend}>{w.t('Prepare to send')}</Quiet></> : <Primary className={tall} onClick={onSend}>{w.t('Prepare to send')}</Primary>}
+        {open > 0 ? <><Primary className={tall} onClick={onBack}>{w.t('Go on with what is left')}</Primary><Quiet className={tall} onClick={onSend}>{w.t('Prepare to send')}</Quiet></> : blind ? <>{!searching && <Primary className={tall} onClick={() => onGap('search')}>{w.t('Look for clashes')}</Primary>}<Quiet className={tall} onClick={onSend}>{w.t('Prepare to send')}</Quiet></> : next ? <><Primary className={tall} onClick={onNext}>{w.t('Review {{label}}', { label: next.name })}</Primary><Quiet className={tall} onClick={onSend}>{w.t('Prepare to send')}</Quiet></> : <Primary className={tall} onClick={onSend}>{w.t('Prepare to send')}</Primary>}
         {later > 0 && <Quiet className={tall} onClick={onLater}>{w.n('See the one for later/See the {{n}} for later', later)}</Quiet>}
         {any && <Quiet className={tall} onClick={onList}>{w.t('See what was decided')}</Quiet>}
       </div>

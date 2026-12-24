@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react'
 import { personKey } from './person'
 
 export type How = 'message' | 'mail' | 'bcf'
-export interface Taken { at: string; how: How }
+export interface Taken { at: string; how: How; /** When the one before it was taken: what came after that is what this one brought. */ before?: string }
 type All = Record<string, Record<string, Taken>>
 
 /** Versions remembered: the oldest go first. */
@@ -19,8 +19,8 @@ const waiting = new Set<() => void>()
 const tell = (): void => { for (const f of waiting) f() }
 if (typeof addEventListener === 'function') addEventListener('storage', (e) => { if ((e as StorageEvent).key === KEY) { mem = null; tell() } })
 
-export function took(deliveryId: string, who: string, how: How, at = new Date().toISOString()): void {
-  const all = read(), next: All = { ...all, [deliveryId]: { ...all[deliveryId], [personKey(who)]: { at, how } } }
+export function took(deliveryId: string, who: string, how: How, at = new Date().toISOString(), before = ''): void {
+  const all = read(), next: All = { ...all, [deliveryId]: { ...all[deliveryId], [personKey(who)]: { at, how, ...(before ? { before } : {}) } } }
   mem = Object.fromEntries(Object.entries(next).sort(([, a], [, b]) => newest(b).localeCompare(newest(a))).slice(0, MAX))
   try { localStorage.setItem(KEY, JSON.stringify(mem)) } catch { /* remembered until the page closes */ }
   tell()
@@ -28,8 +28,8 @@ export function took(deliveryId: string, who: string, how: How, at = new Date().
 const NONE: Record<string, Taken> = {}
 export const takenIn = (deliveryId: string): Record<string, Taken> => (mem ??= read())[deliveryId] ?? NONE
 /** The last time anything was taken to this person, from any version of the project: '' when it was not, or not in this browser. */
-export const lastTaken = (deliveryIds: readonly string[], who: string): string => deliveryIds.reduce((m, id) => { const at = takenIn(id)[personKey(who)]?.at ?? ''; return at > m ? at : m }, '')
+export const lastTaken = (deliveryIds: readonly string[], who: string): string => takenBy(deliveryIds, who)?.at ?? ''
+/** The same with how. A message is of the whole project: taken from the page of one version, it is taken in all of them. */
+export const takenBy = (deliveryIds: readonly string[], who: string): Taken | undefined => deliveryIds.reduce<Taken | undefined>((m, id) => { const t = takenIn(id)[personKey(who)]; return typeof t?.at === 'string' && t.at > (m?.at ?? '') ? t : m }, undefined)
 /** Draws again when something is taken. */
 export const useCopies = (): unknown => useSyncExternalStore((f) => { waiting.add(f); return () => { waiting.delete(f) } }, () => (mem ??= read()), () => null)
-/** By personKey(). */
-export const useTaken = (deliveryId: string): Record<string, Taken> => useSyncExternalStore((f) => { waiting.add(f); return () => { waiting.delete(f) } }, () => takenIn(deliveryId), () => NONE)

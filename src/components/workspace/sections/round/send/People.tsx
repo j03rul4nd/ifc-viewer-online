@@ -11,7 +11,7 @@ import type { Issue } from '../../../../../lib/workspace/issues/model'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
 import type { Round } from '../../../../../lib/workspace/round/types'
 import { answersOf, type CameBack } from '../../../../../lib/workspace/round-send/answers'
-import { took, useTaken, type How, type Taken } from '../../../../../lib/workspace/round-send/copied'
+import { took, type How, type Taken } from '../../../../../lib/workspace/round-send/copied'
 import { gather } from '../../../../../lib/workspace/round-send/gather'
 import type { Known } from '../../../../../lib/workspace/round-send/known'
 import { sheetOf } from '../../../../../lib/workspace/round-send/link'
@@ -21,7 +21,7 @@ import { versionName } from '../../../../../lib/workspace/round-send/name'
 import { partNames, partsBcf } from '../../../../../lib/workspace/round-send/parts'
 import { ruleText } from '../../../../../lib/workspace/round-send/rule-text'
 import { personKey } from '../../../../../lib/workspace/round-send/send'
-import { changedSince, isAnswered, repliesTo } from '../../../../../lib/workspace/round-send/talk'
+import { isAnswered, repliesTo } from '../../../../../lib/workspace/round-send/talk'
 import type { LinkSheet, Parcel } from '../../../../../lib/workspace/round-send/types'
 import { linkOf, mailFor, teller, type Link } from './out'
 import { personAsked } from './message-path'
@@ -139,9 +139,9 @@ function useKnown(project: Project, issues: readonly Issue[], round: Round): Kno
 
 /** Its main button is the one that takes a message: of who was asked for in the address, or of the next one without theirs. */
 export default function People({ project, d, round, parcels, issues }: { project: Project; d: Delivery; round: Round; parcels: readonly Parcel[]; issues: readonly Issue[] }) {
-  const { s, tr, lang } = useS(), [me, setMe] = usePerson(), [asked] = useState(!me), taken = useTaken(d.id)
+  const { s, tr, lang } = useS(), [me, setMe] = usePerson(), [asked] = useState(!me)
   const open = useMemo(() => parcels.flatMap((p) => p.issues), [parcels]), known = useKnown(project, open, round), came = useMemo(() => answersOf(project, issues), [project, issues])
-  const names = partNames(parcels, { project, delivery: d, nobody: s('Without a person'), tr }), stale = (p: Parcel): boolean => { const t = taken[personKey(p.who)]; return !!t && changedSince(p, t.at) }, waits = (p: Parcel): boolean => !!p.who && (!taken[personKey(p.who)] || stale(p)), [to, setTo] = useState(personAsked), next = (parcels.find((p) => to && personKey(p.who) === to && waits(p)) ?? parcels.find(waits))?.who, some = parcels.some((p) => p.who)
+  const names = partNames(parcels, { project, delivery: d, nobody: s('Without a person'), tr }), [to, setTo] = useState(personAsked), next = (parcels.find((p) => to && personKey(p.who) === to && p.waits) ?? parcels.find((p) => p.waits))?.who, some = parcels.some((p) => p.who)
   // Sent here from an answer: that person's line, also when this page was already open.
   useEffect(() => { const look = (): void => setTo(personAsked()); addEventListener('workspace:navigate', look); return () => removeEventListener('workspace:navigate', look) }, [])
   useEffect(() => {
@@ -156,7 +156,7 @@ export default function People({ project, d, round, parcels, issues }: { project
       {some && asked && <div className="mt-3 max-w-[280px]"><Field label={s('Your name')} hint={s('They will see it in the list.')}><input className={`${inputClass} !h-[44px] sm:!h-[34px]`} value={me} maxLength={120} autoComplete="name" onChange={(e) => setMe(e.target.value)} /></Field></div>}
       <ul id="send-list" className="divide-y divide-[var(--border)]">
         {parcels.map((p, k) => (
-          <Person key={p.who} parcel={p} name={names[k]} project={project} d={d} round={round} main={p.who === next} taken={p.who ? taken[personKey(p.who)] : undefined} stale={stale(p)} known={known} onTaken={(how) => took(d.id, p.who, how)}
+          <Person key={p.who} parcel={p} name={names[k]} project={project} d={d} round={round} main={p.who === next} taken={p.taken} stale={!!p.stale} known={known} onTaken={(how) => took(d.id, p.who, how, undefined, p.waits ? p.taken?.at : p.taken?.before)}
             answers={came.filter((x) => p.issues.some((i) => i.guid === x.issue.guid))}
             sheet={known && sheetOf(p, { project, delivery: d, by: me, round, known, title: (rule) => ruleText(tr, rule, lang), lang, tr })} text={messageText(messageParts(p, { project, delivery: d, ...(known ? { known } : {}) }), tr, lang)} />
         ))}

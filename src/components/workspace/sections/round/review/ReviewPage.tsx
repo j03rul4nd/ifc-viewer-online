@@ -36,11 +36,12 @@ import Detail from './Detail'
 import End, { Gaps } from './End'
 import KeyHelp from './KeyHelp'
 import { afterDoing, isLater, nextLeft, startAt, tallyOf } from './list'
+import { useNext } from './next'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewPath, useDraftsBack } from './place'
 import Proof from './Proof'
 import Queue, { type Tab } from './Queue'
 import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
-import { hasBefore, sceneOf } from './scene-of'
+import { beforeLabel, hasBefore, sceneOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
 const ReviewViewer = lazy(() => import('../viewer/ReviewViewer'))
@@ -133,6 +134,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const bar = useBar()
   const back = useDraftsBack(), actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items, d.label), live = useIssues() ?? input.issues
   const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
+  const following = useNext(project, d.id, !item && !old && tally.left === 0)
   // What came and went is news until the person goes on; then it is only the list.
   const [told, setTold] = useState({ came: 0, went: 0 }), came = review.came - told.came, went = review.went - told.went
   const gaps = useMemo(() => gapsOf(checked, input.clashes, project, review.unread, w.lang), [checked, input.clashes, project, review.unread, w.lang])
@@ -239,7 +241,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const place = (stream: string): string => chainText(r, project, { stream }), names = useMemo(() => people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), [live, project.id])
   const suggest = (i: ReviewItem): Asking['suggest'] => { const x = i.actions.includes('assign') ? act.suggestFor(i, input, live) : null; return x && { who: x.who, because: becauseText(x, w, place) } }
   const reasons = (l: readonly ReviewItem[]): string[] => [...new Set(l.flatMap((i) => act.reasonsOf(input.decisions, act.sameThing(i, input), i.was?.by.what === 'accept' ? i.was.by.why : undefined)))].slice(0, 3)
-  const ask: Asking | null = item ? { slots: item.about === 'issue' ? PLACES.issue : PLACES.decide, can: item.actions, propose: item.propose ?? 'assign', suggest: suggest(item), names, reasons: reasons([item]) } : null
+  const ask: Asking | null = item ? { slots: item.about === 'issue' ? PLACES.issue.filter((a) => item.actions.includes(a)) : PLACES.decide, can: item.actions, propose: item.propose ?? 'assign', suggest: suggest(item), names, reasons: reasons([item]) } : null
 
   const show3d = !!scene && !list, nav = items.length > 0 && (
     <div className="flex items-center" role="group" aria-label={w.t('Go from one to another')}>
@@ -270,7 +272,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
         <div className={show3d ? `contents lg:block lg:min-w-0 ${LOW.words}` : 'min-w-0'}>
           {list ? <><Queue bar={actions} saved={last && <Saved last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
             onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
-            : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
+            : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} next={following} onNext={() => following && openWorkspace(reviewPath(project.id, following.id))} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
                 <article key={item.id} data-testid="review-item" data-item={item.id} aria-label={sentenceOf(item, input, w.lang)}>
                   {/* Of what is new, the line below the sentence says it better. */}
@@ -308,7 +310,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
           <div className={`flex flex-col h-[28dvh] min-h-[200px] ${LOW.tall} lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]`} data-testid="review-3d">
             {item && hasBefore(item, input) && mounted && (
               <div role="group" aria-label={w.t('Version shown')} className="mb-2 inline-grid grid-cols-2 self-start rounded-[8px] border border-[var(--border-control)] p-[3px]">
-                {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[30px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? project.deliveries.find((x) => x.id === input.round.fromId)?.label ?? w.t('Before') : d.label}</button>)}
+                {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[30px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? beforeLabel(item, input) ?? w.t('Before') : d.label}</button>)}
               </div>
             )}
             {mounted ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={coming} files={files} name={name} /></Suspense>

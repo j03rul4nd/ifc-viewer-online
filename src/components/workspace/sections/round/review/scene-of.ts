@@ -2,9 +2,11 @@
 
 import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
+import { streamOf } from '../../../../../lib/workspace/projects/model'
+import { endsOf } from '../../../../../lib/workspace/round-clash/pairs'
 import { CLASH_COLORS } from '../viewer/colors'
 import { endsInOrder, restOf } from '../viewer/ends'
-import type { ReviewScene } from '../viewer/ReviewViewer'
+import type { ReviewScene, ScenePart } from '../viewer/ReviewViewer'
 
 /** More painted at once says nothing: the first ones are the clearest. */
 const MOST = 400
@@ -19,6 +21,8 @@ export function sceneOf(i: ReviewItem, input: ReviewInput, before: boolean): Rev
     const more = restOf(run, at), ends = endsInOrder(run, at).map((e, k) => ({ d: run.sides[e.d].deliveryId, ids: e.g ? [e.g] : [], color: CLASH_COLORS[k], ...(more[k].length ? { more: more[k] } : {}) }))
     return { key: `${i.id}@${at}`, parts: ends, show: [...new Set(ends.map((x) => x.d))], at: c.at }
   }
+  const both = crossed(i, input)
+  if (both) return { key: i.id, parts: both.parts, show: before ? both.was : both.now }
   const p = i.proof, holds = new Set(i.els.flatMap((e) => (HOLDS.has(e.c.toLowerCase()) ? [e.g, e.was ?? e.g] : []))), few = (l: readonly string[]): string[] => l.filter((g) => g && !holds.has(g)).slice(0, MOST)
   const here = p.kind === 'views' ? few(p.now) : p.kind === 'gone' ? [] : few(i.els.map((e) => e.g)), then = p.kind === 'gone' || hasBefore(i, input) ? few((p as { before: string[] }).before) : []
   if (!here.length && !(was && then.length)) return null
@@ -26,5 +30,28 @@ export function sceneOf(i: ReviewItem, input: ReviewInput, before: boolean): Rev
   const back = !!was && then.length > 0 && (before || !here.length)
   return { key: i.id, parts: [...(here.length ? [{ d: now, ids: here }] : []), ...(was && then.length ? [{ d: was, ids: then, ...(shift ? { shift } : {}) }] : [])], show: [back ? was! : now] }
 }
+/**
+ * An issue made from clashes is about two elements, and one of them is in
+ * another model: both, as they were when it was made and as they are now. With
+ * one alone nobody can see whether they still cross.
+ */
+function crossed(i: ReviewItem, input: ReviewInput): { parts: ScenePart[]; was: string[]; now: string[]; /** The version of this discipline it was made in. */ label: string | null } | null {
+  const of = i.about === 'issue' ? input.issues.find((x) => x.guid === i.issue?.guid)?.clash : undefined, own = streamOf(input.delivery)
+  const all = (of?.pairs ?? []).slice(0, MOST).flatMap((p) => { const e = endsOf(p); return e && e[0].g && e[1].g ? [e] : [] })
+  if (!of?.versions || !all.length) return null
+  const parts: ScenePart[] = [], was: string[] = [], now: string[] = []
+  for (const k of [0, 1] as const) {
+    const stream = all[0][k].stream, ids = [all[0][k].g], more = [...new Set(all.slice(1).flatMap((e) => e.filter((x) => x.stream === stream && !all[0].some((y) => y.g === x.g)).map((x) => x.g)))]
+    const then = of.versions[stream], today = stream === own ? input.delivery.id : input.clashes?.sides.find((x) => x.stream === stream)?.deliveryId ?? then
+    if (!then || !today) return null
+    for (const d of new Set([then, today])) parts.push({ d, ids, color: CLASH_COLORS[k], ...(more.length ? { more } : {}), ...(d !== today && d === input.round.fromId && input.round.model.originShift ? { shift: input.round.model.originShift } : {}) })
+    was.push(then); now.push(today)
+  }
+  return { parts, was: [...new Set(was)], now: [...new Set(now)], label: input.project.deliveries.find((d) => d.id === of.versions![own])?.label ?? null }
+}
+/** The version that "before" shows. */
+export const beforeLabel = (i: ReviewItem, input: ReviewInput): string | undefined => crossed(i, input)?.label ?? input.project.deliveries.find((x) => x.id === input.round.fromId)?.label
+
 /** Seen in the version before it says something: a place or a shape that changed, or something that is not there. */
-export const hasBefore = (i: ReviewItem, input: ReviewInput): boolean => !!input.round.fromId && i.proof.kind === 'views' && i.proof.before.length > 0
+export const hasBefore = (i: ReviewItem, input: ReviewInput): boolean => { const x = crossed(i, input); return x ? x.was.join() !== x.now.join() : seenBefore(i, input) }
+const seenBefore = (i: ReviewItem, input: ReviewInput): boolean => !!input.round.fromId && i.proof.kind === 'views' && i.proof.before.length > 0

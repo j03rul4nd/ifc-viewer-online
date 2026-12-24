@@ -8,7 +8,8 @@ import { fromRule, isOpen, localDay, originStream, type Draft, type Issue } from
 import { emptyProperty, inStream, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import type { Round, RoundItem } from '../round/types'
 import { people, personKey } from './person'
-import { givenAt, replyAt, saidBy } from './talk'
+import type { Taken } from './copied'
+import { changedSince, givenAt, replyAt, saidBy } from './talk'
 import type { Parcel, ToAssign } from './types'
 
 export { people, personKey }
@@ -74,21 +75,24 @@ export function assign(o: { project: Project; delivery: Delivery; findings: read
  * round, or given to them since this version came; one made from clashes or by
  * hand is of no version, so its date says it. What was in their list when they
  * answered is not new when they are told again. A phone writes its hour without
- * seconds: both are compared by the minute.
+ * seconds: both are compared by the minute. `heardAt`: when their list was taken
+ * to them before this one; from then on, that says what is new and not the version.
  */
-export function newsOf(issues: readonly Issue[], p: Project, r: Round, who = ''): Map<string, 'new' | 'back'> {
-  const again = new Set(r.proposals.filter((x) => x.done?.what === 'reopened').map((x) => x.guid)), since = p.deliveries.find((d) => d.id === r.id)?.at, minute = (at: string): string => at.slice(0, 16)
+export function newsOf(issues: readonly Issue[], p: Project, r: Round, who = '', heardAt = ''): Map<string, 'new' | 'back'> {
+  const again = new Set(r.proposals.filter((x) => x.done?.what === 'reopened' && (x.done.at || heardAt) >= heardAt).map((x) => x.guid)), since = p.deliveries.find((d) => d.id === r.id)?.at, minute = (at: string): string => at.slice(0, 16)
   const heard = minute(issues.reduce((m, i) => { const at = saidBy(i, who)?.at ?? ''; return at > m ? at : m }, ''))
-  const isNew = (i: Issue): boolean => { const given = givenAt(i); return ((i.origin ? i.origin.deliveryId === r.id : !!since && i.created >= since) || (!!since && given >= since)) && !saidBy(i, who) && minute(given || i.created) > heard }
+  const isNew = (i: Issue): boolean => { const given = givenAt(i); return (heardAt ? (given || i.created) > heardAt : (i.origin ? i.origin.deliveryId === r.id : !!since && i.created >= since) || (!!since && given >= since)) && !saidBy(i, who) && minute(given || i.created) > heard }
   return new Map(issues.flatMap((i): Array<[string, 'new' | 'back']> => (again.has(i.guid) ? [[i.guid, 'back']] : isNew(i) ? [[i.guid, 'new']] : [])))
 }
 
 /** Every open issue of the project, in all its disciplines: people do not work by file. What was answered to them goes first, and then the worst (../decide/worst); the ones nobody has, last. `depths`: of the last search, depthsOf(). */
-export function parcels(o: { project: Project; round: Round; issues: readonly Issue[]; today?: string; depths?: ReadonlyMap<string, number> }): Parcel[] {
+export function parcels(o: { project: Project; round: Round; issues: readonly Issue[]; today?: string; depths?: ReadonlyMap<string, number>; /** round-send/copied. */ taken?: (who: string) => Taken | undefined }): Parcel[] {
   const { project: p, round: r } = o
   return people(o.issues.filter((i) => i.projectId === p.id && isOpen(i))).map(({ who, list }): Parcel => {
-    const news = newsOf(list, p, r, who), n = (s: 'new' | 'back'): number => [...news.values()].filter((x) => x === s).length, worst = worstFirst(o.today ?? localDay(), o.depths), replied = new Set(list.filter((i) => replyAt(i, who)))
-    return { who, issues: [...list].sort((a, b) => Number(replied.has(b)) - Number(replied.has(a)) || worst(a, b)), fresh: n('new'), back: n('back'), waiting: list.length - news.size, news }
+    const taken = who ? o.taken?.(who) : undefined, stale = !!taken && changedSince({ who, issues: list }, taken.at), later = !!taken && (p.deliveries.find((d) => d.id === r.id)?.at ?? '') > taken.at
+    // Taken and nothing came after: it still says what it said, so copying it twice does not turn what is new into old.
+    const news = newsOf(list, p, r, who, taken && (stale || later ? taken.at : taken.before)), n = (s: 'new' | 'back'): number => [...news.values()].filter((x) => x === s).length, worst = worstFirst(o.today ?? localDay(), o.depths), replied = new Set(list.filter((i) => replyAt(i, who)))
+    return { who, issues: [...list].sort((a, b) => Number(replied.has(b)) - Number(replied.has(a)) || worst(a, b)), fresh: n('new'), back: n('back'), waiting: list.length - news.size, news, ...(taken ? { taken, stale } : {}), waits: !!who && (!taken || stale || later) }
   }).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who))
 }
 

@@ -7,7 +7,7 @@ import { isOpen, isOverdue, originStream, type Issue } from '../../../../lib/wor
 import { latestIn, type Project } from '../../../../lib/workspace/projects/model'
 import type { Said } from '../../../../lib/workspace/decide/types'
 import { personKey } from '../../../../lib/workspace/round-send/person'
-import { isAnswered, passedAt, replyAt, saidNow } from '../../../../lib/workspace/round-send/talk'
+import { givenAt, isAnswered, passedAt, replyAt, saidBy, saidNow } from '../../../../lib/workspace/round-send/talk'
 import type { VersionRead } from './reads'
 
 /**
@@ -26,14 +26,16 @@ import type { VersionRead } from './reads'
  * - `compare`: a version that was never compared with the one before.
  * - `backup`: the copy nobody has made.
  */
-export type Why = 'late' | 'today' | 'question' | 'again' | 'reply' | 'back' | 'half' | 'approval' | 'wrong' | 'review' | 'silent' | 'said' | 'compare' | 'backup'
-export const ORDER: readonly Why[] = ['late', 'today', 'question', 'again', 'reply', 'back', 'half', 'approval', 'wrong', 'review', 'silent', 'said', 'compare', 'backup']
+export type Why = 'late' | 'today' | 'question' | 'again' | 'reply' | 'back' | 'half' | 'approval' | 'wrong' | 'review' | 'unsent' | 'silent' | 'said' | 'compare' | 'backup'
+export const ORDER: readonly Why[] = ['late', 'today', 'question', 'again', 'reply', 'back', 'half', 'approval', 'wrong', 'review', 'unsent', 'silent', 'said', 'compare', 'backup']
 
 interface Base { id: string; why: Why; project?: Project }
 export type Wait = Base & (
   | { about: 'issues'; issues: Issue[] }
   | { about: 'answers'; issues: Issue[]; who: string; what: Said['what'] }
   | { about: 'again'; issues: Issue[]; who: string; /** The version that still has it. */ label: string }
+  /** Given to this person, and their message was not copied since. */
+  | { about: 'unsent'; issues: Issue[]; who: string }
   | { about: 'silent'; issues: Issue[]; who: string; /** Since when, in days. */ days: number }
   | { about: 'replies'; issues: Issue[]; who: string; /** Of them, the ones that were given to this person and they do not know. */ passed: number }
   | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number; later: number }
@@ -92,6 +94,8 @@ export interface TodayInput {
   gone: ReadonlySet<string>
   /** The last time a message was copied for somebody of a project, '' when it is not known that it was (round-send/copied). Without it, nothing is said of replies. */
   copied?: (p: Project, who: string) => string
+  /** The name of the person here: nobody writes to themselves. */
+  me?: string
   /** Day of today, yyyy-mm-dd. */
   day: string
   backup: { due: boolean; last: string | null }
@@ -128,6 +132,15 @@ export function waiting(o: TodayInput): Wait[] {
   }
   const untold = (i: Issue, at: string): boolean => { const p = home.get(i.projectId ?? ''); return !!p && !!at && !!o.copied && o.copied(p, i.assignee) < at }, passed = new Set(mine.filter((i) => untold(i, passedAt(i)))), written = mine.filter((i) => passed.has(i) || untold(i, replyAt(i)))
   for (const l of perProject(written, (i) => personKey(i.assignee))) out.push({ id: `reply:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'reply', project: home.get(l[0].projectId!), about: 'replies', issues: l, who: l[0].assignee, passed: l.filter((i) => passed.has(i)).length })
+
+  // Given to somebody who has not got it. Of who never got a list from here, only what was given since the version of now came: before that, other ways were used.
+  const unsent = mine.filter((i) => {
+    const p = home.get(i.projectId ?? ''), at = givenAt(i) || i.created
+    if (!p || !o.copied || !isOpen(i) || !i.assignee.trim() || personKey(i.assignee) === personKey(o.me ?? '') || !loose(i) || written.includes(i) || isOverdue(i, o.day) || i.due === o.day || saidBy(i, i.assignee)) return false
+    const had = o.copied(p, i.assignee)
+    return had ? at > had : (!!i.origin || !!i.clash) && at >= (p.deliveries.reduce((m, d) => (d.at > m ? d.at : m), '') || '9')
+  })
+  for (const l of perProject(unsent, (i) => personKey(i.assignee))) out.push({ id: `unsent:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'unsent', project: home.get(l[0].projectId!), about: 'unsent', issues: l, who: l[0].assignee })
 
   // Nobody is chased for what they answered, for what is late (it is above) or for what they do not know yet.
   const days = (i: Issue): number => { const at = told(i, i.assignee); return at ? Math.floor((Date.parse(o.day) - Date.parse(at.slice(0, 10))) / 864e5) : 0 }

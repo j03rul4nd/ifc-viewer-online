@@ -175,8 +175,9 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
     return [said, more, added].filter(Boolean).join(' ')
   }
   if (i.about === 'issue') {
-    const said = i.issue!.said, who = i.issue!.said?.by || i.issue!.assignee
-    if (i.group === 'close') return said?.what === 'done' ? w.t('{{who}} said it was done, and in {{label}} it no longer fails.', { who: who || w.t('Somebody'), label }) : w.t('It no longer fails in {{label}}.', { label })
+    const said = i.issue!.said, who = i.issue!.said?.by || i.issue!.assignee, crossed = !!input.issues.find((x) => x.guid === i.issue!.guid)?.clash
+    const with_ = i.issue!.assignee ? ` ${w.t('It was given to {{who}}.', { who: i.issue!.assignee })}` : ''
+    if (i.group === 'close') return said?.what === 'done' ? w.t('{{who}} said it was done, and in {{label}} it no longer fails.', { who: who || w.t('Somebody'), label }) : (crossed ? w.t('In {{label}} they do not cross any more.', { label }) : w.t('It no longer fails in {{label}}.', { label })) + with_
     if (i.group === 'back') return w.t('It was closed, and the problem is there again in {{label}}.', { label })
     return ''
   }
@@ -204,7 +205,7 @@ function dueOf(i: ReviewItem, input: ReviewInput): Decision | undefined {
 
 /** Why this person and not another: what is true of them. `place`: the name of a discipline. */
 export const becauseText = (x: Who, w: Words, place: (stream: string) => string): string =>
-  x.why === 'pair' ? w.t('{{who}} has the most clashes between {{a}} and {{b}}.', { who: x.who, a: place(x.of[0]), b: place(x.of[1]) }) : x.why === 'same' ? w.t('{{who}} had the same the last time.', { who: x.who }) : w.t('{{who}} has the most problems of this discipline.', { who: x.who })
+  x.why === 'pair' ? w.t('{{who}} has the most clashes between {{a}} and {{b}}.', { who: x.who, a: place(x.of[0]), b: place(x.of[1]) }) : x.why === 'same' ? w.t('{{who}} took another one like this.', { who: x.who }) : w.t('{{who}} has the most problems of this discipline.', { who: x.who })
 
 export function groupText(i: ReviewItem, w: Words): string {
   const { t } = w

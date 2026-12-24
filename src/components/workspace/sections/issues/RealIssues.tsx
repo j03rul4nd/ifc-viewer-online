@@ -59,6 +59,9 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
     history.replaceState(history.state, '', u.pathname + u.search + u.hash)
   }
   const [q, setQ] = useState(''), [proj, setProj] = useState(() => { const id = new URLSearchParams(location.search).get('project') ?? ''; return issues.some((i) => i.projectId === id) ? id : '' })
+  // ?these=3,9: Today speaks of those and of no other ones.
+  const [these, setThese] = useState<ReadonlySet<number> | null>(() => { const l = (new URLSearchParams(location.search).get('these') ?? '').split(',').map(Number).filter((n) => n > 0); return l.length ? new Set(l) : null })
+  const everyOne = (): void => { setThese(null); const u = new URL(location.href); u.searchParams.delete('these'); history.replaceState(history.state, '', u.pathname + u.search + u.hash) }
   const [openN, setOpenN] = useState(numberFromUrl)
   const [dialog, setDialog] = useState<'new' | 'import' | 'export' | null>(null)
   // The order is fixed when the 3D view opens: closing an issue there must not shuffle the ones left.
@@ -73,7 +76,7 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
   const checks = useChecks(issues, projects), files = useFiles(issues, projects)
   const nameOf = useCallback((id?: string): string => projects.find((p) => p.id === id)?.name ?? '', [projects])
   const inProject = useMemo(() => issues.filter((i) => !proj || (proj === '-' ? !nameOf(i.projectId) : i.projectId === proj)), [issues, proj, nameOf])
-  const rows = useMemo(() => inProject.filter((i) => inTab(i, tab, me, today) && matches(i, q, nameOf(i.projectId))).sort(byUrgency(today)), [inProject, tab, me, today, q, nameOf])
+  const rows = useMemo(() => inProject.filter((i) => (!these || these.has(i.n)) && inTab(i, tab, me, today) && matches(i, q, nameOf(i.projectId))).sort(byUrgency(today)), [inProject, these, tab, me, today, q, nameOf])
   const count = (t: Tab): number => inProject.filter((i) => inTab(i, t, me, today)).length
   const fixed = inProject.filter((i) => isOpen(i) && checks.get(i.guid)?.state === 'fixed')
   const back = inProject.filter((i) => !isOpen(i) && checks.get(i.guid)?.state === 'still')
@@ -133,6 +136,7 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
               <option value="">{j('All projects')}</option>{used.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}{loose && <option value="-">{j('No project')}</option>}
             </select>
           )}
+          {these && <Quiet onClick={everyOne}>{j('Show all ({{n}})', { n: count(tab) })}</Quiet>}
           {rows.length > 0 && <div className="sm:ml-auto flex flex-wrap gap-2"><Quiet onClick={() => void report()}>{j('Report (PDF)')}</Quiet><Quiet onClick={() => void csv()}>{j('Download list (CSV)')}</Quiet></div>}
         </div>
         {picked.length > 0 && <BulkBar picked={picked} issues={issues} me={me} onClear={() => setSel(new Set())} onFailed={setFailed} />}

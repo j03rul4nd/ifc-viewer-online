@@ -173,6 +173,12 @@ describe('coming back', () => {
 describe('what proves it', () => {
   it('one that is gone is seen in the version before, and one there is, in this one', () => {
     expect(sceneOf(item({ proof: { kind: 'gone', before: ['x'] } }), input(), false)?.show).toEqual(['v1'])
+    // An issue of a clash: the two elements, each in its model, then and now.
+    const base = input(), own = base.delivery.stream ?? '', clash = { cause: 'c', pairs: [[`${own}|w`, 'S|b'].sort().join('~')], versions: { [own]: 'v1', S: 's1' } }
+    const x = { ...base, issues: [{ guid: 'k', clash }], clashes: { sides: [{ stream: own, deliveryId: base.delivery.id }, { stream: 'S', deliveryId: 's2' }] } } as unknown as ReviewInput
+    const one = item({ about: 'issue', issue: { guid: 'k', n: 1, title: 't', assignee: '', priority: 'normal' } })
+    expect([sceneOf(one, x, true)?.show.sort(), sceneOf(one, x, false)?.show.sort(), hasBefore(one, x)]).toEqual([['s1', 'v1'], ['s2', base.delivery.id].sort(), true])
+    expect(sceneOf(one, x, false)?.parts.map((p) => `${p.d}:${p.ids}`).sort()).toEqual(['s1:b', 's2:b', 'v1:w', `${base.delivery.id}:w`].sort())
     expect(sceneOf(item(), input(), false)?.show).toEqual(['v2'])
     expect(sceneOf(item({ els: [], proof: { kind: 'views', now: [], before: [] } }), input(), false)).toBeNull()
   })

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import type { Held, ReviewInput } from '../../../../../lib/workspace/decide/review'
 import { PLACES, type Decision, type ReviewAction, type ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { streamOf } from '../../../../../lib/workspace/projects/model'
-import { fmtInt } from '../../../ui'
+import { fmtInt, Primary } from '../../../ui'
 import Failed from '../Failed'
 import { useR } from '../strings'
 import { chainText } from '../words'
@@ -115,7 +115,7 @@ export default function Queue({ bar, saved, items, at, input, held, w, busy, fai
                 )
               })}
             </ol>
-          ) : (tab === 'open' || !older.length) && <p className="py-3 text-[14px] text-[var(--text-dim)]">{tab === 'open' ? w.t('Nothing is left without a decision.') : w.t('Nothing waits for later.')}</p>}
+          ) : (tab === 'open' || !older.length) && <div className="py-3 flex flex-wrap items-center gap-x-4 gap-y-3"><p className="text-[14px] text-[var(--text-dim)]">{tab === 'open' ? w.t('Nothing is left without a decision.') : w.t('Nothing waits for later.')}</p>{tab === 'open' && items.length > 0 && <Primary className="!h-[44px] sm:!h-[36px]" onClick={() => onGo(items.length)}>{w.t('Next')}</Primary>}</div>}
           {tab === 'later' && older.length > 0 && <section className="mt-6"><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{w.t('Put off in other versions, and not asked here · {{n}}', { n: fmtInt(older.length) })}</h3><Decisions rows={older} w={w} busy={busy} onUndo={onUndo} /></section>}
         </>
       )}

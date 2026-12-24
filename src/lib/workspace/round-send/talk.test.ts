@@ -150,6 +150,14 @@ describe('the conversation', () => {
     expect(changedSince(of(reply(i, q, 'sí')), at)).toBe(true)
     expect(changedSince(of(reply(i, q, 'sí')), '2026-12-21T13:00:00.000Z')).toBe(false)
   })
+  it('what they got already is not new again, from whatever version it was taken; copying twice says the same', () => {
+    const l = [{ ...issue(1), created: '2026-12-21T10:00:00.000Z' }, { ...issue(2), created: '2026-12-21T12:00:00.000Z' }]
+    const of = (taken?: { at: string; before?: string }) => { const [p] = parcelsOf({ project: P, round: round(), issues: l, taken: () => taken && { how: 'message', ...taken } }); return [p.waits, !!p.stale, [...(p.news ?? [])].map(([g]) => l.findIndex((i) => i.guid === g))] }
+    // Taken before the second one was made; taken after both; and again without anything having changed.
+    expect(of({ at: '2026-12-21T11:00:00.000Z' })).toEqual([true, true, [1]])
+    expect(of({ at: '2026-12-21T13:00:00.000Z', before: '2026-12-21T11:00:00.000Z' })).toEqual([false, false, [1]])
+    expect(of()[0]).toBe(true)
+  })
   it('a replied one goes first in the list', () => {
     const q = said('question'), l = [issue(1, { priority: 'critical' }), reply(issue(2, { priority: 'low', said: [q] }), q, 'sí')]
     expect(parcels(P, l, round())[0].issues.map((i) => i.n)).toEqual([2, 1])

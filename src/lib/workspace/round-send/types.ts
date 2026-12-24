@@ -5,6 +5,7 @@
 import type { Said } from '../decide/types'
 import type { Issue } from '../issues/model'
 import type { RoundItem } from '../round/types'
+import type { Taken } from './copied'
 
 /** New problems of one rule that no open issue covers yet: one line to hand out. */
 export interface ToAssign {
@@ -31,6 +32,12 @@ export interface Parcel {
   waiting: number
   /** Which ones, by guid. */
   news?: ReadonlyMap<string, 'new' | 'back'>
+  /** The last time their list was taken to them, from any version of the project. */
+  taken?: Taken
+  /** Something in it is newer than that. */
+  stale?: boolean
+  /** Never taken, or not since something changed or this version came. */
+  waits?: boolean
 }
 
 /** Programs we have steps for (i18n/rule-remediation). */

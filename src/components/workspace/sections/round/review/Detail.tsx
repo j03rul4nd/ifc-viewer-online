@@ -12,7 +12,7 @@ const PAGE = 20
 export default function Detail({ i, w, open, onOpen }: { i: ReviewItem; w: Words; open: boolean; onOpen: (on: boolean) => void }) {
   const [shown, setShown] = useState(PAGE), rule = ruleOf(i, w.lang)
   // An empty field keeps the ids of all that have it, and says who are only the first.
-  const els = [...new Map(i.els.map((e, k) => [e.g || `${k}`, e])).values()], all = Math.max(els.length, new Set(i.prints.flatMap((p) => (p.k === 'problem' && p.ids) || [])).size)
+  const els = [...new Map(i.els.map((e, k) => [e.g || `${k}`, e])).values()], all = Math.max(els.length, new Set(i.prints.flatMap((p) => (p.k === 'problem' && p.ids) || [])).size, i.about === 'problems' && i.els.length >= 1000 ? i.size : 0)
   // In English and with codes: only when there is no plain name of the rule to say instead.
   const said = i.about === 'problems' && rule === i.rule ? [...new Set(i.prints.flatMap((p) => (p.k === 'problem' && p.m && !isRequirement(p.rule) ? [p.m] : [])))] : []
   return (

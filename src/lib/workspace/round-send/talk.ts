@@ -39,4 +39,4 @@ export const givenAt = (i: Issue): string => last(i.events.filter((e) => e.what 
 export const passedAt = (i: Issue): string => (isOpen(i) && i.assignee.trim() && (i.said ?? []).some((s) => !isTheirs(i, s)) ? givenAt(i) : '')
 
 /** Something in the list of this person is newer than the message that was copied. */
-export const changedSince = (p: Parcel, at: string): boolean => p.issues.some((i) => i.created > at || replyAt(i, p.who) > at || i.events.some((e) => e.what === 'assignee' && e.at > at && personKey(e.to ?? '') === personKey(p.who)))
+export const changedSince = (p: Pick<Parcel, 'who' | 'issues'>, at: string): boolean => p.issues.some((i) => i.created > at || replyAt(i, p.who) > at || i.events.some((e) => e.what === 'assignee' && e.at > at && personKey(e.to ?? '') === personKey(p.who)))
