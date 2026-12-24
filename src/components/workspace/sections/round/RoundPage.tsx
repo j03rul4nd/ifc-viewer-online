@@ -27,7 +27,8 @@ import { session, useLines } from './session'
 import Stage from './Stage'
 import StaleRound from './StaleRound'
 import type { RoundViewerHandle } from './viewer/RoundViewer'
-import { changesIn, firstState, groupsOf, isFirst, kindCounts, lookAtChange, lookAtIssue, lookAtItem, noticeOf, roundPath, type Look } from './view'
+import { firstChange, firstProblem } from './alike'
+import { changesIn, firstState, isFirst, kindCounts, lookAtIssue, noticeOf, roundPath, type Look } from './view'
 import { chainText, dayText, scaleText, stepText, whyText } from './words'
 import { useR } from './strings'
 import Amounts from './cost/Amounts'
@@ -184,7 +185,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   const [landed, setLanded] = useState(() => first || !!param('view') || !!param('show') || round.counts.new + round.counts.fixed > 0), landing = !landed && searched === undefined
   useEffect(() => { if (landed || searched === undefined) return; setLanded(true); if (clashRun?.causes.length) setView('clashes') }, [landed, searched, clashRun])
   /** The first thing of a list: what the 3D shows until somebody chooses. */
-  const firstOf = (v: View, s: RoundState): Look | null => (v === 'model' ? kindCounts(round).flatMap(({ kind }) => round.model.changes.find((c) => c.kind === kind && c.el.g) ?? []).map(lookAtChange)[0] : v === 'problems' ? groupsOf(round, first ? 'all' : s).flatMap((g) => g.items).map(lookAtItem).find((x) => x !== null) : null) ?? null
+  const firstOf = (v: View, s: RoundState): Look | null => (v === 'model' ? firstChange(round, kindCounts(round).map((k) => k.kind)) : v === 'problems' ? firstProblem(round, first ? 'all' : s) : null)
   // The 3D never shows something of another list than the one in sight.
   const show = (l: Look | null): void => { const x = wide ? l : null; setLook(x); if (x) setSide(x.side) }
   const pickState = (s: RoundState): void => { setState(s); keep('show', s); if (mounted) show(firstOf(view, s)) }

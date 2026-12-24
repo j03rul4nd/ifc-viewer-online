@@ -93,6 +93,10 @@ Fixed|Arreglado/Arreglados|Arreglat/Arreglats|Corrigé/Corrigés|Behoben|Risolto
 {{n}} could not be compared|{{n}} no se pudieron comparar|{{n}} no es van poder comparar|{{n}} n’ont pas pu être comparés|{{n}} konnten nicht verglichen werden|{{n}} non si sono potuti confrontare|{{n}} não puderam ser comparados|{{n}} 件は比較できませんでした|{{n}} 个无法对比|{{n}} รายการเปรียบเทียบไม่ได้
 Element|Elemento|Element|Élément|Bauteil|Elemento|Elemento|要素|构件|องค์ประกอบ
 Show more ({{n}})|Ver más ({{n}})|Veure’n més ({{n}})|Voir plus ({{n}})|Mehr anzeigen ({{n}})|Mostra altri ({{n}})|Ver mais ({{n}})|さらに表示（{{n}}）|显示更多（{{n}}）|แสดงเพิ่ม ({{n}})
+All {{n}} at once|Los {{n}} a la vez|Tots {{n}} alhora|Les {{n}} à la fois|Alle {{n}} zugleich|Tutti i {{n}} insieme|Todos os {{n}} de uma vez|{{n}} 件をまとめて表示|同时显示全部 {{n}} 个|แสดงทั้ง {{n}} รายการพร้อมกัน
+{{n}} of {{of}}|{{n}} de {{of}}|{{n}} de {{of}}|{{n}} sur {{of}}|{{n}} von {{of}}|{{n}} di {{of}}|{{n}} de {{of}}|{{n}} / {{of}}|{{n}} / {{of}}|{{n}} จาก {{of}}
+The previous one|El anterior|L’anterior|Le précédent|Vorheriges|Il precedente|O anterior|前へ|上一个|รายการก่อนหน้า
+The next one|El siguiente|El següent|Le suivant|Nächstes|Il successivo|O próximo|次へ|下一个|รายการถัดไป
 No problems found.|No se han encontrado problemas.|No s’han trobat problemes.|Aucun problème trouvé.|Keine Probleme gefunden.|Nessun problema trovato.|Nenhum problema encontrado.|問題は見つかりませんでした。|未发现问题。|ไม่พบปัญหา
 Nothing new fails.|No falla nada nuevo.|No falla res de nou.|Rien de nouveau en échec.|Es gibt keine neuen Probleme.|Non c’è nessun problema nuovo.|Nenhum problema novo.|新しい問題はありません。|没有新问题。|ไม่มีปัญหาใหม่
 Nothing from before still fails.|De lo de antes ya no falla nada.|De l’anterior ja no falla res.|Plus rien d’avant n’est en échec.|Von vorher besteht kein Problem mehr.|Dei problemi di prima non ne resta nessuno.|Nada do que falhava antes continua falhando.|以前の問題は残っていません。|之前的问题都不存在了。|ไม่มีปัญหาเดิมเหลืออยู่

@@ -1,26 +1,46 @@
 // The long lists of a round: groups that open, a few rows at a time, and the
-// arrow keys to go through them while the 3D follows.
+// arrow keys to go through them while the 3D follows. Rows that read the same
+// are one, with its number (./alike).
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { fmtInt } from '../../ui'
+import { bundles, lookAtAll } from './alike'
 import { useR } from './strings'
+import type { Look } from './view'
 
 const PAGE = 40
 export interface RowGroup<T> { id: string; title: ReactNode; note?: ReactNode; n: number; rows: T[] }
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]'
 
-export default function Rows<T>({ groups, rowId, row, chosen, onChoose, can }: {
-  groups: ReadonlyArray<RowGroup<T>>; rowId: (x: T) => string; row: (x: T) => ReactNode
-  chosen: string | null; onChoose: (x: T) => void; /** Whether there is something to look at. */ can: (x: T) => boolean
+/** One at a time, for who wants to see each of them. */
+function Steps<T>({ of, look, chosen, onLook }: { of: T[]; look: (x: T) => Look | null; chosen: string | null; onLook: (l: Look) => void }) {
+  const r = useR(), each = of.flatMap((x) => look(x) ?? []), all = lookAtAll(of, look), at = each.findIndex((l) => l.key === chosen)
+  if (each.length < 2 || !all) return null
+  const arrow = `inline-grid place-items-center w-11 h-11 lg:w-8 lg:h-8 rounded-[7px] border border-[var(--border-control)] hover:border-[var(--text-dim)] ${focusRing}`
+  return (
+    <div className="flex items-center gap-2 pl-[23px] pr-2 pb-2 pt-1 text-[12.5px] text-[var(--text-dim)] bg-[var(--surface-2)] rounded-b-[7px] shadow-[inset_2px_0_0_var(--accent)]">
+      <button type="button" aria-label={r('The previous one')} className={arrow} onClick={() => onLook(at < 0 ? each[each.length - 1] : at === 0 ? all : each[at - 1])}><ChevronLeft aria-hidden size={15} /></button>
+      <span role="status" className="min-w-0 tabular-nums">{at < 0 ? r('All {{n}} at once', { n: fmtInt(each.length) }) : r('{{n}} of {{of}}', { n: fmtInt(at + 1), of: fmtInt(each.length) })}</span>
+      <button type="button" aria-label={r('The next one')} className={arrow} onClick={() => onLook(at === each.length - 1 ? all : each[at + 1])}><ChevronRight aria-hidden size={15} /></button>
+    </div>
+  )
+}
+
+export default function Rows<T>({ groups: given, rowId, row, chosen, look, onLook, alike }: {
+  groups: ReadonlyArray<RowGroup<T>>; rowId: (x: T) => string; /** `many`: it stands for several. */ row: (x: T, many: boolean) => ReactNode
+  chosen: string | null; onLook: (l: Look) => void; /** Null: there is nothing to look at. */ look: (x: T) => Look | null; /** The same for the ones that read the same. */ alike: (x: T) => string
 }) {
   const r = useR(), box = useRef<HTMLDivElement>(null)
+  // Neither function changes what it says for the same lists.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const groups = useMemo(() => given.map((g) => ({ ...g, rows: bundles(g.rows, alike) })), [given])
   // Few problems: all in sight. Many: the first kind, the rest one click away.
   const few = groups.reduce((n, g) => n + g.rows.length, 0) <= PAGE
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [shown, setShown] = useState<Record<string, number>>({})
-  const isOpen = (g: RowGroup<T>, i: number): boolean => open[g.id] ?? (few || i === 0)
+  const isOpen = (g: { id: string }, i: number): boolean => open[g.id] ?? (few || i === 0)
   /** The row that waits for its group to grow, after an arrow at its end. */
   const next = useRef<string | null>(null)
   useEffect(() => { if (!next.current) return; const el = box.current?.querySelector<HTMLElement>(`[data-row="${CSS.escape(next.current)}"]`); if (el) { next.current = null; el.focus() } })
@@ -34,7 +54,7 @@ export default function Rows<T>({ groups, rowId, row, chosen, onChoose, can }: {
     const more = here.dataset.more
     if (e.key === 'ArrowDown' && more) {
       const g = groups.find((x) => x.id === more)!, n = shown[more] ?? PAGE
-      if (g.rows[n]) { next.current = rowId(g.rows[n]); setShown((s) => ({ ...s, [more]: n + PAGE })) }
+      if (g.rows[n]) { next.current = rowId(g.rows[n][0]); setShown((s) => ({ ...s, [more]: n + PAGE })) }
       return
     }
     if (!to) return
@@ -56,12 +76,13 @@ export default function Rows<T>({ groups, rowId, row, chosen, onChoose, can }: {
             </h3>
             {on && (
               <ul className="pb-2">
-                {rows.map((x, k) => {
-                  const id = rowId(x), sel = chosen === id, ok = can(x)
+                {rows.map((xs, k) => {
+                  const id = rowId(xs[0]), many = xs.length > 1, all = lookAtAll(xs, look), ok = !!all, sel = !!chosen && (all?.key === chosen || (many && xs.some((x) => look(x)?.key === chosen)))
                   return (
                     <li key={id}>
-                      <button type="button" data-row={id} data-more={k === rows.length - 1 && g.rows.length > n ? g.id : undefined} aria-pressed={ok ? sel : undefined} aria-disabled={!ok || undefined} onClick={() => { if (ok) onChoose(x) }}
-                        className={`w-full min-h-[44px] lg:min-h-0 pl-[23px] pr-2 py-2 text-left rounded-[7px] text-[13.5px] ${focusRing} ${sel ? 'bg-[var(--surface-2)] shadow-[inset_2px_0_0_var(--accent)]' : ok ? 'hover:bg-[var(--surface-2)]' : 'cursor-default'}`}>{row(x)}</button>
+                      <button type="button" data-row={id} data-more={k === rows.length - 1 && g.rows.length > n ? g.id : undefined} aria-pressed={ok ? sel : undefined} aria-disabled={!ok || undefined} onClick={() => { if (all) onLook(all) }}
+                        className={`w-full min-h-[44px] lg:min-h-0 pl-[23px] pr-2 py-2 flex items-start gap-3 text-left ${sel && many ? 'rounded-t-[7px]' : 'rounded-[7px]'} text-[13.5px] ${focusRing} ${sel ? 'bg-[var(--surface-2)] shadow-[inset_2px_0_0_var(--accent)]' : ok ? 'hover:bg-[var(--surface-2)]' : 'cursor-default'}`}><span className="flex-1 min-w-0">{row(xs[0], many)}</span>{many && <span data-testid="alike" className="shrink-0 tabular-nums text-[13px] text-[var(--text-dim)]">×{fmtInt(xs.length)}</span>}</button>
+                      {sel && many && <Steps of={xs} look={look} chosen={chosen} onLook={onLook} />}
                     </li>
                   )
                 })}

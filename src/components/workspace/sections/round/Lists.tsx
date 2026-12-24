@@ -13,6 +13,7 @@ import { repeatsRule } from './plain-rule'
 import { useS } from './send/strings'
 import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import Rows, { type RowGroup } from './Rows'
+import { alikeChange, alikeItem, canSeeChange, changeById } from './alike'
 import { ASIDE, complete, groupsOf, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, type Look } from './view'
 import { shortName } from './review/say'
 import { whyText } from './words'
@@ -64,18 +65,18 @@ function changeText(r: Rt, text: Text, c: RoundChange): string {
 }
 
 /** Name, class and storey of an element, as on site. */
-function Element({ el, text, was = '' }: { el: RoundElement; text: Text; was?: string }) {
+function Element({ el, text, was = '', many = false }: { el: RoundElement; text: Text; was?: string; /** It stands for several: what is only of this one is left out. */ many?: boolean }) {
   const r = useR(), rest = [text.className(el.c), el.storey].filter(Boolean).join(' · ')
   if (!el.n && was) return <><span title={was} className="[overflow-wrap:anywhere]">{shortName(was)}</span><span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{[rest, r('no name now')].filter(Boolean).join(' · ')}</span></>
   // Without a name the class says more than "no name", and the end of the identifier tells two of them apart.
-  return <><span title={el.n || undefined} className="[overflow-wrap:anywhere]">{shortName(el.n) || <>{text.className(el.c) || r('Element')}{el.g && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
+  return <><span title={(many ? shortName(el.n) : el.n) || undefined} className="[overflow-wrap:anywhere]">{shortName(el.n) || <>{text.className(el.c) || r('Element')}{el.g && !many && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
 }
 
 export function Problems({ round, state, chosen, onLook }: { round: Round; state: RoundState; chosen: string | null; onLook: (l: Look) => void }) {
   const r = useR(), { t } = useTranslation('validation', { useSuspense: false }), text = useRevisionText(), { tr, lang } = useS()
   const title = (rule: string): string => ruleText(tr, rule, lang)
   const first = isFirst(round), groups = useMemo(() => groupsOf(round, first ? 'all' : state), [round, state, first])
-  const moved = useMemo(() => new Map(round.model.changes.map((c) => [c.el.g, c])), [round])
+  const moved = useMemo(() => changeById(round), [round])
   const say = (i: RoundItem): string => (isRequirement(i.rule) || (i.m && (repeatsRule(i.rule, i.m) || (i.rule === 'RULE_DUPLICATE_NAME' && !!i.el?.n && i.m.includes(`"${i.el.n}"`)))) ? '' : i.m ? issueMessage(i.m, t) : '')
   if (!groups.length) return <p className="py-8 text-[14px] text-[var(--text-dim)]">{first ? r('No problems found.') : state === 'new' ? r('Nothing new fails.') : state === 'same' ? r('Nothing from before still fails.') : r('Nothing was fixed in this version.')}</p>
   const list = groups.map((g): RowGroup<RoundItem> => {
@@ -87,12 +88,12 @@ export function Problems({ round, state, chosen, onLook }: { round: Round; state
   const oneWhy = new Map(groups.map((g) => [g.rule, new Set(g.items.map((i) => i.why)).size === 1])), oneText = new Map(groups.map((g) => [g.rule, g.items.every((i) => i.el) && new Set(g.items.map(say)).size === 1]))
   return (
     <>
-      <Rows groups={list} rowId={(i) => i.id} chosen={chosen} can={(i) => !!lookAtItem(i)} onChoose={(i) => onLook(lookAtItem(i)!)}
-        row={(i) => {
+      <Rows groups={list} rowId={(i) => i.id} chosen={chosen} look={lookAtItem} onLook={onLook} alike={(i) => alikeItem(i, i.el ? moved.get(i.el.g) : undefined)}
+        row={(i, many) => {
           const c = i.el?.g ? moved.get(i.el.g) : undefined, message = oneText.get(i.rule) ? '' : say(i)
           return (
             <>
-              {i.el ? <Element el={i.el} text={text} was={nameBefore(c)} /> : <span className="[overflow-wrap:anywhere]">{message || emptyProperty(i) || (i.count ? r('Not listed one by one') : title(i.rule))}</span>}
+              {i.el ? <Element el={i.el} text={text} was={nameBefore(c)} many={many} /> : <span className="[overflow-wrap:anywhere]">{message || emptyProperty(i) || (i.count ? r('Not listed one by one') : title(i.rule))}</span>}
               {i.el && message && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{message}</span>}
               {i.count && <span className="block text-[12.5px] tabular-nums text-[var(--text-dim)]">{!first && i.count.before !== null && i.count.after !== null ? r('Before: {{a}} · now: {{b}}', { a: fmtInt(i.count.before), b: fmtInt(i.count.after) }) : i.count.after !== null ? r('Now: {{n}}', { n: fmtInt(i.count.after) }) : i.count.before !== null ? r('Before: {{n}}', { n: fmtInt(i.count.before) }) : ''}</span>}
               {i.again && <span data-testid="again" className="block text-[12.5px] text-[var(--text-dim)]">{r('It had been fixed before, and it fails again.')}</span>}
@@ -125,8 +126,8 @@ export function Changes({ round, chosen, onLook }: { round: Round; chosen: strin
       {m.place && <p className="mb-3 text-[13px] text-[var(--text)]">{r('The file says another place on the map than before. Check that it is right.')}</p>}
       {!groups.length && !m.place && <p className="py-8 text-[14px] text-[var(--text-dim)]">{complete(round) ? r('Nothing changed in the model.') : r('No changes in what could be compared.')}</p>}
       {groups.length > 0 && (
-        <Rows groups={groups} rowId={(c) => lookAtChange(c).key} chosen={chosen} can={(c) => !!c.el.g} onChoose={(c) => onLook(lookAtChange(c))}
-          row={(c) => <><Element el={c.el} text={text} was={nameBefore(c)} />{c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !c.el.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}</>} />
+        <Rows groups={groups} rowId={(c) => lookAtChange(c).key} chosen={chosen} look={canSeeChange} onLook={onLook} alike={alikeChange}
+          row={(c, many) => <><Element el={c.el} text={text} was={nameBefore(c)} many={many} />{c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !c.el.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}</>} />
       )}
       {m.changes.length < groups.reduce((s, g) => s + g.n, 0) && <p className="mt-3 text-[13px] text-[var(--text-dim)]">{r('Only the first {{n}} are listed. The numbers count them all.', { n: fmtInt(m.changes.length) })}</p>}
       {lost.length > 0 && <div className="mt-4 text-[13px] text-[var(--text-dim)]"><p className="font-medium text-[var(--text)]">{r('Not compared')}</p><ul className="mt-1 space-y-1">{lost.map((x) => <li key={x}>{x}</li>)}</ul></div>}
