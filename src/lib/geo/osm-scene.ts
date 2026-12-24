@@ -1656,10 +1656,12 @@ const ROAD_LIFT_M = 0.16
 /** Granite or concrete kerb stone, lighter than what lies either side of it. */
 const KERB_TONE: [number, number, number] = [0.66, 0.65, 0.62]
 const KERB_FACE_SHADE = 0.62
+/** How far a pavement may stand off lower ground before a wall closes it, metres. */
+const WALL_FROM_M = 0.12
 /** Where the kerb comes down for a crossing: the paler, ribbed slab. */
 const DROPPED_KERB_TONE: [number, number, number] = [0.62, 0.56, 0.47]
 /** How far a street surface may stand off the ground it lies on, metres. */
-const DRAPE_TOLERANCE_M = 0.05
+const DRAPE_TOLERANCE_M = 0.03
 /** Triangles laid between two pauses. */
 const SURFACE_TRIANGLES_PER_STEP = 1000
 /** The strip behind a kerb where the street has no pavement to speak of, metres. */
@@ -2032,7 +2034,8 @@ export function* linearLayerSteps(
    *      subdivided, and flat ROAD still needs a hill subdivided.
    */
   const cutsFor = (a: THREE.Vector2, b: THREE.Vector2): number[] => {
-    const terrainSteps = stepsFor(a.distanceTo(b))
+    // The graded ground bends on a finer grid than the relief's (ground-near).
+    const terrainSteps = stepsFor(a.distanceTo(b)) * (opts.groundGrid?.near ? 3 : 1)
     const every: number[] = []
     for (let s = 1; s < terrainSteps; s++) every.push(s / terrainSteps)
     // Only the cuts where the ground bends (surface-tessellation, groundCuts).
@@ -2475,6 +2478,9 @@ export function* linearLayerSteps(
   const surfaceBands: RoughnessBand[] = []
   /** Vertices of floors cut along the ground, lit as the level places they are. */
   const levelFloors: Array<[number, number]> = []
+  /** Upright faces laid out flat for the grain (vertex, metres east, metres north):
+   *  read from straight above, theirs was one column of texels drawn into stripes. */
+  const unfolded: number[] = []
   /**
    * Rings the triangulator refused.
    *
@@ -2850,16 +2856,24 @@ export function* linearLayerSteps(
   const toMap = (p: P2): THREE.Vector2 =>
     new THREE.Vector2(p.x * mToN + streetOrigin.nx, p.y * mToN + streetOrigin.ny)
   /** Ground as DRAWN, which is what a surface cut along it has to sit on. */
-  const drawnZ = (x: number, y: number): number => (frame.hasTerrain && opts.groundGrid
-    ? frame.zAtElevationM(drawnGroundM(opts.groundGrid, x, y)) : frame.groundZ(x, y))
+  const drawnM = (x: number, y: number): number => {
+    if (!frame.hasTerrain || !opts.groundGrid) return frame.groundM(x, y)
+    const drawn = drawnGroundM(opts.groundGrid, x, y)
+    // On a graded street the street's own level, which the ground under it is
+    // kept below; anywhere the ground stands higher, over the ground.
+    return opts.groundGrid.near ? Math.max(drawn, frame.groundM(x, y)) : drawn
+  }
+  const drawnZ = (x: number, y: number): number => frame.zAtElevationM(drawnM(x, y))
 
   const localGroundM = (x: number, y: number): number => {
     const nx = x * mToN + streetOrigin.nx, ny = y * mToN + streetOrigin.ny
-    const m = frame.hasTerrain && opts.groundGrid ? drawnGroundM(opts.groundGrid, nx, ny) : frame.groundM(nx, ny)
+    const m = drawnM(nx, ny)
     return Number.isFinite(m) ? m : frame.anchorElevationM
   }
   /** Close enough to see every fold of the drawn ground, metres. */
-  const groundSampleM = Math.max(1.5, frame.stepN / mToN / 3)
+  const groundSampleM = opts.groundGrid?.near
+    ? opts.groundGrid.sizeN / opts.groundGrid.grid / opts.groundGrid.near.n / mToN / 1.5
+    : Math.max(1.5, frame.stepN / mToN / 3)
 
   /** Every opening of the ground, the railway's too (worked out once, kept for its layer). */
   const openings = kind === 'road' && works
@@ -3111,6 +3125,44 @@ export function* linearLayerSteps(
   let streetLooks = new Map<string, { tone: [number, number, number]; rough: number }>()
 
   /**
+   * Where a street runs above the next one its pavement ends over lower ground:
+   * a low wall closes it, or it was a shelf with nothing under it.
+   */
+  const pushWalls = (p: SurfacePolygon, s: StreetSurfaces, liftM: number, tone: [number, number, number]): void => {
+    const grid = opts.groundGrid!
+    for (const ring of [p.outer, ...p.holes]) {
+      let area = 0
+      ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; area += a.x * b.y - b.x * a.y })
+      // The paving on the left of the walk, whichever way the ring runs.
+      const turn = (area > 0) === (ring === p.outer)
+      for (let i = 0; i < ring.length; i++) {
+        const j = (i + 1) % ring.length, a = ring[turn ? i : j], b = ring[turn ? j : i], len = Math.hypot(b.x - a.x, b.y - a.y)
+        if (len < 0.05) continue
+        // Cut by a work tile, not by an edge of the pavement.
+        const seam = (u: number, v: number): boolean => Math.abs(u - v) < 2e-3 && Math.abs(u - Math.round(u / 100) * 100) < 2e-3
+        if (seam(a.x, b.x) || seam(a.y, b.y)) continue
+        const nx = (b.y - a.y) / len, ny = -(b.x - a.x) / len
+        const n = Math.ceil(len / 2.5), at = Array.from({ length: n + 1 }, (_, k) => {
+          const x = a.x + ((b.x - a.x) * k) / n, y = a.y + ((b.y - a.y) * k) / n, v = toMap({ x, y })
+          return { v, x, y, top: drawnM(v.x, v.y), foot: drawnGroundM(grid, v.x, v.y) }
+        })
+        for (let k = 0; k < n; k++) {
+          const c = at[k], d = at[k + 1]
+          if (Math.max(c.top - c.foot, d.top - d.foot) < WALL_FROM_M) continue
+          if (s.onCarriageway((c.x + d.x) / 2 + nx * 0.3, (c.y + d.y) / 2 + ny * 0.3)) continue
+          const zt = (q: typeof c): number => frame.zAtElevationM(q.top) + liftM * mToN
+          const zb = (q: typeof c): number => frame.zAtElevationM(q.foot) - 0.1 * mToN
+          for (const [q, up] of [[c, 0], [d, 0], [d, 1], [c, 0], [d, 1], [c, 1]] as const) {
+            if (up) unfolded.push(positions.length / 3, -nx * (q.top - q.foot + liftM), -ny * (q.top - q.foot + liftM))
+            positions.push(q.v.x, q.v.y, up ? zt(q) : zb(q))
+            colors.push(tone[0], tone[1], tone[2])
+          }
+        }
+      }
+    }
+  }
+
+  /**
    * What stands at the edge of the asphalt, in the order a painter needs: this
    * layer writes no depth, so a kerb's face goes before the pavement behind it,
    * which covers it from the side it cannot be seen from.
@@ -3140,7 +3192,9 @@ export function* linearLayerSteps(
           const x = p.x + (r.x - p.x) * k, y = p.y + (r.y - p.y) * k
           return [x, y, drawnZ(x, y) + (ROAD_LIFT_M + zp + (zr - zp) * k) * mToN] as const
         })
+        const len = tone === face ? Math.hypot(b.x - a.x, b.y - a.y) || 1 : 0
         for (const m of [0, 1, 2, 0, 2, 3]) {
+          if (len && m < 2) unfolded.push(positions.length / 3, ((b.y - a.y) / len) * KERB_HEIGHT_M, (-(b.x - a.x) / len) * KERB_HEIGHT_M)
           positions.push(q[m][0], q[m][1], q[m][2])
           colors.push(tone[0], tone[1], tone[2])
         }
@@ -3156,6 +3210,7 @@ export function* linearLayerSteps(
       }
     }
     const paveLift = ROAD_LIFT_M + KERB_HEIGHT_M
+    if (frame.hasTerrain && opts.groundGrid?.near) for (const p of [...islands, ...s.pavement]) { yield; pushWalls(p, s, paveLift, face) }
     yield* pushSurface([...islands, ...s.pavement], SIDEWALK_TONE, paveLift, SURFACE_ROUGHNESS.paving_stones)
     const start = positions.length / 3
     for (const r of runs) {
@@ -3693,6 +3748,8 @@ export function* linearLayerSteps(
     // Surveyed materials last: a band pushed later wins, so a class guess
     // covers everything and each way that knows better overrides its own run.
     metricAttributes(geometry, mToN, ROUGHNESS_BY_KIND[kind], [...roughBands, ...surfaceBands])
+    const grain = geometry.getAttribute('aSurf').array as Float32Array
+    for (let i = 0; i < unfolded.length; i += 3) { grain[unfolded[i] * 2] += unfolded[i + 1]; grain[unfolded[i] * 2 + 1] += unfolded[i + 2] }
     yield
     // OPAQUE, like the flat-map branch below. At 0.94 the raster tile under a
     // plaza printed its footpaths through the paving as a web of grey lines.

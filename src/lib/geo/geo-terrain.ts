@@ -33,7 +33,9 @@ import type { SurfaceQuality } from './osm-scene'
 import { createLogger } from '../logger'
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook } from './geo-types'
 import { latticeSurfaceN, type CoarseDem } from './coarse-dem'
-import { sampleField, samplePatchM, type GroundSamples, type PatchSamples } from './ground-samples'
+import { runToEnd, type Steps } from './steps'
+import { samplePatchM, type GroundSamples, type PatchSamples } from './ground-samples'
+import { curveAt, nearMeshSteps, nearSplit, refineSteps, type NearGround, type NearMesh } from './ground-near'
 import type { TerrainWorkerIn, TerrainWorkerOut, VectorDrape } from '../../workers/geo-terrain.worker'
 import { createTerrainDetailLayer, type TerrainDetailView } from './terrain-detail-layer'
 import { naturalGroundColor, natureLines } from './natural-ground'
@@ -152,6 +154,11 @@ export function getLastTerrainProvenance(): Provenance | null {
   return lastProvenance
 }
 
+/** Normalized position and measured height, metres → the height to show. */
+export type GroundCorrection = (nx: number, ny: number, measuredM: number) => number
+/** Points the drawn ground may not stand above: normalized position and metres. */
+export type GroundUnder = (visit: (nx: number, ny: number, maxM: number) => void) => Steps<void>
+
 export interface TerrainPatch {
   /** Where the heights came from, when the patch was built from a named provider. */
   provenance?: Provenance | null
@@ -214,9 +221,12 @@ export interface TerrainPatch {
    * normalized position and measured height (m) and returns the height to
    * show; null restores the measurement. The mesh, its shading and
    * sampleGroundM all follow, so anything sat on the ground afterwards sits on
-   * the corrected one.
+   * the corrected one. `under` lists the surfaces it must stay below (the
+   * asphalt), where a triangle of ground is wider than the step beside them.
    */
-  setGroundOverride(fn: ((nx: number, ny: number, measuredM: number) => number) | null): void
+  setGroundOverride(fn: GroundCorrection | null, under?: GroundUnder | null): void
+  /** The same, worked out in steps; what is on screen changes in the last one. */
+  groundOverrideSteps(fn: GroundCorrection | null, under?: GroundUnder | null): Steps<void>
   /**
    * Hold the drawn mesh under the mapped water (water-bed). `level` answers with
    * the water's level in metres, or null on land. The mesh only: sampleGroundM
@@ -243,6 +253,8 @@ export interface TerrainPatch {
   coarse: CoarseDem | null
   /** Distance between neighbouring vertices of the patch mesh, metres. */
   spacingM: number
+  /** The same inside the cells the graded ground splits (ground-near). */
+  nearSpacingM: number
   /**
    * The part of the patch whose relief is MEASURED, in normalized planar
    * units: the square around the anchor that the rim never eases. Outside it
@@ -391,7 +403,7 @@ function assemblePatch(
   // Working buffers: `heights` stays the untouched MEASURED surface; `effective`
   // is what the mesh actually shows (measured + synthetic detail × blend).
   const effective = Float32Array.from(heights)
-  const samples = { centre, sizeN: patchSize, grid, heights: effective, coarse, version: 0 }
+  const samples: PatchSamples & { version: number } = { centre, sizeN: patchSize, grid, heights: effective, coarse, near: null, version: 0 }
   let effectiveNormals = normals
   let minH = 0
   let maxH = 0
@@ -464,6 +476,15 @@ function assemblePatch(
   group.name = 'terrain-patch'
   group.add(mesh)
 
+  // The district's finer cells (ground-near): a mesh of their own over the holes
+  // they leave in the grid, in the same material. Built when the ground is
+  // corrected; without a correction there is none.
+  const wholeIndex = geometry.index!
+  const nearCells = nearSplit(spacingM, isMemoryConstrained() ? 7 : undefined)
+  let near: { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.Material>; plan: NearMesh; normals: Float32Array } | null = null
+  /** How bright each vertex of the grid was baked, for the finer cells to start from. */
+  const baseShade = new Float32Array(verts * verts).fill(1)
+
   // ── Visual state (style / exaggeration / drape — all swappable live) ──────────
   let disposed = false
   let drapeToken = 0
@@ -477,7 +498,8 @@ function assemblePatch(
   const tint = new THREE.Color(1, 1, 1)
   let exaggeration = 1
   let look: TerrainLook = { ...DEFAULT_TERRAIN_LOOK }
-  let groundOverride: ((nx: number, ny: number, measuredM: number) => number) | null = null
+  let groundOverride: GroundCorrection | null = null
+  let groundUnder: GroundUnder | null = null
 
   // The two things the rim needs per vertex: how much of the relief survives,
   // and how far the mesh sits under the flat tiles. Fixed for the life of the
@@ -533,6 +555,7 @@ function assemblePatch(
   const rimTarget = new Float32Array(verts * verts).fill(rimDatumM)
   /** Highest the mesh may stand at each vertex, metres; null = no open water. */
   let waterBedM: Float32Array | null = null
+  let waterLevel: ((nx: number, ny: number) => number | null) | null = null
   if (coarse) {
     const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
     for (let idx = 0; idx < verts * verts; idx++) {
@@ -552,21 +575,12 @@ function assemblePatch(
    * normals must follow the geometry or the shading would describe a surface
    * the user is not looking at.
    */
-  function applyHeights(): void {
+  function applyHeights(made: CorrectedGround = runToEnd(correctSteps(groundOverride, groundUnder))): void {
     samples.version++
     minH = Infinity
     maxH = -Infinity
-    const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
     for (let idx = 0; idx < verts * verts; idx++) {
-      const measured = heights[idx] + detail[idx] * look.detail
-      // Row 0 is the north edge (see sampleGroundM).
-      const corrected = groundOverride
-        ? groundOverride(x0 + (idx % verts) * step, y0 - Math.floor(idx / verts) * step, measured)
-        : measured
-      // The rim eases onto the flat map's level — see RIM_START.
-      const keep = rimKeep[idx]
-      const target = rimTarget[idx]
-      const h = keep >= 1 ? corrected : target + (corrected - target) * keep
+      const h = made.heights[idx]
       effective[idx] = h
       if (h < minH) minH = h
       if (h > maxH) maxH = h
@@ -599,6 +613,163 @@ function assemblePatch(
     }
     natureAttr.needsUpdate = true
     geometry.computeBoundingSphere()
+    buildNear(made)
+  }
+
+  /** The ground as it will be drawn: every vertex, and the cells split round the streets. */
+  interface CorrectedGround { heights: Float32Array; near: NearGround | null; plan: NearMesh | null }
+
+  function* correctSteps(correct: GroundCorrection | null, under: GroundUnder | null): Steps<CorrectedGround> {
+    const step = patchSize / grid, x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2
+    const drawn = new Float32Array(verts * verts)
+    for (let j = 0; j < verts; j++) {
+      if (correct) yield
+      for (let i = 0; i < verts; i++) {
+        const idx = j * verts + i, m = measuredAt(idx)
+        // Row 0 is the north edge (see sampleGroundM).
+        const h = correct ? correct(x0 + i * step, y0 - j * step, m) : m
+        // The rim eases onto the flat map's level — see RIM_START.
+        const keep = rimKeep[idx], target = rimTarget[idx]
+        drawn[idx] = keep >= 1 ? h : target + (h - target) * keep
+      }
+    }
+    if (!correct) return { heights: drawn, near: null, plan: null }
+    const cell = (m: number, up: boolean): number => Math.min(grid, Math.max(0, (up ? Math.floor : Math.ceil)((m + halfM) / spacingM)))
+    const col = cell(keepX0, false), row = cell(-keepY1, false)
+    const g = yield* refineSteps({
+      grid, n: nearCells, col, row, cols: cell(keepX1, true) - col, rows: cell(-keepY0, true) - row,
+      drawn, measured: measuredAt,
+      correct: (gx, gy, m) => correct(x0 + gx * step, y0 - gy * step, m),
+      under: under && ((visit) => under((nx, ny, m) => visit((nx - x0) / step, (y0 - ny) / step, m))),
+    })
+    yield
+    return { heights: drawn, near: g, plan: g && (yield* nearMeshSteps(g)) }
+  }
+
+  const measuredAt = (idx: number): number => heights[idx] + detail[idx] * look.detail
+
+  /** A field of the grid read between its vertices, at one of the finer ones. */
+  function onGrid(k: number): { a: number; b: number; c: number; d: number; u: number; v: number } {
+    const g = samples.near!, W = g.cols * g.n + 1
+    const x = g.col + (k % W) / g.n, y = g.row + Math.floor(k / W) / g.n
+    const i = Math.min(grid - 1, Math.floor(x)), j = Math.min(grid - 1, Math.floor(y)), a = j * verts + i
+    return { a, b: a + verts, c: a + verts + 1, d: a + 1, u: x - i, v: y - j }
+  }
+
+  /** Split the cells of the district the grid is too coarse for. */
+  function buildNear(made: CorrectedGround): void {
+    samples.near = null
+    if (near) {
+      near.mesh.removeFromParent()
+      near.mesh.geometry.dispose()
+      near = null
+      geometry.setIndex(wholeIndex)
+    }
+    const { near: g, plan } = made
+    if (!g || !plan) return
+    samples.near = g
+    const count = plan.vertex.length, W = g.cols * g.n + 1, last = g.heights.length
+    const position = new Float32Array(count * 3), uv = new Float32Array(count * 2), nature = new Float32Array(count * 3)
+    const normals = new Float32Array(count * 3)
+    const e = spacingM / g.n
+    for (let i = 0; i < count; i++) {
+      const k = plan.vertex[i], at = onGrid(k)
+      const gx = (at.a % verts) + at.u, gy = Math.floor(at.a / verts) + at.v
+      position[i * 3] = (gx / grid - 0.5) * patchSize
+      position[i * 3 + 1] = (0.5 - gy / grid) * patchSize
+      uv[i * 2] = gx / grid
+      uv[i * 2 + 1] = 1 - gy / grid
+      if (plan.rim[i]) blend3(effectiveNormals, at, normals, i)
+      else {
+        // Over a cell and its neighbours: what the light sees is the slope of
+        // the graded ground, not each of its triangles.
+        const w = g.heights[k - 1], x = g.heights[k + 1], nz = g.heights[Math.max(0, k - W)], sz = g.heights[Math.min(last - 1, k + W)]
+        const dx = (x - w) / (2 * e), dy = (nz - sz) / (2 * e), l = Math.hypot(dx, dy, 1)
+        normals[i * 3] = -dx / l; normals[i * 3 + 1] = -dy / l; normals[i * 3 + 2] = 1 / l
+      }
+      blend3(natureColors, at, nature, i)
+    }
+    const fine = new THREE.BufferGeometry()
+    fine.setAttribute('position', new THREE.BufferAttribute(position, 3))
+    fine.setAttribute('normal', new THREE.BufferAttribute(normals, 3))
+    fine.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+    fine.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * 4), 4))
+    fine.setAttribute('aNature', new THREE.BufferAttribute(nature, 3))
+    fine.setIndex(new THREE.BufferAttribute(plan.index, 1))
+    const fineMesh = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(fine, mesh.material)
+    fineMesh.position.copy(mesh.position)
+    fineMesh.scale.copy(mesh.scale)
+    fineMesh.renderOrder = mesh.renderOrder
+    group.add(fineMesh)
+    near = { mesh: fineMesh, plan, normals }
+    displaceNear()
+    fine.computeBoundingSphere()
+
+    // The grid without them. Each cell is six indices, by row.
+    const src = wholeIndex.array, kept = new Uint32Array(src.length)
+    let used = 0
+    for (let c = 0; c < grid * grid; c++) {
+      const cx = (c % grid) - g.col, cy = Math.floor(c / grid) - g.row
+      if (cx >= 0 && cy >= 0 && cx < g.cols && cy < g.rows && plan.own[cy * g.cols + cx]) continue
+      for (let q = 0; q < 6; q++) kept[used++] = src[c * 6 + q]
+    }
+    geometry.setIndex(new THREE.BufferAttribute(kept.slice(0, used), 1))
+  }
+
+  function blend3(from: ArrayLike<number>, at: ReturnType<typeof onGrid>, to: Float32Array, i: number): void {
+    const { a, b, c, d, u, v } = at
+    for (let q = 0; q < 3; q++) {
+      to[i * 3 + q] = (from[a * 3 + q] * (1 - u) + from[d * 3 + q] * u) * (1 - v) + (from[b * 3 + q] * (1 - u) + from[c * 3 + q] * u) * v
+    }
+  }
+
+  /** Put the finer cells at their heights: under the water where there is some. */
+  function displaceNear(): void {
+    const g = samples.near
+    if (!near || !g) return
+    const p = near.mesh.geometry.getAttribute('position') as THREE.BufferAttribute
+    for (let i = 0; i < near.plan.vertex.length; i++) {
+      const k = near.plan.vertex[i], at = onGrid(k)
+      const { a, b, c, d, u, v } = at
+      // On a cell the grid draws beside them, exactly where the grid draws it.
+      if (near.plan.rim[i]) {
+        const z = (q: number): number => pos.getZ(q)
+        p.setZ(i, u + v <= 1 ? z(a) + u * (z(d) - z(a)) + v * (z(b) - z(a)) : z(c) + (1 - u) * (z(b) - z(c)) + (1 - v) * (z(d) - z(c)))
+        continue
+      }
+      let m = g.heights[k]
+      if (waterLevel && waterBedM) {
+        const step = patchSize / grid
+        const l = waterLevel(centre.nx - patchSize / 2 + ((a % verts) + u) * step, centre.ny + patchSize / 2 - (Math.floor(a / verts) + v) * step)
+        if (l !== null) m = Math.min(m, l - (Math.min(waterBedM[a], waterBedM[b], waterBedM[c], waterBedM[d]) < l - WATER_EDGE_DEPTH_M - 0.01 ? WATER_BED_DEPTH_M : WATER_EDGE_DEPTH_M))
+      }
+      p.setZ(i, (m - anchorElevation) * metresToNormalized)
+    }
+    p.needsUpdate = true
+  }
+
+  /** The finer cells take the grid's colours, relit by their own slope. */
+  function recolorNear(shadeAt: ReturnType<typeof hillshader>, level: number): void {
+    if (!near) return
+    const drape = style === 'imagery'
+    const c4 = near.mesh.geometry.getAttribute('color') as THREE.BufferAttribute
+    const ground = groundAttr?.array, fineGround = groundAttr ? new Float32Array(near.plan.vertex.length * 4) : null
+    for (let i = 0; i < near.plan.vertex.length; i++) {
+      const at = onGrid(near.plan.vertex[i]), { a, b, c, d, u, v } = at
+      const mix = (f: ArrayLike<number>, s: number, q: number): number =>
+        (f[a * s + q] * (1 - u) + f[d * s + q] * u) * (1 - v) + (f[b * s + q] * (1 - u) + f[c * s + q] * u) * v
+      let lit = 1
+      if (!near.plan.rim[i]) {
+        let shade = shadeAt(near.normals[i * 3], near.normals[i * 3 + 1], near.normals[i * 3 + 2])
+        if (drape) shade = Math.min(MAX_DRAPE_LIGHT, shade / level)
+        lit = shade / Math.max(1e-3, mix(baseShade, 1, 0))
+      }
+      const proc = isProcedural(), k = proc ? 1 : lit
+      c4.setXYZW(i, mix(colors, 4, 0) * k, mix(colors, 4, 1) * k, mix(colors, 4, 2) * k, mix(colors, 4, 3))
+      if (fineGround && ground) for (let q = 0; q < 4; q++) fineGround[i * 4 + q] = mix(ground, 4, q) * (q === 3 ? lit : 1)
+    }
+    c4.needsUpdate = true
+    if (fineGround) near.mesh.geometry.setAttribute('aGround', new THREE.BufferAttribute(fineGround, 4))
   }
 
   /**
@@ -633,6 +804,7 @@ function assemblePatch(
 
         let shade = shadeAt(nx, ny, nz)
         if (drape) shade = Math.min(MAX_DRAPE_LIGHT, shade / level)
+        baseShade[idx] = shade
         shade *= occlusionFactor(sky[idx], look.occlusion)
 
         let r = shade, g = shade, b = shade
@@ -673,6 +845,7 @@ function assemblePatch(
     }
     colorAttr.needsUpdate = true
     if (groundAttr) groundAttr.needsUpdate = true
+    recolorNear(shadeAt, level)
   }
 
   /**
@@ -744,9 +917,11 @@ function assemblePatch(
         })
       }
       mesh.material = terrainMaterial
+      if (near) near.mesh.material = terrainMaterial
       return
     }
     mesh.material = material
+    if (near) near.mesh.material = material
     if (style === 'imagery' && texture) {
       material.map = texture
       material.color.set(pavement && !photo && !drawn && !isMontane(anchorLat, anchorElevation) ? PAVEMENT_TINT : 0xffffff).multiply(tint)
@@ -819,6 +994,7 @@ function assemblePatch(
     rimDatumM,
     coarse,
     spacingM,
+    nearSpacingM: spacingM / nearCells,
     measuredBox: {
       minNx: centre.nx + keepX0 * metresToNormalized,
       maxNx: centre.nx + keepX1 * metresToNormalized,
@@ -835,13 +1011,20 @@ function assemblePatch(
       // Sample the EFFECTIVE surface (measured + any synthetic blend) so a
       // building sits on the ground the user is actually looking at.
       // Beyond the patch, the city's coarse relief (WP2); without it the edge clamps.
-      return samplePatchM(samples, nx, ny)
+      const drawn = samplePatchM(samples, nx, ny)
+      // On a graded street, the street: its level itself and not the triangles
+      // under it, which are wider than a wall between two of them.
+      if (!samples.near || !groundOverride) return drawn
+      const m = this.sampleMeasuredM(nx, ny), level = groundOverride(nx, ny, m)
+      return level === m ? drawn : level
     },
 
     groundSamples: () => samples,
 
     sampleMeasuredM(nx, ny) {
-      return sampleField(samples, (idx) => heights[idx] + detail[idx] * look.detail, nx, ny)
+      // The same curves the finer cells are drawn on: 14 m apart, straight lines
+      // between the samples made a crease of every one.
+      return curveAt(measuredAt, grid, ((nx - centre.nx) / patchSize + 0.5) * grid, (0.5 - (ny - centre.ny) / patchSize) * grid)
     },
 
     async redrape(provider) {
@@ -904,6 +1087,7 @@ function assemblePatch(
     setExaggeration(k) {
       if (disposed || !Number.isFinite(k) || k <= 0) return
       exaggeration = k
+      if (near) near.mesh.scale.z = k
       mesh.scale.z = k // displacement is around z=0 = the anchor plane — live
       recolor()        // re-bake shading for the steeper apparent gradients
     },
@@ -922,16 +1106,24 @@ function assemblePatch(
       // the sun moves.
     },
 
-    setGroundOverride(fn) {
+    setGroundOverride(fn, under = null) {
+      runToEnd(this.groundOverrideSteps(fn, under))
+    },
+
+    *groundOverrideSteps(fn, under = null) {
+      const made = yield* correctSteps(fn, under)
       if (disposed) return
       groundOverride = fn
-      applyHeights()
+      groundUnder = under
+      yield
+      applyHeights(made)
       recolor()
     },
 
     setWaterLevel(level) {
       if (disposed || (!level && !waterBedM)) return
       waterBedM = null
+      waterLevel = level
       if (level) {
         const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
         const wet = new Float32Array(verts * verts).fill(Infinity)
@@ -951,6 +1143,7 @@ function assemblePatch(
       }
       for (let idx = 0; idx < effective.length; idx++) pos.setZ(idx, drawnZ(idx, effective[idx]))
       pos.needsUpdate = true
+      displaceNear()
     },
 
     setDetailView(view) {
@@ -971,6 +1164,8 @@ function assemblePatch(
       group.removeFromParent()
       group.clear()
       geometry.dispose()
+      near?.mesh.geometry.dispose()
+      near = null
       material.dispose()
       detailLayer.dispose()
       terrainMaterial?.dispose()

@@ -23,7 +23,7 @@ import { cityTriangleBudget, cityByteBudget, cityAdmitTriangles } from './city-c
 import { loadTileJson } from './basemap/tilejson'
 import { OPENFREEMAP_TILEJSON } from './providers'
 import { isMemoryConstrained } from '../loading/device-profile'
-import { buildTerrainPatch, tileNormalizedCenter, TERRAIN_EDGE_FADE, type TerrainPatch } from './geo-terrain'
+import { buildTerrainPatch, tileNormalizedCenter, TERRAIN_EDGE_FADE, type GroundUnder, type TerrainPatch } from './geo-terrain'
 import { footprintToMap } from './footprint/to-map'
 import { footprintFromFragments, footprintFromObjects, withOrigin, type FragmentsGeometrySource, type SceneFootprint } from './footprint/scene-adapter'
 import type { Provenance, ProviderRef } from './elevation/types'
@@ -68,6 +68,7 @@ import {
   buildRoofPropLayer, groundFrameFor, seaDistanceFor,
 } from './osm-scene'
 import { runSliced } from './render-scheduler'
+import type { Steps } from './steps'
 import { clearOfOpenings, openingAt, sceneEarthworksSteps } from './street-earthworks'
 import { GROUND_LID } from './road-structures'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
@@ -115,7 +116,7 @@ import {
 } from './scene-budget'
 import { buildSkyEnvironment, isSkyWarm, releaseSkyShaders, warmSkyShaders } from './sky-environment'
 import { buildSkyDomePixels, sunDirection, hazeRangeFor, hazeRangeChanged, type HazeRange } from './atmosphere'
-import { createStreetGrading } from './terrain-grading'
+import { streetGradingSteps } from './terrain-grading'
 import { clipLineToBox } from './way-clip'
 import {
   ERROR_BACKOFF_MS, blockBounds, blockKey, blockRequest, blockToFetch, boxAround, createFollowState,
@@ -2775,7 +2776,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (full || !lastPrelude) {
       if (contextDetail === 'showcase') ensurePropAssets()
       try {
-        prelude = preparePrelude()
+        // In slices: grading a steep district's ground is a second of work.
+        const ready = await runSliced(preludeSteps(), { alive })
+        if (!ready) return null
+        prelude = ready
       } catch (err) {
         // Without a prelude no layer can be built. Keep whatever is standing —
         // a stale neighbourhood beats an empty one — and say so.
@@ -2932,7 +2936,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
 
   /** Everything the layer builders share, solved once per full build. */
-  function preparePrelude(): ScenePrelude {
+  function* preludeSteps(): Steps<ScenePrelude> {
     const p = placement!
     // Where the model stands, the model wins. Applied ONCE here rather than in
     // each builder: every layer reads this array, so one filter covers roads,
@@ -2974,7 +2978,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
     // their hillside, sand below its wall, ponds in their beds: corrected
     // first, so the roads, the buildings and every prop stand on the result.
-    if (terrain) applyGroundCorrections(terrain, features, p.lat)
+    if (terrain) yield* groundCorrectionSteps(terrain, features, p.lat)
 
     // Captured, not read through the closure: a partial build reuses this
     // prelude later, and must sample the ground it was solved against.
@@ -5051,7 +5055,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * does not correct twice. The streets go first and the shore last: a
    * promenade's bank must not fill the beach its wall was just cut for.
    */
-  function applyGroundCorrections(t: TerrainPatch, features: ReadonlyArray<OsmFeature>, anchorLat: number): void {
+  function* groundCorrectionSteps(t: TerrainPatch, features: ReadonlyArray<OsmFeature>, anchorLat: number): Steps<void> {
     // A patch without the hook (tests' stand-ins) is left as measured.
     if (typeof t.setGroundOverride !== 'function') return
     const mToN = metresToNormalized(anchorLat)
@@ -5063,9 +5067,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       measured = (nx, ny) => t.sampleGroundM(nx, ny)
     }
     const shore = shoreCarveFor(measured, features, mToN)
-    const streets = streetGradingFor(
+    const streets = yield* streetGradingFor(
       shore ? (nx, ny) => shore(nx, ny, measured(nx, ny)) : measured,
-      features, mToN, t.spacingM ?? DEFAULT_GROUND_STEP_M,
+      features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M,
     )
     const next = !shore && !streets ? null : (nx: number, ny: number, h: number): number => {
       const graded = streets ? streets(nx, ny, h) : h
@@ -5073,7 +5077,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     // Nothing to say, and nothing said before: spare the patch a re-bake.
     if (!next && correctedPatch !== t) return
-    t.setGroundOverride(next)
+    if (typeof t.groundOverrideSteps === 'function') yield* t.groundOverrideSteps(next, streets?.asphalt)
+    else t.setGroundOverride(next)
     correctedPatch = next ? t : null
   }
 
@@ -5114,27 +5119,30 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * ground is not bent to it. Paved areas and painted crossings are not
    * alignments and have no level of their own.
    */
-  function streetGradingFor(
+  function* streetGradingFor(
     groundM: (nx: number, ny: number) => number,
     features: ReadonlyArray<OsmFeature>, mToN: number, spacingM: number,
-  ): ((nx: number, ny: number, h: number) => number) | null {
+  ): Steps<(((nx: number, ny: number, h: number) => number) & { asphalt: GroundUnder }) | null> {
     const ways = features.filter((f) => (f.kind === 'road' || f.kind === 'rail')
       && f.ring && f.ring.length >= 2 && f.widthM !== undefined && f.widthM > 0
       && !f.style.crossing && !f.style.accessKind
       && (!f.vertical || (f.vertical.structure === 'ground' && f.vertical.layer === 0 && !f.vertical.overWater)))
     if (ways.length === 0) return null
     const o = latLonToNormalized(ways[0].ring![0].lat, ways[0].ring![0].lon)
-    const grade = createStreetGrading(
+    const grade = yield* streetGradingSteps(
       ways.map((f) => ({
         points: f.ring!.map((q) => {
           const n = latLonToNormalized(q.lat, q.lon)
           return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
         }),
         halfWidthM: f.widthM! / 2,
+        pavementM: Math.max(f.style.sidewalk?.left ?? 0, f.style.sidewalk?.right ?? 0),
       })),
       { groundM: (x, y) => groundM(o.nx + x * mToN, o.ny + y * mToN), spacingM },
     )
-    return grade ? (nx, ny, h) => grade((nx - o.nx) / mToN, (ny - o.ny) / mToN, h) : null
+    return grade && Object.assign((nx: number, ny: number, h: number) => grade((nx - o.nx) / mToN, (ny - o.ny) / mToN, h), {
+      asphalt: (visit: Parameters<GroundUnder>[0]) => grade.asphalt((x, y, m) => visit(o.nx + x * mToN, o.ny + y * mToN, m)),
+    })
   }
 
   /**
