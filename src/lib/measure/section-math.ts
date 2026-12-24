@@ -200,7 +200,10 @@ export function calibrateLevels(storeys: readonly RawStorey[], modelMinY: number
     if (bestCost > 0.35) k = elevationScale(elevations, modelMinY, modelMaxY)
     const r = both.map((s) => s.contentMinY - s.elevation * k), m = median(r)
     // Where they disagree: things hang below their floor, they do not start above it.
-    offset = median(r.map((v) => Math.abs(v - m))) > 0.35 ? Math.max(...r) : m
+    const least = Math.max(...r)
+    // Hanging by less than a storey at the least (the roof slab of a station, under its street), the
+    // file's own heights are the better word. Farther off, the model was moved as it was loaded.
+    offset = median(r.map((v) => Math.abs(v - m))) <= 0.35 ? m : least <= 0.35 && least > -3 ? 0 : least
   } else if (both.length === 1) {
     offset = both[0].contentMinY - both[0].elevation * k
   }
