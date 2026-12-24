@@ -132,7 +132,7 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
     }
     const changed = el?.g ? els.kindOf(el.g) : undefined
     const h = p.h && (now ? p.h : ((x) => (x.at === 'here' ? x.ids[0] : p.h))(els.now(p.h)))
-    out.push({ state, rule, severity: p.f.s, el, m: p.f.m, ...(h ? { pair: h } : {}), ...(state === 'unknown' && !now ? { old: true as const } : {}), ...more, ...(changed && changed !== 'unchanged' ? { changed } : {}) })
+    out.push({ state, rule, severity: p.f.s, el, m: p.f.m, ...(p.f.v ? { v: p.f.v } : {}), ...(h ? { pair: h } : {}), ...(state === 'unknown' && !now ? { old: true as const } : {}), ...more, ...(changed && changed !== 'unchanged' ? { changed } : {}) })
   }
   const was = (h: string): string | null => { const w = els.was(h); return w.at === 'was' ? w.ids[0] : null }
   const size = (p: Problem): number => groupOf(p.f) || 1

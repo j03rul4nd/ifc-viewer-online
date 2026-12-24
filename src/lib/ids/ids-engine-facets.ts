@@ -10,6 +10,10 @@ export function canonClass(s: string): string {
   return s.toUpperCase().replace('STANDARDCASE', '').replace('ELEMENTEDCASE', '')
 }
 
+/** At most eight values, without the noise of the last decimals of a number. */
+const shown = (list: ReadonlyArray<string | number | boolean | null | undefined>): string | undefined =>
+  [...new Set(list.flatMap((v) => (v === null || v === undefined || v === '' ? [] : [typeof v === 'number' ? String(Number(v.toPrecision(10))) : String(v)])))].slice(0, 8).join(', ').slice(0, 200) || undefined
+
 export interface FacetEval {
   supported: boolean
   present: boolean
@@ -17,6 +21,8 @@ export interface FacetEval {
   detail: string
   /** Set when a property's measured IFC type ≠ the facet's dataType (P2-5). */
   dataTypeMismatch?: { expected: string; actual: string }
+  /** What the element has, to be read by a person. */
+  found?: string
   /** Set when the value constraint's XSD pattern can't be evaluated (P2-6) — conservative fail. */
   unsupportedPattern?: string
 }
@@ -63,7 +69,7 @@ export function evalFacet(el: IdsElement, facet: IdsFacet): FacetEval {
       const valueOk = !facet.predefinedType
         || valueMatches(el.predefinedType, facet.predefinedType)
         || valueMatches(el.predefinedTypeRaw ?? null, facet.predefinedType)
-      return { supported: true, present, valueOk, detail: `entity ${describeValue(facet.name)}` }
+      return { supported: true, present, valueOk, detail: `entity ${describeValue(facet.name)}`, found: shown([el.predefinedTypeRaw ?? el.predefinedType]) }
     }
     case 'attribute': {
       // bSI semantics: null = absent (an optional facet passes), but an EMPTY
@@ -81,7 +87,7 @@ export function evalFacet(el: IdsElement, facet: IdsFacet): FacetEval {
         const v = el.attributes[facet.name.simpleValue]
         const present = v !== null && v !== undefined
         const valueOk = validValue(v)
-        return { supported: true, present, valueOk, detail: `attribute "${facet.name.simpleValue}"`, unsupportedPattern }
+        return { supported: true, present, valueOk, detail: `attribute "${facet.name.simpleValue}"`, unsupportedPattern, found: shown([v]) }
       }
       // Restriction-named attribute (P2-2b): any attribute whose NAME matches
       // the constraint may satisfy it (bSI "name restrictions will match any
@@ -89,7 +95,7 @@ export function evalFacet(el: IdsElement, facet: IdsFacet): FacetEval {
       const matched = Object.entries(el.attributes).filter(([k]) => valueMatches(k, facet.name))
       const present = matched.some(([, v]) => v !== null && v !== undefined)
       const valueOk = matched.some(([, v]) => validValue(v))
-      return { supported: true, present, valueOk, detail: `attribute ${describeValue(facet.name)}`, unsupportedPattern }
+      return { supported: true, present, valueOk, detail: `attribute ${describeValue(facet.name)}`, unsupportedPattern, found: shown(matched.map(([, v]) => v)) }
     }
     case 'property': {
       const { present, value, valueType, values } = findProperty(el, facet.propertySet, facet.baseName)
@@ -116,7 +122,7 @@ export function evalFacet(el: IdsElement, facet: IdsFacet): FacetEval {
         if (m.unsupportedPattern) unsupportedPattern = m.unsupportedPattern
         if (m.matched) { valueOk = true; break }
       }
-      return { supported: true, present, valueOk, detail, unsupportedPattern }
+      return { supported: true, present, valueOk, detail, unsupportedPattern, found: shown(candidates) }
     }
     case 'classification': {
       // present = the element carries ANY classification; valueOk = ≥1 reference
@@ -130,14 +136,14 @@ export function evalFacet(el: IdsElement, facet: IdsFacet): FacetEval {
       const present = refs.length > 0
       const valueOk = refs.some(matchesRef)
       const what = [facet.system && describeValue(facet.system), facet.value && describeValue(facet.value)].filter(Boolean).join(' ')
-      return { supported: true, present, valueOk, detail: what ? `classification ${what}` : 'classification' }
+      return { supported: true, present, valueOk, detail: what ? `classification ${what}` : 'classification', found: shown(refs.map((r) => r.value)) }
     }
     case 'material': {
       // present = a material association exists (even unnamed); valueOk = any
       // reachable material/layer/profile/constituent name matches.
       const present = el.materials != null
       const valueOk = !facet.value || (el.materials ?? []).some((m) => valueMatches(m, facet.value as IdsValue))
-      return { supported: true, present, valueOk, detail: facet.value ? `material ${describeValue(facet.value)}` : 'material' }
+      return { supported: true, present, valueOk, detail: facet.value ? `material ${describeValue(facet.value)}` : 'material', found: shown(el.materials ?? []) }
     }
     case 'partOf': {
       // present = the element participates as PART in a relation of the wanted
@@ -150,7 +156,7 @@ export function evalFacet(el: IdsElement, facet: IdsFacet): FacetEval {
       const valueOk = !entityF || edges.some((e) =>
         classNameMatches(e.parentClass, entityF.name)
         && (!entityF.predefinedType || valueMatches(e.parentPredefinedType ?? null, entityF.predefinedType)))
-      return { supported: true, present, valueOk, detail: `partOf ${wanted ?? 'any relation'}` }
+      return { supported: true, present, valueOk, detail: `partOf ${wanted ?? 'any relation'}`, found: shown(edges.map((e) => e.parentClass)) }
     }
   }
 }
@@ -169,7 +175,10 @@ export function requirementValue(facet: IdsFacet): IdsValue | undefined {
  * `spec.unsupported`, never failed).
  */
 export function reasonFor(el: IdsElement, facet: IdsFacet, cardinality: string): IdsReason | null {
-  const r = evalFacet(el, facet)
+  const r = evalFacet(el, facet), why = reasonOf(r, facet, cardinality)
+  return why?.code === 'wrongValue' && r.found ? { ...why, found: r.found } : why
+}
+function reasonOf(r: FacetEval, facet: IdsFacet, cardinality: string): IdsReason | null {
   if (!r.supported) return null // skip — reported as "unsupported", not failed
   const ok = r.present && r.valueOk
   // No value constraint but present-and-invalid (e.g. empty string) still needs

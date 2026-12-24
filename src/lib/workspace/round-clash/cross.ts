@@ -7,6 +7,7 @@
 import { runClashTests, elementBoxes, type EngineTest } from '../../clash/engine'
 import { DUPLICATE_TEST } from '../../clash/quality'
 import { pairKey, TOLERANCE } from './basics'
+import { depthOf, solidOf, type Solid } from './depth'
 import { byDesign, type DesignReason, type Tested } from './design'
 import { shiftBetween, type MovedModel } from './moved'
 import type { ReadFile } from './read'
@@ -83,6 +84,9 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
   const near = (a: ArrayLike<number>, b: ArrayLike<number>): boolean => [0, 1, 2].every((k) => a[k] <= b[k + 3] + TOUCH && b[k] <= a[k + 3] + TOUCH)
   const joint = (x: number, y: number): boolean => (twins.get(x) ?? []).some((t) => side[t] === side[y] && near(all[t].box, all[y].box))
 
+  const solids = new Map<number, Solid | null>()
+  const solid = (e: number): Solid | null => { let s = solids.get(e); if (s === undefined) { s = solidOf(positions.subarray(offsets[e], offsets[e + 1])); solids.set(e, s) } return s }
+
   const left: Partial<Record<DesignReason, number>> = {}, seen = new Set<string>(), clashes: RoundClash[] = [], normal: Crossed['normal'] = []
   for (const c of found) {
     const copy = c.test === DUPLICATE_TEST, [i, j] = all[c.a].d <= all[c.b].d ? [c.a, c.b] : [c.b, c.a], a = all[i], b = all[j]
@@ -91,6 +95,9 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     const key = `${Math.min(i, j)}:${Math.max(i, j)}`
     if (seen.has(key)) continue
     seen.add(key)
+    const one = copy ? null : solid(i), other = copy ? null : solid(j), depth = one && other ? Math.min(c.depth, depthOf(one, other)) : c.depth
+    // On its boxes it crossed; on its own sides it only touches.
+    if (!copy && depth < TOLERANCE) continue
     const why = copy ? null : byDesign(a, b) ?? (joint(i, j) || joint(j, i) ? 'twice' : null)
     if (why) { left[why] = (left[why] ?? 0) + 1; normal.push([a.d, a.g, b.d, b.g]); continue }
     // The engine gives the middle of two triangles that touch, and those of a slab are as big as
@@ -99,7 +106,7 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     const low = [0, 1, 2].map((k) => Math.max(a.box[k], b.box[k])), high = [0, 1, 2].map((k) => Math.min(a.box[k + 3], b.box[k + 3]))
     const [x, y, z] = c.point.map((v, k) => (high[k] - low[k] <= 1 ? (low[k] + high[k]) / 2 : Math.min(high[k], Math.max(low[k], v))))
     const far = [0, 1, 2].map((k) => (b.box[k] + b.box[k + 3] - a.box[k] - a.box[k + 3]) / 2)
-    clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(c.depth), mid: round((low[1] + high[1]) / 2 + origin[1]) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])], rel: [round(far[0]), round(-far[2]), round(far[1])] })
+    clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(depth), mid: round((low[1] + high[1]) / 2 + origin[1]) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])], rel: [round(far[0]), round(-far[2]), round(far[1])] })
   }
   // Always in the same order, whatever the engine did: the deepest first.
   clashes.sort((p, q) => (q.depth ?? 0) - (p.depth ?? 0) || (pairKey(p) < pairKey(q) ? -1 : 1))

@@ -22,7 +22,7 @@ export interface Seen {
 // ── The way of an element through the versions ────────────────────────────────
 
 /** What the rounds of one discipline say of an element named with an id of any of its versions. */
-export interface Trail { now(g: string): string; /** In the version before the last. */ before(g: string): string; gone(g: string): boolean }
+export interface Trail { now(g: string): string; /** In the version before the last. */ before(g: string): string; gone(g: string): boolean; /** What the whole model moved through all of them, metres; null when it did not. */ shift?: [number, number, number] | null }
 /** `rounds`: the ones there are, from the first version to the one of today. */
 export function trailOf(rounds: ReadonlyArray<Pick<Round, 'id' | 'renamed' | 'gone' | 'model'>>, today: string): Trail {
   const steps = rounds.map((r) => ({
@@ -32,7 +32,8 @@ export function trailOf(rounds: ReadonlyArray<Pick<Round, 'id' | 'renamed' | 'go
   }))
   const walk = (g: string, list: typeof steps): { g: string; gone: boolean } => list.reduce<{ g: string; gone: boolean }>((x, s) => ({ g: s.renamed[g] ?? s.was.get(x.g) ?? x.g, gone: x.gone || s.lost.has(x.g) || s.lost.has(g) }), { g, gone: false })
   const earlier = steps.filter((s) => s.id !== today)
-  return { now: (g) => walk(g, steps).g, before: (g) => walk(g, earlier).g, gone: (g) => walk(g, steps).gone }
+  const by = [0, 1, 2].map((k) => rounds.reduce((s, r) => s + (r.model.originShift?.[k] ?? 0), 0)) as [number, number, number]
+  return { shift: Math.hypot(...by) > 0 ? by : null, now: (g) => walk(g, steps).g, before: (g) => walk(g, earlier).g, gone: (g) => walk(g, steps).gone }
 }
 
 // ── What to propose ───────────────────────────────────────────────────────────

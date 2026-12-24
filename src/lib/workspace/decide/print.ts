@@ -55,7 +55,8 @@ const digits = (m: string): string => m.replace(/\d+(?:[.,]\d+)*/g, '#')
  */
 export function printOf(i: RoundItem, alike = 1): ProblemPrint {
   const { rule } = i, shape = shapeOf(i), g = i.el?.g || null, n = cut(i.el?.n ?? '', 300), c = cut(i.el?.c ?? '', 120)
-  let m = cut(sentence(rule, i.m), 4000), count: number | undefined = alike > 1 ? alike : undefined
+  // The value it has goes with the reason: another wrong value is another problem.
+  let m = cut(sentence(rule, i.m) + (i.v ? ` "${i.v.replace(/"/g, '”')}"` : ''), 4000), count: number | undefined = alike > 1 ? alike : undefined
   if (shape === 'property') count = groupOf({ n: `(${/\((\d+) elements\)\.?$/.exec(i.m)?.[1] ?? 1} elements)` })
   if (shape === 'all' || shape === 'more') { count = howMany(i.m); m = m.replace(/\d+/, '#') }
   if (shape === 'not-kept') count = i.count?.after ?? undefined
@@ -122,6 +123,8 @@ export interface Ctx {
   stream: string
   /** Has that version been followed by another of its own chain, here? */
   after(deliveryId: string): boolean
+  /** By version, the degrees the building has turned as a whole since then (turnBetween). */
+  turns?: ReadonlyMap<string, number>
   /** Is this issue still open? Without it, one that was assigned is taken to be. */
   open?(issue: string): boolean
 }
@@ -174,14 +177,16 @@ function indexOf(log: readonly Decision[], ctx: Ctx): Index {
   return index
 }
 
+/** What is between quotes is one word: a name is not cut in two. */
+const words = (s: string): string[] => s.split(/("[^"]*"|\s+)/).filter(Boolean), bare = (s: string): string => /^"([^"]*)"$/.exec(s)?.[1] || s
 /** The part of two sentences that is different, in whole words. */
 function between(a: string, b: string): { from: string; to: string } {
-  const x = a.split(/(\s+)/), y = b.split(/(\s+)/)
+  const x = words(a), y = words(b)
   let i = 0, j = 0
   while (i < x.length && i < y.length && x[i] === y[i]) i++
   while (j < x.length - i && j < y.length - i && x[x.length - 1 - j] === y[y.length - 1 - j]) j++
   const f = x.slice(i, x.length - j).join('').trim(), t = y.slice(i, y.length - j).join('').trim()
-  return f && t ? { from: f, to: t } : { from: a, to: b }
+  return f && t ? { from: bare(f), to: bare(t) } : { from: a, to: b }
 }
 
 type Verdict = { with: Print; diff: PrintDiff | null }
@@ -212,40 +217,47 @@ function clashDiff(was: ClashPrint, p: ClashPrint, here: boolean): PrintDiff | n
   if (!was.rel || !p.rel) return null
   // Seen from the other end when new ids changed which one goes first; between two disciplines that never happens.
   const off = (r: Vec): number => Math.hypot(...r.map((v, k) => v - p.rel![k])), by = was.a.s === was.b.s ? Math.min(off(was.rel), off(back(was.rel))) : off(was.rel)
-  return by > SAME.rel + EPS ? { what: 'moved', by: mm(by) } : null
+  const better = Math.max(0, (was.depth ?? 0) - (p.depth ?? 0))
+  return by > SAME.rel + better + EPS ? { what: 'moved', by: mm(by) } : null
 }
 
 const FAR = 0.25, DEG = 180 / Math.PI
 /**
- * Everything accepted turned by the same angle, seen from above, and nothing
- * else changed: the building was turned, most likely, in its two models. It
- * still comes back: a round only knows of a model that moved (`originShift`,
- * which does not change where one element is from another), and a decision does
- * not say which version of the other model it was. But the reason says it.
+ * The whole building turned, seen from above, and nothing changed inside it. Not
+ * a guess: where one element is from the other turned by the same angle in at
+ * least three crossings and in nine of every ten. If only one of the two models
+ * had turned, each crossing would have changed in its own way.
  *
  * Three at least, and not all looking the same way: a row of pipes that slid
  * together looks like a turn too.
  */
-function turnOf(prints: readonly Print[], list: ReadonlyArray<Standing & { with?: Print }>): { by: number; of: Set<number> } | null {
-  const seen: Array<{ k: number; from: number; turn: number | null }> = []
-  list.forEach((s, k) => {
-    const was = s.with, p = prints[k]
-    if (was?.k !== 'clash' || p.k !== 'clash' || !was.rel || !p.rel || (s.diff && s.diff.what !== 'moved')) return
+function turnOf(pairs: ReadonlyArray<readonly [Print | undefined, Print]>): number | null {
+  const seen: Array<{ from: number; turn: number | null }> = []
+  pairs.forEach(([was, p]) => {
+    if (was?.k !== 'clash' || p.k !== 'clash' || !was.rel || !p.rel) return
+    const d = clashDiff(was, p, false)
+    if (d && d.what !== 'moved') return
     const [a, b] = [was.rel, p.rel], flat = Math.hypot(a[0], a[1])
     // One over the other: it looks the same from any side.
     if (flat < FAR) return
     const from = Math.atan2(a[1], a[0]) * DEG, same = Math.abs(Math.hypot(b[0], b[1]) - flat) <= SAME.rel && Math.abs(a[2] - b[2]) <= SAME.rel
-    seen.push({ k, from, turn: same ? angle(Math.atan2(b[1], b[0]) * DEG - from) : null })
+    seen.push({ from, turn: same ? angle(Math.atan2(b[1], b[0]) * DEG - from) : null })
   })
-  const moved = seen.filter((x) => list[x.k].diff)
-  if (moved.length < 3) return null
   // The middle one, and how many agree with it. Those that did not turn are against it.
-  const mid = moved.flatMap((x) => (x.turn === null ? [] : [x.turn])).sort((a, b) => a - b), by = mid[mid.length >> 1]
-  if (by === undefined) return null
+  const mid = seen.flatMap((x) => (x.turn === null ? [] : [x.turn])).sort((a, b) => a - b), by = mid[mid.length >> 1]
+  if (by === undefined || Math.abs(by) < 0.5) return null
   const agree = seen.filter((x) => x.turn !== null && Math.abs(angle(x.turn - by)) <= 1)
   if (agree.length < 3 || agree.length < seen.length * 0.9 || !agree.some((x) => { const d = Math.abs(angle(x.from - agree[0].from)); return d > 20 && d < 160 })) return null
-  return { by: Math.round(by * 10) / 10 + 0, of: new Set(agree.map((x) => x.k)) }
+  return by
 }
+/** Degrees the building turned as a whole between two searches, seen in all they have in common, accepted or not. Null: it did not, or nobody can say. */
+export function turnBetween(was: Pick<ClashRun, 'sides' | 'clashes'>, now: Pick<ClashRun, 'sides' | 'clashes'>, rename: Ctx['rename']): number | null {
+  const then = new Map<string, Print>()
+  was.clashes.forEach((c, i) => { const p = printOfClash(was, i), k = c.a.g && c.b.g ? slotOf(p, rename, '') : null; if (k !== null) then.set(k, p) })
+  return turnOf(now.clashes.map((_, i) => { const p = printOfClash(now, i); return [then.get(slotOf(p, (g) => g, '')!), p] as const }))
+}
+/** As it would be now if the building had only turned. */
+const turnedBy = (p: ClashPrint, deg: number): ClashPrint => { const [x, y, z] = p.rel!, c = Math.cos(deg / DEG), s = Math.sin(deg / DEG); return { ...p, rel: [x * c - y * s, x * s + y * c, z] } }
 const angle = (d: number): number => ((((d + 180) % 360) + 360) % 360) - 180
 
 function stand(p: Print, ix: Index, ctx: Ctx, taken?: ReadonlySet<Print>): Standing & { with?: Print } {
@@ -273,19 +285,24 @@ const later = (d: Decision, p: Print, ctx: Ctx): boolean => p.k === 'problem' ||
 
 const clean = ({ with: _, ...s }: Standing & { with?: Print }): Standing => s
 /** What holds today about one thing. For a list, standings(). */
-export const standing = (p: Print, log: readonly Decision[], ctx: Ctx): Standing => clean(stand(p, indexOf(log, ctx), ctx))
+export const standing = (p: Print, log: readonly Decision[], ctx: Ctx): Standing => standings([p], log, ctx)[0]
 
 /**
  * The same for everything there is in one version, in its order. It knows a
  * little more than one by one: an accepted problem that is still there as it was
- * is not also "the one that changed" into another on the same element, and it
- * sees when everything accepted turned at once.
+ * is not also "the one that changed" into another on the same element, and a
+ * building that turned as a whole has changed nothing of what was accepted.
  */
 export function standings(prints: readonly Print[], log: readonly Decision[], ctx: Ctx): Standing[] {
   const ix = indexOf(log, ctx), out = prints.map((p) => stand(p, ix, ctx)), taken = new Set<Print>()
   for (const s of out) if (s.with && !s.diff) taken.add(s.with)
-  const turn = turnOf(prints, out)
-  return out.map((s, i) => clean(s.diff?.what === 'value' && s.with && taken.has(s.with) ? stand(prints[i], ix, ctx, taken) : turn && s.diff?.what === 'moved' && turn.of.has(i) ? { ...s, diff: { ...s.diff, turned: turn.by } } : s))
+  const all = turnOf(out.map((s, i) => [s.with, prints[i]]))
+  return out.map((s, i): Standing => {
+    if (s.diff?.what === 'value' && s.with && taken.has(s.with)) return clean(stand(prints[i], ix, ctx, taken))
+    const p = prints[i], turn = (s.by && ctx.turns?.get(s.by.deliveryId)) ?? all
+    if (turn === null || s.state !== 'changed' || s.diff?.what !== 'moved' || s.with?.k !== 'clash' || p.k !== 'clash' || clashDiff(turnedBy(s.with, turn), p, false)) return clean(s)
+    return { state: 'accepted', by: s.by, turned: Math.round(turn * 10) / 10 + 0 }
+  })
 }
 
 /** Every line about one thing, the newest first, with the ones taken back: its story. Two that were written at once are both here. */

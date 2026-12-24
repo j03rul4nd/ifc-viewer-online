@@ -16,8 +16,8 @@ import { compareRuns } from '../round-clash/versions'
 import { getMemory, getRound } from '../round/store'
 import type { Round } from '../round/types'
 import { contextOf } from './context'
-import { logOf } from './log'
-import type { Ctx } from './print'
+import { decisionsOf, logOf } from './log'
+import { turnBetween, type Ctx } from './print'
 import type { ReviewInput } from './review'
 import type { ClashTrend } from './types'
 
@@ -42,15 +42,33 @@ async function steps(p: Project, from: string, to: string): Promise<Steps> {
   return out
 }
 
-/** The search kept for the nearest version before this one in its chain. */
-export async function runBefore(p: Project, deliveryId: string): Promise<ClashRun | null> {
-  for (const d of lineage(p, deliveryId)) { const r = await loadClashRun(d.id); if (r) return r }
-  return null
+/**
+ * The search before, whoever asked for it: the one of the pipes also crossed the
+ * structure. It has an earlier version of this discipline, and of the others none
+ * newer than the ones of now. The nearest version first; then the one that crossed
+ * more of the same models, the one with the nearest versions of them, the last.
+ */
+export async function runBefore(p: Project, run: Pick<ClashRun, 'id' | 'sides'>): Promise<ClashRun | null> {
+  const back = new Map(lineage(p, run.id).map((d, i) => [d.id, i + 1])), own = officialOf(streamOf(p.deliveries.find((d) => d.id === run.id) ?? { stream: '' }))
+  if (!back.size) return null
+  const mine = new Map(run.sides.map((s) => { const m = new Map([[s.deliveryId, 0]]); lineage(p, s.deliveryId).forEach((d, i) => m.set(d.id, i + 1)); return [officialOf(s.stream), m] }))
+  let best: { run: ClashRun; rank: number[] } | null = null
+  for (const d of p.deliveries) {
+    if (d.id === run.id) continue
+    const r = await loadClashRun(d.id), at = r?.sides.find((s) => officialOf(s.stream) === own), near = at && back.get(at.deliveryId)
+    if (!r || !near) continue
+    let shared = 0, far = 0, newer = false
+    for (const s of r.sides) { const m = mine.get(officialOf(s.stream)); if (!m) continue; const n = m.get(s.deliveryId); if (n === undefined) newer = true; else { shared++; far += n } }
+    if (newer) continue
+    const rank = [near, -shared, far, -Date.parse(r.at)]
+    if (!best || rank.some((v, i) => v < best!.rank[i] && rank.slice(0, i).every((x, k) => x === best!.rank[k]))) best = { run: r, rank }
+  }
+  return best?.run ?? null
 }
 
 /** The clashes of a run against the ones of the version before. */
 export async function trendOf(p: Project, run: ClashRun): Promise<ClashTrend> {
-  const before = await runBefore(p, run.id)
+  const before = await runBefore(p, run)
   if (!before) return compareRuns(null, run, { seen: null, trails: new Map() })
   const trails = new Map<string, Trail>(), was = new Map(before.sides.map((s) => [officialOf(s.stream), s.deliveryId]))
   for (const s of [...run.sides, ...run.notChecked.map((x) => x.side)]) {
@@ -64,7 +82,15 @@ export async function trendOf(p: Project, run: ClashRun): Promise<ClashTrend> {
 export async function contextFor(p: Project, d: Delivery, round: Round | null, run: ClashRun | null, issues?: readonly Issue[], today = localDay()): Promise<Ctx> {
   const own = officialOf(streamOf(d)), rounds = new Map<string, Round | null>()
   for (const s of [...(run?.sides ?? []), ...(run?.notChecked ?? []).map((x) => x.side)]) { const k = officialOf(s.stream); if (k !== own && !rounds.has(k)) rounds.set(k, await wayOf(s.deliveryId)) }
-  return contextOf({ project: p, delivery: d, round, rounds, issues, today })
+  const ctx = contextOf({ project: p, delivery: d, round, rounds, issues, today })
+  if (!run) return ctx
+  // A building that turned as a whole: seen in everything two searches have in common, one accepted crossing says nothing.
+  const turns = new Map<string, number>()
+  for (const id of new Set((await decisionsOf(p.id)).flatMap((x) => (x.what === 'accept' && x.deliveryId !== d.id && x.prints.some((q) => q.k === 'clash') ? [x.deliveryId] : [])))) {
+    const then = await loadClashRun(id), by = then && turnBetween(then, run, ctx.rename)
+    if (by) turns.set(id, by)
+  }
+  return turns.size ? { ...ctx, turns } : ctx
 }
 
 export type Opened =

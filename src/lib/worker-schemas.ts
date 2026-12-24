@@ -396,6 +396,7 @@ export const IdsDocumentSchema: z.ZodType<IdsDocument> = z.object({
 const IdsReasonSchema = z.object({
   code:   z.enum(IDS_REASON_CODES),
   params: z.record(z.string(), z.union([z.string(), z.number()])).optional(),
+  found:  z.string().optional(),
 })
 
 const IdsSpecResultSchema = z.object({

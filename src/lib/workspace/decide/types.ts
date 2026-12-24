@@ -51,7 +51,8 @@ export type Print = ProblemPrint | ClashPrint
 /**
  * What still counts as the same thing that was accepted.
  * - depth: up to 1 cm more. Less deep is still accepted.
- * - rel: up to 5 cm in any direction. Further, somebody moved one of the two.
+ * - rel: up to 5 cm in any direction, plus what it got better: to get out 11 cm,
+ *   somebody had to move it 11. Further, somebody moved one of the two.
  * - count: the same or fewer elements in a line that speaks for many.
  * - m: the same sentence. A different value is a different problem.
  */
@@ -101,7 +102,7 @@ export const MAX_PRINTS = 5000
 
 export type PrintDiff =
   | { what: 'deeper'; from: number; to: number }
-  | { what: 'moved'; by: number; /** Degrees, seen from above, when everything accepted turned the same: most likely the whole building did. It comes back all the same. */ turned?: number }
+  | { what: 'moved'; by: number }
   | { what: 'more'; from: number; to: number }
   | { what: 'value'; from: string; to: string }
   /** It was accepted with a measure and now there is none, or the other way round. */
@@ -120,6 +121,8 @@ export interface Standing {
   /** The line that says so. */
   by?: Decision
   diff?: PrintDiff
+  /** Only in `accepted`: degrees, seen from above, that the whole building has turned since. Nothing changed inside it. */
+  turned?: number
   /** Only in `open`: something like it was accepted, and nobody can say if this is that one. */
   why?: UnknownWhy | ClashUnknownWhy
 }
@@ -138,6 +141,8 @@ export type ClashUnknownWhy = 'side-not-measured' | 'not-recognised' | 'no-shape
   | 'normal'
   /** The two models do not meet anywhere in this version. */
   | 'apart'
+  /** One of the two models moved as a whole and the other did not go with it. */
+  | 'model-moved'
 export interface ClashTrend {
   /** Run it is compared with. Null = there is none before it, and then nothing is new or resolved. */
   fromId: string | null
