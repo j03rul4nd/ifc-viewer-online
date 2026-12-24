@@ -69,6 +69,29 @@ export function fuse(parts: readonly Part[]): THREE.BufferGeometry {
   return out
 }
 
+/** A copy of a `fuse`d geometry somewhere else. `m` only turns and moves; three's own way is ten times dearer. */
+export function moved(g: THREE.BufferGeometry, m: THREE.Matrix4): THREE.BufferGeometry {
+  const e = m.elements, from = g.getAttribute('position').array, nf = g.getAttribute('normal').array, n = from.length
+  const pos = new Float32Array(n), nor = new Int8Array(nf.length)
+  for (let i = 0; i < n; i += 3) {
+    const x = from[i], y = from[i + 1], z = from[i + 2]
+    pos[i] = e[0] * x + e[4] * y + e[8] * z + e[12]
+    pos[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]
+    pos[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]
+  }
+  for (let i = 0; i < nf.length; i += 4) {
+    const x = nf[i], y = nf[i + 1], z = nf[i + 2]
+    nor[i] = e[0] * x + e[4] * y + e[8] * z
+    nor[i + 1] = e[1] * x + e[5] * y + e[9] * z
+    nor[i + 2] = e[2] * x + e[6] * y + e[10] * z
+  }
+  const out = new THREE.BufferGeometry()
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true))
+  out.setAttribute('color', g.getAttribute('color'))
+  return out
+}
+
 /** Geometries made by `fuse`, end to end. Cheap: the dear part was done one piece at a time. */
 export function joinFused(list: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
   const n = list.reduce((k, g) => k + g.getAttribute('position').count, 0)

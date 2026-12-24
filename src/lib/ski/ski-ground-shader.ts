@@ -60,6 +60,16 @@ const known = new Set<THREE.Material>()
 /** Is a ski area being drawn on the ground now? */
 export function skiGroundActive(): boolean { return active }
 
+/**
+ * How far above white paint the snow is lit. Every film curve holds a plain white back to a
+ * light grey, and AgX (what the viewer draws the city with) much further than ACES: there
+ * 1.3 still comes out as 215 of 255. Read when a program is built: three.js builds another
+ * one when the curve changes.
+ */
+function snowLift(renderer: { toneMapping?: THREE.ToneMapping } | undefined): string {
+  return (renderer?.toneMapping === THREE.AgXToneMapping ? 1.9 : 0.42).toFixed(2)
+}
+
 const PARS = /* glsl */ `
 uniform mat4 uSkiBox;
 uniform sampler2D uSkiDist;
@@ -167,6 +177,7 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		c = mix( c, mix( under, firs, away ), wood );
 	}
 
+	float marked = 0.0;
 	if ( inside > -8.0 ) {
 		float on = max( uSkiSnow, 0.0 );
 		vec4 mark = uSkiColors[ int( texelFetch( uSkiCls, ivec2( fuv * uSkiTexel ), 0 ).r * 255.0 + 0.5 ) ];
@@ -189,11 +200,14 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		float seen = mix( 0.78, 1.0, smoothstep( 0.05, 1.0, mpp ) ) * mark.w;
 		// From a whole valley away the two edges are finer than a pixel: the run itself takes its colour, as on a piste map.
 		float map = max( uSkiOverlay * 0.55, 0.85 * smoothstep( 5.0, 13.0, mpp ) ) * smoothstep( 0.0, 1.0, inside );
-		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n ).g ), max( edge * seen, map * mark.w ) );
+		marked = max( edge * seen, map * mark.w );
+		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n ).g ), marked );
 	}
 	// The film curve holds a plain white back to a light grey: snow is brighter than white paint.
 	float lies = max( snow, groomed * uSkiSnow );
-	return c * mix( tint, skiTint( tint ), lies ) * ( 1.0 + 0.42 * lies * smoothstep( 0.30, 0.75, c.g ) );
+	// By day only, and not the colour of a grade, which would wash out.
+	float day = smoothstep( 0.22, 0.60, max( tint.r, max( tint.g, tint.b ) ) );
+	return c * mix( tint, skiTint( tint ), lies ) * ( 1.0 + SKI_LIFT * day * ( 1.0 - 0.8 * marked ) * lies * smoothstep( 0.30, 0.75, c.g ) );
 }
 `
 
@@ -251,7 +265,7 @@ export function attachSkiGround(material: THREE.MeshBasicMaterial, wiring: SkiGr
     Object.assign(shader.uniforms, SKI_GROUND)
     if (!shader.fragmentShader.includes(wiring.before)) throw new Error('ski-ground-shader: nowhere to paint')
     shader.fragmentShader = shader.fragmentShader
-      .replace(MAIN, (main) => `#ifdef USE_MAP\n#define SKI_MAP_PAINT\n#endif\n${PARS}\n${main}`)
+      .replace(MAIN, (main) => `#define SKI_LIFT ${snowLift(renderer)}\n#ifdef USE_MAP\n#define SKI_MAP_PAINT\n#endif\n${PARS}\n${main}`)
       .replace(wiring.before, /* glsl */ `{
 	vec3 skiPaint = vec3( -1.0 );
 	#ifdef USE_MAP
@@ -405,7 +419,7 @@ ${token}`)
       : shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */ `{
 	// The far city's trees share this material: by their green, snow lies on them only in part.
 	float leaf = smoothstep( 1.04, 1.16, outgoingLight.g / max( 0.01, max( outgoingLight.r, outgoingLight.b ) ) );
-	outgoingLight = mix( outgoingLight, vec3( 1.02, 1.05, 1.10 ) * uFacadeTint, smoothstep( mix( 0.42, 0.55, leaf ), mix( 0.62, 1.05, leaf ), vLookN.y ) * uSnowCap * mix( 1.0, 0.8, leaf ) );
+	outgoingLight = mix( outgoingLight, vec3( 1.02, 1.05, 1.10 ) * uFacadeTint * ( 1.0 + 0.8 * ${snowLift(renderer)} * smoothstep( 0.35, 0.7, uFacadeTint.g ) ), smoothstep( mix( 0.42, 0.55, leaf ), mix( 0.62, 1.05, leaf ), vLookN.y ) * uSnowCap * mix( 1.0, 0.8, leaf ) );
 }
 #include <opaque_fragment>`)
   }
@@ -439,7 +453,7 @@ void main() {`)
       .replace('#include <opaque_fragment>', /* glsl */ `if ( uSnowCap > 0.0 ) {
 	float still = smoothstep( 0.6, 0.78, vRough );
 	float soft = iceNoise( vSurf * 0.35 ) * 0.6 + iceNoise( vSurf * 1.3 ) * 0.4;
-	vec3 snow = vec3( 0.93, 0.96, 1.0 ) * mix( vec3( 1.0 ), uSkiKey, 0.14 );
+	vec3 snow = vec3( 0.93, 0.96, 1.0 ) * mix( vec3( 1.0 ), uSkiKey, 0.14 ) * ( 1.0 + 0.8 * ${snowLift(renderer)} );
 	// A river: slate with a breath of sky, and snow and ice in from both banks.
 	vec3 river = mix( vec3( 0.055, 0.085, 0.1 ), vec3( 0.19, 0.25, 0.29 ), 0.35 * soft + 0.25 );
 	float rim = 1.0 - smoothstep( 0.35 + 1.1 * soft, 0.7 + 1.5 * soft, vShore );

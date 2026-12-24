@@ -20,7 +20,7 @@ import * as THREE from 'three'
 import type { LonLat, SkiLift, SkiStation } from './ski-data'
 import { createLiftMotion, type LiftLoop, type Ride } from './ski-lift-motion'
 import { cabinSize, liftSpec, type LiftSpec } from './lift-types'
-import { LIFT_COLORS, bubbleGeometry, cabinParts, chairParts, footParts, fuse, joinFused, headParts, shaftParts, towParts, type Part } from './lift-parts'
+import { LIFT_COLORS, bubbleGeometry, cabinParts, chairParts, footParts, fuse, joinFused, moved, headParts, shaftParts, towParts, type Part } from './lift-parts'
 import { mouthParts, signPlace, stationParts, stationPlan, type StationEnd } from './lift-stations'
 import type { SignText } from './ski-signs'
 import { nearFarInstances } from './lift-lod'
@@ -418,7 +418,8 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
   const shafts: Record<LiftSpec['tower'], THREE.Matrix4[]> = { tube: [], lattice: [], post: [] }
   const feet: THREE.Matrix4[] = []
   const heads = new Map<string, { spec: LiftSpec; list: THREE.Matrix4[] }>()
-  const solids: Array<{ parts: Part[]; at: THREE.Matrix4 }> = []
+  const solids: Array<{ key: string; parts: () => Part[]; at: THREE.Matrix4 }> = []
+  const shapeOf = (spec: LiftSpec): string => `${spec.type}:${spec.trackM.toFixed(2)}:${spec.seats}:${spec.stationM}`
   const signs: SignText[] = []
   const belts: number[] = [], galleries: number[] = [], hoops: number[] = []
   const usedFootprints = new Set<string>()
@@ -472,14 +473,14 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
           if (!wall || !insideRing(hit.ring, s.x, s.z)) continue
           mouths++
           const frame = at(wall.x, sagPoint(s, next, wall.t, sagRatio).y, wall.z, wall.heading)
-          solids.push({ parts: mouthParts(spec), at: frame })
+          solids.push({ key: `mouth:${shapeOf(spec)}`, parts: () => mouthParts(spec), at: frame })
           if (title) signs.push({ text: title, h: 0.7, at: frame.clone().multiply(new THREE.Matrix4().makeTranslation(0, 1.85, 0.12)) })
         }
         if (options.buildingsElsewhere || usedFootprints.has(hit.s.id)) return
         usedFootprints.add(hit.s.id)
         const base = Math.min(...hit.ring.map((p) => ground(proj, p.x, p.z)))
         const g = extrude(hit.ring, base - 1, (hit.s.heightM ?? spec.stationM + 3.4) + 1)
-        if (g) { footprints++; solids.push({ parts: [{ g, color: LIFT_COLORS.shell }], at: new THREE.Matrix4() }) }
+        if (g) { footprints++; solids.push({ key: hit.s.id, parts: () => [{ g, color: LIFT_COLORS.shell }], at: new THREE.Matrix4() }) }
         return
       }
       const end: StationEnd = !first && !last ? 'mid' : first === climbs ? 'load' : 'unload'
@@ -487,7 +488,7 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
       for (const next of out) {
         ends++
         const frame = at(s.x, s.base, s.z, Math.atan2(next.x - s.x, next.z - s.z))
-        solids.push({ parts: stationParts(spec, end), at: frame })
+        solids.push({ key: `${end}:${shapeOf(spec)}`, parts: () => stationParts(spec, end), at: frame })
         const board = end === 'load' && title ? signPlace(spec) : null
         if (board) signs.push({ text: title, h: board.h, at: frame.clone().multiply(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, board.y, board.z)) })
       }
@@ -578,11 +579,15 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
 
   if (solids.length) {
     // One mesh for every station: each is different enough that instances would be a call apiece.
-    const fused: THREE.BufferGeometry[] = []
-    for (const { parts, at: m } of solids) {
-      fused.push(fuse(parts).applyMatrix4(m))
-      if (fused.length % 4 === 0) yield
+    // Two lifts of a kind have the same station: it is put together once and moved.
+    const fused: THREE.BufferGeometry[] = [], molds = new Map<string, THREE.BufferGeometry>()
+    for (const { key, parts, at: m } of solids) {
+      let mold = molds.get(key)
+      if (!mold) { molds.set(key, mold = fuse(parts())); yield }
+      fused.push(moved(mold, m))
+      if (fused.length % 16 === 0) yield
     }
+    for (const g of molds.values()) g.dispose()
     const g = joinFused(fused)
     geometries.push(g)
     triangles += trisOf(g)

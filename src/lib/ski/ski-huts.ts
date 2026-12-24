@@ -9,7 +9,7 @@
 import * as THREE from 'three'
 import { runToEnd, type Steps } from '../geo/steps'
 import { attachSnowCap } from './ski-ground-shader'
-import { LIFT_COLORS as C, bar, box, fuse, joinFused, type Part } from './lift-parts'
+import { LIFT_COLORS as C, bar, box, fuse, joinFused, moved, type Part } from './lift-parts'
 import { createLodSwitch } from './lift-lod'
 import type { SignText } from './ski-signs'
 import type { SkiPlaceKind } from '../geo/ski-places'
@@ -193,7 +193,7 @@ export function* buildSkiHutsSteps(spots: readonly HutSpot[], groundAt: (x: numb
   const things = { table: [] as THREE.Matrix4[], parasol: [] as THREE.Matrix4[], chair: [] as THREE.Matrix4[], rack: [] as THREE.Matrix4[] }
   let houses = 0, terraces = 0
   const g = (x: number, z: number): number => groundAt(x, z) ?? 0
-  const put = (parts: Part[], to: THREE.BufferGeometry[], at: THREE.Matrix4): void => { to.push(fuse(parts).applyMatrix4(at)) }
+  const put = (parts: Part[], to: THREE.BufferGeometry[], at: THREE.Matrix4): void => { to.push(moved(fuse(parts), at)) }
 
   for (const spot of spots) {
     yield
