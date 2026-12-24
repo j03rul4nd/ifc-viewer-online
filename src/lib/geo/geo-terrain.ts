@@ -593,7 +593,7 @@ function assemblePatch(
 
     // Always recomputed: the rim moves the surface even when nothing else
     // does, and the worker's normals describe the ground before it.
-    effectiveNormals = computeNormals(effective, verts, spacingM)
+    effectiveNormals = made.normals
     beltTintValid = false
     beltGroundValid = false
     for (let idx = 0; idx < verts * verts; idx++) {
@@ -602,22 +602,17 @@ function assemblePatch(
       nrm.setXYZ(idx, effectiveNormals[o], effectiveNormals[o + 1], effectiveNormals[o + 2])
     }
     nrm.needsUpdate = true
-    for (let idx = 0; idx < verts * verts; idx++) {
-      const nz = effectiveNormals[idx * 3 + 2]
-      const slopeDeg = (Math.acos(Math.min(1, Math.max(0, nz))) * 180) / Math.PI
-      const c = naturalGroundColor(effective[idx], slopeDeg, natureLinesHere)
-      natureTone.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace)
-      natureColors[idx * 3] = natureTone.r
-      natureColors[idx * 3 + 1] = natureTone.g
-      natureColors[idx * 3 + 2] = natureTone.b
-    }
+    natureColors.set(made.nature)
     natureAttr.needsUpdate = true
     geometry.computeBoundingSphere()
     buildNear(made)
   }
 
   /** The ground as it will be drawn: every vertex, and the cells split round the streets. */
-  interface CorrectedGround { heights: Float32Array; near: NearGround | null; plan: NearMesh | null }
+  interface CorrectedGround {
+    heights: Float32Array; normals: Float32Array; nature: Float32Array
+    near: { ground: NearGround; plan: NearMesh; normals: Float32Array; geometry: THREE.BufferGeometry; index: THREE.BufferAttribute } | null
+  }
 
   function* correctSteps(correct: GroundCorrection | null, under: GroundUnder | null): Steps<CorrectedGround> {
     const step = patchSize / grid, x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2
@@ -633,7 +628,18 @@ function assemblePatch(
         drawn[idx] = keep >= 1 ? h : target + (h - target) * keep
       }
     }
-    if (!correct) return { heights: drawn, near: null, plan: null }
+    if (correct) yield
+    const normals = computeNormals(drawn, verts, spacingM), nature = new Float32Array(verts * verts * 3)
+    for (let idx = 0; idx < verts * verts; idx++) {
+      if (correct && idx % (verts * 32) === 0) yield
+      const slopeDeg = (Math.acos(Math.min(1, Math.max(0, normals[idx * 3 + 2]))) * 180) / Math.PI
+      const c = naturalGroundColor(drawn[idx], slopeDeg, natureLinesHere)
+      natureTone.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace)
+      nature[idx * 3] = natureTone.r
+      nature[idx * 3 + 1] = natureTone.g
+      nature[idx * 3 + 2] = natureTone.b
+    }
+    if (!correct) return { heights: drawn, normals, nature, near: null }
     const cell = (m: number, up: boolean): number => Math.min(grid, Math.max(0, (up ? Math.floor : Math.ceil)((m + halfM) / spacingM)))
     const col = cell(keepX0, false), row = cell(-keepY1, false)
     const g = yield* refineSteps({
@@ -643,17 +649,61 @@ function assemblePatch(
       under: under && ((visit) => under((nx, ny, m) => visit((nx - x0) / step, (y0 - ny) / step, m))),
     })
     yield
-    return { heights: drawn, near: g, plan: g && (yield* nearMeshSteps(g)) }
+    return { heights: drawn, normals, nature, near: g && (yield* nearSteps(g, normals, nature)) }
   }
 
   const measuredAt = (idx: number): number => heights[idx] + detail[idx] * look.detail
 
   /** A field of the grid read between its vertices, at one of the finer ones. */
-  function onGrid(k: number): { a: number; b: number; c: number; d: number; u: number; v: number } {
-    const g = samples.near!, W = g.cols * g.n + 1
+  function onGrid(k: number, g: NearGround = samples.near!): { a: number; b: number; c: number; d: number; u: number; v: number } {
+    const W = g.cols * g.n + 1
     const x = g.col + (k % W) / g.n, y = g.row + Math.floor(k / W) / g.n
     const i = Math.min(grid - 1, Math.floor(x)), j = Math.min(grid - 1, Math.floor(y)), a = j * verts + i
     return { a, b: a + verts, c: a + verts + 1, d: a + 1, u: x - i, v: y - j }
+  }
+
+  /** The mesh of the cells the grid is too coarse for, all but its heights. */
+  function* nearSteps(g: NearGround, gridNormals: Float32Array, gridNature: Float32Array): Steps<CorrectedGround['near']> {
+    const plan = yield* nearMeshSteps(g)
+    const count = plan.vertex.length, W = g.cols * g.n + 1, last = g.heights.length
+    const position = new Float32Array(count * 3), uv = new Float32Array(count * 2), nature = new Float32Array(count * 3)
+    const normals = new Float32Array(count * 3)
+    const e = spacingM / g.n
+    for (let i = 0; i < count; i++) {
+      if (i % 4000 === 0) yield
+      const k = plan.vertex[i], at = onGrid(k, g)
+      const gx = (at.a % verts) + at.u, gy = Math.floor(at.a / verts) + at.v
+      position[i * 3] = (gx / grid - 0.5) * patchSize
+      position[i * 3 + 1] = (0.5 - gy / grid) * patchSize
+      uv[i * 2] = gx / grid
+      uv[i * 2 + 1] = 1 - gy / grid
+      if (plan.rim[i]) blend3(gridNormals, at, normals, i)
+      else {
+        // Over a cell and its neighbours: what the light sees is the slope of
+        // the graded ground, not each of its triangles.
+        const w = g.heights[k - 1], x = g.heights[k + 1], nz = g.heights[Math.max(0, k - W)], sz = g.heights[Math.min(last - 1, k + W)]
+        const dx = (x - w) / (2 * e), dy = (nz - sz) / (2 * e), l = Math.hypot(dx, dy, 1)
+        normals[i * 3] = -dx / l; normals[i * 3 + 1] = -dy / l; normals[i * 3 + 2] = 1 / l
+      }
+      blend3(gridNature, at, nature, i)
+    }
+    const fine = new THREE.BufferGeometry()
+    fine.setAttribute('position', new THREE.BufferAttribute(position, 3))
+    fine.setAttribute('normal', new THREE.BufferAttribute(normals, 3))
+    fine.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+    fine.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * 4), 4))
+    fine.setAttribute('aNature', new THREE.BufferAttribute(nature, 3))
+    fine.setIndex(new THREE.BufferAttribute(plan.index, 1))
+    yield
+    // The grid without them. Each cell is six indices, by row.
+    const src = wholeIndex.array, kept = new Uint32Array(src.length)
+    let used = 0
+    for (let c = 0; c < grid * grid; c++) {
+      const cx = (c % grid) - g.col, cy = Math.floor(c / grid) - g.row
+      if (cx >= 0 && cy >= 0 && cx < g.cols && cy < g.rows && plan.own[cy * g.cols + cx]) continue
+      for (let q = 0; q < 6; q++) kept[used++] = src[c * 6 + q]
+    }
+    return { ground: g, plan, normals, geometry: fine, index: new THREE.BufferAttribute(kept.slice(0, used), 1) }
   }
 
   /** Split the cells of the district the grid is too coarse for. */
@@ -665,37 +715,9 @@ function assemblePatch(
       near = null
       geometry.setIndex(wholeIndex)
     }
-    const { near: g, plan } = made
-    if (!g || !plan) return
+    if (!made.near) return
+    const { ground: g, plan, normals, geometry: fine, index } = made.near
     samples.near = g
-    const count = plan.vertex.length, W = g.cols * g.n + 1, last = g.heights.length
-    const position = new Float32Array(count * 3), uv = new Float32Array(count * 2), nature = new Float32Array(count * 3)
-    const normals = new Float32Array(count * 3)
-    const e = spacingM / g.n
-    for (let i = 0; i < count; i++) {
-      const k = plan.vertex[i], at = onGrid(k)
-      const gx = (at.a % verts) + at.u, gy = Math.floor(at.a / verts) + at.v
-      position[i * 3] = (gx / grid - 0.5) * patchSize
-      position[i * 3 + 1] = (0.5 - gy / grid) * patchSize
-      uv[i * 2] = gx / grid
-      uv[i * 2 + 1] = 1 - gy / grid
-      if (plan.rim[i]) blend3(effectiveNormals, at, normals, i)
-      else {
-        // Over a cell and its neighbours: what the light sees is the slope of
-        // the graded ground, not each of its triangles.
-        const w = g.heights[k - 1], x = g.heights[k + 1], nz = g.heights[Math.max(0, k - W)], sz = g.heights[Math.min(last - 1, k + W)]
-        const dx = (x - w) / (2 * e), dy = (nz - sz) / (2 * e), l = Math.hypot(dx, dy, 1)
-        normals[i * 3] = -dx / l; normals[i * 3 + 1] = -dy / l; normals[i * 3 + 2] = 1 / l
-      }
-      blend3(natureColors, at, nature, i)
-    }
-    const fine = new THREE.BufferGeometry()
-    fine.setAttribute('position', new THREE.BufferAttribute(position, 3))
-    fine.setAttribute('normal', new THREE.BufferAttribute(normals, 3))
-    fine.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
-    fine.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * 4), 4))
-    fine.setAttribute('aNature', new THREE.BufferAttribute(nature, 3))
-    fine.setIndex(new THREE.BufferAttribute(plan.index, 1))
     const fineMesh = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(fine, mesh.material)
     fineMesh.position.copy(mesh.position)
     fineMesh.scale.copy(mesh.scale)
@@ -704,16 +726,7 @@ function assemblePatch(
     near = { mesh: fineMesh, plan, normals }
     displaceNear()
     fine.computeBoundingSphere()
-
-    // The grid without them. Each cell is six indices, by row.
-    const src = wholeIndex.array, kept = new Uint32Array(src.length)
-    let used = 0
-    for (let c = 0; c < grid * grid; c++) {
-      const cx = (c % grid) - g.col, cy = Math.floor(c / grid) - g.row
-      if (cx >= 0 && cy >= 0 && cx < g.cols && cy < g.rows && plan.own[cy * g.cols + cx]) continue
-      for (let q = 0; q < 6; q++) kept[used++] = src[c * 6 + q]
-    }
-    geometry.setIndex(new THREE.BufferAttribute(kept.slice(0, used), 1))
+    geometry.setIndex(index)
   }
 
   function blend3(from: ArrayLike<number>, at: ReturnType<typeof onGrid>, to: Float32Array, i: number): void {
