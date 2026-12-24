@@ -8,7 +8,18 @@
     "gracia": {"lat": 41.3895, "lon": 2.168},
     "paris": {"lat": 48.8645, "lon": 2.301},
     "tokyo": {"lat": 35.6585, "lon": 139.7015},
-    "zurich": {"lat": 47.377, "lon": 8.542}
+    "zurich": {"lat": 47.377, "lon": 8.542},
+    "sants": {"lat": 41.3792, "lon": 2.1403},
+    "drassanes": {"lat": 41.3762, "lon": 2.1772},
+    "platja": {"lat": 41.3835, "lon": 2.196},
+    "illa": {"lat": 41.3895, "lon": 2.1345},
+    "maquinista": {"lat": 41.4415, "lon": 2.1985},
+    "moll": {"lat": 41.344, "lon": 2.157},
+    "kingscross": {"lat": 51.5308, "lon": -0.1238},
+    "annecy": {"lat": 45.8985, "lon": 6.131},
+    "baqueira": {"lat": 42.6995, "lon": 0.9345},
+    "soldeu": {"lat": 42.5765, "lon": 1.6675},
+    "courchevel": {"lat": 45.415, "lon": 6.6345}
   },
   "sites": {
     "borde-eixample": {"box": "gracia", "lat": 41.3895, "lon": 2.15963, "heading": 270, "what": "Border of the district, Eixample grid: 700 m from the centre, looking out"},
@@ -45,6 +56,19 @@
     "trinchera-abierta": {"box": "glories", "lat": 41.40915, "lon": 2.19465, "heading": 45, "what": "Barcelona, Gran Via: main carriageways in an open cutting, side streets above"},
     "boca-dalt": {"box": "carmel", "lat": 41.412411, "lon": 2.162576, "heading": 296, "dist": {"mid": 60}, "what": "Barcelona, Travessera de Dalt: looking into the mouth of the bore"},
     "boca-paris": {"box": "paris", "lat": 48.864489, "lon": 2.302697, "heading": 258, "dist": {"mid": 60}, "what": "Paris, Alma: looking into the mouth of the quay underpass"},
-    "paso-terraplen": {"box": "tokyo", "lat": 35.6576, "lon": 139.70199, "heading": 246, "what": "Tokyo, Shibuya: street through the railway embankment"}
+    "paso-terraplen": {"box": "tokyo", "lat": 35.6576, "lon": 139.70199, "heading": 246, "what": "Tokyo, Shibuya: street through the railway embankment"},
+    "estacio-sants": {"box": "sants", "lat": 41.3792, "lon": 2.1403, "heading": 30, "what": "Barcelona Sants: station hall over buried tracks, metro mouths, buses"},
+    "drassanes": {"box": "drassanes", "lat": 41.3767, "lon": 2.1758, "heading": 130, "what": "Drassanes metro and the Port Vell quays; the real entrance IFC lies here"},
+    "port-vell": {"box": "drassanes", "lat": 41.3757, "lon": 2.18, "heading": 60, "what": "Port Vell: marina, wooden pier, quays"},
+    "platja": {"box": "platja", "lat": 41.3835, "lon": 2.196, "heading": 60, "what": "Barceloneta beach, groynes and promenade"},
+    "port-olimpic": {"box": "platja", "lat": 41.386, "lon": 2.201, "heading": 60, "what": "Port Olimpic marina and breakwater"},
+    "illa": {"box": "illa", "lat": 41.3895, "lon": 2.1345, "heading": 300, "what": "L'Illa Diagonal: long shopping centre with parking under it"},
+    "maquinista": {"box": "maquinista", "lat": 41.4415, "lon": 2.1985, "heading": 30, "what": "La Maquinista: shopping centre with several levels and decks of parking"},
+    "moll": {"box": "moll", "lat": 41.344, "lon": 2.157, "heading": 45, "what": "Port of Barcelona: container quays, cranes, tanks"},
+    "kingscross": {"box": "kingscross", "lat": 51.5308, "lon": -0.1238, "heading": 0, "what": "London King's Cross St Pancras: two termini and a deep station, left-hand traffic"},
+    "annecy": {"box": "annecy", "lat": 45.8985, "lon": 6.131, "heading": 150, "what": "Annecy: lake shore, canal and park"},
+    "baqueira": {"box": "baqueira", "lat": 42.6995, "lon": 0.9345, "heading": 120, "what": "Baqueira 1500: ski village, gondola and chair lifts"},
+    "soldeu": {"box": "soldeu", "lat": 42.5765, "lon": 1.6675, "heading": 180, "what": "Soldeu, Grandvalira: base station by the road, pistes above"},
+    "courchevel": {"box": "courchevel", "lat": 45.415, "lon": 6.6345, "heading": 180, "what": "Courchevel 1850: La Croisette hub, many lifts from one point"}
   }
 }

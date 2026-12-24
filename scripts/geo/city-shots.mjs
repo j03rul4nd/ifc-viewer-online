@@ -4,6 +4,7 @@
  *
  *   node scripts/geo/city-shots.mjs --url http://localhost:3397 --osm <dir> --out <dir> --tag before
  *     [--sites glories,espanya] [--views bird,mid,street] [--detail simple|detailed|showcase]
+ *     [--ifc file.ifc [--own-place]] [--subsurface xray|cut]
  *     [--look daylight | --looks daylight,night] [--theme light|dark] [--model] [--terrain on|off] [--headed]
  *
  * Every Overpass request is answered from `<osm>/<box>.json` (one download per
@@ -103,11 +104,15 @@ try {
   if (args.verbose) page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text().slice(0, 300)) })
   page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 300)))
   const map = args.terrain === 'off' ? 'buildings' : 'terrain,buildings'
-  await page.goto(`${BASE}/?model=/models/barcelona-catalunya/fonts-bessones.ifc&map=${map}&validate=0&ui=client`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  // --ifc: a file from disk instead of the usual model, and shown. It lands on the box's own
+  // point; with --own-place it stays where its own georeference says (the box must be there).
+  const ifc = args.ifc ? String(args.ifc) : null
+  if (ifc) await ctx.route('**/models/shot/model.ifc', (route) => route.fulfill({ status: 200, contentType: 'application/octet-stream', body: readFileSync(ifc) }))
+  await page.goto(`${BASE}/?model=${ifc ? '/models/shot/model.ifc' : '/models/barcelona-catalunya/fonts-bessones.ifc'}&map=${map}&validate=0&ui=client`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
   await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 })
   await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 90_000 })
   console.log('gpu', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' }))
-  await page.evaluate((show) => { document.body.classList.add('shots'); if (show) return; const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) }, !!args.model)
+  await page.evaluate((show) => { document.body.classList.add('shots'); if (show) return; const v = globalThis.__ifcViewer; for (const id of Object.keys(globalThis.__geoStore.getState().georefByModel)) v.setModelVisible(id, false); globalThis.__geoSystem.setContextSuppression({ enabled: false }) }, !!args.model || !!ifc)
   if (args.look) await page.evaluate((l) => globalThis.__geoLook(l), String(args.look))
   // --looks a,b: every view once per look, without building the city again.
   // --js file: page code run before each picture, given the look; an array of names in `variants` shoots each.
@@ -119,8 +124,9 @@ try {
     const site = sites[name]
     try {
       if (site.box !== box) {
-        await page.evaluate(({ lat, lon }) => globalThis.__geoRelocate(lat, lon), boxes[site.box])
+        if (!args['own-place']) await page.evaluate(({ lat, lon }) => globalThis.__geoRelocate(lat, lon), boxes[site.box])
         await ready(page); box = site.box
+        if (args.subsurface) await page.evaluate((m) => globalThis.__geoSystem.setSubsurfaceMode(m), String(args.subsurface))
         console.log(site.box, await stable(page), await page.evaluate(() => globalThis.__geoStore.getState().contextDetail))
       }
       for (const v of views) {
