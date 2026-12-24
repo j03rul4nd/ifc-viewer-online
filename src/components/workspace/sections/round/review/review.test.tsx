@@ -10,7 +10,7 @@ import { classText } from '../viewer/clash-strings'
 import { roundFromPath } from '../view'
 import { reasonsOf } from './act'
 import { keepOrder, nextLeft, startAt, tallyOf } from './list'
-import { keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
+import { draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
 import { lengthText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
 import { hasBefore, sceneOf } from './scene-of'
 import { CLASS_WORDS, REVIEW_WORDS, reviewT } from './strings'
@@ -76,6 +76,14 @@ describe('coming back', () => {
     localStorage.setItem('ifc:workspace-review:v1', '{nonsense')
     expect(placeOf('v2')?.item).toBeUndefined()
     expect(startAt([item({ id: 'a' }), item({ id: 'b' })], undefined)).toBe(0)
+  })
+  it('a reason that is half written is kept by version and decision, and goes when it is used', () => {
+    keepDraft('v2', 'rule:R', 'Acordado'); keepDraft('v2', 'rule:T', 'Otra')
+    expect([draftOf('v2', 'rule:R'), draftOf('v3', 'rule:R')]).toEqual(['Acordado', ''])
+    keepDraft('v2', 'rule:R', ' ')
+    expect([draftOf('v2', 'rule:R'), draftOf('v2', 'rule:T')]).toEqual(['', 'Otra'])
+    sessionStorage.setItem('ifc:workspace-review-drafts:v1', '[1')
+    expect(draftOf('v2', 'rule:T')).toBe('')
   })
   it('the address is of the project and of the version', () => {
     expect(reviewFromPath(`/workspace/${reviewPath('p1', 'd1')}`)).toEqual({ projectId: 'p1', deliveryId: 'd1' })

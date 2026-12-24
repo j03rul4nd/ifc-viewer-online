@@ -23,3 +23,20 @@ export function keepPlace(deliveryId: string, item: string, left: boolean, at = 
   const all: Places = { ...read(), [deliveryId]: { item, at, ...(left ? { left: true } : {}) } }
   try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, MOST)))) } catch { /* no room: it opens at the first one left */ }
 }
+
+// ── A reason that is half written ─────────────────────────────────────────────
+// Of this tab only: it survives going to another decision, a reload and another
+// tab that decides the same first. It is not a decision, so it goes nowhere else.
+
+const DRAFTS = 'ifc:workspace-review-drafts:v1'
+const drafts = (): Record<string, string> => {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(DRAFTS) ?? '{}') as unknown
+    return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === 'string')) as Record<string, string> : {}
+  } catch { return {} }
+}
+export const draftOf = (deliveryId: string, item: string): string => { const d = drafts(), k = `${deliveryId}|${item}`; return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : '' }
+export function keepDraft(deliveryId: string, item: string, why: string): void {
+  const k = `${deliveryId}|${item}`, rest = Object.entries(drafts()).filter(([x]) => x !== k)
+  try { sessionStorage.setItem(DRAFTS, JSON.stringify(Object.fromEntries([...rest, ...(why.trim() ? [[k, why.slice(0, 500)]] : [])].slice(-MOST)))) } catch { /* no room: it stays on the screen */ }
+}

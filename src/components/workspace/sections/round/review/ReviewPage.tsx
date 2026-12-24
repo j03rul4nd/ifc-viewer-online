@@ -32,7 +32,7 @@ import Detail from './Detail'
 import End, { Gaps } from './End'
 import KeyHelp from './KeyHelp'
 import { nextLeft, startAt, tallyOf } from './list'
-import { keepPlace, placeOf, reviewPath } from './place'
+import { draftOf, keepDraft, keepPlace, placeOf, reviewPath } from './place'
 import Proof from './Proof'
 import Queue, { doneText } from './Queue'
 import { gapsOf, groupText, sentenceOf, forWhoGetsIt, whyNow, wordsOf, type Gap, type Words } from './say'
@@ -143,6 +143,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
     } catch { /* the same as not saved */ }
     setBusy(false)
     if (!done) { setFailed(old && item.about === 'issue' ? w.t('{{label}} has arrived, and the issues are decided there. Nothing changed.', { label: old.label }) : w.t('It could not be saved, and nothing changed. What you wrote is still here. If this browser is full, delete a project you do not need and try again.')); return }
+    keepDraft(d.id, item.id, '')
     setLast({ ...done, said }); setMark({ of: review, id: item.id, done: { what: a, at: new Date().toISOString(), by, ...('log' in done.back ? { decision: done.back.log } : {}) } })
     if (picture) void picture.then((url) => { if (url && 'log' in done!.back && done!.back.issue) void act.addPicture(done!.back.issue.guid, url, item.els.map((e) => e.g)) })
     const next = nextLeft(items.map((y) => (y.id === item.id ? { ...y, done: { what: a, at: '', by } } : y)), at)
@@ -242,6 +243,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
                     <p className="text-[14.5px]">{[doneText(item, w), item.done.by, line?.why && `“${line.why}”`].filter(Boolean).join(' · ')}</p>
                     <Quiet className="!h-[44px] md:!h-[34px]" disabled={busy} onClick={() => void act.backOf(item, input).then((b) => undo(b, item.id))}>{w.t('Undo')}</Quiet>
                     {at < items.length && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => go(at + 1)}>{w.t('Next')}</Quiet>}
+                    {draftOf(d.id, item.id) && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-draft">{w.t('It was decided somewhere else while you were writing “{{why}}”. Undo it to go on with yours.', { why: draftOf(d.id, item.id) })}</p>}
                     {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: both.map((x) => [doneText({ done: { what: x.what as ReviewAction, at: '', by: '' } } as ReviewItem, w), x.by, x.why && `“${x.why}”`].filter(Boolean).join(' · ')).join(' / ') })}</p>}
                     {failed && <p role="alert" className="basis-full text-[13.5px] text-[var(--danger)]">{failed}</p>}
                   </div>
