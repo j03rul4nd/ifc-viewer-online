@@ -23,6 +23,12 @@ export const TERMS = `${SITE}/terms/`
 /** A window of the app: the tool landings' captures, one set per language. */
 export const TOOL_SIZE = { width: 1600, height: 1000 }
 
+/** Figures drawn from our sample IFCs (scripts/blog/explainer/figures-files.mjs). */
+const FIGURE = { width: 1600, height: 900, render: true }
+/** Size, and origin, of the n-th picture of a tool landing. */
+const TOOL_FIGURES = { classification: [FIGURE, FIGURE] }
+export const toolShot = (topic, n) => TOOL_FIGURES[topic]?.[n] ?? TOOL_SIZE
+
 const WIDE = { width: 1600, height: 900 }
 /** A phone screen at 2×. */
 const PHONE = { width: 780, height: 1688 }
@@ -107,10 +113,10 @@ export function imageObject({ file, width, height, alt, caption, lang, map = fal
 }
 
 /** The rights written inside the .jpg (image-metadata.ts `withRights`). */
-export function rightsOf({ alt, map = false }) {
+export function rightsOf({ alt, map = false, render = false }) {
   return {
     creator: OWN, credit: creditOf(map), copyright: copyrightOf(map),
-    webStatement: TERMS, licensorUrl: TERMS, description: alt, sourceType: 'screenCapture',
+    webStatement: TERMS, licensorUrl: TERMS, description: alt, sourceType: render ? 'digitalCreation' : 'screenCapture',
   }
 }
 

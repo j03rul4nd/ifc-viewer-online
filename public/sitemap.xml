@@ -3251,7 +3251,7 @@
   <!-- tool-landings:start (scripts/seo/generate-tool-landings.mjs) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-editor/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3270,7 +3270,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/editor-ifc-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3289,7 +3289,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/ifc-editor-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3308,7 +3308,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/editeur-ifc-en-ligne/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3327,7 +3327,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/editor-ifc-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3346,7 +3346,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/editor-ifc-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3365,7 +3365,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/editor-ifc-en-linia/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3384,7 +3384,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/ifc-editor-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3403,7 +3403,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/ifc-editor-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3422,7 +3422,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/ifc-editor-online/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-editor/" />
@@ -3441,7 +3441,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-classification-checker/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3456,11 +3456,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-elements-without-classification.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-missing-psets.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-check-furniture-without-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/comprobar-clasificacion-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3475,11 +3475,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/comprobar-clasificacion-ifc-elementos-sin-clasificar.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validacion-conjuntos-propiedades-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/clasificacion-ifc-ids-mobiliario-sin-codigo.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/ifc-klassifikation-pruefen/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3494,11 +3494,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-klassifikation-pruefen-elemente-ohne-klassifikation.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-eigenschaftssaetze-pruefen.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-klassifikation-ids-pruefung-moebel-ohne-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/verifier-classification-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3513,11 +3513,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/verifier-classification-ifc-elements-non-classes.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validation-jeux-de-proprietes-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/classification-ifc-ids-mobilier-sans-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/verificar-classificacao-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3532,11 +3532,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/verificar-classificacao-ifc-elementos-sem-classificacao.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validacao-conjuntos-propriedades-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/classificacao-ifc-ids-mobiliario-sem-codigo.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/verifica-classificazione-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3551,11 +3551,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/verifica-classificazione-ifc-elementi-non-classificati.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validazione-set-di-proprieta-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/classificazione-ifc-ids-arredi-senza-codice.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/comprovar-classificacio-ifc/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3570,11 +3570,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/comprovar-classificacio-ifc-elements-sense-classificar.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/validacio-conjunts-propietats-bim.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/classificacio-ifc-ids-mobiliari-sense-codi.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/ifc-classification-checker/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3589,11 +3589,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-zh-unclassified.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-zh.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-zh-furniture-without-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/ifc-classification-checker/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3608,11 +3608,11 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-ja-unclassified.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-ja.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-ja-furniture-without-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/ifc-classification-checker/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
@@ -3627,7 +3627,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-classification-checker/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-classification-checker/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-checker-th-unclassified.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-property-set-validation-th.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-classification-ids-th-furniture-without-code.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-health-check/</loc>
