@@ -2,7 +2,7 @@
 // (lib/plans/plans.ts; Project is the internal 'reception' key, one price per company). Free leads and says plainly that it stays
 // free: the paid plans add servers, records and teams, they take nothing away.
 
-import { Check } from 'lucide-react'
+import { Check, Clock } from 'lucide-react'
 import { PLAN_DEFS } from '../../lib/plans/plans'
 import { fmtEur } from '../../lib/pricing/checkout'
 import { Panel } from './ui'
@@ -14,16 +14,16 @@ const def = (k: Key) => PLAN_DEFS.find((p) => p.key === k)!
 export default function PlanComparison({ current, onPick, onContact }: { current?: Key; /** 'team' is the workspace's internal id for Project. */ onPick?: (k: 'pro' | 'team') => void; onContact?: () => void }) {
   const tx = useTx()
   const yearlyMonth = (k: Key) => Math.round((def(k).yearlyEur ?? 0) / 12)
-  const cols: { key: Key; name: string; price: string; note: string; gain: string; items: string[] }[] = [
+  const cols: { key: Key; name: string; price: string; note: string; gain: string; /** `soon`: what nobody would receive today. */ items: (string | { soon: string })[] }[] = [
     { key: 'free', name: tx('Free'), price: fmtEur(0), note: tx('Forever. No card, no account needed.'),
       gain: tx('Open, check and share any IFC in your browser.'),
       items: [tx('Viewer, measure, section, multi-model'), tx('Health Score, rule checks and IDS'), tx('Requirements links, delivery report, BCF'), tx('Files are not uploaded unless you choose to')] },
     { key: 'pro', name: tx('Pro'), price: tx('{{amount}} / month', { amount: fmtEur(yearlyMonth('pro')) }), note: tx('Billed yearly · {{amount}} month to month', { amount: fmtEur(def('pro').monthlyEur ?? 0) }),
       gain: tx('Your file opens, your client sees it and there is a record.'),
-      items: [tx('Files up to 150 MB checked on EU servers'), tx('20 GB of cloud storage, files up to 1 GB'), tx('Client link with password and expiry'), tx('Verifiable certificates with your logo'), tx('Files that sort themselves into folders'), tx('3D scenes, workflows and a tender register')] },
+      items: [tx('Clash detection with BCF, CSV and a report with your logo'), tx('Verifiable certificates with your logo'), tx('Files that sort themselves into folders'), tx('3D scenes, workflows and a tender register'), { soon: tx('Files up to 150 MB checked on EU servers') }, { soon: tx('20 GB of cloud storage, files up to 1 GB') }, { soon: tx('Client link with password and expiry') }] },
     { key: 'reception', name: tx('Project'), price: tx('{{amount}} / month', { amount: fmtEur(yearlyMonth('reception')) }), note: tx('Billed yearly · {{amount}} month to month', { amount: fmtEur(def('reception').monthlyEur ?? 0) }),
       gain: tx('Only what complies reaches you, and you know who delivers well.'),
-      items: [tx('Delivery inbox that checks before you look'), tx('Accept or return with the reasons'), tx('Supplier record and sealed register'), tx('Close-out report for the client'), tx('Quality gate, roles and branded client pages')] },
+      items: [tx('Clashes with an owner and a due date'), tx('Accept or return with the reasons'), { soon: tx('Delivery inbox that checks before you look') }, { soon: tx('Supplier record and sealed register') }, { soon: tx('Close-out report for the client') }, { soon: tx('Quality gate, roles and branded client pages') }] },
     { key: 'enterprise', name: tx('Enterprise'), price: tx('from {{amount}} / year', { amount: fmtEur(def('enterprise').fromEur ?? 0) }), note: tx('Whole portfolio, by agreement'),
       gain: tx('Reception everywhere, with SSO, DPA and your own deployment.'),
       items: [tx('Reception on every project'), tx('SSO, SLA and DPA'), tx('Isolated on-premise deployment')] },
@@ -48,7 +48,9 @@ export default function PlanComparison({ current, onPick, onContact }: { current
                   <p className="mt-0.5 text-[12px] text-[var(--text-faint)] leading-[1.45]">{c.note}</p>
                   <p className="mt-3 text-[12.5px] leading-[1.45]">{c.gain}</p>
                   <ul className="mt-3 space-y-1.5 text-[12px] text-[var(--text-dim)]">
-                    {c.items.map((it) => <li key={it} className="flex gap-2"><Check aria-hidden size={13} className="mt-[3px] shrink-0 text-[var(--accent-2,var(--accent))]" /><span>{it}</span></li>)}
+                    {c.items.map((it) => (typeof it === 'string'
+                      ? <li key={it} className="flex gap-2"><Check aria-hidden size={13} className="mt-[3px] shrink-0 text-[var(--accent-2,var(--accent))]" /><span>{it}</span></li>
+                      : <li key={it.soon} className="flex gap-2"><Clock aria-hidden size={13} className="mt-[3px] shrink-0 text-[var(--text-faint)]" /><span>{it.soon} · {tx('Coming soon')}</span></li>))}
                   </ul>
                   <div className="mt-auto pt-4">
                     {here || c.key === 'free' ? null
