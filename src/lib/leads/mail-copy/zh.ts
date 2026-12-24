@@ -168,7 +168,7 @@ const zh: LangPack = {
       ],
       stepsTitle: '两分钟：',
       steps: [
-        { lead: '打开你的 IFC。', text: '你的笔记本能撑住的大小都行。', link: { label: '打开查看器', path: '/' } },
+        { lead: '打开你的 IFC。', text: '文件最大 1.5 GB。', link: { label: '打开查看器', path: '/' } },
         { lead: '看列表，不看数字。', text: '哪些规则没通过，影响了多少构件。' },
         { lead: '带走它。', text: '导出报告，或把问题导出为 BCF。' },
       ],

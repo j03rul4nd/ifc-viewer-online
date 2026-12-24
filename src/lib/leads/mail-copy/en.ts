@@ -168,7 +168,7 @@ const en: LangPack = {
       ],
       stepsTitle: 'Two minutes:',
       steps: [
-        { lead: 'Open your IFC.', text: 'Any size your laptop can handle.', link: { label: 'Open the viewer', path: '/' } },
+        { lead: 'Open your IFC.', text: 'Files up to 1.5 GB.', link: { label: 'Open the viewer', path: '/' } },
         { lead: 'Read the list, not the number.', text: 'Which rules fail, and on how many elements.' },
         { lead: 'Take it with you.', text: 'Export the report, or the issues as BCF.' },
       ],

@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest'
 const SURFACES = {
   ...import.meta.glob('/index.html', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob('/{README*,readme,ARCHITECTURE,CONTEXT}.md', { query: '?raw', import: 'default', eager: true }),
+  ...import.meta.glob('/docs/{GIS_MAP_MODE,INTEGRATIONS}.md', { query: '?raw', import: 'default', eager: true }),
+  ...import.meta.glob('/src/lib/ids/ids-report.ts', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob('/public/llms.txt', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob('/src/lib/leads/mail-copy/*.ts', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob('/src/locales/*/landing.json', { query: '?raw', import: 'default', eager: true }),
@@ -42,8 +44,11 @@ const isComment = (line: string) => /^\s*(?:\/\/|\*|\/\*)/.test(line)
 function offenders(): string[] {
   const out: string[] = []
   for (const [file, text] of Object.entries(SURFACES)) {
-    text.split('\n').forEach((line, i) => {
-      if (isComment(line)) return
+    const lines = text.split(/\r?\n/)
+    lines.forEach((own, i) => {
+      if (isComment(own)) return
+      // Prose wraps: in Markdown a promise can start on one line and end on the next.
+      const line = file.endsWith('.md') ? `${own} ${(lines[i + 1] ?? '').trim()}` : own
       for (const re of ABSOLUTE) {
         const m = re.exec(line)
         if (m) out.push(`${file}:${i + 1} "${m[0]}"`)
@@ -60,7 +65,7 @@ describe('upload claims', () => {
     const files = Object.keys(SURFACES)
     expect(files.filter((f) => f.includes('/mail-copy/') && !f.endsWith('/types.ts'))).toHaveLength(LANGS.length)
     expect(files.filter((f) => f.endsWith('/landing.json'))).toHaveLength(LANGS.length)
-    for (const name of ['/index.html', '/public/llms.txt', '/scripts/og/build-og.mjs', '/cf-worker/report-texts.json']) expect(files).toContain(name)
+    for (const name of ['/index.html', '/public/llms.txt', '/scripts/og/build-og.mjs', '/cf-worker/report-texts.json', '/src/lib/ids/ids-report.ts', '/docs/GIS_MAP_MODE.md', '/docs/INTEGRATIONS.md']) expect(files).toContain(name)
   })
 
   it('no general promise that files never leave the device, in any language', () => {
@@ -69,13 +74,17 @@ describe('upload claims', () => {
 
   it('the patterns catch the sentences this guard replaced', () => {
     const old = [
-      'Your models never leave your device.', 'The file is never uploaded.', 'No file is ever uploaded to a server.',
+      'Your models never leave your device.', 'The file is never uploaded.', 'The model never left the browser.', 'the model never leaves the browser.', 'No file is ever uploaded to a server.',
       'Tus archivos no se suben nunca.', 'Tus modelos nunca salen de tu dispositivo.', 'Deine Dateien werden nie hochgeladen.',
       'Ihre Modelle verlassen nie Ihr Gerät.', 'Vos fichiers ne sont jamais envoyés.', 'I tuoi file non vengono mai caricati.',
       'Os seus ficheiros nunca são carregados.', 'Els teus fitxers no es pugen mai.', 'モデルが端末から外に出ることはありません。',
       '你的文件从不上传。', 'ไฟล์ไม่เคยถูกอัปโหลด',
     ]
     for (const s of old) expect(ABSOLUTE.some((re) => re.test(s)), s).toBe(true)
+  })
+
+  it('the mails give the real size limit instead of "any size"', () => {
+    for (const l of LANGS) expect(SURFACES[`/src/lib/leads/mail-copy/${l}.ts`], l).toMatch(/1[.,]5 G[Bo]/)
   })
 
   it('the note of a shared report speaks about sharing, not about the whole life of the file', () => {

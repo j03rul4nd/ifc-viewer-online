@@ -168,7 +168,7 @@ const it: LangPack = {
       ],
       stepsTitle: 'Due minuti:',
       steps: [
-        { lead: 'Apri il tuo IFC.', text: 'Della dimensione che il tuo portatile regge.', link: { label: 'Apri il visualizzatore', path: '/' } },
+        { lead: 'Apri il tuo IFC.', text: 'File fino a 1,5 GB.', link: { label: 'Apri il visualizzatore', path: '/' } },
         { lead: 'Leggi la lista, non il numero.', text: 'Quali regole falliscono, e su quanti elementi.' },
         { lead: 'Portalo con te.', text: 'Esporta il rapporto, o i problemi in BCF.' },
       ],

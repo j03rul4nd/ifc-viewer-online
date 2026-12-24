@@ -168,7 +168,7 @@ const fr: LangPack = {
       ],
       stepsTitle: 'Deux minutes :',
       steps: [
-        { lead: 'Ouvrez votre IFC.', text: 'La taille que votre portable supporte.', link: { label: 'Ouvrir la visionneuse', path: '/' } },
+        { lead: 'Ouvrez votre IFC.', text: 'Fichiers jusqu’à 1,5 Go.', link: { label: 'Ouvrir la visionneuse', path: '/' } },
         { lead: 'Lisez la liste, pas le chiffre.', text: 'Quelles règles échouent, et sur combien d’éléments.' },
         { lead: 'Emportez-le.', text: 'Exportez le rapport, ou les problèmes en BCF.' },
       ],

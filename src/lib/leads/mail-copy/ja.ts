@@ -168,7 +168,7 @@ const ja: LangPack = {
       ],
       stepsTitle: '二分で：',
       steps: [
-        { lead: 'IFC を開く。', text: 'ノートパソコンが扱える大きさなら何でも。', link: { label: 'ビューアを開く', path: '/' } },
+        { lead: 'IFC を開く。', text: '1.5 GB までのファイルに対応しています。', link: { label: 'ビューアを開く', path: '/' } },
         { lead: '数字ではなく一覧を読む。', text: 'どのルールが、いくつの要素で通っていないか。' },
         { lead: '持ち帰る。', text: 'レポートを書き出すか、指摘を BCF で。' },
       ],
