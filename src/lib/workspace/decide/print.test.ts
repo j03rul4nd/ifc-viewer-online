@@ -35,6 +35,22 @@ describe('a clash', () => {
     expect(now({ rel: [1.03, 2.04, 3.2] })).toMatchObject({ state: 'changed', diff: { what: 'moved', by: 0.206 } })
     expect(now({ at: [5000, 200, 0] }).state).toBe('accepted')
   })
+  const all = (rels: Array<[number, number, number]>): ClashPrint[] => rels.map((rel, k) => one(clash(`a${k}`, `b${k}`, { rel })))
+  it('the whole building turned: all of it comes back, and the reason says that it turned', () => {
+    const rels: Array<[number, number, number]> = [[2, 0, 0.1], [0, 3, 0], [-1, 1, 1], [0, 0, 1]], l = [line(all(rels))]
+    const turned = standings(all(rels.map(([x, y, z]) => [-y, x, z])), l, ctx())
+    expect(turned.map((s) => [s.state, s.diff?.what, (s.diff as { turned?: number } | undefined)?.turned])).toEqual([['changed', 'moved', 90], ['changed', 'moved', 90], ['changed', 'moved', 90], ['accepted', undefined, undefined]])
+    // Nor by moving it: where one is from the other is the same.
+    expect(standings(all(rels), l, ctx()).every((s) => s.state === 'accepted')).toBe(true)
+  })
+  it('it is not said to have turned when it slid, when only some did, or when there are two', () => {
+    const says = (was: Array<[number, number, number]>, is: Array<[number, number, number]>): unknown[] => standings(all(is), [line(all(was))], ctx()).map((s) => [s.state, !!s.diff && 'turned' in s.diff])
+    const row = Array.from({ length: 6 }, (): [number, number, number] => [2, 0, 0])
+    expect(says(row, row.map(() => [1.99, 0.2, 0]))).toEqual(row.map(() => ['changed', false]))
+    const cross: Array<[number, number, number]> = [[2, 0, 0], [0, 2, 0], [-2, 0, 0], [0, -2, 0], [2, 2, 0]]
+    expect(says(cross, cross.map(([x, y, z], k) => (k < 3 ? [-y, x, z] : [x, y, z]))).map((x) => (x as unknown[])[1])).toEqual(cross.map(() => false))
+    expect(says(cross.slice(0, 2), [[0, 2, 0], [-2, 0, 0]])).toEqual([['changed', false], ['changed', false]])
+  })
   it('without a measure, now or then, nobody can say it did not get worse', () => {
     expect(now({ depth: undefined })).toMatchObject({ state: 'changed', diff: { what: 'not-measured' } })
     expect(now({ rel: undefined })).toMatchObject({ diff: { what: 'not-measured' } })

@@ -101,7 +101,7 @@ export const MAX_PRINTS = 5000
 
 export type PrintDiff =
   | { what: 'deeper'; from: number; to: number }
-  | { what: 'moved'; by: number }
+  | { what: 'moved'; by: number; /** Degrees, seen from above, when everything accepted turned the same: most likely the whole building did. It comes back all the same. */ turned?: number }
   | { what: 'more'; from: number; to: number }
   | { what: 'value'; from: string; to: string }
   /** It was accepted with a measure and now there is none, or the other way round. */

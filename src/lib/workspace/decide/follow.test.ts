@@ -89,10 +89,8 @@ describe('when the way is broken it is not accepted, and it says why', () => {
     engines.fail = { snapshot: 'broken' }
     await drop(newIds(V1, 'a'), id)
     engines.fail = {}
-    // The ones of before are made again when the next one needs them: what must not happen is a wrong "accepted".
     const v3 = await drop(newIds(V1, 'b'), id), w = await wall(v3)
-    if (v3.round.renamed?.[WALL] === nameless(v3.round)[0].el!.g) expect(w).toEqual(OK)
-    else { expect(w).toMatchObject({ state: 'open', listed: true }); expect(w.why).toBeTruthy() }
+    expect([w, v3.round.model.failure]).toEqual([{ state: 'open', why: 'no-snapshot', listed: true }, null])
   })
   it('the round in the middle was lost, and the ids changed in it', async () => {
     const v1 = await drop(V1), id = v1.projectId
@@ -125,3 +123,18 @@ it('the version it was decided in is deleted: what was decided stays', async () 
   expect(await m.decisionsOf(id)).toEqual([d])
   for (const v of [v2, v3]) expect((await wall(v)).state).toBe('accepted')
 })
+
+it('following 5,000 elements in a model of 20,000 does not make the round slow', async () => {
+  const { buildRound } = await import('../round/compute'), { snapshotOf } = await import('../round/test-kit'), { createProject } = await import('../projects/model')
+  const snap = await snapshotOf(Uint8Array.from(Buffer.from(base, 'latin1'))), wall1 = snap.elements.find((e) => e.globalId === WALL)!
+  const id = (tag: string, k: number): string => `${tag}${String(k).padStart(21, '0')}`
+  const of = (tag: string) => ({ ...snap, elements: Array.from({ length: 20_000 }, (_, k) => ({ ...wall1, expressId: k + 1, globalId: id(tag, k), name: `W${k}`, geo: wall1.geo && { ...wall1.geo, c: [k * 3, 0, 0] as [number, number, number], m: [k * 3, 0, 0] as [number, number, number] } })) })
+  const side = (d: string, tag: string) => ({ delivery: { id: d, label: d, at: '2026-12-01T00:00:00Z', fileName: `${d}.ifc`, checkKey: 'k', byRule: {}, total: 0 } as never, findings: [], snapshot: of(tag) as never })
+  const from = side('d1', 'A'), to = side('d2', 'B'), project = { ...createProject([], { name: 'H', check: { kind: 'profile', id: 'basic' } })[1]!, deliveries: [from.delivery, to.delivery] }
+  const time = (follow: string[]): [number, Round] => { let best = Infinity, r!: Round; for (let i = 0; i < 3; i++) { const t = performance.now(); r = buildRound({ project, from, to, issues: [], timings: { total: 0 }, follow }); best = Math.min(best, performance.now() - t) } return [best, r] }
+  const [none] = time([]), [with5, r] = time(Array.from({ length: 5000 }, (_, k) => id('A', k * 4)))
+  expect(Object.keys(r.renamed ?? {})).toHaveLength(5000)
+  expect(r.renamed![id('A', 4)]).toBe(id('B', 4))
+  console.info(`round of 20,000: ${none.toFixed(0)} ms, following 5,000: ${with5.toFixed(0)} ms`)
+  expect(with5 - none).toBeLessThan(200)
+}, 60_000)

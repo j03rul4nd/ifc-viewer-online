@@ -169,6 +169,8 @@ describe('the weekly copy', () => {
     for (let d = 2; d <= 12; d++) await m.putRound(round(`d${d}`, `d${d - 1}`, { renamed: Object.fromEntries(ids.map((id, k) => [id, g(k + d * 10_000)])) }))
     const b = await m.makeBackup(), size = (v: unknown): number => JSON.stringify(v).length / 1e6
     console.info(`weekly copy: ${size(b).toFixed(1)} MB (decisions ${size(b.decisions).toFixed(1)}, rounds at the very worst ${size(b.memory).toFixed(1)}); in a ZIP ${(gzipSync(strToU8(JSON.stringify(b))).length / 1e6).toFixed(1)} MB`)
+    const clash = { k: 'clash', a: { s: 'Arquitectura', g: ids[0], n: 'Basic Wall:Exterior 200 mm:138584', c: 'IFCWALLSTANDARDCASE' }, b: { s: 'Estructura', g: ids[1], n: 'HEB-Vigas:HEB 300:412207', c: 'IFCBEAM' }, kind: 'hard', depth: 0.021, rel: [1.234, -0.456, 2.891] }
+    console.info(`if they were all clashes: ${size(lines.map((l) => ({ ...l, prints: [clash] }))).toFixed(1)} MB of decisions`)
     expect(size(b.decisions)).toBeLessThan(3)
     expect(size(b)).toBeLessThan(8)
   })

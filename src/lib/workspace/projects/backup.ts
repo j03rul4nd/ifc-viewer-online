@@ -20,8 +20,8 @@ import { changeProjects, getFindings, loadProjects, putIssues } from './store'
 const KIND = 'ifc-viewer-online/projects'
 
 export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project[]; issues: Record<string, StoredIssue[]>; rules?: RuleSet[]; tracked?: Issue[]; pictures?: Record<string, string>
-  /** The log, line by line, with the ones this version of the app cannot read. Absent = made before there were decisions, or it could not be read then. */
-  decisions?: unknown[]
+  /** The log, line by line, with the ones this version of the app cannot read. Absent = there were none. Null = there may be some, and this browser did not let us read them. */
+  decisions?: unknown[] | null
   /** By delivery: what its round cannot work out again. */
   memory?: Record<string, RoundMemory> }
 
@@ -31,7 +31,7 @@ export async function makeBackup(at = new Date().toISOString()): Promise<Backup>
   const tracked = await allIssues(), lines = await storedLines(), memory: Record<string, RoundMemory> = {}, about = idsOf(tracked, lines ?? [])
   // One at a time: a round can be some megabytes, and what it remembers is a few lines.
   for (const d of projects.flatMap((p) => p.deliveries)) { const r = await getRound(d.id), m = r ? memoryOf(r, about) : await getMemory(d.id); if (m) memory[d.id] = m }
-  return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets(), tracked, pictures: await getPictures(tracked.flatMap((i) => i.viewpoints.map((v) => v.guid))), ...(lines ? { decisions: lines } : {}), ...(Object.keys(memory).length ? { memory } : {}) }
+  return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets(), tracked, pictures: await getPictures(tracked.flatMap((i) => i.viewpoints.map((v) => v.guid))), ...(lines?.length ? { decisions: lines } : lines || typeof indexedDB === 'undefined' ? {} : { decisions: null }), ...(Object.keys(memory).length ? { memory } : {}) }
 }
 /** The elements somebody has an issue or a decision about, with whatever id they had then. */
 function idsOf(issues: readonly Issue[], lines: readonly unknown[]): Set<string> {
@@ -47,7 +47,7 @@ const isIssue = (v: unknown): v is StoredIssue => {
 }
 
 /** Null when the text is not one of our backups. */
-export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules' | 'tracked' | 'pictures' | 'decisions' | 'memory'>> & { at: string } | null {
+export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules' | 'tracked' | 'pictures' | 'memory'>> & { at: string; decisions: unknown[] } | null {
   let v: Backup
   try { v = JSON.parse(text) as Backup } catch { return null }
   if (v?.kind !== KIND || v.v !== 1) return null

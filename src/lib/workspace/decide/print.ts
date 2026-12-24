@@ -215,6 +215,39 @@ function clashDiff(was: ClashPrint, p: ClashPrint, here: boolean): PrintDiff | n
   return by > SAME.rel + EPS ? { what: 'moved', by: mm(by) } : null
 }
 
+const FAR = 0.25, DEG = 180 / Math.PI
+/**
+ * Everything accepted turned by the same angle, seen from above, and nothing
+ * else changed: the building was turned, most likely, in its two models. It
+ * still comes back: a round only knows of a model that moved (`originShift`,
+ * which does not change where one element is from another), and a decision does
+ * not say which version of the other model it was. But the reason says it.
+ *
+ * Three at least, and not all looking the same way: a row of pipes that slid
+ * together looks like a turn too.
+ */
+function turnOf(prints: readonly Print[], list: ReadonlyArray<Standing & { with?: Print }>): { by: number; of: Set<number> } | null {
+  const seen: Array<{ k: number; from: number; turn: number | null }> = []
+  list.forEach((s, k) => {
+    const was = s.with, p = prints[k]
+    if (was?.k !== 'clash' || p.k !== 'clash' || !was.rel || !p.rel || (s.diff && s.diff.what !== 'moved')) return
+    const [a, b] = [was.rel, p.rel], flat = Math.hypot(a[0], a[1])
+    // One over the other: it looks the same from any side.
+    if (flat < FAR) return
+    const from = Math.atan2(a[1], a[0]) * DEG, same = Math.abs(Math.hypot(b[0], b[1]) - flat) <= SAME.rel && Math.abs(a[2] - b[2]) <= SAME.rel
+    seen.push({ k, from, turn: same ? angle(Math.atan2(b[1], b[0]) * DEG - from) : null })
+  })
+  const moved = seen.filter((x) => list[x.k].diff)
+  if (moved.length < 3) return null
+  // The middle one, and how many agree with it. Those that did not turn are against it.
+  const mid = moved.flatMap((x) => (x.turn === null ? [] : [x.turn])).sort((a, b) => a - b), by = mid[mid.length >> 1]
+  if (by === undefined) return null
+  const agree = seen.filter((x) => x.turn !== null && Math.abs(angle(x.turn - by)) <= 1)
+  if (agree.length < 3 || agree.length < seen.length * 0.9 || !agree.some((x) => { const d = Math.abs(angle(x.from - agree[0].from)); return d > 20 && d < 160 })) return null
+  return { by: Math.round(by * 10) / 10 + 0, of: new Set(agree.map((x) => x.k)) }
+}
+const angle = (d: number): number => ((((d + 180) % 360) + 360) % 360) - 180
+
 function stand(p: Print, ix: Index, ctx: Ctx, taken?: ReadonlySet<Print>): Standing & { with?: Print } {
   const slot = slotOf(p, (g) => g, ''), noId = p.k === 'clash' && (!p.a.g || !p.b.g)
   for (const { d, prints } of (slot === null ? undefined : ix.slots.get(slot)) ?? []) {
@@ -245,12 +278,14 @@ export const standing = (p: Print, log: readonly Decision[], ctx: Ctx): Standing
 /**
  * The same for everything there is in one version, in its order. It knows a
  * little more than one by one: an accepted problem that is still there as it was
- * is not also "the one that changed" into another on the same element.
+ * is not also "the one that changed" into another on the same element, and it
+ * sees when everything accepted turned at once.
  */
 export function standings(prints: readonly Print[], log: readonly Decision[], ctx: Ctx): Standing[] {
   const ix = indexOf(log, ctx), out = prints.map((p) => stand(p, ix, ctx)), taken = new Set<Print>()
   for (const s of out) if (s.with && !s.diff) taken.add(s.with)
-  return out.map((s, i) => clean(s.diff?.what === 'value' && s.with && taken.has(s.with) ? stand(prints[i], ix, ctx, taken) : s))
+  const turn = turnOf(prints, out)
+  return out.map((s, i) => clean(s.diff?.what === 'value' && s.with && taken.has(s.with) ? stand(prints[i], ix, ctx, taken) : turn && s.diff?.what === 'moved' && turn.of.has(i) ? { ...s, diff: { ...s.diff, turned: turn.by } } : s))
 }
 
 /** Every line about one thing, the newest first, with the ones taken back: its story. Two that were written at once are both here. */
