@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
-import { buildBuildingsGeometry, orientedFootprint } from './building-mesh'
+import { buildBuildingsGeometry, fitStoreys, orientedFootprint } from './building-mesh'
 import type { BuildingFootprint } from './buildings'
 
 /** Square footprint of `sizeM` metres, anchored near Barcelona. */
@@ -891,5 +891,18 @@ describe('flat roofs up close', () => {
       expect(Math.abs(a.getX(i))).toBeLessThan(30)
     }
     expect(kinds).toBe(6)
+  })
+})
+
+describe('fitStoreys', () => {
+  it('ends on a whole storey', () => {
+    const { groundFloorM, fittedStorey } = fitStoreys(18.3, 4, 3)
+    expect(((18.3 - groundFloorM) / fittedStorey) % 1).toBeCloseTo(0, 6)
+  })
+  it('makes a low house two floors, and a lower one a single floor', () => {
+    const two = fitStoreys(5.4, 4, 3)
+    expect(two.groundFloorM + two.fittedStorey).toBeCloseTo(5.4, 6)
+    expect(two.fittedStorey).toBeGreaterThan(2.2)
+    expect(fitStoreys(3, 4, 3).groundFloorM).toBe(3)
   })
 })
