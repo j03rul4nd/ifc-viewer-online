@@ -3,7 +3,7 @@ import type { Joined } from './connectors'
 import type { LevelFloor } from './levels'
 import { WALKS } from './station-walks.fixture'
 import type { Row } from './rows'
-import { addCorner, agreed, begun, centresOf, crossed, doubtful, dropCorner, northBy, northFor, onWay, pinsOn, routesOf, takeJoin, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
+import { addCorner, agreed, begun, centresOf, crossed, doubtful, dropCorner, northBy, northFor, onWay, pinsOn, routesOf, sameWay, takeJoin, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
 
 const floor = (key: string): LevelFloor => ({ key, name: key, z: 0, of: [], ids: [key], text: key }), M4 = { id: 'm4', at: [{ level: 'd', x: 30, y: 0, floor: floor('d') }, { level: 'h', x: 20, y: 0, floor: floor('h') }] } as unknown as Joined
 const shots = (...t: number[]): Route['shots'] => t.map((x) => ({ proof: `p${x}`, t: x })), r = (o: Partial<Route>): Route => ({ name: '', day: '', set: null, shots: shots(0, 50, 100), legs: [{ level: 'h', via: null, path: [[0, 0], [20, 0]] }], pins: [], still: [], north: null, ...o })
@@ -68,4 +68,12 @@ describe('which way it looks', () => {
   it('the camera and the way agree on the north, or nothing is said', () => { expect(northBy(going.map((g) => (g === null ? 10 : g - 30)), going)).toBe(30); expect(northBy([0, 200, 20, 300, 100, 5, 170], going)).toBeNull(); expect(northBy([0, 90], [0, 90])).toBeNull() })
   it('with no compass, it looked where it went; on a stair, as before it', () => { const s = shots(0, 1, 2); expect(centresOf(r({ shots: s }), [null, null, null], [90, null, 180], null)).toEqual([{ deg: 90, by: 'going' }, { deg: 90, by: 'going' }, { deg: 180, by: 'going' }]) })
   it('one is put right and all turn with it', () => { const s = shots(0, 1), n = northFor(100, null, 90); expect(centresOf(r({ shots: s, north: n }), [null, null], [90, 180], null).map((x) => x.deg)).toEqual([100, 190]) })
+})
+
+describe('the way of another day', () => {
+  const w = (id: string, day: string, legs: Route['legs']) => ({ id, name: '', day, set: null, shots: [{ proof: id, t: 0 }], legs, pins: [], still: null, north: null })
+  const way: Route['legs'] = [{ level: 'a', via: null, path: [[0, 0], [5, 0]] }, { level: null, via: 'm4', path: [] }, { level: 'b', via: null, path: [[5, 0], [9, 0]] }], stairs = [{ id: 'm4', code: 'M4', type: 'escalator', at: [], out: null } as unknown as Joined]
+  const me = w('new', '2026-12-23', []), old = w('old', '2026-12-09', way), last = w('last', '2026-12-16', way)
+  it('is the nearest in time that was drawn', () => { expect(sameWay(me, [me, old, last, w('bare', '2026-12-22', [])], new Set(['a', 'b']), stairs)?.id).toBe('last') })
+  it('is not offered when a level or a stair of it is gone', () => { expect(sameWay(me, [me, last], new Set(['a']), stairs)).toBeNull(); expect(sameWay(me, [me, last], new Set(['a', 'b']), [])).toBeNull() })
 })

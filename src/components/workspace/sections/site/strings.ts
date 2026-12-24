@@ -8,6 +8,7 @@ import { LANGS, type Jt } from '../projects/strings'
 import { many as manyOf } from '../round/strings'
 
 const SHEET = `
+It went the same way as on {{day}}|Fue por el mismo camino que el {{day}}|Va anar pel mateix camí que el {{day}}|Même chemin que le {{day}}|Derselbe Weg wie am {{day}}|Stesso percorso del {{day}}|Foi pelo mesmo caminho que em {{day}}|{{day}} と同じ道順|与 {{day}} 走的路线相同|ใช้เส้นทางเดียวกับวันที่ {{day}}
 Level|Nivel|Nivell|Niveau|Ebene|Livello|Nível|階|楼层|ชั้น
 Choose some of them|Elegir algunas|Triar-ne algunes|En choisir quelques-unes|Einige auswählen|Sceglierne alcune|Escolher algumas|いくつか選ぶ|选择其中几张|เลือกบางภาพ
 Level of the {{n}} chosen/Level of the {{n}} chosen|Nivel de la {{n}} elegida/Nivel de las {{n}} elegidas|Nivell de la {{n}} triada/Nivell de les {{n}} triades|Niveau de la {{n}} choisie/Niveau des {{n}} choisies|Ebene des {{n}} gewählten Fotos/Ebene der {{n}} gewählten Fotos|Livello della {{n}} scelta/Livello delle {{n}} scelte|Nível da {{n}} escolhida/Nível das {{n}} escolhidas|選んだ {{n}} 枚の階|所选 {{n}} 张的楼层|ชั้นของ {{n}} ภาพที่เลือก

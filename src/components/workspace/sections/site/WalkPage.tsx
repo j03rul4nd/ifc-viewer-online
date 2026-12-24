@@ -19,7 +19,7 @@ import type { Known } from './PhotoPage'
 import type { Track } from './PlanView'
 import type { Pick } from './PlanView'
 import { useS } from './strings'
-import { dayText, metres, momentText } from './words'
+import { dayText, metres, momentText, shortText } from './words'
 
 const Beside = lazy(() => import('./Beside'))
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[34px]'
@@ -27,8 +27,8 @@ const icon = `w-11 h-11 sm:w-9 sm:h-9 shrink-0 grid place-items-center rounded-[
 /** Farther than this from the way that was drawn, in metres, it is not a point of it. */
 const OFF_WAY = 8, TWICE_MS = 600
 
-export default function WalkPage({ r, known, floors, floor, joined, north, models, onFloor, at, onAt, onTell, onOff, plan }: {
-  r: Walked; known: ReadonlyMap<string, Known>; floors: readonly LevelFloor[]; /** The one that is seen. */ floor: LevelFloor | undefined; joined: readonly Joined[]
+export default function WalkPage({ r, like, known, floors, floor, joined, north, models, onFloor, at, onAt, onTell, onOff, plan }: {
+  r: Walked; /** Another one whose way may have been the same. */ like: Walked | null; known: ReadonlyMap<string, Known>; floors: readonly LevelFloor[]; /** The one that is seen. */ floor: LevelFloor | undefined; joined: readonly Joined[]
   /** From the north of the camera to the one of the plan, when the map is known. */ north: number | null
   /** The versions that counted that day; `now`: nobody knows, and they are the ones of today. */ models: { versions: readonly Delivery[]; now: boolean; name: string | null; move: (stream: string) => Placing | null }
   onFloor: (key: string) => void; /** The picture that is open. */ at: string | null; onAt: (id: string) => void
@@ -118,7 +118,7 @@ export default function WalkPage({ r, known, floors, floor, joined, north, model
           <p className="text-[16px] font-medium">{legs.length ? t('Go on pressing the corners, to where the walk ends') : t('Where does the walk begin? Choose its level and press the place')}</p>
           <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)]">{joined.length ? t('If a stair, an escalator or a lift was taken, press it: the way goes on where it arrives.') : floors.length > 1 ? t('If it goes to another level, choose it and go on there. With its stair marked it comes out better.') : t('Each picture goes to its place by its hour.')}</p>
           {exit && <div className="mt-3"><p className="text-[14px]">{t('On which level did you leave {{name}}?', { name: joined.find((c) => c.id === exit)?.code })}</p><div className="mt-1.5 flex flex-wrap gap-2">{joined.find((c) => c.id === exit)?.at.filter((s) => s.floor.key !== floor?.key).map((s) => <Quiet key={s.floor.key} className={tap} onClick={() => pressJoin(exit, s.floor.key)}>{whereText(s.floor)}</Quiet>)}</div></div>}
-          <div className="mt-3 flex flex-wrap gap-2"><Primary className={tap} disabled={!where} onClick={done}>{t('That is the way')}</Primary>{legs.length > 0 && <Quiet className={tap} onClick={() => { const to = dropCorner(legs), l = to[to.length - 1]?.level; draw(to); if (l && !floor?.ids.includes(l)) onFloor(floorOf(l)?.key ?? l) }}>{t('Take the last corner back')}</Quiet>}</div>
+          <div className="mt-3 flex flex-wrap gap-2">{like && !legs.length && <Primary className={tap} onClick={() => { draw(like.legs); done() }}>{t('It went the same way as on {{day}}', { day: shortText(like.day, lang) })}</Primary>}{(!like || legs.length > 0) && <Primary className={tap} disabled={!where} onClick={done}>{t('That is the way')}</Primary>}{legs.length > 0 && <Quiet className={tap} onClick={() => { const to = dropCorner(legs), l = to[to.length - 1]?.level; draw(to); if (l && !floor?.ids.includes(l)) onFloor(floorOf(l)?.key ?? l) }}>{t('Take the last corner back')}</Quiet>}</div>
         </div>
       ) : foot ? (
         <div data-testid="site-foot-ask" className="mb-4 max-w-[78ch]"><p className="text-[16px] font-medium">{foot.end ? t('At which picture does {{name}} end, in {{level}}?', { name: footName, level: whereText(footLevel) }) : t('At which picture does {{name}} begin, in {{level}}?', { name: footName, level: whereText(footLevel) })}</p><p className="mt-1 text-[14px] text-[var(--text-dim)]">{t('Move along the walk until you see it. With this, the others fall in their place.')}</p>

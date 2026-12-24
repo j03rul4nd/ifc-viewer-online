@@ -106,6 +106,12 @@ export function doubtful(r: Pick<Route, 'legs' | 'pins' | 'still' | 'shots'>, jo
   return l && l.margin > over ? l : null
 }
 
+/** The nearest walk in time whose way can be used again: every level and every stair of it is still there. Only to propose. */
+export function sameWay(r: Pick<Walked, 'id' | 'day'>, all: readonly Walked[], levels: ReadonlySet<string>, joined: readonly Joined[]): Walked | null {
+  const away = (x: Walked): number => Math.abs(Date.parse(x.day) - Date.parse(r.day)) || 0
+  return all.filter((x) => x.id !== r.id && x.legs.length > 0 && x.legs.every((g) => (g.via ? joined.some((c) => c.id === g.via) : !!g.level && levels.has(g.level)))).sort((a, b) => away(a) - away(b) || (a.id < b.id ? -1 : 1))[0] ?? null
+}
+
 // ── Drawing the way ───────────────────────────────────────────────────────────
 
 /** A corner more on this level. Another level without a connector begins again there. */

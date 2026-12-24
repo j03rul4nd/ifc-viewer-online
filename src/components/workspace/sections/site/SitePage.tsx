@@ -41,7 +41,7 @@ import LandList, { useLands } from './Lands'
 import PhotoPage, { type Known } from './PhotoPage'
 import LevelsDialog from './LevelsDialog'
 import { JoinForm, JoinHead, joiningOf, typeText, type Joining } from './Joins'
-import { begun, placeAt, routesOf, shotsOf } from '../../../../lib/evidence/route'
+import { begun, placeAt, routesOf, sameWay, shotsOf } from '../../../../lib/evidence/route'
 import { isWhole } from '../../../../lib/evidence/sphere'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
@@ -439,7 +439,7 @@ export default function SitePage({ project }: { project: Project }) {
       {failed && <p role="alert" className="mb-4 text-[14px] text-[var(--danger)]">{failed}</p>}
       {!all.ok && <p role="alert" className="mb-4 text-[14px]">{t('This browser does not let us read what is kept here. Nothing was lost: close the other tabs of this page and try again.')}</p>}
 
-      {trip ? <WalkPage key={trip.id} r={trip} known={known} floors={floors} floor={floor} joined={joined} north={frame?.northDeg ?? null} models={tripModels} at={q.get('at')} onAt={(id) => ask({ at: id }, true)} onFloor={(key) => ask({ floor: key }, true)}
+      {trip ? <WalkPage key={trip.id} r={trip} like={sameWay(trip, routes, new Set(floors.flatMap((f) => f.ids)), joined)} known={known} floors={floors} floor={floor} joined={joined} north={frame?.northDeg ?? null} models={tripModels} at={q.get('at')} onAt={(id) => ask({ at: id }, true)} onFloor={(key) => ask({ floor: key }, true)}
         onTell={async (set, text) => (text ? tellAll([{ id: trip.id, kind: 'route', set }], text) : !!(await tellRows(project.id, loadPerson(), 'person', [{ id: trip.id, kind: 'route', set }]).then((x) => { setFailed(x ? '' : t('It could not be saved, and nothing changed. Try again.')); return x })))}
         onOff={() => void tellAll([{ id: trip.id, kind: 'route', set: { off: true } }], t('It is not a walk any more, and its pictures are still here')).then((ok) => { if (ok) ask({ walk: null }) })}
         plan={(o) => (plan && plan.lines.length ? <PlanView plan={plan} marks={NO_MARKS} chosen={null} wall={null} lit={NO_LIT} onPhoto={see} onSpot={() => undefined} onWall={() => undefined} placing={false} onPlace={() => undefined} frame={frame} base={map === 'loading' ? null : map?.base ?? null} own={own} sheets={sheets} places={places} joins={joins.filter((j) => !j.pale)} onJoin={o.onJoin ?? ((id) => ask({ walk: null, join: id }))} track={o.track} pick={o.pick} className="h-[46dvh] lg:h-[62dvh]" />
