@@ -68,7 +68,7 @@ export interface Plan {
 // Prices come from src/lib/pricing/plans.ts (D-370), the same source as the
 // public /pricing pages, the blog and the landings. Ids are
 // internal and kept stable for the workspace preview: 'team' is sold as Project
-// (per active project, 5 seats included) and 'business' as Organization. Billing
+// (one price per company, all its projects and 5 seats included) and 'business' as Organization. Billing
 // is off: every paid plan is early access, and features not built yet are
 // marked "coming" where they are shown.
 export const PLANS: Plan[] = [
@@ -81,11 +81,11 @@ export const PLANS: Plan[] = [
     features: ['Reports with your logo', 'Files up to 150 MB checked on EU servers', '20 GB of cloud storage, files up to 1 GB', 'Server conversion over 150 MB (coming)', 'Auto-fix on the server (coming)'],
   },
   {
-    id: 'team', name: PLAN_NAMES.project, audience: `Per active project — ${PRICES.project.seats} seats included`, monthlyEur: PRICES.project.monthly, yearlyEur: PRICES.project.yearly,
+    id: 'team', name: PLAN_NAMES.project, audience: `One company, all its projects — ${PRICES.project.seats} seats included`, monthlyEur: PRICES.project.monthly, yearlyEur: PRICES.project.yearly,
     features: ['IDS requirements per project (early access)', 'Delivery link that checks before accepting (coming)', 'Auditable delivery history (coming)', 'Subcontractors deliver free, not counted as seats'],
   },
   {
-    id: 'business', name: PLAN_NAMES.organization, audience: `From ${formatEur(PRICES.organization.fromMonthly)} a month — unlimited projects`, monthlyEur: null, yearlyEur: null,
+    id: 'business', name: PLAN_NAMES.organization, audience: `From ${formatEur(PRICES.organization.fromMonthly)} a month — 25 seats`, monthlyEur: null, yearlyEur: null,
     features: ['Company IDS templates (coming)', 'Roles and portfolio reports (coming)', 'Priority support', `Enterprise with SSO, DPA and on-premise: from €${formatNumber(PRICES.enterprise.fromYearly)} a year, on request`],
   },
 ]

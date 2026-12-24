@@ -33,7 +33,7 @@ export const copy: LangCopy = {
     outHours: 'Checking hours you could get back each month',
     outMoney: 'What those hours cost',
     outNet: 'After the Project plan',
-    vsPlan: 'Project plan: {plan} € per month per active project.',
+    vsPlan: 'Project plan: {plan} € per month, with all your projects.',
     assumptionsH: 'Assumptions behind the estimate',
     assumptions: [
       'Every returned model is checked again in full, so a round costs as much as the first check.',
@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           'Share it as a link. The subcontractor checks their model before sending, free and without uploading anything.',
           'You only receive what passes, with its report. Failing elements are shown in the model.',
           'Everything stays in the project history: who delivered what, when and with what result.',
-          '{{price.project.monthly}} per month per project. Ask for one of the five pilot places.',
+          '{{price.project.monthly}} per month, with all your projects. Ask for one of the five pilot places.',
         ],
       },
       steps: {
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
       },
       price: {
         label: 'Price',
-        h2: 'One price per active project',
+        h2: 'One price, all your projects',
         rows: [
           ['Project', '{{price.project.monthly}} / month ({{price.project.perMonthYearly}} billed yearly)', '5 seats, unlimited supplier links (suppliers are not seats), 150 checks a month, project history and shared reports'],
           ['Founder offer', '−30% for 12 months', 'For the first 10 projects, in exchange for a published case and a 30-minute interview after three months'],

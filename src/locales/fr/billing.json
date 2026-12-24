@@ -119,8 +119,7 @@
       "pack5": "Pack de {{n}}",
       "single": "Un rapport"
     },
-    "projects": "Projets actifs",
-    "seats": "{{n}} utilisateurs par projet inclus",
+    "seats": "{{n}} utilisateurs et tous vos projets inclus",
     "saving": "Douze paiements mensuels feraient {{amount}}.",
     "apiChecks": "{{n}} vérifications par mois incluses, puis {{c}} par vérification.",
     "reportKept": "Chaque rapport est conservé {{n}} mois dans votre compte.",
@@ -134,7 +133,7 @@
     "companyHint": "Le plan et la facture vont à cette entreprise. Laissez vide pour utiliser votre entreprise actuelle.",
     "conflict": {
       "title": "Vous avez déjà {{plan}}",
-      "body": "Pour changer la période de facturation, le nombre de projets ou la carte, ouvrez le portail de facturation."
+      "body": "Pour changer la période de facturation ou la carte, ouvrez le portail de facturation."
     },
     "rateLimited": "Trop de tentatives en peu de temps. Réessayez dans {{seconds}} s.",
     "rateLimitedNoTime": "Trop de tentatives en peu de temps. Patientez un instant et réessayez.",

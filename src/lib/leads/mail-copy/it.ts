@@ -313,7 +313,7 @@ const it: LangPack = {
       stepsTitle: 'Cosa c’è:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} al mese.', text: 'Per una persona. Oppure {{price.pro.yearly}} all’anno, cioè {{price.pro.perMonthYearly}} al mese.' },
-        { lead: 'Progetto, {{price.project.monthly}} al mese.', text: 'Per progetto attivo, 5 postazioni incluse, subappaltatori gratis. {{price.project.perMonthYearly}} al mese con l’annuale.' },
+        { lead: 'Progetto, {{price.project.monthly}} al mese.', text: 'Per tutta l’azienda: tutti i progetti e 5 postazioni inclusi, subappaltatori gratis. {{price.project.perMonthYearly}} al mese con l’annuale.' },
         { lead: 'Condizioni da fondatore.', text: 'I primi 10 clienti di Progetto o Organizzazione hanno il 30 % di sconto per 12 mesi.', link: { label: 'Vedi i piani', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabella riepilogativa con quattro file IFC, il loro Health Score, gli esiti su IDS e nome file e i pulsanti accetta e respingi', caption: 'Quattro invii rispetto a un solo pacchetto: uno lo rispetta, due falliscono l’IDS, uno fallisce il nome file.' },

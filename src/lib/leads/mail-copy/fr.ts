@@ -313,7 +313,7 @@ const fr: LangPack = {
       stepsTitle: 'Ce qui est proposé :',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} par mois.', text: 'Pour une personne. Ou {{price.pro.yearly}} par an, soit {{price.pro.perMonthYearly}} par mois.' },
-        { lead: 'Projet, {{price.project.monthly}} par mois.', text: 'Par projet actif, 5 postes inclus, sous-traitants gratuits. {{price.project.perMonthYearly}} par mois en annuel.' },
+        { lead: 'Projet, {{price.project.monthly}} par mois.', text: 'Pour toute votre entreprise : tous les projets et 5 postes inclus, sous-traitants gratuits. {{price.project.perMonthYearly}} par mois en annuel.' },
         { lead: 'Conditions fondateur.', text: 'Les 10 premiers clients Projet ou Organisation ont 30 % de remise pendant 12 mois.', link: { label: 'Voir les offres', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tableau de synthèse de quatre fichiers IFC avec leur Health Score, leurs résultats IDS et nom de fichier, et les boutons accepter ou refuser', caption: 'Quatre envois face à un même paquet : un conforme, deux en échec sur l’IDS, un en échec sur le nom de fichier.' },

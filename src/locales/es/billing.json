@@ -119,8 +119,7 @@
       "pack5": "Pack de {{n}}",
       "single": "Un informe"
     },
-    "projects": "Proyectos activos",
-    "seats": "{{n}} usuarios por proyecto incluidos",
+    "seats": "{{n}} usuarios y todos tus proyectos incluidos",
     "saving": "Doce pagos mensuales serían {{amount}}.",
     "apiChecks": "{{n}} comprobaciones al mes incluidas; después, {{c}} por comprobación.",
     "reportKept": "Cada informe se guarda en tu cuenta durante {{n}} meses.",
@@ -134,7 +133,7 @@
     "companyHint": "El plan y la factura van a esta empresa. Déjalo vacío para usar tu empresa actual.",
     "conflict": {
       "title": "Ya tienes {{plan}}",
-      "body": "Para cambiar el periodo de pago, el número de proyectos o la tarjeta, abre el portal de facturación."
+      "body": "Para cambiar el periodo de pago o la tarjeta, abre el portal de facturación."
     },
     "rateLimited": "Demasiados intentos en poco tiempo. Vuelve a probar en {{seconds}} s.",
     "rateLimitedNoTime": "Demasiados intentos en poco tiempo. Espera un momento y vuelve a probar.",

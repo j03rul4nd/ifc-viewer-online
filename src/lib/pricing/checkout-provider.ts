@@ -4,11 +4,11 @@
 // workspace CheckoutDialog keeps the design-preview stub and nothing is
 // charged. On — the dialog asks ifc-cloud-api for a Stripe Checkout Session
 // (POST /billing/checkout) and sends the buyer to it. The backend sells Pro (a
-// person) and Project (a company, per active project); anything else gets an
+// person) and Project (a company, one price for all its projects); anything else gets an
 // honest "not sold online" instead of a fake success.
 
 import type { Buyer, CheckoutItem, CheckoutOutcome, CheckoutProvider } from './checkout'
-import { previewProvider, projectsOf } from './checkout'
+import { previewProvider } from './checkout'
 import type { CheckoutOrder } from '../cloud/account-client'
 import { isBillingEnabled, isBillingOffCode } from '../cloud/pro-reserve'
 
@@ -39,7 +39,7 @@ export function orderFor(item: CheckoutItem, buyer: Buyer): CheckoutOrder | null
   const interval = item.period === 'yearly' ? 'year' : 'month'
   if (item.plan === 'pro') return { plan: 'pro', interval }
   const company = buyer.companyName?.trim()
-  return { plan: 'project', interval, projects: projectsOf(item), ...(company ? { company } : {}) }
+  return { plan: 'project', interval, ...(company ? { company } : {}) }
 }
 
 export function liveCheckoutProvider(deps: LiveCheckoutDeps): CheckoutProvider {
