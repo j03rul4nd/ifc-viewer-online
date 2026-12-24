@@ -9,7 +9,7 @@ import {
   planFrameTimestamps, computeScaledSize, computeCropRect,
   clampCaptureSeconds, estimateGifBytes, formatBytes,
   MAX_BYTES_PER_SLOT, MAX_GIF_FRAMES, REPLAY_BITS_PER_SECOND,
-  MIN_WINDOW_SECONDS, MAX_WINDOW_SECONDS, CAPTURE_DURATIONS,
+  MIN_WINDOW_SECONDS, MAX_WINDOW_SECONDS, CAPTURE_DURATIONS, replayRollsByItself,
   type ReplaySlot,
 } from './replay-buffer-core'
 import { watermarkLayout } from './watermark'
@@ -254,5 +254,14 @@ describe('formatBytes', () => {
     expect(formatBytes(0)).toBe('0 KB')
     expect(formatBytes(-1)).toBe('0 KB')
     expect(formatBytes(NaN)).toBe('0 KB')
+  })
+})
+
+describe('replayRollsByItself', () => {
+  it('waits to be asked for on few cores or with a heavy model', () => {
+    expect(replayRollsByItself(16, 20e6)).toBe(true)
+    expect(replayRollsByItself(undefined, 0)).toBe(true)
+    expect(replayRollsByItself(4, 20e6)).toBe(false)
+    expect(replayRollsByItself(16, 454e6)).toBe(false)
   })
 })

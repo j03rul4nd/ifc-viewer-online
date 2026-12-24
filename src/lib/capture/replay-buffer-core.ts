@@ -56,6 +56,20 @@ export const GIF_FPS_OPTIONS = [5, 10, 15, 20] as const
 /** GIF export resolution choices — target height in px; null = source size. */
 export const GIF_HEIGHT_OPTIONS = [480, 720, 1080] as const
 
+/** Fewer cores than this and the recorders compete with the picture itself. */
+export const REPLAY_MIN_CORES = 8
+/** IFC on screen from which the picture needs the processor to itself. */
+export const REPLAY_HEAVY_BYTES = 100 * 1024 * 1024
+
+/**
+ * Whether the buffer rolls from the start. Its two VP9 encoders took 2.3 cores
+ * while a big model turned (measured): with few cores or a heavy model it waits
+ * until the Capture menu is opened, and rolls from then on.
+ */
+export function replayRollsByItself(cores: number | undefined, modelBytes: number): boolean {
+  return (cores === undefined || cores >= REPLAY_MIN_CORES) && modelBytes < REPLAY_HEAVY_BYTES
+}
+
 // ── Codec pick ─────────────────────────────────────────────────────────────────
 
 const MIME_CANDIDATES = [
