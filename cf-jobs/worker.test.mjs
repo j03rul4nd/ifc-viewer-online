@@ -384,6 +384,22 @@ test('API down: last paid answer counts for 72 h; with none, free', async () => 
   assert.equal((await quotaOf('user_p')).plan, 'free')
 })
 
+test('API that never answers: given up after a few seconds, then as any outage', { timeout: 15_000 }, async () => {
+  paidApi()
+  await quotaOf('user_p')
+  now += HOUR
+  // Like the real fetch: pending until its signal aborts.
+  deps.fetchEntitlement = (_url, init) => new Promise((_ok, reject) => {
+    init.signal?.addEventListener('abort', () => reject(init.signal.reason))
+  })
+  let timer
+  const tooLong = new Promise((ok) => { timer = setTimeout(ok, 8000, 'still waiting') })
+  const plans = Promise.all(['user_p', 'user_new'].map(async (u) => (await quotaOf(u)).plan))
+  const result = await Promise.race([plans, tooLong])
+  clearTimeout(timer)
+  assert.deepEqual(result, ['pro', 'free'])
+})
+
 test('API down: a grace period that ends meanwhile is not extended; a disabled account is an answer', async () => {
   paidApi({ ...PRO, planStatus: 'past_due', graceUntil: new Date(now + 2 * HOUR).toISOString() })
   assert.equal((await quotaOf('user_p')).plan, 'pro')
@@ -445,6 +461,41 @@ test('20 conversions a month: distinct 429, failed and cancelled ones given back
   assert.equal((await create('user_p', 'large_frag', ifc())).res.status, 429)
   now = reset
   assert.equal((await create('user_p', 'large_frag', ifc())).res.status, 201)
+})
+
+test('a refunded conversion stays refunded; a delivered one counts, revoked or expired', async () => {
+  paidApi()
+  const used = async () => (await quotaOf('user_p')).monthly.frag.used
+  const remove = (id) => call('DELETE', `/v1/jobs/${id}`, { user: 'user_p' })
+  const start = async () => { await deliver('user_p', 'large_frag', ifc()); return (await runner('claim')).body.jobId }
+  const convert = async () => { const id = await start(); env.BUCKET.objects.set(`out/${id}/model.frag`, 'frag'); await runner(`${id}/done`); return id }
+
+  // Failed, then deleted.
+  const failed = await start()
+  await runner(`${failed}/fail`, { errorKind: 'bad_schema' })
+  assert.equal(await used(), 0)
+  await remove(failed)
+  assert.equal(row(failed).status, 'revoked')
+  assert.equal(await used(), 0)
+  // Cancelled before it starts: while uploading and in the queue; deleting twice changes nothing.
+  const uploading = (await create('user_p', 'large_frag', ifc())).body.jobId
+  const queued = (await deliver('user_p', 'large_frag', ifc())).create.jobId
+  assert.equal(await used(), 2)
+  for (const id of [uploading, queued, uploading, queued]) await remove(id)
+  assert.equal(await used(), 0)
+  // Delivered, then revoked.
+  const revoked = await convert()
+  await remove(revoked)
+  assert.equal(row(revoked).status, 'revoked')
+  assert.equal(await used(), 1)
+  // Delivered, then expired (its date moved up to stay in the same month).
+  const expired = await convert()
+  env.DB.raw.prepare('UPDATE jobs SET expires_at=? WHERE id=?').run(now - 1, expired)
+  await cleanup(env)
+  assert.equal(row(expired).status, 'expired')
+  assert.equal(await used(), 2)
+  await remove(expired)
+  assert.equal(await used(), 2)
 })
 
 test('the monthly limit holds with parallel requests; admins have none; 20 by default', async () => {

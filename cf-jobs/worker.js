@@ -296,8 +296,9 @@ async function callerPlan(env, userId, token) {
 }
 const maxIfcIn = (plan) => (PAID.includes(plan) ? ROLE_MAX_BYTES.ifc_in : FREE_IFC_IN_MAX_BYTES)
 
-// Paid conversions this calendar month (UTC): charge='monthly', failed ones not counted.
-const MONTHLY_USED_SQL = "SELECT COUNT(*) AS n FROM jobs WHERE user_id=? AND created_at>=? AND charge='monthly' AND status<>'failed'"
+// Paid conversions this calendar month (UTC): the jobs that still hold charge='monthly'.
+// A refund clears it (failJob, revoke), so a later change of status cannot count the job again.
+const MONTHLY_USED_SQL = "SELECT COUNT(*) AS n FROM jobs WHERE user_id=? AND created_at>=? AND charge='monthly'"
 function month(env, now) {
   const d = new Date(now)
   return { limit: num(env.PRO_MONTHLY_JOBS, 20), start: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), resetsAt: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) }
@@ -469,8 +470,9 @@ async function ownedJob(env, id, userId) {
   return job && job.user_id === userId ? job : null
 }
 
+/** Final failure: the allowance goes back, and the row forgets the charge so it stays given back. */
 async function failJob(env, job, errorKind) {
-  await env.DB.prepare("UPDATE jobs SET status='failed', error_kind=?, updated_at=?, lease_until=NULL WHERE id=?").bind(errorKind, deps.now(), job.id).run()
+  await env.DB.prepare("UPDATE jobs SET status='failed', charge=NULL, error_kind=?, updated_at=?, lease_until=NULL WHERE id=?").bind(errorKind, deps.now(), job.id).run()
   await refund(env, job)
 }
 

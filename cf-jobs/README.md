@@ -53,11 +53,23 @@ the allowance back.
 
 ## Deploy order for the 600 MB change
 
-Each step works with the ones after it still missing.
+First, see how much storage free jobs hold now (read only), because their share drops
+from 8 to 4 GiB in step 3:
+
+```sh
+npx wrangler d1 execute ifc-jobs --remote --command "SELECT COUNT(*) AS jobs, ROUND(COALESCE(SUM(in_bytes+out_bytes),0)/1048576.0) AS mib FROM jobs WHERE status IN ('uploading','queued','running','done') AND tier NOT IN ('pro','founder')"
+```
+
+Near or over 4096 MiB, new free jobs would get 503 `capacity` until old results expire
+(7 days): lower `PAID_STORAGE_RESERVE_BYTES` for this deploy, or wait.
+
+Do steps 2 and 3 back to back; every other step can wait for the next one.
 
 1. **D1**, once: `npx wrangler d1 execute ifc-jobs --remote --file migrations/0001_pro_heavy_files.sql`.
    The Worker in production keeps working on the new schema; the new Worker does not work on the old one.
 2. **Runner** on the home server (see its README). It must accept 600 MB before any is sent.
+   Go straight on to step 3: the new runner reports `host_pressure` more often, and the old
+   Worker puts those jobs back in the queue with no pause and no limit.
 3. **This Worker**, with `ENTITLEMENT_URL` empty. Nobody new is paid yet. Accounts marked
    by hand get the 600 MB and the monthly limit from here.
 4. **Web app** that knows the new limits.
