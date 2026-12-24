@@ -218,18 +218,24 @@ function plan(
   // ── Its two ends: where its ways are joined to a street that is no bridge ────
   const count = new Map<string, number>()
   for (const w of ways) for (const p of [w.points[0], w.points[w.points.length - 1]]) count.set(nodeKey(p), (count.get(nodeKey(p)) ?? 0) + 1)
-  const ends: Array<{ u: number; v: number }> = []
+  const ends: Array<{ u: number; v: number; joined: boolean }> = []
   for (const w of driven) for (const p of [w.points[0], w.points[w.points.length - 1]]) {
     const on = (net.at.get(nodeKey(p)) ?? []).filter((w) => !ids.has(w.id))
     // It goes on as another bridge, or down: not a deck between two banks.
     if (on.some((q) => q.functional === 'road' && q.structure !== 'ground' && q.structure !== 'covered')) return null
-    if (count.get(nodeKey(p))! > 1 && !on.some((q) => q.functional === 'road')) continue
-    ends.push({ u: U(p), v: V(p) })
+    let joined = on.some((q) => q.functional === 'road')
+    if (!joined && count.get(nodeKey(p))! > 1) continue
+    // The street it runs into may have no node of its own there.
+    joined ||= net.boxes.some(([w, b]) => w.functional === 'road' && w.structure === 'ground' && p.x > b[0] && p.y > b[1] && p.x < b[2] && p.y < b[3]
+      && toLine(p, w.points).d < w.halfWidthM)
+    ends.push({ u: U(p), v: V(p), joined })
   }
   if (ends.length < 2) return null
   const lo = Math.min(...ends.map((e) => e.u)), hi = Math.max(...ends.map((e) => e.u)), half = (lo + hi) / 2
   const near = ends.filter((e) => e.u < half), far = ends.filter((e) => e.u >= half)
-  if (!near.length || !far.length) return null
+  // Joined to a street on both sides: one that stops in the air stopped at the
+  // edge of what was downloaded.
+  if (!near.some((e) => e.joined) || !far.some((e) => e.joined)) return null
   const e0 = endLine(near), e1 = endLine(far)
   const lengthM = e1(0) - e0(0)
   if (lengthM < MIN_LENGTH_M || lengthM > MAX_LENGTH_M) return null
@@ -307,8 +313,10 @@ function plan(
   const levelM = (p: P2): { groundM: number; riseM: number } => {
     const v = V(p), s = along(p)
     if (s <= 0 || s >= 1) return { groundM: groundM(p.x, p.y), riseM: 0 }
-    const a = bank(v, e0), b = bank(v, e1)
-    return { groundM: a + (b - a) * s, riseM: riseM * 4 * s * (1 - s) }
+    const a = bank(v, e0), chordM = a + (bank(v, e1) - a) * s, rise = riseM * 4 * s * (1 - s)
+    // Next to the bank the ground may still stand over that line: the street lies on it.
+    const over = s < 0.2 || s > 0.8 ? groundM(p.x, p.y) - chordM : 0
+    return { groundM: chordM, riseM: Math.max(rise, Math.min(over, 0.35)) }
   }
   const said = [g.outline?.form, ...ways.map((w) => w.form)].filter((e): e is BridgeEvidence => !!e)
   const widths = slices.map((c) => hyp(c.b.x - c.a.x, c.b.y - c.a.y)).sort((a, b) => a - b)

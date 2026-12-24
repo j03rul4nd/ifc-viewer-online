@@ -69,6 +69,8 @@ export interface StructureFrame {
   mToN: number
   /** Scene z of a level, given the ground it is measured from. */
   z(elevationM: number, groundM: number): number
+  /** The same for a road at a point: near the ground it leans as the ground does. */
+  roadZ(elevationM: number, groundM: number, x: number, y: number): number
   /** Scene z of the ground as drawn, local metres in. */
   groundZ(x: number, y: number): number
   detailed: boolean
@@ -165,7 +167,7 @@ export class StructureSink {
 const UP: RGB = [0, 0, 1]
 
 /** Road level beside a wall, scene z. */
-const roadZ = (f: StructureFrame, v: RegionVertex): number => f.z(v.roadM, v.roadGroundM)
+const roadZ = (f: StructureFrame, v: RegionVertex): number => f.roadZ(v.roadM, v.roadGroundM, v.x, v.y)
 
 /** Every edge of a region with the normal that points INTO it. */
 function* edges(r: Region): Generator<{ a: RegionVertex; b: RegionVertex; inward: P2 }> {
@@ -235,7 +237,12 @@ function* along(w: EarthWay, runs: ReadonlyArray<readonly [number, number]>): Ge
       g: mix(w.groundM[i], w.groundM[i + 1]), n: { x: -(u.y + v.y) / l, y: (u.x + v.x) / l } }
   }
   for (const [s0, s1] of runs) {
-    const stops = [s0, ...w.stationM.filter((s) => s > s0 + 0.05 && s < s1 - 0.05), s1]
+    const knots = [s0, ...w.stationM.filter((s) => s > s0 + 0.05 && s < s1 - 0.05), s1], stops = [s0]
+    // Close to the ground it follows every fold of it, as the road on it does.
+    for (let i = 1; i < knots.length; i++) {
+      const a = at(knots[i - 1]), b = at(knots[i]), n = Math.min(Math.abs(a.e - a.g), Math.abs(b.e - b.g)) < 2 ? Math.max(1, Math.ceil((knots[i] - knots[i - 1]) / 3)) : 1
+      for (let k = 1; k <= n; k++) stops.push(knots[i - 1] + ((knots[i] - knots[i - 1]) * k) / n)
+    }
     let last = at(stops[0])
     for (let i = 1; i < stops.length; i++) {
       const next = at(stops[i])
@@ -249,17 +256,19 @@ function* along(w: EarthWay, runs: ReadonlyArray<readonly [number, number]>): Ge
 function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [number, number]>, half: (p: P2, side: number, e: number) => number, c: RGB, liftM: number, stepAt?: (p: P2) => boolean): void {
   const f = sink.frame
   for (const s of along(w, runs)) {
-    const zp = f.z(s.zp[0] + liftM, s.zp[1]), zq = f.z(s.zq[0] + liftM, s.zq[1])
     const [pr, qr, ql, pl] = [
       shift(s.p, s.np, -half(shift(s.p, s.np, -w.halfWidthM), -1, s.zp[0])), shift(s.q, s.nq, -half(shift(s.q, s.nq, -w.halfWidthM), -1, s.zq[0])),
       shift(s.q, s.nq, half(shift(s.q, s.nq, w.halfWidthM), 1, s.zq[0])), shift(s.p, s.np, half(shift(s.p, s.np, w.halfWidthM), 1, s.zp[0])),
     ]
-    sink.flat([pr, qr, ql, pl], [zp, zq, zq, zp], c)
+    // Further under the road where that bends with the ground: both are chords of it.
+    const at = (p: P2, z: readonly [number, number]): number => f.roadZ(z[0], z[1], p.x, p.y) + (liftM - 0.3 * Math.max(0, 1 - Math.abs(z[0] - z[1]) / 2.4)) * f.mToN
+    const zpr = at(pr, s.zp), zqr = at(qr, s.zq), zql = at(ql, s.zq), zpl = at(pl, s.zp)
+    sink.flat([pr, qr, ql, pl], [zpr, zqr, zql, zpl], c)
     // Two roads of one trench at two depths: the step between their floors has
     // a face, or the sky shows under the higher one.
     const d = FLOOR_STEP_M * f.mToN
-    if (stepAt?.(mid(pr, qr))) sink.wall(qr, pr, zq - d, zp - d, zq, zp, { x: -s.np.x, y: -s.np.y }, c)
-    if (stepAt?.(mid(pl, ql))) sink.wall(pl, ql, zp - d, zq - d, zp, zq, s.np, c)
+    if (stepAt?.(mid(pr, qr))) sink.wall(qr, pr, zqr - d, zpr - d, zqr, zpr, { x: -s.np.x, y: -s.np.y }, c)
+    if (stepAt?.(mid(pl, ql))) sink.wall(pl, ql, zpl - d, zql - d, zpl, zql, s.np, c)
   }
 }
 
@@ -452,7 +461,7 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
   /** The skew fades inside, so that no wall of the bore folds back. */
   const fade = 2 * Math.abs(p.skew) * h + 4
   // By day the light of the mouth, and past it what the lamps give.
-  const shadeAt = (d: number): number => (p.through ? Math.max(0.3, boreShade(Math.min(d, length - d), 16)) : Math.max(boreShade(d, 24), 0.34 * Math.exp(-d / 42)))
+  const shadeAt = (d: number): number => (p.through ? Math.max(0.3, boreShade(Math.min(d, length - d), 16)) : Math.max(1.25 * boreShade(d, 24), 0.62 * Math.exp(-d / 50)))
   const road = way?.functional === 'road' ? way : undefined
   for (let i = 0; i + 1 < p.bore.length; i++) {
     const a = p.bore[i], b = p.bore[i + 1], na = i === 0 ? side : normal(i), nb = normal(i + 1)
@@ -496,7 +505,7 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
     for (const v of w > 5 ? [w * 0.5, -w * 0.5] : [0]) strip(v, 0.34, 0.3, 0.7, hang, LAMP, [glow, glow], [0, 0, -1])
   }
   if (!p.through) {
-    const e = p.bore[p.bore.length - 1], n = normal(p.bore.length - 1), z = f.z(e.bedM, e.groundM), k = 0.02
+    const e = p.bore[p.bore.length - 1], n = normal(p.bore.length - 1), z = f.z(e.bedM, e.groundM), k = 0.09
     sink.quad([shift(e, n, -h), shift(e, n, h), shift(e, n, h), shift(e, n, -h)], [z, z, z + p.heightM * m, z + p.heightM * m],
       [-p.into.x, -p.into.y, 0], LINING, [k, k, k, k])
   }

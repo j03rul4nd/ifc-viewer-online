@@ -18,16 +18,16 @@ const PALE: RGB = [0.72, 0.71, 0.68]
 const STONE: RGB = [0.63, 0.585, 0.50]
 const STONE_PALE: RGB = [0.74, 0.70, 0.62]
 
-/** Pavement over the level of the bridge; its core a little under the asphalt. */
+/** Pavement over the level of the bridge; its core under the asphalt, and lower still at the banks, where the street bends. */
 const PAVEMENT_M = 0.30
-const CORE_M = 0.03
+const CORE_M = -0.1
 /** Parapet and handrail, metres. */
 const PARAPET_M = 0.95
 /** Solid end of the bridge at each bank: this long at most, metres. */
 const ABUTMENT_M = 5
 const FOOT_M = 2.5
 /** Widest strip of a deck laid as one quad: the banks need not be level across. */
-const LANE_M = 9
+const LANE_M = 5
 
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t
 const lerp = (a: P2, b: P2, t: number): P2 => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) })
@@ -68,7 +68,8 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
     // Top of the core: covered by the street, and what keeps the river off it.
     for (let k = 0; k < lanes; k++) {
       const c = [lerp(p.a, p.b, k / lanes), lerp(r.a, r.b, k / lanes), lerp(r.a, r.b, (k + 1) / lanes), lerp(p.a, p.b, (k + 1) / lanes)] as const
-      sink.flat(c, [streetZ(c[0]) + CORE_M * m, streetZ(c[1]) + CORE_M * m, streetZ(c[2]) + CORE_M * m, streetZ(c[3]) + CORE_M * m], body)
+      const c0 = (CORE_M - 0.3 * Math.max(0, 1 - Math.min(s0, 1 - s0) * 8)) * m, c1 = (CORE_M - 0.3 * Math.max(0, 1 - Math.min(s1, 1 - s1) * 8)) * m
+      sink.flat(c, [streetZ(c[0]) + c0, streetZ(c[1]) + c1, streetZ(c[2]) + c1, streetZ(c[3]) + c0], body)
     }
     const inset = form.kind === 'girder' && !solid ? Math.min(1.7, bridge.widthM * 0.13) : 0
     const web = edges(s0, inset), web1 = edges(s1, inset)

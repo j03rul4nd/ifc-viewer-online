@@ -74,7 +74,7 @@ import {
   islandSurfaces, streetSurfaceSteps, stripRings, triangulateSurface,
   type P2, type StreetSurfaceInput, type StreetSurfaces, type SurfacePolygon,
 } from './street-surface'
-import { groundCaps, groundRuns, groundTest, type GroundTest, type SurfaceSpan, type SurfaceStrip } from './street-plan'
+import { groundCaps, groundRuns, groundTest, ON_GROUND_M, type GroundTest, type SurfaceSpan, type SurfaceStrip } from './street-plan'
 import { crossingGrid, kerbRuns, type KerbRun, KERB_HEIGHT_M, type CrossingAxis } from './street-kerbs'
 import { ASPHALT_TONE, SIDEWALK_TONE } from './sidewalks'
 import { drivesOnLeft } from './driving-side'
@@ -1618,6 +1618,10 @@ const SIDE_DROP_M: Record<'road' | 'rail', number> = { road: 0.16, rail: 0.45 }
 const SIDE_SHADE = 0.58
 /** Camber: the crown of a road is fractionally lighter than its gutters. */
 const CROWN_GAIN = 1.09
+/** What a raised road laps over the street it joins, metres. */
+const JOINT_M = 0.8
+/** Within this of the ground a road leans as the ground does, metres. */
+const SETTLE_M = 2.2
 const GUTTER_GAIN = 0.9
 /** Carriageways at least this wide get a centre line painted. */
 const CENTRE_LINE_MIN_WIDTH_M = 6.5
@@ -1799,6 +1803,24 @@ export function solveSceneVerticalSliced(
   return runSliced(sceneVerticalSteps(features, opts, waterAt), slice)
 }
 
+/** The profile of a way that has its level from the bridge it is on. */
+function bridgeProfile(
+  wayId: string, line: ReadonlyArray<THREE.Vector2>, functional: SolvedProfile['functional'], mToN: number,
+  levelM: (p: THREE.Vector2) => { groundM: number; riseM: number },
+): SolvedProfile {
+  const points = [line[0]], stationM = [0]
+  for (let i = 1; i < line.length; i++) {
+    const l = line[i].distanceTo(line[i - 1]) / mToN, n = Math.max(1, Math.ceil(l / 5)), s = stationM[stationM.length - 1]
+    for (let k = 1; k <= n; k++) { points.push(line[i - 1].clone().lerp(line[i], k / n)); stationM.push(s + (l * k) / n) }
+  }
+  const at = points.map(levelM)
+  return {
+    wayId, points, stationM, functional, structure: 'bridge', confidence: 'inferred', relaxed: false,
+    elevationM: at.map((z) => z.groundM + z.riseM), groundM: at.map((z) => z.groundM),
+    phase: at.map((z) => (z.riseM < 0.05 ? 'surface' : 'core')), breakpoints: stationM.slice(1, -1),
+  }
+}
+
 function* sceneVerticalSteps(
   features: ReadonlyArray<OsmFeature>,
   opts: LayerMeshOptions,
@@ -1806,7 +1828,11 @@ function* sceneVerticalSteps(
 ): Steps<Map<string, SolvedProfile>> {
   const frame = groundFrameFor(opts)
   const resolver = createGroundResolver({
-    rawSample: opts.sampleGroundM ?? null,
+    // The ground the streets are laid on, or a ramp starts beside its street.
+    rawSample: opts.sampleGroundM && opts.groundGrid ? (nx, ny) => {
+      const m = drawnGroundM(opts.groundGrid!, nx, ny)
+      return Number.isFinite(m) ? m : opts.sampleGroundM!(nx, ny)
+    } : opts.sampleGroundM ?? null,
     mToN: frame.mToN,
     seaLevelM: frame.seaLevelM,
     // With no raster the frame answers `anchorElevationM`; the resolver must
@@ -1815,6 +1841,11 @@ function* sceneVerticalSteps(
     waterAt,
   })
 
+  // A bridge that is part of the street has its level already, and its ends lie
+  // on the ground: the streets that lead to it have nothing to climb.
+  const bridges = yield* sceneStreetBridgeSteps(features, opts), at = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
+  yield
+  const profiles = new Map<string, SolvedProfile>()
   const ways: VerticalWay[] = []
   for (const f of features) {
     if (!f.vertical || !f.ring || f.ring.length < 2) continue
@@ -1823,6 +1854,12 @@ function* sceneVerticalSteps(
     // A paved area and a painted crossing are not alignments; they have no
     // profile to solve and no structure to carry.
     if (f.widthM === undefined || f.style.crossing) continue
+    const bridge = bridges.byWay.get(f.id)
+    if (bridge) {
+      profiles.set(f.id, bridgeProfile(f.id, projectRing(f.ring), f.functional ?? (f.kind === 'rail' ? 'railway' : 'road'), frame.mToN,
+        (p) => bridge.levelM({ x: (p.x - at.nx) / frame.mToN, y: (p.y - at.ny) / frame.mToN })))
+      continue
+    }
     ways.push({
       id: f.id,
       points: projectRing(f.ring),
@@ -1830,21 +1867,15 @@ function* sceneVerticalSteps(
       tags: f.vertical,
     })
   }
-  if (ways.length === 0) return new Map()
+  if (ways.length === 0) return profiles
 
-  const bridges = yield* sceneStreetBridgeSteps(features, opts), at = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
-  yield
   const solved = yield* verticalNetworkSteps(ways, {
     mToN: frame.mToN,
-    levelled: (id) => {
-      const b = bridges.byWay.get(id)
-      return b ? (nx, ny) => b.levelM({ x: (nx - at.nx) / frame.mToN, y: (ny - at.ny) / frame.mToN }) : null
-    },
     groundM: (nx, ny) => resolver.groundM(nx, ny),
     groundTrusted: (nx, ny) => resolver.resolve(nx, ny).confidence !== 'low',
     stepM: opts.groundStepM,
   })
-  const profiles = new Map(solved.map((p) => [p.wayId, p]))
+  for (const p of solved) profiles.set(p.wayId, p)
   yield
   solveAccessProfiles(features, profiles, frame.mToN, (x,y)=>resolver.groundM(x,y))
   return profiles
@@ -1907,9 +1938,25 @@ export function* linearLayerSteps(
   const openPaintRanges: Array<[number, number]> = []
   const linearOrigin = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
   const works = yield* sceneEarthworksSteps(features, opts, kind)
+  /**
+   * Scene z of a road that has just left the ground, or is about to come back to
+   * it. A profile has one level across the road and the street it joins follows
+   * the ground: with little between them the road takes the ground's cross slope,
+   * and at the joint both are the same surface.
+   */
+  const settledZ = (elevationM: number, groundM: number, nx: number, ny: number): number => {
+    const flat = frame.zAtElevationM(groundM), off = elevationM - groundM, a = Math.abs(off)
+    if (kind !== 'road' || a > SETTLE_M) return flat + off * mToN
+    const ramp = (v: number, from: number, to: number): number => { const t = Math.max(0, Math.min(1, (v - from) / (to - from))); return t * t * (3 - 2 * t) }
+    const w = 1 - ramp(a, ON_GROUND_M, SETTLE_M)
+    const here = bridgeZ(nx, ny) ?? (frame.hasTerrain && opts.groundGrid ? frame.zAtElevationM(drawnGroundM(opts.groundGrid, nx, ny)) : frame.groundZ(nx, ny))
+    // Raised roads are laid a little higher over their level than streets are.
+    return flat + (here - flat) * w + off * ramp(a, ON_GROUND_M * 0.9, 0.6) * mToN - (LINEAR_LIFT_M.road - ROAD_LIFT_M) * w * mToN
+  }
   const structures = works ? new StructureSink({
     mToN, detailed: opts.quality === 'detailed',
     z: (e, g) => frame.zAtElevationM(g) + (e - g) * mToN,
+    roadZ: (e, g, x, y) => settledZ(e, g, linearOrigin.nx + x * mToN, linearOrigin.ny + y * mToN),
     groundZ: (x, y) => frame.groundZ(linearOrigin.nx + x * mToN, linearOrigin.ny + y * mToN),
   }) : null
   const toLocal = (p: { x: number; y: number }): { x: number; y: number } =>
@@ -2146,11 +2193,13 @@ export function* linearLayerSteps(
     return open.some(([a, b]) => s >= a - 0.05 && s <= b + 0.05) ? 'open' : rise > -CUT_WORTH_M ? 'ground' : 'hidden'
   }
   let junctionZone: Zone = 'ground'
+  /** Middle of the piece being laid, before its laps: they do not count for where it is. */
+  let pieceAt: THREE.Vector2 | null = null
   const routeFrom = (start: number, at: ReadonlyArray<THREE.Vector2>, paint = false): void => {
     if (!works) return
     let x = 0, y = 0
     for (const p of at) { x += p.x; y += p.y }
-    const zone = zoneAt(x / at.length, y / at.length)
+    const zone = pieceAt ? zoneAt(pieceAt.x, pieceAt.y) : zoneAt(x / at.length, y / at.length)
     // Paint on a deck stays in the ordered stack: it is a sheet on a sheet, and
     // only the order keeps the two apart.
     const list = zone === 'open' ? (paint ? openPaintRanges : openRanges) : zone === 'raised' && !paint ? raisedRanges : null
@@ -2192,7 +2241,7 @@ export function* linearLayerSteps(
       // GROUND is exaggerated, the STRUCTURE ON IT is not. Running the whole
       // absolute elevation through `zAtElevationM` is precisely the bug that
       // made bridge decks float 18 m at the x3 slider.
-      return frame.zAtElevationM(groundM) + (elevationM - groundM) * mToN
+      return settledZ(elevationM, groundM, x, y)
     }
     return (laying ? bridgeZ(x, y) : null) ?? frame.groundZ(x, y)
   }
@@ -2255,8 +2304,10 @@ export function* linearLayerSteps(
     const [l0, l1, r1, r0] = quad
     const c0 = new THREE.Vector2((l0.x + r0.x) / 2, (l0.y + r0.y) / 2)
     const c1 = new THREE.Vector2((l1.x + r1.x) / 2, (l1.y + r1.y) / 2)
-    const crown = gain(tone, CROWN_GAIN)
-    const gutter = gain(tone, GUTTER_GAIN)
+    // Asphalt goes on from the street in one tone.
+    const even = tone === ASPHALT_TONE
+    const crown = even ? tone : gain(tone, CROWN_GAIN)
+    const gutter = even ? tone : gain(tone, GUTTER_GAIN)
     const side = gain(tone, SIDE_SHADE)
 
     // Two half-ribbons meeting at the crown, wound to face up: the shadow lookup
@@ -3472,11 +3523,21 @@ export function* linearLayerSteps(
         if (stair || hillStair || grounded) break
         const fences = [0, ...cutsFor(ribbon.centre[i], ribbon.centre[i + 1]), 1]
         for (let s = 0; s < fences.length - 1; s++) {
-          const t0 = fences[s]
-          const t1 = fences[s + 1]
+          let t0 = fences[s]
+          let t1 = fences[s + 1]
           // Below the surface: the portal is wherever this first becomes true.
           const midC = ribbon.centre[i].clone().lerp(ribbon.centre[i + 1], (t0 + t1) / 2)
           if (test.at(ribbon, midC.x, midC.y)) continue
+          // A step onto the street it comes from: two edges that only touch
+          // leave a line of ground between them.
+          const e = (JOINT_M * mToN) / Math.max(1e-15, ribbon.centre[i].distanceTo(ribbon.centre[i + 1]))
+          const street = (t: number): boolean => test.at(ribbon, ribbon.centre[i].x + (ribbon.centre[i + 1].x - ribbon.centre[i].x) * t, ribbon.centre[i].y + (ribbon.centre[i + 1].y - ribbon.centre[i].y) * t)
+          // And over the next piece of its own deck: each is cut square to itself,
+          // and where the road bends that leaves a wedge open.
+          if (street(t0 - e)) t0 -= e
+          else if (i === 0 && s === 0) t0 -= e * 0.4
+          if (street(t1 + e)) t1 += e
+          else if (i === ribbon.centre.length - 2 && s === fences.length - 2) t1 += e * 0.4
           if (buriedAt(midC.x, midC.y)) {
             // Where the mouths are drawn the road is seen to go under: a trace
             // across the streets above it would be a dark road that is not there.
@@ -3487,12 +3548,14 @@ export function* linearLayerSteps(
             )
             continue
           }
+          pieceAt = midC
           pushSurfaceQuad([
             ribbon.left[i].clone().lerp(ribbon.left[i + 1], t0),
             ribbon.left[i].clone().lerp(ribbon.left[i + 1], t1),
             ribbon.right[i].clone().lerp(ribbon.right[i + 1], t1),
             ribbon.right[i].clone().lerp(ribbon.right[i + 1], t0),
           ], ribbon.tone, ribbonDrop, ribbonDeck)
+          pieceAt = null
         }
       }
       // Piers only where the scene is being looked at rather than read. The
