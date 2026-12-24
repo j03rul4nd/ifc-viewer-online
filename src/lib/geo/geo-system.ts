@@ -3530,11 +3530,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       lastProgressAt = now
     }
     const layers = [...layerStats.values()]
+    const ski = skiLayer.stats()
     sceneReportCb({
       phase: resolved,
       progress: resolved === 'building' ? Math.max(0, Math.min(1, progress)) : 1,
       layers,
-      triangles: layers.reduce((n, l) => n + (l.status === 'ok' ? l.triangles : 0), 0),
+      triangles: layers.reduce((n, l) => n + (l.status === 'ok' ? l.triangles : 0), ski?.triangles ?? 0),
+      ski: ski ? { pistes: ski.pistes, lifts: ski.lifts, winter: skiLayer.winter } : undefined,
       buildMs: lastBuildMs,
       budget: currentBudget(),
       tier: deviceTier(),

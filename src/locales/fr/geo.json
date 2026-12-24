@@ -860,5 +860,13 @@
       "whole-plan": "plan de tout le modèle (rez-de-chaussée trop petit)",
       "bbox": "boîte englobante du modèle"
     }
+  },
+  "ski": {
+    "title": "Domaine skiable",
+    "found": "Pistes : {{pistes}} · Remontées : {{lifts}}",
+    "winter": "Sol d'hiver",
+    "illustrative": "Illustratif, ce n'est pas l'enneigement actuel.",
+    "overlay": "Remplir les pistes avec la couleur de leur difficulté",
+    "hint": "Les pistes et les remontées viennent d'OpenStreetMap. Quand la largeur d'une piste n'est pas cartographiée, on dessine celle qui est typique de sa difficulté. La hauteur des pylônes, la flèche du câble, la forme des gares, les balises et les filets sont des estimations. La neige suit l'altitude, la pente et l'orientation : ce n'est pas un bulletin d'enneigement."
   }
 }

@@ -860,5 +860,13 @@
       "whole-plan": "plan of the whole model (ground floor too small to use)",
       "bbox": "model's bounding box"
     }
+  },
+  "ski": {
+    "title": "Ski area",
+    "found": "Pistes: {{pistes}} · Lifts: {{lifts}}",
+    "winter": "Winter ground",
+    "illustrative": "Illustrative, not the current snow.",
+    "overlay": "Fill pistes with their grade colour",
+    "hint": "Pistes and lifts come from OpenStreetMap. Where a piste has no mapped width, a typical one for its grade is drawn. Pylon heights, cable sag, station shapes, marker poles and nets are estimates. The snow follows altitude, slope and aspect: it is not a snow report."
   }
 }

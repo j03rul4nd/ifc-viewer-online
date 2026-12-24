@@ -261,6 +261,8 @@ export interface SceneReport {
   contextLosses: number
   skipped: LayerKey[]
   failed: LayerKey[]
+  /** The ski area drawn here, if there is one, and whether the ground is under its (illustrative) snow. */
+  ski?: { pistes: number; lifts: number; winter: boolean }
   /**
    * A district block that follows the camera could not be fetched (OpenStreetMap
    * busy): that zone stays at the city cells' level for a minute.

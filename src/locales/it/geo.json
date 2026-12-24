@@ -860,5 +860,13 @@
       "whole-plan": "pianta dell'intero modello (piano terra troppo piccolo)",
       "bbox": "riquadro di delimitazione del modello"
     }
+  },
+  "ski": {
+    "title": "Comprensorio sciistico",
+    "found": "Piste: {{pistes}} · Impianti: {{lifts}}",
+    "winter": "Suolo invernale",
+    "illustrative": "Illustrativo, non è la neve attuale.",
+    "overlay": "Riempire le piste con il colore della difficoltà",
+    "hint": "Le piste e gli impianti provengono da OpenStreetMap. Se la larghezza di una pista non è mappata, si disegna quella tipica della sua difficoltà. L'altezza dei piloni, la curva della fune, la forma delle stazioni, le paline e le reti sono stime. La neve segue quota, pendenza ed esposizione: non è un bollettino della neve."
   }
 }
