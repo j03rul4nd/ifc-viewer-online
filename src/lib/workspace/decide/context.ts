@@ -61,6 +61,7 @@ export function contextOf(i: CtxInput): Ctx {
       if (s === own) return base ? at.get(id)! <= (at.get(base) ?? -1) : d.at < delivery.at
       return latestIn(p, s)?.id !== id && inStream(p, s).length > 0
     },
+    asks: (s) => inStream(p, s).length > 0,
     ...(open ? { open: (guid: string) => open.has(guid) } : {}),
   }
 }

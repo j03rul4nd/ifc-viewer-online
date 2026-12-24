@@ -125,6 +125,8 @@ export interface Ctx {
   after(deliveryId: string): boolean
   /** By version, the degrees the building has turned as a whole since then (turnBetween). */
   turns?: ReadonlyMap<string, number>
+  /** Has that other discipline a version here, with a review of its own? Without it, it is taken not to. */
+  asks?(stream: string): boolean
   /** Is this issue still open? Without it, one that was assigned is taken to be. */
   open?(issue: string): boolean
 }
@@ -298,8 +300,9 @@ function stand(p: Print, ix: Index, ctx: Ctx, taken?: ReadonlySet<Print>): Stand
     const diff = v.diff ?? undefined, by = d
     if (d.what === 'accept') { if (isBlind(p)) continue; return diff ? { state: 'changed', by, diff, with: v.with } : { state: 'accepted', by, with: v.with } }
     if (d.what === 'assign') return d.issue && ctx.open && !ctx.open(d.issue) ? { state: 'open' } : { state: 'assigned', by }
-    // What was put off was that; if it got worse, it does not wait.
-    const due = !!diff || (d.day ? ctx.today >= d.day : ctx.after(d.deliveryId))
+    // What was put off was that; if it got worse, it does not wait. If not, it comes back where it was put off and not in the review of the other discipline too, as one that was assigned.
+    const theirs = p.k === 'clash' && officialOf(d.stream) !== officialOf(ctx.stream) && !!ctx.asks?.(d.stream)
+    const due = !!diff || (!theirs && (d.day ? ctx.today >= d.day : ctx.after(d.deliveryId)))
     return { state: due ? 'due' : 'later', by, ...(diff ? { diff } : {}) }
   }
   const why = isBlind(p) ? undefined : ix.doubts.get(looks(p))

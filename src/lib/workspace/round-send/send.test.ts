@@ -107,10 +107,10 @@ describe('what nobody has', () => {
 })
 
 describe('what each person gets', () => {
-  it('one parcel per person, what is late first, and nobody’s last', () => {
+  it('one parcel per person, what is late first and then as they were made, and nobody’s last', () => {
     const p = project(v1, v2), again = issue({ n: 3, assignee: 'marta ' }), list = [issue({ n: 1, assignee: 'Marta', from: 'v2' }), issue({ n: 2, assignee: 'Marta', due: '2026-12-01', stream: 'S' }), again, issue({ n: 4 }), issue({ n: 5, assignee: 'Ana' }), issue({ n: 6, assignee: 'Ana', status: 'resolved' }), issue({ n: 7, assignee: 'Ana', projectId: 'q' })]
     const round = roundOf(v2, v1, [], { proposals: [{ guid: again.guid, n: 3, title: '', assignee: '', suggest: 'reopen', left: 1, of: 1, gone: 0, unknown: 0, now: [], before: [], done: { what: 'reopened', at: '', by: '' } }] })
-    expect(parcels({ project: p, round, issues: list, today: '2026-12-21' }).map((x) => [x.who, x.issues.map((i) => i.n), x.fresh, x.back, x.waiting])).toEqual([['Ana', [5], 0, 0, 1], ['Marta', [2, 3, 1], 1, 1, 1], ['', [4], 0, 0, 1]])
+    expect(parcels({ project: p, round, issues: list, today: '2026-12-21' }).map((x) => [x.who, x.issues.map((i) => i.n), x.fresh, x.back, x.waiting])).toEqual([['Ana', [5], 0, 0, 1], ['Marta', [2, 1, 3], 1, 1, 1], ['', [4], 0, 0, 1]])
     expect(parcels({ project: p, round, issues: [] })).toEqual([])
   })
 })

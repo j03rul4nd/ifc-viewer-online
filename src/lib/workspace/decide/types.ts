@@ -176,6 +176,8 @@ export type Proof =
   | { kind: 'unknown'; why: UnknownWhy | ClashUnknownWhy }
 
 export type ReviewAction = 'assign' | 'accept' | 'later' | 'close' | 'reopen' | 'keep'
+/** The place of each one on the screen, and its key: 1, 2 and 3. It never changes; what changes is which one is proposed. */
+export const PLACES = { decide: ['assign', 'accept', 'later'], issue: ['close', 'reopen', 'keep'] } as const satisfies Record<string, readonly ReviewAction[]>
 
 export interface ReviewItem {
   /** The same after reloading and after making the round again: what "3 of 7" and "go back to where I was" hang from. */
@@ -204,8 +206,10 @@ export interface ReviewItem {
   proof: Proof
   /** For `changed`: what was accepted, and what is different. */
   was?: { by: Decision; diff: PrintDiff; /** How many of the accepted ones came back, and how many are added to them. */ back: number; added: number }
-  /** The proposed one first; it is never done alone. */
+  /** What can be done with it, in the order of PLACES. */
   actions: ReviewAction[]
+  /** The one that is proposed; it is never done alone. */
+  propose: ReviewAction
   /** Settled in this version: by a decision or by the issue. */
   done?: { what: ReviewAction; at: string; by: string; decision?: string }
 }

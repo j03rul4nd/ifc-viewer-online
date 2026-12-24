@@ -44,6 +44,14 @@ describe('writing', () => {
     await m.undoDecision(u.id, 'Joan')
     expect(await live()).toBe(3)
   })
+  it('several are taken back in one go, and one that is not there leaves all of them', async () => {
+    const { liveOf } = await import('./line'), live = async (): Promise<number> => liveOf(await m.decisionsOf('p')).length
+    const made = (await m.decide([1, 2, 3].map((k) => draft({ prints: [print(k)] }))))!, ids = made.map((d) => d.id)
+    expect(await m.undoDecisions([...ids, 'nothing'], 'Ana')).toBeNull()
+    expect(await live()).toBe(3)
+    expect((await m.undoDecisions(ids, 'Ana'))!.map((u) => u.of)).toEqual(ids)
+    expect(await live()).toBe(0)
+  })
   it('no room in the middle: none of them, and it says so', async () => {
     await m.decide([draft()])
     const before = [...rows().keys()], real = Map.prototype.set

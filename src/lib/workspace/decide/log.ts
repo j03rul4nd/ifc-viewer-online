@@ -161,25 +161,31 @@ export async function decide(lines: readonly Draft[]): Promise<Decision[] | null
 }
 
 /** Takes back a line, and the others it was split in. Taking back an `undo` leaves the decision as it was. The line that did it when it was already taken back. */
-export async function undoDecision(id: string, by: string): Promise<Decision | null> {
-  const { ok, value } = await run<Decision>('readwrite', (os, out, stop) => {
-    os.get(id).onsuccess = function () {
+export const undoDecision = async (id: string, by: string): Promise<Decision | null> => (await undoDecisions([id], by))?.[0] ?? null
+/** Several of one project in one go: all of them or none. One answer for each, in their order. */
+export async function undoDecisions(ids: readonly string[], by: string): Promise<Decision[] | null> {
+  if (!ids.length) return null
+  const { ok, value } = await run<Decision[]>('readwrite', (os, out, stop) => {
+    os.get(ids[0]).onsuccess = function () {
       const d = readDecision(this.result)
       if (!d) { stop(); return }
       all(os, d.projectId).onsuccess = function () {
-        const lines = this.result.flatMap((x) => readDecision(x) ?? []), live = new Set(liveOf(lines, true).map((x) => x.id)), parts = partsOf(id)
-        const have = lines.find((x) => x.what === 'undo' && x.of === id && live.has(x.id))
-        if (have) { out(have); return }
-        const at = nextTime(this.result), base = newId(), made = lines.filter((x) => parts.includes(x.id) && live.has(x.id))
-          .map((x, k, l): Decision => ({ v: 1, id: l.length > 1 ? `${base}.${k + 1}-${l.length}` : base, projectId: x.projectId, stream: x.stream, deliveryId: x.deliveryId, label: x.label, at, by: by.slice(0, 120), what: 'undo', of: x.id, prints: [] }))
-        if (!made.length) { stop(); return }
-        for (const u of made) os.put(u)
-        out(made.find((u) => u.of === id) ?? made[0])
+        const lines = this.result.flatMap((x) => readDecision(x) ?? []), live = new Set(liveOf(lines, true).map((x) => x.id)), at = nextTime(this.result), told: Decision[] = []
+        for (const id of ids) {
+          const have = lines.find((x) => x.what === 'undo' && x.of === id && live.has(x.id))
+          if (have) { told.push(have); continue }
+          const parts = partsOf(id), base = newId(), made = lines.filter((x) => parts.includes(x.id) && live.has(x.id))
+            .map((x, k, l): Decision => ({ v: 1, id: l.length > 1 ? `${base}.${k + 1}-${l.length}` : base, projectId: x.projectId, stream: x.stream, deliveryId: x.deliveryId, label: x.label, at, by: by.slice(0, 120), what: 'undo', of: x.id, prints: [] }))
+          if (!made.length) { stop(); return }
+          for (const u of made) os.put(u)
+          told.push(made.find((u) => u.of === id) ?? made[0])
+        }
+        out(told)
       }
     }
   })
   if (!ok || !value) return null
-  await changed([value.projectId])
+  await changed([value[0].projectId])
   return value
 }
 
