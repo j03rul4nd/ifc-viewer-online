@@ -461,8 +461,8 @@ function* buildingsGeometrySteps(
     // wins outright; `roofTagged` is what lets the two be told apart.
     const facade: FacadeContext = { use: b.style?.use, region, tone: contextTone }
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
-    const alpine = b.style?.alpine === true && !neutral && !b.pavilion
-    const typ = party && alpine ? alpineTypology(b.id ?? '') : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
+    const alpine = !!b.style?.alpine && !neutral && !b.pavilion
+    const typ = party && alpine ? alpineTypology(b.id ?? '', b.style?.alpine === 'church') : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
       // A tower is not its quarter's street building, whatever the quarter is.
       ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
         ?? opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon)

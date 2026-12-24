@@ -14,6 +14,7 @@ describe('alpine houses', () => {
     expect(alpineHouse(house({})).style.alpine).toBe(true)
     expect(alpineHouse(house({ wallMaterial: 'glass' })).style.alpine).toBeUndefined()
     expect(alpineHouse(house({ use: 'industrial' })).style.alpine).toBeUndefined()
+    expect(alpineHouse(house({ use: 'temple' })).style.alpine).toBe('church')
     expect(alpineHouse(house({}, 60)).style.alpine).toBeUndefined()
   })
   it('stands out past every wall, lower there, with slopes that face up and gables that do not', () => {

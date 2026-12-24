@@ -25,13 +25,14 @@ export function isAlpineVillage(lat: number, lon: number, elevationM: number): b
   return (r === 'mediterranean' || r === 'northern-europe') && elevationM > treelineM(lat) * VILLAGE_TREELINE_SHARE
 }
 
-/** Mark the houses nobody described. Halls, sheds of a factory and churches keep their own look. */
+/** Mark the houses nobody described. Halls and sheds of a factory keep their own look. */
 export function alpineHouse(f: OsmFeature): OsmFeature {
   if (f.kind !== 'building' || f.isBuildingPart || f.style.alpine) return f
   const s = f.style
   if (s.wallMaterial || s.wallColor || s.monument || s.stationHall || s.mall || s.openCanopy || s.decks || f.height.heightM > ALPINE_MAX_M) return f
-  if (s.use === 'industrial' || s.use === 'tower' || s.use === 'temple' || s.use === 'shrine') return f
-  return { ...f, style: { ...s, alpine: true } }
+  if (s.use === 'industrial' || s.use === 'tower' || s.use === 'shrine') return f
+  // A parish church up here is rubble from the ground to the slates. No belfry: nobody mapped one.
+  return { ...f, style: { ...s, alpine: s.use === 'temple' ? 'church' : true } }
 }
 
 const SLATE: RGB[] = [[0.27, 0.28, 0.30], [0.31, 0.31, 0.32], [0.24, 0.26, 0.29], [0.34, 0.32, 0.31]]
@@ -44,7 +45,10 @@ const WALLS: FacadeTypology[] = [
 ]
 
 /** Houses in a row belong together, so the kind goes by the house and not by its neighbours' use. */
-export function alpineTypology(id: string): FacadeTypology {
+const CHURCH: FacadeTypology = { ...WALLS[2], balconyProbability: 0, groundFloorM: 3.4, storeyM: 3.4, bayM: 5.2, windowWidthM: 0.55 }
+
+export function alpineTypology(id: string, church = false): FacadeTypology {
+  if (church) return CHURCH
   const k = hashId(`${id}#alp`) % 100
   return WALLS[k < 38 ? 0 : k < 72 ? 1 : 2]
 }
