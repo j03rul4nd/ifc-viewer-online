@@ -46,10 +46,11 @@ const HEIGHT = 128
 /**
  * How much of the sky's own colour, and of its brightness, reaches a surface
  * as fill light. Set by eye on Plaça de Catalunya: enough blue left that a
- * shadow reads as outdoors, not enough to tint a terracotta roof.
+ * shadow reads as outdoors, not enough to tint a terracotta roof. Tarmac is dark,
+ * and in the shade it shows nothing but this: at 0.35 it was navy blue.
  */
-const SKY_LIGHT_CHROMA = 0.35
-const SKY_LIGHT_GAIN = 0.8
+const SKY_LIGHT_CHROMA = 0.1
+const SKY_LIGHT_GAIN = 0.82
 
 /** Zenith, horizon and ground tones for a clear day. */
 const ZENITH = new THREE.Color(0.16, 0.30, 0.62)

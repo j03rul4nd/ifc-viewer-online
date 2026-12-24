@@ -121,14 +121,15 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
   },
   day: {
     id: 'day', sunAzimuth: 215, sunAltitude: 48,
-    keyColor: '#fff0da', keyIntensity: 4.3,
+    keyColor: '#fff1de', keyIntensity: 4.5,
     // Strong warm sun, thinner and bluer fill: the difference between them is
     // what tells a roof from the street below it. A pale lit ground keeps the
     // shaded walls and the bridge soffits off black.
     sky: { zenith: '#4a86d8', horizon: '#c2d8f0', ground: '#8a847a', sunHigh: '#fff6e0', sunLow: '#ffa060', intensity: 1 },
     // The tints take back what the exposure adds: maps, photographs, water and
-    // simple detail are unlit, and came out bleached.
-    fog: '#b9cde3', exposure: 1.22, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#ececec', floodlight: 0, streetTint: '#ececec', mapTint: '#ececec', ambient: 0.55,
+    // simple detail are unlit. At 1.22 paving, walls and roofs all sat against
+    // white, and the sun had nothing left to add.
+    fog: '#b9cde3', exposure: 1.13, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#f4f3f2', floodlight: 0, streetTint: '#f4f3f2', mapTint: '#f4f3f2', ambient: 0.55,
   },
   dusk: {
     // Golden hour, not sunset: the sun still high enough to rake the slopes
@@ -160,6 +161,28 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
 export function keyIntensityFor(light: LightPreset, sunAltitudeDeg: number): number {
   const sin = (deg: number) => Math.sin((Math.max(1, deg) * Math.PI) / 180)
   return light.keyIntensity * Math.min(1.25, Math.max(0.85, sin(light.sunAltitude) / sin(sunAltitudeDeg)))
+}
+
+/**
+ * Light left on level ground in the shade, 0–1 per channel. The map is painted and
+ * not lit, so its shadows must be told what the lit paving beside them works out:
+ * the sky's share of all the light there, a little cool because it is the sky's.
+ */
+export function groundShade(light: LightPreset, sunAltitudeDeg: number): [number, number, number] {
+  const sun = (keyIntensityFor(light, sunAltitudeDeg) * Math.sin((Math.max(0, sunAltitudeDeg) * Math.PI) / 180)) / Math.PI
+  const sky = 0.12 + 0.62 * light.sky.intensity
+  const left = sky / (sky + sun)
+  const [r, g, b] = hexToRgb(light.sky.horizon).map(srgbToLinear)
+  const lum = Math.max(1e-3, 0.2126 * r + 0.7152 * g + 0.0722 * b)
+  const cool = (c: number): number => Math.min(1, left * (1 + (c / lum - 1) * 0.3))
+  return [cool(r), cool(g), cool(b)]
+}
+
+/** The key's colour for the sun as it stands: a low one is warmer, and that is what sets a lit wall apart from a pale one. */
+export function keyColorFor(light: LightPreset, sunAltitudeDeg: number): string {
+  if (light.id === 'night') return light.keyColor
+  const low = 1 - Math.min(1, Math.max(0, sunAltitudeDeg / Math.max(1, light.sunAltitude)))
+  return lerpHex(light.keyColor, light.sky.sunLow, low * 0.16)
 }
 
 /** What `ambient` multiplies: the hemisphere light these presets were set against. */

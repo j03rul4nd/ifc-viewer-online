@@ -60,6 +60,36 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
    minimap keeps `getMapStyle`. A look's tint depends on the map on screen
    (`mapTintOn`): a night map takes a gentle one, a day map the whole night.
 
+11. **A shadow has an edge.** See "The sun's shadows" below.
+12. **Shade is grey before it is blue.** Tarmac in the shade shows nothing but the
+    sky's fill, and with a third of the sky's chroma it was navy. `SKY_LIGHT_CHROMA`
+    leaves a hint. The sun carries the colour instead: `keyColorFor` warms it as it
+    sinks, so a lit wall differs from a shaded one in hue and not only in value.
+13. **The first 550 m are clear.** The haze starts behind what is being looked at.
+
+## The sun's shadows
+
+One 2048 map over the district came out at 1 to 2.4 m a texel, with a bias that
+grew with the depth of the scene to over two metres: gradients instead of edges,
+no shadow at all under trees, lamps and railings, and nothing touching the ground.
+
+- **Two maps** (`sun-cascade.ts`). The near one covers what the camera looks at: 6 cm
+  a texel in a street, 13 cm from a roof, half a metre from high up. The far one is
+  four times wider. They blend over the last tenth of the near one.
+- **How it reaches every material.** The far map belongs to a second directional
+  light of zero intensity, so three.js binds it like any other; the lighting chunk is
+  patched once to blend the two. If a new three.js moves those lines, the patch steps
+  aside and `sun-cascade.test.ts` fails.
+- **No crawling edges.** A map moves in steps of 256 whole texels and changes size in
+  steps of √2.
+- **Drawn when needed.** A map is drawn again when its box, the sun or the casters
+  change (`casterSignature`, looked at three times a second).
+- **The painted map takes shade too.** Relief and map tiles are unlit; `sunShade` reads
+  the same maps, and `groundShade` works out how dark, so a shadow no longer stops where
+  the paving ends.
+- **Sun Study** keeps framing the near map round the model; the far one follows its sun.
+- `tree-contact.ts` lays the shade a crown keeps under itself: one draw for all trees.
+
 ## Monuments
 
 `monumentShape(tags)` reads `man_made`, `historic` and `building`, never a name.

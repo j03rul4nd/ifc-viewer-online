@@ -41,7 +41,7 @@ import {
 import { createModelStaging, type ModelStaging } from './model-staging'
 import { createFacadeMaterial, createUnlitFacadeMaterial, currentLightTint, setFacadeGround, setFacadeLook, setFacadeSun } from './facade-shader'
 import {
-  BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, LOOK_HEMISPHERE, clampLookTuning, easeInOut, keyIntensityFor, lerpLightPreset, resolveLook,
+  BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, LOOK_HEMISPHERE, clampLookTuning, easeInOut, keyColorFor, keyIntensityFor, groundShade, lerpLightPreset, resolveLook,
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
@@ -50,6 +50,7 @@ import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
 import { landmarksIn, landmarksByPosition, loadLandmark, buildLandmarkLayer, replacedFeatureIds, type Landmark } from './landmarks'
+import { buildTreeContact } from './tree-contact'
 import { buildBuildingContactSliced, createContactMaterial } from './building-contact'
 import { barcelonaFabricSliced, barcelonaFacadeAt } from './barcelona-fabric'
 import { capSquareKiosks, capParkPavilions } from './plaza-paving'
@@ -85,7 +86,8 @@ import { distanceM } from './model-sites'
  * else and the map should not claim otherwise.
  */
 const ANCHOR_MATCH_M = 250
-import { SHADOW_ROLES, shadowCameraPlan } from './shadow-policy'
+import { SHADOW_ROLES } from './shadow-policy'
+import { installCascadeShader, SunCascade } from './sun-cascade'
 import { depthRangeFor, depthRangeChanged, type DepthRange } from './depth-range'
 import { auditVertical, describeAudit } from './vertical-audit'
 import { buildVerticalOverlay, disposeVerticalOverlay, type VerticalOverlay } from './vertical-overlay'
@@ -1437,6 +1439,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let staging: ModelStaging | null = null
   /** The look's sky dome; owned here, disposed on change and on disable. */
   let skyBackdrop: THREE.Texture | null = null
+  /** The sun's two shadow maps (sun-cascade.ts); null without a key light. */
+  let sunCascade: SunCascade | null = null
   /** The fog range last pushed to the scene (atmosphere.ts); null = not yet. */
   let hazeRange: HazeRange | null = null
   /** The patch whose ground currently carries a correction (applyGroundCorrections). */
@@ -1602,6 +1606,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       geoRoot.userData.redrawEveryMs = redrawEveryMs
       ctx.scene.add(geoRoot)
 
+      if (ctx.keyLight && installCascadeShader()) sunCascade = new SunCascade(ctx.scene, ctx.keyLight, ctx.renderer.domElement, isMemoryConstrained())
       engine = createBasemapEngine()
       engine.onDegraded = degradedCallback
       engine.setLabelKeepOut(modelBoxes)
@@ -1647,6 +1652,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         }
         retuneDepthRange()
         retuneAtmosphere()
+        updateSunCascade(performance.now())
         if ((subsurfaceMode !== 'surface' || markersEnabled) && ++subsurfaceFrames >= SUBSURFACE_SWEEP_FRAMES) {
           subsurfaceFrames = 0
           sweepSubsurface()
@@ -3518,73 +3524,33 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
 
   /**
-   * Widen the key light's shadow camera to cover the context that now exists.
+   * Tell the sun's shadow maps (sun-cascade.ts) what may cast.
    *
-   * The viewer frames its shadow camera around the MODEL — ±50 units, far 200
-   * — which is right for a building on a turntable and useless the moment the
-   * building has a district around it: everything outside that box casts
-   * nothing, so the context reads as pasted on.
-   *
-   * The frustum is measured from geoRoot's actual bounds rather than from the
-   * Overpass query box, because what is on screen is not what was asked for:
-   * layers get suppressed, budgets truncate, and a frustum sized to the
-   * request would waste half its resolution on empty ground.
+   * Measured from the built layers that CAST: geoRoot also carries the basemap,
+   * which runs to the horizon, and a river leaves the query box by kilometres.
    */
   function fitShadowCamera(): void {
-    const key = ctx.keyLight
-    if (!key || !geoRoot) return
-
-    // MEASURED FROM THE BUILT LAYERS, NOT FROM geoRoot.
-    //
-    // geoRoot also carries the basemap engine and the 3D-tiles group, and those
-    // run to the horizon. Measuring it gave a 4119-unit radius over a district
-    // a few hundred metres across, which at a 2048 map is 4.6 units per texel —
-    // a contact shadow four metres wide. (The degradation warning below caught
-    // exactly this, on the real scene, which is the only reason it was found.)
-    //
-    // The layer objects are the context that actually casts, so they are the
-    // right extent. The model sits inside them by construction: the query box
-    // is centred on it.
+    if (!sunCascade || !geoRoot) return
     const bounds = new THREE.Box3()
-    for (const [kind, objs] of layerObjects) for (const obj of objs) {
-      // Only what CASTS. Measuring every layer let one enormous polygon decide
-      // the frustum: an OSM river runs far past the query box, and over the
-      // Huangpu that stretched the shadow camera to 29 km — 33 units per texel,
-      // which is not a shadow, it is a stain. Water does not cast anyway, so it
-      // has no business setting the extent of the map that holds the casters.
-      if (!SHADOW_ROLES[kind].cast) continue
-      bounds.expandByObject(obj)
+    for (const [kind, objs] of layerObjects) {
+      if (SHADOW_ROLES[kind].cast) for (const obj of objs) bounds.expandByObject(obj)
     }
+    for (const box of modelBoxes()) bounds.union(box)
     if (bounds.isEmpty()) return
-    const radius = bounds.getBoundingSphere(new THREE.Sphere()).radius
-    if (!Number.isFinite(radius)) return
+    const { center, radius } = bounds.getBoundingSphere(new THREE.Sphere())
+    if (Number.isFinite(radius)) sunCascade.setBounds({ center, radius, minY: bounds.min.y, maxY: bounds.max.y })
+  }
 
-    const plan = shadowCameraPlan(
-      radius, key.position.length() || 100, key.shadow.mapSize.width,
-    )
-    const cam = key.shadow.camera
-    cam.left = -plan.halfExtent
-    cam.right = plan.halfExtent
-    cam.top = plan.halfExtent
-    cam.bottom = -plan.halfExtent
-    cam.far = plan.far
-    cam.updateProjectionMatrix()
-    // Compare from just off the surface, by about a texel: at a metre per texel
-    // every wall in raking light shadowed itself in rows of dots.
-    key.shadow.normalBias = Math.min(1.2, plan.texelSize * 0.8)
-    // The radius is in texels: the viewer's 4 is a soft edge round a model, and
-    // over a district a four-metre band of dither along every shadow.
-    key.shadow.radius = Math.min(key.shadow.radius, 1.5)
-
-    if (plan.degraded) {
-      // Honest rather than silent: at this frustum the map size cannot hold a
-      // contact shadow, and a grey smear under every object reads as a bug to
-      // a client even though the geometry is right.
-      log.warn(
-        `shadow map coarse: ${plan.texelSize.toFixed(2)} units per texel over a ` +
-        `${radius.toFixed(0)}-unit scene — contact shadows will smear`,
-      )
-    }
+  /** The shadow maps follow the camera; a look or a new layer reaches them here too. */
+  function updateSunCascade(now: number): void {
+    if (!sunCascade || !geoRoot) return
+    const cam = ctx.getActiveCamera()
+    cam.getWorldPosition(detailEye)
+    cam.getWorldDirection(detailDir)
+    const groundY = api.groundHeightAt(detailEye.x, detailEye.z) ?? geoRoot.position.y
+    const light = currentLight()
+    sunCascade.shade.setRGB(...(light ? groundShade(light, sunNow().alt) : [0.5, 0.5, 0.54] as const))
+    sunCascade.update(now, { eye: detailEye, dir: detailDir, groundY }, ctx.isSolarActive?.() ?? false)
   }
 
   /** The light every procedural surface uses — the terrain's, deliberately. */
@@ -3633,6 +3599,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
 
   function addLayer(kind: FeatureKind, object: THREE.Object3D): void {
+    if (kind === 'tree' && placement) {
+      const shade = buildTreeContact(object, 0.06 * metresToNormalized(placement.lat))
+      if (shade) object.add(shade)
+    }
     tintUnlit(object, kind)
     // THE ONE PLACE THE CONTEXT JOINS THE SHADOW PASS.
     //
@@ -3700,7 +3670,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const alt = (sunNow().alt * Math.PI) / 180
     const distance = key.position.length() || 100
     const lit = mapLook && currentLight()
-    if (lit) key.intensity = keyIntensityFor(lit, sunNow().alt)
+    if (lit) { key.intensity = keyIntensityFor(lit, sunNow().alt); key.color.set(keyColorFor(lit, sunNow().alt)) }
     key.position.set(
       Math.cos(alt) * Math.sin(az),
       Math.sin(alt),
@@ -3750,7 +3720,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     scaleFillLights(light.ambient)
     // Sun Study owns the key light when it is on; a real date beats a mood.
     if (ctx.keyLight && !ctx.isSolarActive?.()) {
-      ctx.keyLight.color.set(light.keyColor)
+      ctx.keyLight.color.set(keyColorFor(light, sunNow().alt))
       ctx.keyLight.intensity = keyIntensityFor(light, sunNow().alt)
     }
     scheduleSky()
@@ -3803,7 +3773,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * it keeps the full rate. Anything else shows within QUIET_REDRAW_MS.
    */
   function redrawEveryMs(): number {
-    if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || lookAnim) return 0
+    if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || lookAnim || sunCascade?.pending) return 0
     if (!animatedLayers.some((o) => o.visible)) return QUIET_REDRAW_MS
     return eyeHeightM < NEAR_MOTION_M ? 0 : AMBIENT_REDRAW_MS
   }
@@ -4757,6 +4727,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     restoreFillLights()
     skyBackdrop?.dispose()
     skyBackdrop = null
+    sunCascade?.dispose()
+    sunCascade = null
     if (ctx.keyLight && snapshot.shadowFrustum) {
       const c = ctx.keyLight.shadow.camera
       const s = snapshot.shadowFrustum

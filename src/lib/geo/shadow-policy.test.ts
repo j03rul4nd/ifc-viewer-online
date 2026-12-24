@@ -8,9 +8,7 @@
 
 import { describe, it, expect } from 'vitest'
 import { FEATURE_KINDS } from './osm-features'
-import {
-  SHADOW_ROLES, shadowCameraPlan, MIN_SHADOW_HALF_EXTENT, MAX_USABLE_TEXEL,
-} from './shadow-policy'
+import { SHADOW_ROLES } from './shadow-policy'
 
 describe('SHADOW_ROLES', () => {
   it('covers every feature kind', () => {
@@ -51,43 +49,5 @@ describe('SHADOW_ROLES', () => {
       if (SHADOW_ROLES[kind].cast) expect(SHADOW_ROLES[kind].receive).toBe(true)
     }
     expect(SHADOW_ROLES.tree).toEqual({ cast: true, receive: false })
-  })
-})
-
-describe('shadowCameraPlan', () => {
-  it('covers the scene radius with padding to spare', () => {
-    const plan = shadowCameraPlan(400, 100, 2048)
-    expect(plan.halfExtent).toBeGreaterThan(400)
-  })
-
-  it('does not shrink below the model-scale floor', () => {
-    // A bare model with no context must not end up with a tighter shadow
-    // camera than the viewer gave it.
-    const plan = shadowCameraPlan(5, 100, 2048)
-    expect(plan.halfExtent).toBe(MIN_SHADOW_HALF_EXTENT)
-  })
-
-  it('reaches past the far corner of its own frustum', () => {
-    // A far plane set to the light distance clips the shadows of everything on
-    // the far side of the scene — which is half of any oblique view.
-    const plan = shadowCameraPlan(400, 100, 2048)
-    expect(plan.far).toBeGreaterThan(100 + plan.halfExtent)
-  })
-
-  it('reports texel size honestly and flags a frustum its map cannot serve', () => {
-    const fine = shadowCameraPlan(400, 100, 4096)
-    expect(fine.texelSize).toBeCloseTo((400 * 1.15 * 2) / 4096, 5)
-    expect(fine.degraded).toBe(false)
-
-    // Same district, quarter the map: the contact shadow becomes a smear.
-    const coarse = shadowCameraPlan(2000, 100, 1024)
-    expect(coarse.texelSize).toBeGreaterThan(MAX_USABLE_TEXEL)
-    expect(coarse.degraded).toBe(true)
-  })
-
-  it('degrades rather than throwing on a degenerate map size', () => {
-    const plan = shadowCameraPlan(400, 100, 0)
-    expect(Number.isFinite(plan.texelSize)).toBe(true)
-    expect(plan.degraded).toBe(true)
   })
 })
