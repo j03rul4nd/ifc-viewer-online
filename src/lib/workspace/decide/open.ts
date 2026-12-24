@@ -28,14 +28,17 @@ function lineage(p: Project, id: string): Delivery[] {
   return out
 }
 
+/** What a copy remembers stands in for a round that is not here: enough to follow an id, and nothing else. */
+async function wayOf(id: string): Promise<Round | null> {
+  const r = await getRound(id), m = r ? null : await getMemory(id)
+  return r ?? (m && ({ ...m, id, items: [], model: { failure: null, changes: [], guidRegenerated: false } } as unknown as Round))
+}
+
 type Steps = Array<Pick<Round, 'id' | 'renamed' | 'gone' | 'model'>>
-/** The rounds after `from` up to `to`. What a copy remembers stands in for one that is not here. */
+/** The rounds after `from` up to `to`. */
 async function steps(p: Project, from: string, to: string): Promise<Steps> {
   const d = p.deliveries.find((x) => x.id === to), back = d ? [d, ...lineage(p, to)] : [], end = back.findIndex((x) => x.id === from), out: Steps = []
-  for (const x of (end < 0 ? back : back.slice(0, end)).reverse()) {
-    const r = await getRound(x.id), m = r ? null : await getMemory(x.id)
-    if (r) out.push(r); else if (m) out.push({ id: x.id, renamed: m.renamed, gone: m.gone, model: { changes: [] } as unknown as Round['model'] })
-  }
+  for (const x of (end < 0 ? back : back.slice(0, end)).reverse()) { const r = await wayOf(x.id); if (r) out.push(r) }
   return out
 }
 
@@ -60,7 +63,7 @@ export async function trendOf(p: Project, run: ClashRun): Promise<ClashTrend> {
 /** For standing() and standings(). `run`: its clashes, whose other elements are followed in the rounds of their own disciplines. */
 export async function contextFor(p: Project, d: Delivery, round: Round | null, run: ClashRun | null, issues?: readonly Issue[], today = localDay()): Promise<Ctx> {
   const own = officialOf(streamOf(d)), rounds = new Map<string, Round | null>()
-  for (const s of [...(run?.sides ?? []), ...(run?.notChecked ?? []).map((x) => x.side)]) { const k = officialOf(s.stream); if (k !== own && !rounds.has(k)) rounds.set(k, await getRound(s.deliveryId)) }
+  for (const s of [...(run?.sides ?? []), ...(run?.notChecked ?? []).map((x) => x.side)]) { const k = officialOf(s.stream); if (k !== own && !rounds.has(k)) rounds.set(k, await wayOf(s.deliveryId)) }
   return contextOf({ project: p, delivery: d, round, rounds, issues, today })
 }
 

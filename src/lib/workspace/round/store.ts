@@ -76,7 +76,7 @@ export async function forgetRound(id: string): Promise<boolean> {
 // ── What a round cannot work out again ────────────────────────────────────────
 
 /** What people answered in it, and the way of the elements they decided about: it goes in the weekly copy, which has no rounds. */
-export interface RoundMemory { fromId: string | null; proposals: IssueProposal[]; renamed?: Record<string, string>; gone?: string[]; lost?: Record<string, UnknownWhy>; sameProject?: true; searched?: Record<string, string> }
+export interface RoundMemory { fromId: string | null; proposals: IssueProposal[]; renamed?: Record<string, string>; gone?: string[]; lost?: Record<string, UnknownWhy>; sameProject?: true }
 const memoryKey = (id: string): string => `${id}#memory`
 
 /** `about`: the ids of the issues and of the decisions, with whatever version they had. Null when there is nothing worth keeping. */
@@ -86,7 +86,7 @@ export function memoryOf(r: Round, about: ReadonlySet<string>): RoundMemory | nu
   // Not the pictures: they are of the full copy.
   const proposals = r.proposals.filter((p) => p.done).map(({ shots: _, ...p }) => p)
   if (!renamed && !lost && !gone?.length && !proposals.length && !r.sameProject) return null
-  return { fromId: r.fromId, proposals, ...(renamed ? { renamed } : {}), ...(gone?.length ? { gone } : {}), ...(lost ? { lost } : {}), ...(r.sameProject ? { sameProject: true as const } : {}), ...(r.searched ? { searched: r.searched } : {}) }
+  return { fromId: r.fromId, proposals, ...(renamed ? { renamed } : {}), ...(gone?.length ? { gone } : {}), ...(lost ? { lost } : {}), ...(r.sameProject ? { sameProject: true as const } : {}) }
 }
 
 /** All that a round remembers. */
@@ -98,9 +98,9 @@ const isProposal = (v: unknown): v is IssueProposal => { const p = v as IssuePro
 /** From a copy: field by field, and only what it is. */
 export function readMemory(v: unknown): RoundMemory | null {
   const m = v as RoundMemory
-  if (!m || typeof m !== 'object' || !(m.fromId === null || typeof m.fromId === 'string') || !Array.isArray(m.proposals) || !rec(m.renamed) || !rec(m.lost) || !rec(m.searched)) return null
+  if (!m || typeof m !== 'object' || !(m.fromId === null || typeof m.fromId === 'string') || !Array.isArray(m.proposals) || !rec(m.renamed) || !rec(m.lost)) return null
   const gone = Array.isArray(m.gone) ? m.gone.filter((g) => typeof g === 'string') : []
-  return { fromId: m.fromId, proposals: m.proposals.filter((p) => isProposal(p) && !!p.done), ...(m.renamed ? { renamed: m.renamed } : {}), ...(gone.length ? { gone } : {}), ...(m.lost ? { lost: m.lost } : {}), ...(m.sameProject === true ? { sameProject: true as const } : {}), ...(m.searched ? { searched: m.searched } : {}) }
+  return { fromId: m.fromId, proposals: m.proposals.filter((p) => isProposal(p) && !!p.done), ...(m.renamed ? { renamed: m.renamed } : {}), ...(gone.length ? { gone } : {}), ...(m.lost ? { lost: m.lost } : {}), ...(m.sameProject === true ? { sameProject: true as const } : {}) }
 }
 
 export async function getMemory(id: string): Promise<RoundMemory | null> {

@@ -1,0 +1,140 @@
+// The list of decisions of a version, with the answer known, and how long it takes when it is big.
+import { describe, expect, it } from 'vitest'
+import { newIssue, patchIssue, type Issue } from '../issues/model'
+import type { Delivery, Project } from '../projects/model'
+import type { ClashCause, ClashRun, RoundClash } from '../round-clash/types'
+import type { Round, RoundItem } from '../round/types'
+import { familyOf, printOfClash, printsOf } from './print'
+import { checkedOf, lookOver, reviewOf, type ReviewInput } from './review'
+import type { ClashTrend, Decision, Print, ReviewItem } from './types'
+
+const dl = (stream: string, v: number): Delivery => ({ id: `${stream}${v}`, stream, label: `v${v}`, at: `2026-12-0${v}T08:00:00.000Z`, fileName: `${stream}${v}.ifc`, checkKey: 'k', byRule: {}, total: 0 }) as unknown as Delivery
+const P = { id: 'p', name: 'P', deliveries: [dl('A', 1), dl('S', 1), dl('S', 2), dl('S', 3)] } as unknown as Project
+const NAME = 'RULE_EMPTY_NAME', TYPE = 'RULE_MISSING_TYPE'
+const item = (g: string, state: RoundItem['state'] = 'new', o: Partial<RoundItem> = {}): RoundItem => ({ id: `${o.rule ?? NAME}|${g}`, state, rule: NAME, severity: 'error', el: { g, n: g, c: 'IfcBeam', storey: 'L1' }, m: 'Element has no Name', ...(state === 'unknown' ? { why: 'not-recognised' as const } : {}), ...o })
+const many = (n: number, from = 0, state?: RoundItem['state'], o?: Partial<RoundItem>): RoundItem[] => Array.from({ length: n }, (_, k) => item(`g${from + k}`, state, o))
+const round = (items: RoundItem[], o: Partial<Round> = {}): Round => ({ v: 1, id: 'S3', projectId: 'p', fromId: 'S2', stream: 'S', at: '', items, counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 }, model: { failure: null, changes: [], guidRegenerated: false }, proposals: [], quantities: null, timings: { total: 0 }, ...o }) as unknown as Round
+let seq = 0
+const line = (prints: Print[], o: Partial<Decision> = {}): Decision => { const n = ++seq; return { v: 1, id: `l${n}`, projectId: 'p', stream: 'S', deliveryId: 'S2', label: 'v2', at: new Date(Date.UTC(2026, 11, 10, 0, 0, n)).toISOString(), by: 'Ana', what: 'accept', why: 'As agreed', prints, ...o } }
+
+const clash = (k: number, depth = 0.02): RoundClash => ({ a: { d: 0, g: `w${k}`, n: 'Wall', c: 'IFCWALL', s: 'L1' }, b: { d: 1, g: `b${k}`, n: 'Beam', c: 'IFCBEAM', s: 'L1' }, kind: 'hard', depth, at: [k, 0, 0], rel: [0, 0, 1] })
+const run = (clashes: RoundClash[], groups: number[][] = [clashes.map((_, k) => k)], o: Partial<ClashRun> = {}): ClashRun => ({
+  v: 1, id: 'S3', projectId: 'p', at: '', sides: [{ deliveryId: 'A1', stream: 'A', label: 'v1', fileName: '' }, { deliveryId: 'S3', stream: 'S', label: 'v3', fileName: '' }], clashes, total: clashes.length, notChecked: [], noShape: 0, tolerance: 0.01, ms: 1,
+  causes: groups.map((g, n): ClashCause => ({ id: `c${n}`, kind: 'same-pair', clashes: g, classes: ['IFCWALL', 'IFCBEAM'], storeys: ['L1'], params: {}, show: g[0] })), ...o,
+})
+const trend = (now: ClashTrend['now']): ClashTrend => ({ fromId: 'S2', counts: { new: 0, same: 0, resolved: 0, gone: 0, unknown: 0 }, now, before: [] })
+const look = (o: Partial<ReviewInput>): ReviewInput => ({ project: P, delivery: P.deliveries[3], round: round([]), clashes: null, trend: null, issues: [], decisions: [], today: '2026-12-24', ...o })
+const brief = (l: ReviewItem[]): unknown[] => l.map((x) => [x.id, x.group, x.size])
+
+describe('the rules', () => {
+  it('a rule with 1,787 problems is one decision, by severity and then size', () => {
+    const items = [...many(1787, 0, 'new', { rule: TYPE, severity: 'warning' }), ...many(3)]
+    expect(brief(reviewOf(look({ round: round(items) })))).toEqual([[`rule:${NAME}`, 'new', 3], [`rule:${TYPE}`, 'new', 1787]])
+  })
+  it('accepted and the same is not here, and is counted; 50 accepted and 3 more say so', () => {
+    const old = many(50, 0, 'same'), log = [line(printsOf(old), { group: { kind: 'rule', rule: NAME } })]
+    const quiet = lookOver(look({ round: round(old), decisions: log }))
+    expect([quiet.items, quiet.checked.problems.now, quiet.checked.problems.accepted]).toEqual([[], 50, 50])
+    const [x, ...rest] = reviewOf(look({ round: round([...old, ...many(3, 50)]), decisions: log }))
+    expect([x.id, x.group, x.size, x.prints.length, x.was, rest]).toEqual([`rule:${NAME}`, 'changed', 3, 3, { by: log[0], diff: { what: 'more', from: 50, to: 53 }, back: 0, added: 3 }, []])
+  })
+  it('one accepted by itself says nothing of the others of its rule', () => {
+    const [x] = reviewOf(look({ round: round([...many(1, 0, 'same'), ...many(3, 1)]), decisions: [line(printsOf(many(1)))] }))
+    expect([x.group, x.size, x.was]).toEqual(['new', 3, undefined])
+  })
+  it('from before and nobody said anything: all of it the first time, counted apart from then on', () => {
+    const items = [...many(40, 0, 'same'), ...many(2, 40), ...many(5, 0, 'same', { rule: TYPE })]
+    expect(brief(reviewOf(look({ round: round(items) })))).toEqual([[`rule:${NAME}`, 'new', 42], [`rule:${TYPE}`, 'new', 5]])
+    const seen = look({ round: round(items), decisions: [line(printsOf([item('other')]))] })
+    expect(brief(reviewOf(seen))).toEqual([[`rule:${NAME}`, 'new', 2]])
+    expect(checkedOf(seen).problems.left).toEqual({ n: 45, rules: [NAME, TYPE] })
+    expect(brief(reviewOf({ ...seen, left: true }))).toEqual([[`rule:${NAME}`, 'new', 42], [`rule:${TYPE}`, 'new', 5]])
+  })
+  it('the list does not move while it is gone through: what is decided here is marked', () => {
+    const items = [...many(3), ...many(2, 0, 'new', { rule: TYPE })], before = reviewOf(look({ round: round(items) }))
+    const part = [line(before[0].prints.slice(0, 2), { deliveryId: 'S3' })], whole = [line(before[0].prints, { deliveryId: 'S3' })]
+    expect(reviewOf(look({ round: round(items), decisions: part })).map((x) => [x.id, !!x.done])).toEqual([[before[0].id, false], [before[1].id, false]])
+    const after = reviewOf(look({ round: round(items), decisions: whole }))
+    expect([brief(after), after[0].done, after[1].done]).toEqual([brief(before), { what: 'accept', at: whole[0].at, by: 'Ana', decision: whole[0].id }, undefined])
+    // Taken back, it is to be decided again.
+    const undo = line([], { what: 'undo', of: whole[0].id, why: undefined, deliveryId: 'S3' })
+    expect(reviewOf(look({ round: round(items), decisions: [...whole, undo] }))[0].done).toBeUndefined()
+  })
+  it('put off until this version: it comes first', () => {
+    const items = [...many(2, 0, 'same', { severity: 'info' }), ...many(9, 0, 'new', { rule: TYPE })]
+    expect(brief(reviewOf(look({ round: round(items), decisions: [line(printsOf(items.slice(0, 2)), { what: 'later', why: undefined })] })))).toEqual([[`rule:${NAME}`, 'back', 2], [`rule:${TYPE}`, 'new', 9]])
+  })
+  it('somebody has it: not here. An issue made in this very version marks it', () => {
+    const issue = (d: string): Issue => newIssue({ title: 'x', projectId: 'p', elements: many(2).map((x) => ({ g: x.el!.g })), origin: { deliveryId: d, label: '', rule: NAME, checkKey: 'k', stream: 'S' } }, 1, 'Ana', '2026-12-05T00:00:00.000Z')!
+    expect(reviewOf(look({ round: round(many(2)), issues: [issue('S2')] }))).toEqual([])
+    expect(reviewOf(look({ round: round(many(2)), issues: [issue('S3')] }))[0].done).toMatchObject({ what: 'assign' })
+    expect(reviewOf(look({ round: round(many(3)), issues: [issue('S2')] }))[0].prints).toHaveLength(1)
+    expect(reviewOf(look({ round: round(many(2)), issues: [patchIssue(issue('S2'), { status: 'closed' }, 'x')] }))[0].size).toBe(2)
+  })
+  it('what could not be told goes last, and never looks like an empty list', () => {
+    const items = [...many(2, 0, 'unknown', { old: true, why: 'not-run' }), ...many(1, 9, 'new', { rule: TYPE }), { ...item('', 'unknown', { rule: 'RULE_X', el: null, m: '', why: 'list-cut' }), count: { before: 0, after: 300 } }]
+    const { items: l, checked } = lookOver(look({ round: round(items) }))
+    expect(brief(l)).toEqual([[`rule:${TYPE}`, 'new', 1], ['rule:RULE_X', 'unknown', 300], [`rule:${NAME}`, 'unknown', 2]])
+    expect([l[2].proof, l[2].actions]).toEqual([{ kind: 'unknown', why: 'not-run' }, ['later']])
+    expect(checked).toMatchObject({ problems: { unseen: 300, unknown: 2 }, sure: false })
+  })
+  it('nothing to decide is one thing, and not having looked is another', () => {
+    const ok = checkedOf(look({ clashes: run([]), trend: trend([]) }))
+    expect([ok.sure, ok.clashes.state]).toEqual([true, 'searched'])
+    expect(checkedOf(look({}))).toMatchObject({ sure: false, clashes: { state: 'not-searched' } })
+    const side = { deliveryId: 'M1', stream: 'M', label: 'v1', fileName: '' }
+    expect(checkedOf(look({ clashes: run([], [], { notChecked: [{ side, why: 'no-file' }] }), trend: trend([]) }))).toMatchObject({ sure: false, clashes: { state: 'partial' } })
+    const stale = lookOver(look({ round: round(many(3), { fromId: 'S1' }) }))
+    expect([stale.items, stale.checked.problems.state, stale.checked.sure]).toEqual([[], 'stale', false])
+  })
+  it('the proof of a value says the value, and does not invent the one of before', () => {
+    const m = (v: string): string => `IfcBuildingStorey shares elevation ${v} m`, was = item('g', 'same', { m: m('3.20') })
+    expect(reviewOf(look({ round: round([{ ...was, m: m('3.45') }]), decisions: [line(printsOf([was]))] }))[0].proof).toMatchObject({ kind: 'value', before: '3.20', after: '3.45' })
+    expect(reviewOf(look({ round: round(many(1)) }))[0].proof).toEqual({ kind: 'value', field: 'Name', before: null, after: null, unsure: true })
+  })
+})
+
+describe('the clashes', () => {
+  const fifty = Array.from({ length: 50 }, (_, k) => clash(k)), r50 = run(fifty)
+  const accepted = [line(fifty.map((_, k) => printOfClash(r50, k)), { group: { kind: 'cause', family: familyOf(r50.causes[0], r50), cause: 'same-pair' } })]
+  it('50 accepted and 3 more in the same cause: only the 3', () => {
+    const now = run([...fifty, clash(50), clash(51), clash(52)]), [x, ...rest] = reviewOf(look({ clashes: now, trend: trend(now.clashes.map((_, k) => (k < 50 ? { state: 'same', was: k } : { state: 'new' }))), decisions: accepted }))
+    expect([x.id, x.group, x.size, x.was, rest]).toEqual(['cause:c0', 'changed', 3, { by: accepted[0], diff: { what: 'more', from: 50, to: 53 }, back: 0, added: 3 }, []])
+    expect(x.els.slice(0, 2).map((e) => e.g)).toEqual(['w50', 'b50'])
+  })
+  it('2 cm to 9 cm: one comes back, with the two measures', () => {
+    const now = run([...fifty.slice(1), clash(0, 0.09)]), l = lookOver(look({ clashes: now, trend: trend(now.clashes.map((_, k) => ({ state: 'same', was: k }))), decisions: accepted }))
+    expect(l.items).toHaveLength(1)
+    expect(l.items[0]).toMatchObject({ group: 'changed', size: 1, was: { back: 1, added: 0, diff: { what: 'deeper', from: 0.02, to: 0.09 } }, proof: { kind: 'clash', clash: 49 } })
+    expect(l.checked.clashes).toMatchObject({ now: 50, accepted: 49 })
+  })
+  it('a cause of the same family, when all the accepted ones are solved, is still more of the same', () => {
+    const now = run([clash(60)]), [x] = reviewOf(look({ clashes: now, trend: trend([{ state: 'new' }]), decisions: accepted }))
+    expect(x.was).toMatchObject({ back: 0, added: 1 })
+  })
+  it('the first search is all new, and one from before is counted apart once somebody has gone through them', () => {
+    const two = run([clash(1), clash(2)], [[0], [1]]), t = trend([{ state: 'same', was: 0 }, { state: 'new' }])
+    expect(reviewOf(look({ clashes: two, trend: { ...t, fromId: null } })).map((x) => x.group)).toEqual(['new', 'new'])
+    const l = lookOver(look({ clashes: two, trend: t, decisions: accepted.map((d) => ({ ...d, prints: d.prints.slice(9) })) }))
+    expect([l.items.map((x) => x.cause), l.checked.clashes.left]).toEqual([[1], { n: 1, causes: [0] }])
+  })
+  it('one that is in an issue is not asked about', () => {
+    const issue = newIssue({ title: 'x', projectId: 'p', clash: { cause: 'c', pairs: ['A|w1~S|b1'], versions: { A: 'A1', S: 'S2' } } }, 1, 'Ana', '2026-12-02T00:00:00.000Z')!
+    expect(reviewOf(look({ clashes: run([clash(1)]), trend: trend([{ state: 'same', was: 0 }]), issues: [issue] }))).toEqual([])
+  })
+})
+
+it('20,000 problems and 5,000 decisions: under 200 ms, and twice as many take about twice', () => {
+  const time = (n: number, lines: number): number => {
+    const items = Array.from({ length: n }, (_, k) => item(`g${k}`, k % 3 ? 'same' : 'new', { rule: `RULE_${k % 40}` })), prints = printsOf(items)
+    const log = Array.from({ length: lines }, (_, k) => line([prints[(k * 7) % n]], { why: `Because ${k}` }))
+    let best = Infinity
+    for (let i = 0; i < 5; i++) { const l = [...log], t = performance.now(); const r = lookOver(look({ round: round(items), decisions: l })); best = Math.min(best, performance.now() - t); expect(r.checked.problems.accepted).toBe(lines) }
+    return best
+  }
+  time(2000, 500)
+  const small = time(20_000, 5000), big = time(40_000, 10_000)
+  console.info(`reviewOf: ${small.toFixed(0)} ms with 20,000 and 5,000; ${big.toFixed(0)} ms with 40,000 and 10,000`)
+  expect(small).toBeLessThan(200)
+  expect(big).toBeLessThan(small * 4)
+})

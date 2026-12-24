@@ -1,6 +1,6 @@
 // ─── Backup of the projects ──────────────────────────────────────────────────
 // Projects live in one browser. A backup is one JSON file with every project,
-// its deliveries, what failed in them, the user's rule sets and the issues they track; not the IFC files, which can be huge and
+// its deliveries, what failed in them, the user's rule sets, the issues they track, what was decided and what each round remembers of it; not the IFC files, which can be huge and
 // are the user's own. Restoring merges: nothing already here is lost or doubled.
 
 import { mergeLines } from './lines'
@@ -8,19 +8,37 @@ import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Project, type Store
 import type { RuleSet } from '../../../components/workspace/sections/rules/rules-lib'
 import { MAX_ISSUES, mergeIssues, readIssue, type Issue } from '../issues/model'
 import { allIssues, changeIssues, getPictures } from '../issues/store'
+import { endsOf } from '../round-clash/pairs'
+import { joinDecisions, storedLines } from '../decide/log'
+import { readDecision } from '../decide/line'
+import { DECISION_VERSION } from '../decide/types'
+import { getMemory, getRound, joinMemory, memoryOf, readMemory, type RoundMemory } from '../round/store'
 import { changeRuleSets, loadRuleSets, mergeRuleSets, readRuleSets } from '../rules/store'
 import { markBackup } from './last-backup'
 import { changeProjects, getFindings, loadProjects, putIssues } from './store'
 
 const KIND = 'ifc-viewer-online/projects'
 
-export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project[]; issues: Record<string, StoredIssue[]>; rules?: RuleSet[]; tracked?: Issue[]; pictures?: Record<string, string> }
+export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project[]; issues: Record<string, StoredIssue[]>; rules?: RuleSet[]; tracked?: Issue[]; pictures?: Record<string, string>
+  /** The log, line by line, with the ones this version of the app cannot read. Absent = made before there were decisions, or it could not be read then. */
+  decisions?: unknown[]
+  /** By delivery: what its round cannot work out again. */
+  memory?: Record<string, RoundMemory> }
 
 export async function makeBackup(at = new Date().toISOString()): Promise<Backup> {
   const projects = loadProjects(), issues: Backup['issues'] = {}
   for (const d of projects.flatMap((p) => p.deliveries)) { const i = await getFindings(d.id); if (i) issues[d.id] = i }
-  const tracked = await allIssues()
-  return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets(), tracked, pictures: await getPictures(tracked.flatMap((i) => i.viewpoints.map((v) => v.guid))) }
+  const tracked = await allIssues(), lines = await storedLines(), memory: Record<string, RoundMemory> = {}, about = idsOf(tracked, lines ?? [])
+  // One at a time: a round can be some megabytes, and what it remembers is a few lines.
+  for (const d of projects.flatMap((p) => p.deliveries)) { const r = await getRound(d.id), m = r ? memoryOf(r, about) : await getMemory(d.id); if (m) memory[d.id] = m }
+  return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets(), tracked, pictures: await getPictures(tracked.flatMap((i) => i.viewpoints.map((v) => v.guid))), ...(lines ? { decisions: lines } : {}), ...(Object.keys(memory).length ? { memory } : {}) }
+}
+/** The elements somebody has an issue or a decision about, with whatever id they had then. */
+function idsOf(issues: readonly Issue[], lines: readonly unknown[]): Set<string> {
+  const out = new Set<string>()
+  for (const i of issues) { for (const e of i.elements) out.add(e.g); for (const p of i.clash?.pairs ?? []) for (const e of endsOf(p) ?? []) if (e.g) out.add(e.g) }
+  for (const x of lines) for (const p of readDecision(x)?.prints ?? []) if (p.k === 'clash') { out.add(p.a.g); out.add(p.b.g) } else if (p.g) for (const g of [p.g, ...p.key.slice(p.rule.length + 1).split('~')]) out.add(g)
+  return out
 }
 
 const isIssue = (v: unknown): v is StoredIssue => {
@@ -29,7 +47,7 @@ const isIssue = (v: unknown): v is StoredIssue => {
 }
 
 /** Null when the text is not one of our backups. */
-export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules' | 'tracked' | 'pictures'>> & { at: string } | null {
+export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules' | 'tracked' | 'pictures' | 'decisions' | 'memory'>> & { at: string } | null {
   let v: Backup
   try { v = JSON.parse(text) as Backup } catch { return null }
   if (v?.kind !== KIND || v.v !== 1) return null
@@ -37,8 +55,17 @@ export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'is
   const issues: Backup['issues'] = {}
   for (const [id, list] of Object.entries(v.issues ?? {})) if (known.has(id) && Array.isArray(list)) issues[id] = list.filter(isIssue).slice(0, MAX_STORED_ISSUES)
   const pictures = Object.fromEntries(Object.entries(v.pictures ?? {}).filter(([, x]) => typeof x === 'string' && x.startsWith('data:image/')))
-  return { at: typeof v.at === 'string' ? v.at : '', projects, issues, rules: readRuleSets(v.rules), tracked: (Array.isArray(v.tracked) ? v.tracked : []).flatMap((i) => readIssue(i) ?? []).slice(0, MAX_ISSUES), pictures }
+  const memory = Object.fromEntries(Object.entries(v.memory && typeof v.memory === 'object' ? v.memory : {}).flatMap(([id, m]) => { const x = known.has(id) && readMemory(m); return x ? [[id, x]] : [] }))
+  return { decisions: linesIn(v.decisions), memory, at: typeof v.at === 'string' ? v.at : '', projects, issues, rules: readRuleSets(v.rules), tracked: (Array.isArray(v.tracked) ? v.tracked : []).flatMap((i) => readIssue(i) ?? []).slice(0, MAX_ISSUES), pictures }
 }
+
+/** More than anybody decides in a lifetime: a file that has more is not ours. */
+const MAX_LINES = 200_000
+/** Whole lines, and the ones of a newer version of the app: it will read them. A damaged one says nothing to anybody. */
+const linesIn = (v: unknown): unknown[] => (Array.isArray(v) ? v.slice(0, MAX_LINES).filter((x) => {
+  const d = x as { v?: unknown; id?: unknown; projectId?: unknown; deliveryId?: unknown } | null
+  return !!readDecision(x) || (!!d && typeof d === 'object' && typeof d.v === 'number' && d.v > DECISION_VERSION && [d.id, d.projectId, d.deliveryId].every((s) => typeof s === 'string' && s !== '' && s.length <= 200) && JSON.stringify(d).length < 5e6)
+}) : [])
 
 /**
  * Joins two lists: the same project keeps every delivery of both and the
@@ -73,6 +100,11 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   if (b.tracked.length && !(await changeIssues((l, next) => ({ issues: mergeIssues(l, b.tracked, next), pictures: b.pictures })))) return { ok: false, why: 'no-room' }
   const after = loadProjects(), kept = new Set(after.flatMap((p) => p.deliveries.map((d) => d.id)))
   for (const [id, list] of Object.entries(b.issues)) if (kept.has(id) && !(await getFindings(id))) await putIssues(id, list)
+  // What was decided goes to the project its version is in here, which may be another one than in the copy (../round/separate).
+  const home = new Map(after.flatMap((p) => p.deliveries.map((d) => [d.id, p.id]))), ours = new Set(after.map((p) => p.id))
+  const lines = b.decisions.flatMap((x) => { const d = x as { projectId: string; deliveryId: string }, projectId = home.get(d.deliveryId) ?? d.projectId; return ours.has(projectId) ? [projectId === d.projectId ? d : { ...d, projectId }] : [] })
+  if (!(await joinDecisions(lines))) return { ok: false, why: 'no-room' }
+  if (!(await joinMemory(new Map(Object.entries(b.memory).filter(([id]) => kept.has(id)))))) return { ok: false, why: 'no-room' }
   // All there is now is what the file has.
   if (empty) markBackup(b.at)
   return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before) }

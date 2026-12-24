@@ -177,12 +177,14 @@ export async function dropDecisions(projectIds: readonly string[]): Promise<void
 }
 
 /** Its version changed project, discipline or label: the line says where it is now. Never what was decided, by whom or when. False = nothing changed. */
-export async function moveDecisions(projectIds: readonly string[], place: (d: Pick<Decision, 'projectId' | 'deliveryId'>) => Pick<Decision, 'projectId' | 'stream' | 'label'> | null, ends: (stream: string) => string = (s) => s): Promise<boolean> {
+export async function moveDecisions(projectIds: readonly string[], place: (d: Pick<Decision, 'projectId' | 'deliveryId'>) => (Pick<Decision, 'projectId'> & Partial<Pick<Decision, 'stream' | 'label'>>) | null, ends: (stream: string) => string = (s) => s): Promise<boolean> {
+  // Nowhere to keep them: there are none to move.
+  if (typeof indexedDB === 'undefined') return true
   const moved = new Set<string>()
   const { ok } = await run('readwrite', (os) => {
     for (const p of projectIds) all(os, p).onsuccess = function () {
       for (const r of this.result) {
-        const to = typeof r.deliveryId === 'string' ? place(r as unknown as Decision) : null
+        const put = typeof r.deliveryId === 'string' ? place(r as unknown as Decision) : null, to = put && { stream: String(r.stream ?? ''), label: String(r.label ?? ''), ...put }
         if (!to || (to.projectId === r.projectId && to.stream === r.stream && to.label === r.label)) continue
         const from = ends(String(r.stream ?? '')), now = ends(to.stream), d = from === now ? null : readDecision(r)
         // The end of a clash that is of this version is named by its discipline, which may be called otherwise there.
