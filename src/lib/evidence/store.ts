@@ -156,6 +156,20 @@ export async function unsay(projectId: string, id: string): Promise<boolean> {
   return ok
 }
 
+/** What a person put for one photo, taken back: what the file says counts again. Gives what `putBack` needs. */
+export async function takeBack(projectId: string, photo: string, what: ReadonlyArray<Said['what']>): Promise<string | null> {
+  const at = new Date().toISOString(), k = keyOf(projectId, photo)
+  const { ok } = await run([PROOFS], 'readwrite', (os, _out, stop) => { const s = os(PROOFS), g = s.get(k); g.onsuccess = () => { if (!isProof(g.result)) { stop(); return } s.put({ ...g.result, said: g.result.said.map((x) => (what.includes(x.what) && !x.undone ? { ...x, undone: at } : x)) }, k) } })
+  if (ok) changed(projectId)
+  return ok ? at : null
+}
+export async function putBack(projectId: string, photo: string, at: string): Promise<boolean> {
+  const k = keyOf(projectId, photo)
+  const { ok } = await run([PROOFS], 'readwrite', (os, _out, stop) => { const s = os(PROOFS), g = s.get(k); g.onsuccess = () => { if (!isProof(g.result)) { stop(); return } s.put({ ...g.result, said: g.result.said.map((x) => { if (x.undone !== at) return x; const { undone: _u, ...rest } = x; return rest as Said }) }, k) } })
+  if (ok) changed(projectId)
+  return ok
+}
+
 // ── The map of a project ──────────────────────────────────────────────────────
 
 const isMap = (v: unknown): v is SiteMap => { const m = v as SiteMap; return !!m && typeof m === 'object' && m.v === 1 }
@@ -248,6 +262,9 @@ export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: n
   if (ok) changed(projectId)
   return ok ? value : null
 }
+
+/** Neither its picture nor its original is here: only what it says. It happens when the page was closed while they were being kept. */
+export const isBare = (p: Pick<Proof, 'kept'>): boolean => !p.kept.work && !p.kept.original
 
 // ── What was taken from each version: it can be made again ────────────────────
 

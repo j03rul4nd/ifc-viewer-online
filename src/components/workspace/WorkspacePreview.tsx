@@ -179,7 +179,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
       setTimeout(() => setTour(t), 120)
     },
     openProject: (id) => {
-      if (typeof history !== 'undefined') { history.pushState(null, '', `${hrefOf('projects')}/${id}`); notifyNav() }
+      if (typeof history !== 'undefined') { history.pushState(null, '', `${hrefOf('projects')}/${id}`); dispatchEvent(new PopStateEvent('popstate')); notifyNav() }
       setSection('projects')
       top.current?.scrollIntoView?.({ block: 'start' })
     },

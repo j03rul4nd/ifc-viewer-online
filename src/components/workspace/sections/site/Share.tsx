@@ -35,10 +35,10 @@ export default function Share({ p, url, shape, onClose }: { p: Proof; url: strin
           {keys && <span aria-hidden className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white bg-[var(--accent)]" style={{ left: `${at[0] * 100}%`, top: `${at[1] * 100}%` }} />}
         </div>
       </div>
-      <p className="mt-3 text-[15px] font-medium">{t('Drag over what must not be seen: a face, a number plate.')}</p>
+      <p className="mt-3 text-[15px] font-medium">{t('Drag over what must not be seen: a face, a number plate.')}<span className="hidden lg:block mt-0.5 text-[13.5px] font-normal text-[var(--text-dim)]">{t('With the keyboard: the arrows move the point and Space marks each corner.')}</span></p>
       <p className="mt-0.5 text-[14px] text-[var(--text-dim)]">{t('The copy goes without the place and without the data of the phone.')}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <Primary className="!h-[44px] sm:!h-[38px]" disabled={busy} onClick={() => void out(async () => { const b = await fileOf(p.id, 'work'); return b && copyToGive(b, covers) }, `${base}-copy.jpg`)}>{t('Get the copy')}</Primary>
+        <Primary className="!h-[44px] sm:!h-[38px]" disabled={busy} onClick={() => void out(async () => { const b = await fileOf(p.id, 'work'); return b && copyToGive(b, covers) }, `${base} (${t('copy')}).jpg`)}>{t('Get the copy')}</Primary>
         {covers.length > 0 && <Quiet className="!h-[44px] sm:!h-[38px]" onClick={() => setCovers(covers.slice(0, -1))}>{t('Uncover the last one')}</Quiet>}
         <Quiet className="!h-[44px] sm:!h-[38px]" onClick={onClose}>{t('Leave it')}</Quiet>
         {p.kept.original && !covers.length && <button type="button" disabled={busy} onClick={() => void out(() => fileOf(p.id, 'original'), p.name)} className="min-h-[44px] sm:min-h-[28px] px-1 text-[13.5px] text-[var(--text-dim)] hover:underline rounded-[5px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{t('The original, with all its data')}</button>}

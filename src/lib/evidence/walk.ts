@@ -90,8 +90,14 @@ export function alongWalk(path: readonly PlanPoint[], steps: readonly Step[]): M
   return out
 }
 
-/** The place of every photo that is on a walk and that nobody has put by hand. */
-export function walkPlaces(proofs: readonly Proof[]): Map<string, Fact<PlanPoint>> {
+/**
+ * The place of every photo that is on a walk and that nobody has put by hand.
+ * `phone`: where its phone says it was. That was measured, and the walk is only
+ * worked out from the hours: the walk counts when it is finer and does not
+ * contradict it.
+ */
+export function walkPlaces(proofs: readonly Proof[], phone: (p: Proof) => Fact<PlanPoint> | null = () => null): Map<string, Fact<PlanPoint>> {
+  const by = new Map(proofs.map((p) => [p.id, p]))
   const walks = new Map<string, { path: PlanPoint[]; steps: Step[] }>(), out = new Map<string, Fact<PlanPoint>>()
   for (const p of proofs) {
     const w = saidOf(p, 'walk'), at = w && whenOf(p)?.value
@@ -100,6 +106,10 @@ export function walkPlaces(proofs: readonly Proof[]): Map<string, Fact<PlanPoint
     let g = walks.get(w.id); if (!g) walks.set(w.id, g = { path: w.value.path, steps: [] })
     g.steps.push({ id: p.id, at, sure: saidOf(p, 'where')?.value ?? null })
   }
-  for (const g of walks.values()) for (const [id, x] of alongWalk(g.path, g.steps)) out.set(id, { value: x.at, from: 'deduced', how: 'walk', margin: x.margin })
+  for (const g of walks.values()) for (const [id, x] of alongWalk(g.path, g.steps)) {
+    const f = phone(by.get(id)!)
+    if (f && f.margin !== null && (x.margin >= f.margin || Math.hypot(f.value.x - x.at.x, f.value.y - x.at.y) > f.margin + x.margin)) continue
+    out.set(id, { value: x.at, from: 'deduced', how: 'walk', margin: x.margin })
+  }
   return out
 }

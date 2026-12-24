@@ -33,6 +33,16 @@ describe('kept', () => {
     expect(await m.addProofs([proof('p', { name: 'other.jpg' })])).toEqual(['had'])
     expect([(await one('p')).name, (await one('p')).said.length]).toEqual(['a.jpg', 1])
   })
+  it('taking back where a person put it, and putting it back', async () => {
+    await whole('p'); await m.say('p', 'Nuria', new Map([[id, [{ what: 'where' as const, value: { x: 1, y: 2 }, d: 'v', margin: 0.5 }, { what: 'storey' as const, value: 'L1', how: 'by-hand' as const }]]]))
+    const at = (await m.takeBack('p', id, ['where', 'look', 'walk']))!, live = async (): Promise<string[]> => (await one('p')).said.filter((x) => !x.undone).map((x) => x.what)
+    expect(await live()).toEqual(['storey']); expect(await m.putBack('p', id, at)).toBe(true); expect(await live()).toEqual(['where', 'storey'])
+  })
+  it('a photo whose picture was never kept is counted in the copy, and on the other side', async () => {
+    const pid = project(); await m.addProofs([proof(pid)]); expect(m.isBare(await one(pid))).toBe(true)
+    const b = (await m.makeFullBackup(m.memoryCdeStore()))!; expect(b.photosBare).toBe(1)
+    leave(); expect(await m.restoreFullBackup(b.blob, m.memoryCdeStore())).toMatchObject({ ok: true, photos: 1, photosBare: 1 })
+  })
   it('without room for the picture, its data stays and does not say it has one', async () => {
     await m.addProofs([proof('p')]); fullStores.add('files')
     expect(await m.keepFile('p', id, { work: blob('work') })).toBe(false)

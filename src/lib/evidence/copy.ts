@@ -11,11 +11,11 @@ const SIZES: readonly Size[] = ['thumb', 'work', 'original']
 /** `photos/<id>/<size>`: the id is a hash, so it has nothing strange in it. */
 const nameOf = (id: string, s: Size): string => `photos/${id}/${s}`
 
-export interface ProofsOut { /** By project, whole. */ rows: Array<[string, Rows]>; /** Cannot be made again. */ pictures: Array<[string, Blob]>; /** While they fit, the small ones first. */ originals: Array<[string, () => Promise<Blob | null>, number]> }
+export interface ProofsOut { /** By project, whole. */ rows: Array<[string, Rows]>; /** Cannot be made again. */ pictures: Array<[string, Blob]>; /** While they fit, the small ones first. */ originals: Array<[string, () => Promise<Blob | null>, number]>; /** They go without any picture: this browser has none. */ bare: number }
 
 /** Null: this browser did not let us read them, which is not the same as none. */
 export async function proofsOut(projectIds: readonly string[]): Promise<ProofsOut | null> {
-  const out: ProofsOut = { rows: [], pictures: [], originals: [] }, done = new Set<string>()
+  const out: ProofsOut = { rows: [], pictures: [], originals: [], bare: 0 }, done = new Set<string>()
   for (const pid of projectIds) {
     const r = await evidenceRows(pid)
     if (r === 'none') return out
@@ -24,10 +24,11 @@ export async function proofsOut(projectIds: readonly string[]): Promise<ProofsOu
     out.rows.push([`site/${encodeURIComponent(pid)}.gz`, r])
     for (const p of r.proofs as Array<{ id?: unknown; bytes?: unknown }>) {
       if (typeof p?.id !== 'string' || !/^[0-9a-f]{64}$/.test(p.id) || done.has(p.id)) continue
-      const id = p.id; done.add(id)
+      const id = p.id, had = out.pictures.length; done.add(id)
       for (const s of ['thumb', 'work'] as const) { const b = await fileOf(id, s); if (b) out.pictures.push([nameOf(id, s), b]) }
       const o = await fileOf(id, 'original')
       if (o) out.originals.push([nameOf(id, 'original'), () => fileOf(id, 'original'), o.size])
+      else if (out.pictures.length === had) out.bare++
     }
   }
   out.originals.sort((a, b) => a[2] - b[2])
@@ -37,9 +38,9 @@ export async function proofsOut(projectIds: readonly string[]): Promise<ProofsOu
 type Entries = ReadonlyMap<string, () => Promise<Blob>>
 const hash = async (b: Blob): Promise<string> => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('')
 
-/** After the projects. `lost`: photos of the copy that are not whole here. */
-export async function proofsIn(entries: Entries, projectIds: readonly string[], open: (b: Blob) => Promise<unknown>): Promise<{ photos: number; lost: number }> {
-  let photos = 0, lost = 0
+/** After the projects. `lost`: photos of the copy that are not whole here. `bare`: the copy itself had no picture of them. */
+export async function proofsIn(entries: Entries, projectIds: readonly string[], open: (b: Blob) => Promise<unknown>): Promise<{ photos: number; lost: number; bare: number }> {
+  let photos = 0, lost = 0, bare = 0
   const here = new Set(projectIds)
   for (const [name, get] of entries) {
     const m = /^site\/([^/]+)\.gz$/.exec(name)
@@ -62,8 +63,9 @@ export async function proofsIn(entries: Entries, projectIds: readonly string[], 
       // The originals are what fills a disk: without room for it, at least its working copy.
       const { original, ...small } = files
       const a = !Object.keys(small).length || await keepFile(pid, id, small), b = !original || await keepFile(pid, id, { original })
-      if (!a || !b || (!had.work && !had.original && !Object.keys(files).length)) lost++
+      if (!had.work && !had.original && !SIZES.some((s) => entries.has(nameOf(id, s)))) bare++
+      else if (!a || !b || (!had.work && !had.original && !Object.keys(files).length)) lost++
     }
   }
-  return { photos, lost }
+  return { photos, lost, bare }
 }

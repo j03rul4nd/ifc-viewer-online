@@ -98,7 +98,7 @@ function unzipped(b: Uint8Array): unknown {
 const named = (dir: string, key: string, end = ''): string => `${dir}/${encodeURIComponent(key)}${end}`
 
 /** Null when it would not fit in a ZIP. Nothing else is compressed: the files are read and written a piece at a time. */
-export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{ blob: Blob; at: string; /** Rounds, clashes and pictures that did not fit. They can be made again. Absent = none. */ left?: number; /** Photos of the site that go without their original, only with the working copy. Absent = none. */ photosLeft?: number; /** What this browser did not let us read. Absent = nothing. */ missing?: Lacking[]; /** Files of the list whose contents this browser no longer has: their names are in the copy, they are not. Absent = none. */ hollow?: string[] } | null> {
+export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{ blob: Blob; at: string; /** Rounds, clashes and pictures that did not fit. They can be made again. Absent = none. */ left?: number; /** Photos of the site that go without their original, only with the working copy. Absent = none. */ photosLeft?: number; /** Photos of the site that go without any picture, because this browser has none. */ photosBare?: number; /** What this browser did not let us read. Absent = nothing. */ missing?: Lacking[]; /** Files of the list whose contents this browser no longer has: their names are in the copy, they are not. Absent = none. */ hollow?: string[] } | null> {
   const projects = await makeBackup(), tree = await store.load()
   const missing: Lacking[] = [...(projects.missing ?? []), ...((await canOpen('ifc-workspace-round-clash')) ? [] : ['clashes' as const]), ...((await canOpen('ifc-workspace-cde')) ? [] : ['files' as const])]
   const site = await proofsOut(projects.projects.map((p) => p.id))
@@ -140,7 +140,7 @@ export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{
   for (const [name, b] of blobs) await add(name, b)
   zip.end(); flush()
   if (failed) throw failed
-  return { blob: new Blob(done, { type: 'application/zip' }), at: projects.at, ...(left ? { left } : {}), ...(photosLeft ? { photosLeft } : {}), ...(missing.length ? { missing } : {}), ...(hollow.length ? { hollow } : {}) }
+  return { blob: new Blob(done, { type: 'application/zip' }), at: projects.at, ...(left ? { left } : {}), ...(photosLeft ? { photosLeft } : {}), ...(site?.bare ? { photosBare: site.bare } : {}), ...(missing.length ? { missing } : {}), ...(hollow.length ? { hollow } : {}) }
 }
 
 // ── In ────────────────────────────────────────────────────────────────────────
@@ -168,7 +168,7 @@ export async function zipEntries(z: Blob): Promise<Map<string, () => Promise<Blo
   return out
 }
 
-export type FullResult = (RestoreResult & { ok: true; /** Photos of the site that were not here. */ photos?: number; /** Photos that are not whole: there was no room, or the copy came without them. */ photosLost?: number; /** With their contents. */ files: number; /** Names of the files the copy lists without their contents, and that are not here either. Absent = none. */ hollow?: string[]; /** Rounds, clashes or pictures that could not be read or did not fit. They can be made again: nothing that was decided is in them. Absent = none. */ missing?: number }) | (RestoreResult & { ok: false })
+export type FullResult = (RestoreResult & { ok: true; /** Photos of the site that were not here. */ photos?: number; /** Photos that are not whole: there was no room, or the copy came without them. */ photosLost?: number; /** The copy itself had no picture of them. */ photosBare?: number; /** This browser had no name, and signs with the one of the copy from now on. */ signs?: string; /** With their contents. */ files: number; /** Names of the files the copy lists without their contents, and that are not here either. Absent = none. */ hollow?: string[]; /** Rounds, clashes or pictures that could not be read or did not fit. They can be made again: nothing that was decided is in them. Absent = none. */ missing?: number }) | (RestoreResult & { ok: false })
 
 export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore): Promise<FullResult> {
   const bad = { ok: false, why: 'not-a-backup' } as const, full = { ok: false, why: 'no-room' } as const
@@ -222,7 +222,7 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
   tellRestored()
   const theirs = new Set(Object.values((rest.tree as CdeState | null)?.nodes ?? {}).map((n) => n?.id)), empty: string[] = []
   for (const n of Object.values(saved?.nodes ?? {})) if (n.kind === 'file' && theirs.has(n.id) && !(await store.getBlob(n.id))) empty.push(n.name)
-  return { ...r, files: put.filter((id) => !id.startsWith('view:')).length, ...(empty.length ? { hollow: empty } : {}), ...(missing ? { missing } : {}), ...(site.photos ? { photos: site.photos } : {}), ...(site.lost ? { photosLost: site.lost } : {}) }
+  return { ...r, files: put.filter((id) => !id.startsWith('view:')).length, ...(empty.length ? { hollow: empty } : {}), ...(missing ? { missing } : {}), ...(site.photos ? { photos: site.photos } : {}), ...(site.lost ? { photosLost: site.lost } : {}), ...(site.bare ? { photosBare: site.bare } : {}), ...(moved ? { signs: other } : {}) }
 }
 
 /** After the projects: each one goes with its delivery, and only when there is none here. How many could not be. */

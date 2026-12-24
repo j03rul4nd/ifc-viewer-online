@@ -15,12 +15,15 @@ const as = (lang: string, o: Intl.DateTimeFormatOptions) => (at: string): string
   return f.format(when(at))
 }
 
-export const dayText = (at: string, lang: string): string => { const s = as(lang, { weekday: 'long', day: 'numeric', month: 'long' })(at); return s.charAt(0).toLocaleUpperCase(lang) + s.slice(1) }
+export const dayText = (at: string, lang: string): string => { const s = as(lang, { weekday: 'long', day: 'numeric', month: 'long', ...(at.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' }) })(at); return s.charAt(0).toLocaleUpperCase(lang) + s.slice(1) }
 export const shortText = (at: string, lang: string): string => as(lang, { day: 'numeric', month: 'short', year: 'numeric', ...(hasHour(at) ? { hour: '2-digit', minute: '2-digit' } : {}) })(at)
 export const hourText = (at: string, lang: string): string => as(lang, { hour: '2-digit', minute: '2-digit' })(at)
 export const hoursOf = (v: Visit, lang: string): string => (!v.from || !v.to ? '' : v.from === v.to ? hourText(v.from, lang) : `${hourText(v.from, lang)} – ${hourText(v.to, lang)}`)
 
-export const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, n < 1000 ? { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 } : { style: 'unit', unit: 'kilometer', maximumFractionDigits: n < 10000 ? 1 : 0 }).format(n)
+export const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, n < 1000 ? { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 } : { style: 'unit', unit: 'kilometer', maximumFractionDigits: n < 10_000 ? 1 : 0 }).format(n < 1000 ? n : n / 1000)
+
+/** "23 min", "2 h", "3 days". */
+export const spanText = (s: number, lang: string): string => { const [n, unit] = s < 5400 ? [s / 60, 'minute'] : s < 129_600 ? [s / 3600, 'hour'] : [s / 86_400, 'day']; return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 0 }).format(Math.round(n)) }
 
 /** Where a fact comes from and how far to trust it, in one line. */
 export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
