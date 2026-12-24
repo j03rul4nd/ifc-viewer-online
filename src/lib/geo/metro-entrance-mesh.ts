@@ -335,8 +335,9 @@ function doorway(p: EntrancePlan, out: Solids, doors: Openings, ground: (x: numb
   out.quad([0, w + 0.3, z + 2.715], [1.3, w + 0.3, z + 2.715], [1.3, -w - 0.3, z + 2.715], [0, -w - 0.3, z + 2.715], [0.8, 0.8, 0.78])
   out.box(1.3, -w - 0.3, z + 2.62, 1.35, w + 0.3, z + 2.9, SIGN_BLUE)
   for (const y of [-w - 0.1, w + 0.1]) beam(out, [0, y, z + 3.25], [1.2, y, z + 2.84], 0.05, 0.05, FRAME)
-  out.box(0, w + 0.62, z + 3.28, 0.75, w + 0.68, z + 3.34, STEEL)
-  stationSign(out, 0.55, w + 0.65, z + 0.1, 0)
+  // Over the canopy: beside it the plate hid the sign from one side of the street.
+  out.box(0, w - 0.38, z + 4.06, 1, w - 0.32, z + 4.12, STEEL)
+  stationSign(out, 0.8, w - 0.35, z + 0.86, 0)
 }
 
 // ── The stairwell shader ──────────────────────────────────────────────────────
@@ -426,6 +427,11 @@ vec3 stairwell( vec3 p, vec3 ray, out vec3 glow ) {
   if ( portal > 0.5 && d.z > 0.0 ) {
     float tc = ( 2.5 - p.z ) / d.z;
     if ( tc < t && p.x + d.x * tc < LIP + 0.3 ) { t = tc; part = 6.0; }
+  }
+  // The step between the two ceilings.
+  if ( portal > 0.5 && p.x < LIP + 0.3 ) {
+    float tb = ( LIP + 0.3 - p.x ) / d.x;
+    if ( tb < t && p.z + d.z * tb > HEAD - k * 0.3 ) { t = tb; part = 4.0; }
   }
   if ( slope > 1e-4 ) {
     float tc = ( HEAD - over ) / slope;
