@@ -2457,5 +2457,11 @@
   "P05": "P05",
   "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "API 方案每月包含 {{included}} 次检查，超出后每次检查 {{perCheck}}。每个文件无论大小都算一次检查。",
   "Today": "今天",
-  "All tools": "所有工具"
+  "All tools": "所有工具",
+  "What waits for you": "等您处理的事",
+  "The most urgent goes first, and each line says why. The button takes you to the exact place.": "最紧急的排在最前，每行都说明原因。点按钮直达具体位置。",
+  "What was looked at": "检查了什么",
+  "When and what was looked at to say so. If something could not be known, it says so here.": "何时、依据什么得出这些结论。若有无法确定的内容，会在这里说明。",
+  "Bring the next version": "放入下一个版本",
+  "Drop its file here or on any page. It is compared with the one before, and what is new to decide shows in this list.": "把文件拖到这里或任意页面。系统会与上一版本比较，需要决定的事会出现在此列表中。"
 }

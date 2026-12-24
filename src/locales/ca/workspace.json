@@ -2457,5 +2457,11 @@
   "P05": "P05",
   "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "El pla API inclou {{included}} comprovacions al mes i després {{perCheck}} per comprovació. Un fitxer és una comprovació, sigui quina sigui la mida.",
   "Today": "Avui",
-  "All tools": "Totes les eines"
+  "All tools": "Totes les eines",
+  "What waits for you": "El que t’espera",
+  "The most urgent goes first, and each line says why. The button takes you to the exact place.": "El més urgent va primer, i cada línia diu per què. El botó et porta al lloc exacte.",
+  "What was looked at": "Què s’ha mirat",
+  "When and what was looked at to say so. If something could not be known, it says so here.": "Quan i què s’ha mirat per dir-ho. Si alguna cosa no s’ha pogut saber, es diu aquí.",
+  "Bring the next version": "Porta la versió següent",
+  "Drop its file here or on any page. It is compared with the one before, and what is new to decide shows in this list.": "Deixa anar el fitxer aquí o en qualsevol pàgina. Es compara amb l’anterior, i el que calgui decidir surt en aquesta llista."
 }

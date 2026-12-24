@@ -180,12 +180,16 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   const [slot, setSlot] = useState<HTMLDivElement | null>(null), searched = useClashRun(project, d.id).run, clashRun = useMemo(() => (searched ? scopeRun(searched, null, d.id).run : searched), [searched, d.id])
   const after = useKept(d), before = useKept(prev), can3d = !!after || !!before
   const tried = useRef(new Set<string>()), shooting = useRef(false), [turn, setTurn] = useState(0)
+  // Nothing new and nothing fixed in the data: what this version left to look at is its clashes, not the same list as ever.
+  const [landed, setLanded] = useState(() => first || !!param('view') || !!param('show') || round.counts.new + round.counts.fixed > 0), landing = !landed && searched === undefined
+  useEffect(() => { if (landed || searched === undefined) return; setLanded(true); if (clashRun?.causes.length) setView('clashes') }, [landed, searched, clashRun])
   /** The first thing of a list: what the 3D shows until somebody chooses. */
   const firstOf = (v: View, s: RoundState): Look | null => (v === 'model' ? kindCounts(round).flatMap(({ kind }) => round.model.changes.find((c) => c.kind === kind && c.el.g) ?? []).map(lookAtChange)[0] : v === 'problems' ? groupsOf(round, first ? 'all' : s).flatMap((g) => g.items).map(lookAtItem).find((x) => x !== null) : null) ?? null
   // The 3D never shows something of another list than the one in sight.
   const show = (l: Look | null): void => { const x = wide ? l : null; setLook(x); if (x) setSide(x.side) }
   const pickState = (s: RoundState): void => { setState(s); keep('show', s); if (mounted) show(firstOf(view, s)) }
   const pickView = (v: View): void => {
+    setLanded(true)
     setView(v); keep('view', v === 'problems' ? null : v)
     // The clashes bring their own 3D, and two at once is too much memory for a tab.
     if (v === 'clashes') { setMounted(false); setFull(false); setReady(false); setPictures(false); setTaking(null); setLook(null); tried.current.clear() } else if (mounted) show(firstOf(v, state))
@@ -220,14 +224,14 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   // On a big screen the first of the list is there without asking, once the page is quiet. A big file waits to be asked, with its size said.
   const size = Math.max(after?.size ?? 0, before?.size ?? 0), known = after !== undefined && (before !== undefined || !prev)
   useEffect(() => {
-    if (view === 'clashes' || view === 'amounts' || !wide || !known || !can3d || mounted || size > SELF_3D || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+    if (!landed || view === 'clashes' || view === 'amounts' || !wide || !known || !can3d || mounted || size > SELF_3D || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
     const t = setTimeout(() => {
       const l = firstOf(view, state)
       if (l) { setLook((was) => was ?? l); setSide(l.side); setMounted(true) }
     }, 700)
     return () => clearTimeout(t)
     // `firstOf` is of this same round, list and state.
-  }, [wide, known, can3d, mounted, size, view, round, first, state]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [wide, known, can3d, mounted, size, view, round, first, state, landed]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const found = after !== undefined && (before !== undefined || !prev), empty = found && !can3d
   return (
@@ -243,7 +247,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
           <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes'), count: changesIn(round) || undefined }, ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
           {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}
-          {view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : view === 'amounts' ? <Amounts round={round} project={project} /> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
+          {landing ? <Skeleton rows={4} /> : view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : view === 'amounts' ? <Amounts round={round} project={project} /> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
           {kept.model.failure === 'other-model' && <OtherFoot round={kept} project={project} d={d} onRemove={() => remove(project, d)} />}
         </div>
         {/* Quantities are of the whole version: no picture proves them. It waits hidden, with what it has read. */}

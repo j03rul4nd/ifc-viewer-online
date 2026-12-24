@@ -2457,5 +2457,11 @@
   "P05": "P05",
   "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "แผน API รวมการตรวจ {{included}} ครั้งต่อเดือน จากนั้นครั้งละ {{perCheck}} ไฟล์หนึ่งไฟล์นับเป็นการตรวจหนึ่งครั้ง ไม่ว่าจะมีขนาดเท่าใด",
   "Today": "วันนี้",
-  "All tools": "เครื่องมือทั้งหมด"
+  "All tools": "เครื่องมือทั้งหมด",
+  "What waits for you": "สิ่งที่รอคุณอยู่",
+  "The most urgent goes first, and each line says why. The button takes you to the exact place.": "เรื่องเร่งด่วนที่สุดอยู่บนสุด และทุกบรรทัดบอกเหตุผล ปุ่มจะพาไปยังจุดนั้นโดยตรง",
+  "What was looked at": "ตรวจดูอะไรไปแล้ว",
+  "When and what was looked at to say so. If something could not be known, it says so here.": "ดูเมื่อไรและดูอะไรจึงสรุปแบบนี้ ถ้ามีสิ่งที่บอกไม่ได้ จะบอกไว้ที่นี่",
+  "Bring the next version": "นำเวอร์ชันถัดไปมา",
+  "Drop its file here or on any page. It is compared with the one before, and what is new to decide shows in this list.": "วางไฟล์ที่นี่หรือหน้าใดก็ได้ ระบบจะเทียบกับเวอร์ชันก่อนหน้า และสิ่งที่ต้องตัดสินใจจะแสดงในรายการนี้"
 }

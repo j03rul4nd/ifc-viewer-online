@@ -41,7 +41,7 @@ import CheckoutDialog from './CheckoutDialog'
 import LockedSection from './LockedSection'
 import ContactDialog from './ContactDialog'
 import GuidedTour from './GuidedTour'
-import { TOURS, tourForPath, seenTours, markSeen, type Tour } from '../../lib/workspace-tours/tours'
+import { TODAY_TOUR, TOURS, tourForPath, seenTours, markSeen, type Tour } from '../../lib/workspace-tours/tours'
 import { useTheme, type ThemeMode } from '../../theme'
 import { singleKeys, setSingleKeys } from '../../lib/workspace/single-keys'
 import { useTx, rich } from './i18n'
@@ -166,7 +166,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     contact: (kind, ref) => setContact({ kind, ref }),
     // The project id rides in the URL; Projects reads it when it mounts.
     tour: (id) => {
-      const t = TOURS.find((x) => x.id === id)
+      const t = rounds && id === 'overview' ? TODAY_TOUR : TOURS.find((x) => x.id === id)
       if (!t) return
       const [sec, sub] = t.section.split('/')
       if (sub && sub !== 'detail') { history.pushState(null, '', `${hrefOf(sec as SectionId)}/${sub}`); dispatchEvent(new PopStateEvent('popstate')) }
@@ -212,9 +212,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
 
   const sub = path.split('/workspace/')[1]?.split('/')[1]
   const pageTour = scenario === 'loading' || scenario === 'error' || !canUse(plan, current) ? undefined
-    : tourForPath(section, section === 'projects' && sub ? 'detail' : sub)
+    : (rounds && section === 'overview' ? TODAY_TOUR : tourForPath(section, section === 'projects' && sub ? 'detail' : sub))
   // Offered once, on the first visit; after that tours wait in the account menu and in Help.
-  const offerTour = pageTour && section === 'overview' && seen.size === 0 && !tour ? pageTour : undefined
+  // Today says by itself where to look: there it is only in the menu.
+  const offerTour = pageTour && !rounds && section === 'overview' && seen.size === 0 && !tour ? pageTour : undefined
   const status = data.account.status
   // Search and quick access (./search): recents, most used and stars, kept in this browser.
   const quick = useQuickAccess()

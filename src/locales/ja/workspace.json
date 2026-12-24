@@ -2457,5 +2457,11 @@
   "P05": "P05",
   "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "API プランには月 {{included}} 件のチェックが含まれ、超過分は 1 件 {{perCheck}} です。ファイルはサイズに関係なく 1 件のチェックです。",
   "Today": "今日",
-  "All tools": "すべてのツール"
+  "All tools": "すべてのツール",
+  "What waits for you": "あなたを待っていること",
+  "The most urgent goes first, and each line says why. The button takes you to the exact place.": "最も急ぐものが先頭に並び、各行に理由が書かれています。ボタンで該当の場所へ直接移動します。",
+  "What was looked at": "確認した範囲",
+  "When and what was looked at to say so. If something could not be known, it says so here.": "いつ、何を確認したうえでの結果か。わからなかったことがあれば、ここに書かれます。",
+  "Bring the next version": "次の版を入れる",
+  "Drop its file here or on any page. It is compared with the one before, and what is new to decide shows in this list.": "ファイルをここか任意のページにドロップします。前の版と比較され、判断が必要なことがこの一覧に出ます。"
 }

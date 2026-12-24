@@ -2457,5 +2457,11 @@
   "P05": "P05",
   "The API plan includes {{included}} checks a month, then {{perCheck}} per check. One file is one check, whatever its size.": "Il piano API include {{included}} controlli al mese, poi {{perCheck}} per controllo. Un file è un controllo, qualunque sia la sua dimensione.",
   "Today": "Oggi",
-  "All tools": "Tutti gli strumenti"
+  "All tools": "Tutti gli strumenti",
+  "What waits for you": "Cosa ti aspetta",
+  "The most urgent goes first, and each line says why. The button takes you to the exact place.": "La cosa più urgente viene prima, e ogni riga dice perché. Il pulsante porta al punto esatto.",
+  "What was looked at": "Cosa è stato controllato",
+  "When and what was looked at to say so. If something could not be known, it says so here.": "Quando e cosa è stato controllato per dirlo. Se qualcosa non si è potuto sapere, è scritto qui.",
+  "Bring the next version": "Porta la versione successiva",
+  "Drop its file here or on any page. It is compared with the one before, and what is new to decide shows in this list.": "Trascina il file qui o in qualsiasi pagina. Viene confrontata con la precedente, e ciò che c’è da decidere appare in questa lista."
 }

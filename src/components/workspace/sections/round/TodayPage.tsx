@@ -176,14 +176,14 @@ export default function TodayPage({ data, actions }: SectionProps) {
       {alone && !first && <ExampleBar project={example} />}
       {blocked && <Banner tone="warn" title={r('This browser does not let us read what is kept here')}>{r('What is waiting cannot be known. A private window or its settings may be the reason.')}</Banner>}
 
-      {list.length > 0 && !making && <ol aria-label={r('What is waiting')} data-testid="today-list">{shown.map((w, i) => <Row key={w.id} w={w} first={i === 0} again={i > 0 && shown[i - 1].why === w.why} line={lineOf(w, { r, j, tx, lang, run })} drop={dropOf(w)} />)}</ol>}
+      {list.length > 0 && !making && <ol aria-label={r('What is waiting')} data-testid="today-list" data-tour="today-list">{shown.map((w, i) => <Row key={w.id} w={w} first={i === 0} again={i > 0 && shown[i - 1].why === w.why} line={lineOf(w, { r, j, tx, lang, run })} drop={dropOf(w)} />)}</ol>}
       <div role="status" className="empty:hidden flex flex-wrap items-center gap-x-3 pt-3 text-[13.5px] text-[var(--text-dim)]">{dropped && gone.includes(dropped.id) && <><span className="min-w-0 [overflow-wrap:anywhere]">{r('Taken out of Today: {{name}}. It is still in its project.', { name: dropped.title })}</span><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => { put(loadSeen().filter((x) => x !== dropped.id)); setDropped(null) }}>{r('Undo')}</Quiet></>}</div>
       {first && upload && <div className={list.length && !making ? 'mt-10' : ''}><FirstTime /></div>}
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setEvery(true)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
       {!first && reading && list.length === 0 && <Skeleton rows={3} />}
       {!first && !reading && list.length === 0 && !blocked && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{r('You have nothing pending.')}</p>}
 
-      {!first && !blocked && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]" data-testid="today-checked">
+      {!first && !blocked && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]" data-testid="today-checked" data-tour="today-checked">
         {reading
           ? <p>{reads.total ? r('Looking at the versions: {{n}} of {{of}}', { n: fmtInt(reads.total - reads.left), of: fmtInt(reads.total) }) : r('Looking at your projects…')}</p>
           : <>
