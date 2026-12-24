@@ -145,6 +145,13 @@ A mountain site is won or lost on its light, not on its triangles.
 - **Decks over a river** that carry a run (`snow-platform.ts`) rest on both banks
   and carry the same snow. A `man_made=bridge` outline with no groomed ground on it
   stays a bridge.
+- **Below the snow.** A district lower than the resort's snow line (a town down the
+  valley) keeps bare roofs, green trees and its own flats, under white peaks. Only
+  what is as small as a house gets the mountain house's look there.
+- **Winter streets.** Tarmac is cleared, pavements are trodden snow
+  (`attachTroddenSnow`): the two share a mesh and are told apart by the tone paving
+  is given. Rivers run dark between snowed banks with boulders along them
+  (`river-stones.ts`, an estimate, one draw call).
 - `?mountains=0` turns off the relief light and the painted woods, to compare.
 
 ## Facades and roofs
