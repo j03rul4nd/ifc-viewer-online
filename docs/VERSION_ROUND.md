@@ -264,7 +264,16 @@ Question: *what do I do with this one?* Main action: the first of `ReviewItem.ac
 
 **Whose crossing it is.** Four disciplines are crossed in one search, and each version is asked only about the crossings it is part of (`decide/scope.ts`, used by `openReview()`). One between two others is counted (`Checked.clashes.others`) and said at the end. A crossing is asked in two reviews and decided once: the log belongs to the project.
 
-**The picture of a crossing.** The camera goes where the two meet, as near as the smaller one needs, and the smaller one is drawn over what hides it (`setSpotlight`, `through`). Elements spread over the whole building fill the picture.
+**The picture of a crossing** (`src/lib/crossing/`). Both elements are always seen, each in its colour, with a red line where their surfaces cut each other.
+
+- The library only fades the building. The two are our own meshes in a fixed order (`layer.ts`): it paints in another thread, drops `transparent: true` when the opacity is 1 and then draws by the age of the paint, so the small one could end under the big one, or not, depending on what had been on the screen before.
+- Where to look from is measured (`see.ts`): the two are drawn very small from about 60 places and the dots of each one are counted. If the big one hides the small one from all of them, it is see-through, and the line under the 3D says so. The other elements of the same cause are painted fainter, and count as something in the way.
+- `set-viewpoint { across }` answers `how` (which one is see-through), `share` (part of the picture of each one) and `apart` (as drawn, they do not touch there; it is said under the 3D). With `prepare` it only makes the picture ready: the one of the next card, while this one is read. `wipe` takes the colours away and leaves the building.
+- If one of the two has no shape or is not in its model, it is said and no picture is kept with the issue.
+- The scene follows the theme (`theme`). `screenshot { paper, models }` is always light: it is what is printed and sent.
+- With the 3D in focus, the keys of the page go on working (`useFrameKeys`).
+
+Elements spread over the whole building fill the picture.
 
 **The search nobody asks for.** When everything that was dropped is in, `clash/alone.ts` starts one search for each project, with the last version that arrived. It never starts when it could choke the computer; then the end of the review says "What was checked is decided" and its main button is the search.
 

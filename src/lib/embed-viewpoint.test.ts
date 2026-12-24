@@ -94,23 +94,6 @@ it('an element deleted, without a shape or nowhere is told apart', async () => {
   expect(none.f.setCameraLookAt).not.toHaveBeenCalled(); expect(none.f.setSpotlight).toHaveBeenCalledWith(null)
   await expect(showAcross(none.v, none.f, { models: both([], []), look: 'other' })).rejects.toThrow('No model')
 })
-it('a clash: two colours, both in sight, and the camera where they meet and not on the whole slab', async () => {
-  const s = scene({ ids: { old: { a: 1 }, new: { a: 7 } }, boxAt: { old: 0, new: 1 } })
-  // They share x 1..2; the point is at the edge, in IFC axes (y up is z up).
-  const models = [{ modelId: 'old', globalIds: ['a'], color: '#111111' }, { modelId: 'new', globalIds: ['a'], color: '#222222' }]
-  await showAcross(s.v, s.f, { models, look: 'old', around: { at: [1.5, -1, 1], reach: 0.5 } })
-  expect(s.target()).toEqual({ x: 1.5, y: 1, z: 1 })
-  expect(s.f.setSpotlight).toHaveBeenCalledWith([{ modelId: 'old', ids: [1], color: '#111111' }, { modelId: 'new', ids: [7], color: '#222222' }])
-  expect(s.setVisible).toHaveBeenCalledTimes(2)
-  // A point where they are not: the two of them whole.
-  expect((await showAcross(s.v, s.f, { models, look: 'old', around: { at: [900, 0, 0], reach: 0.5 } })).models.map((m) => m.away)).toEqual([true, true]); expect(s.target().x).toBe(1.5); expect(s.target().y).toBe(1)
-})
-it('a small one inside a big one is drawn over it; of two alike, neither', async () => {
-  const s = scene({ ids: { old: { a: 1 }, new: { a: 7 } }, boxAt: { old: 0, new: 1 } })
-  s.f.getElementsBox.mockImplementation(async (_ids: number[], m: string) => ({ min: { x: m === 'old' ? 0 : 1, y: 0, z: 0 }, max: { x: m === 'old' ? 32 : 3, y: 2, z: 2 } }))
-  await showAcross(s.v, s.f, { models: [{ modelId: 'old', globalIds: ['a'] }, { modelId: 'new', globalIds: ['a'] }], look: 'old', around: { at: [1.5, -1, 1], reach: 0.5 } })
-  expect(s.f.setSpotlight).toHaveBeenCalledWith([{ modelId: 'old', ids: [1] }, { modelId: 'new', ids: [7], through: true }])
-})
 it('paints the parts of a stair with it', async () => {
   const s = scene({ ids: { old: {}, new: { a: 7 } }, parts: [8, 9] })
   await showAcross(s.v, s.f, { models: both(['a'], []), look: 'new' })

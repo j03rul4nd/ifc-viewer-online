@@ -3863,7 +3863,8 @@ export default function App() {
           break
         }
         case 'ifcviewer:screenshot':
-          void respond(() => viewerApiRef.current?.takeSnapshot() ?? '')
+          // `paper`: a picture to print or send, light whatever the page is, once the scene is whole.
+          void respond(async () => (typeof msg.paper === 'string' && viewerApiRef.current ? (await import('./lib/embed-viewpoint')).takeOnPaper(viewerApiRef.current, msg.paper, Array.isArray(msg.models) ? msg.models.filter((m): m is string => typeof m === 'string') : []) : viewerApiRef.current?.takeSnapshot() ?? ''))
           break
         case 'ifcviewer:get-stats':
           void respond(() => {

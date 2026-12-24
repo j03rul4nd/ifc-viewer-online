@@ -13,7 +13,7 @@ import { localCdeStore } from '../../../../../lib/workspace/cde/store'
 import type { AcrossModels, FoundInModel } from '../../../../../lib/embed-viewpoint'
 import type { CameraViewpoint } from '../../../../../types'
 import { useViewer } from '../../../studio/useViewer'
-import { PAPER, PATIENCE_MS, sceneSrc, toJpeg } from './scene'
+import { FOCUS_RING, hotOf, PAPER, paperOf, PATIENCE_MS, sceneSrc, toJpeg, useFrameKeys, useSceneTheme } from './scene'
 import { useV } from './strings'
 
 export interface RoundTarget { now: string[]; before: string[] }
@@ -50,7 +50,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
   /** The scene as it was, on top while the versions take turns under it: what the person looks at never blinks. */
   const [still, setStill] = useState<string | null>(null)
 
-  const props = useRef(p); props.current = p
+  const theme = useSceneTheme(), ring = useFrameKeys(frame, ready), props = useRef({ ...p, theme }); props.current = { ...p, theme }
   const s = useRef({
     alive: true,
     load: { ...load },
@@ -58,6 +58,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
     /** The version the camera is placed for, and the target it went to. */
     at: null as RoundSideName | null, target: null as string | null,
     told: false, queued: false,
+    paper: '',
     chain: Promise.resolve() as Promise<unknown>,
     open: (() => {}) as () => void,
     opened: null as Promise<void> | null,
@@ -104,6 +105,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
     if (s.alive) setStill(url ?? null)
   }, [s, send])
 
+  const dress = useCallback(async (): Promise<void> => { const paper = paperOf(props.current.theme); if (s.paper !== paper) { s.paper = paper; await send('set-background', { background: paper }) } }, [s, send])
   const open = useCallback(async (side: RoundSideName): Promise<boolean> => {
     if (s.load[side] !== 'idle') return s.load[side] === 'ready'
     const file = props.current[side]!.file
@@ -118,19 +120,19 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
     const first = !s.at
     s.model[side] = r.modelId
     if (first) {
-      await send('set-background', { background: PAPER })
+      await dress()
       await send('view', { preset: 'iso', scope: 'all', fill: 0.8, animate: false })
       s.at = side
     } else await only(s.at!)
     mark(side, 'ready')
     return true
-  }, [s, send, mark, only, freeze])
+  }, [s, send, mark, only, freeze, dress])
 
   const across = useCallback(async (t: RoundTarget | null, look: RoundSideName, how: Pick<AcrossModels, 'refit'> & { keep?: boolean }): Promise<Seen> => {
     const here = SIDES.filter((x) => s.model[x])
     const q: AcrossModels = {
-      models: here.map((x) => ({ modelId: s.model[x]!, globalIds: idsOf(t, x), ...(x === 'before' && props.current.shift ? { shift: props.current.shift } : {}) })),
-      look: s.model[look]!,
+      models: here.map((x) => ({ modelId: s.model[x]!, globalIds: idsOf(t, x), ...(props.current.theme === 'dark' ? { color: hotOf('dark') } : {}), ...(x === 'before' && props.current.shift ? { shift: props.current.shift } : {}) })),
+      look: s.model[look]!, theme: props.current.theme,
       ...(how.keep && s.at ? { from: s.model[s.at]!, refit: how.refit } : {}),
     }
     const r = await send('set-viewpoint', { across: q })
@@ -149,20 +151,21 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
     if (side === 'before' || (target && !target.now.length && target.before.length) || s.load.after !== 'ready') await open('before')
     if (!s.alive) return
     if (!s.model[side]) { tell(); return }
+    await dress()
     if (s.at !== side) await only(side)
     let now = await across(target, side, { keep: key === s.target || !target, refit: !had && s.load.before === 'ready' })
     // The list says it is here and it is not: the version before can still say where it was.
     if (target?.before.length && !now.after?.drawn && s.load.before === 'idle' && await open('before')) now = await across(target, side, {})
     s.target = key
     if (s.alive) { setSeen({ key, seen: now }); tell() }
-  }, [s, open, only, across])
+  }, [s, open, only, across, dress])
 
   const key = keyOf(p.target)
   useEffect(() => {
     if (s.queued) return
     s.queued = true
     void enqueue(async () => { s.queued = false; await sync() }, undefined)
-  }, [s, enqueue, sync, p.side, key])
+  }, [s, enqueue, sync, p.side, key, theme])
 
   useImperativeHandle(ref, () => ({
     shoot: (t) => enqueue<{ before?: string; after?: string }>(async () => {
@@ -178,7 +181,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
           const got = await across(t, x, {})
           // Nothing to point at: no picture is better than one of somewhere else.
           if (!got.before?.drawn && !got.after?.drawn) break
-          const url = await toJpeg((await send('screenshot')).data)
+          const url = await toJpeg((await send('screenshot', { paper: PAPER, models: [s.model[x]!] })).data)
           if (url) out[x] = url
         }
         if (!s.alive) return {}
@@ -227,8 +230,9 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
         </div>}
         <p role="status" className={`m-0 min-h-[18px] min-w-0 flex-1 basis-[200px] text-[12.5px] leading-[18px] text-[var(--text-dim)] ${cover && !(still && !wrong && state === 'ready') ? 'opacity-0' : ''}`}>{wrong || wait || found}</p>
       </div>
-      <div className="relative flex-1 min-h-[260px] overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]">
+      <div className="relative flex-1 min-h-[260px] scroll-my-[80px] overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]">
         <iframe ref={frame} title={mine?.file.name ?? v('Version shown')} src={src} className="absolute inset-0 w-full h-full border-0" />
+        {ring && <span aria-hidden className={`${FOCUS_RING} z-[1]`} />}
         {cover && still && !wrong && state === 'ready' ? <img src={still} alt="" className="absolute inset-0 w-full h-full object-cover" /> : cover && (
           <div aria-hidden className="absolute inset-0 grid place-items-center p-6 text-center text-[13px] text-[var(--text-dim)] bg-[var(--surface-2)]">
             <span className="inline-flex items-center gap-2 max-w-full">{!wrong && <Loader2 size={16} className="shrink-0 motion-safe:animate-spin" />}<span className="min-w-0 break-words">{cover}</span></span>

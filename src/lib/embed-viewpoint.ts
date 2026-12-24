@@ -8,7 +8,7 @@ import { fitPose, PRESET_VIEW, type FitView } from './camera-framing'
 import { clippingPlanesFromCuts, currentSceneDatum, cutsFromClippingPlanes, sceneUpFor, shiftViewpoint } from './bcf-viewpoint'
 import { fromIfcAxes } from './measure/measure-math'
 
-type Cam = Pick<ViewerHandle, 'getCameraViewpoint' | 'setCameraViewpoint' | 'getSectionPlanes' | 'applySectionPlanes' | 'takeSnapshot'>
+export type Cam = Pick<ViewerHandle, 'getCameraViewpoint' | 'setCameraViewpoint' | 'getSectionPlanes' | 'applySectionPlanes' | 'takeSnapshot'>
 type Finder = Pick<ViewerAPI, 'findElements' | 'clearSelection' | 'setSpotlight' | 'getElementsBox' | 'setCameraLookAt'>
 
 const MAX_SHOWN = 3000
@@ -70,6 +70,8 @@ export interface ModelTarget {
   shift?: readonly [number, number, number]
   /** Its own colour, when there are two to tell apart. The same model can come twice, with one each. */
   color?: string
+  /** With `around`: the other ones of the same decision, in the same colour and fainter. */
+  more?: string[]
 }
 export interface AcrossModels {
   models: ModelTarget[]
@@ -80,16 +82,22 @@ export interface AcrossModels {
   /** With `from`: goes to the elements anyway when the ones of `look` are out of the picture. */
   refit?: boolean
   /**
-   * Two elements that cross, seen at once: the camera goes to where they meet and
-   * not to all of them (a slab is as big as the building). `at`: metres, IFC axes, in the
-   * file's own coordinates; `reach`: how much of them to show around it, metres.
+   * Two elements that cross, seen at once: the camera goes to where they meet, on the
+   * side from which both are seen (./crossing). `at`: metres, IFC axes, in the file's
+   * own coordinates; `reach`: further from it than this, metres, it is not where it was measured.
    */
   around?: { at: readonly [number, number, number]; reach: number }
+  /** With `around`: only makes it ready, nothing moves. */
+  prepare?: boolean
+  /** The rest of the building for a light page or for a dark one. Without it, as always. */
+  theme?: 'light' | 'dark'
+  /** Nothing painted and nothing else: the next one is not ready, and this one is not it. */
+  wipe?: boolean
 }
 /** `drawn` is false when none of the elements found has a shape. */
 export interface FoundInModel { modelId: string; found: number; of: number; drawn: boolean; /** With `around`: it is drawn, but not there. Its model is out of place in the scene. */ away?: boolean }
 
-type AcrossFinder = Finder & Pick<ViewerAPI, 'getModelBounds' | 'getModelCoordination' | 'getFragmentsModel' | 'waitForModelIdle'>
+export type AcrossFinder = Finder & Pick<ViewerAPI, 'getModelBounds' | 'getModelCoordination' | 'getFragmentsModel' | 'waitForModelIdle' | 'drawingHost'>
 type Box = { min: Vec3Like; max: Vec3Like }
 /** What is needed of the fragments model, which the viewer hands out untyped. */
 type Parts = { getItemsChildren(ids: number[]): Promise<number[]>; setVisible(ids: number[], visible: boolean): Promise<void> } | null
@@ -117,11 +125,8 @@ async function locate(finder: AcrossFinder, m: ModelTarget): Promise<{ found: nu
 const FILL_ACROSS = 0.32
 /** Elements all over the building have nothing around them to show: they fill the picture as the building would. */
 const FILL_WHOLE = 0.85
-const long = (b: Box): number => Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)
-export const fillOf = (box: Box, building: Box | null): number => Math.min(FILL_WHOLE, Math.max(FILL_ACROSS, building && long(building) > 0 ? (FILL_WHOLE * long(box)) / long(building) : 0))
-/** Closer for a crossing: what matters is where two elements meet. */
-const FILL_AROUND = 0.45
-const CLOSEST = 0.8
+export const longSide = (b: Box): number => Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)
+export const fillOf = (box: Box, building: Box | null): number => Math.min(FILL_WHOLE, Math.max(FILL_ACROSS, building && longSide(building) > 0 ? (FILL_WHOLE * longSide(box)) / longSide(building) : 0))
 /** Metres: a door handle is framed as if it were this big, or nothing around it would show. */
 const LEAST = 2
 
@@ -135,7 +140,7 @@ export function viewTowards(box: Box, building: Box | null): FitView {
   return { azimuthDeg: (Math.atan2(side('z'), side('x')) * 180) / Math.PI, elevationDeg: PRESET_VIEW.iso.elevationDeg }
 }
 
-function atLeast(b: Box): Box {
+export function atLeast(b: Box): Box {
   const grow = Math.max(0, LEAST - Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)) / (2 * Math.sqrt(3)), g = { x: grow, y: grow, z: grow }
   return { min: minus(b.min, g), max: plus(b.max, g) }
 }
@@ -152,6 +157,10 @@ function inPicture(box: Box, cam: NonNullable<ReturnType<Cam['getCameraViewpoint
 
 /** Paints each model's elements with the rest faded, from one camera for all of them. Answers when it is drawn. */
 export async function showAcross(viewer: Cam, finder: AcrossFinder, q: AcrossModels): Promise<{ models: FoundInModel[] }> {
+  const crossing = q.around || q.theme || q.wipe ? await import('./crossing/show') : null
+  if (crossing && q.around) return crossing.showCrossing(viewer, finder, q)
+  crossing?.hideCrossing(finder)
+  if (q.wipe) { await finder.setSpotlight([]); return { models: [] } }
   const off = new Map(q.models.map((m) => {
     const [x, y, z] = m.shift ?? [0, 0, 0]
     return [m.modelId, minus(fromIfcAxes({ x, y, z }), finder.getModelCoordination(m.modelId) ?? { x: 0, y: 0, z: 0 })] as const
@@ -170,19 +179,7 @@ export async function showAcross(viewer: Cam, finder: AcrossFinder, q: AcrossMod
     go = !!q.refit && !!cam && !!box && !inPicture(movedBox(box, minus({ x: 0, y: 0, z: 0 }, d)), cam)
   }
   const cam = viewer.getCameraViewpoint()
-  let boxes = parts.flatMap((p, i) => (p.box ? [movedBox(p.box, minus(off.get(q.models[i].modelId)!, look))] : []))
-  const away = new Set<number>()
-  if (q.around && boxes.length) {
-    const [x, y, z] = q.around.at, c = minus(fromIfcAxes({ x, y, z }), look),
-      // A thin profile in a long wall: as near as the smaller one needs.
-      r = Math.min(q.around.reach, Math.max(CLOSEST, Math.min(...boxes.map(long)))), near = { min: minus(c, { x: r, y: r, z: r }), max: plus(c, { x: r, y: r, z: r }) }
-    const cut = (b: Box): Box => ({ min: { x: Math.max(b.min.x, near.min.x), y: Math.max(b.min.y, near.min.y), z: Math.max(b.min.z, near.min.z) }, max: { x: Math.min(b.max.x, near.max.x), y: Math.min(b.max.y, near.max.y), z: Math.min(b.max.z, near.max.z) } })
-    const some = (b: Box): boolean => b.min.x <= b.max.x && b.min.y <= b.max.y && b.min.z <= b.max.z
-    parts.forEach((p, i) => { if (p.box && !some(cut(movedBox(p.box, minus(off.get(q.models[i].modelId)!, look))))) away.add(i) })
-    const seen = boxes.map(cut).filter(some)
-    // An element that is not near the point at all is not where the crossing was measured: then all of them.
-    if (seen.length === boxes.length) boxes = seen
-  }
+  const boxes = parts.flatMap((p, i) => (p.box ? [movedBox(p.box, minus(off.get(q.models[i].modelId)!, look))] : []))
   if (go && cam && boxes.length) {
     const of = (f: (...n: number[]) => number, k: 'min' | 'max'): Vec3Like => ({ x: f(...boxes.map((b) => b[k].x)), y: f(...boxes.map((b) => b[k].y)), z: f(...boxes.map((b) => b[k].z)) })
     viewer.applySectionPlanes([])
@@ -190,16 +187,26 @@ export async function showAcross(viewer: Cam, finder: AcrossFinder, q: AcrossMod
     // Always the building of the first model, or the two versions could be seen from different corners.
     const b = finder.getModelBounds(q.models[0].modelId), half = b && { x: b.size.x / 2, y: b.size.y / 2, z: b.size.z / 2 }
     const building = b && half ? movedBox({ min: minus(b.center, half), max: plus(b.center, half) }, minus(off.get(q.models[0].modelId)!, look)) : null
-    const pose = fitPose(atLeast(box), viewTowards(box, building), cam.fovDeg, cam.aspect ?? 1.6, q.around ? FILL_AROUND : fillOf(box, building))
+    const pose = fitPose(atLeast(box), viewTowards(box, building), cam.fovDeg, cam.aspect ?? 1.6, fillOf(box, building))
     finder.setCameraLookAt(pose.position, pose.target, false)
   }
 
   // Rooms start hidden: one that is asked for has to show.
-  for (const [i, m] of q.models.entries()) if ((q.around || m.modelId === q.look) && parts[i].ids.length) await (finder.getFragmentsModel(m.modelId) as Parts)?.setVisible(parts[i].ids, true)
-  // A fixing inside a wall is not seen through the wall: the smaller of the two is drawn over it.
-  const bulk = parts.map((p) => (p.box ? long(p.box) : 0)), small = q.around && bulk.length === 2 && bulk[0] > 0 && bulk[1] > 0 && Math.max(...bulk) > 1.5 * Math.min(...bulk) ? (bulk[0] <= bulk[1] ? 0 : 1) : -1
+  for (const [i, m] of q.models.entries()) if (m.modelId === q.look && parts[i].ids.length) await (finder.getFragmentsModel(m.modelId) as Parts)?.setVisible(parts[i].ids, true)
   // Faded too where the element is missing: the place where it was is the answer.
-  await finder.setSpotlight(parts.some((p) => p.ids.length) ? q.models.map((m, i) => ({ modelId: m.modelId, ids: parts[i].ids, ...(m.color ? { color: m.color } : {}), ...(i === small ? { through: true } : {}) })) : null)
-  for (const id of q.around ? new Set(q.models.map((m) => m.modelId)) : [q.look]) await finder.waitForModelIdle(id, 8000)
-  return { models: parts.map((p, i) => ({ modelId: q.models[i].modelId, found: p.found, of: p.of, drawn: !!p.box, ...(away.has(i) ? { away: true } : {}) })) }
+  await finder.setSpotlight(parts.some((p) => p.ids.length) ? q.models.map((m, i) => ({ modelId: m.modelId, ids: parts[i].ids, ...(m.color ? { color: m.color } : {}) })) : null)
+  if (q.theme) (await import('./crossing/layer')).dress(finder, q.theme)
+  await finder.waitForModelIdle(q.look, 8000)
+  return { models: parts.map((p, i) => ({ modelId: q.models[i].modelId, found: p.found, of: p.of, drawn: !!p.box })) }
+}
+
+/** A picture on paper, light also when the page is dark, once what is in sight has arrived. */
+export async function takeOnPaper(v: ViewerAPI, paper: string, models: readonly string[]): Promise<string> {
+  const { scene } = v.drawingHost(), { dressed, dress } = await import('./crossing/layer'), was = dressed(v)
+  for (const m of models) await v.waitForModelIdle(m, 8000)
+  if (was !== 'dark') return v.takeSnapshot()
+  const { Color } = await import('three'), back = scene.background
+  scene.background = new Color(paper); dress(v, 'light')
+  // In one go: what the person looks at does not blink.
+  try { return v.takeSnapshot() } finally { scene.background = back; dress(v, 'dark') }
 }
