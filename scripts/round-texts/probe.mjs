@@ -200,10 +200,12 @@ export function probe({ phone }) {
 /** What the keyboard finds: every control before it is reached, to compare. */
 export function rest() {
   const look = (e, s = getComputedStyle(e)) => [s.outlineStyle === 'none' ? '' : `${s.outlineWidth} ${s.outlineColor}`, s.boxShadow, s.borderColor, s.backgroundColor, s.textDecorationLine].join('|')
-  document.activeElement?.blur?.(); window.__steps = new Map()
+  // Where a dialog put it is where it starts.
+  const at = document.activeElement; at?.blur?.(); window.__steps = new Map()
   const all = [...document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex="0"]')]
   window.__rest = new Map(all.map((e) => [e, [look(e), look(e, getComputedStyle(e, '::before')), e.parentElement ? look(e.parentElement) : '', e.nextElementSibling ? look(e.nextElementSibling) : ''].join('~')]))
   window.__look = (e) => [look(e), look(e, getComputedStyle(e, '::before')), e.parentElement ? look(e.parentElement) : '', e.nextElementSibling ? look(e.nextElementSibling) : ''].join('~')
+  if (at && at !== document.body) at.focus()
 }
 /** Where the keyboard is now. `fault`: it cannot be seen there. */
 export function reached() {
