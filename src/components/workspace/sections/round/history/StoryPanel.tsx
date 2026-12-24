@@ -49,19 +49,30 @@ function useBeside(opener: HTMLElement | null): CSSProperties | null {
   return at
 }
 
-export default function StoryPanel({ project: p, stream, at, g, onClose }: { project: Project; stream: string; at: string; g: string; onClose: () => void }) {
+const sameHead = (a: Told | undefined, b: Told): boolean => !!a && !a.since && !b.since && a.step.label === b.step.label && !a.step.deliveryId === !b.step.deliveryId && shortDay(a.step.at) === shortDay(b.step.at)
+
+export default function StoryPanel({ project: p, stream, at, g, unseen, onClose }: { project: Project; stream: string; at: string; g: string; unseen?: true; onClose: () => void }) {
   const h = useH(), r = useR(), lang = wsLocale(), said: Said = { h, r, lang }, text = useRevisionText(), title = useId(), box = useRef<HTMLDivElement>(null), close = useRef(onClose), [opener] = useState(() => document.activeElement as HTMLElement | null)
   const { now: making, ended } = useMaking(), decided = useDecisionsChanged(), issues = useIssues(), [got, set] = useState<{ of: string; story: Story | null | 'failed' }>(), of = `${stream}|${at}|${g}`
   const beside = useBeside(opener)
   close.current = onClose
   useEffect(() => {
     const c = new AbortController()
-    void readStory({ project: p, stream, g, at, making, signal: c.signal }).then((story) => { if (!c.signal.aborted) set({ of, story }) }, () => { if (!c.signal.aborted) set({ of, story: 'failed' }) })
+    void readStory({ project: p, stream, g, at, making, ...(unseen ? { unseen } : {}), signal: c.signal }).then((story) => { if (!c.signal.aborted) set({ of, story }) }, () => { if (!c.signal.aborted) set({ of, story: 'failed' }) })
     return () => c.abort()
-  }, [p, stream, g, at, of, making, ended, decided, issues])
+  }, [p, stream, g, at, unseen, of, making, ended, decided, issues])
   useEffect(() => {
     box.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
-    const key = (e: KeyboardEvent): void => { if (e.key === 'Escape' && !document.querySelector('[aria-modal="true"][aria-labelledby]')) { e.stopPropagation(); close.current() } }
+    // It can be opened from a dialog, and then its keys are not of the dialog that is under it. One that is over it has its own.
+    const from = opener?.closest('[aria-modal="true"][aria-labelledby]'), over = (): boolean => [...document.querySelectorAll('[aria-modal="true"][aria-labelledby]')].some((x) => x !== from)
+    const key = (e: KeyboardEvent): void => {
+      if (over()) return
+      if (e.key === 'Escape') { e.stopPropagation(); close.current(); return }
+      if (e.key !== 'Tab' || !from || !box.current?.contains(document.activeElement)) return
+      e.stopPropagation()
+      const all = [...box.current.querySelectorAll<HTMLElement>('button')], end = e.shiftKey ? all[0] : all[all.length - 1]
+      if (document.activeElement === end || !all.includes(document.activeElement as HTMLElement)) { e.preventDefault(); (e.shiftKey ? all[all.length - 1] : all[0]).focus() }
+    }
     addEventListener('keydown', key, true)
     return () => { removeEventListener('keydown', key, true); if (opener?.isConnected) opener.focus({ preventScroll: true }) }
   }, [opener])
@@ -115,9 +126,10 @@ export default function StoryPanel({ project: p, stream, at, g, onClose }: { pro
           : story.twice ? <p className="py-4 text-[14px] leading-[1.5]">{h('This element has no story of its own: in {{label}} its identifier is on several elements, and nobody can say which one each thing is about.', { label: story.twice.label })}</p>
             : <ol>{lines.map((t, i) => (
               <Stop key={t.key} last={i === lines.length - 1} mark={t.step.kind === 'gap' ? 'gap' : t.step.kind === 'quiet' ? 'small' : 'full'}>
-                <div className="py-2.5 text-[13.5px] leading-[1.45] [overflow-wrap:anywhere]" data-kind={t.step.kind}>
-                  <p className="text-[12.5px] text-[var(--text-dim)]"><span className="font-medium text-[var(--text)]">{t.since ? `${t.since.label} – ${t.step.label}` : t.step.label}</span> {t.step.deliveryId ? shortDay(t.step.at) : `· ${h('a version that was taken away')} · ${shortDay(t.step.at)}`}</p>
-                  <div className="mt-0.5">{body(t.step)}</div>{fill(t)}
+                <div className="pt-2.5 pb-2 text-[13.5px] leading-[1.45] [overflow-wrap:anywhere]" data-kind={t.step.kind}>
+                  {/* Several things of one version and one day: said once, on the first. */}
+                  <p className={sameHead(lines[i - 1], t) ? 'sr-only' : 'mb-0.5 text-[12.5px] text-[var(--text-dim)]'}><span className="font-medium text-[var(--text)]">{t.since ? `${t.since.label} – ${t.step.label}` : t.step.label}</span> {t.step.deliveryId ? shortDay(t.step.at) : `· ${h('a version that was taken away')} · ${shortDay(t.step.at)}`}</p>
+                  <div>{body(t.step)}</div>{fill(t)}
                 </div>
               </Stop>
             ))}</ol>}

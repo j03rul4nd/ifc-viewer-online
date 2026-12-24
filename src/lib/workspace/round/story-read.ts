@@ -9,6 +9,7 @@ import { runBefore, trendOf } from '../decide/open'
 import { allIssues } from '../issues/store'
 import { officialOf } from '../projects/lines'
 import type { Project } from '../projects/model'
+import type { ModelSnapshot } from '../../compare/types'
 import { loadClashRun } from '../round-clash/store'
 import type { ClashRun } from '../round-clash/types'
 import { matchElements } from './elements'
@@ -25,8 +26,10 @@ const MAX_KEPT = 24
 const MAX_OPENED = 12
 function keep<T>(m: Map<string, T>, k: string, v: T): T { m.set(k, v); for (const x of m.keys()) { if (m.size <= MAX_KEPT) break; m.delete(x) } return v }
 
+function tally(s: ModelSnapshot): ReadonlyMap<string, number> { const m = new Map<string, number>(); for (const e of s.elements) if (e.globalId) m.set(e.globalId, (m.get(e.globalId) ?? 0) + 1); return m }
+
 /** Null when it was stopped. */
-export async function readStory(o: { project: Project; stream: string; g: string; at: string; making?: ReadonlySet<string>; signal?: AbortSignal }): Promise<Story | null> {
+export async function readStory(o: { project: Project; stream: string; g: string; at: string; unseen?: true; making?: ReadonlySet<string>; signal?: AbortSignal }): Promise<Story | null> {
   const { project: p, signal } = o, chain = chainOf(p, o.stream), start = chain.findIndex((d) => d.id === o.at), rounds = new Map<string, Round>()
   for (const d of chain) { const r = await getRound(d.id); if (r) rounds.set(d.id, r); if (signal?.aborted) return null }
 
@@ -34,11 +37,14 @@ export async function readStory(o: { project: Project; stream: string; g: string
   const times = new Map<string, (g: string) => number>(), via = new Map<string, Way>()
   const doubt = chain.flatMap((d, i) => { if (!i) return []; const r = rounds.get(d.id), read = !!r && !r.model.failure && !isStale(p, r); return !read || !speaksForAll(r) || hasNameless(r) ? [{ i, match: read && !speaksForAll(r) }] : [] })
     .sort((a, b) => Math.abs(a.i - start) - Math.abs(b.i - start)).slice(0, MAX_OPENED)
+  // Where it was pressed, when nobody has seen it there.
+  if (o.unseen && start >= 0 && !counts.has(o.at)) { const s = await getSnapshot(o.at); if (s) keep(counts, o.at, tally(s)) }
+  if (o.unseen) { const m = counts.get(o.at); if (m) times.set(o.at, (g) => m.get(g) ?? 0) }
   for (const { i, match } of doubt) {
     const two = [chain[i - 1].id, chain[i].id], key = two.join('>')
     const need = two.some((id) => !counts.has(id)) || (match && !ways.has(key)), snaps = need ? [await getSnapshot(two[0]), await getSnapshot(two[1])] : []
     if (signal?.aborted) return null
-    snaps.forEach((s, k) => { if (!s) return; const m = new Map<string, number>(); for (const e of s.elements) if (e.globalId) m.set(e.globalId, (m.get(e.globalId) ?? 0) + 1); keep(counts, two[k], m) })
+    snaps.forEach((s, k) => { if (s) keep(counts, two[k], tally(s)) })
     if (match && !ways.has(key) && snaps[0] && snaps[1]) {
       const els = matchElements({ before: snaps[0], after: snaps[1], failedBefore: new Set(), failsNow: new Set(), failure: null }), now = new Map<string, string>(), was = new Map<string, string>()
       for (const e of snaps[0].elements) { const x = e.globalId ? els.now(e.globalId) : null; if (x?.at === 'here' && x.ids.length === 1) now.set(e.globalId!, x.ids[0]) }

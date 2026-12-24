@@ -66,6 +66,8 @@ export interface StoryInput extends ModelFacts {
   project: Project; stream: string; g: string
   /** The version it was pressed in. */
   at: string
+  /** Nobody has seen it in that version (it comes from an issue): only what is known says that it is there. */
+  unseen?: true
   rounds: ReadonlyMap<string, Round>
   /** Being compared right now. */
   making?: ReadonlySet<string>
@@ -163,7 +165,8 @@ export function storyOf(o: StoryInput): Story {
 
   // It may have been pressed among the deleted ones: then it was in the version before, and not in this one.
   const r0 = roundOf(start), dead = !!r0 && !closed(start) && (r0.model.changes.some((c) => c.kind === 'removed' && c.el.g === o.g) || r0.items.some((x) => x.state === 'gone' && x.el?.g === o.g))
-  places[start] = { g: o.g, here: !dead }
+  const named = (): boolean => !!r0 && !closed(start) && (r0.model.changes.some((c) => c.kind !== 'removed' && c.el.g === o.g) || r0.items.some((x) => x.el?.g === o.g && (x.state === 'new' || x.state === 'same'))), n0 = o.times?.get(chain[start].id)?.(o.g)
+  places[start] = { g: o.g, here: dead ? false : !o.unseen || named() ? true : n0 === undefined ? null : n0 > 0 }
   for (let i = start; i > 0; i--) places[i - 1] = seen(i, 'back', places[i])
   for (let i = start + 1; i < chain.length; i++) places[i] = seen(i, 'on', places[i - 1])
   if (places[0].here) steps.push({ ...base(0), kind: 'appeared', first: true })

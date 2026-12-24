@@ -144,6 +144,14 @@ describe('made by hand', () => {
   it('from before La Ronda: every step is a gap that can be filled, except where it was pressed', () => {
     expect(tell(3, [], 'A', 3).map((s) => [s.label, s.kind, s.kind === 'gap' && s.fill])).toEqual([['v2', 'gap', 'compare'], ['v3', 'gap', 'compare']])
   })
+  it('an element of an issue that nobody has seen in the version it is pressed in is never said to be the same', () => {
+    const rounds = [round(1, []), round(2, []), round(3, [])], unseen = true as const
+    // Nobody knows, or the model says that it is not there: no step says "no change".
+    for (const times of [undefined, new Map([['d2', () => 0]])]) expect(tell(3, rounds, 'NOBODY', 2, { unseen, times }).filter((x) => x.kind === 'quiet' || x.kind === 'appeared'), String(!!times)).toEqual([])
+    // The model says that it is, or a round names it: as from the 3D.
+    expect(short(tell(3, rounds, 'A', 2, { unseen, times: new Map([['d2', () => 1]]) }))).toEqual(['v1 appeared', 'v2 quiet', 'v3 quiet'])
+    expect(short(tell(3, [rounds[0], round(2, [change('moved', 'A')]), rounds[2]], 'A', 2, { unseen }))).toEqual(['v1 appeared', 'v2 changed', 'v3 quiet'])
+  })
   it('a hundred versions in a moment', () => {
     const rounds = Array.from({ length: 100 }, (_, i) => round(i + 1, i ? Array.from({ length: 5000 }, (_, k) => change('moved', `g${k}`)) : [])), t = performance.now()
     expect(tell(100, rounds, 'g4999', 50)).toHaveLength(100); expect(tell(100, rounds, 'A', 100).filter((s) => s.kind === 'quiet')).toHaveLength(99)
