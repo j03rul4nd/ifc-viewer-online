@@ -16,7 +16,10 @@
     "searchPerson": "marta",
     "searchFeature": "contrôle qualité",
     "roleName": "Conducteur de travaux",
-    "taskLine": "Vérifier les gaines @pau #mep demain"
+    "taskLine": "Vérifier les gaines @pau #mep demain",
+    "issueTitle": "Gaine : 2,65 m libres, 2,70 m demandés",
+    "issueText": "Sujet d'exemple. Hauteur libre mesurée dans la maquette : 2,65 m.",
+    "issueTo": "Structure"
   },
   "ui": {
     "8 requirements": "8 exigences",
@@ -291,6 +294,37 @@
         "weekly": "Le rapport hebdomadaire s'écrit seul",
         "real": "À partir de données réelles : note, maquettes, incidents",
         "approve": "Vous validez, il part dans sa langue"
+      }
+    },
+    "ifc-clear-height-under-duct": {
+      "title": "Hauteur libre : cliquez sur le sol",
+      "hook": "Quelle hauteur reste-t-il\n*sous la gaine ?*",
+      "cta": "Ouvrir la visionneuse gratuite",
+      "tagline": "",
+      "beats": {
+        "under": "Un clic : *2,65 m*",
+        "beside": "À côté : *3,90 m*",
+        "rule": "La mesure s'arrête au\n*premier élément au-dessus*"
+      }
+    },
+    "ifc-steel-profile-row-to-pieces": {
+      "title": "De la ligne d'acier à ses pièces",
+      "hook": "HEA300, ce sont\n*vraiment les poteaux ?*",
+      "cta": "Ouvrir la visionneuse gratuite",
+      "tagline": "",
+      "beats": {
+        "columns": "*18 poteaux*, 9,5 t",
+        "rafters": "IPE400 : *18 poutres*, 14,4 t"
+      }
+    },
+    "ifc-bcf-issue-back-to-view": {
+      "title": "Un sujet BCF ramène la vue",
+      "hook": "Où était\n*ce problème ?*",
+      "cta": "Ouvrir la visionneuse gratuite",
+      "tagline": "",
+      "beats": {
+        "view": "Même vue,\n*même mesure*",
+        "works": "Compatible\n*BCF 2.1* et *3.0*"
       }
     }
   },

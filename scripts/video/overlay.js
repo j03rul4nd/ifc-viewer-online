@@ -15,6 +15,7 @@
     background:var(--text,#16191d);color:var(--bg,#f6f5f1);border-radius:16px;padding:.42em .9em;font-weight:650;letter-spacing:-.01em;line-height:1.18;
     box-shadow:0 10px 30px rgba(0,0,0,.25);width:max-content;max-width:90vw;white-space:pre-line}
   #lv-cap.on{opacity:1;transform:translate(-50%,0)}
+  #lv-cap.left{left:6vw;transform:translate(0,12px);text-align:left}#lv-cap.left.on{transform:none}
   #lv-cap .acc{color:var(--accent-2,#7fd6c8)}
   #lv-cap.hook{background:var(--accent,#0f6b63);color:#fff}
   #lv-cap.hook .acc{color:#fff;text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.14em}
@@ -53,13 +54,13 @@
   const $ = (id) => { mount(); return document.getElementById(id) }
   // Text size in CSS px, so the burned-in caption is the same share of the frame
   // in landscape (wide, short) and in the vertical phone recording.
-  let scale = 1
+  let scale = 1, capTop = false, capLeft = false
   const applyScale = () => {
     if (!root) return
     const vertical = innerHeight > innerWidth
     const capPx = (vertical ? 0.068 : 0.034) * Math.min(innerWidth, innerHeight) * (vertical ? 1 : 1.6)
     const cap = document.getElementById('lv-cap'); cap.style.fontSize = `${capPx * scale}px`
-    cap.style.bottom = vertical ? '17vh' : '7vh'
+    cap.style.bottom = capTop ? 'auto' : vertical ? '17vh' : '7vh'; if (capTop) cap.style.top = '10vh'
     const key = document.getElementById('lv-key'); key.style.fontSize = `${capPx * 0.9}px`; key.style.top = vertical ? '22vh' : '16vh'
     document.getElementById('lv-end').style.fontSize = `${capPx}px`
   }
@@ -79,9 +80,11 @@
     caption(text, kind) {
       const c = $('lv-cap')
       if (!text) { c.classList.remove('on'); return }
-      const show = () => { c.className = kind === 'hook' ? 'hook' : ''; scale = kind === 'hook' ? 1.18 : 1; applyScale(); c.innerHTML = esc(text).replace(/\*(.+?)\*/g, '<span class="acc">$1</span>'); requestAnimationFrame(() => c.classList.add('on')) }
+      const show = () => { c.className = `${kind === 'hook' ? 'hook' : ''}${capLeft ? ' left' : ''}`; scale = kind === 'hook' ? 1.18 : 1; applyScale(); c.innerHTML = esc(text).replace(/\*(.+?)\*/g, '<span class="acc">$1</span>'); requestAnimationFrame(() => c.classList.add('on')) }
       if (c.classList.contains('on')) { c.classList.remove('on'); setTimeout(show, 260) } else show()
     },
+    captionLeft() { capLeft = true },
+    captionTop(left) { capTop = true; capLeft = !!left; $('lv-cap').classList.toggle('left', capLeft); applyScale() },
     keys(list) { const k = $('lv-key'); if (!list) { k.classList.remove('on'); return } k.innerHTML = list.map((s) => `<b>${esc(s)}</b>`).join(''); k.classList.add('on') },
     spot(r) { const s = $('lv-spot'); if (!r) { s.classList.remove('on'); return } Object.assign(s.style, { left: `${r.x - 6}px`, top: `${r.y - 6}px`, width: `${r.w + 12}px`, height: `${r.h + 12}px` }); s.classList.add('on') },
     ghost(name) { const g = $('lv-ghost'); if (!name) { g.classList.remove('on'); return } g.querySelector('span').textContent = name; g.style.transform = `translate(${x + 14}px,${y + 12}px)`; g.classList.add('on') },
