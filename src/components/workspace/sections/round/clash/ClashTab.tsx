@@ -171,7 +171,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
 
   // ── What was found ──────────────────────────────────────────────────────────
   const verdict = verdictOf(run), one = run.sides.length === 1, measured = named(run.sides, tr), stale = staleOf(run, now), everyone = [...run.sides, ...run.notChecked.map((x) => x.side), ...now]
-  const title = verdict === 'found' ? `${form(c('{{n}} clash/{{n}} clashes', { n: fmtInt(run.total) }), run.total, tr.lang)}, ${form(c('{{n}} decision/{{n}} decisions', { n: fmtInt(run.causes.length) }), run.causes.length, tr.lang)}`
+  const title = verdict === 'found' ? [form(c('{{n}} clash/{{n}} clashes', { n: fmtInt(run.total) }), run.total, tr.lang), run.causes.length < run.total && form(c('{{n}} group/{{n}} groups', { n: fmtInt(run.causes.length) }), run.causes.length, tr.lang)].filter(Boolean).join(' · ')
     : verdict === 'nothing-read' ? c('Nothing could be measured') : verdict === 'apart' ? c('The models are not in the same place') : one ? c('No duplicates found') : c('No clashes found')
   const lead = run.sides.find((s) => s.deliveryId === d.id) ?? run.sides[0], others = run.sides.filter((s) => s !== lead)
   /** The discipline by what the run knew, also of a version that came later. */
@@ -179,8 +179,8 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   const storeys = (x: ClashCause): string => (x.storeys.length > 3 ? c('{{n}} storeys', { n: fmtInt(x.storeys.length) }) : x.storeys.join(', '))
   const chosenOnes = run.causes.filter((x) => picked.has(x.id) && canCreate(about.get(x.id)))
   const link = (i: Issue): ReactNode => <button type="button" data-issue-link={i.n} onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{c('Issue #{{n}}', { n: i.n })}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}</button>
-  // One main button: first the result has to be of today.
-  const issue = cause && about.get(cause.id), Create = stale.length ? Quiet : Primary
+  // The main button of the page is to review them, one by one: this one is for who prefers the list.
+  const issue = cause && about.get(cause.id)
   const arrow = `w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
 
   const beside = (
@@ -196,7 +196,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
             </>}
             <span className="flex-1" />
             {issue && link(issue)}
-            {canCreate(issue) && <Create className={big} onClick={() => setMaking([cause])}>{c('Create issue')}</Create>}
+            {canCreate(issue) && <Quiet className={big} onClick={() => setMaking([cause])}>{c('Create issue')}</Quiet>}
           </div>
           {open3d && files ? <Suspense fallback={<div className="flex-1" aria-busy="true" />}><ClashViewer ref={viewer} run={run} files={files} clash={clash} className="flex-1" /></Suspense>
             : <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center">{can3d ? <Quiet className={big} onClick={() => setOpen3d(true)}>{r('See in 3D')}{size > SELF_3D && ` · ${fmtBytes(size, wsLocale())}`}</Quiet> : files ? <p className="text-[13.5px] text-[var(--text-dim)]">{r('The file of this version is not in this browser, so it cannot be seen in 3D.')}</p> : null}</div>}
@@ -231,7 +231,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
                 <div className="flex-1 min-w-0">
                   <button type="button" data-cause={x.id} aria-pressed={sel} onClick={() => choose(x.id)} className={`block w-full min-h-[44px] py-2.5 pr-2 text-left rounded-[7px] ${ring} focus-visible:-outline-offset-2`}>
                     <span className="block text-[14px] font-medium [overflow-wrap:anywhere]">{t.title}</span>
-                    <span className="block mt-0.5 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{t.why}</span>
+                    {sel && <span className="block mt-0.5 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{t.why}</span>}
                     <span className="block mt-0.5 text-[12.5px] tabular-nums text-[var(--text-dim)] [overflow-wrap:anywhere]">{[form(c('{{n}} crossing/{{n}} crossings', { n: fmtInt(x.clashes.length) }), x.clashes.length, tr.lang), storeys(x)].filter(Boolean).join(' · ')}</span>
                   </button>
                   {i && <div className="-mt-1.5 pb-1">{link(i)}</div>}

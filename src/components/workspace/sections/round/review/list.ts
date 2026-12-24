@@ -26,5 +26,9 @@ export function startAt(items: readonly ReviewItem[], place: string | undefined)
   return k < 0 ? items.length : k
 }
 
-export interface Tally { done: number; of: number; /** Problems and crossings, in all of them. */ size: number }
-export const tallyOf = (items: readonly ReviewItem[]): Tally => ({ done: items.filter((x) => x.done).length, of: items.length, size: items.reduce((n, x) => n + (x.about === 'issue' ? 0 : x.size), 0) })
+export interface Tally { done: number; of: number }
+/** Decided by a person, of what is theirs to decide. What the round settled by itself signs with its version (`label`), and is not counted here nor in Today (../today). */
+export function tallyOf(items: readonly ReviewItem[], label: string): Tally {
+  const mine = items.filter((x) => !x.done || x.done.by !== label)
+  return { done: mine.filter((x) => x.done).length, of: mine.length }
+}

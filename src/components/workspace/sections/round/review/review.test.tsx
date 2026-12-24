@@ -78,13 +78,13 @@ describe('going through the list', () => {
     expect(nextLeft([a, b, { ...c, done }], 1)).toBe(0)
     expect(nextLeft([{ ...a, done }], 0)).toBe(-1)
   })
-  it('counts decisions and problems apart', () => { expect(tallyOf([a, { ...b, done }])).toMatchObject({ done: 1, of: 2, size: 6 }) })
+  it('what the round settled by itself is not counted as decided by somebody', () => { expect(tallyOf([a, { ...b, done }, { ...c, done: { ...done, by: 'v2' } }], 'v2')).toEqual({ done: 1, of: 2 }) })
 })
 
 describe('coming back', () => {
   beforeEach(() => localStorage.clear())
   it('to the same decision, and losing it only starts again', () => {
-    keepPlace('v2', 'b', false)
+    keepPlace('v2', 'b')
     expect(startAt([item({ id: 'a' }), item({ id: 'b' })], placeOf('v2')?.item)).toBe(1)
     localStorage.setItem('ifc:workspace-review:v1', '{nonsense')
     expect(placeOf('v2')?.item).toBeUndefined()
@@ -122,8 +122,9 @@ describe('what proves it', () => {
   })
   it('the reasons given before, the newest first and each once', () => {
     const d = (why: string): Decision => ({ what: 'accept', why } as Decision)
-    expect(reasonsOf([d('a'), d('b'), d('a')])).toEqual(['a', 'b'])
-    expect(reasonsOf([d('a'), d('b')], 'was')).toEqual(['was', 'b', 'a'])
+    expect(reasonsOf([d('a'), d('b'), d('a')], () => true)).toEqual(['a', 'b'])
+    expect(reasonsOf([d('a'), d('b')], () => true, 'was')).toEqual(['was', 'b', 'a'])
+    expect(reasonsOf([d('a'), d('b')], (x) => x.why === 'a')).toEqual(['a'])
   })
 })
 

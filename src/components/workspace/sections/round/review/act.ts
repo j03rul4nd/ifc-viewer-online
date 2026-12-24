@@ -111,13 +111,23 @@ export async function backOf(i: ReviewItem, input: ReviewInput): Promise<Back | 
 
 // ── What is proposed ──────────────────────────────────────────────────────────
 
-/** The last reasons that were given in this project, the newest first and each once. */
-export function reasonsOf(log: readonly Decision[], first?: string, most = 4): string[] {
+/** The last reasons that were given for the same: the same rule, or a group of clashes between the same two. The newest first and each once. A reason for something else is only noise. */
+export function reasonsOf(log: readonly Decision[], same: (d: Decision) => boolean, first?: string, most = 3): string[] {
   const out = first ? [first] : []
-  for (const d of [...log].reverse()) if (out.length < most && d.what === 'accept' && d.why && !out.includes(d.why)) out.push(d.why)
+  for (const d of [...log].reverse()) if (out.length < most && d.what === 'accept' && d.why && !out.includes(d.why) && same(d)) out.push(d.why)
   return out
 }
 
+/** Was it about the same thing as this? */
+export function sameThing(i: ReviewItem, input: ReviewInput): (d: Decision) => boolean {
+  const cause = i.about === 'cause' ? input.clashes?.causes[i.cause!] : undefined, family = cause && input.clashes ? familyOf(cause, input.clashes) : ''
+  // Without its storey: the same pipes through the same walls, one floor up.
+  const bare = (f: string): string => f.split('|').slice(0, 2).join('|')
+  return (d) => (i.rule ? d.group?.kind === 'rule' ? d.group.rule === i.rule : d.prints.length > 0 && d.prints.every((p) => p.k === 'problem' && p.rule === i.rule) : d.group?.kind === 'cause' && !!family && bare(d.group.family) === bare(family))
+}
+
+/** It takes this many to say that somebody has the most of a discipline: after the first one it says nothing. */
+const ENOUGH = 3
 /** Who could take it, and why: who had the same the last time, or who has the most of this discipline. A tie is nobody. */
 export function suggestFor(i: ReviewItem, input: ReviewInput): { who: string; why: 'same-rule' | 'same-discipline' } | null {
   const mine = input.issues.filter((x) => x.projectId === input.project.id && x.assignee), stream = streamOf(input.delivery)
@@ -126,7 +136,7 @@ export function suggestFor(i: ReviewItem, input: ReviewInput): { who: string; wh
   const last = [...same].sort((a, b) => b.created.localeCompare(a.created) || b.n - a.n)[0]
   if (last) return { who: last.assignee, why: 'same-rule' }
   const [a, b] = people(mine.filter((x) => (i.about === 'cause' ? !!x.clash : x.origin && (x.origin.stream ?? '') === stream)))
-  return a && a.list.length > (b?.list.length ?? 0) ? { who: a.who, why: 'same-discipline' } : null
+  return a && a.list.length >= ENOUGH && a.list.length > (b?.list.length ?? 0) ? { who: a.who, why: 'same-discipline' } : null
 }
 export const samePerson = (a: string, b: string): boolean => personKey(a) === personKey(b)
 

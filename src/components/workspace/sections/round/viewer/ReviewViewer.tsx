@@ -44,8 +44,10 @@ export interface ReviewViewerProps {
 }
 
 const REACH = 2.5, MOST_OPEN = 3, LOST_MS = 3000
+/** Another decision in the same model takes less than this to be drawn: covering it before would only blink. */
+const STALE_MS = 150
 type Load = 'loading' | 'ready' | 'failed' | 'missing'
-type Seen = { sig: string; found: Array<{ d: string; f: FoundInModel | null }>; dead: boolean }
+type Seen = { key: string; sig: string; found: Array<{ d: string; f: FoundInModel | null }>; dead: boolean }
 const sigOf = (s: ReviewScene | null): string => (s ? `${s.key}|${s.show.join()}` : '')
 
 const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () => void }>(function Scene(p, ref) {
@@ -103,7 +105,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
   const paint = useCallback(async (c: ReviewScene, go: boolean): Promise<Seen> => {
     const here = c.parts.filter((x) => s.model.has(x.d)), look = c.show.find((d) => s.model.has(d))
     const none = c.parts.map((x) => ({ d: x.d, f: null }))
-    if (!look) return { sig: sigOf(c), found: none, dead: false }
+    if (!look) return { key: c.key, sig: sigOf(c), found: none, dead: false }
     for (const x of here) { const m = s.model.get(x.d)!; s.model.delete(x.d); s.model.set(x.d, m) }
     for (const [id, modelId] of s.model) await send('model-visible', { modelId, visible: c.show.includes(id) })
     const across: AcrossModels = {
@@ -113,7 +115,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     const r = await send('set-viewpoint', { across }), got = (r.data as { models: FoundInModel[] } | undefined)?.models ?? []
     s.key = c.key; s.look = look
     let k = 0
-    return { sig: sigOf(c), found: c.parts.map((x) => ({ d: x.d, f: s.model.has(x.d) ? got[k++] ?? null : null })), dead: !r.ok }
+    return { key: c.key, sig: sigOf(c), found: c.parts.map((x) => ({ d: x.d, f: s.model.has(x.d) ? got[k++] ?? null : null })), dead: !r.ok }
   }, [s, send])
 
   const sync = useCallback(async (force = false): Promise<void> => {
@@ -154,6 +156,10 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     again: () => void enqueue(() => sync(true), undefined),
   }), [s, enqueue, send, sync])
 
+  // What is painted is of another decision: after a moment it is covered, so that no sentence has the picture of the one before.
+  const old = !!p.scene && p.scene.key !== seen?.key, [stale, setStale] = useState(true)
+  useEffect(() => { if (!old) { setStale(false); return } const t = setTimeout(() => setStale(true), STALE_MS); return () => clearTimeout(t) }, [old, p.scene?.key])
+
   const c = p.scene, here = seen && seen.sig === sig ? seen : null, reading = c?.show.find((d) => load[d] === 'loading' || (!load[d] && p.files[d] !== null))
   const missing = c?.show.filter((d) => p.files[d] === null || load[d] === 'missing') ?? [], failed = c?.show.filter((d) => load[d] === 'failed') ?? []
   const wait = reading && !here ? v('Opening {{name}}…', { name: p.name(reading) }) : c && !here && !missing.length && !failed.length ? v('Looking for the element…') : ''
@@ -163,7 +169,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     ...(parts.some((x) => x.f?.away) ? [v('The 3D draws {{name}} out of its place, so this clash cannot be shown. It was measured with the coordinates of the file.', { name: p.name(parts.find((x) => x.f?.away)!.d) })] : []),
     ...(here && asked && !here.dead && parts.length > 0 && !drawn ? [parts.some((x) => x.f?.found) ? v('It is in this version, but it has no 3D shape to show.') : v('This element is not in this version.')] : []),
   ]
-  const dead = lost || !!here?.dead, cover = dead ? t('The 3D has stopped. What you decide is saved all the same.') : missing.length + failed.length >= (c?.show.length ?? 1) ? [...new Set(trouble)].join(' ') : !here && !s.key ? wait : ''
+  const dead = lost || !!here?.dead, cover = dead ? t('The 3D has stopped. What you decide is saved all the same.') : missing.length + failed.length >= (c?.show.length ?? 1) ? [...new Set(trouble)].join(' ') : old && stale ? wait || [...new Set(trouble)].join(' ') : ''
 
   return (
     <section data-testid="review-viewer" data-key={here ? c?.key : ''} data-state={!c ? 'empty' : dead ? 'dead' : here ? 'ready' : trouble.length ? 'nothing' : 'busy'} className={`flex flex-col min-h-0 min-w-0 text-[var(--text)] ${p.className ?? ''}`}>

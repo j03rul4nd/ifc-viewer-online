@@ -55,7 +55,7 @@ describe('a round of another comparison', () => {
   it('one of the version it says is shown as always', async () => {
     await putRound(round('d2', 'd1'))
     const said = await show(createElement(RoundPage, { project, deliveryId: 'd2' }))
-    expect(said).toContain('v2 comparada con v1')
+    expect(said).toContain('v2Casa · comparada con v1')
     expect(said).toContain('Enviar ronda')
   })
 })

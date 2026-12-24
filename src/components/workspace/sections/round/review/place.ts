@@ -9,7 +9,7 @@ export function reviewFromPath(pathname: string): { projectId: string; deliveryI
 }
 
 const KEY = 'ifc:workspace-review:v1', MOST = 40
-export interface Place { /** The decision that was on screen; '' at the end. */ item: string; at: string; /** Going through what was there before too. */ left?: true }
+export interface Place { /** The decision that was on screen; '' at the end. */ item: string; at: string }
 type Places = Record<string, Place>
 function read(): Places {
   try {
@@ -19,8 +19,8 @@ function read(): Places {
   } catch { return {} }
 }
 export const placeOf = (deliveryId: string): Place | null => { const p = read(); return Object.prototype.hasOwnProperty.call(p, deliveryId) ? p[deliveryId] : null }
-export function keepPlace(deliveryId: string, item: string, left: boolean, at = new Date().toISOString()): void {
-  const all: Places = { ...read(), [deliveryId]: { item, at, ...(left ? { left: true } : {}) } }
+export function keepPlace(deliveryId: string, item: string, at = new Date().toISOString()): void {
+  const all: Places = { ...read(), [deliveryId]: { item, at } }
   try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, MOST)))) } catch { /* no room: it opens at the first one left */ }
 }
 

@@ -9,7 +9,9 @@ import { fmtInt } from '../../../ui'
 import { listText } from '../clash/strings'
 import { classText, sideText, useClashT } from '../viewer/clash-strings'
 import { CLASH_COLORS } from '../viewer/colors'
-import { askedText, lengthText, shortName, unknownText, type Words } from './say'
+import { useTranslation } from 'react-i18next'
+import { issueMessage } from '../../../../../lib/issue-message'
+import { askedText, lengthText, noun, shortName, unknownText, type Words } from './say'
 
 const big = 'text-[22px] sm:text-[26px] leading-tight font-semibold tracking-[-0.01em] tabular-nums [overflow-wrap:anywhere]'
 const small = 'text-[12.5px] leading-[1.5] text-[var(--text-dim)]'
@@ -32,8 +34,8 @@ function Pair({ before, now, tags, long }: { before: ReactNode; now: ReactNode; 
 
 /** Names that several elements share, the most repeated first. */
 function Names({ i, w }: { i: ReviewItem; w: Words }) {
-  const by = new Map<string, number>()
-  for (const p of i.prints) if (p.k === 'problem') { const n = p.n || /"(.*)"/.exec(p.m)?.[1] || ''; if (n) by.set(n, (by.get(n) ?? 0) + 1) }
+  const by = new Map<string, number>(), classes = new Map<string, string[]>()
+  for (const p of i.prints) if (p.k === 'problem') { const n = p.n || /"(.*)"/.exec(p.m)?.[1] || ''; if (n) { by.set(n, (by.get(n) ?? 0) + 1); classes.set(n, [...(classes.get(n) ?? []), p.c]) } }
   const list = [...by].sort((a, b) => b[1] - a[1]), top = list.slice(0, 3), most = top[0]?.[1] ?? 1
   if (!top.length) return null
   return (
@@ -41,7 +43,7 @@ function Names({ i, w }: { i: ReviewItem; w: Words }) {
       <ul className="space-y-2.5">
         {top.map(([n, k]) => (
           <li key={n}>
-            <p className="flex items-baseline gap-3 text-[14px]"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{shortName(n)}</span><span className="tabular-nums font-medium">{fmtInt(k)}</span></p>
+            <p className="flex items-baseline gap-3 text-[14px]"><span className="min-w-0 flex-1 [overflow-wrap:anywhere]">“{shortName(n)}”</span><span className="tabular-nums font-medium">{w.t('{{n}} {{what}}', { n: fmtInt(k), what: noun(w.lang, classes.get(n) ?? [], k) })}</span></p>
             <span aria-hidden className="mt-1 block h-[3px] rounded-full bg-[var(--text-dim)]" style={{ width: `${Math.max(2, (k / most) * 100)}%` }} />
           </li>
         ))}
@@ -52,22 +54,24 @@ function Names({ i, w }: { i: ReviewItem; w: Words }) {
 }
 
 export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInput; w: Words }) {
-  const tr = useClashT(), p = i.proof, prev = input.project.deliveries.find((d) => d.id === input.round.fromId)?.label ?? '', here = input.delivery.label
+  const tr = useClashT(), { t } = useTranslation('validation', { useSuspense: false }), p = i.proof, prev = input.project.deliveries.find((d) => d.id === input.round.fromId)?.label ?? '', here = input.delivery.label
   if (p.kind === 'unknown') { const x = unknownText(p.why, w); return <div data-testid="proof-unknown" className="text-[14px] leading-relaxed"><p>{x.why}</p>{x.need && <p className="mt-1 text-[var(--text-dim)]">{x.need}</p>}</div> }
   if (p.kind === 'gone') return <p className="text-[14px] leading-relaxed">{w.t('It is not in {{label}} any more. The model shows where it was in {{before}}.', { label: here, before: prev })}</p>
   if (p.kind === 'views') return prev ? <p className="text-[14px] leading-relaxed">{w.t('Compare the two versions in the model, from the same place.')}</p> : null
   if (p.kind === 'clash') {
     const run = input.clashes!, c = run.clashes[p.clash], d = i.was?.diff
     if (!c) return null
-    const depth = c.depth === undefined ? null : lengthText(c.depth, w.lang)
+    const twice = run.causes[i.cause!]?.kind === 'duplicates'
+    const depth = twice || c.depth === undefined ? null : lengthText(c.depth, w.lang)
     return (
       <div data-testid="proof-clash">
         {d?.what === 'deeper' || d?.what === 'bigger' ? <Pair before={lengthText(d.from, w.lang)} now={lengthText(d.to, w.lang)} tags={[w.t('When it was accepted'), w.t('Now')]} />
           : depth && <p><span className={`block ${small}`}>{i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')}</span><span className={big}>{depth}</span></p>}
+        {twice && <p className="max-w-[58ch] text-[14px] leading-relaxed">{w.t('The same class and the same size in the same place: one is on top of the other, so only one is seen.')}</p>}
         <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label={w.t('The two elements')}>
           {[c.a, c.b].map((e, k) => (
             <li key={k} className="flex items-start gap-2 min-w-0 text-[13.5px] leading-[1.45]">
-              <span aria-hidden className={`mt-[4px] shrink-0 w-3 h-3 border border-[var(--border-control)] ${k ? 'rounded-full' : 'rounded-[2px]'}`} style={{ background: CLASH_COLORS[k] }} />
+              {!twice && <span aria-hidden className={`mt-[4px] shrink-0 w-3 h-3 border border-[var(--border-control)] ${k ? 'rounded-full' : 'rounded-[2px]'}`} style={{ background: CLASH_COLORS[k] }} />}
               <span className="min-w-0"><span className="block [overflow-wrap:anywhere]">{shortName(e.n) || classText(w.lang, e.c, 'label')}</span><span className={`block [overflow-wrap:anywhere] ${small}`}>{[classText(w.lang, e.c, 'label').replace(/^Ifc.*/, ''), sideText(run, e.d, tr), e.s].filter(Boolean).join(' · ')}</span></span>
             </li>
           ))}
@@ -83,6 +87,11 @@ export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInp
   // A sentence of the checker is not a value: it goes in the detail.
   const none = <span className="font-normal text-[var(--text-dim)]">{w.t('nothing')}</span>, raw = !p.field && i.was?.diff.what !== 'value', d = i.was?.diff
   if (d?.what === 'more') return <Pair before={fmtInt(d.from)} now={fmtInt(d.to)} tags={[w.t('When it was accepted'), w.t('Now')]} />
+  // Of the file and of no element: what the checker found is all there is to see, in the language of the person.
+  if (raw && !i.els.length) {
+    const said = [...new Set(i.prints.flatMap((x) => (x.k === 'problem' && x.m ? [issueMessage(x.m, t)] : [])))]
+    return said.length ? <div className="max-w-[58ch] space-y-1 text-[14px] leading-relaxed [overflow-wrap:anywhere]" data-testid="proof-file">{said.slice(0, 3).map((x) => <p key={x}>{x}</p>)}</div> : null
+  }
   // "It has no type" is all there is to say: "it says nothing" under it proves nothing.
   if (raw || (p.before === null && !p.after && !p.asked)) return null
   // The comparison writes a dash where there was nothing.

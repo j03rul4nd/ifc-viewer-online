@@ -19,8 +19,8 @@ import { form, useR, type Rt } from './strings'
 
 const ring = 'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--accent)]'
 
-export const stateText = (r: Rt, s: RoundState, n: number): string => form({ new: r('New'), same: r('Still the same'), fixed: r('Fixed'), gone: '', unknown: '' }[s], n, wsLocale())
-const asideText = (r: Rt, s: RoundState, n: number): string => (s === 'gone' ? (n === 1 ? r('1 went away with its element') : r('{{n}} went away with their elements', { n: fmtInt(n) })) : n === 1 ? r('1 could not be compared') : r('{{n}} could not be compared', { n: fmtInt(n) }))
+export const stateText = (r: Rt, s: RoundState, n: number): string => form({ new: r('New'), same: r('Still there'), fixed: r('Fixed'), gone: '', unknown: '' }[s], n, wsLocale())
+const asideText = (r: Rt, s: RoundState, n: number): string => (s === 'gone' ? (n === 1 ? r('1 is gone: its element was removed') : r('{{n}} are gone: their elements were removed', { n: fmtInt(n) })) : n === 1 ? r('1 could not be compared') : r('{{n}} could not be compared', { n: fmtInt(n) }))
 
 /** The three answers, which are also what the list shows. What is neither goes below, quieter, and only when there is some. */
 export function Numbers({ round, value, onChange }: { round: Round; value: RoundState; onChange: (s: RoundState) => void }) {
@@ -73,7 +73,7 @@ export function Problems({ round, state, chosen, onLook }: { round: Round; state
   const title = (rule: string): string => ruleText(tr, rule, lang)
   const first = isFirst(round), groups = useMemo(() => groupsOf(round, first ? 'all' : state), [round, state, first])
   const moved = useMemo(() => new Map(round.model.changes.map((c) => [c.el.g, c])), [round])
-  const say = (i: RoundItem): string => (isRequirement(i.rule) || (i.m && repeatsRule(i.rule, i.m)) ? '' : i.m ? issueMessage(i.m, t) : '')
+  const say = (i: RoundItem): string => (isRequirement(i.rule) || (i.m && (repeatsRule(i.rule, i.m) || (i.rule === 'RULE_DUPLICATE_NAME' && !!i.el?.n && i.m.includes(`"${i.el.n}"`)))) ? '' : i.m ? issueMessage(i.m, t) : '')
   if (!groups.length) return <p className="py-8 text-[14px] text-[var(--text-dim)]">{first ? r('No problems found.') : state === 'new' ? r('Nothing new fails.') : state === 'same' ? r('Nothing from before still fails.') : r('Nothing was fixed in this version.')}</p>
   const list = groups.map((g): RowGroup<RoundItem> => {
     const said = new Set(g.items.map(say)), whys = new Set(g.items.map((i) => i.why))
@@ -94,7 +94,7 @@ export function Problems({ round, state, chosen, onLook }: { round: Round; state
               {i.count && <span className="block text-[12.5px] tabular-nums text-[var(--text-dim)]">{!first && i.count.before !== null && i.count.after !== null ? r('Before: {{a}} · now: {{b}}', { a: fmtInt(i.count.before), b: fmtInt(i.count.after) }) : i.count.after !== null ? r('Now: {{n}}', { n: fmtInt(i.count.after) }) : i.count.before !== null ? r('Before: {{n}}', { n: fmtInt(i.count.before) }) : ''}</span>}
               {i.again && <span data-testid="again" className="block text-[12.5px] text-[var(--text-dim)]">{r('It had been fixed before, and it fails again.')}</span>}
               {i.why && !oneWhy.get(i.rule) && <span className="block text-[12.5px] text-[var(--text-dim)]">{whyText(r, i.why)}</span>}
-              {c && !(nameBefore(c) && !i.el?.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}
+              {c && c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !i.el?.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}
             </>
           )
         }} />
