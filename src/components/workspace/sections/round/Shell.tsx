@@ -122,7 +122,8 @@ export default function RoundShell() {
   // What is being asked is in its dialog, with the files of the same drop that could not be read.
   const bar = lines.filter((l) => (plan ? l.batch !== plan.batch || (l.state !== 'asking' && l.state !== 'failed') : l !== asking))
   const [dock, tall] = useTall(bar.length > 0)
-  const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || l.state === 'asking')
+  // A file that was here already leaves nothing half done.
+  const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || (l.state === 'asking' && l.opened?.proposal?.kind !== 'twin'))
   // Where the person was when they said yes: the round opens by itself only if they are still there.
   const stayed = useRef(new Map<number, string>()), now = useRef(lines), arrived = useRef<Array<NonNullable<Line['result']>>>([])
   now.current = lines
