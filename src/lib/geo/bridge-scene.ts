@@ -64,7 +64,8 @@ export function* sceneDeckSteps(features: ReadonlyArray<OsmFeature>, opts: Layer
     return { ...p, e: l.groundM + l.riseM }
   }) }))
   const piers = features.filter((f) => f.style.bridge?.support && f.ring && f.ring.length > 3).map((f) => local(f.ring!))
-  return yield* planDecksSteps(works.ways, tags, (id) => street.byWay.has(id), outlines, waterTest(features, local), lower, piers)
+  return yield* planDecksSteps(works.ways, tags, (id) => street.byWay.has(id), outlines, waterTest(features, local), lower, piers,
+    (x, y) => opts.waterLevelM?.(origin.nx + x * mToN, origin.ny + y * mToN) ?? null)
 }
 
 /**
@@ -112,7 +113,7 @@ export function* appendSceneDecks(sink: StructureSink, plan: BridgeDecks, liftM:
   for (const g of plan.spans) if (g.drawn === !rail) {
     appendGreatSpan(sink, g, spanLine(g, (c) => {
       const p = { x: (c.a.x + c.b.x) / 2, y: (c.a.y + c.b.y) / 2 }
-      return { z: sink.frame.roadZ(c.e, c.g, p.x, p.y) / m + liftM(g.ids[0]), low: Math.min(sink.frame.z(c.g, c.g), sink.frame.groundZ(p.x, p.y)) / m }
+      return { z: sink.frame.roadZ(c.e, c.g, p.x, p.y) / m + liftM(g.ids[0]), low: (c.w !== undefined ? sink.frame.z(c.w, c.w) : Math.min(sink.frame.z(c.g, c.g), sink.frame.groundZ(p.x, p.y))) / m }
     }))
     yield
   }

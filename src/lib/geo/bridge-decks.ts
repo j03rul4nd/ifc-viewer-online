@@ -37,6 +37,8 @@ export interface DeckPoint extends P2 {
   /** The highest road, track or deck below, metres, or -Infinity. */
   below: number
   water: boolean
+  /** What is under it: the ground, or the water where there is some (`g` is its bed there). */
+  low: number
 }
 
 export interface DeckRun {
@@ -75,7 +77,7 @@ export interface GreatSpan {
   metal: boolean
   estimated: boolean
   /** Cut across the whole bridge every few metres: right and left edge, level, ground or water. */
-  slices: Array<{ s: number; a: P2; b: P2; e: number; g: number }>
+  slices: Array<{ s: number; a: P2; b: P2; e: number; g: number; /** The water's level, where it is over water. */ w?: number }>
   lengthM: number
   /** A lower deck of the same bridge that hangs from this one, metres down, by slice. */
   lowerM?: number[]
@@ -187,7 +189,7 @@ function chains(ways: ReadonlyArray<EarthWay>, tags: (id: string) => DeckTags): 
 }
 
 /** One line for a run of ways, a point every few metres. */
-function lineOf(run: ReadonlyArray<{ way: EarthWay; back: boolean }>, world: { grid: WayGrid; water: (x: number, y: number) => boolean }): DeckPoint[] {
+function lineOf(run: ReadonlyArray<{ way: EarthWay; back: boolean }>, world: { grid: WayGrid; water: (x: number, y: number) => boolean; level: (x: number, y: number) => number | null }): DeckPoint[] {
   const raw: Array<P2 & { e: number; g: number; half: number }> = []
   for (const { way, back } of run) {
     const idx = way.points.map((_, i) => (back ? way.points.length - 1 - i : i))
@@ -214,7 +216,8 @@ function lineOf(run: ReadonlyArray<{ way: EarthWay; back: boolean }>, world: { g
     for (const v of [-0.85, 0, 0.85]) for (const q of world.grid.near(p.x + n.nx * p.half * v, p.y + n.ny * p.half * v)) {
       if (!ids.has(q.way.id) && q.way.structure !== 'tunnel' && q.way.functional !== 'pedestrian' && q.d < q.way.halfWidthM + 0.5 && p.e - q.e > 2) below = Math.max(below, q.e)
     }
-    return { ...p, ...n, s, below, water: world.water(p.x, p.y) }
+    const water = world.water(p.x, p.y)
+    return { ...p, ...n, s, below, water, low: (water ? world.level(p.x, p.y) : null) ?? p.g }
   })
 }
 
@@ -225,7 +228,7 @@ export function deckAt(points: ReadonlyArray<DeckPoint>, s: number): DeckPoint {
   const a = points[lo], b = points[hi], t = Math.max(0, Math.min(1, (s - a.s) / (b.s - a.s || 1))), mix = (p: number, q: number): number => p + (q - p) * t
   const nx = mix(a.nx, b.nx), ny = mix(a.ny, b.ny), l = hyp(nx, ny) || 1
   return { x: mix(a.x, b.x), y: mix(a.y, b.y), s, e: mix(a.e, b.e), g: mix(a.g, b.g), half: mix(a.half, b.half), nx: nx / l, ny: ny / l,
-    below: Math.max(a.below, b.below), water: t < 0.5 ? a.water : b.water }
+    below: Math.max(a.below, b.below), water: t < 0.5 ? a.water : b.water, low: mix(a.low, b.low) }
 }
 
 function* greatSpans(decks: Deck[], outlines: ReadonlyArray<DeckOutline>, tags: (id: string) => DeckTags, street: ReadonlyArray<StreetDeck>, hangs: Set<string>): Steps<GreatSpan[]> {
@@ -256,7 +259,7 @@ function* greatSpans(decks: Deck[], outlines: ReadonlyArray<DeckOutline>, tags: 
   for (const g of groups) {
     yield
     const axis = g.of.reduce((a, b) => (b.lengthM * (b.functional === 'pedestrian' ? 0.8 : 1) > a.lengthM * (a.functional === 'pedestrian' ? 0.8 : 1) ? b : a))
-    const on = axis.points.filter((p) => g.inside(p) && p.e - p.g > 1.5)
+    const on = axis.points.filter((p) => g.inside(p) && p.e - p.low > 1.5)
     if (on.length < 4) continue
     // Over the water if there is any, bank to bank; otherwise all of it.
     let from = on[0].s, to = on[on.length - 1].s
@@ -273,10 +276,10 @@ function* greatSpans(decks: Deck[], outlines: ReadonlyArray<DeckOutline>, tags: 
         const v = (p.x - c.x) * c.nx + (p.y - c.y) * c.ny
         l = Math.max(l, v + p.half); r = Math.min(r, v - p.half)
       }
-      slices.push({ s: i / parts, a: { x: c.x + c.nx * r, y: c.y + c.ny * r }, b: { x: c.x + c.nx * l, y: c.y + c.ny * l }, e: c.e, g: c.g })
+      slices.push({ s: i / parts, a: { x: c.x + c.nx * r, y: c.y + c.ny * r }, b: { x: c.x + c.nx * l, y: c.y + c.ny * l }, e: c.e, g: c.g, ...(c.water ? { w: c.low } : {}) })
     }
     calmEdges(slices)
-    const said = joinEvidence(g.evidence), structure = said.structure ?? '', room = Math.min(...slices.slice(parts >> 2, -(parts >> 2)).map((c) => c.e - c.g))
+    const said = joinEvidence(g.evidence), structure = said.structure ?? '', room = Math.min(...slices.slice(parts >> 2, -(parts >> 2)).map((c) => c.e - (c.w ?? c.g)))
     const kind: GreatSpan['kind'] = /cable/.test(structure) ? 'cable-stayed' : /suspension/.test(structure) ? 'suspension'
       : /truss|cantilever/.test(structure) ? 'truss' : /bowstring|tied/.test(structure) || room < lengthM / 9 ? 'bowstring' : 'deck-arch'
     // Arches of masonry come many together and fill up to the road (DeckKind
@@ -346,7 +349,7 @@ function standsUnder(d: Deck, ring: ReadonlyArray<P2>): DeckPoint | null {
 export function* planDecksSteps(
   ways: ReadonlyArray<EarthWay>, tags: (id: string) => DeckTags, skip: (id: string) => boolean,
   outlines: ReadonlyArray<DeckOutline>, water: (x: number, y: number) => boolean,
-  street: ReadonlyArray<StreetDeck> = [], mapped: ReadonlyArray<ReadonlyArray<P2>> = [],
+  street: ReadonlyArray<StreetDeck> = [], mapped: ReadonlyArray<ReadonlyArray<P2>> = [], level: (x: number, y: number) => number | null = () => null,
 ): Steps<BridgeDecks> {
   const up = ways.filter((w) => w.structure === 'bridge' && !skip(w.id) && w.points.length > 1)
   if (!up.length) return NO_DECKS
@@ -357,7 +360,7 @@ export function* planDecksSteps(
   const decks: Deck[] = []
   for (const run of chains([...up].sort((a, b) => a.id.localeCompare(b.id)), tags)) {
     yield
-    const points = lineOf(run, { grid, water })
+    const points = lineOf(run, { grid, water, level })
     if (points.length < 2) continue
     const ids = run.map((r) => r.way.id), mine = new Set(ids), main = tags(run.reduce((a, b) => (b.way.stationM[b.way.stationM.length - 1] > a.way.stationM[a.way.stationM.length - 1] ? b : a)).way.id)
     const endOf = (p: DeckPoint): 'bank' | 'deck' | 'open' => {
@@ -380,7 +383,7 @@ export function* planDecksSteps(
     const said = d.ids.map((id) => tags(id).evidence), mine = new Set(d.ids), at = (s: number): DeckPoint => deckAt(d.points, s)
     for (const o of outlines) if (o.evidence && (o.layer === undefined || o.layer === d.layer) && d.points.filter((p) => inRing(p.x, p.y, o.ring)).length > d.points.length * 0.6) said.push(o.evidence)
     const site: DeckSite = {
-      clearM: (s) => { const p = at(s); return p.e - p.g },
+      clearM: (s) => { const p = at(s); return p.e - p.low },
       overM: (s) => { const p = at(s); return p.below === -Infinity ? Infinity : p.e - p.below },
       water: (s) => at(s).water,
       free: (s, v, r) => {
@@ -393,7 +396,7 @@ export function* planDecksSteps(
       },
     }
     const stretches = deckStretches(d.points.map((p) => p.s), site), air = stretches.filter((r) => !r.solid)
-    const lengthM = Math.max(0, ...air.map((r) => r.to - r.from)), heightM = Math.max(...d.points.map((p) => p.e - p.g))
+    const lengthM = Math.max(0, ...air.map((r) => r.to - r.from)), heightM = Math.max(...d.points.map((p) => p.e - p.low))
     // A deck that an arch or cables carry is not itself a row of arches.
     Object.assign(d, deckKind(d.hung.length ? said.map((e) => e && { ...e, structure: undefined }) : said, { functional: d.functional, highway: d.highway, link: d.link, widthM: d.half0 * 2, lengthM, heightM }))
     const near = rows.flatMap((r) => { const p = nearest(d, r); return p && Math.abs(p.e - r.e) < LEVEL_M * 1.5 && hyp(p.x - r.x, p.y - r.y) < p.half + r.half + 5 ? [p.s + (r.x - p.x) * p.ny - (r.y - p.y) * p.nx] : [] })

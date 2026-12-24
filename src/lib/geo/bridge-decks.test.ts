@@ -141,6 +141,14 @@ function concrete(s: Site): StructureSink {
   return sink
 }
 
+it('over a river everything is measured from the water, not from its bed', () => {
+  const bed = SITES.porto
+  const plan = runToEnd(sceneDeckSteps(bed.features, { ...bed.opts, waterLevelM: () => 7 }, bed.works, sceneStreetBridges(bed.features, bed.opts)))
+  const wet = plan.spans.flatMap((g) => g.slices).filter((c) => c.w !== undefined)
+  expect(wet.length).toBeGreaterThan(4)
+  for (const c of wet) expect(c.w).toBe(7)
+})
+
 describe('the concrete', () => {
   it.each(Object.entries(SITES))('%s: every face is wound the way its normal looks, and is a number', (_n, s) => {
     const sink = concrete(s), p = sink.positions.toFloat32(), n = sink.normals.toFloat32(), u = new THREE.Vector3(), v = new THREE.Vector3(), w = new THREE.Vector3()

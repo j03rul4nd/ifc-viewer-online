@@ -210,7 +210,7 @@ export function deckWay(sink: StructureSink, d: Deck, liftM: number): Way {
       let p = made.get(s)
       if (!p) {
         const q = deckAt(d.points, s)
-        made.set(s, p = { x: q.x, y: q.y, nx: q.nx, ny: q.ny, half: q.half, z: f.roadZ(q.e, q.g, q.x, q.y) / m + liftM, ground: f.z(q.g, q.g) / m })
+        made.set(s, p = { x: q.x, y: q.y, nx: q.nx, ny: q.ny, half: q.half, z: f.roadZ(q.e, q.g, q.x, q.y) / m + liftM, ground: f.z(q.low, q.low) / m })
       }
       return p
     },
