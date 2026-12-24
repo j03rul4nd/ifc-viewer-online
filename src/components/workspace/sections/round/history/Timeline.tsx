@@ -113,7 +113,7 @@ export default function Timeline({ project: p, marks, onLook }: { project: Proje
   return (
     <section ref={box} aria-labelledby={head} className="mt-10" data-testid="history">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-2">
-        <h2 id={head} className="flex-1 min-w-0 text-[16px] font-semibold">{two ? h('Choose two versions') : r('Versions')} {!two && <span className="font-normal text-[var(--text-dim)] tabular-nums">{fmtInt(versions.length)}</span>}</h2>
+        <h2 id={head} className="basis-full sm:basis-0 sm:flex-1 min-w-0 text-[16px] font-semibold">{two ? h('Choose two versions') : r('Versions')} {!two && <span className="font-normal text-[var(--text-dim)] tabular-nums">{fmtInt(versions.length)}</span>}</h2>
         {chains.length > 1 && !two && <select aria-label={r('Which discipline')} className={`${inputClass} !w-auto max-w-full !h-[44px] sm:!h-[34px]`} value={only} onChange={(e) => { setOnly(e.target.value); setN(SHOW); setOpen(null) }}>
           {chains.map((s) => <option key={s} value={s}>{chainText(r, p, { stream: s }) || r('No discipline')}</option>)}
         </select>}
