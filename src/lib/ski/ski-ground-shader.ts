@@ -207,6 +207,20 @@ export interface SkiGroundWiring {
 }
 
 const WIRED = Symbol('ski-ground')
+
+/**
+ * Recompile with or without the ski ground. A define and not the cache key: hooks added
+ * later (map-water, shoreline) keep a copy of the key, and three.js then gives back the
+ * program from before the ski area arrived.
+ */
+function mark(m: THREE.Material): void {
+  const defines = { ...m.defines }
+  if (active) defines.SKI_GROUND = ''
+  else delete defines.SKI_GROUND
+  m.defines = defines
+  m.needsUpdate = true
+}
+
 /** The tile library's own wrappers leave `void main(` and `) {` on different lines. */
 const MAIN = /void\s+main\s*\(\s*\)\s*\{/
 
@@ -251,8 +265,8 @@ export function attachSkiGround(material: THREE.MeshBasicMaterial, wiring: SkiGr
 }
 ${wiring.before}`)
   }
-  material.customProgramCacheKey = () => `${prevKey()}${active ? '+ski' : ''}`
-  if (active) material.needsUpdate = true
+  material.customProgramCacheKey = () => `${prevKey()}+ski-ready`
+  if (active) mark(material)
 }
 
 export interface SkiGroundData {
@@ -318,7 +332,7 @@ export function showSkiGround(data: SkiGroundData | null): void {
   }
   if (active === (data !== null)) return
   active = data !== null
-  for (const m of known) m.needsUpdate = true
+  for (const m of known) mark(m)
 }
 
 export function setSkiColors(colors: ReadonlyArray<string | null>): void {

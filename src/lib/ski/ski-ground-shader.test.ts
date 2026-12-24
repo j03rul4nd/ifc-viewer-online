@@ -17,18 +17,22 @@ afterEach(() => showSkiGround(null))
 
 describe('winter ground in the map materials', () => {
   it('leaves a material as it was while there is no ski area', () => {
-    const m = new THREE.MeshBasicMaterial(), key = m.customProgramCacheKey()
+    const m = new THREE.MeshBasicMaterial()
     attachSkiGround(m, wiring)
+    // A hook added later, which keeps a copy of the key (map-water does).
+    const key2 = m.customProgramCacheKey()
+    m.customProgramCacheKey = () => `${key2}+water`
     const plain = 'void main() {\n#include <opaque_fragment>\n}'
     expect(compile(m, plain)).toBe(plain)
-    expect(m.customProgramCacheKey()).toBe(key)
+    expect(m.defines?.SKI_GROUND).toBeUndefined()
     const v = m.version
     showSkiGround(data)
     expect(skiGroundActive()).toBe(true)
     expect(m.version).toBeGreaterThan(v)
-    expect(m.customProgramCacheKey()).not.toBe(key)
+    expect(m.defines).toHaveProperty('SKI_GROUND')
     showSkiGround(null)
     expect(compile(m, plain)).toBe(plain)
+    expect(m.defines).not.toHaveProperty('SKI_GROUND')
   })
 
   it('declares its functions also where a wrapper has split main', () => {
