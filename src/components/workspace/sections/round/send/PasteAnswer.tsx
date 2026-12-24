@@ -8,6 +8,7 @@ import { useIssues } from '../../../../../lib/workspace/issues/store'
 import { loadProjects } from '../../../../../lib/workspace/projects/store'
 import { isAnswered, saidNow } from '../../../../../lib/workspace/round-send/talk'
 import { canKeep, isNews, keepAnswers, understand, type AnswerGroup, type AnswerLine } from '../../../../../lib/workspace/round-send/answers'
+import { versionName } from '../../../../../lib/workspace/round-send/name'
 import Failed from '../Failed'
 import { answerIssue } from './paste'
 import { whatText } from './said'
@@ -36,7 +37,7 @@ function Line({ l, on, onToggle }: { l: AnswerLine; on: boolean; onToggle: () =>
 const keyOf = (g: AnswerGroup, l: AnswerLine): string => `${g.project?.id ?? ''}|${l.said.id}`
 
 export default function PasteAnswer({ onClose }: { onClose: () => void }) {
-  const { s } = useS(), issues = useIssues(), [text, setText] = useState(''), [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false), [kept, setKept] = useState(0), [came, setCame] = useState<readonly string[]>([]), box = useRef<HTMLTextAreaElement>(null)
+  const { s, tr } = useS(), issues = useIssues(), [text, setText] = useState(''), [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false), [kept, setKept] = useState(0), [came, setCame] = useState<readonly string[]>([]), box = useRef<HTMLTextAreaElement>(null)
   // Also when "another one" brings it back.
   useEffect(() => { if (!kept) box.current?.focus() }, [kept])
   const read = useMemo(() => (issues && text.trim() ? understand(text, { projects: loadProjects(), issues }) : null), [text, issues])
@@ -79,7 +80,7 @@ export default function PasteAnswer({ onClose }: { onClose: () => void }) {
                 <h3 className="text-[14.5px] font-medium [overflow-wrap:anywhere]">{g.who ? s('The message says it is from {{who}}', { who: g.who }) : s('The message does not say who it is from')} <span className="font-normal text-[13px] text-[var(--text-dim)]">{momentText(g.at)}</span></h3>
                 {!g.project ? <p className="mt-0.5 text-[13.5px]">{g.lines.length === 1 ? s('It is of a project that is not in this browser, so its answer cannot be kept.') : s('It is of a project that is not in this browser, so its {{n}} answers cannot be kept.', { n: fmtInt(g.lines.length) })}</p> : (
                   <>
-                    <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{g.project.name}. {g.versions.map((v) => (v.later ? s('It answers the list of {{label}}. After it came {{later}}.', { label: v.label, later: v.later }) : s('It answers the list of {{label}}.', { label: v.label }))).join(' ')}</p>
+                    <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{g.project.name}. {g.versions.map((v) => (v.later ? s('It answers the list of {{label}}. After it came {{later}}.', { label: v.delivery ? versionName(tr, g.project, v.delivery) : v.label, later: v.later }) : s('It answers the list of {{label}}.', { label: v.delivery ? versionName(tr, g.project, v.delivery) : v.label }))).join(' ')}</p>
                     <ul className="mt-1 divide-y divide-[var(--border)]">{g.lines.map((l) => { const key = keyOf(g, l); return <Line key={key} l={l} on={isNews(l) !== flipped.has(key)} onToggle={() => setFlipped((f) => { const n = new Set(f); if (!n.delete(key)) n.add(key); return n })} /> })}</ul>
                   </>
                 )}

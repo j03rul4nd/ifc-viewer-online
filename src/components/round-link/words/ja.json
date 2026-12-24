@@ -37,6 +37,8 @@
   "This browser is too old to open the list": "このブラウザは古いためリストを開けません",
   "The link is fine. Update the browser or open it in another one.": "リンクに問題はありません。ブラウザを更新するか、別のブラウザで開いてください。",
   "This page is not available": "このページは利用できません",
+  "Say how it is, copy the answer and give it to {{from}}.": "状況を選び、返答をコピーして {{from}} さんに渡してください。",
+  "Say how it is, copy the answer and give it to whoever sent you this.": "状況を選び、返答をコピーして送信者に渡してください。",
   "Say how each one is, copy the answer and give it to {{from}}.": "それぞれの状況を選び、返答をコピーして {{from}} さんに渡してください。",
   "Say how each one is, copy the answer and give it to whoever sent you this.": "それぞれの状況を選び、返答をコピーして送信者に渡してください。",
   "The list is inside the link: nothing you see or write here is sent to IFC Viewer Online.": "リストはリンクの中にあります。ここで見る内容や書く内容が IFC Viewer Online に送られることはありません。",

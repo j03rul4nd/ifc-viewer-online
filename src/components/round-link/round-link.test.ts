@@ -100,6 +100,7 @@ describe('the page', () => {
     showList(root, sheet({ of: ['A', 'FAC'], version: 'v2' }), 'es', '2026-12-23', nobody); expect(top()).toBe('Arquitectura · FAC · v2 · 20 de diciembre de 2026 · De Joel para Marta')
     // The issues of a person can be of other models than the one it was sent from.
     showList(root, sheet({ of: ['A', 'FAC'], version: 'v2', models: [m('A', 'v2', 'INT'), m('S', 'v1')] }), 'es', '2026-12-23', nobody); expect(top()).toContain('Arquitectura · INT · v2, Estructura · v1 · 20')
+    showList(root, sheet({ of: ['A', 'FAC'], version: 'v2', models: [m('S', 'v1'), m('A', 'v2', 'FAC')] }), 'es', '2026-12-23', nobody); expect(top()).toMatch(/^Arquitectura · FAC · v2 · 20/)
     showList(root, sheet(), 'es', '2026-12-23', nobody); expect(top()).toMatch(/^P02 · 20/)
   })
   it('never hides only one, and with one issue there is no number', () => {

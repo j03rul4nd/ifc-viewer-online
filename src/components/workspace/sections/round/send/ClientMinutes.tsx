@@ -10,8 +10,8 @@ import type { Delivery, Project, StoredIssue } from '../../../../../lib/workspac
 import { getFindings } from '../../../../../lib/workspace/projects/store'
 import type { Round } from '../../../../../lib/workspace/round/types'
 import { roundCost } from '../../../../../lib/workspace/round/cost'
-import { minutesData, minutesText } from '../../../../../lib/workspace/round-send/minutes'
-import type { ClashCause, ClashRun } from '../../../../../lib/workspace/round-clash/types'
+import { minutesData, minutesText, type ClashWords } from '../../../../../lib/workspace/round-send/minutes'
+import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { loadClashRun } from '../../../../../lib/workspace/round-clash/store'
 import { contextFor } from '../../../../../lib/workspace/decide/open'
 import { useDecisions } from '../../../../../lib/workspace/decide/log'
@@ -20,7 +20,7 @@ import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { acceptedIn, type AcceptedLine } from '../../../../../lib/workspace/round-send/accepted'
 import { minutesHtml } from '../minutes'
-import { sentenceOf } from '../review/say'
+import { noun, sentenceOf } from '../review/say'
 import Failed from '../Failed'
 import { useS } from './strings'
 
@@ -48,8 +48,8 @@ export default function ClientMinutes({ project, d, round, issues, onPaper }: { 
     if (clashes === 'loading' || !accepted || found?.id !== d.id) return null
     const data = minutesData({ project, delivery: d, from, round, issues, clashes, others, withPeople: people, withCost: money && priced, accepted, withReasons: left, found: found.list }), own = loadCompanyBrand(), 
       // The sentence of the review: without the names of the elements, that say nothing to a client.
-      cause = (c: ClashCause, run: ClashRun): string => sentenceOf({ about: 'cause', cause: run.causes.indexOf(c) } as ReviewItem, { clashes: run } as ReviewInput, lang)
-    return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang, cause), text: minutesText(data, tr, lang, cause) }
+      words: ClashWords = { cause: (c, run) => sentenceOf({ about: 'cause', cause: run.causes.indexOf(c) } as ReviewItem, { clashes: run } as ReviewInput, lang), cls: (c) => noun(lang, [c], 2) }
+    return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang, words), text: minutesText(data, tr, lang, words) }
   }, [project, d, from, round, issues, people, money, priced, left, accepted, found, clashes, others, tr, lang])
   onPaper(paper && (() => paper))
   const copy = async (): Promise<void> => { if (!paper) return; try { await navigator.clipboard.writeText(paper.text); setWrong(false); setSaid(s('Copied')) } catch { setSaid(''); setWrong(true) } }

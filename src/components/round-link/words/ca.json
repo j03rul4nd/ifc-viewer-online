@@ -37,6 +37,8 @@
   "This browser is too old to open the list": "Aquest navegador és massa antic per obrir la llista",
   "The link is fine. Update the browser or open it in another one.": "L’enllaç està bé. Actualitza el navegador o obre’l en un altre.",
   "This page is not available": "Aquesta pàgina no està disponible",
+  "Say how it is, copy the answer and give it to {{from}}.": "Digues com està, copia la resposta i passa-la a {{from}}.",
+  "Say how it is, copy the answer and give it to whoever sent you this.": "Digues com està, copia la resposta i passa-la a qui t’ha enviat això.",
   "Say how each one is, copy the answer and give it to {{from}}.": "Digues com està cadascuna, copia la resposta i passa-la a {{from}}.",
   "Say how each one is, copy the answer and give it to whoever sent you this.": "Digues com està cadascuna, copia la resposta i passa-la a qui t’ha enviat això.",
   "The list is inside the link: nothing you see or write here is sent to IFC Viewer Online.": "La llista és dins de l’enllaç: res del que veus o escrius aquí s’envia a IFC Viewer Online.",

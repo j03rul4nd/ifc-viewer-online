@@ -123,8 +123,10 @@ const WHY: Record<UnknownWhy, string> = {
 const plainClass = (tr: Tr, ifcClass: string): string => { const w = CLASS[priceKey(ifcClass)]; return tr(w ?? 'Other elements') }
 const MAX_RULES = 8, MAX_ROWS = 20, MAX_CAUSES = 10, MAX_LISTED = 25
 
-/** `causeText`: the sentence of a cause of clashes (round-clash knows them). */
-export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: (c: ClashCause, run: ClashRun) => string): Block[] {
+/** How the screens say it, that are not here: the sentence of a cause of clashes, and what several elements of a class are called. */
+export interface ClashWords { cause: (c: ClashCause, run: ClashRun) => string; cls?: (c: string) => string }
+
+export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: ClashWords): Block[] {
   const out: Block[] = [], num = (n: number, digits = 0): string => n.toLocaleString(lang, { maximumFractionDigits: digits, minimumFractionDigits: 0 }), n2 = (one: string, several: string, n: number, vars?: Record<string, unknown>): string => (vars ? tr(n === 1 ? one : several, { n: num(n), ...vars }) : many(tr, one, several, n, lang))
   const head = (text: string): void => { out.push({ is: 'head', text }) }, line = (text: string): void => { out.push({ is: 'line', text }) }, note = (text: string): void => { out.push({ is: 'note', text }) }
   const list = (items: string[], max: number): void => { if (items.length) out.push({ is: 'list', items: items.length > max + 1 ? [...items.slice(0, max), tr('and {{n}} more', { n: num(items.length - max) })] : items }) }
@@ -174,7 +176,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
     head(tr('Accepted as it is'))
     line(tr('It is still in the model. Somebody decided to leave it as it is, and it is not counted as fixed.'))
     list(d.accepted.map((x) => {
-      const c = x.cause === undefined ? undefined : named?.causes[x.cause], what = x.rule ? `${ruleText(tr, x.rule, lang)}: ${num(x.n)}` : c && named && causeText ? `${causeText(c, named)} (${num(x.n)})` : n2('1 clash', '{{n}} clashes', x.n)
+      const c = x.cause === undefined ? undefined : named?.causes[x.cause], what = x.rule ? `${ruleText(tr, x.rule, lang)}: ${num(x.n)}` : c && named && words ? `${words.cause(c, named)} (${num(x.n)})` : n2('1 clash', '{{n}} clashes', x.n)
       return `${what}. ${tr('Reason: {{why}}', { why: x.why.replace(/[.\s]+$/, '') })}. ${d.named && x.by ? tr('Accepted by {{who}} on {{date}}.', { who: x.by, date: day(x.at, lang) }) : tr('Accepted on {{date}}.', { date: day(x.at, lang) })}`
     }), MAX_LISTED)
   }
@@ -204,21 +206,31 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
   function clashes(): void {
     if (!d.clashes) { head(tr('Clashes')); line(tr('Clashes were not looked for in this version.')); return }
     const { run, sides, missing, at, others } = d.clashes, settled = d.settledClashes ? ` ${n2('1 of them is accepted as it is.', '{{n}} of them are accepted as they are.', d.settledClashes)}` : ''
-    const causes = (): void => { if (causeText && run.causes.length) list([...run.causes].sort((a, b) => b.clashes.length - a.clashes.length).map((x) => causeText(x, named!)), MAX_CAUSES) }
+    const causes = (l: readonly ClashCause[]): void => { if (words && l.length) list([...l].sort((a, b) => b.clashes.length - a.clashes.length).map((x) => words.cause(x, named!)), MAX_CAUSES) }
+    // Cause by cause, a client reads ten lines that say the same of ten elements: by kind of element and model, one says it all.
+    const byKind = (): void => {
+      const rows = new Map<string, number>(), cls = (c: string): string => words?.cls?.(c) ?? plainClass(tr, c), low = (x: string): string => (lang.startsWith('de') ? x : x.charAt(0).toLocaleLowerCase(lang) + x.slice(1)), up = (x: string): string => x.charAt(0).toLocaleUpperCase(lang) + x.slice(1)
+      for (const c of run.clashes) {
+        const [its, other] = c.a.d === at ? [c.a, c.b] : [c.b, c.a], name = c.kind === 'duplicate' ? tr('Elements drawn twice') : tr('{{as}} with {{bs}} of {{name}}', { as: up(cls(its.c)), bs: low(cls(other.c)), name: modelText(tr, sides[other.d]) || sides[other.d].v })
+        rows.set(name, (rows.get(name) ?? 0) + 1)
+      }
+      const all = [...rows].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), some = all.length > MAX_RULES + 1 ? all.slice(0, MAX_RULES) : all, rest = all.slice(some.length).reduce((n, x) => n + x[1], 0)
+      if (all.length) out.push({ is: 'table', head: [tr('Clash'), tr('How many')], rows: [...some, ...(rest ? [[tr('Other elements'), rest] as const] : []), ...(all.length > 1 ? [[tr('Total'), run.clashes.length] as const] : [])].map(([x, n]) => [x, num(n)]) })
+    }
     // Alone, it was still looked at for copies on top of each other.
     head(sides.length === 1 && !missing.length ? tr('Elements drawn twice') : tr('Clashes'))
     // It is about this version: what the others have between them does not speak for it.
     if (at < 0) line(tr('This version could not be checked for clashes.'))
     else if (sides.length === 1) {
       line(`${tr('Only copies inside {{name}} were looked for: there was no other model to compare it with.', { name: called(sides[0]) })} ${run.total ? n2('1 was found.', '{{n}} were found.', run.total) : tr('None were found.')}${settled}`)
-      causes()
+      causes(run.causes)
     } else {
       const apart = (run.apart ?? []).filter(([a, b]) => a === at || b === at), missed = apart.map(([a, b]) => tr('{{a}} and {{b}} do not meet in space: nothing could be checked between them. One of the two may be out of place.', { a: called(sides[a]), b: called(sides[b]) }))
       // When it meets none of the others, "no clashes" would be a lie.
       if (!run.total && apart.length === sides.length - 1) missed.forEach(line)
       else {
         line(`${run.cut ? tr('At least {{n}} clashes were found: there are too many to keep them all.', { n: num(run.clashes.length) }) : run.total ? n2('1 clash was found.', '{{n}} clashes were found.', run.total) : tr('No clashes were found.')}${settled} ${tr('{{name}} was compared with {{list}}.', { name: called(sides[at]), list: and(sides.filter((_, k) => k !== at).map(called), lang) })}`)
-        missed.forEach(note); causes()
+        missed.forEach(note); causes(run.causes.filter((x) => x.kind === 'moved-model')); byKind()
         const meant = Object.values(run.byDesign ?? {}).reduce((n, x) => n + x, 0)
         if (meant) note(n2('In all the models, 1 crossing is drawn that way on purpose and is not counted.', 'In all the models, {{n}} crossings are drawn that way on purpose and are not counted.', meant))
       }
@@ -279,8 +291,8 @@ function money(d: MinutesData, tr: Tr, lang: string, out: Block[], num: (n: numb
 }
 
 /** As plain text, to paste in a mail. */
-export function minutesText(d: MinutesData, tr: Tr, lang: string, causeText?: (c: ClashCause, run: ClashRun) => string): string {
-  return minutesBlocks(d, tr, lang, causeText).map((b) => {
+export function minutesText(d: MinutesData, tr: Tr, lang: string, words?: ClashWords): string {
+  return minutesBlocks(d, tr, lang, words).map((b) => {
     switch (b.is) {
       case 'title': return `${b.text}\n${b.sub}`
       case 'head': return `\n${b.text.toLocaleUpperCase(lang)}`

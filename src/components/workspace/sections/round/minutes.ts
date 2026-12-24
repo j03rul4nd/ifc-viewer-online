@@ -1,8 +1,7 @@
 // The minutes of a version as a page to print: A4, for a client.
 
 import { PAGE, esc, header, type Brand } from '../pro/pro-reports'
-import type { ClashCause, ClashRun } from '../../../../lib/workspace/round-clash/types'
-import { minutesBlocks, type Block, type MinutesData } from '../../../../lib/workspace/round-send/minutes'
+import { minutesBlocks, type Block, type ClashWords, type MinutesData } from '../../../../lib/workspace/round-send/minutes'
 import type { Tr } from '../../../../lib/workspace/round-send/strings'
 
 // theme-allow-color: a printed report is always on white paper
@@ -22,8 +21,8 @@ function block(b: Block): string {
   }
 }
 
-export function minutesHtml(d: MinutesData, tr: Tr, brand: Brand, lang: string, causeText?: (c: ClashCause, run: ClashRun) => string): string {
-  const blocks = minutesBlocks(d, tr, lang, causeText), top = blocks[0] as Extract<Block, { is: 'title' }>
+export function minutesHtml(d: MinutesData, tr: Tr, brand: Brand, lang: string, words?: ClashWords): string {
+  const blocks = minutesBlocks(d, tr, lang, words), top = blocks[0] as Extract<Block, { is: 'title' }>
   // Only a picture can be the logo: whatever else is there is not written.
   const logo = brand.logo && /^data:image\/(png|jpeg|webp|svg\+xml)[;,]/.test(brand.logo) ? brand.logo : null
   return PAGE(`${d.project} · ${top.text}`, STYLE + header({ studio: brand.studio, logo }, top.text, top.sub) + blocks.map(block).join('')).replace('<html>', `<html lang="${esc(lang)}">`)

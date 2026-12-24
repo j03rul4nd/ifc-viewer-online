@@ -37,6 +37,8 @@
   "This browser is too old to open the list": "Este navegador é antigo demais para abrir a lista",
   "The link is fine. Update the browser or open it in another one.": "O link está certo. Atualize o navegador ou abra em outro.",
   "This page is not available": "Esta página não está disponível",
+  "Say how it is, copy the answer and give it to {{from}}.": "Diga como está, copie a resposta e passe para {{from}}.",
+  "Say how it is, copy the answer and give it to whoever sent you this.": "Diga como está, copie a resposta e passe para quem lhe enviou isto.",
   "Say how each one is, copy the answer and give it to {{from}}.": "Diga como está cada uma, copie a resposta e passe para {{from}}.",
   "Say how each one is, copy the answer and give it to whoever sent you this.": "Diga como está cada uma, copie a resposta e passe para quem lhe enviou isto.",
   "The list is inside the link: nothing you see or write here is sent to IFC Viewer Online.": "A lista está dentro do link: nada do que você vê ou escreve aqui é enviado ao IFC Viewer Online.",

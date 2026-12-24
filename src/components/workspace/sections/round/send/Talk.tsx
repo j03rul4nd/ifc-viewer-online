@@ -11,6 +11,7 @@ import type { Project } from '../../../../../lib/workspace/projects/model'
 import { lastTaken, useCopies } from '../../../../../lib/workspace/round-send/copied'
 import { personKey } from '../../../../../lib/workspace/round-send/person'
 import { isAnswered, isTheirs, passedAt, passedWith, repliesTo, saidNow } from '../../../../../lib/workspace/round-send/talk'
+import { versionName } from '../../../../../lib/workspace/round-send/name'
 import { openWorkspace } from '../../MyChecklist'
 import { messagePath } from './message-path'
 import { whatText } from './said'
@@ -28,7 +29,7 @@ export default function Talk({ issue: i, issues, project, me, onReply, onGive, o
 }
 
 function Last({ i, said, issues, project, me, onReply, onGive, onOther = (x) => goToIssue(x.n), onLeave }: { i: Issue; said: Said; issues: readonly Issue[]; project?: Project; me: string; onReply: (text: string, re: string) => Promise<boolean>; onGive: (who: string) => void; /** The next one of the same person; without it, the page of the issues opens it. */ onOther?: (i: Issue) => void; /** Before going to the message. */ onLeave?: () => void }) {
-  const { s } = useS(), id = useId(), who = said.by.trim() || s('Somebody'), theirs = isTheirs(i, said) && !!said.by.trim(), replies = repliesTo(i, said), waits = !isAnswered(i, said)
+  const { s, tr } = useS(), sent = project?.deliveries.find((d) => d.id === said.deliveryId), of = project && sent ? versionName(tr, project, sent) : said.label, id = useId(), who = said.by.trim() || s('Somebody'), theirs = isTheirs(i, said) && !!said.by.trim(), replies = repliesTo(i, said), waits = !isAnswered(i, said)
   const [doing, setDoing] = useState<'reply' | 'give' | null>(theirs && waits && said.what === 'question' ? 'reply' : null), [text, setText] = useState(drafts.get(said.id) ?? ''), [to, setTo] = useState(''), [busy, setBusy] = useState(false)
   useCopies()
   const copied = project && theirs ? lastTaken(project.deliveries.map((d) => d.id), said.by) : '', at = replies[replies.length - 1]?.at ?? '', path = messagePath(i, project)
@@ -49,7 +50,7 @@ function Last({ i, said, issues, project, me, onReply, onGive, onOther = (x) => 
   const Give = said.what === 'not-mine' && waits ? Primary : Quiet
   return (
     <section aria-label={whatText(s, said)} data-testid="issue-said" className="rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3.5 text-[14px]">
-      <p className="text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[who, said.label, momentText(said.at)].filter(Boolean).join(' · ')}</p>
+      <p className="text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[who, of, momentText(said.at)].filter(Boolean).join(' · ')}</p>
       <p className="mt-0.5 font-medium">{whatText(s, said)}</p>
       {said.note && <p className="mt-0.5 whitespace-pre-line [overflow-wrap:anywhere]">“{said.note}”</p>}
       {!theirs && (

@@ -42,7 +42,7 @@ export function messageText(d: MessageData, tr: Tr, lang: string): string {
     return [some ? said.replace(/[.。]?$/, (stop) => ` (${which.slice(0, NUMBERS).map((k) => `#${k}`).join(', ')}${which.length > NUMBERS ? '…' : ''})${stop}`) : said]
   }
   const brackets = (l: readonly string[]): string => { const x = l.filter(Boolean).join(', '); return x && ` (${x})` }
-  const facts = [...say('It is new.', '1 is new.', '{{n}} are new.', d.fresh, d.which.new), ...say('It failed again.', '1 failed again.', '{{n}} failed again.', d.back, d.which.back), ...say('It is past its date.', '1 is past its date.', '{{n}} are past their date.', d.late)]
+  const facts = [...(d.total > 1 && d.fresh === d.total ? [tr('All of them are new.')] : say('It is new.', '1 is new.', '{{n}} are new.', d.fresh, d.which.new)), ...say('It failed again.', '1 failed again.', '{{n}} failed again.', d.back, d.which.back), ...say('It is past its date.', '1 is past its date.', '{{n}} are past their date.', d.late)]
   const text = [
     d.who ? tr('Hello, {{who}}:', { who: d.who }) : tr('Hello:'),
     [tr('This version of {{project}} is checked: {{version}}.', { version: versionText(tr, d.ref), project: d.project }), d.who ? many(tr, 'You have 1 open issue.', 'You have {{n}} open issues.', d.total, lang) : many(tr, '1 open issue has nobody.', '{{n}} open issues have nobody.', d.total, lang), ...facts].join(' '),

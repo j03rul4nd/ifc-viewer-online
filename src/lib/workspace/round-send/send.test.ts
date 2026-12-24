@@ -235,8 +235,10 @@ describe('the minutes', () => {
     expect(minutesText(data({ clashes: null }), tr, 'es')).toContain('En esta versión no se han buscado choques.')
     expect(t(run({ steel: [{ d: 1, n: 1200 }], cut: true, total: 30_000, clashes: [] }))).toMatch(/al menos 0 choques[^\n]*\nLa armadura de Estructura · v1 no se ha comprobado: 1200 barras\./)
     expect(t(run({ noShape: 4 }))).toContain('Entre todos los modelos, 4 elementos no tienen forma y no se sabe si chocan.')
-    const cause = { id: 'c', kind: 'single' as const, clashes: [0], classes: ['IfcWall', 'IfcBeam'] as [string, string], storeys: [], params: {}, show: 0 }
-    expect(minutesText(data({ clashes: run({ total: 1, causes: [cause] }) }), tr, 'es', () => 'Una viga cruza un muro')).toContain('Se ha encontrado 1 choque. Arquitectura · v2 se ha comparado con Estructura · v1.\n- Una viga cruza un muro')
+    expect(minutesText(data({ clashes: run({ total: 1 }) }), tr, 'es')).toContain('Se ha encontrado 1 choque. Arquitectura · v2 se ha comparado con Estructura · v1.\n')
+    const w = (n: string, c: string, d: number) => ({ d, g: n, n, c }), hit = (a: ReturnType<typeof w>, b: ReturnType<typeof w>, kind: 'hard' | 'duplicate' = 'hard') => ({ a, b, kind, at: [0, 0, 0] as [number, number, number] })
+    // By kind of element, whichever of the two is written first: the names of the elements are of the ones who draw.
+    expect(t(run({ total: 4, clashes: [hit(w('W1', 'IFCWALL', 0), w('B1', 'IFCBEAM', 1)), hit(w('B2', 'IFCBEAM', 1), w('W2', 'IFCWALLSTANDARDCASE', 0)), hit(w('S', 'IFCSLAB', 0), w('B1', 'IFCBEAM', 1)), hit(w('W1', 'IFCWALL', 0), w('W9', 'IFCWALL', 0), 'duplicate')] }))).toContain('- Muros con vigas de Estructura: Cuántos 2\n- Elementos dibujados dos veces: Cuántos 1\n- Forjados con vigas de Estructura: Cuántos 1\n- Total: Cuántos 4')
   })
   it('two models that do not meet are not "no clashes"', () => {
     const t = (r: ClashRun): string => minutesText(data({ clashes: r }), tr, 'es'), m = run().sides[1], three = [...run().sides, { ...m, stream: 'M', deliveryId: 'm' }]
@@ -249,7 +251,7 @@ describe('the minutes', () => {
   })
   it('says the causes with the words of the clash viewer and without the name of a file', () => {
     const e = { d: 0, g: 'g', n: 'Muro 1', c: 'IFCWALL' }, cause = { id: 'c', kind: 'moved-model' as const, clashes: [0], classes: ['IFCWALL', 'IFCBEAM'] as [string, string], storeys: [], params: { sideA: 1, sideB: 0, by: 0.5, twins: 12 }, show: 0 }
-    const t = minutesText(data({ clashes: run({ total: 1, clashes: [{ a: e, b: { ...e, d: 1 }, kind: 'hard', at: [0, 0, 0] }], causes: [cause] }) }), tr, 'es', (c, r) => causeText(c, r, clashT('es')).title)
+    const t = minutesText(data({ clashes: run({ total: 1, clashes: [{ a: e, b: { ...e, d: 1 }, kind: 'hard', at: [0, 0, 0] }], causes: [cause] }) }), tr, 'es', { cause: (c, r) => causeText(c, r, clashT('es')).title })
     expect(t).toContain('- El modelo de Arquitectura está desplazado 0,50 m respecto a Estructura')
     expect(t).not.toContain('secret')
   })

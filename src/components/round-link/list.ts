@@ -137,13 +137,13 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
 
   const items = s.items.map((i) => {
     const now = i.in ? s.models?.[i.in[0]]?.v ?? s.version : s.version, late = !!i.due && i.due < today, facts = [i.news === 'new' ? say('New in your list') : i.news === 'back' ? say('Failing again') : '', !i.left ? '' : i.left[0] === 1 ? say('1 of {{of}} left in {{v}}', { of: i.left[1].toLocaleString(lang), v: i.left[2] ?? now }) : say('{{n}} of {{of}} left in {{v}}', { n: i.left[0].toLocaleString(lang), of: i.left[1].toLocaleString(lang), v: i.left[2] ?? now }), i.priority === 'critical' ? say('Critical') : i.priority === 'high' ? say('High priority') : '', i.due ? (late ? say('It was due {{date}}', { date: dayText(i.due, lang) }) : say('Due {{date}}', { date: dayText(i.due, lang) })) : ''].filter(Boolean).join(' · ')
-    const model = (s.models?.length ?? 0) > 1 && i.in ? [...new Set(i.in)].map((k) => modelName(k)).join(' / ') : ''
+    const model = (s.models?.length ?? 0) > 1 && i.in ? [...new Set(i.in)].map((k) => modelName(k)) : []
     return el('li', { class: 'item', id: `n${i.n}` },
       el('div', { class: 'head' }, el('h2', { tabindex: '-1' }, !!tag(i) && el('span', { class: 'dim' }, tag(i)), i.title),
         !!i.reply && el('div', { class: 'reply' }, el('h3', {}, i.reply.by || s.from ? say('Reply from {{who}}', { who: i.reply.by || s.from }) : say('Reply')), el('p', {}, i.reply.text)),
         !!i.passed && el('div', { class: 'reply' }, el('h3', {}, say('{{who}} had it before and said', { who: i.passed.by })), el('p', {}, [say(SAID[i.passed.what]), i.passed.note].filter(Boolean).join('. '))),
         !!i.told && !i.said && el('p', { class: 'dim' }, say('In {{v}} you said: {{what}}', { v: i.told.v, what: [say(SAID[i.told.what]), i.told.note && `“${i.told.note}”`].filter(Boolean).join('. ') })),
-        !!facts && el('p', { class: late ? 'late' : 'dim' }, facts), !!i.were && el('p', { class: 'dim' }, say('There were {{of}} in {{v}}. How many are left is not known.', { of: i.were[0].toLocaleString(lang), v: i.were[1] })), !!model && el('p', { class: 'dim' }, model),
+        !!facts && el('p', { class: late ? 'late' : 'dim' }, facts), !!i.were && el('p', { class: 'dim' }, say('There were {{of}} in {{v}}. How many are left is not known.', { of: i.were[0].toLocaleString(lang), v: i.were[1] })), ...model.map((x) => el('p', { class: 'dim' }, x)),
         !!i.said && el('p', { class: 'said' }, i.said.still ? say('You said it was done in {{v}}. In {{now}} it is still there.', { v: i.said.v, now }) : say('You said it was done in {{v}}. The next version will confirm it.', { v: i.said.v })),
         !!i.fixed && el('p', { class: 'said' }, `${say('It is no longer found in {{v}}.', { v: i.fixed })} ${s.from ? say('It stays open until {{from}} closes it.', { from: s.from }) : say('It stays open until whoever sent you this closes it.')}`),
         !!i.text && el('p', { class: 'text' }, i.text),
@@ -163,7 +163,8 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
       el('header', {}, el('h1', {}, s.project), el('p', {}, [from, dayText(s.date, lang), people].filter(Boolean).join(' · ')),
         s.models?.length === 1 && el('p', { class: 'dim' }, s.models[0].file),
         el('p', { class: 'total' }, !all ? say('There is nothing open.') : all === 1 ? say('1 open issue') : say('{{n}} open issues', { n: all.toLocaleString(lang) })),
-        n > 0 && el('p', {}, s.from ? say('Say how each one is, copy the answer and give it to {{from}}.', { from: s.from }) : say('Say how each one is, copy the answer and give it to whoever sent you this.')),
+        n === 1 && el('p', {}, s.from ? say('Say how it is, copy the answer and give it to {{from}}.', { from: s.from }) : say('Say how it is, copy the answer and give it to whoever sent you this.')),
+        n > 1 && el('p', {}, s.from ? say('Say how each one is, copy the answer and give it to {{from}}.', { from: s.from }) : say('Say how each one is, copy the answer and give it to whoever sent you this.')),
         index),
       el('div', {}, el('ol', { class: 'items' }, ...items),
         !!s.more && el('p', { class: 'dim rest' }, s.more === 1 ? say('1 more issue did not fit in the link. Ask for the full list.') : say('{{n}} more issues did not fit in the link. Ask for the full list.', { n: s.more.toLocaleString(lang) })),

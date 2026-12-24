@@ -37,6 +37,8 @@
   "This browser is too old to open the list": "此浏览器版本过旧，无法打开列表",
   "The link is fine. Update the browser or open it in another one.": "链接没有问题。请更新浏览器或换一个浏览器打开。",
   "This page is not available": "此页面不可用",
+  "Say how it is, copy the answer and give it to {{from}}.": "选择情况，复制回复并发给 {{from}}。",
+  "Say how it is, copy the answer and give it to whoever sent you this.": "选择情况，复制回复并发给发送人。",
   "Say how each one is, copy the answer and give it to {{from}}.": "逐项选择情况，复制回复并发给 {{from}}。",
   "Say how each one is, copy the answer and give it to whoever sent you this.": "逐项选择情况，复制回复并发给发送人。",
   "The list is inside the link: nothing you see or write here is sent to IFC Viewer Online.": "列表就在链接里：您在此看到或填写的内容都不会发送给 IFC Viewer Online。",

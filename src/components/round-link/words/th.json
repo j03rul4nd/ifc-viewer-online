@@ -37,6 +37,8 @@
   "This browser is too old to open the list": "เบราว์เซอร์นี้เก่าเกินไปที่จะเปิดรายการ",
   "The link is fine. Update the browser or open it in another one.": "ลิงก์ไม่มีปัญหา อัปเดตเบราว์เซอร์หรือเปิดในเบราว์เซอร์อื่น",
   "This page is not available": "หน้านี้ไม่พร้อมใช้งาน",
+  "Say how it is, copy the answer and give it to {{from}}.": "เลือกสถานะ คัดลอกคำตอบ แล้วส่งให้ {{from}}",
+  "Say how it is, copy the answer and give it to whoever sent you this.": "เลือกสถานะ คัดลอกคำตอบ แล้วส่งให้คนที่ส่งสิ่งนี้มา",
   "Say how each one is, copy the answer and give it to {{from}}.": "เลือกสถานะของแต่ละข้อ คัดลอกคำตอบ แล้วส่งให้ {{from}}",
   "Say how each one is, copy the answer and give it to whoever sent you this.": "เลือกสถานะของแต่ละข้อ คัดลอกคำตอบ แล้วส่งให้ผู้ที่ส่งลิงก์นี้มา",
   "The list is inside the link: nothing you see or write here is sent to IFC Viewer Online.": "รายการอยู่ในลิงก์ สิ่งที่คุณเห็นหรือเขียนที่นี่จะไม่ถูกส่งไปยัง IFC Viewer Online",
