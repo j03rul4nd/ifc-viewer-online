@@ -1,4 +1,4 @@
-// Cancelling a plan: why → one alternative that fits that reason → confirm →
+// Cancelling a plan: why → one alternative that fits that reason, only of what exists → confirm →
 // done. Never more than one offer, and "Cancel anyway" is always one click
 // away (EU rules on dark patterns: cancelling must be as easy as subscribing).
 // The reason is the most useful product signal we will get from a paying user.
@@ -20,11 +20,10 @@ const REASONS: { id: Reason; label: string }[] = [
   { id: 'other', label: 'Other' },
 ]
 
-type Offer = { title: string; body: string; action: string; kind: 'pause' | 'yearly' | 'contact' }
+type Offer = { title: string; body: string; action: string; kind: 'yearly' | 'contact' }
 const OFFER: Partial<Record<Reason, Offer>> = {
-  project_ended: { kind: 'pause', title: 'Pause instead, for up to 3 months', body: 'No charges while paused. Projects and certificates stay as they are, and your plan resumes on the date you choose.', action: 'Pause my plan' },
   too_expensive: { kind: 'yearly', title: 'Pay yearly and save 20 %', body: 'Same plan and credits. Or keep the free tools and buy a credit pack only when a delivery needs it.', action: 'Switch to yearly' },
-  not_working: { kind: 'contact', title: 'Let us fix it first', body: 'Tell us what fails. If we can’t solve it within 2 working days, we refund this month.', action: 'Report the problem' },
+  not_working: { kind: 'contact', title: 'Let us fix it first', body: 'Tell us what fails and we will look at it.', action: 'Report the problem' },
   missing_feature: { kind: 'contact', title: 'Tell us what’s missing', body: 'We read every request; some are already being built. We’ll tell you when it ships.', action: 'Send a request' },
 }
 
@@ -36,19 +35,11 @@ export default function CancelFlow({ renewsOn, credits, onClose, onYearly, onCon
   onContact: (kind: TicketKind) => void
 }) {
   const tx = useTx()
-  const [step, setStep] = useState<'reason' | 'offer' | 'confirm' | 'done' | 'paused'>('reason')
+  const [step, setStep] = useState<'reason' | 'offer' | 'confirm' | 'done'>('reason')
   const [reason, setReason] = useState<Reason | null>(null)
   const [note, setNote] = useState('')
-  const [pauseMonths, setPauseMonths] = useState(1)
   const offer = reason ? OFFER[reason] : undefined
 
-  if (step === 'paused') {
-    return (
-      <Dialog title={tx("Plan paused")} onClose={onClose} footer={<Primary onClick={onClose}>{tx("Done")}</Primary>}>
-        <p className="text-[13.5px]">{tx('No charges until it resumes in {{count}} months. You can resume earlier from Credits & billing.', { count: pauseMonths })}</p>
-      </Dialog>
-    )
-  }
   if (step === 'done') {
     return (
       <Dialog title={tx("Your plan is cancelled")} onClose={onClose} footer={<Primary onClick={onClose}>{tx("Done")}</Primary>}>
@@ -75,18 +66,10 @@ export default function CancelFlow({ renewsOn, credits, onClose, onYearly, onCon
     return (
       <Dialog title={tx(offer.title)} onClose={onClose}
         footer={<><Quiet onClick={() => setStep('confirm')}>{tx("Cancel anyway")}</Quiet><Primary onClick={() => {
-          if (offer.kind === 'pause') setStep('paused')
-          else if (offer.kind === 'yearly') { onClose(); onYearly() }
+          if (offer.kind === 'yearly') { onClose(); onYearly() }
           else { onClose(); onContact(reason === 'not_working' ? 'bug' : 'question') }
         }}>{tx(offer.action)}</Primary></>}>
         <p className="text-[13px]">{tx(offer.body)}</p>
-        {offer.kind === 'pause' && (
-          <Field label={tx("Pause for")} className="mt-4">
-            <select className={inputClass} value={pauseMonths} onChange={(e) => setPauseMonths(Number(e.target.value))}>
-              {[1, 2, 3].map((m) => <option key={m} value={m}>{tx('{{count}} months', { count: m })}</option>)}
-            </select>
-          </Field>
-        )}
       </Dialog>
     )
   }
