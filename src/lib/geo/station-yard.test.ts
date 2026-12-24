@@ -45,6 +45,16 @@ describe('where the tracks of a terminus go', () => {
     expect(Math.sin(stops[0].yaw)).toBeCloseTo(1, 3)
   })
 
+  it('closes a canopy from below and stands it on the middle of the platform', () => {
+    const quay = way([[0, 0], [8, 0], [8, 100], [0, 100], [0, 0]], { railway: 'platform' })
+    const roof = way([[1, 10], [7, 10], [7, 70], [1, 70], [1, 10]], { building: 'roof' })
+    const far = way([[200, 0], [210, 0], [210, 20], [200, 20], [200, 0]], { building: 'roof' })
+    const { canopies } = plan(quay, roof, far, way([[-3, -50], [-3, 200]], RAIL))
+    expect(canopies).toHaveLength(1)
+    expect(canopies[0].posts.length).toBeGreaterThanOrEqual(4)
+    for (const p of canopies[0].posts) expect(p.x).toBeCloseTo(4, 1)
+  })
+
   it('builds finite meshes, and knows what is under a roof', () => {
     const features = parseOsmFeatures({ elements: [hall(), way([[20, -80], [20, 40]], RAIL)] })
     const layer = runToEnd(yardLayerSteps(features, { anchorLat: LAT, anchorLon: LON, anchorElevationM: 0, sampleGroundM: () => 0, exaggeration: 1 } as Parameters<typeof yardLayerSteps>[1]))!

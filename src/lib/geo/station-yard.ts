@@ -8,6 +8,9 @@
 //   hall mouths   where surface tracks cross the outline of a building: one
 //                 opening per row of neighbouring tracks, as wide as the row.
 //   buffer stops  where a surface track ends short of another one.
+//   canopies      the underside of a roof over platforms or tracks, which the
+//                 building layer draws from above only, and columns down the
+//                 middle of the platforms. Where columns stand is an estimate.
 //
 // The size of a mouth is an estimate from the trains that pass it. The wall is
 // not cut: the inside is painted by a shader on a patch in front of it, the way
@@ -41,7 +44,8 @@ export interface HallMouth {
   depthM: number
 }
 export interface BufferStop { x: number; y: number; /** Along the track, away from the stop. */ yaw: number }
-export interface YardPlan { mouths: HallMouth[]; stops: BufferStop[] }
+export interface Canopy { ring: V[]; holes: V[][]; /** Top of the roof over its lowest ground. */ heightM: number; posts: Array<V & { yaw: number }> }
+export interface YardPlan { mouths: HallMouth[]; stops: BufferStop[]; canopies: Canopy[] }
 
 /** Headroom of a railway with its wire. */
 const MOUTH_M = 6.4
@@ -50,7 +54,10 @@ const HALL_MIN_M = 5.4
 const TRACK_HALF_M = 2.3
 /** Tracks farther apart than this have a pier between their openings. */
 const ROW_GAP_M = 7.5
-const MAX_MOUTHS = 60, MAX_STOPS = 120
+const MAX_MOUTHS = 60, MAX_STOPS = 120, MAX_CANOPIES = 80
+const POST_EVERY_M = 12
+/** The slab the building layer draws (building-mesh, openCanopy). */
+const CANOPY_SLAB_M = 0.25
 /** About a hundred metres of map. */
 const ROOF_CELL = 2.5e-6
 
@@ -84,6 +91,32 @@ function straightened(ring: ReadonlyArray<V>, tol = 1): V[] {
   return [...keep].sort((a, b) => a - b).map((i) => ring[i])
 }
 
+/** Columns down the middle of a platform, clear of its edges. */
+function postRow(ring: ReadonlyArray<V>): Array<V & { yaw: number }> {
+  let best = 0, ux = 1, uy = 0
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length], l = Math.hypot(b.x - a.x, b.y - a.y)
+    if (l > best) { best = l; ux = (b.x - a.x) / l; uy = (b.y - a.y) / l }
+  })
+  if (best < POST_EVERY_M) return []
+  const along = ring.map((p) => p.x * ux + p.y * uy), from = Math.min(...along), to = Math.max(...along), out: Array<V & { yaw: number }> = []
+  for (let s = from + POST_EVERY_M / 2; s < to && out.length < 60; s += POST_EVERY_M) {
+    // The platform's width here, across its length: a curved one bends the row.
+    const cuts: number[] = []
+    ring.forEach((a, i) => {
+      const j = (i + 1) % ring.length, b = ring[j], sa = along[i] - s, sb = along[j] - s
+      if ((sa > 0) === (sb > 0)) return
+      const t = sa / (sa - sb), x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t
+      cuts.push(-x * uy + y * ux)
+    })
+    cuts.sort((a, b) => a - b)
+    if (cuts.length !== 2 || cuts[1] - cuts[0] < 3) continue
+    const d = (cuts[0] + cuts[1]) / 2
+    out.push({ x: s * ux - d * uy, y: s * uy + d * ux, yaw: Math.atan2(uy, ux) })
+  }
+  return out
+}
+
 const atGrade = (f: OsmFeature): boolean => f.kind === 'rail' && !!f.ring && f.ring.length >= 2 && f.style.railKind !== 'platform'
   && (!f.vertical || ((f.vertical.structure === 'ground' || f.vertical.structure === 'covered') && (f.vertical.layer ?? 0) === 0))
 
@@ -109,7 +142,7 @@ export function hallTester(features: ReadonlyArray<OsmFeature>): (nx: number, ny
 
 /** Mouths of station halls and buffer stops, in local metres. */
 export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) => V): Steps<YardPlan> {
-  const out: YardPlan = { mouths: [], stops: [] }
+  const out: YardPlan = { mouths: [], stops: [], canopies: [] }
   const lines = features.filter((f) => f.kind === 'rail' && f.ring && f.ring.length >= 2 && f.style.railKind !== 'platform')
   const surface = lines.filter(atGrade)
   if (surface.length === 0) return out
@@ -139,6 +172,23 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
       if (Math.hypot(q.x - p.x, q.y - p.y) < 0.5 || !near(p, platforms, 14) || near(p, walls, 3)) continue
       out.stops.push({ ...p, yaw: Math.atan2(q.y - p.y, q.x - p.x) })
     }
+  }
+
+  // ── Canopies ────────────────────────────────────────────────────────────────
+  const rows = platforms.map(postRow)
+  const under = [...surface.map((f) => f.ring!.map(toLocal)), ...platforms]
+  for (const f of features) {
+    if (f.kind !== 'building' || !f.style.openCanopy || !f.ring || f.ring.length < 3 || out.canopies.length >= MAX_CANOPIES) continue
+    yield
+    const ring = f.ring.map(toLocal), holes = (f.holes ?? []).map((h) => h.map(toLocal))
+    const covered = (p: V): boolean => inRing(p, ring) && !holes.some((h) => inRing(p, h))
+    const posts = rows.flat().filter(covered)
+    if (posts.length === 0 && !under.some((l) => l.some((a, i) => {
+      const b = l[Math.min(i + 1, l.length - 1)], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8))
+      for (let k = 0; k < n; k++) if (covered({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n })) return true
+      return false
+    }))) continue
+    out.canopies.push({ ring, holes, heightM: f.height.heightM, posts })
   }
 
   // ── Where tracks go into a hall ─────────────────────────────────────────────
@@ -210,7 +260,7 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
 
 export interface YardLayer { object: THREE.Group; plan: YardPlan; triangles: number }
 
-const FRAME: RGB = [0.3, 0.31, 0.32], LINTEL: RGB = [0.62, 0.61, 0.58]
+const FRAME: RGB = [0.3, 0.31, 0.32], LINTEL: RGB = [0.62, 0.61, 0.58], SOFFIT: RGB = [0.78, 0.77, 0.74]
 const RED: RGB = [0.62, 0.07, 0.05], WHITE: RGB = [0.86, 0.86, 0.84], STEEL: RGB = [0.2, 0.21, 0.22]
 
 /** Mouths and buffer stops; null where there is neither. `undefined` means cancelled. */
@@ -225,8 +275,9 @@ export function* yardLayerSteps(
 ): Steps<YardLayer | null> {
   const L = localFrame(opts)
   const whole = yield* planYardSteps(features, L.toLocal)
-  const plan: YardPlan = { mouths: whole.mouths.filter((m) => !L.excluded(m)), stops: whole.stops.filter((m) => !L.excluded(m)) }
-  if (plan.mouths.length + plan.stops.length === 0) return null
+  const plan: YardPlan = { mouths: whole.mouths.filter((m) => !L.excluded(m)), stops: whole.stops.filter((m) => !L.excluded(m)),
+    canopies: whole.canopies.filter((c) => !c.ring.some((p) => L.excluded(p))) }
+  if (plan.mouths.length + plan.stops.length + plan.canopies.length === 0) return null
   const ground = (x: number, y: number): number => {
     const nx = L.origin.nx + x * L.mToN, ny = L.origin.ny + y * L.mToN
     return (opts.groundGrid ? L.frame.zAtElevationM(drawnGroundM(opts.groundGrid, nx, ny)) : L.frame.groundZ(nx, ny)) / L.mToN
@@ -263,6 +314,30 @@ export function* yardLayerSteps(
     for (let k = 0; k < 6; k++) {
       const y0 = -1.2 + k * 0.4
       solids.box(0.12, y0, z + 0.86, 0.24, y0 + 0.4, z + 1.2, k % 2 ? WHITE : RED)
+    }
+  }
+  for (const k of plan.canopies) {
+    yield
+    const base = L.frame.groundRangeM(k.ring.map((p) => ({ x: L.origin.nx + p.x * L.mToN, y: L.origin.ny + p.y * L.mToN }))).minM
+    const z = L.frame.zAtElevationM(base) / L.mToN + k.heightM - CANOPY_SLAB_M
+    const to2 = (r: V[]): THREE.Vector2[] => r.map((p) => new THREE.Vector2(p.x, p.y))
+    let faces: number[][] = []
+    try { faces = THREE.ShapeUtils.triangulateShape(to2(k.ring), k.holes.map(to2)) } catch { /* a crossed outline: from below it stays open */ }
+    const all = [...k.ring, ...k.holes.flat()]
+    solids.at(0, 0, 0)
+    for (const f of faces) {
+      const [a, b, c] = f.map((i) => all[i]), left = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0
+      const p = (q: V): P3 => [q.x, q.y, z]
+      if (left) solids.tri(p(a), p(c), p(b), SOFFIT); else solids.tri(p(a), p(b), p(c), SOFFIT)
+    }
+    for (const q of k.posts) {
+      const foot = ground(q.x, q.y)
+      if (z - foot < 2.5) continue
+      solids.at(q.x, q.y, q.yaw)
+      solids.box(-0.14, -0.14, foot, 0.14, 0.14, z, FRAME)
+      // The arms that carry the roof out over the edges.
+      solids.box(-0.1, -1.6, z - 0.28, 0.1, 1.6, z, FRAME)
+      solids.quad([-0.1, 1.6, z - 0.28], [0.1, 1.6, z - 0.28], [0.1, -1.6, z - 0.28], [-0.1, -1.6, z - 0.28], FRAME)
     }
   }
   const group = L.group('osm-station-yard')
