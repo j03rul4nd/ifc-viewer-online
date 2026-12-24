@@ -50,7 +50,7 @@ const rayIn = (origin: THREE.Vector3, direction: THREE.Vector3) => (o: THREE.Obj
 }
 
 describe('city-batches', () => {
-  it('puts cells in the place of a mesh: same picks, same shapes, a third of the bytes', async () => {
+  it('puts cells in the place of a mesh: same picks, same shapes, far fewer bytes', async () => {
     const was = district(50), before = bufferBytes(was), objects: THREE.Object3D[] = [district(50)]
     const report = await runSliced(packObjectsSteps(objects, M))
     const now = objects[0]
@@ -58,7 +58,8 @@ describe('city-batches', () => {
     expect(now.name).toBe('osm-buildings')
     expect(now.children.length).toBeGreaterThan(4)
     expect(now.children.every((c) => c.renderOrder === 7 && c.name === 'osm-buildings')).toBe(true)
-    expect(bufferBytes(now)).toBeLessThan(before / 3)
+    // Plain boxes: 24 corners of 16 bytes and 36 short indices, for 36 corners of 36 bytes.
+    expect(bufferBytes(now)).toBeLessThan(before * 0.4)
     sceneOf(was); sceneOf(now)
     expect(pickMeshes(now).length).toBe(now.children.length)
     for (const [x, z, id] of [[0, 0, 'way/25-25'], [-240, 120, 'way/15-20'], [480, -480, 'way/45-45']] as const) {

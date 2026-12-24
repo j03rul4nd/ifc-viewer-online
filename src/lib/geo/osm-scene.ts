@@ -257,9 +257,13 @@ const FALLBACK_TONE: Record<SurfaceLayerKind, [number, number, number]> = {
 const LIFT_M: Record<SurfaceLayerKind, number> =
   { water: 0.15, green: 0.05, sand: 0.06, rock: 0.07 }
 
-/** Ground layers are coplanar; the order here IS what resolves them. */
+/**
+ * Ground layers are coplanar; the order here IS what resolves them. No two alike:
+ * three.js then sorts by distance, and a sand pit in a park went under the grass
+ * from one side and over it from the other.
+ */
 const SURFACE_RENDER_ORDER: Record<SurfaceLayerKind, number> =
-  { green: 2, sand: 2, rock: 2, water: 3 }
+  { green: 2, sand: 2.1, rock: 2.2, water: 3 }
 
 /**
  * Target edge length per layer, metres — how fine the subdivision goes in

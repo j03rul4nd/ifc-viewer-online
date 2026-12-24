@@ -3,6 +3,7 @@
  * Triangles, vertices and bytes of every mesh of a district, from saved OpenStreetMap data.
  *
  *   node --max-old-space-size=4000 scripts/geo/scene-weight.mjs --osm <dir> [--boxes shibuya,siam] [--min 20000] [--flat] [--pack]
+ *     --views doble-calzada,siam-cerca: draws and triangles inside those places' three pictures, as built and as sent [--most]
  *
  * No browser; the relief is made up: for counting and for trying things on real geometry.
  */
@@ -24,9 +25,26 @@ export async function load(entry = join(HERE, 'scene-weight.entry.ts')) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { boxes } = JSON.parse(readFileSync(join(HERE, 'city-sites.json'), 'utf8'))
-  const { buildDistrict, pack } = await load()
+  const { buildDistrict, pack, inView } = await load()
   // The slices yield through a MessageChannel, which alone does not keep node running.
   const awake = setInterval(() => {}, 1000)
+  if (args.views) {
+    const { sites } = JSON.parse(readFileSync(join(HERE, 'city-sites.json'), 'utf8'))
+    const FROM = { bird: [330, 0.95], mid: [95, 0.5], street: [26, 0] }
+    for (const site of String(args.views).split(',')) {
+      const s = sites[site], box = boxes[s.box]
+      const layers = await buildDistrict(JSON.parse(readFileSync(join(String(args.osm), `${s.box}.json`), 'utf8')), box.lat, box.lon)
+      const look = (levels) => Object.fromEntries(Object.entries(FROM).map(([v, [d, up]]) => {
+        const dist = s.dist?.[v] ?? d, at = { ...s, ...(v === 'street' ? s.street : {}) }
+        return [v, inView(layers, box, { lat: at.lat, lon: at.lon, heading: at.heading ?? 30, dist, up: v === 'street' ? 1.75 : dist * up }, levels)]
+      }))
+      const before = look(false)
+      for (const objects of layers.values()) pack(objects, box.lat)
+      const after = look(true)
+      for (const v in FROM) console.log(site.padEnd(18), v.padEnd(7), `draws ${before[v].draws} -> ${after[v].draws}`.padEnd(22), `triangles ${Math.round(before[v].triangles / 1e3)}k -> ${Math.round(after[v].triangles / 1e3)}k  (${Math.round(100 * after[v].triangles / before[v].triangles)} %)`, args.most ? `\n    ${before[v].most}\n    ${after[v].most}` : '')
+    }
+    process.exit(0)
+  }
   for (const name of String(args.boxes ?? 'gracia').split(',')) {
     const t0 = performance.now()
     const layers = await buildDistrict(JSON.parse(readFileSync(join(String(args.osm), `${name}.json`), 'utf8')), boxes[name].lat, boxes[name].lon, args.flat !== true)

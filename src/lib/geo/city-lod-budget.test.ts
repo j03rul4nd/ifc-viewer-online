@@ -60,6 +60,7 @@ describe('city-lod-budget', () => {
     shareOutInstances(a, M)
     expect(shrinkLayer(a, 5_000, SITE, M)).toBeNull()
     expect(count(a[0], 'osm-trees-broadleaf')).toBe(3_000)
+    // In one piece, never shared out: all or nothing, as before.
     expect(shrinkLayer([trees(500)], 5_000, SITE, M)).toBeNull()
   })
 

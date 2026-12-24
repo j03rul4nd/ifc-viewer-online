@@ -22,8 +22,9 @@ export function levelsWanted(search = typeof location === 'undefined' ? '' : loc
   return new URLSearchParams(search).get('levels') !== '0'
 }
 
-/** Copies a square should hold; fewer than twice this and the mesh stays whole. */
+/** Copies and triangles a square should hold: less is not worth a draw of its own. */
 const PER_SQUARE = 110
+const PER_SQUARE_TRIANGLES = 5_000
 const MIN_SQUARE_M = 90
 /** A lighter shape may be off by this much of a pixel. */
 const ERROR_PX = 0.8
@@ -167,7 +168,9 @@ export function squaresOf(mesh: THREE.InstancedMesh, metre: number): THREE.Objec
   }
   const across = Math.max(x1 - x0, y1 - y0)
   if (!Number.isFinite(across)) return null
-  const side = n < PER_SQUARE * 2 ? Infinity : Math.max(MIN_SQUARE_M, across / Math.max(1, Math.round(Math.sqrt(n / PER_SQUARE))))
+  const triangles = n * (mesh.geometry.index?.count ?? mesh.geometry.getAttribute('position').count) / 3
+  const squares = Math.min(n / PER_SQUARE, triangles / PER_SQUARE_TRIANGLES)
+  const side = squares < 2 ? Infinity : Math.max(MIN_SQUARE_M, across / Math.round(Math.sqrt(squares)))
   const lists = new Map<number, number[]>()
   for (let i = 0; i < n; i++) {
     const key = side === Infinity ? 0
