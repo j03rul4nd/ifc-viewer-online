@@ -64,7 +64,7 @@ function Row({ l }: { l: Line }) {
     <li className="py-2.5" data-state={l.state}>
       <div className="flex items-center gap-3">
         <div className="flex-1 min-w-0">
-          <p className="text-[13.5px] font-medium truncate" title={l.name}>{l.where || l.name}</p>
+          <p className="text-[13.5px] font-medium [overflow-wrap:anywhere]" title={l.name}>{l.where || l.name}</p>
           <p className={`text-[12.5px] ${l.state === 'failed' && l.trouble !== 'twin' ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{says}</p>
         </div>
         {l.result && <Quiet className="shrink-0 !h-[44px] sm:!h-[32px]" onClick={() => { const { projectId, deliveryId } = l.result!; session.close(l.id); openWorkspace(roundPath(projectId, deliveryId)) }}>{r('See the round')}</Quiet>}
@@ -138,7 +138,7 @@ export default function RoundShell() {
           <div aria-hidden style={{ height: Math.min(3, bar.length) * 66 + 16 }} />
           <section aria-label={r('Versions being prepared')} data-testid="round-dock"
             className="fixed z-20 inset-x-3 bottom-[calc(68px+env(safe-area-inset-bottom))] md:bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[560px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-xl">
-            <ul className="max-h-[40dvh] overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{bar.map((l) => <Row key={l.id} l={l} />)}</ul>
+            <ul className="max-h-[40dvh] -mr-2 pr-2 overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{bar.map((l) => <Row key={l.id} l={l} />)}</ul>
           </section>
         </>
       )}

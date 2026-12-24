@@ -24,7 +24,7 @@ const asideText = (r: Rt, s: RoundState, n: number): string => (s === 'gone' ? (
 
 /** The three answers, which are also what the list shows. What is neither goes below, quieter, and only when there is some. */
 export function Numbers({ round, value, onChange }: { round: Round; value: RoundState; onChange: (s: RoundState) => void }) {
-  const r = useR(), name = useId(), aside = ASIDE.filter((s) => round.counts[s] > 0)
+  const r = useR(), name = useId(), aside = ASIDE.filter((s) => round.counts[s] > 0), long = MAIN.some((s) => fmtInt(round.counts[s]).length > 6)
   const input = (s: RoundState) => <input type="radio" name={name} value={s} checked={value === s} onChange={() => onChange(s)} className="absolute inset-0 w-full h-full m-0 opacity-0 cursor-pointer" />
   return (
     <div role="radiogroup" aria-label={r('Problems')}>
@@ -32,7 +32,7 @@ export function Numbers({ round, value, onChange }: { round: Round; value: Round
         {MAIN.map((s) => (
           <label key={s} data-state={s} className={`relative min-w-0 px-1 sm:px-3 pt-2 pb-2.5 cursor-pointer border-b-2 rounded-t-[8px] ${ring} ${value === s ? 'border-[var(--accent)]' : 'border-[var(--border)] hover:bg-[var(--surface-2)]'}`}>
             {input(s)}
-            <span className="block text-[28px] leading-[1.15] font-semibold tabular-nums tracking-[-0.02em]">{fmtInt(round.counts[s])}</span>
+            <span className={`block ${long ? 'text-[17px] sm:text-[28px]' : 'text-[28px]'} leading-[1.15] font-semibold tabular-nums tracking-[-0.02em]`}>{fmtInt(round.counts[s])}</span>
             <span className={`block text-[13.5px] ${value === s ? 'text-[var(--text)] font-medium' : 'text-[var(--text-dim)]'}`}>{stateText(r, s, round.counts[s])}</span>
           </label>
         ))}
