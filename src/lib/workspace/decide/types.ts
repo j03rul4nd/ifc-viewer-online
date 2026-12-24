@@ -156,7 +156,7 @@ export const REVIEW_ORDER: readonly ReviewGroup[] = ['back', 'changed', 'new', '
 
 /** What proves it. Two equal pictures prove nothing: a value is shown as a value. */
 export type Proof =
-  | { kind: 'value'; field: string; before: string | null; after: string | null }
+  | { kind: 'value'; field: string; before: string | null; after: string | null; /** What it had before is not kept: say so, and not that it had nothing. */ unsure?: true }
   | { kind: 'views'; now: string[]; before: string[] }
   | { kind: 'clash'; clash: number }
   | { kind: 'gone'; before: string[] }
