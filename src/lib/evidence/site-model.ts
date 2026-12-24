@@ -12,14 +12,14 @@ export type NoModel = 'no-file' | 'too-big' | 'unreadable'
 /** Opening a big file says nothing for minutes; longer than this it is not coming back. */
 const SILENCE_MS = 300_000
 
-const plansOf = (blob: Blob, signal: AbortSignal | undefined, tell: (f: number) => void): Promise<Pick<SiteModel, 'storeys' | 'plans' | 'rooms'> | Exclude<NoModel, 'no-file'>> => new Promise((res, rej) => {
+const plansOf = (blob: Blob, signal: AbortSignal | undefined, tell: (f: number) => void): Promise<Pick<SiteModel, 'storeys' | 'plans' | 'rooms' | 'fit'> | Exclude<NoModel, 'no-file'>> => new Promise((res, rej) => {
   const w = new Worker(new URL('../../workers/evidence-plan.worker.ts', import.meta.url), { type: 'module', name: 'evidence-plan' })
   let timer: ReturnType<typeof setTimeout>
   const end = (f: () => void): void => { clearTimeout(timer); signal?.removeEventListener('abort', stop); w.terminate(); f() }
   const stop = (): void => end(() => rej(new DOMException('aborted', 'AbortError'))), wait = (): void => { clearTimeout(timer); timer = setTimeout(() => end(() => res('too-big')), SILENCE_MS) }
   if (signal?.aborted) { stop(); return }
   signal?.addEventListener('abort', stop, { once: true })
-  w.onmessage = (e: MessageEvent<EvidencePlanOut>) => { const m = e.data; wait(); if (m.type === 'done') end(() => res({ storeys: m.storeys, plans: m.plans, rooms: m.rooms })); else if (m.type === 'error') end(() => res(m.why)); else tell(m.f) }
+  w.onmessage = (e: MessageEvent<EvidencePlanOut>) => { const m = e.data; wait(); if (m.type === 'done') end(() => res({ storeys: m.storeys, plans: m.plans, rooms: m.rooms, fit: m.fit })); else if (m.type === 'error') end(() => res(m.why)); else tell(m.f) }
   w.onerror = (e) => { e.preventDefault(); end(() => res(/memory/i.test(e.message ?? '') ? 'too-big' : 'unreadable')) }
   wait(); w.postMessage({ blob })
 })
@@ -37,12 +37,13 @@ async function placeOf(blob: Blob): Promise<GeorefExtraction | null> {
 
 export async function siteModelOf(deliveryId: string, blob: () => Promise<Blob | null>, o: { signal?: AbortSignal; tell?: (f: number) => void } = {}): Promise<SiteModel | NoModel> {
   const had = await siteModelKept(deliveryId)
-  if (had) return had
+  // One kept before the facts were read is made again, while its file is here. If it is not, what was kept is still good.
+  if (had?.fit) return had
   const b = await blob()
-  if (!b) return 'no-file'
-  if (b.size > MAX_FILE) return 'too-big'
+  if (!b) return had ?? 'no-file'
+  if (b.size > MAX_FILE) return had ?? 'too-big'
   const got = await plansOf(b, o.signal, (f) => o.tell?.(f))
-  if (typeof got === 'string') return got
+  if (typeof got === 'string') return had ?? got
   const m: SiteModel = { v: 1, ...got, geo: await placeOf(b) }
   // No room for it: it is made again the next time.
   await keepSiteModel(deliveryId, m)

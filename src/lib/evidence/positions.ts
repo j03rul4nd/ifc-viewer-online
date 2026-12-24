@@ -1,0 +1,66 @@
+// ─── Where each model goes ───────────────────────────────────────────────────
+// Pure. What a person said of the place of a discipline, and whether it is good
+// for the version of today. It moves the model that is drawn and compared, and
+// never a photo, a zone, a sheet or a walk: those are in metres of the project.
+
+import { fitOf, placed, type FitFile, type Placing } from './fit'
+import type { FitFacts } from './fit-read'
+import type { Plan } from './plan'
+import type { Row } from './rows'
+import { valueOf } from './rows'
+import type { SiteModel } from './store'
+
+/** A correction, or the word of somebody who looked: with everything at zero it says "it is in its place". */
+export interface Position extends Placing { stream: string; /** The delivery it was said of. */ from: string; why: string }
+export const positionId = (stream: string): string => `po:${stream}`
+const isStill = (p: Placing): boolean => !p.dx && !p.dy && !p.dz && !p.turnDeg
+
+export function positionsOf(rows: readonly Row[]): Map<string, Position> {
+  const out = new Map<string, Position>()
+  for (const r of rows) if (r.kind === 'position') { const p = valueOf(r as unknown as Row<'position'>); if (p && typeof p.stream === 'string' && [p.dx, p.dy, p.dz, p.turnDeg].every(Number.isFinite) && Array.isArray(p.pivot)) out.set(p.stream, p as Position) }
+  return out
+}
+
+export function placedFacts(f: FitFacts, p: Placing): FitFacts {
+  const b = f.box, corners = b && [[0, 1], [3, 1], [0, 4], [3, 4]].map(([i, j]) => placed(p, b[i], b[j])), turn = Math.round(p.turnDeg)
+  return {
+    ...f, marks: f.marks.map((m) => { const [x, y] = placed(p, m.x, m.y); return { ...m, x, y, z: m.z + p.dz, a: (((m.a + p.turnDeg) % 180) + 180) % 180 } }),
+    turned: f.turned.map((_, i) => f.turned[(((i - turn) % 90) + 90) % 90]), said: { ...f.said, grid: [], mapConversion: null, site: null },
+    box: corners && [Math.min(...corners.map((c) => c[0])), Math.min(...corners.map((c) => c[1])), b![2] + p.dz, Math.max(...corners.map((c) => c[0])), Math.max(...corners.map((c) => c[1])), b![5] + p.dz],
+  }
+}
+/** What is drawn of a model, where its correction puts it. */
+export function placedModel(m: SiteModel, p: Placing | null): SiteModel {
+  if (!p || isStill(p)) return m
+  const c = Math.cos((p.turnDeg * Math.PI) / 180), s = Math.sin((p.turnDeg * Math.PI) / 180), ring = (r: readonly number[]): number[] => { const out: number[] = []; for (let i = 0; i < r.length; i += 2) out.push(...placed(p, r[i], r[i + 1])); return out }
+  const plan = (q: Plan): Plan => { const lines = new Float32Array(q.lines.length); for (let i = 0; i < lines.length; i += 2) { lines[i] = q.lines[i] * c - q.lines[i + 1] * s; lines[i + 1] = q.lines[i] * s + q.lines[i + 1] * c } return { ...q, storey: { ...q.storey, z: q.storey.z + p.dz }, origin: placed(p, q.origin[0], q.origin[1]), lines } }
+  // Its place on the map is of the file as it was written: another one gives it.
+  return { ...m, storeys: m.storeys.map((x) => ({ ...x, z: x.z + p.dz })), plans: m.plans.map((q) => q && plan(q)), rooms: m.rooms.map((r) => ({ ...r, ring: ring(r.ring) })), geo: null, ...(m.fit ? { fit: placedFacts(m.fit, p) } : {}) }
+}
+
+/** Two versions of one file are written around the same zero. Null: it cannot be told. */
+export function sameZero(a: FitFile, b: FitFile): boolean | null {
+  const f = fitOf(a, b)
+  if (f.say === 'fits') return true
+  if (f.move || f.say === 'units' || f.say === 'turned') return false
+  if (!a.box || !b.box) return null
+  // Nothing to compare in it but its size: a building that grows keeps most of its sides.
+  const sides = a.box.filter((v, i) => Math.abs(v - b.box![i]) <= 0.05).length
+  return sides >= 4 ? true : f.say === 'apart' ? false : null
+}
+
+/** none: nothing was said. used: it counts. mended: the new version came in its place, and it is not moved twice. ask: nobody knows if it is still good. */
+export type Standing = 'none' | 'used' | 'mended' | 'ask'
+/** Whether what was said of a version is good for the one of today. `rest`: the files it has to fit with. */
+export function standingOf(p: Position | undefined, today: { id: string; facts: FitFile | null }, said: FitFile | null, rest: readonly FitFile[]): Standing {
+  if (!p) return 'none'
+  if (p.from === today.id) return 'used'
+  const now = today.facts; if (!now) return 'ask'
+  const fits = (f: FitFile): boolean => rest.some((r) => fitOf(r, f).say === 'fits')
+  if (!isStill(p)) {
+    if (fits(now)) return 'mended'
+    if (fits({ ...now, ...placedFacts(now, p), heights: now.heights.map((z) => z + p.dz) })) return 'used'
+  }
+  const same = said && sameZero(said, now)
+  return same ? 'used' : isStill(p) && fits(now) ? 'used' : 'ask'
+}
