@@ -5,7 +5,7 @@
 **Obre un fitxer IFC i obtén un Health Score —de 0 a 100— en 30 segons.**
 
 Visor + validador IFC gratuït que s'executa enterament al teu navegador.
-Sense compte. Sense configurar cap ruleset. Sense límit de mida. Els teus fitxers no es pugen tret que tu ho triïs.
+Sense compte. Sense configurar cap ruleset. Fitxers IFC de fins a 1,5 GB. Els teus fitxers no es pugen tret que tu ho triïs.
 
 [**→ Prova-ho en directe**](https://www.ifcvieweronline.eu/)
 
@@ -77,7 +77,7 @@ La majoria d'eines de validació IFC tenen almenys un d'aquests punts de fricci�
 | IFC Verify | Sense visor 3D — els problemes només apareixen com a text |
 | BIMvision / Solibri Anywhere | Només escriptori, només Windows (Solibri Anywhere descontinuat l'abril de 2026) |
 
-**IFC Viewer Online no té cap d'aquestes limitacions.** S'executa enterament al navegador via WebAssembly, sense pujada, sense compte i sense límit de mida. Els teus fitxers no es pugen tret que tu ho triïs.
+**IFC Viewer Online no té cap d'aquestes limitacions.** S'executa enterament al navegador via WebAssembly, sense pujada, sense compte i amb fitxers IFC de fins a 1,5 GB. Els teus fitxers no es pugen tret que tu ho triïs.
 
 ---
 

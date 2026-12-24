@@ -5,7 +5,7 @@
 **打开一个 IFC 文件，30 秒内获得健康评分（Health Score）—— 0 到 100 分。**
 
 完全在浏览器中运行的免费 IFC 查看器 + 校验器。
-无需账号。无需配置规则集。无文件大小限制。除非你选择上传，否则文件不会上传。
+无需账号。无需配置规则集。IFC 文件最大 1.5 GB。除非你选择上传，否则文件不会上传。
 
 [**→ 在线体验**](https://www.ifcvieweronline.eu/)
 
@@ -77,7 +77,7 @@
 | IFC Verify | 没有 3D 查看器 —— 问题只能以文本显示 |
 | BIMvision / Solibri Anywhere | 仅限桌面、仅限 Windows（Solibri Anywhere 已于 2026 年 4 月停止服务） |
 
-**IFC Viewer Online 没有上述任何限制。** 它通过 WebAssembly 完全在浏览器中运行，无上传、无账号、无大小限制。除非你选择上传，否则文件不会上传。
+**IFC Viewer Online 没有上述任何限制。** 它通过 WebAssembly 完全在浏览器中运行，无上传、无账号，IFC 文件最大 1.5 GB。除非你选择上传，否则文件不会上传。
 
 ---
 

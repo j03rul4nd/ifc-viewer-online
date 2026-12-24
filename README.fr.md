@@ -5,7 +5,7 @@
 **Ouvrez un fichier IFC et obtenez un Health Score — de 0 à 100 — en 30 secondes.**
 
 Visionneuse + validateur IFC gratuit qui s'exécute entièrement dans votre navigateur.
-Sans compte. Sans configurer de ruleset. Sans limite de taille. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.
+Sans compte. Sans configurer de ruleset. Fichiers IFC jusqu'à 1,5 Go. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.
 
 [**→ Essayer en ligne**](https://www.ifcvieweronline.eu/)
 
@@ -77,7 +77,7 @@ La plupart des outils de validation IFC présentent au moins l'un de ces points 
 | IFC Verify | Pas de vue 3D — les problèmes n'apparaissent qu'en texte |
 | BIMvision / Solibri Anywhere | Bureau uniquement, Windows uniquement (Solibri Anywhere arrêté en avril 2026) |
 
-**IFC Viewer Online n'a aucune de ces limitations.** Il s'exécute entièrement dans le navigateur via WebAssembly, sans téléversement, sans compte et sans plafond de taille. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.
+**IFC Viewer Online n'a aucune de ces limitations.** Il s'exécute entièrement dans le navigateur via WebAssembly, sans téléversement, sans compte et avec des fichiers IFC jusqu'à 1,5 Go. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.
 
 ---
 

@@ -5,7 +5,7 @@
 **Open an IFC file and get a Health Score (0 to 100) in 30 seconds. Then put it on a map, measure it, compare it and turn it into a live digital twin.**
 
 A free IFC viewer, validator and digital-twin toolkit that runs entirely in your browser.
-No account. No file size limit. Your files are not uploaded unless you choose to.
+No account. IFC files up to 1.5 GB. Your files are not uploaded unless you choose to.
 
 [**→ Try it live**](https://www.ifcvieweronline.eu/) · [Demos](https://www.ifcvieweronline.eu/msp-global/) · [SDK docs](https://www.ifcvieweronline.eu/sdk/) · [Blog](https://www.ifcvieweronline.eu/blog/)
 
