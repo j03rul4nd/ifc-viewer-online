@@ -31,7 +31,8 @@ class FakeWorker extends EventTarget {
 }
 
 vi.stubGlobal('Worker', FakeWorker)
-vi.mock('./loading/device-profile', async (orig) => ({ ...(await orig<object>()), isMemoryConstrained: () => false }))
+const heavy = vi.hoisted(() => ({ on: false }))
+vi.mock('./loading/device-profile', async (orig) => ({ ...(await orig<object>()), isMemoryConstrained: () => false, validatesAlone: () => heavy.on }))
 
 const { runValidation, disposeValidatorWorker, publishAggregateResult, WATCHDOG_SILENCE_MS } = await import('./validator')
 const { modelRegistry } = await import('./model-registry')
@@ -55,7 +56,7 @@ describe('runValidation when the second worker fails', () => {
       modelId: 'm', fileName: 'm.ifc', ifcBuffer, opfsCacheKey: 'v3:m', expressIDToType: new Map(), loadedAt: 1,
     })
   })
-  afterEach(() => { vi.useRealTimers(); modelRegistry.clear() })
+  afterEach(() => { vi.useRealTimers(); modelRegistry.clear(); heavy.on = false })
 
   it('runs every rule once when both workers are healthy', async () => {
     const { run, w0, w1 } = start()
@@ -63,6 +64,24 @@ describe('runValidation when the second worker fails', () => {
     await run
     expect(w0.posted).toHaveLength(1)
     expect(coverage().notRunCount).toBe(0)
+  })
+
+  it('checks a heavy model with one worker and releases it when done', async () => {
+    heavy.on = true
+    const { run, w0, w1 } = start()
+    expect(w1).toBeUndefined()
+    w0.finish()
+    await run
+    expect(coverage().notRunCount).toBe(0)
+    await tick()
+    expect(w0.terminated).toBe(true)
+  })
+
+  it('keeps the workers warm after a normal model', async () => {
+    const { run, w0, w1 } = start()
+    w0.finish(); w1.finish()
+    await run; await tick()
+    expect(w0.terminated || w1.terminated).toBe(false)
   })
 
   it('re-runs only the unreported rules on worker 0, after its own work', async () => {

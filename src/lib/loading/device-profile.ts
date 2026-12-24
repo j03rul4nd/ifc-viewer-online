@@ -88,6 +88,17 @@ export function shouldRefuseConvert(sizeBytes: number, constrained = isMemoryCon
   return constrained && sizeBytes >= (afterCrash ? HEAVY_CONVERT_BYTES : REFUSE_CONVERT_BYTES)
 }
 
+/**
+ * From here a model is checked by one validator worker instead of two, on any
+ * device: each worker holds its own copy of the file plus its own web-ifc heap.
+ * Measured on a 454 MB IFC with two workers: the tab went from 1.9 to 4.7 GB
+ * right after the model appeared.
+ */
+export const VALIDATE_ALONE_BYTES = 150 * 1024 * 1024
+export function validatesAlone(sizeBytes: number): boolean {
+  return sizeBytes >= VALIDATE_ALONE_BYTES || isMemoryConstrained()
+}
+
 let cached: boolean | null = null
 
 /**

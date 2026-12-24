@@ -181,6 +181,23 @@ export const PRESET_VIEW: Record<CameraPreset, FitView> = {
   right:  { azimuthDeg: 0,   elevationDeg: 0 },
 }
 
+/** A model lower than this part of its longest side is a site: a road, a station yard, a plot. */
+const FLAT_RATIO = 0.15
+
+/**
+ * Where to open a flat model from. The usual opening is level with the ground
+ * and square to a side, which shows a building's front and a site's edge: a
+ * line across the screen. From above and across, along its long side, it is
+ * recognisable at once. Null for anything that is not flat.
+ */
+export function openingViewOfFlat(box: Box): FitView | null {
+  if (!isFiniteBox(box)) return null
+  const x = box.max.x - box.min.x, y = box.max.y - box.min.y, z = box.max.z - box.min.z
+  const longest = Math.max(x, z)
+  if (!(longest > 0) || y > longest * FLAT_RATIO) return null
+  return { azimuthDeg: x >= z ? 65 : 25, elevationDeg: 35 }
+}
+
 /**
  * The angles a camera looking along `direction` is looking FROM — so a fit can
  * keep the visitor's point of view and change only the distance.

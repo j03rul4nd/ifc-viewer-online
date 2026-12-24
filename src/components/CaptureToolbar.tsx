@@ -29,7 +29,7 @@ import { linkViewer } from '../lib/capture/viewer-link'
 import { SceneBackgroundMenu } from './SceneBackgroundMenu'
 import { MobileActionSheet } from './mobile/MobileActionSheet'
 import {
-  CAPTURE_DURATIONS, MAX_WINDOW_SECONDS, MIN_WINDOW_SECONDS, clampCaptureSeconds,
+  CAPTURE_DURATIONS, MAX_WINDOW_SECONDS, MIN_WINDOW_SECONDS, clampCaptureSeconds, ifcBytes, replayRollsByItself,
   type CaptureDuration,
 } from '../lib/capture/replay-buffer-core'
 import type { ViewerAPI } from '../lib/viewer'
@@ -106,7 +106,12 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [canvasReady, setCanvasReady] = useState(false)
   const holdRef = useRef<{ viewer: ViewerAPI; canvas: HTMLCanvasElement; release: () => void } | null>(null)
-  const wantsRecording = replay && !isMobile
+  // The tour bar ('bar') exports what just played, so its buffer always rolls.
+  const modelBytes = sceneModels.reduce((n, m) => n + ifcBytes(m), 0)
+  const [replayAsked, setReplayAsked] = useState(false)
+  useEffect(() => { if (menuOpen) setReplayAsked(true) }, [menuOpen])
+  const rolls = variant === 'bar' || replayAsked || replayRollsByItself(navigator.hardwareConcurrency, modelBytes)
+  const wantsRecording = replay && !isMobile && rolls
 
   const releaseRecording = useCallback(() => {
     holdRef.current?.release()
@@ -152,7 +157,7 @@ export function CaptureToolbar({ viewerApiRef, replay = true, variant = 'bar' }:
   // ── Replay buffer (window = max selectable duration) ─────────────────────────
   const { isRecording, supported, availableSeconds, captureLastSeconds } = useCanvasReplayBuffer(canvasRef, {
     seconds: MAX_WINDOW_SECONDS,
-    enabled: replay && hasModel && canvasReady && !isMobile,
+    enabled: replay && hasModel && canvasReady && !isMobile && rolls,
   })
 
   // How much history the button would actually deliver. Below the requested
