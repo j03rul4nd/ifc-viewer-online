@@ -238,7 +238,9 @@ const NEAR_MOTION_M = 60
 /** The district waits this long, at most, for the far city to step aside. */
 const HANDOVER_CAP_MS = 4_000
 /** The camera waits this long, at most, for the first cells before it pulls back. */
-const TAKEOFF_CAP_MS = 2_500
+const TAKEOFF_CAP_MS = 5_000
+/** The first district waits this long, at most, for the relief it will stand on. */
+const RELIEF_WAIT_MS = 10_000
 
 const BUILD_PHASES: ReadonlyArray<ReadonlyArray<LayerKey>> = [
   ['building'],
@@ -1038,6 +1040,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let districtShown = false
   /** A built scene about to take the cells' place. */
   let handover: ScenePrelude | null = null
+  /** The relief being fetched, settled either way when it is here or has failed. */
+  let reliefPending: Promise<void> | null = null
   /** The camera as the map came on, until it pulls back (takeOffWhenThereIsAMap). */
   let takeoff: { at: number; position: THREE.Vector3; target: THREE.Vector3 } | null = null
   let hoverCallback: ((info: ContextHover | null) => void) | null = null
@@ -1810,7 +1814,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (!engine || !geoRoot || !placement || terrain) return
       const token = ++terrainToken
       const bounds = ctx.getActiveModelBounds()
-      const patch = await buildTerrainPatch(placement, provider, {
+      const building = buildTerrainPatch(placement, provider, {
         modelSpanM: bounds ? Math.hypot(bounds.size.x, bounds.size.z) : null,
         maxAnisotropy: ctx.renderer.capabilities?.getMaxAnisotropy?.() ?? 1,
         // The district is built on this ground; its relief is not the rim's.
@@ -1827,6 +1831,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         },
         orthoLevelCap: fidelityOrthoCap(fidelityPlan({ terrainOn: true })),
       })
+      const pending = building.then(() => {}, () => {}).finally(() => { if (reliefPending === pending) reliefPending = null })
+      reliefPending = pending
+      const patch = await building
       if (token !== terrainToken || !engine || !geoRoot) {
         // disabled / re-toggled while the worker ran — drop the stale patch
         patch.dispose()
@@ -2786,6 +2793,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const wanted = wantedLayers()
     const targets = new Set<LayerKey>(full ? wanted : only.filter((k) => wanted.has(k)))
     if (!full && targets.size === 0) return lastEstimated
+
+    // Built on the flat map, the district is thrown away seconds later when the
+    // relief lands. With the far city's cells on screen there is no hurry.
+    if (full && !districtShown && reliefPending && (cityLod?.stats().cells ?? 0) > 0) {
+      emitReport('building', 0)
+      await Promise.race([reliefPending, new Promise((resolve) => setTimeout(resolve, RELIEF_WAIT_MS))])
+      if (!alive()) return null
+    }
 
     let prelude: ScenePrelude
     if (full || !lastPrelude) {
