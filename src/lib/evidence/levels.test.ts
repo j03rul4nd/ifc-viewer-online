@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest'
 import { clearDbs, installBrowser } from '../workspace/round/test-kit'
-import { levelId, levelsOf, newLevel, type LevelFile, type Levels } from './levels'
+import { levelId, levelsOf, namedIn, newLevel, type LevelFile, type Levels } from './levels'
 import { floorsOf, type CountedStorey } from './plan'
 import { joinRows, placesOf, rowsIn, rowsOut, tellRows, untellRows, valueOf, type Row, type Telling } from './rows'
 
@@ -91,4 +91,23 @@ describe('levels that a person makes', () => {
     const kept = rows([], levelsOf('p', [], [ARC], NONE).tell); expect(names(levelsOf('p', off(kept, levelId('p', 'Planta 1')), [ARC], NONE))).toEqual(['Planta baja'])
   })
   it('a photo on it keeps its level when it is given another name', () => { const l = levelsOf('p', rows(mine(hall, dock), [{ id: 'd', kind: 'level', set: { name: 'Andén 1' } }], 'person'), [], new Set(['Andén']), new Set(['d'])); expect([names(l), at(l, 'Andén'), at(l, 'Andén', 'd')]).toEqual([['Andén 1', 'Vestíbulo'], 'Andén 1', 'Andén 1']) })
+})
+
+describe('the name of a level stays', () => {
+  const arc = file('', st('Vestíbulo', -5.4, 50), st('Calle', 0, 40)), str = file('S', st('N-1', -5.5, 4), st('N0', -0.1, 4))
+  it('when the file that gave it is not here any more', () => {
+    const l = levelsOf('p', [], [arc, str], NONE), joined = rows(rows([], l.tell), l.asked.map((q) => ({ id: q.b, kind: 'level' as const, set: { into: q.a } })), 'person'), both = levelsOf('p', joined, [arc, str], NONE)
+    expect([names(both), both.tell]).toEqual([['Vestíbulo', 'Calle'], []]); expect(names(levelsOf('p', joined, [str], NONE))).toEqual(['Vestíbulo', 'Calle'])
+    // Nor when the other file grows, and "the same as" gives the name that was chosen.
+    expect(names(levelsOf('p', joined, [arc, file('S', st('N-1', -5.5, 400), st('N0', -0.1, 400))], NONE))).toEqual(['Vestíbulo', 'Calle'])
+  })
+  it('one with a photo is held, and one whose photo was corrected is not', () => {
+    const l = levelsOf('p', [], [arc], new Set(['Calle', 'Vestíbulo']), new Set(['Calle'])); expect(l.floors.map((f) => !!f.held)).toEqual([false, true])
+  })
+})
+describe('the level that the name of a file says', () => {
+  const floors = ['Andén', 'Vestíbulo', 'Calle', 'Planta 1', 'Planta 10', 'Planta -1', 'Andén 2'].map((name) => ({ key: name, name })), of = (f: string) => namedIn(f, floors)?.name ?? null
+  it('finds it, and does not choose between two', () => {
+    expect(['Anden.pdf', 'plano_vestibulo_rev2.dxf', 'ANDÉN 2.pdf', 'planta10.pdf', 'Planta 1.pdf', 'sección A-A.pdf', 'calleja.pdf'].map(of)).toEqual(['Andén', 'Vestíbulo', 'Andén 2', 'Planta 10', null, null, null])
+  })
 })

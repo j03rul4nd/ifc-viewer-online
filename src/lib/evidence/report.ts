@@ -24,8 +24,27 @@ export function isNight(from: string | null, to: string | null): boolean {
 }
 
 export const visitRow = (photo: string): string => `vi:${photo}`
-/** What was written of a visit. Two that became one keep both. */
-export const writtenOf = (rows: readonly Row[], ids: ReadonlySet<string>): Array<{ id: string; text: string }> => rows.flatMap((r) => { if (r.kind !== 'visit') return []; const v = valueOf(r as Row<'visit'>); return v?.photo && v.text && ids.has(v.photo) ? [{ id: r.id, text: v.text }] : [] })
+const visitsIn = (rows: readonly Row[], ids: ReadonlySet<string>): Array<Row<'visit'>> => rows.flatMap((r) => (r.kind === 'visit' && ids.has(valueOf(r as Row<'visit'>)?.photo ?? '') ? [r as Row<'visit'>] : []))
+
+/** `heads`: the ones that nobody has written over. More than one: two people wrote without seeing each other. `has`: every one that is kept. */
+export interface Written { text: string; heads: string[]; has: ReadonlySet<string> }
+/** What was written of a visit. Two visits that became one, two tabs and two copies keep both texts. */
+export function writtenOf(rows: readonly Row[], ids: ReadonlySet<string>): Written {
+  const mine = visitsIn(rows, ids), lines = mine.map((r) => r.said.filter((s) => !s.undone && s.set.text !== undefined)), over = new Set(lines.flat().flatMap((s) => s.set.after ?? []))
+  // Before there was `after`, the last one of its row was the one.
+  const heads = lines.flatMap((l) => l.filter((s, i) => !over.has(s.id) && !l.slice(i + 1).some((x) => !x.set.after))).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+  return { text: bothTexts(heads.map((s) => s.set.text!)), heads: heads.map((s) => s.id), has: new Set(lines.flat().map((s) => s.id)) }
+}
+/** What they have in common goes once, up to the end of a sentence; the rest, one after another. */
+export function bothTexts(texts: readonly string[]): string {
+  const l = [...new Set(texts.map((x) => x.trimEnd()).filter((x) => x.trim()))]; if (l.length < 2) return l.length && texts.length === 1 ? texts[0] : l[0] ?? ''
+  let n = 0; while (l.every((x) => n < x.length && x[n] === l[0][n])) n++
+  const same = l.some((x) => x.length === n) ? n : Math.max(0, ...[...l[0].slice(0, n).matchAll(/[.!?。！？]\s+|\n+/g)].map((m) => m.index + m[0].length)), rest = l.map((x) => x.slice(same).trim()).filter(Boolean)
+  return same ? [l[0].slice(0, same).trimEnd(), ...rest].join('\n') : rest.join('\n\n')
+}
+
+/** The photos that somebody took off the report. */
+export const offOf = (rows: readonly Row[], ids: ReadonlySet<string>): Set<string> => new Set(visitsIn(rows, ids).flatMap((r) => { const v = valueOf(r); return v?.off ? [v.photo!] : [] }))
 
 /** What does not work, the oldest first. */
 export const outNow = (joined: readonly Joined[]): Joined[] => joined.filter((c) => c.out).sort((a, b) => (a.out!.since < b.out!.since ? -1 : 1))

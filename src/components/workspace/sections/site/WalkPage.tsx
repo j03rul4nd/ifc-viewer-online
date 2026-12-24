@@ -44,6 +44,8 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
   const [look, setLook] = useState<Gaze>(() => ({ deg: centre.deg, up: 0, field: 75 })), hour = (k: number): string => momentText(known.get(r.shots[k].proof)?.when?.value ?? '', lang)
   // When the walk is turned, one goes on looking at the same thing.
   const was = useRef({ id: shot.proof, deg: centre.deg }); useEffect(() => { const w = was.current; was.current = { id: shot.proof, deg: centre.deg }; if (w.id === shot.proof && w.deg !== centre.deg) setLook((g) => ({ ...g, deg: (g.deg + centre.deg - w.deg + 360) % 360 })) }, [shot.proof, centre.deg])
+  /** Where a picture is said to be: the plan goes to its level, so that a press does not say another one. */
+  const sayPlace = (k: number): void => { const p = places[k], f = p ? floorOf(p.level) ?? floorOf(r.legs[p.leg + (p.part < 0.5 ? -1 : 1)]?.level ?? null) : undefined; onAt(r.shots[k].proof); if (f && f.key !== floor?.key) onFloor(f.key); setMode('here'); setNote('') }
   const go = (k: number): void => { setNote(''); if (r.shots[k]) onAt(r.shots[k].proof) }
 
   // The plan goes along: to the level of the picture, and on a stair to the one that is nearer.
@@ -70,7 +72,8 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
       const l = legs.findIndex((g) => g === legs[me?.leg ?? 0]), on = onWay(legs, floor.ids, p, me && !me.via && me.at ? onWay(legs, floorOf(me.level)?.ids ?? [], me.at, null) ?? { leg: l, s: 0 } : { leg: l, s: 0 })
       if (!on || on.off > OFF_WAY) { setNote(t('The way that was drawn does not go by there. Press nearer to it, or change the way.')); return }
       const { pins, off } = agreed(legs, r.pins, { t: shot.t, leg: on.leg, s: on.s }); setMode('see'); setNote('')
-      void onTell({ pins }, off ? `${t('Put in its place')}. ${many('{{n}} that went against it is not used any more/{{n}} that went against it are not used any more', off)}` : t('Put in its place')); return
+      const here = level && level.key !== floor.key ? t('Photo put on {{floor}}', { floor: whereText(floor) }) : t('Put in its place')
+      void onTell({ pins }, off ? `${here}. ${many('{{n}} that went against it is not used any more/{{n}} that went against it are not used any more', off)}` : here); return
     }
     if (mode === 'turn' && me?.at) {
       const to = (Math.atan2(p.x - me.at.x, p.y - me.at.y) * 180) / Math.PI; setMode('see')
@@ -109,7 +112,7 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
   return (
     <article data-testid="site-walk" data-walk={r.id}>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{r.name || t('Walk of {{day}}', { day: dayText(first, lang) })}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{many('{{n}} panorama/{{n}} panoramas', n)} · {momentText(first, lang)} – {momentText(last, lang)}</p></div>
+        <div className="min-w-0"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{r.name || t('Walk of {{day}}', { day: dayText(r.day || first, lang) })}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{many('{{n}} panorama/{{n}} panoramas', n)} · {momentText(first, lang)} – {momentText(last, lang)}</p></div>
         {mode === 'see' && <div className="flex flex-wrap gap-2"><Quiet className={tap} onClick={() => { setMode('way'); setNote('') }}>{t('Change the way')}</Quiet><Quiet className={tap} onClick={onOff}>{t('Undo the walk')}</Quiet></div>}
       </header>
 
@@ -125,9 +128,9 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
           <div className="mt-3 flex flex-wrap gap-2"><Primary className={tap} onClick={() => footAt(false)}>{t('At this one')}</Primary>{i < n - 1 && <Quiet className={tap} onClick={() => footAt(true)}>{t('Between this one and the next')}</Quiet>}<Quiet className={tap} onClick={() => skip(`${foot.leg}|${foot.end}`)}>{t('I do not know')}</Quiet></div></div>
       ) : doubt ? (
         <div data-testid="site-doubt-ask" className="mb-4 max-w-[78ch]"><p className="text-[15px]">{t('The picture of {{hour}} may be up to {{m}} from where it is drawn. If you know where it was, say it, and the ones beside it follow.', { hour: momentText(known.get(doubt.proof)?.when?.value ?? '', lang), m: metres(doubt.margin, lang) })}</p>
-          <div className="mt-2.5 flex flex-wrap gap-2"><Quiet className={tap} onClick={() => { onAt(doubt.proof); setMode('here') }}>{t('Say where it was')}</Quiet><Quiet className={tap} onClick={() => skip(doubt.proof)}>{t('Leave it so')}</Quiet></div></div>
+          <div className="mt-2.5 flex flex-wrap gap-2"><Quiet className={tap} onClick={() => sayPlace(r.shots.findIndex((s) => s.proof === doubt.proof))}>{t('Say where it was')}</Quiet><Quiet className={tap} onClick={() => skip(doubt.proof)}>{t('Leave it so')}</Quiet></div></div>
       ) : mode === 'here' || mode === 'turn' ? (
-        <div className="mb-4 max-w-[78ch]"><p className="text-[16px] font-medium">{mode === 'here' ? t('Press on the plan where this picture was taken') : t('Put something that you know in the middle of the picture, a column or a door, and press it on the plan')}</p><div className="mt-3"><Quiet className={tap} onClick={() => { setMode('see'); setNote('') }}>{t('Leave it')}</Quiet></div></div>
+        <div className="mb-4 max-w-[78ch]"><p className="text-[16px] font-medium">{mode === 'here' ? t('Press on the plan where this picture was taken') : t('Put something that you know in the middle of the picture, a column or a door, and press it on the plan')}</p>{mode === 'here' && level && floor && level.key !== floor.key && <p role="status" data-testid="site-other-level" className="mt-1 text-[14px]">{t('This one is said to be on {{a}}. Pressing here puts it on {{b}}.', { a: whereText(level), b: whereText(floor) })}</p>}<div className="mt-3"><Quiet className={tap} onClick={() => { setMode('see'); setNote('') }}>{t('Leave it')}</Quiet></div></div>
       ) : null}
       {note && <p role="alert" className="mb-4 text-[14px]">{note}</p>}
 
@@ -142,7 +145,7 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
           </div>
           <p data-testid="site-here" className="mt-1 text-[15px]"><span className="font-medium tabular-nums">{when ? hour(i) : t('No date')}</span>{nameOf(i) && ` · ${nameOf(i)}`}{me && <span className="text-[var(--text-dim)]"> · {r.pins.some((x) => Math.abs(x.t - shot.t) < 0.01) ? t('its place was said by a person') : t('it may be off by {{m}}', { m: metres(me.margin, lang) })}</span>}</p>
           {mode === 'see' && me && <><p className="mt-0.5 text-[13px] text-[var(--text-dim)]">{centre.by === 'going' ? t('The camera does not say which way it looks: it is taken that it looked where it went.') : centre.by === 'camera' ? t('Which way it looks: as the camera says.') : t('Which way it looks: put right by a person.')}</p>
-            <div className="mt-3 flex flex-wrap gap-2"><Quiet className={tap} onClick={() => { setMode('here'); setNote('') }}>{t('Correct its place')}</Quiet><Quiet className={tap} onClick={() => { setMode('turn'); setNote('') }}>{t('Correct where it looks')}</Quiet>{models.versions.length > 0 && <Quiet className={tap} aria-pressed={beside} onClick={() => { setSlow(look); setBeside(!beside) }}>{beside ? t('Close the model') : t('See the model from here')}</Quiet>}</div></>}
+            <div className="mt-3 flex flex-wrap gap-2"><Quiet className={tap} onClick={() => sayPlace(i)}>{t('Correct its place')}</Quiet><Quiet className={tap} onClick={() => { setMode('turn'); setNote('') }}>{t('Correct where it looks')}</Quiet>{models.versions.length > 0 && <Quiet className={tap} aria-pressed={beside} onClick={() => { setSlow(look); setBeside(!beside) }}>{beside ? t('Close the model') : t('See the model from here')}</Quiet>}</div></>}
           {beside && <figure className="mt-4"><div className="h-[34dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}>{camera ? <Suspense fallback={null}><Beside at="walk" camera={camera} versions={models.versions} move={models.move} shape={1.9} /></Suspense> : <p className="px-8 text-center text-[14px] text-[var(--text-dim)] max-w-[46ch]">{t('Nobody has said the height of this level, so the model cannot be looked at from here.')}</p>}</div>
             <figcaption className="mt-1.5 text-[13px] text-[var(--text-dim)]">{models.name ? t('The models of “{{name}}”, at eye height.', { name: models.name }) : models.now ? t('The models of today: there was none that day. At eye height.') : t('The models that counted that day, at eye height.')}</figcaption></figure>}
         </section>
