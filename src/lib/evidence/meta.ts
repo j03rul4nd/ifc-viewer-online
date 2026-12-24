@@ -281,7 +281,7 @@ function fill(r: Reading, raw: RawPhoto): void {
   const xn = (name: string): number | null => { const v = x(name)?.trim(), n = v ? Number(v) : NaN; return Number.isFinite(n) ? n : null }
 
   // Only the moment it was taken. The other dates of a file are of its last edit.
-  const taken = clock(text(photo, 0x9003)) ?? clock(x('exif:DateTimeOriginal')) ?? clock(x('photoshop:DateCreated'))
+  const taken = clock(text(photo, 0x9003)) ?? clock(x('exif:DateTimeOriginal'))
   if (taken) { r.at = taken.at; r.zone = offset(text(photo, 0x9011)) ?? taken.zone }
 
   const day = text(gps, 0x1d), hms = [0, 1, 2].map((i) => Math.floor(num(gps, 7, i) ?? NaN))
@@ -309,22 +309,29 @@ function fill(r: Reading, raw: RawPhoto): void {
 
   const projection = words(x('GPano:ProjectionType') ?? undefined), pose = ['Heading', 'Pitch', 'Roll'].map((k) => xn(`GPano:Pose${k}Degrees`))
   const whole = xn('GPano:FullPanoWidthPixels'), part = xn('GPano:CroppedAreaImageWidthPixels'), posed = pose.some((v) => v !== null && v !== 0)
-  if (projection || posed) r.pano = { projection, heading: posed ? compass(pose[0]) : null, pitch: posed ? pose[1] : null, roll: posed ? pose[2] : null, acrossDeg: whole && part && whole > 0 && part > 0 && part <= whole ? round((part / whole) * 360, 1) : null }
+  const acrossDeg = whole && part && whole > 0 && part > 0 && part <= whole ? round((part / whole) * 360, 1) : null
+  if (projection || posed || acrossDeg) r.pano = { projection, heading: posed ? compass(pose[0]) : null, pitch: posed ? pose[1] : null, roll: posed ? pose[2] : null, acrossDeg }
 
   const f = num(photo, 0xa405)
   if (f !== undefined && f > 0 && f < 10_000) r.focal35 = f
   r.fov = fieldOf(r, raw.size, { w: num(photo, 0xa002), h: num(photo, 0xa003) }, num(photo, 0xa404))
 }
 
-/** The 35 mm focal length is given over the diagonal of the frame, 43.27 mm. */
+/**
+ * The 35 mm focal length is given over the diagonal of the sensor, 43.27 mm. A
+ * picture wider or squarer than any sensor is a 4:3 one with a side cut, which
+ * is how phones and drones make them.
+ */
 function fieldOf(r: Reading, size: RawPhoto['size'], shot: { w?: number; h?: number }, zoom?: number): Reading['fov'] {
   if (!r.focal35 || r.pano || !size?.w || !size.h) return null
-  const long = Math.max(size.w, size.h) / Math.min(size.w, size.h)
-  // Wider than any lens frame: joined from several. Not the shape it was shot in: cropped since.
-  if (long > 2.4 || (zoom !== undefined && zoom > 1)) return null
-  if (shot.w && shot.h && Math.abs(Math.max(shot.w, shot.h) / Math.min(shot.w, shot.h) - long) > 0.02) return null
-  const k = 43.27 / Math.hypot(size.w, size.h) / (2 * r.focal35)
-  const w = round(2 * Math.atan(size.w * k) * RAD, 1), h = round(2 * Math.atan(size.h * k) * RAD, 1)
+  const long = Math.max(size.w, size.h), short = Math.min(size.w, size.h), shape = long / short
+  // Wider than any frame: joined from several. Zoomed: some cameras count it in the focal length and some do not.
+  if (shape > 2.4 || (zoom !== undefined && zoom > 1.05)) return null
+  // Not the shape it was shot in: cropped since.
+  if (shot.w && shot.h && Math.abs(Math.max(shot.w, shot.h) / Math.min(shot.w, shot.h) - shape) > 0.02) return null
+  const whole = shape > 1.55 || shape < 1.3 ? 4 / 3 : shape, high = 43.27 / Math.hypot(whole, 1)
+  const mm = shape < whole ? high / short : (high * whole) / long
+  const angle = (px: number): number => round(2 * Math.atan((px * mm) / (2 * r.focal35!)) * RAD, 1), w = angle(size.w), h = angle(size.h)
   return (r.orientation ?? 1) >= 5 ? { h, v: w } : { h: w, v: h }
 }
 
