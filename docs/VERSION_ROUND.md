@@ -182,6 +182,13 @@ Brief: `/home/joel/joel/ronda-avances/SEGUNDA-TANDA.md`. State: `VERSION_ROUND_S
 6. New identifiers: a print follows `Round.renamed` version by version. To make that possible a round follows, besides the elements of the issues, the ones of live decisions. Not recognised = not accepted, and it says why.
 7. Accepted things are always counted next to the total ("158 problems, 12 accepted"), can be listed and taken back, and never change the score.
 8. An option's round takes no decisions that the current version sees.
+9. **A building turned as a whole** changes nothing of what was accepted: `Ctx.turns` compares two whole searches, and `Standing.turned` says the degrees. Three crossings at least, nine of every ten with the same angle, not all facing the same way. Otherwise it comes back.
+10. Less deep is still accepted, also when it had to move to get out: what it got better is added to the 5 cm of `SAME.rel`.
+11. The value an element has when an IDS asks for another is kept with the finding (`StoredIssue.v`): another wrong value is another problem.
+
+**Depth** is measured along the sides of the two elements (`round-clash/depth.ts`), so a building not square to the axes of its file gives the same figures. **The search before** is the last one with an earlier version of this discipline and none newer of the others, whoever asked for it. `model-moved`: one of the two models moved as a whole without the other, and nothing is said to be solved.
+
+The truth is in `decide/truth/` (models made by somebody who had not read the logic) and `decide/truth.test.ts`. When it fails, find out which of the two is wrong before touching either.
 
 **Clashes between versions** (`ClashTrend`): a pair is its two elements (discipline + GlobalId, following renames). `resolved` needs all of: both elements still there, both sides measured in both runs with shape, the pair of sides crossed, the same tolerance, neither list cut. Otherwise it is `gone` or `unknown` with its reason. `lib/clash/trend.ts` counts statuses over time and `suppress.ts` hides by class: neither answers this, so they are not used, and `suppress` stays out of La Ronda because hiding by rule accepts things nobody has seen.
 

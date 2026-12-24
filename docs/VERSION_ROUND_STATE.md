@@ -12,11 +12,20 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
 ## Now
-Batch 2, wave 1 is closed: contract written, `wip/ronda-separar` and `wip/ronda-choques` checked and merged. No agent is running.
+Batch 2, waves 2 and 3 together (02:30, 24 Dec). Merged: `wip/ronda-separar`, `wip/ronda-choques`, `wip/ronda-decisiones`, `wip/ronda-verdad`.
+
+| Agent | Where | What | State |
+|---|---|---|---|
+| a0fbfcae0e6ecd0c3 | `-ronda-b`, `wip/ronda-hoy`, 3473 | Today, Project, first time with an example | running |
+| a23f825994aae0d09 | `-ronda-a`, `wip/ronda-revision`, 3472 | Review mode; told to merge the fixed logic | running |
+| a2b133106fdd79c2b | `-ronda-d`, `wip/ronda-envio`, 3474 | The person's sheet, the answer, Send | running |
+
+Next to start, when Today ends: `TEXTOS.md` in the scratchpad (text test), worktree `-ronda-b`, `wip/ronda-textos`, 3473.
+Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
 | Kept for later | Where | What |
 |---|---|---|
-| batch 3 | `-ronda-d`, `wip/ronda-opciones` (`76c2b8278`) | Version tree, compare and choose an option. Goes to `feat/version-round-3`. It touches RealProjects, RoundPage, strings, prepare and model: conflicts expected |
+| batch 3 | branch `wip/ronda-opciones` (no worktree) (`76c2b8278`) | Version tree, compare and choose an option. Goes to `feat/version-round-3`. It touches RealProjects, RoundPage, strings, prepare and model: conflicts expected |
 
 `-ronda-c` holds `fix/streamed-placement` (draft PR #998). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work. 3475 serves a build (pid in the scratchpad, `me/serve.pid`).
 
@@ -32,11 +41,14 @@ Batch 2, wave 1 is closed: contract written, `wip/ronda-separar` and `wip/ronda-
 - What the app placed by itself and is another building moves by itself, with undo. Not when its ISO code says it is that very model.
 - Project, discipline and version always together, in the queue, the plan and the table.
 
+- Memory of decisions, clashes between versions and both backups (`decide/`), proved in two tabs and against 8 models with a known truth: 25 of 25. They found seven faults, all fixed.
+
+Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file in two tabs could make two projects, fixed), the other (`ifc-source`, 5 s limit) passes alone: the computer was loaded. The later changes were tested in `src/lib/workspace`, `src/lib/ids` and `src/components`, not with the whole suite again.
+
 ## Next
-0. The session "Mapa 3D IFC Viewer Online" (uds:/run/user/1000/cc-socks/128257.sock) has its 40 quiet minutes from 01:05 on 24 Dec. Only light work until it says it is done (or 01:50), then wave 2.
-1. Wave 2, three agents: (a) logic of decisions, clashes between versions, backup; it also adds decisions to `settle()` in `round/separate.ts`, or they would stay in the old project; (b) truth models and `esperado.json`; (c) Today and Project: the 93 and the 382 at the top of a project are of its last discipline only and do not say so.
-2. Wave 3 (review mode; sheet, reply and send; text test), integration, reviewers, then E, F and the exam.
-3. Bring origin/main before wave 3.
+1. When Today reports: check it myself (tests, browser with the campus), merge, connect Today to `openReview()`. Then the text test.
+2. When the review and the sheet report: check, merge, join them (answers inside the review), full build, all tests, switch-off checks.
+3. New reviewers (first-timer, breaker, design eye), then E, F and the exam.
 
 ## Decisions taken without asking (easy to change)
 - An option or a part is a chain of its own (`Delivery.stream` `S~oB`, `S~p2`): nothing that counts versions can take it for the current one.

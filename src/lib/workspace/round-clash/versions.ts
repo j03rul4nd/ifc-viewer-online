@@ -5,11 +5,11 @@
 // the two models were crossed and meet, the same tolerance, no list was cut, and
 // the pair is not among the crossings nor among the ones left out as normal.
 //
-// The run before a version is the one kept for the nearest earlier version of
-// its own chain (../decide/open looks for it), whatever it was crossed with.
+// The run before is the last one with an earlier version of this discipline and
+// none newer of the others, whoever asked for it (../decide/open looks for it).
 
 import { officialOf } from '../projects/lines'
-import type { ClashState, ClashTrend, ClashUnknownWhy } from '../decide/types'
+import { SAME, type ClashState, type ClashTrend, type ClashUnknownWhy } from '../decide/types'
 import type { Seen, Trail } from './follow'
 import type { ClashElement, ClashRun, RoundClash } from './types'
 
@@ -38,6 +38,9 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
   const file = (s: string): ReturnType<Seen['files']['get']> => ctx.seen?.files.get(here.get(s)?.stream ?? ''), old = (s: string): ReturnType<Seen['files']['get']> => ctx.seenBefore?.files.get(there.get(s)?.stream ?? '')
   const plain = (n: ReadonlySet<string> | undefined): Set<string> => new Set([...(n ?? [])].map((p) => { const [a, b] = p.split('~').map((e) => { const k = e.indexOf('|'); return `${officialOf(e.slice(0, k))}${e.slice(k)}` }); return two(a, b ?? '') }))
   const normalNow = plain(ctx.seen?.normal), normalThen = plain(ctx.seenBefore?.normal)
+
+  /** One model moved as a whole and the other did not go with it: that they do not cross any more is nobody's work. */
+  const parted = (a: string, b: string): boolean => { const [x, y] = [a, b].map((s) => (changed(s) ? ctx.trails.get(s)?.shift : null) ?? [0, 0, 0]); return a !== b && Math.hypot(...x.map((v, k) => v - y[k])) > SAME.rel }
 
   /** Its id in this run: its own while it is in the file, where the trail says when it is not. */
   const known = new Map<string, string>()
@@ -69,10 +72,13 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
     // What was not kept cannot be said: it may be in the file or not, or cross as something normal.
     if (!ctx.seen) return no('not-recognised')
     if (ends.some((e) => (file(e.s)?.times.get(e.id) ?? 0) !== 1)) return no('not-recognised')
+    // Two had that id in the search before: the one that is left may be the other.
+    if (ends.some((e) => (old(e.s)?.times.get(e.g) ?? 1) !== 1)) return no('not-recognised')
     if (ends.some((e) => file(e.s)!.out?.has(e.id))) return no('side-not-measured')
     if (ends.some((e) => file(e.s)!.noShape.has(e.id))) return no('no-shape')
     if (normalNow.has(key)) return no('normal')
     if (apart.has(two(ends[0].s, ends[1].s))) return no('apart')
+    if (parted(ends[0].s, ends[1].s)) return no('model-moved')
     if (ends.some((e) => e.id !== e.g && ctx.trails.get(e.s)?.guess(e.g))) return no('not-recognised')
     if (now.tolerance !== before.tolerance) return no('other-tolerance')
     return now.cut || before.cut ? no('list-cut') : { i, state: 'resolved' }

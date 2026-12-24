@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { uprightObb, padObb, obbEdgeSegments, type UprightObb } from './orientedBox'
 import * as OBC from '@thatopen/components'
 import * as OBCF from '@thatopen/components-front'
 import * as FRAGS from '@thatopen/fragments'
@@ -3087,7 +3088,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     })()
   }
 
-  let selectionBox: THREE.Box3Helper | null = null
+  let selectionBox: THREE.LineSegments | null = null
+  let selectionBoxSeq = 0
 
   const canvas = wr.domElement
 
@@ -3112,28 +3114,88 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   }
 
   function removeSelectionBox(): void {
+    selectionBoxSeq++
     if (selectionBox) {
       world.scene.three.remove(selectionBox)
       selectionBox.geometry.dispose()
+      ;(selectionBox.material as THREE.Material).dispose()
       selectionBox = null
     }
   }
 
+  /** World-space vertices of the items, capped; null when the library cannot give them. */
+  async function selectionPoints(model: FRAGS.FragmentsModel, ids: number[]): Promise<Float64Array | null> {
+    const MAX_POINTS = 200_000
+    const m = model as unknown as { getItemsGeometry?: (ids: number[]) => Promise<Array<Array<{ transform?: THREE.Matrix4; positions?: ArrayLike<number> }>>> }
+    if (typeof m.getItemsGeometry !== 'function') return null
+    const items = await m.getItemsGeometry(ids)
+    let total = 0
+    for (const it of items) for (const part of it ?? []) total += Math.floor((part?.positions?.length ?? 0) / 3)
+    if (total === 0) return null
+    const step = Math.max(1, Math.ceil(total / MAX_POINTS))
+    model.object.updateMatrixWorld(true)
+    const world = model.object.matrixWorld
+    const out = new Float64Array(Math.ceil(total / step) * 3 + 3 * 64)
+    const v = new THREE.Vector3(), mat = new THREE.Matrix4()
+    let k = 0, idx = 0
+    for (const it of items) for (const part of it ?? []) {
+      const pos = part?.positions
+      if (!pos) continue
+      mat.copy(world)
+      if (part.transform) mat.multiply(part.transform)
+      const n = Math.floor(pos.length / 3)
+      for (let i = 0; i < n; i++, idx++) {
+        if (idx % step !== 0 || k + 3 > out.length) continue
+        v.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]).applyMatrix4(mat)
+        out[k++] = v.x; out[k++] = v.y; out[k++] = v.z
+      }
+    }
+    return out.subarray(0, k)
+  }
+
+  /** Upright box hugging the points, or null when they disagree with the library's box. */
+  function obbFromPoints(pts: Float64Array | null, box: THREE.Box3): UprightObb | null {
+    if (!pts || pts.length < 3) return null
+    // Sanity: every point must land inside the library's own box (else the
+    // transform convention differs from what we assumed) — fall back to the AABB.
+    const tol = Math.max(0.05, box.getSize(new THREE.Vector3()).length() * 0.02)
+    for (let i = 0; i < pts.length; i += 3) {
+      if (pts[i] < box.min.x - tol || pts[i] > box.max.x + tol || pts[i + 1] < box.min.y - tol || pts[i + 1] > box.max.y + tol || pts[i + 2] < box.min.z - tol || pts[i + 2] > box.max.z + tol) return null
+    }
+    const o = uprightObb(pts)
+    if (!o) return null
+    return o
+  }
+
   function addSelectionBox(ids: number[], model: FRAGS.FragmentsModel | null): void {
     if (!model || ids.length === 0) return
+    const seq = ++selectionBoxSeq
     safeVoid(
-      renderIds(model, ids).then((r) => model.getMergedBox(r)).then((box) => {
+      (async () => {
+        const r = await renderIds(model, ids)
+        const box = await model.getMergedBox(r)
+        let obb: UprightObb | null = null
+        // Big selections (storeys, categories) would pull all their geometry onto the main thread: keep the AABB.
+        if (!box.isEmpty() && r.length <= 400) {
+          try { obb = obbFromPoints(await selectionPoints(model, r), box) } catch { obb = null }
+        }
+        if (seq !== selectionBoxSeq) return
         removeSelectionBox()
         if (box.isEmpty()) return
-        box.expandByScalar(0.05)
-        const helper = new THREE.Box3Helper(box, new THREE.Color(getSceneTheme().highlight.selectBox))
-        const mat = helper.material as THREE.LineBasicMaterial
+        if (!obb) {
+          obb = { corners: [[box.min.x, box.min.z], [box.max.x, box.min.z], [box.max.x, box.max.z], [box.min.x, box.max.z]], minY: box.min.y, maxY: box.max.y, angle: 0 }
+        }
+        const geo = new THREE.BufferGeometry()
+        geo.setAttribute('position', new THREE.BufferAttribute(obbEdgeSegments(padObb(obb, 0.05)), 3))
+        const mat = new THREE.LineBasicMaterial({ color: new THREE.Color(getSceneTheme().highlight.selectBox), toneMapped: false })
         mat.depthTest    = false
         mat.transparent  = true
         mat.opacity      = 0.9
+        const helper = new THREE.LineSegments(geo, mat)
+        helper.name = 'selection-box'
         world.scene.three.add(helper)
         selectionBox = helper
-      }),
+      })(),
       'addSelectionBox',
     )
   }

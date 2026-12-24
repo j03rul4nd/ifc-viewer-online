@@ -71,6 +71,8 @@ export interface RoundItem {
   el: RoundElement | null
   /** The validator's own message, for lib/issue-message. */
   m: string
+  /** The value it has, when an IDS asks for another. */
+  v?: string
   why?: UnknownWhy
   /** A line that speaks for many elements: how many, in each version. */
   count?: { before: number | null; after: number | null }

@@ -36,15 +36,19 @@ describe('a clash', () => {
     expect(now({ at: [5000, 200, 0] }).state).toBe('accepted')
   })
   const all = (rels: Array<[number, number, number]>): ClashPrint[] => rels.map((rel, k) => one(clash(`a${k}`, `b${k}`, { rel })))
-  it('the whole building turned: all of it comes back, and the reason says that it turned', () => {
+  it('the whole building turned: nothing changed inside it, so what was accepted holds, and it says that it turned', () => {
     const rels: Array<[number, number, number]> = [[2, 0, 0.1], [0, 3, 0], [-1, 1, 1], [0, 0, 1]], l = [line(all(rels))]
     const turned = standings(all(rels.map(([x, y, z]) => [-y, x, z])), l, ctx())
-    expect(turned.map((s) => [s.state, s.diff?.what, (s.diff as { turned?: number } | undefined)?.turned])).toEqual([['changed', 'moved', 90], ['changed', 'moved', 90], ['changed', 'moved', 90], ['accepted', undefined, undefined]])
+    expect(turned.map((s) => [s.state, s.turned])).toEqual([['accepted', 90], ['accepted', 90], ['accepted', 90], ['accepted', undefined]])
+    // One of them moved as well: that one comes back.
+    const four: Array<[number, number, number]> = [...Array.from({ length: 10 }, (_, k): [number, number, number] => [Math.cos(k), Math.sin(k), 0]), [2, 0, 0]]
+    const some = standings(all(four.map(([x, y, z], k) => (k === 10 ? [-y, x + 0.3, z] : [-y, x, z]))), [line(all(four))], ctx())
+    expect(some.map((s) => s.state)).toEqual([...Array(10).fill('accepted'), 'changed'])
     // Nor by moving it: where one is from the other is the same.
     expect(standings(all(rels), l, ctx()).every((s) => s.state === 'accepted')).toBe(true)
   })
   it('it is not said to have turned when it slid, when only some did, or when there are two', () => {
-    const says = (was: Array<[number, number, number]>, is: Array<[number, number, number]>): unknown[] => standings(all(is), [line(all(was))], ctx()).map((s) => [s.state, !!s.diff && 'turned' in s.diff])
+    const says = (was: Array<[number, number, number]>, is: Array<[number, number, number]>): unknown[] => standings(all(is), [line(all(was))], ctx()).map((s) => [s.state, s.turned !== undefined])
     const row = Array.from({ length: 6 }, (): [number, number, number] => [2, 0, 0])
     expect(says(row, row.map(() => [1.99, 0.2, 0]))).toEqual(row.map(() => ['changed', false]))
     const cross: Array<[number, number, number]> = [[2, 0, 0], [0, 2, 0], [-2, 0, 0], [0, -2, 0], [2, 2, 0]]

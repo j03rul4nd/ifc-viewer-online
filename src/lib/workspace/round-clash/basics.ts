@@ -3,8 +3,8 @@ import type { ClashElement, RoundClash } from './types'
 
 /**
  * Metres. Less than a centimetre is drawing, not building: the figure the
- * quality gate already uses (quality-gate/clash-scan). The engine measures it
- * on the boxes of the two elements, along the side where they overlap least.
+ * quality gate already uses (quality-gate/clash-scan). It is
+ * measured along the sides of the two elements, where they overlap least (./depth).
  */
 export const TOLERANCE = 0.01
 /** Triangle floats of all the files together (~240 MB). More than this and the tab dies: better to say so. */
