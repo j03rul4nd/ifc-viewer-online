@@ -93,7 +93,7 @@ export async function seatsFor(project: Project, l: readonly Delivery[], signal:
   try {
     const [{ seatIn, seatsNow }, { siteModelOf }] = await Promise.all([import('../../evidence/seats'), import('../../evidence/site-model')]); let n = 0
     const { seats, moves } = await seatsNow(project, l, async (d) => {
-      const m = await siteModelOf(d.id, async () => { const k = await keptFile(d.fileId); return k ? localCdeStore.getBlob(k.id) : null }, { ...(signal ? { signal } : {}), tell: (f) => say((n + f) / l.length, d.fileName) })
+      const m = await siteModelOf(d.id, async () => { const k = await keptFile(d.fileId); return k ? localCdeStore.getBlob(k.id) : null }, { ...(signal ? { signal } : {}), tell: (f) => say(Math.min(1, (n + f) / l.length), d.fileName) })
       n++; return m
     })
     return new Map(seats.map((s) => [s.d.id, seatIn(s, moves.get(streamOf(s.d)))] as const))

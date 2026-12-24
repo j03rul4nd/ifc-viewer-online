@@ -38,6 +38,8 @@ describe('what a version brought', () => {
     expect(say(round(2))).toBe('No cambió nada')
     const partial = [round(2, {}, { notCompared: { noIdentity: 0, unreadable: 0, noGeometry: 2, meshOnly: 0 } }), round(2, {}, { notCompared: { noIdentity: 0, unreadable: 0, noGeometry: 0, meshOnly: 0, notRecognised: { before: 1, after: 0 } } }), round(2, { cut: true })]
     for (const r of partial) expect(say(r)).toBe('No se vio ningún cambio, pero no se pudo comparar todo')
+    // All of it 120.5 m higher and nothing else: it moved, and that is not "no change".
+    expect(say(round(2, {}, { originShift: [0, 0, 120.5], notCompared: { noIdentity: 0, unreadable: 0, noGeometry: 0, meshOnly: 3 } }))).toBe('Se movió entera 120,5 m')
     expect(say(null)).toBe('Sin comparar con v1: no se sabe qué cambió')
     for (const [r, making] of [[null, false], [round(2), true], [round(2, { fromId: 'other' }), false], ...(['no-file', 'unreadable', 'too-big', 'other-model', 'skipped'] as const).map((failure) => [round(2, {}, { failure }), false] as const)] as const) { expect(broughtBy(p, d(2), r, making).is).toBe('gap'); expect(say(r, making)).not.toMatch(/No cambió|ningún cambio|undefined|\{\{/) }
     // The file that is missing is said by its name, and only that one.

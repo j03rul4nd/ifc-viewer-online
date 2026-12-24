@@ -1,0 +1,53 @@
+// @vitest-environment node
+// Two models that were together, and a new version of one of them somewhere
+// else: the one to put back, and to write to, is the one that moved.
+import { describe, expect, it } from 'vitest'
+import type { Delivery, Project } from '../workspace/projects/model'
+import { strayOf, type FitFile, type Placing } from './fit'
+import type { Mark } from './fit-read'
+import { placedFacts, type Position } from './positions'
+import { seatsOf, suspects, type Seated } from './seats'
+import type { SiteModel } from './store'
+
+const N: Placing = { dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] }, H = [0, 3.4, 6.6, 9.8], X = [0, 5.2, 10.9, 15.3, 21.7, 28.4], Y = [0, 6.1, 10.4, 17.8]
+const mark = (k: string, x: number, y: number, z: number, l: number, w: number, h: number, a = 0): Mark => ({ k, x, y, z, l, w, h, a })
+const posts = H.flatMap((z) => X.flatMap((x) => Y.map((y) => mark('column', x, y, z + 1.5, 0.4, 0.4, 3)))), walls = H.flatMap((z) => [...Y.map((y) => mark('wall', 14.2, y, z + 1.4, 28.4, 0.2, 2.8)), ...X.map((x) => mark('wall', x, 8.9, z + 1.4, 17.8, 0.2, 2.8, 90))])
+const fileOf = (marks: Mark[]): FitFile => ({ v: 1, marks, box: [-0.2, -0.2, 0, 28.6, 18, 12.8], lost: [], elements: marks.length, turned: new Array<number>(90).fill(0), heights: H, said: { unitName: 'METRE', toMetres: 1, mapConversion: null, site: null, trueNorthDeg: null, grid: [] } })
+const put = (f: FitFile, p: Partial<Placing>): FitFile => ({ ...f, ...placedFacts(f, { ...N, ...p }), heights: f.heights.map((z) => z + (p.dz ?? 0)) })
+/** The architecture has more to be compared: on its own that made it the one the others are measured with. */
+const ARC = fileOf([...posts, ...walls]), STR = fileOf(posts), MEP: FitFile = { ...fileOf([]), elements: 900 }
+const model = (f: FitFile): SiteModel => ({ v: 1, storeys: f.heights.map((z) => ({ key: `${z}`, name: `${z}`, z, n: 1 })), plans: [], rooms: [], geo: null, fit: f }) as unknown as SiteModel
+const d = (stream: string, i: number): Delivery => ({ id: `${stream}${i}`, stream, label: `v${i}`, at: `2026-12-0${i}`, fileName: `${stream}.ifc` }) as unknown as Delivery
+
+/** The files of each discipline, one for each version, and what was said of their place. */
+function seat(files: Record<string, FitFile[]>, said: Position[] = []): Seated & { say: Record<string, string> } {
+  const project = { deliveries: Object.entries(files).flatMap(([s, l]) => l.map((_, i) => d(s, i + 1))) } as unknown as Project, last = Object.entries(files).map(([s, l]) => d(s, l.length))
+  const facts = (id: string): SiteModel => model(files[id.slice(0, 1)][Number(id.slice(1)) - 1]), raw = new Map(last.map((x) => [x.id, facts(x.id)])), positions = new Map(said.map((p) => [p.stream, p])), kept = new Map(said.map((p) => [p.from, facts(p.from)]))
+  const first = seatsOf(last, raw, positions, kept), before = suspects(project, first); for (const b of before.values()) kept.set(b.id, facts(b.id))
+  const s = seatsOf(last, raw, positions, kept, true, before)
+  return { ...s, say: Object.fromEntries(s.seats.map((x) => [x.d.id, x.fit!.with < 0 ? 'measure' : x.fit!.say])) }
+}
+const at = (s: Seated, id: string): Seated['seats'][number] => s.seats.find((x) => x.d.id === id)!
+
+describe('one of them moved whole since the version before', () => {
+  it('is the one out of place, also when it is the biggest, and it is known since when', () => {
+    const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [STR] })
+    expect(s.say).toEqual({ A2: 'height', S1: 'measure' }); expect(at(s, 'A2').fit!.move!.dz).toBeCloseTo(-120.5)
+    expect(at(s, 'A2').strayed).toMatchObject({ since: { label: 'v1' }, back: { dz: -120.5 } }); expect(at(s, 'S1').strayed).toBeUndefined()
+    // Also aside or turned, and with somebody else there of whom nothing is known.
+    for (const p of [{ dx: 3 }, { turnDeg: 12 }, { dx: 900, dy: 40 }]) for (const more of [{}, { M: [MEP] }]) { const x = seat({ A: [ARC, put(ARC, p)], S: [STR], ...more }); expect([p, x.say.S1, !!at(x, 'A2').strayed, !!at(x, 'A2').fit!.move]).toEqual([p, x.say.S1 === 'measure' ? 'measure' : 'unknown', true, true]) }
+  })
+  it('the smaller one, the same', () => { const s = seat({ A: [ARC], S: [STR, put(STR, { dz: -8 })] }); expect(s.say).toEqual({ A1: 'measure', S2: 'height' }); expect(at(s, 'S2').strayed).toBeTruthy() })
+  it('both moved the same: they are together, and nobody is told', () => { const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [STR, put(STR, { dz: 120.5 })] }); expect(s.say.S2).toBe('fits'); expect(s.seats.some((x) => x.strayed)).toBe(false) })
+  it('both moved and not the same: that one moved does not say which', () => { const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [STR, put(STR, { dz: 8 })] }); expect(s.seats.some((x) => x.strayed)).toBe(false) })
+  it('they did not agree before either: that it moved says nothing of who is right', () => { const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [put(STR, { dx: 60 })] }); expect(s.seats.some((x) => x.strayed)).toBe(false) })
+  it('the other had been taken to where the wrong one was, and the new one comes right: it is not the new one', () => {
+    const s = seat({ A: [put(ARC, { dz: 120.5 }), ARC], S: [STR] }, [{ ...N, stream: 'S', from: 'S1', why: 'x', dz: 120.5 }])
+    expect(s.say).toEqual({ A2: 'measure', S1: 'height' }); expect(at(s, 'S1').fit!.move!.dz).toBeCloseTo(-120.5); expect(at(s, 'A2').strayed).toBeUndefined()
+  })
+  it('once it is put back it fits, and what it was is not said any more', () => {
+    const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [STR] }, [{ ...N, stream: 'A', from: 'A2', why: 'x', dz: -120.5 }]); expect(s.say).toEqual({ A2: 'fits', S1: 'measure' }); expect(at(s, 'A2').strayed).toBeUndefined()
+  })
+  it('a version that only changed is not one that moved', () => { expect(strayOf(ARC, { ...ARC, marks: ARC.marks.slice(9) })).toBeNull(); expect(strayOf(MEP, { ...MEP, box: [-0.2, -0.2, 0, 28.6, 25, 12.8] })).toBeNull() })
+  it('pipes have no walls to compare: the sides of what is built say it', () => { expect(strayOf(MEP, put(MEP, { dx: 3, dz: 120.5 }))).toMatchObject({ dx: -3, dy: 0, dz: -120.5, turnDeg: 0 }) })
+})

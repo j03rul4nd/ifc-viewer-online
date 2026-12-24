@@ -4,9 +4,9 @@
 // today, and whether the models fit together once they are there.
 
 import { officialStreams } from '../workspace/projects/lines'
-import { latestIn, streamOf, type Delivery, type Project } from '../workspace/projects/model'
-import { fitAll, offFloors, type FitFile, type FitOne, type Placing } from './fit'
-import { placedModel, positionsOf, signOf, standingOf, type Position, type Standing } from './positions'
+import { latestIn, previous, streamOf, type Delivery, type Project } from '../workspace/projects/model'
+import { fitAll, fitOf, offFloors, strayOf, type Fit, type FitFile, type FitOne, type Placing } from './fit'
+import { placedFacts, placedModel, positionsOf, signOf, standingOf, type Position, type Standing } from './positions'
 import { placesOf, type Row } from './rows'
 import type { NoModel } from './site-model'
 import type { ClashSeat } from '../workspace/round-clash/types'
@@ -21,6 +21,8 @@ export interface Seat {
   position: Position | null
   standing: Standing
   lost: NonNullable<SiteModel['fit']>['lost']
+  /** All of it moved since the version before, and with that one nothing was wrong: it is the one to put back. `back`: what takes it there. */
+  strayed?: { since: Delivery; back: Placing }
 }
 export interface Seated { seats: Seat[]; /** By discipline: what is done to it to put it in its place. */ moves: ReadonlyMap<string, Position>; got: ReadonlyMap<string, SiteModel | NoModel> }
 
@@ -29,8 +31,12 @@ const fileOf = (m: Read): FitFile | null => (m && typeof m === 'object' && m.fit
 /** The versions that something was said of and are not the ones of today: what they were like says if it is still good. */
 export const saidOf = (versions: readonly Delivery[], positions: ReadonlyMap<string, Position>): string[] => versions.flatMap((d) => { const p = positions.get(streamOf(d)); return p && p.from !== d.id ? [p.from] : [] })
 
-/** `whole` false: some are still being read, and nothing that depends on the others is said yet. */
-export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, SiteModel | NoModel>, positions: ReadonlyMap<string, Position>, kept: ReadonlyMap<string, SiteModel | null>, whole = true): Seated {
+const against = (f: Fit | null | undefined): boolean => !!f && !['fits', 'unknown'].includes(f.say)
+/** The versions before the ones that do not agree: which of two is out of place is told by the one that moved. */
+export const suspects = (project: Project, { seats }: Pick<Seated, 'seats'>): ReadonlyMap<string, Delivery> => new Map(seats.flatMap((s) => (against(s.fit) && s.fit!.say !== 'units' ? [s.d, ...(s.with ? [s.with] : [])] : [])).flatMap((d) => { const b = previous(project, d.id); return b ? [[d.id, b] as const] : [] }))
+
+/** `whole` false: some are still being read, and nothing that depends on the others is said yet. `before`: by version, the one before it, that has to be in `kept` (`suspects`). */
+export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, SiteModel | NoModel>, positions: ReadonlyMap<string, Position>, kept: ReadonlyMap<string, SiteModel | null>, whole = true, before: ReadonlyMap<string, Delivery> = new Map()): Seated {
   const files = versions.map((d) => fileOf(raw.get(d.id))), standing = versions.map((d, i): Standing => {
     const p = positions.get(streamOf(d)); if (!p) return 'none'
     if (p.from !== d.id && !whole) return 'none'
@@ -38,8 +44,21 @@ export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, 
   })
   const moves = new Map(versions.flatMap((d, i) => { const p = positions.get(streamOf(d)); return p && standing[i] === 'used' ? [[streamOf(d), p] as const] : [] }))
   const got = new Map([...raw].map(([id, m]) => { const d = versions.find((x) => x.id === id), p = d && moves.get(streamOf(d)); return [id, p && typeof m === 'object' ? placedModel(m, p) : m] as const }))
-  const put = versions.map((d) => { const f = fileOf(got.get(d.id)), p = moves.get(streamOf(d)); return f && p && signOf(p) ? { ...f, moved: true } : f }), has = put.flatMap((f, i) => (f ? [i] : [])), all = whole && has.length > 1 ? fitAll(has.map((i) => put[i]!)) : null
-  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), fit = all && k >= 0 ? all.each[k] : null; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], lost: files[i]?.lost ?? [] } })
+  let put = versions.map((d) => { const f = fileOf(got.get(d.id)), p = moves.get(streamOf(d)); return f && p && signOf(p) ? { ...f, moved: true } : f }), has = put.flatMap((f, i) => (f ? [i] : [])), look = (): ReturnType<typeof fitAll> | null => (whole && has.length > 1 ? fitAll(has.map((i) => put[i]!)) : null)
+  let all = look()
+  // Of two that do not agree, the biggest is not the one that is right: the one that moved is out of place.
+  const strayed = new Map<number, NonNullable<Seat['strayed']>>()
+  if (before.size && all?.each.some(against)) for (const i of has) {
+    const d = versions[i], since = before.get(d.id), now = files[i], was = since && fileOf(kept.get(since.id)), p = positions.get(streamOf(d))
+    // In its place already, by the word of somebody or by itself.
+    if (!since || !was || !now || standing[i] === 'used' || standing[i] === 'mended') continue
+    const there: FitFile = p ? { ...was, ...placedFacts(was, p), heights: was.heights.map((z) => z + p.dz) } : was, back = strayOf(there, now), rest = has.filter((j) => j !== i)
+    // One that goes with somebody, also with how that one was before it was moved, is not alone; and if the version before was out too, that it moved says nothing.
+    if (!back || rest.some((j) => fitOf(put[j]!, now).say === 'fits' || (put[j] !== files[j] && fitOf(files[j]!, now).say === 'fits'))) continue
+    const then = rest.map((j) => fitOf(put[j]!, there)); if (then.some((f) => f.say === 'fits') || !then.some(against)) strayed.set(i, { since, back })
+  }
+  if (strayed.size && strayed.size < has.length) { put = put.map((f, i) => (f && strayed.has(i) ? { ...f, strayed: true } : f)); all = look() } else strayed.clear()
+  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), fit = all && k >= 0 ? all.each[k] : null; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], lost: files[i]?.lost ?? [], ...(strayed.has(i) ? { strayed: strayed.get(i)! } : {}) } })
   return { seats, moves, got }
 }
 
@@ -61,7 +80,9 @@ export async function seatsNow(project: Project, versions: readonly Delivery[], 
   for (const d of versions) { const m = read ? await read(d) : await siteModelKept(d.id).catch(() => null); if (m) raw.set(d.id, m) }
   const kept = new Map<string, SiteModel | null>()
   for (const id of saidOf(versions, positions)) kept.set(id, await siteModelKept(id).catch(() => null))
-  return seatsOf(versions, raw, positions, kept)
+  const seated = seatsOf(versions, raw, positions, kept), before = suspects(project, seated); if (!before.size) return seated
+  for (const b of before.values()) { let m = kept.get(b.id) ?? await siteModelKept(b.id).catch(() => null); if (!m?.fit && read) { const got = await read(b); m = typeof got === 'object' ? got : null } kept.set(b.id, m) }
+  return seatsOf(versions, raw, positions, kept, true, before)
 }
 
 /** Where the models are moved to, by version, written so that two moments can be compared. Empty when nobody moved anything, which is nearly always. */
