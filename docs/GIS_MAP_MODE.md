@@ -213,6 +213,36 @@ cover are still single tasks); before slicing and scheduling the road layer
 alone was one ~1.9 s block. Switching trees back on builds that layer alone
 (~0.5 s here) instead of the ~2.3 s full rebuild.
 
+### How the city arrives (2026-12)
+
+Turning the map on used to show seven seconds of grey, then boxes, then buildings with no
+streets under them, and the roads last. Now each step replaces a whole picture with a whole
+picture:
+
+1. The camera **stays on the model** until there is a city to see (first cells of the far
+   city, or `TAKEOFF_CAP_MS`), and only then pulls back.
+2. The far city's cells cover everything, the district's own ground too.
+3. The first district **waits for the relief** it will stand on (`RELIEF_WAIT_MS` at most), so
+   it is not built on the flat map and thrown away seconds later.
+4. Its layers are built out of the scene (`together`, `waiting` in `buildScene`), their buffers
+   go to the GPU in slices (`gpu-upload.ts`), and **one frame** swaps them for the cells
+   (`cityLod.hold()`, `settled()`, `release()`; `HANDOVER_CAP_MS` if the cells do not settle).
+
+Later builds replace what already stands, layer by layer, as before.
+
+`scripts/geo/city-shots.mjs` waits for `sceneReport.phase` to leave `building`: before that,
+what is on screen is the far city.
+
+### Which detail a visitor starts with (2026-12)
+
+`starting-detail.ts`. Nobody who had not opened the map settings ever saw the detailed city:
+the first level was `simple`. Now a capable computer (more than 4 GB and
+more than 4 cores, not saving data, not a memory-constrained device; what the browser does
+not say counts as capable) opens in `detailed`, and phones and modest computers in `simple`.
+A judge watches the frames once the city has arrived: under `AUTO_MIN_FPS` for
+`TOO_SLOW_WINDOWS` windows in a row it goes down to `simple` and remembers it
+(`ifc-geo-detail-auto:v1`). A level the person picked is never changed.
+
 ## Basemap rendering (2026-10)
 
 ### Why tiles looked pixelated — diagnosed, not guessed
@@ -564,9 +594,9 @@ switches looks in the console without refetching the city.
 Verified in the app (Poblenou, simple detail, 2026-10-03): Night, Maquette,
 Blueprint, Dawn, Golden hour — each switch instant, no rebuild.
 
-**Model staging** (`model-staging.ts`): a contact shadow under the model (a
-blurred-rectangle quad, footprint + a margin that grows with the building,
-capped at 10 m; opacity from the finish's `ao`) — Mapbox's ground occlusion,
+**Model staging** (`model-staging.ts`): a contact shadow under the model (one
+quad with the model's own plan blurred on it, its box until the plan is known,
++ a margin that grows with the building, capped at 3 m; opacity from the finish's `ao`) — Mapbox's ground occlusion,
 with no post-processing — and, at dawn/dusk/night, a warm floodlight from the
 street side (`LightPreset.floodlight`: 0 / 0.4 / 0.9 / 1.6) so the model stays
 the most legible thing on screen after dark. Both refit on every placement
