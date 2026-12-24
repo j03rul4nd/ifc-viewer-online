@@ -96,11 +96,11 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
 17. **The sky has weather.** Soft clouds are painted into the dome (`cloudField`), white by
     day and lit by the sun when it is low. At night there are stars (`night-sky.ts`): one
     draw of points, from a fixed seed, not a star chart. A drawing look has neither.
-17. **Large flat things keep a scale.** Paving is laid in panels of six metres with a drain
+18. **Large flat things keep a scale.** Paving is laid in panels of six metres with a drain
     between them, each a shade of its own; tarmac has mended patches; both fade into the mean
     from a roof. The upright side of a rail or slab reads its height, so grain never runs
     down it in streaks.
-18. **`western-europe`** (45 to 50.2 north, 5 west to 7.6 east) is a region of its own for
+19. **`western-europe`** (45 to 50.2 north, 5 west to 7.6 east) is a region of its own for
     buildings: pale limestone walls, zinc and slate roofs, few tiles. Its plants stay those of
     `northern-europe`. Simple detail picks one of the region's roofs per building, as the far
     city does.
