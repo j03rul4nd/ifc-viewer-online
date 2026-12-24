@@ -8,7 +8,7 @@
 
 import { fileStem } from '../../requirements/iso-naming'
 import { latestIn, checkKey, inStream, nextLabel, type Delivery, type Project, type ProjectCheck } from '../projects/model'
-import { isOption, lineParts, nameHint, newOption, newPart, officialOf, partName } from '../projects/lines'
+import { isOption, lineParts, nameHint, newOption, newPart, officialOf, partName, tradeOf } from '../projects/lines'
 import { codesOf, deliveryNumber, related } from './model-name'
 import { chainFor, containerCode, disciplineOf, proposeIntake, suggestName } from './intake'
 import type { FileFacts, IntakeReason } from './types'
@@ -146,6 +146,15 @@ function calledIn(p: Project, stream: string, planned: ReadonlyMap<string, reado
   return beside && related(fileName, beside) !== 'other' ? codesOf([fileName, beside])[0] : ''
 }
 
+/** The chains of a project that does not exist yet, its own ('') the first. When the files of its own were taken away, the first discipline left is the own one. */
+function ownFirst(by: ReadonlyMap<string, PlanFile[]>): Map<string, PlanFile[]> {
+  const keys = [...by.keys()]
+  if (!keys.length) return new Map()
+  const trade = tradeOf(keys[0]), own = by.has('') ? '' : keys.filter((k) => tradeOf(k) === trade).sort((a, b) => Number(isOption(a)) - Number(isOption(b)) || a.length - b.length || (a < b ? -1 : 1))[0]
+  const named = [...by].map(([k, l]): [string, PlanFile[]] => [k === own ? '' : own && k.startsWith(`${own}~`) ? k.slice(own.length) : k, l])
+  return new Map(named.sort(([a], [b]) => Number(b === '') - Number(a === '')))
+}
+
 /** The rows for a choice, in the order they will be done: project by project, each model from its oldest version. */
 export function arrange(projects: readonly Project[], made: readonly PlanProject[], files: readonly PlanFile[], choice: Choice, found?: Guess['streams']): PlanRow[] {
   const out: PlanRow[] = [], order = [...new Set([...choice.values()].filter((x): x is string => !!x))]
@@ -157,9 +166,11 @@ export function arrange(projects: readonly Project[], made: readonly PlanProject
     // Which chain each one is of, with the oldest deciding which is the project's own.
     for (const f of inOrder(mine)) { const at = found?.get(f.key), s = at?.[0] === id ? at[1] : chainFor(p, disciplineOf(f.facts), f.facts.fileName).stream; by.set(s, [...(by.get(s) ?? []), f]); p = add([p], id, f, s)[0] }
     let q = real ?? blank(id, m!.name)
-    for (const [stream, list] of [...by].sort(([a], [b]) => Number(isOption(a)) - Number(isOption(b)))) for (const f of inOrder(list)) {
+    const planned = real ? by : ownFirst(by)
+    // The first file makes the project, and what makes it is the project's own chain: it goes first, or the structure would take its place and the front of the building end up on top of it.
+    for (const [stream, list] of [...planned].sort(([a], [b]) => Number(isOption(a)) - Number(isOption(b)))) for (const f of inOrder(list)) {
       const label = nextLabel(q, stream), older = real ? olderThan(real, stream, f.facts.fileName) : null
-      const part = calledIn(q, stream, by, f.facts.fileName)
+      const part = calledIn(q, stream, planned, f.facts.fileName)
       out.push({ key: f.key, to: id, stream, discipline: disciplineOf(f.facts), label, ...(older ? { older: older.label } : {}), ...(part ? { part } : {}) })
       q = { ...q, deliveries: [...q.deliveries, { ...draft(f, stream, q.check), label }] }
     }

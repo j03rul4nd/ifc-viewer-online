@@ -24,7 +24,9 @@ export function linesText(r: Rt, p: Project | undefined, stream: string): string
   const l = lineParts(stream)
   if (!l) { const own = p && partName(p, stream); return own ? [own] : [] }
   const name = p && lineOf(p, stream)?.name
-  return [...linesText(r, p, l.base), l.kind === 'option' ? [r('Option {{letter}}', { letter: l.tag }), name && `«${name}»`].filter(Boolean).join(' ') : name || r('Part {{n}}', { n: l.tag })]
+  // A part stands next to the first one of its discipline, not inside it: INT is not "FAC · INT".
+  if (l.kind === 'part') return [name || r('Part {{n}}', { n: l.tag })]
+  return [...linesText(r, p, l.base), [r('Option {{letter}}', { letter: l.tag }), name && `«${name}»`].filter(Boolean).join(' ')]
 }
 
 export const dayText = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
