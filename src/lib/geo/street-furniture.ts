@@ -208,7 +208,18 @@ function* furniturePlanSteps(
         const side = sideOf(p, road)
         const n = normalOf(road.seg, side)
         const off = Math.max(road.dist, road.seg.half + 0.6)
-        const at = { x: road.at.x + n.x * off, y: road.at.y + n.y * off }
+        let at = { x: road.at.x + n.x * off, y: road.at.y + n.y * off }
+        // That kerb may be no kerb: with the next carriageway alongside, the
+        // column stood in its lane. It goes on to the outer one.
+        const l = (s: Seg): number => Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) || 1
+        const beside = (s: Seg): boolean => s.vehicular
+          && Math.abs((s.b.x - s.a.x) * n.x + (s.b.y - s.a.y) * n.y) < 0.35 * l(s)
+          && (s.feature.vertical?.structure === 'bridge') === (road.seg.feature.vertical?.structure === 'bridge')
+        if (net.within(at, 0.2, beside)) {
+          let d = off
+          while (d < off + 18 && net.within(at, 0.5, beside)) { d += 0.5; at = { x: road.at.x + n.x * d, y: road.at.y + n.y * d } }
+          if (d >= off + 18 || out.some((o) => o.slot === 'lamp-street' && Math.hypot(o.at.x - at.x, o.at.y - at.y) < 4)) continue
+        }
         out.push({ slot: 'lamp-street', at: { ...at, z: 0, yaw: Math.atan2(-n.y, -n.x), seed } })
       } else {
         const path = net.nearest(p, 10, () => true)
@@ -580,6 +591,7 @@ export function localFrame(opts: StreetFurnitureOptions) {
     const nx = origin.nx + p.x * mToN, ny = origin.ny + p.y * mToN
     return (streetBridgeZ(opts.vertical, nx, ny) ?? frame.groundZ(nx, ny)) / mToN
   }
+  const onBridge = (p: V): boolean => streetBridgeZ(opts.vertical, origin.nx + p.x * mToN, origin.ny + p.y * mToN) !== null
   const excluded = (p: V): boolean => opts.excludeAt?.(origin.nx + p.x * mToN, origin.ny + p.y * mToN) ?? false
   const group = (name: string): THREE.Group => {
     const g = new THREE.Group()
@@ -589,7 +601,7 @@ export function localFrame(opts: StreetFurnitureOptions) {
     g.renderOrder = 5
     return g
   }
-  return { frame, mToN, origin, toLocal, groundM, excluded, group }
+  return { frame, mToN, origin, toLocal, groundM, onBridge, excluded, group }
 }
 
 function instanced(
@@ -804,7 +816,8 @@ function* barrierLayerSteps(
         const a = { x: a0.x + ((b0.x - a0.x) * k) / steps, y: a0.y + ((b0.y - a0.y) * k) / steps }
         const b = { x: a0.x + ((b0.x - a0.x) * (k + 1)) / steps, y: a0.y + ((b0.y - a0.y) * (k + 1)) / steps }
         // Half a piece over an open cutting would stand on nothing.
-        if (L.excluded(a) || L.excluded(b)) { u += len / steps; continue }
+        // And what meets a street bridge passes under it, which has its own parapet.
+        if (L.excluded(a) || L.excluded(b) || L.onBridge(a) || L.onBridge(b)) { u += len / steps; continue }
         const za = L.groundM(a) - 0.15, zb = L.groundM(b) - 0.15
         const du = len / steps
         const hh = h + 0.15
