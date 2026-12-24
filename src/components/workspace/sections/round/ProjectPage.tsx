@@ -46,6 +46,7 @@ import { ExampleBar } from './FirstTime'
 import NewVersion from './NewVersion'
 import { useReads, type ClashRead, type VersionRead } from './reads'
 import RoundAction from './RoundAction'
+import RulesLink from './send/RulesLink'
 import RoundMarks, { OtherMark, type Marks } from './RoundMarks'
 import { useFolder } from './SectionLinks'
 import { clashes } from './clash/session'
@@ -225,6 +226,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {(close) => <div className="py-1.5" data-testid="project-more">
             {places.map(([to, label, n]) => to && <MenuItem key={to.id} onClick={() => { close(); openWorkspace(to.to) }}>{label}{count(n)}</MenuItem>)}
             <div className="my-1.5 border-t border-[var(--border)]" />
+            {takes && <RulesLink project={project} />}
             <MenuItem onClick={() => { close(); open('tasks') }}>{tx('Tasks')}{count(tasks.length)}</MenuItem>
             <MenuItem onClick={() => { close(); open('activity') }}>{tx('Activity')}</MenuItem>
             {project.deliveries.length > 0 && <MenuItem onClick={() => { close(); exportHistory(project, tx, j) }}>{j('Export history (CSV)')}</MenuItem>}
