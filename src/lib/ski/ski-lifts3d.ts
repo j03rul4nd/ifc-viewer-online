@@ -623,7 +623,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
       const loop = loops.push({ points: liftLoop(sup, f.trackM, sagRatio), speedMps: f.speedMps }) - 1
       let len = 0
       for (let i = 1; i < sup.length; i++) len += Math.hypot(sup[i].x - sup[i - 1].x, sup[i].z - sup[i - 1].z)
-      const n = Math.max(lift.kind === 'cable_car' ? 2 : 1, Math.round(((2 * len) / spacing) * density))
+      const n = Math.max(lift.kind === 'cable_car' ? 2 : 1, Math.floor(((2 * len) / spacing) * density))
       const list = lift.kind === 'cable_car' ? trams : fam === 'gondola' ? cabins
         : fam === 'chair' ? (() => {
           const key = `${Math.min(8, Math.max(1, Math.round(lift.occupancy ?? 4)))}:${lift.bubble ? 1 : 0}`

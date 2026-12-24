@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+import * as THREE from 'three'
+import soldeu from './__fixtures__/ski/soldeu-base.json'
+import { extractSkiContext } from './ski-context'
+import { createSkiMapLayer, dockPoint, withAlpineRoofs } from './ski-context-layer'
+import { latLonToNormalized, metresToNormalized } from './geo-math'
+import type { OsmFeature } from './osm-features'
+import type { LayerMeshOptions } from './osm-scene'
+
+const run = <T,>(steps: Generator<unknown, T>): T => { for (;;) { const r = steps.next(); if (r.done) return r.value } }
+const at = { lat: 42.5765, lon: 1.6675 }
+
+describe('ski area on the map', () => {
+  it('builds, clears its pistes of trees and gives everything back', () => {
+    const layer = createSkiMapLayer()
+    const ski = extractSkiContext(soldeu)!
+    run(layer.prepareSteps(ski, at) as Generator<unknown, void>)
+    expect(layer.present).toBe(true)
+    expect(layer.winter).toBe(true)
+    // A point on a groomed run is cleared; one in the village is not.
+    const p = ski.pistes.find((q) => !q.area && q.groomed && q.type === 'downhill')!
+    const mid = p.line[Math.floor(p.line.length / 2)]
+    const n = latLonToNormalized(mid[1], mid[0])
+    expect(layer.clears(n.nx, n.ny)).toBe(true)
+
+    const centre = latLonToNormalized(at.lat, at.lon)
+    // A hillside rising north, 1 in 3.
+    const sampleGroundM = (_: number, ny: number): number => 1800 + ((ny - centre.ny) / metresToNormalized(at.lat)) / 3
+    const opts = { anchorLat: at.lat, anchorNx: centre.nx, anchorNy: centre.ny, anchorElevationM: 1800, sampleGroundM } as unknown as LayerMeshOptions
+    run(layer.buildSteps(opts, [], true) as Generator<unknown, void>)
+    const root = new THREE.Group()
+    layer.commit(root)
+    const stats = layer.stats()!
+    expect(stats.pylons).toBeGreaterThan(4)
+    expect(stats.vehicles).toBeGreaterThan(20)
+    expect(stats.triangles).toBeLessThan(700_000)
+    expect(stats.drawCalls).toBeLessThan(30)
+    expect(stats.snowLineM).toBeLessThan(1800)
+    layer.setWinter(false)
+    expect(layer.winter).toBe(false)
+    layer.clear()
+    expect(root.children.length).toBe(0)
+    expect(layer.stats()).toBeNull()
+  })
+
+  it('is nothing at all without a ski area', () => {
+    const layer = createSkiMapLayer()
+    run(layer.prepareSteps(null, at) as Generator<unknown, void>)
+    run(layer.buildSteps({} as LayerMeshOptions, [], true) as Generator<unknown, void>)
+    const root = new THREE.Group()
+    layer.commit(root)
+    expect(layer.present).toBe(false)
+    expect(layer.winter).toBe(false)
+    expect(root.children.length).toBe(0)
+  })
+})
+
+describe('a line that docks to a model', () => {
+  const box = (x0: number, z0: number, x1: number, z1: number) => [{ x: x0, z: z0 }, { x: x1, z: z0 }, { x: x1, z: z1 }, { x: x0, z: z1 }]
+
+  it('comes in through the near wall, on its own axis', () => {
+    // From the west along z = 0 to a mapped end short of the hall.
+    const p = dockPoint({ x: 100, z: 0 }, { x: 0, z: 0 }, [box(110, -15, 150, 15)])
+    expect(p.z).toBeCloseTo(0)
+    expect(p.x).toBeCloseTo(116)
+  })
+
+  it('stays where it is mapped when its axis misses the model', () => {
+    const end = { x: 100, z: 0 }
+    expect(dockPoint(end, { x: 0, z: 0 }, [box(90, 20, 130, 40)])).toEqual(end)
+  })
+})
+
+describe('roofs of a mountain village', () => {
+  const house = (half: number, over: object = {}): OsmFeature => ({
+    kind: 'building', id: 'w1',
+    ring: [[-half, -half], [half, -half], [half, half], [-half, half], [-half, -half]].map(([x, y]) => ({ lat: 42.5 + y / 110_574, lon: 1.6 + x / (111_320 * Math.cos((42.5 * Math.PI) / 180)) })),
+    style: { roofShape: 'flat', ...over },
+  } as unknown as OsmFeature)
+
+  it('pitches a small roof nobody mapped and leaves a mapped or a big one', () => {
+    expect(withAlpineRoofs([house(6)])[0].style.roofShape).toBe('gabled')
+    expect(withAlpineRoofs([house(6)])[0].style.roofTagged).toBeUndefined()
+    expect(withAlpineRoofs([house(6, { roofTagged: true })])[0].style.roofShape).toBe('flat')
+    expect(withAlpineRoofs([house(30)])[0].style.roofShape).toBe('flat')
+  })
+})

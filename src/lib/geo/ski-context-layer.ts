@@ -15,7 +15,8 @@ import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './ge
 import { groundFrameFor, type LayerMeshOptions } from './osm-scene'
 import type { OsmFeature } from './osm-features'
 import type { Steps } from './render-scheduler'
-import { propCapScale, isMemoryConstrained } from './scene-budget'
+import { isMemoryConstrained } from '../loading/device-profile'
+import { propCapScale } from './scene-budget'
 import {
   isSkiArea, pisteColor, pisteConvention, skiReplacedBy, typicalPisteWidthM, type ContextPiste, type SkiContext,
 } from './ski-context'

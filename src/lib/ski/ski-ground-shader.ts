@@ -196,6 +196,13 @@ export interface SkiGroundWiring {
 
 const WIRED = Symbol('ski-ground')
 
+/** The key a material had before its hook was wrapped: three's default reads the CURRENT hook, which is now ours for all. */
+function keyBefore(material: THREE.Material): () => string {
+  if (Object.prototype.hasOwnProperty.call(material, 'customProgramCacheKey')) return material.customProgramCacheKey.bind(material)
+  const own = material.onBeforeCompile.toString()
+  return () => own
+}
+
 /**
  * Let a ground material be winter ground. Call once per material, after anything
  * else that rewires it. Unlit (MeshBasic) materials only.
@@ -207,7 +214,7 @@ export function attachSkiGround(material: THREE.MeshBasicMaterial, wiring: SkiGr
   known.add(material)
   material.addEventListener('dispose', () => { known.delete(material) })
   const prev = material.onBeforeCompile
-  const prevKey = material.customProgramCacheKey.bind(material)
+  const prevKey = keyBefore(material)
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
     if (!active) return
@@ -330,7 +337,7 @@ export function attachSnowCap(material: THREE.Material): void {
   tagged[CAPPED] = true
   const crown = material.name === 'near-tree' || material.name === 'tree-crown'
   const prev = material.onBeforeCompile
-  const prevKey = material.customProgramCacheKey.bind(material)
+  const prevKey = keyBefore(material)
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
     Object.assign(shader.uniforms, SNOW_CAP)
@@ -347,6 +354,6 @@ export function attachSnowCap(material: THREE.Material): void {
 ${token}`)
       : shader.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix( outgoingLight, vec3( 0.80, 0.83, 0.88 ) * uFacadeTint, smoothstep( 0.42, 0.62, vLookN.y ) * uSnowCap );\n#include <opaque_fragment>`)
   }
-  material.customProgramCacheKey = () => `${prevKey()}+snow-cap`
+  material.customProgramCacheKey = () => `${prevKey()}+snow-cap${crown ? '-crown' : ''}`
   material.needsUpdate = true
 }

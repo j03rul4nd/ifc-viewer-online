@@ -30,12 +30,15 @@ try {
   page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 300)))
   if (args.verbose) page.on('console', (m) => { if (m.type() !== 'log') console.log(m.type(), m.text().slice(0, 300)) })
   await page.goto(`${String(args.url ?? 'http://localhost:3397')}/?scene=grandvalira`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
-  for (const name of [/^(enable map|activar mapa|activar el mapa)$/i, /^(accept|aceptar|continue|continuar)$/i]) {
-    await page.getByRole('button', { name }).first().click({ timeout: 15_000 }).catch(() => {})
-  }
+  // The map's own question comes whenever the app is ready for it: keep answering until it has.
+  let asking = true
+  void (async () => {
+    while (asking) await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 5000 }).catch(() => sleep(500))
+  })()
   await page.waitForFunction(() => !!globalThis.__ifcSkiTwin?.twin?.stats, null, { timeout: 120_000 }).catch(async (e) => {
     await page.screenshot({ path: join(OUT, `${args.tag ?? 'twin'}-stuck.jpg`), type: 'jpeg' }); throw e
   })
+  asking = false
   await page.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)){visibility:hidden!important}' })
   for (const name of String(args.sites ?? Object.keys(VIEWS).join()).split(',')) {
     const v = VIEWS[name]

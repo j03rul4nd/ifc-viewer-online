@@ -331,9 +331,27 @@ describe('buildFeaturesQuery', () => {
     expect(Math.max(...caps)).toBe(caps[0])
   })
 
-  it('keeps the total bounded — the cap is a budget, not a suggestion', () => {
+  it('asks for pistes and lifts from a valley side, and hangs the rest on what it finds', () => {
     const q = buildFeaturesQuery(bbox, 12, 1000)
-    const caps = [...q.matchAll(/out geom (\d+);/g)].map((m) => Number(m[1]))
+    const at = q.indexOf('(way["piste:type"]')
+    const [south, west, north, east] = q.slice(at).match(/\(([-\d.,]+)\)/)![1].split(',').map(Number)
+    expect((north - south) * 111_320).toBeCloseTo(6000, -2)
+    // This box is narrower than it is tall, and grows by the same on every side.
+    expect(Math.abs((east - west) * 111_320 * Math.cos((north * Math.PI) / 180) - 5720)).toBeLessThan(30)
+    // Woods, buildings and pylons are only looked for round a lift: a city has none.
+    for (const m of q.slice(at).matchAll(/(way|relation|node)\["(natural|landuse|building)"/g)) {
+      expect(q.slice(at + m.index!, at + m.index! + 60)).toContain('around.lift')
+    }
+  })
+
+  it('keeps the total bounded — the cap is a budget, not a suggestion', () => {
+    const all = buildFeaturesQuery(bbox, 12, 1000)
+    // The ski area has its own quarter: empty in a city, where nothing carries its tags.
+    const at = all.indexOf('(way["piste:type"]')
+    const capsOf = (s: string): number[] => [...s.matchAll(/out geom (\d+);/g)].map((m) => Number(m[1]))
+    expect(capsOf(all.slice(at)).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(252)
+    const q = all.slice(0, at)
+    const caps = capsOf(q)
     // Ways compete for geometry payload; nodes are one coordinate each and are
     // budgeted separately, so the way groups are what has to stay in bounds.
     // Node-only groups: trees, what is painted on the road at a node, furniture.

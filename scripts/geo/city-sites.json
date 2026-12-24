@@ -69,6 +69,11 @@
     "annecy": {"box": "annecy", "lat": 45.8985, "lon": 6.131, "heading": 150, "what": "Annecy: lake shore, canal and park"},
     "baqueira": {"box": "baqueira", "lat": 42.6995, "lon": 0.9345, "heading": 120, "what": "Baqueira 1500: ski village, gondola and chair lifts"},
     "soldeu": {"box": "soldeu", "lat": 42.5765, "lon": 1.6675, "heading": 180, "what": "Soldeu, Grandvalira: base station by the road, pistes above"},
-    "courchevel": {"box": "courchevel", "lat": 45.415, "lon": 6.6345, "heading": 180, "what": "Courchevel 1850: La Croisette hub, many lifts from one point"}
+    "courchevel": {"box": "courchevel", "lat": 45.415, "lon": 6.6345, "heading": 180, "what": "Courchevel 1850: La Croisette hub, many lifts from one point"},
+    "soldeu-estacio": {"box": "soldeu", "lat": 42.57595, "lon": 1.6684, "heading": 200, "dist": {"bird": 130, "mid": 55, "street": 26}, "what": "Soldeu gondola base, close: station, first pylons, ski front"},
+    "soldeu-pista": {"box": "soldeu", "lat": 42.5733, "lon": 1.6656, "heading": 200, "dist": {"bird": 1200, "mid": 130, "street": 26}, "what": "Soldeu: the whole slope, and a blue run that winds through the wood"},
+    "baqueira-telecabina": {"box": "baqueira", "lat": 42.6987, "lon": 0.93435, "heading": 90, "dist": {"bird": 130, "mid": 55, "street": 26}, "what": "Baqueira gondola: two lines meet at one station, close"},
+    "baqueira-pista": {"box": "baqueira", "lat": 42.7, "lon": 0.9366, "heading": 100, "dist": {"bird": 1200, "mid": 130, "street": 26}, "what": "Baqueira: the whole slope, and the runs down to the village"},
+    "courchevel-front": {"box": "courchevel", "lat": 45.4149, "lon": 6.6332, "heading": 200, "dist": {"bird": 900, "mid": 110, "street": 26}, "what": "Courchevel: the ski front, six lifts and as many runs in one place"}
   }
 }
