@@ -24,6 +24,7 @@ import {
 const FLOOR: RGB = [0.56, 0.55, 0.53], COPING: RGB = [0.8, 0.79, 0.76], TACTILE: RGB = [0.8, 0.62, 0.12]
 const CONCRETE: RGB = [0.6, 0.595, 0.575], SOFFIT: RGB = [0.44, 0.44, 0.43], EDGE: RGB = [0.68, 0.675, 0.655]
 const STEEL: RGB = [0.36, 0.38, 0.4], ROOF: RGB = [0.72, 0.74, 0.75], UNDER_ROOF: RGB = [0.8, 0.8, 0.78]
+const SEAM: RGB = [0.5, 0.52, 0.53]
 const PANEL: RGB = [0.7, 0.71, 0.71], DARK: RGB = [0.17, 0.185, 0.2], SIGN: RGB = [0.07, 0.14, 0.27], WHITE: RGB = [0.88, 0.88, 0.86]
 const LAMP: RGB = [2.2, 2.15, 2]
 const GLASS: RGB = [0.2, 0.27, 0.31], SKYLIGHT: RGB = [0.42, 0.52, 0.57]
@@ -296,6 +297,8 @@ function drawVault(S: Sweep, glass: Solids, form: StationForm, lv: TrackLevel, d
   for (let i = 0; i + 1 < N; i++) roofSkin(S, glass, i, prof, K, (k) => (k === 4 || k === 5) && i % 6 !== 5)
   for (let i = 0; i < N; i += 2) rib(S, i, prof, K, i === 0 ? 0.3 : 0.16, i === 0 ? 0.42 : 0.3, STEEL)
   if (N % 2 === 0) rib(S, N - 1, prof, K, 0.3, 0.42, STEEL)
+  // The joints of the sheets, standing on it.
+  if (detailed) for (let i = 1; i + 1 < N; i++) rib(S, i, (k, j) => { const [d, z] = prof(k, j); return [d, z + 0.09] }, K, 0.07, 0.07, SEAM)
   drawSides(S, glass, lv, head - 0.1, detailed)
   if (detailed) for (const band of lv.platforms) for (let k = 1; k + 1 < band.to - band.from; k += 2) {
     const i = band.from + k, d = (band.right[k] + band.left[k]) / 2, z = lv.platformZ[i] + head - 0.35

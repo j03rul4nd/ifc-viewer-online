@@ -4,11 +4,11 @@
 // The solver gives a raised track the height its crossings ask for, which rises
 // and falls from one street to the next. A platform cannot: along a station the
 // track is level. Where a hall hangs under the tracks (a station two or more
-// `layer` steps up, or one with an outline over a street) it is also high enough
-// for street, hall and deck. What is moved
-// comes down on both sides at a grade trains climb, across every way joined on. Two
-// tracks of one platform take the lower one's height: what clears the street for
-// one clears it for the other.
+// `layer` steps up, or a mapped one well over the street) that level is what
+// street, hall and deck add up to: the footbridges that made the solver climb
+// over them are the ones that walk into that hall. Any road or track that passes
+// under the line near the station still keeps its headroom, and the line comes
+// back to its own height at a grade trains climb, across every way joined on.
 //
 // PURE over the solved profiles; changes them in place.
 
@@ -21,6 +21,10 @@ import type { LatLonPoint } from './osm-features'
 const GRADE = 0.034
 /** Street, slab, a hall with its ducts, and the deck of the track. */
 const OVER_HALL_M = STREET_CLEAR_M + 0.5 + 3.9 + TRACK_DECK_M - RAIL_TOP_M
+/** Beyond this along the rails a line is back at its own height: twenty metres of difference. */
+const REACH_M = 600
+/** A road or a track under the line: its headroom and the deck over it. */
+const PASS_M = 6.2
 /** From one storey of tracks to the next: train, wire or rail, deck, platform. */
 const STOREY_M = 6.4
 
@@ -40,6 +44,18 @@ export function levelRaisedStations(
     points.set(f.id, pts)
     pts.forEach((p, i) => { const k = key(p), had = nodes.get(k); if (had) had.push([f.id, i]); else nodes.set(k, [[f.id, i]]) })
   }
+  // What passes under a raised line on a bridge of its own: roads and tracks, not footbridges.
+  const CELL = 14, cells = new Map<string, Array<{ id: string; i: number; layer: number; at: V }>>()
+  for (const f of features) {
+    const p = profiles.get(f.id)
+    if (!p || f.vertical?.structure !== 'bridge' || p.functional === 'pedestrian') continue
+    ;(points.get(f.id) ?? p.points.map(fromMap)).forEach((at, i) => { const c = `${Math.floor(at.x / CELL)}:${Math.floor(at.y / CELL)}`, had = cells.get(c), o = { id: f.id, i, layer: f.vertical!.layer, at }; if (had) had.push(o); else cells.set(c, [o]) })
+  }
+  const lower = { near: (q: V) => {
+    const out: Array<{ id: string; i: number; layer: number; at: V }> = [], cx = Math.floor(q.x / CELL), cy = Math.floor(q.y / CELL)
+    for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) for (const o of cells.get(`${x}:${y}`) ?? []) if (Math.hypot(o.at.x - q.x, o.at.y - q.y) < 9) out.push(o)
+    return out
+  } }
   let levelled = 0
   for (const g of groups) {
     const ring = g.building?.ring?.map(toLocal) ?? null, slabs = g.platforms.map((f) => f.ring!.map(toLocal))
@@ -72,39 +88,43 @@ export function levelRaisedStations(
     }
     const layers = [...byLayer.keys()].sort((a, b) => a - b)
     let under = -Infinity
-    const hall = !!g.building || layers[0] >= 2
     for (const [k, l] of layers.entries()) {
-      const runs = byLayer.get(l)!
+      const runs = byLayer.get(l)!, many = runs.filter((r) => r.at.length > 2)
       // The lowest of its tracks, each near its own top: where one of two side by side
       // passes over the street, there is room for both, and they serve one platform.
-      let level = Math.min(...runs.filter((r) => r.at.length > 2 || runs.length === 1).concat(runs.every((r) => r.at.length <= 2) ? runs : []).map((r) => {
+      const now = Math.min(...(many.length ? many : runs).map((r) => {
         const z = r.at.map((i) => profiles.get(r.id)!.elevationM[i]).sort((a, b) => a - b)
         return z[Math.floor(z.length * 0.7)]
       }))
-      if (k === 0 && hall && level - ground > STREET_CLEAR_M) level = Math.max(level, ground + OVER_HALL_M)
-      if (k > 0) level = Math.max(level, under + STOREY_M)
-      under = level
-      // Flat along the platform, then down on both sides through whatever is joined on.
-      const best = new Map<string, number>(), queue: Array<[string, number, number]> = []
-      const push = (id: string, i: number, away: number): void => {
-        const kk = `${id}#${i}`
-        if ((best.get(kk) ?? Infinity) <= away + 1e-6) return
-        best.set(kk, away); queue.push([id, i, away])
+      const hall = layers[0] >= 2 || (!!g.building && now - ground > 8)
+      let level = k > 0 ? Math.max(under + STOREY_M, hall ? 0 : now) : hall ? ground + OVER_HALL_M : now
+
+      // How far along the rails every point near the station is.
+      const away = new Map<string, number>(), queue: Array<[string, number, number]> = []
+      const push = (id: string, i: number, d: number): void => {
+        const at = `${id}#${i}`
+        if (d > REACH_M || (away.get(at) ?? Infinity) <= d + 1e-6) return
+        away.set(at, d); queue.push([id, i, d])
       }
       for (const r of runs) for (const i of r.at) push(r.id, i, 0)
       while (queue.length) {
         let m = 0
         for (let q = 1; q < queue.length; q++) if (queue[q][2] < queue[m][2]) m = q
-        const [[id, i, away]] = queue.splice(m, 1)
-        if (best.get(`${id}#${i}`)! < away - 1e-6) continue
-        const p = profiles.get(id)!, slope = GRADE * Math.max(0, away - 8), was = p.elevationM[i]
-        // Back at its own height: nothing beyond needs to move.
-        const z = Math.min(level + slope, Math.max(level - slope, was))
-        if (away > 8 && Math.abs(z - was) < 0.02) continue
-        p.elevationM[i] = z
-        if (p.phase[i] === 'surface') p.phase[i] = 'ramp'
-        for (const j of [i - 1, i + 1]) if (j >= 0 && j < p.points.length) push(id, j, away + Math.abs(p.stationM[j] - p.stationM[i]))
-        for (const [o, j] of nodes.get(key(points.get(id)![i])) ?? []) if (o !== id) push(o, j, away)
+        const [[id, i, d]] = queue.splice(m, 1), p = profiles.get(id)!
+        if (away.get(`${id}#${i}`)! < d - 1e-6) continue
+        for (const j of [i - 1, i + 1]) if (j >= 0 && j < p.points.length) push(id, j, d + Math.abs(p.stationM[j] - p.stationM[i]))
+        for (const [o, j] of nodes.get(key(points.get(id)![i])) ?? []) if (o !== id) push(o, j, d)
+      }
+      const slope = (d: number): number => GRADE * Math.max(0, d - 8)
+      for (const [at, d] of away) {
+        const cut = at.lastIndexOf('#'), id = at.slice(0, cut), q = points.get(id)![Number(at.slice(cut + 1))]
+        for (const o of lower.near(q)) if (o.id !== id && o.layer < l) level = Math.max(level, profiles.get(o.id)!.elevationM[o.i] + PASS_M - slope(d))
+      }
+      under = level
+      for (const [at, d] of away) {
+        const cut = at.lastIndexOf('#'), p = profiles.get(at.slice(0, cut))!, i = Number(at.slice(cut + 1)), was = p.elevationM[i]
+        p.elevationM[i] = Math.min(level + slope(d), Math.max(level - slope(d), was))
+        if (p.phase[i] === 'surface' && p.elevationM[i] - p.groundM[i] > 0.05) p.phase[i] = 'ramp'
       }
       levelled++
     }
