@@ -25,6 +25,7 @@ and islands all come from that one outline.
 | Slabs, setts, kerb stones and tarmac at real size | `surface-shaders.ts`, `surface-textures.ts` |
 | Stairs on a slope, and the width they have room for | `stair-flight.ts`, `stair-mesh.ts`, `stair-room.ts` |
 | Metro entrances, underpass stairs, lifts | `metro-entrance.ts`, `metro-entrance-mesh.ts` |
+| Mouths of station halls, buffer stops | `station-yard.ts` |
 
 ## Heights
 

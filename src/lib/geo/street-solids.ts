@@ -33,6 +33,15 @@ export class Solids {
     for (const p of [a, b, c, a, c, d]) this.put(p, n, tone, [0, 0, 0, 1])
   }
 
+  /** a→b→c counter-clockwise seen from the side the normal points to. */
+  tri(a: P3, b: P3, c: P3, tone: RGB): void {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
+    const n: P3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+    const l = Math.hypot(...n) || 1
+    n[0] /= l; n[1] /= l; n[2] /= l
+    for (const p of [a, b, c]) this.put(p, n, tone, [0, 0, 0, 1])
+  }
+
   /** Box between two corners; its foot may follow the ground: `drop(x, y)`. */
   box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tone: RGB, foot?: (x: number, y: number) => number): void {
     const z = (x: number, y: number): number => (foot ? foot(x, y) : z0)

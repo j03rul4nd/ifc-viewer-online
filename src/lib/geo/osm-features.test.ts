@@ -338,7 +338,9 @@ describe('buildFeaturesQuery', () => {
     // budgeted separately, so the way groups are what has to stay in bounds.
     // Node-only groups: trees, what is painted on the road at a node, furniture.
     const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120
-    expect(wayTotal).toBeLessThanOrEqual(1000 * 1.4)
+    // 0.1 of it is the railway's: next to a terminus the streets pushed its tracks out.
+    expect(wayTotal).toBeLessThanOrEqual(1000 * 1.5)
+    expect(q).toContain('way["railway"](')
   })
 
   it('asks for trees as nodes only — an area is never a tree', () => {
@@ -937,7 +939,7 @@ describe('what is not on the surface is not drawn', () => {
     // infrastructure to be drawn BELOW the surface, not scenery to be deleted —
     // and deleting it at parse time, before the cache, meant no layer toggle
     // could ever bring it back.
-    expect(out.map((f) => f.id).filter((id) => !id.endsWith('-sidewalk'))).toEqual(['w1', 'w4'])
+    expect(out.map((f) => f.id).filter((id) => !id.startsWith('stations-') && !id.endsWith('-sidewalk'))).toEqual(['w1', 'w4'])
     expect(out[0].vertical?.structure).toBe('tunnel')
   })
 

@@ -47,6 +47,7 @@ import {
 import { buildVehicleLayer } from './props-scene'
 import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
+import { buildYardLayerSliced } from './station-yard'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
 import { uploadGeometry } from './gpu-upload'
@@ -152,7 +153,7 @@ import {
   buildSurfaceOutline, pitMaterial, restoreMaterial, saveMaterial, type BurialAssessment, type MaterialState, type SubsurfaceMode,
 } from './subsurface'
 import { nearestScreenPoint } from './point-pick'
-import { buildUndergroundLayer, buildUndergroundTraces, type UndergroundSystem } from './underground-layer'
+import { buildUndergroundLayer, buildUndergroundTraces, disposeUndergroundLayer, type UndergroundSystem } from './underground-layer'
 
 const log = createLogger('GeoSystem')
 
@@ -3372,7 +3373,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // Metro entrances, underpass stairs and street lifts (metro-entrance).
         const access = await buildEntranceLayerSliced(features, streetOpts, { alive })
         if (access === undefined) return undefined
-        return { objects: [built, access].flatMap((b) => (b ? [b.object] : [])) }
+        // Where tracks go into a station hall, and what they stop at.
+        const yard = await buildYardLayerSliced(features, streetOpts, { alive })
+        if (yard === undefined) return undefined
+        return { objects: [built, access, yard].flatMap((b) => (b ? [b.object] : [])) }
       }
       case 'barrier': {
         const built = await buildBarrierLayerSliced(features, streetOpts, { alive })
@@ -4481,13 +4485,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     subsurfaceSaved = new Map()
     subsurfacePlanes = null
     if (undergroundLayer) {
-      undergroundLayer.removeFromParent()
-      undergroundLayer.traverse((o) => {
-        const m = o as THREE.Mesh
-        if (!m.isMesh) return
-        m.geometry.dispose()
-        ;(m.material as THREE.Material).dispose()
-      })
+      disposeUndergroundLayer(undergroundLayer)
       undergroundLayer = null
       undergroundFor = null
       undergroundCb?.(null)
@@ -4529,14 +4527,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * of the tunnel or the station, the IFC is the truth.
    */
   function buildUnderground(): void {
-    if (undergroundLayer) {
-      undergroundLayer.removeFromParent()
-      undergroundLayer.traverse((o) => {
-        const m = o as THREE.Mesh
-        if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() }
-      })
-      undergroundLayer = null
-    }
+    if (undergroundLayer) disposeUndergroundLayer(undergroundLayer)
+    undergroundLayer = null
     undergroundFor = osmFeatures
     const frame = lastLayerOpts ? groundFrameFor(lastLayerOpts) : bareGroundFrame()
     if (!geoRoot || !osmFeatures || !frame) { undergroundCb?.(null); return }
@@ -4550,7 +4542,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           return w.x >= rect.minX && w.x <= rect.maxX && w.z >= rect.minZ && w.z <= rect.maxZ
         }
       : undefined
-    const built = buildUndergroundLayer(osmFeatures, { frame, skip })
+    const focus = lastLayerOpts?.anchorLon !== undefined ? latLonToNormalized(lastLayerOpts.anchorLat, lastLayerOpts.anchorLon) : undefined
+    const built = buildUndergroundLayer(osmFeatures, { frame, skip, focus })
     if (!built) { undergroundCb?.(null); return }
     undergroundLayer = built.object
     geoRoot.add(built.object)

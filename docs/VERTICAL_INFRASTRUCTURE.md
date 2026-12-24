@@ -466,6 +466,7 @@ rather than only *that* it is wrong.
 | `street-bridges.test.ts` | Which bridges are part of the street, their level and form; a river bridge and a tram bridge from real OSM data |
 | `terrain-integration.test.ts` | Every layer against one shared surface, under exaggeration |
 | `coastline.test.ts` | The sea, from a directed shore: which side is water, bays, split ways, dangling shorelines |
+| `station-levels.test.ts`, `station-yard.test.ts` | Depths of real stations (King's Cross, Sants), what joins what, tracks and their clearances; hall mouths and buffer stops |
 | `hotel-vela-ifc.test.ts` | The landmark: a form the extruder could not have produced |
 
 ## Underground IFC models (subsurface view)
@@ -502,23 +503,64 @@ Off the surface the camera may orbit under the ground plane (polar limit ≈ 179
 
 ### OSM underground context (`underground-layer.ts`)
 
-In the x-ray and cut views, OSM road and rail tunnels, metro lines and
-underground platforms are drawn **at depth** as tubes and slabs.
+In the x-ray and cut views the stations of the map are drawn **at depth** as a
+cutaway (next section), and road tunnels as open troughs: floor, low walls and a
+dashed line, so that a tunnel does not hide what runs under it.
 `buildUndergroundTraces` draws the same ways as lines on the ground.
 
-- **The depth is estimated, and says so.** OSM maps no depth. The layer uses a
-  typical depth per system (road 10 m, rail 14 m, metro 18 m), and each `layer`
-  step below −1 adds 6 m. Every mesh carries `userData.approximate`, and the
-  panel prints a warning with the counts.
-- **Portals:** a road or mainline tunnel end that does not continue into another
-  tunnel way ramps up to the surface at 6 % (road) or 3 % (rail). The ramp is
-  capped at 40 % of the way's length. Metro ends are **not** ramped, because a
-  metro way usually ends at the edge of the query box, not at a portal.
+- **The depth is estimated, and says so.** OSM maps no depth. A road tunnel has a
+  typical 10 m, and each `layer` step below −1 adds 6 m. Every mesh carries
+  `userData.approximate`, and the panel prints a warning with the counts.
+- **Portals:** a tunnel end that does not continue into another tunnel way climbs
+  at 6 % (road) or 3 % (rail) to the depth that the surface digs down to there
+  (`PORTAL_DEPTH_M`: headroom and roof), not to the street itself.
 - **The IFC wins:** nothing is drawn inside the model's plan plus the cut margin.
 - **Not swept:** the layer's materials carry `userData.subsurfaceOwned`, so the
   x-ray fade and the cut leave them alone.
 - **Fallback tiles:** OpenMapTiles carries the OSM railway value in `subclass`.
   Before this change the fallback turned every metro into `railway=rail`.
+
+### Stations, level by level (`station-levels.ts`, `station-xray.ts`)
+
+`solveStationLevels(parts)` is a pure model of what is under a street, from the
+tags of platforms, corridors, rooms, stairs, escalators, lifts, tracks and
+entrances. It always answers, and says of each level how it knows:
+
+| Confidence | Means | Drawn with |
+|---|---|---|
+| `mapped` | The level itself is tagged. Never said of a depth: OSM has none | — |
+| `deduced` | A level read from `layer` or from what it joins; a depth worked out from stairs or escalators | Solid walls and depth rod |
+| `typical` | Nothing measures it: `LEVEL_DEFAULTS` | Dashed walls and depth rod |
+
+Every depth written in the view carries `≈`.
+
+- **Order first, metres after.** `level` gives the order. Where only `layer` is
+  tagged it is calibrated in each station against the parts that have both,
+  because a mapper's layer −2 can be the first basement.
+- **Metres come from what joins two levels:** steps × 17 cm, else an escalator at
+  30°, else the run of a stair. Two levels are never closer than headroom and a slab.
+- **Tracks** are held at their platforms and at the mouths, then relaxed: grade,
+  clearance where one passes another (by `layer`), cover under the street,
+  neighbouring tracks together.
+- **Not read:** `level:ref` and `building:levels:underground`. A ramp for people
+  cannot be told from a footway in a tunnel, so it is drawn as a corridor.
+
+`stationAt(model, { lat, lon }, reachM)` answers which mapped mouths, corridors,
+platforms and tracks belong to the station at a point. Their ids are those of the
+map features (`w123`, `n123`). `stationsOf(features)` keeps the solved model of a
+set of features. Solving takes 10 to 430 ms and is done when the x-ray or cut view
+is first opened, never for the surface map.
+
+### Station mouths and station halls at street level
+
+| What | Where |
+|---|---|
+| Which mouth goes where: down which way, with an escalator beside it, covered, in a facade, and to which side the passage turns at the foot | `metro-entrance.ts` |
+| Walls, railing, piers, canopy, lift, tactile strip. The inside (steps, landing, passage, lamps) is painted by a shader, since the ground is never cut there | `metro-entrance-mesh.ts` |
+| Where surface tracks go into a hall, buffer stops, what lies under a roof (no wires or masts there) | `station-yard.ts` |
+| Canopies over platforms and tracks: their underside, columns down the middle of the platform, beams and lamps. Where the columns stand is an estimate | `station-yard.ts` |
+| Least height of a roof whose height is a guess: over a platform 4.4 m, a track 6.8 m, a hall 7.5 m and 0.6 m more per track, up to 14 m. A mapped height is never touched | `station-roofs.ts` |
+| Platform coping and tactile strip, none between two joined platforms | `platformEdgeStrips` in `osm-scene.ts` |
 
 ### "From above" marks (`setSubsurfaceMarkers`)
 

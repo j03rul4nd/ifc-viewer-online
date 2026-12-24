@@ -49,6 +49,7 @@ import { monumentShape, type MonumentShape } from './monument-shapes'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
+import { clearTracksUnderRoofs } from './station-roofs'
 
 /** How far a partly-described outline is set back inside itself, metres. */
 const OUTLINE_INSET_M = 0.25
@@ -64,6 +65,7 @@ import {
 } from './hydro-network'
 
 import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
+import { readStationParts, type StationPart } from './station-levels'
 import { handrailSides, stairRampM } from './stair-flight'
 
 export type FeatureKind =
@@ -195,6 +197,9 @@ export interface FeatureStyle {
   directionDeg?: number
   /** For furniture 'street_access': which way down, from where — see metro-entrance. */
   access?: StreetAccess
+  /** Everything a station is made of under the street, in one feature that has
+   *  no place of its own: the solver needs it whole — see station-levels. */
+  stationParts?: StationPart[]
   /** `lamp_mount`: `pole`, `wall`, `suspended`… a wall lamp has no column. */
   lampMount?: string
   /** For furniture 'artwork'. */
@@ -2293,6 +2298,17 @@ export function parseOsmFeatures(
 
   stamp()
 
+  clearTracksUnderRoofs(out)
+
+  const stationParts = readStationParts(elements)
+  // Lines alone need no solving; the x-ray view has them as features already.
+  if (stationParts.some((p) => p.under && p.kind !== 'track')) {
+    out.push({
+      id: `stations-${stationParts[0].id}`, kind: 'furniture', height: { heightM: 0, minHeightM: 0, estimated: true },
+      style: { roofShape: 'flat', roofHeightM: 0, stationParts },
+    })
+  }
+
   // ── The sea ─────────────────────────────────────────────────────────────────
   // Emitted as an ordinary WATER feature, deliberately. Everything downstream —
   // the water layer, its material and animation, the layer toggle, and the mask
@@ -2639,7 +2655,12 @@ export function buildFeaturesQuery(
   // is the skeleton everything else hangs off, so it is funded first.
   const groups: Array<[string, number]> = [
     // The street network, and the bridges that carry it.
-    [`way["highway"](${b});way["railway"](${b});`, Math.round(maxElements * 0.51)],
+    [`way["highway"](${b});`, Math.round(maxElements * 0.51)],
+    // The railway has its own share. Lists are cut by id, so beside a large
+    // station the streets pushed out the tracks somebody had redrawn lately:
+    // King's Cross lost six of its eight. The largest one measured kept 347 ways
+    // in a list that was itself cut short.
+    [`way["railway"](${b});`, Math.round(maxElements * 0.1)],
     // Explicit paved footprints and pedestrian multipolygons need their own
     // allocation; highway centrelines cannot recover their actual borders.
     [area('["area:highway"]') + `relation["highway"="pedestrian"](${b});`, Math.round(maxElements * 0.04)],
@@ -2673,8 +2694,8 @@ export function buildFeaturesQuery(
       // Trimmed from 0.30 to pay for the barriers below, and to 0.23 for the
       // flood's hydrology group: the densest park box measured (Ciutadella)
       // holds ~240 ground-cover polygons in 0.7 km², far inside this share of a
-      // 1.4 km box at any realistic element cap.
-      Math.round(maxElements * 0.23),
+      // 1.4 km box at any realistic element cap. A hundredth went to stations.
+      Math.round(maxElements * 0.22),
     ],
     [area('["railway"="platform"]'), Math.round(maxElements * 0.02)],
     // THE WATERFRONT. None of this was ever requested, and at a harbour that is
@@ -2722,6 +2743,10 @@ export function buildFeaturesQuery(
     [`way["highway"="steps"](${b});node["highway"="elevator"](${b});`
       // The way down from the street: 25 nodes round a large metro interchange.
       + `node["railway"="subway_entrance"](${b});`, Math.round(maxElements * 0.03)],
+    // What a station has besides ways: its name and its halls under the street.
+    // 25 at the largest interchange measured.
+    [`node["railway"~"^(station|train_station_entrance)$"](${b});`
+      + `way["indoor"~"^(area|room|corridor|level|yes)$"]["level"~"-[1-9]"](${b});`, Math.round(maxElements * 0.01)],
     // For the flood simulation (osm-hydro): watercourses that are gone — a
     // river culverted or filled in still shapes where water goes — and the
     // dykes and flood walls that hold it back. A handful of ways per site; the
