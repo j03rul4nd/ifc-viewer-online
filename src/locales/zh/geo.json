@@ -28,7 +28,7 @@
     "modeAdvanced": "高级",
     "modeLabel": "面板模式",
     "introTitle": "在真实位置查看模型",
-    "introBody": "底图、真实地形和周边建筑。你的文件不会离开浏览器。",
+    "introBody": "底图、真实地形和周边建筑。地图不会上传你的文件。",
     "cancel": "取消",
     "moreControls": "全部控件都在“高级”中",
     "adjust": "调整",

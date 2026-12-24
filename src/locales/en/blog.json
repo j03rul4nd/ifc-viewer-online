@@ -24,7 +24,7 @@
       "steel": "Profiles, lengths and weights grouped per profile, isolated in 3D and exported. Steel Takeoff does this on your own models.",
       "large": "The viewer opens big files in your browser. For federated sets of several models, I am building large-model federation in Pro.",
       "twin": "Your model is the base of the twin. Twin adds live data, layers and scenes on top of it.",
-      "open": "The viewer runs in your browser; your file never leaves your computer.",
+      "open": "The viewer runs in your browser; your file is not uploaded unless you choose to.",
       "map": "Open an IFC and the viewer sets it on real 3D terrain with the OpenStreetMap town around it. Presentation adds trees, meadows and haze. Free, in the browser."
     },
     "primary": "Open your IFC in the viewer",

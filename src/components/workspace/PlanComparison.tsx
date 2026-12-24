@@ -17,7 +17,7 @@ export default function PlanComparison({ current, onPick, onContact }: { current
   const cols: { key: Key; name: string; price: string; note: string; gain: string; items: string[] }[] = [
     { key: 'free', name: tx('Free'), price: fmtEur(0), note: tx('Forever. No card, no account needed.'),
       gain: tx('Open, check and share any IFC in your browser.'),
-      items: [tx('Viewer, measure, section, multi-model'), tx('Health Score, rule checks and IDS'), tx('Requirements links, delivery report, BCF'), tx('Files never leave your browser')] },
+      items: [tx('Viewer, measure, section, multi-model'), tx('Health Score, rule checks and IDS'), tx('Requirements links, delivery report, BCF'), tx('Files are not uploaded unless you choose to')] },
     { key: 'pro', name: tx('Pro'), price: tx('{{amount}} / month', { amount: fmtEur(yearlyMonth('pro')) }), note: tx('Billed yearly · {{amount}} month to month', { amount: fmtEur(def('pro').monthlyEur ?? 0) }),
       gain: tx('Your file opens, your client sees it and there is a record.'),
       items: [tx('Files up to 150 MB checked on EU servers'), tx('20 GB of cloud storage, files up to 1 GB'), tx('Client link with password and expiry'), tx('Verifiable certificates with your logo'), tx('Files that sort themselves into folders'), tx('3D scenes, workflows and a tender register')] },

@@ -95,7 +95,7 @@
       "@type": "WebApplication",
       "name": "IFC Viewer Online",
       "url": "https://www.ifcvieweronline.eu/",
-      "description": "A free, browser-only IFC model viewer, validator, and non-destructive editor. Get an IFC Health Score 0–100 in under 30 seconds. Supports IFC2x3, IFC4, IFC4x1, IFC4x3. Runs via WebAssembly — files never leave your machine.",
+      "description": "A free, browser-only IFC model viewer, validator, and non-destructive editor. Get an IFC Health Score 0–100 in under 30 seconds. Supports IFC2x3, IFC4, IFC4x1, IFC4x3. Runs via WebAssembly — files are not uploaded unless you choose to.",
       "applicationCategory": "AEC / BIM software",
       "operatingSystem": "Any (browser-based: Chrome, Edge, Firefox, Safari)",
       "browserRequirements": "Requires a modern browser with WebGL and WebAssembly support.",
@@ -117,7 +117,7 @@
         "Quantity takeoff (IfcElementQuantity aggregation)",
         "2D floor plans and live section cuts",
         "SSAO, edge rendering and bloom postprocessing",
-        "No server, no login, no upload — 100% client-side"
+        "Opens, checks and exports in your browser, no login — files are not uploaded unless you choose to"
       ],
       "author": {
         "@type": "Person",
@@ -168,7 +168,7 @@
           "name": "Is my IFC file uploaded anywhere?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Files are parsed entirely in your browser via web-ifc, a WebAssembly build of the open-source IFC parser. Nothing leaves your machine. The app works completely offline once loaded."
+            "text": "No. Files are parsed entirely in your browser via web-ifc, a WebAssembly build of the open-source IFC parser. The file is not uploaded unless you choose to send or convert it. The app works completely offline once loaded."
           }
         },
         {
@@ -176,7 +176,7 @@
           "name": "Can I use it with confidential models under NDA?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Because all processing happens in your browser and no data is ever transmitted to any server, you can safely use it with confidential project models under NDA. There is no service agreement to review with your client — no data changes hands."
+            "text": "Yes. Opening, viewing and validating happen in your browser, so you can use it with confidential project models under NDA. The model is not uploaded unless you choose to send or convert it; leave those two options unused if files must not be uploaded."
           }
         },
         {
@@ -184,7 +184,7 @@
           "name": "Can I share the validation results with my team or client?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. After running validation, click Share Report to copy a link that encodes the full Health Score and issue list directly in the URL — no file upload, no server, no account required. You can also export results as JSON, CSV, or a Validation Certificate. The IFC file itself never leaves your browser."
+            "text": "Yes. After running validation, click Share Report to copy a link that encodes the full Health Score and issue list directly in the URL — no file upload, no server, no account required. You can also export results as JSON, CSV, or a Validation Certificate. The IFC file itself is not included in the link."
           }
         },
         {
@@ -314,7 +314,7 @@
         <h1>IFC viewer online</h1>
         <h2>Open your IFC and see what to fix</h2>
         <p>It opens in your browser, with nothing to install and no account.
-The file stays on your device.</p>
+Your file is not uploaded unless you choose to.</p>
         <p>Free. It reads IFC2x3, IFC4 and IFC4.3, gives each model a Health Score from 0 to 100 with 44 checks, repairs GUIDs, checks an IDS, and exports to IFC, BCF and PDF.</p>
         <p><strong>JavaScript is required to run IFC Viewer Online.</strong> Please enable JavaScript in your browser to continue.</p>
         <ul>

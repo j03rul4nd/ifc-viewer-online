@@ -133,7 +133,7 @@ const en: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Everything in your browser",
-      "note": "Viewer, sections, measuring, comparing, Health Score with 44 rules, IDS 1.0, BCF, export, embed SDK. No account and no limits; files never leave your browser. Free forever."
+      "note": "Viewer, sections, measuring, comparing, Health Score with 44 rules, IDS 1.0, BCF, export, embed SDK. No account and no limits; files are not uploaded unless you choose to. Free forever."
     },
     "storage": {
       "label": "Kept online, in the EU",
@@ -341,7 +341,7 @@ const es: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Todo en tu navegador",
-      "note": "Visor, secciones, medición, comparación, Health Score con 44 reglas, IDS 1.0, BCF, exportación y SDK para incrustar. Sin cuenta y sin límites; los archivos no salen de tu navegador. Gratis para siempre."
+      "note": "Visor, secciones, medición, comparación, Health Score con 44 reglas, IDS 1.0, BCF, exportación y SDK para incrustar. Sin cuenta y sin límites; los archivos no se suben salvo que tú lo elijas. Gratis para siempre."
     },
     "storage": {
       "label": "Guardado en línea, en la UE",
@@ -549,7 +549,7 @@ const de: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Alles im Browser",
-      "note": "Viewer, Schnitte, Messen, Vergleichen, Health Score mit 44 Regeln, IDS 1.0, BCF, Export, Embed-SDK. Ohne Konto und ohne Limits; Dateien verlassen Ihren Browser nie. Dauerhaft kostenlos."
+      "note": "Viewer, Schnitte, Messen, Vergleichen, Health Score mit 44 Regeln, IDS 1.0, BCF, Export, Embed-SDK. Ohne Konto und ohne Limits; Dateien werden nur hochgeladen, wenn Sie es wollen. Dauerhaft kostenlos."
     },
     "storage": {
       "label": "Online gespeichert, in der EU",
@@ -757,7 +757,7 @@ const fr: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Tout dans votre navigateur",
-      "note": "Visionneuse, coupes, mesures, comparaison, Health Score avec 44 règles, IDS 1.0, BCF, export, SDK d’intégration. Sans compte ni limite ; les fichiers ne quittent jamais votre navigateur. Gratuit pour toujours."
+      "note": "Visionneuse, coupes, mesures, comparaison, Health Score avec 44 règles, IDS 1.0, BCF, export, SDK d’intégration. Sans compte ni limite ; les fichiers ne sont pas envoyés, sauf si vous le choisissez. Gratuit pour toujours."
     },
     "storage": {
       "label": "Conservé en ligne, dans l’UE",
@@ -965,7 +965,7 @@ const pt: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Tudo no seu navegador",
-      "note": "Visualizador, cortes, medição, comparação, Health Score com 44 regras, IDS 1.0, BCF, exportação, SDK de incorporação. Sem conta e sem limites; os arquivos nunca saem do seu navegador. Gratuito para sempre."
+      "note": "Visualizador, cortes, medição, comparação, Health Score com 44 regras, IDS 1.0, BCF, exportação, SDK de incorporação. Sem conta e sem limites; os arquivos não são enviados, a menos que você queira. Gratuito para sempre."
     },
     "storage": {
       "label": "Guardado online, na UE",
@@ -1173,7 +1173,7 @@ const it: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Tutto nel tuo browser",
-      "note": "Visualizzatore, sezioni, misure, confronto, Health Score con 44 regole, IDS 1.0, BCF, esportazione, SDK per l’embed. Senza account e senza limiti; i file non lasciano mai il browser. Gratis per sempre."
+      "note": "Visualizzatore, sezioni, misure, confronto, Health Score con 44 regole, IDS 1.0, BCF, esportazione, SDK per l’embed. Senza account e senza limiti; i file non vengono caricati, a meno che non lo scelga tu. Gratis per sempre."
     },
     "storage": {
       "label": "Conservato online, nell’UE",
@@ -1381,7 +1381,7 @@ const ca: PricingCopy = {
   "rows": {
     "browser": {
       "label": "Tot al teu navegador",
-      "note": "Visor, seccions, mesurament, comparació, Health Score amb 44 regles, IDS 1.0, BCF, exportació i SDK per incrustar. Sense compte i sense límits; els fitxers no surten del teu navegador. Gratuït per sempre."
+      "note": "Visor, seccions, mesurament, comparació, Health Score amb 44 regles, IDS 1.0, BCF, exportació i SDK per incrustar. Sense compte i sense límits; els fitxers no es pugen si tu no ho decideixes. Gratuït per sempre."
     },
     "storage": {
       "label": "Desat en línia, a la UE",
@@ -1589,7 +1589,7 @@ const zh: PricingCopy = {
   "rows": {
     "browser": {
       "label": "浏览器中的一切",
-      "note": "查看器、剖切、测量、比较、含 44 条规则的 Health Score、IDS 1.0、BCF、导出、嵌入 SDK。无需账号，不限次数；文件从不离开你的浏览器。永久免费。"
+      "note": "查看器、剖切、测量、比较、含 44 条规则的 Health Score、IDS 1.0、BCF、导出、嵌入 SDK。无需账号，不限次数；除非你选择上传，否则文件不会上传。永久免费。"
     },
     "storage": {
       "label": "在线保存于欧盟",
@@ -1797,7 +1797,7 @@ const ja: PricingCopy = {
   "rows": {
     "browser": {
       "label": "ブラウザでできるすべて",
-      "note": "ビューア、断面、計測、比較、44 ルールの Health Score、IDS 1.0、BCF、エクスポート、埋め込み SDK。アカウント不要、制限なし。ファイルはブラウザの外に出ません。ずっと無料。"
+      "note": "ビューア、断面、計測、比較、44 ルールの Health Score、IDS 1.0、BCF、エクスポート、埋め込み SDK。アカウント不要、制限なし。ご自身で選ばない限り、ファイルはアップロードされません。ずっと無料。"
     },
     "storage": {
       "label": "EU 内でオンライン保管",
@@ -2005,7 +2005,7 @@ const th: PricingCopy = {
   "rows": {
     "browser": {
       "label": "ทุกอย่างในเบราว์เซอร์ของคุณ",
-      "note": "โปรแกรมดู, ภาพตัด, การวัด, การเปรียบเทียบ, Health Score 44 กฎ, IDS 1.0, BCF, การส่งออก, SDK สำหรับฝัง ไม่ต้องมีบัญชีและไม่จำกัด ไฟล์ไม่ออกจากเบราว์เซอร์ของคุณ ฟรีตลอดไป"
+      "note": "โปรแกรมดู, ภาพตัด, การวัด, การเปรียบเทียบ, Health Score 44 กฎ, IDS 1.0, BCF, การส่งออก, SDK สำหรับฝัง ไม่ต้องมีบัญชีและไม่จำกัด ไฟล์จะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง ฟรีตลอดไป"
     },
     "storage": {
       "label": "เก็บออนไลน์ใน EU",

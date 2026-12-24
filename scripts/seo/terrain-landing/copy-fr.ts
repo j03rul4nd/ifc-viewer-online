@@ -6,7 +6,7 @@ export const fr: TerrainCopy = {
   nav: 'IFC sur terrain 3D',
   kicker: 'Carte · Vue Présentation',
   h1: ['Votre maquette IFC sur un vrai terrain 3D', 'dans un paysage de montagne vivant, dans le navigateur'],
-  lead: 'Déposez un fichier IFC et la visionneuse le pose sur le relief réel de son terrain, avec le village d’OpenStreetMap autour. Passez la carte en Présentation et le versant s’anime : arbres, sous-bois en fleur, prairies fleuries, roche là où la pente est forte et brume bleue sur les crêtes lointaines. Gratuit, et votre fichier ne quitte pas votre ordinateur.',
+  lead: 'Déposez un fichier IFC et la visionneuse le pose sur le relief réel de son terrain, avec le village d’OpenStreetMap autour. Passez la carte en Présentation et le versant s’anime : arbres, sous-bois en fleur, prairies fleuries, roche là où la pente est forte et brume bleue sur les crêtes lointaines. Gratuit, et votre fichier n’est pas envoyé, sauf si vous le choisissez.',
   cta: 'Ouvrir la scène en direct',
   cta2: 'Ouvrir la visionneuse IFC gratuite',
   hero: {

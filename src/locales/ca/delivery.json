@@ -6,7 +6,7 @@
   "header": {
     "eyebrow": "Control de lliuraments",
     "title": "Comprova els lliuraments IFC abans que t'arribin",
-    "intro": "Defineix què ha de complir cada model: un IDS, un Health Score mínim i el nom de fitxer ISO 19650. Els subcontractistes comproven el seu IFC al navegador i t'envien l'informe. Els fitxers no surten del dispositiu que els obre.",
+    "intro": "Defineix què ha de complir cada model: un IDS, un Health Score mínim i el nom de fitxer ISO 19650. Els subcontractistes comproven el seu IFC al navegador i t'envien l'informe. La comprovació no puja els fitxers.",
     "backToViewer": "Obrir el visor",
     "demoBadge": "Demo: requisits d'exemple i quatre models d'exemple"
   },

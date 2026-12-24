@@ -6,7 +6,7 @@
   "header": {
     "eyebrow": "Controllo delle consegne",
     "title": "Verifica le consegne IFC prima che ti arrivino",
-    "intro": "Definisci ciò che ogni modello deve rispettare: un IDS, un Health Score minimo e il nome file ISO 19650. I subappaltatori verificano il loro IFC nel browser e ti inviano il report. I file non lasciano il dispositivo che li apre.",
+    "intro": "Definisci ciò che ogni modello deve rispettare: un IDS, un Health Score minimo e il nome file ISO 19650. I subappaltatori verificano il loro IFC nel browser e ti inviano il report. La verifica non carica i file.",
     "backToViewer": "Apri il visualizzatore",
     "demoBadge": "Demo: requisiti di esempio e quattro modelli di esempio"
   },

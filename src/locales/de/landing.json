@@ -7,8 +7,8 @@
     "badgeMobile": "Keine Anmeldung · läuft im Browser",
     "h1": "IFC Viewer",
     "h1Accent": "kostenlos online",
-    "subtitleFull": "Entdecken Sie IFC-Fehler, bevor Ihr Kunde es tut. Öffnen, validieren und korrigieren Sie IFC-Dateien vollständig in Ihrem Browser — keine Installation, kein Server, kein Konto. Ihre Modelle verlassen niemals Ihren Computer.",
-    "trustLine": "Kostenlos · Open Source · 100% clientseitig · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
+    "subtitleFull": "Entdecken Sie IFC-Fehler, bevor Ihr Kunde es tut. Öffnen, validieren und korrigieren Sie IFC-Dateien vollständig in Ihrem Browser — keine Installation, kein Konto. Ihre Modelle werden nur hochgeladen, wenn Sie es wollen.",
+    "trustLine": "Kostenlos · Open Source · Läuft in Ihrem Browser · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
     "trustLineMobile": "Kostenlos · Open Source · IFC2x3 · IFC4 · IFC4x3"
   },
   "typing": [
@@ -18,7 +18,7 @@
     "Jede IFC-Datei öffnen — kein Upload, keine Revit-Lizenz nötig",
     "Namenskonventionsverletzungen korrigieren und in einem Schritt exportieren",
     "Ihr Modell vor jedem Koordinierungstreffen prüfen",
-    "Keine Daten verlassen Ihren Browser. Keine."
+    "Ihre Datei wird nur hochgeladen, wenn Sie es wollen."
   ],
   "actions": {
     "getStarted": "Loslegen",
@@ -94,7 +94,7 @@
     },
     {
       "title": "Drag & Drop, kein Upload",
-      "body": "Öffnen Sie jede .ifc-Datei sofort. Clientseitig über web-ifc WebAssembly geparst — Ihre Daten verlassen nie den Browser. Kein Konto, kein Server, funktioniert vollständig offline.",
+      "body": "Öffnen Sie jede .ifc-Datei sofort. Clientseitig über web-ifc WebAssembly geparst — Ihre Datei wird nur hochgeladen, wenn Sie es wollen. Kein Konto, funktioniert vollständig offline.",
       "tip": "Clientseitiges WebAssembly-Parsing"
     },
     {
@@ -171,12 +171,12 @@
   ],
   "privacySection": {
     "label": "DATENSCHUTZ & SICHERHEIT",
-    "title": "Ihre Dateien verlassen niemals Ihren Browser.",
+    "title": "Ihre Dateien werden nur hochgeladen, wenn Sie es wollen.",
     "subtitle": "Wir bitten Sie nicht, uns zu vertrauen — wir machen es überprüfbar.",
     "ctaText": "Datenschutzrichtlinie lesen →",
     "cards": [
       {
-        "title": "Keine Uploads",
+        "title": "Öffnen ohne Upload",
         "body": "Ihre IFC wird von web-ifc geparst, einem zu WebAssembly kompilierten C++-Parser. Er läuft vollständig in Ihrem Browser-Tab. Kein Byte reist zu einem Server — auch nicht zu unserem."
       },
       {
@@ -217,7 +217,7 @@
     },
     {
       "q": "Wird meine IFC-Datei irgendwo hochgeladen?",
-      "a": "Nein. Dateien werden vollständig in Ihrem Browser über web-ifc, einem WebAssembly-Build des Open-Source-IFC-Parsers, geparst. Nichts verlässt Ihren Computer."
+      "a": "Nein. Dateien werden vollständig in Ihrem Browser über web-ifc, einem WebAssembly-Build des Open-Source-IFC-Parsers, geparst. Die Datei wird nur hochgeladen, wenn Sie sie senden oder umwandeln lassen."
     },
     {
       "q": "Kann ich es mit vertraulichen Modellen unter NDA verwenden?",

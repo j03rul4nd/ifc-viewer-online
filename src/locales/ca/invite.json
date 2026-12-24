@@ -4,7 +4,7 @@
     "dev": "Un petit health-check d'IFC sobre web-ifc — 100% al navegador. Arrossega un fitxer o mira la pestanya de xarxa.",
     "standards": "Una porta d'entrada a comprovacions tipus IDS, no un substitut de bSI. Arrossega un IFC per veure la puntuació.",
     "climate": "Una anàlisi solar i climàtica que s'executa a la teva GPU, al navegador. Arrossega un IFC i un EPW — no es puja res.",
-    "referral": "Algú ha pensat que això et seria útil. Arrossega un IFC — mai surt del teu navegador, i no hi ha res a comprar.",
+    "referral": "Algú ha pensat que això et seria útil. Arrossega un IFC — no es puja si tu no ho decideixes, i no hi ha res a comprar.",
     "medium": "Gràcies per venir des de l'article. Arrossega un IFC per veure què detecta — no es puja res."
   },
   "signature": "{{name}} · fet a estones lliures",
