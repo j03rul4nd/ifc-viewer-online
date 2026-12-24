@@ -31,14 +31,15 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
-18:50, 24 Dec. Stacked branches, no agent running:
+20:15, 24 Dec. Stacked branches, no agent running:
 
 | Branch | Worktree, dev server | State |
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed. Do not leave it half done |
 | `feat/site-evidence` (#1021), `5a96600e5` | `-ronda-obra` (detached, only for builds) | OBRA-1 with the faults of its exam fixed |
-| `feat/site-evidence-2` | `-ronda-mapa`, no server | **OBRA-2 closed without passing.** Left: types of the last commits, push, draft PR over `feat/site-evidence` |
-| `feat/site-evidence-3` | `-ronda-lugares`, 3492 (mine) | Steps 1 and 2 of CONTRATO-5-6-7 done. Left: types, push, draft PR over `-2`. **Next: step 3, from the viewer to the project** |
+| `feat/site-evidence-2` (#1029) | `-ronda-mapa`, no server | **OBRA-2 closed without passing.** Types clean, pushed |
+| `feat/site-evidence-3` | `-ronda-lugares`, 3492 (mine) | Steps 1 to 4 of CONTRATO-5-6-7 done (4: the set that counted, who is affected). Left: types of the last commits, push, draft PR over `-2`, exam of steps 2 to 4 by somebody new on a fixed copy. **Next: step 5, the small station** |
+| `wip/conjuntos` | `-ronda-conjuntos` | Merged into `-3`; the worktree can go |
 
 **OBRA-2, real marks of one new person (24 Dec, 18:20):** truth 2, loses nothing 3, understood 2, few steps 3, fast 4, care 3, sober 3. What was false or lost data is fixed and walked again by me, not by anybody new. Known and left: at 200 % zoom the keyboard goes behind the panel of the ground; the loaded plots are not drawn while the project is put on the map; the box of the scale hides a corner; the bottom tab "Proyectos" on that page.
 **Step 2, checked:** rules, limits and the table of files broken on purpose are in `docs/SITE_EVIDENCE.md` of `-ronda-lugares`. Not done: dark mode of the fit card looked at, an exam by somebody new.
