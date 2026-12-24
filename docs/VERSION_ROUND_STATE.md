@@ -45,6 +45,8 @@ Common rules given to them: scratchpad `COMUN.md`. The top of the progress page 
 
 Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file in two tabs could make two projects, fixed), the other (`ifc-source`, 5 s limit) passes alone: the computer was loaded. The later changes were tested in `src/lib/workspace`, `src/lib/ids` and `src/components`, not with the whole suite again.
 
+Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): home, home in Spanish, blog, pricing, workspace and round link open without errors and load no file of La Ronda (only the "not available" page of the link). Ordinary viewer: opens two models, validates, searches for clashes and compares two versions, without errors. Not checked: real sign-in (no key here). To repeat before asking to merge.
+
 ## Next
 1. When Today reports: check it myself (tests, browser with the campus), merge, connect Today to `openReview()`. Then the text test.
 2. When the review and the sheet report: check, merge, join them (answers inside the review), full build, all tests, switch-off checks.
@@ -55,6 +57,7 @@ Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file 
 - Asked only when the name gives a sign or an option is open; otherwise it goes in as the next version.
 
 ## Open problems
+- Ordinary viewer, comparing versions: a removed element says "no longer in" and names the OLD file. It was so before La Ronda; to fix apart, not in this branch.
 - `HOSP…P01.ifc` places 30 of 89 railings some 106 m from the building; it is so in the file. Idea: say it.
 - Two buildings of the same discipline without a sign in the name go to one chain, unless the round finds it is another model.
 
