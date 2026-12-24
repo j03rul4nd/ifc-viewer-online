@@ -579,7 +579,7 @@ Not done: holes that nobody uses (step 7); that the pipes went through their
 holes is itself a proof that two models fit, and it is not used yet; a building
 with real pipes and holes; the dark mode looked at; an exam by somebody new.
 
-## The small station (step 5, contract)
+## The small station (step 5, built)
 
 Two IFC, two plans, three levels (one with no height), an escalator, ten photos and a
 walk of panoramas with their hour. It ends in the report of the night. Test material:
@@ -701,6 +701,14 @@ Faces: it says that the photos have to be looked at before sending them.
 - A plan dropped anywhere in the project goes to the level that is seen. It said "it is not an IFC".
 - With an unknown height the page of a photo does not show the model either, and "taken higher than
   the rest" does not look at that level.
+- **A walk done again** is offered the way of the nearest one in time (`sameWay`), when every level and
+  stair of it is still there. One press, and it can be changed after. The hours of the feet of the
+  stairs are asked again: they are of that night. The direction of the camera is not copied.
+- **Some photos of a visit get their level at once** ("Choose some of them"): one night goes through
+  several levels, and before it was all of them or one by one.
+- What was said out of service after the visit is in its report, and the report says that it was said after.
+- A project with no version asks for "your IFC files" and has the way to photos and plans on its page.
+- What is opened (photo, walk, report) begins at its top; going back finds the place where one was.
 
 ### Down there with no connection
 
