@@ -1,5 +1,6 @@
 {
-  "generated": "2026-12-24",
+  "generated": "2026-12-19",
+  "updated": "2026-12-24",
   "note": "Built by npm run video (scripts/video). Do not edit by hand.",
   "videos": [
     {
@@ -478,7 +479,8 @@
       "duration": 12,
       "bytes": 731410,
       "src": "/media/launch/ca/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/ca/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/ca/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -491,7 +493,8 @@
       "duration": 13.9,
       "bytes": 1316979,
       "src": "/media/launch/ca/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/ca/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/ca/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -1164,7 +1167,8 @@
       "duration": 11.9,
       "bytes": 730102,
       "src": "/media/launch/de/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/de/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/de/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -1177,7 +1181,8 @@
       "duration": 13.9,
       "bytes": 1360730,
       "src": "/media/launch/de/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/de/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/de/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -1983,7 +1988,8 @@
       "duration": 11.9,
       "bytes": 714960,
       "src": "/media/launch/en/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/en/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/en/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -1996,7 +2002,8 @@
       "duration": 13.9,
       "bytes": 1248956,
       "src": "/media/launch/en/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/en/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/en/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch-wow",
@@ -2885,7 +2892,8 @@
       "duration": 12.1,
       "bytes": 718558,
       "src": "/media/launch/es/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/es/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/es/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -2898,7 +2906,8 @@
       "duration": 13.8,
       "bytes": 1293619,
       "src": "/media/launch/es/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/es/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/es/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -3601,7 +3610,8 @@
       "duration": 12,
       "bytes": 732035,
       "src": "/media/launch/fr/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/fr/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/fr/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -3614,7 +3624,8 @@
       "duration": 13.9,
       "bytes": 1348461,
       "src": "/media/launch/fr/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/fr/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/fr/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -4287,7 +4298,8 @@
       "duration": 11.9,
       "bytes": 744043,
       "src": "/media/launch/it/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/it/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/it/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -4300,7 +4312,8 @@
       "duration": 13.8,
       "bytes": 1319089,
       "src": "/media/launch/it/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/it/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/it/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -4973,7 +4986,8 @@
       "duration": 11.9,
       "bytes": 697332,
       "src": "/media/launch/ja/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/ja/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/ja/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -4986,7 +5000,8 @@
       "duration": 13.7,
       "bytes": 1233952,
       "src": "/media/launch/ja/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/ja/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/ja/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -5659,7 +5674,8 @@
       "duration": 12,
       "bytes": 751112,
       "src": "/media/launch/pt/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/pt/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/pt/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -5672,7 +5688,8 @@
       "duration": 13.8,
       "bytes": 1311582,
       "src": "/media/launch/pt/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/pt/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/pt/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -6345,7 +6362,8 @@
       "duration": 12,
       "bytes": 719507,
       "src": "/media/launch/th/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/th/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/th/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -6358,7 +6376,8 @@
       "duration": 13.8,
       "bytes": 1240187,
       "src": "/media/launch/th/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/th/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/th/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -7031,7 +7050,8 @@
       "duration": 11.9,
       "bytes": 697259,
       "src": "/media/launch/zh/ifc-bcf-issue-back-to-view.mp4",
-      "poster": "/media/launch/zh/ifc-bcf-issue-back-to-view.jpg"
+      "poster": "/media/launch/zh/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "ifc-clear-height-under-duct",
@@ -7044,7 +7064,8 @@
       "duration": 14,
       "bytes": 1222596,
       "src": "/media/launch/zh/ifc-clear-height-under-duct.mp4",
-      "poster": "/media/launch/zh/ifc-clear-height-under-duct.jpg"
+      "poster": "/media/launch/zh/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",

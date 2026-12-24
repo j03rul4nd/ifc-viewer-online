@@ -72,7 +72,7 @@ async function server(): Promise<{ base: string; proc?: ChildProcess }> {
   return { base, proc }
 }
 
-interface Entry { id: string; kind?: 'ad' | 'persona' | 'explainer' | 'film' | 'scene'; persona?: string; page?: string; title: string; lang: string; orientation: 'horizontal' | 'vertical'; width: number; height: number; duration: number; bytes: number; src: string; poster: string }
+interface Entry { id: string; kind?: 'ad' | 'persona' | 'explainer' | 'film' | 'scene'; persona?: string; page?: string; title: string; lang: string; orientation: 'horizontal' | 'vertical'; width: number; height: number; duration: number; bytes: number; src: string; poster: string; date?: string }
 
 function publish(entries: Entry[], src: string, id: string, title: string, lang: string, o: Orientation, budget: number, posterAt: number, extra: Partial<Entry> = {}) {
   const dir = join(OUT, lang); mkdirSync(dir, { recursive: true })
@@ -81,7 +81,7 @@ function publish(entries: Entry[], src: string, id: string, title: string, lang:
   copyFileSync(src, join(dir, `${n}.mp4`))
   poster(src, Math.min(posterAt, dur - 0.5), join(dir, `${n}.jpg`))
   const px = FRAME[o].px
-  entries.push({ id, ...extra, title, lang, orientation: o === 'v' ? 'vertical' : 'horizontal', width: px[0], height: px[1], duration: Math.round(dur * 10) / 10, bytes: size, src: `/media/launch/${lang}/${n}.mp4`, poster: `/media/launch/${lang}/${n}.jpg` })
+  entries.push({ id, ...extra, title, lang, orientation: o === 'v' ? 'vertical' : 'horizontal', width: px[0], height: px[1], duration: Math.round(dur * 10) / 10, bytes: size, src: `/media/launch/${lang}/${n}.mp4`, poster: `/media/launch/${lang}/${n}.jpg`, date: TODAY })
   console.log(`  ✓ ${lang}/${n}.mp4  ${dur.toFixed(1)} s  ${(size / 1048576).toFixed(2)} MB`)
 }
 
@@ -89,9 +89,10 @@ const keyOf = (e: Entry) => `${e.lang}/${e.id}/${e.orientation}`
 const readEntries = (file: string): Entry[] => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [])
 /** Newer entries replace older ones of the same clip, language and orientation. */
 const mergeEntries = (old: Entry[], entries: Entry[]) => { const fresh = new Set(entries.map(keyOf)); return [...old.filter((e) => !fresh.has(keyOf(e))), ...entries].sort((a, b) => keyOf(a).localeCompare(keyOf(b))) }
+const TODAY = new Date().toISOString().slice(0, 10)
 function writeManifest(path: string, old: Entry[], entries: Entry[]) {
   const videos = mergeEntries(old, entries)
-  writeFileSync(path, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), note: 'Built by npm run video (scripts/video). Do not edit by hand.', videos }, null, 2) + '\n')
+  writeFileSync(path, JSON.stringify({ generated: (existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).generated) || TODAY, updated: TODAY, note: 'Built by npm run video (scripts/video). Do not edit by hand.', videos }, null, 2) + '\n')
   console.log(`manifest: ${videos.length} videos`)
 }
 
