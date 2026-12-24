@@ -493,7 +493,7 @@ const EN: DeliveryControlText = {
     relReview: 'The receiving workspace in preview: an inbox, decisions and a log for the whole team.',
     relCriteria: 'How to write acceptance criteria both sides agree to before the first delivery.',
     relIds: 'A short IDS you can send subcontractors today, with a sample file.',
-    toolWhy: 'Check a single model with all 44 rules and see each issue in 3D.',
+    toolWhy: 'Check a single model with all 45 rules and see each issue in 3D.',
   },
   ids: {
     title: 'An IDS Your Subcontractors Can Actually Meet (Sample File Included)',
@@ -576,7 +576,7 @@ const EN: DeliveryControlText = {
     relGuide: 'What IDS is and how its six facets work, with the most common mistakes.',
     relLocal: 'Running an IDS on every delivery without uploading the model.',
     relWalk: 'Sending the IDS with a requirements package and checking what comes back.',
-    toolWhy: 'The validator runs IDS files too, alongside the 44 quality rules.',
+    toolWhy: 'The validator runs IDS files too, alongside the 45 quality rules.',
   },
   handover: {
     title: 'IFC Handover Acceptance Under ISO 19650: A Checklist for the Receiving Party',
@@ -744,7 +744,7 @@ const EN: DeliveryControlText = {
     relExport: 'What else to hand over with an IFC so the receiver can verify the delivery.',
     relHandover: 'The checklist the receiving party works through at handover.',
     relWalk: 'Setting up the requirements package and checking submissions, step by step.',
-    toolWhy: 'Check one model with all 44 rules and export the full validation report.',
+    toolWhy: 'Check one model with all 45 rules and export the full validation report.',
   },
 }
 

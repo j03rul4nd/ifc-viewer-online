@@ -65,7 +65,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
     slug: 'ifc-model-checker',
     title: 'IFC Model Checker: Check an IFC File Online, Free',
     seoTitle: 'IFC Model Checker: Free, Online, No Install',
-    seoDescription: 'Free IFC model checker in the browser: 44 rules, IDS 1.0, a 0–100 score and a report. Five steps with screenshots; the file is not uploaded.',
+    seoDescription: 'Free IFC model checker in the browser: 45 rules, IDS 1.0, a 0–100 score and a report. Five steps with screenshots; the file is not uploaded.',
     excerpt: 'Open an IFC file in the browser and the checker scores it from 0 to 100, lists what to fix first and shows each failing element in 3D. Five steps, with a capture of each.',
     date: '2026-06-30',
     dateModified: '2026-11-10',
@@ -85,7 +85,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
     ],
     faqs: [
       { q: 'What is an IFC model checker?', a: 'A tool that reads an IFC file and tests its data against rules: identifiers, spatial structure, names, property sets, classification, geometry and, with an IDS file, the requirements of a project. It returns the failing elements and, here, a score from 0 to 100.' },
-      { q: 'Is the IFC model checker free, and do I need to install anything?', a: 'Checking in the browser is free and needs no installation or account: open the page, drop the file and the 44 rules run on your computer. Paid plans add work that runs on our servers.' },
+      { q: 'Is the IFC model checker free, and do I need to install anything?', a: 'Checking in the browser is free and needs no installation or account: open the page, drop the file and the 45 rules run on your computer. Paid plans add work that runs on our servers.' },
       { q: 'Is my model uploaded when I check it?', a: 'No. The file is parsed and checked inside the browser tab with WebAssembly. You can confirm it in the Network tab of the browser developer tools: no request carries the file.' },
       { q: 'Can I get a PDF report of the IFC check?', a: 'Yes. The export dialog produces a printable delivery report and a certificate; print either to PDF from the browser. The issue table also exports as CSV, the full result as JSON, the issues as BCF and the handover data as a COBie 2.4 workbook.' },
       { q: 'Does the checker verify IFC classification?', a: 'Yes. One of the built-in rules flags elements without a classification reference, and an IDS file can require a given system, such as Uniclass or OmniClass, on chosen classes.' },
@@ -94,11 +94,11 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
       { q: 'What is the difference between an IFC viewer and an IFC model checker?', a: 'A viewer shows geometry and properties. A checker tests the data against rules and reports what fails: duplicate GlobalIds, elements outside any storey, missing property sets, missing classification. This tool does both in the same window.' },
     ],
     content: [
-      { type: 'p', text: ['An IFC model checker reads the file and tells you what is wrong with its data before someone else finds out. This one runs in the browser: open ', { text: 'IFC Viewer Online', href: `${SITE}/` }, ', drop the .ifc file and it applies 44 rules, scores the model from 0 to 100 and lists what to fix first. Nothing is installed and the file is not uploaded.'] },
+      { type: 'p', text: ['An IFC model checker reads the file and tells you what is wrong with its data before someone else finds out. This one runs in the browser: open ', { text: 'IFC Viewer Online', href: `${SITE}/` }, ', drop the .ifc file and it applies 45 rules, scores the model from 0 to 100 and lists what to fix first. Nothing is installed and the file is not uploaded.'] },
       {
         type: 'takeaways',
         items: [
-          'Free in the browser, with no account: 44 rules on IFC2x3, IFC4 and IFC4x3 files.',
+          'Free in the browser, with no account: 45 rules on IFC2x3, IFC4 and IFC4x3 files.',
           'The file stays on your computer. The check runs in the tab.',
           'Each failing rule shows its elements in 3D and how to fix them in Revit, Archicad, Tekla or Allplan.',
           'An IDS file checks the requirements of your project; the report exports to print, CSV, JSON, BCF and COBie.',
@@ -115,7 +115,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
       { type: 'p', text: ['Open a rule in the issue list. Under it there is a short explanation and the steps to correct it in Revit, Archicad, Tekla or Allplan, picked from the application that exported the file. The same guidance is published, rule by rule, in the ', { text: 'list of IFC validation errors and fixes', href: `${SITE}/fix/` }, '.'] },
       shot('ifc-validation-errors-how-to-fix-per-tool', 'IFC validation issue list grouped by rule, with the how to fix guidance for Revit, Archicad, Tekla and Allplan under the Missing type rule', 'The Missing type rule open: what it means, and what to change in Revit before exporting again.'),
       { type: 'h3', text: '4. Check the requirements of the project with IDS' },
-      { type: 'p', text: ['The 44 rules are the same for every model. What your client asks for (a fire rating on every wall, a classification code on every door) goes in an IDS file. Choose Check, then Check against IDS, and load it; the samples in the dialog let you try without one. All the facets of IDS 1.0 are evaluated. ', { cite: 'ids' }] },
+      { type: 'p', text: ['The 45 rules are the same for every model. What your client asks for (a fire rating on every wall, a classification code on every door) goes in an IDS file. Choose Check, then Check against IDS, and load it; the samples in the dialog let you try without one. All the facets of IDS 1.0 are evaluated. ', { cite: 'ids' }] },
       shot('ifc-ids-check-walls-fire-rating-result', 'IDS check result in IFC Viewer Online: the sample specification walls fire rating fails on 57 of 57 walls', 'The sample specification that requires FireRating on walls: 57 walls checked, 57 fail.'),
       { type: 'h3', text: '5. Export the report' },
       { type: 'p', text: 'Export offers six formats: the full result as JSON, the issue table as CSV, a certificate, the issues as BCF for your coordination tool, a printable delivery report (print it to PDF) and a COBie 2.4 workbook. Filter by severity before downloading if the recipient only needs the errors.' },
@@ -127,7 +127,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
         headers: ['Level', 'Question', 'Examples of what it finds'],
         rows: [
           ['Schema', 'Is this a readable IFC file of a known version?', 'Unknown schema, missing header, entities that cannot be parsed'],
-          ['Quality rules (44)', 'Is the data usable by the next person?', 'Duplicate GlobalIds, elements outside any storey, empty names, missing types, materials, property sets or classification'],
+          ['Quality rules (45)', 'Is the data usable by the next person?', 'Duplicate GlobalIds, elements outside any storey, empty names, missing types, materials, property sets or classification'],
           ['Requirements (IDS)', 'Does it carry what this project asks for?', 'Walls without FireRating, doors without a classification code, a property with a value outside the allowed list'],
         ],
         caption: 'The first two levels run on every file. The third needs an IDS file, yours or a sample.',
@@ -198,7 +198,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
       SOURCES.oda, SOURCES.ifctester, SOURCES.bonsai, SOURCES.bimvision, SOURCES.bimvisionPlugins, SOURCES.accaChecker, SOURCES.simplebim, SOURCES.pricing,
     ],
     faqs: [
-      { q: 'What is the best free IFC model checker?', a: 'For a check in the browser with nothing uploaded, IFC Viewer Online (44 rules, a score and IDS) and Flinker Community (IDS) are free. On the desktop, the Open IFC Viewer of the Open Design Alliance is free and adds clash detection, and IfcTester is free and open source for IDS in scripts.' },
+      { q: 'What is the best free IFC model checker?', a: 'For a check in the browser with nothing uploaded, IFC Viewer Online (45 rules, a score and IDS) and Flinker Community (IDS) are free. On the desktop, the Open IFC Viewer of the Open Design Alliance is free and adds clash detection, and IfcTester is free and open source for IDS in scripts.' },
       { q: 'How much does Solibri cost in 2026?', a: 'Solibri publishes starting prices per licence per year: Starter €99, Essential €1,428, Advanced €2,109 and Premium €2,772 (read on 10 November 2026). Custom rules and IDS workflows start at Advanced. Solibri Office is a legacy product, no longer sold to new customers.' },
       { q: 'Which IFC model checkers support IDS?', a: 'On their own pages: IFC Viewer Online, Flinker, BIMcollab Zoom, the Open IFC Viewer, IfcTester, Solibri from the Advanced plan, and BIMvision through its IDS Checker plugin. The buildingSMART validation service does not mention IDS checking.' },
       { q: 'Does the buildingSMART validation service check model quality?', a: 'It checks conformance to the standard: STEP syntax, the IFC schema, normative rules and industry practices. It does not test whether your properties or classification are complete for a project, and it has no 3D view.' },
@@ -211,7 +211,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
         type: 'table',
         headers: ['Tool', 'Runs on', 'Published price', 'Rule checks', 'IDS', 'Where the file goes'],
         rows: [
-          ['IFC Viewer Online', 'Browser', 'Free; paid plans from {{price.pro.monthly}} a month add server features', '44 fixed rules and a 0–100 score', 'Yes, IDS 1.0', 'Stays in the browser'],
+          ['IFC Viewer Online', 'Browser', 'Free; paid plans from {{price.pro.monthly}} a month add server features', '45 fixed rules and a 0–100 score', 'Yes, IDS 1.0', 'Stays in the browser'],
           ['Solibri', 'Not stated on the pricing page', 'Starter €99, Essential €1,428, Advanced €2,109, Premium €2,772 per licence per year', 'Predefined rules from Essential, custom rules from Advanced', 'From Advanced', 'Not stated'],
           ['buildingSMART validation service', 'Browser', 'Free, account required', 'STEP syntax, schema, normative rules, industry practices', 'Not mentioned', 'Uploaded, 256 MB at most'],
           ['BIMcollab Zoom', 'Not stated on the product page', 'Platform plans €12.50, €18.75 and €25 per user per month, billed yearly', 'Clash management, Smart Views, lists', 'Yes', 'Not stated'],
@@ -241,7 +241,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
       },
       { type: 'h2', text: 'The ten tools, one by one' },
       { type: 'h3', text: 'IFC Viewer Online' },
-      { type: 'p', text: 'Ours. It applies 44 fixed rules to IFC2x3, IFC4 and IFC4x3 files in the browser, gives a score from 0 to 100, shows each failing element in 3D with the fix for Revit, Archicad, Tekla or Allplan, and checks IDS 1.0. Reports export as JSON, CSV, BCF, a printable page and COBie. You cannot write your own rules beyond IDS, and a browser tab has less memory than a workstation application, so very large federated sets belong on the desktop.' },
+      { type: 'p', text: 'Ours. It applies 45 fixed rules to IFC2x3, IFC4 and IFC4x3 files in the browser, gives a score from 0 to 100, shows each failing element in 3D with the fix for Revit, Archicad, Tekla or Allplan, and checks IDS 1.0. Reports export as JSON, CSV, BCF, a printable page and COBie. You cannot write your own rules beyond IDS, and a browser tab has less memory than a workstation application, so very large federated sets belong on the desktop.' },
       shot('ifc-validation-errors-list-fix-guide', 'Issue list of an IFC model check grouped by rule in IFC Viewer Online, with the fix guidance of the Space missing floor area rule open', 'What a check returns: issues grouped by rule, each with its elements and how to fix it.'),
       { type: 'h3', text: 'Solibri' },
       { type: 'p', text: ['The best-known rule-based checker. It is sold as four plans: Starter (€99) is for visual inspection, Essential (€1,428) adds predefined rule checks, clash workflows and BCF, Advanced (€2,109) adds custom rules and IDS workflows, and Premium (€2,772) adds IDS management with compliance reporting. Prices are per licence per year. ', { cite: 'solibri-pricing' }, ' Solibri Office, Anywhere, CheckPoint and Site are legacy offerings, no longer available to new customers. ', { cite: 'solibri-office' }, ' Choose it when the project needs rules nobody else has written. ', { text: 'When a browser check is enough instead of Solibri', to: 'solibri-alternative' }, ' covers the other case.'] },
@@ -464,7 +464,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
       },
       {
         q: "Which free viewer also checks the model?",
-        a: "IFC Viewer Online checks 44 rules and IDS. Flinker Community, Altiro and the Open IFC Viewer check IDS, and the last two also detect clashes.",
+        a: "IFC Viewer Online checks 45 rules and IDS. Flinker Community, Altiro and the Open IFC Viewer check IDS, and the last two also detect clashes.",
       },
     ],
     content: [
@@ -485,7 +485,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
         rows: [
           [
             "IFC Viewer Online",
-            "Several models, measuring, sections, 44-rule check, IDS, BCF, revision comparison",
+            "Several models, measuring, sections, 45-rule check, IDS, BCF, revision comparison",
             "IFC2x3, IFC4, IFC4x3; up to 1.5 GB",
             "Data checks with a score, and a 3D map. Clash: all counts, but only the first 20 issues listed",
           ],
@@ -674,7 +674,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
       {
         type: "p",
         text: [
-          "IFC Viewer Online is ours. It opens several IFC files at once, up to 1.5 GB, with the model tree, properties, quantities, measuring and sections, and it checks the data: 44 rules, a score and IDS. The file opens in the browser and is not uploaded unless you choose to send or convert it. Its weak point is clash detection: the free version shows all the counts, lists the first 20 issues and does not export them. ",
+          "IFC Viewer Online is ours. It opens several IFC files at once, up to 1.5 GB, with the model tree, properties, quantities, measuring and sections, and it checks the data: 45 rules, a score and IDS. The file opens in the browser and is not uploaded unless you choose to send or convert it. Its weak point is clash detection: the free version shows all the counts, lists the first 20 issues and does not export them. ",
           { cite: "ivo-pricing" },
         ],
       },

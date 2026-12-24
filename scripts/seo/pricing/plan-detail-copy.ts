@@ -83,7 +83,7 @@ const en: DetailCopy = {
       features: [
         { h: 'A score the client understands',
           problem: 'Long lists of warnings nobody on the client side can read, and a back-and-forth to explain them.',
-          body: '44 rules on schema, spatial structure, data quality and ISO 19650 naming give one Health Score. The report opens with the score and the three fixes that recover the most points.',
+          body: '45 rules on schema, spatial structure, data quality and ISO 19650 naming give one Health Score. The report opens with the score and the three fixes that recover the most points.',
           saved: 'One link replaces the call where you explain what a warning means.',
           alt: 'Real capture: Wukang Mansion in 3D with the validation drawer, Health Score 83 and the fix-first list: missing type 2,113, space without floor area 497' },
         { h: 'Every finding, located',
@@ -98,7 +98,7 @@ const en: DetailCopy = {
           alt: 'Real capture: delivery report of a passing file with each check, the file SHA-256 and how to verify it' },
       ],
       compare: [
-        { row: 'Find what is wrong in a model', hand: 'Hours of clicking through elements', generic: 'You see geometry, not quality', plan: '44 rules in seconds, sorted by impact' },
+        { row: 'Find what is wrong in a model', hand: 'Hours of clicking through elements', generic: 'You see geometry, not quality', plan: '45 rules in seconds, sorted by impact' },
         { row: 'Explain it to the client', hand: 'Screenshots in an email', generic: 'Screenshots in an email', plan: 'One link with score, findings and fixes' },
         { row: 'Prove it later', hand: 'Not possible', generic: 'Not possible', plan: 'Report kept {k} months with file fingerprint' },
         { row: 'Cost', hand: 'Your time', generic: 'A licence per seat', plan: '{p} once, no subscription' },

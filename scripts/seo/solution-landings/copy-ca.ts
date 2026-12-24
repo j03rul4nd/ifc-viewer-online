@@ -87,7 +87,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Gratuït i vista prèvia', h2: 'Què funciona avui i què és vista prèvia',
           cols: [
-            { h: 'Gratuït, disponible avui', items: ['Obrir i comprovar qualsevol IFC al navegador, sense pujar res', 'Els teus fitxers IDS 1.0 i 44 regles amb Health Score', 'Importar i exportar BCF, comparar versions', 'Les [guies de correcció](fix) de cada regla'] },
+            { h: 'Gratuït, disponible avui', items: ['Obrir i comprovar qualsevol IFC al navegador, sense pujar res', 'Els teus fitxers IDS 1.0 i 45 regles amb Health Score', 'Importar i exportar BCF, comparar versions', 'Les [guies de correcció](fix) de cada regla'] },
             { h: 'Pla Reception, en vista prèvia', items: ['Enllaç de requisits amb versions per estat ISO 19650', 'Cua de lliuraments amb acceptar o retornar i motius', 'Fitxa de proveïdor i registre amb hash encadenat', 'Pàgina per al client i informe setmanal'] },
           ],
         },
@@ -172,7 +172,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Gratuït i vista prèvia', h2: 'Què funciona avui i què és vista prèvia',
           cols: [
-            { h: 'Gratuït, disponible avui', items: ['Obrir i federar diversos fitxers IFC al navegador', 'Comprovar cada model amb el teu IDS 1.0 i 44 regles', 'Importar i exportar BCF, comparar versions', 'Les [guies de correcció](fix) de cada regla'] },
+            { h: 'Gratuït, disponible avui', items: ['Obrir i federar diversos fitxers IFC al navegador', 'Comprovar cada model amb el teu IDS 1.0 i 45 regles', 'Importar i exportar BCF, comparar versions', 'Les [guies de correcció](fix) de cada regla'] },
             { h: 'Pla Project, en vista prèvia', items: ['Biblioteca de regles d\'empresa amb aprovació', 'Detecció de col·lisions entre disciplines', 'Incidències compartides amb correcció suggerida, control de publicació', 'Actualitzacions al client per fase'] },
           ],
         },

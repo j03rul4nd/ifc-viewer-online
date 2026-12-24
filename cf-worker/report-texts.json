@@ -1,5 +1,5 @@
 {
- "ruleCount": 44,
+ "ruleCount": 45,
  "langs": {
   "en": {
    "badge": "Shared report",
@@ -265,6 +265,11 @@
      "Storey elevation out of order",
      "Order storeys so their Elevation rises from bottom to top — out-of-order levels confuse section/plan tools and reviewers.",
      "fix/storey-elevation-order/"
+    ],
+    "RULE_NO_GEOMETRY": [
+     "Element without 3D shape",
+     "Export the model again with its 3D geometry, so every physical element carries a shape. Ignore this if the file is meant to carry data only (COBie, schedules).",
+     "fix/no-geometry/"
     ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
@@ -543,6 +548,11 @@
      "Ordena las plantas para que su Elevation crezca de abajo arriba — las cotas desordenadas confunden a las herramientas de sección/plano y a los revisores.",
      "es/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Elemento sin forma 3D",
+     "Vuelve a exportar el modelo con su geometría 3D para que cada elemento físico tenga forma. Ignóralo si el archivo solo debe llevar datos (COBie, listados).",
+     "es/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Booleano guardado como texto",
      "",
@@ -819,6 +829,11 @@
      "Geschosse in falscher Reihenfolge",
      "Ordnen Sie Geschosse so, dass ihre Elevation von unten nach oben steigt — vertauschte Höhen verwirren Schnitt-/Plan-Werkzeuge und Prüfer.",
      "de/fix/storey-elevation-order/"
+    ],
+    "RULE_NO_GEOMETRY": [
+     "Element ohne 3D-Form",
+     "Exportieren Sie das Modell erneut mit seiner 3D-Geometrie, damit jedes physische Element eine Form hat. Ignorieren Sie den Hinweis, wenn die Datei nur Daten enthalten soll (COBie, Listen).",
+     "de/fix/no-geometry/"
     ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
@@ -1097,6 +1112,11 @@
      "Ordonnez les étages pour que leur Elevation croisse du bas vers le haut — des cotes désordonnées perturbent les outils de coupe/plan et les relecteurs.",
      "fr/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Élément sans forme 3D",
+     "Exportez de nouveau le modèle avec sa géométrie 3D, pour que chaque élément physique ait une forme. Ignorez ce point si le fichier ne doit contenir que des données (COBie, nomenclatures).",
+     "fr/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -1373,6 +1393,11 @@
      "Pisos fora de ordem",
      "Ordene os pavimentos para que sua Elevation cresça de baixo para cima — cotas fora de ordem confundem ferramentas de corte/planta e revisores.",
      "pt/fix/storey-elevation-order/"
+    ],
+    "RULE_NO_GEOMETRY": [
+     "Elemento sem forma 3D",
+     "Exporte de novo o modelo com a sua geometria 3D, para que cada elemento físico tenha forma. Ignore este ponto se o ficheiro só deve levar dados (COBie, listagens).",
+     "pt/fix/no-geometry/"
     ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
@@ -1651,6 +1676,11 @@
      "Ordina i piani in modo che la loro Elevation cresca dal basso verso l’alto — quote fuori ordine confondono strumenti di sezione/pianta e revisori.",
      "it/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "Elemento senza forma 3D",
+     "Esporta di nuovo il modello con la sua geometria 3D, così ogni elemento fisico ha una forma. Ignora l’avviso se il file deve contenere solo dati (COBie, abachi).",
+     "it/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -1927,6 +1957,11 @@
      "Plantes fora d'ordre",
      "Ordena les plantes perquè la seva Elevation creixi de baix a dalt — les cotes desordenades confonen les eines de secció/plànol i els revisors.",
      "ca/fix/storey-elevation-order/"
+    ],
+    "RULE_NO_GEOMETRY": [
+     "Element sense forma 3D",
+     "Torna a exportar el model amb la seva geometria 3D perquè cada element físic tingui forma. Ignora-ho si el fitxer només ha de portar dades (COBie, llistats).",
+     "ca/fix/no-geometry/"
     ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
@@ -2205,6 +2240,11 @@
      "使楼层的 Elevation 自下而上递增排序 —— 标高乱序会让剖面/平面工具和审阅者困惑。",
      "zh/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "构件没有三维形状",
+     "请连同三维几何重新导出模型，使每个实体构件都有形状。如果文件本来就只用于传递数据（COBie、明细表），可以忽略。",
+     "zh/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -2482,6 +2522,11 @@
      "階を Elevation が下から上へ増えるように並べます —— 高さの順序が乱れると断面/平面ツールやレビュアーが混乱します。",
      "ja/fix/storey-elevation-order/"
     ],
+    "RULE_NO_GEOMETRY": [
+     "3D 形状のない要素",
+     "すべての物理要素が形状を持つように、3D ジオメトリを含めてモデルを再エクスポートします。データだけを渡すファイル（COBie、集計表など）であれば無視してかまいません。",
+     "ja/fix/no-geometry/"
+    ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",
      "",
@@ -2758,6 +2803,11 @@
      "ลำดับชั้นผิด",
      "จัดลำดับชั้นให้ Elevation เพิ่มจากล่างขึ้นบน —— ระดับที่สลับลำดับทำให้เครื่องมือตัด/ผังและผู้ตรวจสับสน",
      "th/fix/storey-elevation-order/"
+    ],
+    "RULE_NO_GEOMETRY": [
+     "องค์ประกอบไม่มีรูปทรง 3 มิติ",
+     "ส่งออกโมเดลอีกครั้งพร้อมเรขาคณิต 3 มิติ เพื่อให้องค์ประกอบทางกายภาพทุกชิ้นมีรูปทรง หากไฟล์นี้ตั้งใจให้มีเฉพาะข้อมูล (COBie หรือตารางรายการ) ให้ข้ามได้",
+     "th/fix/no-geometry/"
     ],
     "RULE_PSET_BOOLEAN_AS_TEXT": [
      "Boolean stored as text",

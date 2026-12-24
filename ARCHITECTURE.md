@@ -260,7 +260,7 @@ flowchart TD
     E -- yes --> F[validationStore.setResult\ninstant replay]
     E -- no --> G[modelRegistry.getBuffer modelId .slice\npostMessage validate]
 
-    G --> H[validator.worker\nIfcAPI WASM\nbuild SpatialTree\nrun 44 rules]
+    G --> H[validator.worker\nIfcAPI WASM\nbuild SpatialTree\nrun 45 rules]
     H -- tree --> I
     H -- partial issues --> J[validationStore.addPartialIssues]
     H -- done → result --> K[validationStore.setResult modelId\ncacheResult\nappBus validation:complete]
@@ -413,16 +413,16 @@ Runs in dedicated ES module workers kept warm by `validator.ts` as a two-slot po
 - **IN (tree-only):** `{ type: 'build-tree', id, buffer: ArrayBuffer (transferred copy) }`
 - **OUT:** `{ type: 'tree', id, tree: SpatialNode[] }` → `{ type: 'tree-done', id }` (tree-only path) OR `{ type: 'partial', id, issues, progress }` → `{ type: 'done', id, result: ValidationResult }` (full validation) OR `{ type: 'error', id, message }`
 
-**44 validation rules** (dispatched in `validator.worker.ts`; each gated by `RulesConfig` — see `DEFAULT_RULES` in `src/types/index.ts`, the canonical source of truth for the count). Grouped by generation:
+**45 validation rules** (dispatched in `validator.worker.ts`; each gated by `RulesConfig` — see `DEFAULT_RULES` in `src/types/index.ts`, the canonical source of truth for the count). Grouped by generation:
 
 - **Core (V1/V2) — 18:** RULE_EMPTY_NAME, RULE_EMPTY_LONGNAME, RULE_DUPLICATE_NAME, RULE_NAMING_CONVENTION, RULE_MISSING_TYPE, RULE_DUPLICATE_GUID, RULE_MISSING_PROPERTY_SET, RULE_ORPHAN_ELEMENT, RULE_WRONG_CONTAINER, RULE_BROKEN_AGGREGATE, RULE_INVALID_GUID_FORMAT, RULE_SPATIAL_HIERARCHY, RULE_CIRCULAR_REFERENCE, RULE_EMPTY_PROPERTY_VALUE, RULE_MISSING_MATERIAL, RULE_ELEMENT_IN_BUILDING, RULE_INVALID_IFC_VERSION, RULE_ELEMENT_CLASH (off by default).
 - **Spatial / file-header (V3) — 11:** RULE_MISSING_PROJECT, RULE_MISSING_BUILDING, RULE_MISSING_STOREY, RULE_EMPTY_STOREY, RULE_FILE_DESCRIPTION_MISSING, RULE_FILE_AUTHOR_MISSING, RULE_PROJECT_LONGNAME_MISSING, RULE_STOREY_ELEVATION_MISSING, RULE_ISO19650_PROJECT_INFO, RULE_ISO19650_AUTHOR_INFO, RULE_ISO19650_FILENAME.
 - **LOD / classification / MEP (V4) — 9:** RULE_MISSING_CLASSIFICATION, RULE_LOD_PSET_MISSING, RULE_LOD_QUANTITY_MISSING, RULE_LOD_MATERIAL_LAYER_MISSING, RULE_MEP_SYSTEM_MISSING, RULE_CLASH_MEP_STRUCTURAL, RULE_PROXY_OVERUSE, RULE_COORDINATE_OFFSET, RULE_FILE_SIZE_ANOMALY.
-- **Geometry / storey integrity (V6) — 6:** RULE_OPENING_WITHOUT_HOST, RULE_STOREY_ELEVATION_DUPLICATE, RULE_STOREY_ELEVATION_ORDER, RULE_UNIT_CONSISTENCY, RULE_SPACE_AREA_MISSING, RULE_CONNECTED_MEP.
+- **Geometry / storey integrity (V6) — 7:** RULE_OPENING_WITHOUT_HOST, RULE_STOREY_ELEVATION_DUPLICATE, RULE_STOREY_ELEVATION_ORDER, RULE_UNIT_CONSISTENCY, RULE_SPACE_AREA_MISSING, RULE_CONNECTED_MEP, RULE_NO_GEOMETRY (`validator-no-geometry.ts`: reads the representations in the file; a file where no element has a shape is one error weighing 60 points, see `quality-score.ts`).
 
 This built-in rule set is **separate from the buildingSMART IDS check** (`ids.worker.ts` + `src/lib/ids/`), which runs a user-supplied `.ids` Information Delivery Specification instead.
 
-When adding a rule, update this count and the marketing copy (`index.html`, `README*.md`, `src/seo/config.ts`, the `public/*` landing pages) — all reference "44 validation rules" and must move together. The remediation corpus in `src/i18n/rule-remediation.ts` now covers all 44 rules in 10 languages (440 entries = 44 × 10).
+When adding a rule, update this count and the marketing copy (`index.html`, `README*.md`, `src/seo/config.ts`, the `public/*` landing pages) — all reference "45 validation rules" and must move together. The remediation corpus in `src/i18n/rule-remediation.ts` now covers all 45 rules in 10 languages (450 entries = 45 × 10).
 
 ### Export worker (`src/workers/export.worker.ts`)
 
@@ -566,4 +566,4 @@ ScenePanel transform callbacks pass explicit `model.id` so the correct pivot is 
 
 ---
 
-*Last updated: 2026-09-24 (model loading & orchestration system — `src/lib/loading/`, D-29, `docs/MODEL_LOADING.md`) · Previous: 2026-07-02 (Capture Toolkit + Tour Mode) · Sprints 1–9 complete + IDS 1.0 / 3D Map (GIS) / BCF panel / embed+SDK / mobile UI / Capture Toolkit / Tour Mode / queued multi-model loading shipped · 44 validation rules · 25 Zustand stores · 10 worker scripts · Deploy: Vercel · Forward plan: ROADMAP.md Roadmap v2 + Solibri-parity backlog*
+*Last updated: 2026-09-24 (model loading & orchestration system — `src/lib/loading/`, D-29, `docs/MODEL_LOADING.md`) · Previous: 2026-07-02 (Capture Toolkit + Tour Mode) · Sprints 1–9 complete + IDS 1.0 / 3D Map (GIS) / BCF panel / embed+SDK / mobile UI / Capture Toolkit / Tour Mode / queued multi-model loading shipped · 45 validation rules · 25 Zustand stores · 10 worker scripts · Deploy: Vercel · Forward plan: ROADMAP.md Roadmap v2 + Solibri-parity backlog*

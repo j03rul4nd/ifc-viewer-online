@@ -88,7 +88,7 @@ const T: DeliveryControlText = {
     relReview: "L’espace de réception en préversion : une boîte de réception, des décisions et un journal pour toute l’équipe.",
     relCriteria: "Comment rédiger des critères de réception acceptés par les deux parties avant la première livraison.",
     relIds: "Un IDS court à envoyer dès aujourd’hui aux sous-traitants, avec un fichier d’exemple.",
-    toolWhy: "Vérifiez une seule maquette avec les 44 règles et voyez chaque problème en 3D.",
+    toolWhy: "Vérifiez une seule maquette avec les 45 règles et voyez chaque problème en 3D.",
   },
   ids: {
     title: "Un IDS que vos sous-traitants peuvent vraiment respecter (fichier d’exemple inclus)",
@@ -171,7 +171,7 @@ const T: DeliveryControlText = {
     relGuide: "Ce qu’est l’IDS et comment fonctionnent ses six facettes, avec les erreurs les plus courantes.",
     relLocal: "Exécuter un IDS à chaque livraison sans téléverser la maquette.",
     relWalk: "Envoyer l’IDS avec un paquet d’exigences et contrôler ce qui revient.",
-    toolWhy: "Le validateur exécute aussi les fichiers IDS, en plus des 44 règles de qualité.",
+    toolWhy: "Le validateur exécute aussi les fichiers IDS, en plus des 45 règles de qualité.",
   },
   handover: {
     title: "Réception des maquettes IFC selon l’ISO 19650 : une liste de contrôle pour la partie réceptrice",
@@ -339,7 +339,7 @@ const T: DeliveryControlText = {
     relExport: "Que remettre d’autre avec un IFC pour que le récepteur puisse vérifier la livraison.",
     relHandover: "La liste de contrôle que la partie réceptrice parcourt à la remise.",
     relWalk: "Mettre en place le paquet d’exigences et contrôler les envois, pas à pas.",
-    toolWhy: "Vérifiez une maquette avec les 44 règles et exportez le rapport de validation complet.",
+    toolWhy: "Vérifiez une maquette avec les 45 règles et exportez le rapport de validation complet.",
   },
 }
 

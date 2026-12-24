@@ -92,7 +92,7 @@ const en: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score with an issue highlighted on the model', caption: 'Click an issue and it lights up on the model. Real capture.' },
       close: [
-        'The score comes from 44 rules that run in your browser. The file is never uploaded.',
+        'The score comes from 45 rules that run in your browser. The file is never uploaded.',
         'The paid report adds a signed document for the client, checks against your own requirement set and a history per delivery. It is in early access and not on sale. I will write once when it opens.',
       ],
       ps: 'P.S. Who are you checking models for: a client, a BEP, your own QA? It changes which rules matter.',
@@ -206,7 +206,7 @@ const en: LangPack = {
       pre: 'How to read the Health Score in two minutes, and the three fixes to make first.',
       open: [
         'You just validated your first model here. Thank you for trying it on a real file.',
-        'The number at the top is a summary, not a grade. It comes from 44 rules that ran on your model, in your browser.',
+        'The number at the top is a summary, not a grade. It comes from 45 rules that ran on your model, in your browser.',
         'The useful part is underneath: which rules fail, and on how many elements.',
       ],
       stepsTitle: 'Two minutes, today:',

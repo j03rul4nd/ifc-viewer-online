@@ -2,7 +2,7 @@
 //
 // One entry per handbook (free or paid). `content` is the prose module; `needsRules` says
 // whether the book uses the generated blocks that read the shipping validator
-// (the 44-check reference, the score weights, the check index).
+// (the 45-check reference, the score weights, the check index).
 //
 // The web-facing facts for the same books — routes, page counts, download
 // filenames — live in src/lib/ebook.ts, which the landing and the SEO shells

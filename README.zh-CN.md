@@ -57,7 +57,7 @@
 - [技术栈](#技术栈)
 - [快速开始](#快速开始)
 - [项目结构](#项目结构)
-- [44 条校验规则](#44-条校验规则)
+- [45 条校验规则](#44-条校验规则)
 - [参与贡献](#参与贡献)
 - [路线图](#路线图)
 - [许可证 — 开放核心](#许可证--开放核心)
@@ -85,7 +85,7 @@
 
 | 能力 | 你能获得什么 |
 |---|---|
-| **IFC 健康检查** | 44 条校验规则，由 Web Worker 实时流式返回，汇总为一个**健康评分（0–100）**。 |
+| **IFC 健康检查** | 45 条校验规则，由 Web Worker 实时流式返回，汇总为一个**健康评分（0–100）**。 |
 | **buildingSMART IDS** | 加载 `.ids` 文件，根据 Information Delivery Specification 检查模型 —— 完整覆盖 IDS 1.0 的全部分面，已通过 buildingSMART 官方测试用例验证。按规范给出通过/未通过，可导出为 JSON/CSV/HTML/BCF。 |
 | **交付控制** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/)：接收方设定需求包并发送链接；供应商拖入 IFC，查看需要修改的内容，并返回接收方可复核的报告。接受／拒绝，导出 CSV / PDF / BCF。全部在浏览器中运行。 |
 | **可视化 IDS 编辑器** | 无需编写 XML 即可创建 IDS 1.0 规范：所有 facet、基数、取值约束、模板、从模型学习的建议，以及针对参考 IFC 的实时通过／失败预览。导出为 `.ids`。 |
@@ -134,7 +134,7 @@
 
 ```mermaid
 flowchart LR
-    A[IFC 文件] --> B[44 条规则<br/>在 Web Worker 中运行]
+    A[IFC 文件] --> B[45 条规则<br/>在 Web Worker 中运行]
     B --> C{发现问题}
     C -->|按严重程度加权| D[健康评分<br/>0 – 100]
     D --> E[分享链接<br/>无需上传]
@@ -163,7 +163,7 @@ flowchart TD
 
         subgraph WORKERS["Web Workers (WebAssembly)"]
             PARSE["ifc-parser.worker<br/>IFC → fragments"]
-            VALID["validator.worker<br/>44 条规则 + 空间树"]
+            VALID["validator.worker<br/>45 条规则 + 空间树"]
             EXPORT["export.worker<br/>应用 diff → IFC"]
             IDS["ids.worker<br/>IDS 1.0 检查"]
             BCF["bcf-parser.worker<br/>BCF 导入"]
@@ -234,7 +234,7 @@ BCF 2.1 导出会把相同的问题封装到 Navisworks 和 BIMcollab 能识别�
 | 状态管理 | Zustand 5（13 个 store：model、scene、validation、editor、ui、takeoff、toast、bcf、ids、geo、waiver、capture、presentation） |
 | IDS | 纯 TS 的 IDS 1.0 引擎 + 专用 web-ifc worker（`src/lib/ids/`、`ids.worker.ts`） |
 | GIS / 底图 | [3d-tiles-renderer](https://github.com/NASA-AMMOS/3DTilesRendererJS)（瓦片置于 three.js 场景内）—— 仅地图模式 |
-| 校验 | Web Worker —— 44 条规则，通过 `postMessage` 流式返回 |
+| 校验 | Web Worker —— 45 条规则，通过 `postMessage` 流式返回 |
 | 运行时安全 | 每个 Worker 边界都有 Zod schema |
 | 虚拟列表 | @tanstack/react-virtual |
 | 国际化 | i18next（10 种语言） |
@@ -296,7 +296,7 @@ cf-worker/         # Cloudflare Worker —— 无状态邮件采集代理（绝�
 
 ---
 
-## 44 条校验规则
+## 45 条校验规则
 
 规则在 `src/workers/validator.worker.ts` 中运行，由 `RulesConfig` 控制开关，按代次分组：
 
@@ -322,9 +322,9 @@ cf-worker/         # Cloudflare Worker —— 无状态邮件采集代理（绝�
 </details>
 
 <details>
-<summary><b>几何与楼层完整性 — 6 条规则</b></summary>
+<summary><b>几何与楼层完整性 — 7 条规则</b></summary>
 
-`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP`
+`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP` · `RULE_NO_GEOMETRY`
 
 </details>
 
@@ -341,7 +341,7 @@ cf-worker/         # Cloudflare Worker —— 无状态邮件采集代理（绝�
 3. 将其接入 `runAllRules` 分发块
 4. 在 `src/types/index.ts` 的 `RULE_TRANSLATIONS` 中添加 i18n 字符串
 5. 设置 `DEFAULT_RULES[RULE_ID] = true`（若为可选则设为 `false`）
-6. 更新所有引用 “44 条规则” 的文案数量（`index.html`、`README*.md`、`src/seo/config.ts`、`public/*` 落地页）
+6. 更新所有引用 “45 条规则” 的文案数量（`index.html`、`README*.md`、`src/seo/config.ts`、`public/*` 落地页）
 
 **添加翻译：** 将 `src/locales/en/` 复制到新的语言文件夹，翻译 JSON 值，并在 `src/i18n/config.ts` 中注册该语言。同样欢迎翻译本 README —— 遵循文件命名（`README.<lang>.md`）并在顶部语言行添加链接。
 
@@ -351,7 +351,7 @@ cf-worker/         # Cloudflare Worker —— 无状态邮件采集代理（绝�
 
 ## 路线图
 
-产品在技术上已经成熟（多模型查看器、44 条规则校验器、非破坏性编辑器、BCF、10 种语言）。后续计划以**分发为主导**，而非以功能为主导：
+产品在技术上已经成熟（多模型查看器、45 条规则校验器、非破坏性编辑器、BCF、10 种语言）。后续计划以**分发为主导**，而非以功能为主导：
 
 - **修复指引表** —— 每条规则的确定性“如何在 Revit / ArchiCAD / Tekla 中修复”内容，写入 i18n（无 AI、无服务器）。
 - **可抓取的报告** —— 把分享链接从 URL 哈希改为无状态边缘路由，使报告能在社交/搜索中正常展开（模型仍绝不离开浏览器）。
@@ -385,7 +385,7 @@ cf-worker/         # Cloudflare Worker —— 无状态邮件采集代理（绝�
 | 组件 | 许可证 |
 |---|---|
 | IFC 查看器（Three.js 渲染、WASM 集成） | **MIT** |
-| 校验器（44 条规则，Web Worker） | **MIT** |
+| 校验器（45 条规则，Web Worker） | **MIT** |
 | IDS 1.0 引擎 + worker | **MIT** |
 | GIS / 3D 地图模式 | **MIT** |
 | 非破坏性编辑器（diff、撤销/重做、IFC 导出） | **MIT** |
