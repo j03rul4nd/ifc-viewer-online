@@ -10,7 +10,8 @@ import { classText } from '../viewer/clash-strings'
 import { roundFromPath } from '../view'
 import { newIssue } from '../../../../../lib/workspace/issues/model'
 import { reasonsOf, untouched } from './act'
-import { keepOrder, nextLeft, startAt, tallyOf } from './list'
+import { byText, decidedIn, doneText } from './decided'
+import { afterDoing, keepOrder, nextLeft, startAt, tallyOf } from './list'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
 import { lengthText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
 import { hasBefore, sceneOf } from './scene-of'
@@ -55,7 +56,7 @@ describe('what a decision says', () => {
   })
   it('says why it is here now', () => {
     expect(whyNow(item({ fresh: 3 }), input(), 'en')).toBe('New in v2.')
-    expect(whyNow(item({ fresh: 1, old: 2 }), input(), 'en')).toBe('1 is new in v2 · 2 from before, and nobody has decided about them')
+    expect(whyNow(item({ fresh: 1, old: 2 }), input(), 'en')).toBe('1 is new in v2 · 2 still there, and nobody has decided about them')
     const by = { by: 'Ana', label: 'v1', what: 'accept', why: 'ok' } as Decision
     expect(whyNow(item({ group: 'changed', was: { by, diff: { what: 'deeper', from: 0.02, to: 0.09 }, back: 1, added: 0 } as ReviewItem['was'] }), input(), 'en')).toBe('Ana accepted it with 2 cm in v1. Now it is 9 cm.')
   })
@@ -78,17 +79,24 @@ describe('going through the list', () => {
     expect(nextLeft([a, b, { ...c, done }], 1)).toBe(0)
     expect(nextLeft([{ ...a, done }], 0)).toBe(-1)
   })
-  it('what the round settled by itself is not counted as decided by somebody', () => { expect(tallyOf([a, { ...b, done }, { ...c, done: { ...done, by: 'v2' } }], 'v2')).toEqual({ done: 1, of: 2 }) })
+  it('what is put off is not decided, and what the comparison settled by itself is of nobody', () => {
+    const later = { ...done, what: 'later' as const }
+    expect(tallyOf([a, { ...b, done }, { ...b, done: later }, { ...c, done: { ...done, by: 'v2' } }], 'v2')).toEqual({ done: 2, of: 3, decided: 1, later: 1, left: 1 })
+  })
+  it('after one that was for later goes the next one for later, and then the end', () => {
+    const later = { ...done, what: 'later' as const }, l = [{ ...a, done: later }, { ...b, done }, { ...c, done: later }]
+    expect([afterDoing(l, 0, true), afterDoing(l, 2, true), afterDoing(l, 0, false), afterDoing([a, ...l], 1, true)]).toEqual([2, 3, 3, 3])
+  })
 })
 
 describe('coming back', () => {
-  beforeEach(() => localStorage.clear())
-  it('to the same decision, and losing it only starts again', () => {
-    keepPlace('v2', 'b')
-    expect(startAt([item({ id: 'a' }), item({ id: 'b' })], placeOf('v2')?.item)).toBe(1)
-    localStorage.setItem('ifc:workspace-review:v1', '{nonsense')
-    expect(placeOf('v2')?.item).toBeUndefined()
-    expect(startAt([item({ id: 'a' }), item({ id: 'b' })], undefined)).toBe(0)
+  beforeEach(() => sessionStorage.clear())
+  it('after reloading, to the same one; from outside, to the first one that is left, and not to the last one looked at', () => {
+    const l = [item({ id: 'a', done: { what: 'accept', at: '', by: 'x' } }), item({ id: 'b' }), item({ id: 'c' })]
+    history.replaceState({ other: 1 }, ''); keepPlace('v2', 'c')
+    expect([startAt(l, placeOf('v2')), placeOf('v3'), (history.state as { other: number }).other]).toEqual([2, undefined, 1])
+    history.pushState(null, '')
+    expect(startAt(l, placeOf('v2'))).toBe(1)
   })
   it('a reason that is half written is kept by version and decision, and goes when it is used', () => {
     keepDraft('v2', 'rule:R', 'Acordado'); keepDraft('v2', 'rule:T', 'Otra')
@@ -158,10 +166,25 @@ describe('words', () => {
 })
 
 describe('who has it', () => {
-  it('beside "assigned" goes the person who has it, and not the one who gave it', async () => {
-    const { byText, doneText } = await import('./Queue'), w = wordsOf('es'), i = item({ done: { what: 'assign', at: '', by: 'Clara', decision: 'd' } as never })
+  it('beside "assigned" goes the person who has it, and not the one who gave it', () => {
+    const w = wordsOf('es'), i = item({ done: { what: 'assign', at: '', by: 'Clara', decision: 'd' } as never })
     const issue = { ...newIssue({ title: 'x', projectId: 'p', assignee: 'Nora' }, 1, 'Clara')!, guid: 'g' }, with_ = input({ issues: [issue], decisions: [{ id: 'd', issue: 'g' } as unknown as Decision] })
     expect([doneText(i, with_, w), byText(i, with_)]).toEqual(['Asignada a Nora', ''])
     expect([doneText(i, input({ issues: [], decisions: [] }), w), byText(i, input({ issues: [], decisions: [] }))]).toEqual(['Asignada', 'Clara'])
+  })
+})
+
+describe('what was decided', () => {
+  const L = (o: Partial<Decision>): Decision => ({ v: 1, id: 'l', projectId: 'p', stream: 'S', deliveryId: 'v2', label: 'v2', at: '2026-12-24T09:00:00.000Z', by: 'Ana', what: 'accept', prints: [], ...o }) as Decision
+  const round = { id: 'v2', fromId: 'v1', items: ['a', 'b'].map((g) => ({ id: g, state: 'same', rule: 'RULE_MISSING_TYPE', severity: 'warning', m: 'x', el: { g, n: 'W', c: 'IfcWindow', storey: 'Level 1' } })), proposals: [], model: { changes: [] } } as unknown as ReviewInput['round']
+  it('says what, to whom or why, and in which version; also what was said in another one and still counts', () => {
+    const issue = { ...newIssue({ title: 'x', projectId: 'p', assignee: 'Nora' }, 12, 'Clara')!, guid: 'g' }
+    const given = L({ id: 'd', what: 'assign', issue: 'g' }), old = L({ id: 'o', why: 'Acordado', deliveryId: 'v1', label: 'v1', at: '2026-11-02T09:00:00.000Z' }), put = L({ id: 'p', what: 'later', deliveryId: 'v1', label: 'v1' })
+    const i = item({ done: { what: 'assign', at: given.at, by: 'Ana', decision: 'd' } }), own = item({ id: 'own', done: { what: 'accept', at: '', by: 'v2' } })
+    const got = decidedIn({ input: input({ round, issues: [issue], decisions: [given, old, put] }), items: [i, own], held: [{ what: 'assign', line: given, problems: [], clashes: [] }, { what: 'accept', line: old, problems: [0, 1], clashes: [] }, { what: 'later', line: put, problems: [0], clashes: [] }, { what: 'assign', issue, problems: [1], clashes: [] }], version: (d) => `FAC ${d.label}` }, 'es')
+    expect(got.here.map((x) => [x.text, x.what, x.why])).toEqual([['3 ventanas en Level 1 no tienen tipo', 'Asignada a Nora', '']])
+    expect(got.before.map((x) => [x.text, x.what, x.why, x.later])).toEqual([['1 ventana en Level 1 no tiene tipo', 'Para más tarde, hasta la próxima versión', '', true], ['2 ventanas en Level 1 no tienen tipo', 'Aceptado', 'Acordado', false]])
+    expect(got.before[1].by).toBe('Ana · 2 de noviembre · FAC v1')
+    expect([got.elsewhere.map((x) => [x.what, !!x.line || !!x.item]), got.itself.length]).toEqual([[['Asignada a Nora · #12', false]], 1])
   })
 })

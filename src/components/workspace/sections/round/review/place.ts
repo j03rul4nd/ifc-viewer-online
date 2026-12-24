@@ -8,20 +8,16 @@ export function reviewFromPath(pathname: string): { projectId: string; deliveryI
   return m ? { projectId: m[1], deliveryId: m[2] } : null
 }
 
-const KEY = 'ifc:workspace-review:v1', MOST = 40
-export interface Place { /** The decision that was on screen; '' at the end. */ item: string; at: string }
-type Places = Record<string, Place>
-function read(): Places {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as unknown
-    if (!v || typeof v !== 'object' || Array.isArray(v)) return {}
-    return Object.fromEntries(Object.entries(v as Places).filter(([, x]) => x && typeof x === 'object' && typeof x.item === 'string' && typeof x.at === 'string'))
-  } catch { return {} }
+const MOST = 40
+// In this entry of the history: reloading and going back find the same decision.
+// Who comes in from outside gets the first one that is left, and not the last
+// one that somebody looked at.
+export function placeOf(deliveryId: string): string | undefined {
+  const x = (history.state as { review?: { d?: unknown; item?: unknown } } | null)?.review
+  return x?.d === deliveryId && typeof x.item === 'string' ? x.item : undefined
 }
-export const placeOf = (deliveryId: string): Place | null => { const p = read(); return Object.prototype.hasOwnProperty.call(p, deliveryId) ? p[deliveryId] : null }
-export function keepPlace(deliveryId: string, item: string, at = new Date().toISOString()): void {
-  const all: Places = { ...read(), [deliveryId]: { item, at } }
-  try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.entries(all).sort((a, b) => b[1].at.localeCompare(a[1].at)).slice(0, MOST)))) } catch { /* no room: it opens at the first one left */ }
+export function keepPlace(deliveryId: string, item: string): void {
+  try { history.replaceState({ ...(history.state as object | null), review: { d: deliveryId, item } }, '') } catch { /* too many in a moment: it opens at the first one left */ }
 }
 
 // ── A reason that is half written ─────────────────────────────────────────────

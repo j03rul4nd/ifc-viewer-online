@@ -3,6 +3,7 @@
 
 import { bareName } from '../../../../../lib/workspace/round/element-name'
 import type { Checked, ReviewInput } from '../../../../../lib/workspace/decide/review'
+import type { Who } from '../../../../../lib/workspace/decide/who'
 import type { ClashUnknownWhy, Decision, PrintDiff, ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { isRequirement, type Project } from '../../../../../lib/workspace/projects/model'
 import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
@@ -20,7 +21,7 @@ export function lengthText(m: number, lang: string): string {
   const a = Math.abs(m)
   return a >= 0.995 ? `${num(a, lang, 2)} m` : a >= 0.0095 ? `${num(a * 100, lang, 1)} cm` : `${num(a * 1000, lang)} mm`
 }
-const day = (iso: string, lang: string): string => new Date(iso.length > 10 ? iso : `${iso}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long' })
+export const dayText = (iso: string, lang: string): string => new Date(iso.length > 10 ? iso : `${iso}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long' })
 
 /** Of Revit's "Family : Type : 1234", the type. */
 export function shortName(n: string): string {
@@ -154,10 +155,10 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
   }
   if (i.group === 'back') {
     const by = dueOf(i, input)
-    return by ? by.day ? w.t('You left it for {{day}} in {{label}}.', { day: day(by.day, lang), label: by.label }) : w.t('In {{label}} it was left for the next version.', { label: by.label }) : w.t('It was left for later, and the day has come.')
+    return by ? by.day ? w.t('You left it for {{day}} in {{label}}.', { day: dayText(by.day, lang), label: by.label }) : w.t('In {{label}} it was left for the next version.', { label: by.label }) : w.t('It was left for later, and the day has come.')
   }
   if (i.group === 'unknown') return ''
-  const from = '{{n}} from before, and nobody has decided about it/{{n}} from before, and nobody has decided about them'
+  const from = '{{n}} still there, and nobody has decided about it/{{n}} still there, and nobody has decided about them'
   const part = i.settled ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', i.settled) : ''
   // Somebody has already decided here: "nobody has" would be false.
   if (i.done) return [i.fresh ? w.t('New in {{label}}.', { label }) : '', part].filter(Boolean).join(' ')
@@ -174,11 +175,15 @@ function dueOf(i: ReviewItem, input: ReviewInput): Decision | undefined {
   return [...input.decisions].reverse().find((d) => d.what === 'later' && d.deliveryId !== input.delivery.id && d.prints.some((p) => keys.has(p.k === 'problem' ? p.key : `${p.a.g}~${p.b.g}`)))
 }
 
+/** Why this person and not another: what is true of them. `place`: the name of a discipline. */
+export const becauseText = (x: Who, w: Words, place: (stream: string) => string): string =>
+  x.why === 'pair' ? w.t('{{who}} has the most clashes between {{a}} and {{b}}.', { who: x.who, a: place(x.of[0]), b: place(x.of[1]) }) : x.why === 'same' ? w.t('{{who}} had the same the last time.', { who: x.who }) : w.t('{{who}} has the most problems of this discipline.', { who: x.who })
+
 export function groupText(i: ReviewItem, t: Words['t']): string {
   switch (i.group) {
     case 'back': return t('It is back')
     case 'changed': return t('It has changed since it was accepted')
-    case 'new': return i.fresh === 0 ? t('From before') : t('New')
+    case 'new': return i.fresh === 0 ? t('Still there') : t('New')
     case 'close': return t('Looks fixed')
     case 'unknown': return t('It could not be checked')
   }
@@ -191,7 +196,7 @@ export function unknownText(why: UnknownWhy | ClashUnknownWhy, w: Words): { why:
   const say = (a: string, b = ''): { why: string; need: string } => ({ why: w.t(a), need: b && w.t(b) })
   switch (why) {
     case 'other-check': return say('The two versions were checked against different requirements.', 'Both have to be checked against the same ones.')
-    case 'not-run': return say('This check could not finish in one of the versions.', 'Prepare the round again.')
+    case 'not-run': return say('This check could not finish in one of the versions.', 'Compare the versions again.')
     case 'list-cut': return say('There are too many of this kind to follow them one by one.', 'Settle the big groups first.')
     case 'no-findings': return say('The problems of the version before are not in this browser.', 'Open the backup of that version, or decide by looking at it.')
     case 'no-snapshot': return say('The elements of the two versions could not be compared.', 'The file of the version before is needed.')
@@ -226,7 +231,7 @@ export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unrea
   const w = wordsOf(lang), tr = clashT(lang), out: Gap[] = [], put = (text: string, act?: Gap['do']): void => { out.push({ text, ...(act ? { do: act } : {}) }) }
   const all = run && { sides: [...run.sides, ...run.notChecked.map((x) => x.side)] }, name = (d: number): string => (all ? `${sideText(all, d, tr)} ${all.sides[d].label}` : '')
   if (c.scale) put(scaleSentence(c.scale, w))
-  if (c.problems.state === 'stale') put(w.t('The round compares with a version that is not the one before any more.'), 'round')
+  if (c.problems.state === 'stale') put(w.t('This was compared with a version that is not the one before any more.'), 'round')
   if (c.problems.state === 'not-compared') put(w.t('The model was not compared with the version before, so what is new and what is not is not known.'), 'round')
   if (c.problems.unseen) put(w.n('{{n}} problem was counted and not kept: it cannot be shown./{{n}} problems were counted and not kept: they cannot be shown.', c.problems.unseen))
   if (c.problems.unknown) put(w.n('It is not known if {{n}} problem of the version before is still there./It is not known if {{n}} problems of the version before are still there.', c.problems.unknown))

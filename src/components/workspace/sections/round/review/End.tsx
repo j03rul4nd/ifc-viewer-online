@@ -1,12 +1,12 @@
-// The end of a review, and the review with nothing in it: what was decided,
-// what is left, what could not be checked, and one next step.
+// The end of a review, and the review with nothing in it: what is left, what
+// could not be checked, and one next step. What was put off is not decided.
 
 import type { Checked } from '../../../../../lib/workspace/decide/review'
-import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { Primary, Quiet, fmtInt } from '../../../ui'
 import { saidText } from '../send/said'
 import { useS } from '../send/strings'
 import { useR } from '../strings'
+import type { Tally } from './list'
 import type { Gap, Words } from './say'
 
 const tall = '!h-[46px] md:!h-[38px] !text-[14px]'
@@ -22,32 +22,32 @@ export function Gaps({ gaps, w, onDo, searching }: { gaps: readonly Gap[]; w: Wo
           <div className="flex items-center gap-3"><p role="status" className="flex-1 min-w-0 text-[13px] text-[var(--text-dim)]">{searching.text}</p>{searching.stop && <Quiet className={tall} onClick={searching.stop}>{r('Stop')}</Quiet>}</div>
           <div className="mt-2 h-[3px] rounded-full bg-[var(--border)] overflow-hidden" role="progressbar" aria-label={searching.text} aria-valuenow={searching.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full bg-[var(--text)] motion-safe:transition-[width]" style={{ width: `${Math.max(2, searching.pct)}%` }} /></div>
         </div>
-      ) : searching ? <p role="status" className="mt-2 text-[13px] text-[var(--text-dim)]">{searching.text}</p> : acts.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{acts.map((a) => <Quiet key={a} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`} onClick={() => onDo(a)}>{a === 'search' ? w.t('Look for clashes') : w.t('Prepare the round again')}</Quiet>)}</div>}
+      ) : searching ? <p role="status" className="mt-2 text-[13px] text-[var(--text-dim)]">{searching.text}</p> : acts.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{acts.map((a) => <Quiet key={a} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`} onClick={() => onDo(a)}>{a === 'search' ? w.t('Look for clashes') : w.t('Compare again')}</Quiet>)}</div>}
     </div>
   )
 }
 
-export default function End({ label, items, checked, gaps, w, searching, onGap, onBack, onList, onSend }: {
-  label: string; items: readonly ReviewItem[]; checked: Checked; gaps: readonly Gap[]; w: Words; searching: Searching | null
-  onGap: (what: NonNullable<Gap['do']>) => void; onBack: () => void; onList: () => void; onSend: () => void
+export default function End({ label, tally, any, checked, gaps, w, searching, onGap, onBack, onLater, onList, onSend }: {
+  label: string; tally: Tally; /** Something was decided, here or in another version. */ any: boolean; checked: Checked; gaps: readonly Gap[]; w: Words; searching: Searching | null
+  onGap: (what: NonNullable<Gap['do']>) => void; onBack: () => void; onLater: () => void; onList: () => void; onSend: () => void
 }) {
-  const { s } = useS(), open = items.filter((x) => !x.done).length, count = (f: (x: ReviewItem) => boolean): number => items.filter(f).length
-  const did = ([['assign', '{{n}} decision assigned/{{n}} decisions assigned'], ['accept', '{{n}} decision accepted as it is/{{n}} decisions accepted as they are'], ['later', '{{n}} decision left for later/{{n}} decisions left for later'], ['close', '{{n}} issue closed/{{n}} issues closed'], ['reopen', '{{n}} issue opened again/{{n}} issues opened again'], ['keep', '{{n}} issue left as it was/{{n}} issues left as they were']] as const)
-    .flatMap(([a, text]) => { const n = count((x) => x.done?.what === a); return n ? [w.n(text, n)] : [] })
+  const { s } = useS(), { left: open, later, decided } = tally
   // Clashes nobody has looked for can bring more decisions: it is not said that it is over.
   const blind = gaps.some((g) => g.do === 'search')
-  const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : items.length ? (blind ? w.t('What was checked is decided') : w.t('The round is reviewed')) : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
+  const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : later ? w.n('You have seen them all; {{n}} waits for later/You have seen them all; {{n}} wait for later', later)
+    : decided ? (blind ? w.t('What was checked is decided') : w.t('Everything in {{label}} is decided', { label })) : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
   const { problems: p, clashes: c } = checked, still = checked.still
   const seen = [w.n('{{n}} problem/{{n}} problems', p.now), c.state !== 'not-searched' && w.n('{{n}} clash/{{n}} clashes', c.now), p.accepted + c.accepted > 0 && w.n('{{n}} of them accepted/{{n}} of them accepted', p.accepted + c.accepted), p.assigned + c.assigned > 0 && w.n('{{n}} of them with somebody/{{n}} of them with somebody', p.assigned + c.assigned)].filter(Boolean).join(' · ')
   return (
     <div data-testid="review-end" className="max-w-[62ch]">
       <h2 tabIndex={-1} data-review-title className="text-[26px] sm:text-[32px] leading-[1.15] font-semibold tracking-[-0.02em] outline-none [text-wrap:balance]">{title}</h2>
-      {did.length > 0 && <p className="mt-3 text-[15px] leading-relaxed">{did.join(' · ')}</p>}
+      {open > 0 && later > 0 && <p className="mt-3 text-[15px] leading-relaxed">{w.n('{{n}} more waits for later./{{n}} more wait for later.', later)}</p>}
       <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.t('In this version: {{list}}', { list: seen })}</p>
       {c.others > 0 && <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.n('There is {{n}} more clash between other disciplines. It is decided in the review of either of them./There are {{n}} more clashes between other disciplines. They are decided in the review of either of them.', c.others)}</p>}
       <div className="mt-6 flex flex-wrap gap-2">
         {open > 0 ? <><Primary className={tall} onClick={onBack}>{w.t('Go on with what is left')}</Primary><Quiet className={tall} onClick={onSend}>{w.t('Prepare to send')}</Quiet></> : blind ? <>{!searching && <Primary className={tall} onClick={() => onGap('search')}>{w.t('Look for clashes')}</Primary>}<Quiet className={tall} onClick={onSend}>{w.t('Prepare to send')}</Quiet></> : <Primary className={tall} onClick={onSend}>{w.t('Prepare to send')}</Primary>}
-        {items.length > 0 && <Quiet className={tall} onClick={onList}>{w.t('See what was decided')}</Quiet>}
+        {later > 0 && <Quiet className={tall} onClick={onLater}>{w.n('See the one for later/See the {{n}} for later', later)}</Quiet>}
+        {any && <Quiet className={tall} onClick={onList}>{w.t('See what was decided')}</Quiet>}
       </div>
       {still.length > 0 && (
         <section className="mt-8">

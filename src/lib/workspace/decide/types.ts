@@ -208,8 +208,8 @@ export interface ReviewItem {
   was?: { by: Decision; diff: PrintDiff; /** How many of the accepted ones came back, and how many are added to them. */ back: number; added: number }
   /** What can be done with it, in the order of PLACES. */
   actions: ReviewAction[]
-  /** The one that is proposed; it is never done alone. */
-  propose: ReviewAction
+  /** The one that is proposed, 'assign' when it is not said; it is never done alone. */
+  propose?: ReviewAction
   /** Settled in this version: by a decision or by the issue. */
   done?: { what: ReviewAction; at: string; by: string; decision?: string }
 }
