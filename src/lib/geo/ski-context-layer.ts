@@ -494,7 +494,12 @@ function resortBuilding(f: OsmFeature, knows: ResortKnows): OsmFeature {
     return { ...f, height, style: { ...f.style, roofTagged: f.style.roofTagged || isAngled(f.ring), wallMaterial: f.style.wallMaterial ?? 'concrete' } }
   }
   if (knows.huts.has(f.id)) return { ...f, style: { ...f.style, wallMaterial: f.style.wallMaterial ?? 'wood' } }
-  return f
+  if (f.style.wallMaterial || f.style.wallColor || f.style.monument || f.height.heightM > 24) return f
+  // Walls nobody mapped, as mountain villages have them: boards, stone, or left as they are. An estimate.
+  let h = 7
+  for (let i = 0; i < f.id.length; i++) h = Math.imul(h ^ f.id.charCodeAt(i), 16777619) >>> 0
+  const wall = h % 10 < 4 ? 'wood' : h % 10 < 6 ? 'stone' : null
+  return wall ? { ...f, style: { ...f.style, wallMaterial: wall } } : f
 }
 
 /** True when an outline turns inwards somewhere, by more than a survey's own error. */
