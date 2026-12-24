@@ -775,7 +775,7 @@
     "ctaTitle": "Valida tu propio modelo IFC",
     "ctaText": "Gratis · Sin subir archivos · Sin cuenta · {{rules}} reglas de validación · En cualquier navegador",
     "ctaButton": "Abrir el visor IFC",
-    "privacyNote": "El archivo IFC nunca salió del navegador de quien lo envía. Solo se comparte este informe.",
+    "privacyNote": "Compartir este informe no ha subido el archivo IFC. Solo se comparte este informe.",
     "privacyPolicy": "Política de privacidad"
   },
   "screen": {

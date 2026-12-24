@@ -768,7 +768,7 @@
     "ctaTitle": "Validez votre propre maquette IFC",
     "ctaText": "Gratuit · Sans envoi · Sans compte · {{rules}} règles de validation · Dans tout navigateur",
     "ctaButton": "Ouvrir la visionneuse IFC",
-    "privacyNote": "Le fichier IFC n’a jamais quitté le navigateur de l’expéditeur. Seul ce rapport est partagé.",
+    "privacyNote": "Le partage de ce rapport n’a pas envoyé le fichier IFC. Seul ce rapport est partagé.",
     "privacyPolicy": "Politique de confidentialité"
   },
   "screen": {

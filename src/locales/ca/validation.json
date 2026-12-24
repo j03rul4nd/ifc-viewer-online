@@ -768,7 +768,7 @@
     "ctaTitle": "Valida el teu propi model IFC",
     "ctaText": "Gratis · Sense pujar fitxers · Sense compte · {{rules}} regles de validació · A qualsevol navegador",
     "ctaButton": "Obrir el visor IFC",
-    "privacyNote": "El fitxer IFC no ha sortit mai del navegador de qui l’envia. Només es comparteix aquest informe.",
+    "privacyNote": "Compartir aquest informe no ha pujat el fitxer IFC. Només es comparteix aquest informe.",
     "privacyPolicy": "Política de privacitat"
   },
   "screen": {
