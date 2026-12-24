@@ -515,12 +515,13 @@ function* buildingsGeometrySteps(
     const settledRoof = materialTone(b.style?.roofMaterial) ?? typRoof ?? roofColorFor(facade)
     const roofTint = b.style?.roofColor
       ? tagged(b.style.roofColor)
-      : settledRoof && settleRoof(b.interior && isPlanted(settledRoof) ? PLANTED_ROOF : settledRoof)
+      : alpine && typRoof ? typRoof : settledRoof && settleRoof(b.interior && isPlanted(settledRoof) ? PLANTED_ROOF : settledRoof)
     const wallTint = neutral
       ? facadeColor(seed, facade)
       : b.style?.wallColor
         ? tagged(b.style.wallColor)
-        : settleWall(materialTone(b.style?.wallMaterial) ?? typWall ?? facadeColor(seed, facade))
+        // Boards and rubble are what they are: pulled towards a city's plaster they came out pink.
+        : alpine && typWall ? typWall : settleWall(materialTone(b.style?.wallMaterial) ?? typWall ?? facadeColor(seed, facade))
     // Lit: the shader does the light, so these are albedo only.
     const roofBase = lit ? 0.88 : roofShade(b.height.heightM)
 

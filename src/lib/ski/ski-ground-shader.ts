@@ -147,6 +147,9 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	vec2 noon = uSkiEast.yx * vec2( -1.0, 1.0 );
 	// Gullies keep it, ribs and windy knolls lose it, and close by the edge is made of tufts.
 	vec4 form = ( mtnForm( world ) - 0.502 ) * 2.0 * mtnIn( mtnUv( world ) );
+	#ifdef SKI_LEVEL
+	form = vec4( 0.0 );
+	#endif
 	float tufts = mpp < 3.0 ? ( skiNoise( m / 2.3 ) - 0.5 ) * ( 1.0 - smoothstep( 0.8, 3.0, mpp ) ) : 0.0;
 	float line = uSkiLine + dot( n.xz, noon ) * 250.0 + ( broad - 0.5 ) * 90.0 + ( mid - 0.5 ) * 80.0 + tufts * 70.0 + form.b * 90.0;
 	float snow = uSkiSnow * smoothstep( -34.0, 34.0, q.z - line );
