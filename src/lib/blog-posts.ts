@@ -34,6 +34,7 @@ import { WORKSPACE_POSTS_EN } from './blog-workspace-en.ts'
 import { GIS_SEARCH_POSTS_EN } from './blog-gis-search-en.ts'
 import { REALITY_POSTS_EN } from './blog-reality-capture-en.ts'
 import { PERFORMANCE_POSTS_EN } from './blog-performance-en.ts'
+import { EXPORT_SYMPTOM_POSTS_EN } from './blog-export-symptoms-en.ts'
 
 // ─── Blog posts ───────────────────────────────────────────────────────────────
 // Content data — no JSX, no static imports (the translated packs at the
@@ -439,6 +440,7 @@ export interface BlogPost {
 // ─── Posts ────────────────────────────────────────────────────────────────────
 
 const EN_POSTS_SOURCE: BlogPost[] = [
+  ...EXPORT_SYMPTOM_POSTS_EN,
   ...GIS_SEARCH_POSTS_EN,
   ...SKI_TWIN_POSTS_EN,
   ...DELIVERY_CONTROL_POSTS_EN,
@@ -1051,6 +1053,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         { title: 'Cut a plan per storey', body: "If the cut slices through a slab or misses the walls, the elevation or the containment is wrong. See how per-storey cuts are placed in the guide to measuring." },
         { title: 'Check spaces', body: "If the project needs a room programme or COBie, every room should be an IfcSpace with a name — not a coloured volume." },
       ] },
+      { type: 'related', to: 'ifc-elements-wrong-storey' },
       {
         type: 'p',
         text: ['The plan-cut step is described in ', { text: 'how to measure an IFC model online', to: 'measure-ifc-model-online' }, '; why spaces matter for handover is in ', { text: 'COBie from IFC', to: 'cobie-from-ifc-fm-handover' }, '.'],
@@ -3119,6 +3122,7 @@ python validate_and_score.py model.ifc`,
       { type: 'p', text: "The takeaway: you don't need a 64 GB workstation or a paid platform to inspect a 1 GB model. You need a pipeline that parses once, caches the result, and only draws what you're looking at — and you can get that in a browser tab." },
       { type: 'tool', id: 'viewer' },
       { type: 'related', to: 'ifc-clash-detection-browser' },
+      { type: 'related', to: 'ifc-file-opens-empty' },
       { type: 'related', to: 'fast-ifc-viewer-browser-performance', why: 'If the file opens but feels slow: what to test in a viewer, with our measurements.' },
     ],
   },
@@ -7898,6 +7902,7 @@ Archive report → Upload to CDE`,
         type: 'p',
         text: ['For a step-by-step workflow to check and fix these errors before delivery, see ', { text: 'how to check an IFC model before delivery', to: 'how-to-check-ifc-model-before-delivery' }, '. For the tool to run the check, see the ', { text: 'best IFC model checkers comparison', to: 'best-ifc-model-checkers-2026' }, '. For the complete framework behind the checking levels, see the ', { text: 'IFC model checker complete guide', to: 'ifc-model-checker' }, '. For the conceptual distinction between checkers and viewers, see ', { text: 'IFC model checker vs IFC viewer', to: 'ifc-model-checker-vs-ifc-viewer' }, '. To stop them recurring, put a threshold in the contract: ', { text: 'BEP clauses that actually prevent bad IFC deliveries', to: 'bim-execution-plan-ifc-quality-clauses' }, '.'],
       },
+      { type: 'related', to: 'ifc-file-opens-empty' },
       {
         type: 'ebook-cta',
         headline: 'All the checks, not just the top ten',

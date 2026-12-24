@@ -8,7 +8,7 @@ const POB = '/models/poblenou/BCN-IVO-ZZ-XX-M3'
 const TEAL = '#0B7F79'
 const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 /** One list of pills per language from { en: [...], es: [...] … }. */
-const words = (o) => { for (const l of LANGS) if (!o[l]) throw new Error(`text: ${l} is missing`); return o }
+const words = (o) => { for (const l of LANGS) if (!o[l] && !process.env.DRAFT) throw new Error(`text: ${l} is missing`); return o }
 const AMBER = '#C98A1B', RED = '#D92B2B', GREEN = '#1F7A3D'
 
 // ── In the page: finders for the crops. Self-contained, they run in the browser. ──
@@ -396,6 +396,80 @@ export const FIGURES = [
       zh: ["IFC4X3", "供阅读，不必退回"],
       ja: ["IFC4X3", "確認用、差し戻し不要"],
       th: ["IFC4X3", "ไว้อ่าน ไม่ใช่เหตุให้ปฏิเสธ"],
+    }),
+  },
+  {
+    // ifc-file-opens-empty, "One element far away"
+    slug: 'ifc-stray-element-empty-view',
+    accent: '#D92B2B',
+    claim: words({
+      en: "Not empty: *one door is 50 km away*",
+    }),
+    expect: { files: 1, km: 50 },
+    async capture(k) {
+      const page = await k.open(k.browser, { url: '/?lang=en&model=/samples/ifc/fault-stray-element.ifc', dpr: 1.5, width: 1700, height: 1000 })
+      await k.loaded(page, 1); await k.result(page)
+      await k.wide(page)
+      const km = await page.evaluate(async () => {
+        const v = globalThis.__ifcViewer, id = v.getLoadedModelIds()[0]
+        const at = async (c, n) => { const e = (await v.findElements({ ifcClass: c })).filter((x) => !n || n.test(x.name)); const b = await v.getElementsBox(e.map((x) => x.expressId), id); return ['x', 'y', 'z'].map((a) => (b.min[a] + b.max[a]) / 2) }
+        const w = await at('IFCWALL'), d = await at('IFCDOOR', /Core Door - Level 01/)
+        return Math.round(Math.hypot(...w.map((x, i) => x - d[i])) / 1000)
+      })
+      /** The middle of the 3D view, away from its buttons. */
+      const middle = () => { const r = document.querySelector('canvas').getBoundingClientRect(), mid = r.top + r.height / 2; let x0 = r.left, x1 = r.right; const seen = (x) => document.elementFromPoint(x, mid)?.tagName === 'CANVAS'; while (!seen(x0 + 2)) x0 += 4; x1 = x0 + 4; while (x1 < r.right - 4 && seen(x1)) x1 += 4; const w = Math.min(x1 - x0 - 60, 860), h = w / 1.16, x = (x0 + x1 - w) / 2, y = mid - h / 2 + 10; return { box: { x, y, width: w, height: h }, minFont: 99, anchors: { top: [x + 60, y + 2] } } }
+      const before = await k.crop(page, middle)
+      await page.getByRole('button', { name: 'Legend', exact: true }).or(page.getByRole('tab', { name: 'Legend' })).first().click({ timeout: 8000 }); await k.sleep(1200)
+      await page.getByRole('button', { name: 'Walls', exact: true }).first().click({ timeout: 8000 }); await k.sleep(3500)
+      // The click lands close to a wall: step back, as a reader does with the wheel, to show the whole building.
+      const w = await page.evaluate(async () => { const v = globalThis.__ifcViewer, id = v.getLoadedModelIds()[0], b = await v.getElementsBox((await v.findElements({ ifcClass: 'IFCWALL' })).map((e) => e.expressId), id); return ['x', 'y', 'z'].map((a) => [(b.min[a] + b.max[a]) / 2, b.max[a] - b.min[a]]) })
+      const c = w.map((x) => x[0]), r = Math.max(...w.map((x) => x[1]))
+      // The properties panel covers the right of the view, so aim a little to the right of the building.
+      const t = [c[0] + r * 0.3, c[1], c[2] - r * 0.25]
+      await k.look(page, [t[0] + r * 0.8, t[1] + r * 0.45, t[2] + r * 0.95], t)
+      const after = await k.crop(page, middle)
+      for (const l of k.langs) { k.put(l, 'before', before); k.put(l, 'after', after) }
+      await page.context().close()
+      return { files: 1, km }
+    },
+    place: () => { const w = 716, y = 232; return {
+      crops: { before: { x: 64, y, w }, after: { x: 820, y, w } },
+      pills: [{ crop: 'before', anchor: 'top', x: 64, y: 150 }, { crop: 'after', anchor: 'top', x: 820, y: 150 }],
+    } },
+    text: words({
+      en: ["As it opens", "Framed on “Walls”"],
+    }),
+  },
+  {
+    // tekla-ifc-weight-missing: one rafter in steel-hall.ifc and in the copy without weights
+    slug: 'ifc-beam-with-and-without-weight',
+    accent: '#D92B2B',
+    claim: words({
+      en: "Same beam, *no weight*",
+    }),
+    expect: { with: 801.8, without: 0 },
+    async capture(k) {
+      const facts = {}
+      for (const [key, url] of [['with', '/samples/ifc/steel-hall.ifc'], ['without', '/samples/ifc/fault-steel-no-weight.ifc']]) {
+        const page = await k.open(k.browser, { url: `/?lang=en&model=${url}`, dpr: 3, width: 1500, height: 1500 })
+        await k.loaded(page, 1); await k.result(page)
+        await page.evaluate(() => { const v = globalThis.__ifcViewer; v.selectElement(153, v.getLoadedModelIds()[0]) }); await k.sleep(2500)
+        const sets = () => page.evaluate(() => [...document.querySelectorAll('button')].filter((e) => /^(Tekla Quantity|Qto_)/.test(e.textContent.trim())).forEach((e) => { if (e.parentElement.getBoundingClientRect().height < 45) e.click() }))
+        await sets(); await k.sleep(900)
+        /** One property set without its copy buttons; the anchor is on its upper edge. */
+        const card = (name) => { const b = [...document.querySelectorAll('button')].find((e) => e.textContent.trim().startsWith(name)), c = b.parentElement; c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(), t = [...c.querySelectorAll('*')].filter((e) => !e.children.length && e.textContent.trim()); return { box: { x: r.left, y: r.top, width: 268, height: r.height }, radius: 8, minFont: Math.min(...t.map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((x) => x > 10)), anchors: { top: [r.left + 22, r.top + 1] } } }
+        facts[key] = await page.evaluate(() => { const c = [...document.querySelectorAll('button')].find((e) => e.textContent.trim().startsWith('Qto_')).parentElement; return Math.round(10 * +(/NetWeight[^\d]*([\d.,]+)/.exec(c.innerText)?.[1] ?? 0)) / 10 })
+        for (const l of k.langs) { await k.setLang(page, l); await sets(); await k.sleep(300); k.put(l, `${key}Tekla`, await k.crop(page, card, 'Tekla Quantity')); k.put(l, `${key}Qto`, await k.crop(page, card, 'Qto_')) }
+        await page.context().close()
+      }
+      return facts
+    },
+    place: (c) => { const w = 716, h = (n) => (w * c[n].css[1]) / c[n].css[0], y = 236, y2 = y + h('withTekla') + 90; return {
+      crops: { withTekla: { x: 64, y, w }, withQto: { x: 64, y: y2, w }, withoutTekla: { x: 820, y, w }, withoutQto: { x: 820, y: y2, w } },
+      pills: [{ crop: 'withTekla', anchor: 'top', x: 64, y: 150 }, { crop: 'withoutTekla', anchor: 'top', x: 820, y: 150 }],
+    } },
+    text: words({
+      en: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
     }),
   },
 ]

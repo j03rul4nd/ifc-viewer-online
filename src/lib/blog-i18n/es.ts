@@ -200,6 +200,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "p",
         text: "La medición de un modelo, hoy, es gratis y seguirá siéndolo. Lo siguiente que pide un fabricante tiene que ver con el tiempo: qué cambió en el tonelaje entre la revisión B y la C, qué conjuntos van en cada fase de entrega, una lista con el nombre de la empresa para el cliente. Eso exige conservar la medición de cada revisión, y ahí entra un plan de pago. Está previsto, no construido. Si presupuestas acero a partir de modelos IFC, cuéntanos qué necesitarías en el formulario de abajo; eso decide qué construimos primero.",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "es",
@@ -12703,6 +12704,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -16043,6 +16045,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -23325,6 +23328,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           ".",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "Todas las comprobaciones, no solo las diez principales",

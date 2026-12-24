@@ -195,6 +195,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "p",
         text: "Die Mengenermittlung eines Modells ist heute kostenlos und bleibt es. Was Stahlbauer als Nächstes verlangen, hat mit Zeit zu tun: was sich in der Tonnage zwischen Revision B und C geändert hat, welche Baugruppen in welche Lieferphase gehören, eine Liste mit dem Firmennamen für den Kunden. Dafür muss die Mengenermittlung jeder Revision aufbewahrt werden, und hier kommt ein kostenpflichtiger Tarif ins Spiel. Das ist geplant, nicht gebaut. Wenn Sie Stahl aus IFC-Modellen kalkulieren, sagen Sie uns im Formular unten, was Sie brauchen; das entscheidet, was wir zuerst bauen.",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "de",
@@ -13434,6 +13435,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -16971,6 +16973,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -24229,6 +24232,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ".",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "Alle Prüfungen, nicht nur die Top Ten",

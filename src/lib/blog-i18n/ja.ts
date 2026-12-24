@@ -171,6 +171,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "1つのモデルの数量拾いは、今も無料で、これからも無料です。ファブリケーターが次に求めるのは時間軸の情報です。改訂BとCでトン数がどう変わったか、どの組立部材がどの納品工程に入るか、顧客向けに社名入りのリスト。これには改訂ごとの数量拾いを保存する必要があり、そこが有料プランの出番です。まだ計画段階で、開発していません。IFCモデルから鉄骨を見積もっているなら、必要なものを下のフォームでお知らせください。それが私たちの開発の優先順位を決めます。",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "ja",
@@ -12056,6 +12057,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { title: "スペースを確認する", body: "室リストや COBie が必要なら、すべての部屋が名前付きの IfcSpace であるべきです。色付きのボリュームではいけません。" },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -15488,6 +15490,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -22189,6 +22192,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "をご覧ください。",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "上位10件だけでなく、すべてのチェックを",

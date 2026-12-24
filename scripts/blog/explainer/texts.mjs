@@ -128,4 +128,7 @@ export const TEXT = {
     ja: { claim: '同じ課題なのに、**ビューが違う**', pills: () => ['座標軸を変換済み', '座標軸が未変換'] },
     th: { claim: 'ประเด็นเดียวกัน **แต่มุมมองผิด**', pills: () => ['แปลงแกนแล้ว', 'ยังไม่ได้แปลงแกน'] },
   },
+  'ifc-elements-listed-under-wrong-storey': {
+    en: { claim: 'They stand on level 2. **The file says level 1.**', pills: () => ['IfcBuildingStorey: Level 01'] },
+  },
 }

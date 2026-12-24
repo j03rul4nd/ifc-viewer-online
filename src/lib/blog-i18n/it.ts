@@ -193,6 +193,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "Il computo di un singolo modello, oggi, è gratuito e resterà tale. Ciò che un carpentiere chiede dopo riguarda il tempo: cosa è cambiato nel tonnellaggio tra la revisione B e la C, quali assemblaggi vanno in quale fase di consegna, un elenco con il nome dell'azienda per il cliente. Servono computi di ogni revisione conservati, ed è qui che entra un piano a pagamento. Sono previsti, non realizzati. Se prezzi acciaio da modelli IFC, dicci nel modulo qui sotto cosa ti servirebbe; è ciò che decide cosa costruiamo per primo.",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "it",
@@ -13391,6 +13392,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -17155,6 +17157,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -24404,6 +24407,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           ".",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "Tutti i controlli, non solo i primi dieci",

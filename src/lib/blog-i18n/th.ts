@@ -189,6 +189,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         type: "p",
         text: "การถอดปริมาณของโมเดลเดียวในวันนี้ใช้ได้ฟรีและจะฟรีต่อไป สิ่งที่ผู้ผลิตงานเหล็กถามต่อเป็นเรื่องของเวลา น้ำหนักเปลี่ยนไปเท่าไรระหว่างฉบับแก้ไข B และ C ชิ้นประกอบไหนอยู่ในเฟสส่งของใด รายการที่มีชื่อบริษัทสำหรับลูกค้า สิ่งเหล่านี้ต้องเก็บผลการถอดปริมาณของแต่ละฉบับแก้ไข ซึ่งคือจุดที่แพ็กเกจแบบชำระเงินเข้ามา ทั้งหมดยังอยู่ในแผน ยังไม่ได้สร้าง หากคุณเสนอราคางานเหล็กจากโมเดล IFC บอกเราว่าคุณต้องการอะไรในแบบฟอร์มด้านล่าง เพราะสิ่งนั้นจะกำหนดว่าเราสร้างอะไรก่อน",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "th",
@@ -13037,6 +13038,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -16701,6 +16703,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -23826,6 +23829,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "ครบทุกการตรวจสอบ ไม่ใช่แค่ 10 อันดับแรก",
