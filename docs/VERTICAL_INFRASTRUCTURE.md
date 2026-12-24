@@ -558,6 +558,8 @@ is first opened, never for the surface map.
 | Which mouth goes where: down which way, with an escalator beside it, covered, in a facade, and to which side the passage turns at the foot | `metro-entrance.ts` |
 | Walls, railing, piers, canopy, lift, tactile strip. The inside (steps, landing, passage, lamps) is painted by a shader, since the ground is never cut there | `metro-entrance-mesh.ts` |
 | Where surface tracks go into a hall, buffer stops, what lies under a roof (no wires or masts there) | `station-yard.ts` |
+| Canopies over platforms and tracks: their underside, columns down the middle of the platform, beams and lamps. Where the columns stand is an estimate | `station-yard.ts` |
+| Least height of a roof whose height is a guess: over a platform 4.4 m, a track 6.8 m, a hall 7.5 m and 0.6 m more per track, up to 14 m. A mapped height is never touched | `station-roofs.ts` |
 | Platform coping and tactile strip, none between two joined platforms | `platformEdgeStrips` in `osm-scene.ts` |
 
 ### "From above" marks (`setSubsurfaceMarkers`)
