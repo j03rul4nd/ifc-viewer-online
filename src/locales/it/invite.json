@@ -4,7 +4,7 @@
     "dev": "Un piccolo health-check IFC basato su web-ifc — tutto nel browser. Trascina un file o guarda la scheda di rete.",
     "standards": "Una rampa d'accesso ai controlli in stile IDS, non un sostituto di bSI. Trascina un IFC per vedere il punteggio.",
     "climate": "Un'analisi solare e climatica che gira sulla tua GPU, nel browser. Trascina un IFC e un EPW — niente viene caricato.",
-    "referral": "Qualcuno ha pensato che ti sarebbe stato utile. Trascina un IFC — non lascia mai il tuo browser, e non c'è niente da comprare.",
+    "referral": "Qualcuno ha pensato che ti sarebbe stato utile. Trascina un IFC — non viene caricato, a meno che non lo scelga tu, e non c'è niente da comprare.",
     "medium": "Grazie per essere arrivato dall'articolo. Trascina un IFC per vedere cosa segnala — niente viene caricato."
   },
   "signature": "{{name}} · creato nel tempo libero",

@@ -258,7 +258,7 @@
     "label": "Bimo, das Maskottchen von IFC Viewer",
     "hello": "Hallo, ich bin Bimo! Ziehen Sie eine IFC-Datei herein und ich zeige Ihnen alles.",
     "tip1": "Ziehen Sie eine .ifc-Datei herein und ich öffne sie direkt im Browser.",
-    "tip2": "Nichts wird hochgeladen. Ihr Modell bleibt auf Ihrem Rechner.",
+    "tip2": "Ihr Modell wird nur hochgeladen, wenn Sie es wollen.",
     "tip3": "Probieren Sie den Validator. Ich liebe einen sauberen IDS-Bericht.",
     "hide": "Bimo ausblenden",
     "blogHello": "Ich leiste Ihnen beim Lesen Gesellschaft.",

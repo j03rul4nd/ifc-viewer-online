@@ -28,7 +28,7 @@
     "modeAdvanced": "Avançado",
     "modeLabel": "Modo do painel",
     "introTitle": "Veja o seu modelo no sítio onde fica",
-    "introBody": "Mapa base, relevo real e os edifícios à volta. O seu ficheiro nunca sai do navegador.",
+    "introBody": "Mapa base, relevo real e os edifícios à volta. O mapa não envia o seu ficheiro.",
     "cancel": "Cancelar",
     "moreControls": "Todos os controlos estão em Avançado",
     "adjust": "Ajustar",

@@ -28,7 +28,7 @@
     "modeAdvanced": "Erweitert",
     "modeLabel": "Panel-Modus",
     "introTitle": "Sehen Sie Ihr Modell an seinem Standort",
-    "introBody": "Grundkarte, echtes Gelände und die Gebäude ringsum. Ihre Datei verlässt den Browser nie.",
+    "introBody": "Grundkarte, echtes Gelände und die Gebäude ringsum. Die Karte lädt Ihre Datei nicht hoch.",
     "cancel": "Abbrechen",
     "moreControls": "Alle Einstellungen finden Sie unter „Erweitert“",
     "adjust": "Anpassen",

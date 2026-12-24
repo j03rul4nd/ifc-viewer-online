@@ -7,8 +7,8 @@
     "badgeMobile": "Sem login · funciona no seu navegador",
     "h1": "Visualizador IFC",
     "h1Accent": "Online",
-    "subtitleFull": "Encontre erros IFC antes do seu cliente. Abra, valide e corrija arquivos IFC inteiramente no seu navegador — sem instalação, sem servidor, sem conta. Seus modelos nunca saem da sua máquina.",
-    "trustLine": "Grátis · Open source · 100% no cliente · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
+    "subtitleFull": "Encontre erros IFC antes do seu cliente. Abra, valide e corrija arquivos IFC inteiramente no seu navegador — sem instalação, sem conta. Seus modelos não são enviados, a menos que você queira.",
+    "trustLine": "Grátis · Open source · Roda no seu navegador · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
     "trustLineMobile": "Grátis · Open source · IFC2x3 · IFC4 · IFC4x3"
   },
   "typing": [
@@ -18,7 +18,7 @@
     "Abra qualquer arquivo IFC — sem upload, sem licença Revit",
     "Corrija violações de nomenclatura e reexporte em um fluxo",
     "Verifique seu modelo antes de cada reunião de coordenação",
-    "Nenhum dado sai do seu navegador. Nenhum."
+    "Seu arquivo não é enviado, a menos que você queira."
   ],
   "actions": {
     "getStarted": "Começar",
@@ -94,7 +94,7 @@
     },
     {
       "title": "Arrastar e soltar, sem upload",
-      "body": "Abra qualquer arquivo .ifc instantaneamente. Analisado no cliente via WebAssembly web-ifc — seus dados nunca saem do navegador. Sem conta, sem servidor, funciona offline.",
+      "body": "Abra qualquer arquivo .ifc instantaneamente. Analisado no cliente via WebAssembly web-ifc — seu arquivo não é enviado, a menos que você queira. Sem conta, funciona offline.",
       "tip": "Análise WebAssembly no cliente"
     },
     {
@@ -171,12 +171,12 @@
   ],
   "privacySection": {
     "label": "PRIVACIDADE & SEGURANÇA",
-    "title": "Seus arquivos nunca saem do seu navegador.",
+    "title": "Seus arquivos não são enviados, a menos que você queira.",
     "subtitle": "Não pedimos que confie em nós — tornamos isso verificável.",
     "ctaText": "Ler a Política de Privacidade →",
     "cards": [
       {
-        "title": "Zero uploads",
+        "title": "Abre sem upload",
         "body": "Seu IFC é analisado pelo web-ifc, um parser C++ compilado para WebAssembly. Ele roda inteiramente na sua aba do navegador. Nenhum byte viaja para qualquer servidor — nem o nosso."
       },
       {
@@ -209,11 +209,11 @@
   "faq": [
     {
       "q": "Meu arquivo IFC é enviado para algum servidor?",
-      "a": "Não. Os arquivos são analisados inteiramente no seu navegador via web-ifc, uma versão WebAssembly do parser IFC open source. Nada sai da sua máquina."
+      "a": "Não. Os arquivos são analisados inteiramente no seu navegador via web-ifc, uma versão WebAssembly do parser IFC open source. O arquivo não é enviado, a menos que você escolha enviá-lo ou convertê-lo."
     },
     {
       "q": "Posso usá-lo com modelos confidenciais sob NDA?",
-      "a": "Sim. Como todo o processamento acontece no seu navegador e nenhum dado é transmitido para qualquer servidor, você pode usá-lo com segurança com modelos de projeto confidenciais sob NDA."
+      "a": "Sim. Abrir, visualizar e validar acontece no seu navegador, então você pode usá-lo com modelos de projeto confidenciais sob NDA. O modelo não é enviado, a menos que você escolha enviá-lo ou convertê-lo; se os arquivos não puderem ser enviados, não use essas duas opções."
     },
     {
       "q": "Posso compartilhar os resultados de validação com minha equipe ou cliente?",

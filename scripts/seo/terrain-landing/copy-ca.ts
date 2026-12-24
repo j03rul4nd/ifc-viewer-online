@@ -6,7 +6,7 @@ export const ca: TerrainCopy = {
   nav: 'IFC sobre terreny 3D',
   kicker: 'Mapa · Vista Presentació',
   h1: ['El teu model IFC sobre terreny 3D real', 'en un paisatge de muntanya viu, al navegador'],
-  lead: 'Arrossega un fitxer IFC i el visor el col·loca sobre el relleu real de la parcel·la, amb el poble d’OpenStreetMap al voltant. Canvia el mapa a Presentació i el vessant cobra vida: arbres, sotabosc en flor, prats de flors silvestres, roca on el pendent és fort i boira blava a les carenes llunyanes. Gratuït, i el teu fitxer no surt de l’ordinador.',
+  lead: 'Arrossega un fitxer IFC i el visor el col·loca sobre el relleu real de la parcel·la, amb el poble d’OpenStreetMap al voltant. Canvia el mapa a Presentació i el vessant cobra vida: arbres, sotabosc en flor, prats de flors silvestres, roca on el pendent és fort i boira blava a les carenes llunyanes. Gratuït, i el teu fitxer no es puja si tu no ho decideixes.',
   cta: 'Obrir l’escena en directe',
   cta2: 'Obrir el visor IFC gratuït',
   hero: {
