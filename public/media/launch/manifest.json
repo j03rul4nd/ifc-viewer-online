@@ -1,5 +1,6 @@
 {
   "generated": "2026-12-19",
+  "updated": "2026-12-24",
   "note": "Built by npm run video (scripts/video). Do not edit by hand.",
   "videos": [
     {
@@ -466,6 +467,34 @@
       "bytes": 2183388,
       "src": "/media/launch/ca/gate-vertical.mp4",
       "poster": "/media/launch/ca/gate-vertical.jpg"
+    },
+    {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "Una incidència BCF recupera la vista",
+      "lang": "ca",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 12,
+      "bytes": 731410,
+      "src": "/media/launch/ca/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/ca/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "Alçada lliure: fes clic al terra",
+      "lang": "ca",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.9,
+      "bytes": 1316979,
+      "src": "/media/launch/ca/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/ca/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -1126,6 +1155,34 @@
       "bytes": 2255880,
       "src": "/media/launch/de/gate-vertical.mp4",
       "poster": "/media/launch/de/gate-vertical.jpg"
+    },
+    {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "Ein BCF-Thema holt die Ansicht zurück",
+      "lang": "de",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 11.9,
+      "bytes": 730102,
+      "src": "/media/launch/de/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/de/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "Lichte Höhe: Klick auf den Boden",
+      "lang": "de",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.9,
+      "bytes": 1360730,
+      "src": "/media/launch/de/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/de/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -1919,6 +1976,34 @@
       "bytes": 2091911,
       "src": "/media/launch/en/gate-vertical.mp4",
       "poster": "/media/launch/en/gate-vertical.jpg"
+    },
+    {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "A BCF issue brings the view back",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 11.9,
+      "bytes": 714960,
+      "src": "/media/launch/en/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/en/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "Clear height: click the floor",
+      "lang": "en",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.9,
+      "bytes": 1248956,
+      "src": "/media/launch/en/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/en/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch-wow",
@@ -2797,6 +2882,34 @@
       "poster": "/media/launch/es/gate-vertical.jpg"
     },
     {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "Una incidencia BCF recupera la vista",
+      "lang": "es",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 12.1,
+      "bytes": 718558,
+      "src": "/media/launch/es/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/es/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "Altura libre: haz clic en el suelo",
+      "lang": "es",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.8,
+      "bytes": 1293619,
+      "src": "/media/launch/es/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/es/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
+    },
+    {
       "id": "launch",
       "title": "Espacio de trabajo de IFC Viewer Online: película de lanzamiento",
       "lang": "es",
@@ -3487,6 +3600,34 @@
       "poster": "/media/launch/fr/gate-vertical.jpg"
     },
     {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "Un sujet BCF ramène la vue",
+      "lang": "fr",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 12,
+      "bytes": 732035,
+      "src": "/media/launch/fr/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/fr/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "Hauteur libre : cliquez sur le sol",
+      "lang": "fr",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.9,
+      "bytes": 1348461,
+      "src": "/media/launch/fr/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/fr/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
+    },
+    {
       "id": "launch",
       "title": "Espace de travail IFC Viewer Online : film de lancement",
       "lang": "fr",
@@ -4145,6 +4286,34 @@
       "bytes": 2197151,
       "src": "/media/launch/it/gate-vertical.mp4",
       "poster": "/media/launch/it/gate-vertical.jpg"
+    },
+    {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "Un problema BCF riporta la vista",
+      "lang": "it",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 11.9,
+      "bytes": 744043,
+      "src": "/media/launch/it/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/it/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "Altezza libera: clic sul pavimento",
+      "lang": "it",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.8,
+      "bytes": 1319089,
+      "src": "/media/launch/it/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/it/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -4807,6 +4976,34 @@
       "poster": "/media/launch/ja/gate-vertical.jpg"
     },
     {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "BCF の指摘から元のビューへ",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 11.9,
+      "bytes": 697332,
+      "src": "/media/launch/ja/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/ja/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "有効高さ：床をクリック",
+      "lang": "ja",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.7,
+      "bytes": 1233952,
+      "src": "/media/launch/ja/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/ja/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
+    },
+    {
       "id": "launch",
       "title": "IFC Viewer Online ワークスペース：ローンチ動画",
       "lang": "ja",
@@ -5465,6 +5662,34 @@
       "bytes": 2345945,
       "src": "/media/launch/pt/gate-vertical.mp4",
       "poster": "/media/launch/pt/gate-vertical.jpg"
+    },
+    {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "Um apontamento BCF traz a vista de volta",
+      "lang": "pt",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 12,
+      "bytes": 751112,
+      "src": "/media/launch/pt/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/pt/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "Altura livre: clique no piso",
+      "lang": "pt",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.8,
+      "bytes": 1311582,
+      "src": "/media/launch/pt/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/pt/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",
@@ -6127,6 +6352,34 @@
       "poster": "/media/launch/th/gate-vertical.jpg"
     },
     {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "ประเด็น BCF พากลับไปมุมมองเดิม",
+      "lang": "th",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 12,
+      "bytes": 719507,
+      "src": "/media/launch/th/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/th/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "ความสูงโล่ง: คลิกที่พื้น",
+      "lang": "th",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 13.8,
+      "bytes": 1240187,
+      "src": "/media/launch/th/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/th/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
+    },
+    {
       "id": "launch",
       "title": "พื้นที่ทำงาน IFC Viewer Online: วิดีโอเปิดตัว",
       "lang": "th",
@@ -6785,6 +7038,34 @@
       "bytes": 2080624,
       "src": "/media/launch/zh/gate-vertical.mp4",
       "poster": "/media/launch/zh/gate-vertical.jpg"
+    },
+    {
+      "id": "ifc-bcf-issue-back-to-view",
+      "kind": "scene",
+      "title": "BCF 问题带你回到原视图",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 11.9,
+      "bytes": 697259,
+      "src": "/media/launch/zh/ifc-bcf-issue-back-to-view.mp4",
+      "poster": "/media/launch/zh/ifc-bcf-issue-back-to-view.jpg",
+      "date": "2026-12-24"
+    },
+    {
+      "id": "ifc-clear-height-under-duct",
+      "kind": "scene",
+      "title": "净高：点一下楼板",
+      "lang": "zh",
+      "orientation": "horizontal",
+      "width": 1920,
+      "height": 1080,
+      "duration": 14,
+      "bytes": 1222596,
+      "src": "/media/launch/zh/ifc-clear-height-under-duct.mp4",
+      "poster": "/media/launch/zh/ifc-clear-height-under-duct.jpg",
+      "date": "2026-12-24"
     },
     {
       "id": "launch",

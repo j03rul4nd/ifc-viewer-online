@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { initAnalytics } from './lib/analytics'
 import { analyticsAllowed } from './stores/consentStore'
 import { captureAttribution, captureEntryReferrer } from './lib/attribution'
+import { leaveRetiredPost } from './lib/retired-landings'
 import { parseAppUrlParams, parseInvitePath } from './lib/url-params'
 import { isAccountEnabled } from './stores/cloudAccountStore'
 import { useValidationStore } from './stores/validationStore'
@@ -18,6 +19,10 @@ import { loadViewerEngine } from './lib/viewer-engine'
 import { opensWithoutViewer } from './lib/plain-home'
 import { sceneLinkValue } from './lib/scene-doc/scene-link'
 
+// The address of a post that became a landing: the page is already leaving, so
+// nothing is counted or drawn below.
+const leaving = leaveRetiredPost()
+
 // iOS lays the on-screen keyboard over the page instead of resizing it;
 // bottom sheets read --kb-inset to stay above it. See lib/keyboard-inset.
 installKeyboardInset()
@@ -25,7 +30,7 @@ installKeyboardInset()
 // Initialize PostHog analytics before first render — but only when the user has
 // not objected (GDPR Art. 21) and the browser is not signalling GPC/DNT.
 // No-op when VITE_POSTHOG_KEY is not set (local dev without .env.local).
-if (analyticsAllowed()) initAnalytics()
+if (!leaving && analyticsAllowed()) initAnalytics()
 
 // First-touch attribution: capture a personalized invite tag from either the
 // query (?ref=/?invite=) or the pretty path (/i/<code>), register it as a
@@ -113,6 +118,7 @@ const app = (
 )
 
 const render = (): void => {
+  if (leaving) return
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       {LazyClerkProvider ? (
@@ -133,7 +139,7 @@ const render = (): void => {
 // The 3D engine comes first on every address but the plain home page, so a model
 // link, an embed or a workspace starts exactly as when it was part of this file.
 // If it cannot load, the app still opens and the viewer says what is wrong.
-const engine = opensWithoutViewer(window.location) ? null : loadViewerEngine().catch(() => undefined)
+const engine = leaving || opensWithoutViewer(window.location) ? null : loadViewerEngine().catch(() => undefined)
 if (hasSceneInLocation()) void Promise.all([bootScene().catch(() => undefined), engine]).finally(render)
 else if (engine) void engine.finally(render)
 else render()

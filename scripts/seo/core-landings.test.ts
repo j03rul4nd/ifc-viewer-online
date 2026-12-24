@@ -15,6 +15,8 @@ import type { Family, Lang, PageCopy, Section } from './core-landings/types'
 import { readXmp } from './image-metadata'
 import { landingFiles, literalColours } from './landing-chrome'
 import { DEFAULT_RULES, RULE_COUNT } from '../../src/types'
+import { FREE_PREVIEW_ISSUES } from '../../src/lib/clash/quality'
+import { RETIRED_TO_LANDING } from '../../src/lib/retired-landings'
 import { SOLIBRI_SLUG, VALIDATOR_SLUG, validatorLabel } from '../../src/lib/localized-landings'
 import { deliveryDemo, DELIVERY_LINK_LABEL } from './delivery-demo'
 import { DELIVERY_FAMILIES } from './generate-core-landings'
@@ -199,6 +201,51 @@ describe('core landings: pictures', () => {
   })
 })
 
+describe('core landings: the Solibri page answers what the long comparison answered', () => {
+  it('has the decision matrix, with the jobs for Solibri first and every row naming one tool', () => {
+    for (const l of LANGS) {
+      const [comparison, matrix] = page('solibri', l).sections
+      if (comparison.kind !== 'table' || matrix.kind !== 'table') throw new Error(`${l}: comparison and matrix expected first`)
+      expect(comparison.rows, l).toHaveLength(9)
+      const tools = matrix.rows.map((r) => r[1])
+      expect(tools, l).toHaveLength(14)
+      expect(tools.slice(0, 7), l).toEqual(Array(7).fill('Solibri'))
+      for (const t of tools.slice(7)) expect(t, l).toMatch(/^IFC Viewer Online/)
+    }
+  })
+  it('plays its two clips in the page language, each once, with a caption', () => {
+    for (const l of LANGS) {
+      const html = render('solibri', l)
+      for (const id of ['ad-clash', 'ad-ids']) {
+        expect(html.split(`data-clip="${id}"`).length - 1, `${l} ${id}`).toBe(1)
+        const figure = html.split(`data-clip="${id}"`)[1].split('</figure>')[0]
+        expect(figure, `${l} ${id}`).toContain(`/media/launch/${l}/${id}.mp4`)
+        expect(figure, `${l} ${id}`).toMatch(/<figcaption>[^<]{10,}<\/figcaption>/)
+        expect(existsSync(join(PUBLIC, 'media/launch', l, `${id}.mp4`)), `${l} ${id}`).toBe(true)
+      }
+    }
+  })
+  it('states the clash preview as it is in the product: between models, first issues listed', () => {
+    for (const l of LANGS) {
+      const p = page('solibri', l)
+      const clash = (p.sections[0] as { rows: string[][] }).rows[2][2]
+      expect(clash, l).toContain(String(FREE_PREVIEW_ISSUES))
+      expect(clash, l).toContain('Pro')
+    }
+    expect(text(render('solibri', 'en'))).not.toMatch(/no (geometric )?clash detection|clash detection between models, or/i)
+  })
+  it('is the page the retired comparison article redirects to, and no landing links the article', () => {
+    each((f, l) => expect(render(f, l), `${f}/${l}`).not.toContain('/blog/solibri-alternative'))
+    for (const l of LANGS) expect(`/${RETIRED_TO_LANDING['solibri-alternative'](l)}`, l).toBe(pagePath('solibri', l))
+  })
+  it('repeats no heading and no question', () => {
+    for (const l of LANGS) {
+      const p = page('solibri', l), all = [...p.sections.map((s) => s.h2), ...p.faq.map((x) => x[0])]
+      expect(new Set(all).size, l).toBe(all.length)
+    }
+  })
+})
+
 describe('core landings: statements about Solibri and Flinker', () => {
   const vendorsOf = (s: string) => (['solibri', 'flinker'] as const).filter((v) => new RegExp(v, 'i').test(s))
 
@@ -262,13 +309,13 @@ describe('core landings: numbers about our own validator', () => {
   it('never promise what the app does not do', () => {
     each((f, l) => {
       const body = text(render(f, l))
-      // No offline mode, a 2 GB limit, no PDF export of the validation.
+      // No offline mode, a 1.5 GB limit, no PDF export of the validation.
       expect(body, `${f}/${l}`).not.toMatch(/works offline|no file[- ]size limit|unlimited file/i)
     })
     for (const f of FAMILIES) {
       const body = text(render(f, 'en'))
       // The register and workspace pages are about requirements and files, not file size.
-      if (!['onprem', 'tender', 'cde', 'workflows'].includes(f)) expect(body, f).toMatch(/2 GB/)
+      if (!['onprem', 'tender', 'cde', 'workflows'].includes(f)) expect(body, f).toMatch(/1\.5 GB/)
     }
   })
 })

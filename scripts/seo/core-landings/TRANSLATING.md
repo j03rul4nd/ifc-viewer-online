@@ -4,7 +4,7 @@
 
 Translate every string. Do not change:
 
-- `kind`, `sources`, `heroSources`, `faqSources` values.
+- `kind`, `sources`, `heroSources`, `faqSources` values, and the `id` of a `clip`.
 - Link keys: in `[text](key)` translate `text`, keep `(key)` as it is.
 - Numbers. Keep every figure as a figure (do not spell numbers out and do not add figures that are not in English); prices, token counts and limits about Solibri and Flinker were read on their sites and must not change. Currency may follow local habit (`2.109 €`).
 - Phrases inside straight double quotes "…" in comparison tables and answers: they are verbatim quotes from the vendors' English pages. Keep them in English, in the quotation marks of the language.

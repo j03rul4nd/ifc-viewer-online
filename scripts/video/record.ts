@@ -76,7 +76,7 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   // Whole string first; "Files: Can edit" style names part by part.
   const L = (s: string): string => ui[s] ?? (s.includes(': ') ? s.split(': ').map((p) => ui[p] ?? p).join(': ') : s)
   // English inside a CSS selector: aria-label="…", alt="…", :has-text("…").
-  const Lcss = (css: string) => css.replace(/(aria-label=|alt=|has-text\()"([^"]+)"/g, (_, a, t) => `${a}"${L(t)}"`)
+  const Lcss = (css: string) => css.replace(/(aria-label=|alt=|title=|has-text\()"([^"]+)"/g, (_, a, t) => `${a}"${L(t)}"`)
   const say = (k: string) => copy.clips[clip.id]?.beats[k] ?? k
   const input = (s: string) => (s.startsWith('@') ? copy.inputs[s.slice(1)] ?? s.slice(1) : s)
 
@@ -96,6 +96,8 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
       }
     } catch { /* storage blocked */ }
   }, local)
+  // Hot updates of the dev server (someone saves a file) must not reload the app in the middle of a take.
+  await ctx.routeWebSocket((u) => u.searchParams.has('token'), () => {})
   await ctx.addInitScript(OVERLAY)
   const page = await ctx.newPage()
   const sep = clip.url.includes('?') ? '&' : '?'
@@ -139,6 +141,12 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
     if (!b) throw new Error(`No box for ${JSON.stringify(t)}`)
     return { l, b, x: b.x + Math.min(b.width / 2, 120), y: b.y + b.height / 2 }
   }
+  const point3d = (at: readonly number[]) => page.evaluate(([x, y, z]) => {
+    const v = (globalThis as unknown as { __ifcViewer: { getCanvas(): HTMLCanvasElement; projectToScreen(p: object[]): Array<{ x: number; y: number }> } }).__ifcViewer
+    const el = v.getCanvas(), c = el.getBoundingClientRect(), [p] = v.projectToScreen([{ x, y, z }])
+    const k = c.width / (el.clientWidth || c.width) // the page may be enlarged (zoom)
+    return [c.x + p.x * k, c.y + p.y * k]
+  }, at)
   const lv = (fn: string, ...args: unknown[]) => page.evaluate(([fn, args]) => (window as unknown as { __lv: Record<string, (...a: unknown[]) => void> }).__lv[fn as string](...(args as unknown[])), [fn, args] as const)
 
   async function run(s: Step) {
@@ -153,7 +161,7 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   const clock = () => Date.now() / 1000 - shift
   async function runStep(s: Step) {
     if (s.say && recording && !beats.some((b) => b.key === s.say)) beats.push({ key: s.say, t: clock() })
-    if (s.say) await lv('caption', say(s.say))
+    if (s.say) { if (s.sayLeft) await lv('captionLeft'); await lv('caption', say(s.say)) }
     switch (s.do) {
       case 'click': case 'hover': {
         const { x, y } = await centre(s.target)
@@ -261,6 +269,43 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
         await page.mouse.down(); await sleep(90); await page.mouse.up()
         break
       }
+      case 'tap3d': {
+        const [x, y] = await point3d(s.at)
+        await glide(x, y); await sleep(260)
+        await page.mouse.down(); await sleep(90); await page.mouse.up()
+        break
+      }
+      case 'fly':
+        await page.evaluate(([to, look, ms]) => new Promise<void>((done) => {
+          type P = { x: number; y: number; z: number }
+          const v = (globalThis as unknown as { __ifcViewer: { getCameraViewpoint(): { position: P; direction: P }; setCameraLookAt(p: P, t: P, animate: boolean): void } }).__ifcViewer
+          const a = v.getCameraViewpoint(), d = Math.hypot(to[0] - look[0], to[1] - look[1], to[2] - look[2])
+          const p0 = [a.position.x, a.position.y, a.position.z], t0 = [a.position.x + a.direction.x * d, a.position.y + a.direction.y * d, a.position.z + a.direction.z * d]
+          const began = performance.now(), mix = (u: number[], w: number[], k: number): P => ({ x: u[0] + (w[0] - u[0]) * k, y: u[1] + (w[1] - u[1]) * k, z: u[2] + (w[2] - u[2]) * k })
+          const tick = () => {
+            const k = Math.min(1, (performance.now() - began) / ms), e = k * k * k * (k * (k * 6 - 15) + 10)
+            v.setCameraLookAt(mix(p0, to, e), mix(t0, look, e), false)
+            if (k < 1) requestAnimationFrame(tick); else done()
+          }
+          tick()
+        }), [s.to, s.look, s.ms ?? 1800] as const)
+        break
+      case 'push': {
+        const to = s.at3d ? await point3d(s.at3d) : s.target ? await loc(s.target).boundingBox().then((b) => [b!.x + b!.width / 2, b!.y + b!.height / 2]) : null
+        await page.evaluate(([to, scale, ms]) => {
+          // A zoomed page must not scroll: the app scrolls new rows into view.
+          document.documentElement.style.overflow = 'clip'; scrollTo(0, 0)
+          const el = document.body, now = new DOMMatrix(getComputedStyle(el).transform), W = innerWidth, H = innerHeight
+          el.style.transformOrigin = '0 0'; el.style.transition = `transform ${ms}ms cubic-bezier(.45,0,.2,1)`
+          if (!to) { el.style.transform = 'translate(0px,0px) scale(1)'; return }
+          // The point in page coordinates, moved to the middle but never past the page's edge.
+          const px = (to[0] - now.e) / now.a, py = (to[1] - now.f) / now.a, clamp = (v: number, size: number) => Math.min(0, Math.max(size - size * scale, v))
+          el.style.transform = `translate(${clamp(W / 2 - px * scale, W)}px,${clamp(H * 0.42 - py * scale, H)}px) scale(${scale})`
+        }, [to, s.scale ?? 1.6, s.ms ?? 900] as const)
+        await sleep((s.ms ?? 900) + 60)
+        break
+      }
+      case 'call': await s.run(page, copy); break
       case 'drag': {
         await glide(f.css[0] * s.from[0], f.css[1] * s.from[1])
         await page.mouse.down({ button: s.button ?? 'left' })
@@ -276,6 +321,9 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   for (const s of (clip.before ?? []).filter((s) => !s.only || s.only === orient)) await run(s)
   if (clip.plan) await setPlan(page, clip.plan)
   await lv('caption', ''); await lv('cursor', true)
+  if (clip.captionLeft) await lv('captionLeft')
+  if (clip.captionTop) await lv('captionTop', clip.captionTop === 'left')
+  if (clip.hookFirst) await lv('caption', copy.clips[clip.id].hook, 'hook')
   if (clip.credit) await lv('credit', clip.credit)
   await sleep(600)
 
@@ -298,8 +346,8 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   const now = clock
   const marks = { start: now(), endcard: 0, end: 0 }
   const c = copy.clips[clip.id]
-  await lv('caption', c.hook, 'hook')
-  await sleep(2300)
+  if (!clip.hookFirst) await lv('caption', c.hook, 'hook')
+  await sleep(clip.hookMs ?? 2300)
   recording = true
   try {
     for (const s of clip.steps.filter((s) => !s.only || s.only === orient)) await run(s)
@@ -310,8 +358,8 @@ export async function record(browser: Browser, base: string, clip: Clip, copy: C
   }
   await sleep(500)
   marks.endcard = now()
-  await lv('end', { ...copy.endcard, cta: c.cta ?? copy.endcard.cta })
-  await sleep(3000)
+  await lv('end', { ...copy.endcard, tagline: c.tagline ?? copy.endcard.tagline, cta: c.cta ?? copy.endcard.cta })
+  await sleep(clip.endMs ?? 3000)
   marks.end = now()
   await cdp.send('Page.stopScreencast')
   await sleep(200)

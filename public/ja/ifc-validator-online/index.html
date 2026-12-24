@@ -129,7 +129,7 @@
           "name": "どの IFC バージョンを読み込めますか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC2x3、IFC4、IFC4x1、IFC4x3 です。.ifc ファイルのまま、または .ifczip や .zip アーカイブの中に入った状態で読み込めます。2 GB 以上のファイルは拒否されます。"
+            "text": "IFC2x3、IFC4、IFC4x1、IFC4x3 です。.ifc ファイルのまま、または .ifczip や .zip アーカイブの中に入った状態で読み込めます。1.5 GB を超えるファイルは拒否されます。"
           }
         },
         {
@@ -540,7 +540,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <a href="/ja/" class="btn">IFC ファイルを検証</a>
           <a href="/ja/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">またはサンプルモデルを開く</a>
         </div>
-        <p class="note">アカウント不要。IFC2x3、IFC4、IFC4x1、IFC4x3、ファイルあたり 2 GB まで。</p>
+        <p class="note">アカウント不要。IFC2x3、IFC4、IFC4x1、IFC4x3、ファイルあたり 1.5 GB まで。</p>
         </div>
         <figure class="shot">
           <a href="/images/landings/ifc-validation-health-score-failing-elements-3d-ja.jpg"><picture>
@@ -664,7 +664,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="facts">
           <thead><tr><th scope="col"></th><th scope="col">制限</th></tr></thead>
           <tbody>
-            <tr><th scope="row">ファイルサイズ</th><td data-h="制限">ファイルあたり 2 GB で読み込みを拒否します。200 MB から通知が、1 GB からメモリの警告が表示されます。スマートフォン、タブレット、メモリ 4 GB 以下のコンピューターでは、警告は 80 MB から表示されます。</td></tr>
+            <tr><th scope="row">ファイルサイズ</th><td data-h="制限">1.5 GB を超えるファイルは拒否されます。200 MB から通知が、1 GB からメモリの警告が表示されます。スマートフォン、タブレット、メモリ 4 GB 以下のコンピューターでは、警告は 80 MB から表示されます。</td></tr>
             <tr><th scope="row">形式</th><td data-h="制限">IFC2x3、IFC4、IFC4x1、IFC4x3。.ifc のまま、または .ifczip や .zip の中に入った状態で。</td></tr>
             <tr><th scope="row">ルール</th><td data-h="制限">合計 44、既定で有効なのは 25。重大度としきい値はルールごとに変更できます。</td></tr>
             <tr><th scope="row">IDS</th><td data-h="制限">六つのファセットを備えた IDS 1.0。制約 totalDigits、fractionDigits、whiteSpace は読み取りません。不合格の要素は仕様ごとに 200 件まで一覧表示されます。</td></tr>
@@ -733,7 +733,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>よくある質問</h2>
         <div class="faq">
           <div><h3>IFC ファイルはサーバーにアップロードされますか？</h3><p>いいえ。ファイルはブラウザのタブ内で動くコードが読み込みます。ブラウザの外に出るのは、匿名の利用統計（ファイルサイズと要素数のみで、内容は含みません）と、ご自身で作成した共有リンクだけです。</p></div>
-          <div><h3>どの IFC バージョンを読み込めますか？</h3><p>IFC2x3、IFC4、IFC4x1、IFC4x3 です。.ifc ファイルのまま、または .ifczip や .zip アーカイブの中に入った状態で読み込めます。2 GB 以上のファイルは拒否されます。</p></div>
+          <div><h3>どの IFC バージョンを読み込めますか？</h3><p>IFC2x3、IFC4、IFC4x1、IFC4x3 です。.ifc ファイルのまま、または .ifczip や .zip アーカイブの中に入った状態で読み込めます。1.5 GB を超えるファイルは拒否されます。</p></div>
           <div><h3>干渉チェックツールの代わりになりますか？</h3><p>いいえ。干渉ルールは単一のモデル内でバウンディングボックスを比較するもので、既定では無効です。モデルを次の相手に送る前に明らかな重なりを見つけるためのものです。分野間の調整には干渉チェックツールが必要です。</p></div>
           <div><h3>自分の要件に対してモデルをチェックできますか？</h3><p>はい。IDS 1.0 ファイルを読み込むか、用意済みの七つの要件セット（ISO 19650 納品、LOD 200 と LOD 400、COBie 引き渡しなど）のいずれかから始められます。独自の命名パターンと必須プロパティセットで検証プロファイルを作ることもできます。</p></div>
           <div><h3>エラーを修正して IFC を再度エクスポートできますか？</h3><p>GlobalId と名前は自動で修正できます。名前、説明、プロパティ値は手で編集でき、元に戻すこともできます。エクスポートでは、それらの変更を反映した IFC が書き出し直されます。ジオメトリと関係は編集できません。</p></div>
@@ -754,7 +754,6 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/ja/tender-requirements-register/">入札要求事項台帳</a></li>
           <li><a href="/ja/lightweight-cde-bim-studio/">小規模事務所向け軽量 CDE</a></li>
           <li><a href="/ja/bim-client-workflows-templates/">BIM 発注者別ワークフローとテンプレート</a></li>
-          <li><a href="/ja/blog/solibri-alternative/">Solibri かブラウザのバリデーターか：詳しい比較</a></li>
           <li><a href="/ja/fix/">IFC のエラーを修正</a></li>
           <li><a href="/ja/pricing/">料金</a></li>
         </ul>

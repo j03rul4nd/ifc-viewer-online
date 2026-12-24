@@ -63,4 +63,8 @@ registerSceneCopy('en', {
     'ad-tender': ["Tender clauses, checked against the model", "Every tender requirement with its source and evidence."],
     'ad-brand': ["Your brand on every report", "Your logo and colours on every report."],
   },
+  app: {
+    'ifc-clear-height-under-duct': ["Clear height: click the floor", "One click on the floor under a duct measures 2.65 m of clear height; a second click beside it reaches the slab at 3.90 m.", "Ground storey of our Poblenou reference model, cut open. The measurement stops at the first thing above the point: the duct at 2.65 m, the slab at 3.90 m."],
+    'ifc-bcf-issue-back-to-view': ["A BCF issue brings the view back", "Opening the viewpoint of a BCF issue takes the camera from the whole building to the duct on the ground storey, with its 2.65 m measurement.", "The issue is an example made for this clip, and the 2.70 m it asks for is not a regulation; the 2.65 m is measured in our Poblenou model. The free viewer reads and writes BCF 2.1 and 3.0."],
+  },
 })

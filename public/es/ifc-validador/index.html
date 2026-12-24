@@ -129,7 +129,7 @@
           "name": "¿Qué versiones de IFC lee?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC2x3, IFC4, IFC4x1 e IFC4x3, como archivos .ifc o dentro de archivos .ifczip y .zip. Los archivos de 2 GB o más se rechazan."
+            "text": "IFC2x3, IFC4, IFC4x1 e IFC4x3, como archivos .ifc o dentro de archivos .ifczip y .zip. Los archivos de más de 1,5 GB se rechazan."
           }
         },
         {
@@ -540,7 +540,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <a href="/es/" class="btn">Validar un archivo IFC</a>
           <a href="/es/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">o abre el modelo de ejemplo</a>
         </div>
-        <p class="note">Sin cuenta. IFC2x3, IFC4, IFC4x1 e IFC4x3, hasta 2 GB por archivo.</p>
+        <p class="note">Sin cuenta. IFC2x3, IFC4, IFC4x1 e IFC4x3, hasta 1,5 GB por archivo.</p>
         </div>
         <figure class="shot">
           <a href="/images/landings/ifc-validation-health-score-failing-elements-3d-es.jpg"><picture>
@@ -664,7 +664,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="facts">
           <thead><tr><th scope="col"></th><th scope="col">Límite</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Tamaño de archivo</th><td data-h="Límite">Con 2 GB por archivo se rechaza. Aparece un aviso a partir de 200 MB y una advertencia de memoria a partir de 1 GB. En móviles, tabletas y ordenadores con 4 GB de memoria o menos, la advertencia empieza en 80 MB.</td></tr>
+            <tr><th scope="row">Tamaño de archivo</th><td data-h="Límite">Los archivos de más de 1,5 GB se rechazan. Aparece un aviso a partir de 200 MB y una advertencia de memoria a partir de 1 GB. En móviles, tabletas y ordenadores con 4 GB de memoria o menos, la advertencia empieza en 80 MB.</td></tr>
             <tr><th scope="row">Formatos</th><td data-h="Límite">IFC2x3, IFC4, IFC4x1 e IFC4x3, como .ifc o dentro de .ifczip y .zip.</td></tr>
             <tr><th scope="row">Reglas</th><td data-h="Límite">44 en total, 25 activas por defecto. La severidad y los umbrales se pueden cambiar en cada regla.</td></tr>
             <tr><th scope="row">IDS</th><td data-h="Límite">IDS 1.0 con sus seis facetas. Las restricciones totalDigits, fractionDigits y whiteSpace no se leen. Se listan hasta 200 elementos que fallan por especificación.</td></tr>
@@ -733,7 +733,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Preguntas</h2>
         <div class="faq">
           <div><h3>¿Se sube el archivo IFC a un servidor?</h3><p>No. El archivo lo lee código que se ejecuta en la pestaña de tu navegador. Solo salen del navegador las estadísticas de uso anónimas (tamaño del archivo y número de elementos, nunca el contenido) y los enlaces para compartir que crees tú.</p></div>
-          <div><h3>¿Qué versiones de IFC lee?</h3><p>IFC2x3, IFC4, IFC4x1 e IFC4x3, como archivos .ifc o dentro de archivos .ifczip y .zip. Los archivos de 2 GB o más se rechazan.</p></div>
+          <div><h3>¿Qué versiones de IFC lee?</h3><p>IFC2x3, IFC4, IFC4x1 e IFC4x3, como archivos .ifc o dentro de archivos .ifczip y .zip. Los archivos de más de 1,5 GB se rechazan.</p></div>
           <div><h3>¿Sustituye a una herramienta de detección de colisiones?</h3><p>No. Las reglas de colisión comparan cajas envolventes dentro de un único modelo y están desactivadas por defecto. Encuentran solapes evidentes antes de que envíes un modelo; la coordinación entre disciplinas necesita una herramienta de colisiones.</p></div>
           <div><h3>¿Puedo comprobar un modelo contra mis propios requisitos?</h3><p>Sí. Carga un archivo IDS 1.0 o parte de uno de los siete conjuntos de requisitos ya preparados (entrega ISO 19650, LOD 200 y LOD 400, entrega COBie y otros). También puedes crear un perfil de validación con tus propios patrones de nomenclatura y conjuntos de propiedades obligatorios.</p></div>
           <div><h3>¿Puedo corregir los errores y volver a exportar el IFC?</h3><p>Los GlobalIds y los nombres se pueden corregir automáticamente; los nombres, las descripciones y los valores de propiedad se pueden editar a mano, con deshacer. La exportación escribe de nuevo el IFC con esos cambios. La geometría y las relaciones no se pueden editar.</p></div>
@@ -754,7 +754,6 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/es/registro-requisitos-licitacion/">Registro de requisitos de licitación</a></li>
           <li><a href="/es/cde-ligero-estudio-bim/">CDE ligero para estudios pequeños</a></li>
           <li><a href="/es/flujos-plantillas-cliente-bim/">Flujos y plantillas BIM por cliente</a></li>
-          <li><a href="/es/blog/solibri-alternative/">Solibri o un validador en el navegador: la comparativa completa</a></li>
           <li><a href="/es/fix/">Corregir errores IFC</a></li>
           <li><a href="/es/precios/">Precios</a></li>
         </ul>

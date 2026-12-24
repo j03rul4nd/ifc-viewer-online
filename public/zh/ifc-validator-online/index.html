@@ -129,7 +129,7 @@
           "name": "它能读取哪些 IFC 版本？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC2x3、IFC4、IFC4x1 和 IFC4x3，可以是 .ifc 文件，也可以放在 .ifczip 和 .zip 压缩包中。2 GB 及以上的文件会被拒绝。"
+            "text": "IFC2x3、IFC4、IFC4x1 和 IFC4x3，可以是 .ifc 文件，也可以放在 .ifczip 和 .zip 压缩包中。超过 1.5 GB 的文件会被拒绝。"
           }
         },
         {
@@ -540,7 +540,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <a href="/zh/" class="btn">验证 IFC 文件</a>
           <a href="/zh/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">或打开示例模型</a>
         </div>
-        <p class="note">无需账号。支持 IFC2x3、IFC4、IFC4x1 和 IFC4x3，单个文件最大 2 GB。</p>
+        <p class="note">无需账号。支持 IFC2x3、IFC4、IFC4x1 和 IFC4x3，单个文件最大 1.5 GB。</p>
         </div>
         <figure class="shot">
           <a href="/images/landings/ifc-validation-health-score-failing-elements-3d-zh.jpg"><picture>
@@ -664,7 +664,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="facts">
           <thead><tr><th scope="col"></th><th scope="col">限制</th></tr></thead>
           <tbody>
-            <tr><th scope="row">文件大小</th><td data-h="限制">达到 2 GB 的文件会被拒绝。从 200 MB 起显示提示，从 1 GB 起显示内存警告。在手机、平板以及内存为 4 GB 或更少的电脑上，警告从 80 MB 开始。</td></tr>
+            <tr><th scope="row">文件大小</th><td data-h="限制">超过 1.5 GB 的文件会被拒绝。从 200 MB 起显示提示，从 1 GB 起显示内存警告。在手机、平板以及内存为 4 GB 或更少的电脑上，警告从 80 MB 开始。</td></tr>
             <tr><th scope="row">格式</th><td data-h="限制">IFC2x3、IFC4、IFC4x1 和 IFC4x3，可以是 .ifc 文件，也可以放在 .ifczip 和 .zip 中。</td></tr>
             <tr><th scope="row">规则</th><td data-h="限制">共 44 条，25 条默认开启。每条规则的严重程度和阈值都可以修改。</td></tr>
             <tr><th scope="row">IDS</th><td data-h="限制">IDS 1.0 及其六种分面。不读取 totalDigits、fractionDigits 和 whiteSpace 这几种限制。每条规范最多列出 200 个不合格构件。</td></tr>
@@ -733,7 +733,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>问题</h2>
         <div class="faq">
           <div><h3>IFC 文件会上传到服务器吗？</h3><p>不会。文件由运行在您浏览器标签页中的代码读取。离开浏览器的只有匿名使用统计（文件大小和构件数量，从不包含内容）以及您自己创建的分享链接。</p></div>
-          <div><h3>它能读取哪些 IFC 版本？</h3><p>IFC2x3、IFC4、IFC4x1 和 IFC4x3，可以是 .ifc 文件，也可以放在 .ifczip 和 .zip 压缩包中。2 GB 及以上的文件会被拒绝。</p></div>
+          <div><h3>它能读取哪些 IFC 版本？</h3><p>IFC2x3、IFC4、IFC4x1 和 IFC4x3，可以是 .ifc 文件，也可以放在 .ifczip 和 .zip 压缩包中。超过 1.5 GB 的文件会被拒绝。</p></div>
           <div><h3>它能替代碰撞检测工具吗？</h3><p>不能。碰撞规则只比较单个模型内的包围盒，并且默认关闭。它们用来在发出模型之前找出明显的重叠；专业之间的协调需要碰撞检测工具。</p></div>
           <div><h3>我能按自己的要求检查模型吗？</h3><p>可以。加载一个 IDS 1.0 文件，或从七套现成的要求集（ISO 19650 交付、LOD 200 和 LOD 400、COBie 移交等）中选一套开始。您也可以用自己的命名规则和必需属性集建立验证配置。</p></div>
           <div><h3>我能修复错误并重新导出 IFC 吗？</h3><p>GlobalId 和名称可以自动修复；名称、描述和属性值可以手动编辑，并可撤销。导出时会带着这些修改重新写出 IFC。几何和关系不能编辑。</p></div>
@@ -754,7 +754,6 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/zh/tender-requirements-register/">招标需求登记册</a></li>
           <li><a href="/zh/lightweight-cde-bim-studio/">小型工作室的轻量 CDE</a></li>
           <li><a href="/zh/bim-client-workflows-templates/">BIM 业主工作流与模板</a></li>
-          <li><a href="/zh/blog/solibri-alternative/">Solibri 还是浏览器验证器：详细对比</a></li>
           <li><a href="/zh/fix/">修复 IFC 错误</a></li>
           <li><a href="/zh/pricing/">价格</a></li>
         </ul>

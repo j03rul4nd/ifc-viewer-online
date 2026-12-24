@@ -417,7 +417,7 @@
       "label": "无法加载",
       "hint": "常见原因"
     },
-    "brokenTips": "支持 E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV。扫描仪工程文件（RCP、FLS、LSPROJ）需先导出为 LAS 或 PLY。部分 LAZ 使用浏览器无法解码的 LASzip 变体——请另存为 LAS 或 COPC。超大文件请先裁剪或抽稀。"
+    "brokenTips": "支持 E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV。扫描仪工程文件（RCP、FLS、LSPROJ）需先导出为 E57 或 LAS。部分 LAZ 使用浏览器无法解码的 LASzip 变体——请另存为 LAS 或 COPC。超大文件请先裁剪或抽稀。"
   },
   "analyze": {
     "recipes": {

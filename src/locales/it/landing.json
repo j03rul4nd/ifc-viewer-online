@@ -225,7 +225,7 @@
     },
     {
       "q": "Cosa succede se il mio file IFC è molto grande?",
-      "a": "Non c'è un limite di dimensione imposto — le prestazioni dipendono dal tuo dispositivo. I file sotto i 200 MB si caricano bene su hardware moderno."
+      "a": "Ogni file può arrivare a 1,5 GB — le prestazioni dipendono dal tuo dispositivo. I file sotto i 200 MB si caricano bene su hardware moderno."
     },
     {
       "q": "Quali versioni IFC sono supportate?",
@@ -257,7 +257,7 @@
     },
     {
       "q": "Quali sono i limiti di dimensione del file?",
-      "a": "Non c'è un limite imposto — le prestazioni dipendono dal tuo dispositivo. I file fino a ~200 MB si caricano bene su hardware moderno."
+      "a": "Fino a 1,5 GB per file — le prestazioni dipendono dal tuo dispositivo. I file fino a ~200 MB si caricano bene su hardware moderno."
     },
     {
       "q": "È gratuito? Posso usarlo per progetti commerciali?",

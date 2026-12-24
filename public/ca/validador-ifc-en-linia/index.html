@@ -129,7 +129,7 @@
           "name": "Quines versions d’IFC llegeix?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC2x3, IFC4, IFC4x1 i IFC4x3, com a fitxers .ifc o dins d’arxius .ifczip i .zip. Els fitxers de 2 GB o més es rebutgen."
+            "text": "IFC2x3, IFC4, IFC4x1 i IFC4x3, com a fitxers .ifc o dins d’arxius .ifczip i .zip. Els fitxers de més d’1,5 GB es rebutgen."
           }
         },
         {
@@ -540,7 +540,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <a href="/ca/" class="btn">Valida un fitxer IFC</a>
           <a href="/ca/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">o obre el model d’exemple</a>
         </div>
-        <p class="note">Sense compte. IFC2x3, IFC4, IFC4x1 i IFC4x3, fins a 2 GB per fitxer.</p>
+        <p class="note">Sense compte. IFC2x3, IFC4, IFC4x1 i IFC4x3, fins a 1,5 GB per fitxer.</p>
         </div>
         <figure class="shot">
           <a href="/images/landings/ifc-validation-health-score-failing-elements-3d-ca.jpg"><picture>
@@ -664,7 +664,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="facts">
           <thead><tr><th scope="col"></th><th scope="col">Límit</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Mida del fitxer</th><td data-h="Límit">Un fitxer de 2 GB es rebutja. Apareix un avís a partir de 200 MB i una advertència de memòria a partir d’1 GB. En mòbils, tauletes i ordinadors amb 4 GB de memòria o menys, l’advertència comença als 80 MB.</td></tr>
+            <tr><th scope="row">Mida del fitxer</th><td data-h="Límit">Un fitxer de més d’1,5 GB es rebutja. Apareix un avís a partir de 200 MB i una advertència de memòria a partir d’1 GB. En mòbils, tauletes i ordinadors amb 4 GB de memòria o menys, l’advertència comença als 80 MB.</td></tr>
             <tr><th scope="row">Formats</th><td data-h="Límit">IFC2x3, IFC4, IFC4x1 i IFC4x3, com a .ifc o dins d’un .ifczip o un .zip.</td></tr>
             <tr><th scope="row">Regles</th><td data-h="Límit">44 en total, 25 activades per defecte. La severitat i els llindars es poden canviar regla per regla.</td></tr>
             <tr><th scope="row">IDS</th><td data-h="Límit">IDS 1.0 amb les seves sis facetes. Les restriccions totalDigits, fractionDigits i whiteSpace no es llegeixen. Es llisten fins a 200 elements que fallen per especificació.</td></tr>
@@ -733,7 +733,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Preguntes</h2>
         <div class="faq">
           <div><h3>El fitxer IFC es puja a un servidor?</h3><p>No. El fitxer el llegeix codi que s’executa a la pestanya del teu navegador. Del navegador només en surten estadístiques d’ús anònimes (mida del fitxer i nombre d’elements, mai el contingut) i els enllaços per compartir que creïs tu.</p></div>
-          <div><h3>Quines versions d’IFC llegeix?</h3><p>IFC2x3, IFC4, IFC4x1 i IFC4x3, com a fitxers .ifc o dins d’arxius .ifczip i .zip. Els fitxers de 2 GB o més es rebutgen.</p></div>
+          <div><h3>Quines versions d’IFC llegeix?</h3><p>IFC2x3, IFC4, IFC4x1 i IFC4x3, com a fitxers .ifc o dins d’arxius .ifczip i .zip. Els fitxers de més d’1,5 GB es rebutgen.</p></div>
           <div><h3>Substitueix una eina de detecció de col·lisions?</h3><p>No. Les regles de col·lisió comparen caixes contenidores dins d’un sol model i estan desactivades per defecte. Troben solapaments evidents abans que enviïs un model; la coordinació entre disciplines necessita una eina de col·lisions.</p></div>
           <div><h3>Puc comprovar un model contra els meus propis requisits?</h3><p>Sí. Carrega un fitxer IDS 1.0, o parteix d’un dels set conjunts de requisits ja preparats (lliurament ISO 19650, LOD 200 i LOD 400, traspàs COBie i d’altres). També pots muntar un perfil de validació amb els teus patrons de nomenclatura i els teus conjunts de propietats obligatoris.</p></div>
           <div><h3>Puc corregir els errors i tornar a exportar l’IFC?</h3><p>Els GlobalId i els noms es poden corregir automàticament; els noms, les descripcions i els valors de propietat es poden editar a mà, amb l’opció de desfer. L’exportació torna a escriure l’IFC amb aquests canvis. La geometria i les relacions no es poden editar.</p></div>
@@ -754,7 +754,6 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/ca/registre-requisits-licitacio/">Registre de requisits de licitació</a></li>
           <li><a href="/ca/cde-lleuger-estudi-bim/">CDE lleuger per a estudis petits</a></li>
           <li><a href="/ca/fluxos-plantilles-client-bim/">Fluxos i plantilles BIM per client</a></li>
-          <li><a href="/ca/blog/solibri-alternative/">Solibri o un validador al navegador: la comparació llarga</a></li>
           <li><a href="/ca/fix/">Corregir errors d’IFC</a></li>
           <li><a href="/ca/preus/">Preus</a></li>
         </ul>

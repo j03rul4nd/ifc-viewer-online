@@ -16,7 +16,10 @@
     "searchPerson": "marta",
     "searchFeature": "质量关卡",
     "roleName": "项目经理",
-    "taskLine": "检查风管 @pau #mep 明天"
+    "taskLine": "检查风管 @pau #mep 明天",
+    "issueTitle": "风管：净高 2.65 m，要求 2.70 m",
+    "issueText": "示例问题。模型中测得的净高：2.65 m。",
+    "issueTo": "结构"
   },
   "ui": {
     "8 requirements": "需求 8 条",
@@ -293,6 +296,37 @@
         "weekly": "周报自动生成",
         "real": "基于真实数据：评分、模型、问题",
         "approve": "你审批后，以客户的语言发出"
+      }
+    },
+    "ifc-clear-height-under-duct": {
+      "title": "净高：点一下楼板",
+      "hook": "风管下面\n*还剩多高？*",
+      "cta": "打开免费查看器",
+      "tagline": "",
+      "beats": {
+        "under": "点一下：*2.65 m*",
+        "beside": "旁边：*3.90 m*",
+        "rule": "量到上方\n*第一个构件为止*"
+      }
+    },
+    "ifc-steel-profile-row-to-pieces": {
+      "title": "从钢材明细行到构件",
+      "hook": "HEA300\n*真的都是柱子吗？*",
+      "cta": "打开免费查看器",
+      "tagline": "",
+      "beats": {
+        "columns": "*18 根柱*，9.5 t",
+        "rafters": "IPE400：*18 根梁*，14.4 t"
+      }
+    },
+    "ifc-bcf-issue-back-to-view": {
+      "title": "BCF 问题带你回到原视图",
+      "hook": "那个问题\n*在哪里？*",
+      "cta": "打开免费查看器",
+      "tagline": "",
+      "beats": {
+        "view": "同一视图，\n*同一尺寸*",
+        "works": "支持\n*BCF 2.1* 和 *3.0*"
       }
     }
   },

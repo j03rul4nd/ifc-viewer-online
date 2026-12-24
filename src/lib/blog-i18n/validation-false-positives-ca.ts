@@ -93,10 +93,8 @@ const T: FalsePositivesText = {
   relErrors: 'Els errors de validació que sí que són reals i com corregir cadascun.',
   relIds: 'IDS, per comprovar els requisits del teu projecte a més de l\'esquema.',
   toolWhy: 'Valida un model IFC 4.3 o civil al navegador, sense pujar-lo.',
-  fig1Alt: "La mostra IFC 4.3 Infra-Bridge de buildingSMART al navegador, amb emplaçaments, ponts (IfcBridge) i parts de pont (IfcBridgePart) a l'arbre espacial en lloc d'edificis i plantes",
-  fig1Caption: "Instal·lacions com a estructura espacial: a la mostra de pont de buildingSMART, IfcBridge i IfcBridgePart pengen dels emplaçaments, sense cap IfcBuilding per als ponts.",
-  fig2Alt: "Validació de la mostra de pont IFC4X3 al navegador: puntuació 96, cap error, 17 avisos per noms duplicats, context detectat Pont i esquema IFC4X3",
-  fig2Caption: "Llegit en un pont IFC 4.3 real: cap error, puntuació 96. El que queda són 17 noms duplicats com a avisos i 3 notes sobre contenidors com a informació.",
+  fig2Alt: "Pont ferroviari de l'exemple IFC4X3 de buildingSMART al costat de la revisió: puntuació 96, 0 errors, 17 avisos, 3 notes",
+  fig2Caption: "Un fitxer de pont vàlid obté 96 sense errors. Els 17 avisos són noms repetits i les 3 notes, elements dels quals convé revisar el contenidor: coses per llegir, no motius per rebutjar-lo.",
 }
 
 export const FALSE_POSITIVES_POSTS_CA: BlogPost[] = buildFalsePositivesPosts(T)
