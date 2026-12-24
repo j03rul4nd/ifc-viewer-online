@@ -39,8 +39,21 @@ const DEFAULT_WEIGHTS: Record<string, number> = { error: 3, warning: 1, info: 0.
  * so the score does not jump when the error first appears.
  */
 const FILE_ERROR_WEIGHTS: Record<string, number> = { RULE_NO_GEOMETRY: 60 }
-const fileErrorPenalty = (issue: ValidationIssue): number =>
-  FILE_ERROR_WEIGHTS[issue.ruleId] * Math.min(1, Math.max(0, 2 * (issue.shapelessShare ?? 1) - 1))
+
+/** How the message about a file with no shape at all begins; the partial one starts with its count. */
+export const NO_SHAPE_AT_ALL = 'No element in this file has a 3D shape'
+
+/**
+ * The file-level penalty, or null when the issue is not such an error or its
+ * share got lost on the way: a partial finding is never taken for an empty file,
+ * it counts as an ordinary error of its category instead.
+ */
+function fileErrorPenalty(issue: ValidationIssue): number | null {
+  const weight = FILE_ERROR_WEIGHTS[issue.ruleId]
+  if (!weight || issue.severity !== 'error' || issue.globalId !== null) return null
+  const share = issue.shapelessShare ?? (issue.message.startsWith(NO_SHAPE_AT_ALL) ? 1 : null)
+  return share === null ? null : weight * Math.min(1, Math.max(0, 2 * share - 1))
+}
 
 // Exported for the score↔metadata contract test (quality-score.test.ts).
 export const __scoreWeights = { CATEGORY_WEIGHTS, DEFAULT_WEIGHTS } as const
@@ -73,9 +86,10 @@ export function explainQualityScore(result: Pick<ValidationResult, 'issues'>): S
   const counts = new Map<string, Record<string, number>>()
   const fileErrors = new Map<string, { count: number; penalty: number }>()
   for (const issue of result.issues) {
-    if (issue.severity === 'error' && issue.globalId === null && FILE_ERROR_WEIGHTS[issue.ruleId]) {
+    const filePenalty = fileErrorPenalty(issue)
+    if (filePenalty !== null) {
       const seen = fileErrors.get(issue.ruleId)
-      fileErrors.set(issue.ruleId, { count: (seen?.count ?? 0) + 1, penalty: Math.max(seen?.penalty ?? 0, fileErrorPenalty(issue)) })
+      fileErrors.set(issue.ruleId, { count: (seen?.count ?? 0) + 1, penalty: Math.max(seen?.penalty ?? 0, filePenalty) })
       if (!counts.has(issue.ruleId)) counts.set(issue.ruleId, {})
       continue
     }

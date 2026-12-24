@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { IfcAPI, IFCRELAGGREGATES } from 'web-ifc'
 import { ruleNoGeometry } from './validator-no-geometry'
+import { parseValidationResultMsg, parseValidatorMsg } from '../lib/worker-schemas'
 import { calculateQualityScore, explainQualityScore } from '../lib/quality-score'
 import { DEFAULT_RULES, VALIDATION_PROFILES } from '../types'
 import type { ValidationIssue } from '../types'
@@ -216,6 +217,39 @@ describe('the score', () => {
     expect(issues.filter((i) => i.severity === 'warning' && i.globalId)).toHaveLength(warnings)
     expect(calculateQualityScore({ issues })).toBe(score)
     if (errors && warnings) expect(issues[0].message).toContain(`${n} of ${total} elements have no 3D shape: ${n} IfcWall.`)
+  })
+  /** What the app does with a worker's issues: parse each batch, then the merged result. */
+  const throughTheApp = (issues: ValidationIssue[]): ValidationIssue[] => {
+    const partial = parseValidatorMsg(structuredClone({ type: 'partial', id: 'r', ruleId: 'RULE_NO_GEOMETRY', issues, progress: 50, status: 'ok' }))
+    if (!partial.ok || partial.data.type !== 'partial') throw new Error('partial message rejected')
+    const merged = parseValidationResultMsg({
+      issues: partial.data.issues, stats: { total: issues.length, errors: 0, warnings: 0, info: 0, byRule: {} }, durationMs: 1,
+    })
+    if (!merged.ok) throw merged.error
+    return merged.data.issues as ValidationIssue[]
+  }
+  it.each([[11, 20, 94], [15, 20, 70], [75, 100, 70], [20, 20, 40]])('%i of %i: the score, %i, survives the parse the app does', (n, total, score) => {
+    const issues = missing(n, total)
+    const parsed = throughTheApp(issues)
+    expect(parsed).toEqual(issues)
+    expect(calculateQualityScore({ issues })).toBe(score)
+    expect(calculateQualityScore({ issues: parsed })).toBe(score)
+  })
+  it('a lost share is not read as an empty file, and an empty file stays one', () => {
+    const lose = (issues: ValidationIssue[]) => issues.map(({ shapelessShare: _, ...i }) => i as ValidationIssue)
+    // An ordinary error (4) plus the 15 warnings.
+    expect(calculateQualityScore({ issues: lose(missing(15, 20)) })).toBe(92)
+    expect(calculateQualityScore({ issues: lose(missing(20, 20)) })).toBe(40)
+  })
+  it('a whole made of shaped parts is out of both numbers', () => {
+    const walls = Array.from({ length: 20 }, (_, i) => wall('IFC4', 1000 + i))
+    const shaped = Array.from({ length: 10 }, (_, i) => wall('IFC4', 2000 + i, BODY))
+    const wholes = shaped.flatMap((_, i) => [el(3000 + i, 'IFCSTAIR', '$', ',$'), aggregates(4000 + i, 3000 + i, [2000 + i])])
+    const plain = check('IFC4', [...walls, ...shaped]), decomposed = check('IFC4', [...walls, ...shaped, ...wholes])
+    for (const issues of [plain, decomposed]) {
+      expect(issues[0].message).toContain('20 of 30 elements')
+      expect(calculateQualityScore({ issues })).toBe(80)
+    }
   })
   it.each([4, 5, 40])('more elements without a shape never raise the score (%i elements)', (total) => {
     let last = 100

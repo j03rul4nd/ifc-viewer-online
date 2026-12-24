@@ -22,6 +22,7 @@ import {
 } from 'web-ifc'
 import type { ValidationIssue } from '../types'
 import { ifcClassNameFromCode } from '../lib/ifc-type-names'
+import { NO_SHAPE_AT_ALL } from '../lib/quality-score'
 
 /** Raw STEP argument: a reference is { type: 5, value: id }; a list is an array; $ is null. */
 type Arg = { type?: number; value?: unknown } | Arg[] | null | undefined
@@ -148,7 +149,6 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
     for (const child of partsOf(id)) if (!covered.has(child)) { covered.add(child); below.push(child) }
   }
   const uncovered = missing.filter((m) => !covered.has(m.id))
-  expected -= missing.length - uncovered.length
 
   const partsHaveShape = (root: number): boolean => {
     const seen = new Set([root])
@@ -161,7 +161,9 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
     }
     return false
   }
+  // Such a whole is out of both numbers too: its parts already count.
   const found = uncovered.filter((m) => !partsHaveShape(m.id))
+  expected -= missing.length - found.length
   if (found.length === 0) return []
 
   // Openings and other features cut or mark an element; alone they show nothing.
@@ -173,7 +175,7 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
     return [{
       id: crypto.randomUUID(), ruleId: 'RULE_NO_GEOMETRY', severity: 'error',
       expressId: 0, globalId: null, ifcClass: 'IfcProject', elementName: '(model)',
-      message: `No element in this file has a 3D shape (${expected} checked), so there is no element to draw. Export it again with 3D geometry, or ignore this if the file is meant to carry data only.`,
+      message: `${NO_SHAPE_AT_ALL} (${expected} checked), so there is no element to draw. Export it again with 3D geometry, or ignore this if the file is meant to carry data only.`,
       path: [], autoFixable: false, shapelessShare: 1,
     }]
   }
