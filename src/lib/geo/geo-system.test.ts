@@ -47,13 +47,16 @@ vi.mock('./basemap-engine', () => ({
 // The far city starts a worker and reads a TileJSON; neither belongs in a test
 // of the map's own lifecycle.
 
+const fakeCells = { cells: 0, log: [] as string[] }
 vi.mock('./city-lod', () => ({
   createCityLod: () => ({
+    hold: () => { fakeCells.log.push('hold') }, release: () => { fakeCells.log.push('release') },
+    settled: async () => { fakeCells.log.push('settled') },
     group: new THREE.Group(),
     setSource: vi.fn(), setExclude: vi.fn(), setTone: vi.fn(), setBudget: vi.fn(),
     setStreets: vi.fn(), setOwnedStreets: vi.fn(), streetTint: new THREE.Color(),
     update: vi.fn(), dispose: vi.fn(), contextRestored: vi.fn(), changing: () => false,
-    stats: () => ({ cells: 0, mid: 0, far: 0, farTiles: 0, triangles: 0, streetTriangles: 0, buildings: 0, inFlight: 0, bytes: 0, wanted: 0, lastError: null }),
+    stats: () => ({ cells: fakeCells.cells, mid: 0, far: 0, farTiles: 0, triangles: 0, streetTriangles: 0, buildings: 0, inFlight: 0, bytes: 0, wanted: 0, lastError: null }),
   }),
 }))
 vi.mock('./basemap/tilejson', () => ({ loadTileJson: () => Promise.reject(new Error('offline in tests')) }))
@@ -1090,6 +1093,27 @@ describe('geo-system · scene build pipeline', () => {
     expect(builds).toHaveLength(1)
     expect(buildingsIn(f.scene)).toBeDefined()
     geo.dispose()
+  })
+
+  it('stands the first district up in one go where the far city drew it, and only then', async () => {
+    fakeCells.cells = 4
+    fakeCells.log.length = 0
+    const f = makeFixture()
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, PROVIDER)
+    const seen: string[] = []
+    geo.setSceneReportCallback((r) => { seen.push(`${r.phase}:${buildingsIn(f.scene) ? 'up' : 'not yet'}`) })
+    try {
+      expect((await geo.setBuildings(true)).status).toBe('ready')
+      expect(fakeCells.log).toEqual(['hold', 'settled', 'release'])
+      expect(seen.filter((s) => s.startsWith('building'))).not.toContain('building:up')
+      expect(seen[seen.length - 1]).toBe('ready:up')
+      // A later build replaces what stands: the cells have nothing to step aside from.
+      geo.setContextTone('neutral')
+      await geo.settled()
+      expect(fakeCells.log).toHaveLength(3)
+      expect(buildingsIn(f.scene)).toBeDefined()
+    } finally { fakeCells.cells = 0; geo.dispose() }
   })
 
   it('switches a layer off on the spot, without rebuilding the others', async () => {
