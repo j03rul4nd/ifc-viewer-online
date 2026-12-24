@@ -16,7 +16,7 @@ Batch 2, wave 4 (05:40, 24 Dec). Round 1 of the reviewers is over: understood 2/
 
 | Agent | Where | What | State |
 |---|---|---|---|
-| ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos`, 3473 | Text and state test of every screen (`TEXTOS.md`) | running |
+| ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos` | Text and state test: 142 screens × 10 languages × 5 widths (`scripts/round-texts/run.mjs`) | done, merged, its list put right |
 | a0731b24a7ea17913 | `-ronda-a`, `wip/ronda-guardado` | Storage: a copy on the disk of each list, versions that lost something are completed, honest backups | done, merged |
 | aac58e0c6c0ddb5e7 | `-ronda-d`, `wip/ronda-conversacion` | The conversation with each person, both ways | done, merged |
 | me | this branch | What the breaker found false: fixed without proof, empty data by count, crossings that grow, half files, wrong units, undo that took an answer | done, walked with the altered files (scratchpad `rev/ifc`, script `me/trap.mjs`) |
@@ -55,10 +55,14 @@ Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file 
 Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): home, home in Spanish, blog, pricing, workspace and round link open without errors and load no file of La Ronda (only the "not available" page of the link). Ordinary viewer: opens two models, validates, searches for clashes and compares two versions, without errors. Not checked: real sign-in (no key here). To repeat before asking to merge.
 
 ## Next
-1. Merge texts when it reports, **in `-ronda-a` and not here** (3470 must work at every moment; a merge with conflicts left it broken some minutes on 24 Dec); look at the sheets. Then whole suite, build, switch-off checks, speed on the build.
+1. On the merged branch: build, switch-off checks (home, open IFC, validate, compare, clashes, blog, pricing, sign-in, workspace), speed on the build. The tests outside the workspace passed on 24 Dec at 06:50 (12,452).
 2. Round 2 of the reviewers (first-timer, breaker, design eye), at most four rounds. For the design round: say which project a file with another name goes to; the long link looks like spam.
 3. Then E, F and the exam.
 4. By hand and not seen yet: review on a phone and in dark, two tabs deciding at once with a half-written reason, a version that arrives while another is reviewed.
+
+## Small, seen and not done
+- Italian: "Attività" for Tasks and for Activity. It is in the locale of the whole app, not of La Ronda: for a PR of its own.
+- The texts test ran whole at 305ac32ce; since then only the changed screens were looked at again. Whole again before the exam.
 
 ## Decisions taken without asking (easy to change)
 - **The copy on the disk also works with the switch off** (24 Dec): today the workspace loses the last half minute when the browser dies (24 of 24), and the round stands on the same lists. Two ways of saving the same list would be worse. To say it to Joel before any merge: with the switch off this does change, for the better. Not covered: `ifc-ws-*` lists and client pages; an older app that writes right after a kill wins.
