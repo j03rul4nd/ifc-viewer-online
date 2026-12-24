@@ -51,11 +51,14 @@ import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAc
 import { longDay } from './dates'
 import { isRoundOn } from '../../lib/workspace/round/flag'
 import { RoundContext, useRoundOn } from './sections/round/on'
+import { holdDrops } from './sections/round/early'
 import KeptNotices from './sections/projects/KeptNotices'
 export { recover } from '../../lib/workspace/keep/keep'
 
 /** La Ronda (docs/VERSION_ROUND.md): behind its switch, and not even loaded with it off. */
 const RoundShell = lazy(() => import('./sections/round/Shell'))
+/** In its place until it is loaded: what is dropped meanwhile waits for it. */
+function RoundComing() { useEffect(holdDrops, []); return null }
 
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace`
@@ -366,7 +369,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
           )}
           <KeptNotices />
           {body}
-          {rounds && <Suspense fallback={null}><RoundShell /></Suspense>}
+          {rounds && <Suspense fallback={<RoundComing />}><RoundShell /></Suspense>}
         </main>
       </div>
 
