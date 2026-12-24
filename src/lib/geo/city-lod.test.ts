@@ -107,6 +107,26 @@ describe('city-lod: cells arriving', () => {
     expect(city.stats().cells).toBe(cells)
   })
 
+  it('held, a new box changes nothing on screen until release puts everything up at once', () => {
+    settle()
+    const before = [...city.group.children]
+    const { cells } = city.stats()
+    const asked = sent.length
+    city.hold()
+    city.setExclude({ minNx: -2e-5, maxNx: 2e-5, minNy: -2e-5, maxNy: 2e-5 })
+    settle()
+    const again = sent.slice(asked)
+    expect(again.length).toBeGreaterThan(1)
+    // Asked for once each, however long they wait.
+    expect(new Set(again.map(at)).size).toBe(again.length)
+    expect([...city.group.children]).toEqual(before)
+    city.release()
+    expect(city.stats().cells).toBe(cells)
+    expect(city.group.children.filter((c) => !before.includes(c)).length).toBe(again.length)
+    frame(200)
+    expect(sent.length).toBe(asked + again.length)
+  })
+
   it('finds a building along a ray, and not beside it', () => {
     reply!(answer(sent[0].id))
     frame()
