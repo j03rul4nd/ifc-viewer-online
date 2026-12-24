@@ -18,7 +18,7 @@ const FEW = 4, NUMBERS = 6
 /** One more in sight takes no more room than a button that says "1 more". */
 const cutAt = (n: number, max: number): number => (n > max + 1 ? max : n)
 const PROGRAM: Record<Program, string> = { revit: 'Revit', archicad: 'Archicad', tekla: 'Tekla', allplan: 'Allplan', civil3d: 'Civil 3D' }
-const dayText = (d: string, lang: string): string => new Date(`${d}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
+export const dayText = (d: string, lang: string): string => new Date(`${d}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
 
 /** What the guides say of a rule: as heavy as ten of these pages, so it comes after, or when it is asked for. */
 export type Guide = (rule: string, lang: string) => { summary: string; tools: Partial<Record<Program, string>> } | undefined

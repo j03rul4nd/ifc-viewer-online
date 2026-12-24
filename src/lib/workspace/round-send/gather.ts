@@ -3,8 +3,6 @@
 // model, the start of its file (which program made it) and its problems. What
 // is not here is simply not in the sheet.
 
-import { parseIds } from '../../ids/ids-parser'
-import type { IdsFacet, IdsValue } from '../../ids/ids-types'
 import { readStepStart } from '../../ifc-authoring-tool'
 import { localCdeStore } from '../cde/store'
 import { originStream, wordsOf, type Issue } from '../issues/model'
@@ -15,7 +13,10 @@ import { runOf } from '../decide/open'
 import { endsOf, idsIn, joined, pairOf, streamsOf } from '../round-clash/pairs'
 import { getRound, getSnapshot } from '../round/store'
 import type { Round } from '../round/types'
-import { elementsOf, namesLost, programOf, type Asked, type Known, type KnownModel } from './known'
+import { asksOf } from './requirements'
+import { elementsOf, namesLost, programOf, type Known, type KnownModel } from './known'
+
+export { asksOf }
 
 const START = 64 * 1024
 
@@ -59,24 +60,5 @@ async function depthsOf(p: Project, issues: readonly Issue[], models: ReadonlyMa
     const m = i.clash.pairs.reduce((x, pair) => { const two = endsOf(pair); return Math.max(x, by.get(pair) ?? (two && by.get(joined(id(two[0]), id(two[1])))) ?? 0) }, 0)
     if (m) out.set(i.guid, { m, label: last.label })
   }
-  return out
-}
-
-const exact = (v: IdsValue | undefined): string => (v && 'simpleValue' in v ? v.simpleValue : '')
-function fieldOf(f: IdsFacet): string {
-  if (f.kind === 'property') return [exact(f.propertySet), exact(f.baseName)].filter(Boolean).join('.')
-  return f.kind === 'attribute' ? exact(f.name) : f.kind === 'classification' ? exact(f.system) : ''
-}
-/** The requirements of the project, by the name their problems carry. */
-export function asksOf(p: Pick<Project, 'check'>): Map<string, Asked> {
-  const out = new Map<string, Asked>()
-  if (p.check.kind !== 'ids') return out
-  try {
-    for (const s of parseIds(p.check.xml).specifications) {
-      const had = out.get(`ids:${s.name}`), need = s.requirements.filter((r) => r.cardinality === 'required').map((r) => fieldOf(r.facet)).filter(Boolean)
-      // Two with one name cannot be told apart in the list of problems.
-      out.set(`ids:${s.name}`, had ? { need: [...new Set([...had.need, ...need])], want: '' } : { need, want: (s.instructions || s.description || '').trim() })
-    }
-  } catch { /* the list goes without them */ }
   return out
 }

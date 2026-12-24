@@ -50,7 +50,7 @@ const MORE: Record<string, (v: unknown) => boolean> = {
   severityOverrides: byKey((v, k) => RULE.test(k) && SEVERITIES.includes(v)), thresholds: byKey((v) => typeof v === 'number' && Number.isFinite(v) && v > 0),
 }
 /** All of it or nothing: with a piece left out it would be checked with other rules, and nobody would hear. */
-const readMore = (v: unknown): Partial<RulesConfig> | null => (v === undefined ? {} : byKey((x, k) => Object.hasOwn(MORE, k) && MORE[k](x))(v) ? (v as Partial<RulesConfig>) : null)
+const readMore = (v: unknown): Partial<RulesConfig> | null => (v === undefined ? {} : byKey((x, k) => Object.keys(MORE).includes(k) && MORE[k](x))(v) ? (v as Partial<RulesConfig>) : null)
 
 export function readRules(x: unknown): OpenedRules {
   const v = x as Record<string, unknown> | null
