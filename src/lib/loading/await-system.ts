@@ -2,7 +2,7 @@
 // still downloading and the viewer is not on screen. IFC jobs already wait for
 // it (ifc-source); this is the same wait for the kinds that ask for a system.
 
-import type { JobContext } from './load-manager'
+import type { JobContext } from './types'
 
 const POLL_MS = 100
 
