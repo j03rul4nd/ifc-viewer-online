@@ -92,6 +92,8 @@ export interface StationForm {
   left: number[]
   /** Floor of the hall under the tracks. Its size is an estimate. */
   concourse: { from: number; to: number; floorZ: number; topZ: number; estimated: boolean } | null
+  /** No hall under the tracks, but height for one: a ground floor where no street passes. */
+  groundFloor: boolean
   /** A whole roof, or one over each platform. */
   roof: 'vault' | 'canopies' | 'none'
   /** How far the outline is from a mapped one. */
@@ -200,16 +202,17 @@ export function stationGroups(features: ReadonlyArray<OsmFeature>, toLocal: ToLo
     if (mine.reduce((m, x) => Math.max(m, x.m), 0) < MIN_STATION_M * 0.6) continue
     if (Math.max(0, ...grounded.map(beside)) > Math.max(...mine.map((x) => x.m))) continue
     p.used = true
-    const group: StationGroup = { id: p.f.id, platforms: [p.f], tracks: mine.map((x) => x.t.f) }
-    for (const q of platforms) {
+    const group: StationGroup = { id: p.f.id, platforms: [p.f], tracks: mine.map((x) => x.t.f) }, held = [p]
+    // From each platform on to the next across its tracks: a dozen side by side are one station.
+    for (let h = 0; h < held.length; h++) for (const q of platforms) {
       if (q.used) continue
-      const near = q.ring.filter((v) => distanceTo(v, p.ring, true) < 16).length
-      const shares = mine.some((x) => { let m = 0; const b = boxOf(q.ring).map((v, i) => v + (i < 2 ? -8 : 8)); walk(x.t.line, 4, b, (v, l) => { if (distanceTo(v, q.ring, true) < 9) m += l }); return m > 12 })
-      if (near < q.ring.length * 0.4 || !shares) continue
+      const from = held[h], beside = q.ring.filter((v) => distanceTo(v, from.ring, true) < 24).length
+      if (beside < q.ring.length * 0.4) continue
+      const along = (line: ReadonlyArray<V>, reach: number): number => { let m = 0; walk(line, 4, boxOf(q.ring).map((v, i) => v + (i < 2 ? -13 : 13)), (v, l) => { if (distanceTo(v, q.ring, true) < reach) m += l }); return m }
+      if (!tracks.some((t) => group.tracks.includes(t.f) && along(t.line, 13) > 12)) continue
       q.used = true
-      group.platforms.push(q.f)
-      const by = boxOf(q.ring).map((v, i) => v + (i < 2 ? -8 : 8))
-      for (const t of tracks) if (!group.tracks.includes(t.f)) { let m = 0; walk(t.line, 4, by, (v, l) => { if (distanceTo(v, q.ring, true) < 4) m += l }); if (m > 12) group.tracks.push(t.f) }
+      held.push(q); group.platforms.push(q.f)
+      for (const t of tracks) if (!group.tracks.includes(t.f) && along(t.line, 4) > 12) group.tracks.push(t.f)
     }
     out.push(group)
   }
@@ -221,8 +224,16 @@ export function markRaisedStations(features: ReadonlyArray<OsmFeature>): void {
   const first = features.find((f) => f.ring?.length)
   if (!first) return
   const o = first.ring![0], kx = 111_320 * Math.cos((o.lat * Math.PI) / 180)
-  for (const g of stationGroups(features, (p) => ({ x: (p.lon - o.lon) * kx, y: (p.lat - o.lat) * 111_132 }))) {
+  const plan = (p: LatLonPoint): V => ({ x: (p.lon - o.lon) * kx, y: (p.lat - o.lat) * 111_132 })
+  for (const g of stationGroups(features, plan)) {
     for (const f of [...(g.building ? [g.building] : []), ...g.platforms]) f.style.raisedStation = g.id
+    // A roof mapped over its platforms with no height is drawn with them, where they are.
+    const slabs = g.platforms.map((f) => f.ring!.map(plan))
+    if (!g.building) for (const f of features) {
+      if (f.kind !== 'building' || !f.style.openCanopy || !f.ring || !f.height.estimated || f.style.raisedStation) continue
+      const ring = f.ring.map(plan)
+      if (ring.filter((p) => slabs.some((q) => inRing(p, q) || distanceTo(p, q, true) < 4)).length > ring.length * 0.7) f.style.raisedStation = g.id
+    }
   }
 }
 
@@ -307,6 +318,8 @@ export function stationForm(
   for (const t of tracks) { const a = axisOf(t.line, inside); if (a.length && (!lead.length || a[a.length - 1].s > lead[lead.length - 1].s + 2)) lead = a }
   if (lead.length < 3 || lead[lead.length - 1].s < MIN_STATION_M) return null
   const sections = lead, N = sections.length
+  /** Platforms on their own may be a dozen abreast; an outline says how wide it is. */
+  const acrossM = outline ? MAX_BOX_M / 2 : 130
 
   // ── Tracks, by storey ───────────────────────────────────────────────────────
   interface Run { at: number[]; z: number[]; mid: number; layer: number; wired: boolean; system?: string; gauge?: number }
@@ -315,7 +328,7 @@ export function stationForm(
     const at: number[] = [], z: number[] = []
     let known = 0
     for (const s of sections) {
-      const where: number[] = [], c = cuts(s, t.line, false, MAX_BOX_M / 2, where)
+      const where: number[] = [], c = cuts(s, t.line, false, acrossM, where)
       // A line that comes back past the station is cut twice: the nearer one is ours.
       const d = c.length ? c.reduce((m, x) => (Math.abs(x) < Math.abs(m) ? x : m)) : NaN
       const l = Number.isFinite(d) ? levelAt(t.seg[where[c.indexOf(d)]], { x: s.x - s.uy * d, y: s.y + s.ux * d }) : null
@@ -367,7 +380,7 @@ export function stationForm(
       const right: number[] = [], left: number[] = []
       let from = -1, to = -1
       sections.forEach((s, i) => {
-        const c = cuts(s, q.ring, true)
+        const c = cuts(s, q.ring, true, acrossM)
         if (c.length < 2 || c[c.length - 1] - c[0] < 1.2) { if (from >= 0 && to < 0) to = i - 1; return }
         if (to >= 0) return
         if (from < 0) from = i
@@ -399,8 +412,10 @@ export function stationForm(
         band((i) => lo[i] - PLATFORM_REACH_M - room(i, -1), (i) => lo[i] - PLATFORM_REACH_M, false, true)
       }
     }
-    const right = sections.map((_, i) => Math.min(...lanes.map((l) => (Number.isFinite(l[i]) ? l[i] - 2.1 : Infinity)), ...platforms.map((p) => (i >= p.from && i <= p.to ? p.right[i - p.from] : Infinity))))
-    const left = sections.map((_, i) => Math.max(...lanes.map((l) => (Number.isFinite(l[i]) ? l[i] + 2.1 : -Infinity)), ...platforms.map((p) => (i >= p.from && i <= p.to ? p.left[i - p.from] : -Infinity))))
+    // A track that leaves before the end leaves the wall where it was.
+    const held = lanes.map(filled)
+    const right = sections.map((_, i) => Math.min(...held.map((l) => (Number.isFinite(l[i]) ? l[i] - 2.1 : Infinity)), ...platforms.map((p) => (i >= p.from && i <= p.to ? p.right[i - p.from] : Infinity))))
+    const left = sections.map((_, i) => Math.max(...held.map((l) => (Number.isFinite(l[i]) ? l[i] + 2.1 : -Infinity)), ...platforms.map((p) => (i >= p.from && i <= p.to ? p.left[i - p.from] : -Infinity))))
     return { railZ, platformZ, tracks: lanes, wired: storey.some((r) => r.wired), platforms, right: filled(right.map((v) => (Number.isFinite(v) ? v : NaN))), left: filled(left.map((v) => (Number.isFinite(v) ? v : NaN))) }
   })
 
@@ -427,7 +442,7 @@ export function stationForm(
   }
   return {
     id: group.id, name: group.building?.name ?? group.platforms.find((p) => p.name)?.name, building: group.building?.id,
-    sections, levels, right, left, concourse,
+    sections, levels, right, left, concourse, groundFloor: !concourse && ceiling - ground > 2.6 && ceiling - ground < 9,
     roof: outline ? 'vault' : 'canopies', confidence: outline ? 'mapped' : 'deduced',
   }
 }

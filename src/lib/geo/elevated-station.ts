@@ -16,6 +16,7 @@ import { geometryOf, Solids, solidsGeometry, type P3, type RGB } from './street-
 import { sampleProfile } from './vertical-network'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { Steps } from './steps'
+import { shelteredForms } from './station-platforms'
 import {
   inRing, stationForm, stationGroups, STREET_CLEAR_M, TRACK_DECK_M, type PlatformBand, type StationForm, type TrackLevel, type V,
 } from './station-form'
@@ -169,8 +170,10 @@ function drawPlatform(S: Sweep, lv: TrackLevel, band: PlatformBand, wells: Well[
     S.across(i, band.right[k], band.left[k], lv.railZ[i] - 0.8, lv.platformZ[i], side, EDGE)
     out.rail(S.p(i, band.right[k] + 0.3, 0).slice(0, 2) as [number, number], S.p(i, band.left[k] - 0.3, 0).slice(0, 2) as [number, number], lv.platformZ[i], lv.platformZ[i], 1.1, STEEL)
   }
-  if (!detailed) return
-  // Names and places on hanging signs, blank: the operator's own are not ours to draw.
+  if (detailed) drawSigns(S, lv, band, wells)
+}
+/** Names and places on hanging signs, blank: the operator's own are not ours to draw. */
+function drawSigns(S: Sweep, lv: TrackLevel, band: PlatformBand, wells: Well[]): void {
   for (let k = 5; k < band.to - band.from - 3; k += 8) {
     const i = band.from + k, d = (band.right[k] + band.left[k]) / 2, z = lv.platformZ[i] + 2.55
     if (wells.some((w) => i >= w.from - 1 && i <= w.to + 1)) continue
@@ -316,11 +319,12 @@ function drawCanopies(S: Sweep, glass: Solids, lv: TrackLevel, detailed: boolean
     for (let i = band.from + inset + 1; i < band.to - inset; i += 2) {
       const q = i - band.from, d = island ? (band.right[q] + band.left[q]) / 2 : band.trackRight ? band.left[q] - 0.25 : band.right[q] + 0.25
       rib(S, i, prof, K, 0.14, 0.26, STEEL)
-      S.block(i, d - 0.12, d + 0.12, lv.platformZ[i], lv.platformZ[i] + 3.4, 0.24, STEEL)
+      // A wide one has two rows, clear of the middle where people walk.
+      const spread = band.left[q] - band.right[q] > 9 ? (band.left[q] - band.right[q]) * 0.2 : 0
+      for (const e of island && spread ? [d - spread, d + spread] : [d]) S.block(i, e - 0.12, e + 0.12, lv.platformZ[i] - 0.1, lv.platformZ[i] + 3.45, 0.24, STEEL)
       if (detailed && i + 1 < band.to) S.flat(i, d + (island ? 0.9 : band.trackRight ? -1.4 : 1.2), d + (island ? 1.1 : band.trackRight ? -1.2 : 1.4), lv.platformZ[i] + 3.25, d + (island ? 0.9 : band.trackRight ? -1.4 : 1.2), d + (island ? 1.1 : band.trackRight ? -1.2 : 1.4), lv.platformZ[i + 1] + 3.25, LAMP, false)
     }
   }
-  drawSides(S, glass, lv, 1, detailed)
 }
 
 /** The hall between street and tracks: slab, glazed sides, closed ends. */
@@ -353,6 +357,29 @@ function drawConcourse(S: Sweep, glass: Solids, form: StationForm, detailed: boo
     S.block(i, m - w, m + w, top - 0.8, top - 0.12, 0.3, SIGN)
     S.block(i, m - w, m + w, top - 0.66, top - 0.58, 0.34, WHITE)
   }
+}
+
+/** A ground floor under low tracks: shops and doors where no street passes, open where one does. */
+function drawGroundFloor(S: Sweep, glass: Solids, form: StationForm, plan: StreetPlan): void {
+  const N = form.sections.length, lv = form.levels[0], G = new Sweep(form, glass)
+  const open = form.sections.map((s, i) => [0, 0.25, 0.5, 0.75, 1].some((t) => { const d = lv.right[i] + (lv.left[i] - lv.right[i]) * t; return !clearOfLanes(plan, { x: s.x - s.uy * d, y: s.y + s.ux * d }, 1.2) }))
+  for (let i = 0; i + 1 < N; i++) {
+    const j = i + 1
+    if (open[i] || open[j]) {
+      // The wall of the building beside the passage.
+      for (const [at, o, s] of [[i, open[i], 1], [j, open[j], -1]] as const) if (!o) S.across(at, lv.right[at], lv.left[at], form.sections[at].groundZ - 0.5, lv.railZ[at] - TRACK_DECK_M, s as 1 | -1, CONCRETE)
+      continue
+    }
+    for (const [d0, d1, s] of [[lv.left[i], lv.left[j], 1], [lv.right[i], lv.right[j], -1]] as const) {
+      const g0 = form.sections[i].groundZ, g1 = form.sections[j].groundZ, t0 = lv.railZ[i] - TRACK_DECK_M, t1 = lv.railZ[j] - TRACK_DECK_M
+      S.wall(i, d0, d1, t0 - 0.9, t0, t1 - 0.9, t1, s, CONCRETE)
+      S.wall(i, d0 - s * 0.25, d1 - s * 0.25, g0 - 0.5, g0 + 0.35, g1 - 0.5, g1 + 0.35, s, CONCRETE)
+      if (i % 4 === 3) S.wall(i, d0 - s * 0.2, d1 - s * 0.2, g0, t0 - 0.9, g1, t1 - 0.9, s, PANEL)
+      else G.wall(i, d0 - s * 0.25, d1 - s * 0.25, g0 + 0.35, t0 - 0.9, g1 + 0.35, t1 - 0.9, s, GLASS)
+      S.block(i, d0 - 0.28, d0 + 0.28, g0 - 0.5, t0, 0.5, CONCRETE)
+    }
+  }
+  for (const [i, s] of [[0, -1], [N - 1, 1]] as const) if (!open[i]) S.across(i, lv.right[i], lv.left[i], form.sections[i].groundZ - 0.5, lv.railZ[i] - TRACK_DECK_M, s, CONCRETE)
 }
 
 /** Ways up from the pavement that nobody mapped: a stair and a lift on each side of the street. */
@@ -471,7 +498,7 @@ export function buildRaisedStationsSliced(
   return runSliced(raisedStationSteps(features, opts), slice)
 }
 
-export function* raisedStationForms(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions): Steps<StationForm[]> {
+export function* raisedStationForms(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions): Steps<{ raised: StationForm[]; grade: StationForm[] }> {
   const L = localFrame(opts), groups = stationGroups(features, L.toLocal), samplers = new Map<string, ReturnType<typeof sampleProfile> | null>()
   const levelAt = (id: string, p: V): { z: number; groundZ: number } | null => {
     let s = samplers.get(id)
@@ -499,12 +526,13 @@ export function* raisedStationForms(features: ReadonlyArray<OsmFeature>, opts: S
     })
     if (form && !form.sections.some((s) => L.excluded(s))) out.push(form)
   }
-  return out
+  yield
+  return { raised: out, grade: shelteredForms(features, L.toLocal, levelAt).filter((f) => !f.sections.some((s) => L.excluded(s))) }
 }
 
 export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions & { quality?: string }): Steps<RaisedStationLayer | null> {
-  const forms = yield* raisedStationForms(features, opts)
-  if (!forms.length) return null
+  const { raised: forms, grade } = yield* raisedStationForms(features, opts)
+  if (!forms.length && !grade.length) return null
   const L = localFrame(opts), detailed = opts.quality !== 'simple'
   const solids = new Solids(), glass = new Solids(), ranges: RaisedStationLayer['ranges'] = []
   const groundAt = (p: V): number => L.groundM(p)
@@ -527,10 +555,25 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
     })
     yield
     if (form.concourse) drawConcourse(S, glass, form, detailed)
+    if (form.groundFloor) drawGroundFloor(S, glass, form, plan)
     drawColumns(S, form, plan)
-    if (form.roof === 'vault') drawVault(S, glass, form, top, detailed); else if (form.roof === 'canopies') drawCanopies(S, glass, top, detailed)
+    if (form.roof === 'vault') drawVault(S, glass, form, top, detailed); else { drawCanopies(S, glass, top, detailed); drawSides(S, glass, top, 1, detailed) }
     for (const st of streetStairs(form, plan, groundAt, steps)) if (!L.excluded(st.foot)) drawStreetStair(solids, glass, st, groundAt, detailed)
     ranges.push({ start: from, end: solids.pos.length / 3, id: form.building ?? form.id })
+  }
+  // Platforms on the ground keep their slab; only the roof was missing.
+  for (const form of grade) {
+    yield
+    const from = solids.pos.length / 3, S = new Sweep(form, solids)
+    drawCanopies(S, glass, form.levels[0], detailed)
+    if (detailed) drawSigns(S, form.levels[0], form.levels[0].platforms[0], [])
+    ranges.push({ start: from, end: solids.pos.length / 3, id: form.id })
+  }
+  // A soffit is seen by light off the ground, which no lamp of the scene stands for:
+  // lit as if it looked up, and darkened (as in road-structures).
+  for (const s of [solids, glass]) for (let i = 0; i < s.nor.length; i += 3) if (s.nor[i + 2] < -0.6) {
+    s.nor[i] = 0; s.nor[i + 1] = 0; s.nor[i + 2] = 1
+    for (let k = 0; k < 3; k++) if (s.col[i + k] < 1.5) s.col[i + k] *= 0.6
   }
   const group = L.group('osm-raised-stations')
   group.userData.approximate = true
