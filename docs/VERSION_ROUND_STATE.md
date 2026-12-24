@@ -43,8 +43,8 @@ Joel has no photos or site files: use the list and look for more without asking.
 
 **Running:**
 - Exam of steps 2 to 4 by somebody new, on the fixed copy at **3477** (scratchpad `paso4`, pid in `paso4.pid`; browser 3487; report `rev-junto/walk.md`; what each case has on purpose: `rev-junto-truth.txt`, do not show it).
-- The invented station (`ronda-avances/modelos/estacion-pequena`) is **paused** at 19 of 58 pictures: `python3 hacer.py` goes on, `comprobar.py --detalle` checks. Its agent waits for my word.
-- **The chat "Menú y login" asked for the computer** (8 GB, price build). Nothing heavy of mine until it says that it is done: no types, build, Blender nor new browser.
+- The invented station (`ronda-avances/modelos/estacion-pequena`) is being drawn again by a background command of mine (`hacer.py`, then `comprobar.py --detalle`; logs `hacer.log` and `comprobar.log` in the scratchpad). If it is cut, run it again: it skips what is drawn. Its agent has finished.
+- The chat "Menú y login" has its build done and gave the computer back. **main is `b32d6118b`** (price per company, PR #1027), and it says that it is in production. My branches start from `e5293b7c1`: bring main before asking for any merge; 18 files changed in both. That chat works on `feat/heavy-ifc-500` (browser converter, `cf-jobs`, `hp-server`): tell it before touching those.
 
 **Step 5, left:** types of `-4` since `85df170ce`; walk the station in the browser (the walk, the stack and the report have not been seen on screen yet); measure `SAME` in `stops.ts` with its pictures (it is a guess now); write `station-walks.fixture.ts` again if `esperado.json` changes; dark and phone; a project with no version at all; offline trip *checked*; then push `-4` and its draft PR over `-3`.
 
