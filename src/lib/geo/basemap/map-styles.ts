@@ -710,8 +710,18 @@ const LAND_LIGHT: Partial<Palette> = {
   aeroway: '#c5c5c8', building: '#c4c1bb', buildingOutline: '#b3afa8',
   wood: '#b6c4aa', grass: '#c2cdb6', park: '#bbc9af', cemetery: '#c0cab7', pitch: '#b5c6a9', sand: '#d8d0bb',
 }
+/**
+ * After dark it goes the other way. The flat night map is nearly black, and where a
+ * courtyard or a verge has nothing mapped on it that black showed between lit
+ * paving as a hole in the ground. Unlit ground, then: a step under the pavement.
+ */
+const LAND_NIGHT: Partial<Palette> = {
+  background: '#504d4a', residential: '#514e4b', commercial: '#534e4e', industrial: '#514f52', institutional: '#54504a',
+  aeroway: '#525257', building: '#4c4b4f', buildingOutline: '#5a595e',
+  wood: '#2c3f2d', grass: '#344a33', park: '#314731', cemetery: '#324231', pitch: '#304832', sand: '#5a5447',
+}
 const UNDER_SCENE_ROADS: Readonly<Partial<Record<MapStyleId, Partial<Palette>>>> = {
-  standard: { ...LAND_DAY, ...ASPHALT_DAY }, light: { ...LAND_LIGHT, ...ASPHALT_DAY }, minimal: ASPHALT_DAY, bim: ASPHALT_DAY, dark: ASPHALT_NIGHT,
+  standard: { ...LAND_DAY, ...ASPHALT_DAY }, light: { ...LAND_LIGHT, ...ASPHALT_DAY }, minimal: ASPHALT_DAY, bim: ASPHALT_DAY, dark: { ...LAND_NIGHT, ...ASPHALT_NIGHT },
 }
 
 const cache = new Map<MapStyleId, MapStyle>()
