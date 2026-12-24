@@ -6,6 +6,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus } from 'lucide-react'
 import { boundsOf, buildingOf, type Plan } from '../../../../lib/evidence/plan'
 import type { PlanPoint } from '../../../../lib/evidence/types'
+import { scaleBar } from '../../../../lib/evidence/ground'
+import type { Frame } from '../../../../lib/evidence/frame'
+import type { SiteMap } from '../../../../lib/evidence/types'
+import { resolveProvider } from '../../../../lib/geo/providers'
+import { wsLocale } from '../../i18n'
+import { groundSource } from '../../../../lib/evidence/ground-paint'
+import { useSceneTheme } from '../round/viewer/scene'
+import Ground, { type GroundState } from './Ground'
+import GroundPick from './GroundPick'
 import { useS } from './strings'
 
 export interface Mark { id: string; at: PlanPoint; deg: number | null; field: number; byHand: boolean; /** Metres it may be off; null, nobody knows. */ margin: number | null; label: string }
@@ -21,7 +30,7 @@ const cone = (x: number, y: number, deg: number, field: number, r: number): stri
   return `M${x.toFixed(1)} ${y.toFixed(1)}L${p(deg - half)}A${r} ${r} 0 ${field > 180 ? 1 : 0} 1 ${p(deg + half)}Z`
 }
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -31,6 +40,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   /** The way somebody went is being drawn: the finger does not move the plan. */
   walking?: boolean
   onWalk?: (path: PlanPoint[]) => void
+  /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void
   className?: string
 }) {
   const { t } = useS(), box = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<View | null>(null), [draft, setDraft] = useState<Placing | null>(null), [way, setWay] = useState<PlanPoint[]>([]), [pen, setPen] = useState<PlanPoint | null>(null)
@@ -39,7 +49,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
 
   const fit = (b: typeof bounds): View | null => (b && size.w && size.h ? { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, k: Math.min((size.w - 48) / Math.max(1, b.x1 - b.x0), (size.h - 48) / Math.max(1, b.y1 - b.y0)) } : null)
   /** It opens on the building; going away, all the land can be seen. */
-  const whole = useMemo(() => fit(buildingOf(plan)), [plan, size]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * 0.5 // eslint-disable-line react-hooks/exhaustive-deps
+  const whole = useMemo(() => fit(buildingOf(plan)), [plan, size]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * (base ? 0.01 : 0.5) // eslint-disable-line react-hooks/exhaustive-deps
   // Another floor of the same building keeps the place; the first time it is seen whole.
   const v = view ?? whole
   const X = (x: number): number => (x - v!.cx) * v!.k + size.w / 2, Y = (y: number): number => size.h / 2 - (y - v!.cy) * v!.k
@@ -48,7 +58,8 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   useEffect(() => { const el = box.current; if (!el) return; const on = (e: WheelEvent): void => { e.preventDefault(); const r = el.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)), e.clientX - r.left, e.clientY - r.top) }; el.addEventListener('wheel', on, { passive: false }); return () => el.removeEventListener('wheel', on) }, [zoom])
   useEffect(() => { setDraft(null); setWay([]); setPen(null); if (placing || walking) box.current?.focus({ preventScroll: true }) }, [placing, walking, plan])
 
-  const busy = placing || walking
+  const busy = placing || walking, dark = useSceneTheme() === 'dark', source = useMemo(() => { const p = base && frame ? resolveProvider(base.id) : null; return p && groundSource(p, dark) }, [base?.id, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
+  const middle = useMemo(() => { const b = buildingOf(plan); return b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : { x: 0, y: 0 } }, [plan]), bar = v && scaleBar(v.k)
   // The lines never move inside the picture: only its matrix does.
   const drawn = useMemo(() => {
     const L = plan.lines, parts = { thick: '', glass: '', thin: '' }, one = new Map<string, string>()
@@ -137,11 +148,13 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   return (
     <div ref={box} data-testid="site-plan" tabIndex={0} role="group" aria-label={walking ? t('Plan of {{floor}}. The arrows move the pen, Space leaves a corner there and Enter ends the walk.', { floor: plan.storey.name || '–' }) : placing ? t('Plan of {{floor}}. The arrows move the photo, Shift and the arrows turn it, Enter leaves it there.', { floor: plan.storey.name || '–' }) : t('Plan of {{floor}}', { floor: plan.storey.name || '–' })} onKeyDown={keys} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       className={`relative overflow-hidden touch-none select-none rounded-[10px] bg-[var(--surface)] border border-[var(--border)] ${placing || walking ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'} ${ring} ${className}`}>
+      {v && source && <Ground key={source.id} frame={frame!} source={source} opacity={base!.opacity} dark={dark} lang={wsLocale()} cx={v.cx} cy={v.cy} k={v.k} w={size.w} h={size.h} onState={setGround} />}
       {v && (
         <svg width={size.w} height={size.h} className="absolute inset-0 block">
           <defs><radialGradient id="site-fade" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={CONE * 1.35}><stop offset="0" stopColor="var(--accent)" stopOpacity=".55" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></radialGradient></defs>
           <g transform={matrix} fill="none" strokeLinecap="round" aria-hidden>
-            <path d={drawn.thin} stroke="var(--text-faint)" strokeWidth={0.7} vectorEffect="non-scaling-stroke" opacity={0.6} />
+            {source && <path d={drawn.thick + drawn.glass} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.8} />}
+            <path d={drawn.thin} stroke={source ? 'var(--text-dim)' : 'var(--text-faint)'} strokeWidth={0.7} vectorEffect="non-scaling-stroke" opacity={0.6} />
             <path d={drawn.glass} stroke="var(--text-dim)" strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
             <path d={drawn.thick} stroke="var(--text)" strokeWidth={1.3} vectorEffect="non-scaling-stroke" />
             {[...drawn.one].map(([g, d]) => <path key={g} d={d} stroke="var(--accent)" strokeWidth={g === wall ? 5 : 3} vectorEffect="non-scaling-stroke" opacity={g === wall ? 1 : 0.75} />)}
@@ -165,8 +178,13 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
           {draft && <g aria-hidden>{draft.deg !== null && <path d={cone(X(draft.at.x), Y(draft.at.y), draft.deg, 65, CONE * 1.6)} fill="var(--accent)" fillOpacity={0.3} stroke="var(--accent)" strokeWidth={1.5} />}<circle cx={X(draft.at.x)} cy={Y(draft.at.y)} r={8} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} /></g>}
         </svg>
       )}
+      {onBase && !busy && <GroundPick frame={frame} at={middle} base={base} state={ground} onBase={(b) => { if (b && !base && !view && whole) setView({ ...whole, k: whole.k / 3 }); onBase(b) }} />}
+      {bar && <div className="absolute left-2.5 bottom-2.5 max-w-[calc(100%-70px)] flex flex-col items-start gap-1 pointer-events-none">
+        <div data-testid="site-scale" className="rounded-[5px] bg-[var(--surface)] px-1.5 pt-0.5 pb-1 text-[11.5px] tabular-nums"><span className="block">{bar.metres >= 1000 ? `${(bar.metres / 1000).toLocaleString(wsLocale())} km` : bar.metres >= 1 ? `${bar.metres} m` : `${Math.round(bar.metres * 100)} cm`}</span><span aria-hidden className="block h-[5px] border-x border-b border-[var(--text)]" style={{ width: bar.px }} /></div>
+        {source && <p data-testid="site-credit" className="rounded-[5px] bg-[var(--surface)] px-1.5 py-0.5 text-[11.5px] leading-snug text-[var(--text-dim)]">{source.attribution}</p>}
+      </div>}
       <div className="absolute right-2.5 bottom-2.5 flex flex-col rounded-[8px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-        {([['Closer', Plus, () => zoom(1.4)], ['Farther', Minus, () => zoom(1 / 1.4)], ['See all of it', Maximize2, () => setView(null)]] as const).map(([label, Icon, run]) => <button key={label} type="button" onClick={run} aria-label={t(label)} title={t(label)} className={`w-11 h-11 sm:w-9 sm:h-9 grid place-items-center text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><Icon size={16} aria-hidden /></button>)}
+        {([[t('Closer'), Plus, () => zoom(1.4)], [t('Farther'), Minus, () => zoom(1 / 1.4)], [t('See all of it'), Maximize2, () => setView(null)]] as const).map(([label, Icon, run]) => <button key={label} type="button" onClick={run} aria-label={label} title={label} className={`w-11 h-11 sm:w-9 sm:h-9 grid place-items-center text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><Icon size={16} aria-hidden /></button>)}
       </div>
     </div>
   )

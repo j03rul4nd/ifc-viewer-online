@@ -11,11 +11,11 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { GeorefExtraction } from '../geo/geo-types'
 import type { CountedStorey, Plan } from './plan'
-import type { Proof, Said } from './types'
+import type { Proof, Said, SiteMap } from './types'
 import type { VisitNote } from './visits'
 
 export const EVIDENCE_DB = 'ifc-workspace-evidence'
-const PROOFS = 'proofs', FILES = 'files', NOTES = 'notes', PLANS = 'plans', BY = 'projectId'
+const PROOFS = 'proofs', FILES = 'files', NOTES = 'notes', PLANS = 'plans', MAPS = 'maps', BY = 'projectId'
 export type Size = 'thumb' | 'work' | 'original'
 const keyOf = (projectId: string, id: string): string => `${projectId}|${id}`, fileKey = (id: string, s: Size): string => `${id}|${s}`
 
@@ -23,13 +23,14 @@ function open(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null)
   return new Promise((res) => {
     try {
-      const r = indexedDB.open(EVIDENCE_DB, 1)
+      const r = indexedDB.open(EVIDENCE_DB, 2)
       r.onupgradeneeded = () => {
-        const d = r.result
-        d.createObjectStore(PROOFS).createIndex(BY, BY)
-        d.createObjectStore(FILES)
-        d.createObjectStore(NOTES, { keyPath: 'id' }).createIndex(BY, BY)
-        d.createObjectStore(PLANS)
+        const d = r.result, no = (n: string): boolean => !d.objectStoreNames.contains(n)
+        if (no(PROOFS)) d.createObjectStore(PROOFS).createIndex(BY, BY)
+        if (no(FILES)) d.createObjectStore(FILES)
+        if (no(NOTES)) d.createObjectStore(NOTES, { keyPath: 'id' }).createIndex(BY, BY)
+        if (no(PLANS)) d.createObjectStore(PLANS)
+        if (no(MAPS)) d.createObjectStore(MAPS, { keyPath: BY })
       }
       r.onsuccess = () => res(r.result)
       r.onerror = r.onblocked = () => res(null)
@@ -153,15 +154,35 @@ export async function unsay(projectId: string, id: string): Promise<boolean> {
   return ok
 }
 
+// ── The map of a project ──────────────────────────────────────────────────────
+
+const isMap = (v: unknown): v is SiteMap => { const m = v as SiteMap; return !!m && typeof m === 'object' && m.v === 1 }
+/** Null: nobody has touched the map of this project, or it is of a newer version of the app. */
+export const mapOf = async (projectId: string): Promise<SiteMap | null> => { const v = (await run<unknown>([MAPS], 'readonly', (os, out) => { const r = os(MAPS).get(projectId); r.onsuccess = () => out(r.result) })).value; return isMap(v) ? v : null }
+/** What changes goes over what there is at that moment, also if another tab wrote it. False: nothing was saved. */
+export async function setMap(projectId: string, what: Partial<Omit<SiteMap, 'v' | 'projectId'>>): Promise<boolean> {
+  const { ok } = await run([MAPS], 'readwrite', (os, _out, stop) => {
+    const r = os(MAPS).get(projectId)
+    r.onsuccess = () => { if (r.result && !isMap(r.result)) { stop(); return } os(MAPS).put({ v: 1, base: null, ...r.result, ...what, projectId }) }
+  })
+  if (ok) changed(projectId)
+  return ok
+}
+export function useMap(projectId: string): SiteMap | null | 'loading' {
+  const n = useSyncExternalStore(useCallback((f: () => void) => { const s = subs.get(projectId) ?? new Set(); s.add(f); subs.set(projectId, s); return () => { s.delete(f) } }, [projectId]), () => turn.get(projectId) ?? 0, () => 0), [v, set] = useState<{ of: string; m: SiteMap | null } | null>(null)
+  useEffect(() => { let on = true; void mapOf(projectId).then((m) => { if (on) set({ of: projectId, m }) }); return () => { on = false } }, [projectId, n])
+  return v && v.of === projectId ? v.m : 'loading'
+}
+
 // ── For the full copy ─────────────────────────────────────────────────────────
 
 /** As they are stored, with the ones this version cannot read. */
-export interface Rows { proofs: unknown[]; notes: unknown[] }
+export interface Rows { proofs: unknown[]; notes: unknown[]; /** The one of the project, or none. Copies from before the map have no list. */ maps?: unknown[] }
 /** Whether anything was ever kept here: asking must not make the storage. */
 const there = (): Promise<boolean> => new Promise((res) => {
   if (typeof indexedDB === 'undefined') { res(false); return }
   try {
-    const r = indexedDB.open(EVIDENCE_DB, 1); let none = false
+    const r = indexedDB.open(EVIDENCE_DB); let none = false
     r.onupgradeneeded = () => { none = true; r.transaction?.abort() }
     r.onsuccess = () => { r.result.close(); res(true) }
     r.onerror = () => res(!none)
@@ -172,8 +193,9 @@ const there = (): Promise<boolean> => new Promise((res) => {
 /** 'none': no photo was ever kept in this browser. Null: it cannot be read. */
 export async function evidenceRows(projectId: string): Promise<Rows | 'none' | null> {
   if (!(await there())) return 'none'
-  const { ok, value } = await run<Rows>([PROOFS, NOTES], 'readonly', (os, out) => {
-    const v: Rows = { proofs: [], notes: [] }; out(v)
+  const { ok, value } = await run<Rows>([PROOFS, NOTES, MAPS], 'readonly', (os, out) => {
+    const v: Rows = { proofs: [], notes: [], maps: [] }; out(v)
+    const m = os(MAPS).get(projectId); m.onsuccess = () => { if (m.result) v.maps = [m.result] }
     const a = os(PROOFS).index(BY).getAll(projectId); a.onsuccess = () => { v.proofs = a.result }
     const b = os(NOTES).index(BY).getAll(projectId); b.onsuccess = () => { v.notes = b.result }
   })
@@ -200,7 +222,7 @@ function together(here: Proof, came: Proof): Proof {
 
 /** `want`: the photos of the copy, with what of each is here already. Null = nothing was written. */
 export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: number; want: Map<string, Proof['kept']> } | null> {
-  const { ok, value } = await run<{ fresh: number; want: Map<string, Proof['kept']> }>([PROOFS, NOTES], 'readwrite', (os, out) => {
+  const { ok, value } = await run<{ fresh: number; want: Map<string, Proof['kept']> }>([PROOFS, NOTES, MAPS], 'readwrite', (os, out) => {
     const r = { fresh: 0, want: new Map<string, Proof['kept']>() }, s = os(PROOFS), n = os(NOTES); out(r)
     for (const p of rows.proofs) {
       const id = (p as { id?: unknown } | null)?.id
@@ -216,6 +238,9 @@ export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: n
         s.put(g.result ? together(g.result, p) : { ...p, projectId, kept: had }, keyOf(projectId, id))
       }
     }
+    // The one that is here is of the person who is looking: it stays.
+    const map = rows.maps?.[0], here = map && typeof map === 'object' ? os(MAPS).get(projectId) : null
+    if (here) here.onsuccess = () => { if (!here.result) os(MAPS).put({ ...(map as object), projectId }) }
     for (const x of rows.notes) { const id = (x as { id?: unknown } | null)?.id; if (typeof id !== 'string') continue; const g = n.get(id); g.onsuccess = () => { if (!g.result) n.put({ ...(x as object), projectId }) } }
   })
   if (ok) changed(projectId)
@@ -235,13 +260,13 @@ export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<vo
 /** Of these photos (all, without a list). Their pictures go too, unless another project has them. */
 export async function dropProofs(projectId: string, ids?: readonly string[]): Promise<boolean> {
   if (!(await there())) return true
-  const { ok } = await run([PROOFS, FILES, NOTES], 'readwrite', (os) => {
+  const { ok } = await run([PROOFS, FILES, NOTES, MAPS], 'readwrite', (os) => {
     const s = os(PROOFS), all = s.getAllKeys()
     all.onsuccess = () => {
       const keys = all.result.map(String), mine = keys.filter((k) => k.startsWith(`${projectId}|`) && (!ids || ids.includes(k.slice(projectId.length + 1))))
       const left = new Set(keys.filter((k) => !mine.includes(k)).map((k) => k.slice(k.lastIndexOf('|') + 1)))
       for (const k of mine) { s.delete(k); const id = k.slice(k.lastIndexOf('|') + 1); if (!left.has(id)) for (const z of ['thumb', 'work', 'original'] as const) os(FILES).delete(fileKey(id, z)) }
-      if (!ids) { const c = os(NOTES).index(BY).openCursor(projectId); c.onsuccess = () => { if (c.result) { c.result.delete(); c.result.continue() } } }
+      if (!ids) { os(MAPS).delete(projectId); const c = os(NOTES).index(BY).openCursor(projectId); c.onsuccess = () => { if (c.result) { c.result.delete(); c.result.continue() } } }
     }
   })
   if (ok) changed(projectId)

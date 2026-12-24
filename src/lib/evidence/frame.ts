@@ -21,6 +21,8 @@ export const DRONE_COMPASS = 10
 export interface Frame {
   /** Null when it falls outside of where its map is good. */
   toPlan(lat: number, lon: number): PlanPoint | null
+  /** The way back: which place of the world a point of the plan is. */
+  toWorld(p: PlanPoint): { lat: number; lon: number } | null
   /** Where the true north points on the plan, in degrees clockwise from the y of the project. */
   northDeg: number
   /** How far off the model itself may be on the map. Null: only the place of the site is written, and nobody says how good it is. */
@@ -40,10 +42,13 @@ export function frameOf(g: GeorefExtraction | null | undefined, centre: PlanPoin
   const cos = Math.cos(g.rotationDeg * DEG), sin = Math.sin(g.rotationDeg * DEG)
   /** The axes of the project are turned `rotationDeg` against the clock from east and north. */
   const back = (e: number, n: number, k: number): PlanPoint => ({ x: (e * cos + n * sin) / k, y: (n * cos - e * sin) / k })
+  /** From the axes of the project to east and north. */
+  const out = (p: PlanPoint, k: number): { e: number; n: number } => ({ e: (p.x * cos - p.y * sin) * k, n: (p.x * sin + p.y * cos) * k })
   if (g.lat !== null && g.lon !== null) {
     const lat0 = g.lat, lon0 = g.lon, m = degreeAt(lat0), o = g.siteIsCentre && centre ? centre : { x: 0, y: 0 }
     const toPlan = (lat: number, lon: number): PlanPoint => { const p = back((((lon - lon0 + 540) % 360) - 180) * m.e, (lat - lat0) * m.n, 1); return { x: p.x + o.x, y: p.y + o.y } }
-    return { toPlan, northDeg: g.rotationDeg, margin: null }
+    const toWorld = (p: PlanPoint): { lat: number; lon: number } => { const v = out({ x: p.x - o.x, y: p.y - o.y }, 1); return { lat: lat0 + v.n / m.n, lon: ((lon0 + v.e / m.e + 540) % 360) - 180 } }
+    return { toPlan, toWorld, northDeg: g.rotationDeg, margin: null }
   }
   if (g.eastings === null || g.northings === null) return null
   const code = normalizeEpsgCode(g.epsgCode) ?? g.epsgCode, def = code ? resolveCrs(code) : null
@@ -55,5 +60,6 @@ export function frameOf(g: GeorefExtraction | null | undefined, centre: PlanPoin
   if (!at.ok || !at.value.inDomain) return null
   const a = toPlan(at.value.lat, at.value.lon), b = toPlan(at.value.lat + 0.001, at.value.lon)
   if (!a || !b) return null
-  return { toPlan, northDeg: Math.atan2(b.x - a.x, b.y - a.y) / DEG, margin: 1 }
+  const toWorld = (p: PlanPoint): { lat: number; lon: number } | null => { const v = out(p, k), r = gridToWgs84(def.value, E + v.e, N + v.n); return r.ok && r.value.inDomain ? { lat: r.value.lat, lon: r.value.lon } : null }
+  return { toPlan, toWorld, northDeg: Math.atan2(b.x - a.x, b.y - a.y) / DEG, margin: 1 }
 }

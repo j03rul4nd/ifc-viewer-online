@@ -63,3 +63,11 @@ export interface Proof {
 
 /** A storey as the plan knows it. `key` is its name, or its height when it has none. */
 export interface Storey { key: string; name: string; /** Metres, in the heights of the model. */ z: number }
+
+/** What a project has under and over its plans. One for each project. */
+export interface SiteMap {
+  v: 1
+  projectId: string
+  /** The ground: id of a source of `lib/geo`. Null: none, and nobody outside is asked for anything. */
+  base: { id: string; opacity: number } | null
+}

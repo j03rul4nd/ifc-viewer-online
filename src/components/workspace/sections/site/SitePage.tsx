@@ -7,7 +7,7 @@ import { ArrowLeft, Camera as CameraIcon, ImagePlus } from 'lucide-react'
 import { awayOf, deviceOf, fieldOf, hasHour, later, linksOf, lookOf, placedByHand, repeats, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
 import { sightOf, type Eye, type Sight } from '../../../../lib/evidence/sees'
 import type { Floor, Plan } from '../../../../lib/evidence/plan'
-import { say, unsay, useEvidence } from '../../../../lib/evidence/store'
+import { say, setMap, unsay, useEvidence, useMap } from '../../../../lib/evidence/store'
 import { takePhotos, type Taking } from '../../../../lib/evidence/take'
 import { corners, walkPlaces } from '../../../../lib/evidence/walk'
 import type { Fact, PlanPoint, Proof } from '../../../../lib/evidence/types'
@@ -56,7 +56,7 @@ function useAsk(): [URLSearchParams, (set: Record<string, string | null>, replac
 }
 
 export default function SitePage({ project }: { project: Project }) {
-  const { t, many } = useS(), lang = wsLocale(), site = useSite(project), all = useEvidence(project.id), [q, ask] = useAsk()
+  const { t, many } = useS(), lang = wsLocale(), site = useSite(project), all = useEvidence(project.id), map = useMap(project.id), [q, ask] = useAsk()
   const [taking, setTaking] = useState<Taking | null>(null), [over, setOver] = useState(false), [placing, setPlacing] = useState<string | null>(null), [walking, setWalking] = useState<string | null>(null), [hover, setHover] = useState<string | null>(null), [only, setOnly] = useState<string | null>(null), [last, setLast] = useState<{ id: string; text: string } | null>(null), [failed, setFailed] = useState(''), [camera, setCamera] = useState<string | null>(null), bar = useRef<((t: Taking) => void) | null>(null), input = useRef<HTMLInputElement>(null), stop = useRef({ now: false })
   const proofs = useMemo(() => (all === 'loading' ? [] : all.proofs), [all])
   const { frame, box, floors, planOf } = site
@@ -248,7 +248,7 @@ export default function SitePage({ project }: { project: Project }) {
             </section>
             <section className={`${onHand ? 'order-2' : 'order-1 lg:order-2'} min-w-0 lg:sticky lg:top-4`} aria-label={t('Plan')}>
               {floors.length > 1 && <div role="group" aria-label={t('Floor')} className="mb-2.5 flex gap-1.5 overflow-x-auto pb-1">{floors.map((f) => { const n = marksOn(f); return <button key={f.key} type="button" aria-pressed={f.key === floor?.key} onClick={() => ask({ floor: f.key, wall: null, spot: null }, true)} className={`shrink-0 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] border ${f.key === floor?.key ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'} ${ring}`}>{f.name || f.key}{n > 0 && <span className="ml-1.5 tabular-nums text-[var(--text-dim)]">{n}</span>}</button> })}</div>}
-              {plan && plan.lines.length > 0 ? <PlanView plan={plan} marks={marks} chosen={chosen} wall={wall} lit={lit} onPhoto={see} onSpot={(id) => ask({ spot: id, wall: null, at: null })} onWall={(g) => ask({ wall: g, spot: null, at: null })} placing={!!placing} onPlace={(d) => void put(d)} walking={!!walking} onWalk={(w) => void walk(w)} className="h-[48dvh] lg:h-[calc(100dvh-190px)] lg:min-h-[420px]" />
+              {plan && plan.lines.length > 0 ? <PlanView plan={plan} marks={marks} chosen={chosen} wall={wall} lit={lit} onPhoto={see} onSpot={(id) => ask({ spot: id, wall: null, at: null })} onWall={(g) => ask({ wall: g, spot: null, at: null })} placing={!!placing} onPlace={(d) => void put(d)} walking={!!walking} onWalk={(w) => void walk(w)} frame={frame} base={map === 'loading' ? null : map?.base ?? null} onBase={(base) => void setMap(project.id, { base }).then((ok) => { if (!ok) setFailed(t('It could not be saved, and nothing changed. Try again.')) })} className="h-[48dvh] lg:h-[calc(100dvh-190px)] lg:min-h-[420px]" />
                 : <div className="h-[48dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center text-[14px] text-[var(--text-dim)]">{site.reading ? t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) }) : site.versions.length ? t('There is no plan: the file of this project is not in this browser, or it could not be read.') : t('Add a model to this project to see the photos on its plan.')}</div>}
               <p className="mt-2 text-[13px] leading-relaxed text-[var(--text-dim)]">{plan && plan.lines.length > 0 && [plan.cut === null ? t('Nothing stands on this floor: only its edges are drawn.') : onHand ? '' : t('Press a wall to see its photos.'), ...(frame ? [] : [t('This model has no place on the map, so photos are put by hand.')]), ...(site.reading ? [t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) })] : []), ...(site.without.length ? [t('Not on the plan, because their file could not be read: {{list}}.', { list: site.without.map((x) => x.d.fileName).join(', ') })] : [])].join(' ')}</p>
             </section>
