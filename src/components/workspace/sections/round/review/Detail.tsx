@@ -3,13 +3,16 @@
 
 import { useState } from 'react'
 import { ChevronRight } from 'lucide-react'
+import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { isRequirement } from '../../../../../lib/workspace/projects/model'
 import { fmtInt } from '../../../ui'
+import { StoryButton } from '../history/StoryLink'
 import { ruleOf, shortName, type Words } from './say'
+import { versionOf } from './story-of'
 
 const PAGE = 20
-export default function Detail({ i, w, open, onOpen }: { i: ReviewItem; w: Words; open: boolean; onOpen: (on: boolean) => void }) {
+export default function Detail({ i, input, w, open, onOpen }: { i: ReviewItem; input: ReviewInput; w: Words; open: boolean; onOpen: (on: boolean) => void }) {
   const [shown, setShown] = useState(PAGE), rule = ruleOf(i, w.lang)
   // An empty field keeps the ids of all that have it, and says who are only the first.
   const els = [...new Map(i.els.map((e, k) => [e.g || `${k}`, e])).values()], all = Math.max(els.length, new Set(i.prints.flatMap((p) => (p.k === 'problem' && p.ids) || [])).size, i.about === 'problems' && i.els.length >= 1000 ? i.size : 0)
@@ -23,12 +26,13 @@ export default function Detail({ i, w, open, onOpen }: { i: ReviewItem; w: Words
           {i.rule && <p className="mb-1 text-[var(--text-dim)] [overflow-wrap:anywhere]">{rule}</p>}
           {said.slice(0, 3).map((m) => <p key={m} lang="en" className="mb-1 text-[var(--text-dim)] [overflow-wrap:anywhere]">{m}</p>)}
           <ul className="mt-2 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-            {els.slice(0, shown).map((e, k) => (
+            {els.slice(0, shown).map((e, k) => { const d = versionOf(input, i, e.g); return (
               <li key={`${e.g}|${k}`} className="py-2">
                 <span className="block text-[13px] [overflow-wrap:anywhere]">{e.n ? shortName(e.n) : w.t('Without a name')}</span>
                 <span className="block text-[var(--text-dim)] [overflow-wrap:anywhere]">{[e.c, e.storey].filter(Boolean).join(' · ')} <code className="text-[11.5px] select-all">{e.g}</code></span>
+                {d && <StoryButton project={input.project} d={d} g={e.g} unseen />}
               </li>
-            ))}
+            ) })}
           </ul>
           {all > els.length && els.length <= shown && <p className="mt-2 text-[var(--text-dim)]">{w.t('These are {{n}} of them, as an example.', { n: fmtInt(els.length) })}</p>}
           {els.length > shown && <button type="button" onClick={() => setShown((n) => n + PAGE * 5)} className="min-h-[44px] sm:min-h-[32px] text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{w.t('Show more ({{n}})', { n: fmtInt(els.length - shown) })}</button>}
