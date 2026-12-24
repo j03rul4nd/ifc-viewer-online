@@ -29,7 +29,7 @@ const said = (m: { items: Affected['items'] }) => m.items.map((i) => `${i.x.g} $
 describe('a wall that moves 20 cm', () => {
   it('its pipe does not go through its hole any more, and it says how much the wall moved', () => {
     const m = look([wall()], [wall(0.2)], [pipe('a', 2.12, 2.12), pipe('far', 20, 2)])
-    expect(said(m)).toEqual(['a hole>cross wall']); expect(m.items[0]).toMatchObject({ moved: 0.2, depth: 0.1 }); expect(m.changed).toBe(1)
+    expect(said(m)).toEqual(['a hole>cross wall']); expect(m.items[0]).toMatchObject({ moved: 0.2 }); expect(m.items[0].depth).toBeUndefined(); expect(m.changed).toBe(1)
     expect(m.items[0].at[0]).toBeCloseTo(2.12, 1); expect(m.items[0].at[2]).toBeCloseTo(2.12, 1)
   })
   it('the same far from zero, in the coordinates of a map', () => {

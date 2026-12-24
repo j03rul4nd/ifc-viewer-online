@@ -123,6 +123,8 @@ export function sideText(run: Pick<ClashRun, 'sides'>, d: number, tr: ClashT): s
   const code = (x: number): string => tradeOf(run.sides[x]?.stream ?? '') || detectDiscipline(run.sides[x]?.fileName ?? ''), mine = DISCIPLINE[code(d)]
   const same = run.sides.flatMap((_, x) => (code(x) === code(d) ? [x] : []))
   if (mine && same.length === 1) return tr(mine)
+  // Two versions of the same one, to see what is not there any more.
+  if (mine && same.every((x) => run.sides[x].stream === run.sides[d].stream)) return `${tr(mine)} ${run.sides[d].label}`
   // Two of architecture: what tells one file from the other, as everywhere else (../words).
   const own = codesOf(same.map((x) => run.sides[x].fileName)), name = own[same.indexOf(d)]
   return name && own.every((x) => /^\S{1,12}$/.test(x)) && new Set(own).size === own.length ? [mine && tr(mine), name].filter(Boolean).join(' · ') : run.sides[d]?.fileName ?? ''

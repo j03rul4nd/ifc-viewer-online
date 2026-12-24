@@ -27,6 +27,7 @@ import { clashes, useClashRun } from './session'
 import { canCreate, elementsOf, issuesOf } from './view'
 import { useC } from './strings'
 
+const ClashSeats = lazy(() => import('../../site/ClashSeats'))
 const ClashViewer = lazy(() => import('../viewer/ClashViewer'))
 const NONE: Issue[] = [], PAGE = 12
 const big = '!h-[44px] sm:!h-[34px]', ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
@@ -80,7 +81,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
       <p className="mt-0.5 mb-3 text-[13px] text-[var(--text-dim)]">{c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })}{solved > 0 && ` · ${form(c('{{n}} crossing that was there is solved/{{n}} crossings that were there are solved', { n: fmtInt(solved) }), solved, tr.lang)}`}</p>
       {a.whole && <Banner tone="warn" title={c('All of {{side}} has moved {{d}}. Here is only what changed besides that.', { side: sideText(run, a.d, tr), d: m(Math.hypot(...a.whole.by)) })} />}
       {missing.length > 0 && <Banner tone="warn" title={c('Not everything was measured')}>{missing.map((x) => <span key={x} className="block">{x}</span>)}</Banner>}
-      {loose.out.length + loose.unsure.length > 0 && <p className="mb-3 text-[13px] text-[var(--text-dim)]">{c('It is not known if the models are in their place: some of this may come from that.')}</p>}
+      {run.seats && <Suspense fallback={null}><ClashSeats run={run} name={(s) => sideText(run, run.sides.indexOf(s), tr)} lang={wsLocale()} /></Suspense>}
       {fitsOlder(a, run.sides).map((f) => <p key={f.stream} data-testid="affected-clue" className="mb-3 text-[13.5px]">{c('A clue: {{a}} seems to have been drawn over {{b}}. {{n}} crossings are new and {{m}} were solved.', { a: name(run.sides.findIndex((s) => s.stream === f.stream)), b: name(old), n: fmtInt(f.broke), m: fmtInt(f.solved) })}</p>)}
       <p role="status" className="mb-2 text-[13px] text-[var(--text-dim)] empty:hidden">{said}</p>
       {who.map(({ x, groups, n: k }) => {

@@ -32,7 +32,7 @@ describe('who is affected, on screen', () => {
   })
   it('the figures of one: how far, and what still holds it', () => {
     const c = (s: string, v?: Record<string, unknown>) => clashTabT('es', s, v), tr = clashT('es')
-    expect(itemText(items[2], c, tr)).toBe('Ahora hay 10 cm entre los dos. Todavía toca Muro del armario.'); expect(itemText(items[3], c, tr)).toBe('No toca nada más de ese modelo.'); expect(itemText(items[0], c, tr)).toBe('Se mete 10 cm.')
+    expect(itemText(items[2], c, tr)).toBe('Ahora hay 10 cm entre los dos. Todavía toca Muro del armario.'); expect(itemText(items[3], c, tr)).toBe('No toca nada más de ese modelo.'); expect(itemText({ ...items[0], had: 'none' }, c, tr)).toBe('Se mete 10 cm.')
     expect([metres(0.025, 'es'), metres(1.254, 'es')]).toEqual(['2,5 cm', '1,25 m'])
   })
   it('only what crosses is an issue of a clash; the other is found again by its elements', () => {

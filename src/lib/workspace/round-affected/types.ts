@@ -20,7 +20,7 @@ export interface AffectedItem {
   e: ClashElement
   had: Had
   has: Has
-  /** Metres one goes into the other. */
+  /** Metres one goes into the other. Not said of one that lost its hole: it is measured against the whole wall, as if the hole were not there. */
   depth?: number
   /** Metres between them now; or between the two that were one. */
   gap?: number

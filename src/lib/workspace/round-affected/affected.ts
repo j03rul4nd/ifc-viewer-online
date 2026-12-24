@@ -89,7 +89,7 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
       if (t?.is === 'cross') {
         if (f?.is === 'cross') { n.same++; continue }
         const had: Had = f?.is === 'same' ? 'same' : eOld >= 0 && goesThrough(tris(x), tris(eOld)) ? 'hole' : f ? 'touch' : 'none'
-        items.push(tell(had, had === 'same' ? 'unlike' : 'cross', middle(zone(x, eNow)), had === 'same' ? { gap: apart(eOld, eNow) } : { depth: mm(t.depth) }))
+        items.push(tell(had, had === 'same' ? 'unlike' : 'cross', middle(zone(x, eNow)), had === 'same' ? { gap: apart(eOld, eNow) } : had === 'hole' ? {} : { depth: mm(t.depth) }))
       } else if (f?.is === 'cross') n.solved++
       else if (f?.is === 'same') { if (t?.is === 'same') n.same++; else items.push(tell('same', eNow < 0 ? 'gone' : 'unlike', middle(zone(x, eOld)), eNow < 0 ? {} : { gap: apart(eOld, eNow) })) }
       else if (t) { if (f) n.same++ }
