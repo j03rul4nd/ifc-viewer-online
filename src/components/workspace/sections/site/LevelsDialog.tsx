@@ -16,9 +16,9 @@ export const readHeight = (s: string): number | null => { const x = s.trim().rep
 
 interface Draft { /** Null: by its height. */ under: boolean | null; key: string | null; name: string; z: string; to: string; side: 'over' | 'under'; same: string }
 
-export default function LevelsDialog({ floors, onSay, onClose }: { floors: readonly LevelFloor[]; onSay: (what: Telling<'level'>[], text: string) => Promise<boolean>; onClose: () => void }) {
+export default function LevelsDialog({ floors, held, first = '', said, onSay, onMade, onClose }: { floors: readonly LevelFloor[]; /** Something is on it: it cannot be off the list. */ held: (f: LevelFloor) => boolean; /** The name that the new one begins with. */ first?: string; /** What was just done, with its undo. */ said: React.ReactNode; /** The id of a new one. */ onMade?: (id: string) => void; onSay: (what: Telling<'level'>[], text: string) => Promise<boolean>; onClose: () => void }) {
   const { t } = useS(), lang = wsLocale(), high = [...floors].reverse(), nameOf = (f: LevelFloor): string => f.name || f.key
-  const blank = (): Draft => ({ under: null, key: null, name: '', z: '', to: floors[0]?.key ?? '', side: 'under', same: '' }), [d, set] = useState<Draft | null>(floors.length ? null : blank()), [busy, setBusy] = useState(false)
+  const blank = (): Draft => ({ under: null, key: null, name: first, z: '', to: floors[0]?.key ?? '', side: 'under', same: '' }), [d, set] = useState<Draft | null>(floors.length && !first ? null : blank()), [busy, setBusy] = useState(false)
   const one = d?.key ? floors.find((f) => f.key === d.key) ?? null : null, z = d ? readHeight(d.z) : null, bad = Number.isNaN(z), twin = d && d.name.trim() && floors.some((f) => f.key !== d.key && nameOf(f).toLowerCase() === d.name.trim().toLowerCase())
   /** Its height is of the file when a file has it. */
   const own = !one || (one.of.every((s) => !s))
@@ -32,7 +32,7 @@ export default function LevelsDialog({ floors, onSay, onClose }: { floors: reado
       : d.same ? [{ id: one.key, kind: 'level', set: { into: d.same } }]
         : [{ id: one.key, kind: 'level', set: { ...(name !== nameOf(one) ? { name } : {}), ...(own ? { z, ...(z === null && next ? { next } : {}) } : {}), ...(d.under !== !!one.under && d.under !== null ? { under: d.under } : {}) } }]
     const ok = await onSay(what, one ? (d.same ? t('“{{a}}” and “{{b}}” are one floor now', { a: nameOf(one), b: nameOf(floors.find((f) => f.key === d.same)!) }) : t('“{{name}}” is saved', { name })) : t('Level added: {{name}}', { name }))
-    setBusy(false); if (ok) set(null)
+    setBusy(false); if (ok) { set(null); if (!one) onMade?.(what[0].id) }
   }
   const form = d && (
     <form data-testid="site-level-form" onSubmit={(e) => { e.preventDefault(); void save() }} className="grid gap-3 py-3">
@@ -44,14 +44,16 @@ export default function LevelsDialog({ floors, onSay, onClose }: { floors: reado
       {mates.length > 0 && <Field label={t('It is the same as')}><select value={d.same} onChange={(e) => set({ ...d, same: e.target.value })} className={`${field} !w-auto max-w-[260px]`}><option value="">{t('None')}</option>{[...mates].reverse().map((f) => <option key={f.key} value={f.key}>{nameOf(f)}{f.unknown ? '' : ` · ${heightText(f.z, lang)}`}</option>)}</select></Field>}
       <label className="flex items-start gap-2.5 min-h-[44px] sm:min-h-0 text-[14px]"><input type="checkbox" checked={d.under ?? (z !== null && !bad ? z <= UNDER_M : false)} onChange={(e) => set({ ...d, under: e.target.checked })} className="mt-0.5 w-[18px] h-[18px] accent-[var(--accent)]" /><span>{t('It is below ground')}<span className="block text-[13px] text-[var(--text-dim)]">{t('There a phone gives the last place it had in the street, so it is not used.')}</span></span></label>
       <div className="flex flex-wrap gap-2"><Primary type="submit" className="!h-[44px] sm:!h-[36px]" disabled={!d.name.trim() || bad || busy}>{one ? t('Save') : t('Add the level')}</Primary>
-        {one && <Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => void onSay(one.ids.map((id) => ({ id, kind: 'level' as const, set: { off: true as const } })), t('“{{name}}” is off the list', { name: nameOf(one) })).then((ok) => { if (ok) set(null) })}>{t('Take it off the list')}</Quiet>}
+        {one && !held(one) && <Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => void onSay(one.ids.map((id) => ({ id, kind: 'level' as const, set: { off: true as const } })), t('“{{name}}” is off the list', { name: nameOf(one) })).then((ok) => { if (ok) set(null) })}>{t('Take it off the list')}</Quiet>}
         {floors.length > 0 && <Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => set(null)}>{t('Leave it')}</Quiet>}</div>
+      {one && held(one) && one.made && <p className="text-[13px] text-[var(--text-dim)]">{t('It cannot be taken off the list while there are photos, plans, stairs or walks on it.')}</p>}
     </form>
   )
   return (
     <Dialog title={t('Levels')} onClose={onClose} footer={<Primary className="!h-[44px] sm:!h-[36px]" onClick={onClose}>{t('Done')}</Primary>}>
       {!floors.length && <p className="text-[14px] text-[var(--text-dim)]">{t('Write the levels of the place, from the top or from the bottom. A model is not needed.')}</p>}
       <ul className="divide-y divide-[var(--border)]">{high.map((f, i) => <li key={f.key} data-testid="site-level">{d?.key === f.key ? form : <button type="button" onClick={() => open(f)} className="w-full min-h-[48px] flex items-baseline justify-between gap-4 py-2.5 text-left rounded-[6px] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><span className="min-w-0 text-[15px] [overflow-wrap:anywhere]">{nameOf(f)}</span><span className="shrink-0 text-[13px] text-[var(--text-dim)] tabular-nums">{f.unknown ? (high[i - 1] ? t('Without a height, under {{name}}', { name: nameOf(high[i - 1]) }) : t('Without a height')) : heightText(f.z, lang)}</span></button>}</li>)}</ul>
+      {said && <div className="mt-3">{said}</div>}
       {d && !d.key ? <div className={floors.length ? 'mt-2 border-t border-[var(--border)]' : ''}>{form}</div> : <div className="mt-3"><Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => set(blank())}>{t('Add a level')}</Quiet></div>}
     </Dialog>
   )

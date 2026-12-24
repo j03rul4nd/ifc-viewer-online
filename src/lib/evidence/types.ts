@@ -39,7 +39,7 @@ export type Said = SaidBy & (
   /** Degrees clockwise from the y of the project. */
   | { what: 'look'; value: number; margin: number; how?: 'repeated' }
   /** `value`: its name, that the code of before levels reads too. `level`: which one it is (levels.ts); it wins. */
-  | { what: 'storey'; value: string; level?: string; how: 'by-hand' | 'whole-visit' | 'repeated' }
+  | { what: 'storey'; value: string; level?: string; how: 'by-hand' | 'whole-visit' | 'repeated' | /** A walk was drawn on it. */ 'walk' }
   /** The way somebody walked, drawn on one floor: all the photos that were told so in one go share it, and each one is on it by its hour (walk.ts). */
   | { what: 'walk'; value: { path: PlanPoint[]; storey: string; level?: string }; d: string }
   /** What was done or what is seen, in the words of whoever writes it. Empty: taken off. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { byPlace, isNight, writtenOf, type ShownPhoto } from './report'
+import { bothTexts, byPlace, isNight, offOf, writtenOf, type ShownPhoto } from './report'
 import type { Row } from './rows'
 
 const p = (id: string, level: string | null, place: string | null = null): ShownPhoto => ({ id, at: null, note: '', level, place })
@@ -9,5 +9,30 @@ describe('the report of a visit', () => {
     expect(g.map((x) => [x.level, x.place, x.photos.map((y) => y.id).join('')])).toEqual([['street', null, 'c'], ['hall', 'Mecánica 4', 'be'], ['hall', null, 'd'], ['platform', null, 'a'], [null, null, 'x']])
   })
   it('a shift past midnight is a night', () => { expect(isNight('2026-12-15T23:41:07', '2026-12-16T02:10:00')).toBe(true); expect(isNight('2026-12-15T09:00:00', '2026-12-15T13:00:00')).toBe(false); expect(isNight(null, null)).toBe(false) })
-  it('what was written goes with a photo of the visit', () => { const rows = [{ v: 1, id: 'vi:a', projectId: 'p', kind: 'visit', said: [{ id: '1', at: '', by: '', from: 'person', set: { photo: 'a', text: 'Sealed' } }] }] as Row[]; expect(writtenOf(rows, new Set(['a']))).toEqual([{ id: 'vi:a', text: 'Sealed' }]); expect(writtenOf(rows, new Set(['b']))).toEqual([]) })
+  const line = (id: string, set: object, at = id): object => ({ id, at, by: '', from: 'person', set }), row = (photo: string, ...said: object[]): Row => ({ v: 1, id: `vi:${photo}`, projectId: 'p', kind: 'visit', said }) as Row
+  const of = (rows: Row[], ...ids: string[]) => { const w = writtenOf(rows, new Set(ids)); return [w.text, w.heads] }
+  it('what was written goes with a photo of the visit, and the last one of a row of before counts', () => {
+    const rows = [row('a', line('1', { photo: 'a', text: 'Seal' }), line('2', { photo: 'a', text: 'Sealed' }))]
+    expect(of(rows, 'b', 'a')).toEqual(['Sealed', ['2']]); expect(of(rows, 'b')).toEqual(['', []])
+    expect(of([row('a', line('1', { photo: 'a', text: 'Sealed' }), line('2', { photo: 'a', text: 'Sealed and dry', after: ['1'] }))], 'a')).toEqual(['Sealed and dry', ['2']])
+  })
+  it('two who write without seeing each other keep both, and the next one writes over both', () => {
+    const rows = [row('a', line('0', { photo: 'a', text: 'Hecho esto.', after: [] }), line('1', { photo: 'a', text: 'Hecho esto. UNO', after: ['0'] }), line('2', { photo: 'a', text: 'Hecho esto. DOS', after: ['0'] }), line('3', { photo: 'a', text: 'Hecho esto. DOS y más', after: ['2'] }))]
+    expect(of(rows, 'a')).toEqual(['Hecho esto.\nUNO\nDOS y más', ['1', '3']])
+    expect(of([row('a', ...rows[0].said, line('4', { photo: 'a', text: 'Junto', after: ['1', '3'] }))], 'a')).toEqual(['Junto', ['4']])
+    // Each one began with nothing.
+    expect(of([row('a', line('1', { photo: 'a', text: 'A', after: [] }), line('2', { photo: 'a', text: 'B', after: [] }))], 'a')).toEqual(['A\n\nB', ['1', '2']])
+  })
+  it('a text changed in the middle is not cut into pieces', () => {
+    expect(bothTexts(['Cadena 3 cambiada hoy. Falta limpiar.', 'Cadena 4 cambiada hoy. Falta limpiar.'])).toBe('Cadena 3 cambiada hoy. Falta limpiar.\n\nCadena 4 cambiada hoy. Falta limpiar.')
+    expect([bothTexts([]), bothTexts(['Igual ']), bothTexts(['Igual', 'Igual']), bothTexts(['', 'Solo'])]).toEqual(['', 'Igual ', 'Igual', 'Solo'])
+  })
+  it('two visits that became one keep both texts, and apart again each one has its own', () => {
+    const rows = [row('a', line('1', { photo: 'a', text: 'A' })), row('b', line('2', { photo: 'b', text: 'B' }))]; expect(of(rows, 'a', 'b')).toEqual(['A\n\nB', ['1', '2']])
+    const over = [row('a', ...rows[0].said, line('3', { photo: 'a', text: 'A y B', after: ['1', '2'] })), rows[1]]; expect(of(over, 'a', 'b')).toEqual(['A y B', ['3']]); expect(of(over, 'b')).toEqual(['B', ['2']])
+  })
+  it('a photo off the report stays off, and it does not touch what was written', () => {
+    const rows = [row('a', line('1', { photo: 'a', text: 'A', after: [] }), line('2', { photo: 'a', off: true })), row('b', line('3', { photo: 'b', off: true }), line('4', { photo: 'b', off: false }))]
+    expect([...offOf(rows, new Set(['a', 'b']))]).toEqual(['a']); expect(of(rows, 'a', 'b')).toEqual(['A', ['1']])
+  })
 })
