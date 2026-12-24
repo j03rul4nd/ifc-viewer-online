@@ -4,6 +4,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { Plan } from '../../../../lib/evidence/plan'
+import type { OwnGround } from '../../../../lib/evidence/own-ground'
 import type { PlanPoint, SiteMap } from '../../../../lib/evidence/types'
 import { mapFrame, mismatched, readWorld, settle, type World, type WorldPair } from '../../../../lib/evidence/world'
 import { wsLocale } from '../../i18n'
@@ -17,8 +18,8 @@ const NEAR = 120, FAR = 6e6
 /** A plan with nothing on it, of the size to be seen. */
 const blank = (r: number): Plan => ({ v: 1, storey: { key: '', name: '', z: 0 }, cut: null, origin: [0, 0], lines: Float32Array.from([-r, -r, -r, -r, r, r, r, r]), of: new Uint16Array(2), elements: [{ g: '', n: '', c: '' }] })
 
-export default function PlaceIt({ plan, had, start, byPhotos, onKeep, onOff, onLeave }: {
-  plan: Plan; had: readonly WorldPair[]
+export default function PlaceIt({ plan, had, own, start, byPhotos, onKeep, onOff, onLeave }: {
+  plan: Plan; had: readonly WorldPair[]; own: readonly OwnGround[]
   /** Where the map opens. Null: nobody knows, and it opens on the world. */ start: World | null
   /** It is where the photos say. */ byPhotos: boolean
   onKeep: (pairs: WorldPair[]) => Promise<boolean>; onOff?: () => void; onLeave: () => void
@@ -57,7 +58,7 @@ export default function PlaceIt({ plan, had, start, byPhotos, onKeep, onOff, onL
       <div className="grid gap-3 lg:grid-cols-2">
         <PlanView plan={plan} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing}
           pick={{ points: [...pairs.map((p) => p.from), ...(half ? [half] : [])], onPick: setHalf, label: t('The floor. The arrows move the point, with Shift little by little, and Enter leaves it.') }} className={`h-[36dvh] lg:h-[calc(100dvh-370px)] lg:min-h-[340px] ${half ? '' : '!border-[var(--accent)]'}`} />
-        <PlanView key={`${c.lat}|${c.lon}`} plan={land} sheets={onIt} frame={frame} base={base} onBase={setBase} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing}
+        <PlanView key={`${c.lat}|${c.lon}`} plan={land} sheets={onIt} frame={frame} base={base} onBase={setBase} own={own} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing}
           pick={{ points: onMap, onPick: (p) => { const to = frame.toWorld(p); if (half && to) { setPairs([...pairs, { from: half, to }]); setHalf(null) } }, label: t('The map. The arrows move the point, with Shift little by little, and Enter leaves it.') }} className={`h-[36dvh] lg:h-[calc(100dvh-370px)] lg:min-h-[340px] ${half ? '!border-[var(--accent)]' : ''}`} />
       </div>
       {pairs.length > 0 && <div data-testid="site-place-check" className="mt-4 max-w-[72ch] text-[14.5px] leading-relaxed">

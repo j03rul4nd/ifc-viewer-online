@@ -207,3 +207,21 @@ The storey list says how many photos each one has. "All" pulls the storeys apart
 - What somebody pressed wins over what the file says, for all the versions of the project; it can be taken off and undone. Offered when the model has no place, or gives only the one of its site.
 - The map opens where most photos were taken; without them, on the world. Coordinates and links of maps are read here: no search of addresses, because it would send them outside.
 - The QR sign goes after the export: it needs a reader of codes, and `package.json` has none.
+
+## A ground of one's own
+
+*Use a map of your own*, in the list of grounds. The address is read
+(`own-ground.ts`: tiles with `{z}/{x}/{y}`, WMTS, WMS or ArcGIS), tried on the place
+of the project and shown before anything is kept.
+
+- When it fails it says why (`NoGround`). A server that refuses a key often forbids
+  reading its answer too, and to a web page that looks the same as a wrong address or
+  a server closed to web pages. Then it says all three (`unclear`) and does not pick one.
+- The level of a WMTS is known by its size and its corner, not by its name: the Catalan
+  one calls the first `01`. Levels it has not got are not asked for.
+- Only web Mercator. Another grid is refused by name, not stretched.
+- **Keys** go to `localStorage` (`ifc-ws-map-keys`) and nowhere else. The project, its
+  copies and the list shared between projects keep `{key}` in the address. In another
+  browser the ground asks for its key again.
+- Tried on real servers on 24 Dec 2026: ICGC (WMTS), the Spanish cadastre and IGN (WMS,
+  their list of layers), Thunderforest with a bad key.

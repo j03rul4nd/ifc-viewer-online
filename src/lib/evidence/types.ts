@@ -5,6 +5,7 @@
 // off it may be.
 
 import type { Reading } from './meta'
+import type { OwnGround } from './own-ground'
 
 export type From = 'file' | 'person' | 'deduced'
 
@@ -70,6 +71,8 @@ export interface SiteMap {
   projectId: string
   /** The ground: id of a source of `lib/geo`. Null: none, and nobody outside is asked for anything. */
   base: { id: string; opacity: number } | null
+  /** Grounds by their address, without their keys (own-ground.ts). */
+  own?: OwnGround[]
   /** Sheets laid on its floors; the first one is the lowest. */
   over?: Over[]
   /** Pieces of a floor with a name, drawn by somebody. The rooms of the model are not here: they are read from it. */

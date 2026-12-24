@@ -14,7 +14,7 @@ import type { GroundTile } from './ground'
 /** A name, in parts of its tile: 0 to 1, right and down. `to`: a street, from there to there. */
 export interface Name { text: string; rank: number; size: number; u: number; v: number; to?: { u: number; v: number } }
 export interface Picture { image: CanvasImageSource; side: number; /** Its first row is the lowest one. */ flip: boolean; names: Name[] }
-export type GroundSource = Pick<MapProvider, 'id' | 'urlTemplate' | 'maxZoom' | 'tileDimension' | 'attribution'> & { vector?: MapProvider['vector'] }
+export type GroundSource = Pick<MapProvider, 'id' | 'urlTemplate' | 'maxZoom' | 'tileDimension' | 'attribution'> & { vector?: MapProvider['vector']; levels?: readonly string[] }
 
 /** The streets are drawn by us, so they have no last size; past this one they are only made bigger. */
 const DRAWN_TO = 22

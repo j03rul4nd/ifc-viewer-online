@@ -10,6 +10,7 @@ import type { PlanPoint } from '../../../../lib/evidence/types'
 import { scaleBar } from '../../../../lib/evidence/ground'
 import type { Frame } from '../../../../lib/evidence/frame'
 import type { SiteMap } from '../../../../lib/evidence/types'
+import { ownProvider, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { resolveProvider } from '../../../../lib/geo/providers'
 import { wsLocale } from '../../i18n'
 import { cornerNear } from '../../../../lib/evidence/place'
@@ -37,7 +38,7 @@ const cone = (x: number, y: number, deg: number, field: number, r: number): stri
   return `M${x.toFixed(1)} ${y.toFixed(1)}L${p(deg - half)}A${r} ${r} 0 ${field > 180 ? 1 : 0} 1 ${p(deg + half)}Z`
 }
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, sheets = NO_SHEETS, pick = null, places = NO_PLACES, room = null, onRoom, over, bare = false, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, pick = null, places = NO_PLACES, room = null, onRoom, over, bare = false, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -49,7 +50,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   onWalk?: (path: PlanPoint[]) => void
   /** Rooms and zones, and the one that is asked for. */ places?: readonly Place[]; room?: string | null; onRoom?: (id: string) => void
   sheets?: readonly Sheet[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** Of something that has no metres: no scale. */ bare?: boolean
-  /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void
+  /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; onOwn?: (g: OwnGround) => Promise<boolean>; onOwnGone?: (g: OwnGround) => void
   className?: string
 }) {
   const { t } = useS(), box = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<View | null>(null), [draft, setDraft] = useState<Placing | null>(null), [way, setWay] = useState<PlanPoint[]>([]), [pen, setPen] = useState<PlanPoint | null>(null), /** Where the keys are. */ [eye, setEye] = useState<PlanPoint | null>(null)
@@ -69,7 +70,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   useEffect(() => { const el = box.current; if (!el) return; const on = (e: WheelEvent): void => { e.preventDefault(); const r = el.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)), e.clientX - r.left, e.clientY - r.top) }; el.addEventListener('wheel', on, { passive: false }); return () => el.removeEventListener('wheel', on) }, [zoom])
   useEffect(() => { setDraft(null); setWay([]); setPen(null); if (placing || walking) box.current?.focus({ preventScroll: true }) }, [placing, walking, plan])
 
-  const busy = placing || walking || !!pick, dark = useSceneTheme() === 'dark', source = useMemo(() => { const p = base && frame ? resolveProvider(base.id) : null; return p && groundSource(p, dark) }, [base?.id, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
+  const busy = placing || walking || !!pick, dark = useSceneTheme() === 'dark', source = useMemo(() => { const o = own?.find((g) => g.id === base?.id), p = base && frame ? (o ? ownProvider(o) : resolveProvider(base.id)) : null; return p && groundSource(p, dark) }, [base, own, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
   const middle = useMemo(() => { const b = buildingOf(plan); return b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : { x: 0, y: 0 } }, [plan]), bar = v && scaleBar(v.k)
   // The lines never move inside the picture: only its matrix does.
   const drawn = useMemo(() => {
@@ -206,7 +207,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
           {draft && <g aria-hidden>{draft.deg !== null && <path d={cone(X(draft.at.x), Y(draft.at.y), draft.deg, 65, CONE * 1.6)} fill="var(--accent)" fillOpacity={0.3} stroke="var(--accent)" strokeWidth={1.5} />}<circle cx={X(draft.at.x)} cy={Y(draft.at.y)} r={8} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} /></g>}
         </svg>
       )}
-      {onBase && (!busy || (pick && !pick.ring)) && <GroundPick frame={frame} at={pick && v ? { x: v.cx, y: v.cy } : middle} base={base} state={ground} over={over} onBase={(b) => { if (b && !base && !view && whole) setView({ ...whole, k: whole.k / 3 }); onBase(b) }} />}
+      {onBase && (!busy || (pick && !pick.ring)) && <GroundPick frame={frame} at={pick && v ? { x: v.cx, y: v.cy } : middle} base={base} state={ground} over={over} own={own} onOwn={onOwn} onOwnGone={onOwnGone} onBase={(b) => { if (b && !base && !view && whole) setView({ ...whole, k: whole.k / 3 }); onBase(b) }} />}
       {bar && !bare && <div className="absolute left-2.5 bottom-2.5 max-w-[calc(100%-70px)] flex flex-col items-start gap-1 pointer-events-none">
         <div data-testid="site-scale" className="rounded-[5px] bg-[var(--surface)] px-1.5 pt-0.5 pb-1 text-[11.5px] tabular-nums"><span className="block">{bar.metres >= 1000 ? `${(bar.metres / 1000).toLocaleString(wsLocale())} km` : bar.metres >= 1 ? `${bar.metres} m` : `${Math.round(bar.metres * 100)} cm`}</span><span aria-hidden className="block h-[5px] border-x border-b border-[var(--text)]" style={{ width: bar.px }} /></div>
         {source && <p data-testid="site-credit" className="rounded-[5px] bg-[var(--surface)] px-1.5 py-0.5 text-[11.5px] leading-snug text-[var(--text-dim)]">{source.attribution}</p>}

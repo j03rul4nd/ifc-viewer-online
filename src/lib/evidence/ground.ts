@@ -37,7 +37,9 @@ export function layOf(frame: Frame, z: number, x: number, y: number): Lay | null
   return [a, b, c, f, (o.x + r.x + d.x + e.x) / 4 - (a + c) / 2, (o.y + r.y + d.y + e.y) / 4 - (b + f) / 2]
 }
 
-type Source = Pick<MapProvider, 'urlTemplate' | 'maxZoom' | 'tileDimension'>
+type Source = Pick<MapProvider, 'urlTemplate' | 'maxZoom' | 'tileDimension'> & { levels?: readonly string[] }
+/** The address of a level, by the name its server gives it. Null: it has not got it. */
+export const levelled = (template: string, levels: readonly string[] | undefined, z: number): string | null => (!levels ? template : levels[z] ? template.replace('{level}', () => encodeURIComponent(levels[z])) : null)
 
 /** The tiles that are seen, the ones in the middle first. `k`: pixels of the screen in a metre. */
 export function tilesFor(frame: Frame, see: Window, k: number, from: Source): GroundTile[] {
@@ -49,6 +51,7 @@ export function tilesFor(frame: Frame, see: Window, k: number, from: Source): Gr
   // Never stretched to more than one and a half, while the source has more to give.
   let z = Math.max(0, Math.min(from.maxZoom, Math.ceil(Math.log2((across * k) / from.tileDimension) - 0.585)))
   for (; z >= 0; z--) {
+    const url = levelled(from.urlTemplate, from.levels, z); if (!url) continue
     const p = corners.map((c) => tileAt(c!.lat, c!.lon, z)), n = 2 ** z
     const x0 = Math.floor(Math.min(...p.map((q) => q.x))), x1 = Math.floor(Math.max(...p.map((q) => q.x))), y0 = Math.max(0, Math.floor(Math.min(...p.map((q) => q.y)))), y1 = Math.min(n - 1, Math.floor(Math.max(...p.map((q) => q.y))))
     if ((x1 - x0 + 1) * (y1 - y0 + 1) > MOST_TILES * 4) continue
@@ -57,7 +60,7 @@ export function tilesFor(frame: Frame, see: Window, k: number, from: Source): Gr
       const lay = layOf(frame, z, x, y)
       if (!lay || !meets(lay, see)) continue
       const w = ((x % n) + n) % n
-      out.push({ key: `${z}/${w}/${y}`, z, x: w, y, url: expandTileTemplate(from.urlTemplate, z, w, y), lay })
+      out.push({ key: `${z}/${w}/${y}`, z, x: w, y, url: expandTileTemplate(url, z, w, y), lay })
     }
     if (out.length > MOST_TILES) continue
     const c = tileAt(mid.lat, mid.lon, z), far = (t: GroundTile): number => Math.hypot(t.x + 0.5 - c.x, t.y + 0.5 - c.y)
