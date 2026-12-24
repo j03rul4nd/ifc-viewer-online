@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { jobResultKey, sendsLeft, getQuota, type JobKind, type JobQuota, type JobResult } from '../../lib/honey/jobs-client'
 import { trackHoney } from '../../lib/honey/events'
+import { PRO_CONVERT_PER_MONTH } from '../../lib/plans/conversion-limits'
 import { openAccountModal, useCloudAccountStore } from '../../stores/cloudAccountStore'
 import { ProReserveBlock } from '../account/ProReserve'
 
@@ -14,7 +15,9 @@ export const DELIVERABLES_PATH = '/dashboard#deliverables'
 
 /** Conversion has its own words where the shared ones speak of sending to a team. */
 const CONVERT_KEYS = ['signIn', 'paused', 'upgrade', 'failed']
-export function resultTextKey(result: JobResult, kind: JobKind): string {
+export function resultTextKey(result: JobResult, kind: JobKind, paid = false): string {
+  // Conversion: a paying customer is told to come back later, never to join a waitlist.
+  if (paid && kind === 'large_frag' && !result.ok && (result.reason === 'capacity' || result.reason === 'paused')) return 'convertResult.laterPaid'
   const key = jobResultKey(result)
   const name = key.replace(/^result\./, '')
   return kind === 'large_frag' && CONVERT_KEYS.includes(name) ? `convertResult.${name}` : key
@@ -22,9 +25,21 @@ export function resultTextKey(result: JobResult, kind: JobKind): string {
 
 const btn = 'h-7 px-2.5 rounded-md border text-[11px] font-medium inline-flex items-center'
 
-export function JobResultPanel({ result, kind, onRetry, onClose }: {
+/** What the texts may say: the month's limit and when it starts again, as the user's language writes dates. */
+export function resultTextParams(result: JobResult, lang: string): Record<string, string | number> {
+  if (result.ok || result.reason !== 'monthly_cap') return {}
+  return {
+    limit: result.limit ?? PRO_CONVERT_PER_MONTH,
+    date: new Date(result.resetsAt ?? nextMonthUtc()).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }),
+  }
+}
+const nextMonthUtc = (d = new Date()): number => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)
+
+export function JobResultPanel({ result, kind, paid = false, onRetry, onClose }: {
   result: JobResult
   kind: JobKind
+  /** The account has a paid plan: no waitlist and no Pro offer. */
+  paid?: boolean
   onRetry: () => void
   onClose: () => void
 }) {
@@ -40,7 +55,7 @@ export function JobResultPanel({ result, kind, onRetry, onClose }: {
       role={result.ok ? 'status' : 'alert'}
       className="mt-2 flex flex-col gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[11px] text-[var(--text)]">
       <div className="flex items-start gap-2">
-        <p className="flex-1 min-w-0">{result.ok ? t('result.sent') : (kind !== 'large_frag' && result.reason === 'capacity' && result.message) || t(resultTextKey(result, kind) as 'result.sent')}</p>
+        <p className="flex-1 min-w-0">{result.ok ? t('result.sent') : (kind !== 'large_frag' && result.reason === 'capacity' && result.message) || t(resultTextKey(result, kind, paid) as 'result.sent', resultTextParams(result, i18n.language))}</p>
         <button type="button" onClick={onClose} aria-label={t('panel.close')} title={t('panel.close')} className="text-[var(--text-faint)] hover:text-[var(--text)]">✕</button>
       </div>
       {result.ok && result.shareUrl && (
@@ -61,11 +76,11 @@ export function JobResultPanel({ result, kind, onRetry, onClose }: {
         {!result.ok && result.action === 'sign_in' && (
           <button type="button" onClick={openAccountModal} className={`${btn} border-[var(--accent)] text-[var(--accent-text)]`}>{t('panel.signIn')}</button>
         )}
-        {!result.ok && result.action === 'retry' && (
+        {!result.ok && (result.action === 'retry' || (paid && result.action === 'waitlist')) && (
           <button type="button" onClick={onRetry} className={`${btn} border-[var(--accent)] text-[var(--accent-text)]`}>{t('panel.retry')}</button>
         )}
       </div>
-      {!result.ok && result.action === 'waitlist' && <ProReserveBlock surface="honey" />}
+      {!result.ok && result.action === 'waitlist' && !paid && <ProReserveBlock surface="honey" />}
     </div>
   )
 }

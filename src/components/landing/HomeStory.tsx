@@ -56,7 +56,7 @@ export function FounderListSection({ lang }: { lang: string }) {
             {c.points.map((p) => (
               <li key={p} className="flex gap-2.5 text-[14px] leading-[1.5]">
                 <Icons.Check size={15} className="shrink-0 mt-[3px] text-[var(--accent-2)]" />
-                <span>{p}</span>
+                <span>{fillFounder(p, l)}</span>
               </li>
             ))}
           </ul>

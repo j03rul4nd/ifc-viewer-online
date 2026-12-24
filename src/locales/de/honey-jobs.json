@@ -18,7 +18,10 @@
     "signIn": "Melden Sie sich an, um diese Datei zu konvertieren.",
     "paused": "Die Konvertierung ist gerade pausiert. Tragen Sie sich in die Warteliste ein, wir schreiben Ihnen.",
     "upgrade": "Ihre kostenlose Konvertierung ist aufgebraucht. Tragen Sie sich für mehr in die Warteliste ein.",
-    "failed": "Diese Datei konnte nicht konvertiert werden."
+    "failed": "Diese Datei konnte nicht konvertiert werden.",
+    "monthlyCap": "Sie haben Ihre {{limit}} Konvertierungen für diesen Monat verbraucht. Die Zählung beginnt am {{date}} neu.",
+    "laterPaid": "Wir können gerade keine weiteren Dateien annehmen. Ihre monatlichen Konvertierungen werden dadurch nicht verbraucht. Versuchen Sie es in einigen Stunden erneut.",
+    "syncing": "Ihr Pro ist aktiv, aber unser Konvertierungsserver weiß es noch nicht. Versuchen Sie es in einer Minute erneut."
   },
   "panel": {
     "copy": "Link kopieren",
@@ -62,8 +65,8 @@
     "expired": "Abgelaufen"
   },
   "large": {
-    "offer": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Melden Sie sich an, und wir konvertieren die Datei auf unserem Server (Dateien bis 150 MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
-    "offerSignedIn": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Wir können die Datei auf unserem Server konvertieren (Dateien bis 150 MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
+    "offer": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Melden Sie sich an, und wir konvertieren die Datei auf unserem Server (Dateien bis {{free}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
+    "offerSignedIn": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Wir können die Datei auf unserem Server konvertieren (Dateien bis {{free}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
     "convert": "Für mich konvertieren",
     "uploadNote": "Dabei wird die Datei auf unseren Server hochgeladen. Wir löschen Ihre IFC nach der Konvertierung und die konvertierte Kopie, wenn der Link abläuft. Wer den Link hat, kann sie öffnen.",
     "uploading": "Wird hochgeladen…",
@@ -73,12 +76,27 @@
     "ready": "Fertig.",
     "open": "Öffnen",
     "failed": "Die Konvertierung ist fehlgeschlagen. Versuchen Sie es später erneut oder kontaktieren Sie uns.",
-    "overLimit": "„{{name}}“ hat {{size}} MB. Die Server-Konvertierung nimmt Dateien bis 150 MB an. Hinterlassen Sie Ihre E-Mail, und wir melden uns, sobald größere Dateien möglich sind.",
+    "overLimit": "„{{name}}“ hat {{size}} MB. Die Server-Konvertierung nimmt Dateien bis {{free}} MB an. Hinterlassen Sie Ihre E-Mail, und wir melden uns, sobald größere Dateien möglich sind.",
     "opening": "Konvertiertes Modell wird geöffnet…",
     "openFailed": "Das konvertierte Modell konnte nicht geöffnet werden. Der Link ist eventuell abgelaufen.",
     "waitlistLabel": "Ihre E-Mail",
     "waitlistSubmit": "Benachrichtigen",
     "waitlistThanks": "Danke, wir melden uns.",
-    "waitlistError": "Konnte nicht gespeichert werden. Bitte erneut versuchen."
+    "waitlistError": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "offerPro": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Ihr Plan enthält die Konvertierung auf unserem Server (Dateien bis {{max}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
+    "checking": "Ihr Plan wird geprüft…",
+    "buy": "„{{name}}“ hat {{size}} MB. Pro konvertiert die Datei auf unserem Server: Dateien bis {{max}} MB, {{perMonth}} pro Monat, für {{price}} im Monat.",
+    "buyCta": "Pro holen",
+    "buyNote": "Die Zahlung öffnet sich in einem neuen Tab. Lassen Sie diesen offen: Ihre Datei bleibt hier, und wir machen damit weiter, wenn Sie zurückkommen.",
+    "buyCheck": "Ich habe bezahlt",
+    "buySignIn": "Schon bezahlt? Melden Sie sich mit der E-Mail der Zahlung an, und wir machen mit dieser Datei weiter.",
+    "buyPending": "Wir sehen die Zahlung in Ihrem Konto noch nicht. Das kann eine Minute dauern.",
+    "unlocked": "Ihr Pro ist aktiv. „{{name}}“ ({{size}} MB) kann jetzt konvertiert werden.",
+    "soon": "„{{name}}“ hat {{size}} MB. Die kostenlose Konvertierung nimmt Dateien bis {{free}} MB an. Pro wird Dateien bis {{max}} MB abdecken, {{perMonth}} pro Monat, und startet im Januar. Hinterlassen Sie Ihre E-Mail, und wir melden uns zum Start.",
+    "tooBig": "„{{name}}“ hat {{size}} MB und ist für unseren Server heute zu groß. Exportieren Sie das Modell nach Geschoss oder Gewerk und öffnen Sie die Teile zusammen.",
+    "tooBigEmail": "Wenn Sie wissen möchten, wann größere Dateien möglich sind, hinterlassen Sie Ihre E-Mail (optional).",
+    "retrying": "Die Verbindung wurde unterbrochen. Neuer Versuch…",
+    "cancel": "Abbrechen",
+    "keepOpen": "Lassen Sie diesen Tab offen, bis der Upload fertig ist. Dieses Fenster können Sie schließen; wir schreiben Ihnen, sobald das Modell bereit ist."
   }
 }

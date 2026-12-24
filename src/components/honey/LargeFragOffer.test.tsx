@@ -32,7 +32,7 @@ describe('the conversion offer', () => {
     const { offer, offerSignedIn } = read(l).large
     expect(offerSignedIn).toBeTruthy()
     expect(offerSignedIn).not.toBe(offer)
-    for (const p of ['{{name}}', '{{size}}', '150']) expect(offerSignedIn).toContain(p)
+    for (const p of ['{{name}}', '{{size}}', '{{free}}']) expect(offerSignedIn).toContain(p)
     expect(offerSignedIn).not.toMatch(/sign in|inicia ses|inicia la ses|melden sie sich|connectez-vous|accedi|サインイン|ログイン|inicie sess|เข้าสู่ระบบ|登录/i)
   })
 

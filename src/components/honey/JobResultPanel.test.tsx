@@ -7,7 +7,7 @@ vi.mock('react-i18next', () => ({
 }))
 vi.mock('../account/ProReserve', () => ({ ProReserveBlock: () => <div data-testid="pro-reserve">waitlist</div> }))
 
-import { JobResultPanel, DELIVERABLES_PATH } from './JobResultPanel'
+import { JobResultPanel, DELIVERABLES_PATH, resultTextParams } from './JobResultPanel'
 import type { JobKind, JobResult } from '../../lib/honey/jobs-client'
 
 const render = (result: JobResult, kind: JobKind = 'honey_compare') =>
@@ -65,6 +65,22 @@ describe('JobResultPanel', () => {
     const html = render({ ok: false, reason: 'capacity', action: 'waitlist', message: 'Back at 9' }, 'large_frag')
     expect(html).toContain('result.capacity')
     expect(html).not.toContain('Back at 9')
+  })
+
+  it('the month is used up: says when it starts again, in the date format of the language', () => {
+    const resetsAt = Date.UTC(2027, 1, 1, 12)
+    const r = { ok: false, reason: 'monthly_cap', action: 'none', limit: 20, resetsAt } as const
+    expect(render(r, 'large_frag')).toContain('convertResult.monthlyCap')
+    expect(resultTextParams(r, 'es')).toEqual({ limit: 20, date: '1 de febrero de 2027' })
+    expect(resultTextParams(r, 'de')).toEqual({ limit: 20, date: '1. Februar 2027' })
+    expect(resultTextParams(r, 'en').date).toBe('February 1, 2027')
+  })
+
+  it.each(['capacity', 'paused'] as const)('%s for a paying customer: come back later, no waitlist', (reason) => {
+    const html = renderToStaticMarkup(<JobResultPanel result={{ ok: false, reason, action: 'waitlist' }} kind="large_frag" paid onRetry={() => {}} onClose={() => {}} />)
+    expect(html).toContain('convertResult.laterPaid')
+    expect(html).toContain('panel.retry')
+    expect(html).not.toContain('pro-reserve')
   })
 
   it.each(['en', 'es', 'ca', 'de', 'fr', 'it', 'ja', 'pt', 'th', 'zh'])('%s: has every conversion text', (l) => {

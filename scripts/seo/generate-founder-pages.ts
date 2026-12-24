@@ -116,10 +116,10 @@ form.addEventListener('submit',function(e){e.preventDefault();var email=input.va
 export function renderRaw(l: FounderLang): string {
   const c = FOUNDER_COPY[l]
   const p = c.page
-  const f = (s: string) => esc(fillFounder(s, l))
+  const f = (s: string) => esc(fillFounder(s, l, BUY_ONLINE))
   const buy = BUY_ONLINE ? FOUNDER_BUY[l] : null
-  const title = fillFounder(buy ? `${buy.title} — IFC Viewer` : p.title, l)
-  const desc = fillFounder(buy ? buy.body : p.desc, l)
+  const title = fillFounder(buy ? `${buy.title} — IFC Viewer` : p.title, l, BUY_ONLINE)
+  const desc = fillFounder(buy ? buy.body : p.desc, l, BUY_ONLINE)
   // On sale, the answers about the waitlist (when billing starts, the email) say nothing any more.
   const faq = buy ? p.faq.filter((_, i) => i !== 1 && i !== 4) : p.faq
   const buyBtn = buy ? `<a class="btn" href="${esc(proGoUrl('year'))}" data-buy="pro" rel="nofollow">${esc(buy.cta)}</a>` : ''
@@ -141,7 +141,7 @@ export function renderRaw(l: FounderLang): string {
   const plan = (x: { h: string; price: string; items: string[] }) => `          <div class="plan">
             <h3>${esc(x.h)}</h3>
             <p class="price">${f(x.price)}</p>
-            <ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
+            <ul>${x.items.map((i) => `<li>${f(i)}</li>`).join('')}</ul>
           </div>`
 
   return `<!doctype html>

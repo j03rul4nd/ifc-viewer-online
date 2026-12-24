@@ -62,6 +62,7 @@ function collectValue(n) {
   const s = strOf(n)
   if (s !== null) { if (looksLikeText(s)) keys.add(s); return }
   if (ts.isArrayLiteralExpression(n)) n.elements.forEach(collectValue)
+  if (ts.isConditionalExpression(n)) { collectValue(n.whenTrue); collectValue(n.whenFalse) }
 }
 
 // 1. tx('…') calls, plus property values / array elements of UI constants.

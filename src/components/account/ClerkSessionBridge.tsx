@@ -37,7 +37,12 @@ export default function ClerkSessionBridge() {
   useEffect(() => {
     if (!isLoaded) return
     if (!user || !session) {
-      setSession({ status: 'anonymous', userId: null, email: null, createdAt: null, planCache: null, getToken: null, signOut: null })
+      setSession({ status: 'anonymous', userId: null, email: null, createdAt: null, planCache: null, getToken: null, signOut: null,
+        // Someone who signed in on another tab (after paying there) is found without reloading this one.
+        findSession: async () => {
+          const client = await clerk.client?.reload()
+          if (client?.lastActiveSessionId) await clerk.setActive({ session: client.lastActiveSessionId })
+        } })
       return
     }
     setSession({
@@ -48,6 +53,7 @@ export default function ClerkSessionBridge() {
       planCache: planFromMetadata(user.publicMetadata),
       getToken: () => session.getToken(),
       signOut: () => clerk.signOut(),
+      findSession: null,
     })
   }, [isLoaded, user, session, clerk, setSession])
 

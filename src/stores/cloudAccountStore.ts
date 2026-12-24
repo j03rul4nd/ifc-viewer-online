@@ -36,6 +36,8 @@ interface CloudAccountState {
   getToken: (() => Promise<string | null>) | null
   /** Injected by the bridge. */
   signOut: (() => Promise<void>) | null
+  /** Injected by the bridge while nobody is signed in: looks for a session opened in another tab. */
+  findSession?: (() => Promise<void>) | null
   /** Whether the account modal is open — any component can request it (I-1: no
    *  Clerk import needed to trigger the lazy modal). */
   accountModalOpen: boolean
@@ -48,7 +50,7 @@ interface CloudAccountState {
   featureRequestPreset: FeatureRequestPreset
 
   // ── Writers (bridge only) ────────────────────────────────────────────────
-  setSession: (s: Pick<CloudAccountState, 'status' | 'userId' | 'email' | 'planCache' | 'getToken' | 'signOut'> & { createdAt?: number | null }) => void
+  setSession: (s: Pick<CloudAccountState, 'status' | 'userId' | 'email' | 'planCache' | 'getToken' | 'signOut'> & { createdAt?: number | null; findSession?: (() => Promise<void>) | null }) => void
   /** refresh() result lands here so every consumer re-renders. */
   setPlanCache: (p: PlanCache | null) => void
   setAccountModalOpen: (open: boolean) => void

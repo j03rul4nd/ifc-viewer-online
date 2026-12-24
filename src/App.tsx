@@ -2006,7 +2006,7 @@ export default function App() {
       const largeDecision = failedFile
         ? largeOfferDecision({ sizeBytes: failedFile.size, source: 'failure', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(failedFile.name), errorCode: error.code })
         : 'legacy'
-      const realOffer = largeDecision === 'offer' || largeDecision === 'waitlist'
+      const realOffer = largeDecision === 'offer'
       if (!isFileFault(error.code) && (realOffer || sizeMb >= LARGE_FILE_FAKE_DOOR_MB) && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
         largeFileDoorShownRef.current = true
         perfNoticeShownRef.current = true
@@ -6512,6 +6512,7 @@ export default function App() {
             initialFiles={uploadInitial ?? undefined}
             initialOrigin={uploadInitial ? 'drop' : undefined}
             expandFiles={expandFiles}
+            offers={largeFileDoorOkRef.current}
             onNonIfcFiles={(files, { alone }) => {
               // A scan on its own has no IFC review to wait for: the dialog is done.
               if (alone && files.every((f) => isScanFileName(f.name))) {

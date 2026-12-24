@@ -7,6 +7,8 @@
 // yet is labelled "coming" in every language.
 
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
+import { fillConversionDeep } from '../../../src/lib/plans/conversion-limits'
+import { BUY_ONLINE } from '../buy-online'
 import type { GroupId, Plan, Role, RowId, TablePlan } from './pricing-data'
 
 export interface PricingCopy {
@@ -87,7 +89,7 @@ const en: PricingCopy = {
     "why": {
       "free": "Free covers it: viewer, Health Score, IDS and BCF. Your file is not uploaded unless you choose to.",
       "report": "One-off report: one model checked in your browser, with a link your client can open and verify.",
-      "pro": "Pro: every revision checked, every change marked, every report with your name on it. Heavy files up to 150 MB opened for you.",
+      "pro": "Pro: every revision checked, every change marked, every report with your name on it. Heavy files up to {convMax} MB opened for you{soon| (coming)}.",
       "project": "Project: subcontractors check against your requirements before sending, and you only open what passes. Guided pilot, with a call.",
       "organization": "Organization: the same delivery control across every project, with company templates. Guided pilot, with a call.",
       "api": "API: the same IFC and IDS checks, called from your platform, priced per check. Guided pilot, with a call. The client SDK stays free.",
@@ -142,7 +144,7 @@ const en: PricingCopy = {
     },
     "checks": {
       "label": "Heavy files opened for you",
-      "pro": "Up to 150 MB, 20 a month; larger files · coming",
+      "pro": "Up to {convMax} MB, {convMonth} a month{soon| · coming}",
       "project": "150 a month"
     },
     "link": {
@@ -295,7 +297,7 @@ const es: PricingCopy = {
     "why": {
       "free": "Te basta el gratuito: visor, Health Score, IDS y BCF. Tu archivo no se sube salvo que tú lo elijas.",
       "report": "Informe puntual: un modelo revisado en tu navegador, con un enlace que tu cliente puede abrir y verificar.",
-      "pro": "Pro: cada revisión comprobada, cada cambio marcado, cada informe con tu nombre. Archivos pesados de hasta 150 MB abiertos por ti.",
+      "pro": "Pro: cada revisión comprobada, cada cambio marcado, cada informe con tu nombre. Archivos pesados de hasta {convMax} MB abiertos por ti{soon| (próximamente)}.",
       "project": "Proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa. Piloto guiado, con una llamada.",
       "organization": "Organización: el mismo control de entregas en todos los proyectos, con plantillas de empresa. Piloto guiado, con una llamada.",
       "api": "API: las mismas comprobaciones IFC e IDS, llamadas desde tu plataforma, con precio por comprobación. Piloto guiado, con una llamada. El SDK de cliente sigue gratis.",
@@ -350,7 +352,7 @@ const es: PricingCopy = {
     },
     "checks": {
       "label": "Archivos pesados abiertos por ti",
-      "pro": "Hasta 150 MB, 20 al mes; archivos más grandes · próximamente",
+      "pro": "Hasta {convMax} MB, {convMonth} al mes{soon| · próximamente}",
       "project": "150 al mes"
     },
     "link": {
@@ -503,7 +505,7 @@ const de: PricingCopy = {
     "why": {
       "free": "Kostenlos reicht: Viewer, Health Score, IDS und BCF. Ihre Datei wird nur hochgeladen, wenn Sie es wollen.",
       "report": "Einzelbericht: ein Modell, in Ihrem Browser geprüft, mit einem Link, den Ihr Kunde öffnen und verifizieren kann.",
-      "pro": "Pro: jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen. Schwere Dateien bis 150 MB öffnen wir für Sie.",
+      "pro": "Pro: jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen. Schwere Dateien bis {convMax} MB öffnen wir für Sie{soon| (demnächst)}.",
       "project": "Projekt: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht. Begleitetes Pilotprojekt, mit einem Gespräch.",
       "organization": "Organisation: dieselbe Lieferkontrolle über alle Projekte, mit Firmenvorlagen. Begleitetes Pilotprojekt, mit einem Gespräch.",
       "api": "API: dieselben IFC- und IDS-Prüfungen, aus Ihrer Plattform aufgerufen, pro Prüfung bezahlt. Begleitetes Pilotprojekt, mit einem Gespräch. Das Client-SDK bleibt kostenlos.",
@@ -558,7 +560,7 @@ const de: PricingCopy = {
     },
     "checks": {
       "label": "Schwere Dateien, für Sie geöffnet",
-      "pro": "Bis 150 MB, 20 pro Monat; größere Dateien · demnächst",
+      "pro": "Bis {convMax} MB, {convMonth} pro Monat{soon| · demnächst}",
       "project": "150 pro Monat"
     },
     "link": {
@@ -711,7 +713,7 @@ const fr: PricingCopy = {
     "why": {
       "free": "L’offre gratuite suffit : visionneuse, Health Score, IDS et BCF. Votre fichier n’est pas envoyé, sauf si vous le choisissez.",
       "report": "Rapport ponctuel : un modèle vérifié dans votre navigateur, avec un lien que votre client peut ouvrir et vérifier.",
-      "pro": "Pro : chaque révision vérifiée, chaque modification signalée, chaque rapport à votre nom. Fichiers lourds jusqu’à 150 Mo ouverts pour vous.",
+      "pro": "Pro : chaque révision vérifiée, chaque modification signalée, chaque rapport à votre nom. Fichiers lourds jusqu’à {convMax} Mo ouverts pour vous{soon| (bientôt)}.",
       "project": "Projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe. Pilote accompagné, avec un appel.",
       "organization": "Organisation : le même contrôle des livraisons sur tous les projets, avec des modèles d’entreprise. Pilote accompagné, avec un appel.",
       "api": "API : les mêmes vérifications IFC et IDS, appelées depuis votre plateforme, facturées à la vérification. Pilote accompagné, avec un appel. Le SDK client reste gratuit.",
@@ -766,7 +768,7 @@ const fr: PricingCopy = {
     },
     "checks": {
       "label": "Fichiers lourds ouverts pour vous",
-      "pro": "Jusqu’à 150 Mo, 20 par mois ; fichiers plus gros · bientôt",
+      "pro": "Jusqu’à {convMax} Mo, {convMonth} par mois{soon| · bientôt}",
       "project": "150 par mois"
     },
     "link": {
@@ -919,7 +921,7 @@ const pt: PricingCopy = {
     "why": {
       "free": "O gratuito resolve: visualizador, Health Score, IDS e BCF. O seu ficheiro não é enviado, a menos que o escolha.",
       "report": "Relatório avulso: um modelo verificado no seu navegador, com um link que o seu cliente pode abrir e verificar.",
-      "pro": "Pro: cada revisão verificada, cada alteração marcada, cada relatório com o seu nome. Arquivos pesados de até 150 MB abertos por você.",
+      "pro": "Pro: cada revisão verificada, cada alteração marcada, cada relatório com o seu nome. Arquivos pesados de até {convMax} MB abertos por você{soon| (em breve)}.",
       "project": "Projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa. Piloto guiado, com uma chamada.",
       "organization": "Organização: o mesmo controle de entregas em todos os projetos, com modelos da empresa. Piloto guiado, com uma chamada.",
       "api": "API: as mesmas verificações IFC e IDS, chamadas a partir da sua plataforma, com preço por verificação. Piloto guiado, com uma chamada. O SDK de cliente continua gratuito.",
@@ -974,7 +976,7 @@ const pt: PricingCopy = {
     },
     "checks": {
       "label": "Arquivos pesados abertos por você",
-      "pro": "Até 150 MB, 20 por mês; arquivos maiores · em breve",
+      "pro": "Até {convMax} MB, {convMonth} por mês{soon| · em breve}",
       "project": "150 por mês"
     },
     "link": {
@@ -1127,7 +1129,7 @@ const it: PricingCopy = {
     "why": {
       "free": "Ti basta il gratuito: visualizzatore, Health Score, IDS e BCF. Il tuo file non viene caricato, a meno che non lo scelga tu.",
       "report": "Report singolo: un modello verificato nel tuo browser, con un link che il tuo cliente può aprire e verificare.",
-      "pro": "Pro: ogni revisione verificata, ogni modifica segnata, ogni report con il tuo nome. File pesanti fino a 150 MB aperti per te.",
+      "pro": "Pro: ogni revisione verificata, ogni modifica segnata, ogni report con il tuo nome. File pesanti fino a {convMax} MB aperti per te{soon| (in arrivo)}.",
       "project": "Progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa. Pilota guidato, con una chiamata.",
       "organization": "Organizzazione: lo stesso controllo delle consegne su tutti i progetti, con modelli aziendali. Pilota guidato, con una chiamata.",
       "api": "API: le stesse verifiche IFC e IDS, chiamate dalla tua piattaforma, con prezzo per verifica. Pilota guidato, con una chiamata. L’SDK client resta gratuito.",
@@ -1182,7 +1184,7 @@ const it: PricingCopy = {
     },
     "checks": {
       "label": "File pesanti aperti per te",
-      "pro": "Fino a 150 MB, 20 al mese; file più grandi · in arrivo",
+      "pro": "Fino a {convMax} MB, {convMonth} al mese{soon| · in arrivo}",
       "project": "150 al mese"
     },
     "link": {
@@ -1335,7 +1337,7 @@ const ca: PricingCopy = {
     "why": {
       "free": "En tens prou amb el gratuït: visor, Health Score, IDS i BCF. El teu fitxer no es puja si tu no ho decideixes.",
       "report": "Informe puntual: un model revisat al teu navegador, amb un enllaç que el teu client pot obrir i verificar.",
-      "pro": "Pro: cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom. Fitxers pesants de fins a 150 MB oberts per tu.",
+      "pro": "Pro: cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom. Fitxers pesants de fins a {convMax} MB oberts per tu{soon| (aviat)}.",
       "project": "Projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa. Pilot guiat, amb una trucada.",
       "organization": "Organització: el mateix control de lliuraments a tots els projectes, amb plantilles d’empresa. Pilot guiat, amb una trucada.",
       "api": "API: les mateixes comprovacions IFC i IDS, cridades des de la teva plataforma, amb preu per comprovació. Pilot guiat, amb una trucada. L’SDK de client continua gratuït.",
@@ -1390,7 +1392,7 @@ const ca: PricingCopy = {
     },
     "checks": {
       "label": "Fitxers pesants oberts per tu",
-      "pro": "Fins a 150 MB, 20 al mes; fitxers més grans · aviat",
+      "pro": "Fins a {convMax} MB, {convMonth} al mes{soon| · aviat}",
       "project": "150 al mes"
     },
     "link": {
@@ -1543,7 +1545,7 @@ const zh: PricingCopy = {
     "why": {
       "free": "免费版就够用：查看器、Health Score、IDS 和 BCF。除非您选择上传，否则文件不会上传。",
       "report": "单次报告：在您的浏览器中检查一个模型，附带一个客户可以打开并验证的链接。",
-      "pro": "Pro：每次修订都检查，每处改动都标出，每份报告都署您的名字。最大 150 MB 的大文件由我们为您打开。",
+      "pro": "Pro：每次修订都检查，每处改动都标出，每份报告都署您的名字。最大 {convMax} MB 的大文件由我们为您打开{soon|（即将推出）}。",
       "project": "项目：分包商在发送前按您的要求自查，您只打开通过的文件。有人陪同的试点，先通一次电话。",
       "organization": "组织：在所有项目中使用同样的交付控制，配公司模板。有人陪同的试点，先通一次电话。",
       "api": "API：同样的 IFC 与 IDS 检查，从您的平台调用，按次计费。有人陪同的试点，先通一次电话。客户端 SDK 依然免费。",
@@ -1598,7 +1600,7 @@ const zh: PricingCopy = {
     },
     "checks": {
       "label": "为您打开大文件",
-      "pro": "最大 150 MB，每月 20 次；更大的文件 · 即将推出",
+      "pro": "最大 {convMax} MB，每月 {convMonth} 次{soon| · 即将推出}",
       "project": "每月 150 次"
     },
     "link": {
@@ -1751,7 +1753,7 @@ const ja: PricingCopy = {
     "why": {
       "free": "無料で十分です：ビューア、Health Score、IDS、BCF。ご自身で選ばない限り、ファイルはアップロードされません。",
       "report": "単発レポート：ブラウザで 1 つのモデルをチェックし、顧客が開いて検証できるリンクを付けます。",
-      "pro": "Pro：すべての改訂をチェックし、すべての変更を示し、すべてのレポートにあなたの名前を。150 MB までの重いファイルは当社が開きます。",
+      "pro": "Pro：すべての改訂をチェックし、すべての変更を示し、すべてのレポートにあなたの名前を。{convMax} MB までの重いファイルは当社が開きます{soon|（近日公開）}。",
       "project": "プロジェクト：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。通話付きのガイド付きパイロット。",
       "organization": "組織：すべてのプロジェクトで同じ納品管理を、会社テンプレートとともに。通話付きのガイド付きパイロット。",
       "api": "API：同じ IFC・IDS チェックをあなたのプラットフォームから呼び出し、チェックごとに課金。通話付きのガイド付きパイロット。クライアント SDK は無料のままです。",
@@ -1806,7 +1808,7 @@ const ja: PricingCopy = {
     },
     "checks": {
       "label": "重いファイルを代わりに開く",
-      "pro": "150 MB まで、月 20 回；それ以上のファイル · 近日公開",
+      "pro": "{convMax} MB まで、月 {convMonth} 回{soon| · 近日公開}",
       "project": "月 150 回"
     },
     "link": {
@@ -1959,7 +1961,7 @@ const th: PricingCopy = {
     "why": {
       "free": "แผนฟรีก็เพียงพอ: โปรแกรมดู, Health Score, IDS และ BCF ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง",
       "report": "รายงานครั้งเดียว: ตรวจหนึ่งโมเดลในเบราว์เซอร์ของคุณ พร้อมลิงก์ที่ลูกค้าเปิดและตรวจสอบได้",
-      "pro": "Pro: ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ ไฟล์ใหญ่สูงสุด 150 MB เราเปิดให้",
+      "pro": "Pro: ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ ไฟล์ใหญ่สูงสุด {convMax} MB เราเปิดให้{soon| (เร็ว ๆ นี้)}",
       "project": "โครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
       "organization": "องค์กร: การควบคุมการส่งมอบแบบเดียวกันในทุกโครงการ พร้อมเทมเพลตของบริษัท โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
       "api": "API: การตรวจ IFC และ IDS แบบเดียวกัน เรียกจากแพลตฟอร์มของคุณ คิดราคาต่อครั้ง โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย SDK ฝั่งไคลเอนต์ยังฟรี",
@@ -2014,7 +2016,7 @@ const th: PricingCopy = {
     },
     "checks": {
       "label": "ไฟล์ใหญ่ที่เราเปิดให้",
-      "pro": "สูงสุด 150 MB, 20 ครั้งต่อเดือน; ไฟล์ที่ใหญ่กว่า · เร็ว ๆ นี้",
+      "pro": "สูงสุด {convMax} MB, {convMonth} ครั้งต่อเดือน{soon| · เร็ว ๆ นี้}",
       "project": "150 ครั้งต่อเดือน"
     },
     "link": {
@@ -2139,4 +2141,5 @@ const th: PricingCopy = {
   }
 }
 
-export const COPY: Record<PricingLang, PricingCopy> = { en, es, de, fr, pt, it, ca, zh, ja, th }
+// {convMax}, {convMonth} and {soon|…}: src/lib/plans/conversion-limits.ts.
+export const COPY: Record<PricingLang, PricingCopy> = fillConversionDeep({ en, es, de, fr, pt, it, ca, zh, ja, th }, BUY_ONLINE)

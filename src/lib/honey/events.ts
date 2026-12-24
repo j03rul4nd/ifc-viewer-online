@@ -68,6 +68,10 @@ export interface HoneyEvents {
   large_offer_shown: { source: 'precheck' | 'failure' }
   large_job_sent: { file_size_mb: number }
   large_job_ready: { ms: number }
+  /** What the block offered and to whom. The size only as a band; `billing`: Pro is on sale. */
+  large_file_offer_shown: { band: '<=150' | '150-600' | '>600'; plan: 'anonymous' | 'free' | 'pro'; billing: boolean }
+  /** The upload did not finish (`canceled`: the user stopped it). `percent`: how far the last try got. */
+  large_file_upload_failed: { reason: string; percent: number }
 }
 export type HoneyEventName = keyof HoneyEvents
 

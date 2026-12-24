@@ -8,6 +8,8 @@
 // Nothing here may promise a feature that is not on the plan's card (D-370).
 
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
+import { fillConversionDeep } from '../../../src/lib/plans/conversion-limits'
+import { BUY_ONLINE } from '../buy-online'
 
 export const DETAIL_PLANS = ['report', 'pro', 'project'] as const
 export type DetailPlan = (typeof DETAIL_PLANS)[number]
@@ -112,7 +114,7 @@ const en: DetailCopy = {
     },
     pro: {
       title: 'Pro plan — clash detection, client reports and heavy files | IFC Viewer Online',
-      description: 'Pro for one person: clash detection with BCF, CSV and HTML, heavy files up to 150 MB opened for you. {p}/month, {y} yearly.',
+      description: 'Pro for one person: clash detection with BCF, CSV and HTML, heavy files up to {convMax} MB opened for you{soon| (coming)}. {p}/month, {y} yearly.',
       h1: 'Deliver checked models to your clients, on your own.',
       lead: 'For the person who sends models out: every revision checked, every change marked, every report with your name on it.',
       priceLine: '{p} per month · {y} per month billed yearly ({t} a year) · 1 person',
@@ -139,7 +141,7 @@ const en: DetailCopy = {
           alt: 'Real capture: the HTML clash report exported from the Wukang Mansion model' },
         { h: 'Heavy files opened for you',
           problem: 'Models scattered across laptops, email attachments and transfer links that expire.',
-          body: 'Files up to 150 MB are opened on our servers, 20 a month, and your deliverables are kept online in the EU. Larger files and 20 GB for your projects are coming. The viewer itself stays free and local.',
+          body: 'Files up to {convMax} MB are opened on our servers, {convMonth} a month{soon| (coming)}, and your deliverables are kept online in the EU. 20 GB for your projects is coming. The viewer itself stays free and local.',
           saved: 'Open the last version of any project from any machine.',
           alt: 'Real capture: the Wukang Mansion IFC in the viewer, light theme, 3/4 view' },
       ],
@@ -213,5 +215,5 @@ const en: DetailCopy = {
 // only in development (the i18n test fails if one is missing).
 import { DETAIL_I18N } from './plan-detail-i18n'
 
-export const DETAIL_COPY: Record<PricingLang, DetailCopy> = { en, ...DETAIL_I18N } as Record<PricingLang, DetailCopy>
-export const DETAIL_EN = en
+export const DETAIL_COPY: Record<PricingLang, DetailCopy> = fillConversionDeep({ en, ...DETAIL_I18N } as Record<PricingLang, DetailCopy>, BUY_ONLINE)
+export const DETAIL_EN = DETAIL_COPY.en

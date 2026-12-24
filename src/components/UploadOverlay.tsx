@@ -365,9 +365,11 @@ function EntryRow({
 function ReviewView({
   state,
   flow,
+  offers,
 }: {
   state: SelectionView
   flow:  Flow
+  offers: boolean
 }) {
   const { t } = useTranslation('common')
   const { entries } = state
@@ -431,12 +433,12 @@ function ReviewView({
             {summary.hasVeryLarge && (
               <p className="mt-1 text-[var(--text-dim)]">{t('upload.large.memoryWarning')}</p>
             )}
-            {!isEmbedded() && <LargeOfferSlot entries={entries} veryLarge={summary.hasVeryLarge} />}
+            {offers && <LargeOfferSlot entries={entries} veryLarge={summary.hasVeryLarge} />}
           </div>
         </div>
       )}
       {/* 50–200 MB: no warning banner, but the server conversion is still offered. */}
-      {!summary.hasLarge && !isEmbedded() && (
+      {!summary.hasLarge && offers && (
         <div className="mx-5 sm:mx-6 mt-4 empty:hidden"><LargeOfferSlot entries={entries} veryLarge={false} /></div>
       )}
 
@@ -760,7 +762,7 @@ export default function UploadOverlay(props: UploadOverlayProps) {
 
           {/* REVIEW (and later rounds of preparing) */}
           {(state.id === 'review' || state.id === 'preparing') && showList && (
-            <ReviewView key="review" state={state} flow={flow} />
+            <ReviewView key="review" state={state} flow={flow} offers={props.offers ?? !isEmbedded()} />
           )}
 
           {/* DUPLICATE */}
