@@ -158,4 +158,18 @@ describe('createStreetGrading', () => {
     expect(Math.abs(at(20, 0) - 104)).toBeLessThan(0.4)
     expect(Math.abs(at(20, 12) - 120)).toBeLessThan(0.4)
   })
+
+  it('is as wide as the way it is on, not as the widest of the ways it was joined to', () => {
+    // An avenue runs on as a 7 m street, 9.6 m from one that stands 4 m higher.
+    const ground = (_x: number, y: number): number => (y > 4.8 ? 104 : 100)
+    const pavementM = 4
+    const at = createStreetGrading([
+      { points: [{ x: -80, y: 0 }, { x: 0, y: 0 }], halfWidthM: 4.5, pavementM },
+      { points: [{ x: 0, y: 0 }, { x: 90, y: 0 }], halfWidthM: 3.5, pavementM },
+      { points: [{ x: 10, y: 9.6 }, { x: 90, y: 9.6 }], halfWidthM: 3.5, pavementM },
+    ], { groundM: ground, spacingM: 3.6 })!
+    const level = (y: number): number => at(50, y, ground(50, y))
+    expect(Math.abs(level(3.5) - level(-3.5))).toBeLessThan(0.08)
+    expect(Math.abs(level(6.1) - level(13.1))).toBeLessThan(0.08)
+  })
 })

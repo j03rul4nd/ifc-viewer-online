@@ -32,6 +32,8 @@ export interface LevelledLine {
   /** The ways it is made of, as given. */
   ways: number[]
   points: StreetPoint[]
+  /** The way each point came with: the piece that ends at it is as wide as that way. */
+  wayOf: number[]
   /** Distance along the line at each point, metres. */
   stationM: number[]
   halfWidthM: number
@@ -63,7 +65,7 @@ const CELL_M = 20
 const smooth = (t: number): number => { const k = Math.min(1, Math.max(0, t)); return k * k * (3 - 2 * k) }
 
 /** Ways joined end to end where one goes on into the next. */
-function chains(ways: ReadonlyArray<StreetLine>): Array<{ ways: number[]; points: StreetPoint[]; closed: boolean; half: number }> {
+function chains(ways: ReadonlyArray<StreetLine>): Array<{ ways: number[]; points: StreetPoint[]; wayOf: number[]; closed: boolean; half: number }> {
   const key = (p: StreetPoint): string => `${Math.round(p.x * 20)}:${Math.round(p.y * 20)}`
   interface End { way: number; end: 0 | 1; dx: number; dy: number }
   const at = new Map<string, End[]>()
@@ -96,17 +98,17 @@ function chains(ways: ReadonlyArray<StreetLine>): Array<{ ways: number[]; points
       next[b.way][b.end] = a.way * 2 + a.end
     }
   }
-  const out: Array<{ ways: number[]; points: StreetPoint[]; closed: boolean; half: number }> = []
+  const out: Array<{ ways: number[]; points: StreetPoint[]; wayOf: number[]; closed: boolean; half: number }> = []
   const done = new Uint8Array(ways.length)
   const walk = (start: number, from: 0 | 1): void => {
-    const run = { ways: [] as number[], points: [] as StreetPoint[], closed: false, half: 0 }
+    const run = { ways: [] as number[], points: [] as StreetPoint[], wayOf: [] as number[], closed: false, half: 0 }
     let way = start, enter: number = from
     while (!done[way]) {
       done[way] = 1
       run.ways.push(way)
       run.half = Math.max(run.half, ways[way].halfWidthM)
       const p = ways[way].points
-      for (let i = run.points.length ? 1 : 0; i < p.length; i++) run.points.push(p[enter ? p.length - 1 - i : i])
+      for (let i = run.points.length ? 1 : 0; i < p.length; i++) { run.points.push(p[enter ? p.length - 1 - i : i]); run.wayOf.push(way) }
       const on = next[way][enter ? 0 : 1]
       if (on < 0) break
       way = on >> 1; enter = on & 1
@@ -192,7 +194,7 @@ export function* streetLevelSteps(
       level[k] = raw[k]
       weight[k] = 1
       // The lines this one runs into or alongside.
-      const near = new Map<number, { d: number; s: number; cos: number }>()
+      const near = new Map<number, { d: number; s: number; cos: number; half: number }>()
       for (const id of cells.get(cellKey(Math.floor(x / CELL_M), Math.floor(y / CELL_M))) ?? []) {
         const { line, i } = segs[id], o = out[line], p = o.points[i - 1], q = o.points[i]
         const dx = q.x - p.x, dy = q.y - p.y, l2 = dx * dx + dy * dy
@@ -200,11 +202,11 @@ export function* streetLevelSteps(
         const u = Math.min(1, Math.max(0, ((x - p.x) * dx + (y - p.y) * dy) / l2))
         const d = Math.hypot(x - p.x - dx * u, y - p.y - dy * u), had = near.get(line)
         if (had && had.d <= d) continue
-        near.set(line, { d, s: o.stationM[i - 1] + (o.stationM[i] - o.stationM[i - 1]) * u, cos: Math.abs(dx * ux + dy * uy) / Math.sqrt(l2) })
+        near.set(line, { d, s: o.stationM[i - 1] + (o.stationM[i] - o.stationM[i - 1]) * u, cos: Math.abs(dx * ux + dy * uy) / Math.sqrt(l2), half: ways[o.wayOf[i]].halfWidthM })
       }
       let sum = 0, sumW = 0, strongest = 0
       for (const [line, m] of near) {
-        const o = out[line], z = o.at(m.s), on = m.d - o.halfWidthM
+        const o = out[line], z = o.at(m.s), on = m.d - m.half
         let tie = on <= 0.5 ? 1 : 0
         const gap = on - c.half
         // A path along a street is its pavement; another street may be a terrace.
@@ -214,7 +216,7 @@ export function* streetLevelSteps(
             * (gap < beside ? 1 : 1 - smooth((Math.abs(raw[k] - z) - TERRACE_M[0]) / (TERRACE_M[1] - TERRACE_M[0])))
         }
         if (tie <= 0) continue
-        const w = tie * o.halfWidthM ** 4 / (1 + Math.max(0, on)) ** 4
+        const w = tie * m.half ** 4 / (1 + Math.max(0, on)) ** 4
         sum += w * z; sumW += w
         strongest = Math.max(strongest, tie)
       }
@@ -244,7 +246,7 @@ export function* streetLevelSteps(
     const line = out.length
     const levels = z, last = n - 1
     out.push({
-      ways: c.ways, points: c.points, stationM: c.stationM, halfWidthM: c.half,
+      ways: c.ways, points: c.points, wayOf: c.wayOf, stationM: c.stationM, halfWidthM: c.half,
       at(s) {
         const f = Math.min(last, Math.max(0, s / h)), i = Math.min(last - 1, Math.floor(f))
         return levels[i] + (levels[i + 1] - levels[i]) * (f - i)

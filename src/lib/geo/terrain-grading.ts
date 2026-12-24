@@ -43,7 +43,7 @@
 // PURE: metres in a local planar frame in, a height function out. No THREE, no
 // map, no terrain patch.
 
-import { streetLevelSteps, type LevelledLine, type StreetLine } from './street-levels'
+import { streetLevelSteps, type StreetLine } from './street-levels'
 import { runToEnd, type Steps } from './steps'
 
 export interface GradedWay extends StreetLine {
@@ -144,22 +144,20 @@ export function* streetGradingSteps(
   const real = ways.filter((w) => w.points.length >= 2 && w.halfWidthM > 0)
   const lines = yield* streetLevelSteps(real, opts.groundM)
   yield
-  const paved = (line: LevelledLine): number => Math.max(0, ...line.ways.map((i) => real[i].pavementM ?? 0))
   // Flat arrays: this is asked at every vertex of the ground.
   const seg: number[] = [], lineOf: number[] = []
   const cells = new Map<number, number[]>()
   const key = (cx: number, cy: number): number => (cx + 32768) * 65536 + (cy + 32768)
-  const core: number[] = [], half: number[] = [], walk: number[] = [], rank: number[] = []
+  /** By segment: a line runs on through ways of different widths. */
+  const core: number[] = [], half: number[] = [], walk: number[] = []
   lines.forEach((line, l) => {
-    const pave = paved(line)
-    half.push(line.halfWidthM)
-    core.push(line.halfWidthM + pave + shoulder)
-    walk.push(Math.min(PAVED_ROOM_M, pave))
-    rank.push(precedence(line.halfWidthM))
-    const reach = core[l] + MAX_BANK_M
     for (let i = 1; i < line.points.length; i++) {
       const a = line.points[i - 1], b = line.points[i]
-      const index = lineOf.length
+      const index = lineOf.length, way = real[line.wayOf[i]], pave = way.pavementM ?? 0
+      half.push(way.halfWidthM)
+      core.push(way.halfWidthM + pave + shoulder)
+      walk.push(Math.min(PAVED_ROOM_M, pave))
+      const reach = core[index] + MAX_BANK_M
       lineOf.push(l)
       seg.push(a.x, a.y, b.x - a.x, b.y - a.y, line.stationM[i - 1], line.stationM[i])
       for (let cy = Math.floor((Math.min(a.y, b.y) - reach) / CELL_M); cy <= Math.floor((Math.max(a.y, b.y) + reach) / CELL_M); cy++) {
@@ -173,14 +171,14 @@ export function* streetGradingSteps(
   if (lineOf.length === 0) return null
 
   /** The passes of the street being read: distance, station, and how far off it went before each. */
-  const passD: number[] = [], passS: number[] = [], riseTo: number[] = []
+  const passD: number[] = [], passI: number[] = [], passS: number[] = [], riseTo: number[] = []
   const correct = (x: number, y: number, measuredM: number): number => {
     const list = cells.get(key(Math.floor(x / CELL_M), Math.floor(y / CELL_M)))
     if (!list) return measuredM
     let sumW = 0, sumLevel = 0, strongest = 0
     /** One pass of a street by this point: how near, where along it, how much it counts. */
-    const add = (line: number, d: number, s: number, counts: number): void => {
-      const out = core[line]
+    const add = (line: number, seg: number, d: number, s: number, counts: number): void => {
+      const out = core[seg]
       if (d >= out + MAX_BANK_M) return
       const level = lines[line].at(s)
       let w = 1
@@ -197,9 +195,9 @@ export function* streetGradingSteps(
       // nearest: a shoulder is wider than the gap between two hillside streets,
       // and an even share put the step in the narrower one's carriageway.
       // The pavement goes with its kerb, so it counts as little further off.
-      const past = Math.max(0, d - half[line]), walked = Math.min(past, walk[line])
+      const past = Math.max(0, d - half[seg]), walked = Math.min(past, walk[seg])
       const off = 1 + past - 0.85 * walked, w3 = w * w * w, o3 = off * off * off
-      const share = (counts * w3 * w3 * rank[line]) / (o3 * o3)
+      const share = (counts * w3 * w3 * precedence(half[seg])) / (o3 * o3)
       sumW += share
       sumLevel += share * level
       if (w * counts > strongest) strongest = w * counts
@@ -225,7 +223,7 @@ export function* streetGradingSteps(
         }
         // As near as the nearest, it counts the same: or the two would swap at once.
         const counts = Math.min(1, Math.max(parted / PARTED_M, 1 - 2 * (passD[i] - best)))
-        if (counts > 0) add(line, passD[i], passS[i], counts)
+        if (counts > 0) add(line, passI[i], passD[i], passS[i], counts)
       }
       passes = 0
     }
@@ -245,7 +243,7 @@ export function* streetGradingSteps(
         passD[passes] = Infinity
         passes++
       }
-      if (d < passD[passes - 1]) { passD[passes - 1] = d; passS[passes - 1] = seg[o + 4] + (seg[o + 5] - seg[o + 4]) * t }
+      if (d < passD[passes - 1]) { passD[passes - 1] = d; passI[passes - 1] = i; passS[passes - 1] = seg[o + 4] + (seg[o + 5] - seg[o + 4]) * t }
       falling = end <= d + 1e-6
       before = end
       last = i
@@ -258,10 +256,11 @@ export function* streetGradingSteps(
     *asphalt(visit: (x: number, y: number, levelM: number) => void): Steps<void> {
       for (const line of lines) {
         yield
-        const out = line.halfWidthM + KERB_ROOM_M + Math.min(PAVED_ROOM_M, paved(line)), across = Math.max(2, Math.ceil((2 * out) / 1.6))
         for (let i = 1; i < line.points.length; i++) {
           const a = line.points[i - 1], b = line.points[i], len = line.stationM[i] - line.stationM[i - 1]
           if (!(len > 0)) continue
+          const way = real[line.wayOf[i]]
+          const out = way.halfWidthM + KERB_ROOM_M + Math.min(PAVED_ROOM_M, way.pavementM ?? 0), across = Math.max(2, Math.ceil((2 * out) / 1.6))
           const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, n = Math.ceil(len / 1.6)
           for (let k = 0; k <= n; k++) {
             const s = (k / n) * len, level = line.at(line.stationM[i - 1] + s)
