@@ -35,8 +35,8 @@ or null when the caller is not counted by month).
 ## Who has paid
 
 `entitlement.js` asks `ENTITLEMENT_URL` (ifc-cloud-api `GET /entitlement`) with the caller's
-own session token. Paid: Pro or above, active or inside its grace period, or an active
-company with a plan that includes Pro. A paid answer is reused for 5 minutes, a free one
+own session token. Paid: Pro or above, active or inside its grace period, or a company
+with a plan that includes Pro, `active` or `past_due` (the API's own rule). A paid answer is reused for 5 minutes, a free one
 for 1. If the API does not answer, the last paid answer counts for 72 hours; without one
 the caller is free. With `ENTITLEMENT_URL` empty nobody is asked, and only the accounts
 marked `pro` or `founder` by hand in D1 are paid.

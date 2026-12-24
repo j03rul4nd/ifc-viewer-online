@@ -14,6 +14,9 @@ const TIMEOUT_MS = 2500
 // Same rule as planIncludes(plan, 'pro') in ifc-cloud-api src/lib/plans.ts
 // ('org' is the stored name of Team; Developer does not include Pro).
 const INCLUDES_PRO = ['pro', 'org', 'team', 'reception', 'enterprise']
+// A company is live while active or past_due, as in resolvePlan() of ifc-cloud-api
+// src/lib/access.ts. /entitlement gives no grace date for it.
+const COMPANY_LIVE = ['active', 'past_due']
 
 /**
  * {paid, until} from an /entitlement body, or null when it is not one.
@@ -23,7 +26,7 @@ export function readEntitlement(body, now) {
   if (!body || typeof body !== 'object' || typeof body.plan !== 'string') return null
   const own = INCLUDES_PRO.includes(body.plan)
   if (own && body.planStatus === 'active') return { paid: true, until: null }
-  if (INCLUDES_PRO.includes(body.org?.plan) && body.org.status === 'active') return { paid: true, until: null }
+  if (INCLUDES_PRO.includes(body.org?.plan) && COMPANY_LIVE.includes(body.org.status)) return { paid: true, until: null }
   const grace = Date.parse(body.graceUntil ?? '')
   if (own && body.planStatus === 'past_due' && grace > now) return { paid: true, until: grace }
   return { paid: false, until: null }

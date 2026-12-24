@@ -329,7 +329,10 @@ test('who counts as paid', async () => {
     [{ ...PRO, planStatus: 'past_due', graceUntil: null }, 'free'],
     [{ ...PRO, planStatus: 'canceled' }, 'free'],
     [{ ...free, orgId: 'org_1', org: { id: 'org_1', plan: 'team', status: 'active', seats: 5 } }, 'pro'],
+    [{ ...free, orgId: 'org_1', org: { id: 'org_1', plan: 'team', status: 'past_due', seats: 5 } }, 'pro'],
     [{ ...free, orgId: 'org_1', org: { id: 'org_1', plan: 'team', status: 'canceled', seats: 5 } }, 'free'],
+    [{ ...free, orgId: 'org_1', org: { id: 'org_1', plan: 'team', status: 'unpaid', seats: 5 } }, 'free'],
+    [{ ...free, orgId: 'org_1', org: { id: 'org_1', plan: 'free', status: 'past_due', seats: 0 } }, 'free'],
     [{ ...free, orgId: 'org_1', org: { id: 'org_1', plan: 'free', status: 'active', seats: 0 } }, 'free'],
   ]
   for (const [i, [body, plan]] of cases.entries()) {
