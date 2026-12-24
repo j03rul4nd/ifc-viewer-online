@@ -48,7 +48,7 @@
   },
   "consent": {
     "title": "加载地图瓦片？",
-    "body": "地图模式会从公共提供商（OpenStreetMap 等）加载瓦片。瓦片请求会向提供商透露场地的大致位置和你的 IP 地址。你的模型文件不会离开浏览器。你可以随时在“地图”面板中撤回此许可。",
+    "body": "地图模式会从公共提供商（OpenStreetMap 等）加载瓦片。瓦片请求会向提供商透露场地的大致位置和你的 IP 地址。地图不会上传你的模型文件。你可以随时在“地图”面板中撤回此许可。",
     "accept": "启用地图",
     "cancel": "取消"
   },
@@ -440,7 +440,7 @@
   },
   "privacy": {
     "title": "数据与许可",
-    "body": "地图开启后，浏览器会向公共提供商请求模型周边区域的数据：地图瓦片（OpenFreeMap 和 OpenStreetMap；在西班牙，视样式还包括 IGN 正射影像和 Catastro 地块；若选择相应底图，则为 OpenTopoMap、Esri、EOX 或 NASA）、地形（加泰罗尼亚为 ICGC，日本为 GSI，其他地区为 AWS Open Data）以及周边建筑（OpenStreetMap，通过 Overpass API）。每次请求都会让该提供商看到场地所在区域和你的 IP 地址。你的模型不会离开浏览器。",
+    "body": "地图开启后，浏览器会向公共提供商请求模型周边区域的数据：地图瓦片（OpenFreeMap 和 OpenStreetMap；在西班牙，视样式还包括 IGN 正射影像和 Catastro 地块；若选择相应底图，则为 OpenTopoMap、Esri、EOX 或 NASA）、地形（加泰罗尼亚为 ICGC，日本为 GSI，其他地区为 AWS Open Data）以及周边建筑（OpenStreetMap，通过 Overpass API）。每次请求都会让该提供商看到场地所在区域和你的 IP 地址。地图不会上传你的模型。",
     "revoke": "撤回许可",
     "revoked": "地图许可已撤回：在你重新开启地图之前，不会再发出任何请求。"
   },

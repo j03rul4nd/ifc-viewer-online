@@ -1,12 +1,12 @@
 {
   "cta": {
     "top": {
-      "validation": "Verifica il tuo modello: apri il tuo IFC nel browser, non viene caricato nulla.",
+      "validation": "Verifica il tuo modello: apri il tuo IFC nel browser; non viene caricato, a meno che non lo scelga tu.",
       "iso19650": "Verifica la tua consegna rispetto alla ISO 19650: apri il tuo IFC nel browser.",
       "steel": "Guarda un computo dell'acciaio su un vero capannone, nel browser.",
-      "large": "Apri il tuo IFC pesante nel browser, non viene caricato nulla.",
+      "large": "Apri il tuo IFC pesante nel browser; non viene caricato, a meno che non lo scelga tu.",
       "twin": "Apri il tuo IFC nel browser e guardalo come gemello.",
-      "open": "Apri il tuo IFC nel browser, non viene caricato nulla.",
+      "open": "Apri il tuo IFC nel browser; non viene caricato, a meno che non lo scelga tu.",
       "map": "Guarda il tuo IFC sul terreno reale, con il paese intorno."
     },
     "midTitle": {

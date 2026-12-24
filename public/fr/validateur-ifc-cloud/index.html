@@ -121,12 +121,12 @@
           "name": "Est-ce un service cloud ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Il est distribué par le web comme un service cloud, mais le contrôle est fait par votre navigateur. Il n’y a ni téléversement, ni file d’attente, ni copie du modèle stockée de notre côté."
+            "text": "Il est distribué par le web comme un service cloud, mais le contrôle est fait par votre navigateur. Le contrôle ne demande ni téléversement ni file d’attente, et ne laisse aucune copie du modèle de notre côté."
           }
         },
         {
           "@type": "Question",
-          "name": "Comment vérifier que rien n’est téléversé ?",
+          "name": "Comment vérifier que le contrôle ne téléverse rien ?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Ouvrez les outils de développement de votre navigateur, allez dans l’onglet Réseau et déposez un fichier IFC. Vous verrez se charger les fichiers de la page elle-même, et aucune requête qui transporte le modèle."
@@ -153,7 +153,7 @@
           "name": "Est-il utilisable pour des modèles confidentiels ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Le modèle reste sur votre ordinateur, ce qui est en général ce que demande un accord de confidentialité. Vérifiez deux points au regard de votre propre politique : les statistiques d’utilisation anonymes (elles peuvent être désactivées) et les liens de partage (ils contiennent des noms de fichiers et d’éléments)."
+            "text": "Pendant le contrôle, le modèle reste sur votre ordinateur, ce qui est en général ce que demande un accord de confidentialité. Vérifiez deux points au regard de votre propre politique : les statistiques d’utilisation anonymes (elles peuvent être désactivées) et les liens de partage (ils contiennent des noms de fichiers et d’éléments)."
           }
         }
       ]
@@ -525,9 +525,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">En ligne · Sans téléversement · 44 règles · IDS 1.0 · Gratuit</p>
+        <p class="badge">En ligne · Contrôle sans téléversement · 44 règles · IDS 1.0 · Gratuit</p>
         <h1>Validateur IFC cloud <span>sans le téléversement</span></h1>
-        <p class="lead">Un outil de contrôle IFC dans le cloud suppose en général d’envoyer le modèle sur le serveur de quelqu’un d’autre. Celui-ci est une page web qui fait le travail dans votre propre navigateur : la même commodité, et le fichier ne quitte jamais votre ordinateur.</p>
+        <p class="lead">Un outil de contrôle IFC dans le cloud suppose en général d’envoyer le modèle sur le serveur de quelqu’un d’autre. Celui-ci est une page web qui fait le travail dans votre propre navigateur : la même commodité, et le contrôle ne téléverse pas le fichier.</p>
         <div class="go">
           <a href="/fr/" class="btn">Valider un fichier IFC</a>
           <a href="/fr/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">ou ouvrir le modèle d’exemple</a>
@@ -611,7 +611,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">Votre fichier</p>
         <h2>Ce que devient le fichier</h2>
-        <p class="prose">L’IFC est ouvert par du code qui s’exécute dans l’onglet de votre navigateur et n’est envoyé nulle part. Vous pouvez le vérifier vous-même : ouvrez les outils de développement du navigateur, surveillez l’onglet Réseau et déposez un fichier.</p>
+        <p class="prose">L’IFC est ouvert par du code qui s’exécute dans l’onglet de votre navigateur, et le contrôle ne l’envoie nulle part. Vous pouvez le vérifier vous-même : ouvrez les outils de développement du navigateur, surveillez l’onglet Réseau et déposez un fichier.</p>
         <p class="prose">Le navigateur garde une copie convertie de la géométrie dans son stockage privé, sur votre ordinateur (jusqu’à 4 Go), pour rouvrir le modèle plus vite. Effacer les données du site la supprime.</p>
         <p class="prose">Des statistiques d’utilisation sans cookies enregistrent la taille du fichier et le nombre d’éléments, jamais le contenu, et peuvent être désactivées. Un lien de partage, si vous en créez un, contient le score, le nom du fichier et jusqu’à 50 problèmes avec le nom des éléments.</p>
       </div>
@@ -648,11 +648,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">FAQ</p>
         <h2>Questions</h2>
         <div class="faq">
-          <div><h3>Est-ce un service cloud ?</h3><p>Il est distribué par le web comme un service cloud, mais le contrôle est fait par votre navigateur. Il n’y a ni téléversement, ni file d’attente, ni copie du modèle stockée de notre côté.</p></div>
-          <div><h3>Comment vérifier que rien n’est téléversé ?</h3><p>Ouvrez les outils de développement de votre navigateur, allez dans l’onglet Réseau et déposez un fichier IFC. Vous verrez se charger les fichiers de la page elle-même, et aucune requête qui transporte le modèle.</p></div>
+          <div><h3>Est-ce un service cloud ?</h3><p>Il est distribué par le web comme un service cloud, mais le contrôle est fait par votre navigateur. Le contrôle ne demande ni téléversement ni file d’attente, et ne laisse aucune copie du modèle de notre côté.</p></div>
+          <div><h3>Comment vérifier que le contrôle ne téléverse rien ?</h3><p>Ouvrez les outils de développement de votre navigateur, allez dans l’onglet Réseau et déposez un fichier IFC. Vous verrez se charger les fichiers de la page elle-même, et aucune requête qui transporte le modèle.</p></div>
           <div><h3>Quelle taille de fichier accepte-t-il ?</h3><p>Les fichiers de plus de 1,5 Go sont refusés, et la limite pratique dépend de la mémoire de l’ordinateur : un avertissement s’affiche à partir de 1 Go, ou de 80 Mo sur les téléphones et les machines dotées de 4 Go de mémoire ou moins. Solibri WebChecker accepte jusqu’à 5 Go par fichier (solibri.com/solutions/webchecker, consulté le 2026-11-10).</p></div>
           <div><h3>Puis-je l’automatiser ?</h3><p>Pas depuis cette page : chaque fichier est ouvert par une personne. Il existe un serveur MCP (ifc-viewer-mcp) qui exécute la même validation sur votre propre machine depuis un assistant ou un script ; voir le <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener">code source sur GitHub</a>.</p></div>
-          <div><h3>Est-il utilisable pour des modèles confidentiels ?</h3><p>Le modèle reste sur votre ordinateur, ce qui est en général ce que demande un accord de confidentialité. Vérifiez deux points au regard de votre propre politique : les statistiques d’utilisation anonymes (elles peuvent être désactivées) et les liens de partage (ils contiennent des noms de fichiers et d’éléments).</p></div>
+          <div><h3>Est-il utilisable pour des modèles confidentiels ?</h3><p>Pendant le contrôle, le modèle reste sur votre ordinateur, ce qui est en général ce que demande un accord de confidentialité. Vérifiez deux points au regard de votre propre politique : les statistiques d’utilisation anonymes (elles peuvent être désactivées) et les liens de partage (ils contiennent des noms de fichiers et d’éléments).</p></div>
         </div>
         <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/solutions/webchecker" rel="nofollow noopener">solibri.com/solutions/webchecker</a> · consulté le <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
@@ -681,7 +681,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>Contrôlez un fichier sans le téléverser</h2>
-        <p>Gratuit, sans compte. Le modèle reste sur votre ordinateur.</p>
+        <p>Gratuit, sans compte. Le contrôle se fait sur votre ordinateur.</p>
         <a href="/fr/" class="btn">Valider un fichier IFC</a>
       </div>
     </section>
@@ -689,7 +689,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">Étape suivante</h2>
-      <p class="lc-lead">Voyez le Health Score et les règles en échec sur un vrai IFC en moins d’une minute. Gratuit, dans votre navigateur. Rien n’est envoyé.</p>
+      <p class="lc-lead">Voyez le Health Score et les règles en échec sur un vrai IFC en moins d’une minute. Gratuit, dans votre navigateur. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/fr/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Ouvrir un modèle d’exemple</a>
         <a class="lc-link" href="/sign-up/" title="Conservez vos contrôles et partagez le rapport avec l’équipe ou le maître d’ouvrage.">Créer un compte gratuit →</a>
@@ -736,7 +736,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Pages associées</p><ul><li><a href="/fr/validateur-ifc-sur-site/">Validation IFC on-premise</a></li><li><a href="/fr/alternative-solibri-webchecker/">Alternative à Solibri WebChecker</a></li><li><a href="/fr/visionneuse-ifc-mac/">Visionneuse IFC pour Mac</a></li><li><a href="/fr/registre-exigences-appel-offres/">Registre des exigences d’appel d’offres</a></li><li><a href="/fr/workflows-modeles-client-bim/">Workflows et modèles BIM par client</a></li><li><a href="/fr/visionneuse-las-laz/">Visionneuse LAS et LAZ</a></li><li><a href="/fr/visionneuse-e57/">Visionneuse E57</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Langue</p><ul><li><a href="/cloud-ifc-validator/" hreflang="en" lang="en">English</a></li><li><a href="/es/validador-ifc-en-la-nube/" hreflang="es" lang="es">Español</a></li><li><a href="/de/cloud-ifc-validator/" hreflang="de" lang="de">Deutsch</a></li><li><span lang="fr" aria-current="true">Français</span></li><li><a href="/pt/validador-ifc-na-nuvem/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/validatore-ifc-cloud/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/validador-ifc-al-nuvol/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/cloud-ifc-validator/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/cloud-ifc-validator/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/cloud-ifc-validator/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>La visionneuse gratuite lit vos fichiers dans le navigateur. Elle ne les envoie pas.</span> <span>© 2026 IFC Viewer Online · Créé par <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>La visionneuse gratuite lit vos fichiers dans le navigateur. Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.</span> <span>© 2026 IFC Viewer Online · Créé par <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
   <script defer src="/seo/live-embed.js"></script>

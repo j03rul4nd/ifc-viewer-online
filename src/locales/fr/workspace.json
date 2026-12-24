@@ -1218,7 +1218,7 @@
   "The day of month must be between {{lo}} and {{hi}}": "Le jour du mois doit être entre {{lo}} et {{hi}}",
   "The day of week must be between {{lo}} and {{hi}}": "Le jour de la semaine doit être entre {{lo}} et {{hi}}",
   "The free tools keep working meanwhile.": "Les outils gratuits continuent de fonctionner en attendant.",
-  "The free viewer never uploads your models: files opened there stay in your browser and are not on this list.": "La visionneuse gratuite n'envoie jamais vos modèles : les fichiers ouverts restent dans votre navigateur et ne figurent pas dans cette liste.",
+  "Models you open in the free viewer are not uploaded unless you choose to. Files opened there are not on this list.": "Les modèles ouverts dans la visionneuse gratuite ne sont pas envoyés, sauf si vous le choisissez. Les fichiers qui y sont ouverts ne figurent pas dans cette liste.",
   "The free viewer runs in your browser and works even when these don't.": "La visionneuse gratuite fonctionne dans votre navigateur même quand ceci ne fonctionne pas.",
   "The hour must be between {{lo}} and {{hi}}": "L'heure doit être entre {{lo}} et {{hi}}",
   "The invoice is in Credits & billing and in your inbox. Reference {{ref}}.": "La facture est dans Crédits et facturation et dans votre boîte mail. Référence {{ref}}.",
