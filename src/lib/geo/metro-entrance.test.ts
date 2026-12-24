@@ -83,7 +83,7 @@ describe('entrance placement', () => {
     const [p] = plan(f)
     expect(p).toMatchObject({ kind: 'stairs', orientation: 'steps', shiftM: 0 })
     expect(bearing(p)).toBeCloseTo(180, 0)
-    expect(p.estimated).toEqual(['width', 'depth'])
+    expect(p.estimated).toEqual(['width', 'depth', 'type'])
   })
 
   it('without stairs, lies parallel to the sidewalk, then the road, then the wall', () => {

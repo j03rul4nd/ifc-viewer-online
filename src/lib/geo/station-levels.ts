@@ -24,6 +24,7 @@
 
 import { isUnderStreet, parseLevels } from './metro-entrance'
 import type { LatLonPoint, OsmFeature } from './osm-features'
+import { runToEnd, type Steps } from './steps'
 
 export type StationPartKind =
   | 'platform' | 'corridor' | 'hall' | 'stairs' | 'escalator' | 'lift' | 'track' | 'entrance' | 'station'
@@ -39,6 +40,8 @@ export interface StationPart {
   area?: boolean
   /** The storeys of `level`, as tagged. Empty when nobody said. */
   levels: number[]
+  /** The floor's own name, `level:ref`: B1F, M2. */
+  floor?: string
   layer?: number
   /** Enclosed and under the street, by its tags. */
   under: boolean
@@ -67,6 +70,8 @@ export interface SolvedPart {
 export interface StationLevel {
   /** The storey, as in `level`: −1 is the first one down. */
   level: number
+  /** What the station calls it (`level:ref`), when somebody mapped it. */
+  floor?: string
   depthM: number
   /** How we know the level exists. */
   order: LevelConfidence
@@ -133,6 +138,14 @@ const clean = (g: ReadonlyArray<LatLonPoint | null> | undefined): LatLonPoint[] 
   (g ?? []).filter((p): p is LatLonPoint => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lon))
     .map((p) => ({ lat: p.lat, lon: p.lon }))
 
+/**
+ * The storey in a floor's own name. Only basements: `B2F` is −2 in every
+ * country that writes it, while `2F` is the first or the second floor up.
+ */
+export function levelsOfFloor(raw: string | undefined): number[] {
+  return (raw ?? '').split(/[;,]/).flatMap((s) => { const m = /^\s*B(\d{1,2})F?\s*$/i.exec(s); return m ? [-Number(m[1])] : [] })
+}
+
 function partKind(t: Record<string, string>, type: string): StationPartKind | null {
   const rail = t['railway'], hw = t['highway']
   if (rail === 'platform' || (t['public_transport'] === 'platform' && (t['train'] === 'yes' || t['subway'] === 'yes' || t['light_rail'] === 'yes'))) {
@@ -147,7 +160,7 @@ function partKind(t: Record<string, string>, type: string): StationPartKind | nu
   if (hw === 'steps') return t['conveying'] && t['conveying'] !== 'no' ? 'escalator' : 'stairs'
   if (rail && /^(rail|subway|light_rail|narrow_gauge)$/.test(rail)) return 'track'
   if (rail === 'tram' && isUnderStreet(t)) return 'track'
-  const below = isUnderStreet(t) || parseLevels(t['level']).some((l) => l < 0)
+  const below = isUnderStreet(t) || [...parseLevels(t['level']), ...(t['level'] ? [] : levelsOfFloor(t['level:ref']))].some((l) => l < 0)
   if (hw && /^(corridor|footway|pedestrian|path|cycleway)$/.test(hw) && below) return 'corridor'
   if (/^(area|room|corridor|level|yes)$/.test(t['indoor'] ?? '') && !hw && !t['building'] && !t['shop'] && below) return 'hall'
   return null
@@ -170,8 +183,10 @@ export function readStationParts(elements: ReadonlyArray<unknown>): StationPart[
     const layer = Number.parseInt(t['layer'] ?? '', 10)
     const width = Number.parseFloat(t['width'] ?? '')
     const incline = (t['incline'] ?? '').trim().toLowerCase()
+    const said = parseLevels(t['level']), floor = t['level:ref']?.trim()
     const base = {
-      kind, levels: parseLevels(t['level']),
+      kind, levels: said.length > 0 ? said : levelsOfFloor(floor),
+      ...(floor && floor.length <= 5 && !/[;,]/.test(floor) ? { floor } : {}),
       ...(Number.isFinite(layer) ? { layer } : {}),
       under: isUnderStreet(t) || ((kind === 'platform' || kind === 'track') && layer < 0 && t['cutting'] === undefined),
       ...(kind === 'track' ? { system: /^(subway|light_rail)$/.test(t['railway']) ? 'metro' as const : 'rail' as const } : {}),
@@ -283,6 +298,11 @@ const CLUSTER_M = 22
  * same answer whatever order they came in.
  */
 export function solveStationLevels(input: ReadonlyArray<StationPart>): StationModel {
+  return runToEnd(stationLevelSteps(input))
+}
+
+/** The same, a little at a time: a station of a thousand parts takes over a second. */
+export function* stationLevelSteps(input: ReadonlyArray<StationPart>): Steps<StationModel> {
   const parts = [...input].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   if (parts.length === 0) return { stations: [], parts: [] }
   const o = parts[0].points[0]
@@ -304,6 +324,7 @@ export function solveStationLevels(input: ReadonlyArray<StationPart>): StationMo
   const join = (a: number, b: number): void => { const p = find(a), q = find(b); if (p !== q) root[Math.max(p, q)] = Math.min(p, q) }
   const cells = new Map<string, number>()
   for (const i of walk) {
+    if (i % 100 === 0) yield
     const pts = plan[i]
     const n = parts[i].area ? pts.length : pts.length - 1
     const visit = (p: V): void => {
@@ -361,6 +382,7 @@ export function solveStationLevels(input: ReadonlyArray<StationPart>): StationMo
     return null
   }
   for (let pass = 0; pass < 10; pass++) {
+    yield
     let changed = false
     for (const i of walk) {
       const p = parts[i]
@@ -414,6 +436,7 @@ export function solveStationLevels(input: ReadonlyArray<StationPart>): StationMo
   const stationOf = new Map<number, number>()
   const depthOf: Array<Map<number, number>> = []
   for (const members of groups.values()) {
+    yield
     const platforms = new Set<number>(), order = new Map<number, LevelConfidence>([[0, 'mapped']])
     const rank = { mapped: 2, deduced: 1, typical: 0 }
     const note = (level: number, c: LevelConfidence): void => {
@@ -440,6 +463,15 @@ export function solveStationLevels(input: ReadonlyArray<StationPart>): StationMo
       const had = climbs.get(k), v = { w: p.steps ? 3 : p.kind === 'escalator' ? 2 : 1, m }
       if (had) had.push(v); else climbs.set(k, [v])
     }
+    // The name most of its parts give a floor.
+    const names = new Map<number, Map<string, number>>()
+    for (const i of members) {
+      const f = parts[i].floor, at = flat.get(i)?.level
+      if (!f || at === undefined || at >= 0) continue
+      const m = names.get(at) ?? new Map<string, number>()
+      m.set(f, (m.get(f) ?? 0) + 1); names.set(at, m)
+    }
+    const floorOf = (level: number): string | undefined => [...(names.get(level) ?? [])].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0]
     const depths = new Map<number, number>([[0, 0]])
     const levels: StationLevel[] = []
     for (let k = 1; k < list.length; k++) {
@@ -458,7 +490,8 @@ export function solveStationLevels(input: ReadonlyArray<StationPart>): StationMo
       const least = (platforms.has(lo) ? D.minPlatformGapM : D.minGapM) * (span < 1 ? 0.6 : 1) + (hi === 0 ? D.coverM : 0)
       gap = Math.max(least, gap)
       depths.set(lo, depths.get(hi)! + gap)
-      levels.push({ level: lo, depthM: depths.get(lo)!, order: order.get(lo)!, depth: conf, platform: platforms.has(lo) })
+      const floor = floorOf(lo)
+      levels.push({ level: lo, ...(floor ? { floor } : {}), depthM: depths.get(lo)!, order: order.get(lo)!, depth: conf, platform: platforms.has(lo) })
     }
     const index = stations.length
     for (const i of members) stationOf.set(i, index)
@@ -467,11 +500,12 @@ export function solveStationLevels(input: ReadonlyArray<StationPart>): StationMo
     const centre = { x: all.reduce((s, p) => s + p.x, 0) / all.length, y: all.reduce((s, p) => s + p.y, 0) / all.length }
     // The station node nearest to any of its parts names it.
     let name: { i: number; d: number } | null = null
-    parts.forEach((p, i) => {
-      if (p.kind !== 'station') return
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i].kind !== 'station') continue
+      yield
       const d = Math.min(...members.map((m) => (parts[m].area && insideRing(plan[i][0], plan[m]) ? 0 : distToLine(plan[i][0], plan[m], !!parts[m].area))))
       if (d < 60 && (!name || d < name.d)) name = { i, d }
-    })
+    }
     const named = name as { i: number; d: number } | null
     stations.push({
       id: named ? parts[named.i].id : parts[members[0]].id,
@@ -482,6 +516,7 @@ export function solveStationLevels(input: ReadonlyArray<StationPart>): StationMo
     })
   }
 
+  yield
   // ── The depth of each part ──────────────────────────────────────────────────
   const depthAt = (i: number, level: number): number => {
     const d = depthOf[stationOf.get(i) ?? -1]
@@ -518,6 +553,7 @@ export function solveStationLevels(input: ReadonlyArray<StationPart>): StationMo
     if (w > 0) hung.set(k, s / w)
   }
 
+  yield
   const solved: SolvedPart[] = []
   parts.forEach((p, i) => {
     if (p.kind === 'track' || p.kind === 'station') return
@@ -548,7 +584,7 @@ export function solveStationLevels(input: ReadonlyArray<StationPart>): StationMo
     solved.push({ part: p, station, line: p.points, depthM, from: f.level, to: f.level, order: f.order })
   })
 
-  for (const t of solveTracks(parts, plan, solved)) solved.push({ ...t, line: t.line.map(back) })
+  for (const t of yield* solveTracks(parts, plan, solved)) solved.push({ ...t, line: t.line.map(back) })
   return { stations, parts: solved }
 }
 
@@ -562,9 +598,9 @@ const FADE_M = 260
 const REACH_M = 900
 const CROSS_CLEAR_M = 6.6
 
-function solveTracks(
+function* solveTracks(
   parts: ReadonlyArray<StationPart>, plan: ReadonlyArray<ReadonlyArray<V>>, walked: ReadonlyArray<SolvedPart>,
-): Array<Omit<SolvedPart, 'line'> & { line: V[] }> {
+): Steps<Array<Omit<SolvedPart, 'line'> & { line: V[] }>> {
   const D = LEVEL_DEFAULTS
   const tracks = parts.map((_, i) => i).filter((i) => parts[i].kind === 'track')
   const under = tracks.filter((i) => parts[i].under)
@@ -584,6 +620,7 @@ function solveTracks(
   const open = new Set<string>()
   for (const i of tracks) if (!parts[i].under) for (const p of parts[i].points) open.add(pointKey(p))
   for (const i of under) {
+    yield
     const p = parts[i], pts = plan[i], grade = D.trackGrade[p.system ?? 'rail']
     const layer = p.levels.length === 1 && p.levels[0] < 0 ? p.levels[0] : p.layer ?? -1
     const want = D.line[p.system ?? 'rail'] + D.layerStepM * Math.max(0, -layer - 1)
@@ -645,18 +682,22 @@ function solveTracks(
     if (list) list.push(n); else bins.set(k, [n])
   })
   const layerOf = (i: number): number => parts[i].layer ?? parts[i].levels[0] ?? -1
-  nodes.forEach((v, n) => {
-    const own = [...v.ways][0], cx = Math.floor(v.x / 10), cy = Math.floor(v.y / 10)
+  // The first way of each node, once: this is asked nine cells of nodes at a time.
+  const wayOf = nodes.map((v) => v.ways.values().next().value as number)
+  for (let n = 0; n < nodes.length; n++) {
+    if (n % 400 === 0) yield
+    const v = nodes[n]
+    const own = wayOf[n], cx = Math.floor(v.x / 10), cy = Math.floor(v.y / 10)
     let best = -1, d = 9
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const m of bins.get(`${cx + dx}:${cy + dy}`) ?? []) {
-      if (m === n || v.ways.has([...nodes[m].ways][0])) continue
-      const other = [...nodes[m].ways][0]
+      const other = wayOf[m]
+      if (m === n || v.ways.has(other)) continue
       if (parts[other].system !== parts[own].system || layerOf(other) !== layerOf(own)) continue
       const l = Math.hypot(nodes[m].x - v.x, nodes[m].y - v.y)
       if (l < d) { d = l; best = m }
     }
     if (best >= 0) { v.near.push({ to: best, d }); nodes[best].near.push({ to: n, d }) }
-  })
+  }
 
   // Every node starts from the stations it is near, weighted by distance along
   // the line, and from the typical depth where none is near.
@@ -682,10 +723,10 @@ function solveTracks(
   for (const g of groups.values()) {
     const levels = new Map<number, number[]>()
     for (const n of g) { const k = nodes[n].anchor!; const l = levels.get(k); if (l) l.push(n); else levels.set(k, [n]) }
-    for (const [m, from] of levels) spread(from, (n, d) => {
+    for (const [m, from] of levels) { yield; spread(from, (n, d) => {
       const w = 1 / Math.max(1, d) ** 2
       sum[n] += m * w; weight[n] += w
-    })
+    }) }
   }
   const typical = 1 / FADE_M ** 2
   const depth = nodes.map((v, n) => v.anchor ?? (sum[n] + v.want * typical) / (weight[n] + typical))
@@ -699,7 +740,9 @@ function solveTracks(
     if (list) list.push([way, ids[k - 1], ids[k]]); else grid.set(key, [[way, ids[k - 1], ids[k]]])
   }
   const crossings: Array<{ over: number; below: number }> = []
+  let looked = 0
   for (const [key, list] of grid) {
+    if (++looked % 20 === 0) yield
     const [cx, cy] = key.split(':').map(Number)
     const near = [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 1]].flatMap(([dx, dy]) => grid.get(`${cx + dx}:${cy + dy}`) ?? [])
     for (const [w, a, b] of list) for (const [u, c, d] of near) {
@@ -721,6 +764,7 @@ function solveTracks(
   const edges = nodes.flatMap((v, n) => v.near.filter((e) => e.to > n).map((e) => ({ n, to: e.to, most: e.d * Math.min(v.grade, nodes[e.to].grade) })))
   const move = (n: number, by: number): void => { if (nodes[n].anchor === null) depth[n] = Math.max(D.mouthM, depth[n] + by) }
   for (let pass = 0; pass < 120; pass++) {
+    if (pass % 4 === 0) yield
     let worst = 0
     if (pass < 90) for (const { over, below } of crossings) {
       const need = depth[over] + CROSS_CLEAR_M - depth[below]

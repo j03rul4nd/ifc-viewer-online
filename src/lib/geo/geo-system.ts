@@ -149,7 +149,7 @@ import {
   latLonToNormalized, metresToNormalized, type LatLon,
 } from './geo-math'
 import { createLogger } from '../logger'
-import { createGroundFrame, DEFAULT_GROUND_STEP_M } from './ground-frame'
+import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook, MapMeasureHit } from './geo-types'
 import type { Hydrology, OsmContext } from './osm-hydro'
 import type { SkiContext } from './ski-context'
@@ -168,7 +168,7 @@ import {
 } from './subsurface'
 import { nearestScreenPoint } from './point-pick'
 import { buildBasementFloors } from './basement-floors'
-import { buildUndergroundLayer, buildUndergroundTraces, disposeUndergroundLayer, type UndergroundSystem } from './underground-layer'
+import { buildUndergroundLayerSliced, buildUndergroundTraces, disposeUndergroundLayer, levelKeys, type UndergroundCounts, type UndergroundLayer } from './underground-layer'
 
 const log = createLogger('GeoSystem')
 
@@ -533,7 +533,7 @@ export interface GeoSystemAPI {
    * but on a surface map with no buried model the traces wait to be asked for.
    */
   setSubsurfaceMarkers(on: boolean): void
-  setUndergroundCallback(cb: ((counts: Record<UndergroundSystem, number> | null) => void) | null): void
+  setUndergroundCallback(cb: ((counts: UndergroundCounts | null) => void) | null): void
   /**
    * Toggle surrounding OpenStreetMap buildings, extruded onto the ground.
    * Resolves once the fetch settles; failures leave the map usable and are
@@ -928,6 +928,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   // OSM tunnels and metro at estimated depth (underground-layer.ts), built for
   // the feature set it was made from and rebuilt when that changes.
   let undergroundLayer: THREE.Object3D | null = null
+  /** The build under way; a newer one, or leaving the view, abandons it. */
+  let undergroundRun = 0
+  /** What went into it, kept: a station is solved once per set of features. */
+  let undergroundParts: { of: OsmFeature[]; features: OsmFeature[] } | null = null
   let undergroundFor: OsmFeature[] | null = null
   let markersEnabled = true
   // The metro and tunnel traces on an ordinary surface map: only once somebody
@@ -936,7 +940,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let tracesAsked = false
   let markerObjs: THREE.Object3D[] = []
   let markersFor: OsmFeature[] | null | undefined
-  let undergroundCb: ((counts: Record<UndergroundSystem, number> | null) => void) | null = null
+  let undergroundCb: ((counts: UndergroundCounts | null) => void) | null = null
   /**
    * The ground with no context layers built (the plain map, or relief only):
    * what groundAtWorld / groundHeightAt read then. Cached on what it depends
@@ -4780,12 +4784,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     for (const [m, st] of subsurfaceSaved) restoreMaterial(m, st)
     subsurfaceSaved = new Map()
     subsurfacePlanes = null
+    undergroundRun++
     if (undergroundLayer) {
       disposeUndergroundLayer(undergroundLayer)
       undergroundLayer = null
-      undergroundFor = null
       undergroundCb?.(null)
     }
+    undergroundFor = null
     if (pitMesh) {
       pitMesh.removeFromParent()
       pitMesh.geometry.dispose()
@@ -4841,13 +4846,26 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       : undefined
     const focus = lastLayerOpts?.anchorLon !== undefined ? latLonToNormalized(lastLayerOpts.anchorLat, lastLayerOpts.anchorLon) : undefined
     // A car park's own ways lie with its floors (basement-floors), not at the depth of a road tunnel.
-    const built = buildUndergroundLayer(osmFeatures.filter((f) => !f.vertical?.carPark), { frame, skip, focus })
+    // In slices: a large interchange took over a second to solve in one piece.
+    const run = ++undergroundRun, asked = osmFeatures
+    if (undergroundParts?.of !== asked) undergroundParts = { of: asked, features: asked.filter((f) => !f.vertical?.carPark) }
+    void buildUndergroundLayerSliced(undergroundParts.features, { frame, skip, focus }, { alive: () => run === undergroundRun }).then((built) => {
+      if (built === undefined) return
+      if (run !== undergroundRun || !geoRoot || subsurfaceMode === 'surface') { if (built) disposeUndergroundLayer(built.object); return }
+      showUnderground(built, frame, skip)
+    }).catch((err: unknown) => { console.warn('[geo] underground layer:', err) })
+  }
+
+  function showUnderground(
+    built: UndergroundLayer | null, frame: GroundFrame, skip: ((nx: number, ny: number) => boolean) | undefined,
+  ): void {
+    if (!geoRoot || !osmFeatures) return
     const floors = buildBasementFloors(osmFeatures, { frame, skip, vertical: lastLayerOpts?.vertical })
     if (!built && !floors) { undergroundCb?.(null); return }
     undergroundLayer = built?.object ?? new THREE.Group()
     if (floors) undergroundLayer.add(floors)
     geoRoot.add(undergroundLayer)
-    undergroundCb?.(built?.counts ?? null)
+    undergroundCb?.(built ? { ...built.counts, levels: levelKeys(built.stations) } : null)
   }
 
   function clearMarkers(): void {

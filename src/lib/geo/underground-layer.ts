@@ -30,8 +30,10 @@ import * as THREE from 'three'
 import type { OsmFeature } from './osm-features'
 import type { GroundFrame } from './ground-frame'
 import { latLonToNormalized } from './geo-math'
-import { solveStationLevels, stationPartsOf, type StationModel } from './station-levels'
-import { buildStationXray, type DepthTag } from './station-xray'
+import { solveStationLevels, stationLevelSteps, stationPartsOf, type StationModel } from './station-levels'
+import { levelTone, stationXraySteps, type DepthTag } from './station-xray'
+import { runToEnd, type Steps } from './steps'
+import { runSliced, type SliceOptions } from './render-scheduler'
 
 export type UndergroundSystem = 'road' | 'metro' | 'rail' | 'platform'
 
@@ -190,6 +192,27 @@ export function stationsOf(features: ReadonlyArray<OsmFeature>): StationModel {
   return model
 }
 
+/** One storey of the stations drawn, for a legend. */
+export interface LevelKey { level: number; floor?: string; color: string; fromM: number; toM: number }
+
+/** What the view drew, for the panel. */
+export interface UndergroundCounts extends Record<UndergroundSystem, number> { levels?: LevelKey[] }
+
+/** The storeys that the stations with platforms have, with the depths they were given. */
+export function levelKeys(model: StationModel | null): LevelKey[] {
+  const out = new Map<number, LevelKey & { names: Set<string> }>()
+  for (const s of model?.stations ?? []) if (s.levels.some((l) => l.platform)) for (const l of s.levels) {
+    // Between two storeys: drawn with the one below it.
+    const level = Math.floor(l.level)
+    const k = out.get(level) ?? { level, color: `#${new THREE.Color(...levelTone(level)).getHexString()}`, fromM: l.depthM, toM: l.depthM, names: new Set<string>() }
+    k.fromM = Math.min(k.fromM, l.depthM); k.toM = Math.max(k.toM, l.depthM)
+    if (l.floor) k.names.add(l.floor)
+    out.set(level, k)
+  }
+  return [...out.values()].sort((a, b) => b.level - a.level)
+    .map(({ names, ...k }) => ({ ...k, ...(names.size === 1 ? { floor: [...names][0] } : {}) }))
+}
+
 /** Depth tags drawn at most: each is a picture of its own. */
 const MAX_TAGS = 16
 
@@ -204,11 +227,11 @@ function tagSprite(t: DepthTag): THREE.Sprite | null {
   g.fillStyle = 'rgba(18,26,34,0.88)'
   g.beginPath(); g.roundRect(2, 2, 252, 68, 16); g.fill()
   // A guess has a broken frame, like the walls of its level.
-  g.strokeStyle = '#34bd70'; g.lineWidth = 4; g.setLineDash(t.guess ? [12, 9] : [])
+  g.strokeStyle = `#${new THREE.Color(...levelTone(t.level)).lerp(new THREE.Color(1, 1, 1), 0.25).getHexString()}`; g.lineWidth = 4; g.setLineDash(t.guess ? [12, 9] : [])
   g.stroke()
   g.textBaseline = 'middle'
   g.fillStyle = '#7fe3a8'; g.font = '700 40px system-ui, sans-serif'; g.textAlign = 'left'
-  g.fillText(String(t.level).replace('-', '\u2212'), 20, 38)
+  g.fillText(t.floor ?? String(t.level).replace('-', '\u2212'), 20, 38)
   g.fillStyle = '#ffffff'; g.font = '600 36px system-ui, sans-serif'; g.textAlign = 'right'
   g.fillText(`\u2248 ${Math.round(t.depthM)} m`, 236, 38)
   const map = new THREE.CanvasTexture(canvas)
@@ -241,7 +264,20 @@ export function buildUndergroundLayer(
   features: ReadonlyArray<OsmFeature>,
   opts: UndergroundLayerOptions,
 ): UndergroundLayer | null {
-  const stations = stationsOf(features)
+  return runToEnd(undergroundSteps(features, opts))
+}
+
+/** `buildUndergroundLayer` a slice at a time; `undefined` means cancelled. */
+export function buildUndergroundLayerSliced(
+  features: ReadonlyArray<OsmFeature>, opts: UndergroundLayerOptions, slice: SliceOptions = {},
+): Promise<UndergroundLayer | null | undefined> {
+  return runSliced(undergroundSteps(features, opts), slice)
+}
+
+function* undergroundSteps(features: ReadonlyArray<OsmFeature>, opts: UndergroundLayerOptions): Steps<UndergroundLayer | null> {
+  let stations = solvedFor.get(features)
+  if (!stations) { stations = yield* stationLevelSteps(stationPartsOf(features)); solvedFor.set(features, stations) }
+  yield
   const drawn = new Set(stations.parts.map((p) => p.part.id))
   const ways = selectUnderground(features).filter((w) => !drawn.has(w.id))
   const counts: Record<UndergroundSystem, number> = { road: 0, rail: 0, metro: 0, platform: 0 }
@@ -339,7 +375,8 @@ export function buildUndergroundLayer(
     if (drawn) counts[w.system]++
   }
 
-  const xray = buildStationXray(stations, {
+  yield
+  const xray = yield* stationXraySteps(stations, {
     toLocal: (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - ox) / mToN, y: (n.ny - oy) / mToN } },
     groundM: (x, y) => frame.groundZ(ox + x * mToN, oy + y * mToN) / mToN,
     skip: opts.skip && ((x, y) => opts.skip!(ox + x * mToN, oy + y * mToN)),

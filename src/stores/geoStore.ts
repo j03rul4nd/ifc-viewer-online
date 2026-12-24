@@ -8,7 +8,7 @@
 // `resetForScene()` bump the epoch, instantly invalidating in-flight work.
 
 import type { BurialAssessment, SubsurfaceMode } from '../lib/geo/subsurface'
-import type { UndergroundSystem } from '../lib/geo/underground-layer'
+import type { UndergroundCounts } from '../lib/geo/underground-layer'
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { createLogger } from '../lib/logger'
@@ -311,7 +311,7 @@ interface GeoStore {
    */
   subsurfaceMarkers: boolean
   /** What the underground OSM layer is drawing, at estimated depth. */
-  undergroundCounts: Record<UndergroundSystem, number> | null
+  undergroundCounts: UndergroundCounts | null
   /** Bumped each time the map plane moves against the models (geo-system setAlignmentCallback). */
   mapAlignment: number
   /** Advanced terrain look (sun, softness, occlusion, detail, contours). */
@@ -495,7 +495,7 @@ interface GeoStore {
   keepFeature: (id: string, keep: boolean) => void
   setBurial: (b: BurialAssessment | null) => void
   setSubsurfaceMarkers: (on: boolean) => void
-  setUndergroundCounts: (c: Record<UndergroundSystem, number> | null) => void
+  setUndergroundCounts: (c: UndergroundCounts | null) => void
   mapAligned: () => void
   setGeoref: (modelId: string, g: GeorefExtraction) => void
   removeGeoref: (modelId: string) => void

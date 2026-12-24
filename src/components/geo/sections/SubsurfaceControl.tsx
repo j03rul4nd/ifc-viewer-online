@@ -91,6 +91,22 @@ export function SubsurfaceControl() {
           })}
         </Notice>
       )}
+      {s.mode !== 'surface' && (s.counts?.levels?.length ?? 0) > 1 && (
+        <>
+          <Caption>{t('subsurface.stationLevels')}</Caption>
+          <ul className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] tabular-nums text-[var(--text-dim)]">
+            {s.counts!.levels!.map((l) => (
+              <li key={l.level} className="flex items-center gap-1.5">
+                <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: l.color }} />
+                {l.floor ?? String(l.level).replace('-', '\u2212')}
+                <span className="opacity-70">
+                  {'\u2248 '}{Math.round(l.fromM)}{Math.round(l.toM) > Math.round(l.fromM) ? `\u2013${Math.round(l.toM)}` : ''}{' m'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <SwitchRow
         label={t('subsurface.markers')}
         checked={s.markers}

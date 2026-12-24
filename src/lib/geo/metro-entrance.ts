@@ -20,6 +20,8 @@
 
 import type { LatLonPoint, OsmFeature } from './osm-features'
 import type { Steps } from './steps'
+import { boxOf, findDoor, inRing, ON_WALL_M, ringDist, type Door } from './entrance-doors'
+import { entranceConvention } from './entrance-style'
 
 type V = { x: number; y: number }
 
@@ -27,8 +29,8 @@ type V = { x: number; y: number }
 
 /** What the survey says about one way down from the street. */
 export interface StreetAccess {
-  /** `metro` gets a station sign; `passage` is an underpass or a car park. */
-  kind: 'metro' | 'passage'
+  /** `metro` and `train` get a station sign; `passage` is an underpass or a car park. */
+  kind: 'metro' | 'train' | 'passage'
   /** The access IS a lift (`highway=elevator`), not a flight of stairs. */
   lift?: boolean
   escalator?: boolean
@@ -49,6 +51,21 @@ export interface StreetAccess {
   stepCount?: number
   /** What the direction rests on. */
   evidence: 'steps' | 'corridor' | 'none'
+  // ── From entrance-evidence ──
+  /** Number or letter of the exit, as mapped. */
+  ref?: string
+  /** The main door of a station hall. */
+  main?: boolean
+  /** Paths away from it on the surface: where one leaves a building is the door. */
+  approaches?: LatLonPoint[][]
+  /** The small building mapped round the stairs, drawn as their house. */
+  hut?: { id: number; ring: LatLonPoint[]; heightM?: number }
+  /** Stairs that climb from the street to a station over it. */
+  up?: { foot: LatLonPoint; top: LatLonPoint }
+  /** Nothing of this mouth is at the street: it is on a deck or in a concourse. */
+  offStreet?: 'deck' | 'below'
+  /** The railing round the opening is mapped as a wall. */
+  walled?: boolean
 }
 
 interface RawEl {
@@ -71,6 +88,8 @@ export interface StreetAccessIndex {
   buried: Set<number>
   /** Railings and walls mapped round an opening: drawn as its parapet, not twice. */
   parapets: Set<number>
+  /** Small buildings that are only the house over a stair. */
+  huts: Set<number>
 }
 
 const key = (p: LatLonPoint): string => `${p.lat.toFixed(7)},${p.lon.toFixed(7)}`
@@ -113,7 +132,7 @@ type Flight = { head: LatLonPoint; tail: LatLonPoint; access: StreetAccess }
  * that share it (stairs beside an escalator) become one opening.
  */
 function mergeParapets(
-  flights: Map<number, Flight>, barriers: ReadonlyArray<{ id: number; pts: LatLonPoint[] }>, used: Set<number>,
+  flights: Map<number, Flight>, barriers: ReadonlyArray<{ id: number; pts: LatLonPoint[]; wall: boolean }>, used: Set<number>,
 ): void {
   const owner = new Map<number, number>()
   const order = [...flights].sort(([i, a], [j, b]) =>
@@ -153,6 +172,7 @@ function mergeParapets(
       continue
     }
     for (const b of ids) { owner.set(b, id); used.add(b) }
+    if (barriers.some((b) => b.wall && ids.includes(b.id))) f.access.walled = true
     const mid = (hull.y0 + hull.y1) / 2, start = Math.max(-1.5, Math.min(1.5, hull.x0))
     const at = (u: number): LatLonPoint => ({ lat: o.lat + (u * s + mid * c) / 111_132, lon: o.lon + (u * c - mid * s) / kx })
     f.access = { ...f.access, head: at(start), foot: at(hull.x1), widthM: Math.min(12, hull.y1 - hull.y0 - 0.2), railed: true }
@@ -224,11 +244,11 @@ function straightRun(points: ReadonlyArray<LatLonPoint>): LatLonPoint {
  * — an ordinary stair between two streets must stay a stair.
  */
 export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAccessIndex {
-  const out: StreetAccessIndex = { nodes: new Map(), liftWays: new Map(), passages: new Map(), buried: new Set(), parapets: new Set() }
+  const out: StreetAccessIndex = { nodes: new Map(), liftWays: new Map(), passages: new Map(), buried: new Set(), parapets: new Set(), huts: new Set() }
   const entrances: RawEl[] = []
   const steps = new Map<number, RawEl & { pts: LatLonPoint[] }>()
   const liftOutlines = new Map<number, RawEl & { pts: LatLonPoint[] }>()
-  const barriers: Array<{ id: number; pts: LatLonPoint[] }> = []
+  const barriers: Array<{ id: number; pts: LatLonPoint[]; wall: boolean }> = []
   const seenBarriers = new Set<number>()
   const wanted = new Set<string>()
   const seenNodes = new Set<number>()
@@ -244,7 +264,7 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
     } else if (el.type === 'way' && el.geometry && PARAPET.has(t['barrier'] ?? '')) {
       const pts = el.geometry.filter((p): p is LatLonPoint => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lon))
       // A street's own railing or a garden wall is longer than any stairwell.
-      if (pts.length >= 2 && pts.length <= 24 && !seenBarriers.has(el.id)) { seenBarriers.add(el.id); barriers.push({ id: el.id, pts }) }
+      if (pts.length >= 2 && pts.length <= 24 && !seenBarriers.has(el.id)) { seenBarriers.add(el.id); barriers.push({ id: el.id, pts, wall: /wall/.test(t['barrier']) }) }
     } else if (el.type === 'way' && el.geometry && (t['highway'] === 'steps' || t['highway'] === 'elevator')) {
       const pts = el.geometry.filter((p): p is LatLonPoint => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lon))
       if (pts.length < 2) continue
@@ -308,6 +328,9 @@ export function resolveStreetAccess(elements: ReadonlyArray<unknown>): StreetAcc
       const levels = parseLevels(t['level'])
       // From the street UP, to a deck or a first floor: whatever passes below it.
       if (!under && levels.length > 0 && Math.min(...levels) >= 0 && Math.max(...levels) >= 1) continue
+      // The same, said with a bridge or a layer: stairs up to an elevated station
+      // start at an entrance too, and were dug into the street.
+      if (!under && levels.length === 0 && ((t['bridge'] ?? 'no') !== 'no' || Number.parseInt(t['layer'] ?? '0', 10) > 0)) continue
       const below = (p: LatLonPoint): boolean => sunk.has(key(p)) || others(p, s.id).some((o) => isUnderStreet(o.tags!))
       const surface = (p: LatLonPoint): boolean => !sunk.has(key(p)) && others(p, s.id).some(surfaceWay)
       const incline = (t['incline'] ?? '').trim().toLowerCase()
@@ -505,10 +528,33 @@ export const ENTRANCE_DEFAULTS = {
 /** Farthest an entrance may move off its mapped point to find free pavement. */
 export const MAX_SHIFT_M = 3.5
 
+/**
+ * What a mouth is built as. `kind` says how it opens (a hole, a cabin, a door in
+ * a wall, only a sign); this says which of the forms of that it takes.
+ */
+export type MouthType =
+  /** A hole in the pavement with a railing, a solid wall, or a wall of a building on one side. */
+  | 'open' | 'walled' | 'narrow'
+  /** Wide enough for a handrail down the middle: a plaza, a sunken court. */
+  | 'wide'
+  /** The same hole under a glass roof; under a roof on three walls; in a small building of its own. */
+  | 'canopy' | 'shelter' | 'kiosk'
+  /** A door in the ground floor with stairs behind it; the doors of a station hall. */
+  | 'doorway' | 'hall'
+  /** The way in under a viaduct, at street level. */
+  | 'gate'
+  | 'lift'
+  /** Stairs up to a station over the street: they are drawn already, this marks them. */
+  | 'raised'
+  | 'sign'
+
 export interface EntrancePlan {
   id: string
   kind: 'stairs' | 'lift' | 'facade' | 'sign'
+  type: MouthType
   metro: boolean
+  /** A railway station's, not a metro's. */
+  train: boolean
   escalator: boolean
   escalatorSide: 1 | 0 | -1
   turn: 1 | 0 | -1
@@ -524,13 +570,25 @@ export interface EntrancePlan {
   riserM: number
   /** Where the station sign stands, when there is one and it has room. */
   sign: V | null
+  /** Exit number and name, as mapped. */
+  ref?: string
+  name?: string
+  /** Height of the little building, when it is one. */
+  heightM?: number
+  /** Side, looking down, on which a building's wall stands in for the parapet. */
+  wallSide: 1 | 0 | -1
   /** What `yaw` rests on, best evidence first. */
-  orientation: 'steps' | 'corridor' | 'sidewalk' | 'road' | 'building' | 'none'
-  /** Distance moved off the mapped point, metres. */
+  orientation: 'steps' | 'corridor' | 'path' | 'sidewalk' | 'road' | 'building' | 'none'
+  /** Distance moved off the mapped point, metres, and what stood there. */
   shiftM: number
+  movedFor?: Blocker
+  /** Other mapped mouths that are this same one. */
+  also: string[]
   /** Which of the numbers above are typical values, not survey. */
-  estimated: Array<'width' | 'length' | 'depth' | 'orientation'>
+  estimated: Array<'width' | 'length' | 'depth' | 'orientation' | 'type'>
 }
+
+export type Blocker = 'traffic' | 'object' | 'building' | 'mouth'
 
 interface Seg { a: V; b: V; half: number }
 interface Around {
@@ -540,6 +598,9 @@ interface Around {
   paths: Seg[]
   buildings: V[][]
   points: V[]
+  /** Roofs on posts and decks overhead: under one, a mouth needs no roof. */
+  roofs: V[][]
+  decks: Seg[]
 }
 
 const LOOK_M = 26
@@ -552,14 +613,7 @@ function distToSeg(p: V, s: Seg): { d: number; at: V } {
   return { d: Math.hypot(p.x - at.x, p.y - at.y), at }
 }
 
-function inside(p: V, ring: ReadonlyArray<V>): boolean {
-  let hit = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const a = ring[i], b = ring[j]
-    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit
-  }
-  return hit
-}
+const inside = inRing
 
 /** An oriented rectangle: from its head midpoint `at`, `l` along `yaw`, `w` across. */
 export interface Footprint { at: V; yaw: number; l: number; w: number; back?: number }
@@ -604,16 +658,19 @@ function rectsOverlap(p: Footprint, q: Footprint): boolean {
   return d.some((_, i) => segToRect(d[i], d[(i + 1) % 4], p) === 0)
 }
 
-function free(r: Footprint, around: Around, taken: ReadonlyArray<Footprint>): boolean {
-  for (const s of around.traffic) if (segToRect(s.a, s.b, r) < s.half + 0.25) return false
-  for (const p of around.points) if (segToRect(p, p, r) < 0.45) return false
+/** What a rectangle would stand on, or null when the place is free. */
+function blocker(r: Footprint, around: Around, taken: ReadonlyArray<Footprint>): Blocker | null {
+  for (const s of around.traffic) if (segToRect(s.a, s.b, r) < s.half + 0.25) return 'traffic'
+  for (const p of around.points) if (segToRect(p, p, r) < 0.45) return 'object'
   for (const ring of around.buildings) {
-    if (inside(r.at, ring)) return false
-    for (let i = 0; i < ring.length; i++) if (segToRect(ring[i], ring[(i + 1) % ring.length], r) < 0.15) return false
-    if (ring.some((p) => segToRect(p, p, r) === 0)) return false
+    if (inside(r.at, ring)) return 'building'
+    for (let i = 0; i < ring.length; i++) if (segToRect(ring[i], ring[(i + 1) % ring.length], r) < 0.15) return 'building'
+    if (ring.some((p) => segToRect(p, p, r) === 0)) return 'building'
   }
-  return !taken.some((t) => rectsOverlap(r, t))
+  return taken.some((t) => rectsOverlap(r, t)) ? 'mouth' : null
 }
+
+const free = (r: Footprint, around: Around, taken: ReadonlyArray<Footprint>): boolean => blocker(r, around, taken) === null
 
 /** Moves tried, nearest first; the across moves come before the long ones along. */
 const MOVES: ReadonlyArray<{ along: number; across: number; d: number }> = (() => {
@@ -625,20 +682,22 @@ const MOVES: ReadonlyArray<{ along: number; across: number; d: number }> = (() =
   return out.sort((p, q) => p.d - q.d || p.along - q.along || p.across - q.across)
 })()
 
-function gather(at: V, features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) => V, origin: LatLonPoint): Around {
-  const out: Around = { traffic: [], paths: [], buildings: [], points: [] }
-  const dLat = LOOK_M / 111_132
-  const dLon = LOOK_M / (111_320 * Math.max(0.05, Math.cos((origin.lat * Math.PI) / 180)))
-  const near = (p: LatLonPoint): boolean => Math.abs(p.lat - origin.lat) < dLat && Math.abs(p.lon - origin.lon) < dLon
+/** What can be in the way of a mouth, with its bounds worked out once. */
+interface Nearby {
+  points: LatLonPoint[]
+  lines: Array<{ f: OsmFeature; ring: LatLonPoint[]; s: number; w: number; n: number; e: number }>
+}
+
+function* nearbyOf(features: ReadonlyArray<OsmFeature>): Steps<Nearby> {
+  const out: Nearby = { points: [], lines: [] }
+  let k = 0
   for (const f of features) {
+    if (++k % 4000 === 0) yield
     if (f.point) {
-      if ((f.kind === 'tree' || f.kind === 'signal' || (f.kind === 'furniture' && !f.style.access)) && near(f.point)) {
-        out.points.push(toLocal(f.point))
-      }
+      if (f.kind === 'tree' || f.kind === 'signal' || (f.kind === 'furniture' && !f.style.access)) out.points.push(f.point)
       continue
     }
-    if (!f.ring || f.ring.length < 2) continue
-    if (f.kind !== 'road' && f.kind !== 'rail' && f.kind !== 'building') continue
+    if (!f.ring || f.ring.length < 2 || (f.kind !== 'road' && f.kind !== 'rail' && f.kind !== 'building')) continue
     let s = 90, w = 180, n = -90, e = -180
     for (const p of f.ring) {
       if (p.lat < s) s = p.lat
@@ -646,17 +705,37 @@ function gather(at: V, features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonP
       if (p.lon < w) w = p.lon
       if (p.lon > e) e = p.lon
     }
+    out.lines.push({ f, ring: f.ring, s, w, n, e })
+  }
+  return out
+}
+
+function gather(at: V, features: Nearby, toLocal: (p: LatLonPoint) => V, origin: LatLonPoint): Around {
+  const out: Around = { traffic: [], paths: [], buildings: [], points: [], roofs: [], decks: [] }
+  const dLat = LOOK_M / 111_132
+  const dLon = LOOK_M / (111_320 * Math.max(0.05, Math.cos((origin.lat * Math.PI) / 180)))
+  const near = (p: LatLonPoint): boolean => Math.abs(p.lat - origin.lat) < dLat && Math.abs(p.lon - origin.lon) < dLon
+  for (const p of features.points) if (near(p)) out.points.push(toLocal(p))
+  for (const { f, ring: line, s, w, n, e } of features.lines) {
     if (n < origin.lat - dLat || s > origin.lat + dLat || e < origin.lon - dLon || w > origin.lon + dLon) continue
     if (f.kind === 'building') {
-      if (f.style.openCanopy || (f.height.minHeightM ?? 0) > 2) continue
-      out.buildings.push(f.ring.map(toLocal))
+      const ring = line.map(toLocal)
+      // Closed twice in some replies: an edge of no length has no normal.
+      if (Math.hypot(ring[0].x - ring[ring.length - 1].x, ring[0].y - ring[ring.length - 1].y) < 0.01) ring.pop()
+      if (f.style.openCanopy || (f.height.minHeightM ?? 0) > 2) out.roofs.push(ring)
+      else out.buildings.push(ring)
       continue
     }
     if (f.widthM === undefined || f.style.crossing || f.style.accessKind) continue
     const structure = f.vertical?.structure
-    if (structure === 'tunnel' || structure === 'bridge') continue
+    if (structure === 'tunnel') continue
+    if (structure === 'bridge') {
+      const pts = line.map(toLocal)
+      for (let i = 1; i < pts.length; i++) out.decks.push({ a: pts[i - 1], b: pts[i], half: f.widthM / 2 })
+      continue
+    }
     const list = f.kind === 'rail' || f.style.roadClass !== 'pedestrian' ? out.traffic : out.paths
-    const pts = f.ring.map(toLocal)
+    const pts = line.map(toLocal)
     for (let i = 1; i < pts.length; i++) {
       const seg = { a: pts[i - 1], b: pts[i], half: f.widthM / 2 }
       if (distToSeg(at, seg).d < LOOK_M + seg.half) list.push(seg)
@@ -669,7 +748,7 @@ function gather(at: V, features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonP
 function closer(a: Around, at: V, reach: number): Around {
   return {
     traffic: a.traffic.filter((s) => distToSeg(at, s).d < reach + s.half + 0.3),
-    paths: [],
+    paths: [], roofs: [], decks: [],
     points: a.points.filter((p) => Math.hypot(p.x - at.x, p.y - at.y) < reach + 0.5),
     buildings: a.buildings.filter((r) => inside(at, r)
       || r.some((p, i) => distToSeg(at, { a: p, b: r[(i + 1) % r.length], half: 0 }).d < reach + 0.2)),
@@ -715,6 +794,11 @@ function signSpot(candidates: ReadonlyArray<V>, around: Around, taken: ReadonlyA
   return null
 }
 
+/** From this width a stair has a handrail down its middle, metres. */
+const WIDE_M = 4.2
+/** Doors of a station hall; the main one. */
+const HALL_M = 5.4, MAIN_HALL_M = 8.4
+
 /**
  * Decide what each mapped way down looks like and where it stands.
  *
@@ -722,6 +806,9 @@ function signSpot(candidates: ReadonlyArray<V>, around: Around, taken: ReadonlyA
  * has room for one, a doorway where the entrance is in a building, and only the
  * sign when neither fits — an opening in the middle of a carriageway says
  * something false about the street, a sign says only what was mapped.
+ *
+ * What says WHERE, best first: the mapped stairs, the mapped path out of a
+ * building, the wall, the edge of the pavement.
  */
 export function* entrancePlanSteps(
   features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) => V,
@@ -729,33 +816,51 @@ export function* entrancePlanSteps(
   const D = ENTRANCE_DEFAULTS
   const out: EntrancePlan[] = []
   const taken: Footprint[] = []
-  // Mapped stairs first: they have the best claim to their exact place.
-  const rank = (f: OsmFeature): number =>
-    (f.style.access!.evidence === 'steps' ? 0 : 4) + (f.style.access!.kind === 'metro' ? 0 : 2) + (f.style.access!.lift ? 1 : 0)
-  const wanted = features.filter((f) => f.style.access && f.point).sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1))
+  // Mapped stairs first: they have the best claim to their exact place. A little
+  // building is surveyed twice over.
+  const rank = (f: OsmFeature): number => {
+    const a = f.style.access!
+    return (a.hut ? -8 : 0) + (a.evidence === 'steps' ? 0 : 4) + (a.kind !== 'passage' ? 0 : 2) + (a.lift ? 1 : 0)
+  }
+  const wanted = features.filter((f) => f.style.access && f.point && !f.style.access.offStreet)
+    .sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : 1))
+  if (wanted.length === 0) return out
+  const convention = entranceConvention(wanted[0].point!.lat, wanted[0].point!.lon)
   // A lift up to a footbridge is already a shaft (bridge-access); only its sign is missing.
   const decks = new Set<string>()
   if (wanted.some((f) => f.style.access!.lift)) {
     for (const f of features) if (f.vertical?.structure === 'bridge' && f.ring) for (const p of f.ring) decks.add(key(p))
   }
 
-  const opened = new Set<string>()
+  const nearby = yield* nearbyOf(features)
+  /** What is already open, by what was mapped: one flight, one house, one point. */
+  const opened = new Map<string, EntrancePlan | null>()
+  const nodes: Array<{ at: V; lift: boolean; plan: EntrancePlan | null }> = []
   for (const f of wanted) {
     yield
     const access = f.style.access!
-    // Two entrance nodes on one stairwell: one opening, one sign.
-    if (access.evidence === 'steps') {
-      const flight = key(access.head!) + key(access.foot!)
-      if (opened.has(flight)) continue
-      opened.add(flight)
-    }
-    const metro = access.kind === 'metro'
+    const metro = access.kind !== 'passage'
     const node = toLocal(f.point!)
-    const around = gather(node, features, toLocal, f.point!)
+    // Two entrance nodes on one stairwell: one opening, one sign.
+    const same = access.hut ? `hut${access.hut.id}` : access.evidence === 'steps' ? key(access.head!) + key(access.foot!)
+      : access.up ? `up${key(access.up.foot)}` : null
+    const twin = (same !== null && opened.has(same) ? { plan: opened.get(same)! } : undefined)
+      ?? nodes.find((n) => n.lift === !!access.lift && Math.hypot(n.at.x - node.x, n.at.y - node.y) < 1.2)
+    if (twin) { twin.plan?.also.push(f.id); continue }
+
+    const around = gather(node, nearby, toLocal, f.point!)
     const base = {
-      id: f.id, metro, escalator: !!access.escalator, escalatorSide: (access.escalatorSide ?? 0) as EntrancePlan['escalatorSide'], turn: access.turn ?? 0,
+      id: f.id, metro, train: access.kind === 'train', escalator: !!access.escalator,
+      escalatorSide: (access.escalatorSide ?? 0) as EntrancePlan['escalatorSide'], turn: access.turn ?? 0,
       covered: !!access.covered, lengthM: 0, widthM: 0, steps: 0,
-      riserM: D.riserM, sign: null as V | null, shiftM: 0,
+      riserM: D.riserM, sign: null as V | null, shiftM: 0, wallSide: 0 as EntrancePlan['wallSide'], also: [] as string[],
+      ...(access.ref ? { ref: access.ref } : {}), ...(f.name ? { name: f.name } : {}),
+    }
+    const before = out.length
+    const done = (): void => {
+      const plan = out.length > before ? out[out.length - 1] : null
+      if (same !== null) opened.set(same, plan)
+      nodes.push({ at: node, lift: !!access.lift, plan })
     }
     const signOnly = (yaw: number, orientation: EntrancePlan['orientation']): void => {
       if (!metro) return
@@ -767,50 +872,142 @@ export function* entrancePlanSteps(
       if (!at) return
       taken.push({ at, yaw: 0, l: 0.3, w: 0.6, back: 0.3 })
       out.push({
-        ...base, kind: 'sign', ...at, yaw, sign: at, orientation,
+        ...base, kind: 'sign', type: 'sign', ...at, yaw, sign: at, orientation,
         shiftM: Math.hypot(at.x - node.x, at.y - node.y), estimated: orientation === 'none' ? ['orientation'] : [],
       })
     }
-    const facade = (reach: number): boolean => {
-      if (!metro) return false
-      const wall = wallNear(node, around, reach)
-      if (!wall) return false
-      const r: Footprint = { at: { x: wall.at.x + Math.cos(wall.out) * 0.2, y: wall.at.y + Math.sin(wall.out) * 0.2 }, yaw: wall.out, l: 0.6, w: 2.8 }
-      if (taken.some((t) => rectsOverlap(r, t))) return false
-      taken.push(r)
-      out.push({
-        ...base, kind: 'facade', ...wall.at, yaw: wall.out, widthM: 2.4, sign: wall.at, orientation: 'building',
-        shiftM: wall.d, estimated: ['width', 'orientation'],
-      })
-      return true
-    }
-
     const head = access.head ? toLocal(access.head) : node
-    const host = around.buildings.find((ring) => inside(head, ring))
-    if (host) {
-      // Deep inside a building (a mall, a station hall) there is no street to
-      // show it from.
-      if (metro) facade(12)
-      continue
-    }
-
-    // Which way it runs.
-    let yaw = 0
-    let orientation: EntrancePlan['orientation'] = 'none'
     const foot = access.foot ? toLocal(access.foot) : null
     const run = foot ? Math.hypot(foot.x - head.x, foot.y - head.y) : 0
+    const down = foot && run > 0.5 ? { x: foot.x - head.x, y: foot.y - head.y } : undefined
+    const approaches = (access.approaches ?? []).map((l) => l.map(toLocal))
     const path = nearest(head, around.paths, 14)
+    const steps = Math.max(8, Math.min(40, access.stepCount ?? D.steps))
+
+    /** A doorway in a wall, slid along it when somebody is there already. */
+    const doorway = (door: Door): boolean => {
+      const wall = door.left + door.right
+      const want = base.train ? (access.main ? MAIN_HALL_M : HALL_M) : Math.max(1.6, Math.min(4, access.widthM ?? 2.4))
+      const w = Math.min(want, Math.max(1.2, wall - 0.5)), side = { x: -Math.sin(door.out), y: Math.cos(door.out) }
+      // Clear of the corners first; `left` is on +side, looking out.
+      const lo = -(door.right - w / 2 - 0.2), hi = door.left - w / 2 - 0.2
+      const inWall = (s: number): number => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, s)))
+      for (const s of [0, 1.4, -1.4, 2.8, -2.8]) {
+        const u = inWall(s), at = { x: door.at.x + side.x * u, y: door.at.y + side.y * u }
+        const r: Footprint = { at: { x: at.x + Math.cos(door.out) * 0.1, y: at.y + Math.sin(door.out) * 0.1 }, yaw: door.out, l: 0.7, w: w + 0.3 }
+        if (taken.some((t) => rectsOverlap(r, t))) continue
+        // A wall somebody only guessed at does not open onto a carriageway.
+        if (door.evidence === 'wall' && around.traffic.some((q) => segToRect(q.a, q.b, r) < q.half)) continue
+        taken.push(r)
+        out.push({
+          ...base, kind: 'facade', type: base.train ? 'hall' : 'doorway', ...at, yaw: door.out, widthM: w, steps, sign: at,
+          orientation: door.evidence === 'wall' ? 'building' : door.evidence,
+          shiftM: Math.hypot(at.x - node.x, at.y - node.y),
+          estimated: [...(access.widthM === undefined ? ['width' as const] : []), ...(door.evidence === 'wall' ? ['orientation' as const] : []), 'depth'],
+        })
+        return true
+      }
+      return false
+    }
+    const doorFrom = (from: V, reach: number): Door | null => findDoor({
+      from, approaches, down, buildings: around.buildings, reach,
+      street: (p) => nearest(p, around.paths, 14)?.d ?? nearest(p, around.traffic, 14)?.d ?? 14,
+    })
+
+    // ── Stairs up to a station over the street ──────────────────────────────
+    if (access.up) {
+      const a = toLocal(access.up.foot), b = toLocal(access.up.top), yaw = Math.atan2(b.y - a.y, b.x - a.x)
+      const c = Math.cos(yaw), s = Math.sin(yaw)
+      const near: Array<[number, number]> = [[-0.4, 2.1], [-0.4, -2.1], [0.6, 2.4], [0.6, -2.4], [-1.6, 1.8], [-1.6, -1.8], [-1.2, 2.8], [-1.2, -2.8],
+        [2, 2.4], [2, -2.4], [-2.6, 0], [-2.6, 2.2], [-2.6, -2.2], [4, 2.6], [4, -2.6], [0, 3.6], [0, -3.6], [6, 3], [6, -3]]
+      const at = signSpot(near.map(([x, y]) => ({ x: a.x + x * c - y * s, y: a.y + x * s + y * c })), around, taken)
+      if (at) {
+        taken.push({ at, yaw: 0, l: 0.3, w: 0.6, back: 0.3 })
+        out.push({ ...base, kind: 'sign', type: 'raised', ...at, yaw, sign: at, orientation: 'steps', shiftM: Math.hypot(at.x - node.x, at.y - node.y), estimated: [] })
+      }
+      done(); continue
+    }
+
+    // ── A little building of its own ────────────────────────────────────────
+    const box = access.hut ? boxOf(access.hut.ring.map(toLocal)) : null
+    if (box) {
+      const out0 = approaches[0]?.find((p) => Math.hypot(p.x - head.x, p.y - head.y) > 1)
+      const way = down ?? (out0 ? { x: head.x - out0.x, y: head.y - out0.y } : { x: box.at.x - head.x, y: box.at.y - head.y })
+      // Down its own length unless the stairs plainly go across it.
+      const quarter = [0, 1, 2, 3].map((k) => box.yaw + (k * Math.PI) / 2)
+      const l0 = Math.hypot(way.x, way.y) || 1
+      // The front is the side the head of the stairs is at.
+      const front = (y: number, k: number): number => {
+        const l = (k % 2 ? box.w : box.l) / 2, w = k % 2 ? box.l : box.w, x = box.at.x - Math.cos(y) * l, v = box.at.y - Math.sin(y) * l
+        return segToRect(head, head, { at: { x, y: v }, yaw: y, l: 0.01, w })
+      }
+      const yaw = quarter.map((y, k) => ({ y, s: (Math.cos(y) * way.x + Math.sin(y) * way.y) / l0 + (k % 2 ? 0 : 0.12) - 0.5 * Math.min(3, front(y, k)) }))
+        .sort((p, q) => q.s - p.s)[0]
+      const along = quarter.indexOf(yaw.y) % 2 === 0
+      const L = along ? box.l : box.w, W = along ? box.w : box.l
+      if (L > 2.6 && W > 1.5) {
+        const at = { x: box.at.x - (Math.cos(yaw.y) * L) / 2, y: box.at.y - (Math.sin(yaw.y) * L) / 2 }
+        taken.push({ at, yaw: yaw.y, l: L, w: W })
+        out.push({
+          ...base, kind: 'stairs', type: 'kiosk', ...at, yaw: yaw.y, lengthM: L, widthM: W, steps, sign: at,
+          heightM: Math.max(2.8, Math.min(5, access.hut!.heightM ?? 3.2)),
+          orientation: down ? (access.evidence === 'corridor' ? 'corridor' : 'steps') : 'building', shiftM: 0,
+          estimated: access.stepCount === undefined ? ['depth'] : [],
+        })
+        done(); continue
+      }
+    }
+
+    // ── In a building, or on its wall ───────────────────────────────────────
+    if (!access.lift || !metro) {
+      const touches = (p: V): boolean => around.buildings.some((r) => inside(p, r) || ringDist(p, r) < ON_WALL_M)
+      if (touches(head)) {
+        const deep = around.buildings.some((r) => inside(head, r) && ringDist(head, r) > ON_WALL_M)
+        const door = metro ? doorFrom(head, 14) : null
+        // Stairs that leave the wall behind them and go down in the pavement are
+        // no door. A corridor is no witness: under the street it goes anywhere.
+        const beside = !deep && access.evidence === 'steps' && foot !== null && !touches(foot)
+        if (!beside && door && doorway(door)) { done(); continue }
+        if (deep || (!beside && door)) { done(); continue }
+      } else if (metro && foot && down && access.evidence === 'steps' && around.buildings.some((r) => inside(foot, r) && ringDist(foot, r) > 0.8)) {
+        // The first steps are on the pavement, the rest behind the wall.
+        const door = findDoor({ from: foot, approaches: [[foot, head]], buildings: around.buildings, reach: 0 })
+        if (door && Math.hypot(door.at.x - head.x, door.at.y - head.y) < 2.6 && doorway(door)) { done(); continue }
+      }
+    }
+    const overhead = (p: V): boolean => around.roofs.some((r) => inside(p, r)) || around.decks.some((s) => distToSeg(p, s).d < s.half)
+    if (base.train && !down) {
+      // No building and no stairs: under the tracks it is a gate between their
+      // piers. In the open air nothing says what it is.
+      const door = doorFrom(node, 3)
+      if (door && doorway(door)) { done(); continue }
+      const first = approaches[0]?.find((p) => Math.hypot(p.x - node.x, p.y - node.y) > 1)
+      if (first && overhead(node)) {
+        const yaw = Math.atan2(first.y - node.y, first.x - node.x)
+        const w = [5.4, 4, 2.8].find((v) => free({ at: node, yaw, l: 0.3, w: v + 0.5, back: 0.3 }, around, taken))
+        if (w) {
+          taken.push({ at: node, yaw, l: 0.3, w: w + 0.5, back: 0.3 })
+          out.push({ ...base, kind: 'facade', type: 'gate', ...node, yaw, widthM: w, sign: node, orientation: 'path', estimated: ['width'] })
+          done(); continue
+        }
+      }
+      signOnly(0, 'none'); done(); continue
+    }
+
+    // ── In the pavement ─────────────────────────────────────────────────────
+    let yaw = 0
+    let orientation: EntrancePlan['orientation'] = 'none'
     const road = nearest(head, around.traffic, 22)
     const wall = wallNear(head, around, 10)
-    if (foot && run > 0.5) {
-      yaw = Math.atan2(foot.y - head.y, foot.x - head.x)
+    if (down) {
+      yaw = Math.atan2(down.y, down.x)
       orientation = access.evidence === 'corridor' ? 'corridor' : 'steps'
     } else if (path) { yaw = angleOf(path.seg); orientation = 'sidewalk' }
     else if (road) { yaw = angleOf(road.seg); orientation = 'road' }
     else if (wall) { yaw = wall.along; orientation = 'building' }
 
     if (access.lift) {
-      if (decks.has(key(f.point!))) { signOnly(yaw, orientation); continue }
+      if (decks.has(key(f.point!))) { signOnly(yaw, orientation); done(); continue }
       // The door looks at the path people arrive by.
       const door = path && path.d > 0.3 ? Math.atan2(path.at.y - node.y, path.at.x - node.x)
         : path ? angleOf(path.seg) + Math.PI / 2 : yaw + Math.PI / 2
@@ -818,24 +1015,29 @@ export function* entrancePlanSteps(
       const fit = MOVES.find((m) => free({
         at: { x: node.x + m.along * c - m.across * s, y: node.y + m.along * s + m.across * c }, yaw: door, l: h, w: D.liftM, back: h,
       }, around, taken))
-      if (!fit) { signOnly(yaw, orientation); continue }
+      if (!fit) {
+        // A lift in a building opens in its wall.
+        const inWall = metro ? doorFrom(node, 6) : null
+        if (!inWall || !doorway(inWall)) signOnly(yaw, orientation)
+        done(); continue
+      }
       const at = { x: node.x + fit.along * c - fit.across * s, y: node.y + fit.along * s + fit.across * c }
       taken.push({ at, yaw: door, l: h, w: D.liftM, back: h })
       out.push({
-        ...base, kind: 'lift', ...at, yaw: door, lengthM: D.liftM, widthM: D.liftM, sign: at, orientation,
+        ...base, kind: 'lift', type: 'lift', ...at, yaw: door, lengthM: D.liftM, widthM: D.liftM, sign: at, orientation,
         shiftM: fit.d, estimated: ['width', 'length', ...(path ? [] : ['orientation' as const])],
       })
-      continue
+      done(); continue
     }
 
     // Step-free, and no lift, stairs or corridor mapped: whether it is a cabin, a
     // ramp or a level door nobody says. The sign claims no more than the node.
-    if (access.stepFree && access.evidence === 'none') { if (!facade(3)) signOnly(yaw, orientation); continue }
+    const inWall = (): boolean => { const d = metro ? doorFrom(head, 3) : null; return !!d && doorway(d) }
+    if (access.stepFree && access.evidence === 'none') { if (!inWall()) signOnly(yaw, orientation); done(); continue }
 
-    if (orientation === 'none') { signOnly(0, 'none'); continue }
+    if (orientation === 'none') { signOnly(0, 'none'); done(); continue }
 
     const riserM = D.riserM
-    const steps = Math.max(8, Math.min(40, access.stepCount ?? D.steps))
     const wantL = Math.max(D.minLengthM, Math.min(9, access.evidence === 'steps' && run > 2 ? run : D.lengthM), access.railed ? Math.min(run, 18) : 0)
     const wantW = access.widthM ?? (access.escalator ? D.minWidthM : D.widthM + (access.escalatorSide ? 1.1 : 0))
     const lengths = [...new Set([wantL, Math.min(wantL, D.lengthM), Math.min(wantL, 4.4), D.minLengthM])]
@@ -843,15 +1045,18 @@ export function* entrancePlanSteps(
     // Mapped stairs say which way is down; a sidewalk only says which line.
     const yaws = access.evidence === 'none' ? [yaw, yaw + Math.PI] : [yaw]
     let best: { r: Footprint; d: number; cost: number } | null = null
+    const r0: Footprint = { at: head, yaw, l: wantL + D.parapetM, w: wantW + 2 * D.parapetM }
     if (access.railed) {
       // A surveyed railing outranks a carriageway whose width is a guess: it
       // stands where it was mapped, or not at all.
-      const r: Footprint = { at: head, yaw, l: wantL + D.parapetM, w: wantW + 2 * D.parapetM }
-      if (!taken.some((t) => rectsOverlap(r, t))) best = { r, d: 0, cost: 0 }
+      if (!taken.some((t) => rectsOverlap(r0, t))) best = { r: r0, d: 0, cost: 0 }
     } else {
       const tight = closer(around, head, MAX_SHIFT_M + Math.hypot(wantL + D.parapetM, wantW / 2 + D.parapetM))
+      // A mapped head is worth more than a typical width: it gets narrower and
+      // shorter before it moves.
+      const k = access.evidence === 'none' ? 1 : 0.5
       for (const l of lengths) for (const w of widths) for (const y of yaws) {
-        const loss = (wantL - l) * 0.35 + (wantW - w) * 1.2
+        const loss = ((wantL - l) * 0.35 + (wantW - w) * 1.2) * k
         if (best && loss >= best.cost) continue
         yield
         const c = Math.cos(y), s = Math.sin(y)
@@ -865,29 +1070,45 @@ export function* entrancePlanSteps(
       }
     }
     if (!best) {
-      if (!facade(3)) signOnly(yaw, orientation)
-      continue
+      if (!inWall()) signOnly(yaw, orientation)
+      done(); continue
     }
     const r = best.r
+    const movedFor = best.d > 0 ? blocker(r0, around, taken) : null
     taken.push(r)
     const c = Math.cos(r.yaw), s = Math.sin(r.yaw)
     const place = (x: number, y: number): V => ({ x: r.at.x + x * c - y * s, y: r.at.y + x * s + y * c })
+    const widthM = r.w - 2 * D.parapetM, lengthM = r.l - D.parapetM
+    const wallSide = ([1, -1] as const).find((k) => [0.25, 0.5, 0.75].every((u) => {
+      const p = place(r.l * u, k * (r.w / 2 + 0.55))
+      return around.buildings.some((q) => inside(p, q))
+    })) ?? 0
+    // The survey decides the form where it says anything; then what is over it
+    // and beside it; then the custom of the country, as the guess it is.
+    const roofed = overhead(place(lengthM / 2, 0))
+    const guess = !access.railed && !roofed && !access.covered && !access.escalator && widthM < WIDE_M
+    const type: MouthType = roofed ? (widthM >= WIDE_M ? 'wide' : access.walled ? 'walled' : 'open')
+      : access.covered || access.escalator ? (convention.roofed ? 'shelter' : 'canopy')
+        : widthM >= WIDE_M ? 'wide' : access.railed ? (access.walled ? 'walled' : 'open')
+          : convention.roofed && metro ? 'shelter' : wallSide ? 'narrow' : metro ? 'open' : 'walled'
     const edge = r.w / 2 + 0.4
-    const sign = metro ? signSpot([
+    const sign = !metro ? null : type === 'shelter' ? r.at : signSpot([
       place(-0.1, -edge), place(-0.1, edge), place(r.l * 0.5, -edge), place(r.l * 0.5, edge),
       place(r.l + 0.5, 0), place(-1.2, -edge), place(-1.2, edge),
-    ], around, taken) : null
-    if (sign) taken.push({ at: sign, yaw: r.yaw, l: 0.2, w: 0.5, back: 0.2 })
+    ], around, taken)
+    if (sign && type !== 'shelter') taken.push({ at: sign, yaw: r.yaw, l: 0.2, w: 0.5, back: 0.2 })
     out.push({
-      ...base, kind: 'stairs', ...r.at, yaw: r.yaw, lengthM: r.l - D.parapetM, widthM: r.w - 2 * D.parapetM, steps, riserM, sign,
-      orientation, shiftM: best.d,
+      ...base, kind: 'stairs', type, ...r.at, yaw: r.yaw, lengthM, widthM, steps, riserM, sign,
+      wallSide: type === 'shelter' ? 0 : wallSide, orientation, shiftM: best.d, ...(movedFor ? { movedFor } : {}),
       estimated: [
         ...(access.widthM === undefined ? ['width' as const] : []),
         ...(access.evidence === 'steps' && run > 2 ? [] : ['length' as const]),
         ...(access.stepCount === undefined ? ['depth' as const] : []),
         ...(access.evidence === 'none' ? ['orientation' as const] : []),
+        ...(guess ? ['type' as const] : []),
       ],
     })
+    done()
   }
   return out
 }
