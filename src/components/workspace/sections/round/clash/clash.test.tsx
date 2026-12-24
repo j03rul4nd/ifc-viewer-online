@@ -11,7 +11,8 @@ import type { IssueProposal } from '../../../../../lib/workspace/round/types'
 import { sortProposals } from '../view'
 import { clashSaid } from './issue-words'
 import { CLASH_TAB, clashTabT, listText } from './strings'
-import { createClashes, type ClashEngine } from './session'
+import { MOST, readDue, toResume, toSearch } from './alone'
+import { createClashes, jobOfNow, runOfNow, type ClashEngine, type Job } from './session'
 import { canCreate, elementsOf, issuesOf, leftOut, originOf, staleOf, verdictOf } from './view'
 
 const side = (stream: string, label = 'v1'): ClashSide => ({ deliveryId: `${stream}-${label}`, stream, label, fileName: `${stream}.ifc` })
@@ -153,5 +154,47 @@ describe('the rules in plain words', () => {
     expect(repeatsRule('RULE_EMPTY_NAME', 'Element has no Name')).toBe(true)
     expect(repeatsRule('RULE_DUPLICATE_NAME', 'Duplicate Name "A" among siblings')).toBe(false)
     expect(repeatsRule('RULE_ORPHAN_ELEMENT', 'Element is directly contained in IfcBuilding')).toBe(false)
+  })
+})
+
+describe('the search nobody asks for', () => {
+  const d = (id: string, stream: string, size = 1e6, o: Partial<Delivery> = {}): Delivery => ({ id, stream, label: 'v1', at: `2026-12-0${id.length}`, fileName: `${id}.ifc`, size, fileId: `f${id}`, ...o }) as unknown as Delivery
+  const p = (id: string, deliveries: Delivery[], o: Partial<Project> = {}): Project => ({ id, name: id, deliveries, ...o }) as unknown as Project
+  const ids = (arrived: Array<[string, string]>, projects: Project[], memory?: number): string[] => toSearch(arrived.map(([projectId, deliveryId]) => ({ projectId, deliveryId, kept: true })), projects, memory).map((x) => x.deliveryId)
+  it('one for each project, with the last that arrived', () => {
+    expect(ids([['p', 'a'], ['p', 'bb'], ['q', 'c']], [p('p', [d('a', 'A'), d('bb', 'S')]), p('q', [d('c', '')])])).toEqual(['bb', 'c'])
+  })
+  it('not when it could choke the computer, when a file is not here, nor for an option, the example or an archived one', () => {
+    const one = p('p', [d('a', 'A'), d('bb', 'S')])
+    expect([ids([['p', 'bb']], [one], 8), ids([['p', 'bb']], [one], 2)]).toEqual([['bb'], []])
+    expect(ids([['p', 'bb']], [p('p', [d('a', 'A', MOST), d('bb', 'S')])])).toEqual([])
+    expect(ids([['p', 'bb']], [p('p', [d('a', 'A'), d('bb', 'S', 1e6, { fileId: undefined })])])).toEqual([])
+    expect(ids([['p', 'bb']], [p('p', [d('a', 'A'), d('bb', 'A~oB')])])).toEqual([])
+    for (const o of [{ example: true }, { archived: true }]) expect(ids([['p', 'a']], [p('p', [d('a', 'A')], o as unknown as Partial<Project>)])).toEqual([])
+    expect(ids([['gone', 'a']], [one])).toEqual([])
+  })
+  it('goes on after a page closed half way, and only once', () => {
+    const one = p('p', [d('a', 'A'), d('bb', 'S')])
+    expect(toResume(readDue('{"p":{"d":"bb"}}'), [one]).map((x) => x.deliveryId)).toEqual(['bb'])
+    expect(toResume(readDue('{"p":{"d":"bb","again":true}}'), [one])).toEqual([])
+    for (const bad of [null, '', '[', 'null', '3', '{"p":null}', '{"p":{"d":7}}']) expect(readDue(bad)).toEqual({})
+  })
+})
+
+describe('one search for all the disciplines that came together', () => {
+  const all = ['S-v1', 'M-v1'], shared = run({ id: 'M-v1' }), old = run({ id: 'S-v1', sides: [side('S'), side('M', 'v0')] })
+  const get = (o: Record<string, ClashRun | null>) => (id: string) => o[id]
+  it('is found from each of them', () => {
+    expect(runOfNow(all, get({ 'S-v1': null, 'M-v1': shared }))).toBe(shared)
+    expect(runOfNow(all, get({ 'S-v1': old, 'M-v1': shared }))).toBe(shared)
+    // Of other versions it is not of now, and its own old one still says what it was done with.
+    expect(runOfNow(all, get({ 'S-v1': old, 'M-v1': null }))).toBe(old)
+    expect(runOfNow(['S-v1', 'M-v1', 'A-v1'], get({ 'S-v1': null, 'M-v1': shared, 'A-v1': null }))).toBeNull()
+  })
+  it('is not "nobody has looked" while it is still being read', () => { expect(runOfNow(all, get({ 'S-v1': null }))).toBeUndefined() })
+  it('is seen going on from each of them', () => {
+    const j = (state: Job['state']): Job => ({ state, step: 'read', pct: 0 })
+    expect(jobOfNow(all, (id) => (id === 'M-v1' ? j('working') : j('failed')))).toBe('M-v1')
+    expect(jobOfNow(all, () => undefined)).toBe('S-v1')
   })
 })

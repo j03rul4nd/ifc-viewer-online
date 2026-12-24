@@ -9,6 +9,7 @@ import { useTx } from '../../i18n'
 import { openWorkspace } from '../MyChecklist'
 import IntakeDialog from './IntakeDialog'
 import PlanDialog from './PlanDialog'
+import { resumeSearch, searchArrived } from './clash/alone'
 import { onLineDone, session, useLines, type Line } from './session'
 import { filesFrom, hasFiles } from './drop'
 import { roundPath } from './view'
@@ -91,14 +92,17 @@ export default function RoundShell() {
   const bar = lines.filter((l) => (plan ? l.batch !== plan.batch || (l.state !== 'asking' && l.state !== 'failed') : l !== asking))
   const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || l.state === 'asking')
   // Where the person was when they said yes: the round opens by itself only if they are still there.
-  const stayed = useRef(new Map<number, string>()), now = useRef(lines)
+  const stayed = useRef(new Map<number, string>()), now = useRef(lines), arrived = useRef<Array<NonNullable<Line['result']>>>([])
   now.current = lines
   const note = (id: number): void => { stayed.current.set(id, location.pathname) }
 
   useEffect(() => { for (const l of lines) if (l.state === 'working' && !stayed.current.has(l.id)) note(l.id) }, [lines])
+  useEffect(resumeSearch, [])
   useEffect(() => onLineDone((l, idle) => {
     const from = stayed.current.get(l.id)
     stayed.current.delete(l.id)
+    if (l.result && !l.make) arrived.current.push(l.result)
+    if (idle) searchArrived(arrived.current.splice(0))
     // Never over something open, and not while another file still needs an answer.
     if (!idle || !l.result || from !== location.pathname || document.querySelector('[role="dialog"]')) return
     // Three disciplines dropped together: the round that opens lists the others.

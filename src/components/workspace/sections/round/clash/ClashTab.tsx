@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
 import { wsLocale } from '../../../i18n'
 import { fmtBytes, type CdeFile } from '../../../../../lib/workspace/cde/model'
+import { scopeRun } from '../../../../../lib/workspace/decide/scope'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
 import { isOpen, type Issue } from '../../../../../lib/workspace/issues/model'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
@@ -100,7 +101,9 @@ function StaleNotice({ list, name, onAgain }: { list: readonly Stale[]; name: (s
 }
 
 export default function ClashTab({ project, d, slot, wide }: { project: Project; d: Delivery; /** Where the 3D goes: the other column of the page. */ slot: HTMLElement | null; wide: boolean }) {
-  const c = useC(), tr = useClashT(), r = useR(), tt = useTeamTx(), { run, job } = useClashRun(d.id), issues = useIssues() ?? NONE
+  const c = useC(), tr = useClashT(), r = useR(), tt = useTeamTx(), { run: whole, job, jobId } = useClashRun(project, d.id), issues = useIssues() ?? NONE
+  // Its own crossings, as in its review: one between two other disciplines is theirs, and it is said how many there are.
+  const mine = useMemo(() => (whole ? scopeRun(whole, null, d.id) : null), [whole, d.id]), run = mine ? mine.run : whole, elsewhere = mine?.others ?? 0
   const now = useMemo(() => sidesOf(project, d.id).map(asSide), [project, d.id])
   const files = useFiles(run, project), about = useMemo(() => (run ? issuesOf(run, issues) : new Map<string, Issue>()), [run, issues])
   const [chosen, setChosen] = useState<string | null>(null), [at, setAt] = useState(0), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
@@ -148,7 +151,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   }
 
   // ── Before there is anything ────────────────────────────────────────────────
-  if (job && job.state !== 'failed') return <Progress job={job} onStop={() => clashes.stop(d.id)} />
+  if (job && job.state !== 'failed') return <Progress job={job} onStop={() => clashes.stop(jobId)} />
   const failed = job?.state === 'failed' && <Banner tone="warn" title={c('The clashes could not be looked for')} action={<Quiet className={big} onClick={start}>{r('Try again')}</Quiet>}>{c('Close other tabs and try again.')}</Banner>
   if (run === undefined) return <Skeleton rows={3} />
   const own = now.find((s) => s.deliveryId === d.id)!, rest = now.filter((s) => s !== own), nameNow = named(now, tr)
@@ -210,6 +213,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
         <div className="flex-1 min-w-0">
           <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{title}</h2>
           {run.sides.length > 0 && <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{others.length ? c('{{a}} with {{list}}', { a: measured(lead), list: listText(tr.lang, others.map(measured)) }) : measured(lead)}</p>}
+          {elsewhere > 0 && <p className="mt-0.5 text-[13px] text-[var(--text-dim)]">{form(c('{{n}} more clash between other disciplines/{{n}} more clashes between other disciplines', { n: fmtInt(elsewhere) }), elsewhere, tr.lang)}</p>}
         </div>
         {!stale.length && <Quiet className={`shrink-0 ${big}`} onClick={start}>{c('Look again')}</Quiet>}
       </div>

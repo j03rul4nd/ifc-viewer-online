@@ -59,6 +59,16 @@ export function sidesOf(project: Project, deliveryId: string): Delivery[] {
   return streams.map((s) => (place === s ? own : latestIn(project, s))).filter((d): d is Delivery => !!d)
 }
 
+/**
+ * The search that crossed exactly these versions, whoever asked for it: four
+ * disciplines that arrive together are one search and not four, and what was
+ * found from one of them is not "nobody has looked" in the others.
+ */
+export const isOfNow = (r: ClashRun, want: readonly string[]): boolean => {
+  const has = [...r.sides, ...r.notChecked.map((x) => x.side)]
+  return has.length === want.length && has.every((s) => want.includes(s.deliveryId))
+}
+
 export async function runRoundClash(i: {
   project: Project; deliveryId: string; signal?: AbortSignal
   /** What was in the files, to follow the issues made from clashes. */
