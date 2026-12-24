@@ -149,3 +149,50 @@ A link `to: 'proof'` between two photos means "the same frame at another time"; 
 
 **Decided (24 Dec): the QR sign waits for OBRA-2.** It is a sign for each zone, and zones are made there; without them it would need a list of its own.
 
+# OBRA-2 · The map (contract, 24 Dec)
+
+One map: the plan of the site page, that also knows where it is in the world. **Not another screen and not another map**: `PlanView` stays, and gets a ground under its lines.
+
+## What is drawn, from below
+1. **Ground** (one, or none): tiles. The plan is the ruler and the tiles are the ones that turn: the plan stays straight, as a drawing, and the ground is laid turned by the north. (INV-2 of the map mode: the map aligns to the model.)
+2. **On top** (many, with order, opacity and eye): images, SVG, PDF, DXF, WFS or GeoJSON.
+3. The plan of the storey, the zones, the photos.
+
+A project whose model has no place in the world has no ground: that is a normal case, and it is said once with how to place it (two pairs of points).
+
+## How the ground is laid
+A tile is placed by its four corners, taken from the world to the metres of the project with the same `Frame` the photos use, so a photo and the street under it cannot disagree. In a tile of zoom 15 or more the affine of three corners is off by millimetres. Tiles are `<image>` of a layer of their own under the lines, moved by the same matrix.
+Far from zero: everything is around the origin of the plan; no number of tens of kilometres is written in a path.
+
+Only raster tiles from `providers.ts`, `national-providers.ts` and the ones of the person (`saveCustomProvider`). `src/lib/geo` is read and not touched.
+- No ground is asked for until the person turns it on, in that project: whoever gives the map sees which area is looked at, and it is said there.
+- The credit of the source is always seen, also in what is exported.
+- OSM: only the tiles on the screen, never an area ahead of time.
+
+## The records (store `maps` in `ifc-workspace-evidence`, version 2 of the database)
+
+```ts
+interface SiteMap { v: 1; projectId: string
+  base: { id: string; opacity: number } | null            // id of a provider; null, none
+  own: Array<{ id: string; name: string; url: string; attribution: string }>  // of this project
+  over: Over[]                                             // the first one is the lowest
+  place: Placed | null                                     // said by a person, when the model has none
+}
+interface Over { id: string; proof: string | null; url: string | null; kind: 'image' | 'svg' | 'pdf' | 'dxf' | 'features'; page?: number; name: string
+  storey: string | null; opacity: number; on: boolean
+  pairs: Pair[]; fit: Fit | null; since: string; before?: string }          // `before`: the version of the same plan it takes the place of
+interface Pair { from: PlanPoint; to: PlanPoint }          // of the sheet, and of the project
+interface Fit { a: number; b: number; c: number; d: number; x: number; y: number; how: 'two' | 'many' | 'four'; /** Metres each pair is off; null with two: nothing to check with. */ off: number[] | null }
+```
+- A plan or an image that is laid is a **proof** (kind `document`): the file once, by its SHA-256, in the copy like the others.
+- `own` may hold the key of a provider in its address. It is saved apart, in the browser (`ifc-ws-map-keys`), and the record keeps the address with the key taken out. It goes in no copy, link, picture or log; whoever opens the copy is told that the ground needs its key again.
+- An SVG is only ever an `<img>` from a blob: no scripts, no links outside. It is tried with a bad one.
+
+## Placing (`place.ts`, pure, over `fitSimilarity`)
+Two pairs: moves, turns and scales, and says that with two there is nothing to check with. Three or more: least squares, and for **each** pair the centimetres it is off. Four pairs in a crooked picture: perspective, and it says that it is worse. A pair that spoils the rest (without it the others fit five times better) is pointed at.
+
+## Storeys, buildings, long works
+The storey list says how many photos each one has. "All" pulls the storeys apart upwards. Two buildings: `building / storey`. A height between two floors is said. A long work has no storeys: its plan is what there is at ground level, and the metres are kept around a near origin.
+
+## Order
+1. Ground under the plan, with its choice, credit, notice and failure said by its reason. 2. An image or PDF laid with pairs. 3. Zones, with their QR sign. 4. Placing a project with no place. 5. SVG, DXF, WFS. 6. Several buildings and long works. 7. Export with scale, north, date and credit. 8. PMTiles of the computer (`pmtiles`, already a dependency).
