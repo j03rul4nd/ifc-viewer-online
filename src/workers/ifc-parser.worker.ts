@@ -56,6 +56,7 @@ import { IfcImporter } from '@thatopen/fragments'
 import { addImporterClasses } from '../lib/ifc-importer-classes'
 import { validateIfcBuffer } from '../lib/ifc-guards'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
+import { hasFarCoordinatesInChunks, syncBlobReader, STREAM_FROM_BYTES, type ChunkReader } from '../lib/ifc-chunks'
 import type { LoadErrorCode } from '../lib/loading/types'
 
 // Emscripten's pthread implementation uses self.location.href as the URL for
@@ -214,12 +215,32 @@ self.onmessage = (e: MessageEvent<WorkerInMessage>): void => {
   })
 }
 
+const unreadable = (fileName: string, err: unknown): string =>
+  `Could not read "${fileName}": ${describeThrown(err)}. The file may have been moved, deleted or its permission revoked.`
+
 async function handleParse(msg: ParseMessage): Promise<void> {
   const { id, fileName } = msg
   let buffer: ArrayBuffer | undefined = msg.buffer
 
+  // ── A big File is never held whole ────────────────────────────────────────
+  // web-ifc copies the bytes it is given into its own heap, so reading a 500 MB
+  // file first costs its size twice. From STREAM_FROM_BYTES it pulls the pieces
+  // it needs straight from the File instead; the output is the same.
+  let reader: ChunkReader | null = null
+  if (!buffer && msg.file && msg.file.size >= STREAM_FROM_BYTES) {
+    reader = syncBlobReader(msg.file)
+  }
+
   // ── Read the File here, not on the main thread ────────────────────────────
-  if (!buffer && msg.file) {
+  if (reader) {
+    post({ type: 'stage', id, stage: 'reading' })
+    try {
+      buffer = reader.read(0, 4096).slice().buffer as ArrayBuffer
+    } catch (err: unknown) {
+      post({ type: 'error', id, code: 'read-failed', message: unreadable(fileName, err) })
+      return
+    }
+  } else if (!buffer && msg.file) {
     post({ type: 'stage', id, stage: 'reading' })
     try {
       buffer = await msg.file.arrayBuffer()
@@ -248,7 +269,7 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     return
   }
 
-  const sizeBytes = buffer.byteLength
+  const sizeBytes = reader ? reader.size : buffer.byteLength
   try {
     // KEEP THE MODEL'S OWN COORDINATES.
     //
@@ -276,12 +297,12 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     // empty. Those, and only those, are moved to the origin. The shift is
     // stored in the .frag as the coordination matrix and the viewer reads it
     // back (modelCoordination), so real coordinates survive the move.
-    const bytes = new Uint8Array(buffer)
-    const far = hasFarCoordinates(bytes)
+    const input: Uint8Array | ChunkReader = reader ?? new Uint8Array(buffer)
+    const far = input instanceof Uint8Array ? hasFarCoordinates(input) : hasFarCoordinatesInChunks(input)
 
     post({ type: 'stage', id, stage: 'converting' })
 
-    const first = await convert(id, bytes, far, false)
+    const first = await convert(id, input, far, false)
     let fragmentsBinary = first.binary
 
     // The scan reads cartesian points one at a time. Placements that only add
@@ -291,13 +312,19 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     // to the origin. Rare, and far cheaper than a model with missing parts.
     if (!far && first.skipped > 0) {
       post({ type: 'stage', id, stage: 'converting' })
-      fragmentsBinary = (await convert(id, bytes, true, true)).binary
+      fragmentsBinary = (await convert(id, input, true, true)).binary
     }
 
     // Transfer the underlying ArrayBuffer — zero-copy back to main thread.
     const transferBuffer = transferableBuffer(fragmentsBinary)
     post({ type: 'result', id, fragmentsBuffer: transferBuffer }, [transferBuffer])
   } catch (err: unknown) {
+    // A piece that could not be read surfaces as whatever web-ifc made of it;
+    // the reader remembers the real reason.
+    if (reader?.error) {
+      post({ type: 'error', id, code: 'read-failed', message: unreadable(fileName, reader.error) })
+      return
+    }
     const raw = describeThrown(err)
     const code = classifyConversionError(raw)
     // Surface a human-readable error — WASM errors can be cryptic
@@ -337,7 +364,7 @@ const SKIPPED_FAR_RE = /meters away from the origin and will be skipped/
  * which a consumer summing them would otherwise count twice.
  */
 async function convert(
-  id: string, bytes: Uint8Array, toOrigin: boolean, retry: boolean,
+  id: string, input: Uint8Array | ChunkReader, toOrigin: boolean, retry: boolean,
 ): Promise<{ binary: Uint8Array; skipped: number }> {
   const importer = new IfcImporter()
   // IFC2x3 window/door styles, enumerated & list properties, unit parts: kept
@@ -364,8 +391,11 @@ async function convert(
   console.warn = watch(warn)
   console.log = watch(info)
   try {
+    const source = input instanceof Uint8Array
+      ? { bytes: input }
+      : { readFromCallback: true, readCallback: (offset: number, size: number) => input.read(offset, size) }
     const binary = await importer.process({
-      bytes,
+      ...source,
       progressCallback: (progress: number, data?: ImporterProgressData) => {
         const fraction = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0
         const out: ProgressMessage = {
