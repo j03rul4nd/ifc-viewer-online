@@ -110,9 +110,16 @@ export function joinPlans(storey: Storey, plans: ReadonlyArray<{ d: string; plan
 }
 
 /** Corners of what is drawn, in metres of the project. */
-export function boundsOf(p: Plan): { x0: number; y0: number; x1: number; y1: number } | null {
+export function boundsOf(p: Plan, /** Only these elements. */ only?: (e: Plan['elements'][number]) => boolean): { x0: number; y0: number; x1: number; y1: number } | null {
   if (!p.lines.length) return null
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
-  for (let i = 0; i < p.lines.length; i += 2) { const x = p.lines[i], y = p.lines[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+  for (let i = 0; i < p.lines.length; i += 2) {
+    if (only && !only(p.elements[p.of[i >> 2]])) continue
+    const x = p.lines[i], y = p.lines[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y
+  }
+  if (x0 > x1) return null
   return { x0: x0 + p.origin[0], y0: y0 + p.origin[1], x1: x1 + p.origin[0], y1: y1 + p.origin[1] }
 }
+const STANDS = /^IFC(WALL|COLUMN|CURTAINWALL|DOOR|WINDOW|STAIR)/
+/** What the building itself takes, without the land around it; all of it when nothing stands. */
+export const buildingOf = (p: Plan): ReturnType<typeof boundsOf> => boundsOf(p, (e) => STANDS.test(e.c)) ?? boundsOf(p)

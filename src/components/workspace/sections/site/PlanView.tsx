@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus } from 'lucide-react'
-import { boundsOf, type Plan } from '../../../../lib/evidence/plan'
+import { boundsOf, buildingOf, type Plan } from '../../../../lib/evidence/plan'
 import type { PlanPoint } from '../../../../lib/evidence/types'
 import { useS } from './strings'
 
@@ -37,12 +37,14 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   const bounds = useMemo(() => boundsOf(plan), [plan]), hands = useRef(new Map<number, { x: number; y: number }>()), start = useRef<{ x: number; y: number; view: View; moved: boolean; gap: number } | null>(null)
   useEffect(() => { const el = box.current; if (!el) return; const o = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight })); o.observe(el); return () => o.disconnect() }, [])
 
-  const whole = useMemo((): View | null => (bounds && size.w && size.h ? { cx: (bounds.x0 + bounds.x1) / 2, cy: (bounds.y0 + bounds.y1) / 2, k: Math.min((size.w - 48) / Math.max(1, bounds.x1 - bounds.x0), (size.h - 48) / Math.max(1, bounds.y1 - bounds.y0)) } : null), [bounds, size])
+  const fit = (b: typeof bounds): View | null => (b && size.w && size.h ? { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, k: Math.min((size.w - 48) / Math.max(1, b.x1 - b.x0), (size.h - 48) / Math.max(1, b.y1 - b.y0)) } : null)
+  /** It opens on the building; going away, all the land can be seen. */
+  const whole = useMemo(() => fit(buildingOf(plan)), [plan, size]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * 0.5 // eslint-disable-line react-hooks/exhaustive-deps
   // Another floor of the same building keeps the place; the first time it is seen whole.
   const v = view ?? whole
   const X = (x: number): number => (x - v!.cx) * v!.k + size.w / 2, Y = (y: number): number => size.h / 2 - (y - v!.cy) * v!.k
   const back = useCallback((px: number, py: number): PlanPoint => ({ x: (px - size.w / 2) / v!.k + v!.cx, y: (size.h / 2 - py) / v!.k + v!.cy }), [size, v])
-  const zoom = useCallback((f: number, px = size.w / 2, py = size.h / 2) => setView(() => { if (!v || !whole) return null; const k = Math.max(whole.k * 0.5, Math.min(400, v.k * f)), x = (px - size.w / 2) / v.k + v.cx, y = (size.h / 2 - py) / v.k + v.cy; return { k, cx: x - (px - size.w / 2) / k, cy: y - (size.h / 2 - py) / k } }), [v, whole, size])
+  const zoom = useCallback((f: number, px = size.w / 2, py = size.h / 2) => setView(() => { if (!v || !whole) return null; const k = Math.max(least, Math.min(400, v.k * f)), x = (px - size.w / 2) / v.k + v.cx, y = (size.h / 2 - py) / v.k + v.cy; return { k, cx: x - (px - size.w / 2) / k, cy: y - (size.h / 2 - py) / k } }), [v, whole, size])
   useEffect(() => { const el = box.current; if (!el) return; const on = (e: WheelEvent): void => { e.preventDefault(); const r = el.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)), e.clientX - r.left, e.clientY - r.top) }; el.addEventListener('wheel', on, { passive: false }); return () => el.removeEventListener('wheel', on) }, [zoom])
   useEffect(() => { setDraft(null); setWay([]); setPen(null); if (placing || walking) box.current?.focus({ preventScroll: true }) }, [placing, walking, plan])
 

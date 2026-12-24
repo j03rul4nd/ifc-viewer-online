@@ -6,7 +6,7 @@ import { cameraOf } from './beside'
 import { awayOf, clockOff, dateInName, deviceOf, later, lookOf, repeats, sameClock, storeyOf, whenOf, whereOf } from './facts'
 import { frameOf } from './frame'
 import type { Reading } from './meta'
-import { boundsOf, floorsOf, joinPlans, planOf, storeysOf } from './plan'
+import { boundsOf, buildingOf, floorsOf, joinPlans, planOf, storeysOf } from './plan'
 import { sightOf, type Eye } from './sees'
 import { houseOf, ROOM } from './test-house'
 import type { Proof, Said } from './types'
@@ -139,6 +139,10 @@ describe('the plan and what is seen', () => {
     expect([ground.name, first.name, plan.cut]).toEqual(['Ground', 'First', 1.2])
     expect(plan.elements.map((e) => e.g).sort()).toEqual(['east-1', 'east-2', 'middle', 'neighbour', 'north', 'south', 'west', 'window'])
     expect(boundsOf(plan)).toMatchObject({ x0: 0, y0: 0, y1: 6 })
+  })
+  it('opens on the building, and not on the land around it', () => {
+    const land = { ...plan, lines: Float32Array.from([...plan.lines, -300, -300, 300, 300]), of: Uint32Array.from([...plan.of, plan.elements.length]), elements: [...plan.elements, { g: 'land', n: '', c: 'IFCSITE' }] }
+    expect(boundsOf(land)!.x1).toBeGreaterThan(200); expect(buildingOf(land)).toEqual(buildingOf(plan)); expect(buildingOf({ ...plan, elements: plan.elements.map((e) => ({ ...e, c: 'IFCSLAB' })) })).toEqual(boundsOf(plan))
   })
   it('from the west room, looking to the east: the wall across, and not what is behind it', () => {
     const s = see(eye(2, 2.5, 90))
