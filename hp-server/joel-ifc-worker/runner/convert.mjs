@@ -10,7 +10,8 @@
 //   node --max-old-space-size=640 convert.mjs <in.ifc> <out.frag>
 // Prints one JSON line {ok, inBytes, outBytes, ms} on success.
 
-import { readFile, writeFile, open, rm } from 'node:fs/promises'
+import { writeFile, open, rm, stat } from 'node:fs/promises'
+import { openSync, readSync, closeSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -57,6 +58,7 @@ const SI_PREFIX = { KILO: 1e3, HECTO: 1e2, DECA: 1e1, DECI: 1e-1, CENTI: 1e-2, M
 const NAMED_UNIT = { FOOT: 0.3048, FEET: 0.3048, 'US SURVEY FOOT': 1200 / 3937, INCH: 0.0254, YARD: 0.9144, MILE: 1609.344 }
 const isNum = (b) => (b >= 0x30 && b <= 0x39) || b === 0x2e || b === 0x2b || b === 0x2d || b === 0x45 || b === 0x65
 
+/** Metres per file unit, or null when `bytes` declares none. */
 export function lengthUnitScale(bytes) {
   const n = bytes.length
   for (let i = 0; i < n; i++) {
@@ -78,11 +80,11 @@ export function lengthUnitScale(bytes) {
       if (s) return s
     }
   }
-  return 1
+  return null
 }
 
-export function hasFarCoordinates(bytes, thresholdM = 1e5) {
-  const threshold = thresholdM / lengthUnitScale(bytes)
+export function hasFarCoordinates(bytes, thresholdM = 1e5, unitScale = lengthUnitScale(bytes)) {
+  const threshold = thresholdM / (unitScale ?? 1)
   const n = bytes.length
   let i = 0
   while (i < n) {
@@ -114,6 +116,63 @@ export function hasFarCoordinates(bytes, thresholdM = 1e5) {
   return false
 }
 
+// ── Reading in pieces (port of src/lib/ifc-chunks.ts) ────────────────────────
+// web-ifc pulls the file through a callback, so a 500 MB IFC is never held whole.
+const SCAN_CHUNK = 16 * 1024 * 1024
+const MAX_CARRY = 48 * 1024 * 1024
+
+/** {size, read(offset, size), close()} over a file on disk. */
+export function fileReader(path, size) {
+  const fd = openSync(path, 'r')
+  return {
+    size,
+    read(offset, want) {
+      const n = Math.max(0, Math.min(want, size - offset))
+      const out = new Uint8Array(n)
+      let got = 0
+      while (got < n) {
+        const r = readSync(fd, out, got, n - got, offset + got)
+        if (r === 0) break
+        got += r
+      }
+      return got === n ? out : out.subarray(0, got)
+    },
+    close() { closeSync(fd) },
+  }
+}
+
+/** Visits the file cut at statement ends; stops when `visit` returns true. */
+function scan(reader, chunk, visit) {
+  let carry = new Uint8Array(0)
+  for (let offset = 0; offset < reader.size;) {
+    const next = reader.read(offset, chunk)
+    if (next.length === 0) return
+    offset += next.length
+    let bytes = next
+    if (carry.length > 0) {
+      bytes = new Uint8Array(carry.length + next.length)
+      bytes.set(carry)
+      bytes.set(next, carry.length)
+    }
+    let cut = bytes.length
+    if (offset < reader.size) {
+      const last = bytes.lastIndexOf(0x3b)
+      if (last >= 0) cut = last + 1
+      else if (bytes.length < MAX_CARRY) cut = 0
+    }
+    if (cut > 0 && visit(bytes.subarray(0, cut))) return
+    carry = bytes.slice(cut)
+  }
+}
+
+export function hasFarCoordinatesInChunks(reader, thresholdM = 1e5, chunk = SCAN_CHUNK) {
+  let scale = null
+  scan(reader, chunk, (b) => (scale = lengthUnitScale(b)) !== null)
+  let far = false
+  scan(reader, chunk, (b) => (far = hasFarCoordinates(b, thresholdM, scale)))
+  return far
+}
+
 // ── Conversion ────────────────────────────────────────────────────────────────
 const SKIPPED_FAR_RE = /meters away from the origin and will be skipped/
 
@@ -121,7 +180,7 @@ function wasmDir() {
   return dirname(require.resolve('web-ifc')) + '/'
 }
 
-async function convertOnce(bytes, toOrigin) {
+async function convertOnce(reader, toOrigin) {
   const { IfcImporter } = await import('@thatopen/fragments')
   const importer = new IfcImporter()
   for (const code of Object.values(EXTRA_IMPORTER_CLASSES)) importer.classes.abstract.add(code)
@@ -136,28 +195,28 @@ async function convertOnce(bytes, toOrigin) {
   }
   console.warn = watch(warn); console.log = watch(log)
   try {
-    return { binary: await importer.process({ bytes }), skipped }
+    return { binary: await importer.process({ readFromCallback: true, readCallback: (offset, size) => reader.read(offset, size) }), skipped }
   } finally { console.warn = warn; console.log = log }
 }
 
-/** IFC bytes → .frag bytes, exactly as the browser converts them. */
-export async function convertBytes(bytes) {
-  const far = hasFarCoordinates(bytes)
-  const first = await convertOnce(bytes, far)
-  if (!far && first.skipped > 0) return (await convertOnce(bytes, true)).binary
+/** IFC (as a reader) → .frag bytes, exactly as the browser converts them. */
+export async function convertReader(reader) {
+  const far = hasFarCoordinatesInChunks(reader)
+  const first = await convertOnce(reader, far)
+  if (!far && first.skipped > 0) return (await convertOnce(reader, true)).binary
   return first.binary
 }
 
-/** dropInput: delete the IFC once in memory (tmpfs pages count against the container memory limit). */
+/** dropInput: delete the IFC once converted, before the result is written. */
 export async function convertFile(inPath, outPath, { dropInput = false } = {}) {
   const t0 = Date.now()
   const head = await checkIfcFile(inPath)
   if (!head.ok) return head
-  let bytes = new Uint8Array(await readFile(inPath))
-  const inBytes = bytes.length
+  const inBytes = (await stat(inPath)).size
+  const reader = fileReader(inPath, inBytes)
+  let frag
+  try { frag = await convertReader(reader) } finally { reader.close() }
   if (dropInput) await rm(inPath, { force: true })
-  const frag = await convertBytes(bytes)
-  bytes = null
   await writeFile(outPath, frag)
   return { ok: true, schema: head.schema, inBytes, outBytes: frag.length, ms: Date.now() - t0 }
 }

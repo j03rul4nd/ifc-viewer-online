@@ -84,7 +84,7 @@ test('validates roles and signed size caps', () => {
   assert.equal(validateFiles('honey_compare', compareFiles), null)
   assert.equal(validateFiles('honey_compare', [{ role: 'ifc', name: 'a', bytes: 1, type: 'a/b' }]), 'bad_role')
   assert.equal(validateFiles('honey_compare', [{ role: 'pdf', name: 'a', bytes: 26 * 1024 * 1024, type: 'application/pdf' }]), 'bad_size')
-  assert.equal(validateFiles('large_frag', [{ role: 'ifc_in', name: 'a', bytes: 151 * 1024 * 1024, type: 'application/octet-stream' }]), 'bad_size')
+  assert.equal(validateFiles('large_frag', [{ role: 'ifc_in', name: 'a', bytes: 501 * 1024 * 1024, type: 'application/octet-stream' }]), 'bad_size')
   assert.equal(validateFiles('nope', compareFiles), 'bad_kind')
 })
 
@@ -153,6 +153,28 @@ test('paid plans are not limited and keep outputs 90 days; free/trial 7 days', a
   }
   const t = await deliver('user_t')
   assert.equal(t.done.expiresAt, now + 7 * 86400000)
+})
+
+test('IFC size by plan: free 150 MB, paid PRO_IFC_MAX_MB, refused before any credit is spent', async () => {
+  const big = (mb) => [{ role: 'ifc_in', name: 'm.ifc', bytes: mb * 1024 * 1024, type: 'application/octet-stream' }]
+  const maxOf = async (user) => (await (await call('GET', '/v1/quota', { user })).json()).maxIfcMb
+  env.DB.raw.exec("INSERT INTO accounts (user_id, plan, trial_jobs) VALUES ('user_big','pro',0)")
+
+  // Until the runner is updated, paid plans stay at 150 MB.
+  assert.equal(await maxOf('user_big'), 150)
+  assert.equal((await create('user_big', 'large_frag', big(300))).res.status, 400)
+
+  env.PRO_IFC_MAX_MB = '500'
+  assert.equal(await maxOf('user_big'), 500)
+  assert.equal((await create('user_big', 'large_frag', big(500))).res.status, 201)
+
+  assert.equal(await maxOf('user_small'), 150)
+  const refused = await create('user_small', 'large_frag', big(151))
+  assert.equal(refused.res.status, 402)
+  assert.deepEqual(refused.body, { reason: 'upgrade' })
+  const q = await (await call('GET', '/v1/quota', { user: 'user_small' })).json()
+  assert.equal(q.taste.frag.remaining, 1)
+  assert.equal((await create('user_small', 'large_frag', big(150))).res.status, 201)
 })
 
 test('share page is noindex, attachment-only downloads, revocable, expires', async () => {

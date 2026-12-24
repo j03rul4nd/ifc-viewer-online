@@ -62,8 +62,8 @@
     "expired": "Expirado"
   },
   "large": {
-    "offer": "«{{name}}» ({{size}} MB) pode ser demasiado grande para este dispositivo. Inicie sessão e convertemos no nosso servidor (ficheiros até 150 MB). Recebe um e-mail quando estiver pronto.",
-    "offerSignedIn": "«{{name}}» ({{size}} MB) pode ser demasiado grande para este dispositivo. Podemos convertê-lo no nosso servidor (ficheiros até 150 MB). Recebe um e-mail quando estiver pronto.",
+    "offer": "«{{name}}» ({{size}} MB) pode ser demasiado grande para este dispositivo. Inicie sessão e convertemos no nosso servidor (ficheiros até {{max}} MB). Recebe um e-mail quando estiver pronto.",
+    "offerSignedIn": "«{{name}}» ({{size}} MB) pode ser demasiado grande para este dispositivo. Podemos convertê-lo no nosso servidor (ficheiros até {{max}} MB). Recebe um e-mail quando estiver pronto.",
     "convert": "Converter por mim",
     "uploadNote": "O ficheiro é carregado para o nosso servidor. Apagamos o seu IFC após a conversão e a cópia convertida quando o link expira. Quem tiver o link pode abri-la.",
     "uploading": "A enviar…",
@@ -73,7 +73,7 @@
     "ready": "Pronto.",
     "open": "Abrir",
     "failed": "A conversão falhou. Tente mais tarde ou contacte-nos.",
-    "overLimit": "«{{name}}» tem {{size}} MB. A conversão no servidor aceita ficheiros até 150 MB. Deixe o seu e-mail e avisamos quando suportarmos ficheiros maiores.",
+    "overLimit": "«{{name}}» tem {{size}} MB. A conversão no servidor aceita ficheiros até {{max}} MB. Deixe o seu e-mail e avisamos quando suportarmos ficheiros maiores.",
     "opening": "A abrir o modelo convertido…",
     "openFailed": "Não foi possível abrir o modelo convertido. A ligação pode ter expirado.",
     "waitlistLabel": "O seu e-mail",

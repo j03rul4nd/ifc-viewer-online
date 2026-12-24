@@ -1,10 +1,10 @@
 // Run: npx vitest run --root hp-server/joel-ifc-worker/runner
 import { describe, it, expect, beforeEach } from 'vitest'
-import { mkdtempSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, existsSync, readdirSync, writeFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseMemAvailableMb, canClaim, runOnce, loop, config, convertInChild } from './index.mjs'
-import { checkIfcHeader, hasFarCoordinates } from './convert.mjs'
+import { checkIfcHeader, fileReader, hasFarCoordinates, hasFarCoordinatesInChunks } from './convert.mjs'
 
 const MEMINFO = 'MemTotal:       16314772 kB\nMemFree:          512000 kB\nMemAvailable:    2097152 kB\n'
 const IFC = "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('ViewDefinition'),'2;1');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n"
@@ -44,6 +44,17 @@ describe('header check', () => {
     const near = new TextEncoder().encode("#1=IFCCARTESIANPOINT((10.,20.,0.));")
     expect(hasFarCoordinates(far)).toBe(true)
     expect(hasFarCoordinates(near)).toBe(false)
+  })
+  it('gives the same answer reading the file in pieces, wherever they are cut', () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'chunks-')), 'm.ifc')
+    const metre = '#1=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);', milli = '#1=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);'
+    const point = '#2=IFCCARTESIANPOINT((431000.,4.,0.));'
+    for (const [text, far] of [[point + metre, true], [point + milli, false]]) {
+      writeFileSync(path, IFC + text)
+      const reader = fileReader(path, statSync(path).size)
+      for (const chunk of [1, 7, 64, 1e6]) expect(hasFarCoordinatesInChunks(reader, 1e5, chunk), `${far} ${chunk}`).toBe(far)
+      reader.close()
+    }
   })
 })
 
