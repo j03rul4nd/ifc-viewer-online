@@ -2,12 +2,13 @@
 // two models: with one alone, as ../issues/IssueView opens it, nobody sees what
 // crosses what. Same bar as that one, and the 3D of the review.
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { changeIssue } from '../../../../lib/workspace/issues/store'
 import { patchIssue, STATUSES, type Issue, type Status } from '../../../../lib/workspace/issues/model'
 import { latestIn, type Project } from '../../../../lib/workspace/projects/model'
 import { endsOf } from '../../../../lib/workspace/round-clash/pairs'
+import { Modal } from '../../../Modal'
 import { inputClass } from '../../ui'
 import { statusText } from '../issues/shared'
 import { useJ } from '../projects/strings'
@@ -37,15 +38,10 @@ export default function ClashIssueView({ issues, start, project, me, onClose }: 
   const scene = useMemo(() => (i ? sceneOfIssue(i, project) : null), [i, project]), coming = useMemo(() => (issues[at + 1] ? sceneOfIssue(issues[at + 1], project) : null), [issues, at, project])
   const ids = useMemo(() => [...new Set([...(scene?.parts ?? []), ...(coming?.parts ?? [])].map((x) => x.d))].sort(), [scene, coming]), files = useFiles(project, ids)
   const name = (id: string): string => { const d = project.deliveries.find((x) => x.id === id); return d ? [chainText(r, project, d), d.label].filter(Boolean).join(' ') : '' }
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') onClose(guid) }
-    addEventListener('keydown', onKey)
-    const was = document.body.style.overflow; document.body.style.overflow = 'hidden'
-    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = was }
-  }, [guid, onClose])
   if (!i) return null
   return (
-    <div role="dialog" aria-modal="true" aria-label={`#${i.n} · ${i.title}`} className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)] text-[var(--text)]" data-testid="clash-issue-view">
+    <Modal open bare size="full" title={`#${i.n} · ${i.title}`} onClose={() => onClose(guid)} className="!bg-[var(--bg)]">
+    <div className="h-full flex flex-col text-[var(--text)]" data-testid="clash-issue-view">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 px-3 sm:px-4 py-2 border-b border-[var(--border)]">
         <div className="flex items-center gap-1 min-w-0 flex-1 basis-[260px]">
           {issues.length > 1 && <>
@@ -62,5 +58,6 @@ export default function ClashIssueView({ issues, start, project, me, onClose }: 
       </div>
       <div className="flex-1 min-h-0 flex p-3"><ReviewViewer className="flex-1" scene={scene} next={coming} files={files} name={name} /></div>
     </div>
+    </Modal>
   )
 }

@@ -43,8 +43,9 @@ export function useFrameKeys(frame: RefObject<HTMLIFrameElement>, ready: boolean
     const press = (): void => { hand = Date.now(); set(false) }
     const key = (e: KeyboardEvent): void => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab' || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable]')) return
-      const same = new KeyboardEvent('keydown', { key: e.key, code: e.code, shiftKey: e.shiftKey, repeat: e.repeat, cancelable: true })
-      window.dispatchEvent(same)
+      const same = new KeyboardEvent('keydown', { key: e.key, code: e.code, shiftKey: e.shiftKey, repeat: e.repeat, cancelable: true, bubbles: true })
+      // From the document and up: a dialog listens there, and the page in the window.
+      document.dispatchEvent(same)
       if (same.defaultPrevented) { e.preventDefault(); e.stopImmediatePropagation() }
     }
     const come = (): void => { if (Date.now() - hand < 400) return; set(true); frame.current?.parentElement?.scrollIntoView({ block: 'nearest' }) }, leave = (): void => set(false)

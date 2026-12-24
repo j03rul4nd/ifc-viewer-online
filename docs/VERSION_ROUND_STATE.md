@@ -28,7 +28,7 @@ Joel's plan for today, and where each thing is:
 
 `feat/version-round` = `wip/ronda-cruce` = `d086df0e4`, pushed (#999, draft), with `origin/main` of today. Tests: 1,610 of 1,611 (the other is the known one of the clock), types clean. The rest of the app: last run this morning, to be repeated.
 
-Left on purpose: "Equipo" is a mock-up (batch 6); minutes of the whole project (batch 4); two tabs that decide the same at once, the last one wins and both say it is saved; a name that is "-" counts as fixed; the red of a deep clash inside a wall is hard to see.
+Left on purpose: "Equipo" is a mock-up (batch 6); minutes of the whole project (batch 4); the red of a deep clash inside a wall is hard to see.
 
 ### Before (rounds 1 to 4)
 Batch 2, wave 4 (05:40, 24 Dec). Round 1 of the reviewers is over: understood 2/4, few steps 3/4 (first time); truth 2/4, loses nothing 2/4 (breaker). Not approved.
@@ -127,3 +127,5 @@ Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): h
 
 ## Waiting for Joel
 Merge La Ronda (#999), #997, #998, #1007; phase 4 (links with answers, mail); `pk_test_` key for local sign-in; native review of translations.
+
+24 Dec, after round 4: two tabs that decide the same are both told (`review-twice`, and an issue is not decided twice: `settle` says `taken`); a name or a value such as "-" is `says-nothing`, not fixed; the 3D of a clash issue uses the shared `Modal`, and Escape works with the 3D in focus.
