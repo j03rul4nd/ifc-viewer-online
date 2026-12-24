@@ -65,6 +65,25 @@ function inRing(p: V, ring: ReadonlyArray<V>): boolean {
   return hit
 }
 
+/** An outline without its jogs of under a metre: a wall is one wall, whatever its nodes. */
+function straightened(ring: ReadonlyArray<V>, tol = 1): V[] {
+  let far = 0, best = -1
+  ring.forEach((p, i) => { const d = Math.hypot(p.x - ring[0].x, p.y - ring[0].y); if (d > best) { best = d; far = i } })
+  const keep = new Set([0, far]), closed = [...ring, ring[0]]
+  const split = (a: number, b: number): void => {
+    const p = closed[a], q = closed[b], l = Math.hypot(q.x - p.x, q.y - p.y) || 1
+    let at = -1, most = tol
+    for (let i = a + 1; i < b; i++) {
+      const d = Math.abs((q.x - p.x) * (closed[i].y - p.y) - (q.y - p.y) * (closed[i].x - p.x)) / l
+      if (d > most) { most = d; at = i }
+    }
+    if (at < 0) return
+    keep.add(at); split(a, at); split(at, b)
+  }
+  split(0, far); split(far, ring.length)
+  return [...keep].sort((a, b) => a - b).map((i) => ring[i])
+}
+
 const atGrade = (f: OsmFeature): boolean => f.kind === 'rail' && !!f.ring && f.ring.length >= 2 && f.style.railKind !== 'platform'
   && (!f.vertical || ((f.vertical.structure === 'ground' || f.vertical.structure === 'covered') && (f.vertical.layer ?? 0) === 0))
 
@@ -127,13 +146,14 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
   for (const f of features) {
     if (f.kind !== 'building' || !f.ring || f.ring.length < 3 || f.style.openCanopy) continue
     if ((f.height.minHeightM ?? 0) > 0.5 || f.height.heightM < HALL_MIN_M) continue
-    const ring = f.ring.map(toLocal)
+    const drawn = f.ring.map(toLocal), ring = straightened(drawn)
+    if (ring.length < 3) continue
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
     for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
     if (Math.max(x1 - x0, y1 - y0) < 30) continue
     yield
-    /** By wall: where along it, and how far the track goes on inside. */
-    const walls = new Map<number, Array<{ s: number; inside: number }>>()
+    /** By wall: where along it. */
+    const walls = new Map<number, number[]>()
     for (const t of tracks) for (let k = 1; k < t.length; k++) {
       const a = t[k - 1], b = t[k]
       if (Math.max(a.x, b.x) < x0 || Math.min(a.x, b.x) > x1 || Math.max(a.y, b.y) < y0 || Math.min(a.y, b.y) > y1) continue
@@ -144,30 +164,39 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
         if (len < 4 || Math.abs(den) < 0.6 * len * Math.hypot(b.x - a.x, b.y - a.y)) continue
         const u = ((p.x - a.x) * (q.y - p.y) - (p.y - a.y) * (q.x - p.x)) / den
         const v = ((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / den
-        if (u < 0 || u > 1 || v < 0 || v > 1) continue
-        const list = walls.get(i), hit = { s: v * len, inside: 60 }
-        if (list) list.push(hit); else walls.set(i, [hit])
+        // Tracks are often mapped to end on a node of the wall itself.
+        const slack = 0.8 / Math.hypot(b.x - a.x, b.y - a.y)
+        if (u < -slack || u > 1 + slack || v < 0 || v > 1) continue
+        const list = walls.get(i)
+        if (list) list.push(v * len); else walls.set(i, [v * len])
       }
     }
     const side = ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p.x * q.y - q.x * p.y }, 0) > 0 ? 1 : -1
-    for (const [i, hits] of walls) {
-      hits.sort((a, b) => a.s - b.s)
+    for (const [i, all] of walls) {
+      // Two ways meeting at the wall are one track.
+      const hits = all.sort((a, b) => a - b).filter((h, k) => k === 0 || h - all[k - 1] > 1)
       const p = ring[i], q = ring[(i + 1) % ring.length], len = Math.hypot(q.x - p.x, q.y - p.y)
       const ux = (q.x - p.x) / len, uy = (q.y - p.y) / len
       const inward = Math.atan2(ux * side, -uy * side)
       for (let from = 0; from < hits.length && out.mouths.length < MAX_MOUTHS;) {
         let to = from
-        while (to + 1 < hits.length && hits[to + 1].s - hits[to].s < ROW_GAP_M) to++
-        const s0 = Math.max(0.4, hits[from].s - TRACK_HALF_M), s1 = Math.min(len - 0.4, hits[to].s + TRACK_HALF_M)
+        while (to + 1 < hits.length && hits[to + 1] - hits[to] < ROW_GAP_M) to++
+        const s0 = Math.max(0.4, hits[from] - TRACK_HALF_M), s1 = Math.min(len - 0.4, hits[to] + TRACK_HALF_M)
         const mid = (s0 + s1) / 2
         if (s1 - s0 > 3) {
-          const at = { x: p.x + ux * mid, y: p.y + uy * mid }
+          // Clear of the jogs that were straightened out.
+          let out1 = 0
+          for (const d of drawn) {
+            const along = (d.x - p.x) * ux + (d.y - p.y) * uy, off = ((d.x - p.x) * uy - (d.y - p.y) * ux) * side
+            if (along > s0 - 2 && along < s1 + 2 && off < 2) out1 = Math.max(out1, off)
+          }
+          const at = { x: p.x + ux * mid - Math.cos(inward) * out1, y: p.y + uy * mid - Math.sin(inward) * out1 }
           // The other wall of the hall, straight ahead.
           let depth = 8
           while (depth < 160 && inRing({ x: at.x + Math.cos(inward) * depth, y: at.y + Math.sin(inward) * depth }, ring)) depth += 8
           out.mouths.push({
             ...at, yaw: inward, widthM: s1 - s0, heightM: Math.min(MOUTH_M, f.height.heightM - 0.8), depthM: depth,
-            tracks: [...new Set(hits.slice(from, to + 1).map((h) => Math.round((mid - h.s) * side * 10) / 10))],
+            tracks: [...new Set(hits.slice(from, to + 1).map((h) => Math.round((mid - h) * side * 10) / 10))],
           })
         }
         from = to + 1

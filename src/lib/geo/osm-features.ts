@@ -49,6 +49,7 @@ import { monumentShape, type MonumentShape } from './monument-shapes'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
+import { clearTracksUnderRoofs } from './station-roofs'
 
 /** How far a partly-described outline is set back inside itself, metres. */
 const OUTLINE_INSET_M = 0.25
@@ -2296,6 +2297,8 @@ export function parseOsmFeatures(
   }
 
   stamp()
+
+  clearTracksUnderRoofs(out)
 
   const stationParts = readStationParts(elements)
   // Lines alone need no solving; the x-ray view has them as features already.
