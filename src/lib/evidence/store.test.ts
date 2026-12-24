@@ -138,4 +138,12 @@ describe('the full copy', () => {
     const b = (await m.makeFullBackup(m.memoryCdeStore()))!; leave(); await m.restoreFullBackup(b.blob, m.memoryCdeStore())
     expect(rowsOf(DB, 'proofs').get(`${pid}|new`)).toMatchObject({ v: 9, more: 1 })
   })
+  it('the levels go in the full copy and come back, and go with the project; a copy from before them opens the same', async () => {
+    const pid = project(), rows = await import('./rows'), set = { name: 'Vestíbulo', z: -5 }; await rows.tellRows(pid, 'Salma', 'person', [{ id: 'lv1', kind: 'level', set }])
+    const out = (await m.proofsOut([pid]))!; expect(out.rows[0][1].places).toHaveLength(1)
+    await m.dropProofs(pid); expect((await rows.placesOf(pid)).rows).toEqual([])
+    const entries = new Map(out.rows.map(([n, r]) => [n, async () => new Blob([JSON.stringify(r)])])), open = async (b: Blob): Promise<unknown> => JSON.parse(await b.text())
+    await m.proofsIn(entries, [pid], open); expect((await rows.placesOf(pid)).rows.map((r) => rows.valueOf(r))).toEqual([set])
+    const { places: _p, ...before } = out.rows[0][1]; expect(await m.proofsIn(new Map([[out.rows[0][0], async () => new Blob([JSON.stringify(before)])]]), [pid], open)).toEqual({ photos: 0, lost: 0, bare: 0 })
+  })
 })
