@@ -28,7 +28,7 @@
     "modeAdvanced": "Avancé",
     "modeLabel": "Mode du panneau",
     "introTitle": "Voyez votre modèle à son emplacement réel",
-    "introBody": "Fond de carte, terrain réel et bâtiments alentour. Votre fichier ne quitte jamais votre navigateur.",
+    "introBody": "Fond de carte, terrain réel et bâtiments alentour. La carte n’envoie pas votre fichier.",
     "cancel": "Annuler",
     "moreControls": "Tous les réglages sont dans Avancé",
     "adjust": "Ajuster",

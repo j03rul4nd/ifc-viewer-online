@@ -7,8 +7,8 @@
     "badgeMobile": "Sans connexion · fonctionne dans votre navigateur",
     "h1": "Visionneuse IFC",
     "h1Accent": "gratuite en ligne",
-    "subtitleFull": "Détectez les erreurs IFC avant votre client. Ouvrez, validez et corrigez des fichiers IFC entièrement dans votre navigateur — sans installation, sans serveur, sans compte. Vos modèles ne quittent jamais votre machine.",
-    "trustLine": "Gratuit · Open source · 100% côté client · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
+    "subtitleFull": "Détectez les erreurs IFC avant votre client. Ouvrez, validez et corrigez des fichiers IFC entièrement dans votre navigateur — sans installation, sans compte. Vos modèles ne sont pas envoyés, sauf si vous le choisissez.",
+    "trustLine": "Gratuit · Open source · Dans votre navigateur · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
     "trustLineMobile": "Gratuit · Open source · IFC2x3 · IFC4 · IFC4x3"
   },
   "typing": [
@@ -18,7 +18,7 @@
     "Ouvrez n'importe quel fichier IFC — sans upload, sans licence Revit",
     "Corrigez les violations de nommage et réexportez en un seul flux",
     "Vérifiez votre modèle avant chaque réunion de coordination",
-    "Aucune donnée ne quitte votre navigateur. Aucune."
+    "Votre fichier n'est pas envoyé, sauf si vous le choisissez."
   ],
   "actions": {
     "getStarted": "Commencer",
@@ -94,7 +94,7 @@
     },
     {
       "title": "Glisser-déposer, sans upload",
-      "body": "Ouvrez n'importe quel fichier .ifc instantanément. Analysé côté client via web-ifc WebAssembly — vos données ne quittent jamais le navigateur. Sans compte, sans serveur, fonctionne hors ligne.",
+      "body": "Ouvrez n'importe quel fichier .ifc instantanément. Analysé côté client via web-ifc WebAssembly — votre fichier n'est pas envoyé, sauf si vous le choisissez. Sans compte, fonctionne hors ligne.",
       "tip": "Analyse WebAssembly côté client"
     },
     {
@@ -171,12 +171,12 @@
   ],
   "privacySection": {
     "label": "CONFIDENTIALITÉ & SÉCURITÉ",
-    "title": "Vos fichiers ne quittent jamais votre navigateur.",
+    "title": "Vos fichiers ne sont pas envoyés, sauf si vous le choisissez.",
     "subtitle": "Nous ne vous demandons pas de nous faire confiance — nous le rendons vérifiable.",
     "ctaText": "Lire la Politique de confidentialité →",
     "cards": [
       {
-        "title": "Zéro transfert",
+        "title": "S'ouvre sans envoi",
         "body": "Votre IFC est analysé par web-ifc, un parser C++ compilé en WebAssembly. Il s'exécute entièrement dans votre onglet de navigateur. Aucun octet ne voyage vers un serveur — pas même le nôtre."
       },
       {
@@ -213,15 +213,15 @@
     },
     {
       "q": "Quel lecteur IFC gratuit utiliser sans installer de logiciel ?",
-      "a": "Un lecteur IFC en ligne comme celui-ci : il affiche la maquette BIM en 3D, l’arborescence spatiale et les propriétés, mesure, coupe et vérifie le fichier avec 44 règles de qualité et un Health Score de 0 à 100. Rien à installer, et le fichier ne quitte pas votre ordinateur."
+      "a": "Un lecteur IFC en ligne comme celui-ci : il affiche la maquette BIM en 3D, l’arborescence spatiale et les propriétés, mesure, coupe et vérifie le fichier avec 44 règles de qualité et un Health Score de 0 à 100. Rien à installer, et le fichier n’est pas envoyé, sauf si vous le choisissez."
     },
     {
       "q": "Mon fichier IFC est-il uploadé quelque part ?",
-      "a": "Non. Les fichiers sont analysés entièrement dans votre navigateur via web-ifc, une version WebAssembly du parseur IFC open source. Rien ne quitte votre machine. L'application fonctionne complètement hors ligne une fois chargée."
+      "a": "Non. Les fichiers sont analysés entièrement dans votre navigateur via web-ifc, une version WebAssembly du parseur IFC open source. Le fichier n'est pas envoyé, sauf si vous choisissez de l'envoyer ou de le convertir. L'application fonctionne complètement hors ligne une fois chargée."
     },
     {
       "q": "Puis-je l'utiliser avec des modèles confidentiels sous NDA ?",
-      "a": "Oui. Comme tout le traitement se passe dans votre navigateur et qu'aucune donnée n'est jamais transmise à un serveur, vous pouvez l'utiliser en toute sécurité avec des modèles de projet confidentiels sous NDA."
+      "a": "Oui. L'ouverture, l'affichage et la validation se font dans votre navigateur : vous pouvez donc l'utiliser avec des modèles de projet confidentiels sous NDA. Le modèle n'est pas envoyé, sauf si vous choisissez de l'envoyer ou de le convertir ; si vos fichiers ne doivent pas être envoyés, n'utilisez pas ces deux options."
     },
     {
       "q": "Puis-je partager les résultats de validation avec mon équipe ou mon client ?",

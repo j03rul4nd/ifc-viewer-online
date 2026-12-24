@@ -20,7 +20,7 @@ export const PAGES = {
       keywords: 'IFC editor, free IFC editor, IFC editor online, IFC file editor, edit IFC file, edit IFC properties, IFC property editor, online BIM editor',
       badge: 'Free · No install · Nothing uploaded',
       h1: 'Free IFC Editor', h1Accent: 'online, in your browser',
-      lead: 'Open an IFC file, select any element and change what is wrong: its name, its LongName, a property value, the storey it sits on. Every edit can be undone, and the result exports as a standard IFC your BIM tool reopens. The file never leaves your computer.',
+      lead: 'Open an IFC file, select any element and change what is wrong: its name, its LongName, a property value, the storey it sits on. Every edit can be undone, and the result exports as a standard IFC your BIM tool reopens. Your file is not uploaded unless you choose to.',
       cta: 'Edit an IFC file — free',
       shots: [
         { file: 'ifc-editor-online-edit-element-properties', alt: 'Online IFC editor showing a selected wall with its IFC attributes and property sets ready to edit', cap: 'Select an element to edit its Name, LongName and property values.' },
@@ -52,7 +52,7 @@ export const PAGES = {
       keywords: 'editor IFC, editor IFC gratis, editor IFC online, editar archivo IFC, editar propiedades IFC, modificar IFC',
       badge: 'Gratis · Sin instalar · Sin subir nada',
       h1: 'Editor IFC gratis', h1Accent: 'online, en tu navegador',
-      lead: 'Abre un archivo IFC, selecciona cualquier elemento y cambia lo que esté mal: su nombre, su LongName, el valor de una propiedad o la planta en la que está. Cada cambio se puede deshacer y el resultado se exporta como un IFC estándar que tu herramienta BIM vuelve a abrir. El archivo no sale de tu ordenador.',
+      lead: 'Abre un archivo IFC, selecciona cualquier elemento y cambia lo que esté mal: su nombre, su LongName, el valor de una propiedad o la planta en la que está. Cada cambio se puede deshacer y el resultado se exporta como un IFC estándar que tu herramienta BIM vuelve a abrir. Tu archivo no se sube salvo que tú lo elijas.',
       cta: 'Editar un archivo IFC — gratis',
       shots: [
         { file: 'editor-ifc-online-editar-propiedades', alt: 'Editor IFC online con un muro seleccionado y sus atributos IFC y conjuntos de propiedades listos para editar', cap: 'Selecciona un elemento para editar su Name, LongName y los valores de sus propiedades.' },
@@ -84,7 +84,7 @@ export const PAGES = {
       keywords: 'IFC Editor, IFC Editor kostenlos, IFC Editor online, IFC Datei bearbeiten, IFC Eigenschaften bearbeiten',
       badge: 'Kostenlos · Ohne Installation · Kein Upload',
       h1: 'IFC Editor kostenlos', h1Accent: 'online im Browser',
-      lead: 'Öffnen Sie eine IFC-Datei, wählen Sie ein Element und ändern Sie, was falsch ist: Name, LongName, einen Eigenschaftswert oder das Geschoss. Jede Änderung lässt sich rückgängig machen, und das Ergebnis wird als Standard-IFC exportiert, das Ihr BIM-Werkzeug wieder öffnet. Die Datei verlässt Ihren Rechner nicht.',
+      lead: 'Öffnen Sie eine IFC-Datei, wählen Sie ein Element und ändern Sie, was falsch ist: Name, LongName, einen Eigenschaftswert oder das Geschoss. Jede Änderung lässt sich rückgängig machen, und das Ergebnis wird als Standard-IFC exportiert, das Ihr BIM-Werkzeug wieder öffnet. Ihre Datei wird nur hochgeladen, wenn Sie es wollen.',
       cta: 'IFC-Datei bearbeiten — kostenlos',
       shots: [
         { file: 'ifc-editor-online-eigenschaften-bearbeiten', alt: 'IFC Editor online mit ausgewählter Wand, ihren IFC-Attributen und Eigenschaftssätzen zum Bearbeiten', cap: 'Element auswählen, um Name, LongName und Eigenschaftswerte zu bearbeiten.' },
@@ -116,7 +116,7 @@ export const PAGES = {
       keywords: 'éditeur IFC, éditeur IFC gratuit, éditeur IFC en ligne, modifier fichier IFC, modifier propriétés IFC',
       badge: 'Gratuit · Sans installation · Rien n’est envoyé',
       h1: 'Éditeur IFC gratuit', h1Accent: 'en ligne, dans le navigateur',
-      lead: 'Ouvrez un fichier IFC, sélectionnez un élément et corrigez ce qui ne va pas : son nom, son LongName, la valeur d’une propriété, l’étage où il se trouve. Chaque modification peut être annulée, et le résultat s’exporte en IFC standard que votre logiciel BIM rouvre. Le fichier ne quitte pas votre ordinateur.',
+      lead: 'Ouvrez un fichier IFC, sélectionnez un élément et corrigez ce qui ne va pas : son nom, son LongName, la valeur d’une propriété, l’étage où il se trouve. Chaque modification peut être annulée, et le résultat s’exporte en IFC standard que votre logiciel BIM rouvre. Votre fichier n’est pas envoyé, sauf si vous le choisissez.',
       cta: 'Modifier un fichier IFC — gratuit',
       shots: [
         { file: 'editeur-ifc-en-ligne-modifier-proprietes', alt: 'Éditeur IFC en ligne avec un mur sélectionné, ses attributs IFC et ses jeux de propriétés à modifier', cap: 'Sélectionnez un élément pour modifier son Name, son LongName et ses valeurs de propriétés.' },
@@ -303,7 +303,7 @@ export const PAGES = {
       faq: [
         ['What is an IFC model health check?', 'An automatic review of an IFC file’s data quality: structure, identifiers, classification, properties and coordinates. IFC Viewer Online sums it up as a Health Score from 0 to 100 and lists each issue with the element it affects.'],
         ['Can I get the result as a PDF report?', 'Yes. Export the “Delivery report”: a printable one-page HTML report with the score, the issue counts and what to fix first. Open it and print or “Save as PDF” from the browser. A JSON certificate, CSV, BCF and COBie are also available.'],
-        ['Do I have to upload the IFC model to check it?', 'No. Unlike upload-based checkers, the file is opened and checked in your browser; it is never sent to a server. Large models stay on your machine.'],
+        ['Do I have to upload the IFC model to check it?', 'No. Unlike upload-based checkers, the file is opened and checked in your browser. It is not uploaded unless you choose to send or convert it.'],
         ['What does a good score look like?', '90–100 is delivery-ready, 75–89 is fine for coordination with minor fixes, 50–74 needs work before delivery, and below 50 has serious data problems.'],
         ['Is it free?', 'Yes, for any use including commercial projects, with no account and no file-size paywall.'],
       ],
@@ -335,7 +335,7 @@ export const PAGES = {
       faq: [
         ['¿Qué es un health check de un modelo IFC?', 'Una revisión automática de la calidad de datos de un IFC: estructura, identificadores, clasificación, propiedades y coordenadas. IFC Viewer Online la resume en un Health Score de 0 a 100 y lista cada problema con el elemento afectado.'],
         ['¿Puedo obtener el resultado como informe PDF?', 'Sí. Exporta el «Informe de entrega»: un informe HTML imprimible de una página con la nota, el recuento de problemas y qué corregir primero. Ábrelo e imprímelo o «Guardar como PDF» desde el navegador. También hay certificado JSON, CSV, BCF y COBie.'],
-        ['¿Tengo que subir el modelo IFC para revisarlo?', 'No. A diferencia de los revisores que exigen subir el archivo, aquí se abre y se comprueba en tu navegador; nunca se envía a un servidor.'],
+        ['¿Tengo que subir el modelo IFC para revisarlo?', 'No. A diferencia de los revisores que exigen subir el archivo, aquí se abre y se comprueba en tu navegador. No se sube salvo que elijas enviarlo o convertirlo.'],
         ['¿Qué es una buena nota?', '90–100 está listo para entregar, 75–89 vale para coordinación con correcciones menores, 50–74 necesita trabajo antes de entregar y por debajo de 50 hay problemas graves de datos.'],
         ['¿Es gratis?', 'Sí, para cualquier uso, también proyectos comerciales, sin cuenta y sin límite de tamaño de pago.'],
       ],
@@ -367,7 +367,7 @@ export const PAGES = {
       faq: [
         ['Was ist eine IFC-Modellprüfung?', 'Eine automatische Prüfung der Datenqualität einer IFC-Datei: Struktur, Kennungen, Klassifikation, Eigenschaften und Koordinaten. IFC Viewer Online fasst sie in einem Health Score von 0 bis 100 zusammen und listet jedes Problem mit dem betroffenen Element.'],
         ['Bekomme ich einen Prüfbericht als PDF?', 'Ja. Den „Übergabebericht“ exportieren: ein druckbarer einseitiger HTML-Bericht mit Score, Problemanzahl und Prioritäten. Öffnen und im Browser drucken oder „Als PDF speichern“. Außerdem JSON-Zertifikat, CSV, BCF und COBie.'],
-        ['Muss ich das IFC-Modell hochladen?', 'Nein. Anders als Prüfdienste mit Upload wird die Datei im Browser geöffnet und geprüft; sie wird nie an einen Server gesendet.'],
+        ['Muss ich das IFC-Modell hochladen?', 'Nein. Anders als Prüfdienste mit Upload wird die Datei im Browser geöffnet und geprüft. Hochgeladen wird sie nur, wenn Sie sie senden oder umwandeln lassen.'],
         ['Was ist ein guter Score?', '90–100 ist übergabereif, 75–89 reicht für die Koordination mit kleinen Korrekturen, 50–74 braucht Arbeit vor der Übergabe, unter 50 gibt es ernste Datenprobleme.'],
         ['Ist das kostenlos?', 'Ja, für jede Nutzung einschließlich kommerzieller Projekte, ohne Konto und ohne Größenbeschränkung gegen Bezahlung.'],
       ],
@@ -399,7 +399,7 @@ export const PAGES = {
       faq: [
         ['Qu’est-ce qu’un contrôle qualité de maquette IFC ?', 'Une revue automatique de la qualité des données d’un fichier IFC : structure, identifiants, classification, propriétés et coordonnées. IFC Viewer Online la résume en un Health Score de 0 à 100 et liste chaque problème avec l’élément concerné.'],
         ['Puis-je obtenir un rapport PDF ?', 'Oui. Exportez le « Rapport de livraison » : un rapport HTML imprimable d’une page avec la note, les comptes de problèmes et les priorités. Ouvrez-le puis imprimez ou « Enregistrer en PDF » depuis le navigateur. Certificat JSON, CSV, BCF et COBie sont aussi disponibles.'],
-        ['Faut-il envoyer la maquette IFC pour la contrôler ?', 'Non. Contrairement aux services qui demandent un envoi, le fichier est ouvert et contrôlé dans votre navigateur ; il n’est jamais envoyé à un serveur.'],
+        ['Faut-il envoyer la maquette IFC pour la contrôler ?', 'Non. Contrairement aux services qui demandent un envoi, le fichier est ouvert et contrôlé dans votre navigateur. Il n’est pas envoyé, sauf si vous choisissez de l’envoyer ou de le convertir.'],
         ['Qu’est-ce qu’une bonne note ?', '90–100 : prêt à livrer ; 75–89 : correct pour la coordination avec de petites corrections ; 50–74 : à reprendre avant livraison ; sous 50 : problèmes de données sérieux.'],
         ['Est-ce gratuit ?', 'Oui, pour tout usage, y compris les projets commerciaux, sans compte et sans limite de taille payante.'],
       ],

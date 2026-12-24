@@ -4,7 +4,7 @@
     "dev": "Un pequeño health-check de IFC sobre web-ifc, 100% en tu navegador. Arrastra un archivo o mira la pestaña de red.",
     "standards": "Una rampa de entrada a comprobaciones tipo IDS, no un sustituto de bSI. Arrastra un IFC para ver la puntuación.",
     "climate": "Un análisis solar y climático que corre en tu GPU, en el navegador. Arrastra un IFC y un EPW: nada se sube.",
-    "referral": "Alguien pensó que esto te sería útil. Arrastra un IFC: nunca sale de tu navegador y no hay nada que comprar.",
+    "referral": "Alguien pensó que esto te sería útil. Arrastra un IFC: no se sube salvo que tú lo elijas y no hay nada que comprar.",
     "medium": "Gracias por venir desde el artículo. Arrastra un IFC para ver qué detecta: nada se sube."
   },
   "signature": "{{name}} · lo hice en mi tiempo libre",

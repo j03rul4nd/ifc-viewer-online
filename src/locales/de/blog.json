@@ -24,7 +24,7 @@
       "steel": "Profile, Längen und Gewichte nach Profil gruppiert, in 3D isoliert und exportiert. Steel Takeoff macht das mit Ihren eigenen Modellen.",
       "large": "Der Viewer öffnet große Dateien in Ihrem Browser. Für föderierte Sätze aus mehreren Modellen baue ich die Föderation großer Modelle in Pro.",
       "twin": "Ihr Modell ist die Basis des Zwillings. Twin ergänzt Live-Daten, Ebenen und Szenen.",
-      "open": "Der Viewer läuft in Ihrem Browser; Ihre Datei verlässt nie Ihren Rechner.",
+      "open": "Der Viewer läuft in Ihrem Browser; Ihre Datei wird nur hochgeladen, wenn Sie es wollen.",
       "map": "IFC öffnen, und der Viewer setzt es auf echtes 3D-Gelände mit dem OpenStreetMap-Ort ringsum. Präsentation ergänzt Bäume, Wiesen und Dunst. Kostenlos, im Browser."
     },
     "primary": "Ihr IFC im Viewer öffnen",

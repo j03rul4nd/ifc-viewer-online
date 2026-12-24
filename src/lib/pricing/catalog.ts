@@ -74,7 +74,7 @@ export interface Plan {
 export const PLANS: Plan[] = [
   {
     id: 'free', name: PLAN_NAMES.free, audience: 'Anyone with an IFC', monthlyEur: 0, yearlyEur: 0,
-    features: ['Viewer, measure, section, multi-model', 'Health Score, rule checks and IDS', 'Requirements links, delivery report, BCF', 'Runs 100% in your browser — files never leave it'],
+    features: ['Viewer, measure, section, multi-model', 'Health Score, rule checks and IDS', 'Requirements links, delivery report, BCF', 'Runs in your browser — files are not uploaded unless you choose to'],
   },
   {
     id: 'pro', name: PLAN_NAMES.pro, audience: 'Freelancers, 1 person', monthlyEur: PRICES.pro.monthly, yearlyEur: PRICES.pro.yearly, highlighted: true,

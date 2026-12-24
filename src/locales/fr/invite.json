@@ -4,7 +4,7 @@
     "dev": "Un petit health-check IFC basé sur web-ifc — entièrement dans le navigateur. Glissez un fichier ou regardez l'onglet réseau.",
     "standards": "Une porte d'entrée vers des contrôles type IDS, pas un remplacement de bSI. Glissez un IFC pour voir le score.",
     "climate": "Une analyse solaire et climatique qui tourne sur votre GPU, dans le navigateur. Glissez un IFC et un EPW — rien n'est envoyé.",
-    "referral": "Quelqu'un a pensé que ça vous serait utile. Glissez un IFC — il ne quitte jamais votre navigateur, et il n'y a rien à acheter.",
+    "referral": "Quelqu'un a pensé que ça vous serait utile. Glissez un IFC — il n'est pas envoyé, sauf si vous le choisissez, et il n'y a rien à acheter.",
     "medium": "Merci d'être venu via l'article. Glissez un IFC pour voir ce qu'il repère — rien n'est envoyé."
   },
   "signature": "{{name}} · créé sur mon temps libre",

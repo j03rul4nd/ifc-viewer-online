@@ -28,7 +28,7 @@
     "modeAdvanced": "Advanced",
     "modeLabel": "Panel mode",
     "introTitle": "See your model where it stands",
-    "introBody": "Basemap, real terrain and the buildings around it. Your file never leaves your browser.",
+    "introBody": "Basemap, real terrain and the buildings around it. The map does not upload your file.",
     "cancel": "Cancel",
     "moreControls": "Every control is in Advanced",
     "adjust": "Adjust",
