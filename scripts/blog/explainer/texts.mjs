@@ -130,5 +130,14 @@ export const TEXT = {
   },
   'ifc-elements-listed-under-wrong-storey': {
     en: { claim: 'They stand on level 2. **The file says level 1.**', pills: () => ['IfcBuildingStorey: Level 01'] },
+    es: { claim: "Están en la planta 2. **El archivo dice planta 1.**", pills: () => ['IfcBuildingStorey: Level 01'] },
+    de: { claim: "Sie stehen auf Ebene 2. **Die Datei sagt Ebene 1.**", pills: () => ['IfcBuildingStorey: Level 01'] },
+    fr: { claim: "Ils sont au niveau 2. **Le fichier dit niveau 1.**", pills: () => ['IfcBuildingStorey: Level 01'] },
+    pt: { claim: "Eles estão no nível 2. **O arquivo diz nível 1.**", pills: () => ['IfcBuildingStorey: Level 01'] },
+    it: { claim: "Stanno al livello 2. **Il file dice livello 1.**", pills: () => ['IfcBuildingStorey: Level 01'] },
+    ca: { claim: "Són a la planta 2. **El fitxer diu planta 1.**", pills: () => ['IfcBuildingStorey: Level 01'] },
+    zh: { claim: "它们在二层。**文件却写着一层。**", pills: () => ['IfcBuildingStorey: Level 01'] },
+    ja: { claim: "2階にあるのに、**ファイルでは1階。**", pills: () => ['IfcBuildingStorey: Level 01'] },
+    th: { claim: "อยู่บนชั้น 2 **แต่ไฟล์บอกว่าชั้น 1**", pills: () => ['IfcBuildingStorey: Level 01'] },
   },
 }

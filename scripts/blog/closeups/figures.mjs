@@ -8,7 +8,7 @@ const POB = '/models/poblenou/BCN-IVO-ZZ-XX-M3'
 const TEAL = '#0B7F79'
 const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 /** One list of pills per language from { en: [...], es: [...] … }. */
-const words = (o) => { for (const l of LANGS) if (!o[l] && !process.env.DRAFT) throw new Error(`text: ${l} is missing`); return o }
+const words = (o) => { for (const l of LANGS) if (!o[l]) throw new Error(`text: ${l} is missing`); return o }
 const AMBER = '#C98A1B', RED = '#D92B2B', GREEN = '#1F7A3D'
 
 // ── In the page: finders for the crops. Self-contained, they run in the browser. ──
@@ -404,6 +404,15 @@ export const FIGURES = [
     accent: '#D92B2B',
     claim: words({
       en: "Not empty: *one door is 50 km away*",
+      es: "No está vacío: *hay una puerta a 50 km*",
+      de: "Nicht leer: *Eine Tür liegt 50 km entfernt*",
+      fr: "Pas vide : *une porte est à 50 km*",
+      pt: "Não está vazio: *uma porta está a 50 km*",
+      it: "Non è vuoto: *una porta è a 50 km*",
+      ca: "No és buit: *hi ha una porta a 50 km*",
+      zh: "并不是空的：*一扇门在 50 km 外*",
+      ja: "空ではない：*ドア1枚が50km先にある*",
+      th: "ไม่ได้ว่าง: *ประตูบานหนึ่งห่าง 50 กม.*",
     }),
     expect: { files: 1, km: 50 },
     async capture(k) {
@@ -438,6 +447,15 @@ export const FIGURES = [
     } },
     text: words({
       en: ["As it opens", "Framed on “Walls”"],
+      es: ["Al abrirlo", "Encuadrando «Walls»"],
+      de: ["Beim Öffnen", "Zoom auf „Walls“"],
+      fr: ["À l’ouverture", "Cadré sur « Walls »"],
+      pt: ["Ao abrir", "Enquadrando “Walls”"],
+      it: ["All’apertura", "Inquadrando «Walls»"],
+      ca: ["En obrir-lo", "Enquadrant «Walls»"],
+      zh: ["打开时", "定位到“Walls”"],
+      ja: ["開いた直後", "「Walls」に移動"],
+      th: ["เมื่อเปิดไฟล์", "ซูมไปที่ “Walls”"],
     }),
   },
   {
@@ -446,6 +464,15 @@ export const FIGURES = [
     accent: '#D92B2B',
     claim: words({
       en: "Same beam, *no weight*",
+      es: "La misma viga, *sin peso*",
+      de: "Derselbe Träger, *kein Gewicht*",
+      fr: "La même poutre, *sans poids*",
+      pt: "A mesma viga, *sem peso*",
+      it: "La stessa trave, *senza peso*",
+      ca: "La mateixa biga, *sense pes*",
+      zh: "同一根梁，*没有重量*",
+      ja: "同じ梁、*重量なし*",
+      th: "คานตัวเดียวกัน *ไม่มีน้ำหนัก*",
     }),
     expect: { with: 801.8, without: 0 },
     async capture(k) {
@@ -470,6 +497,15 @@ export const FIGURES = [
     } },
     text: words({
       en: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
+      es: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
+      de: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
+      fr: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
+      pt: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
+      it: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
+      ca: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
+      zh: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
+      ja: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
+      th: ["steel-hall.ifc", "fault-steel-no-weight.ifc"],
     }),
   },
 ]
