@@ -13,7 +13,7 @@ import type { Proof, Said } from './types'
 import { metresApart, namesOf, visitsOf } from './visits'
 
 const NOTHING: Reading = { v: 1, at: null, zone: null, gpsAt: null, place: null, altM: null, look: null, focal35: null, fov: null, orientation: null, make: null, model: null, drone: null, pano: null }
-const proof = (read: Partial<Reading>, said: Said[] = [], name = 'a.jpg'): Proof => ({ v: 1, id: name, projectId: 'p', kind: 'photo', name, type: 'image/jpeg', bytes: 1, addedAt: '', by: '', read: { ...NOTHING, ...read }, said, links: [], kept: { work: true, original: true } })
+const proof = (read: Partial<Reading>, said: Said[] = [], name = 'a.jpg'): Proof => ({ v: 1, id: name, projectId: 'p', kind: 'photo', name, type: 'image/jpeg', bytes: 1, addedAt: '', by: '', read: { ...NOTHING, ...read }, said, kept: { work: true, original: true } })
 const by = { id: 's', at: '2026-12-24T12:00:00Z', by: 'Nuria' }
 
 describe('when', () => {

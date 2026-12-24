@@ -26,6 +26,8 @@ export interface Fact<T> {
 export interface PlanPoint { x: number; y: number }
 
 interface SaidBy { id: string; at: string; by: string; undone?: string }
+/** What a proof is about. `at` says where inside it: a page and a point of a PDF, a second of a video, a row of a sheet. */
+export interface Link { to: 'version' | 'element' | 'issue' | 'zone' | 'day' | 'proof'; id: string; at?: { page?: number; x?: number; y?: number; second?: number; row?: string } }
 /** Added on top of what the file says. The last one that nobody undid is the one that counts. */
 export type Said = SaidBy & (
   | { what: 'when'; value: string; how: 'by-hand' | 'clock-corrected' }
@@ -34,9 +36,9 @@ export type Said = SaidBy & (
   /** Degrees clockwise from the y of the project. */
   | { what: 'look'; value: number; margin: number }
   | { what: 'storey'; value: string; how: 'by-hand' | 'whole-visit' }
+  /** Links are many: each one counts until it is undone. `deduced`: proposed, and nobody has said yes. */
+  | { what: 'link'; value: Link; from: 'person' | 'deduced' }
 )
-
-export type Link = { to: 'version' | 'element' | 'issue' | 'zone'; id: string }
 
 export interface Proof {
   v: 1
@@ -51,7 +53,6 @@ export interface Proof {
   by: string
   read: Reading
   said: Said[]
-  links: Link[]
   /** What of it is in this browser besides this record. */
   kept: { work: boolean; original: boolean }
 }

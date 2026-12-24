@@ -12,6 +12,9 @@ export function saidOf<W extends Said['what']>(p: Pick<Proof, 'said'>, what: W):
   return null
 }
 
+/** What it is about, without what was taken back. */
+export const linksOf = (p: Pick<Proof, 'said'>): Array<Of<'link'>> => p.said.filter((s): s is Of<'link'> => s.what === 'link' && !s.undone)
+
 const real = (y: number, m: number, d: number): boolean => { const t = new Date(Date.UTC(y, m - 1, d)); return y >= 1990 && y < 2100 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d }
 
 /**

@@ -52,7 +52,7 @@ async function run<T>(stores: string[], mode: IDBTransactionMode, f: (os: (name:
   })
 }
 
-const isProof = (v: unknown): v is Proof => { const p = v as Proof; return !!p && typeof p === 'object' && p.v === 1 && typeof p.id === 'string' && typeof p.name === 'string' && p.read?.v === 1 && Array.isArray(p.said) && Array.isArray(p.links) && !!p.kept }
+const isProof = (v: unknown): v is Proof => { const p = v as Proof; return !!p && typeof p === 'object' && p.v === 1 && typeof p.id === 'string' && typeof p.name === 'string' && p.read?.v === 1 && Array.isArray(p.said) && !!p.kept }
 
 export interface Evidence { proofs: Proof[]; notes: Array<VisitNote & { id: string }>; /** There, and not readable by this version of the app. */ unread: number; /** False: the storage did not open, so "there are none" is not known. */ ok: boolean }
 const NONE: Evidence = { proofs: [], notes: [], unread: 0, ok: true }
@@ -193,10 +193,9 @@ export function useProofCount(projectId: string): number {
 
 /** Of the same photo in two places: what was said in either, and what was taken back in either stays taken back. */
 function together(here: Proof, came: Proof): Proof {
-  const undone = new Map([...came.said, ...here.said].flatMap((s) => (s.undone ? [[s.id, s.undone] as const] : []))), key = (s: Said): string => `${s.id}|${s.what}`, have = new Set(here.said.map(key))
+  const undone = new Map([...came.said, ...here.said].flatMap((s) => (s.undone ? [[s.id, s.undone] as const] : []))), key = (s: Said): string => `${s.id}|${s.what}|${JSON.stringify(s.value)}`, have = new Set(here.said.map(key))
   const said = [...here.said, ...came.said.filter((s) => !have.has(key(s)))].map((s) => (undone.has(s.id) && !s.undone ? { ...s, undone: undone.get(s.id)! } : s)).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
-  const links = [...here.links, ...came.links.filter((l) => !here.links.some((x) => x.to === l.to && x.id === l.id))]
-  return { ...here, said, links }
+  return { ...here, said }
 }
 
 /** `want`: the photos of the copy, with what of each is here already. Null = nothing was written. */

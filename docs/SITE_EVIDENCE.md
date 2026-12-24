@@ -84,3 +84,32 @@ What leaves the browser (share, export) goes without place and device unless som
 2. Fabricated photos: pictures taken from the viewer with cameras we know, and metadata written by hand, by somebody who does not write 1.
 3. `sections/site/`: the drop, the visits, the plan with its cones, the photo beside the model, the photos of a wall.
 4. Apart, for everybody, from `main`: `site/photo.ts` drops date, place and direction of every photo of a snag, a daily report and an inspection. Its own branch and draft PR.
+
+## How the first path was built (24 Dec), where it differs from the above
+- The plan and what is behind it use **only the current version** of each discipline, joined. A photo from before a wall changed is still compared with the wall of today. The version of the day comes with OBRA-3, and until then the screen does not say otherwise.
+- A photo whose storey nobody has said is not drawn on any plan: it is counted as still to be put.
+- Two photos within one metre are "from the same spot": pressing them brings them out in order, as a wall does.
+- Beside the model there is a light of its own, only while the lens of a photo is on: inside a building the lights of the scene leave ceilings black.
+- Photos go in the full copy, records first, then working pictures, then originals while they fit (the small ones first); how many go without their original is said. The weekly copy does not have them, and says so.
+
+## One contract for the four (OBRA-1 to OBRA-4)
+
+One rule: **a thing that came from outside is a proof and never changes; what somebody or something says of it goes on top, signed, dated and with its undo.** Nothing below makes a second list of the same facts.
+
+| Need | Where it lives | Notes |
+|---|---|---|
+| Photo, video, panorama, scan, document | `Proof`, by its SHA-256 | The file once, however many links it has |
+| When, where, storey, direction | `said` over `read` | Done |
+| What it is about: version, element, issue, zone, day | `said: { what: 'link' }`, with `at` for a page, a second or a row | Replaces the old `links`: a link can be undone and says who put it. `deduced` is a proposal and is drawn as such |
+| A photo placed by pairs of points (OBRA-3 A) | `said: { what: 'camera' }`: eye, direction, roll, field, the pairs, the error in pixels, version | Its place, direction and storey come from it and win over "by hand" said before. Not saved when it is not reliable: it is said why |
+| Versions of a document (OBRA-4 A) | `said: { what: 'link', to: 'proof' }` from the new one to the one it takes the place of | What was linked goes on pointing to the one that was used; the screen says that there is a newer one |
+| Maps, layers and plans put on them (OBRA-2) | store `maps`, one record for each project: base, what goes over it, places. A plan or image is a proof; its record there has the pairs, the transform and the error | A key of a provider never leaves the browser: not in copies, links, pictures or logs |
+| Storeys of several buildings (OBRA-2 D) | key of the storey: `building / storey` when the project has more than one `IfcBuilding`, as now when it has one | A storey said with a key that is no longer there is shown as said and "not in this version" |
+| Zones | store `zones`: name, storey, outline, where it comes from (drawn, or a space with its GlobalId) | Link `to: 'zone'` |
+| How far each element is (OBRA-3 E) | store `works`, one row for each thing said: element, state, day, who, with which proof. Never written over | Photos and scans propose; "done" is only of a person |
+| The timeline (OBRA-3 C) | none: it is read from versions, decisions, rounds, issues, proofs and works | One timeline: `sections/round/history/timeline.ts`. Each kind adds a reader there, not another screen |
+| BCF and IDS (OBRA-4 B, C) | the file is a proof; the issues are the ones of `issues/`, with what was last sent and last received, field by field | An IDS used in a delivery is fixed by its hash |
+
+New stores go in the same database with a higher number (`EVIDENCE_DB`), made in `onupgradeneeded` without touching what is there; each one goes in the full copy, in "delete everything" and in deleting a project **in the same commit that makes it**.
+
+Final exam of the site: the whole of Schependomlaan against `comparison_all weeks.xlsx` of its authors, every difference explained.

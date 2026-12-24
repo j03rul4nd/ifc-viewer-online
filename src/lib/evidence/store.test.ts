@@ -19,7 +19,7 @@ beforeEach(() => { clearDbs(); storage.clear(); m.loadProjects() })
 
 const read = { v: 1, at: '2026-12-01T09:00:00', zone: null, gpsAt: null, place: null, altM: null, look: null, focal35: 26, fov: null, orientation: 1, make: null, model: null, drone: null, pano: null } as Proof['read']
 const ORIGINAL = 'the original', id = createHash('sha256').update(ORIGINAL).digest('hex')
-const proof = (projectId: string, x: Partial<Proof> = {}): Proof => ({ v: 1, id, projectId, kind: 'photo', name: 'a.jpg', type: 'image/jpeg', bytes: 12, addedAt: '2026-12-02T10:00:00Z', by: 'Nuria', read, said: [], links: [], kept: { work: false, original: false }, ...x })
+const proof = (projectId: string, x: Partial<Proof> = {}): Proof => ({ v: 1, id, projectId, kind: 'photo', name: 'a.jpg', type: 'image/jpeg', bytes: 12, addedAt: '2026-12-02T10:00:00Z', by: 'Nuria', read, said: [], kept: { work: false, original: false }, ...x })
 const blob = (t: string): Blob => new Blob([t])
 const whole = async (pid: string): Promise<void> => { await m.addProofs([proof(pid)]); await m.keepFile(pid, id, { work: blob('work'), thumb: blob('thumb') }); await m.keepFile(pid, id, { original: blob(ORIGINAL) }) }
 const floor = (key: string) => new Map([[id, [{ what: 'storey' as const, value: key, how: 'by-hand' as const }]]])

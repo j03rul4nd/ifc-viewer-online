@@ -71,7 +71,7 @@ export async function takePhotos(projectId: string, files: readonly File[], by: 
     const got = (await Promise.all(photos.slice(i, i + 8).map(async (f): Promise<{ f: File; p: Proof } | null> => {
       try {
         const [read, hash] = await Promise.all([readPhotoFile(f), f.arrayBuffer().then((b) => crypto.subtle.digest('SHA-256', b))])
-        return { f, p: { v: 1, id: hex(hash), projectId, kind: read.pano ? 'panorama' : 'photo', name: f.name, type: f.type || 'image/jpeg', bytes: f.size, addedAt: new Date().toISOString(), by, read, said: [], links: [], kept: { work: false, original: false } } }
+        return { f, p: { v: 1, id: hex(hash), projectId, kind: read.pano ? 'panorama' : 'photo', name: f.name, type: f.type || 'image/jpeg', bytes: f.size, addedAt: new Date().toISOString(), by, read, said: [], kept: { work: false, original: false } } }
       } catch { t.lost.push(f.name); return null }
     }))).flatMap((x) => { if (!x) return []; if (seen.has(x.p.id)) { t.had++; return [] } seen.add(x.p.id); return [x] })
     const how = await addProofs(got.map((x) => x.p))
