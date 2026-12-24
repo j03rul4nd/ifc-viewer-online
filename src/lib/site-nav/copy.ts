@@ -84,7 +84,7 @@ export const NAV_COPY: Record<NavLang, NavCopy> = {
 /** One line under each link: what the visitor finds there. Only what that page offers today. */
 export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
   en: {
-    validator: '44 rules, IDS and a Health Score',
+    validator: '45 rules, IDS and a Health Score',
     editor: 'Correct names, properties and GUIDs',
     integrations: 'WordPress, Shopify and desktop tools',
     sdk: 'The viewer inside your own app',
@@ -100,7 +100,7 @@ export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
     pricing: 'Free, one-off report, Pro and Project',
   },
   es: {
-    validator: '44 reglas, IDS y Health Score',
+    validator: '45 reglas, IDS y Health Score',
     editor: 'Corrige nombres, propiedades y GUID',
     integrations: 'WordPress, Shopify y programas de escritorio',
     sdk: 'El visor dentro de tu aplicación',
@@ -116,7 +116,7 @@ export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
     pricing: 'Gratis, informe puntual, Pro y Project',
   },
   de: {
-    validator: '44 Regeln, IDS und Health Score',
+    validator: '45 Regeln, IDS und Health Score',
     editor: 'Namen, Eigenschaften und GUIDs korrigieren',
     integrations: 'WordPress, Shopify und Desktop-Programme',
     sdk: 'Der Viewer in Ihrer eigenen Anwendung',
@@ -132,7 +132,7 @@ export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
     pricing: 'Kostenlos, Einzelbericht, Pro und Project',
   },
   fr: {
-    validator: '44 règles, IDS et Health Score',
+    validator: '45 règles, IDS et Health Score',
     editor: 'Corriger noms, propriétés et GUID',
     integrations: 'WordPress, Shopify et logiciels de bureau',
     sdk: 'La visionneuse dans votre application',
@@ -148,7 +148,7 @@ export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
     pricing: 'Gratuit, rapport ponctuel, Pro et Project',
   },
   pt: {
-    validator: '44 regras, IDS e Health Score',
+    validator: '45 regras, IDS e Health Score',
     editor: 'Corrija nomes, propriedades e GUID',
     integrations: 'WordPress, Shopify e programas de secretária',
     sdk: 'O visualizador dentro da sua aplicação',
@@ -164,7 +164,7 @@ export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
     pricing: 'Grátis, relatório avulso, Pro e Project',
   },
   it: {
-    validator: '44 regole, IDS e Health Score',
+    validator: '45 regole, IDS e Health Score',
     editor: 'Correggi nomi, proprietà e GUID',
     integrations: 'WordPress, Shopify e programmi desktop',
     sdk: 'Il visualizzatore nella tua applicazione',
@@ -180,7 +180,7 @@ export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
     pricing: 'Gratis, report singolo, Pro e Project',
   },
   ca: {
-    validator: '44 regles, IDS i Health Score',
+    validator: '45 regles, IDS i Health Score',
     editor: 'Corregeix noms, propietats i GUID',
     integrations: 'WordPress, Shopify i programes d’escriptori',
     sdk: 'El visor dins de la teva aplicació',
@@ -196,7 +196,7 @@ export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
     pricing: 'Gratuït, informe puntual, Pro i Project',
   },
   zh: {
-    validator: '44 条规则、IDS 和 Health Score',
+    validator: '45 条规则、IDS 和 Health Score',
     editor: '修改名称、属性和 GUID',
     integrations: 'WordPress、Shopify 和桌面工具',
     sdk: '把查看器放进您自己的应用',
@@ -212,7 +212,7 @@ export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
     pricing: '免费、单次报告、Pro 和 Project',
   },
   ja: {
-    validator: '44 のルール、IDS、Health Score',
+    validator: '45 のルール、IDS、Health Score',
     editor: '名前・プロパティ・GUID を修正',
     integrations: 'WordPress、Shopify、デスクトップツール',
     sdk: '自社アプリにビューアを組み込む',
@@ -228,7 +228,7 @@ export const NAV_HINTS: Record<NavLang, Record<NavKey, string>> = {
     pricing: '無料、単発レポート、Pro、Project',
   },
   th: {
-    validator: '44 กฎ, IDS และ Health Score',
+    validator: '45 กฎ, IDS และ Health Score',
     editor: 'แก้ชื่อ คุณสมบัติ และ GUID',
     integrations: 'WordPress, Shopify และโปรแกรมเดสก์ท็อป',
     sdk: 'ตัวดูโมเดลในแอปของคุณเอง',

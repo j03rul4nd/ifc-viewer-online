@@ -46,4 +46,21 @@ describe('buildPendingIndex', () => {
     expect(idx.size).toBe(1)
     expect(buildPendingIndex(history, -1).size).toBe(0)
   })
+
+  it('knows which one-click fix is pending, by the line it writes, until it is undone', () => {
+    const history = [cmd([
+      { type: 'REPARENT', expressId: 7, oldParentExpressId: 0, newParentExpressId: 3, relation: 'contain' },
+      { type: 'SET_PROPERTY', expressId: 8, psetName: 'P', propName: 'a', propExpressId: 80, oldValue: 'Yes', newValue: 'true', valueType: 'IfcBoolean' },
+      { type: 'DELETE', expressId: 90, relIds: [91] },
+    ], 'A')]
+    const idx = buildPendingIndex(history, 0)
+    const orphan = { modelId: 'A', ruleId: 'RULE_ORPHAN_ELEMENT', expressId: 7 }
+    expect(idx.hasFix(orphan)).toBe(true)
+    expect(idx.hasFix({ ...orphan, modelId: 'B' })).toBe(false)
+    expect(idx.hasFix({ ...orphan, ruleId: 'RULE_NO_TYPE' })).toBe(false)
+    expect(idx.hasFix({ modelId: 'A', ruleId: 'RULE_PSET_BOOLEAN_AS_TEXT', expressId: 8, propertyId: 80 })).toBe(true)
+    expect(idx.hasFix({ modelId: 'A', ruleId: 'RULE_PSET_BOOLEAN_AS_TEXT', expressId: 8, propertyId: 81 })).toBe(false)
+    expect(idx.hasFix({ modelId: 'A', ruleId: 'RULE_EMPTY_PSET', expressId: 8, psetId: 90 })).toBe(true)
+    expect(buildPendingIndex(history, -1).hasFix(orphan)).toBe(false)
+  })
 })

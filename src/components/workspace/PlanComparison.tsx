@@ -1,5 +1,5 @@
 // Free, Pro, Project and Enterprise side by side, with the prices of D-370
-// (lib/plans/plans.ts; Project is the internal 'reception' key, per active project). Free leads and says plainly that it stays
+// (lib/plans/plans.ts; Project is the internal 'reception' key, one price per company). Free leads and says plainly that it stays
 // free: the paid plans add servers, records and teams, they take nothing away.
 
 import { Check } from 'lucide-react'

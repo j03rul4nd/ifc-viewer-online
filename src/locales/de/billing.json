@@ -119,8 +119,7 @@
       "pack5": "{{n}}er-Paket",
       "single": "Ein Bericht"
     },
-    "projects": "Aktive Projekte",
-    "seats": "{{n}} Nutzer pro Projekt inklusive",
+    "seats": "{{n}} Nutzer und alle Projekte inklusive",
     "saving": "Zwölf Monatszahlungen wären {{amount}}.",
     "apiChecks": "{{n}} Prüfungen im Monat inklusive, danach {{c}} pro Prüfung.",
     "reportKept": "Jeder Bericht bleibt {{n}} Monate in Ihrem Konto.",

@@ -92,7 +92,7 @@ const de: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score mit einem markierten Befund am Modell', caption: 'Klick auf einen Befund, und er leuchtet am Modell auf. Echter Screenshot.' },
       close: [
-        'Der Score stammt aus 44 Regeln, die in deinem Browser laufen. Die Datei wird nie hochgeladen.',
+        'Der Score stammt aus 45 Regeln, die in deinem Browser laufen. Die Datei wird nie hochgeladen.',
         'Der kostenpflichtige Bericht ergänzt ein signiertes Dokument für den Auftraggeber, die Prüfung gegen deine eigenen Anforderungen und einen Verlauf pro Lieferung. Das ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet.',
       ],
       ps: 'PS: Für wen prüfst du Modelle: einen Auftraggeber, einen BAP, deine eigene Qualitätskontrolle? Das ändert, welche Regeln zählen.',
@@ -206,7 +206,7 @@ const de: LangPack = {
       pre: 'Den Health Score in zwei Minuten lesen, und die drei Korrekturen zuerst.',
       open: [
         'Du hast gerade dein erstes Modell hier geprüft. Danke, dass du es mit einer echten Datei versucht hast.',
-        'Die Zahl oben ist eine Zusammenfassung, keine Schulnote. Sie stammt aus 44 Regeln, die auf deinem Modell gelaufen sind, in deinem Browser.',
+        'Die Zahl oben ist eine Zusammenfassung, keine Schulnote. Sie stammt aus 45 Regeln, die auf deinem Modell gelaufen sind, in deinem Browser.',
         'Das Nützliche steht darunter: welche Regeln scheitern, und an wie vielen Elementen.',
       ],
       stepsTitle: 'Zwei Minuten, heute:',
@@ -313,7 +313,7 @@ const de: LangPack = {
       stepsTitle: 'Was es gibt:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} im Monat.', text: 'Für eine Person. Oder {{price.pro.yearly}} im Jahr, also {{price.pro.perMonthYearly}} im Monat.' },
-        { lead: 'Projekt, {{price.project.monthly}} im Monat.', text: 'Pro aktivem Projekt, 5 Plätze inklusive, Nachunternehmer kostenlos. {{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung.' },
+        { lead: 'Projekt, {{price.project.monthly}} im Monat.', text: 'Für Ihr ganzes Unternehmen: alle Projekte und 5 Plätze inklusive, Nachunternehmer kostenlos. {{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung.' },
         { lead: 'Gründerkonditionen.', text: 'Die ersten 10 Kunden mit Projekt oder Organisation bekommen 30 % Rabatt für 12 Monate.', link: { label: 'Pläne ansehen', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Übersichtstabelle mit vier IFC-Dateien, ihrem Health Score, den Ergebnissen für IDS und Dateiname sowie Schaltflächen zum Abnehmen und Ablehnen', caption: 'Vier Lieferungen gegen ein Paket: eine erfüllt es, zwei fallen bei der IDS durch, eine beim Dateinamen.' },

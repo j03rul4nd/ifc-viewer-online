@@ -38,7 +38,7 @@ const log = createLogger('UploadFlow')
 
 type FlowInput = Pick<
   UploadOverlayProps,
-  'onClose' | 'onSubmitted' | 'initialFiles' | 'initialOrigin' | 'onNonIfcFiles'
+  'onClose' | 'onSubmitted' | 'initialFiles' | 'initialOrigin' | 'onNonIfcFiles' | 'expandFiles'
 >
 
 // Row keys are unique for the page's lifetime, so a check that finishes after
@@ -52,6 +52,7 @@ export function useIfcUploadFlow({
   initialFiles,
   initialOrigin,
   onNonIfcFiles,
+  expandFiles,
 }: FlowInput) {
   const { t } = useTranslation('common')
   const { state, dispatch, canClose, isActive } = useUploadStateMachine()
@@ -121,6 +122,12 @@ export function useIfcUploadFlow({
   }, [dispatch, prepare, onNonIfcFiles, onClose])
   addFilesRef.current = addFiles
 
+  /** Archives are opened first; a selection of plain IFCs goes straight in. */
+  const addPicked = useCallback((files: File[], origin: UploadOrigin): void => {
+    if (!expandFiles || files.every((f) => isIfcFileName(f.name))) addFiles(files, origin)
+    else void expandFiles(files).then((all) => addFilesRef.current?.(all, origin))
+  }, [addFiles, expandFiles])
+
   // ── Files the dialog was opened with (global drop over the viewer) ───────
   // Guarded by a ref, not by effect cleanup: StrictMode runs this effect twice
   // on mount and the files must be added exactly once.
@@ -167,7 +174,7 @@ export function useIfcUploadFlow({
   }, [state])
 
   // ── Drag ──────────────────────────────────────────────────────────────────
-  const onDroppedFiles = useCallback((files: File[]) => addFiles(files, 'drop'), [addFiles])
+  const onDroppedFiles = useCallback((files: File[]) => addPicked(files, 'drop'), [addPicked])
   const dragHandlers = useDragAndDrop(dispatch, onDroppedFiles, state.id === 'submitting')
 
   // ── Close ──────────────────────────────────────────────────────────────────
@@ -210,8 +217,8 @@ export function useIfcUploadFlow({
   const onFileInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
     e.target.value = ''
-    addFiles(files, 'upload')
-  }, [addFiles])
+    addPicked(files, 'upload')
+  }, [addPicked])
 
   return {
     state,

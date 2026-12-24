@@ -7,8 +7,8 @@ import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'fs'
 import { tmpdir } from 'os'
 import path from 'path'
 import { HOME_COPY, HOME_LANGS } from './home-copy'
-import { HOME_GUIDE, HOME_LANGUAGE_NAMES, guideHref, homePath } from './home-guide'
-import { SHOWCASE_COPY } from './home-showcase'
+import { HOME_LANGUAGE_NAMES, homePath } from './home-guide'
+import { SHOT_ORDER, SHOWCASE_COPY } from './home-showcase'
 import { TOOL_LANDINGS, validatorPath } from '../../lib/localized-landings'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
 import { homePictures } from '../../../scripts/seo/home-images'
@@ -16,7 +16,7 @@ import { generateLangShells } from '../../../scripts/seo/generate-lang-shells'
 
 const ROOT = path.resolve(__dirname, '..', '..', '..')
 const read = (p: string) => readFileSync(path.join(ROOT, p), 'utf8')
-const SOURCES = ['src/components/Landing.tsx', 'src/components/landing/HomeStory.tsx', 'src/components/landing/HomeShowcase.tsx', 'src/components/landing/HomeFilm.tsx', 'src/components/landing/HomeGuide.tsx', 'src/components/landing/IntegrationsHub.tsx'].map((p) => [p, read(p)] as const)
+const SOURCES = ['src/components/Landing.tsx', 'src/components/landing/HomeStory.tsx', 'src/components/landing/HomeShowcase.tsx', 'src/components/landing/HomeFilm.tsx', 'src/components/landing/HomeOpen.tsx', 'src/components/landing/IntegrationsHub.tsx'].map((p) => [p, read(p)] as const)
 
 describe('home page design', () => {
   it('uses no animated background or text-effect components', () => {
@@ -139,9 +139,9 @@ describe('localized home shells', () => {
       expect(h1[0]).toBe('Visor IFC gratis online')
     })
 
-    it('states the hero capture and the seven of «El visor en acción», with Spanish alt text', () => {
+    it('states the hero capture and every one below it, with Spanish alt text', () => {
       const pics = homePictures('es')
-      expect(pics).toHaveLength(8)
+      expect(pics).toHaveLength(1 + SHOT_ORDER.length)
       expect(SHOWCASE_COPY.es.label).toBe('El visor en acción')
       for (const p of pics) {
         expect(html).toContain(`<img src="${p.url}" alt="${attr(p.alt)}"`)
@@ -165,54 +165,6 @@ describe('localized home shells', () => {
         expect(html, href).toContain(`href="${SITE}/${href}"`)
         expect(existsSync(path.join(ROOT, 'public', href, 'index.html')), href).toBe(true)
       }
-    })
-  })
-
-  // ── «Open an IFC file», in the words each country searches with ────────────
-  describe('the «open an IFC file» answers', () => {
-    it('are written for Spanish, German and French, around the searched terms', () => {
-      expect(Object.keys(HOME_GUIDE).sort()).toEqual(['de', 'es', 'fr'])
-      const said = (l: 'es' | 'de' | 'fr') => { const g = HOME_GUIDE[l]!; return [g.title, g.intro, ...g.items.flatMap((i) => [i.q, i.a])].join(' ').toLowerCase() }
-      for (const term of ['ifc-datei öffnen', 'kostenlos', 'online', 'ifc viewer', 'auf deutsch']) expect(said('de'), term).toContain(term)
-      for (const term of ['ouvrir un fichier ifc', 'visionneuse ifc', 'lecteur ifc', 'gratuit', 'en ligne', 'logiciel']) expect(said('fr'), term).toContain(term)
-      for (const term of ['abrir un archivo ifc', 'visor ifc', 'gratis', 'online', 'programa']) expect(said('es'), term).toContain(term)
-    })
-
-    for (const l of ['es', 'de', 'fr'] as const) {
-      it(`${l}: every answer says something to do, and its link leads to a page that exists`, () => {
-        const g = HOME_GUIDE[l]!
-        expect(g.items.length).toBeGreaterThanOrEqual(3)
-        for (const i of g.items) {
-          expect(i.q.trim().endsWith('?'), i.q).toBe(true)
-          expect(i.a.length, i.q).toBeGreaterThan(120)
-          if (i.link) expect(existsSync(path.join(ROOT, 'public', guideHref(l, i.link.to), 'index.html')), i.link.to).toBe(true)
-        }
-        // The quoted button is the one the page shows.
-        const button = JSON.parse(read(`src/locales/${l}/landing.json`)).actions.openAnIfc as string
-        expect(g.items[0].a).toContain(button)
-      })
-
-      it(`${l}: the shell states them as text, and as questions in its JSON-LD`, () => {
-        const html = shell(l)
-        const g = HOME_GUIDE[l]!
-        expect(html).toContain(`<h2>${text(g.title)}</h2>`)
-        for (const i of g.items) {
-          expect(html, i.q).toContain(`<h3>${text(i.q)}</h3>`)
-          expect(html, i.q).toContain(text(i.a))
-          expect(html, i.q).toContain(`"name":${JSON.stringify(i.q)}`)
-        }
-      })
-    }
-
-    it('a language without them gets no empty block', () => {
-      expect(shell('ja')).not.toContain('<section><h2></h2>')
-      expect(shell('ja')).not.toContain('undefined')
-    })
-
-    it('the page renders them from the same data, after the two jobs', () => {
-      const src = read('src/components/Landing.tsx')
-      expect(src.indexOf('<HomeGuideSection')).toBeGreaterThan(src.indexOf('<JobsSection'))
-      expect(read('src/components/landing/HomeGuide.tsx')).toContain('HOME_GUIDE[')
     })
   })
 

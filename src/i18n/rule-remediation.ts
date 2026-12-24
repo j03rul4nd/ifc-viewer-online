@@ -683,6 +683,18 @@ export const RULE_REMEDIATION: Partial<
           'Gravity pipe networks connect pipes to structures without ports, so the export usually writes none. If your exporter offers port or connection export, enable it; otherwise the info note is expected.',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Export the model again with its 3D geometry, so every physical element carries a shape. Ignore this if the file is meant to carry data only (COBie, schedules).',
+      tools: {
+        revit:
+          'Export with a setup meant for 3D models, such as IFC4 Reference View or IFC 2x3 Coordination View 2.0, not a data exchange such as COBie. For structural steel, Autodesk asks for IFC 2x3 Coordination View 2.0. If only some elements are listed, check in a 3D view that their family has solid geometry.',
+        archicad:
+          'Open the Geometry Conversion preset of your export IFC Translator. If “Export only geometries which Participate in Collision Detection” is on, turn it off, or turn that option on in the Building Materials of the listed elements. If the shape still does not come out, export the geometry as BREP.',
+        tekla:
+          'Read the export log: it lists the objects that failed. Simplify their cuts or export them as Brep, and check that the exported file contains the shape.',
+      },
+    },
   },
   es: {
     // ── Nomenclatura e identidad ─────────────────────────────────────
@@ -1333,6 +1345,18 @@ export const RULE_REMEDIATION: Partial<
           'Modela los trazados MEP conectados de extremo a extremo (sin extremos abiertos) para que la exportación IFC escriba los puertos de distribución entre segmentos.',
         civil3d:
           'Las redes por gravedad conectan tuberías y estructuras sin puertos, así que la exportación no suele escribir ninguno. Si tu exportador ofrece exportar puertos o conexiones, actívalo; si no, la nota informativa es lo esperado.',
+      },
+    },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Vuelve a exportar el modelo con su geometría 3D para que cada elemento físico tenga forma. Ignóralo si el archivo solo debe llevar datos (COBie, listados).',
+      tools: {
+        revit:
+          'Exporta con una configuración pensada para modelos 3D, como IFC4 Reference View o IFC 2x3 Coordination View 2.0, y no con un intercambio de datos como COBie. Para acero estructural, Autodesk pide IFC 2x3 Coordination View 2.0. Si solo aparecen algunos elementos, comprueba en una vista 3D que su familia tiene geometría sólida.',
+        archicad:
+          'Abre el ajuste de conversión de geometría (Geometry Conversion) de tu traductor IFC de exportación. Si está activada la opción de exportar solo las geometrías que participan en la detección de colisiones, desactívala, o activa esa participación en los materiales de construcción de los elementos indicados. Si la forma sigue sin salir, exporta la geometría como BREP.',
+        tekla:
+          'Lee el registro de exportación: indica los objetos que han fallado. Simplifica sus cortes o expórtalos como Brep, y comprueba que el archivo exportado contiene la forma.',
       },
     },
   },
@@ -1987,6 +2011,18 @@ export const RULE_REMEDIATION: Partial<
           'Les réseaux gravitaires relient canalisations et ouvrages sans ports, l’export n’en écrit donc généralement aucun. Si votre exportateur propose l’export des ports ou connexions, activez-le ; sinon, la note informative est attendue.',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Exportez de nouveau le modèle avec sa géométrie 3D, pour que chaque élément physique ait une forme. Ignorez ce point si le fichier ne doit contenir que des données (COBie, nomenclatures).',
+      tools: {
+        revit:
+          'Exportez avec une configuration prévue pour les modèles 3D, comme IFC4 Reference View ou IFC 2x3 Coordination View 2.0, et non avec un échange de données comme COBie. Pour l’acier de structure, Autodesk demande IFC 2x3 Coordination View 2.0. Si seuls certains éléments sont listés, vérifiez dans une vue 3D que leur famille a une géométrie solide.',
+        archicad:
+          'Ouvrez le préréglage de conversion de géométrie (Geometry Conversion) de votre traducteur IFC d’export. Si l’option qui n’exporte que les géométries participant à la détection de collisions est active, désactivez-la, ou activez cette participation dans les matériaux de construction des éléments listés. Si la forme ne sort toujours pas, exportez la géométrie en BREP.',
+        tekla:
+          'Lisez le journal d’export : il liste les objets en échec. Simplifiez leurs découpes ou exportez-les en Brep, puis vérifiez que le fichier exporté contient la forme.',
+      },
+    },
   },
   de: {
     // ── Benennung & Identität ────────────────────────────────────────
@@ -2637,6 +2673,18 @@ export const RULE_REMEDIATION: Partial<
           'Modellieren Sie MEP-Stränge durchgehend verbunden (keine offenen Enden), damit der IFC-Export Verteil-Ports zwischen Segmenten schreibt.',
         civil3d:
           'Freispiegelnetze verbinden Haltungen und Schächte ohne Ports, daher schreibt der Export meist keine. Bietet Ihr Exporter einen Export von Ports oder Verbindungen, aktivieren Sie ihn; sonst ist der Info-Hinweis zu erwarten.',
+      },
+    },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Exportieren Sie das Modell erneut mit seiner 3D-Geometrie, damit jedes physische Element eine Form hat. Ignorieren Sie den Hinweis, wenn die Datei nur Daten enthalten soll (COBie, Listen).',
+      tools: {
+        revit:
+          'Exportieren Sie mit einer Einstellung für 3D-Modelle, etwa IFC4 Reference View oder IFC 2x3 Coordination View 2.0, und nicht mit einem Datenaustausch wie COBie. Für Stahlbau verlangt Autodesk IFC 2x3 Coordination View 2.0. Sind nur einzelne Elemente aufgeführt, prüfen Sie in einer 3D-Ansicht, ob ihre Familie Volumengeometrie hat.',
+        archicad:
+          'Öffnen Sie die Voreinstellung für die Geometrie-Konvertierung (Geometry Conversion) Ihres IFC-Export-Übersetzers. Ist die Option aktiv, nur Geometrien zu exportieren, die an der Kollisionserkennung teilnehmen, schalten Sie sie aus, oder aktivieren Sie die Teilnahme in den Baustoffen der aufgeführten Elemente. Fehlt die Form weiterhin, exportieren Sie die Geometrie als BREP.',
+        tekla:
+          'Lesen Sie das Exportprotokoll: Es nennt die fehlgeschlagenen Objekte. Vereinfachen Sie deren Schnitte oder exportieren Sie sie als Brep, und prüfen Sie, ob die exportierte Datei die Form enthält.',
       },
     },
   },
@@ -3291,6 +3339,18 @@ export const RULE_REMEDIATION: Partial<
           'As redes por gravidade ligam tubagens e estruturas sem portas, por isso a exportação normalmente não escreve nenhuma. Se o seu exportador oferecer exportação de portas ou ligações, ative-a; caso contrário, a nota informativa é o esperado.',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Exporte de novo o modelo com a sua geometria 3D, para que cada elemento físico tenha forma. Ignore este ponto se o ficheiro só deve levar dados (COBie, listagens).',
+      tools: {
+        revit:
+          'Exporte com uma configuração pensada para modelos 3D, como IFC4 Reference View ou IFC 2x3 Coordination View 2.0, e não com uma troca de dados como COBie. Para aço estrutural, a Autodesk pede IFC 2x3 Coordination View 2.0. Se só aparecem alguns elementos, verifique numa vista 3D se a família tem geometria sólida.',
+        archicad:
+          'Abra a predefinição de conversão de geometria (Geometry Conversion) do seu tradutor IFC de exportação. Se a opção de exportar só as geometrias que participam na deteção de colisões estiver ativa, desative-a, ou ative essa participação nos materiais de construção dos elementos listados. Se a forma continuar a faltar, exporte a geometria como BREP.',
+        tekla:
+          'Leia o registo de exportação: indica os objetos que falharam. Simplifique os cortes ou exporte-os como Brep, e verifique se o ficheiro exportado contém a forma.',
+      },
+    },
   },
   it: {
     // ── Denominazione e identità ─────────────────────────────────────
@@ -3941,6 +4001,18 @@ export const RULE_REMEDIATION: Partial<
           'Modella i percorsi MEP collegati da estremità a estremità (niente estremità aperte) così l’esportazione IFC scrive le porte di distribuzione tra i segmenti.',
         civil3d:
           'Le reti a gravità collegano tubazioni e strutture senza porte, quindi l’esportazione di solito non ne scrive. Se il tuo esportatore offre l’esportazione di porte o connessioni, attivala; altrimenti la nota informativa è prevista.',
+      },
+    },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Esporta di nuovo il modello con la sua geometria 3D, così ogni elemento fisico ha una forma. Ignora l’avviso se il file deve contenere solo dati (COBie, abachi).',
+      tools: {
+        revit:
+          'Esporta con una configurazione pensata per i modelli 3D, come IFC4 Reference View o IFC 2x3 Coordination View 2.0, non con uno scambio di dati come COBie. Per l’acciaio strutturale Autodesk richiede IFC 2x3 Coordination View 2.0. Se sono elencati solo alcuni elementi, controlla in una vista 3D che la loro famiglia abbia geometria solida.',
+        archicad:
+          'Apri il preset di conversione della geometria (Geometry Conversion) del tuo traduttore IFC di esportazione. Se è attiva l’opzione che esporta solo le geometrie che partecipano al rilevamento delle collisioni, disattivala, oppure attiva la partecipazione nei materiali da costruzione degli elementi elencati. Se la forma continua a mancare, esporta la geometria come BREP.',
+        tekla:
+          'Leggi il registro di esportazione: elenca gli oggetti non riusciti. Semplifica i tagli o esportali come Brep, e controlla che il file esportato contenga la forma.',
       },
     },
   },
@@ -4595,6 +4667,18 @@ export const RULE_REMEDIATION: Partial<
           '重力管网中管道与结构的连接不通过端口，因此导出通常不写端口。如果你的导出器提供端口或连接导出，请启用；否则出现这条信息提示属正常。',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        '请连同三维几何重新导出模型，使每个实体构件都有形状。如果文件本来就只用于传递数据（COBie、明细表），可以忽略。',
+      tools: {
+        revit:
+          '请使用面向三维模型的导出设置，例如 IFC4 Reference View 或 IFC 2x3 Coordination View 2.0，而不是 COBie 之类的数据交换设置。对于结构钢，Autodesk 要求使用 IFC 2x3 Coordination View 2.0。如果只列出部分构件，请在三维视图中确认其族包含实体几何。',
+        archicad:
+          '打开导出 IFC 转换器的几何转换（Geometry Conversion）预设。如果启用了“仅导出参与碰撞检测的几何”选项，请将其关闭，或在所列构件的建筑材料中启用参与碰撞检测。如果仍然没有形状，请将几何导出为 BREP。',
+        tekla:
+          '查看导出日志，其中列出了失败的对象。请简化它们的切割，或以 Brep 方式导出，然后确认导出的文件包含形状。',
+      },
+    },
   },
   ja: {
     // ── 名称と識別 ───────────────────────────────────────────────────
@@ -5245,6 +5329,18 @@ export const RULE_REMEDIATION: Partial<
           'MEP の経路を端から端まで接続してモデリングし（開いた端なし）、IFC エクスポートがセグメント間に分配ポートを書き出すようにします。',
         civil3d:
           '自然流下の管路網はポートを使わずに管と構造物を接続するため、エクスポートには通常ポートが書き出されません。エクスポーターにポートや接続のエクスポートがあれば有効にします。なければ、この情報メモは想定どおりです。',
+      },
+    },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'すべての物理要素が形状を持つように、3D ジオメトリを含めてモデルを再エクスポートします。データだけを渡すファイル（COBie、集計表など）であれば無視してかまいません。',
+      tools: {
+        revit:
+          'COBie などのデータ交換用ではなく、IFC4 Reference View や IFC 2x3 Coordination View 2.0 など 3D モデル向けの設定でエクスポートします。構造用鋼材については、Autodesk は IFC 2x3 Coordination View 2.0 を指定しています。一部の要素だけが表示される場合は、そのファミリにソリッド形状があることを 3D ビューで確認します。',
+        archicad:
+          'エクスポート用 IFC 変換設定のジオメトリ変換（Geometry Conversion）プリセットを開きます。衝突検出に関与するジオメトリのみをエクスポートするオプションがオンの場合はオフにするか、該当要素のビルディングマテリアルで衝突検出への関与をオンにします。それでも形状が出ない場合は、ジオメトリを BREP でエクスポートします。',
+        tekla:
+          'エクスポートログを確認します。失敗したオブジェクトが記載されています。カットを簡略化するか Brep でエクスポートし、出力したファイルに形状が含まれていることを確認します。',
       },
     },
   },
@@ -5899,6 +5995,18 @@ export const RULE_REMEDIATION: Partial<
           'เครือข่ายแรงโน้มถ่วงเชื่อมท่อกับโครงสร้างโดยไม่ใช้พอร์ต การส่งออกจึงมักไม่มีพอร์ต หากตัวส่งออกมีตัวเลือกส่งออกพอร์ตหรือการเชื่อมต่อ ให้เปิดใช้ ไม่เช่นนั้นหมายเหตุข้อมูลนี้เป็นเรื่องปกติ',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'ส่งออกโมเดลอีกครั้งพร้อมเรขาคณิต 3 มิติ เพื่อให้องค์ประกอบทางกายภาพทุกชิ้นมีรูปทรง หากไฟล์นี้ตั้งใจให้มีเฉพาะข้อมูล (COBie หรือตารางรายการ) ให้ข้ามได้',
+      tools: {
+        revit:
+          'ส่งออกด้วยการตั้งค่าสำหรับโมเดล 3 มิติ เช่น IFC4 Reference View หรือ IFC 2x3 Coordination View 2.0 ไม่ใช่การแลกเปลี่ยนข้อมูลอย่าง COBie สำหรับเหล็กโครงสร้าง Autodesk ให้ใช้ IFC 2x3 Coordination View 2.0 หากพบเพียงบางองค์ประกอบ ให้ตรวจในมุมมอง 3 มิติว่าแฟมิลีนั้นมีเรขาคณิตแบบทึบ',
+        archicad:
+          'เปิดค่าที่ตั้งไว้ของการแปลงเรขาคณิต (Geometry Conversion) ในตัวแปล IFC สำหรับส่งออก หากเปิดตัวเลือกส่งออกเฉพาะเรขาคณิตที่ร่วมในการตรวจจับการชนไว้ ให้ปิด หรือเปิดการร่วมตรวจจับการชนในวัสดุก่อสร้างขององค์ประกอบที่ระบุ หากยังไม่มีรูปทรง ให้ส่งออกเรขาคณิตเป็น BREP',
+        tekla:
+          'อ่านบันทึกการส่งออก ซึ่งระบุวัตถุที่ล้มเหลว ลดความซับซ้อนของรอยตัดหรือส่งออกเป็น Brep แล้วตรวจว่าไฟล์ที่ส่งออกมีรูปทรง',
+      },
+    },
   },
   ca: {
     // ── Nomenclatura i identitat ─────────────────────────────────────
@@ -6549,6 +6657,18 @@ export const RULE_REMEDIATION: Partial<
           'Modela els traçats MEP connectats d’extrem a extrem (sense extrems oberts) perquè l’exportació IFC escrigui els ports de distribució entre segments.',
         civil3d:
           'Les xarxes per gravetat connecten canonades i estructures sense ports, així que l’exportació no en sol escriure cap. Si el teu exportador ofereix exportar ports o connexions, activa-ho; si no, la nota informativa és l’esperat.',
+      },
+    },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Torna a exportar el model amb la seva geometria 3D perquè cada element físic tingui forma. Ignora-ho si el fitxer només ha de portar dades (COBie, llistats).',
+      tools: {
+        revit:
+          'Exporta amb una configuració pensada per a models 3D, com IFC4 Reference View o IFC 2x3 Coordination View 2.0, i no amb un intercanvi de dades com COBie. Per a acer estructural, Autodesk demana IFC 2x3 Coordination View 2.0. Si només surten alguns elements, comprova en una vista 3D que la seva família té geometria sòlida.',
+        archicad:
+          'Obre l’ajust de conversió de geometria (Geometry Conversion) del teu traductor IFC d’exportació. Si està activada l’opció d’exportar només les geometries que participen en la detecció de col·lisions, desactiva-la, o activa aquesta participació als materials de construcció dels elements indicats. Si la forma continua sense sortir, exporta la geometria com a BREP.',
+        tekla:
+          'Llegeix el registre d’exportació: indica els objectes que han fallat. Simplifica’n els talls o exporta’ls com a Brep, i comprova que el fitxer exportat conté la forma.',
       },
     },
   },

@@ -33,7 +33,7 @@ Two new decisions govern this domain — reference them **by number**, never ren
 
 | Domain concept | Already-built asset | Path |
 |---|---|---|
-| `ValidationRun` outcome | 44-rule engine + `calculateQualityScore` | `src/lib/validator.ts` |
+| `ValidationRun` outcome | 45-rule engine + `calculateQualityScore` | `src/lib/validator.ts` |
 | `ValidationRun` (IDS source) | golden-tested IDS 1.0 engine (`runIds`) | `src/lib/ids/ids-runner.ts` |
 | `ValidationRun` (EIR source) | EIR profiles compiled to `IdsDocument` (`compileEirToIds`) | `src/lib/eir/eir-compiler.ts` |
 | `ConformityReport` payload | frozen `CertifyPayloadV1` + canonical codec (23 tests) | `src/lib/certify/canonical.ts`, `build-payload.ts` |
@@ -188,7 +188,7 @@ Fields, states, and invariants below are **verbatim** from the domain blueprint.
 
 **Invariants.**
 - The client-side output of **one engine fed by many rule sources** — never a second checker:
-  1. the 44-rule engine (`calculateQualityScore` / `explainQualityScore` in [`src/lib/validator.ts:108`](../src/lib/validator.ts), running in `src/workers/validator.worker.ts`);
+  1. the 45-rule engine (`calculateQualityScore` / `explainQualityScore` in [`src/lib/validator.ts:108`](../src/lib/validator.ts), running in `src/workers/validator.worker.ts`);
   2. the IDS 1.0 engine (`runIds` in [`src/lib/ids/ids-runner.ts:64`](../src/lib/ids/ids-runner.ts));
   3. a compiled EIR profile — `compileEirToIds` in [`src/lib/eir/eir-compiler.ts`](../src/lib/eir/eir-compiler.ts) **compiles to an `IdsDocument` and reuses the same IDS engine** (there is deliberately no parallel validation engine — see the module header).
 - `health_score` = `calculateQualityScore` clamped to an integer **0–100** (`Math.max(0, Math.min(100, Math.round(...)))`, per `build-payload.ts:110`).
@@ -376,7 +376,7 @@ Cost posture at this altitude: rows are tiny (~5 KB certs, counters are integers
 |---|---|---|
 | "Did this element conform?" | Issues are keyed by **GlobalId**, not Express ID (Express IDs churn on every re-export). | CONTEXT.md invariant 9 |
 | `file_hash_sha256` | `sha256` over the raw IFC byte buffer, the authoritative copy of which lives in `modelRegistry`. | CONTEXT.md invariant 14; `build-payload.ts:8` |
-| Rule source: schema/spatial/quality | 44 `DEFAULT_RULES`, run in `validator.worker.ts`. | `src/types/index.ts:352` |
+| Rule source: schema/spatial/quality | 45 `DEFAULT_RULES`, run in `validator.worker.ts`. | `src/types/index.ts:352` |
 | Rule source: IDS 1.0 facets | six-facet engine golden-tested vs 100 bSI testcases. | `src/lib/ids/ids-runner.ts` |
 | Rule source: contractual EIR | editable EIR profile → `IdsDocument` (`compileEirToIds`), judged by the **same** IDS engine. | `src/lib/eir/eir-compiler.ts` |
 | `health_score` | `calculateQualityScore` — log-diminishing per-rule penalties subtracted from 100, clamped. | `src/lib/validator.ts:108` |

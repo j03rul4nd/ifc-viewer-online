@@ -92,7 +92,7 @@ const pt: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score com um problema destacado no modelo', caption: 'Clique num problema e ele acende-se no modelo. Captura real.' },
       close: [
-        'A pontuação vem de 44 regras que correm no seu navegador. O ficheiro nunca é carregado.',
+        'A pontuação vem de 45 regras que correm no seu navegador. O ficheiro nunca é carregado.',
         'O relatório pago acrescenta um documento assinado para o cliente, a verificação contra os seus próprios requisitos e um histórico por entrega. Está em acesso antecipado e não está à venda. Escrevo uma vez quando abrir.',
       ],
       ps: 'P.S. Para quem verifica modelos: um cliente, um BEP, o seu próprio controlo de qualidade? Muda as regras que importam.',
@@ -206,7 +206,7 @@ const pt: LangPack = {
       pre: 'Como ler o Health Score em dois minutos, e as três correções a fazer primeiro.',
       open: [
         'Acabou de validar o seu primeiro modelo aqui. Obrigado por experimentar com um ficheiro real.',
-        'O número no topo é um resumo, não uma nota. Vem de 44 regras que correram sobre o seu modelo, no seu navegador.',
+        'O número no topo é um resumo, não uma nota. Vem de 45 regras que correram sobre o seu modelo, no seu navegador.',
         'O útil está por baixo: que regras falham, e em quantos elementos.',
       ],
       stepsTitle: 'Dois minutos, hoje:',
@@ -313,7 +313,7 @@ const pt: LangPack = {
       stepsTitle: 'O que há:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} por mês.', text: 'Para uma pessoa. Ou {{price.pro.yearly}} por ano, que são {{price.pro.perMonthYearly}} por mês.' },
-        { lead: 'Projeto, {{price.project.monthly}} por mês.', text: 'Por projeto ativo, 5 lugares incluídos, subempreiteiros grátis. {{price.project.perMonthYearly}} por mês no anual.' },
+        { lead: 'Projeto, {{price.project.monthly}} por mês.', text: 'Para toda a empresa: todos os projetos e 5 lugares incluídos, subempreiteiros grátis. {{price.project.perMonthYearly}} por mês no anual.' },
         { lead: 'Condições de fundador.', text: 'Os 10 primeiros clientes de Projeto ou Organização têm 30 % de desconto durante 12 meses.', link: { label: 'Ver os planos', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabela-resumo com quatro arquivos IFC, o seu Health Score, os resultados do IDS e do nome de arquivo e botões de aceitar ou rejeitar', caption: 'Quatro envios contra um pacote: um cumpre, dois falham no IDS e um falha no nome do arquivo.' },

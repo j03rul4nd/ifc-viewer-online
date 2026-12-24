@@ -366,7 +366,7 @@
     "history": "Histórico de cada entrega, versão e decisão, guardado com o projeto",
     "seats_one": "{{count}} lugar para a sua equipa",
     "seats_other": "{{count}} lugares para a sua equipa",
-    "perProject": "por projeto, por mês",
+    "allProjects": "por mês, com todos os projetos",
     "annual": "{{price}} por mês com faturação anual",
     "founding": "Clientes fundadores: −30 % nos primeiros 12 meses.",
     "label": "Acesso antecipado: configuramos os primeiros projetos um a um. Deixe o seu email profissional.",

@@ -6,7 +6,7 @@
 // as {{price.pro.monthly}} that resolvePriceTokens() fills in at build/render.
 //
 // Change a price  = edit PRICES below, then regenerate:
-//   npx tsx scripts/seo/generate-pricing-pages.ts && npm run seo:core && npm run seo:offers && npm run seo:solutions
+//   npx tsx scripts/seo/generate-pricing-pages.ts && npx tsx scripts/seo/generate-plan-pages.ts && npm run seo:core && npm run seo:offers && npm run seo:solutions && npm run seo:founder
 //   (blog posts and lifecycle mail resolve placeholders at build/render: `npm run build`)
 // Rename/retire a plan = edit PLAN_NAMES, add the old name to RETIRED_PLAN_TERMS,
 // and run `npx vitest run src/lib/pricing` — the guard lists every place to fix.
@@ -16,6 +16,7 @@
 export const PRICES = {
   report: { single: 19, pack5: 69, keptMonths: 12 },
   pro: { monthly: 29, perMonthYearly: 24, yearly: 288 },
+  // One price per company, all its projects and 5 seats included. It never grows with the number of projects.
   project: { monthly: 149, perMonthYearly: 119, yearly: 1428, seats: 5 },
   organization: { fromMonthly: 490 },
   api: { monthly: 99, includedChecks: 1000, perCheck: 0.05 },
@@ -62,6 +63,10 @@ export const RETIRED_PLAN_TERMS: readonly { term: string; re: RegExp }[] = [
   { term: 'Enterprise 6,000', re: /Enterprise[^.]{0,40}(6[.,\s  ]?000)|(6[.,\s  ]?000)\s*€[^.]{0,30}Enterprise/i },
   { term: 'conforma 39/119/299', re: /39\s*\/\s*119\s*\/\s*299/ },
   { term: 'Pro at 19 a month', re: /\bPro\b[^.;]{0,25}(€\s?19\b|\b19\s?€)[^.;]{0,15}(month|mes|Monat|mois|mese|mês|月|เดือน)/i },
+  // 24 Dec 2026: Project is one price per company with all its projects. A price that grew with each project
+  // punished exactly the coordinators who would use it most.
+  { term: 'Project priced per active project', re: /\b(per active project|por proyecto activo|per projecte actiu|(pro|je) aktivem Projekt|par projet actif|per progetto attivo|por projeto ativo)\b|每个活跃项目|按活跃项目|アクティブなプロジェクト(ごと|1件)|ต่อโครงการที่ใช้งาน/i },
+  { term: 'Project price multiplied by projects', re: /\{\{price\.project\.\w+\}\}[^.;,|]{0,25}?(per project\b|por proyecto\b|per projecte\b|pro (Monat und )?Projekt\b|par projet\b|per progetto\b|por projeto\b|ต่อ(โครงการ|โปรเจกต์))|(每个项目每月|プロジェクト(あたり|につき)?月額?)\s*\{\{price\.project/i },
   { term: 'public credit packs 5/19/49', re: /(€\s?5|5\s?€)[^.]{0,30}(€\s?19|19\s?€)[^.]{0,30}(€\s?49|49\s?€)/ },
 ]
 

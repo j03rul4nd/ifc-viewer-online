@@ -57,7 +57,7 @@
 - [เทคโนโลยีที่ใช้](#เทคโนโลยีที่ใช้)
 - [เริ่มต้นใช้งาน](#เริ่มต้นใช้งาน)
 - [โครงสร้างโปรเจกต์](#โครงสร้างโปรเจกต์)
-- [กฎการตรวจสอบ 44 ข้อ](#กฎการตรวจสอบ-44-ข้อ)
+- [กฎการตรวจสอบ 45 ข้อ](#กฎการตรวจสอบ-45-ข้อ)
 - [การร่วมพัฒนา](#การร่วมพัฒนา)
 - [โรดแมป](#โรดแมป)
 - [สัญญาอนุญาต — open core](#สัญญาอนุญาต--open-core)
@@ -85,7 +85,7 @@
 
 | ความสามารถ | สิ่งที่คุณได้รับ |
 |---|---|
-| **IFC Health Check** | กฎการตรวจสอบ 44 ข้อ สตรีมแบบเรียลไทม์จาก Web Worker สรุปเป็น **Health Score (0–100)** ค่าเดียว |
+| **IFC Health Check** | กฎการตรวจสอบ 45 ข้อ สตรีมแบบเรียลไทม์จาก Web Worker สรุปเป็น **Health Score (0–100)** ค่าเดียว |
 | **buildingSMART IDS** | โหลดไฟล์ `.ids` แล้วตรวจสอบโมเดลกับ Information Delivery Specification — ครอบคลุมทุก facet ของ IDS 1.0 และผ่านการตรวจกับชุดทดสอบทางการของ buildingSMART ระบุผ่าน/ไม่ผ่านรายข้อกำหนด ส่งออกเป็น JSON/CSV/HTML/BCF ได้ |
 | **ควบคุมการส่งมอบ** | [`/delivery/`](https://www.ifcvieweronline.eu/delivery/): ผู้รับกำหนดชุดข้อกำหนดแล้วส่งลิงก์ ผู้รับเหมาลากไฟล์ IFC เข้ามา ดูว่าต้องแก้อะไร และส่งรายงานกลับให้ผู้รับตรวจซ้ำได้ อนุมัติ / ปฏิเสธ และส่งออกเป็น CSV / PDF / BCF ทั้งหมดทำงานในเบราว์เซอร์ |
 | **ตัวแก้ไข IDS แบบภาพ** | เขียนข้อกำหนด IDS 1.0 โดยไม่ต้องเขียน XML: ครบทุก facet, cardinality, ข้อจำกัดค่า, เทมเพลต, คำแนะนำที่เรียนรู้จากโมเดล และพรีวิวผ่าน/ไม่ผ่านแบบสดเทียบกับ IFC อ้างอิง ส่งออกเป็น `.ids` |
@@ -134,7 +134,7 @@
 
 ```mermaid
 flowchart LR
-    A[ไฟล์ IFC] --> B[รันกฎ 44 ข้อ<br/>ใน Web Worker]
+    A[ไฟล์ IFC] --> B[รันกฎ 45 ข้อ<br/>ใน Web Worker]
     B --> C{พบปัญหา}
     C -->|ถ่วงน้ำหนักตามความรุนแรง| D[Health Score<br/>0 – 100]
     D --> E[ลิงก์แชร์<br/>ไม่ต้องอัปโหลด]
@@ -163,7 +163,7 @@ flowchart TD
 
         subgraph WORKERS["Web Workers (WebAssembly)"]
             PARSE["ifc-parser.worker<br/>IFC → fragments"]
-            VALID["validator.worker<br/>44 กฎ + ต้นไม้เชิงพื้นที่"]
+            VALID["validator.worker<br/>45 กฎ + ต้นไม้เชิงพื้นที่"]
             EXPORT["export.worker<br/>ใช้ diff → IFC"]
             IDS["ids.worker<br/>ตรวจ IDS 1.0"]
             BCF["bcf-parser.worker<br/>นำเข้า BCF"]
@@ -234,7 +234,7 @@ worker อิสระหลายตัวช่วยให้ UI ตอบส
 | สถานะ | Zustand 5 (13 store: model, scene, validation, editor, ui, takeoff, toast, bcf, ids, geo, waiver, capture, presentation) |
 | IDS | เอนจิน IDS 1.0 แบบ TS ล้วน + worker web-ifc เฉพาะ (`src/lib/ids/`, `ids.worker.ts`) |
 | GIS / แผนที่ฐาน | [3d-tiles-renderer](https://github.com/NASA-AMMOS/3DTilesRendererJS) (ไทล์ภายในฉาก three.js) — เฉพาะโหมดแผนที่ |
-| การตรวจสอบ | Web Worker — 44 กฎ สตรีมผ่าน `postMessage` |
+| การตรวจสอบ | Web Worker — 45 กฎ สตรีมผ่าน `postMessage` |
 | ความปลอดภัยขณะรัน | สคีมา Zod ที่ทุกขอบเขตของ worker |
 | ลิสต์แบบ virtualized | @tanstack/react-virtual |
 | i18n | i18next (10 ภาษา) |
@@ -296,7 +296,7 @@ cf-worker/         # Cloudflare Worker — พร็อกซีเก็บอ�
 
 ---
 
-## กฎการตรวจสอบ 44 ข้อ
+## กฎการตรวจสอบ 45 ข้อ
 
 กฎทำงานใน `src/workers/validator.worker.ts` ควบคุมโดย `RulesConfig` จัดกลุ่มตามรุ่น:
 
@@ -322,9 +322,9 @@ cf-worker/         # Cloudflare Worker — พร็อกซีเก็บอ�
 </details>
 
 <details>
-<summary><b>เรขาคณิตและความถูกต้องของชั้น — 6 กฎ</b></summary>
+<summary><b>เรขาคณิตและความถูกต้องของชั้น — 7 กฎ</b></summary>
 
-`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP`
+`RULE_OPENING_WITHOUT_HOST` · `RULE_STOREY_ELEVATION_DUPLICATE` · `RULE_STOREY_ELEVATION_ORDER` · `RULE_UNIT_CONSISTENCY` · `RULE_SPACE_AREA_MISSING` · `RULE_CONNECTED_MEP` · `RULE_NO_GEOMETRY`
 
 </details>
 
@@ -341,7 +341,7 @@ cf-worker/         # Cloudflare Worker — พร็อกซีเก็บอ�
 3. เชื่อมต่อเข้ากับบล็อก dispatch `runAllRules`
 4. เพิ่มสตริง i18n ไปยัง `RULE_TRANSLATIONS` ใน `src/types/index.ts`
 5. ตั้งค่า `DEFAULT_RULES[RULE_ID] = true` (หรือ `false` หากเป็นแบบ opt-in)
-6. อัปเดตจำนวนกฎในข้อความที่กล่าวถึง "44 กฎ" (`index.html`, `README*.md`, `src/seo/config.ts`, หน้า landing ใน `public/*`)
+6. อัปเดตจำนวนกฎในข้อความที่กล่าวถึง "45 กฎ" (`index.html`, `README*.md`, `src/seo/config.ts`, หน้า landing ใน `public/*`)
 
 **การเพิ่มการแปล:** คัดลอก `src/locales/en/` ไปยังโฟลเดอร์ภาษาใหม่ แปลค่าใน JSON แล้วลงทะเบียนภาษาใน `src/i18n/config.ts` การแปล README นี้ก็ยินดีรับเช่นกัน — ใช้รูปแบบชื่อไฟล์ (`README.<lang>.md`) และเพิ่มลิงก์ในแถวภาษาด้านบน
 
@@ -351,7 +351,7 @@ cf-worker/         # Cloudflare Worker — พร็อกซีเก็บอ�
 
 ## โรดแมป
 
-ผลิตภัณฑ์นี้สมบูรณ์ในเชิงเทคนิคแล้ว (ตัวดูหลายโมเดล, ตัวตรวจสอบ 44 กฎ, ตัวแก้ไขแบบไม่ทำลายข้อมูล, BCF, 10 ภาษา) แผนต่อไป **ขับเคลื่อนด้วยการกระจาย (distribution-led)** ไม่ใช่ด้วยฟีเจอร์:
+ผลิตภัณฑ์นี้สมบูรณ์ในเชิงเทคนิคแล้ว (ตัวดูหลายโมเดล, ตัวตรวจสอบ 45 กฎ, ตัวแก้ไขแบบไม่ทำลายข้อมูล, BCF, 10 ภาษา) แผนต่อไป **ขับเคลื่อนด้วยการกระจาย (distribution-led)** ไม่ใช่ด้วยฟีเจอร์:
 
 - **ตารางวิธีแก้ไข** — เนื้อหาแบบกำหนดแน่นอน "แก้สิ่งนี้ใน Revit / ArchiCAD / Tekla อย่างไร" ต่อกฎ เขียนใน i18n (ไม่มี AI ไม่มีเซิร์ฟเวอร์)
 - **รายงานที่ crawl ได้** — ย้ายลิงก์แชร์จาก URL hash ไปเป็น edge route แบบ stateless เพื่อให้รายงานแสดงตัวอย่างได้บนโซเชียล/เสิร์ช (โมเดลยังคงไม่ออกจากเบราว์เซอร์)
@@ -385,7 +385,7 @@ cf-worker/         # Cloudflare Worker — พร็อกซีเก็บอ�
 | ส่วนประกอบ | สัญญาอนุญาต |
 |---|---|
 | ตัวดู IFC (การเรนเดอร์ Three.js, การผสาน WASM) | **MIT** |
-| ตัวตรวจสอบ (44 กฎ, Web Worker) | **MIT** |
+| ตัวตรวจสอบ (45 กฎ, Web Worker) | **MIT** |
 | เอนจิน IDS 1.0 + worker | **MIT** |
 | GIS / โหมดแผนที่ 3D | **MIT** |
 | ตัวแก้ไขแบบไม่ทำลายข้อมูล (diff, undo/redo, ส่งออก IFC) | **MIT** |

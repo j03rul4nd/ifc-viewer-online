@@ -135,7 +135,7 @@ describe('translated blog packs', () => {
     // rule-count.test.ts sweeps the English sources and the Latin-script packs,
     // but its prose windows are too loose for scripts without spaces ("GDPR
     // 第 28 条" is Article 28, not 28 rules). So these packs get patterns that
-    // only match a rule-count claim: "44 条规则", "44のルール", "กฎ 44 ข้อ".
+    // only match a rule-count claim: "45 条规则", "45のルール", "กฎ 45 ข้อ".
     const CLAIM = {
       zh: /(\d{2,3})\s*(?:条|项)\p{Script=Han}{0,4}规则/gu,
       ja: /(\d{2,3})(?:の|個の|件の)?[\p{Script=Han}\p{Script=Katakana}ー]{0,4}ルール(?!セット)/gu,
